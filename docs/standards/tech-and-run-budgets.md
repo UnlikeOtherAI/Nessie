@@ -929,3 +929,11 @@ uses the existing opaque reservation identity to record its physical run, like
 tool reservations; no additional budget JSON field is required. Unrelated
 children may still run concurrently. A legacy anonymous inference hold remains
 conservative at takeover and settles under its original identity.
+
+Local-weights requests bind their usage reservation to the durable model attempt.
+Completed local receipts settle before takeover admission. Historical closed
+local executions may reconcile from a complete authenticated receipt set using
+conservative retained bounds; this never clears unknown external effects. Pure
+inline orchestration proven by that reconciliation resumes its existing worker
+context without reserving another outer call; nested calls retain their own
+admission and effect replay checks. See [local usage recovery](local-ollama-agents.md#usage-recovery-after-a-worker-restart).

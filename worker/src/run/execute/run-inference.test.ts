@@ -287,7 +287,7 @@ test('local image preparation follows the pinned endpoint capability', async () 
   }
 })
 
-test('a local timeout keeps its classification and unknown liability after secret redaction', async () => {
+test('a local pre-dispatch timeout keeps its classification without inventing usage liability', async () => {
   localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
   const { createRunInference } = await import('./run-inference.js')
   const { callInferenceWithRetry } = await import('../inference-retry.js')
@@ -307,16 +307,16 @@ test('a local timeout keeps its classification and unknown liability after secre
   })
   const messages = [coverProviderInputComponent({ content: 'Connection check.', role: 'user' }, 'direct_prompt')]
   await assert.rejects(callInferenceWithRetry(messages, input => inference.runMain(input, []),
-    { remaining: 6, total: 6 }, 1000), error => {
+    { remaining: 0, total: 0 }, 1000), error => {
     assert.equal(error, timeout)
     assert.equal(timeout.name, 'TimeoutError')
     assert.match(timeout.message, /Local request timed out/)
     assert(!timeout.message.includes(secret))
-    assert.equal((timeout as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown, true)
+    assert.notEqual((timeout as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown, true)
     return true
   })
-  assert.equal(dispatches, 1, 'unknown liability must not dispatch a retry')
-  assert.equal((localTechnicalBudget.reservations.at(-1) as { state: string }).state, 'unknown')
+  assert.equal(dispatches, 1, 'the configured retry budget ends the setup attempt')
+  assert.equal(localTechnicalBudget.reservations.length, 0, 'no model request was published or reserved')
 })
 
 test('a revoked retained source fences task workers before local credential dispatch', async () => {

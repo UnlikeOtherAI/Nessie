@@ -389,9 +389,9 @@ export const createRunInference = (
           })) }
         })
       }
-      // Personal calls reserve and settle their original receipt atomically in
-      // the executor dispatcher. An ordinary lease would duplicate that liability.
-      if (personalInference) return await work(undefined)
+      // Local calls bind accounting to their durable attempt before publication.
+      // A disposable worker-promise reservation would duplicate that liability.
+      if (options.local) return await work(args[5])
       return await runRootBudgetedInference(deps.prisma, { rootRunId, runId: context.run.id,
         inputTokens: admittedInputTokens, maxOutputTokens: args[5], signal: args[6], control,
         child: Boolean(utilityOptions?.child || context.run.delegationInvocationId),

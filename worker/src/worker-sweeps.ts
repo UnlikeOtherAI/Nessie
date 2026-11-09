@@ -1,3 +1,4 @@
+import { recoverClosedLocalRuns } from './run/local-inference-run-recovery.js'
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
 import { dispatchMailboxArrival } from './control/mailbox-arrivals.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
@@ -445,6 +446,7 @@ const pendingBatchSweepInterval = setInterval(async () => {
 
   pendingBatchSweepInFlight = true
   try {
+    await recoverClosedLocalRuns(prisma, encryptionKeyRing)
     await sweepPendingThreadMessages(prisma, { limit: 20 })
   } catch (error) {
     console.error('[worker.pending-batch-sweep] failed', error)
