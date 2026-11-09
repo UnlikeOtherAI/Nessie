@@ -70,7 +70,7 @@ try {
   const sms = await prisma.commsEndpoint.create({ data: { address: '+447700900100', externalAccountId: randomUUID(),
     label: 'Rush Brewery', organizationId: scope.organizationId, provider: 'sms', status: 'active',
     teamId: scope.teamId, grants: { create: { grantedByUserId: me.user.id, role: 'manager', userId: me.user.id } } } })
-  const agent = await call('/api/agents', { body: { model: 'outbox-agent', name: 'Rush Sales', provider: 'openai',
+  const agent = await call('/api/agents', { body: { model: 'outbox-agent', name: 'Rush Sales', provider: 'deepseek',
     systemPrompt: 'You find pubs near the brewery and introduce Rush to them.', visibility: 'team' },
   method: 'POST', token })
   await change(`/api/comms/endpoints/${sms.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
