@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "So wird ein digitaler Mitarbeiter installiert: die erlaubte Website-Adresse, das Skript, was er tun darf und wer seine KI-Nutzung bezahlt."
     },
+    "docs": {
+      "navLabel": "Überblick",
+      "title": "Nessie-Dokumentation",
+      "summary": "Wie du mit Nessie und seinen Agenten arbeitest und wie du es einrichtest und mit den Werkzeugen verbindest, die du schon nutzt."
+    },
     "installation": {
       "navLabel": "Installation",
       "title": "Nessie installieren",

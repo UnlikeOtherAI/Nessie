@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Kā tiek uzstādīts digitālais darbinieks: vietnes adrese, skripts, ko tas drīkst darīt, un kas maksā par tā MI izmantošanu."
     },
+    "docs": {
+      "navLabel": "Pārskats",
+      "title": "Nessie dokumentācija",
+      "summary": "Kā strādāt ar Nessie un tā aģentiem un kā to iestatīt un savienot ar rīkiem, kurus jau izmantojat."
+    },
     "installation": {
       "navLabel": "Uzstādīšana",
       "title": "Nessie uzstādīšana",

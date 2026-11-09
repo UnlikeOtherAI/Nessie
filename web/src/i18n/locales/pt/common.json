@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Como se instala um colaborador digital: a origem, o script, o que pode fazer e quem paga a utilização de IA."
     },
+    "docs": {
+      "navLabel": "Visão geral",
+      "title": "Documentação do Nessie",
+      "summary": "Como trabalhar com o Nessie e os seus agentes, e como configurá-lo e ligá-lo às ferramentas que já usa."
+    },
     "installation": {
       "navLabel": "Instalação",
       "title": "Instalar o Nessie",

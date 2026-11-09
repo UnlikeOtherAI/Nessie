@@ -14,6 +14,7 @@ import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
+import { DocsSearch } from './docs-search'
 import { DOCS_SECTIONS, docsPages, docsSectionOf, type Page, type PageCopy } from './registry'
 
 /**
@@ -34,6 +35,23 @@ const useDocumentTitle = (copy: PageCopy) => {
       if (previousDescription !== null) meta?.setAttribute('content', previousDescription)
     }
   }, [copy.summary, copy.title, pageTitle])
+}
+
+/**
+ * A heading written without an `id` still gets an anchor: its place among the
+ * article's `h2`s and `h3`s, the same one the search index links to
+ * (`scripts/prerender.mjs`). Assigned after hydration, so the markup the
+ * server wrote and the markup React adopts never differ.
+ */
+export const fallbackHeadingId = (position: number) => `s-${position + 1}`
+
+const useHeadingAnchors = (path: string) => {
+  useEffect(() => {
+    const headings = document.querySelectorAll<HTMLHeadingElement>('article.n-prose h2, article.n-prose h3')
+    headings.forEach((heading, position) => {
+      if (!heading.id) heading.id = fallbackHeadingId(position)
+    })
+  }, [path])
 }
 
 /** Router links need fragment scrolling too, including repeated clicks and Back. */
@@ -60,6 +78,8 @@ const DocsSidebar = () => {
   const docs = get('common').docs
   return (
     <nav aria-label={docs.sidebar} className="n-doc-side">
+      <LocalLink className="n-doc-side-home" to="/docs">{docs.sidebar}</LocalLink>
+      <DocsSearch className="n-docs-search-side" />
       {DOCS_SECTIONS.map((section) => {
         const sectionPages = docsPages.filter((page) => docsSectionOf(page) === section)
         if (sectionPages.length === 0) return null
@@ -100,6 +120,7 @@ export const PageShell = ({ page }: { page: Page }) => {
   const get = useNamespaces(['common', ...page.namespaces])
   const copy = page.copy(get)
   useDocumentTitle(copy)
+  useHeadingAnchors(page.path)
   const { Component } = page
   const isDoc = page.path.startsWith('/docs/')
   return (

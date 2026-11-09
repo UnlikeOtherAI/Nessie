@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Slik installeres en digital ansatt: domenet den kjører på, skriptet, hva den får gjøre, og hvem som betaler for AI-bruken."
     },
+    "docs": {
+      "navLabel": "Oversikt",
+      "title": "Nessie-dokumentasjon",
+      "summary": "Hvordan du jobber med Nessie og agentene, og hvordan du setter det opp og kobler det til verktøyene du allerede bruker."
+    },
     "installation": {
       "navLabel": "Installasjon",
       "title": "Installere Nessie",

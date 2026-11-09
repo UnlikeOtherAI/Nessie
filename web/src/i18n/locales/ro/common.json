@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Cum se instalează un angajat digital: originea, scriptul, ce are voie să facă și cine plătește utilizarea AI."
     },
+    "docs": {
+      "navLabel": "Prezentare generală",
+      "title": "Documentația Nessie",
+      "summary": "Cum lucrezi cu Nessie și agenții săi și cum îl configurezi și îl conectezi la instrumentele pe care le folosești deja."
+    },
     "installation": {
       "navLabel": "Instalare",
       "title": "Instalarea Nessie",

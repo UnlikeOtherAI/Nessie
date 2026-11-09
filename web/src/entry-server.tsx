@@ -18,6 +18,8 @@ import { SiteRoutes } from './routes'
 
 export { DEFAULT_LOCALE, LOCALES }
 
+export { searchablePages } from './pages/registry'
+
 /** Every page by its English path; `null` is the not-found page. */
 export const canonicalPaths = (): (string | null)[] => ['/', ...pages.map((page) => page.path), null]
 

@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Kako se namesti digitalni zaposleni: izvor, skripta, kaj sme početi in kdo plačuje njegovo uporabo AI."
     },
+    "docs": {
+      "navLabel": "Pregled",
+      "title": "Dokumentacija za Nessie",
+      "summary": "Kako delati z Nessiejem in njegovimi agenti ter kako ga nastaviti in povezati z orodji, ki jih že uporabljate."
+    },
     "installation": {
       "navLabel": "Namestitev",
       "title": "Namestitev Nessie",

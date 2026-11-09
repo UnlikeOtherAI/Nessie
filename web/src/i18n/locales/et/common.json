@@ -148,6 +148,11 @@
       "title": "Saidiagendi tööriistakast",
       "summary": "Kuidas digitaalne töötaja paigaldatakse: päritolu, skript, see, mida tohib teha, ja see, kes maksab tema AI-kasutuse eest."
     },
+    "docs": {
+      "navLabel": "Ülevaade",
+      "title": "Nessie dokumentatsioon",
+      "summary": "Kuidas Nessie ja selle agentidega töötada ning kuidas see seadistada ja ühendada tööriistadega, mida juba kasutad."
+    },
     "installation": {
       "navLabel": "Paigaldus",
       "title": "Nessie paigaldamine",

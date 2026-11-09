@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Hoe een digitale medewerker wordt geïnstalleerd: de oorsprong, het script, wat hij mag doen en wie betaalt voor zijn AI-gebruik."
     },
+    "docs": {
+      "navLabel": "Overzicht",
+      "title": "Nessie-documentatie",
+      "summary": "Hoe je met Nessie en zijn agents werkt, en hoe je het instelt en koppelt aan de tools die je al gebruikt."
+    },
     "installation": {
       "navLabel": "Installatie",
       "title": "Nessie installeren",

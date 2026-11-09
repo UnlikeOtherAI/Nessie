@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
     },
+    "docs": {
+      "navLabel": "Yleiskatsaus",
+      "title": "Nessien dokumentaatio",
+      "summary": "Miten työskentelet Nessien ja sen agenttien kanssa ja miten otat sen käyttöön ja yhdistät jo käyttämiisi työkaluihin."
+    },
     "installation": {
       "navLabel": "Asennus",
       "title": "Nessien asentaminen",

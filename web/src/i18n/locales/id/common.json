@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Cara karyawan digital dipasang: asal situs, skripnya, apa yang boleh dilakukannya, dan siapa yang membayar penggunaan AI-nya."
     },
+    "docs": {
+      "navLabel": "Ikhtisar",
+      "title": "Dokumentasi Nessie",
+      "summary": "Cara bekerja dengan Nessie dan agen-agennya, serta cara menyiapkan dan menghubungkannya dengan alat yang sudah Anda gunakan."
+    },
     "installation": {
       "navLabel": "Instalasi",
       "title": "Memasang Nessie",

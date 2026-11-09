@@ -148,6 +148,11 @@
       "title": "网站智能体工具箱",
       "summary": "数字员工如何安装：可使用的网站域名、脚本、它可以做什么，以及由谁为它的 AI 用量付费。"
     },
+    "docs": {
+      "navLabel": "概览",
+      "title": "Nessie 文档",
+      "summary": "如何与 Nessie 及其智能体协作，以及如何设置 Nessie 并将其连接到你已在使用的工具。"
+    },
     "installation": {
       "navLabel": "安装",
       "title": "安装 Nessie",
