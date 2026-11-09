@@ -389,8 +389,8 @@
         "detail": "Par Claude Code eller Codex, så de arbejder som dig"
       },
       "executors": {
-        "label": "executors",
-        "value": "Fjern-executors",
+        "label": "computere",
+        "value": "Nessie Computer",
         "detail": "macOS-, Linux- og Windows-maskiner"
       },
       "data": {

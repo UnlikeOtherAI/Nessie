@@ -336,7 +336,7 @@
       "host": { "label": "gazda", "value": "Docker Compose vagy Terraform", "detail": "PostgreSQL 17 pgvectorral" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokenek, ugyanaz az API, amit az alkalmazások használnak" },
       "mcp": { "label": "mcp", "value": "MCP-összekötők", "detail": "Párosítsd a Claude Code-ot vagy a Codexet, hogy a nevedben dolgozzon" },
-      "executors": { "label": "executorok", "value": "Távoli executorok", "detail": "macOS-, Linux- és Windows-gépek" },
+      "executors": { "label": "számítógépek", "value": "Nessie Computer", "detail": "macOS-, Linux- és Windows-gépek" },
       "data": { "label": "adat", "value": "Európában készült", "detail": "A te infrastruktúrád, a te adataid" }
     }
   },

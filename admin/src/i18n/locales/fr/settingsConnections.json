@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Ollama local",
-    "description": "Exécutez vos agents avec un modèle installé sur votre ordinateur. Nessie Desktop ou un exécuteur associé détecte Ollama après que vous avez autorisé cet ordinateur. Ce navigateur ne parcourt jamais votre appareil.",
+    "description": "Exécutez vos propres agents sur un modèle installé sur votre ordinateur. Nessie Desktop ou Nessie Computer y trouve Ollama une fois que vous avez donné l’autorisation à cet ordinateur ; ce navigateur n’analyse jamais votre appareil.",
     "looking": "Recherche de modèles Ollama locaux sur cet ordinateur. Laissez Nessie Desktop et Ollama ouverts. La connexion apparaîtra lorsqu’un modèle de chat local aura été vérifié.",
     "finding": "Recherche d’Ollama…",
     "find": "Rechercher Ollama sur cet ordinateur",
-    "pairedExecutors": "Ouvrir les exécuteurs associés",
+    "pairedExecutors": "Ouvrir vos ordinateurs",
     "prepareFailed": "Nessie n'a pas pu préparer cet ordinateur.",
-    "notConnected": "Aucun ordinateur local n’est connecté. Configurez Nessie Desktop sur cet ordinateur ou ouvrez son exécuteur associé sur un autre ordinateur. Lorsqu’un modèle local est détecté, choisissez-le dans la section Modèle d’un agent.",
+    "notConnected": "Aucun ordinateur n’est encore connecté. Sur cet ordinateur, configurez Nessie Desktop ; sur un autre, ouvrez-y Nessie Computer. Dès qu’il signale un modèle local, choisissez-le dans la section Modèle d’un agent.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Vérifiez sur cet ordinateur que la précédente requête Ollama est terminée avant de reprendre les modèles locaux.",
       "paused": "En pause : reprenez lorsque cet ordinateur peut recevoir une requête d’agent.",
       "unknown": "État inconnu : Nessie ne peut pas vérifier cette connexion pour le moment.",
-      "offline": "Hors ligne : démarrez Nessie Desktop ou son exécuteur sur cet ordinateur.",
+      "offline": "Hors ligne : ouvrez Nessie Desktop ou Nessie Computer sur cet ordinateur.",
       "onlineNoModels": "En ligne : aucun modèle de discussion local vérifié n’a été publié.",
       "onlineReady": "En ligne : prêt pour le modèle local choisi.",
       "onlineLabel": "En ligne",
@@ -470,7 +470,7 @@
       "resume": "Reprendre les modèles locaux",
       "pause": "Mettre les modèles locaux en pause",
       "disconnect": "Déconnecter les modèles locaux",
-      "disconnectBody": "Les agents cesseront d’utiliser les modèles locaux de cet ordinateur. L’association de l’exécuteur et les autres autorisations de la machine resteront actives.",
+      "disconnectBody": "Les agents n’utiliseront plus les modèles locaux de cet ordinateur. L’ordinateur reste connecté à Nessie avec ses autres autorisations.",
       "disconnectConfirm": "Déconnecter",
       "disconnectTitle": "Déconnecter les modèles locaux ?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau."
     },
     "chatgpt": {
-      "setup": "Connectez-vous à ChatGPT localement sur un ordinateur connecté compatible, puis choisissez-le pour vos agents privés.",
+      "setup": "Ajoutez un forfait ChatGPT dans Nessie Computer sur l’un de vos ordinateurs, dans IA, puis choisissez-le pour vos agents privés.",
       "unavailableHere": "Les forfaits ChatGPT ne peuvent pas être connectés à ce service Nessie. Ici, les agents utilisent les modèles d’IA de l’équipe ou vos autres forfaits d’IA.",
       "terminationUncertain": "La requête précédente est peut-être encore en cours chez OpenAI. Vérifiez-la sur cet ordinateur avant de reprendre.",
       "actionFailed": "Impossible de modifier votre connexion ChatGPT. Réessayez.",
@@ -490,7 +490,7 @@
       "disconnect": "Déconnecter ChatGPT de Nessie",
       "disconnectBody": "Vos agents privés cesseront d’utiliser cette connexion. Déconnectez-vous sur l’ordinateur pour supprimer sa connexion locale à ChatGPT.",
       "disconnectTitle": "Déconnecter ChatGPT de Nessie ?",
-      "title": "ChatGPT"
+      "title": "Forfaits ChatGPT"
     },
     "openComputer": "Ouvrir l’ordinateur",
     "advanced": "Avancé",

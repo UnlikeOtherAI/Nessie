@@ -342,7 +342,8 @@ test('a starred project’s channels are always shown, and only a starred projec
   assert.equal(starred.star?.starred, true)
   assert.equal(holder.star, undefined)
   const [launch] = itemsOf(starred.children) as SidebarMenuRow[]
-  assert.equal(launch?.star?.starred, true)
+  assert.equal(launch?.star?.starred, false)
+  assert.equal(launch?.star?.label, 'Add launch to Starred')
   launch?.star?.onToggle()
   starred.star?.onToggle()
   assert.deepEqual(calls, [['star', 'channel', 'launch'], ['star', 'project', 'website']])

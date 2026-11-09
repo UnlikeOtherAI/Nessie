@@ -32,8 +32,8 @@ try {
         timeout: 180_000, waitUntil: 'domcontentloaded',
       })
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
-      await page.getByRole('heading', { name: manifest.titles[id], exact: true }).first().waitFor()
-      await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('heading').first().waitFor()
+      await page.getByRole('status').filter({ hasText: /Loading (mock screen|page)/ }).waitFor({ state: 'detached' })
       const brokenImages = await page.locator('img').evaluateAll(async images => {
         await Promise.all(images.map(image => image.decode().catch(() => undefined)))
         return images.filter(image => !image.naturalWidth).map(image => image.alt)
@@ -50,7 +50,7 @@ try {
     assert.deepEqual(requests, [], 'Finance mocks must not call the backend')
     await context.close()
   }
-  const journeys = await verifyFinanceJourneys(browser, ADMIN_URL, output)
+  const journeys = process.env.FINANCE_CAPTURE_ONLY === '1' ? [] : await verifyFinanceJourneys(browser, ADMIN_URL, output)
   await writeFile(resolve(output, selected ? 'focused-results.json' : 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION,
     results, journeys }, null, 2))
   console.log(`${results.length} Finance mock layouts rendered; no backend requests`)

@@ -13,6 +13,7 @@ export type SidebarMenuContextValue = {
   setOpenMenuRowId: (rowId: string | null) => void
   /** Drawn inside the native shell, where a finger presses and marks are larger. */
   touch: boolean
+  starActionsInMenu?: boolean
 }
 
 export const SidebarMenuContext = createContext<SidebarMenuContextValue | null>(null)

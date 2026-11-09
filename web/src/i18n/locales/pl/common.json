@@ -102,7 +102,7 @@
       "installation": "Instalacja",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Zdalne executory"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Dlaczego Nessie",
@@ -164,13 +164,13 @@
       "summary": "Połącz Nessie z serwerami MCP i sparuj zewnętrznego agenta, aby mógł pracować w Nessie w twoim imieniu."
     },
     "executors": {
-      "navLabel": "Zdalne executory",
-      "title": "Zdalne executory",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Daj agentowi prawdziwy komputer do pracy — z Linuksem, macOS lub Windows."
     },
     "executorSetup": {
-      "navLabel": "Zainstaluj executor",
-      "title": "Skonfiguruj zdalny executor",
+      "navLabel": "Zainstaluj Nessie Computer",
+      "title": "Skonfiguruj Nessie Computer",
       "summary": "Zainstaluj, sparuj i zarządzaj komputerem, który współpracuje z agentami Nessie."
     },
     "eu": {

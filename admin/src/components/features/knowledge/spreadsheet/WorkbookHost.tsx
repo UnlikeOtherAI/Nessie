@@ -12,7 +12,9 @@ import {
   type ModelBridge,
   type PresenceFrame,
 } from './spreadsheet-model-bridge'
-import { spreadsheetThemeVariables, type SpreadsheetThemeVariables } from './spreadsheet-theme'
+import {
+  SPREADSHEET_THEME_KEYS, spreadsheetThemeVariables, type SpreadsheetThemeVariables,
+} from './spreadsheet-theme'
 import { buildWorkbook, initSpreadsheetEngine } from './workbook-engine'
 import { createWorkbookSiteAgentCapabilities } from './workbook-site-agent'
 import { workbookViewport } from './workbook-visible-cells'
@@ -194,17 +196,21 @@ export const WorkbookHost = ({
     return () => { active = false; unregister() }
   }, [built, mayEdit, snapshotKey])
 
-  // One mapping covers all eleven admin themes, so the only trigger is "the
-  // document's theme attribute changed". The canvas re-reads the variables in
-  // `WorksheetCanvas`'s dependency-free effect, so a repaint is what paints it.
+  // Resolve the pane's local Daylight palette, keeping the workbook white in
+  // every app theme. Typography still inherits the person's preferences.
+  // Identical variables keep the widget element stable: re-rendering its root
+  // while a cell is being edited would discard the pending input.
   useEffect(() => {
     const root = document.documentElement
-    const apply = () => setTheme(spreadsheetThemeVariables(root))
+    const apply = () => {
+      const host = hostRef.current
+      if (!host) return
+      const next = spreadsheetThemeVariables(host)
+      setTheme(current => current && SPREADSHEET_THEME_KEYS.every(key => current[key] === next[key])
+        ? current : next)
+    }
     apply()
-    const observer = new MutationObserver(() => {
-      apply()
-      repaintGrid(hostRef.current)
-    })
+    const observer = new MutationObserver(apply)
     observer.observe(root, { attributeFilter: ['data-theme', 'class', 'style'] })
     return () => observer.disconnect()
   }, [])

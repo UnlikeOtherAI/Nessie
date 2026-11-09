@@ -117,7 +117,13 @@
     "hint": "Accessi a Claude Code e Codex su questo computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok sul Web",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -316,5 +322,83 @@
     "body": "{{title}} · {{computer}}",
     "open": "Apri sessione",
     "turnEnded": "{{program}} aspetta il tuo prossimo messaggio"
+  },
+  "dashboard": {
+    "title": "Panoramica computer",
+    "layout": "Disposizione della panoramica",
+    "accounts": "Quote degli account",
+    "left": "rimanente",
+    "allowance": "Quota rimanente",
+    "up": "Attivo da {{days}} g {{hours}} h",
+    "cores": "Core: {{value}}",
+    "load": "carico {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB liberi",
+    "history": "Utilizzo di CPU e GPU negli ultimi 60 secondi",
+    "noProcesses": "Nessun dato sui processi.",
+    "privateAccounts": "Solo la persona che ha collegato un computer può vedere le quote dei suoi account.",
+    "resetDue": "Ripristino atteso",
+    "resetIn": "Ripristino tra",
+    "accountStale": "Ultimi dati dell’account: {{time}}",
+    "ci": "Controlli CI non riusciti",
+    "ciNoComputers": "Nessun computer connesso. Connetti un computer per vedere qui i suoi controlli GitHub.",
+    "ciLoadFailed": "Impossibile caricare i controlli GitHub.",
+    "ciPullRequests": "Pull request",
+    "ciWaiting": "In attesa dei dati GitHub.",
+    "ciClear": "Nessun controllo non riuscito segnalato.",
+    "ciIncomplete": "Alcuni dati di GitHub non sono disponibili.",
+    "ciTruncated": "Sono state controllate solo le 30 pull request più recenti.",
+    "ciChecked": "GitHub controllato {{time}}",
+    "layouts": {
+      "1a": "Indicatori",
+      "1b": "Barre",
+      "1c": "Cronologia"
+    },
+    "state": {
+      "live": "In tempo reale",
+      "connecting": "Connessione…",
+      "offline": "Non risponde",
+      "unavailable": "In attesa dei dati di sistema",
+      "stale": "Ultimi dati",
+      "error": "Impossibile caricare i dati"
+    },
+    "ciState": {
+      "signed_out": "Accedi a GitHub sul computer per vedere i controlli non riusciti.",
+      "not_installed": "GitHub CLI non è installato su questo computer.",
+      "unavailable": "I dati GitHub non sono disponibili."
+    },
+    "duration": {
+      "days": "{{days}} g {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Lettura delle quote degli account…",
+    "noAccounts": "Nessun dato degli account per ora. Accedi alle tue app di programmazione su un computer connesso.",
+    "accountsUnavailable": "Impossibile caricare i dati degli account.",
+    "grokSource": "Apri l’app SysMon su {{computer}} e accedi a Grok per leggere i limiti del sito.",
+    "back": "Torna ai computer",
+    "resetCredits": "Ripristini disponibili: {{count}}",
+    "accountsIncomplete": "Alcuni dati degli account non sono stati visualizzati. Controlla la configurazione dei fornitori sui tuoi computer.",
+    "cursorWindows": {
+      "totalPercentUsed": "Totale",
+      "autoPercentUsed": "Modelli Cursor",
+      "apiPercentUsed": "Altri modelli"
+    },
+    "connectBody": "Visualizza CPU, memoria e disco di ogni computer e le quote rimanenti dei tuoi piani Claude, Codex e altri servizi IA.",
+    "accessDenied": "Non hai accesso alle letture di {{computers}}.",
+    "readingsFailed": "Impossibile caricare le letture di {{computers}}.",
+    "accountsDenied": "Non hai accesso a questi dati degli account.",
+    "accountsOffline": "Le quote degli account torneranno quando i computer si riconnetteranno.",
+    "accountsOfflineComputer": "Le quote degli account torneranno quando {{computer}} si riconnetterà.",
+    "privateComputer": "Solo chi ha connesso {{computer}} può vedere le quote dei suoi account.",
+    "offlineNumbers": "{{computer}} non risponde; i numeri provengono dall’ultima lettura {{time}}.",
+    "offlineComputer": "{{computer}} non risponde. Le letture torneranno dopo la riconnessione.",
+    "lastReading": "Dall’ultima lettura {{time}}",
+    "accountUnnamed": "Nome dell’account non disponibile",
+    "accountUnknown": "Account sconosciuto · mostrato per computer",
+    "windowResetsIn": "{{window}} · ripristino tra",
+    "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova.",
+    "connectTitle": "Connetti un computer per vedere le sue letture"
   }
 }

@@ -21,6 +21,13 @@ export const CreditPurchaseStatusQuerySchema = z.object({
   locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
   purchase_id: z.string().min(1).max(256),
 }).strict()
+export const AddonsQuerySchema = z.object({
+  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
+  billing_organisation_id: z.string().min(1).max(256),
+  billing_mode: z.enum(['live', 'sandbox']),
+  billing_epoch: z.string().datetime(),
+  billing_revision: z.string().regex(/^(0|[1-9]\d*)$/).transform(Number).pipe(z.number().int().safe().min(0)),
+}).strict()
 export const OfferParamsSchema = z.object({ offerId: z.string().min(1).max(256) }).strict()
 export const OptionParamsSchema = z.object({ optionId: z.string().min(1).max(256) }).strict()
 export const SubscriptionParamsSchema = z

@@ -34,7 +34,7 @@ export type SortState = {
 
 export type DataTableColumn<T> = {
   align?: 'left' | 'right'
-  header: string
+  header: ReactNode
   /** Matches the API's `sort` field name when `sortable`. */
   key: string
   render: (row: T) => ReactNode

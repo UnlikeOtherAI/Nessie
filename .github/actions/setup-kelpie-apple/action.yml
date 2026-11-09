@@ -1,0 +1,12 @@
+name: Set up the Apple browser SDK
+description: Install the build tools and the Tuist version pinned by Kelpie.
+runs:
+  using: composite
+  steps:
+    - name: Install native SDK build tools
+      shell: bash
+      run: brew install cmake ninja swiftlint
+    - name: Install the pinned SDK project generator
+      uses: jdx/mise-action@v4.1.0
+      with:
+        working_directory: vendor/kelpie

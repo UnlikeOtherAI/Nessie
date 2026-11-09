@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Keep Finance preview records consistent",
+  "changes": [
+    "Finance preview retains edits to receipts, accounts, transactions, invoices, credits, suppliers and scheduled entries when you review, leave and reopen them.",
+    "Payments and transfers keep the selected account, including separate labels for accounts with the same name. Credits retain their signed amounts and credited quantities.",
+    "Reports and CSV/JSON previews use the selected period and retained records, with receipt evidence and unresolved relationships identified in the export.",
+    "Desktop and phone forms, validation, cancellation, Help and file previews follow the same workflows. Finance remains a browser-local preview without a financial backend or connected provider."
+  ],
+  "pullRequest": 1652
+}

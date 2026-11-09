@@ -389,8 +389,8 @@
         "detail": "Sparuj Claude Code lub Codex, by pracowały jako ty"
       },
       "executors": {
-        "label": "executors",
-        "value": "Zdalne executory",
+        "label": "komputery",
+        "value": "Nessie Computer",
         "detail": "Komputery z macOS, Linuksem i Windows"
       },
       "data": {

@@ -389,8 +389,8 @@
         "detail": "Uparite Claude Code ili Codex da rade u vaše ime"
       },
       "executors": {
-        "label": "executori",
-        "value": "Udaljeni executori",
+        "label": "računari",
+        "value": "Nessie Computer",
         "detail": "Računari sa macOS, Linux i Windows sistemom"
       },
       "data": {

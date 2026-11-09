@@ -389,8 +389,8 @@
         "detail": "Abbina Claude Code o Codex per lavorare a tuo nome"
       },
       "executors": {
-        "label": "executor",
-        "value": "Executor remoti",
+        "label": "computer",
+        "value": "Nessie Computer",
         "detail": "Macchine macOS, Linux e Windows"
       },
       "data": {

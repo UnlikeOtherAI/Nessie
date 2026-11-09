@@ -19,7 +19,6 @@ import type { FolderSyncAdmission } from './folder-sync-authority.js'
 import { folderSyncError } from './folder-sync-errors.js'
 import {
   describePage,
-  effectiveIncludeSensitive,
   listMirroredSpaces,
   mirroredPageWhere,
   readMirroredPages,
@@ -166,15 +165,11 @@ export type FolderSyncWriteTarget = {
 export const loadMirrored = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   admission: FolderSyncAdmission,
-): Promise<MirroredSpaces> => {
-  const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
-  return listMirroredSpaces(prisma, {
-    organizationId: admission.executor.organizationId,
-    ownerUserId: admission.sync.ownerUserId,
-    viewer: admission.viewer,
-    includeSensitive,
-  })
-}
+): Promise<MirroredSpaces> => listMirroredSpaces(prisma, {
+  organizationId: admission.executor.organizationId,
+  ownerUserId: admission.sync.ownerUserId,
+  viewer: admission.viewer,
+})
 
 /** Read one mirrored page; null when it is not (any longer) in the mirror. */
 export const readMirroredPage = async (
@@ -188,7 +183,7 @@ export const readMirroredPage = async (
     viewer: admission.viewer,
     where: {
       organizationId: admission.executor.organizationId, id: pageId,
-      ...mirroredPageWhere([...mirrored.spaces.keys()], mirrored.includeSensitive),
+      ...mirroredPageWhere([...mirrored.spaces.keys()]),
     },
   })
   const page = pages[0]

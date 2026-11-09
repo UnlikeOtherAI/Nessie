@@ -26,146 +26,24 @@ action can start newly authorized owed work while retaining the earlier failure.
   lost the team since; the worker holds the same `.env` secrets as the API and
   no other. The API's `uoa-billing-client.ts`, `uoa-billing-errors.ts` and
   `uoa-sms-billing.ts` re-export it under their old names.
-- Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
-  and Stripe
-  lifecycle remain authoritative in UOA. Ledger's raw reporting endpoint is
-  UOA-only: Nessie must not hold a metering-reader key, call Ledger's legacy
-  billing route, or expose a parallel raw-billing panel. Nessie's product-bound
-  Ledger app key is only for its paid inference, DeepWater, Serper, and other
-  metered execution calls; UOA independently reads Ledger and supplies the
-  customer-facing service/team/user breakdown. The canonical UOA customer
-  statement, Checkout, Portal, and
-  cancellation preview/confirm use a different, Nessie-only
-  `UOA_BILLING_APP_KEY_NESSIE` plus a fresh 45-second RS256 actor assertion
-  signed by `UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE`. Both secrets are
-  cryptographically validated on the Actions runner, then installed together by
-  a dependency-free host script in the main-branch deployment workflow; neither
-  may be reused by Ledger or a sibling product. The actor assertion carries the
-  signed session's UOA `tv` epoch—not a value recovered from a mutable account
-  link—for UOA's online credential-revocation check. Every request resolves the exact
-  linked UOA user/org/team, rejects local team drift, and lets UOA
-  independently recheck billing-manager membership. The public
-  protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 5.9.0 package, vendored
-  byte-for-byte from UOA commit
-  `a134e2c39c1dd0d2884bf128fddcd29e9c49acdc` and protected by a root SHA-256
-  verification gate. Vendored conformance tests retain upstream formatting and
-  intentional rest omissions; local lint keeps their remaining correctness checks.
-  API validation uses its exported JSON Schemas and the
-  admin imports its exported view-model types; local editable copies are
-  forbidden. Statement V1/V2 protocols 5.0/6.0, Credits V1 protocol 2.0,
-  Cycles V2 protocol 3.0 and Invoice V1 protocol 1.0 retain their documented
-  route schema versions. Private tariff
-  identifiers, provider costs, markup, tokens, calls, and modality dimensions
-  are absent from customer JSON and billing downloads. Nessie renders the
-  customer plan, consumed credits, UOA-authored charges, line items and totals
-  without rating, aggregation, or cancellation reasoning. The exact Ledger
-  `metering-portfolio-v1` `group_by=user` snapshot remains a private pinned input.
-  Frozen customer actions remain
-  on the version-1 action contract. For actions the API re-fetches the statement,
-  accepts only the
-  frozen action-id/path pair, verifies its subject, and forwards UOA's
-  server-produced body with the original displayed `billing_context`, plus the
-  validated customer-selected `fixed_seat_quantity` for fixed per-seat Checkout.
-  Display reads negotiate `x-uoa-billing-mode-protocol: 1.0.0`. The opaque context
-  travels from the displayed action through the browser's allowed selection to
-  its exact UOA mutation. A backend re-fetch validates availability but never
-  supplies a replacement context. An old unbound click stays unbound. UOA owns
-  live/sandbox routing and its team revision; Nessie exposes no mode selector.
-  See the vendored [binding contract](../../packages/billing-statement-protocol/BILLING-MODE.md).
-  The public monthly amount
-  there is a unit price, never a locally multiplied invoice total. Browser-supplied action bodies and return URLs
-  are forbidden. Cancellation relays only UOA's opaque short-lived preview
-  token, UOA idempotency key, and selected UOA choice; UOA locks and revalidates
-  team-wide direct access before confirming. Nessie stores no tariff, Stripe
-  customer, subscription, invoice, Price, credit balance, top-up policy,
-  payment consent, recurring add-on, statement, or cancellation state. Every
-  active exact-team member may read the same UOA-owned team credit account.
-  The display leads with remaining credits, then pending/added/used credits,
-  customer charges, recent activity, and automatic top-up status. UOA
-  fixes 1,000 credits to US$1 and returns display-ready values; Nessie never
-  converts tokens, raw Ledger units, provider cost, or money into credits.
-  Billing managers receive named-user/payment detail and frozen top-up,
-  automatic-top-up, and recurring-add-on actions. Ordinary members receive a
-  privacy-safe read-only projection with their own usage plus anonymous
-  other-member and unattributed totals. Their pending-payment amount and
-  funding policy are absent; automatic top-up exposes only UOA's payment-method
-  status and directs detailed settings to billing managers. Every mutation
-  re-fetches the UOA view,
-  validates the exact frozen action, and preserves the original click's binding.
-  `BILLING_CONTEXT_REQUIRED`, `BILLING_CONTEXT_STALE` (409) and
-  `BILLING_CONTEXT_INVALID` (400) preserve the session, refresh the displayed
-  billing models and explain that the person must review and click again.
-  Money mutations never retry automatically or substitute a newly read token.
-  Cancellation confirmation retains its existing opaque persisted intent.
-  The focused `test:billing-mode` Turbo gate runs on API and team-admin with
-  `DATABASE_URL` exported; its service/HTTP fakes do not claim database coverage.
-  The local headless `@nessie/admin test:e2e:billing-mode` journey checks the real
-  billing surfaces with synthetic UOA responses and no Stripe payment.
-  `BILLING_MODE_PROOF_DIR` selects evidence outside the worktree; `--before`
-  captures the base refusal copy at matching desktop/phone viewports.
-  The credits projection may also carry UOA-authored attention kinds and a
-  manager-request action. A credits read reconciles those kinds into the
-  existing recipient alert bell using source event identity; Nessie stores no
-  balance, card state, reason text, or other financial projection. An absent
-  attention field is not an empty list and cannot clear existing rows. A
-  per-recipient generation is reserved before each source read and checked in
-  the reconciliation transaction, so a late older response cannot recreate
-  resolved alerts. The cursor stores ordering metadata only; the network read
-  holds no database lock, and a failed read leaves existing alerts intact. A
-  funding request re-reads and relays UOA's exact enabled subject action, then
-  delivers a generic alert only to the exact UOA recipient subjects that map to
-  linked Nessie accounts with live membership in that same team. Nessie never
-  infers billing authority from a local owner/admin role. If no authorized
-  recipient maps to an active member, the request result says it was not
-  delivered.
-  The authenticated shell keeps that same team-, user-, token-version-, and
-  locale-scoped credits query fresh every 60 seconds while the browser or native
-  app is online and foregrounded; the refresh pauses when the surface is hidden,
-  the app backgrounds, or the session is not linked. It stores no second copy of
-  the projection and never blocks chat if the read fails. A failed capability
-  check is retried on foreground and every 60 seconds until authorization can
-  be established; successful capability reads are not polled on that interval.
-  Billing-manager purchase choices use accessible radio cards that visibly
-  show each offer's display-ready price and credits as one line, its
-  description, and its availability reason. Before automatic top-up setup opens
-  consent, each UOA-defined option is one visible sentence carrying its
-  threshold, refill charge, refill credits and monthly cap, followed by one
-  button; the only current-settings figure, "Charged this month", appears once
-  automatic top-up is on.
-  `/admin/billing` (Credits and billing) is the customer billing surface, and
-  a person's own `/settings/usage` (Usage) is the same screen's member
-  projection; both contain only these UOA-authored models.
-  Both pages wait for the billing capability before rendering dependent panels.
-  A failed capability read shows one billing-access error whose Retry rechecks
-  that prerequisite. A normal page visit never reports a payment failure;
-  payment-return checks run only after checkout or an explicit payment refresh.
-  After access recovers, the balance, region and available actions load without
-  reloading the page or starting a purchase.
-  The headless `@nessie/admin test:e2e:billing-access` journey exercises both
-  pages at desktop and phone widths, including a failed retry and recovery.
-  `--before` captures the base outage state; `BILLING_ACCESS_PROOF_DIR` selects
-  the evidence directory outside the worktree.
-  `/admin/billing/cycles` opens from Credits and billing. Its cursor-paginated
-  list and detail remain bound to the selected team. Only a verified current
-  organisation billing manager may see the separate organisation subscription
-  cycle. The API proxies only fixed canonical list/detail/download routes and
-  checks the signed product/subject/scope on every request. PDF/CSV usage
-  breakdowns download when available; pending
-  documents are shown as pending. UOA-authored charges, paid/outstanding,
-  credits and seat intervals render verbatim.
-  `/admin/billing/invoices` is a distinct doorway from Credits and billing and
-  Billing cycles. It lists UOA-authored actual charge invoices by charged month,
-  not by legal issue month. A prepaid purchase or automatic recharge appears
-  once for each accepted payment; pending legal documents remain visible with
-  no fabricated number or tax. Detail shows only actual charge lines, paid
-  amounts in the selected month separately from immutable whole-invoice totals,
-  and the UOA legal PDF when issued. A credit note is a separate legal record;
-  the original invoice remains historical. The API permits only the fixed
-  InvoiceV1 list/detail/download paths, validates the strict public schema,
-  binds product, subject and selected-team scope, and rechecks billing-manager
-  authority after reading PDF bytes before delivering them.
-  No customer money is calculated locally or spread across team cycles.
+- Customer tariffs, organisation bills, credits, top-ups, subscriptions,
+  adjustments and Stripe lifecycle remain authoritative in UOA. The customer
+  home, authority, current public protocol, organisation LIVE/Sandbox setting,
+  financial-only nullable actor, independent sections and member notification
+  contract are defined in [organisation billing](organisation-billing.md).
+  Ordinary members see no financial data; current UOA organisation owners/admins
+  use one organisation overview. Team-only admins receive a distinct read-only
+  usage projection for their own selected team. Selected-team admission and runtime attribution
+  remain separate from the organisation financial aggregation.
+  The server validates public schemas and source/action bindings. The browser
+  never compiles schemas with runtime eval; billing history must load under the
+  production CSP. Availability refresh preserves the original displayed context
+  and never turns an old click into a newly authorised action.
+  Ledger raw reporting remains UOA-only. Nessie stores no balance, Stripe
+  customer, consent, subscription, invoice, tariff, statement or cancellation
+  state. It renders UOA-authored currency-separated totals without rating or
+  financial summation. Provider cost, markup, tokens and raw modality dimensions
+  never enter the customer bill or downloads.
   Technical token/pricing telemetry remains private to the verified instance
   super-admin in Advanced › Telemetry and Advanced › Model pricing; ordinary
   organisation managers cannot read their API routes directly. The customer
@@ -316,13 +194,12 @@ that billing could not be confirmed and offer the support contact; they never
 claim a confirmed credit shortage or suggest another purchase as the fix.
 The first-message form retains its confirmed shortage with its saved draft.
 Billing managers see Add credits. Regular members see the sentence and one
-"Ask for credits" button, which relays UOA's current enabled funding-request
-action in place (`BillingFundingRequest`): delivered, the button becomes "Your
+"Ask for credits" button, which sends the exact selected-team nonfinancial
+request directly to UOA (`BillingFundingRequest`): delivered, the button becomes "Your
 billing manager has been told."; undelivered or failed, it says so and stays to
-ask again. Without the action a member is told who adds credits, and no link
-sends them to a credits page they cannot act on. Missing or disabled source
-actions cannot create a request. The same request component serves the billing
-page. Returning from
+ask again. No preceding wallet read or financial action is required. UOA checks
+current member admission and manager recipients on the POST; a refusal creates
+no local request. Members receive no link to financial data. Returning from
 billing keeps the saved reply and never sends it automatically.
 The reply composer saves its attempt key and text before dispatch, then saves a
 definite refusal before enabling another send. With local draft storage available,
@@ -377,10 +254,6 @@ session; the shared web/native callback completion explains retry or contacting
 the team administrator. The public invitation CTA matches the existing private
 beta sign-in badge. Own AI subscriptions cover supported models; metered tools
 can still consume credits, so public copy makes no blanket free-usage promise.
-
-The member credits panel uses a single shrinkable grid track and wraps its
-heading badge on phones. The headless attention evaluation checks the panel
-content width as well as the viewport: a clipped shell must not hide overflow.
 
 Billing and operational usage retain the shared full-width `PageBody` and
 section labels. A narrow viewport wraps balance actions and statement amounts;

@@ -102,7 +102,7 @@
       "installation": "Instalacija",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Udaljeni executori"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Zašto Nessie",
@@ -164,13 +164,13 @@
       "summary": "Povežite Nessie sa MCP serverima i uparite spoljašnjeg agenta da radi u Nessie-ju u vaše ime."
     },
     "executors": {
-      "navLabel": "Udaljeni executori",
-      "title": "Udaljeni executori",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Dajte agentu pravi računar na kome će raditi — na Linuxu, macOS-u ili Windowsu."
     },
     "executorSetup": {
-      "navLabel": "Instalirajte executor",
-      "title": "Postavite udaljeni executor",
+      "navLabel": "Instalirajte Nessie Computer",
+      "title": "Podesite Nessie Computer",
       "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
     },
     "eu": {

@@ -8,10 +8,11 @@ import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } f
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
   reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
-  trustedKelpieImageReference } from '@nessie/runtime/kelpie'
+  trustedKelpieImageReference, kelpieSendingClientId } from '@nessie/runtime/kelpie'
 import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
+import { presentKelpieOnSendingDevice } from './kelpie-presentation.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
 import { kelpieResultForModel } from './kelpie-result.js'
 import { presentBrowserImage } from './browser-images.js'
@@ -142,19 +143,32 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
 const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string,
   capability: 'browser.control.v1' | 'page.extract' = 'browser.control.v1') => {
   const devices = await listKelpieDevices(context.prisma, owner)
+  const pinned = await context.prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
+    WITH RECURSIVE lineage AS (
+      SELECT id, continuation_of_run_id FROM runs WHERE id = ${context.run.id}::uuid
+      UNION SELECT r.id, r.continuation_of_run_id FROM runs r JOIN lineage l ON r.id = l.continuation_of_run_id
+    ), candidates AS (
+      SELECT p.device_id, p.expires_at - interval '30 seconds' AS created_at
+      FROM kelpie_presentations p JOIN lineage l ON l.id = p.run_id
+      WHERE p.owner_issuer = ${owner.issuer} AND p.owner_subject = ${owner.subject} AND p.status = 'ready'
+        AND p.thread_id = ${context.run.threadId}::uuid AND p.team_id = ${teamIdFor(context)}::uuid
+      UNION ALL
+      SELECT j.device_id, j.created_at FROM kelpie_jobs j JOIN lineage l ON l.id = j.run_id
+      WHERE j.owner_issuer = ${owner.issuer} AND j.owner_subject = ${owner.subject}
+        AND j.thread_id = ${context.run.threadId}::uuid AND j.team_id = ${teamIdFor(context)}::uuid
+    ) SELECT device_id FROM candidates ORDER BY created_at DESC LIMIT 1`)
+  const localClient = await kelpieSendingClientId(context.prisma, context.run, requesterId(context))
+  if (localClient && pinned[0] && requested && requested !== pinned[0].device_id) {
+    throw new Error('Keep Browser on the sending device for this task, or ask the person to select a different browser.')
+  }
   if (requested) {
     const device = devices.find(value => value.id === requested)
     if (!device) throw new Error('That Kelpie browser is not available on your account.')
     return requireKelpieCapability(device, capability)
   }
-  const pinned = await context.prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
-    WITH RECURSIVE lineage AS (
-      SELECT id, continuation_of_run_id FROM runs WHERE id = ${context.run.id}::uuid
-      UNION SELECT r.id, r.continuation_of_run_id FROM runs r JOIN lineage l ON r.id = l.continuation_of_run_id
-    ) SELECT j.device_id FROM kelpie_jobs j JOIN lineage l ON l.id = j.run_id
-      WHERE j.owner_issuer = ${owner.issuer} AND j.owner_subject = ${owner.subject}
-        AND j.thread_id = ${context.run.threadId}::uuid AND j.team_id = ${teamIdFor(context)}::uuid
-      ORDER BY j.created_at DESC LIMIT 1`)
+  if (!pinned[0] && localClient) {
+    throw new Error('Open Browser on the sending device with kelpie_browsers action=open before using it.')
+  }
   const device = pinned[0] ? devices.find(value => value.id === pinned[0]!.device_id)
     : devices.find(value => value.status === 'ready' && value.capabilities.includes(capability))
   if (!device) throw new Error('No ready Kelpie browser. Open Kelpie signed into this UOA account.')
@@ -177,9 +191,16 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       : toolName === KELPIE_JOB_TOOL_ID ? 'result' : toolName === KELPIE_BROWSERS_TOOL_ID ? 'devices' : 'tabs'
     if (!agent || !kelpieToolPolicyAllows(agent.toolPolicy, policyOperation)) throw new Error('Kelpie access is switched off.')
     if (toolName === KELPIE_BROWSERS_TOOL_ID) {
-      z.object({}).strict().parse(args)
+      const input = z.object({ action: z.enum(['list', 'open']).default('list') }).strict().parse(args)
+      if (input.action === 'open') {
+        if (selectedDeviceId) throw new Error('This message selected a connected browser. Use that selection directly.')
+        context.consumedSources.add({ scopeType: 'user', scopeId: requesterUserId })
+        const presented = await presentKelpieOnSendingDevice(context, owner, requesterUserId, teamId)
+        return { outputPreview: JSON.stringify(presented) }
+      }
       context.consumedSources?.add({ scopeType: 'user', scopeId: requesterUserId })
       return { outputPreview: JSON.stringify({ selectedDeviceId,
+        sendingDeviceBrowserAvailable: !!await kelpieSendingClientId(context.prisma, context.run, requesterUserId),
         devices: await listKelpieDevices(context.prisma, owner) }) }
     }
     const ring = context.atRestEncryptionKeyRing

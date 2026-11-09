@@ -102,7 +102,7 @@
       "installation": "Paigaldus",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Kaug-executorid"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Miks Nessie",
@@ -164,13 +164,13 @@
       "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
     },
     "executors": {
-      "navLabel": "Kaug-executorid",
-      "title": "Kaug-executorid",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Andke agendile päris arvuti, millel töötada, Linuxis, macOS-is või Windowsis."
     },
     "executorSetup": {
-      "navLabel": "Paigalda executor",
-      "title": "Seadistage kaug-executor",
+      "navLabel": "Nessie Computeri paigaldamine",
+      "title": "Nessie Computeri seadistamine",
       "summary": "Paigaldage, siduge ja hallake arvutit, mis töötab koos Nessie agentidega."
     },
     "eu": {

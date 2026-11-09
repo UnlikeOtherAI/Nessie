@@ -9,9 +9,11 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { MONITORS } from './monitors'
-import { DevHomePage } from '../../src/pages/DevHomePage'
+import { dashboardFixture } from './dashboard-fixture'
+import { DevDashboardPage, DevHomePage } from '../../src/pages/DevHomePage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -116,6 +118,8 @@ const SCREEN = [
 ].join('\r\n')
 
 const params = new URLSearchParams(window.location.search)
+const dashboard = ['full', 'providers'].includes(params.get('dashboard') ?? '')
+  ? dashboardFixture(COMPUTERS, MONITORS, params.get('dashboard') === 'providers') : null
 const state = params.get('state') ?? 'some'
 const mode = params.get('conversation') ?? (params.get('requests') ? 'managed' : null)
 const native = ['queue', 'push', 'unsupported'].includes(mode ?? '')
@@ -123,7 +127,7 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
   ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
     status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
-const entry = params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
+const entry = params.get('page') === 'ci' ? '/dev/failing-ci' : params.get('page') === 'dashboard' ? '/dev/dashboard' : params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}${params.has('detailSource')
     ? `?source=${encodeURIComponent(params.get('detailSource')!)}` : ''}` : '/dev'
@@ -160,6 +164,8 @@ const fixture = {
   delivered: [] as { id: string; kind: string; message?: string; answer?: { secret?: string } }[],
   listReads: 0,
   viewReads: 0,
+  monitorReads: 0,
+  monitorError: 0,
   /**
    * The computer reports a change: what the session now asks, its status, or
    * both. `quiet` changes the session without telling the socket, as a change
@@ -296,8 +302,27 @@ const answer = (url: string, init?: RequestInit): unknown => {
     } }
   }
   if (url.includes('/monitor')) {
+    fixture.monitorReads++
+    if (fixture.monitorError) return new Response(JSON.stringify({ error: {
+      code: 'FIXTURE_MONITOR_ERROR', message: 'Computer readings unavailable',
+    } }), { status: fixture.monitorError, headers: { 'content-type': 'application/json' } })
     const id = url.split('/')[3] ?? ''
-    const snapshot = MONITORS[id] ? structuredClone(MONITORS[id]!) : null
+    const source = (dashboard?.monitors ?? MONITORS)[id]
+    const snapshot = source ? structuredClone(source) : null
+    if (snapshot && id === THINKPAD && !dashboard) {
+      snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
+      snapshot.os = 'windows'
+    }
+    if (snapshot?.ci && params.get('ci') === 'clear') snapshot.ci.pullRequests = []
+    if (snapshot?.ci && params.get('ci') === 'truncated') snapshot.ci.truncated = true
+    if (snapshot?.ci && ['signed_out', 'unavailable'].includes(params.get('ci') ?? '') && id === STUDIO) {
+      snapshot.ci.status = params.get('ci') as 'signed_out' | 'unavailable'
+      snapshot.ci.pullRequests = []
+    }
+    if (snapshot?.ci && params.get('ci') === 'signed_out') snapshot.ci.pullRequests = []
+    if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
+    if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
+      subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
     if (snapshot && params.get('accounts') === 'missing') snapshot.subscriptions = [
       { provider: 'claude', status: 'signed_out', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
       { provider: 'codex', status: 'not_installed', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
@@ -327,7 +352,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
       ? [...COMPUTERS.filter((row) => row.id !== STUDIO).map((row) => row.id === MAXIS
         ? { ...row, label: 'Maxis renamed', status: 'offline' } : row),
       { ...COMPUTERS[0]!, id: '11111111-0000-4000-8000-000000000004', label: 'Build Mac' }]
-      : COMPUTERS
+      : dashboard?.computers ?? COMPUTERS
     return { data: state === 'first' ? [] : computers.map((computer) =>
       computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer) }
   }
@@ -378,6 +403,9 @@ const Fixture = () => {
       </div>
       <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}
+            path="/dev/dashboard" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevComputerPage /></OverlayLayerProvider>}
             path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />

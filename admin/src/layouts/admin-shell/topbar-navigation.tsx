@@ -1,3 +1,5 @@
+import { usePopoverOutsidePress } from '../../components/overlays/usePopoverOutsidePress'
+import { OVERLAY_LAYER } from '../../navigation/overlay'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -31,14 +33,8 @@ export const RecentChannelsControl = ({
   const { close, isOpen: open, toggle } = useTransientMenu()
   const ref = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!open) return
-    const onClick = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close()
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [close, open])
+  usePopoverOutsidePress({ active: open, anchorRef: ref, panelRef: ref,
+    layer: OVERLAY_LAYER.popover, onClose: close })
 
   return (
     <div className="relative" ref={ref}>

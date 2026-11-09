@@ -36,7 +36,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
-  isTestInput, isTurboConfiguration, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+  isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
@@ -75,7 +75,7 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
+const WINDOWS_NATIVE_PREFIXES = [...KELPIE_WINDOWS_INPUTS, 'desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
@@ -164,6 +164,8 @@ export function isImageInput(name, file) {
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
     || file === `infrastructure/docker/${name}-nginx.conf`
+      || (name === 'admin' && ['infrastructure/docker/publish-admin-archive.sh',
+        'infrastructure/docker/number-admin-release.sh'].includes(file))
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
@@ -184,7 +186,7 @@ export function scopesForFiles(files, full = false, nativeFiles = { desktop: fil
   return {
     code,
     desktop: full || nativeFiles.desktop.some((file) => !isTurboConfiguration(file)
-      && !isDocs(file) && !isOtherPlatformInput(file)
+      && !isDocs(file) && !isOtherPlatformInput(file, 'linux')
       && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
         || matchesPrefix(file, GLOBAL_PREFIXES))),
     windows_native: full || nativeFiles.windows_native.some(isWindowsNative),

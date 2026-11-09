@@ -105,7 +105,7 @@ export const menuSavedReadFixture = () => {
       canManageOrganization: false, canManageTeam: false,
     }))
     if (path === '/api/billing/capability') return json(UoaBillingCapabilitySchema.parse({
-      canManageBilling: false, canReadStatement: false,
+      canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
       scope: { organisationId: ids.org, teamId: ids.team, userId: user ?? ids.user, tokenVersion: 0 },
     }))
     if (['/api/alerts', '/api/integrations/products', '/api/tasks', '/api/dashboards',

@@ -1,4 +1,4 @@
-import type { ExecutorFolderSync, Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   canReadSpace,
   canWriteSpace,
@@ -21,7 +21,7 @@ import {
   type SpaceViewer,
   type SyncRendition,
 } from '@nessie/knowledge'
-import { resolveScopedSetting, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import type {
   FolderSyncFidelity,
   FolderSyncReadOnlyReason,
@@ -41,15 +41,14 @@ import type {
  * version's disclosure basis, else the released published body as a read-only
  * mirror), and a page the Finder would hide is absent here too — never listed
  * by title. On top of that the mirror leaves out agent homes and agent-private
- * spaces and pages, the `restricted` tier always, `sensitive` unless the sync
- * includes it, and archived pages.
+ * spaces and pages, which are an agent's store rather than the person's, and
+ * archived pages. Sensitive and restricted documents are the person's own and
+ * are mirrored like any other: syncing means syncing all of them.
  *
  * Content hashes are of the exact bytes the download route serves: the
  * Markdown rendition of a document, the canonical xlsx of a spreadsheet
  * version, a file's stored bytes (kept as `Attachment.storedSha256`).
  */
-
-export const FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING = 'folderSync.includeSensitive'
 
 /** Renders a spreadsheet version as its canonical `.xlsx` (`spreadsheetRendition`). */
 export type FolderSyncSpreadsheetRenderer = (input: {
@@ -66,22 +65,9 @@ export type MirroredSpaces = {
   spaces: Map<string, KnowledgeSpaceRecord & { writable: boolean }>
   syncSpaces: SyncSpace[]
   excluded: SyncExcludedSpace[]
-  includeSensitive: boolean
 }
 
 type Client = PrismaClient | Prisma.TransactionClient
-
-/** `includeSensitive` as the owner asked, unless their organisation or team locks it off. */
-export const effectiveIncludeSensitive = async (
-  client: Client,
-  sync: Pick<ExecutorFolderSync, 'organizationId' | 'teamId' | 'includeSensitive'>,
-): Promise<boolean> => {
-  const resolved = await resolveScopedSetting<boolean>(client, {
-    organizationId: sync.organizationId, teamId: sync.teamId,
-  }, FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING)
-  if (resolved.lockedAtScope !== null && resolved.value === false) return false
-  return sync.includeSensitive
-}
 
 const isPersonal = (space: KnowledgeSpaceRecord, ownerUserId: string): boolean =>
   space.userId === ownerUserId && space.metadata?.personal === true
@@ -89,7 +75,7 @@ const isPersonal = (space: KnowledgeSpaceRecord, ownerUserId: string): boolean =
 /** The spaces the mirror holds, and the readable ones it deliberately leaves out. */
 export const listMirroredSpaces = async (
   client: Client,
-  input: { organizationId: string; ownerUserId: string; viewer: SpaceViewer; includeSensitive: boolean },
+  input: { organizationId: string; ownerUserId: string; viewer: SpaceViewer },
 ): Promise<MirroredSpaces> => {
   const readable = readableKnowledgeSpaceWhere(input.organizationId, input.viewer)
   const rows = await client.knowledgeSpace.findMany({
@@ -106,10 +92,6 @@ export const listMirroredSpaces = async (
     if (!isSpaceInViewerTeam(space, input.viewer) || !canReadSpace(space, input.viewer)) continue
     if (space.ownerAgentId !== null || space.privateToAgentId !== null) {
       excluded.push({ spaceId: space.id, reason: 'agent_private_space' })
-    } else if (space.sensitivityTier === 'restricted') {
-      excluded.push({ spaceId: space.id, reason: 'restricted_space' })
-    } else if (space.sensitivityTier === 'sensitive' && !input.includeSensitive) {
-      excluded.push({ spaceId: space.id, reason: 'sensitive_excluded' })
     } else {
       const writable = canWriteSpace(space, input.viewer)
       spaces.set(space.id, { ...space, writable })
@@ -117,25 +99,22 @@ export const listMirroredSpaces = async (
         id: space.id,
         name: space.name.slice(0, 1000) || 'Untitled',
         personal: isPersonal(space, input.ownerUserId),
-        sensitivity: space.sensitivityTier === 'sensitive' ? 'sensitive' : 'normal',
+        // The wire has two words; a restricted space is marked as the more careful one.
+        sensitivity: space.sensitivityTier === 'normal' ? 'normal' : 'sensitive',
         writable,
       })
     }
   }
-  return { spaces, syncSpaces, excluded, includeSensitive: input.includeSensitive }
+  return { spaces, syncSpaces, excluded }
 }
 
 /** The pages of mirrored spaces the mirror may hold at all, before the version decision. */
-export const mirroredPageWhere = (
-  spaceIds: readonly string[],
-  includeSensitive: boolean,
-): Prisma.KnowledgePageWhereInput => ({
+export const mirroredPageWhere = (spaceIds: readonly string[]): Prisma.KnowledgePageWhereInput => ({
   spaceId: { in: [...spaceIds] },
   deletedAt: null,
   status: { not: 'archived' },
   kind: { not: 'package' },
   privateToAgentId: null,
-  sensitivityTier: includeSensitive ? { not: 'restricted' } : 'normal',
 })
 
 const EXTENSION = /^[a-z0-9][a-z0-9._+-]{0,31}$/

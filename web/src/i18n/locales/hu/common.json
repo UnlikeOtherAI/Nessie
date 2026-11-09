@@ -102,7 +102,7 @@
       "installation": "Telepítés",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Távoli executorok"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Miért a Nessie?",
@@ -164,13 +164,13 @@
       "summary": "Csatlakoztasd a Nessie-t MCP-szerverekhez, és párosíts egy külső ügynököt, hogy a nevedben dolgozhasson a Nessie-ben."
     },
     "executors": {
-      "navLabel": "Távoli executorok",
-      "title": "Távoli executorok",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Adj egy ügynöknek valódi számítógépet a munkához – Linuxon, macOS-en vagy Windowson."
     },
     "executorSetup": {
-      "navLabel": "Executor telepítése",
-      "title": "Távoli executor beállítása",
+      "navLabel": "Nessie Computer telepítése",
+      "title": "Nessie Computer beállítása",
       "summary": "Telepítsd, párosítsd és kezeld azt a számítógépet, amely a Nessie-ügynökökkel dolgozik."
     },
     "eu": {

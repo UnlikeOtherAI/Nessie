@@ -17,7 +17,7 @@ import type {
 } from '../../../shared/sidebar-menu'
 import { sidebarBranch } from '../../../shared/sidebar-menu'
 import { WireframeFileBranch } from '../wireframe/WireframeFileBranch'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { documentsTreeIcon, found, namedWith, pressedWith, type Kind } from './documents-tree-rows'
@@ -250,6 +250,19 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     selection: row.id === activeRootRowId ? 'current' : undefined,
   })
 
+  // A root folder's own menu — Open, Get Info, Sharing — the same one its row
+  // gets in the Columns view's root column, behind a right-click, Shift+F10, a
+  // long press and the row's "⋯".
+  const rootMenu = (row: Extract<FinderRootRow, { kind: 'space' }>, label: string) => (input.menus
+    ? {
+      gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
+      menu: {
+        label: t('rowActions', { name: label }),
+        onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
+      },
+    }
+    : {})
+
   const space = (
     row: Extract<FinderRootRow, { kind: 'space' }>,
     label: string,
@@ -263,19 +276,8 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       input.onReopenSpace()
       input.onOpenRoot(row)
     }
-    // A space's own menu — Get Info, Sharing, New folder in it — the same
-    // one its row gets in the Columns view's root column.
-    const rowMenu = input.menus
-      ? {
-        gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
-        menu: {
-          label: t('rowActions', { name: label }),
-          onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
-        },
-      }
-      : {}
     return {
-      ...rowMenu,
+      ...rootMenu(row, label),
       children: documentsOf(spaceId, t('couldNotLoadYourDocuments')),
       data: found(row.id, 'space', 'root'),
       emphasis: 'strong',
@@ -305,6 +307,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       input.onOpenAgent(home)
     }
     return [{
+      ...rootMenu({ id: home.spaceId, kind: 'space', role: 'agent', space: home }, label),
       children: documentsOf(home.spaceId, t('couldNotLoadAgentDocuments')),
       data: found(home.spaceId, 'space', 'item'),
       expansion: {

@@ -2,6 +2,7 @@
   "title": "K odeslání",
   "views": {
     "to_review": "Ke kontrole",
+    "scheduled": "Naplánováno",
     "with_agent": "U agenta",
     "sent": "Odesláno",
     "skipped": "Přeskočeno"
@@ -17,19 +18,22 @@
     "count_few": "{{count}} zprávy",
     "count_other": "{{count}} zpráv",
     "requestChip": "Požadavek: {{request}}",
-    "resize": "Změnit šířku seznamu"
+    "resize": "Změnit šířku seznamu",
+    "truncated": "Zobrazuje se prvních 500. Vyřiďte je a uvidíte další."
   },
   "empty": {
     "firstTitle": "Zatím není co kontrolovat",
-    "firstBody": "Když agenta požádáte, aby zprávy připravil, ale neodesílal – třeba představení pro každou hospodu, kterou najde –, každá na vás počká tady i s důvody a podklady agenta. Nic neodejde, dokud nestisknete Odeslat.",
+    "firstBody": "Když agenta požádáte, aby zprávy připravil, ale neodesílal – třeba představení pro každou hospodu, kterou najde –, každá na vás počká tady i s důvody a podklady agenta. Nic neodejde, dokud nestisknete Odeslat nebo ji nenaplánujete.",
     "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",
     "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
     "sent": "Odsud se zatím nic neodeslalo.",
-    "skipped": "Žádná zpráva nebyla přeskočena."
+    "skipped": "Žádná zpráva nebyla přeskočena.",
+    "scheduled": "Nic není naplánováno. Naplánovaná zpráva tu čeká, dokud neodejde."
   },
   "row": {
     "rewritten": "Přepsáno",
-    "edited": "Upraveno"
+    "edited": "Upraveno",
+    "notSent": "Neodesláno"
   },
   "reader": {
     "title": "Zpráva",
@@ -67,9 +71,6 @@
     "body": "Text",
     "edited": "Tuto zprávu jste upravili.",
     "restore": "Zrušit mé úpravy",
-    "length_one": "{{count}} znak",
-    "length_few": "{{count}} znaky",
-    "length_other": "{{count}} znaků",
     "smsLength_one": "{{count}} znak · {{parts}} × SMS",
     "smsLength_few": "{{count}} znaky · {{parts}} × SMS",
     "smsLength_other": "{{count}} znaků · {{parts}} × SMS"
@@ -79,8 +80,11 @@
     "sendBack": "Vrátit agentovi…",
     "restore": "Znovu zkontrolovat",
     "sendEmail": "Odeslat e-mail",
-    "sendWhatsapp": "Odeslat přes WhatsApp",
-    "sendSms": "Odeslat SMS"
+    "sendSms": "Odeslat SMS",
+    "takeBack": "Zkontrolovat sám/sama",
+    "unschedule": "Zrušit naplánování",
+    "schedule": "Naplánovat…",
+    "sendNow": "Odeslat hned"
   },
   "notice": {
     "justSent": "Odesláno: {{name}}. Teď se zobrazuje {{next}}.",
@@ -88,7 +92,13 @@
     "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
     "sent": "Odesláno {{time}} ({{by}}).",
     "openConversation": "Otevřít konverzaci",
-    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno."
+    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno.",
+    "someone": "Někdo",
+    "notSent": "Zpráva neodešla ({{time}}).",
+    "suggested": "{{agent}} navrhuje odeslat ji {{when}}.",
+    "scheduled": "Odejde {{when}}, naplánováno: {{by}}. Chcete-li ji změnit, zrušte naplánování.",
+    "sending": "Odesílá se…",
+    "cannotSend": "Odeslat ji mohou jen lidé, kteří odpovídají z účtu {{from}}."
   },
   "sendBack": {
     "title": "Vrátit agentovi {{agent}}",
@@ -101,5 +111,65 @@
     "every_one": "Použít tuto poznámku i pro {{count}} další zprávu, která z tohoto požadavku čeká",
     "every_few": "Použít tuto poznámku i pro {{count}} další zprávy, které z tohoto požadavku čekají",
     "every_other": "Použít tuto poznámku i pro {{count}} dalších zpráv, které z tohoto požadavku čekají"
+  },
+  "failure": {
+    "credits": "Týmu došel kredit na SMS.",
+    "address": "Na tuto adresu nebo číslo nelze odeslat.",
+    "held": "S tímto číslem už existuje konverzace, kterou nevyřizujete vy. Otevřete ji raději v Doručených.",
+    "sender": "Účet ji nemohl odeslat.",
+    "authorization": "Ten, kdo ji naplánoval, už z tohoto účtu nemůže odesílat.",
+    "rejected": "Poskytovatel zprávu odmítl.",
+    "interrupted": "Odesílání se zastavilo dřív, než zpráva odešla."
+  },
+  "problem": {
+    "generic": "Nepovedlo se. Zkuste to znovu.",
+    "conflict": "Zpráva se od otevření změnila. Zkontrolujte ji a zkuste to znovu.",
+    "sender": "Z tohoto účtu nemůžete odesílat.",
+    "notAuthorized": "Vaše přihlášení nemohlo povolit pozdější odeslání. Přihlaste se znovu a zprávu naplánujte.",
+    "subject": "E-mail potřebuje předmět.",
+    "body": "Zpráva nemá žádný text.",
+    "tooLong": "Zpráva je pro tento kanál příliš dlouhá.",
+    "conversation": "Poznámku agentovi mohou poslat jen lidé z konverzace, ze které požadavek přišel.",
+    "answered": "Tuto zprávu už někdo vyřídil."
+  },
+  "schedule": {
+    "title": "Naplánovat odeslání",
+    "lead": "Vyberte, kdy má zpráva pro {{name}} odejít. Odejde vaším jménem a v tom znění, jaké má teď.",
+    "when": "Odeslat v",
+    "help": "Časy jsou v pásmu {{zone}}.",
+    "past": "Vyberte čas v budoucnosti.",
+    "tooFar": "Vyberte čas v příštích 90 dnech.",
+    "summary": "Odejde pro {{name}} {{when}}.",
+    "cancel": "Zrušit",
+    "confirm": "Naplánovat"
+  },
+  "card": {
+    "title_one": "{{count}} zpráva připravená pro „{{title}}“",
+    "title_few": "{{count}} zprávy připravené pro „{{title}}“",
+    "title_other": "{{count}} zpráv připravených pro „{{title}}“",
+    "toReview_one": "{{count}} ke kontrole",
+    "toReview_few": "{{count}} ke kontrole",
+    "toReview_other": "{{count}} ke kontrole",
+    "scheduled_one": "{{count}} naplánovaná",
+    "scheduled_few": "{{count}} naplánované",
+    "scheduled_other": "{{count}} naplánovaných",
+    "withAgent_one": "{{count}} u agenta",
+    "withAgent_few": "{{count}} u agenta",
+    "withAgent_other": "{{count}} u agenta",
+    "sent_one": "{{count}} odeslaná",
+    "sent_few": "{{count}} odeslané",
+    "sent_other": "{{count}} odeslaných",
+    "skipped_one": "{{count}} přeskočená",
+    "skipped_few": "{{count}} přeskočené",
+    "skipped_other": "{{count}} přeskočených",
+    "nothingYet": "Žádnou z těchto zpráv nemáte ke kontrole.",
+    "review": "Zkontrolovat v K odeslání",
+    "open": "Otevřít v K odeslání",
+    "withheld": "Pro K odeslání byly připraveny zprávy. Nemůžete je otevřít.",
+    "failed": "Připravené zprávy se nepodařilo načíst."
+  },
+  "doorway": {
+    "sentFrom": "Odesláno z K odeslání: {{request}}",
+    "why": "Proč"
   }
 }

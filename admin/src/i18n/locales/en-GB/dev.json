@@ -117,7 +117,13 @@
     "hint": "Claude Code and Codex sign-ins on this computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok website",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -316,5 +322,83 @@
     "body": "{{title}} · {{computer}}",
     "open": "Open session",
     "turnEnded": "{{program}} is waiting for your next message"
+  },
+  "dashboard": {
+    "title": "Computer dashboard",
+    "layout": "Dashboard layout",
+    "accounts": "Account quotas",
+    "left": "left",
+    "allowance": "Remaining allowance",
+    "up": "Up {{days}}d {{hours}}h",
+    "cores": "Cores: {{value}}",
+    "load": "load {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB free",
+    "history": "CPU and GPU usage over 60 seconds",
+    "noProcesses": "No process reading.",
+    "privateAccounts": "Only the person who connected a computer can see its account quotas.",
+    "resetDue": "Reset due",
+    "resetIn": "Reset in",
+    "accountStale": "Last account reading: {{time}}",
+    "ci": "Failing CI",
+    "ciNoComputers": "No computers connected. Connect a computer to see its GitHub checks here.",
+    "ciLoadFailed": "Couldn’t load GitHub checks.",
+    "ciPullRequests": "Pull requests",
+    "ciWaiting": "Waiting for GitHub readings.",
+    "ciClear": "No failing checks reported.",
+    "ciIncomplete": "Some GitHub readings are unavailable.",
+    "ciTruncated": "Only the newest 30 pull requests were checked.",
+    "ciChecked": "GitHub checked {{time}}",
+    "layouts": {
+      "1a": "Gauges",
+      "1b": "Bars",
+      "1c": "History"
+    },
+    "state": {
+      "live": "Live",
+      "connecting": "Connecting…",
+      "offline": "Not answering",
+      "unavailable": "Waiting for system readings",
+      "stale": "Last reading",
+      "error": "Couldn’t load readings"
+    },
+    "ciState": {
+      "signed_out": "Sign in to GitHub on the computer to see failing checks.",
+      "not_installed": "GitHub CLI is not installed on this computer.",
+      "unavailable": "GitHub readings are unavailable."
+    },
+    "duration": {
+      "days": "{{days}}d {{hours}}h",
+      "hours": "{{hours}}h {{minutes}}m",
+      "minutes": "{{minutes}}m {{seconds}}s"
+    },
+    "quotaLoading": "Reading account quotas…",
+    "noAccounts": "No account readings yet. Sign in to your coding apps on a connected computer.",
+    "accountsUnavailable": "Account readings couldn’t be loaded.",
+    "grokSource": "Open the SysMon app on {{computer}} and sign in to Grok to read its website limits.",
+    "back": "Back to Computers",
+    "resetCredits": "Available resets: {{count}}",
+    "accountsIncomplete": "Some account readings could not be shown. Check the provider setup on your computers.",
+    "cursorWindows": {
+      "totalPercentUsed": "Overall",
+      "autoPercentUsed": "Cursor models",
+      "apiPercentUsed": "Other models"
+    },
+    "connectBody": "See each computer’s CPU, memory and disk, and how much of your Claude, Codex and other AI plans is left.",
+    "accessDenied": "You don’t have access to readings from {{computers}}.",
+    "readingsFailed": "Couldn’t load computer readings from {{computers}}.",
+    "accountsDenied": "You don’t have access to these account readings.",
+    "accountsOffline": "Account quotas return when your computers reconnect.",
+    "accountsOfflineComputer": "Account quotas return when {{computer}} reconnects.",
+    "privateComputer": "Only the person who connected {{computer}} can see its account quotas.",
+    "offlineNumbers": "{{computer}} isn’t answering; numbers are from the last reading {{time}}.",
+    "offlineComputer": "{{computer}} isn’t answering. Readings return when it reconnects.",
+    "lastReading": "From last reading {{time}}",
+    "accountUnnamed": "Account name unavailable",
+    "accountUnknown": "Account unknown · shown per computer",
+    "windowResetsIn": "{{window}} · reset in",
+    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again.",
+    "connectTitle": "Connect a computer to see its readings"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "browsers": "Ihre Kelpie-Browser",
+  "browsers": "Deine Browser",
   "browser": "Browser",
   "action": "Aktion",
   "empty": "Öffnen Sie Kelpie und melden Sie sich mit demselben Konto an.",
@@ -21,7 +21,7 @@
   "actionFailed": "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut.",
   "disconnectBody": "Dieser Browser nimmt keine Arbeit mehr von Nessie an. Laufende Arbeit wird gestoppt.",
   "cancel": "Abbrechen",
-  "choose": "Ihren Kelpie-Browser auswählen",
+  "choose": "Browser auswählen",
   "choiceHelp": "Wählen Sie den Browser für Nachrichten in diesem Gespräch. Der Agent kann sichtbare Tabs steuern; lokale Extraktion benötigt ein bereites Textmodell.",
   "clear": "Browserauswahl löschen",
   "conversationActivity": "Aktivität in diesem Gespräch",
@@ -36,7 +36,7 @@
   },
   "status": {
     "ready": "Bereit",
-    "paused": "In Kelpie pausiert",
+    "paused": "Pausiert",
     "signed_out": "Abgemeldet",
     "offline": "Offline",
     "revoked": "Getrennt"
@@ -64,5 +64,11 @@
     "extract": "Mit lokaler KI extrahieren"
   },
   "allow": "Verbindung erlauben",
-  "allowNamed": "Verbindung für {{name}} erlauben"
+  "allowNamed": "Verbindung für {{name}} erlauben",
+  "openBrowser": "Browser auf diesem Gerät öffnen",
+  "openingBrowser": "Browser wird geöffnet…",
+  "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut.",
+  "nativeEmpty": "Öffne den Browser auf diesem Gerät. Dein Assistent kann seine Tabs verwenden.",
+  "signOutFailed": "Abmeldung fehlgeschlagen. Versuche es im Kontomenü erneut. Browserzugriff gestoppt.",
+  "nativeIntro": "Verwende den Browser auf diesem Gerät oder wähle einen anderen verbundenen Browser. Nur du kannst diese Liste sehen. Die Aktivität gehört zum ausgewählten Team."
 }

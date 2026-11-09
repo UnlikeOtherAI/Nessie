@@ -23,7 +23,7 @@ const detail = {
   documents: billingCycleDetailV2ConformanceFixture.documents.map((item) => ({
     ...item,
     download_action: item.download_action && { ...item.download_action,
-      body: { ...item.download_action.body, ...subjectBody } },
+      body: { ...item.download_action.body, ...subjectBody, financial_scope: 'organisation' as const } },
   })),
 }
 const summary = { cycle_id: detail.cycle_id, period: detail.period, state: detail.state,
@@ -32,7 +32,7 @@ const summary = { cycle_id: detail.cycle_id, period: detail.period, state: detai
 const list = { ...billingCyclesListV2ConformanceFixture, subject: subjectBody,
   cycles: [summary] }
 
-test('cycle list uses selected-team scope and document download preserves PDF bytes', async () => {
+test('cycle list uses organisation scope and document download preserves PDF bytes', async () => {
   const requests: Array<{ path: string; body: unknown }> = []
   const deps = { env, presentationLocale: 'cs' as const, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
@@ -56,15 +56,15 @@ test('cycle list uses selected-team scope and document download preserves PDF by
   assert.equal(downloaded.contentType, 'application/pdf')
   assert.match(downloaded.bytes.toString(), /^%PDF-/u)
   assert.deepEqual(requests[0], { path: '/billing/v1/cycles/list',
-    body: { ...subjectBody, limit: 24, cursor: 'older-cursor' } })
+    body: { ...subjectBody, financial_scope: 'organisation', limit: 24, cursor: 'older-cursor' } })
   assert.deepEqual(requests.at(-1), { path: '/billing/v1/cycles/download',
     body: pdf.download_action?.body })
 })
 
-test('cycle detail rejects cross-team scope and forged download action', async () => {
+test('cycle detail rejects cross-organisation scope and forged download action', async () => {
   await assert.rejects(getUoaBillingCycle(prisma() as never, actorContext as never,
     detail.cycle_id, { env, fetchImpl: (async () => new Response(JSON.stringify({
-      ...detail, scope: { ...detail.scope, team_id: 'other-team' },
+      ...detail, scope: { ...detail.scope, organisation_id: 'other-org' },
     }))) as typeof fetch }), { code: 'UOA_BILLING_RESPONSE_INVALID' })
   const forged = { ...detail, documents: detail.documents.map((item) => ({ ...item,
     download_action: item.download_action && { ...item.download_action,

@@ -57,19 +57,20 @@ test('a browser answers no rather than reaching for a shell that is not there', 
 test('the shell, the admin helper and the router name the same route', () => {
   const rust = readRepoFile('../../desktop/src-tauri/src/document_window.rs')
   const router = readRepoFile('../src/router.tsx')
+  const publicRoutes = readRepoFile('../src/router-public-routes.tsx')
   const surfaces = readRepoFile('../src/navigation/surfaces.ts')
 
   // The Rust pastes the ids straight into this path; the helper above builds
   // the same one. A rename on either side without the other opens a window on
   // the admin's not-found screen.
   assert.match(rust, /"\/documents\/\{space_id\}\/\{page_id\}"/)
-  assert.match(router, /path: '\/documents\/:spaceId\/:pageId'/)
+  assert.match(publicRoutes, /path: '\/documents\/:spaceId\/:pageId'/)
   // Outside the navigation stack, and declared as such: a window holding one
   // document has no section to light and no Back to return to.
   assert.match(surfaces, /'\/documents\/:spaceId\/:pageId'/)
   // The route must stay out of the admin shell, or every document window
   // would open a second sidebar, rail and tab bar.
-  const routeAt = router.indexOf("path: '/documents/:spaceId/:pageId'")
+  const routeAt = router.indexOf('...createPublicRoutes(lazyElement)')
   const shellAt = router.indexOf('element: <AdminShellLayout />')
   assert.ok(routeAt > 0 && shellAt > 0 && routeAt < shellAt)
 })

@@ -1,5 +1,10 @@
 # Navigation — how it is done
 
+Empty-team recovery uses the existing tenant sign-in doorway with
+`intent=choose-team`; [team hosts](../standards/team-hosts.md) defines its exact
+organisation binding and suppression of old-team restoration. UOA owns creation
+permission and the chooser; this navigation hint grants no session or membership.
+
 This is the standing rulebook for anything that moves a person between
 screens, opens an overlay, or handles Back, in the admin (`admin/`), the
 native shells (`mobile/`, `desktop/`) and the tests that pin them. It was built
@@ -13,8 +18,9 @@ a screen, slide a layer, open an overlay, decide Back, or classify a route is
 the defect Rule zero names. If what you need is not here, extend the
 framework; do not go around it.
 
-The admin's declared routes compose `router.tsx` and the owning Clients route
-module `router-clients-routes.tsx`. The navigation totality and route code-splitting gates
+The admin's declared routes compose `router.tsx`, the owning Clients route
+module `router-clients-routes.tsx` and the shell-independent entry points in
+`router-public-routes.tsx`. The navigation totality and route code-splitting gates
 share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
 check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported
 path/composition syntax, and keeps the manifest explicit. Splitting a route family
@@ -81,10 +87,20 @@ its navigation landmark retains the accessible name Admin.
 
 Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
-AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
+AI models, Client tools, Phone numbers and Email addresses (owners and admins), Advanced and Super users. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents has shared route-backed Agents, Site agents (owners and
+route-tab strip. Advanced owns the tool registry and its separate Danger tab, whose label stays red
+in the strip and the narrow-screen dropdown, selected or unselected. Super users is a separate
+Admin menu entry immediately below Advanced, retaining `/admin/advanced/super-users`.
+Its Back destination is Admin. Super users owns the other former lower-list controls;
+its entire route family, including existing nested addresses, requires the live
+app-wide super-user flag. Organisation ownership or administration never grants
+that access. The registry and archive action keep their organisation permissions.
+Danger uses `/admin/advanced/tools?source=danger`; the old standalone route is removed.
+Only admins of the selected team or organisation see its tab.
+Selecting Danger hides the registry controls and makes no registry request.
+Agents has shared route-backed Agents, Site agents (owners and
 admins only) and Agent Store tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
 another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
@@ -107,7 +123,7 @@ destinations. Skills owns `/admin/advanced/skills`: category and pagination are 
 with nested skill bundles and document routes. Its Markdown editor is a nested
 stage; history uses a dialog and a scoped cursor trail. Folder, category and
 document navigation use the shared Back resolver, including linked references.
-Tool feedback opens from the Advanced home and uses one nested
+Tool feedback opens from the Super users home and uses one nested
 report route; the list's query, tool, indexing state, sort, pagination and
 similarity anchor are URL state, so reload and the navigation ledger's Back
 restore the selected view. Retired HubSpot settings addresses redirect to
@@ -142,6 +158,9 @@ and IDLE and FINISHED remain folded shelves. There is no truncation footer.
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
 section, rather than the Admin configuration page. Switching computers replaces
 the selected monitor and its readings; session addresses remain unchanged.
+Failing CI opens `/dev/failing-ci` from its own Computers menu row on every
+viewport. It has the same section gate and Back parent as the dashboard, and
+shows owner-only GitHub reports separately from fleet and computer readings.
 The computer icon carries green presence for online/draining and red for other
 states, both in the menu and monitor header. The existing status text remains.
 Known computer names and last-known presence restore from the team's scoped
@@ -177,3 +196,5 @@ pages or phone navigation; denied deep links replace the route with Channels.
 Dev session toasts are mounted only for enabled viewers. Admin computer
 management and its server resource permissions are unchanged. These are UI
 rollout flags, not new API authorization rules.
+
+Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).

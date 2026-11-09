@@ -94,6 +94,7 @@ export default defineConfig(({ command, mode }) => {
   const includeExecutorLocalMcpFixture = env.NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE === '1'
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
   const includeExecutionIssuerFixture = env.NESSIE_EXECUTION_ISSUER_E2E_FIXTURE === '1'
+  const includeAgentPairingFixture = env.NESSIE_AGENT_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
@@ -109,6 +110,7 @@ export default defineConfig(({ command, mode }) => {
   const includeTaskDialogFixture = env.NESSIE_TASK_DIALOG_E2E_FIXTURE === '1'
   const includeBoardListFixture = env.NESSIE_BOARD_LIST_E2E_FIXTURE === '1'
   const includeOverlayLayerFixture = env.NESSIE_OVERLAY_LAYER_E2E_FIXTURE === '1'
+  const includePopoverDismissFixture = env.NESSIE_POPOVER_DISMISS_E2E_FIXTURE === '1'
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
@@ -161,6 +163,7 @@ export default defineConfig(({ command, mode }) => {
     },
   }] : [])],
   build: { assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
+  ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
@@ -340,10 +343,12 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
-      || includeUiCatalogFixture || includeReplyBroadcastFixture
-      || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
+      || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
+      || includeAgentPairingFixture || includeAgentSetupFixture
+      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
+      '@nessie/executor-protocol': resolve(__dirname, '../executor/packages/protocol/src'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
       '@nessie/screen-bar': resolve(__dirname, '../packages/screen-bar/src/index.ts'),
     } } : {}),

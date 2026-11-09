@@ -15,6 +15,10 @@
 !packages/knowledge/patches
 !packages/knowledge/patches/**
 
+!mobile
+!mobile/patches
+!mobile/patches/**
+
 !gateway
 !gateway/**
 

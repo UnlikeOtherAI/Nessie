@@ -15,7 +15,7 @@ const mirrored = (snapshot: Snapshot) => JSON.stringify(MIRRORED.map((key) => ke
  * mirrors the running model onto each active local binding on that host: its
  * digest, its context (the provider's report for that model, or the one its
  * owner entered when the provider reports none), every capability it offers (vision included, so
- * images reach a model that can see them) and its output ceiling. Pulling
+ * images reach a model that can see them) and its output ceiling, or none when it reports none. Pulling
  * newer Ollama weights, editing a Strata endpoint or changing a limit
  * therefore never leaves an agent red as "model changed".
  *
@@ -44,8 +44,9 @@ export const followRunningLocalModels = async (tx: Prisma.TransactionClient, inp
       ?? (running.length === 1 ? running[0] : undefined)
     if (!model) continue
     const saved = (binding.capabilitySnapshot ?? {}) as Snapshot
+    // A value the model no longer reports is dropped, not kept from an older report.
     const snapshot: Snapshot = Object.fromEntries(Object.entries(saved)
-      .filter(([key]) => key !== 'identitySource' && key !== 'modelRevision'))
+      .filter(([key]) => !(MIRRORED as readonly string[]).includes(key)))
     Object.assign(snapshot, { capabilities: model.capabilities },
       model.maxOutputTokens === undefined ? {} : { maxOutputTokens: model.maxOutputTokens },
       model.identitySource ? { identitySource: model.identitySource } : {},

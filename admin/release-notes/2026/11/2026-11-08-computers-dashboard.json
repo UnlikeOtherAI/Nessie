@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Compare computer readings and AI plan allowances",
+  "changes": [
+    "Choose Gauges, Bars or History in Computers to compare CPU, GPU, memory and disk readings, or open one computer for its process list.",
+    "See available AI plan allowances beside the computer readings. Recognized accounts shared across computers appear once, while separate workspaces keep their own limits.",
+    "Updated computers keep the last minute of readings locally and share statistics while someone views them. Account readings remain visible only to the person who connected the computer."
+  ],
+  "pullRequest": 1640
+}

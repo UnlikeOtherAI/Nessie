@@ -40,7 +40,9 @@ export const AdminSectionLinks = ({
               ? t(item.linkDescriptionKey)
               : item.scopeHint ? t(`adminNav.adminNavigation.scopes.${item.scopeHint}`) : undefined}
             leading={item.superuserOnly ? <Icon aria-hidden="true" name="lock" size="sm" /> : undefined}
-            title={t(adminNavItemTranslationKey(item.path) ?? item.label)}
+            title={<span className={item.tone === 'danger' ? 'text-[color:var(--danger)]' : undefined}>
+              {t(adminNavItemTranslationKey(item.path) ?? item.label)}
+            </span>}
             to={item.path}
           />
         ))}

@@ -1,12 +1,8 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
-import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
-import {
-  UoaBillingPlanSummary,
-  UoaBillingStatementPanel,
-} from '../components/features/billing/UoaBillingStatementPanel'
+import { UoaOrganisationBillingOverview } from '../components/features/billing/UoaOrganisationBillingOverview'
+import { UoaTeamUsageOverview } from '../components/features/billing/UoaTeamUsageOverview'
+import { BillingFundingRequest } from '../components/features/billing/BillingFundingRequest'
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -14,7 +10,6 @@ import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
 import { BILLING_REGION_INTENT, useBillingRegion } from '../facades/billing/region'
-import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
 import {
@@ -27,28 +22,19 @@ import {
 import { useConsumedIntent } from '../navigation/intent'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { isAppStoreApp } from '../lib/app-store-app'
+import { RedirectRoute } from '../navigation/RedirectRoute'
 
 /**
- * The billing service's own page for this organisation, at two addresses: Admin ›
- * Credits and billing for the people who manage billing, and Your settings ›
- * Usage for everyone else. The service decides the projection each reader gets
- * — a member sees their own usage and the team totals — so the screen is one
- * component and only its name changes. Local telemetry is never rendered here
- * (Admin › Usage and limits is that).
+ * One organisation billing home. UOA admits current organisation owners/admins;
+ * the selected team identifies the actor, never the financial aggregation.
+ * Legacy personal addresses reach this same gate and disclose no member finances.
  */
-const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
-  eyebrowKey: string; titleKey: string
-  /** The organisation's billing region: the organisation's page shows it, the member's projection does not. */
-  region?: boolean
-}) => {
+export const BillingPage = () => {
   const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
-  const canReadStatement = billingCapability.data?.canReadStatement === true
-  // The prototype's two-view navigation ("Usage & billing" ↔ "Statement")
-  // mapped onto this one route: both views read the same real queries, this
-  // just changes which panels are on screen.
-  const [view, setView] = useState<'statement' | 'usage'>('usage')
+  const canManage = billingCapability.isSuccess && billingCapability.data.canManageBilling
+  const canReadTeam = billingCapability.isSuccess && billingCapability.data.canReadTeamUsage === true
   // A return from UOA prompts verification; its URL does not prove payment. The intent
   // (docs/navigation/overview.md §8), so the notice shows for this visit and a
   // refresh or Back lands on the plain address without re-announcing it.
@@ -65,12 +51,10 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
   const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
   // A new organisation whose region could not be set as it was created lands here once with this intent: the
   // region comes first, under an alert saying why until it is chosen.
-  const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: region })
-  const regionFirst = region && regionIntent.value === 'unset'
-  // Once chosen, the region is no longer a section: its currency sits beside the balance.
-  const regionView = useBillingRegion({ enabled: region }).data
-  const billedIn = region && regionView?.region ? regionView.currency : null
-  const regionSection = region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
+  const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: canManage })
+  const regionFirst = regionIntent.value === 'unset'
+  const regionView = useBillingRegion({ enabled: canManage }).data
+  const regionSection = !regionView?.region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
     ? <Notice padding="lg" role="alert" tone="warning">
       <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>
       <p className="mt-1 text-sm">{t('region.unsetBody')}</p>
@@ -86,16 +70,11 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader
-        flowOwnsBack={view === 'statement'}
-        onBack={view === 'statement' ? () => setView('usage') : undefined}
-        eyebrow={view === 'statement' ? t(titleKey) : t(eyebrowKey)}
-        title={view === 'statement' ? t('statement.title') : t(titleKey)}
-      />
+      <ScreenHeader title={t(canReadTeam ? 'teamUsage.title' : 'page.creditsAndBillingTitle')} />
 
       <PageBody>
         <QueryState query={billingCapability} errorLabel={t('recovery.unavailable')} loadingLabel={t('credits.loading')}>
-          {() => billingCapability.data && <>
+          {() => canManage ? <>
           {showReturn && (
             <div data-testid="uoa-billing-checkout-return">
               <Notice padding="lg" role={needsAttention ? 'alert' : 'status'} tone={returnTone}>
@@ -137,42 +116,20 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
             <Link className="admin-button admin-button-secondary justify-self-start"
               to={returnPath} onClick={clearBillingReturn}>{t('recovery.back')}</Link>
           )}
-          {view === 'usage' ? (
-            <>
-              {regionFirst && regionSection}
-              {/* The prototype's order: balance, then the plan and what is
-                  subscribed, then where the credits went, then the paperwork. */}
-              <UoaBillingCreditsPanel
-                afterBalance={(
-                  <>
-                    {canReadStatement && <UoaBillingPlanSummary />}
-                    <UoaBillingRecurringAddonsPanel />
-                  </>
-                )}
-                billedIn={billedIn}
-                onViewStatement={canReadStatement ? () => setView('statement') : undefined}
-              />
-              {!regionFirst && regionSection}
-              {canReadStatement && (
-                <SettingsGroup title={t('invoices.title')}>
-                  <SettingsLinkRow title={t('cycles.view')} to="/admin/billing/cycles" />
-                  <SettingsLinkRow title={t('invoices.view')} to="/admin/billing/invoices" />
-                </SettingsGroup>
-              )}
-            </>
-          ) : (
-            canReadStatement && <UoaBillingStatementPanel />
-          )}
-          </>}
+          {regionSection}
+          {regionView?.region && <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="billing-region">
+            {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
+          </p>}
+          <UoaOrganisationBillingOverview />
+          </> : canReadTeam ? <UoaTeamUsageOverview /> : <div className="grid justify-items-start gap-3">
+            <p role="alert">{t('overview.managerOnly')}</p>
+            <BillingFundingRequest primary />
+          </div>}
         </QueryState>
       </PageBody>
     </section>
   )
 }
 
-/** Admin › Credits and billing — where a billing checkout returns. */
-export const BillingPage = () => <CreditsScreen eyebrowKey="page.organisationEyebrow" titleKey="page.creditsAndBillingTitle"
-  region />
-
-/** Your settings › Usage — the member's projection of the same page. */
-export const PersonalUsagePage = () => <CreditsScreen eyebrowKey="page.yourSettingsEyebrow" titleKey="page.usageTitle" />
+/** Retained deep links use the organisation home and its current manager gate. */
+export const PersonalUsagePage = () => <RedirectRoute to="/admin/billing" />

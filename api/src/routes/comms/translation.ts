@@ -105,7 +105,8 @@ export const registerCommsTranslationRoutes = (
     const actor = actorFor(request, reply)
     if (!actor) return reply
     try {
-      const management = await resolveSelectedTeamManagement(prisma, actor)
+      const management = await resolveSelectedTeamManagement(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver })
       const [policy, availableModels] = await Promise.all([
         prisma.commsTranslationPolicy.findUnique({ where: { teamId: management.teamId } }),
         management.canManageTeam ? modelOptions(actor, management.teamId) : [],
@@ -130,7 +131,8 @@ export const registerCommsTranslationRoutes = (
     const body = actor && parseInput(UpdateCommsTranslationSettingsSchema, request.body, reply)
     if (!actor || !body) return reply
     try {
-      const management = await resolveSelectedTeamManagement(prisma, actor)
+      const management = await resolveSelectedTeamManagement(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver })
       if (!management.canManageTeam) {
         return sendApiError(reply, 403, 'FORBIDDEN', 'Team administrator access is required.')
       }

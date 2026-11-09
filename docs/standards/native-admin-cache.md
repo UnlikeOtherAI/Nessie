@@ -12,6 +12,11 @@ release, offer its update dialog or reload to enforce its accepted version.
 
 ## Release and activation
 
+Human-facing versions follow [admin release versions](admin-releases.md).
+Deployment allocates SemVer numbers in the durable archive; the content hash
+continues to own cache selection and integrity. The dialog shows both release
+numbers and can offer an update after failed API reads when the client is stale.
+
 `admin/scripts/native-admin-bundle.mjs` inventories the final Vite output before
 precompression. It includes the entry document, public boot scripts, all lazy
 screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,
@@ -20,8 +25,10 @@ excluded. The entry carries its release ID. `/.nessie-native-admin-version.json`
 current pointer; `/.nessie-native-admin/manifests/<id>.json` contains file paths, decoded
 byte lengths and SHA-256 hashes. The pointer is written last.
 
-`native-admin-cache-worker.js`, imported by the existing push service worker,
-downloads into a unique staging cache and verifies every file before recording
+`native-admin-cache-controller.js` owns preparation and cache commands for the
+worker and the planned iOS document transport. `native-admin-cache-worker.js`,
+imported by the existing push service worker, adapts worker clients and fetches
+to that controller. It downloads into a unique staging cache and verifies every file before recording
 a complete release. One IndexedDB transaction changes the accepted pointer.
 Partial downloads never become active. Files come only from the current admin
 origin, without credentials or redirects. API responses are never saved there.
@@ -84,9 +91,15 @@ cache is fully reconstructed, including screens not opened during recovery.
 ## The person's decision
 
 The update dialog is shared by all native wrappers and is available on signed-in
-and sign-in routes. It offers Update and Cancel:
+and sign-in routes. Both this dialog and the direct desktop app update prompt
+use the shared blocking overlay layer. Their scrim covers the whole window,
+including the Help/assistant rail, its drawer and any open document or menu.
+Keyboard focus and Back stay with the update decision until it is dismissed;
+controls behind it become available again afterwards. It offers Update, Not now
+and Show release notes; [release notes](release-notes.md) defines lazy English
+content, translated controls and the 80% viewport cap:
 
-- Cancel persists dismissal of that candidate and keeps the accepted version
+- Not now persists dismissal of that candidate and keeps the accepted version
   across process restarts. A deliberate Full refresh or Cmd/Ctrl+R checks again
   and can reopen the dismissed update.
 - Update downloads and verifies the selected release, commits it, then reloads
@@ -148,3 +161,43 @@ only. Set `NESSIE_CACHE_PROBE_URL`, `NESSIE_CACHE_PROBE_OUTPUT` and the server's
 `NESSIE_CACHE_PROBE_PORT` explicitly. Preserve results before removing the
 worktree. The native platform matrix, raw before/after measurements and remaining
 verification are recorded in the [implementation ledger](../plans/2026-11-05-native-admin-cache.md).
+
+## iOS document transport
+
+Nessie’s built-in browser must control arbitrary websites and browse reachable
+local sites while preserving accepted/offline admin releases. The global
+App-Bound Domains restriction is incompatible with arbitrary-site script access;
+removing it alone is not delivery. Keep the existing HTTPS origin and cookies.
+
+At source 520314cf41, the isolated iPad simulator probe without App-Bound Domains
+read and wrote CacheStorage, loaded static and dynamic data-URL modules, and ran
+a blob module worker from a simulated HTTPS document. Its origin and secure
+context were retained. The custom-scheme cross-origin module was rejected before
+its resource handler ran. These are transport observations, not production cache
+or authentication acceptance. The same durable cache store and shared controller
+are the basis for the native transport; do not fork update decisions or state.
+
+The iOS candidate packages its bootstrap with the app and uses WebKit’s public
+`loadSimulatedRequest` API at the original HTTPS URL. Its iOS minimum is 16.4
+for native import maps. The patched React Native WebView applies that behavior
+only to the marked Nessie document at its configured origin, including reloads
+and same-origin app navigations; public forms and API paths remain outside it.
+Cookies still use the default WebKit store and the existing shared-cookie sync.
+The same verified release files, IndexedDB selection and operation controller
+own first adoption, Update, Not now, repair and restart. The document adapter
+also serves the existing MessageChannel protocol to older accepted releases.
+Static API responses and identity data are never added to the bundle cache.
+
+The loader resolves modules, styles, fonts, images, workers, WASM and worklets
+from verified release bytes. Its content policy derives from the admin nginx
+policy, adding document-scoped Blob resources and a nonce for the native
+bootstrap and import map. Preparation has the cache controller’s four-minute
+bound; the ordinary native blank-page watchdog starts after preparation. Errors
+use the existing native loading-recovery surface. First installation still
+requires an online load; cached installation selection survives native upgrades.
+Production installed-app acceptance remains open in the integration plan.
+
+Sandboxed previews retain their own content policy. A verified, self-contained
+classic runtime that the preview already authorizes can run inline with a nonce;
+the loader never authorizes an invalid source expression or nonce. This avoids
+opaque-frame access to parent Blob URLs without exposing the native bridge.

@@ -21,7 +21,7 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOrgAdmin } = deps
+  const { prisma, requireActorContext, requireSuperAdmin } = deps
 
   const sendPolicyRuleError = (reply: FastifyReply, error: unknown): boolean => {
     if (error instanceof PolicyRuleError) {
@@ -54,7 +54,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/policy/rules', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const query = request.query as Record<string, string | undefined>
     type ListPolicyRulesFilters = Parameters<typeof listPolicyRules>[2]
@@ -76,7 +76,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.post('/api/policy/rules', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreatePolicyRuleBodySchema, request.body, reply)
     if (!body) return reply
@@ -108,7 +108,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.put('/api/policy/rules/:ruleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId } = request.params as { ruleId: string }
     const body = parseInput(UpdatePolicyRuleBodySchema, request.body, reply)
@@ -134,7 +134,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.delete('/api/policy/rules/:ruleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId } = request.params as { ruleId: string }
     try {
@@ -158,7 +158,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.post('/api/policy/rules/:ruleId/bindings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId } = request.params as { ruleId: string }
     const body = parseInput(AddPolicyBindingBodySchema, request.body, reply)
@@ -191,7 +191,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.delete('/api/policy/rules/:ruleId/bindings/:bindingId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId, bindingId } = request.params as { ruleId: string; bindingId: string }
     let removed: boolean

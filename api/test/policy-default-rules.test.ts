@@ -140,7 +140,7 @@ test('the delete route answers a protected default with 409 and its reason', asy
   registerPolicyRoutes(app, {
     prisma: rulesPrisma(PROTECTED_KEY).prisma,
     requireActorContext: () => actorContext,
-    requireOrgAdmin: () => true,
+    requireSuperAdmin: async () => true,
   } as unknown as Parameters<typeof registerPolicyRoutes>[1])
   try {
     const response = await app.inject({ method: 'DELETE', url: '/api/policy/rules/rule-1' })

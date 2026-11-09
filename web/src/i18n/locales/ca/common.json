@@ -102,7 +102,7 @@
       "installation": "Instal·lació",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Executors remots"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Per què Nessie",
@@ -164,13 +164,13 @@
       "summary": "Connecta Nessie a servidors MCP i empareja un agent extern perquè pugui treballar a Nessie en nom teu."
     },
     "executors": {
-      "navLabel": "Executors remots",
-      "title": "Executors remots",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Dona a un agent un ordinador de veritat on treballar, amb Linux, macOS o Windows."
     },
     "executorSetup": {
-      "navLabel": "Instal·la un executor",
-      "title": "Configura un executor remot",
+      "navLabel": "Instal·la Nessie Computer",
+      "title": "Configura Nessie Computer",
       "summary": "Instal·la, empareja i gestiona un ordinador que funciona amb els agents de Nessie."
     },
     "eu": {

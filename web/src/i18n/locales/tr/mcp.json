@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Bir ajana araç vermek",
-      "projection": "Bir sunucuyu bağlamak, araçlarını kimseye vermez. Bir örnek kurulduğunda Nessie onu yoklar ve reklam ettiği her aracı araç kaydına yansıtır; yönetim arayüzünde <code>/admin/advanced/tools</code> adresinde gösterilen de budur — yerleşik araçlar, MCP araçları, paket araçları ve executor araçları, her biri kaynağı ve durumuyla birlikte tek bir listede.",
+      "projection": "Bir sunucuyu bağlamak, araçlarını kimseye vermez. Bir örnek kurulduğunda Nessie onu yoklar ve reklam ettiği her aracı araç kaydına yansıtır. Yönetici, bunu <code>/admin/advanced/tools</code> adresinde gösterir: yerleşik araçlar, MCP araçları, paket araçları ve bilgisayar araçları, her biri kaynağı ve durumuyla birlikte tek bir listede.",
       "status": "Yansıtılan bir aracın üç durumdan biri vardır: <code>active</code>, <code>pending_review</code> veya <code>disabled</code>. Paylaşılan kapsamlı bir kurulumdan gelen araçlar <code>pending_review</code> durumunda gelir ve bir ajanın onları görmesi için o sayfada onaylanmaları gerekir; kendi <code>user</code> kapsamınızdaki kurulumdan gelen araçlar ise hemen etkin olur, çünkü yalnızca siz maruz kalırsınız. İnceleme tek seferlik bir tören değil, tekrarlanan bir işlemdir: sonraki bir yoklama bir aracın açıklamasının ya da şemasının kaydığını bulursa, araç yeniden <code>pending_review</code> durumuna geçer ve biri değişikliğe bakana kadar sunulmaz.",
       "whoMayCall": "Etkin bir aracı hangi ajanların çağırabileceği iki yoldan biriyle belirlenir:",
       "callItems": [

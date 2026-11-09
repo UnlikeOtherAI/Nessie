@@ -534,6 +534,14 @@ Ordinary canonical login without a tenant return stays unscoped. The saved confi
 URL remains valid for renewal; a later deliberate team switch remains available.
 Enterprise intents keep their exact registered configuration and owning UOA scope.
 
+An empty authenticated portal offers Choose or create a team. Its
+`/login?intent=choose-team&return=…` entry keeps the verified tenant organisation
+but suppresses automatic restoration of the old team until normal UOA sign-in
+completes. UOA alone supplies available teams and creation permission; the link
+grants neither. It does not invent membership, target a deleted team, or widen
+Me or content admission. The same entry remains usable by a member who must
+choose an admitted destination rather than create one.
+
 The authenticated `GET /api/hosts/team` and `GET /api/hosts/address` routes use
 the existing identity-bound HTTP request read scope. Admission still validates
 original assurance and current selected-team authority; profile hydration and

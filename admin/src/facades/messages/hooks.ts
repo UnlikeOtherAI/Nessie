@@ -61,6 +61,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 export interface SendMessageThreadExtras {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
+  nativeBrowserClientId?: string
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean

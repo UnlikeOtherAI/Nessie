@@ -389,8 +389,8 @@
         "detail": "Claude Code या Codex को जोड़िए ताकि वे आपकी तरह काम करें"
       },
       "executors": {
-        "label": "executors",
-        "value": "रिमोट एक्ज़ीक्यूटर",
+        "label": "कंप्यूटर",
+        "value": "Nessie Computer",
         "detail": "macOS, Linux और Windows मशीनें"
       },
       "data": {

@@ -172,6 +172,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       domId: 'projects-nav-starred',
       header: { icon: 'star' as const, label: t('sidebar.starred') },
       id: 'starred',
+      starActions: 'menu' as const,
       items: {
         items: starredProjects.map((project) => projectRow(project, 'starred')),
         status: 'ready' as const,

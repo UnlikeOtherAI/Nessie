@@ -13,6 +13,7 @@ import {
   type MeResponse,
 } from '@nessie/schemas'
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
+import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
@@ -23,11 +24,6 @@ import {
 export const LOCAL_AUTH_PROVIDER_ID = 'local'
 
 const LOCAL_AUTH_PROVIDER_LABEL = 'Email and password'
-
-const UOA_DEFAULT_BASE_URL = 'https://authentication.unlikeotherai.com'
-
-const resolveUoaBaseUrl = (): string =>
-  (process.env.UOA_BASE_URL ?? UOA_DEFAULT_BASE_URL).replace(/\/$/, '')
 
 // The public-facing URL of the authenticator behind a provider, shown in the
 // profile. OIDC/custom carry it in config; UOA's lives in the UOA_BASE_URL env
@@ -343,6 +339,8 @@ export const buildMeResponse = async (
       providerId: claims.providerId,
       providerType: claims.providerType,
       autoRedirectToSso: config.auth.autoRedirectToSso,
+      ...(claims.providerType === 'uoa' && claims.uoaIdentity
+        ? { uoaSubject: claims.uoaIdentity.subject } : {}),
     },
     features: { automaticMembership: config.automaticMembership.enabled },
     memberships,

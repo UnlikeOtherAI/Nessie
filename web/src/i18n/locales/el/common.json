@@ -102,7 +102,7 @@
       "installation": "Εγκατάσταση",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Απομακρυσμένοι εκτελεστές"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Γιατί το Nessie",
@@ -164,13 +164,13 @@
       "summary": "Συνδέστε το Nessie με διακομιστές MCP και αντιστοιχίστε έναν εξωτερικό πράκτορα, ώστε να δουλεύει μέσα στο Nessie εκ μέρους σας."
     },
     "executors": {
-      "navLabel": "Απομακρυσμένοι εκτελεστές",
-      "title": "Απομακρυσμένοι εκτελεστές",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Δώστε σε έναν πράκτορα έναν πραγματικό υπολογιστή για δουλειά, σε Linux, macOS ή Windows."
     },
     "executorSetup": {
-      "navLabel": "Εγκατάσταση εκτελεστή",
-      "title": "Ρύθμιση απομακρυσμένου εκτελεστή",
+      "navLabel": "Εγκατάσταση του Nessie Computer",
+      "title": "Ρύθμιση του Nessie Computer",
       "summary": "Εγκαταστήστε, αντιστοιχίστε και διαχειριστείτε έναν υπολογιστή που συνεργάζεται με τους πράκτορες του Nessie."
     },
     "eu": {

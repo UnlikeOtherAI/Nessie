@@ -1,0 +1,20 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../../../..",
+    "paths": {
+      "@nessie/client-core": ["packages/client-core/src/index.ts"],
+      "@nessie/schemas": ["packages/schemas/src/index.ts"],
+      "@nessie/schemas/custom-theme": ["packages/schemas/src/custom-theme.ts"],
+      "@nessie/executor-protocol": ["executor/packages/protocol/src/index.ts"],
+      "@nessie/executor-protocol/*": ["executor/packages/protocol/src/*"],
+      "@nessie/screen-bar": ["packages/screen-bar/src/index.ts"],
+      "@nessie/site-agent-browser": ["packages/site-agent-browser/src/index.ts"],
+      "@unlikeotherai/billing-statement-protocol": ["packages/billing-statement-protocol/src/index.ts"]
+    }
+  },
+  "include": [
+    "../../../src/components/features/finance/FinanceMockScreen.tsx",
+    "../../../test/finance-session-statements-presentation.test.ts"
+  ]
+}

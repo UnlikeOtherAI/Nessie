@@ -109,7 +109,7 @@ Checked on 2026-09-07 from the `test/executor-test-environment` worktree.
 ## Executor state
 
 - The installed Nessie Desktop app is unsigned version 0.1.0.
-- No standalone Nessie Executor MSI, Windows service, tray process, or
+- No standalone Nessie Computer MSI, Windows service, tray process, or
   `nessie-executor` command is installed.
 - The authenticated local Admin › Computers page renders an empty list and its Pair a
   computer form. It initially showed a Vite cold-load skeleton and recovered on

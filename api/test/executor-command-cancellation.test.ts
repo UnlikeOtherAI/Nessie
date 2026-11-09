@@ -5,6 +5,8 @@ import { readExecutorCommandResult, requestExecutorCommandCancellation } from '@
 import { EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandCancellationTargetSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
+import { ExecutorApiError } from '../../executor/src/api-client.js'
+import { concurrentPollRefused } from '../../executor/src/daemon-command-poll.js'
 import { signExecutorDaemonPayload } from '../../executor/src/daemon-signature.js'
 import { executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
 import {
@@ -129,6 +131,30 @@ dbTest('legacy polls keep their response shape and an undelivered cancelled comm
     const legacy = await app.inject({ method: 'POST', url: '/api/executor-daemon/commands/poll', payload: signed(world) })
     assert.deepEqual(legacy.json().data, { command: null })
     assert.equal((await world.prisma.executorCommand.findUniqueOrThrow({ where: { id: started } })).state, 'started')
+  })
+})
+
+dbTest('a concurrent poll is refused by name, so the daemon falls back to one command at a time', async () => {
+  await withWorld(async (world, app) => {
+    const commandId = await world.createCommand('leased')
+    const free = { browser: 1, coding: 1, file: 1, mcp: 1, program: 1 }
+    const payload = {
+      activeCommands: [], capacity: free, concurrency: 1, connectionEpoch: '1',
+      executorId: world.executorId, observedAt: new Date().toISOString(),
+    }
+    const concurrent = await app.inject({ method: 'POST', url: '/api/executor-daemon/commands/poll', payload: {
+      ...payload, signature: signExecutorDaemonPayload(world.machinePrivateKey, 'poll', payload),
+    } })
+    assert.equal(concurrent.statusCode, 400)
+    const { error } = concurrent.json()
+    assert.equal(error.code, 'VALIDATION_ERROR')
+    // The daemon's own reading of the answer: this Nessie does not know the shape.
+    assert.equal(concurrentPollRefused(new ExecutorApiError(error.message,
+      { code: error.code, details: error.details, status: concurrent.statusCode })), true)
+    assert.equal((await world.prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })).state, 'leased')
+    const single = await app.inject({ method: 'POST', url: '/api/executor-daemon/commands/poll', payload: signed(world) })
+    assert.equal(single.statusCode, 200)
+    assert.equal('command' in single.json().data && !('commands' in single.json().data), true)
   })
 })
 

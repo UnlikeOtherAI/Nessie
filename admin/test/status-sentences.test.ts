@@ -104,7 +104,7 @@ test('a computer waiting for its pairing is not finished, with the remedy', () =
   }
   const pending = computerStatusSentence('pending_pairing')
   assert.equal(pending.label, 'Not finished')
-  assert.match(pending.sentence, /confirm the pairing/u)
+  assert.match(pending.sentence, /keep Nessie Computer open/u)
 })
 
 test('every coding session state is a word', () => {

@@ -1,6 +1,7 @@
 # On-demand computer readings
 
-The home is Computers → a computer's monitor. The computer row opens the existing
+The home is Computers → Computer dashboard, with the same monitor scoped to each
+computer. The computer row opens the existing
 `/dev/computers/:executorId` route; Admin still owns machine configuration.
 
 Each executor samples real host counters locally every three seconds and retains
@@ -30,7 +31,8 @@ probes also wait for demand and run at most once per minute under the existing
 local discovery setting. These read-only probes never send an inference prompt.
 
 The browser renews only while its monitor is visible. Hidden documents and
-covered retained navigation layers disable the query; Back unmounts it. Crashes,
+covered retained navigation layers disable the query. Back to a visible desktop
+fleet keeps monitoring its computers; leaving all monitors stops renewals. Crashes,
 lost tabs and network failures require no stop message: demand expires within
 15 seconds of the last successful read. Another viewer can independently keep
 the same computer's request alive.
@@ -67,5 +69,5 @@ and measured hardware, then checks hidden/covered/Back expiry and recovery.
 Provider probing is disabled in this journey; it does not test installed custody,
 real SSO admission, subscription login, or production deployment.
 
-The page's layout and copy are unchanged. This change controls delivery of its
-existing readings; no screenshots of unchanged pages are required in the PR.
+The [dashboard guide](../testing/computer-dashboard.md) covers layout selection,
+account pooling, changed UI states and screenshot evidence.

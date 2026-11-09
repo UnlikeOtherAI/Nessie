@@ -2,11 +2,12 @@
 
 ## Outcome and owning surfaces
 
-An owner can select an installed Strata, llama.cpp, LM Studio, vLLM or other
-OpenAI Chat Completions server on the paired executor computer as an agent's
-main inference model. The hosted worker retains context construction, tool
-authorization, disclosure, consent, cancellation, shared physical admissions
-and receipt replay. It never opens a TCP connection to the computer, receives
+An owner can select a model from an installed Ollama, Strata, llama.cpp, LM
+Studio, vLLM or other OpenAI Chat Completions server on the paired executor
+computer as an agent's main inference model. The executor detects which kind
+of server answers at the address it is given. The hosted worker retains context
+construction, tool authorization, disclosure, consent, cancellation, shared
+physical admissions and receipt replay. It never opens a TCP connection to the computer, receives
 the endpoint URL or obtains the model API credential.
 
 The existing signed executor host polls Nessie's authenticated daemon API and
@@ -21,19 +22,27 @@ owner may choose a URL or credential. The hosted browser cannot configure it.
 
 ## Identity and trust
 
-An OpenAI-compatible model list generally reports model IDs, not weight hashes
-or trustworthy cloud/local routing evidence. Its endpoint therefore requires
-the owner's explicit local-service confirmation, immutable model revision and
-declared context/tools/thinking capabilities. The owner is responsible for
+The owner gives the executor an address, never a model list. The executor asks
+whatever answers there what it is. Ollama answers its version endpoint over
+plain HTTP and is served through its own transport at that port. Any other
+server is read as an OpenAI-compatible server that describes its own models.
+With no address saved, the executor uses Ollama on `127.0.0.1:11434`. Swapping
+one server for another on the same port needs no reconfiguration.
+
+An OpenAI-compatible server reports model IDs, not weight hashes or trustworthy
+cloud/local routing evidence. The address therefore still requires the
+owner's explicit local-service confirmation. The owner is responsible for
 using an actual local inference server, not a loopback cloud relay.
 
-The published identitySource is owner_configuration. Its manifestDigest is
-SHA256 of the canonical protocol/base URL/model revision/capabilities/context
-configuration. It is a consent pin over the owner's manifest, not a weight
-hash or cryptographic proof of locality. Credentials are excluded. Changes
-to endpoint, revision, model or capabilities require new model consent.
-Changing weights behind an unchanged model ID requires the owner to update
-revision. It cannot be detected generically through the OpenAI API.
+The published identitySource is owner_configuration: the identity comes from
+the server's report, not an Ollama weights manifest. Its manifestDigest is
+SHA256 of the canonical protocol, API base, model ID, reported context and
+output limits, reported capabilities and the loaded weights path from `/props`.
+It is a consent pin over what the server reported, not a weight hash or
+cryptographic proof of locality. Credentials are excluded. A changed address,
+limit, capability or weights file is a new digest. A saved choice follows it
+at the next heartbeat (`followRunningLocalModels`). Invocation reads the server
+again and refuses with `endpoint_model_changed` when the consented model is gone.
 
 Endpoint configuration is owner-only, atomic and outside repositories. Requests
 accept literal IPv4/IPv6 loopback, with localhost canonicalized without DNS.
@@ -46,19 +55,7 @@ or the Nessie server. No failed generation falls back to another provider.
 On the executor computer, feed this JSON on stdin to the installed CLI:
 
 ```json
-{
-  "baseUrl": "http://localhost:8080/v1",
-  "localServiceConfirmed": true,
-  "models": [{
-    "id": "qwen3.8-flash-next-gsq-rco-iq3_s",
-    "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09-IQ3_S",
-    "contextLength": 262144,
-    "maxOutputTokens": 8192,
-    "tools": true,
-    "thinking": true,
-    "vision": true
-  }]
-}
+{ "baseUrl": "http://localhost:8080", "localServiceConfirmed": true }
 ```
 
 ```text
@@ -67,38 +64,61 @@ nessie-executor local-inference endpoint status --state-dir <paired-executor-dir
 nessie-executor local-inference endpoint remove --state-dir <paired-executor-directory>
 ```
 
-An optional apiKey is accepted only inside that private stdin document; never
-put credentials on a command line. Restart the selected executor connection
-after changing backend configuration. This replaces Ollama for that paired
-host; it does not stop or alter Ollama or the inference server.
+A port-only address is asked under `/v1`; an address with a path is used as
+the API root. An optional apiKey is accepted only inside that private stdin
+document; never put credentials on a command line. `status` prints the
+detected backend, the address and the models it published. A `models` list
+saved by an earlier release is ignored rather than refused, so an update does
+not take a working endpoint offline. Restart the selected executor connection
+after changing the address. Pointing it elsewhere does not stop or alter
+Ollama or the inference server.
 
 After its fresh heartbeat, select the local model in the existing agent picker,
 then Save; there is no machine-side approval. The inference.localAgents.enabled
 setting and owner-host restriction still apply. An online executor with an
 offline model API cannot authorize a generation.
 
-When a server reports Strata's meta.n_ctx, discovery refuses an owner window
-larger than that served limit. Servers without this extension still depend on
-the owner's declared effective window. Changing the server configuration
-requires updating the private manifest.
+### What the server reports
+
+Every value is the server's own report; the executor never reads a model name
+for meaning. A value no source reports stays unknown.
+
+- **Context.** The served context from the listing: `meta.n_ctx` (llama.cpp,
+  Strata), `max_model_len` (vLLM) or `context_length`. When the listing has
+  none, `/props` gives `default_generation_settings.n_ctx` for the loaded
+  model. It is bounded by the model's own `meta.n_ctx_train` and the
+  protocol's 1,000,000. A training context alone is not what the server
+  allocated, so it never stands in for the served one. With no served context
+  reported, the picker asks the owner to enter it.
+- **Tools.** `supported_parameters` containing `tools`, or `/props`
+  `chat_template_caps.supports_tools`.
+- **Images.** `architecture.input_modalities` containing `image`, or `/props`
+  `modalities.vision`.
+- **Thinking.** The `/props` chat template takes `enable_thinking`, the switch
+  the transport sends to turn thinking off on a silent turn.
+- **Output limit.** A positive `/props` `n_predict` below the context. Unknown
+  leaves the server's own default.
+
+`/props` describes the one loaded model, so it applies to the model it names
+(`model_alias`) or to the only listed model. A model whose listing reports
+non-text output (an embedding model) is not published. Servers whose listing
+reports none of these (for example LM Studio's OpenAI listing) publish their
+models with an unknown context and without tools, images or thinking.
 
 ### Images
 
-`vision: true` declares that the configured server has its image encoder loaded.
-It is optional and off when absent. Its value participates in the model manifest
-digest, and a saved choice of the model follows the new digest and capabilities
-at the next heartbeat (`followRunningLocalModels`), so images reach it as soon
-as the configuration declares vision. An
-unchanged older text-only manifest keeps its digest. The heartbeat advertises
-`vision`, the selected binding retains it, and the worker prepares images only
-for that exact owner-configured selection.
+A model whose server reports vision is published with `vision`, and a saved
+choice follows it at the next heartbeat (`followRunningLocalModels`). The
+selected binding retains it, and the worker prepares images only for a
+selected model that reports vision.
 
 Admitted runtime image bytes become typed image parts before request hashing,
 schema parsing and encrypted storage. The executor sends these as OpenAI
 `image_url` data URIs, preserving order beside text. It refuses remote URLs,
-local file URLs and undeclared vision before any model POST. Existing request
-size bounds and source/recipient permission checks still apply. Ollama's
-separate transport remains text-only.
+local file URLs and images for a model without vision before any model POST.
+Existing request size bounds and source/recipient permission checks still
+apply. An Ollama model that reports vision receives the same images through
+Ollama's `images` field.
 
 A message attachment retains the same original human author and inherited
 private sources as its carrying message. An owner's own photo is eligible for
@@ -107,25 +127,25 @@ refuses delivery. Reading the fixed server `local_source_permission` notice
 does not carry the failed run's sources into a fresh retry: the exact notice
 key contains no prompt material. Ordinary agent replies retain their lineage.
 
-A multimodal model name is insufficient: Strata must actually be started with
-its compatible image encoder and projection weights. A text-only Strata process
-returns a named HTTP 400 refusal for image input. Verify the live server with
-an actual photograph; do not infer support from `/v1/models` alone.
+Strata reports vision only when it is started with its image encoder and
+projection weights; a text-only process reports none and is published without it.
 
 ### Context and output limits
 
-The owner-declared served context and output ceiling are pinned at run
-admission and mirrored onto the saved choice at every heartbeat. A saved
-choice uses the context its provider reports for that model (for Ollama, the
-model's own limit or a lower owner-set `num_ctx`), or the one its owner entered
-when the provider reports none. The worker's compaction plan uses the pinned
-window, subtracts output reserve and tool schemas, and retains its existing
-85% estimator safety factor. Context estimates remain approximate, not the
-model's exact tokenizer. No new binding is activated merely by configuration.
+The reported served context and output limit are pinned at run admission and
+mirrored onto the saved choice at every heartbeat. A saved choice uses the
+context its provider reports for that model (for Ollama, the model's own limit
+or a lower owner-set `num_ctx`), or the one its owner entered when the provider
+reports none. The worker's compaction plan uses the pinned window, subtracts
+output reserve and tool schemas, and retains its existing 85% estimator safety
+factor. Context estimates remain approximate, not the model's exact tokenizer.
+No new binding is activated merely by configuration.
 
 The host and server must both be updated before long-context attempts are
-used. Actual 256K Nessie agent runs remain unverified until a product-path
-test succeeds; the standalone Strata retrieval test is separate evidence.
+used, and the server first: an older server refuses an owner_configuration
+model without a revision, context and output limit, which a server-reported
+model may now leave unknown.
+Actual 256K-token agent runs remain unverified.
 
 ## Consultation through existing agent tools
 

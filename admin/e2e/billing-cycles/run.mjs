@@ -1,3 +1,4 @@
+import { respondBillingShell, captureBillingState } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -6,6 +7,9 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { enforceHostedBillingPolicy } from './hosted-policy.mjs'
+import { verifyDocumentRecovery } from './document-recovery.mjs'
+import { organisationOverview } from '../billing-organisation/fixtures.mjs'
 
 const proofDir = process.env.NESSIE_BILLING_CYCLES_PROOF_DIR
   ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/cycles'
@@ -49,16 +53,19 @@ try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
   for (const viewport of [
-    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'desktop', width: 1280, height: 900 },
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [label, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
+    await enforceHostedBillingPolicy(context, ADMIN_URL)
     await context.addInitScript((selectedTheme) => {
       window.localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
       window.localStorage.setItem('nessie.theme.choice', selectedTheme)
     }, theme)
-    const shell = createSidebarMenuFixtures()
+    const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+      user: { ...account.user, preferences: { ...account.user.preferences, theme } },
+    }) })
     let servedDetail = detail
     let servedList = list
     const downloads = []
@@ -66,10 +73,11 @@ try {
       const url = new URL(route.request().url())
       const path = url.pathname
       if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
-        canManageBilling: true, canReadStatement: true,
+        canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
       } } })
       if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
+      if (path === '/api/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
       if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
       if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
@@ -85,16 +93,24 @@ try {
             'content-disposition': 'attachment; filename="billing-document"' },
         })
       }
-      return shell.respond(route)
+      return respondBillingShell(route, shell)
     })
     const page = await context.newPage()
-    page.on('pageerror', (error) => console.error('pageerror', error.message))
+    const pageErrors = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
     page.on('console', (message) => { if (message.type() === 'error') console.error('browser', message.text()) })
-    await page.goto(`${ADMIN_URL}/admin/billing`)
-    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+    try {
+      await page.getByRole('link', { name: 'View billing cycles' }).click()
+    } catch (error) {
+      await writeFile(resolve(proofDir, `${viewport.name}-${label}-entry-diagnostic.txt`),
+        `${page.url()}\n${await page.locator('body').innerText()}`)
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${label}-entry-diagnostic.png`) })
+      throw error
+    }
     await page.getByRole('heading', { name: 'Billing cycles' }).waitFor()
     await page.getByRole('button', { name: 'Load older cycles' }).click()
-    await page.getByText('2026-06 · Selected team').waitFor()
+    await page.getByText('2026-06 · Historical team billing').waitFor()
     assert.equal(await page.getByRole('button', { name: 'View cycle' }).count(), 2)
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByRole('button', { name: 'All cycles' }).click()
@@ -106,7 +122,7 @@ try {
     assert.doesNotMatch(visible, /T00:00:00\.000Z/u)
     assert.match(visible, /Jul 2026|July 2026/u)
     assert.match(visible, /Outstanding US\$0/u)
-    assert.match(visible, /Credits consumed 13000/u)
+    assert.match(visible, /Credits consumed 13,000/u)
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       if (viewport.width < 1024) {
@@ -117,8 +133,7 @@ try {
           }).map((button) => button.textContent))
         assert.deepEqual(smallControls, [], 'billing cycle actions need usable touch targets')
       }
-      await page.screenshot({ fullPage: true,
-        path: resolve(proofDir, `${viewport.name}-${label}.png`) })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}.png`))
       await writeFile(resolve(proofDir, `${viewport.name}-${label}-content.txt`),
         await page.locator('body').innerText())
     for (const format of ['PDF', 'CSV']) {
@@ -129,13 +144,28 @@ try {
       assert.doesNotMatch(bytes.toString(), /tokens|provider.cost|markup/iu)
     }
     assert.equal(downloads.length, 2)
+    servedDetail = { ...detail, cycle_id: 'bcy_fractional',
+      usage_lines: detail.usage_lines.map((line) => ({ ...line, credits_consumed: '9007199254740993.000002' })),
+      credits: { ...detail.credits, consumed: '9007199254740993.000002',
+        opening_balance: '9007199254740993.000001', closing_balance: '-0.000001' } }
+    servedList = { ...list, next_cursor: null,
+      cycles: [{ ...summary, cycle_id: servedDetail.cycle_id }] }
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.getByRole('button', { name: 'View cycle' }).click()
+    await page.getByText(/Opening balance 9,007,199,254,740,993\.000001/u).waitFor()
+    const fractional = await page.locator('body').innerText()
+    assert.match(fractional, /Credits consumed 9,007,199,254,740,993\.000002/u)
+    assert.match(fractional, /Closing balance -0\.000001/u)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}-fractional.png`))
     servedDetail = { ...detail, state: 'voided', documents: [], document_available: false,
       totals: detail.totals.map((total) => ({ ...total,
         subscription: total.outstanding, usage_charge: total.outstanding,
       credits_applied: total.outstanding, total_due: total.outstanding,
       total_paid: total.outstanding })) }
     servedList = { ...list, cycles: [{ ...summary, state: 'voided', totals: servedDetail.totals }] }
-    await page.goto(`${ADMIN_URL}/admin/billing`)
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('link', { name: 'View billing cycles' }).click()
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByText('2026-07 · Voided').waitFor()
@@ -143,8 +173,11 @@ try {
     assert.doesNotMatch(await page.getByRole('heading', { name: '2026-07 · Voided' }).locator('..').innerText(),
       /Subscription US\$0|Usage US\$0|Due US\$0|Outstanding US\$0/u)
     assert.equal(await page.getByText('No documents are available yet.').count(), 0)
-    await page.screenshot({ fullPage: true,
-      path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
+    await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}-voided.png`))
+    await page.getByRole('button', { name: 'All cycles' }).click()
+    await verifyDocumentRecovery(page, { kind: 'cycles', proofDir, label: `${viewport.name}-${label}`,
+      ready: () => page.getByRole('button', { name: 'View cycle' }).first().waitFor() })
+    assert.deepEqual(pageErrors, [], 'cycle entry, fractional detail and recovery must not crash the shell')
     await context.close()
     }
   }

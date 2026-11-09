@@ -23,6 +23,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   each `[data-theme="<id>"]` block re-declares the same tokens. Components carry
   **no** raw hex or Tailwind named-color utilities; they reference tokens via
   `var(--x)` / `bg-[var(--x)]`.
+- Spreadsheet workbooks use the existing Daylight palette in a local theme
+  scope, keeping their canvas and controls classic white across app themes.
+  The surrounding page retains the selected theme; see [spreadsheets](spreadsheets.md).
 - Switcher: `ThemeProvider` (`admin/src/providers/`) + Appearance page
   (`/settings/appearance`); the choice persists on `User.preferences.theme` for
   signed-in users, so web, desktop, and mobile use the same account theme, and
@@ -198,12 +201,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
   mark and one of four sizes (10, 14, 16 or 20px), never a drawing, a pixel
-  size or a stroke; the library draws every mark with a 1.2px line on screen,
+  size or a stroke; the library draws navigation marks with a 1.2px line on screen,
   which is the 1.8 stroke above at 16px. A mark shared by many places keeps
   the plain word for what it shows; one that belongs to a destination is
   named for it. A mark lucide lacks is drawn on the same grid with
   `createLucideIcon` and registered like any other. Brand and provider marks
-  are identity and stay outside. The library is enforced by directory —
+  are identity and stay outside. A shortcut's corner arrow uses the library's
+  6px `badge` size with a 0.875px line, matching its native raster image.
+  The library is enforced by directory —
   `components/primitives`, `components/shared` and `layouts/admin-shell` — by
   `admin/test/icon-library.test.ts`, whose list of files still drawing their
   own marks only shrinks; the rest of the admin still imports lucide and
@@ -931,7 +936,9 @@ content as a drawer with a scrim. Closing it is remembered per page
 (`nessie.help.<page>` in `localStorage`). `HelpRailLayout.onOpen` contributes
 the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
 at the far right of its title row. The measured overflow can move it into More
-on narrow bars. Never render another Help button in the body or tabs.
+on narrow bars. Pressing the same action again dismisses the open Help or Chat
+rail without losing the conversation or its draft. Never render another Help
+button in the body or tabs.
 Every admitted application screen offers Chat, including while its helper is
 connecting or needs a retry; availability must never remove the doorway. The shared rail shows
 the Help/Chat switch only when that page supplies written guidance. Pages

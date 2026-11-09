@@ -3,6 +3,11 @@ import assert from 'node:assert/strict'
 /** Exercise the real card owner through the same page MCP bridge the SDK exposes. */
 export const verifyCardOperations = async ({ page, url, width, inspect, invoke, semantic, clickObserved }) => {
   await page.goto(`${url}&readonly=1`)
+  if (url.includes('crowded=1')) {
+    const snapshot = await inspect(page)
+    assert.equal(snapshot.truncated, true)
+    assert.equal(snapshot.capabilityStatus, 'truncated')
+  }
   const epic = (await semantic(page, 'kanban_inspect')).groups[0]
   assert.ok(epic)
   assert.equal((await invoke(page, 'kanban_open', { ref: epic.ref })).status, 'dispatched')

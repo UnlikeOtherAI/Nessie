@@ -14,7 +14,6 @@ import {
 import { admitFolderSyncRequest, folderSyncAttribution } from './folder-sync-authority.js'
 import { folderSyncError } from './folder-sync-errors.js'
 import {
-  effectiveIncludeSensitive,
   listMirroredSpaces,
   mirroredPageWhere,
   readMirroredPages,
@@ -116,13 +115,12 @@ export const readFolderSyncVersionBytes = async (
   }
   const admission = await admitFolderSyncRequest(prisma, deps, { ...envelope, signature, payload: envelope }, now)
   const organizationId = admission.executor.organizationId
-  const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
   const mirrored = await listMirroredSpaces(prisma, {
-    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer, includeSensitive,
+    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer,
   })
   const { pages } = await readMirroredPages(prisma, deps, {
     viewer: admission.viewer,
-    where: { organizationId, id: input.pageId, ...mirroredPageWhere([...mirrored.spaces.keys()], includeSensitive) },
+    where: { organizationId, id: input.pageId, ...mirroredPageWhere([...mirrored.spaces.keys()]) },
   })
   const page = pages[0]
   if (!page || page.record.kind === 'folder') throw folderSyncError('NOT_FOUND', 'The page is not in this mirror.')

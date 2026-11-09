@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Co je API",
-    "oneApi": "Nessie má jedno HTTP API. Webová aplikace pro správu, klienti pro macOS a iOS i vzdálený démon executoru jsou všechny běžní klienti tohoto API a nic, co dokážou, nelze dosáhnout jinou cestou. Je to JSON API nad serverem Fastify, není to GraphQL a nemá žádnou oddělenou „veřejnou“ podmnožinu: rozhraní, které volají vaše vlastní skripty, je totéž rozhraní, které volá produkt.",
+    "oneApi": "Nessie má jedno HTTP API. Webová aplikace pro správu, klienti pro macOS a iOS i Nessie Computer jsou všichni běžní klienti tohoto API a nic, co dokážou, nelze dosáhnout jinou cestou. Je to JSON API nad serverem Fastify, není to GraphQL a nemá žádnou oddělenou „veřejnou“ podmnožinu: rozhraní, které volají vaše vlastní skripty, je totéž rozhraní, které volá produkt.",
     "versioning": "V cestě není žádný segment verze. Každá trasa je pod <code>/api</code>, kromě příchozího koncového bodu MCP <code>POST /mcp</code> a několika dokumentů pro objevování na <code>/.well-known/</code>. Kompatibilitu držíme tak, že se pole pouze přidávají, takže klient, který neznámá pole ignoruje, dál funguje."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Náklady a využití"
       },
       "executors": {
-        "covers": "Stroje, na kterých agenti pracují, jejich prostředí a kanál párování démona.",
-        "family": "Executory"
+        "covers": "Počítače, na kterých agenti pracují, jejich prostředí a kanál, kterým se připojuje Nessie Computer.",
+        "family": "Počítače"
       },
       "health": {
         "covers": "Kontrola živosti a připravenosti, obě veřejné. <code>/api/health/ready</code> kontroluje i databázi.",
@@ -151,7 +151,7 @@
         "family": "Projekty a nástěnky"
       },
       "runs": {
-        "covers": "Živé běhy agentů: zrušit, pokračovat, restartovat, navázat na executor.",
+        "covers": "Živé běhy agentů: zrušit, pokračovat, restartovat, navázat na počítač.",
         "family": "Běhy"
       },
       "search": {

@@ -85,8 +85,7 @@ export const useFolderSyncActions = (executorId: string) => {
     onError: (error: unknown) => { if (isStaleFolderSyncRefusal(error)) void refresh() },
   }
   const confirm = useMutation({
-    mutationFn: (includeSensitive: boolean) =>
-      apiClient.post(`${base}/confirm`, { includeSensitive }, undefined, FolderSyncStatusResponseSchema),
+    mutationFn: () => apiClient.post(`${base}/confirm`, {}, undefined, FolderSyncStatusResponseSchema),
     ...settle,
   })
   const transition = useMutation({

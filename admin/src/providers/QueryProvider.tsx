@@ -4,6 +4,7 @@ import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'
 import { errorClaimed } from '../lib/claimed-errors'
 import { notifyMutationError } from './ToastProvider'
+import { recoverNativeAdminApiFailure } from '../lib/native-admin-api-recovery'
 
 /**
  * The admin's own `QueryClient`: `@nessie/client-core`'s standard
@@ -31,6 +32,11 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
   client.setDefaultOptions({
     ...client.getDefaultOptions(),
     queries: { ...client.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
+  })
+  client.getQueryCache().subscribe((event) => {
+    if (event.type === 'updated' && event.action.type === 'error' && canNotify()) {
+      recoverNativeAdminApiFailure(event.query.state.error)
+    }
   })
 
   return client

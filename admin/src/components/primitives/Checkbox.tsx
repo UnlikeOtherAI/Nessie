@@ -17,6 +17,9 @@ import { useId } from 'react'
 type CheckboxProps = {
   checked: boolean
   disabled?: boolean
+  id?: string
+  invalid?: boolean
+  describedBy?: string
   /** Secondary line under the label, for what the option means. */
   description?: string
   label: string
@@ -29,17 +32,22 @@ export const Checkbox = ({
   checked,
   description,
   disabled = false,
+  id: pinnedId,
+  invalid,
+  describedBy,
   label,
   onChange,
   target = 'default',
 }: CheckboxProps) => {
-  const id = useId()
+  const generatedId = useId()
+  const id = pinnedId ?? generatedId
   const row = target === 'row'
   const touch = target === 'touch'
 
   const box = (
     <input
-      aria-describedby={description ? `${id}-description` : undefined}
+      aria-describedby={[description ? `${id}-description` : '', describedBy].filter(Boolean).join(' ') || undefined}
+      aria-invalid={invalid || undefined}
       checked={checked}
       // Keep the input above its stretched label for pointer/WebMCP hit testing, within the isolated row's stack.
       // order-first keeps the input on the left without relying on DOM paint order.

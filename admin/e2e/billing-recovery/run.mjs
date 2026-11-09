@@ -9,6 +9,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { fixtureContext, sourceFixtures } from './fixture.mjs'
 import { createSidebarMenuFixtures } from '../sidebar-menus/fixtures.mjs'
 import { verifyResponsiveBilling } from './responsive.mjs'
+import { organisationPresentation } from '../billing-organisation/presentation.mjs'
 
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
@@ -54,7 +55,7 @@ try {
   await web.page.waitForTimeout(350)
   await web.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-buy-desktop.png'), fullPage: true })
   await web.page.keyboard.press('Escape')
-  await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
+  await web.page.getByRole('button', { name: 'Automatické dobíjení', exact: true }).click()
   const auto = web.page.getByRole('dialog')
   await auto.locator('label:has(input[type="radio"])').first().click()
   // Each option is one sentence carrying UOA's threshold, refill charge, refill credits and monthly cap.
@@ -80,7 +81,7 @@ try {
   await mobileOffers.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-buy-phone.png'), fullPage: true })
   assert.ok(await phoneDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
   await mobileOffers.page.keyboard.press('Escape')
-  await mobileOffers.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
+  await mobileOffers.page.getByRole('button', { name: 'Automatické dobíjení', exact: true }).click()
   await phoneDialog.getByRole('radio').first().waitFor()
   await mobileOffers.page.screenshot({ animations: 'disabled', path: resolve(output, 'billing-auto-phone.png'), fullPage: true })
   assert.ok(await phoneDialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
@@ -91,15 +92,14 @@ try {
     const localized = await fixtureContext(browser, { locale })
     const copy = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${locale}/billing.json`), 'utf8'))
     await localized.page.goto(`${ADMIN_URL}/admin/billing`)
-    await localized.page.getByRole('button', { name: copy.credits.viewStatement, exact: true }).click()
-    const statement = localized.page.getByTestId('uoa-billing-statement')
-    await statement.getByText(new RegExp(copy.statement.period.open)).waitFor()
-    await statement.getByText(sourceFixtures[locale].statement.commercial_lines[0].detail, { exact: true }).waitFor()
-    await statement.getByText(copy.cycles.usageCharges, { exact: true }).waitFor()
-    assert.doesNotMatch(await statement.innerText(),
-      /\b(?:UOA|SSO|indirect|Metered usage|tokens|markup|provider cost)\b/i)
-    await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-statement-${locale}.png`), fullPage: true })
-    report.push({ case: `source statement, actions and usage details consistently use ${locale}`, passed: true })
+    const overview = localized.page.getByTestId('organisation-billing-overview')
+    await overview.getByRole('heading', { name: copy.overview.billToday, exact: true }).waitFor()
+    await overview.getByText(organisationPresentation[locale][1], { exact: true }).waitFor()
+    await overview.getByText(sourceFixtures[locale].statement.plan.display_name, { exact: true }).waitFor()
+    assert.equal(await overview.getByTestId('accrued-bill').count(), 0, 'a held bill has no amount')
+    assert.equal(await localized.page.getByRole('button', { name: copy.credits.viewStatement, exact: true }).count(), 0)
+    await localized.page.screenshot({ animations: 'disabled', path: resolve(output, `billing-overview-${locale}.png`), fullPage: true })
+    report.push({ case: `organisation overview, source plan and hold use ${locale}`, passed: true })
     await localized.context.close()
   }
 
@@ -116,7 +116,7 @@ try {
   assert.equal(native.state.purchases, 1)
   const beforeReturn = native.state.reads
   const refreshedCredits = native.page.waitForResponse((response) => (
-    new URL(response.url()).pathname === '/api/billing/credits'
+    new URL(response.url()).pathname === '/api/billing/overview'
   ))
   await native.page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true }))
@@ -281,6 +281,9 @@ try {
       path: resolve(output, `designer-credit-${canManage ? 'manager' : 'member'}-phone.png`), fullPage: true,
     })
     await designer.page.reload()
+    // Reload preserves the chosen manual mode; return through its real tab
+    // before checking that the hidden conversation survived.
+    await designer.page.getByRole('tab', { name: 'Vytvořit', exact: true }).click()
     await designer.page.getByText('Pomoz mi připravovat krátké zprávy o novinkách.', { exact: true })
       .filter({ visible: true }).first().waitFor()
     report.push({ case: `Designer ${canManage ? 'manager' : 'member'} recovery, manual configuration and saved conversation`, passed: true })

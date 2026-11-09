@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Työkalun antaminen agentille",
-      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun instanssi asennetaan, Nessie tutkii sen ja projisoi jokaisen ilmoittamansa työkalun työkalurekisteriin. Admin näyttää rekisterin osoitteessa <code>/admin/advanced/tools</code>: sisäänrakennetut työkalut, MCP-työkalut, pakettityökalut ja suoritintyökalut yhdessä luettelossa, jokaisen lähteen ja tilan kanssa.",
+      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun instanssi asennetaan, Nessie tutkii sen ja projisoi jokaisen mainostamansa työkalun työkalurekisteriin, jonka ylläpitäjä näyttää osoitteessa <code>/admin/advanced/tools</code> — sisäänrakennetut työkalut, MCP-työkalut, pakettityökalut ja tietokonetyökalut yhdessä listassa, kukin lähteensä ja tilansa kanssa.",
       "status": "Projisoidulla työkalulla on yksi kolmesta tilasta: <code>active</code>, <code>pending_review</code> tai <code>disabled</code>. Jaetun laajuuden asennuksen työkalut saavat tilan <code>pending_review</code>, ja ne on hyväksyttävä tuolla sivulla, ennen kuin agentti näkee ne. Oman <code>user</code>-laajuuden asennuksen työkalut ovat heti aktiivisia, koska ainoa henkilö, johon ne ulottuvat, olet sinä. Tarkistus on jatkuva rutiini, ei kertaluonteinen toimenpide: jos myöhempi tutkimus huomaa työkalun kuvauksen tai skeeman muuttuneen, työkalu palaa tilaan <code>pending_review</code>, eikä sitä tarjota ennen kuin joku katsoo muutoksen.",
       "whoMayCall": "Sen, mitkä agentit voivat sitten kutsua aktiivista työkalua, ratkaisee yksi kahdesta tavasta:",
       "callItems": [

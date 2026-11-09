@@ -120,7 +120,7 @@
       "board": "Nástěnky",
       "dashboards": "Nástěnky s přehledy",
       "docs": "Dokumenty",
-      "executors": "Exekutoři",
+      "executors": "Počítače",
       "insights": "Přehledy",
       "settings": "Nastavení",
       "channels": "Kanály",
@@ -625,6 +625,9 @@
     "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Chcete-li přidat tuto zkratku, odeberte jinou zkratku projektu v tomto týmu.",
+    "navigationShortcut": "Přidat na postranní panel / lištu karet",
+    "navigationShortcutError": "Zkratku se nepodařilo uložit. Zkuste to znovu.",
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",
     "sections": "Sekce nastavení projektu",
     "fields": "Pole",
@@ -923,12 +926,12 @@
     "startSprint": "Pro zobrazení burndownu spusťte sprint s počátečním a koncovým datem."
   },
   "executors": {
-    "share": "Sdílet vykonavatele",
-    "description": "Vykonavatelé sdílení s tímto projektem nebo celým týmem. Otevřete vykonavatele a spravujte jeho agenty a sdílení.",
-    "title": "Vykonavatelé projektu",
-    "loadError": "Vykonavatele projektu se nepodařilo načíst.",
-    "loading": "Načítání vykonavatelů…",
-    "empty": "S tímto projektem není sdílen žádný vykonavatel. Sdílejte jej na kartě Oprávnění vykonavatele."
+    "share": "Sdílet počítač",
+    "description": "Počítače sdílené s tímto projektem nebo celým týmem. Otevřete některý a spravujte jeho agenty a sdílení.",
+    "title": "Počítače projektu",
+    "loadError": "Počítače projektu se nepodařilo načíst.",
+    "loading": "Načítání počítačů…",
+    "empty": "S tímto projektem není sdílen žádný počítač. Sdílejte ho na jeho kartě Lidé."
   },
   "index": {
     "loadFailed": "Projekty se nepodařilo načíst.",

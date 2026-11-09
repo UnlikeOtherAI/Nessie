@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "API란 무엇인가",
-    "oneApi": "Nessie에는 HTTP API가 하나뿐입니다. 관리자 웹 앱, macOS와 iOS 클라이언트, 원격 실행기 데몬은 모두 이 API의 일반 클라이언트이며, 이들이 할 수 있는 일은 다른 방식으로는 접근할 수 없습니다. Fastify 서버 위에서 동작하는 JSON API이며 GraphQL이 아닙니다. 별도의 “공개” 하위 집합도 없습니다. 여러분의 스크립트가 호출하는 표면이 곧 제품이 호출하는 표면입니다.",
+    "oneApi": "Nessie에는 HTTP API가 하나뿐입니다. 관리자 웹 앱, macOS와 iOS 클라이언트, Nessie Computer는 모두 이 API의 일반 클라이언트이며, 이들이 할 수 있는 일은 다른 방식으로는 접근할 수 없습니다. Fastify 서버 위에서 동작하는 JSON API이며 GraphQL이 아닙니다. 별도의 “공개” 하위 집합도 없습니다. 여러분의 스크립트가 호출하는 표면이 곧 제품이 호출하는 표면입니다.",
     "versioning": "경로에는 버전 세그먼트가 없습니다. 모든 경로는 <code>/api</code> 아래에 있으며, 예외는 인바운드 MCP 엔드포인트 <code>POST /mcp</code>와 몇 가지 <code>/.well-known/</code> 탐색 문서뿐입니다. 호환성은 필드를 추가하기만 하는 방식으로 관리합니다. 그래서 인식하지 못하는 내용을 무시하는 클라이언트는 계속 정상적으로 작동합니다."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "비용과 사용량"
       },
       "executors": {
-        "covers": "에이전트가 작업하는 컴퓨터, 그 환경, 그리고 데몬 페어링 채널.",
-        "family": "실행기"
+        "covers": "에이전트가 작업하는 컴퓨터, 그 환경, 그리고 Nessie Computer가 연결되는 채널입니다.",
+        "family": "컴퓨터"
       },
       "health": {
         "covers": "생존 상태(liveness)와 준비 상태(readiness), 둘 다 공개입니다. <code>/api/health/ready</code>는 데이터베이스도 확인합니다.",
@@ -151,7 +151,7 @@
         "family": "프로젝트와 보드"
       },
       "runs": {
-        "covers": "진행 중인 에이전트 실행: 취소, 계속, 재시작, 실행기에 바인딩.",
+        "covers": "진행 중인 에이전트 실행: 취소, 계속, 재시작, 컴퓨터에 바인딩.",
         "family": "실행"
       },
       "search": {

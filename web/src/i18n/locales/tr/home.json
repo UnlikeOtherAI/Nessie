@@ -336,7 +336,7 @@
       "host": { "label": "barındırma", "value": "Docker Compose veya Terraform", "detail": "pgvector’lü PostgreSQL 17" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer belirteçleri, uygulamaların kullandığı aynı API" },
       "mcp": { "label": "mcp", "value": "MCP bağlayıcıları", "detail": "Claude Code veya Codex’i eşleştirin, sizin adınıza çalışsın" },
-      "executors": { "label": "executor’lar", "value": "Uzak executor’lar", "detail": "macOS, Linux ve Windows makineleri" },
+      "executors": { "label": "bilgisayarlar", "value": "Nessie Computer", "detail": "macOS, Linux ve Windows makineleri" },
       "data": { "label": "veri", "value": "AB yapımı", "detail": "Sizin altyapınız, sizin verileriniz" }
     }
   },

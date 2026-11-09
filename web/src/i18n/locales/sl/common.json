@@ -102,7 +102,7 @@
       "installation": "Namestitev",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Oddaljeni izvajalci"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Zakaj Nessie",
@@ -164,13 +164,13 @@
       "summary": "Povežite Nessie s strežniki MCP in združite zunanjega agenta, da lahko dela v Nessie v vašem imenu."
     },
     "executors": {
-      "navLabel": "Oddaljeni izvajalci",
-      "title": "Oddaljeni izvajalci",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Dajte agentu pravi računalnik za delo — na Linuxu, macOS ali Windows."
     },
     "executorSetup": {
-      "navLabel": "Namestitev izvajalca",
-      "title": "Nastavitev oddaljenega izvajalca",
+      "navLabel": "Namestitev Nessie Computer",
+      "title": "Nastavitev Nessie Computer",
       "summary": "Namestite, povežite in upravljajte računalnik, ki deluje z agenti Nessie."
     },
     "eu": {

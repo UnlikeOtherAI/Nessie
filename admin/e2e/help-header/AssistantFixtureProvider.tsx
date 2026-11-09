@@ -8,7 +8,12 @@ import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobal
 export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) => {
   const path = useLocation().pathname
   const [store] = useState(createSiteAgentRailStore)
-  const [mode, setMode] = useState<SiteAgentMode>('help')
+  const [mode, rememberMode] = useState<SiteAgentMode>('help')
+  const [chatOpen, setChatOpen] = useState(false)
+  const setMode = (next: SiteAgentMode) => {
+    rememberMode(next)
+    if (next === 'chat') setChatOpen(true)
+  }
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
   const show = (next: SiteAgentMode) => {
@@ -17,7 +22,8 @@ export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) 
     if (rail) rail.show()
     else setFallbackOpen(true)
   }
-  const drawer = { enabled: true, mode, setMode, show, fallbackOpen,
+  const drawer = { enabled: true, mode, setMode, show, fallbackOpen, chatOpen,
+    suspend: () => setChatOpen(false),
     closeFallback: () => setFallbackOpen(false), registerRail, globalRail: true, railStore: store }
   if (new URLSearchParams(window.location.search).get('assistantFixture') !== '1') return children
   return <SiteAgentContext.Provider value={{ ...drawer, canTeach: false, procedureCandidate: null,

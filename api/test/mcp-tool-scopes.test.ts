@@ -87,6 +87,10 @@ test('the tool set covers boards and documents, publishing included', () => {
     'nessie_doc_create',
     'nessie_doc_update',
     'nessie_doc_publish',
+    'nessie_doc_source_read',
+    'nessie_doc_source_update',
+    'nessie_doc_package_read',
+    'nessie_doc_package_edit',
   ]) {
     assert.ok(names.includes(expected), `${expected} is missing from the tool set`)
   }

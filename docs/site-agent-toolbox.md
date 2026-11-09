@@ -302,6 +302,11 @@ same graph validation, layout commit, board drop and workbook journal paths as
 the rendered UI. A tool cannot widen a read-only view or operate an underlying
 page while a business dialog covers it. These functions are read from the
 current page and never become a general server API catalogue.
+The open document also registers original-file read, staging and version-save
+operations for every uploaded format, and wireframe previews register their
+structured file operations. These use the existing upload and package owners;
+their external MCP counterparts and bounds follow
+[document agent editing](standards/document-agent-editing.md).
 The same owner registration covers newsletter blocks, the sanitized mail reader,
 crop previews, mailbox ordering and resize separators. Declared context gestures
 reveal existing message actions and reaction details. The DOM inventory includes
@@ -421,3 +426,9 @@ page dispatcher, including scope, privacy, stale-reference and disposal checks.
 This bridge works without a browser-native `document.modelContext`; it does not
 install a substitute browser API. Native WebMCP and hosted-page MCP share the
 same dispatcher and current capability index.
+
+A truncated generic page observation does not disable a complete registered
+application capability with its own visible scope and bounded inspection.
+Unscoped native tools still need a complete page observation, and incomplete
+capability registries remain unavailable for execution. The snapshot continues
+to report truncation; local execution preserves its original fingerprint.

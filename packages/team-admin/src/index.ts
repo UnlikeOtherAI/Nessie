@@ -244,6 +244,7 @@ export * from './sms-provider-media.js'
 export * from './newsletter-send.js'
 export * from './newsletter-send-bounce.js'
 export * from './outreach/index.js'
+export * from './outbox/index.js'
 export * from './social-page-comment-install.js'
 export * from './task-set-documents.js'
 

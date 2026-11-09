@@ -1,5 +1,5 @@
 {
-  "browsers": "Your Kelpie browsers",
+  "browsers": "Your browsers",
   "browser": "Browser",
   "action": "Action",
   "empty": "Open Kelpie and sign in with the same account to connect a browser.",
@@ -21,7 +21,7 @@
   "actionFailed": "Could not complete this action. Try again.",
   "disconnectBody": "This browser will stop accepting work from Nessie. Existing work will be stopped.",
   "cancel": "Cancel",
-  "choose": "Choose your Kelpie browser",
+  "choose": "Choose a browser",
   "choiceHelp": "Choose the browser for messages you send in this conversation. The agent can control its visible tabs; local extraction needs a ready text model.",
   "clear": "Clear browser choice",
   "conversationActivity": "Activity in this conversation",
@@ -36,7 +36,7 @@
   },
   "status": {
     "ready": "Ready",
-    "paused": "Paused in Kelpie",
+    "paused": "Paused",
     "signed_out": "Signed out",
     "offline": "Offline",
     "revoked": "Disconnected"
@@ -64,5 +64,11 @@
     "extract": "Extract with local AI"
   },
   "allow": "Allow connection",
-  "allowNamed": "Allow {{name}} to connect"
+  "allowNamed": "Allow {{name}} to connect",
+  "openBrowser": "Open browser on this device",
+  "openingBrowser": "Opening browser…",
+  "openFailed": "Could not open the browser. Try again.",
+  "nativeEmpty": "Open the browser on this device. Your assistant can use its tabs.",
+  "signOutFailed": "Sign-out failed. Retry from your account menu. Browser access has stopped.",
+  "nativeIntro": "Use the browser on this device or choose another connected browser. Only you can see this list. Activity belongs to the selected team."
 }

@@ -11,7 +11,8 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  * at 1280 and 390 px. A design-approval suite: it asserts only that each
  * screen rendered without a page error and that its headline is on screen.
  */
-const output = resolve(REPO_ROOT, 'e2e/screenshots/computers-home')
+// `COMPUTERS_HOME_SCREENSHOTS` keeps a before/after pair apart, for example under the ignored `.artifacts/`.
+const output = resolve(REPO_ROOT, process.env.COMPUTERS_HOME_SCREENSHOTS ?? 'e2e/screenshots/computers-home')
 const SCREENS = [
   { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
   { headline: 'coming soon', name: 'home-install-live', query: 'state=first&os=windows&downloads=live' },
@@ -25,6 +26,9 @@ const SCREENS = [
   { headline: 'Get a code from', name: 'add-2-get-code', query: 'state=first&add=1&step=code' },
   { headline: 'Enter the code here', name: 'add-3-enter-code', query: 'state=first&add=1&step=enter' },
   { headline: 'did not work', name: 'add-3-code-failed', query: 'state=first&add=1&step=enter&code=bad' },
+  { headline: 'Is this your computer', name: 'add-3-confirm', query: 'state=first&add=1&step=enter&found=1' },
+  // Nessie Computer's "Open Nessie to finish": the code arrives, is looked up, and waits for Connect.
+  { headline: 'Is this your computer', name: 'add-3-linked', query: 'state=first&add=1&link=1' },
   { headline: 'Testing the connection', name: 'add-4-testing', query: 'state=first&add=1&step=testing' },
   { headline: 'has not answered yet', name: 'add-4-slow', query: 'state=first&add=1&step=testing&connect=slow' },
   { headline: 'stopped the connection', name: 'add-4-cancelled',
@@ -99,6 +103,8 @@ try {
     // A row opens its computer from the keyboard, and the flow moves itself on.
     await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=some&help=0`, { timeout: 90_000 })
     const showHelp = page.getByRole('button', { name: 'Show help' })
+    // Counted once the page has drawn, not the moment navigation returns.
+    await showHelp.first().waitFor({ timeout: 60_000 })
     assert.equal(await showHelp.count(), 1, 'closed help has one reopening button')
     await showHelp.click()
     assert.equal(await page.getByRole('button', { name: 'Hide help' }).count(), 1, 'the shared rail opens')
@@ -113,12 +119,16 @@ try {
     await dialog.getByRole('button', { name: 'I have the code', exact: true }).click()
     await dialog.getByRole('textbox').first().click()
     await page.keyboard.type('87654321')
-    await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
     await dialog.getByText('did not work', { exact: false }).waitFor()
     // A clicked box keeps its character, so the second code goes in after Backspace clears the boxes.
     await dialog.getByRole('textbox').last().click()
     for (let index = 0; index < 9; index += 1) await page.keyboard.press('Backspace')
     await page.keyboard.type('01234567')
+    await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+    // The code names a computer; nothing is claimed until the person presses Connect.
+    await dialog.getByText('Studio Mac', { exact: true }).waitFor()
+    assert.equal(await dialog.getByText(/sha256|fingerprint/i).count(), 0, 'no fingerprint is shown')
     await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
     await dialog.getByText('Computer connected', { exact: true }).waitFor().catch(async (error) => {
       await page.screenshot({ path: resolve(output, `flow-failure-${width}.png`) })

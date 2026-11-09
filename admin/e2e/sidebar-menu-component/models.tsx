@@ -125,10 +125,11 @@ const channels = ({ picture }: MenuSizes): SidebarMenuModel => ({
       domId: 'sidebar-nav-starred',
       header: { icon: 'star', label: 'Starred' },
       id: 'starred',
+      starActions: 'menu' as const,
       items: ready([
         channel('watercooler', 'Watercooler', { star: star(true) }),
         row('starred-research', 'Research', {
-          children: ready([channel('findings', 'Findings', { star: star(true) })]),
+          children: ready([channel('findings', 'Findings')]),
           emphasis: 'strong', expansion: { mode: 'open' }, leading: project('🔬', picture), star: star(true),
         }),
         row('jakub', 'Jakub Rafaj', { leading: person('Jakub Rafaj', 'JR', picture), star: star(true) }),
@@ -210,6 +211,7 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
     {
       header: { icon: 'star', label: 'Starred' },
       id: 'starred',
+      starActions: 'menu' as const,
       items: ready([row('starred-research', 'Research', {
         children: ready([]), emphasis: 'strong', expansion: toggle('Research'),
         leading: project('🔬', picture),

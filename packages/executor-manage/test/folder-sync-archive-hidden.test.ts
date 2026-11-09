@@ -4,13 +4,14 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 
 import { FolderSyncError } from '../src/folder-sync-errors.js'
+import { folderSyncDescendantHash } from '../src/folder-sync-write-support.js'
 import { archiveFolderSyncPage, moveFolderSyncPage } from '../src/folder-sync-writes.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './folder-sync-fixture.js'
 
 /**
  * A sync archive takes only what the computer was shown. The subtree walk
- * under an archive finds every live child, the restricted and agent-private
- * ones too; a delete on a computer that never saw them must not archive them
+ * under an archive finds every live child, the agent-private ones too; a
+ * delete on a computer that never saw them must not archive them
  * (and have the purge sweep free their bytes 30 days later), however the
  * count it planned on happens to come out.
  */
@@ -28,10 +29,7 @@ const refusedReadOnly = (error: unknown) => {
   return true
 }
 
-for (const hidden of [
-  { name: 'restricted', data: { sensitivityTier: 'restricted' } },
-  { name: 'agent-private', data: {} as Record<string, unknown> },
-]) {
+for (const hidden of [{ name: 'agent-private' }]) {
   dbTest(`a folder holding one ${hidden.name} child is not archived from a computer, whatever count it sends`, async () => {
     const prisma = syncPrisma()
     const world = await seedSyncWorld(prisma)
@@ -39,9 +37,8 @@ for (const hidden of [
       await goLive(prisma, world)
       const folder = await world.page(world.spaces.project.id, { kind: 'folder', title: 'Specs' })
       const shown = await world.page(world.spaces.project.id, { title: 'Shown', body: '<p>x</p>', parentPageId: folder.id })
-      const data = hidden.name === 'agent-private' ? { privateToAgentId: world.agent.id } : hidden.data
       const secret = await world.page(world.spaces.project.id, {
-        title: 'Secret', body: '<p>y</p>', parentPageId: folder.id, ...data,
+        title: 'Secret', body: '<p>y</p>', parentPageId: folder.id, privateToAgentId: world.agent.id,
       })
       // The count the computer planned on (1), and one that a stale +1 makes match the walk (2).
       for (const count of [1, 2]) await assert.rejects(archive(prisma, world, folder.id, count), refusedReadOnly)
@@ -56,6 +53,31 @@ for (const hidden of [
     }
   })
 }
+
+// A restricted document is the owner's own and is on the computer, so the folder goes with it.
+dbTest('a folder holding a restricted child is archived with it when the computer counts it', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const folder = await world.page(world.spaces.project.id, { kind: 'folder', title: 'Board' })
+    const minutes = await world.page(world.spaces.project.id, {
+      title: 'Minutes', body: '<p>y</p>', parentPageId: folder.id, sensitivityTier: 'restricted',
+    })
+    const row = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: folder.id } })
+    const answer = await archiveFolderSyncPage(prisma, world.deps, folder.id, world.signed('archive', {
+      operationKey: randomUUID(), pageId: folder.id, baseRevision: row.revision, heldDeleteBatchId: null,
+      descendantCount: 1,
+      descendantHash: folderSyncDescendantHash([
+        await prisma.knowledgePage.findUniqueOrThrow({ where: { id: minutes.id } }),
+      ]),
+    }) as never)
+    assert.deepEqual([...answer.archivedPageIds].sort(), [folder.id, minutes.id].sort())
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
 
 dbTest('a spreadsheet is neither moved nor archived from a computer (R1)', async () => {
   const prisma = syncPrisma()

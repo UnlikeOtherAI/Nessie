@@ -194,6 +194,7 @@ export const assertExecutorCommandBindingCurrent = async (
       authorizationRevision: true,
       id: true,
       organizationId: true,
+      ownerPausedAt: true,
       projectId: true,
       scopeKind: true,
       status: true,
@@ -255,6 +256,7 @@ export const assertExecutorCommandBindingCurrent = async (
       && executor.capabilityRevisions[0]?.id === binding.capabilityRevisionId
       && descriptor?.success === true,
     executorStatus: executor.status,
+    ownerPaused: executor.ownerPausedAt !== null,
     localPolicyAllows: Boolean(
       descriptor?.success && descriptor.data.operationKeys.includes(binding.operationKey as never),
     ),

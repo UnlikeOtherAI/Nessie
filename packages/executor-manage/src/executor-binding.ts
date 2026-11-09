@@ -313,6 +313,7 @@ export const bindExecutorCandidateInTransaction = async (
       && capabilityRevision.id === latest?.id
       && descriptor.success,
     executorStatus: executor.status,
+    ownerPaused: executor.ownerPausedAt !== null,
     localPolicyAllows: Boolean(descriptor.success && descriptor.data.operationKeys.includes(operationKey)),
     logicalToolAllowed: Boolean(
       agent && booleanRecord(agent.toolPolicy)[logicalTools.get(operationKey) ?? ''] === true,

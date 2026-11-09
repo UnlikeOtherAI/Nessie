@@ -9,6 +9,7 @@ type ToolsTableProps = {
   isReviewable: (tool: McpToolRegistryRecord) => boolean
   onOpen: (toolId: string) => void
   onToggleSelected: (toolId: string) => void
+  onToggleAllShown: (selected: boolean) => void
   selectedForReview: ReadonlySet<string>
   tools: McpToolRegistryRecord[]
 }
@@ -19,15 +20,24 @@ export const ToolsTable = ({
   isReviewable,
   onOpen,
   onToggleSelected,
+  onToggleAllShown,
   selectedForReview,
   tools,
 }: ToolsTableProps) => {
   const { t } = useTranslation('workflowTools')
+  const reviewable = tools.filter(isReviewable)
+  const selectedCount = reviewable.filter(tool => selectedForReview.has(tool.id)).length
   const columns: DataTableColumn<McpToolRegistryRecord>[] = [
     {
       key: 'select',
-      header: t('table.select'),
-      headerSrOnly: true,
+      header: reviewable.length > 0 ? <input
+        aria-label={t('review.selectAll')}
+        checked={selectedCount === reviewable.length}
+        className="h-4 w-4 accent-[var(--accent)]"
+        onChange={event => onToggleAllShown(event.target.checked)}
+        ref={node => { if (node) node.indeterminate = selectedCount > 0 && selectedCount < reviewable.length }}
+        type="checkbox"
+      /> : <span className="sr-only">{t('table.select')}</span>,
       width: '2.75rem',
       compact: true,
       render: (tool) => isReviewable(tool) ? (

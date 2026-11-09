@@ -1,20 +1,22 @@
 import { useEffect } from 'react'
 import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import type { PagedResponse } from '../pagination/usePagedList'
-import type { ExecutorRecordResponse, ExecutorSessionChanged, ExecutorStatusChanged } from '@nessie/schemas'
+import type { ExecutorComputerRecord, ExecutorSessionChanged, ExecutorStatusChanged } from '@nessie/schemas'
 import { subscribeAgentActivity } from '../agents/activity-socket'
 import type { WsServerMessage } from '../agents/realtime-snapshot'
 import type { DevTaskPage, DevTaskRow } from './dev-tasks'
 import { executorKeys } from './keys'
 import { setExecutorLiveUpdates } from './live-updates'
 
-export const patchExecutorStatus = (
-  current: ExecutorRecordResponse, update: ExecutorStatusChanged,
-): ExecutorRecordResponse => {
+export const patchExecutorStatus = <Record extends ExecutorComputerRecord>(
+  current: Record, update: ExecutorStatusChanged,
+): Record => {
   if (current.id !== update.executorId || current.updatedAt > update.updatedAt) return current
   return {
     ...current, status: update.status, updatedAt: update.updatedAt,
     lastSeenAt: update.lastSeenAt ?? undefined, statusDetail: update.statusDetail ?? undefined,
+    // A frame from a server that predates the field leaves the pause as last read.
+    ...(update.ownerPausedAt === undefined ? {} : { ownerPausedAt: update.ownerPausedAt ?? undefined }),
   }
 }
 
@@ -86,16 +88,16 @@ export const applyExecutorRealtimeMessage = (queryClient: QueryClient, message: 
   }
   if (message.type !== 'event' || message.event !== 'executor.status.changed') return
   const update = message.data
-  const current = queryClient.getQueryData<ExecutorRecordResponse[]>(executorKeys.all)
+  const current = queryClient.getQueryData<ExecutorComputerRecord[]>(executorKeys.all)
   if (current && !current.some((executor) => executor.id === update.executorId) && !update.removed) {
     void queryClient.invalidateQueries({ queryKey: executorKeys.all })
     return
   }
-  queryClient.setQueryData<ExecutorRecordResponse[]>(executorKeys.all, (records) => records
+  queryClient.setQueryData<ExecutorComputerRecord[]>(executorKeys.all, (records) => records
     ?.filter((record) => !(update.removed && record.id === update.executorId
       && record.updatedAt <= update.updatedAt))
     .map((record) => patchExecutorStatus(record, update)))
-  queryClient.setQueriesData<PagedResponse<ExecutorRecordResponse[]>>(
+  queryClient.setQueriesData<PagedResponse<ExecutorComputerRecord[]>>(
     { queryKey: executorKeys.index }, (page) => page ? {
       ...page, data: page.data.filter((record) => !(update.removed && record.id === update.executorId
         && record.updatedAt <= update.updatedAt)).map((record) => patchExecutorStatus(record, update)),

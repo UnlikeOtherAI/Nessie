@@ -13,7 +13,7 @@ const CAN_DO: ReadonlyArray<{ icon: IconName; key: string }> = [
   { icon: 'apps', key: 'apps' },
 ]
 
-const WORDS = ['online', 'offline', 'paused', 'disconnected', 'error'] as const
+const WORDS = ['online', 'ownerPaused', 'offline', 'paused', 'disconnected', 'error'] as const
 
 type ComputersHelpRailProps = {
   guideHref: string

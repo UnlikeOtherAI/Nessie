@@ -154,7 +154,7 @@ try {
       const current = () => page.locator('[data-finance-screen]').first().getAttribute('data-finance-screen')
       const settle = async id => {
         await page.locator(`[data-finance-screen="${id}"]`).waitFor()
-        await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+        await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
       }
       const helpers = {
         page, current, title: id => titles[id],

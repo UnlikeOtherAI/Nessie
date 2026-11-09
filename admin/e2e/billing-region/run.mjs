@@ -36,7 +36,7 @@ try {
         const url = new URL(route.request().url())
         const path = url.pathname
         if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
-          canManageBilling: manager, canReadStatement: false,
+          canManageBilling: manager, canReadTeamUsage: false, canReadStatement: false,
           scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
         } } })
         if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })

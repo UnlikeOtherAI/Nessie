@@ -124,8 +124,8 @@ export const decideExecutorCodePairing = async (
   if (!initial) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(initial.machinePublicKey, `nessie.executor.pairing.${action}.v1`, payload, signature)
-  // Names resolve live through the claimant's identity before the answer, so a
-  // revoked membership is never told it is connected.
+  // The claim's names are display only and resolved before the lock; the
+  // person's authority was decided live when they claimed the code.
   const claim = initial.executor && initial.claimDigest && action === 'confirm'
     ? await claimFor(initial.executor, initial.claimDigest, names) : undefined
   let ended: ExecutorLeaseRef[] = []

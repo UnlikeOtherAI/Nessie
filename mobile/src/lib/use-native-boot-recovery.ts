@@ -13,6 +13,7 @@ const MAX_BOOT_RETRIES = 4
 export type NativeBootRecovery = {
   loadState: NativeLoadState
   noteLoadFailure: () => void
+  noteDocumentPreparing: () => void
   // Reload after a blank/failed load, capped so a persistently broken page
   // doesn't loop forever.
   recoverBlankWebView: () => void
@@ -80,6 +81,14 @@ export const useNativeBootRecovery = (
     dispatchLoad('fail')
   }, [clearBootTimer])
 
+  const noteDocumentPreparing = useCallback((): void => {
+    if (loadFailed.current) return
+    clearBootTimer()
+    // A first accepted-release download uses the controller's four-minute
+    // operation bound; the ordinary blank-document watchdog begins afterwards.
+    bootTimer.current = setTimeout(noteLoadFailure, 270000)
+  }, [clearBootTimer, noteLoadFailure])
+
   const markBooted = useCallback((): void => {
     if (loadFailed.current) return
     adminBooted.current = true
@@ -137,6 +146,7 @@ export const useNativeBootRecovery = (
   return {
     loadState,
     noteLoadFailure,
+    noteDocumentPreparing,
     recoverBlankWebView,
     remountWebView,
     markBooted,

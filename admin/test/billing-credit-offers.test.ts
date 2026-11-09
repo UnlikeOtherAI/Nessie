@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { formatCreditCount } from '../src/facades/billing/credit-display.js'
 
 import {
   aboutCredits, creditOfferRate, creditOfferTerms, creditsFigure, regionCurrencyValue, reloadOptionSentence,
@@ -64,6 +65,22 @@ const usdOption = {
   refill_payment_amount: usd.payment_amount, refill_credits_received: usd.credits_received,
   monthly_cap: { amount: '100', amount_minor: '10000', currency: 'USD' as const, display: 'US$100.00' },
 }
+
+test('exact credit counts preserve six decimal places, negative zero and integers beyond float precision', () => {
+  assert.equal(formatCreditCount('13000.500001', 'en-GB'), '13,000.500001')
+  assert.equal(formatCreditCount('-0.000001', 'en-GB'), '-0.000001')
+  assert.equal(formatCreditCount('9007199254740993', 'en-GB'), '9,007,199,254,740,993')
+  assert.equal(formatCreditCount('-9007199254740993.000001', 'de'), '-9.007.199.254.740.993,000001')
+  assert.equal(formatCreditCount('13000.500001', 'cs'), '13\u00a0000,500001')
+  assert.equal(formatCreditCount('13000.500001', 'fr'), '13\u202f000,500001')
+  assert.equal(formatCreditCount('0', 'en-GB'), '0')
+})
+
+test('an exact automatic top-up threshold never loses fractional credits or large integer precision', () => {
+  assert.match(reloadOptionSentence({ ...usdOption,
+    threshold: { ...usdOption.threshold, credits: '9007199254740993.000001' },
+  }, t, 'en-GB'), /below 9,007,199,254,740,993\.000001,/u)
+})
 
 test('a USD reload option is one sentence in exact credits', () => {
   assert.equal(reloadOptionSentence(usdOption, t, 'en-GB'),

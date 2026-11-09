@@ -165,6 +165,8 @@ export const WsSubscribedSchema = z.object({
 export type WsSubscribed = z.infer<typeof WsSubscribedSchema>
 
 export const WsEventSchema = z.union([
+  z.object({ type: z.literal('event'), event: z.literal('kelpie.presentation'),
+    data: z.object({ clientId: z.string().uuid(), threadId: z.string().uuid() }).strict(), ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('comms.updated'),
     data: CommsUpdatedEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('comms.contacts.updated'),

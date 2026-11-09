@@ -100,6 +100,17 @@ test('truncated, unavailable and incomplete indexes are explicit, empty and inel
   f.index.dispose()
 })
 
+test('a partial page observation cannot execute an unscoped native tool', async () => {
+  const f = setup()
+  const snapshot = await f.index.inspect([], PAGE_TOOL_DESCRIPTORS, false)
+  assert.equal(snapshot.capabilityStatus, 'truncated')
+  assert.equal(snapshot.capabilities.length, 1)
+  assert.deepEqual(await f.index.execute(snapshot.capabilities[0]!.ref, snapshot.capabilityFingerprint, {}),
+    { status: 'failed', error: 'stale_capability' })
+  assert.equal(f.calls(), 0)
+  f.index.dispose()
+})
+
 test('structural control support changes the fingerprint without hashing private labels, values, URLs, or refs', async () => {
   const f = setup()
   const controls = [{ ref: 'r1', role: 'textbox', type: 'text', operations: ['fill' as const], name: 'PRIVATE_A', disabled: false }]

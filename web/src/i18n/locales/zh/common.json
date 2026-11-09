@@ -102,7 +102,7 @@
       "installation": "安装",
       "api": "API",
       "mcp": "MCP",
-      "executors": "远程执行器"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "为什么选择 Nessie",
@@ -164,13 +164,13 @@
       "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，使其能以你的身份在 Nessie 中工作。"
     },
     "executors": {
-      "navLabel": "远程执行器",
-      "title": "远程执行器",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "为智能体提供一台可以实际操作的电脑，支持 Linux、macOS 或 Windows。"
     },
     "executorSetup": {
-      "navLabel": "安装执行器",
-      "title": "设置远程执行器",
+      "navLabel": "安装 Nessie Computer",
+      "title": "设置 Nessie Computer",
       "summary": "安装、配对并管理可与 Nessie 智能体协同工作的电脑。"
     },
     "eu": {

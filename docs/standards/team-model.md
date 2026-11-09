@@ -995,3 +995,5 @@ the recipient and demotes the caller to Admin, rechecking live standing under
 ordered locks. The UI refreshes the outgoing owner's session after success.
 
 Project archives preserve access and freeze content; see [project archives](../testing/project-archives.md).
+
+Customer billing is the explicit financial exception: one organisation overview and one organisation LIVE/Sandbox policy under current UOA billing-manager authority. Selected teams still admit the actor and scope product content/runtime attribution; they never filter organisation finances. See [organisation billing](organisation-billing.md).

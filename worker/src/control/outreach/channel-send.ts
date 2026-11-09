@@ -6,11 +6,10 @@ import {
   SmsDomainError,
   outreachEmailCompliance,
   resolveCommsSmsRuntime,
-  sendCommsSmsReply,
+  sendCommsFirstSms,
   smsAgentPrepaidAuthority,
   smsReplyDependencies,
   startCommsEmailConversation,
-  startCommsSmsConversation,
   type CommsReplyAuthor,
   type CommsSmsRuntime,
   type ConnectedMailDeps,
@@ -90,12 +89,6 @@ const smsAuthor = (message: OutreachChannelMessage): CommsReplyAuthor =>
   message.batch.proposedByAgentId ? { agentId: message.batch.proposedByAgentId, kind: 'agent' }
     : { kind: 'person', userId: message.epoch.userId }
 
-/** The conversation a number already has is the author's to write in only as any reply's would be. */
-const mayWriteIn = (author: CommsReplyAuthor,
-  conversation: { assignedUserId: string | null; automationPausedAt: Date | null }): boolean =>
-  author.kind === 'person' ? conversation.assignedUserId === author.userId
-    : !conversation.assignedUserId && !conversation.automationPausedAt
-
 const sendSms = async (deps: OutreachChannelSendDeps, message: OutreachChannelMessage):
 Promise<OutreachChannelAnswer> => {
   const runtime = deps.smsRuntime !== undefined ? deps.smsRuntime
@@ -119,18 +112,10 @@ Promise<OutreachChannelAnswer> => {
       perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour },
     organizationId: message.batch.organizationId, prepaid,
   }
-  const replyDeps = smsReplyDependencies(runtime, send)
-  const started = await startCommsSmsConversation(deps.prisma, { ...send, endpointId: message.batch.endpointId,
-    to: message.to }, replyDeps)
-  if (!started.existing) return { kind: 'sent' }
-  // The number already has a conversation on the channel: the message goes there, as a reply would.
-  const conversation = await deps.prisma.commsConversation.findUnique({ where: { id: started.conversationId },
-    select: { assignedUserId: true, automationPausedAt: true, revision: true, sendFenceRevision: true } })
-  if (!conversation || !mayWriteIn(author, conversation)) return { kind: 'held' }
-  await sendCommsSmsReply(deps.prisma, { ...send, conversationId: started.conversationId,
-    expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-    inReplyToMessageId: null, streamId: started.streamId }, replyDeps)
-  return { kind: 'sent' }
+  // A number that already has a conversation on the channel gets the message there, as a reply would.
+  const sent = await sendCommsFirstSms(deps.prisma, { ...send, endpointId: message.batch.endpointId,
+    to: message.to }, smsReplyDependencies(runtime, send))
+  return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
 }
 
 /** An email batch is always a person's: the presser's, through the team's mailbox, as their own first email. */

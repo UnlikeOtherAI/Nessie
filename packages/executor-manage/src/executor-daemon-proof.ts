@@ -60,7 +60,8 @@ export type ExecutorDaemonControlType =
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,
-  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat',
+  /** `teams` proves one entry of the connectionless team-names read (`executor-team-entries.ts`). */
+  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat' | 'teams',
   payload: Record<string, unknown>,
   signature: string,
 ): boolean => {
@@ -116,6 +117,7 @@ export const requireDaemonExecutor = async (
       monitorObservedAt: true,
       monitorRequestedUntil: true,
       machinePublicKey: true,
+      ownerPausedAt: true,
       status: true,
     },
   })

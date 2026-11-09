@@ -40,7 +40,7 @@ export const publishExecutorStatus = async (
     where: { id: executorId },
     select: {
       id: true, organizationId: true, status: true, statusDetail: true,
-      lastSeenAt: true, updatedAt: true, removedAt: true,
+      lastSeenAt: true, ownerPausedAt: true, updatedAt: true, removedAt: true,
     },
   })
   if (!executor) return
@@ -49,6 +49,7 @@ export const publishExecutorStatus = async (
     data: {
       executorId: executor.id, status: executor.status, statusDetail: executor.statusDetail,
       lastSeenAt: executor.lastSeenAt?.toISOString() ?? null,
+      ownerPausedAt: executor.ownerPausedAt?.toISOString() ?? null,
       updatedAt: executor.updatedAt.toISOString(), removed: executor.removedAt !== null,
     },
   })

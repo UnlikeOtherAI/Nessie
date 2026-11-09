@@ -45,7 +45,7 @@ automatic update journey.
 - **An embedded desktop build is a verification artifact and must never be left installed as somebody's daily Nessie.** Embedding freezes the admin at build time and gives it no way to discover that: it serves its own `index.html` from `tauri.localhost`, so `admin/src/lib/build-freshness.ts` can never observe a changed asset signature, and the direct updater is a CI-only Cargo feature. Against a continuously deployed API, the first additive field the control plane projects is refused by the frozen bundle's strict response schemas and takes a whole screen down — which is exactly how the executor access-management surface disappeared when `workspaceFolders` began arriving on descriptor revisions. Daily use installs the CI release, which loads the hosted admin and self-updates. When an embedded build is handed to somebody, say in the same breath that it is temporary and what to reinstall afterwards.
 - Desktop installable builds that embed local admin changes must build admin with `VITE_API_BASE_URL=https://api.nessie.works`, `VITE_ADMIN_PUBLIC_URL=https://app.nessie.works` for portable debug login codes, and Tauri with `--config '{"build":{"frontendDist":"../../admin/dist"}}'`. `https://app.nessie.works` is the admin web origin, not the API origin; using it as `VITE_API_BASE_URL` leaves login stuck at "Loading providers...". Executor invitations use `NESSIE_API_PUBLIC_URL` or `VITE_API_PUBLIC_URL` when set, otherwise this API base; Vite serve alone defaults them to the local API. See [docs/running-the-apps/overview.md](../running-the-apps/overview.md).
 - Mac App Store/TestFlight builds use `pnpm --dir desktop run tauri:build:appstore`, a Mac App Store Connect provisioning profile supplied through `NESSIE_DESKTOP_APPSTORE_PROFILE`, `NESSIE_DESKTOP_SIGNING_TEAM_ID`, and an `APPLE_SIGNING_IDENTITY`. The store configuration is sandboxed and deliberately excludes the packaged executor runtime; the Developer ID build remains the executor-capable distribution. See [docs/running-the-apps/overview.md](../running-the-apps/overview.md).
-- **The Nessie Executor menu bar DMG and Desktop DMG must be installable with no bypass at all.** `executor/packaging/macos/build-dmg.mjs` signs it with the `Developer ID Application` identity in `NESSIE_EXECUTOR_SIGNING_IDENTITY` for the team in `NESSIE_DESKTOP_SIGNING_TEAM_ID`, notarizes app and image with `notarytool` (an App Store Connect key — `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_PATH` — or `APPLE_ID` with `APPLE_APP_SPECIFIC_PASSWORD`), staples both, and proves the result with `spctl`. A host with no certificate may build only the `UNSIGNED-DEVELOPMENT-DO-NOT-INSTALL` image, which the release workflow can neither produce nor publish; there is no degrading in between. Desktop and executor share the inside-out signer in `executor/packaging/macos/sign-app.mjs`. Recipes, every environment variable, and the refusals: [docs/running-the-apps/executor-menu-bar-macos.md](../running-the-apps/executor-menu-bar-macos.md).
+- **The Nessie Computer menu bar DMG and Desktop DMG must be installable with no bypass at all.** `executor/packaging/macos/build-dmg.mjs` signs it with the `Developer ID Application` identity in `NESSIE_EXECUTOR_SIGNING_IDENTITY` for the team in `NESSIE_DESKTOP_SIGNING_TEAM_ID`, notarizes app and image with `notarytool` (an App Store Connect key — `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_PATH` — or `APPLE_ID` with `APPLE_APP_SPECIFIC_PASSWORD`), staples both, and proves the result with `spctl`. A host with no certificate may build only the `UNSIGNED-DEVELOPMENT-DO-NOT-INSTALL` image, which the release workflow can neither produce nor publish; there is no degrading in between. Desktop and executor share the inside-out signer in `executor/packaging/macos/sign-app.mjs`. Recipes, every environment variable, and the refusals: [docs/running-the-apps/executor-menu-bar-macos.md](../running-the-apps/executor-menu-bar-macos.md).
 - **Nessie Desktop's Developer ID build nests the executor menu bar app** at `Contents/Library/LoginItems/Nessie Executor.app`, so a Mac with Desktop installs nothing extra to become an executor. `bundle.macOS.files` resolves its keys against the bundle's `Contents` directory, and the entry lives in `desktop/src-tauri/tauri.executor-menubar.conf.json`, which only `tauri:build:executor` passes. **Signing is inside-out:** `desktop/scripts/prepare-executor-menubar.mjs` seals the nested app with its own entitlements *before* Tauri seals the enclosing bundle, and the whole thing is notarized once as Desktop. Never `codesign --deep` the outer app to cover it — that applies Desktop's entitlements to the helper. The sandboxed Mac App Store build keeps `bundle.resources: []` and is never handed the nesting configuration, so it cannot gain the executor through a config merge; `desktop/src-tauri/src/lib.rs` asserts that split. The signed direct-download Desktop DMG packages its executor runtime and uses the separate menu bar installer for that console; the dedicated `tauri:build:executor` recipe nests the helper.
 - **Downloads are released per component, only when the component changed.** `scripts/release-components.mjs` says what each component (desktop, executor) is built from and numbers builds `MAJOR.MINOR.<main first-parent count>`; `windows-edge.yml` republishes a component's rolling `-edge` pre-release only when its inputs changed. When the executor starts bundling another workspace package, its inputs grow in the same change — the script's test fails until they do. The model and the stable half still to build: [docs/plans/2026-09-26-component-releases.md](../plans/2026-09-26-component-releases.md).
 - **macOS release-signing policy:** Never build, sign, install, or present an ad-hoc-signed macOS bundle unless Ondrej explicitly asks for an ad-hoc build. A distributable build or any build intended to test executor controls must use the configured `Developer ID Application` identity, `--options runtime`, and the matching `NESSIE_DESKTOP_SIGNING_TEAM_ID`. Before installing it, verify `codesign --verify --deep --strict` and confirm both `Authority=Developer ID Application:` and the expected `TeamIdentifier`. If that certificate or private key is unavailable, report the blocker and leave the currently installed app intact; a Mac App Store/TestFlight certificate is not a substitute because it deliberately omits the executor runtime.
@@ -186,6 +186,36 @@ A missing secret stops the install before any fetch: the action reports
 `Missing <NAME> secret` on the run summary, and the script exits naming the
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
+
+Remember's learning package has its own workspace boundary and lockfile.
+Git preparation installs that package's dependencies without installing sibling
+workspaces, including Remember's SQLite-backed CLI. Keep this package-local
+boundary when advancing the pin; production image installs do not need Python,
+make or g++ to compile that unrelated CLI dependency. Remember's
+`pnpm --filter @remember-ninja/learning test:install` checks a clean Git consumer
+and frozen reinstall with a sibling that fails if prepared.
+
+The Dev coding-session engine's executor-local SQLite state is independent of
+Remember's CLI. Removing the CLI build dependency does not change session
+storage or the built-in `node:sqlite` reader for uploaded task-set sources.
+
+Frozen installs also read every registered `patchedDependencies` file before
+applying workspace filters. Keep both `packages/knowledge/patches/` and
+`mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
+the standalone gateway image. Mobile source and dependencies remain excluded
+from server images; the patch files are install inputs even when mobile is not.
+
+Dependency patching and lifecycle builds use `childConcurrency: 1` in
+`pnpm-workspace.yaml`. The pinned pnpm 10 installer passes relative hoisted-copy
+paths to worker threads while patch application temporarily changes the process
+working directory. Concurrent patching and copying can fail with
+`ERR_PNPM_ENOENT` when renaming a package such as `mobile/node_modules/esbuild`.
+Serializing dependency builds prevents that overlap; dependency downloads and
+Turbo task concurrency keep their separate settings. This is the race described
+in [pnpm #13627](https://github.com/pnpm/pnpm/issues/13627), whose
+[upstream fix](https://github.com/pnpm/pnpm/pull/13646) resolves copy destinations
+before handing them to workers. Retain serialization while using the affected
+pnpm version.
 
 ## Lint gates and generation ordering
 
@@ -337,3 +367,92 @@ Prisma migration folders under `api/prisma/migrations/` are immutable once commi
 ## Package-manager distribution
 
 Homebrew CLI and app casks, signed APT/RPM repositories and WinGet use immutable, publisher-verified artifacts. Build candidates separately from publication; see [package distribution](../releasing-executor-packages.md).
+
+## Embedded Kelpie SDK inputs
+
+Nessie pins Kelpie under vendor/kelpie. The Mac Cargo build invokes
+scripts/prepare-kelpie-apple.sh, verifies the exact checked-out source pin, and
+consumes the SDK's complete WebKit browser, six C++ libraries and Metal inference.
+It builds NessieKelpie.framework with the shared Apple provider and desktop ABI.
+KelpieBrowserResources.bundle belongs inside that framework's Resources directory,
+where the linked browser resource anchor resolves it. Tauri bundles and signs the
+framework in both Developer ID and Store apps; it contains no CEF helper or
+standalone launcher. The Store build continues to carry no executor.
+
+Apple builds need CMake, Ninja, SwiftLint and the Tuist version in Kelpie's
+.mise.toml. The setup-kelpie-apple action installs those inputs for the existing
+Mac release workflows. SDK and adapter compilation run with an explicit
+environment allowlist. Signing remains with the containing app's established
+identity and publishing workflow. Generated frameworks live under Cargo output
+and ignored desktop staging paths, and never enter Git. Cargo watches tracked
+SDK source and its Git revision, excluding generated build trees.
+
+Windows SDK compilation uses the short, ignored `.artifacts/k` directory inside
+the owning worktree. Cargo debug and release builds reuse that tree instead of
+nesting CEF below their hashed `OUT_DIR`: a pinned CEF wrapper source reached
+260 characters in the CI release path and MSVC could not open it.
+
+Complete SDK logs stay in `.artifacts/k/build.log` on Windows and
+`OUT_DIR/kelpie/build.log` on Apple. If preparation fails, Cargo also prints the
+last 80 lines, exposing the underlying toolchain, download or compilation error.
+
+This integration is still being verified; these build inputs do not establish
+installed native browser flows or App Store acceptance.
+
+Windows Cargo invokes scripts/prepare-kelpie-windows.ps1 with PowerShell 7,
+CMake, Ninja and the Visual Studio x64 toolchain. It verifies the SDK pin,
+reuses the pinned sandboxed CEF SDK/wrapper and builds a Nessie-owned browser DLL
+and matching bootstrap. Generated PE files, CEF data/locales and licenses stage
+under the ignored resources/kelpie-windows directory and bundle as kelpie/.
+Trusted releases reuse NESSIE_WINDOWS_SIGN_COMMAND to sign the staged PE files
+before Tauri bundles them. The helper refuses to advertise without valid signatures
+from the compiled Artifact Signing profile; CEF also requires matching leaf
+certificates on its bootstrap, client DLL and chrome_elf.dll. Unsigned CI bundles
+are compilation/installer inputs, not authenticated browser acceptance evidence.
+
+The Windows helper uses inherited private pipes and an app-owned kill-on-close
+job. It accepts no launch arguments or arbitrary network endpoints. Its verified
+UOA subject selects a separate profile; the containing app owns grant renewal
+and retirement. Windows SDK/pipeline inputs select Windows CI and desktop edge
+publication without selecting the standalone executor or Linux browser.
+
+Android consumes core/android as a Gradle included build. Its AGP matches the
+Expo host (8.12), while Kotlin/Compose compilation remains scoped to the SDK.
+The Expo module and private browser Activity are under mobile/modules/nessie-kelpie.
+The host must verify the UOA owner before configuring that process’s SDK profile.
+Physical displays, installed app flows and Store review remain separate checks.
+The containing Android app must resolve transitive Java resources itself; the
+SDK AAR cannot propagate packaging rules. The Expo Kelpie plugin excludes the
+JAR-only META-INF/INDEX.LIST and merges Netty version/dependency metadata and
+LICENSE.md/NOTICE.md, retaining their contents in the final APK.
+The Expo adapter selects Compose BOM 2025.09.01 for its Kotlin 2.1 host classpath;
+the SDK included build keeps its own Kotlin/Compose compiler pins. Older Compose
+lint jars cannot read Expo’s Kotlin 2.1 metadata. Keep the lint checks enabled
+and use a compatible host runtime, rather than suppressing that analysis.
+
+Windows source paths passed to shell build tools use ordinary drive paths after
+canonical resolution; cmd.exe/pnpm.cmd cannot use the verbatim UNC spelling as
+a working directory. The native resource replacement checks still resolve and
+validate the fixed generated directory inside the owning worktree.
+
+iOS Prebuild adds the pinned core/apple/KelpieBrowser.podspec and the shared
+native/kelpie/apple/NessieKelpieHost.podspec. The local Expo module depends on that
+provider; it does not copy or reimplement browser UI. The SDK builds its six C++
+libraries and portable CPU inference during Pods compilation with an empty
+credential environment, and bundles browser resources and third-party licenses.
+This source path needs no Git metadata or checked-in framework binaries.
+
+EAS iOS profiles pin macos-tahoe-26.6-xcode-27.0 for UIKit scene accessories;
+mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja/SwiftLint before Prebuild,
+lints the shared provider, Expo module and scene template, and verifies the SDK floor. Expo documents this image in its
+[build infrastructure](https://docs.expo.dev/build-reference/infrastructure/).
+The main scene retains one React root, routes links/lifecycle into the existing
+AppDelegate, and hosts the browser in a modal or connected-display scene. iOS 27
+registers a scene accessory; older iOS uses the noninteractive external role.
+The cache conflict and unclaimed native verification remain recorded in the
+[integration plan](../plans/2026-11-08-embedded-kelpie.md).
+
+The Windows embedded-browser preparation explicitly disables its CMake test
+targets and stages only the browser bootstrap EXE plus runtime resources. Native
+contract-test executables left in a reused build directory are verification
+artifacts and must not enter the app package.

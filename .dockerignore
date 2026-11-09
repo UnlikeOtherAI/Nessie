@@ -22,11 +22,13 @@ output
 testing
 simulation
 e2e
-# Mobile (Expo/React Native) app: keep only its package.json so the frozen
+# Mobile (Expo/React Native) app: keep its manifest and dependency patches so the frozen
 # workspace install can discover it; its source + huge RN dep tree must never
 # bloat the backend/admin images (the installs use --filter='!@nessie/mobile').
 mobile/*
 !mobile/package.json
+!mobile/patches
+!mobile/patches/**
 # Desktop (Tauri) app: same manifest-only treatment as mobile. Rust/native
 # sources and bundles stay out of production backend/admin image contexts.
 desktop/*

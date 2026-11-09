@@ -12,7 +12,6 @@ import { isReactNativeWebView, readNativePendingPushPath } from '../lib/native-s
 import { useApiClient } from '../providers/ApiClientProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { useShakeFeedback } from '../providers/ShakeFeedbackContext';
-import { useNavigationTabsBridge } from './useNavigationTabsBridge';
 
 type RnWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void };
@@ -51,7 +50,6 @@ const dataUriToFile = (dataUri: string, filename: string): File | null => {
 // its route back so the native tab bar can sync its selected tab. Mounted only
 // inside the native shell; renders nothing.
 export const NativeShellBridge = () => {
-  useNavigationTabsBridge();
   const navigate = useOpenRoute();
   const location = useLocation();
   const apiClient = useApiClient();

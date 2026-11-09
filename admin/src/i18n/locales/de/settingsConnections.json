@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Lokales Ollama",
-    "description": "Führen Sie eigene Agenten mit einem Modell aus, das auf Ihrem Computer installiert ist. Nessie Desktop oder ein gekoppelter Executor findet Ollama, nachdem Sie diesem Computer Zugriff gewährt haben. Dieser Browser durchsucht Ihr Gerät niemals.",
+    "description": "Führen Sie eigene Agenten mit einem Modell aus, das auf Ihrem Computer installiert ist. Nessie Desktop oder Nessie Computer findet Ollama dort, nachdem Sie diesem Computer Zugriff gewährt haben. Dieser Browser durchsucht Ihr Gerät niemals.",
     "looking": "Lokale Ollama-Modelle auf diesem Computer werden gesucht. Lassen Sie Nessie Desktop und Ollama geöffnet. Die Verbindung erscheint, sobald ein lokales Chatmodell bestätigt wurde.",
     "finding": "Ollama wird gesucht…",
     "find": "Ollama auf diesem Computer suchen",
-    "pairedExecutors": "Gekoppelte Executor öffnen",
+    "pairedExecutors": "Ihre Computer öffnen",
     "prepareFailed": "Nessie konnte diesen Computer nicht vorbereiten.",
-    "notConnected": "Es ist noch kein lokaler Computer verbunden. Richten Sie Nessie Desktop auf diesem Computer ein oder öffnen Sie den gekoppelten Executor auf einem anderen Computer. Sobald ein lokales Modell gemeldet wird, wählen Sie es im Modellbereich eines Agenten aus.",
+    "notConnected": "Es ist noch kein Computer verbunden. Richten Sie auf diesem Computer Nessie Desktop ein; öffnen Sie auf einem anderen dort Nessie Computer. Sobald er ein lokales Modell meldet, wählen Sie es im Modellbereich eines Agenten aus.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Prüfen Sie auf diesem Computer, ob die vorherige Ollama-Anfrage beendet wurde, bevor Sie lokale Modelle fortsetzen.",
       "paused": "Pausiert — fortsetzen, sobald dieser Computer Anfragen von Agenten annehmen kann.",
       "unknown": "Unbekannt — Nessie kann diese Verbindung derzeit nicht überprüfen.",
-      "offline": "Offline — starten Sie Nessie Desktop oder den Executor auf diesem Computer.",
+      "offline": "Offline: Öffnen Sie Nessie Desktop oder Nessie Computer auf diesem Computer.",
       "onlineNoModels": "Online — es wurde noch kein verifiziertes lokales Chatmodell bereitgestellt.",
       "onlineReady": "Online — bereit für ein ausgewähltes lokales Modell.",
       "onlineLabel": "Online",
@@ -470,7 +470,7 @@
       "resume": "Lokale Modelle fortsetzen",
       "pause": "Lokale Modelle pausieren",
       "disconnect": "Lokale Modelle trennen",
-      "disconnectBody": "Agenten verwenden die lokalen Modelle dieses Computers nicht mehr. Die Executor-Kopplung und andere Computerberechtigungen bleiben bestehen.",
+      "disconnectBody": "Agenten verwenden die lokalen Modelle dieses Computers nicht mehr. Der Computer bleibt mit seinen anderen Berechtigungen mit Nessie verbunden.",
       "disconnectConfirm": "Trennen",
       "disconnectTitle": "Lokale Modelle trennen?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "Dieses lokale Modell ist nicht mehr verfügbar. Aktualisieren Sie „Verbundene Konten“ und wählen Sie es erneut aus."
     },
     "chatgpt": {
-      "setup": "Melden Sie sich lokal auf einem unterstützten verbundenen Computer bei ChatGPT an und wählen Sie es dann für Ihre privaten Agenten.",
+      "setup": "Fügen Sie in Nessie Computer auf einem Ihrer Computer unter KI einen ChatGPT-Tarif hinzu und wählen Sie ihn dann für Ihre privaten Agenten.",
       "unavailableHere": "ChatGPT-Abos lassen sich mit diesem Nessie-Dienst nicht verbinden. Agenten nutzen hier die KI-Modelle des Teams oder Ihre anderen KI-Abos.",
       "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch bei OpenAI. Prüfen Sie sie auf diesem Computer, bevor Sie fortfahren.",
       "actionFailed": "Ihre ChatGPT-Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
@@ -490,7 +490,7 @@
       "disconnect": "ChatGPT von Nessie trennen",
       "disconnectBody": "Ihre privaten Agenten verwenden diese Verbindung nicht mehr. Melden Sie sich auf dem Computer ab, um die lokale ChatGPT-Anmeldung zu entfernen.",
       "disconnectTitle": "ChatGPT von Nessie trennen?",
-      "title": "ChatGPT"
+      "title": "ChatGPT-Tarife"
     },
     "openComputer": "Computer öffnen",
     "advanced": "Erweitert",

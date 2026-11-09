@@ -336,7 +336,7 @@
       "host": { "label": "host", "value": "Docker Compose oder Terraform", "detail": "PostgreSQL 17 mit pgvector" },
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-Tokens, dieselbe API wie in den Apps" },
       "mcp": { "label": "mcp", "value": "MCP-Konnektoren", "detail": "Koppeln Sie Claude Code oder Codex, damit sie als Sie arbeiten" },
-      "executors": { "label": "executors", "value": "Remote-Executors", "detail": "macOS-, Linux- und Windows-Rechner" },
+      "executors": { "label": "Computer", "value": "Nessie Computer", "detail": "macOS-, Linux- und Windows-Rechner" },
       "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Ihre Infrastruktur, Ihre Daten" }
     }
   },

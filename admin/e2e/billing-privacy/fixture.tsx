@@ -47,7 +47,7 @@ const client = {
   get: async (path: string) => {
     if (new URL(path, 'https://fixture.invalid').pathname === '/api/billing/statement') return statement
     if (path === '/api/billing/capability') {
-      return { canManageBilling: true, canReadStatement: true, scope }
+      return { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope }
     }
     throw new Error(`Unexpected billing fixture request: ${path}`)
   },
@@ -59,7 +59,7 @@ const client = {
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 queries.setQueryData(billingCapabilityKey(null), {
   canManageBilling: true,
-  canReadStatement: true,
+  canReadTeamUsage: false, canReadStatement: true,
   scope,
 })
 queries.setQueryData(billingStatementKey(scope, 'en-GB'), statement)

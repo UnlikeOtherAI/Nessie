@@ -7,6 +7,10 @@ export type UserAlertReaderAuthority = {
   userId: string
   teamId: string
   organizationRole: string
+  /** A fresh UOA billing capability for this same reader, never a local role. */
+  billingManager?: boolean
+  /** Hash of the exact current UOA organisation/mode/epoch/revision. */
+  billingScopeKey?: string
 }
 export type UserAlertVisibilityInput = {
   organizationId: string

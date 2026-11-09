@@ -16,6 +16,7 @@ import { desktopAgentToolsSaveOnPress } from './desktop-agent-tools-save-on-pres
 import { desktopAgentMessageHistory } from './desktop-agent-message-history.mjs'
 import { desktopProjectDashboardTile } from './desktop-project-dashboard-tile.mjs'
 import { desktopKnowledgeCrossNavigation } from './desktop-knowledge-cross-navigation.mjs'
+import { desktopKnowledgeAgentTree } from './desktop-knowledge-agent-tree.mjs'
 import { desktopDashboardLiveWorkspace } from './desktop-dashboard-live-workspace.mjs'
 import { desktopWorkflowFailureAlert } from './desktop-workflow-failure-alert.mjs'
 import { desktopTriggerHealthAlert } from './desktop-trigger-health-alert.mjs'
@@ -42,6 +43,7 @@ export const CASES = [
   desktopAgentMessageHistory,
   desktopProjectDashboardTile,
   desktopKnowledgeCrossNavigation,
+  desktopKnowledgeAgentTree,
   desktopDashboardLiveWorkspace,
   desktopWorkflowFailureAlert,
   desktopTriggerHealthAlert,

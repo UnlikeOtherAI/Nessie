@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Was die API ist",
-    "oneApi": "Nessie hat eine einzige HTTP-API. Die Admin-Webanwendung, die Clients für macOS und iOS und der Remote-Executor-Daemon sind gewöhnliche Clients dieser API, und nichts, was sie tun können, ist auf anderem Weg erreichbar. Es handelt sich um eine JSON-API auf Basis eines Fastify-Servers. Sie ist kein GraphQL und hat keine gesonderte „öffentliche“ Teilmenge: Die Oberfläche, die Ihre eigenen Skripte aufrufen, ist dieselbe, die das Produkt selbst aufruft.",
+    "oneApi": "Nessie hat eine einzige HTTP-API. Die Admin-Webanwendung, die Clients für macOS und iOS und Nessie Computer sind alle gewöhnliche Clients davon, und nichts, was sie tun können, ist auf anderem Weg erreichbar. Es ist eine JSON-API auf Basis eines Fastify-Servers, kein GraphQL, und sie hat keine gesonderte „öffentliche“ Teilmenge: Die Oberfläche, die Ihre eigenen Skripte aufrufen, ist dieselbe, die das Produkt aufruft.",
     "versioning": "Der Pfad enthält kein Versionssegment. Alle Routen liegen unter <code>/api</code>, mit Ausnahme des eingehenden MCP-Endpunkts <code>POST /mcp</code> und einiger <code>/.well-known/</code>-Discovery-Dokumente. Die Kompatibilität wird gewahrt, indem nur Felder hinzugefügt werden. Ein Client, der unbekannte Felder ignoriert, funktioniert deshalb weiter."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kosten und Nutzung"
       },
       "executors": {
-        "covers": "Die Rechner, auf denen Agenten arbeiten, ihre Umgebungen und der Kanal für die Kopplung des Daemons.",
-        "family": "Executors"
+        "covers": "Die Computer, auf denen Agenten arbeiten, ihre Umgebungen und der Kanal, über den sich Nessie Computer verbindet.",
+        "family": "Computer"
       },
       "health": {
         "covers": "Lebendigkeits- und Bereitschaftsprüfung, beide öffentlich. <code>/api/health/ready</code> prüft zusätzlich die Datenbank.",
@@ -151,7 +151,7 @@
         "family": "Projekte und Boards"
       },
       "runs": {
-        "covers": "Laufende Agentenläufe: abbrechen, fortsetzen, neu starten, an einen Executor binden.",
+        "covers": "Laufende Agentenläufe: abbrechen, fortsetzen, neu starten, an einen Computer binden.",
         "family": "Läufe"
       },
       "search": {

@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Davanje alata agentu",
-      "projection": "Povezivanje servera ne predaje njegove alate nikome. Kada se instanca instalira, Nessie je proverava i prenosi svaki alat koji oglasi u registar alata, a to je ono što admin prikazuje na <code>/admin/advanced/tools</code> — ugrađeni alati, MCP alati, paketni alati i alati executora na jednoj listi, svaki sa svojim izvorom i statusom.",
+      "projection": "Povezivanje servera ne predaje njegove alate nikome. Kada se instanca instalira, Nessie je proverava i prenosi svaki alat koji oglasi u registar alata, a to je ono što admin prikazuje na <code>/admin/advanced/tools</code> — ugrađeni alati, MCP alati, paketni alati i alati računara na jednoj listi, svaki sa svojim izvorom i statusom.",
       "status": "Preneti alat ima jedan od tri statusa: <code>active</code>, <code>pending_review</code> ili <code>disabled</code>. Alati iz deljene instalacije stižu kao <code>pending_review</code> i moraju biti odobreni na toj stranici pre nego što ih agent vidi; alati iz vaše instalacije na opsegu <code>user</code> aktivni su odmah, jer ste jedina izložena osoba. Pregled se ponavlja i nije jednokratna formalnost: ako kasnija provera utvrdi da su se opis ili šema alata promenili, on se vraća na <code>pending_review</code> i prestaje da se nudi dok neko ne pogleda promenu.",
       "whoMayCall": "Koji agenti smeju da pozovu aktivan alat, odlučuje se na jedan od dva načina:",
       "callItems": [

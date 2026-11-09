@@ -219,6 +219,8 @@ export const MeAuthSchema = z.object({
   providerId: NonEmptyStringSchema,
   providerType: AuthProviderResponseTypeSchema,
   autoRedirectToSso: z.boolean(),
+  /** A local profile selector, never proof of authorization. */
+  uoaSubject: z.string().min(1).max(256).optional(),
 })
 export type MeAuth = z.infer<typeof MeAuthSchema>
 

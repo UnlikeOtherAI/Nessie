@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Cum primește un agent un instrument",
-      "projection": "Conectarea unui server nu îi predă instrumentele nimănui. Când o instanță este instalată, Nessie o sondează și proiectează fiecare instrument pe care îl anunță în registrul de instrumente, care este ce arată administrarea la <code>/admin/advanced/tools</code> — instrumente încorporate, instrumente MCP, instrumente din pachete și instrumente ale executorului, într-o singură listă, fiecare cu sursa și starea sa.",
+      "projection": "Conectarea unui server nu îi predă instrumentele nimănui. Când o instanță este instalată, Nessie o sondează și proiectează fiecare instrument pe care îl anunță în registrul de instrumente, care este ceea ce arată administrarea la <code>/admin/advanced/tools</code> — instrumente încorporate, instrumente MCP, instrumente din pachete și instrumente ale calculatorului, într-o singură listă, fiecare cu sursa și starea sa.",
       "status": "Un instrument proiectat are una dintre trei stări: <code>active</code>, <code>pending_review</code> sau <code>disabled</code>. Instrumentele dintr-o instalare la domeniu partajat ajung ca <code>pending_review</code> și trebuie aprobate pe acea pagină înainte ca un agent să le vadă; instrumentele din instalarea dvs. la domeniul <code>user</code> sunt active imediat, pentru că singura persoană expusă sunteți dvs. Revizuirea se repetă, nu este o formalitate unică: dacă o sondare ulterioară constată că descrierea sau schema unui instrument s-a modificat, acesta revine la <code>pending_review</code> și nu mai este oferit până când cineva nu verifică schimbarea.",
       "whoMayCall": "Ce agenți pot apela apoi un instrument activ se decide în două moduri:",
       "callItems": [

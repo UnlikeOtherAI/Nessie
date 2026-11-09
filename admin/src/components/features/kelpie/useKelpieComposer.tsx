@@ -6,6 +6,9 @@ import { useKelpieControl, useKelpieDevices, useKelpieJobs } from '../../../faca
 import { toolbarButtonClass } from '../channels/channel-presentation'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { KelpiePicker } from './KelpiePicker'
+import { nativeKelpieClientId } from '../../../lib/native-kelpie'
+import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
+import { useNativeKelpiePresentation } from './useNativeKelpiePresentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /** Selection is explicit message context. A retry captures the same reference
@@ -13,6 +16,9 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 export const useKelpieComposer = (threadId?: string) => {
   const { t } = useTranslation('kelpie')
   const { me } = useAuthSession()
+  const available = useNativeKelpieAvailable()
+  const clientId = available ? nativeKelpieClientId() : null
+  useNativeKelpiePresentation(threadId, clientId)
   const scope = `${me?.user.id}:${me?.context.teamId}:${threadId}`
   const [open, setOpen] = useState(false)
   const [selection, setSelection] = useState<{ scope: string; deviceId: string; label: string } | null>(null)
@@ -20,7 +26,10 @@ export const useKelpieComposer = (threadId?: string) => {
   const devices = useKelpieDevices(open)
   const jobs = useKelpieJobs(threadId, open && Boolean(threadId))
   const control = useKelpieControl()
-  const getSendExtras = useCallback(() => selected ? { kelpieDeviceId: selected.deviceId } : {}, [selected])
+  const getSendExtras = useCallback(() => ({
+    ...(selected ? { kelpieDeviceId: selected.deviceId } : {}),
+    ...(clientId ? { nativeBrowserClientId: clientId } : {}),
+  }), [clientId, selected])
   return {
     getSendExtras,
     button: threadId ? <button type="button" className={`${toolbarButtonClass} min-h-11 min-w-11 gap-2 px-2`}

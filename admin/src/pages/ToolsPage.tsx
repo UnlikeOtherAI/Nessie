@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
-import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
@@ -16,6 +15,7 @@ import { TabBar } from '../components/primitives/TabBar'
 import { createListPageStore } from '../components/shared/list-page-state'
 import { TOOL_SOURCE_SEGMENTS } from '../components/features/workflow-tools/ToolFilterBar'
 import { ToolReviewBar } from '../components/features/workflow-tools/ToolReviewBar'
+import { TeamDangerContent } from '../components/features/settings/TeamDangerContent'
 import { ToolsTable } from '../components/features/workflow-tools/ToolsTable'
 import {
   matchesDeepWaterInstanceFilter,
@@ -29,8 +29,10 @@ import { useMcpToolRegistry } from '../facades/tool-grants/hooks'
 import type { McpToolRegistryRecord } from '../facades/tool-grants/hooks'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useTabParam } from '../navigation/useTabParam'
+import { useTeamArchiveAccess } from '../facades/auth/team-archive'
 
 const toolsListStore = createListPageStore()
+const ADVANCED_VIEWS = [...TOOL_SOURCE_SEGMENTS, 'danger'] as const
 
 const SOURCE_OPTIONS: Array<{ label: string; value: (typeof TOOL_SOURCE_SEGMENTS)[number] }> = [
   { label: 'All', value: 'all' },
@@ -57,21 +59,22 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * Advanced › Tool registry (`/admin/advanced/tools`) — the single, canonical tool
  * surface.
  *
- * It was a column browser: a filtered rail beside the selected tool's detail.
- * It is now the section's ordinary shape — one header whose tabs are the source
- * strip, one table, one pager — and a tool is its own screen at
- * `/admin/advanced/tools/:toolId`.
+ * Advanced owns the tool registry and Danger tab.
+ * Source filters, the table and its pager belong to the tool registry;
+ * a tool opens its own screen at `/admin/advanced/tools/:toolId`.
  *
  * Reads the full tool registry (`/api/mcp/tools`, organisation-management): builtin, MCP and
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {
-  const { SectionLinks } = useAdminContentFrame()
   const navigate = useOpenRoute()
   const { t } = useTranslation('workflowTools')
+  const { t: settingsT } = useTranslation('settings')
   // Still the page's own flag: the registry read below stays disabled for a
   // non-owner, exactly as it is behind `OrganizationAdminGate`'s refusal.
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const archiveAccess = useTeamArchiveAccess()
+  const canSeeTeamDanger = archiveAccess.isSuccess && archiveAccess.data?.visible === true
   const [searchParams, setSearchParams] = useSearchParams()
   const deepWaterInstanceId = readDeepWaterInstanceFilter(searchParams)
   // `?instance=…&status=pending_review` narrows the owner review to tools from
@@ -82,10 +85,11 @@ export const ToolsPage = () => {
   // so they live in the URL (docs/navigation/overview.md §1, "Tab hosts"):
   // `/admin/advanced/tools?source=mcp-remote&status=pending_review` is linkable and
   // survives a refresh.
-  const [sourceSegment, setSourceSegment] = useTabParam('source', TOOL_SOURCE_SEGMENTS, 'all')
+  const [sourceSegment, setSourceSegment] = useTabParam('source', ADVANCED_VIEWS, 'all')
+  const isDanger = sourceSegment === 'danger'
   const [statusFilter, setStatusFilter] = useTabParam('status', STATUS_FILTERS, 'all')
   const source: ToolRegistrySource | undefined =
-    sourceSegment === 'all' ? undefined : sourceSegment
+    sourceSegment === 'all' || isDanger ? undefined : sourceSegment
   const status: ToolRegistryEntryStatus | undefined =
     statusFilter === 'all' ? undefined : statusFilter
 
@@ -104,7 +108,7 @@ export const ToolsPage = () => {
     () => new Set(),
   )
 
-  const toolsQuery = useMcpToolRegistry({ source, status }, isOrganizationAdmin)
+  const toolsQuery = useMcpToolRegistry({ source, status }, isOrganizationAdmin && !isDanger)
   const allTools = useMemo(() => toolsQuery.data ?? [], [toolsQuery.data])
 
   const tagOptions = useMemo(() => {
@@ -147,8 +151,8 @@ export const ToolsPage = () => {
     () => filteredTools.filter(isReviewable),
     [filteredTools, isReviewable],
   )
-  const selectedReviewIds = useMemo(
-    () => reviewableShown.filter((tool) => selectedForReview.has(tool.id)).map((tool) => tool.id),
+  const selectedReviewTools = useMemo(
+    () => reviewableShown.filter((tool) => selectedForReview.has(tool.id)),
     [reviewableShown, selectedForReview],
   )
   const toggleSelected = useCallback((toolId: string) => {
@@ -167,6 +171,16 @@ export const ToolsPage = () => {
   const totalPages = Math.max(1, Math.ceil(filteredTools.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)
   const pageTools = filteredTools.slice(page * pageSize, page * pageSize + pageSize)
+  const toggleAllShown = (selected: boolean) => {
+    setSelectedForReview((current) => {
+      const next = new Set(current)
+      for (const tool of pageTools.filter(isReviewable)) {
+        if (selected) next.add(tool.id)
+        else next.delete(tool.id)
+      }
+      return next
+    })
+  }
   const rangeStart = filteredTools.length === 0 ? 0 : page * pageSize + 1
   const rangeEnd = Math.min((page + 1) * pageSize, filteredTools.length)
 
@@ -183,105 +197,101 @@ export const ToolsPage = () => {
           never disappears with it
           (docs/navigation/deep-links-and-headers.md §9). Only the body below
           is owner-gated. */}
-      <ScreenHeader
-        eyebrow={t('page.advanced')}
-        subtitleContent={
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            {t('page.subtitle')}
-          </p>
-        }
-        tabs={
-          <TabBar
-            ariaLabel={t('page.filterSource')}
-            items={SOURCE_OPTIONS}
-            onChange={(next) => {
-              setSourceSegment(next)
-              setRequestedPage(0)
-            }}
-            value={sourceSegment}
-          />
-        }
-        title={t('page.registryTitle')}
-      />
+      <ScreenHeader title={t('page.advanced')} />
 
       <div
         className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-4"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <OrganizationAdminGate>
-          <div className="grid gap-3">
-            <ListToolbar
-              search={{
-                label: t('page.search'),
-                onChange: (value) => {
-                  setSearchQuery(value)
-                  setRequestedPage(0)
-                },
-                placeholder: t('page.searchPlaceholder'),
-                value: searchQuery,
-              }}
-            >
-              <Select
-                aria-label={t('page.filterStatus')}
-                onChange={(event) => {
-                  setStatusFilter(event.target.value as StatusFilter)
-                  setRequestedPage(0)
+        <div className="grid gap-3">
+          <TabBar
+            ariaLabel={t('page.advanced')}
+            idPrefix="advanced"
+            items={[...SOURCE_OPTIONS, ...(canSeeTeamDanger
+              ? [{ label: settingsT('danger.title'), tone: 'danger' as const, value: 'danger' as const }] : [])]}
+            onChange={(next) => {
+              setSourceSegment(next)
+              setRequestedPage(0)
+            }}
+            value={sourceSegment}
+          />
+          <div aria-label={isDanger ? settingsT('danger.title') : t('page.registryTitle')}
+            id={`advanced-tabpanel-${sourceSegment}`} role="tabpanel">
+            {isDanger ? <TeamDangerContent /> : <OrganizationAdminGate><div className="grid gap-3">
+              <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
+                {t('page.subtitle')}
+              </p>
+              <ListToolbar
+                search={{
+                  label: t('page.search'),
+                  onChange: (value) => {
+                    setSearchQuery(value)
+                    setRequestedPage(0)
+                  },
+                  placeholder: t('page.searchPlaceholder'),
+                  value: searchQuery,
                 }}
-                size="compact"
-                value={statusFilter}
               >
-                {STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </Select>
-              {tagOptions.length > 0 ? (
                 <Select
-                  aria-label={t('page.filterTag')}
+                  aria-label={t('page.filterStatus')}
                   onChange={(event) => {
-                    setTag(event.target.value || undefined)
+                    setStatusFilter(event.target.value as StatusFilter)
                     setRequestedPage(0)
                   }}
                   size="compact"
-                  value={tag ?? ''}
+                  value={statusFilter}
                 >
-                  <option value="">{t('page.allTags')}</option>
-                  {tagOptions.map((value) => (
-                    <option key={value} value={value}>{value}</option>
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
                 </Select>
-              ) : null}
-            </ListToolbar>
+                {tagOptions.length > 0 ? (
+                  <Select
+                    aria-label={t('page.filterTag')}
+                    onChange={(event) => {
+                      setTag(event.target.value || undefined)
+                      setRequestedPage(0)
+                    }}
+                    size="compact"
+                    value={tag ?? ''}
+                  >
+                    <option value="">{t('page.allTags')}</option>
+                    {tagOptions.map((value) => (
+                      <option key={value} value={value}>{value}</option>
+                    ))}
+                  </Select>
+                ) : null}
+              </ListToolbar>
 
-            <ToolReviewBar
-              onClearSelection={() => setSelectedForReview(new Set())}
-              onSelectAllShown={() =>
-                setSelectedForReview(new Set(reviewableShown.map((tool) => tool.id)))}
-              reviewableCount={reviewableShown.length}
-              selectedIds={selectedReviewIds}
-            />
+              <ToolReviewBar
+                onClearSelection={() => setSelectedForReview(new Set())}
+                reviewableCount={reviewableShown.length}
+                selectedTools={selectedReviewTools}
+              />
 
-            <ToolsTable
-              emptyMessage={
-                allTools.length === 0
-                  ? t('page.emptyRegistry')
-                  : t('page.noMatches')
-              }
-              isLoading={toolsQuery.isPending}
-              isReviewable={isReviewable}
-              onOpen={(toolId) => void navigate(`/admin/advanced/tools/${toolId}`)}
-              onToggleSelected={toggleSelected}
-              selectedForReview={selectedForReview}
-              tools={pageTools}
-            />
+              <ToolsTable
+                emptyMessage={
+                  allTools.length === 0
+                    ? t('page.emptyRegistry')
+                    : t('page.noMatches')
+                }
+                isLoading={toolsQuery.isPending}
+                isReviewable={isReviewable}
+                onOpen={(toolId) => void navigate(`/admin/advanced/tools/${toolId}`)}
+                onToggleSelected={toggleSelected}
+                onToggleAllShown={toggleAllShown}
+                selectedForReview={selectedForReview}
+                tools={pageTools}
+              />
+            </div></OrganizationAdminGate>}
           </div>
-        </OrganizationAdminGate>
-        <SectionLinks pathname="/admin/advanced/tools" />
+        </div>
       </div>
 
-      {/* Always visible: an empty or single-page list keeps its size control,
+      {/* The registry's empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PageFooter><PaginationFooter
+      {isOrganizationAdmin && !isDanger ? <PageFooter><PaginationFooter
         canNext={page < totalPages - 1}
         canPrevious={page > 0}
         label={
@@ -297,7 +307,7 @@ export const ToolsPage = () => {
         page={page}
         pageCount={totalPages}
         pageSize={pageSize}
-      /></PageFooter>
+      /></PageFooter> : null}
     </div>
   )
 }

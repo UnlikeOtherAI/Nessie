@@ -48,7 +48,9 @@ export const transferAudienceLine = (
   return finderText('transferAudienceShared', 'People added to {{name}} will see {{subject}}.', { name: destination.name, subject })
 }
 
-const items = (count: number): string => finderText(count === 1 ? 'itemCount_one' : 'itemCount_other', count === 1 ? '{{count}} item' : '{{count}} items', { count })
+// i18next picks the plural form from `count`, so Czech gets its own two-to-four form.
+const items = (count: number): string =>
+  finderText('itemCount', count === 1 ? '{{count}} item' : '{{count}} items', { count })
 
 /**
  * "Move or copy “Plan” to P?" for one row, "Move or copy 3 items to P?" for a
@@ -64,14 +66,20 @@ export const transferPromptHeading = (input: {
   return finderText('transferPromptHeading', 'Move or copy {{what}} to {{destination}}?', { what, destination: input.destinationName })
 }
 
-/** The dialog's title, which changes the moment a foreign root is picked. */
+/**
+ * The dialog's title, which changes the moment a foreign root is picked. One
+ * item is named — “Plan” — and several are counted.
+ */
 export const moveToDialogTitle = (input: {
   count: number
   crossRoot: boolean
-}): string =>
-  input.crossRoot
-    ? finderText('transferMoveOrCopyTitle', 'Move or copy {{count}} items…', { count: input.count })
-    : finderText('transferMoveTitle', 'Move {{count}} items to…', { count: input.count })
+  title?: string
+}): string => {
+  const what = input.count === 1 && input.title ? `“${input.title}”` : items(input.count)
+  return input.crossRoot
+    ? finderText('transferMoveOrCopyWhatTitle', 'Move or copy {{what}}…', { what })
+    : finderText('transferMoveWhatTitle', 'Move {{what}} to…', { what })
+}
 
 /**
  * The blunt one. A move out of a personal space deletes every share on the

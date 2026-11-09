@@ -4,6 +4,14 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Shared team archive (2026-11-07)
+
+Advanced → Danger archives the selected shared UOA team across connected
+products after two confirmations. Billing stops and access is revoked;
+permanent deletion remains on hold. UOA owns the lifecycle and archive intent.
+The [team archive contract](testing/team-archives.md) describes authority,
+signed-out recovery and the upstream deployment prerequisite.
+
 ## Public MCP catalog (2026-10-13)
 
 Public MCP discovery now uses the separate public Nessie source catalog, with
@@ -32,6 +40,13 @@ an available on-device model may collect bounded facts asynchronously and resume
 the originating conversation. Availability, pause, cancellation and source/team
 privacy remain explicit. See the [implementation plan](plans/2026-10-11-kelpie-account-connect.md)
 and [connectivity contract](standards/kelpie-connectivity.md) for delivery status.
+
+Kelpie also supplies a reusable native SDK with its complete browser UI, tabs,
+settings, profiles, automation and six existing C++ libraries. Standalone apps
+own only their platform launch, branding, permissions and packaging. Nessie embeds
+that SDK on macOS, iOS, Android and Windows, sharing only its current UOA session;
+Linux retains a separate standalone UI sharing the C++ core. Window/scene ownership
+and production verification follow the [embedding plan](plans/2026-11-08-embedded-kelpie.md).
 
 ## Customer communication direction (2026-09-28)
 
@@ -480,3 +495,7 @@ runToolUse(toolUse, context)
 - Tool schema format — Zod vs JSON Schema for tool input validation
 - Progress reporting — streaming progress vs polling for long-running tools
 - Hotword engine — Apple Speech framework, ANE, or Porcupine/brownie for local wake word?
+
+## Customer billing
+
+One organisation billing page must show the bill accrued as of now, confirmed credits, top-up and automatic top-up together, with subscription actions and history reachable there. UOA admits active organisation owners/admins to organisation billing and owns one LIVE/Sandbox policy per organisation. Team-only admins receive their own selected team’s read-only usage; ordinary members retain only nonfinancial Ask for credits recovery. See [organisation billing](standards/organisation-billing.md).

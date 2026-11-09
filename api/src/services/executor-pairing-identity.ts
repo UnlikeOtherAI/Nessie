@@ -1,4 +1,4 @@
-import type { Executor, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
   createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
@@ -7,7 +7,6 @@ import {
 import { ExecutorError, EXECUTOR_ERROR_CODES, prepareExecutorAssignmentActor,
   type PairingClaimAuthority } from '@nessie/executor-manage'
 import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentity } from '@nessie/schemas'
-import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
 function refuse(): never {
@@ -112,20 +111,4 @@ export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: Auth
     teams: authority.options.teams.filter((entry) =>
       team && (entry.id === team.id || entry.id === team.externalTeamId)),
   } }
-}
-
-/** An authenticated machine may resolve names through its pairing owner's live
- * subject reference, but never reads a retained name or membership projection. */
-export const executorPairingNames = async (prisma: PrismaClient, executor: Executor, deps: UoaOrgRequestDeps = {}) => {
-  const parsed = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
-  const authority = await executorPairingAuthority(prisma, {
-    organizationId: executor.organizationId, userId: executor.pairingOwnerUserId,
-    identity: parsed.success ? parsed.data : undefined,
-  }, deps)
-  const team = executor.pairingTeamId
-    ? authority.options.teams.find((entry) => entry.id === executor.pairingTeamId) : null
-  if (executor.pairingTeamId && !team) refuse()
-  if (!authority.options.scopes.includes(executor.scopeKind)
-    || (executor.scopeKind === 'project' && !authority.projectIds.includes(executor.projectId ?? ''))) refuse()
-  return { organization: authority.options.organization, team: team ? { id: team.id, name: team.name } : null }
 }

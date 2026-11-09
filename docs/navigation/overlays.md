@@ -11,7 +11,9 @@ An overlay is one of four kinds — **Modal**, **Sheet**, **Popover**, **Card**
 modal, or the attachment viewer opened from inside one — a screenshot in the
 thought-process dialog, or a file in the ticket dialog's Attachments or its
 comments, `useAttachmentViewer(token, { blocking: true })` — since two modals
-tie on layer and Back and the one beneath would win). Each
+tie on layer and Back and the one beneath would win). App update decisions
+and the Clients trial introduction also use blocking so the shared Help/assistant
+rail cannot sit above their scrim or intercept the decision. Each
 kind has one layer, one Back precedence and one motion, declared
 once in `navigation/overlay.ts` and mirrored as tokens:
 
@@ -43,6 +45,25 @@ is true. A persistent responsive panel sets it false when it becomes an ordinary
 wide-screen rail: ending overlay ownership there must not leave a closing
 transform on the still-visible panel. Back and focus ownership follow `open`
 through the same hook.
+
+The shared modal focus guard recovers focus only after the browser finishes
+the native blur/focus sequence, on the next animation frame. A microtask can
+observe the temporary body focus between those events and steal a clicked
+field's focus. Recovery is cancelled when the dialog closes and never moves
+focus away from another active control or a newer overlay.
+WebKit can remove an active field without emitting focusout. A scoped observer
+of the panel's child removals schedules that same settled recovery when the
+last focused control has left the panel; it is disconnected on close.
+
+The shared trap follows native Tab stops, including contenteditable message
+editors, the first summary in a details disclosure, and iframe documents.
+An implicit editable or summary remains eligible when `tabIndex` reports -1;
+an explicit negative tabindex, native disabled controls and the hidden content
+of a closed details disclosure remain excluded.
+Wrapping into a same-origin frame targets its first or last eligible child,
+so the next Tab continues across the frame boundary. Protected frames retain
+browser-owned focus; the trap never reads their document. Coverage and the
+product-wide source inventory are in [input focus](../testing/input-focus-audit.md).
 
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover
@@ -204,10 +225,18 @@ one element switched by CSS breakpoints that no `single`/`split` branch can
 express, and the design-assistant panel, which is docked in flow rather than
 edge-anchored over a scrim.
 
+`Dialog.dismissDisabled` also disables and dims the close button and removes
+it from keyboard navigation; the scrim, Escape and Back remain refused through
+the same overlay gate. If a focused control becomes disabled or is removed,
+the focus trap returns focus to its panel when the browser drops it onto the
+page body. A newer overlay that already owns focus keeps it. `ConfirmDialog` can separately disable its confirm action
+while keeping Cancel available, and can opt into stacked phone actions for long
+translated labels. These options do not change ordinary confirmation layouts.
+
 **`Popover`** (`components/overlays/Popover.tsx`) is the anchored primitive on
 the same hook: `anchorRef` (or an `anchorRect`, for a text caret), `placement`,
 `label`, `role` (`menu | listbox | dialog | tooltip`), outside press on
-`mousedown`/`touchstart`, Escape from the hook, and the popover layer — no CSS
+capture-phase `pointerdown`, Escape from the hook, and the popover layer — no CSS
 transition of its own. It places itself through **one** `placePopover`
 (`components/overlays/placePopover.ts`): given an anchor rect, the panel's
 measured size, a preferred placement (`bottom-start | bottom-end | top-start |
@@ -222,6 +251,17 @@ overflow menus, the alerts bell, the reaction "who reacted" popover, the status
 and composer emoji pickers, the assignee picker, the model combobox and the
 wikilink suggestion list. Rail tooltips stay as they are: `RailTooltip` is a
 hover hint, not a dismissible anchored surface.
+
+An outside mouse, pen or touch press closes only the highest open popover and
+consumes that gesture, including its release and compatibility click after the
+menu unmounts. The first tap never opens a row, focuses a field or switches
+menus underneath; a second tap performs that action. The trigger still toggles
+its own menu, and choices inside it remain active. A higher dialog keeps its
+controls; a menu inside a dialog dismisses before controls in that dialog can
+act. Covered popovers own no outside-press listener. This applies to anchored
+menus and pickers, including the inline top-bar search and recent-channel
+menus through the same outside-press hook, not the persistent Help/Chat rail. Native select popups keep
+the browser/OS dismissal behavior.
 
 The rail's Create menu passes `anchorOrigin` to `Popover`. After the shared
 placement step, the primitive passes the trigger's position relative to the
@@ -333,3 +373,20 @@ native Tab order remains contained after leaving a protected iframe. An opaque
 shadow root that owns an iframe exposes one focusable host with delegated focus;
 it does not introduce a second trap. Switching Chat to Help focuses the Help tab
 as the iframe becomes unavailable to keyboard navigation.
+
+### Finance route-owned compact tasks
+
+Finance keeps its authored addresses and domain forms. `finance-task-routes.ts`
+explicitly distinguishes compact tasks from full editors. `FinanceTaskPresentation`
+passes originating page/query/control identity through the shared route opener;
+`FinanceTaskDialog` uses the existing Dialog, Help and overlay owners. Steps replace
+one task address. Dismissal runs the declared authored Cancel/Back command before
+returning to the origin; cold links reconstruct the declared owning page. Origin
+metadata expires with the Finance epoch and selected-team generation.
+Saved-import-mapping, EUR import review and unsubmitted reconciliation setup
+declare command-free dismissal: Cancel, Close, Escape and Back return through the
+origin without applying a mapping, starting a new upload draft or changing the
+selected account. Apply and confirmed financial actions keep their domain commands.
+
+The [compact-task implementation report](../testing/finance-mock/completeness-20261107/implementation/compact-tasks.md)
+records route dispositions, focused checks and the bounded verification scope.

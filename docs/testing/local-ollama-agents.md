@@ -167,6 +167,13 @@ link only to the agent's owner/custodian. The channel drawer is a single-agent
 surface, so it does not turn a roster or mention picker into one request per
 agent.
 
+In the Channels menu, compact local-readiness dots sit at the bottom-right
+corner of the agent avatar, with the same offset and separating ring as human
+presence. This covers agent DMs, starred agents and the Personal Assistant,
+including local bindings and ChatGPT plans. The headless local-Ollama journey
+checks the avatar position for both online and offline readiness; conversation
+headers retain their existing status and repair controls.
+
 The general type checks run through the workspace packages.
 
 ## Required release-gate coverage

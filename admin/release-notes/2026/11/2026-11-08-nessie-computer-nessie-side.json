@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Nessie Computer: confirm a computer before adding it, see when it is paused, and sync every document",
+  "changes": [
+    "The local app is called Nessie Computer everywhere in Nessie, and the Computers help says what it enforces: apps from UnlikeOtherAI, Claude Code, Codex and T3 Code run by default, other programs ask the owner first, and installed local apps are on unless switched off.",
+    "Add a computer looks the code up first and shows the computer's name and system with one Connect button; nothing is claimed before that press and no fingerprint is shown. Nessie Computer's Open Nessie to finish link opens the dialog with its code already filled in.",
+    "A computer its owner paused in Nessie Computer shows as Paused on the computer, separate from Turned off, and Nessie sends it no work until it is resumed there.",
+    "Nessie Computer shows each team's organisation and team names without needing anyone signed in, and keeps showing them after the person who paired it signs out.",
+    "Document sync copies every document the owner can read in the team, sensitive and restricted ones included; the sensitive-documents choice and its organisation lock are gone, and allowing sync is one press.",
+    "Computer pages link straight into Nessie Computer where they send you to the computer, and ChatGPT plans are called ChatGPT plans."
+  ]
+}

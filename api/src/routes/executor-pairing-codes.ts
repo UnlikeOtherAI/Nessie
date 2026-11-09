@@ -14,18 +14,20 @@ import {
   ExecutorPairingSignOffRequestSchema, ExecutorPairingSignOffResponseSchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { executorPairingNames, pairingAuthorityForActor } from '../services/executor-pairing-identity.js'
+import { pairingAuthorityForActor } from '../services/executor-pairing-identity.js'
+import { executorPairingNames } from '../services/executor-team-names.js'
 import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import { executorPairingAudit as audit } from '../services/executor-pairing-audit.js'
 import { canonicalizeIpIdentity } from '../services/rate-limit-identity.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
-import { sendExecutorError } from './executor-route-errors.js'
+import { sendExecutorError, sendTeamNamesUnavailable } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
-  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor,
-    { assuranceResolver: deps.uoaAssuranceResolver })
+  // A claim's names never need a person: UOA's public team lookup, or the
+  // install's own names (docs/executor-protocol/team-names.md).
+  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor)
   // Eight digits need a shared, fail-CLOSED limiter. The general-purpose
   // limiter intentionally fails open, so this uses its atomic DB store directly.
   const guard = async (
@@ -48,7 +50,7 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     return false
   }
   const fail = (reply: FastifyReply, error: unknown) => {
-    if (sendExecutorError(reply, error)) return reply
+    if (sendExecutorError(reply, error) || sendTeamNamesUnavailable(reply, error)) return reply
     throw error
   }
 

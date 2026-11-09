@@ -1,4 +1,5 @@
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
@@ -14,6 +15,10 @@ try {
   await mkdir(directory, { recursive: true })
   browser = await launchBrowser()
   for (const width of [1280, 390]) await verifyWorkbookFlow({ browser, directory, width, origin: ADMIN_URL })
+  await writeFile(resolve(directory, 'verification.json'), JSON.stringify({
+    sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    browser: browser.version(), widths: [1280, 390], primesBelow100WrittenAndReadBack: true,
+    note: 'Real workbook and WebMCP owner; persistence callbacks and authentication are controlled. No live model.' }, null, 2))
   console.log(`Actual workbook Site agent capabilities passed at both widths. Evidence: ${directory}`)
 } catch (error) {
   console.error(`Workbook source fixture: ${fixture.output().slice(-6000)}`)

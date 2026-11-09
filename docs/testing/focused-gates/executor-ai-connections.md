@@ -1,0 +1,16 @@
+# Executor AI connections and owner confirmation
+
+Public executor changes use `pnpm exec turbo run '//#test:ai-connections'
+--root-turbo-json=scripts/turbo.public.json --concurrency=2` inside `executor/`.
+The shared console is checked locally with
+`node tray-windows/test/renderer-harness.mjs --ai-only`; native control changes
+are checked on Windows and macOS. These browser journeys never run in CI.
+
+The API owner-recovery regression is `api/test/executor-owner-confirmation.test.ts`,
+run with `pnpm exec turbo run test:executor-owner-confirmation --filter=@nessie/api
+--concurrency=2` and an exported `DATABASE_URL`. It covers locally live but obsolete UOA
+token epochs, same-person/team scope and explicit confirmation.
+
+This fixture uses real encrypted UOA assurance custody in PostgreSQL, even though
+executor rows are mocked. Supply a dedicated migrated database; a placeholder
+URL is not sufficient. The fixture creates and removes only its own proof rows.

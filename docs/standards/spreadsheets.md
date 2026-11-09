@@ -333,6 +333,22 @@ housekeeping bounds is replay cost and index staleness, never history.
   restore path publishes it, and the event schema throws after the restore has
   already landed otherwise.
 
+## Large binary snapshots and diffs
+
+The shared spreadsheet schemas validate base64 with a single alphabet/padding
+scan and a separate four-character length check. Do not replace this with
+Zod's grouped `.base64()` expression: valid multi-megabyte snapshots exhaust
+WebKit's regexp limit or V8's regexp stack before the grid can open. Empty
+payloads and both padding lengths retain the existing wire contract; invalid
+characters, misplaced padding and truncated quartets remain rejected.
+
+`test:collab-presence` on `@nessie/schemas` covers large snapshots, journal diffs
+and malformed payloads. The local headless admin
+`test:e2e:spreadsheet-bootstrap` journey opens a real workbook with a snapshot
+over 8.7 million base64 characters at desktop and phone widths, and exercises
+Retry after an invalid response. It uses synthetic records, needs no database,
+and writes comparison screenshots to `SPREADSHEET_EVIDENCE_DIR`.
+
 ## Serving it: the admin CSP must carry `'wasm-unsafe-eval'`
 
 The browser engine is WebAssembly, so the policy that serves the admin decides
@@ -462,9 +478,13 @@ in a render loop.
   root.
 - **An empty send queue flushes as one `0x00` byte**, so a naive flush loop
   burns a `seq` per microtask. `isEmptyDiffPayload` is the guard.
-- `darkThemeVariables` does not exist in the published package; one token
-  mapping covers all eleven admin themes, plus four CSS rules iOS needs because
-  it answers a long press with its own text selection.
+- **The workbook stays classic white in every app theme.** The grid wrapper
+  scopes the existing Daylight palette to the canvas, row/column headers,
+  formula bar, formatting controls, sheet tabs and column filter buttons.
+  `WorkbookHost` resolves IronCalc's variables from that local surface rather
+  than the document root. The surrounding page and Nessie dialogs keep the
+  selected theme, including uploaded and organisation palettes. Theme changes
+  with identical workbook variables preserve an in-progress cell edit.
   `--palette-common-black` is a **foreground** token — mapping it to a surface
   erased the toolbar, and only a screenshot caught it.
 - The grid chunk is lazy: 667 kB JS (173 kB gzipped) + 72 kB CSS + 1.97 MB wasm

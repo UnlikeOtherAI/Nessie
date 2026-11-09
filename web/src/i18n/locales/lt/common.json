@@ -102,7 +102,7 @@
       "installation": "Diegimas",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Nuotoliniai vykdytojai"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Kodėl Nessie",
@@ -164,13 +164,13 @@
       "summary": "Prijunkite Nessie prie MCP serverių ir susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu."
     },
     "executors": {
-      "navLabel": "Nuotoliniai vykdytojai",
-      "title": "Nuotoliniai vykdytojai",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Suteikite agentui tikrą kompiuterį darbui — Linux, macOS ar Windows sistemoje."
     },
     "executorSetup": {
-      "navLabel": "Įdiekite vykdytoją",
-      "title": "Nustatykite nuotolinį vykdytoją",
+      "navLabel": "Įdiegti Nessie Computer",
+      "title": "Nustatyti Nessie Computer",
       "summary": "Įdiekite, susiekite ir valdykite kompiuterį, kuris veikia su Nessie agentais."
     },
     "eu": {

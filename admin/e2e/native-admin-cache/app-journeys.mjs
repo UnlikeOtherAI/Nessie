@@ -122,7 +122,7 @@ for (const [name, options] of Object.entries({
     await page.keyboard.press('Control+r')
     await popup().waitFor()
     assert.equal(await version(), a)
-    const cancel = () => popup().getByRole('button', { name: 'Cancel', exact: true })
+    const cancel = () => popup().getByRole('button', { name: 'Not now', exact: true })
     const update = () => popup().getByRole('button', { name: 'Update', exact: true })
     for (const button of [cancel(), update()]) {
       await button.click({ trial: true })

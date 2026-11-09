@@ -1,0 +1,13 @@
+diff --git a/ios/TabViewProvider.swift b/ios/TabViewProvider.swift
+index 799f3c0c324b90bf81eecb6548c734cb36b1209c..de7f4df16bbf0198d398c643769278adb9a4e585 100644
+--- a/ios/TabViewProvider.swift
++++ b/ios/TabViewProvider.swift
+@@ -273,7 +273,7 @@ public final class TabInfo: NSObject {
+                   props.icons[index] = icon?.withRenderingMode(.alwaysTemplate)
+                   props.iconsRevision += 1
+                 } else {
+-                  props.icons[index] = icon
++                  props.icons[index] = icon?.withRenderingMode(.alwaysOriginal)
+                 }
+               #else
+                 props.icons[index] = icon

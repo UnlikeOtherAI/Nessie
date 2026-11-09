@@ -7,7 +7,10 @@
     "development": {
       "environment": "development",
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.0"
+      }
     },
     "device": {
       "environment": "preview",
@@ -16,6 +19,9 @@
       "env": {
         "EXPO_PUBLIC_ADMIN_URL": "https://app.nessie.works",
         "EXPO_PUBLIC_RELEASE_CHANNEL": "direct"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.0"
       }
     },
     "preview": {
@@ -26,6 +32,9 @@
       "autoIncrement": false,
       "env": {
         "EXPO_PUBLIC_RELEASE_CHANNEL": "store"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.0"
       }
     }
   },

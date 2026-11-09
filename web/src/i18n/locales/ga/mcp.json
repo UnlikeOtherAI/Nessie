@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Uirlis a thabhairt do ghníomhaire",
-      "projection": "Ní thugann nascadh freastalaí a uirlisí do dhuine ar bith. Nuair a shuiteáiltear cás, déanann Nessie scrúdú ar an bhfreastalaí agus tionscnaíonn sé gach uirlis a fhógraíonn sé isteach sa chlár uirlisí — an rud a thaispeánann an riarthóir ag <code>/admin/advanced/tools</code>. Liosta amháin is ea é do na huirlisí tógtha isteach, uirlisí MCP, uirlisí bundle agus uirlisí executor, gach ceann acu lena fhoinse agus a stádas.",
+      "projection": "Ní thugann nascadh freastalaí a chuid uirlisí do dhuine ar bith. Nuair a shuiteáiltear ionstraim, scrúdaíonn Nessie í agus téann sé i ngleic le gach uirlis a fhógraíonn sí sa chlár uirlisí, a thaispeánann an riarthóir ag <code>/admin/advanced/tools</code> — uirlisí tógtha isteach, uirlisí MCP, uirlisí beart agus uirlisí ríomhaire i liosta amháin, gach ceann lena fhoinse agus a stádas.",
       "status": "Tá ceann de thrí stádas ag uirlis thionscanta: <code>active</code>, <code>pending_review</code> nó <code>disabled</code>. Tagann uirlisí ó shuiteáil roinnte-raon mar <code>pending_review</code> agus ní mór iad a cheadú ar an leathanach sin sula bhfeiceann gníomhaire iad; tá uirlisí ó shuiteáil <code>user</code>-raon gníomhach láithreach, mar is é an duine a shuiteáil iad an t-aon duine nochtaithe. Is athbhreithniú leanúnach é an t-athbhreithniú, ní searmanas aonuaire: má aimsíonn scrúdú níos déanaí go bhfuil tuairisc nó scéim uirlise imithe ar seachrán, filleann an uirlis ar <code>pending_review</code>, agus stopann sí á tairiscint go mbreathnaítear ar an athrú.",
       "whoMayCall": "Tá dhá bhealach ann chun a chinneadh cé na gníomhairí ar féidir leo uirlis ghníomhach a ghlaoch:",
       "callItems": [

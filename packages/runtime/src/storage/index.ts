@@ -13,6 +13,7 @@ export {
   type SignedDownloadRequest,
   type Storage,
   type StorageConfig,
+  type StorageByteRange,
   byteCounter,
   collectStream,
   StreamingStorage,

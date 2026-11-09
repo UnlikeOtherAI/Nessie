@@ -62,6 +62,7 @@ export const DirectDesktopUpdatePrompt = () => {
 
   return (
     <Dialog
+      blocking
       description={t('desktopUpdate.description', { version: update.version, currentVersion: update.currentVersion })}
       dismissDisabled={installing || savingPreference}
       onClose={remindLater}

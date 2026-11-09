@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Hvad API'et er",
-    "oneApi": "Nessie har ét HTTP-API. Admin-webappen, macOS- og iOS-klienterne og executor-dæmonen er alle almindelige klienter af det, og intet, de kan gøre, kan nås på nogen anden måde. Det er et JSON-API oven på en Fastify-server, det er ikke GraphQL, og der findes ingen separat »offentlig« delmængde: den flade, dine egne scripts kalder, er den samme flade, produktet kalder.",
+    "oneApi": "Nessie har ét HTTP-API. Admin-webappen, macOS- og iOS-klienterne og Nessie Computer er alle almindelige klienter af det, og intet, de kan gøre, kan nås på nogen anden måde. Det er et JSON-API oven på en Fastify-server, det er ikke GraphQL, og der findes ingen særskilt »offentlig« delmængde: den flade, dine egne scripts kalder, er den samme flade, produktet kalder.",
     "versioning": "Der er ingen versionsdel i stien. Alle ruter ligger under <code>/api</code>, undtagen det indgående MCP-endpoint på <code>POST /mcp</code> og et par <code>/.well-known/</code>-discoverydokumenter. Kompatibilitet sikres ved kun at tilføje felter, så en klient, der ignorerer det, den ikke kender, fortsat virker."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Omkostninger og forbrug"
       },
       "executors": {
-        "covers": "De maskiner, agenter arbejder på, deres miljøer og daemon-parringskanalen.",
-        "family": "Executors"
+        "covers": "De computere, agenter arbejder på, deres miljøer og den kanal, Nessie Computer forbinder sig gennem.",
+        "family": "Computere"
       },
       "health": {
         "covers": "Liveness og readiness, begge offentlige. <code>/api/health/ready</code> tjekker også databasen.",
@@ -151,7 +151,7 @@
         "family": "Projekter og tavler"
       },
       "runs": {
-        "covers": "Kørende agentkørsler: annullér, fortsæt, genstart og bind til en executor.",
+        "covers": "Kørende agentkørsler: annullér, fortsæt, genstart og bind til en computer.",
         "family": "Kørsler"
       },
       "search": {

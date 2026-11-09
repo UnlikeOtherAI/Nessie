@@ -9,6 +9,7 @@ import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
+import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useOutlet } from 'react-router-dom';
@@ -54,6 +55,7 @@ import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
+import { NativeProjectShortcuts } from '../bridges/NativeProjectShortcuts';
 import { SidebarRail } from './admin-shell/SidebarRail';
 import { TopBar } from './admin-shell/TopBar';
 import { TransientMenuProvider } from './admin-shell/TransientMenuContext';
@@ -128,6 +130,7 @@ const AdminShellGate = () => {
   return (
     <SectionFeatureGate><HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
+      <NativeNavigationTabsBridge />
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
           route-history ledger, the shared Back doorway, the web tab bar, and
@@ -394,7 +397,7 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
-                {nativePhoneApp ? <NativeTabMenu /> : null}
+                {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}

@@ -1,3 +1,4 @@
+import { parseProjectShortcuts, type ProjectShortcut } from '../lib/project-shortcuts'
 import { statusBarStyleForScheme } from '../lib/status-bar'
 import { DEFAULT_BG, parseRgb } from '../lib/webview-inject'
 import {
@@ -33,6 +34,7 @@ export type NativeListColumn = {
 }
 
 export type NativeShellPresentation = {
+  projectShortcuts: ProjectShortcut[]
   accent: string
   attentionBadges: AttentionBadges
   background: string
@@ -73,6 +75,7 @@ const zeroAttentionBadges = (): AttentionBadges =>
   Object.fromEntries(TABS.map((tab) => [tab.key, 0])) as AttentionBadges
 
 export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
+  projectShortcuts: [],
   accent: '#7c3aed',
   attentionBadges: zeroAttentionBadges(),
   background: DEFAULT_BG,
@@ -119,7 +122,8 @@ export const nativeAttentionTotal = (message: NativeShellMessage): number => {
 }
 
 export const isNativeShellPresentationMessage = (message: NativeShellMessage): boolean =>
-  message.type === 'bg'
+  message.type === 'nessie:project-shortcuts'
+  || message.type === 'bg'
   || message.type === 'theme'
   || message.type === 'nessie:account'
   || message.type === 'nessie:attention'
@@ -132,6 +136,7 @@ export const reduceNativeShellPresentation = (
   current: NativeShellPresentation,
   message: NativeShellMessage,
 ): NativeShellPresentation => {
+  if (message.type === 'nessie:project-shortcuts') return { ...current, projectShortcuts: parseProjectShortcuts(message.shortcuts) }
   if (message.type === 'bg' && typeof message.color === 'string') {
     const rgb = parseRgb(message.color)
     return rgb && rgb[3] !== 0 ? { ...current, background: message.color } : current

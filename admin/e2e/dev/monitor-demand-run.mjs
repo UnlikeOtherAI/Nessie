@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { homedir } from 'node:os'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startMonitorDemandServer } from './monitor-demand-server.mjs'
@@ -18,21 +19,30 @@ try {
   admin = await startAdmin({ reuseExisting: false })
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
+  // Load the real phone navigation entry before warming. It requests inventory,
+  // never telemetry, and lets Vite finish initial dependency discovery.
+  const idlePage = await browser.newPage({ viewport: { width: 390, height: 900 } })
+  await idlePage.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
+  await idlePage.getByTestId(`dev-computer-${server.executorId}`).waitFor()
   // Warm the real local ring before any viewer requests it. The only traffic is liveness.
   while (Date.now() - server.startedAt < 63_000) {
     console.log('Sampling locally; no statistics requested or uploaded')
     await new Promise(done => setTimeout(done, Math.min(10_000, 63_000 - (Date.now() - server.startedAt))))
   }
   assert.equal(server.stats.uploads.length, 0, 'idle executors send no statistics')
+  assert.equal(server.stats.reads, 0, 'the phone navigation entry does not request telemetry')
   assert.ok(server.stats.ready, 'the signed daemon doorbell connected')
-  const output = resolve(REPO_ROOT, 'e2e/screenshots/monitor-demand')
+  await idlePage.close()
+  const output = resolve(homedir(), '.nessie/testing/monitor-demand')
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390,
       viewport: { width, height: 900 } })
     const page = await context.newPage()
     const errors = []
+    const navigation = []
     page.on('pageerror', error => errors.push(String(error)))
+    page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigation.push({ at: Date.now(), url: frame.url() }) })
     const press = locator => width === 390 ? locator.tap() : locator.click()
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
     await press(page.getByTestId(`dev-computer-${server.executorId}`))
@@ -41,10 +51,14 @@ try {
     assert.ok(first.history.length >= 8, 'the first upload already has measured history')
     assert.ok(Date.parse(first.history.at(-1).at) - Date.parse(first.history[0].at) >= 40_000)
     assert.ok(first.memoryTotalBytes > 0)
-    await page.locator('main').getByText(first.processor, { exact: false }).waitFor()
-    const curve = page.getByRole('img', { name: 'CPU usage over 60 seconds' }).locator('path')
+    assert.equal(await page.locator('.monitor-computer-link').getAttribute('title'), first.processor)
+    await press(page.getByTestId('dashboard-layout-1c'))
+    await page.waitForFunction(() => document.querySelector('.computers-dashboard')?.dataset.layout === '1c')
+    const curve = page.getByRole('img', { name: 'CPU and GPU usage over 60 seconds' }).locator('path').last()
     assert.match(await curve.getAttribute('d'), /L/, 'the CPU chart draws the measured history')
-    await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true })
+    await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true, animations: 'disabled' })
+    const table = page.getByRole('table', { name: 'Top processes' })
+    assert(!await table.innerText().then(text => /#\d+\b/u.test(text)), 'Windows counter instances are not process names')
     if (width === 1280) {
       // Drive the document visibility event consumed by the actual query hook.
       await page.evaluate(() => {
@@ -57,7 +71,9 @@ try {
       assert.equal(server.stats.reads, reads, 'a hidden tab does not renew demand')
       const uploads = server.stats.uploads.length
       await new Promise(done => setTimeout(done, 5_500))
-      assert.equal(server.stats.uploads.length, uploads, 'statistics stop after expiry')
+      assert.equal(server.stats.uploads.length, uploads, JSON.stringify({ reason: 'statistics stop after expiry',
+        navigation, errors: server.stats.errors, reads: server.stats.reads,
+        uploads: server.stats.uploads.map(value => value.at) }))
       await page.evaluate(() => {
         Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
         document.dispatchEvent(new Event('visibilitychange'))
@@ -71,10 +87,20 @@ try {
       await page.locator('main').evaluate(element => element.removeAttribute('inert'))
       await waitUntil(() => server.monitor.watching(), 'uncovering the same screen renews demand')
     }
-    await press(page.locator('main').getByRole('button', { name: /Back/ }).first())
-    await waitUntil(() => !server.monitor.watching(), 'Back stops the feed after the bounded lease', 20_000)
+    assert.equal(await page.locator('main').getAttribute('data-fixture-path'), `/dev/computers/${server.executorId}`,
+      JSON.stringify({ reason: 'the same computer stays open throughout visibility recovery', navigation }))
+    try { await press(page.locator('main').getByRole('button', { name: /Back/ }).first()) }
+    catch (error) {
+      console.error(JSON.stringify({ navigation, buttons: await page.locator('main button').evaluateAll(buttons =>
+        buttons.map(button => ({ name: button.getAttribute('aria-label'), text: button.textContent }))),
+      mainInert: await page.locator('main').evaluate(element => element.inert) }))
+      throw error
+    }
+    await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-fixture-path') === '/dev')
+    if (width === 1280) assert(server.monitor.watching(), 'Back to the visible fleet keeps its monitor active')
     assert.deepEqual(errors, [])
     await context.close()
+    await waitUntil(() => !server.monitor.watching(), 'leaving all monitors expires the bounded lease', 20_000)
   }
   assert.deepEqual(server.stats.errors, [])
   console.log(JSON.stringify({ result: 'passed', firstHistoryPoints: server.stats.uploads[0].snapshot.history.length,

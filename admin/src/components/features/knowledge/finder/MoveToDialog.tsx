@@ -136,7 +136,7 @@ export const MoveToDialog = ({
     <Dialog
       onClose={onClose}
       open={open}
-      title={moveToDialogTitle({ count: remaining.length, crossRoot })}
+      title={moveToDialogTitle({ count: remaining.length, crossRoot, title: remaining[0]?.title })}
     >
       <div className="grid gap-3">
         <KnowledgeFolderPicker roots={destinations} expanded={expanded} onExpand={setExpanded} target={target}

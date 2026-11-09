@@ -13,6 +13,11 @@ links, local mode and content-free realtime. Worker tests cover delayed timeout,
 ring delivery and PA selected-team continuity. Admin unit tests validate recipient
 read responses and service-worker actions; component rendering is not in this gate.
 
+The browser ring fixture uses a fixed P-256 scalar with a leading zero byte,
+encoded at its full 32-byte width. `ECDH.getPrivateKey()` drops leading zeros;
+using its random-width output as VAPID credentials made this dispatch test
+intermittently fail before the mocked provider send.
+
 Run `pnpm --filter @nessie/admin test:e2e:calls` locally with the worktree’s fixed
 API/admin ports. This headless journey uses the real application over controlled
 HTTP/SSE, plus the existing caller dialog in a presentation fixture. At 390 and

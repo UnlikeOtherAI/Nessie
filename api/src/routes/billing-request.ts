@@ -14,6 +14,12 @@ export const sendBillingError = (
   error: unknown,
 ): FastifyReply | null => {
   if (!(error instanceof UoaBillingError)) return null
+  reply.log.warn({
+    billingErrorCode: error.code,
+    statusCode: error.statusCode,
+    upstreamStatusCode: error.upstream?.statusCode,
+    upstreamErrorCode: error.upstream?.code,
+  }, 'Billing request refused')
   sendApiError(reply, error.statusCode, error.code, error.message)
   return reply
 }

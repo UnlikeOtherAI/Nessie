@@ -19,6 +19,8 @@ import { NATIVE_CREATION_LANE_CLEARANCE } from './native-creation-menu'
 // WebView matches during load/overscroll.
 export const INJECTED = `
 (function () {
+  if (window.__nessieMobileInjectedRoot === document.documentElement) return;
+  window.__nessieMobileInjectedRoot = document.documentElement;
   var vp = document.querySelector('meta[name=viewport]');
   if (vp && vp.content.indexOf('viewport-fit') === -1) { vp.content += ', viewport-fit=cover'; }
   else if (!vp) {

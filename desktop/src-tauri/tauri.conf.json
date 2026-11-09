@@ -59,7 +59,8 @@
     ],
     "macOS": {
       "minimumSystemVersion": "15.0",
-      "signingIdentity": null
+      "signingIdentity": null,
+      "frameworks": ["./resources/kelpie/NessieKelpie.framework"]
     },
     "windows": {
       "wix": {

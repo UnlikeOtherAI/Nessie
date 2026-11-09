@@ -5,12 +5,26 @@
     "retry": "Try again"
   },
   "adminUpdate": {
+    "currentVersion": "Current version",
+    "newVersion": "New version",
+    "earlierVersion": "Earlier version",
+    "apiFailure": "Some content could not load. A newer version of Nessie is available. Update reloads Nessie. Not now keeps your current version.",
     "title": "Update Nessie?",
-    "description": "A new version is available. Update reloads Nessie. Cancel keeps your current version.",
+    "description": "A new version is available. Update reloads Nessie. Not now keeps your current version.",
     "update": "Update",
-    "cancel": "Cancel",
     "updating": "Updating…",
-    "failed": "The update could not be completed. Your current version is still available. Please try again."
+    "failed": "The update did not finish. Your current version has not changed. Try again, or choose Not now to keep using it.",
+    "notNow": "Not now",
+    "showReleaseNotes": "Show release notes",
+    "hideReleaseNotes": "Hide release notes",
+    "releaseNotes": "Release notes",
+    "notesEnglish": "Release notes are written in English.",
+    "notesLoading": "Loading release notes…",
+    "notesFailed": "Release notes could not load. Try again.",
+    "notesEmpty": "There are no new release notes for this update.",
+    "notesUnavailable": "Release notes are not available for this version.",
+    "notesRetry": "Try again",
+    "notesMore": "Load more"
   },
   "desktopUpdate": {
     "title": "Update Nessie?",

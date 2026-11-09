@@ -389,8 +389,8 @@
         "detail": "Empareja Claude Code o Codex perquè treballin en nom teu"
       },
       "executors": {
-        "label": "executors",
-        "value": "Executors remots",
+        "label": "ordinadors",
+        "value": "Nessie Computer",
         "detail": "Màquines macOS, Linux i Windows"
       },
       "data": {

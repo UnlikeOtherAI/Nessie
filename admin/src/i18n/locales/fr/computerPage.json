@@ -9,7 +9,7 @@
   "modelsNone": "Cet ordinateur ne fait tourner aucun modèle d’IA qui lui soit propre.",
   "deviceDialog": "Sur cet appareil",
   "ownerConfirmation": {
-    "body": "Nessie ne peut pas confirmer que cet ordinateur vous appartient toujours : il n’affiche donc pas son équipe et ne peut pas utiliser vos forfaits d’IA personnels. Confirmez-le pour corriger cela.",
+    "body": "Nessie ne peut pas confirmer que cet ordinateur vous appartient toujours : il n’affiche donc pas son équipe et ne peut pas utiliser ses forfaits ChatGPT. Confirmez-le pour corriger cela.",
     "action": "Confirmer qu’il est à moi",
     "failed": "Impossible de confirmer cet ordinateur."
   },
@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Non terminé",
-      "title": "La connexion n’a pas été terminée. Ouvrez Nessie Computer sur l’ordinateur pour la confirmer ou l’annuler."
+      "title": "Nessie Computer sur cet ordinateur ne s’est pas manifesté depuis son ajout. Laissez l’application ouverte là-bas ; cette page se met à jour toute seule."
     }
   },
   "overview": {
@@ -213,7 +213,7 @@
     "state": {
       "not_requested": {
         "label": "Pas configurée",
-        "line": "Ouvrez Nessie Computer sur {{name}}, choisissez un dossier et activez Synchroniser les documents. La demande apparaîtra ici."
+        "line": "Dans Nessie Computer sur {{name}}, ouvrez Documents et activez la copie. La demande apparaîtra ici."
       },
       "requested": {
         "label": "Vous attend",
@@ -248,7 +248,7 @@
       },
       "disabled": {
         "label": "Désactivée",
-        "line": "La synchronisation est désactivée. Les fichiers déjà sur {{name}} y restent. Pour la relancer, activez Synchroniser les documents dans Nessie Computer."
+        "line": "La synchronisation est désactivée. Les fichiers déjà sur {{name}} y restent. Pour la relancer, activez-la dans Documents de Nessie Computer."
       },
       "root_missing": {
         "label": "Dossier introuvable",
@@ -270,19 +270,14 @@
       "engine_error": "La synchronisation sur {{name}} a rencontré un problème. Vérifiez Nessie Computer sur cet ordinateur."
     },
     "allow": {
-      "disclosure": "Autoriser ceci stocke des copies de vos documents sans chiffrement sur le disque de {{name}}, dans le dossier {{folder}}, où toute personne utilisant ce compte de l’ordinateur peut les lire.",
-      "sensitive": "Inclure les documents marqués comme sensibles",
-      "sensitiveHint": "Les documents restreints et les espaces propres aux agents ne sont jamais copiés.",
+      "disclosure": "Autoriser ceci stocke des copies de tous les documents que vous pouvez lire dans cette équipe, y compris les documents sensibles et restreints, sans chiffrement sur le disque de {{name}}, dans le dossier {{folder}}. Toute personne utilisant ce compte de l’ordinateur peut les lire.",
       "button": "Autoriser la synchronisation sur cet ordinateur"
     },
     "facts": {
       "folder": "Dossier",
       "files": "Fichiers et dossiers",
       "lastReport": "Dernier rapport",
-      "never": "Pas encore",
-      "sensitive": "Documents sensibles",
-      "sensitiveIncluded": "Inclus",
-      "sensitiveExcluded": "Exclus"
+      "never": "Pas encore"
     },
     "notSynced": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens.",
     "notSynced_one": "Un élément n’est pas synchronisé : un espace laissé de côté exprès, un document qui n’a encore rien à copier ou un lien.",

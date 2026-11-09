@@ -7,6 +7,8 @@ import type { ComputerTab } from './ComputerPage'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
+import { presenceIsConnected } from './computers-home-model'
+import { OpenNessieComputer } from './OpenNessieComputer'
 
 type ComputerOverviewTabProps = {
   actions: ComputerPageActions
@@ -78,7 +80,7 @@ export const ComputerOverviewTab = ({
         <Section title={t('overview.now')}>
           <p className="text-sm text-[color:var(--tx2)]">
             <strong className="text-[color:var(--tx)]">{status.label}.</strong> {status.title}
-            {computer.presence === 'online' ? '' : ` ${t('overview.lastSeen', { ago: words.ago(computer.lastSeenAt, now) })}`}
+            {presenceIsConnected(computer.presence) ? '' : ` ${t('overview.lastSeen', { ago: words.ago(computer.lastSeenAt, now) })}`}
           </p>
           {computer.conditionDetail ? (
             <p className="text-sm text-[color:var(--danger-text)]" role="alert">{computer.conditionDetail}</p>
@@ -132,6 +134,8 @@ export const ComputerOverviewTab = ({
               <AllowedList icon="apps" items={allowed.apps} label={t('overview.apps')} none={t('overview.appsNone')} />
             </div>
           )}
+          {/* What it allows is changed there, by its owner: the doorway goes to that screen. */}
+          {computer.access?.kind === 'yours' ? <OpenNessieComputer executorId={computer.id} section="access" /> : null}
           {computer.models ? (
             <AllowedList
               action={actions.onManageModels ? (

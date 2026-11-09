@@ -311,6 +311,6 @@ test('refresh account guard follows the account across IPs and separates neighbo
     const denied = await hit('alice', '198.51.100.2')
     assert.equal(denied.statusCode, 429)
     assert.equal(denied.headers['retry-after'], '1')
-    assert.equal(denied.headers['access-control-expose-headers'], 'Retry-After')
+    assert.equal(denied.headers['access-control-expose-headers'], 'Retry-After, Content-Disposition')
   } finally { await app.close() }
 })

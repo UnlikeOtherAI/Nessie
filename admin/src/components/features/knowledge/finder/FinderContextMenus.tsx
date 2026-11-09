@@ -58,7 +58,7 @@ export const useFinderMenus = ({
   onCreateWireframe,
   onCreateSpreadsheet,
   onImportSpreadsheet,
-  onNewFolderIn,
+  onNewFolderIn, onOpenRoot,
   onRefresh,
   onUploadFiles,
   renderMoveTo,
@@ -238,8 +238,8 @@ export const useFinderMenus = ({
       // same place — a window of its own on the desktop shell. A folder is a
       // move inside the browser and never becomes a window.
       open: () => {
-        openFinderMenuTarget({ first, virtualRow, canWrite: Boolean(space?.canWrite),
-          knowledge, onOpenArchive, openDocument })
+        openFinderMenuTarget({ first, virtualRow, rootRow, canWrite: Boolean(space?.canWrite),
+          knowledge, onOpenArchive, onOpenRoot, openDocument })
       },
       openAsSpreadsheet: onConvertToSpreadsheet
         ? () => {
@@ -325,7 +325,7 @@ export const useFinderMenus = ({
   }, [
     active, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
-    onRefresh, onUploadFiles,
+    onOpenRoot, onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive, pageActions,
   ])

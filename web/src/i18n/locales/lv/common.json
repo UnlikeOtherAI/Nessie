@@ -102,7 +102,7 @@
       "installation": "Uzstādīšana",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Attālinātie izpildītāji"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Kāpēc Nessie",
@@ -164,13 +164,13 @@
       "summary": "Savienojiet Nessie ar MCP serveriem un savienojiet pārī ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
     },
     "executors": {
-      "navLabel": "Attālinātie izpildītāji",
-      "title": "Attālinātie izpildītāji",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Dodiet aģentam reālu datoru darbam — Linux, macOS vai Windows."
     },
     "executorSetup": {
-      "navLabel": "Izpildītāja uzstādīšana",
-      "title": "Attālinātā izpildītāja iestatīšana",
+      "navLabel": "Uzstādīt Nessie Computer",
+      "title": "Iestatīt Nessie Computer",
       "summary": "Uzstādiet, savienojiet pārī un pārvaldiet datoru, kas darbojas ar Nessie aģentiem."
     },
     "eu": {

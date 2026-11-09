@@ -7,6 +7,7 @@ import {
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
+  toSuperUsers,
 } from './surface-parents'
 
 // The Admin section's second and third sidebar groups: the organisation's
@@ -18,18 +19,18 @@ import {
 // further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
-    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    fillsViewport: true, depth: 2, parentOf: toSuperUsers,
     intent: { state: ['category', 'cursor', 'direction', 'page', 'limit', 'trail', 'scope'] },
     pattern: /^\/admin\/advanced\/skills$/, root: adminRoot, section: 'admin', type: 'detail',
   },
   {
-    fillsViewport: true, depth: 2, identityOf: (match) => `platform-skill:${match[1]}`,
+    fillsViewport: true, depth: 3, identityOf: (match) => `platform-skill:${match[1]}`,
     keyScope: () => 'platform-skill', intent: { state: ['folder', 'edit', 'title'] },
     parentOf: () => ({ label: 'Skills', pathname: '/admin/advanced/skills' }),
     pattern: /^\/admin\/advanced\/skills\/([^/]+)$/, root: adminRoot, section: 'admin', type: 'nested',
   },
   {
-    fillsViewport: true, depth: 3, identityOf: (match) => `platform-skill-page:${match[1]}:${match[2]}`,
+    fillsViewport: true, depth: 4, identityOf: (match) => `platform-skill-page:${match[1]}:${match[2]}`,
     keyScope: () => 'platform-skill-page', parent: 'origin',
     intent: { state: ['edit', 'history', 'historycursor', 'historypage', 'historylimit', 'historyscope', 'historytrail'] },
     parentOf: (match) => ({ label: 'Skills', pathname: `/admin/advanced/skills/${match[1]}` }),
@@ -231,15 +232,19 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
 
   {
-    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    fillsViewport: true, depth: 2, parentOf: toSuperUsers,
     intent: { state: ['query', 'tool', 'status', 'sort', 'page', 'limit', 'similarTo'] },
     pattern: /^\/admin\/advanced\/tool-feedback$/, root: adminRoot, section: 'admin', type: 'detail',
   },
   {
-    fillsViewport: true, depth: 2, identityOf: (match) => `tool-feedback:${match[1]}`,
+    fillsViewport: true, depth: 3, identityOf: (match) => `tool-feedback:${match[1]}`,
     keyScope: () => 'tool-feedback',
     parentOf: () => ({ label: 'System tool feedback', pathname: '/admin/advanced/tool-feedback' }),
     pattern: /^\/admin\/advanced\/tool-feedback\/([^/]+)$/, root: adminRoot, section: 'admin', type: 'nested',
+  },
+  {
+    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    pattern: /^\/admin\/advanced\/super-users$/, root: adminRoot, section: 'admin', type: 'detail',
   },
   // ── Advanced ─────────────────────────────────────────────────────────────
   {
@@ -266,8 +271,8 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     fillsViewport: true,
-    depth: 1,
-    parentOf: toAdmin,
+    depth: 2,
+    parentOf: toSuperUsers,
     pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug)$/,
     root: adminRoot,
     section: 'admin',
@@ -276,9 +281,9 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // Public submissions to the Agent Store, for super-admins: waiting or decided.
     fillsViewport: true,
-    depth: 1,
+    depth: 2,
     intent: { state: ['status'] },
-    parentOf: toAdmin,
+    parentOf: toSuperUsers,
     pattern: /^\/admin\/advanced\/agent-store-review$/,
     root: adminRoot,
     section: 'admin',
@@ -287,7 +292,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // One submission, read as an installer will see it.
     fillsViewport: true,
-    depth: 2,
+    depth: 3,
     identityOf: (match) => `agent-store-submission:${match[1]}`,
     intent: { state: ['tab', 'group', 'item'] },
     keyScope: () => 'agent-store-submission',
@@ -301,9 +306,9 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // Telemetry: the token breakdown and the connection calls each break down
     // by a strip of their own.
     fillsViewport: true,
-    depth: 1,
+    depth: 2,
     intent: { state: ['by', 'connectorBy'] },
-    parentOf: toAdmin,
+    parentOf: toSuperUsers,
     pattern: /^\/admin\/advanced\/telemetry$/,
     root: adminRoot,
     section: 'admin',

@@ -1,10 +1,10 @@
 {
-  "intro": "Executorul conectează la Nessie un calculator pe care îl controlați. Instalați-l sub contul de sistem de operare ale cărui fișiere și programe trebuie să le folosească. Nu aveți nevoie de Node.js sau de un checkout al codului sursă.",
+  "intro": "Nessie Computer conectează la Nessie un calculator pe care îl controlați. Instalați-l sub contul de sistem de operare ale cărui fișiere și programe trebuie să le folosească. Nu aveți nevoie de Node.js sau de o copie a codului sursă.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI-ul necesită macOS 15 sau o versiune mai nouă, pe Apple Silicon:",
-    "apps": "Pentru aplicația desktop completă Nessie sau pentru executorul independent, cu fereastra lui locală de permisiuni:",
-    "choose": "Alegeți interfața pe care vreți să o folosiți. Rulați un singur supervizor pentru fiecare asociere. În aplicația executor, <strong>Setări → Deschide Nessie Executor la autentificare</strong> controlează pornirea automată."
+    "apps": "Pentru aplicația desktop completă Nessie sau pentru Nessie Computer de sine stătător:",
+    "choose": "Alegeți interfața pe care vreți să o folosiți. În Nessie Computer, <strong>Settings → Open Nessie Computer when I log in</strong> controlează pornirea automată."
   },
   "debian": {
     "heading": "Debian și Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Serviciile de fundal Linux necesită systemd. Pachetele includ runtime-ul; APT sau DNF instalează Git și tmux ca dependențe."
   },
   "windows": {
-    "heading": "Executorul pentru Windows",
-    "intro": "Instalați executorul independent semnat folosind WinGet:",
-    "open": "Deschideți <strong>Nessie Executor</strong> din meniul Start sau din zona de notificări. Conexiunile noi ale echipelor rulează sub contul dvs. Windows, cu care sunteți autentificat. Programul de instalare oferă și supervizorul independent pentru contul de serviciu. Programele de terminal interactive rulează doar într-o conexiune de sesiune de utilizator, unde sunt disponibile acreditările lor de autentificare."
+    "heading": "Nessie Computer pentru Windows",
+    "intro": "Instalați Nessie Computer semnat folosind WinGet:",
+    "open": "Deschideți <strong>Nessie Computer</strong> din meniul Start sau din zona de notificări. Echipele pe care le conectați rulează sub contul dvs. Windows, cu care sunteți autentificat. Programele de terminal interactive rulează doar în propria dvs. sesiune, unde sunt disponibile acreditările lor de autentificare."
   },
   "pair": {
-    "heading": "Asociați o echipă",
-    "intro": "Rulați CLI-ul cu contul dvs. obișnuit, fără sudo:",
-    "ownServer": "Pentru propriul server Nessie, înlocuiți <code>nessie</code> cu adresa HTTPS a API-ului său. Butonul <strong>Adaugă echipă</strong> din executorul desktop pornește același flux.",
+    "heading": "Conectați o echipă",
+    "intro": "În Nessie Computer, alegeți <strong>Connect a team</strong>. În linia de comandă, rulați-l cu contul dvs. obișnuit, fără sudo:",
+    "ownServer": "Pentru serverul Nessie propriu al organizației dvs., înlocuiți <code>nessie</code> cu adresa HTTPS a API-ului; în aplicație, alegeți <strong>Use your organisation’s own Nessie server</strong>.",
     "steps": [
-      "Copiați codul din opt cifre afișat pe calculator.",
-      "În Nessie, deschideți <strong>Admin › Calculatoare › Adaugă un calculator</strong>. Lipiți codul, selectați organizația, echipa și sfera de acces și verificați amprenta.",
-      "Confirmați pe calculator organizația și echipa declarate.",
-      "Verificați că executorul este online, examinați capacitățile lui în Nessie și acordați agenților doriți accesul."
+      "Nessie Computer afișează imediat un cod de asociere din opt cifre.",
+      "Apăsați <strong>Open Nessie to finish</strong> sau, în Nessie, deschideți <strong>Admin › Computers › Add a computer</strong> și introduceți codul.",
+      "Nessie afișează numele și sistemul calculatorului. Apăsați <strong>Connect</strong> dacă este al dvs.",
+      "Verificați că calculatorul este online, apoi alegeți pe pagina lui ce agenți și ce persoane îl pot folosi."
     ],
-    "another": "Codurile expiră după zece minute și funcționează o singură dată. Repetați <code>login</code> sau <strong>Adaugă echipă</strong> ca să asociați o altă echipă. Fiecare conexiune are propria cheie de mașină, propriile foldere, propriile reguli de comenzi și propriul serviciu de pornire.",
-    "permissions": "Toate comenzile sunt permise implicit, sub rezerva verificărilor structurale de siguranță; lista locală de interdicții are prioritate față de lista de permise. Permisiunile pentru foldere și comenzi sunt stocate doar pe acest calculator și nu pot fi modificate prin Nessie. Nessie controlează ce persoane și ce agenți pot folosi conexiunea în cadrul echipei sale. Opriți demonul local înainte să schimbați permisiunile, apoi porniți-l din nou.",
-    "terminal": "Agenții pot porni și Codex, Gemini, Claude, un shell sau orice alt program instalat, într-un terminal interactiv de pe acest calculator, în măsura în care aceste reguli de comenzi o permit; nimic altceva nu este configurat. Asemenea programe trebuie să fie deja instalate și autentificate sub același cont, iar macOS și Linux au nevoie de tmux. Un program de terminal are accesul contului de sistem de operare, iar folderul lui nu este o sandbox. <code>command.run</code> în sandbox necesită separat <executors>runtime-ul de oaspete</executors>."
+    "another": "Codurile expiră după zece minute și funcționează o singură dată. Alegeți din nou <strong>Connect a team</strong> sau repetați <code>login</code> pentru a conecta o altă echipă. Fiecare echipă are propria cheie de calculator, propriile foldere, propriile reguli pentru programe și propriul serviciu de pornire.",
+    "permissions": "O echipă nouă poate rula aplicații din UnlikeOtherAI, Claude Code, Codex și T3 Code; orice alt program vă întreabă mai întâi pe calculator, unde puteți răspunde Allow once, Always allow sau Don’t allow. Orice aplicație locală instalată pe calculator poate fi folosită, dacă nu o dezactivați. Folderele, programele, site-urile și aplicațiile locale se setează doar pe acest calculator, sub Access, iar Nessie nu le poate modifica. Nessie decide ce persoane și ce agenți din echipă îl pot folosi. Modificările se aplică imediat, fără repornire.",
+    "terminal": "Agenții pot porni, de asemenea, Codex, Claude Code, un shell sau orice alt program instalat, într-un terminal interactiv de pe acest calculator, în măsura în care regulile pentru programe o permit. Aceste programe trebuie să fie deja instalate și autentificate sub același cont, iar macOS și Linux au nevoie de tmux. Un program de terminal are accesul contului de sistem de operare, iar folderul său nu este un sandbox. <code>command.run</code> în sandbox necesită separat <executors>mediul de execuție oaspete</executors>."
   },
   "startup": {
     "heading": "Pornire, stare și actualizări",
-    "autostart": "Autentificarea interactivă <code>login</code> activează pornirea automată după ce confirmați asocierea. Pe macOS, un agent launchd pornește echipa respectivă când vă conectați. Pe Linux, un serviciu systemd de utilizator și lingering o mențin conectată după deconectare și după repornire.",
-    "foreground": "<code>disable</code> oprește serviciul fără să șteargă asocierea sau permisiunile. Pentru o sesiune în prim-plan, dezactivați mai întâi serviciul ei, apoi folosiți <daemonCommand/>. Asocierile create cu un <code>--state-dir</code> explicit folosesc supravegherea în prim-plan.",
+    "autostart": "Un <code>login</code> interactiv activează pornirea automată după ce echipa este conectată. Pe macOS, un agent launchd pornește echipa respectivă când vă conectați. Pe Linux, un serviciu systemd de utilizator și opțiunea lingering o mențin conectată după deconectare și repornire. <strong>Pause</strong> oprește agenții din a folosi calculatorul până la reluare, iar pauza se păstrează și după repornire.",
+    "foreground": "<code>disable</code> oprește serviciul fără să elimine echipa sau permisiunile ei. Pentru o sesiune în prim-plan, dezactivați mai întâi serviciul ei, apoi folosiți <daemonCommand/>. Echipele conectate cu un <code>--state-dir</code> explicit rulează în prim-plan.",
     "logs": "Jurnalele CLI de pe Mac se află în <macLog/>. Jurnalele Linux sunt disponibile cu <linuxLog/>.",
     "upgrade": "Actualizați cu managerul de pachete:",
-    "windowsUpgrade": "Pe Windows, folosiți <wingetUpgrade/>. Reporniți fiecare serviciu CLI cu <code>disable</code>, urmat de <code>enable</code>, după actualizare. Cheile de asociere CLI și permisiunile locale se află în <stateDir/>. Aplicațiile desktop își păstrează starea în directorul de date al aplicațiilor contului. Ambele se află în afara pachetului instalat, deci actualizările le păstrează.",
-    "remove": "Ca să eliminați programul, dezactivați fiecare serviciu CLI sau opriți setarea de autentificare a aplicației și închideți-o, apoi dezinstalați prin același manager de pachete. Dezinstalarea păstrează starea asocierii. <strong>Deconectați</strong> sau <strong>Ștergeți</strong> executorul în Nessie ca să revocați accesul; ștergerea doar a fișierelor locale nu revocă înregistrarea de pe server.",
+    "windowsUpgrade": "Pe Windows, folosiți <wingetUpgrade/>. După actualizare, reporniți fiecare serviciu CLI cu <code>disable</code>, urmat de <code>enable</code>. Cheile de calculator ale CLI și permisiunile locale se află în <stateDir/>. Aplicațiile desktop își păstrează starea în directorul de date al aplicațiilor din contul utilizatorului. Ambele se află în afara pachetului instalat, deci actualizările le păstrează.",
+    "remove": "Pentru a elimina programul, dezactivați toate serviciile CLI sau opriți setarea de autentificare a aplicației și închideți-o, apoi dezinstalați prin același manager de pachete. Dezinstalarea păstrează starea locală a conexiunii. <strong>Disconnect</strong> sau <strong>Delete</strong> calculatorul în Nessie pentru a revoca accesul; ștergerea doar a fișierelor locale nu revocă înregistrarea de pe server.",
     "details": "Pentru detalii despre configurarea locală, consultați <executors>comenzile locale</executors>."
   }
 }

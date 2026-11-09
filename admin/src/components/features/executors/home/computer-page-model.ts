@@ -116,7 +116,7 @@ export type ComputerSync = FolderSyncStatusResponse
 
 /** The changes the Sync tab asks for; the container does them. */
 export type ComputerSyncActions = {
-  onAllow: (includeSensitive: boolean) => void
+  onAllow: () => void
   onHeldDeletes: (batchId: string, decision: 'confirm' | 'restore') => void
   onOpenDocument: (pageId: string) => void
   onResolve: (conflict: FolderSyncConflictRow, resolution: FolderSyncConflictResolution) => void

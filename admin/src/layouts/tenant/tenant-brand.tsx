@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
-import { TENANT_RETURN_PARAM } from '../../lib/tenant-return'
+import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
 
 /**
  * The tenant's own face, shared by every page served on a tenant hostname.
@@ -57,7 +57,7 @@ export const OrgMark = ({ org, size }: { org: TenantOrganisation; size: number }
  * canonical origin and returns here afterwards, which is why `return` carries
  * the full current URL rather than just a path.
  */
-export const startTenantSignIn = (signInOrigin: string | null, returnToTenant = true): void => {
+export const startTenantSignIn = (signInOrigin: string | null, returnToTenant = true, chooseTeam = false): void => {
   const target = signInOrigin?.replace(/\/+$/, '')
   // Without a configured canonical origin there is nowhere safe to send
   // somebody, so fall back to this host's own login route rather than guessing.
@@ -72,7 +72,8 @@ export const startTenantSignIn = (signInOrigin: string | null, returnToTenant = 
     return
   }
   const back = encodeURIComponent(window.location.href)
-  window.location.href = `${target}/login?${TENANT_RETURN_PARAM}=${back}`
+  const intent = chooseTeam ? `&intent=${TEAM_CHOOSER_INTENT}` : ''
+  window.location.href = `${target}/login?${TENANT_RETURN_PARAM}=${back}${intent}`
 }
 
 export const TenantBrandFrame = ({
@@ -99,9 +100,10 @@ export const TenantBrandFrame = ({
   </main>
 )
 
-export const TenantSignInButton = ({ signInOrigin, returnToTenant = true }: {
+export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, chooseTeam = false }: {
   signInOrigin: string | null
   returnToTenant?: boolean
+  chooseTeam?: boolean
 }) => {
   const { t } = useTranslation('shell')
   return (
@@ -109,11 +111,12 @@ export const TenantSignInButton = ({ signInOrigin, returnToTenant = true }: {
       className={[
         'rounded-[var(--radius-md)] bg-[color:var(--accent)] px-5 py-2.5',
         'text-sm font-medium text-[color:var(--accent-tx)]',
+        chooseTeam ? 'min-h-11' : '',
       ].join(' ')}
-      onClick={() => startTenantSignIn(signInOrigin, returnToTenant)}
+      onClick={() => startTenantSignIn(signInOrigin, returnToTenant, chooseTeam)}
       type="button"
     >
-      {t('tenantPortal.signIn')}
+      {t(chooseTeam ? 'tenantPortal.chooseOrCreateTeam' : 'tenantPortal.signIn')}
     </button>
   )
 }

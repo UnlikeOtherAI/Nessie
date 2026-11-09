@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Gi en agent et verktøy",
-      "projection": "Å koble til en server gir ikke verktøyene dens til noen. Når en instans installeres, prober Nessie den og projiserer hvert verktøy den annonserer inn i verktøyregisteret. Det er listen admin viser på <code>/admin/advanced/tools</code> – innebygde verktøy, MCP-verktøy, pakkeverktøy og executor-verktøy i én liste, hver med kilde og status.",
+      "projection": "Å koble til en server gir ikke verktøyene dens til noen. Når en instans installeres, prober Nessie den og projiserer hvert verktøy den annonserer inn i verktøyregisteret. Det er listen admin viser på <code>/admin/advanced/tools</code> — innebygde verktøy, MCP-verktøy, pakkeverktøy og datamaskinverktøy i én liste, hver med kilde og status.",
       "status": "Et projisert verktøy har én av tre statuser: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Verktøy fra en delt installasjon kommer som <code>pending_review</code> og må godkjennes på den siden før en agent ser dem. Verktøy fra din egen <code>user</code>-installasjon er aktive med en gang, fordi den eneste personen som blir eksponert, er deg. Gjennomgangen er løpende, ikke en engangsseremoni: hvis en senere probe finner at et verktøys beskrivelse eller skjema har endret seg, går verktøyet tilbake til <code>pending_review</code> og tilbys ikke før noen har sett på endringen.",
       "whoMayCall": "Hvilke agenter som da kan kalle et aktivt verktøy, avgjøres på to måter:",
       "callItems": [

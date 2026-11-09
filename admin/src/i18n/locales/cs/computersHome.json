@@ -3,6 +3,7 @@
   "titlePersonal": "Vaše počítače",
   "description": "Vaše vlastní Macy, PC a linuxové stroje s nainstalovaným Nessie Computer, na kterých mohou pracovat agenti.",
   "appName": "Nessie Computer",
+  "openApp": "Otevřít Nessie Computer",
   "addComputer": "Přidat počítač",
   "connectThisComputer": "Připojit tento počítač",
   "sessions": "Relace",
@@ -42,6 +43,10 @@
     "error": {
       "label": "Problém",
       "title": "Nahlásil problém. Otevřete ho a uvidíte, co se stalo."
+    },
+    "ownerPaused": {
+      "label": "Pozastaveno na počítači",
+      "title": "Vlastník ho pozastavil v Nessie Computer. Práce počká, dokud ho tam znovu nespustí."
     }
   },
   "ago": {
@@ -70,14 +75,14 @@
       "title": "Co mohou agenti na počítači dělat",
       "read": "Číst soubory ve složkách, které sdílíte",
       "edit": "Upravovat kopii složky, kterou schválíte, než se změní skutečné soubory",
-      "run": "Spouštět programy, které povolíte",
+      "run": "Spouštět aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code; u jiného programu se vás nejdřív zeptá",
       "browse": "Používat weby, které povolíte, ve vlastním prohlížeči",
       "code": "Spouštět asistenty pro programování (Claude Code, Codex), které můžete sledovat",
-      "apps": "Používat aplikace na tom počítači, které povolíte"
+      "apps": "Používat místní aplikace nainstalované na tom počítači, pokud je nevypnete"
     },
     "decides": {
       "title": "Kdo rozhoduje",
-      "body": "Vy, na tom počítači: které složky, programy a weby smějí agenti používat, se nastavuje v Nessie Computer na daném stroji, a jen tam. Tady volíte, kteří agenti a kteří lidé smějí počítač vůbec používat."
+      "body": "Vy, na tom počítači. Nessie Computer tam určuje, které složky, programy, weby a místní aplikace smějí agenti používat. Tady volíte, kteří agenti a lidé smějí počítač vůbec používat."
     },
     "connects": {
       "title": "Jak se připojuje",
@@ -86,6 +91,7 @@
     "words": {
       "title": "Co znamenají slova",
       "online": "připojený, agenti ho teď mohou používat.",
+      "ownerPaused": "připojeno, ale vlastník ho pozastavil v Nessie Computer; práce počká, dokud ho znovu nespustí.",
       "offline": "spí nebo neběží Nessie Computer; práce počká.",
       "paused": "pozastavený v Nessie, dokud ho někdo znovu nezapne.",
       "disconnected": "jeho připojení k Nessie bylo ukončeno; chcete-li ho používat, přidejte ho znovu.",
@@ -118,7 +124,7 @@
     "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
-    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat tým</strong>. Až se zeptá na webovou adresu Nessie, zadejte <addr/>. Pak zobrazí osmimístný kód: tady stiskněte Přidat počítač a kód zadejte.",
+    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Připojit tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo tady stiskněte Přidat počítač a kód zadejte. Na vlastním serveru Nessie vaší organizace je jeho adresa <addr/>.",
     "then": "Pak ho připojte",
     "step2": "Krok 2 · Připojte ho k Nessie"
   },
@@ -156,7 +162,7 @@
     "intro": {
       "lead": "Agent v Nessie nemá vlastní počítač. Aby mohl otevírat soubory, spouštět programy nebo používat web, potřebuje jeden z vašich.",
       "app": "Nainstalujte <strong>Nessie Computer</strong> na Mac, PC nebo linuxový stroj, který má agent používat — každý počítač potřebuje vlastní kopii. Je to samostatná aplikace, ne Nessie samotné: hledejte ikonu s plusem.",
-      "choose": "Na tom počítači volíte, které složky, programy a weby smí používat. Nic se nezmění, dokud to neschválíte."
+      "choose": "Na tom počítači volíte jeho složky a weby. Aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code běží automaticky; u jiného programu se vás nejdřív zeptá."
     },
     "phone": "Jste na telefonu? Instalaci proveďte přímo na počítači. Pak se sem vraťte a zadejte jeho kód.",
     "anotherComputer": "Instalovat na jiný počítač",
@@ -192,14 +198,14 @@
       "text": "Na tom počítači, ne tady:",
       "steps": {
         "open": "Otevřete <strong>Nessie Computer</strong> — ikonu s plusem.",
-        "addTeam": "Zvolte <strong>Přidat tým</strong> — tak se aplikace připojí k vašemu týmu v Nessie.",
-        "address": "Až se zeptá na webovou adresu Nessie, zadejte <addr/>.",
-        "copy": "Zobrazí osmimístný kód s tlačítkem <strong>Kopírovat</strong>. Stiskněte ho."
+        "addTeam": "Zvolte <strong>Připojit tým</strong>. Hned zobrazí osmimístný kód.",
+        "address": "Tento Nessie běží na vlastním serveru vaší organizace: zvolte <strong>Použít vlastní server Nessie vaší organizace</strong> a zadejte <addr/>.",
+        "copy": "Tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo stiskněte <strong>Kopírovat</strong> a kód zadejte tady."
       },
       "exampleCaption": "Příklad toho, co Nessie Computer zobrazí. Váš kód bude jiný.",
       "exampleLabel": "Váš kód",
       "exampleCopy": "Kopírovat kód",
-      "cli": "Na příkazovém řádku vypíše stejný kód příkaz <code>nessie-executor login</code>.",
+      "cli": "Na příkazovém řádku vypíše stejný kód příkaz <code>nessie-computer connect</code>.",
       "next": "Mám kód"
     },
     "enter": {
@@ -207,10 +213,10 @@
       "text": "Vložte zkopírovaný kód, nebo napište jeho osm číslic.",
       "label": "Osmimístný kód z Nessie Computer",
       "checking": "Ověřování…",
-      "connect": "Připojit"
+      "next": "Pokračovat"
     },
     "refusal": {
-      "invalid": "Tento kód nefungoval. Kód platí deset minut a jen jednou: pro nový kód na počítači znovu zvolte Přidat tým.",
+      "invalid": "Tento kód nefungoval. Kód platí deset minut a jen jednou: na počítači zvolte Získat nový kód.",
       "tooMany": "Příliš mnoho pokusů za sebou. Počkejte minutu a zkuste to znovu.",
       "noTeam": "Nejprve si v Nessie vyberte tým, pak do něj počítač přidejte.",
       "unavailable": "Nessie teď nemohlo kód ověřit. Zkuste to znovu."
@@ -253,6 +259,14 @@
       "onlyMe": "Zatím jen já",
       "save": "Uložit a vybrat agenty",
       "saving": "Ukládání…"
+    },
+    "confirm": {
+      "title": "Je to váš počítač?",
+      "text": "Kód patří počítači níže. Připojením ho přidáte do týmu {{team}} jako svůj.",
+      "notYours": "Není to počítač, který jste čekali? Nepřipojujte ho a použijte jiný kód.",
+      "otherCode": "Použít jiný kód",
+      "connect": "Připojit",
+      "connecting": "Připojování…"
     }
   },
   "sharing": {

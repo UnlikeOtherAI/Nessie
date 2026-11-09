@@ -90,6 +90,36 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
 export const runConversationId = (context: BuiltinToolRuntimeContext): string | null =>
   context.runContext?.commsConversationId ?? null
 
+/**
+ * The channel a first message leaves from: the named one; else the channel of
+ * the conversation the run is in; else the agent's only channel of the kind.
+ * A channel the agent was not added to is refused in the same words as one
+ * that does not exist.
+ */
+export const chooseAgentChannel = async <Channel extends AgentClientChannel>(
+  context: BuiltinToolRuntimeContext,
+  endpointId: string | undefined,
+  fits: (channel: AgentClientChannel) => channel is Channel,
+  none: string,
+): Promise<Channel> => {
+  const channels = (await agentClientChannels(context)).filter(fits)
+  if (channels.length === 0) throw new Error(none)
+  if (endpointId) {
+    const named = channels.find((channel) => channel.endpointId === endpointId)
+    if (!named) throw new Error('That is not an SMS or email channel you were added to.')
+    return named
+  }
+  const conversationId = runConversationId(context)
+  const stream = conversationId ? await context.prisma.commsConversationStream.findFirst({
+    where: { conversationId }, orderBy: { streamId: 'asc' }, select: { stream: { select: { endpointId: true } } },
+  }) : null
+  const own = stream ? channels.find((channel) => channel.endpointId === stream.stream.endpointId) : undefined
+  if (own) return own
+  if (channels.length === 1) return channels[0]!
+  throw new Error(`Say which channel to send from: ${channels
+    .map((channel) => `${channel.endpointId} (${channelName(channel)})`).join(', ')}.`)
+}
+
 const UUID = z.string().uuid()
 
 /**

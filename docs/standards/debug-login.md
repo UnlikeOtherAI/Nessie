@@ -1,6 +1,7 @@
 # One-off debug login
 
-The user-menu debug entry and Advanced → Session debug issue a JSON object
+App-wide super users can use the account-menu debug entry or
+Advanced → Super users → Session debug to issue a JSON object
 with exactly `url` (this app origin) and `token` (an opaque login code). The
 bottom-right login debug button accepts either this JSON or its bare code.
 
@@ -19,9 +20,13 @@ it does not provision users or copy profile data. Old credential dumps are not
 accepted. Both routes require permitted browser origins, rate limiting and
 no-store responses. Tokens travel only in request bodies.
 
-API: `POST /api/auth/debug-login/issue` with `{previousToken?}`; authenticated,
+Admin API: `POST /api/auth/debug-login/admin-issue` with `{previousToken?}`;
+authenticated and checked against the live platform super-user flag,
 returns `{url,token,expiresIn}` in the standard response envelope, with a positive
 integer lifetime no greater than 1800 seconds.
+The personal `/api/auth/debug-login/issue` endpoint retains the same UOA
+identity checks for ordinary site-agent sign-in handoff; it is not the admin
+debug issuer. Organisation roles never admit the admin endpoint.
 `POST /api/auth/debug-login/redeem` with `{token}` returns the ordinary fresh
 `{token,me}` response and a new HttpOnly refresh cookie.
 

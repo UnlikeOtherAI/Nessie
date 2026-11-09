@@ -341,8 +341,8 @@
       "protectedHelp": "Gli strumenti con autorizzazione esplicita non possono essere modificati nel Designer degli agenti.",
       "manageIn": "Gestisci in",
       "ownerManages": "Un proprietario o amministratore dell’organizzazione li gestisce in Strumenti.",
-      "executorGrantHelp": "Le operazioni dell’esecutore richiedono un’autorizzazione separata e specifica per agente ed esecutore.",
-      "manageExecutors": "Gestisci esecutori e accesso",
+      "executorGrantHelp": "Il lavoro su un computer richiede un’autorizzazione propria per questo agente e per ogni azione che può svolgervi.",
+      "manageExecutors": "Gestisci computer e accesso",
       "enabledCount": "{{enabled}}/{{total}} attivati",
       "enabled": "{{name}} è attivo",
       "disabled": "{{name}} è disattivato",
@@ -747,8 +747,8 @@
     "managedByTeam": "Gestito dal team",
     "toolRegistryLead": "Gestiscili nel",
     "toolRegistry": "Registro degli strumenti",
-    "executorGrant": "Le operazioni dell’esecutore richiedono un’autorizzazione executor-agent-operation specifica e separata.",
-    "executorAccess": "Gestisci esecutori e accessi",
+    "executorGrant": "Il lavoro su un computer richiede un’autorizzazione propria per questo agente e per ogni azione che può svolgervi.",
+    "executorAccess": "Gestisci computer e accessi",
     "localIntro": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in",
     "connectedAccounts": "Account collegati",
     "localNoCloud": ". I modelli locali non passano mai a un provider cloud.",
@@ -836,7 +836,7 @@
         "description": "Registrato per questa organizzazione senza una categoria dichiarata."
       },
       "executors": {
-        "label": "Dispositivi",
+        "label": "Computer",
         "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
       },
       "dashboards": {

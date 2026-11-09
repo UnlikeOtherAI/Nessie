@@ -1,10 +1,10 @@
 {
-  "intro": "Executorn ansluter en dator som du kontrollerar till Nessie. Installera den under det OS-konto vars filer och program den ska använda. Du behöver varken Node.js eller en källkodskopia.",
+  "intro": "Nessie Computer ansluter en dator som du kontrollerar till Nessie. Installera den under det OS-konto vars filer och program den ska använda. Du behöver varken Node.js eller en källkodskopia.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI:n kräver macOS 15 eller senare på Apple Silicon:",
-    "apps": "För hela Nessie-skrivbordsappen, eller den fristående executorn med sitt lokala behörighetsfönster:",
-    "choose": "Välj det gränssnitt du vill använda. Kör en supervisor för varje parkoppling. I executor-appen styr <strong>Inställningar → Öppna Nessie Executor när jag loggar in</strong> automatisk start."
+    "apps": "För hela Nessie-skrivbordsappen, eller Nessie Computer på egen hand:",
+    "choose": "Välj det gränssnitt du vill använda. I Nessie Computer styr <strong>Settings → Open Nessie Computer when I log in</strong> automatisk start."
   },
   "debian": {
     "heading": "Debian och Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Bakgrundstjänster i Linux kräver systemd. Paketen innehåller körmiljön; APT eller DNF installerar Git och tmux som beroenden."
   },
   "windows": {
-    "heading": "Windows-executor",
-    "intro": "Installera den signerade fristående executorn med WinGet:",
-    "open": "Öppna <strong>Nessie Executor</strong> från Start eller meddelandeområdet. Nya teamanslutningar körs som ditt inloggade Windows-konto. Installationsprogrammet levererar också den självständiga supervisorn för tjänstekontot. Interaktiva terminalprogram körs bara i en anslutning i användarsessionen, där deras inloggningsuppgifter finns tillgängliga."
+    "heading": "Nessie Computer för Windows",
+    "intro": "Installera den signerade Nessie Computer med WinGet:",
+    "open": "Öppna <strong>Nessie Computer</strong> från Start eller meddelandeområdet. Team som du ansluter körs som ditt inloggade Windows-konto. Interaktiva terminalprogram körs bara i din egen session, där deras inloggningar finns tillgängliga."
   },
   "pair": {
-    "heading": "Parkoppla ett team",
-    "intro": "Kör CLI:n med ditt vanliga konto, utan sudo:",
-    "ownServer": "För din egen Nessie-server ersätter du <code>nessie</code> med dess HTTPS-API-adress. Skrivbordsexecutorns <strong>Lägg till team</strong> startar samma flöde.",
+    "heading": "Anslut ett team",
+    "intro": "I Nessie Computer väljer du <strong>Connect a team</strong>. På kommandoraden kör du det med ditt vanliga konto, utan sudo:",
+    "ownServer": "För din organisations egna Nessie-server ersätter du <code>nessie</code> med dess HTTPS-API-adress. I appen väljer du <strong>Use your organisation’s own Nessie server</strong>.",
     "steps": [
-      "Kopiera den åttasiffriga kod som visas på datorn.",
-      "I Nessie öppnar du <strong>Admin › Datorer › Lägg till en dator</strong>. Klistra in koden, välj organisation, team och åtkomstomfång, och granska fingeravtrycket.",
-      "Bekräfta den påstådda organisationen och teamet på datorn.",
-      "Kontrollera att executorn är online, granska dess förmågor i Nessie och ge de avsedda agenterna åtkomst."
+      "Nessie Computer visar en åttasiffrig parkopplingskod direkt.",
+      "Tryck på <strong>Open Nessie to finish</strong>, eller öppna <strong>Admin › Computers › Add a computer</strong> i Nessie och skriv in koden.",
+      "Nessie visar datorns namn och system. Tryck på <strong>Connect</strong> om den är din.",
+      "Kontrollera att datorn är online och välj sedan på dess sida vilka agenter och personer som får använda den."
     ],
-    "another": "Koder går ut efter tio minuter och fungerar en gång. Upprepa <code>login</code> eller <strong>Lägg till team</strong> för att parkoppla ett annat team. Varje anslutning har sin egen maskinnyckel, egna mappar, egna kommandoregler och sin egen startuptjänst.",
-    "permissions": "Alla kommandon är tillåtna som standard, med förbehåll för strukturella säkerhetskontroller; den lokala svartlistan går före vitlistan. Mapp- och kommandobehörigheter lagras bara på den här datorn och kan inte ändras via Nessie. Nessie styr vilka personer och agenter som får använda anslutningen inom sitt team. Stoppa den lokala demonen innan du ändrar behörigheter och starta den sedan igen.",
-    "terminal": "Agenter kan också starta Codex, Gemini, Claude, ett skal eller något annat installerat program i en interaktiv terminal på den här datorn, i den mån dessa kommandoregler tillåter; inget annat är konfigurerat. Sådana program måste redan vara installerade och inloggade under samma konto, och macOS och Linux behöver tmux. Ett terminalprogram har OS-kontots åtkomst, och dess mapp är ingen sandbox. Sandboxad <code>command.run</code> kräver separat <executors>gästkörmiljön</executors>."
+    "another": "Koder går ut efter tio minuter och fungerar en gång. Välj <strong>Connect a team</strong> igen, eller kör <code>login</code> på nytt, för att ansluta ett annat team. Varje team har sin egen maskinnyckel, sina egna mappar, sina egna programregler och sin egen startuptjänst.",
+    "permissions": "Ett nytt team får köra appar från UnlikeOtherAI, Claude Code, Codex och T3 Code. Alla andra program frågar dig först på datorn, där du svarar Allow once, Always allow eller Don’t allow. Varje lokal app som är installerad på datorn går att använda om du inte stänger av den. Mappar, program, webbplatser och lokala appar ställs bara in på den här datorn, under Åtkomst, och Nessie kan inte ändra dem. Nessie avgör vilka personer och agenter i teamet som får använda datorn. Ändringar gäller direkt, utan omstart.",
+    "terminal": "Agenter kan också starta Codex, Claude Code, ett skal eller något annat installerat program i en interaktiv terminal på den här datorn, i den mån programreglerna tillåter det. Sådana program måste redan vara installerade och inloggade under samma konto, och macOS och Linux behöver tmux. Ett terminalprogram har samma åtkomst som OS-kontot, och dess mapp är ingen sandlåda. Sandboxad <code>command.run</code> kräver separat en <executors>gästkörmiljö</executors>."
   },
   "startup": {
     "heading": "Start, status och uppdateringar",
-    "autostart": "Interaktiv <code>login</code> aktiverar automatisk start när du har bekräftat parkopplingen. På macOS startar en launchd-agent det teamet när du loggar in. På Linux håller en systemd-användartjänst och lingering det anslutet över utloggning och omstart.",
-    "foreground": "<code>disable</code> stoppar tjänsten utan att ta bort dess parkoppling eller behörigheter. För en förgrundssession inaktiverar du först dess tjänst och kör sedan <daemonCommand/>. Parkopplingar som skapats med en explicit <code>--state-dir</code> använder förgrundsövervakning.",
+    "autostart": "Interaktiv <code>login</code> slår på automatisk start när teamet är anslutet. På macOS startar en launchd-agent det teamet när du loggar in. På Linux håller en systemd-användartjänst med lingering datorn ansluten över utloggning och omstart. <strong>Pause</strong> stoppar agenter från att använda datorn tills du återupptar den, och pausen gäller även efter omstarter.",
+    "foreground": "<code>disable</code> stoppar tjänsten utan att ta bort teamet eller dess behörigheter. För en förgrundssession inaktiverar du först dess tjänst och kör sedan <daemonCommand/>. Team som anslutits med en explicit <code>--state-dir</code> körs i förgrunden.",
     "logs": "Loggarna för CLI:n på Mac finns i <macLog/>. Loggar för Linux når du med <linuxLog/>.",
     "upgrade": "Uppgradera med din pakethanterare:",
-    "windowsUpgrade": "På Windows använder du <wingetUpgrade/>. Starta om varje CLI-tjänst med <code>disable</code> följt av <code>enable</code> efter uppgraderingen. CLI-parkopplingsnycklar och lokala behörigheter ligger i <stateDir/>. Skrivbordsappar sparar sitt tillstånd i kontots programdatakatalog. Båda ligger utanför det installerade paketet, så uppgraderingar bevarar dem.",
-    "remove": "För att ta bort programvaran inaktiverar du varje CLI-tjänst eller stänger av appens inloggningsinställning och avslutar den, och avinstallerar sedan via samma pakethanterare. Avinstallation bevarar parkopplingens tillstånd. <strong>Koppla från</strong> eller <strong>Ta bort</strong> executorn i Nessie för att återkalla åtkomsten; att bara ta bort lokala filer återkallar inte serverposten.",
+    "windowsUpgrade": "På Windows använder du <wingetUpgrade/>. Starta om varje CLI-tjänst med <code>disable</code> följt av <code>enable</code> efter uppgraderingen. CLI-maskinnycklar och lokala behörigheter ligger i <stateDir/>. Skrivbordsappar sparar sitt tillstånd i användarkontots programdatamapp. Båda ligger utanför det installerade paketet, så uppgraderingar behåller dem.",
+    "remove": "För att ta bort programvaran inaktiverar du varje CLI-tjänst eller stänger av appens inloggningsinställning och avslutar den, och avinstallerar sedan via samma pakethanterare. Avinstallation behåller anslutningens lokala tillstånd. <strong>Disconnect</strong> eller <strong>Delete</strong> datorn i Nessie för att återkalla åtkomsten; att bara ta bort lokala filer återkallar inte serverposten.",
     "details": "För lokala konfigurationsdetaljer, se <executors>lokala inställningar</executors>."
   }
 }

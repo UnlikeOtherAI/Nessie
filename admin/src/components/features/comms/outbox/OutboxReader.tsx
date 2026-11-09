@@ -5,48 +5,65 @@ import { Link } from 'react-router-dom'
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
+import { formatMoment } from '../newsletter/newsletter-format'
 import { providerName } from '../provider-names'
 import { OutboxBrief } from './OutboxBrief'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
+import { OutboxScheduleDialog } from './OutboxScheduleDialog'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
-import type { OutboxItem, OutboxMessage } from './outbox-model'
+import { outboxConversationPath, outboxSuggestedTime, type OutboxItem, type OutboxMessage } from './outbox-model'
 
 /** Send names its channel, so nobody presses it thinking a text is an email. */
-const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms', whatsapp: 'actions.sendWhatsapp' } as const
+const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms' } as const
 
 export type OutboxReaderActions = {
   onChange: (message: OutboxMessage) => void
   onRestore: () => void
+  /** Answers whether it was scheduled, so the dialog closes only then. */
+  onSchedule: (sendAt: string) => Promise<boolean>
   onSend: () => void
-  onSendBack: (note: string, everyWaiting: boolean) => void
+  /** Answers whether the note went, so the dialog closes only then. */
+  onSendBack: (note: string, everyWaiting: boolean) => Promise<boolean>
   onSkip: () => void
+  onUnschedule: () => void
 }
 
 /**
  * One prepared message, read the way the Inbox reads a conversation: who it
  * is to and how it goes in the header; then why — the agent's reason, what it
- * found and the evidence — above the words that will be sent; then the three
+ * found and the evidence — above the words that will be sent; then the
  * answers, with Send last and strongest so a reviewer working down a list
- * presses the same place every time. An answered message says what happened
- * to it instead of offering answers.
+ * presses the same place every time. A scheduled message says when it goes
+ * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, briefOpen, item, justSent, onToggleBrief, othersWaiting,
+  actions, briefOpen, busy = false, item, justSent, now, onToggleBrief, othersWaiting, problem,
 }: {
   actions: OutboxReaderActions
   briefOpen: boolean
+  /** An answer is on its way; the buttons wait for it. */
+  busy?: boolean
   item: OutboxItem
   /** The person the previous message just went to, said once on the next one. */
   justSent?: string
+  now: number
   onToggleBrief: () => void
   othersWaiting: number
+  /** Why the last answer was refused. */
+  problem?: string
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
   const { t: comms } = useTranslation('comms')
-  const [sendingBack, setSendingBack] = useState(false)
+  const [dialog, setDialog] = useState<'schedule' | 'sendBack' | null>(null)
   const when = (at: string) => formatRelativeTime(at, i18n.language)
+  const moment = (at: string) => formatMoment(at, i18n.language)
+  const someone = (by: string | null) => by ?? t('notice.someone')
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
+  const suggested = waiting ? outboxSuggestedTime(item, now) : null
+  const answer = async (run: () => Promise<boolean>) => {
+    if (await run()) setDialog(null)
+  }
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
       <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
@@ -55,77 +72,126 @@ export const OutboxReader = ({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold text-[color:var(--tx)]">{title}</h2>
             <div className="truncate text-xs text-[color:var(--tx3)]">
-              {t('reader.via', {
-                agent: item.agent.name,
-                channel: providerName(comms, item.channel),
-                time: when(item.preparedAt),
-              })}
+              {t('reader.via', { agent: item.agent.name, channel: providerName(comms, item.channel),
+                time: when(item.preparedAt) })}
             </div>
           </div>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {justSent || !waiting || item.sentBack ? (
-          <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3">
-            {justSent ? (
-              <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
-            ) : null}
-            {waiting && item.sentBack ? (
-              <Notice size="sm" tone="info">
-                {t('notice.rewritten', { agent: item.agent.name })}
-                <span className="mt-1 block italic">“{item.sentBack.note}”</span>
-              </Notice>
-            ) : null}
-            {item.status === 'with_agent' && item.sentBack ? (
-              <Notice size="sm" tone="info">
-                {t('notice.withAgent', { agent: item.agent.name, by: item.sentBack.by, time: when(item.sentBack.at) })}
-                <span className="mt-1 block italic">“{item.sentBack.note}”</span>
-              </Notice>
-            ) : null}
-            {item.status === 'sent' && item.sent ? (
-              <Notice size="sm" tone="success">
-                {t('notice.sent', { by: item.sent.by, time: when(item.sent.at) })}{' '}
-                <Link className="font-semibold underline" to={item.sent.conversationHref}>{t('notice.openConversation')}</Link>
-              </Notice>
-            ) : null}
-            {item.status === 'skipped' && item.skipped ? (
-              <Notice size="sm" tone="neutral">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>{t('notice.skipped', { by: item.skipped.by, time: when(item.skipped.at) })}</span>
-                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={actions.onRestore} type="button">
-                    {t('actions.restore')}
-                  </button>
-                </span>
-              </Notice>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3 empty:hidden">
+          {justSent ? (
+            <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
+          ) : null}
+          {problem && !dialog ? <Notice role="alert" size="sm" tone="danger">{problem}</Notice> : null}
+          {waiting && item.failure && !problem ? (
+            <Notice size="sm" tone="danger">
+              {t('notice.notSent', { time: when(item.failure.at) })} {t(`failure.${item.failure.code}`)}
+            </Notice>
+          ) : null}
+          {waiting && item.rewritten && item.sentBack ? (
+            <Notice size="sm" tone="info">
+              {t('notice.rewritten', { agent: item.agent.name })}
+              <span className="mt-1 block italic">“{item.sentBack.note}”</span>
+            </Notice>
+          ) : null}
+          {suggested ? (
+            <Notice size="sm" tone="info">{t('notice.suggested', { agent: item.agent.name, when: moment(suggested) })}</Notice>
+          ) : null}
+          {item.status === 'with_agent' && item.sentBack ? (
+            <Notice size="sm" tone="info">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>{t('notice.withAgent', { agent: item.agent.name, by: someone(item.sentBack.by),
+                  time: when(item.sentBack.at) })}</span>
+                <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+                  onClick={actions.onRestore} type="button">{t('actions.takeBack')}</button>
+              </span>
+              <span className="mt-1 block italic">“{item.sentBack.note}”</span>
+            </Notice>
+          ) : null}
+          {item.status === 'scheduled' && item.scheduled ? (
+            <Notice size="sm" tone="info">
+              {t('notice.scheduled', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })}
+            </Notice>
+          ) : null}
+          {item.status === 'sending' ? <Notice role="status" size="sm" tone="neutral">{t('notice.sending')}</Notice> : null}
+          {item.status === 'sent' && item.sent ? (
+            <Notice size="sm" tone="success">
+              {t('notice.sent', { by: someone(item.sent.by), time: when(item.sent.at) })}{' '}
+              {item.sent.conversationId ? (
+                <Link className="font-semibold underline" to={outboxConversationPath(item.sent.conversationId)}>
+                  {t('notice.openConversation')}
+                </Link>
+              ) : null}
+            </Notice>
+          ) : null}
+          {item.status === 'skipped' && item.skipped ? (
+            <Notice size="sm" tone="neutral">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>{t('notice.skipped', { by: someone(item.skipped.by), time: when(item.skipped.at) })}</span>
+                <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+                  onClick={actions.onRestore} type="button">{t('actions.restore')}</button>
+              </span>
+            </Notice>
+          ) : null}
+          {(waiting || item.status === 'scheduled') && !item.canSend ? (
+            <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
+          ) : null}
+        </div>
         <OutboxBrief item={item} onToggle={onToggleBrief} open={briefOpen} />
-        <OutboxMessageEditor editable={waiting} item={item} onChange={actions.onChange} />
+        <OutboxMessageEditor editable={waiting && !busy} item={item} onChange={actions.onChange} />
       </div>
-      {waiting ? (
+      {waiting || item.status === 'scheduled' ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
-          <button className="admin-button admin-button-secondary" onClick={actions.onSkip} type="button">
-            {t('actions.skip')}
-          </button>
-          <button className="admin-button admin-button-secondary" onClick={() => setSendingBack(true)} type="button">
-            {t('actions.sendBack')}
-          </button>
+          {waiting ? (
+            <>
+              <button className="admin-button admin-button-secondary" disabled={busy} onClick={actions.onSkip} type="button">
+                {t('actions.skip')}
+              </button>
+              <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => setDialog('sendBack')}
+                type="button">
+                {t('actions.sendBack')}
+              </button>
+            </>
+          ) : (
+            <button className="admin-button admin-button-secondary" disabled={busy} onClick={actions.onUnschedule}
+              type="button">
+              {t('actions.unschedule')}
+            </button>
+          )}
           <span className="flex-1" />
-          <button className="admin-button admin-button-primary" onClick={actions.onSend} type="button">
-            {t(SEND_LABEL[item.channel])}
-          </button>
+          {item.canSend && waiting ? (
+            <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => setDialog('schedule')}
+              type="button">
+              {t('actions.schedule')}
+            </button>
+          ) : null}
+          {item.canSend ? (
+            <button className="admin-button admin-button-primary" disabled={busy} onClick={actions.onSend} type="button">
+              {item.status === 'scheduled' ? t('actions.sendNow') : t(SEND_LABEL[item.channel])}
+            </button>
+          ) : null}
         </div>
       ) : null}
-      {sendingBack ? (
+      {dialog === 'sendBack' ? (
         <OutboxSendBackDialog
           agentName={item.agent.name}
-          onClose={() => setSendingBack(false)}
-          onSendBack={(note, everyWaiting) => {
-            setSendingBack(false)
-            actions.onSendBack(note, everyWaiting)
-          }}
+          busy={busy}
+          onClose={() => setDialog(null)}
+          onSendBack={(note, everyWaiting) => void answer(() => actions.onSendBack(note, everyWaiting))}
           othersWaiting={othersWaiting}
+          problem={problem}
+        />
+      ) : null}
+      {dialog === 'schedule' ? (
+        <OutboxScheduleDialog
+          busy={busy}
+          initial={suggested}
+          name={title}
+          now={now}
+          onClose={() => setDialog(null)}
+          onSchedule={(sendAt) => void answer(() => actions.onSchedule(sendAt))}
+          problem={problem}
         />
       ) : null}
     </section>

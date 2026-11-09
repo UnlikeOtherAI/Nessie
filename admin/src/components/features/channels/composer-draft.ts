@@ -126,6 +126,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
         ? { alsoSendToChannel: rawExtras.alsoSendToChannel } : {}),
       ...(rawExtras.requiresConfirmation === true ? { requiresConfirmation: true } : {}),
       ...(wireframeContext.success ? { wireframeContext: wireframeContext.data } : {}),
+      ...(z.string().uuid().safeParse(rawExtras.nativeBrowserClientId).success
+        ? { nativeBrowserClientId: rawExtras.nativeBrowserClientId as string } : {}),
       ...(z.string().uuid().safeParse(rawExtras.kelpieDeviceId).success
         ? { kelpieDeviceId: rawExtras.kelpieDeviceId as string } : {}),
     }

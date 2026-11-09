@@ -63,7 +63,9 @@ export const renewExecutorOwnerInTransaction = async (
   const custody = previous.success && previous.data.assuranceCredentialId
     ? await tx.uoaAssuranceCredential.findUnique({ where: { id: previous.data.assuranceCredentialId },
       select: { revokedAt: true, expiresAt: true } }) : null
-  if (custody && !custody.revokedAt && custody.expiresAt.getTime() > Date.now()) return
+  const newerEpoch = previous.success && previous.data.tokenVersion !== null && identity.tokenVersion !== null
+    && identity.tokenVersion > previous.data.tokenVersion
+  if (custody && !custody.revokedAt && custody.expiresAt.getTime() > Date.now() && !newerEpoch) return
   await tx.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: identity } })
   await writeAuditEntryInTransaction(tx, { action: 'executor.owner_confirmed', actorId: actor.actor.actorId,
     actorType: 'user', organizationId: actor.tenant.organizationId, outcome: 'success',

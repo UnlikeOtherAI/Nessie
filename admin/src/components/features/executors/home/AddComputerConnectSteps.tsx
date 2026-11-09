@@ -7,6 +7,7 @@ import { Switch } from '../../../primitives/Switch'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { StepHeading } from '../../../shared/StepHeading'
+import { OsGlyph } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
 import type { ComputerOs } from './computers-home-model'
 
@@ -27,11 +28,50 @@ export type AddConnection = {
 
 export type ShareChoice = { everyone: boolean; userIds: string[] }
 
+/** The computer a code names, as the person confirms it before it is claimed. No fingerprint is shown. */
+export type FoundComputer = { machineName: string; os: ComputerOs }
+
 const primary = 'admin-button admin-button-primary'
 const secondary = 'admin-button admin-button-secondary'
 
 /** The steps of this dialog use the shared step heading. */
 export const Heading = StepHeading
+
+/**
+ * The computer a code names, before anything is claimed: its name and its
+ * system, and one question — connect it to this team? A person who does not
+ * recognise it uses another code instead. There is no fingerprint to compare.
+ */
+export const ConfirmStep = ({ busy, machine, onConnect, onOtherCode, os, teamName }: {
+  busy: boolean
+  machine: string
+  onConnect: () => void
+  onOtherCode: () => void
+  os: ComputerOs
+  teamName: string
+}) => {
+  const { t } = useTranslation('computersHome')
+  const words = useComputerWords()
+  return (
+    <div className="grid gap-4" data-add-computer-confirm>
+      <Heading text={t('add.confirm.text', { team: teamName })} title={t('add.confirm.title')} />
+      <div className="flex items-center gap-3 rounded-lg border border-[color:var(--sep)] px-4 py-3">
+        <span className="shrink-0 text-[color:var(--tx2)]"><OsGlyph os={os} /></span>
+        <span className="grid min-w-0">
+          <span className="truncate text-sm font-semibold text-[color:var(--tx)]">{machine}</span>
+          <span className="text-xs text-[color:var(--tx3)]">{words.os(os)}</span>
+        </span>
+      </div>
+      <p className="text-xs text-[color:var(--tx3)]">{t('add.confirm.notYours')}</p>
+      <FormActions>
+        <button className={secondary} disabled={busy} onClick={onOtherCode} type="button">{t('add.confirm.otherCode')}</button>
+        <button className={primary} disabled={busy} onClick={onConnect} type="button">
+          {busy ? t('add.confirm.connecting') : t('add.confirm.connect')}
+        </button>
+      </FormActions>
+    </div>
+  )
+}
 
 /**
  * Testing the connection: the code was accepted, so the computer is added;

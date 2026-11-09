@@ -11,8 +11,8 @@ const UUID = { type: 'string', format: 'uuid' }
 export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_list',
   category: 'executors',
-  summary: 'List paired executors available to the requesting user.',
-  label: 'Executor List',
+  summary: 'List the computers available to the requesting user.',
+  label: 'List Computers',
   description:
     'List paired executors you can discover, with scope, profile, pairing, and readiness status. '
     + 'Private executors outside your assignment are never returned.',
@@ -24,8 +24,8 @@ export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const EXECUTOR_INSPECT_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_inspect',
   category: 'executors',
-  summary: 'Inspect a reachable executor’s safe capabilities and scope.',
-  label: 'Executor Inspect',
+  summary: 'Inspect a reachable computer’s safe capabilities and scope.',
+  label: 'Inspect Computer',
   description:
     'Inspect one executor you can discover. Returns its safe capability and scope summary, never '
     + 'another person’s private assignments, local paths, credentials, or raw session output.',
@@ -41,8 +41,8 @@ export const EXECUTOR_INSPECT_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const EXECUTOR_PAIR_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_pair',
   category: 'executors',
-  summary: 'Open the setup surface for pairing an executor.',
-  label: 'Pair Executor',
+  summary: 'Open the setup surface for adding a computer.',
+  label: 'Add a Computer',
   description:
     'Open the paired-executor setup surface. A user selects the immutable scope and exact private '
     + 'assignments there, then the companion performs cryptographic pairing; this assistant cannot pair a machine itself.',
@@ -95,8 +95,8 @@ export const EXECUTOR_REVOKE_TOOL_DEFINITION = lifecycleTool(
 export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_descriptor_review_prepare',
   category: 'executors',
-  summary: 'Prepare a local executor-policy revision change for confirmation.',
-  label: 'Prepare Executor Local Policy Review',
+  summary: 'Prepare a computer’s local-policy revision change for confirmation.',
+  label: 'Prepare Computer Policy Review',
   description:
     'Prepare activation or disablement of one signed local executor-policy revision. The requesting '
     + 'user inspects and confirms it from the confirmation card it posts in this conversation; '
@@ -117,8 +117,8 @@ export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefi
 export const EXECUTOR_AGENT_ACCESS_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_agent_access_prepare',
   category: 'executors',
-  summary: 'Prepare an executor operation allow or deny for confirmation.',
-  label: 'Prepare Executor Agent Access',
+  summary: 'Prepare a computer operation allow or deny for confirmation.',
+  label: 'Prepare Computer Agent Access',
   description:
     'Prepare one exact allow or deny for one agent and executor operation. The user reviews and '
     + 'confirms it from the confirmation card it posts in this conversation; an agent can never grant '
@@ -143,8 +143,8 @@ export const EXECUTOR_AGENT_ACCESS_PREPARE_TOOL_DEFINITION: BuiltinToolDefinitio
 export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_agent_grant_prepare',
   category: 'executors',
-  summary: 'Prepare whole-suite executor access for one agent, for confirmation.',
-  label: 'Prepare Executor Agent Grant',
+  summary: 'Prepare whole-suite computer access for one agent, for confirmation.',
+  label: 'Prepare Computer Agent Grant',
   description:
     'Prepare one allow or deny covering the WHOLE suite an executor offers one named agent: every '
     + 'operation its active reviewed policy names, except workspace.promote, which only a person can '
@@ -168,8 +168,8 @@ export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition
 export const EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_private_assignment_prepare',
   category: 'executors',
-  summary: 'Prepare a private executor assignment change for confirmation.',
-  label: 'Prepare Private Executor Assignment',
+  summary: 'Prepare a private computer assignment change for confirmation.',
+  label: 'Prepare Computer Assignment',
   description:
     'Prepare an exact private-executor assignment change for one named user or agent. The user '
     + 'reviews and confirms it with fresh verification from the confirmation card it posts in this '
@@ -192,7 +192,7 @@ export const EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION: BuiltinToolDef
 export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_workspace_promotion_prepare',
   category: 'executors',
-  summary: 'Prepare reviewed executor team promotion for confirmation.',
+  summary: 'Prepare a reviewed promotion of a computer’s work to the team for confirmation.',
   label: 'Prepare Reviewed Team Promotion',
   description:
     'Prepare the requesting user’s own reviewed executor draft for a host-team promotion. '

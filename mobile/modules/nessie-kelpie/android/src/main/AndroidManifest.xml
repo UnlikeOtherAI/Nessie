@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- The containing app keeps its existing minimum. The module refuses this feature below 28. -->
+    <uses-sdk tools:overrideLibrary="com.kelpie.browser" />
+    <application>
+        <provider android:name=".KelpieWebViewProvider" android:exported="false" android:process=":kelpie"
+            android:authorities="${applicationId}.kelpie.webview" android:initOrder="200" />
+        <service android:name=".KelpieBrowserService" android:exported="false" android:process=":kelpie" />
+        <activity android:name=".KelpieBrowserActivity" android:exported="false" android:process=":kelpie"
+            android:launchMode="singleTask" android:taskAffinity="${applicationId}.browser"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode" />
+    </application>
+</manifest>

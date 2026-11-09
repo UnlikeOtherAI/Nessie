@@ -1,6 +1,6 @@
 {
   "title": "Crédits et facturation",
-  "signInRequired": "Connectez-vous pour voir les crédits de l’équipe",
+  "signInRequired": "Connectez-vous pour consulter la facturation de l’organisation.",
   "checkout": {
     "title": "Paiement",
     "cancelled": "Vous êtes de retour du paiement. Nous vérifions son état.",
@@ -66,18 +66,19 @@
     "yourUsageTeamTotals": "Votre utilisation et les totaux de l’équipe",
     "summary": "{{added}} ajoutés · {{used}} utilisés · {{pending}} en attente",
     "attention": {
-      "low_credits": "L’équipe manque de crédits.",
-      "credits_exhausted": "L’équipe n’a plus de crédits.",
-      "payment_action_required": "Le paiement de l’équipe doit être vérifié.",
-      "card_expired": "La carte de paiement de l’équipe a expiré.",
+      "low_credits": "L’organisation manque de crédits.",
+      "credits_exhausted": "L’organisation n’a plus de crédits.",
+      "payment_action_required": "Un paiement nécessite votre attention.",
+      "card_expired": "La carte de paiement de l’organisation a expiré.",
       "auto_top_up_paused": "Le rechargement automatique est arrêté."
     },
     "fundingRequestSending": "Envoi…",
     "fundingRequestDelivered": "La personne responsable de la facturation a été prévenue.",
-    "fundingRequestNotDelivered": "La notification n’a pas pu être remise. Contactez l’administration de l’équipe.",
+    "fundingRequestNotDelivered": "Nous n’avons pas pu joindre les administrateurs de facturation. Réessayez ou prévenez-les directement.",
     "fundingRequestFailed": "Impossible d’envoyer la demande. Réessayez.",
     "about": "environ {{credits}} crédits",
-    "askForCredits": "Demander des crédits"
+    "askForCredits": "Demander des crédits",
+    "reviewUpdatedOptions": "Voir les options à jour"
   },
   "buy": {
     "redirecting": "Redirection…",
@@ -135,7 +136,8 @@
     "keep": "Conserver le module",
     "confirming": "Confirmation…",
     "confirmCancellation": "Confirmer la résiliation",
-    "capabilityUnavailable": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés."
+    "capabilityUnavailable": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés.",
+    "forTeam": "Options pour {{name}}"
   },
   "details": {
     "thisApp": "Cette application",
@@ -263,7 +265,7 @@
   "cycles": {
     "view": "Voir les cycles de facturation",
     "title": "Cycles de facturation",
-    "intro": "Frais mensuels et documents de l’équipe sélectionnée.",
+    "intro": "Frais mensuels et documents pour toutes les équipes de cette organisation.",
     "managerOnly": "Seuls les responsables de facturation peuvent voir les cycles de facturation.",
     "loading": "Chargement des cycles de facturation…",
     "allCycles": "Tous les cycles",
@@ -271,7 +273,7 @@
     "retry": "Réessayer",
     "empty": "Aucun cycle de facturation n’est disponible pour le moment.",
     "organisation": "Abonnement de l’organisation",
-    "team": "Équipe sélectionnée",
+    "team": "Ancienne facturation de l’équipe",
     "openPreview": "Ouvrir l’aperçu",
     "pendingReconciliation": "Calcul de l’utilisation en cours",
     "finalized": "Finalisé",
@@ -311,9 +313,11 @@
     "customerCreditDue": "Crédit dû au client {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "L’historique des factures est en cours de rapprochement. La liste complète n’est pas encore disponible.",
+    "refreshHistory": "Actualiser l’historique",
     "view": "Factures et paiements",
     "title": "Factures et paiements",
-    "intro": "Paiements réels et factures légales de l’équipe sélectionnée. L’utilisation et les soldes de crédits figurent dans les cycles de facturation.",
+    "intro": "Paiements et factures pour toutes les équipes de cette organisation. L’utilisation et les soldes de crédits figurent dans les périodes de facturation.",
     "managerOnly": "Seuls les responsables de la facturation peuvent voir les factures.",
     "month": "Mois du paiement",
     "all": "Toutes les factures",
@@ -369,7 +373,7 @@
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
     "retry": "Réessayer",
     "back": "Revenir au travail",
-    "smsCreditsNotSent": "Message non envoyé : votre équipe n’avait pas assez de crédits.",
+    "smsCreditsNotSent": "Message non envoyé : votre organisation n’avait pas assez de crédits.",
     "smsBillingNotSent": "Message non envoyé : la facturation n’a pas pu être confirmée. Réessayez ou contactez l’assistance.",
     "smsManagerNext": "Ajoutez des crédits, puis renvoyez votre message.",
     "smsMemberNext": "Demandez à la personne responsable de la facturation d’ajouter des crédits, puis renvoyez votre message.",
@@ -406,5 +410,26 @@
     "BILLING_CONTEXT_REQUIRED": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez.",
     "BILLING_CONTEXT_STALE": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez.",
     "BILLING_CONTEXT_INVALID": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez."
+  },
+  "overview": {
+    "billToday": "Montant à ce jour",
+    "organisation": "Toutes les équipes de cette organisation",
+    "live": "Facturation en production",
+    "sandbox": "Sandbox · paiements de test",
+    "asOf": "Situation au {{time}}",
+    "reserved": "{{amount}} réservés pour les tâches en attente",
+    "managerOnly": "Seuls les propriétaires et administrateurs de l’organisation peuvent consulter sa facturation.",
+    "unavailable": "Impossible de charger la facturation de l’organisation. Réessayez.",
+    "attentionUnavailable": "Impossible de vérifier les notifications de facturation. Ouvrez la facturation pour consulter le solde actuel et les options de paiement.",
+    "history": "Historique de facturation"
+  },
+  "teamUsage": {
+    "unavailable": "Impossible de charger l’utilisation de l’équipe. Réessayez.",
+    "title": "Utilisation de l’équipe",
+    "activity": "Activité enregistrée",
+    "recorded": "Consommation de crédits enregistrée",
+    "waived": "Consommation exonérée",
+    "retained": "Historique conservé des crédits de l’équipe",
+    "empty": "Aucun enregistrement pour cette période."
   }
 }

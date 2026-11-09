@@ -389,8 +389,8 @@
         "detail": "Claude CodeやCodexをペアリングして、あなたとして作業"
       },
       "executors": {
-        "label": "executors",
-        "value": "リモートエグゼキューター",
+        "label": "コンピューター",
+        "value": "Nessie Computer",
         "detail": "macOS、Linux、Windowsのマシン"
       },
       "data": {

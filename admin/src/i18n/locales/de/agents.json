@@ -341,8 +341,8 @@
       "protectedHelp": "Tools mit ausdrücklicher Freigabe können nicht im Agenten-Designer geändert werden.",
       "manageIn": "Verwalten unter",
       "ownerManages": "Ein Organisationsinhaber oder Administrator verwaltet sie unter Tools.",
-      "executorGrantHelp": "Executor-Aktionen benötigen eine separate, genaue Agent-Executor-Berechtigung.",
-      "manageExecutors": "Executors und Zugriff verwalten",
+      "executorGrantHelp": "Arbeit auf einem Computer braucht eine eigene Berechtigung für diesen Agenten und jede Aktion, die er dort ausführen darf.",
+      "manageExecutors": "Computer und Zugriff verwalten",
       "enabledCount": "{{enabled}}/{{total}} aktiviert",
       "enabled": "{{name}} ist aktiviert",
       "disabled": "{{name}} ist deaktiviert",
@@ -747,8 +747,8 @@
     "managedByTeam": "Vom Team verwaltet",
     "toolRegistryLead": "Verwalten Sie sie in der",
     "toolRegistry": "Tool-Register",
-    "executorGrant": "Executor-Vorgänge erfordern eine separate, exakte Berechtigung für executor-agent-operation.",
-    "executorAccess": "Executor und Zugriff verwalten",
+    "executorGrant": "Arbeit auf einem Computer braucht eine eigene Berechtigung für diesen Agenten und jede Aktion, die er dort ausführen darf.",
+    "executorAccess": "Computer und Zugriff verwalten",
     "localIntro": "Um diesen Agenten lokal auszuführen, verbinden Sie Ollama auf Ihrem Computer unter",
     "connectedAccounts": "Verbundene Konten",
     "localNoCloud": ". Lokale Modelle wechseln nie ersatzweise zu einem Cloud-Anbieter.",
@@ -836,7 +836,7 @@
         "description": "Für diese Organisation ohne festgelegte Kategorie registriert."
       },
       "executors": {
-        "label": "Ausführungsgeräte",
+        "label": "Computer",
         "description": "Geräte koppeln und steuern, auf denen Arbeit lokal ausgeführt wird."
       },
       "dashboards": {

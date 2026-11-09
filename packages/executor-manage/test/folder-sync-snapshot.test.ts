@@ -8,15 +8,14 @@ import { FolderSyncChangesResponseSchema, FolderSyncSnapshotResponseSchema, star
 
 import { pullFolderSyncChanges } from '../src/folder-sync-changes.js'
 import { FolderSyncError } from '../src/folder-sync-errors.js'
-import { FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING } from '../src/folder-sync-projection.js'
 import { snapshotFolderSync } from '../src/folder-sync-snapshot.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './folder-sync-fixture.js'
 
 /**
  * What the mirror holds (docs/standards/folder-sync.md → "What is mirrored",
- * "The change journal"): the owner's readable spaces inside the computer's
- * team, without agent homes, restricted and — when locked out — sensitive
- * spaces, never another team's; cursors read before the listing; changes
+ * "The change journal"): every space the owner can read inside the computer's
+ * team, sensitive and restricted included, without agent homes, never another
+ * team's; cursors read before the listing; changes
  * with the current truth of every page they name; and the long-poll.
  */
 
@@ -42,10 +41,10 @@ dbTest('the snapshot is the owner\'s Documents in the computer\'s team, and noth
     const handbook = await world.page(world.spaces.organization.id, { title: 'Holidays', body: '<p>25 days</p>' })
     const mine = await world.page(world.spaces.personal.id, { title: 'Notes', body: '<p>Mine</p>' })
     const payroll = await world.page(world.spaces.sensitive.id, { title: 'Salaries', body: '<p>Numbers</p>' })
+    const minutes = await world.page(world.spaces.restricted.id, { title: 'Board minutes', body: '<p>x</p>' })
     const hidden = [
       await world.page(world.spaces.project.id, { kind: 'package', title: 'Wireframe',
         body: JSON.stringify(starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Footer' })) }),
-      await world.page(world.spaces.restricted.id, { title: 'Board minutes', body: '<p>x</p>' }),
       await world.page(world.spaces.otherTeam.id, { title: 'Other team plan', body: '<p>x</p>' }),
       await world.page(world.spaces.agentHome.id, { title: 'Agent notes', body: '<p>x</p>' }),
       await world.page(world.spaces.project.id, { title: 'Agent private', body: '<p>x</p>', privateToAgentId: world.agent.id }),
@@ -61,17 +60,16 @@ dbTest('the snapshot is the owner\'s Documents in the computer\'s team, and noth
     const spaceIds = answer.spaces.map((space) => space.id).sort()
     assert.deepEqual(spaceIds, [
       world.spaces.project.id, world.spaces.organization.id, world.spaces.personal.id, world.spaces.sensitive.id,
+      world.spaces.restricted.id,
     ].sort())
+    assert.equal(answer.spaces.find((space) => space.id === world.spaces.restricted.id)?.sensitivity, 'sensitive')
     assert.equal(answer.spaces.find((space) => space.id === world.spaces.personal.id)?.personal, true)
-    assert.deepEqual(answer.excludedSpaces.sort((a, b) => a.spaceId.localeCompare(b.spaceId)), [
-      { spaceId: world.spaces.restricted.id, reason: 'restricted_space' },
-      { spaceId: world.spaces.agentHome.id, reason: 'agent_private_space' },
-    ].sort((a, b) => a.spaceId.localeCompare(b.spaceId)))
+    assert.deepEqual(answer.excludedSpaces, [{ spaceId: world.spaces.agentHome.id, reason: 'agent_private_space' }])
     const named = JSON.stringify(answer)
     assert.ok(!named.includes(world.spaces.otherTeam.id), 'another team\'s space is never named')
     assert.ok(!named.includes('Other team'), 'nor its pages')
     const pageIds = answer.pages.map((page) => page.id).sort()
-    assert.deepEqual(pageIds, [folder.id, doc.id, handbook.id, mine.id, payroll.id, empty.id].sort())
+    assert.deepEqual(pageIds, [folder.id, doc.id, handbook.id, mine.id, payroll.id, minutes.id, empty.id].sort())
     for (const page of hidden) assert.ok(!pageIds.includes(page.id))
 
     const login = answer.pages.find((page) => page.id === doc.id)!
@@ -126,19 +124,23 @@ dbTest('a stored file is hashed once, kept on its attachment, and never read aga
   }
 })
 
-dbTest('an organisation that locks sensitive spaces out keeps them off the disk', async () => {
+dbTest('the retired sensitive choice and its lock keep nothing off the disk', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   try {
-    await goLive(prisma, world)
+    // An older daemon still asks to leave sensitive documents out, and an
+    // organisation still holds the lock that used to enforce it.
+    const handshake = await goLive(prisma, world, false)
+    assert.equal(handshake.response.includeSensitive, true)
     await prisma.scopedSetting.create({ data: {
-      organizationId: world.organizationId, scope: 'organization', key: FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING,
+      organizationId: world.organizationId, scope: 'organization', key: 'folderSync.includeSensitive',
       value: false, locked: true, updatedByUserId: world.colleagueId,
     } })
     const answer = await snapshot(prisma, world)
-    assert.ok(!answer.spaces.some((space) => space.id === world.spaces.sensitive.id))
-    assert.ok(answer.excludedSpaces.some((space) => space.spaceId === world.spaces.sensitive.id
-      && space.reason === 'sensitive_excluded'))
+    for (const space of [world.spaces.sensitive, world.spaces.restricted]) {
+      assert.ok(answer.spaces.some((entry) => entry.id === space.id))
+    }
+    assert.ok(!answer.excludedSpaces.some((space) => space.reason !== 'agent_private_space'))
   } finally {
     await world.teardown()
     await prisma.$disconnect()
@@ -206,8 +208,10 @@ dbTest('changes describe every page they name, report archives and lost access a
     assert.deepEqual(archived.gonePageIds, [doc.id])
     assert.equal(archived.pages.length, 0)
 
-    // The space is raised to restricted: it leaves the mirror.
-    await prisma.knowledgeSpace.update({ where: { id: world.spaces.project.id }, data: { sensitivityTier: 'restricted' } })
+    // The space becomes an agent's own: it leaves the mirror.
+    await prisma.knowledgeSpace.update({
+      where: { id: world.spaces.project.id }, data: { privateToAgentId: world.agent.id },
+    })
     const lost = await changes(prisma, world, archived.cursors)
     assert.equal(lost.spacesChanged, true)
     assert.equal(lost.cursors[world.spaces.project.id], undefined)
@@ -226,16 +230,20 @@ dbTest('a change row about a page the owner cannot read names it by id only', as
     const start = (await snapshot(prisma, world)).cursors
     const hidden = [
       await world.page(world.spaces.project.id, {
-        title: 'Layoff list', body: '<p>x</p>', parentPageId: folder.id, sensitivityTier: 'restricted',
-      }),
-      await world.page(world.spaces.project.id, {
         title: 'Agent scratch', body: '<p>x</p>', parentPageId: folder.id, privateToAgentId: world.agent.id,
+      }),
+    ]
+    // The owner's own sensitive and restricted documents are theirs, and mirrored.
+    const shown = [
+      await world.page(world.spaces.project.id, {
+        title: 'Layoff list', body: '<p>x</p>', parentPageId: folder.id, sensitivityTier: 'restricted',
       }),
       await world.page(world.spaces.project.id, {
         title: 'Bonus pool', body: '<p>x</p>', parentPageId: folder.id, sensitivityTier: 'sensitive',
       }),
     ]
     const answer = await changes(prisma, world, start)
+    for (const page of shown) assert.ok(answer.pages.some((entry) => entry.id === page.id), page.title)
     for (const page of hidden) {
       assert.ok(answer.gonePageIds.includes(page.id))
       const rows = answer.changes.filter((row) => row.pageId === page.id)
@@ -246,7 +254,7 @@ dbTest('a change row about a page the owner cannot read names it by id only', as
       }
     }
     const wire = JSON.stringify(answer)
-    for (const title of ['Layoff list', 'Agent scratch', 'Bonus pool']) assert.ok(!wire.includes(title), title)
+    assert.ok(!wire.includes('Agent scratch'))
   } finally {
     await world.teardown()
     await prisma.$disconnect()

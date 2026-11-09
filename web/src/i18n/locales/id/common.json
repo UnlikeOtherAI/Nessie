@@ -102,7 +102,7 @@
       "installation": "Instalasi",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Eksekutor jarak jauh"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Mengapa Nessie",
@@ -164,13 +164,13 @@
       "summary": "Hubungkan Nessie ke server MCP, dan pasangkan agen dari luar agar dapat bekerja di Nessie atas nama Anda."
     },
     "executors": {
-      "navLabel": "Eksekutor jarak jauh",
-      "title": "Eksekutor jarak jauh",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Berikan agen komputer sungguhan untuk dikerjakan — di Linux, macOS, atau Windows."
     },
     "executorSetup": {
-      "navLabel": "Pasang eksekutor",
-      "title": "Siapkan eksekutor jarak jauh",
+      "navLabel": "Pasang Nessie Computer",
+      "title": "Siapkan Nessie Computer",
       "summary": "Pasang, pasangkan, dan kelola komputer yang bekerja bersama agen Nessie."
     },
     "eu": {

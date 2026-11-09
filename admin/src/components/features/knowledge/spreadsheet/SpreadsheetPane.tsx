@@ -410,8 +410,9 @@ export const SpreadsheetPane = ({
         </div>
       ) : bootstrap ? (
         <div
-          className="relative flex min-h-0 flex-1 flex-col"
+          className="relative flex min-h-0 flex-1 flex-col bg-[color:var(--panel)] text-[color:var(--tx)]"
           data-format-bar={formatBarVisible || !phone ? 'shown' : 'hidden'}
+          data-theme="daylight"
           inert={overlayOpen}
           ref={gridBounds}
         >

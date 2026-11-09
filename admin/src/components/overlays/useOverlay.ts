@@ -52,6 +52,7 @@ export type OverlayState = {
   // Open, but its screen is covered by one pushed over it (see above).
   covered: boolean
   panelRef: RefObject<HTMLDivElement | null>
+  layer: number
   layerStyle: { zIndex: string }
   requestClose: () => void
   scrimProps: ReturnType<typeof useOverlayDismiss>
@@ -122,10 +123,10 @@ export const useOverlay = ({
     priority: OVERLAY_BACK_PRIORITY[layerKind],
   })
 
-  // A modal covers the document, so any native chrome placed over the page
+  // Modal and blocking dialogs cover the document, so native chrome over the page
   // beneath it is pointing at something the reader can no longer see.
   useEffect(() => {
-    if (!live || kind !== 'modal') return undefined
+    if (!live || (kind !== 'modal' && kind !== 'blocking')) return undefined
     return holdNativeChromeSuspended()
   }, [kind, live])
 
@@ -215,6 +216,7 @@ export const useOverlay = ({
   return {
     closing,
     covered,
+    layer: OVERLAY_LAYER[layerKind],
     layerStyle: { zIndex: `var(--layer-${layerKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[layerKind]})` },
     mounted: open || closing,
     panelRef,
