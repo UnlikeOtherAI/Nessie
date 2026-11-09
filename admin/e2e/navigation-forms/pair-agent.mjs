@@ -28,8 +28,9 @@ try {
     await fields.first().waitFor()
     if (before) await page.evaluate(() => {
       window.pairingFocusEvents = []
-      for (const name of ['focusin', 'focusout', 'keydown', 'input']) document.addEventListener(name, (event) => {
-        window.pairingFocusEvents.push({ name, target: event.target.outerHTML?.slice(0, 160), key: event.key })
+      for (const name of ['mousedown', 'click', 'focusin', 'focusout', 'keydown', 'input']) document.addEventListener(name, (event) => {
+        window.pairingFocusEvents.push({ name, target: event.target.outerHTML?.slice(0, 160), key: event.key,
+          prevented: event.defaultPrevented })
       }, true)
     })
     const capture = (state) => page.screenshot({ path: resolve(artifacts, `${state}-${before ? 'before' : 'after'}-${width}.png`) })
@@ -48,6 +49,9 @@ try {
     if (before) {
       console.log(JSON.stringify(results.at(-1)))
       await capture('typed')
+      await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security&tab=programs&code=WXYZ2345`)
+      await dialog.getByText('Fixture pairing program', { exact: true }).waitFor()
+      await capture('review')
       await context.close()
       continue
     }
