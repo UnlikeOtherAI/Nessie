@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Larger More menu items",
+  "changes": [
+    "More menu icons and touch targets match the tab bar on each platform.",
+    "The plus button fades out while a menu is open and fades back in when it closes."
+  ]
+}

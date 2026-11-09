@@ -43,6 +43,8 @@ export type NativeShellPresentation = {
   creationOffersTicket: boolean
   /** `nessie:creation-options`: a web dialog covers the page, so the control is hidden. */
   creationSuspended: boolean
+  /** The hosted menu covers native creation controls until it closes. */
+  transientMenuActive: boolean
   inactive: string
   listColumn: NativeListColumn | null
   /**
@@ -82,6 +84,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   chromeSurface: '#222629',
   creationOffersTicket: false,
   creationSuspended: false,
+  transientMenuActive: false,
   inactive: '#8a8f98',
   listColumn: null,
   listSurface: null,
@@ -178,6 +181,9 @@ export const reduceNativeShellPresentation = (
   }
   if (message.type === 'nessie:attention') {
     return { ...current, attentionBadges: attentionBadges(message) }
+  }
+  if (message.type === 'nessie:transient-menu') {
+    return { ...current, transientMenuActive: message.active === true }
   }
   if (message.type === 'nessie:creation-options') {
     return {

@@ -4,6 +4,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
+      "On a phone, open <strong>More</strong> in the bottom tab bar, then <strong>Admin</strong> → <strong>Agents</strong>. More uses the same icon scale and touch targets as the tab bar. In the app, the plus button fades away while a menu is open and returns when you close it.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
       "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it."
     ]

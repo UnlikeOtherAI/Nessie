@@ -232,6 +232,7 @@ export const NativeShellFrame = ({
       {showNativePhoneCreationActions ? (
         <NativeCreationMenu accentColor={strongAccent} blurTarget={blurTargetRef}
           dark={isDark(creationSheet.surface)} dismissVersion={dismissCreationMenuVersion}
+          obscured={focusedPresentation.transientMenuActive}
           lane={{ bottom: insets.bottom + getNativePhoneBottomChromeClearance(
             IS_ANDROID ? 'android' : 'ios', androidLandscape,
           ), left: 16, right: 16 }} offersTicket={focusedPresentation.creationOffersTicket}
@@ -256,6 +257,7 @@ export const NativeShellFrame = ({
           blurTarget={blurTargetRef}
           dark={isDark(creationSheet.surface)}
           dismissVersion={dismissCreationMenuVersion}
+          obscured={focusedPresentation.transientMenuActive}
           lane={{
             bottom: insets.bottom + (IS_ANDROID ? getNativePhoneBottomChromeClearance(
               'android', androidLandscape,

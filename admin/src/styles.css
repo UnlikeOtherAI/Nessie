@@ -3168,7 +3168,7 @@ form.fb-address {
 .mobile-tabbar-label {
   max-width: calc(100% - 8px);
   overflow: hidden;
-  font-size: 10px;
+  font-size: var(--mobile-tab-label-size, 10px);
   line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3197,6 +3197,48 @@ form.fb-address {
 .mobile-tabbar-measure .mobile-tabbar-label {
   max-width: none;
   font-weight: var(--font-weight-semibold);
+}
+
+
+/* Section overflow keeps the owning platform's tab scale, not header-action scale. */
+.tab-navigation-menu {
+  --tab-menu-icon-size: 22px;
+  --tab-menu-label-size: var(--mobile-tab-label-size, 10px);
+  --tab-menu-item-height: var(--mobile-tabbar-h, 56px);
+}
+
+.tab-navigation-menu-ios,
+.tab-navigation-menu-android {
+  --tab-menu-icon-size: 24px;
+  --tab-menu-label-size: 12px;
+  --tab-menu-item-height: 56px;
+}
+
+.tab-navigation-menu .admin-page-menu-row {
+  min-height: var(--tab-menu-item-height);
+  gap: 12px;
+  font-size: var(--tab-menu-label-size);
+}
+
+.tab-navigation-menu-icon,
+.tab-navigation-menu-icon > svg,
+.tab-navigation-menu-icon > span {
+  width: var(--tab-menu-icon-size);
+  height: var(--tab-menu-icon-size);
+  flex: 0 0 var(--tab-menu-icon-size);
+}
+
+.tab-navigation-menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (orientation: landscape) {
+  .tab-navigation-menu-android {
+    --tab-menu-icon-size: 20px;
+    --tab-menu-item-height: 44px;
+  }
 }
 
 .native-search-overlay {

@@ -72,6 +72,16 @@ try {
       await more.click()
       await menu.waitFor()
       assert.equal(await more.getAttribute('aria-expanded'), 'true')
+      const tabIcon = await bar.locator('.mobile-tabbar-icon svg').first().boundingBox()
+      const menuIcon = await menu.locator('.tab-navigation-menu-icon').first().boundingBox()
+      const menuRow = await menu.getByRole('menuitem').first().boundingBox()
+      assert.equal(menuIcon.width, tabIcon.width, 'More icons match the browser tabs')
+      assert.ok(menuRow.height >= 56, 'More keeps a tab-height touch target')
+      const sizes = await page.evaluate(() => [
+        getComputedStyle(document.querySelector('.mobile-tabbar-label')).fontSize,
+        getComputedStyle(document.querySelector('.tab-navigation-menu .admin-page-menu-row')).fontSize,
+      ])
+      assert.equal(sizes[0], sizes[1], 'More labels match the browser tabs')
       assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), [copy.admin, copy.search])
       const menuBox = await menu.boundingBox()
       const barBox = await bar.boundingBox()

@@ -26,6 +26,7 @@ type NativeCreationMenuProps = {
   lane: NativeCreationLane
   /** The admin said this person has a project to put a ticket in. */
   offersTicket: boolean
+  obscured: boolean
   onAccentColor: string
   onOpen: () => void
   onSelect: (action: NativeCreationAction) => void
@@ -49,6 +50,7 @@ export const NativeCreationMenu = ({
   dismissVersion,
   lane,
   offersTicket,
+  obscured,
   onAccentColor,
   onOpen,
   onSelect,
@@ -59,6 +61,15 @@ export const NativeCreationMenu = ({
   const copy = useNativeCopy()
   const [open, setOpen] = useState(false)
   const progress = useRef(new Animated.Value(0)).current
+  const visibility = useRef(new Animated.Value(obscured ? 0 : 1)).current
+  useEffect(() => {
+    const animation = Animated.timing(visibility, {
+      duration: 180, easing: Easing.inOut(Easing.cubic),
+      toValue: obscured ? 0 : 1, useNativeDriver: true,
+    })
+    animation.start()
+    return () => animation.stop()
+  }, [obscured, visibility])
   const dismissedVersion = useRef(dismissVersion)
   const { width: windowWidth } = useWindowDimensions()
 
@@ -148,7 +159,10 @@ export const NativeCreationMenu = ({
   }
 
   return (
-    <>
+    <Animated.View accessibilityElementsHidden={obscured}
+      importantForAccessibility={obscured ? 'no-hide-descendants' : 'auto'}
+      pointerEvents={obscured ? 'none' : 'box-none'}
+      style={[StyleSheet.absoluteFill, { opacity: visibility, zIndex: 40 }]}>
       <AnimatedPressable
         accessibilityLabel={open ? copy.creation.startDirectMessage : copy.creation.openMenu}
         accessibilityRole="button"
@@ -281,7 +295,7 @@ export const NativeCreationMenu = ({
           </Animated.View>
         </>
       ) : null}
-    </>
+    </Animated.View>
   )
 }
 

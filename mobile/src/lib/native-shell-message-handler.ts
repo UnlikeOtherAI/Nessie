@@ -178,6 +178,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     return
   }
   if (message.type === 'nessie:transient-menu') {
+    input.dispatchPresentation(message)
     input.noteTransientMenu(Boolean(message.active))
     if (message.active) input.dismissNativeMenus()
     return

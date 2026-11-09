@@ -46,6 +46,13 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+The tab bar’s More menu uses tab-sized icons and touch targets instead of the
+compact header-action scale: 22 px icons in browsers, 24 px in phone shells,
+and 20 px for the Android landscape dock. The native creation control fades
+out over 180 ms while a hosted transient menu is open and fades back in when
+it closes. The existing `nessie:transient-menu` event drives both visibility
+and hardware Back; hidden creation controls accept neither taps nor focus.
+
 The frontend-only Finance mock is reached from the native Clients menu on
 installed wrappers with fixed tabs. Its screen message uses their accepted
 Clients section while retaining the Finance path, title and Back action;

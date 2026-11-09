@@ -929,6 +929,12 @@ employment-link policy, local browser journey and manual follow-up checks.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
+The local headless `@nessie/admin test:e2e:mobile-tabs` journey also compares
+More-menu icon and label sizes with browser tabs and checks tab-height touch
+targets. Native `test:appearance-navigation` checks transient-menu delivery to
+both creation visibility and hardware Back. Verify the plus fade on installed
+iPhone and Android shells; browser bridge checks do not establish native animation.
+
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
 The same guide lists `test:e2e:tablet-team-menu` for native team-dropdown placement and dismissal.
 Appearance tabs, personal team navigation and shortcuts: [Appearance navigation](appearance-navigation.md). Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).

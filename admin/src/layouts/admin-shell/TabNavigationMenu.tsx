@@ -24,6 +24,7 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const items = useMainNavigation()
+  const platform = native ? readNativeShellInfo()?.platform : 'browser'
   // Installed wrappers own four fixed tabs and reach Finance through Clients.
   // Browser tabs use the filtered order.
   const sections = native && !readNativeShellInfo()?.navigationTabs
@@ -40,9 +41,11 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
     return () => window.removeEventListener('resize', onClose)
   }, [onClose])
   const actions = published.bar.items.map((action, index) => ({ ...action,
-    leading: sections[index]?.project ? <NavigationItemIcon item={sections[index]} size={24} />
-      : sections[index]?.icon({}) }))
+    leading: <span className="tab-navigation-menu-icon">
+      <NavigationItemIcon item={sections[index]} size={24} />
+    </span> }))
   return <PageHeaderActionMenu actions={actions} anchorRef={anchorRef} id={id}
+    className={`tab-navigation-menu tab-navigation-menu-${platform}`}
     label={t('navigation.more')} open={open} onClose={onClose} placement="top-end" onSelect={(selectedId) => {
       const section = sections.find((item) => item.id === selectedId)
       if (!section) return

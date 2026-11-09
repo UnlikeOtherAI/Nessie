@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { handleNativeShellMessage } from './native-shell-message-handler'
+import { DEFAULT_NATIVE_SHELL_PRESENTATION, reduceNativeShellPresentation } from '../components/native-shell-presentation'
 import {
   DEFAULT_LAST_KNOWN_SCREEN,
   type LastKnownScreen,
@@ -253,10 +254,22 @@ test('nessie:app-icon ignores an icon the shell does not ship', () => {
 test('both transient-menu states reach Android hardware Back independently of screen messages', () => {
   const { input, state, screenActiveRef } = buildInput()
   screenActiveRef.current = true
-  handleNativeShellMessage({ type: 'nessie:transient-menu', active: true }, input)
+  let presentation = DEFAULT_NATIVE_SHELL_PRESENTATION
+  let dismissals = 0
+  const native = { ...input,
+    dispatchPresentation: (message: Parameters<typeof reduceNativeShellPresentation>[1]) => {
+      presentation = reduceNativeShellPresentation(presentation, message)
+    },
+    dismissNativeMenus: () => { dismissals += 1 },
+  }
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: true }, native)
   assert.equal(state.menuActive, true)
-  handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, input)
+  assert.equal(presentation.transientMenuActive, true)
+  assert.equal(dismissals, 1)
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, native)
   assert.equal(state.menuActive, false)
+  assert.equal(presentation.transientMenuActive, false)
+  assert.equal(dismissals, 1)
 })
 
 
