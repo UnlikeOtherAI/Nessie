@@ -21,8 +21,6 @@ import { emitAuditEvent } from '../services/audit.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
-import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
-import { createTeamIdentityRelay } from './team-identity-relay.js'
 
 const toProjectRecord = mapProjectRecord
 
@@ -61,11 +59,7 @@ const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): vo
 export const registerProjectRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  rosterDeps: UoaRosterDeps = {},
 ): void => {
-  const renameTeam = createTeamIdentityRelay(deps.prisma, {
-    assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps,
-  })
   const {
     prisma,
     requireActorContext,
@@ -188,18 +182,12 @@ export const registerProjectRoutes = (
       },
       select: {
         id: true,
-        name: true,
-        teams: { where: { externalTeamId: { not: null } }, select: { id: true }, take: 1 },
       },
     })
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-
-    const boundTeam = project.teams[0]
-    const renamingTeam = body.name !== undefined && boundTeam && body.name !== project.name
-    if (renamingTeam && !deps.requireOrgAdmin(actorContext, reply)) return reply
 
     if (body.avatarAttachmentId) {
       const attachment = await prisma.attachment.findUnique({
@@ -224,18 +212,6 @@ export const registerProjectRoutes = (
       }
     }
 
-    // Validate all local fields before sending the external mutation. The
-    // legacy anchor's product label follows the name UOA actually accepted;
-    // the bound Team row remains a reference, never a local identity copy.
-    let storedName = body.name
-    if (renamingTeam) {
-      const stored = await renameTeam(request, reply, {
-        actorContext, name: body.name!, teamId: boundTeam.id,
-      })
-      if (!stored) return reply
-      storedName = stored.name
-    }
-
     const avatarIdentity = body.avatarAttachmentId
       ? { avatarAttachmentId: body.avatarAttachmentId, avatarEmoji: null }
       : body.avatarEmoji
@@ -248,7 +224,7 @@ export const registerProjectRoutes = (
     const updatedProject = await prisma.project.update({
       where: { id: project.id },
       data: {
-        ...(storedName !== undefined ? { name: storedName } : {}),
+        ...(body.name !== undefined ? { name: body.name } : {}),
         ...(body.description !== undefined ? { description: body.description || null } : {}),
         ...(body.visibility !== undefined ? { visibility: body.visibility } : {}),
         ...avatarIdentity,

@@ -14,7 +14,7 @@ import {
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 
-/** Shared HTTP relay for the team profile and its legacy project settings doorway. */
+/** HTTP relay for the selected team's profile; project names are Nessie-owned. */
 export const createTeamIdentityRelay = (prisma: PrismaClient, rosterDeps: UoaRosterDeps) => {
   const UOA_SESSION_MESSAGE =
     'This team is managed by UnlikeOtherAI. Sign in with UnlikeOtherAI and select this '
