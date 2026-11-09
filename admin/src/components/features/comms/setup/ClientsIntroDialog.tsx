@@ -47,6 +47,7 @@ export const ClientsIntroDialog = ({ onBack, onStart, open }: {
   const { t } = useTranslation('comms')
   return (
     <Dialog
+      blocking
       description={t('setup.intro.lead')}
       footer={(
         <div className="flex flex-wrap items-center justify-end gap-2">
