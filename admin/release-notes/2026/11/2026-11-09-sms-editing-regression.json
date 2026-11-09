@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Check editing in phone-number forms",
+  "changes": ["Added browser regression checks for clicking and typing in Add number, saving and recovering drafts, selecting documents, and resuming an application. This adds no interface changes."]
+}

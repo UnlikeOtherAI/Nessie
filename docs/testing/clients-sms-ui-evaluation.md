@@ -15,6 +15,14 @@ browser journey covers destination controls against stateful mocks. Provider
 setup remains automatic.
 
 Product decisions and Twilio documentation checked on **8 October 2026**.
+The local `test:e2e:sms-editing` journey enters answers with pointer clicks and
+keyboard typing, rather than direct field filling, so a shared dialog focus
+regression cannot be hidden by programmatic focus. It covers Add number at
+1280 px and 390 px, a failed draft save followed by continued editing, document
+type/file selection, saved-value reload and application resume. `--webkit`
+selects WebKit. It starts and closes its own mock API and Vite server on the
+worktree's configured ports, and never calls a live phone-number provider.
+
 The number detail captures
 pair `number-before-team` with `number-after-team` at 390 px and 1280 px:
 the same sampled UK number, team ownership and viewport size. Separate

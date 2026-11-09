@@ -935,8 +935,6 @@ before writing code here.
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; re-verified 2026-10-15)
 - Finished documents belong in `docs/done/`.
 
-
-
 Exact agent-authored message scheduling and its always-available agent tools
 follow [personal-assistant tools](docs/standards/personal-assistant-tools.md#exact-scheduled-messages-for-every-agent);
 verify with the focused `test:scheduled-messages` Turbo gate.
