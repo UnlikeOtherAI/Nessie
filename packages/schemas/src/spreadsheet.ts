@@ -187,11 +187,12 @@ export const SpreadsheetBatchSummarySchema = z.object({
 export type SpreadsheetBatchSummary = z.infer<typeof SpreadsheetBatchSummarySchema>
 
 // Zod's repeated four-character group exhausts browser regexp limits on large
-// snapshots (and can overflow V8's stack). Check the alphabet/padding with one
-// character repetition and the quartet length separately, preserving the wire
+// snapshots (and can overflow V8's stack). Check padding/length structurally
+// and scan for invalid alphabet characters, preserving the wire
 // format and the original base64 validation issue.
 const Base64Schema = z.string().superRefine((value, context) => {
-  if (value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) {
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0
+  if (value.length % 4 !== 0 || /[^A-Za-z0-9+/]/.test(value.slice(0, value.length - padding))) {
     context.addIssue({ code: 'invalid_string', validation: 'base64' })
   }
 })

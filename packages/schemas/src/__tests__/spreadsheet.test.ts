@@ -39,7 +39,7 @@ describe('spreadsheet binary transport', () => {
   it('refuses malformed length, alphabet and padding with a base64 issue', () => {
     for (const encoded of [
       'A', 'AA', 'AAA', 'A===', '====', 'AA=A', 'AA==AAAA', 'AAAA====',
-      'AAAA\n', 'AAA ', 'AA-_', 'éAAA', 'AAA\0',
+      'AAAA\n', 'AAA\n', 'AA=\n', 'AAA\r', 'AAA\u2028', 'AAA ', 'AA-_', 'éAAA', 'AAA\0',
     ]) {
       const parsed = snapshot.safeParse({ seq: 1, bytes: encoded })
       assert.equal(parsed.success, false, JSON.stringify(encoded))
