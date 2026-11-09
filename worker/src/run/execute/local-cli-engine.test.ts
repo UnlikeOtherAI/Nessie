@@ -32,7 +32,8 @@ test('a CLI attempt carries no output cap, no inference source and no thinking, 
   // The effort reaches the CLI on every turn, a silent one too; one it cannot take is left out.
   assert.equal(identity({ reasoningEffort: 'low' }).reasoningEffort, 'low')
   assert.equal('reasoningEffort' in identity({ reasoningEffort: 'xhigh', thinking: true }), false)
-  assert.equal('sessionId' in request, false, 'Nessie has no §11 session for a run yet; the attempt counts under its run')
+  assert.equal('sessionId' in request, false,
+    'Nessie has no §11 session for a run yet; the attempt counts under its run')
 
   const weights = localInferenceRequestIdentity({ binding: binding(), maxOutputTokens: 4096,
     messages: [{ role: 'user', content: 'Hi' }], runId: randomUUID(), thinking: false, tools: [] })
@@ -80,7 +81,8 @@ test('a withdrawn engine says why, and tells only its owner what to do on the co
     isOwnerViewing, reason: out!.reason, ownerStep: out!.ownerStep, remedy: 'computer' })
   assert.equal(notice(true), 'Codex on Mac mini is signed out. Run `codex` on that computer to sign in, then send '
     + 'your message again.')
-  assert.equal(notice(false), 'Codex on Mac mini is signed out. It works again once its owner makes it available there.')
+  assert.equal(notice(false),
+    'Codex on Mac mini is signed out. It works again once its owner makes it available there.')
 })
 
 test('only a local_cli host with a known engine is a CLI engine', () => {
