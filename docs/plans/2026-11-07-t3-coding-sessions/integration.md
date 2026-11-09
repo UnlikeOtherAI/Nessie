@@ -17,8 +17,11 @@ The acceptance order is:
 1. Finish complete original lifecycle plans and independent current admission
    for every affected target. Shutdown preparation now has a whole-plan writer;
    the positive lifecycle owner and four other actions remain incomplete.
-2. Bind real original settings/filesystem/workspace, provider, MCP, snapshot and
-   text-generation owners in the same graph/memo/scope. Bind original command
+2. Bind real original settings/filesystem/workspace, execution adapters, runtime
+   policy and MCP owners in the same graph/memo/scope. The protected execution
+   projection does not require product status snapshots or text generation;
+   operations that consume those capabilities still require their real owners.
+   Bind original command
    lineage, later post-association input and admitted Codex/Claude history. Empty
    secret plans do not satisfy these hosts. Nonempty plans additionally require
    the live protected reader and verified noninteractive tool behavior.
@@ -34,6 +37,13 @@ Inspection availability, a successful source parse and a positive child cleanup
 are separate facts. None establishes a working session. Historical checkpoints
 below retain their original verification limits; they are not acceptance of the
 complete capability. No new parallel assignments are active for this review.
+
+The current self-review separates the actual original execution adapter from
+full product construction, preserves the original managed runtime ceiling and
+removes the excluded usage-limit status refresh. Startup also no longer requires
+the provisional credential-reference resolver that these adapters never consume.
+This removes unnecessary hosts, without replacing the missing lifecycle or
+effect admission with permissive implementations.
 
 ## Integration baseline
 
