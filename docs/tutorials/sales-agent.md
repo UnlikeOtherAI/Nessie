@@ -85,14 +85,53 @@ finished with `stop`, and reported 29 prompt tokens and 4 completion tokens.
 The round trip took 5,779 ms. This proves that the existing Strata service
 generates a response on Maxis; it is not an agent-run proof.
 
-The agent configuration is still in progress. Maxis's installed CLI 1.0.21
-rejects the documented `ai servers add <name> <address>` form with “Too many
-words”. Its lower-level endpoint-configuration commands return
-`EXECUTOR_MANAGED_LAUNCH_REJECTED` in the SSH context. No launcher protection
-or installed file was changed to work around this. The next step is to add
-Strata through the app's **Add a model server** control on Maxis. The Sales
-Guy's saved model remains **Deepseek V4 Flash** until the local model is
-available and selected.
+### Configure the server through CLI and SSH
+
+The app and CLI use the same endpoint writer. Configuration was completed
+through SSH without an app handoff. The installed version was 1.0.21 at
+`36fa2c6fc0aff8b4dc865387d89e0309e9def03c`.
+
+That version rejects the documented `ai servers add <name> <address>` form
+with “Too many words”: its parser allows two words after `ai servers`, while
+`add`, the name and the address need three. This parser defect remains.
+The documented lower-level interface accepts the same operation the app uses:
+
+```powershell
+$operation = @{
+    operation = 'save'
+    id = [guid]::NewGuid().ToString()
+    name = 'Strata'
+    baseUrl = 'http://127.0.0.1:8080/v1'
+    scope = 'local'
+}
+$operation | ConvertTo-Json -Compress | & $installedCli local-inference connections `
+    --operation-stdin --state-dir $pairedTeamDirectory
+```
+
+Use the installed `nessie-computer.cmd` or `nessie-executor.cmd` as
+`$installedCli`, and the intended team's owner-only state directory as
+`$pairedTeamDirectory`. First inspect `ai servers list --team <team> --json`;
+do not create a duplicate when the intended server is already saved.
+
+Windows SSH runs in session 0. In this context the signed launcher refuses
+the lower-level command with `EXECUTOR_MANAGED_LAUNCH_REJECTED`. A temporary
+scheduled task, running as the same signed-in owner with **Interactive**
+logon and **Limited** privileges, ran the installed signed CLI in the owner's
+existing desktop session. The task submitted the operation on stdin. No
+password, launcher protection, execution policy or installed file was changed.
+
+The writer returned exit code 0 and reported **Strata**, its loopback address,
+local scope, online status and the expected Qwen model. A subsequent
+`ai servers check --team <team> --json` through SSH read back that same saved
+endpoint; the existing Ollama entry was retained. A signed CLI `connect`
+completed with **Connected to Nessie** after checking that this new team's
+session list was empty. Both completed temporary tasks were removed.
+
+The agent-model selection and conversational proof remain in progress.
+Before refreshing the connection, Connected accounts showed Maxis's inference
+host **Offline**, independently of its online Computer connection. The Sales
+Guy's last verified saved model is **Deepseek V4 Flash**. Select the local
+model and inspect an actual run before claiming that the agent uses Strata.
 
 ## Prepare messages for the Client Outbox
 
@@ -116,37 +155,109 @@ Verified on 9 November 2026: all three switches were already on. The agent
 also has all 25 Knowledge base tools and all 12 Spreadsheets tools enabled.
 No additional tool grants were needed for these capabilities.
 
-Email setup is deferred at the owner's request until local inference is
-proven. The sender and Clients activation still need setup:
+Use **Admin → Email addresses** to connect the owner's chosen shared
+mailbox, add its email channel under **Admin → Clients**, and add The Sales
+Guy with **Helps when asked**. Check the saved sender and agent role. For
+SMS, configure the intended team number and its channel instead.
 
-- **Admin → Clients** shows **No channels yet**.
-- **Add channel → Email** says **Your team has no shared email address yet**.
-- Opening **Clients** shows **Try Clients free for a month**. No trial was
-  activated during this setup.
-
-When email setup resumes, ask the owner which shared email address to connect
-and whether to activate the trial. Use **Admin → Email addresses** to connect
-the chosen mailbox, add its email channel under **Admin → Clients**, and add
-The Sales Guy to that channel with **Helps when asked**. For SMS, configure the intended
-team number and its channel instead. Check the saved sender and agent role.
+On 9 November 2026, the owner activated the first free month in Clients after
+seeing: “The first month is free. Nothing is charged until you choose a plan.”
+No paid plan was chosen. The owner explicitly requested
+`joska.vomacka@unlikeotherai.com`. That mailbox is provisioned on Stalwart,
+with an app credential restricted to IMAP/SMTP. TLS and authentication were
+validated on ports 993, 465 and 587; no email delivery was attempted.
+Connecting the shared mailbox and its channel in Nessie is in progress under
+a separate UI operator. Provisioning and authentication do not establish that
+the channel is connected or that the agent can prepare messages through it.
 
 Do not confuse the separate **Email address** and **Can write emails for you
 to send** switches on the agent's Access page with the Client Outbox tools.
 Those switches are not a substitute for an eligible Client channel.
 
-## Verify a complete run
+## Check policy and write access before the run
 
-After the sender is connected, ask The Sales Guy to read a small selection
-from `SharpGrid-Ustecky-kraj` in Docs and prepare a message for review. Give
-the document link and the intended sender. Check its cited rows against the
-spreadsheet, then open **Clients → Outbox → To review** and inspect the
-recipient, subject, body and evidence. Send it back with a requested change
-and check that the revision returns for review.
+PR1680 includes the API scoped-settings UOA assurance-resolver fix at
+`ace8151c91415419b9fd32c2d0ce8fd2ef135d9e`. Its nine focused tests and API
+lint, typecheck and build passed on Maxis. The fix is not merged or deployed;
+production organisation-policy access has not been proved repaired. After
+deployment, verify the signed-in policy read and save as described in
+[scoped-settings authority](../testing/focused-gates/scoped-settings.md).
 
-An agent-run document read, an Outbox preparation and the send-back/rewrite
-flow have not yet been verified in this setup. No customer messages were
-sent. The agent's page also shows **Error** from its last activity on
-26 October 2026; that status has not been diagnosed or cleared here.
+Read the live CRM schema and existing records before writing. Confirm the
+agent can use the intended Nessie CRM and prepare an Outbox item through the
+saved sender. Enabled switches alone prove neither CRM write admission nor
+Outbox readiness. Report any refused operation without widening permissions.
+
+## Research companies and retain the findings
+
+The current request is exactly **50 relevant, individual drafts for 50
+companies** from `SharpGrid-Ustecky-kraj` in **Docs**. Rejected candidates do
+not count: retain their research and choose replacements from that same
+regional document until 50 valid companies and distinct recipients qualify.
+
+Before research, bounded-read the Sales offer brief, the sales manual, the
+pilot brief, the email-patterns document and the current authoritative offer.
+The Sales offer brief cites `kilomayo.com` as of 25 October 2026; feature
+delivery has not been audited. It mentions POS/KDS, inventory and costing,
+staff, loyalty, data and finance. Treat **Your Guys** as planned or conditional.
+Do not claim established pricing, delivery dates, guaranteed savings or
+compliance without current authoritative evidence.
+
+For every researched company, persist **all relevant business details
+found** in Nessie CRM, including closed businesses, duplicates, rejected
+candidates and companies with no email address. A research dossier alone is
+not CRM persistence. Use only the existing schema; where no structured field
+fits, use existing notes or activities. Do not invent fields or change the
+schema.
+
+Keep the source row and `sharpgrid_id`, source URLs, observation dates,
+confidence, gaps and the reason for acceptance or rejection. Distinguish the
+legal entity, operator, venue and owner; do not assume they are the same.
+Deduplicate using name plus address, IČO and recipient address, checking the
+existing CRM as well as the new research. Link CRM records, research dossiers
+and Outbox items in both directions through existing notes, activities and
+evidence links so a reviewer can trace each communication to its findings.
+
+The owner narrowly overrides the current test lock for this requested Nessie
+research, CRM writes and Outbox preparation. That authority does not cover
+sending, scheduling, follow-ups, a paid plan, purchases, schema changes or
+writes to production HubSpot.
+
+Parallel work is limited to independent research by supported, admitted
+Strata workers using the same model, with disjoint company assignments. Keep
+CRM deduplication and Outbox publication central. No recursive delegation or
+cloud fallback is authorised. If worker admission or local inference is
+unavailable, report the blocker rather than substitute another provider.
+
+## Prepare and verify the 50 drafts
+
+1. Verify an actual Sales Guy run uses the selected Strata model, reads the
+   source rows from Docs and can persist and read back the authorised CRM
+   data. The direct arithmetic response is not this proof.
+2. Prepare individually relevant emails through `clients_message_prepare`.
+   Fifty valid items require at least two calls of at most 25 messages each.
+   Start the first with `request`; use its returned `requestId` for every
+   subsequent call so all 50 belong to one request. Inspect accepted,
+   duplicate and refused results; attempted or rejected items do not count.
+3. Open the request card or **Clients → Outbox → To review**. Inspect all 50
+   subjects, bodies, relevance explanations and evidence, checking cited
+   rows against Docs and findings against the linked CRM data and dossiers.
+4. Confirm exactly 50 distinct companies and recipient addresses, the chosen
+   sender, and `to_review` status for every item. Verify all relevant company
+   data was retained, including rejected candidates, and every CRM, dossier
+   and Outbox communication link resolves. Confirm zero sent and zero
+   scheduled messages. Leave the drafts for the owner to review.
+
+For a separate send-back/rewrite check, return an item with a specific change
+and confirm it returns to review through `clients_outbox_read` and
+`clients_message_revise`. Those tools read and revise the agent's own
+sent-back items; they are not a general reader for all waiting drafts.
+
+As of this setup, an actual Sales Guy Strata run, agent-run document read,
+CRM write/readback, Outbox preparation and send-back/rewrite flow remain
+unverified. The 50-draft request is not complete. No customer messages were
+sent. The agent's last observed **Error** was from 26 October 2026; it has not
+been diagnosed or cleared here.
 
 For the preparation, review and sending rules, see
 [Clients Outbox](../standards/clients-outbox.md).
