@@ -447,44 +447,71 @@ hidden `<input type="file" multiple>`; naming is the filename.
 
 ## 7. Move to…
 
-`MoveToDialog.tsx`, `Dialog size="md"` titled "Move {n} {item|items} to…".
-Body: a folder tree of **every root folder the person can write** — My
-Documents, each project, each writable shared folder — each root a top-level
-row (its icon from [browser-ui.md](browser-ui.md) §3) expandable to its
-folders (folders only, `faChevronRight` disclosure, the current folder
-marked "(current)" and disabled, descendants of a moving folder disabled
-with `title="Can't move a folder into itself"`). The item's own root is
-expanded on open. Footer while the picked target is in the same root:
+`MoveToDialog.tsx`, `Dialog size="md"` titled "Move “{title}” to…" for one
+item and "Move {n} items to…" for several. Body: the shared
+`KnowledgeFolderPicker`, drawn the way the Documents menu draws its tree —
+My Documents first under no heading, then **Projects**, **Agents** and
+**Spaces** under their headings, each root with the menu's own picture (home
+mark, project picture, agent avatar, layers mark) and name (a project's name,
+an agent's name without "— Documents"). Only roots the person can write are
+listed. Each root and each folder with folders inside carries a chevron at
+its end that opens and closes it; pressing a row chooses it and opens it,
+never closes it. One root is open at a time, as in the menu, so a root's
+folders are one query. The item's own root is open on arrival, with the
+folders on the way to its current folder open; that folder is marked
+"(current)" and refused, and descendants of a moving folder are refused with
+`title="Can't move a folder into itself"`. Footer while the picked target is
+in the same root:
 "Cancel" · "Move" (primary, enabled when a target differs from the current
 parent), calling `useMovePages`. The moment a target in another root is
-picked the title becomes "Move or copy {n} {item|items}…", the audience and
-sharing lines from [transfer.md](transfer.md) §1 appear above the footer,
-and the footer becomes "Cancel" · "Copy here" · "Move here" (two
+picked the title becomes "Move or copy “{title}”…" (or "{n} items"), the
+audience and sharing lines from [transfer.md](transfer.md) §1 appear above
+the footer, and the footer becomes "Cancel" · "Copy here" · "Move here" (two
 secondaries, no primary), calling `useTransferPages` with the chosen
 operation. A refusal from [transfer.md](transfer.md) §4 replaces the two
-buttons with its sentence and "OK".
+buttons with its sentence and "OK". A chat file's Save to Docs chooses in the
+same picker.
 
 ## 8. Delete
 
 `ConfirmDialog destructive` — the shared confirm; no Finder-specific dialog.
+`delete-confirmation.ts` holds the rule and the words.
 
-- One item: title "Delete “{title}”?", body by kind — folder: "Everything
-  inside it will be deleted too. Uploaded files are removed from storage
-  straight away." · document: "Its versions and comments are
-  removed." · file: "Its {n} {version|versions} are removed from storage
-  straight away." Confirm label "Delete".
-- Multi: "Delete {n} items?", body "Uploaded files inside them are removed
-  from storage straight away." Confirm "Delete {n} items".
+Every delete asks once. It asks a second time when it takes away more than
+the person pointed at: a folder holding two or more items, or two or more
+items selected together. One document or file, an empty folder and a folder
+with a single item ask once. A lone folder is counted by a fresh Get Info
+read (§3), which counts every item inside, including ones the viewer cannot
+see; Confirm waits while it counts, and a count that fails or was cut short
+is treated as a full folder.
+
+- First question, one item: title "Delete “{title}”?", body "Are you sure you
+  want to delete this {file|document|spreadsheet|folder}?" then, by kind —
+  folder: "It is empty." · "It contains {n} {item|items}, which will be
+  deleted too. Uploaded files inside it are removed from storage straight
+  away." · document or spreadsheet: "Its versions and comments are removed." ·
+  file: "Its versions are removed from storage straight away." Confirm
+  "Delete" when this is the only question, "Yes, continue" otherwise.
+- First question, several: "Delete {n} items?", body "Are you sure you want
+  to delete these {n} items? Uploaded files inside them are removed from
+  storage straight away." Confirm "Yes, continue".
+- Second question: "Are you really, really sure?", body "You are deleting
+  everything, for everyone: “{title}” and the {n} items inside it." (or "{n}
+  items and everything inside them") "Nobody will be able to open any of it
+  again, and this cannot be undone." Confirm "Yes, delete everything",
+  disabled for half a second (`ConfirmDialog followUp`) so the press that
+  answered the first question cannot answer this one. Cancel closes both.
 - A shared folder (space) root row: "Delete the shared folder “{name}”?",
   body "Everything in it is deleted for everyone who could see it." Confirm
-  "Delete folder".
+  "Delete folder". Not built yet: the root-row menu still lists the item.
 
 What it does: `DELETE /pages/:id` per item (archive + file purge — the
 existing route; for a folder, of the folder and every live page under it,
 `archivablePageIds` in `@nessie/knowledge`), or `DELETE /spaces/:id`. The word is "Delete" because that
 is what happens to the bytes; there is no Trash to restore from
 (overview → decision 13). A shared item warns one line more: "It is shared
-with {n} {person|people}, who will lose access."
+with {n} {person|people}, who will lose access." A failed multi-item delete
+reopens on the question already answered, offering only the items left.
 
 ## 9. Toasts and small copy
 

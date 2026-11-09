@@ -384,6 +384,7 @@
     "test:e2e:comms-identity-labels": "node e2e/comms/identity-labels.mjs",
     "test:e2e:knowledge-live-directory": "node e2e/knowledge-live-directory/run.mjs",
     "test:e2e:documents-bulk": "node e2e/documents-bulk/run.mjs",
+    "test:e2e:documents-context-menu": "node e2e/documents-context-menu/run.mjs",
     "test:e2e:docs-project-avatars": "node e2e/docs-project-avatars/run.mjs",
     "test:e2e:knowledge-identity": "node e2e/knowledge-identity/run.mjs",
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
