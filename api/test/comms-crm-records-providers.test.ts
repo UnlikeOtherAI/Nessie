@@ -442,3 +442,54 @@ test('DeepCRM stage removal archives only omitted options and keeps category, po
     { id: 'old', label: 'Old', color: 'red', archived: true }, { id: 'new', label: 'New' }])
   assert(!JSON.stringify(written).includes('"icon"'), 'product icon metadata must not enter the provider contract')
 })
+
+test('record recovery uses explicit native state filters, redaction, versions and original ids', async () => {
+  const calls: { tool: string; args: Record<string, unknown> }[] = []
+  let deleted = false
+  let wrongState = false
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool, args) => {
+      calls.push({ tool, args })
+      if (tool === 'crm_schema_get') return ok(schema())
+      const row = { ...record(), deleted_at: deleted ? '2026-11-09T10:00:00Z' : null }
+      if (tool === 'crm_record_get') return ok({ record: row })
+      if (tool === 'crm_records_query') return ok({ records: [{ ...row,
+        ...(wrongState ? { deleted_at: null } : {}) }], next_cursor: null })
+      if (tool === 'crm_record_delete') { deleted = true; return ok({ deleted: true }) }
+      if (tool === 'crm_record_restore') { deleted = false; return ok({ record: { ...row, deleted_at: null } }) }
+      throw new Error(tool)
+    } })
+  await provider.list({ limit: 10 })
+  assert.deepEqual(calls.find(call => call.tool === 'crm_records_query')?.args,
+    { object_type: 'company', record_state: 'active', limit: 10 })
+  assert.deepEqual(await provider.delete('record-1', '4'), { state: 'done' })
+  assert.deepEqual(calls.at(-1)?.args, { id: 'record-1', expected_version: 4 })
+  const removed = await provider.get('record-1', { includeDeleted: true })
+  assert.equal(calls.at(-1)?.args.include_deleted, true)
+  assert.equal(removed.deletedAt, '2026-11-09T10:00:00Z')
+  assert.equal(removed.values.secret, undefined)
+  await provider.list({ limit: 10, recordState: 'deleted', cursor: 'opaque-state-bound-cursor' })
+  assert.equal(calls.at(-1)?.args.record_state, 'deleted')
+  wrongState = true
+  await assert.rejects(provider.list({ limit: 10, recordState: 'deleted' }), /CRM_INVALID_RESPONSE/)
+  assert.deepEqual(await provider.restore('record-1'), { state: 'done' })
+  assert.deepEqual(calls.at(-1)?.args, { id: 'record-1' })
+  await assert.rejects(provider.delete('record-1', 'invalid'), /CRM_RECORD_CHANGED/)
+})
+
+test('delete and restore retain native refusal, relationship restriction, conflict and unknown outcomes', async () => {
+  for (const [native, product] of [['POLICY_DENIED', 'CRM_UNAUTHORIZED'],
+    ['DELETE_RESTRICTED', 'CRM_DELETE_RESTRICTED'], ['RESTORE_CONFLICT', 'CRM_RESTORE_CONFLICT'],
+    ['VERSION_CONFLICT', 'CRM_RECORD_CHANGED']]) {
+    const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+      call: async () => ({ content: [], isError: true, structuredContent: { code: native } }) })
+    await assert.rejects(provider.delete('record-1', '4'), { code: product })
+    await assert.rejects(provider.restore('record-1'), { code: product })
+  }
+  let calls = 0
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async () => { calls++; throw new CustomerProviderError('UNAVAILABLE', 'lost') } })
+  await assert.rejects(provider.delete('record-1', '4'))
+  await assert.rejects(provider.restore('record-1'))
+  assert.equal(calls, 2, 'unknown responses never replay mutations')
+})

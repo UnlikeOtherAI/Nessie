@@ -445,7 +445,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "El elemento superior actual ha cambiado. Recargue y revise la sustitución.",
       "CRM_PARENT_INVALID": "El elemento superior actual ha cambiado. Recargue y revise la sustitución.",
       "CRM_REFERENCE_INVALID": "No se guardó el cambio. Comprueba tus permisos en el CRM e inténtalo de nuevo.",
-      "CRM_RELATION_NOT_FOUND": "El tipo de registro no está disponible o su clave ya existe. Actualice los tipos de registro."
+      "CRM_RELATION_NOT_FOUND": "El tipo de registro no está disponible o su clave ya existe. Actualice los tipos de registro.",
+      "CRM_DELETE_RESTRICTED": "Los registros vinculados impiden la eliminación. Revise las relaciones antes de intentarlo de nuevo.",
+      "CRM_RESTORE_CONFLICT": "El registro o sus enlaces entran en conflicto con los datos actuales del CRM. Resuelva el conflicto antes de restaurar."
     },
     "addValue": "Añadir valor",
     "remove": "Quitar",
@@ -1247,5 +1249,30 @@
     "retrying": "Reintentando",
     "startHelp": "Solo se incluyen los cambios guardados después de iniciar la vigilancia.",
     "noAgents": "No hay agentes disponibles aquí. Elige « Enviarme un mensaje »."
+  },
+  "recordLifecycle": {
+    "show": "Mostrar registros",
+    "active": "Activos",
+    "deleted": "Eliminados",
+    "empty": "No hay registros eliminados.",
+    "delete": "Eliminar",
+    "restore": "Restaurar",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "restoreTitle": "¿Restaurar {{name}}?",
+    "deleteHelp": "El registro desaparece de las vistas activas, pero no se borra definitivamente. Las reglas de relaciones del CRM también pueden eliminar registros vinculados o quitar enlaces. Las notas independientes se conservan. Puede encontrar el registro en Eliminados y restaurarlo si tiene permiso.",
+    "restoreHelp": "El registro y los enlaces recuperables vuelven a las vistas activas. El CRM puede rechazarlo si otro registro usa un valor único o hay un conflicto en una relación.",
+    "deletedHelp": "Este registro está eliminado. Restáurelo para editarlo o usar sus otras acciones.",
+    "openRecord": "Abrir registro",
+    "close": "Cerrar",
+    "unknown": "El resultado es desconocido. Compruebe el registro antes de realizar otra acción. No se volverá a enviar la eliminación ni la restauración.",
+    "pending": "Hay una decisión pendiente en el CRM. Ábrala de nuevo para continuar o compruebe el registro.",
+    "resume": "Revisar acción pendiente",
+    "check": "Comprobar registro",
+    "stillUnknown": "El cambio solicitado aún no es visible. El resultado sigue siendo desconocido. Puede comprobarlo de nuevo; no inicie otra acción.",
+    "readFailed": "No se pudo comprobar el registro. Revise su acceso o conexión e inténtelo de nuevo.",
+    "storageFailed": "No se pudo guardar el estado de recuperación en este navegador. Mantenga esta ventana abierta e inténtelo de nuevo.",
+    "approvalBlocked": "Este cambio requiere otro administrador del CRM con los permisos necesarios. La aprobación no puede completarse desde esta página y no se conservó la información para continuarla. Pida a un administrador autorizado que revise el registro por separado. Comprobar registro solo lee su estado actual.",
+    "approvalPending": "El cambio está bloqueado por una aprobación del CRM. Esta página no puede reanudarla.",
+    "approvalUnchanged": "El registro no ha cambiado. Esta página sigue sin poder reanudar la aprobación del CRM."
   }
 }

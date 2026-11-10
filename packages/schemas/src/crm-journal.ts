@@ -3,6 +3,7 @@ import { CrmWriteScopeSchema } from './comms-crm-records.js'
 
 export const CrmJournalEntrySchema = z.object({
   id: z.string(),
+  objectId: z.string().optional(),
   kind: z.enum(['activity', 'note']),
   activityKind: z.string().nullable(),
   occurredAt: z.string().datetime({ offset: true }),

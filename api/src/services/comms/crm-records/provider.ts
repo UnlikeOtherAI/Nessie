@@ -36,11 +36,13 @@ export type CrmProviderMutation =
     }
 export type CrmRecordProvider = {
   schema(): Promise<CrmProviderSchema>
-  list(input: { query?: string; cursor?: string; limit: number }): Promise<{
+  list(input: { query?: string; cursor?: string; limit: number; recordState?: 'active' | 'deleted' }): Promise<{
     records: CrmRecord[]
     nextCursor: string | null
   }>
-  get(id: string): Promise<CrmRecord>
+  get(id: string, options?: { includeDeleted?: boolean }): Promise<CrmRecord>
+  delete(id: string, version: string): Promise<CrmProviderMutation>
+  restore(id: string): Promise<CrmProviderMutation>
   create(values: Record<string, unknown>, idempotencyKey?: string): Promise<CrmProviderMutation>
   update(id: string, values: Record<string, unknown>, version: string | null): Promise<CrmProviderMutation>
   defineField(field: CrmFieldDefinition): Promise<CrmProviderMutation>

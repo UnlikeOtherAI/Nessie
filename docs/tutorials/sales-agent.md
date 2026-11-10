@@ -261,3 +261,26 @@ been diagnosed or cleared here.
 
 For the preparation, review and sending rules, see
 [Clients Outbox](../standards/clients-outbox.md).
+
+
+## Remove and recover a test CRM record
+
+Keep every created record UUID, including notes. Open that same record in
+**Clients** and choose **Delete** (in **More** on narrow screens). Review the
+soft-deletion warning and any CRM confirmation. A removed person is recoverable
+from **People** → **Deleted**; other directories use **Show records** →
+**Deleted**. Open it and choose **Restore**. This changes DeepCRM's original
+record; Nessie does not keep another CRM copy or erase it.
+
+Notes are separate CRM records. Deleting their person removes the link, not the
+note. Use **Open record** on the Timeline entry to remove a test note separately,
+or retain its UUID and open it in its record directory. A lost response needs
+**Check record**, not another mutation. Closing a native confirmation retains it
+in the current browser tab for review after reload. Native policy approval cannot be resumed from the human record page: its
+continuation is not retained. Ask a different eligible CRM administrator to
+review the record separately. Check record only reads current record state; it
+does not approve anything. Linked-record restrictions and restore conflicts must
+be resolved in the CRM; local role labels do not override them.
+
+This describes the human capability. It does not establish that the live agent
+save/readback or human removal acceptance test has been run.

@@ -67,7 +67,11 @@
       "<strong>Not in your CRM yet</strong> lists people who wrote to you but have no record. Press <strong>Link</strong> to attach them to the right person, or <strong>Create person</strong>.",
       "<strong>Merge suggestions</strong> shows two contacts that look like the same person, with the reason — same phone, same email, same name. Press <strong>Review</strong>, pick which to keep, and <strong>Merge</strong>; <strong>Unmerge</strong> undoes it. <strong>Not the same</strong> dismisses the suggestion.",
       "When a customer mentions a new detail in a message — a new colleague, a phone number — a <strong>Found in this message</strong> block offers to add it. Press <strong>Add</strong>, or dismiss it.",
-      "<strong>Fields</strong>, at the top of People and Businesses, lets a team owner or admin add custom fields such as a membership number or a contract date."
+      "<strong>Fields</strong>, at the top of People and Businesses, lets a team owner or admin add custom fields such as a membership number or a contract date.",
+      "Open a person or business and choose <strong>Delete</strong> from the page actions (under <strong>More</strong> on narrow screens). Confirm to remove it from active views without erasing it. Relationship rules can block deletion or also remove related records and links. Notes are independent records: use <strong>Open record</strong> on a Timeline entry to delete it separately.",
+      "To recover a person, open <strong>People</strong> → <strong>Deleted</strong>. Business and other record directories have <strong>Show records</strong> → <strong>Deleted</strong>. Open the record and choose <strong>Restore</strong>. Reload keeps the selected view. DeepCRM checks your current permission and may refuse a restore that conflicts with current records or links.",
+      "If the CRM asks for confirmation, review it before pressing <strong>Confirm</strong>. Closing keeps the pending action available in this browser tab after reload. If a response is lost, use <strong>Check record</strong>; Nessie reads the original record without repeating the mutation. An unknown result remains unknown until it can be checked.",
+      "A CRM request that needs a different administrator’s approval stays blocked here, including after reload. This page cannot resume that approval because its continuation was not retained. Ask an eligible CRM administrator to review the record separately. <strong>Check record</strong> reads only the current record state; it does not approve the request."
     ]
   },
   "words": {
