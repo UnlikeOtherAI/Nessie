@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Edit and reorder board columns and ticket types",
+  "changes": [
+    "Reorder board columns with three-bar handles using a mouse, touch or keyboard. Each move saves the complete order in one transaction.",
+    "Custom boards no longer ask for a ticket-stage mapping when adding or editing columns. Mapping controls appear only for sources connected to that board.",
+    "Ticket types use the same three-bar drag handles. A pencil Edit action opens the name field with Save and Cancel."
+  ]
+}

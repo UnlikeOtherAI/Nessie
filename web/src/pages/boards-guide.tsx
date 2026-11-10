@@ -32,9 +32,7 @@ export const BoardsGuidePage = () => {
         <GuideFigure copy={figures.newBoard} picture={{ height: 826, src: `${media}/new-board.webp`, width: 1000 }} />
       </GuideSection>
       <GuideSection copy={copy.boardSettings} id="board-settings" level={3} tags={tags} />
-      <GuideSection copy={copy.columns} id="columns" level={3} tags={tags}>
-        <GuideFigure copy={figures.columns} picture={{ height: 826, src: `${media}/board-columns.webp`, width: 1600 }} />
-      </GuideSection>
+      <GuideSection copy={copy.columns} id="columns" level={3} tags={tags} />
       <GuideSection copy={copy.removeBoard} id="archive-move-or-delete-a-board" level={3} tags={tags} />
       <GuideSection copy={copy.views} id="views-and-filters" tags={tags}>
         <GuideFigure copy={figures.list} picture={{ height: 1000, src: `${media}/list-view.webp`, width: 1600 }} />

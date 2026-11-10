@@ -97,8 +97,11 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await typeRow(page, 'Maintenance').waitFor()
       assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/a0000000-0000-4000-8000-000000000004`))?.body, { name: 'Maintenance' })
 
-      // Order is buttons, reachable by keyboard and on a phone.
-      await page.getByRole('button', { name: 'Move Epic up' }).click()
+      // The shared handle supports keyboard ordering as well as touch.
+      await page.getByRole('button', { name: 'Reorder Epic', exact: true }).focus()
+      await page.keyboard.press('Space')
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('Space')
       await page.waitForFunction(() =>
         document.querySelectorAll('ul[aria-label="Types"] > li')[1]?.querySelector('.admin-type-mark')?.getAttribute('aria-label') === 'Epic')
       assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/${TYPE.epic}`))?.body, { position: 1 })
