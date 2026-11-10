@@ -183,6 +183,7 @@ export const runDashboardWidgetRemoveTool = async (
 
 const MoveRows = z.array(z.object({
   widgetIds: z.array(z.string()),
+  widths: z.array(z.number().int()).optional(),
   height: z.number().int().optional(),
 }).strict())
 
@@ -205,7 +206,7 @@ const layoutFromRows = (
 ): DashboardLayout => {
   const rows = MoveRows.safeParse(value)
   if (!rows.success) {
-    throw new Error('rows must be [{ widgetIds: [widgetId, ...], height? }], top to bottom: '
+    throw new Error('rows must be [{ widgetIds: [widgetId, ...], widths?, height? }], top to bottom: '
       + formatZodIssues(rows.error, { emptyPathLabel: 'rows', separator: ' — ' }))
   }
   return layoutDashboardRows(rows.data, readDashboardDesignWidgets(dashboard.widgets))

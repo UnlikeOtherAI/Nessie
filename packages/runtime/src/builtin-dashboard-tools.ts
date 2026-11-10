@@ -270,7 +270,8 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'source\'s declared columns and be the right type — a chart series must be '
       + 'a number. You cannot supply colours, HTML, links or code: pick a "tone" '
       + '(neutral, accent, info, success, warning, danger) and the renderer draws '
-      + 'it so every theme keeps working.',
+      + 'it so every theme keeps working. A tone colours a number card, a gauge and a '
+      + 'chart with one series; several series take a fixed palette.',
     parameters: {
       type: 'object',
       properties: {
@@ -332,7 +333,8 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Arrange the whole dashboard. Send rows, top to bottom, each listing its widgets left to right: '
       + 'rows fill the width and line up, and the smaller breakpoints are derived. Name every widget '
-      + 'once. A row\'s height is in grid rows, h rows being 44h - 12 px (4 is 164 px, 8 is 340 px); '
+      + 'once. A row shares its width equally unless it gives widths, the columns each widget takes of '
+      + '12: a trend beside a breakdown is [8, 4]. A row\'s height is in grid rows, h rows being 44h - 12 px (4 is 164 px, 8 is 340 px); '
       + 'left out, it is the tallest default in the row: stat 4, status 3, gauge 5, timeseries, bar, '
       + 'donut and scatter 8, table 10. Use rects only for exact placement on the 12-column large '
       + 'grid. Send exactly one of rows or rects. A layout that does not fit its widgets is refused '
@@ -348,6 +350,11 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
             type: 'object',
             properties: {
               widgetIds: { type: 'array', items: { type: 'string' }, description: 'Left to right.' },
+              widths: {
+                type: 'array',
+                items: { type: 'integer' },
+                description: 'Columns per widget, left to right, adding up to 12. Leave out for equal shares.',
+              },
               height: { type: 'integer', description: 'Grid rows. Leave out for the default.' },
             },
             required: ['widgetIds'],

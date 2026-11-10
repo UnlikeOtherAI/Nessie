@@ -28,6 +28,8 @@ import { DashboardServiceError } from './services/dashboard-errors.js'
 export type DashboardLayoutRow = {
   /** Left to right. */
   widgetIds: readonly string[]
+  /** Columns each widget takes of the 12, left to right. Omitted: equal shares. */
+  widths?: readonly number[]
   /** Grid rows. Omitted: the tallest default among the row's kinds. */
   height?: number
 }
@@ -84,16 +86,34 @@ const resolveRows = (
   return resolved
 }
 
-/** Equal shares of the 12 columns; the leftmost widgets take what is left over. */
-const largeWidths = (rowWidgets: readonly DashboardLayoutWidget[], rowNumber: number): number[] => {
+/**
+ * The row's own widths when it gives them — a trend beside a breakdown is
+ * 8 and 4 — and otherwise equal shares of the 12 columns, the leftmost widgets
+ * taking what is left over. Either way the row fills the width.
+ */
+const largeWidths = (
+  row: DashboardLayoutRow,
+  rowWidgets: readonly DashboardLayoutWidget[],
+  rowNumber: number,
+): number[] => {
   const columns = DASHBOARD_GRID_COLUMNS.lg
   const share = Math.floor(columns / rowWidgets.length)
   const spare = columns % rowWidgets.length
-  const widths = rowWidgets.map((_, index) => share + (index < spare ? 1 : 0))
+  const given = row.widths
+  if (given && (given.length !== rowWidgets.length || given.some((width) => !Number.isInteger(width))
+    || given.reduce((sum, width) => sum + width, 0) !== columns)) {
+    refuse(`Row ${rowNumber} widths must give a whole number of columns for each of its ${rowWidgets.length} `
+      + `widget${rowWidgets.length === 1 ? '' : 's'} and add up to ${columns}. Leave widths out for equal shares.`)
+  }
+  const widths = given ? [...given] : rowWidgets.map((_, index) => share + (index < spare ? 1 : 0))
 
   rowWidgets.forEach((widget, index) => {
     const size = DASHBOARD_WIDGET_SIZES[widget.kind]
     const width = widths[index]!
+    if (given && (width < size.minW || width > size.maxW)) {
+      refuse(`Row ${rowNumber} gives ${quoteWidgetTitle(widget.title)} ${width} of ${columns} columns; a `
+        + `${widget.kind} widget takes ${size.minW} to ${size.maxW}. Change this row's widths.`)
+    }
     if (width < size.minW) {
       const widest = Math.max(...rowWidgets.map((entry) => DASHBOARD_WIDGET_SIZES[entry.kind].minW))
       refuse(`Row ${rowNumber} has ${rowWidgets.length} widgets, which leaves ${quoteWidgetTitle(widget.title)} `
@@ -173,7 +193,7 @@ export const layoutDashboardRows = (
   const small: Line[] = []
 
   resolveRows(rows, widgets).forEach((rowWidgets, index) => {
-    const widths = largeWidths(rowWidgets, index + 1)
+    const widths = largeWidths(rows[index]!, rowWidgets, index + 1)
     const height = rowHeight(rows[index]!, rowWidgets, index + 1)
     large.push({ height, cells: rowWidgets.map((widget, cell) => ({ widgetId: widget.id, w: widths[cell]! })) })
     medium.push(...mediumLines(rowWidgets, height))

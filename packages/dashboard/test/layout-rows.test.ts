@@ -184,3 +184,24 @@ test('small puts every widget on its own line at 4 columns and keeps the row hei
 test('an empty dashboard has an empty layout', () => {
   assert.deepEqual(layoutDashboardRows([], []), { lg: [], md: [], sm: [] })
 })
+
+test('a row can give its widths, and the smaller grids still pair and stack', () => {
+  const widgets = [widget(1, 'timeseries', 'Crashes per day'), widget(2, 'bar', 'Errors by project')]
+  const layout = valid([{ widgetIds: [id(1), id(2)], widths: [8, 4] }], widgets)
+  assert.deepEqual(layout.lg, [
+    { widgetId: id(1), x: 0, y: 0, w: 8, h: 8 },
+    { widgetId: id(2), x: 8, y: 0, w: 4, h: 8 },
+  ])
+  assert.deepEqual(layout.md.map((rect) => [rect.x, rect.w]), [[0, 4], [4, 4]])
+  assert.deepEqual(layout.sm.map((rect) => [rect.y, rect.w]), [[0, 4], [8, 4]])
+})
+
+test('given widths are refused when they do not fill the row or do not fit a widget', () => {
+  const widgets = [widget(1, 'timeseries', 'Crashes per day'), widget(2, 'bar', 'Errors by project')]
+  const unfilled = 'Row 1 widths must give a whole number of columns for each of its 2 widgets and add up to 12. '
+    + 'Leave widths out for equal shares.'
+  assert.equal(refusal([{ widgetIds: [id(1), id(2)], widths: [8, 3] }], widgets), unfilled)
+  assert.equal(refusal([{ widgetIds: [id(1), id(2)], widths: [12] }], widgets), unfilled)
+  assert.equal(refusal([{ widgetIds: [id(1), id(2)], widths: [9, 3] }], widgets),
+    'Row 1 gives "Errors by project" 3 of 12 columns; a bar widget takes 4 to 12. Change this row\'s widths.')
+})

@@ -139,19 +139,36 @@ test('tables_stacked fires once for three full-width tables', () => {
   'tables_stacked'), [])
 })
 
-test('legend_single_series fires only for one series whose legend is not hidden', () => {
+test('a single series is never told about its legend, because one is never drawn', () => {
   const lg = [rect(1, 0, 0, 6, 8), rect(2, 6, 0, 6, 8)]
-  assert.deepEqual(review([trend(1, 'Revenue trend', 1, 'bottom'), bar(2, 'Revenue by region', 1, 'bottom')], lg), [
-    { rule: 'legend_single_series', widgetId: id(1), message: '"Revenue trend" has one series, which its title '
-      + 'already names. Set presentation.legend to "hidden".' },
-    { rule: 'legend_single_series', widgetId: id(2), message: '"Revenue by region" has one series, which its '
-      + 'title already names. Set presentation.legend to "hidden".' },
-  ])
-  assert.deepEqual(review([trend(1, 'Revenue trend', 1), bar(2, 'Revenue by region', 2, 'bottom')], lg), [])
+  assert.deepEqual(review([trend(1, 'Revenue trend', 1, 'bottom'), bar(2, 'Revenue by region', 1, 'bottom')], lg), [])
 })
 
-test('title_truncated fires past ten characters a column plus two', () => {
-  const fits = 'x'.repeat(32)
+test('sparkline_hidden fires for a number card too short to draw the sparkline it binds', () => {
+  const sparked = (index: number, title: string) => design(index, {
+    kind: 'stat', binding: { value: 'value', spark: 'value' }, presentation: { title },
+  })
+  const lg = [rect(1, 0, 0, 3, 3), rect(2, 3, 0, 3, 4), rect(3, 6, 0, 6, 3)]
+  assert.deepEqual(review([sparked(1, 'Revenue'), sparked(2, 'Orders'), stat(3, 'Customers')], lg), [
+    { rule: 'sparkline_hidden', widgetId: id(1), message: '"Revenue" is 3 grid rows (120 px) tall, and its '
+      + 'sparkline shows from 4 rows. Make the card 4 rows tall.' },
+  ])
+})
+
+test('caption_hidden fires for a caption on a widget too short to show it', () => {
+  const captioned = (index: number, kind: 'stat' | 'table', title: string) => design(index, {
+    kind, presentation: { title, caption: 'All regions, billed and unbilled.' },
+    binding: kind === 'stat' ? { value: 'value' } : { columns: [{ key: 'name', label: 'Name' }] },
+  })
+  const lg = [rect(1, 0, 0, 6, 4), rect(2, 6, 0, 6, 4), rect(3, 0, 4, 12, 6)]
+  assert.deepEqual(review([captioned(1, 'stat', 'Revenue'), stat(2, 'Orders'), captioned(3, 'table', 'Accounts')], lg), [
+    { rule: 'caption_hidden', widgetId: id(1), message: '"Revenue" is 4 grid rows (164 px) tall, and a caption '
+      + 'shows from 6 rows. Move its words into the subtitle or detail, or make the widget taller.' },
+  ])
+})
+
+test('title_truncated fires past six and a half characters a column, and sooner beside an icon', () => {
+  const fits = 'x'.repeat(19)
   const cut = 'Monthly recurring revenue by plan'
   assert.equal(cut.length, 33)
   const lg = [rect(1, 0, 0, 3, 4), rect(2, 3, 0, 3, 4), rect(3, 6, 0, 6, 4)]
@@ -160,6 +177,17 @@ test('title_truncated fires past ten characters a column plus two', () => {
       + '33-character title on 3 columns and will be cut off. Shorten the title; put the period or scope in '
       + 'the subtitle.' },
   ])
+
+  // An icon takes the room of five characters: 19 fit on three columns, 14 beside an icon.
+  const iconed = (index: number, title: string) => design(index, {
+    kind: 'stat', binding: { value: 'value' }, options: { icon: 'server' }, presentation: { title },
+  })
+  const pair = [rect(1, 0, 0, 3, 4), rect(2, 3, 0, 3, 4)]
+  assert.deepEqual(
+    review([iconed(1, 'Releases with errors'), iconed(2, 'Releases')], pair).map((finding) => finding.widgetId),
+    [id(1)],
+  )
+  assert.deepEqual(review([stat(1, 'Releases with err'), stat(2, 'Releases')], pair), [])
 })
 
 test('too_many_series fires above eight', () => {
