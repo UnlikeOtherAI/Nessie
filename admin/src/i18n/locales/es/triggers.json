@@ -1005,6 +1005,7 @@
     "openComputer": "Abrir ordenador"
   },
   "sentry": {
+    "name": "Sentry",
     "source": "Origen del webhook",
     "generic": "Otro servicio",
     "mode": "Enviar a Nessie",
