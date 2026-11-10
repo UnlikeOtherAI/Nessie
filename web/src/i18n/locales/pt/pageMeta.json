@@ -1,0 +1,51 @@
+{
+  "docs": {
+    "sidebar": "Documentação",
+    "sections": {
+      "guides": "Usar o Nessie",
+      "setup": "Configurar e ligar"
+    },
+    "search": {
+      "label": "Pesquisar na documentação",
+      "placeholder": "Pesquisar na documentação",
+      "noResults": "Não há nada na documentação que corresponda a “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {"navLabel":"Departamento de vendas","title":"O seu departamento de vendas, com agentes a tratar do trabalho","summary":"Os agentes preparam listas de potenciais clientes, fazem o primeiro contacto e todos os acompanhamentos. A sua equipa de vendas fala com quem já demonstrou interesse."},
+    "crm": {"navLabel":"CRM e canais de clientes","title":"Um CRM e todos os canais de clientes, partilhados com os seus agentes","summary":"Um CRM para pessoas e agentes, com chat no site, mensagens de texto, Facebook, Instagram, caixas de correio partilhadas, newsletters e redes sociais."},
+    "employees": {"navLabel":"Colaboradores digitais","title":"Colaboradores digitais dentro do seu próprio software","summary":"Um único fragmento de código coloca um agente Nessie dentro da aplicação Web ou do painel de administração que a sua equipa já utiliza."},
+    "browsers": {"navLabel":"Agentes com navegadores","title":"Agentes que usam um navegador como qualquer pessoa","summary":"Inicie sessão numa conta uma vez e os agentes poderão trabalhar em qualquer site usado pela sua empresa, com ou sem integração."},
+    "docs": {"navLabel":"Visão geral","title":"Documentação do Nessie","summary":"Como trabalhar com o Nessie e os seus agentes, configurá-lo e ligá-lo às ferramentas que já utiliza."},
+    "installation": {"navLabel":"Instalação","title":"Instalar o Nessie","summary":"Execute o Nessie na infraestrutura que escolher, desde uma única máquina até à cloud gerida."},
+    "api": {"navLabel":"API","title":"API","summary":"A API HTTP usada por todos os clientes Nessie e como autenticar-se nela."},
+    "connect": {"navLabel":"Ligar o ChatGPT e o Claude","title":"Ligue o ChatGPT, o Claude e outras aplicações de IA","summary":"Adicione o Nessie ao ChatGPT, Claude, Claude Code ou a qualquer cliente MCP e escolha o que pode fazer em seu nome."},
+    "mcp": {"navLabel":"MCP","title":"MCP e ferramentas ligadas","summary":"Ligue o Nessie a servidores MCP e associe um agente externo para que possa trabalhar no Nessie como se fosse você."},
+    "executors": {"navLabel":"Nessie Computer","title":"Nessie Computer","summary":"Dê a um agente um computador real para trabalhar, em Linux, macOS ou Windows."},
+    "executorSetup": {"navLabel":"Instalar o Nessie Computer","title":"Configurar o Nessie Computer","summary":"Instale, associe e administre um computador que trabalha com os agentes Nessie."},
+    "browsersGuide": {"navLabel":"Navegadores","title":"Trabalhar com o navegador de um agente","summary":"Veja o navegador do agente a partir da conversa, mantenha-o numa janela própria e assuma o controlo sempre que precisar."},
+    "docsClients": {"navLabel":"Caixa de entrada Clientes","title":"Responda aos clientes na caixa de entrada Clientes","summary":"Responda, atribua e resolva conversas de clientes de todos os canais, com os seus agentes ao seu lado."},
+    "docsCrm": {"navLabel":"Contactos e CRM","title":"Contactos e CRM","summary":"Adicione e importe contactos, mantenha listas e trabalhe nos registos das pessoas e empresas que atende."},
+    "docsChannels": {"navLabel":"Canais de clientes","title":"Ligue os canais de clientes","summary":"Reúna o chat do site, Facebook, Instagram, email partilhado e mensagens de texto em Clientes e escolha quem responde."},
+    "docsNewsletters": {"navLabel":"Newsletters e formulários","title":"Newsletters, formulários de inscrição e de contacto","summary":"Crie e envie uma newsletter para uma lista de contactos, veja os resultados e recolha inscrições e mensagens no seu site."},
+    "docsOutreach": {"navLabel":"Contacto e caixa de saída","title":"Contacto e caixa de saída","summary":"Envie uma mensagem a uma lista inteira por SMS ou email e reveja as mensagens preparadas pelos agentes antes do envio."},
+    "projectManagement": {"navLabel":"Gestão de projetos","title":"Gestão de projetos com agentes no quadro","summary":"Quadros e tickets onde pessoas e agentes trabalham lado a lado, com cada tarefa visível e cada regra descrita em linguagem simples."},
+    "projectsGuide": {"navLabel":"Projetos","title":"Projetos","summary":"Crie um projeto, escolha quem pode vê-lo e mantenha o trabalho, os documentos e as conversas no mesmo lugar."},
+    "boardsGuide": {"navLabel":"Quadros e tickets","title":"Quadros e tickets","summary":"Organize o trabalho de um projeto em quadros, colunas e tickets e atribua tickets a pessoas ou agentes."},
+    "boardSourcesGuide": {"navLabel":"Fontes ligadas","title":"Ligue o GitHub, Jira, Linear ou Trello","summary":"Traga trabalho do GitHub, Jira, Linear ou Trello para um quadro do projeto e escolha se o Nessie pode alterá-lo."},
+    "dashboardsGuide": {"navLabel":"Painéis","title":"Painéis","summary":"Mostre números atualizados dos serviços ligados e dos tickets de um projeto, descrevendo o que pretende ver."},
+    "agents": {"navLabel":"Agentes de IA","title":"Agentes que trabalham como colegas e respondem perante si","summary":"Descreva um agente numa conversa, dê-lhe apenas o acesso necessário e acompanhe o trabalho mantendo o controlo."},
+    "agentsGuide": {"navLabel":"Agentes","title":"Agentes","summary":"Crie um agente, diga-lhe o que fazer e escolha o que pode utilizar e quem pode trabalhar com ele."},
+    "agentConversations": {"navLabel":"Trabalhar com um agente","title":"Trabalhar com um agente","summary":"Converse com agentes em conversas e canais, oriente ou pare o trabalho e responda ao que perguntarem."},
+    "agentAutomations": {"navLabel":"Acionadores e automatizações","title":"Acionadores e automatizações","summary":"Programe um agente ou ative-o quando chegar um email, mudar um ticket ou for guardado um documento."},
+    "documents": {"navLabel":"Documentos","title":"Documentos","summary":"Organize, escreva, partilhe e reveja documentos e ficheiros com pessoas e agentes a trabalhar em conjunto."},
+    "spreadsheets": {"navLabel":"Folhas de cálculo","title":"Folhas de cálculo","summary":"Crie, importe, edite e exporte folhas de cálculo em que pessoas e agentes trabalham ao mesmo tempo."},
+    "folderSync": {"navLabel":"Sincronizar documentos com o computador","title":"Sincronizar documentos com o computador","summary":"Mantenha uma cópia dos documentos da sua equipa numa pasta do seu computador, sincronizada nos dois sentidos."},
+    "sharedDocuments": {"navLabel":"Documentos partilhados","title":"Documentos partilhados onde os agentes podem trabalhar","summary":"Um espaço para documentos, folhas de cálculo e ficheiros da equipa, onde os agentes leem e escrevem consigo segundo as mesmas regras de acesso."},
+    "development": {"navLabel":"Desenvolvimento de software","title":"Desenvolvimento de software com um agente CTO e os seus próprios computadores","summary":"Um agente cria os tickets e implementa-os nos seus computadores com Claude Code ou Codex; depois, responde a cada sessão de programação em Dev."},
+    "developmentGuide": {"navLabel":"Desenvolvimento","title":"Desenvolvimento","summary":"Configure o agente CTO, envie tickets para os seus computadores e acompanhe e responda às sessões de programação em Dev."},
+    "localAi": {"navLabel":"Os seus próprios modelos de IA","title":"Execute os seus agentes com a IA que já tem","summary":"Use o seu plano Codex ou Claude Code, ou um modelo no seu próprio hardware, para qualquer agente que possua."},
+    "salesAgentGuide": {"navLabel":"Agente de pesquisa de vendas","title":"Configure um agente de pesquisa de vendas","summary":"Dê a um agente a sua lista de empresas, deixe-o pesquisar cada uma e guardar os resultados no CRM, e reveja cada mensagem preparada antes do envio."},
+    "localModelsGuide": {"navLabel":"Modelos de IA nos seus computadores","title":"Modelos de IA nos seus próprios computadores","summary":"Execute um agente com o Codex ou o Claude Code no seu próprio plano, ou com um modelo alojado no Ollama ou noutro servidor compatível com OpenAI."}
+  }
+}
