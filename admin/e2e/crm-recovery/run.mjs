@@ -77,7 +77,7 @@ try {
     await page.getByRole('link', { name: /Harbour Workshop/ }).first().click()
     await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
     await take('business-detail')
-    if (!before) {
+    if (!before && !captureOnly) {
       await page.goto(`${adminUrl}/comms/businesses`)
       await headerAction(page, 'Add business')
       await page.getByRole('dialog').getByLabel(/^Name/).fill('Recovery workshop')
