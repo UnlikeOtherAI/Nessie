@@ -1187,8 +1187,8 @@ importers:
         specifier: workspace:*
         version: link:../schemas
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1661,8 +1661,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
       '@sentry/node':
         specifier: 11.11.0
         version: 11.11.0(rollup@4.60.1)
@@ -4834,8 +4834,8 @@ packages:
       react-redux:
         optional: true
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning':
-    resolution: {commit: f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning':
+    resolution: {commit: ad037a89a4f0d0d6511ce9e75d2db732606baa3f, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
     version: 0.1.0
 
   '@rolldown/pluginutils@1.0.0-rc.3':
@@ -14588,7 +14588,7 @@ snapshots:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning':
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning':
     dependencies:
       zod: 4.6.5
 

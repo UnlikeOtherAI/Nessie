@@ -14,7 +14,7 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance.test.ts",
+    "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance.test.ts test/remember-connection.test.ts",
     "test:memory-outcomes": "node --test --test-concurrency=1 --import tsx test/recalls.test.ts test/consolidate.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
@@ -22,7 +22,7 @@
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
     "pg": "^8.16.3"
   },
   "devDependencies": {

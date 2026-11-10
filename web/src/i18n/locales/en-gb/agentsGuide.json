@@ -193,7 +193,7 @@
       "Choose a memory to see where it was learned. <strong>Correct</strong> saves your correction as a draft, and the version in use stays in use until then. <strong>Forget</strong> removes it for everyone it was kept for.",
       "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them."
     ],
-    "note": "You only see memories learned in places you can open. Memories need the memory service, which an organisation owner connects.",
+    "note": "You only see memories learned in places you can open.",
     "figureAlt": "An agent’s Memories tab, with a memory open beside the list",
     "figureCaption": "Memories: read, correct or forget what the agent learned."
   },

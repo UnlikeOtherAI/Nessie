@@ -1,3 +1,4 @@
+import { sentryTriagePrompt } from './sentry-triage-scope.js'
 import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
 import { authorizeContextSources } from './context-source-authority.js'
@@ -136,7 +137,7 @@ export const prepareRunExecution = async (
     organizationId: context.channel.organizationId,
     runId: context.run.id,
     threadId: context.run.threadId,
-    ...(context.emailTriggerReply ? { withholdConversation: true } : {}),
+    ...(context.emailTriggerReply || context.sentryTriageScope ? { withholdConversation: true } : {}),
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)
       ? { addedRestriction: (scopes) => addedReplyRestriction(context, scopes) }
@@ -148,6 +149,10 @@ export const prepareRunExecution = async (
   // Every kickoff is built from the ticket: the run has read its project, so
   // what it writes outside that project's audience carries the project's basis.
   if (ticketWork) context.consumedSources.add({ scopeId: ticketWork.projectId, scopeType: 'project' })
+
+  if (context.sentryTriageScope) context.consumedSources.add({
+    scopeType: 'project', scopeId: context.sentryTriageScope.projectId,
+  })
 
   // A run lent a project write recalls only what every project reader already
   // has, so recalled material cannot shut its own ticket writes — and so does a
@@ -173,7 +178,7 @@ export const prepareRunExecution = async (
   const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
   const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
     && !context.run.delegationInvocationId
-    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
+    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply && !context.sentryTriageScope
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
@@ -315,7 +320,7 @@ export const prepareRunExecution = async (
     liveRequester,
     executorToolset,
     initialMessages: measured(buildModelPrompt(conversation, context, context.emailTriggerReply
-      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt,
+      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt,
     memorySection.text, {
       interactive: payload.interactive,
       explicitGoalIntent,

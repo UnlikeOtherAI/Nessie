@@ -63,3 +63,24 @@ keyboard focus, unsafe and missing destinations, opening the correct source,
 no referrer/opener and preservation of the dashboard. Sentry is a controlled
 page in this fixture; production Sentry delivery is separate proof.
 `NESSIE_TABLE_LINKS_PHASE=before` captures the same unlinked table on the base.
+
+## Widget visuals
+
+Run `pnpm --filter @nessie/admin test:e2e:dashboard-visuals` locally and
+headless with `NESSIE_DASHBOARD_VISUALS_DIR` set to an absolute directory
+outside the checkout. It draws three dashboards from
+`admin/e2e/dashboard-designer/visual-designs.mjs` on the real dashboard page:
+`asBuilt` (number cards and a trend at their minimum sizes, stacked full-width
+tables — the arrangement an author with no guidance produces), `designed` (the
+same data laid out by rows with sparklines, a column trend, ranked bars, and
+badge and bar table cells) and `showcase` (every widget kind and every state).
+Each is drawn at 1440 and 390 px in the Nessie, Sandstone and Midnight themes.
+
+Every case asserts that each widget is drawn inside the page, shows its title,
+shows its whole number, and gives a chart a plot at least 96 px tall, then
+writes one full-height picture. The assertions catch a clipped number or a
+squashed plot; legibility, alignment and colour still need a person to look at
+the pictures. `NESSIE_DASHBOARD_VISUAL_CASES` takes a comma-separated list of
+name fragments (`designed`, `midnight-390`) to run a subset, and
+`NESSIE_DASHBOARD_VISUALS_BASELINE=1` skips the assertions to capture a
+revision that predates them. The data is fixture data; no source is contacted.

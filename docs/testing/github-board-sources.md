@@ -1,5 +1,26 @@
 # GitHub board sources
 
+## Conversational issue triage
+
+Export an isolated, migrated `DATABASE_URL`, `TZ=UTC` and the hosted test key ring.
+Run `pnpm exec turbo run test:issue-triage --filter=@nessie/worker
+--filter=@nessie/team-admin --filter=@nessie/schemas --filter=@nessie/api
+--concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
+missing grants, a second responder, durable dispatch, backlog exclusion,
+duplicate deliveries, source removal, migration contracts and confined tools.
+The gate also covers source removal without a webhook and preserves the separate
+Create projects grant while admitting an agent's own trigger tools in direct chat.
+Run `test:ticket-source-work` for team-admin and the GitHub adapter's ordinary
+tests for provider labels, comments and closure.
+
+UI checks stay local: `pnpm --filter @nessie/admin test:e2e:agent-triggers
+--issue-triage-only` uses the existing real editor/detail fixture at desktop
+and phone widths. It covers no connected repository, a configured source,
+the saved config sent to the server, and its repository name on the detail page.
+The live acceptance follows a normal conversation with CTO or Agent Designer,
+reads the saved rule, creates controlled GitHub issues and checks labels,
+Nessie priority, duplicate comments/closure, and no work on imported backlog.
+
 Run `pnpm exec turbo run test lint typecheck --filter=@nessie/board-source-github
 --concurrency=2` on Maxis, with `DATABASE_URL` exported as required by the testing
 standard. These adapter tests do not access PostgreSQL. No native build or

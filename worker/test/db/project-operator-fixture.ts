@@ -209,7 +209,7 @@ export const operatorContext = async (
   })
   const channelRow = await prisma.channel.findUniqueOrThrow({
     where: { id: channelId },
-    select: { projectId: true, systemChannelType: true },
+    select: { projectId: true, systemChannelType: true, dmKey: true },
   })
   const sourceActor: AuthorizedActionContext = {
       actionContext: {
@@ -235,6 +235,7 @@ export const operatorContext = async (
       id: channelId,
       organizationId: s.organizationId,
       projectId: channelRow.projectId,
+      dmKey: channelRow.dmKey,
       systemChannelType: channelRow.systemChannelType,
     },
     consumedSources: createConsumedSourceSink(),
