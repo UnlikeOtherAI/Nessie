@@ -117,8 +117,9 @@ const COMPLETION_QUESTION = choice(
   'The agent proposes to end its turn with proposed_answer. Has it finished what the latest '
   + 'request asked of it?',
   {
-    complete: 'Yes. The answer gives the result, reports work that was actually done, asks a question '
-      + 'the agent genuinely needs answered, or names a blocker only the person or an outside event can clear.',
+    complete: 'Yes. The answer gives the result, however briefly, for work that was actually done, asks a question '
+      + 'the agent genuinely needs answered, or names a blocker only the person or an outside event can clear. '
+      + 'It need not list steps, evidence or identifiers: work_this_turn shows whether the work was done.',
     unfinished: 'No. The answer only promises, plans or announces work that was not done, says what it '
       + 'will do next, or a tool result leaves an authorized step undone or failed without saying so. '
       + 'Also unfinished: it refuses to provide the requested answer at the resolved location solely '

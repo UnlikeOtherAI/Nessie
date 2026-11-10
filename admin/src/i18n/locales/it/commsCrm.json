@@ -782,7 +782,29 @@
     "noLocations": "Ancora nessuna sede. Una sede è un luogo di un’azienda: un negozio, un ufficio, uno stabilimento. Aggiungila dalla pagina dell’azienda.",
     "noMatch": "Nessuna scheda corrisponde.",
     "moreFieldsCount": "Altri campi ({{count}})",
-    "addLocation": "Aggiungi sede"
+    "addLocation": "Aggiungi sede",
+    "anyRecordType": "Qualsiasi tipo di record",
+    "unknownRecordType": "Tipo di record sconosciuto",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Scegli quali record visualizzare o collegare a {{name}}.",
+    "missingRelationshipType": "Nessie non sa quale tipo di record collega questa relazione, quindi non puoi aggiungere un collegamento qui. I collegamenti esistenti restano visibili sotto.",
+    "noMatchingRelationships": "Nessun record ancora collegato tramite questa relazione.",
+    "chooseRelatedRecord": "Scegli da {{object}}",
+    "linkPreview": "Verrà creato questo collegamento: {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Il tuo CRM ha più relazioni chiamate «{{relationship}}». Mantengono collegamenti separati. Controlla i record collegati sotto prima di aggiungerne uno. Se non sai quale relazione usare, chiedi all’amministratore del CRM.",
+    "relationshipCardinality": {
+      "one_to_one": "Un record di origine verso un record di destinazione",
+      "one_to_many": "Un record di origine verso più record di destinazione",
+      "many_to_one": "Più record di origine verso un record di destinazione",
+      "many_to_many": "Più record di origine verso più record di destinazione"
+    },
+    "indistinguishableRecordTypes": "Alcuni tipi in questo elenco hanno lo stesso nome. Se non sai quale scegliere, chiedi all’amministratore del CRM.",
+    "changeRecord": "Cambia",
+    "currentRecord": "{{name}} (questo record)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "Questa relazione può collegare più tipi di record. Scegli prima il tipo.",
+    "searchRecordType": "Cerca in {{object}}",
+    "unlinkHelp": "Scollega rimuove il collegamento. Il record viene conservato."
   },
   "fieldNames": {
     "domains": "Domini del sito web",

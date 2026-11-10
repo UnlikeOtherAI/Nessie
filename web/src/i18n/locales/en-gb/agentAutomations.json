@@ -81,5 +81,18 @@
       "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>.",
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
+  },
+  "sentry": {
+    "title": "Turn Sentry issues into bug tickets",
+    "steps": [
+      "Create three epics on your project board for the areas you monitor, such as Bugs - Admin, Bugs - API and Bugs - Apps. Create an agent for triage and choose its model.",
+      "Open the agent’s page → <strong>Schedule</strong> → <strong>New trigger</strong>. Choose <strong>Webhook</strong>, then <strong>Sentry</strong> under <strong>Webhook source</strong>.",
+      "Choose the <strong>Nessie project</strong>, <strong>Board</strong> and Bug <strong>Ticket type</strong>. Under <strong>Route Sentry projects to epics</strong>, enter each Sentry project slug and choose its epic.",
+      "Keep <strong>New and regressed issues</strong> to limit traffic. <strong>Every error event</strong> requires Sentry Business or Enterprise and an error webhook subscription.",
+      "In Sentry, create an internal integration. Paste its client secret into <strong>Sentry client secret</strong>, then press <strong>Create trigger</strong>. Copy the resulting <strong>Webhook URL</strong> into Sentry and subscribe to issue webhooks.",
+      "In Nessie <strong>Apps</strong>, connect Sentry to the project and let the agent use its read tools. Tell the agent to investigate the existing ticket and update it with findings."
+    ],
+    "limits": "Each Sentry issue gets one ticket and initial analysis. Repeat events update its receipt without another model run; regressions allow one follow-up per issue per UTC day. Human changes to the ticket stay in place. Many distinct issues can still cause many analyses, so use your agent and team spending controls where needed.",
+    "recovery": "Check delivery history on the trigger if a ticket does not appear. Restore access or repair its destination and the saved delivery can retry. Test from Sentry; Run now is unavailable. To rotate the secret, paste the replacement and press Save client secret. The saved secret is never shown again."
   }
 }

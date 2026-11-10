@@ -6,6 +6,7 @@ import {
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
+  readSentryWebhookSettings,
   parseAgentId,
   parseChannelId,
   parseOrganizationId,
@@ -95,6 +96,9 @@ export const dispatchAgentTrigger = async (
   // work starts when a person moves a ticket, in that ticket's own thread, as
   // a `ticket.work` run. A hand fire would be an ordinary run in the channel's
   // General thread acting as whoever fired it (docs/standards/ticket-work.md).
+  if (trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config)) {
+    return { kind: 'rejected', reason: 'sentry_webhook_not_fireable' }
+  }
   if (trigger.type === 'ticket_changed') {
     return { kind: 'rejected', reason: 'ticket_trigger_not_fireable' }
   }

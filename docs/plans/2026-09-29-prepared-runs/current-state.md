@@ -60,6 +60,11 @@ source facts, without independently querying production.
 | Context arithmetic | Nessie's `context-window.ts` still exists; actual configured local windows enter its plan | Do not claim the September upstream arithmetic migration or 0.75/0.5 thresholds shipped |
 | Cache key | The current helper hashes model, sorted tool names and first-message content | Equal names/keys do not prove equal schemas, serialized prefixes or backend cache reuse |
 
+> **2026-11-10:** the lazy catalogue's schema allowance is now 64,000 bytes and
+> 16,000 estimated tokens, capped at a quarter of the model's context window and
+> never below 6,000 tokens; see the dated note in
+> [tool-preloading.md](tool-preloading.md#budget-and-release).
+
 Source anchors: `packages/runtime/src/tool-catalog.ts`,
 `worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/local-program-catalog.ts`,
 `worker/src/run/execute/agent-loop.ts`, `worker/src/run/execute/product-awareness.ts`,

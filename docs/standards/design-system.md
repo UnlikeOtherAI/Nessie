@@ -781,8 +781,10 @@ rules.
 
 - **Options most people never change fold away in place.**
   `components/shared/Disclosure.tsx` is the one fold — a native `<details>`
-  row with the shared chevron — used inside a group for "More options". It
-  never hides something a person must fill in, and it is not a second page.
+  row with the shared chevron — used inside a group for "More options", and
+  for supporting reading a person may already know, such as the Outbox's
+  reasoning under a message. It never hides something a person must fill in,
+  and it is not a second page.
 
 ### List pagination and scroll ownership
 
