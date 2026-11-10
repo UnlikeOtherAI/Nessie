@@ -5,7 +5,8 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
-import type { AgentTriggerType, UoaSessionIdentity } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, readSentryWebhookSettings,
+  type AgentTriggerType, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type TriggerExecutionOrigin = {
   organizationId: string
@@ -95,6 +96,7 @@ export const resolveTriggerExecutionOrigin = (input: {
   triggerType: AgentTriggerType
 }): TriggerExecutionOrigin => {
   const config = isJsonRecord(input.config) ? input.config : null
+  const sentry = input.triggerType === 'webhook' ? readSentryWebhookSettings(config) : null
   const hasCreatedByUserId =
     config !== null && Object.hasOwn(config, 'createdByUserId')
   const hasLaunchOrigin =
@@ -130,7 +132,8 @@ export const resolveTriggerExecutionOrigin = (input: {
 
     return {
       organizationId: launchOrigin.organizationId,
-      ...(launchOrigin.projectId ? { projectId: launchOrigin.projectId } : {}),
+      ...(sentry?.projectId || launchOrigin.projectId
+        ? { projectId: sentry?.projectId ?? launchOrigin.projectId } : {}),
       teamId: launchOrigin.teamId,
       // Replayed onto the run's actor context so the Ledger signer can verify
       // it against the product account link exactly as it verifies a live
@@ -141,6 +144,18 @@ export const resolveTriggerExecutionOrigin = (input: {
         : {}),
       userId: launchOrigin.userId,
     }
+  }
+
+  if (sentry) {
+    const original = HumanAuthorizationOriginSchema.safeParse(config?.authorizerOrigin)
+    if (!original.success || original.data.organizationId !== input.channelOrganizationId
+      || input.agent.organizationId !== null && original.data.organizationId !== input.agent.organizationId) {
+      throw new TriggerLaunchOriginError('launch_origin_invalid', 'its original authorizer no longer matches its target')
+    }
+    return { organizationId: original.data.organizationId, userId: original.data.userId,
+      teamId: original.data.teamId, uoaIdentity: original.data.uoaIdentity,
+      ...(sentry?.projectId || original.data.projectId
+        ? { projectId: sentry?.projectId ?? original.data.projectId } : {}) }
   }
 
   const trustedAutonomousSchedule =
