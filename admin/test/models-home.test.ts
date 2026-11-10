@@ -115,8 +115,9 @@ test('an organisation chooses among all three places, and one with no model cann
   assert.deepEqual(options.map((option) => [option.value, option.disabled]),
     [['eu', false], ['eu_us', true], ['global', false]])
   assert.equal(options[0]?.label, 'residency.eu.name')
-  assert.equal(options[0]?.description, 'residency.eu.description People get: Ministral 3 8B, Mistral Small 4.')
-  assert.equal(options[1]?.description, 'residency.eu_us.description Not set up on this Nessie yet.')
+  assert.equal(options[0]?.description, 'residency.eu.description Models: Ministral 3 8B, Mistral Small 4.')
+  assert.equal(options[1]?.description,
+    'residency.eu_us.description No model is set up for this on this Nessie. Ask whoever runs it.')
   // An organisation that has chosen nothing may use every host.
   assert.equal(residencyChoiceOf(organisation()), 'global')
   assert.equal(residencyChoiceOf(organisation({ effective: 'eu', own: { locked: true, value: 'eu' } })), 'eu')

@@ -81,6 +81,8 @@ export const TierPlanCatalogue = ({
           {/* While the table is narrow the folded columns read here, each on its own line under the name. */}
           <div className="mt-0.5 grid justify-items-start gap-0.5 text-xs text-[color:var(--tx3)] @3xl:hidden">
             <span>{model.providerDisplayName} · {hostedIn(model)}</span>
+            {/* Folded, the column heading is gone, so the list says what it is. */}
+            {model.uses.length > 0 ? <span className="mt-1 font-medium">{t('catalogue.usedBy')}</span> : null}
             {usedBy(model)}
           </div>
           <ModelPriceSummary row={model} />

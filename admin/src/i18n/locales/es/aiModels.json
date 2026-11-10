@@ -1,7 +1,7 @@
 {
   "scopeLabel": "Modelos de IA de quién",
   "intro": {
-    "organisation": "Elige dónde pueden funcionar los modelos de IA de tu organización. Los modelos los elige quien gestiona este Nessie.",
+    "organisation": "Elige dónde pueden funcionar los modelos de IA de tu organización.",
     "team": "Elige dónde pueden funcionar los modelos de IA que usa el equipo {{team}}."
   },
   "rows": {
@@ -14,7 +14,7 @@
       "onEveryone": "Activado para todos",
       "onTeam": "Activado para {{team}}",
       "lockedAbove": "Bloqueado por la organización",
-      "lock": "Bloquear para todos los equipos",
+      "lock": "Bloquear la IA en los ordenadores propios para todos los equipos",
       "turnOn": "Permitir la IA en los ordenadores propios",
       "turnOff": "Impedir la IA en los ordenadores propios",
       "checking": "Comprobando quién puede ajustarlo…",
@@ -77,13 +77,13 @@
       "runsOn": "Funciona con",
       "runsOnMeaning": "el modelo que responde aquí por un nivel.",
       "ownModel": "Modelo propio de una persona",
-      "ownModelMeaning": "un modelo en el ordenador de alguien, o un plan en el que esa persona inició sesión allí. La organización ni lo elige ni lo paga."
+      "ownModelMeaning": "un modelo en el ordenador de alguien, o un plan de IA que esa persona paga por su cuenta. La organización ni lo elige ni lo paga."
     },
     "plan": {
       "words": "Qué significan las palabras",
       "testMeaning": "envía al modelo un breve «Hola» y muestra su respuesta. Gasta unos pocos créditos.",
       "what": "Qué es un nivel",
-      "whatText": "Para un agente se elige un nivel, nunca un modelo. Cada nivel es un modelo y el esfuerzo con el que funciona. Un mismo modelo puede servir a varios niveles con esfuerzos distintos. Un nivel sin modelo no se ofrece; un agente que ya está en él usa el nivel inferior más cercano.",
+      "whatText": "Para un agente se elige un nivel, nunca un modelo. Cada nivel es un modelo y el esfuerzo con el que funciona. Un mismo modelo puede servir a varios niveles con esfuerzos distintos. Un nivel sin modelo no se ofrece, y un agente que ya está en él funciona con el nivel inferior más cercano que tenga uno. Donde ningún nivel tiene modelo, los agentes funcionan con el modelo predeterminado de este Nessie si está alojado donde ese lugar lo permite.",
       "residency": "Dónde funcionan los modelos",
       "residencyText": "Una organización elige Solo Europa, Europa y Estados Unidos o En cualquier lugar, y sus agentes usan los niveles de esa pestaña. Una pestaña solo muestra los modelos alojados donde lo permite. Un modelo cuya región Nessie no conoce solo sirve para En cualquier lugar.",
       "effort": "Esfuerzo",
@@ -204,7 +204,7 @@
       "ratePlaceholder": "Por ejemplo, 1300",
       "rateInvalid": "Introduce un número entero entre 1 y 1.000.000, o déjalo en blanco.",
       "title": "Qué se consigue con los créditos",
-      "intro": "Cada nivel muestra qué se consigue en él con una cantidad de créditos, calculado con los precios actuales de los modelos. Estos dos números se aplican a todos los niveles."
+      "intro": "Cada nivel muestra qué se consigue en él con una cantidad de créditos, calculado con los precios actuales de los modelos."
     },
     "previewNow": "Lo que se muestra ahora: {{estimate}}",
     "previewAfterSave": "La estimación aparecerá una vez guardado.",
@@ -216,10 +216,10 @@
     "catalogueUnavailable": "No se pudo leer el catálogo de modelos, así que ahora mismo no se pueden elegir modelos.",
     "removeTier": "Dejar de ofrecer {{name}}",
     "title": "Modelos y niveles",
-    "intro": "Elige el modelo que hay detrás de cada uno de los seis niveles entre los que se elige, y con cuánto esfuerzo piensa. Cada lugar donde pueden funcionar los modelos tiene su propio conjunto. Un cambio se aplica desde la próxima ejecución de un agente.",
+    "intro": "Elige el modelo que hay detrás de cada uno de los seis niveles entre los que se elige, y con cuánto esfuerzo piensa. Cada lugar donde pueden funcionar los modelos tiene sus propios niveles. Un cambio se aplica desde la próxima ejecución de cada agente.",
     "tabsLabel": "Dónde funcionan los modelos",
-    "builtIn": "Estos son los modelos iniciales de Nessie. No se guarda nada hasta que cambies algo.",
-    "emptyRunsOnDefault": "Aquí no hay ningún nivel definido, así que los agentes funcionan con el modelo predeterminado de este Nessie, {{model}}.",
+    "builtIn": "Estos son los modelos iniciales de Nessie. Se guardan con tu primer cambio.",
+    "emptyRunsOnDefault": "Aquí no hay ningún nivel definido. Los agentes funcionan con el modelo predeterminado de este Nessie, {{model}}.",
     "emptyUnavailable": "Aquí no hay ningún nivel definido, así que las organizaciones no pueden elegir {{residency}}.",
     "columns": {
       "tier": "Nivel",
@@ -239,7 +239,8 @@
     "modelUnavailable": "{{model}} ya no está en la lista de modelos, así que no se ofrece {{name}}. Elige otro modelo o quítalo.",
     "saveFailed": "No se pudieron guardar los modelos. No se cambió nada.",
     "loading": "Cargando los modelos…",
-    "loadFailed": "No se pudieron cargar los modelos."
+    "loadFailed": "No se pudieron cargar los modelos.",
+    "catalogueStillWorks": "Los niveles ya guardados siguen funcionando."
   },
   "residency": {
     "title": "Dónde funcionan los modelos",
@@ -247,25 +248,27 @@
       "organisation": "Los agentes que usan los modelos de la organización solo emplean modelos alojados en el lugar que elijas. Un equipo puede elegir un lugar más restringido, nunca más amplio.",
       "team": "{{team}} puede elegir un lugar más restringido que la organización, nunca más amplio."
     },
-    "models": "Las personas obtienen: {{models}}.",
-    "unavailable": "Todavía no está configurado en este Nessie.",
+    "models": "Modelos: {{models}}.",
+    "unavailable": "En este Nessie no hay ningún modelo configurado para esta opción. Pregunta a quien lo gestiona.",
     "sameAsOrganisation": "Igual que la organización ({{residency}})",
     "lockedByOrganisation": "La organización ha fijado {{residency}} para todos los equipos.",
     "nothingNarrower": "La organización permite {{residency}}, que ya es la opción más restringida.",
-    "lock": "Todos los equipos usan esta opción",
-    "lockDetail": "De lo contrario, un propietario o administrador puede elegir un lugar más restringido para un equipo.",
+    "lock": "Bloquear dónde funcionan los modelos para todos los equipos",
+    "lockDetail": "Si está desactivado, un propietario o administrador puede elegir un lugar más restringido para un equipo.",
     "saved": "Se ha guardado dónde funcionan los modelos.",
     "saveFailed": "No se pudo guardar dónde funcionan los modelos. No se cambió nada.",
     "loadFailed": "No se pudo cargar dónde funcionan los modelos.",
     "confirmTitle": "¿Usar {{residency}}?",
     "confirmBodyOrganisation": "Desde su próxima ejecución, cada agente que usa los modelos de la organización emplea los modelos de esta opción. Los equipos que eligieron un lugar más restringido conservan su elección. Los agentes que usan el modelo propio de una persona no se ven afectados.",
     "confirmBodyTeam": "Desde su próxima ejecución, cada agente del equipo {{team}} que usa los modelos de la organización emplea los modelos de esta opción. Los agentes que usan el modelo propio de una persona no se ven afectados.",
-    "confirm": "Cambiar"
+    "confirm": "Cambiar",
+    "notChosen": "Todavía no se ha elegido nada, así que se aplica {{residency}}."
   },
   "levels": {
     "title": "Niveles entre los que se elige",
-    "intro": "Con {{residency}}, cada nivel funciona con el modelo indicado. Se elige un nivel al configurar un agente.",
-    "none": "Este Nessie todavía no tiene un modelo para esta opción, así que aquí los agentes no pueden funcionar con los modelos de la organización. Elige otro lugar o pregunta a quien gestiona este Nessie."
+    "intro": "Con qué funciona cada nivel con {{residency}}. Se elige un nivel al configurar un agente.",
+    "none": "Este Nessie todavía no tiene un modelo para esta opción, así que aquí los agentes no pueden funcionar con los modelos de la organización. Elige otro lugar o pregunta a quien gestiona este Nessie.",
+    "notOffered": "No se ofrece aquí."
   },
   "catalogue": {
     "title": "Todos los modelos",

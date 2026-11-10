@@ -109,9 +109,11 @@ const tierPreview = (
   language: string,
 ): string | null => {
   if (!draft.pair) return null
+  const stored = settings.value.ladders[residency].find((assignment) => assignment.tier === tier)
+  if (!stored || !samePair(stored, draft.pair) || stored.effort !== draft.effort) return t('plan.previewAfterSave')
+  // A saved model the list no longer has is offered to nobody: its own row says so.
   const saved = settings.preview[residency].find((offer) => offer.tier === tier)
-  if (!saved || !samePair(saved, draft.pair) || saved.effort !== draft.effort) return t('plan.previewAfterSave')
-  if (settings.value.creditsPerUsd === null) return null
+  if (!saved || settings.value.creditsPerUsd === null) return null
   const line = estimateLine(saved.estimate, settings.value.referenceCredits, setupT, language)
   return line ? t('plan.previewNow', { estimate: line }) : t('plan.previewNoPrice')
 }
@@ -186,7 +188,6 @@ export const TierPlanScreen = ({
             idPrefix="tier-plan"
             items={[
               ...MODEL_RESIDENCIES.map((entry) => ({
-                count: counts[entry],
                 label: residencyName(entry, tiersT),
                 testId: `tier-plan-tab-${entry}`,
                 value: entry as TierPlanTab,
@@ -208,7 +209,8 @@ export const TierPlanScreen = ({
               {settings.saved ? null : <Notice size="sm" tone="neutral">{t('plan.builtIn')}</Notice>}
               {settings.choices === null ? (
                 <Notice size="sm" tone="warning">
-                  {settings.catalogueError?.message ?? t('plan.catalogueUnavailable')}
+                  {[t('plan.catalogueUnavailable'), t('plan.catalogueStillWorks'), settings.catalogueError?.message]
+                    .filter(Boolean).join(' ')}
                 </Notice>
               ) : null}
               {counts[residency] > 0 ? null : (

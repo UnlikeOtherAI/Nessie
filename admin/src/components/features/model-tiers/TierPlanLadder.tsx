@@ -61,6 +61,16 @@ const headGrid = [
   COLUMNS,
 ].join(' ')
 
+/** Where a model's host stands, in the page's words. */
+const hostedIn = (
+  choices: readonly ModelTierPlanChoice[] | null,
+  model: ModelPair,
+  t: (key: string) => string,
+): string => {
+  const region = choices?.find((choice) => samePair(choice, model))?.hostingRegion
+  return region ? t(`regions.${region}`) : t('catalogue.regionUnknown')
+}
+
 // A line under a tier lines up with its name: the meter's width and the gap.
 const METER_INDENT = 'pl-[38px]'
 
@@ -126,34 +136,49 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                   })}
                   options={unavailable && value ? [value, ...options] : options}
                   placeholder={t('plan.chooseModel')}
+                  shortValue
                   value={value}
                 />
               </div>
 
-              <div className="col-span-2 flex items-center gap-2 @xl:order-3 @xl:col-span-1">
-                {/* Stacked, the column heading is gone, so the select says what it is. */}
-                <span aria-hidden="true" className="text-xs text-[color:var(--tx3)] @xl:hidden">
-                  {t('plan.columns.effort')}
-                </span>
-                <Select
-                  aria-label={t('plan.effortFor', { name })}
-                  disabled={draft.pair === null}
-                  onChange={(event) => onChange(tier, {
-                    ...draft,
-                    effort: AgentEffortSchema.parse(event.target.value),
-                  })}
-                  size="compact"
-                  value={draft.effort}
-                >
-                  {AgentEffortSchema.options.map((effort: AgentEffort) => (
-                    <option key={effort} value={effort}>{t(`plan.efforts.${effort}`)}</option>
-                  ))}
-                </Select>
+              {/* A level with no model has no effort to set. */}
+              <div className={`col-span-2 flex items-center gap-2 @xl:order-3 @xl:col-span-1 ${draft.pair ? '' : 'hidden @xl:flex'}`}>
+                {draft.pair ? (
+                  <>
+                    {/* Stacked, the column heading is gone, so the select says what it is. */}
+                    <span aria-hidden="true" className="text-xs text-[color:var(--tx3)] @xl:hidden">
+                      {t('plan.columns.effort')}
+                    </span>
+                    <Select
+                      aria-label={t('plan.effortFor', { name })}
+                      onChange={(event) => onChange(tier, {
+                        ...draft,
+                        effort: AgentEffortSchema.parse(event.target.value),
+                      })}
+                      size="compact"
+                      value={draft.effort}
+                    >
+                      {AgentEffortSchema.options.map((effort: AgentEffort) => (
+                        <option key={effort} value={effort}>{t(`plan.efforts.${effort}`)}</option>
+                      ))}
+                    </Select>
+                  </>
+                ) : null}
               </div>
 
               {/* What the tier is for, then what people are shown on it: one block under the row. */}
               <div className={`col-span-2 grid gap-0.5 @xl:order-5 @xl:col-span-4 ${METER_INDENT}`}>
                 <p className="text-xs leading-5 text-[color:var(--tx3)]">{modelTierDescription(tier, tiersT)}</p>
+                {/* The exact model, its provider and where it is hosted: the field above shows the name alone. */}
+                {offered ? (
+                  <p className="break-all text-xs leading-5 text-[color:var(--tx3)]">
+                    {[
+                      offered.model,
+                      offered.providerDisplayName,
+                      hostedIn(choices, offered, t),
+                    ].join(' · ')}
+                  </p>
+                ) : null}
                 {unavailable ? (
                   <p className="text-xs text-[color:var(--warning-text)]" role="status">
                     {t('plan.modelUnavailable', { model: value?.displayName ?? '', name })}
