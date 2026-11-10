@@ -102,8 +102,8 @@ const main = async () => {
     browser = await launchBrowser()
     const page = await browser.newPage()
     await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
-    // The agent's documents are the Instructions tab's Its documents section.
-    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=instructions`, { waitUntil: 'domcontentloaded' })
+    // The agent's documents are opened from the page's Advanced tab.
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=documents`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Documents can have narrower access than this agent. Don’t store secrets here.').waitFor()
     await page.getByText(controlTitle, { exact: true }).waitFor()
     // Nowhere in the page, whole or shortened, in text or in an attribute.

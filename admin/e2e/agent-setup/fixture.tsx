@@ -8,6 +8,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
 
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
+import { AgentAdvancedTab } from '../../src/components/features/agents/page/AgentAdvancedTab'
+import { agentAdvancedSurfaces } from '../../src/components/features/agents/page/agent-page-tabs'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -70,12 +72,17 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   // As the agent page decides it: only the model is edited where the rest is not the viewer's.
   const modelOnly = builtIn || reader
   const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding })
+  // `&tab=advanced` draws the Advanced tab, which holds the to-dos switch and Delete.
+  const advanced = params.get('tab') === 'advanced'
   return (
     <div className="flex h-screen min-h-0 flex-col">
 
-      <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-about">
-        <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
-          onSelectView={() => undefined} />
+      <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${advanced ? 'advanced' : 'about'}`}>
+        {advanced
+          ? <AgentAdvancedTab agent={agent} builtIn={builtIn} canEdit={!reader}
+            surfaces={agentAdvancedSurfaces(agent)} />
+          : <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
+            onSelectView={() => undefined} />}
       </div>
     </div>
   )

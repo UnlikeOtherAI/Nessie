@@ -74,7 +74,7 @@ const level = async (harness) => {
 
 /** Case 7: the to-dos switch saves as it is pressed, alone, and a refusal puts it back. */
 const todos = async (harness) => {
-  const page = await harness.open('scenario=settings')
+  const page = await harness.open('scenario=settings&tab=advanced')
   const control = page.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await control.waitFor({ timeout: SETTLE_MS })
   assert.equal(await control.getAttribute('aria-checked'), 'false')
@@ -89,7 +89,7 @@ const todos = async (harness) => {
   await harness.close(page)
 
   // The fixture refuses every write to the agent here (`&refuse=web`).
-  const refused = await harness.open('scenario=settings&refuse=web')
+  const refused = await harness.open('scenario=settings&tab=advanced&refuse=web')
   const refusedControl = refused.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await refusedControl.waitFor({ timeout: SETTLE_MS })
   await refusedControl.click()
@@ -134,6 +134,8 @@ export const telephoneVoice = async (harness) => {
   const page = await harness.open('scenario=settings')
   const model = page.locator('#agent-telephone-model')
   const voice = page.locator('#agent-telephone-voice')
+  // Telephone voice folds under the model's More options.
+  await page.locator('[data-testid="agent-model-more"] > summary').click()
   await model.waitFor({ timeout: SETTLE_MS })
   assert.equal(await model.inputValue(), 'openai/gpt-realtime')
   assert.equal(await voice.inputValue(), 'marin')

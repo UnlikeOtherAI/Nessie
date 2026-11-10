@@ -51,8 +51,8 @@ try {
       assert.deepEqual(await page.evaluate(() => window.__agentMemoryCalls), [])
     }
     await shot('documents')
-    await open(`${profile}?tab=instructions`)
-    await page.getByTestId('agent-tab-instructions').waitFor()
+    await open(`${profile}?tab=documents`)
+    await page.getByTestId('agent-tab-documents').waitFor()
     const closeDesigner = page.getByRole('button', { name: 'Close Agent Designer', exact: true })
     if (await closeDesigner.isVisible()) await closeDesigner.click()
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().waitFor()
