@@ -24,6 +24,13 @@ test('procedure relevance uses cosine, separately from its small fused ranking s
   assert.equal(weak.omitted[0]?.reason, 'floor')
 })
 
+test('a recalled thought carries its cosine for a floor, never its fused rank score', () => {
+  const thought = { id: '00000000-0000-4000-8000-000000000002', content: 'Standup moved to 10:15.',
+    similarity: 0.03, relevanceSimilarity: 0.62 as number | null }
+  assert.equal(memoryIndexParts([thought]).thoughts[0]?.score, 0.62)
+  assert.equal(memoryIndexParts([{ ...thought, relevanceSimilarity: null }]).thoughts[0]?.score, undefined)
+})
+
 test('retired states and procedures without an offered tool stay out of the automatic index', () => {
   for (const state of ['suspended', 'stale', 'rejected', 'superseded', 'tombstoned']) {
     assert.equal(memoryIndexParts([memory(state)]).procedures.length, 0)
