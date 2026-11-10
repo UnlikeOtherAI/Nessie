@@ -12,6 +12,7 @@ import { TicketSearchPicker } from './TicketSearchPicker'
 import { useTicketLink } from './useTicketLink'
 
 type TaskEpicFieldProps = {
+  id?: string
   /**
    * The ticket's home board: an epic and its tickets share one, so its epics
    * are the only ones offered. Null until the boards load, or — in the Create
@@ -43,6 +44,7 @@ type Shown = { id: string; title: string | null; type: TaskTypeSummary | null }
  * this one's place, and Back returns here.
  */
 export const TaskEpicField = ({
+  id: fieldId = 'task-epic',
   boardId,
   disabled = false,
   draftIsEpic,
@@ -70,7 +72,6 @@ export const TaskEpicField = ({
       : epicQuery.data?.id === value
         ? { id: value, title: epicQuery.data.title ?? epicQuery.data.purpose, type: epicQuery.data.type }
         : null
-  const fieldId = 'task-epic'
 
   return (
     <div className="grid gap-1.5" data-task-epic-field>

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Group Sentry errors into project bug tickets",
+  "changes": [
+    "Set up a Sentry webhook on an agent and route each Sentry project to a Bug epic.",
+    "Choose new and regressed issues or every error event. Repeat events update the same ticket without another model analysis; regressions allow one follow-up per issue per day.",
+    "Sentry client secrets stay server-side and can be replaced from the trigger editor."
+  ]
+}

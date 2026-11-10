@@ -113,6 +113,12 @@ Account provisioning, Secrets, production delivery, native installed crashes,
 symbol readability and alert rules are separate verification steps. A successful
 compile or a locally accepted envelope does not prove any of them.
 
+## Bug tickets
+
+Route signed Sentry issues into native board epics through the existing agent
+webhook editor. Modes, costs, permissions and focused checks follow
+[Sentry issue triage](sentry-issue-triage.md).
+
 ## Additional setup
 
 Native release jobs upload debug files to their matching Sentry projects;
