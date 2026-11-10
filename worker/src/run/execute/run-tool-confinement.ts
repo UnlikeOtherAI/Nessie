@@ -1,4 +1,5 @@
 import { sentryTriageToolRefusal } from './sentry-triage-scope.js'
+import { boardIssueTriageRefusal } from './board-issue-triage-scope.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RunContext } from './types.js'
@@ -51,6 +52,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
   if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const triage = await boardIssueTriageRefusal(prisma, { context, actorContext, toolName, args })
+  if (triage) return { message: triage, source: 'board_issue_triage', reason: 'internal_event_confined' as const }
   const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,
     mcpTool: input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null,
     effectiveUserId: actorContext.actionContext.effectiveUserId ?? null })

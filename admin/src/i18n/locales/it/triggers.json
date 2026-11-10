@@ -273,7 +273,16 @@
     "commentChannelNone": "Non è collegata nessuna pagina Facebook né alcun account Instagram a cui puoi assegnare un agente. Collegane uno in Clienti › Canali.",
     "commentChannelHelp": "L’agente risponde ai nuovi commenti pubblici sui post di questo canale. Chiunque veda un post vede le sue risposte.",
     "commentModeSuggestHelp": "Una persona approva ogni risposta pubblica e ogni occultamento sulla sua scheda, nel thread del post.",
-    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale."
+    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale.",
+    "issueProject": "Progetto",
+    "issueProjectPlaceholder": "Scegli un progetto",
+    "issueSource": "Fonte GitHub",
+    "issueSourcePlaceholder": "Scegli un repository collegato",
+    "issueArrivalHelp": "Le etichette, i commenti e la chiusura vengono riportati su GitHub. La priorità resta solo in Nessie.",
+    "issueSourceNone": "Collega un repository GitHub in Impostazioni bacheca → Fonti collegate di questo progetto, con lettura e scrittura.",
+    "issueOpenBoard": "Apri la bacheca del progetto in una nuova scheda",
+    "issueInstructionsHelp": "L’agente legge queste istruzioni ogni volta che arriva una nuova segnalazione.",
+    "issueInstructionsExample": "Ad esempio: Etichetta bug e richieste di funzionalità, imposta la priorità e chiudi i duplicati certi con un link. Lascia aperti i duplicati incerti."
   },
   "meta": {
     "bindAgentChannel": "Collega prima questo agente a un canale",
@@ -945,6 +954,17 @@
         "description": "Sveglia l’agente con ciò che i destinatari di una newsletter che segue hanno fatto dall’ultima volta: chi ha fatto clic su quale link, chi l’ha aperta, chi si è disiscritto e perché. Ogni campagna ha il proprio thread.",
         "subject": "campagna",
         "listensTo": "Le newsletter che questo agente segue, scelte in Clienti › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nuova issue GitHub",
+        "description": "Attiva l’agente per etichettare le nuove issue, assegnare la priorità e verificare i duplicati. Le issue esistenti vengono ignorate.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "L’issue precede questa regola; le importazioni precedenti vengono ignorate.",
+          "issue_unavailable": "L’issue non è più aperta su questa bacheca."
+        }
       }
     }
   },

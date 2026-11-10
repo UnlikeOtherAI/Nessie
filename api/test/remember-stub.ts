@@ -1,5 +1,8 @@
-import { initialState, learningTransition, ManifestSchema, PROCEDURE_ANCHORS, RevisionSchema, type MemoryRevision } from '@remember-ninja/learning'
-import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign, verify, type KeyObject } from 'node:crypto'
+import {
+  initialState, learningSecretKey, learningTransition, LearningTokenTypes, ManifestSchema, PROCEDURE_ANCHORS, RevisionSchema,
+  signLearningToken, verifyLearningToken, type LearningTokenClaims, type LearningTokenType, type MemoryRevision,
+} from '@remember-ninja/learning'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
 import { rememberCanonicalJson, rememberRequestHash, type RememberConnection } from '@nessie/memory'
@@ -9,9 +12,10 @@ import {
 
 /**
  * A stand-in for remember.ninja's `/v1/learning/*` that holds Nessie to the
- * real contract: it verifies Nessie's memory context (signature, issuer,
- * audience, exact body hash), calls Nessie's source-authorize route back with
- * its own signed proof the way Remember does, verifies the signed decision and
+ * real contract: it verifies Nessie's memory context with the secret the two
+ * share (signature, purpose, issuer, audience, exact body hash), calls Nessie's
+ * source-authorize route back with its own signed proof the way Remember does,
+ * verifies the signed decision and
  * enforces it — allowed revisions and sources, `admission` for an edit,
  * `mayForget` for a shared forget. Search and the card filter by the readable
  * places they are sent, before anything is returned.
@@ -19,64 +23,33 @@ import {
 
 export const REMEMBER_ORIGIN = 'https://remember.test'
 export const NESSIE_ISSUER = 'https://api.nessie.test'
-const REMEMBER_KID = 'remember-test'
 const TEAM_ROLES = new Set(['knowledge', 'experience', 'procedure', 'template', 'example'])
 
-const pemPair = () => generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  privateKeyEncoding: { format: 'pem', type: 'pkcs8' },
-  publicKeyEncoding: { format: 'pem', type: 'spki' },
-})
-
-const nessieKeys = pemPair()
-const rememberKeys = pemPair()
-
 export const testRememberConnection: RememberConnection = {
-  maintenanceSubject: 'nessie-memory-maintenance',
+  key: learningSecretKey('the-secret-nessie-and-the-memory-service-share'),
   nessieIssuer: NESSIE_ISSUER,
   origin: REMEMBER_ORIGIN,
-  signing: {
-    authBaseUrl: 'https://auth.test',
-    clientSecret: 'client-secret',
-    configUrl: 'https://api.nessie.test/config',
-    kid: 'nessie-test',
-    privateKeyPem: nessieKeys.privateKey,
-    sourceDomain: 'nessie.test',
-  },
 }
 
-/** Remember's published key, as the callback route resolves it. */
-export const rememberKeyResolver = async (kid: string): Promise<KeyObject | null> =>
-  kid === REMEMBER_KID ? createPublicKey(rememberKeys.publicKey) : null
+/** The proof Remember sends on its source check, signed with the shared secret. */
+export const signAsRemember = (
+  claims: Record<string, unknown>,
+  key = testRememberConnection.key,
+  type: LearningTokenType = LearningTokenTypes.sourceRequest,
+): string => signLearningToken(key, type, claims as LearningTokenClaims)
 
-const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
+/** A different secret, for proving a forged callback is refused. */
+export const strangerKey = learningSecretKey('a-secret-somebody-else-holds-not-this-one')
 
-export const signAsRemember = (claims: Record<string, unknown>, privateKey = rememberKeys.privateKey): string => {
-  const input = `${encode({ alg: 'RS256', kid: REMEMBER_KID, typ: 'JWT' })}.${encode(claims)}`
-  return `${input}.${sign('RSA-SHA256', Buffer.from(input), privateKey).toString('base64url')}`
-}
-
-/** A different key, for proving a forged callback is refused. */
-export const strangerKey = pemPair().privateKey
-
-const verifyNessieJwt = (token: string | undefined): Record<string, unknown> => {
-  const [header, payload, signature] = (token ?? '').split('.')
-  if (!header || !payload || !signature) throw new Error('unsigned')
-  if (!verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), nessieKeys.publicKey, Buffer.from(signature, 'base64url'))) {
-    throw new Error('bad signature')
-  }
-  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>
-  const seconds = Math.floor(Date.now() / 1000)
-  if (claims.iss !== NESSIE_ISSUER || claims.aud !== REMEMBER_ORIGIN || typeof claims.jti !== 'string'
-    || (claims.iat as number) > seconds || (claims.exp as number) <= seconds
-    || (claims.exp as number) - (claims.iat as number) > 300) throw new Error('bad claims')
-  return claims
-}
+/** What Remember accepts of Nessie's: the shared secret, the one purpose, this issuer and audience. */
+const verifyNessieToken = (token: string | undefined, type: LearningTokenType): Record<string, unknown> =>
+  verifyLearningToken(testRememberConnection.key, token, {
+    audience: REMEMBER_ORIGIN, issuer: NESSIE_ISSUER, maxLifetimeSeconds: 300, maxLength: 1_048_576, type,
+  })
 
 export type StubRequest = {
   binding: Record<string, unknown> | null
   body: Record<string, unknown>
-  delegation: string | null
   endpoint: string
   maintenance?: Record<string, unknown>
 }
@@ -90,6 +63,10 @@ const fail = (status: number, code: string) => new Response(
 const ok = (data: unknown) => new Response(JSON.stringify({ data, status: 'success' }), {
   headers: { 'content-type': 'application/json' }, status: 200,
 })
+
+/** As Remember answers when Nessie's source check says no, or does not answer. */
+const sourceCheckFailed = (status: number) =>
+  status === 403 ? fail(403, 'learning_source_denied') : fail(503, 'learning_authority_unavailable')
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
 
@@ -179,7 +156,8 @@ export const createRememberStub = (input: {
       callbacks.push(result)
       return result
     }
-    const claims = verifyNessieJwt((response.json() as { decisionToken: string }).decisionToken)
+    const claims = verifyNessieToken((response.json() as { decisionToken: string }).decisionToken,
+      LearningTokenTypes.sourceDecision)
     const decision = claims.decision as RememberSourceDecision
     if (claims.sub !== binding.subject || rememberCanonicalJson(decision.binding) !== rememberCanonicalJson(binding)
       || decision.requestHash !== requestHash || decision.expiresAt > (claims.exp as number)
@@ -198,7 +176,7 @@ export const createRememberStub = (input: {
     if (endpoint === 'fence') {
       let claims: Record<string, unknown>
       try {
-        claims = verifyNessieJwt(headers.get('x-nessie-memory-maintenance') ?? undefined)
+        claims = verifyNessieToken(headers.get('x-nessie-memory-maintenance') ?? undefined, LearningTokenTypes.maintenance)
       } catch {
         return fail(403, 'learning_maintenance_denied')
       }
@@ -211,20 +189,20 @@ export const createRememberStub = (input: {
         || claims.endpoint !== endpoint) {
         return fail(403, 'learning_maintenance_denied')
       }
-      requests.push({ binding: null, body, delegation: null, endpoint, maintenance: claims })
+      requests.push({ binding: null, body, endpoint, maintenance: claims })
       fences.add(fenceKey(body))
       return ok({ acknowledged: true })
     }
     let binding: Record<string, unknown>
     try {
-      binding = verifyNessieJwt(headers.get('x-nessie-memory-context') ?? undefined).binding as Record<string, unknown>
+      binding = verifyNessieToken(headers.get('x-nessie-memory-context') ?? undefined, LearningTokenTypes.context)
+        .binding as Record<string, unknown>
     } catch {
       return fail(403, 'learning_authority_denied')
     }
-    const delegation = headers.get('x-uoa-delegation')
-    requests.push({ binding, body, delegation, endpoint })
+    requests.push({ binding, body, endpoint })
     const operation = ['admit', 'forget', 'activate', 'suspend', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
-    if (binding.bodyHash !== bodyHash || binding.operation !== operation || delegation !== `uoa.${operation}`) {
+    if (binding.bodyHash !== bodyHash || binding.operation !== operation) {
       return fail(403, 'learning_authority_denied')
     }
     const inTeam = (revision: RememberRevision) => input.leak
@@ -233,7 +211,7 @@ export const createRememberStub = (input: {
       case 'health':
       case 'writeHealth': {
         const result = await callback(binding, { cohort: null, processorId: null, revisionSources: [], sources: [] })
-        return result.decision ? ok({ acknowledged: true }) : fail(result.status, 'source_authority_denied')
+        return result.decision ? ok({ acknowledged: true }) : sourceCheckFailed(result.status)
       }
       case 'discover': {
         const keys = (body.filters as { scopeKeys: string[] }).scopeKeys
@@ -288,7 +266,7 @@ export const createRememberStub = (input: {
           }],
           sources: [],
         })
-        if (!result.decision) return fail(result.status, 'source_authority_denied')
+        if (!result.decision) return sourceCheckFailed(result.status)
         if (!result.decision.allowedRevisionIds.includes(revision.revisionId)) return fail(403, 'source_denied')
         return ok({ dependencies: [], estimatedTokens: 10, estimatedBytes: Buffer.byteLength(JSON.stringify(revision)),
           revision, sourceGraph: [{ revisionId: revision.revisionId, cohort: revision.cohort,
@@ -312,7 +290,7 @@ export const createRememberStub = (input: {
             : [],
           sources,
         })
-        if (!result.decision) return fail(result.status, 'source_authority_denied')
+        if (!result.decision) return sourceCheckFailed(result.status)
         const allowed = new Set(result.decision.allowedSources.map((s) => rememberCanonicalJson(s)))
         const authority = result.decision.admission
         if (sources.some((s) => !allowed.has(rememberCanonicalJson(s)))
@@ -375,7 +353,7 @@ export const createRememberStub = (input: {
         const result = await callback(binding, {
           cohort: record.cohort, processorId: null, revisionSources: [], sources: [],
         })
-        if (!result.decision) return fail(result.status, 'source_authority_denied')
+        if (!result.decision) return sourceCheckFailed(result.status)
         if (record.cohort.scope === 'shared' && !result.decision.mayForget) return fail(403, 'forget_denied')
         forgotten.add(record.recordId)
         return ok({ acknowledged: true })

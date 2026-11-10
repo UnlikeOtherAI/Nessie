@@ -109,7 +109,7 @@ finance example, a test and preview fixture that is never shipped.
   false for every other row and all set for a catalogue trigger of type
   `event` (`agent_triggers_internal_event_shape_chk`). `event_name` matches
   the name pattern and `scope_kind` is the closed vocabulary
-  (`organization`, `comms_endpoint`); both CHECKs are held to the Zod side
+  (`organization`, `comms_endpoint`, `board_source`); both CHECKs are held to the Zod side
   by `api/test/internal-events-contracts-migration.test.ts`. An
   organisation-wide event stores `organization` and the organisation's id,
   so every fire is the same read.
@@ -480,3 +480,24 @@ with others registers around each of its tests only.
 records omit both, including original UOA proof references; clients cannot write
 or replace them through generic config updates. Event fields and instructions
 remain the configuration shown to the person managing the trigger.
+
+
+## Connected GitHub issue triage
+
+`board.issue_arrived` uses `board_source` scope. Its typed config names the project,
+connected repository source and standing instructions. Its public target channel
+must belong to that source’s project and already contain the shared team agent.
+An owner/admin authorizes setup through the ordinary trigger service.
+
+The source-created TaskEvent and durable dispatch job commit together. The worker
+fires the catalogue event from that outbox, deduplicated by task ID. Provider
+creation time must be newer than the trigger: older imports never wake it.
+Existing `ticket_changed` source-origin rules stay intact.
+
+The untrusted wake holds only explicitly granted triage tools, narrowed by
+`allowedTools` inside the projects category. Reads stay in the channel’s project;
+writes target only the arriving issue’s labels, priority, comments or a done
+column. The source, original captured UOA authorization, channel binding and issue
+are checked again at run start and at every ticket call. It acts as the agent,
+never as the installer. No connector, computer, memory, implementation or setup
+tool is admitted. GitHub closure uses mapped column write-back; priority is local.

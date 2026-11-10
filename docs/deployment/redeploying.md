@@ -172,6 +172,16 @@ way through `set-deepwater-events-secret.sh` and
 removed from the host `.env` when it is not, and never a reason to fail the
 deploy unless malformed.
 
+`NESSIE_REMEMBER_SECRET`, the secret Nessie shares with its memory service,
+is required: `set-remember-secret.sh` installs it the same way and fails the
+deploy when it is absent or malformed, because the service's address is pinned
+in `docker-compose.prod.yml` and an API or worker that has the address without
+the secret does not start. After rollout `redeploy.sh` runs the pairing check
+in the worker container ([agent memories](../standards/agent-memories.md#the-pairing-check)).
+A broken pairing fails the deploy. A memory service that does not answer is
+reported as a warning and the deploy stands: nothing in the deploy caused it,
+and it recovers without one.
+
 GitHub board OAuth uses the repository Actions secrets
 `NESSIE_BOARD_GITHUB_CLIENT_ID` and `NESSIE_BOARD_GITHUB_CLIENT_SECRET`.
 `set-github-board-credentials.mjs` receives the pair through the same SSH stdin

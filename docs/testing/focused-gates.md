@@ -949,6 +949,11 @@ and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 
 
+### Conversational GitHub issue triage
+
+The scoped Turbo gate and local desktop/phone journey are in
+[GitHub board sources](github-board-sources.md#conversational-issue-triage).
+
 ### UI copy
 
 Run `node scripts/report-raw-ui-strings.mjs --check` and

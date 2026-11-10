@@ -29,6 +29,15 @@ export const INTERNAL_EVENT_SCOPE_RESOLVERS: Readonly<Record<InternalEventScopeK
       select: { name: true, externalOrgId: true } })
     return organization ? { ok: true, label: organization.externalOrgId ? null : organization.name } : { ok: false, reason: 'no such organisation' }
   },
+  board_source: async (tx, input) => {
+    const source = await tx.boardSource.findFirst({
+      where: { id: input.ref, organizationId: input.organizationId, provider: 'github',
+        project: { deletedAt: null }, board: { archivedAt: null } },
+      select: { name: true, healthState: true },
+    })
+    return source && source.healthState !== 'paused' ? { ok: true, label: source.name }
+      : { ok: false, reason: 'no active GitHub repository source in this organisation' }
+  },
   comms_endpoint: async (tx, input) => {
     const endpoint = await tx.commsEndpoint.findFirst({
       where: { id: input.ref, organizationId: input.organizationId },
