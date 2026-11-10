@@ -5,7 +5,7 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
-import { HumanAuthorizationOriginSchema, readSentryWebhookSettings,
+import { readSentryWebhookSettings,
   type AgentTriggerType, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type TriggerExecutionOrigin = {
@@ -43,6 +43,7 @@ export type TriggerLaunchOriginReason =
   | 'agent_channel_access_lost'
   /** The stored launch origin is missing, malformed, or self-inconsistent. */
   | 'launch_origin_invalid'
+  | 'sentry_destination_unavailable'
 
 /**
  * The states an authorized person can repair by re-proving who they are. Every
@@ -62,7 +63,9 @@ export class TriggerLaunchOriginError extends Error {
   readonly detail: string
 
   constructor(reason: TriggerLaunchOriginReason, detail: string) {
-    const recovery = REAUTHORIZABLE_REASONS.has(reason)
+    const recovery = reason === 'sentry_destination_unavailable'
+      ? 'Repair the Sentry destination, then resume this trigger.'
+      : REAUTHORIZABLE_REASONS.has(reason)
       ? 'Sign in and reauthorize this schedule to resume it.'
       : reason === 'agent_channel_access_lost'
         ? 'Add the agent back to the channel, then resume this schedule.'
@@ -71,9 +74,8 @@ export class TriggerLaunchOriginError extends Error {
           : reason === 'member_inactive' || reason === 'team_unreachable'
             ? 'Restore the person\'s access, then resume this schedule.'
             : 'Repair the saved launch configuration before resuming this schedule.'
-    super(
-      `Scheduled task cannot run because ${detail}. ${recovery}`,
-    )
+    const subject = reason === 'sentry_destination_unavailable' ? 'Sentry webhook' : 'Scheduled task'
+    super(`${subject} cannot run because ${detail}. ${recovery}`)
     this.name = 'TriggerLaunchOriginError'
     this.reason = reason
     this.detail = detail
@@ -147,15 +149,7 @@ export const resolveTriggerExecutionOrigin = (input: {
   }
 
   if (sentry) {
-    const original = HumanAuthorizationOriginSchema.safeParse(config?.authorizerOrigin)
-    if (!original.success || original.data.organizationId !== input.channelOrganizationId
-      || input.agent.organizationId !== null && original.data.organizationId !== input.agent.organizationId) {
-      throw new TriggerLaunchOriginError('launch_origin_invalid', 'its original authorizer no longer matches its target')
-    }
-    return { organizationId: original.data.organizationId, userId: original.data.userId,
-      teamId: original.data.teamId, uoaIdentity: original.data.uoaIdentity,
-      ...(sentry?.projectId || original.data.projectId
-        ? { projectId: sentry?.projectId ?? original.data.projectId } : {}) }
+    throw new TriggerLaunchOriginError('launch_origin_invalid', 'its original launch identity is missing')
   }
 
   const trustedAutonomousSchedule =

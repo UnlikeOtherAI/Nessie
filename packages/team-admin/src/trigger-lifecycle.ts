@@ -269,10 +269,16 @@ export const updateAgentTrigger = async (
     select: {
       agent: { select: { agentKind: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
-      targetThreadId: true, type: true, signingSecret: true,
+      targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
+    && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
+      || existing.status === 'error' && (input.enabled === true || input.status === 'active'))) {
+    throw new TriggerConfigRefusalError([{ path: 'enabled',
+      reason: 'Use Reauthorize or Resume to repair this Sentry trigger before enabling it.' }])
+  }
   if (existing.type === 'ticket_changed') return updateTicketChangedTrigger(prisma, existing, input, options)
   if (existing.type === 'document_changed') {
     return updateDocumentChangedTrigger(prisma, existing, input, options.editor ?? null)

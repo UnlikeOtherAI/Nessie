@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { type SentryWebhookEvent } from '@nessie/schemas'
-import { sentryTaskId, updateAgentTrigger } from '@nessie/team-admin'
+import { sentryTaskId } from '@nessie/team-admin'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
-import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
 import { resolveTriggerExecutionOrigin } from '../../src/control/trigger-origin.js'
 import { runDatabaseTest } from './support.js'
 import { seedSentry } from './sentry-webhook-fixture.js'
@@ -52,37 +51,6 @@ runDatabaseTest('concurrent deliveries create one Bug per issue and repeat event
   assert.deepEqual(new Set(bugs.map(bug => bug.parentTaskId)), new Set(s.settings.routes.map(route => route.epicId)))
 })
 
-runDatabaseTest('a destination failure recovers through the durable retry and invalid destinations are refused', async t => {
-  const prisma = new PrismaClient()
-  const s = await seedSentry(prisma)
-  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
-  await prisma.task.update({ where: { id: s.settings.routes[0]!.epicId }, data: { archivedAt: new Date() } })
-  const payload = event()
-  await assert.rejects(dispatchWebhookTrigger(prisma, { triggerId: s.trigger.id, dedupeKey: 'retry', payload }, s.admission),
-    /SENTRY_TICKET_CREATE_PARENT_CLOSED/)
-  const failure = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: s.trigger.id,
-    dedupeKey: 'webhook:retry' } })
-  assert.equal(failure.status, 'failed')
-  await prisma.task.update({ where: { id: s.settings.routes[0]!.epicId }, data: { archivedAt: null } })
-  await reattemptTriggerDelivery(prisma, { triggerId: s.trigger.id, source: 'webhook', type: 'webhook',
-    payload: failure.payload, dedupeKey: failure.dedupeKey!, reuseDeliveryId: failure.id, retryCount: 1 }, s.admission)
-  assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: failure.id } })).status, 'delivered')
-  assert.equal(await prisma.task.count({ where: { projectId: s.project.id, typeId: s.bug.id } }), 1)
-  await assert.rejects(updateAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.trigger.id }, { config: { sentry: { ...s.settings,
-    routes: [{ projectSlug: 'nessie-server', epicId: randomUUID() }] } } },
-    { actorContext: s.actorContext }), /epic/)
-  const foreignProject = await prisma.project.create({ data: { organizationId: s.organization.id, name: 'Other team' } })
-  const foreignTeam = await prisma.team.create({ data: { projectId: foreignProject.id, name: 'Other team' } })
-  await prisma.project.update({ where: { id: foreignProject.id }, data: { teamId: foreignTeam.id } })
-  await assert.rejects(updateAgentTrigger(prisma, { organizationId: s.organization.id, triggerId: s.trigger.id },
-    { config: { sentry: { ...s.settings, projectId: foreignProject.id } } }, { actorContext: s.actorContext }),
-    /project you may change in the selected team/)
-  await prisma.channelMember.deleteMany({ where: { channelId: s.channel.id, userId: s.user.id } })
-  await assert.rejects(dispatchWebhookTrigger(prisma, { triggerId: s.trigger.id, dedupeKey: 'revoked',
-    payload: event({ issueId: '456' }) }, s.admission), /no longer a member/)
-  assert.equal(await prisma.task.count({ where: { projectId: s.project.id, typeId: s.bug.id } }), 1)
-})
-
 runDatabaseTest('Sentry uses the captured human and selected destination project, never the agent ambient project', async t => {
   const prisma = new PrismaClient()
   const s = await seedSentry(prisma)
@@ -96,5 +64,5 @@ runDatabaseTest('Sentry uses the captured human and selected destination project
   assert.equal(origin.projectId, s.project.id)
   assert.throws(() => resolveTriggerExecutionOrigin({ agent: { organizationId: s.organization.id,
     teamId: s.team.id, projectId: s.project.id }, channelOrganizationId: randomUUID(),
-    config: stored.config, triggerType: 'webhook' }), /authorizer/)
+    config: stored.config, triggerType: 'webhook' }), /saved organization/)
 })

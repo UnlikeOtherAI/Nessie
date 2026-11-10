@@ -5,7 +5,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { captureScheduledLaunchOrigin, createAgentTrigger, seedBoardTaskTypes } from '@nessie/team-admin'
 import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
-export const seedSentry = async (prisma: PrismaClient) => {
+export const seedSentry = async (prisma: PrismaClient, options: { defaultBoard?: boolean } = {}) => {
   const organization = await prisma.organization.create({ data: { name: 'sentry-grouping-' + randomUUID() } })
   const user = await prisma.user.create({ data: { displayName: 'Editor', email: randomUUID() + '@example.test' } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
@@ -15,7 +15,7 @@ export const seedSentry = async (prisma: PrismaClient) => {
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
   const board = await prisma.board.create({ data: { organizationId: organization.id, projectId: project.id,
-    isDefault: true, name: 'Nessie', position: 0 } })
+    isDefault: options.defaultBoard ?? true, name: 'Nessie', position: 0 } })
   await prisma.boardColumn.create({ data: { organizationId: organization.id, boardId: board.id,
     name: 'Backlog', category: 'todo', position: 0 } })
   await prisma.$transaction(tx => seedBoardTaskTypes(tx, board))
