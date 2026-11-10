@@ -18,7 +18,7 @@ import { createSiteAgentRailStore } from './site-agent-rail-store'
 import { useTeamContentContext } from './useTeamContentContext'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
-const MODES = ['help', 'chat'] as const
+const MODES = ['help', 'chat', 'page'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {

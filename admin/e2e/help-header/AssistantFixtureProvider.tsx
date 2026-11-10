@@ -12,7 +12,7 @@ export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) 
   const [chatOpen, setChatOpen] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
-    if (next === 'chat') setChatOpen(true)
+    setChatOpen(next === 'chat')
   }
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])

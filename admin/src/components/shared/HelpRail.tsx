@@ -8,7 +8,9 @@ import { Icon } from '../primitives/icons'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
 import { Sheet } from '../overlays/Sheet'
-import { useSiteAgentDrawer } from '../../providers/site-agent-context'
+import { siteAgentRailMode, useSiteAgentDrawer, type SiteAgentMode } from '../../providers/site-agent-context'
+import { useTabParam } from '../../navigation/useTabParam'
+import { PageAssistantSurface, usePageAssistantContribution, type PageAssistantDefinition } from './PageAssistantSurface'
 import { HelpRailHeaderContext } from './HelpRailHeaderContext'
 import { SiteAgentChatSurface } from './SiteAgentChatSurface'
 
@@ -53,6 +55,7 @@ export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: b
 type HelpRailProps = {
   children?: ReactNode
   hasHelp?: boolean
+  assistant?: PageAssistantDefinition
   /** Names the rail for assistive tech; the heading carries it. */
   id: string
   onClose: () => void
@@ -60,50 +63,71 @@ type HelpRailProps = {
 }
 
 /** The rail itself: a "Help" heading with its close button, then the sections. */
-export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true }: HelpRailProps) => {
+export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true, assistant }: HelpRailProps) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgentDrawer()
-  const path = useLocation().pathname
+  const { pathname: path, search } = useLocation()
   const store = agent?.railStore
+  const { contribution, portal } = usePageAssistantContribution(id, path, assistant, !global ? store : undefined)
+  const pageAssistant = global ? store?.pageAssistant(path) : contribution
+  const [localMode, setLocalMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, assistant ? 'page' : 'help')
+  const requestedMode = agent?.enabled ? agent.mode : localMode === 'chat' ? 'help' : localMode
+  const mode = siteAgentRailMode(requestedMode, hasHelp, Boolean(pageAssistant), !new URLSearchParams(search).has('assistant'))
+  const selectMode = agent?.enabled ? agent.setMode : setLocalMode
+  const chat = Boolean(agent?.enabled && mode === 'chat')
+  const page = mode === 'page'
+  const compact = global && (chat || page)
   const aside = useRef<HTMLElement>(null)
-  const previousMode = useRef(agent?.mode)
+  const previousMode = useRef<SiteAgentMode>(mode)
   useLayoutEffect(() => {
-    if (hasHelp && previousMode.current === 'chat' && agent?.mode === 'help') {
-      aside.current?.querySelector<HTMLElement>(`[id="${id}-tab-help"]`)?.focus()
+    if (previousMode.current !== mode && aside.current?.contains(document.activeElement)) {
+      aside.current.querySelector<HTMLElement>(`[id="${id}-tab-${mode}"]`)?.focus()
     }
-    previousMode.current = agent?.mode
-  }, [agent?.mode, hasHelp, id])
-  useEffect(() => !global && store ? store.registerHelp(`${path}:${id}`, path, children) : undefined,
-    [children, global, id, path, store])
-  if (agent?.globalRail && !global) return null
-  const chat = agent?.enabled && (!hasHelp || agent.mode === 'chat')
-  const compact = global && chat
+    previousMode.current = mode
+  }, [id, mode])
+  useEffect(() => !global && store && hasHelp ? store.registerHelp(`${path}:${id}`, path, children) : undefined,
+    [children, global, hasHelp, id, path, store])
+  if (agent?.globalRail && !global) return portal
+  const items = [
+    ...(hasHelp ? [{ value: 'help' as const, label: t('helpRail.title') }] : []),
+    ...(agent?.enabled ? [{ value: 'chat' as const, label: t('siteAgent.chat') }] : []),
+    ...(pageAssistant ? [{ value: 'page' as const, label: pageAssistant.label, tone: 'primary' as const }] : []),
+  ]
+  const tabs = items.length > 1
   return (
+    <>{portal}
     <aside aria-labelledby={id} ref={aside}
       className={`flex h-full min-h-0 flex-col ${compact ? '' : `gap-5 ${global ? 'overflow-y-auto p-5' : ''}`}`}
       data-testid="help-rail"
       data-nessie-assistant-panel>
       <div className={`flex shrink-0 items-center justify-between gap-2 ${compact ? 'p-3' : ''}`}>
-        <SectionLabel as="h2" id={id} size="sm">{t(hasHelp && !chat ? 'helpRail.title' : 'siteAgent.pageAssistant')}</SectionLabel>
+        <SectionLabel as="h2" id={id} size="sm">{page ? pageAssistant?.label
+          : t(chat ? 'siteAgent.pageAssistant' : 'helpRail.title')}</SectionLabel>
         <button aria-label={t(hasHelp ? 'helpRail.hide' : 'close')} className="admin-button admin-button-secondary !px-2 !py-1"
           onClick={onClose} type="button">
           <Icon name="x" size="sm" />
         </button>
       </div>
-      {agent?.enabled && hasHelp ? <div className={compact ? 'shrink-0 px-3 pb-3' : undefined}><TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
-        items={[{ value: 'help', label: t('helpRail.title') }, { value: 'chat', label: t('siteAgent.chat') }]}
-        onChange={agent.setMode} size="xs" value={agent.mode} /></div> : null}
-      {hasHelp ? <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined}
+      {tabs ? <div className={compact ? 'shrink-0 px-3 pb-3' : undefined}><TabBar ariaLabel={t('siteAgent.tabs')}
+        collapse={pageAssistant ? 'auto' : 'never'} fullWidth idPrefix={id}
+        items={items} onChange={selectMode} size="xs" touchTarget={Boolean(pageAssistant)} value={mode} /></div> : null}
+      {hasHelp ? <div aria-labelledby={tabs ? `${id}-tab-help` : undefined}
         className="grid content-start gap-6"
-        style={chat ? { display: 'none' } : undefined}
-        hidden={Boolean(chat)} id={`${id}-tabpanel-help`} role={agent?.enabled ? 'tabpanel' : undefined}>
+        style={mode !== 'help' ? { display: 'none' } : undefined}
+        hidden={mode !== 'help'} id={`${id}-tabpanel-help`} role={tabs ? 'tabpanel' : undefined}>
         {children}
       </div> : null}
-      {agent?.enabled ? <div aria-labelledby={hasHelp ? `${id}-tab-chat` : id} className="flex min-h-0 flex-1 flex-col"
-        hidden={!chat} id={`${id}-tabpanel-chat`} role={hasHelp ? 'tabpanel' : undefined} style={!chat ? { display: 'none' } : undefined}>
+      {agent?.enabled ? <div aria-labelledby={tabs ? `${id}-tab-chat` : id} className="flex min-h-0 flex-1 flex-col"
+        hidden={!chat} id={`${id}-tabpanel-chat`} role={tabs ? 'tabpanel' : undefined} style={!chat ? { display: 'none' } : undefined}>
         <SiteAgentChatSurface />
       </div> : null}
+      {pageAssistant ? <div aria-labelledby={tabs ? `${id}-tab-page` : id}
+        className="flex min-h-0 flex-1 flex-col" hidden={!page} id={`${id}-tabpanel-page`}
+        role={tabs ? 'tabpanel' : undefined} style={!page ? { display: 'none' } : undefined}>
+        <PageAssistantSurface assistant={pageAssistant} />
+      </div> : null}
     </aside>
+    </>
   )
 }
 

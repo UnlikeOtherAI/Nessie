@@ -92,7 +92,9 @@
     "continueFailedTitle": "Impossibile continuare nella chat",
     "newDescription": "Un nuovo agente, non ancora salvato. Crea agente lo salva.",
     "newTitle": "Nuova pagina agente",
-    "tabTitle": "Scheda {{tab}} della pagina dell'agente"
+    "tabTitle": "Scheda {{tab}} della pagina dell'agente",
+    "helpTitle": "Aiuto per questo agente",
+    "helpBody": "Usa le schede per modificare istruzioni, accesso e impostazioni. Le modifiche vengono salvate automaticamente. Se gestisci l’agente, il Designer di agenti può aiutarti con queste modifiche."
   },
   "builtIn": {
     "description": "Puoi scegliere la tua connessione IA per le conversazioni private; la sua configurazione condivisa cambia solo quando Nessie viene aggiornata.",

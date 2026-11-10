@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
@@ -10,7 +10,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentTriggerPanel } from '../AgentTriggerPanel'
 import { AgentLearningPane } from '../AgentLearningPane'
-import { DesignerAssistantDock } from '../designer/DesignerAssistantDock'
+import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
@@ -65,7 +65,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
-  const [dockOpen, setDockOpen] = useState(tab !== 'skills')
+  const help = useHelpRail('agent-detail', undefined, false)
+  const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
+  const { t: agentsT } = useTranslation('agents')
   const manages = canEdit && !builtIn
 
   const body = (() => {
@@ -104,7 +106,29 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   })()
 
   return (
-    <div className="flex h-full min-w-0 flex-col lg:flex-row">
+    <HelpRailLayout open={help.open} wide={help.wide}
+      onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
+      rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
+        assistant={manages && instructionsReadable && tab !== 'skills' && tab !== 'memories' ? {
+          label: agentsT('designer.assistant'),
+          content: <DesignerChat
+            continuingInChat={assistant.continuingInChat}
+            error={assistant.chat.error}
+            input={assistant.chat.input}
+            messages={assistant.chat.messages}
+            onContinueInChat={assistant.onContinueInChat}
+            onInputChange={assistant.chat.setInput}
+            onSend={(message) => void assistant.chat.send(message)}
+            onStop={assistant.chat.stop}
+            pageContext={agentPageAssistantContext(tab, t)}
+            status={assistant.chat.status}
+            streaming={assistant.chat.streaming}
+            thinking={assistant.chat.thinking}
+          />,
+        } : undefined}>
+        <HelpRailSection title={t('assistant.helpTitle')}>{t('assistant.helpBody')}</HelpRailSection>
+        <HelpRailGuideLink href="https://nessie.works/docs/agents#agent-page" />
+      </HelpRail>}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <AgentPageHeader
           agent={agent}
@@ -129,26 +153,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
         {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
-      {manages && instructionsReadable && tab !== 'skills' && tab !== 'memories' ? (
-        <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
-          <DesignerChat
-            continuingInChat={assistant.continuingInChat}
-            error={assistant.chat.error}
-            input={assistant.chat.input}
-            messages={assistant.chat.messages}
-            onClose={() => setDockOpen(false)}
-            onContinueInChat={assistant.onContinueInChat}
-            onInputChange={assistant.chat.setInput}
-            onSend={(message) => void assistant.chat.send(message)}
-            onStop={assistant.chat.stop}
-            pageContext={agentPageAssistantContext(tab, t)}
-            status={assistant.chat.status}
-            streaming={assistant.chat.streaming}
-            thinking={assistant.chat.thinking}
-          />
-        </DesignerAssistantDock>
-      ) : null}
-    </div>
+    </HelpRailLayout>
   )
 }
 

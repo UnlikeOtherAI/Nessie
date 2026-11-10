@@ -804,7 +804,11 @@
       "more_one": "{{count, number}} de plus. Continuez à taper pour affiner.",
       "more_other": "{{count, number}} de plus. Continuez à taper pour affiner."
     },
-    "paletteHelpNarrow": "Appuyez sur un bloc pour l’ajouter après celui qui est sélectionné."
+    "paletteHelpNarrow": "Appuyez sur un bloc pour l’ajouter après celui qui est sélectionné.",
+    "help": {
+      "title": "Modifier cet e-mail",
+      "body": "Ajoutez des blocs et sélectionnez-en un pour modifier son texte ou son style. Les modifications sont enregistrées automatiquement. Le concepteur de newsletters peut vous aider à rédiger et organiser l’e-mail."
+    }
   },
   "templates": {
     "names": {
