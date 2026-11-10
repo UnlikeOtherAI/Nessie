@@ -8,16 +8,16 @@ SET "config" = jsonb_set(
   "config",
   '{model}',
   CASE
-    WHEN NOT ("config" -> 'model' ? 'tier')
-      AND jsonb_typeof("config" -> 'model' -> 'tierLevel') = 'number'
-      AND ("config" -> 'model' ->> 'tierLevel') IN ('1', '2', '3', '4', '5')
-    THEN ("config" -> 'model' - 'tierLevel')
+    WHEN NOT (("config" -> 'model') ? 'tier')
+      AND jsonb_typeof(("config" -> 'model') -> 'tierLevel') = 'number'
+      AND (("config" -> 'model') ->> 'tierLevel') IN ('1', '2', '3', '4', '5')
+    THEN (("config" -> 'model') - 'tierLevel'::text)
       || jsonb_build_object(
         'tier',
-        (ARRAY['low', 'medium', 'high', 'xhigh', 'max'])[("config" -> 'model' ->> 'tierLevel')::int]
+        (ARRAY['low', 'medium', 'high', 'xhigh', 'max'])[(("config" -> 'model') ->> 'tierLevel')::int]
       )
-    ELSE "config" -> 'model' - 'tierLevel'
+    ELSE ("config" -> 'model') - 'tierLevel'::text
   END
 )
 WHERE jsonb_typeof("config" -> 'model') = 'object'
-  AND "config" -> 'model' ? 'tierLevel';
+  AND (("config" -> 'model') ? 'tierLevel');
