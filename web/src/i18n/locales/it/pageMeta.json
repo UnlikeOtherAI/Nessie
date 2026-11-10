@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "Documentazione",
+    "sections": {
+      "guides": "Usare Nessie",
+      "setup": "Configura e collega"
+    },
+    "search": {
+      "label": "Cerca nella documentazione",
+      "placeholder": "Cerca nei documenti",
+      "noResults": "Nessun risultato nella documentazione per “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Reparto vendite",
+      "title": "Il tuo reparto vendite, con agenti che svolgono il lavoro operativo",
+      "summary": "Gli agenti preparano le liste di potenziali clienti, avviano il primo contatto e gestiscono ogni seguito. I tuoi venditori parlano con chi è interessato."
+    },
+    "crm": {
+      "navLabel": "CRM e canali clienti",
+      "title": "Un CRM e tutti i canali clienti, condivisi con i tuoi agenti",
+      "summary": "Un CRM per persone e agenti, con chat sul sito, SMS, Facebook, Instagram, caselle email condivise, newsletter e social media."
+    },
+    "employees": {
+      "navLabel": "Dipendenti digitali",
+      "title": "Dipendenti digitali nel tuo software",
+      "summary": "Un frammento di codice inserisce un agente Nessie nell’applicazione web o nel pannello di amministrazione che il tuo team già usa."
+    },
+    "browsers": {
+      "navLabel": "Agenti con browser",
+      "title": "Agenti che usano un browser come chiunque altro",
+      "summary": "Accedi una volta a un account e gli agenti lavorano su qualsiasi sito usato dalla tua attività, con o senza connettore."
+    },
+    "docs": {
+      "navLabel": "Panoramica",
+      "title": "Documentazione di Nessie",
+      "summary": "Come lavorare con Nessie e i suoi agenti, configurarli e collegarli agli strumenti che già usi."
+    },
+    "installation": {
+      "navLabel": "Hosting aziendale",
+      "title": "Hosting di Nessie per clienti aziendali",
+      "summary": "Distribuisci la piattaforma Nessie sull’infrastruttura della tua organizzazione per uso aziendale. Per collegare un computer personale o del team, installa invece Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L’API HTTP alla base di ogni client Nessie e come autenticarsi."
+    },
+    "connect": {
+      "navLabel": "Collega ChatGPT e Claude",
+      "title": "Collega ChatGPT, Claude e altre app di IA",
+      "summary": "Aggiungi Nessie a ChatGPT, Claude, Claude Code o a qualsiasi client MCP e scegli cosa può fare a tuo nome."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP e strumenti collegati",
+      "summary": "Collega Nessie ai server MCP e associa un agente esterno perché possa lavorare in Nessie a tuo nome."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Dai a un agente un vero computer su cui lavorare, con Linux, macOS o Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installa Nessie Computer",
+      "title": "Configura Nessie Computer",
+      "summary": "Installa, associa e gestisci un computer che lavora con gli agenti Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Browser",
+      "title": "Lavora insieme al browser di un agente",
+      "summary": "Guarda il browser di un agente dalla conversazione, tienilo in una finestra separata e prendi il controllo quando serve."
+    },
+    "docsClients": {
+      "navLabel": "Posta clienti",
+      "title": "Rispondi ai clienti nella posta clienti",
+      "summary": "Rispondi, assegna e risolvi le conversazioni con i clienti provenienti da ogni canale, insieme ai tuoi agenti."
+    },
+    "docsCrm": {
+      "navLabel": "Contatti e CRM",
+      "title": "Contatti e CRM",
+      "summary": "Aggiungi e importa contatti, gestisci liste e lavora sulle schede delle persone e delle aziende che servi."
+    },
+    "docsChannels": {
+      "navLabel": "Canali clienti",
+      "title": "Collega i canali clienti",
+      "summary": "Riunisci chat del sito, Facebook, Instagram, email condivise e SMS in Clienti e scegli chi risponde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletter e moduli",
+      "title": "Newsletter, moduli di iscrizione e di contatto",
+      "summary": "Crea e invia una newsletter a una lista di contatti, controlla i risultati e raccogli iscrizioni e messaggi sul tuo sito."
+    },
+    "docsOutreach": {
+      "navLabel": "Contatti in uscita e posta in uscita",
+      "title": "Contatti in uscita e posta in uscita",
+      "summary": "Invia un messaggio a un’intera lista via SMS o email e controlla i messaggi preparati dagli agenti prima dell’invio."
+    },
+    "projectManagement": {
+      "navLabel": "Gestione progetti",
+      "title": "Gestione progetti con gli agenti sulla bacheca",
+      "summary": "Bacheche e ticket in cui persone e agenti lavorano fianco a fianco, con ogni attività visibile e ogni regola espressa in parole semplici."
+    },
+    "projectsGuide": {
+      "navLabel": "Progetti",
+      "title": "Progetti",
+      "summary": "Crea un progetto, scegli chi può vederlo e riunisci attività, documenti e conversazioni in un unico posto."
+    },
+    "boardsGuide": {
+      "navLabel": "Bacheche e ticket",
+      "title": "Bacheche e ticket",
+      "summary": "Organizza il lavoro di un progetto in bacheche, colonne e ticket e assegna i ticket a persone o agenti."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Fonti collegate",
+      "title": "Collega GitHub, Jira, Linear o Trello",
+      "summary": "Porta il lavoro da GitHub, Jira, Linear o Trello su una bacheca di progetto e scegli se Nessie può modificarlo."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashboard",
+      "title": "Dashboard",
+      "summary": "Mostra dati aggiornati dai servizi collegati e dai ticket di un progetto, descrivendo ciò che vuoi vedere."
+    },
+    "agents": {
+      "navLabel": "Agenti IA",
+      "title": "Agenti che lavorano come colleghi e rispondono a te",
+      "summary": "Descrivi un agente in una conversazione, dagli solo gli accessi necessari e mantieni il controllo mentre lavora."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Crea un agente, digli cosa fare e scegli cosa può usare e chi può lavorare con lui."
+    },
+    "agentConversations": {
+      "navLabel": "Lavorare con un agente",
+      "title": "Lavorare con un agente",
+      "summary": "Parla con gli agenti in conversazioni e canali, guida o interrompi il loro lavoro e rispondi alle loro domande."
+    },
+    "agentAutomations": {
+      "navLabel": "Trigger e automazioni",
+      "title": "Trigger e automazioni",
+      "summary": "Programma un agente o attivalo quando arriva un’email, un ticket cambia posizione o viene salvato un documento."
+    },
+    "documents": {
+      "navLabel": "Documenti",
+      "title": "Documenti",
+      "summary": "Organizza, scrivi, condividi e rivedi documenti e file, con persone e agenti che lavorano insieme."
+    },
+    "spreadsheets": {
+      "navLabel": "Fogli di calcolo",
+      "title": "Fogli di calcolo",
+      "summary": "Crea, importa, modifica ed esporta fogli di calcolo su cui persone e agenti lavorano contemporaneamente."
+    },
+    "folderSync": {
+      "navLabel": "Sincronizza i documenti sul computer",
+      "title": "Sincronizza i documenti sul computer",
+      "summary": "Mantieni una copia dei documenti del team in una cartella sul tuo computer, sincronizzata in entrambe le direzioni."
+    },
+    "sharedDocuments": {
+      "navLabel": "Documenti condivisi",
+      "title": "Documenti condivisi su cui possono lavorare i tuoi agenti",
+      "summary": "Un unico posto per documenti, fogli di calcolo e file del team, dove gli agenti leggono e scrivono con te secondo le stesse regole di accesso."
+    },
+    "development": {
+      "navLabel": "Sviluppo software",
+      "title": "Sviluppo software con un agente CTO e i tuoi computer",
+      "summary": "Un agente scrive i ticket e li realizza sui tuoi computer con Claude Code o Codex; tu puoi rispondere a ogni sessione di programmazione da Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Sviluppo",
+      "title": "Sviluppo",
+      "summary": "Configura l’agente CTO, invia ticket ai tuoi computer e segui le sessioni di programmazione e rispondi da Dev."
+    },
+    "localAi": {
+      "navLabel": "I tuoi modelli di IA",
+      "title": "Esegui i tuoi agenti sull’IA che hai già",
+      "summary": "Usa il tuo piano Codex o Claude Code, oppure un modello eseguito sul tuo hardware, per qualsiasi agente di tua proprietà."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agente di ricerca commerciale",
+      "title": "Configura un agente di ricerca commerciale",
+      "summary": "Fornisci a un agente la tua lista di aziende, lascia che faccia ricerche su ciascuna e salvi i risultati nel CRM, e controlla ogni messaggio prima dell’invio."
+    },
+    "localModelsGuide": {
+      "navLabel": "Modelli di IA sui tuoi computer",
+      "title": "Modelli di IA sui tuoi computer",
+      "summary": "Esegui un agente su Codex o Claude Code con il tuo piano, oppure su un modello ospitato con Ollama o un altro server compatibile con OpenAI."
+    }
+  }
+}
