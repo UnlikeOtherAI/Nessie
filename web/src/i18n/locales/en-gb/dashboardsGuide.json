@@ -1,0 +1,155 @@
+{
+  "purpose": {
+    "title": "What dashboards are for",
+    "text": [
+      "A dashboard shows live numbers from the services a project connects and from the project's own tickets: crashes per day, open issues, how much work was finished each week. Connected data is read again on a schedule, every widget says how old its numbers are, and everyone in the project reads the same dashboard, so nobody rebuilds a report to answer the same question twice."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "In <strong>Projects</strong>, expand a project and choose <strong>Dashboards</strong>. The page lists the project's dashboards, with <strong>Search dashboards</strong> above the list.",
+      "The project's <strong>Overview</strong> has a <strong>Dashboards</strong> tile that opens the same list, and one live tile for each dashboard with its name under it. Choose a tile to open that dashboard.",
+      "In a conversation, a dashboard an agent shows appears as a small live preview in the message. Choose the preview to open the dashboard beside the conversation; see <share>Share one in a conversation</share>.",
+      "On an open dashboard, <strong>Dashboard Designer</strong> opens the conversation where the dashboard is built and changed."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "You need a project; see <projects>Projects</projects>. Members of the project, and organisation owners and admins, can create a dashboard in it.",
+      "For numbers from another service, have the web address of the service's API ready and, if the service asks for one, a token. A dashboard of the project's own tickets needs neither."
+    ]
+  },
+  "build": {
+    "title": "Build one with Dashboard Designer",
+    "text": [
+      "Dashboard Designer is an agent that builds dashboards. You describe what you want to watch; it finds the data and lays out the widgets."
+    ],
+    "steps": [
+      "Open the project's <strong>Dashboards</strong> and choose <strong>Ask Dashboard Designer</strong>. In a project with no dashboards yet, <strong>Start a dashboard chat</strong> does the same. A new dashboard opens with the Dashboard Designer conversation beside it.",
+      "Say in plain words what you want to see and where the numbers come from. For example: \"Show crashes per day and the most common open issues from our error tracker at https://errors.example.com/api\", or \"How many tickets did we finish each week this quarter?\"",
+      "Dashboard Designer reads the data, checks what it returns, builds the dashboard and gives it a name. When it needs something from you, it asks.",
+      "When the dashboard is ready, Dashboard Designer shows it in the conversation as a live preview and says what it built. The dashboard beside the conversation fills in as each widget is added.",
+      "To change anything, say so in the same conversation: \"make the trend taller\", \"put the tables side by side\", \"add a card for open issues\". The dashboard changes in place."
+    ],
+    "after": [
+      "You can also attach a CSV, JSON or Excel file and ask for a dashboard of it. An imported file does not refresh: the dashboard shows the file as it was when you attached it.",
+      "The conversation belongs to the dashboard. Its heading says <strong>Shared with everyone who can access this dashboard</strong>: they can all read it and write in it. Open it again at any time with <strong>Dashboard Designer</strong> at the top of the dashboard.",
+      "While <strong>Follow changes</strong> is on, the dashboard outlines the widgets that have just changed and scrolls to the first one. Turn it off at the top of the dashboard if you would rather stay where you are."
+    ]
+  },
+  "widgets": {
+    "title": "What a dashboard can show",
+    "text": [
+      "A dashboard is made of widgets, and each kind answers one question. Ask for them in these words or your own."
+    ],
+    "items": [
+      "<strong>Number card</strong>: what the number is now. A card can also show how much it changed against an earlier period, a small trend line under the number, an icon and a line of detail. The change is green when it is good news and red when it is not, so a fall in errors shows green.",
+      "<strong>Trend</strong>: how a number moved over time, drawn as a line, as a filled area, or as one column for each period, such as a day.",
+      "<strong>Breakdown</strong>: how a number splits across categories, as ranked bars with each label and value written out.",
+      "<strong>Composition</strong>: the share each category makes up, as a ring.",
+      "<strong>Target</strong>: how close the current value is to its target.",
+      "<strong>Correlation</strong>: how two measures relate, as a plot of points.",
+      "<strong>Table</strong>: the records themselves. A cell can be a link that opens the record in a new tab, a coloured status chip, or a number with a bar beside it that shows its size against the largest in the column. A table that holds more rows than it shows says how many more.",
+      "<strong>Status</strong>: whether something is <strong>OK</strong>, <strong>Warning</strong> or <strong>Failing</strong>, and since when."
+    ],
+    "after": [
+      "Dashboard Designer can also put a short note at the top of a dashboard, and a small status chip beside a widget's title."
+    ]
+  },
+  "arrange": {
+    "title": "Arrange it yourself",
+    "steps": [
+      "Open the dashboard and choose <strong>Edit</strong>. The background turns into a dotted grid.",
+      "Drag a widget by its top edge to move it. Widgets snap to the grid, and the others move to make room.",
+      "Drag a widget's right edge, bottom edge or bottom-right corner to resize it. Each kind of widget has a smallest and a largest size.",
+      "Choose <strong>Done</strong>."
+    ],
+    "after": [
+      "The arrangement saves at the end of every drag or resize: the line under the title says <strong>Saving…</strong>, then <strong>Saved</strong>. <strong>Done</strong> only leaves editing, so there is nothing to save or discard. If someone else changed the dashboard while you were arranging it, the line says <strong>Updated by someone else just now</strong> and the dashboard reloads with their change.",
+      "A dashboard keeps a separate arrangement for wide, medium and phone-width screens. You arrange the one you are looking at.",
+      "<strong>History</strong> opens <strong>Versions</strong>, the list of changes to the dashboard: when each was made, what changed, and whether an agent made it. One sitting of rearranging counts as one version. The list is a record; it has no control for going back to an earlier version.",
+      "A dashboard opened beside a conversation is arranged the same way, with <strong>Edit layout</strong> and <strong>Done</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Add a widget yourself",
+    "steps": [
+      "Choose <strong>Edit</strong>, then <strong>Add widget</strong>. On a dashboard with no widgets yet, <strong>Add a widget yourself</strong> does both.",
+      "The <strong>Add a widget</strong> panel lists the eight kinds, each with the question it answers: <strong>Number card</strong>, for example, with \"What is the number now?\". Choose one. <strong>← choose a different kind</strong> takes you back to the list.",
+      "Give the widget a <strong>Title</strong> and choose its <strong>Data source</strong> from the sources that are already connected.",
+      "Choose the columns the widget reads. The panel asks only for what the kind needs and offers only columns of the right type: a <strong>Value</strong>; for a trend, its <strong>Time axis</strong>; for a breakdown or a composition, its <strong>Category</strong>; for a target, the <strong>Current value</strong> and the <strong>Target value</strong>; for a correlation, the <strong>X value</strong> and the <strong>Y value</strong>; for a status, the <strong>State column</strong>. A table takes the source's first six columns.",
+      "For a number card, pick a <strong>Card icon</strong> if you want one. Set the <strong>Tone</strong> to <strong>Neutral</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Success</strong>, <strong>Warning</strong> or <strong>Danger</strong> when colour should say something about the number.",
+      "Choose <strong>Add a widget</strong>. The widget appears at the bottom of the dashboard; drag it to where it belongs."
+    ],
+    "after": [
+      "The panel adds a widget in its plainest form and uses sources that already exist. To connect a new source, to change or remove a widget, or to add a comparison with an earlier period, a trend line on a card, columns in place of a line, or status chips in a table, ask Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Keep it up to date",
+    "text": [
+      "A connected service can be read again on a schedule. Tell Dashboard Designer how often: \"refresh the error numbers every 15 minutes\". A source with no schedule keeps the numbers from its last read. Every widget shows when its numbers were fetched, and turns <strong>Stale</strong> when they are older than its schedule allows.",
+      "For work that is more than reading a service again, such as counting the week's finished tickets every Monday and updating the dashboard, ask Dashboard Designer in the dashboard's conversation for a scheduled update, and say what it should do and when.",
+      "The scheduled updates are listed in the conversation's <strong>Triggers</strong> section, under <strong>Schedules</strong>, each with its instructions. The list is read-only. To change or cancel an update you asked for, ask in the conversation.",
+      "A scheduled update runs with the access of the person who asked for it, checked again before every run."
+    ]
+  },
+  "token": {
+    "title": "Connect a service that needs a token",
+    "steps": [
+      "Tell Dashboard Designer which service you want and that it needs a token. Do not paste the token into the conversation.",
+      "Dashboard Designer sets up the connection, then posts a card with a locked field for the token.",
+      "Paste the token into the field and submit the card. The field shows dots as you type."
+    ],
+    "after": [
+      "The token goes straight to the connection. It is never shown again: not to you, not to Dashboard Designer, and not to anyone reading the conversation, which records only that a token was provided. To replace a token, ask Dashboard Designer for a new card."
+    ]
+  },
+  "share": {
+    "title": "Share one in a conversation",
+    "text": [
+      "Dashboard Designer can show a dashboard in a conversation of the dashboard's own project. Everyone reading sees a small live preview in the message, with the same widgets and the same numbers as the full dashboard.",
+      "Choose the preview to open the dashboard at full size beside the conversation, which stays usable next to it. Under the dashboard, <strong>Source notes</strong> lists where the data came from. <strong>Close dashboard workspace</strong> closes it; on a phone, go back to return to the conversation.",
+      "Showing a dashboard gives nobody access they did not have. The preview loads the dashboard for each reader separately, so someone who cannot open the dashboard sees <strong>Dashboard unavailable — you may not have access to it any more.</strong> in its place, and none of its numbers."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Live</strong>, with a time: the numbers are current. The time is when they were last fetched, such as \"just now\" or \"5m ago\".",
+      "<strong>Stale</strong>, with a time: the numbers are older than the source's schedule allows. They are still the last ones fetched, and the widget is dimmed.",
+      "<strong>Snapshot</strong>, with a time: a copy of the numbers as they were at that moment. A snapshot does not update.",
+      "<strong>No data returned</strong>: the last refresh worked and the service sent back no rows.",
+      "<strong>Refresh failed</strong>, with a time: the last refresh did not work, and the widget shows the numbers from the time given. <strong>Retry</strong> tries again.",
+      "<strong>Data unavailable</strong>: the refresh did not work and there are no earlier numbers to show.",
+      "<strong>Waiting for its first refresh</strong>: the source has not fetched anything yet.",
+      "<strong>You can't see this data</strong>: you can open the dashboard, but you do not have access to the data behind this widget. Ask the dashboard's owner.",
+      "<strong>Can't display this widget</strong>: Nessie cannot draw the widget from its data as it stands, for example because the service now returns different columns.",
+      "<strong>OK</strong>, <strong>Warning</strong>, <strong>Failing</strong>, <strong>Unknown</strong>: what a status widget says. <strong>Unknown</strong> means the service returned a value the widget has no meaning for.",
+      "<strong>Follow changes</strong>: outline the widgets that have just changed and scroll to the first.",
+      "<strong>built by an agent</strong>: in the list of dashboards, one that an agent created."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A dashboard belongs to one project. The project's members, and organisation owners and admins, can open it and its conversation. Nobody in another team sees it.",
+      "Changing a dashboard is for the person who created it and for organisation owners and admins.",
+      "When a project is archived, its dashboards can still be read, but nobody can edit them and they keep the data they had until the project is restored.",
+      "A dashboard is built from the eight kinds of widget only. It cannot run custom code, load another website inside it, or take its own colours and styling; colours come from Nessie's own set.",
+      "To delete a dashboard, choose <strong>Edit</strong>, then <strong>Delete dashboard</strong>, and confirm. This permanently deletes the dashboard, its shared conversation and its scheduled updates. The button is there only for people who are allowed to delete it."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "A dashboard called Reliability. A note runs across the top. Below it are four number cards, each with a small trend line: error events, crashes, open issues and releases with errors. Under the cards, a column chart of crashes per day sits beside ranked bars of errors by project. At the bottom are two tables: the most common open issues, and new and regressed issues with a coloured status chip on each row.",
+      "caption": "A dashboard built by Dashboard Designer: a note, four number cards, a trend, a breakdown and two tables."
+    },
+    "phone": {
+      "alt": "The same Reliability dashboard on a phone, in one column: the note, then the number cards for error events, crashes, open issues and releases with errors, each with its trend line, with the crashes per day chart starting below them.",
+      "caption": "On a phone, the widgets stack in one column."
+    }
+  }
+}
