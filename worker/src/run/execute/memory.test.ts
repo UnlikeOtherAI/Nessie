@@ -18,7 +18,7 @@ import {
   thoughtLineagePrivateSources,
   thoughtWithinReach,
 } from './memory.js'
-import { MEMORY_ENTRY_CHARS, memorySectionBudgetTokens, packMemorySection } from './memory-budget.js'
+import { MEMORY_ENTRY_CHARS, memorySectionBudgetTokens, packMemorySection, thoughtFloorFor } from './memory-budget.js'
 
 /** The team a home is in: every home key names one. */
 const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
@@ -355,6 +355,19 @@ test('the packer fills cards, then procedures, then thoughts and learned entries
   assert.deepEqual([...tight.selected.thoughts, ...tight.selected.learned].map((entry) => entry.id),
     ['t-1', 'learned-1'], 'one of each before a second of either')
   assert.ok(tight.tokens <= 60)
+})
+
+test('a thought below its embedding model\'s floor is dropped, and an unmeasured model has no floor', () => {
+  const thought = (id: string, score?: number) => ({ id, text: id, ...(score === undefined ? {} : { score }) })
+  const thoughts = [thought('close', 0.71), thought('far', 0.42), thought('unknown')]
+  const floored = packMemorySection({ budgetTokens: 900, cards: [], learned: [], procedures: [], thoughts,
+    thoughtFloor: thoughtFloorFor('jina-embeddings-v3') })
+  assert.deepEqual(floored.selected.thoughts.map((entry) => entry.id), ['close', 'unknown'])
+  assert.deepEqual(floored.omitted, [{ id: 'far', reason: 'floor', section: 'memory_thoughts' }])
+  assert.equal(thoughtFloorFor('some-local-model'), null)
+  const unmeasured = packMemorySection({ budgetTokens: 900, cards: [], learned: [], procedures: [], thoughts,
+    thoughtFloor: thoughtFloorFor('some-local-model') })
+  assert.equal(unmeasured.selected.thoughts.length, 3)
 })
 
 

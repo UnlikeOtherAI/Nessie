@@ -350,6 +350,9 @@ does not start.
     measured that and chose the 5 %. `searchThoughtCandidatesInScopes` orders
     its rows by that score itself: it joins the ranked rows back to `thoughts`,
     a join keeps no order, and recall keeps the first rows it is given.
+    A recalled thought whose cosine is under its embedding model's floor
+    (`THOUGHT_FLOORS`, 0.60 for `jina-embeddings-v3`) is left out of the memory
+    block; a model without a measured floor keeps every thought.
   - **Reported to the memory service.** After the run, the worker reports the
     outcome of each applied learned memory as `use` with `kind: 'outcome'`,
     `outcome` `pass` or `fail`, `mode: 'production'` and the source as
