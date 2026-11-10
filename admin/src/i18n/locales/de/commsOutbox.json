@@ -41,14 +41,11 @@
   "brief": {
     "from": "Von",
     "title": "Warum diese Nachricht",
-    "hide": "Ausblenden",
-    "show": "Anzeigen",
     "to": "An",
     "reasonBy": "Warum {{agent}} sie ausgewählt hat",
     "findings": "Erkenntnisse",
     "source": "(aus {{title}})",
-    "evidence": "Belege ({{count}})",
-    "folded": "Gründe und Belege des Agenten"
+    "evidence": "Belege ({{count}})"
   },
   "evidence": {
     "kinds": {

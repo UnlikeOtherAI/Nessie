@@ -41,14 +41,11 @@
   "brief": {
     "from": "De",
     "title": "Pourquoi ce message",
-    "hide": "Masquer",
-    "show": "Afficher",
     "to": "À",
     "reasonBy": "Pourquoi {{agent}} les a choisis",
     "findings": "Ce qu'il a trouvé",
     "source": "(source : {{title}})",
-    "evidence": "Preuves ({{count}})",
-    "folded": "Les raisons et les preuves de l'agent"
+    "evidence": "Preuves ({{count}})"
   },
   "evidence": {
     "kinds": {

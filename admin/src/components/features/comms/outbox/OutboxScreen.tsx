@@ -12,9 +12,6 @@ import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
 import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest } from './outbox-model'
 
-/** Whether "Why this message" starts open, remembered per browser. */
-const BRIEF_OPEN_KEY = 'nessie.comms.outboxBriefOpen'
-
 /**
  * Clients › Outbox: the list beside the open message where both fit, as the
  * Inbox lays out, and one of them at a time on a phone with Back to the list.
@@ -51,13 +48,6 @@ export const OutboxScreen = ({
   const columnFit = useOptionalColumnFit(QUEUE_AND_READER_MIN)
   const [queueWidth, setQueueWidth] = useState(() =>
     storedColumnWidth(getStoredJson(QUEUE_WIDTH_KEY), QUEUE_WIDTH.fallback))
-  const [briefOpen, setBriefOpen] = useState(() => getStoredJson(BRIEF_OPEN_KEY) !== false)
-  const toggleBrief = () => {
-    setBriefOpen((open) => {
-      setStoredJson(BRIEF_OPEN_KEY, !open)
-      return !open
-    })
-  }
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const widths = inboxColumnWidths({ available: columnFit.width ?? 0, context: null, queue: queueWidth })
   const selected = items.find((item) => item.id === selectedId)
@@ -99,13 +89,11 @@ export const OutboxScreen = ({
         {selected ? (
           <OutboxReader
             actions={actionsFor(selected)}
-            briefOpen={briefOpen}
             busy={busyId === selected.id}
             item={selected}
             justSent={justSent}
             key={selected.id}
             now={now}
-            onToggleBrief={toggleBrief}
             othersWaiting={othersWaiting}
             problem={problem}
           />
