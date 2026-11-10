@@ -1,0 +1,57 @@
+{
+  "manifest": {
+    "blocks": [
+      {
+        "kind": "instructions",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Mira.\n\n- You have access to tools. Use them when needed to answer the request accurately.\n- When you finish, report what you did, what you verified and anything unconfirmed.\n- Keep answers short and in one paragraph where possible.\n- Match the register of the message you are replying to. Short casual question → short casual answer.\n\nAGENTS.md:\n# Mira\n\nYou are the operations assistant for Fernhill Studio.\n\npersonality.md:\nWarm, direct and brief.\n\nUse tool_catalog to find and load the operations a task needs."
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "messages": [
+          {
+            "role": "user",
+            "content": "[#a41c9e] did Ostrow Print send the revised quote yet?"
+          }
+        ]
+      },
+      {
+        "kind": "exchange",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": "Checking the inbox.",
+            "reasoning": "Search the inbox for a recent quote from Ostrow Print.",
+            "toolCalls": [
+              {
+                "toolCallId": "call_19bd",
+                "toolName": "gmail_search",
+                "arguments": {
+                  "query": "from:ostrowprint.example quote newer_than:14d"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "toolCallId": "call_19bd",
+            "content": "[{\"threadId\": \"18f3a9c27d4e0b61\", \"subject\": \"Revised quote: brochure run\", \"from\": \"ops@ostrowprint.example\", \"snippet\": \"Attached is the revised quote, 1,200 copies at 0.84 each, valid until 31 October.\", \"date\": \"2026-10-13T15:22:09.000Z\", \"unread\": true}]\n[Retained evidence: 2a9f4c1e-7b3d-4e58-9a06-d1c3b5e7f924]\n[Persisted successful tool_call id: 8c1d3e5f-a2b4-4c69-8d7e-f0a1b2c3d4e5]"
+          }
+        ]
+      },
+      {
+        "kind": "exchange",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": "Yes. I searched the inbox with query from:ostrowprint.example (1 result, thread 18f3a9c27d4e0b61). Verified: the revised quote arrived on 13 October: 1,200 copies at 0.84 each, valid until 31 October. Unconfirmed: whether anyone replied. Limits kept: I did not open attachments or send anything."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -41,14 +41,11 @@
   "brief": {
     "from": "Da",
     "title": "Perché questo messaggio",
-    "hide": "Nascondi",
-    "show": "Mostra",
     "to": "A",
     "reasonBy": "Perché {{agent}} li ha scelti",
     "findings": "Cosa ha trovato",
     "source": "(fonte: {{title}})",
-    "evidence": "Prove ({{count}})",
-    "folded": "Le ragioni e le prove dell'agente"
+    "evidence": "Prove ({{count}})"
   },
   "evidence": {
     "kinds": {

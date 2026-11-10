@@ -4,6 +4,8 @@ import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/s
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { queueTriggerRun } from './trigger-run.js'
+import { dispatchWebhookTrigger } from './trigger-webhook.js'
+import { readSentryWebhookSettings } from '@nessie/schemas'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 
 // sp-webhook: re-attempt a previously-failed trigger delivery. Loads the trigger
@@ -105,6 +107,14 @@ export const reattemptTriggerDelivery = async (
   }
 
   const retry = { retryCount: input.retryCount, reuseDeliveryId: input.reuseDeliveryId }
+
+  if (trigger.type === 'webhook' && input.source === 'webhook' && readSentryWebhookSettings(trigger.config)) {
+    const dedupeKey = input.dedupeKey?.replace(/^webhook:/, '')
+    if (!dedupeKey) throw new Error('SENTRY_DELIVERY_KEY_REQUIRED')
+    await dispatchWebhookTrigger(prisma, { triggerId: input.triggerId, dedupeKey, payload: input.payload },
+      humanAuthorityAdmission, retry)
+    return
+  }
 
   if (trigger.workflowInstallationId && trigger.workflowInstallation) {
     await queueWorkflowTriggerRun(prisma, {

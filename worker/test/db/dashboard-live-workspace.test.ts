@@ -189,13 +189,62 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
     },
   }
   context.toolCallId = randomUUID()
-  await runDashboardTool('dashboard_widget_add', context, addWidgetArgs, services)
-  await runDashboardTool('dashboard_widget_add', context, addWidgetArgs, services)
+  const added = await runDashboardTool('dashboard_widget_add', context, addWidgetArgs, services)
+  const addedAgain = await runDashboardTool('dashboard_widget_add', context, addWidgetArgs, services)
   assert.equal(
     await prisma.dashboardWidget.count({ where: { dashboardId: dashboard.id } }),
     1,
     'retrying one add-widget tool call must replay instead of duplicating',
   )
+  // A new widget has no place yet, and the result ends by saying so.
+  assert.match(added.outputPreview, new RegExp('^Added a table widget \\(id=[0-9a-f-]{36}\\)\\.\\n'
+    + 'Design check: 1 finding\\n- unplaced_widget: "Quarterly revenue" is not on the large layout\\. '
+    + 'Place it with dashboard_widget_move rows\\.$'))
+  assert.equal(addedAgain.outputPreview, added.outputPreview)
+
+  // Rows through the real service: two number cards share the first row and
+  // the table takes the second, on all three breakpoints.
+  const cards: string[] = []
+  for (const title of ['Revenue', 'Latest quarter']) {
+    context.toolCallId = randomUUID()
+    const card = await runDashboardTool('dashboard_widget_add', context, {
+      dashboardId: dashboard.id,
+      definition: {
+        binding: { value: 'revenue' }, kind: 'stat', presentation: { title }, schemaVersion: 1, sourceId: source.id,
+      },
+    }, services)
+    cards.push(/id=([0-9a-f-]{36})/.exec(card.outputPreview)![1]!)
+  }
+  const [revenue, latest] = cards as [string, string]
+  const table = await prisma.dashboardWidget.findFirstOrThrow({ where: { dashboardId: dashboard.id, kind: 'table' } })
+  context.toolCallId = randomUUID()
+  const unplaced = await runDashboardTool('dashboard_widget_move', context, {
+    dashboardId: dashboard.id, rows: [{ widgetIds: cards }],
+  }, services)
+  assert.equal(unplaced.outputPreview,
+    `Rows must place every widget, and "Quarterly revenue" (${table.id}) is in none. Add it to a row.`)
+  context.toolCallId = randomUUID()
+  const arranged = await runDashboardTool('dashboard_widget_move', context, {
+    dashboardId: dashboard.id, rows: [{ widgetIds: cards }, { widgetIds: [table.id] }],
+  }, services)
+  assert.equal(arranged.outputPreview, 'Arranged 3 widgets in 2 rows.\nDesign check: no findings.')
+  assert.deepEqual((await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })).layout, {
+    lg: [
+      { h: 4, w: 6, widgetId: revenue, x: 0, y: 0 },
+      { h: 4, w: 6, widgetId: latest, x: 6, y: 0 },
+      { h: 10, w: 12, widgetId: table.id, x: 0, y: 4 },
+    ],
+    md: [
+      { h: 4, w: 4, widgetId: revenue, x: 0, y: 0 },
+      { h: 4, w: 4, widgetId: latest, x: 4, y: 0 },
+      { h: 10, w: 8, widgetId: table.id, x: 0, y: 4 },
+    ],
+    sm: [
+      { h: 4, w: 4, widgetId: revenue, x: 0, y: 0 },
+      { h: 4, w: 4, widgetId: latest, x: 0, y: 4 },
+      { h: 10, w: 4, widgetId: table.id, x: 0, y: 8 },
+    ],
+  })
   const presented = await runDashboardTool('dashboard_present', context, { dashboardId: dashboard.id }, services)
   assert.match(presented.outputPreview, /Presented/)
 
@@ -226,6 +275,7 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
     },
   }, services)
   assert.match(updated.outputPreview, /Updated dashboard/)
+  assert.match(updated.outputPreview, /\nDesign check: no findings\.$/)
 
   const [delta, version, material] = await Promise.all([
     prisma.dashboardDelta.findFirstOrThrow({
@@ -250,6 +300,10 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   assert.ok(read.outputPreview.includes(`"revision":${delta.revision}`))
   assert.ok(read.outputPreview.includes('"widgetId":'))
   assert.ok(read.outputPreview.includes('"definition":'))
+  // Each widget's large rect with its height in px, then the design check after the untrusted frame.
+  assert.ok(read.outputPreview.includes('\nRevenue (stat) — large x=0 y=0 w=6 h=4, 164 px tall — '))
+  assert.ok(read.outputPreview.includes('\nQuarterly revenue (table) — large x=0 y=4 w=12 h=10, 428 px tall — '))
+  assert.ok(read.outputPreview.endsWith('\nEND UNTRUSTED EXTERNAL DATA\nDesign check: no findings.'))
   context.channel.dashboardId = dashboard.id
   context.toolCallId = randomUUID()
   const change = { dashboardId: dashboard.id, baseRevision: delta.revision,

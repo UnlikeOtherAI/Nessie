@@ -13,7 +13,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
     'tools (web search, fetching URLs, reading/writing files, sending messages, ' +
     'MCP tools, delegating to sub-agents, etc.) — describe it in plain language in ' +
     '`instructions`. When the schedule fires you run with those instructions as ' +
-    'your prompt and report back in the target conversation; findings are saved to ' +
+    'your prompt, and what is worth telling goes to the target conversation; findings are saved to ' +
     'your long-term memory automatically. Defaults to the current conversation if ' +
     'no target is given. Examples: every weekday 9am → cron "0 9 * * 1-5"; ' +
     'hourly → cron "0 * * * *"; once at a specific time → kind "once" with an ISO ' +
@@ -35,7 +35,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'string',
         description:
           'Plain-language description of the task to perform each time the ' +
-          'schedule fires, including how to report the result.',
+          'schedule fires, including what is worth telling the person and when to stay quiet.',
       },
       schedule: {
         type: 'object',

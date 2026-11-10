@@ -117,7 +117,9 @@ export const KB_WORKBOOK_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   description: 'Read a saved original XLSX file through the Documents preview reader. Omit columns to discover '
     + 'worksheet/header names only; no data cells are returned until you explicitly choose columns. '
     + 'Choose only fields needed for the task; do not select credentials or token-bearing links. '
-    + 'Pass the returned versionId and worksheet on subsequent calls. Excel row numbers include the header row. '
+    + 'Pass the returned versionId and worksheet on subsequent calls. Each row comes back with its Excel row '
+    + '`number`, which counts the header row; when you cite or save a row, copy that number from the result '
+    + 'beside the row\'s own key value instead of working it out. '
     + 'This reads literal/cached values, never evaluates formulas or follows cell links.',
   parameters: {
     type: 'object', required: ['pageId'], properties: {

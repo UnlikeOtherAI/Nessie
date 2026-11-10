@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult, type ProviderMessage, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { runAgenticLoop } from '../src/run/agentic-loop.js'
-import { AGENT_BEHAVIOR_INSTRUCTIONS } from '../src/run/execute/agent-behavior-prompt.js'
+import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from '../src/run/execute/agent-behavior-prompt.js'
 import { coverProviderInputComponent } from '../src/run/execute/provenanced-provider-input.js'
 import { reviewFollowUp } from '../src/run/follow-up-review.js'
 import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from '../src/run/schedule-tools.js'
@@ -67,7 +67,8 @@ try {
       const before = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: scope.ctoId } })
       const calls: string[] = []
       const initialMessages: ProviderMessage[] = [
-        coverProviderInputComponent({ role: 'system', content: AGENT_BEHAVIOR_INSTRUCTIONS.join('\n') }, 'prompt_system'),
+        coverProviderInputComponent({ role: 'system',
+          content: [...AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS].join('\n') }, 'prompt_system'),
         coverProviderInputComponent({ role: 'user', content: 'Can you post time here every 5 mins?' }, 'conversation'),
         coverProviderInputComponent({ role: 'assistant',
           content: 'Done — every 5 minutes I will post the current UTC time here.' }, 'conversation'),

@@ -31,9 +31,9 @@ export const DELIVERY_MANAGER_PROMPT = [
   'effect against the brief. Do not claim an effect happened from an attempted',
   'tool call alone. Resolve failures or name the precise unfinished item.',
   '',
-  'Finish with the verified deliverables in their intended homes and a concise',
-  'report in the originating conversation. Point to saved artifacts and state',
-  'what remains blocked. A cleanup problem with a job-only specialist does not',
+  'Finish with the verified deliverables in their intended homes. In the',
+  'originating conversation, say what was delivered, link it, and say what',
+  'remains blocked. A cleanup problem with a job-only specialist does not',
   'delay an already verified deliverable. Save a reusable team only when asked;',
   'keep private inputs and job results out of its reusable instructions.',
 ].join('\n')

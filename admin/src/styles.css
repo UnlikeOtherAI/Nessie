@@ -1094,6 +1094,141 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
    the one tile that does not compete for the eye. */
 .project-nav-tile[data-tone='config'] { --tile: var(--tx3); }
 
+/* ── Dashboard widgets ─────────────────────────────────────────────────────
+   One categorical order for every chart, stepped for light and dark so a
+   series keeps its hue in every theme. These are identity colours only: a
+   status still paints from the theme's own tones. The order is the
+   colour-blind-safety mechanism, so it is fixed and never cycled
+   (docs/standards/dashboard-widgets.md). */
+:root {
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
+  --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #6250d6; --chart-8: #e34948;
+  --chart-other: #8a8d93;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --chart-1: light-dark(#2a78d6, #3987e5); --chart-2: light-dark(#eb6834, #d95926);
+    --chart-3: light-dark(#1baf7a, #199e70); --chart-4: light-dark(#eda100, #c98500);
+    --chart-5: light-dark(#e87ba4, #d55181); --chart-6: light-dark(#008300, #008300);
+    --chart-7: light-dark(#6250d6, #9085e9); --chart-8: light-dark(#e34948, #e66767);
+    --chart-other: light-dark(#8a8d93, #7d828a);
+  }
+}
+
+/* The card is a size container: the grid decides its box, and the card decides
+   what that box has room for. The number and the plot always win; captions,
+   the freshness wording and the sparkline give way first. A container query
+   measures the content box, so every threshold below is the card's height or
+   width less its padding and border (28px and 34px). */
+.dashboard-widget {
+  container: dashboard-widget / size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.dashboard-widget[data-density='compact'] { padding: 10px 12px; }
+.dashboard-widget[data-style='emphasis'] {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--sep));
+  background: linear-gradient(var(--panel-soft), var(--panel-soft)), var(--panel);
+}
+.dashboard-widget[data-style='quiet'] { border-color: transparent; background: transparent; }
+
+.dashboard-widget-header { display: flex; min-width: 0; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.dashboard-widget-icon {
+  display: flex; flex: none; width: 28px; height: 28px; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm); background: var(--widget-tone-soft, var(--overlay-weak));
+  color: var(--widget-tone-ink, var(--tx2));
+}
+/* The title outranks the freshness wording: when both cannot fit, the wording
+   is what truncates, down to its dot. */
+.dashboard-widget-heading { flex: 0 1 auto; min-width: 0; }
+.dashboard-widget-freshness {
+  display: flex; flex: 0 1000 auto; min-width: 6px; align-items: center; gap: 6px; margin-left: auto;
+  padding-top: 3px; overflow: hidden; font-size: 11px; line-height: 16px; color: var(--tx3); white-space: nowrap;
+}
+.dashboard-widget-freshness > :first-child { flex: none; }
+.dashboard-widget-freshness-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dashboard-widget-freshness[data-attention='true'] { color: var(--warning-text); }
+.dashboard-widget-caption {
+  margin-top: 8px; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--tx3);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+@container dashboard-widget (height < 200px) {
+  .dashboard-widget-caption { display: none; }
+}
+@container dashboard-widget (width < 250px) {
+  .dashboard-widget-freshness-label { display: none; }
+}
+@container dashboard-widget (height < 100px) {
+  .dashboard-widget-header { margin-bottom: 4px; }
+}
+
+/* A number card: the value, one line of detail, and a sparkline in whatever
+   height is left over, pinned to the bottom. The value takes its size from the
+   card, and the sparkline is the first thing a short card drops. */
+.dashboard-stat { display: flex; height: 100%; min-height: 0; flex-direction: column; }
+.dashboard-stat-value-row { display: flex; flex: none; min-width: 0; align-items: baseline; gap: 8px; }
+.dashboard-stat-value {
+  overflow: hidden; font-size: clamp(28px, 24cqh, 44px); font-weight: 600; line-height: 1.2;
+  letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap;
+}
+.dashboard-stat-detail {
+  flex: none; overflow: hidden; margin-top: 2px; font-size: 12px; line-height: 16px;
+  color: var(--tx3); text-overflow: ellipsis; white-space: nowrap;
+}
+.dashboard-stat-spark { position: relative; flex: 1 1 0; min-height: 0; max-height: 72px; margin-top: auto; }
+.dashboard-stat-spark-plot { position: absolute; inset: 8px 0 0; }
+@container dashboard-widget (height < 120px) {
+  .dashboard-stat-spark { display: none; }
+}
+@container dashboard-widget (height < 84px) {
+  .dashboard-stat-detail { display: none; }
+}
+
+/* A plot and its legend. The legend sits under the plot; an author can ask
+   for it beside the plot, which a card too narrow for both declines — the plot
+   keeps the width and the legend folds back underneath, names only. */
+.dashboard-chart { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 8px; }
+.dashboard-chart-legend { flex: none; min-width: 0; }
+.dashboard-legend {
+  display: flex; min-width: 0; flex-wrap: wrap; justify-content: center; column-gap: 16px; row-gap: 4px;
+  font-size: 11px; line-height: 16px;
+}
+.dashboard-legend-value {
+  display: none; flex: none; margin-left: auto; padding-left: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums; color: var(--tx);
+}
+@container dashboard-widget (width >= 400px) {
+  .dashboard-chart[data-side='true'] { flex-direction: row; align-items: stretch; gap: 16px; }
+  .dashboard-chart[data-side='true'] .dashboard-chart-legend { display: flex; width: 42%; max-width: 220px; }
+  .dashboard-legend[data-stacked='true'] {
+    flex-direction: column; flex-wrap: nowrap; justify-content: center; row-gap: 6px; width: 100%;
+    font-size: 12px;
+  }
+  .dashboard-legend[data-stacked='true'] .dashboard-legend-value { display: block; }
+}
+
+/* A ranked list of bars: one line of label and value over one thin bar. */
+.dashboard-ranked { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 10px; overflow-y: auto; }
+.dashboard-ranked-row { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 5px; }
+.dashboard-ranked-track { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
+.dashboard-ranked-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; }
+
+/* A table in a card: the expand control sits in the heading row's own
+   height, and the last heading leaves it room instead of sliding under it. */
+.dashboard-widget .admin-table-expand-button { top: 0; right: 0; }
+.dashboard-widget .admin-expandable-table__viewport > table > thead > tr > th:last-child { padding-right: 2.25rem; }
+
+/* A table cell drawn as a number beside a bar scaled to its column. */
+.dashboard-cell-bar { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.dashboard-cell-bar-track { flex: 1; height: 6px; min-width: 24px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
+.dashboard-cell-bar-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--chart-1); }
+
 /* ── A dashboard rendered small ────────────────────────────────────────────
    The frame clips a canvas laid out at `SCALED_CANVAS_WIDTH` and scaled down,
    so what is inside is the real dashboard rather than a picture of one. The
@@ -10156,6 +10291,8 @@ select.admin-input:disabled {
 
 .settings-disclosure-body {
   display: grid;
+  /* One column no wider than the fold, so a truncating row inside still truncates. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding-top: 12px;
 }

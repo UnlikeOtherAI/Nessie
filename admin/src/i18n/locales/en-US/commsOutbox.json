@@ -41,14 +41,11 @@
   "brief": {
     "from": "From",
     "title": "Why this message",
-    "hide": "Hide",
-    "show": "Show",
     "to": "To",
     "reasonBy": "Why {{agent}} chose them",
     "findings": "What it found",
     "source": "(from {{title}})",
-    "evidence": "Evidence ({{count}})",
-    "folded": "The agent's reasons and evidence"
+    "evidence": "Evidence ({{count}})"
   },
   "evidence": {
     "kinds": {

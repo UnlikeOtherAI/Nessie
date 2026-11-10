@@ -147,7 +147,7 @@
     "steps": [
       "Open the record the agent names in <strong>Clients</strong> and read what it saved. Check one or two facts against their sources.",
       "Press <strong>Review in the Outbox</strong> on its card, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
-      "Open the message. <strong>Why this message</strong> shows who it is to, why the agent chose them, what it found and the evidence it used. Check that the evidence points at the right row and the right company.",
+      "Open the message. It comes first, with who it is to. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence it used. Check that the evidence points at the right row and the right company.",
       "Edit the words if you like, then send it, schedule it, or leave it for the person who answers that channel."
     ],
     "after": [
@@ -155,7 +155,7 @@
       "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a replacement as a new request, saying in its reason which message it replaces. The old request already holds that address and will not take it twice. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
     ],
     "figure": {
-      "alt": "The Outbox: prepared emails to review on the left, one open on the right with why the agent chose that person, what it found and its evidence.",
+      "alt": "The Outbox: prepared emails to review on the left, one open on the right with the email first, then why the agent chose that person, what it found and its evidence.",
       "caption": "Each prepared message shows the agent's reasons and evidence. Skip, Send back to agent…, Schedule… and Send email are all the person's."
     }
   },
