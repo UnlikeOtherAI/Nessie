@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",
+    "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/crm-relationship-choices.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",
     "test:document-agents": "node scripts/run-tests.mjs unit test/document-site-agent.test.ts test/workbook-site-agent.test.ts test/knowledge-page-editor.test.ts",
     "test:e2e:document-agents": "node --max-old-space-size=5120 e2e/document-agents/run.mjs",
     "test:e2e:team-danger": "node e2e/team-danger/run.mjs",
@@ -306,6 +306,7 @@
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
     "test:e2e:clients-lifecycle": "node e2e/crm-records/lifecycle-stages.mjs",
     "test:e2e:client-tasks": "node e2e/client-tasks/run.mjs",
+    "test:e2e:crm-relationships": "node e2e/crm-records/relationships.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
     "test:e2e:crm-definition-validation": "node e2e/crm-records/definition-validation.mjs",
     "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",

@@ -782,7 +782,29 @@
     "noLocations": "No locations yet. A location is a place a business has: a shop, an office, a site. Add it from the business's page.",
     "noMatch": "No records match.",
     "moreFieldsCount": "More fields ({{count}})",
-    "addLocation": "Add location"
+    "addLocation": "Add location",
+    "anyRecordType": "Any record type",
+    "unknownRecordType": "Unknown record type",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Choose which records to view or link to {{name}}.",
+    "missingRelationshipType": "Nessie doesn't know what kind of record this relationship links to, so you can't add a link here. Existing links still show below.",
+    "noMatchingRelationships": "No records linked by this relationship yet.",
+    "chooseRelatedRecord": "Choose from {{object}}",
+    "linkPreview": "This will link: {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Your CRM has more than one relationship named “{{relationship}}”. They keep separate links. Check the linked records below before adding one. If you are not sure which to use, ask your CRM administrator.",
+    "relationshipCardinality": {
+      "one_to_one": "One source record to one target record",
+      "one_to_many": "One source record to many target records",
+      "many_to_one": "Many source records to one target record",
+      "many_to_many": "Many source records to many target records"
+    },
+    "indistinguishableRecordTypes": "Some kinds in this list have the same name. If you are not sure which is right, ask your CRM administrator.",
+    "changeRecord": "Change",
+    "currentRecord": "{{name}} (this record)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "This relationship can link to more than one kind of record. Choose the kind first.",
+    "searchRecordType": "Search {{object}}",
+    "unlinkHelp": "Unlink removes the link. The record itself is kept."
   },
   "fieldNames": {
     "domains": "Website domains",
