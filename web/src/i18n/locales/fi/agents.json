@@ -1,0 +1,58 @@
+{
+  "intro": "Jokaisella tiimillä on selkeitä, toistuvia tehtäviä, joista kukaan ei erityisemmin pidä: aamun tarkistus, ensimmäinen vastaus, yhteenveto ja seuranta. Nessie-tiimissä voit antaa ne agentille — tekoälykollegalle, jolla on nimi, tehtävänkuva ja vain antamasi käyttöoikeudet. Se tekee työn siellä, missä tiimisi jo keskustelee.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 henkilöä · 2 agenttia",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "tarkista eiliset myöhästyneet toimitukset ja luonnostele pahoitteluviestit",
+    "reply": "Löysin 4 toimitusta. Luonnokset ovat valmiina lähetettäviksi.",
+    "chip": "Valmis viestiketjussa · 4 luonnosta hyväksyttäväksi"
+  },
+  "describe": {
+    "title": "Kuvaile tehtävä, niin agentti määritetään",
+    "text": "Avaa <strong>Uusi agentti</strong> ja kerro Agent Designerille omin sanoin, mitä tarvitset. Se kysyy, mitä sen vielä pitää tietää, ja täyttää luonnoksen keskustelun viereen: nimen, ohjeet, mallin, verkkokäyttöoikeudet, käyttäjät ja muut asetukset. Muuta tarvittavia kohtia ja paina <strong>Luo agentti</strong>. Agentti on valmis työhön.",
+    "figureAlt": "Agent Designerin keskustelu uuden Delivery Helper -nimisen agentin luonnoksen vieressä",
+    "link": "Katso vaiheittaiset ohjeet: <guide>agentin luominen</guide>."
+  },
+  "access": {
+    "title": "Vain antamasi käyttöoikeudet",
+    "text": "Agentti ei oletusarvoisesti pääse Nessien omien työkalujen ulkopuolelle. Voit ottaa käyttöön sen tarvitsemat sovellukset, tiimin selaimen, tietokoneet, joilla se voi työskennellä, sekä sähköpostiosoitteen. Asetus tallentuu heti, kun painat kytkintä. <strong>Tarkista käyttöoikeudet</strong> kertoo selkeästi, mihin agentti pääsee ja miksi.",
+    "figureAlt": "Agentin Käyttöoikeudet-välilehti, jossa on kytkin jokaiselle työkalulle ja sovellukselle",
+    "link": "Katso <guide>miten valitset agentin käyttöön sopivat työkalut</guide> ja <browsers>selainta käyttävät agentit</browsers>."
+  },
+  "where": {
+    "title": "Agentti työskentelee siellä, missä tiimisi toimii",
+    "text": "Voit pyytää omaa henkilökohtaista avustajaasi keskustelussasi, lähettää viestin suoraan agentille tai mainita sen kanavalla. Vilkkaalla kanavalla agentti vastaa viestisi alle viestiketjuun, jolloin pääkeskustelu pysyy luettavana. Jaetut agentit työskentelevät koko tiimin puolesta, yksityiset vain sinun puolestasi."
+  },
+  "control": {
+    "title": "Päätösvalta pysyy sinulla työn aikana",
+    "items": [
+      "<strong>Seuraa agentin työtä.</strong> Puhekuplassa näkyy agentin viimeisin ajatus. Avaa kupla, niin näet kaikki vaiheet.",
+      "<strong>Muuta suuntaa.</strong> Lähetä viesti agentin työskennellessä. Se lukee viestin seuraavassa vaiheessa ja jatkaa siitä aloittamatta alusta.",
+      "<strong>Pysäytä agentti.</strong> Pysäytyspainike löytyy puhekuplasta ja agentin sivulta.",
+      "<strong>Hyväksy tärkeät toimet.</strong> Ennen sähköpostin tai muun ihmisen hyväksyntää vaativan asian lähettämistä agentti kysyy luvan keskustelun kortilla. Yksi painallus antaa sille luvan jatkaa."
+    ],
+    "figureAlt": "Kaksi agenttia työskentelee keskustelussa; kummankin viimeisin ajatus ja pysäytyspainike näkyvät",
+    "link": "Katso <guide>näin työskentelet agentin kanssa</guide>."
+  },
+  "automations": {
+    "title": "Työ jatkuu, vaikka kukaan ei olisi paikalla",
+    "text": "Aseta agentti toimimaan aikataulun mukaan tai käynnistymään, kun sähköposti saapuu, tiketti siirtyy eteenpäin tai asiakirja tallennetaan. Voit myös sanoa: ”tarkista jaettu saapuneet-kansio arkisin kello yhdeksän ja kerro, mikä vaatii huomiotani”. Jos tarkistuksessa ei löydy mitään uutta, agentti päivittää oman tilarivinsä sen sijaan, että täyttäisi kanavan viesteillä.",
+    "link": "Katso <guide>käynnistimet ja automaatiot</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Lähetetäänkö neljä pahoitteluviestiä eilen myöhästyneiden toimitusten asiakkaille?",
+    "chip": "Jana hyväksyi · lähetetty"
+  },
+  "team": {
+    "title": "Asiantuntijatiimi yhden kaiken hoitavan agentin sijaan",
+    "text": "Koordinoiva agentti voi jakaa työn osia asiantuntijoille — tutkijalle, tarkistajalle ja kirjoittajalle — joilla kullakin on oma mallinsa, ohjeensa ja käyttöoikeutensa. Agent Designer voi suunnitella koko tiimin kanssasi ja näyttää siitä kaavion ennen tallentamista. Agentit myös oppivat työssään. Voit lukea, korjata tai unohtaa niiden muistamat asiat.",
+    "link": "Katso <guide>asiantuntijatiimit</guide> ja <memories>mitä agentti muistaa</memories>."
+  },
+  "start": {
+    "title": "Aloita yhdestä tehtävästä",
+    "text": "Valitse tehtävä, jonka tiimisi toistaa joka viikko, ja anna se agentille. <agents>Agenttioppaassa</agents>, <conversations>agentin kanssa työskentelyn ohjeissa</conversations> ja <automations>käynnistimiä ja automaatioita käsittelevissä ohjeissa</automations> näet kaikki vaiheet.",
+    "cta": "Pyydä kutsua"
+  }
+}

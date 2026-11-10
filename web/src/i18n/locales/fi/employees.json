@@ -1,0 +1,36 @@
+{
+  "intro": "Useimmat yritykset toimivat ohjelmistoilla, jotka ovat niitä käyttävien ihmisten ikäisiä tai vanhempia: hallintapaneeli, varausjärjestelmä tai sisäinen työkalu, joka hoitaa asiansa eikä vaihdu tänä vuonna. Digitaalinen työntekijä on Nessie-agentti, joka toimii kyseisen ohjelmiston sisällä. Lisää sivulle yksi koodinpätkä, niin sen viereen avautuu keskustelu — ChatGPT-tyylinen avustaja, jota tiimisi on kaivannut työkaluunsa, ilman että työkalua tarvitsee rakentaa uudelleen.",
+  "how": {
+    "title": "Näin se toimii",
+    "items": [
+      "<strong>Yksi koodinpätkä.</strong> Rekisteröi sivuston osoite Nessie Adminissa ja kopioi asennusskripti. Lisää skripti verkkosovellukseesi tai hallintapaneeliisi. Keskustelu on sen jälkeen jokaisella sivulla.",
+      "<strong>Agentti näkee käyttäjän avoimen sivun.</strong> Agentti lukee näytöllä näkyvät asiat — lomakkeen, taulukon ja linkit — ja toimii järjestelmässä käyttäjän omilla käyttöoikeuksilla. Se ei saa käyttäjää laajempia oikeuksia.",
+      "<strong>Agentti tekee asioita.</strong> Käyttäjän luvalla se täyttää lomakkeen, avaa linkin ja käyttää ohjaimia: kaksikymmentä klikkausta vaativa työ hoituu yhdellä lauseella.",
+      "<strong>Agentti muistaa toimintatavat.</strong> Ylläpitäjä voi opettaa keskustelussa agentille uudelleenkäytettävän menettelytavan — miten tässä järjestelmässä käsitellään hyvitys tai siirretään varaus. Menettely tarkistetaan ennen tallennusta, ja siitä poistetaan kaikki henkilöön tai asiakkaaseen liittyvät tiedot.",
+      "<strong>Korjaat sen kerran.</strong> Kerro, mistä et pitänyt, niin se ei toistu."
+    ],
+    "demo": {
+      "channel": "Varausjärjestelmäsi · sivuavustaja",
+      "members": "1 henkilö · 1 agentti",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "siirrä Tanakan perheen Pharaoh-huoneen varaus sunnuntaille klo 16.00",
+      "reply": "Valmis — varaus siirrettiin sunnuntaille klo 16.00, ja vahvistussähköposti odottaa hyväksyntääsi.",
+      "chip": "Kolme näkymää, yksi lause"
+    }
+  },
+  "team": {
+    "title": "Se toimii koko tiimin kanssa, ei tiimin sijasta",
+    "text": "Digitaalinen työntekijä kuuluu samaan Nessie-tiimiin kuin ihmiset ja muut agenttisi. Hallintapaneelisi toimintatavoista oppima on myös tukitiimin sähköposteihin vastaavan agentin ja CRM-järjestelmää päivittävän myyntiagentin käytettävissä. Digitaalinen työntekijä voi liittyä kanaville, sille voi esittää kysymyksiä viestiketjussa, ja työkalua käyttävä henkilö hallitsee kaikkia toimia, joita agentti tekee hänen puolestaan."
+  },
+  "suite": {
+    "title": "Osa kokonaisuutta",
+    "text": "Digitaaliset työntekijät toimivat yhdessä Nessien muiden osien kanssa: <crm>CRM-järjestelmän ja asiakaskanavien</crm>, <sales>myyntiosaston</sales> sekä omilla sähköpostiosoitteillaan ja puhelinnumeroillaan toimivien agenttien kanssa. Ravintolan agentti tarkistaa varastojärjestelmän tilanteen ja kysyy keskiviikkona, tehdäänkö tilaus. Klinikan agentti varaa aikoja sille annettuun ajanvarausjärjestelmään. Tutustu <restaurant>ravintolan</restaurant>, <clinic>klinikan</clinic> ja <estateAgents>kiinteistönvälityksen</estateAgents> sivuihin."
+  },
+  "start": {
+    "title": "Näin pääset alkuun",
+    "text": "Kirjaudu keskustelussa sisään UnlikeOtherAI:hin ja valitse tiimi, joka maksaa mallin käytön kyseisen tiimin nykyisten malli- ja krediittisääntöjen mukaisesti. Tekninen käyttöönotto — tarkka alkuperä, skripti ja samaa integraatiota käyttävä Ohje-paneeli — kuvataan <siteAgents>sivustoagentin käyttöönoton</siteAgents> sivulla.",
+    "setUp": "Ota digitaalinen työntekijä käyttöön",
+    "talk": "Keskustele ensin kanssamme"
+  }
+}
