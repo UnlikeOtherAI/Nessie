@@ -64,8 +64,11 @@ test('the two numbers are held until they are numbers the server takes', () => {
   assert.equal(planFromDraft({ ...draft, creditsPerUsd: '' }).creditsPerUsd, null)
 })
 
-const choice = (provider: string, providerDisplayName: string, model: string, displayName: string): ModelTierPlanChoice =>
-  ({ displayName, hostingRegion: hostingRegionOf(provider), model, provider, providerDisplayName })
+const choice = (
+  provider: string, providerDisplayName: string, model: string, displayName: string,
+): ModelTierPlanChoice => ({
+  displayName, hostingRegion: hostingRegionOf(provider), model, provider, providerDisplayName,
+})
 const choices = [
   choice('mistral', 'Mistral', 'mistral-large-4-0', 'Mistral Large 4'),
   choice('mistral', 'Mistral', 'mistral-small-2603', 'Mistral Small 4'),

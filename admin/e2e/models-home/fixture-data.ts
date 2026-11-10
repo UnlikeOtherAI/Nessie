@@ -20,8 +20,11 @@ import {
  * or tariff.
  */
 
-const choice = (provider: string, providerDisplayName: string, model: string, displayName: string): ModelTierPlanChoice =>
-  ({ displayName, hostingRegion: hostingRegionOf(provider), model, provider, providerDisplayName })
+const choice = (
+  provider: string, providerDisplayName: string, model: string, displayName: string,
+): ModelTierPlanChoice => ({
+  displayName, hostingRegion: hostingRegionOf(provider), model, provider, providerDisplayName,
+})
 
 export const CHOICES: ModelTierPlanChoice[] = [
   choice('mistral', 'Mistral', 'ministral-8b-2512', 'Ministral 3 8B'),
@@ -47,7 +50,10 @@ export const CHOICES: ModelTierPlanChoice[] = [
 const row = (tier: AgentModelTier, provider: string, model: string, effort: ModelTierOffer['effort']) =>
   ({ effort, model, provider, tier })
 
-/** A plan the operator has saved: Europe on Mistral, a mix for Europe and United States, DeepSeek at the cheap end of Anywhere. */
+/**
+ * A plan the operator has saved: Europe on Mistral, a mix for Europe and
+ * United States, DeepSeek at the cheap end of Anywhere.
+ */
 export const SAVED_PLAN: ModelTierPlan = {
   creditsPerUsd: 1300,
   ladders: {

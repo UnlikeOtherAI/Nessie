@@ -113,7 +113,11 @@ export const residencyChoiceOf = (settings: ModelResidencySettings): ResidencyCh
   settings.organisation ? settings.own.value ?? 'inherit' : settings.own.value ?? settings.effective
 
 /** Why a team has nothing to choose, when it has nothing; null when it has choices. */
-export const residencyFixedSentence = (settings: ModelResidencySettings, t: Translate, tiersT: Translate): string | null => {
+export const residencyFixedSentence = (
+  settings: ModelResidencySettings,
+  t: Translate,
+  tiersT: Translate,
+): string | null => {
   const above = settings.organisation
   if (!above) return null
   const residency = residencyName(above.value, tiersT)
