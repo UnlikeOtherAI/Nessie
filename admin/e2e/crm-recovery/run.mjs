@@ -147,6 +147,16 @@ try {
       assert.equal(pendingFixture.calls.length, 1, `${mode} never replays an uncertain or approved mutation`)
       await fresh.page.screenshot({ path: resolve(output, `after-${width}-${mode}.png`), fullPage: true })
       evidence.push({ width, state: mode, url: fresh.page.url() })
+      if (mode === 'unknown-no-change') {
+        pendingFixture.setBinding('another-native-team')
+        await fresh.page.reload()
+        await fresh.page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
+        assert.equal(await fresh.page.getByRole('button', { name: 'Review pending action', exact: true }).count(), 0)
+        assert.equal(pendingFixture.calls.length, 1, 'another native authority cannot reconcile the old action')
+        pendingFixture.setBinding('fixture-native-team-binding')
+        await fresh.page.reload()
+        await fresh.page.getByRole('button', { name: 'Review pending action', exact: true }).waitFor()
+      }
       await fresh.context.close()
     }
   }

@@ -435,6 +435,8 @@ dbTest(
         where: { id: authority.id } })).updatedAt.toISOString(), schemaVersion: 'schema-1', version, confirmed: true })
       const mutate = async (operation: string, body = undefined as unknown) => app.inject({ method: 'POST',
         url: `${path}/records/record-1/${operation}`, headers, payload: body ?? await payload() })
+      const boundSchema = await app.inject({ url: `${path}/schema` })
+      assert.match(boundSchema.json().data.authorityBinding, /^[a-f0-9]{64}$/)
       // Membership in the peer and organisation administration do not bypass the selected team.
       actor.actor.roles = ['admin']
       const foreign = await app.inject({ method: 'POST', url: `${path.replace(team.id, peer.id)}/records/record-1/delete`,
