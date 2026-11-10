@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 
 import { searchThoughtCandidatesInScopes } from '@nessie/retrieval'
+import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
 import { vectorLiteral, type EmbeddingCache } from './embeddings.js'
@@ -62,8 +63,8 @@ export class ThoughtsEngine {
     const tag = this.cache.tagFor('thoughts', 'passage')
     for (let start = 0; start < memories.length; start += 200) {
       const batch = memories.slice(start, start + 200)
-      // The four values every row shares come first; each row then adds six of its own.
-      const values: unknown[] = [this.agentId, this.roomId, this.organizationId, EMBEDDING_MODEL]
+      // The five values every row shares come first; each row then adds six of its own.
+      const values: unknown[] = [this.agentId, this.roomId, this.organizationId, EMBEDDING_MODEL, EMBEDDING_DIMENSIONS]
       const rows = batch.map((memory) => {
         const id = uuidOf(memory.id)
         this.byUuid.set(id, memory.id)
@@ -74,7 +75,7 @@ export class ThoughtsEngine {
           memory.ageDays)
         return `($${at + 1}::uuid, $${at + 2}, $${at + 3}, $${at + 4}::vector, $1, 'agent'::"ThoughtOwnerType",
           'channel'::"ThoughtAudienceType", $2::uuid, $3::uuid, 'channel'::"ThoughtVisibility", 'normal', 0.5,
-          $${at + 5}::jsonb, $4, 1024, now() - make_interval(days => $${at + 6}::int),
+          $${at + 5}::jsonb, $4, $5::int, now() - make_interval(days => $${at + 6}::int),
           now() - make_interval(days => $${at + 6}::int))`
       })
       await this.pool.query(`INSERT INTO thoughts (id, content, content_hash, embedding, owner_id, owner_type,
