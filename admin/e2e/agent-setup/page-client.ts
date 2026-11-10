@@ -92,6 +92,10 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
       case `${agentPath}/activity`: return { currentRun: null, recentToolCalls: [] }
       case `${agentPath}/children`: return []
+      case `${agentPath}/conversations`: return []
+      case `${agentPath}/communications`: return { items: [] }
+      case `${agentPath}/todo-items`: return []
+      case `${agentPath}/triggers/activity`: return []
       case `${agentPath}/specialists`:
       case `${agentPath}/specialist-team`:
         return { agentId: AGENT_ID, assignments: [], canEdit: true, edges: [], jobs: [], nodes: [], rootAgentId: AGENT_ID,
