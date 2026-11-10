@@ -304,3 +304,38 @@ test('Kimi rejects malformed and missing model metadata without caching the fail
     globalThis.fetch = originalFetch
   }
 })
+
+
+test('DeepSeek finalization without tools still prepares historical context around replayed tool calls', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      const captured = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push(captured)
+      const messages = captured.messages as Array<Record<string, unknown>>
+      if (messages.some(message => message.role === 'assistant' && message.reasoning_content === undefined)) {
+        return new Response(JSON.stringify({ error: { message: 'reasoning_content must be passed back' } }), { status: 400 })
+      }
+      return sse([{ choices: [{ delta: { content: 'Finished.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  await drain(connector.stream({
+    messages: [
+      { role: 'assistant', content: 'Earlier dashboard update.', historicalContext: 'assistant' },
+      { role: 'user', content: 'Finish the dashboard.' },
+      { role: 'assistant', content: null, reasoning: 'Read the current dashboard.',
+        toolCalls: [{ arguments: {}, toolCallId: 'call_read', toolName: 'dashboard_read' }] },
+      { role: 'tool', content: 'Dashboard read.', toolCallId: 'call_read' },
+    ], model: 'deepseek-flash', requestId: 'finalize-without-tools',
+  }))
+  const captured = requests[0]
+  assert.equal(captured?.tools, undefined)
+  const messages = captured?.messages as Array<Record<string, unknown>>
+  assert.equal(messages[0]?.role, 'user')
+  assert.equal(messages[2]?.role, 'assistant')
+  assert.equal(messages[2]?.reasoning_content, 'Read the current dashboard.')
+  assert.equal(messages[3]?.tool_call_id, 'call_read')
+})

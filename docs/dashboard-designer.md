@@ -80,7 +80,13 @@ binding names a declared field of the correct type. Number cards may choose one
 of the product's fixed Font Awesome Free icon identifiers; they cannot supply an
 SVG, CSS class, or arbitrary icon name.
 
-The agent still cannot pass chart-library configuration, HTML, styling, links,
+Table columns may set `linkTo` to a declared string column containing the
+row’s destination. Only absolute HTTP(S) URLs without embedded credentials
+become links; missing or unsafe destinations keep the cell as text. Links open
+a separate tab without passing a referrer or opener. Unbound URL values remain
+text. This renderer is shared by dashboards, expanded tables and embeds.
+
+The agent still cannot pass chart-library configuration, HTML, styling,
 or code. The shared schema validates all widget definitions before storage and
 again before every renderer receives them.
 

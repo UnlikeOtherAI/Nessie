@@ -51,3 +51,15 @@ describes; never point either suite at production or a developer's live data.
 Keep provider research claims distinct from these deterministic checks. A real
 Browser or DeepWater trial requires the team's configured service and explicit
 designer grant; the ordinary access UI is the doorway.
+
+## Table source links
+
+Run `pnpm exec turbo run test:dashboard-links --filter=@nessie/schemas --filter=@nessie/admin`
+with `DATABASE_URL` exported. These are pure schema and URL-boundary tests;
+they do not use Postgres. Run `pnpm --filter @nessie/admin test:e2e:dashboard-links`
+locally and headless with `NESSIE_TABLE_EVIDENCE_DIR` set outside the checkout.
+The real dashboard at 1280 and 390 px checks inline and expanded links, 44 px phone targets,
+keyboard focus, unsafe and missing destinations, opening the correct source,
+no referrer/opener and preservation of the dashboard. Sentry is a controlled
+page in this fixture; production Sentry delivery is separate proof.
+`NESSIE_TABLE_LINKS_PHASE=before` captures the same unlinked table on the base.

@@ -304,3 +304,15 @@ test('dashboard delta supports bounded filters, insights, and source-note displa
   })
   assert.equal(parsed.success, true)
 })
+
+test('table destinations bind only declared string columns', () => {
+  const table = (linkTo: string) => WidgetDefinitionSchema.parse({
+    schemaVersion: DASHBOARD_WIDGET_SCHEMA_VERSION, kind: 'table', sourceId: SOURCE_ID,
+    presentation: { title: 'Issues' }, binding: { columns: [{ key: 'region', label: 'Issue', linkTo }] },
+  })
+  assert.deepEqual(validateWidgetBinding(table('region'), columns), [])
+  for (const linkTo of ['missing', 'failed']) {
+    assert.equal(validateWidgetBinding(table(linkTo), columns)[0]?.path, 'binding.columns[0].linkTo')
+  }
+  assert.throws(() => table('javascript:alert(1)'))
+})

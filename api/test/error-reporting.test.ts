@@ -8,6 +8,7 @@ test('reports handled failures and unknown routes without reporting successful r
   const events: Sentry.Event[] = []
   const client = Sentry.init({
     dsn: 'https://public@example.com/1',
+    attachStacktrace: true,
     transport: () => ({
       send: async (envelope) => {
         for (const [header, payload] of envelope[1]) {
@@ -30,7 +31,8 @@ test('reports handled failures and unknown routes without reporting successful r
     assert.equal(events.length, 2)
     assert.ok(events.some(event => event.tags?.['http.status_code'] === 404 && event.level === 'warning'))
     assert.ok(events.some(event => event.tags?.['http.status_code'] === 503 && event.level === 'error'))
-    assert.ok(events.some(event => event.message?.includes('/handled')))
+    assert.ok(events.some(event => event.message === 'GET /handled: HTTP 503'))
+    assert.ok(events.every(event => event.exception === undefined), 'handled HTTP messages retain message-based grouping')
   } finally {
     await app.close()
     await client?.close()
