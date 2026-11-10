@@ -5,7 +5,7 @@
     "items": [
       "<strong>PostgreSQL koos <code>pgvector</code>-iga.</strong> See on kohustuslik ja seda ei saa millegagi asendada: migratsioonid käivitavad <code>CREATE EXTENSION vector</code> ning loovad <code>vector(1024)</code> veerud. Tootmiskeskkond kasutab <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ja pnpm.</strong> Kõik kataloogi <code>infrastructure/docker/</code> Dockerfile'id põhinevad kujutisel <code>node:22-slim</code> ning hoidla paketihaldur on määratud juurkataloogi failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
-      "<strong>OpenAI-ga ühilduv mudeli lõpp-punkt ja selle võti.</strong> Nii agendid kui ka manused kasutavad seda. Vt allpool jaotist „Järelduste seadistamine”.",
+      "<strong>OpenAI-ga ühilduv mudeli lõpp-punkt ja selle võti.</strong> Nii agendid kui ka vektoriesituste loomine kasutavad seda. Vt allpool jaotist „Järelduste seadistamine”.",
       "<strong>S3-ühilduv objektisalvestus</strong> kõigi juurutuste jaoks peale kohaliku arenduskeskkonna. Väljaspool režiimi <code>local</code> keeldutakse kohaliku ketta kasutamisest üleslaadimisteks. Keeldumine peatab käivituse, mitte ei jäta teenust osaliselt tööle — vt jaotist „Üks masin või hallatav pilv”."
     ],
     "tooling": "Allpool kirjeldatud konteinerlahenduseks on vaja Dockerit ja pöördpuhverserverit; internetist ligipääsetava teenuse jaoks on vaja domeeni ja TLS-i.",
@@ -132,4 +132,3 @@
     "dataPage": "Eraldi lehel kirjeldatakse, kus juurutuse andmed asuvad, mida tarkvara talletab ja mida teadlikult ei talleta: <eu>Valmistatud EL-is ja teie andmete asukoht</eu>."
   }
 }
-
