@@ -418,5 +418,11 @@
     "cardLoading": "Loading card…",
     "cardUnavailable": "This item is unavailable."
   },
-  "retiredAgent": "Retired Agent"
+  "retiredAgent": "Retired Agent",
+  "reorder": {
+    "handle": "Reorder {{name}}",
+    "instructions": "To reorder an item, press Space, use the up and down arrow keys, then press Space to drop or Escape to cancel.",
+    "position": "{{name}}, position {{position}} of {{count}}.",
+    "cancelled": "Move canceled."
+  }
 }
