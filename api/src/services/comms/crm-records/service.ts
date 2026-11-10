@@ -249,7 +249,8 @@ export const createCrmRecordService = (deps: {
     async schema(actor: AuthorizedActionContext, scope: CrmScope) {
       return schemaFor(actor, scope, await authorityFor(actor, scope))
     },
-    async get(actor: AuthorizedActionContext, scope: CrmScope, recordId: string, options?: { includeDeleted?: boolean }) {
+    async get(actor: AuthorizedActionContext, scope: CrmScope, recordId: string,
+      options?: { includeDeleted?: boolean }) {
       const authority = await authorityFor(actor, scope)
       const schema = await schemaFor(actor, scope, authority)
       const record = await (await providerFor(actor, scope, authority)).get(recordId, options)

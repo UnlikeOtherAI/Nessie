@@ -21,7 +21,8 @@ export const createRecoveryFixture = () => {
     records[id].deletedAt = operation === 'delete' ? '2026-11-09T10:00:00Z' : null
     records[id].version = String(Number(records[id].version) + 1)
   }
-  return { ...base, lifecycleRecords: records, calls, setMode: value => { mode = value }, setBinding: value => { binding = value },
+  return { ...base, lifecycleRecords: records, calls, setMode: value => { mode = value },
+    setBinding: value => { binding = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
       if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog'))
