@@ -5,6 +5,8 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+// The parent is on the organisation's models with no plan saved, so it runs on the deployment's model.
+process.env['NESSIE_MODEL_NAME'] = 'parent-selected-model'
 process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
 process.env['OPENAI_API_KEY'] = 'mock-token'
 process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
@@ -36,7 +38,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
   const scope = await seedScope(prisma, 'generic-worker-pipeline')
   try {
     await prisma.agent.update({ where: { id: scope.agentId }, data: {
-      model: 'parent-selected-model', provider: 'openai', effort: 'high', contextStrategy: 'agent_managed',
+      effort: 'high', contextStrategy: 'agent_managed',
     } })
     const seeded = await seedRun(prisma, scope, 'Hele nastav připomínku, dík. Samej task, žádný další pomocníci.')
     await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
