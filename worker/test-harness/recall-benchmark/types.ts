@@ -1,0 +1,71 @@
+/**
+ * The recall benchmark's records (docs/testing/memory-recall-benchmark.md).
+ * A memory is one stored statement; a query is one prompt a run would recall
+ * for, with the memories that should and should not come back.
+ */
+
+export type BenchMemory = {
+  /** Stable across runs: `matrix/<topic>/<entity>`, `change/<chain>/v<n>`, `single/<family>/<key>`, `filler/<n>`. */
+  id: string
+  group: 'matrix' | 'change' | 'single' | 'filler'
+  family: string | null
+  text: string
+  /** What the memory is about, as the extraction would name it. */
+  about: string | null
+  ageDays: number
+  /** In a change chain: the version that replaced this one. */
+  supersededBy: string | null
+  /** Filler written in the labelled sets' own vocabulary, about other things. */
+  near: boolean
+}
+
+export type QueryStyle =
+  | 'direct' | 'task' | 'paraphrase' | 'keyword' | 'typo' | 'foreign'
+  | 'current' | 'history' | 'off' | 'near'
+
+export type BenchQuery = {
+  id: string
+  group: 'matrix' | 'change' | 'single' | 'no-answer'
+  style: QueryStyle
+  text: string
+  /** Should come back. Empty for a prompt nothing answers. */
+  relevant: string[]
+  /** Related and harmless: neither rewarded nor counted as noise. */
+  acceptable: string[]
+  /** The wrong answer: another entity's, or a version that was replaced. */
+  harmful: string[]
+}
+
+export type BenchCorpus = {
+  /** The labelled memories, present at every size. */
+  core: BenchMemory[]
+  /** Filler in a fixed order; a smaller store is a prefix of a larger one. */
+  filler: BenchMemory[]
+  queries: BenchQuery[]
+}
+
+/** One engine's answer to one query at one store size. */
+export type EngineResult = {
+  queryId: string
+  /** Memory ids in the order the engine returned them. */
+  ranked: string[]
+  /** Cosine similarity to the query for each returned memory, when the engine exposes it. */
+  cosine: Array<number | null>
+  /**
+   * The store's nearest memories by cosine alone, deeper than the engine
+   * returns, for measuring a floor the engine does not apply.
+   */
+  nearest: Array<{ id: string; cosine: number }>
+  /** Whether the lexical arm matched each returned memory. */
+  lexical?: boolean[]
+  elapsedMs: number
+}
+
+export type EngineRun = {
+  engine: 'thoughts' | 'remember' | 'remember-text'
+  /** `raw`: every version of a changed memory is live. `resolved`: only the newest is. */
+  store: 'raw' | 'resolved'
+  size: number
+  embeddingProfile: string
+  results: EngineResult[]
+}
