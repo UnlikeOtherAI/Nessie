@@ -370,46 +370,38 @@ export const createFileService = (deps: {
     if (!attachment || attachment.organizationId !== organizationId) {
       return false
     }
-    const usageScope = await deriveScope(attachment, scope)
-    // Delete the row first so a re-delete is a clean no-op, then the objects
-    // (best-effort — a missing object is harmless), then the negative deltas.
-    // The thumbnail is freed here and nowhere else: every caller that deletes
-    // attachment bytes goes through this function, so one place covers them all.
-    if (options?.onlyUnreferenced) {
-      const deleted = await prisma.$transaction(async tx => {
+    // Keep removal and accounting uncommitted until both objects are gone.
+    // A storage failure or interrupted transaction retains the keys for retry.
+    return prisma.$transaction(async tx => {
+      if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
         if (!locked) return false
         if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
           throw new ReferencedAttachmentError()
         }
-        await tx.attachment.delete({ where: { id: attachmentId } })
-        return true
-      })
-      if (!deleted) return false
-    } else {
-      await prisma.attachment.delete({ where: { id: attachment.id } })
-    }
-    await storage.delete(attachment.storageKey).catch(() => undefined)
-    if (attachment.thumbnailKey) {
-      await storage.delete(attachment.thumbnailKey).catch(() => undefined)
-    }
-    await recordStorageStored(prisma, {
-      attribution,
-      scope: usageScope,
-      deltaBytes: -attachment.sizeBytes,
-      operation: 'delete',
-      attachmentId: attachment.id,
-    })
-    if (attachment.thumbnailKey && attachment.thumbnailSizeBytes) {
-      await recordStorageStored(prisma, {
+      }
+      const removed = await tx.attachment.delete({ where: { id: attachment.id } })
+      const usageScope = await deriveScope(removed, scope)
+      await storage.delete(removed.storageKey)
+      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
+      await recordStorageStored(tx, {
         attribution,
         scope: usageScope,
-        deltaBytes: -attachment.thumbnailSizeBytes,
-        operation: 'delete.thumbnail',
-        attachmentId: attachment.id,
+        deltaBytes: -removed.sizeBytes,
+        operation: 'delete',
+        attachmentId: removed.id,
       })
-    }
-    return true
+      if (removed.thumbnailKey && removed.thumbnailSizeBytes) {
+        await recordStorageStored(tx, {
+          attribution,
+          scope: usageScope,
+          deltaBytes: -removed.thumbnailSizeBytes,
+          operation: 'delete.thumbnail',
+          attachmentId: removed.id,
+        })
+      }
+      return true
+    }, { timeout: 30_000 })
   }
 
   const purgeKnowledgePageFiles: FileService['purgeKnowledgePageFiles'] = async (

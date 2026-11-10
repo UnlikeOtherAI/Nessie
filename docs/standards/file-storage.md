@@ -18,6 +18,13 @@ one-line summary and points here; **this file is the rule.**
 - Account-connected screenshots retain a permanent `tool_image_attachments` identity and separate `tool_image_attachment_runs` grants. An authorized same-thread continuation receives its own run grant after the durable job read checks owner, team, agent, thread and requester. Deleting the run removes its grant; the permanent identity keeps the attachment from falling back to uploader access or becoming a public asset.
 - Production storage is S3-compatible (self-hosted MinIO); local dev defaults to `filesystem`. See [docs/deployment.md](../deployment.md).
 
+`FileService.delete` commits attachment removal and its negative storage events
+in one transaction, after deleting both the original object and its thumbnail.
+Storage errors propagate and roll back that transaction, retaining the storage
+keys and accounted bytes for retry. If bytes were removed before an interruption,
+the next attempt repeats their idempotent deletion and commits accounting once.
+The transaction has a 30-second bound; its rollback also preserves retry state.
+
 Details beyond the rules above:
 
 - Thumbnails: raster images are generated inline at store time from the buffer

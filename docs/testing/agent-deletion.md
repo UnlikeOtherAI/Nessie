@@ -15,7 +15,10 @@ Deletion atomically stops the agent's capabilities and removes every owned
 Documents home using the normal space deletion marker and change journal.
 A bounded, replica-fenced worker sweep purges uploaded bytes through the normal
 file service and updates storage accounting before tombstoning each page. A
-failed or interrupted page stays eligible for the next pass; no manual cleanup
+failed or interrupted page stays eligible for the next pass. FileService retains
+attachment removal and storage deltas in one uncommitted transaction until both
+the main object and thumbnail have been deleted; rollback retains their keys
+even if a preceding object is already gone. No manual cleanup
 or queue deletion is needed. Unrelated project folders and other agents' homes remain. The retained agent
 row is named `Retired Agent` and has no portrait. Message text, conversation
 history and relational references remain. The identity-only retired directory
@@ -30,7 +33,8 @@ Home provisioning and deletion share the agent-documents lock. Provisioning
 refuses a retired agent, so a stale Docs request cannot recreate its folder.
 
 The same Turbo task on worker verifies real filesystem bytes, attachment
-references, storage accounting, interrupted cleanup and replay.
+references, storage accounting, real storage failures on the main object and
+thumbnail, a rolled-back accounting write after byte removal, and replay.
 The focused Turbo `test:agent-delete` API gate covers PostgreSQL teardown,
 original UOA authority, copied/revoked custody, home removal, retained messages,
 identity isolation and site-agent deletion. The admin `test:document-workflow`
