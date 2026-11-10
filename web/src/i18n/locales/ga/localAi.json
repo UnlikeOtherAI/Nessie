@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Scríobhann samhail AI gach freagra a thugann gníomhaire. In Nessie, is samhail í a chuireann d’eagraíocht ar fáil de ghnáth agus a íoctar le creidmheasanna foirne. Ach íocann go leor foirne as Codex nó Claude Code cheana féin, agus ritheann cuid acu a samhlacha féin ar a ríomhairí féin. Le Nessie Computer, is féidir le do ghníomhairí ceachtar acu a úsáid.",
+    "Ní bhogann an gníomhaire. Fanann a threoracha, a uirlisí, a cheadanna, a chuimhne agus a chomhráite in Nessie, agus is í Nessie a chinneann fós cad is féidir leis a léamh agus a dhéanamh. Ní bhogtar ach scríobh gach freagra: chuig an bplean a n-íocann tú as, nó chuig samhail a óstálann tú."
+  ],
+  "ways": {
+    "title": "Dhá bhealach, agus ní hionann iad",
+    "items": [
+      "<strong>Do phlean AI féin.</strong> Codex nó Claude Code, sínithe isteach ar ríomhaire de do chuid. Tugann Nessie Computer gach iarratas don chlár, agus cuireann an clár chuig OpenAI nó Anthropic é faoi do phlean. Ritheann an tsamhail ina néal féin fós. Is é an t-athrú ná cé a íocann: d’fhoireann, gan táille ó Nessie ná creidmheasanna foirne.",
+      "<strong>Samhail a óstálann tú.</strong> Ritheann na meáchain ar chrua-earraí atá faoi do smacht: Ollama, nó aon fhreastalaí a thacaíonn le OpenAI chat API — llama.cpp, LM Studio, vLLM, nó freastalaí de do chuid féin ar nós Strata. Is féidir leis rith ar an ríomhaire féin nó ar mheaisín eile ar líonra d’oifige. Téann iarratais ó Nessie Computer chuig an bhfreastalaí sin agus ní théann siad áit ar bith eile."
+    ],
+    "after": "Cibé bealach a roghnaíonn tú, bíonn an comhthéacs atá de dhíth ar an ngníomhaire don obair san iarratas, agus mar sin sroicheann sé an ríomhaire sin. Roghnaigh samhail óstáilte nuair nach ceart do na téacsanna cuideachta AI a shroicheadh; roghnaigh plean nuair is mian leat samhail cheannródaíoch a n-íocann tú aisti cheana.",
+    "figure": {
+      "alt": "Cluaisín AI Nessie Computer: Claude Code sínithe isteach agus ar fáil don fhoireann, Codex gan suiteáil, agus freastalaí samhlacha darb ainm Studio GPU ar líne.",
+      "caption": "An dá bhealach in aon fhuinneog amháin: Claude Code ag rith faoi phlean a úinéara agus freastalaí samhlacha ar an ríomhaire céanna."
+    }
+  },
+  "how": {
+    "title": "Conas a oibríonn sé",
+    "text": "Ritheann Nessie Computer ar do mheaisín agus fanann sé ceangailte le Nessie. Nuair a bhíonn freagra de dhíth ar an ngníomhaire, ullmhaíonn Nessie an t-iarratas agus cuireann síos an nasc sin é. Tugann Nessie Computer don chlár nó don fhreastalaí samhlacha é, agus tugann sé an freagra ar ais. Ní gá aon rud ar do líonra a oscailt don idirlíon.",
+    "items": [
+      "Ní scríobhann an tsamhail ach amháin. Nuair is mian léi uirlis a úsáid, ritheann Nessie an uirlis le ceadanna an ghníomhaire féin, díreach mar a dhéantar le samhail ar bith eile.",
+      "Níl aon rogha mhalartach uathoibríoch ann. Má tá an ríomhaire múchta nó mura bhfuil an tsamhail ar fáil, míníonn an gníomhaire cén fáth agus fanann sé; ní aistríonn sé go samhail néil gan insint duit.",
+      "Ríomhaire amháin, scuaine amháin. Glacann iarratais gach duine a úsáideann an ríomhaire sin seal."
+    ]
+  },
+  "setup": {
+    "title": "Socraigh é i gcúig chéim",
+    "steps": [
+      "Osclaíonn úinéir nó riarthóir eagraíochta <strong>Riarachán</strong> › <strong>Samhlacha AI</strong> agus cuireann sé <strong>AI ar ríomhairí pearsanta</strong> ar siúl.",
+      "Suiteáil Nessie Computer ar an meaisín agus cuir leis an bhfoireann é.",
+      "Taispeántar Codex nó Claude Code atá sínithe isteach ann leis féin ina chluaisín <strong>AI</strong>. Chun freastalaí samhlacha a chur leis, brúigh <strong>Cuir freastalaí samhlacha leis</strong>, tabhair ainm agus seoladh dó, agus sonraigh an ritheann sé ar an ríomhaire seo nó ar do líonra logánta.",
+      "Oscail <strong>Socruithe</strong> › <strong>Samhail</strong> do ghníomhaire, roghnaigh an tsamhail faoi <strong>Do ríomhairí</strong> agus sábháil.",
+      "Cuir ceist ghearr ar an ngníomhaire agus deimhnigh go n-ainmníonn a leathanach an ríomhaire ar a ritheann sé."
+    ],
+    "figure": {
+      "alt": "Cluaisín AI Nessie Computer agus foirm an Fhreastalaí samhlacha: ainm, seoladh an fhreastalaí agus an áit a ritheann sé.",
+      "caption": "Cuir freastalaí samhlacha le Nessie Computer de réir a sheolta. Oibríonn aon fhreastalaí a fhreagraíonn don OpenAI chat API."
+    }
+  },
+  "control": {
+    "title": "Cé a chinneann",
+    "items": [
+      "Cinneann an eagraíocht an féidir le daoine AI a úsáid ar a ríomhairí féin ar chor ar bith, agus féadfaidh sí an rogha sin a ghlasáil do gach foireann.",
+      "Is é úinéir an ríomhaire amháin a roghnaíonn a AI féin, agus ní roghnaíonn sé é ach dá ghníomhairí féin. Is é an roghnú agus an sábháil an ceadú.",
+      "Ritheann gníomhaire foirne ar ríomhaire duine dá chomhghleacaithe ach fad a roinneann an duine sin an ríomhaire leis an bhfoireann. Is féidir leis stop a chur leis an gcomhroinnt tráth ar bith."
+    ]
+  },
+  "see": {
+    "title": "Socraigh é",
+    "text": "Tá an treoir chéim ar chéim, ina mínítear na seoltaí cruinne a oibríonn agus brí gach stádais, anseo: <guide>Samhlacha AI ar do ríomhairí féin</guide>. Tá suiteáil na haipe in <setup>Socraigh Nessie Computer</setup>.",
+    "cta": "Iarr cuireadh"
+  }
+}

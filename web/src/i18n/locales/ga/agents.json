@@ -1,0 +1,58 @@
+{
+  "intro": "Bíonn obair ag gach foireann atá soiléir agus athfhillteach, ach nach rogha duine ar bith í: an seiceáil ar maidin, an chéad fhreagra, an achoimre, an obair leantach. In Nessie, tugann tú an obair d’ghníomhaire — comhghleacaí AI a bhfuil ainm, cur síos poist agus an rochtain a thugann tú dó amháin aige — agus déanann sé í san áit a mbíonn d’fhoireann ag caint cheana.",
+  "channelDemo": {
+    "channel": "oibríochtaí",
+    "members": "8 nduine · 2 ghníomhaire",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "seiceáil seachadtaí déanacha an lae inné agus dréachtaigh ríomhphoist leithscéil",
+    "reply": "Aimsíodh 4 cinn. Tá na dréachtaí réidh le seoladh agat.",
+    "chip": "Déanta sa snáithe · 4 dhréacht le ceadú"
+  },
+  "describe": {
+    "title": "Déan cur síos ar an obair agus socraítear an gníomhaire",
+    "text": "Oscail <strong>Gníomhaire nua</strong> agus inis don Dearthóir Gníomhairí cad atá uait i d’fhocail féin. Fiafraíonn sé de cad eile a chaithfidh sé a fháil amach agus líonann sé dréacht in aice leis an gcomhrá — ainm, treoracha, samhail, rochtain ghréasáin, agus cé atá in ann é a úsáid. Athraigh a bhfuil uait agus brúigh <strong>Cruthaigh gníomhaire</strong>; ansin beidh sé réidh le hobair.",
+    "figureAlt": "Comhrá an Dearthóra Gníomhairí in aice le dréacht de ghníomhaire nua darb ainm Delivery Helper",
+    "link": "Céim ar chéim: <guide>cruthaigh gníomhaire</guide>."
+  },
+  "access": {
+    "title": "An rochtain a thugann tú dó amháin",
+    "text": "Ní shroicheann gníomhaire aon rud de réir réamhshocraithe seachas uirlisí Nessie féin. Casann tú na haipeanna a fhéadfaidh sé a úsáid air, chomh maith le cibé an féidir leis brabhsálaí na foirne agus ríomhairí a úsáid, agus cibé an bhfuil seoladh ríomhphoist aige. Sábháiltear gach lascaire nuair a bhrúnn tú é, agus míníonn <strong>Seiceáil rochtain</strong> i bhfocail shoiléire cad is féidir leis a rochtain agus cén fáth.",
+    "figureAlt": "Cluaisín Rochtana gníomhaire, le lascaire do gach uirlis agus aip",
+    "link": "Féach <guide>conas a roghnú cad is féidir leis a úsáid</guide> agus <browsers>gníomhairí a úsáideann brabhsálaithe</browsers>."
+  },
+  "where": {
+    "title": "Oibríonn sé san áit a n-oibríonn d’fhoireann",
+    "text": "Cuir ceist ar do Chúntóir Pearsanta i do chomhrá féin, seol teachtaireacht go díreach chuig gníomhaire, nó luaigh ceann i gcainéal. I gcainéal gnóthach, freagraíonn sé sa snáithe faoi do theachtaireacht, ionas go bhfanann an príomhchomhrá soléite. Oibríonn gníomhairí comhroinnte don fhoireann ar fad; is duitse amháin gníomhairí príobháideacha."
+  },
+  "control": {
+    "title": "Fanann tusa i gceannas agus é ag obair",
+    "items": [
+      "<strong>Féach cad atá ar siúl aige.</strong> Taispeánann boilgeog an smaoineamh is déanaí ón ngníomhaire; oscail í chun gach céim a fheiceáil.",
+      "<strong>Athraigh an treo.</strong> Scríobh chuige agus é ag obair; léifidh sé do theachtaireacht ag an gcéad chéim eile seachas tosú arís.",
+      "<strong>Cuir stop leis.</strong> Cnaipe amháin, ar an mboilgeog nó ar leathanach an ghníomhaire.",
+      "<strong>Ceadaigh na nithe tábhachtacha.</strong> Sula seolann sé ríomhphost nó sula ndéanann sé rud ar bith eile a dteastaíonn duine lena cheadú, fiafraíonn sé ar chárta sa chomhrá. Leis an gcnaipe amháin tugtar cead dó leanúint ar aghaidh."
+    ],
+    "figureAlt": "Dhá ghníomhaire ag obair i gcomhrá, agus smaoineamh is déanaí agus cnaipe stoptha ag gach ceann acu",
+    "link": "Féach <guide>ar an gcaoi le hoibriú le gníomhaire</guide>."
+  },
+  "automations": {
+    "title": "Leanann sé ar aghaidh nuair nach bhfuil aon duine ann",
+    "text": "Cuir gníomhaire ar sceideal, nó lig dó múscailt nuair a thagann ríomhphost, nuair a bhogtar ticéad nó nuair a shábháiltear doiciméad. Nó abair leis: “gach lá oibre ag a naoi, seiceáil an bosca isteach comhroinnte agus inis dom cad atá ag teastáil uaim.” Mura bhfuil aon rud nua le seiceáil, nuashonraíonn sé a líne stádais féin seachas an cainéal a líonadh.",
+    "link": "Féach <guide>ar thruicear agus uathoibrithe</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Seol na ceithre ríomhphost leithscéil chuig na custaiméirí a raibh seachadadh déanach acu inné?",
+    "chip": "Cheadaigh Jana · seolta"
+  },
+  "team": {
+    "title": "Foireann speisialtóirí, seachas gníomhaire amháin a dhéanann gach rud",
+    "text": "Is féidir le gníomhaire comhordaithe codanna d’obair a thabhairt do speisialtóirí — taighdeoir, athbhreithneoir, scríbhneoir — agus a shamhail, a threoracha agus a rochtain féin ag gach duine acu. Is féidir leis an Dearthóir Gníomhairí an fhoireann ar fad a dhearadh leat agus léaráid a thaispeáint sula sábhálfar aon rud. Foghlaimíonn gníomhairí agus iad ag obair freisin; is féidir leat a gcuimhní a léamh, a cheartú nó a scriosadh.",
+    "link": "Féach <guide>ar fhoirne speisialtóirí</guide> agus <memories>ar an méid a chuimhníonn sé</memories>."
+  },
+  "start": {
+    "title": "Tosaigh le hobair amháin",
+    "text": "Roghnaigh tasc amháin a dhéanann d’fhoireann arís gach seachtain agus tabhair do ghníomhaire é. Míníonn an <agents>treoir ghníomhairí</agents>, an <conversations>treoir maidir le hoibriú le gníomhaire</conversations> agus <automations>truicear agus uathoibrithe</automations> gach céim.",
+    "cta": "Iarr cuireadh"
+  }
+}
