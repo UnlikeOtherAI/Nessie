@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "文档",
+    "sections": {
+      "guides": "使用 Nessie",
+      "setup": "设置与连接"
+    },
+    "search": {
+      "label": "搜索文档",
+      "placeholder": "搜索文档",
+      "noResults": "文档中没有与“{{query}}”匹配的结果。"
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "销售部门",
+      "title": "您的销售部门，由智能体处理繁琐工作",
+      "summary": "智能体负责整理潜在客户名单、首次联系和每次跟进。销售人员与有意向的客户交谈。"
+    },
+    "crm": {
+      "navLabel": "CRM 和客户渠道",
+      "title": "与智能体共享的 CRM 和所有客户渠道",
+      "summary": "人员和智能体共用一个 CRM，涵盖网站聊天、短信、Facebook、Instagram、共享邮箱、新闻通讯和社交媒体。"
+    },
+    "employees": {
+      "navLabel": "数字员工",
+      "title": "在您自己的软件中工作的数字员工",
+      "summary": "只需一段代码，即可将 Nessie 智能体加入团队现有的网页应用或管理后台。"
+    },
+    "browsers": {
+      "navLabel": "使用浏览器的智能体",
+      "title": "像普通人一样使用浏览器的智能体",
+      "summary": "只需登录一次账号，智能体便可在企业使用的任何网站上工作，无论是否有连接器。"
+    },
+    "docs": {
+      "navLabel": "概览",
+      "title": "Nessie 文档",
+      "summary": "了解如何使用 Nessie 及其智能体，以及如何设置 Nessie 并连接现有工具。"
+    },
+    "installation": {
+      "navLabel": "企业托管",
+      "title": "为企业客户托管 Nessie",
+      "summary": "在组织的基础设施上部署 Nessie 平台，供企业使用。如需连接个人或团队计算机，请改为安装 Nessie Computer。"
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "了解所有 Nessie 客户端所用的 HTTP API 及其身份验证方法。"
+    },
+    "connect": {
+      "navLabel": "连接 ChatGPT 和 Claude",
+      "title": "连接 ChatGPT、Claude 和其他 AI 应用",
+      "summary": "将 Nessie 添加到 ChatGPT、Claude、Claude Code 或任何 MCP 客户端，并选择它可以代表您执行的操作。"
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP 和已连接的工具",
+      "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，让它以您的身份在 Nessie 中工作。"
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "让智能体在运行 Linux、macOS 或 Windows 的真实计算机上工作。"
+    },
+    "executorSetup": {
+      "navLabel": "安装 Nessie Computer",
+      "title": "设置 Nessie Computer",
+      "summary": "安装、配对和管理一台与 Nessie 智能体协作的计算机。"
+    },
+    "browsersGuide": {
+      "navLabel": "浏览器",
+      "title": "与智能体的浏览器协同工作",
+      "summary": "在对话中查看智能体的浏览器，将它放在独立窗口中，并在需要时随时接管。"
+    },
+    "docsClients": {
+      "navLabel": "客户收件箱",
+      "title": "在客户收件箱中回复客户",
+      "summary": "与智能体一起回复、分配和解决来自各个渠道的客户对话。"
+    },
+    "docsCrm": {
+      "navLabel": "联系人和 CRM",
+      "title": "联系人和 CRM",
+      "summary": "添加和导入联系人、维护列表，并处理您服务的个人和企业的记录。"
+    },
+    "docsChannels": {
+      "navLabel": "客户渠道",
+      "title": "连接客户渠道",
+      "summary": "将网站聊天、Facebook、Instagram、共享电子邮件和短信接入“客户”，并选择由谁回复。"
+    },
+    "docsNewsletters": {
+      "navLabel": "新闻通讯和表单",
+      "title": "新闻通讯、订阅表单和联系表单",
+      "summary": "创建新闻通讯并发送给联系人列表，查看效果，并在网站上收集订阅和留言。"
+    },
+    "docsOutreach": {
+      "navLabel": "主动联系和发件箱",
+      "title": "主动联系和发件箱",
+      "summary": "通过短信或电子邮件向整个列表发送一条消息，并在发送前检查智能体准备的消息。"
+    },
+    "projectManagement": {
+      "navLabel": "项目管理",
+      "title": "与智能体在看板上共同管理项目",
+      "summary": "人员和智能体在看板和工单中并肩工作，每项工作清晰可见，每条规则都用简单的语言设定。"
+    },
+    "projectsGuide": {
+      "navLabel": "项目",
+      "title": "项目",
+      "summary": "创建项目，选择谁可以查看，并将项目的工作、文档和对话保存在一处。"
+    },
+    "boardsGuide": {
+      "navLabel": "看板和工单",
+      "title": "看板和工单",
+      "summary": "用看板、列和工单组织项目工作，并将工单分配给人员或智能体。"
+    },
+    "boardSourcesGuide": {
+      "navLabel": "已连接的来源",
+      "title": "连接 GitHub、Jira、Linear 或 Trello",
+      "summary": "将 GitHub、Jira、Linear 或 Trello 中的工作导入项目看板，并选择是否允许 Nessie 修改。"
+    },
+    "dashboardsGuide": {
+      "navLabel": "仪表盘",
+      "title": "仪表盘",
+      "summary": "描述您想查看的内容，即可显示项目所连接服务和工单的实时数据。"
+    },
+    "agents": {
+      "navLabel": "AI 智能体",
+      "title": "像同事一样工作、由您掌控的智能体",
+      "summary": "在对话中描述智能体，只授予它所需的访问权限，并在它工作时保持掌控。"
+    },
+    "agentsGuide": {
+      "navLabel": "智能体",
+      "title": "智能体",
+      "summary": "创建智能体，告诉它要做什么，并选择它可以使用的资源以及谁可以与它协作。"
+    },
+    "agentConversations": {
+      "navLabel": "与智能体协作",
+      "title": "与智能体协作",
+      "summary": "在对话和频道中与智能体交流，引导或停止其工作，并回答它们的问题。"
+    },
+    "agentAutomations": {
+      "navLabel": "触发器和自动化",
+      "title": "触发器和自动化",
+      "summary": "按计划运行智能体，或在收到电子邮件、工单移动或文档保存时唤醒它。"
+    },
+    "documents": {
+      "navLabel": "文档",
+      "title": "文档",
+      "summary": "组织、编写、共享和审阅文档与文件，让人员和智能体共同协作。"
+    },
+    "spreadsheets": {
+      "navLabel": "电子表格",
+      "title": "电子表格",
+      "summary": "创建、导入、编辑和导出电子表格，让人员和智能体同时协作。"
+    },
+    "folderSync": {
+      "navLabel": "将文档同步到计算机",
+      "title": "将文档同步到计算机",
+      "summary": "在您自己的计算机文件夹中保留团队文档的副本，并双向同步。"
+    },
+    "sharedDocuments": {
+      "navLabel": "共享文档",
+      "title": "智能体可以协作的共享文档",
+      "summary": "在一处保存团队的文档、电子表格和文件，智能体与您按照相同的访问规则共同读写。"
+    },
+    "development": {
+      "navLabel": "软件开发",
+      "title": "借助 CTO 智能体和您自己的计算机开发软件",
+      "summary": "智能体编写工单，并使用 Claude Code 或 Codex 在您的计算机上完成工作；您可以在 Dev 中回复每个编程会话。"
+    },
+    "developmentGuide": {
+      "navLabel": "开发",
+      "title": "开发",
+      "summary": "设置 CTO 智能体，将工单发送到您的计算机，并在 Dev 中查看和回复编程会话。"
+    },
+    "localAi": {
+      "navLabel": "您自己的 AI 模型",
+      "title": "让智能体使用您已有的 AI 运行",
+      "summary": "为您拥有的任何智能体使用自己的 Codex 或 Claude Code 套餐，或使用在您自己的硬件上运行的模型。"
+    },
+    "salesAgentGuide": {
+      "navLabel": "销售研究智能体",
+      "title": "设置销售研究智能体",
+      "summary": "向智能体提供企业名单，让它逐一研究并将结果保存在 CRM 中，然后在发送前检查它准备的每条消息。"
+    },
+    "localModelsGuide": {
+      "navLabel": "计算机上的 AI 模型",
+      "title": "您自己的计算机上的 AI 模型",
+      "summary": "使用自己的套餐在 Codex 或 Claude Code 上运行智能体，或使用通过 Ollama 或其他兼容 OpenAI 的服务器托管的模型。"
+    }
+  }
+}
