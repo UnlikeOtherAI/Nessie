@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Svaki odgovor agenta piše AI model. U Nessieju je to obično model koji nudi vaša organizacija i plaća timskim kreditima. Mnogi timovi već plaćaju Codex ili Claude Code, a neki pokreću vlastite modele na svojim računaloima. Nessie Computer omogućava agentima da koriste obje opcije.",
+    "Agent se ne premješto. Njegove upute, alati, dozvole, memorija i razgovori ostaju u Nessieju, a Nessie i dalje odlučuje što smije čitati i raditi. Premješto se samo pisanje odgovora: na plan koji plaćate ili na model koji sami hostujete."
+  ],
+  "ways": {
+    "title": "Dvije mogućnosti koje nisu iste",
+    "items": [
+      "<strong>Vlastiti AI plan.</strong> Codex ili Claude Code prijavljen na vašem računalou. Nessie Computer prosljeđuje programu svaki zahtjev, a program ga šalje OpenAI-ju ili Anthropic-u u okviru vašeg plana. Model se i dalje izvršava u njihovom oblaku. Mijenja se samo ko plaća: vaš plan, bez Nessie naknade i bez timskih kredita.",
+      "<strong>Model koji sami hostujete.</strong> Težine se izvršavaju na hardveru pod vašom kontrolom: Ollama ili bilo koji server koji podržava OpenAI chat API — llama.cpp, LM Studio, vLLM ili vaš vlastiti server poput Strate. Može raditi na samom računalou ili na drugoj računalu u vašoj poslovnoj mreži. Zahtjevi idu iz Nessie Computera na taj server i nigdje drugo."
+    ],
+    "after": "U oba slučaja zahtjev sadrži kontekst potreban agentu za zadatak, pa stiže do tog računaloa. Odaberite hostovani model kada sadržaj ne smije stići do AI kompanije; odaberite plan ako želite napredni model koji već plaćate.",
+    "figure": {
+      "alt": "Nessie Computer’s AI tab: Claude Code signed in and available to the team, Codex not installed, and a model server called Studio GPU, online.",
+      "caption": "Obje mogućnosti u jednom prozoru: Claude Code na planu vlasnika i server modela na istom računalou."
+    }
+  },
+  "how": {
+    "title": "Kako funkcioniše",
+    "text": "Nessie Computer radi na vašoj računalu i ostaje povezan s Nessiejem. Kada agentu treba odgovor, Nessie sastavlja zahtjev i šalje ga kroz tu vezu. Nessie Computer predaje ga programu ili serveru modela, a zatim vraća odgovor. Ništo u vašoj mreži ne mora biti otvoreno prema internetu.",
+    "items": [
+      "Model samo piše. Kada želi koristiti alat, Nessie ga pokreće s dozvolama samog agenta, jednako kao i kod svakog drugog modela.",
+      "Nema rezervne opcije. Ako je računalo isključen ili model nije dostupan, agent objašnjava razlog i čeka; ne prebacuje se tiho na model u oblaku.",
+      "Jedan računalo, jedan red čekanja. Zahtjevi svih koji koriste taj računalo obrađuju se redom."
+    ]
+  },
+  "setup": {
+    "title": "Postavite u pet koraka",
+    "steps": [
+      "Vlasnik ili administrator organizacije otvara <strong>Admin</strong> › <strong>AI models</strong> i uključuje <strong>AI na vlastitim računaloima</strong>.",
+      "Instalirajte Nessie Computer na mašinu i dodajte je svom timu.",
+      "Prijavljeni Codex ili Claude Code automatski se prikazuje na kartici <strong>AI</strong>. Za server modela pritisnite <strong>Add a model server</strong>, unesite naziv i adresu te navedite radi li na ovom računalou ili u vašoj lokalnoj mreži.",
+      "Otvorite <strong>Settings</strong> › <strong>Model</strong> agenta, izaberite model u odjeljku <strong>Your computers</strong> i sačuvajte.",
+      "Postavite agentu kratko pitanje i provjerite navodi li njegova stranica računalo na kojem radi."
+    ],
+    "figure": {
+      "alt": "Nessie Computer’s AI tab with the Model server form: a name, the server’s address, and where it runs.",
+      "caption": "Dodajte poslužitelj modela u Nessie Computer pomoću njegove adrese. Radi svaki poslužitelj koji podržava OpenAI chat API."
+    }
+  },
+  "control": {
+    "title": "Ko odlučuje",
+    "items": [
+      "Organizacija odlučuje smiju li ljudi uopće koristiti AI na vlastitim računaloima i može to ograničiti za sve timove.",
+      "Samo vlasnik računaloa bira AI i to samo za vlastite agente. Odabir i spremanje predstavljaju odobrenje.",
+      "Agent tima radi na nečijem računalou za članove tima samo dok se taj računalo dijeli s timom. Vlasnik u svakom trenutku može prestati dijeliti računalo."
+    ]
+  },
+  "see": {
+    "title": "Postavite ga",
+    "text": "Vodič s koracima, tačnim adresama koje rade i značenjem svakog statusa nalazi se u odjeljku <guide>AI models on your own computers</guide>. Instalacija aplikacije opisana je u odjeljku <setup>Set up Nessie Computer</setup>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}
