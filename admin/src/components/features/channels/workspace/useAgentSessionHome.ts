@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
-import type { AgentMention } from '@nessie/schemas'
+import type { AgentConversationRecord, AgentMention } from '@nessie/schemas'
 import { conversationPath } from '../../agents/conversations/AgentConversationList'
 import { focusComposerState } from '../../agents/conversations/conversation-intent'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
@@ -99,9 +99,11 @@ export const useAgentSessionHome = (input: {
   ): Promise<string> => {
     if (!agentId || !channelId) throw new MessageNotSentError(startFailed)
     let threadId = known.threadId
+    let conversation: AgentConversationRecord | undefined
     if (!threadId) {
       try {
-        threadId = (await startConversation({ agentId, channelId })).conversation.id
+        conversation = (await startConversation({ agentId, channelId })).conversation
+        threadId = conversation.id
       } catch (cause) {
         claimError(cause)
         // Nothing was said anywhere, so there is nothing to replay.
@@ -110,7 +112,7 @@ export const useAgentSessionHome = (input: {
       await known.opened?.(threadId)
     }
     try {
-      await sendMessage({ ...message, openingConversationWith: agentId, threadId })
+      await sendMessage({ ...message, opening: { agentId, ...(conversation ? { conversation } : {}) }, threadId })
     } catch (cause) {
       // Both failures are said beside the box or under the suggestion that
       // was pressed, so the app-wide failure toast leaves them alone.
