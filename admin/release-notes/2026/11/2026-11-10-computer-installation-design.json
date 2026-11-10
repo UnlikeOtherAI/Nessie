@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Define Computer installation and team connection boundaries",
+  "changes": [
+    "Document the installation identity, migration and UOA authorization contract needed for automatic Computer connection maintenance. This design checkpoint has no visible effect and does not change existing connections or permissions."
+  ]
+}

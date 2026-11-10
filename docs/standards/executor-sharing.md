@@ -1,5 +1,9 @@
 # Executor sharing
 
+The pending [installation and connection repair](../plans/2026-11-10-computer-installation-connections.md)
+separates physical installation identity from these stable team connections;
+its upstream authority and migration gates are not yet implemented.
+
 The executor detail page (a computer's page, `?tab=`) owns **Overview**,
 **Agents**, **People**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
 project's Settings › Computers. Reuse these surfaces; do not add a review queue.
