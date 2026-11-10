@@ -145,7 +145,10 @@ test('a first message keeps its words through a failed start and a lost answer, 
       assert.equal(composer?.hasUnresolvedAttempt, false, 'and it is not locked: there is nothing to replay')
       assert.equal(composer?.isSendPending, false)
       assert.deepEqual(composer?.attachments.attachmentIds, ['uploaded-file'])
-      assert.equal(stored().sendAttempt, undefined)
+      // The stored copy follows the draft after its local write's debounce.
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)) })
+      assert.equal(stored().sendAttempt, undefined, 'a reload would not find an attempt to retry')
+      assert.equal(stored().text, 'What is in this file?')
       assert.deepEqual(opened, [])
 
       // ---- opened, then the message's answer is lost ---------------------------

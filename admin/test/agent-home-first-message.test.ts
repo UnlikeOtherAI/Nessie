@@ -54,7 +54,9 @@ test('a first message is the composer’s own draft, sent through the two existi
   assert.match(hook, /await startConversation\(\{ agentId, channelId \}\)/)
   assert.match(hook, /await sendMessage\(\{ \.\.\.message, openingConversationWith: agentId, threadId \}\)/)
   // A conversation opened for an attempt is remembered before the message goes.
-  assert.match(hook, /await known\.opened\?\.\(threadId\)\s+\}\s+await sendMessage/)
+  assert.match(hook, /await known\.opened\?\.\(threadId\)\s+\}\s+try \{\s+await sendMessage/)
+  // Each failure is said beside the box, so it is claimed from the app-wide toast.
+  assert.equal(hook.match(/claimError\(cause\)/g)?.length, 2)
   // The conversation is opened by what `deliver` returns, once the draft is let go.
   assert.match(hook, /return \(\) => void navigate\(path, \{ state: focusComposerState\(\) \}\)/)
 

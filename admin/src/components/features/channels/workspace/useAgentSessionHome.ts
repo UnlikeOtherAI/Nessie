@@ -10,6 +10,8 @@ import { useSetConversationStart } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useSendMessageToThread } from '../../../../facades/messages/hooks'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
+import { claimError } from '../../../../lib/claimed-errors'
+import { newChannelConversationMessageId } from '../channel-conversation-draft'
 import { MessageNotSentError, type ComposerDelivery } from '../composer-delivery'
 import { agentHomeComposerDraftKey } from '../composer-draft'
 
@@ -56,11 +58,6 @@ export type AgentSessionHomeState = {
   }
 }
 
-const newClientMessageId = (): string =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random()}`
-
 /**
  * An agent DM's home — what its bare route shows: a message box whose send
  * starts a conversation, what to ask, and the reader's choice of whether the
@@ -106,12 +103,20 @@ export const useAgentSessionHome = (input: {
       try {
         threadId = (await startConversation({ agentId, channelId })).conversation.id
       } catch (cause) {
+        claimError(cause)
         // Nothing was said anywhere, so there is nothing to replay.
         throw new MessageNotSentError(formErrorMessage(cause, startFailed))
       }
       await known.opened?.(threadId)
     }
-    await sendMessage({ ...message, openingConversationWith: agentId, threadId })
+    try {
+      await sendMessage({ ...message, openingConversationWith: agentId, threadId })
+    } catch (cause) {
+      // Both failures are said beside the box or under the suggestion that
+      // was pressed, so the app-wide failure toast leaves them alone.
+      claimError(cause)
+      throw cause
+    }
     return conversationPath({ channel: { id: channelId }, id: threadId })
   }, [agentId, channelId, sendMessage, startConversation, startFailed])
 
@@ -134,7 +139,9 @@ export const useAgentSessionHome = (input: {
       if (asking) return
       setError(null)
       setAsking(true)
-      open({ agentMentions: [], attachmentIds: [], clientMessageId: newClientMessageId(), content: question })
+      open({
+        agentMentions: [], attachmentIds: [], clientMessageId: newChannelConversationMessageId(), content: question,
+      })
         .then((path) => void navigate(path))
         .catch((cause: unknown) => setError(cause instanceof MessageNotSentError
           ? cause.message : formErrorMessage(cause, startFailed)))
