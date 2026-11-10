@@ -218,5 +218,10 @@
     "scheduleLoading": "Caricamento degli aggiornamenti programmati…",
     "scheduleError": "Impossibile caricare gli aggiornamenti programmati.",
     "schedules": "Chiedi in questa conversazione di programmare gli aggiornamenti della dashboard, consultarne le istruzioni o annullare le tue attività programmate."
-  }
+  },
+  "total": "Totale",
+  "other": "Altro",
+  "stat_trend": "Andamento nel periodo",
+  "change_up": "In aumento del {{change}}",
+  "change_down": "In calo del {{change}}"
 }

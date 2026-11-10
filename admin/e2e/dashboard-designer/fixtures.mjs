@@ -12,7 +12,7 @@ const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
 export const createDashboardFixture = ({
-  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false, design,
+  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false, design, theme,
 } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
@@ -191,6 +191,13 @@ export const createDashboardFixture = ({
       targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
     }])
     if (path === '/api/settings/scoped') return json({ settings: [] })
+    // A signed-in person's theme is their profile's, so a themed picture sets it there.
+    if (theme && path === '/api/auth/me') {
+      let profile
+      await fallback.respond({ request: () => request, fulfill: (response) => { profile = response.json } })
+      profile.data.user.preferences = { ...profile.data.user.preferences, theme }
+      return route.fulfill({ json: profile })
+    }
     return fallback.respond(route)
   }
   return {
