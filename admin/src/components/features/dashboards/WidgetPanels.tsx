@@ -1,9 +1,8 @@
 /**
  * The non-chart renderers: stat, table, status.
  *
- * Every value is a React text node. There is no `dangerouslySetInnerHTML`, no
- * Markdown, and no cell rendered as a link or an image — a value that looks
- * like a URL stays text, because the contract has no href slot to put it in.
+ * Values remain React text nodes. A table column can explicitly bind a
+ * separate HTTP(S) destination; unbound or unsafe URLs remain plain text.
  */
 
 import { useTranslation } from 'react-i18next'
@@ -17,7 +16,7 @@ import type { z } from 'zod'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
 import { DashboardMetricIcon } from './DashboardMetricIcon'
-import { formatCell, formatNumber, formatTemporal, toneTextClass } from './widget-format'
+import { formatCell, formatNumber, formatTemporal, tableLinkHref, toneTextClass } from './widget-format'
 
 type StatWidget = z.infer<typeof StatWidgetSchema>
 type TableWidget = z.infer<typeof TableWidgetSchema>
@@ -132,7 +131,16 @@ export const TableWidgetView = ({
         columns={binding.columns.map((column) => ({
           key: column.key,
           header: column.label,
-          render: (row) => render(column.key, row.values[column.key] ?? null, column.format),
+          render: (row) => {
+            const value = row.values[column.key] ?? null
+            const text = render(column.key, value, column.format)
+            const href = column.linkTo && value !== null && text.trim()
+              ? tableLinkHref(row.values[column.linkTo] ?? null) : null
+            return href ? (
+              <a className="text-[color:var(--accent)] underline underline-offset-2"
+                href={href} target="_blank" rel="noopener noreferrer">{text}</a>
+            ) : text
+          },
           title: (row) => render(column.key, row.values[column.key] ?? null, column.format),
         }))}
         expandable

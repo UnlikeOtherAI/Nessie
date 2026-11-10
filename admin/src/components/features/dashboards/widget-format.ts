@@ -153,3 +153,13 @@ export const formatRelative = (iso: string | undefined, locale?: string): string
   }
   return new Intl.DateTimeFormat(activeLocale(locale), { month: 'short', day: 'numeric' }).format(then)
 }
+
+/** Only explicitly bound, credential-free web destinations can become links. */
+export const tableLinkHref = (value: DashboardCell): string | null => {
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+    return url.href
+  } catch { return null }
+}

@@ -632,6 +632,8 @@
       "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
+    "test:dashboard-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:dashboard-links": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:error-reporting": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test": {
       "dependsOn": ["^build"],

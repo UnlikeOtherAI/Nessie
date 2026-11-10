@@ -118,6 +118,9 @@ export const validateWidgetBinding = (
       const { binding } = definition
       binding.columns.forEach((column, position) => {
         requireColumn(index, column.key, `binding.columns[${position}].key`, ANY, issues)
+        if (column.linkTo) {
+          requireColumn(index, column.linkTo, `binding.columns[${position}].linkTo`, ['string'], issues)
+        }
       })
       if (binding.sort) {
         const bound = new Set(binding.columns.map((column) => column.key))
