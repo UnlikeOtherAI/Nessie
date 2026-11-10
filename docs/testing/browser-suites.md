@@ -442,22 +442,36 @@ They run locally on request, never in GitHub Actions; the rules are in
   step's own right-click menu, and Delete asking first then autosaving the
   shorter chain. The rules are in
   [`docs/standards/workflow-designer.md`](../standards/workflow-designer.md).
-- **Simple model choices coverage:** run
+- **Model levels and where models run:** run
   `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
-  (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent
-  model field and model labels, at 1280 and 390 px: the five-level ladder and
-  its one Save, a level whose model was switched off, a team inheriting,
-  overriding and locked out, and the picker offering choices by name with the
-  model in small type. The rules are in
+  (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real Super users › Models and
+  levels screen, Admin › AI models, the agent model field and the model
+  labels, at 1280 and 390 px: six levels per place with no Save (a model, an
+  effort or a removal sends the whole plan, a number once it is left, a bad
+  number is held unsent), a place's list holding only models hosted where it
+  allows, a level whose model the list no longer has, where models run asked
+  for before it changes and Cancel sending nothing, a team offered its
+  organisation's place and the narrower ones or nothing when it is locked,
+  an unoffered level and an untouched organisation said in words, and the
+  picker listing a person's own plan and the levels by name with the model in
+  small type. The rules are in
   [`docs/standards/inference-model-availability.md`](../standards/inference-model-availability.md).
+- **AI models pictures:** run
+  `pnpm --filter @nessie/admin test:e2e:models-home`. A design-approval suite
+  over mock data: every state of Admin › AI models (organisation and team),
+  Super users › Models and levels (each place, All models, a test's answer)
+  and Model profiles at 1280 and 390 px, asserting only that each screen
+  rendered with its headline, that the help rail's button appears exactly
+  when the rail is closed, and that the All models table folds its columns
+  below its own width rather than the window's.
 - **AI models phone scrolling:** run
-  `pnpm --filter @nessie/admin test:e2e:models-scroll`. The AI models fixture
+  `pnpm --filter @nessie/admin test:e2e:models-scroll`. The same fixture
   mounts the installed site agent's shared help rail in a bounded 390 × 844
-  viewport and verifies a touch swipe moves the catalogue body.
+  viewport and verifies a touch swipe moves the All models list.
 - **Agent setup coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-setup`. A pure fixture suite
-  (`NESSIE_AGENT_SETUP_E2E_FIXTURE`) over the real New agent, an agent's
-  Settings tab, Default model levels and AI models' levels, at 1280 and
+  (`NESSIE_AGENT_SETUP_E2E_FIXTURE`) over the real New agent and an agent's
+  Settings tab, at 1280 and
   390 px in en-GB, reading what each screen posts off the fixture: New agent
   landing on Simple (Advanced for a person who last used it) and the
   preference written once per change and never for Assistant; the level
@@ -467,8 +481,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   Suggested, Stop and a credit refusal; the model field, or the "none
   available" sentence, without usable levels; Settings' Custom card and its
   save, the web switch's one ordinary write, mixed and refused, and no switch
-  for a built-in agent or a reader; the installation's preview lines and its
-  one `PUT`, and an organisation inheriting with `value: null` or locked out.
+  for a built-in agent or a reader. The levels themselves are covered by
+  `test:e2e:model-tiers`.
   The contract is
   [`docs/plans/2026-10-05-agent-setup-modes.md`](../plans/2026-10-05-agent-setup-modes.md).
   Add `--list-only` to verify the Admin directory at both widths: Mine, Shared
