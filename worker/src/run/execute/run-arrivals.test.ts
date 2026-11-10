@@ -152,13 +152,14 @@ test('a reply in another thread is in the next inference, labelled, after the tu
     windowTurn({ at: 1, content: 'A co faktura za březen?', id: ROOT_B })]
   const store = conversation(window)
   const h = harness(store, { watermark: watermarkAfter(null, window) })
+  const bobReply = windowTurn({ at: 5, content: BOB, id: BOB_REPLY, rootMessageId: ROOT_B })
   let tool = 0
   const seen = await loop(h.arrivals, () => {
     tool += 1
     if (tool !== 1) return
     // Bob answers four messages up, in the thread under the other question;
     // the run's own card lands too, and a post nobody here may read.
-    store.rows.push(windowTurn({ at: 5, content: BOB, id: BOB_REPLY, rootMessageId: ROOT_B }))
+    store.rows.push(bobReply)
     store.rows.push(windowTurn({ agentId: ACTING_AGENT_ID, at: 6, content: 'Pracuju na tom…', id: OWN_POST,
       metadata: { postedByRunId: h.context.run.id } }))
     store.rows.push(windowTurn({
@@ -173,7 +174,7 @@ test('a reply in another thread is in the next inference, labelled, after the tu
   assert.equal(next[at - 1]?.role, 'tool', 'appended after the settled batch, nothing before it rewritten')
   const read = next.slice(at + 1)
   assert.deepEqual(read.map((message) => message.content), [
-    `${threadLabelOf({ id: BOB_REPLY, rootMessageId: ROOT_B })} ${BOB}`,
+    `${threadLabelOf(bobReply)} ${BOB}`,
     WITHHELD_MESSAGE_PLACEHOLDER,
   ], 'in arrival order; the run\'s own post is not read back, a withheld one is the placeholder')
   assert.ok(read.every((message) => providerInputAdapterOf(message) === 'conversation_update'),

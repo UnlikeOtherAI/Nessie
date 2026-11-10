@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 
 import { CONVERSATION_UPDATE_INSTRUCTION } from '../../src/run/execute/run-arrivals.js'
+import { threadLabelOf } from '../../src/run/execute/thread-token.js'
 import {
   catalogTurn,
   killedAtTheCheckpoint,
@@ -95,7 +96,9 @@ runDatabaseTest('a reply in another thread reaches the working run as labelled c
   assert.equal(h.requests.length, 2)
   assert.ok(!h.requests[0]!.includes(BOB), 'the run began before Bob wrote')
   const next = h.requests[1]!
-  const label = `[in #${earlier.slice(0, 6)}] ${BOB}`
+  const reply = await h.prisma.message.findUniqueOrThrow({ where: { id: bobReply },
+    select: { id: true, rootMessageId: true, createdAt: true } })
+  const label = `${threadLabelOf(reply)} ${BOB}`
   assert.equal(occurrences(next, label), 1, 'Bob\'s reply, labelled with its thread, once')
   assert.ok(next.indexOf(CONVERSATION_UPDATE_INSTRUCTION.slice(0, 40)) < next.indexOf(label), 'framed before it')
   assert.ok(next.indexOf('Sepiš mi náklady') < next.indexOf(label), 'after the turns the run already had')

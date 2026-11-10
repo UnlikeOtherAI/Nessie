@@ -781,8 +781,10 @@ rules.
 
 - **Options most people never change fold away in place.**
   `components/shared/Disclosure.tsx` is the one fold — a native `<details>`
-  row with the shared chevron — used inside a group for "More options". It
-  never hides something a person must fill in, and it is not a second page.
+  row with the shared chevron — used inside a group for "More options", and
+  for supporting reading a person may already know, such as the Outbox's
+  reasoning under a message. It never hides something a person must fill in,
+  and it is not a second page.
 
 ### List pagination and scroll ownership
 
@@ -980,3 +982,8 @@ target, including the width reserved for its fixed-layout action column.
 Shared text inputs and selects, including compact variants, also grow to
 44px on a coarse pointer. Their existing fine-pointer density stays in place;
 the installation screenshot journey measures both pointer modes.
+
+## Dashboard widgets
+
+The card frame, chart palette, marks and grid of a dashboard widget follow
+[dashboard widgets](dashboard-widgets.md).

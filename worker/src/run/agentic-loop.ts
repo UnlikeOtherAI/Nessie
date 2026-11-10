@@ -453,7 +453,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     const toolResults = batch.results
 
     toolCallsUsed += toolResults.length
-    appendClosedToolExchange(messages, toolResults)
+    appendClosedToolExchange(messages, toolResults, { toolCallReceipts: input.toolCallReceipts === true })
     // A tool admission can suspend an explicit Goal before the next inference.
     // Close every sibling result first, then stop on the typed denial itself.
     if (batch.rootAllowanceExhausted) {

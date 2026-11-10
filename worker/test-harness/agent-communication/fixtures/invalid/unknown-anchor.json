@@ -1,0 +1,24 @@
+{
+  "manifest": {
+    "blocks": [
+      {
+        "kind": "instructions",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Mira.\n\nSome other instructions with no known shape."
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ]
+      }
+    ]
+  }
+}

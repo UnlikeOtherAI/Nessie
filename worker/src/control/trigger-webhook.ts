@@ -1,4 +1,6 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { readSentryWebhookSettings } from '@nessie/schemas'
+import { dispatchSentryWebhook } from './sentry-webhook.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type {
@@ -9,6 +11,8 @@ import type {
 import {
   normalizePayload,
   queueTriggerRun,
+  recordTriggerRunFailure,
+  type RetryContext,
   type TriggerFireSkipRecorder,
 } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
@@ -112,6 +116,7 @@ export const dispatchWebhookTrigger = async (
   prisma: PrismaClient,
   input: TriggerWebhookDispatchJobPayload,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
+  retry?: RetryContext,
 ): Promise<void> => {
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
@@ -184,6 +189,19 @@ export const dispatchWebhookTrigger = async (
 
   if (!trigger.agentId || !trigger.agent || !trigger.targetChannelId || !trigger.targetThreadId) {
     await skipped('agent_not_bound')
+    return
+  }
+
+  if (readSentryWebhookSettings(trigger.config)) {
+    try {
+      await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
+        agentId: trigger.agentId, agent: trigger.agent, targetChannelId: trigger.targetChannelId,
+        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission)
+    } catch (error) {
+      await recordTriggerRunFailure(prisma, { dedupeKey, error, payload: normalizePayload(input.payload),
+        retry, source: WEBHOOK_SOURCE, triggerId: input.triggerId })
+      throw error
+    }
     return
   }
 

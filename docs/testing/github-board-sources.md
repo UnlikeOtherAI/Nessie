@@ -8,6 +8,8 @@ Run `pnpm exec turbo run test:issue-triage --filter=@nessie/worker
 --concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
 missing grants, a second responder, durable dispatch, backlog exclusion,
 duplicate deliveries, source removal, migration contracts and confined tools.
+The gate also covers source removal without a webhook and preserves the separate
+Create projects grant while admitting an agent's own trigger tools in direct chat.
 Run `test:ticket-source-work` for team-admin and the GitHub adapter's ordinary
 tests for provider labels, comments and closure.
 
