@@ -4,7 +4,7 @@ import {
   CrmScopeParamsSchema, CrmRecordParamsSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
   CrmFieldWriteSchema, CrmFieldArchiveSchema, CrmContinuationSchema, CrmObjectSchema,
   CrmRecordDetailSchema, CrmDirectorySchema, CrmMutationResultSchema, MAX_PAGE_LIMIT,
-  ClientProfileRoleSchema,
+  ClientProfileRoleSchema, CrmRecordLifecycleSchema, CrmRecordStateSchema,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -22,6 +22,7 @@ const ListQuery = z.object({
   objectId: z.string().min(1).max(200).optional(),
   query: z.string().trim().min(1).max(200).optional(),
   role: ClientProfileRoleSchema.optional(),
+  recordState: CrmRecordStateSchema.default('active'),
   cursor: z.string().max(2048).optional(),
   direction: z.literal('forward').optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
@@ -71,8 +72,10 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
   app.get(`${scopedBase}/records/:recordId`, async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
-    if (!actor || !params) return reply
-    return answer(reply, async () => CrmRecordDetailSchema.parse(await service.get(actor, params, params.recordId)))
+    const query = parseInput(z.object({ includeDeleted: z.enum(['true', 'false']).optional() }).strict(), request.query, reply)
+    if (!actor || !params || !query) return reply
+    return answer(reply, async () => CrmRecordDetailSchema.parse(await service.get(actor, params, params.recordId,
+      { includeDeleted: query.includeDeleted === 'true' })))
   })
   app.post(`${scopedBase}/records`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
@@ -90,6 +93,16 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
       { ...body, operation: 'update', recordId: params.recordId })))
   })
+  for (const operation of ['delete', 'restore'] as const) {
+    app.post(`${scopedBase}/records/:recordId/${operation}`, async (request, reply) => {
+      const actor = actorFor(request, reply, true)
+      const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
+      const body = parseInput(CrmRecordLifecycleSchema, request.body, reply)
+      if (!actor || !params || !body) return reply
+      return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation, recordId: params.recordId })))
+    })
+  }
   app.post(`${scopedBase}/fields`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')

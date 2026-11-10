@@ -956,8 +956,8 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
-[Person overview and journal verification](crm-person.md) covers the CRM gate,
-employment-link policy, local browser journey and manual follow-up checks.
+[Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 

@@ -11,3 +11,25 @@ HTTP fixtures; the flag does not add a production route or an auth override. Man
 create and reschedule a follow-up, observe its in-app reminder and reopen it,
 and switch teams to check isolation. Capture the changed desktop and phone
 states against the base revision; CI does not run this browser journey.
+
+
+Record lifecycle coverage uses `pnpm exec turbo run test:crm-recovery
+--filter=@nessie/api --filter=@nessie/schemas --filter=@nessie/admin --concurrency=1` with an isolated
+`DATABASE_URL`, including native state contract/refusal tests and the PostgreSQL
+human-route test. Run `pnpm --filter @nessie/admin test:e2e:crm-recovery` headless
+for desktop/phone Delete, Cancel, Deleted directory, reload, Restore, retained
+native confirmation, policy approval/refusal, stale version, unknown response
+reconciliation and restore conflict. Timeline note doorways reuse the same
+record detail. HTTP fixtures prove UI behavior, not deployed DeepCRM mutations.
+Capture matching base/final active detail, directory and Timeline states;
+new delete/restore/unknown states have no base equivalent. Keep screenshots
+outside the checkout and upload them as paired PR attachments. Live acceptance
+must separately record provider revision, every created UUID, actual agent
+save/readback and human soft-delete/restore results through supported flows.
+
+
+Native human `approval` remains unsupported: its `requestState` is discarded.
+The approval fixture verifies a blocked, reload-stable explanation and read-only
+Check record, not a resumable approval card or accepted approval. Supported
+sealed `confirm` continuations are tested separately. Owner/admin allowed writes
+still need live verification after the upstream deleted-read contract deploys.

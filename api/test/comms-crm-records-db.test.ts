@@ -8,7 +8,7 @@ import { registerCommsCrmRecordRoutes } from '../src/routes/comms/crm-records.js
 import { registerCommsCustomerReadRoutes } from '../src/routes/comms/customer-read.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
-import type { CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
+import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -109,6 +109,8 @@ dbTest(
         return { state: 'done' }
       },
       updateField: async () => ({ state: 'done' }),
+      delete: async () => { throw new Error('unexpected delete') },
+      restore: async () => { throw new Error('unexpected restore') },
       archiveField: async (key) => ({
         state: 'confirmation',
         tool: 'crm_attribute_archive',
@@ -396,6 +398,89 @@ dbTest(
     assert.equal(rendered.json().data.fields[0].options[0].color, '#123456')
     const staleStages = await app.inject({ method: 'PUT', url: `${path}/fields/lifecycle_stage`, headers, payload: stageWrite })
     assert.equal(staleStages.statusCode, 409)
+
+    await t.test('human record lifecycle rechecks selected team, exact record, policy, state and sealed confirmation', async () => {
+      let deletedAt: string | null = null
+      let version = '4'
+      let deny = false
+      let needsConfirmation = true
+      let dispatches = 0
+      const row = () => ({ id: 'record-1', displayName: 'Harbour', version, values: { note: 'current' },
+        redactedKeys: [], deletedAt })
+      const apply = (restore: boolean) => {
+        deletedAt = restore ? null : new Date().toISOString()
+        version = String(Number(version) + 1)
+        return { state: 'done' as const }
+      }
+      provider.get = async (id, options) => {
+        if (id !== 'record-1' || deletedAt && !options?.includeDeleted)
+          throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+        return row()
+      }
+      provider.list = async input => ({ records: Boolean(deletedAt) === (input.recordState === 'deleted') ? [row()] : [],
+        nextCursor: null })
+      provider.delete = async id => {
+        dispatches++
+        if (deny) throw new CrmRecordError(403, 'CRM_UNAUTHORIZED')
+        return needsConfirmation ? { state: 'confirmation', tool: 'crm_record_delete', args: { id,
+          expected_version: Number(version) }, requestState: 'native-delete-challenge', message: 'Delete record?' }
+          : apply(false)
+      }
+      provider.restore = async () => { dispatches++; return apply(true) }
+      provider.continue = async (_tool, _args, continuation) => {
+        assert.equal(continuation.inputResponses.confirm.action, 'accept')
+        dispatches++; return apply(false)
+      }
+      const payload = async () => ({ authorityVersion: (await prisma.commsCrmAuthority.findUniqueOrThrow({
+        where: { id: authority.id } })).updatedAt.toISOString(), schemaVersion: 'schema-1', version, confirmed: true })
+      const mutate = async (operation: string, body = undefined as unknown) => app.inject({ method: 'POST',
+        url: `${path}/records/record-1/${operation}`, headers, payload: body ?? await payload() })
+      const boundSchema = await app.inject({ url: `${path}/schema` })
+      assert.match(boundSchema.json().data.authorityBinding, /^[a-f0-9]{64}$/)
+      // Membership in the peer and organisation administration do not bypass the selected team.
+      actor.actor.roles = ['admin']
+      const foreign = await app.inject({ method: 'POST', url: `${path.replace(team.id, peer.id)}/records/record-1/delete`,
+        headers, payload: await payload() })
+      assert.equal(foreign.statusCode, 404)
+      assert.equal(dispatches, 0)
+      assert.equal((await mutate('delete', { ...await payload(), version: '3' })).statusCode, 409)
+      assert.equal(dispatches, 0)
+      deny = true
+      assert.equal((await mutate('delete')).statusCode, 403)
+      deny = false
+      const challenge = await mutate('delete')
+      assert.equal(challenge.json().data.state, 'confirmation')
+      assert.equal(deletedAt, null, 'a challenge is not deletion')
+      const token = challenge.json().data.continuation
+      const originalActor = actor.actor.actorId
+      actor.actor.actorId = randomUUID()
+      assert.equal((await app.inject({ method: 'POST', url: `${path}/continue`, headers,
+        payload: { continuation: token, confirmed: true } })).statusCode, 403)
+      actor.actor.actorId = originalActor
+      version = '5'
+      assert.equal((await app.inject({ method: 'POST', url: `${path}/continue`, headers,
+        payload: { continuation: token, confirmed: true } })).statusCode, 409)
+      version = '4'
+      const done = await app.inject({ method: 'POST', url: `${path}/continue`, headers,
+        payload: { continuation: token, confirmed: true } })
+      assert.equal(done.statusCode, 200, done.body)
+      assert.equal((await app.inject({ url: `${path}/records/record-1` })).statusCode, 404)
+      assert.equal((await app.inject({ url: `${path}/records/record-1?includeDeleted=true` })).json().data.record.deletedAt,
+        deletedAt, 'fresh include-deleted read recovers the original id')
+      assert.equal((await app.inject({ url: `/api/comms/crm-records/businesses?teamId=${team.id}` })).json().data.records.length, 0)
+      assert.equal((await app.inject({ url: `/api/comms/crm-records/businesses?teamId=${team.id}&recordState=deleted` }))
+        .json().data.records[0].id, 'record-1')
+      assert.equal((await mutate('restore')).statusCode, 200)
+      assert.equal(deletedAt, null)
+      assert.equal((await app.inject({ url: `${path}/records/record-1` })).statusCode, 200)
+      needsConfirmation = false
+      assert.equal((await mutate('delete')).statusCode, 200)
+      const audit = await prisma.auditLog.findFirst({ where: { organizationId: org.id, action: 'comms.crm.record_deleted' } })
+      assert.equal(audit?.resourceId, 'record-1')
+      assert.deepEqual((audit?.metadata as { fieldKeys: string[] }).fieldKeys, [])
+      assert.equal(JSON.stringify(audit?.metadata).includes('current'), false, 'no CRM values in audit')
+    })
+
 
   },
 )

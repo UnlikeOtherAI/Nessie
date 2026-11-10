@@ -47,6 +47,7 @@ const Record = z.object({
   version: z.number().int().positive(),
   data: z.record(z.unknown()),
   redacted_attributes: z.array(z.string()),
+  deleted_at: z.string().datetime({ offset: true }).nullable().optional(),
 })
 const Page = z.object({ records: z.array(Record), next_cursor: z.string().nullable() })
 const Options = z.array(
@@ -222,6 +223,7 @@ export const createDeepCrmRecordProvider = (input: {
       version: String(parsed.version),
       values,
       redactedKeys,
+      deletedAt: parsed.deleted_at,
     })
   }
   const data = async (values: Record<string, unknown>) => {
@@ -310,12 +312,13 @@ export const createDeepCrmRecordProvider = (input: {
   }
   return {
     schema,
-    async list({ query, cursor, limit }) {
+    async list({ query, cursor, limit, recordState }) {
       await schema()
       const page = Page.parse(
         payload(
           await input.call('crm_records_query', {
             object_type: input.objectType,
+            record_state: recordState ?? 'active',
             limit,
             ...(cursor ? { cursor } : {}),
             ...(query ? { filter: { text: query } } : {}),
@@ -323,15 +326,20 @@ export const createDeepCrmRecordProvider = (input: {
         ),
       )
       return {
-        records: await Promise.all(page.records.map((item) => record(item))),
+        records: await Promise.all(page.records.map((item) => {
+          if (Boolean(item.deleted_at) !== (recordState === 'deleted'))
+            throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
+          return record(item)
+        })),
         nextCursor: page.next_cursor,
       }
     },
-    async get(id) {
+    async get(id, options) {
       const get = async (key: string) =>
         z
           .object({ record: Record, links: Links.optional() })
-          .parse(payload(await input.call('crm_record_get', { id: key, include_links: true })))
+          .parse(payload(await input.call('crm_record_get', { id: key, include_links: true,
+            ...(options?.includeDeleted ? { include_deleted: true } : {}) })))
       let response = await get(id)
       let raw = response.record
       if (raw.id !== id) {
@@ -342,6 +350,7 @@ export const createDeepCrmRecordProvider = (input: {
       }
       if (raw.object_type !== input.objectType)
         throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+      if (raw.deleted_at && !options?.includeDeleted) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
       await schema()
       return record(raw, response.links)
     },
@@ -366,6 +375,11 @@ export const createDeepCrmRecordProvider = (input: {
         expected_version: Number(version),
       })
     },
+    async delete(id, version) {
+      if (!/^\d+$/.test(version)) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
+      return mutate('crm_record_delete', { id, expected_version: Number(version) })
+    },
+    async restore(id) { return mutate('crm_record_restore', { id }) },
     async defineField(field) {
       assertDefinition(field)
       if (['textarea', 'decimal'].includes(field.type))

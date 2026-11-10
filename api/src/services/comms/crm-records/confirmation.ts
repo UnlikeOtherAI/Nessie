@@ -42,6 +42,16 @@ export const createCrmConfirmation = (deps: Deps) => async (
     if (['define', 'edit', 'archive'].includes(pending.operation) && !schema.canConfigure)
       throw new CrmRecordError(403, 'CRM_SCHEMA_FORBIDDEN')
     const provider = await deps.providerFor(actor, scope, authority)
+    if (pending.operation === 'delete' || pending.operation === 'restore') {
+      const record = await provider.get(pending.recordId ?? '', { includeDeleted: true })
+      if (pending.authorityHash !== crmCreateAuthorityHash(authority)
+        || pending.canonicalObject?.id !== schema.objectId || pending.canonicalObject.type !== schema.objectType
+        || pending.tool !== `crm_record_${pending.operation}` || pending.args.id !== pending.recordId
+        || record.id !== pending.recordId || record.version !== pending.recordVersion
+        || Boolean(record.deletedAt) !== (pending.operation === 'restore')
+        || pending.operation === 'delete' && String(pending.args.expected_version) !== record.version)
+        throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
+    }
     if (pending.operation === 'update') {
       const record = await provider.get(pending.recordId ?? '')
       if (record.version !== String(pending.args.expected_version)) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')

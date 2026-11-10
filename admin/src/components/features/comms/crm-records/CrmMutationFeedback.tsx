@@ -12,11 +12,15 @@ import { Link } from 'react-router-dom'
 export const CrmMutationFeedback = ({
   action,
   errorLabel,
+  dismissLabel,
+  approvalLabel,
   onConfirm,
   onDismiss,
   showSaved = true,
 }: {
   errorLabel?: string
+  dismissLabel?: string
+  approvalLabel?: string
   action: ReturnType<typeof useCrmAction>
   onConfirm?: () => void
   onDismiss?: () => void
@@ -38,7 +42,7 @@ export const CrmMutationFeedback = ({
       ) : null}
       {action.result?.state === 'approval_required' ? (
         <Notice role="alert" tone="warning">
-          {t('fields.approvalRequired')}
+          {approvalLabel ?? t('fields.approvalRequired')}
         </Notice>
       ) : null}
       {showSaved && action.result?.state === 'done' ? (
@@ -68,7 +72,7 @@ export const CrmMutationFeedback = ({
               onClick={onDismiss ?? action.dismiss}
               type="button"
             >
-              {t('fields.cancel')}
+              {dismissLabel ?? t('fields.cancel')}
             </button>
             <button
               className="admin-button admin-button-primary"
