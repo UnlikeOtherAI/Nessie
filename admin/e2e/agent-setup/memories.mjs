@@ -60,7 +60,9 @@ try {
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().scrollIntoViewIfNeeded()
     await shot('instructions-documents')
     if (phase === 'after') {
-      await chooseTab('Memories')
+      // Memories is opened from Advanced.
+      await chooseTab('Advanced')
+      await page.getByTestId('agent-advanced-memories').click()
       await page.getByTestId('agent-memories').waitFor()
       assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
       assert.ok((await page.evaluate(() => window.__agentSetupRouter.state.location.search)).includes('tab=memories'))

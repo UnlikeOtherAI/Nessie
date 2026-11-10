@@ -21,6 +21,7 @@
     "test:e2e:admin-release-versions": "node e2e/native-admin-cache/release-versions.mjs",
     "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",
+    "test:e2e:agent-page": "node e2e/agent-setup/page.mjs",
     "test:document-workflow": "node scripts/run-tests.mjs unit test/indexing-copy.test.ts test/query-key-invariants.test.ts test/knowledge-page-editor.test.ts test/knowledge-bulk-export.test.ts test/bulk-export-transport.test.ts test/finder-menu.test.ts test/finder-dialogs.test.ts test/finder-selection.test.ts test/native-file-download.test.ts",
     "test:product-usage": "node scripts/run-tests.mjs unit test/product-usage.test.ts test/product-usage-browser.test.ts test/entry-document-csp.test.ts",
     "test:e2e:product-usage": "node e2e/product-usage/run.mjs",
