@@ -10,8 +10,8 @@
     "gap": "Xi ħaġa aktar eżatta minn hekk — sit, belt jew datacentre speċifiku — apposta mhix indikata hawnhekk, għax tkun skaduta mingħajr ma jinduna ħadd."
   },
   "selfHosting": {
-    "title": "Bl-self-hosting l-għażla tkun f’idejk",
-    "setting": "<strong>Il-post fejn taħdem istanza self-hosted huwa issettjar tal-implimentazzjoni, mhux tal-prodott.</strong> Il-mod b’magna waħda huwa stack Docker Compose li tpoġġi fuq magna li tagħżel int. Fil-Terraform għal cloud ġestit, ir-reġjun huwa input mingħajr ebda valur awtomatiku: xejn hemmhekk ma jista’ jiġi mbassar, u għalhekk xejn m’għandu valur awtomatiku, u d-database, il-bucket tal-object storage u s-servizzi kollha jsegwu r-reġjun li tagħżel.",
+    "title": "Hosting fuq l-infrastruttura tal-klijent għall-klijenti enterprise",
+    "setting": "L-ospitar tal-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni huwa għall-klijenti enterprise. Biex tqabbad il-magna tiegħek ma’ Nessie, installa Nessie Computer. <strong>Il-post fejn taħdem istanza self-hosted huwa issettjar tal-implimentazzjoni, mhux tal-prodott.</strong> Il-mod b’magna waħda huwa stack Docker Compose li tpoġġi fuq magna li tagħżel int. Fil-Terraform għal cloud ġestit, ir-reġjun huwa input mingħajr ebda valur awtomatiku: xejn hemmhekk ma jista’ jiġi mbassar, u għalhekk xejn m’għandu valur awtomatiku, u d-database, il-bucket tal-object storage u s-servizzi kollha jsegwu r-reġjun li tagħżel.",
     "structure": "Żewġ dettalji strutturali huma importanti għall-istess mistoqsija. Il-kju u t-trasport tal-ħin reali t-tnejn huma PostgreSQL — m’hemm ebda Redis u ebda message broker fit-triq, għalhekk m’hemm ebda tielet sistema x’tpoġġi. U l-object storage huwa kompatibbli ma’ S3 u mhux marbut ma’ fornitur wieħed; id-deployment ta’ referenza jħaddem MinIO f’kontenitur fuq netwerk privat mingħajr ingress tiegħu. Il-partijiet li jridu jgħixu x’imkien huma d-database, il-maħżen tal-oġġetti u ż-żewġ servizzi Node, u kollha jgħixu fejn tpoġġihom int. Kif twaqqafhom hu fuq il-<installation>paġna tal-installazzjoni</installation>."
   },
   "holds": {
