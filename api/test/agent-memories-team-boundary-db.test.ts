@@ -12,7 +12,7 @@ import { createAgentRecord } from '@nessie/team-admin'
 import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { resolveMemoryReadableScopeKeys } from '../src/services/memory-gate.js'
-import { createRememberStub, rememberKeyResolver, revisionOf, testRememberConnection } from './remember-stub.js'
+import { createRememberStub, revisionOf, testRememberConnection } from './remember-stub.js'
 
 /**
  * The team is the data boundary (docs/standards/team-model.md) for the
@@ -124,10 +124,6 @@ dbTest('a memory of Team A is absent from the Memories view in Team B, and prese
     const teamB = stub.add(revisionOf({
       cohort: shared(fixture.b.externalTeamId), markdown: 'Team B ships billing.', scopeKeys: [`channel:${fixture.b.room.id}`],
     }))
-    const delegation = {
-      requestHeaders: async (_attribution: unknown, input: { delegationScope: string }) =>
-        ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }),
-    }
     app.addHook('preHandler', async request => {
       if (request.url.startsWith('/api/internal/remember/')) return
       const prepared = await fixture.authority.prepare(state.actor)
@@ -138,12 +134,11 @@ dbTest('a memory of Team A is absent from the Memories view in Team B, and prese
       humanAuthority: fixture.authority.humanAuthority,
       isAgentAccessibleToActor: async () => true,
       memories: {
-        client: createRememberClient({ connection: testRememberConnection, delegation, fetch: stub.fetch }),
+        client: createRememberClient({ connection: testRememberConnection, fetch: stub.fetch }),
         connection: testRememberConnection,
         pool,
         prisma,
       },
-      rememberKeys: rememberKeyResolver,
       requireActorContext: () => state.actor,
     } as Parameters<typeof registerAgentMemoryRoutes>[1])
     const list = async () => {

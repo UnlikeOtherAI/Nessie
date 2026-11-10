@@ -777,7 +777,7 @@
     "memory": {
       "title": "Připojení",
       "service": "Paměťová služba: {{service}}",
-      "notConfigured": "Na tomto Nessie není nastavená. Správce nastaví NESSIE_REMEMBER_URL a v delegacích UnlikeOtherAI udělí paměťové službě memory.read a memory.write pro toto Nessie.",
+      "notConfigured": "Tento Nessie nemá paměťovou službu. Provozovatel nastaví v nasazení NESSIE_REMEMBER_URL a NESSIE_REMEMBER_SECRET; tady ani v UnlikeOtherAI se nic nenastavuje.",
       "identityRequired": "Pro ověření připojení se v tomto týmu přihlaste přes UnlikeOtherAI.",
       "check": "Ověřit připojení",
       "checking": "Ověřuje se…",
@@ -787,7 +787,7 @@
       "failures": {
         "not_configured": "Na tomto Nessie není nastavená",
         "identity_required": "Potřebuje vaše přihlášení UnlikeOtherAI v tomto týmu",
-        "delegation_missing": "Zatím neuděleno tomuto Nessie v UnlikeOtherAI",
+        "not_paired": "Nespárováno s tímto Nessie: paměťová služba je vypnutá nebo má jiný tajný klíč",
         "refused": "Paměťová služba to odmítla",
         "unavailable": "Paměťová služba neodpověděla; zkuste to za chvíli"
       },

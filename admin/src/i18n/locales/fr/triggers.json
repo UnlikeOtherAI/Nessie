@@ -273,7 +273,16 @@
     "commentChannelNone": "Aucune page Facebook ni aucun compte Instagram auquel vous pouvez confier un agent n’est connecté. Connectez-en un dans Clients › Canaux.",
     "commentChannelHelp": "L’agent répond aux nouveaux commentaires publics sur les publications de ce canal. Quiconque voit une publication voit ses réponses.",
     "commentModeSuggestHelp": "Une personne approuve chaque réponse publique et chaque masquage sur sa carte, dans le fil de la publication.",
-    "commentModeAutomaticHelp": "L’agent répond et masque seul tant que la personne qui l’a configuré gère toujours le canal."
+    "commentModeAutomaticHelp": "L’agent répond et masque seul tant que la personne qui l’a configuré gère toujours le canal.",
+    "issueProject": "Projet",
+    "issueProjectPlaceholder": "Choisir un projet",
+    "issueSource": "Source GitHub",
+    "issueSourcePlaceholder": "Choisir un dépôt connecté",
+    "issueArrivalHelp": "Les étiquettes, les commentaires et la fermeture sont répercutés sur GitHub. La priorité reste uniquement dans Nessie.",
+    "issueSourceNone": "Connectez un dépôt GitHub dans Paramètres du tableau → Sources connectées de ce projet, avec accès en lecture et écriture.",
+    "issueOpenBoard": "Ouvrir le tableau du projet dans un nouvel onglet",
+    "issueInstructionsHelp": "L’agent lit ces consignes à chaque nouvelle issue.",
+    "issueInstructionsExample": "Par exemple : Étiqueter les bugs et les demandes de fonctionnalités, définir la priorité et fermer les doublons certains avec un lien. Laisser les doublons incertains ouverts."
   },
   "meta": {
     "bindAgentChannel": "Associez d’abord cet agent à un canal",
@@ -945,6 +954,17 @@
         "description": "Réveille l’agent avec ce que les destinataires d’une newsletter qu’il suit ont fait depuis la dernière fois : qui a cliqué sur quel lien, qui l’a ouverte, qui s’est désabonné et pourquoi. Chaque campagne a son propre fil.",
         "subject": "campagne",
         "listensTo": "Les newsletters que cet agent suit, choisies dans Clients › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nouvelle issue GitHub",
+        "description": "Réveille l’agent pour étiqueter les nouvelles issues, définir leur priorité et vérifier les doublons. Les issues existantes sont ignorées.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "L’issue précède cette règle ; les anciennes issues importées sont ignorées.",
+          "issue_unavailable": "L’issue n’est plus ouverte sur ce tableau."
+        }
       }
     }
   },

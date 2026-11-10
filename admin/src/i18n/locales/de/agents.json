@@ -882,9 +882,7 @@
     "switchOn": "An",
     "switchOff": "Aus",
     "switchDescription": "Wenn eingeschaltet, lernt dieser Agent wiederverwendbare Abläufe und nutzt den Gedächtnisdienst. Ausschalten stoppt beides. Gespeicherte Erinnerungen bleiben zum Lesen und Vergessen verfügbar.",
-    "notConfigured": "Der Gedächtnisdienst ist auf diesem Nessie noch nicht verbunden.",
     "identityRequired": "Melde dich in diesem Team mit UnlikeOtherAI an, um Erinnerungen zu sehen.",
-    "openSettings": "Gedächtnis-Einstellungen öffnen",
     "scope": "Wessen Erinnerungen",
     "personal": "Deine",
     "shared": "Mit dem Team geteilt",
@@ -954,9 +952,9 @@
       "document": "Ein Dokument"
     },
     "errors": {
-      "MEMORY_NOT_CONFIGURED": "Der Gedächtnisdienst ist auf diesem Nessie noch nicht verbunden.",
+      "MEMORY_NOT_CONFIGURED": "Dieses Nessie hat keinen Gedächtnisdienst.",
       "MEMORY_IDENTITY_REQUIRED": "Melde dich in diesem Team mit UnlikeOtherAI an, um Erinnerungen zu verwenden.",
-      "MEMORY_DELEGATION_MISSING": "Der Gedächtnisdienst wurde diesem Nessie noch nicht gewährt. Ein Organisationsinhaber prüft das auf der Seite Gedächtnis.",
+      "MEMORY_NOT_PAIRED": "Gelernte Erinnerungen sind gerade nicht verfügbar. Ein Organisationsinhaber kann die Verbindung auf der Seite Gedächtnis prüfen.",
       "MEMORY_REFUSED": "Der Gedächtnisdienst hat die Anfrage abgelehnt.",
       "MEMORY_UNAVAILABLE": "Der Gedächtnisdienst hat nicht geantwortet. Versuch es gleich noch einmal.",
       "MEMORY_NOT_FOUND": "Diese Erinnerung gibt es nicht mehr, oder sie wurde an einem Ort gelernt, den du nicht öffnen kannst.",

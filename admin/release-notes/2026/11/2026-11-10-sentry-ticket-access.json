@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Save Sentry investigations to their Bug tickets",
+  "changes": [
+    "Sentry webhook investigations can read their existing Bug and save findings to its description when the agent has Read Ticket and Update Ticket enabled. Unattended investigations use project-shared app evidence and keep the ticket’s epic and type.",
+    "New Sentry issues queued behind a busy agent retain their separate investigation payloads and ticket links."
+  ],
+  "pullRequest": 1701
+}

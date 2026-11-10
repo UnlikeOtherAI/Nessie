@@ -854,3 +854,19 @@ Runtime cron calculation requires `cron-parser >=5.10.2`. The earlier 5.5.0
 version skipped a valid 07:00 occurrence on the spring DST transition when
 computed before the clock change. The focused gate pins both spring and autumn
 07:00 recipient-local results and weekday scheduling.
+
+
+## Ordinary agents managing their own triggers in chat
+
+On a person’s own live composer turn, a shared agent holding `project_operator`
+may use project discovery and trigger CRUD in its direct conversation. It may
+manage only its own triggers and target only live channels in the selected team
+that it already belongs to. The same grant, binding and person-authorship facts
+are re-read at each call; unattended, relayed and borrowed turns receive no arm.
+Project-channel setup retains its existing project limits. Project structure
+readback includes connected board source IDs and write mode so agents configure
+real sources rather than inventing event names or identifiers.
+Create, retarget and resume require a live binding. Pausing or deleting a rule
+in the selected team remains possible after its target was archived or unbound.
+The requester's own direct words may become their trigger instructions; another
+person's private context still blocks that write, and recall containment remains.

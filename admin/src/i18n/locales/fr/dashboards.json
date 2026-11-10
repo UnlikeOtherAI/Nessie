@@ -218,5 +218,10 @@
     "scheduleLoading": "Chargement des mises à jour planifiées…",
     "scheduleError": "Impossible de charger les mises à jour planifiées.",
     "schedules": "Demandez dans cette conversation de planifier les mises à jour du tableau de bord, de consulter leurs consignes ou d’annuler vos tâches planifiées."
-  }
+  },
+  "total": "Total",
+  "other": "Autres",
+  "stat_trend": "Tendance sur la période",
+  "change_up": "En hausse de {{change}}",
+  "change_down": "En baisse de {{change}}"
 }

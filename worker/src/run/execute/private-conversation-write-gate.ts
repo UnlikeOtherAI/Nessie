@@ -86,9 +86,15 @@ const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => 
  */
 export const REQUESTER_OWNED_OPERATOR_WRITES: ReadonlySet<string> = new Set(['project_create'])
 
+// A live person's direct request may become their own agent's trigger settings.
+// The handler rechecks the live turn, own-agent target and selected team. Recall
+// containment remains on: another person's private words still close this path.
+const DIRECT_TRIGGER_WRITES = new Set(['agent_trigger_create', 'agent_trigger_update', 'agent_trigger_delete'])
+
 const blocksOperatorWrite = (context: RunContext, toolName: string, requesterUserId: string | null): boolean => {
   if (SAFE_BUILTIN_TOOL_IDS.has(toolName)) return false
-  if (!REQUESTER_OWNED_OPERATOR_WRITES.has(toolName) || !requesterUserId) return true
+  const directTrigger = DIRECT_TRIGGER_WRITES.has(toolName) && Boolean(context.channel.dmKey)
+  if ((!REQUESTER_OWNED_OPERATOR_WRITES.has(toolName) && !directTrigger) || !requesterUserId) return true
   return !context.consumedSources.privateConversationSources()
     .every((source) => source.sourceAuthorUserId === requesterUserId)
 }

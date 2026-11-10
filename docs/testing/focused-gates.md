@@ -932,6 +932,14 @@ Use the focused schema/admin `test:dashboard-links` Turbo task and the local
 headless `@nessie/admin test:e2e:dashboard-links` journey when changing table
 source navigation. See [dashboard link verification](dashboard-designer-e2e.md#table-source-links).
 
+### Dashboard widget visuals
+
+Run the local headless `@nessie/admin test:e2e:dashboard-visuals` journey when
+changing a widget renderer, the card frame, the grid or the chart tokens. See
+[dashboard visual verification](dashboard-designer-e2e.md#widget-visuals). The pure
+format, palette and table-layout rules run in the `test:dashboard-links` Turbo
+task with the link boundary.
+
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
@@ -941,6 +949,11 @@ and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 
+
+### Conversational GitHub issue triage
+
+The scoped Turbo gate and local desktop/phone journey are in
+[GitHub board sources](github-board-sources.md#conversational-issue-triage).
 
 ### UI copy
 

@@ -1,5 +1,6 @@
 export {
   createRememberClient,
+  MEMORY_PAIRING_PROBE,
   memoryEditGrant,
   memoryReliabilityGrant,
   memoryForgetGrant,
@@ -17,8 +18,9 @@ export {
 export {
   loadRememberConnection,
   parseServiceOrigin,
-  rememberServiceOrigin,
+  RememberConfigurationError,
   type RememberConnection,
 } from './connection.js'
 export { rememberCanonicalJson, rememberContentHash, rememberRequestHash } from './hash.js'
+export { RememberSourceProofError, signRememberSourceDecision, verifyRememberSourceProof } from './source-check.js'
 export { thoughtOfRecord, thoughtRecordId } from './thought-record.js'
