@@ -11,7 +11,8 @@
     "agentBindingReadOnlyChannel": "This channel only accepts admin messages and can’t include agents.",
     "channelReadOnly": "Only administrators can post in this channel.",
     "accessUnavailable": "Your access could not be checked right now. Try again in a moment.",
-    "serviceUnavailable": "The service is temporarily unavailable. Try again in a moment."
+    "serviceUnavailable": "The service is temporarily unavailable. Try again in a moment.",
+    "agentNameTaken": "That name is already taken in this team. Choose another name."
   },
   "draft": {
     "saveFailed": "This could not be saved. Your draft is kept."

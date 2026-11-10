@@ -70,6 +70,17 @@ export const sendAgentManagementError = (
     sendApiError(reply, 400, error.code, error.message)
     return true
   }
+  // A name the team already has. The writers turn the database's refusal into
+  // this error (`rejectAgentNameConflict`) before the shared handler's own 409
+  // for a raw unique violation can see it, so with no arm here a create or a
+  // rename onto a taken name answered 500 "An unexpected error occurred".
+  if (
+    error instanceof AgentManagementError
+    && error.code === AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT
+  ) {
+    sendApiError(reply, 409, error.code, error.message)
+    return true
+  }
   if (
     error instanceof AgentManagementError
     && error.code === AGENT_MANAGEMENT_ERROR_CODES.TODOS_IN_USE

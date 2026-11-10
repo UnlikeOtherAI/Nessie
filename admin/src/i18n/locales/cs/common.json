@@ -11,7 +11,8 @@
     "agentBindingReadOnlyChannel": "Tento kanál přijímá pouze zprávy správců a nelze do něj přidat agenty.",
     "channelReadOnly": "V tomto kanálu mohou přispívat pouze správci.",
     "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
-    "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
+    "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu.",
+    "agentNameTaken": "Tento název je v tomto týmu už obsazený. Zvolte jiný název."
   },
   "draft": {
     "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."

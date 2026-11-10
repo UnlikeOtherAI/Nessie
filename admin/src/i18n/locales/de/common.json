@@ -11,7 +11,8 @@
     "agentBindingReadOnlyChannel": "Dieser Kanal nimmt nur Nachrichten von Administratoren an und kann keine Agenten enthalten.",
     "channelReadOnly": "In diesem Kanal können nur Administratoren posten.",
     "accessUnavailable": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut.",
-    "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
+    "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut.",
+    "agentNameTaken": "Dieser Name ist in diesem Team bereits vergeben. Wähle einen anderen Namen."
   },
   "draft": {
     "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten."

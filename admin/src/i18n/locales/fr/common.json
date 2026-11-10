@@ -11,7 +11,8 @@
     "agentBindingReadOnlyChannel": "Ce canal accepte uniquement les messages des administrateurs et ne peut pas inclure d’agents.",
     "channelReadOnly": "Seuls les administrateurs peuvent publier dans ce canal.",
     "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
-    "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
+    "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant.",
+    "agentNameTaken": "Ce nom est déjà pris dans cette équipe. Choisissez un autre nom."
   },
   "draft": {
     "saveFailed": "Enregistrement impossible. Votre brouillon a été conservé."

@@ -6,14 +6,16 @@ import type { FastifyReply } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 
 import {
+  AGENT_MANAGEMENT_ERROR_CODES,
   AGENT_MODEL_SELECTION_ERROR_CODES,
+  AgentManagementError,
   AgentModelSelectionError,
   assertAgentModelSelection,
 } from '@nessie/team-admin'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter,
   recordSubscriptionModelRestriction } from '@nessie/model-subscriptions'
 import { UpdateAgentBodySchema } from '../src/contracts/agents.js'
-import { sendAgentModelSelectionError } from '../src/routes/agent-route-errors.js'
+import { sendAgentManagementError, sendAgentModelSelectionError } from '../src/routes/agent-route-errors.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -70,6 +72,35 @@ test('an unrelated failure is left to the caller rather than reported as a bad r
 
   assert.equal(sendAgentModelSelectionError(reply, new Error('boom')), false)
   assert.equal(sent.status, undefined)
+})
+
+/**
+ * A second 500 with the same cause: the writers turn the database's unique
+ * violation into their own error, which the shared handler's 409 for the raw
+ * violation never sees, and no arm here mapped it. Creating an agent, or
+ * renaming one, onto a name the team already has answered "An unexpected error
+ * occurred".
+ */
+test('a taken agent name is a 409 carrying its own code and message', () => {
+  const { reply, sent } = fakeReply()
+  const handled = sendAgentManagementError(
+    reply,
+    new AgentManagementError(
+      AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT,
+      'An agent name or identifier is already reserved in this team. Choose another name.',
+    ),
+  )
+
+  assert.equal(handled, true)
+  assert.equal(sent.status, 409)
+  assert.deepEqual(sent.body, {
+    error: {
+      code: 'AGENT_NAME_CONFLICT',
+      message: 'An agent name or identifier is already reserved in this team. Choose another name.',
+      field: undefined,
+      details: undefined,
+    },
+  })
 })
 
 test('the update contract carries which linked account a model spends', () => {

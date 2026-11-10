@@ -56,6 +56,8 @@ const refusalCopy = (error: ApiClientError | AuthSessionApiError, fallback: stri
     const bindingCopy = bindingRefusalCopy(error)
     if (bindingCopy) return bindingCopy
   }
+  // A new or renamed agent whose name is taken: said, because retrying the same name cannot work.
+  if (error.code === 'AGENT_NAME_CONFLICT' && error.status === 409) return formCopy('agentNameTaken')
   if (error.status === 401) return formCopy('signInAgain')
   if (error.status === 403) return formCopy('forbidden')
   if (error.status === 503 && error.code === 'UOA_AUTHORIZATION_UNAVAILABLE') {

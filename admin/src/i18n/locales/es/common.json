@@ -11,7 +11,8 @@
     "agentBindingReadOnlyChannel": "Este canal solo admite mensajes de administradores y no puede incluir agentes.",
     "channelReadOnly": "Solo los administradores pueden publicar en este canal.",
     "accessUnavailable": "No se ha podido comprobar tu acceso ahora. Vuelve a intentarlo en un momento.",
-    "serviceUnavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en un momento."
+    "serviceUnavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en un momento.",
+    "agentNameTaken": "Ese nombre ya está en uso en este equipo. Elige otro nombre."
   },
   "draft": {
     "saveFailed": "No se pudo guardar. El borrador se ha conservado."

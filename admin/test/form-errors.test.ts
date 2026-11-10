@@ -54,6 +54,16 @@ test('known agent invitation refusals explain their remedy without exposing serv
   }
 })
 
+test('a taken agent name says so, on a create and on a rename', () => {
+  const error = new ApiClientError('private server detail', 'AGENT_NAME_CONFLICT', 409)
+  const expected = 'That name is already taken in this team. Choose another name.'
+  assert.equal(formErrorMessage(error, 'The agent could not be created.'), expected)
+  assert.equal(formErrorMessage(error, 'The changes could not be saved.'), expected)
+  // Any other conflict keeps the action's own words.
+  assert.equal(formErrorMessage(new ApiClientError('x', 'CONFLICT', 409), 'The changes could not be saved.'),
+    'The changes could not be saved.')
+})
+
 test('a read-only channel send refusal says who can post', () => {
   const error = new ApiClientError('private server detail', 'CHANNEL_READ_ONLY', 403)
   assert.equal(formErrorMessage(error, 'Could not send this message.'),
