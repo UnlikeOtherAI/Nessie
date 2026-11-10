@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { LearningEndpoints } from '@remember-ninja/learning'
-
 import {
-  attributionFromActorContext,
-  classifyUoaExchangeFailure,
-  safeFetch,
-  signWithUoaConfigKey,
-  UoaDelegatedIdentityError,
-  type UoaDelegatedIdentityService,
-} from '@nessie/runtime'
+  LEARNING_MAINTENANCE_SUBJECT,
+  LearningEndpoints,
+  LearningTokenTypes,
+  signLearningToken,
+} from '@remember-ninja/learning'
+
+import { safeFetch } from '@nessie/runtime'
 import {
   RememberAckSchema,
   RememberBindingSchema,
@@ -122,6 +120,8 @@ export type MemoryGrantIntent =
   | { kind: 'reliability'; markdownHash: string; risk: string; role: string }
   | { kind: 'forget' }
   | { kind: 'read' }
+  /** The pairing check: Nessie asking as itself. It is answered with a decision that allows nothing. */
+  | { kind: 'probe' }
 
 /** The existing opaque grant carries the exact original custody reference through callbacks. */
 export const memoryGrantOriginalCredential = (grantId: string): string | null =>
@@ -135,22 +135,32 @@ export const parseMemoryGrant = (boundGrantId: string): MemoryGrantIntent => {
     return { kind: write[1] as 'edit' | 'learn' | 'reliability', markdownHash: write[2]!, risk: write[4]!, role: write[3]! }
   }
   if (/^forget\.[0-9a-f-]{36}$/.test(grantId)) return { kind: 'forget' }
+  // A probe names no person, so it carries no original credential either.
+  if (!original && /^probe\.[0-9a-f-]{36}$/.test(grantId)) return { kind: 'probe' }
   return { kind: 'read' }
 }
 
-const delegationFailure = (error: UoaDelegatedIdentityError): RememberRequestError => {
-  if (error.code !== 'UOA_TOKEN_EXCHANGE_FAILED') {
-    return new RememberRequestError('identity_required', error.code)
-  }
-  const meaning = classifyUoaExchangeFailure(error.exchangeFailure)
-  return new RememberRequestError(
-    meaning === 'identity' ? 'identity_required' : meaning === 'transient' ? 'unavailable' : 'delegation_missing',
-    error.code,
-  )
-}
+/**
+ * Answers that say the two services are not paired, whoever is asking and
+ * whatever they asked for: the memory service is not switched on, or it does
+ * not hold this Nessie's secret and origins. An operator's fault to fix, never
+ * a verdict on one memory.
+ */
+const NOT_PAIRED_CODES = new Set([
+  'learning_setup_required',
+  'learning_authority_denied',
+  'learning_maintenance_denied',
+])
 
 const responseFailure = (status: number, code: string): MemoryConnectionFailure =>
-  status >= 500 && code !== 'learning_setup_required' ? 'unavailable' : 'refused'
+  NOT_PAIRED_CODES.has(code) ? 'not_paired' : status >= 500 ? 'unavailable' : 'refused'
+
+/**
+ * The subject of the pairing check: Nessie asking as itself, for no person.
+ * The source check answers it with a decision that allows nothing
+ * (`decideMemorySources`), so the check reads and writes no memory.
+ */
+export const MEMORY_PAIRING_PROBE = 'nessie-pairing-probe'
 
 export type RememberClient = ReturnType<typeof createRememberClient>
 
@@ -168,22 +178,34 @@ const pinnedRememberFetch: RememberFetch = (url, init) =>
 /**
  * Remember's learning protocol as Nessie speaks it.
  *
- * Every human request carries the person's own UOA delegation for the one
- * operation (`X-UOA-Delegation`) and Nessie's signed memory context binding
- * that person, their selected team, the agent, the destination and the exact
- * body (`X-Nessie-Memory-Context`). Maintenance (the fence an edit needs)
- * carries Nessie's service token instead. No per-person Remember credential
- * exists anywhere.
+ * Every human request carries Nessie's memory context, signed with the secret
+ * the two services share (`X-Nessie-Memory-Context`): it binds the person,
+ * their UnlikeOtherAI organisation and team, the local team, the agent, the
+ * destination and the exact body. Maintenance (the fence an edit needs)
+ * carries a maintenance token for no person instead. Nessie is the authority
+ * for who is asking; no per-person credential exists anywhere.
  */
 export const createRememberClient = (deps: {
   connection: RememberConnection
-  delegation: UoaDelegatedIdentityService
   fetch?: RememberFetch
   now?: () => number
 }) => {
   const { connection } = deps
   const now = deps.now ?? Date.now
   const seconds = () => Math.floor(now() / 1000)
+  /** A context for one request, valid for thirty seconds from a clock that may run a little ahead. */
+  const signedContext = (binding: ReturnType<typeof RememberBindingSchema.parse>): string => {
+    const issuedAt = seconds() - CLOCK_SKEW_SECONDS
+    return signLearningToken(connection.key, LearningTokenTypes.context, {
+      aud: connection.origin,
+      binding,
+      exp: issuedAt + CLOCK_SKEW_SECONDS + TOKEN_TTL_SECONDS,
+      iat: issuedAt,
+      iss: connection.nessieIssuer,
+      jti: randomUUID(),
+      sub: binding.subject,
+    })
+  }
 
   const send = async <K extends RememberEndpoint>(
     endpoint: K,
@@ -226,25 +248,6 @@ export const createRememberClient = (deps: {
       if (!identity?.assuranceCredentialId || identity.tokenVersion === null || !localTeamId || !userId) {
         throw new RememberRequestError('identity_required', 'uoa_identity_required')
       }
-      let delegated: Record<string, string>
-      try {
-        delegated = await deps.delegation.requestHeaders(
-          attributionFromActorContext(person.actor, { agentId: null, systemComponent: 'memories' }),
-          {
-            accountLinkProductSlug: 'nessie',
-            audience: connection.origin,
-            delegationScope: operation,
-            requireActiveTeam: true,
-            requireUoaIdentity: true,
-          },
-        )
-      } catch (error) {
-        if (error instanceof UoaDelegatedIdentityError) throw delegationFailure(error)
-        throw new RememberRequestError('unavailable', 'uoa_unavailable')
-      }
-      const delegation = delegated['X-UOA-Delegation']
-      if (!delegation) throw new RememberRequestError('identity_required', 'uoa_delegation_absent')
-      const issuedAt = seconds() - CLOCK_SKEW_SECONDS
       const binding = RememberBindingSchema.parse({
         agentId: person.agentId,
         bodyHash: rememberRequestHash({ body, endpoint }),
@@ -260,24 +263,41 @@ export const createRememberClient = (deps: {
         teamId: identity.teamId,
         tokenVersion: identity.tokenVersion,
       })
-      return send(endpoint, body, {
-        'X-Nessie-Memory-Context': signWithUoaConfigKey(connection.signing, {
-          aud: connection.origin,
-          binding,
-          exp: issuedAt + CLOCK_SKEW_SECONDS + TOKEN_TTL_SECONDS,
-          iat: issuedAt,
-          iss: connection.nessieIssuer,
-          jti: randomUUID(),
-          sub: identity.subject,
-        }),
-        'X-UOA-Delegation': delegation,
+      return send(endpoint, body, { 'X-Nessie-Memory-Context': signedContext(binding) })
+    },
+
+    /**
+     * The pairing check: one read round trip as Nessie itself, for no person.
+     * It succeeds only when the memory service is switched on, holds this
+     * Nessie's secret and origins, can verify a database admission and can
+     * reach Nessie's source check — everything a person's request needs before
+     * the person. It reads and writes no memory.
+     */
+    async probe(): Promise<void> {
+      const body = {}
+      await send('health', body, {
+        'X-Nessie-Memory-Context': signedContext(RememberBindingSchema.parse({
+          agentId: MEMORY_PAIRING_PROBE,
+          bodyHash: rememberRequestHash({ body, endpoint: 'health' }),
+          destinationId: `probe:${MEMORY_PAIRING_PROBE}`,
+          grantId: `probe.${randomUUID()}`,
+          localOrganizationId: MEMORY_PAIRING_PROBE,
+          localTeamId: MEMORY_PAIRING_PROBE,
+          operation: 'memory.read',
+          organizationId: MEMORY_PAIRING_PROBE,
+          requestId: randomUUID(),
+          runId: null,
+          subject: MEMORY_PAIRING_PROBE,
+          teamId: MEMORY_PAIRING_PROBE,
+          tokenVersion: 0,
+        })),
       })
     },
 
     /**
-     * Opens the one-use review window an edit is admitted in. A service
-     * token bound to the original external team, event and exact body — never a
-     * person's delegation.
+     * Opens the one-use review window an edit is admitted in. A maintenance
+     * token bound to the original external team, event and exact body — never
+     * a person's context.
      */
     async fence(
       body: { cohort: RememberCohort; epoch: number; reviewId: string } & Record<string, unknown>,
@@ -285,7 +305,7 @@ export const createRememberClient = (deps: {
       RememberCohortSchema.parse(body.cohort)
       const issuedAt = seconds() - CLOCK_SKEW_SECONDS
       return send('fence', body, {
-        'X-Nessie-Memory-Maintenance': signWithUoaConfigKey(connection.signing, {
+        'X-Nessie-Memory-Maintenance': signLearningToken(connection.key, LearningTokenTypes.maintenance, {
           aud: connection.origin,
           bodyHash: rememberRequestHash({ body, endpoint: 'fence' }),
           endpoint: 'fence',
@@ -297,7 +317,7 @@ export const createRememberClient = (deps: {
           organizationId: body.cohort.organizationId,
           teamId: body.cohort.teamId,
           scope: 'memory.maintain',
-          sub: connection.maintenanceSubject,
+          sub: LEARNING_MAINTENANCE_SUBJECT,
         }),
       })
     },

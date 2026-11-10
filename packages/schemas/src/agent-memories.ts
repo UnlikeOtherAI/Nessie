@@ -230,15 +230,19 @@ export type RememberSourceDecision = z.infer<typeof RememberSourceDecisionSchema
 
 /** Why the connection is not usable, in words the page can say. */
 export const MEMORY_CONNECTION_FAILURES = [
-  /** NESSIE_REMEMBER_URL, the public API origin or the UOA signer is missing. */
+  /** This Nessie has no memory service: NESSIE_REMEMBER_URL is not set. */
   'not_configured',
   /** The person has no linked UOA sign-in in this team. */
   'identity_required',
-  /** UOA has no delegation of this operation to Remember for this Nessie. */
-  'delegation_missing',
-  /** Remember refused (its learning setup, Nessie's signature or the source check). */
+  /**
+   * The two services are not paired: Remember is not switched on, or it does
+   * not hold this Nessie's secret and origins. An operator's to fix; never a
+   * verdict on one request.
+   */
+  'not_paired',
+  /** Remember answered and refused this request (the source check included). */
   'refused',
-  /** Remember or UOA did not answer. */
+  /** Remember did not answer, or could not reach Nessie's source check. */
   'unavailable',
 ] as const
 export const MemoryConnectionFailureSchema = z.enum(MEMORY_CONNECTION_FAILURES)

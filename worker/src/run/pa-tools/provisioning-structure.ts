@@ -139,7 +139,7 @@ export const runProjectStructureReadTool = async (
   const args = InputSchema.parse(input)
   // The Designer's identity arm, or the project operator's: either way the
   // person asking, read through their own access and never wider.
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_structure_read')
   const project = await context.prisma.project.findFirst({
     where: { deletedAt: null, id: args.projectId, organizationId: member.organizationId },
     select: { id: true, name: true },
@@ -156,12 +156,20 @@ export const runProjectStructureReadTool = async (
   const boardLines = boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id }))
   const channels = await channelLines(context, member, project.id, agent)
   const spaces = await spaceLines(context, member, project.id)
+  const sources = await context.prisma.boardSource.findMany({
+    where: { organizationId: member.organizationId, projectId: project.id },
+    select: { id: true, name: true, provider: true, writeMode: true, boardId: true, healthState: true },
+    orderBy: { createdAt: 'asc' },
+  })
   return {
     inputSummary: `projectId=${project.id}${agent ? ` agentId=${agent.id}` : ''}`,
     outputPreview: [
       `Project ${formatProjectMarkdownLink(project)}`
       + (agent ? `, as seen for ${formatAgentMarkdownLink(agent)}` : ''),
       formatSection(`Boards (${boards.length})`, boardLines) || 'Boards: none.',
+      formatSection('Connected board sources', sources.map((source) =>
+        '- ' + source.name + ' | sourceId=' + source.id + ' | ' + source.provider + ' | ' + source.writeMode
+        + ' | boardId=' + source.boardId + ' | ' + source.healthState)) || 'Connected board sources: none.',
       formatSection(`Channels you can read (${channels.length})`, channels)
         || 'Channels you can read: none in this project.',
       formatSection(`Document spaces you can read (${spaces.length})`, spaces)

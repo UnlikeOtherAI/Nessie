@@ -133,7 +133,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md).
+Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
 ## Ports
 
@@ -872,10 +872,10 @@ What an agent learned lives in remember.ninja and is shown, corrected and
 forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
-callback answers from the same gate, statelessly. Maintenance fences bind the
-original external UOA team; explicit local personal preferences remain reviewable
-when the service is disconnected and use the focused `test:local-memory` gate.
-The service protocol gate is `test:remember-protocol`
+callback answers from the same gate, statelessly. Pairing is one shared secret, set by
+environment and verified on deploy. Maintenance fences bind the original external UOA team;
+explicit local personal preferences remain reviewable when the service is disconnected and use
+the focused `test:local-memory` gate. The service protocol gate is `test:remember-protocol`
 with exported `DATABASE_URL` and the hosted test ring. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read

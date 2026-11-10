@@ -420,6 +420,26 @@ jobs:
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepsignal-app-key.sh'
 
+      - name: Configure the memory service secret
+        # The secret this Nessie shares with its memory service; remember.ninja
+        # holds the same value (docs/standards/agent-memories.md, "Pairing").
+        # Required: the memory service's address is pinned in
+        # docker-compose.prod.yml, and an API or worker that has the address
+        # without the secret does not start. The gate can promote a verified
+        # tree older than this pairing, which has no installer and reads no
+        # such secret: there is nothing to configure then, and the step says so.
+        env:
+          NESSIE_REMEMBER_SECRET: ${{ secrets.NESSIE_REMEMBER_SECRET }}
+        run: |
+          if [ ! -f infrastructure/compose/set-remember-secret.sh ]; then
+            echo "::notice::This verified tree predates the memory service pairing; no secret to install."
+            exit 0
+          fi
+          test -n "$NESSIE_REMEMBER_SECRET"
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_REMEMBER_SECRET -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && bash infrastructure/compose/set-remember-secret.sh'
+
       - name: Configure DeepWater research events key
         # Optional, unlike the keys above: DeepWater pushes research status
         # straight to Nessie's signed receiver (docs/standards/deepwater.md,

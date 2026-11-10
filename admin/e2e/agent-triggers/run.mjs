@@ -9,6 +9,7 @@ import { emailReplyConsentFlow } from './email-reply-consent-run.mjs'
 import { emailEditDraftJourneys } from './email-edit-draft-run.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
+import { issueTriageForm } from './issue-triage-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
 import { personalAssistantPanel, savedScheduleEdit } from './personal-assistant-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
@@ -137,6 +138,10 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--issue-triage-only')) {
+      await issueTriageForm(browser, { name, options })
+      continue
+    }
     if (process.argv.includes('--email-cancel-only')) {
       await emailEditDraftJourneys(browser, { name, options })
       continue
