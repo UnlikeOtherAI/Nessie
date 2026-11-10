@@ -1,198 +1,175 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { ModelTierOffer } from '@nessie/schemas'
+
+import {
+  fundingModelIdentity,
+  isSharedDefaultChoice,
+  modelFundingOptions,
+} from '../src/components/features/agents/designer/model-funding-options.js'
+import { findModelOption, modelSelectionUpdate } from '../src/components/features/agents/designer/model-options.js'
 import {
   choosableModelOptions,
   filterPickerRows,
   pickerRowDetail,
+  pickerRowTitle,
   pickerRows,
   pickerValueLabel,
 } from '../src/components/features/agents/designer/model-picker-rows.js'
 import {
-  draftFromSettings,
-  draftProblem,
-  draftValue,
-  draftWrite,
-  sameDraft,
-} from '../src/components/features/model-tiers/model-tiers-draft.js'
-import type { ModelTier, ModelTiersSettings } from '../src/facades/inference-models/model-tiers.js'
+  agentModelIdentity,
+  offerForTier,
+  tierOfOption,
+  tierOptions,
+  TIER_OPTION_PROVIDER,
+} from '../src/components/features/model-tiers/tier-options.js'
 import type { AgentModelOption } from '../src/lib/api-client.js'
 
-// The default names come from the catalogue; a stand-in that echoes the key
-// keeps the assertions about which name is used, not how it is spelt.
+// The names come from the catalogue; a stand-in that echoes the key keeps the
+// assertions about which name is used, not how it is spelt.
 const t = (key: string): string => key
 
-const option = (overrides: Partial<AgentModelOption>): AgentModelOption => ({
-  displayName: 'GPT-5 mini',
-  model: 'gpt-5-mini',
-  provider: 'openai',
-  providerDisplayName: 'OpenAI',
-  source: 'ledger',
-  ...overrides,
+const offer = (tier: ModelTierOffer['tier'], model: string, displayName: string): ModelTierOffer => ({
+  displayName, effort: 'medium', estimate: null, model, provider: 'mistral', providerDisplayName: 'Mistral', tier,
 })
-
-const mini = option({})
-const opus = option({ displayName: 'Claude Opus 5', model: 'claude-opus-5', provider: 'anthropic', providerDisplayName: 'Anthropic' })
-const kimi = option({ displayName: 'Kimi K2', model: 'kimi-k2', provider: 'kimi', providerDisplayName: 'Kimi' })
-const plan = option({
+const offers = [
+  offer('low', 'ministral-8b-2512', 'Ministral 3 8B'),
+  offer('medium', 'mistral-small-2603', 'Mistral Small 4'),
+  // One model serves two levels at different efforts.
+  { ...offer('high', 'mistral-small-2603', 'Mistral Small 4'), effort: 'high' as const },
+  offer('max', 'mistral-large-4-0', 'Mistral Large 4'),
+]
+const plan: AgentModelOption = {
   displayName: 'GPT-5',
   model: 'gpt-5',
   modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
   provider: 'openai-subscription',
   providerDisplayName: 'ChatGPT',
   source: 'subscription',
-})
-
-const tiers: ModelTier[] = [
-  { label: null, level: 5, model: 'claude-opus-5', provider: 'anthropic' },
-  { label: 'Everyday', level: 1, model: 'gpt-5-mini', provider: 'openai' },
-]
-
-test('without choices the picker lists every model, the person\'s own plan first', () => {
-  const rows = pickerRows([mini, opus, plan], null, null)
-  assert.deepEqual(rows.map((row) => [row.lane, row.option.model]), [
-    ['subscription', 'gpt-5'],
-    ['ledger', 'gpt-5-mini'],
-    ['ledger', 'claude-opus-5'],
-  ])
-})
-
-test('own plans lead the simple choices, whose Ledger order remains cheapest first', () => {
-  const rows = pickerRows([opus, kimi, mini, plan], tiers, null)
-  assert.deepEqual(rows.map((row) => [row.lane, row.option.model]), [
-    ['subscription', 'gpt-5'],
-    ['tier', 'gpt-5-mini'],
-    ['tier', 'claude-opus-5'],
-  ])
-})
-
-test('a choice whose model is not offered — switched off or withdrawn — is left out', () => {
-  const rows = pickerRows([opus], tiers, null)
-  assert.deepEqual(rows.map((row) => row.option.model), ['claude-opus-5'])
-})
-
-test('an agent already on a model outside the choices keeps it in the list', () => {
-  const rows = pickerRows([opus, kimi, mini], tiers, kimi)
-  assert.deepEqual(rows.map((row) => [row.lane, row.option.model]), [
-    ['tier', 'gpt-5-mini'],
-    ['tier', 'claude-opus-5'],
-    ['current', 'kimi-k2'],
-  ])
-})
-
-test('a choice is named by the administrator, else by its level, and always says its model', () => {
-  const [everyday, premium] = pickerRows([opus, mini], tiers, null)
-  assert.equal(pickerValueLabel(mini, tiers, t), 'Everyday')
-  assert.equal(pickerValueLabel(opus, tiers, t), 'levels.5.name')
-  assert.equal(pickerValueLabel(kimi, tiers, t), 'Kimi K2 (kimi-k2)')
-  assert.ok(everyday && premium)
-  assert.equal(pickerRowDetail(everyday), 'GPT-5 mini · OpenAI')
-  assert.equal(pickerRowDetail(premium), 'Claude Opus 5 · Anthropic')
-})
-
-test('a search matches a choice by its own name as well as its model', () => {
-  const rows = pickerRows([opus, mini], tiers, null)
-  assert.deepEqual(filterPickerRows(rows, 'everyday', t).map((row) => row.option.model), ['gpt-5-mini'])
-  assert.deepEqual(filterPickerRows(rows, 'opus', t).map((row) => row.option.model), ['claude-opus-5'])
-  assert.deepEqual(filterPickerRows(rows, '  ', t), rows)
-})
-
-test('the Design Assistant is shown only what the picker offers', () => {
-  assert.deepEqual(choosableModelOptions([opus, kimi, mini, plan], tiers).map((o) => o.model),
-    ['gpt-5', 'gpt-5-mini', 'claude-opus-5'])
-  assert.deepEqual(choosableModelOptions([opus, kimi], null).map((o) => o.model), ['claude-opus-5', 'kimi-k2'])
-})
-
-const settings = (overrides: Partial<ModelTiersSettings>): ModelTiersSettings => ({
-  // What a scope would use with no row of its own: nothing above, unless a case says.
-  above: { setAtScope: null, value: null },
-  catalogueError: null,
-  choices: [],
-  own: { locked: false, value: null },
-  resolved: { lockedAtScope: null, setAtScope: null, value: null },
-  scope: 'organization',
-  teamId: null,
-  ...overrides,
-})
-
-const orgValue = { enabled: true, tiers: [{ label: null, level: 2, model: 'gpt-5-mini', provider: 'openai' }] }
-
-test('an organisation drafts its own ladder, five levels whether set or not', () => {
-  const draft = draftFromSettings(settings({ own: { locked: true, value: orgValue } }))
-  assert.equal(draft.source, 'own')
-  assert.equal(draft.locked, true)
-  assert.equal(draft.levels.length, 5)
-  assert.deepEqual(draft.levels[1], { label: '', pair: { model: 'gpt-5-mini', provider: 'openai' } })
-  assert.deepEqual(draftValue(draft), orgValue)
-  assert.deepEqual(draftWrite(draft, 'organization', undefined), { locked: true, scope: 'organization', value: orgValue })
-})
-
-test('a team that inherits starts its own ladder from the organisation\'s and clears its row to inherit', () => {
-  const inherited = settings({
-    resolved: { lockedAtScope: null, setAtScope: 'organization', value: orgValue },
-    scope: 'team',
-    teamId: '22222222-2222-4222-8222-222222222222',
-  })
-  const draft = draftFromSettings(inherited)
-  assert.equal(draft.source, 'inherit')
-  assert.deepEqual(draftWrite(draft, 'team', 'team-1'), { scope: 'team', teamId: 'team-1', value: null })
-  const own = { ...draft, source: 'own' as const }
-  assert.deepEqual(draftWrite(own, 'team', 'team-1'), { scope: 'team', teamId: 'team-1', value: orgValue })
-  assert.equal(sameDraft(own, draft), false)
-})
-
-test('a blank name is the level\'s default, and turning choices on needs one model', () => {
-  const draft = draftFromSettings(settings({}))
-  const named = { ...draft, levels: draft.levels.map((level, index) => index === 0 ? { ...level, label: '  ' } : level) }
-  assert.equal(sameDraft(named, draft), true)
-  assert.equal(draftProblem({ ...draft, enabled: true }), 'needsOne')
-  assert.equal(draftProblem(draft), null)
-  const withModel = {
-    ...draft,
-    enabled: true,
-    levels: draft.levels.map((level, index) => index === 2
-      ? { label: ' Deep work ', pair: { model: 'claude-opus-5', provider: 'anthropic' } }
-      : level),
-  }
-  assert.equal(draftProblem(withModel), null)
-  assert.deepEqual(draftValue(withModel).tiers, [
-    { label: 'Deep work', level: 3, model: 'claude-opus-5', provider: 'anthropic' },
-  ])
-})
-
- test('another supplier current selection is visible but never choosable', () => {
-  const foreign = { ...plan, selectionDisabled: true }
-  assert.deepEqual(choosableModelOptions([mini, foreign], null), [mini])
-  assert.deepEqual(choosableModelOptions([mini, foreign], tiers), [mini])
-  assert.equal(pickerRows([mini, foreign], null, foreign).at(-1)?.lane, 'current')
-})
-
-const writing = {
-  id: '22222222-2222-4222-8222-222222222222', label: 'Writing and production',
-  guidance: 'Write the finished piece.', model: 'claude-opus-5', provider: 'anthropic',
 }
-const switchedOff = { ...writing, id: '33333333-3333-4333-8333-333333333333', label: 'Kimi drafts', model: 'kimi-k2', provider: 'kimi' }
+const local: AgentModelOption = {
+  displayName: 'Qwen 3',
+  localInferenceHostId: '22222222-2222-4222-8222-222222222222',
+  localManifestDigest: 'a'.repeat(64),
+  model: 'qwen3',
+  provider: 'local/ollama',
+  providerDisplayName: 'Studio Mac',
+  source: 'local',
+}
 
-test('purpose profiles get their own section after a person\'s own models, only when their model is offered', () => {
-  const rows = pickerRows([mini, opus, plan], null, null, [writing, switchedOff])
-  assert.deepEqual(rows.map((row) => [row.lane, row.profile?.label ?? row.option.model]), [
-    ['subscription', 'gpt-5'],
-    ['profile', 'Writing and production'],
-    ['ledger', 'gpt-5-mini'],
-    ['ledger', 'claude-opus-5'],
+test('a level is an option of its own: named for the level, running on the model behind it', () => {
+  const options = tierOptions(offers, t)
+  assert.deepEqual(options.map((option) => [option.provider, option.model]), [
+    [TIER_OPTION_PROVIDER, 'low'], [TIER_OPTION_PROVIDER, 'medium'], [TIER_OPTION_PROVIDER, 'high'],
+    [TIER_OPTION_PROVIDER, 'max'],
   ])
-  // With simple choices on, profiles still lead the organisation's choices.
-  assert.deepEqual(pickerRows([mini, opus], tiers, null, [writing]).map((row) => row.lane), ['profile', 'tier', 'tier'])
+  const high = options[2]!
+  assert.equal(high.displayName, 'tiers.high.name')
+  assert.equal(high.description, 'tiers.high.description')
+  assert.equal(high.providerDisplayName, 'Mistral Small 4 · Mistral')
+  assert.equal(high.source, 'ledger', 'a level spends the organisation\'s credits')
+  assert.equal(tierOfOption(high), 'high')
+  assert.equal(tierOfOption(plan), null, 'a person\'s own model is no level')
+  assert.equal(tierOfOption({ model: 'gpt-5', provider: 'openai' }), null)
 })
 
-test('a profile row reads as its name, its model and its note, and is found by any of them', () => {
-  const [row] = pickerRows([opus], null, null, [writing])
-  assert.equal(pickerRowDetail(row!), 'Claude Opus 5 · Anthropic — Write the finished piece.')
-  assert.equal(filterPickerRows([row!], 'writing', t).length, 1)
-  assert.equal(filterPickerRows([row!], 'finished', t).length, 1)
-  // An agent stores its model: the one profile on it names the field, two sharing it do not.
-  assert.equal(pickerValueLabel(opus, null, t, [writing]), 'Writing and production')
-  assert.equal(pickerValueLabel(opus, null, t, [writing, { ...writing, id: 'x', label: 'Other' }]), 'Claude Opus 5 (claude-opus-5)')
-  // A profile's model stays choosable when simple choices would otherwise hide it.
-  assert.deepEqual(choosableModelOptions([kimi, mini], tiers, [{ ...switchedOff }]).map((option) => option.model), ['kimi-k2', 'gpt-5-mini'])
+test('an agent keeps its level when the installation takes it off, running on the nearest one below', () => {
+  // Extra high is not offered; a run would use High.
+  assert.equal(offerForTier(offers, 'xhigh')?.tier, 'high')
+  assert.equal(offerForTier(offers, 'ultra')?.tier, 'max')
+  assert.equal(offerForTier([], 'medium'), null)
+
+  const kept = tierOptions(offers, t, 'xhigh')
+  assert.deepEqual(kept.map((option) => option.model), ['low', 'medium', 'high', 'xhigh', 'max'])
+  const xhigh = kept.find((option) => option.model === 'xhigh')!
+  assert.equal(xhigh.displayName, 'tiers.xhigh.name', 'it keeps its own name')
+  assert.equal(xhigh.providerDisplayName, 'Mistral Small 4 · Mistral', 'and says what it runs on now')
+  // A level that is offered is listed once.
+  assert.equal(tierOptions(offers, t, 'high').length, offers.length)
+  // With nothing offered there is nothing to run on, so nothing is listed.
+  assert.deepEqual(tierOptions([], t, 'high'), [])
+})
+
+test('an agent is read as its own model, else as its level', () => {
+  assert.deepEqual(agentModelIdentity({ model: 'gpt-5', provider: 'openai-subscription' }),
+    { model: 'gpt-5', provider: 'openai-subscription' })
+  assert.deepEqual(agentModelIdentity({ modelTier: 'max' }), { model: 'max', provider: TIER_OPTION_PROVIDER })
+  assert.deepEqual(agentModelIdentity({}), { model: 'medium', provider: TIER_OPTION_PROVIDER },
+    'an agent with neither runs on the default level')
+  const options = [plan, ...tierOptions(offers, t)]
+  const identity = agentModelIdentity({ modelTier: 'max' })
+  assert.equal(tierOfOption(findModelOption(options, identity.model, identity.provider)), 'max')
+})
+
+test('the picker lists a person\'s own models first, then the levels, lowest first', () => {
+  const rows = pickerRows([...tierOptions(offers, t), plan, local])
+  assert.deepEqual(rows.map((row) => row.lane), ['subscription', 'local', 'tier', 'tier', 'tier', 'tier'])
+  assert.deepEqual(rows.filter((row) => row.lane === 'tier').map((row) => row.tier), ['low', 'medium', 'high', 'max'])
+  const high = rows.find((row) => row.tier === 'high')!
+  assert.equal(pickerRowTitle(high), 'tiers.high.name')
+  assert.equal(pickerRowDetail(high), 'Mistral Small 4 · Mistral', 'a level never hides the model it runs on')
+  assert.equal(pickerValueLabel(high.option), 'tiers.high.name')
+  assert.equal(pickerValueLabel(plan), 'GPT-5 (gpt-5)')
+})
+
+test('an assignment that cannot be chosen is shown last and never offered', () => {
+  const fixed = { ...plan, selectionDisabled: true }
+  const options = [...tierOptions(offers, t), fixed]
+  assert.equal(pickerRows(options).at(-1)?.lane, 'current')
+  assert.equal(choosableModelOptions(options).includes(fixed), false)
+  assert.equal(choosableModelOptions(options).length, offers.length)
+})
+
+test('a model named directly is the operator\'s list, in its own lane', () => {
+  const named: AgentModelOption = {
+    displayName: 'GPT-5', model: 'gpt-5', provider: 'openai', providerDisplayName: 'OpenAI', source: 'ledger',
+  }
+  assert.deepEqual(pickerRows([named]).map((row) => [row.lane, row.tier]), [['ledger', null]])
+})
+
+test('a search finds a level by its name, its purpose or the model it runs on', () => {
+  const rows = pickerRows([...tierOptions(offers, t), plan])
+  assert.deepEqual(filterPickerRows(rows, 'large').map((row) => row.tier), ['max'])
+  assert.deepEqual(filterPickerRows(rows, 'tiers.low').map((row) => row.tier), ['low'])
+  assert.deepEqual(filterPickerRows(rows, 'chatgpt').map((row) => row.lane), ['subscription'])
+  assert.equal(filterPickerRows(rows, '').length, rows.length)
+})
+
+test('choosing a level saves the level alone; a named model clears any linked plan', () => {
+  const [low] = tierOptions(offers, t)
+  assert.deepEqual(modelSelectionUpdate(low!, null, null), { modelTier: 'low' })
+  assert.deepEqual(modelSelectionUpdate(plan, null, null), {
+    model: 'gpt-5', modelSubscriptionId: plan.modelSubscriptionId, provider: 'openai-subscription',
+  })
+  // An existing local selection is not a new activation.
+  assert.deepEqual(modelSelectionUpdate(local, 'binding-1', 'binding-1'), {})
+  assert.deepEqual(modelSelectionUpdate(local, 'binding-2', 'binding-1'), { localInferenceBindingId: 'binding-2' })
+})
+
+test('a built-in offers a person their own models and the levels, with its shared level as the way back', () => {
+  const options = [plan, local, ...tierOptions(offers, t)]
+  const builtIn = { modelTier: 'medium' as const, systemManaged: true }
+  const none = { canRevoke: false, current: null, options: [], sharedDefault: null, sharedTier: 'medium' as const, version: null }
+  assert.deepEqual(fundingModelIdentity(builtIn, none), { model: 'medium', provider: TIER_OPTION_PROVIDER })
+  const offered = modelFundingOptions(options, builtIn, none)
+  assert.deepEqual(offered.map((option) => option.model), ['gpt-5', 'qwen3', 'low', 'medium', 'high', 'max'])
+  assert.equal(offered.every((option) => !option.selectionDisabled), true)
+  const shared = offered.find((option) => option.model === 'medium')!
+  assert.equal(isSharedDefaultChoice(shared, builtIn, none), true)
+  assert.equal(isSharedDefaultChoice(offered.find((option) => option.model === 'max')!, builtIn, none), false)
+
+  // A private level is what the picker shows, and the shared level takes it back.
+  const privateTier = { ...none, canRevoke: true, currentTier: 'max' as const, version: '33333333-3333-4333-8333-333333333333' }
+  assert.deepEqual(fundingModelIdentity(builtIn, privateTier), { model: 'max', provider: TIER_OPTION_PROVIDER })
+  // A private choice that may not be withdrawn leaves the shared level unpressable.
+  const held = { ...privateTier, canRevoke: false }
+  assert.equal(modelFundingOptions(options, builtIn, held).find((option) => option.model === 'medium')?.selectionDisabled, true)
+})
+
+test('an agent somebody may fund but not configure offers their plans beside its fixed level', () => {
+  const options = [plan, ...tierOptions(offers, t)]
+  const offered = modelFundingOptions(options, { modelTier: 'high', systemManaged: false }, undefined)
+  assert.deepEqual(offered.map((option) => [option.model, option.selectionDisabled ?? false]),
+    [['gpt-5', false], ['high', true]])
 })
