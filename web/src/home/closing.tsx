@@ -10,7 +10,7 @@ import {
 } from './content'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
-import { docsPages } from '../pages/registry'
+import { docsPages } from '../pages/docs-tree'
 import { Button, openCookieEvent } from './ui'
 
 export function Stories() {
@@ -71,7 +71,7 @@ export function Footer() {
   const copy = get('common').footer
   // The documentation column is the docs sidebar's list, so a new docs page
   // reaches the footer the moment it is registered.
-  const docsLinks = docsPages.map((page) => ({ href: page.path, key: page.path, label: page.copy(get).navLabel }))
+  const docsLinks = docsPages().map((page) => ({ href: page.path, key: page.path, label: page.copy(get).navLabel }))
   return (
     <footer className="n-footer">
       <div className="n-container">
