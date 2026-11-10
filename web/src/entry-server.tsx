@@ -13,7 +13,7 @@ import './i18n/sources'
 import { allNamespaces, fill, loadedNamespace, loadNamespaces, type CopyGetter } from './i18n/catalog'
 import { DEFAULT_LOCALE, LOCALES, localeFor, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
-import { isEnglishOnlyPage, pages } from './pages/registry'
+import { pages } from './pages/registry'
 import { SiteRoutes } from './routes'
 
 export { DEFAULT_LOCALE, LOCALES }
@@ -28,8 +28,7 @@ export type RenderedPage = {
   path: string
   /**
    * The address search engines should index. A page's own for a translated
-   * page; for an English-only one, its British English address — the copies
-   * under other languages' headers carry the same words.
+   * page in the selected language.
    */
   canonical: string
   html: string
@@ -39,7 +38,7 @@ export type RenderedPage = {
   dir: 'ltr' | 'rtl'
   /**
    * The same page in every language, by `hreflang` tag; empty for the
-   * not-found page, English alone for an English-only page.
+   * not-found page.
    */
   alternates: { hreflang: string; path: string }[]
 }
@@ -57,8 +56,7 @@ const headFor = (canonical: string | null, get: CopyGetter) => {
 
 export const render = async (code: LocaleCode, canonical: string | null): Promise<RenderedPage> => {
   const locale = localeFor(code)
-  // English-only pages read every catalog inside them in British English.
-  await Promise.all([loadNamespaces(code, allNamespaces()), loadNamespaces(DEFAULT_LOCALE, allNamespaces())])
+  await loadNamespaces(code, allNamespaces())
   const get: CopyGetter = (namespace) => loadedNamespace(code, namespace)!
   // Any address no route claims renders the not-found page.
   const path = canonical === null ? `${localizePath('/', code)}/404`.replace('//', '/') : localizePath(canonical, code)
@@ -69,18 +67,9 @@ export const render = async (code: LocaleCode, canonical: string | null): Promis
       </StaticRouter>
     </StrictMode>,
   )
-  const english = canonical !== null && pages.some((page) => page.path === canonical && isEnglishOnlyPage(page))
-  const alternates = canonical === null
-    ? []
-    : english
-      ? [
-        { hreflang: 'en', path: localizePath(canonical, DEFAULT_LOCALE) },
-        { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
-      ]
-      : [
-        ...LOCALES.map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
-        { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
-      ]
-  const indexed = english && canonical !== null ? localizePath(canonical, DEFAULT_LOCALE) : path
-  return { ...headFor(canonical, get), alternates, canonical: indexed, dir: locale.dir, html, lang: locale.tag, path }
+  const alternates = canonical === null ? [] : [
+    ...LOCALES.map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
+    { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
+  ]
+  return { ...headFor(canonical, get), alternates, canonical: path, dir: locale.dir, html, lang: locale.tag, path }
 }
