@@ -66,7 +66,8 @@ try {
             const top = node.getBoundingClientRect().top + scrollY
             return { x: 0, y: Math.max(0, top - 16), width: innerWidth, height: bottom - top + 32 }
           })
-          await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${width}-docs-${topic}.png`), clip })
+          await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${width}-docs-${topic}.png`),
+            fullPage: true, clip })
         }
         evidence.push({ width, topic, prefix, url: page.url() })
       }
