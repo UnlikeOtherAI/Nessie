@@ -368,7 +368,7 @@ directory layout. It uses the shared Comms API fixture and real admin components
 all writes are intercepted and no message is sent.
 
 Public website language selection and chat use the [website focused checks](website-focused-gates.md).
-
+- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md).
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
