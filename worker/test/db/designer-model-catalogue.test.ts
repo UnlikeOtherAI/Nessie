@@ -28,9 +28,8 @@ import { runDatabaseTest } from './support.js'
  * write verbs, advising everyone) does not, and `agent_create` takes the
  * pointer that tells two accounts at one provider apart.
  *
- * There is no Ledger key in this environment, so the deployment half of the
- * catalogue is unreadable here — which is also the case the block must get
- * right: "could not be read", never "no models", with the plan still listed.
+ * The organisation's half is the team's tiers under this environment's plan;
+ * the plan is listed beside them whatever they are.
  */
 
 type Seed = {
