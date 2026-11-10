@@ -139,9 +139,11 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     try {
       const principal = { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
         uoaIdentity: actor.actionContext.uoaIdentity }
-      const proof = endpoint.provider === 'email' ? await prepareUoaEntitlementRead(prisma, principal) : null
+      const entitlementDeps = { assuranceResolver: deps.uoaAssuranceResolver }
+      const proof = endpoint.provider === 'email'
+        ? await prepareUoaEntitlementRead(prisma, principal, entitlementDeps) : null
       const readerAuthority: Parameters<typeof authorizeCommsEndpointReader>[3] = (client) =>
-        resolveLiveEntitlementDecision(client, principal, { preparedUoaRead: proof })
+        resolveLiveEntitlementDecision(client, principal, { ...entitlementDeps, preparedUoaRead: proof })
       return createApiResponse(await setCommsEndpointAgentAccess(prisma, {
         organizationId: actor.tenant.organizationId,
         endpointId: endpoint.id,
