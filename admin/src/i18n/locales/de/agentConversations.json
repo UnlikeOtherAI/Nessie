@@ -4,10 +4,7 @@
   "home": {
     "starterQuestion": "Wobei kannst du mir helfen?",
     "talkWith": "Mit {{name}} sprechen",
-    "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "descriptionTab": "Wähle unter „Unterhaltungen“ eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "descriptionSidebar": "Wähle im Menü unter {{name}} eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "descriptionFirst": "Jede Unterhaltung behält ihren eigenen Kontext. Beginne deshalb für jedes Thema eine neue.",
+    "description": "Beginne für jedes Thema eine neue Unterhaltung.",
     "tryAsking": "Frag zum Beispiel",
     "startWithLatest": "Mit der letzten Unterhaltung beginnen",
     "startWithLatestFailed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."

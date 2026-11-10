@@ -182,9 +182,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const sessionHome = useAgentSessionHome({
     activeChannel,
     conversationAgent,
-    conversationsAt: conversationsColumnShown
-      ? 'column'
-      : conversationsTabAvailable ? 'tab' : conversationsInSidebar ? 'sidebar' : 'none',
+    holdsConversations: conversationsColumnShown || conversationsTabAvailable || conversationsInSidebar,
     threadRoute: Boolean(threadId),
   })
   const {
@@ -275,6 +273,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     routeTool,
     searchParams,
     cancelConversationRename: titleEdit.cancel,
+    firstMessage: sessionHome,
     setSelectedMessageAgent,
     setSelectedMessageUser,
     threadId,
