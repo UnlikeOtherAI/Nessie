@@ -44,8 +44,11 @@ instead of the organization's Ledger credits. Rules that must not drift:
   [non-rolling credential-authority cutover](../deployment/server-codex-retirement.md)
   tombstones active/pending grants after complete stop proof and durably fences
   incompatible rollback before mutation. ChatGPT sign-in and inference belong
-  on the executor under the [approved plan](../plans/2026-10-13-executor-chatgpt.md),
-  using Nessie's own supported registration; no vendor client ID or CLI import.
+  on the executor under the [computer-owned plan](../plans/2026-10-13-executor-chatgpt.md),
+  using a fresh local grant through the public personal-agent OAuth client
+  used by Codex and OpenClaw. No CLI credential is imported, and no provider
+  credential or request moves to the Nessie server. Hosted deployment mode
+  does not block this computer-owned connection.
 - **Token values live in the vault, never in PostgreSQL**, in a **dedicated,
   separately-ACLed** vault project (`NESSIE_SUBSCRIPTION_VAULT_*`) rather than
   the shared personal partition, which also holds a person's ordinary captured

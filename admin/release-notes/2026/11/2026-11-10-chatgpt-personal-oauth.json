@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Connect a named ChatGPT account on Nessie Computer",
+  "changes": [
+    "New ChatGPT connections use personal-agent OAuth on Nessie Computer. Credentials and OpenAI requests stay on that computer while Nessie receives inference over its existing connection, including on hosted Nessie.",
+    "Blocked sign-in and failed checks appear as red alerts with separate recovery messages. Retrying keeps the connection name you typed."
+  ]
+}

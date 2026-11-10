@@ -201,9 +201,11 @@ The approved [executor ChatGPT plan](plans/2026-10-13-executor-chatgpt.md) moves
 ChatGPT authentication and inference onto the person's computer for their private
 agents and sole-reader personal assistant. Team/shared agents cannot spend that
 personal allowance. OpenAI performs the cloud inference; Nessie adds no inference
-fee. Local/self-hosted activation remains gated on verified native launch and
-credential custody, complete disclosure/accounting consumers and reachable UI.
-Hosted use stays disabled pending official partner approval. While credentials
+fee. Activation in local, self-hosted and hosted deployments requires verified
+native launch and credential custody, complete disclosure/accounting consumers
+and reachable UI. New named connections use the personal Codex/OpenClaw OAuth
+flow clarified on 10 November: the computer owns a fresh grant and all OpenAI
+requests; the Nessie server schedules work and receives replies. While credentials
 are protected, unisolated terminal, coding and custom program execution is
 unavailable, including owner-private work; the connection flow must explain this
 before sign-in. Server-side Codex authentication is retired without changing the

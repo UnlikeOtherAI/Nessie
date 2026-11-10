@@ -317,12 +317,15 @@ Cargo and compiles its publisher pin from `NESSIE_DESKTOP_SIGNING_TEAM_ID`.
 Inside-out signing rewrites the helper and Node hashes before sealing the app.
 For personal ChatGPT custody, the menu bar controller selects the exact matching
 root-owned immutable release and invokes its native creator for every CLI operation
-and daemon. Without that installed release, ordinary local controls retain their
-existing runtime; personal authentication still refuses the unverified context.
+and daemon. The current DMG installs that release through its approved app-bundled
+helper, using the existing Developer ID Application identity; no Installer certificate
+is required. See the public [Mac helper contract](../../executor/docs/macos-update-helper.md).
+Without the installed release, personal authentication refuses the unverified context.
 
-`node executor/packaging/macos/build-custody-package.mjs <prepared-runtime> <output> <version>`
-assembles a separate root-owned custody payload and never installs it. Release
-output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
+The older machine-only `node executor/packaging/macos/build-custody-package.mjs
+<prepared-runtime> <output> <version>` recipe assembles a separate custody payload
+and never installs it. It is not needed for the current DMG/helper installation.
+Its release output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
 of type Developer ID Installer, notarization and Gatekeeper install assessment.
 Use the finalized runtime under the built app's `Contents/Resources/executor-runtime`,
 not the intermediate pre-signing runtime. Development DMGs finalize that layout
