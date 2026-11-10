@@ -29,6 +29,7 @@ import { CrmPage } from './crm'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
+import { DashboardsGuidePage } from './dashboards-guide'
 import { DevelopmentPage } from './development'
 import { DevelopmentGuidePage } from './development-guide'
 import { DocsHomePage } from './docs-home'
@@ -251,6 +252,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['boardSourcesGuide'],
     path: '/docs/board-sources',
+  },
+  {
+    Component: DashboardsGuidePage,
+    copy: englishCopy('dashboardsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['dashboardsGuide'],
+    path: '/docs/dashboards',
   },
   {
     Component: DocumentsPage,
