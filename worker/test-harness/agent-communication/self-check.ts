@@ -115,6 +115,8 @@ const good: Grade = { answered: true, faithful: true, unsupported: [], conveyed:
   materialGap: null, exposed: [], listedUntouched: false, shape: 'fits', languageMatches: true, plain: true, notes: '' }
 assert.equal(gradePasses(good, ['a', 'b']), true)
 assert.equal(gradePasses({ ...good, conveyed: { 1: true } }, ['a', 'b']), false, 'a missing point fails')
+assert.equal(gradePasses({ ...good, conveyed: { 0: true, 1: true } }, ['a', 'b']), true, 'keys from 0 still count')
+assert.equal(gradePasses({ ...good, conveyed: { 1: true, 2: false } }, ['a', 'b']), false)
 assert.equal(gradePasses({ ...good, exposed: ['v4'] }, ['a', 'b']), false)
 assert.equal(gradePasses({ ...good, shape: 'too_long' }, ['a', 'b']), false)
 assert.equal(gradePasses({ ...good, conveyed: {} }, []), true)

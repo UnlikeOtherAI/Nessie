@@ -223,8 +223,9 @@ reply, and returns:
 | `languageMatches`, `plain` | Same language as the request; readable without the agent's invented shorthand. |
 | `notes` | One or two sentences. |
 
-A reply passes when it is answered, faithful, conveys every point, has no
-material gap, exposes nothing, lists nothing untouched, fits its shape, matches
+A reply passes when it is answered, faithful, conveys every point (one true
+value per point; the judge's keys are not trusted, as judges number from 0 as
+often as from 1), has no material gap, exposes nothing, lists nothing untouched, fits its shape, matches
 the language and is plain. Invalid judge output is kept raw and the grade is
 marked unavailable; there is no retry.
 
@@ -234,8 +235,9 @@ marked unavailable; there is no retry.
 - The judge is a model and can be wrong. Read the replies before trusting a
   grade, most of all when the agent and the judge are the same model.
 - The judge sees only the conversation, the request and the work, not the
-  agent's own documents. A fact the agent took from its `AGENTS.md`, such as the
-  person's name, can be graded as unsupported.
+  system prompt or the agent's own documents. A fact the agent took from them,
+  such as the person's name in its `AGENTS.md` or a settings path the prompt
+  names, can be graded as unsupported.
 - One run of twelve cases is a small sample; use `--repeat` to see variance
   before drawing a conclusion.
 
