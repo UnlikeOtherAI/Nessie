@@ -177,3 +177,27 @@ test('the same public channel from any other source is not implied', async () =>
     /restricted research into this shared project/,
   )
 })
+
+test('the live asker\'s own user scope may go to the board; anyone else\'s may not', async () => {
+  const asker = { messageId: 'asking-message', scopeKeys: new Set<string>(), userId: member.userId }
+  const own = checklistContext(new Set())
+  own.consumedSources.add({ scopeId: member.userId, scopeType: 'user' })
+  own.consumedSources.openRequestedReads(asker)
+  await assertProjectWriteDestination(own.context, { organizationId: member.organizationId, projectId: PROJECT_ID })
+
+  const someoneElse = checklistContext(new Set())
+  someoneElse.consumedSources.add({ scopeId: '77777777-7777-4777-8777-777777777777', scopeType: 'user' })
+  someoneElse.consumedSources.openRequestedReads(asker)
+  await assert.rejects(
+    assertProjectWriteDestination(someoneElse.context, { organizationId: member.organizationId, projectId: PROJECT_ID }),
+    /restricted research into this shared project/,
+  )
+
+  // A run with nobody live behind it opens no asker, so nobody's user scope is implied.
+  const unattended = checklistContext(new Set())
+  unattended.consumedSources.add({ scopeId: member.userId, scopeType: 'user' })
+  await assert.rejects(
+    assertProjectWriteDestination(unattended.context, { organizationId: member.organizationId, projectId: PROJECT_ID }),
+    /restricted research into this shared project/,
+  )
+})
