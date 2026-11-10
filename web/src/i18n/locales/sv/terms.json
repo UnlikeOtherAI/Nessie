@@ -67,7 +67,7 @@
     "heading": "6. Dina data och vem som äger dem",
     "ownership": "<strong>Ditt innehåll förblir ditt.</strong> Meddelanden, filer, dokument, uppgifter, agentkonfiguration och allt annat du lägger in i Nessie tillhör dig. Vi gör inte anspråk på äganderätten till det, och vi säljer det inte.",
     "processing": "Vi behandlar det för att kunna driva tjänsten: för att lagra och leverera det, för att skicka det till den modellleverantör som din driftsättning är konfigurerad med när en agent körs, för att indexera det så att agenter och sökning kan hitta det, och för att föra den granskningslogg och den kostnadsbok som produkten bygger på. Vad som händer med personuppgifter och vem mer som kommer i kontakt med dem beskrivs i <privacy>integritetspolicyn</privacy>.",
-    "selfHosted": "Om du driver Nessie själv har vi ingenting av det. Det ligger på din infrastruktur och vi ser det aldrig."
+    "selfHosted": "Företagskunder som driver Nessie-plattformen själva delar inga av dessa uppgifter med oss. De finns på organisationens infrastruktur och vi ser dem aldrig. Att installera Nessie Computer innebär inte att du driver plattformen själv."
   },
   "agents": {
     "heading": "7. AI-medarbetare och vad du ansvarar för",
