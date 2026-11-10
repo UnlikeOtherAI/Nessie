@@ -38,6 +38,7 @@ export const Sparkline = ({
 
   return (
     <div aria-label={label} className="dashboard-stat-spark" data-testid="stat-spark" role="img">
+      <div className="dashboard-stat-spark-plot">
       <svg
         aria-hidden
         className="absolute inset-0 h-full w-full"
@@ -65,6 +66,7 @@ export const Sparkline = ({
           boxShadow: '0 0 0 2px var(--panel)',
         }}
       />
+      </div>
     </div>
   )
 }

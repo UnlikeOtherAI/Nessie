@@ -1117,7 +1117,9 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 
 /* The card is a size container: the grid decides its box, and the card decides
    what that box has room for. The number and the plot always win; captions,
-   the freshness wording and a sparkline's own row give way first. */
+   the freshness wording and the sparkline give way first. A container query
+   measures the content box, so every threshold below is the card's height or
+   width less its padding and border (28px and 34px). */
 .dashboard-widget {
   container: dashboard-widget / size;
   display: flex;
@@ -1151,42 +1153,35 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
   margin-top: 8px; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--tx3);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
 }
-@container dashboard-widget (height < 230px) {
+@container dashboard-widget (height < 200px) {
   .dashboard-widget-caption { display: none; }
 }
 @container dashboard-widget (width < 250px) {
   .dashboard-widget-freshness-label { display: none; }
 }
-@container dashboard-widget (height < 132px) {
+@container dashboard-widget (height < 100px) {
   .dashboard-widget-header { margin-bottom: 4px; }
 }
 
-/* A number card. The value takes its size from the card; a sparkline sits
-   under it when there is a row to spare and beside it when there is not. */
-.dashboard-stat {
-  display: grid; height: 100%; min-height: 0; column-gap: 12px;
-  grid-template: 'value' auto 'detail' auto 'spark' minmax(0, 1fr) / minmax(0, 1fr);
-}
-.dashboard-stat-value-row { grid-area: value; display: flex; min-width: 0; align-items: baseline; gap: 8px; }
+/* A number card: the value, one line of detail, and a sparkline in whatever
+   height is left over, pinned to the bottom. The value takes its size from the
+   card, and the sparkline is the first thing a short card drops. */
+.dashboard-stat { display: flex; height: 100%; min-height: 0; flex-direction: column; }
+.dashboard-stat-value-row { display: flex; flex: none; min-width: 0; align-items: baseline; gap: 8px; }
 .dashboard-stat-value {
-  overflow: hidden; font-size: clamp(28px, 20cqh, 46px); font-weight: 600; line-height: 1.15;
+  overflow: hidden; font-size: clamp(28px, 24cqh, 44px); font-weight: 600; line-height: 1.15;
   letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap;
 }
 .dashboard-stat-detail {
-  grid-area: detail; overflow: hidden; margin-top: 2px; font-size: 12px; line-height: 16px;
+  flex: none; overflow: hidden; margin-top: 2px; font-size: 12px; line-height: 16px;
   color: var(--tx3); text-overflow: ellipsis; white-space: nowrap;
 }
-.dashboard-stat-spark {
-  grid-area: spark; position: relative; align-self: end; height: min(100%, 72px); min-height: 0; margin-top: 8px;
-}
-@container dashboard-widget (height < 150px) {
-  .dashboard-stat { grid-template: 'value spark' auto 'detail spark' auto / minmax(0, 1fr) minmax(64px, 36%); }
-  .dashboard-stat-spark { height: 100%; margin-top: 0; }
-}
-@container dashboard-widget (height < 150px) and (width < 250px) {
+.dashboard-stat-spark { position: relative; flex: 1 1 0; min-height: 0; max-height: 72px; margin-top: auto; }
+.dashboard-stat-spark-plot { position: absolute; inset: 8px 0 0; }
+@container dashboard-widget (height < 120px) {
   .dashboard-stat-spark { display: none; }
 }
-@container dashboard-widget (height < 112px) {
+@container dashboard-widget (height < 84px) {
   .dashboard-stat-detail { display: none; }
 }
 
@@ -1196,8 +1191,13 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 .dashboard-ranked-track { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
 .dashboard-ranked-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; }
 
+/* A table in a card: the expand control sits in the heading row's own
+   height, and the last heading leaves it room instead of sliding under it. */
+.dashboard-widget .admin-table-expand-button { top: 0; right: 0; }
+.dashboard-widget .admin-expandable-table__viewport > table > thead > tr > th:last-child { padding-right: 2.25rem; }
+
 /* A table cell drawn as a number beside a bar scaled to its column. */
-.dashboard-cell-bar { display: flex; min-width: 96px; align-items: center; gap: 8px; }
+.dashboard-cell-bar { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .dashboard-cell-bar-track { flex: 1; height: 6px; min-width: 24px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
 .dashboard-cell-bar-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--chart-1); }
 

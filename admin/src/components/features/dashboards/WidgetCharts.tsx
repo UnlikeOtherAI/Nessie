@@ -34,9 +34,9 @@ import type { z } from 'zod'
 import { aggregateCategories, sortCategories } from './dashboard-chart-data'
 import { RankedBars } from './WidgetRankedBars'
 import {
-  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter,
+  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter, axisTicks,
 } from './widget-chart-chrome'
-import { formatAxisDate, formatAxisNumber, seriesColor } from './widget-format'
+import { formatAxisDate, seriesColor } from './widget-format'
 
 type TimeseriesWidget = z.infer<typeof TimeseriesWidgetSchema>
 type BarWidget = z.infer<typeof BarWidgetSchema>
@@ -120,7 +120,7 @@ export const TimeseriesWidgetView = ({
             axisLine={false}
             tick={AXIS_TICK}
             tickCount={4}
-            tickFormatter={(value) => formatAxisNumber(Number(value), format)}
+            tickFormatter={axisTicks(values, format)}
             tickLine={false}
             width={axisGutter(values, format)}
           />
@@ -213,7 +213,7 @@ export const BarWidgetView = ({
     axisLine: false,
     tick: AXIS_TICK,
     tickCount: 4,
-    tickFormatter: (value: number | string) => formatAxisNumber(Number(value), format),
+    tickFormatter: axisTicks(values, format),
     tickLine: false,
     type: 'number' as const,
   }

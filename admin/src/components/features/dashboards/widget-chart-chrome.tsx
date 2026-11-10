@@ -21,8 +21,20 @@ export const CHART_MARGIN = { top: 8, right: 12, bottom: 0, left: 0 } as const
  * guess: a fixed 44px clips "£120K" and wastes a third of a narrow card on "4".
  */
 export const axisGutter = (values: number[], format?: NumberFormat): number => {
-  const widest = values.reduce((longest, value) => Math.max(longest, formatAxisNumber(value, format).length), 1)
+  const scale = axisScale(values)
+  const widest = values.reduce((longest, value) =>
+    Math.max(longest, formatAxisNumber(value, format, undefined, scale).length), 1)
   return Math.max(24, Math.min(Math.ceil(widest * 6.4) + 10, 76))
+}
+
+/** The largest magnitude an axis will draw, which decides how all its ticks are written. */
+export const axisScale = (values: number[]): number =>
+  values.reduce((largest, value) => Math.max(largest, Math.abs(value)), 0)
+
+/** One tick formatter per axis, so a shortened tick never sits above a full one. */
+export const axisTicks = (values: number[], format?: NumberFormat) => {
+  const scale = axisScale(values)
+  return (value: number | string): string => formatAxisNumber(Number(value), format, undefined, scale)
 }
 
 /** Whole numbers get whole ticks: half a crash is not a value anyone counted. */
