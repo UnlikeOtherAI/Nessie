@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Kør den, hvor dine data skal ligge.",
-        "text": "Host Nessie på infrastruktur, du selv vælger – gratis til din organisations interne brug."
+        "text": "Erhvervskunder kan hoste Nessie-platformen på deres organisations infrastruktur. Installér Nessie Computer for at forbinde din egen maskine."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Anmod om en invitation"
     },
     "selfHost": {
-      "title": "Vil du hellere hoste den selv?",
-      "text": "Kør Nessie til din organisations interne brug på infrastruktur, du selv vælger.",
-      "cta": "Hostingguide"
+      "title": "Hosting til erhvervskunder",
+      "text": "Erhvervskunder kan udrulle Nessie-platformen på deres egen infrastruktur. Installér Nessie Computer for at forbinde din egen maskine.",
+      "cta": "Guide til hosting for erhvervskunder"
     },
     "byo": {
       "title": "Medbring dine egne AI-konti",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Dit valg",
-        "label": "af infrastruktur til din organisations interne brug"
+        "label": "af infrastruktur til hosting for erhvervskunder"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "Lavet i EU",
-        "detail": "Din infrastruktur, dine data"
+        "detail": "Hosting for erhvervskunder på deres infrastruktur"
       }
     }
   },
