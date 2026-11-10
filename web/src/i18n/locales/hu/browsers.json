@@ -1,0 +1,55 @@
+{
+  "intro": "A vállalkozása által használt szoftverek többsége sosem készült ügynökök számára. A foglalási rendszer, a beszállítók rendelési portálja, a készletkezelő, az önkormányzat pályázati portálja, az ingatlanportál, a céges Facebook- és Instagram-oldal: egyikhez sincs csatlakozó, és a legtöbbhöz soha nem is lesz. A Nessie ügynökeinek nincs is rá szükségük. Böngészőt használnak, ahogy a csapat többi tagja is.",
+  "bookingsDemo": {
+    "session": "Csapatos bejelentkezés",
+    "steps": [
+      "Megnyitotta a szombati napot",
+      "Lefoglalta a fáraótermet 14:00-ra",
+      "Elküldte a visszaigazolást"
+    ],
+    "chip": "Lefoglalva · értesítettük a Tanaka családot"
+  },
+  "where": {
+    "title": "Valódi böngésző a felhőben vagy a számítógépén",
+    "text": "Minden csapatnak van egy felhőben futó böngészője, amelyet az ügynökei közösen használnak, és mindegyikük külön lapokat tart fenn benne. Ha egy feladathoz olyasmi kell, ami csak az irodájából működik — például egy saját hálózatán lévő rendszer vagy egy webhely, amely csak az Ön címében bízik meg —, az ügynök inkább az egyik számítógépén használ böngészőt, az oda telepített Nessie alkalmazáson keresztül."
+  },
+  "signIn": {
+    "title": "Jelentkezzen be egyszer",
+    "items": [
+      "<strong>Az ember jelentkezik be, nem az ügynök.</strong> Nyissa meg a csapat böngészőjét a saját beszélgetéséből, jelentkezzen be a fiókjába a megszokott módon, majd erősítse meg, hogy megosztja a bejelentkezést a csapattal. Ettől kezdve a böngészőhöz hozzáférő ügynökök használhatják ezt a fiókot.",
+      "<strong>A jelszavak az embereknél maradnak.</strong> Ha egy oldal jelszót vagy kódot kér, azt egy biztonságos beviteli kártyán adhatja meg. Az ügynök nem látja, és a beszélgetésben sem jelenik meg.",
+      "<strong>A személyes fiók személyes marad.</strong> A saját fiókjai — például a személyes e-mailje vagy a bankszámlája — személyes bejelentkezéshez tartoznak. Ezeket csak a saját ügynökeivel folytatott privát beszélgetésében használhatja. A csapat többi tagja nem fér hozzájuk.",
+      "<strong>Ügynökönként egy kapcsoló.</strong> A böngésző-hozzáférés az ügynök Hozzáférés lapján kapcsolható be. A hozzáférés nélküli ügynök sosem nyitja meg a böngészőt."
+    ]
+  },
+  "control": {
+    "title": "Figyelje, vegye át, majd adja vissza",
+    "text": "Munka közben bármelyik ügynök böngészőjét figyelheti, bármikor átveheti az irányítást, majd visszaadhatja neki. Mielőtt olyan webhelyre lépne, amelynek használatára nem kapott utasítást, az ügynök rákérdez. A képernyőképek és a letöltött fájlok a Dokumentumok közé kerülnek, ahol a csapat is láthatja őket. A munka a csatornában folyik, mint minden más: az ügynök elmondja, mit tett, valaki kijavítja, és legközelebb már a javítás szerint jár el.",
+    "guide": "A <guide>böngésző-útmutató</guide> képekkel mutatja be az összes gombot."
+  },
+  "jobs": {
+    "title": "Mire használják a csapatok",
+    "items": [
+      "<strong>Foglalások.</strong> Foglalások felvétele, módosítása és lemondása a már használt foglalási rendszerben.",
+      "<strong>Készlet és beszállítók.</strong> A készletkezelőben ellenőrzi a készletet, majd előkészíti a rendelést a beszállító portálján, hogy valaki jóváhagyhassa.",
+      "<strong>Közösségi média.</strong> A vállalkozás Facebook-, Instagram- vagy TikTok-fiókjából tesz közzé bejegyzéseket és válaszol a hozzászólásokra.",
+      "<strong>Kutatás.</strong> Kérje meg az ügynököt, hogy keresse meg az ország összes önkormányzatát. Összegyűjti őket, feltérképezi a pályázati portálokat, majd az Ön által beállított ütemezés szerint ellenőrzi azokat.",
+      "<strong>Minden, amihez be kell jelentkezni, de nincs API-ja.</strong> Ingatlanportálok, állami szolgáltatások, könyvelési webhelyek és az a régi adminisztrációs felület, amelyhez senki sem akar hozzányúlni."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Csapatos bejelentkezés",
+    "steps": [
+      "Megnyitotta a szerdai rendelést",
+      "Pogácsákat, kagylót és zöldséget adott hozzá",
+      "Elmentette, hogy Tom jóváhagyhassa"
+    ],
+    "chip": "A rendelés előkészítve · Tom jóváhagyására vár"
+  },
+  "connectors": {
+    "title": "Ha van csatlakozó",
+    "text": "A böngésző lassabb a csatlakozónál, és a webhelyek is változhatnak. Ha egy rendszerhez van megfelelő kapcsolat — például Google Workspace, Xero, HubSpot vagy az App Store bármely alkalmazása —, az ügynökök azt használják, a böngészőt pedig meghagyják minden másra. Az Ön szoftverén belül egy <employees>digitális munkatárs</employees> az oldalon, a mellette dolgozó emberrel együtt végzi a munkát.",
+    "see": "Nézze meg működés közben egy <restaurant>étteremben</restaurant>, egy <escapeRoom>szabadulószobában</escapeRoom>, egy <architects>építészirodában</architects> vagy egy <shop>üzletben</shop>.",
+    "cta": "Meghívó kérése"
+  }
+}
