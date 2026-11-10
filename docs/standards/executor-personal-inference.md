@@ -443,7 +443,7 @@ live-source checks. `GET /api/triggers/:triggerId/personal-inference-authorizati
 returns only eligibility, current permission state and revision; it cannot issue
 a grant or expose the source principal, provider registration or task prompt.
 The existing trigger detail owns its Allow/Turn off controls, reached from the
-agent's Schedule rows. A member may read their own private scheduled target
+agent's Triggers rows. A member may read their own private scheduled target
 through that same detail reader; source ownership and selected-team entitlement
 remain required, without organization administration rights or an admin override.
 

@@ -5,8 +5,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
-import { clickChannelTab } from '../navigation/lib/page.mjs'
+import { selectedChannelTab } from '../navigation/lib/page.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { pressHeaderAction } from './harness.mjs'
 
 const directory = process.env.MODEL_NAV_EVIDENCE_DIR
 assert.ok(directory && isAbsolute(directory), 'Set absolute external MODEL_NAV_EVIDENCE_DIR')
@@ -76,11 +77,15 @@ try {
           conversationPath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
           assert.match(conversationPath, /^\/channels\/[^/]+$/)
           await shot(page, 'completed-conversation')
-          // The way from there to the agent's setup is the conversation's Agent section.
-          await clickChannelTab(page, 'Agent')
-          await ready('channel-agent-panel')
-          await shot(page, 'completed-conversation-agent')
-          await page.getByTestId('channel-agent-panel').getByRole('button', { name: 'Open agent', exact: true }).click()
+          // The conversation has no Agent section, and an old link to one opens it on Messages.
+          await page.evaluate((path) => window.__agentSetupRouter.navigate(`${path}?tab=agent`, { replace: true }),
+            conversationPath)
+          await ready('agent-session-home')
+          assert.equal(await selectedChannelTab(page), 'Messages')
+          assert.equal(await page.getByTestId('channel-agent-panel').count(), 0)
+          await shot(page, 'completed-conversation-old-agent-link')
+          // The way from there to the agent's setup is the header's doorway to its page.
+          await pressHeaderAction(page, 'Open agent page')
         }
         await ready('navigation-created-agent')
         await ready('agent-tab-about')
@@ -88,9 +93,9 @@ try {
         if (isNew) {
           await page.locator('header .page-header-leading button:visible').first().click()
           if (consumer !== 'new-agent-fallback') {
-            // Back returns to the section the agent's page was opened from.
+            // Back returns to the conversation the agent's page was opened from.
             await waitForRetainedRoute(page, conversationPath)
-            await ready('channel-agent-panel')
+            await ready('agent-session-home')
             await shot(page, 'completed-back-conversation')
           } else {
             await waitForRetainedRoute(page, '/admin/agents')

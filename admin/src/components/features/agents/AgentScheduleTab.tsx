@@ -4,7 +4,7 @@ import { DoneSchedulesPager } from './AgentDoneSchedules'
 import { AgentTriggerPanel, useAgentDoneSchedules } from './AgentTriggerPanel'
 
 /**
- * The agent page's Schedule tab: the trigger panel in the page body, and the
+ * The agent page's Triggers tab (`?tab=schedule`): the trigger panel in the page body, and the
  * pager for its done one-off schedules in the page footer, where it stays at
  * the visible bottom however long the live list above it grows.
  *

@@ -10,7 +10,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { formatTimestamp, getScheduleSummary } from '../triggers/trigger-presentation'
 
 /**
- * The paged read of an agent's done one-off schedules, as the Schedule tab
+ * The paged read of an agent's done one-off schedules, as the Triggers tab
  * holds it. The list and its pager are two elements because a page that owns a
  * footer puts the pager there (`AgentScheduleTab`), while a panel inside a
  * conversation closes its own list with it.

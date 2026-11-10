@@ -164,13 +164,13 @@
     "join": "Připojit se",
     "searchMessages": "Hledat zprávy",
     "systemManaged": "Spravováno systémem",
-    "details": "Podrobnosti"
+    "details": "Podrobnosti",
+    "openAgentPage": "Otevřít stránku agenta"
   },
   "tabs": {
     "conversations": "Konverzace",
     "messages": "Zprávy",
     "files": "Soubory",
-    "agent": "Agent",
     "agents": "Agenti",
     "todos": "Úkoly",
     "triggers": "Spouštěče",
@@ -352,14 +352,7 @@
     "title": "Agenti v tomto kanálu",
     "description": "Otevřete agenta a zobrazte jeho identitu, nástroje, úkoly a spouštěče.",
     "create": "Vytvořit agenta",
-    "empty": "V tomto kanálu zatím nejsou žádní agenti.",
-    "edit": "Upravit agenta",
-    "instructions": "Pokyny",
-    "noSystemPrompt": "Pro tohoto agenta zatím nejsou nakonfigurovány žádné systémové pokyny.",
-    "noCustomSystemPrompt": "Není nastaven žádný vlastní systémový pokyn.",
-    "tools": "Nástroje",
-    "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup.",
-    "open": "Otevřít agenta"
+    "empty": "V tomto kanálu zatím nejsou žádní agenti."
   },
   "userInfo": {
     "conversationUnavailable": "Konverzace není dostupná",

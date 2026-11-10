@@ -1,6 +1,6 @@
 # Done one-off schedules: verification
 
-The rule, the record field, the agent's Schedule tab and its paged done list
+The rule, the record field, the agent's Triggers tab and its paged done list
 follow [done schedules](../standards/done-schedules.md). These are the checks
 that hold them.
 

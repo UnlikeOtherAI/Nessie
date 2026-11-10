@@ -164,13 +164,13 @@
     "join": "Join",
     "searchMessages": "Search messages",
     "systemManaged": "System managed",
-    "details": "Details"
+    "details": "Details",
+    "openAgentPage": "Open agent page"
   },
   "tabs": {
     "conversations": "Conversations",
     "messages": "Messages",
     "files": "Files",
-    "agent": "Agent",
     "agents": "Agents",
     "todos": "To-dos",
     "triggers": "Triggers",
@@ -350,14 +350,7 @@
     "title": "Agents in this channel",
     "description": "Open one to see its identity, tools, to-dos, and triggers.",
     "create": "Create agent",
-    "empty": "No agents are bound to this channel yet.",
-    "edit": "Edit agent",
-    "instructions": "Instructions",
-    "noSystemPrompt": "No system prompt configured for this agent yet.",
-    "noCustomSystemPrompt": "No custom system prompt configured.",
-    "tools": "Tools",
-    "toolsDescription": "Everything {{name}} can reach in a run.",
-    "open": "Open agent"
+    "empty": "No agents are bound to this channel yet."
   },
   "userInfo": {
     "conversationUnavailable": "Conversation unavailable",

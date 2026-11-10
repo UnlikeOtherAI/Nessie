@@ -7,7 +7,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /**
  * The agent page, whole, in the real components over the agent-setup fixture
- * (`&page=1`): About · Skills · To-dos · Sub-agents · Schedule · Advanced, and
+ * (`&page=1`): About · Skills · To-dos · Sub-agents · Triggers · Advanced, and
  * the surfaces Advanced opens. Every state is photographed at 1280 and 390 px
  * into `AGENT_PAGE_EVIDENCE` (outside the checkout), and the journey a picture
  * cannot show is asserted: the strip, where a retired `?tab=` lands, Advanced's
@@ -27,7 +27,7 @@ process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
 
 const AGENT = '71000000-0000-4000-8000-000000000005'
 const profile = `/admin/agents/${AGENT}`
-const STRIP = ['About', 'Skills', 'To-dos', 'Sub-agents', 'Schedule', 'Advanced']
+const STRIP = ['About', 'Skills', 'To-dos', 'Sub-agents', 'Triggers', 'Advanced']
 const AFTER_VIEWS = ['about', 'skills', 'todos', 'sub-agents', 'schedule', 'advanced', 'documents', 'memories',
   'access', 'activity']
 const BEFORE_VIEWS = ['about', 'instructions', 'memories', 'skills', 'access', 'todos', 'sub-agents', 'schedule',

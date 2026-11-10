@@ -9,9 +9,9 @@
     "modelUnavailable": "Its model is no longer available, so it cannot start new work.",
     "needsAttention": "Needs attention",
     "noChannels": "Not in any channel you can see yet. Add it to a channel from that channel’s members.",
-    "oneScheduleStopped": "A schedule has stopped running.",
-    "schedulesStopped": "{{count}} schedules have stopped running.",
-    "openSchedule": "Open Schedule",
+    "oneScheduleStopped": "A trigger has stopped running.",
+    "schedulesStopped": "{{count}} triggers have stopped running.",
+    "openSchedule": "Open Triggers",
     "privateConversation": "Only in its owner’s private conversation.",
     "whereItWorks": "Where it works",
     "helperOf": "Created by",
@@ -72,7 +72,7 @@
       "about": "Its name, instructions and model, where it works, and anything that needs attention.",
       "access": "Who may use this agent, and the tools, apps, cloud browser and email address it may use.",
       "activity": "Its conversations, failed runs and tool log.",
-      "schedule": "Everything that wakes this agent: schedules, intervals, board columns and document watches.",
+      "schedule": "Everything that wakes this agent: schedules, intervals, events, webhooks, board columns, document watches and manual starts.",
       "subAgents": "inspect the specialist structure; continue in chat to design and save a team",
       "todos": "Create, review and administer this agent’s to-dos and reusable templates.",
       "skills": "choose the skills this agent may use",
@@ -90,7 +90,8 @@
   },
   "builtIn": {
     "description": "Nessie maintains this agent, so its setup cannot be changed here. You can choose the model it uses in your own conversations.",
-    "provided": "Provided by Nessie"
+    "provided": "Provided by Nessie",
+    "homeConversation": "Your conversation with it is private to you, and it works there with your permissions."
   },
   "config": {
     "effort": "Effort",
@@ -198,7 +199,7 @@
     "access": "Access",
     "activity": "Activity",
     "ariaLabel": "Agent sections",
-    "schedule": "Schedule",
+    "schedule": "Triggers",
     "subAgents": "Sub-agents",
     "todos": "To-dos",
     "skills": "Skills",

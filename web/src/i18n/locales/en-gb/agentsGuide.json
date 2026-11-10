@@ -6,7 +6,7 @@
       "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
       "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
-      "In a conversation with an agent, the <strong>Agent</strong> tab shows who it is and what it can use. <strong>Open agent</strong> there opens its page; <strong>Edit agent</strong> opens its settings, if you may change it."
+      "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
     ]
   },
   "kinds": {
@@ -61,7 +61,7 @@
       "<strong>Skills</strong> — the skills that guide how it works.",
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the specialists it can hand work to.",
-      "<strong>Schedule</strong> — everything that wakes it by itself. See <automations>triggers and automations</automations>.",
+      "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
       "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
     ],
     "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust. Under the name, on every tab, the page says what the agent is doing now, with <strong>Stop</strong> while it works, and who manages it.",
@@ -203,7 +203,7 @@
       "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
       "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
       "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",
-      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a schedule that stopped. It links to the fix."
+      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix."
     ]
   },
   "good": {

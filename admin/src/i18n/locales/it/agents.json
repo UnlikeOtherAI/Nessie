@@ -259,7 +259,8 @@
     "configuredCount": "{{count}} configurati",
     "configuredCount_one": "{{count}} configurato",
     "configuredCount_other": "{{count}} configurati",
-    "empty": "{{name}} non esegue ancora nulla automaticamente.",
+    "empty": "{{name}} non ha ancora trigger.",
+    "emptyHere": "{{name}} non ha ancora trigger in questa conversazione.",
     "configuredCount_few": "{{count}} configurati",
     "notRunYet": "Non è ancora stato eseguito.",
     "reauthorize": "Autorizza di nuovo",
@@ -271,11 +272,12 @@
     "pauseFailed": "Impossibile disattivare.",
     "reauthorizeFailed": "Impossibile autorizzare di nuovo.",
     "resumeFailed": "Impossibile riprendere.",
-    "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
+    "descriptionFor": "Cosa attiva {{name}}: una pianificazione, un evento nel team, un webhook o un avvio manuale. Ogni trigger mostra quando è stato eseguito l’ultima volta.",
     "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
     "seeAutomations": "Vedi in Automazioni",
     "askAgent": "Chiedi a {{name}} una nuova pianificazione",
     "askHere": "Per aggiungere una pianificazione, chiedila a {{name}} in questa conversazione.",
+    "askHerePersonal": "Per aggiungere una pianificazione o un trigger «{{type}}», chiedilo a {{name}} in questa conversazione.",
     "askFailed": "Impossibile aprire la conversazione.",
     "addByHand": "Aggiungi un trigger manualmente",
     "addOfType": "Aggiungi un trigger «{{type}}»",
@@ -694,14 +696,6 @@
   },
   "personalAssistant": {
     "title": "Assistente personale"
-  },
-  "systemAgent": {
-    "dmOnly": "Solo messaggi diretti",
-    "sharedSurface": "Superficie condivisa",
-    "actsAsUser": "Agisce come utente",
-    "noDelegation": "Nessuna delega",
-    "personalAssistantNotice": "Questa conversazione diretta è privata. Le impostazioni amministrative possono influenzare il comportamento, ma l’assistente continua a operare con le tue autorizzazioni.",
-    "globalAgentNotice": "Questa conversazione diretta è privata e qui l’agente opera con le tue autorizzazioni. È fornito da Nessie, quindi cambia solo con gli aggiornamenti di Nessie."
   },
   "drawer": {
     "title": "Dettagli di {{name}}",
