@@ -1,0 +1,55 @@
+{
+  "intro": "Sebagian besar perangkat lunak yang digunakan bisnis Anda tidak pernah dirancang untuk agen. Sistem pemesanan, portal pemesanan milik pemasok, sistem stok, portal tender pemerintah daerah, portal properti, Facebook dan Instagram perusahaan Anda: tidak satu pun memiliki konektor, dan kebanyakan tidak akan pernah memilikinya. Agen Nessie tidak membutuhkannya. Mereka menggunakan browser, seperti anggota tim Anda yang lain.",
+  "bookingsDemo": {
+    "session": "Login tim",
+    "steps": [
+      "Membuka hari Sabtu",
+      "Memesan ruang Pharaoh pukul 14.00",
+      "Konfirmasi dikirim"
+    ],
+    "chip": "Dipesan · keluarga Tanaka diberi tahu"
+  },
+  "where": {
+    "title": "Browser sungguhan, di cloud atau di komputer Anda",
+    "text": "Setiap tim memiliki browser di cloud yang dapat digunakan bersama oleh para agennya, dan setiap agen menyimpan tabnya sendiri di sana. Jika suatu pekerjaan memerlukan sesuatu yang hanya berfungsi dari kantor Anda — sistem di jaringan Anda sendiri atau situs web yang hanya memercayai alamat Anda — agen menggunakan browser di komputer milik Anda, melalui aplikasi Nessie yang terpasang di sana."
+  },
+  "signIn": {
+    "title": "Login sekali saja",
+    "items": [
+      "<strong>Seseorang yang login, bukan agennya.</strong> Buka browser tim dari percakapan Anda sendiri, login ke akun seperti biasa, lalu konfirmasikan bahwa login tersebut dibagikan dengan tim. Setelah itu, agen yang memiliki akses browser dapat menggunakan akun tersebut.",
+      "<strong>Kata sandi tetap menjadi urusan Anda.</strong> Saat halaman meminta kata sandi atau kode, masukkan melalui kartu input aman. Agen tidak pernah melihatnya dan kata sandi atau kode itu tidak pernah muncul di percakapan.",
+      "<strong>Yang pribadi tetap pribadi.</strong> Akun pribadi Anda — seperti email pribadi dan rekening bank — menggunakan login pribadi yang hanya dipakai dalam percakapan privat Anda dengan agen milik Anda. Anggota tim lain tidak dapat mengaksesnya.",
+      "<strong>Satu sakelar untuk tiap agen.</strong> Akses browser adalah sakelar di tab Akses agen. Agen yang tidak diberi akses ini tidak akan membuka browser."
+    ]
+  },
+  "control": {
+    "title": "Awasi, ambil alih, lalu serahkan kembali",
+    "text": "Anda dapat mengawasi browser agen mana pun saat bekerja, mengambil alih kapan saja, lalu menyerahkan kendali kembali. Sebelum membuka situs yang tidak diminta, agen akan bertanya. Tangkapan layar dan berkas yang diunduh tersimpan di Dokumen, tempat tim dapat melihatnya. Pekerjaan berlangsung di kanal seperti pekerjaan lainnya: agen menjelaskan tindakannya, seseorang mengoreksinya, lalu agen mengikuti arahan itu berikutnya.",
+    "guide": "<guide>Panduan browser</guide> menjelaskan setiap tombol dengan gambar."
+  },
+  "jobs": {
+    "title": "Kegunaan bagi tim",
+    "items": [
+      "<strong>Pemesanan.</strong> Membuat, mengubah, dan membatalkan pemesanan di sistem yang sudah Anda gunakan.",
+      "<strong>Stok dan pemasok.</strong> Memeriksa sisa stok di sistem, lalu menyiapkan pesanan di portal pemasok untuk dikonfirmasi seseorang.",
+      "<strong>Media sosial.</strong> Mengunggah konten ke Facebook, Instagram, atau TikTok perusahaan serta membalas komentar menggunakan akun bisnis.",
+      "<strong>Riset.</strong> Minta agen mencari semua pemerintah daerah di negara ini, lalu agen akan membuka situs masing-masing, memetakan portal tender mereka, dan memeriksanya sesuai jadwal yang Anda tetapkan.",
+      "<strong>Semua layanan yang memerlukan login tetapi tidak memiliki API.</strong> Portal properti, layanan pemerintah, situs akuntansi, dan panel admin lama yang tak ingin disentuh siapa pun."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Login tim",
+    "steps": [
+      "Membuka pesanan hari Rabu",
+      "Menambahkan patty, hidangan kerang, dan sayuran",
+      "Menyimpan agar Tom dapat mengonfirmasi"
+    ],
+    "chip": "Pesanan disiapkan · menunggu Tom"
+  },
+  "connectors": {
+    "title": "Jika tersedia konektor",
+    "text": "Browser lebih lambat daripada konektor, dan situs web dapat berubah sewaktu-waktu. Jika suatu sistem menyediakan koneksi langsung — seperti Google Workspace, Xero, HubSpot, atau aplikasi apa pun di App Store — agen menggunakannya dan memakai browser untuk kebutuhan lainnya. Di perangkat lunak Anda sendiri, <employees>pegawai digital</employees> bekerja di halaman yang sama dengan orang yang menggunakannya.",
+    "see": "Lihat cara kerjanya di <restaurant>restoran</restaurant>, <escapeRoom>ruang pelarian</escapeRoom>, <architects>studio arsitektur</architects>, atau <shop>toko</shop>.",
+    "cta": "Minta undangan"
+  }
+}
