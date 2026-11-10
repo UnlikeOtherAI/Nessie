@@ -1,0 +1,55 @@
+{
+  "intro": "Useimmat yrityksesi käyttämistä ohjelmistoista eivät ole koskaan olleet agentteja varten. Varausjärjestelmä, tavarantoimittajan tilausportaali, varastojärjestelmä, kunnan tarjousportaali, kiinteistöportaali, yrityksesi Facebook ja Instagram: yhdessäkään niistä ei ole liitintä, eikä useimpiin sellaista koskaan tule. Nessien agentit eivät tarvitse liitintä. Ne käyttävät selainta aivan kuten muutkin tiimisi jäsenet.",
+  "bookingsDemo": {
+    "session": "Tiimin kirjautuminen",
+    "steps": [
+      "Avasi lauantain",
+      "Varasi Pharaoh-huoneen klo 14.00",
+      "Vahvistus lähetetty"
+    ],
+    "chip": "Varaus tehty · Tanakan perheelle ilmoitettu"
+  },
+  "where": {
+    "title": "Aito selain pilvessä tai tietokoneellasi",
+    "text": "Jokaisella tiimillä on pilvessä selain, jota sen agentit käyttävät yhdessä, ja jokaisella agentilla on siinä omat välilehtensä. Kun työ vaatii jotain, joka toimii vain toimistoltasi käsin — oman verkkosi järjestelmää tai verkkosivustoa, joka hyväksyy vain osoitteesi — agentti käyttää sen sijaan selainta yhdellä tietokoneistasi siihen asennetun Nessie-sovelluksen kautta."
+  },
+  "signIn": {
+    "title": "Kirjaudu kerran sisään",
+    "items": [
+      "<strong>Ihminen kirjautuu sisään, ei agentti.</strong> Avaa tiimin selaimen omasta keskustelustasi, kirjaudu tilille tavalliseen tapaan ja vahvista, että kirjautuminen jaetaan tiimin kanssa. Sen jälkeen selaimen käyttöoikeuden saaneet agentit voivat käyttää kyseistä tiliä.",
+      "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu pyytää salasanaa tai koodia, se syötetään suojatulla syöttökortilla. Agentti ei näe sitä, eikä se näy keskustelussa.",
+      "<strong>Henkilökohtaiset tilit pysyvät henkilökohtaisina.</strong> Omat tilisi — henkilökohtainen sähköpostisi tai pankkitilisi — ovat henkilökohtaisia kirjautumisia, joita käytetään vain yksityisessä keskustelussasi omien agenttiesi kanssa. Muut tiimin jäsenet eivät pääse niihin käsiksi.",
+      "<strong>Yksi kytkin agenttia kohti.</strong> Selaimen käyttöoikeus on kytkin agentin Käyttöoikeudet-välilehdellä. Agentti, jolla ei ole sitä, ei koskaan avaa selainta."
+    ]
+  },
+  "control": {
+    "title": "Seuraa, ota ohjat ja anna ne takaisin",
+    "text": "Voit seurata minkä tahansa agentin selaimen käyttöä työn aikana, ottaa ohjat milloin tahansa ja antaa ne takaisin. Ennen kuin agentti siirtyy verkkosivustolle, jota ei pyydetty käyttämään, se kysyy luvan. Kuvakaappaukset ja ladatut tiedostot tallentuvat Asiakirjoihin, missä tiimi voi nähdä ne. Työ näkyy kanavalla kuten muukin työ: agentti kertoo, mitä teki, ihminen korjaa sitä, ja siitä lähtien agentti toimii korjauksen mukaisesti.",
+    "guide": "<guide>Selainoppaassa</guide> käydään jokainen painike läpi kuvien avulla."
+  },
+  "jobs": {
+    "title": "Mihin tiimit käyttävät selainta",
+    "items": [
+      "<strong>Varaukset.</strong> Varausten tekeminen, muuttaminen ja peruuttaminen jo käyttämässäsi varausjärjestelmässä.",
+      "<strong>Varasto ja tavarantoimittajat.</strong> Varastotilanteen tarkistaminen ja tilausluonnoksen tekeminen tavarantoimittajan portaaliin ihmisen vahvistettavaksi.",
+      "<strong>Sosiaalinen media.</strong> Julkaisujen tekeminen yrityksen Facebookissa, Instagramissa tai TikTokissa ja kommentteihin vastaaminen yrityksen tilillä kirjautuneena.",
+      "<strong>Tiedonhaku.</strong> Pyydä agenttia etsimään maan kaikki kunnat: se avaa niiden sivustot, kartoittaa kunkin tarjousportaalin ja tarkistaa ne määrittämäsi aikataulun mukaan.",
+      "<strong>Kaikki kirjautumista vaativa, jossa ei ole API:a.</strong> Kiinteistöportaalit, julkiset palvelut, kirjanpitosivustot ja vanha hallintapaneeli, johon kukaan ei halua koskea."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Tiimin kirjautuminen",
+    "steps": [
+      "Avasi keskiviikon tilauksen",
+      "Lisäsi pihvit, äyriäiset ja kasvikset",
+      "Tallensi Tomin vahvistettavaksi"
+    ],
+    "chip": "Tilausluonnos tehty · odottaa Tomia"
+  },
+  "connectors": {
+    "title": "Kun liitin on saatavilla",
+    "text": "Selain on liitintä hitaampi, ja verkkosivusto voi muuttua sen alla. Kun järjestelmään on saatavilla kunnollinen yhteys — Google Workspace, Xero, HubSpot tai mikä tahansa App Storen sovellus — agentit käyttävät sitä ja selainta kaikkeen muuhun. Omassa ohjelmistossasi <employees>digitaalinen työntekijä</employees> työskentelee sivulla sen äärellä olevan henkilön rinnalla.",
+    "see": "Katso, miten se toimii <restaurant>ravintolassa</restaurant>, <escapeRoom>pakohuoneessa</escapeRoom>, <architects>arkkitehtitoimistossa</architects> tai <shop>kaupassa</shop>.",
+    "cta": "Pyydä kutsua"
+  }
+}
