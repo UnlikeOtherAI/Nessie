@@ -12,6 +12,8 @@ import { parseArgs } from 'node:util'
 process.env.DATABASE_URL ??= 'postgresql://nessie:nessie@localhost:55432/nessie'
 process.env.NESSIE_DB_URL ??= process.env.DATABASE_URL
 process.env.NESSIE_MODEL_PROVIDER ??= 'openai'
+// The deployment's own model: an agent on the organisation's models runs on it while no plan is saved.
+process.env.NESSIE_MODEL_NAME ??= 'mock-model'
 process.env.NESSIE_MODEL_API_KEY ??= 'mock-token'
 process.env.OPENAI_API_KEY ??= 'mock-token'
 

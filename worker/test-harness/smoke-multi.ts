@@ -127,6 +127,7 @@ const main = async (): Promise<void> => {
     NESSIE_MODE: 'selfHosted',
     NESSIE_MODEL_API_KEY: 'multi-instance-smoke',
     NESSIE_MODEL_PROVIDER: 'openai',
+    NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_STORAGE_ACCESS_KEY_ID: STORAGE_ACCESS_KEY_ID,
     NESSIE_STORAGE_BUCKET: STORAGE_BUCKET,
     NESSIE_STORAGE_ENDPOINT: STORAGE_ENDPOINT,
