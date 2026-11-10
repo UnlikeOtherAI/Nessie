@@ -54,6 +54,10 @@
           "label": "Zhvillim softueri",
           "summary": "Një agjent CTO shkruan biletat dhe i ndërton në kompjuterët tuaj."
         },
+        "localAi": {
+          "label": "Modelet tuaja të IA-së",
+          "summary": "Ekzekutoni agjentët me planin tuaj të IA-së ose me modele që i strehoni vetë."
+        },
         "agents": {
           "label": "Agjentë AI",
           "summary": "Përshkruani një agjent në një bisedë; mbeteni në drejtim ndërsa punon."
@@ -113,6 +117,7 @@
       "browsers": "Agjentë me shfletues",
       "sharedDocuments": "Dokumentet e përbashkëta",
       "development": "Zhvillim softueri",
+      "localAi": "Modelet tuaja të IA-së",
       "agents": "Agjentë AI",
       "projectManagement": "Menaxhimi i projekteve",
       "industries": "Industritë"

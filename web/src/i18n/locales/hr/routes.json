@@ -5,6 +5,7 @@
   "customer-channels": "kanali-za-klijente",
   "newsletters": "newsletteri",
   "outreach": "outreach",
+  "sales-agent": "prodajni-agent",
   "employees": "zaposlenici",
   "browsers": "preglednici",
   "shared-documents": "zajednicki-dokumenti",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executori",
   "executor-setup": "postavljanje-executora",
+  "local-models": "lokalni-modeli",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "uvjeti",
   "privacy": "privatnost",
-  "development": "development"
+  "development": "development",
+  "local-ai": "vlastiti-ai"
 }

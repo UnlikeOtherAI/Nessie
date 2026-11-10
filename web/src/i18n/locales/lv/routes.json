@@ -5,6 +5,7 @@
   "customer-channels": "klientu-kanali",
   "newsletters": "jaunumi",
   "outreach": "izsutijumi",
+  "sales-agent": "pardosanas-agents",
   "employees": "darbinieki",
   "browsers": "parlukprogrammas",
   "shared-documents": "kopigie-dokumenti",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "izpilditaji",
   "executor-setup": "izpilditaja-uzstadisana",
+  "local-models": "lokalie-modeli",
   "eu": "es",
   "contact": "kontakti",
   "terms": "noteikumi",
   "privacy": "privatums",
-  "development": "development"
+  "development": "development",
+  "local-ai": "savs-mi"
 }

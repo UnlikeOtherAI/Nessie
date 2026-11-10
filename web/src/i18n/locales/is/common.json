@@ -54,6 +54,10 @@
           "label": "Hugbúnaðarþróun",
           "summary": "CTO-umboðsmaður skrifar verkefnin og smíðar þau á ykkar eigin tölvum."
         },
+        "localAi": {
+          "label": "Eigin gervigreindarlíkön",
+          "summary": "Keyrðu umboðsmenn á eigin gervigreindaráskrift eða á líkönum sem þú hýsir sjálf."
+        },
         "agents": {
           "label": "Gervigreindarfulltrúar",
           "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
@@ -113,6 +117,7 @@
       "browsers": "Fulltrúar með vafra",
       "sharedDocuments": "Sameiginleg skjöl",
       "development": "Hugbúnaðarþróun",
+      "localAi": "Eigin gervigreindarlíkön",
       "agents": "Gervigreindarfulltrúar",
       "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"

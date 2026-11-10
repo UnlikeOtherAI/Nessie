@@ -5,6 +5,7 @@
   "customer-channels": "zakaznicke-kanaly",
   "newsletters": "newslettery-a-formulare",
   "outreach": "osloveni-a-k-odeslani",
+  "sales-agent": "obchodni-agent",
   "employees": "zamestnanci",
   "browsers": "prohlizece",
   "shared-documents": "sdilene-dokumenty",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executory",
   "executor-setup": "nastaveni-executoru",
+  "local-models": "lokalni-modely",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "podminky",
   "privacy": "soukromi",
-  "development": "development"
+  "development": "development",
+  "local-ai": "vlastni-ai"
 }

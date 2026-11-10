@@ -5,6 +5,7 @@
   "customer-channels": "顧客-チャネル",
   "newsletters": "ニュースレター",
   "outreach": "アウトリーチ",
+  "sales-agent": "営業エージェント",
   "employees": "社員",
   "browsers": "ブラウザ",
   "shared-documents": "共有ドキュメント",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "エグゼキューター",
   "executor-setup": "エグゼキューター-セットアップ",
+  "local-models": "ローカルモデル",
   "eu": "欧州",
   "contact": "問い合わせ",
   "terms": "利用規約",
   "privacy": "プライバシー",
-  "development": "development"
+  "development": "development",
+  "local-ai": "自分のai"
 }

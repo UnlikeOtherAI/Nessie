@@ -5,6 +5,7 @@
   "customer-channels": "kliendikanalid",
   "newsletters": "uudiskirjad",
   "outreach": "valjaminevad-sonumid",
+  "sales-agent": "muugiagent",
   "employees": "tootajad",
   "browsers": "brauserid",
   "shared-documents": "jagatud-dokumendid",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "kaug-executorid",
   "executor-setup": "executor-paigaldus",
+  "local-models": "kohalikud-mudelid",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "tingimused",
   "privacy": "privaatsus",
-  "development": "development"
+  "development": "development",
+  "local-ai": "oma-tehisintellekt"
 }

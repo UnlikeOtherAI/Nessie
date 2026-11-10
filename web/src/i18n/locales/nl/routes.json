@@ -5,6 +5,7 @@
   "customer-channels": "klantkanalen",
   "newsletters": "nieuwsbrieven",
   "outreach": "uitgaande-berichten",
+  "sales-agent": "verkoopagent",
   "employees": "medewerkers",
   "browsers": "browsers",
   "shared-documents": "gedeelde-documenten",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executors",
   "executor-setup": "executor-installatie",
+  "local-models": "lokale-modellen",
   "eu": "eu",
   "contact": "contact",
   "terms": "voorwaarden",
   "privacy": "privacy",
-  "development": "development"
+  "development": "development",
+  "local-ai": "eigen-ai"
 }
