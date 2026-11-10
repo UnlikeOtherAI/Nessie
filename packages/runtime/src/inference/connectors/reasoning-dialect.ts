@@ -1,4 +1,5 @@
 import type { ModelProviderName } from '../types.js'
+import { applyMistralDialect } from './mistral-dialect.js'
 
 /**
  * How a chat/completions endpoint is asked to think, and what it needs back.
@@ -18,6 +19,10 @@ import type { ModelProviderName } from '../types.js'
  * - **OpenAI and everything OpenAI-shaped** (OpenRouter, xAI, Z.ai…) take
  *   `reasoning_effort` alone, and OpenAI rejects a message carrying an
  *   unknown `reasoning_content` field.
+ * - **Mistral** (a Ledger service whose id's first segment is `mistral`) takes
+ *   `reasoning_effort` from a per-model subset, answers in thinking/text
+ *   content chunks and wants thinking replayed as a chunk
+ *   (`mistral-dialect.ts`).
  *
  * The dialect is resolved once per connector from the provider and the Ledger
  * service id — never from a caller, a stored record, or a model — and applied
@@ -29,9 +34,11 @@ import type { ModelProviderName } from '../types.js'
  * delegate, JSON extraction) runs in the provider's non-thinking mode, which
  * is also the only mode DashScope serves without a stream.
  */
-export type ReasoningDialect = 'openai' | 'deepseek' | 'dashscope'
+export type ReasoningDialect = 'openai' | 'deepseek' | 'dashscope' | 'mistral'
 
 const DASHSCOPE_SERVICE_ID = 'alibaba'
+// `mistral`, and a future regional `mistral-eu`, but not `mistralish`.
+const MISTRAL_SERVICE_ID = /^mistral(?:[-_.]|$)/
 
 export const resolveReasoningDialect = (input: {
   provider: ModelProviderName
@@ -40,6 +47,7 @@ export const resolveReasoningDialect = (input: {
   const serviceId = input.serviceId?.trim().toLowerCase()
   if (input.provider === 'deepseek' || serviceId === 'deepseek') return 'deepseek'
   if (serviceId === DASHSCOPE_SERVICE_ID) return 'dashscope'
+  if (serviceId !== undefined && MISTRAL_SERVICE_ID.test(serviceId)) return 'mistral'
   return 'openai'
 }
 
@@ -105,6 +113,9 @@ export const applyReasoningDialect = (
   body: Record<string, unknown>,
 ): Record<string, unknown> => {
   const visible = requestWantsVisibleReasoning(body)
+  // Mistral's off switch is the literal `none`, sent only to a model that
+  // documents it, so its effort is mapped before the generic strip below.
+  if (dialect === 'mistral') return applyMistralDialect(body, visible)
   // `none` is spelled by each dialect's own switch; the literal never travels,
   // because OpenAI's older reasoning models reject it as an effort value.
   const base = withoutEffortOff(body)
