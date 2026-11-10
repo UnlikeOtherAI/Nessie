@@ -1270,6 +1270,9 @@
     "check": "Datensatz prüfen",
     "stillUnknown": "Die angeforderte Änderung ist noch nicht sichtbar. Das Ergebnis ist weiterhin unbekannt. Sie können erneut prüfen; starten Sie keine weitere Aktion.",
     "readFailed": "Der Datensatz konnte nicht geprüft werden. Prüfen Sie Ihren Zugriff oder Ihre Verbindung und versuchen Sie es erneut.",
-    "storageFailed": "Der Wiederherstellungsstatus konnte in diesem Browser nicht gespeichert werden. Lassen Sie das Fenster geöffnet und versuchen Sie es erneut."
+    "storageFailed": "Der Wiederherstellungsstatus konnte in diesem Browser nicht gespeichert werden. Lassen Sie das Fenster geöffnet und versuchen Sie es erneut.",
+    "approvalBlocked": "Diese Änderung erfordert einen anderen berechtigten CRM-Administrator. Die Genehmigung kann auf dieser Seite nicht abgeschlossen werden; ihre Fortsetzungsdaten wurden nicht gespeichert. Bitten Sie einen berechtigten Administrator, den Datensatz separat zu prüfen. Datensatz prüfen liest nur den aktuellen Zustand.",
+    "approvalPending": "Die Änderung ist durch eine CRM-Genehmigung blockiert. Diese Seite kann die Genehmigung nicht fortsetzen.",
+    "approvalUnchanged": "Der Datensatz wurde nicht geändert. Diese Seite kann die CRM-Genehmigung weiterhin nicht fortsetzen."
   }
 }

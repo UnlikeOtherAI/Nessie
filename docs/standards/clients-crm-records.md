@@ -564,3 +564,23 @@ freezes further mutations and offers a fresh include-deleted read of the same
 record. Only the observed requested state resolves it. An unchanged, failed or
 denied read leaves the outcome unknown; it never resends the mutation. A
 browser storage failure prevents dispatch.
+
+
+### Human approval limit
+
+Native `confirm` continuations are supported and sealed as above. Native
+`approval` elicitation is **unsupported in the human record UI**: the existing
+provider boundary returns `approval_required` and discards its `requestState`.
+The browser retains only the truthful blocked result after reload. It cannot
+resume, approve or reject that upstream approval, and Check record only reads
+the actual record state. A matching observed deleted/active state is not proof
+that this approval was accepted. The UI directs the person to a different
+eligible CRM administrator for a separate review of the record.
+
+Canonical Nessie ApprovalRequest currently requires an agent or agent-access
+credential requester. Supporting ordinary human requesters and delivering their
+native approval to the eligible different administrator is a future canonical
+extension. Do not invent an agent requester, transfer a confirmation's authority,
+add local CRM authority or use a privilege fallback. An opaque sealed approval
+state could be retained as operation intent, but that alone would create no
+eligible recipient or approval doorway; this change does not add that contract.

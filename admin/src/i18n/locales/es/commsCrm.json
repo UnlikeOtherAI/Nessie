@@ -1270,6 +1270,9 @@
     "check": "Comprobar registro",
     "stillUnknown": "El cambio solicitado aún no es visible. El resultado sigue siendo desconocido. Puede comprobarlo de nuevo; no inicie otra acción.",
     "readFailed": "No se pudo comprobar el registro. Revise su acceso o conexión e inténtelo de nuevo.",
-    "storageFailed": "No se pudo guardar el estado de recuperación en este navegador. Mantenga esta ventana abierta e inténtelo de nuevo."
+    "storageFailed": "No se pudo guardar el estado de recuperación en este navegador. Mantenga esta ventana abierta e inténtelo de nuevo.",
+    "approvalBlocked": "Este cambio requiere otro administrador del CRM con los permisos necesarios. La aprobación no puede completarse desde esta página y no se conservó la información para continuarla. Pida a un administrador autorizado que revise el registro por separado. Comprobar registro solo lee su estado actual.",
+    "approvalPending": "El cambio está bloqueado por una aprobación del CRM. Esta página no puede reanudarla.",
+    "approvalUnchanged": "El registro no ha cambiado. Esta página sigue sin poder reanudar la aprobación del CRM."
   }
 }
