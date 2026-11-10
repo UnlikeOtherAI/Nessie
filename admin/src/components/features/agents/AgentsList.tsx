@@ -5,8 +5,6 @@ import { useEffect, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import { useAgentList } from '../../../facades/agents/hooks'
-import { useDeleteAgent } from '../../../facades/agents/mutations'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -14,7 +12,7 @@ import { useTabParam } from '../../../navigation/useTabParam'
 import { TabBar } from '../../primitives/TabBar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { AgentDeleteDialog } from './AgentDeleteDialog'
 import { AgentsTable } from './AgentsTable'
 import { AgentsHomeTabs } from './AgentsHomeTabs'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
@@ -22,7 +20,6 @@ import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
-  const { t: commonT } = useTranslation('common')
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -43,8 +40,6 @@ export const AgentsList = () => {
   // the control only for an agent they may edit; this owns the confirmation and
   // the failure message.
   const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const deleteAgent = useDeleteAgent()
 
   useEffect(() => {
     saveAgentsListState({ activeTab, pageByTab: initialState.pageByTab, pageSize: list.pageSize })
@@ -93,7 +88,6 @@ export const AgentsList = () => {
             emptyMessage={tabCopy(scope).empty}
             isLoading={isPending}
             onDelete={(agent) => {
-              setDeleteError(null)
               setPendingDelete(agent)
             }}
             onOpen={(agentId) => void navigate(`/admin/agents/${agentId}?tab=settings`)}
@@ -102,47 +96,8 @@ export const AgentsList = () => {
         </div>
       </div>
 
-      <ConfirmDialog
-        cancelLabel={commonT('cancel')}
-        body={
-          <div className="grid gap-2">
-            <p>
-              {pendingDelete
-                ? t('list.deleteBody', { name: pendingDelete.name })
-                : ''}
-            </p>
-            {deleteError ? (
-              <p className="text-[color:var(--danger-text)]" role="alert">{deleteError}</p>
-            ) : null}
-          </div>
-        }
-        confirmLabel={t('list.deleteAgent')}
-        destructive
-        onCancel={() => {
-          setPendingDelete(null)
-          setDeleteError(null)
-        }}
-        onConfirm={() => {
-          if (!pendingDelete) return
-          void (async () => {
-            try {
-              await deleteAgent.mutateAsync(pendingDelete.id)
-              setPendingDelete(null)
-            } catch (error) {
-              // The server is the authority; its refusal belongs on the dialog
-              // rather than in a rejected promise nobody sees.
-              setDeleteError(
-                formErrorMessage(error, t('list.deleteFailed')),
-              )
-            }
-          })()
-        }}
-        open={pendingDelete !== null}
-        pending={deleteAgent.isPending}
-        title={pendingDelete
-          ? t('list.deleteTitleNamed', { name: pendingDelete.name })
-          : t('list.deleteTitle')}
-      />
+      <AgentDeleteDialog key={pendingDelete?.id ?? 'none'} agent={pendingDelete}
+        onClose={() => setPendingDelete(null)} />
 
       {/* Always visible: an empty or single-page scope keeps its size control,
           and the table above it does not grow and shrink as pages change. */}

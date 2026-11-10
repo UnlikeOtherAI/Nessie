@@ -77,6 +77,10 @@ in [GitHub board sources](../testing/github-board-sources.md#repository-issue-wo
 
 ## Verification
 
+The `test:checklists` Turbo gate on `@nessie/team-admin` also covers board
+placement. Its concurrent default-switch case observes the PostgreSQL lock
+queue before starting each writer, with no fixed-delay ordering assumption.
+
 The board-lifecycle database suite covers destructive confirmation,
 complete-pool deletion, stale imports, archive immutability, explicit
 destinations, future source imports, and invalid/last-board refusals.

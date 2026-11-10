@@ -190,7 +190,7 @@
     "aiModels": "Modelos de IA",
     "connectedAccounts": "Cuentas conectadas",
     "deleteAgent": "Eliminar agente",
-    "deleteBody": "{{name}} dejará de funcionar: se eliminará de todos los canales en los que se colocó, se eliminarán sus programaciones y se cancelará cualquier ejecución que tenga en ejecución. Su trabajo pasado queda en el expediente.",
+    "deleteBody": "También se eliminarán sus carpetas de documentos.",
     "deleteFailed": "No se pudo eliminar este agente.",
     "deleteThisAgent": "Eliminar este agente",
     "deleteTitle": "¿Eliminar {{name}}?",

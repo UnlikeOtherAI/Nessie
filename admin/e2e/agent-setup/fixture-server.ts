@@ -1,3 +1,4 @@
+import { deletionRead } from './deletion-fixture'
 import type { ApiClient } from '@nessie/client-core'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { z } from 'zod'
@@ -65,6 +66,7 @@ const state = {
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
   unanswered: [] as string[],
   writes: [] as Recorded[],
+  deleted: false,
 }
 Object.assign(window, { __agentSetupFixture: state })
 
@@ -85,7 +87,10 @@ const me = () => ({
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
+  const deletion = deletionRead(url.pathname, params.get('zip'))
+  if (deletion !== undefined) return deletion
   switch (url.pathname) {
+    case '/api/agents/retired-identities': return state.deleted || params.get('retired') === '1' ? [AGENT_ID] : []
     case '/api/agents/models':
       if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
@@ -125,6 +130,7 @@ const get = async (path: string): Promise<unknown> => {
     case `/api/agents/${AGENT_ID}/triggers`: return []
     case `/api/agents/${AGENT_ID}/availability`: return null
     case `/api/agents/${AGENT_ID}/store`: return null
+    case '/api/users': return []
     case '/api/channels': return []
     case '/api/projects': return []
     // The credit refusal's way to billing: this person manages it.
@@ -135,6 +141,7 @@ const get = async (path: string): Promise<unknown> => {
     }
     // The shell's own reads, which these screens do not draw from.
     case '/api/agents': {
+      if (state.deleted) return []
       if (params.get('scenario') !== 'list') return []
       const tab = url.searchParams.get('listTab') ?? 'shared'
       state.listReads.push(path)
@@ -206,7 +213,12 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
 }
 
 export const client = {
-  delete: async () => ({ ok: true }),
+  delete: async (path: string) => {
+    state.writes.push({ path, method: 'DELETE', body: null })
+    if (params.get('delete') === 'refused') throw new Error('The fixture refused deletion.')
+    state.deleted = true
+    return { ok: true }
+  },
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
   patch: write('PATCH'),

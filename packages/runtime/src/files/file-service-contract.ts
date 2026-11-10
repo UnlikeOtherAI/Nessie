@@ -132,6 +132,7 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & Mul
     attachmentId: string,
     organizationId: string,
   ): Promise<AttachmentDownload | null>
+  /** Object deletion failures reject; attachment keys and usage survive until the transaction commits. */
   delete(
     attachmentId: string,
     organizationId: string,

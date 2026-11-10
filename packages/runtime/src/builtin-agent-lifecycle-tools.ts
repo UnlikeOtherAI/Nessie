@@ -17,7 +17,7 @@ const LIFECYCLE_TOOL_INPUTS: Array<[string, string, string, string[]]> = [
   ['agent_trigger_list', 'List Agent Triggers', 'List an agent’s triggers, each a link whose last segment is its triggerId.', ['agentId']],
   ['agent_trigger_update', 'Update Agent Trigger', 'Update a trigger’s name, description, config, or running state.', ['triggerId']],
   ['agent_trigger_delete', 'Delete Agent Trigger', 'Delete a trigger that has no delivery history.', ['triggerId']],
-  ['agent_delete', 'Delete Agent', 'Soft-delete an agent and revoke every standing capability.', ['agentId']],
+  ['agent_delete', 'Delete Agent', 'Delete an agent and its folders; retain history as Retired Agent.', ['agentId']],
 ]
 
 export const LIFECYCLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] =

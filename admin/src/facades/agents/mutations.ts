@@ -12,6 +12,7 @@ import type { z } from 'zod'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
+import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -275,13 +276,15 @@ export const useDeleteAgent = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/agents/${agentId}`),
+    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/agents/${agentId}?deleteDocuments=true`),
     onSuccess: async () => {
       // Channels too, not only agents: the delete removed every binding, so a
       // cached channel record still lists the agent as a participant.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: agentKeys.all }),
         queryClient.invalidateQueries({ queryKey: channelKeys.all }),
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces }),
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation }),
       ])
     },
   })

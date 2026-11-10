@@ -190,7 +190,7 @@
     "aiModels": "KI-Modelle",
     "connectedAccounts": "Verbundene Konten",
     "deleteAgent": "Agent löschen",
-    "deleteBody": "{{name}} funktioniert nicht mehr: Es wird aus jedem Kanal entfernt, in dem es platziert wurde, seine Zeitpläne werden gelöscht und alle laufenden Ausführungen werden abgebrochen. Seine bisherigen Arbeiten bleiben im Protokoll.",
+    "deleteBody": "Auch seine Dokumentordner werden gelöscht.",
     "deleteFailed": "Dieser Agent konnte nicht gelöscht werden.",
     "deleteThisAgent": "Löschen Sie diesen Agenten",
     "deleteTitle": "{{name}} löschen?",
