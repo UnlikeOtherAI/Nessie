@@ -1005,6 +1005,7 @@
     "openComputer": "Otevřít počítač"
   },
   "sentry": {
+    "name": "Sentry",
     "source": "Zdroj webhooku",
     "generic": "Jiná služba",
     "mode": "Posílat do Nessie",

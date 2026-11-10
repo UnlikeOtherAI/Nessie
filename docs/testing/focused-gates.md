@@ -990,3 +990,11 @@ Local inference organisation enrolments: export an exclusive migrated `DATABASE_
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
+
+
+### UI copy
+
+Run `node scripts/report-raw-ui-strings.mjs --check` and
+`node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
+The CLI regression checks rejected raw copy and accepted translation keys through
+the real entry point, including Windows paths. Both checks are part of root lint.

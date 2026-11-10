@@ -32,7 +32,7 @@ export const WebhookTriggerFields = ({
         onChange={event => setForm(current => ({ ...current, webhook: {
           ...(current.webhook ?? getDefaultWebhookState()), source: event.target.value as 'generic' | 'sentry',
         } }))}>
-        <option value="generic">{t('sentry.generic')}</option><option value="sentry">Sentry</option>
+        <option value="generic">{t('sentry.generic')}</option><option value="sentry">{t('sentry.name')}</option>
       </select>
     </div> : null}
     {webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}

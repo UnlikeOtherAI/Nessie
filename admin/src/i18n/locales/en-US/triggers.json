@@ -1005,6 +1005,7 @@
     "openComputer": "Open computer"
   },
   "sentry": {
+    "name": "Sentry",
     "source": "Webhook source",
     "generic": "Other service",
     "mode": "Send to Nessie",

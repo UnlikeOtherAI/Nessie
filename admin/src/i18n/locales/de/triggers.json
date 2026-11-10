@@ -1005,6 +1005,7 @@
     "openComputer": "Computer öffnen"
   },
   "sentry": {
+    "name": "Sentry",
     "source": "Webhook-Quelle",
     "generic": "Anderer Dienst",
     "mode": "An Nessie senden",
