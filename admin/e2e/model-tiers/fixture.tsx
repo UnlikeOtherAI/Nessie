@@ -19,6 +19,7 @@ import { tierOptions } from '../../src/components/features/model-tiers/tier-opti
 import { TIER_PLAN_TABS, TierPlanScreen, type TierPlanTab } from '../../src/components/features/model-tiers/TierPlanScreen'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentModelOption } from '../../src/lib/api-client'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { offersOf, planSettings, residencySettings, SAVED_PLAN, type ResidencySeed } from '../models-home/fixture-data'
 import '../../src/styles.css'
 
@@ -106,6 +107,8 @@ const client = {
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// Signed in, so the page asks who may administer the organisation; nobody in particular.
+const session = { me: null, sessionState: 'authenticated', startupSettled: true, token: null } as AuthSessionContextValue
 
 const plan: AgentModelOption = {
   displayName: 'GPT-5 (ChatGPT Plus)',
@@ -221,11 +224,13 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
-      <MemoryRouter>
-        <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
-          <Scenario />
-        </main>
-      </MemoryRouter>
+      <AuthSessionContext.Provider value={session}>
+        <MemoryRouter>
+          <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
+            <Scenario />
+          </main>
+        </MemoryRouter>
+      </AuthSessionContext.Provider>
     </ApiClientProvider>
   </QueryClientProvider>,
 )

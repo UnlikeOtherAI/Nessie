@@ -130,7 +130,11 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                 />
               </div>
 
-              <div className="col-span-2 @xl:order-3 @xl:col-span-1">
+              <div className="col-span-2 flex items-center gap-2 @xl:order-3 @xl:col-span-1">
+                {/* Stacked, the column heading is gone, so the select says what it is. */}
+                <span aria-hidden="true" className="text-xs text-[color:var(--tx3)] @xl:hidden">
+                  {t('plan.columns.effort')}
+                </span>
                 <Select
                   aria-label={t('plan.effortFor', { name })}
                   disabled={draft.pair === null}
