@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Draai het waar je data hoort te staan.",
-        "text": "Host Nessie op infrastructuur naar keuze — gratis voor intern gebruik door je organisatie."
+        "text": "Zakelijke klanten kunnen het Nessie-platform hosten op de infrastructuur van hun organisatie. Installeer Nessie Computer om je eigen computer aan te sluiten."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Vraag een uitnodiging aan"
     },
     "selfHost": {
-      "title": "Liever zelf hosten?",
-      "text": "Draai Nessie voor intern gebruik door je organisatie, op infrastructuur naar keuze.",
-      "cta": "Hostinggids"
+      "title": "Hosting voor bedrijven",
+      "text": "Zakelijke klanten kunnen het Nessie-platform op hun eigen infrastructuur implementeren. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+      "cta": "Handleiding voor hosting door bedrijven"
     },
     "byo": {
       "title": "Neem je eigen AI-accounts mee",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Jouw keuze",
-        "label": "qua infrastructuur voor intern gebruik door je organisatie"
+        "label": "van de infrastructuur voor hosting door bedrijven"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "Made in de EU",
-        "detail": "Jouw infrastructuur, jouw data"
+        "detail": "Hosting van het Nessie-platform op je infrastructuur"
       }
     }
   },

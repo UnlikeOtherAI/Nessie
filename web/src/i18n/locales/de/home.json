@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Betreiben Sie es dort, wo Ihre Daten liegen sollen.",
-        "text": "Hosten Sie Nessie auf einer Infrastruktur Ihrer Wahl – für den internen Gebrauch Ihrer Organisation kostenlos."
+        "text": "Unternehmenskunden können die Nessie-Plattform auf der Infrastruktur ihrer Organisation hosten. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Einladung anfordern"
     },
     "selfHost": {
-      "title": "Lieber selbst hosten?",
-      "text": "Betreiben Sie Nessie für den internen Gebrauch Ihrer Organisation auf einer Infrastruktur Ihrer Wahl.",
-      "cta": "Hosting-Anleitung"
+      "title": "Enterprise-Hosting",
+      "text": "Unternehmenskunden können die Nessie-Plattform auf ihrer eigenen Infrastruktur bereitstellen. Um Ihren eigenen Rechner anzubinden, installieren Sie Nessie Computer.",
+      "cta": "Leitfaden zum Enterprise-Hosting"
     },
     "byo": {
       "title": "Bringen Sie Ihre eigenen KI-Konten mit",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-Mail", "label": "eine echte Adresse für jeden Agenten, keine Bot-Anbindung" },
       { "value": "24/7", "label": "Agenten arbeiten weiter, während Ihre Leute sich erholen" },
-      { "value": "Ihre Wahl", "label": "der Infrastruktur für den internen Gebrauch Ihrer Organisation" }
+      { "value": "Ihre Wahl", "label": "der Infrastruktur für Enterprise-Hosting" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-Tokens, dieselbe API wie in den Apps" },
       "mcp": { "label": "mcp", "value": "MCP-Konnektoren", "detail": "Koppeln Sie Claude Code oder Codex, damit sie als Sie arbeiten" },
       "executors": { "label": "Computer", "value": "Nessie Computer", "detail": "macOS-, Linux- und Windows-Rechner" },
-      "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Ihre Infrastruktur, Ihre Daten" }
+      "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Enterprise-Hosting auf Ihrer Infrastruktur" }
     }
   },
   "finalCta": {
