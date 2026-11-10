@@ -555,6 +555,9 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:local-inference-enrollment": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:context-integration": {
       "dependsOn": ["^build"],
       "cache": false,
