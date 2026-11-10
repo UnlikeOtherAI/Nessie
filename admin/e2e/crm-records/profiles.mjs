@@ -221,9 +221,9 @@ const walk = async (browser, provider, width) => {
       recordId: 'previous-turnover', displayName: '2024 reported turnover' }
     await page.goto(recordPath('business', business))
     await section(page, 'Relationships')
-    await page.getByRole('combobox', { name: 'Relationship', exact: true })
-      .selectOption(`${fixture.mapping.relations.current_turnover[0]}:from`)
-    await page.getByRole('button', { name: 'Choose a record', exact: true }).click()
+    await page.getByRole('button', { name: 'Relationship', exact: true }).click()
+    await page.locator(`[data-relationship-value="${fixture.mapping.relations.current_turnover[0]}:from"]`).click()
+    await page.getByRole('button', { name: 'Choose from Financial observations', exact: true }).click()
     await page.getByRole('button', { name: '2025 reported turnover', exact: true }).click()
     await page.getByText('Replace 2024 reported turnover with 2025 reported turnover.', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Select this turnover', exact: true }).click()

@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { JSDOM } from 'jsdom'
+
+import type { OutboxItem } from '../src/components/features/comms/outbox/outbox-model'
+import { OUTBOX_FOLDS_KEY } from '../src/components/features/comms/outbox/outbox-folds'
+import { initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
+
+/**
+ * A prepared message reads message first, then the agent's reasoning — why
+ * this recipient, what it found, the evidence — each folding on its own. A
+ * fold is the device's habit: it holds on the next message, and storage that
+ * cannot answer opens everything rather than breaking the reader.
+ */
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  pretendToBeVisual: true,
+  url: 'http://localhost:5455/comms/outbox',
+})
+const domGlobals = {
+  document: dom.window.document,
+  Element: dom.window.Element,
+  Event: dom.window.Event,
+  HTMLElement: dom.window.HTMLElement,
+  IS_REACT_ACT_ENVIRONMENT: true,
+  MouseEvent: dom.window.MouseEvent,
+  Node: dom.window.Node,
+  navigator: dom.window.navigator,
+  window: dom.window,
+}
+
+// Installed for as long as they are needed and then put back, as the suite
+// shares one process with files that rely on Node's own globals.
+const installDom = (storage: Storage | 'blocked' = dom.window.localStorage): (() => void) => {
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  const globals: Record<string, PropertyDescriptor> = Object.fromEntries(Object.entries(domGlobals)
+    .map(([key, value]) => [key, { configurable: true, value, writable: true }]))
+  globals.localStorage = storage === 'blocked'
+    ? { configurable: true, get: () => { throw new Error('SecurityError: storage is blocked') } }
+    : { configurable: true, value: storage, writable: true }
+  for (const [key, descriptor] of Object.entries(globals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, descriptor)
+  }
+  return () => {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+}
+
+// react-dom decides what the DOM supports when it is first evaluated.
+const restoreAfterImport = installDom()
+const React = await import('react')
+const { act, createElement: h } = React
+const { createRoot } = await import('react-dom/client')
+const { MemoryRouter } = await import('react-router-dom')
+const { OutboxReader } = await import('../src/components/features/comms/outbox/OutboxReader.js')
+;(globalThis as typeof globalThis & { React: typeof React }).React = React
+restoreAfterImport()
+
+const item = (id: string, name: string): OutboxItem => ({
+  agent: { id: '00000000-0000-4000-8000-0000000000a1', name: 'Rush Sales' },
+  agentMessage: { body: `Hi ${name}`, subject: 'A guest ale' }, canSend: true, channel: 'email',
+  endpointId: '00000000-0000-4000-8000-0000000000f1',
+  evidence: [{ detail: 'Docs', href: '/documents/notes', id: 'notes', kind: 'document', title: 'Research notes' }],
+  findings: [{ evidenceId: 'notes', text: 'Free house with a guest line.' }],
+  from: 'sales@rush.example', id, message: { body: `Hi ${name}`, subject: 'A guest ale' },
+  preparedAt: '2026-11-09T09:00:00.000Z', reason: 'Close to the brewery.',
+  recipient: { address: `${id}@pub.example`, business: `The ${name}`, name, role: 'Landlord', seed: id },
+  requestId: '00000000-0000-4000-8000-0000000000e1', requestTitle: 'Pubs', revision: 0, rewritten: false,
+  status: 'to_review',
+})
+const noop = () => undefined
+const actions = {
+  onChange: noop, onRestore: noop, onSchedule: async () => true, onSend: noop,
+  onSendBack: async () => true, onSkip: noop, onUnschedule: noop,
+}
+
+const mount = async (container: HTMLElement, open: OutboxItem) => {
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(h(MemoryRouter, null, h(OutboxReader, {
+      actions, item: open, key: open.id, now: Date.parse('2026-11-09T10:00:00.000Z'), othersWaiting: 0,
+    })))
+  })
+  return root
+}
+const fold = (container: HTMLElement, name: string) => {
+  const details = container.querySelector<HTMLDetailsElement>(`[data-testid="outbox-fold-${name}"]`)
+  assert.ok(details, `the ${name} fold is drawn`)
+  return details
+}
+const openFolds = (container: HTMLElement) =>
+  ['reason', 'findings', 'evidence'].filter((name) => fold(container, name).open)
+
+test('the message comes before the reasoning, addressed, with every part open', async (t) => {
+  t.after(installDom())
+  dom.window.localStorage.clear()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = await mount(container, item('crown', 'Sarah Mills'))
+  try {
+    const text = container.textContent ?? ''
+    const at = (needle: string) => {
+      const index = text.indexOf(needle)
+      assert.ok(index >= 0, `"${needle}" is on the page`)
+      return index
+    }
+    assert.ok(at('crown@pub.example') < at('Subject'), 'the recipient comes before the words')
+    assert.ok(at('sales@rush.example') < at('Subject'))
+    assert.ok(at('Subject') < at('Why this message'), 'the message comes before the reasoning')
+    assert.ok(at('Why Rush Sales chose them') < at('What it found'))
+    assert.ok(at('What it found') < at('Evidence (1)'))
+    assert.deepEqual(openFolds(container), ['reason', 'findings', 'evidence'])
+    // The fold is a native disclosure: its summary is the keyboard-reachable control.
+    assert.equal(fold(container, 'findings').querySelector('summary')?.textContent, 'What it found')
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+  }
+})
+
+test('a part folded on one message stays folded on the next and after a reload', async (t) => {
+  t.after(installDom())
+  dom.window.localStorage.clear()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  let root = await mount(container, item('crown', 'Sarah Mills'))
+  try {
+    const findings = fold(container, 'findings')
+    await act(async () => {
+      findings.open = false
+      findings.dispatchEvent(new dom.window.Event('toggle'))
+    })
+    assert.deepEqual(openFolds(container), ['reason', 'evidence'])
+    assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(OUTBOX_FOLDS_KEY) ?? 'null'), ['findings'])
+
+    await act(async () => root.unmount())
+    root = await mount(container, item('forge', 'Tom Hale'))
+    assert.match(container.textContent ?? '', /forge@pub\.example/u)
+    assert.deepEqual(openFolds(container), ['reason', 'evidence'], 'the next message keeps the fold')
+
+    const reopened = fold(container, 'findings')
+    await act(async () => {
+      reopened.open = true
+      reopened.dispatchEvent(new dom.window.Event('toggle'))
+    })
+    assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(OUTBOX_FOLDS_KEY) ?? 'null'), [])
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+  }
+})
+
+test('storage that refuses every call opens every part and still folds in place', async (t) => {
+  t.after(installDom('blocked'))
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = await mount(container, item('crown', 'Sarah Mills'))
+  try {
+    assert.deepEqual(openFolds(container), ['reason', 'findings', 'evidence'])
+    const evidence = fold(container, 'evidence')
+    await act(async () => {
+      evidence.open = false
+      evidence.dispatchEvent(new dom.window.Event('toggle'))
+    })
+    assert.deepEqual(openFolds(container), ['reason', 'findings'])
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+  }
+})

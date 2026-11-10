@@ -1,0 +1,24 @@
+{
+  "manifest": {
+    "blocks": [
+      {
+        "kind": "anchor",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Mira.\n\nSome other instructions with no known shape."
+          }
+        ]
+      },
+      {
+        "kind": "conversation",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ]
+      }
+    ]
+  }
+}

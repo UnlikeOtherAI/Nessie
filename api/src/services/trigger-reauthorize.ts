@@ -3,6 +3,8 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   captureScheduledLaunchOrigin,
+  rearmSentryWebhookDeliveries,
+  sentryTriggerResumeRefusal,
   getChannelIfMember,
   mapTriggerRecord,
   normalizeNextRunAt,
@@ -14,7 +16,7 @@ import {
   isJsonRecord,
   loadLedgerIdentitySettings,
 } from '@nessie/runtime'
-import type { AgentTriggerType, AuthorizedActionContext } from '@nessie/schemas'
+import { readSentryWebhookSettings, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 import type { AgentTriggerRecord } from '../contracts/triggers.js'
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
@@ -56,8 +58,9 @@ const failure = (
 ): ReauthorizeTriggerResult => ({ kind: 'error', code, message, status })
 
 export const reauthorizeAgentTrigger = async (
-  prisma: PrismaClient,
+  client: PrismaClient,
   input: {
+    transaction?: Prisma.TransactionClient
     actorContext: AuthorizedActionContext
     isOrganizationAdmin: boolean
     /**
@@ -70,9 +73,15 @@ export const reauthorizeAgentTrigger = async (
     triggerId: string
   },
 ): Promise<ReauthorizeTriggerResult> => {
+  const prisma = (input.transaction ?? client) as PrismaClient
+  const reauthorizeTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    input.transaction ? work(input.transaction) : client.$transaction(work)
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     select: {
+      agentId: true,
+      signingSecret: true,
+      targetThreadId: true,
       config: true,
       enabled: true,
       healthReason: true,
@@ -90,13 +99,14 @@ export const reauthorizeAgentTrigger = async (
   // A schedule carries a launch identity, and so does every Personal
   // Assistant trigger, whose fires act as its author whatever wakes them.
   const isScheduler = SCHEDULER_TRIGGER_TYPES.includes(trigger.type as AgentTriggerType)
+  const sentry = trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config) !== null
   const storedOrigin = extractTriggerLaunchOrigin(
     isJsonRecord(trigger.config) ? trigger.config : null,
   )
   if (!isScheduler && !storedOrigin) {
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
-      'Only scheduled, interval and Personal Assistant triggers carry a launch identity.',
+      'Only scheduled, interval, Sentry and Personal Assistant triggers carry a launch identity.',
       409,
     )
   }
@@ -172,6 +182,8 @@ export const reauthorizeAgentTrigger = async (
   const sameTeam =
     captured.launchOrigin.organizationId === storedOrigin.organizationId
     && captured.launchOrigin.teamId === storedOrigin.teamId
+  if (sentry && !sameTeam) return failure('TRIGGER_TEAM_CHANGED',
+    'A Sentry trigger must stay in its original organization and team.', 409)
   if (input.takeOver && !input.isOrganizationAdmin) {
     return failure(
       'TRIGGER_REAUTHORIZE_FORBIDDEN',
@@ -246,22 +258,32 @@ export const reauthorizeAgentTrigger = async (
     },
   }
 
+  if (sentry) {
+    const refusal = await sentryTriggerResumeRefusal(prisma, { ...trigger, config: nextConfig,
+      organizationId: captured.launchOrigin.organizationId, actorContext: input.actorContext })
+    if (refusal) return failure('TRIGGER_TARGET_UNREACHABLE', refusal, 409)
+  }
+
   // Conditional on the state we read, so a pause landing between the read and
   // this write wins rather than being silently overwritten by a repair that
   // started earlier.
-  const claimed = await prisma.agentTrigger.updateMany({
-    data: {
-      config: nextConfig as Prisma.InputJsonValue,
-      enabled: true,
-      healthDetail: null,
-      healthReason: null,
-      nextRunAt,
-      schedulerClaimedAt: null,
-      schedulerClaimId: null,
-      status: 'active',
-    },
-    where: { id: trigger.id, status: 'needs_reauthorization',
-      healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason },
+  const claimed = await reauthorizeTransaction(async tx => {
+    const claimed = await tx.agentTrigger.updateMany({
+      data: {
+        config: nextConfig as Prisma.InputJsonValue,
+        enabled: true,
+        healthDetail: null,
+        healthReason: null,
+        nextRunAt,
+        schedulerClaimedAt: null,
+        schedulerClaimId: null,
+        status: 'active',
+      },
+      where: { id: trigger.id, status: 'needs_reauthorization',
+        healthRevision: input.expectedHealthRevision ?? trigger.healthRevision, healthReason: trigger.healthReason },
+    })
+    if (claimed.count && sentry) await rearmSentryWebhookDeliveries(tx, trigger.id)
+    return claimed
   })
   if (claimed.count === 0) {
     return failure(

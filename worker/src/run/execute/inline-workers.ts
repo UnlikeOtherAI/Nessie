@@ -72,6 +72,7 @@ export const createInlineWorkerExecutor = (input: {
     builtins: definitions, mcpToolset: input.mcpToolset,
     executorDescriptors: input.executorToolset?.descriptors ?? [],
     selectedOperationIds: input.selectedOperationIds,
+    contextWindowTokens: input.contextWindowTokens,
   }
   const createWorkerContext = input.createWorkerContext
   const workerTools = (

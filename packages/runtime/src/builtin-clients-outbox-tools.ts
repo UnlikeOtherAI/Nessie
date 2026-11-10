@@ -29,9 +29,12 @@ const MESSAGE_PROPERTIES = {
   },
   subject: { description: 'Email only: the subject.', type: 'string' },
   body: { description: 'The message as it would be sent, written for this person.', type: 'string' },
-  reason: { description: 'Why this person, and why now, in your own words.', type: 'string' },
+  reason: { description: 'Why this person, and why now, in a sentence or two. The reviewer reads it above the '
+    + 'message: plain words, no IDs, version numbers or tool terms, and nothing about how the draft was made.',
+    type: 'string' },
   findings: {
-    description: 'The facts you relied on, each pointing at the evidence it came from.',
+    description: 'The facts you relied on, each pointing at the evidence it came from. The reviewer reads them: '
+      + 'state each fact plainly. The evidence entry carries the link, so leave IDs and version numbers out.',
     items: {
       properties: {
         text: { type: 'string' },
@@ -48,8 +51,10 @@ const MESSAGE_PROPERTIES = {
       properties: {
         id: { description: 'A short id the findings point at.', type: 'string' },
         kind: { enum: [...OUTBOX_EVIDENCE_KINDS], type: 'string' },
-        title: { type: 'string' },
-        detail: { description: 'Where it lives or what it shows, in a few words.', type: 'string' },
+        title: { description: 'The name a person knows it by, like the document title or "Venue website".',
+          type: 'string' },
+        detail: { description: 'Where it lives or what it shows, in a few words a person would use. '
+          + 'A row or page number helps; an internal ID does not.', type: 'string' },
         href: { description: 'A Nessie path (/documents/…, /dashboards/…) or an https address.', type: 'string' },
       },
       required: ['id', 'kind', 'title', 'href'],
@@ -73,10 +78,14 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'few words — and add to it in later calls with the `requestId` this returns; at most '
       + `${OUTBOX_LIMITS.itemsPerPrepare} messages a call and ${OUTBOX_LIMITS.itemsPerRequest} a request. `
       + '`findings` are the facts you relied on, each with the `evidenceId` of the `evidence` entry it came from; '
-      + 'evidence points at where a thing lives. An email needs `subject`; a text has none and at most '
+      + 'evidence points at where a thing lives. Findings, evidence and the recipient are saved as you give them '
+      + 'and cannot be changed afterwards, not even by a rewrite, so check each one against the source you read '
+      + '(the row, the page, the record) before you call this. Address a shared inbox to the business, not to a '
+      + 'named person, unless a source says that person reads it. An email needs `subject`; a text has none and at most '
       + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
       + 'the request already holds is not added twice. Returns the request id and what was added, left out as a '
-      + 'duplicate, or refused and why; tell the person the messages wait for them in the Outbox.',
+      + 'duplicate, or refused and why. The conversation gets a card saying the messages wait in the Outbox, '
+      + 'so do not announce that again.',
     id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
     label: 'Prepare Client Messages',
     parameters: {

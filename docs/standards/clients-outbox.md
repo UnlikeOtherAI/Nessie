@@ -236,9 +236,19 @@ seconds while an item is being sent. Every answer refreshes them all.
   one.
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
-  as the Inbox lays out, and one of them at a time on a phone. Edits are saved
-  a moment after typing stops, before every answer and when the page goes
-  away (`useOutboxDrafts`). A draft keeps the revision it started from: a
+  as the Inbox lays out, and one of them at a time on a phone.
+- **Reading order:** the open message reads top to bottom as the reviewer
+  decides. First the message, addressed (To, From, then the subject and body,
+  editable while it waits; `OutboxMessageEditor`). Then **Why this message**
+  (`OutboxReasoning`): why the agent chose this recipient, what it found and
+  the evidence, each a shared `Disclosure` that folds on its own and starts
+  open. A fold is a device habit, not an account setting: the folded parts are
+  one list under `nessie.comms.outboxFoldsClosed` (`outbox-folds.ts`, through
+  `lib/storage`), read when a message opens, so a part folded on one message
+  stays folded on the next and after a reload on that device. A missing,
+  damaged or blocked store opens every part.
+- **Saving:** edits are saved a moment after typing stops, before every
+  answer and when the page goes away (`useOutboxDrafts`). A draft keeps the revision it started from: a
   version somebody else saved meanwhile refuses the save, and the draft gives
   way to that version with a notice, never saved over it. A save that fails
   for any other reason stops the answer and keeps the draft.
@@ -260,8 +270,11 @@ seconds while an item is being sent. Every answer refreshes them all.
 - `pnpm --filter @nessie/admin test:e2e:outbox` serves the real page over a
   mocked API (`admin/e2e/outbox/`), local and headless only, never in CI. It
   pictures every list and state, the dialogs, the request card and the Inbox
-  doorway at 1280 and 390 px. It then edits and sends, schedules, and checks a
-  refused send.
+  doorway at 1280 and 390 px. It checks that the message sits above the
+  reasoning and that a folded part stays folded on the next message and after
+  a reload. It then edits and sends, schedules, and checks a refused send.
+  `pnpm --filter @nessie/admin test:ui:outbox` (local only) renders the reader
+  for the same order and folds, including storage that refuses every call.
 - `DATABASE_URL=<fresh migrated database> pnpm --filter @nessie/admin test:e2e:outbox-real`
   runs the real API with its embedded worker, the admin and a scripted model
   (the only double), local and headless only. An agent on the team's SMS

@@ -128,6 +128,27 @@ details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields are a
 are reachable from the Fields screen and non-person record details. Native custom objects use the same directory,
 form, authorization and field editor.
 
+Relationships uses a bounded, labelled picker. The closed field, menu row and
+confirmation use one canonical source → relationship → target sentence, with
+the current record named and the other endpoint using its catalog label. The URL retains the exact relation ID
+and direction; identical labels never collapse distinct definitions or self-link
+directions. Self-link paths mark which end is this record. Colliding labels
+also show cardinality and available field/inverse labels. If those still coincide, the screen states that the CRM has not
+distinguished them. A null endpoint permits a catalog record-type choice; an
+endpoint missing from the catalog stays visible with an explanation and no new
+record picker. Polymorphic selections and saved rows retain the human
+record-type label. Association-write denial hides mutation controls. The shared
+record picker requests the selected object type in the current team and filters
+returned rows by provider, team, object and authority. Choosing a record shows
+the exact link before the existing explicit action and continuation flow.
+The relationship variant shows one chosen record with Change, a type-specific
+search and Cancel below the results. Cancel preserves the previous choice and
+writes nothing. Changing a relationship or starting another choice dismisses
+only completed success feedback; pending/partial/confirmation outcomes retain
+their existing continuation rules. Unlink explicitly keeps the record. The
+record directory remains available on Details and through the original list
+doorway; Relationships does not repeat that unrelated navigation action.
+
 Profile roles map person, business, location, affiliation, address, financial
 observation and social profile to actual upstream object IDs. Mapping stores
 only references and presentation choices, never copied definitions or customer

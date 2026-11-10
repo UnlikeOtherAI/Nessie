@@ -35,8 +35,13 @@ export const createLoopTranscript = (input: AgenticLoopInput): ProviderMessage[]
   return messages
 }
 
-/** Close the call/result/image group before it can be checkpointed or evicted. */
-export const appendClosedToolExchange = (messages: ProviderMessage[], toolResults: ExecutedToolResult[]): void => {
+/**
+ * Close the call/result/image group before it can be checkpointed or evicted.
+ * `[Retained evidence: …]` goes on every run, because `context_view` reads it;
+ * the persisted tool_call id only where the worker-report contract cites it.
+ */
+export const appendClosedToolExchange = (messages: ProviderMessage[], toolResults: ExecutedToolResult[],
+  options: { toolCallReceipts: boolean }): void => {
   for (const tr of toolResults) {
       // Single truncation chokepoint: every tool result — builtin, MCP, and
       // `delegate` sub-agent output — is capped here before it enters context.
@@ -46,7 +51,7 @@ export const appendClosedToolExchange = (messages: ProviderMessage[], toolResult
       messages.push(coverProviderInputComponent({
         content: truncateToolResult(tr.output)
           + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : '')
-          + (tr.success && tr.toolCallRecordId
+          + (options.toolCallReceipts && tr.success && tr.toolCallRecordId
             ? `\n[Persisted successful tool_call id: ${tr.toolCallRecordId}]` : ''),
         role: 'tool',
         toolCallId: tr.toolCallId!,

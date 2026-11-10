@@ -8,6 +8,7 @@ it does not add a production entry point. See [the dialog contract](../standards
 
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
+- Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
@@ -442,6 +443,8 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
 - The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
+
+- How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
@@ -925,6 +928,14 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+The Relationships selector uses `test:crm-recovery` on `@nessie/admin` for
+catalog identity, self and polymorphic choices. Run
+`pnpm --filter @nessie/admin test:e2e:crm-relationships` locally and headless for
+the real Clients → Businesses → Relationships entry, typed selection, exact
+mutation/readback, keyboard, cancellation, CRM confirmation, denial and phone
+geometry. Its provider boundary is the existing CRM fixture, not a live
+provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
+
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
@@ -981,3 +992,11 @@ Local inference organisation enrolments: export an exclusive migrated `DATABASE_
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
+
+
+### UI copy
+
+Run `node scripts/report-raw-ui-strings.mjs --check` and
+`node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
+The CLI regression checks rejected raw copy and accepted translation keys through
+the real entry point, including Windows paths. Both checks are part of root lint.

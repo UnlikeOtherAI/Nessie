@@ -307,8 +307,8 @@ test('recall guidance covers missing index matches and lets self-contained reque
   assert.match(guidance, /memory_search calls together in one turn/u)
   assert.match(guidance, /limit 3 each/u)
   assert.match(guidance, /Skip recall when the request is self-contained/u)
-  assert.match(guidance, /unverified/u)
-  assert.match(guidance, /memory_read before applying/u)
+  assert.match(guidance, /shows only the opening of a saved procedure/u)
+  assert.match(guidance, /memory_read before applying it, and check that it fits this case/u)
   assert.doesNotMatch(guidance, /memory_save/u)
 })
 

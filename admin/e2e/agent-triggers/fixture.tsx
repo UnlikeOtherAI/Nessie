@@ -1,3 +1,4 @@
+import { sentryGet, SentryEditScenario } from './sentry-fixture'
 import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost, emailTriggerPut } from './email-received'
 import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
@@ -258,14 +259,15 @@ const get = async (path: string) => {
   if (internalEvent !== undefined) return internalEvent
   const comments = socialCommentGet(url)
   if (comments !== undefined) return comments
-  if (route === '/api/projects' && params.get('private') === '1') return [{ id: PROJECT, name: 'Dev' }]
+  if (scenario.startsWith('sentry') && sentryGet(url, EPIC) !== undefined) return sentryGet(url, EPIC)
+  if (route === '/api/projects' && (params.get('private') === '1' || scenario.startsWith('sentry'))) return [{ id: PROJECT, name: 'Dev' }]
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
   }
   if (route === '/api/channels') return channels
   if (route === `/api/projects/${PROJECT}/boards`) return [board]
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/types`) return { types: [typeOf(1, 'Bug', 'bug', '#ef4444')] }
+  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/types`) return { types: [typeOf(1, 'Bug', 'bug', '#ef4444'), typeOf(3, 'Epic', 'epic', '#8b5cf6', 'epic')] }
   if (route === `/api/projects/${PROJECT}/fields`) return []
   if (route === `/api/tasks/${EPIC.id}/work`) return epicWork
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
@@ -391,6 +393,7 @@ const WorkflowScenario = () => {
 const Scenario = () => {
   const [open, setOpen] = useState(true)
   if (scenario.startsWith('email-')) return <EmailReceivedScenario scenario={scenario} agents={agents} channels={channels} paChannel={paConversation} />
+  if (scenario === 'sentry-edit') return <SentryEditScenario agents={agents} channels={channels} />
   if (scenario === 'pa-edit') return <SavedScheduleEditScenario channel={paConversation} />
   if (scenario === 'log-memory' || scenario === 'log-dashboard') return <LogHistoryScenario
     kind={scenario === 'log-memory' ? 'memory' : 'dashboard'} />

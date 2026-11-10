@@ -101,11 +101,11 @@ const harness = (input: {
 }
 
 test('a capability worker is offered every schema of a group the main catalog cannot load', async () => {
-  const mcpToolset = toolset(30)
+  const mcpToolset = toolset(45)
   const main = createRunToolCatalog({ builtins: [], mcpToolset, executorDescriptors: [] })
   const load = main.execute({ action: 'load', capabilityId: 'connected-apps', groupId: GROUP })
   assert.equal(load.success, false)
-  assert.equal(JSON.parse(load.output).reason, 'schema_budget', 'the group is above the main 24 KB / 6k budget')
+  assert.equal(JSON.parse(load.output).reason, 'schema_budget', 'the group is above the main 64 KB / 16k budget')
 
   const run = harness({ mcpToolset, turns: [() => reply({ outputText: 'Three invoices found.' })] })
   const result = await run.execute(CAPABILITY_USE_TOOL_ID,
