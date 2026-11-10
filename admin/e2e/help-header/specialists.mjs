@@ -48,6 +48,7 @@ try {
         await shot('agent-designer')
       } else {
         assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
+        if (await rail.isVisible()) await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
         await pressHeaderAction(page, 'Assistant')
         await selected('Design Assistant')
         const specialist = rail.locator('[id$="-tab-page"]')
@@ -87,7 +88,7 @@ try {
         for (const extra of ['readonly=1', 'instructions=refused']) {
           await page.goto(agent(`scenario=settings&${extra}&at=${encodeURIComponent(`/admin/agents/${agentId}?tab=settings`)}`))
           await page.getByTestId('agent-tab-settings').waitFor()
-          await pressHeaderAction(page, 'Assistant')
+          if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
           await rail.waitFor()
           assert.equal(await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).count(), 0)
         }

@@ -66,7 +66,7 @@ export const BuilderLayout = ({
   // A phone opens on the phone's width: that is what its owner's readers see too.
   const [chosenWidth, setWidth] = useState<Width>('desktop')
   const width: Width = viewport.atLeast.md ? chosenWidth : 'phone'
-  const help = useHelpRail('newsletter-builder', initialDesignerOpen, false)
+  const help = useHelpRail('newsletter-builder', initialDesignerOpen, viewport.atLeast['2xl'])
   const sharedRail = useSiteAgentRail(useLocation().pathname)
   const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
   const panels = wide && (!(help.open || sharedRail.open) || viewport.atLeast['2xl'])
