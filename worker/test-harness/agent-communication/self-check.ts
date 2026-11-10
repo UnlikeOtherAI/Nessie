@@ -37,6 +37,8 @@ for (const scenario of SCENARIOS) {
   const calls = scenario.work.flatMap(step => step.calls).length
   const footers = prepared.messages.filter(m => m.role === 'tool' && content(m).includes('[Retained evidence: '))
   assert.equal(footers.length, calls, `${scenario.name}: every result carries the evidence footer`)
+  assert.ok(!prepared.messages.some(m => content(m).includes('[Persisted successful tool_call id: ')),
+    `${scenario.name}: an ordinary run's results carry no tool-call id footer`)
   if (scenario.expect.outcome === 'quiet') {
     assert.notEqual(content(prepared.messages.at(-1)), WRITE_REPLY_NUDGE)
     assert.ok(prepared.tools.length > 0 && !prepared.stream, `${scenario.name}: tools on offer, not streamed`)
