@@ -10,7 +10,7 @@
     "employees": { "navLabel": "Skaitmeniniai darbuotojai", "title": "Skaitmeniniai darbuotojai jūsų programinėje įrangoje", "summary": "Vienas kodo fragmentas įdiegia Nessie agentą į jūsų komandos jau naudojamą žiniatinklio programą arba administravimo skydelį." },
     "browsers": { "navLabel": "Agentai su naršyklėmis", "title": "Agentai, naršantys kaip ir visi kiti", "summary": "Vieną kartą prisijunkite prie paskyros, o agentai galės dirbti bet kurioje jūsų įmonės svetainėje – net jei nėra jos jungties." },
     "docs": { "navLabel": "Apžvalga", "title": "Nessie dokumentacija", "summary": "Kaip dirbti su Nessie ir jos agentais, ją nustatyti bei prijungti prie jau naudojamų įrankių." },
-    "installation": { "navLabel": "Diegimas", "title": "Nessie diegimas", "summary": "Paleiskite Nessie pasirinktoje infrastruktūroje – nuo vieno kompiuterio iki valdomo debesijos sprendimo." },
+    "installation": { "navLabel": "Priegloba įmonėms", "title": "Nessie platformos priegloba įmonių klientams", "summary": "Įdiekite Nessie platformą savo organizacijos infrastruktūroje įmonės reikmėms. Norėdami prijungti asmeninį ar komandos kompiuterį, įdiekite Nessie Computer." },
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP API, kurią naudoja visi Nessie klientai, ir prisijungimo prie jos būdai." },
     "connect": { "navLabel": "Prijunkite ChatGPT ir Claude", "title": "Prijunkite ChatGPT, Claude ir kitas DI programas", "summary": "Pridėkite Nessie prie ChatGPT, Claude, Claude Code ar bet kurio MCP kliento ir pasirinkite, ką jis gali daryti jūsų vardu." },
     "mcp": { "navLabel": "MCP", "title": "MCP ir prijungti įrankiai", "summary": "Prijunkite Nessie prie MCP serverių ir susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu." },
