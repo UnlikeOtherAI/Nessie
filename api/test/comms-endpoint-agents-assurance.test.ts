@@ -35,23 +35,33 @@ const fixture = async (t: TestContext) => {
     grantedByUserId: manager.id, role: 'manager' } })
   original.actor.actor.roles = ['admin']
   original.actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+  let resolverCalls = 0
+  const instanceResolver: typeof f.deps.assuranceResolver = async scope => {
+    resolverCalls++
+    return f.deps.assuranceResolver(scope)
+  }
   const app = metaApp()
   t.after(() => app.close())
   registerCustomerCommsEndpointAgentRoutes(app, {
     ...metaRouteDeps({ prisma: f.prisma, organizationId: f.org.id, teamId: f.team.id }, manager.id),
-    humanAuthority: f.deps.humanAuthority, uoaAssuranceResolver: f.deps.assuranceResolver,
+    humanAuthority: f.deps.humanAuthority, uoaAssuranceResolver: instanceResolver,
     requireActorContext: () => original.actor,
   })
+  const candidates = await app.inject({ method: 'GET', url: `/api/comms/endpoints/${f.endpoint.id}/agent-candidates` })
+  assert.equal(candidates.statusCode, 200, candidates.body)
+  assert.ok(candidates.json().data.agents.some((agent: { agentId: string }) => agent.agentId === f.agent.id),
+    'the supported channel candidate route must expose the shared agent before testing its save')
   const save = (agentId = f.agent.id) => app.inject(mutation('PUT',
     `/api/comms/endpoints/${f.endpoint.id}/agents/${agentId}`, { mode: 'on_request' }))
-  return { ...f, original, manager, mailbox, app, save }
+  return { ...f, original, manager, mailbox, app, save, resolverCalls: () => resolverCalls }
 }
 
 databaseTest('a shared email agent role saves with the instance original UOA assurance and survives a fresh read',
   async t => {
     const f = await fixture(t)
     const saved = await f.save()
-    assert.equal(saved.statusCode, 200, saved.body)
+    assert.equal(saved.statusCode, 200, `${saved.body}; instanceResolverCalls=${f.resolverCalls()}`)
+    assert.equal(f.resolverCalls(), 1, 'one original-assurance resolution prepares the under-lock receipt')
     assert.deepEqual(saved.json().data, { agentId: f.agent.id, mode: 'on_request' })
     const row = await f.prisma.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
       endpointId_agentId: { endpointId: f.endpoint.id, agentId: f.agent.id } } })
@@ -99,6 +109,12 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     const response = await f.save()
     assert.equal(response.statusCode, scenario === 'unavailable' || scenario === 'revoked' ? 503 : 404,
       response.body)
+    const unavailable = scenario === 'unavailable' || scenario === 'revoked'
+    assert.equal(response.json().error.code, unavailable ? 'AUTHORIZATION_UNAVAILABLE' : 'NOT_FOUND')
+    const early = ['other-agent-team', 'other-selected-team', 'non-manager'].includes(scenario)
+    assert.equal(f.resolverCalls(), early ? 0 : 1, 'the refusal must reach the intended admission seam')
+    if (!unavailable) assert.equal(response.json().error.message,
+      early ? 'Endpoint or agent not found' : 'Endpoint not found')
     assert.equal(await f.prisma.commsEndpointAgentAccess.count({ where: { endpointId: f.endpoint.id } }), 0)
     assert.equal(await f.prisma.agentBinding.count({ where: { agentId: f.agent.id,
       channel: { systemChannelType: 'client_channel' } } }), 0)
