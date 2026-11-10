@@ -54,6 +54,10 @@
           "label": "Développement logiciel",
           "summary": "Un agent CTO rédige les tickets et les réalise sur vos propres ordinateurs."
         },
+        "localAi": {
+          "label": "Vos propres modèles d’IA",
+          "summary": "Faites tourner vos agents sur votre propre abonnement IA ou sur des modèles que vous hébergez."
+        },
         "agents": {
           "label": "Agents IA",
           "summary": "Décrivez un agent dans une conversation ; gardez la main pendant qu’il travaille."
@@ -113,6 +117,7 @@
       "browsers": "Agents avec navigateurs",
       "sharedDocuments": "Documents partagés",
       "development": "Développement logiciel",
+      "localAi": "Vos propres modèles d’IA",
       "agents": "Agents IA",
       "projectManagement": "Gestion de projet",
       "industries": "Secteurs"

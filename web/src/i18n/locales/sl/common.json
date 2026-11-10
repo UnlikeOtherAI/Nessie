@@ -54,6 +54,10 @@
           "label": "Razvoj programske opreme",
           "summary": "Agent CTO napiše zahtevke in jih izdela na vaših lastnih računalnikih."
         },
+        "localAi": {
+          "label": "Lastni modeli UI",
+          "summary": "Poganjajte agente z lastno naročnino na UI ali z modeli, ki jih gostite sami."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Agenta opišite v pogovoru; ostanite na čelu, medtem ko dela."
@@ -113,6 +117,7 @@
       "browsers": "Agenti z brskalnikom",
       "sharedDocuments": "Skupni dokumenti",
       "development": "Razvoj programske opreme",
+      "localAi": "Lastni modeli UI",
       "agents": "AI agenti",
       "projectManagement": "Vodenje projektov",
       "industries": "Panoge"

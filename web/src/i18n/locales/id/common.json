@@ -54,6 +54,10 @@
           "label": "Pengembangan perangkat lunak",
           "summary": "Agen CTO menulis tiket dan mengerjakannya di komputer Anda sendiri."
         },
+        "localAi": {
+          "label": "Model AI milik sendiri",
+          "summary": "Jalankan agen dengan paket AI Anda sendiri atau dengan model yang Anda host sendiri."
+        },
         "agents": {
           "label": "Agen AI",
           "summary": "Jelaskan agen dalam percakapan; tetap pegang kendali selama ia bekerja."
@@ -113,6 +117,7 @@
       "browsers": "Agen dengan browser",
       "sharedDocuments": "Dokumen bersama",
       "development": "Pengembangan perangkat lunak",
+      "localAi": "Model AI milik sendiri",
       "agents": "Agen AI",
       "projectManagement": "Manajemen proyek",
       "industries": "Industri"
