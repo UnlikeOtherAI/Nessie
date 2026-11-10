@@ -10,8 +10,8 @@
     "gap": "Nic dokładniejszego — konkretnej lokalizacji, miasta czy centrum danych — celowo tu nie podajemy, bo taka informacja zdezaktualizowałaby się niezauważenie."
   },
   "selfHosting": {
-    "title": "Samodzielny hosting oddaje wybór w twoje ręce",
-    "setting": "<strong>To, gdzie działa instancja hostowana samodzielnie, jest ustawieniem wdrożenia, a nie ustawieniem produktu.</strong> Wariant jednomaszynowy to stos Docker Compose, który uruchamiasz na wybranej maszynie. W drzewie Terraform dla zarządzanej chmury region jest parametrem bez żadnej wartości domyślnej: niczego nie da się tam zgadnąć, więc niczego tam nie ustawiono domyślnie, a baza danych, bucket magazynu obiektów i usługi podążają za regionem, który wskażesz.",
+    "title": "Samodzielny hosting dla klientów korporacyjnych",
+    "setting": "Samodzielny hosting platformy Nessie jest przeznaczony dla klientów korporacyjnych wdrażających ją na infrastrukturze swojej organizacji. Aby połączyć własny komputer z Nessie, zainstaluj Nessie Computer. <strong>To, gdzie działa instancja hostowana samodzielnie, jest ustawieniem wdrożenia, a nie ustawieniem produktu.</strong> Wariant jednomaszynowy to stos Docker Compose, który uruchamiasz na wybranej maszynie. W drzewie Terraform dla zarządzanej chmury region jest parametrem bez żadnej wartości domyślnej: niczego nie da się tam zgadnąć, więc niczego tam nie ustawiono domyślnie, a baza danych, bucket magazynu obiektów i usługi podążają za regionem, który wskażesz.",
     "structure": "W tej samej kwestii liczą się jeszcze dwa szczegóły architektury. Kolejka i transport czasu rzeczywistego to w obu przypadkach PostgreSQL — na ścieżce nie ma Redisa ani brokera wiadomości, więc nie ma trzeciego systemu, który trzeba gdzieś umieścić. Magazyn obiektów jest zgodny z S3 i nie jest przywiązany do jednego dostawcy; we wdrożeniu referencyjnym działa MinIO w kontenerze w sieci prywatnej, bez własnego wejścia z zewnątrz. Elementy, które muszą gdzieś działać — baza danych, magazyn obiektów i dwie usługi Node — działają tam, gdzie je postawisz. Jak to uruchomić, opisuje <installation>strona instalacji</installation>."
   },
   "holds": {
