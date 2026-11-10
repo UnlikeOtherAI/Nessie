@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "문서",
+    "sections": {
+      "guides": "Nessie 사용하기",
+      "setup": "설정 및 연결"
+    },
+    "search": {
+      "label": "문서 검색",
+      "placeholder": "문서 검색",
+      "noResults": "“{{query}}”에 일치하는 문서가 없습니다."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "영업 부서",
+      "title": "에이전트가 실무를 맡는 영업 부서",
+      "summary": "에이전트가 잠재 고객 목록 작성부터 첫 연락과 후속 연락까지 맡습니다. 영업 담당자는 관심을 보인 고객과 대화합니다."
+    },
+    "crm": {
+      "navLabel": "CRM과 고객 채널",
+      "title": "에이전트와 공유하는 CRM과 모든 고객 채널",
+      "summary": "사람과 에이전트가 함께 쓰는 하나의 CRM에 웹사이트 채팅, 문자 메시지, Facebook, Instagram, 공유 메일함, 뉴스레터와 소셜 미디어를 모읍니다."
+    },
+    "employees": {
+      "navLabel": "디지털 직원",
+      "title": "기존 소프트웨어 안에서 일하는 디지털 직원",
+      "summary": "스니펫 하나로 팀이 이미 사용하는 웹 애플리케이션이나 관리 화면에 Nessie 에이전트를 추가합니다."
+    },
+    "browsers": {
+      "navLabel": "브라우저를 사용하는 에이전트",
+      "title": "사람처럼 브라우저를 사용하는 에이전트",
+      "summary": "계정에 한 번 로그인하면 커넥터가 있든 없든 업무에 사용하는 모든 웹사이트에서 에이전트가 일합니다."
+    },
+    "docs": {
+      "navLabel": "개요",
+      "title": "Nessie 문서",
+      "summary": "Nessie와 에이전트 사용법, 설정 방법, 기존 도구와 연결하는 방법을 알아보세요."
+    },
+    "installation": {
+      "navLabel": "설치",
+      "title": "Nessie 설치",
+      "summary": "단일 컴퓨터부터 관리형 클라우드까지 원하는 인프라에서 Nessie를 실행합니다."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "모든 Nessie 클라이언트의 기반이 되는 HTTP API와 인증 방법을 알아보세요."
+    },
+    "connect": {
+      "navLabel": "ChatGPT와 Claude 연결",
+      "title": "ChatGPT, Claude 및 다른 AI 앱 연결",
+      "summary": "ChatGPT, Claude, Claude Code 또는 MCP 클라이언트에 Nessie를 추가하고 사용자를 대신해 수행할 수 있는 작업을 선택합니다."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP와 연결된 도구",
+      "summary": "Nessie를 MCP 서버에 연결하고 외부 에이전트를 페어링해 사용자를 대신하여 Nessie에서 작업하게 합니다."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Linux, macOS 또는 Windows의 실제 컴퓨터를 에이전트의 작업 환경으로 제공합니다."
+    },
+    "executorSetup": {
+      "navLabel": "Nessie Computer 설치",
+      "title": "Nessie Computer 설정",
+      "summary": "Nessie 에이전트와 함께 작동하는 컴퓨터를 설치하고 페어링하고 관리합니다."
+    },
+    "browsersGuide": {
+      "navLabel": "브라우저",
+      "title": "에이전트의 브라우저에서 함께 작업",
+      "summary": "대화에서 에이전트의 브라우저를 지켜보고 별도 창으로 열어 두거나 필요할 때 직접 제어합니다."
+    },
+    "docsClients": {
+      "navLabel": "고객 받은 편지함",
+      "title": "고객 받은 편지함에서 고객에게 답변",
+      "summary": "모든 채널의 고객 대화에 에이전트와 함께 답변하고 담당자를 지정하고 해결합니다."
+    },
+    "docsCrm": {
+      "navLabel": "연락처와 CRM",
+      "title": "연락처와 CRM",
+      "summary": "연락처를 추가하고 가져오고 목록을 관리하며 고객과 기업의 기록을 다룹니다."
+    },
+    "docsChannels": {
+      "navLabel": "고객 채널",
+      "title": "고객 채널 연결",
+      "summary": "웹사이트 채팅, Facebook, Instagram, 공유 이메일과 문자 메시지를 고객 받은 편지함에 모으고 답변할 담당자를 선택합니다."
+    },
+    "docsNewsletters": {
+      "navLabel": "뉴스레터와 양식",
+      "title": "뉴스레터, 가입 양식과 문의 양식",
+      "summary": "연락처 목록에 보낼 뉴스레터를 만들고 발송 결과를 확인하며 웹사이트에서 가입과 메시지를 받습니다."
+    },
+    "docsOutreach": {
+      "navLabel": "아웃리치와 보낸 편지함",
+      "title": "아웃리치와 보낸 편지함",
+      "summary": "목록 전체에 문자나 이메일을 보내고 에이전트가 준비한 메시지를 발송 전에 확인합니다."
+    },
+    "projectManagement": {
+      "navLabel": "프로젝트 관리",
+      "title": "에이전트와 보드에서 함께하는 프로젝트 관리",
+      "summary": "사람과 에이전트가 나란히 일하는 보드와 티켓에서 모든 작업을 확인하고 규칙을 쉬운 말로 설정합니다."
+    },
+    "projectsGuide": {
+      "navLabel": "프로젝트",
+      "title": "프로젝트",
+      "summary": "프로젝트를 만들고 볼 수 있는 사람을 선택하며 작업, 문서와 대화를 한곳에 모읍니다."
+    },
+    "boardsGuide": {
+      "navLabel": "보드와 티켓",
+      "title": "보드와 티켓",
+      "summary": "프로젝트 작업을 보드, 열과 티켓으로 정리하고 사람이나 에이전트에게 티켓을 맡깁니다."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "연결된 소스",
+      "title": "GitHub, Jira, Linear 또는 Trello 연결",
+      "summary": "GitHub, Jira, Linear 또는 Trello의 작업을 프로젝트 보드로 가져오고 Nessie의 변경을 허용할지 선택합니다."
+    },
+    "dashboardsGuide": {
+      "navLabel": "대시보드",
+      "title": "대시보드",
+      "summary": "보고 싶은 내용을 설명해 프로젝트의 연결된 서비스와 티켓에서 실시간 수치를 표시합니다."
+    },
+    "agents": {
+      "navLabel": "AI 에이전트",
+      "title": "동료처럼 일하고 사용자에게 보고하는 에이전트",
+      "summary": "대화로 에이전트를 설명하고 필요한 권한만 부여하며 작업 중에도 제어권을 유지합니다."
+    },
+    "agentsGuide": {
+      "navLabel": "에이전트",
+      "title": "에이전트",
+      "summary": "에이전트를 만들고 할 일을 알려주며 사용할 수 있는 것과 함께 일할 사람을 선택합니다."
+    },
+    "agentConversations": {
+      "navLabel": "에이전트와 작업하기",
+      "title": "에이전트와 작업하기",
+      "summary": "대화와 채널에서 에이전트와 이야기하고 작업을 지시하거나 중지하고 질문에 답합니다."
+    },
+    "agentAutomations": {
+      "navLabel": "트리거와 자동화",
+      "title": "트리거와 자동화",
+      "summary": "에이전트를 일정에 따라 실행하거나 이메일 도착, 티켓 이동 또는 문서 저장 시 실행합니다."
+    },
+    "documents": {
+      "navLabel": "문서",
+      "title": "문서",
+      "summary": "사람과 에이전트가 함께 문서와 파일을 정리하고 작성하고 공유하고 검토합니다."
+    },
+    "spreadsheets": {
+      "navLabel": "스프레드시트",
+      "title": "스프레드시트",
+      "summary": "사람과 에이전트가 동시에 작업하는 스프레드시트를 만들고 가져오고 편집하고 내보냅니다."
+    },
+    "folderSync": {
+      "navLabel": "컴퓨터에 문서 동기화",
+      "title": "컴퓨터에 문서 동기화",
+      "summary": "팀 문서의 복사본을 내 컴퓨터의 폴더에 보관하고 양방향으로 동기화합니다."
+    },
+    "sharedDocuments": {
+      "navLabel": "공유 문서",
+      "title": "에이전트가 함께 작업할 수 있는 공유 문서",
+      "summary": "팀의 문서, 스프레드시트와 파일을 한곳에 모아 같은 접근 규칙에 따라 에이전트와 함께 읽고 작성합니다."
+    },
+    "development": {
+      "navLabel": "소프트웨어 개발",
+      "title": "CTO 에이전트와 내 컴퓨터를 이용한 소프트웨어 개발",
+      "summary": "에이전트가 티켓을 작성하고 Claude Code 또는 Codex로 내 컴퓨터에서 구현하며 사용자는 Dev에서 모든 코딩 세션에 응답합니다."
+    },
+    "developmentGuide": {
+      "navLabel": "개발",
+      "title": "개발",
+      "summary": "CTO 에이전트를 설정하고 티켓을 컴퓨터로 보내며 Dev에서 코딩 세션을 지켜보고 응답합니다."
+    },
+    "localAi": {
+      "navLabel": "나만의 AI 모델",
+      "title": "보유한 AI로 에이전트 실행",
+      "summary": "소유한 에이전트에 자신의 Codex 또는 Claude Code 요금제나 직접 보유한 하드웨어에서 실행되는 모델을 사용합니다."
+    },
+    "salesAgentGuide": {
+      "navLabel": "영업 조사 에이전트",
+      "title": "영업 조사 에이전트 설정",
+      "summary": "에이전트에 기업 목록을 주고 각 기업을 조사해 결과를 CRM에 저장하게 한 뒤 준비한 메시지를 발송 전에 확인합니다."
+    },
+    "localModelsGuide": {
+      "navLabel": "내 컴퓨터의 AI 모델",
+      "title": "내 컴퓨터의 AI 모델",
+      "summary": "자신의 Codex 또는 Claude Code 요금제나 Ollama 또는 다른 OpenAI 호환 서버에서 호스팅하는 모델로 에이전트를 실행합니다."
+    }
+  }
+}
