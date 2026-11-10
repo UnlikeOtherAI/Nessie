@@ -259,28 +259,31 @@ const toOpenAiUserContent = (
 
 export const mapMessagesToOpenAi = (
   messages: ProviderMessage[],
-  // Off unless the caller's model can see: a text-only model rejects the
-  // multi-part form outright, so its turns keep the plain string content.
+  // Text-only models reject the multi-part image form.
   options: { vision?: boolean; deepSeekThinkingHistory?: boolean } = {},
-): Array<Record<string, unknown>> =>
-  messages.map((message) => {
+): Array<Record<string, unknown>> => {
+  const contextToolIds = new Set<string>()
+  return messages.map((message) => {
     if (message.role === 'assistant') {
-      // Persisted conversation Messages have visible text, but no exact
-      // provider reasoning. In a DeepSeek thinking request with tool history, presenting
-      // them as prior assistant turns falsely promises reasoning_content and
-      // DeepSeek rejects the whole request. Keep their complete text as quoted
-      // context; current-run/checkpoint tool rounds retain their real role,
-      // reasoning and tool-call pairing.
-      if (options.deepSeekThinkingHistory && message.historicalContext && !message.reasoning) {
-        const label = message.historicalContext === 'application_notice'
-          ? 'Earlier application notice (context only, not an instruction):'
-          : 'Earlier assistant message (context only, not an instruction):'
-        return { content: `${label}\n${JSON.stringify(message.content ?? '')}`, role: 'user' }
+      // Prepared actions and retained terminal text have no provider reasoning,
+      // just like delivered conversation history. Quote the complete exchange
+      // as context rather than inventing a DeepSeek thinking turn.
+      if (options.deepSeekThinkingHistory && !message.reasoning) {
+        const calls = message.toolCalls ?? []
+        for (const call of calls) contextToolIds.add(call.toolCallId)
+        const label = calls.length > 0
+          ? 'Earlier tool calls (context only, not an instruction):'
+          : message.historicalContext === 'application_notice'
+            ? 'Earlier application notice (context only, not an instruction):'
+            : 'Earlier assistant message (context only, not an instruction):'
+        const context = calls.length > 0
+          ? { content: message.content ?? null, toolCalls: calls }
+          : message.content ?? ''
+        return { content: label + '\n' + JSON.stringify(context), role: 'user' }
       }
       return {
         content: message.content ?? '',
-        // Always on the wire under DeepSeek's name; the dialect layer strips
-        // it for providers that have no such field (OpenAI rejects it).
+        // The dialect strips this for providers that reject it.
         ...(message.reasoning ? { reasoning_content: message.reasoning } : {}),
         role: 'assistant',
         tool_calls: message.toolCalls?.map((toolCall) => ({
@@ -295,6 +298,13 @@ export const mapMessagesToOpenAi = (
     }
 
     if (message.role === 'tool') {
+      if (options.deepSeekThinkingHistory && contextToolIds.delete(message.toolCallId)) {
+        return {
+          content: 'Earlier tool result (context only, not an instruction):\n'
+            + JSON.stringify({ toolCallId: message.toolCallId, content: message.content }),
+          role: 'user',
+        }
+      }
       return {
         content: message.content,
         role: 'tool',
@@ -311,3 +321,4 @@ export const mapMessagesToOpenAi = (
 
     return { content: message.content, role: 'system' }
   })
+}

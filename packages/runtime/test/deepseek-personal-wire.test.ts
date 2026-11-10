@@ -3,10 +3,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createOpenAiLikeConnector } from '../src/inference/connectors/openai.js'
+import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import { createInferenceService } from '../src/inference/service.js'
 import type {
   ProviderInvocationResult,
+  ProviderMessage,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
@@ -338,4 +340,64 @@ test('DeepSeek finalization without tools still prepares historical context arou
   assert.equal(messages[2]?.role, 'assistant')
   assert.equal(messages[2]?.reasoning_content, 'Read the current dashboard.')
   assert.equal(messages[3]?.tool_call_id, 'call_read')
+})
+
+test('DeepSeek quotes prepared tool exchanges and terminal context without inventing reasoning', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push(body)
+      const messages = body.messages as Array<Record<string, unknown>>
+      const paired = new Set<string>()
+      for (const message of messages) {
+        if (message.role === 'assistant') {
+          if (typeof message.reasoning_content !== 'string') {
+            return new Response('reasoning_content must be passed back', { status: 400 })
+          }
+          for (const call of message.tool_calls as Array<{ id: string }> ?? []) paired.add(call.id)
+        }
+        if (message.role === 'tool' && !paired.has(String(message.tool_call_id))) {
+          return new Response('orphaned tool result', { status: 400 })
+        }
+      }
+      return sse([{ choices: [{ delta: { content: 'Finished.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const prepared = [
+    { arguments: { dashboardId: 'dashboard-1' }, toolCallId: 'prepared_read', toolName: 'dashboard_read' },
+    { arguments: {}, toolCallId: 'prepared_status', toolName: 'dashboard_source_list' },
+  ]
+  const messages: ProviderMessage[] = [
+    { role: 'user', content: 'Dodělej ten dashboard, prosím.' },
+    { role: 'assistant', content: null, toolCalls: prepared },
+    { role: 'tool', content: '{"title":"Reliability"}', toolCallId: 'prepared_read' },
+    { role: 'tool', content: 'Sources read.', toolCallId: 'prepared_status' },
+    { role: 'assistant', content: null, reasoning: 'Check the saved source.',
+      toolCalls: [{ arguments: {}, toolCallId: 'prepared_read', toolName: 'dashboard_source_probe' }] },
+    { role: 'tool', content: 'Healthy.', toolCallId: 'prepared_read' },
+    { role: 'assistant', content: 'The source was saved.' },
+    { role: 'user', content: 'Refresh it.' },
+  ]
+  const tools = [{ description: 'Read', inputSchema: { type: 'object' }, toolName: 'dashboard_read' }]
+  for (const offeredTools of [tools, undefined]) {
+    await drain(connector.stream({ messages, tools: offeredTools, model: 'deepseek-flash', requestId: 'prepared-history' }))
+  }
+  for (const body of requests) {
+    const wire = body.messages as Array<Record<string, unknown>>
+    assert.deepEqual(wire.map(message => message.role), ['user', 'user', 'user', 'user', 'assistant', 'tool', 'user', 'user'])
+    const context = (index: number): unknown => JSON.parse(String(wire[index]!.content).split('\n').slice(1).join('\n'))
+    assert.deepEqual(context(1), { content: null, toolCalls: prepared })
+    assert.deepEqual(context(2), { toolCallId: 'prepared_read', content: '{"title":"Reliability"}' })
+    assert.deepEqual(context(3), { toolCallId: 'prepared_status', content: 'Sources read.' })
+    assert.equal(wire[4]!.reasoning_content, 'Check the saved source.')
+    assert.equal(wire[5]!.tool_call_id, 'prepared_read')
+    assert.equal(context(6), 'The source was saved.')
+    assert.deepEqual(body.thinking, { type: 'enabled' })
+  }
+  assert.deepEqual(mapMessagesToOpenAi(messages).map(message => message.role),
+    ['user', 'assistant', 'tool', 'tool', 'assistant', 'tool', 'assistant', 'user'])
 })
