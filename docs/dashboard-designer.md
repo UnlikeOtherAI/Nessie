@@ -98,7 +98,7 @@ where colour says something about state. The card adapts to the size the
 layout gives it: the number and the plot keep their room, and the caption, the
 freshness wording and a sparkline's own row give way first, so a small card is
 never a clipped one. The rules and tokens are in the
-[design system](standards/design-system.md#dashboard-widgets).
+[dashboard widgets standard](standards/dashboard-widgets.md).
 
 Table columns may set `linkTo` to a declared string column containing the
 row’s destination. Only absolute HTTP(S) URLs without embedded credentials

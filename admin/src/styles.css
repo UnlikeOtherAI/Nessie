@@ -1099,7 +1099,7 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
    series keeps its hue in every theme. These are identity colours only: a
    status still paints from the theme's own tones. The order is the
    colour-blind-safety mechanism, so it is fixed and never cycled
-   (docs/standards/design-system.md → "Dashboard widgets"). */
+   (docs/standards/dashboard-widgets.md). */
 :root {
   --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
   --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #6250d6; --chart-8: #e34948;

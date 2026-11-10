@@ -977,7 +977,9 @@ source navigation. See [dashboard link verification](dashboard-designer-e2e.md#t
 
 Run the local headless `@nessie/admin test:e2e:dashboard-visuals` journey when
 changing a widget renderer, the card frame, the grid or the chart tokens. See
-[dashboard visual verification](dashboard-designer-e2e.md#widget-visuals).
+[dashboard visual verification](dashboard-designer-e2e.md#widget-visuals). The pure
+format, palette and table-layout rules run in the `test:dashboard-links` Turbo
+task with the link boundary.
 
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
