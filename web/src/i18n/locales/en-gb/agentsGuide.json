@@ -5,7 +5,8 @@
     "items": [
       "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
-      "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it."
+      "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
+      "In a conversation with an agent, the <strong>Agent</strong> tab shows who it is and what it can use. <strong>Open agent</strong> there opens its page; <strong>Edit agent</strong> opens its settings, if you may change it."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
       "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Press <strong>Create agent</strong>. Its page opens, and it is ready to work."
+      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work."
     ],
     "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
     "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",
@@ -48,7 +49,7 @@
       "Under <strong>What it does</strong>, write its <strong>Instructions</strong>: what it is for and how it should go about it.",
       "Under <strong>Model</strong>, choose how capable it should be.",
       "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
-      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>."
+      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
     ],
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },

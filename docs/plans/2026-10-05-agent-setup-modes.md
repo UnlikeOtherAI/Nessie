@@ -238,7 +238,7 @@ message.
 
 | Screen | Element | Goes to |
 |---|---|---|
-| New agent (`/admin/agents/new`) | header tabs **Create · Advanced** (`?mode=create\|configure`) | Create is the landing tab unless the person's preference is Advanced; pressing Create agent opens the new agent's conversation as its **Preview** |
+| New agent (`/admin/agents/new`) | header tabs **Create · Advanced** (`?mode=create\|configure`) | Create is the landing tab unless the person's preference is Advanced; pressing Create agent opens the new agent's conversation |
 | An agent's page › Settings | the same groups as New agent's Advanced | — |
 | Advanced sidebar group | **Default model levels**, instance operator only | `/admin/advanced/model-levels` — home of the installation's ladder and estimates |
 | Admin › AI models, organisation scope | Simple model choices gains **Use the installation's defaults / Set this organisation's own** when the installation has a ladder | — |
@@ -285,14 +285,20 @@ title; no strip appears above the form. A failed save is a danger notice.
 explicit act: **Start over**, in the draft panel and at the foot of Advanced,
 shown once something has been typed or said. Creating the agent clears both.
 
-**Preview.** On create, `useAgentPreviewDoorway` opens the agent's one-to-one
-conversation with router state `agentPreview`, and `AgentPreviewBanner` — in
-`ChannelConversationSurface`, above the call banner — marks that visit: an
-accent-tinted strip with a dashed rule, "Preview · You are trying out {name}",
-**Edit agent** (the agent's page) and **Done** (clears the state). The
-conversation is the agent's real one; there is no server capability to run an
-unsaved draft. If the conversation cannot open, the agent's page replaces the
-flow as before. "Continue in chat" is not offered while creating.
+**After Create.** `NewAgentPage` opens the agent's one-to-one conversation
+through `useAgentDmDoorway`, in place of the flow (`replace`), so Back returns
+to where New agent was pressed. The conversation is the agent's real one and
+nothing marks the visit: there is no server capability to run an unsaved
+draft, so there is nothing to preview. The way back to the agent's setup is
+the conversation's **Agent** section (**Open agent**, and **Edit agent** for
+someone who may change it). If the conversation cannot open, the agent's page
+replaces the flow instead. "Continue in chat" is not offered while creating.
+
+A "Preview" strip stood over that first visit until 2026-11-10 — "You are
+trying out {name}. Nothing here changes how it is set up.", **Edit agent** and
+**Done**. It changed nothing: the sentence is true of every conversation, Done
+only dismissed the strip, and Edit agent repeated the Agent section's doorway.
+It was removed with its router state.
 
 ### The level cards (`CapabilityChoice`)
 
@@ -399,7 +405,7 @@ Verification cases 1–10 and photographs every screen.
 | Level cards, their options and estimate wording | `admin/src/components/features/agents/setup/CapabilityChoice.tsx`, `capability-options.ts`, `CapabilitySection.tsx` |
 | Web question as tool policy | `setup/web-access.ts`, `WebAccessSwitch.tsx`, `useAgentWebAccess.ts` (existing agent; uses `ordinaryToolOptions` from `facades/designer/tool-catalog.ts`, shared with the Access tab) |
 | First-message draft | `page/NewAgentFlow.tsx` `describe`; `facades/designer/hooks.ts` `send(message, { quickSetup, availableModels })` |
-| New agent | `page/NewAgentFlow.tsx`, `setup/AgentDraftSummary.tsx`, `setup/AgentPreviewBanner.tsx`, `designer/AgentCreationModeTabs.tsx`, `facades/channels/dm-navigation.ts` |
+| New agent | `page/NewAgentFlow.tsx`, `setup/AgentDraftSummary.tsx`, `designer/AgentCreationModeTabs.tsx`, `providers/useDirectConversationNavigation.ts` (`useAgentDmDoorway`) |
 | Settings tab | `page/AgentSettingsTab.tsx`, `page/AgentSaveBar.tsx`, `page/AgentLeaveGuard.tsx` |
 | Form | `page/useAgentConfigForm.ts`: `capabilityChoices`, `hasModelLadder`, `modelLadderSettled`, `referenceCredits`; the leading model prefers the ladder |
 | Preference | `facades/auth/hooks.ts` `useAgentSetupModeSetting` |
