@@ -341,7 +341,15 @@ does not start.
     remember.ninja's use prior,
     `1 + 0.05·min(1, ln(1+applied+passed)/ln 11) − 0.05·failed/(applied+passed+failed+1)`:
     at most ±5 %, so evidence breaks ties between memories that match alike
-    and never lifts one that does not match.
+    and never lifts one that does not match. Recency is the same kind of
+    prior: the fused score times `0.95 + 0.05 / (1 + days/100)`, counted from
+    the last recall or the filing date. Neighbouring ranks score about 1.6 %
+    apart, so it puts the newer of two near-equal matches first and moves a
+    memory by three places at most. It used to be added to the score instead,
+    which let any recent memory outrank the best match; the [recall benchmark](../testing/memory-recall-benchmark.md)
+    measured that and chose the 5 %. `searchThoughtCandidatesInScopes` orders
+    its rows by that score itself: it joins the ranked rows back to `thoughts`,
+    a join keeps no order, and recall keeps the first rows it is given.
   - **Reported to the memory service.** After the run, the worker reports the
     outcome of each applied learned memory as `use` with `kind: 'outcome'`,
     `outcome` `pass` or `fail`, `mode: 'production'` and the source as

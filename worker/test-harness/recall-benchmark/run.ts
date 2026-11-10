@@ -1,0 +1,123 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import pg from 'pg'
+
+import { buildCorpus, storeAt } from './corpus.js'
+import { EmbeddingCache, jinaSource, ollamaSource, type EmbeddingSource } from './embeddings.js'
+import { ThoughtsEngine } from './thoughts-engine.js'
+import type { BenchCorpus, BenchMemory, EngineResult, EngineRun } from './types.js'
+
+/**
+ * The memory recall benchmark: does the memory a run needs come back, and how
+ * much else comes with it, as the store grows
+ * (docs/testing/memory-recall-benchmark.md). Request-only, never CI.
+ *
+ *   export   write the labelled corpus for both engines
+ *   embed    embed every memory and question once, into a file beside it
+ *   thoughts run Nessie's thought search at each store size
+ *   report   score every engine run found and write the report
+ */
+
+const [command, ...rest] = process.argv.slice(2)
+const option = (name: string): string | null => {
+  const index = rest.indexOf(`--${name}`)
+  return index < 0 ? null : rest[index + 1] ?? ''
+}
+const required = (name: string): string => {
+  const value = option(name)
+  if (!value) throw new Error(`Pass --${name}.`)
+  return value
+}
+const out = resolve(required('out'))
+const sizes = (option('sizes') ?? '300,1000,3000,10000').split(',').map(Number).sort((a, b) => a - b)
+
+type EmbeddingManifest = { model: string; asymmetric: boolean; file: string }
+const manifestPath = resolve(out, 'embedding.json')
+const loadCorpus = (): BenchCorpus => JSON.parse(readFileSync(resolve(out, 'corpus.json'), 'utf8')) as BenchCorpus
+const loadCache = (source: EmbeddingSource | null = null): EmbeddingCache => {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as EmbeddingManifest
+  return new EmbeddingCache(resolve(out, manifest.file), manifest.asymmetric, source)
+}
+
+/** What the memory service embeds for a thought Nessie admitted: its descriptor and applicability. */
+export const rememberPassage = (memory: BenchMemory): string =>
+  `${memory.text.slice(0, 2000)}\n${memory.about ? `About ${memory.about}.` : 'When it is relevant.'}`
+
+const exportCorpus = (): void => {
+  mkdirSync(out, { recursive: true })
+  const corpus = buildCorpus(Number(option('filler') ?? 20_000))
+  writeFileSync(resolve(out, 'corpus.json'), JSON.stringify(corpus))
+  const near = corpus.filler.filter(memory => memory.near).length
+  console.log(`corpus: ${corpus.core.length} labelled memories, ${corpus.filler.length} filler (${near} look-alike), `
+    + `${corpus.queries.length} queries`)
+}
+
+const embed = async (): Promise<void> => {
+  const jinaKeyFile = option('jina-key-file')
+  const source = jinaKeyFile ? jinaSource(readFileSync(jinaKeyFile, 'utf8').trim())
+    : ollamaSource(required('ollama-url'), required('ollama-model'))
+  const manifest: EmbeddingManifest = { model: source.model, asymmetric: source.asymmetric,
+    file: `embeddings-${source.model.replace(/[^a-z0-9.-]+/giu, '_')}.jsonl` }
+  writeFileSync(manifestPath, JSON.stringify(manifest))
+  const cache = loadCache(source)
+  const corpus = loadCorpus()
+  const store = storeAt(corpus, sizes.at(-1)!)
+  const queries = corpus.queries.map(query => query.text)
+  const started = Date.now()
+  const progress = (label: string) => (done: number, total: number): void => {
+    if (done % 640 === 0 || done === total) {
+      console.log(`  ${label}: ${done}/${total} after ${Math.round((Date.now() - started) / 1000)}s`)
+    }
+  }
+  for (const engine of ['thoughts', 'remember'] as const) {
+    await cache.ensure(cache.tagFor(engine, 'query'), queries, 64, progress(`${engine} questions`))
+    await cache.ensure(cache.tagFor(engine, 'passage'),
+      store.map(memory => engine === 'thoughts' ? memory.text : rememberPassage(memory)), 64,
+      progress(`${engine} memories`))
+  }
+  console.log(`embedded with ${source.model} in ${Math.round((Date.now() - started) / 1000)}s`)
+}
+
+const thoughts = async (): Promise<void> => {
+  const databaseUrl = process.env['DATABASE_URL']
+  if (!databaseUrl) throw new Error('Export DATABASE_URL for a dedicated, migrated benchmark database.')
+  const corpus = loadCorpus()
+  const cache = loadCache()
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: 4 })
+  const engine = new ThoughtsEngine(pool, cache)
+  const olderVersions = corpus.core.filter(memory => memory.supersededBy !== null).map(memory => memory.id)
+  mkdirSync(resolve(out, 'runs'), { recursive: true })
+  await engine.open()
+  try {
+    let seeded = 0
+    for (const size of sizes) {
+      const store = storeAt(corpus, size)
+      // `--same-age` is the control for the ranking's recency term: every memory filed on one day.
+      await engine.seed(store.slice(seeded).map(memory => rest.includes('--same-age') ? { ...memory, ageDays: 30 } : memory))
+      seeded = store.length
+      for (const state of ['raw', 'resolved'] as const) {
+        if (state === 'resolved') await engine.setRetired(olderVersions, true)
+        const started = Date.now()
+        const results: EngineResult[] = []
+        for (const query of corpus.queries) results.push(await engine.search(query))
+        if (state === 'resolved') await engine.setRetired(olderVersions, false)
+        const run: EngineRun = { engine: 'thoughts', store: state, size: seeded, results,
+          embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric' }
+        writeFileSync(resolve(out, 'runs', `thoughts-${state}-${size}.json`), JSON.stringify(run))
+        console.log(`thoughts ${state} at ${seeded}: ${results.length} queries in `
+          + `${Math.round((Date.now() - started) / 1000)}s`)
+      }
+    }
+  } finally {
+    await engine.close()
+    await pool.end()
+  }
+}
+
+if (command === 'export') exportCorpus()
+else if (command === 'embed') await embed()
+else if (command === 'thoughts') await thoughts()
+// Loaded on demand: scoring pulls in the packer and the supersede rule, which a search run does not need.
+else if (command === 'report') (await import('./report.js')).writeReport(out, loadCorpus(), loadCache())
+else throw new Error('Commands: export, embed, thoughts, report.')
