@@ -23,7 +23,7 @@ const SCREENS = [
   { headline: 'Where models run', name: 'home-org-help-closed', query: 'org=eu_us&help=0' },
   // The drawer is fixed to the viewport, so a full-page capture would tear it; this one is the viewport alone.
   { headline: 'Where models run', name: 'home-org-help-open', query: 'org=eu_us&help=1', viewport: true },
-  { headline: 'Not set up on this Nessie yet', name: 'home-org-unavailable', query: 'without=eu' },
+  { headline: 'No model is set up for this on this Nessie', name: 'home-org-unavailable', query: 'without=eu' },
   { headline: 'Only an organisation administrator', name: 'home-org-policy-forbidden', query: 'standing=forbidden' },
   { headline: 'could not be loaded', name: 'home-org-failed', query: 'residency=failed' },
   { headline: 'Same as the organisation', name: 'home-team-first', query: 'scope=team' },

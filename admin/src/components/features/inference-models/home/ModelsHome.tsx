@@ -1,4 +1,4 @@
-import type { ModelResidencySettings } from '@nessie/schemas'
+import { AGENT_MODEL_TIERS, type ModelResidencySettings } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -80,7 +80,22 @@ const LevelsInForce = ({ settings }: { settings: ModelResidencySettings }) => {
         <Notice size="sm" tone="warning">{t('levels.none')}</Notice>
       ) : (
         <RowList label={t('levels.title')}>
-          {offers.map((offer) => {
+          {AGENT_MODEL_TIERS.map((tier) => {
+            const offer = offers.find((candidate) => candidate.tier === tier)
+            // A level this place has no model for is said, not left out: nobody here can pick it.
+            if (!offer) {
+              return (
+                <Row
+                  className="opacity-60"
+                  data={{ 'data-testid': `models-level-${tier}` }}
+                  key={tier}
+                  leading={<CostMeter tier={tier} />}
+                  title={modelTierName(tier, tiersT)}
+                >
+                  <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{t('levels.notOffered')}</span>
+                </Row>
+              )
+            }
             const estimate = estimateLine(offer.estimate, settings.referenceCredits, setupT, i18n.language)
             return (
               <Row
@@ -172,6 +187,12 @@ export const ModelsHome = ({
                     value={residencyChoiceOf(residency.settings)}
                     variant="card"
                   />
+                  {/* The highlighted card is what applies; an organisation that never chose is told so. */}
+                  {!residency.settings.organisation && residency.settings.own.value === null ? (
+                    <p className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="models-residency-not-chosen">
+                      {t('residency.notChosen', { residency: residencyName(residency.settings.effective, tiersT) })}
+                    </p>
+                  ) : null}
                 </div>
               )}
               {settings && !team ? (

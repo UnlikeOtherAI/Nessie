@@ -1,7 +1,7 @@
 {
   "scopeLabel": "Čí AI modely",
   "intro": {
-    "organisation": "Zvolte, kde smí běžet modely AI vaší organizace. Samotné modely vybírá provozovatel této Nessie.",
+    "organisation": "Zvolte, kde smí běžet modely AI vaší organizace.",
     "team": "Zvolte, kde smí běžet modely AI, které používá tým {{team}}."
   },
   "rows": {
@@ -14,7 +14,7 @@
       "onEveryone": "Zapnuto pro všechny",
       "onTeam": "Zapnuto pro tým {{team}}",
       "lockedAbove": "Uzamčeno organizací",
-      "lock": "Uzamknout pro všechny týmy",
+      "lock": "Uzamknout AI na vlastních počítačích pro všechny týmy",
       "turnOn": "Povolit lidem AI na vlastních počítačích",
       "turnOff": "Zakázat lidem AI na vlastních počítačích",
       "checking": "Zjišťujeme, kdo to smí nastavit…",
@@ -79,13 +79,13 @@
       "runsOn": "Běží na",
       "runsOnMeaning": "model, který tu za úroveň odpovídá.",
       "ownModel": "Vlastní model osoby",
-      "ownModelMeaning": "model na něčím vlastním počítači nebo tarif, ke kterému se tam daná osoba přihlásila. Organizace ho nevybírá ani neplatí."
+      "ownModelMeaning": "model na něčím vlastním počítači nebo tarif AI, který si daná osoba platí sama. Organizace ho nevybírá ani neplatí."
     },
     "plan": {
       "words": "Co znamenají slova",
       "testMeaning": "pošle modelu jedno krátké „Ahoj“ a ukáže odpověď. Spotřebuje pár kreditů.",
       "what": "Co je úroveň",
-      "whatText": "Lidé vybírají pro agenta úroveň, nikdy model. Každá úroveň je jeden model a úsilí, se kterým běží. Jeden model může sloužit více úrovním s různým úsilím. Úroveň bez modelu se nenabízí; agent, který na ní už je, použije nejbližší nižší úroveň.",
+      "whatText": "Lidé vybírají pro agenta úroveň, nikdy model. Každá úroveň je jeden model a úsilí, se kterým běží. Jeden model může sloužit více úrovním s různým úsilím. Úroveň bez modelu se nenabízí a agent, který na ní už je, běží na nejbližší nižší úrovni, která model má. Kde žádná úroveň model nemá, běží agenti na výchozím modelu této Nessie, pokud je hostován tam, kde to dané místo dovoluje.",
       "residency": "Kde modely běží",
       "residencyText": "Organizace volí Pouze Evropa, Evropa a Spojené státy, nebo Kdekoli, a její agenti používají úrovně z dané karty. Karta nabízí jen modely hostované tam, kde to dovoluje. Model, jehož region Nessie nezná, se hodí jen pro Kdekoli.",
       "effort": "Úsilí",
@@ -206,7 +206,7 @@
       "ratePlaceholder": "Například 1300",
       "rateInvalid": "Zadejte celé číslo od 1 do 1 000 000, nebo pole nechte prázdné.",
       "title": "Co se dá za kredity pořídit",
-      "intro": "Každá úroveň lidem ukazuje, co se na ní dá pořídit za dané množství kreditů, spočítané z dnešních cen modelů. Tato dvě čísla platí pro všechny úrovně."
+      "intro": "Každá úroveň lidem ukazuje, co se na ní dá pořídit za dané množství kreditů, spočítané z dnešních cen modelů."
     },
     "previewNow": "Lidé teď vidí: {{estimate}}",
     "previewAfterSave": "Odhad se zobrazí po uložení.",
@@ -218,10 +218,10 @@
     "catalogueUnavailable": "Katalog modelů nelze přečíst, proto teď nelze vybírat modely.",
     "removeTier": "Přestat nabízet volbu {{name}}",
     "title": "Modely a úrovně",
-    "intro": "Zvolte model za každou ze šesti úrovní, ze kterých lidé vybírají, a jak usilovně má přemýšlet. Každé místo, kde smí modely běžet, má vlastní sadu. Změna platí od příštího běhu agenta.",
+    "intro": "Zvolte model za každou ze šesti úrovní, ze kterých lidé vybírají, a jak usilovně má přemýšlet. Každé místo, kde smí modely běžet, má vlastní úrovně. Změna platí od příštího běhu každého agenta.",
     "tabsLabel": "Kde modely běží",
-    "builtIn": "Toto jsou výchozí modely Nessie. Dokud něco nezměníte, nic se neuloží.",
-    "emptyRunsOnDefault": "Není tu nastavena žádná úroveň, takže agenti běží na výchozím modelu této Nessie, {{model}}.",
+    "builtIn": "Toto jsou výchozí modely Nessie. Uloží se s vaší první změnou.",
+    "emptyRunsOnDefault": "Není tu nastavena žádná úroveň. Agenti běží na výchozím modelu této Nessie, {{model}}.",
     "emptyUnavailable": "Není tu nastavena žádná úroveň, takže organizace nemohou zvolit {{residency}}.",
     "columns": {
       "tier": "Úroveň",
@@ -241,7 +241,8 @@
     "modelUnavailable": "Model {{model}} už v seznamu modelů není, takže se lidem úroveň {{name}} nenabízí. Zvolte jiný model, nebo ji odeberte.",
     "saveFailed": "Modely se nepodařilo uložit. Nic se nezměnilo.",
     "loading": "Načítání modelů…",
-    "loadFailed": "Modely se nepodařilo načíst."
+    "loadFailed": "Modely se nepodařilo načíst.",
+    "catalogueStillWorks": "Již uložené úrovně fungují dál."
   },
   "residency": {
     "title": "Kde modely běží",
@@ -249,25 +250,27 @@
       "organisation": "Agenti na modelech organizace používají jen modely hostované v místě, které zvolíte. Tým si může zvolit užší místo, nikdy širší.",
       "team": "{{team}} si může zvolit užší místo než organizace, nikdy širší."
     },
-    "models": "Lidé dostanou: {{models}}.",
-    "unavailable": "Na této Nessie zatím není nastaveno.",
+    "models": "Modely: {{models}}.",
+    "unavailable": "Pro tuto volbu není na této Nessie nastaven žádný model. Obraťte se na jejího provozovatele.",
     "sameAsOrganisation": "Stejně jako organizace ({{residency}})",
     "lockedByOrganisation": "Organizace nastavila pro všechny týmy: {{residency}}.",
     "nothingNarrower": "Organizace povoluje {{residency}}, což je už nejužší volba.",
-    "lock": "Platí pro všechny týmy",
-    "lockDetail": "Jinak může vlastník nebo správce zvolit pro tým užší místo.",
+    "lock": "Uzamknout místo, kde modely běží, pro všechny týmy",
+    "lockDetail": "Když je vypnuto, může vlastník nebo správce zvolit pro tým užší místo.",
     "saved": "Místo, kde modely běží, bylo uloženo.",
     "saveFailed": "Místo, kde modely běží, se nepodařilo uložit. Nic se nezměnilo.",
     "loadFailed": "Místo, kde modely běží, se nepodařilo načíst.",
     "confirmTitle": "Použít {{residency}}?",
     "confirmBodyOrganisation": "Od příštího běhu použije každý agent na modelech organizace modely pro tuto volbu. Týmy, které si zvolily užší místo, si svou volbu ponechají. Agentů na vlastním modelu některé osoby se to netýká.",
     "confirmBodyTeam": "Od příštího běhu použije každý agent v týmu {{team}} na modelech organizace modely pro tuto volbu. Agentů na vlastním modelu některé osoby se to netýká.",
-    "confirm": "Změnit"
+    "confirm": "Změnit",
+    "notChosen": "Zatím nebylo nic zvoleno, takže platí {{residency}}."
   },
   "levels": {
     "title": "Úrovně, ze kterých lidé vybírají",
-    "intro": "S volbou {{residency}} běží každá úroveň na uvedeném modelu. Úroveň si lidé vybírají při nastavení agenta.",
-    "none": "Tato Nessie zatím nemá pro tuto volbu žádný model, takže zdejší agenti nemohou běžet na modelech organizace. Zvolte jiné místo, nebo se obraťte na provozovatele této Nessie."
+    "intro": "Na čem běží jednotlivé úrovně s volbou {{residency}}. Úroveň si lidé vybírají při nastavení agenta.",
+    "none": "Tato Nessie zatím nemá pro tuto volbu žádný model, takže zdejší agenti nemohou běžet na modelech organizace. Zvolte jiné místo, nebo se obraťte na provozovatele této Nessie.",
+    "notOffered": "Zde se nenabízí."
   },
   "catalogue": {
     "title": "Všechny modely",

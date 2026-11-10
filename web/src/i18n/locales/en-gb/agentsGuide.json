@@ -128,13 +128,13 @@
         "Open <strong>Admin</strong> → <strong>AI models</strong>.",
         "Under <strong>Where models run</strong>, pick <strong>Europe only</strong>, <strong>Europe and United States</strong> or <strong>Anywhere</strong>. Each choice lists the models people get with it.",
         "Press <strong>Change</strong> to confirm. Agents use the new models from their next run.",
-        "To choose somewhere narrower for one team, switch from <strong>Organisation</strong> to the team at the top of the page. Switch on <strong>Every team uses this</strong> to stop teams choosing their own."
+        "To choose somewhere narrower for one team, switch from <strong>Organisation</strong> to the team at the top of the page. Switch on <strong>Lock where models run for every team</strong> to stop teams choosing their own."
       ],
       "words": [
         "<strong>Europe only</strong> — models hosted in the European Union.",
         "<strong>Europe and United States</strong> — adds models hosted in the United States.",
         "<strong>Anywhere</strong> — adds every other provider, including ones hosted in China. Often the lowest cost. An organisation that has chosen nothing uses this.",
-        "<strong>Not set up on this Nessie yet</strong> — there is no model for that choice, so it cannot be picked."
+        "<strong>No model is set up for this on this Nessie</strong> — that choice cannot be picked. Ask whoever runs your Nessie."
       ],
       "notes": [
         "A team can choose somewhere narrower than its organisation, never wider.",

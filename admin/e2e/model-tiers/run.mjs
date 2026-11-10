@@ -125,6 +125,8 @@ try {
     const row = withdrawn.getByTestId('tier-plan-eu_us-tier-xhigh')
     await row.getByText(/gpt-5 is no longer in the model list, so people are not offered Extra high/).waitFor()
     await row.getByText(/Choose another model or remove it/).waitFor()
+    assert.equal(await row.getByText('The estimate appears once this is saved.').count(), 0,
+      'a saved model that was withdrawn is not waiting for a save')
     await shoot(withdrawn, `${viewport.name}-plan-withdrawn`)
     await withdrawn.close()
 
@@ -146,6 +148,10 @@ try {
     assert.equal(await choices.getByRole('radio', { checked: true }).getAttribute('value'), 'global',
       'an organisation that chose nothing may use any host')
     await org.getByTestId('models-level-low').getByText('Runs on DeepSeek V4 Flash · DeepSeek').waitFor()
+    // A level this place has no model for is said, and an untouched organisation is told what applies.
+    await org.getByTestId('models-level-ultra').getByText('Not offered here.', { exact: true }).waitFor()
+    await org.getByTestId('models-residency-not-chosen')
+      .getByText('Nothing has been chosen yet, so Anywhere applies.', { exact: true }).waitFor()
     await shoot(org, `${viewport.name}-residency-organisation`)
 
     await choices.getByText('Europe only', { exact: true }).click()
@@ -163,7 +169,7 @@ try {
     }])
     // The levels follow the choice.
     await org.getByTestId('models-level-low').getByText('Runs on Ministral 3 8B · Mistral').waitFor()
-    await org.getByRole('switch', { name: 'Every team uses this' }).click()
+    await org.getByRole('switch', { name: 'Lock where models run for every team' }).click()
     await org.waitForFunction(() => window.__modelTiersFixture.writes.length === 2)
     assert.deepEqual((await writesOf(org))[1].body, { locked: true, scope: 'organization', value: 'eu' })
     await shoot(org, `${viewport.name}-residency-organisation-eu`)
@@ -176,7 +182,8 @@ try {
     assert.deepEqual(await teamChoices.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
       ['inherit', 'eu'], 'nothing wider than the organisation is offered')
     await teamChoices.getByText('Same as the organisation (Europe and United States)', { exact: true }).waitFor()
-    assert.equal(await team.getByRole('switch', { name: 'Every team uses this' }).count(), 0, 'a team locks nothing')
+    assert.equal(await team.getByRole('switch', { name: 'Lock where models run for every team' }).count(), 0,
+      'a team locks nothing')
     await shoot(team, `${viewport.name}-residency-team`)
     await teamChoices.getByText('Europe only', { exact: true }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()

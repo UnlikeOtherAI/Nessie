@@ -1,7 +1,7 @@
 {
   "scopeLabel": "Whose AI models",
   "intro": {
-    "organisation": "Choose where your organization’s AI models may run. Whoever runs this Nessie chooses the models themselves.",
+    "organisation": "Choose where your organization’s AI models may run.",
     "team": "Choose where AI models used by the {{team}} team may run."
   },
   "rows": {
@@ -14,7 +14,7 @@
       "onEveryone": "On for everyone",
       "onTeam": "On for {{team}}",
       "lockedAbove": "Locked by the organization",
-      "lock": "Lock for every team",
+      "lock": "Lock AI on people’s own computers for every team",
       "turnOn": "Let people use AI on their own computers",
       "turnOff": "Stop people using AI on their own computers",
       "checking": "Checking who may set this…",
@@ -70,18 +70,18 @@
       "levels": "Levels",
       "levelsText": "People never pick a model by name. They pick one of up to six levels, Low to Ultra, and the level decides the model and how hard it thinks. The model behind a level can change without anyone editing an agent.",
       "ownComputers": "AI on people’s own computers",
-      "ownComputersText": "Lets people use a model installed on their own computer, such as a local Ollama. It only allows the setup; each person still chooses their own computer and model. Lock for every team keeps a team from changing it for itself.",
+      "ownComputersText": "Lets people use a model installed on their own computer, such as a local Ollama. It only allows the setup; each person still chooses their own computer and model. Locking it for every team keeps a team from changing it for itself.",
       "words": "What the words mean",
       "level": "Level",
       "levelMeaning": "what a person picks for an agent. Low costs least; Ultra is the most capable.",
       "runsOn": "Runs on",
       "runsOnMeaning": "the model that answers for a level here.",
       "ownModel": "A person’s own model",
-      "ownModelMeaning": "a model on someone’s own computer, or a plan they signed in to there. The organization neither chooses it nor pays for it."
+      "ownModelMeaning": "a model on someone’s own computer, or an AI plan they pay for themselves. The organization neither chooses it nor pays for it."
     },
     "plan": {
       "what": "What a level is",
-      "whatText": "People pick a level for an agent, never a model. Each level is one model and the effort it runs at. One model can serve several levels at different efforts. A level with no model is not offered; an agent already on it uses the nearest level below.",
+      "whatText": "People pick a level for an agent, never a model. Each level is one model and the effort it runs at. One model can serve several levels at different efforts. A level with no model is not offered, and an agent already on it runs on the nearest level below that has one. Where no level has a model, agents run on this Nessie’s default model if it is hosted where that place allows.",
       "residency": "Where models run",
       "residencyText": "An organization chooses Europe only, Europe and United States, or Anywhere, and its agents use that tab’s levels. A tab lists only models hosted where it allows. A model whose region Nessie does not know fits only Anywhere.",
       "effort": "Effort",
@@ -200,33 +200,35 @@
       "organisation": "Agents on the organization’s models use only models hosted in the place you choose. A team can choose somewhere narrower, never wider.",
       "team": "{{team}} can choose somewhere narrower than the organization, never wider."
     },
-    "models": "People get: {{models}}.",
-    "unavailable": "Not set up on this Nessie yet.",
+    "models": "Models: {{models}}.",
+    "unavailable": "No model is set up for this on this Nessie. Ask whoever runs it.",
     "sameAsOrganisation": "Same as the organization ({{residency}})",
     "lockedByOrganisation": "The organization has set {{residency}} for every team.",
     "nothingNarrower": "The organization allows {{residency}}, which is already the narrowest choice.",
-    "lock": "Every team uses this",
-    "lockDetail": "Otherwise an owner or admin can choose somewhere narrower for a team.",
+    "lock": "Lock where models run for every team",
+    "lockDetail": "When off, an owner or admin can choose somewhere narrower for a team.",
     "saved": "Where models run saved.",
     "saveFailed": "Where models run could not be saved. Nothing was changed.",
     "loadFailed": "Where models run could not be loaded.",
     "confirmTitle": "Use {{residency}}?",
     "confirmBodyOrganisation": "From its next run, every agent on the organization’s models uses the models for this choice. Teams that chose somewhere narrower keep their choice. Agents on a person’s own model are not affected.",
     "confirmBodyTeam": "From its next run, every agent in {{team}} on the organization’s models uses the models for this choice. Agents on a person’s own model are not affected.",
-    "confirm": "Change"
+    "confirm": "Change",
+    "notChosen": "Nothing has been chosen yet, so {{residency}} applies."
   },
   "levels": {
     "title": "Levels people choose from",
-    "intro": "With {{residency}}, each level runs on the model shown. People pick a level when they set up an agent.",
-    "none": "This Nessie has no model for this choice yet, so agents here cannot run on the organization’s models. Choose somewhere else, or ask whoever runs this Nessie."
+    "intro": "What each level runs on with {{residency}}. People pick a level when they set up an agent.",
+    "none": "This Nessie has no model for this choice yet, so agents here cannot run on the organization’s models. Choose somewhere else, or ask whoever runs this Nessie.",
+    "notOffered": "Not offered here."
   },
   "plan": {
     "title": "Models and levels",
-    "intro": "Choose the model behind each of the six levels people pick, and how hard it thinks. Each place models may run has its own set. A change applies from an agent’s next run.",
+    "intro": "Choose the model behind each of the six levels people pick, and how hard it thinks. Each place models may run has its own levels. A change applies from each agent’s next run.",
     "tabsLabel": "Where models run",
-    "builtIn": "These are Nessie’s starting models. Nothing is saved until you change something.",
+    "builtIn": "These are Nessie’s starting models. They are saved with your first change.",
     "catalogueUnavailable": "The model list could not be read, so models cannot be chosen right now.",
-    "emptyRunsOnDefault": "No level is set here, so agents run on this Nessie’s default model, {{model}}.",
+    "emptyRunsOnDefault": "No level is set here. Agents run on this Nessie’s default model, {{model}}.",
     "emptyUnavailable": "No level is set here, so organizations cannot choose {{residency}}.",
     "columns": {
       "tier": "Level",
@@ -257,7 +259,7 @@
     "loadFailed": "The models could not be loaded.",
     "estimates": {
       "title": "What credits buy",
-      "intro": "Each level shows people what an amount of credits buys on it, worked out from today’s model prices. These two numbers apply to every level.",
+      "intro": "Each level shows people what an amount of credits buys on it, worked out from today’s model prices.",
       "reference": "Show what this many credits buy",
       "referenceHelp": "One amount for every level, so the levels compare like for like.",
       "referenceInvalid": "Enter a whole number of credits between 100 and 10,000,000.",
@@ -265,7 +267,8 @@
       "rateHelp": "1,000 credits are US$1, so 1,300 is model cost plus 30%. Keep it the same as the tariff in UnlikeOtherAI. Leave it blank if this Nessie does not charge credits; no estimates are shown then.",
       "ratePlaceholder": "For example 1300",
       "rateInvalid": "Enter a whole number between 1 and 1,000,000, or leave it blank."
-    }
+    },
+    "catalogueStillWorks": "The levels already saved keep working."
   },
   "catalogue": {
     "title": "All models",

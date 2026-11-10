@@ -28,6 +28,11 @@ type ModelComboboxProps = {
   onLinkSubscription?: () => void
   options: AgentModelOption[]
   placeholder: string
+  /**
+   * Show the selection by its name alone. A narrow field cut "Name (model-id)"
+   * off mid-id; the list still carries the id under every row.
+   */
+  shortValue?: boolean
   value: AgentModelOption | null
 }
 
@@ -69,6 +74,7 @@ export const ModelCombobox = ({
   onSelect,
   options,
   placeholder,
+  shortValue = false,
   value,
 }: ModelComboboxProps) => {
   const { t } = useTranslation('agents')
@@ -85,7 +91,7 @@ export const ModelCombobox = ({
 
   const ordered = useMemo(() => pickerRows(options), [options])
   const filtered = useMemo(() => filterPickerRows(ordered, query ?? ''), [ordered, query])
-  const valueLabel = value ? pickerValueLabel(value) : ''
+  const valueLabel = value ? shortValue ? value.displayName : pickerValueLabel(value) : ''
 
   useEffect(() => {
     if (!open) return
