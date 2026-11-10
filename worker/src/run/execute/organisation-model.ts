@@ -118,6 +118,17 @@ const pinOnRun = async (
 }
 
 /**
+ * A run already pinned to the organisation's models stays on them: an agent
+ * switched to a person's own model while the run waited must not move the
+ * rest of its work to another provider, computer or purse. Called before any
+ * lane is resolved, so the personal-lane resolvers see the organisation lane.
+ */
+export const keepPinnedOrganisationLane = (context: RunContext): void => {
+  if (!context.run.organisationModelPin) return
+  Object.assign(context.agent, { localInferenceBindingId: null, model: null, modelSubscriptionId: null, provider: null })
+}
+
+/**
  * Put this run's organisation model on its agent, in place, after its funding
  * lane is known and before any inference is set up.
  */
