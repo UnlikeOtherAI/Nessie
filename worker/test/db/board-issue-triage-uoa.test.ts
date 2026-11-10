@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { BOARD_ISSUE_TRIAGE_TOOLS, parseOrganizationId, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { recordInboundItemEvents } from '@nessie/team-admin'
+import { attributionFromActorContext, completeLedgerAttribution } from '@nessie/runtime'
 
 import { dispatchBoardIssueArrived } from '../../src/control/board-issue-arrived.js'
 import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
@@ -64,6 +65,11 @@ runDatabaseTest('UOA custody reaches arrival, queued admission and every triage 
   assert.equal(payload.actorContext.actionContext.effectiveUserId ?? null, null)
   assert.equal(payload.actorContext.actionContext.uoaIdentity, undefined)
   assert.equal(payload.actorContext.actionContext.authorizerOrigin?.userId, w.ownerId)
+  const paid = completeLedgerAttribution(attributionFromActorContext(payload.actorContext, { runId: run.id }))
+  assert.equal(paid.userId, w.ownerId)
+  assert.equal(paid.actorType, 'agent')
+  assert.equal(paid.actorId, w.ctoId)
+  assert.deepEqual(paid.uoaIdentity, payload.actorContext.actionContext.authorizerOrigin?.uoaIdentity)
   const assertAuthority = createWorkerHumanAuthority({ prisma,
     humanAuthorityAdmission: authority.admission, uoaAssuranceResolver: authority.resolver }, payload.actorContext)
   await assertHumanRunScope(prisma, run.id, payload.actorContext)
