@@ -10,8 +10,8 @@
     "gap": "Karkoli natančnejšega – določeno lokacijo, mesto ali podatkovni center – tu namenoma ne navajamo, ker bi podatek zastarel, ne da bi kdo opazil."
   },
   "selfHosting": {
-    "title": "Pri samostojnem gostovanju izbirate vi",
-    "setting": "<strong>Kje deluje samostojno gostovana namestitev, je nastavitev namestitve, ne nastavitev izdelka.</strong> Pot z enim računalnikom je sklop Docker Compose, ki ga postavite na računalnik po svoji izbiri. V drevesu Terraform za upravljani oblak je regija vhodni podatek brez privzete vrednosti: nič se tam ne ugiba, zato tam nič nima privzete vrednosti, podatkovna zbirka, vedro za objektno shrambo in storitve pa sledijo regiji, ki jo navedete.",
+    "title": "Lastno gostovanje za poslovne stranke",
+    "setting": "Lastno gostovanje platforme Nessie je namenjeno poslovnim strankam, ki jo namestijo na infrastrukturo svoje organizacije. Če želite svoj računalnik povezati z Nessie, namestite Nessie Computer. <strong>Kje deluje samostojno gostovana namestitev, je nastavitev namestitve, ne nastavitev izdelka.</strong> Pot z enim računalnikom je sklop Docker Compose, ki ga postavite na računalnik po svoji izbiri. V drevesu Terraform za upravljani oblak je regija vhodni podatek brez privzete vrednosti: nič se tam ne ugiba, zato tam nič nima privzete vrednosti, podatkovna zbirka, vedro za objektno shrambo in storitve pa sledijo regiji, ki jo navedete.",
     "structure": "Za isto vprašanje sta pomembni še dve strukturni podrobnosti. Čakalna vrsta in transport v realnem času sta oba PostgreSQL – na poti ni Redisa in ni posrednika sporočil, zato ni tretjega sistema, ki bi ga bilo treba umestiti. Objektna shramba je združljiva s S3 in ni vezana na enega ponudnika; referenčna namestitev poganja MinIO v vsebniku na zasebnem omrežju brez lastnega vhoda. Deli, ki morajo nekje živeti, so podatkovna zbirka, objektna shramba in obe storitvi Node, vsi pa živijo tam, kamor jih postavite vi. Kako to postaviti, piše na <installation>strani z navodili za namestitev</installation>."
   },
   "holds": {
