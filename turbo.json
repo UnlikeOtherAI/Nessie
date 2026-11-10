@@ -96,6 +96,7 @@
     "test:site-agent-tool-scopes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:site-agent-language": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:site-agents": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:ui:page-assistants": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:your-guy": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

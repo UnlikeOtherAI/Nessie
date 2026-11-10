@@ -804,7 +804,11 @@
       "more_one": "{{count, number}} in più. Continua a scrivere per restringere la scelta.",
       "more_other": "{{count, number}} in più. Continua a scrivere per restringere la scelta."
     },
-    "paletteHelpNarrow": "Premi un blocco per aggiungerlo dopo quello selezionato."
+    "paletteHelpNarrow": "Premi un blocco per aggiungerlo dopo quello selezionato.",
+    "help": {
+      "title": "Modifica questa email",
+      "body": "Aggiungi blocchi e selezionane uno per modificarne il testo o lo stile. Le modifiche vengono salvate automaticamente. Il designer di newsletter può aiutarti a scrivere e organizzare l’email."
+    }
   },
   "templates": {
     "names": {

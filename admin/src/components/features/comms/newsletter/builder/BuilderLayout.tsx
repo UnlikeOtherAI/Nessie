@@ -9,7 +9,8 @@ import { Notice } from '../../../../primitives/Notice'
 import { TabBar } from '../../../../primitives/TabBar'
 import type { PageHeaderAction } from '../../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
-import { DesignerAssistantDock } from '../../../agents/designer/DesignerAssistantDock'
+import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../../shared/HelpRail'
+import { useTabParam } from '../../../../../navigation/useTabParam'
 import { BlockList } from './BlockList'
 import { ROOT_ZONE, zoneHolds } from './BuilderActionBar'
 import type { BuilderSaveState } from './useBuilderSave'
@@ -39,8 +40,8 @@ export const BuilderLayout = ({
   campaignName, designer, initialDesignerOpen, onDone, onPreview, onReload, onRetry, onSaveTemplate, saveState, subject,
 }: {
   campaignName: string
-  /** The designer's conversation; the layout only gives it its dock. */
-  designer: (close: () => void) => ReactNode
+  /** The designer's conversation; the shared Help rail owns its placement. */
+  designer: ReactNode
   initialDesignerOpen?: boolean
   onDone: () => void
   onPreview: () => void
@@ -63,9 +64,9 @@ export const BuilderLayout = ({
   // A phone opens on the phone's width: that is what its owner's readers see too.
   const [chosenWidth, setWidth] = useState<Width>('desktop')
   const width: Width = viewport.atLeast.md ? chosenWidth : 'phone'
-  // Open from the start only where four columns have room; narrower screens get the Open button.
-  const [designerOpen, setDesignerOpen] = useState(initialDesignerOpen ?? viewport.atLeast['2xl'])
-  const panels = wide && (!designerOpen || viewport.atLeast['2xl'])
+  const help = useHelpRail('newsletter-builder', initialDesignerOpen, viewport.atLeast['2xl'])
+  const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
+  const panels = wide && (!help.open || viewport.atLeast['2xl'])
 
   // Beside the panels the area can be narrower than the email; it is then shown smaller
   // rather than cut off, since a cropped email cannot be laid out.
@@ -117,7 +118,13 @@ export const BuilderLayout = ({
   )
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <HelpRailLayout open={help.open} wide={help.wide}
+      onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
+      rail={<HelpRail id="newsletter-builder-help" onClose={() => help.setOpen(false)}
+        assistant={{ label: t('builder.designer.name'), content: designer }}>
+        <HelpRailSection title={t('builder.help.title')}>{t('builder.help.body')}</HelpRailSection>
+        <HelpRailGuideLink href="https://nessie.works/docs/newsletters" />
+      </HelpRail>}>
       <ScreenHeader actions={actions} backLabel={t('builder.back')} flowOwnsBack onBack={onDone} title={campaignName} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {panels ? (
@@ -153,13 +160,6 @@ export const BuilderLayout = ({
                   items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
                   onChange={setWidth} role="radiogroup" size="sm" value={width} />
               ) : null}
-              {designerOpen ? null : (
-                <button aria-controls="agent-designer-assistant-drawer" aria-expanded="false"
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => setDesignerOpen(true)} type="button">
-                  {viewport.atLeast.md ? t('builder.designer.open') : t('builder.designer.name')}
-                </button>
-              )}
             </div>
           </div>
           {saveState === 'conflict' ? (
@@ -200,9 +200,6 @@ export const BuilderLayout = ({
             {settings}
           </aside>
         ) : null}
-        <DesignerAssistantDock onOpen={() => setDesignerOpen(true)} open={designerOpen} ownOpenButton={false}>
-          {designer(() => setDesignerOpen(false))}
-        </DesignerAssistantDock>
       </div>
       {panels ? null : (
         <Sheet onClose={() => setSheet(null)} open={sheet !== null} side="bottom" size="md"
@@ -213,6 +210,6 @@ export const BuilderLayout = ({
           </div>
         </Sheet>
       )}
-    </div>
+    </HelpRailLayout>
   )
 }
