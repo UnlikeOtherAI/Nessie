@@ -143,9 +143,11 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
         (await fileService.openStream(attachmentId, organizationId))?.stream ?? null,
     }),
     ledgerSigningConfigured: false,
-    modelCatalogue: async () => {
-      throw new Error('These routes read no model catalogue')
-    },
+    // No Ledger key, so nothing is fetched; the deployment default answers the Medium tier.
+    modelCatalogue: async () => ({
+      config: { apiKey: '', baseUrl: '', modelName: 'deepseek-v4-flash', provider: 'deepseek' as const },
+      requestHeaders: {},
+    }),
     readAgentCore: async () => ({ identity: 'You answer refunds.', workingRules: 'Be brief.' }),
     readableMemoryIds: async (_actor, _agentId, ids) => new Set(ids),
     resolveAppNeeds: async (_actor, apps) => apps.map((app) => ({

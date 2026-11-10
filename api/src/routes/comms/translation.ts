@@ -9,7 +9,6 @@ import {
   UpdateCommsContactLanguagePolicySchema,
   UpdateCommsConversationTranslationStateSchema,
   UpdateCommsTranslationSettingsSchema,
-  AGENT_MODEL_TIER_ERROR_CODES,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
@@ -28,6 +27,7 @@ import {
   translateCommsMessage,
   translateCommsReply,
 } from '../../services/comms/translation.js'
+import { readTranslationSettings, writeTranslationSettings } from '../../services/comms/translation-settings.js'
 import { contactStandings, loadVisibleContact, sendContactForbidden } from '../../services/comms/contacts/access.js'
 import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
@@ -93,18 +93,11 @@ export const registerCommsTranslationRoutes = (
     try {
       const management = await resolveSelectedTeamManagement(prisma, actor,
         { assuranceResolver: deps.uoaAssuranceResolver })
-      const [policy, availableTiers] = await Promise.all([
-        prisma.commsTranslationPolicy.findUnique({ where: { teamId: management.teamId } }),
-        management.canManageTeam ? tierOffers(actor, management.teamId) : [],
-      ])
-      return createApiResponse(CommsTranslationSettingsSchema.parse({
-        teamId: management.teamId,
-        enabled: policy?.enabled ?? false,
-        modelTier: policy?.modelTier ?? null,
-        revision: policy?.revision ?? 1,
+      return createApiResponse(CommsTranslationSettingsSchema.parse(await readTranslationSettings(prisma, {
         canManage: management.canManageTeam,
-        availableTiers,
-      }))
+        offers: () => tierOffers(actor, management.teamId),
+        teamId: management.teamId,
+      })))
     } catch (error) {
       if (translationError(reply, error)) return reply
       throw error
@@ -121,59 +114,21 @@ export const registerCommsTranslationRoutes = (
       if (!management.canManageTeam) {
         return sendApiError(reply, 403, 'FORBIDDEN', 'Team administrator access is required.')
       }
-      const [current, availableTiers] = await Promise.all([
-        prisma.commsTranslationPolicy.findUnique({ where: { teamId: management.teamId } }),
-        tierOffers(actor, management.teamId),
-      ])
-      // A tier must be one this team is offered; keeping the stored one always passes.
-      if (body.modelTier && body.modelTier !== current?.modelTier
-        && !availableTiers.some((offer) => offer.tier === body.modelTier)) {
-        return sendApiError(reply, 400, AGENT_MODEL_TIER_ERROR_CODES.TIER_UNAVAILABLE,
-          'That level is not offered to this team.')
-      }
-      if ((current?.revision ?? 1) !== body.expectedRevision) {
-        return sendApiError(reply, 409, 'TRANSLATION_SETTINGS_CHANGED',
-          'Translation settings changed; reload them.')
-      }
-      const policy = current
-        ? await prisma.commsTranslationPolicy.update({
-          where: { teamId: management.teamId },
-          data: {
-            enabled: body.enabled,
-            modelTier: body.modelTier,
-            provider: null,
-            model: null,
-            revision: { increment: 1 },
-            updatedByActorId: actor.actor.actorId,
-          },
-        })
-        : await prisma.commsTranslationPolicy.create({
-          data: {
-            teamId: management.teamId,
-            enabled: body.enabled,
-            modelTier: body.modelTier,
-            provider: null,
-            model: null,
-            revision: 2,
-            updatedByActorId: actor.actor.actorId,
-          },
-        })
+      const settings = await writeTranslationSettings(prisma, {
+        actorId: actor.actor.actorId,
+        body,
+        offers: () => tierOffers(actor, management.teamId),
+        teamId: management.teamId,
+      })
       await emitAuditEvent(prisma, {
         actorContext: actor,
         action: 'comms.translation.settings_updated',
         resourceType: 'comms_translation_policy',
         resourceId: management.teamId,
         outcome: 'success',
-        metadata: { enabled: policy.enabled, modelTier: policy.modelTier },
+        metadata: { enabled: settings.enabled, modelTier: settings.modelTier },
       })
-      return createApiResponse(CommsTranslationSettingsSchema.parse({
-        teamId: management.teamId,
-        enabled: policy.enabled,
-        modelTier: policy.modelTier,
-        revision: policy.revision,
-        canManage: true,
-        availableTiers,
-      }))
+      return createApiResponse(CommsTranslationSettingsSchema.parse(settings))
     } catch (error) {
       if (translationError(reply, error)) return reply
       throw error

@@ -74,10 +74,9 @@ const seedListing = async (prisma: PrismaClient, seed: PublisherSeed, deps: Retu
 const installBody = (overrides: Partial<AgentInstallBody> = {}): AgentInstallBody => ({
   apps: [],
   include: { checklists: true, documents: true, learned: true, schedules: true },
-  model: MODEL.model,
   modelSubscriptionId: null,
+  modelTier: 'medium',
   name: 'My Refund Desk',
-  provider: MODEL.provider,
   tools: ON_BY_DEFAULT ? [ON_BY_DEFAULT.id] : [],
   visibility: 'team',
   ...overrides,
@@ -104,12 +103,20 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
         assert.equal(storageProject.teamId, null, 'the storage envelope does not supply the agent audience')
         const asStranger = seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id)
         const plan = await buildInstallPlan(prisma, deps, asStranger, listing.slug)
-        assert.deepEqual(plan.model, MODEL, 'the recommendation resolved for this team')
+        assert.equal(plan.modelTier, 'medium', 'the listing tier, offered to this team')
         assert.deepEqual(plan.grants, ['mailbox'])
 
-        await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody({ model: 'not-listed' })),
-          (error: unknown) => error instanceof Error && error.name === 'LedgerAgentModelCatalogError',
-          'a model the catalogue does not offer is refused by the one validator')
+        const choiceRefused = (code: string) => (error: unknown) =>
+          error instanceof Error && (error as Error & { code?: string }).code === code
+        const named = { ...MODEL, modelTier: undefined }
+        await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody(named)),
+          choiceRefused('AGENT_MODEL_TIER_REQUIRED'), 'an organisation-paid model is chosen by tier only')
+        await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody(MODEL)),
+          choiceRefused('AGENT_MODEL_SELECTION_CONFLICT'), 'a tier and a model together')
+        await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug,
+          installBody({ modelTier: undefined })), choiceRefused('AGENT_MODEL_SELECTION_CONFLICT'), 'neither form')
+        await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody({ modelTier: 'max' })),
+          choiceRefused('AGENT_MODEL_TIER_UNAVAILABLE'), 'a tier this team is not offered')
         await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody({ tools: ['web_search_x'] })),
           refused('AGENT_STORE_INSTALL_CHOICE_INVALID'), 'a tool the listing did not offer')
         await assert.rejects(installAgentListing(prisma, deps, asStranger, listing.slug, installBody({ apps: ['github'] })),
@@ -117,8 +124,9 @@ dbTest('an added agent is the installer’s, on their choices, with what the lis
 
         const installed = await installAgentListing(prisma, deps, asStranger, listing.slug, installBody())
         const agent = await prisma.agent.findUniqueOrThrow({ where: { id: installed.agentId } })
-        assert.deepEqual([agent.ownerUserId, agent.organizationId, agent.teamId, agent.provider, agent.model, agent.parentAgentId],
-          [seed.stranger.id, seed.otherOrganization.id, seed.otherTeam.id, MODEL.provider, MODEL.model, null])
+        assert.deepEqual([agent.ownerUserId, agent.organizationId, agent.teamId, agent.provider, agent.model,
+          agent.modelTier, agent.parentAgentId],
+        [seed.stranger.id, seed.otherOrganization.id, seed.otherTeam.id, null, null, 'medium', null])
         assert.ok(agent.avatarAttachmentId && agent.avatarAttachmentId !== pictureId, 'the picture is copied, not shared')
         const copy = await prisma.attachment.findUniqueOrThrow({ where: { id: agent.avatarAttachmentId ?? '' } })
         assert.equal(copy.organizationId, seed.otherOrganization.id)

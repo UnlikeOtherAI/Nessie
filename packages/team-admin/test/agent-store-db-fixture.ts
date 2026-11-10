@@ -132,7 +132,7 @@ export const snapshotConfig = (overrides: Partial<AgentSnapshotConfig> = {}): Ag
   avatarBackgroundColor: null,
   effort: 'medium',
   grants: [],
-  model: { displayName: 'deepseek-v4-flash', model: 'deepseek-v4-flash', provider: 'deepseek' },
+  model: { displayName: 'deepseek-v4-flash', model: 'deepseek-v4-flash', provider: 'deepseek', tier: 'medium' },
   todosEnabled: false,
   tools: [],
   voiceName: null,
@@ -382,9 +382,11 @@ export const agentStoreTestDeps = (prisma: PrismaClient, overrides: Partial<Agen
         (await files.openStream(attachmentId, organizationId))?.stream ?? null,
     }),
     ledgerSigningConfigured: false,
-    modelCatalogue: async () => {
-      throw new Error('This suite reads no model catalogue')
-    },
+    // No Ledger key, so nothing is fetched; the deployment default answers the Medium tier.
+    modelCatalogue: async () => ({
+      config: { apiKey: '', baseUrl: '', modelName: 'deepseek-v4-flash', provider: 'deepseek' as const },
+      requestHeaders: {},
+    }),
     readAgentCore: async () => ({ identity: 'You answer Acme refund questions.', workingRules: 'Be brief and kind.' }),
     readableMemoryIds: async (_actor, _agentId, ids) => new Set(ids),
     resolveAppNeeds: async (_actor, apps) => apps.map((app) => ({
@@ -408,7 +410,13 @@ export const startLedgerStub = async (models: ReadonlyArray<{ model: string; pro
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   return {
-    access: { config: { apiKey: 'test-ledger-key', baseUrl: `${url}/v1` }, ledgerPublicUrl: url, requestHeaders: {} },
+    // The deployment default answers the Medium tier under the default residency.
+    access: {
+      config: { apiKey: 'test-ledger-key', baseUrl: `${url}/v1`, modelName: 'deepseek-v4-flash',
+        provider: 'deepseek' as const },
+      ledgerPublicUrl: url,
+      requestHeaders: {},
+    },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   }
 }
