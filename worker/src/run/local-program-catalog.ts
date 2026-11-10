@@ -14,6 +14,12 @@ export const isLocalProgramInspection = (args: Record<string, unknown>): boolean
   && typeof args.server === 'string' && args.server.trim().length > 0
 )
 
+/** Strict provider schemas may fill an unused group with an empty string. */
+export const computerCatalogArguments = (args: Record<string, unknown>): Record<string, unknown> => (
+  args.capabilityId === 'local-computers' && typeof args.groupId === 'string' && !args.groupId.trim()
+    ? { ...args, groupId: undefined } : args
+)
+
 /** Resolve the transport before reserving time, just as dispatch resolves it. */
 export const localProgramTimingName = (name: string, args: Record<string, unknown>,
   calls: ReadonlyMap<string, LocalProgramCall>): string => {

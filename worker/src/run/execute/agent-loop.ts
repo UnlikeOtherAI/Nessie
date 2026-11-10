@@ -13,7 +13,8 @@ import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
-import { createLocalProgramRun, isLocalProgramInspection, localProgramTimingName } from '../local-program-catalog.js'
+import { computerCatalogArguments, createLocalProgramRun, isLocalProgramInspection,
+  localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
@@ -297,7 +298,7 @@ export const runExecutionAgentLoop = async (
           typeof args.cursor === 'number' ? args.cursor : 0, args.query, boundedSignal)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
-      const { loaded, ...result } = catalog.execute(args)
+      const { loaded, ...result } = catalog.execute(computerCatalogArguments(args))
       if (result.selectionError || (result.success && (args.action === 'search'
         || (args.action === 'open' && isConnectorGuidePage(args.capabilityId))))) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
