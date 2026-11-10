@@ -119,6 +119,17 @@ Nessie”. Built-in agents show effective choices read-only. A refused press
 draws the switches back to the saved policy and says why; live team/read/edit
 authority is checked again inside each mutation transaction.
 
+The agent Skills routes take the reader's entitlements from the request's
+original admitted authority (`resolveOriginalActorEntitlements`), as every
+other per-agent read does. They never rebuild a UOA read from the session's
+identity fields: that read has no assurance resolver, cannot complete in a UOA
+organisation and used to answer `404 Agent not found` for an agent its own page
+had just loaded. An authoritative refusal or another team's agent is `404`; a
+check that cannot complete is `503 UOA_AUTHORIZATION_UNAVAILABLE`. When its
+reads fail, the Skills tab keeps the agent page, says what failed and offers one
+Retry for the policy, the catalogue and the categories; the other tabs are
+unaffected.
+
 One policy resolver governs listing, guessed IDs, references, continuation and
 retained receipts. Run admission freezes available IDs, exact releases and the
 always-loaded set before recovery can restore a checkpoint; later grants wait for a new run

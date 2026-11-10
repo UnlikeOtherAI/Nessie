@@ -6,7 +6,7 @@ import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import {
   isAgentAccessibleToActor,
   resolveAgentEditAuthority,
-  resolveLiveEntitlements,
+  resolveOriginalActorEntitlements,
   type AgentEditActor,
   type FileService,
   type LiveEntitlements,
@@ -198,12 +198,10 @@ export const resolveAgentPublishAuthority = async (
     select: PUBLISH_AGENT_SELECT,
   })
   if (!agent) throw agentNotFound()
-  // One live proof for both questions below, so a person is asked of UOA once.
-  const entitlements: LiveEntitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.tenant.organizationId,
-    userId: actor.actor.actorId,
-    ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
-  })
+  // One live proof for both questions below, taken from the request's own
+  // admitted authority: a read rebuilt from the session's identity fields has
+  // no assurance resolver, so in a UOA organisation it refused every publisher.
+  const entitlements: LiveEntitlements = await resolveOriginalActorEntitlements(prisma, actor)
   if (!(await isAgentAccessibleToActor(prisma, actor, agent.id, entitlements))) throw agentNotFound()
   const publishability = resolveAgentPublishability(agent)
   if (!publishability.publishable) throw notPublishable(publishability.reason)

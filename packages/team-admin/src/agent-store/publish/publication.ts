@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveAgentEditAuthority, resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import { resolveAgentEditAuthority, resolveOriginalActorEntitlements, type LiveEntitlements } from '@nessie/runtime'
 import {
   evaluateAgentStoreGate,
   isAdminActor,
@@ -99,12 +99,13 @@ const publishStanding = async (
   return { manages, reason: manages ? null : 'not_yours_to_edit' }
 }
 
+/**
+ * The request's own admitted authority. A UOA read rebuilt from the session's
+ * identity fields has no assurance resolver and reads as a refusal, which told
+ * every owner in a UOA organisation that their agent was not theirs to publish.
+ */
 const liveEntitlementsOf = (prisma: PrismaClient, actor: AuthorizedActionContext): Promise<LiveEntitlements> =>
-  resolveLiveEntitlements(prisma, {
-    organizationId: actor.tenant.organizationId,
-    userId: actor.actor.actorId,
-    ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
-  })
+  resolveOriginalActorEntitlements(prisma, actor)
 
 /** `GET /api/agents/:agentId/store` — may read the agent: publishing and origin in one read. */
 export const getAgentStorePublication = async (
