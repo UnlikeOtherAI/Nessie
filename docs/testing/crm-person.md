@@ -20,12 +20,20 @@ human-route test. Run `pnpm --filter @nessie/admin test:e2e:crm-recovery` headle
 for desktop/phone Delete, Cancel, Deleted directory, reload, Restore, retained
 native confirmation, policy approval/refusal, stale version, unknown response
 reconciliation and restore conflict. Timeline note doorways reuse the same
-record detail. HTTP fixtures prove UI behavior, not deployed DeepCRM mutations.
+record detail. The business journey creates a record, reloads, edits it, then
+deletes and restores it through its directory. Close retains a native confirmation;
+reconciliation refuses a read from a replacement native authority.
+HTTP fixtures prove UI behavior, not deployed DeepCRM mutations.
 Capture matching base/final active detail, directory and Timeline states;
 new delete/restore/unknown states have no base equivalent. Keep screenshots
 outside the checkout and upload them as paired PR attachments. Live acceptance
 must separately record provider revision, every created UUID, actual agent
 save/readback and human soft-delete/restore results through supported flows.
+The local-only `node admin/e2e/crm-recovery/docs.mjs` captures the changed CRM
+and outreach guide sections at desktop/phone widths and checks them under the
+German header too. `CRM_RECOVERY_BEFORE=1` selects base assertions;
+`CRM_RECOVERY_REVISION` records the served revision and `CRM_RECOVERY_SHOTS_DIR`
+must name an evidence directory outside the checkout.
 
 
 Native human `approval` remains unsupported: its `requestState` is discarded.

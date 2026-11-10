@@ -6,6 +6,7 @@ const failure = (route, code) => route.fulfill({ status: code === 'CRM_UNAUTHORI
 export const createRecoveryFixture = () => {
   const base = createPersonFixture()
   const records = { 'record-1': { ...base.records.contacts, deletedAt: null },
+    'business-1': { ...base.records.businesses, id: 'business-1', deletedAt: null },
     'note-1': { id: 'note-1', displayName: 'A useful introduction', version: '1', deletedAt: null,
       values: { title: 'A useful introduction', body: 'Casey leads partnerships.' }, redactedKeys: [] } }
   const calls = []
@@ -13,10 +14,11 @@ export const createRecoveryFixture = () => {
   let binding = 'fixture-native-team-binding'
   let challenge = null
   const schema = (kind, objectId) => ({ kind, objectId, provider: 'deepcrm', teamId: base.ids.team,
-    authorityId: 'fixture-authority', authorityBinding: binding, objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
+    authorityId: 'fixture-authority', authorityBinding: binding,
+    objectType: objectId === 'obj-note' ? 'note' : objectId === 'obj-company' ? 'company' : 'person', nameField: 'name',
     authorityVersion: '1', schemaVersion: '1', canConfigure: true,
     fields: objectId === 'obj-note' ? ['title', 'body'].map(key => ({ ...base.fields.contacts[0], key, label: key }))
-      : base.fields.contacts })
+      : objectId === 'obj-company' ? base.fields.businesses : base.fields.contacts })
   const apply = (id, operation) => {
     records[id].deletedAt = operation === 'delete' ? '2026-11-09T10:00:00Z' : null
     records[id].version = String(Number(records[id].version) + 1)
@@ -46,15 +48,17 @@ export const createRecoveryFixture = () => {
         .map(item => ({ ...item, objectId: 'obj-note' })), nextCursor: null })
       if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/'); const kind = parts[4]; const team = parts[6]
-      const objectId = parts[7] === 'objects' ? parts[8] : 'obj-person'
+      const objectId = parts[7] === 'objects' ? parts[8] : kind === 'businesses' ? 'obj-company' : 'obj-person'
       if (team && team !== base.ids.team) return failure(route, 'CRM_UNAUTHORIZED')
       if (parts.length === 5) {
         const deleted = url.searchParams.get('recordState') === 'deleted'
-        const note = url.searchParams.get('objectId') === 'obj-note'
-        const row = records[note ? 'note-1' : 'record-1']
-        return json(route, { records: Boolean(row.deletedAt) === deleted ? [{ ...row, teamId: base.ids.team,
-          provider: 'deepcrm', objectId: note ? 'obj-note' : 'obj-person', authorityId: 'fixture-authority',
-          authorityVersion: '1' }] : [], scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }],
+        const target = url.searchParams.get('objectId') ?? (kind === 'businesses' ? 'obj-company' : 'obj-person')
+        const rows = Object.values(records).filter(row => Boolean(row.deletedAt) === deleted
+          && (target === 'obj-note' ? row.id === 'note-1'
+            : target === 'obj-company' ? row.id.startsWith('business-') : row.id === 'record-1'))
+        return json(route, { records: rows.map(row => ({ ...row, teamId: base.ids.team,
+          provider: 'deepcrm', objectId: target, authorityId: 'fixture-authority',
+          authorityVersion: '1' })), scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }],
         nextCursor: null })
       }
       if (request.method() === 'GET') {
@@ -65,6 +69,19 @@ export const createRecoveryFixture = () => {
         return json(route, { schema: schema(kind, objectId), record: row })
       }
       const body = request.postDataJSON(); calls.push({ path, body })
+      if (path.endsWith('/records') && objectId === 'obj-company') {
+        const id = 'business-created'
+        records[id] = { id, displayName: body.values.name, values: body.values,
+          version: '1', redactedKeys: [], deletedAt: null }
+        return json(route, { state: 'done', recordId: id })
+      }
+      if (request.method() === 'PATCH' && records[parts.at(-1)]) {
+        const row = records[parts.at(-1)]
+        row.values = { ...row.values, ...body.values }
+        row.displayName = row.values.name ?? row.displayName
+        row.version = String(Number(row.version) + 1)
+        return json(route, { state: 'done' })
+      }
       if (path.endsWith('/continue')) {
         if (!challenge || body.continuation !== 'fixture-sealed-delete') return failure(route, 'CRM_CONFIRMATION_INVALID')
         apply(challenge.id, challenge.operation); challenge = null
