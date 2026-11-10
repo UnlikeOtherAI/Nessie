@@ -129,7 +129,8 @@ try {
     await page.getByRole('button', { name: 'Confirm', exact: true }).click()
     await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('textbox').count(), 0, 'a deleted record has no editable fields')
-    assert.equal(await page.getByText('recordId', { exact: true }).count(), 0, 'native reference ids stay out of the field display')
+    assert.equal(await page.getByText('recordId', { exact: true }).count(), 0,
+      'native reference ids stay out of the field display')
     await page.getByRole('link', { name: 'Harbour Workshop', exact: true }).waitFor()
     await take('deleted-detail')
     await page.goto(`${adminUrl}/comms/customers?view=people`)
