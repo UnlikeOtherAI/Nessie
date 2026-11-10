@@ -1,0 +1,135 @@
+{
+  "needs": {
+    "heading": "Mida enne alustamist vaja läheb",
+    "intro": "See juhend on mõeldud ettevõtetele, kes majutavad Nessie platvormi oma taristus. Kui soovite, et agendid töötaksid teie enda arvutis, <computers>paigaldage Nessie Computer</computers> ja ühendage see oma tiimiga. Ettevõtte juurutus vajab järgmisi teenuseid.",
+    "items": [
+      "<strong>PostgreSQL koos <code>pgvector</code>-iga.</strong> See on kohustuslik ja seda ei saa millegagi asendada: migratsioonid käivitavad <code>CREATE EXTENSION vector</code> ning loovad <code>vector(1024)</code> veerud. Tootmiskeskkond kasutab <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 ja pnpm.</strong> Kõik kataloogi <code>infrastructure/docker/</code> Dockerfile'id põhinevad kujutisel <code>node:22-slim</code> ning hoidla paketihaldur on määratud juurkataloogi failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>OpenAI-ga ühilduv mudeli lõpp-punkt ja selle võti.</strong> Nii agendid kui ka manused kasutavad seda. Vt allpool jaotist „Järelduste seadistamine”.",
+      "<strong>S3-ühilduv objektisalvestus</strong> kõigi juurutuste jaoks peale kohaliku arenduskeskkonna. Väljaspool režiimi <code>local</code> keeldutakse kohaliku ketta kasutamisest üleslaadimisteks. Keeldumine peatab käivituse, mitte ei jäta teenust osaliselt tööle — vt jaotist „Üks masin või hallatav pilv”."
+    ],
+    "tooling": "Allpool kirjeldatud konteinerlahenduseks on vaja Dockerit ja pöördpuhverserverit; internetist ligipääsetava teenuse jaoks on vaja domeeni ja TLS-i.",
+    "sizingGap": "Hoidlas pole kirjas riistvara miinimumnõudeid inimeste arvu järgi (protsessor, mälu ja ketas), seega ei anna ka see leht neid numbreid."
+  },
+  "components": {
+    "heading": "Komponendid ja nende koostöö",
+    "columns": {
+      "component": "Komponent",
+      "whatItIs": "Kirjeldus",
+      "ingress": "Võtab välisühendusi vastu"
+    },
+    "yes": "Jah",
+    "no": "Ei",
+    "objectStorageName": "Objektisalvestus",
+    "rows": {
+      "admin": "Toote kasutajaliides — Vite'i loodud staatiline komplekt, mida teenindab nginx.",
+      "api": "Fastify HTTP/WebSocket API. Kõik kliendid suhtlevad ainult sellega.",
+      "gateway": "Valikuline APNs-i ja FCM-i tõukesõnumite vahendus. Vaikimisi välja lülitatud; lubage see ainult siis, kui seda vajate.",
+      "objectStorage": "Manused, avatarid ja teadmusbaasi failid. S3-ühilduv; tootmiskeskkonnas MinIO.",
+      "postgres": "Andmebaas, tööde järjekord ja reaalaja sündmuste kanal — kõik kolm.",
+      "web": "Avalik veebisait. Staatiline, valikuline ega ole toote käitamiseks vajalik.",
+      "worker": "Agentide orkestreerimine ja taustkäivitused. Loeb tööde järjekorda ega ava porti."
+    },
+    "oneImage": "API ja töötleja kasutavad <strong>ühte kujutist</strong>. Paketid on tihedalt seotud, seega <code>Dockerfile.app</code> ehitab need koos ning töötleja konteiner käivitab käsu <code>node worker/dist/index.js</code>. Režiimis <code>local</code> töötleja konteinerit pole: API käitab töötlejat oma protsessi sees.",
+    "noRedis": "<strong>Redist ei kasutata.</strong> Tööde järjekord ja reaalaja transport töötavad mõlemad Postgresi peal teadliku valikuna, mitte juhusliku väljajätuna — samal põhjusel kustutab Google Cloudi kataloog Pub/Subi ja Redise moodulid. ",
+    "ports": {
+      "heading": "Pordid",
+      "local": "Kohalikus arenduses kasutab API vaikimisi porti <code>5454</code> ja haldusliides porti <code>5455</code>. Iga checkout saab valida oma pordipaari, määrates keskkonnas või hoidla <code>.env</code>-failis väärtused <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code>. Neid samu väärtusi loevad kõik hoidla tööriistad, sealhulgas brauseritestid. Valige pordid enne käivitamist ja jätke need samaks: töötava teenuse pordi muutmine jätab haldusliidese vale API-ga suhtlema.",
+      "production": "Tootmiskeskkonnale see reegel ei kehti. API konteiner kuulab sisemiselt pordil <code>5554</code> (määratud väärtusega <code>NESSIE_API_PORT</code>) ja tõukesõnumite vahendus pordil <code>5556</code>; mõlemad asuvad pöördpuhverserveri taga."
+    }
+  },
+  "development": {
+    "heading": "Ühes masinas käitamine arenduseks",
+    "intro": "Hoidlas on Compose'i fail, mis käivitab ainult andmebaasi — kohalikuks arenduseks sellest piisab.",
+    "afterInstall": "Konteiner avaldab Postgresi pordil <code>55432</code>; kasutaja, parooli ja andmebaasi nimi on kõigil <code>nessie</code>. Lisage ühendusstring hoidla juurkataloogi <code>.env</code>-faili — API arendusskript loeb seda — ning seejärel käivitage migratsioonid ja ehitage töötleja üks kord. Kohalikus režiimis laadib API töötleja ehitatud <code>dist</code>-kataloogist:",
+    "afterEnv": "<code>pnpm dev</code> käivitab API ja haldusliidese paralleelselt koos kuuma taaslaadimisega portidel 5454 ja 5455. Kontrollige API vastust päringuga <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres ja pgvectori nõue",
+    "extensions": "Migratsioonid loovad ise kolm laiendust — <code>vector</code>, <code>pg_trgm</code> ja <code>pgcrypto</code> — seega peab neid käivitaval rollil olema luba laiendusi luua. Hallatava Postgresi puhul kontrollige seda enne kõike muud.",
+    "vectorWidth": "Vektori mõõtmete arv on skeemi osa, mitte seadistus. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ja <code>knowledge_page_chunks.embedding</code> on tüüpi <code>vector(N)</code> veerud. <code>N</code> on määratud ühes kohas: <code>EMBEDDING_DIMENSIONS</code> failis <code>packages/schemas/src/embedding.ts</code>. Praegune väärtus on 1024, mida kasutab tootmiskeskkonna manustamismudel. Iga manustamispäring saadab selle mõõtmete arvu, nii et teise arvu tagastav teenusepakkuja põhjustab selge vea, mitte sobimatute vektorite kirjutamise andmebaasi. Teise mõõtmete arvuga mudelile üleminekuks tuleb muuta seda konstanti, teha kolme veeru tüüpi muutev migratsioon ja vektorid uuesti arvutada. Eri mõõtmetega vektoreid ei saa teisendada, seega seab migratsioon need nulliks, mitte ei kärbi neid.",
+    "sharedNetwork": "Kui käitate Nessiet koos teiste rakendustega ühises Dockeri võrgus, andke andmebaasikonteinerile eristuv nimi. Projekti Compose'i teenuse nimi on <code>nessie-postgres</code>, mitte <code>postgres</code>, sest teenuse nimest saab ühises võrgus DNS-alias. Kokkupõrke korral jaguneksid päringud aadressile <code>postgres:5432</code> kahe andmebaasi vahel."
+  },
+  "configuration": {
+    "heading": "Seadistamine",
+    "layers": "Käitusaegne seadistus koosneb API-sse ja töötlejasse kirjutuskaitstult ühendatud failist <code>nessie.config.json</code> ning selle peale seatud keskkonnamuutujatest. Nende vaheline vastendus on määratud failis <code>packages/config</code> oleva <code>ConfigEnvMap</code>-iga, mis on autoriteetne seadete loend.",
+    "mode": "<code>NESSIE_MODE</code> määrab juurutuse tüübi: <code>local</code> (vaikimisi ja arendajate töövoog), <code>hosted</code> või <code>selfHosted</code> (iseseisvalt majutatud paigalduse režiim). See lülitab arendaja sisselogimise välja ja nõuab CORS-i lubatud päritolude loendit.",
+    "tableIntro": "Ilma nende seadeteta <code>selfHosted</code>-juurutus ei käivitu või ei tööta:",
+    "columns": {
+      "variable": "Muutuja",
+      "why": "Milleks seda vaja on"
+    },
+    "rows": {
+      "authSecret": "32 baiti kuueteistkümnendvormingus (<code>openssl rand -hex 32</code>). Allkirjastab sessioonid ja alglaadimistõendid. Väljaspool režiimi <code>local</code> peatub käivitus, kui see puudub. Väärtus peab olema kõigil replikatel ja juurutustel sama, vastasel juhul lõpevad kõik sessioonid iga väljalaskega.",
+      "cors": "Haldusliidese päritolu. Haldusliides ja API asuvad eri päritoludel ning API peab lubama selle päritolu, millelt seda kasutatakse.",
+      "database": "Postgresi ühendusstring.",
+      "keyRing": "JSON-võtmerõngas ja aktiivset juurvõtit valiv silt; nõutud väljaspool režiimi <code>local</code>. See on allkirjastusvõtmest <em>eraldi</em> juurvõti — rõngas krüpteerib kõik Nessie püsivalt salvestatud saladused. Ärge kasutage mõlema jaoks sama väärtust.",
+      "model": "Kuhu järelduspäringud saadetakse. Vt allpool.",
+      "publicUrls": "Kasutatakse OAuth-i ümbersuunamise URI-de loomiseks väljaspool HTTP-päringut. Kui esimene URL puudub, annab API päringu ajal vea.",
+      "storage": "Väärtus peab olema <code>s3</code>. <code>filesystem</code> on vaikeväärtus, kuid režiimides <code>hosted</code> ja <code>selfHosted</code> pole see lubatud. Kui juurutuses seda seadet ei määrata, ei käivitu teenus, selle asemel et kirjutada üleslaadimised kettale, mida teised konteinerid lugeda ei saa."
+    },
+    "example": "Failis <code>infrastructure/compose/.env.prod.example</code> on kõigi seadete täpne kuju; valikulised jaotised — objektisalvestus, saladuste hoidla, SSO ja ühendatud e-post — on seal kommentaaridena alles. Täielik loend koos kõigi valikuliste seadetega on failis <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Juurutamine Docker Compose'iga",
+    "intro": "Kopeerige <code>.env.prod.example</code> faili <code>.env</code> nime all faili <code>docker-compose.prod.yml</code> kõrvale ja täitke seaded. Seejärel käivitage andmebaas, ehitage rakendus, rakendage migratsioonid ja käivitage teenused. Järjekord on tähtis: migratsioonid ja algandmed tuleb laadida juba töötavasse andmebaasi enne, kui ükski teenus päringuid vastu võtab.",
+    "lint": "Tootmiskeskkonna Dockerfile'id käivitavad iga paketi lintimise enne selle ehitamist, nii et lintimise viga peatab ehituse.",
+    "reconcile": {
+      "heading": "Kooskõlastamise samm on kohustuslik",
+      "body": "<code>reconcile</code> lisab iga organisatsiooni vaikimisi poliitikareeglid ning täiendab kaitstud MCP ja Personal Assistanti tööriistade õigusi. Varem tegi API seda igal käivitusel igas replikas. Nüüd loob see ühenduse, jääb kuulama ega tee muud, seega <strong>jäävad esimene organisatsioon poliitikareegliteta ja kõik agentide sidumised keelatakse, kui see samm vahele jätta</strong>. Käsk on korduskäivitamisel ohutu, nii et selle käivitamine iga juurutusega ei maksa midagi. Ka käsitsi paigaldatud uuendus peab selle käivitama."
+    }
+  },
+  "firstOwner": {
+    "heading": "Esimene omanikukonto",
+    "intro": "Värskes <code>selfHosted</code>-paigalduses pole kasutajaid, seega loob API ühekordse alglaadimistõendi ja logib seadistamise URL-i. Tõend asub Postgresis, mitte protsessis, nii et kõik koopiad kasutavad sama tõendit.",
+    "open": "Avage <bootstrapUrl/> ja looge omaniku konto. Tõend aegub 15 minuti pärast; uue loomiseks taaskäivitage API teenus.",
+    "sso": "<strong>Kui seadistate SSO, pole alglaadimist üldse vaja.</strong> Välise autentimisteenuse lubamisel lülitatakse alglaadimisrežiim kohe välja, et see sisselogimislehte üle ei võtaks. Esimene SSO kaudu sisse loginud inimene seadistab vaikimisi tiimi ja saab selle omanikuks."
+  },
+  "inference": {
+    "heading": "Järelduste seadistamine",
+    "chat": "Vestlus kasutab OpenAI-ga ühilduvat liidest. <code>NESSIE_MODEL_BASE_URL</code> määrab lõpp-punkti, <code>NESSIE_MODEL_API_KEY</code> kandja-tokeni ja <code>NESSIE_MODEL_PROVIDER</code> adapteri. Nessie sisaldab adaptereid väärtustele <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>; teiste teenustega ühendutakse üldise OpenAI-ga ühilduva ühenduse kaudu. <code>NESSIE_MODEL_NAME</code> määrab juurutuse vaikimisi mudeli, kuid konkreetsele agendile valitud mudel on sellest tähtsam.",
+    "embeddings": "<strong>Manustamised suunatakse eraldi</strong>, sest vestluse teenusepakkuja ei pruugi neid pakkuda — näiteks DeepSeekil pole manustamise lõpp-punkti. Iga määramata <code>NESSIE_EMBEDDING_*</code> väli pärib vestluse teenusepakkuja seaded, nii et kui ühtki neist ei määrata, tehakse manustamised vestluse lõpp-punkti kaudu. Kui vestluse teenusepakkuja manustamist ei toeta, määrake <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja teenuse järgi suunavas puhverserveris ka teenuse segment. Vale seadistus põhjustab vaikse, mitte selge vea: mälu meenutamine ja teadmusbaasi otsing lähevad üle leksikaalsele otsingule ning jätkavad tööd, logides selle käigus <code>kb_search: query embedding failed</code>.",
+    "accounting": "Nessie enda kulude arvestus — organisatsioonipõhine tokenite pearaamat ja eelarvepiirang — ei sõltu valitud lõpp-punktist. See toimib ühtemoodi nii allkirjastatud päringupõhise arvestusega kui ka ilma selleta."
+  },
+  "signIn": {
+    "heading": "Sisselogimine",
+    "intro": "Nessie autentib inimesi teenuse UnlikeOtherAI kaudu, mis haldab ka organisatsioonide ja tiimide struktuuri. Haldusliidese sisselogimislehel on üks nupp „Logi sisse / Registreeru”.",
+    "flow": "Ühendus kasutab seadistuse JWT voogu, mitte standardset OIDC-d: API pakub allkirjastatud RS256 seadistusdokumenti aadressil <code>GET /api/auth/sso/config</code> ja sellele vastavat JWKS-i aadressil <code>GET /.well-known/jwks.json</code>; mõlemad asuvad API hostis. Seadistamine toimub üks kord: looge RSA-2048 võtmepaar ja määrake <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>. Klõpsake nuppu üks kord, et esitada integratsioonitaotlus. Pärast selle heakskiitmist saadetakse kontakt-aadressile ühekordne link, mis sisaldab kliendi saladust. Määrake <code>UOA_CLIENT_SECRET</code> ja taaskäivitage API. <code>kid</code> peab olema iga domeeni puhul kordumatu."
+  },
+  "domain": {
+    "heading": "Domeen ja TLS",
+    "origins": "Juurutus kasutab kolme aadressi: avalik veebisait, haldusliides ja API. <strong>Haldusliidese ja API päritolud ei ole omavahel asendatavad.</strong> <code>Dockerfile.admin</code> lisab <code>VITE_API_BASE_URL</code>-i komplekti ehitamise ajal. Seetõttu tuleb iga haldusliidese komplekt — ka töölauarakendusse manustatud komplekt — ehitada API päritoluga. Kui kasutate ehitamisel haldusliidese enda päritolu, suunatakse <code>/api/auth/providers</code> päring haldusliidese HTML-i kestale ja sisselogimine jääb teatele „Teenusepakkujaid laaditakse...” kinni.",
+    "proxy": "Tootmiskeskkonnas lõpetab TLS-i Caddy, mis hangib hostinimepõhised sertifikaadid HTTP-01 kaudu ega vaja DNS-teenuse pakkuja pistikprogrammi. Suunake puhverserveri liiklus haldusliidese ja veebikonteineri porti 80 ning API sisemisele pordile.",
+    "hops": "Määrake <code>NESSIE_API_TRUSTED_PROXY_HOPS</code>-iga API ees olevate puhverserverite arv; ühe pöördpuhverserveri taga on väärtus 1. Vaikeväärtus <code>0</code> eirab päist <code>X-Forwarded-For</code> täielikult. See mõjutab kahte asja: selle järgi rakendatakse autentimise päringupiiranguid. Liiga väikese väärtuse korral kasutavad kõik kliendid puhverserveri ühist piirangut, liiga suure väärtuse korral saab klient oma aadressi võltsida. Valige pigem väiksem arv ja mõõtke tegelik vajadus üle.",
+    "subdomains": "Iga organisatsiooni ja tiimi teenindamine oma alamdomeenilt on võimalik, kuid vaikimisi välja lülitatud. Seda juhib <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Kui see pole määratud, ei suunata rentnikke hostinime järgi. Sertifikaadi väljastamise piirang <code>NESSIE_TLS_CHECK_KEY</code> keeldub kõigist päringutest, kuni see on määramata — see on õige vaikevalik juurutuse puhul, mis seda funktsiooni ei kasuta.",
+    "health": {
+      "heading": "Tervisekontrollid",
+      "columns": {
+        "endpoint": "Lõpp-punkt",
+        "question": "Millele see vastab"
+      },
+      "rows": {
+        "alive": "Kas see protsess töötab? Ebaõnnestub alles siis, kui protsess hakkab lõpetama.",
+        "ops": "Kuidas juurutusel läheb? Inimesele mõeldud ülevaade töötleja elumärkidest, järjekorra pikkusest ja ebaõnnestunud töödest — mitte kontrollpäring.",
+        "ready": "Kas see koopia võib uusi päringuid vastu võtta? Koormusjaotur tuleb suunata sellele lõpp-punktile."
+      },
+      "drain": "Signaali <code>SIGTERM</code> saamisel lõpetab API pooleliolevad päringud, mitte ei sulge end kohe. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> piirab lõpetamisaega ja on vaikimisi 25 sekundit. Hoidke see allpool orkestreerija konteinerile antud ajapikendust, muidu tapab käituskeskkond protsessi enne ning lõpetamisest pole kasu."
+    }
+  },
+  "upgrading": {
+    "heading": "Uuendamine",
+    "steps": "Uuendamiseks käivitage olemasoleva andmebaasi vastu <code>prisma migrate deploy</code>, seejärel laadige algandmed ja käivitage <code>reconcile</code>. Need on samad neli käsku mis esmasel juurutamisel.",
+    "tested": "Uuendust testitakse tegeliku isemajutaja töövoo, mitte tühja andmebaasiga: CI taastab kakskümmend migratsiooni vana hetktõmmise, viib selle praeguse versioonini, valideerib skeemi ja teeb põhitabelites suitsutesti. Kõik selle ajavahemiku väljalasked on kontrollitud uuenduse lähteversioonid. Migratsioonikaustad muutuvad pärast sissekandmist muutmatuks. Lintimise samm peatab ehituse, kui kaust ümber nimetatakse, nummerdatakse ümber, kustutatakse või muudetakse, sest kõik need muudatused lõhuvad käsu <code>migrate deploy</code> andmebaasis, kuhu vana rida on juba salvestatud.",
+    "parked": "<strong>Üks ebaõnnestunud migratsioon peatab kõik järgnevad juurutused.</strong> <code>migrate deploy</code> peatub esimese vea korral ja keeldub veaga <code>P3009</code> kõigist hilisematest migratsioonidest. Seega jääb paigaldus vana väljalaske juurde, kuni keegi vea käsitsi lahendab. Projekti enda tootmiskeskkonnas lükati sel põhjusel terve päeva kõik juurutused tagasi. Enne vea lahendamist kontrollige, et nurjunud migratsioon tõesti tagasi pöörati: selle loodud objektid ei tohi alles olla ning muudetud objektid peavad olema algsel kujul. Alles siis märkige migratsioon tagasipööratuks. Osaliselt rakendunud migratsiooni ei tohi selliselt märkida.",
+    "backupGap": "Hoidlas pole isemajutatud Compose'i juurutuse varundamist ega taastamist dokumenteeritud, seega ei kirjelda see leht ka vastavat toimingut."
+  },
+  "scaling": {
+    "heading": "Üks masin või hallatav pilv",
+    "proven": "Ülal kirjeldatud ühe serveri Docker Compose'i lahendus on ainus tõestatud variant: projekti enda tootmiskeskkond töötab nii ühel serveril, kus andmebaas, objektisalvestus, API, töötleja, haldusliides ja veebisait on konteineritena ühise pöördpuhverserveri taga.",
+    "enforced": "Ühelt masinalt suuremaks skaleerimine muudab kolme asja ning nende piirangud on jõustatud, mitte pelgalt soovituslikud. Väljaspool režiimi <code>local</code> käituvad API ja töötleja eraldi protsessidena ning kummastki võib olla mitu koopiat. Seetõttu keelatakse kõik funktsioonid, mis eeldavad, et üks protsess omab masina ketast: failisüsteemil põhinev objektisalvestus (käivitustõrge), <code>docker</code>-pakkujaga täitmiskeskkonna mallid (ei tööta ja ettevalmistamine ebaõnnestub selgelt) ning sisseehitatud tööriistad <code>file_read</code>, <code>file_write</code> ja <code>file_glob</code> (agent saab lugeda ebaõnnestunud tööriistatulemust). Iga keeldumine nimetab seade, režiimi ja sobiva alternatiivi.",
+    "cloud": "Hallatava pilve jaoks sisaldab hoidla Google Cloudi sihtivat Terraformi kataloogi <code>infrastructure/terraform/</code>. Seal käitatakse API-d Cloud Runi teenusena vähemalt ühe eksemplariga — see hoiab püsivat Postgresi <code>LISTEN</code>-ühendust ja käivitab hooldustöid, nii et nullini skaleerimine peataks reaalajas edastuse. Töötleja on Cloud Runi töötajate kogum, sest see ei ava porti ja teenusena ei muutuks kunagi valmisolevaks. Iga väljalaset piirab migratsioonitöö. Lisaks on kasutusel Cloud SQL for PostgreSQL 17 ja GCS-i salvestusruum, millele pääseb ligi S3-ühilduva taustsüsteemi kaudu.",
+    "unwalked": "<strong>See lahendus on kirja pandud, kuid läbi proovimata.</strong> Nii ütleb hoidla ja nii ütleb ka see leht: selle jaoks pole Google Cloudi projekti loodud, ühtki konfiguratsiooni pole päris projekti põhjal kavandatud ega rakendatud, GCS-i mitmeosalise üleslaadimise rada pole päris salvestusruumis testitud, töötajate kogumi ressursitüüp on valideerimata ja usaldatud puhverserveri hüpete arv on mõõtmata kohatäitja. Ka haldusliidest ega avalikku veebisaiti pole seal kirjeldatud. Käsitlege seda kontrollimist vajava lähtekohana, mitte toetatud juurutusena.",
+    "dataPage": "Eraldi lehel kirjeldatakse, kus juurutuse andmed asuvad, mida tarkvara talletab ja mida teadlikult ei talleta: <eu>Valmistatud EL-is ja teie andmete asukoht</eu>."
+  }
+}
+
