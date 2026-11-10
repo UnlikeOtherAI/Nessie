@@ -22,7 +22,10 @@ export const AgentModelFundingSchema = z.object({
 /** A built-in's private choice of a tier of the organisation's models. */
 export const AgentModelFundingTierSelectionSchema = z.object({ modelTier: AgentModelTierSchema }).strict()
 
-/** A person's own named model: a personal plan's (`subscriptionId`) or one on their computer (`localInferenceBindingId`). */
+/**
+ * A person's own named model: a personal plan's (`subscriptionId`) or one on
+ * their computer (`localInferenceBindingId`).
+ */
 export const AgentModelFundingNamedSelectionSchema = z.object({
   subscriptionId: z.string().uuid().optional(),
   localInferenceBindingId: z.string().uuid().optional(),
