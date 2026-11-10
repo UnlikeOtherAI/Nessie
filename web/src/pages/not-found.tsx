@@ -11,7 +11,7 @@ import { docsPages } from './registry'
  * that moved.
  */
 export const NotFound = () => {
-  const get = useNamespaces(['common'])
+  const get = useNamespaces(['common', 'pageMeta'])
   const copy = get('common').notFound
   return (
     <>
