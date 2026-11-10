@@ -29,6 +29,10 @@ const baseline = process.env.NESSIE_DASHBOARD_VISUALS_BASELINE === '1'
 const THEMES = ['nessie', 'sandstone', 'midnight']
 const WIDTHS = [1440, 390]
 
+// Every case is drawn and saved before the run fails, so a failure comes with its picture.
+const failures = []
+const check = (condition, message) => { if (!condition) failures.push(message) }
+
 const server = await startAdmin()
 let browser
 try {
@@ -100,19 +104,19 @@ try {
             }
           })
         })
-        assert.equal(report.length, design.widgets.length, `${name}: every widget is drawn`)
+        const before = failures.length
+        check(report.length === design.widgets.length, `${name}: every widget is drawn`)
         for (const card of baseline ? [] : report) {
-          assert.ok(card.titleVisible, `${name}: "${card.title}" shows its title`)
-          assert.notEqual(card.valueVisible, false, `${name}: "${card.title}" shows its whole number`)
-          assert.ok(!card.overflowsPage, `${name}: "${card.title}" stays inside the page`)
-          if (card.plotHeight !== null) {
-            assert.ok(card.plotHeight >= 96, `${name}: "${card.title}" has a readable plot (${card.plotHeight}px)`)
-          }
+          check(card.titleVisible, `${name}: "${card.title}" shows its title`)
+          check(card.valueVisible !== false, `${name}: "${card.title}" shows its whole number`)
+          check(!card.overflowsPage, `${name}: "${card.title}" stays inside the page`)
+          check(card.plotHeight === null || card.plotHeight >= 96,
+            `${name}: "${card.title}" has a readable plot (${card.plotHeight}px)`)
         }
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}.png`) })
-        assert.deepEqual(errors, [], `${name}: no page errors`)
+        check(errors.length === 0, `${name}: page errors ${JSON.stringify(errors)}`)
         await context.close()
-        console.log(`ok ${name}`)
+        console.log(`${failures.length === before ? 'ok' : 'FAILED'} ${name}`)
       }
     }
   }
@@ -120,3 +124,4 @@ try {
   await browser?.close()
   await stopProcess(server)
 }
+assert.deepEqual(failures, [])

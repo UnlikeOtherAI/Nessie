@@ -80,6 +80,26 @@ binding names a declared field of the correct type. Number cards may choose one
 of the product's fixed Font Awesome Free icon identifiers; they cannot supply an
 SVG, CSS class, or arbitrary icon name.
 
+Each kind has a small presentation vocabulary, all of it closed. A number card
+can show the change against a comparison column, a sparkline of a numeric
+column across the source's rows, an icon and one line of detail. A trend is a
+line, an area, or one column per period for counted events. A breakdown of one
+measure draws as a ranked list of bars with its labels and values as text. A
+table column can draw a short categorical value as a toned chip
+(`display: "badge"`, with `tones` mapping the source's own values to a tone) or
+a number beside a bar scaled to the column's largest value (`display: "bar"`).
+A widget's title can carry a small status chip, and one card can be the
+emphasised headline.
+
+Series take their colours from one fixed palette in a fixed order, stepped for
+light and dark themes; two or more series always show a legend, and one series
+never does because the title already names it. An author picks a tone only
+where colour says something about state. The card adapts to the size the
+layout gives it: the number and the plot keep their room, and the caption, the
+freshness wording and a sparkline's own row give way first, so a small card is
+never a clipped one. The rules and tokens are in the
+[design system](standards/design-system.md#dashboard-widgets).
+
 Table columns may set `linkTo` to a declared string column containing the
 row’s destination. Only absolute HTTP(S) URLs without embedded credentials
 become links; missing or unsafe destinations keep the cell as text. Links open
