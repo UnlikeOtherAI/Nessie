@@ -1,14 +1,14 @@
 {
-  "label": "Prijava na newsletter",
-  "title": "Primajte Nessie novosti",
-  "description": "Novosti i obavijesti o proizvodu Nessie.",
+  "label": "Prijava na bilten",
+  "title": "Primajte novosti o Nessieju",
+  "description": "Novosti o proizvodu i ažuriranja od Nessieja.",
   "requiredNote": "označava obavezno polje",
-  "emailLabel": "E-mail adresa",
-  "submit": "Pretplatite se na newsletter",
-  "success": "Još samo jedan korak. Poslali smo vam e-mail – potvrdite adresu klikom na link u njemu.",
+  "emailLabel": "Adresa e-pošte",
+  "submit": "Pretplati se na bilten",
+  "success": "Još samo jedan korak. Poslali smo vam e-poštu – potvrdite adresu klikom na vezu u poruci.",
   "errors": {
-    "email": "Unesite važeću e-mail adresu.",
-    "failed": "Nešto je pošlo po zlu. Pokušajte ponovo.",
+    "email": "Unesite važeću adresu e-pošte.",
+    "failed": "Došlo je do greške. Pokušajte ponovo.",
     "required": "Ovo polje je obavezno."
   }
 }
