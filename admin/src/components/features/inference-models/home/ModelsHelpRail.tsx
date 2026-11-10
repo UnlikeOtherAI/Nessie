@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { HelpRail, HelpRailGuideLink, HelpRailSection, HelpRailTerms } from '../../../shared/HelpRail'
-import { MODELS_GUIDE_HREF } from '../../model-tiers/TierPlanScreen'
+import { MODELS_GUIDE_HREF } from '../../model-tiers/tier-copy'
 import type { ModelsScope } from './models-home-model'
 
 /**
