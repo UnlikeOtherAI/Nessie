@@ -251,7 +251,6 @@
     "runNow": "Run now",
     "resume": "Resume",
     "pause": "Pause",
-    "recentDeliveries": "Recent deliveries",
     "noDeliveries": "No deliveries yet",
     "run": "run {{runId}}",
     "manual": "manual",
@@ -260,7 +259,6 @@
     "configuredCount": "{{count}} configured",
     "configuredCount_one": "{{count}} configured",
     "configuredCount_other": "{{count}} configured",
-    "new": "New trigger",
     "empty": "Nothing runs automatically for {{name}} yet.",
     "configuredCount_few": "{{count}} configured",
     "notRunYet": "It has not run yet.",
@@ -275,18 +273,27 @@
     "resumeFailed": "It could not be resumed.",
     "descriptionFor": "What wakes {{name}}, and when it last ran.",
     "personalDescription": "What wakes {{name}} for you. Only you see these: each one runs as you and answers in this conversation.",
-    "seeAutomations": "See them in Automations"
+    "seeAutomations": "See them in Automations",
+    "askAgent": "Ask {{name}} for a new schedule",
+    "askHere": "To add a schedule, ask {{name}} in this conversation.",
+    "askFailed": "The conversation could not be opened.",
+    "addByHand": "Add a trigger yourself",
+    "addOfType": "Add an “{{type}}” trigger",
+    "done": {
+      "heading": "Done",
+      "ran": "Ran",
+      "result": "Result",
+      "didNotRun": "Did not run",
+      "label": "One-off schedules that have run",
+      "open": "Open {{name}}",
+      "loadError": "The schedules that have run could not be loaded."
+    }
   },
   "triggerStatus": {
     "active": "Active",
     "paused": "Paused",
     "error": "Error",
     "needs_reauthorization": "Needs reauthorization"
-  },
-  "deliveryStatus": {
-    "delivered": "Delivered",
-    "failed": "Failed",
-    "pending": "Pending"
   },
   "designer": {
     "chatFailed": "Agent Designer could not respond. Try again.",

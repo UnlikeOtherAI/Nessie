@@ -51,7 +51,8 @@ export const runAgentTriggerListTool = async (
     outputPreview: triggers.length === 0
       ? 'This agent has no triggers.'
       : triggers.map((trigger) =>
-        `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.status} | enabled=${trigger.enabled}`,
+        `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
+        + ` | enabled=${trigger.enabled}`,
       ).join('\n'),
     toolName: 'agent_trigger_list',
   }

@@ -36,7 +36,8 @@
     "allAgents": "Alle Agents",
     "allProjects": "Alle Projekte",
     "on": "Ein",
-    "turnedOff": "Ausgeschaltet"
+    "turnedOff": "Ausgeschaltet",
+    "done": "Erledigt"
   },
   "detail": {
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
@@ -105,7 +106,8 @@
     "once": "Einmal {{time}}",
     "oneOffUnscheduled": "Einmalig (kein Lauf geplant)",
     "rolling": "Stille Läufe in einer Statusmeldung bündeln",
-    "eachRun": "Jeden Lauf als neue Nachricht posten"
+    "eachRun": "Jeden Lauf als neue Nachricht posten",
+    "oneOff": "Einmalig"
   },
   "target": {
     "workflow": "Workflow {{id}}",
@@ -141,7 +143,8 @@
     "status": "Status",
     "type": "Typ",
     "nextRun": "Nächster Lauf",
-    "open": "Öffnen"
+    "open": "Öffnen",
+    "lastRan": "Zuletzt ausgeführt"
   },
   "picker": {
     "triggerType": "Auslösertyp",

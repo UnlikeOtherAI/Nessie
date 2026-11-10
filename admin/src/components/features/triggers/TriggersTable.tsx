@@ -2,8 +2,8 @@ import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { useTranslation } from 'react-i18next'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Pill } from '../../primitives/Pill'
-import { triggerStatusSentence } from '../../../lib/status-sentences'
-import { formatRelativeTime, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
+import { triggerStateSentence } from '../../../lib/status-sentences'
+import { formatRelativeTime, formatTimestamp, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
   getTriggerTone, getTriggerTypeLabel, type TriggerRegistryMaps } from './trigger-presentation'
 
 type Props = {
@@ -13,8 +13,8 @@ type Props = {
 
 export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, triggers }: Props) => {
   const { t } = useTranslation('triggers')
-  const status = (row: AgentTriggerRecord) => <Pill height="control" tone={getTriggerTone(row.status)} uppercase={false}>
-    {triggerStatusSentence(row.status).label}
+  const status = (row: AgentTriggerRecord) => <Pill height="control" tone={getTriggerTone(row)} uppercase={false}>
+    {triggerStateSentence(row).label}
   </Pill>
   const next = (row: AgentTriggerRecord) => row.status === 'active' ? formatRelativeTime(row.nextRunAt) ?? '—' : '—'
   const columns: DataTableColumn<AgentTriggerRecord>[] = [
@@ -27,7 +27,10 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
         {status(row)}<span>{getTriggerTypeLabel(row)}</span>
-        <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>
+        {/* A done one-off has no next run; when it ran is what is left to say. */}
+        {row.done
+          ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>
+          : <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>}
       </div>
     </> },
 

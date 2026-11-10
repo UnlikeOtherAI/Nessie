@@ -1,7 +1,7 @@
 import { usePagedList } from '../pagination/usePagedList'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { AgentTriggerMachineAccessEffect } from '@nessie/schemas'
+import { AgentDoneTriggerRecordSchema, type AgentDoneTriggerRecord, type AgentTriggerMachineAccessEffect } from '@nessie/schemas'
 import type {
   AgentTriggerActivityRecord,
   AgentTriggerDeliveryRecord,
@@ -46,16 +46,40 @@ export const useTrigger = (triggerId?: string, enabled = true) => {
   })
 }
 
+/**
+ * An agent's live triggers: everything except its done one-off schedules,
+ * which only accumulate and are read a page at a time (`useAgentDoneTriggers`).
+ */
 export const useAgentTriggers = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
   return useQuery<AgentTriggerRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggers(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers`),
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers?state=live`),
     enabled: enabled && Boolean(agentId),
   })
 }
+
+/**
+ * An agent's done one-off schedules, newest first, each with how its run
+ * ended. `threadId` narrows them to one conversation's, as that conversation's
+ * Triggers tab asks. The page position lives in the address under `done-`.
+ */
+export const useAgentDoneTriggers = (
+  agentId: string | undefined,
+  options: { enabled?: boolean; threadId?: string } = {},
+) =>
+  usePagedList<AgentDoneTriggerRecord>({
+    enabled: (options.enabled ?? true) && Boolean(agentId),
+    paramPrefix: 'done-',
+    params: options.threadId ? { threadId: options.threadId } : {},
+    path: `/api/agents/${agentId}/triggers/done`,
+    preferenceKey: 'agent-done-triggers',
+    queryKey: triggerKeys.agentDone(agentId),
+    schema: AgentDoneTriggerRecordSchema.array(),
+    scope: options.threadId ? `${agentId}:${options.threadId}` : agentId,
+  })
 
 /**
  * How often the live read repeats. Idle triggers change on a human timescale,
@@ -77,7 +101,8 @@ export const useAgentTriggerActivity = (agentId?: string, enabled = true) => {
   return useQuery<AgentTriggerActivityRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggerActivity(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers/activity`),
+    // The live list's rows only: a done one-off's outcome rides with its own page.
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers/activity?state=live`),
     enabled: enabled && Boolean(agentId),
     refetchInterval: (query) =>
       hasRunningTriggers(query.state.data ?? [])

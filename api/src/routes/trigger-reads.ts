@@ -1,15 +1,20 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { AgentTriggerActivityRecordSchema, AgentTriggerRecordSchema, PaginationParamsSchema,
+import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTriggerActivityRecordSchema,
+  AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 import { EmailTriggerSetupError, listAgentTriggers, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listAgentTriggerActivity } from '../services/triggers.js'
+import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 
-/** The owning history and bounded activity previews share the trigger's reader gate. */
+/**
+ * The owning history and bounded activity previews share the trigger's reader gate.
+ * An agent's list is read in two parts: everything live at once (`state=live`),
+ * and its done one-off schedules a page at a time, behind the same holder.
+ */
 export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const reader = createTriggerReader(deps)
   const readableTrigger = async (actor: AuthorizedActionContext, id: string, reply: FastifyReply) => {
@@ -44,20 +49,36 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
     if (!params) return reply
+    const query = parseInput(AgentTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
     const holder = await holderForRead(actor, params.agentId, reply)
     if (!holder) return reply
     return createApiResponse(AgentTriggerRecordSchema.array().parse(
-      await listAgentTriggers(deps.prisma, params.agentId, holder)))
+      await listAgentTriggers(deps.prisma, params.agentId, holder, query)))
+  })
+  app.get('/api/agents/:agentId/triggers/done', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    const query = parseInput(AgentDoneTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const holder = await holderForRead(actor, params.agentId, reply)
+    if (!holder) return reply
+    const page = await listDoneAgentTriggerRows(deps.prisma, params.agentId, holder, query)
+    return createApiResponse(AgentDoneTriggerRecordSchema.array().parse(page.data), page.meta)
   })
   app.get('/api/agents/:agentId/triggers/activity', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
     if (!params) return reply
+    const query = parseInput(AgentTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
     const holder = await holderForRead(actor, params.agentId, reply)
     if (!holder) return reply
     return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(
-      await listAgentTriggerActivity(deps.prisma, params.agentId, holder)))
+      await listAgentTriggerActivity(deps.prisma, params.agentId, holder, query)))
   })
   app.get('/api/triggers/:triggerId', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
