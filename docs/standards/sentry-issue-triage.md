@@ -77,7 +77,9 @@ ring. Run pnpm exec turbo run test:sentry-webhooks --filter=@nessie/team-admin
 The worker and API legs share a database only when serialized. The focused tests
 cover signed raw intake, bearer/manual bypass refusal, replay headers, bounded
 payloads, routing, concurrent creation, preserved edits, regression dedupe,
-revocation and recovery through the persisted retry.
+revocation and recovery through the persisted retry. Reauthorization is checked
+both directly and inside an existing app-recovery transaction, including rollback
+of the trigger state and retained receipts and concurrent one-time catch-up.
 
 Run pnpm --filter @nessie/admin test:e2e:sentry-webhooks locally for desktop and
 phone mode selection, epic picking, missing-secret recovery, creation and secret
