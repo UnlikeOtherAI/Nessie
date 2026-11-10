@@ -43,14 +43,11 @@
   "brief": {
     "from": "Od",
     "title": "Proč tato zpráva",
-    "hide": "Skrýt",
-    "show": "Zobrazit",
     "to": "Komu",
     "reasonBy": "Proč je agent {{agent}} vybral",
     "findings": "Co zjistil",
     "source": "(zdroj: {{title}})",
-    "evidence": "Podklady ({{count}})",
-    "folded": "Důvody a podklady agenta"
+    "evidence": "Podklady ({{count}})"
   },
   "evidence": {
     "kinds": {
