@@ -5,6 +5,7 @@
   "customer-channels": "고객-채널",
   "newsletters": "뉴스레터",
   "outreach": "아웃리치",
+  "sales-agent": "영업-에이전트",
   "employees": "직원",
   "browsers": "브라우저",
   "shared-documents": "공유-문서",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "실행기",
   "executor-setup": "실행기-설치",
+  "local-models": "로컬-모델",
   "eu": "eu",
   "contact": "문의",
   "terms": "약관",
   "privacy": "개인정보",
-  "development": "development"
+  "development": "development",
+  "local-ai": "나만의-ai"
 }

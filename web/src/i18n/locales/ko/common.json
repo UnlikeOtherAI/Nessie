@@ -54,6 +54,10 @@
           "label": "소프트웨어 개발",
           "summary": "CTO 에이전트가 티켓을 작성하고 여러분의 컴퓨터에서 구현합니다."
         },
+        "localAi": {
+          "label": "나만의 AI 모델",
+          "summary": "내 AI 요금제나 직접 호스팅하는 모델로 에이전트를 실행하세요."
+        },
         "agents": {
           "label": "AI 에이전트",
           "summary": "대화로 에이전트를 설명하고, 일하는 동안에도 주도권을 유지하세요."
@@ -113,6 +117,7 @@
       "browsers": "브라우저를 쓰는 에이전트",
       "sharedDocuments": "공유 문서",
       "development": "소프트웨어 개발",
+      "localAi": "나만의 AI 모델",
       "agents": "AI 에이전트",
       "projectManagement": "프로젝트 관리",
       "industries": "업종"

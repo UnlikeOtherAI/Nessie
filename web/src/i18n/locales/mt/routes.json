@@ -5,6 +5,7 @@
   "customer-channels": "kanali-tal-klijenti",
   "newsletters": "bullettini",
   "outreach": "kuntatt-bil-medda",
+  "sales-agent": "agent-tal-bejgh",
   "employees": "impjegati",
   "browsers": "browsers",
   "shared-documents": "dokumenti-kondivizi",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "ezekuturi",
   "executor-setup": "installa-ezekutur",
+  "local-models": "mudelli-lokali",
   "eu": "ue",
   "contact": "kuntatt",
   "terms": "termini",
   "privacy": "privatezza",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ia-tieghek"
 }

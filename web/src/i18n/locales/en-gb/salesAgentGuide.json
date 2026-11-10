@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A sales research agent takes a list of companies you already have in Docs, finds out who each one is, keeps what it found in the CRM, and writes a first message to each worth contacting. The messages wait in <strong>Clients</strong> › <strong>Outbox</strong> until a person reads them and presses Send. Nothing goes out on its own.",
+      "This guide sets one up from nothing, runs one company as a test, and then scales up. The example is a brewery, Rush, whose agent researches pubs and writes to the landlords."
+    ]
+  },
+  "pieces": {
+    "title": "The pieces, and why each is separate",
+    "text": [
+      "An agent can do only what you give it. Each of these is its own permission: turning one on never turns on another."
+    ],
+    "terms": [
+      {
+        "term": "The agent",
+        "meaning": "A shared agent with instructions for this job. Only a shared agent can prepare Outbox messages."
+      },
+      {
+        "term": "Its model",
+        "meaning": "The AI that writes its answers. Any model your organisation offers works; a capable one makes better research. See <agents>Choose its model</agents>."
+      },
+      {
+        "term": "The source in Docs",
+        "meaning": "The folder that holds your list of companies, shared with the agent under <strong>Agents with access</strong>, plus its <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> tools to read it."
+      },
+      {
+        "term": "Research tools",
+        "meaning": "<strong>Web Search</strong> and <strong>Web Fetch</strong> under <strong>Web & research</strong>, so it can read company websites and public registers."
+      },
+      {
+        "term": "CRM tools",
+        "meaning": "The <strong>DeepCRM</strong> tools that read, create and update records and notes. It works in the CRM as the person who asked."
+      },
+      {
+        "term": "A customer channel",
+        "meaning": "The email address or phone number the messages would leave from. The agent must be added to that channel."
+      },
+      {
+        "term": "Outbox tools",
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> and <strong>Rewrite Client Messages</strong>. They put messages in the Outbox; none of them sends."
+      }
+    ],
+    "after": [
+      "A computer is not part of this job. The list lives in Docs and the research is on the web, so leave computers off unless the job needs a program that only runs there."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>Access</strong> and <strong>Settings</strong> tabs.",
+      "The source: <strong>Docs</strong>, the folder with your list, then <strong>Sharing & settings</strong>.",
+      "The channel: <strong>Admin</strong> › <strong>Clients</strong>, then the channel's page.",
+      "The result: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>, and the records in <strong>Clients</strong> › <strong>Contacts</strong> and <strong>Businesses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Your list of companies in Docs: a spreadsheet with one row per company and, ideally, a stable ID for each row. See <spreadsheets>Spreadsheets</spreadsheets>.",
+      "A short document that says what you sell and what you may claim: products, what they do, and what not to promise. The agent's messages should say nothing that is not in it.",
+      "The team's CRM. See <crm>Contacts and the CRM</crm>.",
+      "An email channel or phone number in Clients that the messages will leave from. See <channels>Customer channels</channels>.",
+      "An organisation owner or admin to hand, for the tools that only they can grant."
+    ]
+  },
+  "create": {
+    "title": "Create the agent",
+    "steps": [
+      "Use the team switcher to select the team the agent will work for. Everything below happens in that team.",
+      "Open <strong>Admin</strong> › <strong>Agents</strong> and press <strong>New agent</strong>.",
+      "Describe the job to the Agent Designer, for example: “A shared agent that researches pubs from our list in Docs, keeps what it finds in the CRM and prepares a first email for us to check. It never sends anything.” Make it <strong>Shared</strong>.",
+      "Check the name, instructions and model in the <strong>Draft</strong>, then create it. It appears under <strong>Shared</strong>."
+    ],
+    "after": [
+      "More on creating and setting up agents: <agents>Agents</agents>."
+    ]
+  },
+  "source": {
+    "title": "Give it the list in Docs",
+    "steps": [
+      "Open <strong>Docs</strong> and the folder that holds the list and your offer document.",
+      "Open <strong>Sharing & settings</strong>. Under <strong>Agents with access</strong>, select the agent and wait until <strong>Saving…</strong> disappears.",
+      "On the agent's <strong>Access</strong> tab, check that the <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> tools are on. Without them the agent cannot open the folder it was given."
+    ],
+    "after": [
+      "Share the one folder the job needs, not a whole space. The agent sees only what you share with it."
+    ]
+  },
+  "research": {
+    "title": "Let it research",
+    "text": [
+      "On the agent's <strong>Access</strong> tab, search the tools for <strong>web</strong> and switch on <strong>Web Search</strong> and <strong>Web Fetch</strong>. That is enough to read company websites, directories and public business registers."
+    ],
+    "after": [
+      "A website that needs a login or does not show its content to a simple fetch needs a browser. That is a separate grant from an owner or admin: see <browsers>Agents with browsers</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Let it keep what it finds",
+    "steps": [
+      "On the agent's <strong>Access</strong> tab, find the <strong>DeepCRM</strong> section.",
+      "Switch on the groups for reading records and for creating and updating records and notes. Leave deleting off.",
+      "A tool marked <strong>Off until an owner or admin grants it</strong> needs one of them to switch it on."
+    ],
+    "after": [
+      "The agent works in the CRM as the person who asked it, so it can never reach a record that person cannot."
+    ]
+  },
+  "channel": {
+    "title": "Connect it to the channel the messages leave from",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> and the email channel or phone number the messages will leave from.",
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong> and pick it. On an email channel choose <strong>On request</strong>: “Reads and drafts when asked. Review the email and press Send yourself.” On other channels the same role is called <strong>Helps when asked</strong>.",
+      "Press <strong>Add agent</strong>. Keep any agent that already answers the channel; this one only helps when asked.",
+      "On the agent's <strong>Access</strong> tab, search the tools for <strong>client</strong> and check that <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> and <strong>Rewrite Client Messages</strong> are on."
+    ],
+    "after": [
+      "The tools and the channel are two separate steps. With the tools on but the agent not on the channel, it has nowhere to prepare messages from.",
+      "An email channel that is still <strong>Read only</strong> is fine for this: messages can be prepared and reviewed. Sending from Nessie needs <strong>Activate sending</strong> later, and on email a person always presses Send."
+    ],
+    "figure": {
+      "alt": "The Agents section of a channel's page: each agent with its role, and a row to add another with Helps when asked chosen.",
+      "caption": "Add the agent to the channel with the role that only helps when asked. A person approves anything it would send."
+    }
+  },
+  "brief": {
+    "title": "Give it the job: one company first",
+    "text": [
+      "Write to the agent in a channel it is in, or press <strong>Open conversation</strong> on its page. Start with one company, so you can check every step before you trust it with fifty. Say where the list is, what to record, how to write, and what not to do. For example:"
+    ],
+    "example": "Research one pub from the list “Pubs to research” in Docs › Sales, starting with the first row. Read our offer in “What we sell” and claim nothing that isn't in it. Check that the pub is still trading and who runs it, using its website and the business register. Keep the brand, the venue and the company that operates it apart. Before creating anything, search the CRM for the pub by name, address and company number. Save what you find, with the source address, the date you read it and how sure you are, and note what you could not find. Then prepare one email in English for us to review, to an address the pub publishes, addressed to the pub unless you know who reads it. Mention the row you used. Do not send anything.",
+    "after": [
+      "Name the exact source. An agent given a folder of documents reads what you point it at; one given no source may find another."
+    ]
+  },
+  "run": {
+    "title": "What you see while it works",
+    "items": [
+      "The conversation shows the agent working, with each tool it uses: <strong>Using KB Workbook Read</strong> for the list, <strong>Using Web Search</strong> and <strong>Using Web Fetch</strong> for research, <strong>Using DeepCRM</strong> for records, then <strong>Prepare Client Messages</strong>.",
+      "<strong>Pause</strong> and <strong>Stop</strong> are there throughout. You can write to it while it works, for example to correct the company it picked.",
+      "When it is done it replies with what it found and where it saved it, and a card with <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "review": {
+    "title": "Check the research and the message",
+    "steps": [
+      "Open the record the agent names in <strong>Clients</strong> and read what it saved. Check one or two facts against their sources.",
+      "Press <strong>Review in the Outbox</strong> on its card, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Open the message. <strong>Why this message</strong> shows who it is to, why the agent chose them, what it found and the evidence it used. Check that the evidence points at the right row and the right company.",
+      "Edit the words if you like, then send it, schedule it, or leave it for the person who answers that channel."
+    ],
+    "after": [
+      "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read Sent-Back Messages</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
+      "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a replacement as a new request, saying in its reason which message it replaces. The old request already holds that address and will not take it twice. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
+    ],
+    "figure": {
+      "alt": "The Outbox: prepared emails to review on the left, one open on the right with why the agent chose that person, what it found and its evidence.",
+      "caption": "Each prepared message shows the agent's reasons and evidence. Skip, Send back to agent…, Schedule… and Send email are all the person's."
+    }
+  },
+  "learn": {
+    "title": "Correct it once, and keep the lesson",
+    "text": [
+      "When you correct the agent, ask it in so many words to save the lesson for this job, for example: “Save this as a rule for researching pubs.” It saves it with <strong>Memory Save</strong> and can read it back to you; ask it to, and check the wording.",
+      "A lesson saved this way in a team room is kept for that agent and that room. Later work there can draw on it, even while the agent's automatic learning is off. It is a note the agent reads, not a change to the model, and it does not make the agent remember every conversation.",
+      "Lessons from a shared room are not necessarily listed on the agent's <strong>Memories</strong> tab under <strong>Yours</strong> or <strong>Shared with the team</strong>: those show what the agent learned with you personally and what it keeps for the whole team. An empty tab does not mean the lesson was lost; ask the agent to read it back. See <memories>What it remembers</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Scale up after a good test",
+    "steps": [
+      "Run one company and check all of it: the record, the sources, the message and its evidence. Fix the instructions, or save a lesson, for anything that was wrong.",
+      "Run a few more, say five, in one request, and check them the same way.",
+      "Then ask for the full number. Say how many companies count, and that a company it rejects is still recorded, with the reason, and replaced from the same list."
+    ],
+    "after": [
+      "One prepare call holds at most 25 messages, and one request up to 1,000. Ask the agent to keep a large job in one request: the Outbox then lists it under <strong>Requests</strong> as one job. A message to an address the request already holds is not added twice."
+    ]
+  },
+  "quality": {
+    "title": "What good research looks like",
+    "items": [
+      "<strong>The venue, the brand and the company are kept apart.</strong> A pub can carry a brewery's name and be run by someone else. Check who operates it before naming them.",
+      "<strong>Contacts belong where they were found.</strong> A venue's public inbox or booking number is the venue's, not its owner's: keep it with the business, not on a person's record. No guessed addresses.",
+      "<strong>Write to whoever reads the address.</strong> If nobody knows who reads the venue's inbox, address the venue, not a named person.",
+      "<strong>Dates mean what they say.</strong> The date a company was registered is not the date its owner took over this venue.",
+      "<strong>Trading now, checked now.</strong> A spreadsheet's status is old news; a current menu or opening hours are evidence.",
+      "<strong>Every fact has a source:</strong> the address, the date it was read, and how sure the agent is. What it could not find is written down too.",
+      "<strong>Rejected companies are kept.</strong> Closed, duplicate or out of scope, the research and the reason stay in the CRM.",
+      "<strong>Records are searched before they are created,</strong> by name, address and company number.",
+      "<strong>The message claims only what you sell,</strong> with no prices, savings or dates that are not in your offer document."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "On request",
+        "meaning": "The agent's role on an email channel: it reads and drafts only when asked, and a person presses Send."
+      },
+      {
+        "term": "Read only",
+        "meaning": "An email channel Nessie reads but does not send from yet. Preparing messages still works."
+      },
+      {
+        "term": "To review",
+        "meaning": "A prepared message waiting for a person in the Outbox."
+      },
+      {
+        "term": "With the agent",
+        "meaning": "A message you sent back with a note, waiting for the agent's rewrite."
+      },
+      {
+        "term": "Rewritten",
+        "meaning": "The agent's rewrite of a message you sent back, waiting beside your note."
+      },
+      {
+        "term": "Skipped",
+        "meaning": "Set aside without sending. <strong>Review again</strong> brings it back."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Preparing sends nothing. Only a person who can answer on that channel can send its messages.",
+      "<strong>Check access</strong> on the agent's <strong>Access</strong> tab says in plain words what it can reach and why.",
+      "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
+      "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>."
+    ]
+  }
+}

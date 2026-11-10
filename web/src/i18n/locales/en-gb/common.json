@@ -50,6 +50,10 @@
           "label": "Software development",
           "summary": "A CTO agent writes the tickets and builds them on your own computers."
         },
+        "localAi": {
+          "label": "Your own AI models",
+          "summary": "Run agents on your own AI plan or on models you host."
+        },
         "sharedDocuments": {
           "label": "Shared documents",
           "summary": "Documents, spreadsheets and files that people and agents work in together."
@@ -112,6 +116,7 @@
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
       "development": "Software development",
+      "localAi": "Your own AI models",
       "sharedDocuments": "Shared documents",
       "agents": "AI agents",
       "projectManagement": "Project management",

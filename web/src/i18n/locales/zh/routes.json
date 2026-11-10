@@ -5,6 +5,7 @@
   "customer-channels": "客户-渠道",
   "newsletters": "新闻简报",
   "outreach": "外展",
+  "sales-agent": "销售智能体",
   "employees": "员工",
   "browsers": "浏览器",
   "shared-documents": "共享文档",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "远程执行器",
   "executor-setup": "执行器安装",
+  "local-models": "本地模型",
   "eu": "欧盟",
   "contact": "联系",
   "terms": "条款",
   "privacy": "隐私",
-  "development": "development"
+  "development": "development",
+  "local-ai": "自有ai"
 }
