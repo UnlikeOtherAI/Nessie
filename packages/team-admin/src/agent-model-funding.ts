@@ -6,13 +6,18 @@ import { randomUUID } from 'node:crypto'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig, NessieConfig } from '@nessie/config'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import type { AuthorizedActionContext, SetAgentModelFunding } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import { looksLikeSubscriptionProviderColumn, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
+import {
+  assertAgentModelTierAdmitted,
+  assertNoOrganisationModelPair,
+  type AgentModelTierSources,
+} from './agent-model-tier-admission.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 
 const LOCAL_PROVIDER = 'local/ollama'
@@ -20,11 +25,11 @@ const LOCAL_PROVIDER = 'local/ollama'
 /**
  * Funding is separate from permission to edit an agent's instructions, tools or data.
  *
- * A built-in's private selection may also name a Ledger pair (no
- * `subscriptionId`): the person's own model for their copy of a shared
- * built-in, from what their team allows. Only a built-in takes one, because
- * only a built-in's row is per person; any other agent's Ledger model is its
- * configuration, edited through the agent update path.
+ * A built-in's private selection may also be a tier of the organisation's
+ * models (`{ modelTier }`), from what their team's residency offers. Only a
+ * built-in takes one, because only a built-in's row is per person; any other
+ * agent's tier is its configuration, edited through the agent update path. A
+ * named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`).
  *
  * Or it names a model on the person's own computer: `localInferenceBindingId`
  * is a binding they prepared and their computer approved, activated here for
@@ -34,16 +39,13 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   actor: AuthorizedActionContext
   agentId: string
   expectedVersion: string | null
-  selection: { subscriptionId?: string; localInferenceBindingId?: string; provider: string; model: string } | null
-  config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  selection: SetAgentModelFunding['selection']
   humanAuthority?: HumanAuthorityAdmission
   personalInferenceConfig?: NessieConfig
-  ledgerPublicUrl?: string
-  requestHeaders?: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null
-  /** The team the picker answered for; it narrows the organisation's Ledger pairs. */
+  /** The team the picker answered for; its residency decides which tiers are offered. */
   teamId: string | null
-}) => {
+} & AgentModelTierSources) => {
   const organizationId = input.actor.tenant.organizationId
   const supplierUserId = input.actor.actor.actorId
   const refused = (message: string) => new AgentModelSelectionError('AGENT_MODEL_FUNDING_REFUSED', message)
@@ -52,36 +54,34 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     organizationId, userId: supplierUserId, uoaIdentity: input.actor.actionContext.uoaIdentity,
   }, { assuranceResolver: input.humanAuthority?.assuranceResolver })
   if (live.status !== 'allowed') throw refused('Your current membership could not be verified.')
-  const localBindingId = input.selection?.localInferenceBindingId ?? null
-  const localSelection = localBindingId ? input.selection : null
+  const tierSelection = input.selection && 'modelTier' in input.selection ? input.selection : null
+  const named = input.selection && !('modelTier' in input.selection) ? input.selection : null
+  const localBindingId = named?.localInferenceBindingId ?? null
+  const localSelection = localBindingId ? named : null
   if (localSelection && (localSelection.subscriptionId
     || ![LOCAL_PROVIDER, 'executor/chatgpt'].includes(localSelection.provider))) {
     throw refused('A model on your computer runs on its own approval, not on an AI plan.')
   }
-  const ledgerSelection = input.selection && !input.selection.subscriptionId && !localSelection
-    ? input.selection : null
-  if (ledgerSelection) {
-    if (looksLikeSubscriptionProviderColumn(ledgerSelection.provider)) {
-      throw refused('Choose which of your AI plans this model runs on.')
-    }
+  if (named && !localSelection) {
+    assertNoOrganisationModelPair(named)
+    if (!named.subscriptionId) throw refused('Choose which of your AI plans this model runs on.')
+  }
+  if (tierSelection) {
     const builtIn = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null, systemManaged: true,
       OR: [{ organizationId }, { organizationId: null }] }, select: { id: true } })
     if (!builtIn) throw refused('Only a built-in agent takes a private model choice.')
     const previous = await prisma.modelSubscriptionAgentGrant.findUnique({ where: {
       organizationId_agentId_scopeUserId: { organizationId, agentId: builtIn.id, scopeUserId: supplierUserId },
-    } })
-    await assertAgentModelSelection(prisma, {
-      ...ledgerSelection, modelSubscriptionId: null,
-      organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
-      config: input.config, teamId: input.teamId,
+    }, select: { modelTier: true } })
+    // Keeping a tier the residency later stopped offering is not a new choice.
+    await assertAgentModelTierAdmitted(prisma, {
+      config: input.config, organizationId, previousTier: previous?.modelTier ?? null,
+      teamId: input.teamId, tier: tierSelection.modelTier,
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
-      // Keeping a choice the team later switched off is not a new selection.
-      ...(previous && !previous.subscriptionId
-        ? { previousSelection: { provider: previous.provider, model: previous.model } } : {}),
     })
-  } else if (input.selection && !localSelection) await assertAgentModelSelection(prisma, {
-    ...input.selection, modelSubscriptionId: input.selection.subscriptionId,
+  } else if (named && !localSelection) await assertAgentModelSelection(prisma, {
+    ...named, modelSubscriptionId: named.subscriptionId,
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
   })
@@ -144,7 +144,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
         throw refused('The prepared inference source or model changed before Save.')
       }
       const data = { ...key, subscriptionId: null, localInferenceBindingId: binding.id, supplierUserId,
-        provider: binding.provider, model: binding.modelName, version }
+        modelTier: null, provider: binding.provider, model: binding.modelName, version }
       await tx.modelSubscriptionAgentGrant.upsert({
         where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
       })
@@ -162,27 +162,28 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       })
       return
     }
-    if (ledgerSelection) {
+    if (tierSelection) {
       if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
       const data = { ...key, subscriptionId: null, localInferenceBindingId: null, supplierUserId,
-        provider: ledgerSelection.provider, model: ledgerSelection.model, version }
+        modelTier: tierSelection.modelTier, provider: null, model: null, version }
       await tx.modelSubscriptionAgentGrant.upsert({
         where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
       })
       return
     }
+    if (!named) throw refused('Choose a model before saving.')
     const subscription = await tx.modelSubscription.findFirst({ where: {
-      id: input.selection.subscriptionId, organizationId, userId: supplierUserId, status: 'active',
+      id: named.subscriptionId, organizationId, userId: supplierUserId, status: 'active',
     } })
     if (!subscription) throw refused('Your connection is no longer available.')
     const data = { ...key, subscriptionId: subscription.id, localInferenceBindingId: null, supplierUserId,
-      provider: input.selection.provider, model: input.selection.model, version }
+      modelTier: null, provider: named.provider, model: named.model, version }
     await tx.modelSubscriptionAgentGrant.upsert({
       where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
     })
     if (!agent.systemManaged) await tx.agent.update({ where: { id: agent.id }, data: {
-      modelSubscriptionId: subscription.id, provider: input.selection.provider,
-      model: input.selection.model, localInferenceBindingId: null, modelFundingVersion: version,
+      modelSubscriptionId: subscription.id, provider: named.provider,
+      model: named.model, localInferenceBindingId: null, modelFundingVersion: version,
     } })
     if (!agent.systemManaged) await suspendStandingPoliciesForAgentChangeInTransaction(tx, {
       actor: { userId: supplierUserId }, agentId: agent.id,

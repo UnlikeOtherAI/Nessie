@@ -1,8 +1,6 @@
 import { ExecutorInferenceSourceSchema, LOCAL_CLI_ENGINES, LocalCliEngineSchema, type AuthorizedActionContext,
   type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
-import { resolveDirectModelSelection } from '@nessie/runtime'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { RouteDeps } from '../routes/types.js'
@@ -62,7 +60,6 @@ const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
-    modelConfig: Pick<ModelConfig, 'provider' | 'serviceId' | 'modelName'>;
     subscriptionSecrets?: SubscriptionSecretStore | null },
   deps: FundingDisplayDeps) => {
   const userId = actor.actor.actorId
@@ -74,7 +71,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
     optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
     input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
-      select: { model: true, provider: true } }) : null,
+      select: { modelTier: true } }) : null,
   ])
   // A built-in's private local choice is named by the binding it activated.
   const localBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
@@ -82,15 +79,10 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     select: { capabilitySnapshot: true, hostId: true, id: true,
       manifestDigest: true, modelName: true, inferenceSource: true },
   }) : null
-  const sharedRoute = sharedAgent ? resolveDirectModelSelection(sharedAgent, input.modelConfig) : null
-  const sharedDefault: AgentModelOption | null = sharedRoute ? {
-    ...sharedRoute, displayName: sharedRoute.model, providerDisplayName: sharedRoute.provider, source: 'ledger',
-  } : null
-  // TODO(model-tiers: agents tranche): a private tier choice (no provider or
-  // model) names no model yet, so it reads as no private choice.
+  // A private tier choice names no model: it is `currentTier`, never `current`.
+  const currentTier = grant?.modelTier ?? null
   const named = grant?.provider && grant.model ? { ...grant, model: grant.model, provider: grant.provider } : null
   const providerKey = named ? parseSubscriptionProviderColumn(named.provider) : null
-  // A built-in's private Ledger choice: the picker names it from the team's catalogue.
   const subscriptionId = grant?.subscriptionId ?? null
   const parsedSource = ExecutorInferenceSourceSchema.safeParse(localBinding?.inferenceSource)
   const personalSource = parsedSource.success && parsedSource.data.kind === 'chatgpt' ? parsedSource.data : null
@@ -101,9 +93,6 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
     source: personalSource ? 'personal_plan' : 'local',
     ...(personalSource ? { inferenceSource: personalSource } : {}),
-  } : named && !subscriptionId ? {
-    displayName: named.model, model: named.model, provider: named.provider,
-    providerDisplayName: named.provider, source: 'ledger',
   } : named && subscriptionId ? {
     displayName: named.model, model: named.model, provider: named.provider,
     providerDisplayName: providerKey
@@ -113,7 +102,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     modelSubscriptionId: subscriptionId,
     ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
   } : null
-  return { current, currentLocalBindingId: localBinding?.id ?? null, sharedDefault, version: grant?.version ?? null,
+  return { current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
+    sharedTier: sharedAgent?.modelTier ?? null, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
     options: options.map((option): AgentModelOption => ({ ...option, ...ownNames })) }
 }
