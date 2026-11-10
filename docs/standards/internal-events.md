@@ -489,6 +489,16 @@ connected repository source and standing instructions. Its public target channel
 must belong to that source’s project and already contain the shared team agent.
 An owner/admin authorizes setup through the ordinary trigger service.
 
+Conversational project discovery forwards the current actor's UOA identity and
+custody resolver to the shared team directory. The model's server-authored context
+names its own agent ID, so own-trigger setup needs no grant to list other agents.
+The worker passes its instance-owned human admission through the internal-event
+hook context at fire and queued-run admission, and through the attempt context
+at every ticket call and kickoff refresh. This dependency carries custody resolution and bounded
+authorization decisions; it is never serialized into payloads or kickoffs.
+The agent actor carries the trigger's captured authorizer origin for configured
+machine admission, without an effective human or a user-session tool carrier.
+
 The source-created TaskEvent and durable dispatch job commit together. The worker
 fires the catalogue event from that outbox, deduplicated by task ID. Provider
 creation time must be newer than the trigger: older imports never wake it.

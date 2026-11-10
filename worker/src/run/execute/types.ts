@@ -121,6 +121,7 @@ export type RunContext = {
 
   originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
