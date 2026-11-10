@@ -107,7 +107,10 @@ try {
     else await tab.goto(`${FIXTURE}?${page(item('red-lion'))}`)
     await see(tab, 'priya@redlion.example')
     await assertFolds(tab, width, ['reason', 'evidence'], 'on the next message')
-    await tab.reload()
+    // The fixture's address names the message it opens, and a click in the list moves only the app's own route,
+    // so the wide layout reloads the Red Lion from its own address.
+    if (width >= 768) await tab.goto(`${FIXTURE}?${page(item('red-lion'))}`)
+    else await tab.reload()
     await see(tab, 'priya@redlion.example')
     await assertFolds(tab, width, ['reason', 'evidence'], 'after a reload')
     await foldRow(tab, 'findings').click()
