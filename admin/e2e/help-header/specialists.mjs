@@ -46,6 +46,11 @@ try {
       if (before) {
         await page.locator('#agent-designer-assistant-drawer textarea').waitFor()
         await shot('agent-designer')
+        await page.locator('#agent-designer-assistant-drawer button[aria-label^="Close"]').click()
+        await shot('agent-closed')
+        await pressHeaderAction(page, 'Assistant')
+        await rail.waitFor()
+        await shot('agent-assistant')
       } else {
         assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
         if (await rail.isVisible()) await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
@@ -64,6 +69,7 @@ try {
         await shot('agent-assistant')
         await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
         await rail.waitFor({ state: 'hidden' })
+        await shot('agent-closed')
         await pressHeaderAction(page, 'Assistant')
         await selected('Design Assistant')
         assert.equal(await input.inputValue(), 'Keep my unfinished design request')
@@ -74,7 +80,7 @@ try {
         await rail.getByRole('button', { name: 'Send', exact: true }).click()
         await page.waitForFunction(() => window.__agentSetupFixture.designerRequests.length === 1)
         await rail.getByRole('button', { name: 'Send', exact: true }).waitFor()
-        await page.getByRole('heading', { name: 'Delivery Helper', exact: true, level: 1 }).waitFor()
+        await page.getByRole('heading', { name: 'Launch Scout', exact: true, level: 1 }).waitFor()
         // Hiding the panel and reopening through the header uses the same doorway on both devices.
         await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
         await pressHeaderAction(page, 'Assistant')
@@ -112,7 +118,14 @@ try {
       const campaign = '/comms/newsletter/campaigns/30000000-0000-4000-8000-000000000001/content'
       await page.goto(`${ADMIN_URL}/e2e/newsletter/index.html?assistantFixture=1&designer=${before ? 1 : 0}&path=${encodeURIComponent(campaign)}`)
       await page.getByText('Subject: Gift boxes are back', { exact: false }).waitFor()
-      if (before) await shot('newsletter-designer')
+      if (before) {
+        await shot('newsletter-designer')
+        await page.locator('#agent-designer-assistant-drawer button[aria-label^="Close"]').click()
+        await shot('newsletter-closed')
+        await pressHeaderAction(page, 'Assistant')
+        await rail.waitFor()
+        await shot('newsletter-assistant')
+      }
       else {
         await pressHeaderAction(page, 'Assistant')
         await selected('Newsletter designer')
@@ -121,7 +134,12 @@ try {
         await input.fill('Keep my newsletter draft')
         await rail.getByRole('tab', { name: 'Help', exact: true }).click()
         await rail.getByText('Edit this email', { exact: true }).waitFor()
+        await shot('newsletter-help')
+        await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
+        await shot('newsletter-assistant')
         await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
+        await rail.waitFor({ state: 'hidden' })
+        await shot('newsletter-closed')
         await pressHeaderAction(page, 'Assistant')
         await selected('Newsletter designer')
         assert.equal(await input.inputValue(), 'Keep my newsletter draft')

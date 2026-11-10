@@ -265,7 +265,7 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
       await pause(150)
     }
     await pause(300)
-    await call('1', 'set_name', { name: 'Delivery Helper' })
+    await call('1', 'set_name', { name: params.get('assistantFixture') === '1' ? 'Launch Scout' : 'Delivery Helper' })
     if (params.get('designer') === 'slow') {
       while (!aborted) await pause(200)
       return
