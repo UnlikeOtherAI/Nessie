@@ -180,7 +180,7 @@ test('the organization budget does not gate a run the organization is not paying
     { actorContext: { tenant: { organizationId: 'org-1' } } } as never,
     { organizationPays: false },
   )
-  assert.deepEqual(verdict, { blocked: false, modelOverride: null })
+  assert.deepEqual(verdict, { blocked: false })
 })
 
 
