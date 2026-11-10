@@ -39,7 +39,7 @@ try {
     }
     const agent = query => `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&assistantFixture=1&${query}`
     const selected = async label => {
-      const tab = rail.getByRole('tab', { name: label, exact: true })
+      const tab = rail.getByRole('tab', { name: label, exact: true, selected: true })
       await tab.waitFor()
       assert.equal(await tab.getAttribute('aria-selected'), 'true')
     }
@@ -49,11 +49,13 @@ try {
       await page.getByTestId('agent-tab-settings').waitFor()
       if (before) {
         await page.locator('#agent-designer-assistant-drawer textarea').waitFor()
+        await page.locator('#agent-designer-assistant-drawer textarea').fill('Keep my unfinished design request')
         await shot('agent-designer')
         await page.locator('#agent-designer-assistant-drawer button[aria-label^="Close"]').click()
         await shot('agent-closed')
         await pressHeaderAction(page, 'Assistant')
         await rail.waitFor()
+        await rail.getByRole('textbox', { name: 'Message', exact: true }).fill('Keep the general assistant draft')
         await shot('agent-assistant')
       } else {
         assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
@@ -66,10 +68,12 @@ try {
         await input.fill('Keep my unfinished design request')
         await shot('agent-designer')
         await rail.getByRole('tab', { name: 'Help', exact: true }).click()
+        await selected('Help')
         await rail.getByText('Help with this agent', { exact: true }).waitFor()
         assert.equal(await page.evaluate(() => new URLSearchParams(window.__agentSetupRouter.state.location.search).get('assistant')), 'help')
         await shot('agent-help')
         await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
+        await selected('Assistant')
         assert.equal(await page.evaluate(() => new URLSearchParams(window.__agentSetupRouter.state.location.search).get('assistant')), 'chat')
         await rail.getByRole('textbox', { name: 'Message', exact: true }).fill('Keep the general assistant draft')
         await shot('agent-assistant')
