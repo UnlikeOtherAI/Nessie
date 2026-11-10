@@ -4,7 +4,6 @@ import type { ChannelTab } from './channel-tabs'
 
 interface ChannelTabBarProps {
   visibleActiveTab: ChannelTab
-  showAgentTab: boolean
   /** An agent DM's own list of conversations, first, where no column holds it. */
   showConversationsTab: boolean
   showAgentsTab: boolean
@@ -43,13 +42,12 @@ const TODOS_ICON = 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-
 
 const TRIGGERS_ICON = 'M12 7v5l3 2M21 12a9 9 0 11-9-9 9 9 0 019 9z'
 
-// One agent (the person icon, singular) vs. the roster below it — the two are
-// never offered at once, so they can share a family without being confused.
-const AGENT_ICON = 'M4 20c0-4 3.582-7 8-7s8 3 8 7'
+// The roster of a room's agents. A conversation with one agent has no section
+// for it: its header opens that agent's page.
+const AGENTS_ICON = 'M4 20c0-4 3.582-7 8-7s8 3 8 7'
 
 export const ChannelTabBar = ({
   visibleActiveTab,
-  showAgentTab,
   showConversationsTab,
   showAgentsTab,
   showAutomationsTab,
@@ -71,16 +69,6 @@ export const ChannelTabBar = ({
       : []),
     { icon: <TabIcon d={MESSAGES_ICON} />, label: t('tabs.messages'), value: 'messages' },
     { icon: <TabIcon d={FILES_ICON} />, label: t('tabs.files'), value: 'files' },
-    ...(showAgentTab
-      ? [
-          {
-            icon: <TabIcon d={AGENT_ICON} round />,
-            label: t('tabs.agent'),
-            testId: 'channel-tab-agent',
-            value: 'agent' as const,
-          },
-        ]
-      : []),
     ...(showTodosTab
       ? [
           {
@@ -114,7 +102,7 @@ export const ChannelTabBar = ({
     ...(showAgentsTab
       ? [
           {
-            icon: <TabIcon d={AGENT_ICON} round />,
+            icon: <TabIcon d={AGENTS_ICON} round />,
             label: t('tabs.agents'),
             value: 'agents' as const,
           },

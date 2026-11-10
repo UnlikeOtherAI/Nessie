@@ -290,14 +290,15 @@ through `useAgentDmDoorway`, in place of the flow (`replace`), so Back returns
 to where New agent was pressed. The conversation is the agent's real one and
 nothing marks the visit: there is no server capability to run an unsaved
 draft, so there is nothing to preview. The way back to the agent's setup is
-the conversation's **Agent** section (**Open agent**, and **Edit agent** for
-someone who may change it). If the conversation cannot open, the agent's page
+**Open agent page** in the conversation's header, which opens the agent's
+page for whoever may read it. If the conversation cannot open, the agent's page
 replaces the flow instead. "Continue in chat" is not offered while creating.
 
 A "Preview" strip stood over that first visit until 2026-11-10 — "You are
 trying out {name}. Nothing here changes how it is set up.", **Edit agent** and
 **Done**. It changed nothing: the sentence is true of every conversation, Done
-only dismissed the strip, and Edit agent repeated the Agent section's doorway.
+only dismissed the strip, and Edit agent repeated a doorway the conversation
+already had.
 It was removed with its router state.
 
 A new agent's **Short description** (`role`) starts empty and shows its

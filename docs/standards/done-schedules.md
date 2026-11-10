@@ -70,10 +70,10 @@ No surface works it out from a status and a missing next run.
 - **The agent.** `list_scheduled_tasks` reports `done`, `agent_trigger_list`
   reports `status=done`, and the 25-schedule cap counts live schedules only.
 
-## The agent's Schedule tab
+## The agent's Triggers tab
 
-`AgentTriggerPanel` is the agent page's Schedule tab, a conversation's Triggers
-tab and the dashboard designer's schedule list.
+`AgentTriggerPanel` is the agent page's Triggers tab (`?tab=schedule`), a
+conversation's Triggers tab and the dashboard designer's schedule list.
 
 - **Live triggers are all shown, in full, on top.** `GET
   /api/agents/:agentId/triggers?state=live`, with its activity read
@@ -93,12 +93,23 @@ tab and the dashboard designer's schedule list.
 - **The pager goes where the page's footer is.** `AgentScheduleTab` renders the
   panel in `PageBody` and `DoneSchedulesPager` in `PageFooter`. A panel inside a
   conversation has no page footer and closes its own list with the pager.
+- **The tab is named Triggers on both surfaces.** A schedule is one kind of
+  trigger beside events, webhooks and manual starts, so the tab that lists
+  them all carries the general word, and its first line names the kinds. The
+  agent page's tab keeps the id `schedule`, so `?tab=schedule` still opens it.
+  "Done" stays a schedule's word: it is the state of a one-off that has run.
 - **Nothing is a primary button.** A new schedule is asked for: every agent
-  holds `schedule_task`, so the panel leads with a link into a conversation
-  with the agent. **Add a trigger yourself** opens the editor for what asking
-  cannot do (a webhook, an event, a board column), and for the one case the
-  editor alone targets: this conversation. A built-in agent holds no trigger,
-  so it is offered neither.
+  holds `schedule_task` (once, repeating or at an interval), so the panel
+  leads with a link into a conversation with the agent. The doorway promises
+  a schedule and no other kind, because that is what an agent sets up for
+  itself when asked. The Personal Assistant also sets up Email received
+  (`email_trigger_setup`), and its sentence names both. **Add a trigger
+  yourself** opens the editor for what asking cannot do (a webhook, an event,
+  a board column), and for the one case the editor alone targets: this
+  conversation. A built-in agent holds no trigger, so it is offered neither.
+- **An empty list says where it is empty.** The agent's page says the agent
+  has no triggers; a conversation, which lists only the triggers that answer
+  in it, says it has none in this conversation.
 
 A row no longer lists its recent deliveries. They are on the trigger's page,
 paged ([log and history pagination](../testing/log-history-pagination.md)),

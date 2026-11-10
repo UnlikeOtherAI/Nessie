@@ -292,6 +292,7 @@ const AvailabilitySurfaces = () => {
       activeCall={false} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
       callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Local conversation', title: 'Maxis' }} conversationRename={null}
+      conversationAgent={null} onOpenRoute={() => undefined}
       externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
       personalAssistantPresenceCount={0} joinPending={false} onCallButton={() => undefined}
       onJoin={() => undefined} onOpenChatTool={() => undefined} onOpenDetails={() => undefined}
@@ -329,6 +330,7 @@ const PersonalAssistantConversation = () => {
       callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
       conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
+      conversationAgent={null} onOpenRoute={() => undefined}
       isPersonalAssistantConversation personalAssistantPresenceCount={0} joinPending={false}
       onCallButton={() => undefined} onJoin={() => undefined} onOpenChatTool={() => undefined}
       onOpenDetails={() => undefined} onOpenMembers={() => undefined} onToggleSearch={() => undefined}

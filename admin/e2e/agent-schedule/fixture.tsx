@@ -17,7 +17,7 @@ import { installTriggerPageSession } from '../agent-triggers/trigger-page'
 import '../../src/styles.css'
 
 /**
- * The agent's Schedule tab over a stubbed transport
+ * The agent's Triggers tab over a stubbed transport
  * (docs/standards/done-schedules.md): the real `AgentTriggerPanel`, and with
  * `&host=tab` the real `AgentScheduleTab`, in each state a person meets.
  *

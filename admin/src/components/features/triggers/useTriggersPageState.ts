@@ -126,7 +126,7 @@ export const useTriggerRegistry = (): TriggerRegistry => {
 }
 
 export type TriggersPageState = TriggerRegistry & {
-  /** `?agent=`: only this agent's triggers (an agent's Schedule tab links here). */
+  /** `?agent=`: only this agent's triggers (an agent's Triggers tab links here). */
   agentFilter: string
   agentOptions: TriggerFilterOption[]
   defaultCreateTarget: CreateTarget
@@ -162,7 +162,7 @@ export const useTriggersPageState = (): TriggersPageState => {
   // `/admin/automations?agent=<id>` is linkable and survives a refresh, and
   // Back leaves the page rather than undoing the filter
   // (docs/navigation/overview.md §1). An agent's own schedules are on its
-  // Schedule tab, which links here with `?agent=` for the rest of Automations.
+  // Triggers tab, which links here with `?agent=` for the rest of Automations.
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
   const agentFilter = searchParams.get('agent') ?? ''
@@ -199,7 +199,7 @@ export const useTriggersPageState = (): TriggersPageState => {
   const projectOptions = projects.map((project) => ({ value: project.id, label: project.name }))
 
   // A list narrowed to one agent creates for that agent; otherwise a new
-  // trigger starts unscoped. An agent's own Schedule tab opens the editor in
+  // trigger starts unscoped. An agent's own Triggers tab opens the editor in
   // place, so nothing reaches this page to pre-open it.
   const defaultCreateTarget = useMemo<CreateTarget>(
     () => (agentFilter ? { targetKind: 'agent' as const, agentId: agentFilter } : undefined),

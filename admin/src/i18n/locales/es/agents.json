@@ -259,7 +259,8 @@
     "configuredCount": "{{count}} configurados",
     "configuredCount_one": "{{count}} configurado",
     "configuredCount_other": "{{count}} configurados",
-    "empty": "{{name}} aún no ejecuta nada automáticamente.",
+    "empty": "{{name}} aún no tiene activadores.",
+    "emptyHere": "{{name}} aún no tiene activadores en esta conversación.",
     "configuredCount_few": "{{count}} configurados",
     "notRunYet": "Todavía no se ha ejecutado.",
     "reauthorize": "Volver a autorizar",
@@ -271,11 +272,12 @@
     "pauseFailed": "No se pudo desactivar.",
     "reauthorizeFailed": "No se pudo volver a autorizar.",
     "resumeFailed": "No se pudo reanudar.",
-    "descriptionFor": "Qué activa a {{name}} y cuándo se ejecutó por última vez.",
+    "descriptionFor": "Qué activa a {{name}}: una programación, un evento del equipo, un webhook o un inicio manual. Cada activador muestra cuándo se ejecutó por última vez.",
     "personalDescription": "Qué activa a {{name}} para ti. Solo tú los ves: cada uno se ejecuta en tu nombre y responde en esta conversación.",
     "seeAutomations": "Ver en Automatizaciones",
     "askAgent": "Pedir a {{name}} una nueva programación",
     "askHere": "Para añadir una programación, pídesela a {{name}} en esta conversación.",
+    "askHerePersonal": "Para añadir una programación o un activador «{{type}}», pídeselo a {{name}} en esta conversación.",
     "askFailed": "No se pudo abrir la conversación.",
     "addByHand": "Añadir un activador manualmente",
     "addOfType": "Añadir un activador «{{type}}»",
@@ -694,14 +696,6 @@
   },
   "personalAssistant": {
     "title": "Asistente personal"
-  },
-  "systemAgent": {
-    "dmOnly": "Solo mensajes directos",
-    "sharedSurface": "Superficie compartida",
-    "actsAsUser": "Actúa como usuario",
-    "noDelegation": "Sin delegación",
-    "personalAssistantNotice": "Esta conversación directa es privada. La configuración administrada puede influir en el comportamiento, pero el asistente sigue usando tus permisos.",
-    "globalAgentNotice": "Esta conversación directa es privada y aquí el agente trabaja con tus permisos. Lo proporciona Nessie, así que solo cambia cuando se actualiza Nessie."
   },
   "drawer": {
     "title": "Detalles de {{name}}",

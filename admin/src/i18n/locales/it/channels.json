@@ -164,13 +164,13 @@
     "join": "Partecipa",
     "searchMessages": "Cerca messaggi",
     "systemManaged": "Gestito dal sistema",
-    "details": "Dettagli"
+    "details": "Dettagli",
+    "openAgentPage": "Apri la pagina dell’agente"
   },
   "tabs": {
     "conversations": "Conversazioni",
     "messages": "Messaggi",
     "files": "File",
-    "agent": "Agente",
     "agents": "Agenti",
     "todos": "Attività",
     "triggers": "Trigger",
@@ -350,14 +350,7 @@
     "title": "Agenti in questo canale",
     "description": "Apri un agente per vederne identità, strumenti, attività e trigger.",
     "create": "Crea agente",
-    "empty": "Nessun agente è ancora associato a questo canale.",
-    "edit": "Modifica agente",
-    "instructions": "Istruzioni",
-    "noSystemPrompt": "Non è ancora stato configurato un prompt di sistema per questo agente.",
-    "noCustomSystemPrompt": "Nessun prompt di sistema personalizzato configurato.",
-    "tools": "Strumenti",
-    "toolsDescription": "Tutto ciò a cui {{name}} può accedere durante un’esecuzione.",
-    "open": "Apri agente"
+    "empty": "Nessun agente è ancora associato a questo canale."
   },
   "userInfo": {
     "conversationUnavailable": "Conversazione non disponibile",
