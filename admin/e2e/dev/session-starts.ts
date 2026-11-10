@@ -59,6 +59,9 @@ export const answerSessionStart = (url: string, init?: RequestInit): unknown => 
       title: 'Fix the failing pricing test', updatedAt: new Date().toISOString(),
     }] } }
   }
-  if (url.includes('/access')) return { data: { canManage: true, executorId } }
+  // The computer's own access view, as its pairing owner reads it: they manage it, so Close is theirs.
+  if (url.includes('/access')) return { data: { canManage: true, executorId, operationGrants: [],
+    effectiveAccess: { organizationRole: 'owner', privateAssignment: 'admin', projectRole: null },
+    privateAssignments: [], sessions: [] } }
   return undefined
 }
