@@ -1,0 +1,226 @@
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+
+import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
+import { PageBody } from '../../src/components/shared/PageBody'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import type { AgentRecord, AgentTriggerRecord } from '../../src/lib/api-client'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { installTriggerPageSession } from '../agent-triggers/trigger-page'
+import '../../src/styles.css'
+
+/**
+ * The agent's Schedule tab over a stubbed transport
+ * (docs/standards/done-schedules.md): the real `AgentTriggerPanel`, and with
+ * `&host=tab` the real `AgentScheduleTab`, in each state a person meets.
+ *
+ *   ?scenario=empty         nothing set up
+ *   ?scenario=live          live triggers only
+ *   ?scenario=mixed         live schedules and a few done one-offs
+ *   ?scenario=paged         live schedules and 63 done one-offs
+ *   ?scenario=member        somebody who does not manage the organisation
+ *   ?scenario=pa-member     the same person on their own Personal Assistant
+ *   ?scenario=conversation  an agent conversation's Triggers tab (one thread)
+ *
+ * `&viewer=author` signs in a member instead of an owner. The transport
+ * answers both the split reads (`?state=live`, `/triggers/done`) and the whole
+ * list the panel read before them, so the same states can be shot on the base
+ * revision. Every read is recorded in `window.__agentScheduleFixture`.
+ */
+
+const params = new URLSearchParams(location.search)
+const scenario = params.get('scenario') ?? 'mixed'
+const host = params.get('host') ?? 'panel'
+const AGENT_ID = '61000000-0000-4000-8000-000000000001'
+const PA_ID = '61000000-0000-4000-8000-000000000050'
+const CHANNEL_ID = '61000000-0000-4000-8000-000000000002'
+const THREAD_ID = '61000000-0000-4000-8000-000000000003'
+const OTHER_THREAD_ID = '61000000-0000-4000-8000-000000000004'
+const MEMBER = '60000000-0000-4000-8000-000000000620'
+
+installTriggerPageSession(scenario === 'member' || scenario === 'pa-member' ? 'author' : params.get('viewer') ?? 'owner')
+
+const agent = {
+  agentKind: 'shared', channelIds: [CHANNEL_ID], id: AGENT_ID, name: 'Ondrej CTO', role: 'Engineering lead',
+  status: 'idle', systemManaged: false, visibility: 'team',
+} as unknown as AgentRecord
+const personalAssistant = {
+  agentKind: 'personal_assistant', channelIds: [CHANNEL_ID], id: PA_ID, name: 'Personal Assistant', role: 'Assistant',
+  status: 'idle', systemManaged: true, visibility: 'team',
+} as unknown as AgentRecord
+const onPersonalAssistant = scenario === 'pa-member'
+const subject = onPersonalAssistant ? personalAssistant : agent
+
+const id = (n: number) => `61000000-0000-4000-8000-0000000${String(10_000 + n)}`
+const trigger = (n: number, overrides: Partial<AgentTriggerRecord>): AgentTriggerRecord => ({
+  agentId: subject.id, config: {}, createdAt: new Date(Date.UTC(2026, 8, 1, 9, n)).toISOString(), enabled: true,
+  id: id(n), status: 'active', targetChannelId: CHANNEL_ID, targetThreadId: THREAD_ID, type: 'scheduled',
+  updatedAt: new Date(Date.UTC(2026, 9, 31, 2, 38, 4)).toISOString(), ...overrides,
+} as AgentTriggerRecord)
+const author = onPersonalAssistant ? { createdByUserId: MEMBER } : {}
+
+const LIVE: AgentTriggerRecord[] = [
+  trigger(1, { name: 'Morning delivery check', description: 'Summarise overnight tickets and failing builds.',
+    config: { ...author, cron: '0 9 * * 1-5', timezone: 'Europe/Prague', prompt: 'Summarise overnight tickets.' },
+    lastFiredAt: '2026-11-09T08:00:04.000Z', nextRunAt: '2026-11-11T08:00:00.000Z' }),
+  trigger(2, { name: 'Disk space watch', type: 'interval', config: { ...author, interval_minutes: 30 },
+    lastFiredAt: '2026-11-10T10:30:02.000Z', nextRunAt: '2026-11-10T11:00:00.000Z' }),
+  trigger(3, { name: 'Friday release reminder', status: 'paused', enabled: false,
+    config: { ...author, cron: '0 15 * * 5', timezone: 'Europe/Prague' },
+    lastFiredAt: '2026-11-06T14:00:03.000Z', nextRunAt: '2026-11-13T14:00:00.000Z' }),
+  ...(onPersonalAssistant ? [] : [
+    trigger(4, { name: 'Deploy finished', type: 'webhook', description: 'Posts the release notes when CI calls in.',
+      lastFiredAt: '2026-11-08T17:12:40.000Z' }),
+    trigger(5, { name: 'Run the weekly retro', type: 'manual' }),
+  ]),
+]
+// Each done one-off, as the door that made it left it: the agent's stays
+// stored On, the editor's stored Turned off.
+type Outcome = 'completed' | 'failed' | 'cancelled' | null
+const LAST_RAN = Date.UTC(2026, 9, 31, 2, 38, 4)
+const done = (n: number, name: string, outcome: Outcome, threadId = THREAD_ID) => ({
+  lastOutcome: outcome,
+  trigger: trigger(100 + n, {
+    name, done: true, targetThreadId: threadId,
+    config: n % 2 === 0 ? { ...author, mode: 'once', at: '2026-10-31T02:38:00.000Z' } : { ...author, prompt: name },
+    status: n % 2 === 0 ? 'active' : 'paused',
+    ...(outcome === null ? {} : { lastFiredAt: new Date(LAST_RAN - n * 3_600_000).toISOString() }),
+  }),
+})
+const FEW = [
+  done(0, 'Your Guy scheduler acceptance 2026-10-31', 'completed'),
+  done(1, 'Remind Jakub about the Kelpie release', 'failed'),
+  done(2, 'Check the invoice export finished', 'completed', OTHER_THREAD_ID),
+  done(3, 'Post the outage summary', null),
+]
+const MANY = Array.from({ length: 63 }, (_, index) =>
+  done(index, `One-off reminder ${index + 1}`, index % 9 === 4 ? 'failed' : index % 13 === 7 ? 'cancelled' : 'completed'))
+
+const liveRows = scenario === 'empty' || scenario === 'member' ? [] : LIVE
+const doneRows = scenario === 'mixed' || scenario === 'pa-member' || scenario === 'conversation' ? FEW
+  : scenario === 'paged' ? MANY : []
+
+const activity = liveRows.map((row, index) => ({
+  lastFinishedAt: row.lastFiredAt ?? null,
+  lastOutcome: row.lastFiredAt ? (index === 1 ? 'failed' : 'completed') : null,
+  running: index === 0 && scenario !== 'empty'
+    ? [{ deliveryId: id(900), runId: id(901), startedAt: '2026-11-10T10:59:00.000Z', status: 'running' }] : [],
+  triggerId: row.id,
+}))
+
+const fixture = { location: '' as string, posted: [] as { body: unknown; path: string }[], reads: [] as string[] }
+;(window as unknown as { __agentScheduleFixture: typeof fixture }).__agentScheduleFixture = fixture
+
+const get = async (path: string) => {
+  fixture.reads.push(path)
+  const url = new URL(path, location.origin)
+  const route = url.pathname
+  if (route === `/api/agents/${subject.id}/triggers`) {
+    // Before the split read, the panel asked for the whole list at once.
+    return url.searchParams.get('state') === 'live' ? liveRows : [...liveRows, ...doneRows.map((row) => row.trigger)]
+  }
+  if (route === `/api/agents/${subject.id}/triggers/activity`) {
+    return url.searchParams.get('state') === 'live' ? activity : [
+      ...activity,
+      ...doneRows.map((row) => ({ lastFinishedAt: row.trigger.lastFiredAt ?? null, lastOutcome: row.lastOutcome,
+        running: [], triggerId: row.trigger.id })),
+    ]
+  }
+  if (/^\/api\/triggers\/[^/]+\/history$/.test(route)) {
+    const row = [...liveRows, ...doneRows.map((entry) => entry.trigger)].find((entry) => route.includes(entry.id))
+    return row?.lastFiredAt ? [{ createdAt: row.lastFiredAt, id: `delivery-${row.id}`, status: 'delivered' }] : []
+  }
+  if (route === '/api/agents') return [agent]
+  return []
+}
+
+const client = {
+  delete: async () => ({ ok: true }),
+  get,
+  // What `GET /api/agents/:agentId/triggers/done` answers: a bounded page, newest first, with a total.
+  getPage: async (path: string) => {
+    fixture.reads.push(path)
+    const url = new URL(path, location.origin)
+    if (url.pathname !== `/api/agents/${subject.id}/triggers/done`) {
+      const data = await get(path)
+      return { data, meta: { hasMore: false } }
+    }
+    const threadId = url.searchParams.get('threadId')
+    const rows = threadId ? doneRows.filter((row) => row.trigger.targetThreadId === threadId) : doneRows
+    const limit = Number(url.searchParams.get('limit') ?? 25)
+    const offset = Number(url.searchParams.get('cursor')?.split(':').at(-1) ?? 0)
+    const start = url.searchParams.get('direction') === 'backward' ? Math.max(0, offset - limit) : offset
+    return {
+      data: rows.slice(start, start + limit),
+      meta: {
+        hasMore: start + limit < rows.length,
+        nextCursor: start + limit < rows.length ? `fixture:${start + limit}` : null,
+        prevCursor: start > 0 ? `fixture:${start}` : null,
+        total: rows.length,
+      },
+    }
+  },
+  patch: async () => ({ ok: true }),
+  post: async (path: string, body: unknown) => {
+    fixture.posted.push({ body, path })
+    // Opening the conversation with the agent answers its channel.
+    return { id: CHANNEL_ID, ok: true }
+  },
+  put: async (path: string, body: unknown) => {
+    fixture.posted.push({ body, path })
+    return { ok: true }
+  },
+} as unknown as ApiClient
+
+/** Where a doorway led, so the runner can read the address a click arrived at. */
+const Arrived = ({ label }: { label: string }) => {
+  const location = useLocation()
+  fixture.location = `${location.pathname}${location.search}`
+  return <p className="p-6 text-sm" data-testid="arrived">{label}: {location.pathname}{location.search}</p>
+}
+
+const AgentScheduleTab = lazy(async () => ({
+  default: (await import('../../src/components/features/agents/AgentScheduleTab')).AgentScheduleTab,
+}))
+
+const Scenario = () => {
+  // The agent page's own frame: a full-height column whose body scrolls.
+  const framed = (body: ReactNode) => <div className="flex h-dvh min-h-0 flex-col">{body}</div>
+  if (scenario === 'conversation' || scenario === 'pa-member') {
+    return <div className="p-5"><AgentTriggerPanel agent={subject} channelId={CHANNEL_ID} threadId={THREAD_ID} /></div>
+  }
+  return host === 'tab'
+    ? framed(<Suspense fallback={null}><AgentScheduleTab agent={subject} /></Suspense>)
+    : framed(<PageBody><AgentTriggerPanel agent={subject} /></PageBody>)
+}
+
+const shell = (body: ReactNode) => (
+  <LocalBackProvider>
+    <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>{body}</div>
+  </LocalBackProvider>
+)
+
+const router = createMemoryRouter([
+  { element: shell(<Arrived label="Trigger page" />), path: '/admin/automations/triggers/:triggerId' },
+  { element: shell(<Arrived label="Automations" />), path: '/admin/automations' },
+  { element: shell(<Arrived label="Conversation" />), path: '/channels/:channelId' },
+  { element: shell(<Scenario />), path: '*' },
+], { initialEntries: [`/admin/agents/${subject.id}?tab=schedule`] })
+
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <AuthSessionProvider>
+      <ApiClientProvider client={client}>
+        <AgentIdentityProvider>
+          <RouterProvider router={router} />
+        </AgentIdentityProvider>
+      </ApiClientProvider>
+    </AuthSessionProvider>
+  </QueryClientProvider>,
+)

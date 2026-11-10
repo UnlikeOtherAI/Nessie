@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
 import { useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
 import { triggerUrl } from '../../../../facades/alerts/trigger-url'
+import { triggerStateSentence } from '../../../../lib/status-sentences'
 
 type ScheduledTodoTemplateProps = {
   agent: AgentRecord
@@ -31,7 +32,7 @@ export const ScheduledTodoTemplate = ({
       >
         {trigger.status === 'error' || trigger.status === 'needs_reauthorization'
           ? t('todos.scheduleNeedsRepair', { status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })
-          : t('todos.scheduleRepeats', { name: trigger.name ?? t('todos.schedule', { ns: 'agents' }), status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })}
+          : t('todos.scheduleRepeats', { name: trigger.name ?? t('todos.schedule', { ns: 'agents' }), status: trigger.done ? triggerStateSentence(trigger).label : t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })}
       </Link>
     )
   }

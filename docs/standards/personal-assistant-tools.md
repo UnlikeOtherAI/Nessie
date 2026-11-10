@@ -811,6 +811,11 @@ temporary catalog selections cannot remove them. Their schemas remain active
 in the tool catalog at startup, resume and release. Run-specific structural
 withholding and destination/owner/team checks still apply.
 
+A one-off that has run is `done` in `list_scheduled_tasks`, as it is on the
+agent's Schedule tab, and no longer counts towards the 25 schedules an agent may
+hold for one person; `schedule_task` with its id and a new time makes it live
+again ([done schedules](done-schedules.md)).
+
 Message text preserves whitespace and Unicode; detected credentials are redacted
 before saving, and the tool result explicitly reports that change.
 

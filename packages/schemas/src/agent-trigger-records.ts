@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentTriggerTypeSchema, RunStatusSchema } from './lifecycle.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
 
 export const AgentTriggerStatusSchema = z.enum([
   'active',
@@ -35,6 +36,13 @@ export const AgentTriggerRecordSchema = z.object({
   targetThreadId: ThreadIdSchema.optional(),
   lastFiredAt: TimestampSchema.optional(),
   nextRunAt: TimestampSchema.optional(),
+  // A one-off schedule whose single occurrence is spent: nothing will run it
+  // again until somebody gives it a new time. The server decides it, in one
+  // place (`isDoneOneOffSchedule` in `@nessie/team-admin`), because the stored
+  // `status` cannot: it stays `active` or `paused`, which is how a schedule
+  // that had already run kept reading as Active. Present only when true, and
+  // it outranks `status` on every surface.
+  done: z.boolean().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })
@@ -90,3 +98,26 @@ export const AgentTriggerActivityRecordSchema = z.object({
   lastFinishedAt: TimestampSchema.nullable(),
 })
 export type AgentTriggerActivityRecord = z.infer<typeof AgentTriggerActivityRecordSchema>
+
+/**
+ * One row of an agent's done one-off schedules: the record, and how its run
+ * ended. The outcome rides with the row because these are read a page at a
+ * time, and the activity read beside the live list would otherwise have to
+ * cover every schedule the agent ever finished.
+ */
+export const AgentDoneTriggerRecordSchema = z.object({
+  trigger: AgentTriggerRecordSchema,
+  lastOutcome: AgentTriggerActivityRecordSchema.shape.lastOutcome,
+})
+export type AgentDoneTriggerRecord = z.infer<typeof AgentDoneTriggerRecordSchema>
+
+/**
+ * Which of an agent's triggers a list read answers. Absent is all of them;
+ * `live` leaves out the done one-off schedules, which are read a page at a time.
+ */
+export const AgentTriggerListQuerySchema = z.object({ state: z.enum(['live']).optional() })
+export type AgentTriggerListQuery = z.infer<typeof AgentTriggerListQuerySchema>
+
+/** A page of done one-off schedules; `threadId` narrows it to one conversation's, as its Triggers tab asks. */
+export const AgentDoneTriggerListQuerySchema = PaginationParamsSchema.extend({ threadId: ThreadIdSchema.optional() })
+export type AgentDoneTriggerListQuery = z.infer<typeof AgentDoneTriggerListQuerySchema>

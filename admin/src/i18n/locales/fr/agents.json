@@ -251,7 +251,6 @@
     "runNow": "Exécuter maintenant",
     "resume": "Reprendre",
     "pause": "Mettre en pause",
-    "recentDeliveries": "Livraisons récentes",
     "noDeliveries": "Aucune livraison pour le moment",
     "run": "exécution {{runId}}",
     "manual": "manuel",
@@ -260,7 +259,6 @@
     "configuredCount": "{{count}} configuré(s)",
     "configuredCount_one": "{{count}} configuré",
     "configuredCount_other": "{{count}} configurés",
-    "new": "Nouveau déclencheur",
     "empty": "{{name}} ne s’exécute encore automatiquement dans aucun cas.",
     "configuredCount_few": "{{count}} configurés",
     "notRunYet": "Aucune exécution pour le moment.",
@@ -275,18 +273,27 @@
     "resumeFailed": "Impossible de reprendre.",
     "descriptionFor": "Ce qui déclenche {{name}} et la date de sa dernière exécution.",
     "personalDescription": "Ce qui déclenche {{name}} pour vous. Ils ne sont visibles que par vous : chacun s’exécute en votre nom et répond dans cette conversation.",
-    "seeAutomations": "Voir dans Automatisations"
+    "seeAutomations": "Voir dans Automatisations",
+    "askAgent": "Demander une nouvelle planification à {{name}}",
+    "askHere": "Pour ajouter une planification, demandez-la à {{name}} dans cette conversation.",
+    "askFailed": "Impossible d’ouvrir la conversation.",
+    "addByHand": "Ajouter un déclencheur vous-même",
+    "addOfType": "Ajouter un déclencheur « {{type}} »",
+    "done": {
+      "heading": "Terminées",
+      "ran": "Exécutée",
+      "result": "Résultat",
+      "didNotRun": "Non exécutée",
+      "label": "Planifications uniques déjà exécutées",
+      "open": "Ouvrir {{name}}",
+      "loadError": "Impossible de charger les planifications déjà exécutées."
+    }
   },
   "triggerStatus": {
     "active": "Actif",
     "paused": "En pause",
     "error": "Erreur",
     "needs_reauthorization": "Nouvelle autorisation requise"
-  },
-  "deliveryStatus": {
-    "delivered": "Livré",
-    "failed": "Échec",
-    "pending": "En attente"
   },
   "designer": {
     "chatFailed": "Le concepteur d’agents n’a pas pu répondre. Réessayez.",

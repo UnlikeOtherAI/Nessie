@@ -251,7 +251,6 @@
     "runNow": "Esegui ora",
     "resume": "Riprendi",
     "pause": "Metti in pausa",
-    "recentDeliveries": "Consegne recenti",
     "noDeliveries": "Nessuna consegna ancora",
     "run": "esecuzione {{runId}}",
     "manual": "manuale",
@@ -260,7 +259,6 @@
     "configuredCount": "{{count}} configurati",
     "configuredCount_one": "{{count}} configurato",
     "configuredCount_other": "{{count}} configurati",
-    "new": "Nuovo trigger",
     "empty": "{{name}} non esegue ancora nulla automaticamente.",
     "configuredCount_few": "{{count}} configurati",
     "notRunYet": "Non è ancora stato eseguito.",
@@ -275,18 +273,27 @@
     "resumeFailed": "Impossibile riprendere.",
     "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
     "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
-    "seeAutomations": "Vedi in Automazioni"
+    "seeAutomations": "Vedi in Automazioni",
+    "askAgent": "Chiedi a {{name}} una nuova pianificazione",
+    "askHere": "Per aggiungere una pianificazione, chiedila a {{name}} in questa conversazione.",
+    "askFailed": "Impossibile aprire la conversazione.",
+    "addByHand": "Aggiungi un trigger manualmente",
+    "addOfType": "Aggiungi un trigger «{{type}}»",
+    "done": {
+      "heading": "Completate",
+      "ran": "Eseguita",
+      "result": "Risultato",
+      "didNotRun": "Non eseguita",
+      "label": "Pianificazioni singole già eseguite",
+      "open": "Apri {{name}}",
+      "loadError": "Impossibile caricare le pianificazioni già eseguite."
+    }
   },
   "triggerStatus": {
     "active": "Attivo",
     "paused": "In pausa",
     "error": "Errore",
     "needs_reauthorization": "Nuova autorizzazione richiesta"
-  },
-  "deliveryStatus": {
-    "delivered": "Consegnato",
-    "failed": "Non riuscito",
-    "pending": "In attesa"
   },
   "designer": {
     "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
