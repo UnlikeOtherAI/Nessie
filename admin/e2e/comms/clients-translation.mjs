@@ -239,8 +239,9 @@ try {
       const { context, errors, page } = await createTranslationPage(width, height, locale)
       try {
         await page.goto(`${adminUrl}/comms/translation-settings`, { waitUntil: 'domcontentloaded' })
-        await page.locator('h1').waitFor()
         const words = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${locale}/comms.json`, import.meta.url)))
+        // The page's own title: the shell carries a second, screen-reader-only h1.
+        await page.getByRole('heading', { exact: true, level: 1, name: words.translation.settingsTitle }).waitFor()
         // The team picks a level; the option names the model it runs on.
         const level = page.getByRole('combobox', { name: words.translation.level, exact: true })
         await level.waitFor()
