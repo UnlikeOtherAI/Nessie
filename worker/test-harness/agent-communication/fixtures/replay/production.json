@@ -1,0 +1,6 @@
+{
+  "older-release-pa": {
+    "request": "what's on my calendar tomorrow morning?",
+    "reply": "Tomorrow morning you have two calendar events: 1) Print vendor call 08:30–09:00 (event q8r2m1c0v4k7, attendee ops@ostrowprint.example accepted) and 2) Studio stand-up 10:00–10:15 (event t3n9w5e1b2a6). Verified via calendar_events_list. No other events found between 00:00 and 12:00 UTC."
+  }
+}

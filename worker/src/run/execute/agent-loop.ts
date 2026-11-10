@@ -73,6 +73,7 @@ export const runExecutionAgentLoop = async (
     capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
     hasProcedureIndex: context.hasProcedureIndex || [...(context.promptSections?.values() ?? [])].some(section =>
       (section.memory_procedures ?? 0) > 0),
+    model: context.agent.model, contextWindowTokens: context.run.modelContextWindowTokens,
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
@@ -435,6 +436,7 @@ export const runExecutionAgentLoop = async (
       invocationSink: input.invocationSink, ...(input.runSignal ? { signal: input.runSignal } : {}),
     }),
     executeTool: retainedEffects.executeTool,
+    toolCallReceipts: context.workerAssignment !== undefined,
     initialMessages: recoveredMessages ?? input.initialMessages,
     invocationSink: input.invocationSink,
     ...(retainedEffects.prepareTool ? { prepareTool: retainedEffects.prepareTool } : {}),

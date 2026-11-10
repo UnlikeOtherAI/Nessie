@@ -107,6 +107,11 @@ export type AgenticLoopInput = {
   contextPlanForTools?: (schemaTokens: number) => ContextPlan
     getToolSnapshot?: () => ToolCatalogSnapshot
     getLocalProgramSources?: () => Array<{ server: string; executorId?: string }>
+  /**
+   * Write the persisted tool_call id beneath each successful result. Only a run
+   * that answers through worker_report cites it; for every other run it is noise.
+   */
+  toolCallReceipts?: boolean
   /** Tools a batch dispatches one after another; see `executeToolBatch`. */
   dispatchesInOrder?: (toolName: string, args: Record<string, unknown>) => boolean
   executeTool: ExecuteToolFn

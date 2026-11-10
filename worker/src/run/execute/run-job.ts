@@ -210,7 +210,7 @@ const runJobUnderFence = async (
 
     state.terminalOutcome = await executeClaimedRun(deps, payload, context, {
       funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, prompt, planContext,
-      trigger: { id: payload.messageId, rootMessageId: message.rootMessageId },
+      trigger: { id: payload.messageId, rootMessageId: message.rootMessageId, createdAt: message.createdAt },
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,
       ...(options.signal ? { signal: options.signal } : {}),

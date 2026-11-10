@@ -54,8 +54,19 @@ export type ToolCatalogSnapshot = {
 }
 
 export const TOOL_CATALOG_NAME = 'tool_catalog'
-export const DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES = 24_000
-export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
+// Loaded schemas sit ahead of the conversation in every request, so each load or
+// release voids the provider's cached prefix: room to load a task's whole set
+// once is cheaper than a tight ceiling that forces release-and-reload cycles.
+export const DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES = 64_000
+export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 16_000
+// The ceiling every window had before; a small local window keeps it.
+const SMALL_WINDOW_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
+/** A main catalog takes at most a quarter of its model's context window, and never less than 6k tokens. */
+export const mainCatalogSchemaBudget = (contextWindowTokens: number): { bytes: number; tokens: number } => {
+  const allowed = Math.min(DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
+    Math.max(SMALL_WINDOW_CATALOG_SCHEMA_BUDGET_TOKENS, Math.floor(contextWindowTokens / 4)))
+  return { bytes: allowed * 4, tokens: allowed }
+}
 /**
  * The capability-worker door: a builtin held only by a main agent's catalog
  * (inline and task workers never hold it), always active beside the gateway.
@@ -107,7 +118,8 @@ const gateway = (door: boolean): ToolSchemaDescriptor => ({
   description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
     + 'Use search with short tool-name keywords to find exact operation IDs without paging full guides. '
     + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
-    + 'Load operation IDs, or an operation group, and wait for success before calling them. '
+    + 'Load everything the task will need in one call, as operation IDs or an operation group, '
+    + 'and wait for success before calling them. '
     + (door ? `For work across a large group, call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId `
       + 'instead of loading it: a worker holding every operation of that group does the task and returns only '
       + 'its result. Load single operations for small, repeated calls. ' : '')

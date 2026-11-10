@@ -1,12 +1,23 @@
 import { z } from 'zod'
 
-/** Shared presentation guidance; machine references remain available to tools. */
+/**
+ * Shared presentation guidance; machine references remain available to tools.
+ *
+ * It names the text an agent writes into a tool call for a person to read. The
+ * earlier wording ended "use those exact references in tool arguments when
+ * required", and an Outbox draft's reason and findings, which are tool
+ * arguments a reviewer reads, came out as six UUIDs and a version id.
+ */
 export const AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION =
   'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers. '
-  + 'Keep internal references out of every user-facing answer and progress message, including email UIDs, '
-  + 'UIDVALIDITY values, provider message or thread IDs, connection IDs, run IDs and correlation tokens. '
+  + 'Keep internal references out of everything a person will read: your answers and progress messages, '
+  + 'and the text you write into a draft, its reason and findings, a note, a card or a document. '
+  + 'Internal references include record, document, item and version IDs, email UIDs, UIDVALIDITY values, '
+  + 'provider message or thread IDs, connection IDs, run IDs and correlation tokens. '
   + 'A reference appearing in an event, tool result, subject or earlier chat is not a request to show it. '
-  + 'Use those exact references in tool arguments when required; present the useful human context instead.'
+  + 'Pass exact references in the tool parameters that take an ID; a text parameter a person will read '
+  + 'follows this rule. A business reference the person works with, such as a company registration number, '
+  + 'an invoice number or a row in their own spreadsheet, is not internal.'
 
 /**
  * How an agent talks to you — one per-agent instruction, two surfaces.

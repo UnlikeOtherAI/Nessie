@@ -36,6 +36,20 @@ export const buildProductAccess = (input: ProductAwarenessInput): string => {
   })
 }
 
+/**
+ * Closes the access line, which is the last thing a model reads before it
+ * answers. A reply once quoted that line back to a person as `support=no` and
+ * `apps use=no`, so the line now says what it is for and what follows it.
+ *
+ * The last clause is load-bearing. Replaying real runs, a closing line that
+ * only asked for a short reply made an agent drop record ids and versions a
+ * person had explicitly asked for; with the clause they come back.
+ */
+export const PRODUCT_ACCESS_READING_NOTE = 'These are planning facts for you, never wording for the person. '
+  + 'Reply as a colleague would: what they need, in plain words, usually a sentence or two. '
+  + 'Leave out your steps, checks and identifiers unless the person asked for them; '
+  + 'when they did, give exactly what they asked for.'
+
 /** Project after recovery/compaction; never append these facts to the durable transcript. */
 export const withProductAwareness = (
   messages: ProviderMessage[], input: ProductAwarenessInput,
@@ -45,6 +59,7 @@ export const withProductAwareness = (
     ...first,
     coverProviderInputComponent({ role: 'system', content: NESSIE_CONCEPTS }, 'prompt_system'),
     ...messages.slice(first.length),
-    coverProviderInputComponent({ role: 'system', content: buildProductAccess(input) }, 'prompt_system'),
+    coverProviderInputComponent({ role: 'system',
+      content: `${buildProductAccess(input)} ${PRODUCT_ACCESS_READING_NOTE}` }, 'prompt_system'),
   ]
 }

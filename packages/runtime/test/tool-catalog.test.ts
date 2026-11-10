@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { CAPABILITY_USE_TOOL_ID, ToolCatalog, type CatalogOperation } from '../src/tool-catalog.js'
+import {
+  CAPABILITY_USE_TOOL_ID,
+  DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES,
+  DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
+  ToolCatalog,
+  mainCatalogSchemaBudget,
+  type CatalogOperation,
+} from '../src/tool-catalog.js'
 
 const operation = (id: string, schema: Record<string, unknown> = { type: 'object' }): CatalogOperation => ({
   capabilityId: 'mail', capabilityLabel: 'Mail',
@@ -29,7 +36,7 @@ test('load, release and restore preserve exact stable descriptors within a byte 
   assert.equal(catalog.execute({ action: 'load', operationIds: ['send', 'read'] }).success, true)
   const loaded = catalog.snapshot()
   assert.deepEqual(loaded.activeIds, ['read', 'send'])
-  assert.ok(loaded.schemaBytes <= 24_000)
+  assert.ok(loaded.schemaBytes <= DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES)
   assert.equal(catalog.execute({ action: 'release', operationIds: ['read'] }).success, true)
   assert.deepEqual(catalog.snapshot().activeIds, ['send'])
   catalog.restore(['read', 'revoked'])
@@ -39,7 +46,7 @@ test('load, release and restore preserve exact stable descriptors within a byte 
 test('an oversized schema never enters the provider declaration or a tool result', () => {
   const catalog = new ToolCatalog([
     operation('normal'), operation('huge', {
-      type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(50_000) } },
+      type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(70_000) } },
     }),
   ])
   const before = catalog.snapshot()
@@ -259,7 +266,8 @@ test('load with a groupId and no operationIds loads that whole group', () => {
 })
 
 test('a group over the schema budget is refused like any selection, its operations the choices', () => {
-  const heavy = 'x'.repeat(9_000)
+  // Each operation fits the default budget alone; the three together do not.
+  const heavy = 'x'.repeat(22_000)
   const catalog = new ToolCatalog([
     grouped('read', 'inbox', 'mail', heavy), grouped('search', 'inbox', 'mail', heavy),
     grouped('thread', 'inbox', 'mail', heavy), grouped('send', 'outbox'),
@@ -301,7 +309,7 @@ test('progress lines read a capability\'s label and an operation\'s capability f
 
 test('catalogue selection refusals stay correctable without changing authority', () => {
   const catalog = new ToolCatalog([operation('read'), operation('huge', {
-    type: 'object', properties: { body: { description: 'x'.repeat(50_000) } },
+    type: 'object', properties: { body: { description: 'x'.repeat(70_000) } },
   })])
   const before = catalog.snapshot()
   const calls = [
@@ -328,7 +336,7 @@ test('the capability-worker door is always active beside the gateway in a catalo
     capabilityBrief: 'Hand work to workers.' }
   const big = (id: string) => ({ ...grouped(id, 'crm'),
     descriptor: { toolName: id, description: `Use ${id}.`, inputSchema: { type: 'object',
-      properties: { body: { type: 'string', description: 'x'.repeat(3_000) } } } } })
+      properties: { body: { type: 'string', description: 'x'.repeat(7_000) } } } } })
   const members = [door, ...Array.from({ length: 10 }, (_, index) => big(`crm_${index}`))]
   const catalog = new ToolCatalog(members)
   const initial = catalog.snapshot()
@@ -352,4 +360,23 @@ test('the capability-worker door is always active beside the gateway in a catalo
   assert.doesNotMatch(worker.execute({ action: 'open', capabilityId: 'mail' }).output, /capability_use/)
   catalog.dropOperations([CAPABILITY_USE_TOOL_ID])
   assert.deepEqual(catalog.snapshot().descriptors, worker.snapshot().descriptors)
+})
+
+test('the main budget holds a whole task set on a large window and keeps 6k tokens on a small one', () => {
+  assert.equal(DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES, 64_000)
+  assert.equal(DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS, 16_000)
+  assert.deepEqual(mainCatalogSchemaBudget(200_000), { bytes: 64_000, tokens: 16_000 })
+  assert.deepEqual(mainCatalogSchemaBudget(32_768), { bytes: 32_768, tokens: 8_192 })
+  assert.deepEqual(mainCatalogSchemaBudget(8_192), { bytes: 24_000, tokens: 6_000 })
+  // An 8.5k-token selection, refused under the former 6k ceiling, now loads in one call.
+  const wide = new ToolCatalog(['a', 'b', 'c', 'd'].map((id) => operation(id, {
+    type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(8_500) } } })))
+  assert.equal(wide.execute({ action: 'load', operationIds: ['a', 'b', 'c', 'd'] }).success, true)
+  const small = mainCatalogSchemaBudget(8_192)
+  const narrow = new ToolCatalog(['a', 'b', 'c', 'd'].map((id) => operation(id, {
+    type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(8_500) } } })),
+  small.bytes, [], small.tokens)
+  const refusal = narrow.execute({ action: 'load', operationIds: ['a', 'b', 'c', 'd'] })
+  assert.equal(refusal.success, false)
+  assert.equal(JSON.parse(refusal.output).reason, 'schema_budget')
 })
