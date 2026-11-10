@@ -168,7 +168,7 @@ test('malformed completed output is refused once; provider failures still propag
   const malformed = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async () => null) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async () => ({
       correlationId: origin.requestId,
       finalAnswer: 'not json',
@@ -185,7 +185,7 @@ test('malformed completed output is refused once; provider failures still propag
   const providerFailure = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async () => null) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async () => { throw new Error('provider unavailable') }) as typeof runInferenceGraph,
   }, { origin, sourceRunId: origin.runId })
   await assert.rejects(providerFailure(extractionInput), /provider unavailable/)
