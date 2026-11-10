@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { TFunction } from 'i18next'
 import type { AgentTodoListItem, AgentTodoTemplateStepInput } from '@nessie/schemas'
 import { hasPersonalAgentTodoScope } from '@nessie/schemas'
@@ -11,6 +11,9 @@ import { useAgentTodoItems, useCreateAgentTodo, useCreateAgentTodoTemplate } fro
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
+import { SettingsGroup } from '../../../shared/SettingsRows'
+import { useCanEditAgent } from '../agent-edit-authority'
+import { AgentTodosSetting } from '../page/AgentConfigFields'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -35,6 +38,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
   const navigate = useOpenRoute()
   const location = useLocation()
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const canEdit = useCanEditAgent(agent)
   const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent) || privateHome
   const list = useAgentTodoItems(agent.id, agent.todosEnabled)
   const createTodo = useCreateAgentTodo()
@@ -104,18 +108,15 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
   }
 
   if (!agent.todosEnabled) {
+    // The switch itself, where the person is standing: nobody is sent to another tab to turn to-dos on.
     return (
-      <section className="admin-card p-4" data-testid="agent-todos-disabled">
-        <SectionLabel>{t('todos.disabledTitle')}</SectionLabel>
-        <div>
-          <p className="mt-2 text-sm text-[color:var(--tx2)]">{t(isOrganizationAdmin ? 'todos.disabledOwner' : 'todos.disabledMember')}</p>
-          {isOrganizationAdmin ? (
-            <Link className="mt-2 inline-block text-sm text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}?tab=settings`}>
-              {t('todos.openSettings')}
-            </Link>
-          ) : null}
+      <PageBody>
+        <div className="settings-content-stack" data-testid="agent-todos-disabled">
+          <SettingsGroup title={t('todos.disabledTitle')}>
+            <AgentTodosSetting agent={agent} canManageTodos={isOrganizationAdmin} readOnly={!canEdit} />
+          </SettingsGroup>
         </div>
-      </section>
+      </PageBody>
     )
   }
 
@@ -128,7 +129,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
           <p className="mt-1 text-sm text-[color:var(--tx2)]">{t(hasPersonalAgentTodoScope(agent) ? 'todos.templates.privateDescription' : 'todos.table.description')}</p>
         </div>
         <button
-          className="admin-button admin-button-primary"
+          className="admin-button admin-button-secondary"
           data-testid="agent-todo-create"
           onClick={() => setIsCreating(true)}
           type="button"

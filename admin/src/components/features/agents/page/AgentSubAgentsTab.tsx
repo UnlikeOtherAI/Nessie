@@ -43,7 +43,7 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   return (
     <PageBody>
       <Section title={t('title')} description={t('description')} actions={graph?.canEdit ? (
-        <button className="admin-button admin-button-primary admin-button-compact" type="button"
+        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
           onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
       ) : undefined}>
         <QueryState query={displayedQuery} loadingLabel={t('loading')} errorLabel={t('unavailable')}>

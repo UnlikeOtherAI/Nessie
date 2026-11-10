@@ -7,7 +7,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
 
-import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
@@ -32,6 +31,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import { withMemoryAnswers } from './memory-client'
+import { withAgentPageAnswers } from './page-client'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
@@ -43,7 +43,7 @@ import '../../src/providers/notifications.css'
  *
  * `?scenario=` picks the screen: `new` (New agent, with `&mode=` as the
  * address would carry it and `&pref=advanced` for a person who last used
- * Advanced), `settings` (an agent's Settings tab; `&current=custom` puts it on
+ * Advanced), `settings` (an agent's About tab, which holds its settings; `&current=custom` puts it on
  * a model that is no level, `&current=mixed` leaves one web tool off,
  * `&refuse=web` refuses the agent's writes, `&readonly=1` is a reader,
  * `&builtin=1` a built-in agent), `installation` (Advanced › Default model
@@ -73,11 +73,9 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   return (
     <div className="flex h-screen min-h-0 flex-col">
 
-      <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
-        {params.get('tab') === 'about'
-          ? <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
-            onSelectTab={() => undefined} />
-          : <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />}
+      <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-about">
+        <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
+          onSelectView={() => undefined} />
       </div>
     </div>
   )
@@ -107,7 +105,7 @@ const entry = (() => {
   switch (scenario) {
     case 'retired': return '/retired-references'
     case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
-    case 'settings': return `/admin/agents/${AGENT_ID}?tab=settings`
+    case 'settings': return `/admin/agents/${AGENT_ID}`
     case 'installation': return '/admin/advanced/model-levels'
     case 'organisation': return '/admin/models'
     default: return `/admin/agents/new${params.get('mode') ? `?mode=${params.get('mode')}` : ''}`
@@ -242,8 +240,10 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
-        : navigationJourney ? withModelAccountAnswers(client) : client}>
+      <ApiClientProvider client={params.get('page') === '1'
+        ? withAgentPageAnswers(withMemoryAnswers(withModelAccountAnswers(client)))
+        : params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
+          : navigationJourney ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
             <RouterProvider router={router} />

@@ -104,8 +104,11 @@ Agents has shared route-backed Agents, Site agents (owners and
 admins only) and Agent Store tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
 another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
-Every agent row opens its Settings tab; the list has no Message action.
-Ordinary agent profiles have a Memories tab (`?tab=memories`); Documents keeps
+Every agent row opens its page on About, which holds its settings; the list has no Message action.
+An agent page's strip is About · Skills · To-dos · Sub-agents · Schedule · Advanced. Advanced's rows
+open Documents, Memories, Access and Activity as tab values of their own (`?tab=memories`), so each is
+linkable and survives a reload; opening one replaces the entry as any tab change does, and Back returns
+to Advanced before it leaves the agent. Documents keeps
 its own workspace without a Documents/Memories switch. The Agents header keeps
 New agent as its creation action. Workflows sits between Agents and Computers
 in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the

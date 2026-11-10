@@ -718,7 +718,7 @@ without Close, and the phone width; which answer a person gets is
 `api/test/executor-coding-session-routes.test.ts`.
 `test:e2e:tool-screenshots` (`NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE`, in the
 same executor step) is a pure fixture over the real thought-process
-dialog and the real agent page Activity tab, its "Tool log (technical)" fold
+dialog and the real agent page's Advanced → Activity, its "Tool log (technical)" fold
 opened, with the image Kelpie really
 returned: no thumbnail while the call runs and both once the next thought
 shows it returned, the thumbnail route or the original as each ref says, the

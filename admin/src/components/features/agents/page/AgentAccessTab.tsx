@@ -18,6 +18,7 @@ import { AgentBrowserGrantSwitch } from '../../browser-cloud/AgentBrowserGrantSw
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
+import { AgentOwnershipState } from '../AgentOwnershipState'
 import { ToolPicker } from '../designer/ToolPicker'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
@@ -106,7 +107,8 @@ type AgentAccessTabProps = {
 }
 
 /**
- * Access: everything this agent may use, one kind per section — the tools and
+ * Access, opened from Advanced: who may use this agent and who owns it, then
+ * everything it may use, one kind per section — the tools and
  * apps it may call (grouped by category, every group closed at rest), its
  * cloud browser, its email address, and where the grants that live on another
  * object are made: a computer's own Agents tab, an app's Agents with access,
@@ -121,9 +123,18 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
   return (
     <PageBody>
-      <p className="text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
-        <Link className={linkClass} to={`/admin/agents/${agent.id}?tab=skills`}>{t('tabs.skills')}</Link></p>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
+      {builtIn ? null : (
+        <Section title={t('access.whoMayUse')}>
+          <div className="grid gap-3" data-testid="agent-access-people">
+            <p className="text-sm text-[color:var(--tx2)]">
+              {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
+              {t('access.visibilityFixed')}
+            </p>
+            <AgentOwnershipState agent={agent} />
+          </div>
+        </Section>
+      )}
       <Section
         actions={canCheckAccess ? (
           <button className="admin-button admin-button-secondary admin-button-compact"

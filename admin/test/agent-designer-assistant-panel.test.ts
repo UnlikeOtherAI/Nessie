@@ -22,9 +22,11 @@ test('the agent page keeps one full-height Design Assistant dock beside every ta
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   const dock = readSource('../src/components/features/agents/designer/DesignerAssistantDock.tsx')
 
-  // One dock, for someone who manages the agent, outside the tab switch.
-  assert.match(page, /\{manages \? \(\n\s+<DesignerAssistantDock/)
-  assert.match(page, /pageContext=\{agentPageAssistantContext\(tab, t\)\}/)
+  // One dock, for someone who manages the agent, outside the tab switch; the
+  // two widest views (the skill catalogue, the memory reader) keep their width.
+  assert.match(page,
+    /\{manages && instructionsReadable && view !== 'skills' && view !== 'memories' \? \(\n\s+<DesignerAssistantDock/)
+  assert.match(page, /pageContext=\{agentPageAssistantContext\(view, t\)\}/)
   assert.match(dock, /aria-label=\{t\('designer\.assistant'\)\}/)
   assert.match(dock, /t\('designer\.openAssistant'\)/)
   assert.match(dock, /transition-\[width,height,opacity\]/)
@@ -35,7 +37,7 @@ test('agent rows open the agent page, the only way into editing', () => {
   const table = readSource('../src/components/features/agents/AgentsTable.tsx')
   const row = readSource('../src/components/features/agents/AgentsTable.tsx')
 
-  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}\?tab=settings`\)\}/)
+  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}`\)\}/)
   assert.doesNotMatch(list, /agents\/designer/)
   assert.doesNotMatch(table, /onEdit|showMenu/)
   assert.doesNotMatch(row, /AgentRowMenu|Edit in designer|Actions for/)

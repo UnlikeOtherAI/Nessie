@@ -515,8 +515,6 @@
       "team": "Shared with team"
     },
     "disabledTitle": "To-dos are disabled",
-    "disabledOwner": "Turn on to-dos in the agent page’s Settings to give this agent reusable checklists.",
-    "disabledMember": "This agent does not have to-dos turned on. An organisation owner or admin can turn them on in the agent page’s Settings.",
     "title": "To-dos",
     "loading": "Loading to-dos…",
     "loadFailed": "To-dos could not be loaded.",
@@ -657,7 +655,6 @@
       "makeTemplate": "Make template",
       "createFromTemplate": "Create to-do from template"
     },
-    "openSettings": "Open settings",
     "createSchedule": "Create schedule"
   },
   "mailbox": {

@@ -18,10 +18,10 @@ described below.
 ## Home and doorways
 
 - **The Memories view** lives on the agent profile in Admin → Agents →
-  the agent → Memories (`/admin/agents/:agentId?tab=memories`). The profile's
-  existing URL-backed tab strip opens `AgentLearningPane` without the
+  the agent → Advanced → Memories (`/admin/agents/:agentId?tab=memories`, the
+  address it has always had). The profile's Advanced tab opens `AgentLearningPane` without the
   configuration Designer; its controls and rows keep their natural height. Built-in agents
-  keep only their supported tabs. Documents in the Instructions tab and the
+  keep only their supported tabs. Documents under the Advanced tab and the
   Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether

@@ -515,8 +515,6 @@
       "team": "Mit dem Team geteilt"
     },
     "disabledTitle": "Aufgaben sind deaktiviert",
-    "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
-    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber oder Administrator kann sie in den Einstellungen auf der Agentenseite aktivieren.",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -657,7 +655,6 @@
       "makeTemplate": "Vorlage erstellen",
       "createFromTemplate": "Aufgabe aus Vorlage erstellen"
     },
-    "openSettings": "Einstellungen öffnen",
     "createSchedule": "Zeitplan erstellen"
   },
   "mailbox": {

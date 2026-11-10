@@ -515,8 +515,6 @@
       "team": "Partagé avec l’équipe"
     },
     "disabledTitle": "Les tâches sont désactivées",
-    "disabledOwner": "Activez les tâches dans les paramètres de la page de l’agent pour lui donner des listes de contrôle réutilisables.",
-    "disabledMember": "Les tâches ne sont pas activées pour cet agent. Un propriétaire ou administrateur de l’organisation peut les activer dans les paramètres de la page de l’agent.",
     "title": "Tâches",
     "loading": "Chargement des tâches…",
     "loadFailed": "Impossible de charger les tâches.",
@@ -657,7 +655,6 @@
       "makeTemplate": "Créer un modèle",
       "createFromTemplate": "Créer une tâche à partir du modèle"
     },
-    "openSettings": "Ouvrir les paramètres",
     "createSchedule": "Créer le planning"
   },
   "mailbox": {
