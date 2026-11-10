@@ -112,6 +112,7 @@ const get = async (path: string): Promise<unknown> => {
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
     case '/api/inference/model-tiers/settings': return state.organisation
+    case '/api/settings/scoped': return { settings: [] }
     case '/api/tools': return tools
     case '/api/mcp/tools': return []
     case '/api/auth/me': return me()

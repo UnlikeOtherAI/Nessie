@@ -65,7 +65,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
-  const help = useHelpRail('agent-detail', undefined, false)
+  const help = useHelpRail('agent-detail')
   const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
   const { t: agentsT } = useTranslation('agents')
   const manages = canEdit && !builtIn
