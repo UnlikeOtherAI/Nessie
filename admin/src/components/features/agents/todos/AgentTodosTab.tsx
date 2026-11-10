@@ -11,7 +11,7 @@ import { useAgentTodoItems, useCreateAgentTodo, useCreateAgentTodoTemplate } fro
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
-import { SettingsGroup } from '../../../shared/SettingsRows'
+import { Card } from '../../../shared/Card'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentTodosSetting } from '../page/AgentConfigFields'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -112,9 +112,9 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
     return (
       <PageBody>
         <div className="settings-content-stack" data-testid="agent-todos-disabled">
-          <SettingsGroup title={t('todos.disabledTitle')}>
+          <Card as="div" className="settings-group-rows" variant="section">
             <AgentTodosSetting agent={agent} canManageTodos={isOrganizationAdmin} readOnly={!canEdit} />
-          </SettingsGroup>
+          </Card>
         </div>
       </PageBody>
     )

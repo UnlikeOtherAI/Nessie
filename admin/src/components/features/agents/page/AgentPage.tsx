@@ -139,6 +139,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           tabs={
             <TabBar
               ariaLabel={t('tabs.ariaLabel')}
+              // Six short tabs stay a strip on a phone, scrolling sideways, as a computer's page does.
+              collapse="never"
               items={agentPageTabItems(tabs, t)}
               onChange={selectView}
               value={agentPageTabOf(view)}

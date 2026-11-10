@@ -14,11 +14,13 @@
     "openSchedule": "Abrir programación",
     "privateConversation": "Sólo en la conversación privada de su dueño.",
     "whereItWorks": "donde funciona",
-    "helperOf": "Un ayudante creado por",
+    "helperOf": "Creado por",
     "emailAt": "Dirección de correo:",
-    "oneRunFailed": "Una ejecución sin supervisión ha fallado.",
-    "runsFailed": "{{count}} ejecuciones sin supervisión han fallado.",
-    "seeFailures": "Ver qué salió mal"
+    "oneRunFailed": "Una tarea que inició por su cuenta ha fallado.",
+    "runsFailed": "{{count}} tareas que inició por su cuenta han fallado.",
+    "seeFailures": "Ver qué salió mal",
+    "openEmailSettings": "Abrir los ajustes de su correo",
+    "helperPurpose": "para ayudar con parte de su trabajo."
   },
   "access": {
     "appGrant": "Las aplicaciones conectadas que puede utilizar se eligen en los Agentes con acceso de cada aplicación.",
@@ -27,7 +29,7 @@
     "computerGrant": "En la pestaña Agentes de cada computadora se elige en qué computadoras puede funcionar.",
     "computersAppsResearch": "Computadoras, aplicaciones e investigación.",
     "editDescription": "Activa o desactiva herramientas y aplicaciones. El navegador en la nube, el proyecto y otras herramientas protegidas los concede un propietario o administrador de la organización.",
-    "noBrowser": "Sin navegador. Un propietario o administrador de la organización puede activarlo con el interruptor de arriba.",
+    "noBrowser": "Solo un propietario o administrador de la organización puede activarlo.",
     "openApps": "Abrir aplicaciones",
     "openComputers": "Computadoras abiertas",
     "openResearch": "Investigación abierta",
@@ -40,11 +42,12 @@
     "whoMayUse": "Quién puede usarlo",
     "privateAgent": "Solo su propietario puede usar este agente.",
     "sharedAgent": "Todo el equipo puede usar este agente.",
-    "visibilityFixed": "Se eligió al crear el agente y no se puede cambiar."
+    "visibilityFixed": "Se eligió al crear el agente y no se puede cambiar.",
+    "whoMayChange": "Quién puede cambiarlo"
   },
   "activity": {
     "conversations": "Conversaciones",
-    "failedRuns": "Ejecuciones que fallaron",
+    "failedRuns": "Tareas que fallaron",
     "helpersStarted": "Ayudantes que ha iniciado",
     "loadingMessages": "Cargando mensajes…",
     "loadingMessagesLabel": "Cargando mensajes",
@@ -221,7 +224,7 @@
   },
   "advanced": {
     "accessDescription": "Las herramientas y aplicaciones que puede usar, y quién puede usarlo.",
-    "activityDescription": "Sus conversaciones, las ejecuciones que fallaron y el registro de herramientas.",
+    "activityDescription": "Sus conversaciones anteriores y las tareas que fallaron.",
     "documentsDescription": "Sus archivos de instrucciones y todo lo demás que guarda.",
     "memoriesDescription": "Lo que ha aprendido sobre ti y sobre el equipo.",
     "otherSettings": "Otros ajustes",

@@ -222,7 +222,7 @@
     "title": "Kürzliche fehlgeschlagene Durchläufe",
     "loading": "Fehlgeschlagene Durchläufe werden geladen…",
     "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
-    "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
+    "empty": "Keine selbst gestartete Aufgabe ist in letzter Zeit fehlgeschlagen.",
     "run": "Durchlauf {{runId}}",
     "messageUnavailable": "Dieser Lauf ist fehlgeschlagen. Öffnen Sie den Lauf für weitere Details."
   },
@@ -514,7 +514,6 @@
       "private": "Nur Sie",
       "team": "Mit dem Team geteilt"
     },
-    "disabledTitle": "Aufgaben sind deaktiviert",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",

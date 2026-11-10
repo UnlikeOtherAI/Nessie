@@ -14,11 +14,13 @@
     "openSchedule": "Open Schedule",
     "privateConversation": "Only in its owner’s private conversation.",
     "whereItWorks": "Where it works",
-    "helperOf": "A helper made by",
+    "helperOf": "Created by",
     "emailAt": "Email address:",
-    "oneRunFailed": "A run failed while nobody was watching.",
-    "runsFailed": "{{count}} runs failed while nobody was watching.",
-    "seeFailures": "See what went wrong"
+    "oneRunFailed": "A task it started on its own failed.",
+    "runsFailed": "{{count}} tasks it started on its own failed.",
+    "seeFailures": "See what went wrong",
+    "openEmailSettings": "Open its email settings",
+    "helperPurpose": "to help with part of its work."
   },
   "access": {
     "appGrant": "Which connected apps it may use is chosen on each app’s Agents with access.",
@@ -27,7 +29,7 @@
     "computerGrant": "Which computers it may work on is chosen on each computer’s Agents tab.",
     "computersAppsResearch": "Computers, apps and research",
     "editDescription": "Switch tools and apps on or off. Cloud browser, project and other protected tools are granted by an organization owner or admin.",
-    "noBrowser": "No browser. An organization owner or admin can turn it on with the switch above.",
+    "noBrowser": "Only an organization owner or admin can turn this on.",
     "openApps": "Open Apps",
     "openComputers": "Open Computers",
     "openResearch": "Open research",
@@ -40,11 +42,12 @@
     "whoMayUse": "Who may use it",
     "privateAgent": "Only its owner can use this agent.",
     "sharedAgent": "Everyone in the team can use this agent.",
-    "visibilityFixed": "That was chosen when the agent was created and cannot be changed."
+    "visibilityFixed": "That was chosen when the agent was created and cannot be changed.",
+    "whoMayChange": "Who may change it"
   },
   "activity": {
     "conversations": "Conversations",
-    "failedRuns": "Runs that failed",
+    "failedRuns": "Tasks that failed",
     "helpersStarted": "Helpers it started",
     "loadingMessages": "Loading messages…",
     "loadingMessagesLabel": "Loading messages",
@@ -221,7 +224,7 @@
   },
   "advanced": {
     "accessDescription": "The tools and apps it may use, and who may use it.",
-    "activityDescription": "Its conversations, the runs that failed and the tool log.",
+    "activityDescription": "Its past conversations and the tasks that failed.",
     "documentsDescription": "Its instruction files and anything else it keeps.",
     "memoriesDescription": "What it has learned about you and the team.",
     "otherSettings": "Other settings",

@@ -223,7 +223,7 @@
     "title": "Nedávná selhání běhů",
     "loading": "Načítání nedávných selhání…",
     "loadFailed": "Nedávná selhání se nepodařilo načíst.",
-    "empty": "V poslední době neselhal žádný běh bez dozoru.",
+    "empty": "V poslední době neselhal žádný úkol, který spustil sám.",
     "run": "Běh {{runId}}",
     "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
   },
@@ -515,7 +515,6 @@
       "private": "Pouze vy",
       "team": "Sdíleno s týmem"
     },
-    "disabledTitle": "Úkoly jsou vypnuté",
     "title": "Úkoly",
     "loading": "Načítání úkolů…",
     "loadFailed": "Úkoly se nepodařilo načíst.",

@@ -14,11 +14,13 @@
     "openSchedule": "Öffnen Sie den Zeitplan",
     "privateConversation": "Nur im privaten Gespräch seines Besitzers.",
     "whereItWorks": "Wo es funktioniert",
-    "helperOf": "Ein Helfer, erstellt von",
+    "helperOf": "Erstellt von",
     "emailAt": "E-Mail-Adresse:",
-    "oneRunFailed": "Ein unbeaufsichtigter Lauf ist fehlgeschlagen.",
-    "runsFailed": "{{count}} unbeaufsichtigte Läufe sind fehlgeschlagen.",
-    "seeFailures": "Ansehen, was schiefging"
+    "oneRunFailed": "Eine Aufgabe, die er selbst gestartet hat, ist fehlgeschlagen.",
+    "runsFailed": "{{count}} Aufgaben, die er selbst gestartet hat, sind fehlgeschlagen.",
+    "seeFailures": "Ansehen, was schiefging",
+    "openEmailSettings": "E-Mail-Einstellungen öffnen",
+    "helperPurpose": "als Helfer für einen Teil seiner Arbeit."
   },
   "access": {
     "appGrant": "Welche verbundenen Apps verwendet werden dürfen, wird auf den Agenten jeder App mit Zugriff ausgewählt.",
@@ -27,7 +29,7 @@
     "computerGrant": "Auf welchen Computern es funktionieren darf, wird auf der Registerkarte „Agenten“ jedes Computers ausgewählt.",
     "computersAppsResearch": "Computer, Apps und Forschung",
     "editDescription": "Schalten Sie Tools und Apps ein oder aus. Cloud-Browser, Projekt und andere geschützte Tools vergibt ein Inhaber oder Administrator der Organisation.",
-    "noBrowser": "Kein Browser. Ein Inhaber oder Administrator der Organisation kann ihn mit dem Schalter oben einschalten.",
+    "noBrowser": "Nur ein Inhaber oder Administrator der Organisation kann das einschalten.",
     "openApps": "Öffnen Sie Apps",
     "openComputers": "Computer öffnen",
     "openResearch": "Forschung öffnen",
@@ -40,11 +42,12 @@
     "whoMayUse": "Wer ihn verwenden darf",
     "privateAgent": "Nur sein Inhaber kann diesen Agenten verwenden.",
     "sharedAgent": "Alle im Team können diesen Agenten verwenden.",
-    "visibilityFixed": "Das wurde beim Erstellen des Agenten festgelegt und lässt sich nicht ändern."
+    "visibilityFixed": "Das wurde beim Erstellen des Agenten festgelegt und lässt sich nicht ändern.",
+    "whoMayChange": "Wer ihn ändern darf"
   },
   "activity": {
     "conversations": "Unterhaltungen",
-    "failedRuns": "Läufe, die fehlgeschlagen sind",
+    "failedRuns": "Fehlgeschlagene Aufgaben",
     "helpersStarted": "Von ihm gestartete Helfer",
     "loadingMessages": "Nachrichten werden geladen…",
     "loadingMessagesLabel": "Nachrichten werden geladen",
@@ -221,7 +224,7 @@
   },
   "advanced": {
     "accessDescription": "Die Tools und Apps, die er verwenden darf, und wer ihn verwenden darf.",
-    "activityDescription": "Seine Unterhaltungen, fehlgeschlagene Läufe und das Tool-Protokoll.",
+    "activityDescription": "Seine früheren Unterhaltungen und fehlgeschlagene Aufgaben.",
     "documentsDescription": "Seine Anweisungsdateien und alles andere, was er aufbewahrt.",
     "memoriesDescription": "Was er über Sie und das Team gelernt hat.",
     "otherSettings": "Weitere Einstellungen",

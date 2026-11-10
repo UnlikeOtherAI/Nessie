@@ -66,7 +66,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                   </select>
                 </label>
               ) : null}
-              <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} />
+              {/* A team of one has nothing to draw. */}
+              {graph.edges.length > 0 || graph.rootRunId
+                ? <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} /> : null}
               {graph.rootRunId ? (
                 <>
                   {outcomeQuery.data?.[0] ? <OutcomeJobDetails id={outcomeQuery.data[0].id} showGraph={false} /> : null}

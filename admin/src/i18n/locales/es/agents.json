@@ -222,7 +222,7 @@
     "title": "Ejecuciones fallidas recientes",
     "loading": "Cargando ejecuciones fallidas recientes…",
     "loadFailed": "No se pudieron cargar las ejecuciones fallidas recientes.",
-    "empty": "No ha fallado recientemente ninguna ejecución desatendida.",
+    "empty": "Ninguna tarea iniciada por su cuenta ha fallado recientemente.",
     "run": "Ejecución {{runId}}",
     "messageUnavailable": "Esta ejecución ha fallado. Ábrela para ver los detalles."
   },
@@ -514,7 +514,6 @@
       "private": "Solo tú",
       "team": "Compartido con el equipo"
     },
-    "disabledTitle": "Las tareas están desactivadas",
     "title": "Tareas",
     "loading": "Cargando tareas…",
     "loadFailed": "No se pudieron cargar las tareas.",

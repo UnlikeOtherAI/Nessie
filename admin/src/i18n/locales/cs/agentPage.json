@@ -14,11 +14,13 @@
     "openSchedule": "Otevřete plán",
     "privateConversation": "Pouze v soukromé konverzaci jeho vlastníka.",
     "whereItWorks": "Kde to funguje",
-    "helperOf": "Pomocník, kterého vytvořil",
+    "helperOf": "Vytvořil ho agent",
     "emailAt": "E-mailová adresa:",
-    "oneRunFailed": "Jeden běh bez dozoru selhal.",
-    "runsFailed": "Počet běhů bez dozoru, které selhaly: {{count}}.",
-    "seeFailures": "Zobrazit, co se pokazilo"
+    "oneRunFailed": "Úkol, který spustil sám, selhal.",
+    "runsFailed": "Počet úkolů, které spustil sám a které selhaly: {{count}}.",
+    "seeFailures": "Zobrazit, co se pokazilo",
+    "openEmailSettings": "Otevřít nastavení jeho e-mailu",
+    "helperPurpose": "jako pomocníka pro část své práce."
   },
   "access": {
     "appGrant": "Které připojené aplikace může používat, se volí u agentů každé aplikace s přístupem.",
@@ -27,7 +29,7 @@
     "computerGrant": "Na kterých počítačích může fungovat, se volí na kartě Agenti každého počítače.",
     "computersAppsResearch": "Počítače, aplikace a výzkum",
     "editDescription": "Zapínejte a vypínejte nástroje a aplikace. Cloudový prohlížeč, projekt a další chráněné nástroje uděluje vlastník nebo správce organizace.",
-    "noBrowser": "Bez prohlížeče. Vlastník nebo správce organizace ho může zapnout přepínačem výše.",
+    "noBrowser": "Zapnout to může jen vlastník nebo správce organizace.",
     "openApps": "Otevřete Aplikace",
     "openComputers": "Otevřete Počítače",
     "openResearch": "Otevřený výzkum",
@@ -40,11 +42,12 @@
     "whoMayUse": "Kdo ho může používat",
     "privateAgent": "Tohoto agenta může používat jen jeho vlastník.",
     "sharedAgent": "Tohoto agenta může používat každý v týmu.",
-    "visibilityFixed": "Vybírá se při vytvoření agenta a nejde to změnit."
+    "visibilityFixed": "Vybírá se při vytvoření agenta a nejde to změnit.",
+    "whoMayChange": "Kdo ho může měnit"
   },
   "activity": {
     "conversations": "Konverzace",
-    "failedRuns": "Běhy, které se nezdařily",
+    "failedRuns": "Úkoly, které selhaly",
     "helpersStarted": "Pomocníci to začalo",
     "loadingMessages": "Načítání zpráv…",
     "loadingMessagesLabel": "Načítání zpráv",
@@ -221,7 +224,7 @@
   },
   "advanced": {
     "accessDescription": "Nástroje a aplikace, které může používat, a kdo může používat jeho.",
-    "activityDescription": "Jeho konverzace, běhy, které selhaly, a protokol nástrojů.",
+    "activityDescription": "Jeho dřívější konverzace a úkoly, které selhaly.",
     "documentsDescription": "Soubory s jeho pokyny a vše ostatní, co si ukládá.",
     "memoriesDescription": "Co se naučil o vás a o týmu.",
     "otherSettings": "Další nastavení",
