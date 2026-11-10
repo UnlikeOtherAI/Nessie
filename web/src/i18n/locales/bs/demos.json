@@ -4,12 +4,12 @@
     "replyHeading": "{{agent}} · Re: {{subject}}"
   },
   "approval": {
-    "waiting": "Čeka se vaše odobrenje",
+    "waiting": "Čeka vaše odobrenje",
     "approve": "Odobri",
     "approved": "Odobreno",
     "decline": "Odbij"
   },
   "cost": {
-    "auditLog": "Evidencija revizije"
+    "auditLog": "Dnevnik revizije"
   }
 }

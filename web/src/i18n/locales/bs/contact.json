@@ -1,25 +1,25 @@
 {
-  "formLabel": "Kontaktni obrazac",
-  "writeTo": "Pišite na <mail>{{email}}</mail>, a odgovorit ćemo u roku od jednog radnog dana.",
+  "formLabel": "Kontakt obrazac",
+  "writeTo": "Pišite na <mail>{{email}}</mail> i odgovorit ćemo u roku od jednog radnog dana.",
   "next": {
     "title": "Šta slijedi",
-    "text": "Član Nessie tima pročitat će svaku poruku i odgovoriti e-poštom. Ako zatražite novosti, prvo ćete dobiti jednu poruku za potvrdu adrese, a zatim ništa više dok je ne potvrdite.",
+    "text": "Svaku poruku čita osoba iz Nessie tima i odgovara e-mailom. Ako tražite novosti, dobit ćete jedan e-mail kojim prvo potvrđujete adresu, i ništa više dok to ne uradite.",
     "direct": "Možete nam pisati i direktno na <mail>{{email}}</mail>."
   },
   "form": {
     "title": "Kontaktirajte nas",
-    "description": "Recite nam kako vam možemo pomoći. Odgovorit ćemo e-poštom.",
+    "description": "Recite nam kako vam možemo pomoći. Odgovorit ćemo e-mailom.",
     "required": "označava obavezno polje",
-    "email": "Adresa e-pošte",
+    "email": "E-mail adresa",
     "firstName": "Ime",
     "lastName": "Prezime",
     "message": "Poruka",
-    "marketing": "Šaljite mi novosti i ponude e-poštom. Mogu se odjaviti u bilo kojem trenutku.",
+    "marketing": "Želim primati novosti i ponude e-mailom. Mogu se odjaviti u bilo kojem trenutku.",
     "send": "Pošalji poruku",
     "success": "Hvala! Vaša poruka je poslana.",
-    "invalidEmail": "Unesite važeću adresu e-pošte.",
-    "failed": "Poruku nije bilo moguće poslati. Pokušajte ponovo za trenutak.",
+    "invalidEmail": "Unesite ispravnu e-mail adresu.",
+    "failed": "Vašu poruku nije bilo moguće poslati. Pokušajte ponovo za trenutak.",
     "requiredField": "Ovo polje je obavezno.",
-    "tooLong": "Tekst je predugačak."
+    "tooLong": "Ovo je predugo."
   }
 }
