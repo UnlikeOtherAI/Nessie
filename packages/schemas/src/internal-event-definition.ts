@@ -22,7 +22,7 @@ export const INTERNAL_EVENT_NAME_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]+)+
  * A new kind is a new migration and a new resolver
  * (`INTERNAL_EVENT_SCOPE_RESOLVERS`).
  */
-export const InternalEventScopeKindSchema = z.enum(['organization', 'comms_endpoint'])
+export const InternalEventScopeKindSchema = z.enum(['organization', 'comms_endpoint', 'board_source'])
 export type InternalEventScopeKind = z.infer<typeof InternalEventScopeKindSchema>
 
 export const InternalEventTrustSchema = z.enum(['trusted', 'untrusted'])
@@ -106,6 +106,8 @@ export type InternalEventDefinition<
    * own documentation) could reach a stranger unseen.
    */
   readonly excludedTools?: string[]
+  /** Optional narrower set inside the admitted categories. */
+  readonly allowedTools?: string[]
   readonly targetChannel: InternalEventTargetChannel
   /** The typed config arm's fields; `event` is added by the union. Every field described. */
   readonly config: Config

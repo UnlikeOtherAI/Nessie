@@ -68,6 +68,7 @@ import {
   type AgentEmailJobDeps,
 } from './control/agent-email/jobs.js'
 import { dispatchDocumentChange } from './control/document-trigger-dispatch.js'
+import { dispatchBoardIssueArrived } from './control/board-issue-arrived.js'
 import { dispatchTicketEvent } from './control/ticket-trigger-dispatch.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
@@ -197,6 +198,7 @@ subscribe(
   TRIGGER_TICKET_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerTicketDispatchJobPayloadSchema.parse(job.payload)
+    await dispatchBoardIssueArrived(prisma, payload)
     await dispatchTicketEvent(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },

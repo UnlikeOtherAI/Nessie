@@ -24,13 +24,19 @@ export const withInstructions = (values: Record<string, unknown>, general: strin
 
 export const InternalEventInstructionsField = ({
   error,
+  help,
   id,
   onChange,
+  placeholder,
+  rows,
   value,
 }: {
   error?: string
+  help?: string
   id: string
   onChange: (general: string) => void
+  placeholder?: string
+  rows?: number
   value: string
 }) => {
   const { t } = useTranslation('triggers')
@@ -41,10 +47,12 @@ export const InternalEventInstructionsField = ({
         className="admin-input min-h-24"
         {...triggerFieldErrorAria('instructions', error)}
         id={id}
+        placeholder={placeholder}
+        rows={rows}
         onChange={(nextEvent) => onChange(nextEvent.target.value)}
         value={value}
       />
-      <span className="text-xs text-[color:var(--tx3)]">{t('fields.instructionsHelp')}</span>
+      <span className="text-xs text-[color:var(--tx3)]">{help ?? t('fields.instructionsHelp')}</span>
       <TriggerFieldError field="instructions" message={error} />
     </div>
   )

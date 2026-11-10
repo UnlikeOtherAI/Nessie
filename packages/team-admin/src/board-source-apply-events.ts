@@ -41,6 +41,7 @@ export const recordInboundItemEvents = async (
     previous: InboundTaskState | null
     next: InboundTaskState
     remoteStateId: string | null
+    providerCreatedAt?: string
     fromColumnId?: string | null
     toColumnId?: string | null
   },
@@ -64,6 +65,7 @@ export const recordInboundItemEvents = async (
     // provider's change: it is recorded where it landed, and starts nothing.
     const placement = await placementOf(next)
     await record('created', {
+      ...(input.providerCreatedAt ? { providerCreatedAt: input.providerCreatedAt } : {}),
       assigneeUserId: next.assigneeUserId,
       boardId: placement?.boardId ?? null,
       columnId: placement?.columnId ?? null,
