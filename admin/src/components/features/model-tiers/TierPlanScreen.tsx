@@ -239,7 +239,7 @@ export const TierPlanScreen = ({
             />
 
             <Section description={t('plan.estimates.intro')} title={t('plan.estimates.title')}>
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid items-start gap-5 md:grid-cols-2">
                 <FormField
                   {...(problem === 'reference' ? { error: t('plan.estimates.referenceInvalid') } : {})}
                   help={t('plan.estimates.referenceHelp')}

@@ -390,9 +390,6 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/email-addresses/:accountId', element: lazyElement(EmailAddressAccountPage, 'detail') },
       { path: '/admin/organisation', element: lazyElement(OrganizationPage, 'detail') },
       { path: '/admin/models', element: lazyElement(ModelsPage, 'list') },
-      // Retired with the organisation's own model lists: an organisation now chooses only where models run.
-      { path: '/admin/models/choices', element: <RedirectRoute to="/admin/models" /> },
-      { path: '/admin/models/profiles', element: <RedirectRoute to="/admin/advanced/model-profiles" /> },
       { path: '/admin/connections', element: lazyElement(CompanyConnectionsPage, 'detail') },
       { path: '/admin/connections/:accountId', element: lazyElement(CompanyAccountPage, 'detail') },
       { path: '/admin/keys', element: lazyElement(KeysPage, 'list') },
@@ -415,7 +412,6 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/advanced/pricing', element: lazyElement(ModelPricingPage, 'detail', true) },
       { path: '/admin/advanced/models', element: lazyElement(SuperModelsPage, 'detail', true) },
       { path: '/admin/advanced/model-profiles', element: lazyElement(ModelProfilesPage, 'detail', true) },
-      { path: '/admin/advanced/model-levels', element: <RedirectRoute to="/admin/advanced/models" /> },
       { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail', true) },
       { path: '/admin/advanced/skills', element: lazyElement(PlatformSkillsPage, 'list', true) },
       { path: '/admin/advanced/skills/:skillId', element: lazyElement(PlatformSkillsPage, 'detail', true) },
