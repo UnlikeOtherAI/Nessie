@@ -95,7 +95,14 @@ Quota/private-mode failures remove the old file and leave memory reads working.
 A 401 clears all saved data; 403/404 clears the refused query family, including
 its menu projection. A polled agent availability refusal clears only that
 availability read: it does not revoke the agent's independently admitted
-conversation list. Transient failures retain the last successful display and
+conversation list. Only an agent's own record (`agentKeys.detail`) can say the
+agent is gone for its reader: its refusal clears that agent's reads and leaves
+the list and the menu alone. A refused part of an agent, such as its skills,
+status, documents, triggers or to-dos, clears that part and nothing beside it,
+then marks the record stale so an open agent page reads it again and the
+record's own answer decides. The model options and telephone voice reads clear
+only themselves. An agent page therefore never reports a missing agent because
+one of its tabs failed. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
 Derived display queries inherit that canonical success timestamp, including
 after a failed refresh. Combining agent scopes gives live reads precedence over

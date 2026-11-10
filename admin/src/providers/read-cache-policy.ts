@@ -27,12 +27,29 @@ const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 /** Known computer doorways survive time-based expiry and ordinary cache pressure. */
 export const retainCachedRead = (key: QueryKey): boolean => same(key, executorKeys.navigation)
 
-/** `agentKeys.<member>(agentId)` — the third segment of every per-agent key. */
+/**
+ * The parts of one agent: the third segment of a key shaped
+ * `['agents', <agentId>, <part>, …]`, from `agentKeys` and `agentTodoKeys`.
+ * The paged list shares the root (`['agents', <params>, <cursor>, …]`), so a
+ * part is recognised by its name rather than by its position.
+ */
 const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
   'activity', 'children', 'communication', 'communications', 'conversations', 'documents',
   'email-trigger-options', 'messages', 'model-funding', 'run-failures', 'runs', 'skills', 'status',
-  'trigger-sources', 'triggers',
+  'todo-items', 'todo-templates', 'todos', 'trigger-sources', 'triggers',
 ])
+
+/** `agentKeys.detail(agentId, contentScope)`: the agent's own record. */
+const isAgentRecordRead = (key: QueryKey): boolean => {
+  const [, agentId, , contentScope] = key
+  return typeof agentId === 'string' && key.length === 4
+    && (contentScope === null || typeof contentScope === 'string')
+    && same(key, agentKeys.detail(agentId, contentScope))
+}
+
+/** One part of one agent, which speaks for itself and never for the agent. */
+const isAgentPartRead = (key: QueryKey): boolean =>
+  key[0] === agentKeys.all[0] && typeof key[1] === 'string' && PER_AGENT_READS.has(key[2])
 
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
@@ -41,22 +58,28 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // Availability is a separate, polled projection. Its 404 cannot revoke
     // conversations that the same reader just fetched successfully.
     if (key[2] === 'availability') return [key]
-    // Telephone voice is one panel's setting beside the agent, keyed
-    // `['agents', 'telephone-voice', …]`. Falling through to every
-    // `['agents', …]` query let its 404 retire the open agent page itself: the
+    // Telephone voice and the model options are one panel's read beside the
+    // agent, keyed under a word of their own (`['agents', 'telephone-voice', …]`,
+    // `['agents', 'models', …]`). Falling through to every `['agents', …]`
+    // query let a telephone-voice 404 retire the open agent page itself: the
     // Personal Assistant's Settings rendered, then said it could not be found.
-    if (key[1] === 'telephone-voice') return [key]
-    // One agent's own reads — its status, prewarmed on a row's pointer-down,
-    // its conversations, runs, documents — are that agent's family, never the
-    // list's. Jakub, 2026-10-21: "agents disappear right after loading" was
-    // one refused per-agent read (the server answered 404 while its
-    // authorization lookup was unavailable; it says 503 now) retiring every
-    // `['agents', …]` query at once, list and menu included, so the sidebar
-    // and Settings › Agents blanked for a lookup that had nothing to do with
-    // the list. A refusal on `/api/agents/:id/*` says that agent is gone for
-    // this reader; the list is re-read on its own schedule and drops the row
-    // itself if so.
-    if (typeof key[1] === 'string' && PER_AGENT_READS.has(key[2])) return [[agentKeys.all[0], key[1]]]
+    if (key[1] === 'telephone-voice' || key[1] === 'models') return [key]
+    // Only the agent's own record can say the agent is gone for this reader.
+    // Its refusal retires that agent's reads and nothing of the list's: the
+    // list is re-read on its own schedule and drops the row itself if so.
+    if (isAgentRecordRead(key)) return [[agentKeys.all[0], key[1]]]
+    // A part of an agent — its skills, status, documents, triggers — retires
+    // that part and nothing beside it. Two defects came from letting a part
+    // speak for more than itself. Jakub, 2026-10-21: "agents disappear right
+    // after loading" was one refused status read retiring every
+    // `['agents', …]` query, list and menu included. Ondrej, 2026-11-10:
+    // "skills and tools are not loading" was `/api/agents/:id/skills`
+    // answering 404 for an agent whose record had just loaded; the refusal
+    // retired the record with it, so the whole page said the agent could not
+    // be found and every other tab went with the one that had failed. The
+    // record is asked again instead (`retireDeniedRead`), and its own answer
+    // decides.
+    if (isAgentPartRead(key)) return [[agentKeys.all[0], key[1], key[2]]]
     return [agentKeys.all]
   }
   if (same(key, channelKeys.all)) return [channelKeys.all, agentKeys.all]
@@ -72,8 +95,15 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
   return [key]
 }
 
-/** A single room's refusal removes that doorway, without retiring other rooms. */
+/**
+ * A single room's refusal removes that doorway, without retiring other rooms.
+ * A refused part of an agent asks for the agent's record again: if the agent
+ * really is gone for this reader, the record's own refusal retires the rest.
+ */
 export const retireDeniedRead = (client: QueryClient, key: QueryKey): ReadRetirement => {
+  if (isAgentPartRead(key)) {
+    return { families: [], revisions: [], recheck: [[agentKeys.all[0], key[1], 'detail']] }
+  }
   const id = key[2]
   if (typeof id !== 'string' || !same(key, channelKeys.detail(id))) return { families: [], revisions: [] }
   return {
