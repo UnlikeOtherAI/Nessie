@@ -390,6 +390,8 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
   Edit action, cancellation, failed rename with draft retention and Save retry.
   The local-only `test:ui:board-settings` Turbo task on `@nessie/admin` covers
   type-row permissions, Edit and shared handles; it never runs in CI.
+  The ordinary admin unit gate also checks that the handle uses the icon
+  registry's three-bar `reorder` mark.
   `BOARD_COLUMNS_CAPTURE=1` enables the bounded PR screenshots; normal runs
   write no images. Types captures show one row editing and the other rows
   normally, so the same frame covers Edit and the shared handles.
