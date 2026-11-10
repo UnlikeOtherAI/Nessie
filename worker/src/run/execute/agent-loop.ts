@@ -13,7 +13,7 @@ import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
-import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
+import { createLocalProgramRun, isLocalProgramInspection, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
@@ -285,8 +285,7 @@ export const runExecutionAgentLoop = async (
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
       ...await workingContext.execute(args, toolCallId, boundedSignal) }
     if (toolName === TOOL_CATALOG_NAME) {
-      if ((args.action === 'open' || args.action === 'search') && args.capabilityId === 'local-computers'
-        && typeof args.server === 'string') {
+      if (isLocalProgramInspection(args)) {
         const source = localPrograms.sourceFor(args)
         if (typeof source === 'string') return { inputSummary: summarizeToolInput(args),
           output: source, success: false }

@@ -5,7 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { runAgenticLoop } from './agentic-loop.js'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
-import { createLocalProgramRun, inspectLocalProgram, localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import { createLocalProgramRun, inspectLocalProgram, isLocalProgramInspection, localProgramOperation,
+  localProgramServers, localProgramTimingName } from './local-program-catalog.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { RunInterruption } from './execute/run-control.js'
 import { executorToolTimeouts } from './executor-command-timing.js'
@@ -27,6 +28,15 @@ const fixture = (tools: readonly ExecutorMcpTool[]): ExecutorToolset => ({
   mcpCatalog: async (server) => ({ server, tools }),
   timeoutErrorFor: () => null,
   timeoutMsFor: () => 100,
+})
+
+test('computer tool discovery with a blank optional server stays in the local catalogue', () => {
+  for (const server of [undefined, '', '  ']) {
+    const args = { action: 'search', capabilityId: 'local-computers', server, query: 'terminal' }
+    assert.equal(isLocalProgramInspection(args), false)
+    assert.equal(localProgramTimingName('tool_catalog', args, new Map()), 'tool_catalog')
+  }
+  assert.equal(isLocalProgramInspection({ action: 'search', capabilityId: 'local-computers', server: 'kelpie' }), true)
 })
 
 for (const kind of ['stop', 'pause'] as const) {
