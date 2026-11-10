@@ -405,6 +405,7 @@
     "waitingApproval": "Il tuo assistente personale ha bisogno della tua approvazione prima di avviare Codex. Approvala nella conversazione.",
     "openConversation": "Apri la conversazione",
     "openAgents": "Apri gli agenti del computer",
+    "sendRefused": "Nessie non ha accettato questo avvio. Modifica i dettagli e riavvialo.",
     "sendFailed": "L’avvio non ha raggiunto Nessie. Riprova: non partirà due volte.",
     "message": "Avvia una sessione Codex su {{computer}} in {{folder}} con il compito qui sotto. La seguirò in Dev, quindi non serve che la controlli.\n\n{{prompt}}",
     "unavailable": {
