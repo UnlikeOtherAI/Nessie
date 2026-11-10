@@ -143,7 +143,7 @@ test('source and schema revision bind a collision-safe name; giant schema never 
     { ...tool(schema), name: 't'.repeat(128) })
   assert.ok(widest.operation.descriptor.toolName.length <= 64)
   assert.match(widest.operation.descriptor.toolName, /^[A-Za-z0-9_-]+$/)
-  const giant = localProgramOperation(source, tool({ type: 'object', description: 'x'.repeat(30_000) }))
+  const giant = localProgramOperation(source, tool({ type: 'object', description: 'x'.repeat(70_000) }))
   const catalog = new ToolCatalog([giant.operation])
   const refusal = catalog.execute({ action: 'load', operationIds: [giant.operation.descriptor.toolName] })
   assert.equal(refusal.success, false)
