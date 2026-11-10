@@ -46,7 +46,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const location = useLocation()
-  const [mode, setMode] = useTabParam('assistant', MODES, 'help')
+  const [mode, setMode] = useTabParam('assistant', MODES, 'page')
   const supported = Boolean(transport) || siteAgentRouteTemplate(location.pathname) !== null
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])

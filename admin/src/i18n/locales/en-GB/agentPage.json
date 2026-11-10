@@ -94,7 +94,7 @@
     "newTitle": "New agent page",
     "tabTitle": "{{tab}} tab of the agent page",
     "helpTitle": "Help with this agent",
-    "helpBody": "Use the tabs to change its instructions, access and settings. Each change saves as you make it. Design Assistant can help with these changes when you manage the agent."
+    "helpBody": "Use the tabs to read the agent’s instructions, access and settings. Where you can edit the agent, changes save automatically. Design Assistant can help with those changes when it is available."
   },
   "builtIn": {
     "description": "You can choose your own AI connection for your private conversations; its shared configuration changes only when Nessie is updated.",

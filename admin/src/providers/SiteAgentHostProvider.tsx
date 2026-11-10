@@ -34,8 +34,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
-  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('help')
-  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'help')
+  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('page')
+  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'page')
   const mode = namedMode === null ? rememberedMode : routeMode
   useEffect(() => {
     if (namedMode === null && rememberedMode === 'chat') selectMode('chat')
