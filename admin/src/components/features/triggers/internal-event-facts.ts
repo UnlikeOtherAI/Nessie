@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { createElement } from 'react'
 
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
+import { BoardIssueSourceFact } from './BoardIssueSourceFact'
+import { instructionsOf } from './internal-event-forms/InternalEventInstructionsField'
 import {
   internalEventDescription,
   internalEventLabel,
@@ -22,6 +25,13 @@ import {
 const useInternalEventScopeFacts = (trigger: AgentTriggerRecord): KeyValueItem[] => {
   const { t } = useTranslation('triggers')
   const entry = internalEventOfTrigger(trigger)
+  // Source names are loaded by the event's own form and detail surface, not
+  // copied into durable trigger config where a repository rename would drift.
+  const projectId = entry?.name === 'board.issue_arrived' && typeof trigger.config['projectId'] === 'string'
+    ? trigger.config['projectId'] : undefined
+  const sourceId = projectId && typeof trigger.config['sourceId'] === 'string' ? trigger.config['sourceId'] : undefined
+  if (sourceId && projectId) return [{ label: t('facts.listensTo'),
+    value: createElement(BoardIssueSourceFact, { projectId, sourceId }) }]
   if (!entry || entry.scope) return []
   return [{
     label: t('facts.listensTo'),
@@ -41,11 +51,14 @@ export const useInternalEventFacts = (trigger: AgentTriggerRecord): KeyValueItem
   const entry = internalEventOfTrigger(trigger)
   if (!entry) return [{ label: t('facts.event'), value: String(trigger.config['event']) }]
   const mode = trigger.config['mode']
-  const limits = entry.subjectWakeLimits
+  const limits = entry.name === 'board.issue_arrived' ? undefined : entry.subjectWakeLimits
   return [
     { label: t('facts.event'), value: internalEventLabel(entry) },
     { label: t('facts.eventDoes'), value: internalEventDescription(entry) },
     ...scope,
+    ...(entry.name === 'board.issue_arrived'
+      ? [{ label: t('fields.instructions'), value: instructionsOf(trigger.config) }]
+      : []),
     {
       label: t('facts.threads'),
       value: entry.threads === 'per_subject'
@@ -60,7 +73,8 @@ export const useInternalEventFacts = (trigger: AgentTriggerRecord): KeyValueItem
           }),
         }]
       : []),
-    ...(entry.trust === 'untrusted' ? [{ label: t('facts.received'), value: t('facts.untrusted') }] : []),
+    ...(entry.trust === 'untrusted' && entry.name !== 'board.issue_arrived'
+      ? [{ label: t('facts.received'), value: t('facts.untrusted') }] : []),
     ...(mode === 'suggest' || mode === 'automatic'
       ? [{ label: t('facts.mode'), value: t(mode === 'suggest' ? 'fields.modeSuggest' : 'fields.modeAutomatic') }]
       : []),

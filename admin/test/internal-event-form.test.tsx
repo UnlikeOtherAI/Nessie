@@ -86,7 +86,7 @@ test('the picker lists the catalogue by label and keeps Advanced for open events
   assert.match(markup, new RegExp(`<option value="${FINANCE.name.replace('.', '\\.')}"`))
   assert.match(markup, /<option value="open">Another event \(advanced\)<\/option><\/select>/, 'Advanced is last')
   assert.match(markup, /id="finance-research-instructions"/, 'the chosen event\'s own form')
-  assert.match(markup, /data-field-error="instructions"[^>]*>Required</, 'its refusal on its field')
+  assert.match(markup, /id="instructions-error"[^>]*role="alert">Required</, 'its refusal on its field')
   assert.doesNotMatch(markup, /id="trigger-event-names"/)
   const open = render(eventForm({ internalEvent: { event: 'open', values: {} } }))
   assert.match(open, /id="trigger-event-names"/)

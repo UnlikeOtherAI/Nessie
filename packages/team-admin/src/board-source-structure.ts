@@ -3,6 +3,7 @@ import { sourceInclude, mapBoardSource } from './board-source-records.js'
 export { mapBoardSource, listBoardSources, getBoardSourceDetail } from './board-source-records.js'
 import { consumeBoardSourceMutation } from './board-source-mutation-authority.js'
 import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from './team-membership-snapshot.js'
+import { pauseInternalEventTriggersForScope } from './internal-event-scope.js'
 import type { UoaRosterDeps } from './uoa-org-roster.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -216,6 +217,10 @@ export const updateBoardSource = async (
     await consumeBoardSourceMutation(tx, { organizationId: existing.organizationId, projectId,
       connectionId: input.connectionId ?? existing.connectionId, actorUserId: input.actorUserId,
       actorContext: input.actorContext, authority: authority ?? undefined })
+    if (input.writeMode === 'read_only') {
+      await pauseInternalEventTriggersForScope(tx, { kind: 'board_source', ref: sourceId,
+        reason: 'internal_event_scope_gone', message: 'The GitHub source is read only, so issue triage stopped.' })
+    }
     return tx.boardSource.update({
     where: { id: sourceId },
     data: {
@@ -247,7 +252,13 @@ export const deleteBoardSource = async (
   projectId: string,
   sourceId: string,
 ): Promise<{ ok: true } | BoardSourceError> => {
-  const result = await prisma.boardSource.deleteMany({ where: { id: sourceId, projectId } })
+  const result = await prisma.$transaction(async (tx) => {
+    const source = await tx.boardSource.findFirst({ where: { id: sourceId, projectId }, select: { id: true } })
+    if (!source) return { count: 0 }
+    await pauseInternalEventTriggersForScope(tx, { kind: 'board_source', ref: sourceId,
+      reason: 'internal_event_scope_gone', message: 'The connected GitHub source was removed.' })
+    return tx.boardSource.deleteMany({ where: { id: sourceId, projectId } })
+  })
   return result.count > 0 ? { ok: true } : { error: 'SOURCE_NOT_FOUND' }
 }
 

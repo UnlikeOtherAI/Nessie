@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   isTicketTriggerEventType,
+  TaskEventOriginSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
@@ -18,7 +19,8 @@ import {
  * (docs/standards/ticket-work.md).
  *
  * The job is enqueued only when the ticket's project has an enabled
- * `ticket_changed` trigger, found by its indexed `scope_project_id`: an event
+ * `ticket_changed` trigger, found by its indexed `scope_project_id`, or a
+ * source-created issue has an enabled `board.issue_arrived` rule. An event
  * no trigger could see costs one indexed read and no queue row. Everything
  * else about the decision — which trigger, whether the origin may start or
  * steer work — is the dispatcher's, read afresh when it runs.
@@ -51,14 +53,16 @@ export const recordTaskEvent = async (
     select: { id: true },
   })
   if (isTicketTriggerEventType(input.eventType)) {
-    await enqueueTicketTriggerDispatch(tx, { taskEventId: event.id, taskId: input.taskId, scope: input.scope })
+    await enqueueTicketTriggerDispatch(tx, { taskEventId: event.id, taskId: input.taskId, scope: input.scope,
+      eventType: input.eventType, payload: input.payload })
   }
   return event
 }
 
 const enqueueTicketTriggerDispatch = async (
   tx: TaskEventWriter,
-  input: { taskEventId: string; taskId: string; scope?: TaskEventScope },
+  input: { taskEventId: string; taskId: string; scope?: TaskEventScope;
+    eventType: string; payload: Prisma.InputJsonObject },
 ): Promise<void> => {
   const scope = input.scope
     ?? await tx.task.findUnique({
@@ -67,8 +71,15 @@ const enqueueTicketTriggerDispatch = async (
     })
   // A projectless ticket is on no board, so no ticket trigger can see it.
   if (!scope?.projectId) return
+  const origin = TaskEventOriginSchema.safeParse(input.payload['origin'])
+  const sourceId = input.eventType === 'created' && origin.success && origin.data.kind === 'source'
+    ? origin.data.boardSourceId : null
   const trigger = await tx.agentTrigger.findFirst({
-    where: { type: 'ticket_changed', enabled: true, scopeProjectId: scope.projectId },
+    where: { enabled: true, OR: [
+      { type: 'ticket_changed', scopeProjectId: scope.projectId },
+      ...(sourceId ? [{ type: 'event' as const, eventName: 'board.issue_arrived',
+        scopeKind: 'board_source', scopeRef: sourceId }] : []),
+    ] },
     select: { id: true },
   })
   if (!trigger) return

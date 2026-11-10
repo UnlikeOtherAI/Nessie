@@ -97,29 +97,47 @@ export const rebuildAnchor = (stored: string): { anchor: string; unchanged: bool
   }
 }
 
-const judgeInputOf = (messages: StoredMessage[], requestOverride: string | undefined,
+type KindedMessage = StoredMessage & { blockKind: string }
+
+const NOT_CONVERSATION = new Set(['instructions', 'directory'])
+
+/**
+ * Split the view at the last `request` block: the run answers that request,
+ * everything before it is the conversation, and everything after it is this
+ * turn's work in order, including what the person sent while the run worked
+ * (`amendment`) and other turns that arrived meanwhile.
+ */
+const judgeInputOf = (messages: KindedMessage[], requestAt: number, requestOverride: string | undefined,
   askedForReferences: boolean): Omit<JudgeInput, 'agentInstructions'> => {
-  const requestAt = messages.map(message => message.role).lastIndexOf('user')
-  const request = requestOverride ?? (requestAt >= 0 ? messages[requestAt]!.content ?? '' : '')
-  if (!request) throw new Error('no request found: the view has no user message and the sidecar names none')
-  const before = requestAt >= 0 ? messages.slice(0, requestAt) : []
-  const after = requestAt >= 0 ? messages.slice(requestAt + 1) : messages
+  const requestText = messages.filter(message => message.blockKind === 'request' && message.role === 'user')
+    .at(-1)?.content ?? ''
+  const request = requestOverride ?? requestText
+  if (!request) throw new Error('the last request block holds no user message and the sidecar names no request')
+  const before = messages.slice(0, requestAt)
+  const after = messages.slice(requestAt).filter(message => message.blockKind !== 'request')
   const results = new Map(after.filter(message => message.role === 'tool')
     .map(message => [message.toolCallId, message.content ?? '']))
   return {
     conversationBefore: before.filter(message => (message.role === 'user' || message.role === 'assistant')
-      && !message.toolCalls?.length && message.content)
+      && !NOT_CONVERSATION.has(message.blockKind) && !message.toolCalls?.length && message.content)
       .map(message => ({ role: message.role, content: message.content ?? '' })),
     request,
-    workThisTurn: after.flatMap(message => message.role !== 'assistant' ? []
-      : [
+    workThisTurn: after.flatMap((message): JudgeInput['workThisTurn'] => {
+      if (message.role === 'user' && message.content) {
+        return [{ note: message.blockKind === 'amendment'
+          ? `The person wrote while the agent worked: ${message.content}`
+          : `Arrived in the conversation while the agent worked: ${message.content}` }]
+      }
+      if (message.role !== 'assistant') return []
+      return [
         ...(message.content ? [{ note: `Agent progress text: ${message.content}` }] : []),
         ...(message.toolCalls ?? []).map(call => {
           const result = results.get(call.toolCallId) ?? '(no result stored)'
           return { tool: call.toolName, arguments: call.arguments, result,
             success: !result.startsWith('Tool error: ') }
         }),
-      ]),
+      ]
+    }),
     mustConvey: [],
     personAskedForReferences: askedForReferences,
   }
@@ -140,7 +158,14 @@ export const prepareReplay = (path: string, options: {
   const parsed = ExportSchema.safeParse(JSON.parse(readFileSync(path, 'utf8')))
   if (!parsed.success) throw new Error(`${path}: not a stored working view (${parsed.error.issues[0]?.message})`)
   const blocks = parsed.data.manifest.blocks
-  const messages = blocks.flatMap(block => block.messages)
+  const messages: KindedMessage[] = blocks.flatMap(block =>
+    block.messages.map(message => ({ ...message, blockKind: block.kind })))
+  const lastRequestBlock = blocks.map(block => block.kind).lastIndexOf('request')
+  if (lastRequestBlock < 0) {
+    throw new Error(`${path}: the view has no request block, so the request it answers cannot be told apart `
+      + 'from the conversation before it')
+  }
+  const requestAt = blocks.slice(0, lastRequestBlock).reduce((count, block) => count + block.messages.length, 0)
   const anchorMessage = blocks[0]!.messages[0]
   if (anchorMessage?.role !== 'system' || !anchorMessage.content) {
     throw new Error(`${path}: the first block does not open with the system anchor`)
@@ -152,7 +177,7 @@ export const prepareReplay = (path: string, options: {
   const { anchor, unchanged } = rebuildAnchor(anchorMessage.content)
 
   const provider = work.map(toProvider)
-  const judge = judgeInputOf(work, sidecar?.request, options.askedForReferences.has(name))
+  const judge = judgeInputOf(work, requestAt, sidecar?.request, options.askedForReferences.has(name))
   const storedJudge = { ...judge, agentInstructions: anchorMessage.content }
   const operationNames = [...new Set(work.flatMap(message => message.toolCalls?.map(call => call.toolName) ?? []))]
   const nudge: ProviderMessage = { role: 'system', content: WRITE_REPLY_NUDGE }

@@ -276,7 +276,16 @@
     "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
     "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
     "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
-    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel."
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel.",
+    "issueProject": "Project",
+    "issueProjectPlaceholder": "Choose a project",
+    "issueSource": "GitHub source",
+    "issueSourcePlaceholder": "Choose a connected repository",
+    "issueArrivalHelp": "Labels, comments and closing are written back to GitHub. Priority is kept in Nessie only.",
+    "issueSourceNone": "Connect a GitHub repository in this project’s Board settings → Connected sources, with Read & write.",
+    "issueOpenBoard": "Open project board in a new tab",
+    "issueInstructionsHelp": "The agent reads this each time a new issue arrives.",
+    "issueInstructionsExample": "For example: Label bugs and feature requests, set priority, and close clear duplicates with a link. Leave uncertain duplicates open."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -949,6 +958,17 @@
         "subject": "campaign",
         "listensTo": "The newsletters this agent follows up on, chosen in Clients › Newsletter"
       }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "New GitHub issue",
+        "description": "Wakes the agent to label, prioritise and check new issues for duplicates. Existing issues are skipped.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "The issue predates this trigger; imported backlog is skipped.",
+          "issue_unavailable": "The issue is no longer open on this board."
+        }
+      }
     }
   },
   "emailReceived": {
@@ -1006,5 +1026,37 @@
     "waiting": "Waiting for you to allow it on {{computer}}",
     "waitingNoName": "Waiting for you to allow it on your computer",
     "openComputer": "Open computer"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Webhook source",
+    "generic": "Other service",
+    "mode": "Send to Nessie",
+    "newIssues": "New and regressed issues",
+    "everyEvent": "Every error event",
+    "costHint": "One ticket and initial analysis per Sentry issue. Repeat events update its evidence without another model run; regressions get at most one follow-up per day.",
+    "businessHint": "Every error event requires Sentry Business or Enterprise. Use new issues to keep webhook traffic low.",
+    "organisation": "Sentry organisation",
+    "project": "Nessie project",
+    "chooseProject": "Choose a project",
+    "board": "Board",
+    "chooseBoard": "Choose a board",
+    "type": "Ticket type",
+    "chooseType": "Choose a ticket type",
+    "routes": "Route Sentry projects to epics",
+    "projectSlug": "Sentry project",
+    "addRoute": "Add a Sentry project",
+    "removeRoute": "Remove route",
+    "secret": "Sentry client secret",
+    "secretSaved": "Client secret saved. Paste a new one to replace it.",
+    "secretNeeded": "Paste the client secret from your Sentry internal integration.",
+    "saveSecret": "Save client secret",
+    "secretUpdated": "Client secret updated.",
+    "secretFailed": "Could not save the client secret.",
+    "endpoint": "Webhook URL",
+    "endpointAfterSave": "Create the trigger to get its webhook URL.",
+    "setup": "In Sentry, create an internal integration and subscribe to issue webhooks. For every-event mode, also subscribe to error webhooks. Paste this URL into the integration.",
+    "invalid": "Choose an organisation, project, board, ticket type and an epic for each Sentry project.",
+    "secretRequired": "Enter the Sentry client secret."
   }
 }

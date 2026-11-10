@@ -886,9 +886,7 @@
     "switchOn": "On",
     "switchOff": "Off",
     "switchDescription": "When on, this agent learns reusable workflows and uses the memory service. Turning it off stops both. Existing memories stay available to read and forget.",
-    "notConfigured": "The memory service is not connected on this Nessie yet.",
     "identityRequired": "Sign in with UnlikeOtherAI in this team to see memories.",
-    "openSettings": "Open Memory settings",
     "scope": "Whose memories",
     "personal": "Yours",
     "shared": "Shared with the team",
@@ -958,9 +956,9 @@
       "document": "A document"
     },
     "errors": {
-      "MEMORY_NOT_CONFIGURED": "The memory service is not connected on this Nessie yet.",
+      "MEMORY_NOT_CONFIGURED": "This Nessie has no memory service.",
       "MEMORY_IDENTITY_REQUIRED": "Sign in with UnlikeOtherAI in this team to use memories.",
-      "MEMORY_DELEGATION_MISSING": "The memory service has not been granted to this Nessie yet. An organization owner can check it on the Memory page.",
+      "MEMORY_NOT_PAIRED": "Learned memories are unavailable right now. An organization owner can check the connection on the Memory page.",
       "MEMORY_REFUSED": "The memory service refused the request.",
       "MEMORY_UNAVAILABLE": "The memory service did not answer. Try again shortly.",
       "MEMORY_NOT_FOUND": "This memory is gone, or was learned somewhere you cannot open.",

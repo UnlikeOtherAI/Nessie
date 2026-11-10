@@ -1,6 +1,15 @@
 # r2 — remember.ninja in production: the source-epoch fence and the release
 
-**4 November decision:** keep production disabled. The historical asynchronous
+**10 November decision:** production learning is switched on, paired by one
+shared secret set by environment
+([decisions](decisions.md#owner-decisions-recorded-on-10-november-2026)). The
+release steps below ran as far as they still apply: Remember's migrations
+`012`–`024` were applied behind a restored backup, and steps 4 and 5 are
+replaced by `NESSIE_REMEMBER_URL` and `NESSIE_REMEMBER_SECRET` on Nessie and
+`RN_LEARNING_SECRET` on Remember, with no UOA registration. The epoch fence
+and the commit protocol were not built.
+
+**4 November decision, superseded:** keep production disabled. The historical asynchronous
 epoch proposal below does not close revocation races and is superseded by the
 [commit protocol design for review](production-revocation-design.md). The owner
 authorized preparing that design, not implementing or enabling this rollout.

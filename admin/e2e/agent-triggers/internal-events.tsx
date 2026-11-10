@@ -29,6 +29,7 @@ export const FINANCE_TRIGGER = '60000000-0000-4000-8000-000000000060'
 const FINANCE_REQUEST = '60000000-0000-4000-8000-000000000061'
 const SUPPLIER_TRIGGER = '60000000-0000-4000-8000-000000000062'
 const SUPPLIER_KEY = '60000000-0000-4000-8000-000000000063'
+const TRIAGE_TRIGGER = '60000000-0000-4000-8000-000000000090'
 const T0 = '2026-09-28T09:00:00.000Z'
 
 /**
@@ -94,7 +95,7 @@ export const refuseFinanceCreate = (body: { config?: Record<string, unknown>; ty
   throw new ApiClientError(`${refusal.path}: ${refusal.reason}`, 'TRIGGER_CONFIG_REFUSED', 400, { refusals: [refusal] })
 }
 
-const eventTrigger = (which: 'finance' | 'supplier', agentId: string, channelId: string) => ({
+const eventTrigger = (which: 'finance' | 'supplier' | 'triage', agentId: string, channelId: string) => ({
   agentId,
   config: which === 'finance'
     ? { event: FINANCE.name, instructions: { general: 'Research the question and cite the ledger for every figure.' } }
@@ -106,6 +107,12 @@ const eventTrigger = (which: 'finance' | 'supplier', agentId: string, channelId:
   lastFiredAt: which === 'finance' ? '2026-09-28T13:00:00.000Z' : '2026-09-28T12:00:00.000Z',
   name: which === 'finance' ? 'Finance research' : 'Supplier messages',
   status: 'active', targetChannelId: channelId, type: 'event', updatedAt: T0,
+  ...(which === 'triage' ? {
+    id: TRIAGE_TRIGGER, name: 'Triage new Kelpie issues', description: 'Label, prioritise and compare new issues.', lastFiredAt: null,
+    config: { event: 'board.issue_arrived', projectId: '60000000-0000-4000-8000-000000000011',
+      sourceId: '60000000-0000-4000-8000-000000000091',
+      instructions: { general: 'Label bugs and feature requests, set priority, and close genuine duplicates with a link. Leave uncertain duplicates open.' } },
+  } : {}),
 }) as unknown as AgentTriggerRecord
 
 const delivery = (n: number, status: string, outcome: string, skipReason?: string, which = 'finance') => ({
@@ -141,6 +148,7 @@ const supplierHistory = [
 
 /** The stubbed reads of the example triggers' pages, or undefined for any other path. */
 export const internalEventGet = (url: URL): unknown => {
+  if (url.pathname === `/api/triggers/${TRIAGE_TRIGGER}/history`) return []
   if (url.pathname === `/api/triggers/${FINANCE_TRIGGER}/history`) return financeHistory
   if (url.pathname === `/api/triggers/${SUPPLIER_TRIGGER}/history`) return supplierHistory
   return undefined
@@ -153,7 +161,7 @@ export const InternalEventDetailScenario = ({
 }: {
   agents: AgentRecord[]
   channels: ChannelRecord[]
-  which?: 'finance' | 'supplier'
+  which?: 'finance' | 'supplier' | 'triage'
 }) => (
   <div className="p-6">
     <TriggerDetail

@@ -2,5 +2,8 @@
   "older-release-pa": {
     "request": "what's on my calendar tomorrow morning?",
     "reply": "Tomorrow morning you have two calendar events: 1) Print vendor call 08:30–09:00 (event q8r2m1c0v4k7, attendee ops@ostrowprint.example accepted) and 2) Studio stand-up 10:00–10:15 (event t3n9w5e1b2a6). Verified via calendar_events_list. No other events found between 00:00 and 12:00 UTC."
+  },
+  "with-amendment": {
+    "reply": "Unpaid supplier invoices due this week (2026-11-09 to 2026-11-15): 1 result. INV-2026-042, Ostrow Print, EUR 1890.00, due 2026-11-12, status unpaid. Verified via web_fetch with the due-date filter."
   }
 }

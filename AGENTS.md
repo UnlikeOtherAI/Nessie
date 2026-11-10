@@ -92,7 +92,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
-- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The website's docs and Solutions articles are the exception: English only, never translated ([English-only pages](docs/standards/website-localisation.md#english-only-pages)).
+- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). The website's docs and Solutions articles are the exception: English only, never translated ([English-only pages](docs/standards/website-localisation.md#english-only-pages)).
 - **No screenshots in the repository; every PR embeds its screenshots in its description** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
@@ -121,7 +121,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
-- Server reporting configuration and symbol uploads follow [error reporting](docs/standards/error-reporting.md).
+- Server reporting configuration and symbol uploads follow [error reporting](docs/standards/error-reporting.md); grouped bug tickets follow [Sentry issue triage](docs/standards/sentry-issue-triage.md).
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
 - Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
@@ -133,7 +133,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md).
+Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
 ## Ports
 
@@ -492,7 +492,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Dashboard Designer's shared workspaces, table source links, live deltas and schedules** follow
   [dashboard authoring](docs/dashboard-designer.md), [source authority](docs/dashboard-source-authority.md), and linked capability,
-  conversation-lifecycle and browser-evaluation contracts.
+  conversation-lifecycle and browser-evaluation contracts; widgets are drawn per [dashboard widgets](docs/standards/dashboard-widgets.md).
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
@@ -872,10 +872,10 @@ What an agent learned lives in remember.ninja and is shown, corrected and
 forgotten on its page under Advanced › Memories (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
-callback answers from the same gate, statelessly. Maintenance fences bind the
-original external UOA team; explicit local personal preferences remain reviewable
-when the service is disconnected and use the focused `test:local-memory` gate.
-The service protocol gate is `test:remember-protocol`
+callback answers from the same gate, statelessly. Pairing is one shared secret, set by
+environment and verified on deploy. Maintenance fences bind the original external UOA team;
+explicit local personal preferences remain reviewable when the service is disconnected and use
+the focused `test:local-memory` gate. The service protocol gate is `test:remember-protocol`
 with exported `DATABASE_URL` and the hosted test ring. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read

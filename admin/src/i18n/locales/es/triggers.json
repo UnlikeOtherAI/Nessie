@@ -276,7 +276,16 @@
     "commentChannelNone": "No hay conectada ninguna página de Facebook ni cuenta de Instagram a la que puedas asignar un agente. Conecta una en Clientes › Canales.",
     "commentChannelHelp": "El agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien vea una publicación verá sus respuestas.",
     "commentModeSuggestHelp": "Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
-    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal."
+    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal.",
+    "issueProject": "Proyecto",
+    "issueProjectPlaceholder": "Elige un proyecto",
+    "issueSource": "Fuente de GitHub",
+    "issueSourcePlaceholder": "Elige un repositorio conectado",
+    "issueArrivalHelp": "Las etiquetas, los comentarios y el cierre se guardan también en GitHub. La prioridad solo se guarda en Nessie.",
+    "issueSourceNone": "Conecta un repositorio de GitHub en Ajustes del tablero → Fuentes conectadas de este proyecto, con lectura y escritura.",
+    "issueOpenBoard": "Abrir el tablero del proyecto en una pestaña nueva",
+    "issueInstructionsHelp": "El agente lee estas instrucciones cada vez que llega una incidencia nueva.",
+    "issueInstructionsExample": "Por ejemplo: Etiquetar errores y solicitudes de funciones, establecer la prioridad y cerrar duplicados claros con un enlace. Dejar abiertos los duplicados dudosos."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -949,6 +958,17 @@
         "subject": "campaña",
         "listensTo": "Los boletines de los que este agente hace seguimiento, elegidos en Clientes › Boletín"
       }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nueva incidencia de GitHub",
+        "description": "Activa al agente para etiquetar las nuevas incidencias, asignarles prioridad y comprobar duplicados. Las incidencias existentes se omiten.",
+        "subject": "incidencia",
+        "skip": {
+          "backlog": "La incidencia es anterior a esta regla; las importaciones antiguas se omiten.",
+          "issue_unavailable": "La incidencia ya no está abierta en este tablero."
+        }
+      }
     }
   },
   "emailReceived": {
@@ -1006,5 +1026,37 @@
     "waiting": "Esperando a que lo permitas en {{computer}}",
     "waitingNoName": "Esperando a que lo permitas en tu ordenador",
     "openComputer": "Abrir ordenador"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Origen del webhook",
+    "generic": "Otro servicio",
+    "mode": "Enviar a Nessie",
+    "newIssues": "Errores nuevos y recurrentes",
+    "everyEvent": "Cada evento de error",
+    "costHint": "Un ticket y un análisis inicial por incidencia de Sentry. Los eventos repetidos actualizan las pruebas sin volver a ejecutar el modelo; las regresiones reciben como máximo un análisis adicional al día.",
+    "businessHint": "Cada evento de error requiere Sentry Business o Enterprise. Usa incidencias nuevas para reducir el tráfico de webhooks.",
+    "organisation": "Organización de Sentry",
+    "project": "Proyecto de Nessie",
+    "chooseProject": "Elige un proyecto",
+    "board": "Tablero",
+    "chooseBoard": "Elige un tablero",
+    "type": "Tipo de ticket",
+    "chooseType": "Elige un tipo de ticket",
+    "routes": "Asignar proyectos de Sentry a épicas",
+    "projectSlug": "Proyecto de Sentry",
+    "addRoute": "Añadir un proyecto de Sentry",
+    "removeRoute": "Quitar asignación",
+    "secret": "Secreto de cliente de Sentry",
+    "secretSaved": "Secreto guardado. Pega uno nuevo para reemplazarlo.",
+    "secretNeeded": "Pega el secreto de cliente de tu integración interna de Sentry.",
+    "saveSecret": "Guardar secreto",
+    "secretUpdated": "Secreto actualizado.",
+    "secretFailed": "No se pudo guardar el secreto.",
+    "endpoint": "URL del webhook",
+    "endpointAfterSave": "Crea el disparador para obtener la URL del webhook.",
+    "setup": "En Sentry, crea una integración interna y suscríbete a los webhooks de incidencias (issue). Para cada evento, suscríbete también a los de errores (error). Pega esta URL en la integración.",
+    "invalid": "Elige una organización, un proyecto, un tablero, un tipo de ticket y una épica para cada proyecto de Sentry.",
+    "secretRequired": "Introduce el secreto de cliente de Sentry."
   }
 }

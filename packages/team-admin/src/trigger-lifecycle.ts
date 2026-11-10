@@ -1,4 +1,5 @@
 import { withMailRoutingDestination } from './mail-automation-destination.js'
+import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { preparePrivateTicketOwnerGrantFromActor, extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
@@ -169,6 +170,7 @@ export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: A
   actorContext?: AuthorizedActionContext }
 
 type AgentTriggerUpdateInput = {
+  webhookSigningSecret?: string
   config?: Record<string, unknown>
   description?: string | null
   enabled?: boolean
@@ -330,10 +332,16 @@ export const updateAgentTrigger = async (
     select: {
       agent: { select: { agentKind: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true, scopeRef: true, targetChannelId: true,
-      targetThreadId: true, type: true,
+      targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
+    && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
+      || existing.status === 'error' && (input.enabled === true || input.status === 'active'))) {
+    throw new TriggerConfigRefusalError([{ path: 'enabled',
+      reason: 'Use Reauthorize or Resume to repair this Sentry trigger before enabling it.' }])
+  }
   if (existing.type === 'ticket_changed') return updateTicketChangedTrigger(prisma, existing, input, options)
   if (existing.type === 'document_changed') {
     return updateDocumentChangedTrigger(prisma, existing, input, options.editor ?? null)
@@ -373,6 +381,15 @@ export const updateAgentTrigger = async (
     ? existing.config
     : mergeTriggerConfigPreservingIdentity(existing.config, input.config)
   const normalizedConfig = existing.type === 'webhook' ? ensureWebhookConfig(config) : config
+  if (existing.type === 'webhook' && Boolean(isJsonRecord(existing.config) && existing.config.sentry)
+    !== Boolean(isJsonRecord(normalizedConfig) && normalizedConfig.sentry)) {
+    throw new TriggerConfigRefusalError([{ path: 'sentry', reason: 'Create another trigger to change its webhook source.' }])
+  }
+  if (existing.type === 'webhook' && (input.config !== undefined || input.enabled === true
+    || input.status === 'active' || input.webhookSigningSecret !== undefined)) {
+    await validateSentryWebhookSettings(prisma, { config: normalizedConfig as Record<string, unknown>,
+      actorContext: options.actorContext, signingSecret: input.webhookSigningSecret ?? existing.signingSecret })
+  }
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
   const shouldPersistConfig = existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined
@@ -382,7 +399,7 @@ export const updateAgentTrigger = async (
   const recompute = input.nextRunAt === undefined && input.config !== undefined
     && timingKeys.some(key => previousConfig[key] !== configRecord[key])
   const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
-  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
+  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { signingSecret: input.webhookSigningSecret, name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
   if (sharedMailDestination && agentId) {
     const updated = await withMailRoutingDestination(prisma, { triggerId: existing.id, agentId,
       organizationId: scope.organizationId, config: existing.config, actorContext: options.actorContext,

@@ -1,6 +1,7 @@
 import {
   AgentTriggerStatusSchema,
   AgentTriggerTypeSchema,
+  CreateAgentTriggerBodySchema as BaseCreateAgentTriggerBodySchema,
   ChannelIdSchema,
   RunIdSchema,
   ThreadIdSchema,
@@ -16,12 +17,15 @@ export {
   AgentTriggerActivityRecordSchema,
   AgentTriggerRecordSchema,
   AgentTriggerStatusSchema,
-  CreateAgentTriggerBodySchema,
   type AgentTriggerActivityRecord,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
   type AgentTriggerType,
 } from '@nessie/schemas'
+
+export const CreateAgentTriggerBodySchema = BaseCreateAgentTriggerBodySchema.extend({
+  webhookSigningSecret: z.string().trim().min(16).max(2048).optional(),
+})
 
 export const AgentTriggerDeliveryStatusSchema = z.enum([
   'pending',
@@ -44,6 +48,7 @@ export const CreateWorkflowTriggerBodySchema = z.object({
 })
 
 export const UpdateAgentTriggerBodySchema = z.object({
+  webhookSigningSecret: z.string().trim().min(16).max(2048).optional(),
   name: z.string().min(1).nullable().optional(),
   description: z.string().min(1).nullable().optional(),
   enabled: z.boolean().optional(),

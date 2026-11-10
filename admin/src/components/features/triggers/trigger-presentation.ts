@@ -173,6 +173,7 @@ export const canRunTriggerNow = (
   && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
   && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
+  && !(trigger.type === 'webhook' && trigger.config?.sentry)
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.

@@ -6,6 +6,7 @@ import { RemoveBoardBodySchema, type RemoveBoardBody } from '@nessie/schemas'
 import { boardTaskPoolWhere } from './board-placement.js'
 import type { BoardMutationError } from './board-structure.js'
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
+import { pauseInternalEventTriggersForScope } from './internal-event-scope.js'
 import { rehomeBoardLabels } from './task-labels.js'
 import { rehomeBoardTaskTypes } from './task-type-rehome.js'
 
@@ -51,9 +52,13 @@ export const removeBoard = async (
 
     // Lock the sources before changing tasks: an inbound apply takes the same
     // project lock, then reads this ownership again inside its transaction.
-    await tx.$queryRaw(Prisma.sql`
+    const lockedSources = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT id FROM board_sources WHERE board_id = ${boardId}::uuid FOR UPDATE
     `)
+    if (input.action !== 'move') for (const source of lockedSources) {
+      await pauseInternalEventTriggersForScope(tx, { kind: 'board_source', ref: source.id,
+        reason: 'internal_event_scope_gone', message: 'The board used for GitHub issue triage was archived or removed.' })
+    }
     const pool = { projectId, ...boardTaskPoolWhere(board) }
     const ticketCount = await tx.task.count({ where: pool })
     await endStandingPoliciesForScopeInTransaction(tx, {
