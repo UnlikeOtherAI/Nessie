@@ -44,9 +44,10 @@ export const GRID_MARGIN: [number, number] = [12, 12]
  * one a laptop shows: with the navigation open a 1280px window leaves the
  * canvas about 920px, and at the old 1200px threshold nearly every desktop
  * reader got the eight-column fallback instead. Eight columns is for a
- * dashboard sharing its window with a conversation, and a tablet.
+ * dashboard sharing its window with a conversation, and a tablet; the old
+ * 768px threshold dropped that 740px canvas to the single phone column.
  */
-const BREAKPOINT_PX: Record<DashboardBreakpoint, number> = { lg: 900, md: 768, sm: 0 }
+const BREAKPOINT_PX: Record<DashboardBreakpoint, number> = { lg: 900, md: 600, sm: 0 }
 /** The page owns the edge: the grid adds none, so widgets line up with the notes above them. */
 const GRID_EDGE: [number, number] = [0, 0]
 
