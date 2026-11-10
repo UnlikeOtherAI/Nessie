@@ -208,14 +208,14 @@ export const TableWidgetView = ({
           ...(layout.widths[position] ? { width: layout.widths[position] } : {}),
           // Numbers line up on the right so their magnitudes compare at a glance;
           // a bar cell carries its own alignment.
-          ...(columnTypes.get(column.key) === 'number' && column.display !== 'bar' && column.display !== 'badge'
-            ? { align: 'right' as const } : {}),
+          ...(columnTypes.get(column.key) === 'number' && !column.display ? { align: 'right' as const } : {}),
           render: (row) => {
             const value = row.values[column.key] ?? null
             const text = render(column.key, value, column.format)
             const href = column.linkTo && value !== null && text.trim()
               ? tableLinkHref(row.values[column.linkTo] ?? null) : null
-            return <TableCell column={column} href={href} max={columnMax.get(column.key) ?? 0} text={text} value={value} />
+            const max = columnMax.get(column.key) ?? 0
+            return <TableCell column={column} href={href} max={max} text={text} value={value} />
           },
           title: (row) => render(column.key, row.values[column.key] ?? null, column.format),
         }))}

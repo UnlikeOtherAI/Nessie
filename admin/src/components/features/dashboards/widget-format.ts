@@ -181,7 +181,7 @@ export const formatAxisDate = (value: string | number, locale?: string): string 
   return new Intl.DateTimeFormat(activeLocale(locale), { month: 'short', day: 'numeric' }).format(date)
 }
 
-/** "2m ago" / "yesterday 17:40" — the freshness footer's own vocabulary. */
+/** "2m ago" / "yesterday 17:40" — the freshness mark's own vocabulary. */
 export const formatRelative = (iso: string | undefined, locale?: string): string => {
   if (!iso) return i18n.t('relative_never', { ns: 'dashboards', lng: activeLocale(locale) })
   const then = new Date(iso)

@@ -30,8 +30,10 @@ colours folds its tail into a neutral "Other" (`--chart-other`). Status tones
 (`--danger`, `--warning`, `--executing`, `--info`) say something about state
 and are never used as "series four". `--accent` is a fill token the dark themes
 keep too dark for a line, so a single mark with no state to report draws in
-`--chart-1` (`markColor`). Text — values, labels, legends, ticks — wears text
-tokens, never a series colour.
+`--chart-1` (`markColor`). A chart with one series takes its widget's tone the
+same way: crashes can be drawn in the danger tone, and a neutral series stays
+`--chart-1`. Text — values, labels, legends, ticks — wears text tokens, never a
+series colour.
 
 **Marks.** Lines are 2 px. A bar is at most 24 px thick with a 4 px rounded
 data end, square at the baseline. An area is a wash under its line. Gridlines

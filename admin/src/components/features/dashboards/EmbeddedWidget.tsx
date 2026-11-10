@@ -75,7 +75,7 @@ export const EmbeddedWidget = ({
         <DashboardWidgetCard projection={data.projection} surface={surface} />
       </div>
       <div className="flex items-center gap-2 px-0.5 text-[11px] text-[color:var(--tx3)]">
-        {/* The card's own footer already states frozen-vs-live, so this row
+        {/* The card's own header already states frozen-vs-live, so this row
             carries only the way back to the dashboard. */}
         <Link
           className="ml-auto text-[color:var(--lnk)] underline"
