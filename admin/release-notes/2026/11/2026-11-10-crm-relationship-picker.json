@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Understand which CRM records you are linking",
+  "changes": [
+    "Relationships now name the other record type and show the direction with the current record. Choose a matching record and check the link before saving. The selector fits desktop and phone screens."
+  ]
+}
