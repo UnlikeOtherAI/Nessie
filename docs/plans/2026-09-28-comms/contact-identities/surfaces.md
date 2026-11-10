@@ -258,8 +258,8 @@ via Support WhatsApp  via KiloMayo Instagram
 - Both sides share one row around the central arrows, including on phones.
   The left side is right-aligned and mirrored: each avatar and provider mark
   is nearest the arrows, with the text extending outwards. Equal-width sides
-  keep the arrows centred within the comparison, with 16 px gaps increasing
-  to 20 px when the row's container reaches 480 px.
+  keep the arrows centred within the comparison, with 24 px gaps increasing
+  to 32 px when the row's container reaches 480 px.
 - Each side: 36 px avatar, the name as a link to its detail, one line naming
   the newest identity and its endpoint. For a `link` row the right side is
   the record: name, "HubSpot record" or "DeepCRM record", and the email or
