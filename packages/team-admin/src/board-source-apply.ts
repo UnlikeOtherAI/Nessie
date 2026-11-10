@@ -360,6 +360,7 @@ export const applyInboundItemInTransaction = async (
     id = created.id
     if (!config) await recordInboundItemEvents(tx, {
       source, taskId: id, boardId, previous: null, next: base, remoteStateId: item.stateId,
+      providerCreatedAt: item.createdAt,
     })
   }
 

@@ -25,32 +25,46 @@ described below.
   Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether
-  this Nessie is connected, and **Check connection**. The Memories view links
-  to it ("Open Memory settings") when the service is not set up.
+  this Nessie has a memory service, and **Check connection**. The Memories
+  view says nothing about the connection itself: a Nessie without a memory
+  service keeps what people ask it to save, and that is not a fault a member
+  can act on.
 
 ## Pairing
 
-Pairing is not a setting a person types and not a per-person account:
+Nessie and the memory service are two services of one deployment, paired by
+environment and nothing else. It is not a setting a person types, not a
+per-person account and not a grant in UnlikeOtherAI:
 
-1. The operator sets `NESSIE_REMEMBER_URL` (the memory service's HTTPS
-   origin) beside `NESSIE_API_PUBLIC_URL` and Nessie's UOA signer settings
-   (`loadRememberConnection`; any part missing reads as "not set up"). On
-   Remember's side `RN_LEARNING_NESSIE_ISSUER` names Nessie's public API
-   origin, whose `/.well-known/jwks.json` already publishes the UOA config key
-   Nessie signs with, and `RN_LEARNING_MAINTENANCE_SUBJECT` matches
-   `NESSIE_REMEMBER_MAINTENANCE_SUBJECT` (default `nessie-memory-maintenance`).
-2. An operator grants Remember `memory.read` and `memory.write` among UOA's
-   confidential delegations for this Nessie's domain and product `nessie`.
-3. Every request then carries the person's own UOA delegation for the one
-   operation (`X-UOA-Delegation`, exchanged per request through
-   `createUoaDelegatedIdentityService` with their linked `nessie` account) and
-   Nessie's signed memory context (`X-Nessie-Memory-Context`): a 30-second
-   RS256 JWT whose `binding` names the person's UOA subject, organisation, team
-   and credential epoch, the local organisation and selected team, the agent,
+1. **Two settings on Nessie.** `NESSIE_REMEMBER_URL` is the memory service's
+   HTTPS origin and the one switch; `NESSIE_REMEMBER_SECRET` is the secret the
+   two services share, at least 32 characters. Production pins the address in
+   `infrastructure/compose/docker-compose.prod.yml`, on the API and the worker
+   alike, and the deploy installs the secret from the Actions secret of the
+   same name (`set-remember-secret.sh`). Nessie's own public origin comes from
+   `NESSIE_API_PUBLIC_URL`, which it already has.
+2. **The same three on Remember.** `RN_LEARNING_NESSIE_ISSUER` is Nessie's
+   public API origin, `RN_LEARNING_AUDIENCE` its own, and `RN_LEARNING_SECRET`
+   the same secret.
+3. **Unset, there is no memory service; set, it is whole or nothing starts**
+   (`loadRememberConnection`). With no address this Nessie has no memory
+   service: agents keep what they are asked to save and learn nothing more.
+   With an address, a missing or malformed setting throws at start, naming the
+   variable and never its value, in the API and the worker both. A deployment
+   never runs half connected, and never reads as "not set up" to the people
+   using it.
+4. **Every request is signed with that secret** through
+   `@remember-ninja/learning`'s `signLearningToken`, the one implementation
+   both services use. A token is typed by purpose (context, maintenance,
+   source request, source decision), so one purpose never verifies as another.
+   A person's request carries Nessie's memory context
+   (`X-Nessie-Memory-Context`): a 30-second token whose `binding` names the
+   person's UOA subject, organisation, team and credential epoch, the local
+   organisation and selected team, the agent,
    the destination (`knowledge:<agentId>` from the view, `channel:<id>` from a
    run, which also names its `runId`) and the exact body hash. An edit's
-   fence carries Nessie's service token (`X-Nessie-Memory-Maintenance`)
-   instead. Its signed `organizationId` and `teamId` are the original
+   fence carries a maintenance token (`X-Nessie-Memory-Maintenance`)
+   instead, for no person. Its signed `organizationId` and `teamId` are the original
    cohort's external UOA references, never the local team UUID. The service
    token also binds `endpoint: fence`, the review/epoch event and exact body
    hash. Missing cohort ownership is refused before signing; sibling teams
@@ -59,16 +73,38 @@ Pairing is not a setting a person types and not a per-person account:
    sends no `seal` or source-`maintain` request. Outbound calls go through the
    pinned `safeFetch` transport and never follow a redirect.
 
+Nessie is the authority for who is asking and what they may read; UnlikeOtherAI
+is the identity authority behind Nessie and is not called on this path. Every
+memory is owned by an organisation and a team and names the agent that learned
+it, and every request names all three, signed. So retrieval is always for one
+agent, by its ID, inside one team; a shared memory of a team role (knowledge,
+experience, procedure, template, example) is readable by every agent of that
+team.
+
+### The pairing check
+
+`checkRememberPairing` (`packages/memory/src/remember/pairing-check.ts`) asks
+the memory service's `health` as Nessie itself, for no person
+(`createRememberClient().probe`, subject `MEMORY_PAIRING_PROBE`). It succeeds
+only when the service is switched on, holds this Nessie's secret and origins,
+can verify a database admission, and can reach Nessie's source check, which
+answers a probe with a decision that allows nothing. It reads and writes no
+memory. The deploy runs it after rollout (`redeploy.sh` →
+`verify_memory_pairing`): a broken pairing fails the deploy, because a deploy
+can cause it; a memory service that does not answer is reported and the deploy
+stands, because nothing in the deploy caused it and it heals without one.
+
 **Check connection** (`POST /api/memory/connection/check`) makes one read
 (`health`, `memory.read`) and one write (`writeHealth`, `memory.write`) round
 trip as the person pressing it, each through its own delegation and the
 source callback, creating no memory. Each leg is reported separately — a read
 that works never stands in for a write — with what a failure means:
-`not_configured`, `identity_required` (no UOA sign-in in this team),
-`delegation_missing` (UOA refused the exchange as a deployment fault: no
-mapping for that operation), `refused` (Remember refused, its own learning
-setup included) or `unavailable` (no answer). A live call needs a deployment
-whose connection settings exist; locally Check connection says "not set up".
+`not_configured` (this Nessie has no memory service), `identity_required` (no
+UOA sign-in in this team), `not_paired` (the service is not switched on, or
+does not hold this Nessie's secret and origins: an operator's to fix),
+`refused` (the service answered and refused the request, its source check
+included) or `unavailable` (no answer). A live call needs a deployment whose
+connection settings exist; locally Check connection says "not set up".
 
 ## The one gate
 
@@ -169,9 +205,8 @@ Remember authorizes every learning route except search and the card by
 calling `POST /api/internal/remember/source-authorize`. The route is public
 to the session middleware only and carries its own proof:
 
-- **Remember's signature.** `X-Remember-Source-Request` is an RS256 JWT by a
-  key Remember publishes at `<NESSIE_REMEMBER_URL>/.well-known/jwks.json`
-  (fetched from the configured origin only, cached five minutes), issued by
+- **Remember's signature.** `X-Remember-Source-Request` is a source-request
+  token signed with the shared secret (`verifyRememberSourceProof`), issued by
   Remember for this Nessie, for the exact request hash and binding subject, at
   most 30 seconds old.
 - **The original authority.** The signed opaque `grantId` ends with
@@ -196,7 +231,9 @@ to the session middleware only and carries its own proof:
   no Save authority, because nobody edits an agent by being remembered — and
   marks a person's own personal preference as their explicit instruction;
   `mayProcess` for the configured `jina` processor, with no separate consent.
-  The decision is signed with Nessie's UOA config key and lives 30 seconds.
+  The decision is signed with the shared secret (`signRememberSourceDecision`)
+  and lives 30 seconds. A pairing check names no person: it is answered before
+  any of this, with a decision that allows nothing.
 
 It is stateless by construction: the binding Remember echoes is the one Nessie
 signed into that request, so it already names the person, the agent and the
@@ -212,7 +249,8 @@ For an agent whose switch is on, in a deployment whose connection is set up.
 The worker builds one `LearnedMemoryService` at start
 (`loadLearnedMemoryService`, carried as `ExecutionDependencies.learnedMemory`);
 without `NESSIE_REMEMBER_URL` it is null, and every run recalls and files
-exactly as before.
+exactly as before. With the address set and another setting missing the worker
+does not start.
 
 - **Who asks.** The person the run acts for, with the UOA session identity
   their turn carried, in the run's team (`runMemoryPerson`) — and only when
@@ -331,7 +369,11 @@ exactly as before.
   else into the agent's shared cohort. The job payload carries the asker's
   session identity (`uoaIdentity`); without it nothing is admitted. A failed
   admission leaves the Nessie thought as the record, and that person's next
-  run with the agent retries it; after five refusals it stays Nessie's own.
+  run with the agent retries it. Only a refusal of the memory itself counts
+  against it, and after five it stays Nessie's own. A fault of the service —
+  no answer, not paired, a sign-in that cannot be used — stops the batch and
+  counts against nothing: an outage or an operator's mistake never costs what
+  an agent learned.
   A memory is only ever admitted under the delegation of the person whose run
   filed it.
 
@@ -356,9 +398,11 @@ Run `DATABASE_URL=… pnpm exec turbo run test:remember-protocol --filter=@nessi
 hosted-mode test encryption ring from the testing standard. The gate builds all
 dependencies and runs the worker database fixtures before the API fixtures.
 
-`packages/memory/test/remember-maintenance.test.ts` verifies the actual RSA
+`packages/memory/test/remember-maintenance.test.ts` verifies the actual
 signature and exact external team/body binding, and rejects missing or malformed
-team ownership before any request. The API and worker maintenance protocol
+team ownership before any request. `remember-connection.test.ts` beside it
+covers the environment (off, whole, or a named failure), the one signed context
+a person's request carries and the pairing check's reading of every answer. The API and worker maintenance protocol
 tests make both stand-ins refuse wrong/missing team claims, changed bodies and
 forged signatures; each fence is keyed by its full cohort, review, epoch and window.
 The route and consolidation database tests retain original source lineage and

@@ -479,7 +479,8 @@ export const TriggerEditorDialog = ({
 
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             submitting={isSubmitting}
-            saveBlocked={emailSave.readBlocked}
+            saveBlocked={emailSave.readBlocked || (catalogueEvent?.name === 'board.issue_arrived'
+              && !form.internalEvent?.values['sourceId'])}
             mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleClose}
             autosave={mode === 'edit' ? { state: edit.state, held: edit.held, retry: edit.retry } : undefined} />
       </form>

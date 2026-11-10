@@ -82,6 +82,7 @@ export const createBuiltinToolExecutor = ({
       systemChannelType: context.channel.systemChannelType,
       teamId: context.channel.teamId ?? null,
       projectId: context.channel.projectId ?? null,
+      dmKey: context.channel.dmKey ?? null,
       owningTeamId: context.channel.owningTeamId ?? null,
     },
     agentIdentity: {
