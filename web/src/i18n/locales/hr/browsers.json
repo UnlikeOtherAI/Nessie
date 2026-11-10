@@ -1,0 +1,55 @@
+{
+  "intro": "Većina softvera na kojem vaše poduzeće radi nikada nije napravljena za agente. Sustav za rezervacije, portal dobavljača za naručivanje, sustav zaliha, općinski portal za natječaje, portal za nekretnine, Facebook i Instagram vašeg poduzeća: nijedan nema konektor, a većina ga nikada neće ni imati. Nessie agentima nije potreban. Koriste preglednik, kao i svi drugi u vašem timu.",
+  "bookingsDemo": {
+    "session": "Prijava tima",
+    "steps": [
+      "Otvorena subota",
+      "Rezervirana soba Pharaoh, 14:00",
+      "Potvrda poslana"
+    ],
+    "chip": "Rezervirano · obitelj Tanaka obaviještena"
+  },
+  "where": {
+    "title": "Pravi preglednik, u oblaku ili na vašem računalu",
+    "text": "Svaki tim ima preglednik u oblaku koji njegovi agenti dijele, a svaki agent u njemu ima vlastite kartice. Kada zadatak zahtijeva nešto što radi samo iz vašeg ureda — sustav na vašoj mreži ili web-stranicu koja vjeruje samo vašoj adresi — agent koristi preglednik na vašem računalu putem ondje instalirane aplikacije Nessie Computer."
+  },
+  "signIn": {
+    "title": "Prijavite se jednom",
+    "items": [
+      "<strong>Prijavljuje se osoba, a ne agent.</strong> Otvorite preglednik tima iz vlastitog razgovora, prijavite se na račun kao i obično i potvrdite dijeljenje prijave s timom. Nakon toga agenti s pristupom pregledniku rade na tom računu.",
+      "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica zatraži lozinku ili kod, unosite ga u sigurnu karticu za unos. Agent ga nikada ne vidi i ne pojavljuje se u razgovoru.",
+      "<strong>Osobno ostaje osobno.</strong> Na vlastite račune — osobnu e-poštu ili banku — prijavljujete se privatno, samo u vlastitom privatnom razgovoru s vlastitim agentima. Nitko drugi u timu ne može im pristupiti.",
+      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledniku uključuje se na kartici Access agenta. Agent bez tog pristupa nikada ne otvara preglednik."
+    ]
+  },
+  "control": {
+    "title": "Promatrajte, preuzmite kontrolu pa je vratite",
+    "text": "Možete pratiti preglednik bilo kojeg agenta dok radi, preuzeti kontrolu u svakom trenutku i zatim je vratiti. Prije nego što ode na web-stranicu koju mu niste zadali, agent pita. Snimke zaslona i preuzete datoteke spremaju se u Documents, gdje ih tim može vidjeti. Rad se odvija u kanalu kao i svaki drugi: agent kaže što je učinio, osoba ga ispravi, a on ubuduće radi na taj način.",
+    "guide": "<guide>Vodič za preglednik</guide> objašnjava svaki gumb uz slike."
+  },
+  "jobs": {
+    "title": "Za što ga timovi koriste",
+    "items": [
+      "<strong>Rezervacije.</strong> Primanje, izmjena i otkazivanje rezervacija u sustavu koji već plaćate.",
+      "<strong>Zalihe i dobavljači.</strong> Provjera stanja u sustavu zaliha i priprema narudžbe na portalu dobavljača koju osoba potvrđuje.",
+      "<strong>Društvene mreže.</strong> Objavljivanje na Facebooku, Instagramu ili TikToku poduzeća i odgovaranje na komentare nakon prijave na poslovni račun.",
+      "<strong>Istraživanje.</strong> Zatražite od agenta da pronađe sve općine u državi; učitat će ih, pronaći portal za natječaje svake od njih i provjeravati ih prema rasporedu koji odredite.",
+      "<strong>Sve što traži prijavu, a nema API.</strong> Portali za nekretnine, državne usluge, računovodstvene web-stranice i staro administratorsko sučelje koje nitko ne želi dirati."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Prijava tima",
+    "steps": [
+      "Otvorena narudžba za srijedu",
+      "Dodane pljeskavice, školjke, povrće",
+      "Spremljeno za Tomovu potvrdu"
+    ],
+    "chip": "Narudžba pripremljena · čeka Toma"
+  },
+  "connectors": {
+    "title": "Kada postoji konektor",
+    "text": "Preglednik je sporiji od konektora i web-stranica se može promijeniti. Kada sustav nudi pravu integraciju — Google Workspace, Xero, HubSpot ili bilo koja aplikacija u App Storeu — agenti koriste nju, a preglednik ostavljaju za ostalo. Unutar vašeg softvera, <employees>digitalni zaposlenik</employees> radi na stranici uz osobu koja je koristi.",
+    "see": "Pogledajte kako radi u <restaurant>restoranu</restaurant>, <escapeRoom>sobi za bijeg</escapeRoom>, <architects>arhitektonskom studiju</architects> ili <shop>trgovini</shop>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}
