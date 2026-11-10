@@ -5,8 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { runAgenticLoop } from './agentic-loop.js'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
-import { computerCatalogArguments, createLocalProgramRun, inspectLocalProgram, isLocalProgramInspection, localProgramOperation,
-  localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import { computerCatalogArguments, createLocalProgramRun, inspectLocalProgram, isLocalProgramInspection,
+  localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
 import { executorCatalogOperations } from './tool-catalog-adapter.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { RunInterruption } from './execute/run-control.js'
