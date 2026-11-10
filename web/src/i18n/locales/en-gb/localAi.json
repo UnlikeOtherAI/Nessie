@@ -1,7 +1,7 @@
 {
   "intro": [
     "Every answer an agent gives is written by an AI model. In Nessie that is usually a model your organisation offers, paid for with team credits. But many teams already pay for Codex or Claude Code, and some run their own models on their own machines. Nessie Computer lets your agents use either.",
-    "The agent does not move. Its instructions, tools, permissions, memory and conversations stay in Nessie, and Nessie still decides what it may read and do. Only the writing of each answer happens on your side."
+    "The agent does not move. Its instructions, tools, permissions, memory and conversations stay in Nessie, and Nessie still decides what it may read and do. Only the writing of each answer moves: to the plan you pay for, or to a model you host."
   ],
   "ways": {
     "title": "Two ways, and they are not the same",
