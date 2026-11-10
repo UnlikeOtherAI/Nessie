@@ -42,7 +42,8 @@ export const buildProductAccess = (input: ProductAwarenessInput): string => {
  * `apps use=no`, so the line now says what it is for and what follows it.
  */
 export const PRODUCT_ACCESS_READING_NOTE = 'These are planning facts for you, never wording for the person. '
-  + 'When you reply, lead with what they need, in plain words, at the length their message calls for.'
+  + 'Reply as a colleague would: what they need, in plain words and no longer than it takes, '
+  + 'without your steps, checks or identifiers unless they asked for those.'
 
 /** Project after recovery/compaction; never append these facts to the durable transcript. */
 export const withProductAwareness = (
