@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "Dokumentazzjoni",
+    "sections": {
+      "guides": "Kif tuża Nessie",
+      "setup": "Waqqaf u qabbad"
+    },
+    "search": {
+      "label": "Fittex fid-dokumentazzjoni",
+      "placeholder": "Fittex fid-doks",
+      "noResults": "Ma nstab xejn fid-doks għal “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Dipartiment tal-bejgħ",
+      "title": "Id-dipartiment tal-bejgħ tiegħek, bl-aġenti jagħmlu x-xogħol preparatorju",
+      "summary": "L-aġenti jħejju l-listi ta’ klijenti potenzjali, jagħmlu l-ewwel kuntatt u jsegwu kull opportunità. It-tim tal-bejgħ tiegħek jitkellem ma’ dawk interessati."
+    },
+    "crm": {
+      "navLabel": "CRM u kanali tal-klijenti",
+      "title": "CRM u l-kanali kollha tal-klijenti, kondiviżi mal-aġenti tiegħek",
+      "summary": "CRM wieħed għan-nies u l-aġenti, biċ-chat tas-sit, messaġġi, Facebook, Instagram, kaxxi tal-posta kondiviżi, newsletters u midja soċjali."
+    },
+    "employees": {
+      "navLabel": "Impjegati diġitali",
+      "title": "Impjegati diġitali fis-softwer tiegħek",
+      "summary": "Bi framment ta’ kodiċi wieħed tista’ żżid aġent Nessie fl-applikazzjoni web jew fil-pannell tal-amministrazzjoni li t-tim tiegħek diġà juża."
+    },
+    "browsers": {
+      "navLabel": "Aġenti bil-browsers",
+      "title": "Aġenti li jużaw browser bħal kulħadd",
+      "summary": "Idħol f’kont darba, u l-aġenti jistgħu jaħdmu fi kwalunkwe sit li tuża n-negozju tiegħek, bil-konnettur jew mingħajru."
+    },
+    "docs": {
+      "navLabel": "Ħarsa ġenerali",
+      "title": "Dokumentazzjoni ta’ Nessie",
+      "summary": "Kif taħdem ma’ Nessie u l-aġenti tagħha, twaqqafha u tqabbadha mal-għodod li diġà tuża."
+    },
+    "installation": {
+      "navLabel": "Hosting għall-intrapriżi",
+      "title": "Hosting ta’ Nessie għall-klijenti intrapriżi",
+      "summary": "Installa l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tiegħek għall-użu fl-intrapriża. Biex tqabbad kompjuter personali jew tat-tim, installa Nessie Computer minflok."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L-HTTP API li juża kull klijent Nessie u kif tawtentika ruħek magħha."
+    },
+    "connect": {
+      "navLabel": "Qabbad ChatGPT u Claude",
+      "title": "Qabbad ChatGPT, Claude u apps oħra tal-AI",
+      "summary": "Żid Nessie ma’ ChatGPT, Claude, Claude Code jew kwalunkwe klijent MCP, u agħżel x’jista’ jagħmel f’ismek."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP u għodod konnessi",
+      "summary": "Qabbad Nessie ma’ servers MCP u għaqqad aġent estern biex ikun jista’ jaħdem f’Nessie f’ismek."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Agħti lill-aġent kompjuter reali biex jaħdem fuqu — fuq Linux, macOS jew Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installa Nessie Computer",
+      "title": "Waqqaf Nessie Computer",
+      "summary": "Installa, għaqqad u mmaniġġja kompjuter li jaħdem mal-aġenti Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Browsers",
+      "title": "Aħdem flimkien mal-browser ta’ aġent",
+      "summary": "Ara l-browser tal-aġent mill-konverżazzjoni, żommu f’tieqa għalih u ħu l-kontroll meta jkollok bżonn."
+    },
+    "docsClients": {
+      "navLabel": "Inbox tal-Klijenti",
+      "title": "Wieġeb lill-klijenti fl-inbox tal-Klijenti",
+      "summary": "Wieġeb, assenja u agħlaq konverżazzjonijiet tal-klijenti minn kull kanal, bl-aġenti tiegħek jgħinuk."
+    },
+    "docsCrm": {
+      "navLabel": "Kuntatti u CRM",
+      "title": "Kuntatti u CRM",
+      "summary": "Żid u importa kuntatti, żomm listi u aħdem fuq ir-rekords tan-nies u n-negozji li taqdi."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali tal-klijenti",
+      "title": "Qabbad il-kanali tal-klijenti",
+      "summary": "Ġib iċ-chat tas-sit, Facebook, Instagram, l-email kondiviża u l-messaġġi fil-Klijenti, u agħżel min iwieġeb."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters u formoli",
+      "title": "Newsletters, formoli ta’ reġistrazzjoni u ta’ kuntatt",
+      "summary": "Oħloq u ibgħat newsletter lil lista ta’ kuntatti, ara r-riżultati tagħha u iġbor reġistrazzjonijiet u messaġġi fuq is-sit tiegħek."
+    },
+    "docsOutreach": {
+      "navLabel": "Kuntatt mal-klijenti u Outbox",
+      "title": "Kuntatt mal-klijenti u Outbox",
+      "summary": "Ibgħat messaġġ wieħed lil lista sħiħa permezz ta’ messaġġ jew email, u ċċekkja l-messaġġi li ħejjew l-aġenti qabel jintbagħtu."
+    },
+    "projectManagement": {
+      "navLabel": "Ġestjoni tal-proġetti",
+      "title": "Ġestjoni tal-proġetti bl-aġenti fuq il-bord",
+      "summary": "Bordijiet u tickets fejn in-nies u l-aġenti jaħdmu flimkien, b’kull xogħol viżibbli u kull regola miktuba b’mod ċar."
+    },
+    "projectsGuide": {
+      "navLabel": "Proġetti",
+      "title": "Proġetti",
+      "summary": "Oħloq proġett, agħżel min jista’ jarah u żomm ix-xogħol, id-dokumenti u l-konverżazzjonijiet tiegħu f’post wieħed."
+    },
+    "boardsGuide": {
+      "navLabel": "Bordijiet u tickets",
+      "title": "Bordijiet u tickets",
+      "summary": "Organizza x-xogħol ta’ proġett f’bordijiet, kolonni u tickets, u assenja t-tickets lin-nies jew lill-aġenti."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Sorsi konnessi",
+      "title": "Qabbad GitHub, Jira, Linear jew Trello",
+      "summary": "Ġib ix-xogħol minn GitHub, Jira, Linear jew Trello fuq bord tal-proġett u agħżel jekk Nessie tistax tibdlu."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashboards",
+      "title": "Dashboards",
+      "summary": "Uri ċifri aġġornati mis-servizzi konnessi u t-tickets ta’ proġett billi tiddeskrivi dak li trid tara."
+    },
+    "agents": {
+      "navLabel": "Aġenti tal-AI",
+      "title": "Aġenti li jaħdmu bħall-kollegi u jwieġbu lilek",
+      "summary": "Iddeskrivi aġent f’konverżazzjoni, agħtih biss l-aċċess li jeħtieġ u żomm il-kontroll waqt li jaħdem."
+    },
+    "agentsGuide": {
+      "navLabel": "Aġenti",
+      "title": "Aġenti",
+      "summary": "Oħloq aġent, għidlu x’għandu jagħmel u agħżel x’jista’ juża u min jista’ jaħdem miegħu."
+    },
+    "agentConversations": {
+      "navLabel": "Ħidma ma’ aġent",
+      "title": "Ħidma ma’ aġent",
+      "summary": "Kellem lill-aġenti f’konverżazzjonijiet u kanali, idderieġi jew waqqaf ix-xogħol tagħhom u wieġeb il-mistoqsijiet tagħhom."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers u awtomazzjonijiet",
+      "title": "Triggers u awtomazzjonijiet",
+      "summary": "Issettja skeda għal aġent, jew ibdieh meta tasal email, jiċċaqlaq ticket jew jiġi ssejvjat dokument."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizza, ikteb, aqsam u rrevedi dokumenti u fajls, bin-nies u l-aġenti jaħdmu fihom flimkien."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Oħloq, importa, editja u esporta spreadsheets li n-nies u l-aġenti jaħdmu fihom fl-istess ħin."
+    },
+    "folderSync": {
+      "navLabel": "Issinkronizza d-dokumenti mal-kompjuter tiegħek",
+      "title": "Issinkronizza d-dokumenti mal-kompjuter tiegħek",
+      "summary": "Żomm kopja tad-dokumenti tat-tim tiegħek f’folder fuq il-kompjuter tiegħek, sinkronizzata fiż-żewġ direzzjonijiet."
+    },
+    "sharedDocuments": {
+      "navLabel": "Dokumenti kondiviżi",
+      "title": "Dokumenti kondiviżi li l-aġenti tiegħek jistgħu jaħdmu fihom",
+      "summary": "Post wieħed għad-dokumenti, l-ispreadsheets u l-fajls tat-tim tiegħek, fejn l-aġenti jaqraw u jiktbu miegħek taħt l-istess regoli ta’ aċċess."
+    },
+    "development": {
+      "navLabel": "Żvilupp tas-softwer",
+      "title": "Żvilupp tas-softwer b’aġent CTO u l-kompjuters tiegħek",
+      "summary": "Aġent jikteb it-tickets u jwettaqhom fuq il-kompjuters tiegħek b’Claude Code jew Codex, u int twieġeb f’kull sessjoni ta’ programmar minn Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Żvilupp",
+      "title": "Żvilupp",
+      "summary": "Waqqaf l-aġent CTO, ibgħat it-tickets lill-kompjuters tiegħek, u segwi u wieġeb is-sessjonijiet ta’ programmar f’Dev."
+    },
+    "localAi": {
+      "navLabel": "Il-mudelli tal-AI tiegħek",
+      "title": "Ħaddem l-aġenti tiegħek bl-AI li diġà għandek",
+      "summary": "Uża l-pjan tiegħek ta’ Codex jew Claude Code, jew mudell li jaħdem fuq il-hardware tiegħek, għal kwalunkwe aġent tiegħek."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Aġent għar-riċerka tal-bejgħ",
+      "title": "Waqqaf aġent għar-riċerka tal-bejgħ",
+      "summary": "Agħti lill-aġent il-lista tal-kumpaniji tiegħek, ħallih jirriċerka kull waħda u jżomm is-sejbiet fis-CRM, u ċċekkja kull messaġġ li jħejji qabel jintbagħat."
+    },
+    "localModelsGuide": {
+      "navLabel": "Mudelli tal-AI fuq il-kompjuters tiegħek",
+      "title": "Mudelli tal-AI fuq il-kompjuters tiegħek",
+      "summary": "Ħaddem aġent fuq Codex jew Claude Code bil-pjan tiegħek, jew fuq mudell li tospita b’Ollama jew server ieħor kompatibbli ma’ OpenAI."
+    }
+  }
+}
