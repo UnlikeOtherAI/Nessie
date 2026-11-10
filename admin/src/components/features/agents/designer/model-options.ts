@@ -98,6 +98,8 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.providerDisplayName,
     option.description ?? '',
     option.accountLabel ?? '',
+    // "Codex on Mac mini" is found by the computer's name too.
+    option.localCliEngine ? option.localComputerLabel ?? '' : '',
     modelFundingLabel(option),
   ]
     .join(' ')

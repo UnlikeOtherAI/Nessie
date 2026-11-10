@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "The model picker says which computer each Codex or Claude Code runs on",
+  "changes": [
+    "When more than one of your computers offers Codex or Claude Code, the agent model picker listed them all as \"Codex\" with nothing to tell them apart until one was chosen. Each row now reads \"Codex on {computer}\", and typing the computer's name finds it."
+  ]
+}
