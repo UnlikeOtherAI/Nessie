@@ -6,6 +6,8 @@ import { runDatabaseTest } from './support.js'
 import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.js'
 import { reserveChildInferenceAfterSibling } from '../../src/run/execute/root-budget-retry.js'
 import { RunInterruption } from '../../src/run/execute/run-control.js'
+import { EXECUTOR_ERROR_CODES, ExecutorError } from '@nessie/executor-manage'
+import { createExecutorCommandDispatch } from '../../src/run/executor-command-dispatch.js'
 
 runDatabaseTest('tool active time is settled once, replay cannot execute and abort retains liability', async () => {
   const prisma = new PrismaClient()
@@ -37,9 +39,19 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     await assert.rejects(runRootBudgetedTool(prisma, input, () => {
       assert.fail('reservation identity is not a cached effect receipt')
     }), /replay requires/)
+    const refusedClient = { $transaction: async () => {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Revoked before dispatch')
+    } } as unknown as PrismaClient
+    const dispatch = createExecutorCommandDispatch({ prisma: refusedClient, agentId: agent.id, runId: root.id,
+      encryptionSecret: 'fixture', recordHostOutput: () => undefined, recordIdByProviderCall: new Map() })
+    const refused = await runRootBudgetedTool(prisma, { ...input, toolCallId: 'refused-before-dispatch' }, () =>
+      dispatch({ bindingId: 'unused', codingSessionsServer: 'coding-sessions', operationKey: 'mcp.call',
+        sessionId: null, sessionProfile: null }, 'terminal_session_read', {}, 'refused-before-dispatch'))
+    assert.equal(refused.kind, 'result')
+    assert((await reservations()).reservations.every(row => row.state === 'confirmed'))
     await runRootBudgetedTool(prisma, { ...input, toolCallId: 'outer', orchestration: true }, () => Promise.resolve('nested'))
     state = await reservations()
-    assert.equal(state.reservations[1]?.activeMs, 0, 'nested work is charged at its actual boundary')
+    assert.equal(state.reservations[2]?.activeMs, 0, 'nested work is charged at its actual boundary')
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'denied-child', orchestration: true },
       () => Promise.reject(new GoalBudgetError('GOAL_CHILD_CAPACITY', 'No child inference was dispatched'))),
     { code: 'GOAL_CHILD_CAPACITY' })

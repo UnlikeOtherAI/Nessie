@@ -61,6 +61,16 @@ failure that would hold every later command behind it. The same check pins
 the payload's `owner`: exactly the binding's candidate on a call to the
 revision's bridge, absent on every other call.
 
+Before each worker command, the original UOA actor receives a current receipt
+from the same application-owned admission factory, outside the command's
+transaction locks. A session launch can outlast the receipt's 60-second
+freshness window; the next read, follow-up or Close must check current authority
+again rather than reuse that expired receipt. The source person, team and
+credential reference stay fixed, and revocation still refuses the command.
+A typed refusal before command creation rolls back the transaction and returns
+a known failed result. It does not create an unknown execution-usage liability;
+ambiguous database and transport failures retain that liability.
+
 ## The agent's tools
 
 A run whose `mcp.call` binding is to a revision with the bridge's facts, whose
