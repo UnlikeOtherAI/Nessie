@@ -37,8 +37,8 @@ const fixture = async (t: TestContext) => {
   const attempt = (runId = run.id) => prisma.localInferenceAttempt.create({ data: {
     id: randomUUID(), invocationId: randomUUID(), organizationId: org.id, runId,
     hostId: randomUUID(), bindingId: randomUUID(), runFence: randomUUID(), hostEpoch: 1,
-    modelDigest: 'a'.repeat(64), requestDigest: 'b'.repeat(64), state: 'completed',
-    createdAt: old, deadlineAt: old, terminalAt: old, acceptedAt: old,
+    modelDigest: 'a'.repeat(64), requestDigest: 'b'.repeat(64), resultDigest: 'c'.repeat(64), state: 'completed',
+    createdAt: old, deadlineAt: new Date(old.getTime() + 24 * 60 * 60_000), terminalAt: old, acceptedAt: old,
     encryptedRequest: Buffer.from('opaque request'), encryptedResult: Buffer.from('opaque response'),
   } })
   const sweep = (runId = run.id) => sweepExpiredLocalInferenceTransport(prisma, now, { runId })
