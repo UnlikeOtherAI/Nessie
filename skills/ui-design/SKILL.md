@@ -101,6 +101,9 @@ this file is about what goes on a screen and why.
   the existing More menu. Never add a Help button in the body or tab row.
   Every page offers Chat when the site agent is enabled. Only pages with
   written guidance show the Help/Chat switch; other pages open Chat alone. The
+  page's own specialist, when available, is a third option contributed through
+  `HelpRail.assistant`, highlighted with the shared TabBar primary tone. Opening
+  a closed rail selects that specialist. Never give it a separate dock or open button.
   rail explains what the thing is for, who decides what, how it connects, and
   what the status words mean. It never repeats the page.
 - Pages run edge to edge with the one `--page-gutter`; colours are tokens

@@ -1,4 +1,5 @@
 import { ApiClientProvider } from '@nessie/client-core'
+import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -98,7 +99,9 @@ const SettingsScenario = () => {
 
 const framed = (body: ReactNode) => {
   const content = <ToastProvider>
-    <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
+    <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>
+      <AssistantFixtureProvider>{body}</AssistantFixtureProvider>
+    </div>
   </ToastProvider>
   return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
 }

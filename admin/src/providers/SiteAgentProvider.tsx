@@ -20,7 +20,7 @@ import { SiteAgentContext, SiteAgentDrawerContext,
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
-const MODES = ['help', 'chat'] as const
+const MODES = ['help', 'chat', 'page'] as const
 const MAX_ROUNDS = 24
 const subscribeNever = () => () => undefined
 const alwaysReady = () => true
