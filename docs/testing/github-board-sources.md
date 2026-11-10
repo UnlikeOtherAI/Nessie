@@ -5,7 +5,7 @@
 Export an isolated, migrated `DATABASE_URL`, `TZ=UTC` and the hosted test key ring.
 Run `pnpm exec turbo run test:issue-triage --filter=@nessie/worker
 --filter=@nessie/team-admin --filter=@nessie/schemas --filter=@nessie/api
---filter=@nessie/runtime --concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
+--filter=@nessie/runtime --filter=@nessie/db --concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
 missing grants, a second responder, durable dispatch, backlog exclusion,
 duplicate deliveries, source removal, migration contracts and confined tools.
 The gate also covers source removal without a webhook and preserves the separate
@@ -20,7 +20,11 @@ revocation at queued admission and ticket-tool confinement. It also completes
 Ledger attribution from the actual queued actor. Runtime coverage sends a
 configured agent call through the routed model client, preserves the captured
 UOA billing identity without a human tool carrier, and refuses tenant mismatches
-and absent authorizers.
+and absent authorizers. The UOA case executes the actual label/priority, comment
+and close tools through a scoped provider adapter with an admitted connection
+epoch. It includes the shared agent’s instruction source, rejects private and
+protected-only agent sources without borrowing the installer’s roster identity,
+and checks selected-team visibility through the canonical database predicate.
 Run `test:ticket-source-work` for team-admin and the GitHub adapter's ordinary
 tests for provider labels, comments and closure.
 
