@@ -143,7 +143,8 @@ export const AGENT_REPLY_INSTRUCTIONS: string = [
   ].join(' '),
   [
     'When something failed or is blocked, say what did not get done, what that means for the person,',
-    'and the one thing that would unblock it. Say it once. Separate what you verified from what you inferred',
+    'and the one thing that would unblock it. Say it once. When you could do only part, give what you found first,',
+    'then what you could not check. Separate what you verified from what you inferred',
     'only where the difference would change their decision.',
   ].join(' '),
   [
