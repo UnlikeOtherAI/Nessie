@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "Dokumentaatio",
+    "sections": {
+      "guides": "Oppaat",
+      "setup": "Käyttöönotto ja yhdistäminen"
+    },
+    "search": {
+      "label": "Hae dokumentaatiosta",
+      "placeholder": "Hae oppaista",
+      "noResults": "Dokumentaatiosta ei löytynyt hakua “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Myynti",
+      "title": "Myyntitiimi, jonka rutiinityöt hoitavat agentit",
+      "summary": "Agentit kokoavat liidilistat, ottavat ensimmäisen yhteyden ja huolehtivat seurannasta. Myyjät keskustelevat lupaavien asiakkaiden kanssa."
+    },
+    "crm": {
+      "navLabel": "CRM ja asiakaskanavat",
+      "title": "CRM ja kaikki asiakaskanavat agenttiesi käytössä",
+      "summary": "Yhteinen CRM ihmisille ja agenteille sekä verkkosivuchat, tekstiviestit, Facebook, Instagram, jaetut postilaatikot, uutiskirjeet ja sosiaalinen media."
+    },
+    "employees": {
+      "navLabel": "Digitaaliset työntekijät",
+      "title": "Digitaaliset työntekijät omissa ohjelmistoissasi",
+      "summary": "Yksi koodinpätkä tuo Nessie-agentin tiimisi jo käyttämään verkkosovellukseen tai hallintapaneeliin."
+    },
+    "browsers": {
+      "navLabel": "Selainta käyttävät agentit",
+      "title": "Agentit käyttävät selainta kuten ihmisetkin",
+      "summary": "Kirjaudu tilille kerran, niin agentit voivat käyttää mitä tahansa yrityksesi verkkosivustoa liitännäisestä riippumatta."
+    },
+    "docs": {
+      "navLabel": "Yleiskatsaus",
+      "title": "Nessien dokumentaatio",
+      "summary": "Näin käytät Nessietä ja sen agentteja sekä otat palvelun käyttöön ja yhdistät sen jo käyttämiisi työkaluihin."
+    },
+    "installation": {
+      "navLabel": "Yritystason ylläpito",
+      "title": "Nessie-alustan ylläpito yrityksille",
+      "summary": "Asenna Nessie-alusta organisaatiosi infrastruktuuriin yrityskäyttöä varten. Henkilökohtaisen tai tiimin tietokoneen yhdistämiseen asenna sen sijaan Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "Kaikkien Nessie-asiakasohjelmien taustalla oleva HTTP API ja siihen kirjautuminen."
+    },
+    "connect": {
+      "navLabel": "Yhdistä ChatGPT ja Claude",
+      "title": "Yhdistä ChatGPT, Claude ja muut tekoälysovellukset",
+      "summary": "Lisää Nessie ChatGPT:hen, Claudeen, Claude Codeen tai mihin tahansa MCP-asiakasohjelmaan ja valitse, mitä se saa tehdä puolestasi."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ja yhdistetyt työkalut",
+      "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkoinen agentti, jotta se voi työskennellä Nessieessä sinun oikeuksillasi."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Anna agentille käyttöön oikea tietokone Linuxissa, macOS:ssä tai Windowsissa."
+    },
+    "executorSetup": {
+      "navLabel": "Asenna Nessie Computer",
+      "title": "Ota Nessie Computer käyttöön",
+      "summary": "Asenna ja yhdistä Nessie Computer sekä hallitse tietokonetta, joka työskentelee Nessie-agenttien kanssa."
+    },
+    "browsersGuide": {
+      "navLabel": "Selaimet",
+      "title": "Työskentele agentin selaimen rinnalla",
+      "summary": "Seuraa agentin selainta keskustelussa, avaa se omaan ikkunaansa ja ota selain haltuusi aina tarvittaessa."
+    },
+    "docsClients": {
+      "navLabel": "Asiakkaat-postilaatikko",
+      "title": "Vastaa asiakkaille Asiakkaat-postilaatikossa",
+      "summary": "Vastaa asiakkaiden viesteihin, osoita ne käsittelijöille ja ratkaise keskustelut kaikissa kanavissa agenttien avustuksella."
+    },
+    "docsCrm": {
+      "navLabel": "Yhteystiedot ja CRM",
+      "title": "Yhteystiedot ja CRM",
+      "summary": "Lisää ja tuo yhteystietoja, kokoa listoja sekä hallitse palvelemiesi ihmisten ja yritysten tietoja."
+    },
+    "docsChannels": {
+      "navLabel": "Asiakaskanavat",
+      "title": "Yhdistä asiakaskanavat",
+      "summary": "Tuo verkkosivuchat, Facebook, Instagram, jaettu sähköposti ja tekstiviestit Asiakkaat-näkymään ja valitse, kuka vastaa."
+    },
+    "docsNewsletters": {
+      "navLabel": "Uutiskirjeet ja lomakkeet",
+      "title": "Uutiskirjeet, tilaus- ja yhteydenottolomakkeet",
+      "summary": "Luo ja lähetä uutiskirje yhteystietolistalle, seuraa sen tuloksia ja kerää tilauksia sekä viestejä verkkosivustollasi."
+    },
+    "docsOutreach": {
+      "navLabel": "Yhteydenotot ja Lähtevät",
+      "title": "Yhteydenotot ja Lähtevät",
+      "summary": "Lähetä sama viesti koko listalle tekstiviestillä tai sähköpostilla ja tarkista agenttien valmistelemat viestit ennen lähetystä."
+    },
+    "projectManagement": {
+      "navLabel": "Projektinhallinta",
+      "title": "Hallitse projekteja taululla yhdessä agenttien kanssa",
+      "summary": "Taulut ja tiketit tuovat ihmiset ja agentit yhteen. Kaikki tehtävät ovat näkyvissä ja säännöt kirjoitettu selkeästi."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektit",
+      "title": "Projektit",
+      "summary": "Luo projekti, valitse ketkä näkevät sen ja pidä työt, dokumentit ja keskustelut yhdessä paikassa."
+    },
+    "boardsGuide": {
+      "navLabel": "Taulut ja tiketit",
+      "title": "Taulut ja tiketit",
+      "summary": "Järjestä projektin työt tauluihin, sarakkeisiin ja tiketteihin sekä anna tikettejä ihmisille tai agenteille."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Yhdistetyt lähteet",
+      "title": "Yhdistä GitHub, Jira, Linear tai Trello",
+      "summary": "Tuo GitHubin, Jiran, Linear- tai Trellon työt projektitaululle ja valitse, saako Nessie muokata niitä."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Koontinäytöt",
+      "title": "Koontinäytöt",
+      "summary": "Näytä projektin yhdistettyjen palveluiden ja tikettien ajantasaiset luvut kuvailemalla, mitä haluat nähdä."
+    },
+    "agents": {
+      "navLabel": "Tekoälyagentit",
+      "title": "Agentit työskentelevät kuin kollegat ja toimivat ohjauksessasi",
+      "summary": "Kuvaile agentti keskustelussa, anna sille vain tarvittavat käyttöoikeudet ja pidä työ sen edetessä omassa ohjauksessasi."
+    },
+    "agentsGuide": {
+      "navLabel": "Agentit",
+      "title": "Agentit",
+      "summary": "Luo agentti, kerro sille tehtävä ja valitse, mitä se saa käyttää ja ketkä voivat työskennellä sen kanssa."
+    },
+    "agentConversations": {
+      "navLabel": "Työskentely agentin kanssa",
+      "title": "Työskentely agentin kanssa",
+      "summary": "Keskustele agenttien kanssa keskusteluissa ja kanavissa, ohjaa tai pysäytä niiden työ ja vastaa niiden kysymyksiin."
+    },
+    "agentAutomations": {
+      "navLabel": "Käynnistimet ja automaatiot",
+      "title": "Käynnistimet ja automaatiot",
+      "summary": "Aikatauluta agentin työ tai käynnistä se, kun saat sähköpostin, tiketti siirtyy tai dokumentti tallennetaan."
+    },
+    "documents": {
+      "navLabel": "Dokumentit",
+      "title": "Dokumentit",
+      "summary": "Järjestä, kirjoita, jaa ja tarkista dokumentteja ja tiedostoja yhdessä ihmisten ja agenttien kanssa."
+    },
+    "spreadsheets": {
+      "navLabel": "Taulukot",
+      "title": "Taulukot",
+      "summary": "Luo, tuo, muokkaa ja vie taulukoita, joita ihmiset ja agentit voivat työstää samanaikaisesti."
+    },
+    "folderSync": {
+      "navLabel": "Synkronoi dokumentit tietokoneellesi",
+      "title": "Synkronoi dokumentit tietokoneellesi",
+      "summary": "Pidä tiimisi dokumenteista ajantasainen kopio tietokoneesi kansiossa. Muutokset synkronoituvat molempiin suuntiin."
+    },
+    "sharedDocuments": {
+      "navLabel": "Jaetut dokumentit",
+      "title": "Jaetut dokumentit, joita agentit voivat työstää",
+      "summary": "Tiimisi dokumentit, taulukot ja tiedostot ovat yhdessä paikassa. Agentit lukevat ja muokkaavat niitä kanssasi samojen käyttöoikeussääntöjen mukaisesti."
+    },
+    "development": {
+      "navLabel": "Ohjelmistokehitys",
+      "title": "Ohjelmistokehitystä CTO-agentin ja omien tietokoneidesi avulla",
+      "summary": "Agentti luo tiketit ja toteuttaa niitä tietokoneillasi Claude Coden tai Codexin avulla. Vastaat jokaiseen koodausistuntoon Devissä."
+    },
+    "developmentGuide": {
+      "navLabel": "Kehitys",
+      "title": "Kehitys",
+      "summary": "Ota CTO-agentti käyttöön, lähetä tikettejä tietokoneillesi sekä seuraa koodausistuntoja ja vastaa niihin Devissä."
+    },
+    "localAi": {
+      "navLabel": "Omat tekoälymallit",
+      "title": "Käytä agenteissasi jo käytössäsi olevaa tekoälyä",
+      "summary": "Käytä omistamasi agentin kanssa omaa Codex- tai Claude Code -tilaustasi tai omalla laitteistollasi toimivaa mallia."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Myynnin tutkimusagentti",
+      "title": "Ota myynnin tutkimusagentti käyttöön",
+      "summary": "Anna agentille yrityslista, pyydä sitä tutkimaan yritykset ja tallentamaan löydökset CRM:ään. Tarkista jokainen sen valmistelema viesti ennen lähetystä."
+    },
+    "localModelsGuide": {
+      "navLabel": "Tekoälymallit tietokoneillasi",
+      "title": "Tekoälymallit omilla tietokoneillasi",
+      "summary": "Käytä agenttia omalla Codex- tai Claude Code -tilauksellasi tai Ollammalla tai muulla OpenAI-yhteensopivalla palvelimella."
+    }
+  }
+}
