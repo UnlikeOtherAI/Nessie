@@ -1,5 +1,4 @@
 import {
-  DEFAULT_AGENT_MODEL_TIER,
   resolveModelTierAssignment,
   type AgentInstallBody,
   type AgentInstallPlan,
@@ -25,10 +24,10 @@ export type InstallFormState = {
 }
 
 /**
- * The tier the dialog starts on: the one the listing recommends, else the
- * default, and where this team is not offered it, the nearest tier it is. A
- * recommendation is always a tier, so it never spends a personal plan the
- * installer did not pick.
+ * The tier the dialog starts on: the one the listing recommends, or, where
+ * this team is not offered it, the nearest tier it is. A recommendation is
+ * always a tier, so it never spends a personal plan the installer did not
+ * pick; a listing that recommends none leaves the choice to the installer.
  */
 export const planModelOption = (
   plan: AgentInstallPlan,
@@ -38,8 +37,8 @@ export const planModelOption = (
     const tier = tierOfOption(option)
     return tier && !option.selectionDisabled ? [{ option, tier }] : []
   })
-  const wanted = plan.modelTier ?? plan.modelHint?.tier ?? DEFAULT_AGENT_MODEL_TIER
-  return resolveModelTierAssignment(offered, wanted)?.option ?? null
+  const wanted = plan.modelTier ?? plan.modelHint?.tier ?? null
+  return wanted ? resolveModelTierAssignment(offered, wanted)?.option ?? null : null
 }
 
 export const initialInstallState = (

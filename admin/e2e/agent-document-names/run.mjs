@@ -229,7 +229,7 @@ try {
       if (path === '/api/mcp/tools') return json([])
       if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
-      if (path === '/api/inference/routing-profiles/offered') return json([])
+      if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       if (path.includes('/models') || path === '/api/tools') return json([])

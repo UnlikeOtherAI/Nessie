@@ -6,7 +6,6 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
-import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
 import { settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
@@ -62,7 +61,6 @@ try {
         if (!process.argv.includes('--context-only')) {
           await newAgentCases(harness)
           await settingsCases(harness)
-          await levelsCases(harness)
         }
         await contextStrategyCases(harness)
       }

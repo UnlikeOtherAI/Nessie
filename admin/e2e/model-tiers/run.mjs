@@ -7,23 +7,24 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /**
- * Simple model choices, in the real components over a stubbed API
- * (docs/plans/2026-09-28-simple-model-choices.md).
+ * Model levels and where models run, in the real components over a stubbed
+ * API (docs/standards/inference-model-availability.md).
  *
  * What a settled screenshot alone cannot show, asserted here:
- * - the organisation's ladder is five levels, cheapest first, and a level
- *   whose model was switched off since says so on its own row, naming both;
- * - there is no Save: every change sends the whole ladder, a model at once
- *   and a name once it rests or is left, names trimmed, a blank name meaning
- *   the level's default; a ladder that would offer nothing is held, unsent,
- *   with the rule shown;
- * - a team that uses the organisation's choices sees them read-only, and
- *   choosing "Product's own" writes its own ladder, started from them; a team
- *   the organisation locked cannot edit and is told why;
- * - the agent picker offers the choices by name with the model in small type
- *   under each, leaves the switched-off one out, keeps a person's own plan,
- *   and keeps an agent's model that is not one of the choices;
- * - an agent's model is named by its choice where it is shown.
+ * - the plan has six levels per place, lowest first; a level whose model the
+ *   list no longer has says so on its own row, naming both;
+ * - there is no Save: a model, an effort or a removal sends the whole plan at
+ *   once, a number once it is left, and a number that is not one is held,
+ *   unsent, with its rule shown;
+ * - a place's model list holds only models hosted where it allows, and a
+ *   model whose region is unknown fits only Anywhere;
+ * - where models run is asked for before it is changed, Cancel sends
+ *   nothing, and the levels shown follow the choice; a team is offered its
+ *   organisation's place and the narrower ones, and nothing when the
+ *   organisation fixed its choice;
+ * - the agent picker lists a person's own plan and the levels by name, with
+ *   the model in small type under each;
+ * - an agent's level is named where it is shown.
  *
  * At 1280 and 390 px. Pure fixture: no API, no database.
  */
@@ -35,146 +36,199 @@ const shoot = async (target, name) => {
   await target.screenshot({ path, ...(target.url ? { fullPage: true } : {}) })
   shots.push(path)
 }
+const writesOf = (page) => page.evaluate(() => window.__modelTiersFixture.writes)
+const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   for (const viewport of [{ height: 900, name: 'desktop', width: 1280 }, { height: 844, name: 'phone', width: 390 }]) {
-    const context = await browser.newContext({ viewport: { height: viewport.height, width: viewport.width } })
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: viewport.height, width: viewport.width } })
     // A cold Vite transforms the fixture's whole module graph on first load.
     context.setDefaultNavigationTimeout(120_000)
+    const errors = []
     const open = async (query) => {
       const page = await context.newPage()
+      page.on('pageerror', (error) => errors.push(`${query}: ${error}`))
       await page.goto(`${ADMIN_URL}/e2e/model-tiers/index.html?${query}`)
       return page
     }
 
-    // The organisation's ladder.
-    const org = await open('scenario=organisation')
-    const section = org.getByTestId('model-tiers-organization')
-    await section.getByRole('heading', { name: 'Simple choices' }).waitFor()
-    const levels = section.locator('[data-testid^="choices-organisation-level-"]')
-    assert.equal(await levels.count(), 5)
-    assert.equal(await section.getByLabel('Name people see for level 3').inputValue(), 'Deep work')
-    const withdrawnRow = section.getByTestId('choices-organisation-level-4')
-    // The row names the model and the choice people lose, and says what to do.
-    await withdrawnRow
-      .getByText(/kimi-k2 is switched off or no longer offered here, so people are not shown Expert/)
-      .waitFor()
-    await withdrawnRow.getByText(/Choose another model or remove it/).waitFor()
-    assert.equal(await org.getByRole('button', { name: 'Save' }).count(), 0, 'Simple choices save as they change')
-    await shoot(org, `${viewport.name}-organisation`)
+    // The plan: Europe only, on Nessie's starting models.
+    const plan = await open('scenario=plan&tab=eu')
+    const section = plan.getByTestId('tier-plan-eu')
+    await section.waitFor({ timeout: 60_000 })
+    assert.equal(await section.locator('[data-testid^="tier-plan-eu-tier-"]').count(), 6, 'six levels')
+    assert.deepEqual(
+      await section.locator('[data-testid^="tier-plan-eu-tier-"]').evaluateAll((rows) =>
+        rows.map((row) => row.dataset.testid.replace('tier-plan-eu-tier-', ''))),
+      ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+    )
+    assert.equal(await plan.getByRole('button', { name: /^Save/ }).count(), 0, 'the plan saves as it changes')
+    await shoot(plan, `${viewport.name}-plan-eu`)
 
-    if (viewport.name === 'desktop') {
-      // Rename level 1 and move level 4 onto Gemini: each change sends the whole ladder.
-      await section.getByLabel('Name people see for level 1').fill('  Everyday  ')
-      await withdrawnRow.getByRole('combobox').click()
-      const list = org.getByRole('listbox')
-      await list.getByText('Gemini 3 Pro', { exact: true }).click()
-      assert.equal(await withdrawnRow.getByText(/switched off or no longer offered here/).count(), 0)
-      await section.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
-      await shoot(org, `${viewport.name}-organisation-edited`)
-      const writes = await org.evaluate(() => window.__modelTiersFixture.writes)
-      // The resting name is merged into the model's write, or sent just before it.
-      assert.ok(writes.length >= 1 && writes.length <= 2, `${writes.length} writes`)
-      assert.deepEqual(writes.at(-1), {
-        locked: false,
-        scope: 'organization',
-        value: {
-          enabled: true,
-          tiers: [
-            { label: 'Everyday', level: 1, model: 'gpt-5-nano', provider: 'openai' },
-            { label: null, level: 2, model: 'gpt-5-mini', provider: 'openai' },
-            { label: 'Deep work', level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
-            { label: null, level: 4, model: 'gemini-3-pro', provider: 'google' },
-            { label: null, level: 5, model: 'claude-opus-5', provider: 'anthropic' },
-          ],
-        },
-      })
-    }
+    // Europe's list holds only European hosts.
+    const high = section.getByTestId('tier-plan-eu-tier-high')
+    await high.getByRole('combobox').click()
+    const list = plan.getByRole('listbox')
+    await list.getByText('Mistral Large 4', { exact: false }).first().waitFor()
+    assert.equal(await list.getByText('GPT-5', { exact: false }).count(), 0, 'no model hosted in the United States')
+    assert.equal(await list.getByText('DeepSeek', { exact: false }).count(), 0, 'no model hosted in China')
+    assert.equal(await list.getByText('Phi-5', { exact: false }).count(), 0, 'no model whose region is unknown')
+    // Choosing a model sends the whole plan at once.
+    await list.getByText('Codestral', { exact: false }).first().click()
+    await plan.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+    let writes = await writesOf(plan)
+    assert.equal(writes.length, 1, 'one write for one choice')
+    assert.equal(writes[0].path, '/api/inference/tier-plan')
+    assert.deepEqual(writes[0].body.value.ladders.eu.find((entry) => entry.tier === 'high'),
+      { effort: 'high', model: 'codestral-2508', provider: 'mistral', tier: 'high' })
+    assert.equal(writes[0].body.value.ladders.eu.length, 6, 'the whole ladder is sent')
+    assert.equal(writes[0].body.value.ladders.global.length, 5, 'and every other place with it')
+
+    // An effort is one write; so is taking a level off.
+    await high.getByLabel('Effort for High').selectOption('none')
+    await plan.waitForFunction(() => window.__modelTiersFixture.writes.length === 2)
+    await section.getByRole('button', { name: 'Stop offering Ultra' }).click()
+    await plan.waitForFunction(() => window.__modelTiersFixture.writes.length === 3)
+    writes = await writesOf(plan)
+    assert.equal(writes[1].body.value.ladders.eu.find((entry) => entry.tier === 'high').effort, 'none')
+    assert.deepEqual(writes[2].body.value.ladders.eu.map((entry) => entry.tier), ['low', 'medium', 'high', 'xhigh', 'max'])
+    await section.getByTestId('tier-plan-eu-tier-ultra').getByText('Not offered', { exact: true }).waitFor()
+
+    // A number is sent when it is left; one that is not a number is held with its rule.
+    const reference = plan.getByLabel('Show what this many credits buy')
+    await reference.fill('5000')
+    await reference.blur()
+    await plan.waitForFunction(() => window.__modelTiersFixture.writes.length === 4)
+    assert.equal((await writesOf(plan))[3].body.value.referenceCredits, 5000)
+    await reference.fill('12')
+    await reference.blur()
+    await plan.getByText('Enter a whole number of credits between 100 and 10,000,000.').waitFor()
+    await plan.waitForTimeout(600)
+    assert.equal((await writesOf(plan)).length, 4, 'a number that is not one is never sent')
+    await shoot(plan, `${viewport.name}-plan-edited`)
+    await plan.close()
+
+    // Anywhere takes every host, the unplaced one included.
+    const anywhere = await open('scenario=plan&tab=global')
+    const global = anywhere.getByTestId('tier-plan-global')
+    await global.getByTestId('tier-plan-global-tier-ultra').getByRole('combobox').click()
+    await anywhere.getByRole('listbox').getByText('Phi-5', { exact: false }).first().waitFor()
+    await anywhere.close()
+
+    // A saved model the list no longer has says so on its own row.
+    const withdrawn = await open('scenario=plan&tab=eu_us&state=withdrawn')
+    const row = withdrawn.getByTestId('tier-plan-eu_us-tier-xhigh')
+    await row.getByText(/gpt-5 is no longer in the model list, so people are not offered Extra high/).waitFor()
+    await row.getByText(/Choose another model or remove it/).waitFor()
+    await shoot(withdrawn, `${viewport.name}-plan-withdrawn`)
+    await withdrawn.close()
+
+    // Every model, and the levels each one answers for.
+    const models = await open('scenario=plan&tab=models')
+    await models.getByRole('table', { exact: true, name: 'Models' }).waitFor()
+    await models.getByText('Europe only · Extra high', { exact: true }).first().waitFor()
+    assert.equal(await models.getByRole('switch').count(), 0, 'no model is switched on or off')
+    await shoot(models, `${viewport.name}-plan-models`)
+    await models.close()
+
+    // Where the organisation's models run: asked for first, then sent.
+    const org = await open('scenario=residency')
+    const choices = org.getByTestId('models-residency')
+    await choices.waitFor({ timeout: 60_000 })
+    assert.deepEqual(await choices.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+      ['eu', 'eu_us', 'global'])
+    assert.equal(await choices.getByRole('radio', { checked: true }).getAttribute('value'), 'global',
+      'an organisation that chose nothing may use any host')
+    await org.getByTestId('models-level-low').getByText('Runs on DeepSeek V4 Flash · DeepSeek').waitFor()
+    await shoot(org, `${viewport.name}-residency-organisation`)
+
+    await choices.getByText('Europe only', { exact: true }).click()
+    const dialog = org.getByRole('dialog')
+    await dialog.getByText('Use Europe only?', { exact: true }).waitFor()
+    await shoot(org, `${viewport.name}-residency-confirm`)
+    await dialog.getByRole('button', { exact: true, name: 'Cancel' }).click()
+    assert.deepEqual(await writesOf(org), [], 'Cancel sends nothing')
+    await choices.getByText('Europe only', { exact: true }).click()
+    await org.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()
+    await org.getByText('Where models run saved.', { exact: true }).waitFor()
+    assert.deepEqual(await writesOf(org), [{
+      body: { locked: false, scope: 'organization', value: 'eu' },
+      path: '/api/inference/residency',
+    }])
+    // The levels follow the choice.
+    await org.getByTestId('models-level-low').getByText('Runs on Ministral 3 8B · Mistral').waitFor()
+    await org.getByRole('switch', { name: 'Every team uses this' }).click()
+    await org.waitForFunction(() => window.__modelTiersFixture.writes.length === 2)
+    assert.deepEqual((await writesOf(org))[1].body, { locked: true, scope: 'organization', value: 'eu' })
+    await shoot(org, `${viewport.name}-residency-organisation-eu`)
     await org.close()
 
-    // Nothing set yet: showing only the choices waits for one model.
-    const empty = await open('scenario=empty')
-    const emptySection = empty.getByTestId('model-tiers-organization')
-    await emptySection.getByRole('switch', { name: 'Show only these choices' }).click()
-    await emptySection.getByText('Choose a model for at least one choice to show only these.').waitFor()
-    assert.deepEqual(await empty.evaluate(() => window.__modelTiersFixture.writes), [],
-      'a ladder that would offer nothing is held, not sent')
-    await shoot(empty, `${viewport.name}-organisation-empty`)
-    await empty.close()
-
-    // A team using the organisation's choices: read-only, nothing to save.
-    const team = await open('scenario=team')
-    const teamSection = team.getByTestId('model-tiers-team')
-    await teamSection.getByText('Product uses the organisation’s 4 choices. People choose only from these.').waitFor()
-    assert.equal(await teamSection.getByLabel(/Name people see for level/).count(), 0)
-    assert.equal(await team.getByRole('button', { name: 'Save' }).count(), 0, 'a read-only view offers no Save')
-    await shoot(team, `${viewport.name}-team-inherits`)
-    await teamSection.getByRole('radio', { name: 'Product’s own' }).click()
-    assert.equal(await teamSection.getByLabel('Name people see for level 3').inputValue(), 'Deep work')
-    // Choosing its own writes the team's own ladder, started from the organisation's.
-    await team.waitForFunction(() => window.__modelTiersFixture.writes.some((write) => write.scope === 'team'
-      && write.value?.tiers.some((tier) => tier.label === 'Deep work')))
-    await shoot(team, `${viewport.name}-team-own`)
+    // A team: its organisation's place, or somewhere narrower.
+    const team = await open('scenario=residency-team')
+    const teamChoices = team.getByTestId('models-residency')
+    await teamChoices.waitFor({ timeout: 60_000 })
+    assert.deepEqual(await teamChoices.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+      ['inherit', 'eu'], 'nothing wider than the organisation is offered')
+    await teamChoices.getByText('Same as the organisation (Europe and United States)', { exact: true }).waitFor()
+    assert.equal(await team.getByRole('switch', { name: 'Every team uses this' }).count(), 0, 'a team locks nothing')
+    await shoot(team, `${viewport.name}-residency-team`)
+    await teamChoices.getByText('Europe only', { exact: true }).click()
+    await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()
+    await team.waitForFunction(() => window.__modelTiersFixture.writes.length === 1)
+    assert.deepEqual((await writesOf(team))[0].body, { scope: 'team', teamId: TEAM_ID, value: 'eu' })
+    // Back to the organisation's is the team's own choice cleared.
+    await teamChoices.getByText('Same as the organisation (Europe and United States)', { exact: true }).click()
+    await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()
+    await team.waitForFunction(() => window.__modelTiersFixture.writes.length === 2)
+    assert.deepEqual((await writesOf(team))[1].body, { scope: 'team', teamId: TEAM_ID, value: null })
     await team.close()
 
-    // A team the organisation locked.
-    const locked = await open('scenario=locked')
-    const lockedSection = locked.getByTestId('model-tiers-team')
-    await lockedSection.getByText('The organisation has locked these choices for every team.').waitFor()
-    assert.equal(await locked.getByRole('button', { name: 'Save' }).count(), 0, 'a locked view offers no Save')
-    await shoot(locked, `${viewport.name}-team-locked`)
-    await locked.close()
+    const fixed = await open('scenario=residency-team&orglock=1')
+    await fixed.getByTestId('models-residency-fixed')
+      .getByText('The organisation has set Europe and United States for every team.', { exact: true })
+      .waitFor({ timeout: 60_000 })
+    assert.equal(await fixed.getByRole('radio').count(), 0, 'a fixed choice offers nothing to choose')
+    await shoot(fixed, `${viewport.name}-residency-team-fixed`)
+    await fixed.close()
 
-    // The agent picker, choices on.
+    // The agent picker: a person's own plan, then the levels by name.
     const picker = await open('scenario=picker')
-    const field = picker.getByRole('combobox')
-    assert.equal(await field.inputValue(), 'Standard')
-    await picker.getByText('Runs on GPT-5 mini · OpenAI').waitFor()
-    await shoot(picker, `${viewport.name}-picker-closed`)
+    const field = picker.getByTestId('picker').getByRole('combobox')
+    await field.waitFor({ timeout: 60_000 })
+    assert.equal(await field.inputValue(), 'Medium')
+    await picker.getByText('Runs on DeepSeek V4 Flash · DeepSeek', { exact: true }).waitFor()
     await field.click()
-    const options = picker.getByRole('listbox').getByRole('option')
-    const names = (await options.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim())
-    // A person's own plan leads, as the picker has ordered it since plans
-    // could fund shared agents; the choices follow, cheapest first.
-    assert.ok(names[0]?.startsWith('GPT-5 (ChatGPT Plus)'), 'a linked plan still lists, first')
-    assert.deepEqual(names.slice(1, 5), [
-      'Basic GPT-5 nano · OpenAI',
-      'Standard GPT-5 mini · OpenAI',
-      'Deep work Claude Sonnet 5 · Anthropic',
-      'Premium Claude Opus 5 · Anthropic',
-    ])
-    assert.ok(!names.some((name) => name.startsWith('Gemini') || name.startsWith('Kimi')), 'the catalogue is hidden')
+    const options = picker.getByRole('listbox')
+    await options.getByText('Your AI plans', { exact: true }).waitFor()
+    assert.deepEqual(
+      await options.getByRole('option').evaluateAll((rows) => rows.map((entry) => entry.firstElementChild.textContent.trim())),
+      ['GPT-5 (ChatGPT Plus)', 'Low', 'Medium', 'High', 'Extra high', 'Max'],
+      'a person\'s own plan leads, then the levels the team is offered, lowest first',
+    )
     await shoot(picker, `${viewport.name}-picker-open`)
-    await picker.getByRole('listbox').getByText('Premium', { exact: true }).click()
-    assert.equal(await field.inputValue(), 'Premium')
-    await picker.getByText('Runs on Claude Opus 5 · Anthropic').waitFor()
+    await options.getByText('High', { exact: true }).click()
+    assert.equal(await field.inputValue(), 'High')
+    await picker.getByText('Runs on DeepSeek V4 · DeepSeek', { exact: true }).waitFor()
     await picker.close()
-
-    const current = await open('scenario=picker&current=kimi')
-    const currentField = current.getByRole('combobox')
-    assert.equal(await currentField.inputValue(), 'Kimi K2 (kimi-k2)')
-    await currentField.click()
-    await current.getByRole('listbox').getByText('Current model', { exact: true }).waitFor()
-    await shoot(current, `${viewport.name}-picker-current-model`)
-    await current.close()
 
     // Where an agent's model is shown.
     const labels = await open('scenario=labels')
     const about = labels.getByTestId('about')
-    await about.getByText('Standard', { exact: true }).waitFor()
-    await about.getByText('Runs on GPT-5 mini · OpenAI').waitFor()
-    await about.getByText('Kimi K2', { exact: true }).waitFor()
-    await labels.getByTestId('drawer-chips').getByText('Premium', { exact: true }).waitFor()
-    await labels.getByTestId('drawer-chips').getByText('anthropic / claude-opus-5').waitFor()
+    await about.getByText('Medium', { exact: true }).waitFor({ timeout: 60_000 })
+    await about.getByText('Runs on DeepSeek V4 Flash · DeepSeek').waitFor()
+    await about.getByText('GPT-5 (ChatGPT Plus)', { exact: true }).waitFor()
+    await labels.getByTestId('drawer-chips').getByText('Max', { exact: true }).waitFor()
+    await labels.getByTestId('drawer-chips').getByText('Claude Opus 5.5 · Anthropic').waitFor()
     await shoot(labels, `${viewport.name}-labels`)
     await labels.close()
 
+    assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log(`Simple model choices proofs passed:\n${shots.join('\n')}`)
+  console.log(`Model levels proofs passed:\n${shots.join('\n')}`)
 } finally {
   await browser.close()
   await stopProcess(admin)

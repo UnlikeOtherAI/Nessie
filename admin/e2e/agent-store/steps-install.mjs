@@ -17,9 +17,9 @@ export const installSteps = async (context, viewport) => {
   await dialog.getByText('It starts with no history and can reach nothing you do not give it.', { exact: false }).waitFor()
   const form = dialog.getByTestId('install-listing-form')
 
-  // The listing's recommendation, resolved for this team's own choices.
+  // The listing's recommended level, as this team is offered it.
   const model = form.getByTestId('install-model').getByRole('combobox')
-  assert.equal(await model.inputValue(), 'Standard')
+  assert.equal(await model.inputValue(), 'Medium')
   assert.equal(await form.getByTestId('install-model-hint').innerText(), 'Published on GPT-5 mini.')
   assert.equal(await form.getByLabel('Name').inputValue(), 'Refund Desk')
   // Only what the listing has is offered, each with its true count.
@@ -62,8 +62,8 @@ export const installSteps = async (context, viewport) => {
   await form.getByLabel('Name').fill('Refunds')
   await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
   await model.click()
-  await page.getByRole('listbox').getByText('Deep work', { exact: true }).click()
-  assert.equal(await model.inputValue(), 'Deep work')
+  await page.getByRole('listbox').getByText('High', { exact: true }).click()
+  assert.equal(await model.inputValue(), 'High')
   await form.getByLabel('What it learned (6)').uncheck()
   await form.getByTestId('install-choose-tools').click()
   await form.getByTestId('install-tools').getByLabel('Web search').uncheck()
@@ -79,10 +79,8 @@ export const installSteps = async (context, viewport) => {
     body: {
       apps: [],
       include: { checklists: true, documents: true, learned: false, schedules: true },
-      model: 'claude-sonnet-5',
-      modelSubscriptionId: null,
+      modelTier: 'high',
       name: 'Refunds',
-      provider: 'anthropic',
       tools: ['kb_search', 'kb_page_read', 'todo_write'],
       visibility: 'private',
     },
