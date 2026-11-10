@@ -15,6 +15,7 @@ const docs = params.get('docs') ?? 'ready'
 const PARENT = '73000000-0000-4000-8000-000000000001'
 const CHANNEL = '73000000-0000-4000-8000-000000000002'
 const SUPPORT = '73000000-0000-4000-8000-000000000003'
+const SKILL_CATEGORY = '73000000-0000-4000-8000-000000000010'
 const now = '2026-11-09T09:30:00.000Z'
 
 const INSTRUCTIONS = [
@@ -74,6 +75,21 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           { failedAt: '2026-11-09T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000a' },
           { failedAt: '2026-11-08T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000b' },
         ] : [] }
+      case `${agentPath}/skills`:
+        return { canEdit: params.get('readonly') !== '1' && !builtIn, effective: [], mode: 'all_published', revision: 1,
+          selections: [], supported: true, unavailableSelections: [] }
+      case `${agentPath}/skills/catalogue`:
+        return [
+          { category: 'Writing', categoryId: SKILL_CATEGORY, classification: 'nessie_made', defaultLoadMode: 'available',
+            description: 'Plain, direct writing for messages and documents.', id: '73000000-0000-4000-8000-000000000011',
+            name: 'Unslop', releaseId: '73000000-0000-4000-8000-000000000012', slug: 'unslop', source: null },
+          { category: 'Writing', categoryId: SKILL_CATEGORY, classification: 'checked', defaultLoadMode: null,
+            description: 'How to answer a customer who is waiting for a delivery.',
+            id: '73000000-0000-4000-8000-000000000013', name: 'Delivery replies',
+            releaseId: '73000000-0000-4000-8000-000000000014', slug: 'delivery-replies', source: null },
+        ]
+      case `${agentPath}/skills/categories`:
+        return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
       case `${agentPath}/activity`: return { currentRun: null, recentToolCalls: [] }
       case `${agentPath}/children`: return []
       case `${agentPath}/specialists`:
