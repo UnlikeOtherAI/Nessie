@@ -1,3 +1,5 @@
+import { loadSentryTriageScope, sentryTriageMcpToolset, sentryTriageToolIds,
+  sentryTriageWithheldTools, SENTRY_TRIAGE_REFUSAL } from './sentry-triage-scope.js'
 import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
 import { stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
@@ -91,6 +93,13 @@ export const admitRunToolset = async (
           where: { id: context.run.delegationInvocationId }, select: { kind: true },
         }) : Promise.resolve(null),
   )
+  context.sentryTriageScope = (context.run.triggerId || context.run.triggerDeliveryId
+    || context.run.continuationOfRunId || payload.actorContext.actionContext.purpose === 'sentry:issue')
+    ? await loadSentryTriageScope(deps.prisma, {
+    runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+    channelId: context.channel.id, organizationId: context.channel.organizationId,
+    interactive: payload.interactive === true, actorContext: payload.actorContext,
+  }, deps.humanAuthorityAdmission) ?? undefined : undefined
   const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
   const mailboxTools = await resolveRunMailboxTools(deps.prisma, { context, payload,
     policy: agentRecord?.toolPolicy as Record<string, boolean> | null ?? null, enabledToolIds: allowedToolIds })
@@ -162,7 +171,8 @@ export const admitRunToolset = async (
       where: { agentId: context.agent.id, channelId: context.channel.id },
     })) > 0
   const projectDelegatedToolIds = withoutEndedWorkWrites(
-    resolveProjectDelegatedToolIds(projectDelegation, toolPolicy, ticketWorkRun),
+    context.sentryTriageScope ? sentryTriageToolIds(context.sentryTriageScope, toolPolicy)
+      : resolveProjectDelegatedToolIds(projectDelegation, toolPolicy, ticketWorkRun),
     ticketWork,
   )
 
@@ -197,6 +207,7 @@ export const admitRunToolset = async (
       withheldToolIds: new Set([...(emailReplyWithheld ? ['email_trigger_reply'] : []),
         ...emailReplyWithheldTools(context.emailTriggerReply),
         ...mailboxTools.withheldToolIds,
+        ...(context.sentryTriageScope ? sentryTriageWithheldTools() : []),
         ...(clientsService !== undefined ? clientsServiceWithheldToolIds(clientsService) : []),
         ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
@@ -256,11 +267,15 @@ export const admitRunToolset = async (
     : runForeignToolsets
   const [{ mcpToolset, executorToolset }, todoFacts, outcomeJobs] = await joinInOrder(
     foreignToolsets(payload.actorContext, {
-      mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {
+      mcp: async () => {
+        const tools = ticketWorkStanding ? withoutMcpTools() : await buildRunMcpToolset(deps, context, payload, {
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
-      }),
-      executor: async () => prepareRunExecutorToolset(deps, {
+        })
+        return context.sentryTriageScope ? sentryTriageMcpToolset(context.sentryTriageScope, tools) : tools
+      },
+      executor: async () => context.sentryTriageScope
+        ? confinedRunToolsets(SENTRY_TRIAGE_REFUSAL).executorToolset : prepareRunExecutorToolset(deps, {
         context, hostOutput, payload, steeringWaiting: input.steeringWaiting, ticketWork, toolPolicy,
       }),
     }),
@@ -279,7 +294,7 @@ export const admitRunToolset = async (
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
-  const executorReach = input.isHandoffTurn || context.emailTriggerReply || packageEditor
+  const executorReach = input.isHandoffTurn || context.emailTriggerReply || context.sentryTriageScope || packageEditor
     ? null : await loadExecutorReachFacts(deps.prisma, {
     agentId: context.agent.id,
     channelId: context.channel.id,
