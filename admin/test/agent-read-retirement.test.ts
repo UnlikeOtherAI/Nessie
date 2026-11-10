@@ -87,11 +87,13 @@ test('the record a refused part asks for again decides whether the agent is gone
   }
 })
 
-test('a refused agent record or model-options read never retires the list or the menu', async () => {
-  // Neither was a named part, so both fell through to every `['agents', ...]`
-  // query: opening a link to an agent that was gone blanked the sidebar.
+test('a refused agent record, model-options read or to-do card never retires the list or the menu', async () => {
+  // None was a named part, so each fell through to every `['agents', ...]`
+  // query: opening a link to an agent that was gone blanked the sidebar, and a
+  // conversation's card for a to-do that was gone would have done the same.
   const refused = [detailKey, agentKeys.modelOptions(agentId, 'admitted-generation'),
-    agentKeys.modelOptions(undefined, null, true)]
+    agentKeys.modelOptions(undefined, null, true),
+    agentTodoKeys.card('77777777-7777-4777-8777-777777777777'), agentTodoKeys.templateChoices([agentId, other])]
   for (const status of [403, 404]) for (const key of refused) {
     const h = harness()
     try {
