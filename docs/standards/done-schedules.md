@@ -90,6 +90,12 @@ tab and the dashboard designer's schedule list.
 - **The reads keep the list's gate.** All three sit behind `holderForRead`: an
   owner or admin for a shared agent, and on the Personal Assistant only the
   reader's own triggers in the selected team.
+- **A settled run re-reads the lists.** An agent changes its own schedules
+  from a run: it sets one up when asked, and a one-off that has just run is
+  done. `invalidateAgentSchedulesForRun` (`admin/src/facades/triggers/realtime.ts`)
+  re-reads the live triggers, their activity and the done page on the agent's
+  `run.updated`, so a schedule asked for in conversation is in that
+  conversation's Triggers tab when the agent says it is.
 - **The pager goes where the page's footer is.** `AgentScheduleTab` renders the
   panel in `PageBody` and `DoneSchedulesPager` in `PageFooter`. A panel inside a
   conversation has no page footer and closes its own list with the pager.

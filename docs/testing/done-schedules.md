@@ -26,6 +26,10 @@ real scheduler, which claims every due trigger in the database. With
 The API and admin legs run the rest of the existing log-and-history pagination
 gate in the same task ([log and history pagination](log-history-pagination.md)).
 
+The admin's ordinary unit run also holds `test/agent-schedule-realtime.test.ts`:
+a settled run of an agent re-reads its live triggers, their activity and its
+done page, and a run that is still going does not.
+
 ## Headless journey
 
 ```sh

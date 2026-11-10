@@ -15,6 +15,7 @@ import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
+import { invalidateAgentSchedulesForRun } from '../triggers/realtime'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -192,6 +193,7 @@ export const useAgentRealtime = (input: {
 
     if (message.event === 'run.updated') {
       void invalidateAgentTodosForRun(queryClient, message.data.agentId, message.data.status)
+      void invalidateAgentSchedulesForRun(queryClient, message.data.agentId, message.data.status)
       void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       invalidateAgentCaches(message.data.agentId)
