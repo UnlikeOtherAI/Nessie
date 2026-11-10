@@ -51,14 +51,6 @@ export const resolveLiveProfileRoute = async (
   if (providerRow && (!providerRow.enabled || providerRow.lifecycleStatus !== 'approved')) {
     throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'The profile provider is disabled.', 409)
   }
-  if (providerRow) {
-    const modelRow = await prisma.inferenceModel.findFirst({
-      where: { organizationId, providerId: providerRow.id, model },
-    })
-    if (modelRow && (!modelRow.enabled || modelRow.lifecycleStatus !== 'approved')) {
-      throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'The profile model is disabled.', 409)
-    }
-  }
   return { profileId: profile.id, revisionId: revision.id, provider, model,
     ...PinnedRoute.omit({ routeGraph: true }).parse(pinned) }
 }

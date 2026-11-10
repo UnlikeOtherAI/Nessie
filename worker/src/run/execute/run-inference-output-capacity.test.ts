@@ -70,7 +70,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   boundAgentIds: [], consumedSources: createConsumedSourceSink(),
   run: { id: runId, createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
-  const options = { budgetModelOverride: null, subscription: null,
+  const options = { subscription: null,
     thinkingRecorder: { appendReasoning: async () => {} } as unknown as ThinkingRecorder,
     utilityModel: { model: 'cheaper-utility', provider: 'openai' } }
   let listings = 0

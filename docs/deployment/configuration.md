@@ -67,8 +67,6 @@ production settings:
 | Cache-read token weight | `NESSIE_CACHE_READ_WEIGHT` | optional; fraction of the input-token price a cache-read token counts for against the run token budget when the org has no pricing rows for the model (default `0.25`). With pricing rows the weight is `cacheReadPerMillion / inputPerMillion` and this value is unused |
 | Run auto-continuations | `NESSIE_RUN_AUTO_CONTINUATIONS` | optional; how many times a non-interactive (trigger/schedule/workflow) run auto-continues from its checkpoint after a cap stop (default `2`) |
 | Delegate cap | `NESSIE_MAX_DELEGATES_PER_RUN` | optional; max `delegate` sub-agent calls per run (default `16`) |
-| Utility model | `NESSIE_UTILITY_MODEL` | optional; model id used for context compaction and utility work when it resolves through the run's own org provider (falls back to the run's model) |
-| Document research model | `NESSIE_DOCUMENT_RESEARCH_MODEL` | optional model id to pin for bounded document analysis; `NESSIE_DOCUMENT_RESEARCH_PROVIDER` disambiguates its Ledger service. Default: cheapest eligible pair by published token rates from the signed live catalogue, respecting org/team exclusions and hosting regions. Unknown prices refuse research. Personal/local inference keeps its own lane. |
 | Web Push public key | `NESSIE_WEBPUSH_PUBLIC_KEY` | optional; VAPID public key served to browsers. Enables browser web push when set with the two below. See [web-push.md](../web-push.md) |
 | Web Push private key | `NESSIE_WEBPUSH_PRIVATE_KEY` | optional; VAPID private key that signs push JWTs (secret) |
 | Web Push subject | `NESSIE_WEBPUSH_SUBJECT` | optional; VAPID subject, a `mailto:`/`https:` operator-contact URI. Generate the trio with `node scripts/generate-vapid-keys.mjs` |
