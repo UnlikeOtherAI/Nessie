@@ -11,6 +11,7 @@ import { createRecoveryFixture } from './fixtures.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 const before = process.env.CRM_RECOVERY_BEFORE === '1'
+const captureOnly = process.env.CRM_RECOVERY_CAPTURE_ONLY === '1'
 const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/crm-recovery'))
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
@@ -49,6 +50,11 @@ try {
     await page.goto(`${adminUrl}/comms/customers?view=people`)
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await take('people')
+    if (width === 390) {
+      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+      await take('people-actions')
+      await page.keyboard.press('Escape')
+    }
     await page.getByRole('link', { name: /Casey Morgan/ }).first().click()
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     await take('active-detail')
@@ -102,7 +108,7 @@ try {
     await page.goto(directory)
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await take('directory')
-    if (before) { await context.close(); continue }
+    if (before || captureOnly) { await context.close(); continue }
     await page.goto(person)
     await headerAction(page, 'Delete')
     await page.getByRole('dialog').waitFor()
