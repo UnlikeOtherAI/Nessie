@@ -7,8 +7,8 @@ import { Notice } from '../../../primitives/Notice'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { formatMoment } from '../newsletter/newsletter-format'
 import { providerName } from '../provider-names'
-import { OutboxBrief } from './OutboxBrief'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
+import { OutboxReasoning } from './OutboxReasoning'
 import { OutboxScheduleDialog } from './OutboxScheduleDialog'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
 import { outboxConversationPath, outboxSuggestedTime, type OutboxItem, type OutboxMessage } from './outbox-model'
@@ -30,24 +30,22 @@ export type OutboxReaderActions = {
 
 /**
  * One prepared message, read the way the Inbox reads a conversation: who it
- * is to and how it goes in the header; then why — the agent's reason, what it
- * found and the evidence — above the words that will be sent; then the
- * answers, with Send last and strongest so a reviewer working down a list
+ * is to and how it goes in the header; then the message itself, addressed;
+ * then why — the agent's reason, what it found and the evidence, each folding
+ * on its own; then the answers, with Send last and strongest so a reviewer working down a list
  * presses the same place every time. A scheduled message says when it goes
  * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, briefOpen, busy = false, item, justSent, now, onToggleBrief, othersWaiting, problem,
+  actions, busy = false, item, justSent, now, othersWaiting, problem,
 }: {
   actions: OutboxReaderActions
-  briefOpen: boolean
   /** An answer is on its way; the buttons wait for it. */
   busy?: boolean
   item: OutboxItem
   /** The person the previous message just went to, said once on the next one. */
   justSent?: string
   now: number
-  onToggleBrief: () => void
   othersWaiting: number
   /** Why the last answer was refused. */
   problem?: string
@@ -138,8 +136,8 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxBrief item={item} onToggle={onToggleBrief} open={briefOpen} />
         <OutboxMessageEditor editable={waiting && !busy} item={item} onChange={actions.onChange} />
+        <OutboxReasoning item={item} />
       </div>
       {waiting || item.status === 'scheduled' ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">

@@ -35,6 +35,11 @@ export const AgentAutomationsPage = () => {
       <h2 id="from-a-conversation">{copy.chat.title}</h2>
       <RichItems items={copy.chat.items} />
 
+      <h2 id="sentry">{copy.sentry.title}</h2>
+      <RichSteps items={copy.sentry.steps} />
+      <p>{copy.sentry.limits}</p>
+      <p>{copy.sentry.recovery}</p>
+
       <h2 id="manage">{copy.manage.title}</h2>
       <RichItems items={copy.manage.items} />
 

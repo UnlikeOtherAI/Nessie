@@ -8,6 +8,7 @@ it does not add a production entry point. See [the dialog contract](../standards
 
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
+- Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
@@ -100,6 +101,10 @@ native build is needed for this machine-only adapter.
 readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
+The bounded `node admin/e2e/local-ollama-agents/run-strata-picker.mjs` gate
+executes base/final API label mappings and verifies search, selection and exact
+prepare/Save payloads through the shared picker on desktop and phone; its source
+archive and external evidence-directory inputs are documented in that guide.
 
 ## Sidebar rows
 
@@ -163,62 +168,9 @@ the Linux `flock` cases, so it cannot establish the complete gate. See
 [credential-authority cutover](../deployment/server-codex-retirement.md).
 ## Admin form validation
 
-For shared field errors and invitation validation, run `node
-admin/e2e/member-management/validation.mjs` against this worktree's admin dev
-server with `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`. The headless journey covers
-empty and malformed email in team and organisation invitations at desktop and
-phone widths; it saves screenshots under `e2e/screenshots/form-validation/`.
-Pass `--before` against the pre-validation revision to assert native validity
-without expecting the inline error. The current-team People baseline is
-`075bae7455`; its fixture has no organisation team picker.
-Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
-the error copy. See [the design system](../standards/design-system.md).
+Shared field errors, invitations and Comms validation follow
+[admin form validation](focused-gates/admin-form-validation.md).
 
-The Comms mailbox validation journey uses the real connection dialog and its
-mocked API at 1280px and 390px. Run
-`pnpm --filter @nessie/admin test:e2e:comms-validation`; set
-`FORM_VALIDATION_MODE=before` against the pre-change revision and `after` on
-the changed revision to capture matching empty address, password, and server
-states. Set `FORM_VALIDATION_SHOTS_DIR` to keep each capture set outside the
-checkout. The old address step disables Continue while empty, so its Before
-capture shows the untouched form; the password and server Before captures
-show the empty submit attempt. The updated address step captures the inline
-error after submit. For the other actual Comms forms, run
-`pnpm --filter @nessie/admin test:e2e:comms` with `COMMS_SHOTS_DIR` set to a
-directory outside the checkout, `pnpm --filter @nessie/admin test:e2e:finance-cards`
-for the Xero own-app connection, `pnpm --filter @nessie/admin test:e2e:crm-records`
-and `pnpm --filter @nessie/admin test:e2e:crm-profiles` for CRM field and object
-definitions, `pnpm --filter @nessie/admin test:e2e:comms-import` for the sheet
-and list flows, `pnpm --filter @nessie/admin test:e2e:newsletter-signup` for
-consent, and `pnpm --filter @nessie/admin test:e2e:clients-sms` for first SMS
-and email messages. These existing journeys now capture the empty submit states
-at 1280px and 390px where their fixture already exercises both widths. Set
-`FORM_VALIDATION_EXPECT_INLINE=0` on the base revision to capture the matching
-pre-change state without assertions that require the inline errors; set it to
-`1` or omit it on the changed revision. Each suite has its own `*_SHOTS_DIR`
-environment variable, and screenshots should stay outside the checkout. These
-suites are local only and never run in CI.
-
-`pnpm --filter @nessie/admin test:e2e:crm-definition-validation` checks the
-DeepCRM record type required fields and nested JSON property key/label errors
-at 1280px and 390px. It asserts invalid attempts make no fixture writes. Set
-`FORM_VALIDATION_EXPECT_INLINE=0` on the 30f9 baseline to capture the native
-browser validation state; the final runner asserts inline error and ARIA state.
-
-Residual Comms submit validation is covered by the same paired desktop/phone
-journeys: `test:e2e:connected-mail` checks an empty recipient before sending,
-`test:e2e:crm-profiles` checks a malformed URL in a typed CRM field,
-`test:e2e:clients-sms` checks an empty and zero prepaid amount,
-`test:e2e:newsletter` checks empty campaign, duplicate and template names,
-`test:e2e:newsletter-signup` checks empty signup-form and challenge settings,
-`test:e2e:contact-forms` checks an empty contact-form name, and
-`test:e2e:index-consistency` checks the empty feedback title and details.
-Each journey uses `FORM_VALIDATION_EXPECT_INLINE=0` on the base revision and
-the default inline assertions on the changed revision; its suite-specific
-`*_SHOTS_DIR` variable keeps paired screenshots outside the checkout. The
-signature details form has no required fields or native constraints, and the
-import mapping form uses custom mapping status with plain controls, so neither
-has an empty-submit screenshot state to add. These are local-only journeys.
 ## People invitations
 
 Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
@@ -438,6 +390,8 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
 - The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
+
+- How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
@@ -922,6 +876,14 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+The Relationships selector uses `test:crm-recovery` on `@nessie/admin` for
+catalog identity, self and polymorphic choices. Run
+`pnpm --filter @nessie/admin test:e2e:crm-relationships` locally and headless for
+the real Clients → Businesses → Relationships entry, typed selection, exact
+mutation/readback, keyboard, cancellation, CRM confirmation, denial and phone
+geometry. Its provider boundary is the existing CRM fixture, not a live
+provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
+
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
@@ -973,3 +935,16 @@ source navigation. See [dashboard link verification](dashboard-designer-e2e.md#t
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
+
+Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
+and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
+--filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
+[organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
+
+
+### UI copy
+
+Run `node scripts/report-raw-ui-strings.mjs --check` and
+`node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
+The CLI regression checks rejected raw copy and accepted translation keys through
+the real entry point, including Windows paths. Both checks are part of root lint.

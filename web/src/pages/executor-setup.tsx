@@ -14,6 +14,7 @@ const tags: Record<string, (children: ReactNode) => ReactNode> = {
   daemonCommand: literal('nessie-executor daemon --executor <executor-id>'),
   executors: (children) => <LocalLink to="/docs/executors">{children}</LocalLink>,
   linuxLog: literal('journalctl --user -u nessie-executor@<executor-id>'),
+  localModels: (children) => <LocalLink to="/docs/local-models">{children}</LocalLink>,
   macLog: literal('~/Library/Logs/NessieExecutor/<executor-id>.log'),
   stateDir: literal('~/.local/state/nessie-executor/'),
   wingetUpgrade: literal('winget upgrade --exact --id UnlikeOtherAI.NessieExecutor'),

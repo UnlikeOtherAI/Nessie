@@ -96,6 +96,7 @@
     "test:site-agent-tool-scopes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:site-agent-language": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:site-agents": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:ui:page-assistants": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:your-guy": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -555,6 +556,9 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:local-inference-enrollment": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:context-integration": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -755,6 +759,15 @@
       "env": ["TOOL_GROUP_EVAL_BASE_URL", "TOOL_GROUP_EVAL_API_KEY"]
     },
     "eval:tool-group-matrix": {
+      "dependsOn": ["^build"], "cache": false, "outputs": []
+    },
+    "eval:agent-communication": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["AGENT_COMMUNICATION_MODEL_URL", "AGENT_COMMUNICATION_MODEL", "AGENT_COMMUNICATION_API_KEY",
+        "AGENT_COMMUNICATION_PROVIDER", "AGENT_COMMUNICATION_JUDGE_MODEL_URL", "AGENT_COMMUNICATION_JUDGE_MODEL",
+        "AGENT_COMMUNICATION_JUDGE_API_KEY", "AGENT_COMMUNICATION_JUDGE_PROVIDER"]
+    },
+    "eval:agent-communication:self-check": {
       "dependsOn": ["^build"], "cache": false, "outputs": []
     },
     "test:generic-workers": {
@@ -1075,6 +1088,10 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:sentry-webhooks": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "dev": {
       "cache": false,

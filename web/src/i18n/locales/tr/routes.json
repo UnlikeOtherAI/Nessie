@@ -5,6 +5,7 @@
   "customer-channels": "musteri-kanallari",
   "newsletters": "bultenler-ve-formlar",
   "outreach": "toplu-iletisim",
+  "sales-agent": "satis-ajani",
   "employees": "calisanlar",
   "browsers": "tarayicilar",
   "shared-documents": "paylasilan-belgeler",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executorlar",
   "executor-setup": "executor-kurulumu",
+  "local-models": "yerel-modeller",
   "eu": "ab",
   "contact": "iletisim",
   "terms": "kullanim-kosullari",
   "privacy": "gizlilik",
-  "development": "development"
+  "development": "development",
+  "local-ai": "kendi-yapay-zekaniz"
 }

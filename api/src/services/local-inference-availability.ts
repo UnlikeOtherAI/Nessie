@@ -64,7 +64,7 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   const host = await prisma.localInferenceHost.findFirst({ where: { id: binding.hostId,
     organizationId: input.organizationId, ...(personal ? { role: 'chatgpt', personalTeamId: input.selectedTeamId,
       custodianUserId: ownerUserId! } : { role: { in: ['local_weights', 'local_cli'] } }) },
-    select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
+    select: { id: true, role: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
       inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true,
       cliEngine: true, cliWithdrawnAt: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
@@ -147,7 +147,8 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   }
   // One generation at a time on most computers: a full one is still online,
   // and a message sent now waits its turn.
-  if (host.inferenceResourceId) {
+  // Physical contention may belong to another organisation: disclose no busy telemetry.
+  if (host.inferenceResourceId && host.role !== 'local_weights') {
     const resource = await prisma.localInferenceResource.findUnique({ where: { id: host.inferenceResourceId },
       select: { capacity: true } })
     const occupied = resource ? await prisma.inferenceResourceAdmission.count({ where: {

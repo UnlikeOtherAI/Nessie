@@ -69,7 +69,9 @@
     ],
     "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Settings",
-    "figureCaption": "An agent’s page. Each tab is one part of its setup."
+    "figureCaption": "An agent’s page. Each tab is one part of its setup.",
+    "assistantTitle": "Get help changing an agent",
+    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. The highlighted <strong>Design Assistant</strong> opens first. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. Closing and reopening the panel returns to Design Assistant and keeps your conversation and unfinished message. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
   },
   "instructions": {
     "title": "Tell it what to do",
@@ -118,8 +120,9 @@
     "notes": [
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how hard it thinks. When they change it, your agent uses the new model from its next run.",
       "The models behind the levels also depend on where your organisation lets its models run; see <residency>Where your organisation’s models run</residency>.",
-      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <computers>Nessie Computer</computers>.",
-      "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run."
+      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
+      "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run.",
+      "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
     ],
     "residency": {
       "title": "Where your organisation’s models run",

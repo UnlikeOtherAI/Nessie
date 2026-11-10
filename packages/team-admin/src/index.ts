@@ -8,6 +8,7 @@
  * functions live here and `api/src/services/*` re-exports them.
  */
 export * from './access-checks.js'
+export * from './sentry-webhook-recovery.js'
 export * from './ticket-actor-display.js'
 export * from './agent-avatar-generation.js'
 export * from './agent-avatar-style.js'
@@ -154,6 +155,7 @@ export * from './board-source-search.js'
 export * from './project-task-search.js'
 export * from './project-task-hybrid-search.js'
 export * from './project-tasks.js'
+export * from './sentry-webhook-payload.js'
 export * from './project-task-iteration.js'
 export * from './task-hierarchy.js'
 export * from './task-hierarchy-reads.js'

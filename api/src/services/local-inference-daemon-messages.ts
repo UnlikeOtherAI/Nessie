@@ -74,9 +74,11 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
   authorization: LocalInferenceDaemonAuthorization
   heartbeat: { inventory: ObservedLocalModel[]; paused: boolean }
   sequence: number
+  stillAuthorized?: (tx: Prisma.TransactionClient) => Promise<boolean>
 }): Promise<'recorded' | 'fenced' | 'replay'> => prisma.$transaction(async (tx) => {
   const host = input.authorization.host
-  if (!await executorLocalInferenceDaemonStillAuthorized(tx, input.authorization)) return 'fenced'
+  if (!await executorLocalInferenceDaemonStillAuthorized(tx, input.authorization)
+    || input.stillAuthorized && !await input.stillAuthorized(tx)) return 'fenced'
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:heartbeat`}::text, 0))
   `

@@ -30,12 +30,15 @@ import {
 } from './internal-event-form'
 import { emailStateFromTrigger, getDefaultEmailTriggerState, type EmailTriggerFormState } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
+import { buildWebhookSubmitPayload, getDefaultWebhookState, webhookStateFromConfig, type WebhookFormState }
+  from './webhook-trigger-form'
 import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
 
 export type TriggerFormState = {
+  webhook?: WebhookFormState
   description: string
   enabled: boolean
   eventFilter: string
@@ -70,6 +73,7 @@ export type TriggerFormState = {
 }
 
 export type SubmitPayload = {
+  webhookSigningSecret?: string
   config?: Record<string, unknown>
   description?: string
   enabled: boolean
@@ -210,6 +214,7 @@ export const getDefaultCreateState = (
     document: getDefaultDocumentState(prefill?.triggerType === 'document_changed' ? prefill.document : undefined),
     internalEvent: getDefaultInternalEventState(),
     email: getDefaultEmailTriggerState(),
+    webhook: getDefaultWebhookState(),
     scheduleMode: 'once',
     nextRunAt: '',
     rollingStatus: false,
@@ -262,6 +267,7 @@ export const getEditState = (
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
     email: emailStateFromTrigger(trigger) ?? undefined,
+    webhook: webhookStateFromConfig(config),
   }
 }
 
@@ -297,6 +303,7 @@ const buildBaseSubmitPayload = (
   form: TriggerFormState,
   mode: 'create' | 'edit',
   trigger?: AgentTriggerRecord,
+  webhookSigningSecret?: string,
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
@@ -408,15 +415,7 @@ const buildBaseSubmitPayload = (
     }
   }
 
-  if (form.triggerType === 'webhook') {
-    return {
-      payload: {
-        name,
-        description: description || undefined,
-        enabled: form.enabled,
-      },
-    }
-  }
+  if (form.triggerType === 'webhook') return buildWebhookSubmitPayload(form, mode, trigger, webhookSigningSecret)
 
   if (form.triggerType === 'ticket_changed') {
     const built = buildTicketConfig(form.ticket ?? getDefaultTicketState())
@@ -473,9 +472,9 @@ const buildBaseSubmitPayload = (
 }
 
 export const buildSubmitPayload = (
-  form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord,
+  form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord, webhookSigningSecret?: string,
 ): BuildSubmitResult => {
-  const result = buildBaseSubmitPayload(form, mode, trigger)
+  const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret)
   return mode === 'edit' && trigger && 'payload' in result
     ? { payload: preserveUneditedTriggerTiming(result.payload, form, trigger) } : result
 }

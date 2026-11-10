@@ -236,6 +236,7 @@ export type DispatchTriggerResult =
         | TriggerFireSkipReason
         | 'skipped_overlap'
         | 'webhook_secret_mismatch'
+        | 'sentry_webhook_not_fireable'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'
         | 'internal_event_trigger_not_fireable'

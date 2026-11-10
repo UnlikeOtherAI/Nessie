@@ -97,7 +97,7 @@ dbTest('only the team switch on the owner\'s own computer shares a team agent\'s
   assert.equal(await allows(), false, 'a removed computer shares nothing')
 })
 
-dbTest('a teammate sees where a shared local model runs, when it is not shared, and when it is busy', async t => {
+dbTest('a teammate sees local model sharing without physical contention from another organisation', async t => {
   const f = await seed(t)
   const read = (callerUserId: string, selectedTeamId = f.a.team.id) => projectAgentLocalInferenceAvailability(
     f.prisma, { agentId: f.agent.id, organizationId: f.organizationId, callerUserId, selectedTeamId })
@@ -119,7 +119,8 @@ dbTest('a teammate sees where a shared local model runs, when it is not shared, 
   await f.prisma.inferenceResourceAdmission.create({ data: { resourceId: f.resource.id,
     reservationKey: randomUUID(), state: 'running' } })
   const busy = await read(f.teammateId)
-  assert.deepEqual([busy.availability, busy.reason], ['online', 'busy'])
+  assert.deepEqual([busy.availability, busy.reason], ['online', 'ready'],
+    'physical contention never exposes work belonging to another organisation')
 
   const app = Fastify()
   registerLocalInferenceRoutes(app, { prisma: f.prisma, config: { mode: 'local' },

@@ -120,8 +120,8 @@ export const resumeAppConnectionRecovery = async (
         agentId: trigger.agentId, channelId: trigger.targetChannelId,
       })
       if (!binding || !policy.allowed) refuse('You can no longer run one of these routines.')
-      const repaired = await reauthorizeAgentTrigger(client, {
-        actorContext: actor, isOrganizationAdmin: isAdminActor(actor),
+      const repaired = await reauthorizeAgentTrigger(prisma, {
+        transaction: tx, actorContext: actor, isOrganizationAdmin: isAdminActor(actor),
         triggerId: trigger.id, expectedHealthRevision: dependency.pausedHealthRevision! })
       if (repaired.kind === 'error') refuse(repaired.message)
       const config = isJsonRecord(trigger.config) ? trigger.config : {}

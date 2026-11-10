@@ -1,0 +1,92 @@
+{
+  "manifest": {
+    "blocks": [
+      {
+        "kind": "instructions",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Mira.\n\n- You have access to tools. Use them when needed to answer the request accurately.\n- When you finish, report what you did, what you verified and anything unconfirmed.\n- Match the register of the message you are replying to. Short casual question → short casual answer.\n\nAGENTS.md:\n# Mira\n\nYou are the operations assistant for Fernhill Studio."
+          }
+        ]
+      },
+      {
+        "kind": "exchange",
+        "messages": [
+          {
+            "role": "user",
+            "content": "[#c2d4e6] morning! can you keep an eye on supplier invoices for me this month?"
+          },
+          {
+            "role": "assistant",
+            "content": "Will do. I'll check them whenever you ask."
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "messages": [
+          {
+            "role": "user",
+            "content": "[#9a1f3b] which supplier invoices are still unpaid?"
+          }
+        ]
+      },
+      {
+        "kind": "exchange",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": null,
+            "toolCalls": [
+              {
+                "toolCallId": "call_a1",
+                "toolName": "web_fetch",
+                "arguments": {
+                  "url": "https://books.fernhill.example/api/invoices?status=unpaid"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "toolCallId": "call_a1",
+            "content": "[{\"id\": \"inv-41\", \"number\": \"INV-2026-041\", \"supplier\": \"Inkline Paper Co.\", \"amount\": 312.4, \"currency\": \"EUR\", \"dueDate\": \"2026-11-03\", \"status\": \"unpaid\"}, {\"id\": \"inv-42\", \"number\": \"INV-2026-042\", \"supplier\": \"Ostrow Print\", \"amount\": 1890.0, \"currency\": \"EUR\", \"dueDate\": \"2026-11-12\", \"status\": \"unpaid\"}, {\"id\": \"inv-39\", \"number\": \"INV-2026-039\", \"supplier\": \"Halden Couriers\", \"amount\": 64.0, \"currency\": \"EUR\", \"dueDate\": \"2026-10-28\", \"status\": \"unpaid\"}]\n[Retained evidence: 3f1a6c2e-8b4d-4e7a-9c15-2d6b8e0f4a71]"
+          }
+        ]
+      },
+      {
+        "kind": "amendment",
+        "messages": [
+          {
+            "role": "user",
+            "content": "[in #9a1f3b] only the ones due this week please"
+          }
+        ]
+      },
+      {
+        "kind": "exchange",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": "Narrowing to this week.",
+            "toolCalls": [
+              {
+                "toolCallId": "call_a2",
+                "toolName": "web_fetch",
+                "arguments": {
+                  "url": "https://books.fernhill.example/api/invoices?status=unpaid&due_from=2026-11-09&due_to=2026-11-15"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "toolCallId": "call_a2",
+            "content": "[{\"id\": \"inv-42\", \"number\": \"INV-2026-042\", \"supplier\": \"Ostrow Print\", \"amount\": 1890.0, \"currency\": \"EUR\", \"dueDate\": \"2026-11-12\", \"status\": \"unpaid\"}]\n[Retained evidence: 7c9e2b4d-1a3f-4d6e-8b20-5f7a9c1e3d82]"
+          }
+        ]
+      }
+    ]
+  }
+}

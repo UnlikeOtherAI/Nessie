@@ -18,7 +18,7 @@ import { createSiteAgentRailStore } from './site-agent-rail-store'
 import { useTeamContentContext } from './useTeamContentContext'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
-const MODES = ['help', 'chat'] as const
+const MODES = ['help', 'chat', 'page'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
@@ -34,8 +34,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
-  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('help')
-  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'help')
+  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('page')
+  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'page')
   const mode = namedMode === null ? rememberedMode : routeMode
   useEffect(() => {
     if (namedMode === null && rememberedMode === 'chat') selectMode('chat')

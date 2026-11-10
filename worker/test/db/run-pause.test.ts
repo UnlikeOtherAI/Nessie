@@ -30,7 +30,8 @@ const PAUSED_WORK = `Opening the quarter.\n${CHECKPOINT_NOTE}`
 const originalTurn = async (prisma: PrismaClient, runId: string): Promise<string> => {
   const { triggerMessageId } = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   assert(triggerMessageId)
-  return withThreadLabel(threadLabelOf({ id: triggerMessageId, rootMessageId: null }), ORIGINAL)
+  return withThreadLabel(threadLabelOf(await prisma.message.findUniqueOrThrow({
+    where: { id: triggerMessageId }, select: { id: true, rootMessageId: true, createdAt: true } })), ORIGINAL)
 }
 const pausedView = async (prisma: PrismaClient, runId: string) => {
   const view = await readContextView(prisma, runId)
