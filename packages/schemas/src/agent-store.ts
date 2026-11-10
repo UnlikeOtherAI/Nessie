@@ -387,6 +387,12 @@ export const AgentInstallPlanSchema = z.object({
     model: NonEmptyStringSchema,
   }).nullable(),
   modelHint: AgentListingModelHintSchema.nullable(),
+  /**
+   * The tier the listing recommends, for the dialog to start on: the one it
+   * was published on. Null or absent when it was published on a person's own
+   * model or before tiers.
+   */
+  modelTier: AgentModelTierSchema.nullable().optional(),
   counts: AgentListingCountsSchema,
   tools: z.array(AgentInstallToolSchema),
   apps: z.array(AgentListingAppNeedSchema),

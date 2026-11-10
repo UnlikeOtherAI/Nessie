@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import type { CatalogueRow } from './models-home-model'
-import { modelCreditFigure } from '../../../../facades/inference-models/price-format'
+import { modelCreditFigure } from '../../../facades/inference-models/price-format'
+import type { CatalogueModel } from './tier-plan-catalogue'
 
-export const ModelPriceSummary = ({ row }: { row: CatalogueRow }) => {
+/** What the price lines read off a model: its name, its provider and the rates UOA quoted for it. */
+type PricedModel = Pick<CatalogueModel, 'displayName' | 'pricing' | 'pricingState' | 'provider'>
+
+export const ModelPriceSummary = ({ row }: { row: PricedModel }) => {
   const { t, i18n } = useTranslation('aiModels')
   const price = row.pricing
   const figure = (value: string | null) => value === null ? '—' : modelCreditFigure(value, i18n.language)
@@ -15,7 +18,7 @@ export const ModelPriceSummary = ({ row }: { row: CatalogueRow }) => {
 }
 
 /** UOA-authored rates; formatting changes neither the unit nor the amount. */
-export const ModelPriceDetails = ({ row }: { row: CatalogueRow }) => {
+export const ModelPriceDetails = ({ row }: { row: PricedModel }) => {
   const { t, i18n } = useTranslation('aiModels')
   const price = row.pricing
   const timed = price?.dimensions.some((item) => item.time_band !== null)

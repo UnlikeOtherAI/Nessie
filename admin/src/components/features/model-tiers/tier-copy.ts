@@ -1,17 +1,21 @@
-import type { ModelTier } from '../../../facades/inference-models/model-tiers'
+import type { AgentModelTier, ModelResidency } from '../../../facades/inference-models/tiers'
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string
 
-type ModelPair = { model: string; provider: string }
+/**
+ * The words for a tier and a residency, in one place. Every key is in the
+ * `modelTiers` namespace, so `t` is that namespace's wherever these are used.
+ */
 
-/** The name people see: the administrator's own, else the level's default. */
-export const tierName = (tier: Pick<ModelTier, 'label' | 'level'>, t: Translate): string =>
-  tier.label ?? t(`levels.${tier.level}.name`)
+/** A tier's name: Low, Medium, High, Extra high, Max, Ultra. */
+export const modelTierName = (tier: AgentModelTier, t: Translate): string => t(`tiers.${tier}.name`)
 
-/** A level's one-line explanation; administrators rename a level, never this. */
-export const tierDescription = (level: number, t: Translate): string =>
-  t(`levels.${level}.description`)
+/** What a tier is for, in one line. */
+export const modelTierDescription = (tier: AgentModelTier, t: Translate): string => t(`tiers.${tier}.description`)
 
-/** The choice a pair is offered as, or null when it is not one of them. */
-export const findTier = (tiers: readonly ModelTier[], pair: ModelPair): ModelTier | null =>
-  tiers.find((tier) => tier.provider === pair.provider && tier.model === pair.model) ?? null
+/** A residency's name: Europe only, Europe and United States, Anywhere. */
+export const residencyName = (residency: ModelResidency, t: Translate): string => t(`residency.${residency}.name`)
+
+/** Where a residency's models run, in one line. */
+export const residencyDescription = (residency: ModelResidency, t: Translate): string =>
+  t(`residency.${residency}.description`)

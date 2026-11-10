@@ -4,8 +4,6 @@ import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../../overlays/Popover'
 import type { AgentModelOption } from '../../../../lib/api-client'
-import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
-import type { OfferedModelProfile } from '../../../../facades/inference-profiles/hooks'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { modelOptionKey, readTypedQuery } from './model-options'
 import {
@@ -30,25 +28,13 @@ type ModelComboboxProps = {
   onLinkSubscription?: () => void
   options: AgentModelOption[]
   placeholder: string
-  /**
-   * The organisation's offered purpose profiles. Each is listed by name in its
-   * own section when its model is among `options`; null or omitted lists none.
-   */
-  profiles?: readonly OfferedModelProfile[] | null
-  /**
-   * The organisation's simple choices, when they are on: the list then offers
-   * these by name instead of the model catalogue. Null or omitted lists every
-   * model.
-   */
-  tiers?: readonly ModelTier[] | null
   value: AgentModelOption | null
 }
 
 /**
  * The heading a row starts, if any. A section is one spending lane; the
- * Ledger heading only earns its place under another section — on its own the
- * catalogue is the whole list — and the choices, first by construction, need
- * none.
+ * organisation's heading only earns its place under another section — on
+ * its own, the tiers (or the operator's catalogue) are the whole list.
  */
 const sectionLabelFor = (
   row: PickerRow,
@@ -57,13 +43,10 @@ const sectionLabelFor = (
   tiersT: (key: string) => string,
 ): string | null => {
   if (previous?.lane === row.lane) return null
-  // Profiles are named for kinds of work, so they always say what they are.
-  if (row.lane === 'profile') return t('designer.modelSources.profiles')
   if (row.lane === 'local') return t('designer.modelSources.computers')
   if (row.lane === 'subscription') return t('designer.modelSources.subscriptions')
   if (row.lane === 'current') return tiersT('picker.currentModel')
-  if (row.lane === 'tier' && previous !== undefined) return t('designer.modelSources.ledger')
-  if (row.lane === 'ledger' && previous !== undefined) return t('designer.modelSources.ledger')
+  if (previous !== undefined) return t('designer.modelSources.ledger')
   return null
 }
 
@@ -71,9 +54,9 @@ const sectionLabelFor = (
  * A type-to-filter model picker. The person's own subscriptions lead the list
  * ({@link pickerRows}); inside each source the catalogue arrives already
  * ordered (provider, then newest version first), so grouping only has to walk
- * it and start a new section whenever the provider changes. With simple
- * choices on, those lead instead, each named for what it is to a person and
- * carrying the model it runs on in small type underneath.
+ * it and start a new section whenever the provider changes. The
+ * organisation's tiers are rows named Low to Ultra, each carrying the model it
+ * runs on in small type underneath.
  */
 export const ModelCombobox = ({
   disabled,
@@ -86,8 +69,6 @@ export const ModelCombobox = ({
   onSelect,
   options,
   placeholder,
-  profiles = null,
-  tiers = null,
   value,
 }: ModelComboboxProps) => {
   const { t } = useTranslation('agents')
@@ -102,13 +83,9 @@ export const ModelCombobox = ({
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const ordered = useMemo(() => pickerRows(options, tiers, value, profiles), [options, profiles, tiers, value])
-  const filtered = useMemo(
-    () => filterPickerRows(ordered, query ?? '', tiersT),
-    [ordered, query, tiersT],
-  )
-  const valueLabel = value ? pickerValueLabel(value, tiers, tiersT, profiles) : ''
-  const noChoices = tiers !== null && !ordered.some((row) => row.lane === 'tier')
+  const ordered = useMemo(() => pickerRows(options), [options])
+  const filtered = useMemo(() => filterPickerRows(ordered, query ?? ''), [ordered, query])
+  const valueLabel = value ? pickerValueLabel(value) : ''
 
   useEffect(() => {
     if (!open) return
@@ -234,13 +211,7 @@ export const ModelCombobox = ({
             panel keeps both: a list that stops at 18rem, and Popover's clamp
             for the times there is less room than that. */}
         <div className="max-h-72 overflow-y-auto overflow-x-hidden" ref={listRef}>
-          {/* Choices that are on but offer nothing — every one switched off
-              or withdrawn — are said, never silently swapped for the whole
-              catalogue the organisation chose to hide. */}
-          {noChoices ? (
-            <div className="px-3 py-2 text-xs text-[color:var(--tx3)]">{tiersT('picker.noneAvailable')}</div>
-          ) : null}
-          {filtered.length === 0 && !(noChoices && ordered.length === 0) ? (
+          {filtered.length === 0 ? (
             <div className="px-3 py-2 text-xs text-[color:var(--tx3)]">{emptyLabel}</div>
           ) : null}
           {onLinkSubscription
@@ -276,16 +247,16 @@ export const ModelCombobox = ({
             const sectionLabel = sectionLabelFor(row, previous, t, tiersT)
             // A section's heading also restarts the provider grouping, so two
             // providers that share a display name across the boundary still
-            // get one heading each. A choice names its provider in its own
-            // small line instead: five choices under five provider headings
-            // would bring back the catalogue simple mode exists to hide.
-            const startsProvider = row.lane !== 'tier' && row.lane !== 'current' && row.lane !== 'profile' && (
+            // get one heading each. A tier names what it runs on in its own
+            // small line instead: six tiers under provider headings would
+            // bring back the catalogue the tiers exist to hide.
+            const startsProvider = row.lane !== 'tier' && row.lane !== 'current' && (
               previous === undefined
               || previous.lane !== row.lane
               || previous.option.providerDisplayName !== option.providerDisplayName
             )
             return (
-              <div key={`${row.lane} ${row.profile?.id ?? modelOptionKey(option)}`}>
+              <div key={`${row.lane} ${modelOptionKey(option)}`}>
                 {sectionLabel ? (
                   <div
                     className={[
@@ -327,12 +298,12 @@ export const ModelCombobox = ({
                       className={[
                         'min-w-0 flex-1 truncate text-sm',
                         option === value ? 'text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
-                        row.tier || row.profile ? 'font-medium' : '',
+                        row.tier ? 'font-medium' : '',
                       ].join(' ')}
                     >
-                      {pickerRowTitle(row, tiersT)}
+                      {pickerRowTitle(row)}
                     </div>
-                    {row.tier ? <CostMeter level={row.tier.level} /> : null}
+                    {row.tier ? <CostMeter tier={row.tier} /> : null}
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
                     {pickerRowDetail(row)}

@@ -221,7 +221,6 @@
         "toolRegistry": "Tool registry",
         "accessRules": "Access rules",
         "modelPricing": "Model pricing",
-        "modelLevels": "Default model levels",
         "telemetry": "Telemetry",
         "announcements": "Announcements",
         "systemHealth": "System health",
@@ -238,7 +237,9 @@
         "skills": "Skills",
         "toolFeedback": "System tool feedback",
         "danger": "Danger",
-        "superUsers": "Super users"
+        "superUsers": "Super users",
+        "superModels": "Models and levels",
+        "modelProfiles": "Model profiles"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

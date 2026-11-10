@@ -5,7 +5,7 @@ import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill } from '../../../primitives/Pill'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
-import { tierDescription, tierName } from '../../model-tiers/tier-copy'
+import { offerRunsOn } from '../../model-tiers/tier-options'
 import { modelOptionLabel } from '../designer/model-options'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
 import { hasAnyEstimate, selectedCapability, type CapabilityOption } from './capability-options'
@@ -94,12 +94,12 @@ export const CapabilityChoice = ({
           const isSelected = current === choice
           const isSuggested = suggested !== null
             && suggested.provider === choice.option.provider && suggested.model === choice.option.model
-          const estimate = estimateLine(choice.tier.estimate, referenceCredits, t, i18n.language)
+          const estimate = estimateLine(choice.offer.estimate, referenceCredits, t, i18n.language)
           return (
             <label
               className={cardClass(isSelected, disabled)}
-              data-testid={`agent-capability-level-${choice.tier.level}`}
-              key={choice.tier.level}
+              data-testid={`agent-capability-level-${choice.offer.tier}`}
+              key={choice.offer.tier}
             >
               <input
                 checked={isSelected}
@@ -107,20 +107,20 @@ export const CapabilityChoice = ({
                 name={name}
                 onChange={() => onSelect(choice.option)}
                 type="radio"
-                value={String(choice.tier.level)}
+                value={choice.offer.tier}
               />
               <span className="flex min-w-0 items-center gap-2">
                 <RadioMark selected={isSelected} />
-                <CostMeter level={choice.tier.level} />
+                <CostMeter tier={choice.offer.tier} />
                 <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
-                  {tierName(choice.tier, tiersT)}
+                  {choice.option.displayName}
                 </span>
                 {isSuggested ? (
                   <Pill className="ml-auto shrink-0" size="sm" tone="accent">{t('capability.suggested')}</Pill>
                 ) : null}
               </span>
               <span className="text-xs leading-5 text-[color:var(--tx2)]">
-                {tierDescription(choice.tier.level, tiersT)}
+                {choice.option.description}
               </span>
               {estimate ? (
                 <span className="text-xs font-medium leading-5 text-[color:var(--tx)]" data-testid="agent-capability-estimate">
@@ -128,7 +128,7 @@ export const CapabilityChoice = ({
                 </span>
               ) : null}
               <span className="text-[10px] leading-4 text-[color:var(--tx3)]">
-                {tiersT('runsOn', { model: choice.option.displayName, provider: choice.option.providerDisplayName })}
+                {tiersT('runsOnModel', { model: offerRunsOn(choice.offer) })}
               </span>
             </label>
           )
