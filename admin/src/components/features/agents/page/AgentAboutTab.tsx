@@ -89,7 +89,12 @@ const AttentionItems = ({
   if (mailbox.data?.status === 'suspended') {
     items.push({
       id: 'mailbox',
-      node: <>{t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}` : '.'}</>,
+      node: (
+        <>
+          {t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}.` : '.'}{' '}
+          <LinkButton onClick={() => onSelectView('access')}>{t('about.openEmailSettings')}</LinkButton>
+        </>
+      ),
     })
   }
   if (stopped.length > 0) {
@@ -320,8 +325,8 @@ const HelperOf = ({ agent }: { agent: AgentRecord }) => {
       {t('about.helperOf')}{' '}
       {parent
         ? <Link className={linkClass} to={`/admin/agents/${parent.id}`}>{parent.name}</Link>
-        : t('about.hiddenParent')}
-      .
+        : t('about.hiddenParent')}{' '}
+      {t('about.helperPurpose')}
     </p>
   )
 }

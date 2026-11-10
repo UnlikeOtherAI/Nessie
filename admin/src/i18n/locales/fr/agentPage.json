@@ -14,11 +14,13 @@
     "openSchedule": "Ouvrir les planifications",
     "privateConversation": "Uniquement dans la conversation privée de son propriétaire.",
     "whereItWorks": "Où ça marche",
-    "helperOf": "Un assistant créé par",
+    "helperOf": "Créé par",
     "emailAt": "Adresse e-mail :",
-    "oneRunFailed": "Une exécution sans surveillance a échoué.",
-    "runsFailed": "{{count}} exécutions sans surveillance ont échoué.",
-    "seeFailures": "Voir ce qui s’est passé"
+    "oneRunFailed": "Une tâche qu’il a lancée seul a échoué.",
+    "runsFailed": "{{count}} tâches qu’il a lancées seul ont échoué.",
+    "seeFailures": "Voir ce qui s’est passé",
+    "openEmailSettings": "Ouvrir les réglages de son e-mail",
+    "helperPurpose": "pour l’aider dans une partie de son travail."
   },
   "access": {
     "appGrant": "Les applications connectées qu’il peut utiliser sont choisies sur les agents ayant accès à chaque application.",
@@ -27,7 +29,7 @@
     "computerGrant": "Les ordinateurs sur lesquels il peut fonctionner sont choisis dans l'onglet Agents de chaque ordinateur.",
     "computersAppsResearch": "Ordinateurs, applications et recherche",
     "editDescription": "Activez ou désactivez les outils et les applications. Le navigateur cloud, le projet et les autres outils protégés sont accordés par un propriétaire ou un administrateur de l’organisation.",
-    "noBrowser": "Pas de navigateur. Un propriétaire ou un administrateur de l’organisation peut l’activer avec l’interrupteur ci-dessus.",
+    "noBrowser": "Seul un propriétaire ou un administrateur de l’organisation peut l’activer.",
     "openApps": "Ouvrir les applications",
     "openComputers": "Ouvrir les ordinateurs",
     "openResearch": "Ouvrir la recherche",
@@ -40,11 +42,12 @@
     "whoMayUse": "Qui peut l’utiliser",
     "privateAgent": "Seul son propriétaire peut utiliser cet agent.",
     "sharedAgent": "Toute l’équipe peut utiliser cet agent.",
-    "visibilityFixed": "Ce choix a été fait à la création de l’agent et ne peut pas être modifié."
+    "visibilityFixed": "Ce choix a été fait à la création de l’agent et ne peut pas être modifié.",
+    "whoMayChange": "Qui peut le modifier"
   },
   "activity": {
     "conversations": "Conversations",
-    "failedRuns": "Exécutions qui ont échoué",
+    "failedRuns": "Tâches qui ont échoué",
     "helpersStarted": "Assistants lancés",
     "loadingMessages": "Chargement des messages…",
     "loadingMessagesLabel": "Chargement des messages",
@@ -221,7 +224,7 @@
   },
   "advanced": {
     "accessDescription": "Les outils et applications qu’il peut utiliser, et qui peut l’utiliser.",
-    "activityDescription": "Ses conversations, les exécutions qui ont échoué et le journal des outils.",
+    "activityDescription": "Ses conversations passées et les tâches qui ont échoué.",
     "documentsDescription": "Ses fichiers d’instructions et tout ce qu’il conserve d’autre.",
     "memoriesDescription": "Ce qu’il a appris sur vous et sur l’équipe.",
     "otherSettings": "Autres paramètres",

@@ -222,7 +222,7 @@
     "title": "Échecs récents d’exécution",
     "loading": "Chargement des échecs récents…",
     "loadFailed": "Impossible de charger les échecs récents.",
-    "empty": "Aucune exécution sans surveillance n’a échoué récemment.",
+    "empty": "Aucune tâche lancée seul n’a échoué récemment.",
     "run": "Exécution {{runId}}",
     "messageUnavailable": "Cette exécution a échoué. Ouvrez-la pour en savoir plus."
   },
@@ -514,7 +514,6 @@
       "private": "Vous seul",
       "team": "Partagé avec l’équipe"
     },
-    "disabledTitle": "Les tâches sont désactivées",
     "title": "Tâches",
     "loading": "Chargement des tâches…",
     "loadFailed": "Impossible de charger les tâches.",

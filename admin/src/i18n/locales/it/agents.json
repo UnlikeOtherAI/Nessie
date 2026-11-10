@@ -222,7 +222,7 @@
     "title": "Esecuzioni non riuscite di recente",
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
-    "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
+    "empty": "Di recente nessuna attività avviata da solo è fallita.",
     "run": "Esecuzione {{runId}}",
     "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
@@ -514,7 +514,6 @@
       "private": "Solo tu",
       "team": "Condiviso con il team"
     },
-    "disabledTitle": "Le attività sono disattivate",
     "title": "Attività",
     "loading": "Caricamento attività…",
     "loadFailed": "Impossibile caricare le attività.",

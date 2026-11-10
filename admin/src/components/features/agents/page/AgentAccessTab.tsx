@@ -125,15 +125,17 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
     <PageBody>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
       {builtIn ? null : (
-        <Section title={t('access.whoMayUse')}>
-          <div className="grid gap-3" data-testid="agent-access-people">
-            <p className="text-sm text-[color:var(--tx2)]">
+        <>
+          <Section title={t('access.whoMayUse')}>
+            <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-access-people">
               {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
               {t('access.visibilityFixed')}
             </p>
+          </Section>
+          <Section title={t('access.whoMayChange')}>
             <AgentOwnershipState agent={agent} />
-          </div>
-        </Section>
+          </Section>
+        </>
       )}
       <Section
         actions={canCheckAccess ? (

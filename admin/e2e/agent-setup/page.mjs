@@ -146,7 +146,9 @@ try {
       await open(profile)
       const strip = page.locator('[role="tablist"][aria-label="Agent sections"]:visible [role="tab"]')
       if (await strip.count() > 0) {
-        assert.deepEqual((await strip.allInnerTexts()).map((label) => label.trim()), STRIP, 'the agent page strip')
+        // The strip keeps a hidden copy of itself to measure against.
+        const labels = (await strip.allInnerTexts()).map((label) => label.trim()).filter(Boolean)
+        assert.deepEqual([...new Set(labels)], STRIP, 'the agent page strip')
       } else {
         await page.getByRole('button', { exact: true, name: 'Agent sections' }).click()
         const options = (await page.getByRole('option').allInnerTexts()).map((label) => label.trim())
