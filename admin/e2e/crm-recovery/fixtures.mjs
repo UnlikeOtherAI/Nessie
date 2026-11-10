@@ -30,6 +30,10 @@ export const createRecoveryFixture = () => {
       if (path === '/api/comms/outbox/summary') return json(route, {
         counts: { to_review: 0, with_agent: 0, scheduled: 0, sent: 0, skipped: 0 }, requests: [],
       })
+      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/watch'))
+        return json(route, { watch: null })
+      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/watch/targets'))
+        return json(route, { agentIds: [] })
       if (path === '/api/comms/contacts' && request.method() === 'GET') {
         const rows = records['record-1'].deletedAt || url.searchParams.get('view') === 'unlinked' ? [] : [{
           kind: 'record', seed: 'deepcrm:external-team:record-1', record: {
