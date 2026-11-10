@@ -1,4 +1,5 @@
 import { sentryGet, SentryEditScenario } from './sentry-fixture'
+import { researchGet, researchPost } from './board-research'
 import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost, emailTriggerPut } from './email-received'
 import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
@@ -69,7 +70,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
+if (scenario === 'research' || scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
   || scenario.startsWith('email-') || scenario.startsWith('log-')) {
   installTriggerPageSession(params.get('viewer') ?? 'owner')
 }
@@ -84,6 +85,8 @@ const agents = [
     status: 'idle', systemManaged: false, visibility: 'team',
   },
 ] as unknown as AgentRecord[]
+
+if (scenario === 'research') agents.forEach(agent => { agent.ownerUserId = '60000000-0000-4000-8000-000000000630' })
 
 const room = (id: string, label: string, visibility: 'public' | 'protected') => ({
   defaultThreadId: `${id.slice(0, -2)}99`, id, label, name: label, organizationId: ORG, projectId: PROJECT,
@@ -244,6 +247,8 @@ const PICKUP_REFUSAL = 'column "Review" is already a start-work column of the en
 const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
+  const research = scenario === 'research' ? researchGet(url, ticketTrigger) : undefined
+  if (research !== undefined) return research
   const personal = personalPermissionGet(route)
   if (personal !== undefined) return personal
   const email = emailTriggerGet(url, params, AGENT_ID)
@@ -335,6 +340,7 @@ const client = {
     // Historical machine access responses.
     const access = machineAccessPost(path, body, fixture.posted)
     if (access !== undefined) return access
+    if (scenario === 'research') return researchPost(path, body, params, fixture, ticketTrigger)
     // Only a trigger create is the runner's business; the docs tab's own writes are not.
     if (!path.endsWith('/triggers')) return { ok: true }
     fixture.posted.push({ body, path })
@@ -413,7 +419,7 @@ const Scenario = () => {
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
   </div>
-  if (scenario === 'agent') {
+  if (scenario === 'agent' || scenario === 'research') {
     return (
       <div className="p-6">
         <AgentTriggerPanel agent={agents[0]!} channelId={params.get('channel') ?? undefined} />

@@ -1,4 +1,5 @@
 import type { WorkerPersonReader } from './person-displays.js'
+import type { BoardResearchCrm } from './board-research-crm.js'
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
 import {
@@ -67,6 +68,7 @@ import { summarizeToolInput } from './tool-util.js'
 
 /** What run setup hands the toolset for DeepCRM. Absent: every DeepCRM row is withheld as `unavailable`. */
 export type DeepCrmRunOptions = {
+  boardResearch?: BoardResearchCrm | null
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   readPeople?: WorkerPersonReader
   connection: DeepCrmConnection | null
@@ -96,7 +98,8 @@ export type DeepCrmToolsetFacts = {
   taskToolNames: readonly string[]
 }
 
-type DeepCrmRowInput = { teamId: string; instanceId: string; originalToolName: string; metadata: unknown }
+type DeepCrmRowInput = { registryEntryId?: string; teamId: string; instanceId: string
+  originalToolName: string; metadata: unknown }
 
 type TeamState = DeepCrmTeamFacts & { resolution: { person: DeepCrmPerson } | { refusal: DeepCrmRefusal } }
 
@@ -128,6 +131,12 @@ export const prepareDeepCrmRun = async (
   },
 ) => {
   const { actorContext, options } = input
+  const sponsorship = options?.boardResearch
+  const resolvePerson = (team: { externalOrgId: string; externalTeamId: string }) => {
+    const ordinary = resolveDeepCrmPerson(actorContext, team)
+    return 'refusal' in ordinary && ordinary.refusal === 'no_person' && sponsorship
+      ? sponsorship.person(team) : ordinary
+  }
   const identity = options?.connection?.identity ?? null
   const continuation = options?.continuation
     ? await loadDeepCrmContinuation(prisma, {
@@ -153,7 +162,8 @@ export const prepareDeepCrmRun = async (
     ? await options.readPeople(userIds) : new Map<string, string | null>()
   const nameOf = (userId: string | null, fallback: string) =>
     deepCrmPersonLabel(userId ? names.get(userId) : null, fallback)
-  const personName = nameOf(personUserId, 'the person you act for')
+  const personName = sponsorship ? 'the person who authorised this board workflow'
+    : nameOf(personUserId, 'the person you act for')
 
   const teams = new Map<string, TeamState>()
   for (const enablement of enablements) {
@@ -164,7 +174,7 @@ export const prepareDeepCrmRun = async (
     teams.set(enablement.teamId, {
       teamId: enablement.teamId, teamName, instanceId, ...team,
       guides: guidesOf(enablement.metadata),
-      resolution: identity ? resolveDeepCrmPerson(actorContext, team) : { refusal: 'unavailable' },
+      resolution: identity ? resolvePerson(team) : { refusal: 'unavailable' },
     })
   }
   // One DeepCRM team per run: the person's UOA identity is active in one team.
@@ -187,7 +197,7 @@ export const prepareDeepCrmRun = async (
   })
 
   /** The person the call is for, re-resolved at every dispatch (the run's identity is what signs). */
-  const personFor = (team: DeepCrmTeamFacts) => resolveDeepCrmPerson(actorContext, team)
+  const personFor = resolvePerson
 
   const refusalText = (reason: DeepCrmRefusal, team: DeepCrmTeamFacts): string => deepCrmRefusalSentence(reason, {
     person: personName,
@@ -251,6 +261,7 @@ export const prepareDeepCrmRun = async (
      * person refusal (recorded for the prompt), withholds it.
      */
     admit: (row: DeepCrmRowInput): DeepCrmEntryFacts | null => {
+      if (sponsorship && !sponsorship.permits(row.registryEntryId)) return null
       const team = teams.get(row.teamId)
       if (!team) return null
       if ('refusal' in team.resolution) {
@@ -273,7 +284,7 @@ export const prepareDeepCrmRun = async (
      * (so its dispatch can say so and settle the approval).
      */
     complete: (entries: McpToolEntry[], allocate: (name: string, managed: boolean) => string): void => {
-      if (heldTeam && held.size > 0) {
+      if (heldTeam && held.size > 0 && !sponsorship) {
         for (const tool of DEEP_CRM_TASK_TOOLS) {
           const exposedName = allocate(tool.name, true)
           taskToolNames.push(exposedName)
@@ -353,10 +364,15 @@ export const prepareDeepCrmRun = async (
       const ctx = callContext(team, signing)
       const frozen = deepCrmToolArguments(args)
       const { person } = resolved
-      const call = await callDeepCrmSigned(ctx, {
-        signer: { subject: person.identity.subject, tokenVersion: person.identity.tokenVersion },
+      const execute = () => callDeepCrmSigned(ctx, {
+        signer: { subject: person.identity.subject, tokenVersion: person.identity.tokenVersion,
+          ...(person.identity.assuranceCredentialId
+            ? { assuranceCredentialId: person.identity.assuranceCredentialId } : {}) },
         tool: target.originalToolName, args: frozen, toolCallId,
       })
+      const sponsored = sponsorship ? await sponsorship.execute({ registryEntryId: target.registryEntryId,
+        toolCallId, tool: target.originalToolName, args: frozen }, execute) : null
+      const call = sponsored?.outcome ?? await execute()
       if (!call.ok) {
         return answer(call.failure.kind === 'identity'
           ? deepCrmIdentityRefusedSentence(personName, team.teamName)
@@ -367,7 +383,7 @@ export const prepareDeepCrmRun = async (
         ? outcome.structured : null, person.userId)
       switch (outcome.kind) {
         case 'complete':
-          return answer(outcome.output, true)
+          return answer(sponsored ? `${outcome.output}\nResearch evidence receipt: ${sponsored.effectId}` : outcome.output, true)
         case 'error':
           return answer(outcome.code === 'POLICY_DENIED'
             ? `${outcome.output}\n${deepCrmPolicyDeniedSentence(personName)}`

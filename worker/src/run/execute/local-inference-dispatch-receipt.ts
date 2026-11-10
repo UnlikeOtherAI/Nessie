@@ -1,5 +1,6 @@
 import {
-  LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, sameExecutorInferenceSource,
+  BoardResearchInputAuthoritySchema, LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema,
+    sameExecutorInferenceSource,
 } from '@nessie/schemas'
 import { openLocalInferenceAttempt, type InferenceResult } from '@nessie/runtime'
 import { LocalInferenceDispatchError } from './local-inference-dispatch-error.js'
@@ -68,6 +69,8 @@ export const recoverCompletedLocalInferenceResult = async (input: {
       || request.hostId !== input.binding.hostId || request.hostEpoch !== input.binding.hostEpoch
       || request.bindingRevision !== input.binding.revision || request.modelDigest !== input.binding.manifestDigest
       || request.modelName !== input.binding.modelName || request.numCtx !== input.binding.numCtx) return null
+    await current.binding.assertOutputAuthority?.(
+      BoardResearchInputAuthoritySchema.parse(attempt.boardResearchInputAuthority))
     const result = decodeReceipt(keyRing, input.binding, attempt.invocationId, attempt.encryptedResult)
     if (result.toolCalls.length === 0) final = result
   }

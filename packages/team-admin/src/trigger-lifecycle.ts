@@ -1,10 +1,13 @@
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
+import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
+import { enqueueBoardResearchDispatch } from './board-research-dispatch-job.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { preparePrivateTicketOwnerGrantFromActor, extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import {
   HumanAuthorizationOriginSchema,
+  BoardResearchAuthorizationSchema,
   isInternalEventTriggerConfig,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
@@ -143,10 +146,15 @@ const updateTicketChangedTrigger = async (
   const reresolve = enabled === true || input.config !== undefined || input.nextRunAt !== undefined
     || input.targetChannelId !== undefined || input.targetThreadId !== undefined
   const configRecord = isJsonRecord(existing.config) ? existing.config : {}
+  if (configRecord.boardResearch && (options.actorContext?.actor.actorType !== 'user'
+    || options.actorContext.actionContext.agentCredentialId || options.actorContext.actionContext.agentId)) {
+    throw new BoardResearchAuthorityError('missing')
+  }
   const original = HumanAuthorizationOriginSchema.safeParse(configRecord.authorizerOrigin)
   const prepared = original.success ? await preparePrivateTicketOwnerGrantFromActor(options.actorContext,
     { origin: original.data, ownerUserId: original.data.userId, triggerId: existing.id }) : null
   const trigger = await prisma.$transaction(async (tx) => {
+    if (configRecord.boardResearch || input.config?.boardResearch) await lockBoardResearchAgent(tx, agentId)
     const agent = await tx.agent.findUnique({
       where: { id: agentId },
       select: { id: true, name: true, organizationId: true },
@@ -177,6 +185,25 @@ const updateTicketChangedTrigger = async (
         // One thread per ticket, never the channel's General thread (`createTicketChangedTrigger`).
         targetThreadId: null,
       }
+      const previous = BoardResearchAuthorizationSchema.safeParse(configRecord.boardResearchAuthorization)
+      const nextPolicy = resolved.config.boardResearch
+      const unchanged = previous.success && JSON.stringify(previous.data.policy) === JSON.stringify(nextPolicy)
+        && previous.data.boardId === resolved.scopeBoardId && previous.data.projectId === resolved.scopeProjectId
+        && previous.data.ruleDigest === boardResearchRuleDigest(resolved.config,
+          target.channelId)
+      if (nextPolicy && !unchanged) {
+        const authorization = await captureBoardResearchAuthorization(tx, {
+          actor: options.actorContext, organizationId: agent.organizationId, projectId: resolved.scopeProjectId,
+          boardId: resolved.scopeBoardId, researcherAgentId: agent.id, policy: nextPolicy,
+          ruleConfig: resolved.config, targetChannelId: target.channelId,
+        })
+        resolvedData.config = { ...(resolvedData.config as Prisma.InputJsonObject),
+          boardResearchAuthorization: authorization as unknown as Prisma.InputJsonValue }
+      } else if (!nextPolicy && configRecord.boardResearchAuthorization) {
+        const config = { ...(resolvedData.config as Prisma.InputJsonObject) }
+        delete config.boardResearchAuthorization
+        resolvedData.config = config
+      }
     }
     const updated = await tx.agentTrigger.update({
       where: { id: existing.id },
@@ -188,6 +215,11 @@ const updateTicketChangedTrigger = async (
       await endTicketWorkForTrigger(tx, { actor, reason: 'trigger_disabled', triggerId: existing.id })
     } else if (reresolve) {
       machineAccess = await applyTriggerEditToStandingPolicyInTransaction(tx, { actor, trigger: updated })
+    }
+    const saved = isJsonRecord(updated.config) ? updated.config : {}
+    if (saved.boardResearch && updated.enabled && updated.status === 'active') {
+      await enqueueBoardResearchDispatch(tx, { organizationId: agent.organizationId,
+        triggerId: updated.id, causeId: updated.updatedAt.toISOString() })
     }
     return updated
   })

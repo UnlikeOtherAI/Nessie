@@ -1,5 +1,6 @@
 import { hashJsonValue, type ProviderMessage } from '@nessie/runtime'
-import { PersonalInferenceInputAuthoritySchema, type PersonalInferenceInputAuthority } from '@nessie/schemas'
+import { BoardResearchInputAuthoritySchema, type BoardResearchInputAuthority,
+  PersonalInferenceInputAuthoritySchema, type PersonalInferenceInputAuthority } from '@nessie/schemas'
 import type { ContextSourceReceipt } from './context-state-store.js'
 
 /**
@@ -92,6 +93,18 @@ export class ProvenancedProviderInput {
     if (Buffer.byteLength(JSON.stringify(proof), 'utf8') > 512 * 1024) {
       throw new Error('This personal source cannot admit the required context authority within its supported limit.')
     }
+    return deepFreeze(proof)
+  }
+
+  boardInputAuthority(issuer: symbol, requestDigest: string, wireMessages: readonly unknown[],
+    consumedReceipt: ContextSourceReceipt, contextReceipts: readonly ContextSourceReceipt[],
+    references: { authorizationId: string; workId: string },
+  ): BoardResearchInputAuthority | null {
+    if (issuer !== providerInputIssuer || wireMessages.length !== this.#sourceComponents.length) return null
+    const proof = BoardResearchInputAuthoritySchema.parse({ version: 1, recipient: 'board_research_local', requestDigest,
+      ...references, components: this.#sourceComponents.map((component, index) => ({ ...component,
+        digest: hashJsonValue(wireMessages[index]) })), consumedReceipt, contextReceipts })
+    if (Buffer.byteLength(JSON.stringify(proof), 'utf8') > 512 * 1024) throw new Error('Board research input authority is too large.')
     return deepFreeze(proof)
   }
 
@@ -215,3 +228,11 @@ export const retainPersonalProviderInputAuthority = (input: ProvenancedProviderI
   contextReceipts: readonly ContextSourceReceipt[] = [],
 ): PersonalInferenceInputAuthority | null => input instanceof ProvenancedProviderInput
   ? input.inputAuthority(providerInputIssuer, requestDigest, wireMessages, consumedReceipt, contextReceipts) : null
+
+/** Issued only from the same sealed provider input and admitted board source; no model-authored proof. */
+export const retainBoardResearchProviderInputAuthority = (input: ProvenancedProviderInput,
+  requestDigest: string, wireMessages: readonly unknown[], consumedReceipt: ContextSourceReceipt,
+  contextReceipts: readonly ContextSourceReceipt[], references: { authorizationId: string; workId: string },
+): BoardResearchInputAuthority | null => input instanceof ProvenancedProviderInput
+  ? input.boardInputAuthority(providerInputIssuer, requestDigest, wireMessages, consumedReceipt,
+    contextReceipts, references) : null

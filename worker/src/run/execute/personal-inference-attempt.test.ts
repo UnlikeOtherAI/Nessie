@@ -54,7 +54,8 @@ const storedAttempt = (request: ReturnType<typeof fixture>['request'],
   requestDigest: 'c'.repeat(64), state: 'accepted', acceptedAt: new Date(), deadlineAt: new Date(request.deadlineAt),
   pollRequestId: null, resourceAdmissionId: null, leaseExpiresAt: null, leasedAt: null, firstFrameAt: null,
   terminalAt: null, encryptedRequest: null, encryptedResult: null, resultDigest: null, failureReason: null,
-  personalInputAuthority: null, personalTransportReleasedAt: null, personalProviderTerminatedAt: null,
+  personalInputAuthority: null, boardResearchInputAuthority: null,
+      personalTransportReleasedAt: null, personalProviderTerminatedAt: null,
   createdAt: new Date(), updatedAt: new Date(),
 })
 
