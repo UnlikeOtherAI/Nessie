@@ -100,6 +100,10 @@ native build is needed for this machine-only adapter.
 readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
+The bounded `node admin/e2e/local-ollama-agents/run-strata-picker.mjs` gate
+executes base/final API label mappings and verifies search, selection and exact
+prepare/Save payloads through the shared picker on desktop and phone; its source
+archive and external evidence-directory inputs are documented in that guide.
 
 ## Sidebar rows
 

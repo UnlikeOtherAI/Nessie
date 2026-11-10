@@ -89,7 +89,10 @@ const unknownContextOption: AgentModelOption = {
   localContextSource: undefined,
 }
 
-const openAiOption: AgentModelOption = {
+// The bounded Strata journey supplies the real API mapper's output over a mocked boundary.
+const strataPicker = new URLSearchParams(window.location.search).has('strata-picker')
+const openAiOption: AgentModelOption = strataPicker ? await fetch('/__strata-model-option').then(response =>
+  response.json() as Promise<AgentModelOption>) : {
   ...localOption,
   displayName: 'Qwen Flash-Next IQ3_S',
   localManifestDigest: 'c'.repeat(64),
@@ -232,7 +235,7 @@ const Designer = () => {
             void save(option)
           }
         }}
-        options={[localOption, openAiOption, unknownContextOption, personalOption]}
+        options={strataPicker ? [openAiOption] : [localOption, openAiOption, unknownContextOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
@@ -339,6 +342,7 @@ const PersonalAssistantConversation = () => {
 }
 
 const Fixture = () => (
+  strataPicker ? <main className="mx-auto grid max-w-4xl gap-5 p-5 text-[color:var(--tx)]"><Designer /></main> :
   <main className="mx-auto grid max-w-4xl gap-5 p-5 text-[color:var(--tx)]">
     <header>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">Local inference verification</p>
