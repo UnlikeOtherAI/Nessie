@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import { createRememberClient, rememberRequestHash } from '@nessie/memory'
-import { signWithUoaConfigKey } from '@nessie/runtime'
+import {
+  LEARNING_MAINTENANCE_SUBJECT, LearningTokenTypes, learningSecretKey, signLearningToken, type LearningTokenClaims,
+} from '@remember-ninja/learning'
 import type { RememberCohort } from '@nessie/schemas'
 import { createRememberStub, testRememberConnection as connection } from './remember-stub.js'
 
@@ -19,15 +20,14 @@ test('maintenance refuses wrong or absent team claims, changed bodies and siblin
     aud: connection.origin, bodyHash: rememberRequestHash({ body, endpoint: 'fence' }),
     endpoint: 'fence', eventId: 'same-review:1:fence', exp: issuedAt + 35, iat: issuedAt,
     iss: connection.nessieIssuer, jti: 'fixture-event', organizationId: cohort.organizationId,
-    scope: 'memory.maintain', sub: connection.maintenanceSubject, teamId: cohort.teamId,
+    scope: 'memory.maintain', sub: LEARNING_MAINTENANCE_SUBJECT, teamId: cohort.teamId,
   }
-  const send = async (proof: Record<string, unknown>, wire: unknown = body, forged = false) => {
-    const key = forged ? generateKeyPairSync('rsa', { modulusLength: 2048,
-      privateKeyEncoding: { format: 'pem', type: 'pkcs8' }, publicKeyEncoding: { format: 'pem', type: 'spki' } })
-      .privateKey : connection.signing.privateKeyPem
+  const send = async (proof: Record<string, unknown>, wire: unknown = body, forged = false,
+    type: (typeof LearningTokenTypes)[keyof typeof LearningTokenTypes] = LearningTokenTypes.maintenance) => {
+    const key = forged ? learningSecretKey('a-secret-somebody-else-holds-not-this-one') : connection.key
     return receiver.fetch(`${connection.origin}/v1/learning/fence`, {
       method: 'POST', body: JSON.stringify(wire), headers: {
-        'X-Nessie-Memory-Maintenance': signWithUoaConfigKey({ ...connection.signing, privateKeyPem: key }, proof),
+        'X-Nessie-Memory-Maintenance': signLearningToken(key, type, proof as LearningTokenClaims),
       },
     })
   }
@@ -41,11 +41,12 @@ test('maintenance refuses wrong or absent team claims, changed bodies and siblin
   }
   assert.equal((await send(claims, { ...body, window: { ...body.window, streamId: 'changed' } })).status, 403)
   assert.equal((await send(claims, { ...body, cohort: { ...cohort, teamId: 'external-team-b' } })).status, 403)
-  assert.equal((await send(claims, body, true)).status, 403, 'a decoded unsigned claim is no authority')
+  assert.equal((await send(claims, body, true)).status, 403, 'a claim signed with another secret is no authority')
+  assert.equal((await send(claims, body, false, LearningTokenTypes.context)).status, 403, 'a person\'s context is never maintenance')
+  assert.equal((await send({ ...claims, sub: 'person' })).status, 403, 'maintenance is never a person')
   assert.equal(receiver.requests.length, 0, 'refused requests must create no fence')
 
-  const client = createRememberClient({ connection, fetch: receiver.fetch,
-    delegation: { requestHeaders: async () => ({ 'X-UOA-Delegation': 'uoa.memory.write' }) } as never })
+  const client = createRememberClient({ connection, fetch: receiver.fetch })
   assert.deepEqual(await client.fence(body), { acknowledged: true })
   assert.equal(receiver.requests[0]?.maintenance?.teamId, 'external-team-a')
   for (const changed of [

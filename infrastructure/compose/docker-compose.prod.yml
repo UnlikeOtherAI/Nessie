@@ -201,6 +201,11 @@ services:
       NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
       UOA_REDIRECT_URL: https://nessie.works/login
       NESSIE_NATIVE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      # The memory service agents learn through (docs/standards/agent-memories.md
+      # → "Pairing"). This address and NESSIE_REMEMBER_SECRET in the host .env
+      # are the whole pairing; API and worker must name the same service. With
+      # the address set, a missing secret stops the process at start.
+      NESSIE_REMEMBER_URL: https://api.remember.ninja
       # Embeddings do not follow chat. Chat runs on Ledger's DeepSeek adapter,
       # which answers `403 embeddings is not allowed for deepseek`, so the
       # embedding destination is named separately: same Ledger host and same
@@ -298,6 +303,11 @@ services:
       NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
       UOA_REDIRECT_URL: https://nessie.works/login
       NESSIE_NATIVE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      # The memory service agents learn through (docs/standards/agent-memories.md
+      # → "Pairing"). This address and NESSIE_REMEMBER_SECRET in the host .env
+      # are the whole pairing; API and worker must name the same service. With
+      # the address set, a missing secret stops the process at start.
+      NESSIE_REMEMBER_URL: https://api.remember.ninja
       # Local-model reply frames reach the worker over one socket per API
       # replica, never through Postgres. `nessie-api` is the alias every
       # replica carries on the db network (never the bare `api`, see above).

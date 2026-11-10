@@ -5,8 +5,6 @@ import {
   type RememberFetch,
   type RememberPerson,
 } from '@nessie/memory'
-import { createUoaDelegatedIdentityService, type UoaDelegatedIdentityService,
-  type UoaAssuranceResolver } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   RememberCardEntry,
@@ -23,9 +21,9 @@ import type { MemoryEntry } from './execute/memory-budget.js'
  * step 8 of docs/plans/2026-10-02-memory-gating-and-learning.md, held to its
  * budget. A keyed card read and one indexed discover per message, both under a
  * short time budget the run never waits past; admission after the run, in its
- * consolidation job. Without `NESSIE_REMEMBER_URL` none of this exists and
- * recall is exactly the thought recall it was (docs/standards/agent-memories.md
- * → "Learned recall and admission").
+ * consolidation job. Without `NESSIE_REMEMBER_URL` this Nessie has no memory
+ * service: none of this exists and recall is exactly the thought recall it was
+ * (docs/standards/agent-memories.md → "Learned recall and admission").
  */
 
 /** How long a run waits for the card and the discover before it proceeds without them. */
@@ -35,8 +33,8 @@ type CardCacheEntry = { entries: RememberCardEntry[]; revision: string; slots: R
 
 /**
  * The memory service as one worker process holds it, built once at start:
- * its client (whose delegations stay cached between runs) and the last card
- * each person, agent, team and set of places read, by revision. The card cache
+ * its client and the last card each person, agent, team and set of places
+ * read, by revision. The card cache
  * is a bounded read-through cache, never an authority: every read sends its
  * revision and Remember answers whether it is still the card, so another
  * replica, or a restart, only costs bytes.
@@ -53,20 +51,18 @@ export const createLearnedMemoryService = (
 ): LearnedMemoryService => ({ budgetMs, cards: new Map(), client })
 
 /**
- * This deployment's memory service, or null when it is not set up: any part
- * of the connection missing reads as "not set up", never half working.
+ * This deployment's memory service, or null when it has none
+ * (`NESSIE_REMEMBER_URL` unset). A memory service address with a missing or
+ * malformed setting throws, naming the variable: the worker does not start
+ * half connected (`loadRememberConnection`).
  */
 export const loadLearnedMemoryService = (
-  prisma: PrismaClient,
-  input: { assuranceResolver?: UoaAssuranceResolver; delegation?: UoaDelegatedIdentityService;
-    env?: NodeJS.ProcessEnv; fetch?: RememberFetch } = {},
+  input: { env?: NodeJS.ProcessEnv; fetch?: RememberFetch } = {},
 ): LearnedMemoryService | null => {
   const connection = loadRememberConnection(input.env ?? process.env)
   if (!connection) return null
   return createLearnedMemoryService(createRememberClient({
     connection,
-    delegation: input.delegation ?? createUoaDelegatedIdentityService({ prisma,
-      settings: { ...connection.signing, assuranceResolver: input.assuranceResolver } }),
     ...(input.fetch ? { fetch: input.fetch } : {}),
   }))
 }

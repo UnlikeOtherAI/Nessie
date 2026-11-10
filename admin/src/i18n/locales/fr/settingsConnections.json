@@ -777,7 +777,7 @@
     "memory": {
       "title": "Connexion",
       "service": "Service de mémoire : {{service}}",
-      "notConfigured": "Non configuré sur ce Nessie. Un opérateur définit NESSIE_REMEMBER_URL et accorde au service de mémoire memory.read et memory.write parmi les délégations d’UnlikeOtherAI pour ce Nessie.",
+      "notConfigured": "Ce Nessie n’a pas de service de mémoire. Un opérateur définit NESSIE_REMEMBER_URL et NESSIE_REMEMBER_SECRET sur le déploiement ; rien ne se configure ici ni dans UnlikeOtherAI.",
       "identityRequired": "Connectez-vous avec UnlikeOtherAI dans cette équipe pour vérifier la connexion.",
       "check": "Vérifier la connexion",
       "checking": "Vérification…",
@@ -787,7 +787,7 @@
       "failures": {
         "not_configured": "Non configuré sur ce Nessie",
         "identity_required": "Nécessite votre connexion UnlikeOtherAI dans cette équipe",
-        "delegation_missing": "Pas encore accordé à ce Nessie dans UnlikeOtherAI",
+        "not_paired": "Non appairé à ce Nessie : le service de mémoire est désactivé ou détient un autre secret",
         "refused": "Le service de mémoire l’a refusé",
         "unavailable": "Le service de mémoire n’a pas répondu ; réessayez dans un instant"
       },

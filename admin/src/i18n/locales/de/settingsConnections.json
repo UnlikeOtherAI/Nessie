@@ -777,7 +777,7 @@
     "memory": {
       "title": "Verbindung",
       "service": "Gedächtnisdienst: {{service}}",
-      "notConfigured": "Auf diesem Nessie nicht eingerichtet. Ein Betreiber setzt NESSIE_REMEMBER_URL und gewährt dem Gedächtnisdienst memory.read und memory.write unter den Delegationen von UnlikeOtherAI für dieses Nessie.",
+      "notConfigured": "Dieses Nessie hat keinen Gedächtnisdienst. Ein Betreiber setzt NESSIE_REMEMBER_URL und NESSIE_REMEMBER_SECRET in der Bereitstellung; hier und in UnlikeOtherAI wird nichts eingerichtet.",
       "identityRequired": "Melde dich in diesem Team mit UnlikeOtherAI an, um die Verbindung zu prüfen.",
       "check": "Verbindung prüfen",
       "checking": "Wird geprüft…",
@@ -787,7 +787,7 @@
       "failures": {
         "not_configured": "Auf diesem Nessie nicht eingerichtet",
         "identity_required": "Braucht deine UnlikeOtherAI-Anmeldung in diesem Team",
-        "delegation_missing": "Diesem Nessie in UnlikeOtherAI noch nicht gewährt",
+        "not_paired": "Nicht mit diesem Nessie gekoppelt: Der Gedächtnisdienst ist ausgeschaltet oder hat ein anderes Geheimnis",
         "refused": "Der Gedächtnisdienst hat abgelehnt",
         "unavailable": "Der Gedächtnisdienst hat nicht geantwortet; versuch es gleich noch einmal"
       },

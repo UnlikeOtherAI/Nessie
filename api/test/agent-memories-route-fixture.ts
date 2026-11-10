@@ -5,7 +5,6 @@ import test from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createRememberClient } from '@nessie/memory'
-import { UoaDelegatedIdentityError } from '@nessie/runtime'
 import type { AuthorizedActionContext, RememberCohort } from '@nessie/schemas'
 
 import { captureRunAuthorityOrigin } from '@nessie/db'
@@ -14,7 +13,7 @@ import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import type { AgentMemoriesDeps } from '../src/services/agent-memories.js'
 import {
   createRememberStub,
-  rememberKeyResolver,
+  strangerKey,
   testRememberConnection,
 } from './remember-stub.js'
 
@@ -65,13 +64,17 @@ export type Harness = {
   withHealthySuccessor: (body: () => Promise<void>) => Promise<void>
   app: FastifyInstance
   authority: { canEdit: boolean }
-  refuseWrite: { value: boolean }
   stub: ReturnType<typeof createRememberStub>
   updates: unknown[]
 }
 
 export const harness = async (t: test.TestContext,
-  options: { configured?: boolean; leak?: boolean } = {}): Promise<Harness> => {
+  options: {
+    configured?: boolean
+    leak?: boolean
+    /** False: this Nessie holds a secret the memory service does not. */
+    paired?: boolean
+  } = {}): Promise<Harness> => {
   const authorityDb = new PrismaClient()
   await authorityDb.organization.create({ data: { id: organizationId, externalOrgId: EXT_ORG } })
   await authorityDb.user.create({ data: { id: ana, uoaSub: SUBJECT } })
@@ -92,7 +95,6 @@ export const harness = async (t: test.TestContext,
     await authorityDb.$disconnect()
   })
   const authority = { canEdit: true }
-  const refuseWrite = { value: false }
   const updates: unknown[] = []
   const state = { actor: actorFor(teamA, EXT_A) } as { actor: AuthorizedActionContext }
   const app = Fastify()
@@ -123,21 +125,12 @@ export const harness = async (t: test.TestContext,
       findMany: async () => [{ id: teamA, name: 'Developers' }],
     },
   } as unknown as PrismaClient
-  const delegation = {
-    requestHeaders: async (_attribution: unknown, input: { delegationScope: string }) => {
-      if (refuseWrite.value && input.delegationScope === 'memory.write') {
-        throw new UoaDelegatedIdentityError('UOA_TOKEN_EXCHANGE_FAILED', 'no delegation', { code: null, kind: 'refused', status: 403 })
-      }
-      return { 'X-Nessie-Context': 'ignored', 'X-UOA-Delegation': `uoa.${input.delegationScope}` }
-    },
-  }
   const configured = options.configured !== false
+  const connection = options.paired === false ? { ...testRememberConnection, key: strangerKey } : testRememberConnection
   const memories: AgentMemoriesDeps = {
     agentAuthority: async () => ({ canEdit: authority.canEdit, refusal: authority.canEdit ? null : 'Only its owner can change it.' }),
-    client: configured
-      ? createRememberClient({ connection: testRememberConnection, delegation, fetch: stub.fetch })
-      : null,
-    connection: configured ? testRememberConnection : null,
+    client: configured ? createRememberClient({ connection, fetch: stub.fetch }) : null,
+    connection: configured ? connection : null,
     pool: {} as AgentMemoriesDeps['pool'],
     prisma,
     readableScopeKeys: async (viewer) => readableFor(viewer.teamId),
@@ -146,7 +139,6 @@ export const harness = async (t: test.TestContext,
     humanAuthority: canonical.humanAuthority,
     isAgentAccessibleToActor: async () => true,
     memories,
-    rememberKeys: rememberKeyResolver,
     requireActorContext: () => state.actor,
     sourceAuthority: {
       agentAuthority: async () => ({ canEdit: authority.canEdit }),
@@ -157,7 +149,7 @@ export const harness = async (t: test.TestContext,
   return {
     get actor() { return state.actor },
     set actor(value) { state.actor = value },
-    app, authority, refuseWrite, stub, updates, actorFor,
+    app, authority, stub, updates, actorFor,
     revokeOriginal: async () => { await authorityDb.uoaAssuranceCredential.update({ where: {
       id: canonical.identityFor(ana, EXT_A).assuranceCredentialId }, data: { revokedAt: new Date() } }) },
     withHealthySuccessor: async body => {
