@@ -160,7 +160,7 @@ export const refundDetail = (overrides: Partial<AgentListingDetail> = {}): Agent
   ].join(' '),
   installs: [],
   manage: null,
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium', tierLevel: null },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium' },
   needs: {
     apps: [
       { appSlug: 'stripe', catalogueKey: 'stripe', name: 'Stripe', state: 'connected' },
@@ -194,8 +194,7 @@ export const REFUND_PLAN: AgentInstallPlan = {
   apps: refundDetail().needs.apps,
   counts: REFUND_DESK.counts,
   grants: ['mailbox', 'send_mail'],
-  model: { model: 'gpt-5-mini', provider: 'openai' },
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium', tierLevel: null },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium' },
   modelTier: 'medium',
   name: 'Refund Desk',
   teamName: TEAM_NAME,

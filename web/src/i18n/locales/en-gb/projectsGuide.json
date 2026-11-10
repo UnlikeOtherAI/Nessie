@@ -78,7 +78,7 @@
     "items": [
       "<strong>Docs</strong> is the project's own document space: notes, spreadsheets, files and folders. Anyone who can open the project can read them, and agents working on the project's tickets can use them.",
       "<strong>Channels</strong> on the overview opens the project's busiest conversation. To add one, go to <strong>Channels</strong> in the main navigation, open the menu on the project's row and choose <strong>Add channel to project</strong>.",
-      "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>."
+      "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>; see <dashboards>Dashboards</dashboards>."
     ]
   },
   "general": {

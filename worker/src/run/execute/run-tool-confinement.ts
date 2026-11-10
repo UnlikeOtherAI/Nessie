@@ -1,3 +1,5 @@
+import { sentryTriageToolRefusal } from './sentry-triage-scope.js'
+import { boardIssueTriageRefusal } from './board-issue-triage-scope.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RunContext } from './types.js'
@@ -16,7 +18,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   context: RunContext; actorContext: AuthorizedActionContext; executorToolNames?: ReadonlySet<string>
   toolName: string; args: Record<string, unknown>
   /** The run's connector tools, so a service run's named instance tools are told apart by entry. */
-  mcpEntries?: readonly Pick<McpToolEntry, 'exposedName' | 'instanceId' | 'originalToolName'>[]
+  mcpEntries?: readonly (Pick<McpToolEntry, 'exposedName' | 'instanceId' | 'originalToolName'>
+    & Partial<Pick<McpToolEntry, 'scopeType' | 'scopeId' | 'personalCredentialOwnerUserId'>>)[]
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
   if (!await personalSmsRunAuthorized(prisma, { actorContext, runId: context.run.id,
@@ -34,6 +37,12 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
         source: 'personal_sms_booking', reason: 'tool_not_granted' as const }
     }
   }
+  const sentry = await sentryTriageToolRefusal(prisma, {
+    runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+    channelId: context.channel.id, organizationId: context.channel.organizationId,
+    interactive: false, actorContext,
+  }, context.sentryTriageScope, toolName, args, input.mcpEntries)
+  if (sentry) return { message: sentry, source: 'sentry_triage_scope', reason: 'tool_not_granted' as const }
   const email = await emailReplyReadRefusal(prisma, context.emailTriggerReply, toolName, args)
   if (email) return { message: email, source: 'email_reply_scope', reason: 'tool_not_granted' as const }
   const standing = ticketWorkStandingRefusal({ args, context, executorToolNames, toolName })
@@ -43,6 +52,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
   if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const triage = await boardIssueTriageRefusal(prisma, { context, actorContext, toolName, args })
+  if (triage) return { message: triage, source: 'board_issue_triage', reason: 'internal_event_confined' as const }
   const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,
     mcpTool: input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null,
     effectiveUserId: actorContext.actionContext.effectiveUserId ?? null })

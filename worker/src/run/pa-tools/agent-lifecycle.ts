@@ -1,5 +1,5 @@
 import { isJsonRecord } from '@nessie/runtime'
-import { agentRealtimeScopes } from '@nessie/db'
+import { agentRealtimeScopes, channelInTeamWhere } from '@nessie/db'
 import {
   deleteAgent,
   deleteAgentTrigger,
@@ -17,8 +17,9 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
-import { assertOperatorTriggerUpdateScope } from './provisioning-operator-trigger.js'
+import { assertAgentOfProject, assertOperatorTriggerUpdateScope } from './provisioning-operator-trigger.js'
 import { emitWorkerAuditEvent } from '../execute/policy.js'
+import { assertOwnTriggerScope } from './own-trigger-scope.js'
 import { describeResolvedTriggerScope } from './provisioning-document-trigger.js'
 import { formatTriggerMarkdownLink } from './tool-output.js'
 
@@ -44,8 +45,16 @@ export const runAgentTriggerListTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { agentId } = z.object({ agentId: Id }).parse(input)
+  const { face, member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_list')
   await requireAccessibleAgent(context, agentId)
-  const triggers = await listAgentTriggers(context.prisma, agentId)
+  await assertOwnTriggerScope(context, member, agentId)
+  if (operatorProjectId) await assertAgentOfProject(context, agentId, operatorProjectId)
+  const records = await listAgentTriggers(context.prisma, agentId)
+  const scoped = face === 'project_operator' ? new Set((await context.prisma.agentTrigger.findMany({
+    where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId),
+      ...(operatorProjectId ? [{ projectId: operatorProjectId }] : [])] } }, select: { id: true },
+  })).map((trigger) => trigger.id)) : null
+  const triggers = scoped ? records.filter((trigger) => scoped.has(trigger.id)) : records
   return {
     inputSummary: `agentId=${agentId}`,
     outputPreview: triggers.length === 0
@@ -74,7 +83,7 @@ export const runAgentTriggerUpdateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentTriggerUpdateInputSchema.parse(input)
-  const { member, operatorProjectId } = await resolveOperatorAwareMember(context)
+  const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_update')
   requireOrganizationAdminMember(member, 'update an agent’s trigger')
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
@@ -89,6 +98,11 @@ export const runAgentTriggerUpdateTool = async (
   )) {
     throw new Error('Trigger not found.')
   }
+  await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
+  await assertOwnTriggerScope(context, member, trigger.agentId, {
+    targetChannelId: args.targetChannelId === undefined ? trigger.targetChannelId : args.targetChannelId,
+    targetThreadId: args.targetThreadId === undefined ? trigger.targetThreadId : args.targetThreadId,
+  }, !(args.enabled === false || args.status === 'paused'))
   // On the operator face: a trigger of this project, of itself or an agent in
   // it, and staying in this project.
   if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args, operatorProjectId, trigger })
@@ -142,14 +156,14 @@ export const runAgentTriggerDeleteTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { triggerId } = z.object({ triggerId: Id }).parse(input)
-  const member = await resolveActingMember(context)
+  const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_delete')
   requireOrganizationAdminMember(member, 'delete another agent’s trigger')
   const trigger = await context.prisma.agentTrigger.findFirst({
     where: {
       id: triggerId,
       agent: { organizationId: member.organizationId },
     },
-    select: { agentId: true, id: true },
+    select: { agentId: true, id: true, scopeProjectId: true, targetChannelId: true, targetThreadId: true },
   })
   if (!trigger?.agentId || !await isAgentAccessibleToActor(
     context.prisma,
@@ -158,6 +172,8 @@ export const runAgentTriggerDeleteTool = async (
   )) {
     throw new Error('Trigger not found.')
   }
+  await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
+  if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args: {}, operatorProjectId, trigger })
   if (!await deleteAgentTrigger(context.prisma, {
     organizationId: member.organizationId,
     triggerId,

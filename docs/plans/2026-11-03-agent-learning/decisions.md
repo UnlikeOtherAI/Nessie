@@ -30,6 +30,28 @@ Everything else in this plan was decided from the standing principles
    milestone. Keep `learning_outbox`; do not remove it while the production
    protocol and its consumers are unresolved.
 
+## Owner decisions recorded on 10 November 2026
+
+These replace decision 2's "production Remember rollout stays disabled".
+
+1. Production learning is switched on. The owner asked for agents' memories to
+   work in production, set up by environment only, and approved releasing
+   Remember's migrations `012`–`024` behind a backup. Remember deployed them on
+   10 November with a backup that was restored once before the first migration.
+2. Nessie and Remember pair by one dedicated shared secret and their two
+   origins. UnlikeOtherAI is not on the memory path: no delegation is exchanged
+   or granted. The owner chose this over the UOA-delegated pairing because the
+   three services are one deployment
+   ([agent memories](../../standards/agent-memories.md#pairing)).
+3. The commit protocol in
+   [production-revocation-design.md](production-revocation-design.md) was not
+   built. The race it describes stays open: a source grant revoked after
+   Nessie's decision and before Remember commits can still be admitted, within
+   the decision's 30 to 60 seconds. The owner did not discuss this race on
+   10 November; it is recorded here so that it is a known limit, not a
+   forgotten one. A read still asks Nessie afresh, and learning is off for an
+   agent until its switch is turned on.
+
 ## Unverified items (explicit, not assumed)
 
 - remember.ninja migration `022_learning_private_source_audience.sql` was

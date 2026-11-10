@@ -3,6 +3,8 @@ import { canModifyProject } from '@nessie/team-admin'
 
 import {
   loadProjectOperatorFacts,
+  OWN_TRIGGER_TOOL_IDS,
+  ownTriggerRefusal,
   PROJECT_OPERATOR_LIVE_TURN_REFUSAL,
   projectCreatorRefusal,
   projectOperatorRefusal,
@@ -91,7 +93,10 @@ export const assertProjectOperatorCall = async (
     ? projectCreatorRefusal(facts)
     : 'no_grant'
   const creatorArm = creatorRefusal !== 'no_grant'
-  const refusal = operatorRefusal === null ? null : creatorArm ? creatorRefusal : operatorRefusal
+  const ownRefusal = toolId && OWN_TRIGGER_TOOL_IDS.has(toolId) ? ownTriggerRefusal(facts) : 'no_grant'
+  const ownArm = ownRefusal !== 'no_grant' && ownRefusal !== 'not_a_project_room'
+  const refusal = operatorRefusal === null || ownRefusal === null ? null
+    : ownArm ? ownRefusal : creatorArm ? creatorRefusal : operatorRefusal
   if (refusal === 'not_a_live_turn' || refusal === 'not_the_persons_own_turn') {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
@@ -122,7 +127,10 @@ export const resolveOperatorAwareMember = async (
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
   const operator = face === 'project_operator' ? await assertProjectOperatorCall(context, toolId) : null
-  return { face, member: await resolveActingMember(context), operatorProjectId: operator?.projectId ?? null }
+  return {
+    face, member: await resolveActingMember(context),
+    operatorProjectId: context.channel.dmKey ? null : operator?.projectId ?? null,
+  }
 }
 
 /**

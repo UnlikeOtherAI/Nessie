@@ -33,6 +33,7 @@ import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActing
 import { resolveOperatorAwareMember, type ActingFace } from './project-operator.js'
 import { assertOperatorTriggerCreateScope, operatorTriggerFollowUp } from './provisioning-operator-trigger.js'
 import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-search-basis.js'
+import { assertOwnTriggerScope } from './own-trigger-scope.js'
 import { describeResolvedTriggerScope } from './provisioning-document-trigger.js'
 import {
   formatAgentMarkdownLink,
@@ -335,7 +336,7 @@ export const runAgentTriggerCreateTool = async (
   const { agentId, ...body } = AgentTriggerCreateInputSchema.parse(input)
   const unreleased = unreleasedTriggerTypeRefusal(body.type)
   if (unreleased) throw new Error(unreleased)
-  const { member, operatorProjectId } = await resolveOperatorAwareMember(context)
+  const { member, operatorProjectId } = await resolveOperatorAwareMember(context, 'agent_trigger_create')
 
   requireOrganizationAdminMember(member, 'create a trigger on an agent')
 
@@ -344,6 +345,8 @@ export const runAgentTriggerCreateTool = async (
   }
   // On the operator face: itself or an agent of this project, in this project.
   if (operatorProjectId) await assertOperatorTriggerCreateScope(context, { agentId, body, operatorProjectId })
+
+  await assertOwnTriggerScope(context, member, agentId, body)
 
   const isScheduled = body.type === 'scheduled' || body.type === 'interval'
   const teamId =

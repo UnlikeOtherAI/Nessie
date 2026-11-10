@@ -982,3 +982,8 @@ target, including the width reserved for its fixed-layout action column.
 Shared text inputs and selects, including compact variants, also grow to
 44px on a coarse pointer. Their existing fine-pointer density stays in place;
 the installation screenshot journey measures both pointer modes.
+
+## Dashboard widgets
+
+The card frame, chart palette, marks and grid of a dashboard widget follow
+[dashboard widgets](dashboard-widgets.md).

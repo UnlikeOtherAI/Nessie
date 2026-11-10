@@ -28,19 +28,19 @@ export const LIFECYCLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] =
   label,
   personalAssistantOnly: true,
   identityDelegatedOnly: true,
-  description: `${summary} Available to the Agent Designer for an organisation owner acting with a live member identity.`,
+  ...(id.startsWith('agent_trigger_') ? { projectOperator: true } : {}),
+  description: `${summary} Available to the Agent Designer for an organisation owner acting with a live member identity. A project operator may manage its own triggers in a direct conversation while that person is asking.`,
   parameters: { type: 'object' as const, properties: Object.fromEntries(required.map((key) => [key, { type: 'string' }])), required },
   safe: id === 'agent_trigger_list',
 }))
 
 const updateLifecycleTool = LIFECYCLE_TOOL_DEFINITIONS.find((tool) => tool.id === 'agent_trigger_update')!
-// The one lifecycle verb the project operator holds: changing a trigger of
-// itself or of an agent in its project, as the person asking. Deleting,
-// unbinding and deleting agents stay the Designer's.
+// Trigger lifecycle verbs share the operator arm and its live-person scopes.
+// Unbinding and deleting agents remain the Designer's.
 updateLifecycleTool.projectOperator = true
 updateLifecycleTool.description = `${updateLifecycleTool.summary} It acts as the person asking you, with exactly `
   + 'their rights: organisation owners and admins only. An agent working in a project channel may change only triggers '
-  + 'in that project, of itself or an agent in one of its channels.'
+  + 'in that project, of itself or an agent in one of its channels. In a direct conversation it may change only its own triggers.'
 updateLifecycleTool.parameters.properties = {
   triggerId: { type: 'string' },
   config: {

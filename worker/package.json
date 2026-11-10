@@ -18,7 +18,7 @@
     }
   },
   "scripts": {
-    "test:sentry-webhooks": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/sentry-webhook.test.ts test/db/trigger-webhook-dispatch.test.ts test/scheduled-pa-origin.test.ts",
+    "test:sentry-webhooks": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/sentry-webhook.test.ts test/db/trigger-webhook-dispatch.test.ts test/scheduled-pa-origin.test.ts test/db/sentry-triage-tools.test.ts src/run/execute/run-setup.test.ts",
     "test:tool-results": "node --test --test-concurrency=1 --import tsx src/run/tool-util.test.ts src/run/tool-original-output.test.ts src/run/builtin-handlers/http-fetch.test.ts src/run/agentic-loop.test.ts",
     "test:collab-presence": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/collaboration-presence.test.ts src/run/pa-tools/spreadsheet-presence.test.ts test/db/knowledge-presence-tool.test.ts test/db/spreadsheet-agent-run.test.ts",
     "test:worker-receipts": "node --test --test-concurrency=1 --import tsx src/run/worker-report-receipts.test.ts src/run/completion-review-diagnostics.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/follow-up-review.test.ts src/run/execute/run-inference.test.ts src/run/execute/completion-review-lanes.test.ts src/run/execute/prompt.test.ts test/db/generic-worker-pipeline.test.ts",
@@ -173,7 +173,8 @@
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts",
     "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts",
     "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts",
-    "test:local-usage-recovery": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/execute/local-inference-legacy-usage.test.ts src/run/execute/local-inference-recovery.test.ts test/db/local-usage-recovery.test.ts test/db/local-inference-dispatch-lifecycle.test.ts"
+    "test:local-usage-recovery": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/execute/local-inference-legacy-usage.test.ts src/run/execute/local-inference-recovery.test.ts test/db/local-usage-recovery.test.ts test/db/local-inference-dispatch-lifecycle.test.ts",
+    "test:issue-triage": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/project-operator-admission.test.ts src/run/execute/operator-write-gate.test.ts src/run/execute/internal-event-run-setup.test.ts src/run/execute/board-issue-triage-scope.test.ts test/db/board-issue-triage.test.ts test/db/project-operator.test.ts test/db/project-creator.test.ts test/db/internal-event-fire.test.ts test/db/internal-event-run.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
@@ -201,7 +202,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@prisma/client": "^6.17.1",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.5.0",
     "mammoth": "^1.12.0",

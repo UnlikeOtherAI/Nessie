@@ -467,8 +467,8 @@ runDatabaseTest('a failed admission waits with its thought, and the asker\'s nex
     const waiting = await filed(pool, s)
     assert.ok(waiting.length > 0)
     assert.ok(waiting.every((thought) => thought.metadata['remember_admission'] === 'pending'), 'the thought stays the record')
-    // The service is down: the first refusal is counted and the rest waits for the next run.
-    assert.deepEqual(waiting.map((thought) => thought.metadata['remember_attempts'] ?? 0).sort(), [0, 1])
+    // The service is down: every memory waits for the next run, and none is charged for the outage.
+    assert.deepEqual(waiting.map((thought) => thought.metadata['remember_attempts'] ?? 0).sort(), [0, 0])
     assert.equal(remember.memories.length, 0)
 
     down = false
@@ -482,6 +482,33 @@ runDatabaseTest('a failed admission waits with its thought, and the asker\'s nex
       remember.memories.map((memory) => memory.recordId).sort(),
       thoughts.map((thought) => `nessie-thought:${thought.id}`).sort(),
     )
+  })
+})
+
+runDatabaseTest('a fault of the service costs a memory nothing; a refusal of the memory itself counts, and after five it stays Nessie\'s own', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    let answer: boolean | 'not_paired' | 'refused' = 'not_paired'
+    const remember = createRememberStandIn({ failAdmit: () => answer })
+    const learn = () => consolidatedRun(prisma, pool, s, {
+      candidates: (id) => [DEPLOYS(id)], learnedMemory: remember.service, text: 'We deploy on Thursdays.',
+    })
+    // Not paired, then down: an operator's fault and an outage, never a verdict on a memory.
+    await learn()
+    answer = true
+    await learn()
+    const waiting = await filed(pool, s)
+    assert.ok(waiting.length > 0)
+    assert.ok(waiting.every((thought) => thought.metadata['remember_admission'] === 'pending'
+      && (thought.metadata['remember_attempts'] ?? 0) === 0), 'nothing is counted while the service is at fault')
+
+    // The service answers and refuses the memory itself: that counts, and five end it.
+    answer = 'refused'
+    for (let run = 0; run < 5; run += 1) await learn()
+    const first = (await filed(pool, s)).filter((thought) => waiting.some((before) => before.id === thought.id))
+    assert.equal(first.length, waiting.length)
+    assert.ok(first.every((thought) => thought.metadata['remember_admission'] === 'failed'
+      && thought.metadata['remember_attempts'] === 5), 'refused five times, a memory stays Nessie\'s own')
+    assert.equal(remember.memories.length, 0)
   })
 })
 
@@ -505,7 +532,14 @@ runDatabaseTest('switching memory off hides local procedure indexes while ordina
 
 runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, ordinary recall is as it was', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
-    assert.equal(loadLearnedMemoryService(prisma, { env: {} }), null)
+    assert.equal(loadLearnedMemoryService({ env: {} }), null)
+    // A memory service address is the switch: with it set, a missing setting stops the worker, naming it.
+    const address = { NESSIE_REMEMBER_URL: 'https://remember.test' }
+    assert.throws(() => loadLearnedMemoryService({ env: address }), /NESSIE_API_PUBLIC_URL/u)
+    assert.throws(() => loadLearnedMemoryService({ env: { ...address, NESSIE_API_PUBLIC_URL: 'https://api.nessie.test' } }),
+      /NESSIE_REMEMBER_SECRET/u)
+    assert.ok(loadLearnedMemoryService({ env: { ...address, NESSIE_API_PUBLIC_URL: 'https://api.nessie.test',
+      NESSIE_REMEMBER_SECRET: 'the-secret-nessie-and-the-memory-service-share' } }))
     const thoughtId = await insertRoomThought(pool, s, s.a, 'Stand-ups are at nine.')
     const recall = await recallIn(prisma, pool, s, { team: s.a, userId: s.devId })
     assert.equal(recall.learnedContext, null)
