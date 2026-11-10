@@ -30,6 +30,7 @@
     "test:e2e:reply-broadcast": "node e2e/reply-broadcast/run.mjs",
     "test:e2e:dashboard-links": "node e2e/dashboard-designer/table-links.mjs",
     "test:e2e:dashboard-tables": "node e2e/dashboard-designer/tables.mjs",
+    "test:e2e:dashboard-visuals": "node e2e/dashboard-designer/visuals.mjs",
     "test:e2e:team-organization-profile": "node e2e/team-organization-profile/run.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:e2e:dev": "node e2e/dev/run.mjs",

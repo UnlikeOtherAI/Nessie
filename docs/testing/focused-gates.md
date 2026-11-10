@@ -973,6 +973,12 @@ Use the focused schema/admin `test:dashboard-links` Turbo task and the local
 headless `@nessie/admin test:e2e:dashboard-links` journey when changing table
 source navigation. See [dashboard link verification](dashboard-designer-e2e.md#table-source-links).
 
+### Dashboard widget visuals
+
+Run the local headless `@nessie/admin test:e2e:dashboard-visuals` journey when
+changing a widget renderer, the card frame, the grid or the chart tokens. See
+[dashboard visual verification](dashboard-designer-e2e.md#widget-visuals).
+
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
