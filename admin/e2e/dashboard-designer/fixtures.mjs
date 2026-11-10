@@ -1,4 +1,6 @@
-import { AgentRecordSchema, DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
+import {
+  AgentRecordSchema, DashboardPresentationSchema, ThemeSettingsSchema, WidgetDefinitionSchema,
+} from '@nessie/schemas'
 import { channels, createReadCacheFixtures, ids as sharedIds } from '../read-cache/fixtures.mjs'
 
 const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
@@ -10,7 +12,7 @@ const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
 export const createDashboardFixture = ({
-  tableState, workspaceChannel = false, personalAssistant = false, embedTable = false,
+  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false,
 } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
@@ -37,7 +39,7 @@ export const createDashboardFixture = ({
       binding: { value: 'value' } })
     if (tableState) Object.assign(spec, WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'table', sourceId: ids.source,
       presentation: { title: 'Delivery evidence' }, binding: { columns: [
-        { key: 'name', label: 'Delivery' }, { key: 'date', label: 'Completed' }, { key: 'value', label: 'Tickets' },
+        { key: 'name', label: 'Delivery', ...(tableLinks ? { linkTo: 'url' } : {}) }, { key: 'date', label: 'Completed' }, { key: 'value', label: 'Tickets' },
       ], sort: { key: 'value', direction: 'desc' }, maxRows: 8 } }))
     return { id: uuid(10 + index), dashboardId: ids.dashboard, sourceId: ids.source, kind: tableState ? 'table' : 'stat',
       schemaVersion: 1, spec, lockedAt: null }
@@ -68,16 +70,26 @@ export const createDashboardFixture = ({
         { key: 'name', label: 'Delivery', type: 'string', nullable: false },
         { key: 'date', label: 'Completed', type: 'datetime', nullable: false },
         { key: 'value', label: 'Tickets', type: 'number', nullable: false },
+        ...(tableLinks ? [{ key: 'url', label: 'Issue URL', type: 'string', nullable: true }] : []),
       ] : [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
       rows: tableState ? tableState === 'empty' ? [] : Array.from({ length: 12 }, (_, index) => ({
         name: `Delivery ${index + 1}: verified weekly delivery evidence with a deliberately long reference`,
         date: timestamp, value: 1200 - index * 7,
+        ...(tableLinks ? { url: [
+          'https://unlikeotherai.sentry.io/issues/123/', 'javascript:alert(1)', 'data:text/html,unsafe', null,
+          '/issues/123', 'http://localhost:5455/issues/456', 'https://user:secret@sentry.io/issues/123', '',
+        ][index % 8] } : {}),
       })) : [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
     requests.push(`${request.method()} ${path}`)
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/themes') return json(ThemeSettingsSchema.parse({
+      themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'system',
+      canManageOrganization: false, canManageTeam: false,
+    }))
     if (personalAssistant && path === '/api/personal-assistant') return json({ agent, channel, thread: null })
     if (path === '/api/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
     if (path.endsWith('/browser-sessions')) return json({ sessions: [] })

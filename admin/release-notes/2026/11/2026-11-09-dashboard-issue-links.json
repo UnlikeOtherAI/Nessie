@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Open linked issues from dashboard tables",
+  "changes": [
+    "Dashboard table columns can link a displayed value to its source record. Sentry issue tables can open the issue directly; missing or unsafe destinations stay as text.",
+    "Server HTTP failures report the method, route and status as the Sentry issue message, instead of grouping under a generic reporting-hook stack.",
+    "DeepSeek dashboard agents can finish a tool-using conversation when the final answer disables further tool calls."
+  ]
+}

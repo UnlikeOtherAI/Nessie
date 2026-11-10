@@ -6,10 +6,12 @@ import * as Sentry from '@sentry/node'
 export const registerApiErrorReporting = (app: FastifyInstance): void => {
   app.addHook('onResponse', (request, reply, done) => {
     if (reply.statusCode >= 400) {
-      Sentry.captureMessage(
-        request.method + ' ' + (request.routeOptions.url ?? 'unmatched route') + ': HTTP ' + reply.statusCode,
-        { level: reply.statusCode >= 500 ? 'error' : 'warning', tags: { 'http.status_code': reply.statusCode } },
-      )
+      // A handled response is a message, not an exception at this hook's stack frame.
+      Sentry.captureEvent({
+        message: request.method + ' ' + (request.routeOptions.url ?? 'unmatched route') + ': HTTP ' + reply.statusCode,
+        level: reply.statusCode >= 500 ? 'error' : 'warning',
+        tags: { 'http.status_code': reply.statusCode },
+      })
     }
     done()
   })

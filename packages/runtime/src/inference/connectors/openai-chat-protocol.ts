@@ -266,7 +266,7 @@ export const mapMessagesToOpenAi = (
   messages.map((message) => {
     if (message.role === 'assistant') {
       // Persisted conversation Messages have visible text, but no exact
-      // provider reasoning. In a DeepSeek thinking/tool request, presenting
+      // provider reasoning. In a DeepSeek thinking request with tool history, presenting
       // them as prior assistant turns falsely promises reasoning_content and
       // DeepSeek rejects the whole request. Keep their complete text as quoted
       // context; current-run/checkpoint tool rounds retain their real role,
