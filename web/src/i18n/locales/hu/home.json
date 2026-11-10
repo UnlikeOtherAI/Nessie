@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Ott fusson, ahol az adataidnak lenniük kell.",
-        "text": "Üzemeltesd a Nessie-t az általad választott infrastruktúrán – a szervezeted belső használatára ingyen."
+        "text": "A nagyvállalati ügyfelek a szervezetük infrastruktúráján üzemeltethetik a Nessie platformot. A saját géped csatlakoztatásához telepítsd a Nessie Computert."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Meghívó kérése"
     },
     "selfHost": {
-      "title": "Inkább magad üzemeltetnéd?",
-      "text": "Futtasd a Nessie-t a szervezeted belső használatára, az általad választott infrastruktúrán.",
-      "cta": "Üzemeltetési útmutató"
+      "title": "Nagyvállalati üzemeltetés",
+      "text": "A nagyvállalati ügyfelek a saját infrastruktúrájukon telepíthetik a Nessie platformot. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+      "cta": "Nagyvállalati üzemeltetési útmutató"
     },
     "byo": {
       "title": "Hozd a saját AI-fiókjaidat",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-mail", "label": "valódi cím minden ügynöknek, nem bot-integráció" },
       { "value": "0–24", "label": "az ügynökök dolgoznak, amíg az embereid pihennek" },
-      { "value": "A te döntésed", "label": "melyik infrastruktúra szolgálja a szervezeted belső használatát" }
+      { "value": "A te döntésed", "label": "infrastruktúra a nagyvállalati üzemeltetéshez" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokenek, ugyanaz az API, amit az alkalmazások használnak" },
       "mcp": { "label": "mcp", "value": "MCP-összekötők", "detail": "Párosítsd a Claude Code-ot vagy a Codexet, hogy a nevedben dolgozzon" },
       "executors": { "label": "számítógépek", "value": "Nessie Computer", "detail": "macOS-, Linux- és Windows-gépek" },
-      "data": { "label": "adat", "value": "Európában készült", "detail": "A te infrastruktúrád, a te adataid" }
+      "data": { "label": "adat", "value": "Európában készült", "detail": "Nagyvállalati üzemeltetés a saját infrastruktúrádon" }
     }
   },
   "finalCta": {

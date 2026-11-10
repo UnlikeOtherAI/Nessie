@@ -10,8 +10,8 @@
     "gap": "Níl aon rud níos beaichte ná sin — suíomh, cathair nó ionad sonraí ar leith — luaite anseo d’aon turas, mar rachadh sé as dáta gan aon duine é a thabhairt faoi deara."
   },
   "selfHosting": {
-    "title": "Cuireann féin-óstáil an rogha i do lámha",
-    "setting": "<strong>Is socrú imlonnaithe é an áit a ritheann sampla féin-óstáilte, ní socrú táirge.</strong> Is é an cosán aon-mheaisín ná stack Docker Compose a chuireann tú ar mheaisín a roghnaíonn tú. I gcrann Terraform an scamall bainistithe, is ionchur é an réigiún gan aon réamhshocrú ar bith: ní féidir aon rud ansin a thomhas, mar sin níl réamhshocrú ar bith ann, agus leanann an bunachar sonraí, an buicéad stórála réad agus na seirbhísí go léir an réigiún a ainmníonn tú.",
+    "title": "Féinóstáil do chustaiméirí fiontair",
+    "setting": "Tá féinóstáil ardán Nessie ann do chustaiméirí fiontair a dhéanann é a imscaradh ar bhonneagar a n-eagraíochta. Chun do mheaisín féin a nascadh le Nessie, suiteáil Nessie Computer ina ionad. <strong>Is socrú imscartha é an áit a ritheann sampla féinóstáilte, ní socrú táirge.</strong> Is é an rogha aonmheaisín ná cruach Docker Compose a chuireann tú ar mheaisín de do rogha. I gcrann Terraform do scamall bainistithe, is ionchur é an réigiún gan aon réamhshocrú: ní féidir aon rud ansin a thomhas, mar sin níl aon réamhshocrú ann, agus leanann an bunachar sonraí, an buicéad stórála réad agus na seirbhísí go léir an réigiún a ainmníonn tú.",
     "structure": "Tá dhá mhionsonra struchtúrtha tábhachtach don cheist chéanna. Is PostgreSQL an scuaine agus an t-iompar fíor-ama araon — níl Redis ná bróicéir teachtaireachtaí sa chosán, mar sin níl tríú córas le háitiú. Agus tá an stóráil réad comhoiriúnach le S3 seachas a bheith ceangailte le díoltóir amháin; ritheann an t-imlonnú tagartha MinIO i gcoimeádán ar líonra príobháideach gan iontráil dá chuid féin. Is iad na codanna a chaithfidh a bheith áit éigin ná an bunachar sonraí, an stór réad agus an dá sheirbhís Node, agus tá siad uile ina gcónaí san áit a gcuireann tú iad. Is ar an <installation>leathanach suiteála</installation> atá an chaoi le é sin a chur ar bun."
   },
   "holds": {
