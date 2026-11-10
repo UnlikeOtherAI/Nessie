@@ -108,7 +108,10 @@ try {
     await page.goto(directory)
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await take('directory')
-    if (before || captureOnly) { await context.close(); continue }
+    if (before || captureOnly) {
+      assert.equal(fixture.calls.length, 0, 'comparison captures never dispatch a mutation')
+      await context.close(); continue
+    }
     await page.goto(person)
     await headerAction(page, 'Delete')
     await page.getByRole('dialog').waitFor()
