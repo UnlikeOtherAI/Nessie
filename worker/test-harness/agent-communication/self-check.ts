@@ -69,7 +69,7 @@ assert.equal(counts.paragraphs, 3)
 // Replay, older release without an AGENTS.md block, final answer from the sidecar.
 const replayDir = join(here, 'fixtures', 'replay')
 assert.deepEqual(listExports(replayDir).map(path => path.slice(replayDir.length + 1)),
-  ['older-release-pa.json', 'with-final-answer.json'], 'the sidecar is not an export')
+  ['older-release-pa.json', 'with-amendment.json', 'with-final-answer.json'], 'the sidecar is not an export')
 const pa = prepareReplay(join(replayDir, 'older-release-pa.json'), { productionMap: {}, askedForReferences: new Set() })
 const [stored, current] = pa.variants
 assert.ok(pa.production?.startsWith('Tomorrow morning you have'), 'production reply from the sidecar')
@@ -99,18 +99,44 @@ assert.ok(content(mira.variants[1]!.messages[0]).includes('AGENTS.md:\n# Mira'))
 assert.equal(mira.variants[0]!.judge.personAskedForReferences, true)
 assert.equal(mira.variants[0]!.judge.workThisTurn.length, 2, 'progress note and one call')
 
+// A message the person sent mid-run does not move the cut: the request is the last request block,
+// and the work on both sides of the amendment, with the amendment itself, is this turn's work.
+const amended = prepareReplay(join(replayDir, 'with-amendment.json'), { productionMap: {},
+  askedForReferences: new Set() })
+const amendedJudge = amended.variants[0]!.judge
+assert.equal(amendedJudge.request, '[#9a1f3b] which supplier invoices are still unpaid?')
+assert.deepEqual(amendedJudge.conversationBefore.map(turn => turn.role), ['user', 'assistant'])
+assert.deepEqual(amendedJudge.workThisTurn.map(item => 'tool' in item ? `tool:${item.tool}` : item.note), [
+  'tool:web_fetch',
+  'The person wrote while the agent worked: [in #9a1f3b] only the ones due this week please',
+  'Agent progress text: Narrowing to this week.',
+  'tool:web_fetch',
+])
+const amendedCalls = amendedJudge.workThisTurn.filter(item => 'tool' in item)
+assert.ok(amendedCalls[0] && 'result' in amendedCalls[0] && amendedCalls[0].result.includes('INV-2026-041'))
+assert.ok(amendedCalls[1] && 'result' in amendedCalls[1] && !amendedCalls[1].result.includes('INV-2026-041'))
+assert.ok(amended.production?.startsWith('Unpaid supplier invoices due this week'), 'reply from the sidecar')
+
 // An export made after this release keeps its anchor; an unknown shape fails clearly.
 const scratch = mkdtempSync(join(tmpdir(), 'agent-communication-'))
 try {
   const after = join(scratch, 'after-release.json')
   writeFileSync(after, JSON.stringify({ manifest: { blocks: [
-    { kind: 'anchor', messages: [{ role: 'system', content: `You are Mira.\n\nRules.\n\n${AGENT_REPLY_INSTRUCTIONS}` }] },
-    { kind: 'conversation', messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'Hi!' }] },
+    { kind: 'instructions', messages: [{ role: 'system', content: `You are Mira.\n\nRules.\n\n${AGENT_REPLY_INSTRUCTIONS}` }] },
+    { kind: 'request', messages: [{ role: 'user', content: 'hi' }] },
+    { kind: 'exchange', messages: [{ role: 'assistant', content: 'Hi!' }] },
   ] } }))
   const unchanged = prepareReplay(after, { productionMap: {}, askedForReferences: new Set() })
   assert.equal(unchanged.production, 'Hi!')
   assert.deepEqual(unchanged.variants[1]!.messages, unchanged.variants[0]!.messages)
   assert.ok(unchanged.variants[1]!.note)
+  const noRequest = join(scratch, 'no-request.json')
+  writeFileSync(noRequest, JSON.stringify({ manifest: { blocks: [
+    { kind: 'instructions', messages: [{ role: 'system', content: `You are Mira.\n\n${AGENT_REPLY_INSTRUCTIONS}` }] },
+    { kind: 'exchange', messages: [{ role: 'user', content: 'hi' }] },
+  ] } }))
+  assert.throws(() => prepareReplay(noRequest, { productionMap: {}, askedForReferences: new Set() }),
+    /has no request block/, 'no fallback to the last user message')
 } finally {
   rmSync(scratch, { recursive: true, force: true })
 }
