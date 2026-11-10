@@ -23,7 +23,11 @@ const textEvents = async (chunks: unknown[]): Promise<{ hasText: boolean; writte
     modelClient,
     streams: () => true,
     tools: [],
-    usageContext: { actorContext: {} } as unknown as ChatUsageContext,
+    usageContext: { actorContext: {
+      actionContext: { requestId: 'request-1' },
+      actor: { actorId: 'user-1', actorType: 'user', roles: [] },
+      tenant: { organizationId: 'org-1' },
+    } } as unknown as ChatUsageContext,
   })
   const texts = written.filter((frame) => frame.startsWith('event: text.delta'))
     .map((frame) => (JSON.parse(frame.split('data: ')[1]!) as { content: string }).content)
