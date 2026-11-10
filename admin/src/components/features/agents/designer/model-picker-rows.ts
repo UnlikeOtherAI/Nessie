@@ -121,11 +121,13 @@ export const choosableModelOptions = (
 
 /** What the field shows for a row: a choice's or a profile's name, else the model's. */
 export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>, t: Translate): string =>
-  row.tier ? tierName(row.tier, t) : row.profile ? row.profile.label : [
-    row.option.source === 'subscription' && row.option.fundingOwnerName
-      ? row.option.providerDisplayName : row.option.displayName,
-    modelFundingLabel(row.option),
-  ].filter(Boolean).join(' — ')
+  row.tier ? tierName(row.tier, t) : row.profile ? row.profile.label
+    // Several computers offer the same program: a row says which one, as the field does once it is chosen.
+    : row.option.localCliEngine ? modelOptionLabel(row.option) : [
+      row.option.source === 'subscription' && row.option.fundingOwnerName
+        ? row.option.providerDisplayName : row.option.displayName,
+      modelFundingLabel(row.option),
+    ].filter(Boolean).join(' — ')
 
 /**
  * The field's text for the selection: a choice's name in simple mode, else

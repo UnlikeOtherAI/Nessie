@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n'
-import { modelOptionLabel, modelOptionSubtitle } from '../src/components/features/agents/designer/model-options'
+import { modelOptionLabel, modelOptionSearchText, modelOptionSubtitle,
+} from '../src/components/features/agents/designer/model-options'
+import { pickerRowTitle } from '../src/components/features/agents/designer/model-picker-rows'
 
 // Claude Code or Codex on a computer is offered as "{engine} on {computer}",
 // spending the owner's own plan at its provider (executor docs/local-cli-engines.md).
@@ -26,6 +28,12 @@ test('a CLI engine is named for the computer it runs on and the provider its pro
     assert.equal(modelOptionSubtitle(codex), 'Your own plan · prompts go to OpenAI')
     assert.equal(modelOptionSubtitle({ ...codex, displayName: 'Claude Code', localCliEngine: 'claude-code' }),
       'Your own plan · prompts go to Anthropic')
+    // Two computers offering Codex are two rows, told apart in the list and found by the computer's name.
+    const row = (computer: string) => pickerRowTitle(
+      { option: { ...codex, localComputerLabel: computer }, tier: null }, (key) => key)
+    assert.equal(row('Mac mini'), 'Codex on Mac mini')
+    assert.equal(row('Maxis'), 'Codex on Maxis')
+    assert.ok(modelOptionSearchText(codex).includes('mac mini'))
     await i18n.changeLanguage('cs')
     await i18n.loadNamespaces('settingsConnections')
     assert.equal(modelOptionLabel(codex), 'Codex na počítači Mac mini')
