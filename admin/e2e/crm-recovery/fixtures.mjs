@@ -25,6 +25,15 @@ export const createRecoveryFixture = () => {
     setBinding: value => { binding = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
+      if (path === '/api/comms/contacts' && request.method() === 'GET') {
+        const rows = records['record-1'].deletedAt || url.searchParams.get('view') === 'unlinked' ? [] : [{
+          kind: 'record', seed: 'deepcrm:external-team:record-1', record: {
+            key: { provider: 'deepcrm', orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
+            displayName: 'Casey Morgan', fetchedAt: '2026-11-09T10:00:00Z', emails: [], phones: [],
+          },
+        }]
+        return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
+      }
       if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog'))
         return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
           authorityVersion: '1', schemaVersion: '1', canConfigure: true, mapping: null,
