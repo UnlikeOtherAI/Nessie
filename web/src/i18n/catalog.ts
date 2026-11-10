@@ -49,12 +49,15 @@ import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
 import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
+import type localAi from './locales/en-gb/localAi.json'
+import type localModelsGuide from './locales/en-gb/localModelsGuide.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
 import type projectManagement from './locales/en-gb/projectManagement.json'
 import type projectsGuide from './locales/en-gb/projectsGuide.json'
 import type sales from './locales/en-gb/sales.json'
+import type salesAgentGuide from './locales/en-gb/salesAgentGuide.json'
 import type scenes from './locales/en-gb/scenes.json'
 import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
@@ -99,12 +102,15 @@ export type Catalogs = {
   industries: typeof industries
   industryIndex: typeof industryIndex
   installation: typeof installation
+  localAi: typeof localAi
+  localModelsGuide: typeof localModelsGuide
   mcp: typeof mcp
   newsletter: typeof newsletter
   privacy: typeof privacy
   projectManagement: typeof projectManagement
   projectsGuide: typeof projectsGuide
   sales: typeof sales
+  salesAgentGuide: typeof salesAgentGuide
   scenes: typeof scenes
   sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams

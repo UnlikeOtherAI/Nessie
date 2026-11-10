@@ -40,11 +40,14 @@ import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { FolderSyncPage } from './folder-sync'
 import { InstallationPage } from './installation'
+import { LocalAiPage } from './local-ai'
+import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesPage } from './sales'
+import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
 import { SpreadsheetsPage } from './spreadsheets'
@@ -178,6 +181,13 @@ export const pages: Page[] = [
     group: 'solutions',
     namespaces: ['development'],
     path: '/development',
+  },
+  {
+    Component: LocalAiPage,
+    copy: englishCopy('localAi'),
+    group: 'solutions',
+    namespaces: ['localAi'],
+    path: '/local-ai',
   },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
@@ -326,6 +336,14 @@ export const pages: Page[] = [
     path: '/docs/outreach',
   },
   {
+    Component: SalesAgentGuidePage,
+    copy: englishCopy('salesAgentGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['salesAgentGuide'],
+    path: '/docs/sales-agent',
+  },
+  {
     Component: BrowsersGuidePage,
     copy: englishCopy('browsersGuide'),
     docsSection: 'guides',
@@ -388,6 +406,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['executorSetup'],
     path: '/docs/executor-setup',
+  },
+  {
+    Component: LocalModelsGuidePage,
+    copy: englishCopy('localModelsGuide'),
+    docsSection: 'setup',
+    group: 'resources',
+    namespaces: ['localModelsGuide'],
+    path: '/docs/local-models',
   },
   {
     Component: EuPage,

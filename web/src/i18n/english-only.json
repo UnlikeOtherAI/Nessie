@@ -25,10 +25,13 @@
     "executorSetup",
     "folderSync",
     "installation",
+    "localAi",
+    "localModelsGuide",
     "mcp",
     "projectManagement",
     "projectsGuide",
     "sales",
+    "salesAgentGuide",
     "sharedDocuments",
     "spreadsheets"
   ]

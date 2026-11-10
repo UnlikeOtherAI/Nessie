@@ -109,7 +109,7 @@ export function rawUiCandidates(file, source) {
   return candidates;
 }
 
-if (process.argv[1]?.endsWith('/report-raw-ui-strings.mjs')) {
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('/report-raw-ui-strings.mjs')) {
   const candidates = [];
   for (const file of await sourceFiles(sourceRoot)) {
     if (isLegacyExecutorUiFile(relative(sourceRoot, file))) continue;

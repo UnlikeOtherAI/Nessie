@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../hooks/useViewport'
 import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../navigation/full-bleed-layers'
-import { useSiteAgentDrawer, useSiteAgentRail } from '../../providers/site-agent-context'
+import { siteAgentRailMode, useSiteAgentDrawer, useSiteAgentRail } from '../../providers/site-agent-context'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
 import { HelpRail } from './HelpRail'
@@ -32,6 +32,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const store = drawer?.railStore
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const help = store?.help(path)
+  const pageAssistant = store?.pageAssistant(path)
   const { open, close: closeRail } = useSiteAgentRail(path)
   const close = () => {
     closeRail()
@@ -67,7 +68,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const enabled = drawer?.enabled && drawer.globalRail
   // The same rule HelpRail uses to show its Chat panel: Chat is on screen when
   // the rail is open and either the page has no Help or Help's Chat tab is chosen.
-  const chatVisible = Boolean(enabled && open && (!help || drawer?.mode === 'chat'))
+  const chatVisible = Boolean(enabled && open && siteAgentRailMode(drawer.mode, Boolean(help), Boolean(pageAssistant)) === 'chat')
   const setChatVisible = drawer?.setChatVisible
   useEffect(() => { setChatVisible?.(chatVisible) }, [chatVisible, setChatVisible])
   const visible = wide ? open : open || overlay.mounted

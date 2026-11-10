@@ -54,6 +54,10 @@
           "label": "Żvilupp tas-softwer",
           "summary": "Aġent CTO jikteb it-tickets u jibnihom fuq il-kompjuters tiegħek stess."
         },
+        "localAi": {
+          "label": "Il-mudelli tal-IA tiegħek",
+          "summary": "Ħaddem l-aġenti fuq il-pjan tal-IA tiegħek jew fuq mudelli li tospita int."
+        },
         "agents": {
           "label": "Aġenti tal-IA",
           "summary": "Iddeskrivi aġent f’konversazzjoni; tibqa’ inti li tmexxi waqt li jaħdem."
@@ -113,6 +117,7 @@
       "browsers": "Aġenti bil-browsers",
       "sharedDocuments": "Dokumenti kondiviżi",
       "development": "Żvilupp tas-softwer",
+      "localAi": "Il-mudelli tal-IA tiegħek",
       "agents": "Aġenti tal-IA",
       "projectManagement": "Ġestjoni tal-proġetti",
       "industries": "Setturi"

@@ -253,7 +253,8 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
     assert.deepEqual(carried?.messages, block.messages)
   }
   // The person's exact bytes, after the thread label every transcript turn opens with.
-  const asked = withThreadLabel(threadLabelOf({ id: started.messageId, rootMessageId: null }), ORIGINAL)
+  const asked = withThreadLabel(threadLabelOf(await h.prisma.message.findUniqueOrThrow({
+    where: { id: started.messageId }, select: { id: true, rootMessageId: true, createdAt: true } })), ORIGINAL)
   assert(JSON.parse(h.requests[0]!).messages.some((message: { content?: string }) => message.content === asked))
   assert.equal((await getGoal(h.prisma, started.payload.actorContext, owner)).state, 'complete')
   assert.equal(h.inferenceRequests.length, 3)

@@ -54,6 +54,10 @@
           "label": "Szoftverfejlesztés",
           "summary": "Egy CTO-ügynök megírja a jegyeket, és a saját gépeiden valósítja meg őket."
         },
+        "localAi": {
+          "label": "Saját MI-modellek",
+          "summary": "Futtassa az ügynököket saját MI-előfizetésén vagy saját üzemeltetésű modelleken."
+        },
         "agents": {
           "label": "MI-ügynökök",
           "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
@@ -113,6 +117,7 @@
       "browsers": "Böngészőt használó ügynökök",
       "sharedDocuments": "Megosztott dokumentumok",
       "development": "Szoftverfejlesztés",
+      "localAi": "Saját MI-modellek",
       "agents": "MI-ügynökök",
       "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
-import { executeToolBatch } from './tool-batch.js'
+import { executeToolBatch, type ExecutedToolResult } from './tool-batch.js'
 import { appendClosedToolExchange } from './loop-working-context.js'
 import { buildModelPrompt } from './execute/prompt.js'
 import { makeContext } from './execute/prompt.fixture.js'
@@ -19,15 +19,27 @@ test('completed persistence receipts reach the tool transcript while provider pa
     toolCalls: [{ toolCallId: providerId, toolName: 'web_fetch', arguments: {} }],
   })
   const messages: ProviderMessage[] = []
-  appendClosedToolExchange(messages, batch.results)
+  appendClosedToolExchange(messages, batch.results, { toolCallReceipts: true })
   const toolMessage = messages[0]
   assert.ok(toolMessage?.role === 'tool')
   assert.equal(toolMessage.toolCallId, providerId, 'the provider call/result pair cannot be renamed')
   assert.equal(batch.results[0]?.toolCallRecordId, persistedId)
   assert.match(messages[0]?.content ?? '', new RegExp(`Persisted successful tool_call id: ${persistedId}`))
   const failed: ProviderMessage[] = []
-  appendClosedToolExchange(failed, [{ ...batch.results[0]!, success: false }])
+  appendClosedToolExchange(failed, [{ ...batch.results[0]!, success: false }], { toolCallReceipts: true })
   assert.doesNotMatch(failed[0]?.content ?? '', /Persisted successful/)
+})
+
+test('only a worker-report run gets the tool_call id; every run keeps its retained-evidence reference', () => {
+  const result: ExecutedToolResult = { toolCallId: 'provider-call', toolName: 'web_fetch', inputSummary: 'Observed fixture',
+    output: 'Observed value.', success: true, toolCallRecordId: randomUUID(), evidenceRef: randomUUID() }
+  const ordinary: ProviderMessage[] = []
+  appendClosedToolExchange(ordinary, [result], { toolCallReceipts: false })
+  assert.equal(ordinary[0]?.content, `Observed value.\n[Retained evidence: ${result.evidenceRef}]`)
+  const worker: ProviderMessage[] = []
+  appendClosedToolExchange(worker, [result], { toolCallReceipts: true })
+  assert.equal(worker[0]?.content, `Observed value.\n[Retained evidence: ${result.evidenceRef}]`
+    + `\n[Persisted successful tool_call id: ${result.toolCallRecordId}]`)
 })
 
 test('generic worker run evidence is reachable without changing the shared prompt anchor', () => {

@@ -3,7 +3,7 @@ import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { SiteAgentFailure } from '../lib/site-agent-failure'
 import type { SiteAgentRailStore } from './site-agent-rail-store'
 
-export type SiteAgentMode = 'help' | 'chat'
+export type SiteAgentMode = 'help' | 'chat' | 'page'
 export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string; cards?: SiteAgentHostResourceReference[] }
 export type SiteAgentScreenshotPreview = { dataUrl: string; width: number; height: number }
 export type SiteAgentRail = { path: string; show: () => void; close: () => void; wide: boolean; open?: boolean }
@@ -67,6 +67,17 @@ export const useSiteAgentRail = (path: string) => {
 
 const NEVER_CHANGES = () => () => undefined
 const ZERO = () => 0
+
+/** The specialist available on this page, if its own permissions allow it. */
+export const useSiteAgentPageAssistant = (path: string) => {
+  const store = useSiteAgentDrawer()?.railStore
+  useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
+  return store?.pageAssistant(path)
+}
+
+/** Resolve unavailable URL choices without exposing an empty panel. */
+export const siteAgentRailMode = (mode: SiteAgentMode, hasHelp: boolean, hasAssistant: boolean): SiteAgentMode =>
+  hasAssistant && mode === 'page' ? 'page' : hasHelp && mode !== 'chat' ? 'help' : 'chat'
 
 /** Only real page guidance enables the Help choice beside Chat. */
 export const useSiteAgentHelp = (path: string): boolean => {

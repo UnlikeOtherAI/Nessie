@@ -54,6 +54,10 @@
           "label": "Forbairt bogearraí",
           "summary": "Scríobhann gníomhaire CTO na ticéid agus tógann sé iad ar do ríomhairí féin."
         },
+        "localAi": {
+          "label": "Do mhúnlaí IS féin",
+          "summary": "Rith gníomhairí ar do phlean IS féin nó ar mhúnlaí a óstálann tú féin."
+        },
         "agents": {
           "label": "Gníomhairí AI",
           "summary": "Déan cur síos ar ghníomhaire i gcomhrá; fan i gceannas agus é ag obair."
@@ -113,6 +117,7 @@
       "browsers": "Gníomhairí le brabhsálaithe",
       "sharedDocuments": "Cáipéisí roinnte",
       "development": "Forbairt bogearraí",
+      "localAi": "Do mhúnlaí IS féin",
       "agents": "Gníomhairí AI",
       "projectManagement": "Bainistíocht tionscadail",
       "industries": "Tionscail"
