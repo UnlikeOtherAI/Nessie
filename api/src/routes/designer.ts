@@ -59,8 +59,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
       sharedModelClient,
       {
         actorContext,
-        // The blueprint's rule, so the usage record names the model actually
-        // called and both faces of the Designer resolve it the same way.
+        // So the usage record names the model actually called.
         designerModel: resolveDesignerModel(sharedModelClient),
         ledgerIdentity,
         modelProvider: config.model.provider,

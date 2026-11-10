@@ -6,6 +6,7 @@ import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
 import {
   AGENT_DESIGNER_SLUG,
   type AgentEffort,
+  type AgentModelTier,
   type AgentRunLimits,
 } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
@@ -65,9 +66,13 @@ export type GlobalAgentBlueprint = {
    * the deployment.
    */
   identityToolIds: readonly string[]
-  /** Null ⇒ the organisation's default model (the Librarian's cost stance). */
-  provider?: string | null
-  model?: string | null
+  /**
+   * The tier of the organisation's models this built-in runs on, resolved
+   * under each team's residency like any agent's. A person may choose a
+   * private tier or their own model for their copy (model funding).
+   */
+  modelTier: AgentModelTier
+  /** Unused while on the organisation's models: the tier brings its own effort. */
   effort: AgentEffort
   runLimits?: AgentRunLimits
   /** v1: DM-homed only. The run-start assertion reads this. */
@@ -176,8 +181,7 @@ export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   // copies of the tools. The derivation carries `project_structure_read`
   // too — the read a ticket trigger's board, columns and channel come from.
   identityToolIds: DESIGNER_ACT_AS_USER_TOOL_IDS,
-  provider: null,
-  model: null,
+  modelTier: 'medium',
   effort: 'medium',
   home: 'per_user_dm',
   allowsSelfTriggers: false,
@@ -306,8 +310,7 @@ export const DASHBOARD_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   // provisioning verbs. The dashboard service resolves the live user member on
   // each call and mirrors its HTTP access checks.
   identityToolIds: [],
-  provider: null,
-  model: null,
+  modelTier: 'medium',
   effort: 'medium',
   home: 'per_user_dm',
   allowsSelfTriggers: true,
@@ -344,8 +347,7 @@ export const DELIVERY_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
     agent_design_discover: false,
   },
   identityToolIds: [],
-  provider: null,
-  model: null,
+  modelTier: 'medium',
   effort: 'medium',
   home: 'per_user_dm',
   allowsSelfTriggers: false,
@@ -374,6 +376,7 @@ export const PROJECT_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
     delegate: false,
     spawn_subtask: false,
   },
+  modelTier: 'medium',
   effort: 'medium',
   home: 'per_user_dm',
   allowsSelfTriggers: false,
@@ -388,8 +391,7 @@ export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
   buildSystemPrompt: () => CFO_PROMPT,
   toolPolicy: {},
   identityToolIds: [],
-  provider: null,
-  model: null,
+  modelTier: 'high',
   effort: 'high',
   home: 'per_user_dm',
   allowsSelfTriggers: false,
@@ -416,22 +418,3 @@ export const getGlobalAgentBlueprint = (
 ): GlobalAgentBlueprint | null =>
   (slug ? GLOBAL_AGENT_BLUEPRINTS.get(slug) ?? null : null)
 
-/**
- * Blueprint pin, else the deployment's designer override, else the
- * organisation's default model. One rule, so the DM face and the Agent Designer
- * page's sidebar face cannot resolve different models (D1/D9).
- */
-export const resolveGlobalAgentModel = (
-  blueprint: GlobalAgentBlueprint,
-): { model: string | null; provider: string | null } => {
-  if (blueprint.model) {
-    return { model: blueprint.model, provider: blueprint.provider ?? null }
-  }
-  if (blueprint.slug === AGENT_DESIGNER_SLUG) {
-    const override = process.env['NESSIE_DESIGNER_MODEL']?.trim()
-    if (override) {
-      return { model: override, provider: blueprint.provider ?? null }
-    }
-  }
-  return { model: null, provider: blueprint.provider ?? null }
-}

@@ -15,16 +15,12 @@ const PERSONAL_ASSISTANT_DELEGATION_MODE = 'act_as_requesting_user' as const
 const PERSONAL_ASSISTANT_SURFACE_POLICY = 'dm_only' as const
 
 export type PersonalAssistantAgentConfig = {
-  model?: string
-  provider?: string
   role?: string
   systemPrompt?: string
   toolPolicy?: Record<string, boolean>
 }
 
 type PersonalAssistantAgentCurrentConfig = {
-  model: string | null
-  provider: string | null
   role: string
   systemPrompt: string | null
   toolPolicy: Prisma.JsonValue | null
@@ -51,10 +47,12 @@ const createPersonalAssistantAgentData = (
 ) => ({
   agentKind: PERSONAL_ASSISTANT_AGENT_KIND,
   delegationMode: PERSONAL_ASSISTANT_DELEGATION_MODE,
-  model: config?.model ?? current?.model ?? null,
+  // The organisation's models at the stored tier; a person's own model for
+  // their assistant is their private choice (model funding), never this row.
+  model: null,
   name: PERSONAL_ASSISTANT_NAME,
   organizationId,
-  provider: config?.provider ?? current?.provider ?? null,
+  provider: null,
   role: config?.role ?? current?.role ?? 'assistant',
   surfacePolicy: PERSONAL_ASSISTANT_SURFACE_POLICY,
   systemManaged: true,
@@ -94,8 +92,6 @@ export const ensurePersonalAssistantAgent = async (
         where: { id: existing.id },
         select: {
           id: true,
-          model: true,
-          provider: true,
           role: true,
           systemPrompt: true,
           toolPolicy: true,

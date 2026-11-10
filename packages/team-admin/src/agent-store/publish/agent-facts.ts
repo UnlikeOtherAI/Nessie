@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
-import { looksLikeSubscriptionProviderColumn } from '@nessie/model-subscriptions'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   findProtectedExplicitToolPolicyKeys,
@@ -12,11 +11,14 @@ import {
   mcpToolPolicyDefault,
   type AgentInstallTool,
   type AgentListingModelHint,
+  type AgentModelTier,
   type AgentStoreGrantNeed,
   type ToolCategoryId,
 } from '@nessie/schemas'
 
-import { resolveModelTierCascade } from '../../model-tiers-cascade.js'
+import type { AgentModelTierConfig } from '../../agent-model-tier-admission.js'
+import { isOrganisationModelLane } from '../../model-lanes.js'
+import { resolveOrganisationModel } from '../../model-tier-resolution.js'
 import { AgentSnapshotConfigSchema, type AgentSnapshotConfig } from '../snapshot-config.js'
 
 /**
@@ -163,29 +165,33 @@ export const agentReachedApps = async (
 }
 
 /**
- * The model the agent ran on, as a recommendation: with the simple-choices
- * level it stood at when its team uses levels. A personal plan's model is
- * dropped — it is somebody's own subscription, not something to recommend.
- * The display name is the model's id: the deployment holds no catalogue of
- * names, and the screen resolves a friendlier one from the live catalogue.
+ * The model the agent ran on, as a recommendation: its tier of the
+ * organisation's models and the model that tier ran on here. A person's own
+ * model is never recommended — it is somebody's own subscription or computer —
+ * and neither is a tier this team's residency has no model for. The display
+ * name is the model's id: the screen resolves a friendlier one from the live
+ * catalogue.
  */
 export const agentModelHint = async (
   prisma: PrismaClient,
   agent: {
+    localInferenceBindingId: string | null
     model: string | null
     modelSubscriptionId: string | null
+    modelTier: AgentModelTier
     organizationId: string
     provider: string | null
     teamId: string
   },
+  config: AgentModelTierConfig,
 ): Promise<AgentListingModelHint | null> => {
-  const provider = agent.provider?.trim()
-  const model = agent.model?.trim()
-  if (!provider || !model || agent.modelSubscriptionId || looksLikeSubscriptionProviderColumn(provider)) return null
-  const tiers = await resolveModelTierCascade(prisma, { organizationId: agent.organizationId, teamId: agent.teamId })
-  const enabledTiers = tiers.resolved.value?.enabled ? tiers.resolved.value.tiers : []
-  const tier = enabledTiers.find((entry) => entry.provider === provider && entry.model === model)
-  return { displayName: model, model, provider, tierLevel: tier?.level ?? null }
+  if (!isOrganisationModelLane(agent)) return null
+  const resolution = await resolveOrganisationModel(prisma, {
+    config, organizationId: agent.organizationId, teamId: agent.teamId, tier: agent.modelTier,
+  })
+  if (resolution.kind === 'unavailable') return null
+  return { displayName: resolution.model, model: resolution.model, provider: resolution.provider,
+    tier: agent.modelTier }
 }
 
 export const SNAPSHOT_AGENT_SELECT = {
@@ -193,8 +199,10 @@ export const SNAPSHOT_AGENT_SELECT = {
   effort: true,
   contextStrategy: true,
   id: true,
+  localInferenceBindingId: true,
   model: true,
   modelSubscriptionId: true,
+  modelTier: true,
   provider: true,
   todosEnabled: true,
   toolPolicy: true,
@@ -213,9 +221,10 @@ export const buildSnapshotConfig = async (
   prisma: PrismaClient,
   agent: SnapshotAgentRow,
   place: { organizationId: string; teamId: string },
+  config: AgentModelTierConfig,
 ): Promise<AgentSnapshotConfig> => {
   const [model, tools, apps, grants, specialists] = await Promise.all([
-    agentModelHint(prisma, { ...agent, ...place }),
+    agentModelHint(prisma, { ...agent, ...place }, config),
     agentToolsSwitchedOn(prisma, agent.toolPolicy),
     agentReachedApps(prisma, { ...place, toolPolicy: agent.toolPolicy }),
     agentGrantNeeds(prisma, agent),
