@@ -1,4 +1,4 @@
-import type { AgentFailureNoticeKey } from '@nessie/schemas'
+import type { AgentFailureNotice, AgentFailureNoticeKey } from '@nessie/schemas'
 
 /** Closed host failures map to stable keys, never provider prose. */
 const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
@@ -27,14 +27,18 @@ export class LocalInferenceDispatchError extends Error {
   override readonly name = 'LocalInferenceDispatchError'
   readonly notice: AgentFailureNoticeKey
   readonly retryable: boolean
+  /** What the notice names: a CLI engine, the computer it is on and its sign-in command. */
+  readonly noticeDetail: Pick<AgentFailureNotice, 'subject' | 'computer' | 'command'>
 
   constructor(message: string, options: {
     notice?: AgentFailureNoticeKey; retryable?: boolean;
+    noticeDetail?: Pick<AgentFailureNotice, 'subject' | 'computer' | 'command'>
   } = {}) {
     super(message)
     const known = HOST_FAILURE_NOTICES[message]
     this.notice = options.notice ?? known?.notice ?? 'local_inference'
     this.retryable = options.retryable ?? known?.retryable ?? false
+    this.noticeDetail = options.noticeDetail ?? {}
   }
 }
 

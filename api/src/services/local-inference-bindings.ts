@@ -52,6 +52,8 @@ const selectedObservedModel = (
   manifestDigest: string,
   now: Date,
   profileId: string | null = null,
+  /** A `local_cli` host's engine: only that engine, signed in, is its model. */
+  cliEngine: string | null = null,
 ) => {
   if (!freshInventory(inventoryObservedAt, now)) return null
   const parsed = ObservedLocalModelSchema.array().safeParse(inventory)
@@ -60,6 +62,8 @@ const selectedObservedModel = (
     model.name === modelName
     && (profileId ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === profileId
       : isExecutorLocalWeightsSource(model))
+    && (model.cliEngine ?? null) === cliEngine
+    && (cliEngine === null || model.cliEngineState === 'ready')
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
@@ -126,7 +130,7 @@ export const prepareLocalInferenceBindingInTransaction = async (
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
-        role: true, personalProfileId: true, personalTeamId: true,
+        role: true, personalProfileId: true, personalTeamId: true, cliEngine: true, cliWithdrawnAt: true,
       },
     }),
     tx.user.findUnique({
@@ -185,6 +189,9 @@ export const prepareLocalInferenceBindingInTransaction = async (
     }
   }
   if (host.pausedAt) throw new LocalInferenceBindingError('HOST_PAUSED', 'This local host is paused.')
+  if (host.cliWithdrawnAt) {
+    throw new LocalInferenceBindingError('MODEL_NOT_LOCAL', 'This program is not offered by its computer right now.')
+  }
   const resolved = await resolveScopedSetting<boolean>(tx, {
     organizationId: input.organizationId,
     teamId: agent.teamId ?? (agent.systemManaged ? input.selectedTeamId ?? null : null),
@@ -200,6 +207,7 @@ export const prepareLocalInferenceBindingInTransaction = async (
     input.manifestDigest,
     new Date(),
     host.role === 'chatgpt' ? host.personalProfileId : null,
+    host.role === 'local_cli' ? host.cliEngine : null,
   )
   if (!model) {
     throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
@@ -234,6 +242,7 @@ export const prepareLocalInferenceBindingInTransaction = async (
         ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),
         ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
         ...(model.identitySource ? { identitySource: model.identitySource, modelRevision: model.modelRevision } : {}),
+        ...(model.cliEngine ? { cliEngine: model.cliEngine } : {}),
       },
       hostAuthorizationRevision: host.authorizationRevision,
       hostConnectionEpoch: host.connectionEpoch,

@@ -15,9 +15,21 @@ export const enteredModelContexts = async (db: Db, hostId: string): Promise<Map<
     select: { modelName: true, contextTokens: true } }))
     .map((row) => [row.modelName, row.contextTokens]))
 
-/** What a binding uses: the provider's own report, else what the owner entered, else nothing known. */
-export const modelContext = (model: { name: string; numCtxCap: number | null },
-  entered: ReadonlyMap<string, number>): number | null => model.numCtxCap ?? entered.get(model.name) ?? null
+/**
+ * The budget a Claude Code or Codex turn is sent with. The CLI manages its own
+ * window and reports none (executor docs/local-cli-engines.md §2), so its
+ * owner is never asked; this is the ordinary budget of a model of unknown
+ * window, the worker's `DEFAULT_CONTEXT_WINDOW_TOKENS`.
+ */
+export const LOCAL_CLI_CONTEXT_TOKENS = 100_000
+
+/**
+ * What a binding uses: the provider's own report, else the CLI engine's
+ * ordinary budget, else what the owner entered, else nothing known.
+ */
+export const modelContext = (model: { name: string; numCtxCap: number | null; cliEngine?: string | undefined },
+  entered: ReadonlyMap<string, number>): number | null => model.numCtxCap
+  ?? (model.cliEngine ? LOCAL_CLI_CONTEXT_TOKENS : entered.get(model.name) ?? null)
 
 export class LocalModelContextError extends Error {
   override readonly name = 'LocalModelContextError'
@@ -38,7 +50,7 @@ export const enterModelContext = async (prisma: PrismaClient, input: {
   const inventory = ObservedLocalModelSchema.array().safeParse(host?.inventory)
   const model = inventory.success ? inventory.data.find((item) => item.name === input.modelName) : undefined
   if (!host || !model) throw new LocalModelContextError('NOT_FOUND', 'That model is not on this computer.')
-  if (model.numCtxCap !== null) {
+  if (model.numCtxCap !== null || model.cliEngine) {
     throw new LocalModelContextError('CONTEXT_REPORTED', 'This computer already reports the model\'s context window.')
   }
   await prisma.localInferenceModelContext.upsert({

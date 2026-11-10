@@ -1197,7 +1197,13 @@
     "skill_unavailable": "Une compétence requise est indisponible ou a été retirée. Corrigez la sélection dans Compétences de cet agent, puis réessayez.",
     "skill_context_limit": "Les compétences toujours chargées dépassent la limite de contexte de cette tâche. Sélectionnez-en moins dans Compétences de cet agent, puis réessayez.",
     "skill_parent_policy": "Cet agent délégué exige une compétence que son exécution parente ne permet pas. Vérifiez les compétences des deux agents avant de réessayer.",
-    "local_source_permission": "Cette demande contient des sources que votre ordinateur n’est pas autorisé à recevoir. Vérifiez les autorisations des sources ou utilisez un ordinateur autorisé. Aucune demande n’a été envoyée au modèle local."
+    "local_source_permission": "Cette demande contient des sources que votre ordinateur n’est pas autorisé à recevoir. Vérifiez les autorisations des sources ou utilisez un ordinateur autorisé. Aucune demande n’a été envoyée au modèle local.",
+    "local_cli_signed_out": "{{subject}} sur {{computer}} est déconnecté. Exécutez `{{command}}` sur cet ordinateur pour vous connecter, puis réessayez.",
+    "local_cli_not_installed": "{{subject}} n’est plus sur {{computer}}. Installez-le sur cet ordinateur et connectez-vous, ou choisissez un autre modèle dans Modèle et limites de cet agent.",
+    "local_cli_unsupported": "Il manque à {{subject}} sur {{computer}} un réglage dont Nessie a besoin. Mettez {{subject}} à jour sur cet ordinateur, puis réessayez.",
+    "local_cli_stopped": "Cette demande a été arrêtée sur {{computer}}. Renvoyez votre message pour continuer.",
+    "local_cli_incomplete": "{{subject}} sur {{computer}} s’est arrêté sans réponse complète. Réessayez.",
+    "local_cli_changed": "{{subject}} sur {{computer}} a été mis à jour ou a changé de compte pendant cette demande. Réessayez."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",

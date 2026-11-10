@@ -63,7 +63,8 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
     drafts: (drafts.data ?? []).filter((draft) => draft.executorId === executorId),
     hostSessions: hostSessions.items,
     leases: leases.data ?? null,
-    models: hostsHere.length ? [...new Set(hostsHere.flatMap((host) => host.models.map((model) => model.name)))] : null,
+    models: hostsHere.length ? [...new Set(hostsHere.flatMap((host) =>
+      host.models.map((model) => model.displayName ?? model.name)))] : null,
     personName: (userId) => nameOf('user', userId).name,
     record,
     sharing: sharing.data?.executorId === executorId ? sharing.data : null,

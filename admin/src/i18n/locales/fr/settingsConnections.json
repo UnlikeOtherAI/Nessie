@@ -510,6 +510,27 @@
       "invalid": "Saisissez un nombre entier de tokens, jusqu’à 1 000 000.",
       "failed": "La fenêtre de contexte n’a pas pu être enregistrée. Réessayez.",
       "required": "Saisissez ci-dessous la fenêtre de contexte de ce modèle pour l’utiliser."
+    },
+    "cli": {
+      "option": "{{engine}} sur {{computer}}",
+      "optionSubtitle": "Votre propre abonnement · les demandes vont à {{vendor}}",
+      "disclosure": "{{engine}} sur {{computer}} répond avec votre propre abonnement {{vendor}}. Les demandes et les réponses vont à {{vendor}} ; elles ne restent pas sur l’ordinateur. Nessie ne facture aucun supplément pour l’inférence.",
+      "ready": "En ligne : les agents pour lesquels vous le choisissez envoient leurs demandes à {{vendor}} avec votre abonnement.",
+      "notReady": "En ligne : {{engine}} n’a pas encore indiqué qu’il est prêt.",
+      "switchedOff": "Désactivé sur {{computer}}. Activez « Mettre à disposition » pour {{engine}} dans Nessie Computer sur cet ordinateur pour l’utiliser de nouveau.",
+      "signedOut": "{{engine}} sur {{computer}} est déconnecté. Exécutez `{{command}}` sur cet ordinateur pour vous connecter.",
+      "notInstalled": "{{engine}} n’est pas sur {{computer}}. Installez-le sur cet ordinateur et connectez-vous pour l’utiliser.",
+      "terminationUncertain": "La demande précédente est peut-être encore en cours dans {{engine}}. Vérifiez-le sur cet ordinateur avant de reprendre.",
+      "actionFailed": "Nessie n’a pas pu mettre à jour ce programme. Réessayez.",
+      "loadFailed": "Impossible de charger les programmes d’IA de vos ordinateurs.",
+      "loading": "Chargement des programmes d’IA de vos ordinateurs…",
+      "capacityFailed": "Impossible de modifier les demandes simultanées. Réessayez.",
+      "resume": "Reprendre {{engine}}",
+      "pause": "Mettre {{engine}} en pause",
+      "disconnect": "Déconnecter {{engine}}",
+      "disconnectBody": "Les agents cesseront d’utiliser {{engine}} sur cet ordinateur. Il reste déconnecté jusqu’à ce que l’ordinateur soit de nouveau associé.",
+      "disconnectTitle": "Déconnecter {{engine}} ?",
+      "sharedCapacity": "Nombre de demandes auxquelles {{engine}} répond en même temps sur cet ordinateur."
     }
   },
   "accountsPresentation": {

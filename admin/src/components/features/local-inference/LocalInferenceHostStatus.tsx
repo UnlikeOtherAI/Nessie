@@ -14,6 +14,7 @@ import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { QueryState } from '../../shared/QueryState'
 import { PersonalPlanUsage } from './PersonalPlanUsage'
+import { localCliWithdrawnWords, localCliWordValues } from './local-cli-words'
 
 type LocalInferenceHostStatusProps = {
   /** Use the shared blocking confirmation when this surface is in a dialog. */
@@ -44,16 +45,28 @@ export const LocalInferenceHostStatus = ({
   const capacity = useLocalInferenceCapacity()
   const [actionError, setActionError] = useState<string | null>(null)
   const [revokeTarget, setRevokeTarget] = useState<LocalInferenceHost | null>(null)
-  const sourceWords = role === 'chatgpt' ? 'localInference.chatgpt' : 'localInference.host'
+  const sourceWords = role === 'chatgpt' ? 'localInference.chatgpt'
+    : role === 'local_cli' ? 'localInference.cli' : 'localInference.host'
+  const computerName = (host: LocalInferenceHost): string | null => computers.isPending ? null
+    : computers.data?.find((computer) => computer.id === host.executorId)?.label
+      ?? (host.cli ? null : host.displayLabel)
+  // A Claude Code or Codex row names its engine; its words carry the engine, computer and provider.
+  const cliValues = (host: LocalInferenceHost) => host.cli
+    ? localCliWordValues(host.cli.engine, computerName(host) ?? '') : {}
   const hostCopy = (host: LocalInferenceHost): string => {
     if (host.status === 'revoked') return t('localInference.host.revoked')
     if (host.status === 'needs_rebinding') return t('localInference.host.needsRebinding')
     if (host.resource?.healthReason === 'termination_uncertain') return t(`${sourceWords}.terminationUncertain`)
     if (host.resource?.paused ?? host.paused) return t('localInference.host.paused')
+    const withdrawn = localCliWithdrawnWords(host, computerName(host) ?? '', t)
+    if (withdrawn) return withdrawn
     if (host.availability === 'unknown') return t('localInference.host.unknown')
     if (host.availability === 'offline') return t('localInference.host.offline')
     if (role === 'chatgpt') return host.models.length === 0
       ? t('localInference.personalPlanUnavailable') : agentT('availability.chatgpt.online')
+    if (role === 'local_cli') {
+      return t(host.models.length === 0 ? 'localInference.cli.notReady' : 'localInference.cli.ready', cliValues(host))
+    }
     return host.models.length === 0
       ? t('localInference.host.onlineNoModels')
       : t('localInference.host.onlineReady')
@@ -62,8 +75,8 @@ export const LocalInferenceHostStatus = ({
   // placeholder its host was enrolled with.
   const hostName = (host: LocalInferenceHost): string | null => host.transport === 'desktop'
     ? t('localOllama.desktopLabel')
-    : computers.isPending ? null
-      : computers.data?.find((computer) => computer.id === host.executorId)?.label ?? host.displayLabel
+    : host.cli ? computerName(host) && t('localInference.cli.option', cliValues(host))
+      : computerName(host)
   const availabilityLabel = (host: LocalInferenceHost): string => host.availability === 'online'
     ? t('localInference.host.onlineLabel')
     : host.availability === 'offline' ? t('localInference.host.offlineLabel') : t('localInference.host.unknownLabel')
@@ -124,7 +137,8 @@ export const LocalInferenceHostStatus = ({
                       onClick={() => performHostAction(host.id, (host.resource?.paused ?? host.paused) ? 'resume' : 'pause')}
                       type="button"
                     >
-                      {(host.resource?.paused ?? host.paused) ? t(`${sourceWords}.resume`) : t(`${sourceWords}.pause`)}
+                      {t(`${sourceWords}.${(host.resource?.paused ?? host.paused) ? 'resume' : 'pause'}`,
+                        cliValues(host))}
                     </button>
                   ) : null}
                   <button
@@ -133,7 +147,7 @@ export const LocalInferenceHostStatus = ({
                     onClick={() => setRevokeTarget(host)}
                     type="button"
                   >
-                    {t(`${sourceWords}.disconnect`)}
+                    {t(`${sourceWords}.disconnect`, cliValues(host))}
                   </button>
                 </div>
                 {/* How many requests the computer takes at once is rarely changed. */}
@@ -141,7 +155,8 @@ export const LocalInferenceHostStatus = ({
                   <div className="basis-full">
                     <Disclosure label={t('localInference.advanced')}>
                       <FormField label={t('localInference.requestsAtOnce')}
-                        {...(role === 'local_weights' ? { help: t('localInference.host.sharedCapacity') } : {})}>
+                        {...(role === 'chatgpt' ? {}
+                          : { help: t(`${sourceWords}.sharedCapacity`, cliValues(host)) })}>
                         <Select className="max-w-[8rem]" disabled={capacity.isPending} onChange={(event) => {
                           setActionError(null)
                           capacity.mutate({ hostId: host.id, capacity: Number(event.target.value) }, {
@@ -162,8 +177,8 @@ export const LocalInferenceHostStatus = ({
       </QueryState>
       <ConfirmDialog
         blocking={confirmInDialog}
-        body={t(`${sourceWords}.disconnectBody`)}
-        confirmLabel={t(`${sourceWords}.disconnect`)}
+        body={t(`${sourceWords}.disconnectBody`, revokeTarget ? cliValues(revokeTarget) : {})}
+        confirmLabel={t(`${sourceWords}.disconnect`, revokeTarget ? cliValues(revokeTarget) : {})}
         destructive
         onCancel={() => setRevokeTarget(null)}
         onConfirm={() => {
@@ -172,7 +187,7 @@ export const LocalInferenceHostStatus = ({
         }}
         open={revokeTarget !== null}
         pending={action.isPending}
-        title={t(`${sourceWords}.disconnectTitle`)}
+        title={t(`${sourceWords}.disconnectTitle`, revokeTarget ? cliValues(revokeTarget) : {})}
       />
     </div>
   )

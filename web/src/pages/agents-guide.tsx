@@ -73,6 +73,14 @@ export const AgentsGuidePage = () => {
       <RichSteps items={copy.model.steps} />
       <RichItems items={copy.model.notes} tags={tags} />
 
+      <h3 id="model-on-your-computer">{copy.model.computer.title}</h3>
+      <p>{copy.model.computer.intro}</p>
+      <p><Rich tags={tags} text={copy.model.computer.before} /></p>
+      <RichSteps items={copy.model.computer.steps} />
+      <p><Rich text={copy.model.computer.wordsIntro} /></p>
+      <RichItems items={copy.model.computer.words} />
+      <RichItems items={copy.model.computer.notes} />
+
       <h2 id="sharing">{copy.sharing.title}</h2>
       <RichItems items={copy.sharing.items} />
       <p><Rich text={copy.sharing.ownershipIntro} /></p>

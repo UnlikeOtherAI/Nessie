@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Run an agent on Codex or Claude Code signed in on your computer",
+  "changes": [
+    "An agent's model picker now offers Codex and Claude Code from a computer you connected with Nessie Computer, once the program is installed and signed in there. The agent's turns run through that program under your own plan; no Nessie credits are used, and the picker says that prompts go to OpenAI or Anthropic.",
+    "Nessie Computer's AI tab and `nessie-computer ai local` stop saying \"Nessie doesn't offer this yet\": each program you leave on is offered to the team, and turning it off, signing out or removing it withdraws it with the reason.",
+    "A teammate can use your Codex or Claude Code only when you shared that computer with the team, as with a local model."
+  ],
+  "pullRequest": 1683
+}
