@@ -33,7 +33,7 @@ export const executeClaimedRun = async (
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     prompt: string
     /** The message the run was asked in (`prepareRunExecution`). */
-    trigger: { id: string; rootMessageId: string | null }
+    trigger: { id: string; rootMessageId: string | null; createdAt?: Date | null }
     planContext: RunPlanContext
     claimToken: string
     resumeState: Awaited<ReturnType<typeof loadCrashCheckpoint>>

@@ -61,7 +61,7 @@ test('search pages a stable compact index without leaking other scopes or refere
 
 test('search handles unmatched and malformed queries and retains schema-budget enforcement', () => {
   const huge = operation('huge')
-  huge.descriptor.inputSchema = { type: 'object', description: 'x'.repeat(30_000) }
+  huge.descriptor.inputSchema = { type: 'object', description: 'x'.repeat(70_000) }
   const catalog = new ToolCatalog([huge])
   assert.equal(JSON.parse(catalog.execute({ action: 'search', query: 'missing' }).output).matchCount, 0)
   for (const query of [12, 'x'.repeat(241)]) assert.equal(catalog.execute({ action: 'search', query }).success, false)

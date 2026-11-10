@@ -6,16 +6,33 @@ rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
 
-Agents answer at colleague length by default. The base system prompt
-(`worker/src/run/execute/agent-behavior-prompt.ts`, assembled by
-`buildModelPrompt` in `prompt.ts`) gives that a *shape*
-rather than an adjective — lead with the answer, one short paragraph of plain
-prose, no headers/tables/bullets unless the content genuinely is a list, go
-long only when asked or when the content is irreducibly large, and on a
-scheduled run report by exception. "Concise" alone had been in there for a
-while and did not work: a routine hardware sweep still came back as ~400 words
-with a table. This is prompt guidance and never an output cap — depth has to
-stay one request away.
+Agents answer like colleagues, not like a system filing a report. The base
+system prompt (`worker/src/run/execute/agent-behavior-prompt.ts`, assembled by
+`buildModelPrompt` in `prompt.ts`) has two parts, placed apart on purpose.
+`AGENT_BEHAVIOR_INSTRUCTIONS` is how to do the work and opens the anchor,
+straight after the agent's name. `AGENT_REPLY_INSTRUCTIONS` is how to talk
+about it and closes the anchor, after the agent's own documents and every tool
+block. It asks for the result first; anything uncertain or unfinished only when
+it changes what the person should do; a shape that fits the message; no recital
+of steps, checks, tool names, counts or identifiers unless the person asks; and
+plain prose in the person's language. The reply guidance used to sit in the
+middle of the anchor, followed by about 20,000 characters of tool procedure,
+while six other paragraphs asked for proof, limitations and unconfirmed items.
+Replies took their register from those.
+
+The access line that `withProductAwareness` appends last, just before the model
+answers, ends with `PRODUCT_ACCESS_READING_NOTE`: the facts are for planning,
+never wording for the person. A reply had quoted `support=no` and
+`apps use=no` back to a person.
+
+The completion review (`COMPLETION_QUESTION` in
+`packages/runtime/src/run-decisions.ts` and the follow-up review in
+`worker/src/run/follow-up-review.ts`) judges whether the work was done from
+the observed actions, not from how much the answer recites. A short answer that
+gives the outcome is complete; it need not list steps, evidence or identifiers.
+
+All of this is guidance. No code caps a reply's length, and depth stays one
+request away.
 
 Not every completed turn needs a written reply. A persistent card (including an
 email or Send card) is itself the reply: its message carries the explanation and

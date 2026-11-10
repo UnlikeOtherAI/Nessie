@@ -97,7 +97,7 @@ export const prepareRunExecution = async (
     /** Whether a steer the run takes is waiting (`steeringProbeOf`); absent for a run that takes none. */
     steeringWaiting?: (() => Promise<boolean>) | undefined
     /** The message the run was asked in, whose thread labels an appended prompt. */
-    trigger: { id: string; rootMessageId: string | null }
+    trigger: { id: string; rootMessageId: string | null; createdAt?: Date | null }
   },
 ): Promise<RunExecutionSetup> => {
   context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)

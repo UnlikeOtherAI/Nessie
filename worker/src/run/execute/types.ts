@@ -402,8 +402,9 @@ export type StoredConversationMessage = {
    */
   attachmentNote?: string | null
   /**
-   * The thread this turn belongs to, `[#a3f9c1]` or `[in #a3f9c1]`
-   * (`threadLabelOf`), opening its first line when the prompt is built. Beside
+   * The thread this turn belongs to and the day it was written,
+   * `[#a3f9c1 2026-10-25]` or `[in #a3f9c1 2026-10-25]` (`threadLabelOf`),
+   * opening its first line when the prompt is built. Beside
    * `content` for the same reason as `attachmentNote`. Absent on a withheld
    * turn, which keeps only its placeholder.
    */

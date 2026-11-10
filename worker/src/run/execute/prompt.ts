@@ -125,7 +125,7 @@ export const buildModelPrompt = (
      * conversation is labelled with its thread as its own turn would be, and
      * the delivery fact says when the answer opens a thread under it.
      */
-    trigger?: { id: string; rootMessageId: string | null }
+    trigger?: { id: string; rootMessageId: string | null; createdAt?: Date | null }
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.

@@ -6,7 +6,8 @@ import { buildModelPrompt } from './prompt.js'
 import { makeContext } from './prompt.fixture.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import {
-  buildProductAccess, NESSIE_CONCEPTS, PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness,
+  buildProductAccess, NESSIE_CONCEPTS, PRODUCT_ACCESS_READING_NOTE, PRODUCT_AWARENESS_TOKEN_RESERVE,
+  withProductAwareness,
 } from './product-awareness.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
@@ -28,6 +29,9 @@ test('every concept remains present without access; short questions retain their
     }
     assert.match(access, /clients CRM=no, support=no;.*apps use=no, setup=no/)
     assert.match(access, /agent=private \(owner-only\)/)
+    // The facts are the model's to plan with; the line closes by saying so.
+    assert.ok(access.endsWith(` ${PRODUCT_ACCESS_READING_NOTE}`))
+    assert.equal(access.split(PRODUCT_ACCESS_READING_NOTE).length - 1, 1)
     assert.equal(original.length + 2, messages.length)
     assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready', 'local inference provenance remains valid')
   }
@@ -131,6 +135,7 @@ test('compaction leaves room for the bounded inference-only instructions', () =>
   assert.equal(before.availableTokens - after.availableTokens, PRODUCT_AWARENESS_TOKEN_RESERVE)
   const longestIdentity = { agentKind: 'personal_assistant' as const }
   const access = buildProductAccess({ agent: longestIdentity, catalog: catalog(['project_list']) })
-  const estimatedTokens = Math.ceil((NESSIE_CONCEPTS.length + access.length) / 4) + 32
+  const projected = `${access} ${PRODUCT_ACCESS_READING_NOTE}`
+  const estimatedTokens = Math.ceil((NESSIE_CONCEPTS.length + projected.length) / 4) + 32
   assert.ok(estimatedTokens <= PRODUCT_AWARENESS_TOKEN_RESERVE)
 })
