@@ -331,9 +331,12 @@
     "loadFailed": "Tikety se nepodařilo načíst."
   },
   "files": {
-    "unavailable": "Přehled souborů zatím není dostupný",
-    "messageAttachments": "Soubory můžete otevřít ve zprávách, ke kterým jsou přiložené.",
-    "openMessages": "Zobrazit zprávy"
+    "caption": "Soubory poslané v této konverzaci, od nejnovějších.",
+    "captionWithAgent": "Všechny soubory, které jste si s agentem {{name}} poslali, od nejnovějších.",
+    "empty": "V této konverzaci zatím nikdo neposlal žádný soubor.",
+    "emptyWithAgent": "S agentem {{name}} jste si zatím žádné soubory neposlali.",
+    "loadError": "Soubory se nepodařilo načíst.",
+    "agentDocuments": "Dokumenty agenta {{name}}"
   },
   "assistantPresences": {
     "title": "Přítomnost osobních asistentů",
