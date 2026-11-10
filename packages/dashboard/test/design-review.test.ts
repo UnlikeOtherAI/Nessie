@@ -161,7 +161,8 @@ test('caption_hidden fires for a caption on a widget too short to show it', () =
     binding: kind === 'stat' ? { value: 'value' } : { columns: [{ key: 'name', label: 'Name' }] },
   })
   const lg = [rect(1, 0, 0, 6, 4), rect(2, 6, 0, 6, 4), rect(3, 0, 4, 12, 6)]
-  assert.deepEqual(review([captioned(1, 'stat', 'Revenue'), stat(2, 'Orders'), captioned(3, 'table', 'Accounts')], lg), [
+  const widgets = [captioned(1, 'stat', 'Revenue'), stat(2, 'Orders'), captioned(3, 'table', 'Accounts')]
+  assert.deepEqual(review(widgets, lg), [
     { rule: 'caption_hidden', widgetId: id(1), message: '"Revenue" is 4 grid rows (164 px) tall, and a caption '
       + 'shows from 6 rows. Move its words into the subtitle or detail, or make the widget taller.' },
   ])
