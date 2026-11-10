@@ -10,8 +10,8 @@
     "gap": "Alt, der er mere præcist end det — et bestemt sted, en by eller et datacenter — er med vilje ikke angivet her, fordi det ville blive forældet, uden at nogen lagde mærke til det."
   },
   "selfHosting": {
-    "title": "Med selvhosting er valget dit",
-    "setting": "<strong>Hvor en selvhostet instans kører, er en driftsindstilling, ikke en produktindstilling.</strong> Vejen med én maskine er en Docker Compose-stack, som du placerer på en maskine, du selv vælger. I Terraform-træet til en administreret cloud er regionen et input helt uden standardværdi: intet her kan gættes, så intet her har en standardværdi, og databasen, objektlagerets bucket og tjenesterne følger alle den region, du angiver.",
+    "title": "Selvhosting for erhvervskunder",
+    "setting": "Selvhosting af Nessie-platformen er for erhvervskunder, der udruller den på deres organisations infrastruktur. Installér Nessie Computer for at forbinde din egen maskine til Nessie. <strong>Hvor en selvhostet instans kører, er en driftsindstilling, ikke en produktindstilling.</strong> Vejen med én maskine er en Docker Compose-stack, som du placerer på en maskine, du selv vælger. I Terraform-træet til en administreret cloud er regionen et input helt uden standardværdi: intet her kan gættes, så intet her har en standardværdi, og databasen, objektlagerets bucket og tjenesterne følger alle den region, du angiver.",
     "structure": "To strukturelle detaljer har betydning for samme spørgsmål. Køen og realtidstransporten er begge PostgreSQL — der er ingen Redis og ingen message broker i forløbet, så der er ikke noget tredje system at placere. Og objektlageret er S3-kompatibelt og ikke bundet til én leverandør; referenceopsætningen kører MinIO i en container på et privat netværk uden egen indgang udefra. De dele, der skal køre et sted, er databasen, objektlageret og de to Node-tjenester, og de kører alle dér, hvor du placerer dem. Hvordan du sætter det op, står på <installation>installationssiden</installation>."
   },
   "holds": {
