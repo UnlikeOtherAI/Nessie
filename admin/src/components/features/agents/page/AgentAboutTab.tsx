@@ -344,7 +344,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, documents, form, onSele
   return (
     <PageBody>
       <AgentSaveLine form={form} />
-      {builtIn ? <BuiltInAgentNote /> : null}
+      {builtIn ? <BuiltInAgentNote agent={agent} /> : null}
       <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectView={onSelectView} />
       {agent.parentAgentId ? <HelperOf agent={agent} /> : null}
 

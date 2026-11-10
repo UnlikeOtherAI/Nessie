@@ -9,9 +9,9 @@
     "modelUnavailable": "Son modèle n'est plus disponible, il ne peut donc pas démarrer de nouveaux travaux.",
     "needsAttention": "À surveiller",
     "noChannels": "Pas sur aucune chaîne que vous pouvez voir pour l'instant. Ajoutez-le à une chaîne parmi les membres de cette chaîne.",
-    "oneScheduleStopped": "Un planning s'est arrêté.",
-    "schedulesStopped": "Les planifications {{count}} ont cessé de s'exécuter.",
-    "openSchedule": "Ouvrir les planifications",
+    "oneScheduleStopped": "Un déclencheur s’est arrêté.",
+    "schedulesStopped": "{{count}} déclencheurs se sont arrêtés.",
+    "openSchedule": "Ouvrir les déclencheurs",
     "privateConversation": "Uniquement dans la conversation privée de son propriétaire.",
     "whereItWorks": "Où ça marche",
     "helperOf": "Créé par",
@@ -72,7 +72,7 @@
       "about": "Son nom, ses instructions et son modèle, où il travaille et ce qui demande votre attention.",
       "access": "Qui peut utiliser cet agent, ainsi que les outils, applications, navigateur cloud et adresse e-mail qu’il peut utiliser.",
       "activity": "Ses conversations, ses exécutions en échec et le journal des outils.",
-      "schedule": "Tout ce qui réveille cet agent : les plannings, les intervalles, les colonnes du tableau et les veilles documentaires.",
+      "schedule": "Tout ce qui réveille cet agent : les plannings, les intervalles, les événements, les webhooks, les colonnes du tableau, les veilles documentaires et les démarrages manuels.",
       "subAgents": "consulter la structure des spécialistes ; poursuivre dans le chat pour concevoir et enregistrer une équipe",
       "todos": "Créez, consultez et gérez les tâches et modèles réutilisables de cet agent.",
       "skills": "choisir les compétences que cet agent peut utiliser",
@@ -90,7 +90,8 @@
   },
   "builtIn": {
     "description": "Nessie maintient cet agent ; sa configuration ne peut donc pas être modifiée ici. Vous pouvez choisir le modèle qu’il utilise dans vos propres conversations.",
-    "provided": "Fourni par Nessie"
+    "provided": "Fourni par Nessie",
+    "homeConversation": "Votre conversation avec lui est privée, et il y travaille avec vos autorisations."
   },
   "config": {
     "effort": "Effort",
@@ -198,7 +199,7 @@
     "access": "Accès",
     "activity": "Activité",
     "ariaLabel": "Sections de l’agent",
-    "schedule": "Calendrier",
+    "schedule": "Déclencheurs",
     "subAgents": "Sous-agents",
     "todos": "Tâches",
     "skills": "Compétences",

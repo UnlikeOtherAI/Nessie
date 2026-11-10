@@ -9,9 +9,9 @@
     "modelUnavailable": "Jeho model již není k dispozici, takže nemůže zahájit novou práci.",
     "needsAttention": "Vyžaduje pozornost",
     "noChannels": "Zatím ne v žádném kanálu, který můžete vidět. Přidejte jej do kanálu od členů tohoto kanálu.",
-    "oneScheduleStopped": "Plán přestal běžet.",
-    "schedulesStopped": "Plány {{count}} přestaly běžet.",
-    "openSchedule": "Otevřete plán",
+    "oneScheduleStopped": "Spouštěč přestal běžet.",
+    "schedulesStopped": "Spouštěče, které přestaly běžet: {{count}}.",
+    "openSchedule": "Otevřít Spouštěče",
     "privateConversation": "Pouze v soukromé konverzaci jeho vlastníka.",
     "whereItWorks": "Kde to funguje",
     "helperOf": "Vytvořil ho agent",
@@ -72,7 +72,7 @@
       "about": "Jeho název, pokyny a model, kde pracuje a vše, co vyžaduje pozornost.",
       "access": "Kdo může tohoto agenta používat a které nástroje, aplikace, cloudový prohlížeč a e-mailovou adresu může používat on.",
       "activity": "Jeho konverzace, neúspěšné běhy a protokol nástrojů.",
-      "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
+      "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, události, webhooky, sloupce tabulek, sledování dokumentů a ruční spuštění.",
       "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu",
       "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta.",
       "skills": "vybrat dovednosti, které agent smí používat",
@@ -90,7 +90,8 @@
   },
   "builtIn": {
     "description": "Tohoto agenta spravuje Nessie, takže jeho nastavení tady změnit nejde. Můžete si vybrat model, který používá ve vašich vlastních konverzacích.",
-    "provided": "Poskytuje Nessie"
+    "provided": "Poskytuje Nessie",
+    "homeConversation": "Vaše konverzace s ním je soukromá a agent v ní pracuje s vašimi oprávněními."
   },
   "config": {
     "effort": "Úsilí",
@@ -198,7 +199,7 @@
     "access": "Přístup",
     "activity": "Aktivita",
     "ariaLabel": "Sekce agenta",
-    "schedule": "Plán",
+    "schedule": "Spouštěče",
     "subAgents": "Podřízení agenti",
     "todos": "Úkoly",
     "skills": "Dovednosti",

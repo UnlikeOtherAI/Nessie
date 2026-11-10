@@ -9,6 +9,10 @@ import { hasPersonalAgentTodoScope } from '@nessie/schemas'
  * it may use, its to-dos, its specialists, what wakes it, and Advanced — the
  * way into what is opened rarely. One strip, in the URL as `?tab=`, for every
  * reader: a manager edits in place, anybody else reads the same tabs.
+ *
+ * What wakes it is named Triggers, as a conversation's tab is: a schedule is
+ * one kind of trigger beside webhooks, events and manual starts. Its id stays
+ * `schedule`, so `?tab=schedule` links written under the old name still open it.
  */
 export const AGENT_PAGE_TABS = ['about', 'skills', 'todos', 'sub-agents', 'schedule', 'advanced'] as const
 export type AgentPageTab = (typeof AGENT_PAGE_TABS)[number]

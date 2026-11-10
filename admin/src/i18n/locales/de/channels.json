@@ -164,16 +164,16 @@
     "join": "Beitreten",
     "searchMessages": "Nachrichten suchen",
     "systemManaged": "Systemverwaltet",
-    "details": "Details"
+    "details": "Details",
+    "openAgentPage": "Agentenseite öffnen"
   },
   "tabs": {
     "conversations": "Unterhaltungen",
     "messages": "Nachrichten",
     "files": "Dateien",
-    "agent": "Agent",
     "agents": "Agents",
     "todos": "Aufgaben",
-    "triggers": "Trigger",
+    "triggers": "Auslöser",
     "automations": "Automatisierungen",
     "sections": "Kanalbereiche"
   },
@@ -350,14 +350,7 @@
     "title": "Agents in diesem Kanal",
     "description": "Öffne einen Agent, um Identität, Tools, Aufgaben und Trigger anzuzeigen.",
     "create": "Agent erstellen",
-    "empty": "Diesem Kanal sind noch keine Agents zugeordnet.",
-    "edit": "Agent bearbeiten",
-    "instructions": "Anweisungen",
-    "noSystemPrompt": "Für diesen Agent ist noch kein System-Prompt konfiguriert.",
-    "noCustomSystemPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
-    "tools": "Tools",
-    "toolsDescription": "Alles, worauf {{name}} während einer Ausführung zugreifen kann.",
-    "open": "Agent öffnen"
+    "empty": "Diesem Kanal sind noch keine Agents zugeordnet."
   },
   "userInfo": {
     "conversationUnavailable": "Unterhaltung nicht verfügbar",

@@ -10,8 +10,9 @@ import { scopedContentStorageKey } from '../../../../lib/team-content-context'
  * The subject is a *set* of agents rather than one. A project channel with two
  * agents bound to it is exactly where "from my project, my group chat" is
  * asked, and it had no doorway at all while the rail insisted on a single
- * subject (`resolveConversationAgent`, which still decides the Agent / To-dos /
- * Triggers tabs — those genuinely need one subject and are left alone).
+ * subject (`resolveConversationAgent`, which still decides the To-dos and
+ * Triggers tabs and the header's way to the agent's page — those genuinely
+ * need one subject and are left alone).
  */
 
 import type { ScreenBarIcon } from '@nessie/screen-bar'

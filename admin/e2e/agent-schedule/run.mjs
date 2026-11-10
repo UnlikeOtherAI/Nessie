@@ -8,7 +8,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /**
- * The agent's Schedule tab, headless, at 1280 and 390 px
+ * The agent's Triggers tab, headless, at 1280 and 390 px
  * (docs/standards/done-schedules.md): nothing set up, live triggers only, live
  * with a few done one-offs, more done one-offs than a page holds, somebody who
  * does not manage the organisation, their own Personal Assistant, and an agent
@@ -95,7 +95,7 @@ const noPrimaryButton = async (page, label) =>
 
 const scenarios = {
   empty: async (page, label) => {
-    await page.getByText('Nothing runs automatically for Ondrej CTO yet.', { exact: true }).waitFor()
+    await page.getByText('Ondrej CTO has no triggers yet.', { exact: true }).waitFor()
     assert.equal(await doneTable(page).count(), 0, `${label}: no done list`)
     assert.equal(await liveRows(page).count(), 0)
     await page.getByRole('button', { name: 'Ask Ondrej CTO for a new schedule', exact: true }).waitFor()
@@ -147,7 +147,9 @@ const scenarios = {
     await page.getByRole('button', { name: 'Add an “Email received” trigger', exact: true }).waitFor()
     assert.equal(await page.getByTestId('agent-trigger-automations').count(), 0,
       `${label}: Automations is an owner's or admin's page`)
-    await page.getByTestId('agent-trigger-ask-here').waitFor()
+    // The assistant is asked for the two kinds it sets up itself.
+    assert.match(await page.getByTestId('agent-trigger-ask-here').innerText(),
+      /^To add a schedule or an “Email received” trigger, ask .+ in this conversation.$/u, label)
     await noPrimaryButton(page, label)
   },
   conversation: async (page, label) => {
@@ -263,7 +265,7 @@ const doorways = async (browser, viewport) => {
 /**
  * The two other screens that word a trigger's state: Automations › Schedules
  * and triggers, and a done one-off's own page. Each reads Done from the record,
- * as the Schedule tab does.
+ * as the Triggers tab does.
  */
 const otherScreens = async (browser, viewport) => {
   const label = `other screens ${viewport.name}`

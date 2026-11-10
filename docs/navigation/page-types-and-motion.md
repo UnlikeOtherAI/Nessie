@@ -135,10 +135,12 @@ shrinks.
 
 A conversation offers a different half of that list depending on what it is.
 Messaging one agent is a conversation with a subject, so it carries that
-agent's own sections — **Agent** (identity, tools, the way in to edit),
-**To-dos** and **Triggers** — each built from the very components
-`/admin/agents/:id` renders (its Access tab's tools, its Checklists and To-dos,
-its Schedule tab's list). A channel carries the room's sections instead —
+agent's own sections — **To-dos** and **Triggers** — each built from the very
+components `/admin/agents/:id` renders (its To-dos tab, its Triggers tab's
+list, whose address there stays `?tab=schedule`). Who the agent is, what it may use and how it is set
+up are on that page alone, and the conversation's header opens it: one icon
+action, **Open agent page** (`agentPageHeaderActions`), in the bar where it
+fits and under More where it does not. A channel carries the room's sections instead —
 **Automations**, and an **Agents** roster whose rows open `/admin/agents/:id`. The
 two sets are deliberately exclusive: an agent-shaped section on a channel has
 no single subject, and a roster of one on a DM is the shared-tab mistake that
@@ -150,14 +152,17 @@ facts that justify it arrive. The agent reads are two: `GET /api/agents` omits
 every system-managed row, so a global agent (the Agent Designer, the Dashboard
 Designer) arrives only with the `scope=all` read, and
 `useChannelPlaceableAgents` reports that one as `systemAgentsPending`. Leaving
-it out reset a Designer DM's `?tab=agent` to Messages on every reload.
+it out reset a Designer DM's `?tab=` to Messages on every reload.
 
-On an agent's own home DM — the Personal Assistant's, or a global agent's —
-the Agent section adds one banner (`SystemAgentBanner`): the conversation is
-private, the agent works there with the reader's permissions, its surface and
-delegation, and its model. It repeats nothing the section already shows (the
-identity card, the header's "System managed", Instructions, Tools), and it is
-never drawn where the agent is merely placed, because there it is advice-only.
+The conversation had an **Agent** section (`?tab=agent`) until 2026-11-10. It
+repeated the agent's page: identity, instructions and tools. An old link to it
+names no section now, so `useTabParam` reads it as the section the
+conversation opens on, without a redirect (`RETIRED_CHANNEL_TABS`). What the
+section said on a built-in agent's own home DM — the conversation is the
+reader's alone, and the agent works there with their permissions — is one
+sentence in the note on that agent's About tab (`BuiltInAgentNote`). A
+person's own assistant is added to a direct conversation with one agent from
+Details › People, since such a conversation has no Agents section.
 
 A named param is used wherever `tab` would collide: `status` on Keys and Saved
 keys because it narrows the list rather than switching a section, beside a
