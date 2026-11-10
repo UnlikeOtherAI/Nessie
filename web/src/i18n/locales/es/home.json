@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Ejecútalo donde deban estar tus datos.",
-        "text": "Aloja Nessie en la infraestructura que elijas, gratis para el uso interno de tu organización."
+        "text": "Los clientes empresariales pueden alojar la plataforma Nessie en la infraestructura de su organización. Instala Nessie Computer para conectar tu propio ordenador."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Solicita una invitación"
     },
     "selfHost": {
-      "title": "¿Prefieres alojarlo tú?",
-      "text": "Ejecuta Nessie para el uso interno de tu organización, en la infraestructura que elijas.",
-      "cta": "Guía de alojamiento"
+      "title": "Alojamiento empresarial",
+      "text": "Los clientes empresariales pueden desplegar la plataforma Nessie en su propia infraestructura. Para conectar tu propio ordenador, instala Nessie Computer.",
+      "cta": "Guía de alojamiento empresarial"
     },
     "byo": {
       "title": "Trae tus propias cuentas de IA",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Tú eliges",
-        "label": "la infraestructura para el uso interno de tu organización"
+        "label": "de infraestructura para alojamiento empresarial"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "datos",
         "value": "Hecho en la UE",
-        "detail": "Tu infraestructura, tus datos"
+        "detail": "Alojamiento empresarial en tu infraestructura"
       }
     }
   },
