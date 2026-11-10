@@ -25,8 +25,8 @@ export type GlobalAgentModelCatalogueFacts = {
 
 /** The model parameters, stated with both sources they may come from. */
 export const modelPairParameterLine = (): string =>
-  'modelTier — a level of the organisation's models, from the levels listed below; the default '
-  + 'when omitted. provider + model — only one of this person's own linked plans, whose provider '
+  "modelTier — a level of the organisation's models, from the levels listed below; the default "
+  + "when omitted. provider + model — only one of this person's own linked plans, whose provider "
   + `is written ${SUBSCRIPTION_PROVIDER_PREFIX}<key>, sent together and never with modelTier.`
 
 /**
@@ -88,7 +88,7 @@ const tierSection = (tiers: ModelTierOffers | null): string[] => {
       + 'An organisation owner or admin chooses that under Admin › AI models.']
   }
   return [
-    'Levels of the organisation's models offered to this team, least to most capable:',
+    "Levels of the organisation's models offered to this team, least to most capable:",
     ...tiers.tiers.map((offer) =>
       bullet(`${offer.tier} — runs on ${offer.displayName} (${offer.providerDisplayName}), effort ${offer.effort}`)),
   ]
@@ -98,6 +98,6 @@ export const modelCatalogueSection = (facts: GlobalAgentModelCatalogueFacts): st
   ...tierSection(facts.tiers),
   '',
   ...(facts.models === null
-    ? ['This person's own linked plans could not be read just now.']
+    ? ["This person's own linked plans could not be read just now."]
     : ownPlansSection(facts.models.filter((option) => option.source === 'subscription'))),
 ]
