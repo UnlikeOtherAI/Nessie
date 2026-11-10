@@ -88,18 +88,13 @@ export type LegendEntry = { label: string; color: string; value?: string }
  * card. `stacked` is the column beside a plot; otherwise it is a row under it.
  */
 export const SeriesLegend = ({ entries, stacked = false }: { entries: LegendEntry[]; stacked?: boolean }) => (
-  <ul
-    className={stacked
-      ? 'flex min-w-0 flex-col justify-center gap-1.5 text-xs'
-      : 'flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-1 text-[11px]'}
-    data-testid="widget-legend"
-  >
+  <ul className="dashboard-legend" data-stacked={stacked} data-testid="widget-legend">
     {entries.map((entry) => (
       <li className="flex min-w-0 items-center gap-1.5 text-[color:var(--tx2)]" key={entry.label}>
         <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: entry.color }} />
         <span className="truncate" title={entry.label}>{entry.label}</span>
         {entry.value ? (
-          <span className="ml-auto shrink-0 pl-3 font-medium tabular-nums text-[color:var(--tx)]">{entry.value}</span>
+          <span className="dashboard-legend-value">{entry.value}</span>
         ) : null}
       </li>
     ))}
@@ -121,8 +116,8 @@ export const ChartLayout = ({
   /** Put the legend beside the plot rather than under it. */
   side?: boolean
 }) => (
-  <div className={side ? 'flex h-full min-h-0 items-stretch gap-4' : 'flex h-full min-h-0 flex-col gap-2'}>
+  <div className="dashboard-chart" data-side={side}>
     <div className="min-h-0 min-w-0 flex-1" data-dashboard-plot>{children}</div>
-    {legend ? <div className={side ? 'flex w-[42%] max-w-[220px] min-w-0 shrink-0' : 'shrink-0'}>{legend}</div> : null}
+    {legend ? <div className="dashboard-chart-legend">{legend}</div> : null}
   </div>
 )
