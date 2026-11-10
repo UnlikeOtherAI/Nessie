@@ -262,7 +262,7 @@ runDatabaseTest('invalid completed model output is metered once and keeps an epi
     for (const answer of ['not JSON', JSON.stringify({ candidates: [{ kind: 'knowledge',
       content: 'x'.repeat(400), importance: 0.7, sourceMessageIds: [ids[0]] }] })]) {
       const extractor = createMemoryCandidateExtractor({ prisma,
-        resolveUtility: (async () => ({ provider: 'openai', model: 'scripted-invalid-result' })) as never,
+        resolveUtility: (async () => ({ effort: 'low', provider: 'openai', model: 'scripted-invalid-result' })) as never,
         recordUsage: (async () => { metered++ }) as never,
         runInference: (async () => { calls++; return { status: 'completed', finalAnswer: answer,
           invocations: [], toolCalls: [], requestId: parsed.origin.requestId,

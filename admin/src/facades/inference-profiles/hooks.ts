@@ -1,8 +1,7 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { inferenceProfileKeys } from './keys'
-import type { DeploymentModelRecord } from '../inference-models/hooks'
 
 export type CuratedProfile = {
   id: string
@@ -17,15 +16,6 @@ export type CuratedProfile = {
   dataHandling?: string
   currentRevisionId?: string
   routeGraph: { stages: Array<{ id: string; provider: string; model: string; role: string }> }
-}
-
-/** A profile as the model pickers offer it to anyone in the organisation. */
-export type OfferedModelProfile = {
-  id: string
-  label: string
-  guidance: string
-  provider: string
-  model: string
 }
 
 export type ProfileDraft = {
@@ -61,48 +51,6 @@ export const useCuratedProfiles = (enabled: boolean) => {
     enabled,
     queryKey: inferenceProfileKeys.all,
     queryFn: () => api.get<CuratedProfile[]>('/api/inference/routing-profiles'),
-  })
-}
-
-/** The profiles every member's model pickers offer in their own section. */
-export const useOfferedModelProfiles = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery({
-    enabled,
-    queryKey: inferenceProfileKeys.offered,
-    queryFn: () => api.get<OfferedModelProfile[]>('/api/inference/routing-profiles/offered'),
-    staleTime: 60_000,
-  })
-}
-
-export const useProfileModelSearch = (search: string) => {
-  const api = useApiClient()
-  return useQuery({
-    enabled: Boolean(search.trim()),
-    queryKey: inferenceProfileKeys.modelSearch(search),
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const query = new URLSearchParams({ model: search.trim(), limit: '100' })
-      const response = await api.getPage<DeploymentModelRecord[]>(`/api/inference/model-catalog?${query}`)
-      return response.data.filter((model) => model.enabled)
-    },
-  })
-}
-
-/**
- * The models a profile may run on — switched on at the organisation — in one
- * read of up to a hundred pairs, for an editor that filters as the person
- * types. A catalogue past that is narrowed by the search above it.
- */
-export const useEnabledModelOptions = (enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
-    enabled,
-    queryKey: inferenceProfileKeys.modelSearch(''),
-    queryFn: async () => {
-      const response = await api.getPage<DeploymentModelRecord[]>('/api/inference/model-catalog?limit=100')
-      return response.data.filter((model) => model.enabled)
-    },
   })
 }
 

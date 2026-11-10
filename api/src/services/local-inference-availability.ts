@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
-import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
+import { personalInferenceHostSourceIsCurrent,
   prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
   personalInferenceAuthorityIsUnavailable, localInferenceTeamShareAllows } from '@nessie/team-admin'
 import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
@@ -139,10 +139,6 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
       if (!live) return describe('offline', 'needs_reauthorization', revision)
       if (!samePersonalInferenceCustodian(live, prepared.data) || live.organizationId !== prepared.data.organizationId
         || live.teamId !== prepared.data.teamId) return describe('offline', 'needs_reauthorization', revision)
-      if (!await personalInferenceCloudPolicyAllows(prisma, { organizationId: input.organizationId, teamId,
-        modelName: model.name, providerModelId: model.providerModelId })) {
-        return describe('offline', 'policy_denied', revision)
-      }
     } catch { return describe('unknown', 'entitlement_unavailable', revision) }
   }
   // One generation at a time on most computers: a full one is still online,

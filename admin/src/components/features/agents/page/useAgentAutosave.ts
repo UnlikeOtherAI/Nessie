@@ -13,7 +13,8 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
-import { isSharedDefaultChoice } from '../designer/model-funding-options'
+import { fundingModelIdentity, isSharedDefaultChoice } from '../designer/model-funding-options'
+import { tierOfOption } from '../../model-tiers/tier-options'
 import { modelOptionUsesExecutor, modelSelectionUpdate } from '../designer/model-options'
 
 type Funding = z.infer<typeof AgentModelFundingSchema>
@@ -190,16 +191,15 @@ export const useAgentAutosave = ({
   const sendFunding = async (target: AgentRecord, option: AgentModelOption) => {
     const live = latest.current.funding
     if (!live || option.selectionDisabled) return
-    // A built-in also takes a private Ledger or local choice; its shared
-    // model is the way back and clears the choice rather than storing a copy.
+    // A built-in also takes a private tier or local choice; its shared tier
+    // is the way back and clears the choice rather than storing a copy.
     const boundId = modelOptionUsesExecutor(option) ? await bindingFor(target.id, option) : null
+    const modelTier = tierOfOption(option)
     const selection = option.modelSubscriptionId ? {
       model: option.model, provider: option.provider, subscriptionId: option.modelSubscriptionId,
     } : boundId ? {
       localInferenceBindingId: boundId, model: option.model, provider: option.provider,
-    } : target.systemManaged && !isSharedDefaultChoice(option, live) ? {
-      model: option.model, provider: option.provider,
-    } : null
+    } : target.systemManaged && modelTier && !isSharedDefaultChoice(option, target, live) ? { modelTier } : null
     // Another agent's own model is not this person's to clear.
     if (!selection && (!target.systemManaged || !live.canRevoke)) return
     const sentVersion = version.current
@@ -264,13 +264,13 @@ export const useAgentAutosave = ({
     reload.current = null
     version.current = funding.version
     binding.current = funding.currentLocalBindingId ?? null
-    const live = funding.current ?? funding.sharedDefault
-    if (live) {
+    if (agent) {
+      const live = fundingModelIdentity(agent, funding)
       stored.current = { ...stored.current, ...modelState(live) }
       dispatch({ fields: modelState(live), type: 'restore_fields' })
     }
     if (funding.version !== pending.sentVersion) setConflict(true)
-  }, [dispatch, funding])
+  }, [agent, dispatch, funding])
 
   /** Sends a committed change, holding whatever part of it would leave the agent invalid. */
   const commit = (patch: AgentFieldPatch) => {

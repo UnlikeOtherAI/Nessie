@@ -13,6 +13,7 @@ import {
   lockDelegationJob,
 } from './records.js'
 import { assertDelegationBudget } from './budget.js'
+import { profileRouteWithinResidency } from './profile-residency.js'
 
 /** The queue may retry transient setup failures, but its last attempt must settle the job. */
 export const failDelegationSetup = async (prisma: PrismaClient, runId: string): Promise<void> => {
@@ -88,10 +89,16 @@ export const admitDelegationRun = async (
         const target = !jobRoute ? await prisma.agent.findUniqueOrThrow({
           where: { id: source.targetAgentId }, select: { routingProfileId: true },
         }) : null
-        const route = jobRoute ?? (target?.routingProfileId && run.outcomeProfileRevisionId
-          ? await assertPinnedAgentRoutingProfileRoute(prisma, source.organizationId,
-            target.routingProfileId, run.outcomeProfileRevisionId)
-          : undefined)
+        const { channelId } = await prisma.thread.findUniqueOrThrow({
+          where: { id: run.threadId }, select: { channelId: true },
+        })
+        const route = await profileRouteWithinResidency(prisma, {
+          agentId: source.targetAgentId, channelId, organizationId: source.organizationId,
+          route: jobRoute ?? (target?.routingProfileId && run.outcomeProfileRevisionId
+            ? await assertPinnedAgentRoutingProfileRoute(prisma, source.organizationId,
+              target.routingProfileId, run.outcomeProfileRevisionId)
+            : undefined),
+        })
         if ((route?.revisionId ?? null) !== run.outcomeProfileRevisionId
           || (route?.provider ?? null) !== run.outcomeModelProvider
           || (route?.model ?? null) !== run.outcomeModel) {

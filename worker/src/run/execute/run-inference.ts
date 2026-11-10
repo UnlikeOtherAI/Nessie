@@ -19,6 +19,7 @@ import {
 import {
   parseRunId,
   reasoningEffortForAgentEffort,
+  type AgentEffort,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import { resolveWorkIdleLimitMs } from '@nessie/runtime'
@@ -31,7 +32,7 @@ import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
 import { meterDelegationInference } from '../delegation/inference.js'
-import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
 import { createStreamRedactor } from './stream-redaction.js'
@@ -47,12 +48,14 @@ import {
 
 const runtimeModelConfig = loadConfig().model
 
+/** One call's route and the reasoning effort it asks for: the run's own, or the helper's. */
+type RunModelRoute = { effort: AgentEffort; model: string | null; provider: string | null }
+
 export const createRunInference = (
   deps: ExecutionDependencies,
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
   context: RunContext,
   options: {
-    budgetModelOverride: BudgetModelOverride | null
     /**
      * The run-scoped Stop/Pause signal while the loop executes
      * (`run-control.ts`), undefined after it: every call this factory makes
@@ -72,8 +75,8 @@ export const createRunInference = (
     subscription: RunSubscriptionBinding | null
     local?: { binding: RunLocalInferenceBinding; runFence: string } | null
     thinkingRecorder: ThinkingRecorder
+    /** The organisation's Low tier for helper calls; null keeps them on the run's own model. */
     utilityModel: UtilityModel | null
-    resolveDocumentResearchModel?: () => Promise<UtilityModel | null>
   },
 ): RunInference => {
   let currentTurnStreamed = false
@@ -94,9 +97,10 @@ export const createRunInference = (
   const decisionClient = options.subscription || options.local ? undefined : deps.decisionClient
   const idleLimitMs = resolveWorkIdleLimitMs()
 
-  const runModel = {
-    model: options.budgetModelOverride?.model ?? context.agent.model,
-    provider: options.budgetModelOverride?.provider ?? context.agent.provider,
+  // The run's admitted model and effort: on the organisation's models, what
+  // its tier resolved to at funding admission (`organisation-model.ts`).
+  const runModel: RunModelRoute = {
+    effort: context.agent.effort, model: context.agent.model, provider: context.agent.provider,
   }
   const workerModelSnapshot = admitRunModelSnapshot(context, {
     cloudRoute: !options.local && !options.subscription
@@ -115,7 +119,7 @@ export const createRunInference = (
   const performUnmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
-    agentModel: { model: string | null; provider: string | null },
+    agentModel: RunModelRoute,
     allowEmptySuccess: boolean,
     streaming: boolean,
     maxOutputTokens?: number,
@@ -252,7 +256,7 @@ export const createRunInference = (
         },
         organizationId: context.channel.organizationId,
         ...(prepareMessages ? { prepareMessages } : {}),
-        reasoningEffort,
+        reasoningEffort: reasoningEffortForAgentEffort(agentModel.effort),
         stream: streaming,
         responseFormat,
         requestHeadersForProvider,
@@ -407,17 +411,14 @@ export const createRunInference = (
       throw error
     }
   }
-  let documentModel: Promise<UtilityModel | null> | undefined
   return {
     documentUtility: {
-      configured: Boolean(options.resolveDocumentResearchModel || options.local || options.subscription),
+      // Document analysis is a helper call: the organisation's Low tier, or
+      // the run's own model on a person's own lane.
+      configured: Boolean(options.utilityModel || options.local || options.subscription),
       run: async (messages, tools, utilityOptions) => {
-        documentModel ??= options.resolveDocumentResearchModel?.() ?? Promise.resolve(null)
-        const model = options.local || options.subscription ? runModel : await documentModel.catch(error => {
-          documentModel = undefined
-          throw error
-        })
-        if (!model) throw new Error('No priced document helper is available within this team’s model permissions.')
+        const model = options.local || options.subscription ? runModel : options.utilityModel
+        if (!model) throw new Error('No model is available for document analysis in this team.')
         return call(
           { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
           options.local ? coverGeneratedUtilityInput(messages) : messages,
@@ -457,9 +458,7 @@ export const createRunInference = (
         // the dispatcher still rejects any component an adapter forgot.
         options.local ? coverGeneratedUtilityInput(messages) : messages,
         tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
-        options.utilityModel && !utilityOptions?.continuesMainCall
-          ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
-          : runModel,
+        options.utilityModel && !utilityOptions?.continuesMainCall ? options.utilityModel : runModel,
         utilityOptions?.allowEmptySuccess === true,
         false,
         // A personal subscription cannot set an output cap; it keeps its pinned natural capacity.

@@ -224,6 +224,12 @@ export const AuditActionSchema = z.enum([
   // on/off, tier count, whether a credits-per-dollar conversion is set, and
   // the lock — no model names and no figures.
   'inference.model_tiers.installation_updated',
+  // The installation's model tier plan, written by the instance operator:
+  // tier counts per residency and whether a credits-per-dollar conversion is
+  // set — no model names and no figures.
+  'inference.model_tier_plan.updated',
+  // An organisation's or a team's residency: scope, team, value and lock.
+  'inference.model_residency.updated',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',

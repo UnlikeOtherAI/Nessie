@@ -158,7 +158,7 @@ try {
         return json({ ...visibleRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
       if (path === '/api/agents') return json([visibleRecord])
-      if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
+      if (path.includes('/model-funding')) return json({ current: null, version: null, canRevoke: false, options: [] })
       if (path.endsWith('/triggers') || path.endsWith('/triggers/activity') || path.endsWith('/trigger-sources')) return json([])
       if (path.endsWith('/status')) return json({ agentId, status: 'idle', since: stamp, activeSubAgents: [], lastActivityAt: stamp })
       if (path.endsWith('/memory')) return json({ canChange: false, enabled: false, refusal: null,
@@ -182,7 +182,7 @@ try {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       }
       if (path.includes('/models') || path === '/api/tools' || path === '/api/mcp/tools') return json([])
-      if (path === '/api/inference/routing-profiles/offered') return json([])
+      if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       return route.fallback()

@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -471,8 +471,9 @@ subject/model/unit/expiry binding, lifecycle credential and exact endpoint audie
 region transport regressions, catalogue authorization regressions and exact
 credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
 with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
-`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
-and phone collapsed/expanded rows, keyboard controls, independent switches,
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers the
+All models tab of Super users › AI models on desktop and phone: collapsed and
+expanded rows, keyboard controls, a Test button that leaves the row closed,
 standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
 Synthetic rates do not verify a live UOA tariff or provider settlement.
 

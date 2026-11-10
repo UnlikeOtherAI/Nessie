@@ -7,7 +7,7 @@ import { buildScopes } from './scopes.js'
 import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkeeping } from './lifecycle.js'
 import { publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
-import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
 import { createAgentMessage } from './agent-message.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { postSubscriptionReplacementCard, type SubscriptionReplacementCard } from './subscription-replacement-card.js'
@@ -27,16 +27,12 @@ type BudgetBlockOptions = {
    * computer, which costs no credits at all. Decided once at funding admission
    * (`admitRunFunding`) and read by both this gate and the mid-run probe.
    *
-   * The organization budget then does not apply, in either direction. Blocking
-   * would refuse a run the organization is not paying for — with "buy more
-   * credits" copy that names the wrong purse — and a `degrade` verdict would
-   * silently rewrite the run onto the organization's cheaper Ledger provider,
-   * moving the spend it was meant to cap. The per-run backstop envelope
+   * The organization budget then does not apply: blocking would refuse a run
+   * the organization is not paying for, with "buy more credits" copy that
+   * names the wrong purse. The per-run backstop envelope
    * (Agent.runLimits / NESSIE_RUN_BACKSTOP_*) still applies in full.
    */
   organizationPays?: boolean
-  /** An approved job profile cannot silently switch to an unrelated cheap route. */
-  outcomeRoutePinned?: boolean
 }
 
 export const terminalizeBudgetBlockedRun = async (
@@ -118,16 +114,13 @@ export const applyBudgetGate = async (
   context: RunContext,
   payload: RunExecuteJobPayload,
   options: BudgetBlockOptions = {},
-): Promise<
-  | { blocked: true }
-  | { blocked: false; modelOverride: BudgetModelOverride | null }
-> => {
+): Promise<{ blocked: boolean }> => {
   // Budget gate: refuse to spend on a model when the org is over its monthly cap.
   // Only a live human conversational turn (payload.interactive) is exempt by
   // default; automations — triggers (even manually fired), subtasks, mailbox,
   // scheduled runs — leave interactive unset and are throttled.
   if (options.organizationPays === false) {
-    return { blocked: false, modelOverride: null }
+    return { blocked: false }
   }
   // Admission, not observation: for a cap-enforcing budget this reads usage and
   // writes this run's reservation inside one locked transaction, so a run being
@@ -148,22 +141,6 @@ export const applyBudgetGate = async (
     },
   )
   const budgetDecision = evaluation.decision
-  // When over a degrade budget, run on the cheaper model instead of the agent's.
-  const budgetModelOverride =
-    budgetDecision.action === 'degrade'
-      ? { model: budgetDecision.model, provider: budgetDecision.provider }
-      : null
-  if (budgetModelOverride && options.outcomeRoutePinned) {
-    await terminalizeBudgetBlockedRun(deps, payload, context,
-      'The organization budget cannot run this job on its approved model route', options)
-    await maybeEmitBudgetAlerts(deps, context, evaluation)
-    return { blocked: true }
-  }
-  if (budgetModelOverride) {
-    console.warn(
-      `[worker] run ${context.run.id} degraded by budget to ${budgetModelOverride.provider}/${budgetModelOverride.model}`,
-    )
-  }
   if (budgetDecision.action === 'block') {
     await terminalizeBudgetBlockedRun(deps, payload, context, budgetDecision.reason, options)
     // Alerting runs AFTER the verdict is fully applied and never throws, so the
@@ -172,9 +149,9 @@ export const applyBudgetGate = async (
     return { blocked: true }
   }
 
-  // Observe a threshold crossing without touching the allow/degrade verdict.
+  // Observe a threshold crossing without touching the verdict.
   await maybeEmitBudgetAlerts(deps, context, evaluation)
-  return { blocked: false, modelOverride: budgetModelOverride }
+  return { blocked: false }
 }
 
 // The gate only ran pre-run, so a long run could spend far past the cap it was

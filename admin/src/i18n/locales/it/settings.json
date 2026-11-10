@@ -468,8 +468,6 @@
       "description": "Impostazioni ereditate o gestite da questo team.",
       "title": "Impostazioni del team",
       "modelsGroup": "Modelli",
-      "modelsTitle": "Modelli disponibili",
-      "modelsValue": "Modelli consentiti dai criteri",
       "localComputersTitle": "Computer locali",
       "localComputersAllowed": "Consentito",
       "localComputersDisabled": "Non consentito",
@@ -493,7 +491,8 @@
       "lockedKeys_few": "{{count}} chiavi bloccate a un livello superiore",
       "lockedKeys_many": "{{count}} chiavi bloccate a un livello superiore",
       "ownKeys_few": "{{count}} chiavi disponibili per questo team",
-      "ownKeys_many": "{{count}} chiavi disponibili per questo team"
+      "ownKeys_many": "{{count}} chiavi disponibili per questo team",
+      "residencyTitle": "Dove funzionano i modelli"
     },
     "inOrganization": "un team di {{organization}}",
     "inOrganizationTitle": "Un team di {{organization}}",

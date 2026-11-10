@@ -49,8 +49,8 @@ const get = async (harness: AgentStoreRouteHarness, url: string) => {
 }
 
 const INSTALL_BODY = {
-  apps: [], include: { checklists: true, documents: true, learned: true, schedules: true }, model: 'deepseek-v4-flash',
-  modelSubscriptionId: null, name: 'Mine', provider: 'deepseek', tools: [], visibility: 'team',
+  apps: [], include: { checklists: true, documents: true, learned: true, schedules: true },
+  modelSubscriptionId: null, modelTier: 'medium', name: 'Mine', tools: [], visibility: 'team',
 }
 
 dbTest('a listing the reader may not see answers 404 on every route that names it', async () => {

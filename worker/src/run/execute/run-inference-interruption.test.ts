@@ -92,7 +92,7 @@ const harness = async (t: TestContext, control?: AbortSignal) => {
   task: { id: 'task' } } as unknown as RunContext
   const { createRunInference } = await import('./run-inference.js')
   const inference = createRunInference({ prisma } as ExecutionDependencies, payload, context, {
-    budgetModelOverride: null, subscription: null, utilityModel: null,
+    subscription: null, utilityModel: null,
     thinkingRecorder: { appendReasoning: async () => undefined } as unknown as ThinkingRecorder,
     ...(control ? { controlSignal: () => control } : {}),
   })

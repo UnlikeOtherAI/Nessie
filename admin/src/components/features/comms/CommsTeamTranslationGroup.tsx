@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import type { CommsTranslationSettings } from '@nessie/schemas'
+import { AgentModelTierSchema, type CommsTranslationSettings } from '@nessie/schemas'
 
 import { useAutosave } from '../../../hooks/useAutosave'
 import { useUpdateCommsTranslationSettings } from '../../../facades/comms/translation'
@@ -11,22 +11,25 @@ import { Switch } from '../../primitives/Switch'
 import { Select } from '../../shared/FormControls'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
+import { modelTierName } from '../model-tiers/tier-copy'
+import { offerRunsOn } from '../model-tiers/tier-options'
 
-type Choice = Pick<CommsTranslationSettings, 'enabled' | 'provider' | 'model'>
+type Choice = Pick<CommsTranslationSettings, 'enabled' | 'modelTier'>
 
-const pairValue = (provider: string, model: string): string => JSON.stringify([provider, model])
-const choiceOf = ({ enabled, model, provider }: Choice): Choice => ({ enabled, model, provider })
+const choiceOf = ({ enabled, modelTier }: Choice): Choice => ({ enabled, modelTier })
 const sameChoice = (left: Choice, right: Choice) =>
-  left.enabled === right.enabled && left.provider === right.provider && left.model === right.model
+  left.enabled === right.enabled && left.modelTier === right.modelTier
 
 /**
  * The team's AI translation, for a team or organisation admin: one switch and
- * the exact model it uses, each saved when it is changed with the revision
- * last read (`useAutosave`). Nessie never falls back to another model, so the
- * switch turns on only once a model is chosen.
+ * the level it runs on, each saved when it is changed with the revision last
+ * read (`useAutosave`). The level is one of the team's own, so translation
+ * runs where the team's models may run; the switch turns on only once a level
+ * is chosen.
  */
 export const CommsTeamTranslationGroup = ({ settings }: { settings: CommsTranslationSettings }) => {
   const { t } = useTranslation('comms')
+  const { t: tiersT } = useTranslation('modelTiers')
   const update = useUpdateCommsTranslationSettings()
   const cache = useQueryClient()
   // What the admin last chose, shown until the settings read says the same.
@@ -57,8 +60,9 @@ export const CommsTeamTranslationGroup = ({ settings }: { settings: CommsTransla
   // Someone else's change is shown, not overwritten by trying again.
   const changedElsewhere = autosave.error instanceof ApiClientError
     && autosave.error.code === 'TRANSLATION_SETTINGS_CHANGED'
-  const pair = current.provider && current.model ? pairValue(current.provider, current.model) : ''
-  const listed = settings.availableModels.some((option) => pairValue(option.provider, option.model) === pair)
+  const tier = current.modelTier
+  const offered = settings.availableTiers.some((offer) => offer.tier === tier)
+  const nothingOffered = settings.availableTiers.length === 0
   return (
     <SettingsGroup
       description={(
@@ -68,20 +72,21 @@ export const CommsTeamTranslationGroup = ({ settings }: { settings: CommsTransla
       )}
       title={t('translation.thisTeam')}
     >
-      <SettingsRow description={pair ? undefined : t('translation.chooseModelFirst')} layout="compact-action"
+      <SettingsRow description={tier ? undefined : t('translation.chooseLevelFirst')} layout="compact-action"
         title={t('translation.aiTranslation')}>
-        <Switch checked={current.enabled} disabled={!pair} label={t('translation.teamTranslation')}
+        <Switch checked={current.enabled} disabled={!tier} label={t('translation.teamTranslation')}
           onChange={(enabled) => change({ enabled })} />
       </SettingsRow>
-      <SettingsRow title={t('translation.model')}>
-        <Select aria-label={t('translation.model')} onChange={(event) => {
-          const [provider, model] = JSON.parse(event.target.value) as [string, string]
-          change({ provider, model })
-        }} size="compact" value={listed ? pair : ''}>
-          {!listed ? <option disabled value="">{t('translation.chooseModel')}</option> : null}
-          {settings.availableModels.map((option) => (
-            <option key={pairValue(option.provider, option.model)} value={pairValue(option.provider, option.model)}>
-              {option.displayName} · {option.providerDisplayName}
+      <SettingsRow description={nothingOffered ? t('translation.noLevels') : undefined} title={t('translation.level')}>
+        <Select aria-label={t('translation.level')} disabled={nothingOffered}
+          onChange={(event) => change({ modelTier: AgentModelTierSchema.parse(event.target.value) })}
+          size="compact" value={tier ?? ''}>
+          {tier ? null : <option disabled value="">{t('translation.chooseLevel')}</option>}
+          {/* A level this team is no longer offered stays named until another is chosen. */}
+          {tier && !offered ? <option value={tier}>{modelTierName(tier, tiersT)}</option> : null}
+          {settings.availableTiers.map((offer) => (
+            <option key={offer.tier} value={offer.tier}>
+              {modelTierName(offer.tier, tiersT)} · {offerRunsOn(offer)}
             </option>
           ))}
         </Select>

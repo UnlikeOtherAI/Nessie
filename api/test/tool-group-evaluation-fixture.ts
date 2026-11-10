@@ -173,8 +173,6 @@ export const evaluationFixture = () => {
     budget: async () => ({ action: 'allow' }),
     validateModel: async (_prisma, input) => {
       assert.equal(input.teamId, teamId)
-      assert.equal(input.actingUserId, userId)
-      return { modelSubscriptionId: null }
     },
     recordUsage: async (_prisma, input) => {
       if (failUsage) throw new Error('Fixture usage write failed')

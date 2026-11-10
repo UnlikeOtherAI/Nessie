@@ -5,6 +5,7 @@ import {
   type EffectiveModelTiers,
   type InstallationModelTiersValue,
   type ModelTier,
+  type ModelTierEstimate,
   type ModelTierTokenPrice,
   type ModelTiersValue,
 } from '@nessie/schemas'
@@ -80,10 +81,10 @@ export const createModelTierPriceHold = (options: { holdMs?: number; now?: () =>
  */
 const pricesForEstimates = async (
   basis: ModelTierEstimateBasis | null,
-  tiers: readonly ModelTier[],
+  entries: readonly unknown[],
   prices: ModelTierPriceSource,
 ): Promise<ModelTierPrices | null> => {
-  if (!basis || basis.creditsPerUsd === null || tiers.length === 0) return null
+  if (!basis || basis.creditsPerUsd === null || entries.length === 0) return null
   try {
     return await prices()
   } catch (error) {
@@ -92,25 +93,35 @@ const pricesForEstimates = async (
   }
 }
 
-/** Levels in order, each with what the reference amount buys on its model today, or null. */
-export const estimateModelTiers = async (
-  tiers: readonly ModelTier[],
+/**
+ * Each entry, in the order given, with what the reference amount buys on its
+ * model today, or null. The one estimating step: simple-choice levels and the
+ * model tier plan's offers both go through it.
+ */
+export const estimateModelPairs = async <Entry extends { model: string; provider: string }>(
+  entries: readonly Entry[],
   basis: ModelTierEstimateBasis | null,
   prices: ModelTierPriceSource,
-): Promise<EffectiveModelTier[]> => {
-  const sorted = sortModelTiers(tiers)
-  const published = await pricesForEstimates(basis, sorted, prices)
-  return sorted.map((tier) => ({
-    ...tier,
+): Promise<Array<Entry & { estimate: ModelTierEstimate | null }>> => {
+  const published = await pricesForEstimates(basis, entries, prices)
+  return entries.map((entry) => ({
+    ...entry,
     estimate: basis && published
       ? estimateModelTierYield({
         creditsPerUsd: basis.creditsPerUsd,
-        price: published.get(modelPairKey(tier.provider, tier.model)) ?? null,
+        price: published.get(modelPairKey(entry.provider, entry.model)) ?? null,
         referenceCredits: basis.referenceCredits,
       })
       : null,
   }))
 }
+
+/** Levels in order, each with what the reference amount buys on its model today, or null. */
+export const estimateModelTiers = (
+  tiers: readonly ModelTier[],
+  basis: ModelTierEstimateBasis | null,
+  prices: ModelTierPriceSource,
+): Promise<EffectiveModelTier[]> => estimateModelPairs(sortModelTiers(tiers), basis, prices)
 
 /**
  * What a person picking a model gets from the value in force.

@@ -315,7 +315,8 @@ export const ChannelAgentInfoDrawer = ({
                     <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
                       {agent.status}
                     </span>
-                    <AgentModelChip agentId={agent.id} model={agent.model} provider={agent.provider}
+                    <AgentModelChip agentId={agent.id} model={agent.model} modelTier={agent.modelTier}
+                      provider={agent.provider}
                       privateConversation={activeChannel?.type === 'dm' && activeChannel.dmUserId === meUserId
                         && !activeChannel.isGroupDm} systemManaged={agent.systemManaged} />
                   </div>
