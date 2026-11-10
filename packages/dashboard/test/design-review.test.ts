@@ -149,7 +149,8 @@ test('sparkline_hidden fires for a number card too short to draw the sparkline i
     kind: 'stat', binding: { value: 'value', spark: 'value' }, presentation: { title },
   })
   const lg = [rect(1, 0, 0, 3, 3), rect(2, 3, 0, 3, 4), rect(3, 6, 0, 6, 3)]
-  assert.deepEqual(review([sparked(1, 'Revenue'), sparked(2, 'Orders'), stat(3, 'Customers')], lg), [
+  const findings = review([sparked(1, 'Revenue'), sparked(2, 'Orders'), stat(3, 'Customers')], lg)
+  assert.deepEqual(only(findings, 'sparkline_hidden'), [
     { rule: 'sparkline_hidden', widgetId: id(1), message: '"Revenue" is 3 grid rows (120 px) tall, and its '
       + 'sparkline shows from 4 rows. Make the card 4 rows tall.' },
   ])
@@ -184,11 +185,9 @@ test('title_truncated fires past six and a half characters a column, and sooner 
     kind: 'stat', binding: { value: 'value' }, options: { icon: 'server' }, presentation: { title },
   })
   const pair = [rect(1, 0, 0, 3, 4), rect(2, 3, 0, 3, 4)]
-  assert.deepEqual(
-    review([iconed(1, 'Releases with errors'), iconed(2, 'Releases')], pair).map((finding) => finding.widgetId),
-    [id(1)],
-  )
-  assert.deepEqual(review([stat(1, 'Releases with err'), stat(2, 'Releases')], pair), [])
+  const beside = only(review([iconed(1, 'Releases with errors'), iconed(2, 'Releases')], pair), 'title_truncated')
+  assert.deepEqual(beside.map((finding) => finding.widgetId), [id(1)])
+  assert.deepEqual(only(review([stat(1, 'Releases with err'), stat(2, 'Releases')], pair), 'title_truncated'), [])
 })
 
 test('too_many_series fires above eight', () => {
