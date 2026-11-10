@@ -13,7 +13,9 @@ export const AgentDeleteDialog = ({ agent, onClose, onDeleted }: {
 }) => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
-  const remove = useDeleteAgent()
+  // Where the delete is followed by leaving (the agent's own page), both happen
+  // as the request succeeds: that page is gone before `mutate()`'s callback runs.
+  const remove = useDeleteAgent(onDeleted ? () => { onClose(); onDeleted() } : undefined)
   const download = useDownloadAgentDocuments()
   return <ConfirmDialog
     body={<div className="grid gap-3">
@@ -38,7 +40,8 @@ export const AgentDeleteDialog = ({ agent, onClose, onDeleted }: {
     destructive
     onCancel={onClose}
     onConfirm={() => {
-      if (agent) remove.mutate(agent.id, { onSuccess: () => { onClose(); onDeleted?.() } })
+      // The list closes the dialog once its rows have been read again.
+      if (agent) remove.mutate(agent.id, onDeleted ? undefined : { onSuccess: onClose })
     }}
     open={agent !== null}
     pending={remove.isPending || download.isPending}

@@ -270,14 +270,21 @@ export const useCloneAgent = () => {
  * It exists because the members popup offered a one-tap duplicate and nothing
  * could remove what it created; one such row had to be deleted out of the
  * production database by hand.
+ *
+ * `onDeleted` hears of the delete the moment the request succeeds, before the
+ * re-read below. That re-read answers 404 for the deleted agent, which replaces
+ * the agent's own page — and whatever on it asked for the delete — with "this
+ * agent could not be found", so a callback handed to `mutate()` from that page
+ * is never called and the person was left standing there.
  */
-export const useDeleteAgent = () => {
+export const useDeleteAgent = (onDeleted?: () => void) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (agentId: string) => apiClient.delete<void>(`/api/agents/${agentId}?deleteDocuments=true`),
     onSuccess: async () => {
+      onDeleted?.()
       // Channels too, not only agents: the delete removed every binding, so a
       // cached channel record still lists the agent as a participant.
       await Promise.all([
