@@ -22,6 +22,7 @@ export const LocalAiPage = () => {
       <h2 id="two-ways">{copy.ways.title}</h2>
       <ul>{copy.ways.items.map((item) => <li key={item}><Rich text={item} /></li>)}</ul>
       <p>{copy.ways.after}</p>
+      <GuideFigure copy={copy.ways.figure} picture={localModelsMedia.aiTab} />
 
       <h2 id="how-it-works">{copy.how.title}</h2>
       <p>{copy.how.text}</p>
@@ -33,7 +34,6 @@ export const LocalAiPage = () => {
 
       <h2 id="who-decides">{copy.control.title}</h2>
       <ul>{copy.control.items.map((item) => <li key={item}>{item}</li>)}</ul>
-      <GuideFigure copy={copy.control.figure} picture={localModelsMedia.picker} />
 
       <h2 id="next">{copy.see.title}</h2>
       <p><Rich tags={tags} text={copy.see.text} /></p>
