@@ -92,7 +92,7 @@ dbTest('an edit of the agent suspends its live policy, whatever part of its defi
   await withoutUoaDeployment(() => withWorld(async (world, prisma) => {
     const edits: Array<[string, () => Promise<unknown>]> = [
       ['its model', () => updateAgentRecord(prisma, world.agentId, author(world), {
-        model: 'a-different-model', organizationId: world.organizationId,
+        modelTier: 'ultra', organizationId: world.organizationId,
       })],
       ['its role', () => updateAgentRecord(prisma, world.agentId, author(world), {
         organizationId: world.organizationId, role: 'Merges anything',
