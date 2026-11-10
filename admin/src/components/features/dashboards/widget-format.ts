@@ -144,6 +144,9 @@ export const formatAxisNumber = (value: number, format?: NumberFormat, locale?: 
   }
   return new Intl.NumberFormat(activeLocale(locale), {
     notation: 'compact',
+    // Said outright: left to the engine, a currency keeps its own minimum and
+    // some engines then write "£7.0k" where others write "£7k".
+    minimumFractionDigits: 0,
     maximumFractionDigits: 1,
     ...(format?.kind === 'currency' ? { style: 'currency' as const, currency: format.currency ?? 'USD' } : {}),
   }).format(value)
