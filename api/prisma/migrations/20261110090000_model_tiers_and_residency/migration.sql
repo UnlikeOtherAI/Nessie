@@ -34,6 +34,9 @@ ALTER TABLE "comms_translation_policies" ADD COLUMN "model_tier" "AgentModelTier
 
 -- ─── The simple-choices ladders that were in force ─────────────────────────
 --
+-- The `tier_migration_*` tables below are session-temporary working tables:
+-- they end with the migration's connection and are never part of the schema.
+--
 -- One row per ladder: the installation's (`installation_settings`) and each
 -- organisation's and team's own (`scoped_settings`, newest row per level, as
 -- the resolver read them). `is_ladder` is false for a lock-only or malformed
@@ -326,9 +329,3 @@ WHERE s."key" = 'inference.hostingRegions';
 
 DELETE FROM "scoped_settings" WHERE "key" = 'inference.modelTiers';
 DELETE FROM "installation_settings" WHERE "key" = 'inference.modelTiers';
-
-DROP TABLE "tier_migration_matches";
-DROP TABLE "tier_migration_target_ladders";
-DROP TABLE "tier_migration_targets";
-DROP TABLE "tier_migration_levels";
-DROP TABLE "tier_migration_ladders";

@@ -175,7 +175,9 @@ const withApp = async (run: (call: Call, context: Harness) => Promise<void>) => 
         || refuse(reply, 'Owner or admin access required'),
     requireSuperAdmin: async (context: AuthorizedActionContext, reply: FastifyReply) => {
       if (context.actor.actorType === 'user') {
-        const user = await prisma.user.findUnique({ select: { superAdmin: true }, where: { id: context.actor.actorId } })
+        const user = await prisma.user.findUnique({
+          select: { superAdmin: true }, where: { id: context.actor.actorId },
+        })
         if (user?.superAdmin) return true
       }
       return refuse(reply, 'Super-admin access required')
