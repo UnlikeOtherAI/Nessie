@@ -90,3 +90,14 @@ export const planAgentModelWrite = (input: {
     next,
   }
 }
+
+/** A write that must name its model, as the Agent Store install does: a tier, or a whole pair of one's own. */
+export const assertExactlyOneModelChoice = (choice: AgentModelPatch): void => {
+  assertSingleModelChoice(choice)
+  if (choice.modelTier === undefined
+    ? choice.provider === undefined || choice.model === undefined
+    : Boolean(choice.modelSubscriptionId)) {
+    throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
+      'Choose a level, or one of your own models.')
+  }
+}
