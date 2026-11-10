@@ -67,7 +67,11 @@
     ],
     "after": [
       "More detail, including what to do when it is signed out: <agents>Run it on Codex or Claude Code</agents>."
-    ]
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab for one team: Claude Code signed in with Make available on, Codex not installed, no ChatGPT plans, and one model server, Studio GPU, online with the model it reports.",
+      "caption": "The AI tab shows what this computer offers the selected team: Claude Code and Codex on their own sign-ins, and the model servers you added."
+    }
   },
   "server": {
     "title": "Add a model server",
@@ -112,11 +116,7 @@
     ],
     "after": [
       "There is no approval on the computer: choosing and saving is the approval, and only the computer's owner can do it."
-    ],
-    "figure": {
-      "alt": "An agent's Model field open, with a model from a computer listed under Your computers.",
-      "caption": "Models from your computers sit in their own group in the agent's model list."
-    }
+    ]
   },
   "check": {
     "title": "Check that it works",
