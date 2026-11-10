@@ -1,0 +1,57 @@
+{
+  "manifest": {
+    "blocks": [
+      {
+        "kind": "anchor",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Personal Assistant.\n\n- You have access to tools. Use them when needed to answer the request accurately.\n- When you finish, report what you did, what you verified and anything unconfirmed.\n- Keep answers short and in one paragraph where possible.\n- Match the register of the message you are replying to. Short casual question → short casual answer.\n\nUse tool_catalog to find and load the operations a task needs.\n\nWhen showing connected emails, use mail_present."
+          }
+        ]
+      },
+      {
+        "kind": "conversation",
+        "messages": [
+          {
+            "role": "user",
+            "content": "[#5be1d0] what's on my calendar tomorrow morning?"
+          }
+        ]
+      },
+      {
+        "kind": "prompt_system",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Current date and time: 2026-10-14T07:02:00.000Z (UTC, at run preparation)."
+          }
+        ]
+      },
+      {
+        "kind": "tool_exchange",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": null,
+            "toolCalls": [
+              {
+                "toolCallId": "call_7f2a",
+                "toolName": "calendar_events_list",
+                "arguments": {
+                  "timeMin": "2026-10-15T00:00:00Z",
+                  "timeMax": "2026-10-15T12:00:00Z"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "toolCallId": "call_7f2a",
+            "content": "[{\"id\": \"q8r2m1c0v4k7\", \"title\": \"Print vendor call\", \"start\": \"2026-10-15T08:30:00+02:00\", \"end\": \"2026-10-15T09:00:00+02:00\", \"allDay\": false, \"attendees\": [{\"email\": \"ops@ostrowprint.example\", \"responseStatus\": \"accepted\"}], \"status\": \"confirmed\"}, {\"id\": \"t3n9w5e1b2a6\", \"title\": \"Studio stand-up\", \"start\": \"2026-10-15T10:00:00+02:00\", \"end\": \"2026-10-15T10:15:00+02:00\", \"allDay\": false, \"attendees\": [], \"status\": \"confirmed\"}]\n[Retained evidence: 6d0c2f8e-41a7-4b9e-a3c5-1f2e9d7b8a60]\n[Persisted successful tool_call id: 0b7e5a3c-9d14-4f62-8e1b-c2a4d6f8e091]"
+          }
+        ]
+      }
+    ]
+  }
+}
