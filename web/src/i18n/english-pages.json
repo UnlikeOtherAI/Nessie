@@ -117,6 +117,11 @@
       "title": "Connect GitHub, Jira, Linear or Trello",
       "summary": "Bring work from GitHub, Jira, Linear or Trello onto a project board, and choose whether Nessie can change it."
     },
+    "dashboardsGuide": {
+      "navLabel": "Dashboards",
+      "title": "Dashboards",
+      "summary": "Show live numbers from a project's connected services and tickets, built by describing what you want to see."
+    },
     "agents": {
       "navLabel": "AI agents",
       "title": "Agents that work like colleagues and answer to you",
