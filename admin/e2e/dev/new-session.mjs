@@ -39,6 +39,10 @@ const fillForm = async (page, {
   return dialog
 }
 
+/** The fixture's address, whether or not this width draws the half it is in. */
+const at = (page, path) => page.locator(`main[data-fixture-path="${path}"]`)
+  .waitFor({ state: 'attached', timeout: 30_000 })
+
 const sent = (page) => page.evaluate(() => window.sessionStarts)
 
 export const checkNewSession = async (browser, output) => {
@@ -60,7 +64,7 @@ export const checkNewSession = async (browser, output) => {
     let dialog = await fillForm(page)
     await shot('form')
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
-    await page.locator(`main[data-fixture-path="/dev/${STUDIO}/${STARTED}"]`).waitFor({ timeout: 30_000 })
+    await at(page, `/dev/${STUDIO}/${STARTED}`)
     const [body] = (await sent(page)).bodies
     assert.equal((await sent(page)).bodies.length, 1, 'one start')
     assert.deepEqual({ root: body.root, path: body.path, prompt: body.prompt },
@@ -75,7 +79,7 @@ export const checkNewSession = async (browser, output) => {
     await page.getByRole('button', { name: 'Interrupt', exact: true }).click()
     await page.getByText('Interrupt requested on Studio Mac.', { exact: false }).waitFor()
     await headerAction(page, 'Close')
-    await page.locator('main[data-fixture-path="/dev"]').waitFor({ timeout: 30_000 })
+    await at(page, '/dev')
     assert.deepEqual((await sent(page)).closes, [{ ownerKey: `sha256:${'b'.repeat(64)}`, sessionId: STARTED }])
 
     // Waiting on the owner's approval in the assistant's conversation.
@@ -85,7 +89,7 @@ export const checkNewSession = async (browser, output) => {
     await page.getByTestId('dev-new-session-approval').waitFor({ timeout: 30_000 })
     await shot('approval')
     await dialog.getByRole('button', { name: 'Open the conversation', exact: true }).click()
-    await page.locator(`main[data-fixture-path="/channels/${CHANNEL}"]`).waitFor({ timeout: 30_000 })
+    await at(page, `/channels/${CHANNEL}`)
 
     // Refused by the computer: said in words, and the form can be sent again.
     await open(page, 'start=ready&outcome=refused')
@@ -127,7 +131,7 @@ export const checkNewSession = async (browser, output) => {
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
     await dialog.getByText('The start didn’t reach Nessie.', { exact: false }).waitFor()
     await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
-    await page.locator(`main[data-fixture-path="/dev/${STUDIO}/${STARTED}"]`).waitFor({ timeout: 30_000 })
+    await at(page, `/dev/${STUDIO}/${STARTED}`)
     const ids = (await sent(page)).bodies.map((entry) => entry.id)
     assert.equal(ids.length, 2)
     assert.equal(ids[0], ids[1], 'the retry repeats the same start')
