@@ -6,6 +6,7 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "test-harness/outreach-multi*.ts",
+    "test-harness/smoke-multi-diagnostics.ts", "test/smoke-multi-diagnostics.test.ts",
     "test-harness/tool-group-evaluation/**/*.ts", "test/tool-group-evaluation.test.ts",
     "test/tool-group-matrix.test.ts", "test/tool-group-heldout.test.ts", "test/tool-group-suites.test.ts",
     "test/tool-group-scoring.test.ts", "test/web-discovery.test.ts"]

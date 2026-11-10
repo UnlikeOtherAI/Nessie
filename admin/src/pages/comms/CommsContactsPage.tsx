@@ -34,6 +34,7 @@ import {
 import {
   useContactList, useOpenLinkSuggestions, useUnlinkedContactsPreview,
 } from '../../facades/comms-contacts/hooks'
+import { crmObjectsPath, useCrmCatalog } from '../../facades/comms-crm/profiles'
 import { crmFieldsPath, useCrmRecordSchema } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -89,6 +90,8 @@ export const CommsContactsPage = () => {
   // does not count.
   const activeTeamId = me?.context.teamId ?? ''
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
+  const recoveryCatalog = useCrmCatalog(activeAuthority
+    ? { provider: activeAuthority.provider, teamId: activeAuthority.teamId } : null)
   const lifecycleSchema = useCrmRecordSchema(view === 'people' && activeAuthority
     ? { kind: 'contacts', provider: activeAuthority.provider, teamId: activeTeamId } : null)
   const hasCrm = Boolean(activeAuthority)
@@ -327,6 +330,10 @@ export const CommsContactsPage = () => {
       <ScreenHeader
         actions={
           view === 'suggestions' || listGone ? undefined : [
+            ...(hasCrm && activeAuthority && recoveryCatalog.data?.objects.find(row => row.key === 'person') ? [{
+              id: 'deleted-records', kind: 'link' as const, label: t('recordLifecycle.deleted'), priority: 10,
+              href: `${crmObjectsPath(activeAuthority, recoveryCatalog.data.objects.find(row => row.key === 'person')!.id)}?state=deleted`,
+            }] : []),
             ...(hasCrm ? [{
               id: 'add-contacts',
               label: t('add.title'),

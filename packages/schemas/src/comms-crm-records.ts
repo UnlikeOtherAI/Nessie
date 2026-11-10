@@ -53,6 +53,7 @@ export const CrmRecordSchema = z.object({
   version: z.string().nullable(),
   values: z.record(z.unknown()),
   redactedKeys: z.array(z.string()),
+  deletedAt: z.string().datetime({ offset: true }).nullable().optional(),
 })
 export const CrmObjectSchema = z.object({
   kind: CrmRecordKindSchema,
@@ -63,6 +64,7 @@ export const CrmObjectSchema = z.object({
   authorityVersion: z.string(),
   schemaVersion: z.string(),
   authorityId: z.string(),
+  authorityBinding: z.string().optional(),
   objectId: z.string(),
   canConfigure: z.boolean(),
   fields: z.array(CrmFieldSchema),
@@ -99,6 +101,10 @@ export const CrmRecordWriteSchema = CrmWriteScopeSchema.extend({
     .refine((values) => Object.keys(values).length > 0 && Object.keys(values).length <= 200),
   version: z.string().nullable().optional(),
 }).strict()
+export const CrmRecordLifecycleSchema = CrmWriteScopeSchema.extend({
+  version: z.string().regex(/^\d+$/), confirmed: z.literal(true),
+}).strict()
+export const CrmRecordStateSchema = z.enum(['active', 'deleted'])
 export const CrmFieldDefinitionSchema = z
   .object({
     key: z

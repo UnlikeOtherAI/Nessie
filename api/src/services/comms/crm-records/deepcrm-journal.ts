@@ -26,6 +26,7 @@ const Links = z.object({
 /** Native reads keep DeepCRM's record and attribute policy in charge. */
 export const createDeepCrmJournal = (call: DeepCrmHumanCall, catalog: () => Promise<CrmAuthorityCatalog>) => ({
   async timeline(recordId: string, query: { cursor?: string; limit: number }): Promise<CrmJournalPage> {
+    const current = await catalog()
     const page = Timeline.parse(deepCrmPayload(await call('crm_record_timeline', {
       id: recordId, hops: 0, kinds: ['activity', 'note'], limit: query.limit,
       ...(query.cursor ? { cursor: query.cursor } : {}),
@@ -34,7 +35,8 @@ export const createDeepCrmJournal = (call: DeepCrmHumanCall, catalog: () => Prom
       if (item.record.object_type !== item.kind) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
       const value = (key: string) => item.record.redacted_attributes.includes(key)
         ? null : typeof item.record.data[key] === 'string' ? item.record.data[key] as string : null
-      return { id: item.record.id, kind: item.kind, occurredAt: item.occurred_at,
+      const objectId = current.objects.find(object => object.key === item.record.object_type)?.id
+      return { id: item.record.id, ...(objectId ? { objectId } : {}), kind: item.kind, occurredAt: item.occurred_at,
         activityKind: item.kind === 'activity' ? value('kind') : null,
         title: value(item.kind === 'note' ? 'title' : 'subject'), body: value('body'),
         redacted: item.record.redacted_attributes.length > 0 }

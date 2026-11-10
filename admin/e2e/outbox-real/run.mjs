@@ -27,6 +27,7 @@ import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
  *   DATABASE_URL=<fresh migrated database> node e2e/outbox-real/run.mjs
  */
 
+const prepareOnly = process.argv.includes('--prepare-only')
 const SHOTS = resolve(process.env.OUTBOX_REAL_SHOTS_DIR ?? resolve(tmpdir(), `outbox-real-${Date.now()}`))
 const url = databaseUrl()
 if (!url) throw new Error('outbox-real requires DATABASE_URL: a fresh migrated throwaway database')
@@ -105,76 +106,86 @@ try {
   await page.getByText('The Plough Inn').first().waitFor()
   await snap('outbox-list')
 
-  // Edit the first message, see it marked, send it: with no SMS provider here it does not leave, and says so.
-  await page.getByText('The Plough Inn').first().click()
-  await page.getByText('Why Rush Sales chose them').waitFor()
-  const text = page.getByRole('textbox', { name: 'Text' })
-  await text.fill(`${PUBS[0].body} Cheers!`)
-  await page.getByText('You edited this message.').waitFor()
-  await snap('outbox-edited')
-  await page.getByRole('button', { exact: true, name: 'Send text' }).click()
-  await page.getByText('The account could not send it.').first().waitFor()
-  await snap('outbox-send-refused')
-  const refused = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[0].id } })
-  assert.equal(refused.status, 'to_review')
-  assert.equal(refused.failureCode, 'sender')
-  assert.match(refused.body, /Cheers!$/u, 'the edit was saved with the attempt')
-  step('edited and sent a text; with no SMS provider it came back to review saying it did not leave')
+  if (!prepareOnly) {
+    // Edit the first message, see it marked, send it: with no SMS provider here it does not leave, and says so.
+    await page.getByText('The Plough Inn').first().click()
+    await page.getByText('Why Rush Sales chose them').waitFor()
+    const text = page.getByRole('textbox', { name: 'Text' })
+    await text.fill(`${PUBS[0].body} Cheers!`)
+    await page.getByText('You edited this message.').waitFor()
+    await snap('outbox-edited')
+    await page.getByRole('button', { exact: true, name: 'Send text' }).click()
+    await page.getByText('The account could not send it.').first().waitFor()
+    await snap('outbox-send-refused')
+    const refused = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[0].id } })
+    assert.equal(refused.status, 'to_review')
+    assert.equal(refused.failureCode, 'sender')
+    assert.match(refused.body, /Cheers!$/u, 'the edit was saved with the attempt')
+    step('edited and sent a text; with no SMS provider it came back to review saying it did not leave')
 
-  // Schedule the second for a minute from now; the worker takes it at its time.
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}`, { waitUntil: 'domcontentloaded' })
-  await page.getByText('Rush Sales suggests sending it').waitFor()
-  await page.getByRole('button', { name: 'Schedule…' }).click()
-  const dialog = page.getByRole('dialog')
-  const soon = new Date(Date.now() + 75_000)
-  const pad = (value) => String(value).padStart(2, '0')
-  await dialog.getByLabel('Send at').fill(`${soon.getFullYear()}-${pad(soon.getMonth() + 1)}-${pad(soon.getDate())}T${
-    pad(soon.getHours())}:${pad(soon.getMinutes())}`)
-  await snap('outbox-schedule-dialog')
-  await dialog.getByRole('button', { exact: true, name: 'Schedule' }).click()
-  await dialog.waitFor({ state: 'detached' })
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}?view=scheduled`, { waitUntil: 'domcontentloaded' })
-  await page.getByText('scheduled by').waitFor()
-  await snap('outbox-scheduled')
-  const scheduled = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[1].id } })
-  assert.equal(scheduled.status, 'scheduled')
-  assert.ok(await prisma.queueJob.findFirst({ where: { idempotencyKey: { startsWith: `outbox-send:${items[1].id}` } } }))
-  const taken = await eventually(async () => {
-    const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[1].id } })
-    assert.equal(row.status, 'to_review', 'the worker took the scheduled message at its time')
-    return row
-  }, 240_000)
-  step(`scheduled a text; the worker took it at its time and returned it as ${taken.failureCode}`)
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}`, { waitUntil: 'domcontentloaded' })
-  await page.getByText('It was not sent').waitFor()
-  await snap('outbox-scheduled-returned')
+    // Schedule the second for a minute from now; the worker takes it at its time.
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('Rush Sales suggests sending it').waitFor()
+    await page.getByRole('button', { name: 'Schedule…' }).click()
+    const dialog = page.getByRole('dialog')
+    const soon = new Date(Date.now() + 75_000)
+    const pad = (value) => String(value).padStart(2, '0')
+    await dialog.getByLabel('Send at').fill(`${soon.getFullYear()}-${pad(soon.getMonth() + 1)}-${pad(soon.getDate())}T${
+      pad(soon.getHours())}:${pad(soon.getMinutes())}`)
+    await snap('outbox-schedule-dialog')
+    await dialog.getByRole('button', { exact: true, name: 'Schedule' }).click()
+    await dialog.waitFor({ state: 'detached' })
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}?view=scheduled`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('scheduled by').waitFor()
+    await snap('outbox-scheduled')
+    const scheduled = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[1].id } })
+    assert.equal(scheduled.status, 'scheduled')
+    assert.ok(await prisma.queueJob.findFirst({ where: { idempotencyKey: { startsWith: `outbox-send:${items[1].id}` } } }))
+    const taken = await eventually(async () => {
+      const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[1].id } })
+      assert.equal(row.status, 'to_review', 'the worker took the scheduled message at its time')
+      return row
+    }, 240_000)
+    step(`scheduled a text; the worker took it at its time and returned it as ${taken.failureCode}`)
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[1].id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('It was not sent').waitFor()
+    await snap('outbox-scheduled-returned')
 
-  // Send the third back with a note; the agent rewrites it and it returns marked Rewritten.
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Send back to agent…' }).click()
-  await page.getByRole('dialog').getByRole('textbox').fill("Don't quote the price — invite them to a tasting.")
-  await snap('outbox-send-back-dialog')
-  await page.getByRole('dialog').getByRole('button', { exact: true, name: 'Send back' }).click()
-  await page.getByRole('dialog').waitFor({ state: 'detached' })
-  const rewritten = await eventually(async () => {
-    const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[2].id } })
-    assert.equal(row.status, 'to_review', 'the agent rewrote it')
-    assert.ok(row.rewrittenAt)
-    return row
-  }, 180_000)
-  assert.equal(rewritten.body, REWRITE.replace('Dave', 'Priya'))
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
-  await page.getByText('rewrote this after your note').waitFor()
-  await snap('outbox-rewritten')
-  step('sent one back with a note; the agent read it, rewrote it and it returned marked rewritten')
+    // Send the third back with a note; the agent rewrites it and it returns marked Rewritten.
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Send back to agent…' }).click()
+    await page.getByRole('dialog').getByRole('textbox').fill("Don't quote the price — invite them to a tasting.")
+    await snap('outbox-send-back-dialog')
+    await page.getByRole('dialog').getByRole('button', { exact: true, name: 'Send back' }).click()
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    const rewritten = await eventually(async () => {
+      const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[2].id } })
+      assert.equal(row.status, 'to_review', 'the agent rewrote it')
+      assert.ok(row.rewrittenAt)
+      return row
+    }, 180_000)
+    assert.equal(rewritten.body, REWRITE.replace('Dave', 'Priya'))
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('rewrote this after your note').waitFor()
+    await snap('outbox-rewritten')
+    step('sent one back with a note; the agent read it, rewrote it and it returned marked rewritten')
 
-  // Skip and restore, then the menu's counts as they stand.
-  await page.getByRole('button', { exact: true, name: 'Skip' }).click()
-  await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}?view=skipped`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Review again' }).click()
-  await eventually(async () => assert.equal((await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[2].id } }))
-    .status, 'to_review'))
-  step('skipped one and took it back into review')
+    // Skip and restore, then the menu's counts as they stand.
+    await page.getByRole('button', { exact: true, name: 'Skip' }).click()
+    await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}?view=skipped`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Review again' }).click()
+    await eventually(async () => assert.equal((await prisma.outboxItem.findUniqueOrThrow({
+      where: { id: items[2].id },
+    }))
+      .status, 'to_review'))
+    step('skipped one and took it back into review')
+
+  } else {
+    assert.equal(await prisma.commsMessage.count(), 0, 'prepare-only never sends')
+    assert.ok((await prisma.outboxItem.findMany()).every(item => item.status === 'to_review'))
+    assert.equal(await prisma.queueJob.count({ where: { topic: 'outbox.send' } }), 0)
+    step('prepare-only: all messages remain for human review; no send or schedule was attempted')
+  }
 
   await page.goto(`${ADMIN_URL}/channels/${room.id}`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('reply-summary').first().click()

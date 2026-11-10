@@ -445,7 +445,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "Le parent actuel a changé. Actualisez et vérifiez le remplacement.",
       "CRM_PARENT_INVALID": "Le parent actuel a changé. Actualisez et vérifiez le remplacement.",
       "CRM_REFERENCE_INVALID": "La modification n’a pas été enregistrée. Vérifiez vos droits CRM et réessayez.",
-      "CRM_RELATION_NOT_FOUND": "Le type de fiche est indisponible ou sa clé existe déjà. Actualisez les types de fiches."
+      "CRM_RELATION_NOT_FOUND": "Le type de fiche est indisponible ou sa clé existe déjà. Actualisez les types de fiches.",
+      "CRM_DELETE_RESTRICTED": "Des fiches liées empêchent la suppression. Vérifiez les relations avant de réessayer.",
+      "CRM_RESTORE_CONFLICT": "La fiche ou ses liens sont en conflit avec les données actuelles du CRM. Résolvez le conflit avant de restaurer."
     },
     "addValue": "Ajouter une valeur",
     "remove": "Supprimer",
@@ -1247,5 +1249,30 @@
     "retrying": "Nouvel essai",
     "startHelp": "Seuls les changements enregistrés après le début de la surveillance sont inclus.",
     "noAgents": "Aucun agent n’est disponible ici. Choisissez « M’envoyer un message »."
+  },
+  "recordLifecycle": {
+    "show": "Afficher les fiches",
+    "active": "Actives",
+    "deleted": "Supprimées",
+    "empty": "Aucune fiche supprimée.",
+    "delete": "Supprimer",
+    "restore": "Restaurer",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "restoreTitle": "Restaurer {{name}} ?",
+    "deleteHelp": "La fiche disparaît des vues actives sans être effacée définitivement. Les règles de relations du CRM peuvent aussi supprimer des fiches liées ou retirer des liens. Les notes indépendantes sont conservées. Vous pouvez retrouver la fiche dans Supprimées et la restaurer si vous y êtes autorisé.",
+    "restoreHelp": "La fiche et les liens récupérables redeviennent actifs. Le CRM peut refuser si une autre fiche utilise une valeur unique ou si une relation est en conflit.",
+    "deletedHelp": "Cette fiche est supprimée. Restaurez-la pour la modifier ou utiliser ses autres actions.",
+    "openRecord": "Ouvrir la fiche",
+    "close": "Fermer",
+    "unknown": "Le résultat est inconnu. Vérifiez la fiche avant toute autre action. Aucune nouvelle suppression ou restauration ne sera envoyée.",
+    "pending": "Une décision du CRM est en attente. Rouvrez-la pour continuer ou vérifiez la fiche.",
+    "resume": "Examiner l’action en attente",
+    "check": "Vérifier la fiche",
+    "stillUnknown": "Le changement demandé n’est pas encore visible. Le résultat reste inconnu. Vous pouvez vérifier à nouveau ; ne lancez pas d’autre action.",
+    "readFailed": "La fiche n’a pas pu être vérifiée. Vérifiez votre accès ou votre connexion et réessayez.",
+    "storageFailed": "L’état de récupération n’a pas pu être enregistré dans ce navigateur. Gardez cette fenêtre ouverte et réessayez.",
+    "approvalBlocked": "Ce changement nécessite un autre administrateur CRM habilité. L’approbation ne peut pas être effectuée depuis cette page et ses données de reprise n’ont pas été conservées. Demandez à un administrateur habilité d’examiner la fiche séparément. Vérifier la fiche lit uniquement son état actuel.",
+    "approvalPending": "Le changement est bloqué par une approbation du CRM. Cette page ne permet pas de la reprendre.",
+    "approvalUnchanged": "La fiche n’a pas changé. Cette page ne permet toujours pas de reprendre l’approbation du CRM."
   }
 }

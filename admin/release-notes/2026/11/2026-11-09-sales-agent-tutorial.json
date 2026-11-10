@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Sales agent setup and computer AI policy access",
+  "pullRequest": 1680,
+  "changes": [
+    "Added a repository tutorial covering a sales agent's document access, Computer access, local inference setup and preparation of messages for the Client Outbox. It records verified steps and remaining setup.",
+    "Fixed organisation policy access for AI on people's own computers by passing the signed-in person's assurance to the live UnlikeOtherAI administrator check. Live members remain denied, and unavailable assurance does not fall back to a local role.",
+    "Shared email channel agent roles use the original sign-in assurance when saving. Outbox tools still require channel membership; preparing a draft sends nothing.",
+    "Clients record pages now offer soft deletion and restoration through DeepCRM, a Deleted directory and independent note records. Native confirmations can be reopened after reload. Approvals needing another CRM administrator remain blocked on this page. CRM policy, linked-record restrictions and restore conflicts remain enforced."
+  ]
+}

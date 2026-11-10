@@ -114,9 +114,9 @@ page, and older `?thread=` links resolve to that exact thread. No channel
 membership, project or ordinary channel discovery grants this read. See the
 [Activity history evaluation](../testing/clients-activity-history.md).
 
-An enrolled email channel offers the existing **Agents** control in
-**Clients → Channels → channel details**. A manager can give an eligible
-same-team shared agent **On request** or **Draft**. One agent may be the responder.
+An enrolled email channel offers **Agents** in **Clients → Channels → channel details**.
+A manager can give an eligible same-team shared agent **On request** or **Draft**.
+The live role-save check uses their original UOA sign-in assurance. One agent may be the responder.
 Legacy `auto` records are displayed as Draft and confer no standing send permission. Email sending
 still requires the separate channel activation and an active shared mailbox.
 The manager's agent-list DTO carries question settings for every provider.

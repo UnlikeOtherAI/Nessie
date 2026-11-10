@@ -1,5 +1,10 @@
 import type { CommsCustomerKey, CrmObject, CrmRecordKind } from '@nessie/schemas'
 
+const recordDetail = (identity: string | undefined, kind: CrmRecordKind | undefined,
+  provider: string | undefined, teamId: string | undefined, recordId: string, objectId?: string,
+  authorityId?: string, revision?: string) =>
+  ['comms-crm', 'record', identity, kind, provider, teamId, authorityId, revision, objectId, recordId] as const
+
 export const commsCrmKeys = {
   all: ['comms-crm'] as const,
   watch: (identity: string, scope: Pick<CrmObject, 'provider' | 'teamId'> | null,
@@ -23,10 +28,9 @@ export const commsCrmKeys = {
     provider: string | undefined, teamId: string | undefined, objectId?: string, authorityId?: string,
     revision?: string) =>
     ['comms-crm', 'fields', identity, kind, provider, teamId, authorityId, revision, objectId] as const,
-  recordDetail: (identity: string | undefined, kind: CrmRecordKind | undefined,
-    provider: string | undefined, teamId: string | undefined, recordId: string, objectId?: string,
-    authorityId?: string, revision?: string) =>
-    ['comms-crm', 'record', identity, kind, provider, teamId, authorityId, revision, objectId, recordId] as const,
+  recordDetail,
+  recordDetailView: (includeDeleted: boolean, ...scope: Parameters<typeof recordDetail>) =>
+    [...recordDetail(...scope), includeDeleted] as const,
   recordDirectory: (identity: string | undefined, kind: CrmRecordKind) =>
     ['comms-crm', 'directory', identity, kind] as const,
   assignmentBusinesses: (identity: string | undefined, teamId: string, query: string) =>

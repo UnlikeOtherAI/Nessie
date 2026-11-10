@@ -72,17 +72,12 @@ journey locally for desktop and phone viewer states; see
 Find each changed component's gate here before verifying. Follow
 [the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
 and run UI suites locally with headless Playwright, never in CI.
+Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
 
 ## Worker receipts
 
-Worker report evidence and strict completion-review repair use
-`pnpm exec turbo run test:worker-receipts --filter=@nessie/worker --concurrency=2`
-with an exclusive migrated `DATABASE_URL` and the hosted test encryption ring.
-This includes the real worker/delegation pipeline: the model fixture reads a
-successful persisted tool id from its actual transcript, returns that receipt,
-and the parent receives it beside the verified fixture effect. It also checks
-foreign-evidence refusal and content-free schema diagnostics. These fixtures
-do not replace the signed-in direct-provider journey.
+Worker report evidence, completion-review repair and multi-instance smoke
+diagnostics use the [worker receipt gates](focused-gates/worker-receipts.md).
 
 ## Documents folders for agents
 
@@ -336,7 +331,7 @@ directory layout. It uses the shared Comms API fixture and real admin components
 all writes are intercepted and no message is sent.
 
 Public website language selection and chat use the [website focused checks](website-focused-gates.md).
-
+- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md).
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
@@ -925,8 +920,8 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
-[Person overview and journal verification](crm-person.md) covers the CRM gate,
-employment-link policy, local browser journey and manual follow-up checks.
+[Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 

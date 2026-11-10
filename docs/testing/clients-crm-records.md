@@ -10,6 +10,15 @@ cover native structures, relationships, typed fields and recoverable setup.
 
 ## Repeatable verification
 
+The admin `test:crm-recovery` Turbo gate checks active/deleted cache separation,
+record-prefix and CRM-root invalidation of both views, and revision-only
+placeholder reuse within the same authority/team/object/record bindings.
+The `test:document-workflow` gate includes the query-key invariant scan: record
+view keys must come from `commsCrmKeys.recordDetailView`, while `recordDetail`
+remains their invalidation prefix. Export `DATABASE_URL` and run both with
+`--filter=@nessie/admin --concurrency=1`. These cache checks use React Query's
+real supported interface without rendering a changed UI.
+
 `pnpm --filter @nessie/admin test:e2e:crm-records` starts the hot-reload admin
 on the worktree's resolved ports, then walks the real router/components with
 intercepted HTTP responses for HubSpot and DeepCRM at 1280 and 390 pixels.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { QueryClient } from '@tanstack/react-query'
 import {
   keptOnRefusal, sameValue, savesWhenPicked, withoutKeys,
 } from '../src/components/features/comms/crm-records/record-autosave'
@@ -40,4 +41,45 @@ test('a record read at a new revision may stand in for the same read at the prev
   assert.equal(sameRecordAtAnyRevision(key('me', 'record-1', '1'), key('me', 'record-1', '2', 'other')), false)
   assert.equal(sameRecordAtAnyRevision(commsCrmKeys.recordFields('me', 'businesses', 'deepcrm', 'team', 'company',
     'authority', '1'), key('me', 'record-1', '1')), false)
+})
+
+test('active and deleted record views retain the same scoped root and separate cache entries', async () => {
+  const scope = ['me', 'businesses', 'deepcrm', 'team', 'record-1', 'company', 'authority', '1'] as const
+  const root = commsCrmKeys.recordDetail(...scope)
+  const active = commsCrmKeys.recordDetailView(false, ...scope)
+  const deleted = commsCrmKeys.recordDetailView(true, ...scope)
+  assert.deepEqual(active, [...root, false])
+  assert.deepEqual(deleted, [...root, true])
+  const foreign = commsCrmKeys.recordDetailView(false,
+    'other-person', 'businesses', 'deepcrm', 'other-team', 'record-1', 'company', 'other-authority', '1')
+  const client = new QueryClient()
+  try {
+    client.setQueryData(active, { state: 'active' })
+    client.setQueryData(deleted, { state: 'deleted' })
+    client.setQueryData(foreign, { state: 'foreign' })
+    assert.deepEqual(client.getQueryData(active), { state: 'active' })
+    assert.deepEqual(client.getQueryData(deleted), { state: 'deleted' })
+    await client.invalidateQueries({ queryKey: root, refetchType: 'none' })
+    assert.equal(client.getQueryState(active)?.isInvalidated, true)
+    assert.equal(client.getQueryState(deleted)?.isInvalidated, true)
+    assert.equal(client.getQueryState(foreign)?.isInvalidated, false)
+    client.setQueryData(active, { state: 'active' })
+    client.setQueryData(deleted, { state: 'deleted' })
+    await client.invalidateQueries({ queryKey: commsCrmKeys.all, refetchType: 'none' })
+    assert.equal(client.getQueryState(active)?.isInvalidated, true)
+    assert.equal(client.getQueryState(deleted)?.isInvalidated, true)
+  } finally { client.clear() }
+})
+
+test('record placeholders cross revisions only within the same view and authority bindings', () => {
+  const scope = ['me', 'businesses', 'deepcrm', 'team', 'record-1', 'company', 'authority', '1'] as const
+  const active = commsCrmKeys.recordDetailView(false, ...scope)
+  const changed = (parts: Partial<Record<number, string>>) => commsCrmKeys.recordDetailView(false,
+    scope[0], scope[1], parts[2] ?? scope[2], parts[3] ?? scope[3], parts[4] ?? scope[4],
+    parts[5] ?? scope[5], parts[6] ?? scope[6], '2')
+  assert.equal(sameRecordAtAnyRevision(active, changed({})), true)
+  assert.equal(sameRecordAtAnyRevision(active, commsCrmKeys.recordDetailView(true, ...scope)), false)
+  for (const index of [2, 3, 4, 5, 6]) {
+    assert.equal(sameRecordAtAnyRevision(active, changed({ [index]: 'different' })), false, String(index))
+  }
 })
