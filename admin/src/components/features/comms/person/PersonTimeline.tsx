@@ -15,7 +15,9 @@ const localNow = () => {
   const date = new Date()
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
-export const PersonTimelineEntry = ({ entry, compact = false, schema }: { entry: CrmJournalEntry; compact?: boolean; schema?: CrmObject }) => {
+export const PersonTimelineEntry = ({ entry, compact = false, schema }: {
+  entry: CrmJournalEntry; compact?: boolean; schema?: CrmObject
+}) => {
   const { t, i18n } = useTranslation('commsCrm')
   const known = ['call', 'meeting', 'email', 'message', 'custom', 'note'].includes(entry.activityKind ?? '')
   return <article className="grid min-w-0 gap-2 border-b border-[color:var(--sep)] py-3">
@@ -97,7 +99,8 @@ export const PersonTimeline = ({ schema, recordId }: { schema: CrmObject; record
           {t('personJournal.logInteraction')}</button>
       </div>}
     <QueryState query={query} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
-      {() => items.length ? <div>{items.map(item => <PersonTimelineEntry key={item.id} entry={item} schema={schema} />)}</div>
+      {() => items.length ? <div>{items.map(item =>
+        <PersonTimelineEntry key={item.id} entry={item} schema={schema} />)}</div>
         : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
     </QueryState>
     {query.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
