@@ -5,6 +5,7 @@
   "customer-channels": "canali-clienti",
   "newsletters": "newsletter-moduli",
   "outreach": "invii-massivi",
+  "sales-agent": "agente-commerciale",
   "employees": "dipendenti",
   "browsers": "browser",
   "shared-documents": "documenti-condivisi",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executor",
   "executor-setup": "installa-executor",
+  "local-models": "modelli-locali",
   "eu": "eu",
   "contact": "contatti",
   "terms": "termini",
   "privacy": "privacy",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ia-propria"
 }

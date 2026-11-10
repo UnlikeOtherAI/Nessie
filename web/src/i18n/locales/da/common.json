@@ -54,6 +54,10 @@
           "label": "Softwareudvikling",
           "summary": "En CTO-agent skriver opgaverne og bygger dem på jeres egne computere."
         },
+        "localAi": {
+          "label": "Egne AI-modeller",
+          "summary": "Kør agenter på jeres eget AI-abonnement eller på modeller, I selv hoster."
+        },
         "agents": {
           "label": "AI-agenter",
           "summary": "Beskriv en agent i en samtale; bestem, mens den arbejder."
@@ -113,6 +117,7 @@
       "browsers": "Agenter med browsere",
       "sharedDocuments": "Delte dokumenter",
       "development": "Softwareudvikling",
+      "localAi": "Egne AI-modeller",
       "agents": "AI-agenter",
       "projectManagement": "Projektstyring",
       "industries": "Brancher"

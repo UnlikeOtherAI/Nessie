@@ -54,6 +54,10 @@
           "label": "软件开发",
           "summary": "CTO 代理编写工单，并在您自己的电脑上完成开发。"
         },
+        "localAi": {
+          "label": "自有 AI 模型",
+          "summary": "用你自己的 AI 套餐或自行托管的模型运行智能体。"
+        },
         "agents": {
           "label": "AI 智能体",
           "summary": "在对话中描述一个智能体，它工作时由你掌控。"
@@ -113,6 +117,7 @@
       "browsers": "带浏览器的智能体",
       "sharedDocuments": "共享文档",
       "development": "软件开发",
+      "localAi": "自有 AI 模型",
       "agents": "AI 智能体",
       "projectManagement": "项目管理",
       "industries": "行业"

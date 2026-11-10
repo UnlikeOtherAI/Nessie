@@ -54,6 +54,10 @@
           "label": "Razvoj softvera",
           "summary": "CTO agent piše zadatke i izrađuje ih na vašim sopstvenim računarima."
         },
+        "localAi": {
+          "label": "Sopstveni AI modeli",
+          "summary": "Pokrećite agente na sopstvenoj AI pretplati ili na modelima koje sami hostujete."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Opišite agenta u razgovoru; ostanite glavni dok radi."
@@ -113,6 +117,7 @@
       "browsers": "Agenti sa pregledačima",
       "sharedDocuments": "Zajednički dokumenti",
       "development": "Razvoj softvera",
+      "localAi": "Sopstveni AI modeli",
       "agents": "AI agenti",
       "projectManagement": "Upravljanje projektima",
       "industries": "Delatnosti"

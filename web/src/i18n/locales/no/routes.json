@@ -5,6 +5,7 @@
   "customer-channels": "kundekanaler",
   "newsletters": "nyhetsbrev",
   "outreach": "utsendelser",
+  "sales-agent": "salgsagent",
   "employees": "ansatte",
   "browsers": "nettlesere",
   "shared-documents": "delte-dokumenter",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executorer",
   "executor-setup": "executor-oppsett",
+  "local-models": "lokale-modeller",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "vilkar",
   "privacy": "personvern",
-  "development": "development"
+  "development": "development",
+  "local-ai": "egen-ki"
 }

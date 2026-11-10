@@ -17,6 +17,7 @@ const tags = linkTags({
   computers: '/docs/executors',
   conversations: '/docs/agent-conversations',
   crm: '/crm#phone',
+  localModels: '/docs/local-models',
 })
 
 export const AgentsGuidePage = () => {

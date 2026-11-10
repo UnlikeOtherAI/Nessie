@@ -117,9 +117,9 @@
     ],
     "notes": [
       "Which models your organisation offers is chosen in <strong>Admin</strong> → <strong>AI models</strong>. A model you cannot find has not been switched on there.",
-      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <computers>Nessie Computer</computers>.",
+      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
       "If an agent’s model is no longer available, its About tab says so, and it starts no new work until you choose another.",
-      "For a model on your own computer, first connect Nessie Computer to the selected team and add the model server in its AI section. Your organisation must allow AI on people’s own computers. Check <strong>Your settings → Connected accounts → AI inference provider</strong> for that computer, then choose the local model in the agent’s <strong>Settings → Model</strong> and save. A computer paired to two organisations keeps separate model lists and permissions for each connection. Its local models share the computer’s capacity and never fall back to a cloud provider."
+      "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
     ],
     "computer": {
       "title": "Run it on Codex or Claude Code on your computer",

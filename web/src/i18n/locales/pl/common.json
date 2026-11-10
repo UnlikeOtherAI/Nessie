@@ -54,6 +54,10 @@
           "label": "Tworzenie oprogramowania",
           "summary": "Agent CTO pisze zgłoszenia i realizuje je na Twoich własnych komputerach."
         },
+        "localAi": {
+          "label": "Własne modele AI",
+          "summary": "Uruchamiaj agentów na własnym planie AI lub na modelach, które sam hostujesz."
+        },
         "agents": {
           "label": "Agenci AI",
           "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
@@ -113,6 +117,7 @@
       "browsers": "Agenci z przeglądarkami",
       "sharedDocuments": "Wspólne dokumenty",
       "development": "Tworzenie oprogramowania",
+      "localAi": "Własne modele AI",
       "agents": "Agenci AI",
       "projectManagement": "Zarządzanie projektami",
       "industries": "Branże"
