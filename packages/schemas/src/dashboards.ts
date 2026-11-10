@@ -156,12 +156,29 @@ export const ScatterBindingSchema = z.object({
   label: ColumnKeySchema.optional(),
 }).strict()
 
+/**
+ * How a table cell is drawn. `badge` is a toned chip for a short categorical
+ * value; `bar` draws a number beside a bar scaled to the column's largest
+ * value. Both are renderer-owned shapes, never author styling.
+ */
+export const TableColumnDisplaySchema = z.enum(['text', 'badge', 'bar'])
+export type TableColumnDisplay = z.infer<typeof TableColumnDisplaySchema>
+
 export const TableColumnBindingSchema = z.object({
   key: ColumnKeySchema,
   label: textSlot(80),
   /** Optional source string column containing an absolute HTTP(S) destination. */
   linkTo: ColumnKeySchema.optional(),
   format: NumberFormatSchema.optional(),
+  display: TableColumnDisplaySchema.optional(),
+  /**
+   * For `badge`: the source's own values mapped onto tones — declared
+   * literals, as `stateMap` is for a status widget. An unlisted value is
+   * neutral.
+   */
+  tones: z.record(z.string().trim().min(1).max(64), DashboardToneSchema)
+    .refine((map) => Object.keys(map).length <= 32, { message: 'tones accepts at most 32 entries' })
+    .optional(),
 }).strict()
 
 export const TableBindingSchema = z.object({
@@ -213,7 +230,8 @@ export const TimeseriesWidgetSchema = z.object({
   binding: TimeseriesBindingSchema,
   format: NumberFormatSchema.optional(),
   options: z.object({
-    shape: z.enum(['line', 'area']).default('line'),
+    /** `column` draws one bar per period — the form for counted events. */
+    shape: z.enum(['line', 'area', 'column']).default('line'),
     curve: z.enum(['linear', 'monotone', 'step']).default('linear'),
     stacked: z.boolean().default(false),
   }).strict().default({ shape: 'line', curve: 'linear', stacked: false }),
