@@ -131,7 +131,8 @@ try {
     // Every model, and the levels each one answers for.
     const models = await open('scenario=plan&tab=models')
     await models.getByRole('table', { exact: true, name: 'Models' }).waitFor()
-    await models.getByText('Europe only · Extra high', { exact: true }).first().waitFor()
+    // The line is drawn twice, once for each table width; only one is on screen.
+    await models.locator('li:visible').filter({ hasText: 'Europe only · Extra high' }).first().waitFor()
     assert.equal(await models.getByRole('switch').count(), 0, 'no model is switched on or off')
     await shoot(models, `${viewport.name}-plan-models`)
     await models.close()
