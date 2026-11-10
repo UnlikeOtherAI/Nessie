@@ -2,7 +2,7 @@
   "purpose": {
     "title": "What dashboards are for",
     "text": [
-      "A dashboard shows live numbers from the services a project connects and from the project's own tickets: crashes per day, open issues, how much work was finished each week. Connected data is read again on a schedule, every widget says how old its numbers are, and everyone in the project reads the same dashboard, so nobody rebuilds a report to answer the same question twice."
+      "A dashboard shows live numbers from the services a project connects and from the project's own tickets: crashes per day, open issues, how much work was finished each week. Connected data can refresh on a schedule, every widget says how old its numbers are, and everyone in the project reads the same dashboard, so nobody rebuilds a report to answer the same question twice."
     ]
   },
   "where": {
@@ -75,6 +75,9 @@
   },
   "addWidget": {
     "title": "Add a widget yourself",
+    "text": [
+      "You can add widgets by hand to any dashboard you can change. To start from nothing, choose <strong>Blank dashboard</strong> in the project's <strong>Dashboards</strong>; the new dashboard opens and says <strong>No widgets yet</strong>."
+    ],
     "steps": [
       "Choose <strong>Edit</strong>, then <strong>Add widget</strong>. On a dashboard with no widgets yet, <strong>Add a widget yourself</strong> does both.",
       "The <strong>Add a widget</strong> panel lists the eight kinds, each with the question it answers: <strong>Number card</strong>, for example, with \"What is the number now?\". Choose one. <strong>← choose a different kind</strong> takes you back to the list.",
@@ -90,7 +93,7 @@
   "upToDate": {
     "title": "Keep it up to date",
     "text": [
-      "A connected service can be read again on a schedule. Tell Dashboard Designer how often: \"refresh the error numbers every 15 minutes\". A source with no schedule keeps the numbers from its last read. Every widget shows when its numbers were fetched, and turns <strong>Stale</strong> when they are older than its schedule allows.",
+      "A connected service can be read again on a schedule. Tell Dashboard Designer how often: \"refresh the error numbers every 15 minutes\". A source with no schedule keeps the numbers from its last read. Every widget shows when its numbers were fetched, and says <strong>Stale</strong> once they are too old.",
       "For work that is more than reading a service again, such as counting the week's finished tickets every Monday and updating the dashboard, ask Dashboard Designer in the dashboard's conversation for a scheduled update, and say what it should do and when.",
       "The scheduled updates are listed in the conversation's <strong>Triggers</strong> section, under <strong>Schedules</strong>, each with its instructions. The list is read-only. To change or cancel an update you asked for, ask in the conversation.",
       "A scheduled update runs with the access of the person who asked for it, checked again before every run."
@@ -119,7 +122,7 @@
     "title": "What the words mean",
     "items": [
       "<strong>Live</strong>, with a time: the numbers are current. The time is when they were last fetched, such as \"just now\" or \"5m ago\".",
-      "<strong>Stale</strong>, with a time: the numbers are older than the source's schedule allows. They are still the last ones fetched, and the widget is dimmed.",
+      "<strong>Stale</strong>, with a time: the numbers are older than they should be, because the source has not refreshed for too long. They are still the last ones fetched, and the widget is dimmed.",
       "<strong>Snapshot</strong>, with a time: a copy of the numbers as they were at that moment. A snapshot does not update.",
       "<strong>No data returned</strong>: the last refresh worked and the service sent back no rows.",
       "<strong>Refresh failed</strong>, with a time: the last refresh did not work, and the widget shows the numbers from the time given. <strong>Retry</strong> tries again.",
