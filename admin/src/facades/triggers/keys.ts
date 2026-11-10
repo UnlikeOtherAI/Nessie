@@ -13,4 +13,11 @@ export const triggerKeys = {
   history: (triggerId: string | undefined, limit: number) =>
     ['triggers', triggerId, 'history', limit] as const,
   emailReplyConsent: (triggerId: string) => ['triggers', triggerId, 'email-replies'] as const,
+  /**
+   * An agent's done one-off schedules, a page at a time. Under the family root,
+   * so every trigger mutation's `triggerKeys.all` invalidation re-reads it: a
+   * done one-off given a new time leaves this list in the same refresh that
+   * adds it to the live one.
+   */
+  agentDone: (agentId: string | undefined) => ['triggers', 'agent-done', agentId] as const,
 }

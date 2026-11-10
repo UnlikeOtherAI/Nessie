@@ -28,9 +28,12 @@ type CreateTarget =
   | { targetKind: 'workflow'; workflowInstallationId: string }
   | undefined
 
-export type TriggerStatusFilter = 'all' | AgentTriggerRecord['status']
+// `done` is not a stored status: it is the one-off schedules that have already
+// run, which the server tells apart (`AgentTriggerRecord.done`) and leaves out
+// of On and Turned off.
+export type TriggerStatusFilter = 'all' | AgentTriggerRecord['status'] | 'done'
 
-// The four segments the status strip offers, and what `?status=` is validated
+// The five segments the status strip offers, and what `?status=` is validated
 // against — a status the strip does not list (needs_reauthorization) reads as
 // All rather than silently emptying the list.
 export const TRIGGER_STATUS_FILTERS: readonly TriggerStatusFilter[] = [
@@ -38,6 +41,7 @@ export const TRIGGER_STATUS_FILTERS: readonly TriggerStatusFilter[] = [
   'active',
   'paused',
   'error',
+  'done',
 ]
 export type TriggerTypeFilter = 'all' | AgentTriggerRecord['type']
 

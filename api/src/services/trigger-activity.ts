@@ -1,6 +1,18 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentTriggerActivityRecord, RunStatus } from '@nessie/schemas'
-import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from '@nessie/team-admin'
+import type {
+  AgentDoneTriggerListQuery,
+  AgentDoneTriggerRecord,
+  AgentTriggerActivityRecord,
+  AgentTriggerListQuery,
+  PaginationMeta,
+  RunStatus,
+} from '@nessie/schemas'
+import {
+  agentTriggerHolderWhere,
+  listDoneAgentTriggers,
+  liveTriggerWhere,
+  type AgentTriggerHolder,
+} from '@nessie/team-admin'
 
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
 
@@ -68,12 +80,14 @@ export const listAgentTriggerActivity = async (
   prisma: PrismaClient,
   agentId: string,
   holder: AgentTriggerHolder = { authorUserId: null },
+  query: AgentTriggerListQuery = {},
 ): Promise<AgentTriggerActivityRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
-    // On the Personal Assistant, only the caller's own triggers, as its list.
-    where: holder.authorUserId === null
-      ? { agentId }
-      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] },
+    // On the Personal Assistant, only the caller's own triggers, as its list;
+    // `live` covers the same rows the live list does, never every done one-off.
+    where: query.state === 'live'
+      ? { AND: [agentTriggerHolderWhere(agentId, holder), liveTriggerWhere] }
+      : agentTriggerHolderWhere(agentId, holder),
     select: { id: true },
     orderBy: [{ createdAt: 'asc' }],
   })
@@ -119,4 +133,29 @@ export const listAgentTriggerActivity = async (
       triggerId,
     }
   })
+}
+
+/**
+ * A page of an agent's done one-off schedules, each with how its run ended.
+ * The outcome is read for the page's rows only, by the same newest-finished-run
+ * rule the activity read uses.
+ */
+export const listDoneAgentTriggerRows = async (
+  prisma: PrismaClient,
+  agentId: string,
+  holder: AgentTriggerHolder,
+  query: AgentDoneTriggerListQuery,
+): Promise<{ data: AgentDoneTriggerRecord[]; meta: PaginationMeta }> => {
+  const page = await listDoneAgentTriggers(prisma, agentId, holder, query)
+  const latestFinished = await findLatestFinishedRunByTrigger(prisma, page.data.map((trigger) => trigger.id))
+  return {
+    data: page.data.map((trigger) => {
+      const finished = latestFinished.get(trigger.id)
+      return {
+        lastOutcome: finished && isTerminalOutcome(finished.status) ? finished.status : null,
+        trigger,
+      }
+    }),
+    meta: page.meta,
+  }
 }

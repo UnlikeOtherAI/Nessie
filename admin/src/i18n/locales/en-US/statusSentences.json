@@ -49,6 +49,10 @@
     "paused": {
       "label": "Turned off",
       "sentence": "Turned off: resume it to run again."
+    },
+    "done": {
+      "label": "Done",
+      "sentence": "Done: it was set to run once and that time has passed. Give it a new time to run it again."
     }
   },
   "delivery": {

@@ -76,7 +76,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         items={[
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
-          ...(trigger.status === 'active'
+          ...(!trigger.done && trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
             ? [
                 {

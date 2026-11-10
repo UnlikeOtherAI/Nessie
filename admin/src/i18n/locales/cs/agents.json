@@ -252,7 +252,6 @@
     "runNow": "Spustit nyní",
     "resume": "Obnovit",
     "pause": "Pozastavit",
-    "recentDeliveries": "Nedávná doručení",
     "noDeliveries": "Zatím žádná doručení",
     "run": "běh {{runId}}",
     "manual": "ručně",
@@ -262,7 +261,6 @@
     "configuredCount_one": "{{count}} nakonfigurováno",
     "configuredCount_few": "{{count}} nakonfigurováno",
     "configuredCount_other": "{{count}} nakonfigurováno",
-    "new": "Nový spouštěč",
     "empty": "Agent {{name}} zatím nic nespouští automaticky.",
     "notRunYet": "Zatím neběžel.",
     "reauthorize": "Znovu autorizovat",
@@ -276,18 +274,27 @@
     "resumeFailed": "Nepodařilo se obnovit.",
     "descriptionFor": "Co agenta {{name}} spouští a kdy běžel naposledy.",
     "personalDescription": "Co spouští {{name}} pro vás. Vidíte je jen vy: každý běží vaším jménem a odpovídá v této konverzaci.",
-    "seeAutomations": "Zobrazit v Automatizacích"
+    "seeAutomations": "Zobrazit v Automatizacích",
+    "askAgent": "Požádat agenta {{name}} o nové plánované spuštění",
+    "askHere": "Nové plánované spuštění si vyžádejte od agenta {{name}} v této konverzaci.",
+    "askFailed": "Konverzaci se nepodařilo otevřít.",
+    "addByHand": "Přidat spouštěč ručně",
+    "addOfType": "Přidat spouštěč „{{type}}“",
+    "done": {
+      "heading": "Hotovo",
+      "ran": "Spuštěno",
+      "result": "Výsledek",
+      "didNotRun": "Neproběhlo",
+      "label": "Jednorázová spuštění, která už proběhla",
+      "open": "Otevřít {{name}}",
+      "loadError": "Proběhlá jednorázová spuštění se nepodařilo načíst."
+    }
   },
   "triggerStatus": {
     "active": "Aktivní",
     "paused": "Pozastavený",
     "error": "Chyba",
     "needs_reauthorization": "Vyžaduje opětovné ověření"
-  },
-  "deliveryStatus": {
-    "delivered": "Doručeno",
-    "failed": "Selhalo",
-    "pending": "Čeká"
   },
   "designer": {
     "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",

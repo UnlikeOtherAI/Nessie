@@ -251,7 +251,6 @@
     "runNow": "Jetzt ausführen",
     "resume": "Fortsetzen",
     "pause": "Pausieren",
-    "recentDeliveries": "Letzte Zustellungen",
     "noDeliveries": "Noch keine Zustellungen",
     "run": "Durchlauf {{runId}}",
     "manual": "manuell",
@@ -260,7 +259,6 @@
     "configuredCount": "{{count}} konfiguriert",
     "configuredCount_one": "{{count}} konfiguriert",
     "configuredCount_other": "{{count}} konfiguriert",
-    "new": "Neuer Auslöser",
     "empty": "{{name}} führt noch nichts automatisch aus.",
     "configuredCount_few": "{{count}} konfiguriert",
     "notRunYet": "Bisher nicht ausgeführt.",
@@ -275,18 +273,27 @@
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
     "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
     "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
-    "seeAutomations": "In Automatisierungen anzeigen"
+    "seeAutomations": "In Automatisierungen anzeigen",
+    "askAgent": "{{name}} um einen neuen Zeitplan bitten",
+    "askHere": "Für einen neuen Zeitplan bitte {{name}} in dieser Unterhaltung darum.",
+    "askFailed": "Die Unterhaltung konnte nicht geöffnet werden.",
+    "addByHand": "Auslöser selbst hinzufügen",
+    "addOfType": "Auslöser „{{type}}“ hinzufügen",
+    "done": {
+      "heading": "Erledigt",
+      "ran": "Ausgeführt",
+      "result": "Ergebnis",
+      "didNotRun": "Nicht ausgeführt",
+      "label": "Einmalige Zeitpläne, die bereits gelaufen sind",
+      "open": "{{name}} öffnen",
+      "loadError": "Die bereits gelaufenen Zeitpläne konnten nicht geladen werden."
+    }
   },
   "triggerStatus": {
     "active": "Aktiv",
     "paused": "Pausiert",
     "error": "Fehler",
     "needs_reauthorization": "Erneute Autorisierung erforderlich"
-  },
-  "deliveryStatus": {
-    "delivered": "Zugestellt",
-    "failed": "Fehlgeschlagen",
-    "pending": "Ausstehend"
   },
   "designer": {
     "chatFailed": "Der Agenten-Designer konnte nicht antworten. Bitte erneut versuchen.",
