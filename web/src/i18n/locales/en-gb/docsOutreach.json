@@ -68,7 +68,7 @@
   "outbox": {
     "title": "Check what an agent prepared",
     "steps": [
-      "In a conversation with an agent on a text or email channel, ask it to prepare messages for you to check rather than send them.",
+      "Have a channel manager add your team agent to the text or email channel with <strong>On request</strong>. In a conversation with that agent, ask it to prepare messages for you to check rather than send them.",
       "The agent posts a card saying how many it prepared. Press <strong>Review in the Outbox</strong>, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
       "Open a message. <strong>Why this message</strong> shows who it is to, why the agent chose them and the evidence it found.",
       "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",

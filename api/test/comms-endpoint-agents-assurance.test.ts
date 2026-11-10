@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog } from '@nessie/runtime'
+import { prepareCommsAgentEndpointAuthority } from '@nessie/team-admin'
+import { dispatchClientsTool } from '../../worker/src/run/clients-tool-dispatch.js'
+import { agentHoldsClientsChannel } from '../../worker/src/run/execute/clients-reply-setup.js'
+import { resolveWithheldRunToolIds } from '../../worker/src/run/execute/run-tool-admission.js'
+import { builtinCatalogOperations } from '../../worker/src/run/tool-catalog-adapter.js'
+import { resolveAgentTools } from '../../worker/src/run/tool-policy.js'
+import type { BuiltinToolRuntimeContext } from '../../worker/src/run/tool-types.js'
 import { commsSourceFixture } from '../../packages/team-admin/test/comms-source-fixture.js'
 import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
 import { metaApp, metaRouteDeps, mutation } from './comms-meta-fixture.js'
@@ -74,8 +82,12 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     if (scenario === 'revoked') await f.prisma.uoaAssuranceCredential.update({ where: { id: f.original.proof },
       data: { revokedAt: new Date() } })
     if (scenario === 'other-selected-team') f.original.actor.tenant.teamId = randomUUID()
-    if (scenario === 'other-agent-team') await f.prisma.agent.update({ where: { id: f.agent.id },
-      data: { teamId: null } })
+    if (scenario === 'other-agent-team') {
+      const project = await f.prisma.project.create({ data: { organizationId: f.org.id, name: 'Other team' } })
+      const sibling = await f.prisma.team.create({ data: { projectId: project.id, externalOrgId: f.org.externalOrgId,
+        externalTeamId: randomUUID() } })
+      await f.prisma.agent.update({ where: { id: f.agent.id }, data: { teamId: sibling.id } })
+    }
     if (scenario === 'non-manager') await f.prisma.commsEndpointGrant.deleteMany({ where: {
       endpointId: f.endpoint.id, userId: f.manager.id } })
     if (scenario === 'disconnected-mailbox') await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id },
@@ -87,3 +99,61 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     assert.equal(await f.prisma.agentBinding.count({ where: { agentId: f.agent.id } }), 0)
   })
 }
+
+const outboxIds = ['clients_message_prepare', 'clients_outbox_read', 'clients_message_revise']
+
+/** The production structural membership, policy and catalog seams; no operation is injected. */
+const catalogFor = async (f: Awaited<ReturnType<typeof fixture>>, teamId = f.team.id, grant = true) => {
+  const clientsChannels = await agentHoldsClientsChannel(f.prisma, {
+    organizationId: f.org.id, teamId, agentId: f.agent.id })
+  const withheldToolIds = resolveWithheldRunToolIds({ clientsChannels, isHandoffTurn: false, todosEnabled: true })
+  const policy = Object.fromEntries(outboxIds.map(id => [id, grant]))
+  const { allowedIds } = resolveAgentTools(new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.id)),
+    BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared', { liveRequester: true, withheldToolIds })
+  return new ToolCatalog(builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS.filter(tool => allowedIds.has(tool.id))))
+}
+
+databaseTest('saved on-request email membership projects Outbox tools and prepares a draft without sending', async t => {
+  const f = await fixture(t)
+  const before = await catalogFor(f)
+  for (const id of outboxIds) assert.equal(before.hasOperation(id), false, 'tool grants alone give no channel')
+  const saved = await f.save()
+  assert.equal(saved.statusCode, 200, saved.body)
+  const catalog = await catalogFor(f)
+  for (const id of outboxIds) assert.equal(catalog.hasOperation(id), true, id)
+  const deniedPolicy = await catalogFor(f, f.team.id, false)
+  const otherTeam = await catalogFor(f, randomUUID())
+  for (const id of outboxIds) {
+    assert.equal(deniedPolicy.hasOperation(id), false, 'disabled tool stays out')
+    assert.equal(otherTeam.hasOperation(id), false, 'membership in another selected team gives no channel')
+  }
+  const endpoint = await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.endpoint.id } })
+  const thread = await f.prisma.thread.findFirstOrThrow({ where: { channelId: endpoint.roomChannelId! } })
+  const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: thread.id, status: 'running' } })
+  const context = { prisma: f.prisma, actorContext: f.original.actor, agentId: f.agent.id, agentKind: 'shared',
+    channel: { id: endpoint.roomChannelId, organizationId: f.org.id, owningTeamId: f.team.id,
+      projectId: null, systemChannelType: 'client_channel', teamId: f.team.id },
+    run: { id: run.id, interactive: true, threadId: thread.id },
+    humanAuthorityAdmission: f.deps.humanAuthority, uoaAssuranceResolver: f.deps.assuranceResolver,
+  } as unknown as BuiltinToolRuntimeContext
+  const prepared = await dispatchClientsTool('clients_message_prepare', { request: 'Local review test',
+    endpointId: endpoint.id, messages: [{ to: { address: 'reviewer@example.test', name: 'Reviewer' },
+      subject: 'Draft for review', body: 'Dobrý den, prosím zkontrolujte návrh.', reason: 'Requested local draft.' }] },
+  context, 'prepare one email')
+  assert.equal(prepared?.success, true, JSON.stringify(prepared))
+  const item = await f.prisma.outboxItem.findFirstOrThrow({ where: { organizationId: f.org.id } })
+  assert.equal(item.status, 'to_review')
+  assert.equal(item.endpointId, endpoint.id)
+  assert.equal(await f.prisma.commsMessage.count({ where: { conversation: { organizationId: f.org.id } } }), 0)
+  const send = await prepareCommsAgentEndpointAuthority(f.prisma, { endpointId: endpoint.id,
+    organizationId: f.org.id, teamId: f.team.id, agentId: f.agent.id, sending: true }, f.deps)
+  assert.equal(await send(f.prisma), false, 'read-only channel can hold drafts but cannot send')
+  await f.prisma.commsEndpointAgentAccess.deleteMany({ where: { agentId: f.agent.id } })
+  const removed = await catalogFor(f)
+  for (const id of outboxIds) assert.equal(removed.hasOperation(id), false)
+  const refused = await dispatchClientsTool('clients_message_prepare', { request: 'After removal',
+    messages: [{ to: { address: 'other@example.test', name: 'Other' }, subject: 'Refused', body: 'Nothing leaves.',
+      reason: 'Revoked membership test.' }] }, context, 'prepare after removal')
+  assert.equal(refused?.success, false, 'dispatch rechecks membership even after catalog assembly')
+  assert.equal(await f.prisma.outboxItem.count({ where: { organizationId: f.org.id } }), 1)
+})
