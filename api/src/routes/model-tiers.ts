@@ -2,18 +2,13 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AuthorizedActionContext, ModelTierScope } from '@nessie/schemas'
 import { ScopedSettingError } from '@nessie/runtime'
 import {
-  createModelTierPriceHold,
-  ledgerAgentModelCatalogRequestHeaders,
   LedgerAgentModelCatalogError,
-  listLedgerModelServicePrices,
   ModelTiersError,
   readInstallationModelTierSettings,
   readModelTierSettings,
   resolveEffectiveModelTiers,
   writeInstallationModelTierSettings,
   writeModelTierSettings,
-  type ModelTierCatalogueSource,
-  type ModelTierPriceSource,
 } from '@nessie/team-admin'
 
 import {
@@ -27,6 +22,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
+import { createModelTierSources } from './model-tier-sources.js'
 import { requireOrganizationTeam } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
 
@@ -46,28 +42,8 @@ import type { RouteDeps } from './types.js'
 export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin, requireSuperAdmin, requireUserActor } = deps
 
-  const catalogueFor = (actorContext: AuthorizedActionContext): ModelTierCatalogueSource => ({
-    config: deps.config.model,
-    ...(process.env.LEDGER_PUBLIC_URL
-      ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
-      : {}),
-    requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
-      actorContext,
-      ledgerIdentity: deps.ledgerIdentity,
-    }),
-  })
-
-  // The model service's published prices, held by this server for at most a
-  // minute and never persisted: the source of every level's estimate.
-  const holdPrices = createModelTierPriceHold()
-  const pricesFor = (actorContext: AuthorizedActionContext): ModelTierPriceSource => {
-    const catalogue = catalogueFor(actorContext)
-    return () => holdPrices(async () => listLedgerModelServicePrices({
-      config: catalogue.config,
-      ...(catalogue.ledgerPublicUrl ? { ledgerPublicUrl: catalogue.ledgerPublicUrl } : {}),
-      requestHeaders: await catalogue.requestHeaders(),
-    }))
-  }
+  // The model service's published prices are the source of every level's estimate.
+  const { catalogueFor, pricesFor } = createModelTierSources(deps)
 
   /** The refusals a ladder write can end in, each with its own status. */
   const sendWriteRefusal = (reply: FastifyReply, error: unknown): boolean => {

@@ -86,7 +86,10 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const sharedDefault: AgentModelOption | null = sharedRoute ? {
     ...sharedRoute, displayName: sharedRoute.model, providerDisplayName: sharedRoute.provider, source: 'ledger',
   } : null
-  const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
+  // TODO(model-tiers: agents tranche): a private tier choice (no provider or
+  // model) names no model yet, so it reads as no private choice.
+  const named = grant?.provider && grant.model ? { ...grant, model: grant.model, provider: grant.provider } : null
+  const providerKey = named ? parseSubscriptionProviderColumn(named.provider) : null
   // A built-in's private Ledger choice: the picker names it from the team's catalogue.
   const subscriptionId = grant?.subscriptionId ?? null
   const parsedSource = ExecutorInferenceSourceSchema.safeParse(localBinding?.inferenceSource)
@@ -98,17 +101,17 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
     source: personalSource ? 'personal_plan' : 'local',
     ...(personalSource ? { inferenceSource: personalSource } : {}),
-  } : grant && !subscriptionId ? {
-    displayName: grant.model, model: grant.model, provider: grant.provider,
-    providerDisplayName: grant.provider, source: 'ledger',
-  } : grant && subscriptionId ? {
-    displayName: grant.model, model: grant.model, provider: grant.provider,
+  } : named && !subscriptionId ? {
+    displayName: named.model, model: named.model, provider: named.provider,
+    providerDisplayName: named.provider, source: 'ledger',
+  } : named && subscriptionId ? {
+    displayName: named.model, model: named.model, provider: named.provider,
     providerDisplayName: providerKey
-      ? findSubscriptionAdapter(providerKey)?.displayName ?? grant.provider : grant.provider,
+      ? findSubscriptionAdapter(providerKey)?.displayName ?? named.provider : named.provider,
     source: 'subscription', selectionDisabled: !options.some((option) =>
-      option.modelSubscriptionId === subscriptionId && option.model === grant.model),
+      option.modelSubscriptionId === subscriptionId && option.model === named.model),
     modelSubscriptionId: subscriptionId,
-    ...await optionalDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }, deps),
+    ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
   } : null
   return { current, currentLocalBindingId: localBinding?.id ?? null, sharedDefault, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,

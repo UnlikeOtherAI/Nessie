@@ -103,12 +103,14 @@ export const checkAiPlan = async (
     ? pass('tools', 'Runs on it', 'pinned', `${agent.name} runs on this plan.`)
     : fail('tools', 'Runs on it', 'not_pinned', `${agent.name} runs on another model.`,
       { code: 'finish_setup', href: `/admin/agents/${agent.id}`, label: `Choose this plan for ${agent.name}` }))
-  if (pinned && grant) {
+  // A plan grant always names its model (the grant table's CHECK); a tier grant is never pinned to a plan.
+  if (pinned && grant?.provider && grant.model) {
+    const { model, provider } = grant
     try {
       if (agent.systemManaged && !context.delegatedDm) throw new Error('Private home required')
       await assertAgentModelFunding(prisma, {
         organizationId: viewer.organizationId, subscriptionId: id, ownerUserId: viewer.userId,
-        pin: { agentId: agent.id, version: grant.version, model: grant.model, provider: grant.provider,
+        pin: { agentId: agent.id, version: grant.version, model, provider,
           privateUserId: agent.systemManaged ? viewer.userId : null },
         // The viewer is the plan owner here, so their own admitted request proves their standing.
         ownerAuthority: async () => {
