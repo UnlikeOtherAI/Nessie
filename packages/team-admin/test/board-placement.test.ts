@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Task } from '@prisma/client'
 
 import {
   createBoard,
@@ -283,46 +283,46 @@ runDatabaseTest('a concurrent implicit-board write cannot cross a default switch
     const nextDefault = await createBoard(setupPrisma, project, { name: 'Concurrent default' })
     assert.ok('columns' in nextDefault)
 
-    let releaseBlocker!: () => void
-    const blockerReleased = new Promise<void>((resolve) => {
-      releaseBlocker = resolve
-    })
-    let blockerReady!: () => void
-    const blockerReadyPromise = new Promise<void>((resolve) => {
-      blockerReady = resolve
-    })
-    const blocker = setupPrisma.$transaction(async (tx) => {
-      await tx.$queryRaw`
-        SELECT "id" FROM "projects"
-        WHERE "id" = ${seeded.projectId}::uuid
-        FOR UPDATE
-      `
-      blockerReady()
-      await blockerReleased
-    })
-    await blockerReadyPromise
-
-    let switchSettled = false
-    const switching = updateBoard(switchPrisma, seeded.projectId, nextDefault.id, {
-      isDefault: true,
-    }).finally(() => { switchSettled = true })
-    await new Promise((resolve) => setTimeout(resolve, 150))
-
-    let writerSettled = false
-    const writing = writerPrisma.task.create({
-      data: {
-        organizationId: seeded.organizationId,
-        projectId: seeded.projectId,
-        status: 'inbox',
-        title: 'Written across the switch',
-      },
-    }).finally(() => { writerSettled = true })
-    await new Promise((resolve) => setTimeout(resolve, 150))
-    assert.equal(switchSettled, false)
-    assert.equal(writerSettled, false)
-
-    releaseBlocker()
-    await blocker
+    let switching!: ReturnType<typeof updateBoard>
+    let writing!: Promise<Task>
+    const pending: Promise<unknown>[] = []
+    const observe = <T>(promise: Promise<T>) => {
+      pending.push(promise)
+      void promise.catch(() => undefined)
+      return promise
+    }
+    try {
+      await setupPrisma.$transaction(async tx => {
+        const [holder] = await tx.$queryRaw<{ pid: number }[]>`
+          SELECT pg_backend_pid() AS pid FROM projects
+          WHERE id = ${seeded.projectId}::uuid FOR UPDATE`
+        assert.ok(holder)
+        const waitForWriters = async (expected: number) => {
+          const deadline = Date.now() + 3_000
+          do {
+            await tx.$executeRaw`SELECT pg_stat_clear_snapshot()`
+            const [row] = await tx.$queryRaw<{ waiting: number }[]>`
+              WITH RECURSIVE blocked(pid) AS (
+                SELECT pid FROM pg_stat_activity WHERE ${holder.pid}::int = ANY(pg_blocking_pids(pid))
+                UNION
+                SELECT a.pid FROM pg_stat_activity a JOIN blocked b ON b.pid = ANY(pg_blocking_pids(a.pid))
+              ) SELECT count(*)::int AS waiting FROM blocked`
+            if ((row?.waiting ?? 0) >= expected) return
+            await new Promise(resolve => setTimeout(resolve, 10))
+          } while (Date.now() < deadline)
+          assert.fail(`Expected ${expected} writers queued behind the held project row`)
+        }
+        switching = observe(updateBoard(switchPrisma, seeded.projectId, nextDefault.id, { isDefault: true }))
+        await waitForWriters(1)
+        writing = observe(writerPrisma.task.create({ data: {
+          organizationId: seeded.organizationId, projectId: seeded.projectId,
+          status: 'inbox', title: 'Written across the switch',
+        } }))
+        await waitForWriters(2)
+      }, { timeout: 15_000 })
+    } finally {
+      await Promise.allSettled(pending)
+    }
     const [promoted, created] = await Promise.all([switching, writing])
     assert.ok(!('error' in promoted), JSON.stringify(promoted))
     assert.equal(created.boardId, null)
