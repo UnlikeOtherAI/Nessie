@@ -541,8 +541,8 @@ const main = async () => {
         'a DM nobody has talked in has no conversations column')
       assert.equal(await page.getByTestId('agent-conversations-tab').count(), 0,
         'nor a Conversations section')
-      assert.match(await page.getByTestId('agent-session-home').last().innerText(), /Start a conversation/u,
-        'and its home asks for the first one')
+      assert.match(await page.getByTestId('agent-session-home').last().innerText(),
+        /start a new one for each subject/u, 'and its home asks for the first one')
     }
     assert.equal(await desktop.locator('form.admin-compose:visible').count(), 0,
       'the agent home has no selected session composer')

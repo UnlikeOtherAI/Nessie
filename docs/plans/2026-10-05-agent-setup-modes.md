@@ -300,6 +300,10 @@ trying out {name}. Nothing here changes how it is set up.", **Edit agent** and
 only dismissed the strip, and Edit agent repeated the Agent section's doorway.
 It was removed with its router state.
 
+A new agent's **Short description** (`role`) starts empty and shows its
+placeholder. It used to start as the word "assistant", a value that whatever a
+person typed next was added to; a blank one is still saved as `assistant`.
+
 ### The level cards (`CapabilityChoice`)
 
 A radio group: real radios, one arrow-key stop. One card per `ladder` level
