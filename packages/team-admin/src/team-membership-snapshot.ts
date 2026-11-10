@@ -32,7 +32,7 @@ export const prepareTeamMembershipSnapshot = async (
   if (!teamId) throw new TeamMembershipSnapshotError('denied')
   const current = await consumeActorHumanAuthority(prisma, actor)
   if (current.status !== 'allowed') throw new TeamMembershipSnapshotError(
-    current.status === 'unavailable' || current.status === 'expired' ? 'unavailable' : 'denied')
+    current.status === 'unavailable' ? 'unavailable' : 'denied')
   if (current.entitlements.kind !== 'uoa' || !current.entitlements.teamIds.includes(teamId)) {
     throw new TeamMembershipSnapshotError('denied')
   }
@@ -95,7 +95,7 @@ export const consumeTeamMembershipSnapshot = async (
   }
   const current = await consumeActorHumanAuthority(tx, value.actor)
   if (current.status !== 'allowed') throw new TeamMembershipSnapshotError(
-    current.status === 'unavailable' || current.status === 'expired' ? 'unavailable' : 'denied')
+    current.status === 'unavailable' ? 'unavailable' : 'denied')
   if (current.entitlements.kind !== 'uoa' || !current.entitlements.teamIds.includes(scope.teamId)) {
     throw new TeamMembershipSnapshotError('denied')
   }
