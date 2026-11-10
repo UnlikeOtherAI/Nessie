@@ -85,7 +85,8 @@ export const ChannelFilesPanel = ({
   const { token } = useAuthSession()
   const files = useChannelFiles(channel?.id)
   const viewer = useAttachmentViewer(token)
-  const documents = useAgentDocuments(agent && hasDocumentsHome(agent) ? agent.id : undefined)
+  const keepsDocuments = Boolean(agent && hasDocumentsHome(agent))
+  const documents = useAgentDocuments(keepsDocuments ? agent?.id : undefined)
   // Another agent's answer, kept on screen while this one's loads, decides nothing here.
   const documentsPath = agent && !documents.isPlaceholderData ? agentDocumentsPath(agent, documents.data) : null
   const withAgentAlone = Boolean(agent && channel?.type === 'dm' && !channel.isGroupDm && !channel.dmUserId)
@@ -110,8 +111,9 @@ export const ChannelFilesPanel = ({
       data-testid="channel-files-panel"
       ref={top}
     >
-      {/* Held open while the first page loads, so the grid does not drop when its caption arrives. */}
-      {loading || files.items.length > 0 || documentsPath ? (
+      {/* Held open while the first page or the documents read loads, so nothing
+          drops when the caption or the link arrives. */}
+      {loading || files.items.length > 0 || documentsPath || (keepsDocuments && documents.isPending) ? (
         <div className="flex min-h-11 flex-wrap items-center gap-x-4">
           {files.items.length > 0 ? (
             <p className="py-2 text-sm text-[color:var(--tx2)]" data-testid="channel-files-caption">
