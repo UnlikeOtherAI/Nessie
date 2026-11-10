@@ -10,8 +10,8 @@
     "gap": "Sve preciznije od toga — konkretna lokacija, grad ili podatkovni centar — namjerno se ovdje ne navodi, jer bi zastarjelo a da to niko ne primijeti."
   },
   "selfHosting": {
-    "title": "Samostalnim hostiranjem izbor je u vašim rukama",
-    "setting": "<strong>Gdje radi samostalno hostirana instanca jeste postavka implementacije, a ne postavka proizvoda.</strong> Put s jednim računarom jeste Docker Compose stack koji postavljate na računar koji sami odaberete. U Terraform strukturi za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa zato ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi prate regiju koju navedete.",
+    "title": "Samostalno hostiranje za poslovne korisnike",
+    "setting": "Samostalno hostiranje platforme Nessie namijenjeno je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije. Da povežete vlastiti računar s Nessiejem, instalirajte Nessie Computer. <strong>Gdje radi samostalno hostirana instanca jeste postavka implementacije, a ne postavka proizvoda.</strong> Put s jednim računarom jeste Docker Compose stack koji postavljate na računar koji sami odaberete. U Terraform strukturi za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa zato ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi prate regiju koju navedete.",
     "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i transport u realnom vremenu oba su PostgreSQL — na putu nema Redisa ni posrednika poruka, pa nema ni trećeg sistema koji bi trebalo smjestiti. A objektna pohrana kompatibilna je sa S3 umjesto da bude vezana za jednog dobavljača; referentna implementacija pokreće MinIO u kontejneru na privatnoj mreži bez vlastitog ulaza. Dijelovi koji moraju negdje živjeti jesu baza podataka, objektna pohrana i dva Node servisa, i svi oni žive tamo gdje ih vi postavite. Kako to podići, objašnjeno je na <installation>stranici s uputama za instalaciju</installation>."
   },
   "holds": {
