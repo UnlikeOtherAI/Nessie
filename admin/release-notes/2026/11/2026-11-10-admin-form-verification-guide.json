@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Find admin form checks in a focused guide",
+  "changes": [
+    "Admin form validation checks now have their own guide, linked from the focused verification index."
+  ]
+}
