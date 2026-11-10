@@ -972,3 +972,8 @@ source navigation. See [dashboard link verification](dashboard-designer-e2e.md#t
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
+
+Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
+and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
+--filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
+[organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).

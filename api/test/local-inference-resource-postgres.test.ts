@@ -57,7 +57,7 @@ databaseTest('two authenticated hosts share one resource and only its owner cont
   assert.ok(desktop && executor)
   assert.equal(desktop.resourceId, executor.resourceId)
   assert.equal(desktop.capacity, 1)
-  assert.equal(await attach(hosts[2]!), null)
+  assert.equal(await attach(hosts[2]!), null, 'same owner and key without independent org authority are still refused')
   const identity = { hostId: hosts[0]!.id, organizationId, custodianUserId }
   assert.equal(await prisma.$transaction((tx) => setLocalInferenceResourceCapacity(tx, {
     ...identity, capacity: 3, custodianUserId: randomUUID(),

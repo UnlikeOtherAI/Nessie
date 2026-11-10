@@ -13,6 +13,7 @@ const RECONCILE_INTERVAL_MS = 60_000
 /** What the hub needs from one open host socket on this replica. */
 export type LocalInferenceHostConnection = {
   hostId: string
+  organizationId: string
   resourceId: () => string | null
   push: (message: LocalInferenceServerSocketMessage) => void
   /** The run behind a tracked attempt was cancelled or fenced: stop relaying and tell the host. */
@@ -55,12 +56,15 @@ export const createLocalInferenceRelayHub = (input: {
   const frames = createLocalInferenceFrameRelay()
   const expected = input.workerSecret === null ? null : digest(`Bearer ${input.workerSecret}`)
 
-  const announce = (hostId: string, resourceId: string | null, onlyAddressed = false): void => {
+  const announce = async (hostId: string, resourceId: string | null, onlyAddressed = false): Promise<void> => {
+    const organizationId = [...hosts].find(host => host.hostId === hostId)?.organizationId
+      ?? (await input.prisma.localInferenceHost.findUnique({ where: { id: hostId },
+        select: { organizationId: true } }))?.organizationId
     for (const host of hosts) {
       const addressed = host.hostId === hostId
-      // A sibling on the same physical resource hears it too, so it never
-      // holds the shared slot while the addressed host waits; it does not claim.
-      if (addressed || !onlyAddressed && resourceId !== null && host.resourceId() === resourceId) {
+      // Shared physical scheduling never reveals another organisation's host.
+      if (addressed || !onlyAddressed && organizationId === host.organizationId
+        && resourceId !== null && host.resourceId() === resourceId) {
         host.push({ type: 'attempt_available', hostId, resourceId })
       }
     }
@@ -77,7 +81,7 @@ export const createLocalInferenceRelayHub = (input: {
       where: { deadlineAt: { gt: new Date() }, hostId: { in: hostIds }, state: 'queued' },
       distinct: ['hostId'], select: { hostId: true },
     })
-    for (const row of queued) announce(row.hostId, null, true)
+    for (const row of queued) await announce(row.hostId, null, true)
     const tracked = [...hosts].flatMap((host) => host.trackedAttemptIds())
     if (tracked.length === 0) return
     const rows = await input.prisma.$queryRaw<TrackedRow[]>`
@@ -105,7 +109,7 @@ export const createLocalInferenceRelayHub = (input: {
   const unsubscribe = input.listener.subscribe(LOCAL_INFERENCE_WAKE_CHANNEL, (payload) => {
     const wake = parseLocalInferenceWake(payload)
     if (!wake) return
-    if (wake.event === 'queued') announce(wake.hostId, wake.resourceId)
+    if (wake.event === 'queued') void announce(wake.hostId, wake.resourceId).catch(() => undefined)
     if (wake.event !== 'cancelled') return
     for (const host of hosts) if (host.hostId === wake.hostId) host.stop(wake.attemptId, 'cancelled')
   }, { onReconnect: reconcileQuietly })
