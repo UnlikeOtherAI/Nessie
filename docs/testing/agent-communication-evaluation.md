@@ -171,6 +171,15 @@ The file must have the shape
 `{ "manifest": { "blocks": [{ "kind", "messages": [{ "role", "content", "toolCalls?", "toolCallId?", "reasoning?" }] }] } }`.
 The first block must open with the system anchor.
 
+The harness finds the request from the blocks' `kind`, never from message
+roles. The request the run answers is the last `request` block. Every block
+before it is the earlier conversation (`instructions` and `directory` blocks
+excluded). Every block after it is this turn's work, given to the judge in
+order: tool calls with their results, the agent's progress text, and messages
+that arrived while the run worked. An `amendment` block, a message the person
+sent mid-run, is labelled as the person's, so the judge can tell it from a tool
+result. A view with no `request` block fails that file with a clear message.
+
 Many views end at the last tool results and hold no final answer. Supply it in a
 sidecar: a `production.json` beside the exports, or one file passed with
 `--production`, mapping each export's name to what the person asked and what
@@ -180,14 +189,14 @@ production replied:
 { "my-run": { "request": "what's on my calendar tomorrow?", "reply": "Two things tomorrow morning: …" } }
 ```
 
-A sidecar `request` replaces the request the harness would otherwise take from
-the view's last user message. In replay, `mustConvey` is empty, so the judge
+A sidecar `request` replaces the request block's text; it does not move where
+the work starts. In replay, `mustConvey` is empty, so the judge
 grades faithfulness, exposure, shape and language but not specific points.
 
 `fixtures/replay/` holds invented exports for the self-check and for trying the
 mode: an older-release Personal Assistant anchor with no `AGENTS.md` block whose
-answer comes from the sidecar, and an agent run whose final answer is inside the
-export.
+answer comes from the sidecar, an agent run whose final answer is inside the
+export, and a run where the person narrowed the request mid-run (`amendment`).
 
 ## Reading the output
 

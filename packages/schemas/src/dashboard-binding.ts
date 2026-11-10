@@ -121,6 +121,16 @@ export const validateWidgetBinding = (
         if (column.linkTo) {
           requireColumn(index, column.linkTo, `binding.columns[${position}].linkTo`, ['string'], issues)
         }
+        // A bar is a length, so only a number can be drawn as one.
+        if (column.display === 'bar' && index.has(column.key)) {
+          requireColumn(index, column.key, `binding.columns[${position}].display`, NUMERIC, issues)
+        }
+        if (column.tones && column.display !== 'badge') {
+          issues.push({
+            path: `binding.columns[${position}].tones`,
+            message: 'tones colour a badge; set display to "badge" or remove tones',
+          })
+        }
       })
       if (binding.sort) {
         const bound = new Set(binding.columns.map((column) => column.key))
