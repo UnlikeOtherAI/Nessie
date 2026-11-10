@@ -222,7 +222,7 @@
     "title": "Échecs récents d’exécution",
     "loading": "Chargement des échecs récents…",
     "loadFailed": "Impossible de charger les échecs récents.",
-    "empty": "Aucune exécution sans surveillance n’a échoué récemment.",
+    "empty": "Aucune tâche lancée seul n’a échoué récemment.",
     "run": "Exécution {{runId}}",
     "messageUnavailable": "Cette exécution a échoué. Ouvrez-la pour en savoir plus."
   },
@@ -521,9 +521,6 @@
       "private": "Vous seul",
       "team": "Partagé avec l’équipe"
     },
-    "disabledTitle": "Les tâches sont désactivées",
-    "disabledOwner": "Activez les tâches dans les paramètres de la page de l’agent pour lui donner des listes de contrôle réutilisables.",
-    "disabledMember": "Les tâches ne sont pas activées pour cet agent. Un propriétaire ou administrateur de l’organisation peut les activer dans les paramètres de la page de l’agent.",
     "title": "Tâches",
     "loading": "Chargement des tâches…",
     "loadFailed": "Impossible de charger les tâches.",
@@ -664,7 +661,6 @@
       "makeTemplate": "Créer un modèle",
       "createFromTemplate": "Créer une tâche à partir du modèle"
     },
-    "openSettings": "Ouvrir les paramètres",
     "createSchedule": "Créer le planning"
   },
   "mailbox": {

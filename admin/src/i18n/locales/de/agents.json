@@ -222,7 +222,7 @@
     "title": "Kürzliche fehlgeschlagene Durchläufe",
     "loading": "Fehlgeschlagene Durchläufe werden geladen…",
     "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
-    "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
+    "empty": "Keine selbst gestartete Aufgabe ist in letzter Zeit fehlgeschlagen.",
     "run": "Durchlauf {{runId}}",
     "messageUnavailable": "Dieser Lauf ist fehlgeschlagen. Öffnen Sie den Lauf für weitere Details."
   },
@@ -521,9 +521,6 @@
       "private": "Nur Sie",
       "team": "Mit dem Team geteilt"
     },
-    "disabledTitle": "Aufgaben sind deaktiviert",
-    "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
-    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber oder Administrator kann sie in den Einstellungen auf der Agentenseite aktivieren.",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -664,7 +661,6 @@
       "makeTemplate": "Vorlage erstellen",
       "createFromTemplate": "Aufgabe aus Vorlage erstellen"
     },
-    "openSettings": "Einstellungen öffnen",
     "createSchedule": "Zeitplan erstellen"
   },
   "mailbox": {

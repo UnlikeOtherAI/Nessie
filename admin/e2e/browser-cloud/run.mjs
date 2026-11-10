@@ -257,7 +257,7 @@ const main = async () => {
       const browserDoor = page.getByRole('button', { name: 'Browser', exact: true })
       assert.equal(await browserDoor.count(), 0, 'an ungranted agent must not expose a browser doorway')
       await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=access`, { waitUntil: 'domcontentloaded' })
-      await page.getByRole('tab', { name: 'Access', exact: true }).waitFor()
+      await page.getByTestId('agent-tab-access').waitFor()
       await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
       // An ungranted agent's Cloud browser section says it has none, rather
       // than reading its correctly-refused browser as a failure.

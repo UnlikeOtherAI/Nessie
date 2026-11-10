@@ -52,16 +52,14 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const capture = name => page.screenshot({ path: resolve(evidence, `${device}-${name}.png`) })
-    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
-    await page.getByTestId('agent-tab-settings').waitFor()
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}`)
+    await page.getByTestId('agent-tab-about').waitFor()
     await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
     await capture('agent-settings')
-    const access = page.getByRole('tab', { name: 'Access', exact: true })
-    if (await access.isVisible()) await access.click()
-    else {
-      await page.getByRole('button', { name: 'Agent sections', exact: true }).click()
-      await page.getByRole('option', { name: 'Access', exact: true }).click()
-    }
+    // Access is opened from Advanced.
+    await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
+    await page.getByTestId('agent-advanced-access').click()
+    await page.getByTestId('agent-tab-access').waitFor()
     const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
     await toggle.waitFor()
     await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })

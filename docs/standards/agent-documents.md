@@ -4,8 +4,9 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
-An agent's documents live in its Instructions tab and the Knowledge Finder.
-What it learned has its own Memories tab on the agent profile in Admin →
+An agent's instructions are edited on its page's About tab; its documents live
+under Advanced → Documents on that page and in the Knowledge Finder.
+What it learned is under Advanced → Memories on the agent profile in Admin →
 Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
 ## The durable shape
@@ -51,7 +52,7 @@ version number, rather than adding one per blur, and the replaced bytes are
 deleted through `FileService` after the commit. A version a run has pinned in
 `RunCoreDocumentSnapshot` (or that anything else names by id) is never
 replaced, and a field resent unchanged writes nothing.
-`instructionsVersion: true` — what leaving the Instructions tab sends — seals
+`instructionsVersion: true` — what leaving the About tab sends — seals
 the open version, so the next edit starts another. Learning after a run and
 every other writer still append (`packages/knowledge/src/version-collapse.ts`). The same
 `assertAgentFieldAuthority` decision behind the agent page's Save governs every
@@ -83,7 +84,7 @@ An instruction-read failure fences only the Instructions editor, with an
 explicit Retry. Navigation, Activity and other tabs remain reachable, and
 settings saves cannot send instruction fields until the canonical pair is read.
 A retained historical archive is a distinct `restore_required` state. The
-Instructions tab offers **Restore required file** only after the ordinary home
+About tab offers **Restore required file** only after the ordinary home
 and exact published-version read checks and canonical human field authority.
 `POST /api/agents/:id/core-documents/restore` accepts the role, page ID and
 expected published version. It rechecks the original human authority under
@@ -110,7 +111,7 @@ key or aborting other candidates, and propagates database faults. Normal admissi
 revalidates the original author's current authority; the sweep grants none. It does not retry work with possible effects.
 
 An authorized person may edit and publish a core Markdown revision through the
-shared Knowledge surface or the agent page's Instructions tab. On that tab the
+shared Knowledge surface or the agent page's About tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
 when typing rests or the field is left — through the agent's existing PUT.
 The quiet-session collapse, pinned-version protection and explicit sealing
@@ -128,7 +129,7 @@ actionable request to shorten them. Mandatory instructions are never silently
 truncated.
 
 System-managed agents keep their blueprint instructions in code. Their
-Instructions tab shows `AGENTS.md` and `personality.md` read-only, from the
+About tab shows `AGENTS.md` and `personality.md` read-only, from the
 record the agent ships with, and has no documents section; it must not
 materialise an editable home or turn a blueprint into tenant-owned state.
 
@@ -251,7 +252,7 @@ older agent's text. Built-in cards retain their code-owned record projection.
 
 ## Human surfaces and navigation
 
-The owning surfaces are Its documents on the agent's Instructions tab and the
+The owning surfaces are Documents under the agent page's Advanced tab and the
 shared Knowledge Finder. The Knowledge root contains one **Agents** doorway, never one row per
 agent. Opening it produces the agent directory; opening an agent produces that
 agent's existing Documents home, preserving route ancestry:

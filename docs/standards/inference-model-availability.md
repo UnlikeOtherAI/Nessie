@@ -131,7 +131,7 @@ It is not silent, in three places:
   only by other people's private agents, which the dialog says in words; a
   team's catalogue lists that team's agents.
 - **After it, where it is discovered:** the agent model picker (an agent's
-  Settings tab and New agent) no longer offers the pair, so the existing "selection is unavailable" branch
+  About tab and New agent) no longer offers the pair, so the existing "selection is unavailable" branch
   fires and `ModelUnavailableNotice` names both possible causes — retired
   upstream, or switched off here — with an owner-or-admin link to the Models page.
   The two causes are indistinguishable from the client by construction: a

@@ -401,8 +401,15 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
   the base. It checks profile tabs, Back and direct URL restoration, supported
-  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  built-in/reader boundaries, and desktop/phone Documents
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+- The agent page's tabs (About · Skills · To-dos · Sub-agents · Schedule · Advanced) use local headless
+  `@nessie/admin test:e2e:agent-page` over the agent-setup fixture (`&page=1`), with external
+  `AGENT_PAGE_EVIDENCE`; `AGENT_PAGE_PHASE=before` photographs a base revision with the tabs it had.
+  It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
+  working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
+  that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 

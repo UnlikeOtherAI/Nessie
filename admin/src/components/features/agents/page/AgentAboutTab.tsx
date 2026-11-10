@@ -1,27 +1,34 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import type { AgentDocumentsResponse } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
-import { useAgentStatus, useAgents } from '../../../../facades/agents/hooks'
+import { useAgents } from '../../../../facades/agents/hooks'
+import { useAgentRunFailures } from '../../../../facades/agents/queries'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
-import {
-  isToolEnabled,
-  usePersonalAssistantToolCatalog,
-} from '../../../../facades/designer/tool-catalog'
+import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import { useProjects } from '../../../../facades/projects/hooks'
 import { useAgentTriggers } from '../../../../facades/triggers/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
-import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { Notice } from '../../../primitives/Notice'
+import { Skeleton } from '../../../primitives/Skeleton'
+import { Disclosure } from '../../../shared/Disclosure'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { AgentStoreSection } from '../../agent-store/AgentStoreSection'
-import { ModelTierLabel } from '../../model-tiers/ModelTierLabel'
-import { AgentAvailability } from '../AgentAvailability'
-import { agentOwnershipLabel } from '../AgentOwnershipState'
-import { useAgentEditViewer } from '../agent-edit-authority'
 import { PrivateAgentHomeLink } from '../PrivateAgentHomeLink'
-import type { AgentPageTab } from './agent-page-tabs'
+import { CapabilitySection, capabilityIsModelField } from '../setup/CapabilitySection'
+import type { AgentPageView } from './agent-page-tabs'
+import {
+  AgentInstructionsField,
+  AgentMannerFields,
+  AgentModelFields,
+  AgentNameRoleFields,
+} from './AgentConfigFields'
+import { AgentCoreRestore } from './AgentCoreRestore'
+import { AgentSaveLine } from './AgentSaveLine'
+import { AgentTelephoneVoiceSettings } from './AgentTelephoneVoiceSettings'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -29,14 +36,18 @@ type AgentAboutTabProps = {
   agent: AgentRecord
   builtIn: boolean
   canEdit: boolean
+  /** Absent for a built-in agent, whose document read is closed. */
+  documents?: UseQueryResult<AgentDocumentsResponse>
   form: AgentConfigForm
-  onSelectTab: (tab: AgentPageTab) => void
+  onSelectView: (view: AgentPageView) => void
 }
 
-const tabLinkClass = 'text-[color:var(--lnk)] hover:underline'
+const linkClass = 'text-[color:var(--lnk)] hover:underline'
+/** The Model section, which an attention item about the model scrolls to. */
+const MODEL_SECTION_ID = 'agent-model-section'
 
-const TabButton = ({ children, onClick }: { children: string; onClick: () => void }) => (
-  <button className={tabLinkClass} onClick={onClick} type="button">{children}</button>
+const LinkButton = ({ children, onClick }: { children: string; onClick: () => void }) => (
+  <button className={linkClass} onClick={onClick} type="button">{children}</button>
 )
 
 const chipClass = [
@@ -44,70 +55,19 @@ const chipClass = [
   'text-xs text-[color:var(--tx2)] hover:border-[color:var(--border-strong)] hover:text-[color:var(--tx)]',
 ].join(' ')
 
-/** Where the agent works: its rooms, and the projects they belong to. */
-const WhereItLives = ({ agent }: { agent: AgentRecord }) => {
-  const { t } = useTranslation('agentPage')
-  const channels = useChannels()
-  const projects = useProjects()
-  const rooms = useMemo(
-    () => (channels.data ?? []).filter((channel) =>
-      agent.channelIds.includes(channel.id) && channel.type !== 'dm'),
-    [agent.channelIds, channels.data],
-  )
-  const projectRows = useMemo(() => {
-    const ids = new Set(rooms.map((room) => room.projectId))
-    return (projects.data ?? []).filter((project) => ids.has(project.id))
-  }, [projects.data, rooms])
-
-  if (agent.visibility === 'private') {
-    return (
-      <p className="text-sm text-[color:var(--tx2)]">
-        {t('about.privateConversation')}{' '}
-        <PrivateAgentHomeLink agent={agent} className={tabLinkClass} />
-      </p>
-    )
-  }
-  if (rooms.length === 0) {
-    return (
-      <p className="text-sm text-[color:var(--tx2)]">
-        {t('about.noChannels')}
-      </p>
-    )
-  }
-  return (
-    <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
-      <div className="flex flex-wrap gap-2">
-        {rooms.map((room) => (
-          <Link className={chipClass} key={room.id} to={`/channels/${room.id}`}>#{room.label}</Link>
-        ))}
-      </div>
-      {projectRows.length > 0 ? (
-        <p>
-          {t(projectRows.length === 1 ? 'about.inProject' : 'about.inProjects')}{' '}
-          {projectRows.map((project, index) => (
-            <span key={project.id}>
-              {index > 0 ? ', ' : ''}
-              <Link className={tabLinkClass} to={`/projects/${project.id}`}>{project.name}</Link>
-            </span>
-          ))}
-          .
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
 /** Things about this agent somebody has to act on, each with where to act. */
 const AttentionItems = ({
   agent,
   builtIn,
   form,
-  onSelectTab,
-}: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectTab'>) => {
+  onSelectView,
+}: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectView'>) => {
   const { t } = useTranslation('agentPage')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
   const triggers = useAgentTriggers(agent.id, isOrganizationAdmin && !builtIn)
+  // A built-in agent's run read is closed, like its other operational reads.
+  const failures = useAgentRunFailures(builtIn ? undefined : agent.id).data?.failures.length ?? 0
   const stopped = (triggers.data ?? []).filter((trigger) =>
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
   const modelGone = !form.modelsLoading && Boolean(form.state.model || form.state.provider) && !form.selectedModel
@@ -117,8 +77,11 @@ const AttentionItems = ({
       id: 'model',
       node: (
         <>
-        {t('about.modelUnavailable')}{' '}
-          <TabButton onClick={() => onSelectTab('settings')}>{t('about.chooseModel')}</TabButton>
+          {t('about.modelUnavailable')}{' '}
+          <LinkButton onClick={() => document.getElementById(MODEL_SECTION_ID)
+            ?.scrollIntoView({ block: 'start' })}>
+            {t('about.chooseModel')}
+          </LinkButton>
         </>
       ),
     })
@@ -126,7 +89,12 @@ const AttentionItems = ({
   if (mailbox.data?.status === 'suspended') {
     items.push({
       id: 'mailbox',
-      node: <>{t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}` : '.'}</>,
+      node: (
+        <>
+          {t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}.` : '.'}{' '}
+          <LinkButton onClick={() => onSelectView('access')}>{t('about.openEmailSettings')}</LinkButton>
+        </>
+      ),
     })
   }
   if (stopped.length > 0) {
@@ -136,7 +104,18 @@ const AttentionItems = ({
         <>
           {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped',
             { count: stopped.length })}{' '}
-          <TabButton onClick={() => onSelectTab('schedule')}>{t('about.openSchedule')}</TabButton>
+          <LinkButton onClick={() => onSelectView('schedule')}>{t('about.openSchedule')}</LinkButton>
+        </>
+      ),
+    })
+  }
+  if (failures > 0) {
+    items.push({
+      id: 'failures',
+      node: (
+        <>
+          {t(failures === 1 ? 'about.oneRunFailed' : 'about.runsFailed', { count: failures })}{' '}
+          <LinkButton onClick={() => onSelectView('activity')}>{t('about.seeFailures')}</LinkButton>
         </>
       ),
     })
@@ -144,7 +123,7 @@ const AttentionItems = ({
   if (items.length === 0) return null
   return (
     <Section title={t('about.needsAttention')}>
-      <ul className="grid gap-2">
+      <ul className="grid gap-2" data-testid="agent-attention">
         {items.map((item) => (
           <li key={item.id}>
             <Notice size="sm" tone="warning">{item.node}</Notice>
@@ -156,122 +135,230 @@ const AttentionItems = ({
 }
 
 /**
- * About: what this agent is, where it works, what it may use, and what needs
- * attention. The page's landing tab for everyone, so it reads well to a
- * person who may not change anything here — every doorway it offers is to a
- * tab or page they can open.
+ * What the agent is told. Its instructions are a field of the page's form,
+ * saved when typing rests or the field is left; how it talks folds under More
+ * options. The read behind it can fail or be narrower than the agent, and each
+ * of those is said here without taking the rest of the page with it.
  */
-export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: AgentAboutTabProps) => {
+const InstructionsSection = ({
+  agent,
+  builtIn,
+  documents,
+  form,
+  readOnly,
+}: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form'> & {
+  documents: UseQueryResult<AgentDocumentsResponse> | undefined
+  readOnly: boolean
+}) => {
   const { t } = useTranslation('agentPage')
-  const { t: te } = useTranslation('agents')
-  const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
-  const viewer = useAgentEditViewer()
-  // A built-in agent's live status read is closed (it 404s); the record alone
-  // says what state it was last in.
-  const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
+  const { t: setupT } = useTranslation('agentSetup')
+  const core = documents?.data?.core
+  if (core?.state === 'restore_required') return <AgentCoreRestore agentId={agent.id} core={core} />
+
+  const body = (() => {
+    if (!builtIn && documents && (documents.isPending || documents.isPlaceholderData)) {
+      return <Skeleton variant="detail" />
+    }
+    // Documents can be narrower than the agent: a reader who cannot open the
+    // agent's own space sees that, never its instructions by another road.
+    if (!builtIn && documents?.data?.space && !documents.data.space.canRead) {
+      return <Notice tone="neutral">{t('instructions.noDocumentAccess')}</Notice>
+    }
+    if (!builtIn && (documents?.isError || !documents?.data?.coreDocuments)) {
+      return (
+        <Notice role="alert" tone="danger">
+          {t('instructions.loadError')}{' '}
+          <LinkButton onClick={() => void documents?.refetch()}>{t('instructions.retry')}</LinkButton>
+        </Notice>
+      )
+    }
+    return (
+      <>
+        {core?.state === 'oversized' ? <Notice tone="warning">{t('instructions.overTokenLimit')}</Notice> : null}
+        <AgentInstructionsField form={form} readOnly={readOnly} />
+        <Disclosure label={setupT('advancedForm.more')}>
+          <AgentMannerFields form={form} readOnly={readOnly} />
+        </Disclosure>
+      </>
+    )
+  })()
+
+  return (
+    // Somebody who cannot change the instructions needs no advice on writing them.
+    <Section className={readOnly ? 'agent-form-terse' : undefined} title={setupT('advancedForm.behaviour')}>
+      {body}
+    </Section>
+  )
+}
+
+/** Where a missing model is decided, said to the person who can decide it. */
+const ModelDoorways = () => {
+  const { t } = useTranslation('agentPage')
+  const organization = useCurrentOrganization()
+  const canManageModels = organization.data?.administration.status === 'allowed'
+  return (
+    <p className="text-xs leading-5 text-[color:var(--tx3)]">
+      {t('settings.planHelpPrefix')}{' '}
+      <Link className={linkClass} to="/settings/accounts?tab=ai">{t('settings.connectedAccounts')}</Link>.{' '}
+      {canManageModels ? (
+        <>{t('settings.modelsAdminPrefix')} <Link className={linkClass} to="/admin/models">{t('settings.aiModels')}</Link>.</>
+      ) : (
+        t('settings.modelMissing')
+      )}
+    </p>
+  )
+}
+
+/**
+ * What runs the agent. Whoever may change it chooses a level, with the exact
+ * model, effort and voices folded under More options; a built-in agent, or one
+ * a person may only fund, shows the model as it stands with the same fold.
+ */
+const ModelSection = ({
+  agent,
+  builtIn,
+  form,
+  readOnly,
+}: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form'> & { readOnly: boolean }) => {
+  const { t } = useTranslation('agentPage')
+  const { t: setupT } = useTranslation('agentSetup')
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  // The Personal Assistant's telephone voice is an organisation owner or admin's to choose.
+  const voiceReadOnly = readOnly && !(builtIn && agent.agentKind === 'personal_assistant' && isOrganizationAdmin)
+  return (
+    <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
+      {readOnly ? (
+        <AgentModelFields agentId={agent.id} form={form} includeOptions={false} readOnly={readOnly} />
+      ) : (
+        <CapabilitySection agentId={agent.id} form={form} onOpenAdvanced={() => setOptionsOpen(true)} />
+      )}
+      <Disclosure
+        data-testid="agent-model-more"
+        label={setupT('advancedForm.more')}
+        onOpenChange={setOptionsOpen}
+        open={optionsOpen}
+      >
+        <div className="grid gap-5">
+          <AgentModelFields
+            agentId={agent.id}
+            form={form}
+            includeModel={!readOnly && !capabilityIsModelField(form)}
+            modelFieldId="agent-custom-model"
+            readOnly={readOnly}
+          />
+          <div className="grid gap-3">
+            <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('settings.telephoneTitle')}</h3>
+            <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={voiceReadOnly} />
+          </div>
+        </div>
+      </Disclosure>
+      {form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
+        ? null : <ModelDoorways />}
+    </Section>
+  )
+}
+
+/** Where the agent works: its rooms, the projects they belong to, and its email address. */
+const WhereItWorks = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agentPage')
+  const channels = useChannels()
+  const projects = useProjects()
+  const mailbox = useAgentMailbox(agent.id)
+  const rooms = useMemo(
+    () => (channels.data ?? []).filter((channel) =>
+      agent.channelIds.includes(channel.id) && channel.type !== 'dm'),
+    [agent.channelIds, channels.data],
+  )
+  const projectRows = useMemo(() => {
+    const ids = new Set(rooms.map((room) => room.projectId))
+    return (projects.data ?? []).filter((project) => ids.has(project.id))
+  }, [projects.data, rooms])
+
+  return (
+    <Section title={t('about.whereItWorks')}>
+      <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
+        {agent.visibility === 'private' ? (
+          <p>
+            {t('about.privateConversation')}{' '}
+            <PrivateAgentHomeLink agent={agent} className={linkClass} />
+          </p>
+        ) : rooms.length === 0 ? (
+          <p>{t('about.noChannels')}</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {rooms.map((room) => (
+              <Link className={chipClass} key={room.id} to={`/channels/${room.id}`}>#{room.label}</Link>
+            ))}
+          </div>
+        )}
+        {projectRows.length > 0 ? (
+          <p>
+            {t(projectRows.length === 1 ? 'about.inProject' : 'about.inProjects')}{' '}
+            {projectRows.map((project, index) => (
+              <span key={project.id}>
+                {index > 0 ? ', ' : ''}
+                <Link className={linkClass} to={`/projects/${project.id}`}>{project.name}</Link>
+              </span>
+            ))}
+            .
+          </p>
+        ) : null}
+        {mailbox.data ? (
+          <p className="min-w-0 break-all" data-testid="agent-about-mailbox">
+            {t('about.emailAt')}{' '}
+            <Link className={linkClass} to={`/admin/agents/${agent.id}/mailbox`}>{mailbox.data.address}</Link>
+          </p>
+        ) : null}
+      </div>
+    </Section>
+  )
+}
+
+/** A helper names the agent that made it, which is where its work is decided. */
+const HelperOf = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agentPage')
   const { data: agents = [] } = useAgents({ scope: 'all', enabled: Boolean(agent.parentAgentId) })
-  const parent = agent.parentAgentId ? agents.find((candidate) => candidate.id === agent.parentAgentId) : undefined
-  // The Personal Assistant's count is its own list's (Access), not the
-  // shared-agent catalogue read through a policy that decides nothing for it.
-  const personalAssistantTools = usePersonalAssistantToolCatalog(agent.todosEnabled)
-  const enabledTools = agent.agentKind === 'personal_assistant'
-    ? personalAssistantTools.options.filter((option) => option.defaultEnabled).length
-    : form.toolCatalog.options.filter((option) =>
-      isToolEnabled(option, agent.toolPolicy ?? {})).length
-  const state = agentStatusSentence(agent.status)
-  const modelName = form.selectedModel?.displayName ?? (agent.model || null)
-  const modelLabel = modelName && agent.model && agent.provider ? (
-    <ModelTierLabel
-      displayName={modelName}
-      model={agent.model}
-      provider={agent.provider}
-      {...(form.selectedModel ? { providerDisplayName: form.selectedModel.providerDisplayName } : {})}
-      tiers={form.modelTiers}
-    />
-  ) : modelName
-  const ownership = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
+  const parent = agents.find((candidate) => candidate.id === agent.parentAgentId)
+  return (
+    <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-helper-of">
+      {t('about.helperOf')}{' '}
+      {parent
+        ? <Link className={linkClass} to={`/admin/agents/${parent.id}`}>{parent.name}</Link>
+        : t('about.hiddenParent')}{' '}
+      {t('about.helperPurpose')}
+    </p>
+  )
+}
+
+/**
+ * About: what this agent is and how it is set up, on one page — anything that
+ * needs somebody's attention, its name, what it is told, what runs it, and
+ * where it works. Whoever manages the agent edits here and every change saves
+ * as it is made; anybody else reads the same sections with nothing to change.
+ */
+export const AgentAboutTab = ({ agent, builtIn, canEdit, documents, form, onSelectView }: AgentAboutTabProps) => {
+  const { t } = useTranslation('agentPage')
+  const readOnly = builtIn || !canEdit
 
   return (
     <PageBody>
+      <AgentSaveLine form={form} />
       {builtIn ? <BuiltInAgentNote /> : null}
-      <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectTab={onSelectTab} />
+      <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectView={onSelectView} />
+      {agent.parentAgentId ? <HelperOf agent={agent} /> : null}
 
-      <Section title={t('about.whatItIs')}>
-        <dl className="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-          <dt className="text-[color:var(--tx3)]">{t('config.role')}</dt>
-          <dd className="text-[color:var(--tx)]">{agent.role}</dd>
-          <dt className="text-[color:var(--tx3)]">{t('about.whoManages')}</dt>
-          <dd className="text-[color:var(--tx)]">
-            {ownership}
-            {!canEdit && !builtIn ? (
-              <span className="text-[color:var(--tx3)]">{` · ${t('about.askManager')}`}</span>
-            ) : null}
-          </dd>
-          <dt className="text-[color:var(--tx3)]">{t('config.model')}</dt>
-          <dd className="text-[color:var(--tx)]">{modelLabel ?? t('about.noModel')}</dd>
-          {mailbox.data ? <>
-            <dt className="text-[color:var(--tx3)]">{t('access.emailAddress')}</dt>
-            <dd className="min-w-0 break-all"><Link className={tabLinkClass}
-              to={`/admin/agents/${agent.id}/mailbox`}>{mailbox.data.address}</Link>
-              <span className="sr-only"> � {te('email.openMailbox')}</span>
-            </dd>
-          </> : null}
-          {agent.parentAgentId ? (
-            <>
-              <dt className="text-[color:var(--tx3)]">{t('about.startedBy')}</dt>
-              <dd className="text-[color:var(--tx)]">
-                {parent
-                  ? <Link className={tabLinkClass} to={`/admin/agents/${parent.id}`}>{parent.name}</Link>
-                  : t('about.hiddenParent')}
-                <span className="text-[color:var(--tx3)]">{` · ${t('about.helperDescription')}`}</span>
-              </dd>
-            </>
-          ) : null}
-        </dl>
-        <AgentAvailability
-          agentId={agent.id}
-          canRepair={canEdit}
-          localBindingId={agent.localInferenceBindingId}
-          provider={agent.provider}
-          systemManaged={agent.systemManaged}
-        />
-      </Section>
-
-      {builtIn ? null : (
-        <Section title={t('about.whereItWorks')}>
-          <WhereItLives agent={agent} />
+      {/* Its name and description head every tab; only somebody who may change them gets the fields. */}
+      {readOnly ? null : (
+        <Section className="agent-form-terse" title={t('settings.nameAndRole')}>
+          <AgentNameRoleFields form={form} readOnly={false} sideBySide />
         </Section>
       )}
 
-      <Section title={t('about.whatItMayUse')}>
-        <p className="mb-3 text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
-          <TabButton onClick={() => onSelectTab('skills')}>{t('tabs.skills')}</TabButton></p>
-        <div className="flex flex-wrap gap-2">
-          <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
-            {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}
-          </button>
-          {/* A built-in agent's Access tab has no browser section to open. */}
-          {agent.browserEnabled && !builtIn ? (
-            <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
-              {t('access.cloudBrowser')}
-            </button>
-          ) : null}
-        </div>
-      </Section>
-
+      <InstructionsSection agent={agent} builtIn={builtIn} documents={documents} form={form} readOnly={readOnly} />
+      <ModelSection agent={agent} builtIn={builtIn} form={form} readOnly={readOnly} />
+      {builtIn ? null : <WhereItWorks agent={agent} />}
       {builtIn ? null : <AgentStoreSection agentId={agent.id} />}
-
-      <Section title={t('about.recentActivity')}>
-        <p className="text-sm text-[color:var(--tx2)]">
-          {status?.currentToolName ? t('about.workingUsing', { tool: status.currentToolName }) : state.sentence}{' '}
-          {t('about.lastActive', { date: new Date(agent.lastActivityAt).toLocaleString() })}
-        </p>
-        {builtIn ? null : (
-          <p className="text-sm">
-            <TabButton onClick={() => onSelectTab('activity')}>{t('about.seeConversations')}</TabButton>
-          </p>
-        )}
-      </Section>
     </PageBody>
   )
 }
