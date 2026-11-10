@@ -63,8 +63,10 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
     try {
       const current = CrmRecordDetailSchema.parse(await api.get(
         `${crmScopeBase(schema)}/records/${encodeURIComponent(record.id)}?includeDeleted=true`))
-      if (current.record.id !== record.id || current.schema.objectId !== schema.objectId)
-        throw new Error('Different record')
+      if (current.record.id !== record.id || current.schema.objectId !== schema.objectId
+        || current.schema.provider !== schema.provider || current.schema.teamId !== schema.teamId
+        || current.schema.authorityId !== schema.authorityId || current.schema.authorityBinding !== schema.authorityBinding)
+        throw new Error('Different record authority')
       if (Boolean(current.record.deletedAt) === (operation === 'delete')) {
         save(null); action.dismiss(); close()
       } else setNotice(pending?.result?.state === 'approval_required' ? 'approvalUnchanged' : 'stillUnknown')

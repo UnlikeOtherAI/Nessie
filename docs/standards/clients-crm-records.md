@@ -561,7 +561,9 @@ schema and expiry. Continuations reauthorize and reread the exact record before
 accepting. The record schema carries a value-free authority-configuration fingerprint,
 including the actual external organisation/team, in `authorityBinding`. Browser
 recovery keys include that fingerprint, native object, record UUID and reader;
-a changed source cannot reconcile a previous source’s unknown outcome.
+a changed source cannot reconcile a previous source’s unknown outcome. The
+reconciliation response must carry that same authority fingerprint and local
+team/provider/object identity before its state can resolve the pending action.
 The browser tab retains only operation metadata and the sealed token;
 closing a pending card does not claim cancellation or success. A lost response
 freezes further mutations and offers a fresh include-deleted read of the same
