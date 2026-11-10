@@ -44,9 +44,9 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
+import { announceExecutorRunLaunch } from './executor-run-launch-announce.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
-import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
@@ -54,6 +54,7 @@ import { announceClosedAgentCards } from '../services/agent-card-closed-announce
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
+import { registerExecutorSessionStartRoutes } from './executor-session-starts.js'
 import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
@@ -89,13 +90,12 @@ export const registerExecutorRoutes = (
   registerExecutorWorkspacePromotionRoutes(app, deps)
   registerExecutorLeaseRoutes(app, deps)
   registerExecutorCodingSessionRoutes(app, deps)
+  registerExecutorSessionStartRoutes(app, deps)
   registerExecutorSessionViewRoutes(app, deps)
   const {
-    buildChannelRealtimeScopes,
     config,
     prisma,
     rateLimiter,
-    realtimeHub,
     requireActorContext,
     requireUserActor,
   } = deps
@@ -218,43 +218,7 @@ export const registerExecutorRoutes = (
         sendApiError(reply, 409, 'RUN_THREAD_BUSY', 'That agent already has active work in this thread')
         return reply
       }
-      // The channel's visibility decides whether this announcement can use
-      // broad activity lanes, so it is read rather than inferred from the run.
-      const launchChannel = await prisma.channel.findUnique({
-        select: { systemChannelType: true, visibility: true },
-        where: { id: launched.channelId },
-      })
-      await publishMessageNew({ buildChannelRealtimeScopes, realtimeHub }, {
-        channel: {
-          id: launched.channelId,
-          organizationId: actorContext.tenant.organizationId,
-          systemChannelType: launchChannel?.systemChannelType,
-          visibility: launchChannel?.visibility,
-        },
-        message: {
-          content: launched.message.content,
-          id: launched.message.id,
-          role: launched.message.role,
-          userId: actorContext.actor.actorId,
-        },
-        threadId: launched.message.threadId,
-      })
-      await emitAuditEvent(prisma, {
-        action: 'executor.run.launched',
-        actorContext,
-        metadata: {
-          agentId: launched.agentId,
-          bindingIds: launched.bindings.map((binding) => binding.bindingId),
-          operationKeys: launched.bindings.map((binding) => binding.operationKey),
-          runId: launched.runId,
-        },
-        outcome: 'success',
-        resourceId: launched.runId,
-        resourceType: 'executor_run',
-      })
-      // The launcher's own composer shows the lease it just opened (and drops
-      // any it replaced) without waiting for a refetch.
-      if (launched.lease) await notifyExecutorLeaseChanges(deps, request.log, [launched.lease])
+      await announceExecutorRunLaunch(deps, request.log, actorContext, launched)
       return reply.code(201).send(createApiResponse(ExecutorRunLaunchSchema.parse({
         bindings: launched.bindings,
         messageId: launched.message.id,
