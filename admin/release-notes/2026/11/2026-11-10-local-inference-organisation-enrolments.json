@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Use local models through separate organisation connections",
+  "changes": [
+    "A Computer paired to more than one organisation can publish its local models through each authorised connection. The computer keeps one physical inference capacity budget; model lists and agent permissions stay separate."
+  ]
+}

@@ -44,6 +44,12 @@ limit, capability or weights file is a new digest. A saved choice follows it
 at the next heartbeat (`followRunningLocalModels`). Invocation reads the server
 again and refuses with `endpoint_model_changed` when the consented model is gone.
 
+> **Superseded in part.** This plan describes the first, loopback-only
+> endpoint. Named model servers, including servers on the local network (private
+> IPv4 and IPv6 unique-local addresses only), the AI tab and the current CLI are
+> specified in [local AI connections](../../executor/docs/local-ai-connections.md).
+> Where the two disagree, that contract applies.
+
 Endpoint configuration is owner-only, atomic and outside repositories. Requests
 accept literal IPv4/IPv6 loopback, with localhost canonicalized without DNS.
 They refuse userinfo, query/fragment URLs, unsafe path segments and redirects.

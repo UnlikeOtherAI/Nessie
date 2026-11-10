@@ -128,7 +128,8 @@ excludes the four Kelpie account tools added later, so these figures describe
 the browser-control catalogue only, not the full current browser-adjacent tool
 inventory. In that same browser-control scope, `ToolCatalog` loading used 9,423
 schema bytes and 2,263 estimated tokens, including the catalogue tool, within
-its 24,000-byte / 6,000-token default budget. These are schema/context
+the 24,000-byte / 6,000-token default budget then in force (64,000 / 16,000
+since 2026-11-10). These are schema/context
 measurements, not live-provider token or cost measurements. The focused test
 asserts budget admission and the runtime test verifies the provider mapping
 preserves the compact schema. Measurements were repeated on Maxis with

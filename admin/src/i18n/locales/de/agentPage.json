@@ -92,7 +92,9 @@
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
     "newDescription": "Ein neuer Agent, noch nicht gespeichert. Agent erstellen speichert es.",
     "newTitle": "Neue Agentenseite",
-    "tabTitle": "Registerkarte {{tab}} der Agentenseite"
+    "tabTitle": "Registerkarte {{tab}} der Agentenseite",
+    "helpTitle": "Hilfe zu diesem Agenten",
+    "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Der Agenten-Designer kann Sie dabei unterstützen, wenn er verfügbar ist."
   },
   "builtIn": {
     "description": "Für Ihre privaten Gespräche können Sie Ihre eigene KI-Verbindung wählen; seine gemeinsame Konfiguration ändert sich nur bei einem Nessie-Update.",

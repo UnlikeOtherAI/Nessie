@@ -122,7 +122,9 @@ runDatabaseTest('a continuation reads the chat message that answered its card, i
     assert.deepEqual(threadWindow.slice(0, 4).map((turn) => turn.threadLabel), [
       threadLabelOf(root), threadLabelOf(trigger), threadLabelOf(card), threadLabelOf(answer),
     ])
-    assert.equal(threadWindow[1]?.threadLabel, `[in #${root.id.slice(0, 6)}]`)
+    // The trigger is a reply, so its label names the root's thread.
+    assert.equal(threadWindow[1]?.threadLabel,
+      threadLabelOf({ id: trigger.id, rootMessageId: root.id, createdAt: trigger.createdAt }))
     const cardTurn = threadWindow.find((turn) => turn.content === card.content)
     assert.match(cardTurn?.cardNote ?? '', /answered in chat by Asker .*their message after this card is the answer/)
 

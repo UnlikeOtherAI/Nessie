@@ -781,8 +781,10 @@ rules.
 
 - **Options most people never change fold away in place.**
   `components/shared/Disclosure.tsx` is the one fold — a native `<details>`
-  row with the shared chevron — used inside a group for "More options". It
-  never hides something a person must fill in, and it is not a second page.
+  row with the shared chevron — used inside a group for "More options", and
+  for supporting reading a person may already know, such as the Outbox's
+  reasoning under a message. It never hides something a person must fill in,
+  and it is not a second page.
 
 ### List pagination and scroll ownership
 
@@ -946,6 +948,16 @@ without guidance open Chat directly, without an empty Help panel. The rail is re
 whichever home the viewport gives it, so its heading exists a single time in
 the document. `ComputersHelpRail` supplies only its page-specific passages to
 the shared rail, rather than drawing a second rail and drawer.
+
+A page with its own specialist contributes it through `HelpRail.assistant`.
+It appears as the third choice after Help and Assistant, with the shared
+`TabBar` primary tone. Opening a closed rail selects that specialist, even
+after a person last viewed Help or Assistant. The page keeps ownership of its
+conversation and providers through a portal; switching choices and dismissing
+the rail preserves its draft. Agent details and the newsletter builder use
+this shared surface instead of separate designer docks. A specialist is shown
+only where its existing permission and readiness gates allow it. Unavailable
+URL choices resolve to the page's Help or general Assistant.
 
 The rail explains what the thing is for, who decides what, how it connects and
 what the status words mean. It never repeats the page: a sentence the page

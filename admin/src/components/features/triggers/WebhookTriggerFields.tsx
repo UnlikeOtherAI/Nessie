@@ -1,8 +1,10 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
+import { SentryWebhookFields, type SentryWebhookFieldProps } from './SentryWebhookFields'
+import { getDefaultWebhookState } from './webhook-trigger-form'
 
-type WebhookTriggerFieldsProps = {
+type WebhookTriggerFieldsProps = SentryWebhookFieldProps & {
   mode: 'create' | 'edit'
   trigger?: AgentTriggerRecord
   webhookUrl: string
@@ -19,11 +21,22 @@ const readOnlyInput = 'admin-input admin-input-compact admin-input-mono cursor-d
 export const WebhookTriggerFields = ({
   mode,
   trigger,
-  webhookUrl,
+  webhookUrl, form, setForm, secret, setSecret,
 }: WebhookTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
-  return (
-  <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
+  const webhook = form.webhook ?? getDefaultWebhookState()
+  return (<div className="grid gap-4">
+    {form.targetKind === 'agent' ? <div className="grid gap-1.5">
+      <label className={fieldLabelClass} htmlFor="webhook-source">{t('sentry.source')}</label>
+      <select className="admin-input" id="webhook-source" value={webhook.source} disabled={mode === 'edit'}
+        onChange={event => setForm(current => ({ ...current, webhook: {
+          ...(current.webhook ?? getDefaultWebhookState()), source: event.target.value as 'generic' | 'sentry',
+        } }))}>
+        <option value="generic">{t('sentry.generic')}</option><option value="sentry">{t('sentry.name')}</option>
+      </select>
+    </div> : null}
+    {webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
+      setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <p className="text-sm text-[color:var(--tx2)]">
       {t('fields.webhookIntro')}
       {trigger?.webhookApiKey
@@ -85,7 +98,6 @@ export const WebhookTriggerFields = ({
         </p>
       </div>
     </details>
-  </section>
-)
-
+  </section>}
+  </div>)
 }

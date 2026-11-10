@@ -5,6 +5,7 @@
   "customer-channels": "asiakaskanavat",
   "newsletters": "uutiskirjeet",
   "outreach": "yhteydenotot",
+  "sales-agent": "myyntiagentti",
   "employees": "tyontekijat",
   "browsers": "selaimet",
   "shared-documents": "jaetut-dokumentit",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "etasuorittimet",
   "executor-setup": "etasuorittimen-asennus",
+  "local-models": "paikalliset-mallit",
   "eu": "eu",
   "contact": "yhteys",
   "terms": "kayttoehdot",
   "privacy": "tietosuoja",
-  "development": "development"
+  "development": "development",
+  "local-ai": "oma-tekoaly"
 }

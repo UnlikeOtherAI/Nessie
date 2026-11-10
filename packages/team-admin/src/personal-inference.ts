@@ -1,3 +1,5 @@
+export { prepareExecutorOwnerPrincipal, consumeExecutorOwnerPrincipal,
+  type ExecutorOwnerPrincipalInput, type PreparedExecutorOwnerPrincipal } from './executor-owner-principal.js'
 export { resolveExecutorPersonalPrincipal, prepareExecutorPersonalPrincipal, consumeExecutorPersonalPrincipal,
   personalChatgptDeploymentAvailable,
   type ExecutorPersonalPrincipalInput, type PreparedExecutorPersonalPrincipal, type PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'

@@ -5086,6 +5086,24 @@ form.fb-address {
   box-shadow: 0 1px 2px var(--scrim-weak), 0 0 0 1px var(--danger-border);
 }
 
+.tabbar-item[data-tone='primary'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'] {
+  color: var(--accent);
+}
+
+.tabbar-item[data-tone='primary'][aria-selected='true'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'][aria-selected='true'] {
+  color: var(--on-accent);
+}
+
+.tabbar-indicator[data-tone='primary'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'][aria-selected='true'] {
+  background: var(--accent);
+}
+
 .tabbar-option-label {
   min-width: 0;
   flex: 1 1 auto;
@@ -10138,6 +10156,8 @@ select.admin-input:disabled {
 
 .settings-disclosure-body {
   display: grid;
+  /* One column no wider than the fold, so a truncating row inside still truncates. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding-top: 12px;
 }

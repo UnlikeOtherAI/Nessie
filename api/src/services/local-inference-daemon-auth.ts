@@ -51,6 +51,7 @@ const currentExecutor = async (
       organizationId: host.organizationId,
       pairingOwnerUserId: host.custodianUserId,
       status: 'online',
+      removedAt: null,
     },
     select: { activeConnectionEpoch: true, id: true, machinePublicKey: true },
   }) as Promise<ExecutorConnection | null>
