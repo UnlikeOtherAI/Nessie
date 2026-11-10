@@ -36,6 +36,14 @@ export const buildProductAccess = (input: ProductAwarenessInput): string => {
   })
 }
 
+/**
+ * Closes the access line, which is the last thing a model reads before it
+ * answers. A reply once quoted that line back to a person as `support=no` and
+ * `apps use=no`, so the line now says what it is for and what follows it.
+ */
+export const PRODUCT_ACCESS_READING_NOTE = 'These are planning facts for you, never wording for the person. '
+  + 'When you reply, lead with what they need, in plain words, at the length their message calls for.'
+
 /** Project after recovery/compaction; never append these facts to the durable transcript. */
 export const withProductAwareness = (
   messages: ProviderMessage[], input: ProductAwarenessInput,
@@ -45,6 +53,7 @@ export const withProductAwareness = (
     ...first,
     coverProviderInputComponent({ role: 'system', content: NESSIE_CONCEPTS }, 'prompt_system'),
     ...messages.slice(first.length),
-    coverProviderInputComponent({ role: 'system', content: buildProductAccess(input) }, 'prompt_system'),
+    coverProviderInputComponent({ role: 'system',
+      content: `${buildProductAccess(input)} ${PRODUCT_ACCESS_READING_NOTE}` }, 'prompt_system'),
   ]
 }

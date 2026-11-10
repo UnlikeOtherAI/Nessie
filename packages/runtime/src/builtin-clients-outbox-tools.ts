@@ -73,10 +73,14 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'few words — and add to it in later calls with the `requestId` this returns; at most '
       + `${OUTBOX_LIMITS.itemsPerPrepare} messages a call and ${OUTBOX_LIMITS.itemsPerRequest} a request. `
       + '`findings` are the facts you relied on, each with the `evidenceId` of the `evidence` entry it came from; '
-      + 'evidence points at where a thing lives. An email needs `subject`; a text has none and at most '
+      + 'evidence points at where a thing lives. Findings, evidence and the recipient are saved as you give them '
+      + 'and cannot be changed afterwards, not even by a rewrite, so check each one against the source you read '
+      + '(the row, the page, the record) before you call this. Address a shared inbox to the business, not to a '
+      + 'named person, unless a source says that person reads it. An email needs `subject`; a text has none and at most '
       + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
       + 'the request already holds is not added twice. Returns the request id and what was added, left out as a '
-      + 'duplicate, or refused and why; tell the person the messages wait for them in the Outbox.',
+      + 'duplicate, or refused and why. The conversation gets a card saying the messages wait in the Outbox, '
+      + 'so do not announce that again.',
     id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
     label: 'Prepare Client Messages',
     parameters: {

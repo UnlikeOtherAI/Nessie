@@ -46,7 +46,7 @@ const clientsRouting = (tools: readonly string[]) => {
   if (tools.includes('clients_crm_read')) lines.push('- Use clients_crm_read catalogue/schema/list/get to resolve'
     + ' the live object, record ids and revisions before writing. Never guess ids.')
   if (tools.includes('clients_crm_record_write')) lines.push('- Save typed record values with clients_crm_record_write;'
-    + ' read the exact saved record back before reporting success. Preserve fields outside the requested change.')
+    + ' read the exact saved record back to confirm the change. Preserve fields outside the requested change.')
   if (tools.includes('clients_crm_schema_write')) lines.push('- Use clients_crm_schema_write for a typed custom field'
     + ' so its Clients presentation matches native data. The exact schema change requires human approval.'
     + ' A single custom field does not justify installing an entire advanced profile.')
@@ -81,6 +81,13 @@ export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | und
       + ' UNKNOWN_ATTRIBUTE re-read it once, then retry once.')
     lines.push(`- Before the first write to an object type, read its detail (${schemaGet} with object_type):`
       + ' each attribute carries an example value to copy.')
+    // A venue's shared inbox was saved as a named person's email, and a
+    // company's registration date as the day that person started there: the
+    // only fields that would take them. Neither was what its field means.
+    lines.push('- A field states one fact about that record. Fill it only when a source states that fact about'
+      + ' that record: a shared inbox or switchboard belongs to the business, not to a named person, and a'
+      + ' registration or founding date is not the date a person joined. When no field fits, leave fields empty'
+      + ' and put the detail and its source in a note linked to the record.')
   }
   const reads = READ_TOOLS.flatMap((tool) => name(tool) ?? [])
   lines.push(reads.length > 0

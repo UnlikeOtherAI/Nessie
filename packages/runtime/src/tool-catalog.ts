@@ -107,7 +107,8 @@ const gateway = (door: boolean): ToolSchemaDescriptor => ({
   description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
     + 'Use search with short tool-name keywords to find exact operation IDs without paging full guides. '
     + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
-    + 'Load operation IDs, or an operation group, and wait for success before calling them. '
+    + 'Load everything the task will need in one call, as operation IDs or an operation group, '
+    + 'and wait for success before calling them. '
     + (door ? `For work across a large group, call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId `
       + 'instead of loading it: a worker holding every operation of that group does the task and returns only '
       + 'its result. Load single operations for small, repeated calls. ' : '')
