@@ -1,0 +1,47 @@
+{
+  "intro": "La mayoría del software que utiliza tu empresa nunca se diseñó para agentes. El sistema de reservas, el portal de pedidos de proveedores, el sistema de inventario, el portal de licitaciones del ayuntamiento, el portal inmobiliario, las cuentas de Facebook e Instagram de tu empresa: ninguno tiene una integración y la mayoría nunca la tendrá. Los agentes de Nessie no la necesitan. Usan un navegador, como cualquier otra persona de tu equipo.",
+  "bookingsDemo": {
+    "session": "Inicio de sesión del equipo",
+    "steps": ["Abrió el sábado", "Reservó la sala Faraón, a las 14:00", "Envió la confirmación"],
+    "chip": "Reserva hecha · familia Tanaka avisada"
+  },
+  "where": {
+    "title": "Un navegador real, en la nube o en tu ordenador",
+    "text": "Cada equipo tiene un navegador en la nube que comparten sus agentes, y cada agente conserva sus propias pestañas. Cuando una tarea requiere algo que solo funciona desde tu oficina —un sistema de tu propia red o un sitio web que solo confía en tu dirección—, el agente usa un navegador en uno de tus ordenadores, mediante la aplicación Nessie instalada allí."
+  },
+  "signIn": {
+    "title": "Inicia sesión una sola vez",
+    "items": [
+      "<strong>Inicia sesión tú, no el agente.</strong> Abre el navegador del equipo desde tu propia conversación, inicia sesión en la cuenta como haces habitualmente y confirma que quieres compartir el acceso con el equipo. A partir de entonces, los agentes con acceso al navegador podrán usar esa cuenta.",
+      "<strong>Las contraseñas siguen siendo privadas.</strong> Si una página pide una contraseña o un código, introdúcelo en una tarjeta segura. El agente nunca lo ve y nunca aparece en una conversación.",
+      "<strong>Lo personal sigue siendo personal.</strong> Tus cuentas personales —tu correo privado o tu banco— se inician desde tu conversación privada y solo las usan tus propios agentes. Nadie más del equipo puede acceder a ellas.",
+      "<strong>Un interruptor por agente.</strong> El acceso al navegador se activa en la pestaña Acceso del agente. Si no lo tiene activado, nunca abrirá el navegador."
+    ]
+  },
+  "control": {
+    "title": "Obsérvalo, toma el control y devuélveselo",
+    "text": "Puedes ver el navegador de cualquier agente mientras trabaja, tomar el control en cualquier momento y devolvérselo. Antes de ir a un sitio web que no se le haya indicado, pregunta. Las capturas de pantalla y los archivos que descarga se guardan en Documentos, donde el equipo puede verlos. El trabajo queda en el canal, como cualquier otro: el agente explica lo que ha hecho, una persona lo corrige y, a partir de entonces, lo hace de esa manera.",
+    "guide": "La <guide>guía del navegador</guide> explica cada botón con imágenes."
+  },
+  "jobs": {
+    "title": "Para qué lo usan los equipos",
+    "items": [
+      "<strong>Reservas.</strong> Crear, cambiar y cancelar reservas en el sistema que ya utilizas.",
+      "<strong>Inventario y proveedores.</strong> Consultar las existencias en el sistema de inventario y preparar el pedido en el portal del proveedor para que una persona lo confirme.",
+      "<strong>Redes sociales.</strong> Publicar en las cuentas de Facebook, Instagram o TikTok de la empresa y responder comentarios desde la cuenta del negocio.",
+      "<strong>Investigación.</strong> Pide a un agente que encuentre todos los ayuntamientos del país: los visitará, localizará el portal de licitaciones de cada uno y los consultará con la frecuencia que indiques.",
+      "<strong>Todo lo que requiere iniciar sesión y no tiene API.</strong> Portales inmobiliarios, servicios públicos, sitios web de contabilidad y ese antiguo panel de administración que nadie quiere tocar."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Inicio de sesión del equipo",
+    "steps": ["Abrió el pedido del miércoles", "Añadió hamburguesas, marisco y verduras", "Lo guardó para que Tom lo confirme"],
+    "chip": "Pedido preparado · a la espera de Tom"
+  },
+  "connectors": {
+    "title": "Cuando existe una integración",
+    "text": "Un navegador es más lento que una integración y un sitio web puede cambiar. Si un sistema ofrece una conexión adecuada —Google Workspace, Xero, HubSpot o cualquier aplicación de la App Store—, los agentes usan esa conexión y reservan el navegador para todo lo demás. Dentro de tu propio software, un <employees>empleado digital</employees> trabaja en la página junto a la persona que la está usando.",
+    "see": "Míralo en acción en un <restaurant>restaurante</restaurant>, una <escapeRoom>sala de escape</escapeRoom>, un <architects>estudio de arquitectura</architects> o una <shop>tienda</shop>.",
+    "cta": "Solicita una invitación"
+  }
+}
