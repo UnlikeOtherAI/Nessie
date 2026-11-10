@@ -3,22 +3,17 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 
+import type { ModelResidencySettings, ModelTierOffer } from '@nessie/schemas'
+
 import {
-  choicesSentence,
-  inUseSentence,
   ownComputersSentence,
-  profilesSentence,
-  testSentence,
+  residencyChoiceOf,
+  residencyFixedSentence,
+  residencyModels,
+  residencyOptions,
   type ModelsScope,
 } from '../src/components/features/inference-models/home/models-home-model.js'
-import {
-  choicesSummaryOf,
-  ownComputersOf,
-  profilesSummaryOf,
-} from '../src/components/features/inference-models/home/models-home-read.js'
-import type { ModelTiersSettings } from '../src/facades/inference-models/model-tiers.js'
-import type { CuratedProfile } from '../src/facades/inference-profiles/hooks.js'
-import { toChoicesSettings } from '../src/pages/admin/choices-settings.js'
+import { ownComputersOf } from '../src/components/features/inference-models/home/models-home-read.js'
 import { currentTeamScopes } from '../src/facades/admin-scope/entitlements.js'
 
 // The English catalogue, read as the screens read it, so a sentence is asserted
@@ -50,29 +45,6 @@ test('the scope switch offers the current team and a team the address names, in 
   assert.deepEqual(currentTeamScopes(teams, null, null), [])
 })
 
-test('the Simple choices row states the names, whose they are and whether people may still pick by name', () => {
-  assert.equal(choicesSentence({ kind: 'none' }, ORG, t), 'Not set up · people pick models by name')
-  assert.equal(
-    choicesSentence({ kind: 'only', locked: false, names: ['Basic', 'Premium'], source: 'organisation' }, ORG, t),
-    'Basic, Premium · people choose only from these',
-  )
-  assert.equal(
-    choicesSentence({ kind: 'any', locked: false, names: ['Basic', 'Premium'], source: 'installation' }, ORG, t),
-    'Basic, Premium · Nessie’s defaults · people can also pick any model by name',
-  )
-  assert.equal(
-    choicesSentence({ kind: 'only', locked: true, names: ['Basic'], source: 'organisation' }, PRODUCT, t),
-    'Basic · set by the organisation · people choose only from these · locked',
-  )
-  assert.equal(choicesSentence({ kind: 'loading' }, ORG, t), 'Loading…')
-})
-
-test('the Model profiles row counts what is offered and hidden, leaving zeros unsaid', () => {
-  assert.equal(profilesSentence({ hidden: 0, offered: 0 }, t), 'None yet · a model named for one kind of work, such as writing')
-  assert.equal(profilesSentence({ hidden: 2, offered: 3 }, t), '3 offered · 2 hidden')
-  assert.equal(profilesSentence({ hidden: 0, offered: 1 }, t), '1 offered')
-})
-
 test('the own-computers row says what it does, then where it stands, for the standing that may read it', () => {
   assert.equal(
     ownComputersSentence({ canEdit: true, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' }, ORG, t),
@@ -89,106 +61,6 @@ test('the own-computers row says what it does, then where it stands, for the sta
   assert.equal(ownComputersSentence({ standing: 'forbidden' }, ORG, t), 'Only an organisation administrator sees or sets this.')
 })
 
-test('In use says who still depends on a row, and nothing for a row nobody uses', () => {
-  assert.equal(inUseSentence({ agentCount: 0, enabled: true }, t), null)
-  assert.equal(inUseSentence({ agentCount: 3, enabled: true }, t), '3 agents')
-  assert.equal(inUseSentence({ agentCount: 1, enabled: false }, t), '1 agent still uses it')
-})
-
-test('a test’s answer is one sentence named by its model, with the provider’s own words kept', () => {
-  const row = {
-    agentCount: 0, displayName: 'GPT-5 mini', enabled: true, model: 'gpt-5-mini', provider: 'openai', providerDisplayName: 'OpenAI',
-  }
-  assert.equal(
-    testSentence(row, { kind: 'result', latencyMs: 812, message: 'Hello!', ok: true }, t),
-    'GPT-5 mini works. It replied in 0.8 s: “Hello!”',
-  )
-  assert.equal(
-    testSentence(row, { kind: 'result', latencyMs: 40, message: 'The model `gpt-5-mini` does not exist.', ok: false }, t),
-    'GPT-5 mini didn’t reply. OpenAI said: The model `gpt-5-mini` does not exist.',
-  )
-  assert.equal(
-    testSentence(row, { kind: 'result', latencyMs: 40, message: '', ok: false }, t),
-    'GPT-5 mini didn’t reply, and OpenAI gave no reason.',
-  )
-})
-
-const settings = (overrides: Partial<ModelTiersSettings>): ModelTiersSettings => ({
-  above: { setAtScope: null, value: null },
-  catalogueError: null,
-  choices: [],
-  own: { locked: false, value: null },
-  resolved: { lockedAtScope: null, setAtScope: null, value: null },
-  scope: 'organization',
-  teamId: null,
-  ...overrides,
-})
-const tiers = [
-  { label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
-  { label: 'Deep work', level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
-]
-const tierT = (key: string): string => ({ 'levels.1.name': 'Basic', 'levels.3.name': 'Advanced' })[key] ?? key
-
-test('the home’s Simple choices summary is read from the same settings its page edits', () => {
-  assert.deepEqual(choicesSummaryOf(undefined, true, tierT), { kind: 'loading' })
-  assert.deepEqual(choicesSummaryOf(settings({}), false, tierT), { kind: 'none' })
-  assert.deepEqual(
-    choicesSummaryOf(settings({
-      resolved: { lockedAtScope: 'organization', setAtScope: 'organization', value: { enabled: true, tiers: [tiers[1]!, tiers[0]!] } },
-    }), false, tierT),
-    { kind: 'only', locked: true, names: ['Basic', 'Deep work'], source: 'organisation' },
-  )
-  assert.deepEqual(
-    choicesSummaryOf(settings({
-      resolved: { lockedAtScope: null, setAtScope: 'installation', value: { enabled: false, tiers } },
-    }), false, tierT),
-    { kind: 'any', locked: false, names: ['Basic', 'Deep work'], source: 'installation' },
-  )
-})
-
-test('the choices page starts from the stored ladder, names what it inherits and who locked it', () => {
-  const team = toChoicesSettings(settings({
-    above: { setAtScope: 'organization', value: { enabled: true, tiers } },
-    resolved: { lockedAtScope: 'organization', setAtScope: 'organization', value: { enabled: true, tiers } },
-    scope: 'team',
-    teamId: 'team-1',
-  }))
-  assert.equal(team.lockedAbove, 'organisation')
-  assert.equal(team.above?.source, 'organisation')
-  assert.equal(team.above?.enabled, true)
-  assert.equal(team.draft.source, 'inherit')
-  assert.equal(team.lockedLevels.filter((level) => level.pair !== null).length, 2)
-
-  const organisation = toChoicesSettings(settings({
-    above: { setAtScope: 'installation', value: { enabled: false, tiers: [tiers[0]!] } },
-    own: { locked: true, value: { enabled: true, tiers } },
-    resolved: { lockedAtScope: 'organization', setAtScope: 'organization', value: { enabled: true, tiers } },
-  }))
-  // An organisation's own lock is its own to change; only a lock above is a lock here.
-  assert.equal(organisation.lockedAbove, null)
-  assert.equal(organisation.above?.source, 'installation')
-  assert.equal(organisation.draft.source, 'own')
-  assert.equal(organisation.draft.locked, true)
-
-  const alone = toChoicesSettings(settings({}))
-  assert.equal(alone.above, null, 'nothing above the organisation to inherit')
-})
-
-const profile = (lifecycleStatus: CuratedProfile['lifecycleStatus'], enabled: boolean): CuratedProfile => ({
-  enabled, id: `${lifecycleStatus}-${enabled}`, label: 'x', lifecycleStatus, mode: 'single',
-  routeGraph: { stages: [{ id: 'answer', model: 'm', provider: 'p', role: 'executor' }] },
-})
-
-test('the profiles summary counts offered and hidden, and retired ones are neither', () => {
-  assert.deepEqual(profilesSummaryOf(undefined, true), { loading: true })
-  assert.deepEqual(profilesSummaryOf(undefined, false), { hidden: 0, offered: 0 })
-  // A draft saved before approval was retired is not offered until its next save publishes it.
-  assert.deepEqual(
-    profilesSummaryOf([profile('approved', true), profile('approved', false), profile('draft', true), profile('deprecated', true)], false),
-    { hidden: 2, offered: 1 },
-  )
-})
-
 test('the own-computers policy is shown to the standing the server grants and no one else', () => {
   assert.deepEqual(ownComputersOf(undefined, undefined), { standing: 'checking' })
   assert.deepEqual(ownComputersOf('forbidden', undefined), { standing: 'forbidden' })
@@ -202,4 +74,75 @@ test('the own-computers policy is shown to the standing the server grants and no
     ownComputersOf('allowed', undefined),
     { canEdit: false, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' },
   )
+})
+
+// The words for a place come from the levels' catalogue; echoing the key keeps
+// these assertions about which place is named, not how it is spelt.
+const tiersT = (key: string): string => key
+
+const offer = (tier: ModelTierOffer['tier'], displayName: string): ModelTierOffer => ({
+  displayName, effort: 'medium', estimate: null, model: displayName, provider: 'mistral', providerDisplayName: 'Mistral', tier,
+})
+const ladders: ModelResidencySettings['ladders'] = {
+  eu: [offer('low', 'Ministral 3 8B'), offer('medium', 'Mistral Small 4'), offer('high', 'Mistral Small 4')],
+  eu_us: [offer('low', 'GPT-5 nano'), offer('max', 'Claude Opus 5.5')],
+  global: [offer('medium', 'DeepSeek V4 Flash')],
+}
+const organisation = (overrides: Partial<ModelResidencySettings> = {}): ModelResidencySettings => ({
+  effective: 'global',
+  ladders,
+  organisation: null,
+  own: { locked: false, value: null },
+  referenceCredits: null,
+  scope: 'organization',
+  teamId: null,
+  ...overrides,
+})
+const team = (
+  above: NonNullable<ModelResidencySettings['organisation']>,
+  own: ModelResidencySettings['own']['value'] = null,
+): ModelResidencySettings => organisation({
+  effective: own ?? above.value, organisation: above, own: { locked: false, value: own }, scope: 'team', teamId: 'team-1',
+})
+
+test('a place names the models people get there, each once', () => {
+  assert.deepEqual(residencyModels(ladders.eu), ['Ministral 3 8B', 'Mistral Small 4'])
+  assert.deepEqual(residencyModels([]), [])
+})
+
+test('an organisation chooses among all three places, and one with no model cannot be chosen', () => {
+  const options = residencyOptions(organisation({ ladders: { ...ladders, eu_us: [] } }), t, tiersT)
+  assert.deepEqual(options.map((option) => [option.value, option.disabled]),
+    [['eu', false], ['eu_us', true], ['global', false]])
+  assert.equal(options[0]?.label, 'residency.eu.name')
+  assert.equal(options[0]?.description, 'residency.eu.description Models: Ministral 3 8B, Mistral Small 4.')
+  assert.equal(options[1]?.description,
+    'residency.eu_us.description No model is set up for this on this Nessie. Ask whoever runs it.')
+  // An organisation that has chosen nothing may use every host.
+  assert.equal(residencyChoiceOf(organisation()), 'global')
+  assert.equal(residencyChoiceOf(organisation({ effective: 'eu', own: { locked: true, value: 'eu' } })), 'eu')
+  assert.equal(residencyFixedSentence(organisation(), t, tiersT), null)
+})
+
+test('a team follows its organisation or chooses somewhere narrower, never wider', () => {
+  const anywhere = team({ locked: false, value: 'global' })
+  assert.deepEqual(residencyOptions(anywhere, t, tiersT).map((option) => option.value), ['inherit', 'eu', 'eu_us'])
+  assert.equal(residencyOptions(anywhere, t, tiersT)[0]?.label, 'Same as the organisation (residency.global.name)')
+  assert.equal(residencyChoiceOf(anywhere), 'inherit', 'a team with no choice of its own follows its organisation')
+
+  const narrowed = team({ locked: false, value: 'eu_us' }, 'eu')
+  assert.deepEqual(residencyOptions(narrowed, t, tiersT).map((option) => option.value), ['inherit', 'eu'])
+  assert.equal(residencyChoiceOf(narrowed), 'eu')
+  assert.equal(residencyFixedSentence(narrowed, t, tiersT), null)
+})
+
+test('a team with nothing to choose is told why instead of shown a choice', () => {
+  const narrowest = team({ locked: false, value: 'eu' })
+  assert.deepEqual(residencyOptions(narrowest, t, tiersT), [])
+  assert.equal(residencyFixedSentence(narrowest, t, tiersT),
+    'The organisation allows residency.eu.name, which is already the narrowest choice.')
+
+  const fixed = team({ locked: true, value: 'eu_us' })
+  assert.deepEqual(residencyOptions(fixed, t, tiersT), [])
+  assert.equal(residencyFixedSentence(fixed, t, tiersT), 'The organisation has set residency.eu_us.name for every team.')
 })

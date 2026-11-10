@@ -28,9 +28,8 @@ import { runDatabaseTest } from './support.js'
  * write verbs, advising everyone) does not, and `agent_create` takes the
  * pointer that tells two accounts at one provider apart.
  *
- * There is no Ledger key in this environment, so the deployment half of the
- * catalogue is unreadable here — which is also the case the block must get
- * right: "could not be read", never "no models", with the plan still listed.
+ * The organisation's half is the team's tiers under this environment's plan;
+ * the plan is listed beside them whatever they are.
  */
 
 type Seed = {
@@ -197,10 +196,10 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   })
   assert.equal(groupedRead.success, true)
   assert.match(groupedRead.output, /subscription\/kimi/)
-  // No Ledger key here: the deployment half is unreadable and is said to be,
-  // rather than reported as a deployment with no models.
-  assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
-  assert.doesNotMatch(homeGuide, /lists no selectable models/)
+  // The organisation's half is the team's tiers, whatever this environment's
+  // plan offers; it never lists a model to name directly.
+  assert.match(homeGuide, /Levels of the organisation's models offered to this team|No level is offered to this team/)
+  assert.doesNotMatch(homeGuide, /lists no selectable models|Models available here/)
 
   const withoutDiscovery = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,

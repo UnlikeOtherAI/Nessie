@@ -90,8 +90,8 @@ const chooseChannel = (context: BuiltinToolRuntimeContext, endpointId: string | 
 
 const translationOn = async (context: BuiltinToolRuntimeContext, teamId: string): Promise<boolean> => {
   const policy = await context.prisma.commsTranslationPolicy.findUnique({ where: { teamId },
-    select: { enabled: true, model: true, provider: true } })
-  return Boolean(policy?.enabled && policy.provider && policy.model)
+    select: { enabled: true, modelTier: true } })
+  return Boolean(policy?.enabled && policy.modelTier)
 }
 
 const uiLanguageOf = async (context: BuiltinToolRuntimeContext, userId: string): Promise<UiLanguage> => {

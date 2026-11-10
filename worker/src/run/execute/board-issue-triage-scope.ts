@@ -43,6 +43,7 @@ export const boardIssueTriageRefusal = async (prisma: PrismaClient, input: {
       scope: { kind: 'board_source', ref: payload.data.sourceId }, subject: { key: payload.data.taskId, label: 'Issue triage' },
       dedupeKey: payload.data.taskId, payload: payload.data, summary: payload.data },
     atRunStart: true,
+    humanAuthorityAdmission: context.humanAuthorityAdmission,
   }))
   if (checked.kind !== 'ok') return REFUSAL
   if (toolName === 'ticket_move') {

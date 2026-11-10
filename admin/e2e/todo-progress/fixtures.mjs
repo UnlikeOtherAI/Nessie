@@ -1,5 +1,5 @@
 import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
-  AgentStatusResponseSchema, AgentStorePublicationSchema, EffectiveModelTiersSchema } from '@nessie/schemas'
+  AgentStatusResponseSchema, AgentStorePublicationSchema, ModelTierOffersSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -48,7 +48,7 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
     if (path === '/api/channels') return json([channel])
     // The phone stack mounts the agent's owning page beneath its detail.
     if (path === '/api/tools' || path === '/api/mcp/tools' || path === '/api/agents/models') return json([])
-    if (path === '/api/inference/model-tiers') return json(EffectiveModelTiersSchema.parse({ enabled: false, tiers: [] }))
+    if (path === '/api/inference/tiers') return json(ModelTierOffersSchema.parse({ referenceCredits: null, residency: 'global', tiers: [] }))
     if (path === `/api/agents/${todoAgentId}/communications`) return json({ items: [] })
     if (path === `/api/agents/${todoAgentId}/conversation-suggestions`) {
       return json({ questions: [], generatedAt: null })

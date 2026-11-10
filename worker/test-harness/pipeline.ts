@@ -88,12 +88,10 @@ export const seedScope = async (
   ])
   const agent = await prisma.agent.create({
     data: {
-      model: 'mock-model',
       name: `mock-llm-agent-${suffix}`,
       organizationId: organization.id,
       ownerUserId: user.id,
       projectId: project.id,
-      provider: 'openai',
       systemPrompt: 'You are a deterministic smoke-test assistant. Keep answers short.',
       teamId: team.id,
     },

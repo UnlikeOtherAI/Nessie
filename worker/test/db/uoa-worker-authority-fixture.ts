@@ -17,6 +17,7 @@ const settings = { authBaseUrl: 'https://93.184.216.34', sourceDomain: 'nessie.t
 /** Actual local custody and admission; only the upstream HTTP provider is hermetic. */
 export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, input: {
   organizationId: string; teamId: string; externalOrganizationId?: string; externalTeamId?: string
+  teamName?: string
   users: Array<{ id: string; uoaSub: string | null }>
 }) => {
   const organizationId = input.externalOrganizationId ?? input.organizationId
@@ -58,7 +59,8 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
         recheck_by: new Date(Date.now() + 60_000).toISOString() }
     } else if (url.pathname === '/org/me') {
       body = { org: { org_id: organizationId, org_role: roles[index], teams: [teamId],
-        team_roles: { [teamId]: 'member' } } }
+        team_roles: { [teamId]: 'member' },
+        ...(input.teamName ? { team_directory: [{ orgId: organizationId, teamId, name: input.teamName }] } : {}) } }
     } else {
       assert.equal(url.pathname, `/org/organisations/${organizationId}/teams/${teamId}/members`)
       body = { data: input.users.map((user, i) => ({ subject: user.uoaSub,

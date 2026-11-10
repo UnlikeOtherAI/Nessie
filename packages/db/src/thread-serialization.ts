@@ -96,6 +96,8 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // - a Clients reply wake wakes a channel's agent for a customer's message; it
 //   acts as the agent, so no person's message in the conversation's thread is
 //   ever consumed under its authority (meta-channel-agents.md §6).
+// - a signed Sentry investigation keeps its exact issue, routed Bug and original
+//   authorizer; combining several would lose all but the latest hidden payload.
 // Each drains alone, with its durable hidden message as the prompt. A mailbox
 // delivery's row also keeps `mailboxMessageId`, and its follow-up run is
 // linked to the plan or workflow step the mail was sent for exactly as a
@@ -107,6 +109,7 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // instructions, not a kickoff with its own requester.
 const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   'agent.peer_delegation',
+  'sentry:issue',
   TASK_SET_DELIVERY_PURPOSE,
   MAILBOX_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,

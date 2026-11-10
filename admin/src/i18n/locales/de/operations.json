@@ -388,7 +388,6 @@
     "models": "KI-Modelle",
     "whoseModels": "KI-Modelle von",
     "modelsRefusal": "Nur Organisationseigentümer und -admins wählen KI-Modelle aus.",
-    "modelTestRefusal": "Nur der Organisationseigentümer oder Administrator kann einen Test ausführen, da er Guthaben verbraucht.",
     "people": "Personen",
     "whosePeople": "Personen von",
     "peopleRefusal": "Sie sind noch keinem Team beigetreten; daher gibt es keine Mitgliederliste.",

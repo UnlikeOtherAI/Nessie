@@ -89,7 +89,7 @@ export const fixtureContext = async (browser, {
       contentType: 'text/event-stream',
       body: 'event: error\ndata: {"code":"CREDITS_EXHAUSTED"}\n\n',
     })
-    if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
+    if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
     if (path === '/api/billing/overview') {
       state.reads += 1
       state.creditReadTimes.push(Date.now())

@@ -18,12 +18,10 @@ import { useAgentModelFunding } from '../../src/facades/agents/model-funding'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { ModelLevelsPage } from '../../src/pages/admin/ModelLevelsPage'
 import { RetiredReferencesFixture } from './retired-references'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
-import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
@@ -47,14 +45,9 @@ import '../../src/providers/notifications.css'
  * `?scenario=` picks the screen: `new` (New agent, with `&mode=` as the
  * address would carry it and `&pref=advanced` for a person who last used
  * Advanced), `settings` (an agent's About tab, which holds its settings; `&current=custom` puts it on
- * a model that is no level, `&current=mixed` leaves one web tool off,
+ * its owner's own plan, `&current=mixed` leaves one web tool off,
  * `&refuse=web` refuses the agent's writes, `&readonly=1` is a reader,
- * `&builtin=1` a built-in agent), `installation` (Advanced › Default model
- * levels; `&installation=empty` before anything is saved, `&super=0` for
- * somebody who is not the operator) and `organisation` (AI models' levels
- * under an installation; `&own=1` with a ladder of its own,
- * `&locked=installation` under the operator's lock, `&installation=empty`
- * with no installation ladder at all). `&levels=` picks the ladder
+ * `&builtin=1` a built-in agent). `&levels=` picks the levels the team is offered
  * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant and
  * `&designer=slow` keeps it running until it is stopped.
  */
@@ -120,8 +113,6 @@ const entry = (() => {
     case 'retired': return '/retired-references'
     case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
     case 'settings': return `/admin/agents/${AGENT_ID}`
-    case 'installation': return '/admin/advanced/model-levels'
-    case 'organisation': return '/admin/models'
     default: return `/admin/agents/new${params.get('mode') ? `?mode=${params.get('mode')}` : ''}`
   }
 })()
@@ -145,16 +136,6 @@ const routeDefinitions = [
   },
   { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />),
     path: '/admin/agents/:agentId' },
-  { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
-  // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
-  {
-    element: framed(
-      <div className="h-screen" data-testid="model-tiers-organization">
-        <ModelChoicesEditor modelsScope={{ kind: 'organisation' }} scope={{ kind: 'organisation' }} scopeValue="organisation" />
-      </div>,
-    ),
-    path: '/admin/models',
-  },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
 ]

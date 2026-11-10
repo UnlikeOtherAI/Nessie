@@ -92,7 +92,7 @@
   "triage": {
     "title": "Triage new GitHub issues",
     "text": [
-      "Ask your CTO or Agent Designer to triage new issues from a connected GitHub repository. Say which board to use, how to choose labels and priority, and when a duplicate may be closed. For example: “For new Kelpie issues, label bugs and feature requests, set priority, and link and close genuine duplicates. Leave uncertain duplicates open. Triage only; do not implement anything.”"
+      "Ask your CTO or Agent Designer to triage new issues from a connected GitHub repository. Say which board to use, how to choose labels and priority, and when a duplicate may be closed. For example: “For new Kelpie issues, label bugs and feature requests, set priority, and link and close genuine duplicates. Leave uncertain duplicates open. Triage only; do not implement anything.” The agent resolves the project, repository and its own identity for you; you do not need to provide internal IDs."
     ],
     "steps": [
       "Connect the repository in <strong>Board settings…</strong> → <strong>Connected sources</strong> with <strong>Read & write</strong>. Nessie registers live updates when the connected GitHub account permits webhooks.",

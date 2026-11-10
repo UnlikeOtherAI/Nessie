@@ -10,15 +10,15 @@ import {
 } from '../../components/features/inference-models/home/ModelProfilesScreen'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
 import {
   useCuratedProfiles,
-  useEnabledModelOptions,
   useSaveCuratedProfile,
   type CuratedProfile,
   type ProfileDraft,
 } from '../../facades/inference-profiles/hooks'
-import { modelsHomePath } from './useModelsScope'
+import { useModelTierPlan } from '../../facades/inference-models/tiers'
+import { SUPER_USERS_PATH } from '../../layouts/admin-shell/admin-nav-items'
 
 /** A stored profile as the table reads it; the model's names come from the catalogue when it lists the pair. */
 export const toProfileRow = (profile: CuratedProfile, models: readonly ProfileModelOption[]): ProfileRow => {
@@ -59,21 +59,23 @@ const toDraft = (edit: ProfileEdit): ProfileDraft => ({
 })
 
 /**
- * Model profiles (`/admin/models/profiles`): the organisation's named models
- * for kinds of work, pushed from AI models. Any owner or admin writes one and
- * saving offers it — there is no second approval. Members never reach this
- * page; they meet the offered profiles in their model pickers.
+ * Model profiles (`/admin/advanced/model-profiles`): this organisation's
+ * named models for kinds of work, which the Agent Designer pins when it
+ * prepares a team of agents. A profile names a model, and only the instance
+ * operator names models — so the page is the operator's, opened from Super
+ * users. Saving offers a profile; there is no second approval.
  */
 export const ModelProfilesPage = () => {
   const { t } = useTranslation('aiModels')
   const navigate = useOpenRoute()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const profiles = useCuratedProfiles(isOrganizationAdmin)
-  const models = useEnabledModelOptions(isOrganizationAdmin)
+  const isSuperAdmin = useIsSuperAdmin()
+  const profiles = useCuratedProfiles(isSuperAdmin)
+  // Every model this Nessie can run: the operator's own list, not an organisation's.
+  const plan = useModelTierPlan(isSuperAdmin)
   const save = useSaveCuratedProfile()
-  const onBack = () => navigate(modelsHomePath('organisation'))
+  const onBack = () => navigate(SUPER_USERS_PATH)
 
-  if (!isOrganizationAdmin) {
+  if (!isSuperAdmin) {
     return (
       <SettingsPanel backLabel={t('profiles.back')} onBack={onBack} title={t('profiles.title')}>
         <p className="text-sm text-[color:var(--tx2)]">{t('profiles.refused')}</p>
@@ -91,7 +93,7 @@ export const ModelProfilesPage = () => {
     )
   }
 
-  const options: ProfileModelOption[] = (models.data ?? []).map((model) => ({
+  const options: ProfileModelOption[] = (plan.data?.choices ?? []).map((model) => ({
     displayName: model.displayName,
     model: model.model,
     provider: model.provider,

@@ -31,7 +31,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         if (url.pathname === root) return completed as T
         if (url.pathname === `${root}/docs`) return { space: null, coreDocuments: [] } as T
         if (url.pathname === `${root}/model-funding`) {
-          return { current: null, sharedDefault: null, version: null, canRevoke: false, options: [] } as T
+          return { current: null, version: null, canRevoke: false, options: [] } as T
         }
         if (['status', 'mailbox', 'availability'].some(suffix => url.pathname === `${root}/${suffix}`)) return null as T
         if (url.pathname === `${root}/triggers`) return [] as T

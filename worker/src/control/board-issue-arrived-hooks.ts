@@ -7,7 +7,7 @@ import { assertTargetChannel } from './ticket-work.js'
 import type { InternalEventFireHooks } from './internal-event-hooks.js'
 
 export const boardIssueArrivedFireHooks: InternalEventFireHooks = {
-  recheck: async (tx, { trigger, fire }) => {
+  recheck: async (tx, { trigger, fire, humanAuthorityAdmission }) => {
     const payload = BoardIssueArrivedPayloadSchema.parse(fire.payload)
     const saved = await tx.agentTrigger.findUnique({ where: { id: trigger.id }, select: { createdAt: true } })
     if (!saved || new Date(payload.createdAt) <= saved.createdAt) return { kind: 'skip', reason: 'backlog' }
@@ -25,7 +25,7 @@ export const boardIssueArrivedFireHooks: InternalEventFireHooks = {
       || origin.data.organizationId !== trigger.organizationId || origin.data.teamId !== source.project.teamId) {
       return { kind: 'pause', reason: 'internal_event_authority_lost', message: 'Issue triage needs its original team authorization.' }
     }
-    const decision = await createUoaHumanAdmission(tx)(origin.data)
+    const decision = await (humanAuthorityAdmission ?? createUoaHumanAdmission(tx))(origin.data)
     if (decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
     if (decision.status !== 'allowed') {
       return { kind: 'pause', reason: 'internal_event_authority_lost', message: 'The person who authorized issue triage no longer has access.' }

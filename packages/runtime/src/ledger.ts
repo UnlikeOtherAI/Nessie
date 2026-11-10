@@ -184,7 +184,15 @@ export const attributionFromActorContext = (
     systemComponent?: string | null
   } = {},
 ): LedgerAttribution => {
-  const origin = actorContext.actionContext.billingOrigin
+  const configured = actorContext.actor.actorType === 'agent' && !actorContext.actionContext.effectiveUserId
+    ? actorContext.actionContext.authorizerOrigin : undefined
+  if (configured && (configured.organizationId !== actorContext.tenant.organizationId
+    || configured.teamId !== (actorContext.tenant.teamId ?? actorContext.actionContext.teamId))) {
+    throw new Error('The configured billing authorizer must belong to the run organisation and team.')
+  }
+  // Configured machine work pays under its captured authorizer, without making
+  // that person the effective tool user. Never resolve a newer sign-in here.
+  const origin = actorContext.actionContext.billingOrigin ?? configured
   if (origin && (actorContext.actor.actorType !== 'agent' || actorContext.actionContext.effectiveUserId)) {
     throw new Error('An independent billing origin requires an agent acting without an effective user.')
   }

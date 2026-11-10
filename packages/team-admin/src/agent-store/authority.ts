@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
+import type { AgentModelTierConfig } from '../agent-model-tier-admission.js'
 import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { KnowledgeProvider } from '@nessie/knowledge'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
@@ -46,9 +46,9 @@ export type AgentStoreAuthorityDeps = {
   canReadAgentDocumentsHome: (actor: AuthorizedActionContext, agentId: string) => Promise<boolean>
 }
 
-/** What `assertAgentModelSelection` needs to read the catalogue, exactly as `POST /api/agents` passes it. */
+/** What `assertAgentModelSelection` needs to read the tiers offered, exactly as `POST /api/agents` passes it. */
 export type AgentStoreModelCatalogueAccess = {
-  config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  config: AgentModelTierConfig
   ledgerPublicUrl?: string
   requestHeaders: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null

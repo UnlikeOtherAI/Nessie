@@ -48,7 +48,7 @@
     "loading": "Optionen werden geladen…",
     "suggested": "Vorgeschlagen",
     "custom": "Benutzerdefiniert",
-    "customHelp": "Unter Erweitert gewählt. Wählen Sie hier eine Option, um es zu ersetzen.",
+    "customHelp": "Eines Ihrer eigenen Modelle, in Erweitert gewählt. Wählen Sie hier eine Stufe, um es zu ersetzen.",
     "openAdvanced": "Erweitert öffnen",
     "estimate": {
       "both": "{{credits}} Credits ≈ {{replies}} oder {{tasks}}",
@@ -62,9 +62,9 @@
       "taskCount_other": "{{formatted}} längere Aufgaben"
     },
     "estimateNote": "Schätzungen für typische Arbeit zu den heutigen Modellpreisen. Was ein Agent tatsächlich verbraucht, hängt von der Arbeit ab.",
-    "noLevels": "Es wurden noch keine Modellstufen eingerichtet, daher wird die vollständige Modellliste angezeigt.",
-    "setDefaults": "Standard-Modellstufen festlegen",
-    "setInModels": "Unter KI-Modelle festlegen"
+    "noLevels": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet.",
+    "setDefaults": "Modelle einrichten",
+    "setInModels": "Festlegen, wo Modelle laufen"
   },
   "web": {
     "title": "Braucht er das Web?",
@@ -74,41 +74,6 @@
     "mixed": "Einige Web-Tools sind deaktiviert. Jedes einzelne finden Sie auf dem Tab Zugang.",
     "saved": "Gespeichert.",
     "saveFailed": "Der Webzugriff konnte nicht geändert werden. Es wurde nichts gespeichert."
-  },
-  "levels": {
-    "organisationSource": "Stufen für diese Organisation",
-    "useInstallation": "Die Standardstufen der Instanz verwenden",
-    "useOwnOrganisation": "Eigene für diese Organisation festlegen",
-    "inheritedInstallationOn_one": "Verwendet die Standardstufe der Instanz, und die Modellauswahl bietet nur diese an.",
-    "inheritedInstallationOn_other": "Verwendet die {{count}} Standardstufen der Instanz, und die Modellauswahl bietet nur diese an.",
-    "inheritedInstallationOff_one": "Die einfache Agenteneinrichtung bietet die Standardstufe der Instanz an. Die Modellauswahl listet weiterhin alle Modelle auf.",
-    "inheritedInstallationOff_other": "Die einfache Agenteneinrichtung bietet die {{count}} Standardstufen der Instanz an. Die Modellauswahl listet weiterhin alle Modelle auf.",
-    "inheritedInstallationNone": "Die Instanz hat keine Standardstufen.",
-    "lockedByInstallation": "Der Betreiber dieser Nessie-Instanz hat die Stufen für alle Organisationen festgelegt, daher können sie hier nicht geändert werden.",
-    "setByInstallation": "Von der Instanz festgelegt",
-    "lockedByInstallationChip": "Von der Instanz gesperrt"
-  },
-  "installation": {
-    "eyebrow": "Erweitert",
-    "title": "Standard-Modellstufen",
-    "description": "Die Modellstufen, mit denen jede Organisation in dieser Nessie-Instanz beginnt, von der günstigsten bis zur leistungsstärksten. Die einfache Agenteneinrichtung bietet sie nach Namen an; eine Organisation oder ein Team kann andere Modelle wählen, sofern Sie sie nicht sperren. Was Credits auf jeder Stufe bringen, wird aus den heutigen Modellpreisen berechnet und bleibt so von selbst aktuell.",
-    "reference": "Zeigen, was so viele Credits bringen",
-    "referenceHelp": "Ein Betrag für alle Stufen, damit sich die Optionen direkt vergleichen lassen.",
-    "referenceInvalid": "Geben Sie eine ganze Zahl an Credits zwischen 100 und 10.000.000 ein.",
-    "restrict": "Nur diese in der Modellauswahl anbieten",
-    "restrictDetail": "Ein: Die vollständige Modellauswahl listet statt aller Modelle die Stufen auf. Aus: Sie listet alle Modelle auf, und die einfache Einrichtung bietet weiterhin die Stufen an.",
-    "lock": "Organisationen können keine eigenen Stufen festlegen",
-    "lockDetail": "Alle Organisationen und Teams verwenden diese. Andernfalls kann ein Inhaber oder Administrator eigene festlegen.",
-    "saveFailed": "Die Stufen konnten nicht gespeichert werden. Es wurde nichts geändert.",
-    "loading": "Standard-Modellstufen werden geladen…",
-    "loadFailed": "Die Standard-Modellstufen konnten nicht geladen werden.",
-    "rate": "Verbrauchte Credits pro US$1 Modellkosten",
-    "rateHelp": "1.000 Credits entsprechen US$1, also bedeutet 1.300 Modellkosten plus 30 %. Halten Sie den Wert gleich wie den Tarif in UnlikeOtherAI. Lassen Sie das Feld leer, wenn diese Nessie-Instanz keine Credits berechnet; dann werden keine Schätzungen angezeigt.",
-    "ratePlaceholder": "Zum Beispiel 1300",
-    "rateInvalid": "Geben Sie eine ganze Zahl zwischen 1 und 1.000.000 ein oder lassen Sie das Feld leer.",
-    "previewNow": "Wird jetzt angezeigt: {{estimate}}",
-    "previewAfterSave": "Die Schätzung erscheint nach dem Speichern.",
-    "previewNoPrice": "Für dieses Modell ist kein Preis veröffentlicht, daher sehen Personen keine Schätzung."
   },
   "draft": {
     "startOver": "Neu beginnen",

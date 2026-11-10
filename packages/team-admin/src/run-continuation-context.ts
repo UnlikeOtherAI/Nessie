@@ -13,6 +13,7 @@ export const runContinuationContextSelect = {
   outcomeProfileRevisionId: true,
   outcomeModelProvider: true,
   outcomeModel: true,
+  organisationModelPin: true,
   modelSubscriptionId: true,
   modelSubscriptionEpoch: true,
   modelFundingVersion: true,
@@ -39,6 +40,8 @@ export const inheritRunContextFields = (run: Snapshot, sourceRunId: string) => (
   outcomeProfileRevisionId: run.outcomeProfileRevisionId,
   outcomeModelProvider: run.outcomeModelProvider,
   outcomeModel: run.outcomeModel,
+  // The organisation model the admitted work resolved to; a continuation never re-resolves it.
+  ...(run.organisationModelPin ? { organisationModelPin: run.organisationModelPin } : {}),
   modelSubscriptionId: run.modelSubscriptionId,
   modelSubscriptionEpoch: run.modelSubscriptionEpoch,
   modelFundingVersion: run.modelFundingVersion,

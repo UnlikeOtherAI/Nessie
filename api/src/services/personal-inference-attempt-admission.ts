@@ -8,7 +8,7 @@ import { ExecutorInferenceSourceSchema, GoalOwnerSchema, ObservedLocalModelSchem
   PersonalInferenceAuthoritySchema, PersonalInferenceDelegationSnapshotSchema, PersonalInferenceInputAuthoritySchema,
   PersonalInferencePrincipalSchema, PersonalInferenceRunSnapshotSchema, isPersonalInferenceBuiltin,
   personalInferenceAuthorityDecision, sameExecutorInferenceSource } from '@nessie/schemas'
-import { acquireAgentToolPolicyLock, personalInferenceCloudPolicyAllows, personalInferenceScopePolicyRefusal,
+import { acquireAgentToolPolicyLock, personalInferenceScopePolicyRefusal,
   lockRootInferenceReservationInTransaction, readRootInferenceReservationState,
   readPersonalAutomationGrant, rootInferenceInvocationId } from '@nessie/team-admin'
 import { personalInputSourcesAreAuthorized } from './personal-inference-input-authority.js'
@@ -125,9 +125,8 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       model.personalBackgroundConsentRevision ?? null)
     if (!liveAuthority.allowed
       || await personalInferenceScopePolicyRefusal(tx, { organizationId: principal.organizationId,
-        teamId: principal.teamId, ownerUserId: principal.ownerUserId, entitlements: originalSources.entitlements })
-      || !await personalInferenceCloudPolicyAllows(tx, { organizationId: principal.organizationId,
-        teamId: principal.teamId, modelName: model.name, providerModelId: model.providerModelId })) return false
+        teamId: principal.teamId, ownerUserId: principal.ownerUserId,
+        entitlements: originalSources.entitlements })) return false
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,
       thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId) } } },
       include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })

@@ -6,25 +6,23 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
-import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
 import { settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 import { personalCreationCases } from './personal-creation.mjs'
 
 /**
- * Agent setup: New agent's Create and Advanced, an agent's Settings tab and
- * the model levels, in the real components over a stubbed API
+ * Agent setup: New agent's Create and Advanced and an agent's Settings tab,
+ * in the real components over a stubbed API
  * (docs/plans/2026-10-05-agent-setup-modes.md → "Verification", cases 1–10).
  *
  * What a settled screenshot cannot show, asserted at 1280 and 390 px, with
  * the bodies the screens post read off the fixture as well as the screen:
  * New agent's landing mode and the preference it writes, the level cards,
  * what Create agent posts and the Agent Designer drafting the agent from the
- * first message (`new-agent.mjs`); an agent's Settings tab, its level and its
- * to-dos switch, which saves as it is pressed (`settings.mjs`); and Default
- * model levels and an organisation's choice of the installation's defaults
- * (`levels.mjs`). Every screen is photographed into
+ * first message (`new-agent.mjs`); and an agent's Settings tab, its level and
+ * its to-dos switch, which saves as it is pressed (`settings.mjs`). The levels'
+ * own screens are `e2e/model-tiers`. Every screen is photographed into
  * `~/.nessie/testing/agent-setup/` (or `AGENT_SETUP_SCREENSHOTS`).
  *
  * Pure fixture (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): no API, no database. The
@@ -62,7 +60,6 @@ try {
         if (!process.argv.includes('--context-only')) {
           await newAgentCases(harness)
           await settingsCases(harness)
-          await levelsCases(harness)
         }
         await contextStrategyCases(harness)
       }

@@ -265,10 +265,9 @@ export const installTransport = async (context) => {
     if (path === `/api/agents/${state.agent.id}/docs`) data = { space: null }
     if (path === '/api/agents/models') data = []
     if (path === '/api/tools') data = []
-    if (path === '/api/inference/model-tiers') data = { tiers: [], estimates: [], source: 'none', lockedBy: null,
-      referenceCredits: null, creditsPerUsd: null }
+    if (path === '/api/inference/tiers') data = { referenceCredits: null, residency: 'global', tiers: [] }
     if (path === '/api/inference/model-profiles') data = []
-    if (path === `/api/agents/${state.agent.id}/model-funding`) data = { current: null, sharedDefault: null,
+    if (path === `/api/agents/${state.agent.id}/model-funding`) data = { current: null,
       version: null, canRevoke: false, options: [] }
     if (path === '/api/auth/accounts') data = { accounts: [] }
     if (path === '/api/news') data = { articles: [], unreadCount: 0, notificationsMuted: false }

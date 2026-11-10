@@ -1,14 +1,14 @@
 # Authenticated fixed-bank evaluation transport
 
-The tool-selection bank has a machine-only doorway on **Admin → AI models**
-(`/admin/models`). Native page-defined WebMCP tools call the normal application
+The tool-selection bank has a machine-only doorway on **Super users → AI
+models** (`/admin/advanced/models`). Native page-defined WebMCP tools call the normal application
 API through the page's current signed-in selected-team client. No evaluation
 button, product screen, general chat endpoint or new MCP bearer scope is added.
 The existing `POST /api/inference/models/test` continues to send `Hi` unchanged.
 
 The deliberate machine-only decision keeps a maintainer experiment out of the
-member workflow. Its home is the Models page, beside the existing billed model
-test. The [bank guide](tool-group-language-evaluation.md) owns what the fixture
+member workflow. Its home is the super users' Models and levels page, beside
+the existing billed model test on its All models tab. The [bank guide](tool-group-language-evaluation.md) owns what the fixture
 measures. It is a synthetic selection probe: real business handlers, customer
 records, connected accounts and executors are never dispatched. A completed
 probe is not a successful real task, and pre-adapter schema snapshots do not
