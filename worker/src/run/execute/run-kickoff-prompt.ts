@@ -62,7 +62,7 @@ export const resolveRunKickoffPrompt = async (
     threadId: context.run.threadId,
   }
   return await rerenderTicketWorkKickoff(prisma, rerender)
-    ?? await rerenderInternalEventKickoff(prisma, rerender)
+    ?? await rerenderInternalEventKickoff(prisma, rerender, { humanAuthorityAdmission: deps.humanAuthority })
     ?? await rerenderClientsReplyKickoff(prisma, rerender, deps)
     ?? prompt
 }

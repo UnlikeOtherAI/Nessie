@@ -6,11 +6,19 @@ import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-b
 import { buildModelPrompt } from './prompt.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { RunContext, StoredConversationMessage } from './types.js'
-import { makeContext, systemContent } from './prompt.fixture.js'
+import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
 test('acting agent is told its own name in the system prompt', () => {
   const messages = buildModelPrompt([], makeContext('Aria'), 'hi', null)
   assert.match(systemContent(messages), /^You are Aria\./)
+})
+
+test('own-agent setup resolves the acting identity without a directory grant', () => {
+  for (const id of [ACTING_AGENT_ID, OTHER_AGENT_ID]) {
+    const system = systemContent(buildModelPrompt([], makeContext('CTO', id), 'Nastav si trigger', null))
+    assert.ok(system.includes(`Your agent ID is ${id}.`))
+    assert.ok(!system.includes(id === ACTING_AGENT_ID ? OTHER_AGENT_ID : ACTING_AGENT_ID))
+  }
 })
 
 test('every agent gets the repeatable-work doorway without needing a to-do inventory', () => {

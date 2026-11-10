@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import {
   internalEventFixtureHooks,
   SOCIAL_PAGE_COMMENT_EVENT,
@@ -64,7 +65,10 @@ export type InternalEventTriggerRow = {
   installedByUserId: string | null
 }
 
-export type InternalEventFireContext = {
+/** Instance-owned authority, never part of the event payload or stored kickoff. */
+export type InternalEventAuthorization = { humanAuthorityAdmission?: HumanAuthorityAdmission }
+
+export type InternalEventFireContext = InternalEventAuthorization & {
   entry: InternalEventDefinition
   trigger: InternalEventTriggerRow
   fire: InternalEventFireInput
