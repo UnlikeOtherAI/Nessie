@@ -1,7 +1,9 @@
 # Remember production revocation protocol
 
-Status: design for review. Production rollout remains disabled. This document
-does not authorize deployment or removal of the existing migration ceiling.
+Status: design for review, not built. Production learning was switched on on
+10 November 2026 without it
+([decisions](decisions.md#owner-decisions-recorded-on-10-november-2026)), so the
+race described here is open in production.
 
 The current asynchronous invalidation queue does not close the race between a
 Nessie authorization check and Remember committing an admission. Retries also
