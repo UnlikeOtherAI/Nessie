@@ -4,7 +4,8 @@ import type { PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
 import { loadConfig } from '@nessie/config'
 import { reasoningEffortForAgentEffort, withActionContext } from '@nessie/schemas'
-import { isOrganisationModelLane, resolveOrganisationModel, personalSmsOwnerHome, personalSmsScope, SmsInboundWebhook, SmsDomainError,
+import { isOrganisationModelLane, resolveOrganisationModel, personalSmsOwnerHome, personalSmsScope,
+  SmsInboundWebhook, SmsDomainError,
   smsAgentPrepaidAuthority, smsAgentGrantAuthorized, sendPrivateSms, resolveCommsSmsRuntime,
   smsReplyDependencies } from '@nessie/team-admin'
 import { buildAgentActorContext } from './agent-run-start.js'
