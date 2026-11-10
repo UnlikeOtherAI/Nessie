@@ -351,38 +351,30 @@ test('retired selections retain the computer repair action even after grant/poin
   }
 })
 
-const privateLedgerDeps = (teamDisabled: Array<{ provider: string; model: string }>) => ({
+const privateTierDeps = () => ({
   prisma: {
     modelSubscriptionAgentGrant: { findUnique: async () => ({
-      supplierUserId: 'user-1', subscriptionId: null, version: 'choice-1', model: 'glm-5.2', provider: 'alibaba',
+      supplierUserId: 'user-1', subscriptionId: null, version: 'choice-1', modelTier: 'low',
+      model: null, provider: null, localInferenceBindingId: null,
     }) },
-    inferenceModel: { findMany: async () => [] },
-    teamInferenceModelAvailability: { findMany: async () => teamDisabled },
-    scopedSetting: { findMany: async () => [] },
   },
 } as unknown as ExecutionDependencies)
 
 const builtInContext = () => {
-  const context = baseContext({ model: 'shared-model', provider: 'openrouter', systemManaged: true } as never)
+  const context = baseContext({ model: 'shared-model', provider: 'openrouter', systemManaged: true,
+    modelTier: 'high' } as never)
   Object.assign(context, { soleReaderUserId: 'user-1' })
   Object.assign(context.channel, { owningTeamId: 'team-1' })
   return context
 }
 
-test('a built-in runs on its reader’s private Ledger choice on the Ledger lane', async () => {
+test('a built-in’s private tier replaces its shared tier on the organisation lane', async () => {
   const context = builtInContext()
-  const resolution = await resolveRunSubscriptionBinding(privateLedgerDeps([]), context)
+  const resolution = await resolveRunSubscriptionBinding(privateTierDeps(), context)
   assert.equal(resolution.kind, 'ledger')
-  assert.deepEqual([context.agent.provider, context.agent.model, context.agent.modelSubscriptionId],
-    ['alibaba', 'glm-5.2', null])
-})
-
-test('a private Ledger choice the run’s team switched off leaves the built-in on its shared model', async () => {
-  const context = builtInContext()
-  const resolution = await resolveRunSubscriptionBinding(
-    privateLedgerDeps([{ provider: 'alibaba', model: 'glm-5.2' }]), context)
-  assert.equal(resolution.kind, 'ledger')
-  assert.deepEqual([context.agent.provider, context.agent.model], ['openrouter', 'shared-model'])
+  // The tier is resolved at funding admission; no model is named here.
+  assert.deepEqual([context.agent.modelTier, context.agent.provider, context.agent.model,
+    context.agent.modelSubscriptionId], ['low', null, null, null])
 })
 
 const ownerIdentity = { subject: 'uoa-user-1', organizationId: 'uoa-org', teamId: 'uoa-team',
