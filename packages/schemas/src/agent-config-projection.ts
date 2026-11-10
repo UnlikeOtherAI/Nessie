@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AgentContextStrategySchema } from './agent-context.js'
 
 import { AgentEffortSchema } from './lifecycle.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
 import { RunCreditLimitSchema } from './jobs.js'
 import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
 import { VoiceNameSchema } from './voice.js'
@@ -28,6 +29,8 @@ export const AgentConfigProjectionSchema = z.object({
   effort: AgentEffortSchema.optional(),
   contextStrategy: AgentContextStrategySchema.optional(),
   id: z.string().uuid(),
+  /** The level of the organisation's models; unused while the agent is on a person's own model. */
+  modelTier: AgentModelTierSchema.optional(),
   model: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),
   localInferenceBindingId: z.string().uuid().optional(),

@@ -32,7 +32,15 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
  * shared `canEditAgent` predicate the PUT route uses, so a conversation and a
  * form cannot disagree about who may rewrite an agent.
  */
-import { AGENT_TOOL_POLICY_BATCH_LIMIT, AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
+import { AGENT_MODEL_TIERS, AGENT_TOOL_POLICY_BATCH_LIMIT, AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
+
+/** The organisation's models are chosen by level; a person's own model by its exact pair. */
+const modelTierParameter = {
+  type: 'string',
+  enum: [...AGENT_MODEL_TIERS],
+  description: 'Level of the organisation\'s models, from the levels in your catalogue. '
+    + 'Never sent with provider or model.',
+}
 
 import { AGENT_TRIGGER_CONFIG_PROSE, LIFECYCLE_TOOL_DEFINITIONS } from './builtin-agent-lifecycle-tools.js'
 
@@ -102,17 +110,15 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'The standing instructions that define how this agent works.',
         },
+        modelTier: modelTierParameter,
         model: {
           type: 'string',
-          description:
-            'Model id from the models listed in your catalogue — the deployment catalogue '
-            + 'or one of the person\'s own linked plans. Must be sent together with provider.',
+          description: 'One of the person\'s own linked plans\' models, as your catalogue lists it. '
+            + 'Sent with provider; omit both for the organisation\'s models.',
         },
         provider: {
           type: 'string',
-          description:
-            'Provider/service id for the model, exactly as the catalogue writes it — a '
-            + 'person\'s own plan is subscription/<key>. Must be sent together with model.',
+          description: 'The plan\'s provider, subscription/<key>, as your catalogue lists it. Sent with model.',
         },
         modelSubscriptionId: {
           type: 'string',
@@ -123,7 +129,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         effort: {
           type: 'string',
           enum: ['low', 'medium', 'high', 'xhigh'],
-          description: 'Reasoning effort. Carries no spend meaning.',
+          description: 'Reasoning effort on the owner\'s own model; a level brings its own.',
         },
         visibility: {
           type: 'string',
@@ -187,7 +193,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     description:
-      'Change an existing agent: its name, role, instructions, model, effort, '
+      'Change an existing agent: its name, role, instructions, model level or own model, effort, '
       + 'subscription, voice, exact consented local model binding, run limits, or tool policy. Read it with agent_read first and send only '
       + 'the fields that change — everything you omit is left exactly as it is, '
       + 'and toolPolicy is merged rather than replaced. Who may edit follows the '
@@ -209,17 +215,15 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'Replacement standing instructions, in full.',
         },
+        modelTier: modelTierParameter,
         model: {
           type: 'string',
-          description:
-            'Model id from the models listed in your catalogue — the deployment catalogue '
-            + 'or one of the owner\'s own linked plans. Send together with provider.',
+          description: 'One of the owner\'s own linked plans\' models, as your catalogue lists it. '
+            + 'Sent with provider; to move onto the organisation\'s models send modelTier instead.',
         },
         provider: {
           type: 'string',
-          description:
-            'Provider/service id, exactly as the catalogue writes it — a person\'s own '
-            + 'plan is subscription/<key>. Send together with model.',
+          description: 'The plan\'s provider, subscription/<key>, as your catalogue lists it. Sent with model.',
         },
         modelSubscriptionId: {
           type: 'string',
@@ -235,7 +239,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         effort: {
           type: 'string',
           enum: ['low', 'medium', 'high', 'xhigh'],
-          description: 'Reasoning effort. Carries no spend meaning.',
+          description: 'Reasoning effort on the owner\'s own model; a level brings its own.',
         },
         runLimits: {
           type: 'object',
