@@ -137,8 +137,8 @@ export const TableWidgetView = ({
             const href = column.linkTo && value !== null && text.trim()
               ? tableLinkHref(row.values[column.linkTo] ?? null) : null
             return href ? (
-              <a className="text-[color:var(--accent)] underline underline-offset-2"
-                href={href} target="_blank" rel="noopener noreferrer">{text}</a>
+              <a className="inline-flex min-h-11 max-w-full items-center text-[color:var(--accent)] underline underline-offset-2 sm:min-h-0"
+                href={href} target="_blank" rel="noopener noreferrer"><span className="truncate">{text}</span></a>
             ) : text
           },
           title: (row) => render(column.key, row.values[column.key] ?? null, column.format),

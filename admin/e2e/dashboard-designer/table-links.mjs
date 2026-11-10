@@ -56,6 +56,7 @@ try {
         const link = links.first()
         assert.equal(await link.getAttribute('href'), 'https://unlikeotherai.sentry.io/issues/123/')
         assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
+        if (width === 390) assert.ok((await link.boundingBox())?.height >= 44, 'phone links have a 44 px target')
         await link.focus()
         assert.equal(await link.evaluate(element => element === document.activeElement), true)
       }
