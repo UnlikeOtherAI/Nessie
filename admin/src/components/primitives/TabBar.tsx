@@ -32,7 +32,7 @@ export type TabBarItem<T extends string> = {
   /** Native tooltip, for a strip whose labels need a sentence of explanation. */
   title?: string
   /** Keeps a destructive destination red in both the strip and its dropdown. */
-  tone?: 'danger'
+  tone?: 'danger' | 'primary'
   value: T
 }
 

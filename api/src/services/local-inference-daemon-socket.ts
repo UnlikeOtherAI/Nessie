@@ -14,7 +14,7 @@ import {
 
 import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
 import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from './local-inference-daemon-messages.js'
-import { answerLocalInferenceDaemonRequest } from './local-inference-daemon-requests.js'
+import { answerLocalInferenceDaemonRequest, type LocalInferencePublicationReceipt } from './local-inference-daemon-requests.js'
 import type { LocalInferenceRelayHub } from './local-inference-wake.js'
 
 const PING_INTERVAL_MS = 20_000
@@ -37,6 +37,8 @@ export type LocalInferenceDaemonSocketDeps = {
   hub: LocalInferenceRelayHub
   prisma: PrismaClient
   pingIntervalMs?: number
+  publicationReceipt?: (receipt: LocalInferencePublicationReceipt & { hostId: string; organizationId: string;
+    hostEpoch: number }) => void
 }
 
 /**
@@ -55,6 +57,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
   const sequences = new Map<LocalInferenceEnvelopePurpose, number>()
   const tracked = new Map<string, Tracked>()
   const lanes = new Map<string, Promise<void>>()
+  const publicationOutcomes = new Set<string>()
 
   const close = (code: number, reason: string): void => {
     if (closed) return
@@ -124,6 +127,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     session = { authorization, connectionId: randomUUID(), resourceId: host?.inferenceResourceId ?? null }
     removeFromHub = deps.hub.addHost({
       hostId: authorization.host.id,
+      organizationId: authorization.host.organizationId,
       resourceId: () => session?.resourceId ?? null,
       push: send,
       stop,
@@ -166,6 +170,13 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
         const answer = await answerLocalInferenceDaemonRequest({
           authorization: current.authorization, encryptionKeyRing: deps.encryptionKeyRing, prisma: deps.prisma,
           config: deps.config, envelope: message.envelope, humanAuthority: deps.humanAuthority,
+          publicationReceipt: (receipt) => {
+            if (publicationOutcomes.has(receipt.outcome)) return
+            publicationOutcomes.add(receipt.outcome)
+            deps.publicationReceipt?.({ ...receipt, hostId: current.authorization.host.id,
+              organizationId: current.authorization.host.organizationId,
+              hostEpoch: current.authorization.host.connectionEpoch })
+          },
           resourceId: () => current.resourceId,
           setResourceId: (resourceId) => { current.resourceId = resourceId },
           track: (attempt) => {

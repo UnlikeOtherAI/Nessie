@@ -5,6 +5,7 @@
   "customer-channels": "kundekanaler",
   "newsletters": "nyhedsbreve",
   "outreach": "udgaaende-beskeder",
+  "sales-agent": "salgsagent",
   "employees": "medarbejdere",
   "browsers": "browsere",
   "shared-documents": "delte-dokumenter",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "fjernudfoerere",
   "executor-setup": "installer-fjernudfoerer",
+  "local-models": "lokale-modeller",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "vilkaar",
   "privacy": "privatliv",
-  "development": "development"
+  "development": "development",
+  "local-ai": "egen-ai"
 }

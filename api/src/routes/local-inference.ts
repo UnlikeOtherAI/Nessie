@@ -1,3 +1,4 @@
+import { localInferenceHostTeamScope } from '../services/local-inference-team-scope.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { personalChatgptDeploymentAvailable } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -44,6 +45,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
     const selectedTeamId = selectedTeamIdOf(actor.tenant)
     const rows = await prisma.localInferenceHost.findMany({
       where: {
+        AND: [await localInferenceHostTeamScope(prisma, actor.tenant.organizationId, selectedTeamId)],
         custodianUserId: actor.actor.actorId,
         organizationId: actor.tenant.organizationId,
         OR: [{ role: { in: ['local_weights', 'local_cli'] } },

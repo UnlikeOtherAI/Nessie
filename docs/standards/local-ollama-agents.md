@@ -370,8 +370,10 @@ the stored choice and hides the control.
 - Desktop and paired executors under the same OS account use one owner-private
   coordinator at `~/.nessie/local-inference`. Its Ed25519 resource key is signed
   into each authenticated host enrollment. The shared physical resource is
-  scoped to one Nessie organisation and custodian in v1; a second organisation
-  cannot enroll the same key as another pool.
+  scoped to its custodian. Each organisation enrols its own host under independently
+  proven live Computer authority; the shared key alone grants no enrolment. All
+  enrolments use one physical capacity pool and retain separate inventory, team
+  access and agent grants. See [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 - Server admissions lock the shared resource row. Ordinary generations, utility
   calls and task-set item reservations all count against capacity, initially
   one. Owner controls may set 1–16 slots; lowering the limit drains existing
@@ -425,7 +427,7 @@ the stored choice and hides the control.
 
 - Availability is a separate server-derived `online | offline | unknown`
   lease. It never reuses human presence or the agent activity state. A busy
-  reachable model remains online; stale or unverifiable authority is unknown.
+  reachable model remains online; physical contention is not disclosed across organisations; stale or unverifiable authority is unknown.
 - The owning surfaces are the agent page's Settings → Model and limits and Your settings → Connected
   accounts → AI plans (`/settings/accounts?tab=ai`, whether or not a computer
   is paired; a host-health alert opens it at `#local-inference-host-<id>`).

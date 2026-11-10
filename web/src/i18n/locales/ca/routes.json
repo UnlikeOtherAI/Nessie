@@ -5,6 +5,7 @@
   "customer-channels": "canals-de-clients",
   "newsletters": "newsletters-i-formularis",
   "outreach": "enviaments-massius",
+  "sales-agent": "agent-de-vendes",
   "employees": "empleats",
   "browsers": "navegadors",
   "shared-documents": "documents-compartits",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executors",
   "executor-setup": "configura-executor",
+  "local-models": "models-locals",
   "eu": "ue",
   "contact": "contacte",
   "terms": "termes",
   "privacy": "privadesa",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ia-propia"
 }

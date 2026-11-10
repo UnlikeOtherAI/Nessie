@@ -5,6 +5,7 @@
   "customer-channels": "kanali-strank",
   "newsletters": "e-novice",
   "outreach": "izhodni-stiki",
+  "sales-agent": "prodajni-agent",
   "employees": "zaposleni",
   "browsers": "brskalniki",
   "shared-documents": "skupni-dokumenti",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "izvajalci",
   "executor-setup": "namestitev-izvajalca",
+  "local-models": "lokalni-modeli",
   "eu": "eu",
   "contact": "stik",
   "terms": "pogoji",
   "privacy": "zasebnost",
-  "development": "development"
+  "development": "development",
+  "local-ai": "lastna-ui"
 }

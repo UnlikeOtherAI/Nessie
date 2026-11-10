@@ -3,16 +3,18 @@ import { useLocation } from 'react-router-dom'
 import { SiteAgentContext, SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from '../../src/providers/site-agent-context'
 import { createSiteAgentRailStore } from '../../src/providers/site-agent-rail-store'
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
+import { useTabParam } from '../../src/navigation/useTabParam'
 
 /** Existing real-page fixtures can opt into the shared assistant, without model calls. */
 export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) => {
   const path = useLocation().pathname
   const [store] = useState(createSiteAgentRailStore)
-  const [mode, rememberMode] = useState<SiteAgentMode>('help')
+  const [enabled] = useState(() => new URLSearchParams(window.location.search).get('assistantFixture') === '1')
+  const [mode, rememberMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
   const [chatOpen, setChatOpen] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
-    if (next === 'chat') setChatOpen(true)
+    setChatOpen(next === 'chat')
   }
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
@@ -25,12 +27,14 @@ export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) 
   const drawer = { enabled: true, mode, setMode, show, fallbackOpen, chatOpen,
     suspend: () => setChatOpen(false),
     closeFallback: () => setFallbackOpen(false), registerRail, globalRail: true, railStore: store }
-  if (new URLSearchParams(window.location.search).get('assistantFixture') !== '1') return children
+  if (!enabled) return children
   return <SiteAgentContext.Provider value={{ ...drawer, canTeach: false, procedureCandidate: null,
     messages: [], screenshot: null, busy: false, error: null, send: async () => undefined,
     stop: () => undefined, saveProcedure: async () => undefined, saving: false, saved: null }}>
     <SiteAgentDrawerContext.Provider value={drawer}>
-      <SiteAgentGlobalRail>{children}</SiteAgentGlobalRail>
+      <SiteAgentGlobalRail>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      </SiteAgentGlobalRail>
     </SiteAgentDrawerContext.Provider>
   </SiteAgentContext.Provider>
 }

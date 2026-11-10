@@ -78,9 +78,7 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
       >
         <BuilderLayout
           campaignName={campaign.name}
-          designer={(close) => (
-            <BuilderDesigner campaignName={campaign.name} meta={meta} onClose={close} onMeta={onMeta} />
-          )}
+          designer={<BuilderDesigner campaignName={campaign.name} meta={meta} onMeta={onMeta} />}
           initialDesignerOpen={initialDesignerOpen}
           onDone={done}
           onPreview={() => setDialog('preview')}

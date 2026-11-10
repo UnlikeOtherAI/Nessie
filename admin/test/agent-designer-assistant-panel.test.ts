@@ -18,16 +18,16 @@ import {
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('the agent page keeps one full-height Design Assistant dock beside every tab', () => {
+test('the agent page contributes Design Assistant to the shared Help rail', () => {
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
-  const dock = readSource('../src/components/features/agents/designer/DesignerAssistantDock.tsx')
+  const rail = readSource('../src/components/shared/HelpRail.tsx')
 
-  // One dock, for someone who manages the agent, outside the tab switch.
-  assert.match(page, /\{manages \? \(\n\s+<DesignerAssistantDock/)
+  assert.match(page, /<HelpRailLayout/)
+  assert.match(page, /assistant=\{manages && instructionsReadable/)
   assert.match(page, /pageContext=\{agentPageAssistantContext\(tab, t\)\}/)
-  assert.match(dock, /aria-label=\{t\('designer\.assistant'\)\}/)
-  assert.match(dock, /t\('designer\.openAssistant'\)/)
-  assert.match(dock, /transition-\[width,height,opacity\]/)
+  assert.doesNotMatch(page, /DesignerAssistantDock|dockOpen/)
+  assert.match(rail, /tone: 'primary'/)
+
 })
 
 test('agent rows open the agent page, the only way into editing', () => {
@@ -49,7 +49,7 @@ test('assistant-driven controls reveal the real UI before changing it', () => {
   assert.match(reveal, /scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/)
   assert.match(reveal, /designer-control-highlight/)
   assert.match(tools, /revealDesignerControl\(`agent-tool-\$\{toolId\}`\)/)
-  assert.match(tools, /setToolState/)
+  assert.match(tools, /setToolEnabled/)
   // The page shows the tab first, then the control.
   assert.match(assistant, /if \(tab && showTab\) showTab\(tab\)/)
   assert.match(assistant, /afterTabRenders\(\(\) => revealDesignerToolCall\(name\)\)/)

@@ -100,6 +100,10 @@ native build is needed for this machine-only adapter.
 readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
+The bounded `node admin/e2e/local-ollama-agents/run-strata-picker.mjs` gate
+executes base/final API label mappings and verifies search, selection and exact
+prepare/Save payloads through the shared picker on desktop and phone; its source
+archive and external evidence-directory inputs are documented in that guide.
 
 ## Sidebar rows
 
@@ -923,6 +927,14 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+The Relationships selector uses `test:crm-recovery` on `@nessie/admin` for
+catalog identity, self and polymorphic choices. Run
+`pnpm --filter @nessie/admin test:e2e:crm-relationships` locally and headless for
+the real Clients → Businesses → Relationships entry, typed selection, exact
+mutation/readback, keyboard, cancellation, CRM confirmation, denial and phone
+geometry. Its provider boundary is the existing CRM fixture, not a live
+provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
+
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
@@ -974,3 +986,8 @@ source navigation. See [dashboard link verification](dashboard-designer-e2e.md#t
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
+
+Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
+and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
+--filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
+[organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).

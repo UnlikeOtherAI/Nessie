@@ -22,6 +22,8 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
     attachLocalInferenceDaemonSocket(socket, {
       config: deps.config, humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing, hub,
         prisma: deps.prisma,
+      publicationReceipt: receipt => app.log.info({ ...receipt, event: 'local_inference.publication' },
+        'Local inference publication receipt'),
     })
   })
 

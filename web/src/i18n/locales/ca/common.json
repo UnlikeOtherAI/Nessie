@@ -54,6 +54,10 @@
           "label": "Desenvolupament de programari",
           "summary": "Un agent CTO escriu els tiquets i els desenvolupa als vostres propis ordinadors."
         },
+        "localAi": {
+          "label": "Models d’IA propis",
+          "summary": "Feu funcionar els agents amb el vostre pla d’IA o amb models que allotgeu vosaltres."
+        },
         "agents": {
           "label": "Agents d’IA",
           "summary": "Descriu un agent en una conversa; segueix al capdavant mentre treballa."
@@ -113,6 +117,7 @@
       "browsers": "Agents amb navegadors",
       "sharedDocuments": "Documents compartits",
       "development": "Desenvolupament de programari",
+      "localAi": "Models d’IA propis",
       "agents": "Agents d’IA",
       "projectManagement": "Gestió de projectes",
       "industries": "Sectors"

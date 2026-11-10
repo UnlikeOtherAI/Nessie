@@ -838,7 +838,11 @@
       "more_few": "Ještě {{count, number}} další. Pište dál a zúžíte výběr.",
       "more_other": "Ještě {{count, number}} dalších. Pište dál a zúžíte výběr."
     },
-    "paletteHelpNarrow": "Stisknutím blok přidáte za ten, který máte vybraný."
+    "paletteHelpNarrow": "Stisknutím blok přidáte za ten, který máte vybraný.",
+    "help": {
+      "title": "Upravit tento e-mail",
+      "body": "Přidejte bloky a vyberte blok, jehož text nebo styl chcete změnit. Změny se ukládají automaticky. Návrhář newsletterů vám pomůže e-mail napsat a uspořádat."
+    }
   },
   "templates": {
     "names": {
