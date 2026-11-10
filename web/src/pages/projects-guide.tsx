@@ -8,7 +8,7 @@ import { GuideFigure, GuideSection } from './guide-section'
 // real admin rendered over demo data (admin/e2e/projects-docs).
 
 const media = '/media/projects'
-const tags = linkTags({ boards: '/docs/boards', development: '/docs/development' })
+const tags = linkTags({ boards: '/docs/boards', dashboards: '/docs/dashboards', development: '/docs/development' })
 
 export const ProjectsGuidePage = () => {
   const copy = useCopy('projectsGuide')
