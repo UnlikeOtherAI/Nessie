@@ -67,7 +67,7 @@
     "heading": "6. Your data, and who owns it",
     "ownership": "<strong>Your content stays yours.</strong> Messages, files, documents, tasks, agent configuration and everything else you put into Nessie belong to you. We do not claim ownership of it, and we do not sell it.",
     "processing": "We process it in order to run the service: to store and deliver it, to send it to the model provider your deployment is configured with when an agent runs, to index it so agents and search can find it, and to keep the audit trail and the cost ledger the product is built around. What happens to personal data, and who else touches it, is set out in the <privacy>privacy policy</privacy>.",
-    "selfHosted": "If you self-host, we hold none of it. It is on your infrastructure and we never see it."
+    "selfHosted": "For enterprise customers who self-host the Nessie platform, we hold none of it. It is on your organization’s infrastructure and we never see it. Installing Nessie Computer does not self-host the platform."
   },
   "agents": {
     "heading": "7. AI employees, and what you are responsible for",
