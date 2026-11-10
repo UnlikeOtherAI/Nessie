@@ -782,7 +782,29 @@
     "noLocations": "Todavía no hay ubicaciones. Una ubicación es un lugar de una empresa: una tienda, una oficina, una sede. Añádela desde la página de la empresa.",
     "noMatch": "Ninguna ficha coincide.",
     "moreFieldsCount": "Más campos ({{count}})",
-    "addLocation": "Añadir ubicación"
+    "addLocation": "Añadir ubicación",
+    "anyRecordType": "Cualquier tipo de registro",
+    "unknownRecordType": "Tipo de registro desconocido",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Elige qué registros ver o vincular con {{name}}.",
+    "missingRelationshipType": "Nessie no sabe qué tipo de registro vincula esta relación, por lo que no puedes añadir un vínculo aquí. Los vínculos existentes siguen apareciendo debajo.",
+    "noMatchingRelationships": "Todavía no hay registros vinculados mediante esta relación.",
+    "chooseRelatedRecord": "Elegir de {{object}}",
+    "linkPreview": "Se creará este vínculo: {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Tu CRM tiene más de una relación llamada «{{relationship}}». Mantienen vínculos separados. Revisa los registros vinculados debajo antes de añadir uno. Si no sabes cuál usar, pregunta al administrador del CRM.",
+    "relationshipCardinality": {
+      "one_to_one": "Un registro de origen a un registro de destino",
+      "one_to_many": "Un registro de origen a varios registros de destino",
+      "many_to_one": "Varios registros de origen a un registro de destino",
+      "many_to_many": "Varios registros de origen a varios registros de destino"
+    },
+    "indistinguishableRecordTypes": "Algunos tipos de esta lista tienen el mismo nombre. Si no sabes cuál es el correcto, pregunta al administrador del CRM.",
+    "changeRecord": "Cambiar",
+    "currentRecord": "{{name}} (este registro)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "Esta relación puede vincular más de un tipo de registro. Elige primero el tipo.",
+    "searchRecordType": "Buscar en {{object}}",
+    "unlinkHelp": "Desvincular elimina el vínculo. El registro se conserva."
   },
   "fieldNames": {
     "domains": "Dominios del sitio web",

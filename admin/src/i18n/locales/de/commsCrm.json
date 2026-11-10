@@ -782,7 +782,29 @@
     "noLocations": "Noch keine Standorte. Ein Standort ist ein Ort eines Unternehmens: ein Laden, ein Büro, eine Betriebsstätte. Fügen Sie ihn auf der Seite des Unternehmens hinzu.",
     "noMatch": "Keine passenden Datensätze.",
     "moreFieldsCount": "Weitere Felder ({{count}})",
-    "addLocation": "Standort hinzufügen"
+    "addLocation": "Standort hinzufügen",
+    "anyRecordType": "Beliebiger Datensatztyp",
+    "unknownRecordType": "Unbekannter Datensatztyp",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Wählen Sie, welche Datensätze Sie anzeigen oder mit {{name}} verknüpfen möchten.",
+    "missingRelationshipType": "Nessie weiß nicht, welche Art von Datensatz diese Beziehung verknüpft. Deshalb können Sie hier keine Verknüpfung hinzufügen. Bestehende Verknüpfungen werden unten weiterhin angezeigt.",
+    "noMatchingRelationships": "Über diese Beziehung sind noch keine Datensätze verknüpft.",
+    "chooseRelatedRecord": "Aus {{object}} auswählen",
+    "linkPreview": "Diese Datensätze werden verknüpft: {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Ihr CRM hat mehrere Beziehungen mit dem Namen „{{relationship}}“. Sie führen getrennte Verknüpfungen. Prüfen Sie vor dem Hinzufügen die unten verknüpften Datensätze. Wenn Sie nicht sicher sind, welche Beziehung Sie verwenden sollen, fragen Sie Ihren CRM-Administrator.",
+    "relationshipCardinality": {
+      "one_to_one": "Ein Quelldatensatz zu einem Zieldatensatz",
+      "one_to_many": "Ein Quelldatensatz zu mehreren Zieldatensätzen",
+      "many_to_one": "Mehrere Quelldatensätze zu einem Zieldatensatz",
+      "many_to_many": "Mehrere Quelldatensätze zu mehreren Zieldatensätzen"
+    },
+    "indistinguishableRecordTypes": "Einige Arten in dieser Liste haben denselben Namen. Wenn Sie nicht sicher sind, welche die richtige ist, fragen Sie Ihren CRM-Administrator.",
+    "changeRecord": "Ändern",
+    "currentRecord": "{{name}} (dieser Datensatz)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "Diese Beziehung kann mehrere Arten von Datensätzen verknüpfen. Wählen Sie zuerst die Art aus.",
+    "searchRecordType": "{{object}} durchsuchen",
+    "unlinkHelp": "Trennen entfernt nur die Verknüpfung. Der Datensatz selbst bleibt erhalten."
   },
   "fieldNames": {
     "domains": "Website-Domains",
