@@ -27,7 +27,7 @@ import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { agentMemoryEnabled, buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
-import { memorySectionBudgetTokens, packMemorySection, renderMemorySection,
+import { memorySectionBudgetTokens, packMemorySection, renderMemorySection, thoughtFloorFor,
   type RenderedMemorySection } from './memory-budget.js'
 
 import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
@@ -457,6 +457,8 @@ export const retrieveRunRecall = async (
       cards: candidates?.cards ?? [],
       learned: candidates?.learned ?? [],
       ...memoryIndexParts(memories, options.toolNames),
+      // The question and every recalled thought share this model, so their cosine is on its scale.
+      thoughtFloor: thoughtFloorFor(deps.searchConfig.modelClient.embeddingModel),
     })
     if (packed.omitted.length > 0) {
       console.debug('[worker] memory block omitted entries', { omitted: packed.omitted, runId: context.run.id })
