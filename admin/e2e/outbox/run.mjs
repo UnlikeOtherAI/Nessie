@@ -9,7 +9,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * and 390 px: the list, a message on each channel, a message in each state
  * (scheduled included), a list narrowed to one request, the first-time
  * Outbox, the request card and the Inbox doorway, and the send-back and
- * schedule dialogs; then the journeys a reviewer makes: change a word, send,
+ * schedule dialogs; then the journeys a reviewer makes: read the message
+ * above the agent's reasoning, fold one part of it and find it still folded
+ * on the next message and after a reload; change a word, send,
  * and land on the next message told what just went; schedule one; a send
  * the channel refuses; an edit somebody else's change refuses; an edit the
  * server cannot save, which stops the answer; and an edit made just before
@@ -54,6 +56,24 @@ const errors = []
 const OTHER_SUBJECT = 'A word from another reviewer' // e2e/outbox/mock-api.ts → OTHER_SUBJECT
 const see = (tab, text) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout: 300_000 })
+const FOLDS = ['reason', 'findings', 'evidence']
+const foldRow = (tab, name) => tab.locator(`[data-testid="outbox-fold-${name}"] > summary`)
+const assertFolds = async (tab, width, expected, when) => {
+  const open = []
+  for (const name of FOLDS) {
+    if (await tab.locator(`[data-testid="outbox-fold-${name}"]`).evaluate((details) => details.open)) open.push(name)
+  }
+  if (open.join() !== expected.join()) throw new Error(`${width}px: open ${when} were ${open.join()}, not ${expected.join()}`)
+}
+const assertMessageFirst = async (tab, width) => {
+  const top = async (locator) => (await locator.boundingBox())?.y ?? Number.NaN
+  const to = await top(tab.locator('main').getByText('sarah@crown-anchor.example').first())
+  const subject = await top(tab.getByRole('textbox', { name: 'Subject' }))
+  const reasoning = await top(tab.locator('main').getByRole('heading', { name: 'Why this message' }))
+  if (!(to < subject && subject < reasoning)) {
+    throw new Error(`${width}px: expected recipient (${to}) above subject (${subject}) above reasoning (${reasoning})`)
+  }
+}
 const shoot = async (tab, name, fullPage = true) => {
   await tab.waitForTimeout(300)
   await tab.screenshot({ animations: 'disabled', fullPage, path: resolve(output, name) })
@@ -71,6 +91,27 @@ try {
       await see(tab, screen.headline)
       await shoot(tab, `${screen.name}-${width}.png`, false)
     }
+
+    // The message comes first, then the reasoning; a part folded on one message stays folded on the next one
+    // and after a reload, and opens again from the same row.
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await assertMessageFirst(tab, width)
+    await assertFolds(tab, width, ['reason', 'findings', 'evidence'], 'on first open')
+    await shoot(tab, `folds-open-${width}.png`, false)
+    await foldRow(tab, 'findings').click()
+    await assertFolds(tab, width, ['reason', 'evidence'], 'after folding What it found')
+    await tab.locator('[data-testid="outbox-fold-evidence"]').scrollIntoViewIfNeeded()
+    await shoot(tab, `folds-collapsed-${width}.png`, false)
+    if (width >= 768) await tab.locator('main').getByText('The Red Lion').first().click()
+    else await tab.goto(`${FIXTURE}?${page(item('red-lion'))}`)
+    await see(tab, 'priya@redlion.example')
+    await assertFolds(tab, width, ['reason', 'evidence'], 'on the next message')
+    await tab.reload()
+    await see(tab, 'priya@redlion.example')
+    await assertFolds(tab, width, ['reason', 'evidence'], 'after a reload')
+    await foldRow(tab, 'findings').click()
+    await assertFolds(tab, width, ['reason', 'findings', 'evidence'], 'after opening it again')
 
     // Sending back asks what to change, and offers the same note for the request's other waiting messages.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
@@ -147,7 +188,7 @@ try {
     await context.close()
   }
   if (errors.length > 0) throw new Error(`Page errors:\n${errors.join('\n')}`)
-  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 6)} screenshots in ${output}`)
+  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 8)} screenshots in ${output}`)
 } finally {
   await browser.close()
   await stopProcess(admin)
