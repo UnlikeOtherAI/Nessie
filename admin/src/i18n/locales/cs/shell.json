@@ -221,7 +221,6 @@
         "toolRegistry": "Registr nástrojů",
         "accessRules": "Pravidla přístupu",
         "modelPricing": "Ceny modelů",
-        "modelLevels": "Výchozí úrovně modelů",
         "telemetry": "Telemetrie",
         "announcements": "Oznámení",
         "systemHealth": "Stav systému",
@@ -238,7 +237,9 @@
         "skills": "Dovednosti",
         "toolFeedback": "Zpětná vazba k systémovým nástrojům",
         "danger": "Nebezpečí",
-        "superUsers": "Superuživatelé"
+        "superUsers": "Superuživatelé",
+        "superModels": "Modely a úrovně",
+        "modelProfiles": "Profily modelů"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

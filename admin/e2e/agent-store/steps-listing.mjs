@@ -34,7 +34,7 @@ export const listingSteps = async (context, viewport) => {
   await asks.getByTestId('listing-app-zendesk').getByText('Not connected here', { exact: false }).waitFor()
   await asks.getByTestId('listing-app-northwind-erp').getByText('Not available on this Nessie').waitFor()
   await asks.getByTestId('listing-grant-mailbox').getByText('A mailbox of its own').waitFor()
-  await page.getByTestId('listing-model').getByText('Published on GPT-5 mini (Standard).', { exact: false }).waitFor()
+  await page.getByTestId('listing-model').getByText('Published on GPT-5 mini (Medium).', { exact: false }).waitFor()
   await shoot(page, viewport, 'listing-about')
 
   // A "comes with" row is a door into What's inside, at its group.

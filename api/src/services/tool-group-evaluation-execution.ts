@@ -3,7 +3,7 @@ import type { AuthorizedActionContext, ToolGroupEvaluationSelector } from '@ness
 import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError,
   LedgerIdentityError, sanitizeUoaAuthorityFailure,
   type LedgerInvocation, type InferenceRequest, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
-import { assertAgentModelSelection } from '@nessie/team-admin'
+import { assertLedgerModelAdmittedForTeam } from '@nessie/team-admin'
 import { evaluateToolGroupTrial, type ToolGroupInferenceEvent } from '@nessie/worker/tool-groups'
 import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
   type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
@@ -160,9 +160,9 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
             supportsStreaming: effectiveSnapshot.supportsStreaming })
         } catch (error) { captureFailure('capabilities', error, 'EVALUATION_CAPABILITIES_UNAVAILABLE'); throw error }
         try {
-          await (deps.validateModel ?? assertAgentModelSelection)(deps.prisma, {
+          await (deps.validateModel ?? assertLedgerModelAdmittedForTeam)(deps.prisma, {
             config: deps.config, organizationId: scope.organizationId, teamId: scope.teamId,
-            actingUserId: scope.createdByUserId, provider: trial.profile.serviceId, model: trial.profile.modelName,
+            provider: trial.profile.serviceId, model: trial.profile.modelName,
             requestHeaders: current.headers,
           })
         } catch (error) { captureFailure('model', error, 'EVALUATION_MODEL_UNAVAILABLE'); throw error }

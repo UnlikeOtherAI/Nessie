@@ -8,6 +8,7 @@ import {
 import type {
   AgentAvatarBackgroundColor,
   AgentEffort,
+  AgentModelTier,
   AgentOwner,
   AgentOwnerState,
   AgentRecord,
@@ -289,6 +290,8 @@ export const mapAgentRecord = (agent: {
   model: string | null
   modelSubscriptionId: string | null
   localInferenceBindingId?: string | null
+  /** Present on a full agent row; a narrower select that omits it leaves the record without one. */
+  modelTier?: AgentModelTier
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
   systemManaged: boolean
@@ -366,6 +369,7 @@ export const mapAgentRecord = (agent: {
     teamId: agent.teamId ? parseTeamId(agent.teamId) : undefined,
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
+    ...(agent.modelTier ? { modelTier: agent.modelTier } : {}),
     effort: agent.effort,
     contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
     defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,

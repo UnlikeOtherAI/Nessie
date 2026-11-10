@@ -26,6 +26,7 @@ import {
 import { assertDelegationCapacity } from './budget.js'
 import { parseAgentRunLimits, resolveEffectiveRunBudget } from '../run-budget.js'
 import { appendDelegationStep } from '../plans.js'
+import { profileRouteWithinResidency } from './profile-residency.js'
 
 export class InvalidDelegationTargetError extends Error {}
 
@@ -210,10 +211,13 @@ export const startDelegationRun = async (
     ? await tx.agent.findUniqueOrThrow({
         where: { id: record.targetAgentId }, select: { routingProfileId: true },
       }) : null
-  const route = jobRoute ?? (targetProfile?.routingProfileId
+  const profileRoute = jobRoute ?? (targetProfile?.routingProfileId
     ? await resolveAgentRoutingProfileRoute(tx, record.organizationId, targetProfile.routingProfileId)
     : undefined)
   const { channel, thread, principalUserId } = await createExecutionThread(tx, record)
+  const route = await profileRouteWithinResidency(tx, {
+    agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId, route: profileRoute,
+  })
   const lineage: DelegationLineage = delegationLineage(record)
   for (const dependency of dependencies) {
     const result = delegationLineage(dependency, true)

@@ -131,7 +131,8 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
     organizationId: org.id, userId: users[1]!.id,
   } }, data: { role: 'admin' } })
   await updateAgentRecord(prisma, agents[0]!.id, { organizationId: org.id, userId: users[1]!.id }, {
-    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi', ...replacement,
+    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    modelSubscriptionId: replacement.modelSubscriptionId,
   })
   await prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: org.id, userId: users[1]!.id,
@@ -143,7 +144,8 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
     ownerUserId: null, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
     modelSubscriptionId: subscriptions[1]!.id, config: {}, subscriptionSecrets: store })
   await updateAgentRecord(prisma, agents[3]!.id, { organizationId: org.id, userId: users[1]!.id }, {
-    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi', ...selected,
+    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    modelSubscriptionId: selected.modelSubscriptionId,
   })
   const teamOwnedGrant = await readGrant(agents[3]!.id)
   assert.equal(teamOwnedGrant.supplierUserId, users[1]!.id)

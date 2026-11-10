@@ -48,7 +48,7 @@
     "loading": "Načítání voleb…",
     "suggested": "Navrženo",
     "custom": "Vlastní",
-    "customHelp": "Vybráno v Pokročilém nastavení. Nahradíte ho výběrem některé z voleb zde.",
+    "customHelp": "Jeden z vašich vlastních modelů, vybraný v Pokročilém nastavení. Nahradíte ho výběrem úrovně zde.",
     "openAdvanced": "Otevřít Pokročilé",
     "estimate": {
       "both": "{{credits}} kreditů ≈ {{replies}} nebo {{tasks}}",
@@ -64,9 +64,9 @@
       "taskCount_other": "{{formatted}} delších úloh"
     },
     "estimateNote": "Odhady pro běžnou práci podle dnešních cen modelů. Skutečná spotřeba agenta závisí na práci.",
-    "noLevels": "Zatím nejsou nastaveny žádné úrovně modelů, proto se zobrazuje celý seznam modelů.",
-    "setDefaults": "Nastavit výchozí úrovně modelů",
-    "setInModels": "Nastavit je v Modelech AI"
+    "noLevels": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model.",
+    "setDefaults": "Nastavit modely",
+    "setInModels": "Zvolit, kde modely běží"
   },
   "web": {
     "title": "Potřebuje web?",
@@ -76,43 +76,6 @@
     "mixed": "Některé webové nástroje jsou vypnuté. Každý z nich najdete na kartě Přístup.",
     "saved": "Uloženo.",
     "saveFailed": "Přístup k webu se nepodařilo změnit. Nic se neuložilo."
-  },
-  "levels": {
-    "organisationSource": "Úrovně pro tuto organizaci",
-    "useInstallation": "Použít výchozí úrovně instance",
-    "useOwnOrganisation": "Nastavit vlastní úrovně organizace",
-    "inheritedInstallationOn_one": "Používá výchozí úroveň instance a výběr modelu nabízí jen ji.",
-    "inheritedInstallationOn_few": "Používá {{count}} výchozí úrovně instance a výběr modelu nabízí jen je.",
-    "inheritedInstallationOn_other": "Používá {{count}} výchozích úrovní instance a výběr modelu nabízí jen je.",
-    "inheritedInstallationOff_one": "Jednoduché nastavení agenta nabízí výchozí úroveň instance. Výběr modelu dál zobrazuje všechny modely.",
-    "inheritedInstallationOff_few": "Jednoduché nastavení agenta nabízí {{count}} výchozí úrovně instance. Výběr modelu dál zobrazuje všechny modely.",
-    "inheritedInstallationOff_other": "Jednoduché nastavení agenta nabízí {{count}} výchozích úrovní instance. Výběr modelu dál zobrazuje všechny modely.",
-    "inheritedInstallationNone": "Instance nemá žádné výchozí úrovně.",
-    "lockedByInstallation": "Ten, kdo tuto instanci Nessie provozuje, nastavil úrovně pro všechny organizace, proto je zde nelze změnit.",
-    "setByInstallation": "Nastaveno instancí",
-    "lockedByInstallationChip": "Uzamčeno instancí"
-  },
-  "installation": {
-    "eyebrow": "Pokročilé",
-    "title": "Výchozí úrovně modelů",
-    "description": "Úrovně modelů, ze kterých vychází každá organizace v této instanci Nessie, od nejlevnější po nejvýkonnější. Jednoduché nastavení agenta je nabízí podle názvu; organizace nebo tým si může zvolit jiné modely, pokud je neuzamknete. Co lidé za kredity na každé úrovni dostanou, se počítá z dnešních cen modelů, takže to samo zůstává aktuální.",
-    "reference": "Ukázat, co pořídí tento počet kreditů",
-    "referenceHelp": "Jedna částka pro všechny úrovně, aby šly volby přímo porovnat.",
-    "referenceInvalid": "Zadejte celý počet kreditů od 100 do 10 000 000.",
-    "restrict": "Ve výběru modelu nabízet jen tyto úrovně",
-    "restrictDetail": "Zapnuto: úplný výběr modelu místo všech modelů zobrazuje úrovně. Vypnuto: zobrazuje všechny modely a jednoduché nastavení dál nabízí úrovně.",
-    "lock": "Organizace si nemohou nastavit vlastní úrovně",
-    "lockDetail": "Tyto úrovně používají všechny organizace a týmy. Jinak si vlastník nebo správce může nastavit vlastní.",
-    "saveFailed": "Úrovně se nepodařilo uložit. Nic se nezměnilo.",
-    "loading": "Načítání výchozích úrovní modelů…",
-    "loadFailed": "Výchozí úrovně modelů se nepodařilo načíst.",
-    "rate": "Kredity spotřebované za US$1 nákladů na model",
-    "rateHelp": "1 000 kreditů odpovídá US$1, takže 1 300 znamená náklady na model plus 30 %. Udržujte stejnou hodnotu jako tarif v UnlikeOtherAI. Pokud tato instance Nessie kredity neúčtuje, nechte pole prázdné; odhady se pak nezobrazují.",
-    "ratePlaceholder": "Například 1300",
-    "rateInvalid": "Zadejte celé číslo od 1 do 1 000 000, nebo pole nechte prázdné.",
-    "previewNow": "Lidé teď vidí: {{estimate}}",
-    "previewAfterSave": "Odhad se zobrazí po uložení.",
-    "previewNoPrice": "Pro tento model není zveřejněna žádná cena, proto lidé žádný odhad neuvidí."
   },
   "draft": {
     "startOver": "Začít znovu",

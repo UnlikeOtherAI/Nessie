@@ -1,24 +1,28 @@
 import { useTranslation } from 'react-i18next'
 
-import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
-import { CostMeter } from './CostMeter'
-import { findTier, tierName } from './tier-copy'
-import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
 import { useAgentModelFunding } from '../../../facades/agents/model-funding'
+import { useModelTierOffers, type AgentModelTier } from '../../../facades/inference-models/tiers'
+import { fundingModelIdentity } from '../agents/designer/model-funding-options'
+import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
+import { CostMeter } from './CostMeter'
+import { modelTierName } from './tier-copy'
+import { agentModelIdentity, offerForTier, offerRunsOn, tierOfOption } from './tier-options'
 
 const chipClass = 'rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thinking)]'
 
 /**
- * An agent's model in a row of chips — a channel's agent drawer. With simple
- * choices on and the model one of them, the chip names the choice and the
- * model follows on a line of its own in small type; otherwise the chip is the
- * provider and model as they are. Read for the agent's own team, the one its
- * picker offered it from.
+ * An agent's model in a row of chips — a channel's agent drawer. One of the
+ * organisation's is its tier's name and meter, with the model it runs on for
+ * the agent's own team following on a line of its own in small type; a
+ * person's own model is the provider and model as they are.
  */
-export const AgentModelChip = ({ agentId, model, provider, privateConversation = false, systemManaged = false }: {
+export const AgentModelChip = ({
+  agentId, model, modelTier, provider, privateConversation = false, systemManaged = false,
+}: {
   agentId: string
   model: string | null | undefined
+  modelTier?: AgentModelTier | null | undefined
   provider: string | null | undefined
   privateConversation?: boolean
   systemManaged?: boolean
@@ -26,34 +30,35 @@ export const AgentModelChip = ({ agentId, model, provider, privateConversation =
   const { t } = useTranslation('modelTiers')
   const privateBuiltin = privateConversation && systemManaged
   const funding = useAgentModelFunding(agentId, undefined, privateBuiltin)
-  const tiers = useEffectiveModelTiers(agentId)
   const availability = useAgentAvailability(agentId, provider === 'executor/chatgpt'
     || privateConversation && systemManaged)
   const inference = availability.isError ? undefined : availability.data?.inference
+  const agent = { model, modelTier, provider, systemManaged }
+  const identity = privateBuiltin ? fundingModelIdentity(agent, funding.data) : agentModelIdentity(agent)
+  const tier = tierOfOption(identity)
+  const offers = useModelTierOffers(agentId, tier !== null)
   if (privateBuiltin && (funding.isPending || funding.isError)) return null
-  const effective = privateBuiltin ? funding.data?.current ?? funding.data?.sharedDefault : { model, provider }
-  const effectiveModel = effective?.model
-  const effectiveProvider = effective?.provider
-  if (effectiveProvider === 'executor/chatgpt') {
+  if (identity.provider === 'executor/chatgpt') {
     return <PersonalPlanUsage {...(inference?.executorId ? {
       computer: { id: inference.executorId, label: inference.computerLabel },
     } : {})} />
   }
-  const providerModel = [effectiveProvider, effectiveModel].filter(Boolean).join(' / ')
-  if (!providerModel) return null
-  const tier = tiers.data?.enabled && effectiveModel && effectiveProvider
-    ? findTier(tiers.data.tiers, { model: effectiveModel, provider: effectiveProvider })
-    : null
-  if (!tier) return <span className={chipClass}>{providerModel}</span>
+  if (!tier) {
+    const providerModel = [identity.provider, identity.model].filter(Boolean).join(' / ')
+    return providerModel ? <span className={chipClass}>{providerModel}</span> : null
+  }
+  const runsOn = offerForTier(offers.data?.tiers ?? [], tier)
   return (
     <>
       <span className={`${chipClass} inline-flex items-center gap-1.5`}>
-        {tierName(tier, t)}
-        <CostMeter level={tier.level} />
+        {modelTierName(tier, t)}
+        <CostMeter tier={tier} />
       </span>
-      <span className="basis-full text-[10px] font-normal leading-4 text-[color:var(--tx3)]">
-        {providerModel}
-      </span>
+      {runsOn ? (
+        <span className="basis-full text-[10px] font-normal leading-4 text-[color:var(--tx3)]">
+          {offerRunsOn(runsOn)}
+        </span>
+      ) : null}
     </>
   )
 }

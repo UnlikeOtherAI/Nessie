@@ -1,14 +1,19 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { AgentModelFundingSchema, SetAgentModelFundingSchema } from '@nessie/schemas'
+import { AGENT_MODEL_TIER_ERROR_CODES, AgentModelFundingSchema, SetAgentModelFundingSchema } from '@nessie/schemas'
 import {
-  assignAgentModelFunding, AgentModelSelectionError, ledgerAgentModelCatalogRequestHeaders,
+  AGENT_MODEL_SELECTION_ERROR_CODES, assignAgentModelFunding, AgentModelSelectionError,
+  ledgerAgentModelCatalogRequestHeaders,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readAgentModelFunding } from '../services/agent-funding-presentation.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { sendAgentManagementError, sendAgentModelCatalogError } from './agent-route-errors.js'
+import { sendAgentManagementError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
+
+const MODEL_CHOICE_REFUSALS: ReadonlySet<string> = new Set([
+  ...Object.values(AGENT_MODEL_TIER_ERROR_CODES), AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
+])
 
 const Params = z.object({ id: z.string().uuid() })
 const Query = z.object({ teamId: z.string().uuid().optional() }).strict()
@@ -42,7 +47,6 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     if (!target) return reply
     return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
       target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
-        modelConfig: deps.config.model,
         teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets }, deps)))
   })
   app.put('/api/agents/:id/model-funding', async (request, reply) => {
@@ -66,15 +70,13 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
         metadata: { fundingAction: body.selection ? 'assigned' : 'revoked', privateSelection: target.agent.systemManaged } })
       return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
         target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
-          modelConfig: deps.config.model,
           teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets }, deps)))
     } catch (error) {
-      // A built-in's private Ledger choice is checked against the live catalogue.
-      if (sendAgentModelCatalogError(reply, error)) return reply
       // A built-in's private local choice is activated through the Designer's one commit.
       if (sendAgentManagementError(reply, error)) return reply
       if (!(error instanceof AgentModelSelectionError)) throw error
-      sendApiError(reply, 409, error.code, error.message)
+      // A choice the rules refuse is the request's fault; a changed assignment is a conflict.
+      sendApiError(reply, MODEL_CHOICE_REFUSALS.has(error.code) ? 400 : 409, error.code, error.message)
       return reply
     }
   })

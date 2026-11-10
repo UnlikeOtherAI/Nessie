@@ -901,9 +901,6 @@
     "modeAutomatic": "Překládat automaticky",
     "teamTranslation": "Překlad pomocí AI pro tento tým",
     "aiTranslation": "Překlad pomocí AI",
-    "model": "Překladový model",
-    "chooseModel": "Vyberte model",
-    "chooseModelFirst": "Pro zapnutí vyberte model.",
     "loading": "Načítání nastavení překladu…",
     "loadFailed": "Nastavení překladu se nepodařilo načíst.",
     "noLanguages": "Nejsou vybrané žádné jazyky",
@@ -928,7 +925,11 @@
     "sentToClientIn": "Odesláno zákazníkovi v jazyce {{language}}",
     "unknownLanguage": "Neznámý jazyk",
     "translateFailed": "Zprávu se nepodařilo přeložit. Zkuste to znovu.",
-    "sendFailed": "Odpověď se nepodařilo přeložit. Nebyla odeslána."
+    "sendFailed": "Odpověď se nepodařilo přeložit. Nebyla odeslána.",
+    "level": "Úroveň překladu",
+    "chooseLevel": "Vyberte úroveň",
+    "chooseLevelFirst": "Pro zapnutí vyberte úroveň.",
+    "noLevels": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model."
   },
   "services": {
     "title": "Služby",

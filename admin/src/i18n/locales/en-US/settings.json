@@ -468,8 +468,6 @@
       "description": "Settings this team inherits or controls.",
       "title": "Team settings",
       "modelsGroup": "Models",
-      "modelsTitle": "Available models",
-      "modelsValue": "Models allowed by policy",
       "localComputersTitle": "Local computers",
       "localComputersAllowed": "Allowed",
       "localComputersDisabled": "Not allowed",
@@ -493,7 +491,8 @@
       "lockedKeys_few": "{{count}} keys locked above",
       "lockedKeys_many": "{{count}} keys locked above",
       "ownKeys_few": "{{count}} keys available to this team",
-      "ownKeys_many": "{{count}} keys available to this team"
+      "ownKeys_many": "{{count}} keys available to this team",
+      "residencyTitle": "Where models run"
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",

@@ -3,7 +3,7 @@ import { CookieBar, Header } from '../home/header'
 import { Wave } from '../home/wave'
 import { useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
-import { docsPages } from './registry'
+import { docsPages } from './docs-tree'
 
 /**
  * A mistyped or retired URL lands here rather than on a blank bundle. It names
@@ -23,7 +23,7 @@ export const NotFound = () => {
             <p className="n-page-lede">{copy.lede}</p>
             <ul>
               <li><LocalLink to="/">{copy.home}</LocalLink></li>
-              {docsPages.map((page) => (
+              {docsPages().map((page) => (
                 <li key={page.path}><LocalLink to={page.path}>{page.copy(get).navLabel}</LocalLink></li>
               ))}
             </ul>

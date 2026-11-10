@@ -785,8 +785,10 @@ The helper preserves complete tool groups, fences its rolling note and retains
 source URLs.
 
 Compaction runs automatically at the context threshold and when output admission
-requires more space. It uses the run's utility model when configured, otherwise
-the run model. There is no lifetime compaction count cap; the existing iteration
+requires more space. On the organisation's models it uses the run's utility
+model — the Low tier of the run's team, resolved through the installation's
+plan under the team's residency (`worker/src/run/execute/utility-model.ts`);
+on a person's own model it uses the run model. There is no lifetime compaction count cap; the existing iteration
 cooldown paces ordinary maintenance, and a context-capacity recovery can force it.
 This is deliberately machine-only: no separate page, user action,
 or HTTP service is required. People receive the normal answer or saved checkpoint;
@@ -807,8 +809,8 @@ grants that budget. See [personal model subscriptions](personal-model-subscripti
 
 Task-worker model inheritance, durable assignment identity and lane restrictions
 follow [generic workers](generic-workers.md). General task helpers use the
-parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
-identified utility work. A shared root reservation may enforce a real output
+parent's admitted model and effort; the utility model (the team's Low tier on
+the organisation's models) applies only to identified utility work. A shared root reservation may enforce a real output
 bound independently of communication-length guidance.
 Concurrent inline helpers record each provider invocation against the shared
 root with its original identity. Captured numeric targets cannot deny a child,

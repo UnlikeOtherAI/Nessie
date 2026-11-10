@@ -20,6 +20,7 @@ import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
 import { RunCreditLimitSchema } from './jobs.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
 
 /**
  * Records the API returns for channels, agents, and triggers.
@@ -429,6 +430,14 @@ export const AgentRecordSchema = z.object({
   parentAgentId: AgentIdSchema.nullish(),
   provider: z.string().optional(),
   model: z.string().optional(),
+  /**
+   * The tier of the organisation's models this agent runs on. It is what
+   * applies whenever `provider` and `model` are absent — an agent on a
+   * person's own model (a signed-in plan or a local model, which do carry a
+   * `provider`) ignores it. The model behind a tier is the installation's
+   * plan under the team's residency, read from `GET /api/inference/tiers`.
+   */
+  modelTier: AgentModelTierSchema.optional(),
   /**
    * WHICH linked personal subscription this agent spends, when `provider` is a
    * `subscription/<key>` value. Read-only here and absent on a Ledger agent.

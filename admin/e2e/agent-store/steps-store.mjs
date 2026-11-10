@@ -128,8 +128,9 @@ export const storeSteps = async (context, viewport) => {
   await yours.getByRole('button', { name: 'Publish your agent' }).first().click()
   const picker = yours.getByTestId('publish-agent-picker')
   await picker.getByText('Shipping Tracker').waitFor()
-  await picker.getByText('A built-in agent cannot be published.').waitFor()
   await picker.getByText('An agent that runs on a model on your own computer cannot be published.').waitFor()
+  // A built-in agent is nobody's to publish, so the picker does not offer it at all.
+  assert.equal(await picker.getByText('Personal Assistant').count(), 0, 'a built-in agent is not offered')
   await shoot(yours, viewport, 'store-picker')
   await picker.getByText('Shipping Tracker').click()
   const publishAt = '/admin/agents/d0000000-0000-4000-8000-000000000011/publish'

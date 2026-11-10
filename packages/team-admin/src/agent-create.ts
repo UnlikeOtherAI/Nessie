@@ -11,6 +11,7 @@ import {
   AGENT_AVATAR_BACKGROUND_COLORS,
   type AgentAvatarBackgroundColor,
   type AgentEffort,
+  type AgentModelTier,
   type AgentRecord,
   type AgentRunLimits,
   type AgentVisibility,
@@ -19,6 +20,7 @@ import {
 import { resolveOrganizationHomeTeamId } from '@nessie/db'
 import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@nessie/knowledge'
 
+import { assertNoOrganisationModelPair } from './agent-model-tier-admission.js'
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
 import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
@@ -133,7 +135,10 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
   defaultRunCreditCap?: string | null
+  /** A person's own model only (`subscription/…`, `local/…`, `executor/…`); never an organisation-paid pair. */
   model?: string
+  /** The tier on the organisation's models; omitted leaves the default. Ignored on a person's own model. */
+  modelTier?: AgentModelTier
   /** Which linked personal subscription this agent spends, if any. */
   modelSubscriptionId?: string | null
   name: string
@@ -257,6 +262,8 @@ export const createAgentRecord = async (
     throw new Error('PERSONAL_ASSISTANT_CREATE_REQUIRES_BOOTSTRAP')
   }
 
+  // Only a tier names the organisation's models, whoever writes the agent.
+  assertNoOrganisationModelPair(input)
   const visibility = input.visibility ?? 'team'
   const modelFundingVersion = randomUUID()
   // An ordinary agent always records its team (docs/standards/team-model.md):
@@ -285,6 +292,7 @@ export const createAgentRecord = async (
       ? undefined : input.defaultRunCreditCap === null
         ? null : new Prisma.Decimal(input.defaultRunCreditCap),
     model: input.model,
+    ...(input.modelTier ? { modelTier: input.modelTier } : {}),
     modelSubscriptionId: input.modelSubscriptionId ?? null,
     name: input.name,
     organizationId: input.organizationId,

@@ -5,7 +5,8 @@ import test from 'node:test'
 
 import { isEnglishOnly, type Namespace } from '../src/i18n/catalog'
 import { LOCALES } from '../src/i18n/locales'
-import { docsPages, englishPageCopy, isEnglishOnlyPage, pages } from '../src/pages/registry'
+import { docsPages } from '../src/pages/docs-tree'
+import { englishPageCopy, isEnglishOnlyPage, pages } from '../src/pages/registry'
 import { englishCopy } from './support/catalogs'
 
 // The docs and the Solutions articles are written in English only
@@ -24,7 +25,7 @@ test('the docs and every Solutions article are English only, and nothing else is
     const expected = page.group === 'solutions' || page.path === '/docs' || page.path.startsWith('/docs/')
     assert.equal(isEnglishOnlyPage(page), expected, page.path)
   }
-  assert.ok(docsPages.every(isEnglishOnlyPage))
+  assert.ok(docsPages().every(isEnglishOnlyPage))
 })
 
 test('an English-only page reads only English-only or shared catalogs, and names itself without one', () => {
