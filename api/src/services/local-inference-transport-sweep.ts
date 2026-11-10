@@ -58,7 +58,9 @@ export const sweepExpiredLocalInferenceTransport = async (
       const root = rootRunId === runId ? run : await tx.run.findUnique({
         where: { id: rootRunId }, select: { id: true, goalOwnerId: true, goalOwnerKind: true },
       })
-      if (root?.goalBudgetState) await lockRootInferenceReservationInTransaction(tx, rootRunId)
+      await lockRootAccountingScopeInTransaction(tx, root ?? {
+        id: rootRunId, goalOwnerId: null, goalOwnerKind: null,
+      })
       await tx.$queryRaw(Prisma.sql`SELECT id FROM runs
         WHERE id IN (${rootRunId}::uuid, ${runId}::uuid) ORDER BY id FOR NO KEY UPDATE`)
       const currentRoot = await tx.run.findUnique({ where: { id: rootRunId },
@@ -67,8 +69,10 @@ export const sweepExpiredLocalInferenceTransport = async (
         || currentRoot?.goalOwnerKind !== root?.goalOwnerKind) return
       const currentRun = await tx.run.findUnique({ where: { id: runId },
         select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
-      if (currentRun && (currentRun.goalBudgetRootRunId ?? currentRun.delegationRootRunId ?? runId) !== rootRunId) return
-      const ids = candidates.filter(attempt => attempt.runId === runId).map(attempt => Prisma.sql`${attempt.id}::uuid`)
+      const currentRootRunId = currentRun?.goalBudgetRootRunId ?? currentRun?.delegationRootRunId ?? runId
+      if (currentRun && currentRootRunId !== rootRunId) return
+      const ids = candidates.filter(attempt => attempt.runId === runId)
+        .map(attempt => Prisma.sql`${attempt.id}::uuid`)
       // Admission may have resumed the run after selection; recheck under its locks.
       await tx.$executeRaw(Prisma.sql`DELETE FROM local_inference_attempts a
         WHERE a.id IN (${Prisma.join(ids)}) AND ${mayRetire(cutoff)}`)
