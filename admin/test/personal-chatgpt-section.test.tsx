@@ -16,7 +16,7 @@ import { activateTeamContent, readTeamContentContext } from '../src/lib/team-con
 
 /**
  * Connected accounts › AI plans must not send a person to connect ChatGPT on a
- * computer where the deployment refuses it (hosted Nessie): the server says
+ * computer where the deployment refuses it: the server says
  * which, and the section follows it.
  */
 

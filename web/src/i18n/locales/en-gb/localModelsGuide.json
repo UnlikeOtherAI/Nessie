@@ -182,5 +182,23 @@
       "Up to 32 model servers can be saved for each team on a computer.",
       "Changing a server's address or removing it means choosing the agent's model again; it never moves to another server by itself."
     ]
+  },
+  "chatgpt": {
+    "title": "Connect a ChatGPT plan",
+    "text": [
+      "Nessie Computer can sign in to a ChatGPT account you own and use its plan for your own agents. The sign-in and OpenAI requests stay on your computer. Nessie’s server schedules the work and receives the replies through the computer’s connection."
+    ],
+    "steps": [
+      "Open Nessie Computer, choose your team, then open the <strong>AI</strong> tab.",
+      "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognise, such as “ChatGPT OR Main” or “Work account”.",
+      "Read and confirm the note about terminals and coding tools, then choose <strong>Sign in with ChatGPT</strong>.",
+      "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
+      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, choose its model in your own agent’s <strong>Settings</strong>."
+    ],
+    "after": [
+      "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
+      "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
+      "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly."
+    ]
   }
 }

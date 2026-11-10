@@ -20,7 +20,7 @@ import { personalInputSourcesAreAuthorized } from './personal-inference-input-au
 export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.TransactionClient, input: {
   attemptId: string; hostId: string; purpose: 'claim' | 'control'; config?: NessieConfig; prisma: PrismaClient; prepared?: PreparedPersonalInferenceAttempt
 }): Promise<boolean> => {
-  if (!input.config || !['local', 'selfHosted'].includes(input.config.mode)) return false
+  if (!input.config || !['local', 'selfHosted', 'hosted'].includes(input.config.mode)) return false
   try {
     const original = await tx.localInferenceAttempt.findFirst({ where: { id: input.attemptId, hostId: input.hostId } })
     if (!original || input.purpose === 'claim' && original.acceptedAt !== null) return false

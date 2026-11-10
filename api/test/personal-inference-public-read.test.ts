@@ -135,7 +135,7 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
     assert.equal(local?.role, 'local_weights')
     assert.equal(local?.personalProfileId, null)
     assert.equal(local?.personalTeamId, null)
-    // Hosted Nessie has no OpenAI integration for personal plans, so the page must not ask for one.
+    // The computer owns OAuth and provider requests, including when Nessie is hosted.
     const hosted = Fastify()
     registerLocalInferenceRoutes(hosted, { prisma: f.prisma, config: { ...f.config, mode: 'hosted' },
       encryptionKeyRing: f.ring, requireActorContext: () => ({ actor: { actorType: 'user', actorId: f.owner.id },
@@ -144,7 +144,7 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
     } as unknown as RouteDeps)
     try {
       const hostedList = await hosted.inject({ method: 'GET', url: '/api/local-inference/hosts' })
-      assert.equal(LocalInferenceHostListSchema.parse(hostedList.json().data).chatgptAvailable, false)
+      assert.equal(LocalInferenceHostListSchema.parse(hostedList.json().data).chatgptAvailable, true)
     } finally {
       await hosted.close()
     }

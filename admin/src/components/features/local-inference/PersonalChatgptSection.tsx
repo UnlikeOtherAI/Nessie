@@ -5,9 +5,8 @@ import { SectionLabel } from '../../primitives/SectionLabel'
 import { COMPUTERS_PATH } from '../../../navigation/computers'
 import { useLocalInferenceHosts } from '../../../facades/local-inference/hooks'
 
-/** Local account setup and repair share the same computer controls. Where the
- * server says this deployment cannot connect ChatGPT plans (hosted Nessie), it
- * says so instead of sending the person to a computer that cannot help. */
+/** Personal plan setup and repair use the computer that owns the local grant.
+ * The section follows server eligibility before offering that doorway. */
 export const PersonalChatgptSection = ({ executorId, inDialog = false }: {
   executorId?: string; inDialog?: boolean
 }) => {

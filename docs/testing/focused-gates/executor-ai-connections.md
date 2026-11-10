@@ -21,3 +21,13 @@ URL is not sufficient. The fixture creates and removes only its own proof rows.
 with `DATABASE_URL` exported covers the signed CLI-engine registration, daemon
 authorization, selection, sharing and the attempt shape; see
 [Claude Code and Codex as engines](../../standards/local-cli-engines.md#verification).
+
+## Personal ChatGPT sign-in
+
+The public `test:chatgpt-connection` Turbo gate covers personal PKCE OAuth,
+loopback recovery, account-pinned inference and public errors. The local shared
+console journey adds `--only=chatgpt` to the renderer harness for named sign-in,
+failed checks and recovery in all seven languages and both native window sizes.
+See [ChatGPT wire verification](../executor-chatgpt-backend.md#focused-invocation)
+for the exact commands and native browser/inventory checks. These fixtures do not
+claim real provider sign-in or installed-runtime custody.

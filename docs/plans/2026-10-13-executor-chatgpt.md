@@ -16,11 +16,11 @@ See [implementation and platform evidence](../testing/executor-chatgpt-platform-
 and [the installed Linux guide](../testing/executor-chatgpt-installed-linux.md).
 
 These are implementation and mock-provider results. Real OpenAI OAuth/inference
-has not been exercised. Hosted activation awaits official approval. Signed
+has not been exercised. The 10 November personal-agent correction below supersedes the former hosted activation restriction. Signed
 installed Windows activation still requires a compatible signed service/tray
 candidate and removal or replacement of incompatible registered launch consumers.
-Signed installed macOS activation requires matching Developer ID Application and
-Installer certificates, notarization and compatible installed launch consumers.
+Signed installed macOS activation requires the matching Developer ID Application
+identity, notarization and the approved app-bundled helper.
 Unsigned development artifacts were built without installing or publishing them;
 no ad-hoc signing or authentication override substitutes for that evidence.
 
@@ -38,12 +38,15 @@ path. Grok is outside this change. This work neither builds the planned family
 product nor changes Nessie's service pricing. Each eligible family member would
 need their own account; one person's plan is never a family or team pool.
 
-Initial availability is local and self-hosted deployments using OpenAI's
-supported local Sign in with ChatGPT (SIWC) contract. The paid/hosted product
-remains unavailable for this route until OpenAI grants the appropriate
-integration and its supplied contract is implemented. The interest application
-is prepared separately and remains unsubmitted; it is not approval. No hidden
-override should turn the hosted product into an unapproved local client.
+On 10 November the owner clarified the intended contract: this is a personal
+agent on Nessie Computer, using the same public Codex OAuth client and loopback
+PKCE mechanism as OpenClaw. The computer owns a fresh grant, exchanges and
+refreshes tokens locally, and calls ChatGPT’s Codex Responses endpoint itself.
+The Nessie deployment only schedules work and receives inference over its
+existing authenticated WebSocket connection. This applies to hosted Nessie as
+well as local and self-hosted servers; server deployment mode is not a
+provider-registration prerequisite. Existing SIWC registrations retain their
+exact local mapping; new connections use the personal-agent flow.
 
 ## Evidence and constraints
 
@@ -58,15 +61,14 @@ Official references checked on 2026-10-13:
 - [UI guidance](https://developers.openai.com/siwc/ui-ux-guidelines)
 - [SIWC terms](https://openai.com/policies/sign-in-with-chatgpt-terms/)
 
-The commercial pricing question remains with OpenAI: the public no-charge
-clause is broader than merely adding no markup, while the UX guidance discusses
-separate app charges. Do not invent a paid-gate exemption or change product
-pricing on the user's behalf. The initial self-hosted path adds no paid upgrade
-gate; hosted activation requires resolution of that commercial question.
+The personal-agent connection adds no inference fee or markup. Nessie service
+pricing is unchanged. The earlier hosted-registration prerequisite was a
+mismatch with this computer-owned personal-agent contract and is removed.
 
-The executor authenticates as **Nessie**, using its own supported registration.
-It does not impersonate OpenClaw, import Codex CLI credentials, share another
-application's OAuth registration, or attempt to bypass provider limits.
+Nessie Computer identifies itself as `nessie-computer` while using the public
+personal-agent client. Every named connection gets its own authorization grant.
+It never imports another app’s stored credentials, shares refresh ownership,
+or bypasses provider account limits.
 
 Current implementation findings:
 
@@ -440,7 +442,7 @@ The experience has one owner and contextual entry points:
 | Surface | What the person does |
 | --- | --- |
 | Local Nessie Computer console, selected team's **AI accounts** section | Connect/disconnect ChatGPT, see account and status, opt in to authorized background use, manage provider usage |
-| Existing **Connected accounts / Your AI plans** | See ChatGPT availability and the computer it uses; reach the existing owned-computer setup/detail doorway. On hosted Nessie it says ChatGPT plans can't be connected to this service and offers no setup |
+| Existing **Connected accounts / Your AI plans** | See ChatGPT availability and the computer it uses; reach the existing owned-computer setup/detail doorway. Hosted Nessie offers the same computer-owned personal sign-in doorway |
 | Existing private agent model picker | Choose a discovered ChatGPT model on their computer and save the existing agent settings |
 | Private conversation composer/model display | See **Using ChatGPT plan**, reach usage, and repair an unavailable connection |
 
@@ -590,7 +592,9 @@ both repairs are integrated. Actual Windows native tests at `628d8f187` passed
 21 unit and five Job Object integration cases locally on Minis using its existing
 MSVC toolchain; Maxis has no MSVC linker. These tests cover native file protection,
 kernel-lock recovery and contained process lifetime, not signed installed-service
-activation. Production composition and hosted ChatGPT usage remain disabled.
+activation. At that source checkpoint, production composition and hosted ChatGPT
+usage remained disabled; the 10 November personal-agent correction supersedes
+the deployment-mode restriction.
 
 Astra approved guard version 2 and the one-shot callback at `572749d50` as inactive
 primitives. The eventual listener/profile consumer must run inside a registered
