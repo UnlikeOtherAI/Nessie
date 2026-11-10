@@ -3,7 +3,10 @@ import type { ModelCustomerPrice } from '@nessie/schemas'
 type Priced<Row> = Row & { pricing?: ModelCustomerPrice; pricingState?: 'loading' | 'unavailable' }
 
 /** Synthetic UOA outputs. Browser proof never claims a live tariff or provider request. */
-export const pricedRow = <Row extends { model: string; provider: string }>(row: Row, state: string | null): Priced<Row> => {
+export const pricedRow = <Row extends { model: string; provider: string }>(
+  row: Row,
+  state: string | null,
+): Priced<Row> => {
   if (state === 'loading') return { ...row, pricingState: 'loading' }
   if (state === 'error') return { ...row, pricingState: 'unavailable' }
   const reason = ['missing', 'currency', 'non_token', 'dynamic', 'invalid'].includes(state ?? '')

@@ -116,5 +116,7 @@ export const withTier = (
 
 /** How many tiers each residency offers, for the tab strip. */
 export const assignedCounts = (draft: PlanDraft): Record<ModelResidency, number> =>
-  Object.fromEntries(MODEL_RESIDENCIES.map((residency) =>
-    [residency, draft.ladders[residency].filter((tier) => tier.pair !== null).length])) as Record<ModelResidency, number>
+  Object.fromEntries(MODEL_RESIDENCIES.map((residency) => [
+    residency,
+    draft.ladders[residency].filter((tier) => tier.pair !== null).length,
+  ])) as Record<ModelResidency, number>

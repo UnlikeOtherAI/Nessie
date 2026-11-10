@@ -60,6 +60,18 @@ const ORGANISATION: ModelsScope = { kind: 'organisation' }
 const residencyParam = (value: string | null): ModelResidency | null =>
   MODEL_RESIDENCIES.find((residency) => residency === value) ?? null
 
+/** What the address says about where models run. */
+const seedOf = (search: string): ResidencySeed => {
+  const params = new URLSearchParams(search)
+  return {
+    organisation: residencyParam(params.get('org')),
+    organisationLocked: params.get('orglock') === '1',
+    scope: params.get('scope') === 'team' ? 'team' : 'organisation',
+    team: residencyParam(params.get('own')),
+    without: residencyParam(params.get('without')),
+  }
+}
+
 const ownComputers = (standing: string | null): OwnComputersPolicy => {
   if (standing === 'forbidden' || standing === 'checking' || standing === 'unavailable') return { standing }
   return { canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }
@@ -177,20 +189,12 @@ const Fixture = () => {
   const initialHelpOpen = help === '0' ? false : help === '1' ? true : undefined
   const standing = params.get('standing')
   const [policy, setPolicy] = useState<OwnComputersPolicy>(() => ownComputers(standing))
-  const seedOf = (): ResidencySeed => ({
-    organisation: residencyParam(params.get('org')),
-    organisationLocked: params.get('orglock') === '1',
-    scope: scope.kind,
-    team: residencyParam(params.get('own')),
-    without: residencyParam(params.get('without')),
-  })
-  const [seed, setSeed] = useState<ResidencySeed>(seedOf)
+  const [seed, setSeed] = useState<ResidencySeed>(() => seedOf(location.search))
   // The address is the only input that changes these.
   const search = location.search
   useEffect(() => {
-    setPolicy(ownComputers(standing))
-    setSeed(seedOf())
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the address alone decides the seed
+    setPolicy(ownComputers(new URLSearchParams(search).get('standing')))
+    setSeed(seedOf(search))
   }, [search])
 
   const go = (next: Record<string, string | null>) => {

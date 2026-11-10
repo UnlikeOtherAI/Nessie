@@ -37,6 +37,8 @@ const shoot = async (target, name) => {
   shots.push(path)
 }
 const writesOf = (page) => page.evaluate(() => window.__modelTiersFixture.writes)
+// A level's row holds two comboboxes: the model field, and the effort select.
+const modelField = (row) => row.locator('input[role="combobox"]')
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 
 const admin = await startAdmin()
@@ -70,7 +72,7 @@ try {
 
     // Europe's list holds only European hosts.
     const high = section.getByTestId('tier-plan-eu-tier-high')
-    await high.getByRole('combobox').click()
+    await modelField(high).click()
     const list = plan.getByRole('listbox')
     await list.getByText('Mistral Large 4', { exact: false }).first().waitFor()
     assert.equal(await list.getByText('GPT-5', { exact: false }).count(), 0, 'no model hosted in the United States')
@@ -114,7 +116,7 @@ try {
     // Anywhere takes every host, the unplaced one included.
     const anywhere = await open('scenario=plan&tab=global')
     const global = anywhere.getByTestId('tier-plan-global')
-    await global.getByTestId('tier-plan-global-tier-ultra').getByRole('combobox').click()
+    await modelField(global.getByTestId('tier-plan-global-tier-ultra')).click()
     await anywhere.getByRole('listbox').getByText('Phi-5', { exact: false }).first().waitFor()
     await anywhere.close()
 
