@@ -5,7 +5,7 @@ import type { ModelSubscriptionAgentGrant, PrismaClient } from '@prisma/client'
 import type { ModelTierPlan, RunOrganisationModelPin } from '@nessie/schemas'
 
 import { profileRouteWithinResidency } from '../delegation/profile-residency.js'
-import { admitRunOrganisationModel, organisationModelTeamId } from './organisation-model.js'
+import { admitRunOrganisationModel, keepPinnedOrganisationLane, organisationModelTeamId } from './organisation-model.js'
 import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import { applyPrivateBuiltInModelChoice } from './private-builtin-choice.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
@@ -97,6 +97,24 @@ test('a pinned run reuses its pin even after the plan and the residency change',
   assert.deepEqual(await admitRunOrganisationModel(prisma, context, DEPLOYMENT), { kind: 'admitted' })
   assert.deepEqual([context.agent.model, context.agent.effort], ['gpt-medium', 'high'])
   assert.equal(writes.length, 0)
+})
+
+test('a pinned run stays on its pin after its agent moved to a person's own model', async () => {
+  const pin: RunOrganisationModelPin = {
+    version: 1, tierRequested: 'high', tierUsed: 'medium', residency: 'global', deploymentDefault: false,
+    provider: 'openai', model: 'gpt-medium', effort: 'high',
+  }
+  const { prisma } = fakePrisma({ plan: SAVED_PLAN })
+  const context = contextFor({ provider: 'subscription/glm', model: 'glm-5', modelSubscriptionId: 'subscription-1' },
+    { organisationModelPin: pin })
+  keepPinnedOrganisationLane(context)
+  assert.deepEqual(await admitRunOrganisationModel(prisma, context, DEPLOYMENT), { kind: 'admitted' })
+  assert.deepEqual([context.agent.provider, context.agent.model, context.agent.modelSubscriptionId],
+    ['openai', 'gpt-medium', null])
+  // An unpinned run keeps its person's own model.
+  const fresh = contextFor({ provider: 'subscription/glm', model: 'glm-5', modelSubscriptionId: 'subscription-1' })
+  keepPinnedOrganisationLane(fresh)
+  assert.equal(fresh.agent.provider, 'subscription/glm')
 })
 
 test('two executors racing on one run both answer on the first pin', async () => {

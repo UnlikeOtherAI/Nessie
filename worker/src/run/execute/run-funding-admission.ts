@@ -10,7 +10,7 @@ import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
-import { admitRunOrganisationModel } from './organisation-model.js'
+import { admitRunOrganisationModel, keepPinnedOrganisationLane } from './organisation-model.js'
 import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -23,6 +23,7 @@ export const admitRunFunding = async (
   // the budget gate because the gate's verdict depends on the answer: an
   // organization cost or token cap exists to protect the organization's
   // spend, and must not block a run the organization is not paying for.
+  keepPinnedOrganisationLane(context)
   const localLane = await resolveRunLocalInferenceBinding(deps, context)
   if (localLane.kind === 'unavailable') {
     const localOwnerUserId = runLocalInferenceScope(context).ownerUserId
