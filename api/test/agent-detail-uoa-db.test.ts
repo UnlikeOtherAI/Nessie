@@ -13,6 +13,7 @@ import { createAgentRecord, listAgentsPage, listAgentConversationsForUser,
   loadConversationForUser, startAgentConversation } from '@nessie/team-admin'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
+import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -65,7 +66,7 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', 'confidential-reference'),
   } })
   let organizationRole = 'admin'
-  const admission = createUoaHumanAdmission(prisma, {
+  const uoaReadDeps = {
     settings, assuranceResolver: createUoaAssuranceResolver(prisma, encryption),
     resolveHost: async () => ['93.184.216.34'],
     fetchImpl: async (url: URL) => new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
@@ -76,7 +77,8 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
       org_id: identity.organizationId, org_role: organizationRole, teams: [identity.teamId],
       team_roles: { [identity.teamId]: 'member' },
     } }), { status: 200 }),
-  })
+  }
+  const admission = createUoaHumanAdmission(prisma, uoaReadDeps)
   const source = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: user.id },
     tenant: { organizationId: organization.id, teamId: team.id },
@@ -129,6 +131,28 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   registerAgentIndexRoutes(app, {
     prisma, requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerAgentIndexRoutes>[1])
+  registerAgentDeleteRoutes(app, {
+    prisma, uoaReadDeps, requireActorContext: () => actor, requireUserActor: () => true,
+    realtimeHub: { publishWs: async () => undefined },
+  } as unknown as Parameters<typeof registerAgentDeleteRoutes>[1])
+  const removable = await prisma.agent.create({ data: {
+    name: 'Extra coordinator', organizationId: organization.id, teamId: team.id, ownerUserId: user.id,
+  } })
+  const removableHome = await prisma.knowledgeSpace.create({ data: {
+    organizationId: organization.id, projectId: project.id, teamId: team.id, ownerAgentId: removable.id,
+    name: 'Coordinator documents', visibility: 'private', createdBy: user.id,
+  } })
+  await prisma.knowledgePage.create({ data: {
+    organizationId: organization.id, projectId: project.id, spaceId: removableHome.id,
+    title: 'Research', kind: 'folder', status: 'published', createdBy: user.id,
+  } })
+  const exported = await app.inject({ url: `/api/agents/${removable.id}/deletion-documents` })
+  assert.equal(exported.statusCode, 200, exported.body)
+  assert.deepEqual(exported.json().data, [{ id: removableHome.id, name: removableHome.name, pageCount: 1 }])
+  const remove = (id = removable.id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}?deleteDocuments=true` })
+  const stale = await app.inject({ method: 'DELETE', url: `/api/agents/${removable.id}` })
+  assert.equal(stale.statusCode, 409, 'an older confirmation cannot silently delete document folders')
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).deletedAt, null)
   const detail = await app.inject({ url: `/api/agents/${agent.id}` })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.id, agent.id)
@@ -175,7 +199,11 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(viewerSatisfiesBasis([basis[0]!], memberViewer), false, 'discovery cannot read protected content')
   assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
+  assert.equal((await remove(foreignAgent.id)).statusCode, 404)
+  assert.equal((await remove(systemAgent.id)).statusCode, 403)
   actor = JSON.parse(JSON.stringify(originalActor))
+  assert.equal((await remove()).statusCode, 403, 'copied identity cannot delete an agent')
+  assert.equal((await app.inject({ url: `/api/agents/${removable.id}/deletion-documents` })).statusCode, 403)
   // Serializing an actor cannot recreate its admission receipt. Missing custody
   // is unavailable rather than a refusal, so no read answers from the copy.
   const unavailable = (error: unknown) => error instanceof AgentAccessUnavailableError
@@ -192,8 +220,19 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
+  assert.equal((await remove()).statusCode, 403, 'revoked custody cannot delete an agent')
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).deletedAt, null)
   await refuseSystemConversation(originalActor)
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
+  await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: null } })
+  const deleted = await remove()
+  assert.equal(deleted.statusCode, 204, deleted.body)
+  assert.ok((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).deletedAt)
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).name, 'Retired Agent')
+  assert.ok((await prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: removableHome.id } })).deletedAt)
+  const retired = await app.inject({ url: '/api/agents/retired-identities' })
+  assert.equal(retired.statusCode, 200, retired.body)
+  assert.deepEqual(retired.json().data, [removable.id])
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
 })

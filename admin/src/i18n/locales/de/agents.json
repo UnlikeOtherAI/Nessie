@@ -42,7 +42,7 @@
     "deleteAgent": "Agent löschen",
     "deleteTitle": "Agent löschen?",
     "deleteTitleNamed": "{{name}} löschen?",
-    "deleteBody": "{{name}} stellt den Betrieb ein: Der Agent wird aus allen Kanälen entfernt, in denen er eingesetzt ist. Seine Auslöser werden gelöscht und laufende Durchläufe abgebrochen. Die bisherige Arbeit bleibt im Verlauf erhalten.",
+    "deleteBody": "{{name}} wird aus allen Kanälen entfernt, seine Auslöser werden gelöscht und laufende Ausführungen abgebrochen. Seine Dokumentordner und Dateien werden gelöscht. Bei bisherigen Nachrichten und Verweisen steht „Stillgelegter Agent“.",
     "deleteFailed": "Dieser Agent konnte nicht gelöscht werden.",
     "scope": {
       "ariaLabel": "Agentenbereiche",
@@ -84,7 +84,12 @@
     },
     "conversationFailed": "Eine Unterhaltung mit diesem Agenten konnte nicht geöffnet werden.",
     "conversationFailedTitle": "Keine Unterhaltung geöffnet",
-    "message": "Nachricht"
+    "message": "Nachricht",
+    "downloadZip": "ZIP herunterladen",
+    "preparingZip": "ZIP wird vorbereitet…",
+    "zipStarted": "ZIP-Download gestartet.",
+    "downloadFailed": "Die ZIP-Datei konnte nicht heruntergeladen werden. Der Agent und seine Dokumente wurden nicht gelöscht.",
+    "downloadLimit": "Die ZIP-Datei unterstützt bis zu 500 Einträge und 60 MiB Dateiinhalt. Laden Sie die Dokumente vor dem Löschen in kleineren Gruppen unter Dokumente herunter."
   },
   "detail": {
     "title": "Agent",

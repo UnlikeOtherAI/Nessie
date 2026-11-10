@@ -190,7 +190,7 @@
     "aiModels": "AI modely",
     "connectedAccounts": "Propojené účty",
     "deleteAgent": "Smazat agenta",
-    "deleteBody": "{{name}} přestane fungovat: je odstraněn z každého kanálu, do kterého byl umístěn, jeho plány jsou smazány a jakýkoli běh, který má v letu, je zrušen. Jeho minulá práce zůstává v záznamu.",
+    "deleteBody": "Smažou se i jeho složky s dokumenty.",
     "deleteFailed": "Agenta se nepodařilo smazat.",
     "deleteThisAgent": "Smazat tohoto agenta",
     "deleteTitle": "Smazat agenta {{name}}?",

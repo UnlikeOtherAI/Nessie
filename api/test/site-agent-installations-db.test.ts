@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { updateAgentAvatar, updateAgentRecord } from '@nessie/team-admin'
@@ -90,7 +91,8 @@ dbTest('draft installations own distinct team agents through retry, edits and de
     assert.equal(afterSetupEdit.systemPrompt, edited.instructions,
       'setup edits never overwrite an opted-in agent’s private instructions')
 
-    await deleteSiteAgentInstallation(prisma, firstActor, first.id)
+    const admitted = await createLocalHumanAuthorityFixture(prisma).prepare(firstActor)
+    await deleteSiteAgentInstallation(prisma, admitted, first.id)
     assert.equal(await findSiteAgentInstallation(prisma, firstActor, first.id), null)
     assert.ok((await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })).deletedAt)
     assert.equal((await listSiteAgentInstallations(prisma, firstActor))[0]?.id, second.id)

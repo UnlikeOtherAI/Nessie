@@ -7,6 +7,7 @@ import type { AgentAvatarBackgroundColor } from '@nessie/schemas'
  * upgrades it through the agent identity directory.
  */
 export type AgentIdentity = {
+  retired?: boolean
   avatarAttachmentId?: string | null
   avatarBackgroundColor?: AgentAvatarBackgroundColor
   id: string

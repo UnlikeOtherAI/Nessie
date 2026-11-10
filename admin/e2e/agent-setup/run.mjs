@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
+import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
 import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
@@ -24,7 +25,7 @@ import { personalCreationCases } from './personal-creation.mjs'
  * to-dos switch, which saves as it is pressed (`settings.mjs`); and Default
  * model levels and an organisation's choice of the installation's defaults
  * (`levels.mjs`). Every screen is photographed into
- * `e2e/screenshots/agent-setup/`.
+ * `~/.nessie/testing/agent-setup/` (or `AGENT_SETUP_SCREENSHOTS`).
  *
  * Pure fixture (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): no API, no database. The
  * browser is pinned to en-GB, the catalogue the assertions read.
@@ -49,7 +50,9 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      if (process.argv.includes('--list-only')) {
+      if (process.argv.includes('--delete-only')) {
+        await deletionCases(harness)
+      } else if (process.argv.includes('--list-only')) {
         await listCases(harness)
       } else if (process.argv.includes('--telephone-only')) {
         await telephoneVoice(harness)
