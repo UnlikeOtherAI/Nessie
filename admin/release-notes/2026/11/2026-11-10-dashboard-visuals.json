@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Dashboards that read at a glance, and a Designer that can lay them out",
+  "changes": [
+    "Dashboard cards adapt to their size: a number card always shows its whole number, a chart keeps a readable plot, and captions and the freshness wording give way first.",
+    "Number cards can show a small trend line, the change against an earlier period and an icon. A trend can be drawn as one column per period, and a breakdown of one measure is a ranked list of bars.",
+    "Tables fit their card, right-align numbers, shorten dates in the current year, and can show a value as a coloured chip or as a number beside a bar.",
+    "Charts use one colour-blind-safe palette in every theme, with a legend whenever there are two or more series. A dashboard note is shown as a callout in its tone.",
+    "The twelve-column layout now applies from a 900 px wide dashboard, so a laptop shows the arrangement its author made.",
+    "Dashboard Designer can arrange a dashboard by rows, gets a design check after every change, and knows the full presentation vocabulary, so asking it to tidy a dashboard works."
+  ]
+}
