@@ -112,6 +112,8 @@ export type JudgeResult =
 export type JudgeInput = {
   conversationBefore: Array<{ role: string; content: string }>
   request: string
+  /** The system anchor this variant sent, plus the closing access line when the harness added one. */
+  agentInstructions: string
   workThisTurn: Array<{ tool: string; arguments: unknown; result: string; success: boolean } | { note: string }>
   mustConvey: string[]
   personAskedForReferences: boolean

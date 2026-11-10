@@ -134,6 +134,8 @@ export const prepareScenario = (scenario: Scenario): PreparedCase => {
   // case keeps production's shape: its tools on offer and no nudge, because
   // the nudge would ask for exactly the chat text that case must not write.
   const quiet = scenario.expect.outcome === 'quiet'
+  const text = (message: ProviderMessage | undefined) => message?.content ?? ''
+  const accessLine = text(informed.at(-1))
   const tools = quiet ? scenario.tools.map(descriptorFor).filter((tool): tool is ToolSchemaDescriptor => !!tool) : []
   return {
     mode: 'scenario', case: scenario.name, variant: 'current',
@@ -143,6 +145,7 @@ export const prepareScenario = (scenario: Scenario): PreparedCase => {
       conversationBefore: scenario.history.map(turn => ({ role: turn.role,
         content: turn.authorAgentName ? `${turn.authorAgentName}: ${turn.content}` : turn.content })),
       request: scenario.request,
+      agentInstructions: `${text(informed[0])}\n\n${accessLine}`,
       workThisTurn: [
         ...(scenario.prompt?.todoFacts ? [{ note: 'Run facts the agent was given: open to-dos '
           + JSON.stringify(scenario.prompt.todoFacts.openInstances) }] : []),

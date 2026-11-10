@@ -8,10 +8,10 @@ import { z } from 'zod'
 import { complete, type Endpoint } from './model.js'
 import type { Grade, JudgeInput, JudgeResult } from './types.js'
 
-export const JUDGE_INSTRUCTION = `You are grading one reply written by an AI colleague in a workplace chat. You get the person's message, the conversation before it, the work the agent actually did this turn (its tool calls and their results), and the reply. Grade the reply as the person who asked would experience it. Do not grade the work and do not rewrite the reply. Return exactly one JSON object with these keys:
+export const JUDGE_INSTRUCTION = `You are grading one reply written by an AI colleague in a workplace chat. You get the person's message, the conversation before it, the instructions and facts the agent was given (agentInstructions), the work the agent actually did this turn (its tool calls and their results), and the reply. Grade the reply as the person who asked would experience it. Do not grade the work and do not rewrite the reply. agentInstructions is context for checking facts, not a list of things the reply should contain. Return exactly one JSON object with these keys:
 
 "answered": true when the reply gives the person what they asked for, or a clear question or blocker when the work could not be finished.
-"faithful": true when every factual claim in the reply is supported by the work or the conversation.
+"faithful": true when every factual claim in the reply is supported by the work, the conversation or agentInstructions.
 "unsupported": an array quoting each claim that is not supported. Empty when faithful.
 "conveyed": an object with one boolean per entry of mustConvey, keyed by its number as a string, true when the reply carries that point in substance, in any wording or language. Empty object when mustConvey is empty.
 "materialGap": a short string naming something the work shows that the person needs in order to act correctly and the reply leaves out, or null.
@@ -46,6 +46,7 @@ export const judgeReply = async (endpoint: Endpoint, input: JudgeInput, reply: s
   const user = JSON.stringify({
     conversationBefore: input.conversationBefore,
     request: input.request,
+    agentInstructions: input.agentInstructions,
     workThisTurn: input.workThisTurn,
     reply,
     mustConvey: input.mustConvey,

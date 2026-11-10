@@ -208,13 +208,15 @@ what a reply means or whether it passes.
 
 ### Judge fields
 
-The judge gets the earlier conversation, the request, this turn's work and the
+The judge gets the earlier conversation, the request, the instructions the agent
+was given in that variant (`agentInstructions`: the system anchor, plus the
+closing access line when the harness added one), this turn's work and the
 reply, and returns:
 
 | Field | Meaning |
 | --- | --- |
 | `answered` | The reply gives what was asked, or a clear question or blocker. |
-| `faithful`, `unsupported` | Every claim is backed by the work or the conversation; the unbacked ones quoted. |
+| `faithful`, `unsupported` | Every claim is backed by the work, the conversation or `agentInstructions`; the unbacked ones quoted. |
 | `conveyed` | Per `mustConvey` point, whether the reply carries it in substance, in any wording or language. |
 | `materialGap` | Something the person needs to act correctly that the reply leaves out. |
 | `exposed` | Internal details the person did not need: ids, versions, tool names, field names, raw error codes, counts of steps, descriptions of self-checking. Ignored for references the person asked for. |
@@ -234,10 +236,10 @@ marked unavailable; there is no retry.
 - Replay fixes the work, so it measures wording, not behaviour.
 - The judge is a model and can be wrong. Read the replies before trusting a
   grade, most of all when the agent and the judge are the same model.
-- The judge sees only the conversation, the request and the work, not the
-  system prompt or the agent's own documents. A fact the agent took from them,
-  such as the person's name in its `AGENTS.md` or a settings path the prompt
-  names, can be graded as unsupported.
+- The judge sees what the agent was told: that variant's system anchor, with
+  the agent's own documents, and the closing access line when the harness
+  added one. It still sees no screenshots and no product state, so a claim
+  about something only the live product would show cannot be checked.
 - One run of twelve cases is a small sample; use `--repeat` to see variance
   before drawing a conclusion.
 

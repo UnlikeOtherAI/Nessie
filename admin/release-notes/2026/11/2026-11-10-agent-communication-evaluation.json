@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "title": "Measure how agents describe finished work",
-  "changes": [
-    "Internal work with no visible effect: an opt-in evaluation that asks a model how an agent would reply after scripted or replayed work, counts what the reply exposes, and has a second model grade it.",
-    "Read-only production queries compare input-token cost, tool-catalogue use, completion reviews and reply length before and after a release."
-  ]
-}
