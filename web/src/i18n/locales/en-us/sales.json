@@ -1,0 +1,60 @@
+{
+  "intro": [
+    "Most of a sales day is not selling. It is building the list, writing the first message, remembering to follow up, and finding out what the company does before the call. Nessie’s agents do that part. Your salespeople keep the part that needs a person: the conversation with someone who is ready.",
+    "That is why this is not only a saving. A team that no longer does its own legwork talks to more warm leads in a day than it used to in a week, and a warm lead that is followed up on time converts. Keep your sales team; give it agents; watch the number of conversations go up."
+  ],
+  "legwork": {
+    "title": "The legwork, done by agents",
+    "items": [
+      "<strong>Lead lists built from research.</strong> Name a market — every craft beer pub in the country, every architecture studio in a region — and the agents read directories, websites and social pages and build the list in the CRM with what each prospect already buys.",
+      "<strong>First contact the way you choose.</strong> A text first, an email, a call from the agent’s own number. The strategy is agreed with your salespeople in <code>#sales</code>, and each batch goes out when a person approves it.",
+      "<strong>Follow-ups that never slip.</strong> Every reply is answered and every silence is chased on the day you set. “Can we send you an email with our offer?” becomes the offer, sent when the prospect says yes.",
+      "<strong>Offers that match your stock.</strong> Before an offer goes out the agent reads your stock system, so it never promises a product you no longer have.",
+      "<strong>Warm leads handed to people.</strong> The moment a prospect is interested, the agent hands the conversation to a salesperson with the whole history, and gets out of the way."
+    ]
+  },
+  "research": {
+    "title": "Research and tender watching",
+    "text": "Some work is not sold; it is found. Tell your sales agent to research everything around the UK and it does: it loads every council and administrative area, maps each one’s tender portal, and checks them on the schedule you set, with its own <browsers>browser</browsers>. Ask it to watch the biggest companies too, and it reads their announcements for anything that will need what you do. When a building company or an architecture studio comes in on Monday, the tenders worth bidding for are drafted and waiting, and the person in charge approves the ones to chase.",
+    "demo": {
+      "source": "Portals · 317 councils",
+      "query": "your trade",
+      "found": [
+        "Leeds CC · primary school extension",
+        "Bristol CC · library refurbishment",
+        "Kent CC · 40-home framework"
+      ],
+      "chip": "4 proposals drafted for 08:00"
+    }
+  },
+  "people": {
+    "title": "Your salespeople stay in charge",
+    "text": "Nessie is a communication platform first. The strategy is a conversation between your salespeople and the agents in a channel, not a setting. The agents propose a batch; a person approves it. A reply the agent is unsure about is raised in the thread. When somebody corrects the agent, they can ask it to save the lesson, and later work in the same room can draw on it. The lesson is a note the agent reads, not a retrained model. Nobody is outside the loop, and nobody has to lose their job.",
+    "items": [
+      "Every outreach batch and every offer is approved by a person.",
+      "Every message the agent sent is in the CRM record and in the thread, for anyone on the team to read.",
+      "A prospect who asks for a person gets one, with the full history."
+    ]
+  },
+  "setup": {
+    "title": "Set up your first research agent",
+    "text": "Start with something you already have: a spreadsheet of companies in Docs. A research agent reads it, checks each company on the web, keeps what it found in the CRM and writes a first message to each worth contacting. The messages wait for a person in the Outbox.",
+    "steps": [
+      "Create a shared agent and tell it the job: research, record, prepare, never send.",
+      "Share the folder with your list and your offer with the agent, and let it search the web.",
+      "Let it read and write CRM records, so every fact is kept with its source.",
+      "Add it to the email channel the messages would leave from, with the role that only helps when asked.",
+      "Ask it to do one company. Check the record and the message, correct what is wrong, then ask for more."
+    ],
+    "figure": {
+      "alt": "The Outbox: prepared emails to review, one open with why the agent chose that person, what it found and its evidence.",
+      "caption": "Each message waits in the Outbox with the agent's reasons and evidence. A person sends it, sends it back for a rewrite, or skips it."
+    },
+    "guide": "Every step, with the exact switches and what good research looks like, is in <guide>Set up a sales research agent</guide>."
+  },
+  "see": {
+    "title": "See it in your trade",
+    "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every pub in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch councils and tenders; the <recruiters>recruitment</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
+    "cta": "Request an invitation"
+  }
+}
