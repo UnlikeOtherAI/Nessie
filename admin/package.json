@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:sentry-webhooks": "node e2e/agent-triggers/sentry-run.mjs",
+    "test:sentry-webhooks": "node --test --import tsx test/sentry-webhook-form.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/crm-relationship-choices.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",
     "test:document-agents": "node scripts/run-tests.mjs unit test/document-site-agent.test.ts test/workbook-site-agent.test.ts test/knowledge-page-editor.test.ts",
     "test:e2e:document-agents": "node --max-old-space-size=5120 e2e/document-agents/run.mjs",

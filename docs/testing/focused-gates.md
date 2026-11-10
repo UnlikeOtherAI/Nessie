@@ -8,6 +8,7 @@ it does not add a production entry point. See [the dialog contract](../standards
 
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
+- Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
@@ -991,3 +992,11 @@ Local inference organisation enrolments: export an exclusive migrated `DATABASE_
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
+
+
+### UI copy
+
+Run `node scripts/report-raw-ui-strings.mjs --check` and
+`node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
+The CLI regression checks rejected raw copy and accepted translation keys through
+the real entry point, including Windows paths. Both checks are part of root lint.
