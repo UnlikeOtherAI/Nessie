@@ -74,6 +74,9 @@ board, author and tool grants before each call. It exposes only the granted apps
 with shared credentials in that project; personal OAuth, computers, delegation,
 conversation history and memory are outside this unattended investigation. Existing
 source-sharing checks still reject private findings at the ticket write.
+Setup and per-tool revalidation share the worker-owned human-authority admission,
+including its configured UOA assurance resolver. An authority outage preserves
+the run and checkpoint for retry; it never grants access or creates another Bug.
 
 The worker rechecks the original author's membership, channel access and project
 editing entitlement before changing a ticket. UOA remains the identity authority.
@@ -97,7 +100,8 @@ cover signed raw intake, bearer/manual bypass refusal, replay headers, bounded
 payloads, routing, concurrent creation, preserved edits, regression dedupe,
 revocation and recovery through the persisted retry, receipt-derived ticket-tool
 admission, real shared-evidence ticket writes, private-source refusal, exact-ticket
-confinement, live grant revocation and continuation recovery. Reauthorization is checked
+confinement, live grant revocation, configured authority at the full pre-dispatch
+boundary, authority outage recovery and continuation recovery. Reauthorization is checked
 both directly and inside an existing app-recovery transaction, including rollback
 of the trigger state and retained receipts and concurrent one-time catch-up.
 
