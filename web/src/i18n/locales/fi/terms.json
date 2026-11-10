@@ -67,7 +67,7 @@
     "heading": "6. Tietosi ja kenelle ne kuuluvat",
     "ownership": "<strong>Sisältösi pysyy sinun.</strong> Viestit, tiedostot, asiakirjat, tehtävät, agenttien asetukset ja kaikki muu, minkä tallennat Nessieen, kuuluvat sinulle. Emme vaadi omistusta niihin, emmekä myy niitä.",
     "processing": "Käsittelemme niitä palvelun pyörittämiseksi: tallentaaksemme ja toimittaaksemme ne, lähettääksemme ne käyttöönotossasi määritetylle mallin tarjoajalle, kun agentti toimii, indeksoidaksemme ne niin, että agentit ja haku löytävät ne, sekä ylläpitääksemme tarkastuslokia ja kustannuskirjanpitoa, joiden varaan tuote on rakennettu. Se, mitä henkilötiedoille tapahtuu ja kuka muu niitä käsittelee, kerrotaan <privacy>tietosuojaselosteessa</privacy>.",
-    "selfHosted": "Jos ylläpidät Nessietä itse, meillä ei ole mitään siitä. Se on sinun infrastruktuurissasi, emmekä me koskaan näe sitä."
+    "selfHosted": "Kun yritysasiakas ylläpitää Nessie-alustaa itse, emme säilytä mitään näistä tiedoista. Ne ovat organisaatiosi infrastruktuurissa, emmekä koskaan näe niitä. Nessie Computerin asentaminen ei tarkoita alustan omaa ylläpitoa."
   },
   "agents": {
     "heading": "7. Tekoälytyöntekijät ja mistä vastaat",

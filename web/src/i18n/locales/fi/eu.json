@@ -10,8 +10,8 @@
     "gap": "Tätä tarkempaa tietoa — tiettyä toimipaikkaa, kaupunkia tai konesalia — ei tässä tarkoituksella kerrota, koska tieto vanhenisi kenenkään huomaamatta."
   },
   "selfHosting": {
-    "title": "Omassa ympäristössä valinta on sinun",
-    "setting": "<strong>Se, missä itse isännöity instanssi toimii, on käyttöönoton asetus, ei tuotteen asetus.</strong> Yhden koneen vaihtoehto on Docker Compose -pino, jonka sijoitat valitsemallesi koneelle. Hallinnoidun pilven Terraform-puussa alue on syöte, jolla ei ole lainkaan oletusarvoa: mitään siellä ei voi arvata, joten millään ei ole oletusta, ja tietokanta, objektivarastosäiliö (bucket) ja palvelut seuraavat kaikki nimeämääsi aluetta.",
+    "title": "Oma ylläpito yritysasiakkaille",
+    "setting": "Nessie-alustan oma ylläpito on tarkoitettu yritysasiakkaille, jotka ottavat sen käyttöön organisaationsa infrastruktuurissa. Yhdistä oma koneesi Nessieen asentamalla Nessie Computer. <strong>Itse ylläpidetyn asennuksen sijainti on käyttöönoton asetus, ei tuotteen asetus.</strong> Yhden koneen vaihtoehto on Docker Compose -kokonaisuus, jonka sijoitat valitsemallesi koneelle. Hallitun pilven Terraform-määrityksissä alue annetaan syötteenä ilman oletusarvoa: sitä ei voi arvata, joten oletusta ei ole, ja tietokanta, oliotallennuksen säilö ja palvelut käyttävät määrittämääsi aluetta.",
     "structure": "Saman kysymyksen kannalta on kaksi rakenteellista seikkaa. Jono ja reaaliaikainen siirtokerros ovat molemmat PostgreSQL:ää — polulla ei ole Redisiä eikä viestinvälittäjää, joten kolmatta järjestelmää ei tarvitse sijoittaa mihinkään. Lisäksi objektivarasto on S3-yhteensopiva eikä sidottu yhteen toimittajaan; esimerkkiasennuksessa MinIO pyörii kontissa yksityisessä verkossa, jolla ei ole omaa sisääntuloa. Jonkin paikan tarvitsevat osat ovat tietokanta, objektivarasto ja kaksi Node-palvelua, ja ne kaikki sijaitsevat siellä, minne ne asetat. Pystytys on kuvattu <installation>asennussivulla</installation>."
   },
   "holds": {
