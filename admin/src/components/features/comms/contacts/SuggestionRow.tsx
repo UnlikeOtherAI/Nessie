@@ -173,7 +173,7 @@ export const SuggestionRow = ({
       role="group"
     >
       <div className="grid gap-2.5 @min-[720px]:flex @min-[720px]:items-center @min-[720px]:gap-4">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 @min-[480px]:gap-5 @min-[720px]:flex-1">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 @min-[480px]:gap-8 @min-[720px]:flex-1">
           <ContactSide contact={left} mirrored />
           <Icon className="shrink-0 text-[color:var(--tx3)]" name="arrowLeftRight" size="sm" />
           <div className="min-w-0">
