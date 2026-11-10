@@ -58,7 +58,7 @@ Run `pnpm exec turbo run test:dashboard-links --filter=@nessie/schemas --filter=
 with `DATABASE_URL` exported. These are pure schema and URL-boundary tests;
 they do not use Postgres. Run `pnpm --filter @nessie/admin test:e2e:dashboard-links`
 locally and headless with `NESSIE_TABLE_EVIDENCE_DIR` set outside the checkout.
-The real dashboard at 1280 and 390 px checks inline and expanded links,
+The real dashboard at 1280 and 390 px checks inline and expanded links, 44 px phone targets,
 keyboard focus, unsafe and missing destinations, opening the correct source,
 no referrer/opener and preservation of the dashboard. Sentry is a controlled
 page in this fixture; production Sentry delivery is separate proof.
