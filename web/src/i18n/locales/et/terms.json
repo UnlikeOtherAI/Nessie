@@ -67,7 +67,7 @@
     "heading": "6. Teie andmed ja kellele need kuuluvad",
     "ownership": "<strong>Teie sisu jääb teie omaks.</strong> Sõnumid, failid, dokumendid, ülesanded, agentide seadistused ja kõik muu, mida te Nessie’sse sisestate, kuulub teile. Me ei nõua selle omandiõigust ega müü seda.",
     "processing": "Me töötleme seda teenuse toimimiseks: selle salvestamiseks ja kohale toimetamiseks, mudeli pakkujale saatmiseks, millega teie keskkond on seadistatud, kui agent töötab, indekseerimiseks, et agendid ja otsing seda leiaksid, ning auditijälje ja kulureegistri pidamiseks, mille ümber toode on üles ehitatud. Mis juhtub isikuandmetega ja kes veel nendega kokku puutub, on kirjas <privacy>privaatsuspoliitikas</privacy>.",
-    "selfHosted": "Kui te majutate ise, ei hoia me sellest midagi. See asub teie taristul ja me ei näe seda kunagi."
+    "selfHosted": "Ettevõtted, kes majutavad Nessie platvormi ise, hoiavad kõiki andmeid oma taristus; meie neid ei näe. Nessie Computeri paigaldamine ei tähenda platvormi isemajutamist."
   },
   "agents": {
     "heading": "7. AI-töötajad ja teie vastutus",
