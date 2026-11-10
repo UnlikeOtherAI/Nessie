@@ -2,7 +2,8 @@
  * Builds a scenario's model input with production's own code: the system
  * anchor and conversation from `buildModelPrompt`, the turn's scripted tool
  * exchanges closed by the loop's `appendClosedToolExchange` (truncation and
- * the `[Retained evidence: …]` footer included), then `withProductAwareness`.
+ * the `[Retained evidence: …]` footer included, and no tool-call id footer,
+ * which only a delegated worker's results carry), then `withProductAwareness`.
  * Any change to those prompts is exercised here without touching a scenario.
  */
 import { createHash } from 'node:crypto'
@@ -106,7 +107,8 @@ const appendWork = (messages: ProviderMessage[], scenario: Scenario): void => {
         ...(success ? { toolCallRecordId: inventedId(`${call.seed}:record`) } : {}),
       }
     })
-    appendClosedToolExchange(messages, results)
+    // Scenarios are ordinary runs, never delegated workers.
+    appendClosedToolExchange(messages, results, { toolCallReceipts: false })
   })
 }
 

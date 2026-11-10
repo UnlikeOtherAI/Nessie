@@ -86,8 +86,9 @@ The input is built by production code, so a prompt change is exercised without
 editing a case:
 
 1. `buildModelPrompt` builds the system anchor and the conversation.
-2. The scripted calls are closed by the loop's `appendClosedToolExchange`,
-   which adds the `[Retained evidence: …]` and persisted tool-call footers.
+2. The scripted calls are closed by the loop's `appendClosedToolExchange` as an
+   ordinary run's are: each result gets its `[Retained evidence: …]` footer and
+   no tool-call id footer, which only delegated workers' results carry.
 3. `withProductAwareness` adds the product glossary and the access line.
 4. One closing system message asks for the reply:
    `Write your reply to the person now, from the work above. Do not call tools.`
