@@ -10,8 +10,6 @@ import { TabBar } from '../../../../primitives/TabBar'
 import type { PageHeaderAction } from '../../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../../shared/HelpRail'
-import { useSiteAgentRail } from '../../../../../providers/site-agent-context'
-import { useLocation } from 'react-router-dom'
 import { useTabParam } from '../../../../../navigation/useTabParam'
 import { BlockList } from './BlockList'
 import { ROOT_ZONE, zoneHolds } from './BuilderActionBar'
@@ -67,9 +65,8 @@ export const BuilderLayout = ({
   const [chosenWidth, setWidth] = useState<Width>('desktop')
   const width: Width = viewport.atLeast.md ? chosenWidth : 'phone'
   const help = useHelpRail('newsletter-builder', initialDesignerOpen, viewport.atLeast['2xl'])
-  const sharedRail = useSiteAgentRail(useLocation().pathname)
   const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
-  const panels = wide && (!(help.open || sharedRail.open) || viewport.atLeast['2xl'])
+  const panels = wide && (!help.open || viewport.atLeast['2xl'])
 
   // Beside the panels the area can be narrower than the email; it is then shown smaller
   // rather than cut off, since a cropped email cannot be laid out.
