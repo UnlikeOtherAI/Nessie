@@ -50,11 +50,24 @@ try {
     page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(300_000)
     page.on('pageerror', (error) => problems.push(`${width}: ${error.message}`))
+    const consoleErrors = []
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
 
     const open = async (at, extra = '') => {
       const query = `navigation=1&page=1&levels=three&at=${encodeURIComponent(at)}${extra ? `&${extra}` : ''}`
       await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`)
-      await page.locator('[data-testid^="agent-tab-"]').first().waitFor()
+      try {
+        // A cold Vite transforms the fixture's whole module graph on first load.
+        await page.locator('[data-testid^="agent-tab-"]').first().waitFor({ timeout: 300_000 })
+      } catch (error) {
+        await page.screenshot({ path: resolve(evidence, `failure-${width}.png`) })
+        console.error('The agent page did not render', {
+          at, console: consoleErrors.slice(-8), problems,
+          text: (await page.evaluate(() => document.body.innerText)).slice(0, 600),
+          unanswered: await page.evaluate(() => window.__agentSetupFixture?.unanswered ?? []),
+        })
+        throw error
+      }
       const closeDesigner = page.getByRole('button', { exact: true, name: 'Close Agent Designer' })
       if (await closeDesigner.isVisible().catch(() => false)) await closeDesigner.click()
     }
