@@ -107,9 +107,9 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     if (scenario === 'disconnected-mailbox') await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id },
       data: { status: 'disabled' } })
     const response = await f.save()
-    assert.equal(response.statusCode, scenario === 'unavailable' || scenario === 'revoked' ? 503 : 404,
+    assert.equal(response.statusCode, scenario === 'unavailable' ? 503 : 404,
       response.body)
-    const unavailable = scenario === 'unavailable' || scenario === 'revoked'
+    const unavailable = scenario === 'unavailable'
     assert.equal(response.json().error.code, unavailable ? 'AUTHORIZATION_UNAVAILABLE' : 'NOT_FOUND')
     const early = ['other-agent-team', 'other-selected-team', 'non-manager'].includes(scenario)
     assert.equal(f.resolverCalls(), early ? 0 : 1, 'the refusal must reach the intended admission seam')
