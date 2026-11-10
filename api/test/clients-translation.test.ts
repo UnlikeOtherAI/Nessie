@@ -6,7 +6,9 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createModelClient } from '@nessie/runtime'
 
 import { routeCommsRespondersByLanguage } from '../src/services/comms/language-routing.js'
-import { translateCommsMessage } from '../src/services/comms/translation.js'
+import {
+  CommsTranslationError, resolveTranslationModel, sendableTranslationPolicy, translateCommsMessage,
+} from '../src/services/comms/translation.js'
 import { CommsReplyFailure, rememberTranslationSource } from '../src/services/comms/reply.js'
 
 const prismaFor = (input: {
@@ -22,8 +24,8 @@ const prismaFor = (input: {
   },
   commsTranslationPolicy: {
     findUnique: async () => input.translationEnabled
-      ? { enabled: true, provider: 'openai', model: 'gpt-6-luna' }
-      : { enabled: false, provider: null, model: null },
+      ? { enabled: true, modelTier: 'low' }
+      : { enabled: false, modelTier: null },
   },
   user: {
     findMany: async () => Object.entries(input.preferences).map(([id, preferences]) => ({ id, preferences })),
@@ -64,9 +66,12 @@ test('a second exact message translation is served from the durable cache', asyn
   let calls = 0
   let cached: Record<string, unknown> | null = null
   const prisma = {
-    commsTranslationPolicy: { findUnique: async () => ({
-      enabled: true, provider: 'openai', model: 'gpt-6-luna', revision: 3,
-    }) },
+    commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 3 }) },
+    // No saved plan and no residency: the built-in plan's Anywhere has no
+    // ladder, so the translation tier runs on the deployment's model.
+    team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
+    installationSetting: { findUnique: async () => null },
+    scopedSetting: { findMany: async () => [] },
     commsMessage: { findFirst: async () => ({ id: 'message-1', body: 'Xin chào' }) },
     commsMessageTranslation: {
       findUnique: async () => cached,
@@ -110,6 +115,24 @@ test('a second exact message translation is served from the durable cache', asyn
   assert.equal(second.body, 'Hello')
   assert.equal(first.sourceLanguage, 'und')
   assert.equal(second.sourceLanguage, 'und')
+  assert.deepEqual([first.provider, first.model], ['openai', 'default'])
+})
+
+test('a team whose residency has no model is refused translation, never re-routed', async () => {
+  const prisma = {
+    commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 1 }) },
+    team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
+    // A saved plan with no European ladder, and a team narrowed to the EU.
+    installationSetting: { findUnique: async () => ({ value: {
+      creditsPerUsd: null, referenceCredits: 1000, ladders: { eu: [], eu_us: [], global: [] },
+    } }) },
+    scopedSetting: { findMany: async () => [{ locked: false, scope: 'organization', teamId: null, value: 'eu' }] },
+  } as unknown as PrismaClient
+  const config = { baseUrl: 'https://example.test/v1', provider: 'openai' as const, modelName: 'default',
+    apiKey: 'test', maxTokens: 2_048, temperature: 0.2, backends: [] }
+  assert.equal(await resolveTranslationModel(prisma, { config, teamId: 'team-1' }), 'unavailable')
+  await assert.rejects(sendableTranslationPolicy(prisma, 'team-1', config),
+    (error: unknown) => error instanceof CommsTranslationError && error.code === 'TRANSLATION_MODEL_UNAVAILABLE')
 })
 
 test('a reviewed translated reply retains the operator-language source beside the sent body', async () => {

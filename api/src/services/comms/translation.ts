@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
+import { resolveOrganisationModel } from '@nessie/team-admin'
 import {
   ClientLanguageTagSchema,
+  reasoningEffortForAgentEffort,
+  type AgentEffort,
   type AuthorizedActionContext,
   type CommsConversationTranslationState,
   type CommsTranslationResult,
@@ -41,16 +44,59 @@ export class CommsTranslationError extends Error {
   }
 }
 
-export const sendableTranslationPolicy = async (prisma: PrismaClient, teamId: string) => {
-  const policy = await prisma.commsTranslationPolicy.findUnique({ where: { teamId } })
-  if (!policy?.enabled || !policy.provider || !policy.model) {
+/** What a team's translations run on now: its translation tier under its residency. */
+export type TranslationModel = { effort: AgentEffort; model: string; provider: string; revision: number }
+
+/**
+ * A team's translation model: the tier its policy names, resolved through the
+ * installation's plan under the team's residency, like every organisation-paid
+ * call. `disabled` when the team has translation off; `unavailable` when its
+ * residency has no model, which never falls back to another host. An assigned
+ * tier runs at its effort; the deployment's model with no reasoning, as
+ * translation always has.
+ */
+export const resolveTranslationModel = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { config: ModelConfig; teamId: string },
+): Promise<TranslationModel | 'disabled' | 'unavailable'> => {
+  const [policy, team] = await Promise.all([
+    prisma.commsTranslationPolicy.findUnique({ where: { teamId: input.teamId } }),
+    prisma.team.findUnique({ where: { id: input.teamId }, select: { project: { select: { organizationId: true } } } }),
+  ])
+  if (!policy?.enabled || !policy.modelTier || !team) return 'disabled'
+  const resolution = await resolveOrganisationModel(prisma, {
+    config: input.config, organizationId: team.project.organizationId, teamId: input.teamId, tier: policy.modelTier,
+  })
+  if (resolution.kind === 'unavailable') return 'unavailable'
+  return {
+    effort: resolution.kind === 'assigned' ? resolution.effort : 'none',
+    model: resolution.model,
+    provider: resolution.provider,
+    revision: policy.revision,
+  }
+}
+
+export const sendableTranslationPolicy = async (
+  prisma: PrismaClient,
+  teamId: string,
+  config: ModelConfig,
+): Promise<TranslationModel> => {
+  const model = await resolveTranslationModel(prisma, { config, teamId })
+  if (model === 'disabled') {
     throw new CommsTranslationError(
       409,
       'TRANSLATION_DISABLED',
       'AI translation is not enabled for this team.',
     )
   }
-  return policy as typeof policy & { provider: string; model: string }
+  if (model === 'unavailable') {
+    throw new CommsTranslationError(
+      409,
+      'TRANSLATION_MODEL_UNAVAILABLE',
+      'No AI model is set up for where this team’s models may run.',
+    )
+  }
+  return model
 }
 
 export const conversationTranslationState = async (
@@ -77,7 +123,7 @@ export const conversationTranslationState = async (
       ?? preferences?.language
       ?? 'en',
   ).data ?? null
-  const available = Boolean(policy?.enabled && policy.provider && policy.model)
+  const available = Boolean(policy?.enabled && policy.modelTier)
   const inherited = preferences?.clientsTranslationMode ?? 'on_request'
   return {
     mode,
@@ -91,6 +137,8 @@ export const conversationTranslationState = async (
 type TranslateTextInput = {
   attribution: LedgerAttribution
   config: ModelConfig
+  /** The translation tier's effort (`resolveTranslationModel`). */
+  effort: AgentEffort
   ledgerIdentity: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
   model: string
@@ -131,7 +179,7 @@ export const translateCommsText = async (input: TranslateTextInput) => {
     ], {
       maxTokens: 8_000,
       model: input.model,
-      reasoningEffort: 'none',
+      reasoningEffort: reasoningEffortForAgentEffort(input.effort),
       temperature: 0,
       usage: {
         ...input.attribution,
@@ -162,7 +210,7 @@ export const translateCommsText = async (input: TranslateTextInput) => {
 
 export const translateCommsMessage = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'attribution' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'attribution' | 'effort' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
     actor: AuthorizedActionContext
     messageId: string
     conversationId: string
@@ -170,7 +218,7 @@ export const translateCommsMessage = async (
   },
 ): Promise<CommsTranslationResult> => {
   const [policy, message] = await Promise.all([
-    sendableTranslationPolicy(prisma, input.teamId),
+    sendableTranslationPolicy(prisma, input.teamId, input.config),
     prisma.commsMessage.findFirst({
       where: { id: input.messageId, conversationId: input.conversationId },
       select: { id: true, body: true },
@@ -206,6 +254,7 @@ export const translateCommsMessage = async (
     attribution: attributionFromActorContext(input.actor, { systemComponent: 'clients-translation' }),
     prisma,
     sourceText: message.body,
+    effort: policy.effort,
     model: policy.model,
     provider: policy.provider,
   })
@@ -230,18 +279,19 @@ export const translateCommsMessage = async (
 
 export const translateCommsReply = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'attribution' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'attribution' | 'effort' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
     actor: AuthorizedActionContext
     body: string
     teamId: string
   },
 ): Promise<CommsTranslationResult> => {
-  const policy = await sendableTranslationPolicy(prisma, input.teamId)
+  const policy = await sendableTranslationPolicy(prisma, input.teamId, input.config)
   const translated = await translateCommsText({
     ...input,
     attribution: attributionFromActorContext(input.actor, { systemComponent: 'clients-translation' }),
     prisma,
     sourceText: input.body,
+    effort: policy.effort,
     model: policy.model,
     provider: policy.provider,
   })
