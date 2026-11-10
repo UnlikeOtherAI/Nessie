@@ -67,7 +67,7 @@
     "heading": "6. Jūsų duomenys ir kam jie priklauso",
     "ownership": "<strong>Jūsų turinys lieka jūsų.</strong> Žinutės, failai, dokumentai, užduotys, agentų konfigūracija ir viskas, ką įkeliate į Nessie, priklauso jums. Mes nepretenduojame į jų nuosavybę ir jų neparduodame.",
     "processing": "Juos tvarkome tam, kad paslauga veiktų: kad juos saugotume ir pateiktume, perduotume jūsų diegimui sukonfigūruotam modelio teikėjui, kai veikia agentas, indeksuotume, kad agentai ir paieška juos rastų, ir vestume audito pėdsaką bei sąnaudų žurnalą, kuriais grindžiamas produktas. Kas vyksta su asmens duomenimis ir kas dar su jais susiduria, aprašyta <privacy>privatumo politikoje</privacy>.",
-    "selfHosted": "Jei diegiate patys, mes jų neturime. Jie yra jūsų infrastruktūroje, ir mes jų niekada nematome."
+    "selfHosted": "Įmonių klientams savarankiškai talpinant Nessie platformą, mes šių duomenų neturime. Jie yra jūsų organizacijos infrastruktūroje ir mes jų niekada nematome. Įdiegus Nessie Computer, platforma savarankiškai netalpinama."
   },
   "agents": {
     "heading": "7. DI darbuotojai ir už ką atsakote jūs",
