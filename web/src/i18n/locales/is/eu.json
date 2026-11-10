@@ -10,8 +10,8 @@
     "gap": "Nákvæmari upplýsingar en þetta — tiltekin starfsstöð, borg eða gagnaver — eru vísvitandi ekki gefnar hér, því að þær myndu úreldast án þess að nokkur tæki eftir."
   },
   "selfHosting": {
-    "title": "Með eigin hýsingu ræður þú valinu",
-    "setting": "<strong>Hvar sjálfhýst uppsetning keyrir er stilling í uppsetningunni, ekki stilling í vörunni.</strong> Einföldust er uppsetning á einni vél: Docker Compose-stafli sem þú setur upp á vél að eigin vali. Í Terraform-trénu fyrir stýrða skýjaþjónustu er svæðið inntak án nokkurs sjálfgefins gildis: ekkert þar er hægt að giska á, svo ekkert þar hefur sjálfgefið gildi, og gagnagrunnurinn, hlutageymslan og þjónusturnar fylgja allar því svæði sem þú nefnir.",
+    "title": "Sjálfhýsing fyrir fyrirtækjaviðskiptavini",
+    "setting": "Sjálfhýsing Nessie-vettvangsins er fyrir fyrirtækjaviðskiptavini sem setja hann upp á innviðum síns fyrirtækis. Til að tengja þína eigin vél við Nessie skaltu setja upp Nessie Computer. <strong>Hvar sjálfhýst uppsetning keyrir er stilling í uppsetningunni, ekki stilling í vörunni.</strong> Einfaldasta leiðin fyrir eina vél er Docker Compose-stafli sem þú setur upp á vél að eigin vali. Í Terraform-trénu fyrir stýrða skýjaþjónustu er svæðið inntak án sjálfgefins gildis: ekkert þar er hægt að giska á, svo það hefur ekkert sjálfgefið gildi; gagnagrunnurinn, hlutageymslan og þjónusturnar fylgja öll svæðinu sem þú tilgreinir.",
     "structure": "Tvö atriði í uppbyggingunni skipta máli fyrir sömu spurningu. Biðröðin og rauntímaflutningurinn eru bæði PostgreSQL — það er enginn Redis og enginn skilaboðamiðlari á leiðinni, svo það er ekkert þriðja kerfi sem þarf að finna stað. Og hlutageymslan er S3-samhæf frekar en bundin einum söluaðila; viðmiðunaruppsetningin keyrir MinIO í gámi á einkaneti án eigin aðgangs utan frá. Það sem þarf að hafa einhvers staðar er gagnagrunnurinn, hlutageymslan og þjónusturnar tvær í Node, og þetta allt er þar sem þú setur það. Hvernig þetta er sett upp er útskýrt á <installation>uppsetningarsíðunni</installation>."
   },
   "holds": {
