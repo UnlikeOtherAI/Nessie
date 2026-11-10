@@ -199,7 +199,7 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   // The organisation's half is the team's tiers, whatever this environment's
   // plan offers; it never lists a model to name directly.
   assert.match(homeGuide, /Levels of the organisation's models offered to this team|No level is offered to this team/)
-  assert.match(homeGuide, /modelTier — a level of the organisation's models/)
+  assert.doesNotMatch(homeGuide, /lists no selectable models|Models available here/)
 
   const withoutDiscovery = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
