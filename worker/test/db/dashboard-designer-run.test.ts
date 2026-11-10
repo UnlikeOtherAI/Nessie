@@ -131,6 +131,11 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       where: { runId: edited.runId, toolName: 'dashboard_ticket_data' },
     })
     assert(dataCall.outputPreview?.includes(delivered.id), 'real ticket rows must reach the designer tool response')
+    const deltaCall = await prisma.toolCall.findFirstOrThrow({
+      where: { runId: edited.runId, toolName: 'dashboard_delta_apply' },
+    })
+    assert.match(deltaCall.outputPreview ?? '', /The change is visible live\.\nDesign check: no findings\.$/,
+      'a dashboard change must end with its design check in the run the model reads')
     const delta = await prisma.dashboardDelta.findFirstOrThrow({ where: { dashboardId: dashboard.id } })
     assert.equal(delta.runId, edited.runId)
     assert.equal(delta.revision, dashboard.revision + 1)

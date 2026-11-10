@@ -492,7 +492,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Dashboard Designer's shared workspaces, table source links, live deltas and schedules** follow
   [dashboard authoring](docs/dashboard-designer.md), [source authority](docs/dashboard-source-authority.md), and linked capability,
-  conversation-lifecycle and browser-evaluation contracts.
+  conversation-lifecycle and browser-evaluation contracts; widgets are drawn per [dashboard widgets](docs/standards/dashboard-widgets.md).
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
