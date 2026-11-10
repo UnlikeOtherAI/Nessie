@@ -132,7 +132,7 @@ export const snapshotConfig = (overrides: Partial<AgentSnapshotConfig> = {}): Ag
   avatarBackgroundColor: null,
   effort: 'medium',
   grants: [],
-  model: { displayName: 'deepseek-v4-flash', model: 'deepseek-v4-flash', provider: 'deepseek', tierLevel: null },
+  model: { displayName: 'deepseek-v4-flash', model: 'deepseek-v4-flash', provider: 'deepseek' },
   todosEnabled: false,
   tools: [],
   voiceName: null,
