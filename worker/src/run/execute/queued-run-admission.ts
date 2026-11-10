@@ -28,5 +28,5 @@ export const revalidateQueuedRunAdmission = async (
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateMailArrivalRun(prisma, { ...context.run,
     agentId: context.agent.id, organizationId: context.channel.organizationId }, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
-  return revalidateInternalEventRunAdmission(prisma, context, payload)
+  return revalidateInternalEventRunAdmission(prisma, context, payload, humanAuthorityAdmission)
 }

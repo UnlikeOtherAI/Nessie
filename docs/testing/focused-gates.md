@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -402,7 +402,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
-- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
+- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md). Recall ranking is pinned by `worker/test/db/thought-recall-ranking.test.ts` in the worker database leg; the request-only `bench:recall` runner measures it at scale ([recall benchmark](memory-recall-benchmark.md)).
 
 - How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
@@ -488,8 +488,9 @@ subject/model/unit/expiry binding, lifecycle credential and exact endpoint audie
 region transport regressions, catalogue authorization regressions and exact
 credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
 with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
-`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
-and phone collapsed/expanded rows, keyboard controls, independent switches,
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers the
+All models tab of Super users › AI models on desktop and phone: collapsed and
+expanded rows, keyboard controls, a Test button that leaves the row closed,
 standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
 Synthetic rates do not verify a live UOA tariff or provider settlement.
 
@@ -977,3 +978,17 @@ Run `node scripts/report-raw-ui-strings.mjs --check` and
 `node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
 The CLI regression checks rejected raw copy and accepted translation keys through
 the real entry point, including Windows paths. Both checks are part of root lint.
+
+### Computer session authorization after a slow command
+
+Run `pnpm exec turbo run test:executor-cancellation --filter=@nessie/worker --concurrency=1`
+with an isolated migrated `DATABASE_URL` exported. This gate includes the
+60-second UOA receipt-expiry regression, original-source renewal, revoked and
+unavailable authority, known refusals before dispatch, unknown commit failures,
+blank optional catalogue/session-list fields and root-usage settlement. It
+requires no native build. Then use the installed computer through a signed-in
+conversation: start a terminal, read its output after a slow launch, start
+Claude and Codex, read their real replies and close only those test sessions.
+The Dev **New session** doorway also requires its Personal Assistant's selected
+model host to be available; that inference dependency is separate from the
+computer's installed coding programs.

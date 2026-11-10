@@ -256,9 +256,6 @@ export const OrganizationPage = lazy(() =>
 export const ModelsPage = lazy(() =>
   import('./pages/admin/ModelsPage').then((m) => ({ default: m.ModelsPage })),
 )
-export const ModelChoicesPage = lazy(() =>
-  import('./pages/admin/ModelChoicesPage').then((m) => ({ default: m.ModelChoicesPage })),
-)
 export const ModelProfilesPage = lazy(() =>
   import('./pages/admin/ModelProfilesPage').then((m) => ({ default: m.ModelProfilesPage })),
 )
@@ -305,8 +302,8 @@ export const TelemetryPage = lazy(() =>
 export const ModelPricingPage = lazy(() =>
   import('./pages/admin/ModelPricingPage').then((m) => ({ default: m.ModelPricingPage })),
 )
-export const ModelLevelsPage = lazy(() =>
-  import('./pages/admin/ModelLevelsPage').then((m) => ({ default: m.ModelLevelsPage })),
+export const SuperModelsPage = lazy(() =>
+  import('./pages/admin/SuperModelsPage').then((m) => ({ default: m.SuperModelsPage })),
 )
 
 // ── Your settings ───────────────────────────────────────────────────────────

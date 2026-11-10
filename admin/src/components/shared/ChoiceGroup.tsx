@@ -52,12 +52,14 @@ type ChoiceGroupProps<T extends string> = {
   variant?: ChoiceVariant
 }
 
-const cardClass = (selected: boolean): string =>
+const cardClass = (selected: boolean, disabled: boolean): string =>
   [
-    'block cursor-pointer rounded-md border p-3 text-left transition-colors',
+    'block rounded-md border p-3 text-left transition-colors',
+    // An option that cannot be chosen reads as unavailable, and says why in its own description.
+    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
     selected
       ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
-      : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
+      : disabled ? 'border-[color:var(--sep)]' : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
   ].join(' ')
 
 export const ChoiceGroup = <T extends string>({
@@ -98,7 +100,7 @@ export const ChoiceGroup = <T extends string>({
             const selected = option.value === value
 
             return (
-              <label className={cardClass(selected)} key={option.value}>
+              <label className={cardClass(selected, option.disabled === true)} key={option.value}>
                 {/*
                   * A real radio, visually hidden. It is what makes the group one
                   * arrow-key stop with one announced value, which every

@@ -107,14 +107,14 @@ export const settle = (page) => page.waitForTimeout(600)
 /** The level card whose radio is checked, by level, or null. */
 export const checkedLevel = (page) => page.evaluate(() => {
   const input = document.querySelector('[data-testid="agent-capability"] input[type="radio"]:checked')
-  return input ? Number(input.value) : null
+  return input ? input.value : null
 })
 
 /** Each card's level and its estimate line, in the order they are drawn. */
 export const levelCards = (page) => page.locator('[data-testid^="agent-capability-level-"]').evaluateAll((cards) =>
   cards.map((card) => ({
     estimate: card.querySelector('[data-testid="agent-capability-estimate"]')?.textContent ?? null,
-    level: Number(card.dataset.testid.replace('agent-capability-level-', '')),
+    level: card.dataset.testid.replace('agent-capability-level-', ''),
     // The pill is the only place a card says it; no level's own words do.
     suggested: card.textContent.includes('Suggested'),
   })))

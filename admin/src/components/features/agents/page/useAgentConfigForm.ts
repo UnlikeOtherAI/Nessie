@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import i18n from '../../../../i18n/i18n'
 import { useAgentAvailability, useAgentModelOptions, useCreateAgent } from '../../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
-import { useOfferedModelProfiles } from '../../../../facades/inference-profiles/hooks'
+import { useModelTierOffers } from '../../../../facades/inference-models/tiers'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
-import type { AgentModelFundingSchema } from '@nessie/schemas'
+import { DEFAULT_AGENT_MODEL_TIER, type AgentModelFundingSchema } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
   findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
 } from '../designer/model-options'
-import { modelFundingOptions } from '../designer/model-funding-options'
+import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
+import { agentModelIdentity, offerForTier, tierOfOption, tierOptions } from '../../model-tiers/tier-options'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { createBlockedReason } from '../designer/save-readiness'
@@ -63,18 +64,20 @@ export const useAgentConfigForm = ({
   const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, agent?.agentKind !== 'personal_assistant')
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
+    // A tier is held as a pair of its own, so the form reads one shape whatever the agent runs on.
+    const identity = modelOnly ? fundingModelIdentity(agent, funding) : agentModelIdentity(agent)
     return {
       effort: agent.effort ?? 'medium',
       contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
       // A built-in's private local choice names its computer and model build.
       localInferenceHostId: (modelOnly ? funding?.current?.localInferenceHostId : undefined) ?? '',
       localManifestDigest: (modelOnly ? funding?.current?.localManifestDigest : undefined) ?? '',
-      model: (modelOnly ? funding?.current?.model ?? funding?.sharedDefault?.model ?? agent.model : agent.model) ?? '',
+      model: identity.model,
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
       modelSubscriptionId: (modelOnly ? funding?.current?.modelSubscriptionId : agent.modelSubscriptionId) ?? '',
       name: agent.name,
-      provider: (modelOnly ? funding?.current?.provider ?? funding?.sharedDefault?.provider ?? agent.provider : agent.provider) ?? '',
+      provider: identity.provider,
       role: agent.role,
       speakingStyle: coreDocuments?.find((document) => document.role === 'working_rules')?.markdown
         ?? agent.speakingStyle ?? '',
@@ -93,13 +96,27 @@ export const useAgentConfigForm = ({
   // Owner-private sources arrive independently: Ledger failure or latency must
   // not block free creation. The ordinary catalogue still offers other keys.
   const privateModelsQuery = useAgentModelOptions(undefined, { enabled: privateCreate, privateCreate: true })
+  // The organisation's models are its tiers: what this team is offered under
+  // its residency, each a model and an effort the instance operator chose. The
+  // agent's own tier stays listed when the operator has since taken it off.
+  const { t: tiersT } = useTranslation('modelTiers')
+  const offersQuery = useModelTierOffers(agent?.id)
+  const offers = offersQuery.data?.tiers
+  const storedTier = agent && !agent.provider ? agent.modelTier ?? null : null
+  const tierChoices = useMemo(
+    () => tierOptions(offers ?? [], tiersT, storedTier),
+    [offers, storedTier, tiersT],
+  )
   const allModelOptions = useMemo(() => {
-    const ordinary = modelOptionsQuery.data ?? []
-    if (!privateCreate) return ordinary
-    const owned = privateModelsQuery.data ?? []
+    // Only a person's own models are named: every organisation-paid model is a tier.
+    const own = (options: readonly AgentModelOption[] | undefined) =>
+      (options ?? []).filter((option) => modelOptionSource(option) !== 'ledger')
+    const ordinary = own(modelOptionsQuery.data)
+    if (!privateCreate) return [...ordinary, ...tierChoices]
+    const owned = own(privateModelsQuery.data)
     const keys = new Set(owned.map(modelOptionKey))
-    return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option)))]
-  }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data])
+    return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option))), ...tierChoices]
+  }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data, tierChoices])
   const modelOptions = useMemo<AgentModelOption[]>(
     () => (modelOnly
       ? modelFundingOptions(allModelOptions ?? [], agent, funding)
@@ -108,25 +125,11 @@ export const useAgentConfigForm = ({
       : privateCreate ? allModelOptions : allModelOptions.filter((option) => !modelOptionUsesExecutor(option))),
     [allModelOptions, isEdit, modelOnly, agent, funding, privateCreate],
   )
-  // The organisation's simple choices, when they are on. They only shape what
-  // is offered and how it is named — availability stays the one authorization
-  // — so a read that failed lists every model rather than blocking the picker.
-  const tiersQuery = useEffectiveModelTiers(agent?.id, !modelOnly)
-  const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
-  // The organisation's purpose profiles, offered by name beside the models.
-  // Like the choices they only name what is already available, so a read
-  // that failed lists the models without them.
-  const modelProfiles = useOfferedModelProfiles(!modelOnly).data ?? null
-  const choosableModels = useMemo(
-    () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
-    [modelOptions, modelProfiles, modelTiers],
-  )
-  // The levels in force whether or not the picker is restricted to them: what
-  // Simple setup offers, as the choices this person may actually make here.
-  const modelLadder = modelOnly ? undefined : tiersQuery.data?.ladder
+  const choosableModels = useMemo(() => choosableModelOptions(modelOptions), [modelOptions])
+  // Simple setup's cards: the offered tiers, as the choices this person may actually make here.
   const capabilityChoices = useMemo(
-    () => capabilityOptions(modelLadder ?? [], modelOptions),
-    [modelLadder, modelOptions],
+    () => (modelOnly ? [] : capabilityOptions(offers ?? [], modelOptions)),
+    [modelOnly, modelOptions, offers],
   )
 
   // The assistant writes into the same state, using only the picker's offer.
@@ -138,17 +141,15 @@ export const useAgentConfigForm = ({
   const [saveError, setSaveError] = useState<string | null>(null)
 
   // A new agent cannot be saved without a model, and the Design Assistant is
-  // never asked to pick one. Lead with the catalogue's first model-service
-  // entry — never the picker's first row, which is the person's own plan: a
-  // default nobody chose must not spend somebody's personal subscription.
-  // Where levels are set, that entry is the lowest level offered, whether or
-  // not the picker is restricted to them: the default is the cheapest thing
-  // the organisation names — and it waits for the levels to arrive, or a new
-  // agent would start on a model they hide.
+  // never asked to pick one. Lead with the organisation's default tier — never
+  // the picker's first row, which is the person's own plan: a default nobody
+  // chose must not spend somebody's personal subscription. Where the default
+  // tier is not offered it is the nearest one that is, which is what a run
+  // would use — and it waits for the tiers to arrive.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const leadingModel = capabilityChoices[0]?.option
-    ?? choosableModels.find((option) => modelOptionSource(option) === 'ledger')
-  const tiersSettled = !tiersQuery.isLoading
+  const defaultOffer = offerForTier(offers ?? [], DEFAULT_AGENT_MODEL_TIER)
+  const leadingModel = choosableModels.find((option) => defaultOffer && tierOfOption(option) === defaultOffer.tier)
+  const tiersSettled = !offersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
     setModelSelection(leadingModel)
@@ -215,8 +216,9 @@ export const useAgentConfigForm = ({
       const modelSelection = localSelection ? {
         executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
           modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest! },
-      } : { model: state.model || undefined, modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
-        provider: state.provider || undefined }
+      } : tierOfOption(selectedModel) ? { modelTier: tierOfOption(selectedModel) ?? undefined }
+        : { model: state.model || undefined, modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
+          provider: state.provider || undefined }
       const created = await createAgent.mutateAsync({
         avatarAttachmentId,
         effort: state.effort,
@@ -254,7 +256,7 @@ export const useAgentConfigForm = ({
     avatarAttachmentId,
     discardDraft,
     blocker,
-    /** Simple setup's level cards: the ladder in force, cut to what may be chosen here. */
+    /** Simple setup's cards: the tiers this team is offered, cut to what may be chosen here. */
     capabilityChoices,
     create,
     /** A person's edits; on an existing agent each saves when it is finished. */
@@ -266,18 +268,14 @@ export const useAgentConfigForm = ({
     modelOptions,
     modelOnly,
     modelOptionsError,
-    /** The simple choices in force, or null when the picker lists every model. */
-    modelTiers,
-    /** The organisation's offered purpose profiles, for the picker's own section. */
-    modelProfiles,
     modelsLoading: modelOptions.length === 0 && (privateCreate
       ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
-    /** Whether any scope has set levels at all, usable here or not. */
-    hasModelLadder: (modelLadder?.length ?? 0) > 0,
-    /** The levels have been read (or the read failed): what to draw is known. */
+    /** This Nessie has no model for where the team's models may run, so no tier can be chosen. */
+    noTierOffered: tiersSettled && offers !== undefined && offers.length === 0,
+    /** The tiers have been read (or the read failed): what to draw is known. */
     modelLadderSettled: tiersSettled,
-    /** The amount of credits the levels' estimates are stated for; null when none is. */
-    referenceCredits: modelOnly ? null : tiersQuery.data?.referenceCredits ?? null,
+    /** The amount of credits the tiers' estimates are stated for; null when none is. */
+    referenceCredits: modelOnly ? null : offersQuery.data?.referenceCredits ?? null,
     onModelSelect,
     /** The stored local model must be chosen again before this agent can answer on it. */
     localNeedsReselect,

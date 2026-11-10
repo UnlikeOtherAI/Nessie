@@ -379,15 +379,14 @@
     "runsThrough": "Běží přes {{provider}}.",
     "connectedAccounts": "Propojené účty",
     "localNoFallback": "Místní modely se nikdy nepřepnou na cloudového poskytovatele.",
-    "modelUnavailableNamed": "Aktuální model ({{model}}) není dostupný — mohl být vyřazen nebo vypnut pro tuto organizaci. Vyberte náhradu.",
-    "modelUnavailable": "Uložený model agenta nebylo možné rozpoznat — vyberte náhradu.",
+    "modelUnavailableNamed": "Aktuální model ({{model}}) není dostupný. Vyberte náhradu.",
+    "modelUnavailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model. Vyberte některý ze svých vlastních modelů, nebo se obraťte na provozovatele této Nessie.",
     "organizationModels": "Modely organizace",
     "linkSubscription": "Propojit osobní předplatné…",
     "modelSources": {
       "computers": "Vaše počítače",
       "subscriptions": "Vaše AI tarify",
-      "ledger": "Modely Ledger",
-      "profiles": "Profily podle účelu"
+      "ledger": "Modely vaší organizace"
     },
     "openAssistant": "Otevřít návrháře agentů",
     "assistant": "Návrhář agentů",

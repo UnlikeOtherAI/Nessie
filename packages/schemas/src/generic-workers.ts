@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { AgentEffortSchema } from './lifecycle.js'
 import { PersonalInferenceRunSnapshotSchema } from './personal-inference-run.js'
+import { OrganisationModelResolutionRecordSchema } from './run-organisation-model.js'
 
 /** Resolved at admission. References are revalidated; credentials never live here. */
 export const WorkerModelSnapshotSchema = z.object({
@@ -9,6 +10,8 @@ export const WorkerModelSnapshotSchema = z.object({
   personalInference: PersonalInferenceRunSnapshotSchema.optional(),
   provider: z.string().min(1), model: z.string().min(1),
   effort: AgentEffortSchema,
+  /** A cloud run on the organisation's models: what its tier resolved to under its team's residency. */
+  organisationModel: OrganisationModelResolutionRecordSchema.optional(),
   temperature: z.number().nullable().default(null),
   contextStrategy: z.enum(['standard', 'agent_managed']).default('standard'),
   contextPolicyRevision: z.string().nullable().default(null),

@@ -888,9 +888,6 @@
     "modeAutomatic": "Translate automatically",
     "teamTranslation": "AI translation for this team",
     "aiTranslation": "AI translation",
-    "model": "Translation model",
-    "chooseModel": "Choose a model",
-    "chooseModelFirst": "Choose a model to turn this on.",
     "loading": "Loading translation settings…",
     "loadFailed": "Translation settings could not be loaded.",
     "noLanguages": "No languages selected",
@@ -915,7 +912,11 @@
     "sentToClientIn": "Sent to customer in {{language}}",
     "unknownLanguage": "Unknown language",
     "translateFailed": "This message could not be translated. Try again.",
-    "sendFailed": "Could not translate the reply. It was not sent."
+    "sendFailed": "Could not translate the reply. It was not sent.",
+    "level": "Translation level",
+    "chooseLevel": "Choose a level",
+    "chooseLevelFirst": "Choose a level to turn this on.",
+    "noLevels": "No model is set up for where this team’s models may run."
   },
   "services": {
     "title": "Services",

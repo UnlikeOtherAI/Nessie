@@ -10,8 +10,14 @@ Use the agent's Schedule tab or Admin → Automations → Schedules and triggers
 Create a Webhook trigger for the agent, then choose Sentry under Webhook source.
 Choose the Nessie project, a native board, its Bug type and one epic per Sentry
 project slug. Destinations must be editable inside the author's selected team.
-Give the agent read access to the official Sentry app in Apps and instructions
-to investigate the existing ticket rather than create another one. Choose its
+Connect Sentry in Apps with a project-shared read-only integration token and give
+the agent access to its reviewed read tools. Personal OAuth results cannot be copied
+into shared tickets. Enable Read Ticket and Update Ticket in the agent’s Access tab.
+For the official remote Sentry MCP server, its documented explicit-token transport
+uses Authorization with the Sentry-Bearer prefix, not an OAuth Bearer token;
+see [Sentry’s authentication guide](https://github.com/getsentry/sentry-mcp#remote-with-an-explicit-sentry-token).
+Keep the trigger in a channel of its destination project. Instruct the agent to read
+the supplied ticket ID and preserve its description when appending findings. Choose its
 model on the agent page; DeepSeek Flash is sufficient for this setup.
 
 In Sentry Settings → Developer Settings → Custom Integrations, create an internal
@@ -50,12 +56,27 @@ assignment and epic, including human edits. A moved ticket is not silently moved
 back to its original board.
 
 One stable analysis delivery per trigger/issue starts the initial investigation.
+Queued Sentry investigations drain one at a time, preserving each hidden issue
+payload, captured author and delivery-to-ticket link while the agent is busy.
 Regressions permit at most one follow-up per issue per UTC day. Repeated error
 events and provider retries start no extra analysis. This is grouping, not a
 fixed total spending cap: many distinct issues can each start an investigation.
 Use the existing agent and team spending controls where a monetary cap is needed.
 The trigger uses the agent's instructions and rejects a separate config prompt,
 so it cannot accidentally omit the issue/ticket payload.
+
+The investigation receives only its explicitly granted native Read Ticket and
+Update Ticket tools. It may read the routed Bug and change its detail, never its
+epic, type, assignment or other tickets. The worker derives this scope from the
+persisted analysis delivery and deterministic issue identity, including after a
+restart or physical continuation, and rechecks the live trigger, channel binding,
+board, author and tool grants before each call. It exposes only the granted apps
+with shared credentials in that project; personal OAuth, computers, delegation,
+conversation history and memory are outside this unattended investigation. Existing
+source-sharing checks still reject private findings at the ticket write.
+Setup and per-tool revalidation share the worker-owned human-authority admission,
+including its configured UOA assurance resolver. An authority outage preserves
+the run and checkpoint for retry; it never grants access or creates another Bug.
 
 The worker rechecks the original author's membership, channel access and project
 editing entitlement before changing a ticket. UOA remains the identity authority.
@@ -77,7 +98,10 @@ ring. Run pnpm exec turbo run test:sentry-webhooks --filter=@nessie/team-admin
 The worker and API legs share a database only when serialized. The focused tests
 cover signed raw intake, bearer/manual bypass refusal, replay headers, bounded
 payloads, routing, concurrent creation, preserved edits, regression dedupe,
-revocation and recovery through the persisted retry. Reauthorization is checked
+revocation and recovery through the persisted retry, receipt-derived ticket-tool
+admission, real shared-evidence ticket writes, private-source refusal, exact-ticket
+confinement, live grant revocation, configured authority at the full pre-dispatch
+boundary, authority outage recovery and continuation recovery. Reauthorization is checked
 both directly and inside an existing app-recovery transaction, including rollback
 of the trigger state and retained receipts and concurrent one-time catch-up.
 

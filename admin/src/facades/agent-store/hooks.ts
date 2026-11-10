@@ -6,12 +6,23 @@ import type {
   AgentListingDetail,
   AgentListingItemsResponse,
   AgentListingItemText,
+  AgentModelTier,
   AgentStoreAudienceFilter,
   AgentStoreCategory,
   AgentStoreListResponse,
   AgentStoreOrigin,
 } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
+
+/**
+ * What the add dialog posts. The agent starts on one of the organisation's
+ * tiers or on one of the installer's own models — never on a model named
+ * directly.
+ */
+export type AgentInstallRequest = Omit<AgentInstallBody, 'model' | 'modelSubscriptionId' | 'provider'> & (
+  | { modelTier: AgentModelTier }
+  | { model: string; modelSubscriptionId: string | null; provider: string }
+)
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from '../agents/keys'
 import { agentStoreKeys } from './keys'
@@ -168,7 +179,7 @@ export const useInstallAgentListing = (slug: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: AgentInstallBody) =>
+    mutationFn: (body: AgentInstallRequest) =>
       apiClient.post<AgentInstallResult>(`/api/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
     onSuccess: async () => {
       // The store's "In this team" marks and the agents list both changed.

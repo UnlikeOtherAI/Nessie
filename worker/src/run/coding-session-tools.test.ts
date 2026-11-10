@@ -37,6 +37,13 @@ test('a terminal starts the command the agent names, in the folder it names, or 
   assert.match(start.description, /command rules/)
 })
 
+test('blank optional session-list fields do not become invalid bridge arguments', () => {
+  assert.deepEqual(codingBridgeArguments('coding_session_list', { search: '', cursor: ' ', provider: '' }, facts), {})
+  assert.deepEqual(codingBridgeArguments('coding_session_list', {
+    search: 'work', cursor: 'next-page', provider: 'codex',
+  }, facts), { search: 'work', cursor: 'next-page', provider: 'codex' })
+})
+
 test('an older machine, whose terminal ran one configured program, gets no terminal tools', () => {
   const older = { agents: ['claude', 'terminal'], rootNames: ['projects'] } as unknown as ExecutorCodingSessionsFacts
   assert.ok(!codingSessionDescriptors(older).some((tool) => tool.toolName.startsWith('terminal_')))

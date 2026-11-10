@@ -2,12 +2,12 @@ import type { ThoughtAudienceType, ThoughtSearchMode } from '@nessie/schemas'
 import type { Queryable } from './query.js'
 import { toVectorLiteral } from './query.js'
 
-// Thought retrieval ranking currently lives in the `match_thoughts_*` PL/pgSQL
-// functions, which perform RRF(k=60)+recency+outcome fusion in SQL. These
-// helpers are the TypeScript invocation layer over those functions. The
-// TypeScript fusion utilities in ./fusion.ts own the shared scoring constants
-// and mirror the SQL math for future content types whose candidates are fused
-// in TS; thoughts intentionally keep the SQL candidate path.
+// Thought retrieval ranking lives in the `match_thoughts_*` SQL functions:
+// reciprocal-rank fusion (k=60) of a semantic and a lexical rank, scaled by
+// bounded recency and outcome priors of at most 5% each. These helpers are the
+// TypeScript invocation layer over those functions. ./fusion.ts fuses other
+// content types in TypeScript and still adds recency to the score; it shares
+// the rank constant with the SQL and not the recency term.
 
 type SearchQuerySpec = {
   params: unknown[]
@@ -133,7 +133,9 @@ export const searchThoughtCandidatesInScopes = async (
     `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
      FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
        $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10) matched
-     JOIN thoughts t ON t.id = matched.id`,
+     JOIN thoughts t ON t.id = matched.id
+     -- The join does not keep the function's order, and recall keeps the first rows it is given.
+     ORDER BY matched.similarity DESC, matched.created_at DESC`,
     [
       toVectorLiteral(input.queryEmbedding),
       input.query,

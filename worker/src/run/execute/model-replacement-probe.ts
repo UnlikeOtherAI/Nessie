@@ -64,7 +64,7 @@ export const completeModelReplacementProbe = async (
   })
   input.onPlan(plan)
   const inference = createRunInference(deps, payload, context, {
-    budgetModelOverride: null, subscription: input.subscription,
+    subscription: input.subscription,
     thinkingRecorder: input.thinkingRecorder, utilityModel: null,
   })
   const spec = AgentCardSpecSchema.parse(card.spec)

@@ -141,6 +141,7 @@ export const revalidateInternalEventRunAdmission = async (
   prisma: PrismaClient,
   context: { agent: { id: string }; run: { threadId: string } },
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!internalEventEntryOfRun(payload.actorContext)) return 'admitted'
   return prisma.$transaction(async (tx) => {
@@ -154,7 +155,7 @@ export const revalidateInternalEventRunAdmission = async (
     if (!wake) return 'admitted'
     if (!wake.live) return 'cancelled'
     const checked = await fireHooksFor(wake.entry.name).recheck(tx, {
-      entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true,
+      entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true, humanAuthorityAdmission,
     })
     if (checked.kind === 'ok') return 'admitted'
     if (checked.kind === 'pause') {

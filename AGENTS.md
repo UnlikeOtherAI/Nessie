@@ -121,7 +121,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
-- Server reporting configuration and symbol uploads follow [error reporting](docs/standards/error-reporting.md); grouped bug tickets follow [Sentry issue triage](docs/standards/sentry-issue-triage.md).
+- Server reporting configuration and symbol uploads follow [error reporting](docs/standards/error-reporting.md); grouped bug tickets, receipt-scoped investigation tools and project-shared evidence follow [Sentry issue triage](docs/standards/sentry-issue-triage.md).
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
 - Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
@@ -705,12 +705,12 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
 - Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
-- **Model availability — the owner decides, and the decision is real.** The
-  Models page lists Ledger's live catalogue left-joined to the organisation's
-  own rows, an absent row means available, and a row it writes is a container
-  that can never redirect a run. A disable is enforced at the picker *and* at
-  the one write-time validator; an agent already pinned keeps working, and every
-  surface says so.
+- **Model levels and where models run.** Super users map six tiers to a
+  model and an effort per residency; an organisation chooses only the
+  residency, which a team may narrow; an agent on the organisation's models
+  stores a tier, never a model. One resolver answers every picker and every
+  run and fails closed, and a person's own model (their plan, their computer)
+  is outside all of it.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
 - Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).

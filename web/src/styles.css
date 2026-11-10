@@ -1463,6 +1463,9 @@ button {
     flex-direction: column;
     gap: 16px;
     z-index: 1;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 20px 24px;
     background: var(--n-deep);
     box-shadow: 0 12px 24px rgba(11, 23, 42, 0.3);
@@ -1792,6 +1795,104 @@ button {
   line-height: 1.45;
 }
 
+/* The Docs menu: categories on the left, the pointed category's pages on the
+   right. The pages column is laid over the panel's right-hand side, so every
+   category's list is in the markup and only the shown one is drawn. */
+.n-nav-panel-wide {
+  display: block;
+  width: 720px;
+  max-width: calc(100vw - 32px);
+}
+
+.n-docs-menu {
+  --docs-menu-categories: 290px;
+  position: relative;
+}
+
+.n-docs-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-docs-menu-overview,
+.n-docs-menu-categories {
+  box-sizing: border-box;
+  width: var(--docs-menu-categories);
+}
+
+.n-docs-menu-categories {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.n-nav .n-docs-menu-category-link strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.n-docs-menu-arrow {
+  width: 9px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.n-docs-menu-category-shown .n-docs-menu-arrow {
+  color: #fff;
+}
+
+.n-docs-menu-expand {
+  display: none;
+}
+
+.n-docs-menu-pages {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(var(--docs-menu-categories) + 8px);
+  inset-inline-end: 0;
+  display: none;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.n-docs-menu-category-shown .n-docs-menu-pages {
+  display: grid;
+}
+
+.n-docs-menu .n-docs-menu-children {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 4px 12px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.n-nav .n-docs-menu-child {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.n-nav .n-docs-menu-child:hover,
+.n-nav .n-docs-menu-child:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
 /* On a phone the nav is already a stacked drawer, so a floating panel would
    cover the items under it. The panel becomes part of the column instead. */
 @media (max-width: 900px) {
@@ -1813,6 +1914,60 @@ button {
 
   .n-nav .n-nav-panel-item span {
     display: none;
+  }
+
+  /* The Docs menu folds each category open in place, from its chevron. */
+  .n-nav-panel-wide {
+    width: auto;
+  }
+
+  .n-docs-menu-overview,
+  .n-docs-menu-categories {
+    width: auto;
+  }
+
+  .n-docs-menu-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .n-docs-menu-category-link {
+    flex: 1;
+  }
+
+  .n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
+    background: none;
+  }
+
+  .n-docs-menu-arrow {
+    display: none;
+  }
+
+  .n-docs-menu-expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.86);
+    cursor: pointer;
+  }
+
+  .n-docs-menu-pages,
+  .n-docs-menu-category-shown .n-docs-menu-pages {
+    position: static;
+    display: none;
+    overflow: visible;
+    margin-inline-start: 12px;
+    padding-inline-start: 8px;
+  }
+
+  .n-docs-menu-category-expanded .n-docs-menu-pages,
+  .n-docs-menu-category-expanded.n-docs-menu-category-shown .n-docs-menu-pages {
+    display: grid;
   }
 }
 
@@ -1845,14 +2000,6 @@ button {
   gap: 10px;
 }
 
-.n-doc-side-title {
-  color: var(--n-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .n-doc-side ul {
   display: grid;
   gap: 2px;
@@ -1878,6 +2025,60 @@ button {
   border-inline-start-color: var(--n-sea);
   color: var(--n-sea);
   font-weight: 600;
+}
+
+/* The sidebar's tree: categories that fold open, their pages, and the pages
+   under a page indented once more. */
+.n-doc-side .n-doc-tree {
+  gap: 6px;
+}
+
+.n-doc-tree-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--n-ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.n-doc-tree-toggle:hover {
+  color: var(--n-sea);
+}
+
+.n-doc-tree-chevron {
+  width: 9px;
+  color: var(--n-muted);
+  transition: transform 0.15s ease;
+}
+
+.n-doc-tree-chevron-open {
+  transform: rotate(90deg);
+}
+
+.n-doc-side ul[hidden] {
+  display: none;
+}
+
+.n-doc-tree-category > ul {
+  margin: 2px 0 8px 4px;
+}
+
+.n-doc-side .n-doc-tree-children {
+  margin: 0;
+}
+
+.n-doc-side-link-child {
+  padding-block: 5px;
+  padding-inline-start: 26px;
+  font-size: 13.5px;
 }
 
 @media (max-width: 900px) {
@@ -4616,10 +4817,6 @@ button {
   text-decoration: none;
 }
 
-.n-doc-side-section + .n-doc-side-section {
-  margin-top: 18px;
-}
-
 /* The docs home's sections: one card per page, from the page registry. */
 .n-prose .n-docs-cards {
   display: grid;
@@ -4635,6 +4832,7 @@ button {
 }
 
 .n-prose a.n-docs-card {
+  box-sizing: border-box;
   display: grid;
   align-content: start;
   gap: 6px;
@@ -4663,6 +4861,18 @@ button {
   color: var(--n-muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* A page that sits under another names its parent above its own title. */
+.n-docs-card .n-docs-card-parent {
+  color: var(--n-sea);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.n-prose .n-docs-category-summary {
+  margin: 4px 0 0;
+  color: var(--n-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

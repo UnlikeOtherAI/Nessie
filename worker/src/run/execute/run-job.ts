@@ -83,6 +83,7 @@ const runJobUnderFence = async (
   }
   context.assertHumanAuthority = assertHumanAuthority
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
+  context.humanAuthorityAdmission = deps.humanAuthorityAdmission
 
   let prompt = payload.promptOverride ?? message.content
   const state = createRunJobState()

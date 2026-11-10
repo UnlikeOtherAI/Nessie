@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { ModelTierOffer } from '@nessie/schemas'
+
 import {
   capabilityOptions,
   hasAnyEstimate,
   selectedCapability,
 } from '../src/components/features/agents/setup/capability-options.js'
-import type { EffectiveModelTier } from '../src/facades/inference-models/model-tiers.js'
+import { tierOptions } from '../src/components/features/model-tiers/tier-options.js'
 import type { AgentModelOption } from '../src/lib/api-client.js'
 
 /**
@@ -16,91 +18,66 @@ import type { AgentModelOption } from '../src/lib/api-client.js'
  * footnote is owed. How an estimate reads is `model-tiers-estimate-copy`'s.
  */
 
-const option = (overrides: Partial<AgentModelOption>): AgentModelOption => ({
-  displayName: 'GPT-5 mini',
-  model: 'gpt-5-mini',
-  provider: 'openai',
-  providerDisplayName: 'OpenAI',
-  source: 'ledger',
-  ...overrides,
+const t = (key: string): string => key
+
+const offer = (
+  tier: ModelTierOffer['tier'], model: string, estimate: ModelTierOffer['estimate'] = null,
+): ModelTierOffer => ({
+  displayName: model, effort: 'medium', estimate, model, provider: 'openai', providerDisplayName: 'OpenAI', tier,
 })
 
-const nano = option({ displayName: 'GPT-5 nano', model: 'gpt-5-nano' })
-const mini = option({})
-const sonnet = option({
-  displayName: 'Claude Sonnet 5',
-  model: 'claude-sonnet-5',
-  provider: 'anthropic',
-  providerDisplayName: 'Anthropic',
-})
-// A person's own plan on the same model name as a level: never that level.
-const planNano = option({
+// The server answers in ladder order: lowest first.
+const offers: ModelTierOffer[] = [
+  offer('low', 'gpt-5-nano', { replies: 2500, tasks: 120 }),
+  offer('medium', 'gpt-5-mini'),
+  offer('high', 'gpt-5-mini', { replies: 150, tasks: 9 }),
+]
+const options = tierOptions(offers, t)
+
+// A person's own plan on a model a level also runs on: never that level.
+const planNano: AgentModelOption = {
   displayName: 'GPT-5 nano (ChatGPT Plus)',
   model: 'gpt-5-nano',
   modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
   provider: 'openai',
+  providerDisplayName: 'ChatGPT',
   source: 'subscription',
-})
-// A model on this person's computer that shares a level's pair.
-const localMini = option({
-  localInferenceHostId: '22222222-2222-4222-8222-222222222222',
-  source: 'local',
-})
+}
 
-const tier = (level: number, model: string, provider: string, estimate: EffectiveModelTier['estimate'] = null) =>
-  ({ estimate, label: null, level, model, provider }) as EffectiveModelTier
-
-// Out of order on purpose: the cards are always cheapest first.
-const ladder: EffectiveModelTier[] = [
-  tier(3, 'claude-sonnet-5', 'anthropic', { replies: 150, tasks: 9 }),
-  tier(1, 'gpt-5-nano', 'openai', { replies: 2500, tasks: 120 }),
-  tier(2, 'gpt-5-mini', 'openai', null),
-]
-
-test('the cards are the ladder\'s levels whose model is offered here, cheapest first', () => {
-  const choices = capabilityOptions(ladder, [sonnet, mini, nano])
-  assert.deepEqual(choices.map((choice) => choice.tier.level), [1, 2, 3])
-  // Choosing a card selects the picker's own option, not a copy of the tier.
-  assert.equal(choices[0]?.option, nano)
-  assert.equal(choices[2]?.option, sonnet)
+test('the cards are the levels the team is offered, lowest first, each selecting its own option', () => {
+  const choices = capabilityOptions(offers, [planNano, ...options])
+  assert.deepEqual(choices.map((choice) => choice.offer.tier), ['low', 'medium', 'high'])
+  // Choosing a card selects the picker's own option for the level.
+  assert.equal(choices[0]?.option, options[0])
+  assert.equal(choices[2]?.option, options[2])
 })
 
-test('a level whose model was switched off or withdrawn is not offered', () => {
-  assert.deepEqual(capabilityOptions(ladder, [sonnet, nano]).map((choice) => choice.tier.level), [1, 3])
-  assert.deepEqual(capabilityOptions(ladder, []), [])
-  assert.deepEqual(capabilityOptions([], [sonnet, mini, nano]), [])
+test('a level the form does not carry, or may not choose, is no card', () => {
+  assert.deepEqual(capabilityOptions(offers, [options[0]!, options[2]!]).map((choice) => choice.offer.tier), ['low', 'high'])
+  assert.deepEqual(capabilityOptions(offers, []), [])
+  assert.deepEqual(capabilityOptions([], options), [])
+  const fixed = options.map((option) => ({ ...option, selectionDisabled: true }))
+  assert.deepEqual(capabilityOptions(offers, fixed), [])
 })
 
-test('a level is never matched to a person\'s plan, a local model or a row they may not choose', () => {
-  assert.deepEqual(capabilityOptions(ladder, [planNano, localMini]), [])
-  const foreign = option({ ...nano, selectionDisabled: true })
-  assert.deepEqual(capabilityOptions(ladder, [foreign]).map((choice) => choice.tier.level), [])
-  // The organisation's own option still wins when both are listed.
-  const choices = capabilityOptions(ladder, [planNano, nano, localMini, mini])
-  assert.deepEqual(choices.map((choice) => [choice.tier.level, choice.option.source]), [[1, 'ledger'], [2, 'ledger']])
+test('a level is never matched to a person\'s plan on the same model', () => {
+  assert.deepEqual(capabilityOptions(offers, [planNano]), [])
 })
 
-test('an option without a source is the organisation\'s own model', () => {
-  const unsourced: AgentModelOption = { ...mini, source: undefined }
-  assert.deepEqual(capabilityOptions(ladder, [unsourced]).map((choice) => choice.tier.level), [2])
-})
-
-test('the form\'s model is the card with its pair, and anything else is no card', () => {
-  const choices = capabilityOptions(ladder, [sonnet, mini, nano])
-  assert.equal(selectedCapability(choices, option({ ...mini }))?.tier.level, 2)
+test('the form\'s selection is the card for its level, and a person\'s own model is no card', () => {
+  const choices = capabilityOptions(offers, options)
+  assert.equal(selectedCapability(choices, options[1]!)?.offer.tier, 'medium')
+  // Two levels on one model are still two cards.
+  assert.equal(selectedCapability(choices, options[2]!)?.offer.tier, 'high')
   assert.equal(selectedCapability(choices, null), null)
-  // A model that is no level: the Custom card's case.
-  assert.equal(selectedCapability(choices, option({ model: 'kimi-k2', provider: 'kimi' })), null)
-  // A plan on a level's model name is still not that level.
-  assert.equal(selectedCapability(choices, planNano), null)
-  assert.equal(selectedCapability(choices, localMini), null)
+  assert.equal(selectedCapability(choices, planNano), null, 'the Custom card\'s case')
 })
 
 test('the footnote is owed only when some card prints an estimate', () => {
-  assert.equal(hasAnyEstimate(capabilityOptions(ladder, [sonnet, mini, nano])), true)
+  assert.equal(hasAnyEstimate(capabilityOptions(offers, options)), true)
   // Only the level without an estimate is offered here.
-  assert.equal(hasAnyEstimate(capabilityOptions(ladder, [mini])), false)
-  const blank = [tier(1, 'gpt-5-nano', 'openai', { replies: null, tasks: null })]
-  assert.equal(hasAnyEstimate(capabilityOptions(blank, [nano])), false)
+  assert.equal(hasAnyEstimate(capabilityOptions(offers, [options[1]!])), false)
+  const blank = [offer('low', 'gpt-5-nano', { replies: null, tasks: null })]
+  assert.equal(hasAnyEstimate(capabilityOptions(blank, tierOptions(blank, t))), false)
   assert.equal(hasAnyEstimate([]), false)
 })

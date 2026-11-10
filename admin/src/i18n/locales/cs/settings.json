@@ -468,8 +468,6 @@
       "description": "Nastavení zděděná tímto týmem nebo upravená pro něj.",
       "title": "Nastavení týmu",
       "modelsGroup": "Modely",
-      "modelsTitle": "Dostupné modely",
-      "modelsValue": "Modely povolené zásadami",
       "localComputersTitle": "Místní počítače",
       "localComputersAllowed": "Povoleno",
       "localComputersDisabled": "Nepovoleno",
@@ -493,7 +491,8 @@
       "ownKeys_other": "{{count}} klíče dostupné pro tento tým",
       "mailboxesConnected": "Připojeno {{count}} schránky",
       "lockedKeys": "{{count}} klíče uzamčené na vyšší úrovni",
-      "ownKeys": "{{count}} klíče dostupné pro tento tým"
+      "ownKeys": "{{count}} klíče dostupné pro tento tým",
+      "residencyTitle": "Kde modely běží"
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",

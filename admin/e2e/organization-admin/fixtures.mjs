@@ -45,10 +45,10 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     }
     if (path === '/api/settings/scoped') return json({ settings: [] })
     if (path === '/api/mailbox-connections') return json({ connections: [] })
-    if (path === '/api/inference/model-tiers/settings') return json({
+    if (path === '/api/inference/residency') return json({
       scope: 'team', teamId: ids.team, own: { value: null, locked: false },
-      resolved: { value: null, setAtScope: null, lockedAtScope: null },
-      choices: [], catalogueError: null,
+      effective: 'global', organisation: { value: 'global', locked: false },
+      ladders: { eu: [], eu_us: [], global: [] }, referenceCredits: null,
     })
     if (path === '/api/secrets') {
       if (method === 'GET') return json(keys)

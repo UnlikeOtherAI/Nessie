@@ -3,6 +3,7 @@ import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../
 import type { ProviderStreamCapture } from './stream-readers.js'
 import { normalizeFinishReason, reasoningTextFromOpenAi, usageFromOpenAi } from './openai-chat-protocol.js'
 import { readOpenAiEvents } from './openai-sse.js'
+import { contentPartsFromOpenAi } from './openai-content-chunks.js'
 import {
   finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError, OpenAiStreamTransportError,
 } from './openai-tool-protocol.js'
@@ -53,9 +54,12 @@ export const collectChatStream = async function* (
       if (finishReason && nextFinish && finishReason !== nextFinish) throw new OpenAiProtocolError('invalid_chunk')
       if (choice.delta !== undefined && !isProtocolObject(choice.delta)) throw new OpenAiProtocolError('invalid_chunk')
       const delta = choice.delta as Record<string, unknown> | undefined
-      const text = optionalText(delta?.content)
+      // A string, or Mistral's list of text and thinking chunks; a thinking
+      // chunk continues across frames as further thinking chunks.
+      const content = contentPartsFromOpenAi(delta?.content)
+      const text = content.text
       const reasoning = reasoningTextFromOpenAi({ reasoning_content: optionalText(delta?.reasoning_content),
-        reasoning: optionalText(delta?.reasoning) })
+        reasoning: optionalText(delta?.reasoning) }) || content.reasoning
       const calls = delta?.tool_calls
       if (calls !== undefined && !Array.isArray(calls)) throw new OpenAiProtocolError('invalid_tool_call')
       if (finishReason && (text || reasoning || Array.isArray(calls) && calls.length)) {
@@ -98,7 +102,9 @@ export const collectChatStream = async function* (
       if (choice.message !== undefined && !isProtocolObject(choice.message)) {
         throw new OpenAiProtocolError('invalid_chunk')
       }
-      if (isProtocolObject(choice.message)) fallbackContent = optionalText(choice.message.content) || fallbackContent
+      if (isProtocolObject(choice.message)) {
+        fallbackContent = contentPartsFromOpenAi(choice.message.content).text || fallbackContent
+      }
       if (nextFinish) finishReason = nextFinish
     }
     const finalized = finalizeOpenAiToolCalls(Array.from(toolCalls.entries())

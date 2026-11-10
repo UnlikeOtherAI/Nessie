@@ -99,7 +99,9 @@ export const runProjectListTool = async (
     organizationId: member.organizationId,
     projectIds: projects.map((project) => project.id),
     selectedTeamId: member.teamId,
-  })
+    viewerUserId: member.userId,
+    uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+  }, { assuranceResolver: context.uoaAssuranceResolver })
 
   recordProjectDirectoryRead(context, member, projects.map((project) => project.id))
 

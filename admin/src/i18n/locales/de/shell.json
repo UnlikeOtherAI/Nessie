@@ -221,7 +221,6 @@
         "toolRegistry": "Tool-Register",
         "accessRules": "Zugriffsregeln",
         "modelPricing": "Modellpreise",
-        "modelLevels": "Standard-Modellstufen",
         "telemetry": "Telemetrie",
         "announcements": "Ankündigungen",
         "systemHealth": "Systemstatus",
@@ -238,7 +237,9 @@
         "skills": "Fähigkeiten",
         "toolFeedback": "Feedback zu Systemwerkzeugen",
         "danger": "Gefahrenbereich",
-        "superUsers": "Superuser"
+        "superUsers": "Superuser",
+        "superModels": "Modelle und Stufen",
+        "modelProfiles": "Modellprofile"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
