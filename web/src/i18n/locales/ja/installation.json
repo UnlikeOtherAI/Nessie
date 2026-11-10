@@ -1,0 +1,124 @@
+{
+  "needs": {
+    "heading": "始める前に必要なもの",
+    "intro": "このガイドは、Nessie プラットフォームを自社のインフラに導入するエンタープライズ顧客向けです。ご自身のマシンでエージェントを動かす場合は、代わりに <computers>Nessie Computer をインストール</computers>してチームに接続してください。エンタープライズ導入には次のサービスが必要です。",
+    "items": [
+      "<strong><code>pgvector</code> を備えた PostgreSQL。</strong> 必須であり、代替できません。マイグレーションで <code>CREATE EXTENSION vector</code> を実行し、<code>vector(1024)</code> 列を作成します。本番環境では <code>pgvector/pgvector:pg17</code> を使用します。",
+      "<strong>Node 22 と pnpm。</strong> <code>infrastructure/docker/</code> 内のすべての Dockerfile は <code>node:22-slim</code> をベースにしており、リポジトリのルート <code>package.json</code> でパッケージマネージャーを固定しています（<code>pnpm@10.22.0</code>）。",
+      "<strong>OpenAI 互換のモデルエンドポイントとその API キー。</strong> エージェントと埋め込みの両方がこれを利用します。下の「推論の設定」を参照してください。",
+      "<strong>S3 互換のオブジェクトストレージ。</strong> ローカル開発環境以外のすべての導入で必要です。<code>local</code> モード以外ではローカルディスクへのアップロードを拒否し、その場合は起動時にエラーとなり、機能を制限した状態では起動しません。詳しくは「1 台のマシンか、マネージドクラウドか」を参照してください。"
+    ],
+    "tooling": "下で説明するコンテナ構成には Docker とリバースプロキシが必要です。インターネットからアクセスできるようにする場合は、ドメインと TLS も必要です。",
+    "sizingGap": "利用人数に応じた最小 CPU、メモリ、ディスク容量はリポジトリ内に記載されていないため、このページにも記載していません。"
+  },
+  "components": {
+    "heading": "各コンポーネントとその連携",
+    "columns": { "component": "コンポーネント", "whatItIs": "役割", "ingress": "外部からの入口" },
+    "yes": "あり",
+    "no": "なし",
+    "objectStorageName": "オブジェクトストレージ",
+    "rows": {
+      "admin": "製品のインターフェースです。Vite がビルドした静的バンドルを nginx が配信します。",
+      "api": "Fastify の HTTP/WebSocket API です。すべてのクライアントはこれに接続し、ほかには接続しません。",
+      "gateway": "APNs と FCM 用の任意のプッシュ中継サービスです。意図的に有効にしない限り停止しています。",
+      "objectStorage": "添付ファイル、アバター、ナレッジベースのファイルを保存します。S3 互換で、本番環境では MinIO を使います。",
+      "postgres": "データベース、ジョブキュー、リアルタイムバスの 3 つを担います。",
+      "web": "公開サイトです。静的で任意のコンポーネントであり、製品の稼働には関係しません。",
+      "worker": "エージェントのオーケストレーションとバックグラウンド実行を担います。ジョブキューをポーリングし、ポートは開きません。"
+    },
+    "oneImage": "API と worker は<strong>同じ 1 つのイメージ</strong>です。2 つのパッケージは密接に連携しているため、<code>Dockerfile.app</code> がチーム全体を一度にビルドし、worker コンテナではコマンドを <code>node worker/dist/index.js</code> に上書きします。<code>local</code> モードでは worker コンテナはなく、API が自身のプロセス内で worker を実行します。",
+    "noRedis": "<strong>Redis はありません。</strong> ジョブキューとリアルタイム通信の両方に Postgres を使うのは、単なる省略ではなく意図した設計です。同じ理由で Google Cloud の構成ツリーでも Pub/Sub と Redis のモジュールを削除しています。",
+    "ports": {
+      "heading": "ポート",
+      "local": "ローカル開発では、API は既定で <code>5454</code>、admin は <code>5455</code> を使用します。チェックアウトごとに、環境変数またはリポジトリの <code>.env</code> で <code>NESSIE_API_PORT</code> と <code>NESSIE_ADMIN_PORT</code> を設定して別の組を使えます。ブラウザテストを含むリポジトリ内のすべてのツールが同じ値を読み込みます。起動前にポートの組を選び、そのまま使ってください。稼働中のサービスのポートを変えると、admin が誤った API に接続します。",
+      "production": "本番環境にはこのルールは適用されず、変更もありません。API コンテナは内部で <code>5554</code>（<code>NESSIE_API_PORT</code> で固定）、プッシュ中継サービスは <code>5556</code> を待ち受け、どちらもリバースプロキシの背後に置かれます。"
+    }
+  },
+  "development": {
+    "heading": "開発用に 1 台のマシンで実行する",
+    "intro": "リポジトリにはデータベースだけを起動する Compose ファイルが含まれており、ローカル開発に必要なのはこれだけです。",
+    "afterInstall": "このコンテナは Postgres を <code>55432</code> で公開し、ユーザー名、パスワード、データベース名はいずれも <code>nessie</code> です。接続文字列をリポジトリのルートにある <code>.env</code> に記述してください。API の開発スクリプトがこれを読み込みます。その後、マイグレーションを適用し、worker を一度ビルドします。ローカルモードでは API がビルド済みの <code>dist</code> から worker を読み込むためです。",
+    "afterEnv": "<code>pnpm dev</code> は API と admin をホットリロード付きで並行実行し、ポート 5454 と 5455 を使います。API が応答することを <code>GET /api/health</code> で確認してください。"
+  },
+  "postgres": {
+    "heading": "Postgres と pgvector の要件",
+    "extensions": "マイグレーションが <code>vector</code>、<code>pg_trgm</code>、<code>pgcrypto</code> の 3 つの拡張機能を作成するため、実行するロールには拡張機能の作成権限が必要です。マネージド Postgres では、まずこの点を確認してください。",
+    "vectorWidth": "ベクトルの次元数は設定値ではなく、スキーマの一部です。<code>thoughts.embedding</code>、<code>thought_recalls.query_embedding</code>、<code>knowledge_page_chunks.embedding</code> は <code>vector(N)</code> 列で、<code>N</code> は <code>packages/schemas/src/embedding.ts</code> の <code>EMBEDDING_DIMENSIONS</code> に一度だけ定義されています。現在は、本番環境で使う埋め込みモデルの標準次元数である 1024 です。すべての埋め込みリクエストはこの次元数を指定するため、異なる次元数を返すプロバイダーでは明確にエラーとなり、データベースが拒否するベクトルを書き込むことはありません。異なる次元数の埋め込みモデルに移行するには、この定数を変更し、3 列の型を変更するマイグレーションを書き、再度埋め込みを行う必要があります。次元数の異なるベクトルは変換できないため、マイグレーションでは切り詰めずに既存値を NULL にします。",
+    "sharedNetwork": "Nessie を共有 Docker ネットワーク上のほかのアプリケーションと並べて実行する場合、データベースコンテナには固有の名前を付けてください。プロジェクトの Compose サービス名は <code>nessie-postgres</code> であり、<code>postgres</code> ではありません。サービス名が共有ネットワーク上の DNS エイリアスになり、名前が衝突すると <code>postgres:5432</code> が 2 つのデータベースに交互に接続してしまうためです。"
+  },
+  "configuration": {
+    "heading": "設定",
+    "layers": "実行時設定は複数の層で構成されます。API と worker に読み取り専用でマウントする <code>nessie.config.json</code> ファイルに、環境変数を重ねます。両者の対応表は <code>packages/config</code> にある <code>ConfigEnvMap</code> で、これが正式な一覧です。",
+    "mode": "<code>NESSIE_MODE</code> で導入形態を選びます。<code>local</code>（既定値で、開発者向け）、<code>hosted</code>、または <code>selfHosted</code> です。セルフホスト構成では開発用ログインを無効にし、CORS の許可リストを必須にします。",
+    "tableIntro": "<code>selfHosted</code> の導入で、設定しないと起動しない、または正常に動作しない項目は次のとおりです。",
+    "columns": { "variable": "変数", "why": "用途" },
+    "rows": {
+      "authSecret": "16 進数で 32 バイト（<code>openssl rand -hex 32</code>）。セッションと初期設定トークンに署名します。<code>local</code> モード以外で未設定だと起動時にエラーになります。すべてのレプリカとデプロイ間で同じ値を使う必要があります。異なる値にすると、リリースのたびにすべてのセッションが無効になります。",
+      "cors": "admin のオリジンです。admin と API は別々のオリジンで動作するため、API で admin のオリジンを許可リストに登録する必要があります。",
+      "database": "Postgres の接続文字列です。",
+      "keyRing": "JSON 形式のキーリングと、使用するルートキーを選ぶラベルです。<code>local</code> モード以外で必須です。署名シークレットとは<em>別の</em>ルートキーで、Nessie が永続保存するすべてのシークレットをキーリングで暗号化します。両者を同じ値にしないでください。",
+      "model": "推論先を指定します。下記を参照してください。",
+      "publicUrls": "HTTP リクエスト外で OAuth リダイレクト URI を生成する際に使います。先頭の URL が未設定だと、API はリクエスト時にエラーになります。",
+      "storage": "<code>s3</code> を指定してください。既定値の <code>filesystem</code> は <code>hosted</code> と <code>selfHosted</code> モードでは拒否されます。ここを設定しないと、ほかのコンテナから読めないディスクにアップロードを書き込む代わりに、起動に失敗します。"
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> に、すべての必須項目と任意ブロックの正確な形式があります。オブジェクトストレージ、シークレット保管庫、SSO、メール連携はコメントアウトされています。任意設定を含む全項目は <code>docs/deployment/configuration.md</code> を参照してください。"
+  },
+  "compose": {
+    "heading": "Docker Compose で導入する",
+    "intro": "<code>.env.prod.example</code> を <code>docker-compose.prod.yml</code> と同じ場所に <code>.env</code> としてコピーし、値を設定します。その後、データベースを起動し、ビルド、マイグレーションを実行してからサービスを起動します。順序が重要です。サービスが応答を始める前に、起動済みのデータベースに対してマイグレーションとシードを実行します。",
+    "lint": "本番用 Dockerfile は各パッケージのビルド前に lint を実行するため、lint の失敗はビルドの失敗になります。",
+    "reconcile": {
+      "heading": "reconcile は省略できません",
+      "body": "<code>reconcile</code> は各組織の既定ポリシールールをシードし、保護された MCP と Personal Assistant のツール権限を補完します。以前は API が各レプリカの起動時にこれを実行していましたが、現在は接続してリッスンするだけです。そのため、<strong>この手順を実行しないと、最初の組織にポリシールールがなく、すべてのエージェントのバインドが拒否されます</strong>。何度実行しても安全なので、デプロイのたびに実行できます。手動で適用したアップグレードでも実行してください。"
+    }
+  },
+  "firstOwner": {
+    "heading": "最初のオーナーアカウント",
+    "intro": "新規の <code>selfHosted</code> 導入にはユーザーがいないため、API が一度限りの初期設定トークンを発行し、セットアップ URL をログに出力します。トークンはプロセス内ではなく Postgres に保存されるため、すべてのレプリカで共有されます。",
+    "open": "<bootstrapUrl/> を開いてオーナーアカウントを作成してください。トークンの有効期限は 15 分です。新しいトークンを発行するには API サービスを再起動してください。",
+    "sso": "<strong>SSO を設定した場合、初期設定手順はありません。</strong> 外部認証プロバイダーを有効にすると、ログイン画面を乗っ取らないよう初期設定モードが直ちに無効になります。SSO で最初にサインインした人が既定のチームを初期設定し、そのオーナーになります。"
+  },
+  "inference": {
+    "heading": "推論の設定",
+    "chat": "チャットは OpenAI 互換です。エンドポイントは <code>NESSIE_MODEL_BASE_URL</code>、Bearer キーは <code>NESSIE_MODEL_API_KEY</code>、アダプター名は <code>NESSIE_MODEL_PROVIDER</code> で指定します。Nessie は <code>openai</code>、<code>kimi</code>、<code>deepseek</code> のアダプターを備え、それ以外のサービスには汎用の OpenAI 互換コネクターで接続します。<code>NESSIE_MODEL_NAME</code> で導入環境の既定モデルを指定しますが、個々のエージェントに設定したモデルが優先されます。",
+    "embeddings": "<strong>埋め込みはチャットとは別にルーティングされます。</strong> チャットプロバイダーが埋め込みを提供しているとは限らないためです。たとえば DeepSeek には埋め込みエンドポイントがありません。未設定の <code>NESSIE_EMBEDDING_*</code> 項目はすべてチャットプロバイダーを引き継ぐため、何も指定しないとチャットエンドポイントで埋め込みを行います。チャットプロバイダーが埋め込みに対応していない場合は、<code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code> を設定してください。プロキシがサービス別にルーティングする場合は、サービスのパス部分も設定します。設定が誤っていても明確なエラーにはなりません。メモリの検索とナレッジベース検索は語句ベースの検索に劣化して処理を続け、その間 <code>kb_search: query embedding failed</code> をログに記録します。",
+    "accounting": "Nessie 内部の利用額管理（組織ごとのトークン台帳と予算制限）は、接続先エンドポイントに左右されません。呼び出しごとの署名付き利用情報を設定しているかどうかにかかわらず、同じように動作します。"
+  },
+  "signIn": {
+    "heading": "サインイン",
+    "intro": "Nessie は UnlikeOtherAI を通じてユーザーを認証し、組織とチームの構成も管理します。admin のログインページには「Login / Register」ボタンが 1 つ表示されます。",
+    "flow": "この連携では標準の OIDC ではなく、設定 JWT フローを使います。API ホスト上で、署名済み RS256 設定ドキュメントを <code>GET /api/auth/sso/config</code>、対応する JWKS を <code>GET /.well-known/jwks.json</code> で提供します。初回のみ、RSA-2048 の鍵ペアを生成して <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code>、<code>UOA_CONTACT_EMAIL</code> を設定します。ボタンを一度クリックして連携を申請し、承認後、連絡先アドレスに届くクライアントシークレット付きの一度限りのリンクを受け取ります。<code>UOA_CLIENT_SECRET</code> を設定して API を再起動してください。<code>kid</code> はドメインごとに一意である必要があります。"
+  },
+  "domain": {
+    "heading": "TLS 対応のドメインを設定する",
+    "origins": "導入環境では、公開サイト、admin、API の 3 つのホスト名を使用します。<strong>admin と API のオリジンは互換ではありません。</strong> <code>Dockerfile.admin</code> はビルド時に <code>VITE_API_BASE_URL</code> をバンドルに埋め込むため、デスクトップビルドに内包するものを含め、ビルドするすべての admin 成果物で API のオリジンを指定する必要があります。admin 自身のオリジンを指定すると、<code>/api/auth/providers</code> が admin の HTML シェルを返し、ログイン画面が「Loading providers...」のままになります。",
+    "proxy": "本番環境では Caddy が TLS を終端します。HTTP-01 でホスト名ごとの証明書を取得するため、DNS プロバイダープラグインは不要です。プロキシを admin と web コンテナのポート 80、および API の内部ポートに向けてください。",
+    "hops": "API の前段にあるプロキシの数を <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> に設定してください。単一のリバースプロキシの背後なら 1 です。既定値は <code>0</code> で、<code>X-Forwarded-For</code> を完全に無視します。この設定は認証のレート制限にも使われます。値が小さすぎると全クライアントがプロキシの制限枠を共有し、大きすぎるとクライアントが送信元アドレスを偽装できます。まず控えめな値にして、計測してください。",
+    "subdomains": "組織とチームごとに異なるサブドメインを使うこともできますが、既定では無効です。<code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> で制御し、未設定の場合はホスト名によるテナントのルーティングを行いません。証明書発行の制御項目 <code>NESSIE_TLS_CHECK_KEY</code> が未設定の間はすべてを拒否します。この機能を使わない導入環境では、これが適切な既定動作です。",
+    "health": {
+      "heading": "ヘルスチェック",
+      "columns": { "endpoint": "エンドポイント", "question": "確認できる内容" },
+      "rows": {
+        "alive": "このプロセスは稼働していますか？終了処理を開始した時点でのみ失敗します。",
+        "ops": "導入環境はどのような状態ですか？worker のハートビート、キューの深さ、失敗ジョブなどを人が確認するためのレポートであり、プローブではありません。",
+        "ready": "このレプリカは新しいリクエストを受け付けられますか？ロードバランサーの接続先にはこれを指定してください。"
+      },
+      "drain": "<code>SIGTERM</code> を受け取ると、API はその場で終了せず、処理中のリクエストを完了させます。<code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> がこの処理の上限時間を定め、既定値は 25 秒です。コンテナの実行環境が許容する猶予時間より短くしてください。そうしないと先に実行環境がプロセスを強制終了し、ドレイン処理が無意味になります。"
+    }
+  },
+  "upgrading": {
+    "heading": "アップグレード",
+    "steps": "既存データベースに対して <code>prisma migrate deploy</code> を実行し、続けてシードと <code>reconcile</code> を実行します。初回導入と同じ 4 つのコマンドです。",
+    "tested": "新しいデータベースではなく、セルフホスト環境で実際に行う手順をテストしています。CI は 20 件前のマイグレーション時点のスナップショットを復元し、現在の先頭までマイグレーションして、スキーマを検証し、主要テーブルのスモークチェックを実行します。この期間内のリリースは、アップグレード元として検証済みです。コミット済みのマイグレーションフォルダーは変更できません。名前変更、番号変更、削除、変更のいずれも、古い行を記録済みのデータベースで <code>migrate deploy</code> が失敗するため、lint がビルドを失敗させます。",
+    "parked": "<strong>マイグレーションが 1 つ失敗すると、その後のデプロイはすべて停止します。</strong> <code>migrate deploy</code> は最初の失敗で止まり、<code>P3009</code> を返して、それ以降のマイグレーションを拒否します。誰かが手動で解消するまで、インストール環境は古いリリースのままです。プロジェクト自身の本番環境でも、これにより 1 日間すべてのデプロイが拒否されました。解消するには、まず失敗したマイグレーションが実際にロールバックされたことを確認します。作成するはずだったオブジェクトが存在せず、変更対象は元の状態であることを確かめてから、ロールバック済みとして記録してください。一部だけ適用されたマイグレーションは、ロールバック済みとして扱えません。",
+    "backupGap": "セルフホスト Compose 導入環境のバックアップと復元はリポジトリに記載されていないため、このページでも手順を説明していません。"
+  },
+  "scaling": {
+    "heading": "1 台のマシンか、マネージドクラウドか",
+    "proven": "上記の単一ホスト Docker Compose 構成は、実証済みの導入方法です。プロジェクト自身の本番環境も、1 台のサーバー上でデータベース、オブジェクトストレージ、API、worker、admin、サイトをコンテナとして実行し、共有リバースプロキシの背後に配置しています。",
+    "enforced": "1 台を超える規模に拡張すると、3 つの制約が助言ではなく強制されます。<code>local</code> モード以外では API と worker を別プロセスとして複数起動するため、単一プロセスがマシンのディスクを所有する前提の機能は拒否されます。対象は、ファイルシステム型オブジェクトストレージ（起動時に失敗）、<code>docker</code> プロバイダーを使う実行環境テンプレート（機能せず、プロビジョニングが明確に失敗）、組み込みの <code>file_read</code>、<code>file_write</code>、<code>file_glob</code> ツール（エージェントが読める失敗結果を返す）です。拒否時には設定項目、モード、代替手段が示されます。",
+    "cloud": "マネージドクラウド向けに、リポジトリには Google Cloud を対象とする <code>infrastructure/terraform/</code> の Terraform 構成が含まれています。API は Cloud Run サービスとして最低 1 インスタンスで稼働します。永続的な Postgres <code>LISTEN</code> 接続を保持し、メンテナンス処理を行うため、ゼロまでスケールするとリアルタイム配信が止まります。worker はポートを開かず、Service では ready にならないため、Cloud Run worker pool として稼働します。ほかに、各ロールアウトを制御するマイグレーションジョブ、PostgreSQL 17 用 Cloud SQL、S3 互換バックエンド経由で接続する GCS バケットがあります。",
+    "unwalked": "<strong>この構成は文書化されていますが、実地検証はされていません。</strong> リポジトリとこのページにも明記されています。このための Google Cloud プロジェクトはなく、実際のプロジェクトを使った計画や適用も行われていません。GCS へのマルチパートアップロードは実バケットでテストされておらず、worker pool のリソース種別も未検証です。信頼するプロキシのホップ数は実測値ではなく、測定が必要な仮の値です。admin と公開サイトもモデル化されていません。サポート対象の導入方法ではなく、検証を前提とした出発点として扱ってください。",
+    "dataPage": "導入環境のデータが保存される場所、ソフトウェアが保持する情報と意図的に保持しない情報については、別ページで説明しています。<eu>EU 製品とデータの保存場所</eu>。"
+  }
+}
