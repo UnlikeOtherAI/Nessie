@@ -175,12 +175,18 @@ export const listReadableChannelThreadIds = async (
   if (!channel) return null
   if (!(await canReadClientRoom(prisma, channel, reader))) return null
   if (!(await canReadDashboardRoom(prisma, channel, reader))) return null
+  // A room's threads share at most a few mailboxes; each is asked once. A
+  // mail room is read with its own mailbox, so a refusal there is the room's.
+  const mailboxes = new Map<string, Promise<boolean>>()
+  const roomMailboxId = threadMailboxId({ emailConversation: null }, channel)
+  if (roomMailboxId) {
+    mailboxes.set(roomMailboxId, canReadMailbox(prisma, roomMailboxId, reader))
+    if (!(await mailboxes.get(roomMailboxId))) return null
+  }
   const threads = await prisma.thread.findMany({
     where: { channelId, ...candidateThreadWhere(reader) },
     select: { id: true, emailConversation: { select: { mailboxId: true } } },
   })
-  // A room's threads share at most a few mailboxes; each is asked once.
-  const mailboxes = new Map<string, Promise<boolean>>()
   const readable: string[] = []
   for (const thread of threads) {
     const mailboxId = threadMailboxId(thread, channel)
