@@ -1270,6 +1270,9 @@
     "check": "Vérifier la fiche",
     "stillUnknown": "Le changement demandé n’est pas encore visible. Le résultat reste inconnu. Vous pouvez vérifier à nouveau ; ne lancez pas d’autre action.",
     "readFailed": "La fiche n’a pas pu être vérifiée. Vérifiez votre accès ou votre connexion et réessayez.",
-    "storageFailed": "L’état de récupération n’a pas pu être enregistré dans ce navigateur. Gardez cette fenêtre ouverte et réessayez."
+    "storageFailed": "L’état de récupération n’a pas pu être enregistré dans ce navigateur. Gardez cette fenêtre ouverte et réessayez.",
+    "approvalBlocked": "Ce changement nécessite un autre administrateur CRM habilité. L’approbation ne peut pas être effectuée depuis cette page et ses données de reprise n’ont pas été conservées. Demandez à un administrateur habilité d’examiner la fiche séparément. Vérifier la fiche lit uniquement son état actuel.",
+    "approvalPending": "Le changement est bloqué par une approbation du CRM. Cette page ne permet pas de la reprendre.",
+    "approvalUnchanged": "La fiche n’a pas changé. Cette page ne permet toujours pas de reprendre l’approbation du CRM."
   }
 }

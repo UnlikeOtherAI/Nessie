@@ -1270,6 +1270,9 @@
     "check": "Check record",
     "stillUnknown": "The requested change is not visible yet. Its outcome is still unknown. You can check again; do not start another action.",
     "readFailed": "The record could not be checked. Check your access or connection and try again.",
-    "storageFailed": "The recovery state could not be saved in this browser. Keep this window open and try again."
+    "storageFailed": "The recovery state could not be saved in this browser. Keep this window open and try again.",
+    "approvalBlocked": "This change needs a different eligible CRM administrator. Approval cannot be completed from this page, and its continuation was not retained. Ask an eligible administrator to review the record separately. Check record only reads its current state.",
+    "approvalPending": "The change is blocked by CRM approval. This page cannot resume that approval.",
+    "approvalUnchanged": "The record has not changed. This page still cannot resume the CRM approval."
   }
 }

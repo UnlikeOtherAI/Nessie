@@ -1270,6 +1270,9 @@
     "check": "Controlla record",
     "stillUnknown": "La modifica richiesta non è ancora visibile. L’esito rimane sconosciuto. Puoi controllare di nuovo; non avviare un’altra azione.",
     "readFailed": "Impossibile controllare il record. Verifica l’accesso o la connessione e riprova.",
-    "storageFailed": "Impossibile salvare lo stato di recupero in questo browser. Tieni aperta questa finestra e riprova."
+    "storageFailed": "Impossibile salvare lo stato di recupero in questo browser. Tieni aperta questa finestra e riprova.",
+    "approvalBlocked": "Questa modifica richiede un altro amministratore CRM autorizzato. Non è possibile completare l’approvazione da questa pagina e i dati per riprenderla non sono stati conservati. Chiedi a un amministratore autorizzato di esaminare il record separatamente. Controlla record legge solo lo stato attuale.",
+    "approvalPending": "La modifica è bloccata da un’approvazione del CRM. Questa pagina non può riprenderla.",
+    "approvalUnchanged": "Il record non è cambiato. Questa pagina non può ancora riprendere l’approvazione del CRM."
   }
 }

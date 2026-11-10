@@ -66,7 +66,7 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
         throw new Error('Different record')
       if (Boolean(current.record.deletedAt) === (operation === 'delete')) {
         save(null); action.dismiss(); close()
-      } else setNotice('stillUnknown')
+      } else setNotice(pending?.result?.state === 'approval_required' ? 'approvalUnchanged' : 'stillUnknown')
       await action.refresh()
     } catch { setNotice('readFailed') }
     finally { setChecking(false) }
@@ -75,7 +75,8 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
   const waiting = pending?.result?.state === 'approval_required'
   return <>
     {pending && !open && !resuming ? <Notice tone="warning">
-      <p>{t(uncertain ? 'recordLifecycle.unknown' : 'recordLifecycle.pending')}</p>
+      <p>{t(uncertain ? 'recordLifecycle.unknown' : pending.result?.state === 'approval_required'
+        ? 'recordLifecycle.approvalPending' : 'recordLifecycle.pending')}</p>
       <button type="button" className="admin-button admin-button-secondary mt-3"
         onClick={() => setResuming(true)}>{t('recordLifecycle.resume')}</button>
     </Notice> : null}
@@ -85,7 +86,7 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
         <p className="text-sm text-[color:var(--tx2)]">{t(`recordLifecycle.${operation}Help`)}</p>
         {uncertain && !action.pending ? <Notice tone="warning">{t('recordLifecycle.unknown')}</Notice> : null}
         {notice ? <Notice role="alert" tone="warning">{t(`recordLifecycle.${notice}`)}</Notice> : null}
-        <CrmMutationFeedback action={action} dismissLabel={t('recordLifecycle.close')} onConfirm={() => void dispatch(true)} onDismiss={close} showSaved={false} />
+        <CrmMutationFeedback action={action} approvalLabel={t('recordLifecycle.approvalBlocked')} dismissLabel={t('recordLifecycle.close')} onConfirm={() => void dispatch(true)} onDismiss={close} showSaved={false} />
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className="admin-button admin-button-secondary" disabled={action.pending || checking}
             onClick={close}>{t(pending ? 'recordLifecycle.close' : 'fields.cancel')}</button>

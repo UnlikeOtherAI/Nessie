@@ -140,7 +140,9 @@ try {
       await fresh.page.reload()
       await fresh.page.getByRole('button', { name: 'Review pending action', exact: true }).click()
       await fresh.page.getByRole('button', { name: 'Check record', exact: true }).click()
-      await fresh.page.getByText('The requested change is not visible yet. Its outcome is still unknown. You can check again; do not start another action.',
+      await fresh.page.getByText(mode === 'approval'
+        ? 'The record has not changed. This page still cannot resume the CRM approval.'
+        : 'The requested change is not visible yet. Its outcome is still unknown. You can check again; do not start another action.',
         { exact: true }).waitFor()
       assert.equal(pendingFixture.calls.length, 1, `${mode} never replays an uncertain or approved mutation`)
       await fresh.page.screenshot({ path: resolve(output, `after-${width}-${mode}.png`), fullPage: true })

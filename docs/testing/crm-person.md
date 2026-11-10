@@ -26,3 +26,10 @@ new delete/restore/unknown states have no base equivalent. Keep screenshots
 outside the checkout and upload them as paired PR attachments. Live acceptance
 must separately record provider revision, every created UUID, actual agent
 save/readback and human soft-delete/restore results through supported flows.
+
+
+Native human `approval` remains unsupported: its `requestState` is discarded.
+The approval fixture verifies a blocked, reload-stable explanation and read-only
+Check record, not a resumable approval card or accepted approval. Supported
+sealed `confirm` continuations are tested separately. Owner/admin allowed writes
+still need live verification after the upstream deleted-read contract deploys.

@@ -1284,6 +1284,9 @@
     "check": "Zkontrolovat záznam",
     "stillUnknown": "Požadovaná změna zatím není vidět. Výsledek stále není znám. Můžete jej znovu zkontrolovat; nezačínejte další akci.",
     "readFailed": "Záznam se nepodařilo zkontrolovat. Ověřte přístup nebo připojení a zkuste to znovu.",
-    "storageFailed": "Stav pro obnovení se v tomto prohlížeči nepodařilo uložit. Nechte okno otevřené a zkuste to znovu."
+    "storageFailed": "Stav pro obnovení se v tomto prohlížeči nepodařilo uložit. Nechte okno otevřené a zkuste to znovu.",
+    "approvalBlocked": "Tato změna vyžaduje jiného oprávněného správce CRM. Na této stránce nelze schválení dokončit a údaje pro jeho pokračování se neuchovaly. Požádejte oprávněného správce, aby záznam zkontroloval samostatně. Kontrola záznamu pouze načte jeho aktuální stav.",
+    "approvalPending": "Změna je blokována schválením v CRM. Na této stránce v něm nelze pokračovat.",
+    "approvalUnchanged": "Záznam se nezměnil. Na této stránce stále nelze pokračovat ve schválení v CRM."
   }
 }
