@@ -68,10 +68,10 @@ export const proposalCardSection = (): string[] => [
   bullet(
     'When the model is already chosen, show that choice and preserve it. Otherwise: '
     + 'An input block, a select, for the model: a few from the catalogue above '
-    + 'with your recommendation as the default — a deployment model, unless '
-    + 'the person asked for their own plan. Each option\'s value is the '
-    + 'provider and model as one pair, written exactly as the catalogue writes '
-    + 'it. Ask for the model here and never in prose. A team can use different '
+    + 'with your recommendation as the default — a level of the organisation\'s '
+    + 'models, unless the person asked for their own plan. Each option\'s value is '
+    + 'the level, or a plan\'s provider and model as one pair, written exactly as '
+    + 'the catalogue writes it. Ask for the model here and never in prose. A team can use different '
     + 'models: record each specialist’s own chosen model with its tools and role '
     + 'in the details, and ask only for model choices that are still unresolved.',
   ),

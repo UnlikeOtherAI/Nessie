@@ -189,7 +189,7 @@ export const createDraftVersion = async (
   }
   checkSelection(sources, body.selection)
   const agent = await prisma.agent.findUniqueOrThrow({ select: SNAPSHOT_AGENT_SELECT, where: { id: sources.agent.id } })
-  const config = await buildSnapshotConfig(prisma, agent, sources.agent)
+  const config = await buildSnapshotConfig(prisma, agent, sources.agent, (await deps.modelCatalogue(actor)).config)
   const words = { description: body.listing.description, name: body.listing.name, role: body.listing.role,
     summary: body.listing.summary, changeNote: body.listing.changeNote ?? null,
     declarations: snapshotDeclarationText(config) }

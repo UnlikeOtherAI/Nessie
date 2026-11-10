@@ -70,8 +70,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'verifies the failure beside the action and successful retry without a duplicate fallback toast.',
   'pages/admin/OrganizationSsoPage.tsx':
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
-  'pages/admin/ModelChoicesPage.tsx':
-    'Hands its write to ModelChoicesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
   'pages/admin/ModelProfilesPage.tsx':
     'Hands its write to ModelProfilesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
   'components/features/comms/CommsQueue.tsx':

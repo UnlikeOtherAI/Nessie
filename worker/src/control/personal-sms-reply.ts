@@ -2,8 +2,10 @@ import { claimPersonalSmsInference } from './personal-sms-inference.js'
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
-import { withActionContext } from '@nessie/schemas'
-import { personalSmsOwnerHome, personalSmsScope, SmsInboundWebhook, SmsDomainError,
+import { loadConfig } from '@nessie/config'
+import { reasoningEffortForAgentEffort, withActionContext } from '@nessie/schemas'
+import { isOrganisationModelLane, resolveOrganisationModel, personalSmsOwnerHome, personalSmsScope,
+  SmsInboundWebhook, SmsDomainError,
   smsAgentPrepaidAuthority, smsAgentGrantAuthorized, sendPrivateSms, resolveCommsSmsRuntime,
   smsReplyDependencies } from '@nessie/team-admin'
 import { buildAgentActorContext } from './agent-run-start.js'
@@ -50,6 +52,22 @@ export const executePersonalSmsReply = async (deps: {
     || agent.provider && agent.provider !== deps.modelProvider)) {
     throw new SmsDomainError('PERSONAL_SMS_MODEL_UNAVAILABLE')
   }
+  // A guest reply on the organisation's models answers on the agent's tier
+  // under its team's residency, and only through this deployment's own route:
+  // the client cannot reach another service, and nothing falls back.
+  const modelConfig = loadConfig().model
+  const tierModel = isOrganisationModelLane(agent) ? await resolveOrganisationModel(prisma, {
+    config: modelConfig, organizationId: endpoint.organizationId,
+    teamId: agent.teamId ?? endpoint.teamId, tier: agent.modelTier,
+  }) : null
+  if (tierModel && (tierModel.kind === 'unavailable'
+    || tierModel.provider !== (modelConfig.serviceId ?? modelConfig.provider))) {
+    throw new SmsDomainError('PERSONAL_SMS_MODEL_UNAVAILABLE')
+  }
+  const guestModel = tierModel ? {
+    model: tierModel.model,
+    reasoningEffort: reasoningEffortForAgentEffort(tierModel.kind === 'assigned' ? tierModel.effort : agent.effort),
+  } : agent.model ? { model: agent.model } : {}
   const runtime = resolveCommsSmsRuntime({ prisma, env: process.env, warn: () => undefined })
   if (!runtime) throw new SmsDomainError('SMS_PROVIDER_UNAVAILABLE', 503)
   const authorize = async () => {
@@ -136,7 +154,7 @@ export const executePersonalSmsReply = async (deps: {
       const result = await personalSmsGuestTurn({ modelClient: deps.modelClient, agentName: agent.name,
         messages: history.reverse().map(message => ({ role: message.role as 'user' | 'assistant',
           content: message.content })),
-        options: { maxTokens: 600, ...(agent.model ? { model: agent.model } : {}),
+        options: { maxTokens: 600, ...guestModel,
           usage: attributionFromActorContext(actor, { agentKind: agent.agentKind, systemComponent: 'personal-sms' }) },
         availability: window => personalSmsGuestAvailability(prisma, { organizationId: endpoint.organizationId,
           teamId: endpoint.teamId, ownerUserId: home.ownerUserId, window, authorize }),

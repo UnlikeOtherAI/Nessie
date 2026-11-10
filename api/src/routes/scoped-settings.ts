@@ -17,6 +17,7 @@ import {
 
 import {
   MODEL_HOSTING_REGIONS_SETTING_KEY,
+  MODEL_RESIDENCY_SETTING_KEY,
   MODEL_TIERS_SETTING_KEY,
   ModelHostingRegionsSettingValueSchema,
   THEME_CATALOG_KEY,
@@ -40,6 +41,9 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
   [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
+  // A team may only narrow its organisation's residency, and only to one this
+  // installation has models for.
+  [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/inference/residency'],
   [THEME_CATALOG_KEY, '/api/themes'],
 ])
 

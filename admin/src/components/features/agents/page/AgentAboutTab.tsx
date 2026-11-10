@@ -17,6 +17,7 @@ import { Notice } from '../../../primitives/Notice'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { AgentStoreSection } from '../../agent-store/AgentStoreSection'
 import { ModelTierLabel } from '../../model-tiers/ModelTierLabel'
+import { agentModelIdentity, tierOfOption } from '../../model-tiers/tier-options'
 import { AgentAvailability } from '../AgentAvailability'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
 import { useAgentEditViewer } from '../agent-edit-authority'
@@ -179,16 +180,18 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
     : form.toolCatalog.options.filter((option) =>
       isToolEnabled(option, agent.toolPolicy ?? {})).length
   const state = agentStatusSentence(agent.status)
+  // The form's selection is what runs: a person's private choice for a built-in, else the agent's own.
+  const identity = form.selectedModel ?? agentModelIdentity(agent)
+  const tier = tierOfOption(identity)
   const modelName = form.selectedModel?.displayName ?? (agent.model || null)
-  const modelLabel = modelName && agent.model && agent.provider ? (
+  const modelLabel = tier ? (
     <ModelTierLabel
-      displayName={modelName}
-      model={agent.model}
-      provider={agent.provider}
-      {...(form.selectedModel ? { providerDisplayName: form.selectedModel.providerDisplayName } : {})}
-      tiers={form.modelTiers}
+      tier={tier}
+      {...(form.selectedModel ? { runsOn: form.selectedModel.providerDisplayName } : {})}
     />
-  ) : modelName
+  ) : modelName ? (
+    <ModelTierLabel displayName={modelName} provider={identity.provider} tier={null} />
+  ) : null
   const ownership = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
 
   return (
@@ -213,7 +216,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
             <dt className="text-[color:var(--tx3)]">{t('access.emailAddress')}</dt>
             <dd className="min-w-0 break-all"><Link className={tabLinkClass}
               to={`/admin/agents/${agent.id}/mailbox`}>{mailbox.data.address}</Link>
-              <span className="sr-only"> — {te('email.openMailbox')}</span>
+              <span className="sr-only"> ï¿½ {te('email.openMailbox')}</span>
             </dd>
           </> : null}
           {agent.parentAgentId ? (

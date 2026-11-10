@@ -1,55 +1,48 @@
 {
-  "levels": {
-    "1": {
-      "name": "Basic",
-      "description": "Lowest cost. Fine for simple, routine work."
-    },
-    "2": {
-      "name": "Standard",
-      "description": "A good balance of cost and quality for most work."
-    },
-    "3": {
-      "name": "Advanced",
-      "description": "Stronger reasoning, at a higher cost."
-    },
-    "4": {
-      "name": "Expert",
-      "description": "For complex, demanding work."
-    },
-    "5": {
-      "name": "Premium",
-      "description": "The most capable choice, and the most expensive."
-    }
-  },
-  "cost": "Cost: {{level}} of 5",
-  "runsOn": "Runs on {{model}} · {{provider}}",
+  "cost": "Level {{level}} of {{of}}",
   "picker": {
     "currentModel": "Current model",
-    "noneAvailable": "None of your organisation's model choices can be used right now. Ask an administrator."
+    "noneAvailable": "No model is set up for where this team’s models may run. Choose one of your own models, or ask whoever runs this Nessie."
   },
-  "settings": {
-    "title": "Simple model choices",
-    "noChoicesSet": "No choices have been set.",
-    "ladderLabel": "Choices, from lowest cost to most capable",
-    "nameFor": "Name people see for level {{level}}",
-    "chooseModel": "Choose a model",
-    "noModelMatches": "No available model matches.",
-    "notOffered": "Not offered",
-    "remove": "Remove",
-    "removeLevel": "Stop offering {{name}}",
-    "catalogueUnavailable": "The model catalogue could not be read, so models cannot be chosen right now.",
-    "needsOne": "Choose a model for at least one level to turn choices on.",
-    "saveFailed": "The choices could not be saved. Nothing was changed.",
-    "loading": "Loading simple model choices…",
-    "loadFailed": "Simple model choices could not be loaded.",
-    "modelUnavailableNamed": "{{model}} is switched off or no longer offered here, so people are not shown {{name}}. Choose another model or remove it.",
-    "modelUnavailableReadOnly": "{{model}} is switched off or no longer offered here, so people are not shown {{name}} until it is moved."
+  "tiers": {
+    "low": {
+      "name": "Low",
+      "description": "Quick, routine work at the lowest cost."
+    },
+    "medium": {
+      "name": "Medium",
+      "description": "A good balance of cost and quality for most work."
+    },
+    "high": {
+      "name": "High",
+      "description": "Stronger reasoning for harder questions, at a higher cost."
+    },
+    "xhigh": {
+      "name": "Extra high",
+      "description": "Complex work that needs careful thought across many steps."
+    },
+    "max": {
+      "name": "Max",
+      "description": "The hardest problems. Slower and more expensive."
+    },
+    "ultra": {
+      "name": "Ultra",
+      "description": "The most capable model at its highest effort. The slowest and most expensive."
+    }
   },
-  "overrides": {
-    "title": "Simple model choices",
-    "on": "On: {{count}} choices",
-    "on_one": "On: {{count}} choice",
-    "on_other": "On: {{count}} choices",
-    "off": "Off: people see every model"
-  }
+  "residency": {
+    "eu": {
+      "name": "Europe only",
+      "description": "Models hosted in the European Union."
+    },
+    "eu_us": {
+      "name": "Europe and United States",
+      "description": "Models hosted in the European Union or the United States."
+    },
+    "global": {
+      "name": "Anywhere",
+      "description": "Models hosted anywhere in the world, including China. Often the lowest cost."
+    }
+  },
+  "runsOnModel": "Runs on {{model}}"
 }

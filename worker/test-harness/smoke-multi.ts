@@ -127,6 +127,7 @@ const main = async (): Promise<void> => {
     NESSIE_MODE: 'selfHosted',
     NESSIE_MODEL_API_KEY: 'multi-instance-smoke',
     NESSIE_MODEL_PROVIDER: 'openai',
+    NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_STORAGE_ACCESS_KEY_ID: STORAGE_ACCESS_KEY_ID,
     NESSIE_STORAGE_BUCKET: STORAGE_BUCKET,
     NESSIE_STORAGE_ENDPOINT: STORAGE_ENDPOINT,
@@ -473,7 +474,14 @@ const main = async (): Promise<void> => {
     }
     // The channel cascade takes threads, messages and runs; the agent row stays.
     if (scenarioComplete) await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
-    else console.error('[smoke:multi] retained failed scenario rows', { channelId: channel.id, runIds })
+    else {
+      console.error('[smoke:multi] retained failed scenario rows', { channelId: channel.id, runIds })
+      // Each worker's own words on what stopped the run; CI keeps no process logs otherwise.
+      for (const worker of workers) {
+        const lines = worker.log().split('\n').filter((line) => /error|fail|timeout|timed out/i.test(line))
+        console.error(`[smoke:multi] ${worker.label} error lines`, lines.slice(-40).join('\n'))
+      }
+    }
     await proxy.close()
     await pool.end()
     await disconnectPrismaClient()

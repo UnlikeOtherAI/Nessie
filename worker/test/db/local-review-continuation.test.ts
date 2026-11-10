@@ -64,7 +64,7 @@ runDatabaseTest('the local completion review seals the main request as its prefi
     context.agent.effort = 'medium'
     const { createRunInference } = await import('../../src/run/execute/run-inference.js')
     const inference = createRunInference({ ...pipeline.deps, atRestEncryptionKeyRing: keyRing }, seeded.payload, context, {
-      budgetModelOverride: null, subscription: null, utilityModel: null,
+      subscription: null, utilityModel: null,
       local: { binding: { bindingId: stored.id, hostEpoch: host.connectionEpoch, hostId: host.id, manifestDigest,
         modelName, numCtx: stored.numCtx, revision: stored.revision }, runFence: randomUUID() },
       thinkingRecorder: { appendReasoning: async () => {} } as unknown as ThinkingRecorder,

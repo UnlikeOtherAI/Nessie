@@ -9,7 +9,7 @@ import {
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageIcon } from './ModelsHome'
-import { MODELS_GUIDE_HREF } from './ModelsHelpRail'
+import { MODELS_GUIDE_HREF } from '../../model-tiers/tier-copy'
 import { ProfileEditorDialog, type ProfileEditorTarget } from './ProfileEditorDialog'
 
 /** Offered: people can pick it. Hidden: saved, but nobody can. Retired: kept for the work that used it. */

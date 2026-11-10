@@ -13,14 +13,15 @@ import { PAGE, websiteChatWorld } from './website-chat-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const modelConfig: ModelConfig = {
-  provider: 'openai', baseUrl: 'https://models.example/v1', apiKey: 'test-only',
+  // No saved plan: the team's translation tier runs on this deployment model.
+  provider: 'openai', modelName: 'gpt-6-luna', baseUrl: 'https://models.example/v1', apiKey: 'test-only',
   maxTokens: 2_048, temperature: 0.2, backends: [],
 }
 const delay = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
 
 const enabledPolicy = async (world: Awaited<ReturnType<typeof websiteChatWorld>>) =>
   world.prisma.commsTranslationPolicy.create({ data: {
-    teamId: world.teamId, enabled: true, provider: 'openai', model: 'gpt-6-luna', revision: 1,
+    teamId: world.teamId, enabled: true, modelTier: 'low', revision: 1,
   } })
 
 dbTest('simultaneous replicas share one model call and an expired claim can be recovered', async (t) => {

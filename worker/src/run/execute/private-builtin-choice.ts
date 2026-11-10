@@ -1,6 +1,5 @@
 import type { ModelSubscriptionAgentGrant, PrismaClient } from '@prisma/client'
 import { localInferenceOwnerUserId } from '@nessie/schemas'
-import { isModelPairSelectableAtScope, loadScopeDisabledModelPairs } from '@nessie/team-admin'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -21,24 +20,24 @@ export const readRunModelGrant = async (
 
 /**
  * Put a built-in's private model choice on this run's agent, in place, before
- * any lane is resolved: a personal plan, a model on the person's own computer,
- * or a Ledger model. A Ledger choice is the organisation's spend, so it holds
- * only while this run's team still allows it; otherwise the shared route
- * answers, as it does for somebody who never chose. Idempotent, because the
- * local and subscription lanes both resolve through it.
+ * any lane is resolved: a personal plan or a model on the person's own
+ * computer, which keeps its pair, or a tier of the organisation's models,
+ * which replaces the shared row's tier and is resolved like any agent's
+ * (`admitRunOrganisationModel`). Idempotent, because the local and
+ * subscription lanes both resolve through it.
  */
-export const applyPrivateBuiltInModelChoice = async (
-  deps: Pick<ExecutionDependencies, 'prisma'>,
+export const applyPrivateBuiltInModelChoice = (
   context: RunContext,
   grant: ModelSubscriptionAgentGrant | null,
-): Promise<void> => {
+): void => {
   if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider) return
-  const ledgerChoice = !grant.subscriptionId && !grant.localInferenceBindingId
-  if (ledgerChoice && !isModelPairSelectableAtScope(
-    await loadScopeDisabledModelPairs(deps.prisma, context.channel.organizationId,
-      context.channel.owningTeamId ?? null),
-    grant.provider, grant.model,
-  )) return
+  if (grant.modelTier) {
+    Object.assign(context.agent, {
+      localInferenceBindingId: null, model: null, modelSubscriptionId: null, modelTier: grant.modelTier, provider: null,
+    })
+    return
+  }
+  if (!grant.provider || !grant.model) return
   context.agent.provider = grant.provider
   context.agent.model = grant.model
   context.agent.modelSubscriptionId = grant.subscriptionId
@@ -51,7 +50,7 @@ export const overlayPrivateBuiltInModelChoice = async (
   context: RunContext,
 ): Promise<void> => {
   if (!context.agent.systemManaged) return
-  await applyPrivateBuiltInModelChoice(deps, context, await readRunModelGrant(deps, context))
+  applyPrivateBuiltInModelChoice(context, await readRunModelGrant(deps, context))
 }
 
 /** Whose computer this run's local lane may use, and whose private binding it is. */

@@ -73,8 +73,10 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
       assert.deepEqual(input.attribution, origin)
       assert.deepEqual(input.invocations, [invocation])
     }) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async (_prisma, input) => {
-      return { model: 'utility-model', provider: input.providerKey }
+    resolveUtility: (async (_prisma, target) => {
+      // The source team's Low tier, never the source run's own model.
+      assert.deepEqual(target, { organizationId: origin.organizationId, teamId: origin.teamId ?? null })
+      return { effort: 'low', model: 'utility-model', provider: 'openai' }
     }) as typeof resolveUtilityModel,
     runInference: (async (_prisma, input) => {
       order.push('infer')
@@ -125,7 +127,6 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
 })
 
 test('memory routing reads source before optional deployment inference and never mutates it', async () => {
-  let utilityProvider: string | null | undefined
   let inferenceInput: Parameters<typeof runInferenceGraph>[1] | undefined
   let sourcePinAccesses = 0
   const sourcePrisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
@@ -139,10 +140,7 @@ test('memory routing reads source before optional deployment inference and never
   const extractor = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => undefined) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async (_prisma, input) => {
-      utilityProvider = input.providerKey
-      return { model: 'deployment-utility', provider: input.providerKey }
-    }) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'deployment-utility', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async (_prisma, input) => {
       inferenceInput = input
       return {
@@ -158,7 +156,6 @@ test('memory routing reads source before optional deployment inference and never
   }, { origin, sourceRunId: origin.runId })
 
   await extractor(extractionInput)
-  assert.notEqual(utilityProvider, 'subscription/codex')
   assert.notEqual(inferenceInput?.agent.provider, 'subscription/codex')
   assert.equal(inferenceInput?.subscription, undefined)
   assert.equal(sourcePinAccesses, 2, 'memory extraction reads source policy without changing its pin')
@@ -171,7 +168,7 @@ test('malformed completed output is refused once; provider failures still propag
   const malformed = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async () => null) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async () => ({
       correlationId: origin.requestId,
       finalAnswer: 'not json',
@@ -188,7 +185,7 @@ test('malformed completed output is refused once; provider failures still propag
   const providerFailure = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async () => null) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async () => { throw new Error('provider unavailable') }) as typeof runInferenceGraph,
   }, { origin, sourceRunId: origin.runId })
   await assert.rejects(providerFailure(extractionInput), /provider unavailable/)
@@ -201,7 +198,7 @@ test('a shared agent run is classified in the same one call; a private agent run
     prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
       where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
     recordUsage: (async () => undefined) as unknown as typeof import('@nessie/runtime').recordInferenceUsage,
-    resolveUtility: (async () => ({ model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
+    resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async (_prisma, input) => {
       prompts.push(String(input.baseMessages[0]?.content))
       return {

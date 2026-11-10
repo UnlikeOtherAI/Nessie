@@ -13,6 +13,7 @@ import {
   NAME_JUDGE_TEAM_HOURLY_LIMIT,
   NAME_SHORTLIST_LIMIT,
   NAME_SHORTLIST_MAX_DISTANCE,
+  reasoningEffortForAgentEffort,
   type CommsContactJudgeJobPayload,
   type ContactJudgeVerdict,
 } from '@nessie/schemas'
@@ -194,10 +195,11 @@ export const executeCommsContactJudgeJob = async (
   if (deps.ledgerSigningConfigured && !payload.origin) return
 
   const modelConfig = deps.modelConfig ?? loadConfig().model
-  const fallback = { model: modelConfig.modelName ?? null, provider: modelConfig.serviceId ?? modelConfig.provider }
+  // The team's Low tier; a residency with no model judges nothing.
   const target = await (deps.resolveUtility ?? resolveUtilityModel)(prisma, {
-    organizationId: identity.organizationId, providerKey: fallback.provider,
-  }) ?? fallback
+    organizationId: identity.organizationId, teamId: identity.teamId,
+  }, 'low')
+  if (!target) return
 
   for (const candidate of await shortlist(prisma, identity)) {
     const pairKey = mergeSuggestionPairKey(identity.teamId, identity.contactId, candidate.contact_id)
@@ -247,7 +249,7 @@ export const executeCommsContactJudgeJob = async (
       maxOutputTokensOverride: JUDGE_MAX_OUTPUT_TOKENS,
       modelConfig: { ...modelConfig, temperature: 0 },
       organizationId: identity.organizationId,
-      reasoningEffort: 'low',
+      reasoningEffort: reasoningEffortForAgentEffort(target.effort),
       responseFormat: { type: 'json_object' },
       stream: false,
       requestHeadersForProvider: createProviderRequestHeadersResolver({

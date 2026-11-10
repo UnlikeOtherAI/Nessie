@@ -122,7 +122,8 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
         url: `/api/agents/models?agentId=${assistant.agentId}`,
       })
       assert.equal(response.statusCode, 200, `${next.role}: ${response.body}`)
-      assert.equal(response.json().data[0].model, 'gpt-5-mini', next.role)
+      // A person's own models only; the organisation's are tiers (GET /api/inference/tiers).
+      assert.deepEqual(response.json().data, [], next.role)
 
       // Another person's private agent is still not disclosed to a member, and
       // is still the owner's own to read.

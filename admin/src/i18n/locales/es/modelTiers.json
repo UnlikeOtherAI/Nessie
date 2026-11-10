@@ -1,55 +1,48 @@
 {
-  "levels": {
-    "1": {
-      "name": "Básico",
-      "description": "El coste más bajo. Sirve para tareas sencillas y rutinarias."
-    },
-    "2": {
-      "name": "Estándar",
-      "description": "Buen equilibrio entre coste y calidad para la mayoría de las tareas."
-    },
-    "3": {
-      "name": "Avanzado",
-      "description": "Razonamiento más sólido, con un coste mayor."
-    },
-    "4": {
-      "name": "Experto",
-      "description": "Para tareas complejas y exigentes."
-    },
-    "5": {
-      "name": "Premium",
-      "description": "La opción más potente y también la más cara."
-    }
-  },
-  "cost": "Coste: {{level}} de 5",
-  "runsOn": "Funciona con {{model}} · {{provider}}",
+  "cost": "Nivel {{level}} de {{of}}",
   "picker": {
     "currentModel": "Modelo actual",
-    "noneAvailable": "Ahora mismo no se puede usar ninguna de las opciones de modelo de tu organización. Pide ayuda a un administrador."
+    "noneAvailable": "No hay ningún modelo configurado para el lugar donde pueden funcionar los modelos de este equipo. Elige uno de tus propios modelos o pregunta a quien gestiona este Nessie."
   },
-  "settings": {
-    "title": "Selección de modelo simplificada",
-    "noChoicesSet": "No se ha definido ninguna opción.",
-    "ladderLabel": "Opciones, de la más económica a la más potente",
-    "nameFor": "Nombre visible para el nivel {{level}}",
-    "chooseModel": "Elige un modelo",
-    "noModelMatches": "Ningún modelo disponible coincide.",
-    "notOffered": "No se ofrece",
-    "remove": "Quitar",
-    "removeLevel": "Dejar de ofrecer {{name}}",
-    "catalogueUnavailable": "No se pudo leer el catálogo de modelos, así que ahora mismo no se pueden elegir modelos.",
-    "needsOne": "Elige un modelo para al menos un nivel para activar las opciones.",
-    "saveFailed": "No se pudieron guardar las opciones. No se ha cambiado nada.",
-    "loading": "Cargando la selección de modelo simplificada…",
-    "loadFailed": "No se pudo cargar la selección de modelo simplificada.",
-    "modelUnavailableNamed": "{{model}} está desactivado o ya no se ofrece aquí, así que la gente no ve {{name}}. Elige otro modelo o quítalo.",
-    "modelUnavailableReadOnly": "{{model}} está desactivado o ya no se ofrece aquí, así que la gente no ve {{name}} hasta que se mueva."
+  "tiers": {
+    "low": {
+      "name": "Bajo",
+      "description": "Trabajo rápido y rutinario al coste más bajo."
+    },
+    "medium": {
+      "name": "Medio",
+      "description": "Un buen equilibrio entre coste y calidad para la mayoría de los trabajos."
+    },
+    "high": {
+      "name": "Alto",
+      "description": "Un razonamiento más sólido para preguntas difíciles, a un coste mayor."
+    },
+    "xhigh": {
+      "name": "Muy alto",
+      "description": "Trabajo complejo que requiere pensar con cuidado a lo largo de muchos pasos."
+    },
+    "max": {
+      "name": "Máximo",
+      "description": "Los problemas más difíciles. Más lento y más caro."
+    },
+    "ultra": {
+      "name": "Ultra",
+      "description": "El modelo más capaz con su esfuerzo máximo. El más lento y el más caro."
+    }
   },
-  "overrides": {
-    "title": "Selección de modelo simplificada",
-    "on": "Activada: {{count}} opciones",
-    "on_one": "Activada: {{count}} opción",
-    "on_other": "Activada: {{count}} opciones",
-    "off": "Desactivada: las personas ven todos los modelos"
-  }
+  "residency": {
+    "eu": {
+      "name": "Solo Europa",
+      "description": "Modelos alojados en la Unión Europea."
+    },
+    "eu_us": {
+      "name": "Europa y Estados Unidos",
+      "description": "Modelos alojados en la Unión Europea o en Estados Unidos."
+    },
+    "global": {
+      "name": "En cualquier lugar",
+      "description": "Modelos alojados en cualquier lugar del mundo, incluida China. A menudo, el coste más bajo."
+    }
+  },
+  "runsOnModel": "Funciona con {{model}}"
 }
