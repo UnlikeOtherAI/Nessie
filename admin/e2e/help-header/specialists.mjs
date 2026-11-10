@@ -95,7 +95,7 @@ try {
       }
       const campaign = '/comms/newsletter/campaigns/30000000-0000-4000-8000-000000000001/content'
       await page.goto(`${ADMIN_URL}/e2e/newsletter/index.html?assistantFixture=1&designer=${before ? 1 : 0}&path=${encodeURIComponent(campaign)}`)
-      await page.getByText('Subject: Gift boxes are back', { exact: true }).waitFor()
+      await page.getByText('Subject: Gift boxes are back', { exact: false }).waitFor()
       if (before) await shot('newsletter-designer')
       else {
         await pressHeaderAction(page, 'Assistant')
