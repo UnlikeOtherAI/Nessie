@@ -179,7 +179,8 @@ export const reviewDashboardDesign = (input: {
   for (const widget of input.widgets) {
     if (seriesCount(widget) !== 1 || widget.definition?.presentation.legend === 'hidden') continue
     findings.push({ rule: 'legend_single_series', widgetId: widget.id,
-      message: `${named(widget)} shows a legend for one series. Set presentation.legend to "hidden".` })
+      message: `${named(widget)} has one series, which its title already names. `
+        + 'Set presentation.legend to "hidden".' })
   }
 
   for (const { widget, rect } of placed) {

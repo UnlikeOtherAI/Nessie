@@ -226,7 +226,7 @@ height in px. The check reads the large layout and the widget definitions:
 | `table_too_short` | a table is under 6 rows tall |
 | `stat_too_wide` | a number card is over 6 columns wide |
 | `tables_stacked` | three or more tables are each 12 columns wide |
-| `legend_single_series` | a timeseries or bar has one series and a visible legend |
+| `legend_single_series` | a timeseries or bar has one series and `legend` is not `hidden` |
 | `title_truncated` | a title is longer than ten characters a column plus two |
 | `too_many_series` | a timeseries or bar has more than 8 series |
 

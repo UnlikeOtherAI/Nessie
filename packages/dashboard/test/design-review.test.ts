@@ -139,13 +139,13 @@ test('tables_stacked fires once for three full-width tables', () => {
   'tables_stacked'), [])
 })
 
-test('legend_single_series fires only for one series with a visible legend', () => {
+test('legend_single_series fires only for one series whose legend is not hidden', () => {
   const lg = [rect(1, 0, 0, 6, 8), rect(2, 6, 0, 6, 8)]
   assert.deepEqual(review([trend(1, 'Revenue trend', 1, 'bottom'), bar(2, 'Revenue by region', 1, 'bottom')], lg), [
-    { rule: 'legend_single_series', widgetId: id(1),
-      message: '"Revenue trend" shows a legend for one series. Set presentation.legend to "hidden".' },
-    { rule: 'legend_single_series', widgetId: id(2),
-      message: '"Revenue by region" shows a legend for one series. Set presentation.legend to "hidden".' },
+    { rule: 'legend_single_series', widgetId: id(1), message: '"Revenue trend" has one series, which its title '
+      + 'already names. Set presentation.legend to "hidden".' },
+    { rule: 'legend_single_series', widgetId: id(2), message: '"Revenue by region" has one series, which its '
+      + 'title already names. Set presentation.legend to "hidden".' },
   ])
   assert.deepEqual(review([trend(1, 'Revenue trend', 1), bar(2, 'Revenue by region', 2, 'bottom')], lg), [])
 })
