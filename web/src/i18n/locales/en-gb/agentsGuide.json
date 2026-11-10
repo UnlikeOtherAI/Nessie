@@ -156,8 +156,8 @@
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
     "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours.",
-    "figureAlt": "An agent’s About tab: its name, short description, instructions and model level",
-    "figureCaption": "About: what it is told and what runs it."
+    "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
+    "figureCaption": "Access: who may use the agent and who may change it."
   },
   "memories": {
     "title": "What it remembers",
