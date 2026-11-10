@@ -273,7 +273,16 @@
     "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
     "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
     "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
-    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel."
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel.",
+    "issueProject": "Project",
+    "issueProjectPlaceholder": "Choose a project",
+    "issueSource": "GitHub source",
+    "issueSourcePlaceholder": "Choose a connected repository",
+    "issueArrivalHelp": "Labels, comments, and closing are written back to GitHub. Priority is kept in Nessie only.",
+    "issueSourceNone": "Connect a GitHub repository in this project’s Board settings → Connected sources, with Read & write.",
+    "issueOpenBoard": "Open project board in a new tab",
+    "issueInstructionsHelp": "The agent reads this each time a new issue arrives.",
+    "issueInstructionsExample": "For example: Label bugs and feature requests, set priority, and close clear duplicates with a link. Leave uncertain duplicates open."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -945,6 +954,17 @@
         "description": "Wakes the agent with what the recipients of a newsletter it follows up on did since it was last told: who clicked which link, who opened, who unsubscribed and why. Each campaign has its own thread.",
         "subject": "campaign",
         "listensTo": "The newsletters this agent follows up on, chosen in Clients › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "New GitHub issue",
+        "description": "Wakes the agent to label, prioritize and check new issues for duplicates. Existing issues are skipped.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "The issue predates this trigger; imported backlog is skipped.",
+          "issue_unavailable": "The issue is no longer open on this board."
+        }
       }
     }
   },

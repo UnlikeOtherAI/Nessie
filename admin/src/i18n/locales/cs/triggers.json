@@ -273,7 +273,16 @@
     "commentChannelNone": "Není připojena žádná facebooková stránka ani instagramový účet, ke kterému můžete přidat agenta. Připojte ho v části Klienti › Kanály.",
     "commentChannelHelp": "Agent odpovídá na nové veřejné komentáře u příspěvků tohoto kanálu. Jeho odpovědi uvidí každý, kdo vidí příspěvek.",
     "commentModeSuggestHelp": "Každou veřejnou odpověď a skrytí schvaluje člověk na kartě ve vlákně příspěvku.",
-    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje."
+    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje.",
+    "issueProject": "Projekt",
+    "issueProjectPlaceholder": "Vyberte projekt",
+    "issueSource": "Zdroj GitHub",
+    "issueSourcePlaceholder": "Vyberte připojený repozitář",
+    "issueArrivalHelp": "Štítky, komentáře a uzavření se zapisují zpět na GitHub. Priorita zůstává pouze v Nessie.",
+    "issueSourceNone": "Připojte repozitář GitHub v Nastavení nástěnky → Připojené zdroje tohoto projektu s režimem Čtení a zápis.",
+    "issueOpenBoard": "Otevřít nástěnku projektu na nové kartě",
+    "issueInstructionsHelp": "Agent si tyto pokyny přečte při příchodu každého nového problému.",
+    "issueInstructionsExample": "Například: Označ chyby a požadavky na funkce, nastav prioritu a uzavři jasné duplicity s odkazem. Nejisté duplicity nech otevřené."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -945,6 +954,17 @@
         "description": "Probudí agenta s tím, co od posledního oznámení udělali příjemci newsletteru, o který se stará: kdo klikl na který odkaz, kdo ho otevřel, kdo se odhlásil a proč. Každá kampaň má vlastní vlákno.",
         "subject": "newsletter",
         "listensTo": "Newslettery, o které se tento agent stará; vybírají se v Klienti › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nové GitHub issue",
+        "description": "Probudí agenta, aby novým issue přidal štítky, nastavil prioritu a ověřil duplicity. Stávající issue přeskočí.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "Issue vzniklo před tímto pravidlem; starší import se přeskočí.",
+          "issue_unavailable": "Issue už na této nástěnce není otevřené."
+        }
       }
     }
   },

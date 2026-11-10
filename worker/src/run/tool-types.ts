@@ -131,6 +131,8 @@ export type BuiltinToolRuntimeContext = {
     /** One level of the setting cascade; absent on a channel with no team. */
     teamId?: string | null
     projectId?: string | null
+    /** Direct-conversation identity loaded from the channel, never tool arguments. */
+    dmKey?: string | null
     /** The run's team (`resolveRunTeamId`): its room's project's team. */
     owningTeamId?: string | null
     systemChannelType?: ChannelSystemType | null

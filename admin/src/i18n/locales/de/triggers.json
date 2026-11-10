@@ -273,7 +273,16 @@
     "commentChannelNone": "Es ist keine Facebook-Seite und kein Instagram-Konto verbunden, dem Sie einen Agenten zuweisen dürfen. Verbinden Sie eines unter Klienten › Kanäle.",
     "commentChannelHelp": "Der Agent beantwortet neue öffentliche Kommentare zu den Beiträgen dieses Kanals. Wer einen Beitrag sieht, sieht auch die Antworten.",
     "commentModeSuggestHelp": "Eine Person genehmigt jede öffentliche Antwort und jedes Ausblenden auf der Karte im Thread des Beitrags.",
-    "commentModeAutomaticHelp": "Der Agent antwortet und blendet selbst aus, solange die Person, die ihn eingerichtet hat, den Kanal noch verwaltet."
+    "commentModeAutomaticHelp": "Der Agent antwortet und blendet selbst aus, solange die Person, die ihn eingerichtet hat, den Kanal noch verwaltet.",
+    "issueProject": "Projekt",
+    "issueProjectPlaceholder": "Projekt auswählen",
+    "issueSource": "GitHub-Quelle",
+    "issueSourcePlaceholder": "Verbundenes Repository auswählen",
+    "issueArrivalHelp": "Labels, Kommentare und das Schließen werden an GitHub übertragen. Die Priorität bleibt nur in Nessie.",
+    "issueSourceNone": "Verbinden Sie ein GitHub-Repository unter Board-Einstellungen → Verbundene Quellen dieses Projekts mit Lese- und Schreibzugriff.",
+    "issueOpenBoard": "Projektboard in einem neuen Tab öffnen",
+    "issueInstructionsHelp": "Der Agent liest diese Anweisungen bei jedem neuen Issue.",
+    "issueInstructionsExample": "Zum Beispiel: Fehler und Funktionswünsche kennzeichnen, Priorität setzen und eindeutige Duplikate mit einem Link schließen. Unsichere Duplikate offen lassen."
   },
   "meta": {
     "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
@@ -945,6 +954,17 @@
         "description": "Weckt den Agenten mit dem, was die Empfänger eines Newsletters, den er nachverfolgt, seit der letzten Meldung getan haben: wer auf welchen Link geklickt, wer ihn geöffnet und wer sich warum abgemeldet hat. Jede Kampagne hat ihren eigenen Thread.",
         "subject": "Kampagne",
         "listensTo": "Die Newsletter, die dieser Agent nachverfolgt; gewählt wird er unter Klienten › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Neues GitHub-Issue",
+        "description": "Weckt den Agenten, um neue Issues zu kennzeichnen, zu priorisieren und auf Duplikate zu prüfen. Bestehende Issues werden übersprungen.",
+        "subject": "Issue",
+        "skip": {
+          "backlog": "Das Issue ist älter als diese Regel; ältere Importe werden übersprungen.",
+          "issue_unavailable": "Das Issue ist auf diesem Board nicht mehr offen."
+        }
       }
     }
   },
