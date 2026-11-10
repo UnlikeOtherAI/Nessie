@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   bindExecutorCandidateBundleInTransaction,
   createExecutorConversationLeaseInTransaction,
@@ -17,6 +17,7 @@ import {
   type AuthorizedActionContext,
   type ImplementedExecutorOperationKey,
   type RunCreditBudgetIntent,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
 import { mapMessageRecord } from './message-read-model.js'
@@ -58,6 +59,14 @@ export const launchExecutorRun = async (
     content: string
     operationKeys: ImplementedExecutorOperationKey[]
     creditBudgetIntent?: RunCreditBudgetIntent
+    /**
+     * The launch message's id and what it records beside the launch, when the
+     * caller's request names them: Dev's New session uses its request id, so a
+     * retry collides instead of launching twice.
+     */
+    message?: { id: string; metadata: Record<string, Prisma.InputJsonValue> }
+    /** The call the run makes before the model is asked (`RunExecuteJobPayload.preparedToolCalls`). */
+    preparedToolCalls?: RunExecuteJobPayload['preparedToolCalls']
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
@@ -94,7 +103,8 @@ export const launchExecutorRun = async (
     const message = await createSystemAuthoredMessage(tx, {
       content: input.content,
       followedByUserIds: [actorContext.actor.actorId],
-      metadata: { executorLaunch: { operationKeys: input.operationKeys } },
+      ...(input.message ? { id: input.message.id } : {}),
+      metadata: { ...input.message?.metadata, executorLaunch: { operationKeys: input.operationKeys } },
       role: 'user',
       threadId: thread.id,
       userId: actorContext.actor.actorId,
@@ -193,6 +203,7 @@ export const launchExecutorRun = async (
           creditBudgetAuthorizerContext: actorContext,
         } : {}),
         messageId: message.id,
+        ...(input.preparedToolCalls ? { preparedToolCalls: input.preparedToolCalls } : {}),
         runId: parseRunId(run.id),
         taskId: parseTaskId(task.id),
         threadId: parseThreadId(thread.id),

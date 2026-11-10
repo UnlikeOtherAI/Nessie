@@ -27,6 +27,7 @@ import { AttentionSession, answerAttention, attention, BellBar } from './attenti
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
+import { answerSessionStart } from './session-starts'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -221,6 +222,8 @@ const answer = (url: string, init?: RequestInit): unknown => {
   if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
   if (attentionAnswer !== undefined) return attentionAnswer
+  const startAnswer = answerSessionStart(url, init)
+  if (startAnswer !== undefined) return startAnswer
   if (url.includes('/actions')) {
     const sessionId = url.split('/')[5] ?? ''
     const body = init?.body ? JSON.parse(String(init.body)) as typeof fixture.delivered[number] & {
