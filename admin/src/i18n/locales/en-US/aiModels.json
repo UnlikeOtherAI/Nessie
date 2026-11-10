@@ -229,7 +229,7 @@
     "builtIn": "These are Nessie’s starting models. They are saved with your first change.",
     "catalogueUnavailable": "The model list could not be read, so models cannot be chosen right now.",
     "emptyRunsOnDefault": "No level is set here. Agents run on this Nessie’s default model, {{model}}.",
-    "emptyUnavailable": "No level is set here, so organizations cannot choose {{residency}}.",
+    "emptyUnavailable": "No level is set here, so organizations cannot choose {{residency}}, and agents of organizations already on it cannot run.",
     "columns": {
       "tier": "Level",
       "model": "Model",
