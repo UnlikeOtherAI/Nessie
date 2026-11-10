@@ -84,7 +84,7 @@ export const ChannelAgentPanel = ({
               <button
                 className="admin-button admin-button-primary"
                 data-testid="channel-agent-edit"
-                onClick={() => void navigate(`/admin/agents/${agent.id}?tab=settings`)}
+                onClick={() => void navigate(`/admin/agents/${agent.id}`)}
                 type="button"
               >
                 {t('agentsPanel.edit')}

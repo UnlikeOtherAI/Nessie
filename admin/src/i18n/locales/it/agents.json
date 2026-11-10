@@ -222,7 +222,7 @@
     "title": "Esecuzioni non riuscite di recente",
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
-    "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
+    "empty": "Di recente nessuna attività avviata da solo è fallita.",
     "run": "Esecuzione {{runId}}",
     "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
@@ -521,9 +521,6 @@
       "private": "Solo tu",
       "team": "Condiviso con il team"
     },
-    "disabledTitle": "Le attività sono disattivate",
-    "disabledOwner": "Attiva le attività nelle Impostazioni della pagina dell’agente per fornirgli liste di controllo riutilizzabili.",
-    "disabledMember": "Le attività non sono attive per questo agente. Un proprietario o amministratore dell’organizzazione può attivarle nelle Impostazioni della pagina dell’agente.",
     "title": "Attività",
     "loading": "Caricamento attività…",
     "loadFailed": "Impossibile caricare le attività.",
@@ -664,7 +661,6 @@
       "makeTemplate": "Crea modello",
       "createFromTemplate": "Crea attività dal modello"
     },
-    "openSettings": "Apri le impostazioni",
     "createSchedule": "Crea pianificazione"
   },
   "mailbox": {

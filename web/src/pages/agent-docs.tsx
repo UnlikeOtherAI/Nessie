@@ -33,7 +33,7 @@ export const agentMedia = {
   memories: { height: 480, src: media('agent-memories'), width: 1280 },
   page: { height: 620, src: media('agent-page'), width: 1280 },
   schedule: { height: 440, src: media('trigger-schedule'), width: 640 },
-  settings: { height: 690, src: media('agent-settings'), width: 1280 },
+  settings: { height: 380, src: media('agent-settings'), width: 1087 },
   team: { height: 505, src: media('specialist-team'), width: 1280 },
   working: { height: 145, src: media('agent-working'), width: 1280 },
 } as const

@@ -223,7 +223,7 @@
     "title": "Nedávná selhání běhů",
     "loading": "Načítání nedávných selhání…",
     "loadFailed": "Nedávná selhání se nepodařilo načíst.",
-    "empty": "V poslední době neselhal žádný běh bez dozoru.",
+    "empty": "V poslední době neselhal žádný úkol, který spustil sám.",
     "run": "Běh {{runId}}",
     "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
   },
@@ -522,9 +522,6 @@
       "private": "Pouze vy",
       "team": "Sdíleno s týmem"
     },
-    "disabledTitle": "Úkoly jsou vypnuté",
-    "disabledOwner": "Zapněte úkoly v Nastavení na stránce agenta, aby mohl používat opakovaně použitelné kontrolní seznamy.",
-    "disabledMember": "Tento agent nemá zapnuté úkoly. Vlastník nebo správce organizace je může zapnout v Nastavení na stránce agenta.",
     "title": "Úkoly",
     "loading": "Načítání úkolů…",
     "loadFailed": "Úkoly se nepodařilo načíst.",
@@ -666,7 +663,6 @@
       "makeTemplate": "Vytvořit šablonu",
       "createFromTemplate": "Vytvořit úkol ze šablony"
     },
-    "openSettings": "Otevřít nastavení",
     "createSchedule": "Vytvořit plán"
   },
   "mailbox": {

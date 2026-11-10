@@ -1,32 +1,26 @@
 {
   "about": {
     "askManager": "chiedi loro di cambiarlo",
-    "chooseModel": "Scegline un altro in Impostazioni",
+    "chooseModel": "Scegli un altro modello",
     "emailSuspended": "Il suo indirizzo email è sospeso",
-    "helperDescription": "un aiutante che ha creato per parte del suo lavoro",
-    "hiddenParent": "Un agente che non puoi vedere",
+    "hiddenParent": "un agente che non puoi vedere",
     "inProject": "Nel progetto",
     "inProjects": "Nei progetti",
-    "lastActive": "Ultimo {{date}} attivo.",
     "modelUnavailable": "Il suo modello non è più disponibile, quindi non può iniziare un nuovo lavoro.",
     "needsAttention": "Ha bisogno di attenzione",
     "noChannels": "Non in nessun canale che puoi ancora vedere. Aggiungilo a un canale dai membri di quel canale.",
-    "noModel": "Nessun modello scelto",
     "oneScheduleStopped": "Una pianificazione ha interrotto l'esecuzione.",
     "schedulesStopped": "Le pianificazioni {{count}} hanno interrotto l'esecuzione.",
     "openSchedule": "Apri pianificazione",
-    "oneToolOn": "{{count}} strumento attivo",
-    "toolsOn": "{{count}} strumenti attivi",
     "privateConversation": "Solo nella conversazione privata del suo proprietario.",
-    "recentActivity": "Attività recente",
-    "seeConversations": "Vedi le sue conversazioni e le sue corse",
-    "startedBy": "Iniziato da",
-    "whatItIs": "Di cosa si tratta",
-    "whatItMayUse": "A cosa può servire",
     "whereItWorks": "Dove funziona",
-    "whoManages": "Chi lo gestisce",
-    "workingUsing": "Funzionante: utilizzando {{tool}}.",
-    "skillAccessHelp": "Le competenze guidano il lavoro dell’agente. Accesso decide quali strumenti e dati può usare."
+    "helperOf": "Creato da",
+    "emailAt": "Indirizzo e-mail:",
+    "oneRunFailed": "Un’attività che ha avviato da solo non è riuscita.",
+    "runsFailed": "{{count}} attività che ha avviato da solo non sono riuscite.",
+    "seeFailures": "Vedi cosa è andato storto",
+    "openEmailSettings": "Apri le impostazioni della sua e-mail",
+    "helperPurpose": "per aiutarlo in parte del suo lavoro."
   },
   "access": {
     "appGrant": "Le app connesse che può utilizzare vengono scelte negli agenti di ciascuna app con accesso.",
@@ -34,59 +28,57 @@
     "cloudBrowser": "Navigatore cloud",
     "computerGrant": "Su quali computer può funzionare viene scelto nella scheda Agenti di ciascun computer.",
     "computersAppsResearch": "Computer, app e ricerca",
-    "editDescription": "Attiva o disattiva gli strumenti e le app connesse; ogni interruttore si salva appena lo premi e l’interruttore di una sezione agisce sull’intera sezione. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario o amministratore dell’organizzazione.",
-    "emailAddress": "Indirizzo e-mail",
-    "noBrowser": "Questo agente non ha un browser. Un proprietario o un amministratore dell’organizzazione lo attiva con l’interruttore Browser qui sopra.",
+    "editDescription": "Attiva o disattiva strumenti e app. Il browser cloud, il progetto e altri strumenti protetti sono concessi da un proprietario o amministratore dell’organizzazione.",
+    "noBrowser": "Solo un proprietario o amministratore dell’organizzazione può attivarlo.",
     "openApps": "Apri App",
     "openComputers": "Apri Computer",
     "openResearch": "Ricerca aperta",
-    "readDescription": "Gli strumenti e le app connesse che questo agente può utilizzare. Solo chi lo gestisce può cambiarli.",
+    "readDescription": "Solo chi gestisce questo agente può modificare queste impostazioni.",
     "researchGrant": "La ricerca viene concessa sulla pagina del servizio di ricerca.",
     "toolsAndApps": "Strumenti e app",
     "accountGrant": "Collega o ricollega i tuoi account per consentire all’agente di usarli quando glielo chiedi.",
     "openAccounts": "Apri account collegati",
-    "email": "Email"
+    "email": "Email",
+    "whoMayUse": "Chi può usarlo",
+    "privateAgent": "Solo il suo proprietario può usare questo agente.",
+    "sharedAgent": "Tutto il team può usare questo agente.",
+    "visibilityFixed": "È stato scelto alla creazione dell’agente e non si può modificare.",
+    "whoMayChange": "Chi può modificarlo"
   },
   "activity": {
     "conversations": "Conversazioni",
-    "failedRuns": "Esecuzioni fallite",
+    "failedRuns": "Attività non riuscite",
     "helpersStarted": "Assistenti avviati",
     "loadingMessages": "Caricamento messaggi…",
     "loadingMessagesLabel": "Caricamento messaggi",
-    "mailbox": "Cassetta postale",
     "messageDetails": "Dettagli del messaggio (tecnici)",
     "messagePageUnavailable": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova.",
     "noVisibleMessages": "Nessun messaggio visibile in questa pagina",
-    "openMail": "Apri la sua posta",
     "restartNewest": "Riparti dai più recenti",
-    "rightNow": "Proprio adesso",
-    "todos": "Attività",
     "toolLog": "Registro degli strumenti (tecnico)",
     "visibleMessageOne": "{{count}} messaggio visibile in questa pagina",
-    "visibleMessages": "{{count}} messaggi visibili in questa pagina",
-    "workingOnRequest": "Sta elaborando una richiesta.",
-    "openTodos": "Apri le attività"
+    "visibleMessages": "{{count}} messaggi visibili in questa pagina"
   },
   "assistant": {
     "actions": {
-      "access": "attiva o disattiva i suoi strumenti su Access, per poterli salvare",
+      "access": "attivare o disattivare i suoi strumenti in Avanzate, sotto Accesso, lasciando a te il salvataggio",
       "createAccess": "scegli i suoi strumenti",
       "createInstructions": "scrivere le sue istruzioni",
       "createSettings": "stabilirne il nome, il ruolo e il modello",
-      "instructions": "riscrivere le sue istruzioni in Istruzioni",
-      "settings": "cambiarne il nome, il ruolo e il modello nelle Impostazioni"
+      "instructions": "riscriverne le istruzioni in Informazioni",
+      "settings": "cambiarne il nome, la descrizione e il modello in Informazioni"
     },
     "context": {
-      "about": "Cos'è questo agente, dove funziona e tutto ciò che richiede attenzione.",
-      "access": "Gli strumenti, le app, il browser cloud e l'indirizzo e-mail che questo agente può utilizzare.",
-      "activity": "Le sue conversazioni, l’esecuzione in corso e quelle non riuscite.",
-      "instructions": "Le sue istruzioni, il suo modo di comunicare e i suoi documenti.",
+      "about": "Il suo nome, le istruzioni e il modello, dove lavora e ciò che richiede attenzione.",
+      "access": "Chi può usare questo agente e gli strumenti, le app, il browser cloud e l’indirizzo e-mail che può usare.",
+      "activity": "Le sue conversazioni, le esecuzioni non riuscite e il registro degli strumenti.",
       "schedule": "Tutto ciò che sveglia questo agente: pianificazioni, intervalli, colonne della scheda e controlli dei documenti.",
-      "settings": "Il suo nome, ruolo, modello, impegno, budget di crediti, voce, proprietà e cose da fare.",
       "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team",
       "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente.",
       "skills": "scegliere le competenze che questo agente può usare",
-      "memories": "Ciò che questo agente ricorda del lavoro con te o per il team."
+      "memories": "Ciò che questo agente ricorda del lavoro con te o per il team.",
+      "advanced": "L’accesso ai suoi documenti, ricordi, accesso e attività, e l’interruttore delle attività.",
+      "documents": "I suoi file di istruzioni e altri documenti."
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -97,7 +89,7 @@
     "helpBody": "Le schede mostrano istruzioni, accesso e impostazioni dell’agente. Se puoi modificarlo, le modifiche vengono salvate automaticamente. Il Designer di agenti può aiutarti quando è disponibile."
   },
   "builtIn": {
-    "description": "Puoi scegliere la tua connessione IA per le conversazioni private; la sua configurazione condivisa cambia solo quando Nessie viene aggiornata.",
+    "description": "Nessie gestisce questo agente, quindi la sua configurazione non si può modificare qui. Puoi scegliere il modello che usa nelle tue conversazioni.",
     "provided": "Fornito da Nessie"
   },
   "config": {
@@ -122,14 +114,14 @@
     },
     "enableTodos": "Attiva le attività per questo agente",
     "instructions": "Istruzioni",
-    "instructionsHelp": "Cosa fa questo agente e come dovrebbe funzionare; ogni corsa inizia da lì. Salvato come AGENTS.md. Tieni fuori i segreti: chiunque possa leggere i suoi documenti può leggerlo.",
+    "instructionsHelp": "Cosa fa questo agente e come deve lavorare. Non inserire password o chiavi: chiunque possa aprire i suoi documenti può leggere questo testo.",
     "instructionsPlaceholder": "Istruzioni per l’agente…",
     "model": "Modello",
     "name": "Nome",
     "namePlaceholder": "es. Revisore del codice",
     "role": "Breve descrizione",
     "rolePlaceholder": "Compare accanto al nome, ad es. Revisore del codice",
-    "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
+    "todosHelp": "Elenchi di controllo che questo agente può seguire. Chiunque veda l’agente può leggerne i passaggi, quindi non inserire nulla di riservato.",
     "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare.",
     "contextStrategy": "Contesto di lavoro",
     "contextStandard": "Standard",
@@ -142,8 +134,7 @@
     "cancel": "Annulla",
     "createAgent": "Crea agente",
     "creating": "Creazione…",
-    "newAgent": "Nuovo agente",
-    "toolsDescription": "Gli strumenti integrati sono attivi a meno che non li disattivi; iniziano le app connesse e gli strumenti protetti."
+    "newAgent": "Nuovo agente"
   },
   "errors": {
     "createFailed": "Impossibile creare l'agente.",
@@ -165,22 +156,15 @@
   },
   "instructions": {
     "loadError": "Impossibile caricare le istruzioni di questo agente.",
-    "allowed": "consentito",
-    "checklists": "Liste di controllo",
-    "checklistsDescription": "Cose da fare riutilizzabili su cui questo agente può lavorare; si può ripetere secondo un programma.",
-    "documents": "I suoi documenti",
-    "documentsDescription": "L'intero spazio dei documenti, AGENTS.md e personality.md tra questi. Un documento può essere condiviso in modo più ristretto rispetto all'agente.",
     "noDocumentAccess": "Puoi vedere questo agente, ma non le sue istruzioni o i suoi documenti.",
     "overTokenLimit": "Queste istruzioni sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere il lavoro.",
-    "todosOff": "Le cose da fare sono terminate per questo agente.",
-    "turnOnTodos": "Attivali nelle Impostazioni",
-    "openTodos": "Apri le attività",
     "restoreTitle": "Ripristina le istruzioni obbligatorie",
     "restoreDescription": "Un file obbligatorio è stato archiviato. Ripristinalo per leggere o modificare queste istruzioni. La cronologia verrà conservata.",
     "restoring": "Ripristino…",
     "restoreFile": "Ripristina il file obbligatorio",
     "restoreOwner": "Chiedi alla persona che gestisce questo agente di ripristinare il file obbligatorio.",
-    "restoreFailed": "Impossibile ripristinare il file. Ricarica le istruzioni e riprova."
+    "restoreFailed": "Impossibile ripristinare il file. Ricarica le istruzioni e riprova.",
+    "retry": "Riprova"
   },
   "save": {
     "discard": "Scarta le modifiche",
@@ -193,10 +177,7 @@
     "connectedAccounts": "Account collegati",
     "deleteAgent": "Elimina agente",
     "deleteBody": "Verranno eliminate anche le sue cartelle di documenti.",
-    "deleteFailed": "Impossibile eliminare questo agente.",
     "deleteThisAgent": "Elimina questo agente",
-    "deleteTitle": "Eliminare {{name}}?",
-    "modelAndLimits": "Modello e limiti",
     "telephoneTitle": "Voce telefonica",
     "telephoneModel": "Modello",
     "telephoneOpenAi": "OpenAI",
@@ -209,23 +190,21 @@
     "modelMissing": "Manca un modello? Chiedi a un amministratore dell'organizzazione di attivarlo.",
     "modelsAdminPrefix": "I modelli offerti dall’organizzazione si scelgono in",
     "nameAndRole": "Nome e descrizione",
-    "ownership": "Proprietà",
     "planHelpPrefix": "Per eseguirlo su un piano AI a pagamento, collega il piano",
-    "todos": "Attività",
-    "visibility": "Visibilità"
+    "todos": "Attività"
   },
   "tabs": {
-    "about": "Di",
+    "about": "Informazioni",
     "access": "Accesso",
     "activity": "Attività recente",
     "ariaLabel": "Sezioni agente",
-    "instructions": "Istruzioni",
     "schedule": "Programma",
-    "settings": "Impostazioni",
     "subAgents": "Sottoagenti",
     "todos": "Attività",
     "skills": "Competenze",
-    "memories": "Ricordi"
+    "memories": "Ricordi",
+    "advanced": "Avanzate",
+    "documents": "Documenti"
   },
   "proposal": {
     "body": "L’assistente ha modificato: {{fields}}. Non viene salvato nulla finché non lo applichi.",
@@ -241,5 +220,16 @@
       "contextStrategy": "il contesto di lavoro",
       "voiceName": "la voce"
     }
+  },
+  "status": {
+    "using": "Sta usando {{tool}}"
+  },
+  "advanced": {
+    "accessDescription": "Gli strumenti e le app che può usare, e chi può usarlo.",
+    "activityDescription": "Le sue conversazioni passate e le attività non riuscite.",
+    "documentsDescription": "I suoi file di istruzioni e tutto ciò che conserva.",
+    "memoriesDescription": "Ciò che ha imparato su di te e sul team.",
+    "otherSettings": "Altre impostazioni",
+    "back": "Torna ad Avanzate"
   }
 }

@@ -34,7 +34,7 @@ try {
       const row = page.getByRole('row').filter({ hasText: 'Personal Assistant' })
       if (width === 390) await row.tap()
       else { await row.focus(); await row.press('Enter') }
-      await page.getByTestId('agent-tab-settings').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
       const model = page.locator('#agent-model')
       await model.waitFor()
       assert.ok((await model.inputValue()).includes('Fixture model'), 'the effective model is visible')
@@ -52,9 +52,9 @@ try {
       await model.click()
       await page.getByRole('listbox').waitFor()
       await page.keyboard.press('Escape')
-      await page.getByTestId('agent-tab-settings').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
       await page.reload()
-      await page.getByTestId('agent-tab-settings').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
       assert.ok((await page.locator('#agent-model').inputValue()).includes('Fixture model'))
       assert.deepEqual(errors, [])
       process.stdout.write(`Agent list → model settings, picker and reload passed at ${width}px.\n`)
@@ -70,14 +70,14 @@ try {
   try {
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=fails-once`)
     await page.getByText('Agents could not be loaded.', { exact: false }).waitFor()
-    await page.getByTestId('agent-tab-settings').waitFor({ timeout: 30_000 })
+    await page.getByTestId('agent-tab-about').waitFor({ timeout: 30_000 })
     const requests = await page.evaluate(() => window.__todoFixture.requests)
     assert.equal(requests.filter(request => request === `GET /api/agents/${agentId}`).length, 2)
     assert.ok(!requests.some(request => request.includes('/model-tiers?')))
     assert.ok(!requests.some(request => request.includes('/api/tools')))
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=missing`)
     await page.getByText('This agent could not be found.', { exact: false }).waitFor()
-    assert.equal(await page.getByTestId('agent-tab-settings').count(), 0,
+    assert.equal(await page.getByTestId('agent-tab-about').count(), 0,
       'a real detail refusal still withholds settings')
     assert.deepEqual(errors, [])
     process.stdout.write('Transient detail failure recovered; genuine detail 404 stayed closed.\n')
