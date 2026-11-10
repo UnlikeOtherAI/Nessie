@@ -1,32 +1,44 @@
+import { loadConfig } from '@nessie/config'
 import type { AgentEffort } from '@nessie/schemas'
+import { resolveOrganisationModel } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
-
-import { resolveRunOrganisationModel, type OrganisationModelTarget } from './organisation-model.js'
 
 // Utility model (spec §8).
 //
-// Compaction notes, checkpoint notes and bounded document analysis do not need
-// the run's headline model. On the organisation's models they run on the Low
-// tier of the run's team, resolved through the same plan and residency as the
-// headline model, so a helper can never reach a host the residency excludes.
-// A run on a person's own model has no utility model: every helper call stays
-// on that model and its purse. Resolved once per execution.
+// Compaction notes, checkpoint notes, tool auto-review, bounded document
+// analysis and the worker's own judges (contact names, CRM facts, record
+// watches, memory extraction) do not need a headline model. On the
+// organisation's models they run on the Low tier of the team the work is for,
+// resolved through the same installation plan and residency as every run, so
+// a helper can never reach a host the residency excludes. A run on a person's
+// own model has no utility model: every helper call stays on that model and
+// its purse.
 
 export type UtilityModel = { effort: AgentEffort; model: string; provider: string }
 
+export type UtilityModelTarget = {
+  organizationId: string
+  /** The team the work is for; null answers to the organisation's residency. */
+  teamId: string | null
+}
+
+const deploymentModelConfig = loadConfig().model
+
 /**
- * The Low tier for this run's team, or null when the residency has no model —
- * the helper then runs on the run's own model. An assigned tier runs at its
- * own effort; the deployment's model at the run's.
+ * The Low tier for this team, or null when its residency has no model — the
+ * caller then makes no call (a run's helper falls to the run's own admitted
+ * model). An assigned tier runs at its own effort; the deployment's model at
+ * `deploymentEffort`, the effort the caller asks for where no tier names one.
  */
 export const resolveUtilityModel = async (
   prisma: Pick<PrismaClient, 'installationSetting' | 'scopedSetting'>,
-  context: OrganisationModelTarget & { agent: { effort: AgentEffort } },
+  target: UtilityModelTarget,
+  deploymentEffort: AgentEffort,
 ): Promise<UtilityModel | null> => {
-  const resolution = await resolveRunOrganisationModel(prisma, context, 'low')
+  const resolution = await resolveOrganisationModel(prisma, { ...target, config: deploymentModelConfig, tier: 'low' })
   if (resolution.kind === 'unavailable') return null
   return {
-    effort: resolution.kind === 'assigned' ? resolution.effort : context.agent.effort,
+    effort: resolution.kind === 'assigned' ? resolution.effort : deploymentEffort,
     model: resolution.model,
     provider: resolution.provider,
   }

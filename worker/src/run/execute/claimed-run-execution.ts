@@ -20,6 +20,7 @@ import { prepareRunExecution, runArmToolIds } from './run-setup.js'
 import { steeringProbeOf } from './run-steering.js'
 import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
+import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
 
 /** Execute a claimed run through the sole setup, inference, loop and outcome path. */
@@ -85,7 +86,9 @@ export const executeClaimedRun = async (
   // Helpers (compaction, checkpoint notes, document analysis) on the
   // organisation's models run on the team's Low tier; a run on a person's own
   // model keeps every helper call on that model and its purse.
-  const utilityModel = organizationPays ? await resolveUtilityModel(deps.prisma, context) : null
+  const utilityModel = organizationPays ? await resolveUtilityModel(deps.prisma, {
+    organizationId: context.channel.organizationId, teamId: organisationModelTeamId(context),
+  }, context.agent.effort) : null
 
   // One Stop/Pause watch per execution (`run-control.ts`), started with the
   // loop: it feeds the run-scoped signal every tool call and model call of the
