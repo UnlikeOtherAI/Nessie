@@ -278,15 +278,21 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         definition: {
           type: 'object',
           description:
-            'A widget definition: { kind, schemaVersion: 1, sourceId, presentation: '
-            + '{ title, subtitle?, caption?, tone?, legend? }, binding: {...}, '
-            + 'format?: { kind } }. The binding shape depends on kind — stat takes '
-            + '{ value, compareTo?, higherIsBetter? } and may take options { icon } '
-            + 'where icon is one of chart, users, revenue, cart, clock, server, '
-            + 'database, bolt, check, warning; timeseries { x, series[] }, bar '
-            + '{ category, series[] }, donut { category, value }, gauge { value, '
-            + 'target }, scatter { x, y, label? }, table { columns[] }, status '
-            + '{ state, since?, stateMap }.',
+            'A widget definition: { kind, schemaVersion: 1, sourceId, presentation, binding, '
+            + 'format?: { kind }, options? }. presentation { title, subtitle? (period or scope), '
+            + 'detail? (stat: one line under the number), caption?, tone?, legend?: "hidden"|"bottom"|"right", '
+            + 'status?: { label, tone } (a small chip beside the title), style?: "emphasis" (the one headline '
+            + 'card) }. binding and options by kind — stat { value, compareTo?, higherIsBetter?, spark? }: '
+            + 'spark is a numeric column drawn as a sparkline across the source\'s rows, oldest first, while '
+            + 'the card shows the latest row; compareTo with higherIsBetter shows the change against that '
+            + 'column; options { icon }: chart, users, revenue, cart, clock, server, database, bolt, check, '
+            + 'warning. timeseries { x, series: [{ key, label }] }, options { shape: "line"|"area"|"column", '
+            + 'curve: "linear"|"monotone"|"step", stacked }: column for counted events per period. bar '
+            + '{ category, series[] }, options { orientation: "horizontal"|"vertical", stacked }. donut '
+            + '{ category, value }. gauge { value, target }. scatter { x, y, label? }. table { columns[] }, '
+            + 'each { key, label, format?, linkTo?, display?: "text"|"badge"|"bar", tones?: '
+            + '{ "<source value>": tone } }: badge draws a short categorical value as a toned chip, bar draws '
+            + 'a number beside a bar scaled to the column\'s largest value. status { state, since?, stateMap }.',
         },
       },
       required: ['dashboardId', 'definition'],
@@ -301,14 +307,17 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Update A Widget',
     description:
       'Replace a widget\'s definition — retitle it, rebind a field, change its '
-      + 'tone, switch a chart between line and area. Send the complete definition, '
+      + 'tone, switch a chart between line, area and column. Send the complete definition, '
       + 'not a patch. A widget a person has locked cannot be changed by an agent; '
       + 'say so rather than trying another way.',
     parameters: {
       type: 'object',
       properties: {
         widgetId: { type: 'string' },
-        definition: { type: 'object', description: 'The full replacement definition.' },
+        definition: {
+          type: 'object',
+          description: 'The full replacement definition, in the dashboard_widget_add shape.',
+        },
       },
       required: ['widgetId', 'definition'],
     },
@@ -318,18 +327,32 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'dashboard_widget_move',
     category: 'dashboards',
-    summary: 'Set dashboard widget positions and sizes.',
+    summary: 'Arrange dashboard widgets in rows, or set exact positions and sizes.',
     label: 'Move Or Resize Widgets',
     description:
-      'Reposition and resize widgets on the canvas — this is what "move that one '
-      + 'to the top" or "make the chart wider" means. Send the full desired layout '
-      + 'for the large breakpoint; the rest are derived. The grid is 12 columns '
-      + 'and each kind has a minimum size, so a layout that would not fit is '
-      + 'refused rather than silently squashed.',
+      'Arrange the whole dashboard. Send rows, top to bottom, each listing its widgets left to right: '
+      + 'rows fill the width and line up, and the smaller breakpoints are derived. Name every widget '
+      + 'once. A row\'s height is in grid rows, h rows being 44h - 12 px (4 is 164 px, 8 is 340 px); '
+      + 'left out, it is the tallest default in the row: stat 4, status 3, gauge 5, timeseries, bar, '
+      + 'donut and scatter 8, table 10. Use rects only for exact placement on the 12-column large '
+      + 'grid. Send exactly one of rows or rects. A layout that does not fit its widgets is refused '
+      + 'rather than squashed.',
     parameters: {
       type: 'object',
       properties: {
         dashboardId: { type: 'string' },
+        rows: {
+          type: 'array',
+          description: 'Rows, top to bottom.',
+          items: {
+            type: 'object',
+            properties: {
+              widgetIds: { type: 'array', items: { type: 'string' }, description: 'Left to right.' },
+              height: { type: 'integer', description: 'Grid rows. Leave out for the default.' },
+            },
+            required: ['widgetIds'],
+          },
+        },
         rects: {
           type: 'array',
           description:
@@ -338,7 +361,7 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           items: { type: 'object' },
         },
       },
-      required: ['dashboardId', 'rects'],
+      required: ['dashboardId'],
     },
     // Mutating: writes a row a person will see.
     safe: false,
@@ -369,7 +392,8 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Replace the dashboard-level presentation in one versioned change. Use it for requests such as '
       + '"show Q2 only", "make this executive-ready", or "add source notes". Send the complete '
       + 'presentation: { filters: [{ id, sourceId, column, label, values }], insights: [{ id, text, tone }], '
-      + 'attributions: [{ sourceId, label?, visible? }], style: "standard"|"executive" }. Filters use '
+      + 'attributions: [{ sourceId, label?, visible? }], style: "standard"|"executive" }. An insight\'s '
+      + 'tone colours its callout. Filters use '
       + 'exact source values only; they cannot run code or expressions. Source facts remain immutable — this '
       + 'only controls their visible label and whether a source note is shown.',
     parameters: {
