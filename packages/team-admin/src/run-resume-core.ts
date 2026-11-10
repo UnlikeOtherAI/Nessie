@@ -139,6 +139,7 @@ export const resumeSuspendedRun = async (
       outcomeProfileRevisionId: true,
       outcomeModelProvider: true,
       outcomeModel: true,
+      organisationModelPin: true,
       modelSubscriptionId: true,
       modelSubscriptionEpoch: true,
       modelFundingVersion: true,
