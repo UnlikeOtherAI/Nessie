@@ -1,3 +1,4 @@
+import { buildTeamReadableAgentWhere } from '@nessie/db'
 import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
   TeamMembershipSnapshotError, isAgentAccessibleToActor } from '@nessie/team-admin'
 import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
@@ -5,6 +6,14 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 
 export type PublicationReader = { userId: string; role: string; uoaMembershipVerified: boolean }
+
+/** The canonical public-binding arm proves reach for the whole team without anyone's roster credentials. */
+export const publicationTeamCanReadAgent = async (
+  context: Pick<BuiltinToolRuntimeContext, 'prisma'>,
+  input: { organizationId: string; teamId: string; agentId: string },
+): Promise<boolean> => (await context.prisma.agent.count({ where: {
+  id: input.agentId, ...buildTeamReadableAgentWhere(input),
+} })) > 0
 
 /** Every actual destination reader must have canonical reach to an agent source. */
 export const publicationAudienceCanReadAgent = async (

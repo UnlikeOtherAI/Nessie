@@ -88,41 +88,46 @@ export const agentWorkingInTeamWhere = (teamId: string): Prisma.AgentWhereInput 
  * another permission from agent visibility composes this fragment instead of
  * restating either arm.
  */
-export const buildVisibleAgentWhere = (
-  input: VisibleAgentWhereInput,
+const buildAgentAudienceWhere = (
+  input: Pick<VisibleAgentWhereInput, 'organizationId' | 'teamId'>,
+  person?: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
   organizationId: input.organizationId,
   systemManaged: false,
   siteAgentInstallation: conversableSiteAgentFilter(),
   deletedAt: null,
   AND: [
-    // The team first: no arm below reaches an agent of another team, for an
-    // owner or for somebody who is in both teams.
     agentInSelectedTeamWhere(input.teamId),
     {
       OR: [
         {
-          // A bound agent is visible wherever the person can see it working:
-          // in a public channel or one they explicitly joined.
           bindings: {
             some: {
               channel: {
                 organizationId: input.organizationId,
                 ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
-                OR: [
+                ...(person ? { OR: [
                   { visibility: 'public' },
-                  { members: { some: { userId: input.userId } } },
-                ],
+                  { members: { some: { userId: person.userId } } },
+                ] } : { visibility: 'public' }),
               },
             },
           },
         },
-        buildOwnedAgentWhere(input),
+        ...(person ? [buildOwnedAgentWhere(person)] : []),
       ],
     },
-    buildAgentVisibilityWhere(input),
+    person ? buildAgentVisibilityWhere(person) : { visibility: 'team' },
   ],
 })
+
+export const buildVisibleAgentWhere = (input: VisibleAgentWhereInput): Prisma.AgentWhereInput =>
+  buildAgentAudienceWhere(input, input)
+
+/** An agent every member of the selected team can read, independent of personal membership or stewardship. */
+export const buildTeamReadableAgentWhere = (
+  input: Pick<VisibleAgentWhereInput, 'organizationId' | 'teamId'>,
+): Prisma.AgentWhereInput => buildAgentAudienceWhere(input)
 
 export const listVisibleAgentIdsForUser = async (
   prisma: Pick<PrismaClient, 'agent'>,
