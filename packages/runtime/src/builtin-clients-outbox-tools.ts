@@ -29,9 +29,12 @@ const MESSAGE_PROPERTIES = {
   },
   subject: { description: 'Email only: the subject.', type: 'string' },
   body: { description: 'The message as it would be sent, written for this person.', type: 'string' },
-  reason: { description: 'Why this person, and why now, in your own words.', type: 'string' },
+  reason: { description: 'Why this person, and why now, in a sentence or two. The reviewer reads it above the '
+    + 'message: plain words, no IDs, version numbers or tool terms, and nothing about how the draft was made.',
+    type: 'string' },
   findings: {
-    description: 'The facts you relied on, each pointing at the evidence it came from.',
+    description: 'The facts you relied on, each pointing at the evidence it came from. The reviewer reads them: '
+      + 'state each fact plainly. The evidence entry carries the link, so leave IDs and version numbers out.',
     items: {
       properties: {
         text: { type: 'string' },
@@ -48,8 +51,10 @@ const MESSAGE_PROPERTIES = {
       properties: {
         id: { description: 'A short id the findings point at.', type: 'string' },
         kind: { enum: [...OUTBOX_EVIDENCE_KINDS], type: 'string' },
-        title: { type: 'string' },
-        detail: { description: 'Where it lives or what it shows, in a few words.', type: 'string' },
+        title: { description: 'The name a person knows it by, like the document title or "Venue website".',
+          type: 'string' },
+        detail: { description: 'Where it lives or what it shows, in a few words a person would use. '
+          + 'A row or page number helps; an internal ID does not.', type: 'string' },
         href: { description: 'A Nessie path (/documents/…, /dashboards/…) or an https address.', type: 'string' },
       },
       required: ['id', 'kind', 'title', 'href'],
