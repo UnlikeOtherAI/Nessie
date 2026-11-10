@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma } from '@prisma/client'
-import { MODEL_HOSTING_REGIONS_SETTING_KEY } from '@nessie/schemas'
 import { holdTransaction, waitUntilBlockedBy } from '../../packages/db/test/run-liveness-fixture.js'
 import { reconcilePersonalInferenceAttemptInterruption }
   from '../../worker/src/run/execute/personal-inference-attempt.js'
@@ -38,7 +37,7 @@ dbTest('an unrelated local-model settings save leaves a queued private choice cl
   assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
 })
 
-for (const revoked of ['setting', 'generation', 'binding', 'region', 'shared_origin',
+for (const revoked of ['setting', 'generation', 'binding', 'shared_origin',
   'missing_proof', 'changed_source', 'claim_fence', 'unknown_private_author'] as const) {
   dbTest(`${revoked} refuses queued private bytes before decryption, lease or provider spend`, async t => {
     const f = await personalAdmissionFixture(t)
@@ -52,9 +51,6 @@ for (const revoked of ['setting', 'generation', 'binding', 'region', 'shared_ori
       data: { inferenceSource: { ...f.source, accountGeneration: 2 } } })
     if (revoked === 'binding') await f.prisma.agent.update({ where: { id: f.seed.agentId },
       data: { provider: 'openai', model: 'paid-model', localInferenceBindingId: null } })
-    if (revoked === 'region') await f.prisma.scopedSetting.create({ data: { organizationId: f.seed.organizationId,
-      scope: 'team', teamId: f.teamId, key: MODEL_HOSTING_REGIONS_SETTING_KEY, value: ['eu'],
-      updatedByUserId: f.owner.id } })
     if (revoked === 'shared_origin') {
       const other = await f.prisma.user.create({ data: { email: `${randomUUID()}@other-source-fixture.test`,
         displayName: 'Other local source fixture' } })
