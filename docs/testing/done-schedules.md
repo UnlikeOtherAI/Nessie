@@ -58,7 +58,13 @@ States, each photographed:
 
 It then follows each doorway: a done row to the trigger's page, **Ask … for a
 new schedule** to the conversation with the agent, and **Add a trigger
-yourself** to the editor. No state shows a primary button.
+yourself** to the editor. No state of the tab shows a primary button.
+
+The two other screens that word a trigger's state are driven too, over the
+same data: **Automations › Schedules and triggers** (a done one-off reads Done
+with when it last ran and no next run; `?status=done` asks the server for done
+one-offs only) and a done one-off's own page, for one the agent made and one
+the editor made (Done, with no Run now, Pause or Resume).
 
 `--capture-only` takes the same shots and asserts nothing. The fixture answers
 the whole-list read the panel made before the split as well, so the states can

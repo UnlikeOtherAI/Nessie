@@ -6,6 +6,8 @@ import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-do
 
 import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
 import { PageBody } from '../../src/components/shared/PageBody'
+import { TriggerDetailPage } from '../../src/pages/TriggerDetailPage'
+import { TriggersPage } from '../../src/pages/TriggersPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -26,6 +28,8 @@ import '../../src/styles.css'
  *   ?scenario=member        somebody who does not manage the organisation
  *   ?scenario=pa-member     the same person on their own Personal Assistant
  *   ?scenario=conversation  an agent conversation's Triggers tab (one thread)
+ *   ?scenario=automations   Automations › Schedules and triggers (`&status=done` for its Done filter)
+ *   ?scenario=trigger-page  a done one-off's own page (`&made=editor` for one the editor made)
  *
  * `&viewer=author` signs in a member instead of an owner. The transport
  * answers both the split reads (`?state=live`, `/triggers/done`) and the whole
@@ -101,9 +105,12 @@ const FEW = [
 const MANY = Array.from({ length: 63 }, (_, index) =>
   done(index, `One-off reminder ${index + 1}`, index % 9 === 4 ? 'failed' : index % 13 === 7 ? 'cancelled' : 'completed'))
 
+const SHOWS_FEW = ['mixed', 'pa-member', 'conversation', 'automations', 'trigger-page']
 const liveRows = scenario === 'empty' || scenario === 'member' ? [] : LIVE
-const doneRows = scenario === 'mixed' || scenario === 'pa-member' || scenario === 'conversation' ? FEW
-  : scenario === 'paged' ? MANY : []
+const doneRows = SHOWS_FEW.includes(scenario) ? FEW : scenario === 'paged' ? MANY : []
+const everyRow = [...liveRows, ...doneRows.map((row) => row.trigger)]
+// The done one-off whose page `trigger-page` opens: the agent's own, or the editor's.
+const OPENED = FEW[params.get('made') === 'editor' ? 1 : 0]!.trigger
 
 const activity = liveRows.map((row, index) => ({
   lastFinishedAt: row.lastFiredAt ?? null,
@@ -122,7 +129,7 @@ const get = async (path: string) => {
   const route = url.pathname
   if (route === `/api/agents/${subject.id}/triggers`) {
     // Before the split read, the panel asked for the whole list at once.
-    return url.searchParams.get('state') === 'live' ? liveRows : [...liveRows, ...doneRows.map((row) => row.trigger)]
+    return url.searchParams.get('state') === 'live' ? liveRows : everyRow
   }
   if (route === `/api/agents/${subject.id}/triggers/activity`) {
     return url.searchParams.get('state') === 'live' ? activity : [
@@ -132,9 +139,18 @@ const get = async (path: string) => {
     ]
   }
   if (/^\/api\/triggers\/[^/]+\/history$/.test(route)) {
-    const row = [...liveRows, ...doneRows.map((entry) => entry.trigger)].find((entry) => route.includes(entry.id))
-    return row?.lastFiredAt ? [{ createdAt: row.lastFiredAt, id: `delivery-${row.id}`, status: 'delivered' }] : []
+    const row = everyRow.find((entry) => route.includes(entry.id))
+    return row?.lastFiredAt ? [{
+      createdAt: row.lastFiredAt, id: `delivery-${row.id}`, payload: { scheduledFor: row.lastFiredAt },
+      source: 'scheduler', status: 'delivered', triggerId: row.id,
+    }] : []
   }
+  if (route.endsWith('/personal-inference-authorization')) {
+    return { canAuthorize: false, canRevoke: false, eligible: false, revision: 0, status: 'not_private',
+      usesChatgpt: false }
+  }
+  if (route === '/api/triggers') return everyRow
+  if (route.startsWith('/api/triggers/')) return everyRow.find((entry) => route.endsWith(entry.id)) ?? []
   if (route === '/api/agents') return [agent]
   return []
 }
@@ -146,6 +162,15 @@ const client = {
   getPage: async (path: string) => {
     fixture.reads.push(path)
     const url = new URL(path, location.origin)
+    // What `GET /api/triggers?index=1` answers: On, Turned off and Error leave a
+    // done one-off out, and Done is a filter of its own.
+    if (url.pathname === '/api/triggers') {
+      const status = url.searchParams.get('status') ?? 'all'
+      const rows = status === 'all' ? everyRow
+        : status === 'done' ? everyRow.filter((row) => row.done)
+          : everyRow.filter((row) => !row.done && row.status === status)
+      return { data: rows, meta: { hasMore: false, total: rows.length } }
+    }
     if (url.pathname !== `/api/agents/${subject.id}/triggers/done`) {
       const data = await get(path)
       return { data, meta: { hasMore: false } }
@@ -205,12 +230,30 @@ const shell = (body: ReactNode) => (
   </LocalBackProvider>
 )
 
+const status = params.get('status')
 const router = createMemoryRouter([
-  { element: shell(<Arrived label="Trigger page" />), path: '/admin/automations/triggers/:triggerId' },
-  { element: shell(<Arrived label="Automations" />), path: '/admin/automations' },
+  {
+    // The trigger's real page for `trigger-page`; elsewhere, where a done row led.
+    element: shell(scenario === 'trigger-page'
+      ? <div className="h-dvh"><TriggerDetailPage /></div>
+      : <Arrived label="Trigger page" />),
+    path: '/admin/automations/triggers/:triggerId',
+  },
+  {
+    element: shell(scenario === 'automations'
+      ? <div className="h-dvh"><TriggersPage /></div>
+      : <Arrived label="Automations" />),
+    path: '/admin/automations',
+  },
   { element: shell(<Arrived label="Conversation" />), path: '/channels/:channelId' },
   { element: shell(<Scenario />), path: '*' },
-], { initialEntries: [`/admin/agents/${subject.id}?tab=schedule`] })
+], {
+  initialEntries: [
+    scenario === 'trigger-page' ? `/admin/automations/triggers/${OPENED.id}`
+      : scenario === 'automations' ? `/admin/automations${status ? `?status=${status}` : ''}`
+        : `/admin/agents/${subject.id}?tab=schedule`,
+  ],
+})
 
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(

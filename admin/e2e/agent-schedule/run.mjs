@@ -33,7 +33,10 @@ const VIEWPORTS = [
   { name: 'phone', options: { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } } },
 ]
 
-const open = async (browser, options, query) => {
+const panel = (page) => page.getByTestId('agent-trigger-panel')
+
+/** Opens a scenario and waits for `ready`, the thing that shows it has drawn. */
+const open = async (browser, options, query, ready = panel) => {
   const context = await browser.newContext(options)
   // Nothing leaves for a real API: the session read is the fixture's, anything else is not in it.
   await context.route('**/api/**', (route) => route.fulfill({
@@ -47,7 +50,7 @@ const open = async (browser, options, query) => {
   // every locale catalogue included; on a busy machine that takes minutes.
   await page.goto(`${ADMIN_URL}/e2e/agent-schedule/index.html?${query}`, { timeout: 600_000 })
   await page.locator('[data-ready="true"]').waitFor({ timeout: 300_000 })
-  await page.getByTestId('agent-trigger-panel').waitFor()
+  await ready(page).first().waitFor()
   return { context, errors, page }
 }
 
@@ -257,6 +260,61 @@ const doorways = async (browser, viewport) => {
 // A fresh server from this checkout by default, so the run proves this
 // checkout's code. `NESSIE_AGENT_SCHEDULE_REUSE_SERVER=1` adopts one already on
 // the port, for repeated runs against a server the same checkout started.
+/**
+ * The two other screens that word a trigger's state: Automations › Schedules
+ * and triggers, and a done one-off's own page. Each reads Done from the record,
+ * as the Schedule tab does.
+ */
+const otherScreens = async (browser, viewport) => {
+  const label = `other screens ${viewport.name}`
+  const named = (text) => (page) => page.getByText(text, { exact: true })
+  {
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=automations', named(FIRST_DONE))
+    const row = page.locator('tbody tr').filter({ hasText: FIRST_DONE })
+    await shoot(page, 'automations', viewport)
+    await shootDone(page, 'automations', viewport, FIRST_DONE)
+    if (!captureOnly) {
+      await row.getByText('Done', { exact: true }).waitFor()
+      assert.equal(await row.getByText('On', { exact: true }).count(), 0, `${label}: a done one-off is not On`)
+      await row.getByTestId('trigger-last-run').waitFor()
+      assert.equal(await row.getByTestId('trigger-next-run').count(), 0, `${label}: it states no next run`)
+      await noSidewaysScroll(page, label)
+      assert.deepEqual(errors, [], label)
+    }
+    await context.close()
+  }
+  if (!captureOnly) {
+    // The Done filter is in the address, as the status strip writes it.
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=automations&status=done',
+      named(FIRST_DONE))
+    await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 4)
+    assert.equal(await page.getByText('Morning delivery check', { exact: true }).count(), 0,
+      `${label}: the Done filter lists done one-offs only`)
+    assert.ok((await state(page)).reads.some((path) => path.startsWith('/api/triggers?') && path.includes('status=done')),
+      `${label}: the filter is the server's`)
+    await shoot(page, 'automations-done-filter', viewport)
+    assert.deepEqual(errors, [], label)
+    await context.close()
+  }
+  for (const [made, name] of [['agent', FIRST_DONE], ['editor', 'Remind Jakub about the Kelpie release']]) {
+    const { context, errors, page } = await open(browser, viewport.options, `scenario=trigger-page&made=${made}`,
+      (opened) => opened.getByRole('heading', { name }))
+    await shoot(page, `trigger-page-${made}`, viewport)
+    if (!captureOnly) {
+      await page.getByText('Done', { exact: true }).first().waitFor()
+      for (const action of ['Run now', 'Pause', 'Resume']) {
+        assert.equal(await page.getByRole('button', { name: action, exact: true }).count(), 0,
+          `${label}: a done one-off made by the ${made} offers no ${action}`)
+      }
+      assert.equal(await page.getByText('Next run', { exact: true }).count(), 0, `${label}: no next run is stated`)
+      await noSidewaysScroll(page, label)
+      assert.deepEqual(errors, [], label)
+    }
+    await context.close()
+  }
+  if (!captureOnly) console.log(`${label}: Automations and the trigger page read Done`)
+}
+
 const server = await startAdmin({ reuseExisting: process.env.NESSIE_AGENT_SCHEDULE_REUSE_SERVER === '1' })
 let browser
 try {
@@ -282,6 +340,7 @@ try {
       } finally { await context.close() }
     }
     await paged(browser, viewport, 'panel')
+    await otherScreens(browser, viewport)
     if (!captureOnly) {
       await paged(browser, viewport, 'tab')
       await doorways(browser, viewport)
