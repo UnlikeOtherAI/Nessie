@@ -20,6 +20,7 @@ import type { z } from 'zod'
 import { Pill } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
 import { Sparkline } from './WidgetSparkline'
+import { tableColumnLayout } from './widget-table-layout'
 import {
   formatCell, formatNumber, formatTemporal, markColor, tableLinkHref, tonePill, toneTextClass,
 } from './widget-format'
@@ -103,35 +104,6 @@ export const StatWidgetView = ({
   )
 }
 
-/** A cell pads 8px each side. */
-const CELL_PADDING = 16
-/**
- * A column this wide or narrower is short content — an identifier, a number,
- * a date, a chip — and keeps its full width. Anything longer is prose: it
- * takes what is left and truncates, showing in full on hover and when expanded.
- */
-const SHORT_COLUMN_WIDTH = 190
-/** The narrowest a prose column is squeezed before the table scrolls sideways instead. */
-const MIN_PROSE_WIDTH = 150
-/** Room for a bar cell's track, a chip's own padding, and the expand control over the last heading. */
-const BAR_ROOM = 72
-const CHIP_ROOM = 18
-const EXPAND_ROOM = 28
-
-/**
- * How wide a string draws in the embedded table's 12px text, near enough to
- * give a column its room without measuring the DOM: capitals and digits are
- * wide, punctuation is narrow. An estimate that runs a little long costs a few
- * pixels of air; one that runs short would truncate an identifier.
- */
-const textWidth = (text: string): number => {
-  let width = 0
-  for (const glyph of text) {
-    width += /[A-Z]/.test(glyph) ? 8.4 : /[0-9]/.test(glyph) ? 7 : /[\s.,:;'|!·-]/.test(glyph) ? 4 : 6.4
-  }
-  return width
-}
-
 const linkClass = 'inline-flex min-h-11 max-w-full items-center font-medium text-[color:var(--lnk)] '
   + 'hover:underline focus-visible:underline sm:min-h-0'
 
@@ -157,7 +129,13 @@ const TableCell = ({
   if (value === null) return content
   if (column.display === 'badge') {
     return (
-      <Pill className="max-w-full truncate" radius="chip" size="sm" tone={tonePill[column.tones?.[String(value)] ?? 'neutral']} uppercase={false}>
+      <Pill
+        className="max-w-full truncate"
+        radius="chip"
+        size="sm"
+        tone={tonePill[column.tones?.[String(value)] ?? 'neutral']}
+        uppercase={false}
+      >
         {content}
       </Pill>
     )
@@ -210,28 +188,16 @@ export const TableWidgetView = ({
   // so scrolling or a narrower page never changes what a length means.
   const columnMax = new Map(binding.columns.filter((column) => column.display === 'bar').map((column) => [
     column.key,
-    rows.reduce((largest, row) => (typeof row[column.key] === 'number' ? Math.max(largest, row[column.key] as number) : largest), 0),
+    rows.reduce((largest, row) => {
+      const cell = row[column.key]
+      return typeof cell === 'number' ? Math.max(largest, cell) : largest
+    }, 0),
   ]))
-  // The table fits its card: short columns keep the width their content
-  // needs and prose columns share the rest, so a long message truncates
-  // instead of pushing the last column out of sight. A table of short columns
-  // only shares the card in proportion. Narrower than its floor, it scrolls.
-  const natural = binding.columns.map((column, position) => {
-    const widest = visible.reduce(
-      (width, row) => Math.max(width, textWidth(render(column.key, row.values[column.key] ?? null, column.format))),
-      textWidth(column.label),
-    )
-    return Math.ceil(widest) + CELL_PADDING
-      + (column.display === 'bar' ? BAR_ROOM : column.display === 'badge' ? CHIP_ROOM : 0)
-      + (position === binding.columns.length - 1 ? EXPAND_ROOM : 0)
-  })
-  const hasProse = natural.some((width) => width > SHORT_COLUMN_WIDTH)
-  const naturalTotal = natural.reduce((sum, width) => sum + width, 0)
-  const columnWidth = (width: number): string | undefined => {
-    if (!hasProse) return `${((width / naturalTotal) * 100).toFixed(2)}%`
-    return width > SHORT_COLUMN_WIDTH ? undefined : `${width}px`
-  }
-  const floor = natural.reduce((sum, width) => sum + (width > SHORT_COLUMN_WIDTH ? MIN_PROSE_WIDTH : width), 0)
+  const layout = tableColumnLayout(binding.columns.map((column) => ({
+    label: column.label,
+    texts: visible.map((row) => render(column.key, row.values[column.key] ?? null, column.format)),
+    ...(column.display ? { display: column.display } : {}),
+  })))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -239,7 +205,7 @@ export const TableWidgetView = ({
         columns={binding.columns.map((column, position) => ({
           key: column.key,
           header: column.label,
-          ...(columnWidth(natural[position] ?? 0) ? { width: columnWidth(natural[position] ?? 0) } : {}),
+          ...(layout.widths[position] ? { width: layout.widths[position] } : {}),
           // Numbers line up on the right so their magnitudes compare at a glance;
           // a bar cell carries its own alignment.
           ...(columnTypes.get(column.key) === 'number' && column.display !== 'bar' && column.display !== 'badge'
@@ -256,7 +222,7 @@ export const TableWidgetView = ({
         expandable
         label={widget.presentation.title ?? t('dashboardTable')}
         layout="fixed"
-        minWidth={`${floor}px`}
+        minWidth={`${layout.floor}px`}
         presentation="embedded"
         rowKey={(row) => String(row.index)}
         rows={visible}
