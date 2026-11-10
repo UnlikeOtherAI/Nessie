@@ -21,7 +21,7 @@ import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordLifecycle } from './CrmRecordLifecycle'
-import { CrmReadOnlyValue } from './CrmReadOnlyValue'
+import { CrmRecordFields } from './CrmRecordFields'
 import { Notice } from '../../../primitives/Notice'
 import { CrmRecordForm } from './CrmRecordForm'
 import { CrmRelatedRecords } from './CrmRelatedRecords'
@@ -198,11 +198,9 @@ export const CrmRecordDetail = ({ below, kind }: {
                           onClose={() => setLifecycleOpen(false)} />
                         {detail.record.deletedAt ? <>
                           <Notice tone="warning">{t('recordLifecycle.deletedHelp')}</Notice>
-                          <dl className="grid gap-4">{detail.schema.fields.map(field => <div key={field.key}>
-                            <dt className="text-sm text-[color:var(--tx3)]">{field.label}</dt>
-                            <dd>{detail.record.redactedKeys.includes(field.key) ? t('fields.restricted')
-                              : <CrmReadOnlyValue value={detail.record.values[field.key]} />}</dd>
-                          </div>)}</dl>
+                          <CrmRecordFields schema={detail.schema} placedBy={detail.record} disabled
+                            editable={() => false} errorOf={() => undefined} onChange={() => {}}
+                            redactedKeys={detail.record.redactedKeys} valueOf={field => detail.record.values[field.key]} />
                         </> : <>
                         {person?.intro}
                         <TabBar
