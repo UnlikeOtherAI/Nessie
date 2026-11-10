@@ -556,6 +556,9 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:local-inference-reconnect": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"]
+    },
     "test:local-inference-enrollment": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
