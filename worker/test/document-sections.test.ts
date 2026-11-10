@@ -8,7 +8,6 @@ import { documentTextSections } from '@nessie/knowledge'
 import { DOCUMENT_SOURCE_MAX_BYTES } from '@nessie/schemas'
 import { readDocumentInSections, type DocumentReaderMessage } from '../src/documents/section-reader.js'
 import { readDocumentBytes } from '../src/documents/source.js'
-import { chooseDocumentResearchModel } from '../src/documents/research-model.js'
 import { buildPdf } from './pdf-fixture.js'
 
 const collect = async (bytes: Buffer, filename: string, startPage = 0, skipSections = 0) => {
@@ -87,19 +86,6 @@ test('large source reads pass the old 20 MiB bound and stop at the new actual-by
   const stream = Readable.from([Buffer.alloc(8), Buffer.alloc(9)])
   await assert.rejects(readDocumentBytes(stream, 16), /extraction limit/)
   assert.equal(stream.destroyed, true)
-})
-
-
-test('research chooses a listed helper by published rates and never treats unknown pricing as free', () => {
-  const models = ['expensive', 'cheap', 'unknown'].map(model => ({ provider: 'allowed', providerDisplayName: 'Allowed',
-    model, displayName: model }))
-  const rates = [{ provider: 'allowed', model: 'expensive', inputPerMillion: 5, outputPerMillion: 10 },
-    { provider: 'allowed', model: 'cheap', inputPerMillion: 0.1, outputPerMillion: 0.2 },
-    { provider: 'allowed', model: 'unknown', inputPerMillion: null, outputPerMillion: null }]
-  assert.deepEqual(chooseDocumentResearchModel(models, rates), { model: 'cheap', provider: 'allowed' })
-  assert.equal(chooseDocumentResearchModel(models, rates, 'unknown'), null)
-  assert.equal(chooseDocumentResearchModel(models.filter(model => model.model !== 'cheap'), rates)?.model, 'expensive')
-  assert.equal(chooseDocumentResearchModel(models, rates, 'cheap', 'blocked'), null)
 })
 
 

@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
+import { TIER_OPTION_PROVIDER } from '../../model-tiers/tier-options'
 
 /**
  * A missing executor model is repaired through the owner's accounts/computer.
- * Ordinary hosted models are managed in the organisation's AI models surface.
- * Opaque executor model identifiers are never used as public display labels.
+ * The organisation's models are tiers: one goes missing only when no model is
+ * set up for where the team's models may run, which an owner or admin changes
+ * on AI models. Opaque executor model identifiers are never used as public
+ * display labels.
  */
 export const ModelUnavailableNotice = ({ model, provider }: { model: string; provider?: string }) => {
   const { t } = useTranslation('agents')
@@ -18,7 +21,7 @@ export const ModelUnavailableNotice = ({ model, provider }: { model: string; pro
       <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
     </p>
   )
-  return <HostedModelUnavailableNotice model={model} />
+  return <HostedModelUnavailableNotice model={provider === TIER_OPTION_PROVIDER ? '' : model} />
 }
 
 const HostedModelUnavailableNotice = ({ model }: { model: string }) => {

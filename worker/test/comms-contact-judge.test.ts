@@ -121,7 +121,7 @@ const judgeHarness = (scenarioFor: (teamId: string) => MockScenario) => {
     metered,
     deps: (extra: { ledgerSigningConfigured?: boolean } = {}) => ({
       prisma, runInference, recordUsage, modelConfig: MODEL_CONFIG,
-      resolveUtility: async () => null, ...extra,
+      resolveUtility: async () => ({ effort: 'low' as const, model: 'mock-judge', provider: 'openai' }), ...extra,
     }),
   }
 }

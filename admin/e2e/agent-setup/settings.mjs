@@ -22,11 +22,11 @@ const noSaveButton = async (page) => assert.equal(
   await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the tab has no Save button',
 )
 
-/** Case 6: the agent's level, a model that is no level, and the write a choice makes. */
+/** Case 6: the agent's level, an agent on its owner's own plan, and the write a choice makes. */
 const level = async (harness) => {
   const page = await harness.open('scenario=settings')
   await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
-  assert.equal(await checkedLevel(page), 2, 'the agent on Standard reads as Standard')
+  assert.equal(await checkedLevel(page), 'medium', 'the agent on Medium reads as Medium')
   assert.equal(await page.getByTestId('agent-capability-custom').count(), 0)
   assert.equal(await page.getByTestId('agent-setup-mode').count(), 0, 'the tab has no Simple and Advanced switch')
   await noSaveButton(page)
@@ -36,21 +36,18 @@ const level = async (harness) => {
   const custom = await harness.open('scenario=settings&current=custom')
   const card = custom.getByTestId('agent-capability-custom')
   await card.waitFor({ timeout: SETTLE_MS })
-  await card.getByText('Kimi K2 (kimi-k2)', { exact: true }).waitFor()
-  assert.equal(await checkedLevel(custom), null, 'no level is selected for a model that is no level')
+  await card.getByText('GPT-5 (ChatGPT Plus) (gpt-5)', { exact: true }).waitFor()
+  assert.equal(await checkedLevel(custom), null, 'no level is selected for a person\'s own model')
   await harness.shoot(custom, 'settings-custom')
 
-  await custom.getByTestId('agent-capability-level-1').click()
-  assert.equal(await checkedLevel(custom), 1)
+  await custom.getByTestId('agent-capability-level-low').click()
+  assert.equal(await checkedLevel(custom), 'low')
   assert.equal(await custom.getByTestId('agent-capability-custom').count(), 0, 'choosing a level replaces Custom')
   await expectEventually(async () => (await agentWrites(custom)).filter((write) => write.method === 'PUT').length,
     1, 'the choice is one save, with no Save to press')
   const saved = (await agentWrites(custom)).filter((write) => write.method === 'PUT')
-  assert.equal(saved[0].body.model, 'gpt-5-nano')
-  assert.equal(saved[0].body.provider, 'openai')
-  assert.equal(saved[0].body.modelSubscriptionId, null)
-  assert.deepEqual(Object.keys(saved[0].body).sort(), ['model', 'modelSubscriptionId', 'provider'],
-    'a model choice writes the model alone: never tools, to-dos or untouched fields')
+  assert.deepEqual(saved[0].body, { modelTier: 'low' },
+    'a level writes the level alone: never a model, tools, to-dos or untouched fields')
   await custom.getByText('Saved', { exact: true }).waitFor({ timeout: SETTLE_MS })
   await harness.shoot(custom, 'settings-level-saved')
   await harness.close(custom)
@@ -151,13 +148,14 @@ export const telephoneVoice = async (harness) => {
   await harness.close(page)
 }
 
-/** An obsolete private plan can return to the real inherited model without changing the shared agent. */
+/** An obsolete private plan can return to the built-in's shared level without changing the shared agent. */
 export const builtInFundingReset = async (harness) => {
   const page = await harness.open('scenario=settings&builtin=1&grant=stale')
   const picker = page.locator('#agent-model')
   await expectEventually(() => picker.inputValue(), 'Kimi for Coding (kimi-for-coding)', 'the obsolete private choice is displayed')
   await picker.click()
-  await page.getByRole('option').filter({ hasText: 'meta/muse-spark-1.3-contributor' }).click()
+  // The picker's own rows: an own model also shows the Effort select, whose "Medium" is an option too.
+  await page.locator('[role="option"][id^="agent-model-option"]').filter({ hasText: 'Medium' }).click()
   const putWrites = () => page.evaluate(() => window.__agentSetupFixture.writes.filter((write) => write.method === 'PUT'))
   await expectEventually(async () => (await putWrites()).length, 1, 'the pick is the save')
   await harness.shoot(page, 'settings-built-in-reset-selected')
@@ -169,8 +167,8 @@ export const builtInFundingReset = async (harness) => {
   assert.equal(state.funding.version, null)
   assert.equal(state.agent.model, undefined, 'the shared model row is unchanged')
   assert.equal(state.agent.provider, undefined, 'the shared provider row is unchanged')
-  await expectEventually(() => picker.inputValue(), 'meta/muse-spark-1.3-contributor', 'the effective shared model remains selected')
-  await page.getByText('Runs through openrouter.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await expectEventually(() => picker.inputValue(), 'Medium', 'the shared level remains selected')
+  await page.getByText('Runs on GPT-5 mini · OpenAI', { exact: true }).waitFor({ timeout: SETTLE_MS })
   await harness.shoot(page, 'settings-built-in-reset-saved')
   await harness.close(page)
 }

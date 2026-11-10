@@ -74,15 +74,17 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   let settings = {
     teamId: fixture.ids.team,
     enabled: true,
-    provider: 'openai',
-    model: 'gpt-6-luna',
+    modelTier: 'low',
     revision: 1,
     canManage: true,
-    availableModels: [{
+    availableTiers: [{
+      tier: 'low',
       provider: 'openai',
       model: 'gpt-6-luna',
       providerDisplayName: 'OpenAI',
       displayName: 'GPT-6 Luna',
+      effort: 'low',
+      estimate: null,
     }],
   }
   let conversationTranslation = {
@@ -237,11 +239,14 @@ try {
       const { context, errors, page } = await createTranslationPage(width, height, locale)
       try {
         await page.goto(`${adminUrl}/comms/translation-settings`, { waitUntil: 'domcontentloaded' })
-        await page.locator('h1').waitFor()
         const words = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${locale}/comms.json`, import.meta.url)))
-        const model = page.getByRole('combobox', { name: words.translation.model, exact: true })
-        await model.waitFor()
-        assert.equal(await model.inputValue(), JSON.stringify(['openai', 'gpt-6-luna']))
+        // The page's own title: the shell carries a second, screen-reader-only h1.
+        await page.getByRole('heading', { exact: true, level: 1, name: words.translation.settingsTitle }).waitFor()
+        // The team picks a level; the option names the model it runs on.
+        const level = page.getByRole('combobox', { name: words.translation.level, exact: true })
+        await level.waitFor()
+        assert.equal(await level.inputValue(), 'low')
+        assert.match(await level.locator('option:checked').innerText(), /GPT-6 Luna · OpenAI$/)
         assert.equal(await page.getByRole('switch', { name: words.translation.teamTranslation, exact: true }).count(), 1,
           'the team section is one switch')
         assert.equal(await page.locator('main button.admin-button-primary').count(), 0,
@@ -286,8 +291,7 @@ try {
       assert.equal(await team.getAttribute('aria-checked'), 'true')
       await team.click()
       await waitFor(() => settingsWrites.length === 1, 'the team switch did not save')
-      assert.deepEqual(settingsWrites[0], { enabled: false, provider: 'openai', model: 'gpt-6-luna',
-        expectedRevision: 1 })
+      assert.deepEqual(settingsWrites[0], { enabled: false, modelTier: 'low', expectedRevision: 1 })
       await page.waitForFunction(() => document.querySelector('[role="switch"]')?.getAttribute('aria-checked')
         === 'false')
       await page.screenshot({ path: join(shots, `settings-saved-${width}.png`), fullPage: true })

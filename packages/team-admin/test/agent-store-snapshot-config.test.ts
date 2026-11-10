@@ -16,7 +16,7 @@ const config = (): AgentSnapshotConfig => ({
   effort: 'medium',
   contextStrategy: 'standard',
   grants: ['mailbox', 'cloud_browser'],
-  model: { displayName: 'DeepSeek V4 Flash', model: 'deepseek-v4-flash', provider: 'deepseek', tierLevel: 2 },
+  model: { displayName: 'DeepSeek V4 Flash', model: 'deepseek-v4-flash', provider: 'deepseek', tier: 'medium' },
   todosEnabled: true,
   tools: [{ id: 'web_search', name: 'Web search' }],
   voiceName: 'Kore',
@@ -77,12 +77,13 @@ test('the closed vocabularies stay closed', () => {
   assert.equal(AgentSnapshotConfigSchema.parse({ ...config(), effort: 'max' }).effort, 'max')
   refuses({ ...config(), effort: 'ultra' }, 'an unknown effort')
   refuses({ ...config(), grants: ['root'] }, 'an unknown grant need')
-  refuses({ ...config(), model: { ...config().model, tierLevel: 6 } }, 'a level past the ladder')
+  refuses({ ...config(), model: { ...config().model, tier: 'extreme' } }, 'a tier past the ladder')
+  refuses({ ...config(), model: { ...config().model, tierLevel: 2 } }, 'the retired level')
   refuses({ ...config(), model: { ...config().model, provider: '' } }, 'an empty provider')
   refuses({ ...config(), tools: [{ id: '', name: 'Nameless' }] }, 'an empty tool id')
   const { worksWithTeam: _omitted, ...missing } = config()
   refuses(missing, 'a missing field is not defaulted')
   assert.equal(AgentSnapshotConfigSchema.safeParse({
-    ...config(), model: { ...config().model, tierLevel: null },
-  }).success, true, 'a model that stood at no level')
+    ...config(), model: { ...config().model, tier: undefined },
+  }).success, true, 'a hint published before tiers')
 })

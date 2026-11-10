@@ -37,8 +37,7 @@ export const WIREFRAME_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.filter(tool => !tool.requiresExplicitGrant)
     .map(tool => [tool.id, allowed.has(tool.id)])),
   identityToolIds: [],
-  provider: 'deepseek',
-  model: 'deepseek-flash',
+  modelTier: 'low',
   effort: 'low',
   home: 'per_user_dm',
   allowsSelfTriggers: false,

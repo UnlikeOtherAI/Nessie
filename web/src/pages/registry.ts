@@ -62,14 +62,17 @@ import { TermsPage } from './terms'
 export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
 /**
- * Where a `/docs/` page sits in the docs sidebar: guides to working in Nessie
- * first, then setting it up and connecting it to other things
- * (skills/product-docs/SKILL.md).
+ * Where a `/docs/` page sits in the documentation: one category per area a
+ * person works in, then installing and connecting Nessie
+ * (skills/product-docs/SKILL.md). The header's Docs menu, the docs sidebar and
+ * the docs home all draw this one tree (`docs-tree.ts`).
  */
-export type DocsSection = 'guides' | 'setup'
+export type DocsCategory = 'agents' | 'projects' | 'documents' | 'clients' | 'computers' | 'connect'
 
-/** The sidebar's sections, in reading order. */
-export const DOCS_SECTIONS: readonly DocsSection[] = ['guides', 'setup']
+/** The categories, in reading order. */
+export const DOCS_CATEGORIES: readonly DocsCategory[] = [
+  'agents', 'projects', 'documents', 'clients', 'computers', 'connect',
+]
 
 /** A page's words about itself, in the reader's language. */
 export type PageCopy = {
@@ -89,8 +92,13 @@ export type Page = {
    */
   path: string
   group: PageGroup
-  /** A `/docs/` page's sidebar section; `setup` when absent. */
-  docsSection?: DocsSection
+  /** A `/docs/` page's category; every docs page names one. */
+  docsCategory?: DocsCategory
+  /**
+   * The docs page this one sits under, in the same category. One level only:
+   * a parent never has a parent of its own.
+   */
+  docsParent?: string
   /** Catalogs the page reads beyond `common`, loaded before it renders. */
   namespaces: Namespace[]
   copy: (get: CopyGetter) => PageCopy
@@ -218,7 +226,7 @@ export const pages: Page[] = [
   {
     Component: AgentsGuidePage,
     copy: englishCopy('agentsGuide'),
-    docsSection: 'guides',
+    docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentsGuide'],
     path: '/docs/agents',
@@ -226,7 +234,7 @@ export const pages: Page[] = [
   {
     Component: AgentConversationsPage,
     copy: englishCopy('agentConversations'),
-    docsSection: 'guides',
+    docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentConversations'],
     path: '/docs/agent-conversations',
@@ -234,7 +242,7 @@ export const pages: Page[] = [
   {
     Component: AgentAutomationsPage,
     copy: englishCopy('agentAutomations'),
-    docsSection: 'guides',
+    docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentAutomations'],
     path: '/docs/agent-automations',
@@ -242,7 +250,7 @@ export const pages: Page[] = [
   {
     Component: ProjectsGuidePage,
     copy: englishCopy('projectsGuide'),
-    docsSection: 'guides',
+    docsCategory: 'projects',
     group: 'resources',
     namespaces: ['projectsGuide'],
     path: '/docs/projects',
@@ -250,7 +258,7 @@ export const pages: Page[] = [
   {
     Component: BoardsGuidePage,
     copy: englishCopy('boardsGuide'),
-    docsSection: 'guides',
+    docsCategory: 'projects',
     group: 'resources',
     namespaces: ['boardsGuide'],
     path: '/docs/boards',
@@ -258,7 +266,8 @@ export const pages: Page[] = [
   {
     Component: BoardSourcesGuidePage,
     copy: englishCopy('boardSourcesGuide'),
-    docsSection: 'guides',
+    docsCategory: 'projects',
+    docsParent: '/docs/boards',
     group: 'resources',
     namespaces: ['boardSourcesGuide'],
     path: '/docs/board-sources',
@@ -266,7 +275,7 @@ export const pages: Page[] = [
   {
     Component: DashboardsGuidePage,
     copy: englishCopy('dashboardsGuide'),
-    docsSection: 'guides',
+    docsCategory: 'projects',
     group: 'resources',
     namespaces: ['dashboardsGuide'],
     path: '/docs/dashboards',
@@ -274,7 +283,7 @@ export const pages: Page[] = [
   {
     Component: DocumentsPage,
     copy: englishCopy('documents'),
-    docsSection: 'guides',
+    docsCategory: 'documents',
     group: 'resources',
     namespaces: ['documents'],
     path: '/docs/documents',
@@ -282,7 +291,7 @@ export const pages: Page[] = [
   {
     Component: SpreadsheetsPage,
     copy: englishCopy('spreadsheets'),
-    docsSection: 'guides',
+    docsCategory: 'documents',
     group: 'resources',
     namespaces: ['spreadsheets'],
     path: '/docs/spreadsheets',
@@ -290,7 +299,8 @@ export const pages: Page[] = [
   {
     Component: FolderSyncPage,
     copy: englishCopy('folderSync'),
-    docsSection: 'guides',
+    docsCategory: 'documents',
+    docsParent: '/docs/documents',
     group: 'resources',
     namespaces: ['folderSync'],
     path: '/docs/folder-sync',
@@ -298,7 +308,7 @@ export const pages: Page[] = [
   {
     Component: ClientsGuidePage,
     copy: englishCopy('docsClients'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsClients'],
     path: '/docs/clients',
@@ -306,7 +316,7 @@ export const pages: Page[] = [
   {
     Component: CrmGuidePage,
     copy: englishCopy('docsCrm'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsCrm'],
     path: '/docs/crm',
@@ -314,7 +324,8 @@ export const pages: Page[] = [
   {
     Component: ChannelsGuidePage,
     copy: englishCopy('docsChannels'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
+    docsParent: '/docs/clients',
     group: 'resources',
     namespaces: ['docsChannels'],
     path: '/docs/customer-channels',
@@ -322,7 +333,7 @@ export const pages: Page[] = [
   {
     Component: NewslettersGuidePage,
     copy: englishCopy('docsNewsletters'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsNewsletters'],
     path: '/docs/newsletters',
@@ -330,7 +341,7 @@ export const pages: Page[] = [
   {
     Component: OutreachGuidePage,
     copy: englishCopy('docsOutreach'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsOutreach'],
     path: '/docs/outreach',
@@ -338,7 +349,7 @@ export const pages: Page[] = [
   {
     Component: SalesAgentGuidePage,
     copy: englishCopy('salesAgentGuide'),
-    docsSection: 'guides',
+    docsCategory: 'clients',
     group: 'resources',
     namespaces: ['salesAgentGuide'],
     path: '/docs/sales-agent',
@@ -346,7 +357,7 @@ export const pages: Page[] = [
   {
     Component: BrowsersGuidePage,
     copy: englishCopy('browsersGuide'),
-    docsSection: 'guides',
+    docsCategory: 'agents',
     group: 'resources',
     namespaces: ['browsersGuide'],
     path: '/docs/browsers',
@@ -354,7 +365,7 @@ export const pages: Page[] = [
   {
     Component: DevelopmentGuidePage,
     copy: englishCopy('developmentGuide'),
-    docsSection: 'guides',
+    docsCategory: 'projects',
     group: 'resources',
     namespaces: ['developmentGuide'],
     path: '/docs/development',
@@ -362,7 +373,7 @@ export const pages: Page[] = [
   {
     Component: InstallationPage,
     copy: englishCopy('installation'),
-    docsSection: 'setup',
+    docsCategory: 'connect',
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
@@ -370,7 +381,7 @@ export const pages: Page[] = [
   {
     Component: ApiPage,
     copy: englishCopy('api'),
-    docsSection: 'setup',
+    docsCategory: 'connect',
     group: 'resources',
     namespaces: ['api'],
     path: '/docs/api',
@@ -378,7 +389,7 @@ export const pages: Page[] = [
   {
     Component: ConnectPage,
     copy: englishCopy('connect'),
-    docsSection: 'setup',
+    docsCategory: 'connect',
     group: 'resources',
     namespaces: ['connect'],
     path: '/docs/connect',
@@ -386,7 +397,7 @@ export const pages: Page[] = [
   {
     Component: McpPage,
     copy: englishCopy('mcp'),
-    docsSection: 'setup',
+    docsCategory: 'connect',
     group: 'resources',
     namespaces: ['mcp'],
     path: '/docs/mcp',
@@ -394,7 +405,7 @@ export const pages: Page[] = [
   {
     Component: ExecutorsPage,
     copy: englishCopy('executors'),
-    docsSection: 'setup',
+    docsCategory: 'computers',
     group: 'resources',
     namespaces: ['executors'],
     path: '/docs/executors',
@@ -402,7 +413,8 @@ export const pages: Page[] = [
   {
     Component: ExecutorSetupPage,
     copy: englishCopy('executorSetup'),
-    docsSection: 'setup',
+    docsCategory: 'computers',
+    docsParent: '/docs/executors',
     group: 'resources',
     namespaces: ['executorSetup'],
     path: '/docs/executor-setup',
@@ -410,7 +422,8 @@ export const pages: Page[] = [
   {
     Component: LocalModelsGuidePage,
     copy: englishCopy('localModelsGuide'),
-    docsSection: 'setup',
+    docsCategory: 'computers',
+    docsParent: '/docs/executors',
     group: 'resources',
     namespaces: ['localModelsGuide'],
     path: '/docs/local-models',
@@ -447,8 +460,6 @@ export const pages: Page[] = [
   },
 ]
 
-export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 'setup'
-
 /**
  * The docs and the Solutions articles are written in English only. In every
  * other language they keep that language's header, footer and address, and
@@ -456,10 +467,6 @@ export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 's
  */
 export const isEnglishOnlyPage = (page: Page): boolean =>
   page.group === 'solutions' || page.path === '/docs' || page.path.startsWith('/docs/')
-
-/** The documentation set, in reading order — guides, then setup — and so the docs sidebar. */
-export const docsPages = DOCS_SECTIONS.flatMap((section) =>
-  pages.filter((page) => page.path.startsWith('/docs/') && docsSectionOf(page) === section))
 
 /** What docs search indexes: every docs page and every Solutions article. */
 export type SearchablePage = { kind: 'docs' | 'article'; path: string }

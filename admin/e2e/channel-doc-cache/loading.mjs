@@ -36,7 +36,7 @@ try {
           space: { ...fixture.visibleSpace, id: agentSpaceId, canRead: true }, coreDocuments: [],
         } } }))
         await context.route(`**/api/agents/${agentId}/model-funding*`, route => route.fulfill({ json: { data: {
-          current: null, sharedDefault: null, version: null, canRevoke: false, options: [],
+          current: null, version: null, canRevoke: false, options: [],
         } } }))
       }
       for (const virtual of ['latest', 'shared-with-me']) await context.route(`**/api/knowledge-base/${virtual}*`, route => {

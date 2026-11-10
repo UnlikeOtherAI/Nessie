@@ -10,6 +10,8 @@ import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
+import { admitRunOrganisationModel, keepPinnedOrganisationLane } from './organisation-model.js'
+import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Resolve and pin the existing funding lane before claiming this run. */
@@ -21,6 +23,7 @@ export const admitRunFunding = async (
   // the budget gate because the gate's verdict depends on the answer: an
   // organization cost or token cap exists to protect the organization's
   // spend, and must not block a run the organization is not paying for.
+  keepPinnedOrganisationLane(context)
   const localLane = await resolveRunLocalInferenceBinding(deps, context)
   if (localLane.kind === 'unavailable') {
     const localOwnerUserId = runLocalInferenceScope(context).ownerUserId
@@ -91,27 +94,29 @@ export const admitRunFunding = async (
   // A model on somebody's own computer costs no credits and a personal plan
   // is its owner's: neither is the organisation's spend, at the door or mid-run.
   const organizationPays = subscriptionBinding === null && localLane.kind !== 'local'
+  const beforeBlockedRunTerminalization = handoffLocator ? async () => {
+    const failed = await failDeepWaterHandoffStart(deps.prisma, { ...handoffLocator, runId: handoffLocator.runId })
+    if (failed) return
+    const lookup = await findDeepWaterHandoffRun(deps.prisma, handoffLocator)
+    if (lookup.kind === 'found' && lookup.run.status === 'failed') return
+    throw new DeepWaterHandoffInvariantError(handoffLocator.runId)
+  } : undefined
+  if (organizationPays) {
+    // The organisation's models: the agent's tier under its team's residency,
+    // resolved once and pinned. A residency with no model starts no call.
+    const organisationModel = await admitRunOrganisationModel(deps.prisma, context)
+    if (organisationModel.kind === 'unavailable') {
+      const reason = organisationModelUnavailableReason(organisationModel)
+      await terminalizeBudgetBlockedRun(deps, payload, context, organisationModelUnavailableNotice(reason), {
+        ...(beforeBlockedRunTerminalization ? { beforeBlockedRunTerminalization } : {}),
+        terminalMessageMetadata: { organisationModelUnavailable: reason },
+      })
+      return null
+    }
+  }
   const budgetGate = await applyBudgetGate(deps, context, payload, {
     organizationPays,
-    outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId || context.workerModelSnapshot
-      || context.run.outcomeModelProvider && context.run.outcomeModel),
-    ...(handoffLocator
-      ? {
-          beforeBlockedRunTerminalization: async () => {
-            const failed = await failDeepWaterHandoffStart(deps.prisma, {
-              ...handoffLocator,
-              runId: handoffLocator.runId,
-            })
-            if (failed) return
-            const lookup = await findDeepWaterHandoffRun(
-              deps.prisma,
-              handoffLocator,
-            )
-            if (lookup.kind === 'found' && lookup.run.status === 'failed') return
-            throw new DeepWaterHandoffInvariantError(handoffLocator.runId)
-          },
-        }
-      : {}),
+    ...(beforeBlockedRunTerminalization ? { beforeBlockedRunTerminalization } : {}),
   })
   if (budgetGate.blocked) {
     return null
