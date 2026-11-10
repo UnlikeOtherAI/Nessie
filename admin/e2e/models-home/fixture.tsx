@@ -22,6 +22,7 @@ import {
 import { TabBar } from '../../src/components/primitives/TabBar'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { SiteAgentDrawerContext, type SiteAgentDrawerContextValue } from '../../src/providers/site-agent-context'
 import { CHOICES, offersOf, planSettings, residencySettings, type ResidencySeed } from './fixture-data'
 import { pricedRow } from './pricing-data'
@@ -279,6 +280,8 @@ const Fixture = () => {
   )
 }
 
+// The sidebar reads the session for what the viewer may see; the pictures need none signed in.
+const session = { me: null, token: null } as AuthSessionContextValue
 const client = createApiClient({ baseUrl: '', token: 'models-home-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
@@ -288,7 +291,9 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
-        <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+        <AuthSessionContext.Provider value={session}>
+          <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+        </AuthSessionContext.Provider>
       </ApiClientProvider>
     </QueryClientProvider>,
   )
