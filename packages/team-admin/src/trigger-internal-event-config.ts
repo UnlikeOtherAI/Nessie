@@ -168,6 +168,8 @@ export const resolveInternalEventTrigger = async (
         scopeRef: scope.ref,
         agent: { id: input.agent.id, name: input.agent.name },
         triggerId: input.excludeTriggerId ?? null,
+        targetChannelId: input.targetChannelId,
+        config,
       })
     : null
   if (denied) refuse([denied])

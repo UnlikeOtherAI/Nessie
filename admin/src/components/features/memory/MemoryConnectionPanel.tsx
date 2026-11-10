@@ -21,7 +21,7 @@ const Leg = ({ label, leg }: { label: string; leg: MemoryConnectionCheck['read']
  * the memory service, and Check connection — one read and one write as the
  * person pressing it, each through its own UOA delegation and the service's
  * source check, writing no memory. Nothing here is a setting a person types:
- * the address is the operator's, and the grant is made in UnlikeOtherAI
+ * the address and the secret the two services share are the operator's
  * (docs/standards/agent-memories.md → "Pairing").
  */
 export const MemoryConnectionPanel = () => {

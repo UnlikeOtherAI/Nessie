@@ -12,20 +12,19 @@
 
 import {
   DASHBOARD_STATIC_IMPORT_FORMATS,
+  dashboardDesignCheck,
+  dashboardGridHeightPx,
+  readDashboardDesignWidgets,
   renderProbeForModel,
   type DashboardStaticImportFormat,
   type DashboardEgressPolicy,
 } from '@nessie/dashboard'
-import {
-  DashboardLayoutSchema,
-  DashboardPresentationSchema,
-  WidgetDefinitionSchema,
-  type DashboardLayout,
-} from '@nessie/schemas'
+import { DashboardLayoutSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import {
-  applyAgentDelta, idForToolMutation, readDashboardConversationAddress,
-  renderDashboardAuthoringState, runDashboardDeltaTool,
+  readDashboardConversationAddress, renderDashboardAuthoringState, runDashboardDeltaTool,
+  runDashboardPresentationUpdateTool, runDashboardWidgetAddTool, runDashboardWidgetMoveTool,
+  runDashboardWidgetRemoveTool, runDashboardWidgetUpdateTool,
 } from './dashboard-edit.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -39,19 +38,6 @@ import { runDashboardAction as run } from './dashboard-tool-result.js'
 import { runDashboardPresentTool } from './dashboard-presentation.js'
 import { runDashboardTicketDataTool } from './dashboard-ticket-data.js'
 
-
-const dashboardForWidget = async (
-  context: Awaited<ReturnType<typeof buildDashboardContext>>,
-  services: DashboardToolServices,
-  widgetId: string,
-) => {
-  const widget = await services.prisma.dashboardWidget.findFirst({
-    where: { id: widgetId, organizationId: context.actor.organizationId },
-    select: { dashboardId: true },
-  })
-  if (!widget) throw new Error('Dashboard widget not found.')
-  return services.getDashboardWithWidgets(context, widget.dashboardId)
-}
 
 const recordMaterialBasis = async (
   runContext: BuiltinToolRuntimeContext,
@@ -271,105 +257,6 @@ export const runDashboardSetCredentialTool = async (
     return 'Credential attached and encrypted. It cannot be read back by anyone, including you.'
   })
 
-export const runDashboardWidgetAddTool = async (
-  context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
-  services: DashboardToolServices,
-): Promise<ToolExecutionResult> =>
-  run('dashboard_widget_add', `dashboardId=${String(args.dashboardId ?? '')}`, async () => {
-    const dashboardContext = await buildDashboardContext(context, services)
-    const dashboardId = String(args.dashboardId ?? '')
-    const dashboard = await services.getDashboardWithWidgets(dashboardContext, dashboardId)
-    const widgetId = idForToolMutation(context, 'widget')
-    const definition = WidgetDefinitionSchema.parse(args.definition)
-    await applyAgentDelta(context, dashboardContext, services, {
-      dashboardId,
-      baseRevision: dashboard.revision,
-      operations: [{ type: 'add_widget', widgetId, definition }],
-    })
-    const widget = await services.prisma.dashboardWidget.findUniqueOrThrow({ where: { id: widgetId } })
-    return `Added a ${widget.kind} widget (id=${widget.id}).`
-  })
-
-export const runDashboardWidgetUpdateTool = async (
-  context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
-  services: DashboardToolServices,
-): Promise<ToolExecutionResult> =>
-  run('dashboard_widget_update', `widgetId=${String(args.widgetId ?? '')}`, async () => {
-    const dashboardContext = await buildDashboardContext(context, services)
-    const widgetId = String(args.widgetId ?? '')
-    const dashboard = await dashboardForWidget(dashboardContext, services, widgetId)
-    const definition = WidgetDefinitionSchema.parse(args.definition)
-    await applyAgentDelta(context, dashboardContext, services, {
-      dashboardId: dashboard.id,
-      baseRevision: dashboard.revision,
-      operations: [{ type: 'update_widget', widgetId, definition }],
-    })
-    return 'Updated the widget.'
-  })
-
-export const runDashboardWidgetRemoveTool = async (
-  context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
-  services: DashboardToolServices,
-): Promise<ToolExecutionResult> =>
-  run('dashboard_widget_remove', `widgetId=${String(args.widgetId ?? '')}`, async () => {
-    const dashboardContext = await buildDashboardContext(context, services)
-    const widgetId = String(args.widgetId ?? '')
-    const dashboard = await dashboardForWidget(dashboardContext, services, widgetId)
-    await applyAgentDelta(context, dashboardContext, services, {
-      dashboardId: dashboard.id,
-      baseRevision: dashboard.revision,
-      operations: [{ type: 'remove_widget', widgetId }],
-    })
-    return 'Removed the widget. The dashboard\'s history keeps it recoverable.'
-  })
-
-export const runDashboardWidgetMoveTool = async (
-  context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
-  services: DashboardToolServices,
-): Promise<ToolExecutionResult> =>
-  run('dashboard_widget_move', `dashboardId=${String(args.dashboardId ?? '')}`, async () => {
-    const dashboardContext = await buildDashboardContext(context, services)
-    const dashboardId = String(args.dashboardId ?? '')
-    const dashboard = await services.getDashboardWithWidgets(dashboardContext, dashboardId)
-
-    const rects = DashboardLayoutSchema.shape.lg.parse(args.rects)
-    // Smaller breakpoints are derived rather than authored: a model should not
-    // have to reason about three grids to move one card.
-    const layout: DashboardLayout = {
-      lg: rects,
-      md: rects.map((rect) => ({ ...rect, x: 0, w: Math.min(rect.w, 8) })),
-      sm: rects.map((rect) => ({ ...rect, x: 0, w: 4 })),
-    }
-    await applyAgentDelta(context, dashboardContext, services, {
-      dashboardId,
-      baseRevision: dashboard.revision,
-      operations: [{ type: 'set_layout', layout }],
-    })
-    return `Rearranged ${rects.length} widget${rects.length === 1 ? '' : 's'}.`
-  })
-
-export const runDashboardPresentationUpdateTool = async (
-  context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
-  services: DashboardToolServices,
-): Promise<ToolExecutionResult> =>
-  run('dashboard_presentation_update', `dashboardId=${String(args.dashboardId ?? '')}`, async () => {
-    const dashboardContext = await buildDashboardContext(context, services)
-    const dashboardId = String(args.dashboardId ?? '')
-    const dashboard = await services.getDashboardWithWidgets(dashboardContext, dashboardId)
-    const presentation = DashboardPresentationSchema.parse(args.presentation)
-    await applyAgentDelta(context, dashboardContext, services, {
-      dashboardId,
-      baseRevision: dashboard.revision,
-      operations: [{ type: 'set_presentation', presentation }],
-    })
-    return 'Updated dashboard filters, insights, styling, and source-note display.'
-  })
-
 export const runDashboardReadTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
@@ -382,14 +269,21 @@ export const runDashboardReadTool = async (
     await recordMaterialBasis(context, services, dashboard.widgets.map((widget) => widget.sourceId))
     const conversation = await readDashboardConversationAddress(services, dashboard.id)
 
+    // The size a person sees, so a model can reason about it without doing
+    // grid arithmetic: each widget's large rect and its height in px.
+    const layout = DashboardLayoutSchema.safeParse(dashboard.layout)
+    const rects = new Map((layout.success ? layout.data.lg : []).map((rect) => [rect.widgetId, rect]))
     const lines: string[] = []
-    for (const widget of dashboard.widgets) {
+    for (const widget of readDashboardDesignWidgets(dashboard.widgets)) {
       const projection = await services.loadWidgetProjection(dashboardContext, widget.id)
-      const parsed = WidgetDefinitionSchema.safeParse(widget.spec)
-      const title = parsed.success ? parsed.data.presentation.title : widget.kind
+      const rect = rects.get(widget.id)
       const rows = projection.dataset?.rows.length ?? 0
       lines.push(
-        `${title} (${widget.kind}) — ${projection.state}, ${rows} rows`
+        `${widget.title} (${widget.kind}) — `
+        + (rect
+          ? `large x=${rect.x} y=${rect.y} w=${rect.w} h=${rect.h}, ${dashboardGridHeightPx(rect.h)} px tall`
+          : 'not placed')
+        + ` — ${projection.state}, ${rows} rows`
         + `${projection.fetchedAt ? `, updated ${projection.fetchedAt}` : ''}`,
       )
       if (projection.dataset && projection.dataset.rows.length > 0) {
@@ -398,7 +292,8 @@ export const runDashboardReadTool = async (
       }
     }
 
-    // Same framing as the probe: these values came from a third party.
+    // Same framing as the probe: these values came from a third party. The
+    // design check is ours, so it follows the frame rather than sitting in it.
     return [
       `Dashboard "${dashboard.title}" (${dashboard.widgets.length} widgets)`,
       'BEGIN UNTRUSTED EXTERNAL DATA',
@@ -408,6 +303,7 @@ export const runDashboardReadTool = async (
       ...(conversation ? [`Shared conversation: ${JSON.stringify(conversation)}`] : []),
       ...lines,
       'END UNTRUSTED EXTERNAL DATA',
+      dashboardDesignCheck(dashboard),
     ].join('\n')
   })
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { createRememberClient, memoryLearnGrant, rememberContentHash } from '@nessie/memory'
+import { LearningTokenTypes } from '@remember-ninja/learning'
+import { createRememberClient, MEMORY_PAIRING_PROBE, memoryLearnGrant, rememberContentHash } from '@nessie/memory'
 import type { RememberCohort } from '@nessie/schemas'
 import { NESSIE_ISSUER, REMEMBER_ORIGIN, revisionOf, signAsRemember, strangerKey,
   testRememberConnection } from './remember-stub.js'
@@ -41,12 +42,59 @@ test('Check connection proves a read and a write as the person, each through the
   assert.equal(stub.revisions.length, 0, 'a connection check writes no memory')
 })
 
-test('a write UOA never delegated fails on its own leg; the read still says it works', async t => {
-  const { app, refuseWrite } = await harness(t)
-  refuseWrite.value = true
+test('a memory service that does not share this Nessie\'s secret is not paired, and nothing is asked of it', async t => {
+  const { app, stub } = await harness(t, { paired: false })
   const check = (await app.inject({ method: 'POST', url: '/api/memory/connection/check' })).json().data
-  assert.deepEqual(check.read, { failure: null, ok: true })
-  assert.deepEqual(check.write, { failure: 'delegation_missing', ok: false })
+  assert.deepEqual([check.read, check.write], [{ failure: 'not_paired', ok: false }, { failure: 'not_paired', ok: false }])
+  assert.deepEqual(stub.callbacks, [], 'an unverified request never reaches the source check')
+  const list = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=personal` })
+  assert.equal(list.statusCode, 502)
+  assert.equal(list.json().error.code, 'MEMORY_NOT_PAIRED')
+})
+
+test('the pairing check proves both services reach and verify each other, for no person, and discloses nothing', async t => {
+  const { stub } = await harness(t)
+  seed(stub)
+  const client = createRememberClient({ connection: testRememberConnection, fetch: stub.fetch })
+  await client.probe()
+  const probe = stub.requests.at(-1)!
+  assert.equal(probe.endpoint, 'health')
+  assert.equal(probe.binding?.subject, MEMORY_PAIRING_PROBE)
+  assert.equal(probe.binding?.operation, 'memory.read')
+  const decision = stub.callbacks.at(-1)!.decision!
+  assert.deepEqual([decision.allowedRevisionIds, decision.allowedSources, decision.admission, decision.mayForget, decision.mayProcess],
+    [[], [], null, false, false], 'the answer to a probe allows nothing')
+  const unpaired = createRememberClient({ connection: { ...testRememberConnection, key: strangerKey }, fetch: stub.fetch })
+  await assert.rejects(unpaired.probe(), (error: { failure?: string }) => error.failure === 'not_paired')
+})
+
+test('a probe grant never opens a memory: it is refused the moment it names a person, a write or a source', async t => {
+  const { app, stub } = await harness(t)
+  const revision = seed(stub).deploy
+  const seconds = Math.floor(Date.now() / 1000)
+  const { rememberRequestHash } = await import('@nessie/memory')
+  const ask = async (change: { binding?: Record<string, unknown>; revisionSources?: unknown[]; cohort?: unknown }) => {
+    const binding = {
+      agentId: MEMORY_PAIRING_PROBE, bodyHash: 'a'.repeat(64), destinationId: `probe:${MEMORY_PAIRING_PROBE}`,
+      grantId: `probe.${randomUUID()}`, localOrganizationId: MEMORY_PAIRING_PROBE, localTeamId: MEMORY_PAIRING_PROBE,
+      operation: 'memory.read', organizationId: MEMORY_PAIRING_PROBE, requestId: 'req', runId: null,
+      subject: MEMORY_PAIRING_PROBE, teamId: MEMORY_PAIRING_PROBE, tokenVersion: 0, ...change.binding,
+    }
+    const body = { binding, cohort: change.cohort ?? null, processorId: null,
+      revisionSources: change.revisionSources ?? [], sources: [] }
+    const requestHash = rememberRequestHash(body)
+    return app.inject({
+      headers: { 'x-remember-source-request': signAsRemember({ aud: NESSIE_ISSUER, exp: seconds + 30, iat: seconds,
+        iss: REMEMBER_ORIGIN, jti: randomUUID(), requestHash, sub: binding.subject }) },
+      method: 'POST', payload: { ...body, requestHash }, url: '/api/internal/remember/source-authorize',
+    })
+  }
+  assert.equal((await ask({})).statusCode, 200)
+  assert.equal((await ask({ binding: { subject: SUBJECT } })).statusCode, 403, 'a probe is never a person')
+  assert.equal((await ask({ binding: { operation: 'memory.write' } })).statusCode, 403, 'a probe never writes')
+  assert.equal((await ask({ cohort: revision.cohort })).statusCode, 403, 'a probe names no cohort')
+  assert.equal((await ask({ revisionSources: [{ cohort: revision.cohort, revisionId: revision.revisionId,
+    sources: revision.evidence.map((evidence) => evidence.source) }] })).statusCode, 403, 'a probe names no memory')
 })
 
 test('the personal list leads with the card and continues with what was learned, inside the readable places', async t => {
@@ -191,12 +239,7 @@ test('team B never sees team A\'s memories, even from a memory service that retu
 test('what a run learned is admitted as the person who asked, from places they may open, with no Save authority', async t => {
   const { authority, stub, actorFor, captureRun } = await harness(t)
   authority.canEdit = false
-  const client = createRememberClient({
-    connection: testRememberConnection,
-    delegation: { requestHeaders: async (_a: unknown, input: { delegationScope: string }) =>
-      ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }) } as never,
-    fetch: stub.fetch,
-  })
+  const client = createRememberClient({ connection: testRememberConnection, fetch: stub.fetch })
   type Learned = { cohort: RememberCohort; markdown: string; role: string; runId: string | null; scopeKey: string }
   const learn = async (input: Learned) => {
     if (input.runId) await captureRun(input.runId)
@@ -258,7 +301,10 @@ test('the source callback refuses a forged or stale proof, an unknown person and
     headers: { 'x-remember-source-request': proof }, method: 'POST', payload, url: '/api/internal/remember/source-authorize',
   })
   assert.equal((await call(signAsRemember(claims))).statusCode, 200)
-  assert.equal((await call(signAsRemember(claims, strangerKey))).statusCode, 403, 'not Remember\'s key')
+  assert.equal((await call(signAsRemember(claims, strangerKey))).statusCode, 403, 'not the shared secret')
+  assert.equal((await call(signAsRemember(claims, undefined, LearningTokenTypes.context))).statusCode, 403,
+    'a context Nessie signed is not a source check')
+  assert.equal((await call(signAsRemember({ ...claims, exp: seconds + 600 }))).statusCode, 403, 'longer-lived than a source check')
   assert.equal((await call(signAsRemember({ ...claims, exp: seconds - 1, iat: seconds - 31 }))).statusCode, 403, 'expired')
   assert.equal((await call(signAsRemember({ ...claims, aud: 'https://elsewhere.test' }))).statusCode, 403, 'for another Nessie')
   const stranger = { ...body, binding: { ...binding, subject: 'uoa-sub-nobody' } }

@@ -218,5 +218,10 @@
     "scheduleLoading": "Loading dashboard schedules…",
     "scheduleError": "Could not load dashboard schedules.",
     "schedules": "Ask in this conversation to schedule dashboard updates, review their instructions, or cancel your scheduled work."
-  }
+  },
+  "total": "Total",
+  "other": "Other",
+  "stat_trend": "Trend over the period",
+  "change_up": "Up {{change}}",
+  "change_down": "Down {{change}}"
 }

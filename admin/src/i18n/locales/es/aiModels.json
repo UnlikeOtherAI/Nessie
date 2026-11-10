@@ -220,7 +220,7 @@
     "tabsLabel": "Dónde funcionan los modelos",
     "builtIn": "Estos son los modelos iniciales de Nessie. Se guardan con tu primer cambio.",
     "emptyRunsOnDefault": "Aquí no hay ningún nivel definido. Los agentes funcionan con el modelo predeterminado de este Nessie, {{model}}.",
-    "emptyUnavailable": "Aquí no hay ningún nivel definido, así que las organizaciones no pueden elegir {{residency}}.",
+    "emptyUnavailable": "Aquí no hay ningún nivel definido, así que las organizaciones no pueden elegir {{residency}} y los agentes de las organizaciones que ya lo usan no pueden funcionar.",
     "columns": {
       "tier": "Nivel",
       "model": "Modelo",

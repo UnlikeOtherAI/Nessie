@@ -220,7 +220,7 @@
     "tabsLabel": "Wo Modelle laufen",
     "builtIn": "Das sind die Startmodelle von Nessie. Sie werden mit Ihrer ersten Änderung gespeichert.",
     "emptyRunsOnDefault": "Hier ist keine Stufe festgelegt. Agenten laufen auf dem Standardmodell dieses Nessie, {{model}}.",
-    "emptyUnavailable": "Hier ist keine Stufe festgelegt, daher können Organisationen {{residency}} nicht wählen.",
+    "emptyUnavailable": "Hier ist keine Stufe festgelegt, daher können Organisationen {{residency}} nicht wählen, und Agenten von Organisationen, die es bereits nutzen, können nicht laufen.",
     "columns": {
       "tier": "Stufe",
       "model": "Modell",

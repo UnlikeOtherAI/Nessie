@@ -46,7 +46,7 @@ const plan = (overrides: Partial<AgentInstallPlan> = {}): AgentInstallPlan => ({
   counts: { checklists: 1, documents: 3, examples: 1, lessons: 2, procedures: 3, schedules: 0 },
   grants: ['mailbox'],
   model: { model: 'gpt-5-mini', provider: 'openai' },
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium', tierLevel: null },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium' },
   modelTier: 'medium',
   name: 'Refund Desk',
   teamName: 'Customer Support',

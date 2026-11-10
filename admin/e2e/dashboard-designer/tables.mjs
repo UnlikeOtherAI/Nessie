@@ -66,7 +66,8 @@ try {
         assert.equal(await table.locator('tbody tr').count(), tableState === 'empty' ? 0 : 8)
         if (tableState === 'populated') {
           assert.match(await table.locator('tbody td').first().getAttribute('title'), /deliberately long reference/)
-          assert.ok((await table.locator('tbody td').nth(1).textContent()).includes('2026'))
+          // A date in the current year is written without it; either way it reads as a date, not ISO text.
+          assert.match(await table.locator('tbody td').nth(1).textContent(), /\bOct\b/)
         }
         const name = `${width}-${host}-${tableState}`
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })

@@ -882,9 +882,7 @@
     "switchOn": "Attivo",
     "switchOff": "Disattivo",
     "switchDescription": "Se attivo, questo agente impara procedure riutilizzabili e usa il servizio di memoria. Disattivandolo si interrompono entrambe le funzioni. I ricordi esistenti restano disponibili da leggere e dimenticare.",
-    "notConfigured": "Il servizio di memoria non è ancora collegato a questo Nessie.",
     "identityRequired": "Accedi con UnlikeOtherAI in questo team per vedere i ricordi.",
-    "openSettings": "Apri le impostazioni della memoria",
     "scope": "Di chi sono i ricordi",
     "personal": "Tuoi",
     "shared": "Condivisi con il team",
@@ -954,9 +952,9 @@
       "document": "Un documento"
     },
     "errors": {
-      "MEMORY_NOT_CONFIGURED": "Il servizio di memoria non è ancora collegato a questo Nessie.",
+      "MEMORY_NOT_CONFIGURED": "Questo Nessie non ha un servizio di memoria.",
       "MEMORY_IDENTITY_REQUIRED": "Accedi con UnlikeOtherAI in questo team per usare i ricordi.",
-      "MEMORY_DELEGATION_MISSING": "Il servizio di memoria non è ancora stato concesso a questo Nessie. Un proprietario dell’organizzazione può verificarlo nella pagina Memoria.",
+      "MEMORY_NOT_PAIRED": "I ricordi appresi non sono disponibili al momento. Un proprietario dell’organizzazione può verificare la connessione nella pagina Memoria.",
       "MEMORY_REFUSED": "Il servizio di memoria ha rifiutato la richiesta.",
       "MEMORY_UNAVAILABLE": "Il servizio di memoria non ha risposto. Riprova tra poco.",
       "MEMORY_NOT_FOUND": "Questo ricordo non esiste più oppure è stato imparato in un luogo che non puoi aprire.",

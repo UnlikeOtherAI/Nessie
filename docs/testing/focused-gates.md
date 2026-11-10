@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -932,6 +932,14 @@ Use the focused schema/admin `test:dashboard-links` Turbo task and the local
 headless `@nessie/admin test:e2e:dashboard-links` journey when changing table
 source navigation. See [dashboard link verification](dashboard-designer-e2e.md#table-source-links).
 
+### Dashboard widget visuals
+
+Run the local headless `@nessie/admin test:e2e:dashboard-visuals` journey when
+changing a widget renderer, the card frame, the grid or the chart tokens. See
+[dashboard visual verification](dashboard-designer-e2e.md#widget-visuals). The pure
+format, palette and table-layout rules run in the `test:dashboard-links` Turbo
+task with the link boundary.
+
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
@@ -941,6 +949,11 @@ and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 
+
+### Conversational GitHub issue triage
+
+The scoped Turbo gate and local desktop/phone journey are in
+[GitHub board sources](github-board-sources.md#conversational-issue-triage).
 
 ### UI copy
 

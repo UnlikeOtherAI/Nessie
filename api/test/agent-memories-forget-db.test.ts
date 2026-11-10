@@ -15,7 +15,7 @@ import { recallMemories } from '../../worker/src/run/execute/memory.js'
 import { createLearnedMemoryService, runMemoryPerson } from '../../worker/src/run/learned-memory.js'
 import { admitWaitingMemories } from '../../worker/src/run/memory-admission.js'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
-import { createRememberStub, rememberKeyResolver, revisionOf, testRememberConnection } from './remember-stub.js'
+import { createRememberStub, revisionOf, testRememberConnection } from './remember-stub.js'
 
 /**
  * Forget reaches the agent's own recall (docs/standards/agent-memories.md →
@@ -106,13 +106,8 @@ const runActorOf = (f: Fixture, userId: string) => ({
   tenant: { channelId: f.a.room.id, organizationId: f.organizationId, projectId: f.a.project.id, teamId: f.a.team.id },
 })
 
-const delegation = {
-  requestHeaders: async (_attribution: unknown, input: { delegationScope: string }) =>
-    ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }),
-} as never
-
 const clientOf = (fetch: RememberFetch) =>
-  createRememberClient({ connection: testRememberConnection, delegation, fetch })
+  createRememberClient({ connection: testRememberConnection, fetch })
 
 /**
  * A procedure the agent learned in a room, filed as consolidation files it
@@ -240,7 +235,6 @@ const withMemories = async (
     humanAuthority: f.authority.humanAuthority,
     isAgentAccessibleToActor: async () => true,
     memories: { client: clientOf(viaOutage), connection: testRememberConnection, pool, prisma },
-    rememberKeys: rememberKeyResolver,
     requireActorContext: () => state.actor,
   } as Parameters<typeof registerAgentMemoryRoutes>[1])
   const forget = (userId: string, revisionId: string, team = f.a) => {

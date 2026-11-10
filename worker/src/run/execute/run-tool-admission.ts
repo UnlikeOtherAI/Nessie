@@ -3,7 +3,8 @@ import {
   MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID, TODO_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import {
-  CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition,
+  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE,
+  ticketChecklistPolicyValue, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
@@ -64,6 +65,9 @@ export const isProjectDelegatedRun = (run: {
   ticketWorkProjectId?: string | null
   privateTicketWorkAuthority?: boolean
 }): boolean => {
+  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE) {
+    return run.agentKind === 'shared' && run.actorType === 'agent' && run.channelProjectId !== null
+  }
   if (run.purpose === TICKET_WORK_PURPOSE) {
     if (run.privateTicketWorkAuthority && run.ticketWorkProjectId) return true
     return run.agentKind === 'shared'

@@ -29,6 +29,15 @@ const ADMISSION_BATCH = 20
 /** After this many refusals a memory stops being offered; it stays Nessie's own. */
 const MAX_ADMISSION_ATTEMPTS = 5
 
+/**
+ * The memory service, not this memory, failed: it did not answer, the two
+ * services are not paired, or the person's sign-in could not be used. The
+ * memory keeps its attempts and waits for the next run — an outage or an
+ * operator's fault must never cost what an agent learned.
+ */
+const serviceFault = (error: unknown): boolean =>
+  error instanceof RememberRequestError && error.failure !== 'refused'
+
 type WaitingThought = {
   audience_id: string
   audience_type: string
@@ -174,8 +183,9 @@ const markThought = async (pool: Pool, thoughtId: string, patch: Record<string, 
  * Admit an agent's waiting memories in its team: this run's, and any an
  * earlier admission of the same person's could not hand over — a memory is
  * only ever admitted under the delegation of the person whose run filed it.
- * Unavailable stops the batch until the next run; a refusal counts against the
- * memory, which after a few stays Nessie's own.
+ * A fault of the service stops the batch until the next run and counts
+ * against nothing; a refusal of the memory itself counts against it, and after
+ * a few it stays Nessie's own.
  */
 export const admitWaitingMemories = async (
   service: LearnedMemoryService,
@@ -225,13 +235,15 @@ export const admitWaitingMemories = async (
       admitted += 1
     } catch (error) {
       failed += 1
+      // Down, unreachable or not paired: this memory and the rest wait for the next run.
+      if (serviceFault(error)) break
       const attempts = Number(thought.metadata['remember_attempts'] ?? 0) + 1
       await markThought(pool, thought.id, {
         remember_attempts: attempts,
         ...(attempts >= MAX_ADMISSION_ATTEMPTS ? { remember_admission: 'failed' } : {}),
       })
-      // Down or unreachable: the rest waits for the next run.
-      if (!(error instanceof RememberRequestError) || error.failure === 'unavailable') break
+      // An unexpected failure is not a verdict on the memories behind it either.
+      if (!(error instanceof RememberRequestError)) break
     }
   }
   return { admitted, failed, skipped }

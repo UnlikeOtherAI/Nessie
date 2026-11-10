@@ -194,7 +194,7 @@ try {
         return json({ ...agentRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
       if (path === '/api/agents') return json([agentRecord])
-      if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null,
+      if (path.includes('/model-funding')) return json({ current: null,
         version: null, canRevoke: false, options: [] })
       const dm = { ...fixture.channel, type: 'dm', label: 'Research conversation', slug: null,
         visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }

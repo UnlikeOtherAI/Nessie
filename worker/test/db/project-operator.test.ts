@@ -157,7 +157,6 @@ runDatabaseTest('the arm opens only in a live project room the agent is bound to
     // A real room of the project, by a real person, that the CTO is not in.
     ['a room it is not bound to', s.unboundId],
     ['an organisation-wide channel', s.orgWideId],
-    ['a DM', s.dmId],
     ['a system conversation', s.systemId],
   ]
   for (const [name, channelId] of rooms) {

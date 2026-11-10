@@ -220,7 +220,7 @@
     "tabsLabel": "Où fonctionnent les modèles",
     "builtIn": "Voici les modèles de départ de Nessie. Ils sont enregistrés avec votre première modification.",
     "emptyRunsOnDefault": "Aucun niveau n’est défini ici. Les agents utilisent le modèle par défaut de ce Nessie, {{model}}.",
-    "emptyUnavailable": "Aucun niveau n’est défini ici, donc les organisations ne peuvent pas choisir {{residency}}.",
+    "emptyUnavailable": "Aucun niveau n’est défini ici, donc les organisations ne peuvent pas choisir {{residency}}, et les agents des organisations qui l’utilisent déjà ne peuvent pas fonctionner.",
     "columns": {
       "tier": "Niveau",
       "model": "Modèle",

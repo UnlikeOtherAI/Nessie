@@ -35,6 +35,11 @@ test('Dashboard Designer is a registered global specialist with the dashboard wo
     assert.ok(BUILTIN_TOOL_DEFINITIONS.some((tool) => tool.id === toolId), toolId)
   }
 
+  // The prompt names the row layout and the design check the tool results end with.
+  const prompt = DASHBOARD_DESIGNER_BLUEPRINT.buildSystemPrompt({ organizationId: 'organization' })
+  assert.match(prompt, /dashboard_widget_move\s+rows/)
+  assert.match(prompt, /design check; fix\s+every finding before presenting/)
+
   assert.equal(DASHBOARD_DESIGNER_BLUEPRINT.toolPolicy.dashboard_source_set_credential, false)
   assert.equal(DASHBOARD_DESIGNER_BLUEPRINT.allowsSelfTriggers, true)
   for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((entry) => entry.requiresExplicitGrant)) {
