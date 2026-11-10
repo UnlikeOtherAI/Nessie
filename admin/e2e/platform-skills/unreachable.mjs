@@ -17,7 +17,8 @@ const browser = await launchBrowser()
 const words = async namespace => JSON.parse(await readFile(resolve(`src/i18n/locales/en-GB/${namespace}.json`), 'utf8'))
 try {
   await mkdir(output, { recursive: true })
-  const [skills, common, agents] = await Promise.all(['platformSkills', 'common', 'agents'].map(words))
+  const [skills, common, agents, agentPage] = await Promise.all(
+    ['platformSkills', 'common', 'agents', 'agentPage'].map(words))
   // What the API answers: "Agent not found" (404), or that access could not be checked (503).
   const failures = [['denied', skills.loadError], ['unavailable', common.forms.accessUnavailable]]
   for (const width of process.env.PLATFORM_SKILLS_VIEWPORTS?.split(',').map(Number) ?? [1280, 390]) {
@@ -32,6 +33,9 @@ try {
     const firstSkill = page.getByRole('switch', { exact: true, name: skills.canUseSkill
       .replace('{{name}}', state.agent.name).replace('{{skill}}', 'Browser automation') }).filter({ visible: true }).first()
     const retry = tab('skills').getByRole('button', { name: common.retry, exact: true })
+    // The strip keeps a hidden copy of itself to measure against.
+    const strip = name => page.locator(`[role="tablist"][aria-label="${agentPage.tabs.ariaLabel}"] [role="tab"]`)
+      .filter({ hasText: name, visible: true }).first()
     const standing = async label => {
       assert.equal(await page.getByText(agents.detail.notFound, { exact: true }).count(), 0,
         `${label}: the page does not say the agent is missing`)
@@ -50,17 +54,20 @@ try {
         await page.goto(address('access'), { waitUntil: 'domcontentloaded', timeout: 180_000 })
         await tab('access').waitFor()
         state[failure] = true
-        // The Access tab's own doorway to Skills, as a person takes it.
-        await tab('access').locator('a[href*="tab=skills"]').first().click()
+        // Skills is a tab of the strip, in view from every surface: the doorway
+        // a person takes. Access has no link of its own to it any more.
+        await strip(agentPage.tabs.skills).click()
         await retry.waitFor()
         await tab('skills').getByText(sentence, { exact: false }).waitFor()
         await standing(`${failure}: Skills failed`)
         await shoot(failure)
-        await page.goBack()
-        await tab('access').locator('a[href*="tab=skills"]').first().waitFor()
+        // Another surface in the same session: Advanced, then its Access row.
+        await strip(agentPage.tabs.advanced).click()
+        await page.getByTestId('agent-advanced-access').click()
+        await tab('access').waitFor()
         await standing(`${failure}: back on Access`)
         if (failure === 'denied') await shoot('denied-other-tab')
-        await page.goForward()
+        await strip(agentPage.tabs.skills).click()
         await retry.waitFor()
         state[failure] = false
         await retry.click()

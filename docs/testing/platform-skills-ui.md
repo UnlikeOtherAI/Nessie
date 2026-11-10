@@ -108,10 +108,11 @@ verifies a withdrawn default that stays listed so it can be switched off.
 `pnpm --filter @nessie/admin test:e2e:agent-skills-unreachable` covers an agent
 whose Skills routes refuse while its own record still loads, first with
 `404 Agent not found` and then with `503 UOA_AUTHORIZATION_UNAVAILABLE`. It
-reaches Skills through the Access tab's link, in one session, at 1280 and 390
-pixels in en-GB. The page must keep the agent's header, the Skills tab must say
-what failed and offer Retry, Back must return to a working Access tab, and Retry
-must render the list once the routes answer. The CI-run unit counterpart is
+reaches Skills from Access through the page's tab strip, in one session, at
+1280 and 390 pixels in en-GB. The page must keep the agent's header, the Skills
+tab must say what failed and offer Retry, Advanced and its Access row must
+still open a working Access, and Retry must render the list once the routes
+answer. The CI-run unit counterpart is
 `admin/test/agent-read-retirement.test.ts`; the server counterpart is
 `api/test/agent-skills-uoa-db.test.ts` in `test:platform-skills`, which
 exercises the routes for a UOA-bound organisation.
