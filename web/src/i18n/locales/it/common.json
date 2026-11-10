@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fai crescere il tuo team con i dipendenti AI",
-    "homeDescription": "Nessie dà al tuo team dipendenti AI con indirizzi email e numeri di telefono propri: un reparto vendite che fa il lavoro di ricerca, un CRM con ogni canale dei clienti, campagne, assistenza in ogni lingua e dipendenti digitali dentro il software che usi già. Un’alternativa europea a Slack che puoi ospitare da te.",
+    "homeDescription": "Nessie dà al tuo team dipendenti AI con indirizzi email e numeri di telefono propri: un reparto vendite che fa il lavoro di ricerca, un CRM con ogni canale dei clienti, campagne, assistenza in ogni lingua e dipendenti digitali dentro il software che usi già. Un’alternativa europea a Slack, con self-hosting per i clienti enterprise. Installa Nessie Computer per collegare la tua macchina.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
