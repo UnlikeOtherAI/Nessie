@@ -15,7 +15,15 @@ about it and closes the anchor, after the agent's own documents and every tool
 block. It asks for the result first; anything uncertain or unfinished only when
 it changes what the person should do; a shape that fits the message; no recital
 of steps, checks, tool names, counts or identifiers unless the person asks; and
-plain prose in the person's language. The reply guidance used to sit in the
+plain prose in the person's language. It tells the agent that Nessie logs every
+tool call and its result with the run, so a reply never has to prove the work,
+and it carries three short worked examples of a colleague's answer (a quiet
+check, a capability question, a corrected record). Replaying seventeen real runs
+on the production model, the abstract rule alone left reply length unchanged;
+with the examples and the logging fact the median reply was about half as long
+on the same work. The identifier instruction sits inside this section, with one
+sentence added: give a name as a link when the person may want to open it.
+The reply guidance used to sit in the
 middle of the anchor, followed by about 20,000 characters of tool procedure,
 while six other paragraphs asked for proof, limitations and unconfirmed items.
 Replies took their register from those.
