@@ -8,5 +8,6 @@
     "Charts use one colour-blind-safe palette in every theme, with a legend whenever there are two or more series. A dashboard note is shown as a callout in its tone.",
     "The twelve-column layout now applies from a 900 px wide dashboard, so a laptop shows the arrangement its author made.",
     "Dashboard Designer can arrange a dashboard by rows, gets a design check after every change, and knows the full presentation vocabulary, so asking it to tidy a dashboard works."
-  ]
+  ],
+  "pullRequest": 1698
 }
