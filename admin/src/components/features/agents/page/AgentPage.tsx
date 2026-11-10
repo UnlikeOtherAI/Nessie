@@ -93,7 +93,10 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         // The workspace scrolls inside itself, so it takes the height that is left.
         return (
           <AgentPageBand className="py-4" fill>
-            <div className="min-h-0 flex-1 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]">
+            <div
+              className="min-h-0 flex-1 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]"
+              data-testid="agent-documents-frame"
+            >
               <AgentDocumentsTab agent={agent} />
             </div>
           </AgentPageBand>
