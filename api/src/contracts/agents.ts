@@ -3,6 +3,7 @@ import {
   AgentEffortSchema,
   AgentContextStrategySchema,
   AgentIdSchema,
+  AgentModelTierSchema,
   AgentRecordSchema,
   RunCreditLimitSchema,
   AgentSpeakingStyleSchema,
@@ -47,6 +48,9 @@ export const CreateAgentBodySchema = z.object({
   // Spawned-worker lineage controls document access and is server-owned.
   parentAgentId: z.never().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
+  /** A tier of the organisation's models; sent without `provider`/`model`. */
+  modelTier: AgentModelTierSchema.optional(),
+  /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),
   /**
@@ -68,7 +72,7 @@ export const CreateAgentBodySchema = z.object({
 }).strict().superRefine((input, context) => {
   if (!input.executorModelSelection) return
   if (input.visibility !== 'private' || input.provider !== undefined || input.model !== undefined
-    || input.modelSubscriptionId != null) {
+    || input.modelSubscriptionId != null || input.modelTier !== undefined) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['executorModelSelection'],
       message: 'Executor creation requires a private agent and derives its provider and model from the computer.' })
   }
@@ -94,6 +98,9 @@ export const UpdateAgentBodySchema = z.object({
   role: NonEmptyStringSchema.optional(),
   systemPrompt: z.string().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
+  /** A tier of the organisation's models; sent without `provider`/`model`. */
+  modelTier: AgentModelTierSchema.optional(),
+  /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),
   /**
