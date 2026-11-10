@@ -61,7 +61,7 @@
     "title": "Use Codex or Claude Code",
     "steps": [
       "On the computer, sign in to Codex or Claude Code once: run <code>codex</code> or <code>claude</code> in a terminal.",
-      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows <strong>Signed in</strong>, and <strong>Make available</strong> is on.",
+      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and <strong>Make available</strong> is on.",
       "In Nessie, open the agent's <strong>Settings</strong> › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer's name.",
       "Read the note under the field — your prompts and replies go to OpenAI or Anthropic under your plan — and save."
     ],
