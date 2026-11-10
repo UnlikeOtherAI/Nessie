@@ -405,6 +405,7 @@
     "waitingApproval": "Your Personal Assistant needs your approval before it starts Codex. Approve it in the conversation.",
     "openConversation": "Open the conversation",
     "openAgents": "Open the computer’s agents",
+    "sendRefused": "Nessie didn’t accept that start. Change the details and start again.",
     "sendFailed": "The start didn’t reach Nessie. Try again — it won’t start twice.",
     "message": "Start a Codex session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
     "unavailable": {

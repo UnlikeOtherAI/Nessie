@@ -137,7 +137,12 @@ export const startExecutorSession = async (
     }
     throw error
   }
-  if (launched.kind === 'thread_busy') return { launched: null, status: unavailable(body.id, 'assistant_busy') }
+  if (launched.kind === 'thread_busy') {
+    // The same request, sent twice at once, can also lose here: the first one's run is what keeps the
+    // conversation busy. It reads what the first one started rather than a refusal.
+    const again = await replay()
+    return { launched: null, status: again ?? unavailable(body.id, 'assistant_busy') }
+  }
   if (launched.kind !== 'launched') return { launched: null, status: unavailable(body.id, 'assistant_no_access') }
   return { launched, status: { channelId: launched.channelId, id: body.id, state: 'starting' } }
 }

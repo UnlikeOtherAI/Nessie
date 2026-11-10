@@ -405,6 +405,7 @@
     "waitingApproval": "Ihr persönlicher Assistent braucht Ihre Freigabe, bevor er Codex startet. Geben Sie sie in der Unterhaltung frei.",
     "openConversation": "Unterhaltung öffnen",
     "openAgents": "Agenten des Computers öffnen",
+    "sendRefused": "Nessie hat diesen Start nicht angenommen. Ändern Sie die Angaben und starten Sie erneut.",
     "sendFailed": "Der Start hat Nessie nicht erreicht. Versuchen Sie es erneut — er startet nicht zweimal.",
     "message": "Starte eine Codex-Sitzung auf {{computer}} in {{folder}} mit der Aufgabe unten. Ich verfolge sie in Dev, du musst sie also nicht beobachten.\n\n{{prompt}}",
     "unavailable": {

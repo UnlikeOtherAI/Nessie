@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExecutorSessionStartBody, ExecutorSessionStartStatus } from '@nessie/schemas'
+import { EXECUTOR_SESSION_START_PROMPT_MAX, type ExecutorSessionStartBody,
+  type ExecutorSessionStartStatus } from '@nessie/schemas'
 
 import { Notice } from '../../primitives/Notice'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
+import { actionRefusal } from '../../../facades/executors/session-actions'
 import { useExecutorSessionStart, useStartExecutorSession } from '../../../facades/executors/session-starts'
 import { COMPUTERS_PATH } from '../../../navigation/computers'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -96,6 +98,9 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
   ) : null
   const busy = start.isPending || current?.state === 'starting'
   const editable = !attempt || current?.state === 'unavailable' || current?.state === 'refused' || start.isError
+  // A request the server refused outright stored nothing, and the same id would be refused again:
+  // the person corrects the form and starts afresh. Only a lost answer repeats its attempt.
+  const refusedOutright = start.isError && actionRefusal(start.error) !== null
 
   return (
     <Dialog dismissDisabled={start.isPending} initialFocusRef={promptRef} onClose={handleClose} open={open}
@@ -112,7 +117,8 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
           <p className="text-xs text-[color:var(--tx3)]">{t('newSession.pathHint', { folder: root })}</p>
         </FormField>
         <FormField error={promptError} id="dev-new-session-prompt" label={t('newSession.prompt')} required>
-          <Textarea ref={promptRef} disabled={!editable} rows={6} value={prompt}
+          <Textarea ref={promptRef} disabled={!editable} maxLength={EXECUTOR_SESSION_START_PROMPT_MAX} rows={6}
+            value={prompt}
             placeholder={t('newSession.promptPlaceholder')}
             onChange={(event) => { setPrompt(event.target.value); setPromptError(undefined) }} />
         </FormField>
@@ -131,7 +137,8 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
           <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">{KNOWN_REFUSALS.has(current.code)
             ? t(`newSession.refused.${current.code}`, { folder: root }) : t('newSession.refused.other')}</Notice>
         ) : null}
-        {start.isError ? <Notice role="alert" tone="danger">{t('newSession.sendFailed')}</Notice> : null}
+        {start.isError ? <Notice role="alert" tone="danger">
+          {t(refusedOutright ? 'newSession.sendRefused' : 'newSession.sendFailed')}</Notice> : null}
 
         <div className="flex flex-wrap justify-end gap-2 pt-1">
           {current?.state === 'unavailable' && current.reason === 'assistant_no_access' ? (
@@ -141,7 +148,7 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
             }}>{t('newSession.openAgents')}</button>
           ) : null}
           {conversationLink}
-          {start.isError && attempt ? (
+          {start.isError && attempt && !refusedOutright ? (
             <button className="admin-button admin-button-primary" type="button" onClick={() => send(attempt)}>
               {t('newSession.retry')}</button>
           ) : editable ? (

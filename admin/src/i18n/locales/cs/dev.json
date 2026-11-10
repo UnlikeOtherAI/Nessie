@@ -410,6 +410,7 @@
     "waitingApproval": "Váš osobní asistent potřebuje vaše schválení, než Codex spustí. Schvalte to v konverzaci.",
     "openConversation": "Otevřít konverzaci",
     "openAgents": "Otevřít agenty počítače",
+    "sendRefused": "Nessie tento požadavek na spuštění nepřijalo. Upravte údaje a spusťte ho znovu.",
     "sendFailed": "Požadavek na spuštění se do Nessie nedostal. Zkuste to znovu — dvakrát se nespustí.",
     "message": "Spusť relaci Codexu na počítači {{computer}} ve složce {{folder}} s úkolem níže. Budu ji sledovat v sekci Dev, takže ji hlídat nemusíš.\n\n{{prompt}}",
     "unavailable": {
