@@ -19,12 +19,11 @@ export type BudgetScope = {
   teamId?: string | null
 }
 
-// The gate's decision for a run. 'degrade' keeps the run going but on a cheaper
-// model instead of refusing — so nobody is blocked, spend just slows.
+// The gate's decision for a run. A target never substitutes a run's model: a
+// historical `degrade` mode observes and alerts exactly as `warn` does.
 export type BudgetDecision =
   | { action: 'allow' }
   | { action: 'block'; reason: string }
-  | { action: 'degrade'; model: string; provider: string; reason: string }
 
 // A read-only observation of the governing budget's period-to-date usage,
 // produced ALONGSIDE (never in place of) the gate decision so callers can alert

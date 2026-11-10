@@ -4938,6 +4938,9 @@ model Run {
   authorityCapturePending Boolean @default(true) @map("authority_capture_pending")
   /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
   personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
+  /// The organisation model this run was resolved to (`RunOrganisationModelPinSchema`), written once at
+  /// admission and reused by its retries, resumes and continuations; null on every other lane.
+  organisationModelPin Json? @map("organisation_model_pin")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]

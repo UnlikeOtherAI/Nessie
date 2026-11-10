@@ -1,39 +1,45 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { loadConfig } from '@nessie/config'
+import type { AgentEffort } from '@nessie/schemas'
+import { resolveOrganisationModel } from '@nessie/team-admin'
+import type { PrismaClient } from '@prisma/client'
 
 // Utility model (spec §8).
 //
-// Compaction notes, checkpoint notes and bounded document analysis do not need the
-// run's headline model. `NESSIE_UTILITY_MODEL` names a cheaper one — but it is
-// used ONLY when it resolves through the run's own organization provider route,
-// so the call keeps exactly the same Ledger routing, credentials, and signed
-// attribution as the run's other inference. Anything else falls back to the
-// run's model. Resolved once per run and pinned.
+// Compaction notes, checkpoint notes, tool auto-review, bounded document
+// analysis and the worker's own judges (contact names, CRM facts, record
+// watches, memory extraction) do not need a headline model. On the
+// organisation's models they run on the Low tier of the team the work is for,
+// resolved through the same installation plan and residency as every run, so
+// a helper can never reach a host the residency excludes. A run on a person's
+// own model has no utility model: every helper call stays on that model and
+// its purse.
 
-export type UtilityModel = { model: string; provider: string | null }
+export type UtilityModel = { effort: AgentEffort; model: string; provider: string }
 
+export type UtilityModelTarget = {
+  organizationId: string
+  /** The team the work is for; null answers to the organisation's residency. */
+  teamId: string | null
+}
+
+const deploymentModelConfig = loadConfig().model
+
+/**
+ * The Low tier for this team, or null when its residency has no model — the
+ * caller then makes no call (a run's helper falls to the run's own admitted
+ * model). An assigned tier runs at its own effort; the deployment's model at
+ * `deploymentEffort`, the effort the caller asks for where no tier names one.
+ */
 export const resolveUtilityModel = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; providerKey: string | null; modelName?: string },
+  prisma: Pick<PrismaClient, 'installationSetting' | 'scopedSetting'>,
+  target: UtilityModelTarget,
+  deploymentEffort: AgentEffort,
 ): Promise<UtilityModel | null> => {
-  const model = (input.modelName ?? process.env['NESSIE_UTILITY_MODEL'])?.trim()
-  if (!model || !input.providerKey) return null
-
-  const rows = await prisma.$queryRaw<Array<{ id: string }>>(
-    Prisma.sql`
-      SELECT m.id
-      FROM inference_models m
-      JOIN inference_providers p ON p.id = m.provider_id
-      WHERE m.organization_id = ${input.organizationId}::uuid
-        AND p.provider_key = ${input.providerKey}
-        AND m.model = ${model}
-        AND m.enabled = true
-        AND m.lifecycle_status = 'approved'
-        AND p.enabled = true
-        AND p.lifecycle_status = 'approved'
-      LIMIT 1
-    `,
-  )
-  if (rows.length === 0) return null
-
-  return { model, provider: input.providerKey }
+  const resolution = await resolveOrganisationModel(prisma, { ...target, config: deploymentModelConfig, tier: 'low' })
+  if (resolution.kind === 'unavailable') return null
+  return {
+    effort: resolution.kind === 'assigned' ? resolution.effort : deploymentEffort,
+    model: resolution.model,
+    provider: resolution.provider,
+  }
 }
