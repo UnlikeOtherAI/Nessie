@@ -1,5 +1,5 @@
 import { checkBudget } from '@nessie/runtime'
-import { assertAgentModelSelection } from '@nessie/team-admin'
+import { assertLedgerModelAdmittedForTeam } from '@nessie/team-admin'
 import { ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignTrialSchema,
   ToolGroupEvaluationCampaignListQuerySchema,
   ToolGroupEvaluationSelectorSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -51,9 +51,9 @@ export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluatio
   })
   for (const preset of new Set(plannedSelectors.map(row => row.modelPreset))) {
     const profile = suite.validate(plannedSelectors.find(row => row.modelPreset === preset)!).profile
-    await (deps.validateModel ?? assertAgentModelSelection)(deps.prisma, { config: deps.config,
+    await (deps.validateModel ?? assertLedgerModelAdmittedForTeam)(deps.prisma, { config: deps.config,
       organizationId: admitted.scope.organizationId, teamId: admitted.scope.teamId,
-      actingUserId: admitted.scope.createdByUserId, provider: profile.serviceId, model: profile.modelName,
+      provider: profile.serviceId, model: profile.modelName,
       requestHeaders: admitted.headers })
   }
   await checkCampaignBudget(deps, actor)
@@ -89,9 +89,9 @@ export const runToolGroupEvaluationCampaignTrial = async (deps: ToolGroupEvaluat
   if (!selector) throw new ToolGroupEvaluationError('EVALUATION_SELECTOR_INVALID', 'This trial is outside the admitted plan.', 400)
   const trial = suite.validate(selector)
   const spending = await authority(deps, actor, true)
-  await (deps.validateModel ?? assertAgentModelSelection)(deps.prisma, { config: deps.config,
+  await (deps.validateModel ?? assertLedgerModelAdmittedForTeam)(deps.prisma, { config: deps.config,
     organizationId: admitted.scope.organizationId, teamId: admitted.scope.teamId,
-    actingUserId: admitted.scope.createdByUserId, provider: trial.profile.serviceId, model: trial.profile.modelName,
+    provider: trial.profile.serviceId, model: trial.profile.modelName,
     requestHeaders: spending.headers })
   await checkCampaignBudget(deps, actor)
   await assertToolGroupCampaignSpendReady(deps, await campaignFundingContext(deps, actor, admitted.scope,
