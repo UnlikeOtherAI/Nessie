@@ -200,7 +200,8 @@ export const CrmRecordDetail = ({ below, kind }: {
                           <Notice tone="warning">{t('recordLifecycle.deletedHelp')}</Notice>
                           <CrmRecordFields schema={detail.schema} placedBy={detail.record} disabled
                             editable={() => false} errorOf={() => undefined} onChange={() => {}}
-                            redactedKeys={detail.record.redactedKeys} valueOf={field => detail.record.values[field.key]} />
+                            redactedKeys={detail.record.redactedKeys}
+                            valueOf={field => detail.record.values[field.key]} />
                         </> : <>
                         {person?.intro}
                         <TabBar
