@@ -23,7 +23,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { estimateLine } from './estimate-copy'
-import { residencyDescription, residencyName, type Translate } from './tier-copy'
+import { MODELS_GUIDE_HREF, residencyDescription, residencyName, type Translate } from './tier-copy'
 import { TierPlanCatalogue, type TierPlanCatalogueProps } from './TierPlanCatalogue'
 import { modelUses, type CatalogueModel } from './tier-plan-catalogue'
 import {
@@ -38,8 +38,6 @@ import {
   type TierDraft,
 } from './tier-plan-draft'
 import { TierPlanLadder } from './TierPlanLadder'
-
-export const MODELS_GUIDE_HREF = 'https://nessie.works/docs/ai-models'
 
 /** The page's tabs: one per residency, then every model this Nessie can run. */
 export const TIER_PLAN_TABS = [...MODEL_RESIDENCIES, 'models'] as const
