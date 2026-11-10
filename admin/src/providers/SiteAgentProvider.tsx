@@ -20,7 +20,7 @@ import { SiteAgentContext, SiteAgentDrawerContext,
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
-const MODES = ['help', 'chat'] as const
+const MODES = ['help', 'chat', 'page'] as const
 const MAX_ROUNDS = 24
 const subscribeNever = () => () => undefined
 const alwaysReady = () => true
@@ -46,7 +46,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const location = useLocation()
-  const [mode, setMode] = useTabParam('assistant', MODES, 'help')
+  const [mode, setMode] = useTabParam('assistant', MODES, 'page')
   const supported = Boolean(transport) || siteAgentRouteTemplate(location.pathname) !== null
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])

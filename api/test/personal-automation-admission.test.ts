@@ -135,7 +135,7 @@ for (const withdrawn of ['definition', 'local_consent', 'local_consent_revision'
     const hub = createLocalInferenceRelayHub({ listener: manualListener(), prisma: f.prisma,
       reconcileIntervalMs: 3_600_000, workerSecret: null })
     t.after(() => hub.close())
-    hub.addHost({ hostId: f.host.id, resourceId: () => f.resource.id,
+    hub.addHost({ hostId: f.host.id, organizationId: f.host.organizationId, resourceId: () => f.resource.id,
       trackedAttemptIds: () => [f.attempt.id], push: () => undefined, close: () => undefined,
       stop: (id, state) => { stops.push({ id, state }) } })
     if (withdrawn === 'definition') await f.prisma.agentTrigger.update({ where: { id: f.trigger.id },

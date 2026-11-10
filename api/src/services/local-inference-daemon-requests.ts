@@ -1,3 +1,4 @@
+import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { preparePersonalInferenceAttemptCandidates, lockPreparedPersonalInferenceAttempt } from './personal-inference-attempt-preparation.js'
 import { authorizePersonalInferenceAttemptAdmission } from './personal-inference-attempt-admission.js'
 import type { PrismaClient } from '@prisma/client'
@@ -17,7 +18,16 @@ import {
   authorizeLocalInferenceDaemon, executorLocalInferenceDaemonStillAuthorized, type LocalInferenceDaemonAuthorization,
 } from './local-inference-daemon-auth.js'
 import { recordLocalInferenceHeartbeat, settleLocalInferenceTermination } from './local-inference-daemon-messages.js'
+import { prepareLocalInferenceEnrollment, consumeLocalInferenceEnrollment,
+  type PreparedLocalInferenceEnrollment } from './local-inference-enrollment.js'
 import { attachLocalInferenceResource } from './local-inference-resource.js'
+
+export type LocalInferencePublicationReceipt = {
+  outcome: 'resource_attached' | 'inventory_recorded' | 'resource_attachment_refused'
+    | 'enrollment_authority_denied' | 'enrollment_authority_unavailable'
+  resourceId?: string
+  sequence: number
+}
 
 /** What one verified request on a host socket may read and change. */
 export type LocalInferenceDaemonRequestContext = {
@@ -33,6 +43,7 @@ export type LocalInferenceDaemonRequestContext = {
   track: (attempt: { attemptId: string; deadlineAt: string; dispatchFence: number }) => void
   /** The attempt is no longer live: its frames are dropped from here on. */
   untrack: (attemptId: string) => void
+  publicationReceipt?: (receipt: LocalInferencePublicationReceipt) => void
 }
 
 export type LocalInferenceDaemonAnswer =
@@ -73,9 +84,22 @@ export const answerLocalInferenceDaemonRequest = async (
     authorization = fresh
   }
   const hostId = authorization.host.id
+  let enrollment: PreparedLocalInferenceEnrollment | undefined
+  if ((kind === 'resource' || kind === 'heartbeat') && context.config
+    && authorization.host.role === 'local_weights' && authorization.host.transport === 'executor') {
+    try {
+      enrollment = await prepareLocalInferenceEnrollment(prisma, authorization, context.config, context.humanAuthority)
+    } catch (error) {
+      const unavailable = personalInferenceAuthorityIsUnavailable(error)
+      context.publicationReceipt?.({ outcome: unavailable ? 'enrollment_authority_unavailable'
+        : 'enrollment_authority_denied', sequence })
+      return refused('LOCAL_RESOURCE_UNAVAILABLE', unavailable ? 503 : 409)
+    }
+  }
   const stillAuthorized = (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) => (
     executorLocalInferenceDaemonStillAuthorized(tx, authorization,
-      kind === 'result' || kind === 'termination' ? kind : undefined)
+      kind === 'result' || kind === 'termination' ? kind : undefined).then(async allowed => allowed
+        && (!enrollment || kind === 'resource' || await consumeLocalInferenceEnrollment(tx, enrollment, authorization.host)))
   )
   if (kind === 'claim') {
     const poll = LocalInferenceAttemptPollSchema.safeParse(body)
@@ -152,19 +176,26 @@ export const answerLocalInferenceDaemonRequest = async (
   if (kind === 'heartbeat') {
     const heartbeat = LocalInferenceHeartbeatSchema.safeParse(body)
     if (!heartbeat.success) return INVALID
-    const recorded = await recordLocalInferenceHeartbeat(prisma, { authorization, heartbeat: heartbeat.data, sequence })
+    const recorded = await recordLocalInferenceHeartbeat(prisma, {
+      authorization, heartbeat: heartbeat.data, sequence, stillAuthorized,
+    })
     if (recorded === 'replay') return refused('LOCAL_HOST_REPLAY', 409)
     // A host whose authority lapsed keeps nothing on this socket: it reconnects or is repaired.
     if (recorded === 'fenced') return { close: true, code: 'LOCAL_HOST_UNAVAILABLE', status: 404 }
+    context.publicationReceipt?.({ outcome: 'inventory_recorded', resourceId: context.resourceId() ?? undefined, sequence })
     return { data: { serverTime: new Date().toISOString() } }
   }
   const resource = LocalInferenceResourceSyncSchema.safeParse(body)
   if (!resource.success) return INVALID
   const control = await prisma.$transaction(async (tx) => {
     if (!await stillAuthorized(tx)) return null
-    return attachLocalInferenceResource(tx, { ...resource.data, host: authorization.host })
+    return attachLocalInferenceResource(tx, { ...resource.data, host: authorization.host, enrollment })
   })
-  if (!control) return refused('LOCAL_RESOURCE_UNAVAILABLE', 409)
+  if (!control) {
+    context.publicationReceipt?.({ outcome: 'resource_attachment_refused', sequence })
+    return refused('LOCAL_RESOURCE_UNAVAILABLE', 409)
+  }
+  context.publicationReceipt?.({ outcome: 'resource_attached', resourceId: control.resourceId, sequence })
   context.setResourceId(control.resourceId)
   return { data: control }
 }

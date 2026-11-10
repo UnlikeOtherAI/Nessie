@@ -25,12 +25,28 @@
   },
   "people": {
     "title": "Your salespeople stay in charge",
-    "text": "Nessie is a communication platform first. The strategy is a conversation between your salespeople and the agents in a channel, not a setting. The agents propose a batch; a person approves it. A reply the agent is unsure about is raised in the thread. When somebody corrects an answer once, the agent does not make that mistake again. Nobody is outside the loop, and nobody has to lose their job.",
+    "text": "Nessie is a communication platform first. The strategy is a conversation between your salespeople and the agents in a channel, not a setting. The agents propose a batch; a person approves it. A reply the agent is unsure about is raised in the thread. When somebody corrects the agent, they can ask it to save the lesson, and later work in the same room can draw on it. The lesson is a note the agent reads, not a retrained model. Nobody is outside the loop, and nobody has to lose their job.",
     "items": [
       "Every outreach batch and every offer is approved by a person.",
       "Every message the agent sent is in the CRM record and in the thread, for anyone on the team to read.",
       "A prospect who asks for a person gets one, with the full history."
     ]
+  },
+  "setup": {
+    "title": "Set up your first research agent",
+    "text": "Start with something you already have: a spreadsheet of companies in Docs. A research agent reads it, checks each company on the web, keeps what it found in the CRM and writes a first message to each worth contacting. The messages wait for a person in the Outbox.",
+    "steps": [
+      "Create a shared agent and tell it the job: research, record, prepare, never send.",
+      "Share the folder with your list and your offer with the agent, and let it search the web.",
+      "Let it read and write CRM records, so every fact is kept with its source.",
+      "Add it to the email channel the messages would leave from, with the role that only helps when asked.",
+      "Ask it to do one company. Check the record and the message, correct what is wrong, then ask for more."
+    ],
+    "figure": {
+      "alt": "The Outbox: prepared emails to review, one open with why the agent chose that person, what it found and its evidence.",
+      "caption": "Each message waits in the Outbox with the agent's reasons and evidence. A person sends it, sends it back for a rewrite, or skips it."
+    },
+    "guide": "Every step, with the exact switches and what good research looks like, is in <guide>Set up a sales research agent</guide>."
   },
   "see": {
     "title": "See it in your trade",

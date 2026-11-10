@@ -5,6 +5,7 @@
   "customer-channels": "canale-clienti",
   "newsletters": "buletine-informative",
   "outreach": "comunicare-in-masa",
+  "sales-agent": "agent-de-vanzari",
   "employees": "angajati",
   "browsers": "browsere",
   "shared-documents": "documente-partajate",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executori",
   "executor-setup": "instalare-executor",
+  "local-models": "modele-locale",
   "eu": "ue",
   "contact": "contact",
   "terms": "termeni",
   "privacy": "confidentialitate",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ai-propriu"
 }

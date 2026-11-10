@@ -18,7 +18,7 @@ const DESIGNER = { id: 'newsletter-designer', name: 'Newsletter designer', role:
  */
 export const NewsletterDesignerChat = ({ campaignName, onClose, ...canvas }: NewsletterDesignerChatOptions & {
   campaignName: string
-  onClose: () => void
+  onClose?: () => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const chat = useNewsletterDesignerChat(canvas)

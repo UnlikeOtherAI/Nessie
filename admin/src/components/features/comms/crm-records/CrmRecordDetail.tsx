@@ -275,7 +275,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                             </QueryState>
                           )}
                         </div>
-                        {catalog.data && !isPerson ? (
+                        {catalog.data && !isPerson && section.value !== 'relationships' ? (
                           <Link
                             className="admin-button admin-button-secondary justify-self-start"
                             to={crmObjectsPath(scope, detail.schema.objectId)}

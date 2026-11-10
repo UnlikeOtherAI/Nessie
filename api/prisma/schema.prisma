@@ -11725,6 +11725,9 @@ model LocalInferenceHost {
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")
   modelContexts            LocalInferenceModelContext[]
 
+  resourceEnrollment       LocalInferenceResourceEnrollment?
+
+  @@unique([id, organizationId, custodianUserId])
   @@index([organizationId, custodianUserId])
   @@unique([executorId, role, personalProfileId])
   @@index([inferenceResourceId])
@@ -13070,6 +13073,7 @@ model LocalInferenceResource {
   /// Cloud capacity is isolated by exact profile/account-generation/consent tuple.
   inferenceSource      Json?    @map("inference_source")
   id                   String   @id @default(uuid()) @db.Uuid
+  /// Creation provenance; cross-organisation authority belongs to host enrolments.
   organizationId       String   @map("organization_id") @db.Uuid
   custodianUserId       String   @map("custodian_user_id") @db.Uuid
   publicKey            String   @map("public_key")
@@ -13081,9 +13085,26 @@ model LocalInferenceResource {
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   admissions           InferenceResourceAdmission[]
+  enrollments          LocalInferenceResourceEnrollment[]
 
+  @@unique([id, custodianUserId])
   @@index([organizationId, custodianUserId])
   @@map("local_inference_resources")
+}
+
+/// Organisation-scoped publication authority; never a second physical capacity pool.
+model LocalInferenceResourceEnrollment {
+  hostId          String @id @map("host_id") @db.Uuid
+  resourceId      String @map("resource_id") @db.Uuid
+  organizationId  String @map("organization_id") @db.Uuid
+  custodianUserId String @map("custodian_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  host LocalInferenceHost @relation(fields: [hostId, organizationId, custodianUserId], references: [id, organizationId, custodianUserId], onDelete: Cascade, map: "local_inference_resource_enrollments_host_fkey")
+  resource LocalInferenceResource @relation(fields: [resourceId, custodianUserId], references: [id, custodianUserId], onDelete: Restrict, map: "local_inference_resource_enrollments_resource_fkey")
+
+  @@unique([hostId, organizationId, custodianUserId], map: "local_inference_resource_enrollments_host_authority_key")
+  @@index([resourceId, organizationId], map: "local_inference_resource_enrollments_resource_org_idx")
+  @@map("local_inference_resource_enrollments")
 }
 
 /// Never expire an occupied slot merely because a server lease elapsed.

@@ -269,7 +269,7 @@ Project archive permissions and retained datasets follow [project archives](docs
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the opt-in probe; its machine-only Models-page WebMCP/API doorway uses finite campaign preparation, creator-owned reconciliation and immutable legacy readback under the [authenticated transport](docs/testing/tool-group-evaluation-transport.md), with the scoped Turbo checks in [reliability focused gates](docs/testing/agent-reliability-focused-gates.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
-- Page-assistant resizing, greeting, composer rules and loading use the local-only [layout journey](docs/testing/site-agent-gates.md).
+- Page-assistant resizing, greeting, composer rules and loading use the local-only [layout journey](docs/testing/site-agent-gates.md); shared page specialists use [Page Help](docs/testing/focused-gates/page-help.md).
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.

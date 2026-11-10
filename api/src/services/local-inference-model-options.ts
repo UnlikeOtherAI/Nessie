@@ -5,6 +5,7 @@ import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllo
   personalInferenceHostSourceIsCurrent, localInferenceHostComputers } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
+import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
 /**
@@ -27,6 +28,7 @@ export const listLocalInferenceModelOptions = async (
   const freshAfter = new Date(Date.now() - 60_000)
   const hosts = await prisma.localInferenceHost.findMany({
     where: {
+      AND: [await localInferenceHostTeamScope(prisma, input.organizationId, input.teamId)],
       custodianUserId: input.userId,
       organizationId: input.organizationId,
       pausedAt: null,
@@ -101,7 +103,7 @@ export const listLocalInferenceModelOptions = async (
       const context = modelContext(model, entered)
       return [{
         description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,
-        displayName: model.name,
+        displayName: model.displayName ?? model.providerModelId ?? model.name,
         localInferenceHostId: host.id,
         localManifestDigest: model.manifestDigest,
         model: model.name,

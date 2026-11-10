@@ -218,6 +218,32 @@ create, rename, delete, reconfigure or stop any model or daemon.
 
 ## Durable browser evidence
 
+### Endpoint-scoped Strata picker labels
+
+For the bounded friendly-label regression, set `STRATA_PICKER_BASE_ROOT` to an
+extracted base source archive and `STRATA_PICKER_EVIDENCE_DIR` to a durable
+directory outside the checkout, then run:
+
+```powershell
+node admin/e2e/local-ollama-agents/run-strata-picker.mjs
+```
+
+This runs the actual base and final `listLocalInferenceModelOptions` functions
+with deterministic database/authority dependencies, then supplies their outputs
+to the existing fixture's shared `AgentModelField`. It first verifies every
+`admin/src` file is identical between the two archives. At 1280×800 and 390×844,
+the same daylight picker searches for `Qwen`: the base opaque endpoint name
+has no match; the final `Strata · qwen3.8-flash-next-gsq-rco-iq3_s` option is
+searchable under OpenAI API. Selecting it and pressing Save must prepare the
+original endpoint-scoped ID and manifest, then PATCH the prepared binding.
+
+The runner writes only the paired picker screenshots and a JSON report with
+source hashes, API outputs, calls, browser errors and HMR server shutdown.
+It starts a fresh source HMR server and checks `@vite/client`; no admin bundle
+is needed. The fixture Save and API boundary are mocked, so this proves neither
+live authorization nor installed-host recovery, inference or a production save.
+The organization-enrollment database gate supplies the separate server proof.
+
 Run the deterministic headless component/API-boundary proof with the worktree's
 configured ports:
 

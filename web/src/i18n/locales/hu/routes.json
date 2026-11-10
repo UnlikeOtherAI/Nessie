@@ -5,6 +5,7 @@
   "customer-channels": "ugyfelcsatornak",
   "newsletters": "hirlevelek",
   "outreach": "megkereses",
+  "sales-agent": "ertekesitesi-ugynok",
   "employees": "munkatarsak",
   "browsers": "bongeszok",
   "shared-documents": "megosztott-dokumentumok",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executorok",
   "executor-setup": "executor-telepites",
+  "local-models": "helyi-modellek",
   "eu": "eu",
   "contact": "kapcsolat",
   "terms": "feltetelek",
   "privacy": "adatvedelem",
-  "development": "development"
+  "development": "development",
+  "local-ai": "sajat-mi"
 }

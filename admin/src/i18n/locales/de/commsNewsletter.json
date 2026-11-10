@@ -804,7 +804,11 @@
       "more_one": "{{count, number}} weitere. Tippen Sie weiter, um die Auswahl einzugrenzen.",
       "more_other": "{{count, number}} weitere. Tippen Sie weiter, um die Auswahl einzugrenzen."
     },
-    "paletteHelpNarrow": "Drücken Sie einen Block, um ihn nach dem ausgewählten einzufügen."
+    "paletteHelpNarrow": "Drücken Sie einen Block, um ihn nach dem ausgewählten einzufügen.",
+    "help": {
+      "title": "Diese E-Mail bearbeiten",
+      "body": "Fügen Sie Blöcke hinzu und wählen Sie einen aus, um Text oder Stil zu ändern. Änderungen werden automatisch gespeichert. Der Newsletter-Designer hilft Ihnen beim Schreiben und Gestalten."
+    }
   },
   "templates": {
     "names": {
