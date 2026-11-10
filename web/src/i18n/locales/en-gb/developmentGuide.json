@@ -9,6 +9,7 @@
       "<strong>The CTO agent:</strong> open it from <strong>Agents</strong>, or talk to it in a project channel it is in.",
       "<strong>Ticket workflows:</strong> open the project’s board, then <strong>Configure → Board settings… → Set up with Project Manager</strong>.",
       "<strong>Coding sessions:</strong> <strong>Dev</strong>, below Projects in the sidebar. The same session page opens from <strong>Admin › Computers</strong> → a computer → <strong>Sessions</strong> → <strong>Watch</strong>.",
+      "<strong>Start a Codex session yourself:</strong> <strong>Dev</strong> → a computer under <strong>Computers</strong> → <strong>New session</strong>. Only the person who connected the computer sees it.",
       "<strong>Who may use a computer:</strong> <strong>Admin › Computers</strong> → the computer → <strong>Agents</strong> and <strong>People</strong>. A project lists its computers under <strong>Settings › Computers</strong>."
     ]
   },
@@ -49,6 +50,19 @@
     "intro": "<strong>Dev</strong> lists the coding work on every computer you can reach: work agents started, and work you started yourself. Open a session to see its conversation and, for a plain command window, its live screen.",
     "sections": "The list has four parts. <strong>Computers</strong> shows each machine and how much of your work is on it; open one for its readings and, on your own computers, the Claude Code and Codex limits. <strong>Active sessions</strong> is what is running, with anything that needs you first. <strong>Idle sessions</strong> and <strong>Finished sessions</strong> start folded.",
     "rollout": "Dev is reaching teams in stages. If you do not see it in your sidebar yet, open <strong>Admin › Computers</strong>, pick the computer, then <strong>Sessions → Watch</strong>: it is the same page, with the same buttons."
+  },
+  "start": {
+    "title": "Start a Codex session yourself",
+    "intro": "You don’t need a ticket to put Codex to work. The person who connected a computer can start a Codex session on it from Dev, and your Personal Assistant starts it for you.",
+    "steps": [
+      "Open <strong>Dev</strong>, then the computer under <strong>Computers</strong>.",
+      "Press <strong>New session</strong> at the top of the page.",
+      "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
+      "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
+      "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
+    ],
+    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
+    "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it."
   },
   "answer": {
     "title": "Answer what a session asks",

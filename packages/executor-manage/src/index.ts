@@ -288,3 +288,15 @@ export { readExecutorMonitor } from './executor-monitor.js'
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
 } from './executor-session-actions.js'
+export {
+  parseCodingBridgeDocument,
+  parseCodingBridgeOutput,
+  type CodingBridgeAnswer,
+} from './executor-coding-bridge-answer.js'
+export {
+  CODING_SESSION_START_TOOL_NAME,
+  readExecutorSessionStartFacts,
+  readExecutorSessionStartOutcome,
+  resolveExecutorSessionStartCandidate,
+  type ExecutorSessionStartOutcome,
+} from './executor-session-start.js'
