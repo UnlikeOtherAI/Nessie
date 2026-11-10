@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Agents answer more like colleagues, and long jobs waste less on reloading tools",
+  "changes": [
+    "Agents now lead with the result in plain words and leave out the steps, checks and identifiers behind it unless you ask for them.",
+    "Text an agent writes for you to read, such as the reason and findings on a prepared message, uses names and links in place of internal IDs.",
+    "Agents can load the tools a long task needs in one go, so they spend less time and fewer credits reloading tools part-way through.",
+    "Internal work with no visible effect: an opt-in evaluation replays finished work through a model, counts what the reply exposes and has a second model grade it; read-only queries measure tool loading and reply length before and after a release."
+  ],
+  "pullRequest": 1694
+}

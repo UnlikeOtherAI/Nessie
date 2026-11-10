@@ -12,7 +12,7 @@ import {
   buildMailboxRoutingBlock,
   type MailboxRoutingFacts,
 } from './mailbox-routing.js'
-import { AGENT_BEHAVIOR_INSTRUCTIONS } from './agent-behavior-prompt.js'
+import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-behavior-prompt.js'
 import { buildAgentCardsBlock } from './agent-cards-prompt.js'
 import {
   buildHandoffRoutingBlock,
@@ -125,7 +125,7 @@ export const buildModelPrompt = (
      * conversation is labelled with its thread as its own turn would be, and
      * the delivery fact says when the answer opens a thread under it.
      */
-    trigger?: { id: string; rootMessageId: string | null }
+    trigger?: { id: string; rootMessageId: string | null; createdAt?: Date | null }
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.
@@ -209,7 +209,14 @@ export const buildModelPrompt = (
         + 'Schedule updates into this conversation so the same dashboard context is available on every fire.'
       : '',
     options.hasIntegrationGuide
-      ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
+      // The loaded set is part of every request, ahead of the conversation, so
+      // each load or release makes the provider read the whole conversation
+      // again at full price. Over three weeks half of all uncached input was
+      // spent on the step after such a change; one early load is the cheap path.
+      ? 'Use tool_catalog to find and load the operations a task needs. Work out what the whole task will need '
+        + 'before you start and load it in one call. Add to it later only when the work turns out to need more, '
+        + 'and release operations only when a load is refused for space: every change to the loaded set makes '
+        + 'the whole conversation cost full price again on the next step. '
         + 'Explore relevant guides before concluding that an action is unavailable.'
         + (options.hasCapabilityWorkers ? ' For work across a large group of operations, hand the task to '
           + 'capability_use with its capabilityId and groupId instead of loading the group.' : '')
@@ -246,6 +253,8 @@ export const buildModelPrompt = (
       hasCardTool: options.hasCardTool ?? false,
       ownToolsetFixed: options.ownToolsetFixed ?? false,
     }) ?? '',
+    // Last in the anchor: how to talk closes the instructions, after every tool block.
+    AGENT_REPLY_INSTRUCTIONS,
   ].filter((part) => part.length > 0)
 
   const messages: ProviderMessage[] = [coverProviderInputComponent(

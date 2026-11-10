@@ -125,7 +125,9 @@ export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean; hasRead?: 
  */
 export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => {
   const lines = [
-    facts.hasRead ? 'An index line names an unverified or reliable procedure. Read it with memory_read before applying it.'
+    facts.hasRead ? 'A memory index line shows only the opening of a saved procedure. Read the whole procedure '
+      + 'with memory_read before applying it, and check that it fits this case: a memory can be a general rule, '
+      + 'a fact that was true on its date, or an exception made once.'
       : '',
     facts.hasSearch
       ? 'For an established procedure, decision or preference, consult the memory index: '
@@ -140,8 +142,9 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
         + 'a detail was never shared or saved. Treat past assistant conclusions as dated reports, not authoritative histories.'
       : '',
     facts.hasSave
-      ? 'Save a durable finding, decision, procedure or preference with memory_save. Never say something was '
-        + 'remembered without its successful result.'
+      ? 'Save a durable finding, decision, procedure or preference with memory_save. When a correction teaches '
+        + 'something that will matter again, save it as a rule for next time, not as an account of this case. '
+        + 'Never say something was remembered without its successful result.'
       : '',
   ].filter((line) => line.length > 0)
   return lines.length > 0 ? lines.join(' ') : null

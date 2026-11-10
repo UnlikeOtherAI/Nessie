@@ -61,15 +61,28 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'knowledge',
   summary: 'Save a durable fact, procedure or preference to long-term memory.',
   label: 'Memory Save',
+  // Later runs first meet a memory as the opening of its text, cut short. Six
+  // real saves each opened with a title, a team id, an agent id and a date, so
+  // the recalled index carried no lesson at all; each also mixed a reusable
+  // rule with that day's status and one-off exceptions under one "high
+  // confidence" label. The wording below answers both.
   description:
-    'Save one durable thing to your long-term memory so you need not rediscover it: a fact or decision '
+    'Save one durable lesson to your long-term memory so you need not rediscover it: a fact or decision '
     + '(knowledge), the steps for doing something (procedure), or how the person asking wants to be treated '
     + '(preference). Knowledge and procedures are filed under this conversation and are recalled for the '
-    + 'people who can read it; a preference is the asking person\'s own. Write it so it stands on its own.',
+    + 'people who can read it; a preference is the asking person\'s own. '
+    + 'Save one lesson per memory, and open with the lesson itself in a sentence that makes sense alone: '
+    + 'later runs first see only its opening words. Nessie already records who saved it, when and from which '
+    + 'conversation, so leave out dates, team or agent ids and confidence labels. '
+    + 'Save what will still be true and useful next time: the general rule, with one short example if it helps. '
+    + 'Leave out the state of today\'s work, one-off exceptions, and case details that belong in the record '
+    + 'or document. Say so when something is a guess or was seen only once. '
+    + 'A memory cannot be edited: to correct one, save the corrected lesson in full so it stands without the old one.',
   parameters: {
     type: 'object',
     properties: {
-      content: { type: 'string', description: 'The memory, complete and self-contained.' },
+      content: { type: 'string',
+        description: 'The lesson, opening with the rule or fact itself; complete and self-contained.' },
       kind: {
         type: 'string',
         enum: [...MEMORY_SAVE_KINDS],

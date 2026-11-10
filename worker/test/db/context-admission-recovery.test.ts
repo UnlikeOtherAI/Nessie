@@ -73,7 +73,7 @@ runDatabaseTest('a post-admission failure resumes the exact closed tool exchange
       let auditWrites = 0
       const failure = new Error('Lost authority/readback after the context commit')
       const input: AgenticLoopInput = {
-        budget: budget({ maxIterations: 5 }), tools: [],
+        budget: budget({ maxIterations: 5 }), tools: [], toolCallReceipts: true,
         initialMessages: [cover({ role: 'user', content: request }, 'direct_prompt')],
         callbacks: { ...noopCallbacks(),
           onCheckpoint: async state => { assert.equal(await writer.write(state), true) },

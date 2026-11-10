@@ -69,6 +69,17 @@ when their owning changes require them. Required launched-operation schemas
 also count. Directory and instruction text have a separate context reserve in
 [prompt-layout.md](prompt-layout.md), and are not free schema capacity.
 
+> **2026-11-10:** the main catalogue limits are now 64,000 bytes and 16,000
+> estimated tokens, capped at a quarter of the run's model context window and
+> never below the former 6,000 tokens (`mainCatalogSchemaBudget` in
+> `packages/runtime/src/tool-catalog.ts`). Loaded schemas sit ahead of the
+> conversation in every request, so each load or release voids the provider's
+> cached prefix. Over 21 days half of all uncached input tokens went to the step
+> right after such a change; the old ceiling caused 38 `schema_budget` refusals
+> (5.8k–8.5k tokens needed) and 51 `release` calls made only to free room. The
+> capability-worker budget (96,000 / 24,000) and the 24 KB directory guard are
+> unchanged.
+
 For the first implementation, mandatory schemas plus optional retained schemas
 must fit **half of B in both dimensions**. This leaves the other half for an
 explicit later load. If mandatory schemas alone exceed that envelope, retain no

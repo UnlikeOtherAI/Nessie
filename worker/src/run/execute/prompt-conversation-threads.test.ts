@@ -11,7 +11,8 @@ import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 
 // Every turn of a run's transcript names the thread it belongs to by a token
 // of its root message's id (docs/standards/reply-threads.md → "Reply threads
-// (#233)"): `[#a3f9c1]` on a top-level message, `[in #a3f9c1]` on a reply.
+// (#233)"): `[#a3f9c1 2026-10-12]` on a top-level message, `[in #a3f9c1 2026-10-12]`
+// on a reply, each with the UTC day that message was written.
 
 const ROOT_ID = 'a3f9c1d2-0000-4000-8000-000000000001'
 const OTHER_ID = 'b7e2d4f6-0000-4000-8000-000000000002'
@@ -34,7 +35,8 @@ test('a top-level turn carries its own token and a reply carries its root\'s', a
     windowTurn({ at: 2, content: 'Unrelated question.', id: OTHER_ID }),
   ])
   const window = await load(prisma)
-  assert.deepEqual(window.map((turn) => turn.threadLabel), ['[#a3f9c1]', '[in #a3f9c1]', '[#b7e2d4]'])
+  assert.deepEqual(window.map((turn) => turn.threadLabel),
+    ['[#a3f9c1 2026-10-12]', '[in #a3f9c1 2026-10-12]', '[#b7e2d4 2026-10-12]'])
   // Beside the text, never in it: the raw content is what the person wrote.
   assert.deepEqual(window.map((turn) => turn.content), ['Here are the receipts.', 'Which month?', 'Unrelated question.'])
 })
@@ -52,7 +54,7 @@ test('a withheld turn keeps its placeholder and no label; a visible reply under 
   assert.equal(withheld?.id, undefined)
   // The token names a thread the reply already proves exists, and nothing of
   // what its root said.
-  assert.equal(reply?.threadLabel, '[in #a3f9c1]')
+  assert.equal(reply?.threadLabel, '[in #a3f9c1 2026-10-12]')
   assert.equal(reply?.content, 'Thanks, got it.')
 })
 
@@ -64,7 +66,7 @@ test('a reply whose root left the window still names that root', async () => {
   ]
   const window = await load(fakeWindowPrisma(turns).prisma)
   assert.ok(!window.some((turn) => turn.id === ROOT_ID), 'the root has scrolled out of the room window')
-  assert.equal(window.at(-1)?.threadLabel, '[in #a3f9c1]')
+  assert.equal(window.at(-1)?.threadLabel, '[in #a3f9c1 2026-10-12]')
 })
 
 test('the ticket-work conjunct narrows both windows', async () => {
@@ -77,7 +79,7 @@ test('the ticket-work conjunct narrows both windows', async () => {
   assert.equal(read.filter((window) => window.where.OR !== undefined).length, 1, 'one of them is the exchange')
 })
 
-test('a label is a pure function of the message ids, whatever window holds it', async () => {
+test('a label is a pure function of the message ids and creation day, whatever window holds it', async () => {
   assert.equal(threadTokenOf(ROOT_ID), '#a3f9c1')
   assert.equal(threadLabelOf({ id: ROOT_ID, rootMessageId: null }), '[#a3f9c1]')
   assert.equal(threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID }), '[in #a3f9c1]')
@@ -96,7 +98,26 @@ test('a label is a pure function of the message ids, whatever window holds it', 
   const labelOfReply = async (turns: typeof early, exchangeRootMessageId?: string) =>
     (await load(fakeWindowPrisma(turns).prisma, exchangeRootMessageId ? { exchangeRootMessageId } : {}))
       .find((turn) => turn.id === REPLY_ID)?.threadLabel
-  assert.equal(await labelOfReply(early), '[in #a3f9c1]')
-  assert.equal(await labelOfReply(early, ROOT_ID), '[in #a3f9c1]')
-  assert.equal(await labelOfReply(later), '[in #a3f9c1]')
+  assert.equal(await labelOfReply(early), '[in #a3f9c1 2026-10-12]')
+  assert.equal(await labelOfReply(early, ROOT_ID), '[in #a3f9c1 2026-10-12]')
+  assert.equal(await labelOfReply(later), '[in #a3f9c1 2026-10-12]')
+})
+
+test('the label carries the UTC day the message was written, never the clock', (t) => {
+  const written = new Date('2026-10-25T23:30:00.000Z')
+  assert.equal(threadLabelOf({ id: ROOT_ID, rootMessageId: null, createdAt: written }), '[#a3f9c1 2026-10-25]')
+  assert.equal(threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID, createdAt: written }), '[in #a3f9c1 2026-10-25]')
+  // UTC, not the writer's zone: 23:30 in UTC-5 is the next day in UTC.
+  assert.equal(threadLabelOf({ id: ROOT_ID, createdAt: new Date('2026-10-25T23:30:00-05:00') }), '[#a3f9c1 2026-10-26]')
+  // The same message reads the same however much later a run renders it.
+  const before = threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID, createdAt: written })
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 1) })
+  assert.equal(threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID, createdAt: written }), before)
+  t.mock.timers.reset()
+})
+
+test('a message without a usable creation date keeps the undated label', () => {
+  assert.equal(threadLabelOf({ id: ROOT_ID, rootMessageId: null }), '[#a3f9c1]')
+  assert.equal(threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID, createdAt: null }), '[in #a3f9c1]')
+  assert.equal(threadLabelOf({ id: ROOT_ID, createdAt: new Date(Number.NaN) }), '[#a3f9c1]')
 })

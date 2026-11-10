@@ -316,7 +316,7 @@ runDatabaseTest('memory_save files knowledge under the current room, and the roo
     assert.equal(recalled.find(memory => memory.id === id)?.memoryType, 'procedural')
     const rendered = buildMemoryContext({ memories: recalled })
     assert.equal(rendered.hasProcedureIndex, true, 'a non-DM room preserves the same stored procedure type')
-    assert.match(rendered.text!, /Procedure index \(unverified\)\. Read with memory_read before use/)
+    assert.match(rendered.text!, /Saved procedure \(opening only, unverified\): /)
     // The model already wrote the memory: one embedding, no extraction call.
     assert.deepEqual(generativeCalls, [])
   })
