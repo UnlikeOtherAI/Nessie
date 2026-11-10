@@ -76,7 +76,7 @@ export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true
   const selectMode = agent?.enabled ? agent.setMode : setLocalMode
   const chat = Boolean(agent?.enabled && mode === 'chat')
   const page = mode === 'page'
-  const compact = global && (chat || page)
+  const compact = global && (chat || Boolean(pageAssistant))
   const aside = useRef<HTMLElement>(null)
   const previousMode = useRef<SiteAgentMode>(mode)
   useLayoutEffect(() => {
@@ -112,7 +112,7 @@ export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true
         collapse={pageAssistant ? 'auto' : 'never'} fullWidth idPrefix={id}
         items={items} onChange={selectMode} size="xs" touchTarget={Boolean(pageAssistant)} value={mode} /></div> : null}
       {hasHelp ? <div aria-labelledby={tabs ? `${id}-tab-help` : undefined}
-        className="grid content-start gap-6"
+        className={`grid content-start gap-6${compact ? ' min-h-0 flex-1 overflow-y-auto p-5' : ''}`}
         style={mode !== 'help' ? { display: 'none' } : undefined}
         hidden={mode !== 'help'} id={`${id}-tabpanel-help`} role={tabs ? 'tabpanel' : undefined}>
         {children}
