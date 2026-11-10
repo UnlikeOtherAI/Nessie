@@ -109,6 +109,14 @@ try {
     for (const view of views) {
       if (await open(view === 'about' ? profile : `${profile}?tab=${view}`)) await shot(`manager-${view}`)
     }
+    // A memory open beside the list, as a person reads one.
+    if (phase === 'after' && await open(`${profile}?tab=memories`)) {
+      const row = page.locator('[data-testid="memory-list"] button').first()
+      if (await row.isVisible().catch(() => false)) {
+        await row.click()
+        await shot('manager-memories-open')
+      }
+    }
     // The page's other readers and states, on the tabs where they differ.
     const cases = phase === 'after' ? [
       ['reader-about', profile, 'readonly=1'],

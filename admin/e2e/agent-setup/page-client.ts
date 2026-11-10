@@ -98,8 +98,10 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
       case `${agentPath}/triggers/activity`: return []
       case `${agentPath}/specialists`:
       case `${agentPath}/specialist-team`:
-        return { agentId: AGENT_ID, assignments: [], canEdit: true, edges: [], jobs: [], nodes: [], rootAgentId: AGENT_ID,
-          rootRunId: null, truncated: false }
+        return {
+          agentId: AGENT_ID, assignments: [], canEdit: true, edges: [], jobs: [], nodes: [],
+          rootAgentId: AGENT_ID, rootRunId: null, truncated: false,
+        }
       case '/api/channels': return [channel(CHANNEL, 'deliveries'), channel(SUPPORT, 'support')]
       case '/api/projects': return [{ id: PROJECT, name: 'Customer care' }]
       case '/api/accounts/access-check-capability': return { allowed: false }
