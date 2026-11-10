@@ -5,7 +5,7 @@ import {
   arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Menu } from 'lucide-react'
+import { Icon } from '../primitives/icons'
 
 /** One order interaction for settings lists, held until the confirmed read returns. */
 export const SortableSettingsList = <T extends { id: string }>({
@@ -94,6 +94,6 @@ export const SortableSettingsItem = ({
       ref={setActivatorNodeRef}
       title={t('reorder.handle', { name: label })}
       type="button"
-    ><Menu aria-hidden="true" size={20} /></button>)}
+    ><Icon name="reorder" size="lg" /></button>)}
   </Element>
 }
