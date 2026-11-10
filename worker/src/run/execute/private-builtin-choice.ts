@@ -33,6 +33,9 @@ export const applyPrivateBuiltInModelChoice = async (
   grant: ModelSubscriptionAgentGrant | null,
 ): Promise<void> => {
   if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider) return
+  // TODO(model-tiers: worker tranche): a private tier choice names no model
+  // yet; until the run resolves it through the plan, the shared route answers.
+  if (!grant.provider || !grant.model) return
   const ledgerChoice = !grant.subscriptionId && !grant.localInferenceBindingId
   if (ledgerChoice && !isModelPairSelectableAtScope(
     await loadScopeDisabledModelPairs(deps.prisma, context.channel.organizationId,
