@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createRecoveryFixture } from './fixtures.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
@@ -17,6 +18,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const evidence = []
 let activePage
 const headerAction = async (page, name) => {
+  await waitForStackSettled(page)
   const direct = page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true }))
   const more = page.getByRole('button', { name: 'More page actions', exact: true })
   await direct.or(more).first().waitFor()
@@ -38,6 +40,7 @@ try {
     const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
     const directory = `${adminUrl}/comms/objects/deepcrm/${fixture.ids.team}/obj-person`
     const take = async state => {
+      await waitForStackSettled(page)
       await settled(page)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${width}-${state}.png`), fullPage: true })
