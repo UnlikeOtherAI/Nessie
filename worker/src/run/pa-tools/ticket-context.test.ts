@@ -189,7 +189,9 @@ test('the live asker\'s own user scope may go to the board; anyone else\'s may n
   someoneElse.consumedSources.add({ scopeId: '77777777-7777-4777-8777-777777777777', scopeType: 'user' })
   someoneElse.consumedSources.openRequestedReads(asker)
   await assert.rejects(
-    assertProjectWriteDestination(someoneElse.context, { organizationId: member.organizationId, projectId: PROJECT_ID }),
+    assertProjectWriteDestination(someoneElse.context, {
+      organizationId: member.organizationId, projectId: PROJECT_ID,
+    }),
     /restricted research into this shared project/,
   )
 
