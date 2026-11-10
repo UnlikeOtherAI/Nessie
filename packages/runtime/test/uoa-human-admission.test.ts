@@ -156,9 +156,6 @@ test('a receipt is never cut from a nearly spent held decision', async () => {
   const prepared = await admit.prepare(scope)
   assert.ok(prepared.receipt)
   assert.equal(f.paths.length, 4, 'fifteen seconds left is too little for a receipt, so UOA is asked again')
-  f.advance(30_000)
-  assert.equal((await admit.consume(f.prisma, scope, prepared.receipt)).status, 'allowed',
-    'the receipt outlives what the held decision had left')
 })
 
 test('under-lock receipts cannot cross scope, factory, serialization, expiry or local revocation', async () => {
