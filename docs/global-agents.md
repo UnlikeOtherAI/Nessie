@@ -129,11 +129,14 @@ which runs at `scope: 'all'`.
 
 ## The model a global agent runs on
 
-Blueprint pin → `NESSIE_DESIGNER_MODEL` → the organisation's default, resolved
-once by `resolveGlobalAgentModel` and used by **both** Designer faces, so the
-chat agent and the page sidebar can never answer on different models. A
-blueprint that pins nothing (the Librarian's cost stance) simply inherits the
-organisation's choice.
+Each blueprint declares a tier of the organisation's models (`modelTier`), and
+its agent row stores that tier with no provider or model, so it runs on
+whatever the installation's plan assigns the tier under each team's residency.
+The Agent Designer, Dashboard Designer, Delivery Manager and Project Manager
+are Medium, the CFO is High and the Wireframe Designer is Low. A person may
+choose a private tier, or a model of their own, for their copy (model
+funding). The page sidebar's Designer answers on the deployment's configured
+chat model.
 
 ## The Designer's toolset
 

@@ -51,10 +51,9 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
       sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
       return reply
     }
-    // A 'degrade' decision is intentionally a no-op here: the Designer already
-    // resolves the cheapest model the deployment offers it (blueprint pin, else
-    // `NESSIE_DESIGNER_MODEL`, else the organisation default), so there is
-    // nothing more economical to fall back to. Only a hard block stops this.
+    // A 'degrade' decision is intentionally a no-op here: the sidebar already
+    // answers on the deployment's configured chat model, so there is nothing
+    // more economical to fall back to. Only a hard block stops this.
 
     await streamDesignerChat(
       reply,
@@ -62,8 +61,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
       sharedModelClient,
       {
         actorContext,
-        // The blueprint's rule, so the usage record names the model actually
-        // called and both faces of the Designer resolve it the same way.
+        // So the usage record names the model actually called.
         designerModel: resolveDesignerModel(sharedModelClient),
         ledgerIdentity,
         modelProvider: config.model.provider,
