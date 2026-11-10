@@ -92,13 +92,15 @@ try {
           return [...document.querySelectorAll('[data-testid="dashboard-widget"]')].map((card) => {
             const box = card.getBoundingClientRect()
             const value = card.querySelector('[data-testid="stat-value"]')
+            const body = card.querySelector('[data-dashboard-widget-body]')
             const title = card.querySelector('[data-dashboard-widget-title]')
             const plot = card.querySelector('[data-dashboard-plot]')
             return {
               kind: card.getAttribute('data-widget-kind'), title: title?.textContent,
               titleVisible: title ? inside(title.getBoundingClientRect(), box) : false,
-              valueVisible: value ? inside(value.getBoundingClientRect(), box)
-                && value.scrollHeight <= value.clientHeight + 1 : null,
+              // Whole: inside the room the card gives its content, and not cut to an ellipsis.
+              valueVisible: value && body ? inside(value.getBoundingClientRect(), body.getBoundingClientRect())
+                && value.scrollWidth <= value.clientWidth + 1 : value ? false : null,
               plotHeight: plot ? Math.round(plot.getBoundingClientRect().height) : null,
               overflowsPage: box.right > window.innerWidth + 0.5,
             }

@@ -1169,7 +1169,7 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 .dashboard-stat { display: flex; height: 100%; min-height: 0; flex-direction: column; }
 .dashboard-stat-value-row { display: flex; flex: none; min-width: 0; align-items: baseline; gap: 8px; }
 .dashboard-stat-value {
-  overflow: hidden; font-size: clamp(28px, 24cqh, 44px); font-weight: 600; line-height: 1.15;
+  overflow: hidden; font-size: clamp(28px, 24cqh, 44px); font-weight: 600; line-height: 1.2;
   letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap;
 }
 .dashboard-stat-detail {
@@ -1183,6 +1183,29 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 }
 @container dashboard-widget (height < 84px) {
   .dashboard-stat-detail { display: none; }
+}
+
+/* A plot and its legend. The legend sits under the plot; an author can ask
+   for it beside the plot, which a card too narrow for both declines — the plot
+   keeps the width and the legend folds back underneath, names only. */
+.dashboard-chart { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 8px; }
+.dashboard-chart-legend { flex: none; min-width: 0; }
+.dashboard-legend {
+  display: flex; min-width: 0; flex-wrap: wrap; justify-content: center; column-gap: 16px; row-gap: 4px;
+  font-size: 11px; line-height: 16px;
+}
+.dashboard-legend-value {
+  display: none; flex: none; margin-left: auto; padding-left: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums; color: var(--tx);
+}
+@container dashboard-widget (width >= 400px) {
+  .dashboard-chart[data-side='true'] { flex-direction: row; align-items: stretch; gap: 16px; }
+  .dashboard-chart[data-side='true'] .dashboard-chart-legend { display: flex; width: 42%; max-width: 220px; }
+  .dashboard-legend[data-stacked='true'] {
+    flex-direction: column; flex-wrap: nowrap; justify-content: center; row-gap: 6px; width: 100%;
+    font-size: 12px;
+  }
+  .dashboard-legend[data-stacked='true'] .dashboard-legend-value { display: block; }
 }
 
 /* A ranked list of bars: one line of label and value over one thin bar. */

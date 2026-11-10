@@ -161,7 +161,7 @@ export const WidgetFrame = ({
         <FreshnessMark projection={projection} />
       </header>
 
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className="min-h-0 flex-1" data-dashboard-widget-body>{children}</div>
 
       {presentation?.caption && !dense ? (
         <p className="dashboard-widget-caption" title={presentation.caption}>
