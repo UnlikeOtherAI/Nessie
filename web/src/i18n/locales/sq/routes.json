@@ -5,6 +5,7 @@
   "customer-channels": "kanalet-e-klienteve",
   "newsletters": "buletinet",
   "outreach": "kontaktim-masiv",
+  "sales-agent": "agjenti-i-shitjeve",
   "employees": "punonjesit",
   "browsers": "shfletuesit",
   "shared-documents": "dokumentet-e-perbashkete",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "ekzekutuesit",
   "executor-setup": "instalimi-i-ekzekutuesit",
+  "local-models": "modelet-lokale",
   "eu": "eu",
   "contact": "kontakti",
   "terms": "kushtet",
   "privacy": "privatesia",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ia-juaj"
 }

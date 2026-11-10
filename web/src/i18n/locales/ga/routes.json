@@ -5,6 +5,7 @@
   "customer-channels": "caineil-custaimeiri",
   "newsletters": "nuachlitreacha",
   "outreach": "teagmhail-phoibli",
+  "sales-agent": "gniomhaire-diolachain",
   "employees": "fostaithe",
   "browsers": "brabhsalaithe",
   "shared-documents": "caipeisi-roinnte",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "feidhmitheoiri",
   "executor-setup": "feidhmitheoiri-suiteail",
+  "local-models": "muinli-aitiula",
   "eu": "ae",
   "contact": "teagmhail",
   "terms": "tearmai",
   "privacy": "priobhaideachas",
-  "development": "development"
+  "development": "development",
+  "local-ai": "is-feinig"
 }

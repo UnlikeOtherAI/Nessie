@@ -5,6 +5,7 @@
   "customer-channels": "قنوات-العملاء",
   "newsletters": "النشرات-البريدية",
   "outreach": "التواصل-الجماعي",
+  "sales-agent": "وكيل-المبيعات",
   "employees": "الموظفون",
   "browsers": "المتصفحات",
   "shared-documents": "مستندات-مشتركة",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "المنفذون",
   "executor-setup": "تثبيت-المنفذ",
+  "local-models": "نماذج-محلية",
   "eu": "الاتحاد-الأوروبي",
   "contact": "تواصل-معنا",
   "terms": "الشروط",
   "privacy": "الخصوصية",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ذكاء-اصطناعي-خاص"
 }
