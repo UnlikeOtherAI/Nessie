@@ -141,6 +141,7 @@ export const admitRunOrganisationModel = async (
   if (resolution.kind === 'unavailable') {
     return { kind: 'unavailable', residency: resolution.residency, teamId: organisationModelTeamId(context) }
   }
-  applyPin(context, await pinOnRun(prisma, context.run.id, organisationModelPinOf(resolution, tier, context.agent.effort)))
+  const pin = organisationModelPinOf(resolution, tier, context.agent.effort)
+  applyPin(context, await pinOnRun(prisma, context.run.id, pin))
   return { kind: 'admitted' }
 }
