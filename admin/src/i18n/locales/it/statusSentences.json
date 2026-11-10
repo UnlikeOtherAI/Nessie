@@ -49,6 +49,10 @@
     "paused": {
       "label": "Disattivato",
       "sentence": "Disattivato: riattivalo per riprendere le esecuzioni."
+    },
+    "done": {
+      "label": "Completato",
+      "sentence": "Completato: doveva essere eseguito una volta e quel momento è passato. Assegnagli un nuovo orario per eseguirlo di nuovo."
     }
   },
   "delivery": {

@@ -127,6 +127,29 @@ const TRIGGER: Record<AgentTriggerStatus, StatusSentence> = {
 export const triggerStatusSentence = (status: AgentTriggerStatus | string): StatusSentence =>
   known(TRIGGER, status, 'trigger')
 
+const TRIGGER_DONE: StatusSentence = {
+  label: 'Done',
+  sentence: 'Done: it was set to run once and that time has passed. Give it a new time to run it again.',
+  tone: 'muted',
+}
+
+/**
+ * A trigger's state as a surface shows it. A done one-off schedule outranks
+ * its stored status, which stays On or Turned off after its one run — the
+ * server says which triggers are done (`AgentTriggerRecord.done`), so no
+ * surface works it out from a status and a missing next run.
+ */
+export const triggerStateSentence = (
+  trigger: { done?: boolean; status: AgentTriggerStatus | string },
+): StatusSentence =>
+  trigger.done
+    ? {
+        ...TRIGGER_DONE,
+        label: translated('trigger.done.label', TRIGGER_DONE.label),
+        sentence: translated('trigger.done.sentence', TRIGGER_DONE.sentence),
+      }
+    : triggerStatusSentence(trigger.status)
+
 // The API also answers `skipped_overlap` (a fire recorded while the previous
 // run was still going), which the shared client type does not list yet.
 const DELIVERY: Record<AgentTriggerDeliveryRecord['status'] | 'skipped_overlap', StatusSentence> = {

@@ -251,7 +251,6 @@
     "runNow": "Ejecutar ahora",
     "resume": "Reanudar",
     "pause": "Pausar",
-    "recentDeliveries": "Entregas recientes",
     "noDeliveries": "Aún no hay entregas",
     "run": "ejecución {{runId}}",
     "manual": "manual",
@@ -260,7 +259,6 @@
     "configuredCount": "{{count}} configurados",
     "configuredCount_one": "{{count}} configurado",
     "configuredCount_other": "{{count}} configurados",
-    "new": "Nuevo activador",
     "empty": "{{name}} aún no ejecuta nada automáticamente.",
     "configuredCount_few": "{{count}} configurados",
     "notRunYet": "Todavía no se ha ejecutado.",
@@ -275,18 +273,27 @@
     "resumeFailed": "No se pudo reanudar.",
     "descriptionFor": "Qué activa a {{name}} y cuándo se ejecutó por última vez.",
     "personalDescription": "Qué activa a {{name}} para ti. Solo tú los ves: cada uno se ejecuta en tu nombre y responde en esta conversación.",
-    "seeAutomations": "Ver en Automatizaciones"
+    "seeAutomations": "Ver en Automatizaciones",
+    "askAgent": "Pedir a {{name}} una nueva programación",
+    "askHere": "Para añadir una programación, pídesela a {{name}} en esta conversación.",
+    "askFailed": "No se pudo abrir la conversación.",
+    "addByHand": "Añadir un activador manualmente",
+    "addOfType": "Añadir un activador «{{type}}»",
+    "done": {
+      "heading": "Finalizadas",
+      "ran": "Ejecutada",
+      "result": "Resultado",
+      "didNotRun": "No se ejecutó",
+      "label": "Programaciones únicas ya ejecutadas",
+      "open": "Abrir {{name}}",
+      "loadError": "No se pudieron cargar las programaciones ya ejecutadas."
+    }
   },
   "triggerStatus": {
     "active": "Activo",
     "paused": "En pausa",
     "error": "Error",
     "needs_reauthorization": "Requiere autorización de nuevo"
-  },
-  "deliveryStatus": {
-    "delivered": "Entregado",
-    "failed": "Fallido",
-    "pending": "Pendiente"
   },
   "designer": {
     "chatFailed": "El diseñador de agentes no pudo responder. Inténtalo de nuevo.",

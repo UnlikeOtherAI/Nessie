@@ -49,6 +49,10 @@
     "paused": {
       "label": "Désactivé",
       "sentence": "Désactivé : réactivez-le pour qu’il s’exécute à nouveau."
+    },
+    "done": {
+      "label": "Terminé",
+      "sentence": "Terminé : il devait s’exécuter une fois et ce moment est passé. Donnez-lui une nouvelle date pour le relancer."
     }
   },
   "delivery": {

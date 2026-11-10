@@ -21,7 +21,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
 
     const query = parseInput(PaginationParamsSchema.extend({
       index: z.enum(['1']).optional(),
-      status: z.enum(['all', 'active', 'paused', 'error', 'needs_reauthorization']).optional(),
+      status: z.enum(['all', 'active', 'paused', 'error', 'needs_reauthorization', 'done']).optional(),
       type: z.enum(['all', 'manual', 'scheduled', 'interval', 'webhook', 'event',
         'ticket_changed', 'document_changed']).optional(),
       agent: z.string().uuid().optional(), project: z.string().uuid().optional(),

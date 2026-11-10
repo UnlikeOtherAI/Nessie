@@ -1,0 +1,66 @@
+# Done one-off schedules: verification
+
+The rule, the record field, the agent's Schedule tab and its paged done list
+follow [done schedules](../standards/done-schedules.md). These are the checks
+that hold them.
+
+## Focused Turbo gate
+
+```sh
+DATABASE_URL=… pnpm exec turbo run test:index-pagination \
+  --filter=@nessie/team-admin --filter=@nessie/api \
+  --filter=@nessie/worker --filter=@nessie/admin --concurrency=1
+```
+
+Use a migrated database the worker may use exclusively: its case drives the
+real scheduler, which claims every due trigger in the database. With
+`DATABASE_URL` unset, every PostgreSQL case skips.
+
+| Package | File | What it holds |
+| --- | --- | --- |
+| `@nessie/team-admin` | `test/trigger-done-db.test.ts` | One table of row shapes against the in-memory rule and both database filters; the live and done lists splitting an agent's triggers with none lost; forward and backward pages with a total; the conversation filter; the Personal Assistant's author arm; a new time making a done one-off live again from either door. |
+| `@nessie/api` | `test/agent-done-trigger-routes.test.ts` | `?state=live`, `/triggers/done` with outcomes, the live-only activity read, malformed queries, and a member's refusal on every part. |
+| `@nessie/worker` | `test/db/schedule-done.test.ts` | A one-off the scheduler fires reads as done to `list_scheduled_tasks` and both lists, returns when re-timed, and no longer counts towards the 25-schedule cap. |
+| `@nessie/admin` | `test/trigger-done-presentation.test.ts` | Done outranking the stored status in the shared sentence, no Run now on a done one-off, the editor saving a new time, and no surface rebuilding the rule. |
+
+The API and admin legs run the rest of the existing log-and-history pagination
+gate in the same task ([log and history pagination](log-history-pagination.md)).
+
+## Headless journey
+
+```sh
+NESSIE_AGENT_SCHEDULE_EVIDENCE_DIR=<outside the checkout> \
+  pnpm --filter @nessie/admin test:e2e:agent-schedule
+```
+
+A pure fixture suite (`admin/e2e/agent-schedule/`): the real `AgentTriggerPanel`
+and `AgentScheduleTab` over a stubbed client, at 1280 and 390 px. It starts its
+own Vite server on this worktree's admin port and never runs in CI. Build the
+admin's workspace dependencies first
+(`pnpm exec turbo run build --filter='@nessie/admin^...'`).
+
+States, each photographed:
+
+- **Nothing set up.** The empty line, both doorways, no done list.
+- **Live only.** Every live trigger in full, no deliveries block, no "Next
+  run" on a trigger that has none.
+- **Live with done.** Done one-offs one line each under the live schedules, not
+  On, with no Run now, Pause, Resume or Edit, and no pager for four rows.
+- **63 done.** Bounded pages, the live rows on every page and above the done
+  list, a reload staying on the page with the chosen size, no unpaged read
+  without `state=live`, no per-row delivery read, and (in `AgentScheduleTab`)
+  the pager in view however far the body scrolls.
+- **A member.** Told who manages the agent's triggers; nothing is requested.
+- **Their own Personal Assistant.** Read-only rows, done rows that do not open,
+  **Add an “Email received” trigger**, and no link to Automations.
+- **A conversation's Triggers tab.** The done read carries `threadId`, and
+  only that conversation's rows show.
+
+It then follows each doorway: a done row to the trigger's page, **Ask … for a
+new schedule** to the conversation with the agent, and **Add a trigger
+yourself** to the editor. No state shows a primary button.
+
+`--capture-only` takes the same shots and asserts nothing. The fixture answers
+the whole-list read the panel made before the split as well, so the states can
+be photographed on a revision that predates the done list;
+`NESSIE_AGENT_SCHEDULE_SHOT_PREFIX` names those shots.
