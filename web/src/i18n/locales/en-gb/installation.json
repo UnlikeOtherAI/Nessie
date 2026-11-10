@@ -1,7 +1,7 @@
 {
   "needs": {
     "heading": "What you need before you start",
-    "intro": "Nessie is a pnpm monorepo of Node services plus two static bundles. Whichever way you run it, the same four things have to exist first.",
+    "intro": "This guide is for enterprise customers deploying the Nessie platform on their organisation’s infrastructure. To let agents work on your own machine, <computers>install Nessie Computer</computers> and connect it to your team instead. Enterprise deployments need the following services.",
     "items": [
       "<strong>PostgreSQL with <code>pgvector</code>.</strong> Not optional, and not substitutable — the migrations run <code>CREATE EXTENSION vector</code> and create <code>vector(1024)</code> columns. Production runs <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 and pnpm.</strong> Every Dockerfile in <code>infrastructure/docker/</code> builds on <code>node:22-slim</code>, and the repository pins its package manager in the root <code>package.json</code> (<code>pnpm@10.22.0</code>).",

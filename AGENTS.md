@@ -6,6 +6,7 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)).
+Installation copy distinguishes Nessie Computer on a person's machine from enterprise hosting of the Nessie platform.
 
 ## Rule zero — a capability is not done until a person can reach it
 

@@ -11,6 +11,7 @@ it never stands in for the user docs.
 
 ## 1. What every change owes
 
+- **Installation.** People install Nessie Computer on their machines; hosting the Nessie platform on their own infrastructure is for enterprise customers. Make that distinction explicit wherever installation or self-hosting is offered.
 - **Docs in the same PR.** A change a person can see or do lands with its docs
   section, new or updated, in the same pull request. The PR description says
   what the docs changed.
