@@ -32,6 +32,8 @@ for (const scenario of SCENARIOS) {
   assert.ok(anchor.includes(`AGENTS.md:\n${scenario.agent.agentsMd}`), `${scenario.name}: agent document present`)
   const access = prepared.messages.find(m => m.role === 'system' && content(m).startsWith('Current context:'))
   assert.ok(content(access).endsWith(PRODUCT_ACCESS_READING_NOTE), `${scenario.name}: access line and reading note`)
+  assert.equal(prepared.judge.agentInstructions, `${anchor}\n\n${content(access)}`,
+    `${scenario.name}: the judge sees the anchor and the access line`)
   const calls = scenario.work.flatMap(step => step.calls).length
   const footers = prepared.messages.filter(m => m.role === 'tool' && content(m).includes('[Retained evidence: '))
   assert.equal(footers.length, calls, `${scenario.name}: every result carries the evidence footer`)
@@ -81,6 +83,9 @@ assert.deepEqual(current!.messages.slice(-2).map(content), [PRODUCT_ACCESS_READI
 assert.equal(content(stored!.messages.at(-1)), WRITE_REPLY_NUDGE)
 assert.equal(stored!.messages.length + 1, current!.messages.length, 'current adds only the reading note')
 assert.equal(stored!.tools.length + current!.tools.length, 0, 'replay sends no tools')
+assert.equal(stored!.judge.agentInstructions, content(stored!.messages[0]), 'stored judge sees the stored anchor')
+assert.equal(current!.judge.agentInstructions, `${rebuilt}\n\n${PRODUCT_ACCESS_READING_NOTE}`,
+  'current judge sees the rebuilt anchor and the added reading note')
 
 // Replay with the final answer inside the export, and production reasoning kept.
 const mira = prepareReplay(join(replayDir, 'with-final-answer.json'), { productionMap: {},

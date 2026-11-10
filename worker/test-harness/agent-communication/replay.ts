@@ -98,7 +98,7 @@ export const rebuildAnchor = (stored: string): { anchor: string; unchanged: bool
 }
 
 const judgeInputOf = (messages: StoredMessage[], requestOverride: string | undefined,
-  askedForReferences: boolean): JudgeInput => {
+  askedForReferences: boolean): Omit<JudgeInput, 'agentInstructions'> => {
   const requestAt = messages.map(message => message.role).lastIndexOf('user')
   const request = requestOverride ?? (requestAt >= 0 ? messages[requestAt]!.content ?? '' : '')
   if (!request) throw new Error('no request found: the view has no user message and the sidecar names none')
@@ -153,10 +153,11 @@ export const prepareReplay = (path: string, options: {
 
   const provider = work.map(toProvider)
   const judge = judgeInputOf(work, sidecar?.request, options.askedForReferences.has(name))
+  const storedJudge = { ...judge, agentInstructions: anchorMessage.content }
   const operationNames = [...new Set(work.flatMap(message => message.toolCalls?.map(call => call.toolName) ?? []))]
   const nudge: ProviderMessage = { role: 'system', content: WRITE_REPLY_NUDGE }
-  const base = { mode: 'replay' as const, case: name, tools: [], stream: true, operationNames, judge,
-    expectQuiet: false }
+  const base = { mode: 'replay' as const, case: name, tools: [], stream: true, operationNames,
+    judge: storedJudge, expectQuiet: false }
   return {
     name,
     production: finalAnswer ?? sidecar?.reply ?? null,
@@ -166,7 +167,8 @@ export const prepareReplay = (path: string, options: {
         ? { ...base, variant: 'current', messages: [...provider, nudge],
           note: 'the export already carries the current instructions, so current equals stored' }
         : { ...base, variant: 'current', messages: [{ role: 'system', content: anchor }, ...provider.slice(1),
-          { role: 'system', content: PRODUCT_ACCESS_READING_NOTE }, nudge] },
+          { role: 'system', content: PRODUCT_ACCESS_READING_NOTE }, nudge],
+          judge: { ...judge, agentInstructions: `${anchor}\n\n${PRODUCT_ACCESS_READING_NOTE}` } },
     ],
   }
 }
