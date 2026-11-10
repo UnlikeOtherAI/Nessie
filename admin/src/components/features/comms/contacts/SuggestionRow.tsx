@@ -38,11 +38,11 @@ const recordMatch = (record: CommsCustomerSummary, contact: CommsContactSummary)
     ?? record.emails[0] ?? record.phones[0] ?? null
 }
 
-const ContactSide = ({ contact }: { contact: CommsContactSummary }) => {
+const ContactSide = ({ contact, mirrored = false }: { contact: CommsContactSummary; mirrored?: boolean }) => {
   const { t } = useTranslation('commsCrm')
   const newest = contact.channels[0]
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className={`flex min-w-0 items-center gap-2.5 ${mirrored ? 'flex-row-reverse text-right' : ''}`}>
       <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
       <div className="min-w-0">
         <Link
@@ -52,7 +52,8 @@ const ContactSide = ({ contact }: { contact: CommsContactSummary }) => {
           {contact.label}
         </Link>
         {newest ? (
-          <div className="flex min-w-0 items-center gap-1 text-xs text-[color:var(--tx3)]">
+          <div className={`flex min-w-0 items-center gap-1 text-xs text-[color:var(--tx3)] ${mirrored
+            ? 'flex-row-reverse' : ''}`}>
             <CommsProviderMark provider={newest.provider} size={12} />
             <span className="min-w-0 truncate">
               {newest.endpoints[0]
@@ -163,9 +164,8 @@ export const SuggestionRow = ({
     )
   }
 
-  // Wide: both sides, the evidence and the answer on one line. Narrow (a
-  // phone, a half-width card): the sides stack, and the evidence and the
-  // answer share the line beneath them.
+  // Keep the comparison on one line, mirrored around the arrows. In a
+  // narrow container, the evidence and answer move below the comparison.
   return (
     <div
       aria-label={t(merge ? 'suggestions.group' : 'suggestions.groupLink', names)}
@@ -173,10 +173,10 @@ export const SuggestionRow = ({
       role="group"
     >
       <div className="grid gap-2.5 @min-[720px]:flex @min-[720px]:items-center @min-[720px]:gap-4">
-        <div className="flex min-w-0 flex-col gap-2 @min-[480px]:flex-row @min-[480px]:items-center @min-[480px]:gap-3 @min-[720px]:flex-1">
-          <div className="min-w-0 @min-[480px]:flex-1"><ContactSide contact={left} /></div>
-          <Icon className="hidden shrink-0 text-[color:var(--tx3)] @min-[480px]:block" name="arrowLeftRight" size="sm" />
-          <div className="min-w-0 @min-[480px]:flex-1">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 @min-[480px]:gap-8 @min-[720px]:flex-1">
+          <ContactSide contact={left} mirrored />
+          <Icon className="shrink-0 text-[color:var(--tx3)]" name="arrowLeftRight" size="sm" />
+          <div className="min-w-0">
             {right ? <ContactSide contact={right} />
               : record ? <RecordSide contact={left} record={record} /> : null}
           </div>
