@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Base URL",
-    "origin": "Nessie is self-hosted, so the base URL is whatever origin your deployment serves the API on — the operator sets it as <code>NESSIE_API_PUBLIC_URL</code>, and the same value is what the API uses when it has to mint an absolute URL of its own. On the instance we run, that is <code>https://api.nessie.works</code>; a development instance started with <code>pnpm dev</code> answers on <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud serves the API at https://api.nessie.works. Self-hosting the platform is for enterprise customers; its base URL is the origin their deployment serves the API on — the operator sets it as <code>NESSIE_API_PUBLIC_URL</code>, and the same value is what the API uses when it has to mint an absolute URL of its own. On the instance we run, that is <code>https://api.nessie.works</code>; a development instance started with <code>pnpm dev</code> answers on <code>http://localhost:5454</code>.",
     "cors": "The admin web app is a different origin from the API, so browser clients are subject to a CORS allowlist (<code>NESSIE_CORS_ORIGINS</code>). Requests from a script or a server have no origin to check and are unaffected."
   },
   "auth": {

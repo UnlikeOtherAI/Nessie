@@ -141,7 +141,12 @@ export const InstallationPage = () => {
   return (
     <>
       <h2>{copy.needs.heading}</h2>
-      <p>{copy.needs.intro}</p>
+      <p>
+        <Rich
+          tags={{ computers: (children) => <LocalLink to="/docs/executor-setup">{children}</LocalLink> }}
+          text={copy.needs.intro}
+        />
+      </p>
       <ul>
         {copy.needs.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
