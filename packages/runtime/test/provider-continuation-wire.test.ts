@@ -18,7 +18,7 @@ const messages: ProviderMessage[] = [
   { role: 'system', content: 'Initial policy.' },
   { role: 'system', content: 'Initial context.' },
   { role: 'user', content: 'Measure disk size once.' },
-  { role: 'assistant', content: 'I will check.' },
+  { role: 'assistant', content: 'I will check.', reasoning: 'The disk probe is needed.' },
   { role: 'system', content: correction },
 ]
 const routes: Array<{ name: string; config: ModelProviderConfig }> = [
