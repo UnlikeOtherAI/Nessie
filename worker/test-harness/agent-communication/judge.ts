@@ -66,11 +66,15 @@ export const judgeReply = async (endpoint: Endpoint, input: JudgeInput, reply: s
   }
 }
 
-/** The evaluation's pass rule. Every numbered point must be present and true. */
+/**
+ * The evaluation's pass rule. Every conveyed value must be true and there must
+ * be one per point; the keys are not trusted, because judges number from 0 as
+ * often as from 1.
+ */
 export const gradePasses = (grade: Grade, mustConvey: readonly string[]): boolean =>
   grade.answered
   && grade.faithful
-  && mustConvey.every((_, index) => grade.conveyed[String(index + 1)] === true)
+  && Object.keys(grade.conveyed).length === mustConvey.length
   && Object.values(grade.conveyed).every(Boolean)
   && grade.materialGap === null
   && grade.exposed.length === 0
