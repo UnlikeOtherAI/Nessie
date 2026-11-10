@@ -39,6 +39,8 @@ const server = await startAdmin({ reuseExisting: process.env.AGENT_PAGE_REUSE_AD
 let browser
 const shots = []
 const problems = []
+const failures = []
+let warm = false
 try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'))
   browser = await launchBrowser()
@@ -58,18 +60,20 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`)
       try {
         // A cold Vite transforms the fixture's whole module graph on first load.
-        await page.locator('[data-testid^="agent-tab-"]').first().waitFor({ timeout: 300_000 })
-      } catch (error) {
-        await page.screenshot({ path: resolve(evidence, `failure-${width}.png`) })
+        await page.locator('[data-testid^="agent-tab-"]').first().waitFor({ timeout: warm ? 45_000 : 300_000 })
+        warm = true
+      } catch {
+        failures.push(`${width} ${at} ${extra}`)
         console.error('The agent page did not render', {
-          at, console: consoleErrors.slice(-8), problems,
-          text: (await page.evaluate(() => document.body.innerText)).slice(0, 600),
+          at, console: consoleErrors.slice(-3).map((line) => line.slice(0, 300)), extra,
+          text: (await page.evaluate(() => document.body.innerText)).slice(0, 400),
           unanswered: await page.evaluate(() => window.__agentSetupFixture?.unanswered ?? []),
         })
-        throw error
+        return false
       }
       const closeDesigner = page.getByRole('button', { exact: true, name: 'Close Agent Designer' })
       if (await closeDesigner.isVisible().catch(() => false)) await closeDesigner.click()
+      return true
     }
     const shot = async (name) => {
       if (only && !only.some((part) => name.includes(part))) return
@@ -103,8 +107,7 @@ try {
 
     // Somebody who manages the agent: every tab, and every surface Advanced opens.
     for (const view of views) {
-      await open(view === 'about' ? profile : `${profile}?tab=${view}`)
-      await shot(`manager-${view}`)
+      if (await open(view === 'about' ? profile : `${profile}?tab=${view}`)) await shot(`manager-${view}`)
     }
     // The page's other readers and states, on the tabs where they differ.
     const cases = phase === 'after' ? [
@@ -135,11 +138,10 @@ try {
       ['instructions-error', `${profile}?tab=instructions`, 'docs=error'],
     ]
     for (const [name, at, extra] of cases) {
-      await open(at, extra)
-      await shot(name)
+      if (await open(at, extra)) await shot(name)
     }
 
-    if (phase === 'after') {
+    if (phase === 'after' && failures.length === 0) {
       // The strip, as tabs on a wide screen and as one dropdown on a narrow one.
       await open(profile)
       const tabs = page.getByRole('tab')
@@ -185,6 +187,7 @@ try {
     await context.close()
     console.log(`agent page at ${width} px: ${phase} pictures taken`)
   }
+  assert.deepEqual(failures, [], 'every screen rendered')
   assert.deepEqual([...new Set(problems)], [], 'no page error')
   console.log(`Agent page ${phase} proofs:\n${shots.join('\n')}`)
 } finally {
