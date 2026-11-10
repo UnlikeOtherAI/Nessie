@@ -92,7 +92,9 @@
     "continueFailedTitle": "Impossible de continuer le chat",
     "newDescription": "Un nouvel agent, pas encore enregistré. Créer un agent l'enregistre.",
     "newTitle": "Nouvelle page d'agent",
-    "tabTitle": "Onglet {{tab}} de la page agent"
+    "tabTitle": "Onglet {{tab}} de la page agent",
+    "helpTitle": "Aide pour cet agent",
+    "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Le Concepteur d’agents peut vous aider lorsqu’il est disponible."
   },
   "builtIn": {
     "description": "Vous pouvez choisir votre propre connexion IA pour vos conversations privées ; sa configuration partagée ne change que lors des mises à jour de Nessie.",

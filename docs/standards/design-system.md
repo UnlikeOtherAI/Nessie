@@ -947,6 +947,16 @@ whichever home the viewport gives it, so its heading exists a single time in
 the document. `ComputersHelpRail` supplies only its page-specific passages to
 the shared rail, rather than drawing a second rail and drawer.
 
+A page with its own specialist contributes it through `HelpRail.assistant`.
+It appears as the third choice after Help and Assistant, with the shared
+`TabBar` primary tone. Opening a closed rail selects that specialist, even
+after a person last viewed Help or Assistant. The page keeps ownership of its
+conversation and providers through a portal; switching choices and dismissing
+the rail preserves its draft. Agent details and the newsletter builder use
+this shared surface instead of separate designer docks. A specialist is shown
+only where its existing permission and readiness gates allow it. Unavailable
+URL choices resolve to the page's Help or general Assistant.
+
 The rail explains what the thing is for, who decides what, how it connects and
 what the status words mean. It never repeats the page: a sentence the page
 already says is not written again in the rail. Its words are the person's,
