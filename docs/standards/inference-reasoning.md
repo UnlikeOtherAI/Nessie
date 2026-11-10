@@ -17,7 +17,7 @@ invariant and points here; **this file is the rule**.
 2. **The thinking switch is a dialect decision made at the transport
    boundary.** `resolveReasoningDialect` maps the provider plus the Ledger
    service id — never a caller, a stored record or a model — onto one of
-   three dialects, and `applyReasoningDialect` normalises every body the
+   four dialects, and `applyReasoningDialect` normalises every body the
    OpenAI-like connector sends, for `invoke`, `stream` **and** the raw
    `fetchCompletion` escape hatch the Designer uses:
 
@@ -25,6 +25,7 @@ invariant and points here; **this file is the rule**.
    |---|---|---|---|---|
    | `deepseek` | provider `deepseek`, or Ledger service `deepseek` | `thinking: { type }` | `max_tokens` (the only one DeepSeek documents) | yes, as `reasoning_content` |
    | `dashscope` | Ledger service `alibaba` (Alibaba Cloud Model Studio) | `enable_thinking` | unchanged | yes, as `reasoning_content` |
+   | `mistral` | a Ledger service whose id's first segment is `mistral` (`mistral`, a future `mistral-eu`) | `reasoning_effort`, mapped per model — see [Mistral](#mistral) | `max_tokens` (the only one Mistral documents) | yes, as a `thinking` content chunk |
    | `openai` | everything else (OpenAI, OpenRouter, xAI, Z.ai…) | `reasoning_effort` alone | unchanged | no — `reasoning_content` is stripped from assistant messages, because OpenAI rejects a message carrying an unknown field |
 
    Ledger's own `openai` service is the exception for model turns: they go
@@ -56,7 +57,9 @@ invariant and points here; **this file is the rule**.
    **`none` is the off switch**: DeepSeek gets `thinking.type: disabled`,
    DashScope `enable_thinking: false`, Ollama `think: false`, Codex no
    `reasoning` object, and no dialect ever sends the literal `none` as an
-   effort, because OpenAI's older reasoning models reject it.
+   effort, because OpenAI's older reasoning models reject it — except Mistral,
+   whose documented off switch *is* `reasoning_effort: none`, sent only to a
+   model that documents it.
 3. **Thinking is requested only where a person can see it.** A streamed,
    non-JSON turn feeds the run's thought log, so it runs with thinking on. A
    silent utility call — compaction, checkpoint notes, delegates, JSON
@@ -184,6 +187,61 @@ paid exact-route capture remains a separate server-owned acceptance step.
 Completion, cached-usage and bound-identity regressions and the documented
 provider limits are in [stream completion](../testing/provider-stream-completion.md).
 
+### Mistral
+
+Sources: [reasoning](https://docs.mistral.ai/capabilities/reasoning/) and the
+[chat completions schema](https://docs.mistral.ai/api/), read 2026-11-10.
+`mistral-dialect.ts` holds the request side; `openai-content-chunks.ts` the
+response side.
+
+- **Effort is per model, in one table keyed by model-id prefix.** Mistral
+  Small 4 (`mistral-small-2603`) documents `high` and `none`; a shown turn
+  sends `high` whatever level the agent asked for, a silent call, JSON call or
+  effort `none` sends `none`. Mistral Large 4 (`mistral-large-4-0`)
+  documents `low|medium|high` and "does not accept `none`, `minimal`,
+  `xhigh`, or `max`"; a shown turn sends the agent's level (`high` when
+  unset), a silent call its lowest level, `low`, because it has no
+  non-thinking mode. Ministral (`ministral-8b-2512`) documents no reasoning
+  and gets no effort. **Any other Mistral model gets no `reasoning_effort`**
+  and runs at its own default: no value is accepted by every model, and what
+  the API does with a refused value is not documented.
+- **Replies are read in both shapes.** With reasoning on, `content` is a list
+  of `{ type: 'text', text }` and `{ type: 'thinking', thinking: [{ type:
+  'text', text }] }` chunks, on the message and on each streamed delta; with
+  `none` it is a string. The shared reader feeds thinking chunks to
+  `reasoningText` / `reasoning_text.delta` and text chunks to the content,
+  for every dialect, since the shape is structural. An unknown chunk type is
+  `invalid_chunk`, never dropped text. `contentTextFromOpenAi` is exported
+  beside `reasoningTextFromOpenAi` for the Designer's own stream reader.
+- **Reasoning is replayed as a chunk** ("Do not strip ThinkChunk from
+  assistant messages before replaying them"): an assistant message carrying
+  reasoning goes out with `content: [thinking, text]` on every call, silent
+  ones included, and never with `reasoning_content`. Ministral receives none.
+- **Historical turns without reasoning stay plain assistant text.** Unlike
+  DeepSeek, Mistral documents no rule that every earlier assistant turn carry
+  reasoning, so nothing is fabricated and nothing is quoted as context.
+- **Fields Mistral does not define never travel**: `max_completion_tokens`
+  becomes `max_tokens`; `stream_options`, `reasoning_content`, `thinking`
+  and `enable_thinking` are removed. `prompt_cache_key`, `tool_choice`,
+  `response_format` and `temperature` are documented and stay.
+- **Tool call ids.** The current docs state no format (their example,
+  `D681PevKs`, has the nine-alphanumeric shape older Mistral models
+  required). An id already in that shape passes unchanged; any other id —
+  application-prepared exchanges carry Nessie-made ones — is mapped
+  deterministically from its SHA-256 onto nine base-62 characters, on the
+  call and its result alike, so pairing survives.
+
+**Verified by scripted tests only** (`mistral-dialect-wire.test.ts`, in the
+`test:provider-compatibility` gate): emitted bodies for an agent tool round,
+a silent utility call, a JSON call and a raw Designer body; stream decoding of
+chunk lists, including thinking across frames and an SSE frame split across
+network reads; non-streamed chunk lists; tool-call deltas beside thinking.
+**Still needs a live replay through Ledger's `mistral` service**: that each
+emitted body is accepted (unknown-field strictness included), that a replayed
+thinking chunk is accepted on a tool round, that a stream reports `usage`
+without `stream_options` (else metering sees none), that Nessie-made ids are
+needed or harmless, and what Small 4 does with effort omitted.
+
 ### Kimi continuation ordering
 
 Only leading system messages are hoisted into the Messages API's top-level
@@ -309,4 +367,4 @@ switch and any replayed `reasoning_content`, reaches the provider unchanged,
 and the provider's SSE frames — reasoning deltas included — reach Nessie
 unchanged, with usage metered off the frames in flight. Nessie therefore
 speaks each service's own dialect; Ledger does not translate, and adding a
-service to Ledger that speaks a fourth dialect means adding it here.
+service to Ledger that speaks a fifth dialect means adding it here.
