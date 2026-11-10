@@ -75,12 +75,13 @@ export interface ChannelConversationSurfaceProps {
   /** The header's rename doorway; the page owns the rule and the dialog. */
   conversationRename: ConversationRenameDoorway | null
   agentMap: Map<string, AgentRecord>
-  agentTabAvailable: boolean
   agentsTabAvailable: boolean
   boundAgents: AgentRecord[]
   // The single agent a direct conversation is with, when there is one. Its
-  // To-dos and Triggers sections hang off it.
+  // To-dos and Triggers sections hang off it, and the header opens its page.
   conversationAgent: AgentRecord | null
+  /** Opens a route as the person's own navigation; the page owns it. */
+  onOpenRoute: (path: string) => void
   // The agents whose tools this room offers — a set, because an ordinary room
   // an agent works in has a conversations doorway too, while tabs need one agent.
   chatToolAgents: readonly AgentRecord[]
@@ -193,7 +194,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   activeChannel,
   activeThreadId,
   agentMap,
-  agentTabAvailable,
   agentsTabAvailable,
   boundAgents,
   channelLiveness,
@@ -323,7 +323,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!props.packageEditor ? <ChannelTabBar
-            showAgentTab={agentTabAvailable}
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
             showAutomationsTab={!isConversationSurface}

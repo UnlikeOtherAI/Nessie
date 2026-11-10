@@ -259,7 +259,8 @@
     "configuredCount": "{{count}} konfiguriert",
     "configuredCount_one": "{{count}} konfiguriert",
     "configuredCount_other": "{{count}} konfiguriert",
-    "empty": "{{name}} führt noch nichts automatisch aus.",
+    "empty": "{{name}} hat noch keine Auslöser.",
+    "emptyHere": "{{name}} hat in dieser Unterhaltung noch keine Auslöser.",
     "configuredCount_few": "{{count}} konfiguriert",
     "notRunYet": "Bisher nicht ausgeführt.",
     "reauthorize": "Erneut autorisieren",
@@ -271,11 +272,12 @@
     "pauseFailed": "Konnte nicht deaktiviert werden.",
     "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
-    "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "descriptionFor": "Was {{name}} aktiviert: ein Zeitplan, ein Ereignis im Team, ein Webhook oder ein manueller Start. Jeder Auslöser zeigt, wann er zuletzt lief.",
     "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
     "seeAutomations": "In Automatisierungen anzeigen",
     "askAgent": "{{name}} um einen neuen Zeitplan bitten",
     "askHere": "Für einen neuen Zeitplan bitte {{name}} in dieser Unterhaltung darum.",
+    "askHerePersonal": "Für einen neuen Zeitplan oder einen Auslöser „{{type}}“ bitte {{name}} in dieser Unterhaltung darum.",
     "askFailed": "Die Unterhaltung konnte nicht geöffnet werden.",
     "addByHand": "Auslöser selbst hinzufügen",
     "addOfType": "Auslöser „{{type}}“ hinzufügen",
@@ -694,14 +696,6 @@
   },
   "personalAssistant": {
     "title": "Persönlicher Assistent"
-  },
-  "systemAgent": {
-    "dmOnly": "Nur Direktnachrichten",
-    "sharedSurface": "Geteilte Oberfläche",
-    "actsAsUser": "Handelt als Benutzer",
-    "noDelegation": "Keine Delegierung",
-    "personalAssistantNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
-    "globalAgentNotice": "Diese Direktnachricht bleibt privat, und der Agent arbeitet hier mit deinen Berechtigungen. Nessie stellt ihn bereit, daher ändert er sich nur mit einem Nessie-Update."
   },
   "drawer": {
     "title": "Details zu {{name}}",

@@ -351,7 +351,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   the base. It checks profile tabs, Back and direct URL restoration, supported
   built-in/reader boundaries, and desktop/phone Documents
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
-- The agent page's tabs (About · Skills · To-dos · Sub-agents · Schedule · Advanced) use local headless
+- The agent page's tabs (About · Skills · To-dos · Sub-agents · Triggers · Advanced) use local headless
   `@nessie/admin test:e2e:agent-page` over the agent-setup fixture (`&page=1`), with external
   `AGENT_PAGE_EVIDENCE`; `AGENT_PAGE_PHASE=before` photographs a base revision with the tabs it had.
   It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
@@ -446,7 +446,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
-- Done one-off schedules, the agent's Schedule tab and its paged done list use `test:index-pagination` on team-admin, API, worker and admin, and the local headless `test:e2e:agent-schedule` journey; see [done schedules verification](done-schedules.md).
+- Done one-off schedules, the agent's Triggers tab and its paged done list use `test:index-pagination` on team-admin, API, worker and admin, and the local headless `test:e2e:agent-schedule` journey; see [done schedules verification](done-schedules.md).
 
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
 

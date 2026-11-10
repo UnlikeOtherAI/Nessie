@@ -108,7 +108,7 @@
       "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
       "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",
       "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
-      "To set up an agent, its tools and its model, see <agents>agents</agents>."
+      "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>."
     ]
   }
 }

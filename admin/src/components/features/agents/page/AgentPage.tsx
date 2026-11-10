@@ -185,7 +185,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Skills · To-dos · Sub-agents · Schedule · Advanced
+ * One agent: About · Skills · To-dos · Sub-agents · Triggers · Advanced
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
  * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a

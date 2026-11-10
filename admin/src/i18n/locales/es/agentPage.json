@@ -9,9 +9,9 @@
     "modelUnavailable": "Su modelo ya no está disponible, por lo que no puede iniciar nuevos trabajos.",
     "needsAttention": "necesita atencion",
     "noChannels": "No en ningún canal que puedas ver todavía. Agréguelo a un canal de los miembros de ese canal.",
-    "oneScheduleStopped": "Una programación ha dejado de ejecutarse.",
-    "schedulesStopped": "Las programaciones {{count}} han dejado de ejecutarse.",
-    "openSchedule": "Abrir programación",
+    "oneScheduleStopped": "Un activador ha dejado de ejecutarse.",
+    "schedulesStopped": "{{count}} activadores han dejado de ejecutarse.",
+    "openSchedule": "Abrir Activadores",
     "privateConversation": "Sólo en la conversación privada de su dueño.",
     "whereItWorks": "donde funciona",
     "helperOf": "Creado por",
@@ -72,7 +72,7 @@
       "about": "Su nombre, sus instrucciones y su modelo, dónde trabaja y lo que requiere atención.",
       "access": "Quién puede usar este agente, y las herramientas, aplicaciones, navegador en la nube y dirección de correo que puede usar.",
       "activity": "Sus conversaciones, ejecuciones fallidas y registro de herramientas.",
-      "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
+      "schedule": "Todo lo que despierta a este agente: horarios, intervalos, eventos, webhooks, columnas del tablero, vigilancias de documentos e inicios manuales.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
       "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente.",
       "skills": "elegir las habilidades que puede usar este agente",
@@ -90,7 +90,8 @@
   },
   "builtIn": {
     "description": "Nessie mantiene este agente, por lo que su configuración no se puede cambiar aquí. Puedes elegir el modelo que usa en tus propias conversaciones.",
-    "provided": "Proporcionado por Nessie"
+    "provided": "Proporcionado por Nessie",
+    "homeConversation": "Tu conversación con él es privada, y en ella trabaja con tus permisos."
   },
   "config": {
     "effort": "Esfuerzo",
@@ -198,7 +199,7 @@
     "access": "Acceso",
     "activity": "Actividad",
     "ariaLabel": "Secciones del agente",
-    "schedule": "Cronograma",
+    "schedule": "Activadores",
     "subAgents": "Subagentes",
     "todos": "Tareas",
     "skills": "Habilidades",

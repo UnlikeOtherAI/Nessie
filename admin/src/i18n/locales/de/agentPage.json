@@ -9,9 +9,9 @@
     "modelUnavailable": "Sein Modell ist nicht mehr verfügbar, daher kann keine neue Arbeit begonnen werden.",
     "needsAttention": "Braucht Aufmerksamkeit",
     "noChannels": "Noch in keinem Kanal, den Sie sehen können. Fügen Sie es von den Mitgliedern dieses Kanals zu einem Kanal hinzu.",
-    "oneScheduleStopped": "Die Ausführung eines Zeitplans wurde gestoppt.",
-    "schedulesStopped": "{{count}}-Zeitpläne werden nicht mehr ausgeführt.",
-    "openSchedule": "Öffnen Sie den Zeitplan",
+    "oneScheduleStopped": "Ein Auslöser wird nicht mehr ausgeführt.",
+    "schedulesStopped": "{{count}} Auslöser werden nicht mehr ausgeführt.",
+    "openSchedule": "Auslöser öffnen",
     "privateConversation": "Nur im privaten Gespräch seines Besitzers.",
     "whereItWorks": "Wo es funktioniert",
     "helperOf": "Erstellt von",
@@ -72,7 +72,7 @@
       "about": "Sein Name, seine Anweisungen und sein Modell, wo er arbeitet und was Aufmerksamkeit braucht.",
       "access": "Wer diesen Agenten verwenden darf sowie die Tools, Apps, der Cloud-Browser und die E-Mail-Adresse, die er verwenden darf.",
       "activity": "Seine Unterhaltungen, fehlgeschlagene Läufe und das Tool-Protokoll.",
-      "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
+      "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Ereignisse, Webhooks, Tafelspalten, Dokumentenüberwachungen und manuelle Starts.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
       "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten.",
       "skills": "die Skills auswählen, die dieser Agent nutzen darf",
@@ -90,7 +90,8 @@
   },
   "builtIn": {
     "description": "Nessie pflegt diesen Agenten, daher lässt sich seine Einrichtung hier nicht ändern. Sie können das Modell wählen, das er in Ihren eigenen Unterhaltungen verwendet.",
-    "provided": "Von Nessie bereitgestellt"
+    "provided": "Von Nessie bereitgestellt",
+    "homeConversation": "Ihre Unterhaltung mit ihm ist privat, und er arbeitet dort mit Ihren Berechtigungen."
   },
   "config": {
     "effort": "Bemühung",
@@ -198,7 +199,7 @@
     "access": "Zugriff",
     "activity": "Aktivität",
     "ariaLabel": "Agentenbereiche",
-    "schedule": "Zeitplan",
+    "schedule": "Auslöser",
     "subAgents": "Unteragenten",
     "todos": "Aufgaben",
     "skills": "Skills",
