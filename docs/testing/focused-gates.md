@@ -358,6 +358,12 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
   that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
   and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+- A conversation with one agent has no Agent section: its header's **Open agent page** action is
+  pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
+  `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the
+  local-only `node scripts/run-tests.mjs ui test/channel-retired-tab.test.ts`. The local headless
+  `test:e2e:model-account-navigation` journey follows the doorway from a new agent's conversation to its
+  page and back, and opens the old link; `test:e2e:dashboard-designer` checks the drawer's header.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
