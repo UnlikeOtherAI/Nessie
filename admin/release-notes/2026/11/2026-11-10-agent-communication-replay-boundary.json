@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Replay evaluation keeps a run's whole work when messages arrive mid-run",
+  "changes": [
+    "Internal work with no visible effect: the opt-in agent-communication replay now finds the request from the run's own request block, so a message a person sent while the agent worked no longer hides the earlier tool work from the grader."
+  ]
+}
