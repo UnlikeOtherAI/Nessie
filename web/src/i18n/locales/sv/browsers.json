@@ -1,0 +1,21 @@
+{
+  "intro": "Det mesta av programvaran som företaget använder byggdes aldrig för agenter. Bokningssystemet, leverantörens beställningsportal, lagersystemet, kommunens upphandlingsportal, bostadsportalen och företagets Facebook och Instagram: inget av dem har en integration, och de flesta kommer aldrig att få någon. Nessies agenter behöver ingen. De använder en webbläsare precis som andra i teamet.",
+  "bookingsDemo": { "session": "Teamets inloggning", "steps": ["Öppnade lördagen", "Bokade Faraorummet kl. 14.00", "Bekräftelse skickad"], "chip": "Bokat · Tanaka-familjen informerad" },
+  "where": { "title": "En riktig webbläsare, i molnet eller på din dator", "text": "Varje team har en webbläsare i molnet som agenterna delar på, och varje agent har sina egna flikar där. När ett jobb kräver något som bara fungerar från kontoret — ett system i ditt eget nätverk eller en webbplats som bara litar på din adress — använder agenten en webbläsare på en av dina datorer via Nessie-appen som är installerad där." },
+  "signIn": { "title": "Logga in en gång", "items": [
+    "<strong>En person loggar in, inte agenten.</strong> Öppna teamets webbläsare från din egen konversation, logga in på kontot som vanligt och bekräfta att inloggningen delas med teamet. Därefter kan agenter med webbläsaråtkomst arbeta i det kontot.",
+    "<strong>Lösenord stannar hos människor.</strong> När en sida ber om ett lösenord eller en kod anger du det i ett säkert inmatningskort. Agenten ser det aldrig och det visas aldrig i en konversation.",
+    "<strong>Privat förblir privat.</strong> Dina egna konton — din privata e-post och din bank — använder en personlig inloggning som bara används i din privata konversation med dina egna agenter. Ingen annan i teamet kommer åt dem.",
+    "<strong>En reglage per agent.</strong> Webbläsaråtkomst är ett reglage på agentens flik Åtkomst. En agent utan åtkomst öppnar aldrig webbläsaren."
+  ] },
+  "control": { "title": "Titta, ta över och lämna tillbaka", "text": "Du kan följa vilken agents webbläsare som helst medan den arbetar, ta kontrollen när som helst och lämna tillbaka den. Innan agenten går till en webbplats som den inte fått i uppdrag att använda frågar den dig. Skärmbilder och filer den hämtar hamnar i Dokument, där teamet kan se dem. Arbetet sker i kanalen som allt annat: agenten berättar vad den gjorde, en person rättar den och nästa gång gör den på det sättet.", "guide": "<guide>Webbläsarguiden</guide> går igenom varje knapp med bilder." },
+  "jobs": { "title": "Vad team använder det till", "items": [
+    "<strong>Bokningar.</strong> Ta emot, flytta och avboka bokningar i bokningssystemet du redan betalar för.",
+    "<strong>Lager och leverantörer.</strong> Läs vad som finns kvar i lagersystemet och förbered en beställning i leverantörens portal som en person kan godkänna.",
+    "<strong>Sociala medier.</strong> Publicera på företagets Facebook, Instagram eller TikTok och svara på kommentarer med företagets konto.",
+    "<strong>Research.</strong> Be en agent hitta alla kommuner i landet, så hämtar den dem, kartlägger varje kommuns upphandlingsportal och kontrollerar dem enligt ditt schema.",
+    "<strong>Allt som kräver inloggning men saknar API.</strong> Bostadsportaler, myndighetstjänster, bokföringssajter och den gamla adminpanelen som ingen vill röra."
+  ] },
+  "supplierDemo": { "session": "Teamets inloggning", "steps": ["Öppnade onsdagens beställning", "La till biffar, skaldjur och grönsaker", "Sparade för Toms godkännande"], "chip": "Beställningsutkast klart · väntar på Tom" },
+  "connectors": { "title": "När en integration finns", "text": "En webbläsare är långsammare än en integration, och en webbplats kan ändras under tiden. När ett system erbjuder en riktig anslutning — Google Workspace, Xero, HubSpot eller en app i App Store — använder agenterna den och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid personen som använder den.", "see": "Se den arbeta på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektstudio</architects> eller i en <shop>butik</shop>.", "cta": "Be om en inbjudan" }
+}
