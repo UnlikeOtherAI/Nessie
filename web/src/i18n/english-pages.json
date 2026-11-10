@@ -178,7 +178,7 @@
       "summary": "Give an agent your list of companies, let it research each one and keep what it finds in the CRM, and check every message it prepares before it goes."
     },
     "localModelsGuide": {
-      "navLabel": "Your own AI models",
+      "navLabel": "AI models on your computers",
       "title": "AI models on your own computers",
       "summary": "Run an agent on Codex or Claude Code under your own plan, or on a model you host with Ollama or another OpenAI-compatible server."
     }

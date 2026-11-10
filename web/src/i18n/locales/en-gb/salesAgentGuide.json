@@ -129,7 +129,7 @@
     "text": [
       "Write to the agent in a channel it is in, or press <strong>Open conversation</strong> on its page. Start with one company, so you can check every step before you trust it with fifty. Say where the list is, what to record, how to write, and what not to do. For example:"
     ],
-    "example": "Research one pub from the list “Pubs to research” in Docs › Sales, starting with the first row. Read our offer in “What we sell” and claim nothing that isn't in it. Check that the pub is still trading and who runs it, using its website and the business register. Keep the brand, the venue and the company that operates it apart. Before creating anything, search the CRM for the pub by name, address and company number. Save what you find, with the source address, the date you read it and how sure you are, and note what you could not find. Then prepare one email in English for us to review, to an address the pub publishes. Mention the row you used. Do not send anything.",
+    "example": "Research one pub from the list “Pubs to research” in Docs › Sales, starting with the first row. Read our offer in “What we sell” and claim nothing that isn't in it. Check that the pub is still trading and who runs it, using its website and the business register. Keep the brand, the venue and the company that operates it apart. Before creating anything, search the CRM for the pub by name, address and company number. Save what you find, with the source address, the date you read it and how sure you are, and note what you could not find. Then prepare one email in English for us to review, to an address the pub publishes, addressed to the pub unless you know who reads it. Mention the row you used. Do not send anything.",
     "after": [
       "Name the exact source. An agent given a folder of documents reads what you point it at; one given no source may find another."
     ]
@@ -152,7 +152,7 @@
     ],
     "after": [
       "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read Sent-Back Messages</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
-      "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a new message. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
+      "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a replacement as a new request, saying in its reason which message it replaces. The old request already holds that address and will not take it twice. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
     ],
     "figure": {
       "alt": "The Outbox: prepared emails to review on the left, one open on the right with why the agent chose that person, what it found and its evidence.",
@@ -182,7 +182,8 @@
     "title": "What good research looks like",
     "items": [
       "<strong>The venue, the brand and the company are kept apart.</strong> A pub can carry a brewery's name and be run by someone else. Check who operates it before naming them.",
-      "<strong>Only published contacts.</strong> A venue's public inbox is not its owner's personal address. No guessed addresses.",
+      "<strong>Contacts belong where they were found.</strong> A venue's public inbox or booking number is the venue's, not its owner's: keep it with the business, not on a person's record. No guessed addresses.",
+      "<strong>Write to whoever reads the address.</strong> If nobody knows who reads the venue's inbox, address the venue, not a named person.",
       "<strong>Dates mean what they say.</strong> The date a company was registered is not the date its owner took over this venue.",
       "<strong>Trading now, checked now.</strong> A spreadsheet's status is old news; a current menu or opening hours are evidence.",
       "<strong>Every fact has a source:</strong> the address, the date it was read, and how sure the agent is. What it could not find is written down too.",
