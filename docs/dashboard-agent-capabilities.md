@@ -30,7 +30,7 @@ Only revision conflicts recommend rereading and reconciling; permission or lock
 refusals preserve their actual explanation without suggesting a stale revision.
 
 `dashboard_widget_move` arranges by `rows` (each row's widgets left to right,
-with an optional height in grid rows) or places exactly by `rects`; a call sends
+with optional widths and an optional height in grid rows) or places exactly by `rects`; a call sends
 one of the two. `layoutDashboardRows` turns rows into a complete layout for all
 three breakpoints, and it is saved as the same `set_layout` operation as before,
 so validation, locks, the revision claim and publication are unchanged. Rows

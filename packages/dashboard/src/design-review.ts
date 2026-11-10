@@ -33,7 +33,8 @@ export type DashboardDesignRule =
   | 'table_too_short'
   | 'stat_too_wide'
   | 'tables_stacked'
-  | 'legend_single_series'
+  | 'sparkline_hidden'
+  | 'caption_hidden'
   | 'title_truncated'
   | 'too_many_series'
 
@@ -50,8 +51,16 @@ const BEST_CHART_ROWS = 8
 const WIDEST_STAT_COLUMNS = 6
 const STACKED_TABLES = 3
 const READABLE_SERIES = 8
-/** How many title characters fit: about ten a column, plus the card's slack. */
-const titleCapacity = (columns: number): number => 10 * columns + 2
+/** A card shorter than this drops its sparkline; one shorter than the next drops its caption. */
+const SPARKLINE_ROWS = 4
+const CAPTION_ROWS = 6
+/**
+ * How many title characters fit on a laptop's twelve-column grid: six and a
+ * half a column beside the freshness mark, less the room a number card's icon
+ * takes.
+ */
+const titleCapacity = (columns: number, iconed: boolean): number =>
+  Math.floor(6.5 * columns) - (iconed ? 5 : 0)
 
 type Placed = { widget: DashboardDesignWidget; rect: WidgetRect }
 
@@ -176,16 +185,26 @@ export const reviewDashboardDesign = (input: {
         + 'full-width tables. Pair tables side by side or keep the most useful one.' })
   }
 
-  for (const widget of input.widgets) {
-    if (seriesCount(widget) !== 1 || widget.definition?.presentation.legend === 'hidden') continue
-    findings.push({ rule: 'legend_single_series', widgetId: widget.id,
-      message: `${named(widget)} has one series, which its title already names. `
-        + 'Set presentation.legend to "hidden".' })
+  // What the card silently leaves out at this size: the author set it, so the
+  // author is told, rather than finding out from a person.
+  for (const { widget, rect } of placed) {
+    if (widget.definition?.kind !== 'stat' || !widget.definition.binding.spark || rect.h >= SPARKLINE_ROWS) continue
+    findings.push({ rule: 'sparkline_hidden', widgetId: widget.id,
+      message: `${named(widget)} is ${tall(rect)}, and its sparkline shows from ${SPARKLINE_ROWS} rows. `
+        + `Make the card ${SPARKLINE_ROWS} rows tall.` })
+  }
+
+  for (const { widget, rect } of placed) {
+    if (!widget.definition?.presentation.caption || rect.h >= CAPTION_ROWS) continue
+    findings.push({ rule: 'caption_hidden', widgetId: widget.id,
+      message: `${named(widget)} is ${tall(rect)}, and a caption shows from ${CAPTION_ROWS} rows. `
+        + 'Move its words into the subtitle or detail, or make the widget taller.' })
   }
 
   for (const { widget, rect } of placed) {
     const length = widget.definition?.presentation.title.length ?? 0
-    if (length <= titleCapacity(rect.w)) continue
+    const iconed = widget.definition?.kind === 'stat' && Boolean(widget.definition.options.icon)
+    if (length <= titleCapacity(rect.w, iconed)) continue
     findings.push({ rule: 'title_truncated', widgetId: widget.id,
       message: `${named(widget)} is a ${length}-character title on ${rect.w} columns and will be cut off. `
         + 'Shorten the title; put the period or scope in the subtitle.' })

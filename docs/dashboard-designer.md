@@ -211,7 +211,8 @@ looks like after every change. Both are agent tools; neither adds a screen.
 `dashboard_widget_move` takes `rows`, top to bottom. Each row lists its widgets
 left to right and may give a height in grid rows. On the 12-column large grid a
 row's widgets share the width equally, the leftmost taking any spare column,
-and take one height: the given one, or the tallest default among the row's
+unless the row gives `widths`, the columns each widget takes, adding up to 12
+(a trend beside a breakdown is `[8, 4]`). They take one height: the given one, or the tallest default among the row's
 kinds, capped at the smallest maximum in the row. The defaults are stat 4,
 status 3, gauge 5, timeseries, bar, donut and scatter 8, and table 10. Rows
 stack with no gaps. The medium grid puts two widgets on a line at 4 columns
@@ -223,7 +224,8 @@ over. A grid row is 32 px with a 12 px gap, so `h` rows are `44h - 12` px:
 Rows are refused, in words that name the widget and the correction, when a
 widget id is unknown, repeated or left out; when a row would make a widget
 narrower or wider than its kind allows (five number cards in one row, a donut
-alone in a row); and when a given height is outside a row widget's limits.
+alone in a row); when given widths do not add up to 12; and when a given height
+is outside a row widget's limits.
 `rects` stays for exact placement and behaves as before; a call sends one or
 the other. Either way the result is one `set_layout` operation, so the layout
 validator, a person's locks, the revision claim and live publication apply as
@@ -246,8 +248,9 @@ height in px. The check reads the large layout and the widget definitions:
 | `table_too_short` | a table is under 6 rows tall |
 | `stat_too_wide` | a number card is over 6 columns wide |
 | `tables_stacked` | three or more tables are each 12 columns wide |
-| `legend_single_series` | a timeseries or bar has one series and `legend` is not `hidden` |
-| `title_truncated` | a title is longer than ten characters a column plus two |
+| `sparkline_hidden` | a number card binds a sparkline and is under 4 rows tall, where it is not drawn |
+| `caption_hidden` | a widget has a caption and is under 6 rows tall, where it is not shown |
+| `title_truncated` | a title is longer than six and a half characters a column, five fewer beside a number card's icon |
 | `too_many_series` | a timeseries or bar has more than 8 series |
 
 A finding names the widget by its title, quoted and cut to 60 characters, and
