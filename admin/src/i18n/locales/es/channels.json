@@ -329,9 +329,12 @@
     "loadFailed": "No se pudieron cargar estos tickets."
   },
   "files": {
-    "unavailable": "La vista de archivos aún no está disponible",
-    "messageAttachments": "Puedes abrir los archivos desde los mensajes a los que están adjuntos.",
-    "openMessages": "Ver mensajes"
+    "caption": "Archivos enviados en esta conversación, del más reciente al más antiguo.",
+    "captionWithAgent": "Todos los archivos intercambiados entre {{name}} y tú, del más reciente al más antiguo.",
+    "empty": "Todavía no se ha enviado ningún archivo en esta conversación.",
+    "emptyWithAgent": "Todavía no hay archivos intercambiados entre {{name}} y tú.",
+    "loadError": "No se pudieron cargar los archivos.",
+    "agentDocuments": "Documentos de {{name}}"
   },
   "assistantPresences": {
     "title": "Presencias del asistente personal",

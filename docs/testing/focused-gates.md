@@ -761,12 +761,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
-`admin/`: shared channel and private-assistant routes at both widths. Set
-`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records the previous placeholder. The final journey checks the honest unavailable
-state, absence of the Scope card, keyboard message-tab navigation, phone overflow
-and a minimum 44px action target with touch emulation at 390px.
+A conversation's Files tab, its paged read and the link to an agent's documents
+follow [conversation files](conversation-files.md): the database-backed
+`test/channel-files.test.ts` in `@nessie/api`, the unit
+`test/channel-files-doorway.test.ts` in `@nessie/admin`, and the local-only
+headless `test:e2e:conversation-files` (the grid's states) and
+`test:e2e:channel-files` (the tab inside the real conversation screen).
 
 ## Reply broadcast control
 

@@ -425,7 +425,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 currentUserId={me.user.id}
                 visibleActiveTab={visibleActiveTab}
                 onCreateAgent={onCreateAgent}
-                onOpenMessages={() => setActiveTab('messages')}
               />
             </div>
           </div>

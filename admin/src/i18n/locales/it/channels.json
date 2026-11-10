@@ -329,9 +329,12 @@
     "loadFailed": "Impossibile caricare questi ticket."
   },
   "files": {
-    "unavailable": "L’elenco dei file non è ancora disponibile",
-    "messageAttachments": "Puoi aprire i file dai messaggi a cui sono allegati.",
-    "openMessages": "Visualizza messaggi"
+    "caption": "File inviati in questa conversazione, dal più recente.",
+    "captionWithAgent": "Tutti i file che tu e {{name}} vi siete scambiati, dal più recente.",
+    "empty": "In questa conversazione non è ancora stato inviato alcun file.",
+    "emptyWithAgent": "Tu e {{name}} non vi siete ancora scambiati alcun file.",
+    "loadError": "Impossibile caricare i file.",
+    "agentDocuments": "Documenti di {{name}}"
   },
   "assistantPresences": {
     "title": "Presenze degli assistenti personali",

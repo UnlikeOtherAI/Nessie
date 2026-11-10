@@ -329,9 +329,12 @@
     "loadFailed": "Couldn't load these tickets."
   },
   "files": {
-    "unavailable": "File browsing isn’t available yet",
-    "messageAttachments": "You can open files from the messages they’re attached to.",
-    "openMessages": "View messages"
+    "caption": "Files sent in this conversation, newest first.",
+    "captionWithAgent": "Every file you and {{name}} have sent each other, newest first.",
+    "empty": "No files have been sent in this conversation yet.",
+    "emptyWithAgent": "You and {{name}} haven’t sent each other any files yet.",
+    "loadError": "The files could not be loaded.",
+    "agentDocuments": "{{name}}’s documents"
   },
   "assistantPresences": {
     "title": "Personal Assistant presences",
