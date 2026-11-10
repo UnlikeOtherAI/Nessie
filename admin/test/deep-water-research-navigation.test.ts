@@ -114,8 +114,11 @@ test('every composer a person posts from carries the Research button, coming bac
     assert.match(text, place, `${file} opens a brief for the place it posts to`)
     // A brief comes back to a conversation, so the agent home's box — whose
     // send is what opens one — carries none, like the package editor's.
+    if (file.endsWith('/ConversationSurfaceComposer.tsx')) {
+      assert.match(text, /const conversationTools = !packageEditor && !home\n/)
+    }
     const button = file.endsWith('/ConversationSurfaceComposer.tsx')
-      ? /const conversationTools = !packageEditor && !home\n[\s\S]*?<ChannelComposer[\s\S]*?researchButton=\{conversationTools \? researchButton : undefined\}/
+      ? /<ChannelComposer[\s\S]*?researchButton=\{conversationTools \? researchButton : undefined\}/
       : /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/
     assert.match(text, button, `${file} gives ordinary conversations the button; the package editor stays confined`)
   }
