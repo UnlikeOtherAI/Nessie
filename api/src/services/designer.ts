@@ -7,10 +7,7 @@ import {
   TOOL_CATALOG_NAME,
   type ModelClient,
 } from '@nessie/runtime'
-import {
-  AGENT_DESIGNER_BLUEPRINT,
-  loadAgentToolCatalog,
-} from '@nessie/team-admin'
+import { loadAgentToolCatalog } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
 import {

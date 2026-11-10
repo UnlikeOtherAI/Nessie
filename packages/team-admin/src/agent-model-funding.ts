@@ -10,7 +10,7 @@ import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext, SetAgentModelFunding } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
-import { looksLikeSubscriptionProviderColumn, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
 import {
