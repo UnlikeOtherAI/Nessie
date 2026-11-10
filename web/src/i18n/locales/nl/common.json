@@ -54,6 +54,10 @@
           "label": "Softwareontwikkeling",
           "summary": "Een CTO-agent schrijft de tickets en bouwt ze op je eigen computers."
         },
+        "localAi": {
+          "label": "Eigen AI-modellen",
+          "summary": "Laat agenten draaien op je eigen AI-abonnement of op modellen die je zelf host."
+        },
         "agents": {
           "label": "AI-agents",
           "summary": "Beschrijf een agent in een gesprek; houd de leiding terwijl hij werkt."
@@ -113,6 +117,7 @@
       "browsers": "Agents met browsers",
       "sharedDocuments": "Gedeelde documenten",
       "development": "Softwareontwikkeling",
+      "localAi": "Eigen AI-modellen",
       "agents": "AI-agents",
       "projectManagement": "Projectmanagement",
       "industries": "Sectoren"

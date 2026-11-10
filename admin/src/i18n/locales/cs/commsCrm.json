@@ -786,7 +786,29 @@
     "noLocations": "Zatím žádné pobočky. Pobočka je místo, které firma má: obchod, kancelář, provozovna. Přidejte ji ze stránky firmy.",
     "noMatch": "Žádné záznamy neodpovídají.",
     "moreFieldsCount": "Další pole ({{count}})",
-    "addLocation": "Přidat místo"
+    "addLocation": "Přidat místo",
+    "anyRecordType": "Libovolný typ záznamu",
+    "unknownRecordType": "Neznámý typ záznamu",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Vyberte, které záznamy chcete zobrazit nebo propojit se záznamem {{name}}.",
+    "missingRelationshipType": "Nessie neví, jaký typ záznamu tento vztah propojuje, takže zde nemůžete přidat propojení. Existující propojení se stále zobrazují níže.",
+    "noMatchingRelationships": "Tímto vztahem zatím nejsou propojeny žádné záznamy.",
+    "chooseRelatedRecord": "Vybrat z: {{object}}",
+    "linkPreview": "Vznikne propojení: {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Vaše CRM má více vztahů s názvem „{{relationship}}“. Každý uchovává samostatná propojení. Před přidáním zkontrolujte propojené záznamy níže. Pokud si nejste jisti, který vztah použít, zeptejte se správce CRM.",
+    "relationshipCardinality": {
+      "one_to_one": "Jeden zdrojový záznam k jednomu cílovému",
+      "one_to_many": "Jeden zdrojový záznam k více cílovým",
+      "many_to_one": "Více zdrojových záznamů k jednomu cílovému",
+      "many_to_many": "Více zdrojových záznamů k více cílovým"
+    },
+    "indistinguishableRecordTypes": "Některé typy v tomto seznamu mají stejný název. Pokud si nejste jisti, který je správný, zeptejte se správce CRM.",
+    "changeRecord": "Změnit",
+    "currentRecord": "{{name}} (tento záznam)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "Tento vztah může propojovat více typů záznamů. Nejdříve vyberte typ.",
+    "searchRecordType": "Hledat: {{object}}",
+    "unlinkHelp": "Odpojení odstraní jen propojení. Samotný záznam zůstane zachován."
   },
   "fieldNames": {
     "domains": "Domény webu",

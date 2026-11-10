@@ -18,11 +18,12 @@ import { Row, RowList } from '../../../shared/RowList'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
 import { EmptyState } from '../../../shared/EmptyState'
-import { Select } from '../../../shared/FormControls'
 import { Notice } from '../../../primitives/Notice'
 import { CrmReferenceInput } from './CrmReferenceInput'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 import { CreateCrmRecordDialog } from './CreateCrmRecordDialog'
+import { CrmRelationshipSelect, relationshipDisplayPath, relationshipObjectLabel } from './CrmRelationshipSelect'
+import { relationshipChoices } from './relationship-choices'
 
 const creationRelations = {
   affiliation: ['affiliation_person', 'affiliation_business', 'affiliation_location'],
@@ -45,23 +46,10 @@ export const CrmRelatedRecords = ({
 }) => {
   const { t } = useTranslation('commsCrm')
   const [params, setParams] = useSearchParams()
-  const relations = catalog.relations
-    .filter(
-      (relation) =>
-        !relationRoles ||
-        relationRoles.some((role) => catalog.mapping?.relations[role]?.includes(relation.id)),
-    )
-    .flatMap((relation) => [
-      ...(relation.fromObjectId === null || relation.fromObjectId === schema.objectId
-        ? [{ relation, direction: 'from' as const }]
-        : []),
-      ...(relation.toObjectId === null || relation.toObjectId === schema.objectId
-        ? [{ relation, direction: 'to' as const }]
-        : []),
-    ])
+  const relations = relationshipChoices(catalog, schema, relationRoles)
   const selected =
     relations.find(
-      (item) => `${item.relation.id}:${item.direction}` === params.get('relationship'),
+        (item) => item.value === params.get('relationship'),
     ) ?? relations[0]
   const [target, setTarget] = useState<unknown>(null)
   const [picker, setPicker] = useState<string | null>(null)
@@ -107,6 +95,8 @@ export const CrmRelatedRecords = ({
   const isParent = Boolean(selected && parentIds.includes(selected.relation.id))
   const editable = Boolean(
     selected &&
+    catalog.capabilities.associationWrite.state === 'ready' &&
+    (selected.targetObjectId === null || selected.objectLabel !== null) &&
     !((isParent || isTurnover) && selected.direction === 'to') &&
     !mapped?.relations.affiliation_person?.includes(selected.relation.id) &&
     !mapped?.relations.affiliation_business?.includes(selected.relation.id) &&
@@ -178,7 +168,7 @@ export const CrmRelatedRecords = ({
       </button>
     ) : null
   return (
-    <div className="grid gap-4">
+    <div className="grid w-full min-w-0 max-w-xl gap-4">
       <div className="flex flex-wrap gap-2">
         {schema.objectId === mapped?.objects.person ? (
           doorway('affiliation', 'person')
@@ -213,32 +203,26 @@ export const CrmRelatedRecords = ({
       <CrmMutationFeedback action={action} />
       {selected ? (
         <>
-          <Select
-            aria-label={t('profiles.relationship')}
-            value={`${selected.relation.id}:${selected.direction}`}
-            onChange={(event) => {
+          <CrmRelationshipSelect
+            choices={relations} selected={selected} current={record.displayName}
+            disabled={action.pending || action.result?.state === 'partial'}
+            onChange={(value) => {
               setTarget(null)
               setPicker(null)
+              if (action.result?.state === 'done') action.dismiss()
               setParams(
                 (previous) => {
                   const next = new URLSearchParams(previous)
-                  next.set('relationship', event.target.value)
+                  next.set('relationship', value)
                   return next
                 },
                 { replace: true },
               )
             }}
-          >
-            {relations.map((item) => (
-              <option
-                key={`${item.relation.id}:${item.direction}`}
-                value={`${item.relation.id}:${item.direction}`}
-              >
-                {item.relation.label} ·{' '}
-                {t(item.direction === 'from' ? 'profiles.outgoing' : 'profiles.incoming')}
-              </option>
-            ))}
-          </Select>
+          />
+          {selected.targetObjectId !== null && selected.objectLabel === null ? (
+            <Notice tone="warning">{t('profiles.missingRelationshipType')}</Notice>
+          ) : null}
           <QueryState
             errorLabel={t('fields.loadFailed')}
             loadingLabel={t('loading')}
@@ -251,6 +235,9 @@ export const CrmRelatedRecords = ({
                     <Row
                       key={entry.linkId}
                       title={entry.displayName}
+                      subtitle={selected.targetObjectId === null
+                        ? catalog.objects.find(object => object.id === entry.objectId)?.label
+                          ?? t('profiles.unknownRecordType') : undefined}
                       href={crmRecordPath({ ...scope, objectId: entry.objectId }, entry.recordId)}
                       trailing={
                         editable ? (
@@ -272,10 +259,13 @@ export const CrmRelatedRecords = ({
                   ))}
                 </RowList>
               ) : (
-                <EmptyState>{t('profiles.noRelatedRecords')}</EmptyState>
+                <EmptyState>{t('profiles.noMatchingRelationships')}</EmptyState>
               )
             }
           </QueryState>
+          {editable && list.items.length > 0 ? (
+            <p className="text-sm text-[color:var(--tx3)]">{t('profiles.unlinkHelp')}</p>
+          ) : null}
           <PaginationFooter
             canNext={list.canNext}
             canPrevious={list.canPrevious}
@@ -288,29 +278,25 @@ export const CrmRelatedRecords = ({
           />
           {editable ? (
             <CrmReferenceInput
+              key={selected.value}
               scope={scope}
               pickerId="relationship"
-              targets={
-                (
-                  selected.direction === 'from'
-                    ? selected.relation.toObjectId
-                    : selected.relation.fromObjectId
-                )
-                  ? [
-                      (selected.direction === 'from'
-                        ? selected.relation.toObjectId
-                        : selected.relation.fromObjectId)!,
-                    ]
-                  : catalog.objects.map((object) => object.id)
-              }
+              variant="relationship"
+              targets={selected.targetObjectId === null
+                ? catalog.objects.map((object) => object.id) : [selected.targetObjectId]}
+              chooseLabel={selected.targetObjectId === null ? t('profiles.chooseRecord')
+                : t('profiles.chooseRelatedRecord', { object: relationshipObjectLabel(selected, t) })}
               value={target}
               onChange={setTarget}
               disabled={action.pending || action.result?.state === 'partial'}
               open={picker === 'relationship'}
-              onOpen={setPicker}
+              onOpen={value => {
+                setPicker(value)
+                if (value && action.result?.state === 'done') action.dismiss()
+              }}
             />
           ) : null}
-          {(isParent || isTurnover) && existingParent?.success && chosen.success ? (
+          {(isParent || isTurnover) && existingParent?.success && chosen.success && picker !== 'relationship' ? (
             <Notice tone="warning">
               {t('profiles.replaceParentPreview', {
                 previous: existingParent.data.displayName ?? t('profiles.linkedRecord'),
@@ -318,7 +304,13 @@ export const CrmRelatedRecords = ({
               })}
             </Notice>
           ) : null}
-          {editable && chosen.success ? (
+          {editable && chosen.success && picker !== 'relationship' ? (
+            <p className="whitespace-normal break-words text-sm" role="status">
+              {t('profiles.linkPreview', relationshipDisplayPath(selected, record.displayName,
+                chosen.data.displayName ?? t('profiles.linkedRecord'), t))}
+            </p>
+          ) : null}
+          {editable && chosen.success && picker !== 'relationship' ? (
             <button
               className="admin-button admin-button-primary justify-self-start"
               disabled={action.pending || action.result?.state === 'partial'}
