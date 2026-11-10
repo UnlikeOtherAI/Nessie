@@ -10,9 +10,10 @@ export const createRecoveryFixture = () => {
       values: { title: 'A useful introduction', body: 'Casey leads partnerships.' }, redactedKeys: [] } }
   const calls = []
   let mode = 'normal'
+  let binding = 'fixture-native-team-binding'
   let challenge = null
   const schema = (kind, objectId) => ({ kind, objectId, provider: 'deepcrm', teamId: base.ids.team,
-    authorityId: 'fixture-authority', authorityBinding: 'fixture-native-team-binding', objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
+    authorityId: 'fixture-authority', authorityBinding: binding, objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
     authorityVersion: '1', schemaVersion: '1', canConfigure: true,
     fields: objectId === 'obj-note' ? ['title', 'body'].map(key => ({ ...base.fields.contacts[0], key, label: key }))
       : base.fields.contacts })
@@ -20,7 +21,7 @@ export const createRecoveryFixture = () => {
     records[id].deletedAt = operation === 'delete' ? '2026-11-09T10:00:00Z' : null
     records[id].version = String(Number(records[id].version) + 1)
   }
-  return { ...base, lifecycleRecords: records, calls, setMode: value => { mode = value },
+  return { ...base, lifecycleRecords: records, calls, setMode: value => { mode = value }, setBinding: value => { binding = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
       if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog'))
