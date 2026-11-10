@@ -164,8 +164,8 @@ Facts not restated there:
   each opening its account page (`/settings/accounts/ai-plan:<id>`) with Link
   it again — the same dialog, bound to that plan, so a different account is
   refused — Disconnect, the agents running on it and Check access; the
-  **Your subscriptions** group in the model picker on an agent's Settings tab
-  (`/admin/agents/:id?tab=settings`) and in New agent's Configure mode
+  **Your subscriptions** group in the model picker on an agent's About tab
+  (`/admin/agents/:id`) and in New agent's Configure mode
   (`/admin/agents/new?mode=configure`), which also carries the "Link a
   personal subscription…" doorway to that tab when none is linked, and the
   Designer's own conversation: its catalogue's "own linked plans" group, and

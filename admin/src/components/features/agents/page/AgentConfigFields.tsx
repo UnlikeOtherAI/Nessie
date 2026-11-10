@@ -130,10 +130,14 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
-export const AgentModelFields = ({ agentId, form, includeModel = true, modelFieldId, readOnly }: FieldsProps & {
+export const AgentModelFields = ({
+  agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
+}: FieldsProps & {
   agentId?: string
   /** False where the capability section already is the model field (`capabilityIsModelField`). */
   includeModel?: boolean
+  /** False where effort, working context and voice are drawn elsewhere, folded under More options. */
+  includeOptions?: boolean
   modelFieldId?: string
 }) => {
   const { t } = useTranslation('agentPage')
@@ -166,6 +170,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       teamAgent={!form.modelOnly && form.state.visibility === 'team'}
       tiers={form.modelTiers}
     /> : null}
+    {includeOptions ? <>
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField
         error={personalPlan && form.state.effort === 'none' ? t('config.personalEffortRequired') : undefined}
@@ -199,6 +204,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       onVoiceNameChange={form.edit.voiceName}
       voiceName={form.state.voiceName}
     />
+    </> : null}
   </div>
   )
 }
