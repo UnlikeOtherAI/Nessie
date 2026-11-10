@@ -1,18 +1,21 @@
-import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
+import {
+  LEARNING_MAINTENANCE_SUBJECT, LearningTokenTypes, learningSecretKey, verifyLearningToken, type LearningTokenType,
+} from '@remember-ninja/learning'
 import {
   createRememberClient, rememberCanonicalJson, rememberRequestHash, type RememberConnection,
 } from '@nessie/memory'
-import type { UoaDelegatedIdentityService } from '@nessie/runtime'
 import { RememberCohortSchema, type RememberCohort, type RememberState } from '@nessie/schemas'
 
 import { createLearnedMemoryService } from '../../src/run/learned-memory.js'
 
 /**
  * A stand-in for remember.ninja's `/v1/learning/*` for the worker's learned
- * recall and admission: it checks every human request's signed binding names
- * the exact body and carries the one operation's delegation, keeps what is
- * admitted (only behind a fence), and answers the card and discover by the
+ * recall and admission: it verifies every request with the secret the two
+ * services share, checks a human request's signed binding names the exact
+ * body and operation, keeps what is admitted (only behind a fence), and
+ * answers the card and discover by the
  * places it is sent — unless told to leak, the misbehaving service Nessie must
  * still hold to the room's gate and its team boundary.
  */
@@ -38,31 +41,23 @@ export type StandInRequest = {
 
 const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex')
 
-const keys = generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  privateKeyEncoding: { format: 'pem', type: 'pkcs8' },
-  publicKeyEncoding: { format: 'pem', type: 'spki' },
-})
-
 export const standInConnection: RememberConnection = {
-  maintenanceSubject: 'nessie-memory-maintenance',
+  key: learningSecretKey('the-secret-nessie-and-the-memory-service-share'),
   nessieIssuer: 'https://api.nessie.test',
   origin: 'https://remember.test',
-  signing: {
-    authBaseUrl: 'https://auth.test',
-    clientSecret: 'client-secret',
-    configUrl: 'https://api.nessie.test/config',
-    kid: 'nessie-test',
-    privateKeyPem: keys.privateKey,
-    sourceDomain: 'nessie.test',
-  },
 }
 
-/** The person's delegation for exactly the one operation, as UOA would exchange it. */
-const delegation = {
-  requestHeaders: async (_attribution: unknown, options: { delegationScope: string }) =>
-    ({ 'X-UOA-Delegation': `uoa.${options.delegationScope}` }),
-} as unknown as UoaDelegatedIdentityService
+/** What the service accepts of Nessie's: the shared secret, the one purpose, this issuer and audience. */
+const verified = (token: string | null, type: LearningTokenType): Record<string, unknown> | null => {
+  try {
+    return verifyLearningToken(standInConnection.key, token, {
+      audience: standInConnection.origin, issuer: standInConnection.nessieIssuer, maxLifetimeSeconds: 300, type,
+    })
+  } catch {
+    // An unsigned, forged or mistyped token grants nothing.
+    return null
+  }
+}
 
 const envelope = (status: number, payload: unknown): Response => new Response(JSON.stringify(payload), {
   headers: { 'content-type': 'application/json' }, status,
@@ -72,8 +67,12 @@ export const createRememberStandIn = (options: {
   budgetMs?: number
   /** Milliseconds every answer takes: a slow service. */
   delayMs?: number
-  /** True while admissions should fail as an outage. */
-  failAdmit?: () => boolean
+  /**
+   * How admissions fail, while they should: `true` as an outage,
+   * `'not_paired'` as a service that does not hold this Nessie's secret, and
+   * `'refused'` as a refusal of the memory itself.
+   */
+  failAdmit?: () => boolean | 'not_paired' | 'refused'
   leak?: boolean
 } = {}) => {
   const memories: StandInMemory[] = []
@@ -90,41 +89,27 @@ export const createRememberStandIn = (options: {
     const body = JSON.parse(String(init.body)) as Record<string, unknown>
     const headers = new Headers(init.headers)
     if (endpoint === 'fence') {
-      const [header, payload, signature] = (headers.get('x-nessie-memory-maintenance') ?? '').split('.')
-      let claims: Record<string, unknown> | null = null
-      try {
-        if (header && payload && signature
-          && verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), keys.publicKey,
-            Buffer.from(signature, 'base64url'))) {
-          claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>
-        }
-      } catch { /* A malformed or unsigned request grants no fence. */ }
+      const claims = verified(headers.get('x-nessie-memory-maintenance'), LearningTokenTypes.maintenance)
       const parsedCohort = RememberCohortSchema.safeParse(body.cohort)
       if (!parsedCohort.success) {
         return envelope(403, { error: { code: 'learning_maintenance_denied' }, status: 'forbidden' })
       }
       const cohort = parsedCohort.data
-      const seconds = Math.floor(Date.now() / 1000)
       if (!claims || !cohort?.teamId || claims.teamId !== cohort.teamId
         || claims.organizationId !== cohort.organizationId || claims.endpoint !== endpoint
         || claims.bodyHash !== rememberRequestHash({ body, endpoint })
-        || claims.sub !== standInConnection.maintenanceSubject || claims.scope !== 'memory.maintain'
-        || claims.iss !== standInConnection.nessieIssuer || claims.aud !== standInConnection.origin
-        || claims.eventId !== `${body.reviewId}:${body.epoch}:fence` || typeof claims.jti !== 'string'
-        || typeof claims.iat !== 'number' || typeof claims.exp !== 'number'
-        || claims.iat > seconds || claims.exp <= seconds || claims.exp - claims.iat > 300) {
+        || claims.sub !== LEARNING_MAINTENANCE_SUBJECT || claims.scope !== 'memory.maintain'
+        || claims.eventId !== `${body.reviewId}:${body.epoch}:fence`) {
         return envelope(403, { error: { code: 'learning_maintenance_denied' }, status: 'forbidden' })
       }
       requests.push({ binding: null, body, endpoint, maintenance: claims })
       fences.add(fenceKey(body))
       return envelope(200, { data: { acknowledged: true }, status: 'success' })
     }
-    const token = headers.get('x-nessie-memory-context') ?? ''
-    const binding = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8') || '{}')
-      .binding as Record<string, unknown> | undefined
+    const binding = verified(headers.get('x-nessie-memory-context'), LearningTokenTypes.context)
+      ?.binding as Record<string, unknown> | undefined
     const operation = ['admit', 'forget', 'use', 'activate', 'suspend', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
-    if (!binding || binding.bodyHash !== rememberRequestHash({ body, endpoint }) || binding.operation !== operation
-      || headers.get('x-uoa-delegation') !== `uoa.${operation}`) {
+    if (!binding || binding.bodyHash !== rememberRequestHash({ body, endpoint }) || binding.operation !== operation) {
       return envelope(403, { error: { code: 'learning_authority_denied' }, status: 'forbidden' })
     }
     requests.push({ binding, body, endpoint })
@@ -173,7 +158,10 @@ export const createRememberStandIn = (options: {
         })
       }
       case 'admit': {
-        if (options.failAdmit?.()) return envelope(503, { error: { code: 'unavailable' }, status: 'error' })
+        const failure = options.failAdmit?.()
+        if (failure === 'not_paired') return envelope(403, { error: { code: 'learning_authority_denied' }, status: 'forbidden' })
+        if (failure === 'refused') return envelope(403, { error: { code: 'revision_not_authorized' }, status: 'forbidden' })
+        if (failure) return envelope(503, { error: { code: 'unavailable' }, status: 'error' })
         if (!fences.has(fenceKey(body))) {
           return envelope(409, { error: { code: 'admission_fence_lost' }, status: 'rejected' })
         }
@@ -224,7 +212,7 @@ export const createRememberStandIn = (options: {
   }
 
   const service = createLearnedMemoryService(
-    createRememberClient({ connection: standInConnection, delegation, fetch }),
+    createRememberClient({ connection: standInConnection, fetch }),
     options.budgetMs ?? 5_000,
   )
   return {

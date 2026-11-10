@@ -106,7 +106,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
       })
     : undefined
   // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
-  const learnedMemory = loadLearnedMemoryService(prisma, { assuranceResolver: deps.uoaAssuranceResolver })
+  const learnedMemory = loadLearnedMemoryService()
   subscribe('memory.outcome.report', async job => deliverMemoryOutcome({ prisma, learnedMemory }, job.payload),
     { signal: abortSignal })
 subscribe(
