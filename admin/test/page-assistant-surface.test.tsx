@@ -27,7 +27,9 @@ test('the specialist is a distinct primary choice after Help and Assistant', () 
 test('moving a specialist into the rail preserves its page providers and state while hidden', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>')
   const globals = globalThis as unknown as Record<string, unknown>
-  const previous = { document: globals.document, window: globals.window, actEnvironment: globals.IS_REACT_ACT_ENVIRONMENT }
+  const previous = {
+    document: globals.document, window: globals.window, actEnvironment: globals.IS_REACT_ACT_ENVIRONMENT,
+  }
   globals.window = dom.window
   globals.document = dom.window.document
   globals.IS_REACT_ACT_ENVIRONMENT = true

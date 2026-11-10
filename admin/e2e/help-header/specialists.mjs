@@ -31,6 +31,10 @@ try {
     const rail = page.locator('[data-testid="help-rail"]:visible:not([hidden] *):not([inert] *)')
     const shot = async name => {
       await page.waitForTimeout(400)
+      if (!before && name !== 'failure') {
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+          `${name} fits the ${width}px viewport`)
+      }
       await page.screenshot({ path: resolve(output, `${phase}-${name}-${width}.png`) })
     }
     const agent = query => `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&assistantFixture=1&${query}`

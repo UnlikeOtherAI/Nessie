@@ -32,7 +32,9 @@ export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) 
     messages: [], screenshot: null, busy: false, error: null, send: async () => undefined,
     stop: () => undefined, saveProcedure: async () => undefined, saving: false, saved: null }}>
     <SiteAgentDrawerContext.Provider value={drawer}>
-      <SiteAgentGlobalRail>{children}</SiteAgentGlobalRail>
+      <SiteAgentGlobalRail>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      </SiteAgentGlobalRail>
     </SiteAgentDrawerContext.Provider>
   </SiteAgentContext.Provider>
 }
