@@ -67,7 +67,7 @@ export function FinalCta() {
 }
 
 export function Footer() {
-  const get = useNamespaces(['common'])
+  const get = useNamespaces(['common', 'pageMeta'])
   const copy = get('common').footer
   // The documentation column is the docs sidebar's list, so a new docs page
   // reaches the footer the moment it is registered.
