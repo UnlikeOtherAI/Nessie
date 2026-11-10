@@ -13,8 +13,10 @@
     "title": "Start a conversation",
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
-      "Pick an earlier conversation, or press <strong>New conversation</strong>. Each conversation keeps its own context, so a new subject is best started fresh.",
-      "Write what you need, as you would to a colleague, and attach files if they help. On the agent’s opening page, <strong>Try asking</strong> offers a question to start with; press it to send it. Once you have talked to the agent, it offers three questions drawn from your recent conversations with it instead.",
+      "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen.",
+      "Send it. That starts a new conversation with your message as its first, and opens it. Each conversation keeps its own context, so a new subject is best started this way.",
+      "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
+      "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
       "The agent answers in the conversation. Its status shows in the list beside each conversation."
     ]
   },
@@ -103,6 +105,8 @@
     "items": [
       "Your conversation with your Personal Assistant, or with a built-in agent, is private to you, and there the agent works with your permissions.",
       "Agents answer at the length a colleague would. Ask for more detail and they give it.",
+      "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
+      "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",
       "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
       "To set up an agent, its tools and its model, see <agents>agents</agents>."
     ]
