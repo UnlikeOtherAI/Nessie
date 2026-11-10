@@ -183,13 +183,12 @@ OCR or indexing recovery merely by asking for section access.
 
 Literal `search` scans every prepared section, including phrases crossing a
 section boundary within the same page, and reports whether preparation
-is complete. Research uses the exact requested question with the cheapest eligible helper
-from the signed live Ledger catalogue, ranked by its published USD token rates
-(three input units to one output unit). Organisation/team exclusions and hosting
-regions apply. Unknown prices are never treated as zero.
-`NESSIE_DOCUMENT_RESEARCH_MODEL` and optional `NESSIE_DOCUMENT_RESEARCH_PROVIDER`
-can pin an eligible, priced pair. Discovery happens on the first research call
-and the choice is pinned for that physical run on the existing utility inference path. It reads three
+is complete. Research uses the exact requested question with the run's utility
+model: on the organisation's models the Low tier of the run's team, resolved
+through the installation's plan under the team's residency once per physical
+run, at that tier's effort; on a person's own model, the run's own model. A
+narrow, smaller model reads bounded excerpts well, and the reduce step only
+combines saved notes. It runs on the existing utility inference path. It reads three
 sections per step, saves findings and actual model/provider/run receipts, then
 combines at most six saved notes per step. Intermediate replies carry progress;
 the main agent receives the combined result when complete, avoiding repeated

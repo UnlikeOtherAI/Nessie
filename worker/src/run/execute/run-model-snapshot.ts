@@ -28,6 +28,8 @@ export const admitRunModelSnapshot = (
       : subscription?.fundingPin.provider ?? cloudRoute!.provider,
     model: local?.binding.modelName ?? subscription?.fundingPin.model ?? cloudRoute!.model,
     lane: local ? 'local' : subscription ? 'subscription' : 'cloud',
+    // What the organisation lane's tier resolved to (`admitRunOrganisationModel`).
+    ...(!local && !subscription && context.organisationModel ? { organisationModel: context.organisationModel } : {}),
     contextStrategy: (context.run as { contextStrategy?: WorkerModelSnapshot['contextStrategy'] }).contextStrategy ?? 'standard',
     contextPolicyRevision: (context.run as { contextPolicyRevision?: string | null }).contextPolicyRevision ?? null,
     ...(subscription ? {

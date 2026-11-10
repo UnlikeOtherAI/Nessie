@@ -21,7 +21,7 @@ export const createOutreachTranslator = (deps: {
 }) => async (actor: AuthorizedActionContext, teamId: string): Promise<OutreachTranslatePort | undefined> => {
   let policy: Awaited<ReturnType<typeof sendableTranslationPolicy>>
   try {
-    policy = await sendableTranslationPolicy(deps.prisma, teamId)
+    policy = await sendableTranslationPolicy(deps.prisma, teamId, deps.config)
   } catch (error) {
     if (error instanceof CommsTranslationError && error.code === 'TRANSLATION_DISABLED') return undefined
     throw error
@@ -29,7 +29,7 @@ export const createOutreachTranslator = (deps: {
   const attribution = attributionFromActorContext(actor, { systemComponent: 'clients-translation' })
   return async ({ sourceText, targetLanguage }) => {
     const translated = await translateCommsText({
-      attribution, config: deps.config, ledgerIdentity: deps.ledgerIdentity, logger: deps.logger,
+      attribution, config: deps.config, effort: policy.effort, ledgerIdentity: deps.ledgerIdentity, logger: deps.logger,
       model: policy.model, prisma: deps.prisma, provider: policy.provider, sourceText, targetLanguage, teamId,
     })
     return { translatedText: translated.translatedText }
