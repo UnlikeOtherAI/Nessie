@@ -363,6 +363,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    if (trigger.type === 'webhook' && trigger.config.sentry) {
+      sendApiError(reply, 400, 'SENTRY_WEBHOOK_NOT_FIREABLE', 'Send a test webhook from the Sentry internal integration.')
+      return reply
+    }
     const body = parseInput(FireAgentTriggerBodySchema, request.body, reply)
     if (!body) {
       return reply

@@ -1,4 +1,5 @@
 import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
+import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -71,6 +72,7 @@ export const PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL =
   'the Personal Assistant\'s triggers act for its person; an internal event wakes an ordinary agent as itself'
 
 type CreateAgentTriggerInput = {
+  webhookSigningSecret?: string
   config?: Record<string, unknown>
   description?: string
   enabled?: boolean
@@ -91,7 +93,7 @@ type CreateAgentTriggerInput = {
  * authorship only and grants nothing: no fire path reads it as the identity a
  * run acts as (docs/standards/ticket-work.md). The identity a fire acts as is
  * `launchOrigin`, stamped as `createdByUserId` with it: on a schedule, and on
- * every type of Personal Assistant trigger, which is its author's own.
+ * every type of Personal Assistant trigger, and on Sentry webhook triage.
  *
  * A `ticket_changed` or `document_changed` config is resolved and checked
  * field by field (`resolveTicketChangedTrigger`, `resolveDocumentChangedTrigger`),
@@ -143,6 +145,7 @@ export const createAgentTrigger = async (
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
   const carriesLaunchOrigin = isScheduled || isPersonalAssistant
+    || input.type === 'webhook' && Object.hasOwn(clientConfig, 'sentry')
   const parsedLaunchOrigin = carriesLaunchOrigin
     ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)
     : null
@@ -168,6 +171,10 @@ export const createAgentTrigger = async (
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
     : { ...clientConfig, ...authorship, ...launchIdentity }
+
+  if (input.type === 'webhook') await validateSentryWebhookSettings(prisma, {
+    config: normalizedConfig, actorContext: trusted.actorContext, signingSecret: input.webhookSigningSecret,
+  })
 
   const normalizedNextRunAt = normalizeNextRunAt({
     config: normalizedConfig,
@@ -258,6 +265,7 @@ export const createAgentTrigger = async (
         name: input.name,
         description: input.description,
         config: normalizedConfig as Prisma.InputJsonValue,
+        signingSecret: input.webhookSigningSecret,
         nextRunAt: normalizedNextRunAt ?? undefined,
         targetChannelId: target.channelId,
         targetThreadId: target.threadId,
