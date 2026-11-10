@@ -59,7 +59,7 @@ try {
     await page.goto(`${person}?section=timeline`)
     await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
     await take('timeline')
-    if (before) await page.goto(`${adminUrl}/comms/objects/deepcrm/${fixture.ids.team}/obj-note/note-1`)
+    if (before) await page.goto(`${adminUrl}/comms/records/deepcrm/${fixture.ids.team}/obj-note/note-1`)
     else {
       await page.getByRole('link', { name: 'Open record', exact: true }).click()
     }
