@@ -966,3 +966,13 @@ for public executor, shared console and API owner-recovery verification.
 
 See [embedded Browser verification](focused-gates/embedded-browser.md)
 for native sessions, API gates, browser journeys and iOS cache probes.
+
+### Dashboard source links
+
+Use the focused schema/admin `test:dashboard-links` Turbo task and the local
+headless `@nessie/admin test:e2e:dashboard-links` journey when changing table
+source navigation. See [dashboard link verification](dashboard-designer-e2e.md#table-source-links).
+
+Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
+`test:model-discovery` through Turbo, including DeepSeek history replay when
+the final request offers no further tools.

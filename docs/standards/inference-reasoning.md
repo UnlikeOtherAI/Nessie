@@ -274,10 +274,12 @@ and the saved side effects still require the separately authorized live replay.
   `reasoning_content` for those rows: DeepSeek rejects a thinking-mode request
   with tools when an earlier assistant turn has no such content. The source
   adapter marks these rows as historical context. Only for DeepSeek thinking
-  requests with tools, the transport quotes their complete text as user-role
+  requests with offered tools or replayed tool calls, the transport quotes their complete text as user-role
   context with an explicit context-only label. Typed application notices use
   their own label; older rows without provenance use the generic assistant
   label. No other dialect or non-thinking request changes representation.
+  This also applies during finalization when new tools are disabled but earlier
+  tool calls remain in the transcript.
   Current-run and crash-checkpoint assistant tool rounds keep their original
   assistant role, exact reasoning and tool-call/result pairing. Earlier visible
   assistant content remains available as context, but is not replayed as a

@@ -8,7 +8,9 @@ The run loads `Channel.dashboardId` from the database. This supplies the exact
 dashboard context to interactive turns and to scheduled updates alike.
 
 `dashboard_read` returns the revision, layout, presentation, widget IDs, complete
-definitions and lock state alongside bounded data samples. `dashboard_delta_apply`
+definitions and lock state alongside bounded data samples. Table column bindings
+can name a declared string destination column with `linkTo`, so issue labels
+open their HTTP(S) source records through the shared table renderer. `dashboard_delta_apply`
 applies a coherent edit against that revision through the ordinary dashboard
 service. Runtime-owned mutation IDs make a retried tool call idempotent. Successful
 changes publish `dashboard.updated`; a replay publishes nothing twice. A stale
