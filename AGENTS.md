@@ -133,7 +133,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md).
+Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
 ## Ports
 

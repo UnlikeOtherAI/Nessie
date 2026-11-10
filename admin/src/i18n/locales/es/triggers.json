@@ -273,7 +273,16 @@
     "commentChannelNone": "No hay conectada ninguna página de Facebook ni cuenta de Instagram a la que puedas asignar un agente. Conecta una en Clientes › Canales.",
     "commentChannelHelp": "El agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien vea una publicación verá sus respuestas.",
     "commentModeSuggestHelp": "Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
-    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal."
+    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal.",
+    "issueProject": "Proyecto",
+    "issueProjectPlaceholder": "Elige un proyecto",
+    "issueSource": "Fuente de GitHub",
+    "issueSourcePlaceholder": "Elige un repositorio conectado",
+    "issueArrivalHelp": "Las etiquetas, los comentarios y el cierre se guardan también en GitHub. La prioridad solo se guarda en Nessie.",
+    "issueSourceNone": "Conecta un repositorio de GitHub en Ajustes del tablero → Fuentes conectadas de este proyecto, con lectura y escritura.",
+    "issueOpenBoard": "Abrir el tablero del proyecto en una pestaña nueva",
+    "issueInstructionsHelp": "El agente lee estas instrucciones cada vez que llega una incidencia nueva.",
+    "issueInstructionsExample": "Por ejemplo: Etiquetar errores y solicitudes de funciones, establecer la prioridad y cerrar duplicados claros con un enlace. Dejar abiertos los duplicados dudosos."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -945,6 +954,17 @@
         "description": "Activa al agente con lo que hicieron los destinatarios de un boletín del que hace seguimiento desde la última vez: quién hizo clic en qué enlace, quién lo abrió, quién se dio de baja y por qué. Cada campaña tiene su propio hilo.",
         "subject": "campaña",
         "listensTo": "Los boletines de los que este agente hace seguimiento, elegidos en Clientes › Boletín"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nueva incidencia de GitHub",
+        "description": "Activa al agente para etiquetar las nuevas incidencias, asignarles prioridad y comprobar duplicados. Las incidencias existentes se omiten.",
+        "subject": "incidencia",
+        "skip": {
+          "backlog": "La incidencia es anterior a esta regla; las importaciones antiguas se omiten.",
+          "issue_unavailable": "La incidencia ya no está abierta en este tablero."
+        }
       }
     }
   },

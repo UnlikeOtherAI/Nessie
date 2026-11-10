@@ -1,6 +1,6 @@
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { AgentTaskActor } from '@nessie/team-admin'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { BOARD_ISSUE_ARRIVED_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -36,7 +36,8 @@ export type AgentTicketMember = {
 export type TicketMember = ActingMember | AgentTicketMember
 
 export const resolveTicketMember = async (context: BuiltinToolRuntimeContext): Promise<TicketMember> =>
-  isTicketWorkRun(context.actorContext)
+  (isTicketWorkRun(context.actorContext)
+    || context.actorContext.actionContext.purpose === BOARD_ISSUE_ARRIVED_PURPOSE)
     ? {
         userId: null,
         agentId: context.agentId,
