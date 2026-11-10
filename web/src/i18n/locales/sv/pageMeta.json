@@ -14,7 +14,7 @@
     "employees": { "navLabel": "Digitala medarbetare", "title": "Digitala medarbetare, i din egen programvara", "summary": "Ett kodfragment placerar en Nessie-agent i webbappen eller adminpanelen som ditt team redan använder." },
     "browsers": { "navLabel": "Agenter med webbläsare", "title": "Agenter som använder en webbläsare som alla andra", "summary": "Logga in på ett konto en gång, så kan agenter arbeta på alla webbplatser som företaget använder, med eller utan integration." },
     "docs": { "navLabel": "Översikt", "title": "Nessie-dokumentation", "summary": "Så arbetar du med Nessie och dess agenter, konfigurerar tjänsten och ansluter den till verktygen du redan använder." },
-    "installation": { "navLabel": "Installation", "title": "Installera Nessie", "summary": "Kör Nessie på den infrastruktur du väljer, från en enskild dator till ett hanterat moln." },
+    "installation": { "navLabel": "Företagshotell", "title": "Drift av Nessie för företagskunder", "summary": "Driftsätt Nessie-plattformen på organisationens infrastruktur för företagsanvändning. Om du vill ansluta en privat dator eller teamets dator installerar du Nessie Computer i stället." },
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP-API:t bakom alla Nessie-klienter och hur du autentiserar dig mot det." },
     "connect": { "navLabel": "Anslut ChatGPT och Claude", "title": "Anslut ChatGPT, Claude och andra AI-appar", "summary": "Lägg till Nessie i ChatGPT, Claude, Claude Code eller valfri MCP-klient och välj vad den får göra som du." },
     "mcp": { "navLabel": "MCP", "title": "MCP och anslutna verktyg", "summary": "Anslut Nessie till MCP-servrar och koppla en extern agent så att den kan arbeta i Nessie som du." },
