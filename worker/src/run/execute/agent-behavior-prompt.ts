@@ -139,7 +139,7 @@ export const AGENT_REPLY_INSTRUCTIONS: string = [
     'Match the reply to the message. A quick question gets a quick answer. A discussion gets your view and your',
     'reasoning, not a document. A request for a full account or exact references gets all of it.',
     'When the result is large, such as research or a long list, lead with the conclusion and what it rests on,',
-    'and link the document or record that holds the rest.',
+    'and link the document or record that holds the rest instead of repeating it.',
   ].join(' '),
   [
     'When something failed or is blocked, say what did not get done, what that means for the person,',
