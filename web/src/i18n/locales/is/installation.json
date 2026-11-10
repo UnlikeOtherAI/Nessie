@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Það sem þarf áður en hafist er handa",
+    "intro": "Þessi leiðarvísir er fyrir fyrirtækjaviðskiptavini sem hýsa Nessie-vettvanginn á innviðum síns eigin fyrirtækis. Til að láta umboðsaðila vinna á þinni eigin tölvu skaltu þess í stað <computers>setja upp Nessie Computer</computers> og tengja það við teymið þitt. Fyrirtækjahýsing krefst eftirfarandi þjónustu.",
+    "items": [
+      "<strong>PostgreSQL með <code>pgvector</code>.</strong> Þetta er nauðsynlegt og ekki hægt að skipta því út — yfirfærslurnar keyra <code>CREATE EXTENSION vector</code> og búa til <code>vector(1024)</code> dálka. Í framleiðsluumhverfi er <code>pgvector/pgvector:pg17</code> notað.",
+      "<strong>Node 22 og pnpm.</strong> Allar Docker-skrár í <code>infrastructure/docker/</code> byggja á <code>node:22-slim</code>, og pakkastjórinn er festur í rótarskrá <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>OpenAI-samhæfður endapunktur fyrir líkön og aðgangslykill að honum.</strong> Bæði umboðsaðilar og innfellingar fara í gegnum hann. Sjá „Uppsetning ályktana“ hér að neðan.",
+      "<strong>S3-samhæfð hlutageymsla</strong> fyrir allar uppsetningar nema staðbundið þróunarumhverfi. Upphleðslu á staðbundinn disk er hafnað utan <code>local</code>-ham, og þá bregst gangsetningin í stað þess að ræsa með skerta virkni — sjá „Ein tölva eða stýrt ský“ ."
+    ],
+    "tooling": "Docker og öfugt milliþjónn þarf fyrir gámaaðferðina sem lýst er síðar, og lén ásamt TLS fyrir allt sem á að nást af internetinu.",
+    "sizingGap": "Í geymslunni eru engar upplýsingar um vélbúnaðarþörf — lágmarksörgjörva, minni og disk fyrir tiltekinn fjölda fólks — svo þessi síða tilgreinir hana heldur ekki."
+  },
+  "components": {
+    "heading": "Einingarnar og hvernig þær tengjast",
+    "columns": {
+      "component": "Eining",
+      "whatItIs": "Hvað hún er",
+      "ingress": "Innkomandi tengingar"
+    },
+    "yes": "Já",
+    "no": "Nei",
+    "objectStorageName": "Hlutageymsla",
+    "rows": {
+      "admin": "Viðmót vörunnar — kyrrstætt safn smíðað með Vite og birt með nginx.",
+      "api": "Fastify HTTP/WebSocket API. Allir biðlarar tala við þetta API og ekkert annað.",
+      "gateway": "Valfrjáls miðlari fyrir APNs og FCM tilkynningar. Slökkt nema þú kveikir sérstaklega á honum.",
+      "objectStorage": "Viðhengi, notendamyndir og þekkingargrunnsskrár. S3-samhæft; MinIO í framleiðslu.",
+      "postgres": "Gagnagrunnurinn, verkröðin og rauntímaboðrásin — allt þrennt.",
+      "web": "Opinbera vefsvæðið. Kyrrstætt, valfrjálst og óháð því að varan sé keyrð.",
+      "worker": "Samræming umboðsaðila og bakgrunnskeyrslur. Sækir verk úr verkröðinni; opnar ekkert gáttarnúmer."
+    },
+    "oneImage": "API-ið og vinnsluferlið eru í <strong>einni mynd</strong>. Pakkarnir tveir eru nátengdir, svo <code>Dockerfile.app</code> smíðar allt teymið í einu og gámur vinnsluferlisins breytir skipuninni í <code>node worker/dist/index.js</code>. Í <code>local</code>-ham er enginn sérstakur gámur fyrir vinnsluferlið: API-ið keyrir það innbyggt í eigin ferli.",
+    "noRedis": "<strong>Redis er ekki notað.</strong> Verkröðin og rauntímasamskiptin byggja bæði á Postgres; það er meðvituð ákvörðun, ekki yfirsjón. Google Cloud-tréð fjarlægir Pub/Sub- og Redis-einingarnar af sömu ástæðu.",
+    "ports": {
+      "heading": "Gáttarnúmer",
+      "local": "Í staðbundinni þróun notar API-ið sjálfgefið <code>5454</code> og stjórnborðið <code>5455</code>. Hver afritun geymslunnar getur fengið sín eigin númer með því að stilla <code>NESSIE_API_PORT</code> og <code>NESSIE_ADMIN_PORT</code> í umhverfinu eða í <code>.env</code>-skrá geymslunnar. Öll verkfæri geymslunnar, þar á meðal vafraprófin, lesa sömu tvö gildi. Veldu númerin áður en þú ræsir þjónusturnar og haltu þeim: ef keyrandi þjónusta er færð á annað gáttarnúmer talar stjórnborðið við rangt API.",
+      "production": "Framleiðsluumhverfið er undantekning frá þeirri reglu og hún breytir því ekki. API-gámurinn hlustar innanhúss á <code>5554</code> (fest með <code>NESSIE_API_PORT</code>) og tilkynningamiðlarinn á <code>5556</code>; báðir eru fyrir aftan öfugan milliþjón."
+    }
+  },
+  "development": {
+    "heading": "Keyrsla á einni tölvu fyrir þróun",
+    "intro": "Með geymslunni fylgir Compose-skrá sem inniheldur aðeins gagnagrunninn, sem er allt sem þarf fyrir staðbundna þróun.",
+    "afterInstall": "Gámurinn opnar Postgres á <code>55432</code>; notandinn, lykilorðið og gagnagrunnurinn heita öll <code>nessie</code>. Settu tengistrenginn í <code>.env</code> í rót geymslunnar — þróunarskrift API-sins les hann — keyrðu síðan yfirfærslurnar og smíðaðu vinnsluferlið einu sinni. Í staðbundnum ham hleður API-ið því úr smíðaðri <code>dist</code>-möppu:",
+    "afterEnv": "<code>pnpm dev</code> keyrir API-ið og stjórnborðið samhliða með heitri endurhleðslu á 5454 og 5455. Athugaðu hvort API-ið svari <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres og krafa um pgvector",
+    "extensions": "Yfirfærslurnar búa sjálfar til þrjár viðbætur — <code>vector</code>, <code>pg_trgm</code> og <code>pgcrypto</code> — svo hlutverkið sem keyrir þær verður að mega búa til viðbætur. Í stýrðum Postgres skaltu kanna þetta fyrst.",
+    "vectorWidth": "Breidd vigursins er hluti af gagnagrunnsskemanu, ekki stilling. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> og <code>knowledge_page_chunks.embedding</code> eru <code>vector(N)</code> dálkar, og <code>N</code> er skilgreint á einum stað sem <code>EMBEDDING_DIMENSIONS</code> í <code>packages/schemas/src/embedding.ts</code> — nú 1024, innbyggð breidd innfellingarlíkansins sem framleiðsla notar. Hver innfellingarbeiðni sendir þessa breidd, svo þjónusta sem svarar með annarri breidd bregst skýrt í stað þess að skrifa vigra sem gagnagrunnurinn hafnar. Til að skipta yfir í innfellingarlíkan með aðra breidd þarf að breyta fastanum, skrifa yfirfærslu sem endurgerir týpur dálkanna þriggja og reikna innfellingarnar aftur. Ekki er hægt að umbreyta vigrum með ólíka breidd, svo yfirfærslan setur þá í null í stað þess að stytta þá.",
+    "sharedNetwork": "Ef Nessie keyrir með öðrum forritum á sameiginlegu Docker-neti skaltu gefa gagnagrunnsgámi þess sérstakt heiti. Compose-þjónusta verkefnisins heitir <code>nessie-postgres</code>, aldrei <code>postgres</code>, því heiti þjónustunnar verður DNS-auðkenni á sameiginlega netinu. Heitaárekstur lætur fyrirspurnir á <code>postgres:5432</code> skiptast á milli tveggja gagnagrunna."
+  },
+  "configuration": {
+    "heading": "Stillingar",
+    "layers": "Keyrslustillingar eru í lögum: <code>nessie.config.json</code>-skrá er tengd skrifvarin við API-ið og vinnsluferlið, og umhverfisbreytur ganga framar henni. Vörpunin milli þessara tveggja leiða er skilgreind í <code>ConfigEnvMap</code> í <code>packages/config</code>, sem er viðmiðunarlistinn.",
+    "mode": "<code>NESSIE_MODE</code> velur uppsetningargerð: <code>local</code> (sjálfgefið og ætlað þróun), <code>hosted</code> eða <code>selfHosted</code>, sem sjálfhýst uppsetning notar. Sá hamur slekkur á þróunarinngangi og krefst CORS-leyfislista.",
+    "tableIntro": "Án þessara stillinga ræsist <code>selfHosted</code>-uppsetning ekki eða virkar ekki:",
+    "columns": {
+      "variable": "Breytuheiti",
+      "why": "Ástæða"
+    },
+    "rows": {
+      "authSecret": "32 bæti á sextándakerfisformi (<code>openssl rand -hex 32</code>). Undirritar setur og frumstillingarlykla. Gangsetning bregst án þessa gildis utan <code>local</code>-ham, og það verður að vera eins á öllum eintökum og milli uppsetninga; annars falla allar setur út við hverja útgáfu.",
+      "cors": "Uppruni stjórnborðsins. Stjórnborðið og API-ið hafa ólíkan uppruna og API-ið verður að leyfa upprunann sem þjónar því.",
+      "database": "Tengistrengur Postgres.",
+      "keyRing": "JSON-lyklahringur og heiti sem velur virku rótina; nauðsynlegt utan <code>local</code>-ham. Þetta er <em>aðskilin</em> rót frá undirritunarlyklinum — hringurinn dulkóðar öll varanleg leyndarmál sem Nessie geymir. Ekki nota sama gildi fyrir hvort tveggja.",
+      "model": "Hvert ályktanir fara. Sjá hér að neðan.",
+      "publicUrls": "Notað til að búa til OAuth-tilvísunarslóðir utan HTTP-beiðni. API-ið bregst við beiðni ef fyrsta slóðin vantar.",
+      "storage": "Verður að vera <code>s3</code>. <code>filesystem</code> er sjálfgefið og er hafnað í <code>hosted</code>- og <code>selfHosted</code>-ham. Uppsetning sem skilur þetta eftir óstilt ræsist því ekki heldur en að skrifa upphleðslur á disk sem aðrir gámar ná ekki til."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> sýnir nákvæma uppbyggingu allra stillinganna og valfrjálsa hluta — hlutageymslu, leynihólf, SSO og tengdan tölvupóst — sem eru athugasemdamerktir. Heildarlisti allra stillinga, einnig valfrjálsra, er í <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Uppsetning með Docker Compose",
+    "intro": "Afritaðu <code>.env.prod.example</code> í <code>.env</code> við hliðina á <code>docker-compose.prod.yml</code> og fylltu út stillingarnar. Ræstu síðan gagnagrunninn, smíðaðu, keyrðu yfirfærslur og ræstu þjónusturnar. Röðin skiptir máli: yfirfærslur og grunnfærslur keyra á gagnagrunni sem er þegar ræstur, áður en nokkur þjónusta tekur við beiðnum.",
+    "lint": "Docker-skrár framleiðsluumhverfis keyra lint-athugun hvers pakka áður en hann er smíðaður, svo lint-villa stöðvar smíðina.",
+    "reconcile": {
+      "heading": "Samræmingarskrefið er nauðsynlegt",
+      "body": "<code>reconcile</code> býr til sjálfgefnar reglur fyrir hverja stofnun og fyllir inn heimildir fyrir vernduð MCP-verkfæri og Personal Assistant-verkfæri. API-ið gerði þetta áður við ræsingu á hverju eintaki; nú tengist það, hlustar og gerir ekkert annað. <strong>Án þessa skrefs eru engar reglur fyrir fyrstu stofnunina og allar tengingar umboðsaðila eru hafnaðar.</strong> Skrefið má keyra endurtekið án aukaverkana, svo það kostar ekkert að keyra við hverja uppsetningu — og handvirk uppfærsla þarf það líka."
+    }
+  },
+  "firstOwner": {
+    "heading": "Fyrsti eigandareikningurinn",
+    "intro": "Ný <code>selfHosted</code>-uppsetning hefur enga notendur, svo API-ið býr til einnota frumstillingarlykil og skráir uppsetningarslóð. Lykillinn er í Postgres en ekki í tilteknu ferli, svo öll eintök sjá sama gildi.",
+    "open": "Opnaðu <bootstrapUrl/> og stofnaðu eigandareikninginn. Lykillinn rennur út eftir 15 mínútur; endurræstu API-þjónustuna til að búa til nýjan.",
+    "sso": "<strong>Ef þú stillir SSO þarf enga frumstillingu.</strong> Frumstillingarhamur er tekinn úr sambandi um leið og ytri auðkenningarþjónusta er virkjuð — annars gæti hann tekið yfir innskráningarsíðuna. Fyrsti einstaklingurinn sem skráir sig inn með SSO frumstillir sjálfgefið teymi og verður eigandi þess."
+  },
+  "inference": {
+    "heading": "Uppsetning ályktana",
+    "chat": "Spjallið er OpenAI-samhæft. <code>NESSIE_MODEL_BASE_URL</code> er endapunkturinn, <code>NESSIE_MODEL_API_KEY</code> er aðgangslykillinn og <code>NESSIE_MODEL_PROVIDER</code> nefnir tengibúnaðinn. Nessie inniheldur tengibúnað fyrir <code>openai</code>, <code>kimi</code> og <code>deepseek</code>; aðra þjónustu nær það í gegnum almennan OpenAI-samhæfðan tengi. <code>NESSIE_MODEL_NAME</code> skilgreinir sjálfgefið líkan uppsetningarinnar, en val einstaks umboðsaðila á eigin líkani gengur framar því.",
+    "embeddings": "<strong>Innfellingum er beint sérstaklega</strong>, því spjallþjónustan styður þær ekki endilega — DeepSeek hefur til dæmis engan innfellingarendapunkt. Hver <code>NESSIE_EMBEDDING_*</code>-stilling sem ekki er sett erfir spjallþjónustuna, þannig að uppsetning sem setur ekkert þeirra notar spjallendapunktinn fyrir innfellingar. Ef spjallþjónustan styður þær ekki skaltu stilla <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og, ef milliþjónn beinir umferð eftir þjónustu, þjónustuhlutann. Röng stilling veldur hægri bilun: minni og leit í þekkingargrunni falla aftur á orðaleit og halda áfram, en skrá <code>kb_search: query embedding failed</code> í leiðinni.",
+    "accounting": "Kostnaðarbókhald Nessie sjálfs — táknabókhald fyrir hverja stofnun og fjárhagsmörkin — breytist ekki eftir því á hvaða endapunkt þú beinir beiðnum. Það virkar eins hvort sem undirritaðar upplýsingar um hverja beiðni eru stilltar eða ekki."
+  },
+  "signIn": {
+    "heading": "Innskráning",
+    "intro": "Nessie auðkennir fólk í gegnum UnlikeOtherAI, sem sér einnig um stofnanir og teymi. Innskráningarsíða stjórnborðsins sýnir einn hnapp: “Login / Register”.",
+    "flow": "Tengingin notar config-JWT-flæði en ekki hefðbundið OIDC: API-gestgjafinn birtir undirritað RS256-stillingaskjal á <code>GET /api/auth/sso/config</code> og samsvarandi JWKS á <code>GET /.well-known/jwks.json</code>. Þetta er sett upp einu sinni: búðu til RSA-2048 lyklapar og stilltu <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>; ýttu einu sinni á hnappinn til að senda tengibeiðni; þegar hún hefur verið samþykkt berst einnota tengill með leyndarmáli biðlarans á tengiliðanetfangið; stilltu <code>UOA_CLIENT_SECRET</code> og endurræstu API-ið. <code>kid</code> verður að vera einstakt fyrir hvert lén."
+  },
+  "domain": {
+    "heading": "Lén og TLS",
+    "origins": "Uppsetningin birtir þrjú heiti: opinbera vefsvæðið, stjórnborðið og API-ið. <strong>Uppruni stjórnborðsins og API-sins kemur ekki í stað hvors annars.</strong> <code>Dockerfile.admin</code> setur <code>VITE_API_BASE_URL</code> inn í safnið við smíði, svo hvert smíðað stjórnborð, þar á meðal skjáborðsforrit sem inniheldur það, verður að miða við uppruna API-sins. Ef þú byggir það með uppruna stjórnborðsins sjálfs vísar <code>/api/auth/providers</code> á HTML-skel stjórnborðsins og innskráning festist á „Loading providers...“.",
+    "proxy": "Í framleiðslu lýkur TLS hjá Caddy, sem sækir vottorð fyrir hvert hýsilheiti með HTTP-01 og þarf ekki DNS-þjónustuviðbót. Beindu milliþjóninum að stjórnborðs- og vefgámum á gátt 80 og að API-inu á innri gátt þess.",
+    "hops": "Stilltu <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> á fjölda milliþjóna fyrir framan API-ið — 1 þegar einn öfugur milliþjónn er notaður. Sjálfgefið er <code>0</code>, sem hunsar <code>X-Forwarded-For</code> að fullu. Þetta hefur tvær afleiðingar: gildið stýrir einnig hraðatakmörkunum innskráningar, þannig að of lágt gildi setur alla biðlara í sama hólf milliþjónsins en of hátt gildi gerir biðlara kleift að falsa eigið vistfang. Veldu fremur lágt gildi og mældu það.",
+    "subdomains": "Hægt er að birta hverja stofnun og teymi á eigin undirléni; það er sjálfgefið óvirkt. <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> stýrir þessu. Ef gildið vantar er leigjendum alls ekki beint eftir hýsilheiti. Vottorðaheimildin <code>NESSIE_TLS_CHECK_KEY</code> hafnar öllu meðan lykillinn vantar — sem er rétt sjálfgefið fyrir uppsetningu sem notar ekki eiginleikann.",
+    "health": {
+      "heading": "Heilsufarsskoðanir",
+      "columns": {
+        "endpoint": "Endapunktur",
+        "question": "Spurning sem hann svarar"
+      },
+      "rows": {
+        "alive": "Er þetta ferli virkt? Athugunin bregst aðeins eftir að ferlið hefur hafið lokun.",
+        "ops": "Hvernig gengur uppsetningunni? Þetta er skýrsla fyrir fólk — lífsmerki vinnsluferla, dýpt verkröðar og föst verk — en ekki sjálfvirk könnun.",
+        "ready": "Má þetta eintak taka við nýjum beiðnum? Beindu álagsjafnara á þennan endapunkt."
+      },
+      "drain": "Við <code>SIGTERM</code> lýkur API-ið beiðnum sem eru í vinnslu í stað þess að stöðvast tafarlaust. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> setur tímamörk á lokunina og er sjálfgefið 25 sekúndur. Hafðu gildið lægra en biðtímann sem stýringarkerfið veitir gámnum, annars stöðvar keyrsluumhverfið ferlið áður og lokunin nær engu fram."
+    }
+  },
+  "upgrading": {
+    "heading": "Uppfærsla",
+    "steps": "Uppfærsla felst í að keyra <code>prisma migrate deploy</code> á núverandi gagnagrunni, síðan grunnfærslurnar og loks <code>reconcile</code>. Þetta eru sömu fjórar skipanir og við fyrstu uppsetningu.",
+    "tested": "Leiðin er prófuð eins og sjálfhýsandi viðskiptavinur notar hana, ekki á nýjum gagnagrunni: CI endurheimtir afrit sem er tuttugu yfirfærslum á eftir, færir það upp að núverandi útgáfu, sannprófar skemuna og framkvæmir grunnpróf á lykiltöflum. Allar útgáfur innan þess tímabils eru sannreyndir upphafspunktar uppfærslu. Yfirfærslumöppur eru óbreytanlegar eftir innsetningu; lint-athugun stöðvar smíðina ef mappa er endurnefnd, endurnúmeruð, fjarlægð eða henni breytt, því hvert þessara atriða brýtur <code>migrate deploy</code> fyrir gagnagrunn sem hefur þegar skráð eldra heitið.",
+    "parked": "<strong>Ein misheppnuð yfirfærsla stöðvar allar uppsetningar á eftir.</strong> <code>migrate deploy</code> stöðvast við fyrstu bilun og hafnar öllum síðari yfirfærslum með <code>P3009</code>, svo uppsetningin situr á eldri útgáfu þar til einhver hreinsar stöðuna handvirkt. Framleiðslukerfi verkefnisins hafnaði öllum uppsetningum með þessum hætti í heilan dag. Áður en bilunin er afskráð sem afturkölluð þarf að staðfesta að afturköllunin hafi tekist: engir hlutir sem yfirfærslan bjó til mega vera til, og allt sem hún breytti verður að vera í upprunalegu ástandi. Yfirfærsla sem var aðeins að hluta til framkvæmd kemur ekki til greina.",
+    "backupGap": "Afritun og endurheimt fyrir sjálfhýsta Compose-uppsetningu er ekki skjalfest í geymslunni, svo þessi síða lýsir ekki slíkri aðferð."
+  },
+  "scaling": {
+    "heading": "Ein tölva eða stýrt ský",
+    "proven": "Docker Compose-leiðin á einum hýsli hér að ofan er sú eina sem hefur verið sannreynd: þannig keyrir framleiðsluumhverfi verkefnisins á einum netþjóni, með gagnagrunni, hlutageymslu, API, vinnsluferli, stjórnborði og vefsvæði í gámum fyrir aftan sameiginlegan öfugan milliþjón.",
+    "enforced": "Að skala upp fyrir eina tölvu breytir þremur atriðum, og þeim er framfylgt af kerfinu. Utan <code>local</code>-ham keyrir Nessie API-ið og vinnsluferlið sem aðskilin ferli, og mörg eintök af hvoru. Því er hafnað öllum eiginleikum sem gera ráð fyrir að eitt ferli eigi disk tölvunnar: hlutageymslu á skráakerfi (gangsetning bregst), keyrsluumhverfissniðmátum með <code>docker</code>-þjónustuaðila (óvirkni og skýr bilun við útvegun) og innbyggðu verkfærunum <code>file_read</code>, <code>file_write</code> og <code>file_glob</code> (umboðsaðilinn fær niðurstöðu sem segir að verkfærið hafi brugðist). Hver höfnun nefnir stillinguna, haminn og hvað á að nota í staðinn.",
+    "cloud": "Fyrir stýrt ský er Terraform-tré í geymslunni, <code>infrastructure/terraform/</code>, ætlað Google Cloud: API-ið sem Cloud Run-þjónusta með að minnsta kosti einu eintaki — það heldur viðvarandi Postgres-<code>LISTEN</code>-tengingu og keyrir viðhaldsverk, svo rauntímamiðlun stöðvast ef skalað er niður í núll — vinnsluferlið sem Cloud Run-vinnslupottur, því það opnar enga gátt og venjuleg þjónusta yrði aldrei tilbúin; yfirfærsluverk sem skilyrði fyrir hverri útgáfu; Cloud SQL for PostgreSQL 17; og GCS-hólf sem er aðgengilegt um S3-samhæfan bakenda.",
+    "unwalked": "<strong>Þessi leið er skjalfest en ekki reynd í framkvæmd.</strong> Geymslan segir það skýrt og þessi síða líka: ekkert Google Cloud-verkefni hefur verið stofnað fyrir hana, ekkert í trénu hefur verið skipulagt eða sett upp á raunverulegu verkefni, fjölhluta upphleðsla í GCS hefur ekki verið prófuð á raunverulegu hólfi, auðlindagerð vinnslupottsins hefur ekki verið sannreynd og fjöldi traustra milliliða er aðeins ómæld staðgengilstala. Stjórnborðið og opinbera vefsvæðið eru ekki skilgreind þar. Líttu á þetta sem upphafspunkt sem þarf að sannreyna, ekki sem studda uppsetningarleið.",
+    "dataPage": "Um hvar gögn uppsetningar eru geymd, hvað hugbúnaðurinn geymir og hvað hann geymir vísvitandi ekki, er fjallað á sérstakri síðu: <eu>Gert í ESB og hvar gögnin þín eru geymd</eu>."
+  }
+}
