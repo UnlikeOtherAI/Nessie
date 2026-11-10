@@ -42,8 +42,8 @@ export const BuilderLayout = ({
   campaignName, designer, initialDesignerOpen, onDone, onPreview, onReload, onRetry, onSaveTemplate, saveState, subject,
 }: {
   campaignName: string
-  /** The designer's conversation; the layout only gives it its dock. */
-  designer: (close: () => void) => ReactNode
+  /** The designer's conversation; the shared Help rail owns its placement. */
+  designer: ReactNode
   initialDesignerOpen?: boolean
   onDone: () => void
   onPreview: () => void
@@ -124,7 +124,7 @@ export const BuilderLayout = ({
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="newsletter-builder-help" onClose={() => help.setOpen(false)}
-        assistant={{ label: t('builder.designer.name'), content: designer(() => { sharedRail.close(); help.setOpen(false) }) }}>
+        assistant={{ label: t('builder.designer.name'), content: designer }}>
         <HelpRailSection title={t('builder.help.title')}>{t('builder.help.body')}</HelpRailSection>
         <HelpRailGuideLink href="https://nessie.works/docs/newsletters" />
       </HelpRail>}>

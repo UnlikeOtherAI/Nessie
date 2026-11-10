@@ -246,7 +246,7 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
       <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
-        : navigationJourney ? withModelAccountAnswers(client) : client}>
+        : navigationJourney && params.get('assistantFixture') !== '1' ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
             <RouterProvider router={router} />

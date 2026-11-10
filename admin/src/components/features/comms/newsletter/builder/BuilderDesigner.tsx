@@ -13,10 +13,9 @@ export type BuilderMeta = { previewText: string; subject: string }
  * so each of its edits is one step of the builder's undo and is saved like
  * any other change.
  */
-export const BuilderDesigner = ({ campaignName, meta, onClose, onMeta }: {
+export const BuilderDesigner = ({ campaignName, meta, onMeta }: {
   campaignName: string
   meta: BuilderMeta
-  onClose: () => void
   /** The subject or preview text the designer rewrote; the builder stores it on the campaign. */
   onMeta: (patch: Partial<BuilderMeta>) => void
 }) => {
@@ -44,7 +43,6 @@ export const BuilderDesigner = ({ campaignName, meta, onClose, onMeta }: {
       campaignName={campaignName}
       getDocument={getDocument}
       getMeta={getMeta}
-      onClose={onClose}
       pictures={placeable}
     />
   )
