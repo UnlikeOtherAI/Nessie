@@ -40,8 +40,13 @@ export const createDashboardFixture = ({
   })) : null
   const designedLayout = designed ? {
     lg: designed.map(({ id, entry: { rect: [x, y, w, h] } }) => ({ widgetId: id, x, y, w, h })),
-    md: designed.map(({ id, entry: { rect: [x, y, w, h] } }) => ({
-      widgetId: id, x: w >= 6 ? 0 : x >= 6 ? 4 : 0, y: y * 2 + (x >= 6 ? 1 : 0), w: w >= 6 ? 8 : 4, h })),
+    md: [...new Set(designed.map(({ entry }) => entry.rect[1]))].flatMap((top) => {
+      const row = designed.filter(({ entry }) => entry.rect[1] === top)
+      return row.map(({ id, entry: { rect: [, y, , h] } }, index) => {
+        const alone = row.length === 1 || (row.length % 2 === 1 && index === row.length - 1)
+        return { widgetId: id, x: alone ? 0 : (index % 2) * 4, y: y * 4 + Math.floor(index / 2), w: alone ? 8 : 4, h }
+      })
+    }),
     sm: designed.map(({ id, entry: { rect: [x, y, , h] } }) => ({ widgetId: id, x: 0, y: y * 12 + x, w: 4, h })),
   } : null
   const widgets = designed ? designed.map(({ id, spec }) => ({ id, dashboardId: ids.dashboard, sourceId: ids.source,

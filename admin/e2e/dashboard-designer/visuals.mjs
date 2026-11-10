@@ -27,7 +27,9 @@ const only = process.env.NESSIE_DASHBOARD_VISUAL_CASES?.split(',').map((name) =>
 // A baseline run draws a revision that predates the checks below, for a before picture.
 const baseline = process.env.NESSIE_DASHBOARD_VISUALS_BASELINE === '1'
 const THEMES = ['nessie', 'sandstone', 'midnight']
-const WIDTHS = [1440, 390]
+// 1440 is the twelve-column layout, 1100 the eight-column one a dashboard beside a
+// conversation gets, 390 a phone.
+const WIDTHS = [1440, 1100, 390]
 
 // Every case is drawn and saved before the run fails, so a failure comes with its picture.
 const failures = []

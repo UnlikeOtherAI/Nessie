@@ -1144,10 +1144,15 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
   border-radius: var(--radius-sm); background: var(--widget-tone-soft, var(--overlay-weak));
   color: var(--widget-tone-ink, var(--tx2));
 }
+/* The title outranks the freshness wording: when both cannot fit, the wording
+   is what truncates, down to its dot. */
+.dashboard-widget-heading { flex: 0 1 auto; min-width: 0; }
 .dashboard-widget-freshness {
-  display: flex; flex: none; align-items: center; gap: 6px; margin-left: auto; padding-top: 3px;
-  font-size: 11px; line-height: 16px; color: var(--tx3); white-space: nowrap;
+  display: flex; flex: 0 1000 auto; min-width: 6px; align-items: center; gap: 6px; margin-left: auto;
+  padding-top: 3px; overflow: hidden; font-size: 11px; line-height: 16px; color: var(--tx3); white-space: nowrap;
 }
+.dashboard-widget-freshness > :first-child { flex: none; }
+.dashboard-widget-freshness-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-widget-freshness[data-attention='true'] { color: var(--warning-text); }
 .dashboard-widget-caption {
   margin-top: 8px; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--tx3);
