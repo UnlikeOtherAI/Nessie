@@ -144,12 +144,13 @@ try {
     if (phase === 'after' && failures.length === 0) {
       // The strip, as tabs on a wide screen and as one dropdown on a narrow one.
       await open(profile)
-      const tabs = page.getByRole('tab')
-      if (await tabs.first().isVisible().catch(() => false)) {
-        assert.deepEqual(await tabs.allInnerTexts(), STRIP, 'the agent page strip')
+      const strip = page.locator('[role="tablist"][aria-label="Agent sections"]:visible [role="tab"]')
+      if (await strip.count() > 0) {
+        assert.deepEqual((await strip.allInnerTexts()).map((label) => label.trim()), STRIP, 'the agent page strip')
       } else {
         await page.getByRole('button', { exact: true, name: 'Agent sections' }).click()
-        assert.deepEqual(await page.getByRole('option').allInnerTexts(), STRIP, 'the agent page strip')
+        const options = (await page.getByRole('option').allInnerTexts()).map((label) => label.trim())
+        assert.deepEqual(options, STRIP, 'the agent page strip')
         await page.keyboard.press('Escape')
       }
       // One filled button on the page: the header's.
