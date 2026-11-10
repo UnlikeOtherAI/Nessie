@@ -67,7 +67,7 @@
     "heading": "6. Vaše data a komu patří",
     "ownership": "<strong>Váš obsah zůstává váš.</strong> Zprávy, soubory, dokumenty, úkoly, konfigurace agentů i vše ostatní, co do Nessie vložíte, patří vám. Nevznášíme na to nárok na vlastnictví a neprodáváme to.",
     "processing": "Zpracováváme to proto, abychom mohli službu provozovat: abychom to ukládali a doručovali, odesílali poskytovateli modelu, s nímž je vaše nasazení nakonfigurováno, když agent pracuje, indexovali, aby to agenti a vyhledávání mohli najít, a vedli auditní stopu a účetní knihu nákladů, na nichž je produkt postaven. Co se děje s osobními údaji a kdo další s nimi přichází do styku, je uvedeno v <privacy>zásadách ochrany osobních údajů</privacy>.",
-    "selfHosted": "Pokud si Nessie provozujete sami, nedržíme nic z toho. Je to na vaší infrastruktuře a my to nikdy neuvidíme."
+    "selfHosted": "Firemním zákazníkům, kteří si platformu Nessie hostují sami, žádná z těchto dat nedržíme. Jsou na infrastruktuře jejich organizace a nikdy je neuvidíme. Instalace Nessie Computer neznamená vlastní hosting platformy."
   },
   "agents": {
     "heading": "7. AI zaměstnanci a za co odpovídáte vy",

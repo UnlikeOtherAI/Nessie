@@ -14,7 +14,7 @@
     "employees": { "navLabel": "Digitální zaměstnanci", "title": "Digitální zaměstnanci přímo ve vašem softwaru", "summary": "Jediný úryvek kódu vloží agenta Nessie do webové aplikace nebo administračního panelu, který váš tým už používá." },
     "browsers": { "navLabel": "Agenti s prohlížečem", "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný", "summary": "Jednou se přihlaste k účtu a agenti budou pracovat na kterémkoli webu, který vaše firma používá, ať má konektor, nebo ne." },
     "docs": { "navLabel": "Přehled", "title": "Dokumentace Nessie", "summary": "Jak pracovat s Nessie a jejími agenty, nastavit je a propojit s nástroji, které už používáte." },
-    "installation": { "navLabel": "Instalace", "title": "Instalace Nessie", "summary": "Spusťte Nessie na infrastruktuře podle svého výběru, od jediného počítače až po spravovaný cloud." },
+    "installation": { "navLabel": "Firemní hosting", "title": "Hosting Nessie pro firemní zákazníky", "summary": "Nasazení platformy Nessie na infrastruktuře vaší organizace pro firemní použití. Chcete-li připojit osobní nebo týmový počítač, nainstalujte si místo toho Nessie Computer." },
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP API, které využívají všichni klienti Nessie, a návod k ověření." },
     "connect": { "navLabel": "Připojení ChatGPT a Claude", "title": "Připojte ChatGPT, Claude a další aplikace s AI", "summary": "Přidejte Nessie do ChatGPT, Claude, Claude Code nebo libovolného klienta MCP a určete, co smí dělat vaším jménem." },
     "mcp": { "navLabel": "MCP", "title": "MCP a připojené nástroje", "summary": "Propojte Nessie se servery MCP a spárujte externího agenta, aby mohl pracovat v Nessie vaším jménem." },
