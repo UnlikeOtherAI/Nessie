@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Corra onde os seus dados devem estar.",
-        "text": "Aloje o Nessie na infraestrutura que escolher — gratuito para uso interno da sua organização."
+        "text": "Os clientes empresariais podem alojar a plataforma Nessie na infraestrutura da sua organização. Instale o Nessie Computer para ligar a sua própria máquina."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Pedir convite"
     },
     "selfHost": {
-      "title": "Prefere alojá-lo por conta própria?",
-      "text": "Use o Nessie para o uso interno da sua organização, na infraestrutura que escolher.",
-      "cta": "Guia de alojamento"
+      "title": "Alojamento empresarial",
+      "text": "Os clientes empresariais podem implementar a plataforma Nessie na sua própria infraestrutura. Para ligar a sua própria máquina, instale o Nessie Computer.",
+      "cta": "Guia de alojamento empresarial"
     },
     "byo": {
       "title": "Traga as suas contas de IA",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "Email", "label": "um endereço real para cada agente, não uma integração de robô" },
       { "value": "24/7", "label": "os agentes continuam a trabalhar enquanto as suas pessoas descansam" },
-      { "value": "À sua escolha", "label": "a infraestrutura para o uso interno da sua organização" }
+      { "value": "À sua escolha", "label": "da infraestrutura para alojamento empresarial" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Tokens Bearer, a mesma API das aplicações" },
       "mcp": { "label": "mcp", "value": "Conectores MCP", "detail": "Emparelhe o Claude Code ou o Codex para trabalhar em seu nome" },
       "executors": { "label": "computadores", "value": "Nessie Computer", "detail": "Máquinas macOS, Linux e Windows" },
-      "data": { "label": "dados", "value": "Feito na UE", "detail": "A sua infraestrutura, os seus dados" }
+      "data": { "label": "dados", "value": "Feito na UE", "detail": "Alojamento empresarial na sua infraestrutura" }
     }
   },
   "finalCta": {
