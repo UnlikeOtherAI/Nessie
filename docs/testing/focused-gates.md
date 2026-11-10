@@ -100,6 +100,10 @@ native build is needed for this machine-only adapter.
 readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
+The bounded `node admin/e2e/local-ollama-agents/run-strata-picker.mjs` gate
+executes base/final API label mappings and verifies search, selection and exact
+prepare/Save payloads through the shared picker on desktop and phone; its source
+archive and external evidence-directory inputs are documented in that guide.
 
 ## Sidebar rows
 
@@ -972,3 +976,8 @@ source navigation. See [dashboard link verification](dashboard-designer-e2e.md#t
 Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
+
+Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
+and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
+--filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
+[organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).

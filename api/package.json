@@ -194,7 +194,8 @@
     "test:executor-owner-confirmation": "node --test --test-concurrency=1 --import tsx test/executor-owner-confirmation.test.ts",
     "test:executor-team-names": "node --test --test-concurrency=1 --import tsx test/executor-team-names.test.ts test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts test/executor-owner-confirmation.test.ts test/auth-rate-limit.test.ts test/global-rate-limit-hook.test.ts",
     "test:github-ci": "node --test --import tsx test/github-ci-tools.test.ts test/github-ci-routes.test.ts test/github-ci-connection.test.ts",
-    "test:local-inference-retention": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/local-inference-transport-sweep.test.ts test/local-inference-retention-db.test.ts test/local-inference-run-lifecycle-db.test.ts"
+    "test:local-inference-retention": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/local-inference-transport-sweep.test.ts test/local-inference-retention-db.test.ts test/local-inference-run-lifecycle-db.test.ts",
+    "test:local-inference-enrollment": "node --test --test-concurrency=1 --import tsx test/local-inference-organisation-enrollment-db.test.ts test/local-inference-resource-postgres.test.ts test/executor-personal-principal.test.ts test/personal-inference-resource.test.ts test/local-inference-team-share-db.test.ts test/local-inference-binding-team-boundary-db.test.ts test/local-inference-enrollment-migration.test.ts test/local-inference-wake-isolation.test.ts test/local-inference-enrollment-uoa-db.test.ts test/executor-personal-daemon-auth.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
