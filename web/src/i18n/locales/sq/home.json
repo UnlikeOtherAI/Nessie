@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Ekzekutojeni aty ku duhet të jetojnë të dhënat tuaja.",
-        "text": "Vendoseni Nessie në infrastrukturën që zgjidhni — falas për përdorimin e brendshëm të organizatës suaj."
+        "text": "Klientët e ndërmarrjeve mund ta hostojnë platformën Nessie në infrastrukturën e organizatës së tyre. Instaloni Nessie Computer për të lidhur kompjuterin tuaj."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Kërkoni një ftesë"
     },
     "selfHost": {
-      "title": "Preferoni ta instaloni vetë?",
-      "text": "Ekzekutoni Nessie për përdorimin e brendshëm të organizatës suaj, në infrastrukturën që zgjidhni.",
-      "cta": "Udhëzuesi i instalimit"
+      "title": "Hostimi për ndërmarrje",
+      "text": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e tyre. Për të lidhur kompjuterin tuaj, instaloni Nessie Computer.",
+      "cta": "Udhëzuesi i hostimit për ndërmarrje"
     },
     "byo": {
       "title": "Sillni llogaritë tuaja të AI-së",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Zgjedhja juaj",
-        "label": "e infrastrukturës për përdorimin e brendshëm të organizatës suaj"
+        "label": "e infrastrukturës për hostimin e ndërmarrjes"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "Prodhuar në BE",
-        "detail": "Infrastruktura juaj, të dhënat tuaja"
+        "detail": "Hostim për ndërmarrje në infrastrukturën tuaj"
       }
     }
   },

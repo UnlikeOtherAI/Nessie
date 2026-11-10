@@ -67,7 +67,7 @@
     "heading": "6. Të dhënat tuaja dhe kujt i përkasin",
     "ownership": "<strong>Përmbajtja juaj mbetet e juaja.</strong> Mesazhet, skedarët, dokumentet, detyrat, konfigurimi i agjentëve dhe gjithçka tjetër që vendosni në Nessie ju përkasin juve. Ne nuk pretendojmë pronësi mbi të dhe nuk e shesim.",
     "processing": "Ne e përpunojmë për të ofruar shërbimin: për ta ruajtur dhe dorëzuar, për ta dërguar te ofruesi i modelit me të cilin është konfiguruar instalimi juaj kur funksionon një agjent, për ta indeksuar që agjentët dhe kërkimi ta gjejnë, dhe për të mbajtur gjurmën e auditimit dhe regjistrin e kostos mbi të cilat është ndërtuar produkti. Çfarë ndodh me të dhënat personale dhe kush tjetër i prek ato përshkruhet te <privacy>politika e privatësisë</privacy>.",
-    "selfHosted": "Nëse e instaloni vetë, ne nuk mbajmë asgjë prej tyre. Ato ndodhen në infrastrukturën tuaj dhe ne nuk i shohim kurrë."
+    "selfHosted": "Për klientët e ndërmarrjeve që vetë-hostojnë platformën Nessie, ne nuk mbajmë asgjë prej tyre. Ato ndodhen në infrastrukturën e organizatës suaj dhe ne nuk i shohim kurrë. Instalimi i Nessie Computer nuk e vetë-hoston platformën."
   },
   "agents": {
     "heading": "7. Punonjësit AI dhe për çfarë jeni përgjegjës",
