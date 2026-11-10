@@ -8,7 +8,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
-import { AgentTriggerPanel } from '../AgentTriggerPanel'
+import { AgentScheduleTab } from '../AgentScheduleTab'
 import { AgentLearningPane } from '../AgentLearningPane'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
@@ -93,7 +93,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
       case 'sub-agents':
         return <AgentSubAgentsTab agentId={agent.id} jobOnly={agent.systemSlug === 'delivery-manager'} />
       case 'schedule':
-        return <PageBody><AgentTriggerPanel agent={agent} /></PageBody>
+        return <AgentScheduleTab agent={agent} />
       case 'activity':
         return <AgentActivityTab agent={agent} />
       case 'settings':
