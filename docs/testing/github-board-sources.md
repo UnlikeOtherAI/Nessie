@@ -10,6 +10,13 @@ missing grants, a second responder, durable dispatch, backlog exclusion,
 duplicate deliveries, source removal, migration contracts and confined tools.
 The gate also covers source removal without a webhook and preserves the separate
 Create projects grant while admitting an agent's own trigger tools in direct chat.
+The UOA-bound directory regression uses a real custody credential and signed
+upstream requests; local membership rows cannot satisfy its project discovery.
+Prompt coverage confirms that own-trigger tools can use the acting agent's identity
+without a directory grant.
+The UOA arrival regression retries an authority-deferred outbox event without
+deleting it, verifies agent-only wake identity, and checks original-custody
+revocation at queued admission and ticket-tool confinement.
 Run `test:ticket-source-work` for team-admin and the GitHub adapter's ordinary
 tests for provider labels, comments and closure.
 

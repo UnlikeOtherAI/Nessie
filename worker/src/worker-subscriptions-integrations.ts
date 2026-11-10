@@ -198,7 +198,7 @@ subscribe(
   TRIGGER_TICKET_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerTicketDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchBoardIssueArrived(prisma, payload)
+    await dispatchBoardIssueArrived(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
     await dispatchTicketEvent(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
