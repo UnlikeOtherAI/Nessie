@@ -49,7 +49,7 @@ test('assistant-driven controls reveal the real UI before changing it', () => {
   assert.match(reveal, /scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/)
   assert.match(reveal, /designer-control-highlight/)
   assert.match(tools, /revealDesignerControl\(`agent-tool-\$\{toolId\}`\)/)
-  assert.match(tools, /setToolState/)
+  assert.match(tools, /setToolEnabled/)
   // The page shows the tab first, then the control.
   assert.match(assistant, /if \(tab && showTab\) showTab\(tab\)/)
   assert.match(assistant, /afterTabRenders\(\(\) => revealDesignerToolCall\(name\)\)/)
