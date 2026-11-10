@@ -12,7 +12,8 @@ const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
 export const createDashboardFixture = ({
-  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false, design, theme,
+  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false,
+  design, theme,
 } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
@@ -93,7 +94,8 @@ export const createDashboardFixture = ({
       kind: widget.kind, state, definition: widget.spec, ...(state === 'loading' ? {} : { fetchedAt: timestamp }),
       ...(state === 'error' ? { errorCode: 'SOURCE_UNREACHABLE' } : {}), ...(dataset ? { dataset } : {}) }
   }
-  const projection = (widget) => designed ? designedProjection(widget) : ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+  const projection = (widget) => designed ? designedProjection(widget) : ({
+      widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
       schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
       dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
         { key: 'name', label: 'Delivery', type: 'string', nullable: false },

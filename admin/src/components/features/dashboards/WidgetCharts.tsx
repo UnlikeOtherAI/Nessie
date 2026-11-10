@@ -36,7 +36,7 @@ import { RankedBars } from './WidgetRankedBars'
 import {
   AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter, axisTicks,
 } from './widget-chart-chrome'
-import { formatAxisDate, seriesColor } from './widget-format'
+import { formatAxisDate, markColor, seriesColor } from './widget-format'
 
 type TimeseriesWidget = z.infer<typeof TimeseriesWidgetSchema>
 type BarWidget = z.infer<typeof BarWidgetSchema>
@@ -79,6 +79,9 @@ export const TimeseriesWidgetView = ({
   const keys = binding.series.map((series) => series.key)
   const values = numbersOf(rows, keys, options.stacked)
   const single = binding.series.length === 1
+  // One series takes the widget's tone where it says something about state;
+  // several are told apart by the palette's fixed order.
+  const colorOf = (index: number): string => (single ? markColor(presentation.tone) : seriesColor(index))
 
   const Chart = options.shape === 'column' ? BarChart : options.shape === 'area' ? AreaChart : LineChart
   // One series is named by the card's title; two or more are never told apart
@@ -98,8 +101,8 @@ export const TimeseriesWidgetView = ({
             <defs>
               {binding.series.map((series, index) => (
                 <linearGradient id={`${gradient}-${index}`} key={series.key} x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor={seriesColor(index)} stopOpacity={options.stacked ? 0.28 : 0.22} />
-                  <stop offset="100%" stopColor={seriesColor(index)} stopOpacity={options.stacked ? 0.28 : 0.02} />
+                  <stop offset="0%" stopColor={colorOf(index)} stopOpacity={options.stacked ? 0.28 : 0.22} />
+                  <stop offset="100%" stopColor={colorOf(index)} stopOpacity={options.stacked ? 0.28 : 0.02} />
                 </linearGradient>
               ))}
             </defs>
@@ -129,7 +132,7 @@ export const TimeseriesWidgetView = ({
             cursor={options.shape === 'column' ? { fill: 'var(--overlay-weak)' } : { stroke: 'var(--border-strong)' }}
           />
           {binding.series.map((series, index) => {
-            const color = seriesColor(index)
+            const color = colorOf(index)
             if (options.shape === 'column') {
               return (
                 <Bar
@@ -198,7 +201,7 @@ export const BarWidgetView = ({
     return (
       <RankedBars
         categoryKey={binding.category}
-        color={seriesColor(0)}
+        color={markColor(presentation.tone)}
         format={format}
         rows={rows}
         valueKey={primary.key}
@@ -207,6 +210,7 @@ export const BarWidgetView = ({
   }
 
   const values = numbersOf(rows, keys, options.stacked)
+  const colorOf = (index: number): string => (single ? markColor(presentation.tone) : seriesColor(index))
   const longest = rows.reduce((length, row) => Math.max(length, String(row[binding.category] ?? '').length), 0)
   const numberAxis = {
     allowDecimals: !allIntegers(values),
@@ -240,7 +244,7 @@ export const BarWidgetView = ({
           {horizontal ? (
             <>
               <XAxis {...numberAxis} />
-              <YAxis {...categoryAxis} width={Math.max(40, Math.min(Math.ceil(Math.min(longest, 18) * 6.4) + 10, 132))} />
+              <YAxis {...categoryAxis} width={Math.max(40, Math.ceil(Math.min(longest, 18) * 6.4) + 10)} />
             </>
           ) : (
             <>
@@ -253,7 +257,7 @@ export const BarWidgetView = ({
             <Bar
               key={series.key}
               dataKey={series.key}
-              fill={seriesColor(index)}
+              fill={colorOf(index)}
               isAnimationActive={false}
               maxBarSize={MAX_BAR}
               name={series.label}
