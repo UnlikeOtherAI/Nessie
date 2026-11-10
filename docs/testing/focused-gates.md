@@ -925,6 +925,14 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 Saved record watch database gates and the local headless journeys, including automatic
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers employment links, journal and follow-ups.
+The Relationships selector uses `test:crm-recovery` on `@nessie/admin` for
+catalog identity, self and polymorphic choices. Run
+`pnpm --filter @nessie/admin test:e2e:crm-relationships` locally and headless for
+the real Clients → Businesses → Relationships entry, typed selection, exact
+mutation/readback, keyboard, cancellation, CRM confirmation, denial and phone
+geometry. Its provider boundary is the existing CRM fixture, not a live
+provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
+
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
