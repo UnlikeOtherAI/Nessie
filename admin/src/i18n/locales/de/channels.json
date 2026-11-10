@@ -1197,7 +1197,13 @@
     "skill_unavailable": "Eine erforderliche Fähigkeit ist nicht verfügbar oder wurde zurückgezogen. Korrigieren Sie die Auswahl unter Fähigkeiten dieses Agenten und versuchen Sie es erneut.",
     "skill_context_limit": "Immer geladene Fähigkeiten überschreiten das Kontextlimit dieser Aufgabe. Wählen Sie unter Fähigkeiten dieses Agenten weniger aus und versuchen Sie es erneut.",
     "skill_parent_policy": "Der delegierte Agent benötigt eine Fähigkeit, die der übergeordnete Lauf nicht erlaubt. Prüfen Sie vor einem weiteren Versuch die Auswahl beider Agenten.",
-    "local_source_permission": "Diese Anfrage enthält Quellen, die Ihr Computer derzeit nicht empfangen darf. Prüfen Sie die Quellenberechtigungen oder verwenden Sie einen berechtigten Computer. Es wurde keine Anfrage an das lokale Modell gesendet."
+    "local_source_permission": "Diese Anfrage enthält Quellen, die Ihr Computer derzeit nicht empfangen darf. Prüfen Sie die Quellenberechtigungen oder verwenden Sie einen berechtigten Computer. Es wurde keine Anfrage an das lokale Modell gesendet.",
+    "local_cli_signed_out": "{{subject}} auf {{computer}} ist abgemeldet. Führen Sie `{{command}}` auf diesem Computer aus, um sich anzumelden, und versuchen Sie es dann erneut.",
+    "local_cli_not_installed": "{{subject}} ist nicht mehr auf {{computer}}. Installieren Sie es dort und melden Sie sich an, oder wählen Sie unter „Modell und Limits“ dieses Agenten ein anderes Modell.",
+    "local_cli_unsupported": "{{subject}} auf {{computer}} fehlt eine Einstellung, die Nessie benötigt. Aktualisieren Sie {{subject}} dort und versuchen Sie es dann erneut.",
+    "local_cli_stopped": "Diese Anfrage wurde auf {{computer}} gestoppt. Senden Sie Ihre Nachricht erneut, um fortzufahren.",
+    "local_cli_incomplete": "{{subject}} auf {{computer}} hat ohne vollständige Antwort aufgehört. Versuchen Sie es erneut.",
+    "local_cli_changed": "{{subject}} auf {{computer}} wurde während dieser Anfrage aktualisiert oder hat das Konto gewechselt. Versuchen Sie es erneut."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",

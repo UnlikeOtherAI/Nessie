@@ -9,6 +9,7 @@ import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { localCliEngineRefusal, runLocalCliEngine, type RunLocalCliEngine } from './local-cli-engine.js'
 
 export type RunLocalInferenceBinding = {
   lockSourceAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
@@ -25,15 +26,21 @@ export type RunLocalInferenceBinding = {
   supportsTools?: boolean
   numCtx: number
   revision: number
+  /** Claude Code or Codex on the computer: it takes no output cap and no inference source. */
+  cli?: RunLocalCliEngine
 }
 
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy }
+  | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy; ownerStep?: string }
 
-/** What fixes a refused local model, so the notice names the one action that helps. */
-export type LocalInferenceRemedy = 'sign-in' | 'owner-sign-in' | 'choose-again' | 'share'
+/**
+ * What fixes a refused local model, so the notice names the one action that
+ * helps. `computer`: something only the computer's owner does on it
+ * (`ownerStep`), such as signing a CLI engine back in.
+ */
+export type LocalInferenceRemedy = 'sign-in' | 'owner-sign-in' | 'choose-again' | 'share' | 'computer'
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -44,23 +51,26 @@ const localOutputCap = (snapshot: unknown): number | undefined => {
 const freshHost = (lastSeenAt: Date | null, now: Date): boolean =>
   lastSeenAt !== null && lastSeenAt.getTime() + 60_000 > now.getTime()
 
-const selectedLocalModelIsFresh = (input: {
+/** The selected model as its computer reports it now, or null when it is not reported. */
+const selectedLocalModel = (input: {
   inventory: unknown
   inventoryObservedAt: Date | null
   manifestDigest: string
   modelName: string
   now: Date
-}): boolean => {
-  if (!freshHost(input.inventoryObservedAt, input.now)) return false
+  cliEngine: string | null
+}) => {
+  if (!freshHost(input.inventoryObservedAt, input.now)) return null
   const models = ObservedLocalModelSchema.array().safeParse(input.inventory)
-  return models.success && models.data.some((model) => (
+  return models.success ? models.data.find((model) => (
     model.name === input.modelName
     && isExecutorLocalWeightsSource(model)
+    && (model.cliEngine ?? null) === input.cliEngine
     && model.manifestDigest === input.manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
     && model.capabilities.includes('text')
-  ))
+  )) ?? null : null
 }
 
 /**
@@ -115,10 +125,13 @@ const resolveLocalInferenceBinding = async (
       select: {
         connectionEpoch: true, custodianUserId: true, id: true, inventory: true,
         inventoryObservedAt: true, lastSeenAt: true,
-        pausedAt: true, revokedAt: true,
+        pausedAt: true, revokedAt: true, role: true, cliEngine: true, cliWithdrawnReason: true, executorId: true,
       },
     })
     : null
+  const cli = host ? runLocalCliEngine(host, host.role === 'local_cli' && host.executorId
+    ? (await deps.prisma.executor.findFirst({ where: { id: host.executorId,
+      organizationId: context.channel.organizationId }, select: { label: true } }))?.label : null) : null
   if (!binding || !host || !ownerUserId || host.custodianUserId !== ownerUserId) {
     return {
       kind: 'unavailable',
@@ -133,19 +146,25 @@ const resolveLocalInferenceBinding = async (
         : 'The selected local host was revoked',
     }
   }
-  if (!receiptOnly && !freshHost(host.lastSeenAt, new Date())) {
-    return {
-      kind: 'unavailable',
-      reason: 'The selected local host is offline',
-    }
-  }
-  if (!receiptOnly && !selectedLocalModelIsFresh({
+  // Turned off on the computer, or signed out or gone there: said instead of
+  // "offline", which a withdrawn engine also is.
+  const model = receiptOnly ? null : selectedLocalModel({
     inventory: host.inventory,
     inventoryObservedAt: host.inventoryObservedAt,
     manifestDigest: binding.manifestDigest,
     modelName: binding.modelName,
     now: new Date(),
-  })) {
+    cliEngine: cli?.engine ?? null,
+  })
+  const cliRefusal = cli && !receiptOnly ? localCliEngineRefusal(cli, { withdrawnReason: host.cliWithdrawnReason,
+    signedOut: model?.cliEngineState === 'signed_out' }) : null
+  if (!cliRefusal && !receiptOnly && !freshHost(host.lastSeenAt, new Date())) {
+    return {
+      kind: 'unavailable',
+      reason: 'The selected local host is offline',
+    }
+  }
+  if (!cliRefusal && !receiptOnly && !model) {
     return {
       kind: 'unavailable',
       reason: 'The selected local model is no longer available',
@@ -162,6 +181,8 @@ const resolveLocalInferenceBinding = async (
     return { kind: 'unavailable', reason: 'This agent’s model runs on a computer that is not shared with this team',
       remedy: 'share' }
   }
+  // Named only to those who may use the computer: its owner, or a teammate it is shared with.
+  if (cliRefusal) return { kind: 'unavailable', ...cliRefusal, remedy: 'computer' }
   let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
@@ -201,6 +222,7 @@ const resolveLocalInferenceBinding = async (
       ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
         : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
       revision: binding.revision,
+      ...(cli ? { cli } : {}),
     },
     kind: 'local',
   }
@@ -286,8 +308,14 @@ export const localInferenceUnavailableNotice = (input: {
   isOwnerViewing: boolean
   reason: string
   remedy?: LocalInferenceRemedy
+  ownerStep?: string
 }): string => {
   const model = `[Settings → Model](/admin/agents/${input.agentId}?tab=settings)`
+  if (input.remedy === 'computer') {
+    return input.isOwnerViewing && input.ownerStep
+      ? `${input.reason}. ${input.ownerStep}, then send your message again.`
+      : `${input.reason}. It works again once its owner makes it available there.`
+  }
   if (input.remedy === 'sign-in') return `${input.reason}. Sign out, sign in again, then send your message again.`
   if (input.remedy === 'owner-sign-in') {
     return input.isOwnerViewing ? `${input.reason}. Sign in to Nessie in this team, then send your message again.`

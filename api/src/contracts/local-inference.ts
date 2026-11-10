@@ -6,7 +6,10 @@ import {
   LocalInferenceExecutorHostRequestSchema,
   LocalInferenceExecutorHostSchema,
   LocalInferenceHostListSchema,
+  LocalInferenceHostSchema,
   LocalInferenceGoodbyeSchema,
+  LocalCliEngineSchema,
+  LocalCliWithdrawReasonSchema,
   ObservedLocalModelSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -15,6 +18,21 @@ export {
   AgentAvailabilityProjectionSchema,
   LocalInferenceHostListSchema,
 }
+
+/**
+ * The owner's own host list. A Claude Code or Codex host (`role: 'local_cli'`)
+ * also names its engine, its added account and, while its computer does not
+ * offer it, why (executor docs/local-cli-engines.md §1).
+ */
+export const LocalInferenceHostListViewSchema = LocalInferenceHostListSchema.extend({
+  hosts: z.array(z.intersection(LocalInferenceHostSchema, z.object({
+    cli: z.object({
+      engine: LocalCliEngineSchema,
+      profileId: z.string().uuid().nullable(),
+      withdrawnReason: LocalCliWithdrawReasonSchema.nullable(),
+    }).strict().optional(),
+  }))),
+})
 export { LocalInferenceDaemonChallengeSchema, LocalInferenceDaemonConnectionSchema }
 export { LocalInferenceExecutorHostSchema }
 

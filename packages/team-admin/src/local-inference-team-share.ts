@@ -5,10 +5,11 @@ type Database = PrismaClient | Prisma.TransactionClient
 /**
  * Whether a teammate's run may use the agent's local model: the agent is
  * team-visible in `teamId` and owned by the computer's custodian, the host is
- * a physical local-weights host, and its computer is shared for use with
- * everyone in that team (`ExecutorTeamAccess.everyone`). The share is the
- * machine owner's authorization; this reads it live on every call and never
- * caches it. A personal ChatGPT host is never shared.
+ * a physical local-weights host or a Claude Code/Codex engine on it, and its
+ * computer is shared for use with everyone in that team
+ * (`ExecutorTeamAccess.everyone`). The share is the machine owner's
+ * authorization; this reads it live on every call and never caches it. A
+ * personal ChatGPT host is never shared.
  */
 export const localInferenceTeamShareAllows = async (db: Database, input: {
   agentId: string; hostId: string; organizationId: string; teamId: string
@@ -17,7 +18,8 @@ export const localInferenceTeamShareAllows = async (db: Database, input: {
     db.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
       systemManaged: false, visibility: 'team', teamId: input.teamId }, select: { ownerUserId: true } }),
     db.localInferenceHost.findFirst({ where: { id: input.hostId, organizationId: input.organizationId,
-      role: 'local_weights', revokedAt: null }, select: { custodianUserId: true, executorId: true } }),
+      role: { in: ['local_weights', 'local_cli'] }, revokedAt: null },
+    select: { custodianUserId: true, executorId: true } }),
   ])
   if (!agent?.ownerUserId || !host?.executorId || agent.ownerUserId !== host.custodianUserId) return false
   const executor = await db.executor.findFirst({ where: { id: host.executorId, organizationId: input.organizationId,

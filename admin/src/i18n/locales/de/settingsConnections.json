@@ -510,6 +510,27 @@
       "invalid": "Geben Sie eine ganze Zahl an Tokens ein, höchstens 1.000.000.",
       "failed": "Das Kontextfenster konnte nicht gespeichert werden. Versuchen Sie es erneut.",
       "required": "Geben Sie unten das Kontextfenster dieses Modells ein, um es zu verwenden."
+    },
+    "cli": {
+      "option": "{{engine}} auf {{computer}}",
+      "optionSubtitle": "Ihr eigener Tarif · Anfragen gehen an {{vendor}}",
+      "disclosure": "{{engine}} auf {{computer}} antwortet mit Ihrem eigenen {{vendor}}-Tarif. Anfragen und Antworten gehen an {{vendor}}; sie bleiben nicht auf dem Computer. Nessie berechnet keine zusätzliche Inferenzgebühr.",
+      "ready": "Online — Agenten, für die Sie es auswählen, senden ihre Anfragen mit Ihrem Tarif an {{vendor}}.",
+      "notReady": "Online — {{engine}} hat noch nicht gemeldet, dass es bereit ist.",
+      "switchedOff": "Auf {{computer}} ausgeschaltet. Schalten Sie dort in Nessie Computer „Bereitstellen“ für {{engine}} ein, um es wieder zu nutzen.",
+      "signedOut": "{{engine}} auf {{computer}} ist abgemeldet. Führen Sie `{{command}}` auf diesem Computer aus, um sich anzumelden.",
+      "notInstalled": "{{engine}} ist nicht auf {{computer}}. Installieren Sie es dort und melden Sie sich an, um es zu nutzen.",
+      "terminationUncertain": "Die vorherige Anfrage läuft in {{engine}} möglicherweise noch. Prüfen Sie das auf diesem Computer, bevor Sie fortfahren.",
+      "actionFailed": "Nessie konnte dieses Programm nicht aktualisieren. Versuchen Sie es erneut.",
+      "loadFailed": "Die KI-Programme auf Ihren Computern konnten nicht geladen werden.",
+      "loading": "KI-Programme auf Ihren Computern werden geladen…",
+      "capacityFailed": "Die gleichzeitigen Anfragen konnten nicht geändert werden. Versuchen Sie es erneut.",
+      "resume": "{{engine}} fortsetzen",
+      "pause": "{{engine}} pausieren",
+      "disconnect": "{{engine}} trennen",
+      "disconnectBody": "Agenten verwenden {{engine}} auf diesem Computer nicht mehr. Die Verbindung bleibt getrennt, bis der Computer erneut gekoppelt wird.",
+      "disconnectTitle": "{{engine}} trennen?",
+      "sharedCapacity": "Wie viele Anfragen {{engine}} auf diesem Computer gleichzeitig beantwortet."
     }
   },
   "accountsPresentation": {

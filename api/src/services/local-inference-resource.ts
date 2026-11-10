@@ -57,6 +57,8 @@ export const attachLocalInferenceResource = async (
         custodianUserId: input.host.custodianUserId, organizationId: input.host.organizationId,
         publicKey: proof.publicKey, publicKeyFingerprint: fingerprint,
         ...(source.kind === 'chatgpt' ? { inferenceSource: source } : {}),
+        // A Claude Code or Codex engine has a pool of its own and takes two turns at once.
+        ...(host.role === 'local_cli' ? { capacity: 2 } : {}),
         pausedAt: input.paused || host.pausedAt ? new Date() : null, healthReason: input.healthReason,
       },
     })
