@@ -759,16 +759,22 @@ const main = async () => {
     })
     runIds.push(alphaRun.id, betaRun.id)
 
-    // The live dot, while there still is one. The list polls at
-    // WATCHING_POLL_MS (5s) and each answer is delayed by the mock, so the
-    // window is real but not generous — hence a poll rather than one look.
+    // Both conversations are in the list by the name their first message gave
+    // them, and neither wears a run dot while its run is in flight: a green
+    // dot is the agent's own "its local model is online", never a
+    // conversation's (`AgentConversationList`). Until 2026-11-10 this step
+    // still waited for the "Running now" dot those rows lost on 2026-10-12.
     await goto(desktop, `${room}/threads/${alphaThreadId}`)
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
-    const sawLiveDot = await desktop.waitForFunction(() => {
+    await desktop.waitForFunction((titles) => {
       const rows = [...document.querySelectorAll('[data-testid="agent-conversation-row"]')]
-      return rows.some((row) => row.textContent?.includes('Running now'))
-    }, undefined, { timeout: 30_000 }).then(() => true).catch(() => false)
-    assert.ok(sawLiveDot, 'a conversation with a run in flight shows the live dot in the list')
+        .map((row) => row.textContent ?? '')
+      return titles.every((title) => rows.some((row) => row.includes(title)))
+    }, [ALPHA_QUESTION, BETA_QUESTION], { timeout: 30_000 })
+    assert.equal(
+      await desktop.locator('[data-testid="agent-conversation-row"]').filter({ hasText: 'Running now' }).count(), 0,
+      'a conversation with a run in flight wears no run dot in the list',
+    )
 
     const terminal = await pipeline.waitForTerminalRuns([alphaRun.id, betaRun.id], 90_000)
     assert.equal(terminal.get(alphaRun.id), 'completed', 'the first conversation’s run completes')
