@@ -133,11 +133,13 @@ export const formatNumber = (value: number, format?: NumberFormat, locale?: stri
 }
 
 /**
- * An axis tick: the widget's own format, shortened once the scale reaches ten
- * thousand so a tick never outgrows the gutter it is drawn in.
+ * A number where space is short — an axis tick, a ring's centre: the widget's
+ * own format, shortened once `scale` reaches ten thousand. `scale` is the
+ * largest value on the axis, so every tick of one axis is written the same
+ * way; left out, the value decides for itself.
  */
-export const formatAxisNumber = (value: number, format?: NumberFormat, locale?: string): string => {
-  if (Math.abs(value) < 10_000 || (format && !['number', 'currency', 'compact_number'].includes(format.kind))) {
+export const formatAxisNumber = (value: number, format?: NumberFormat, locale?: string, scale = value): string => {
+  if (Math.abs(scale) < 10_000 || (format && !['number', 'currency', 'compact_number'].includes(format.kind))) {
     return formatNumber(value, format, locale)
   }
   return new Intl.NumberFormat(activeLocale(locale), {
@@ -159,11 +161,18 @@ export const formatCell = (
   return value
 }
 
-/** A full date+time for a cell, as opposed to the axis's terse form. */
+/**
+ * A date and time for a cell, as opposed to the axis's terse form. The year is
+ * said only when it is not this one: a column of this week's events should not
+ * repeat the year down every row.
+ */
 export const formatTemporal = (value: string, locale?: string): string => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(activeLocale(locale), { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return new Intl.DateTimeFormat(activeLocale(locale), {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+  }).format(date)
 }
 
 export const formatAxisDate = (value: string | number, locale?: string): string => {

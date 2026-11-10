@@ -26,7 +26,7 @@ import type {
 import type { z } from 'zod'
 import { aggregateCategories, sortCategories } from './dashboard-chart-data'
 import {
-  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter,
+  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter, axisTicks,
 } from './widget-chart-chrome'
 import {
   SERIES_COLOR_COUNT,
@@ -221,14 +221,9 @@ export const ScatterWidgetView = ({
     }]
   })
   const color = markColor(widget.presentation.tone)
-  const numberAxis = {
-    axisLine: false,
-    tick: AXIS_TICK,
-    tickCount: 5,
-    tickFormatter: (value: number | string) => formatAxisNumber(Number(value), widget.format),
-    tickLine: false,
-    type: 'number' as const,
-  }
+  const numberAxis = { axisLine: false, tick: AXIS_TICK, tickCount: 5, tickLine: false, type: 'number' as const }
+  const xs = rows.map((row) => row.x)
+  const ys = rows.map((row) => row.y)
 
   return (
     <ChartLayout>
@@ -237,17 +232,19 @@ export const ScatterWidgetView = ({
           <CartesianGrid stroke={GRID_STROKE} />
           <XAxis
             {...numberAxis}
-            allowDecimals={!allIntegers(rows.map((row) => row.x))}
+            allowDecimals={!allIntegers(xs)}
             dataKey="x"
             name={widget.binding.x}
+            tickFormatter={axisTicks(xs, widget.format)}
             tickMargin={6}
           />
           <YAxis
             {...numberAxis}
-            allowDecimals={!allIntegers(rows.map((row) => row.y))}
+            allowDecimals={!allIntegers(ys)}
             dataKey="y"
             name={widget.binding.y}
-            width={axisGutter(rows.map((row) => row.y), widget.format)}
+            tickFormatter={axisTicks(ys, widget.format)}
+            width={axisGutter(ys, widget.format)}
           />
           <Tooltip content={<WidgetTooltip format={widget.format} />} cursor={{ stroke: 'var(--border-strong)' }} />
           <Scatter

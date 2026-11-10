@@ -103,6 +103,18 @@ export const StatWidgetView = ({
   )
 }
 
+/** The embedded table's 12px text averages this many pixels a glyph; a cell pads 8px each side. */
+const GLYPH_WIDTH = 6.6
+const CELL_PADDING = 16
+/** A column is sized for at most this much text; the rest truncates and shows in full on hover. */
+const MAX_COLUMN_GLYPHS = 44
+/** The narrowest a column is squeezed before the table scrolls sideways instead. */
+const MIN_COLUMN_WIDTH = 132
+/** Room for a bar cell's track, a chip's own padding, and the expand control over the last heading. */
+const BAR_ROOM = 72
+const CHIP_ROOM = 18
+const EXPAND_ROOM = 28
+
 const linkClass = 'inline-flex min-h-11 max-w-full items-center font-medium text-[color:var(--lnk)] '
   + 'hover:underline focus-visible:underline sm:min-h-0'
 
@@ -183,13 +195,28 @@ export const TableWidgetView = ({
     column.key,
     rows.reduce((largest, row) => (typeof row[column.key] === 'number' ? Math.max(largest, row[column.key] as number) : largest), 0),
   ]))
+  // Columns share the card in proportion to what they hold, so a table fits
+  // its card and long text truncates instead of pushing the last column out of
+  // sight. Below the width where that would crush every column, it scrolls.
+  const ideal = binding.columns.map((column, position) => {
+    const longest = visible.reduce(
+      (length, row) => Math.max(length, render(column.key, row.values[column.key] ?? null, column.format).length),
+      column.label.length,
+    )
+    return Math.min(longest, MAX_COLUMN_GLYPHS) * GLYPH_WIDTH + CELL_PADDING
+      + (column.display === 'bar' ? BAR_ROOM : column.display === 'badge' ? CHIP_ROOM : 0)
+      + (position === binding.columns.length - 1 ? EXPAND_ROOM : 0)
+  })
+  const idealTotal = ideal.reduce((sum, width) => sum + width, 0)
+  const floor = Math.round(ideal.reduce((sum, width) => sum + Math.min(width, MIN_COLUMN_WIDTH), 0))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <DataTable<IndexedDashboardRow>
-        columns={binding.columns.map((column) => ({
+        columns={binding.columns.map((column, position) => ({
           key: column.key,
           header: column.label,
+          width: `${(((ideal[position] ?? 0) / idealTotal) * 100).toFixed(2)}%`,
           // Numbers line up on the right so their magnitudes compare at a glance;
           // a bar cell carries its own alignment.
           ...(columnTypes.get(column.key) === 'number' && column.display !== 'bar' && column.display !== 'badge'
@@ -205,6 +232,8 @@ export const TableWidgetView = ({
         }))}
         expandable
         label={widget.presentation.title ?? t('dashboardTable')}
+        layout="fixed"
+        minWidth={`${floor}px`}
         presentation="embedded"
         rowKey={(row) => String(row.index)}
         rows={visible}
