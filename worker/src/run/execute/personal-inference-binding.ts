@@ -7,7 +7,7 @@ import {
 } from '@nessie/schemas'
 import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/db'
-import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant,
+import { personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant,
   } from '@nessie/team-admin'
 import type { RunLocalInferenceResolution } from './local-inference-binding.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -92,10 +92,6 @@ export const resolvePersonalInferenceBinding = async (
       || pin.personalAuthority.agent.id !== agent.id)) return unavailable('The admitted personal authority changed')
     if (Object.keys(principal).some((key) => principal[key as keyof typeof principal]
       !== prepared.data[key as keyof typeof principal])) return unavailable('Your ChatGPT account authority changed')
-    if (!await personalInferenceCloudPolicyAllows(deps.prisma, { organizationId: context.channel.organizationId,
-      teamId, modelName: model.name, providerModelId: model.providerModelId })) {
-      return unavailable('OpenAI cloud processing is not allowed in this team')
-    }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     if (pin && pin.personalAuthority.rootRunId !== rootRunId) return unavailable('The personal inference root changed')
     const root = await deps.prisma.run.findFirst({ where: { id: rootRunId,

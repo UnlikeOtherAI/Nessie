@@ -135,7 +135,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   } as unknown as ExecutionDependencies['prisma']
   const inference = createRunInference({ ...deps, prisma }, payload, {
     ...context, agent: { ...context.agent, model: 'mock-model', provider: 'openai' },
-  }, { budgetModelOverride: null, subscription: null,
+  }, { subscription: null,
     thinkingRecorder: {} as ThinkingRecorder, utilityModel: null })
   const sink: InvocationRecord[] = []
   const messages = [{ role: 'user' as const, content: 'Read the disk once.' }]
@@ -148,8 +148,8 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(first.metadata.stageId, 'direct', 'provider metadata survives the added tags')
   const workerInference = createRunInference({ ...deps, prisma }, payload, {
     ...context, agent: { ...context.agent, model: 'parent-selected', provider: 'openai', effort: 'high' },
-  }, { budgetModelOverride: null, subscription: null, thinkingRecorder: {} as ThinkingRecorder,
-    utilityModel: { model: 'cheaper-utility', provider: 'openai' } })
+  }, { subscription: null, thinkingRecorder: {} as ThinkingRecorder,
+    utilityModel: { effort: 'low', model: 'cheaper-utility', provider: 'openai' } })
   const child = await workerInference.runWorker(messages, [])
   assert.equal(requestModels.at(-1), 'parent-selected', 'task workers never substitute the utility model')
   assert.equal(workerInference.workerModelSnapshot.effort, 'high')
@@ -245,7 +245,6 @@ test('review labels and format diagnostics reach the first durable metering writ
 test('a local-device pin cannot fall through to the Ledger provider resolver', async () => {
   const { createRunInference } = await import('./run-inference.js')
   const inference = createRunInference(deps, payload, context, {
-    budgetModelOverride: null,
     local: {
       binding: {
         bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
@@ -272,7 +271,6 @@ test('local image preparation follows the pinned endpoint capability', async () 
     localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
     let prepared: boolean | undefined
     const inference = createRunInference(deps, payload, context, {
-      budgetModelOverride: null,
       local: { binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
         modelName: 'only-local', numCtx: 8192, revision: 1, supportsVision }, runFence: 'fence' },
       subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
@@ -300,7 +298,6 @@ test('a local pre-dispatch timeout keeps its classification without inventing us
     throw timeout
   } })
   const inference = createRunInference(timedOutDeps, payload, context, {
-    budgetModelOverride: null,
     local: { binding: { bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
       manifestDigest: 'a'.repeat(64), modelName: 'only-local', numCtx: 8192, revision: 1 }, runFence: 'fence' },
     subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
@@ -327,7 +324,6 @@ test('a revoked retained source fences task workers before local credential disp
     throw new Error('retained-source-revoked')
   } } as RunContext
   const inference = createRunInference(deps, payload, fenced, {
-    budgetModelOverride: null,
     local: { binding: { bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
       manifestDigest: 'a'.repeat(64), modelName: 'only-local', numCtx: 8192, revision: 1 }, runFence: 'fence' },
     subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,

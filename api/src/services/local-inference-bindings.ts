@@ -3,7 +3,6 @@ import type { NessieConfig } from '@nessie/config'
 import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
   lockLocalInferenceSelectionAuthority,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
-    personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import {
   resolveScopedSetting,
@@ -222,12 +221,6 @@ export const prepareLocalInferenceBindingInTransaction = async (
   if (model.inferenceSource?.kind === 'chatgpt' && !await personalInferenceHostSourceIsCurrent(tx, {
     hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id, source: model.inferenceSource,
   })) throw new LocalInferenceBindingError('SOURCE_CHANGED', 'The ChatGPT account changed; select it again.')
-  if (model.inferenceSource?.kind === 'chatgpt' && (!input.selectedTeamId || !model.providerModelId
-    || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
-      teamId: input.selectedTeamId, modelName: model.name, providerModelId: model.providerModelId }))) {
-    throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED',
-      'OpenAI cloud processing is not allowed for this team.')
-  }
   const version = await policyVersion(tx, input.organizationId)
   const binding = await tx.agentLocalInferenceBinding.create({
     data: {

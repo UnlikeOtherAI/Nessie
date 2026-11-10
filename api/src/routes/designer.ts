@@ -51,10 +51,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
       sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
       return reply
     }
-    // A 'degrade' decision is intentionally a no-op here: the Designer already
-    // resolves the cheapest model the deployment offers it (blueprint pin, else
-    // `NESSIE_DESIGNER_MODEL`, else the organisation default), so there is
-    // nothing more economical to fall back to. Only a hard block stops this.
+    // Only a hard block stops this; a budget never substitutes the model.
 
     await streamDesignerChat(
       reply,
