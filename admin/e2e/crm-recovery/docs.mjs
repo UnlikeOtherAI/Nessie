@@ -17,7 +17,9 @@ let log = ''
 server.stdout.on('data', chunk => { log += chunk })
 server.stderr.on('data', chunk => { log += chunk })
 let browser
+let activePage
 const evidence = []
+const errors = []
 try {
   let ready = false
   for (let attempt = 0; attempt < 240; attempt += 1) {
@@ -41,7 +43,7 @@ try {
     await context.route('**/*', route => new URL(route.request().url()).origin === origin
       ? route.continue() : route.fulfill({ status: 200, json: { data: { teams: [] } } }))
     const page = await context.newPage()
-    const errors = []
+    activePage = page
     page.on('pageerror', error => errors.push(String(error)))
     for (const [topic, anchor] of [['crm', 'tidy-records'], ['outreach', 'outbox']]) {
       for (const prefix of ['', '/de']) {
@@ -81,6 +83,12 @@ try {
     revision: process.env.CRM_RECOVERY_REVISION, before, evidence,
   }, null, 2))
   console.log(JSON.stringify({ passed: true, docs: evidence.length, before }))
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    console.error(JSON.stringify({ url: activePage.url(), errors, body: await activePage.locator('body').innerText() }))
+    await activePage.screenshot({ path: resolve(output, 'docs-failure.png'), fullPage: true })
+  }
+  throw error
 } finally {
   await browser?.close()
   if (server.exitCode === null) {
