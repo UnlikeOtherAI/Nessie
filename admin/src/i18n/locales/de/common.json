@@ -417,5 +417,6 @@
     "runningElsewhere": "Dieser Chat läuft in einem anderen Fenster.",
     "cardLoading": "Karte wird geladen…",
     "cardUnavailable": "Dieser Eintrag ist nicht verfügbar."
-  }
+  },
+  "retiredAgent": "Stillgelegter Agent"
 }

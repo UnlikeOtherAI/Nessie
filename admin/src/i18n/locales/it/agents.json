@@ -42,7 +42,7 @@
     "deleteAgent": "Elimina agente",
     "deleteTitle": "Eliminare l’agente?",
     "deleteTitleNamed": "Eliminare {{name}}?",
-    "deleteBody": "{{name}} smetterà di funzionare: verrà rimosso da tutti i canali in cui è presente, i suoi trigger verranno eliminati e tutte le esecuzioni in corso saranno annullate. Il lavoro svolto resterà nella cronologia.",
+    "deleteBody": "{{name}} verrà rimosso da tutti i canali, i suoi attivatori verranno eliminati e le esecuzioni in corso annullate. Le sue cartelle di documenti e i suoi file verranno eliminati. I messaggi e i riferimenti precedenti lo indicheranno come “Agente ritirato”.",
     "deleteFailed": "Impossibile eliminare questo agente.",
     "scope": {
       "ariaLabel": "Ambiti degli agenti",
@@ -84,7 +84,12 @@
     },
     "conversationFailed": "Impossibile aprire una conversazione con questo agente.",
     "conversationFailedTitle": "Nessuna conversazione aperta",
-    "message": "Messaggio"
+    "message": "Messaggio",
+    "downloadZip": "Scarica ZIP",
+    "preparingZip": "Preparazione dello ZIP…",
+    "zipStarted": "Download dello ZIP avviato.",
+    "downloadFailed": "Impossibile scaricare lo ZIP. L’agente e i suoi documenti non sono stati eliminati.",
+    "downloadLimit": "Lo ZIP supporta fino a 500 elementi e 60 MiB di contenuti dei file. Prima di eliminare, scarica i documenti in gruppi più piccoli da Documenti."
   },
   "detail": {
     "title": "Agente",

@@ -2,12 +2,10 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useDeleteAgent } from '../../../../facades/agents/mutations'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
+import { AgentDeleteDialog } from '../AgentDeleteDialog'
 import { Switch } from '../../../primitives/Switch'
 import { Disclosure } from '../../../shared/Disclosure'
 import { PageBody } from '../../../shared/PageBody'
@@ -54,9 +52,7 @@ const ModelDoorways = () => {
 const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
-  const deleteAgent = useDeleteAgent()
   const [open, setOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   return (
     <>
       <div>
@@ -64,7 +60,6 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
           className="admin-button admin-button-secondary admin-button-danger"
           data-testid="agent-delete"
           onClick={() => {
-            setError(null)
             setOpen(true)
           }}
           type="button"
@@ -72,29 +67,8 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
           {t('settings.deleteAgent')}
         </button>
       </div>
-      <ConfirmDialog
-        body={
-          <div className="grid gap-2">
-            <p>
-              {t('settings.deleteBody', { name: agent.name })}
-            </p>
-            {error ? <p className="text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-          </div>
-        }
-        confirmLabel={t('settings.deleteAgent')}
-        destructive
-        onCancel={() => setOpen(false)}
-        onConfirm={() => {
-          deleteAgent.mutate(agent.id, {
-            // The server is the authority; its refusal belongs on the dialog.
-            onError: (cause) => setError(formErrorMessage(cause, t('settings.deleteFailed'))),
-            onSuccess: () => void navigate('/admin/agents', { replace: true }),
-          })
-        }}
-        open={open}
-        pending={deleteAgent.isPending}
-        title={t('settings.deleteTitle', { name: agent.name })}
-      />
+      {open ? <AgentDeleteDialog agent={agent} onClose={() => setOpen(false)}
+        onDeleted={() => void navigate('/admin/agents', { replace: true })} /> : null}
     </>
   )
 }

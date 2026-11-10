@@ -190,7 +190,7 @@
     "aiModels": "AI models",
     "connectedAccounts": "Connected accounts",
     "deleteAgent": "Delete agent",
-    "deleteBody": "{{name}} will stop working: it is removed from every channel it was placed in, its schedules are deleted, and any run it has in flight is cancelled. Its past work stays in the record.",
+    "deleteBody": "Its document folders will be deleted too.",
     "deleteFailed": "Unable to delete this agent.",
     "deleteThisAgent": "Delete this agent",
     "deleteTitle": "Delete {{name}}?",

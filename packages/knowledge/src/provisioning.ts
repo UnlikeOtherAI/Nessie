@@ -229,7 +229,7 @@ export const ensureAgentDocsSpace = async (
 
     const [agent, project] = await Promise.all([
       tx.agent.findFirst({
-        where: { id: input.agentId, organizationId: input.organizationId },
+        where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
         select: { systemManaged: true, teamId: true },
       }),
       tx.project.findFirst({

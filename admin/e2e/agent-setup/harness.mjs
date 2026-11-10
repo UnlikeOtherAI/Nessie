@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { homedir } from 'node:os'
 import { isAbsolute, relative, resolve } from 'node:path'
 
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -18,10 +19,10 @@ if (requestedScreenshots) {
   }
 }
 export const SCREENSHOTS = resolve(
-  requestedScreenshots ?? resolve(REPO_ROOT, 'e2e/screenshots/agent-setup'),
+  requestedScreenshots ?? resolve(homedir(), '.nessie/testing/agent-setup'),
 )
 // A cold Vite transforms the fixture's whole module graph on first load.
-const FIRST_LOAD_MS = 180_000
+const FIRST_LOAD_MS = Number(process.env.AGENT_SETUP_FIRST_LOAD_MS ?? 180_000)
 export const SETTLE_MS = 60_000
 
 export const createHarness = (context, viewport) => {
@@ -34,17 +35,27 @@ export const createHarness = (context, viewport) => {
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(`${query}: ${message.text()}`)
     })
-    await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`)
-    await page.locator('[data-ready="true"]').waitFor({ timeout: FIRST_LOAD_MS })
+    const pending = new Set()
+    page.on('request', request => pending.add(request.url()))
+    page.on('requestfinished', request => pending.delete(request.url()))
+    page.on('requestfailed', request => pending.delete(request.url()))
+    try {
+      await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`, { waitUntil: 'commit' })
+      await page.locator('[data-ready="true"]').waitFor({ timeout: FIRST_LOAD_MS })
+    } catch (error) {
+      console.error('Fixture did not render', { pending: [...pending], problems })
+      throw error
+    }
     page.query = query
     return page
   }
 
-  const shoot = async (page, name) => {
+  const shoot = async (page, name, scrollBody = true) => {
     await page.waitForTimeout(300)
     const path = resolve(SCREENSHOTS, `${viewport.name}-${name}.png`)
     await page.screenshot({ path })
     shots.push(path)
+    if (!scrollBody) return
     const scrolled = await page.evaluate(() => {
       const body = document.querySelector('.admin-page-body')
       if (!body || body.scrollHeight <= body.clientHeight + 8) return false

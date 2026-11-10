@@ -1,7 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
-import { AGENT_EDIT_AUTHORITY_ERROR_CODES, resolveAgentEditAuthority, type AgentEditAuthorityErrorCode } from '@nessie/runtime'
+import { AGENT_EDIT_AUTHORITY_ERROR_CODES, AgentEditAuthorityError, assertAgentEditAuthority, resolveAgentEditAuthority, type AgentEditAuthorityErrorCode } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { recordKnowledgeChange } from '@nessie/knowledge'
 
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
 import { cancelAgentDelegations } from './agent-delegation-cancel.js'
@@ -10,6 +11,17 @@ export type DeleteAgentResult =
   | { kind: 'deleted'; agentId: string }
   | { kind: 'not_found' }
   | { kind: 'refused'; code: AgentEditAuthorityErrorCode; message: string }
+
+const deletionActor = (actorContext: AuthorizedActionContext) => ({
+  organizationId: actorContext.tenant.organizationId,
+  // Preserve the admitted request: identity fields alone cannot consume its UOA custody.
+  sourceActor: actorContext,
+  teamId: actorContext.tenant.teamId ?? null,
+  ...(actorContext.actionContext.uoaIdentity
+    ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+    : {}),
+  userId: actorContext.actor.actorId,
+})
 
 /**
  * Shared soft delete. The transaction revokes every standing way an agent can act.
@@ -21,12 +33,12 @@ export type DeleteAgentResult =
  * an organisation row every team works with, so it is found and then refused
  * with its own code.
  */
-export const deleteAgent = async (
+export const resolveAgentDeletion = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
   siteAgentInstallationId?: string,
-): Promise<DeleteAgentResult> => {
+) => {
   const agent = await prisma.agent.findFirst({
     where: {
       id: agentId,
@@ -39,28 +51,32 @@ export const deleteAgent = async (
       siteAgentInstallation: { select: { id: true, conversationEnabled: true } },
     },
   })
-  if (!agent || agent.deletedAt) return { kind: 'not_found' }
+  if (!agent || agent.deletedAt) return { kind: 'not_found' as const }
   if (agent.siteAgentInstallation?.id !== siteAgentInstallationId
-    && ((agent.siteAgentInstallation && !agent.siteAgentInstallation.conversationEnabled) || siteAgentInstallationId)) return { kind: 'not_found' }
-  const authority = await resolveAgentEditAuthority(prisma, {
-    organizationId: actorContext.tenant.organizationId,
-    // Preserve the admitted request: identity fields alone cannot consume its UOA custody.
-    sourceActor: actorContext,
-    teamId: actorContext.tenant.teamId ?? null,
-    ...(actorContext.actionContext.uoaIdentity
-      ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
-      : {}),
-    userId: actorContext.actor.actorId,
-  }, agent)
-  if (!authority.canEdit) return { kind: 'refused', ...(authority.refusal ?? { code: AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED, message: 'You cannot change this agent.' }) }
+    && ((agent.siteAgentInstallation && !agent.siteAgentInstallation.conversationEnabled) || siteAgentInstallationId)) return { kind: 'not_found' as const }
+  const authority = await resolveAgentEditAuthority(prisma, deletionActor(actorContext), agent)
+  if (!authority.canEdit) return { kind: 'refused' as const, ...(authority.refusal ?? { code: AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED, message: 'You cannot change this agent.' }) }
+  return { kind: 'allowed' as const, agent }
+}
+
+export const deleteAgent = async (
+  prisma: PrismaClient, actorContext: AuthorizedActionContext, agentId: string, siteAgentInstallationId?: string,
+): Promise<DeleteAgentResult> => {
+  const admission = await resolveAgentDeletion(prisma, actorContext, agentId, siteAgentInstallationId)
+  if (admission.kind !== 'allowed') return admission
+  const { agent } = admission
   const now = new Date()
   const deleted = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${agent.id}), hashtext('agent_docs'))`)
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM agents WHERE id = ${agent.id}::uuid FOR UPDATE`)
+    await assertAgentEditAuthority(tx, deletionActor(actorContext), agent)
     const claimed = await tx.agent.updateMany({
       where: {
         id: agent.id, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+        ownerUserId: agent.ownerUserId, visibility: agent.visibility, systemManaged: agent.systemManaged,
         AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
       },
-      data: { deletedAt: now },
+      data: { deletedAt: now, name: 'Retired Agent', avatarAttachmentId: null, avatarBackgroundColor: null },
     })
     if (claimed.count === 0) return false
     await cancelAgentDelegations(tx, {
@@ -88,14 +104,30 @@ export const deleteAgent = async (
     await tx.agentTrigger.deleteMany({ where: { agentId: agent.id } })
     await tx.run.updateMany({ where: { agentId: agent.id, status: { in: ['pending', 'waiting_approval', 'waiting_input'] } }, data: { status: 'cancelled', finishedAt: now, cancelRequestedAt: now, cancelRequestedByUserId: actorContext.actor.actorId } })
     await tx.run.updateMany({ where: { agentId: agent.id, status: 'running', cancelRequestedAt: null }, data: { cancelRequestedAt: now, cancelRequestedByUserId: actorContext.actor.actorId } })
-    await tx.knowledgeSpace.updateMany({ where: { ownerAgentId: agent.id }, data: { ownerAgentId: null } })
     await tx.agentMailbox.updateMany({ where: { agentId: agent.id }, data: { deletedAt: now } })
     await tx.sendAuthorizationGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.toolGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.executorAgentOperationGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { agentId: agent.id } })
+    // Keep the historical agent reference, but remove its entire document home.
+    // Journal locks come last, after capability and document writes.
+    const spaces = await tx.knowledgeSpace.findMany({
+      where: { organizationId: actorContext.tenant.organizationId, ownerAgentId: agent.id, deletedAt: null },
+      select: { id: true }, orderBy: { id: 'asc' },
+    })
+    await tx.knowledgeSpace.updateMany({
+      where: { id: { in: spaces.map(space => space.id) }, ownerAgentId: agent.id }, data: { deletedAt: now },
+    })
+    for (const space of spaces) await recordKnowledgeChange(tx, {
+      organizationId: actorContext.tenant.organizationId, spaceId: space.id, kind: 'space_archived',
+      actor: { type: actorContext.actor.actorType === 'user' ? 'user' : 'agent', id: actorContext.actor.actorId },
+    })
     return true
+  }).catch((error: unknown) => {
+    if (error instanceof AgentEditAuthorityError) return error
+    throw error
   })
-  if (!deleted) return { kind: 'not_found' }
+  if (deleted instanceof AgentEditAuthorityError) return { kind: 'refused', code: deleted.code, message: deleted.message }
+  if (!deleted) return { kind: 'not_found' as const }
   return { kind: 'deleted', agentId: agent.id }
 }

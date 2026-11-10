@@ -1,3 +1,4 @@
+import { startRetiredAgentDocumentSweep } from './control/retired-agent-documents.js'
 import { enqueueQueueJob, withSweepLock } from '@nessie/db'
 import { generateAgentConversationSuggestions } from '@nessie/team-admin'
 import {
@@ -73,6 +74,7 @@ export const registerContentIndexingSubscriptions = (
   decisionClient?: DecisionModelClient,
 ): void => {
   const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe } = deps
+  startRetiredAgentDocumentSweep({ prisma, files: fileService, pool, abortSignal })
   subscribe(DOCUMENT_EXTRACT_TOPIC, async job => {
     await executeDocumentExtractJob({ prisma, fileService, ledgerIdentity, signal: abortSignal },
       DocumentExtractJobPayloadSchema.parse(job.payload))

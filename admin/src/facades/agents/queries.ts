@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
@@ -459,3 +460,14 @@ export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedLis
   path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
   params: { scope: 'all', listTab: tab }, scope: tab,
 })
+
+/** Tombstones are identity-only and never enter an agent picker. */
+export const useRetiredAgentIds = () => {
+  const api = useApiClient()
+  const content = useTeamContentContext()
+  return useQuery<string[]>({
+    queryKey: agentKeys.retired(content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => api.get('/api/agents/retired-identities', z.string().uuid().array())),
+    enabled: content.key !== null,
+  })
+}

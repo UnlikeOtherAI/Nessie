@@ -1,4 +1,4 @@
-import { BULK_DOWNLOAD_MAX_BYTES, exportEntries, uniqueExportPath } from './bulk-export-plan'
+import { BULK_DOWNLOAD_MAX_BYTES, BULK_DOWNLOAD_MAX_ITEMS, exportEntries, exportName, uniqueExportPath, type ExportEntry } from './bulk-export-plan'
 import type { ApiClient } from '../../lib/api-client'
 import { isKnowledgeHtml } from '../../lib/knowledge-body'
 import { assertCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
@@ -13,7 +13,35 @@ export const downloadKnowledgeSelection = async (
   const context = readTeamContentContext()
   const pages = await fetchKnowledgeSpacePages(api, spaceId)
   assertCurrentTeamContent(context)
-  const entries = exportEntries(pages, ids)
+  await saveKnowledgeArchive(api, token, exportEntries(pages, ids), filename, context)
+}
+
+/** Verify the complete manifest before saving any ZIP; never omit an unreadable home or page. */
+export const downloadKnowledgeSpaces = async (
+  api: ApiClient, token: string | null,
+  spaces: readonly { id: string; name: string; pageCount: number }[], filename: string,
+) => {
+  const context = readTeamContentContext()
+  const entries: ExportEntry[] = []
+  const directories = new Set<string>()
+  for (const space of spaces) {
+    const pages = await fetchKnowledgeSpacePages(api, space.id)
+    assertCurrentTeamContent(context)
+    if (pages.length !== space.pageCount) throw new Error('The complete document home is unavailable')
+    const prefix = spaces.length > 1 ? uniqueExportPath(exportName(space.name), directories) + '/' : ''
+    const roots = pages.filter(page => !page.parentPageId).map(page => page.id)
+    const planned = pages.length ? exportEntries(pages, roots) : []
+    if (planned.length !== pages.length) throw new Error('Incomplete document hierarchy')
+    entries.push(...planned.map(entry => ({ ...entry, directory: prefix + entry.directory })))
+    if (entries.length > BULK_DOWNLOAD_MAX_ITEMS) throw new RangeError('export-size')
+  }
+  await saveKnowledgeArchive(api, token, entries, filename, context)
+}
+
+const saveKnowledgeArchive = async (
+  api: ApiClient, token: string | null, entries: ExportEntry[], filename: string,
+  context: ReturnType<typeof readTeamContentContext>,
+) => {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   const names = new Set(entries.filter(entry => entry.page.kind === 'folder')

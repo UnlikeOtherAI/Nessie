@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
+import { useTranslation } from 'react-i18next'
+import { useRetiredAgentIds } from '../facades/agents/queries'
 import { useAgentMenu } from '../facades/agents/menu-navigation'
 import { usePersonalAssistant } from '../facades/personal-assistant/hooks'
 import type { AgentIdentity } from '../components/shared/agent-identity'
@@ -36,6 +38,8 @@ export const AgentIdentityProvider = ({ children }: { children: ReactNode }) => 
   // alone. It stays identity-only; pickers, bindings and policy surfaces keep
   // reading `useAgents()`, which still excludes system agents.
   const agents = useAgentMenu('all')
+  const retired = useRetiredAgentIds()
+  const { t } = useTranslation('common')
   // Unconditional: the directory has to answer for the Personal Assistant on
   // every surface, not only the ones that happen to be showing its channel.
   const { data: personalAssistant } = usePersonalAssistant()
@@ -48,10 +52,11 @@ export const AgentIdentityProvider = ({ children }: { children: ReactNode }) => 
     if (personalAssistant?.agent) {
       byId.set(personalAssistant.agent.id, personalAssistant.agent)
     }
+    for (const id of retired.data ?? []) byId.set(id, { id, name: t('retiredAgent'), retired: true })
     return {
       lookup: (agentId?: string | null) => (agentId ? byId.get(agentId) ?? null : null),
     }
-  }, [agents, personalAssistant?.agent])
+  }, [agents, personalAssistant?.agent, retired.data, t])
 
   return <AgentIdentityContext.Provider value={value}>{children}</AgentIdentityContext.Provider>
 }
