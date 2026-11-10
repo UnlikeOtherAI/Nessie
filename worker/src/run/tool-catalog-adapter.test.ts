@@ -282,7 +282,7 @@ test('explicit saved procedures retain all slots and offer an authorized body re
   }))
   const rendered = buildMemoryContext({ memories })
   assert.equal(rendered.hasProcedureIndex, true)
-  assert.match(rendered.text!, /Procedure index \(unverified\)\. Read with memory_read before use/)
+  assert.match(rendered.text!, /Saved procedure \(opening only, unverified\): /)
   for (const memory of memories) assert.ok(rendered.text!.includes(`[memory ${memory.id}]`))
   assert.ok(!rendered.text!.includes('Stop after the bounded search.'), 'the index does not claim to be the full workflow')
   const input = { builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [],
@@ -295,4 +295,20 @@ test('explicit saved procedures retain all slots and offer an authorized body re
   assert.equal(catalog.isActive('memory_read'), true)
   assert.equal(createRunToolCatalog({ ...input,
     selectedOperationIds: new Set(['memory_search']) }).hasOperation('memory_read'), false)
+})
+
+test('a run catalog takes the wider schema budget, held to a quarter of a small model window', () => {
+  const executorDescriptors = ['desk_read', 'desk_write', 'desk_list'].map((toolName) => ({
+    toolName, description: `${toolName} ${'x'.repeat(10_000)}`, inputSchema: { type: 'object' },
+  }))
+  const input = { builtins: [], executorDescriptors, mcpToolset: { entries: [] } as never }
+  const ids = executorDescriptors.map((descriptor) => descriptor.toolName)
+  // About 7.5k estimated tokens: over the former 6k ceiling, inside the new one.
+  const wide = createRunToolCatalog({ ...input, model: 'claude-opus', contextWindowTokens: null })
+  assert.equal(wide.execute({ action: 'load', operationIds: ids }).success, true)
+  const small = createRunToolCatalog({ ...input, contextWindowTokens: 8_192 })
+  const refusal = small.execute({ action: 'load', operationIds: ids })
+  assert.equal(refusal.success, false)
+  assert.deepEqual((({ reason, budgetTokens }) => ({ reason, budgetTokens }))(JSON.parse(refusal.output)),
+    { reason: 'schema_budget', budgetTokens: 6_000 })
 })
