@@ -9,6 +9,7 @@ export const createRecoveryFixture = () => {
     'business-1': { ...base.records.businesses, id: 'business-1', deletedAt: null },
     'note-1': { id: 'note-1', displayName: 'A useful introduction', version: '1', deletedAt: null,
       values: { title: 'A useful introduction', body: 'Casey leads partnerships.' }, redactedKeys: [] } }
+  records['record-1'].values.company = { ...records['record-1'].values.company, recordId: 'business-1' }
   const calls = []
   let mode = 'normal'
   let binding = 'fixture-native-team-binding'

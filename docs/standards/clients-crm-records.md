@@ -570,6 +570,9 @@ freezes further mutations and offers a fresh include-deleted read of the same
 record. Only the observed requested state resolves it. An unchanged, failed or
 denied read leaves the outcome unknown; it never resends the mutation. A
 browser storage failure prevents dispatch.
+Deleted detail reuses the record's typed field renderer in read-only mode,
+including redaction, opening hours and named reference links, without mutation
+controls or raw native reference identifiers.
 
 
 ### Human approval limit
