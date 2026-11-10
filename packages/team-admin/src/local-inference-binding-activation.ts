@@ -1,5 +1,4 @@
 import { consumeLocalInferenceSelectionAuthority, lockLocalInferenceSelectionAuthority, type PreparedLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
-import { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 import type { Prisma } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { personalInferenceHostSourceIsCurrent } from './personal-inference-host-authority.js'
@@ -180,12 +179,6 @@ export const activateLocalInferenceBinding = async (
       organizationId: input.organizationId, ownerUserId: input.actor.userId, source: personal,
     })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
       'The ChatGPT account changed before Save; select it again.')
-    const providerModelId = (binding.capabilitySnapshot as { providerModelId?: unknown } | null)?.providerModelId
-    if (typeof providerModelId !== 'string' || !await personalInferenceCloudPolicyAllows(tx, {
-      organizationId: input.organizationId, teamId: input.teamId,
-      modelName: binding.modelName, providerModelId,
-    })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
-      'OpenAI cloud processing is not allowed for this team.')
     const live = originalAuthority.principal
     if (!live) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
       'The original computer authority is unavailable.')
