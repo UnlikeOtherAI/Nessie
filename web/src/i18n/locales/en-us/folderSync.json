@@ -1,0 +1,87 @@
+{
+  "intro": "Folder sync keeps a copy of your team’s documents in a folder on your own computer. Change a file there and Nessie gets the change; change it in Nessie and the folder follows. Use it to work in your usual apps, or to keep your documents to hand offline.",
+  "sections": {
+    "where": {
+      "title": "Where to find it",
+      "items": [
+        "On your computer: the <strong>Nessie Computer</strong> app → <strong>Documents</strong>.",
+        "In Nessie: <strong>Admin</strong> → <strong>Computers</strong> → your computer → <strong>Sync</strong>.",
+        "In Documents, a note at the bottom of the screen says <strong>Synced to</strong> your computer, or that sync needs you. Press it to open the Sync page."
+      ]
+    },
+    "before": {
+      "title": "Before you start",
+      "items": [
+        "Install Nessie Computer on the computer and connect it to your account. See <computers>Set up Nessie Computer</computers>.",
+        "The computer must be yours alone. Sync is not offered on a computer shared with a team."
+      ]
+    },
+    "turnOn": {
+      "title": "Turn it on",
+      "steps": [
+        "In Nessie Computer, open <strong>Documents</strong>.",
+        "Press <strong>Choose folder…</strong> and pick where the documents should go. Nessie suggests a Nessie folder in your Documents folder.",
+        "Switch on <strong>Keep a copy of</strong> your team’s documents <strong>on this computer</strong>. If the folder already has files in it, the app asks whether to add them to Nessie.",
+        "Press <strong>Allow in Nessie</strong>. Nessie opens your computer’s <strong>Sync</strong> page, which says <strong>Waiting for you</strong>.",
+        "Read what allowing means, then press <strong>Allow sync on this computer</strong>. The first copy starts; the page shows <strong>Starting</strong>, then <strong>Syncing</strong>, then <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Allowing lets sync act as you: it copies every document you can read in this team, sensitive and restricted ones included, and writes your changes back with your access. The copies on the computer are not encrypted, so anyone who can use that computer account can read them."
+      ]
+    },
+    "what": {
+      "title": "What is in the folder",
+      "items": [
+        "<strong>Folders</strong> appear as folders, one for each space and project you can read, with your own documents under My Documents.",
+        "<strong>Uploaded files</strong> keep their original format, and sync both ways when you can edit them.",
+        "<strong>Documents</strong> become Markdown (.md) files and sync both ways. A document with formatting a Markdown file cannot hold is read-only on the computer.",
+        "<strong>Spreadsheets</strong> become .xlsx files of their latest saved version, and are read-only on the computer. Edit them in Nessie."
+      ],
+      "after": [
+        "Not copied: agents’ own documents, documents shared with you one by one, archived documents, links and shortcuts, and files over 5 GB. A brand-new spreadsheet appears once its first version is saved."
+      ]
+    },
+    "decide": {
+      "title": "When sync needs you",
+      "text": [
+        "Sync settles most things by itself. When it cannot, the Sync page says <strong>Needs you</strong> and the note in Documents says sync needs you."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — a file changed in both places at once. Both versions are kept. Press <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong>, or <strong>Open document</strong> to look first.",
+        "<strong>Deletions waiting for you</strong> — many files were deleted on the computer at once. Nessie keeps them until you choose <strong>Put the files back</strong> or <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — what sync settled by itself, such as an edit to a read-only file kept beside it. Press <strong>Dismiss</strong> once you have read one."
+      ],
+      "after": [
+        "Nessie Computer has its own <strong>Files to check</strong> list for the same decisions, and keeps files that sync removed under <strong>Deleted files</strong> for 30 days."
+      ]
+    },
+    "stop": {
+      "title": "Pause or turn it off",
+      "items": [
+        "<strong>Pause</strong> stops everything moving between Nessie and the computer until you press <strong>Resume</strong>.",
+        "<strong>Turn off</strong> stops sync. The files already on the computer stay there; nothing is deleted."
+      ]
+    },
+    "words": {
+      "title": "What the words mean",
+      "items": [
+        "<strong>Up to date</strong> — the folder matches Nessie.",
+        "<strong>Syncing</strong> — files are being brought up to date.",
+        "<strong>Needs you</strong> — something waits for your decision.",
+        "<strong>Paused</strong> — you paused it.",
+        "<strong>Stopped</strong> — sync can no longer act for you, for example because your access changed. Press <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — the computer is not connected. Changes wait on both sides.",
+        "<strong>Folder missing</strong> or <strong>Disk full</strong> — fix it on the computer and sync carries on."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Sync covers one team at a time, and everything you can read in it. You cannot pick single folders.",
+        "Files cannot move between spaces in the synced folder. Move them in Nessie instead.",
+        "Organization owners and admins can see that a computer syncs and turn it off, but never see the file names.",
+        "For everything else about documents, see <documents>Documents</documents>."
+      ]
+    }
+  }
+}
