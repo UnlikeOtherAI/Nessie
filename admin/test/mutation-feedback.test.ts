@@ -116,6 +116,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
   'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
   'pages/project/ProjectBoardTab.tsx': REASON,
+  'components/features/dev/NewSessionDialog.tsx':
+    'The dialog renders the rejection itself: `start.isError` picks between the refused and the lost-answer notice '
+    + 'beside the form, and its facade hook (useStartExecutorSession) declares the onError that keeps the toast out.',
 }
 
 type MutationFile = {

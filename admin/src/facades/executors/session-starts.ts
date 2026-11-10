@@ -52,6 +52,11 @@ export const useStartExecutorSession = (executorId: string) => {
     onSuccess: (status) => {
       queryClient.setQueryData(executorKeys.sessionStart(executorId, status.id), status)
     },
+    // The dialog says every failure beside its form, so the app-wide toast stays out of it. A failed
+    // start also means the form's picture of the computer may be stale: read what it offers again.
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: executorKeys.sessionStartOptions(executorId) })
+    },
   })
 }
 
