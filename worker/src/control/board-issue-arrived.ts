@@ -2,9 +2,12 @@ import type { PrismaClient } from '@prisma/client'
 import { BoardIssueArrivedPayloadSchema, TaskEventOriginSchema, type TriggerTicketDispatchJobPayload } from '@nessie/schemas'
 
 import { fireInternalEvent } from './internal-event-fire.js'
+import type { InternalEventAuthorization } from './internal-event-hooks.js'
 
 /** The source import and durable dispatch share a transaction; retries reuse the task's creation event. */
-export const dispatchBoardIssueArrived = async (prisma: PrismaClient, job: TriggerTicketDispatchJobPayload) => {
+export const dispatchBoardIssueArrived = async (
+  prisma: PrismaClient, job: TriggerTicketDispatchJobPayload, authorization: InternalEventAuthorization = {},
+) => {
   const event = await prisma.taskEvent.findFirst({
     where: { id: job.taskEventId, eventType: 'created', task: { organizationId: job.organizationId } },
     select: { payload: true, taskId: true },
@@ -23,6 +26,6 @@ export const dispatchBoardIssueArrived = async (prisma: PrismaClient, job: Trigg
       scope: { kind: 'board_source', ref: parsed.data.sourceId },
       subject: { key: event.taskId, label: 'Issue triage' },
       dedupeKey: event.taskId, payload: parsed.data, summary: parsed.data,
-    })
+    }, authorization)
   })
 }

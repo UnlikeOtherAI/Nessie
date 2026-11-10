@@ -7,6 +7,7 @@ import {
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
   INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON,
   InternalEventDeliveryPayloadSchema,
+  HumanAuthorizationOriginSchema,
   internalEventByName,
   internalEventConfigArm,
   internalEventDeliveryKey,
@@ -28,6 +29,7 @@ import {
   fireHooksFor,
   fixedThreadPlace,
   type InternalEventFireInput,
+  type InternalEventAuthorization,
   type InternalEventThreadPlace,
   type InternalEventTriggerRow,
   type RecheckOutcome,
@@ -81,6 +83,7 @@ export class InternalEventPayloadTooLarge extends Error {
 }
 
 type Fire = {
+  authorization: InternalEventAuthorization
   entry: InternalEventDefinition
   input: InternalEventFireInput
   payload: Record<string, unknown>
@@ -187,7 +190,7 @@ const recheckOf = async (
   const built = triggerRowOf(live, fire)
   if ('pause' in built) return built
   const checked = await fireHooksFor(fire.entry.name).recheck(tx, {
-    entry: fire.entry, trigger: built.row, fire: fire.input,
+    entry: fire.entry, trigger: built.row, fire: fire.input, ...fire.authorization,
   })
   if (checked.kind === 'skip' && !Object.hasOwn(fire.entry.skipReasons, checked.reason)) {
     throw new Error(`${fire.entry.name} has no skip reason ${checked.reason}.`)
@@ -242,10 +245,12 @@ const wake = async (
   // As the agent, and never as a person: not the source's, not the installer.
   // The room's owning team, never `Channel.teamId`: a shared room's is the
   // channel root's hidden system team, which run admission refuses.
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(row.config['authorizerOrigin'])
   const actorContext = withActionContext(buildAgentActorContext({
     agentId: row.agentId,
     channelId: place.channel.id,
     effectiveUserId: null,
+    ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
     organizationId: row.organizationId,
     projectId: place.channel.projectId,
     source: fire.entry.purpose,
@@ -318,7 +323,7 @@ const fireOne = async (
   const hooks = fireHooksFor(fire.entry.name)
   const place = fire.entry.threads === 'fixed'
     ? await fixedThreadPlace(tx, row)
-    : await hooks.subjectThread(tx, { entry: fire.entry, trigger: row, fire: fire.input, facts })
+    : await hooks.subjectThread(tx, { entry: fire.entry, trigger: row, fire: fire.input, facts, ...fire.authorization })
   const outcome = await wake(tx, { row, fire, place, deliveryId, facts, foldOnly: allowance === 'fold_only' })
   if (outcome === 'limited') return limited()
   await settle(tx, { deliveryId, triggerId: live.id, fire, outcome, threadId: place.threadId })
@@ -335,6 +340,7 @@ const fireOne = async (
 export const fireInternalEvent = async (
   tx: Prisma.TransactionClient,
   input: InternalEventFireInput,
+  authorization: InternalEventAuthorization = {},
 ): Promise<InternalEventFireOutcome> => {
   const entry = internalEventByName(input.event)
   if (!entry) throw new Error(`${input.event} is not an internal event of the catalogue.`)
@@ -356,7 +362,7 @@ export const fireInternalEvent = async (
     ...(input.agentId ? { agentId: input.agentId } : {}),
   })
   if (live.length === 0) return { kind: 'no_trigger' }
-  const fire: Fire = { entry, input, payload, summary, now: input.now ?? new Date() }
+  const fire: Fire = { entry, input, payload, summary, now: input.now ?? new Date(), authorization }
   const deliveries: Delivered[] = []
   for (const trigger of live) deliveries.push(await fireOne(tx, trigger, fire))
   return { kind: 'fired', deliveries }

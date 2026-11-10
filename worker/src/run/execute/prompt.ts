@@ -202,6 +202,7 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    `Your agent ID is ${context.agent.id}. Use it when an available tool needs your own agentId.`,
     context.channel.dashboardId
       ? `This is the permanent shared conversation for dashboard ${context.channel.dashboardId} `
         + `in project ${context.channel.projectId}. Everyone entitled to this dashboard can read and contribute. `
