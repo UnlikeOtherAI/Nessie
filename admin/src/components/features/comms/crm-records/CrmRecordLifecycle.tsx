@@ -22,7 +22,7 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
   const { t } = useTranslation('commsCrm')
   const identity = useCrmIdentity()
   const api = useApiClient()
-  const key = `crm-lifecycle:${identity}:${schema.provider}:${schema.teamId}:${schema.authorityId}:${schema.objectId}:${record.id}`
+  const key = `crm-lifecycle:${identity}:${schema.provider}:${schema.teamId}:${schema.authorityId}:${schema.authorityBinding ?? ''}:${schema.objectId}:${record.id}`
   const [pending, setPending] = useState(() => load(key))
   const [resuming, setResuming] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -46,6 +46,7 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
   })
   const operation = pending?.operation ?? (record.deletedAt ? 'restore' : 'delete')
   const dispatch = async (confirm = false) => {
+    if (!schema.authorityBinding) { setNotice('readFailed'); return }
     const continuation = action.result?.state === 'confirmation' ? action.result.continuation : null
     if (confirm && !continuation) return
     // Persist the uncertain state before sending, including when a confirmation response may be lost.
