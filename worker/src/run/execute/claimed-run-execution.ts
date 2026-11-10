@@ -1,5 +1,3 @@
-import { actorContextInTeam } from '../pa-tools/access.js'
-import { resolveDocumentResearchModel } from '../../documents/research-model.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -48,7 +46,7 @@ export const executeClaimedRun = async (
     onSetupDone: () => void
   },
 ) => {
-  const { funding: { localLane, subscriptionBinding, budgetGate, organizationPays }, handoffLocator,
+  const { funding: { localLane, subscriptionBinding, organizationPays }, handoffLocator,
     deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
     documentStream, executionDeps, presence, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
@@ -84,18 +82,10 @@ export const executeClaimedRun = async (
     ]
     : setup.initialMessages
 
-  // Utility model resolution is telemetry-grade: if it cannot be confirmed on
-  // the run's own provider route, the run's own model is used.
-  // A subscription run has no utility model. `NESSIE_UTILITY_MODEL` names a
-  // model from the Ledger catalogue, which a subscription backend may simply
-  // not serve — resolving it would fail every compaction and note call. This
-  // returns null explicitly rather than relying on the org lookup missing.
-  const utilityModel = subscriptionBinding
-    ? null
-    : await resolveUtilityModel(deps.prisma, {
-      organizationId: context.channel.organizationId,
-      providerKey: budgetGate.modelOverride?.provider ?? context.agent.provider,
-    }).catch(() => null)
+  // Helpers (compaction, checkpoint notes, document analysis) on the
+  // organisation's models run on the team's Low tier; a run on a person's own
+  // model keeps every helper call on that model and its purse.
+  const utilityModel = organizationPays ? await resolveUtilityModel(deps.prisma, context) : null
 
   // One Stop/Pause watch per execution (`run-control.ts`), started with the
   // loop: it feeds the run-scoped signal every tool call and model call of the
@@ -103,11 +93,6 @@ export const executeClaimedRun = async (
   // outcome's own handover — a paused run's checkpoint — is never cut short.
   let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
-    resolveDocumentResearchModel: subscriptionBinding || localLane.kind === 'local' ? undefined
-      : () => resolveDocumentResearchModel(deps.prisma, { actorContext: actorContextInTeam(payload.actorContext,
-        context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? null),
-        ledgerIdentity: deps.ledgerIdentity ?? null }),
-    budgetModelOverride: budgetGate.modelOverride,
     controlSignal: () => control?.current(),
     local: localLane.kind === 'local'
       ? { binding: localLane.binding, runFence: claimToken }
@@ -135,12 +120,11 @@ export const executeClaimedRun = async (
     claimToken,
   )
   const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
-  // Resolved once per run against the model this run will actually use
-  // (the budget gate's degrade override wins over the agent's own).
+  // Resolved once per run against the model this run will actually use.
   const cacheReadWeight = await resolveCacheReadWeight(deps.prisma, {
-    model: budgetGate.modelOverride?.model ?? context.agent.model,
+    model: context.agent.model,
     organizationId: context.channel.organizationId,
-    provider: budgetGate.modelOverride?.provider ?? context.agent.provider,
+    provider: context.agent.provider,
   })
   const deadline = await clientsServiceRunDeadline(deps.prisma, context.run.id, payload.actorContext)
   control = watchRunControl(deps.prisma, context.run.id, deadline)

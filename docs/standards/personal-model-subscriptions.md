@@ -154,9 +154,9 @@ Facts not restated there:
   model-judged post-run memory extractor is part of this memory lane: it uses
   the deployment utility route and never reads or changes the source run's
   personal-subscription pin.
-- **Utility model is explicitly null** for a subscription run, not a lookup
-  miss: `NESSIE_UTILITY_MODEL` names a Ledger-catalogue model a subscription
-  backend may not serve.
+- **Utility model is explicitly null** for a subscription run: the utility
+  model is the organisation's Low tier, so a person's plan never pays for it
+  and every helper call stays on the run's own model.
 - Package `@nessie/model-subscriptions` (adapters, vault store, coordinator);
   routes `/api/model-subscriptions*`; surfaces are the Your AI plans
   section on Connected accounts' AI plans tab (`/settings/accounts?tab=ai`),
@@ -328,9 +328,11 @@ database check keeps a null `subscription_id` to private (non-empty
 `scope_user_id`) rows, so an agent-wide grant always names a plan. Writing one
 goes through `assertAgentModelSelection` with the picker's team, so an
 organisation-, team- or region-blocked pair is refused and an unchanged choice
-still passes. Run admission applies it only while the run's owning team still
-allows the pair; otherwise the built-in runs on its shared model, exactly as
-for somebody who never chose. A shared agent shown model-only gains no Ledger
+still passes. At run admission a private tier (`model_tier`) replaces the
+shared row's tier for that run, which then resolves through the installation's
+plan under the run's team residency like any agent's
+(`worker/src/run/execute/organisation-model.ts`); a private personal model
+keeps its pair and effort. A shared agent shown model-only gains no Ledger
 choices — its Ledger model is its configuration, edited by its editors. A
 built-in also offers the models on the person's own computers: the private row
 then points at the person's own approved binding

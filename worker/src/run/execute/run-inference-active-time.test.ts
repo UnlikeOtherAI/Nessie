@@ -72,7 +72,7 @@ test('a worker beyond sibling effort targets charges actual provider time', asyn
   run: { id: 'run', createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
   const inference = createRunInference({ prisma } as ExecutionDependencies, payload, context, {
-    budgetModelOverride: null, subscription: null, utilityModel: null, thinkingRecorder: {} as ThinkingRecorder,
+    subscription: null, utilityModel: null, thinkingRecorder: {} as ThinkingRecorder,
   })
   const messages = [{ role: 'user' as const, content: 'Complete the assigned work.' }]
   await inference.runWorker(messages, [])
