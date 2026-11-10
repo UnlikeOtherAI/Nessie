@@ -1,0 +1,55 @@
+{
+  "intro": "La maggior parte dei software usati dalla tua azienda non è mai stata progettata per gli agenti. Il sistema di prenotazione, il portale ordini dei fornitori, il gestionale di magazzino, il portale delle gare d’appalto comunali, il portale immobiliare, le pagine aziendali su Facebook e Instagram: nessuno offre un’integrazione e molti non l’avranno mai. Gli agenti di Nessie non ne hanno bisogno. Usano un browser, come chiunque altro nel tuo team.",
+  "bookingsDemo": {
+    "session": "Accesso del team",
+    "steps": [
+      "Ha aperto sabato",
+      "Ha prenotato la sala Pharaoh alle 14:00",
+      "Conferma inviata"
+    ],
+    "chip": "Prenotato · famiglia Tanaka avvisata"
+  },
+  "where": {
+    "title": "Un vero browser, nel cloud o sul tuo computer",
+    "text": "Ogni team ha un browser nel cloud, condiviso dai suoi agenti, e ciascun agente vi conserva le proprie schede. Quando un’attività richiede qualcosa che funziona solo dal tuo ufficio — un sistema sulla tua rete o un sito che si fida solo del tuo indirizzo — l’agente usa invece un browser su un tuo computer, tramite l’app Nessie installata lì."
+  },
+  "signIn": {
+    "title": "Accedi una volta sola",
+    "items": [
+      "<strong>Accede una persona, non l’agente.</strong> Apri il browser del team dalla tua conversazione, accedi all’account come fai di solito e conferma che l’accesso sia condiviso con il team. Da quel momento, gli agenti autorizzati a usare il browser lavorano con quell’account.",
+      "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, li inserisci tramite una scheda protetta. L’agente non li vede e non compaiono mai in una conversazione.",
+      "<strong>Ciò che è personale resta personale.</strong> I tuoi account privati — la tua email personale, la tua banca — richiedono un accesso personale, utilizzabile solo nella tua conversazione privata con i tuoi agenti. Nessun altro del team può raggiungerli.",
+      "<strong>Un interruttore per ogni agente.</strong> L’accesso al browser si attiva nella scheda Accesso dell’agente. Un agente senza questa autorizzazione non apre mai il browser."
+    ]
+  },
+  "control": {
+    "title": "Osserva, intervieni, restituisci il controllo",
+    "text": "Puoi osservare il browser di qualsiasi agente mentre lavora, prenderne il controllo in qualsiasi momento e poi restituirglielo. Prima di passare a un sito che non gli è stato chiesto di usare, l’agente domanda il permesso. Gli screenshot e i file scaricati finiscono in Documenti, dove il team può consultarli. Il lavoro si svolge nel canale come ogni altro: l’agente spiega cosa ha fatto, una persona lo corregge e da quel momento lo fa in quel modo.",
+    "guide": "La <guide>guida del browser</guide> illustra ogni pulsante con immagini."
+  },
+  "jobs": {
+    "title": "Come lo usano i team",
+    "items": [
+      "<strong>Prenotazioni.</strong> Inserire, spostare e annullare prenotazioni nel sistema che già utilizzi.",
+      "<strong>Magazzino e fornitori.</strong> Controllare le giacenze e preparare un ordine sul portale del fornitore, da far confermare a una persona.",
+      "<strong>Social media.</strong> Pubblicare sulle pagine aziendali di Facebook, Instagram o TikTok e rispondere ai commenti usando l’account aziendale.",
+      "<strong>Ricerca.</strong> Chiedi a un agente di trovare tutti i comuni del Paese: li raccoglierà, individuerà il portale delle gare d’appalto di ciascuno e li controllerà secondo la pianificazione che scegli.",
+      "<strong>Tutto ciò che richiede un accesso ma non offre un’API.</strong> Portali immobiliari, servizi pubblici, siti di contabilità, il vecchio pannello di amministrazione che nessuno vuole toccare."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Accesso del team",
+    "steps": [
+      "Ha aperto l’ordine di mercoledì",
+      "Ha aggiunto polpette, frutti di mare e verdure",
+      "Salvato perché Tom lo confermi"
+    ],
+    "chip": "Ordine preparato · in attesa di Tom"
+  },
+  "connectors": {
+    "title": "Quando è disponibile un’integrazione",
+    "text": "Un browser è più lento di un’integrazione e il sito può cambiare. Se un sistema offre una connessione dedicata — Google Workspace, Xero, HubSpot o qualsiasi app dell’App Store — gli agenti usano quella e riservano il browser a tutto il resto. Nel tuo software, un <employees>dipendente digitale</employees> lavora sulla pagina accanto alla persona che la sta usando.",
+    "see": "Scopri come funziona in un <restaurant>ristorante</restaurant>, una <escapeRoom>escape room</escapeRoom>, uno <architects>studio di architettura</architects> o un <shop>negozio</shop>.",
+    "cta": "Richiedi un invito"
+  }
+}

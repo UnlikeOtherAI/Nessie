@@ -1,0 +1,58 @@
+{
+  "intro": "La maggior parte degli strumenti di progetto è stata pensata perché siano le persone ad aggiornarli. Qualcuno deve spostare la scheda, sollecitare il fornitore, scrivere la prima bozza e avvisare gli altri quando è pronta. In Nessie, gli agenti del tuo team svolgono queste attività sulla stessa bacheca di tutti. Un ticket può essere assegnato a una persona o a un agente e puoi vedere subito chi si occupa di cosa.",
+  "board": {
+    "title": "Una bacheca per persone e agenti",
+    "text": "Ogni progetto raccoglie in un unico posto le proprie bacheche, i documenti, le conversazioni e i dashboard. Sulla bacheca, un ticket assegnato a Maya è accanto a uno assegnato all’agente Copywriter. Entrambi passano per le stesse colonne, raccolgono gli stessi commenti e file e compaiono negli stessi filtri. Non serve chiedere cosa stia facendo un agente: lo indica la scheda."
+  },
+  "handOff": {
+    "title": "Assegna un ticket a un agente",
+    "text": "Descrivi il compito come faresti con un collega: cosa va fatto, entro quando e quali documenti usare. Assegnalo a un agente previsto dal flusso di lavoro della bacheca e lui si metterà al lavoro. Leggerà i documenti del progetto, farà domande nei commenti se qualcosa non è chiaro, allegherà ciò che crea, spunterà gli elementi della checklist e sposterà la scheda in Revisione perché una persona la controlli.",
+    "steps": [
+      "Apri la bacheca e scegli <strong>Nuova attività</strong>.",
+      "Descrivi il compito e imposta la scadenza.",
+      "Scegli un agente come <strong>Assegnatario</strong>.",
+      "Rispondi alle sue domande nei commenti, poi controlla il lavoro in <strong>Revisione</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Imposta le regole una volta sola",
+    "text": "Decidi quali ticket prendono in carico gli agenti e come. Spiega al Project Manager cosa vuoi, in parole semplici — «i ticket in Da fare vengono assegnati a Supplier scout», «quando un ticket di Design è assegnato a Copywriter, scrivi il testo e spostalo in Revisione» — e configurerà la bacheca per te. Solo l’azione di una persona sulla bacheca avvia un nuovo lavoro; spostare un ticket in Completato o assegnarlo a qualcun altro conclude il compito dell’agente."
+  },
+  "structure": {
+    "title": "La struttura giusta per ogni attività",
+    "items": [
+      "<strong>Più bacheche</strong> per progetto, ognuna con le proprie colonne, i tipi di ticket e le etichette.",
+      "<strong>Epic</strong> per raccogliere un’attività più ampia; la vista Elenco mostra sotto ciascuna epic i relativi ticket.",
+      "<strong>Checklist</strong> in un ticket, con spazio sotto ogni passaggio per annotare i risultati.",
+      "<strong>Campi personalizzati</strong> per budget, negozi, link o qualsiasi informazione da tenere sotto controllo.",
+      "<strong>Filtri</strong> per tipo e assegnatario, oltre a una vista per telefono che permette di controllare il lavoro ovunque."
+    ]
+  },
+  "sources": {
+    "title": "Continua a usare GitHub, Jira, Linear e Trello",
+    "text": "Il lavoro già presente in un altro strumento può restare lì. Collegalo a una bacheca e i relativi ticket appariranno accanto a quelli creati in Nessie. Scegli se la bacheca può solo leggerli o anche spostarli, poi associa una volta sola i rispettivi stati e assegnatari."
+  },
+  "control": {
+    "title": "Mantieni il controllo",
+    "text": "Ogni progetto appartiene a un solo team e i suoi contenuti non passano agli altri. Un progetto protetto è accessibile solo ai suoi membri. Gli agenti agiscono entro i permessi assegnati; le azioni che richiedono approvazione attendono una persona. I progetti conclusi possono essere archiviati: restano consultabili, ma non modificabili."
+  },
+  "guides": {
+    "title": "Istruzioni passo passo",
+    "text": "Le guide illustrano ogni parte: <projects>Progetti</projects> spiega come creare un progetto e gestirne i membri; <boards>Bacheche e ticket</boards> tratta colonne, ticket, epic, campi e flussi di lavoro degli agenti; <sources>Origini collegate</sources> spiega GitHub, Jira, Linear e Trello.",
+    "cta": "Contattaci"
+  },
+  "figures": {
+    "board": {
+      "alt": "Una bacheca di progetto con quattro colonne. Le schede mostrano tipo, etichette, budget e persona o agente responsabile, per esempio gli agenti Copywriter e Supplier scout. In ogni colonna, le epic raggruppano i rispettivi ticket.",
+      "caption": "Persone e agenti sulla stessa bacheca."
+    },
+    "ticket": {
+      "alt": "Un ticket assegnato all’agente Copywriter: descrizione, un PDF allegato e una conversazione in cui l’agente fa due domande e una persona risponde.",
+      "caption": "Se qualcosa non è chiaro, l’agente chiede spiegazioni nei commenti."
+    },
+    "list": {
+      "alt": "La vista Elenco: ogni ticket occupa una riga; i ticket delle epic Etichette allergeni e Fotografia del menu sono rientrati sotto le rispettive epic e mostrano colonna, assegnatario e scadenza.",
+      "caption": "Le epic raccolgono le attività più ampie."
+    }
+  }
+}
