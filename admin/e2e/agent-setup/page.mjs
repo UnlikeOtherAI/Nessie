@@ -112,7 +112,8 @@ try {
     // A memory open beside the list, as a person reads one.
     if (phase === 'after' && await open(`${profile}?tab=memories`)) {
       const row = page.locator('[data-testid="memory-list"] button').first()
-      if (await row.isVisible().catch(() => false)) {
+      // The list arrives after the tab does.
+      if (await row.waitFor({ timeout: 20_000 }).then(() => true, () => false)) {
         await row.click()
         await shot('manager-memories-open')
       }
