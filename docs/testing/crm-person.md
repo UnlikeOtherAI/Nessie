@@ -34,6 +34,9 @@ and outreach guide sections at desktop/phone widths and checks them under the
 German header too. `CRM_RECOVERY_BEFORE=1` selects base assertions;
 `CRM_RECOVERY_REVISION` records the served revision and `CRM_RECOVERY_SHOTS_DIR`
 must name an evidence directory outside the checkout.
+`CRM_RECOVERY_CAPTURE_ONLY=1` captures the existing page comparisons without
+running mutations; the phone People comparison opens More to show its changed
+Deleted doorway instead of using an unchanged collapsed header as evidence.
 
 
 Native human `approval` remains unsupported: its `requestState` is discarded.
