@@ -1,10 +1,13 @@
 {
   "schema": 1,
-  "title": "A shorter agent page, finished schedules marked Done, and a message box on the agent's opening page",
+  "title": "A shorter agent page, finished schedules marked Done, a message box on the agent's opening page, and a conversation's files as a grid",
   "changes": [
-    "The agent page now has six tabs: About, Skills, To-dos, Sub-agents, Schedule and Advanced. About holds the agent's name, instructions and model on one page. Advanced opens its documents, memories, access and activity. Links to the old tabs still work.",
-    "A one-off schedule that has already run now reads Done instead of Active, on the agent's Schedule tab, in Automations and on the trigger's own page. Done schedules are listed one line each under the live triggers, a page at a time, and a row opens the trigger's page.",
-    "The Schedule tab leads with asking the agent for a new schedule in a conversation, instead of a New trigger button. Adding a trigger yourself is still available from the tab and from Automations.",
+    "The agent page now has six tabs: About, Skills, To-dos, Sub-agents, Triggers and Advanced. About holds the agent's name, instructions and model on one page. Advanced opens its documents, memories, access and activity. Links to the old tabs still work.",
+    "A one-off schedule that has already run now reads Done instead of Active, on the agent's Triggers tab, in Automations and on the trigger's own page. Done schedules are listed one line each under the live triggers, a page at a time, and a row opens the trigger's page.",
+    "The Triggers tab, on the agent's page and in a conversation with it, leads with asking the agent for a new trigger instead of a New trigger button. Adding a trigger yourself is still available from the tab and from Automations.",
+    "A conversation with one agent no longer has an Agent tab repeating the agent's page. Its header has an Open agent page button instead, and the agent's About tab says when a built-in agent works with your permissions.",
+    "A conversation's Files tab now shows every file sent in it, by you and by the agent, newest first, as a grid: images as pictures, other files by type, with the name underneath. A file opens in the viewer, and a link at the top opens the agent's documents.",
+    "Files an agent sent after reading a source you may read open again in teams that sign in through UnlikeOtherAI.",
     "Finished one-off schedules no longer count towards an agent's limit of 25 schedules.",
     "Agent Skills load again for teams that sign in through UnlikeOtherAI. An agent's page stays open when one of its tabs cannot load: the tab says what failed and offers Retry.",
     "Publishing an agent to the Agent Store no longer refuses the agent's own owner in teams that sign in through UnlikeOtherAI.",
