@@ -212,11 +212,10 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
       return json(route, {
         teamId: '88888888-8888-4888-8888-888888888888',
         enabled: false,
-        provider: null,
-        model: null,
+        modelTier: null,
         revision: 1,
         canManage: true,
-        availableModels: [],
+        availableTiers: [],
       })
     }
     return base.respond(route, request)
