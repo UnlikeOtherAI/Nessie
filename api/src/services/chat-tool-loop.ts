@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
+  contentTextFromOpenAi,
   reasoningTextFromOpenAi,
   recordInferenceUsage,
   type LedgerIdentityService,
@@ -207,7 +208,8 @@ export const streamModelTurn = async (
           const chunk = JSON.parse(data) as {
             choices?: Array<{
               delta?: {
-                content?: string
+                /** A string, or Mistral's list of typed chunks. */
+                content?: unknown
                 reasoning_content?: string | null
                 reasoning?: string | null
                 tool_calls?: Array<{
@@ -242,9 +244,10 @@ export const streamModelTurn = async (
             writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
           }
 
-          if (delta.content) {
-            text += delta.content
-            writeSseEvent(reply, 'text.delta', { content: delta.content })
+          const textDelta = contentTextFromOpenAi(delta)
+          if (textDelta) {
+            text += textDelta
+            writeSseEvent(reply, 'text.delta', { content: textDelta })
           }
 
           if (delta.tool_calls) {

@@ -707,6 +707,6 @@ The bookkeeping method lives in `packages/team-admin/src/cfo-prompt.ts` and
 uses the person's My Docs rulebook and purchase register as durable progress.
 `sheet_create` may omit `spaceId` only in the requesting person's own private
 home, resolving My Docs in the run's selected team before the normal write
-gate. In other conversations an explicit destination is required. CFO uses
-the organisation's model with high effort and the limits specified in the
+gate. In other conversations an explicit destination is required. CFO runs
+on the High tier of the organisation's models and the limits specified in the
 [finance plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md).

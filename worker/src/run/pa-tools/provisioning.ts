@@ -2,6 +2,8 @@ import { loadConfig } from '@nessie/config'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   AgentEffortSchema,
+  AgentModelTierSchema,
+  type AgentModelTier,
   RunCreditLimitSchema,
   AgentVisibilitySchema,
   CreateAgentTriggerBodySchema,
@@ -24,6 +26,7 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import { z } from 'zod'
 
 import { fileServiceFor } from '../file-service.js'
+import { describeAgentModel } from './agent-model-description.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActingMember } from './access.js'
@@ -152,6 +155,7 @@ const AgentCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
   role: z.string().min(1).optional(),
   systemPrompt: z.string().optional(),
+  modelTier: AgentModelTierSchema.optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),
@@ -186,7 +190,8 @@ export const runAgentCreateTool = async (
   // acting person. Chat cannot mint an agent pointing at a model that will fail
   // on its first run, nor at somebody else's personal plan.
   let modelSubscriptionId: string | null = null
-  if (args.model !== undefined || args.provider !== undefined) {
+  let modelTier: AgentModelTier | undefined
+  if (args.model !== undefined || args.provider !== undefined || args.modelTier !== undefined) {
     const selection = await assertAgentModelSelection(context.prisma, {
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
@@ -195,6 +200,7 @@ export const runAgentCreateTool = async (
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
         : {}),
       model: args.model,
+      modelTier: args.modelTier,
       // Which of two linked accounts at one provider: the validator resolves a
       // single link on its own and refuses to guess between two.
       ...(args.modelSubscriptionId ? { modelSubscriptionId: args.modelSubscriptionId } : {}),
@@ -208,6 +214,7 @@ export const runAgentCreateTool = async (
       teamId: context.actorContext.tenant.teamId,
     })
     modelSubscriptionId = selection.modelSubscriptionId
+    modelTier = selection.modelTier ?? undefined
   }
 
   // The same generate-then-attach seam `POST /api/agents` runs, in whatever
@@ -259,6 +266,7 @@ export const runAgentCreateTool = async (
       : {}),
     effort: args.effort,
     model: args.model,
+    ...(modelTier ? { modelTier } : {}),
     modelSubscriptionId,
     name: args.name,
     organizationId: member.organizationId,
@@ -303,7 +311,7 @@ export const runAgentCreateTool = async (
     inputSummary: `name="${args.name}"`,
     outputPreview: [
       `Created agent ${formatAgentMarkdownLink(agent)} (${agent.role})`
-      + (agent.model ? ` | model=${agent.provider ?? '?'}/${agent.model}` : ' | model=deployment default'),
+      + ` | ${describeAgentModel(agent)}`,
       agent.homeChannelId
         // A private agent's home is created beside it, under its name.
         ? `Lives in: its private home, ${formatChannelMarkdownLink({ id: agent.homeChannelId, label: agent.name })}.`
