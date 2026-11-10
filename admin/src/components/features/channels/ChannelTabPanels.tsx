@@ -23,7 +23,6 @@ interface ChannelTabPanelsProps {
   conversationAgent: AgentRecord | null
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
   currentUserId: string
-  onOpenMessages: () => void
   onCreateAgent: () => void
 }
 
@@ -43,7 +42,6 @@ export const ChannelTabPanels = ({
   personalAssistantPresences,
   currentUserId,
   onCreateAgent,
-  onOpenMessages,
 }: ChannelTabPanelsProps) => (
   <>
     {visibleActiveTab === 'automations' && activeChannel ? (
@@ -51,7 +49,7 @@ export const ChannelTabPanels = ({
     ) : null}
 
     {visibleActiveTab === 'files' ? (
-      <ChannelFilesPanel onOpenMessages={onOpenMessages} />
+      <ChannelFilesPanel agent={conversationAgent} channel={activeChannel} />
     ) : null}
 
     {visibleActiveTab === 'agent' && conversationAgent ? (
