@@ -74,6 +74,7 @@ try {
         await rail.getByRole('button', { name: 'Send', exact: true }).click()
         await page.waitForFunction(() => window.__agentSetupFixture.designerRequests.length === 1)
         await rail.getByRole('button', { name: 'Send', exact: true }).waitFor()
+        await page.getByRole('heading', { name: 'Delivery Helper', exact: true, level: 1 }).waitFor()
         // Hiding the panel and reopening through the header uses the same doorway on both devices.
         await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
         await pressHeaderAction(page, 'Assistant')
@@ -91,6 +92,21 @@ try {
           if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
           await rail.waitFor()
           assert.equal(await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).count(), 0)
+        }
+        for (const response of ['slow', 'no-credits']) {
+          await page.goto(agent(`scenario=settings&designer=${response}`))
+          await page.getByTestId('agent-tab-settings').waitFor()
+          if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
+          await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).click()
+          await rail.locator('textarea:visible').fill('Help me change this agent')
+          await rail.getByRole('button', { name: 'Send', exact: true }).click()
+          await page.waitForFunction(() => window.__agentSetupFixture.designerRequests.length === 1)
+          if (response === 'slow') await rail.getByRole('button', { name: 'Stop', exact: true }).click()
+          await rail.getByRole('button', { name: 'Send', exact: true }).waitFor()
+          await rail.locator('textarea:visible').fill('I can still write after the interrupted request')
+          await rail.getByRole('tab', { name: 'Help', exact: true }).click()
+          await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).click()
+          assert.equal(await rail.locator('textarea:visible').inputValue(), 'I can still write after the interrupted request')
         }
       }
       const campaign = '/comms/newsletter/campaigns/30000000-0000-4000-8000-000000000001/content'
