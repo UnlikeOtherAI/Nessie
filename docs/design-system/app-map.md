@@ -278,7 +278,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/components/features/agents/setup**
 
-[AgentDraftSummary](../../admin/src/components/features/agents/setup/AgentDraftSummary.tsx), [AgentPreviewBanner](../../admin/src/components/features/agents/setup/AgentPreviewBanner.tsx), [CapabilityChoice](../../admin/src/components/features/agents/setup/CapabilityChoice.tsx), [CapabilitySection](../../admin/src/components/features/agents/setup/CapabilitySection.tsx), [WebAccessSwitch](../../admin/src/components/features/agents/setup/WebAccessSwitch.tsx)
+[AgentDraftSummary](../../admin/src/components/features/agents/setup/AgentDraftSummary.tsx), [CapabilityChoice](../../admin/src/components/features/agents/setup/CapabilityChoice.tsx), [CapabilitySection](../../admin/src/components/features/agents/setup/CapabilitySection.tsx), [WebAccessSwitch](../../admin/src/components/features/agents/setup/WebAccessSwitch.tsx)
 
 **admin/src/components/features/agents/todos**
 

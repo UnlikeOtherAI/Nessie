@@ -7,7 +7,7 @@ import { NewAgentFlow } from '../components/features/agents/page/NewAgentFlow'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentDetail } from '../facades/agents/hooks'
-import { useAgentPreviewDoorway } from '../providers/useDirectConversationNavigation'
+import { useAgentDmDoorway } from '../providers/useDirectConversationNavigation'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTranslation } from 'react-i18next'
 
@@ -67,14 +67,15 @@ export const AgentDetailPage = () => {
  * `/admin/agents/new` — New agent, a Flow over wherever it was opened from:
  * the Create menu, the agents list, a channel's Agents tab, the workflow
  * designer. Back returns to that exact place when it came with one, else to
- * the previous entry, else to Agents; a created agent replaces the flow with
- * its own page, so Back from there lands where New agent was pressed.
+ * the previous entry, else to Agents; a created agent's conversation replaces
+ * the flow — its page, when the conversation cannot open — so Back from there
+ * lands where New agent was pressed.
  */
 export const NewAgentPage = () => {
   const location = useLocation()
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
-  const openPreview = useAgentPreviewDoorway()
+  const conversation = useAgentDmDoorway()
   const returnTo = useMemo(() => {
     const state: unknown = location.state
     return state && typeof state === 'object' && 'returnTo' in state && typeof state.returnTo === 'string'
@@ -91,9 +92,10 @@ export const NewAgentPage = () => {
   return (
     <NewAgentFlow
       onBack={onBack}
-      onCreated={(agent) => openPreview(
-        agent,
+      onCreated={(agent) => conversation.open(
+        agent.id,
         () => void navigate(`${AGENTS_PATH}/${agent.id}`, { replace: true }),
+        { replace: true },
       )}
     />
   )

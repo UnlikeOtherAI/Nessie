@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { clickChannelTab } from '../navigation/lib/page.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const directory = process.env.MODEL_NAV_EVIDENCE_DIR
@@ -38,7 +39,7 @@ try {
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
       const fixture = isNew ? 'agent-setup' : 'agent-store'
       const query = isNew ? `scenario=new&mode=configure&levels=${consumer === 'new-agent-levels' ? 'three' : 'none'}`
-          + (consumer === 'new-agent-fallback' ? '&preview=fail' : '')
+          + (consumer === 'new-agent-fallback' ? '&conversation=fail' : '')
         : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&retained=${width === 390 ? '1' : 'split'}&${query}`
       // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
@@ -68,14 +69,18 @@ try {
       const sourcePath = isNew ? '/admin/agents/new'
         : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const finish = async () => {
-        let previewPath
+        let conversationPath
         if (isNew && consumer !== 'new-agent-fallback') {
-          const preview = page.getByTestId('agent-preview-banner')
-          await ready('agent-preview-banner')
+          // Create lands in the new agent's own conversation, which is like any other.
           await ready('agent-session-home')
-          previewPath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
-          await shot(page, 'completed-preview')
-          await preview.getByRole('button', { name: 'Edit agent', exact: true }).click()
+          conversationPath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
+          assert.match(conversationPath, /^\/channels\/[^/]+$/)
+          await shot(page, 'completed-conversation')
+          // The way from there to the agent's setup is the conversation's Agent section.
+          await clickChannelTab(page, 'Agent')
+          await ready('channel-agent-panel')
+          await shot(page, 'completed-conversation-agent')
+          await page.getByTestId('channel-agent-panel').getByRole('button', { name: 'Open agent', exact: true }).click()
         }
         await ready('navigation-created-agent')
         await ready('agent-tab-about')
@@ -83,9 +88,10 @@ try {
         if (isNew) {
           await page.locator('header .page-header-leading button:visible').first().click()
           if (consumer !== 'new-agent-fallback') {
-            await waitForRetainedRoute(page, previewPath)
-            await ready('agent-session-home')
-            await shot(page, 'completed-back-preview')
+            // Back returns to the section the agent's page was opened from.
+            await waitForRetainedRoute(page, conversationPath)
+            await ready('channel-agent-panel')
+            await shot(page, 'completed-back-conversation')
           } else {
             await waitForRetainedRoute(page, '/admin/agents')
             await page.getByRole('button', { name: 'New agent', exact: true }).waitFor()
