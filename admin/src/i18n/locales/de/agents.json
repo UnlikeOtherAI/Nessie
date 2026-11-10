@@ -369,15 +369,14 @@
     "runsThrough": "Wird über {{provider}} ausgeführt.",
     "connectedAccounts": "Verbundene Konten",
     "localNoFallback": "Lokale Modelle wechseln nie zu einem Cloudanbieter.",
-    "modelUnavailableNamed": "Das aktuelle Modell ({{model}}) ist nicht verfügbar — es wurde möglicherweise eingestellt oder für diese Organisation deaktiviert. Wähle einen Ersatz.",
-    "modelUnavailable": "Das gespeicherte Modell dieses Agenten wurde nicht erkannt — wähle einen Ersatz.",
+    "modelUnavailableNamed": "Das aktuelle Modell ({{model}}) ist nicht verfügbar. Wählen Sie einen Ersatz.",
+    "modelUnavailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder fragen Sie, wer dieses Nessie betreibt.",
     "organizationModels": "Organisationsmodelle",
     "linkSubscription": "Persönliches Abo verknüpfen…",
     "modelSources": {
       "computers": "Deine Computer",
       "subscriptions": "Deine KI-Abos",
-      "ledger": "Ledger-Modelle",
-      "profiles": "Zweckprofile"
+      "ledger": "Modelle Ihrer Organisation"
     },
     "openAssistant": "Agenten-Designer öffnen",
     "assistant": "Agenten-Designer",

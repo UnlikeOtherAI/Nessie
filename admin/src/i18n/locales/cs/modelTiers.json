@@ -1,56 +1,48 @@
 {
-  "levels": {
-    "1": {
-      "name": "Základní",
-      "description": "Nejnižší cena. Stačí na jednoduchou, rutinní práci."
-    },
-    "2": {
-      "name": "Standardní",
-      "description": "Dobrý poměr ceny a kvality pro většinu práce."
-    },
-    "3": {
-      "name": "Pokročilý",
-      "description": "Silnější uvažování za vyšší cenu."
-    },
-    "4": {
-      "name": "Expertní",
-      "description": "Na složitou a náročnou práci."
-    },
-    "5": {
-      "name": "Prémiový",
-      "description": "Nejvýkonnější volba, ale také nejdražší."
-    }
-  },
-  "cost": "Cena: {{level}} z 5",
-  "runsOn": "Běží na {{model}} · {{provider}}",
+  "cost": "Úroveň {{level}} z {{of}}",
   "picker": {
     "currentModel": "Aktuální model",
-    "noneAvailable": "Žádnou z voleb modelu vaší organizace teď nelze použít. Obraťte se na správce."
+    "noneAvailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model. Vyberte některý ze svých vlastních modelů, nebo se obraťte na provozovatele této Nessie."
   },
-  "settings": {
-    "title": "Jednoduché volby modelu",
-    "noChoicesSet": "Nejsou nastaveny žádné volby.",
-    "ladderLabel": "Volby od nejlevnější po nejvýkonnější",
-    "nameFor": "Název, který lidé uvidí u úrovně {{level}}",
-    "chooseModel": "Vyberte model",
-    "noModelMatches": "Neodpovídá žádný dostupný model.",
-    "notOffered": "Nenabízí se",
-    "remove": "Odebrat",
-    "removeLevel": "Přestat nabízet volbu {{name}}",
-    "catalogueUnavailable": "Katalog modelů nelze přečíst, proto teď nelze vybírat modely.",
-    "needsOne": "Pro zapnutí voleb vyberte model alespoň pro jednu úroveň.",
-    "saveFailed": "Volby se nepodařilo uložit. Nic se nezměnilo.",
-    "loading": "Načítání jednoduchých voleb modelu…",
-    "loadFailed": "Jednoduché volby modelu se nepodařilo načíst.",
-    "modelUnavailableNamed": "Model {{model}} je vypnutý nebo se zde už nenabízí, takže lidem se volba {{name}} nezobrazuje. Vyberte jiný model, nebo ji odeberte.",
-    "modelUnavailableReadOnly": "Model {{model}} je vypnutý nebo se zde už nenabízí, takže lidem se volba {{name}} nezobrazí, dokud nebude přesunuta."
+  "tiers": {
+    "low": {
+      "name": "Nízká",
+      "description": "Rychlá, rutinní práce za nejnižší cenu."
+    },
+    "medium": {
+      "name": "Střední",
+      "description": "Dobrý poměr ceny a kvality pro většinu práce."
+    },
+    "high": {
+      "name": "Vysoká",
+      "description": "Silnější uvažování pro těžší otázky, za vyšší cenu."
+    },
+    "xhigh": {
+      "name": "Velmi vysoká",
+      "description": "Složitá práce, která vyžaduje pečlivé promýšlení v mnoha krocích."
+    },
+    "max": {
+      "name": "Maximální",
+      "description": "Nejtěžší problémy. Pomalejší a dražší."
+    },
+    "ultra": {
+      "name": "Ultra",
+      "description": "Nejschopnější model s nejvyšším úsilím. Nejpomalejší a nejdražší."
+    }
   },
-  "overrides": {
-    "title": "Jednoduché volby modelu",
-    "on": "Zapnuto: {{count}} voleb",
-    "on_one": "Zapnuto: {{count}} volba",
-    "on_few": "Zapnuto: {{count}} volby",
-    "on_other": "Zapnuto: {{count}} voleb",
-    "off": "Vypnuto: lidé vidí všechny modely"
-  }
+  "residency": {
+    "eu": {
+      "name": "Pouze Evropa",
+      "description": "Modely hostované v Evropské unii."
+    },
+    "eu_us": {
+      "name": "Evropa a Spojené státy",
+      "description": "Modely hostované v Evropské unii nebo ve Spojených státech."
+    },
+    "global": {
+      "name": "Kdekoli",
+      "description": "Modely hostované kdekoli na světě, včetně Číny. Často nejlevnější."
+    }
+  },
+  "runsOnModel": "Běží na modelu {{model}}"
 }
