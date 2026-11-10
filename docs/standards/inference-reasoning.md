@@ -280,11 +280,16 @@ and the saved side effects still require the separately authorized live replay.
   label. No other dialect or non-thinking request changes representation.
   This also applies during finalization when new tools are disabled but earlier
   tool calls remain in the transcript.
-  Current-run and crash-checkpoint assistant tool rounds keep their original
-  assistant role, exact reasoning and tool-call/result pairing. Earlier visible
-  assistant content remains available as context, but is not replayed as a
-  model-authored thinking turn. The per-run thought log cannot reconstruct
-  exact reasoning for a delivered historical message and is not used to do so.
+  Assistant tool rounds carrying exact provider reasoning keep their assistant
+  role and tool-call/result pairing. Application-prepared tool exchanges and
+  retained terminal answers can lack reasoning even inside a current run or
+  saved working context. DeepSeek receives those turns as labelled JSON context
+  too, with their complete call arguments, result content and call IDs in order.
+  Matching results become context turns so no orphaned tool message remains.
+  No reasoning is fabricated, no tool is re-executed, and the source transcript
+  is unchanged. The per-run thought log is not used to reconstruct missing
+  reasoning. The model-discovery wire gate covers prepared multi-call exchanges,
+  terminal context, actual reasoning and finalization without offered tools.
 
 ## Where the reasoning is shown
 
