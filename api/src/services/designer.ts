@@ -10,7 +10,6 @@ import {
 import {
   AGENT_DESIGNER_BLUEPRINT,
   loadAgentToolCatalog,
-  resolveGlobalAgentModel,
 } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
@@ -31,18 +30,12 @@ import { createDesignerToolCatalog, designerDeclarations } from './designer-tool
 import type { DesignerUsageContext } from './designer-usage.js'
 
 /**
- * The Designer's model, by the blueprint's own rule (D1/D9): a blueprint pin,
- * else `NESSIE_DESIGNER_MODEL`, else the organisation's default. One resolution
- * for both faces — the DM face reads it at bootstrap, this face at request
- * time — so the sidebar cannot quietly answer on a different model than the
- * chat.
- *
- * It used to be the literal `gpt-5-mini`, which is a guaranteed
- * `403 gpt-5-mini is not allowed for deepseek` on any deployment whose provider
- * is not OpenAI — the Design Assistant was dead on this one.
+ * The model the sidebar Designer answers on: the deployment's configured chat
+ * model. It was once the literal `gpt-5-mini`, a guaranteed 403 on any
+ * deployment whose provider is not OpenAI. The Designer's home conversation
+ * runs on its blueprint's tier instead (`modelTier`).
  */
-export const resolveDesignerModel = (modelClient: ModelClient): string =>
-  resolveGlobalAgentModel(AGENT_DESIGNER_BLUEPRINT).model ?? modelClient.chatModel
+export const resolveDesignerModel = (modelClient: ModelClient): string => modelClient.chatModel
 // Five independent draft fields plus a final prose turn. Tool choices are
 // batched, so this is enough for a complete ordinary draft without an
 // unbounded model conversation.

@@ -9,10 +9,11 @@ import {
   UpdateCommsContactLanguagePolicySchema,
   UpdateCommsConversationTranslationStateSchema,
   UpdateCommsTranslationSettingsSchema,
+  AGENT_MODEL_TIER_ERROR_CODES,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
-  ledgerAgentModelCatalogRequestHeaders,
+  listModelTierOffers,
   resolveSelectedTeamManagement,
   SelectedTeamManagementError,
 } from '@nessie/team-admin'
@@ -27,12 +28,11 @@ import {
   translateCommsMessage,
   translateCommsReply,
 } from '../../services/comms/translation.js'
-import { listTeamModelCatalog } from '../../services/team-inference-model-catalog.js'
-import type { PrismaClient as WidenedPrismaClient } from '../../services/inference-control-plane-core.js'
 import { contactStandings, loadVisibleContact, sendContactForbidden } from '../../services/comms/contacts/access.js'
 import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
+import { createModelTierSources } from '../model-tier-sources.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const MessageParamsSchema = z.object({
@@ -59,7 +59,7 @@ export const registerCommsTranslationRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma } = deps
-  const widenedPrisma = prisma as unknown as WidenedPrismaClient
+  const { planSourcesFor } = createModelTierSources(deps)
   const actorFor = (request: FastifyRequest, reply: FastifyReply) => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
@@ -81,25 +81,11 @@ export const registerCommsTranslationRoutes = (
     }
     return teamIds[0]!
   }
-  const modelOptions = async (actor: AuthorizedActionContext, teamId: string) => {
-    const page = await listTeamModelCatalog(widenedPrisma, {
-      config: deps.config.model,
-      ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
-      organizationId: actor.tenant.organizationId,
-      requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
-        actorContext: actor,
-        ledgerIdentity: deps.ledgerIdentity,
-      }),
-      teamId,
-      limit: 500,
-    })
-    return page.data.filter((option) => option.enabled).map((option) => ({
-      provider: option.provider,
-      model: option.model,
-      providerDisplayName: option.providerDisplayName,
-      displayName: option.displayName,
-    }))
-  }
+  /** The tiers this team is offered, as an agent's level picker offers them. */
+  const tierOffers = async (actor: AuthorizedActionContext, teamId: string) =>
+    (await listModelTierOffers(prisma, {
+      ...planSourcesFor(actor), organizationId: actor.tenant.organizationId, teamId,
+    })).tiers
 
   app.get('/api/comms/translation/settings', async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -107,18 +93,17 @@ export const registerCommsTranslationRoutes = (
     try {
       const management = await resolveSelectedTeamManagement(prisma, actor,
         { assuranceResolver: deps.uoaAssuranceResolver })
-      const [policy, availableModels] = await Promise.all([
+      const [policy, availableTiers] = await Promise.all([
         prisma.commsTranslationPolicy.findUnique({ where: { teamId: management.teamId } }),
-        management.canManageTeam ? modelOptions(actor, management.teamId) : [],
+        management.canManageTeam ? tierOffers(actor, management.teamId) : [],
       ])
       return createApiResponse(CommsTranslationSettingsSchema.parse({
         teamId: management.teamId,
         enabled: policy?.enabled ?? false,
-        provider: policy?.provider ?? null,
-        model: policy?.model ?? null,
+        modelTier: policy?.modelTier ?? null,
         revision: policy?.revision ?? 1,
         canManage: management.canManageTeam,
-        availableModels,
+        availableTiers,
       }))
     } catch (error) {
       if (translationError(reply, error)) return reply
@@ -136,17 +121,16 @@ export const registerCommsTranslationRoutes = (
       if (!management.canManageTeam) {
         return sendApiError(reply, 403, 'FORBIDDEN', 'Team administrator access is required.')
       }
-      if (body.provider && body.model) {
-        const available = await modelOptions(actor, management.teamId)
-        if (!available.some((option) =>
-          option.provider === body.provider && option.model === body.model)) {
-          return sendApiError(reply, 409, 'TRANSLATION_MODEL_UNAVAILABLE',
-            'That model is not available to this team.')
-        }
+      const [current, availableTiers] = await Promise.all([
+        prisma.commsTranslationPolicy.findUnique({ where: { teamId: management.teamId } }),
+        tierOffers(actor, management.teamId),
+      ])
+      // A tier must be one this team is offered; keeping the stored one always passes.
+      if (body.modelTier && body.modelTier !== current?.modelTier
+        && !availableTiers.some((offer) => offer.tier === body.modelTier)) {
+        return sendApiError(reply, 400, AGENT_MODEL_TIER_ERROR_CODES.TIER_UNAVAILABLE,
+          'That level is not offered to this team.')
       }
-      const current = await prisma.commsTranslationPolicy.findUnique({
-        where: { teamId: management.teamId },
-      })
       if ((current?.revision ?? 1) !== body.expectedRevision) {
         return sendApiError(reply, 409, 'TRANSLATION_SETTINGS_CHANGED',
           'Translation settings changed; reload them.')
@@ -156,8 +140,9 @@ export const registerCommsTranslationRoutes = (
           where: { teamId: management.teamId },
           data: {
             enabled: body.enabled,
-            provider: body.provider,
-            model: body.model,
+            modelTier: body.modelTier,
+            provider: null,
+            model: null,
             revision: { increment: 1 },
             updatedByActorId: actor.actor.actorId,
           },
@@ -166,8 +151,9 @@ export const registerCommsTranslationRoutes = (
           data: {
             teamId: management.teamId,
             enabled: body.enabled,
-            provider: body.provider,
-            model: body.model,
+            modelTier: body.modelTier,
+            provider: null,
+            model: null,
             revision: 2,
             updatedByActorId: actor.actor.actorId,
           },
@@ -178,16 +164,15 @@ export const registerCommsTranslationRoutes = (
         resourceType: 'comms_translation_policy',
         resourceId: management.teamId,
         outcome: 'success',
-        metadata: { enabled: policy.enabled, provider: policy.provider, model: policy.model },
+        metadata: { enabled: policy.enabled, modelTier: policy.modelTier },
       })
       return createApiResponse(CommsTranslationSettingsSchema.parse({
         teamId: management.teamId,
         enabled: policy.enabled,
-        provider: policy.provider,
-        model: policy.model,
+        modelTier: policy.modelTier,
         revision: policy.revision,
         canManage: true,
-        availableModels: await modelOptions(actor, management.teamId),
+        availableTiers,
       }))
     } catch (error) {
       if (translationError(reply, error)) return reply
