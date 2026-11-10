@@ -1,64 +1,41 @@
+import type { ReactNode } from 'react'
 import { useAgentConversationSuggestions } from '../../../../facades/agents/hooks'
 import { useTranslation } from 'react-i18next'
-import type { AgentRecord } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { Switch } from '../../../primitives/Switch'
-
-/** What the home says about where the DM's conversations are. */
-const HOME_DESCRIPTION_KEYS = {
-  column: 'home.description',
-  none: 'home.descriptionFirst',
-  sidebar: 'home.descriptionSidebar',
-  tab: 'home.descriptionTab',
-} as const
+import type { AgentSessionHomeState } from '../../channels/workspace/useAgentSessionHome'
 
 export type AgentSessionHomeProps = {
-  channelId: string
-  agent: AgentRecord
+  home: AgentSessionHomeState
   /**
-   * Where the DM's conversations are listed, so the home can point at them: a
-   * `column` beside this page, a `tab` on it, or, for a reader who prefers
-   * Tree, the Channels `sidebar` — or `none` while the DM holds none yet and the
-   * home stands alone.
+   * The message box — the one composer every conversation has — where the page
+   * has room to stand it in the middle. `null` on a phone, where it stands at
+   * the bottom edge like any chat's and this page is what is above it.
    */
-  conversationsAt: 'column' | 'none' | 'sidebar' | 'tab'
-  busy: boolean
-  error: string | null
-  onStart: (message?: string) => void
-  /**
-   * The reader's own choice for this DM: whether its sidebar entry opens the
-   * latest conversation instead of this home (`useAgentDmEntry`).
-   */
-  startWithLatest: {
-    checked: boolean
-    error: string | null
-    pending: boolean
-    onChange: (checked: boolean) => void
-  }
+  composer: ReactNode | null
+  /** A first message is on its way or unsettled, so a suggestion waits too. */
+  locked: boolean
 }
 
 /**
- * The agent's home when no session has been selected: a way to start one, and
- * what to ask. Every conversation held in this DM is listed somewhere else —
- * in Classic the page's own column or first tab (`AgentConversationBrowser`),
- * in Tree under the agent in the Channels menu — so the home points at that
- * rather than listing them a second time.
+ * The agent's home when no conversation has been selected: a message box whose
+ * send starts one, and what to ask. Every conversation held in this DM is
+ * listed somewhere else — in Classic the page's own column or first tab
+ * (`AgentConversationBrowser`), in Tree under the agent in the Channels menu —
+ * so the home never lists them a second time.
  *
- * Its bottom-right corner holds "Start with the latest conversation": on, the
- * agent's sidebar entry skips this page and opens the latest conversation,
- * and pressing the entry again from inside the DM comes back here — the one
- * place the choice is undone.
+ * With room, the block sits a little above the middle of the page and the box
+ * is in it; the questions keep the height of three, so the box does not move
+ * when one question becomes three.
+ *
+ * Once the DM holds a conversation, the bottom-right corner holds "Start with
+ * the latest conversation": on, the agent's sidebar entry skips this page and
+ * opens the latest conversation, and pressing the entry again from inside the
+ * DM comes back here — the one place the choice is undone.
  */
-export const AgentSessionHome = ({
-  agent,
-  channelId,
-  conversationsAt,
-  busy,
-  error,
-  onStart,
-  startWithLatest,
-}: AgentSessionHomeProps) => {
+export const AgentSessionHome = ({ composer, home, locked }: AgentSessionHomeProps) => {
+  const { agent, channelId, startWithLatest } = home
   const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   const suggestions = useAgentConversationSuggestions(agent.id, channelId)
@@ -69,62 +46,63 @@ export const AgentSessionHome = ({
     ? suggestions.data.questions : [t('home.starterQuestion')]
   const agentTitle = agent.agentKind === 'personal_assistant'
     ? t('room.personalAssistant') : agent.name
+  const waiting = home.busy || locked
 
   return (
-    <div className="flex min-h-full flex-col px-6 py-10" data-testid="agent-session-home">
-      <div className="flex flex-1 items-center justify-center">
-        <div className="flex w-full max-w-lg flex-col items-center text-center">
+    <div className="flex min-h-full flex-1 flex-col" data-testid="agent-session-home">
+      <div className="min-h-6 flex-[2_1_0%]" />
+      <div className="mx-auto w-full max-w-[44.5rem]">
+        <div className="flex flex-col items-center px-5 text-center">
           <AgentAvatar agent={agent} size={48} token={token} />
           <h2 className="mt-4 text-xl font-semibold text-[color:var(--tx)]">
             {t('home.talkWith', { name: agentTitle })}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-            {t(HOME_DESCRIPTION_KEYS[conversationsAt], { name: agentTitle })}
+          <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">{t('home.description')}</p>
+        </div>
+        {composer ? <div className="mt-6">{composer}</div> : null}
+        <div className={composer ? 'px-5' : 'mt-8 px-5'}>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]">
+            {t('home.tryAsking')}
           </p>
-          <button
-            className="admin-button admin-button-primary mt-6"
-            disabled={busy}
-            onClick={() => onStart()}
-            type="button"
-          >
-            {busy ? t('starting') : t('newConversation')}
-          </button>
-          {error ? <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-          <div className="mt-9 w-full text-left">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]">
-              {t('home.tryAsking')}
-            </p>
-            <div className="mt-3 flex flex-col gap-2">
-              {ideas.map((idea) => (
-                <button
-                  className="rounded-lg border border-[color:var(--sep)] px-4 py-3 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]"
-                  disabled={busy}
-                  key={idea}
-                  onClick={() => onStart(idea)}
-                  type="button"
-                >
-                  {idea}
-                </button>
-              ))}
-            </div>
+          <div className="mt-2 flex min-h-[9.25rem] flex-col gap-2">
+            {ideas.map((idea) => (
+              <button
+                className="min-h-11 rounded-lg border border-[color:var(--sep)] px-4 py-2.5 text-left text-sm text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] disabled:opacity-60"
+                disabled={waiting}
+                key={idea}
+                onClick={() => home.onAsk(idea)}
+                // The press must not take the caret out of the box: an open
+                // box closing under the pointer would move this row away.
+                onMouseDown={(event) => event.preventDefault()}
+                type="button"
+              >
+                {idea}
+              </button>
+            ))}
+            {home.error ? (
+              <p className="text-sm text-[color:var(--danger-text)]" role="alert">{home.error}</p>
+            ) : null}
           </div>
         </div>
       </div>
-      <div className="mt-8 flex flex-col items-end gap-1">
-        {/* The label is the switch's too: pressing the words flips it. */}
-        <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-[color:var(--tx2)]">
-          <span>{t('home.startWithLatest')}</span>
-          <Switch
-            checked={startWithLatest.checked}
-            disabled={startWithLatest.pending}
-            label={t('home.startWithLatest')}
-            onChange={startWithLatest.onChange}
-          />
-        </label>
-        {startWithLatest.error ? (
-          <p className="text-sm text-[color:var(--danger-text)]" role="alert">{startWithLatest.error}</p>
-        ) : null}
-      </div>
+      <div className="min-h-6 flex-[3_1_0%]" />
+      {home.holdsConversations ? (
+        <div className="flex flex-col items-end gap-1 px-5 pb-4">
+          {/* The label is the switch's too: pressing the words flips it. */}
+          <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-[color:var(--tx2)]">
+            <span>{t('home.startWithLatest')}</span>
+            <Switch
+              checked={startWithLatest.checked}
+              disabled={startWithLatest.pending}
+              label={t('home.startWithLatest')}
+              onChange={startWithLatest.onChange}
+            />
+          </label>
+          {startWithLatest.error ? (
+            <p className="text-sm text-[color:var(--danger-text)]" role="alert">{startWithLatest.error}</p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }

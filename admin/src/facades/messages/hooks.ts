@@ -128,6 +128,12 @@ export const useSendMessageToThread = () => {
       clientMessageId?: string
       content: string
       creditBudgetIntent?: { limitCredits: string }
+      explicitGoalIntent?: true
+      /**
+       * The agent whose conversation this message opens. A conversation is
+       * listed only once something is said in it, so its lists are read again.
+       */
+      openingConversationWith?: string
       threadId: string
     }) =>
       observeProductOperation('chat_send', () => apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
@@ -136,6 +142,7 @@ export const useSendMessageToThread = () => {
         clientMessageId: input.clientMessageId,
         content: input.content,
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
+        ...(input.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
       })),
     onSuccess: (response, input) => {
       cacheSentThreadMessage(queryClient, response.message)
@@ -143,6 +150,10 @@ export const useSendMessageToThread = () => {
         queryKey: threadKeys.messages(input.threadId),
       })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      if (input.openingConversationWith) {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.openingConversationWith) })
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      }
     },
   })
 }

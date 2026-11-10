@@ -4,10 +4,7 @@
   "home": {
     "starterQuestion": "¿En qué puedes ayudarme?",
     "talkWith": "Hablar con {{name}}",
-    "description": "Elige una conversación a la izquierda o inicia una nueva. Cada conversación conserva su propio contexto.",
-    "descriptionTab": "Elige una conversación en la pestaña Conversaciones o inicia una nueva. Cada conversación conserva su propio contexto.",
-    "descriptionSidebar": "Elige una conversación bajo {{name}} en el menú o inicia una nueva. Cada conversación conserva su propio contexto.",
-    "descriptionFirst": "Cada conversación conserva su propio contexto, así que inicia una nueva para cada tema.",
+    "description": "Inicia una conversación nueva para cada tema.",
     "tryAsking": "Prueba a preguntar",
     "startWithLatest": "Empezar con la última conversación",
     "startWithLatestFailed": "No se pudo guardar esta elección. Inténtalo de nuevo."
