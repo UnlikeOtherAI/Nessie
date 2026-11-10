@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { BoardResearchAuthorityError, prepareBoardResearchSponsor } from '@nessie/team-admin'
 import { carryPrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, HumanAuthorizationOriginSchema, TICKET_WORK_PURPOSE,
@@ -32,11 +33,22 @@ export const prepareConfiguredMachineAuthority = async (
     const work = actor.actionContext.ticketWorkId ? await prisma.agentTicketWork.findFirst({ where: {
       id: actor.actionContext.ticketWorkId, agentId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
       ...(actor.actionContext.threadId ? { threadId: actor.actionContext.threadId } : {}),
-    }, select: { ownerOrigin: true, triggerId: true } }) : null
+    }, select: { ownerOrigin: true, triggerId: true, boardResearchAuthorization: true,
+      researchReadyEventId: true } }) : null
     const original = HumanAuthorizationOriginSchema.safeParse(work?.ownerOrigin)
     if (!work?.triggerId || !original.success
       || JSON.stringify(original.data) !== JSON.stringify(parsed.data)) return denied
     triggerId = work.triggerId
+    if (work.boardResearchAuthorization && !work.researchReadyEventId) {
+      try {
+        const sponsor = await prepareBoardResearchSponsor(prisma,
+          { authorization: work.boardResearchAuthorization, triggerId }, admission)
+        await prisma.$transaction(tx => sponsor.consume(tx, { workId: actor.actionContext.ticketWorkId }))
+      } catch (error) {
+        if (!(error instanceof BoardResearchAuthorityError)) throw error
+        return { status: error.authorityReason === 'unavailable' ? 'unavailable' : 'denied' }
+      }
+    }
   }
   const prepared = await preparePrivateTicketOwnerGrant(admission, { origin: parsed.data,
     ownerUserId: parsed.data.userId, triggerId })

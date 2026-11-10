@@ -210,6 +210,15 @@ export const TriggerEditorDialog = ({
   }
 
   const showRefusal = (error: unknown, current: TriggerFormState) => {
+    if (error instanceof ApiClientError && error.code === 'BOARD_RESEARCH_AUTHORITY_REFUSED') {
+      const detail = error.details && typeof error.details === 'object'
+        ? error.details as Record<string, unknown> : {}
+      const key = detail.reason === 'unavailable' ? 'ticket.research.authorityUnavailable'
+        : detail.reason === 'missing' ? 'ticket.research.authorityMissing' : 'ticket.research.authorityRefused'
+      setFieldErrors({ boardResearch: t(key) })
+      setFormError(t('errors.fixMarkedFields'))
+      return
+    }
     if (error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
       // Field by field, where the person has to change it.
       const refused = isDocumentTrigger

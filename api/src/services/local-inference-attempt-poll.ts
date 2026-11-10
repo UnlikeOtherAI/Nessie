@@ -1,3 +1,5 @@
+import { authorizeBoardResearchAttemptDelivery, type PreparedBoardResearchAttempts } from './board-research-attempt-authority.js'
+import { BoardResearchInputAuthoritySchema } from '@nessie/schemas'
 import type { LocalInferenceAttempt, Prisma } from '@prisma/client'
 import {
   ExecutorInferenceSourceSchema, LocalInferenceAttemptRequestSchema, PersonalInferenceInputAuthoritySchema,
@@ -12,6 +14,18 @@ import {
 const openAdmittedRequest = (ring: EncryptionKeyRingInput, attempt: LocalInferenceAttempt) => {
   const request = openLocalInferenceAttempt<Record<string, unknown>>(ring, attempt.encryptedRequest!)
   const source = ExecutorInferenceSourceSchema.parse(attempt.inferenceSource ?? { kind: 'local_weights' })
+  if (attempt.boardResearchInputAuthority != null) {
+    const proof = BoardResearchInputAuthoritySchema.parse(attempt.boardResearchInputAuthority)
+    const wire = LocalInferenceAttemptRequestSchema.parse(request)
+    if (proof.requestDigest !== attempt.requestDigest || wire.attemptId !== attempt.id || wire.runId !== attempt.runId
+      || wire.bindingId !== attempt.bindingId || wire.hostId !== attempt.hostId || wire.hostEpoch !== attempt.hostEpoch
+      || wire.runFence !== attempt.runFence || wire.modelDigest !== attempt.modelDigest
+      || proof.components.length !== wire.messages.length
+      || proof.components.some((component, index) => component.digest !== hashJsonValue(wire.messages[index]))) {
+      throw new Error('BOARD_RESEARCH_INPUT_PROOF_CHANGED')
+    }
+    return wire
+  }
   if (source.kind !== 'chatgpt') return request
   const wire = LocalInferenceAttemptRequestSchema.parse(request)
   const proof = PersonalInferenceInputAuthoritySchema.parse(attempt.personalInputAuthority)
@@ -35,11 +49,14 @@ const openAdmittedRequest = (ring: EncryptionKeyRingInput, attempt: LocalInferen
 export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, input: {
   hostId: string; requestId: string; encryptionKeyRing: EncryptionKeyRingInput;
   inferenceSource?: ExecutorInferenceSource
+  boardResearch?: PreparedBoardResearchAttempts
   authorizePersonalAttempt?: (attemptId: string) => Promise<boolean>
 }) => {
   const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: input.requestId } })
   if (previous) {
     if (previous.hostId !== input.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) return null
+    if (!await authorizeBoardResearchAttemptDelivery(tx, { hostId: input.hostId, attemptId: previous.id,
+      prepared: input.boardResearch })) return null
     const source = ExecutorInferenceSourceSchema.parse(previous.inferenceSource ?? { kind: 'local_weights' })
     if (!sameExecutorInferenceSource(input.inferenceSource, source)) return null
     if (source.kind === 'chatgpt' && !await input.authorizePersonalAttempt?.(previous.id)) return null
@@ -67,6 +84,8 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     orderBy: { createdAt: 'asc' }, select: { id: true }, take: 100,
   })
   for (const candidate of candidates) {
+    if (!await authorizeBoardResearchAttemptDelivery(tx, { hostId: input.hostId, attemptId: candidate.id,
+      prepared: input.boardResearch })) continue
     if (input.inferenceSource?.kind === 'chatgpt'
       && !await input.authorizePersonalAttempt?.(candidate.id)) continue
     const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {

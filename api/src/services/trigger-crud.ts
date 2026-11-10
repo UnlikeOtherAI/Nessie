@@ -25,6 +25,8 @@ import {
   ticketTriggerResumeRefusal,
   updateAgentTrigger,
   validateTodoTemplateTriggerConfig,
+  enqueueBoardResearchDispatch,
+  lockBoardResearchAgent,
   type AgentTriggerEditor,
   type AgentTriggerScope,
   agentTriggerScopeWhere,
@@ -133,6 +135,11 @@ export const pauseAgentTrigger = async (
   actor?: StandingPolicyActor,
 ): Promise<AgentTriggerRecord | null> => {
   const paused = await prisma.$transaction(async (tx) => {
+    const source = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope),
+      select: { agentId: true, config: true } })
+    if (source?.agentId && isJsonRecord(source.config) && source.config.boardResearch) {
+      await lockBoardResearchAgent(tx, source.agentId)
+    }
     // Keep a health diagnosis if it races this click. A read followed by the
     // shared update helper could read `active`, then overwrite a worker's
     // freshly-written `error` with `paused`, losing the only repair reason.
@@ -366,6 +373,7 @@ export const resumeAgentTrigger = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    if (configRecord.boardResearch && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
     // An internal event's trigger resolves as a create would, the resumer in
     // the author's place, under its scope's lock: the scope still there, the
     // person still admitted, and no other trigger live on an exclusive scope
@@ -441,6 +449,9 @@ export const resumeAgentTrigger = async (
       data: { finishedAt: new Date(), status: 'cancelled' },
     })
     await tx.runThreadPendingMessage.deleteMany({ where: { triggerId } })
+    if (configRecord.boardResearch) await enqueueBoardResearchDispatch(tx, {
+      organizationId: scope.organizationId, triggerId, causeId: `resume:${existing.healthRevision}:${Date.now()}`,
+    })
 
     return tx.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
   }).catch(async (error: unknown) => {

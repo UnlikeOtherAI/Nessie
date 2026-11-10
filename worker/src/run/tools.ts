@@ -64,6 +64,7 @@ import {
   runTicketBoardCreateTool,
   runTicketChecklistApplyTool,
   runTicketChecklistReadTool,
+  runBoardResearchReadyTool,
   runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
@@ -325,6 +326,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runTicketReadTool(context, args))
     case 'ticket_checklist_read':
       return wrapTool(inputSummary, () => runTicketChecklistReadTool(context, args))
+    case 'ticket_research_ready':
+      return wrapTool(inputSummary, () => runBoardResearchReadyTool(context, args))
     case 'ticket_checklist_apply':
       return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
     case 'ticket_checklist_step_update':

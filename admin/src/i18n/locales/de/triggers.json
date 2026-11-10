@@ -607,7 +607,8 @@
         "trigger_failed": "Der Trigger konnte keine Arbeit starten und wurde ausgeschaltet. Der Eigentümer kann den Grund auf der Triggers-Seite beheben.",
         "machine_offline": "Der Rechner für dieses Ticket ist offline; der Agent wurde nicht ausgelöst. Nach der Verbindung geht es weiter.",
         "limit_hours": "Die Arbeit hat alle erlaubten Maschinenstunden verbraucht und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben.",
-        "limit_cost": "Die Arbeit hat ihr Maschinenzugriffsbudget ausgeschöpft und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben."
+        "limit_cost": "Die Arbeit hat ihr Maschinenzugriffsbudget ausgeschöpft und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben.",
+        "research_owned": "Dieser Agent ist noch für ein anderes Unternehmen oder eine ungewisse Aktion zuständig. Zuerst diese Arbeit klären."
       },
       "reentry": {
         "agent_origin": "Von einem Agenten zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Bearbeitungsrechten kann sie fortsetzen.",
@@ -634,7 +635,8 @@
         "session_closed": "eine Codingsitzung wurde geschlossen",
         "reminder": "eine Erinnerung",
         "quiet": "nichts Weiteres war geplant",
-        "machine_back_online": "der Rechner ist wieder online"
+        "machine_back_online": "der Rechner ist wieder online",
+        "research_resumed": "die Recherche zum selben Unternehmen wurde nach der Pause fortgesetzt"
       },
       "machineRefusal": {
         "policy_not_live": "Ohne Rechner ausgeführt: Der Maschinenzugriff für diesen Trigger ist nicht mehr aktiv.",
@@ -688,7 +690,9 @@
         "trigger_disabled": "der Auslöser wurde deaktiviert",
         "identity_unverifiable": "die Identität konnte nicht bestätigt werden",
         "goal_completed": "das ausdrücklich erteilte Ziel wurde abgeschlossen",
-        "goal_stopped": "die Person stoppte das Ziel"
+        "goal_stopped": "die Person stoppte das Ziel",
+        "research_complete": "die Recherchebelege wurden übergeben",
+        "research_effect_uncertain": "das Ergebnis einer CRM-Aktion ist ungewiss; das Unternehmen bleibt angehalten"
       },
       "headline": "{{agent}} · {{status}} · gestartet {{time}}",
       "limitRemedy": "Verschiebe das Ticket aus einer Startarbeitsspalte und wieder hinein, um fortzufahren.",
@@ -772,7 +776,29 @@
     "typesHint": "Ohne Auswahl werden alle Tickettypen einbezogen.",
     "workProject": "Arbeitsprojekt",
     "chooseWorkProject": "Arbeitsprojekt auswählen",
-    "privateAssignmentHint": "Die Arbeit beginnt erst, wenn eine Person diesen Agenten ausdrücklich einem Ticket zuweist."
+    "privateAssignmentHint": "Die Arbeit beginnt erst, wenn eine Person diesen Agenten ausdrücklich einem Ticket zuweist.",
+    "research": {
+      "title": "Ein Unternehmen nach dem anderen",
+      "hint": "Optional. Ein benannter Koordinator kann diesem Rechercheagenten Unternehmensaufgaben zuweisen.",
+      "enable": "Autorisierte Unternehmensrecherche aktivieren",
+      "authority": "Die Person, die diesen Ablauf autorisiert, gibt die ausgewählten CRM-Aktionen frei. Ihr aktueller Zugriff wird bei jeder Aktion geprüft. Beim Pausieren bleibt das Unternehmen zugeordnet.",
+      "coordinator": "Koordinator",
+      "chooseAgent": "Koordinator auswählen",
+      "reviewColumn": "Spalte zur Prüfung",
+      "chooseColumn": "Prüfungsspalte auswählen",
+      "reviewRule": "Prüfregel des Koordinators",
+      "chooseRule": "Seine Aufgabenregel auswählen",
+      "unnamedRule": "Unbenannte Aufgabenregel",
+      "toolsHint": "Nur bereits freigegebene CRM-Aktionen auswählen. Diese Zustimmung aktiviert keine Werkzeuge. Reine Leseaktionen ausdrücklich markieren, damit sie unklare Ergebnisse prüfen dürfen.",
+      "readbackTool": "Nur lesen: darf ein ungewisses Ergebnis prüfen",
+      "loadFailed": "Aktuelle Agenten, Regeln oder CRM-Aktionen konnten nicht geladen werden. Vor dem Speichern erneut versuchen.",
+      "indexing": "Dossiers behalten ihren vollständigen Text und ihre Links. Dieser Ablauf überspringt KI-Embeddings beim Speichern. Das vollständige Dokument über den Aufgaben- oder CRM-Link öffnen; automatische semantische Erinnerung wird nicht zugesichert.",
+      "local": "Zuerst unter Einstellungen das eigene lokale Modell dieses Rechercheagenten festlegen. Ein fehlendes oder nicht erreichbares lokales Modell hält die Arbeit am Unternehmen an, ohne auf die Cloud auszuweichen.",
+      "incomplete": "Koordinator, Prüfungsspalte, Prüfregel, erlaubte CRM-Aktionen und mindestens eine reine Leseaktion auswählen.",
+      "authorityRefused": "Die ursprüngliche Freigabe und die aktuellen Berechtigungen für Team, Board, lokales Modell und CRM müssen verfügbar sein. Melden Sie sich als die freigebende Person an oder korrigieren Sie die markierte Auswahl.",
+      "authorityUnavailable": "Die ursprüngliche Freigabe kann derzeit nicht geprüft werden. Das Unternehmen bleibt angehalten; versuchen Sie es erneut, sobald der Berechtigungsdienst verfügbar ist.",
+      "authorityMissing": "Eine Person muss diesen Board-Ablauf ausdrücklich freigeben. Agenten und gekoppelte Zugänge können ihn nicht aktivieren."
+    }
   },
   "document": {
     "space": "Bereich",

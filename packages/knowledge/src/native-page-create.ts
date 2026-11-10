@@ -127,7 +127,7 @@ export const createPageInTransaction = async (
       organizationId: input.organizationId,
       versionId: version.id,
     })
-    await indexVersionChunks(tx, options, page, version)
+    await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
     await announceVersionCreated(tx, options, page, version)
     versionId = version.id
   }

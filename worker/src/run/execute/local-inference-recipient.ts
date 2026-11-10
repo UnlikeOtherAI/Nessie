@@ -1,3 +1,4 @@
+import { consumeBoardResearchLocalAuthority, lockBoardResearchLocalAuthority, prepareBoardResearchLocalAuthority } from './board-research-local-authority.js'
 import {
   resolveDisclosureViewer,
   resolveLiveEntitlementDecision,
@@ -52,20 +53,27 @@ export const authorizeLocalInferenceRecipient = async (
 ): Promise<boolean> => {
   const { ownerUserId } = runLocalInferenceScope(context)
   if (!ownerUserId) return false
+  const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
   const actor = context.originalHumanActor
   const userId = runRequesterUserId(context)
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
   // Anyone but the owner reaches a person-owned agent's computer only as a
   // teammate on a shared one; the binding resolution beside this check reads
   // the share itself, and both must allow.
-  const sender = actor && userId && userId !== ownerUserId && !context.agent.systemManaged
-    && context.agent.visibility === 'team' ? userId : ownerUserId
-  if (actor && (userId !== sender || actor.tenant.organizationId !== context.channel.organizationId
+  const sender = boardResearch?.sponsorUserId ?? (actor && userId && userId !== ownerUserId
+    && !context.agent.systemManaged
+    && context.agent.visibility === 'team' ? userId : ownerUserId)
+  if (!boardResearch && actor && (userId !== sender || actor.tenant.organizationId !== context.channel.organizationId
     || (actor.tenant.teamId ?? actor.actionContext.teamId) !== teamId)) return false
   if (actor?.actionContext.uoaIdentity && !deps.humanAuthorityAdmission) return false
   const scope = { organizationId: context.channel.organizationId, teamId, userId: sender,
     uoaIdentity: actor?.actionContext.uoaIdentity }
-  const decision = deps.humanAuthorityAdmission ? await deps.humanAuthorityAdmission(scope)
+  const decision = boardResearch ? { status: 'allowed' as const, entitlements: await deps.prisma.$transaction(
+    async tx => {
+      await lockBoardResearchLocalAuthority(tx, boardResearch, context)
+      return consumeBoardResearchLocalAuthority(tx, boardResearch, context)
+    }) }
+    : deps.humanAuthorityAdmission ? await deps.humanAuthorityAdmission(scope)
     : await resolveLiveEntitlementDecision(deps.prisma, scope)
   if (decision.status !== 'allowed') return false
   const viewer = await resolveDisclosureViewer(
@@ -75,6 +83,7 @@ export const authorizeLocalInferenceRecipient = async (
     {
       liveEntitlements: decision.entitlements,
       teamId: context.channel.owningTeamId ?? null,
+      requiredScopes: context.consumedSources.list(),
     },
   )
   return localInferenceRecipientIsAuthorized({ context, ownerUserId, viewer,

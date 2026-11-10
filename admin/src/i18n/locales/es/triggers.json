@@ -607,7 +607,8 @@
         "trigger_failed": "El activador no pudo iniciar el trabajo y se desactivó. Su propietario puede revisar el motivo y corregirlo en la página Activadores.",
         "machine_offline": "La máquina del ticket está desconectada, así que el agente no se activó. El trabajo continuará cuando vuelva a conectarse.",
         "limit_hours": "El trabajo agotó las horas permitidas de máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo.",
-        "limit_cost": "El trabajo agotó el presupuesto de acceso a la máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo."
+        "limit_cost": "El trabajo agotó el presupuesto de acceso a la máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo.",
+        "research_owned": "Este agente sigue a cargo de otra empresa o de una acción incierta. Resuelve primero ese trabajo."
       },
       "reentry": {
         "agent_origin": "Lo devolvió un agente, así que el trabajo no se reanudó. Puede reanudarlo una persona con permiso para editar el tablero.",
@@ -634,7 +635,8 @@
         "session_closed": "una sesión de programación se cerró",
         "reminder": "un recordatorio",
         "quiet": "no había nada más programado",
-        "machine_back_online": "la máquina volvió a conectarse"
+        "machine_back_online": "la máquina volvió a conectarse",
+        "research_resumed": "la investigación de la misma empresa se reanudó tras la pausa"
       },
       "machineRefusal": {
         "policy_not_live": "Se ejecutó sin máquina: el acceso a máquinas de este activador ya no está activo.",
@@ -688,7 +690,9 @@
         "trigger_disabled": "el activador se desactivó",
         "identity_unverifiable": "no se pudo verificar la identidad",
         "goal_completed": "se completó el objetivo explícito",
-        "goal_stopped": "la persona detuvo el objetivo"
+        "goal_stopped": "la persona detuvo el objetivo",
+        "research_complete": "se entregaron las pruebas de investigación",
+        "research_effect_uncertain": "el resultado de una acción CRM es incierto; la empresa sigue en espera"
       },
       "headline": "{{agent}} · {{status}} · iniciado a las {{time}}",
       "limitRemedy": "Para continuar, mueve el ticket fuera de una columna de inicio y vuelve a colocarlo allí.",
@@ -772,7 +776,29 @@
     "typesHint": "Sin selección se incluyen todos los tipos de ticket.",
     "workProject": "Proyecto de trabajo",
     "chooseWorkProject": "Elija un proyecto de trabajo",
-    "privateAssignmentHint": "El trabajo comienza solo cuando una persona asigna explícitamente este agente a un ticket."
+    "privateAssignmentHint": "El trabajo comienza solo cuando una persona asigna explícitamente este agente a un ticket.",
+    "research": {
+      "title": "Una empresa cada vez",
+      "hint": "Opcional. Un coordinador designado puede poner en cola tareas de empresas para este investigador.",
+      "enable": "Activar la investigación de empresas autorizada",
+      "authority": "La persona que autoriza este flujo permite las acciones de CRM seleccionadas. Su acceso actual se comprueba en cada acción. Al pausar la regla se conserva la empresa en curso.",
+      "coordinator": "Coordinador",
+      "chooseAgent": "Elige el coordinador",
+      "reviewColumn": "Columna lista para revisión",
+      "chooseColumn": "Elige una columna de revisión",
+      "reviewRule": "Regla de revisión del coordinador",
+      "chooseRule": "Elige su regla de tareas",
+      "unnamedRule": "Regla de tareas sin nombre",
+      "toolsHint": "Elige solo acciones de CRM ya concedidas. Esta aprobación no activa herramientas. Marca expresamente las acciones de solo lectura para comprobar resultados inciertos.",
+      "readbackTool": "Solo lectura: puede comprobar un resultado incierto",
+      "loadFailed": "No se pudieron cargar los agentes, reglas o acciones de CRM actuales. Reintenta antes de guardar.",
+      "indexing": "Los dosieres conservan el texto completo y sus enlaces. Este flujo omite los embeddings de IA al guardarlos. Abre el documento completo desde su tarea o enlace de CRM; no se garantiza la recuperación semántica automática.",
+      "local": "Configura primero el modelo local de este investigador en Ajustes. Si falta o no está disponible, la empresa queda en espera sin recurrir a la nube.",
+      "incomplete": "Elige coordinador, columna y regla de revisión, acciones de CRM permitidas y al menos una acción de solo lectura.",
+      "authorityRefused": "Deben estar disponibles la autorización original y los permisos actuales del equipo, tablero, modelo local y CRM. Inicia sesión como la persona que autorizó el trabajo o corrige las opciones señaladas.",
+      "authorityUnavailable": "La autorización original no está disponible. La empresa sigue en espera; vuelve a intentarlo cuando esté disponible el servicio de autorización.",
+      "authorityMissing": "Una persona debe autorizar expresamente este flujo del tablero. Los agentes y los accesos vinculados no pueden activarlo."
+    }
   },
   "document": {
     "space": "Espacio",

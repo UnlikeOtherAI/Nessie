@@ -228,6 +228,9 @@ export * from './task-column-events.js'
 export * from './agent-reminders.js'
 export * from './conversation-reminders.js'
 export * from './ticket-work-lock.js'
+export * from './board-research-authority.js'
+export * from './board-research-local-authority.js'
+export * from './board-research-dispatch-job.js'
 export * from './ticket-work-teardown.js'
 export * from './ticket-work-pickup.js'
 export * from './ticket-work-thread.js'
@@ -509,3 +512,5 @@ export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wirefra
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 
 export * from './task-document-links.js'
+
+export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'

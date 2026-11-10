@@ -975,3 +975,9 @@ Claude and Codex, read their real replies and close only those test sessions.
 The Dev **New session** doorway also requires its Personal Assistant's selected
 model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
+
+
+## Sponsored serial board research
+
+Use the [focused verification guide](serial-board-research.md) for the database,
+authority, serial-pickup, handoff and browser checks for sponsored board research.

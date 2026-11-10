@@ -29,14 +29,17 @@ export const PersonalProviderInputAdapterSchema = z.enum([
 ])
 
 /** Immutable per-attempt authority metadata, kept separately from the encrypted request bytes. */
-export const PersonalInferenceInputAuthoritySchema = z.object({
-  version: z.literal(1), recipient: z.literal('openai_cloud'), requestDigest: z.string().regex(/^[a-f0-9]{64}$/u),
+export const ProviderInputSourceAuthoritySchema = z.object({
+  requestDigest: z.string().regex(/^[a-f0-9]{64}$/u),
   components: z.object({ adapter: PersonalProviderInputAdapterSchema,
     digest: z.string().regex(/^[a-f0-9]{64}$/u),
     sourceReceipts: PersonalInputSourceReceiptSchema.array().max(4096),
   }).strict().array().min(1).max(4096),
   consumedReceipt: PersonalInputSourceReceiptSchema,
   contextReceipts: PersonalInputSourceReceiptSchema.array().max(4096),
+}).strict()
+export const PersonalInferenceInputAuthoritySchema = ProviderInputSourceAuthoritySchema.extend({
+  version: z.literal(1), recipient: z.literal('openai_cloud'),
 }).strict()
 export type PersonalInferenceInputAuthority = z.infer<typeof PersonalInferenceInputAuthoritySchema>
 export type PersonalInputSourceReceipt = z.infer<typeof PersonalInputSourceReceiptSchema>

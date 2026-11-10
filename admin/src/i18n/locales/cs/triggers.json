@@ -607,7 +607,8 @@
         "trigger_failed": "Spouštěč nemohl zahájit práci a byl vypnut. Vlastník může zjistit důvod a opravit ho na stránce Spouštěče.",
         "machine_offline": "Počítač pracující na úkolu je offline, agent proto nebyl probuzen. Práce bude pokračovat po připojení.",
         "limit_hours": "Úkol vyčerpal povolený počet hodin práce, proto se zastavil. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
-        "limit_cost": "Úkol vyčerpal rozpočet přístupu k počítači, proto se práce zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět."
+        "limit_cost": "Úkol vyčerpal rozpočet přístupu k počítači, proto se práce zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
+        "research_owned": "Tento agent stále odpovídá za jinou firmu nebo nejistou akci. Nejprve vyřešte tuto práci."
       },
       "reentry": {
         "agent_origin": "Přesun zpět provedl agent, práce se proto neobnovila. Obnovit ji může osoba s právem upravovat panel.",
@@ -634,7 +635,8 @@
         "session_closed": "relace kódování se ukončila",
         "reminder": "připomenutí",
         "quiet": "nic dalšího nebylo naplánováno",
-        "machine_back_online": "počítač se znovu připojil"
+        "machine_back_online": "počítač se znovu připojil",
+        "research_resumed": "výzkum stejné firmy pokračoval po pozastavení"
       },
       "machineRefusal": {
         "policy_not_live": "Spuštění bez počítače: přístup počítače pro tento spouštěč už není aktivní.",
@@ -688,7 +690,9 @@
         "trigger_disabled": "spouštěč byl vypnut",
         "identity_unverifiable": "identitu nebylo možné ověřit",
         "goal_completed": "výslovný cíl byl splněn",
-        "goal_stopped": "člověk zastavil cíl"
+        "goal_stopped": "člověk zastavil cíl",
+        "research_complete": "podklady průzkumu byly předány",
+        "research_effect_uncertain": "výsledek akce CRM je nejistý; firma zůstává pozastavená"
       },
       "headline": "{{agent}} · {{status}} · zahájeno {{time}}",
       "limitRemedy": "Chcete-li pokračovat, přesuňte ticket mimo sloupec pro zahájení práce a zpět.",
@@ -772,7 +776,29 @@
     "typesHint": "Bez výběru platí pro všechny typy úkolů.",
     "workProject": "Projekt práce",
     "chooseWorkProject": "Vyberte projekt práce",
-    "privateAssignmentHint": "Práce začne, až člověk tohoto agenta výslovně přiřadí k úkolu."
+    "privateAssignmentHint": "Práce začne, až člověk tohoto agenta výslovně přiřadí k úkolu.",
+    "research": {
+      "title": "Vždy jedna firma",
+      "hint": "Volitelné. Určený koordinátor může tomuto výzkumníkovi řadit firemní úkoly.",
+      "enable": "Povolit schválený průzkum firem",
+      "authority": "Člověk, který tento postup schválí, poskytuje oprávnění pro vybrané akce CRM. Jeho aktuální přístup se ověřuje při každé akci. Pozastavení pravidla ponechá rozpracovanou firmu.",
+      "coordinator": "Koordinátor",
+      "chooseAgent": "Vyberte koordinátora",
+      "reviewColumn": "Sloupec připraveno ke kontrole",
+      "chooseColumn": "Vyberte sloupec kontroly",
+      "reviewRule": "Pravidlo kontroly koordinátora",
+      "chooseRule": "Vyberte jeho pravidlo úkolů",
+      "unnamedRule": "Nepojmenované pravidlo úkolů",
+      "toolsHint": "Vyberte pouze již povolené akce CRM. Toto schválení nezapíná nástroje. Akce pouze pro čtení označte výslovně, aby mohly ověřovat nejisté výsledky.",
+      "readbackTool": "Pouze čtení: může ověřit nejistý výsledek",
+      "loadFailed": "Aktuální agenty, pravidla nebo akce CRM se nepodařilo načíst. Před uložením to zkuste znovu.",
+      "indexing": "Podklady zachovají celý text a odkazy. Tento postup při jejich ukládání nevytváří AI embeddingy. Celý dokument otevřete z úkolu nebo odkazu v CRM; automatické sémantické vybavování není zaručeno.",
+      "local": "Nejprve v Nastavení vyberte vlastní místní model tohoto výzkumníka. Chybějící nebo nedostupný místní model pozastaví práci na firmě bez přechodu do cloudu.",
+      "incomplete": "Vyberte koordinátora, sloupec kontroly, pravidlo kontroly, povolené akce CRM a alespoň jednu akci pouze pro čtení.",
+      "authorityRefused": "Musí být dostupné původní pověření a aktuální oprávnění k týmu, nástěnce, místnímu modelu a CRM. Přihlaste se jako původní pověřující osoba nebo opravte označené volby.",
+      "authorityUnavailable": "Původní pověření nyní nelze ověřit. Firma zůstává pozastavená; zkuste to po obnovení služby oprávnění.",
+      "authorityMissing": "Tento postup na nástěnce musí výslovně pověřit osoba. Agent ani spárovaný přístup jej nemohou zapnout."
+    }
   },
   "document": {
     "space": "Prostor",

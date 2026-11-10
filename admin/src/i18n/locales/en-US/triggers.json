@@ -607,7 +607,8 @@
         "trigger_failed": "This trigger could not start work and was switched off. Its owner can see why and fix it on the Triggers page.",
         "machine_offline": "The machine working this ticket is offline, so the agent was not woken. Work resumes when it reconnects.",
         "limit_hours": "The ticket used all the hours allowed by machine access, so work stopped. Move it out of and back into a start-work column to continue.",
-        "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue."
+        "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue.",
+        "research_owned": "This agent still owns another company or an uncertain action. Resolve that work first."
       },
       "reentry": {
         "agent_origin": "Moved back by an agent, so work did not resume. A person who can edit the board can resume it.",
@@ -634,7 +635,8 @@
         "session_closed": "a coding session closed",
         "reminder": "a reminder",
         "quiet": "nothing else was scheduled",
-        "machine_back_online": "the machine came back online"
+        "machine_back_online": "the machine came back online",
+        "research_resumed": "the same company research resumed after pause"
       },
       "machineRefusal": {
         "policy_not_live": "Ran without a machine: the machine access for this trigger is no longer active.",
@@ -688,7 +690,9 @@
         "trigger_disabled": "the trigger was turned off",
         "identity_unverifiable": "the identity could not be verified",
         "goal_completed": "the explicit goal was completed",
-        "goal_stopped": "the person stopped the goal"
+        "goal_stopped": "the person stopped the goal",
+        "research_complete": "the research evidence was handed over",
+        "research_effect_uncertain": "a CRM action is uncertain; this company stays held"
       },
       "headline": "{{agent}} · {{status}} · started {{time}}",
       "limitRemedy": "Move the ticket out of and back into a start-work column to continue.",
@@ -772,7 +776,29 @@
     "typesHint": "Leave all unchecked to include every ticket type.",
     "workProject": "Work project",
     "chooseWorkProject": "Choose a work project",
-    "privateAssignmentHint": "Work starts only when a person explicitly assigns this agent to a ticket."
+    "privateAssignmentHint": "Work starts only when a person explicitly assigns this agent to a ticket.",
+    "research": {
+      "title": "One company at a time",
+      "hint": "Optional. Let a named coordinator queue company tickets for this researcher.",
+      "enable": "Enable sponsored company research",
+      "authority": "The person who authorizes this workflow sponsors these CRM actions. Their current access is checked for each action. Pause the rule to hold its company.",
+      "coordinator": "Coordinator",
+      "chooseAgent": "Choose the coordinator",
+      "reviewColumn": "Ready for review column",
+      "chooseColumn": "Choose a Review column",
+      "reviewRule": "Coordinator’s review rule",
+      "chooseRule": "Choose its ticket rule",
+      "unnamedRule": "Unnamed ticket rule",
+      "toolsHint": "Choose only existing granted CRM actions. This approval does not turn tools on. Mark read-only actions explicitly so they can check uncertain results.",
+      "readbackTool": "Read-only action: may check an uncertain result",
+      "loadFailed": "Current agents, rules or CRM actions could not be loaded. Retry before saving.",
+      "indexing": "Dossiers keep their full text and links. This workflow skips AI embeddings for its dossier saves. Open the full document from its ticket or CRM link; automatic semantic recall is not promised.",
+      "local": "Set this researcher’s own local model in Settings first. Missing or offline local inference holds the company without a cloud fallback.",
+      "incomplete": "Choose the coordinator, Review column, review rule, permitted CRM actions and at least one read-only action.",
+      "authorityRefused": "The original sponsor and current team, board, local model, and CRM permissions must be available. Sign in as that sponsor or correct the marked choices.",
+      "authorityUnavailable": "The original sponsor’s authority is unavailable. This company stays held; retry when the authority service is available.",
+      "authorityMissing": "A person must explicitly sponsor this board workflow. Agents and paired credentials cannot opt in."
+    }
   },
   "document": {
     "space": "Space",

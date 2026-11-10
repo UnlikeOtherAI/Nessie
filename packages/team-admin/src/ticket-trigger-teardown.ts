@@ -4,6 +4,8 @@ import {
   endStandingPoliciesForTriggerInTransaction,
   endTicketWork,
   enqueueTicketWorkSweep,
+  recordTicketWorkActivity,
+  syncTicketWorkClock,
   type StandingPolicyActor,
 } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
@@ -36,11 +38,22 @@ export const endTicketWorkForTrigger = async (
     where: { triggerId: input.triggerId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
     select: {
       agentId: true, executorId: true, id: true, policyId: true, sessionIds: true, taskId: true, triggerId: true,
+      boardResearchAuthorization: true,
     },
   })
   await closeTicketWorkSessionsInTransaction(tx, live, 'trigger_changed', actor.userId)
   let ended = 0
   for (const work of live) {
+    if (work.boardResearchAuthorization && input.reason !== 'trigger_deleted') {
+      await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked', stateReason: 'trigger_disabled' } })
+      await syncTicketWorkClock(tx, work.id, new Date())
+      await tx.run.updateMany({ where: { ticketWorkId: work.id,
+        status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },
+      data: { cancelRequestedAt: new Date() } })
+      await recordTicketWorkActivity(tx, { work, eventType: 'work_paused', status: 'parked',
+        reason: 'trigger_disabled', by: actor.userId })
+      continue
+    }
     if (await endTicketWork(tx, { work, status: 'cancelled', reason: 'trigger_disabled', by: 'system' })) ended += 1
   }
   await endStandingPoliciesForTriggerInTransaction(tx, {

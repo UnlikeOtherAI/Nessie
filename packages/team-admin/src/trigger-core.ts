@@ -68,7 +68,7 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
   // that has no business in an API response. Callers cannot write these keys
   // (`stripServerOwnedTriggerConfig`); this is the matching read-side rule.
   for (const key of ['authorUserId', 'createdByUserId', 'createdViaTool', 'installedByUserId',
-    'launchOrigin', 'authorizerOrigin']) {
+    'launchOrigin', 'authorizerOrigin', 'boardResearchAuthorization']) {
     delete config[key]
   }
 
