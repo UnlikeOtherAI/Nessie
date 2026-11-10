@@ -46,7 +46,7 @@ test('load, release and restore preserve exact stable descriptors within a byte 
 test('an oversized schema never enters the provider declaration or a tool result', () => {
   const catalog = new ToolCatalog([
     operation('normal'), operation('huge', {
-      type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(50_000) } },
+      type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(70_000) } },
     }),
   ])
   const before = catalog.snapshot()
@@ -309,7 +309,7 @@ test('progress lines read a capability\'s label and an operation\'s capability f
 
 test('catalogue selection refusals stay correctable without changing authority', () => {
   const catalog = new ToolCatalog([operation('read'), operation('huge', {
-    type: 'object', properties: { body: { description: 'x'.repeat(50_000) } },
+    type: 'object', properties: { body: { description: 'x'.repeat(70_000) } },
   })])
   const before = catalog.snapshot()
   const calls = [
@@ -336,7 +336,7 @@ test('the capability-worker door is always active beside the gateway in a catalo
     capabilityBrief: 'Hand work to workers.' }
   const big = (id: string) => ({ ...grouped(id, 'crm'),
     descriptor: { toolName: id, description: `Use ${id}.`, inputSchema: { type: 'object',
-      properties: { body: { type: 'string', description: 'x'.repeat(3_000) } } } } })
+      properties: { body: { type: 'string', description: 'x'.repeat(7_000) } } } } })
   const members = [door, ...Array.from({ length: 10 }, (_, index) => big(`crm_${index}`))]
   const catalog = new ToolCatalog(members)
   const initial = catalog.snapshot()
