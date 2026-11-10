@@ -93,7 +93,7 @@ type CreateAgentTriggerInput = {
  * authorship only and grants nothing: no fire path reads it as the identity a
  * run acts as (docs/standards/ticket-work.md). The identity a fire acts as is
  * `launchOrigin`, stamped as `createdByUserId` with it: on a schedule, and on
- * every type of Personal Assistant trigger, which is its author's own.
+ * every type of Personal Assistant trigger, and on Sentry webhook triage.
  *
  * A `ticket_changed` or `document_changed` config is resolved and checked
  * field by field (`resolveTicketChangedTrigger`, `resolveDocumentChangedTrigger`),
@@ -145,6 +145,7 @@ export const createAgentTrigger = async (
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
   const carriesLaunchOrigin = isScheduled || isPersonalAssistant
+    || input.type === 'webhook' && Object.hasOwn(clientConfig, 'sentry')
   const parsedLaunchOrigin = carriesLaunchOrigin
     ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)
     : null

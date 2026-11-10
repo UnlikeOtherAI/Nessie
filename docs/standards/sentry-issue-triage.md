@@ -59,9 +59,15 @@ so it cannot accidentally omit the issue/ticket payload.
 
 The worker rechecks the original author's membership, channel access and project
 editing entitlement before changing a ticket. UOA remains the identity authority.
-Failures retain the normalized delivery and use the existing retry/backoff path;
-restoring the destination lets that same delivery finish. Delivery history lives
-on the trigger. Run now is unavailable: test through the signed Sentry webhook.
+Transient failures retain the normalized delivery and use the existing retry/backoff
+path. An unavailable board, Bug type or epic stops the trigger with one health
+alert and preserves the delivery's retry budget. Repair the destination, then use
+Resume; retained webhook receipts are replayed rather than discarded as stale
+schedule occurrences. Expired authorization uses Reauthorize, the same captured
+launch identity as other human-owned automations. It preserves the original
+organisation and team. Ordinary edits cannot bypass these recovery actions.
+Delivery history lives on the trigger. Run now is unavailable: test through the
+signed Sentry webhook.
 
 ## Verification
 

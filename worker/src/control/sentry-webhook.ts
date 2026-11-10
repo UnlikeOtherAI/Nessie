@@ -72,7 +72,8 @@ export const dispatchSentryWebhook = async (
   }
   const board = await prisma.board.findFirst({ where: { id: settings.boardId, projectId: settings.projectId,
     archivedAt: null, managedSourceId: null }, select: { id: true } })
-  if (!board) throw new Error('SENTRY_DESTINATION_BOARD_UNAVAILABLE')
+  if (!board) throw new TriggerLaunchOriginError('sentry_destination_unavailable',
+    'its configured board is archived, managed or missing')
   const organizationId = executionOrigin.organizationId
   const taskId = sentryTaskId({ organizationId, boardId: settings.boardId,
     sentryOrganization: settings.organizationSlug, projectSlug: event.projectSlug, issueId: event.issueId })
@@ -95,7 +96,8 @@ export const dispatchSentryWebhook = async (
         priority: event.level === 'fatal' ? 'urgent' : event.level === 'error' ? 'high' : 'medium',
         agentId: trigger.agentId, unattended: true, origin: { kind: 'system' },
       })
-      if ('error' in created) throw new Error('SENTRY_TICKET_CREATE_' + created.error)
+      if ('error' in created) throw new TriggerLaunchOriginError('sentry_destination_unavailable',
+        'its destination ticket cannot be created: ' + created.error)
       existing = { id: created.id, boardId: settings.boardId }
     } catch (error) {
       if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error
@@ -105,14 +107,15 @@ export const dispatchSentryWebhook = async (
     }
   }
   if ((await resolveTaskHomeBoard(prisma, { ...existing, projectId: settings.projectId }))?.id !== settings.boardId) {
-    throw new Error('SENTRY_TICKET_MOVED_BOARD')
+    throw new TriggerLaunchOriginError('sentry_destination_unavailable', 'its existing ticket moved to another board')
   }
   // Preserve the investigation, assignee, priority, status and any human edits; only the source's receipt line changes.
   const updated = await updateProjectTask(prisma, {
     taskId, organizationId, actorContext: prepared.actorContext,
     actorId: executionOrigin.userId, agentId: trigger.agentId, unattended: true, origin: { kind: 'system' }, fields: { purpose },
   })
-  if ('error' in updated) throw new Error('SENTRY_TICKET_UPDATE_' + updated.error)
+  if ('error' in updated) throw new TriggerLaunchOriginError('sentry_destination_unavailable',
+    'its destination ticket cannot be updated: ' + updated.error)
   await queueTriggerRun(prisma, {
     humanAuthorityAdmission, dedupeKey: sentryAnalysisKey(taskId, event), source: 'sentry:issue', trigger,
     payload: { ticketId: taskId, issueUrl, sentry: event,
