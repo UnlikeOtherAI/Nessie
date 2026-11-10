@@ -18,10 +18,12 @@ const evidence = []
 let activePage
 const headerAction = async (page, name) => {
   const direct = page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true }))
+  const more = page.getByRole('button', { name: 'More page actions', exact: true })
+  await direct.or(more).first().waitFor()
   if (!await direct.isVisible()) {
-    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await more.click()
     const option = page.getByRole('menuitem', { name, exact: true })
-    if (await option.isVisible()) return option.click()
+    return option.click()
   }
   await direct.click()
 }

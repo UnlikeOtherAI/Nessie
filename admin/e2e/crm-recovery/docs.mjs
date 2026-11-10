@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -47,7 +47,10 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     for (const [topic, anchor] of [['crm', 'tidy-records'], ['outreach', 'outbox']]) {
       for (const prefix of ['', '/de']) {
-        await page.goto(`${origin}${prefix}/docs/${topic}`, { timeout: 120_000 })
+        const segments = prefix ? JSON.parse(await readFile(
+          resolve(root, `web/src/i18n/locales/${prefix.slice(1)}/routes.json`), 'utf8')) : {}
+        const path = ['docs', topic].map(segment => segments[segment] ?? segment).join('/')
+        await page.goto(`${origin}${prefix}/${path}`, { timeout: 120_000 })
         const heading = page.locator(`#${anchor}`)
         await heading.waitFor()
         await page.evaluate(() => document.fonts.ready)
