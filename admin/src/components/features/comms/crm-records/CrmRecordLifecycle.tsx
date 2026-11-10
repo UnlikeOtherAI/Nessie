@@ -85,7 +85,7 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
         <p className="text-sm text-[color:var(--tx2)]">{t(`recordLifecycle.${operation}Help`)}</p>
         {uncertain && !action.pending ? <Notice tone="warning">{t('recordLifecycle.unknown')}</Notice> : null}
         {notice ? <Notice role="alert" tone="warning">{t(`recordLifecycle.${notice}`)}</Notice> : null}
-        <CrmMutationFeedback action={action} onConfirm={() => void dispatch(true)} onDismiss={close} showSaved={false} />
+        <CrmMutationFeedback action={action} dismissLabel={t('recordLifecycle.close')} onConfirm={() => void dispatch(true)} onDismiss={close} showSaved={false} />
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className="admin-button admin-button-secondary" disabled={action.pending || checking}
             onClick={close}>{t(pending ? 'recordLifecycle.close' : 'fields.cancel')}</button>

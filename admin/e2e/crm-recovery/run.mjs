@@ -60,7 +60,7 @@ try {
     await take('delete-confirmation')
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     assert.equal(fixture.calls.length, 0, 'cancel never dispatches')
-    for (const [mode, message] of [['deny', 'You'], ['stale', 'The CRM changed.'],
+    for (const [mode] of [['deny', 'You'], ['stale', 'The CRM changed.'],
       ['restrict', 'Linked records prevent deletion.']]) {
       fixture.setMode(mode)
       await headerAction(page, 'Delete')
