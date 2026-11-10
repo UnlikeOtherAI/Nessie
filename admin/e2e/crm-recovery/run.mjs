@@ -47,6 +47,10 @@ try {
     await page.getByRole('link', { name: /Casey Morgan/ }).first().click()
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     await take('active-detail')
+    if (!before) {
+      await page.getByRole('link', { name: 'Open record', exact: true }).click()
+      await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
+    }
     await page.goto(`${person}?section=timeline`)
     await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
     await take('timeline')
@@ -171,6 +175,14 @@ try {
     await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
     assert.ok(fixture.lifecycleRecords['note-1'].deletedAt)
     await take('deleted-note')
+    await page.goto(`${adminUrl}/comms/objects/deepcrm/${fixture.ids.team}/obj-note?state=deleted`)
+    await page.getByRole('link', { name: /A useful introduction/ }).first().click()
+    await page.reload()
+    await headerAction(page, 'Restore')
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click()
+    await page.getByLabel('title', { exact: true }).waitFor()
+    assert.equal(fixture.lifecycleRecords['note-1'].deletedAt, null)
+    assert.equal(await page.getByLabel('title', { exact: true }).inputValue(), 'A useful introduction')
     const mutations = fixture.calls.length
     await page.goto(person.replace(fixture.ids.team, '99999999-9999-4999-8999-999999999999'))
     await page.getByText('Customer record is unavailable.', { exact: true }).waitFor()
