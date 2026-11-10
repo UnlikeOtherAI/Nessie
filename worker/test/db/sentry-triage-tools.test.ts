@@ -1,3 +1,6 @@
+import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
+import { HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
+import type { RunContext } from '../../src/run/execute/types.js'
 import { drainPendingThreadMessages, purposeDrainsAlone } from '@nessie/db'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -165,4 +168,27 @@ runDatabaseTest('queued Sentry issues drain separately with each exact ticket an
     await f.prisma.run.update({ where: { id: runId }, data: { status: 'completed' } })
   }
   assert.equal(seen.size, 2)
+})
+
+runDatabaseTest('Sentry pre-dispatch revalidation uses configured authority and preserves unavailable work', async t => {
+  const f = await setup()
+  t.after(f.cleanup)
+  const context = { agent: f.s.agent, channel: f.s.channel, run: f.run, task: { id: randomUUID() },
+    sentryTriageScope: f.scope, consumedSources: createConsumedSourceSink(),
+    humanAuthorityAdmission: f.s.admission,
+  } as unknown as RunContext
+  const authorize = () => authorizeToolExecution(f.prisma, f.input.actorContext, context,
+    'system_tool_feedback', {}, randomUUID(), { agentKind: 'shared', allowedToolIds: new Set(),
+      parentAgentId: null, maySuspendForApproval: false, toolPolicy: null },
+    { deepWaterHandoffGuard: {} as never, emitAudit: async () => undefined })
+  assert.equal((await authorize()).decision, 'allow')
+  context.humanAuthorityAdmission = Object.assign(async () => ({ status: 'unavailable' as const }), {
+    prepare: f.s.admission.prepare, consume: f.s.admission.consume,
+  })
+  await assert.rejects(authorize(), error => error instanceof HumanAuthorityDeferredError
+    && error.authorityStatus === 'unavailable')
+  assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: f.run.id } })).status, f.run.status)
+  assert.equal((await f.prisma.agentTrigger.findUniqueOrThrow({ where: { id: f.s.trigger.id } })).enabled, true)
+  context.humanAuthorityAdmission = f.s.admission
+  assert.equal((await authorize()).decision, 'allow')
 })
