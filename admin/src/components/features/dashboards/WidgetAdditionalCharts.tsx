@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -26,19 +25,22 @@ import type {
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import { aggregateCategories, sortCategories } from './dashboard-chart-data'
-import { WidgetTooltip } from './WidgetCharts'
 import {
-  SERIES_TONES,
+  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter,
+} from './widget-chart-chrome'
+import {
+  SERIES_COLOR_COUNT,
+  formatAxisNumber,
   formatNumber,
-  toneVars,
+  markColor,
+  seriesColor,
 } from './widget-format'
 
 type DonutWidget = z.infer<typeof DonutWidgetSchema>
 type GaugeWidget = z.infer<typeof GaugeWidgetSchema>
 type ScatterWidget = z.infer<typeof ScatterWidgetSchema>
 
-const axisStyle = { fill: 'var(--tx3)', fontSize: 11 } as const
-const gridStroke = 'var(--sep)'
+const SURFACE_GAP = { stroke: 'var(--panel)', strokeWidth: 2 } as const
 
 export const DonutWidgetView = ({
   widget,
@@ -48,8 +50,8 @@ export const DonutWidgetView = ({
   dataset: DashboardDataset
 }) => {
   const { t } = useTranslation('dashboards')
-  const { binding, presentation } = widget
-  const rows = sortCategories(
+  const { binding, presentation, format } = widget
+  const ranked = sortCategories(
     aggregateCategories(dataset, binding.category, [binding.value]),
     binding.category,
     binding.value,
@@ -58,7 +60,7 @@ export const DonutWidgetView = ({
     .filter((row) => Number(row[binding.value] ?? 0) > 0)
     .slice(0, binding.limit)
 
-  if (rows.length === 0) {
+  if (ranked.length === 0) {
     return (
       <div
         className="flex h-full items-center justify-center text-center text-xs text-[color:var(--tx3)]"
@@ -69,35 +71,62 @@ export const DonutWidgetView = ({
     )
   }
 
+  // The palette has a fixed number of colours and a ninth is never invented:
+  // past it the smallest slices fold into one neutral "Other".
+  const kept = ranked.length > SERIES_COLOR_COUNT ? ranked.slice(0, SERIES_COLOR_COUNT - 1) : ranked
+  const folded = ranked.slice(kept.length).reduce((sum, row) => sum + Number(row[binding.value] ?? 0), 0)
+  const slices = [
+    ...kept.map((row, index) => ({
+      label: String(row[binding.category] ?? '—'), value: Number(row[binding.value] ?? 0), color: seriesColor(index),
+    })),
+    ...(folded > 0 ? [{ label: t('other'), value: folded, color: 'var(--chart-other)' }] : []),
+  ]
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0)
+  const side = presentation.legend === 'right'
+
   return (
-    <ResponsiveContainer height="100%" width="100%">
-      <PieChart>
-        <Pie
-          cornerRadius={3}
-          data={rows}
-          dataKey={binding.value}
-          innerRadius="55%"
-          isAnimationActive={false}
-          nameKey={binding.category}
-          outerRadius="82%"
-          paddingAngle={1}
-        >
-          {rows.map((row, index) => {
-            const tone = toneVars[SERIES_TONES[index % SERIES_TONES.length] ?? 'accent']
-            return <Cell fill={tone.line} key={String(row[binding.category])} />
-          })}
-        </Pie>
-        <Tooltip content={<WidgetTooltip />} />
-        {presentation.legend !== 'hidden' ? (
-          <Legend
-            iconSize={8}
-            layout={presentation.legend === 'right' ? 'vertical' : 'horizontal'}
-            verticalAlign={presentation.legend === 'right' ? 'middle' : 'bottom'}
-            wrapperStyle={{ color: 'var(--tx3)', fontSize: 11 }}
-          />
-        ) : null}
-      </PieChart>
-    </ResponsiveContainer>
+    <ChartLayout
+      legend={(
+        <SeriesLegend
+          entries={slices.map((slice) => ({
+            label: slice.label,
+            color: slice.color,
+            // Beside the ring there is room for the figures; under it, names only.
+            ...(side ? { value: formatNumber(slice.value / total, { kind: 'percent', precision: 0 }) } : {}),
+          }))}
+          stacked={side}
+        />
+      )}
+      side={side}
+    >
+      <div className="relative h-full w-full">
+        <ResponsiveContainer height="100%" width="100%">
+          <PieChart>
+            <Pie
+              cornerRadius={2}
+              data={slices}
+              dataKey="value"
+              endAngle={-270}
+              innerRadius="66%"
+              isAnimationActive={false}
+              nameKey="label"
+              outerRadius="96%"
+              startAngle={90}
+              {...SURFACE_GAP}
+            >
+              {slices.map((slice) => <Cell fill={slice.color} key={slice.label} />)}
+            </Pie>
+            <Tooltip content={<WidgetTooltip format={format} />} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-lg font-semibold leading-6 text-[color:var(--tx)]" data-testid="donut-total">
+            {formatAxisNumber(total, format)}
+          </span>
+          <span className="text-[11px] leading-4 text-[color:var(--tx3)]">{t('total')}</span>
+        </div>
+      </div>
+    </ChartLayout>
   )
 }
 
@@ -122,51 +151,50 @@ export const GaugeWidgetView = ({
   const ratio = value !== null && target !== null && target > 0
     ? Math.max(0, Math.min(value / target, 1))
     : null
-  const tone = toneVars[widget.presentation.tone]
 
   return (
-    <div className="flex h-full flex-col items-center justify-center" data-testid="gauge-value">
+    <div className="flex h-full min-h-0 flex-col items-center justify-center" data-testid="gauge-value">
       <svg
         aria-label={ratio === null ? t('noPositiveTarget') : t('percentOfTarget', { percent: Math.round(ratio * 100) })}
-        className="h-auto w-full max-w-[180px]"
+        className="h-full max-h-[150px] min-h-0 w-full"
         role="img"
-        viewBox="0 0 160 102"
+        viewBox="0 0 160 96"
       >
         <path
-          d="M20 82 A60 60 0 0 1 140 82"
+          d="M18 82 A62 62 0 0 1 142 82"
           fill="none"
           pathLength="100"
           stroke="var(--overlay)"
           strokeLinecap="round"
-          strokeWidth="14"
+          strokeWidth="10"
         />
-        {ratio !== null ? (
+        {ratio !== null && ratio > 0 ? (
           <path
-            d="M20 82 A60 60 0 0 1 140 82"
+            d="M18 82 A62 62 0 0 1 142 82"
             fill="none"
             pathLength="100"
-            stroke={tone.line}
+            stroke={markColor(widget.presentation.tone)}
             strokeDasharray={`${Math.round(ratio * 100)} 100`}
             strokeLinecap="round"
-            strokeWidth="14"
+            strokeWidth="10"
           />
         ) : null}
         <text
           fill="var(--tx)"
-          fontSize="25"
+          fontSize="24"
           fontWeight="600"
           textAnchor="middle"
           x="80"
-          y="72"
+          y="68"
         >
-          {value === null ? '—' : formatNumber(value, widget.format)}
+          {value === null ? '—' : formatAxisNumber(value, widget.format)}
         </text>
-        <text fill="var(--tx3)" fontSize="10" textAnchor="middle" x="80" y="91">
-          {target !== null ? t('ofValue', { value: formatNumber(target, widget.format) }) : t('noTarget')}
+        <text fill="var(--tx3)" fontSize="10" textAnchor="middle" x="80" y="84">
+          {target !== null ? t('ofValue', { value: formatAxisNumber(target, widget.format) }) : t('noTarget')}
         </text>
       </svg>
       {ratio !== null ? (
-        <span className="mt-1 text-xs font-medium text-[color:var(--tx2)]">
+        <span className="shrink-0 text-xs font-medium text-[color:var(--tx2)]">
           {t('targetProgress', { percent: formatNumber(ratio, { kind: 'percent', precision: 0 }) })}
         </span>
       ) : null}
@@ -192,34 +220,48 @@ export const ScatterWidgetView = ({
       ...(widget.binding.label ? { label: String(row[widget.binding.label] ?? '—') } : {}),
     }]
   })
-  const tone = toneVars[widget.presentation.tone]
+  const color = markColor(widget.presentation.tone)
+  const numberAxis = {
+    axisLine: false,
+    tick: AXIS_TICK,
+    tickCount: 5,
+    tickFormatter: (value: number | string) => formatAxisNumber(Number(value), widget.format),
+    tickLine: false,
+    type: 'number' as const,
+  }
 
   return (
-    <ResponsiveContainer height="100%" width="100%">
-      <ScatterChart margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
-        <XAxis
-          dataKey="x"
-          name={widget.binding.x}
-          stroke={gridStroke}
-          tick={axisStyle}
-          tickFormatter={(value) => formatNumber(Number(value), widget.format)}
-          tickLine={false}
-          type="number"
-        />
-        <YAxis
-          dataKey="y"
-          name={widget.binding.y}
-          stroke={gridStroke}
-          tick={axisStyle}
-          tickFormatter={(value) => formatNumber(Number(value), widget.format)}
-          tickLine={false}
-          type="number"
-          width={44}
-        />
-        <Tooltip content={<WidgetTooltip />} cursor={{ stroke: 'var(--overlay)' }} />
-        <Scatter data={rows} fill={tone.line} isAnimationActive={false} name={widget.presentation.title} />
-      </ScatterChart>
-    </ResponsiveContainer>
+    <ChartLayout>
+      <ResponsiveContainer height="100%" width="100%">
+        <ScatterChart margin={CHART_MARGIN}>
+          <CartesianGrid stroke={GRID_STROKE} />
+          <XAxis
+            {...numberAxis}
+            allowDecimals={!allIntegers(rows.map((row) => row.x))}
+            dataKey="x"
+            name={widget.binding.x}
+            tickMargin={6}
+          />
+          <YAxis
+            {...numberAxis}
+            allowDecimals={!allIntegers(rows.map((row) => row.y))}
+            dataKey="y"
+            name={widget.binding.y}
+            width={axisGutter(rows.map((row) => row.y), widget.format)}
+          />
+          <Tooltip content={<WidgetTooltip format={widget.format} />} cursor={{ stroke: 'var(--border-strong)' }} />
+          <Scatter
+            data={rows}
+            fill={color}
+            isAnimationActive={false}
+            name={widget.presentation.title}
+            // The ring is the surface colour, so overlapping points stay countable.
+            shape={({ cx, cy }: { cx?: number; cy?: number }) => (
+              <circle cx={cx} cy={cy} fill={color} r={5} {...SURFACE_GAP} />
+            )}
+          />
+        </ScatterChart>
+      </ResponsiveContainer>
+    </ChartLayout>
   )
 }

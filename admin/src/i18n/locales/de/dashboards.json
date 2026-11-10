@@ -218,5 +218,10 @@
     "scheduleLoading": "Geplante Aktualisierungen werden geladen…",
     "scheduleError": "Geplante Aktualisierungen konnten nicht geladen werden.",
     "schedules": "Bitte in dieser Unterhaltung um geplante Dashboard-Aktualisierungen, prüfe deren Anweisungen oder storniere deine geplanten Aufgaben."
-  }
+  },
+  "total": "Gesamt",
+  "other": "Sonstige",
+  "stat_trend": "Verlauf im Zeitraum",
+  "change_up": "Anstieg um {{change}}",
+  "change_down": "Rückgang um {{change}}"
 }

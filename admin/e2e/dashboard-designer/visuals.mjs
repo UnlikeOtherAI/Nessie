@@ -40,7 +40,7 @@ try {
       for (const width of WIDTHS) {
         const name = `${designName}-${theme}-${width}`
         if (only && !only.some((filter) => name.includes(filter))) continue
-        const fixture = createDashboardFixture({ design })
+        const fixture = createDashboardFixture({ design, theme })
         const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB', deviceScaleFactor: 2 })
         await context.addInitScript((choice) => {
           localStorage.setItem('nessie.admin.token', 'dashboard-eval')

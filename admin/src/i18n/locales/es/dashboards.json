@@ -218,5 +218,10 @@
     "scheduleLoading": "Cargando actualizaciones programadas…",
     "scheduleError": "No se pudieron cargar las actualizaciones programadas.",
     "schedules": "Pide en esta conversación que se programen actualizaciones del panel, revisa sus instrucciones o cancela tus tareas programadas."
-  }
+  },
+  "total": "Total",
+  "other": "Otros",
+  "stat_trend": "Tendencia del periodo",
+  "change_up": "Sube un {{change}}",
+  "change_down": "Baja un {{change}}"
 }

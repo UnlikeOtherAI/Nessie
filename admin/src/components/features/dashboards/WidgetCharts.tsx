@@ -8,17 +8,16 @@
  *
  * Nothing an author wrote reaches Recharts as configuration. The component
  * receives a validated projection and passes only numbers, plain strings, and
- * renderer-owned props; there is no formatter callback, no content prop, and no
- * config spread anywhere in this file.
+ * renderer-owned props and components (`widget-chart-chrome.tsx`).
  */
 
+import { useId } from 'react'
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -32,56 +31,37 @@ import type {
   TimeseriesWidgetSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
-import {
-  SERIES_TONES,
-  formatAxisDate,
-  formatNumber,
-  toneVars,
-} from './widget-format'
 import { aggregateCategories, sortCategories } from './dashboard-chart-data'
+import { RankedBars } from './WidgetRankedBars'
+import {
+  AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter,
+} from './widget-chart-chrome'
+import { formatAxisDate, formatAxisNumber, seriesColor } from './widget-format'
 
 type TimeseriesWidget = z.infer<typeof TimeseriesWidgetSchema>
 type BarWidget = z.infer<typeof BarWidgetSchema>
 
-const axisStyle = { fill: 'var(--tx3)', fontSize: 11 } as const
-const gridStroke = 'var(--sep)'
+/** A bar is a mark, not a block: capped, so a short series does not turn into slabs. */
+const MAX_BAR = 24
+const RING = { stroke: 'var(--panel)', strokeWidth: 2 } as const
 
-/**
- * A Nessie-owned tooltip. Recharts' default would render values through its own
- * pipeline; this one renders them as React text nodes with our own formatting,
- * so an external string can never become markup inside a tooltip.
- */
-export const WidgetTooltip = ({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean
-  payload?: { name?: string; value?: number | string; color?: string }[]
-  label?: string | number
-}) => {
-  if (!active || !payload?.length) return null
-  return (
-    <div
-      className="rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1.5 text-xs text-[color:var(--tx)] shadow"
-    >
-      <div className="mb-1 text-[color:var(--tx3)]">
-        {String(label ?? '')}
-      </div>
-      {payload.map((entry, index) => (
-        <div key={index} className="flex items-center gap-1.5">
-          <span
-            aria-hidden
-            className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ background: entry.color ?? 'var(--tx3)' }}
-          />
-          <span>{entry.name ?? ''}</span>
-          <span className="ml-auto font-medium">{String(entry.value ?? '')}</span>
-        </div>
-      ))}
-    </div>
+const numbersOf = (rows: Record<string, unknown>[], keys: string[], stacked: boolean): number[] =>
+  rows.flatMap((row) => {
+    const values = keys.flatMap((key) => (typeof row[key] === 'number' ? [row[key] as number] : []))
+    // A stack's ticks run to its total, so the gutter is sized for the total.
+    return stacked ? [values.reduce((sum, value) => sum + value, 0), ...values] : values
+  })
+
+/** The last point of a single line, drawn so the eye lands on "now". */
+const endDot = (count: number, color: string) =>
+  ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => (
+    index === count - 1 && typeof cx === 'number' && typeof cy === 'number'
+      ? <circle cx={cx} cy={cy} fill={color} key={`end-${index}`} r={4} {...RING} />
+      : <g key={`point-${index}`} />
   )
-}
+
+const shorten = (label: string, limit: number): string =>
+  label.length > limit ? `${label.slice(0, limit - 1)}…` : label
 
 export const TimeseriesWidgetView = ({
   widget,
@@ -91,70 +71,105 @@ export const TimeseriesWidgetView = ({
   dataset: DashboardDataset
 }) => {
   const { binding, options, presentation, format } = widget
+  const gradient = useId().replace(/[^a-zA-Z0-9]/g, '')
   const rows = dataset.rows.map((row) => ({
     ...row,
     __x: row[binding.x],
   }))
+  const keys = binding.series.map((series) => series.key)
+  const values = numbersOf(rows, keys, options.stacked)
+  const single = binding.series.length === 1
 
-  const Chart = options.shape === 'area' ? AreaChart : LineChart
+  const Chart = options.shape === 'column' ? BarChart : options.shape === 'area' ? AreaChart : LineChart
+  // One series is named by the card's title; two or more are never told apart
+  // by colour alone, whatever the author left the legend set to.
+  const legend = single ? undefined : (
+    <SeriesLegend
+      entries={binding.series.map((series, index) => ({ label: series.label, color: seriesColor(index) }))}
+      stacked={presentation.legend === 'right'}
+    />
+  )
 
   return (
-    <ResponsiveContainer height="100%" width="100%">
-      <Chart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" vertical={false} />
-        <XAxis
-          dataKey="__x"
-          stroke={gridStroke}
-          tick={axisStyle}
-          tickFormatter={(value) => formatAxisDate(value as string)}
-          tickLine={false}
-        />
-        <YAxis
-          stroke={gridStroke}
-          tick={axisStyle}
-          tickFormatter={(value) => formatNumber(Number(value), format)}
-          tickLine={false}
-          width={44}
-        />
-        <Tooltip content={<WidgetTooltip />} cursor={{ stroke: 'var(--overlay)' }} />
-        {presentation.legend !== 'hidden' ? (
-          <Legend
-            align={presentation.legend === 'right' ? 'right' : 'center'}
-            iconSize={8}
-            layout={presentation.legend === 'right' ? 'vertical' : 'horizontal'}
-            verticalAlign={presentation.legend === 'right' ? 'middle' : 'bottom'}
-            wrapperStyle={{ color: 'var(--tx3)', fontSize: 11 }}
+    <ChartLayout legend={legend} side={presentation.legend === 'right'}>
+      <ResponsiveContainer height="100%" width="100%">
+        <Chart data={rows} margin={CHART_MARGIN}>
+          {options.shape === 'area' ? (
+            <defs>
+              {binding.series.map((series, index) => (
+                <linearGradient id={`${gradient}-${index}`} key={series.key} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor={seriesColor(index)} stopOpacity={options.stacked ? 0.28 : 0.22} />
+                  <stop offset="100%" stopColor={seriesColor(index)} stopOpacity={options.stacked ? 0.28 : 0.02} />
+                </linearGradient>
+              ))}
+            </defs>
+          ) : null}
+          <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+          <XAxis
+            axisLine={{ stroke: GRID_STROKE }}
+            dataKey="__x"
+            interval="preserveStartEnd"
+            minTickGap={28}
+            tick={AXIS_TICK}
+            tickFormatter={(value) => formatAxisDate(value as string)}
+            tickLine={false}
+            tickMargin={6}
           />
-        ) : null}
-        {binding.series.map((series, index) => {
-          const tone = toneVars[SERIES_TONES[index % SERIES_TONES.length] ?? 'accent']
-          return options.shape === 'area' ? (
-            <Area
-              key={series.key}
-              dataKey={series.key}
-              fill={tone.soft}
-              isAnimationActive={false}
-              name={series.label}
-              stackId={options.stacked ? 'stack' : undefined}
-              stroke={tone.line}
-              strokeWidth={2}
-              type={options.curve}
-            />
-          ) : (
-            <Line
-              key={series.key}
-              dataKey={series.key}
-              dot={false}
-              isAnimationActive={false}
-              name={series.label}
-              stroke={tone.line}
-              strokeWidth={2}
-              type={options.curve}
-            />
-          )
-        })}
-      </Chart>
-    </ResponsiveContainer>
+          <YAxis
+            allowDecimals={!allIntegers(values)}
+            axisLine={false}
+            tick={AXIS_TICK}
+            tickCount={4}
+            tickFormatter={(value) => formatAxisNumber(Number(value), format)}
+            tickLine={false}
+            width={axisGutter(values, format)}
+          />
+          <Tooltip
+            content={<WidgetTooltip format={format} temporal />}
+            cursor={options.shape === 'column' ? { fill: 'var(--overlay-weak)' } : { stroke: 'var(--border-strong)' }}
+          />
+          {binding.series.map((series, index) => {
+            const color = seriesColor(index)
+            if (options.shape === 'column') {
+              return (
+                <Bar
+                  key={series.key}
+                  dataKey={series.key}
+                  fill={color}
+                  isAnimationActive={false}
+                  maxBarSize={MAX_BAR}
+                  name={series.label}
+                  radius={options.stacked ? 0 : [4, 4, 0, 0]}
+                  stackId={options.stacked ? 'stack' : undefined}
+                />
+              )
+            }
+            const shared = {
+              activeDot: { r: 4, ...RING },
+              dataKey: series.key,
+              dot: single ? endDot(rows.length, color) : false,
+              isAnimationActive: false,
+              name: series.label,
+              stroke: color,
+              strokeLinecap: 'round' as const,
+              strokeLinejoin: 'round' as const,
+              strokeWidth: 2,
+              type: options.curve,
+            }
+            return options.shape === 'area' ? (
+              <Area
+                key={series.key}
+                {...shared}
+                fill={`url(#${gradient}-${index})`}
+                stackId={options.stacked ? 'stack' : undefined}
+              />
+            ) : (
+              <Line key={series.key} {...shared} />
+            )
+          })}
+        </Chart>
+      </ResponsiveContainer>
+    </ChartLayout>
   )
 }
 
@@ -167,80 +182,87 @@ export const BarWidgetView = ({
 }) => {
   const { binding, options, presentation, format } = widget
   const primary = binding.series[0]
+  const keys = binding.series.map((series) => series.key)
 
   // Plotting one bar per input ROW would repeat a category as many times as it
   // appears in the source. Aggregation is shared with the donut renderer.
-  const grouped = aggregateCategories(dataset, binding.category, binding.series.map((series) => series.key))
+  const grouped = aggregateCategories(dataset, binding.category, keys)
   const sorted = primary
     ? sortCategories(grouped, binding.category, primary.key, binding.sort)
     : grouped
   const rows = sorted.slice(0, binding.limit)
   const horizontal = options.orientation === 'horizontal'
+  const single = binding.series.length === 1
+
+  if (horizontal && single && primary) {
+    return (
+      <RankedBars
+        categoryKey={binding.category}
+        color={seriesColor(0)}
+        format={format}
+        rows={rows}
+        valueKey={primary.key}
+      />
+    )
+  }
+
+  const values = numbersOf(rows, keys, options.stacked)
+  const longest = rows.reduce((length, row) => Math.max(length, String(row[binding.category] ?? '').length), 0)
+  const numberAxis = {
+    allowDecimals: !allIntegers(values),
+    axisLine: false,
+    tick: AXIS_TICK,
+    tickCount: 4,
+    tickFormatter: (value: number | string) => formatAxisNumber(Number(value), format),
+    tickLine: false,
+    type: 'number' as const,
+  }
+  const categoryAxis = {
+    axisLine: { stroke: GRID_STROKE },
+    dataKey: binding.category,
+    tick: AXIS_TICK,
+    tickFormatter: (value: number | string) => shorten(String(value), horizontal ? 18 : 12),
+    tickLine: false,
+    type: 'category' as const,
+  }
+  const legend = single ? undefined : (
+    <SeriesLegend
+      entries={binding.series.map((series, index) => ({ label: series.label, color: seriesColor(index) }))}
+      stacked={presentation.legend === 'right'}
+    />
+  )
 
   return (
-    <ResponsiveContainer height="100%" width="100%">
-      <BarChart
-        data={rows}
-        layout={horizontal ? 'vertical' : 'horizontal'}
-        margin={{ top: 4, right: 8, bottom: 0, left: 0 }}
-      >
-        <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" horizontal={!horizontal} vertical={horizontal} />
-        {horizontal ? (
-          <>
-            <XAxis
-              stroke={gridStroke}
-              tick={axisStyle}
-              tickFormatter={(value) => formatNumber(Number(value), format)}
-              tickLine={false}
-              type="number"
-            />
-            <YAxis
-              dataKey={binding.category}
-              stroke={gridStroke}
-              tick={axisStyle}
-              tickLine={false}
-              type="category"
-              width={96}
-            />
-          </>
-        ) : (
-          <>
-            <XAxis
-              dataKey={binding.category}
-              stroke={gridStroke}
-              tick={axisStyle}
-              tickLine={false}
-              type="category"
-            />
-            <YAxis
-              stroke={gridStroke}
-              tick={axisStyle}
-              tickFormatter={(value) => formatNumber(Number(value), format)}
-              tickLine={false}
-              type="number"
-              width={44}
-            />
-          </>
-        )}
-        <Tooltip content={<WidgetTooltip />} cursor={{ fill: 'var(--overlay-weak)' }} />
-        {presentation.legend !== 'hidden' && binding.series.length > 1 ? (
-          <Legend iconSize={8} wrapperStyle={{ color: 'var(--tx3)', fontSize: 11 }} />
-        ) : null}
-        {binding.series.map((series, index) => {
-          const tone = toneVars[SERIES_TONES[index % SERIES_TONES.length] ?? 'accent']
-          return (
+    <ChartLayout legend={legend} side={presentation.legend === 'right'}>
+      <ResponsiveContainer height="100%" width="100%">
+        <BarChart data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={CHART_MARGIN}>
+          <CartesianGrid horizontal={!horizontal} stroke={GRID_STROKE} vertical={horizontal} />
+          {horizontal ? (
+            <>
+              <XAxis {...numberAxis} />
+              <YAxis {...categoryAxis} width={Math.max(40, Math.min(Math.ceil(Math.min(longest, 18) * 6.4) + 10, 132))} />
+            </>
+          ) : (
+            <>
+              <XAxis {...categoryAxis} interval={0} tickMargin={6} />
+              <YAxis {...numberAxis} width={axisGutter(values, format)} />
+            </>
+          )}
+          <Tooltip content={<WidgetTooltip format={format} />} cursor={{ fill: 'var(--overlay-weak)' }} />
+          {binding.series.map((series, index) => (
             <Bar
               key={series.key}
               dataKey={series.key}
-              fill={tone.line}
+              fill={seriesColor(index)}
               isAnimationActive={false}
+              maxBarSize={MAX_BAR}
               name={series.label}
-              radius={horizontal ? [0, 3, 3, 0] : [3, 3, 0, 0]}
+              radius={options.stacked ? 0 : horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
               stackId={options.stacked ? 'stack' : undefined}
             />
-          )
-        })}
-      </BarChart>
-    </ResponsiveContainer>
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartLayout>
   )
 }

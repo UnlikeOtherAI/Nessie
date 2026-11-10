@@ -1094,6 +1094,113 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
    the one tile that does not compete for the eye. */
 .project-nav-tile[data-tone='config'] { --tile: var(--tx3); }
 
+/* ── Dashboard widgets ─────────────────────────────────────────────────────
+   One categorical order for every chart, stepped for light and dark so a
+   series keeps its hue in every theme. These are identity colours only: a
+   status still paints from the theme's own tones. The order is the
+   colour-blind-safety mechanism, so it is fixed and never cycled
+   (docs/standards/design-system.md → "Dashboard widgets"). */
+:root {
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
+  --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #6250d6; --chart-8: #e34948;
+  --chart-other: #8a8d93;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --chart-1: light-dark(#2a78d6, #3987e5); --chart-2: light-dark(#eb6834, #d95926);
+    --chart-3: light-dark(#1baf7a, #199e70); --chart-4: light-dark(#eda100, #c98500);
+    --chart-5: light-dark(#e87ba4, #d55181); --chart-6: light-dark(#008300, #008300);
+    --chart-7: light-dark(#6250d6, #9085e9); --chart-8: light-dark(#e34948, #e66767);
+    --chart-other: light-dark(#8a8d93, #7d828a);
+  }
+}
+
+/* The card is a size container: the grid decides its box, and the card decides
+   what that box has room for. The number and the plot always win; captions,
+   the freshness wording and a sparkline's own row give way first. */
+.dashboard-widget {
+  container: dashboard-widget / size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.dashboard-widget[data-density='compact'] { padding: 10px 12px; }
+.dashboard-widget[data-style='emphasis'] {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--sep));
+  background: linear-gradient(var(--panel-soft), var(--panel-soft)), var(--panel);
+}
+.dashboard-widget[data-style='quiet'] { border-color: transparent; background: transparent; }
+
+.dashboard-widget-header { display: flex; min-width: 0; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.dashboard-widget-icon {
+  display: flex; flex: none; width: 28px; height: 28px; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm); background: var(--widget-tone-soft, var(--overlay-weak));
+  color: var(--widget-tone-ink, var(--tx2));
+}
+.dashboard-widget-freshness {
+  display: flex; flex: none; align-items: center; gap: 6px; margin-left: auto; padding-top: 3px;
+  font-size: 11px; line-height: 16px; color: var(--tx3); white-space: nowrap;
+}
+.dashboard-widget-freshness[data-attention='true'] { color: var(--warning-text); }
+.dashboard-widget-caption {
+  margin-top: 8px; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--tx3);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+@container dashboard-widget (height < 230px) {
+  .dashboard-widget-caption { display: none; }
+}
+@container dashboard-widget (width < 250px) {
+  .dashboard-widget-freshness-label { display: none; }
+}
+@container dashboard-widget (height < 132px) {
+  .dashboard-widget-header { margin-bottom: 4px; }
+}
+
+/* A number card. The value takes its size from the card; a sparkline sits
+   under it when there is a row to spare and beside it when there is not. */
+.dashboard-stat {
+  display: grid; height: 100%; min-height: 0; column-gap: 12px;
+  grid-template: 'value' auto 'detail' auto 'spark' minmax(0, 1fr) / minmax(0, 1fr);
+}
+.dashboard-stat-value-row { grid-area: value; display: flex; min-width: 0; align-items: baseline; gap: 8px; }
+.dashboard-stat-value {
+  overflow: hidden; font-size: clamp(28px, 20cqh, 46px); font-weight: 600; line-height: 1.15;
+  letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap;
+}
+.dashboard-stat-detail {
+  grid-area: detail; overflow: hidden; margin-top: 2px; font-size: 12px; line-height: 16px;
+  color: var(--tx3); text-overflow: ellipsis; white-space: nowrap;
+}
+.dashboard-stat-spark {
+  grid-area: spark; position: relative; align-self: end; height: min(100%, 72px); min-height: 0; margin-top: 8px;
+}
+@container dashboard-widget (height < 150px) {
+  .dashboard-stat { grid-template: 'value spark' auto 'detail spark' auto / minmax(0, 1fr) minmax(64px, 36%); }
+  .dashboard-stat-spark { height: 100%; margin-top: 0; }
+}
+@container dashboard-widget (height < 150px) and (width < 250px) {
+  .dashboard-stat-spark { display: none; }
+}
+@container dashboard-widget (height < 112px) {
+  .dashboard-stat-detail { display: none; }
+}
+
+/* A ranked list of bars: one line of label and value over one thin bar. */
+.dashboard-ranked { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 10px; overflow-y: auto; }
+.dashboard-ranked-row { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 5px; }
+.dashboard-ranked-track { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
+.dashboard-ranked-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; }
+
+/* A table cell drawn as a number beside a bar scaled to its column. */
+.dashboard-cell-bar { display: flex; min-width: 96px; align-items: center; gap: 8px; }
+.dashboard-cell-bar-track { flex: 1; height: 6px; min-width: 24px; overflow: hidden; border-radius: 999px; background: var(--overlay-weak); }
+.dashboard-cell-bar-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--chart-1); }
+
 /* ── A dashboard rendered small ────────────────────────────────────────────
    The frame clips a canvas laid out at `SCALED_CANVAS_WIDTH` and scaled down,
    so what is inside is the real dashboard rather than a picture of one. The
