@@ -21,8 +21,9 @@ controls:
 The owning surface is **Admin › Clients › Languages & translation**. Every
 operator sets their own languages and default there. A selected team's admin or
 the organisation's admin also sees **This team**: the AI translation switch and
-its exact provider/model pair. The switch turns on only once a model is chosen;
-members do not see the team rows.
+the level it runs on, one of the levels the team is offered
+([model levels](inference-model-availability.md)). The switch turns on only
+once a level is chosen; members do not see the team rows.
 
 The in-context doorways are:
 
@@ -56,10 +57,12 @@ the selected team and may be changed by a live team admin or organisation
 admin, using `resolveSelectedTeamManagement`. A conversation is translatable
 only when all of its streams belong to that selected team.
 
-Translation is an explicit team opt-in. An enabled policy names one provider
-and model from the team's current Ledger-backed model catalogue. Requests fail
-closed if the policy is disabled, incomplete, or no longer available. They
-never fall back to the server's default model or another provider.
+Translation is an explicit team opt-in. An enabled policy names one level
+(`comms_translation_policies.model_tier`), resolved to a model like an
+agent's: the installation's plan under the team's residency, so a translation
+never runs on a host the team's residency excludes. Requests fail closed if
+the policy is disabled, has no level, or the residency has no model
+(`TRANSLATION_MODEL_UNAVAILABLE`). They never fall back to another residency.
 
 ## Detection, review, and routing
 
@@ -100,7 +103,8 @@ email drafts and notes are never translated.
 
 ## Model prompt and cache
 
-Translation calls use the team-selected model with `reasoningEffort: none`,
+Translation calls use the model the team's level resolves to, at the level's
+effort (none where the deployment's own model answers),
 temperature zero, a JSON response, and the `clients-translation` usage
 attribution. The prompt treats message text as data: preserve names, amounts,
 dates, URLs, identifiers, whitespace, line breaks, meaning, and tone; never
@@ -112,7 +116,7 @@ to a cached translation still starts with the normal conversation access check.
 Draft replies stay in the local review flow and are not shared as a durable
 cache entry before they are sent.
 
-Website Chat uses the same explicit team policy and exact selected model for
+Website Chat uses the same explicit team policy and resolved model for
 its authored welcome. The public widget requests the visitor's primary browser
 locale; it does not change the source greeting. Successful translations are
 shared across visitors and replicas until a new welcome is saved, and are
@@ -130,7 +134,7 @@ leaves the authored welcome visible and creates no successful cache entry.
 After applying the migration to an exclusive test database, verify:
 
 1. a disabled policy refuses model calls;
-2. only a live team or organisation admin can change policy/model;
+2. only a live team or organisation admin can change the policy or its level;
 3. the second request for the same message and cache key makes no model call;
 4. changing source text, target language, model, or policy revision misses the
    cache;

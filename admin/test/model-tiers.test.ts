@@ -150,7 +150,7 @@ test('choosing a level saves the level alone; a named model clears any linked pl
 test('a built-in offers a person their own models and the levels, with its shared level as the way back', () => {
   const options = [plan, local, ...tierOptions(offers, t)]
   const builtIn = { modelTier: 'medium' as const, systemManaged: true }
-  const none = { canRevoke: false, current: null, options: [], sharedDefault: null, sharedTier: 'medium' as const, version: null }
+  const none = { canRevoke: false, current: null, options: [], sharedTier: 'medium' as const, version: null }
   assert.deepEqual(fundingModelIdentity(builtIn, none), { model: 'medium', provider: TIER_OPTION_PROVIDER })
   const offered = modelFundingOptions(options, builtIn, none)
   assert.deepEqual(offered.map((option) => option.model), ['gpt-5', 'qwen3', 'low', 'medium', 'high', 'max'])

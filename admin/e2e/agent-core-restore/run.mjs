@@ -158,7 +158,7 @@ try {
         return json({ ...visibleRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
       if (path === '/api/agents') return json([visibleRecord])
-      if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
+      if (path.includes('/model-funding')) return json({ current: null, version: null, canRevoke: false, options: [] })
       if (path.endsWith('/triggers') || path.endsWith('/triggers/activity') || path.endsWith('/trigger-sources')) return json([])
       if (path.endsWith('/status')) return json({ agentId, status: 'idle', since: stamp, activeSubAgents: [], lastActivityAt: stamp })
       if (path.endsWith('/memory')) return json({ canChange: false, enabled: false, refusal: null,
