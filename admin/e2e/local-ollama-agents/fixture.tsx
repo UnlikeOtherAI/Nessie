@@ -150,7 +150,7 @@ const client = {
     }
     if (path.startsWith('/api/inference/tiers')) return { referenceCredits: null, residency: 'global', tiers: [] }
     if (path === '/api/executors') return []
-    if (path.includes('/model-funding')) return { current: personalOption, sharedDefault: null,
+    if (path.includes('/model-funding')) return { current: personalOption,
       currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }
     if (path.includes('/availability')) {
       if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
