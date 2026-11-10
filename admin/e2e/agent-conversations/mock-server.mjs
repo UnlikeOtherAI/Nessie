@@ -32,7 +32,7 @@ const CONVERSATION_TITLE_MARKER = '[nessie.conversation_title.v1]'
  * How the worker labels each message it shows the model: its short reference
  * and the day it was said, before the words (`[#b3d8d0 2026-11-10] …`).
  */
-const MESSAGE_LABEL = /^[#[0-9a-f]+ d{4}-d{2}-d{2}] /u
+const MESSAGE_LABEL = /^\[#[0-9a-f]+ \d{4}-\d{2}-\d{2}\] /u
 /** The check's strict JSON: this answer is finished, nothing to continue. */
 const FOLLOW_UP_REVIEW_DONE = JSON.stringify({
   needsFollowUp: false,
