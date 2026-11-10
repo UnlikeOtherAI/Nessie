@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep Sentry investigations authorized during tool calls",
+  "changes": [
+    "Sentry investigations now reuse the worker’s configured sign-in checks before each tool call, allowing authorized investigations to continue while preserving automatic retries during an authority outage."
+  ]
+}
