@@ -60,8 +60,8 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         return {
           ...(await base.get(path) as object),
           coreDocuments: [
-            { markdown: INSTRUCTIONS, role: 'working_rules' },
-            { markdown: 'Warm and brief. No exclamation marks.', role: 'identity' },
+            { markdown: INSTRUCTIONS, role: 'identity' },
+            { markdown: 'Warm and brief. No exclamation marks.', role: 'working_rules' },
           ],
         }
       case `${agentPath}/mailbox`:

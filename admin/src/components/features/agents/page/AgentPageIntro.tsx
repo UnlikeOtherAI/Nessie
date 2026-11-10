@@ -61,7 +61,7 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
 
   return (
     <AgentPageBand className="pt-4" testId="agent-page-intro">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[color:var(--tx3)]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[color:var(--tx3)]">
           <Pill height="control" tone={agentStatusSentence(agent.status).tone} uppercase={false}>
             {agentsT(`identity.status.${agent.status}`)}
           </Pill>
@@ -78,15 +78,15 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
             provider={agent.provider}
             systemManaged={agent.systemManaged}
           />
+          <p className="min-w-0 text-sm text-[color:var(--tx2)]">
+            {role ? <span className="text-[color:var(--tx)]">{role}</span> : null}
+            {role ? ' · ' : ''}
+            <span data-testid="agent-manager">
+              {manager}
+              {!canEdit && !builtIn ? ` · ${t('about.askManager')}` : ''}
+            </span>
+          </p>
         </div>
-        <p className="min-w-0 text-sm text-[color:var(--tx2)]">
-          {role ? <span className="text-[color:var(--tx)]">{role}</span> : null}
-          {role ? ' · ' : ''}
-          <span data-testid="agent-manager">
-            {manager}
-            {!canEdit && !builtIn ? ` · ${t('about.askManager')}` : ''}
-          </span>
-        </p>
         {tabs}
     </AgentPageBand>
   )

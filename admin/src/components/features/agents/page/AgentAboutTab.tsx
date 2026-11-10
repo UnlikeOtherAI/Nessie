@@ -179,7 +179,8 @@ const InstructionsSection = ({
   })()
 
   return (
-    <Section title={t('config.instructions')}>
+    // Somebody who cannot change the instructions needs no advice on writing them.
+    <Section className={readOnly ? 'agent-form-terse' : undefined} title={setupT('advancedForm.behaviour')}>
       {body}
     </Section>
   )
