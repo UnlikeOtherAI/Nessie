@@ -944,6 +944,8 @@ Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
 
+Local inference reconnects: run `pnpm exec turbo run test:local-inference-reconnect --filter=@nessie/api --concurrency=1` with `DATABASE_URL` exported. The signed HTTP regression covers lost claim answers, automatic stale-epoch recovery, replay, parent fences, key checks and unchanged socket fences. It is render-free and uses a scoped Prisma fake; it claims no PostgreSQL coverage.
+
 Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
