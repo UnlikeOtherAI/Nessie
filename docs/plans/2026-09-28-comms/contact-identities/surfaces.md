@@ -250,11 +250,16 @@ detail and context-panel notices. `role="group"` with
 `aria-label="Merge suggestion: {A} and {B}"`.
 
 ```
-[◉ A name        ]  ⇄  [◉ B name          ]   [Same phone] [Same email]   [ Merge ]  ×
- WhatsApp +420…        Instagram @handle
- via Support WhatsApp  via KiloMayo Instagram
+[        A name ◉]  ⇄  [◉ B name          ]   [Same phone] [Same email]   [ Merge ]  ×
+   +420… WhatsApp      Instagram @handle
+via Support WhatsApp  via KiloMayo Instagram
 ```
 
+- Both sides share one row around the central arrows, including on phones.
+  The left side is right-aligned and mirrored: each avatar and provider mark
+  is nearest the arrows, with the text extending outwards. Equal-width sides
+  keep the arrows centred within the comparison, with 16 px gaps increasing
+  to 20 px when the row's container reaches 480 px.
 - Each side: 36 px avatar, the name as a link to its detail, one line naming
   the newest identity and its endpoint. For a `link` row the right side is
   the record: name, "HubSpot record" or "DeepCRM record", and the email or
@@ -278,7 +283,8 @@ reader's own endpoint list (`canManage`); "Only a manager of this contact's
 channels can merge contacts" stands in when none is known. A side names its
 newest identity by key — an Instagram identity by its `@username` — and
 account. Below 720 px of its own width the row puts the evidence and the answer
-on a line under the sides, and below 480 px it stacks the sides.
+on a line under the sides. Long names and contact details truncate within
+their own side without moving the arrows or pushing the actions off-screen.
 
 ## 5. Dialogs
 
@@ -423,7 +429,7 @@ conversation's contact exactly as the Inbox rows do.
 | `/comms/customers/:provider/:teamId/:recordId` | Pushed screen; the tile leaves the title row; the tabs become the sections menu | Back to People, or the page that opened it (`parent: 'origin'`) |
 | Any dialog | Full-height modal | Closes the dialog first; a `blocking` confirm over it closes first of all |
 | `/comms/conversations/:id` from a contact | As today | Origin-aware parent when supported, else Back to Inbox (reported) |
-| Dashboard card | Rows stack the two sides vertically | Unchanged |
+| Dashboard card | Both sides stay beside the arrows; evidence and actions wrap below | Unchanged |
 
 ## 9. Registry rows
 

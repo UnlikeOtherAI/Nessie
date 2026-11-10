@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Compare merge suggestions around the central arrows",
+  "changes": [
+    "Merge suggestions mirror the contact on the left, with both pictures beside the arrows and text extending outwards. Both sides stay together on phones, with the reason and actions below."
+  ]
+}
