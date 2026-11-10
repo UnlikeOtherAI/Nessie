@@ -989,3 +989,9 @@ Local inference organisation enrolments: export an exclusive migrated `DATABASE_
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
+
+
+### Conversational GitHub issue triage
+
+The scoped Turbo gate and local desktop/phone journey are in
+[GitHub board sources](github-board-sources.md#conversational-issue-triage).

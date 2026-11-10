@@ -19,6 +19,8 @@ import {
   isLiveRequesterTurn,
   isPersonsOwnTurn,
   liveTurnDenialMessage,
+  OWN_TRIGGER_TOOL_IDS,
+  ownTriggerRefusal,
   PROJECT_OPERATOR_LIVE_TURN_REFUSAL,
   projectCreatorRefusal,
   projectOperatorRefusal,
@@ -194,7 +196,7 @@ test('the arm opens on a live person\'s own turn in a bound project room, and na
 
 test('the operator verbs are the plan\'s set, and the capability is a grant, never a tool', () => {
   assert.deepEqual([...PROJECT_OPERATOR_TOOL_IDS].sort(), [
-    'agent_trigger_create', 'agent_trigger_update', 'channel_create', 'kb_space_create',
+    'agent_trigger_create', 'agent_trigger_delete', 'agent_trigger_list', 'agent_trigger_update', 'channel_create', 'kb_space_create',
     'project_create', 'project_list', 'project_structure_read', 'team_create', 'ticket_board_column_create',
     'ticket_board_column_update', 'ticket_board_create', 'ticket_label_create', 'workflow_create',
     'workflow_install', 'workflow_run', 'workflow_trigger_create', 'workflow_update',
@@ -244,7 +246,7 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
   assert.equal(allowed('ticket_board_create', { liveRequester: true }), false)
   // The arm opens operator verbs only: other act-as-user tools stay shut.
   for (const toolId of [
-    'agent_create', 'agent_design_discover', 'agent_bind_channel', 'send_message', 'agent_trigger_delete',
+    'agent_create', 'agent_design_discover', 'agent_bind_channel', 'send_message',
   ]) {
     assert.equal(allowed(toolId, operator), false, toolId)
   }
@@ -414,8 +416,8 @@ test('each grant admits its own verbs: Create projects only creating, Project op
   assert.equal(admittedProjectOperatorToolIds(facts({ agent: { ...facts().agent!, toolPolicy: both } })),
     PROJECT_OPERATOR_TOOL_IDS)
   // Both grants in a direct conversation: the operator's room rule still holds.
-  assert.equal(admittedProjectOperatorToolIds(directFacts({ agent: { ...facts().agent!, toolPolicy: both } })),
-    PROJECT_CREATOR_TOOL_IDS)
+  assert.deepEqual(admittedProjectOperatorToolIds(directFacts({ agent: { ...facts().agent!, toolPolicy: both } })),
+    new Set([...PROJECT_CREATOR_TOOL_IDS, ...OWN_TRIGGER_TOOL_IDS]))
   assert.equal(admittedProjectOperatorToolIds(directFacts({ bindings: 0 })).size, 0)
   // The creator arm opens project_create and nothing that builds inside a project.
   const creator = { liveRequester: true, projectOperatorToolIds: PROJECT_CREATOR_TOOL_IDS }
@@ -450,4 +452,19 @@ test('a generic agent write can never grant project_creator', async () => {
   const prisma = {} as Parameters<typeof findProtectedExplicitToolPolicyKeys>[0]
   const protectedKeys = await findProtectedExplicitToolPolicyKeys(prisma, { [PROJECT_CREATOR_CAPABILITY_ID]: true })
   assert.deepEqual([...protectedKeys], [PROJECT_CREATOR_CAPABILITY_ID])
+})
+
+
+test('direct-chat trigger setup is a live-person grant, never unattended authority', () => {
+  const base = directFacts({ agent: facts().agent })
+  assert.equal(ownTriggerRefusal(base), null)
+  assert.equal(admittedProjectOperatorToolIds(base), OWN_TRIGGER_TOOL_IDS)
+  for (const patch of [
+    { bindings: 0 }, { capabilityEnabled: false },
+    { input: { ...base.input, interactive: false } },
+    { input: { ...base.input, actorType: 'agent', purpose: 'board.issue_triage' } },
+    { messages: [composed({ userId: OTHER })] as ProjectOperatorFacts['messages'] },
+  ]) assert.notEqual(ownTriggerRefusal({ ...base, ...patch }), null)
+  assert.equal(OWN_TRIGGER_TOOL_IDS.has('agent_create'), false)
+  assert.equal(OWN_TRIGGER_TOOL_IDS.has('agent_bind_channel'), false)
 })

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Set up GitHub issue triage by talking to your agent",
+  "changes": [
+    "Project operators can discover connected board sources and manage their own triggers in a direct conversation.",
+    "The New GitHub issue event lets a shared agent label, prioritise and check new arrivals for duplicates. Existing issues are skipped, and the event grants no implementation or computer access."
+  ]
+}

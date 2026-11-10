@@ -305,6 +305,19 @@ export const projectCreatorRefusal = (facts: ProjectOperatorFacts): ProjectOpera
   return turnRefusal(facts, isLiveRequesterTurn)
 }
 
+/** Only trigger management opens in an ordinary agent's direct conversation. */
+export const OWN_TRIGGER_TOOL_IDS: ReadonlySet<string> = new Set([
+  'agent_trigger_create', 'agent_trigger_list', 'agent_trigger_update', 'agent_trigger_delete',
+  'project_list', 'project_structure_read',
+])
+
+export const ownTriggerRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+  if (policyOf(facts.agent?.toolPolicy)[PROJECT_OPERATOR_CAPABILITY_ID] !== true) return 'no_grant'
+  if (!facts.capabilityEnabled) return 'switched_off'
+  if (!facts.channel || !isDirectConversation(facts.channel)) return 'not_a_project_room'
+  return turnRefusal(facts, isLiveRequesterTurn)
+}
+
 /**
  * The verbs these facts admit: every operator verb when the operator arm
  * opens, else the creator's when that one does, else none. Run setup and every
@@ -312,8 +325,10 @@ export const projectCreatorRefusal = (facts: ProjectOperatorFacts): ProjectOpera
  */
 export const admittedProjectOperatorToolIds = (facts: ProjectOperatorFacts): ReadonlySet<string> => {
   if (projectOperatorRefusal(facts) === null) return PROJECT_OPERATOR_TOOL_IDS
-  if (projectCreatorRefusal(facts) === null) return PROJECT_CREATOR_TOOL_IDS
-  return NO_OPERATOR_TOOLS
+  const creator = projectCreatorRefusal(facts) === null
+  const own = ownTriggerRefusal(facts) === null
+  if (creator && own) return new Set([...PROJECT_CREATOR_TOOL_IDS, ...OWN_TRIGGER_TOOL_IDS])
+  return creator ? PROJECT_CREATOR_TOOL_IDS : own ? OWN_TRIGGER_TOOL_IDS : NO_OPERATOR_TOOLS
 }
 
 /**

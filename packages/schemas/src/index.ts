@@ -332,3 +332,5 @@ export * from '@nessie/executor-protocol'
 export * from './kelpie-host.js'
 
 export * from './github-ci.js'
+
+export * from './internal-events/board-issue-arrived.js'
