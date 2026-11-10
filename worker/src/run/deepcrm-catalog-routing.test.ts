@@ -124,7 +124,8 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
   assert.deepEqual(search.loaded, ['mcp_crm_merge_records', 'mcp_crm_search'])
   assert.deepEqual(catalog.snapshot().activeIds, ['mcp_crm_merge_records', 'mcp_crm_search'])
 
-  const heavy: DeepCrmRowSeed[] = Array.from({ length: 30 }, (_, index) => ({
+  // Sixty 1 KB schemas: past the main catalog's 64 KB budget as one group.
+  const heavy: DeepCrmRowSeed[] = Array.from({ length: 60 }, (_, index) => ({
     id: `20000000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
     name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(1_000),
   }))
@@ -133,7 +134,7 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
   assert.equal(refusal.success, false)
   const answer = JSON.parse(refusal.output) as { reason: string; choices?: Array<{ id: string }>; choiceCount: number }
   assert.equal(answer.reason, 'schema_budget')
-  assert.equal(answer.choiceCount ?? answer.choices?.length, 30, 'the group\'s operations are the choices')
+  assert.equal(answer.choiceCount ?? answer.choices?.length, 60, 'the group\'s operations are the choices')
   assert.deepEqual(big.snapshot().activeIds, [])
 })
 
