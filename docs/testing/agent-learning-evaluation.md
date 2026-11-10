@@ -7,6 +7,10 @@ result record per held-out task. The plan, arms, fixtures and gates are in
 [evals.md](../plans/2026-11-03-agent-learning/evals.md); this page is how to
 run it and read what it writes.
 
+Whether the right memory is found at all, and how much noise comes with it as
+the store grows, is a separate measurement: the
+[memory recall benchmark](memory-recall-benchmark.md).
+
 The harness is machine-only by design: its reports are the surface. A person
 reaches what the learning changed through the agent's Memories tab and a run's
 Timing section, not through the harness.
