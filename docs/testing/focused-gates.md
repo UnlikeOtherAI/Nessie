@@ -73,6 +73,13 @@ Find each changed component's gate here before verifying. Follow
 and run UI suites locally with headless Playwright, never in CI.
 Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
 
+Multi-instance smoke receipt diagnostics: `turbo run test:smoke-diagnostics
+--filter=@nessie/worker --concurrency=1` with `DATABASE_URL` exported checks
+guide/load attribution, recognized refusal reasons and content-free bounded
+output. Run the actual `test:smoke:multi` harness separately against a dedicated
+freshly migrated database and shared object storage; see
+[the two-instance harness](../standards/testing.md#the-two-instance-harness).
+
 ## Worker receipts
 
 Worker report evidence and strict completion-review repair use

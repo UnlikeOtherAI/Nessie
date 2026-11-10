@@ -387,6 +387,16 @@ one named context fixture. Both remain in ordinary worker unit-test discovery.
 
 ## Mock-LLM harness
 
+The multi-instance tool-success assertion reports each receipt's tool, catalog
+action and success flag. Failed receipts include only recognized protocol refusal
+reasons and whether their preview was a JSON object. Arguments, tool output,
+messages, IDs and unknown reason values never enter this diagnostic; at most ten
+receipts are printed, with the total and omitted count. An unclassified error
+still needs inspection in the retained isolated database. Failed scenario rows
+remain intact. A successful scripted final answer does not override a failed tool
+receipt. A passing local run cannot establish the cause of an earlier CI failure
+whose individual receipts were not logged and whose database no longer exists.
+
 Deterministic scripted inference for tests lives in `@nessie/mock-llm` (`packages/mock-llm`, scenario JSON + in-process `runInference` adapter + OpenAI-compatible HTTP server). `pnpm --filter @nessie/worker test:smoke` runs the full-pipeline CI smoke (seeded Postgres → enqueue → loop → tool call → completion); `pnpm --filter @nessie/worker test:load --runs N --workers W` runs the load mode. See [docs/mock-llm-harness.md](../mock-llm-harness.md).
 
 [`private-conversation-disclosure.md`](../testing/private-conversation-disclosure.md)

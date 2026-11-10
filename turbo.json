@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
