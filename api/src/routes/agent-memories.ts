@@ -1,7 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { createRememberClient, loadRememberConnection, RememberRequestError } from '@nessie/memory'
-import { createUoaDelegatedIdentityService } from '@nessie/runtime'
 import {
   AgentMemoryEditBodySchema,
   AgentMemoryListQuerySchema,
@@ -24,13 +23,11 @@ import {
   type AgentMemoriesDeps,
 } from '../services/agent-memories.js'
 import {
-  createRememberKeyResolver,
   decideMemorySources,
   MemorySourceAuthorityError,
   signMemorySourceDecision,
   verifyRememberSourceRequest,
   type MemorySourceAuthorityDeps,
-  type RememberKeyResolver,
 } from '../services/memory-source-authority.js'
 import type { RouteDeps } from './types.js'
 import { setAgentMemoryReliable } from '../services/agent-memory-reliability.js'
@@ -44,8 +41,6 @@ import { setAgentMemoryReliable } from '../services/agent-memory-reliability.js'
 
 export type AgentMemoryRouteDeps = Pick<RouteDeps, 'isAgentAccessibleToActor' | 'requireActorContext' | 'humanAuthority'> & {
   memories: AgentMemoriesDeps
-  /** Remember's signing keys for the callback proof; defaults to its published JWKS. */
-  rememberKeys?: RememberKeyResolver
   sourceAuthority?: Partial<MemorySourceAuthorityDeps>
 }
 
@@ -53,17 +48,17 @@ const agentParams = z.object({ agentId: z.string().uuid() }).strict()
 const revisionParams = agentParams.extend({ revisionId: z.string().min(1).max(512) }).strict()
 
 const FAILURE_STATUS = {
-  delegation_missing: 502,
   identity_required: 409,
   not_configured: 409,
+  not_paired: 502,
   refused: 502,
   unavailable: 503,
 } as const
 
 const FAILURE_MESSAGE = {
-  delegation_missing: 'The memory service has not been granted to this Nessie in UnlikeOtherAI yet.',
   identity_required: 'Sign in with UnlikeOtherAI in this team to use memories.',
-  not_configured: 'The memory service is not set up on this Nessie.',
+  not_configured: 'This Nessie has no memory service.',
+  not_paired: 'The memory service is not paired with this Nessie.',
   refused: 'The memory service refused the request.',
   unavailable: 'The memory service did not answer. Try again shortly.',
 } as const
@@ -77,17 +72,15 @@ const sendFailure = (reply: FastifyReply, failure: unknown) => {
   throw failure
 }
 
-/** The memory service connection as this process's environment configures it, built once. */
-export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'uoaAssuranceResolver'>): AgentMemoriesDeps => {
+/**
+ * The memory service connection as this process's environment configures it,
+ * built once. A memory service address with a missing or malformed setting
+ * throws here, at start, naming the variable (`loadRememberConnection`).
+ */
+export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub'>): AgentMemoriesDeps => {
   const connection = loadRememberConnection()
   return {
-    client: connection
-      ? createRememberClient({
-        connection,
-        delegation: createUoaDelegatedIdentityService({ prisma: deps.prisma,
-          settings: { ...connection.signing, assuranceResolver: deps.uoaAssuranceResolver } }),
-      })
-      : null,
+    client: connection ? createRememberClient({ connection }) : null,
     connection,
     pool: deps.realtimeHub.pool,
     prisma: deps.prisma,
@@ -192,8 +185,7 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
   })
 
   // Remember's callback. Public to the session middleware only: it carries
-  // its own proof, Remember's signature over this exact request.
-  let keys = deps.rememberKeys
+  // its own proof, signed over this exact request with the shared secret.
   app.post('/api/internal/remember/source-authorize', { bodyLimit: 2 * 1024 * 1024, config: { public: true } },
     async (request, reply) => {
       const connection = memories.connection
@@ -201,9 +193,8 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
       const parsed = RememberSourceAuthorizationRequestSchema.safeParse(request.body)
       if (!parsed.success) return reply.code(400).send({ error: 'invalid_source_request' })
       try {
-        keys ??= createRememberKeyResolver(connection.origin)
-        await verifyRememberSourceRequest(request.headers['x-remember-source-request'], parsed.data, {
-          connection, now: memories.now, resolveKey: keys,
+        verifyRememberSourceRequest(request.headers['x-remember-source-request'], parsed.data, {
+          connection, now: memories.now,
         })
         const decision = await decideMemorySources({
           connection, humanAuthority: deps.humanAuthority, now: memories.now,
