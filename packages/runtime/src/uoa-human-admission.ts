@@ -38,6 +38,8 @@ export type HumanAuthorityAdmission = {
 
 export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
 type Allowed = Extract<HumanAuthorityDecision, { status: 'allowed' }>
+/** Shortest remaining life a prepared receipt starts with; a fresh read gives up to 60 s. */
+const RECEIPT_MIN_VALIDITY_MS = 20_000
 const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
   recheckBy: value.recheckBy ? new Date(value.recheckBy.getTime()) : null,
   entitlements: value.entitlements.kind === 'uoa' ? { ...value.entitlements,
@@ -171,7 +173,13 @@ export const createUoaHumanAdmission = (
   }
   const admission = check as HumanAuthorityAdmission
   admission.prepare = async (scope, options) => {
-    const decision = await check(scope, options)
+    let decision = await check(scope, options)
+    // A receipt is consumed after the caller's own work, so one cut from a
+    // nearly spent cached decision expires mid-use; read afresh instead.
+    if (decision.status === 'allowed' && decision.recheckBy
+      && decision.recheckBy.getTime() - clock() < RECEIPT_MIN_VALIDITY_MS) {
+      decision = await check(scope, { ...options, fresh: true })
+    }
     if (decision.status !== 'allowed') return { decision }
     const receipt = Object.freeze(Object.create(null)) as HumanAuthorityReceipt
     receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision),

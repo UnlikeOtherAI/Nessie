@@ -271,8 +271,13 @@ export const assertProjectWriteDestination = async (
     input,
     context.consumedSources?.hostOutputScopes() ?? [],
   )
+  // A user scope is one person's own material, such as their personal app
+  // account's output. On that person's own live turn, writing it to the board
+  // is that person sharing it (disclosure rule 4); anyone else's stays refused.
+  const asker = context.consumedSources?.requester()?.userId
   for (const scope of consumed) {
-    const implied = (scope.scopeType === 'team' && scope.scopeId === teamId)
+    const implied = (scope.scopeType === 'user' && asker !== undefined && scope.scopeId === asker)
+      || (scope.scopeType === 'team' && scope.scopeId === teamId)
       || (scope.scopeType === 'organization' && scope.scopeId === input.organizationId)
       || (scope.scopeType === 'project' && scope.scopeId === input.projectId)
       || (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
