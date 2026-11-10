@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Amire szüksége lesz a kezdés előtt",
+    "intro": "Ez az útmutató azoknak a vállalati ügyfeleknek szól, akik saját infrastruktúrájukon telepítik a Nessie platformot. Ha azt szeretné, hogy az ügynökök a saját gépén dolgozzanak, <computers>telepítse a Nessie Computert</computers>, majd csatlakoztassa a csapatához. A vállalati telepítéshez az alábbi szolgáltatások szükségesek.",
+    "items": [
+      "<strong>PostgreSQL <code>pgvector</code>-rel.</strong> Kötelező, és nem helyettesíthető: a migrációk lefuttatják a <code>CREATE EXTENSION vector</code> parancsot, és <code>vector(1024)</code> oszlopokat hoznak létre. Éles környezetben a <code>pgvector/pgvector:pg17</code> fut.",
+      "<strong>Node 22 és pnpm.</strong> Az <code>infrastructure/docker/</code> minden Dockerfile-ja a <code>node:22-slim</code> alapra épít, a tároló pedig a gyökérben lévő <code>package.json</code>-ban rögzíti a csomagkezelő verzióját (<code>pnpm@10.22.0</code>).",
+      "<strong>OpenAI-kompatibilis modellvégpont és hozzá tartozó kulcs.</strong> Az ügynökök és a beágyazások is ezen keresztül működnek. Lásd alább a „Következtetés beállítása” részt.",
+      "<strong>S3-kompatibilis objektumtároló</strong> minden olyan telepítéshez, amely nem helyi fejlesztői környezet. <code>local</code> módon kívül a helyi lemezre történő feltöltés tiltott; ez indítási hibát okoz, nem csökkentett működést. Lásd: „Egy gép vagy felügyelt felhő”."
+    ],
+    "tooling": "Az alább ismertetett konténeres telepítéshez Dockerre és fordított proxyra van szükség; az internetről elérhető telepítéshez domainnév és TLS is kell.",
+    "sizingGap": "A tároló sehol nem adja meg a hardverigényt — az adott felhasználószámhoz szükséges minimális CPU-t, memóriát és lemezterületet —, ezért ez az oldal sem közöl ilyen adatot."
+  },
+  "components": {
+    "heading": "Az összetevők és együttműködésük",
+    "columns": {
+      "component": "Összetevő",
+      "whatItIs": "Leírás",
+      "ingress": "Bejövő forgalom"
+    },
+    "yes": "Igen",
+    "no": "Nem",
+    "objectStorageName": "Objektumtároló",
+    "rows": {
+      "admin": "A termék felülete: a Vite-tal összeállított statikus csomagot az nginx szolgálja ki.",
+      "api": "A Fastify HTTP/WebSocket API. Minden kliens kizárólag ezzel kommunikál.",
+      "gateway": "Opcionális push-átjátszó az APNs és az FCM számára. Alapértelmezés szerint ki van kapcsolva.",
+      "objectStorage": "Mellékletek, profilképek és tudásbázis-fájlok. S3-kompatibilis; éles környezetben MinIO.",
+      "postgres": "Egyszerre adatbázis, feladatsor és valós idejű üzenetközvetítő.",
+      "web": "A nyilvános webhely. Statikus, opcionális, és a termék működéséhez nem szükséges.",
+      "worker": "Ügynökök vezérlése és háttérfeladatok futtatása. Lekérdezi a feladatsort, portot nem foglal."
+    },
+    "oneImage": "Az API és a worker <strong>egyetlen image</strong>. A két csomag szorosan összefügg, ezért a <code>Dockerfile.app</code> egyszerre építi fel őket, a worker konténer pedig a <code>node worker/dist/index.js</code> parancsot futtatja. <code>local</code> módban nincs külön worker konténer: az API a saját folyamatába ágyazva futtatja a workert.",
+    "noRedis": "<strong>Nincs Redis.</strong> A feladatsor és a valós idejű adatátvitel is Postgres-alapú, tudatos döntésből, nem mulasztásból. Ugyanezért törli a Google Cloud konfigurációs fa a Pub/Sub- és Redis-modulokat.",
+    "ports": {
+      "heading": "Portok",
+      "local": "Helyi fejlesztéskor az API alapértelmezés szerint a <code>5454</code>, az admin pedig az <code>5455</code> porton fut. A checkout saját portpárt kaphat a <code>NESSIE_API_PORT</code> és <code>NESSIE_ADMIN_PORT</code> beállításával a környezetben vagy a tároló <code>.env</code> fájljában; minden eszköz, a böngészős tesztcsomagok is, ugyanazt a két értéket olvassa. Indítás előtt válassza ki a portpárt, és tartsa meg: egy futó szolgáltatás másik portra helyezése után az admin rossz API-val kommunikál.",
+      "production": "Éles környezetben ez a szabály nem változtat semmin. Az API-konténer belső portja <code>5554</code> (a <code>NESSIE_API_PORT</code> rögzíti), a push-átjátszóé pedig <code>5556</code>; mindkettő a fordított proxy mögött van."
+    }
+  },
+  "development": {
+    "heading": "Futtatás egyetlen gépen fejlesztéshez",
+    "intro": "A tároló egy kizárólag adatbázist tartalmazó Compose-fájlt biztosít; a helyi fejlesztési ciklushoz ennyi szükséges.",
+    "afterInstall": "A konténer a Postgrest az <code>55432</code> porton teszi elérhetővé; a felhasználó, a jelszó és az adatbázis neve egyaránt <code>nessie</code>. Tegye a kapcsolati karakterláncot a tároló gyökerében lévő <code>.env</code> fájlba, amelyet az API fejlesztői parancsfájlja olvas, majd futtassa a migrációkat, és egyszer építse fel a workert, mert helyi módban az API a lefordított <code>dist</code> könyvtárból tölti be:",
+    "afterEnv": "A <code>pnpm dev</code> párhuzamosan futtatja az API-t és az admint hot reloaddal az 5454-es és 5455-ös porton. Ellenőrizze, hogy az API válaszol-e a <code>GET /api/health</code> kérésre."
+  },
+  "postgres": {
+    "heading": "Postgres és a pgvector követelménye",
+    "extensions": "A migrációk maguk hozzák létre a három bővítményt — <code>vector</code>, <code>pg_trgm</code> és <code>pgcrypto</code> —, ezért az ezeket futtató szerepkörnek jogosultnak kell lennie bővítmények létrehozására. Felügyelt Postgres esetén ezt ellenőrizze elsőként.",
+    "vectorWidth": "A vektorszélesség a séma része, nem beállítás. A <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> és <code>knowledge_page_chunks.embedding</code> oszlopok típusa <code>vector(N)</code>; az <code>N</code> értéket egyszer, az <code>EMBEDDING_DIMENSIONS</code> konstansként adja meg a <code>packages/schemas/src/embedding.ts</code> fájl — jelenleg 1024, az éles környezetben használt beágyazási modell natív szélessége. Minden beágyazási kérés ezt a szélességet küldi, ezért a más szélességű választ adó szolgáltató egyértelmű hibát jelez, ahelyett hogy az adatbázis által elutasított vektorokat írna. Más szélességű modellre váltáshoz módosítani kell ezt a konstanst, migrációval át kell típusozni a három oszlopot, majd újra kell készíteni a beágyazásokat: az eltérő szélességű vektorok nem alakíthatók át, ezért a migráció nullázza őket, nem csonkolja.",
+    "sharedNetwork": "Ha a Nessie-t más alkalmazások mellett, megosztott Docker-hálózaton futtatja, adjon egyedi nevet az adatbázis-konténernek. A projekt Compose-szolgáltatása <code>nessie-postgres</code> néven fut, nem <code>postgres</code> néven: a szolgáltatásnév DNS-álnévvé válik a megosztott hálózaton, az ütközés pedig a <code>postgres:5432</code> címet két adatbázis között váltogatná."
+  },
+  "configuration": {
+    "heading": "Konfiguráció",
+    "layers": "A futásidejű konfiguráció réteges: az API-ba és a workerbe csak olvashatóként csatolt <code>nessie.config.json</code> fájlra a környezeti változók kerülnek felül. A kétféle beállítás megfeleltetését a <code>ConfigEnvMap</code> tartalmazza a <code>packages/config</code> csomagban; ez a hiteles lista.",
+    "mode": "A <code>NESSIE_MODE</code> választja ki a telepítés módját: <code>local</code> (alapértelmezett, fejlesztői mód), <code>hosted</code> vagy <code>selfHosted</code> (ezt használja a saját üzemeltetésű telepítés). Kikapcsolja a fejlesztői bejelentkezést, és CORS-engedélylistát követel meg.",
+    "tableIntro": "A <code>selfHosted</code> telepítés az alábbi beállítások nélkül nem indul el vagy nem működik:",
+    "columns": {
+      "variable": "Változó",
+      "why": "Miért szükséges"
+    },
+    "rows": {
+      "authSecret": "32 bájt hexadecimális értékként (<code>openssl rand -hex 32</code>). Munkameneteket és bootstrap-tokeneket ír alá. <code>local</code> módon kívül nélküle az indítás hibával leáll. Minden replikán és telepítés között ugyanannak az értéknek kell lennie, különben minden kiadáskor érvénytelenné válnak a munkamenetek.",
+      "cors": "Az admin eredete. Az admin és az API külön eredetű, az API-nak pedig engedélyeznie kell az általa kiszolgált eredetet.",
+      "database": "A Postgres kapcsolati karakterlánca.",
+      "keyRing": "JSON-kulcskészlet és az aktív gyökérkulcsot kiválasztó címke; <code>local</code> módon kívül kötelező. Ez az aláíró titoktól <em>különálló</em> gyökérkulcs: a készlet titkosítja a Nessie által tárolt összes tartós titkot. Ne használja ugyanazt a kulcsot mindkettőhöz.",
+      "model": "A következtetési kérések célpontja. Lásd alább.",
+      "publicUrls": "OAuth-átirányítási URI-k létrehozására szolgál HTTP-kérésen kívül. Az első érték nélkül az API kéréskor hibát jelez.",
+      "storage": "Értéke <code>s3</code> legyen. A <code>filesystem</code> az alapértelmezett, de <code>hosted</code> és <code>selfHosted</code> módban tiltott. Ha nincs beállítva, a telepítés nem indul el, ahelyett hogy olyan lemezre írná a feltöltéseket, amelyet másik konténer nem ér el."
+    },
+    "example": "Az <code>infrastructure/compose/.env.prod.example</code> tartalmazza mindegyik pontos formátumát; az opcionális blokkok — objektumtároló, titoktrezor, SSO és csatlakoztatott levelezés — megjegyzésként szerepelnek. A teljes katalógus, az összes opcionális beállítással együtt: <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Telepítés Docker Compose használatával",
+    "intro": "Másolja az <code>.env.prod.example</code> fájlt <code>.env</code> néven a <code>docker-compose.prod.yml</code> mellé, töltse ki, majd indítsa el az adatbázist, építsen, futtassa a migrációkat, végül indítsa el a szolgáltatásokat. A sorrend fontos: a migrációknak és az alapadatok betöltésének már futó adatbázison kell lefutniuk, mielőtt bármely szolgáltatás kéréseket fogadna.",
+    "lint": "Az éles Dockerfile-ok minden csomagnál a lintelést futtatják az építés előtt, ezért lintelési hiba esetén az építés is meghiúsul.",
+    "reconcile": {
+      "heading": "A reconcile lépés nem hagyható ki",
+      "body": "A <code>reconcile</code> minden szervezet alapértelmezett házirend-szabályait tölti be, és pótolja a védett MCP-hez, valamint a Personal Assistant eszközeihez tartozó jogosultságokat. Korábban az API minden replikán, induláskor végezte el ezt; most csak csatlakozik és figyel. <strong>E lépés nélkül az első szervezetnek nem lesznek házirend-szabályai, és minden ügynök hozzárendelése elutasításra kerül.</strong> Idempotens, így minden telepítéskor futtatható; kézzel alkalmazott frissítés után is le kell futtatni."
+    }
+  },
+  "firstOwner": {
+    "heading": "Az első tulajdonosi fiók",
+    "intro": "Egy friss <code>selfHosted</code> telepítésben még nincsenek felhasználók, ezért az API egyszer használható bootstrap-tokent hoz létre, és naplózza a beállítási URL-t. A token a Postgresben tárolódik, nem a folyamatban, így minden replika ugyanazt látja.",
+    "open": "Nyissa meg a <bootstrapUrl/> címet, és hozza létre a tulajdonosi fiókot. A token 15 perc múlva lejár; új token létrehozásához indítsa újra az API-szolgáltatást.",
+    "sso": "<strong>SSO beállításakor nincs bootstraplépés.</strong> Külső hitelesítési szolgáltató engedélyezésekor a bootstrap mód kikapcsol, különben átvenné a bejelentkezési képernyőt. Az SSO-val elsőként bejelentkező személy inicializálja az alapértelmezett csapatot, és annak tulajdonosa lesz."
+  },
+  "inference": {
+    "heading": "Következtetés beállítása",
+    "chat": "A csevegés OpenAI-kompatibilis. A végpontot a <code>NESSIE_MODEL_BASE_URL</code>, a bearer tokent a <code>NESSIE_MODEL_API_KEY</code> adja meg, az adapter nevét pedig a <code>NESSIE_MODEL_PROVIDER</code>. A Nessie az <code>openai</code>, <code>kimi</code> és <code>deepseek</code> adaptereket tartalmazza; más szolgáltatóhoz az általános OpenAI-kompatibilis csatlakozót használja. A <code>NESSIE_MODEL_NAME</code> állítja be a telepítés alapértelmezett modelljét, amelyet az egyes ügynökök saját modellválasztása felülírhat.",
+    "embeddings": "<strong>A beágyazások útválasztása külön történik</strong>, mert előfordulhat, hogy a csevegési szolgáltató egyáltalán nem támogatja őket — például a DeepSeeknek nincs beágyazási végpontja. Minden be nem állított <code>NESSIE_EMBEDDING_*</code> mező örökli a csevegési szolgáltatót, így ha egyiket sem adja meg, a beágyazások a csevegési végponton keresztül készülnek. Ha a csevegési szolgáltató nem tud beágyazást készíteni, állítsa be a <code>NESSIE_EMBEDDING_PROVIDER</code> és <code>NESSIE_EMBEDDING_MODEL</code> értéket, valamint szolgáltatás szerint útválasztó proxy esetén a szolgáltatás útvonalszegmensét is. A hibás beállítás nem hangos, hanem csendes hibát okoz: az emlékezet felidézése és a tudásbázis keresése lexikai keresésre romlik, és közben a <code>kb_search: query embedding failed</code> üzenetet naplózza.",
+    "accounting": "A Nessie saját költségelszámolását — a szervezetenkénti tokentárat és a költségkeret-korlátot — nem befolyásolja a megadott végpont. Ugyanúgy működik akkor is, ha nincs beállítva az aláírt, hívásonkénti attribúció."
+  },
+  "signIn": {
+    "heading": "Bejelentkezés",
+    "intro": "A Nessie az UnlikeOtherAI-n keresztül hitelesíti a felhasználókat; az UnlikeOtherAI kezeli a szervezetek és csapatok felépítését is. Az admin bejelentkezési oldalán egyetlen „Bejelentkezés / Regisztráció” gomb látható.",
+    "flow": "Az integráció config-JWT-alapú, nem hagyományos OIDC: az API aláírt RS256-konfigurációs dokumentumot szolgál ki a <code>GET /api/auth/sso/config</code>, a hozzá tartozó JWKS-t pedig a <code>GET /.well-known/jwks.json</code> útvonalon; mindkettő az API-gépen érhető el. Egyszeri beállításként hozzon létre RSA-2048 kulcspárt, és állítsa be a <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> és <code>UOA_CONTACT_EMAIL</code> értékeket; kattintson egyszer a gombra az integrációs kérelem benyújtásához. Jóváhagyás után a kapcsolattartási címre egyszer használható hivatkozás érkezik az ügyféltitokkal. Állítsa be a <code>UOA_CLIENT_SECRET</code> értéket, majd indítsa újra az API-t. A <code>kid</code> értékének domainenként egyedinek kell lennie."
+  },
+  "domain": {
+    "heading": "Domainnév és TLS beállítása",
+    "origins": "A telepítés három nevet szolgál ki: a nyilvános webhelyet, az admint és az API-t. <strong>Az admin és az API eredete nem cserélhető fel.</strong> A <code>Dockerfile.admin</code> építéskor beágyazza a <code>VITE_API_BASE_URL</code> értékét a csomagba, ezért minden admin-artefaktumot — a beágyazott admint tartalmazó asztali buildet is — az API eredetével kell elkészíteni. Ha az admin saját eredetével készül, a <code>/api/auth/providers</code> útvonal az admin HTML-vázát adja vissza, és a bejelentkezés a „Szolgáltatók betöltése...” állapotban ragad.",
+    "proxy": "Éles környezetben a Caddy végzi a TLS lezárását; HTTP-01-en keresztül kér tanúsítványt minden gépnévhez, DNS-szolgáltató bővítmény nélkül. Irányítsa a proxyt az admin- és webkonténerhez a 80-as porton, az API-hoz pedig annak belső portján.",
+    "hops": "Állítsa a <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> értékét az API előtt álló proxyk számára — egy fordított proxy mögött ez 1. Alapértelmezett értéke <code>0</code>, ami teljesen figyelmen kívül hagyja az <code>X-Forwarded-For</code> fejlécet. Ennek két következménye van: ez határozza meg a hitelesítési sebességkorlát kulcsát is, ezért túl alacsony értéknél minden kliens a proxy közös keretét használja, túl magasnál pedig a kliens meghamisíthatja a címét. Kezdje alacsony értékkel, majd mérje meg.",
+    "subdomains": "Minden szervezet és csapat kiszolgálható saját aldomainen, de ez alapértelmezés szerint ki van kapcsolva. A <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> szabályozza; ha nincs beállítva, a bérlők egyáltalán nem útválaszthatók gépnév alapján. A tanúsítvány-kiadást szabályozó <code>NESSIE_TLS_CHECK_KEY</code> beállítás hiányában mindent elutasít — ez a megfelelő alapérték, ha a telepítés nem használja ezt a funkciót.",
+    "health": {
+      "heading": "Állapotellenőrzések",
+      "columns": {
+        "endpoint": "Végpont",
+        "question": "Mire ad választ?"
+      },
+      "rows": {
+        "alive": "Fut még ez a folyamat? Csak akkor jelez hibát, ha a leállítás már megkezdődött.",
+        "ops": "Hogyan működik a telepítés? Személyeknek szóló jelentés a worker állapotjelzéseiről, a sor hosszáról és a beragadt feladatokról; nem vizsgálati végpont.",
+        "ready": "Fogadhat ez a replika új kéréseket? Ezt a végpontot kell a terheléselosztónak megadni."
+      },
+      "drain": "<code>SIGTERM</code> jelre az API szabályosan leállítja a kérések fogadását és kiürül, nem azonnal áll le. A <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> korlátozza ezt, alapértéke 25 másodperc. Legyen rövidebb a konténerhez rendelt leállítási türelmi időnél, különben a futtatókörnyezet előbb öli meg a folyamatot, és a kiürítés nem segít."
+    }
+  },
+  "upgrading": {
+    "heading": "Frissítés",
+    "steps": "A frissítés lépései: <code>prisma migrate deploy</code> a meglévő adatbázison, majd az alapadatok betöltése, végül a <code>reconcile</code>. Ugyanaz a négy parancs szükséges, mint az első telepítéskor.",
+    "tested": "A teszt a saját üzemeltetésű telepítések tényleges frissítési útvonalát ellenőrzi, nem egy üres adatbázist: a CI egy húsz migrációval korábbi pillanatképet állít vissza, az aktuális verzióra migrálja, ellenőrzi a sémát, majd füsttesztet futtat az alapvető táblákon. Ezen az időablakon belül minden kiadás bizonyított kiindulópont a frissítéshez. A migrációs mappák a commit után változtathatatlanok; a lintelés meghiúsítja az építést, ha valamelyiket átnevezik, átszámozzák, törlik vagy módosítják, mert mind a négy eset megszakítaná a <code>migrate deploy</code> futását olyan adatbázison, amely már rögzítette a régi migrációt.",
+    "parked": "<strong>Egy sikertelen migráció minden további telepítést megakaszt.</strong> A <code>migrate deploy</code> az első hibánál leáll, a későbbi migrációkat pedig <code>P3009</code> hibával elutasítja. A telepítés a régi kiadáson marad, amíg valaki kézzel nem rendezi a helyzetet. A projekt éles rendszere egy napig utasított el minden telepítést emiatt. A hiba rendezése előtt igazolni kell, hogy a migráció visszagördült: az általa létrehozott objektumok nem létezhetnek, a módosított objektumoknak pedig eredeti állapotukban kell lenniük. Csak ezután szabad visszagördültként feloldani. A részben alkalmazott migráció erre nem alkalmas.",
+    "backupGap": "A saját üzemeltetésű Compose-telepítés biztonsági mentése és visszaállítása nincs dokumentálva a tárolóban, ezért ez az oldal sem ír le hozzá eljárást."
+  },
+  "scaling": {
+    "heading": "Egy gép vagy felügyelt felhő",
+    "proven": "A fent leírt egygépes Docker Compose-telepítés az igazolt útvonal: ezt használja a projekt éles rendszere is egyetlen szerveren, ahol az adatbázis, az objektumtároló, az API, a worker, az admin és a webhely konténerként, közös fordított proxy mögött fut.",
+    "enforced": "Az egy gépen túli skálázás három dolgot változtat meg, és mindhárom tiltással van kikényszerítve, nem csupán ajánlással. <code>local</code> módon kívül a Nessie külön folyamatokként, több példányban futtatja az API-t és a workert, ezért elutasít minden olyan képességet, amely feltételezi, hogy egyetlen folyamat kezeli a gép lemezét: a fájlrendszeres objektumtárolót (indítási hiba), a <code>docker</code> szolgáltatót használó végrehajtási környezet sablonjait (inaktívak, a létrehozás hangos hibával leáll), valamint a <code>file_read</code>, <code>file_write</code> és <code>file_glob</code> beépített eszközöket (az ügynök által olvasható sikertelen eszközválasz). Minden tiltás megnevezi a beállítást, a módot és a helyette használható megoldást.",
+    "cloud": "Felügyelt felhőhöz a tároló Google Cloudra célzó Terraform-fát tartalmaz az <code>infrastructure/terraform/</code> alatt: az API Cloud Run szolgáltatásként legalább egy példánnyal fut — tartós Postgres <code>LISTEN</code> kapcsolatot tart fenn és karbantartási feladatokat futtat, így nullára skálázva leállna a valós idejű kézbesítés —; a worker Cloud Run worker poolként fut, mert nem foglal portot, ezért szolgáltatásként sosem válna üzemképessé. A gördítést migrációs feladat kapuzza, az adatbázis Cloud SQL for PostgreSQL 17, a GCS tárolót pedig az S3-kompatibilis háttérrendszer éri el.",
+    "unwalked": "<strong>Ez az útvonal le van írva, de nincs kipróbálva.</strong> A tároló és ez az oldal is egyértelműen jelzi: nincs hozzá Google Cloud-projekt, a konfigurációt nem tervezték meg és nem alkalmazták valódi projekten, a GCS-be irányuló többrészes feltöltést nem tesztelték valódi tárolóval, a worker pool erőforrástípusa nincs ellenőrizve, a megbízható proxyk száma pedig mérendő helyőrző, nem mérési eredmény. Az admin és a nyilvános webhely sincs modellezve. Kezelje ellenőrzendő kiindulópontként, ne támogatott telepítésként.",
+    "dataPage": "Arról, hogy hol találhatók a telepítés adatai, mit tárol a szoftver, és mit nem tárol szándékosan, külön oldal szól: <eu>EU-ban készült, és itt találhatók az adatai</eu>."
+  }
+}
