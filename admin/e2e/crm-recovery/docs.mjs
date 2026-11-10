@@ -36,7 +36,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'light', locale: 'en-GB' })
     await context.addInitScript(() => {
       localStorage.setItem('nessie-cookie-consent', JSON.stringify({ analytics: false }))
-      localStorage.setItem('nessie.web.locale', 'en-GB')
+      localStorage.setItem('nessie.web.locale', 'en-gb')
     })
     await context.route('**/*', route => new URL(route.request().url()).origin === origin
       ? route.continue() : route.fulfill({ status: 200, json: { data: { teams: [] } } }))
@@ -49,6 +49,8 @@ try {
         const heading = page.locator(`#${anchor}`)
         await heading.waitFor()
         await page.evaluate(() => document.fonts.ready)
+        assert.match(await page.locator('.n-lang-trigger').first().getAttribute('aria-label'),
+          prefix ? /Deutsch/ : /English \(UK\)/)
         const text = await heading.evaluate(node => {
           let text = ''
           for (let next = node.nextElementSibling; next && next.tagName !== 'H2'; next = next.nextElementSibling)
