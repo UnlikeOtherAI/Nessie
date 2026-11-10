@@ -109,9 +109,6 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   return {
     ...base,
     get,
-    getPage: async (path: string) => {
-      const data = await get(path)
-      return { data: Array.isArray(data) ? data : [], meta: { hasMore: false } }
-    },
+    getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
   } as unknown as ApiClient
 }
