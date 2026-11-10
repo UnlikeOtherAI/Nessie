@@ -1,0 +1,124 @@
+{
+  "needs": {
+    "heading": "शुरू करने से पहले आपको क्या चाहिए",
+    "intro": "यह मार्गदर्शिका उन एंटरप्राइज़ ग्राहकों के लिए है जो Nessie प्लेटफ़ॉर्म को अपने संगठन के बुनियादी ढाँचे पर तैनात करते हैं। अपने कंप्यूटर पर एजेंटों से काम कराने के लिए <computers>Nessie Computer इंस्टॉल करें</computers> और उसे अपनी टीम से जोड़ें। एंटरप्राइज़ तैनाती के लिए निम्न सेवाएँ आवश्यक हैं।",
+    "items": [
+      "<strong><code>pgvector</code> के साथ PostgreSQL।</strong> यह अनिवार्य है और इसका कोई विकल्प नहीं है — माइग्रेशन <code>CREATE EXTENSION vector</code> चलाते हैं और <code>vector(1024)</code> कॉलम बनाते हैं। प्रोडक्शन में <code>pgvector/pgvector:pg17</code> चलता है।",
+      "<strong>Node 22 और pnpm।</strong> <code>infrastructure/docker/</code> की हर Dockerfile <code>node:22-slim</code> पर आधारित है और रिपॉज़िटरी रूट <code>package.json</code> में पैकेज मैनेजर का संस्करण तय करती है (<code>pnpm@10.22.0</code>)।",
+      "<strong>OpenAI-संगत मॉडल एंडपॉइंट और उसकी कुंजी।</strong> एजेंट और एम्बेडिंग, दोनों इसी के ज़रिए चलते हैं। नीचे “इन्फ़रेंस कॉन्फ़िगर करना” देखें।",
+      "<strong>S3-संगत ऑब्जेक्ट स्टोरेज</strong>, स्थानीय डेवलपर तैनाती को छोड़कर हर तैनाती के लिए। <code>local</code> मोड के बाहर स्थानीय डिस्क पर अपलोड अस्वीकार किए जाते हैं, और यह अस्वीकृति स्टार्ट-अप विफल करती है, केवल सीमित संचालन नहीं — “एक मशीन या प्रबंधित क्लाउड” देखें।"
+    ],
+    "tooling": "नीचे बताए गए कंटेनर तरीके के लिए Docker और रिवर्स प्रॉक्सी चाहिए। इंटरनेट से उपलब्ध किसी भी सेवा के लिए डोमेन और TLS भी चाहिए।",
+    "sizingGap": "किसी निश्चित संख्या में लोगों के लिए न्यूनतम CPU, मेमोरी और डिस्क जैसी हार्डवेयर आवश्यकताएँ रिपॉज़िटरी में कहीं दर्ज नहीं हैं, इसलिए यह पृष्ठ भी उनका दावा नहीं करता।"
+  },
+  "components": {
+    "heading": "घटक और उनका आपसी संबंध",
+    "columns": { "component": "घटक", "whatItIs": "यह क्या है", "ingress": "इनग्रेस" },
+    "yes": "हाँ",
+    "no": "नहीं",
+    "objectStorageName": "ऑब्जेक्ट स्टोरेज",
+    "rows": {
+      "admin": "उत्पाद का इंटरफ़ेस — Vite से बना स्थिर बंडल, जिसे nginx परोसा जाता है।",
+      "api": "Fastify HTTP/WebSocket API। हर क्लाइंट इसी से बात करता है, किसी और से नहीं।",
+      "gateway": "APNs और FCM के लिए वैकल्पिक पुश रिले। इसे जानबूझकर चालू न किया जाए तो बंद रहता है।",
+      "objectStorage": "अटैचमेंट, अवतार और नॉलेज-बेस फ़ाइलें। S3-संगत; प्रोडक्शन में MinIO।",
+      "postgres": "डेटाबेस, जॉब कतार और रीयलटाइम बस — तीनों।",
+      "web": "सार्वजनिक साइट। स्थिर और वैकल्पिक; उत्पाद चलाने से इसका संबंध नहीं है।",
+      "worker": "एजेंट ऑर्केस्ट्रेशन और बैकग्राउंड रन। जॉब कतार को पोल करता है और कोई पोर्ट बाइंड नहीं करता।"
+    },
+    "oneImage": "API और worker <strong>एक ही इमेज</strong> हैं। दोनों पैकेज आपस में क़रीबी रूप से जुड़े हैं, इसलिए <code>Dockerfile.app</code> पूरी टीम को एक बार बनाती है और worker कंटेनर कमांड को <code>node worker/dist/index.js</code> से बदल देता है। <code>local</code> मोड में worker कंटेनर होता ही नहीं: API उसी की प्रक्रिया में worker को एम्बेड करके चलाती है।",
+    "noRedis": "<strong>Redis नहीं है।</strong> निर्णय के अनुसार जॉब कतार और रीयलटाइम ट्रांसपोर्ट, दोनों Postgres पर चलते हैं; यह कोई छूटी हुई चीज़ नहीं है। Google Cloud ट्री भी इसी कारण अपने Pub/Sub और Redis मॉड्यूल हटाता है।",
+    "ports": {
+      "heading": "पोर्ट",
+      "local": "स्थानीय विकास में API डिफ़ॉल्ट रूप से <code>5454</code> और admin <code>5455</code> पर चलता है। <code>NESSIE_API_PORT</code> और <code>NESSIE_ADMIN_PORT</code> को वातावरण या रिपॉज़िटरी की <code>.env</code> फ़ाइल में सेट करके कोई checkout अपना पोर्ट जोड़ा ले सकता है; ब्राउज़र टेस्ट समेत रिपॉज़िटरी के सभी टूल इन्हीं दोनों मानों को पढ़ते हैं। शुरू करने से पहले जोड़ा चुनें और वही रखें: चलती सेवा को दूसरे पोर्ट पर ले जाने से admin ग़लत API से बात करने लगता है।",
+      "production": "प्रोडक्शन पर यह नियम लागू नहीं होता। API कंटेनर रिवर्स प्रॉक्सी के पीछे आंतरिक रूप से <code>5554</code> पर सुनता है (<code>NESSIE_API_PORT</code> से तय) और पुश रिले <code>5556</code> पर।"
+    }
+  },
+  "development": {
+    "heading": "एक मशीन पर विकास के लिए चलाना",
+    "intro": "रिपॉज़िटरी में Compose फ़ाइल के साथ केवल डेटाबेस आता है; स्थानीय विकास के लिए इतना ही काफ़ी है।",
+    "afterInstall": "कंटेनर Postgres को <code>55432</code> पर प्रकाशित करता है; उपयोगकर्ता, पासवर्ड और डेटाबेस, तीनों का नाम <code>nessie</code> है। कनेक्शन स्ट्रिंग रिपॉज़िटरी रूट की <code>.env</code> में रखें — API की dev स्क्रिप्ट इसे पढ़ती है — फिर माइग्रेशन लागू करें और worker को एक बार बनाएँ, क्योंकि local मोड में API worker को उसके बने हुए <code>dist</code> से लोड करती है:",
+    "afterEnv": "<code>pnpm dev</code> API और admin को hot reload के साथ, 5454 और 5455 पोर्ट पर समानांतर चलाता है। जाँचें कि API ने <code>GET /api/health</code> का उत्तर दिया।"
+  },
+  "postgres": {
+    "heading": "Postgres और pgvector की आवश्यकता",
+    "extensions": "माइग्रेशन स्वयं तीन एक्सटेंशन बनाते हैं — <code>vector</code>, <code>pg_trgm</code> और <code>pgcrypto</code> — इसलिए उन्हें चलाने वाली भूमिका को एक्सटेंशन बनाने की अनुमति होनी चाहिए। Managed Postgres में सबसे पहले यही जाँचें।",
+    "vectorWidth": "वेक्टर की चौड़ाई स्कीमा का हिस्सा है, कोई सेटिंग नहीं। <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> और <code>knowledge_page_chunks.embedding</code>, <code>vector(N)</code> कॉलम हैं। <code>N</code> का मान <code>EMBEDDING_DIMENSIONS</code> के रूप में <code>packages/schemas/src/embedding.ts</code> में एक जगह दर्ज है — अभी 1024, जो प्रोडक्शन में इस्तेमाल होने वाले एम्बेडिंग मॉडल की मूल चौड़ाई है। हर एम्बेड अनुरोध यही चौड़ाई भेजता है, इसलिए अलग चौड़ाई पर उत्तर देने वाला provider साफ़ तौर पर विफल होता है; डेटाबेस द्वारा अस्वीकार किए जाने वाले वेक्टर नहीं लिखे जाते। अलग चौड़ाई वाले एम्बेडिंग मॉडल पर जाने के लिए उस स्थिरांक को बदलना, तीनों कॉलम के प्रकार बदलने वाला माइग्रेशन लिखना और फिर से एम्बेड करना होगा। अलग चौड़ाई के वेक्टर परिवर्तित नहीं किए जा सकते, इसलिए माइग्रेशन उन्हें छोटा करने के बजाय null कर देता है।",
+    "sharedNetwork": "अगर Nessie को साझा Docker नेटवर्क पर दूसरे ऐप्लिकेशन के साथ चलाते हैं, तो उसके डेटाबेस कंटेनर को अलग नाम दें। प्रोजेक्ट की Compose सेवा <code>nessie-postgres</code> कहलाती है, <code>postgres</code> नहीं, क्योंकि सेवा का नाम साझा नेटवर्क पर DNS alias बन जाता है। नाम टकराने पर <code>postgres:5432</code> दो डेटाबेस के बीच बारी-बारी से जुड़ सकता है।"
+  },
+  "configuration": {
+    "heading": "कॉन्फ़िगरेशन",
+    "layers": "रनटाइम कॉन्फ़िगरेशन परतों में लागू होता है: API और worker में read-only माउंट की गई <code>nessie.config.json</code> फ़ाइल, जिसके ऊपर environment variables लागू होते हैं। दोनों के बीच मैपिंग <code>ConfigEnvMap</code> है, जो <code>packages/config</code> में है; यही आधिकारिक सूची है।",
+    "mode": "<code>NESSIE_MODE</code> तैनाती का स्वरूप चुनता है: <code>local</code> (डिफ़ॉल्ट और डेवलपर तरीका), <code>hosted</code> या <code>selfHosted</code> — self-hosted इंस्टॉल इसी का उपयोग करता है। यह dev login बंद करता है और CORS allowlist अनिवार्य करता है।",
+    "tableIntro": "<code>selfHosted</code> तैनाती इनके बिना शुरू नहीं होगी या काम नहीं करेगी:",
+    "columns": { "variable": "वेरिएबल", "why": "कारण" },
+    "rows": {
+      "authSecret": "32 बाइट का hex (<code>openssl rand -hex 32</code>)। यह session और bootstrap token पर हस्ताक्षर करता है। <code>local</code> मोड के बाहर इसके बिना स्टार्ट-अप विफल होता है। सभी replicas और deployments में इसका मान एक जैसा होना चाहिए, वरना हर release पर सभी sessions समाप्त हो जाएँगे।",
+      "cors": "admin का origin। admin और API अलग-अलग origins हैं, इसलिए API को उस origin को allowlist करना होगा जहाँ से वह उपलब्ध है।",
+      "database": "Postgres कनेक्शन स्ट्रिंग।",
+      "keyRing": "JSON key ring और सक्रिय root चुनने वाला label; <code>local</code> मोड के बाहर आवश्यक। यह हस्ताक्षर वाले secret से <em>अलग</em> root है — ring Nessie में रखे हर स्थायी secret को एन्क्रिप्ट करती है। दोनों के लिए एक ही मान का उपयोग न करें।",
+      "model": "इन्फ़रेंस कहाँ भेजना है। नीचे देखें।",
+      "publicUrls": "HTTP अनुरोध के बाहर OAuth redirect URI बनाने के लिए उपयोग होता है। पहला URL न होने पर API अनुरोध के समय विफल होती है।",
+      "storage": "यह <code>s3</code> होना चाहिए। <code>filesystem</code> डिफ़ॉल्ट है और <code>hosted</code> तथा <code>selfHosted</code> मोड में अस्वीकार होता है। इसलिए इसे सेट न करने पर तैनाती शुरू नहीं होगी; अपलोड ऐसी डिस्क पर नहीं लिखे जाएँगे जिसे दूसरा कंटेनर पढ़ न सके।"
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> में इन सभी सेटिंग्स का सटीक प्रारूप है। वैकल्पिक ब्लॉक — object storage, secret vault, SSO और connected mail — वहीं टिप्पणी के रूप में दिए गए हैं। हर वैकल्पिक सेटिंग समेत पूरी सूची <code>docs/deployment/configuration.md</code> में है।"
+  },
+  "compose": {
+    "heading": "Docker Compose से तैनाती",
+    "intro": "<code>.env.prod.example</code> को <code>.env</code> नाम से <code>docker-compose.prod.yml</code> के पास कॉपी करें और भरें। फिर डेटाबेस चालू करें, build करें, migrate करें और सेवाएँ शुरू करें। क्रम ज़रूरी है: कोई सेवा अनुरोध लेने से पहले माइग्रेशन और seeds चालू डेटाबेस पर चलते हैं।",
+    "lint": "प्रोडक्शन Dockerfiles हर पैकेज को बनाने से पहले lint चलाती हैं, इसलिए lint विफल होने पर build भी विफल होता है।",
+    "reconcile": {
+      "heading": "reconcile चरण अनिवार्य है",
+      "body": "<code>reconcile</code> हर संगठन के डिफ़ॉल्ट policy rules बनाता है और protected-MCP तथा Personal Assistant tool grants भरता है। पहले API हर replica के boot पर यह करती थी; अब वह कनेक्ट और listen करके इसके अलावा कुछ नहीं करती। इसलिए <strong>इस चरण के बिना पहले संगठन में policy rules नहीं होंगे और हर agent bind अस्वीकार होगा</strong>। यह idempotent है, इसलिए हर deploy पर चलाना सुरक्षित है — हाथ से upgrade लागू करने पर भी इसे चलाना होगा।"
+    }
+  },
+  "firstOwner": {
+    "heading": "पहला owner खाता",
+    "intro": "नए <code>selfHosted</code> इंस्टॉल में कोई उपयोगकर्ता नहीं होता, इसलिए API एक बार इस्तेमाल होने वाला bootstrap token बनाकर setup URL लॉग करती है। Token किसी प्रक्रिया में नहीं, Postgres में रहता है, इसलिए सभी replicas इसे साझा करते हैं।",
+    "open": "<bootstrapUrl/> खोलें और owner खाता बनाएँ। Token 15 मिनट बाद समाप्त हो जाता है; नया token बनाने के लिए API सेवा रीस्टार्ट करें।",
+    "sso": "<strong>अगर आप SSO कॉन्फ़िगर करते हैं, तो bootstrap चरण बिल्कुल नहीं होता।</strong> बाहरी auth provider चालू होते ही bootstrap mode बंद हो जाता है — वरना वह login स्क्रीन पर नियंत्रण कर लेता। SSO से साइन इन करने वाला पहला व्यक्ति डिफ़ॉल्ट टीम बनाता है और उसका owner बनता है।"
+  },
+  "inference": {
+    "heading": "इन्फ़रेंस कॉन्फ़िगर करना",
+    "chat": "Chat, OpenAI-संगत है। <code>NESSIE_MODEL_BASE_URL</code> endpoint है, <code>NESSIE_MODEL_API_KEY</code> bearer key और <code>NESSIE_MODEL_PROVIDER</code> adapter का नाम है — Nessie में <code>openai</code>, <code>kimi</code> और <code>deepseek</code> के adapters शामिल हैं; अन्य सभी सेवाओं तक सामान्य OpenAI-संगत connector से पहुँचता है। <code>NESSIE_MODEL_NAME</code> तैनाती का डिफ़ॉल्ट मॉडल चुनता है, लेकिन किसी agent के लिए चुना गया उसका अपना मॉडल इससे ऊपर रहता है।",
+    "embeddings": "<strong>Embeddings अलग से route होते हैं</strong>, क्योंकि chat provider शायद embeddings देता ही न हो — उदाहरण के लिए DeepSeek में embeddings endpoint नहीं है। हर unset <code>NESSIE_EMBEDDING_*</code> फ़ील्ड chat provider से मान लेता है, इसलिए इनमें से कुछ भी सेट न करने पर तैनाती chat endpoint से embedding करती है। Chat provider embedding न दे सके तो <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> और service के आधार पर route करने वाले proxy में service segment सेट करें। ग़लत कॉन्फ़िगरेशन साफ़ तौर पर विफल नहीं होता: memory recall और knowledge-base search केवल lexical तरीके पर निर्भर हो जाते हैं और चलते रहते हैं; साथ में <code>kb_search: query embedding failed</code> लॉग होता है।",
+    "accounting": "Nessie का अपना खर्च लेखा — प्रति-संगठन token ledger और budget gate — चुने गए endpoint से प्रभावित नहीं होता। हस्ताक्षरित प्रति-call attribution कॉन्फ़िगर हो या नहीं, यह समान रूप से काम करता है।"
+  },
+  "signIn": {
+    "heading": "साइन इन करना",
+    "intro": "Nessie लोगों का प्रमाणीकरण UnlikeOtherAI के ज़रिए करती है; वही संगठन और टीम का ढाँचा भी संभालता है। Admin login पृष्ठ पर एक ही “Login / Register” बटन दिखता है।",
+    "flow": "यह integration मानक OIDC के बजाय config-JWT flow है: API अपने host पर हस्ताक्षरित RS256 config दस्तावेज़ <code>GET /api/auth/sso/config</code> पर और उससे मेल खाने वाला JWKS <code>GET /.well-known/jwks.json</code> पर देती है। इसे एक बार सेट करना होता है — RSA-2048 keypair बनाएँ और <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> तथा <code>UOA_CONTACT_EMAIL</code> सेट करें; बटन एक बार दबाएँ, जिससे integration अनुरोध बनेगा; उसकी मंज़ूरी के बाद contact पते पर client secret वाला एक बार इस्तेमाल होने वाला लिंक आएगा; फिर <code>UOA_CLIENT_SECRET</code> सेट करके API रीस्टार्ट करें। <code>kid</code> हर domain के लिए अलग होना चाहिए।"
+  },
+  "domain": {
+    "heading": "डोमेन और TLS के पीछे तैनाती",
+    "origins": "तैनाती तीन नामों पर सेवा देती है: सार्वजनिक साइट, admin और API। <strong>Admin और API के origins एक-दूसरे की जगह इस्तेमाल नहीं किए जा सकते।</strong> <code>Dockerfile.admin</code> build के समय <code>VITE_API_BASE_URL</code> को बंडल में जोड़ती है, इसलिए हर admin artifact — उसमें API एम्बेड करने वाला desktop build भी — API origin के लिए बनना चाहिए। इसे admin के अपने origin के लिए बनाने पर <code>/api/auth/providers</code> को admin का HTML shell मिलता है और login “Loading providers...” पर अटक जाता है।",
+    "proxy": "प्रोडक्शन में TLS, Caddy पर समाप्त होता है। Caddy HTTP-01 के ज़रिए हर hostname का प्रमाणपत्र लेता है और इसके लिए DNS-provider plugin नहीं चाहिए। Proxy को admin और web कंटेनर के port 80 तथा API के आंतरिक port की ओर भेजें।",
+    "hops": "API के सामने मौजूद proxies की संख्या के अनुसार <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> सेट करें — एक reverse proxy के पीछे मान 1 रखें। डिफ़ॉल्ट <code>0</code> है, जिससे <code>X-Forwarded-For</code> पूरी तरह अनदेखा होता है। इसका दूसरा असर authentication rate limits पर भी पड़ता है: मान कम हुआ तो हर client proxy का साझा bucket उपयोग करेगा; ज़्यादा हुआ तो client अपना पता जाली बना सकता है। पहले कम मान रखें और मापकर बढ़ाएँ।",
+    "subdomains": "हर संगठन और टीम को अपने subdomain पर देना संभव है, लेकिन डिफ़ॉल्ट रूप से बंद है। इसे <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> नियंत्रित करता है; unset होने पर tenants hostname से route नहीं होते। प्रमाणपत्र जारी करने वाला gate <code>NESSIE_TLS_CHECK_KEY</code> भी unset रहने पर सब कुछ अस्वीकार करता है — और सुविधा का उपयोग न करने वाली तैनाती के लिए यही सही डिफ़ॉल्ट है।",
+    "health": {
+      "heading": "स्वास्थ्य जाँच",
+      "columns": { "endpoint": "एंडपॉइंट", "question": "यह किस सवाल का जवाब देता है" },
+      "rows": {
+        "alive": "क्या यह प्रक्रिया जीवित है? केवल draining शुरू होने के बाद विफल होता है।",
+        "ops": "तैनाती कैसी चल रही है? व्यक्ति के लिए रिपोर्ट — worker heartbeats, कतार की गहराई और अटके jobs — जाँच probe नहीं।",
+        "ready": "क्या यह replica नए अनुरोध ले सकता है? Load balancer को इसी पर भेजें।"
+      },
+      "drain": "<code>SIGTERM</code> मिलने पर API वहीं बंद होने के बजाय अनुरोध drain करती है। <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> इसकी अधिकतम अवधि तय करता है; डिफ़ॉल्ट 25 सेकंड है। इसे orchestrator द्वारा कंटेनर को दी गई grace period से कम रखें, वरना runtime पहले प्रक्रिया मार देगा और drain का कोई लाभ नहीं होगा।"
+    }
+  },
+  "upgrading": {
+    "heading": "अपग्रेड करना",
+    "steps": "अपग्रेड में मौजूदा डेटाबेस पर <code>prisma migrate deploy</code> चलाएँ, फिर seeds और फिर <code>reconcile</code>। ये पहली तैनाती वाले वही चार कमांड हैं।",
+    "tested": "इस रास्ते की जाँच self-hoster द्वारा वास्तव में अपनाए जाने वाले तरीके से होती है, नए डेटाबेस से नहीं: CI बीस माइग्रेशन पुराना snapshot बहाल करता है, उसे मौजूदा head तक migrate करता है, स्कीमा जाँचता है और मुख्य tables पर smoke check चलाता है। इस पिछली सीमा के भीतर हर release, अपग्रेड के लिए सत्यापित शुरुआती बिंदु है। Commit हो जाने के बाद migration folders अपरिवर्तनीय हैं। Lint चरण किसी folder का नाम बदलने, क्रमांक बदलने, हटाने या संशोधित करने पर build विफल करता है, क्योंकि डेटाबेस में पुरानी row दर्ज होने के बाद ये चारों बदलाव <code>migrate deploy</code> तोड़ते हैं।",
+    "parked": "<strong>एक विफल migration उसके बाद के सभी deploy रोक देता है।</strong> <code>migrate deploy</code> पहली विफलता पर रुकता है और बाद के हर migration को <code>P3009</code> से अस्वीकार करता है, इसलिए किसी के हाथ से स्थिति साफ़ करने तक इंस्टॉल पुराने release पर रहता है। प्रोजेक्ट के अपने प्रोडक्शन ने इसी कारण एक दिन तक हर deploy अस्वीकार किया था। स्थिति साफ़ करने से पहले पुष्टि करें कि विफल migration सचमुच rollback हुआ है — उससे बनने वाले कोई object मौजूद न हों और जिनमें बदलाव होना था वे अपनी मूल स्थिति में हों — उसके बाद ही उसे rolled back के रूप में resolve करें। आधा लागू हुआ migration ऐसा उम्मीदवार नहीं है।",
+    "backupGap": "Self-hosted Compose तैनाती के लिए backup और restore की प्रक्रिया रिपॉज़िटरी में दर्ज नहीं है, इसलिए यह पृष्ठ उसका तरीका नहीं बताता।"
+  },
+  "scaling": {
+    "heading": "एक मशीन या प्रबंधित क्लाउड",
+    "proven": "ऊपर दिया गया एक होस्ट वाला Docker Compose तरीका ही सत्यापित है: प्रोजेक्ट का अपना प्रोडक्शन एक सर्वर पर इसी तरह चलता है। डेटाबेस, object storage, API, worker, admin और साइट, सभी कंटेनर के रूप में साझा reverse proxy के पीछे हैं।",
+    "enforced": "एक से अधिक मशीन पर जाने से तीन बातें बदलती हैं और इन पर सलाह नहीं, पाबंदी लागू है। <code>local</code> मोड के बाहर Nessie API और worker को अलग प्रक्रियाओं में, और हर एक की कई प्रतियों में चलाता है। इसलिए मशीन की डिस्क पर एक प्रक्रिया के स्वामित्व की धारणा रखने वाली क्षमताएँ अस्वीकार होती हैं: filesystem object storage (स्टार्ट-अप विफल), <code>docker</code> provider वाले execution-environment templates (निष्क्रिय; provisioning साफ़ तौर पर विफल), और <code>file_read</code>, <code>file_write</code> तथा <code>file_glob</code> builtin tools (agent को पढ़ने योग्य विफल tool परिणाम)। हर अस्वीकृति में सेटिंग, mode और उसके बजाय क्या उपयोग करें, बताया जाता है।",
+    "cloud": "प्रबंधित क्लाउड के लिए रिपॉज़िटरी में <code>infrastructure/terraform/</code> का Google Cloud लक्षित Terraform tree है: API को Cloud Run service के रूप में कम-से-कम एक instance के साथ चलाना — यह स्थायी Postgres <code>LISTEN</code> client और रखरखाव sweep चलाती है, इसलिए इसे शून्य तक scale करने से realtime delivery रुक जाती है — worker को Cloud Run worker pool में चलाना, क्योंकि वह कोई port bind नहीं करता और Service कभी ready नहीं होगी; हर rollout को रोकने वाला migrate job; PostgreSQL 17 के लिए Cloud SQL; और S3-संगत backend के ज़रिए इस्तेमाल होने वाला GCS bucket।",
+    "unwalked": "<strong>यह रास्ता लिखा गया है, चलाकर सत्यापित नहीं किया गया।</strong> रिपॉज़िटरी और यह पृष्ठ, दोनों साफ़ कहते हैं: इसके लिए कोई Google Cloud project नहीं है; tree की योजना किसी असली project के आधार पर नहीं बनी और न लागू हुई; GCS पर multipart upload का असली bucket के साथ परीक्षण नहीं हुआ; worker-pool resource type सत्यापित नहीं है; और इसमें trusted-proxy hops की संख्या माप नहीं, बल्कि मापने के लिए रखा placeholder है। Admin और सार्वजनिक साइट का मॉडल भी इसमें नहीं है। इसे सत्यापित करने की शुरुआत मानें, समर्थित तैनाती नहीं।",
+    "dataPage": "तैनाती का डेटा कहाँ रहता है, सॉफ़्टवेयर क्या रखता है और जानबूझकर क्या नहीं रखता — यह अलग पृष्ठ पर है: <eu>EU में बना और आपका डेटा कहाँ रहता है</eu>।"
+  }
+}
