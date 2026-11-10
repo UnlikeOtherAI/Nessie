@@ -61,7 +61,7 @@
       "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
     ],
-    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
+    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. The assistant needs an available model before it can start Codex; if its selected local host is offline, open the assistant’s Settings → Model to repair that connection. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
     "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it."
   },
   "answer": {

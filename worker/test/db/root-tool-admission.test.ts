@@ -6,6 +6,8 @@ import { runDatabaseTest } from './support.js'
 import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.js'
 import { reserveChildInferenceAfterSibling } from '../../src/run/execute/root-budget-retry.js'
 import { RunInterruption } from '../../src/run/execute/run-control.js'
+import { EXECUTOR_ERROR_CODES, ExecutorError } from '@nessie/executor-manage'
+import { createExecutorCommandDispatch } from '../../src/run/executor-command-dispatch.js'
 
 runDatabaseTest('tool active time is settled once, replay cannot execute and abort retains liability', async () => {
   const prisma = new PrismaClient()
@@ -23,8 +25,10 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
       status: 'completed', goalBudgetState: initialGoalBudget() } })
     const input = { rootRunId: root.id, runId: root.id, toolCallId: 'measured', activeMs: 1000 }
     const reservations = async () => (await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState as unknown as {
-      reservations: Array<{ state: string; activeMs: number; toolCalls: number }>
+      reservations: Array<{ invocationId: string; state: string; activeMs: number; toolCalls: number }>
     }
+    const reservationFor = (snapshot: Awaited<ReturnType<typeof reservations>>, toolCallId: string) =>
+      snapshot.reservations.find(row => row.invocationId === `tool:${root.id}:${toolCallId}`)
     const value = await runRootBudgetedTool(prisma, input, async (_signal, expiry) => {
       assert(expiry && expiry.getTime() > Date.now())
       await new Promise(resolve => setTimeout(resolve, 5))
@@ -32,24 +36,34 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     })
     assert.equal(value, 'known')
     let state = await reservations()
-    assert.equal(state.reservations[0]?.state, 'confirmed')
-    assert(Number(state.reservations[0]?.activeMs) >= 1)
+    assert.equal(reservationFor(state, 'measured')?.state, 'confirmed')
+    assert(Number(reservationFor(state, 'measured')?.activeMs) >= 1)
     await assert.rejects(runRootBudgetedTool(prisma, input, () => {
       assert.fail('reservation identity is not a cached effect receipt')
     }), /replay requires/)
+    const refusedClient = { $transaction: async () => {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Revoked before dispatch')
+    } } as unknown as PrismaClient
+    const dispatch = createExecutorCommandDispatch({ prisma: refusedClient, agentId: agent.id, runId: root.id,
+      encryptionSecret: 'fixture', recordHostOutput: () => undefined, recordIdByProviderCall: new Map() })
+    const refused = await runRootBudgetedTool(prisma, { ...input, toolCallId: 'refused-before-dispatch' }, () =>
+      dispatch({ bindingId: 'unused', codingSessionsServer: 'coding-sessions', operationKey: 'mcp.call',
+        sessionId: null, sessionProfile: null }, 'terminal_session_read', {}, 'refused-before-dispatch'))
+    assert.equal(refused.kind, 'result')
+    assert((await reservations()).reservations.every(row => row.state === 'confirmed'))
     await runRootBudgetedTool(prisma, { ...input, toolCallId: 'outer', orchestration: true }, () => Promise.resolve('nested'))
     state = await reservations()
-    assert.equal(state.reservations[1]?.activeMs, 0, 'nested work is charged at its actual boundary')
+    assert.equal(reservationFor(state, 'outer')?.activeMs, 0, 'nested work is charged at its actual boundary')
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'denied-child', orchestration: true },
       () => Promise.reject(new GoalBudgetError('GOAL_CHILD_CAPACITY', 'No child inference was dispatched'))),
     { code: 'GOAL_CHILD_CAPACITY' })
     state = await reservations()
-    assert.equal(state.reservations[2]?.state, 'confirmed', 'the entered outer call spent one known tool call')
-    assert.equal(state.reservations[2]?.activeMs, 0)
+    assert.equal(reservationFor(state, 'denied-child')?.state, 'confirmed', 'the entered outer call spent one known tool call')
+    assert.equal(reservationFor(state, 'denied-child')?.activeMs, 0)
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'timeout', activeMs: 5 }, signal =>
       new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))), /limit reached/)
     state = await reservations()
-    assert.equal(state.reservations[3]?.state, 'unknown')
+    assert.equal(reservationFor(state, 'timeout')?.state, 'unknown')
     await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'after-unknown' }, () => {
       assert.fail('unknown liability must block spending')
     }), /reconciled/)
