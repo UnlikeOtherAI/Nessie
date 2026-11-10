@@ -64,7 +64,9 @@ export const ChannelAgentPanel = ({
     && (isPersonalAssistantConversation || isGlobalAgentChannel(activeChannel))
 
   return (
-    <div className="grid gap-4 p-5" data-testid="channel-agent-panel">
+    // One column no wider than the section: a long short description is cut
+    // with an ellipsis instead of pushing every card past a phone's edge.
+    <div className="grid grid-cols-1 gap-4 p-5" data-testid="channel-agent-panel">
       <section className="admin-card p-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
