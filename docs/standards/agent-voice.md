@@ -20,8 +20,9 @@ tool call and its result with the run, so a reply never has to prove the work,
 and it carries three short worked examples of a colleague's answer (a quiet
 check, a capability question, a corrected record). Replaying seventeen real runs
 on the production model, the abstract rule alone left reply length unchanged;
-with the examples and the logging fact the median reply was about half as long
-on the same work. The identifier instruction sits inside this section, with one
+with the examples, the logging fact and the closing note below, replies were
+39% shorter on the same work, and about half as long on research and
+correction work asked plainly. The identifier instruction sits inside this section, with one
 sentence added: give a name as a link when the person may want to open it.
 The reply guidance used to sit in the
 middle of the anchor, followed by about 20,000 characters of tool procedure,
@@ -30,8 +31,12 @@ Replies took their register from those.
 
 The access line that `withProductAwareness` appends last, just before the model
 answers, ends with `PRODUCT_ACCESS_READING_NOTE`: the facts are for planning,
-never wording for the person. A reply had quoted `support=no` and
-`apps use=no` back to a person.
+never wording for the person, and the reply is usually a sentence or two
+without steps, checks or identifiers. A reply had quoted `support=no` and
+`apps use=no` back to a person. The note ends with the exception that keeps
+it honest: when the person asked for identifiers, give exactly what they asked
+for. Without that clause a replayed brief that asked for record ids and
+versions got none.
 
 The completion review (`COMPLETION_QUESTION` in
 `packages/runtime/src/run-decisions.ts` and the follow-up review in
@@ -40,7 +45,8 @@ the observed actions, not from how much the answer recites. A short answer that
 gives the outcome is complete; it need not list steps, evidence or identifiers.
 
 All of this is guidance. No code caps a reply's length, and depth stays one
-request away.
+request away. Test a wording change by replaying real runs, not by reading it:
+[agent communication evaluation](../testing/agent-communication-evaluation.md).
 
 Not every completed turn needs a written reply. A persistent card (including an
 email or Send card) is itself the reply: its message carries the explanation and
