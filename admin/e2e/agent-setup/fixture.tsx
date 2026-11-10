@@ -72,6 +72,10 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   // As the agent page decides it: only the model is edited where the rest is not the viewer's.
   const modelOnly = builtIn || reader
   const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding })
+  // The instructions read, as the page hands it to About once it has arrived.
+  const documents = { data: { core: { state: 'active' }, coreDocuments: [], space: { canRead: true } },
+    isError: false, isPending: false, isPlaceholderData: false } as unknown as
+    NonNullable<Parameters<typeof AgentAboutTab>[0]['documents']>
   // `&tab=advanced` draws the Advanced tab, which holds the to-dos switch and Delete.
   const advanced = params.get('tab') === 'advanced'
   return (
@@ -82,7 +86,7 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
           ? <AgentAdvancedTab agent={agent} builtIn={builtIn} canEdit={!reader}
             surfaces={agentAdvancedSurfaces(agent)} />
           : <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
-            onSelectView={() => undefined} />}
+            {...(builtIn ? {} : { documents })} onSelectView={() => undefined} />}
       </div>
     </div>
   )
