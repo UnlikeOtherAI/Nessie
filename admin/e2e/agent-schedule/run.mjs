@@ -162,7 +162,9 @@ const paged = async (browser, viewport, host) => {
   const label = `paged ${host} ${viewport.name}`
   const { context, errors, page } = await open(browser, viewport.options, `scenario=paged&host=${host}`)
   try {
-    const row = (number) => doneTable(page).getByText(`One-off reminder ${number}`, { exact: true })
+    // A revision that predates the done list draws the same one-offs as full rows.
+    const row = (number) => (captureOnly ? page : doneTable(page))
+      .getByText(`One-off reminder ${number}`, { exact: true })
     const next = page.getByRole('button', { name: 'Next page', exact: true })
     await row(1).waitFor()
     await shoot(page, `paged-${host}`, viewport)
