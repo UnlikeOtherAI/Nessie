@@ -87,7 +87,8 @@ export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDeleted = false) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
-  const queryKey = [...commsCrmKeys.recordDetail(
+  const queryKey = commsCrmKeys.recordDetailView(
+    includeDeleted,
     identity,
     scope?.kind,
     scope?.provider,
@@ -96,7 +97,7 @@ export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDe
     scope?.objectId,
     scope?.authorityId,
     scope?.authorityVersion,
-  ), includeDeleted]
+  )
   return useQuery({
     queryKey,
     enabled: Boolean(scope && id),
