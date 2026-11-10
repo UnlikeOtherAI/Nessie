@@ -176,9 +176,11 @@ then writes the reviewer's own message under the request card:
 
 `packages/runtime/src/builtin-clients-outbox-tools.ts`, run by
 `worker/src/run/pa-tools/clients-outbox-tool.ts`. All three are Clients tools:
-an agent on no SMS or email channel holds none of them, the Personal Assistant
-and global agents never do (`sharedAgentOnly`), and a customer's wake never
-does (`clientsReplyRunHolds`).
+the generic catalog requires connected Clients channel membership and the
+agent's tool policy. Preparing additionally requires an authorized SMS or email
+channel at invocation. The Personal Assistant and global agents never prepare
+(`sharedAgentOnly` and source admission), and a customer's wake holds none of
+these tools (`clientsReplyRunHolds`).
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects

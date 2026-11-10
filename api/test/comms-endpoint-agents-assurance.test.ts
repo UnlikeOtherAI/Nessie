@@ -20,6 +20,10 @@ const fixture = async (t: TestContext) => {
   const f = await commsSourceFixture(t)
   const original = await f.identity(0)
   const manager = f.people[0]!
+  await f.prisma.project.update({ where: { id: f.team.projectId }, data: { teamId: f.team.id } })
+  const room = await f.prisma.channel.create({ data: { organizationId: f.org.id, teamId: f.team.id,
+    projectId: f.team.projectId, label: 'Sales', slug: `sales-${randomUUID()}`, visibility: 'public' } })
+  await f.prisma.agentBinding.create({ data: { agentId: f.agent.id, channelId: room.id } })
   const mailbox = await f.prisma.mailboxConnection.create({ data: { organizationId: f.org.id,
     teamId: f.team.id, createdByUserId: manager.id, address: 'support@example.test', label: 'Support',
     imapHost: 'mail.example.test', imapPort: 993, imapSecurity: 'tls', smtpHost: 'mail.example.test',
@@ -96,7 +100,8 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     assert.equal(response.statusCode, scenario === 'unavailable' || scenario === 'revoked' ? 503 : 404,
       response.body)
     assert.equal(await f.prisma.commsEndpointAgentAccess.count({ where: { endpointId: f.endpoint.id } }), 0)
-    assert.equal(await f.prisma.agentBinding.count({ where: { agentId: f.agent.id } }), 0)
+    assert.equal(await f.prisma.agentBinding.count({ where: { agentId: f.agent.id,
+      channel: { systemChannelType: 'client_channel' } } }), 0)
   })
 }
 
@@ -117,10 +122,16 @@ databaseTest('saved on-request email membership projects Outbox tools and prepar
   const f = await fixture(t)
   const before = await catalogFor(f)
   for (const id of outboxIds) assert.equal(before.hasOperation(id), false, 'tool grants alone give no channel')
+  const unavailable = before.execute({ action: 'load', operationIds: outboxIds })
+  assert.equal(unavailable.success, false)
+  assert.equal(unavailable.selectionError?.reason, 'unknown_id')
   const saved = await f.save()
   assert.equal(saved.statusCode, 200, saved.body)
   const catalog = await catalogFor(f)
   for (const id of outboxIds) assert.equal(catalog.hasOperation(id), true, id)
+  const loaded = catalog.execute({ action: 'load', operationIds: outboxIds })
+  assert.equal(loaded.success, true, loaded.output)
+  assert.deepEqual(loaded.loaded?.sort(), [...outboxIds].sort())
   const deniedPolicy = await catalogFor(f, f.team.id, false)
   const otherTeam = await catalogFor(f, randomUUID())
   for (const id of outboxIds) {
