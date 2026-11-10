@@ -933,11 +933,11 @@ An agent DM lists every conversation held in it beside the one on screen, so a
 long history can be searched and paged without leaving the DM. Like the
 sidebar's children it is the DM's own room (`channelId`), never the rooms the
 agent merely works in ([reply-threads.md](../standards/reply-threads.md)); the
-session home points at it rather than listing the same rows again. Neither
+session home never lists the same rows again. Neither
 place draws anything until the DM holds a conversation
 (`useAgentDmHasConversations`, reading the column's own first page): a DM
-nobody has talked in shows its home alone, and that home asks for the first
-conversation rather than pointing at an empty list. It is
+nobody has talked in shows its home alone, whose message box starts the first
+conversation ([reply-threads.md](../standards/reply-threads.md#the-homes-message-box)). It is
 one component, `AgentConversationBrowser`
 (`admin/src/components/features/agents/conversations/`), in two places:
 

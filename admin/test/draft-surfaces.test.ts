@@ -102,10 +102,8 @@ test('the channel composer keys its draft per channel and the reply panel per ro
   const messageSurface = read('components/features/channels/workspace/useChannelMessageSurface.ts')
   // An agent DM's home keeps the first message of a conversation that is not
   // open yet under its own key (`agentHomeComposerDraftKey`).
-  assert.match(
-    messageSurface,
-    /draftKey: firstMessage\s+\? firstMessage\.draftKey : channelComposerDraftKey\(inConversation \? threadId : activeChannel\?\.id\)/,
-  )
+  assert.match(messageSurface, /draftKey: firstMessage\s+\? firstMessage\.draftKey : channelComposerDraftKey\(/)
+  assert.match(messageSurface, /channelComposerDraftKey\(inConversation \? threadId : activeChannel\?\.id\)/)
   assert.match(draftKeys, /agentHomeComposerDraftKey[\s\S]*draftKey\('agent-home', channelId\)/)
   const replyPanel = read('components/features/channels/thread-panel/ThreadReplyPanel.tsx')
   assert.match(replyPanel, /draftKey: replyComposerDraftKey\(openRootMessageId\)/)

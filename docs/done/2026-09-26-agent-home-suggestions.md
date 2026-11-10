@@ -13,7 +13,10 @@
    reloads and simultaneous tabs cannot spend the budget twice.
 4. Keep the existing generic prompts when no usable history or model result exists.
    Keep the existing new-conversation flow and destination. (Since 2026-11-10
-   the fallback is one question, below.)
+   the fallback is one question, below, and the home starts a conversation
+   from a message box: a suggestion is sent through the start door and then
+   the thread's own message route, like a typed first message —
+   [reply threads](../standards/reply-threads.md#the-homes-message-box).)
 5. Verify cache cadence, concurrent claims, malformed output, private-source access,
    and desktop/phone rendering and starting a conversation from a suggestion.
 
