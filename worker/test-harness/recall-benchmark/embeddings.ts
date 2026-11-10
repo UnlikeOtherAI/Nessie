@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
+import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+
 /**
  * Embeddings for the benchmark, computed once and kept in a file outside the
  * checkout, so every engine run and every re-score reads the same vectors and
@@ -12,7 +14,6 @@ import { dirname } from 'node:path'
  * Jina for a passage vector and a query vector.
  */
 
-export const EMBEDDING_WIDTH = 1024
 export type EmbeddingTag = 'none' | 'retrieval.passage' | 'retrieval.query'
 
 export const embeddingKey = (tag: EmbeddingTag, text: string): string =>
@@ -56,7 +57,7 @@ export const jinaSource = (apiKey: string): EmbeddingSource => ({
   model: 'jina-embeddings-v3', asymmetric: true,
   embed: async (texts, tag) => {
     const body = await post('https://api.jina.ai/v1/embeddings', { model: 'jina-embeddings-v3', input: texts,
-      dimensions: EMBEDDING_WIDTH, ...(tag === 'none' ? {} : { task: tag }) }, { authorization: `Bearer ${apiKey}` })
+      dimensions: EMBEDDING_DIMENSIONS, ...(tag === 'none' ? {} : { task: tag }) }, { authorization: `Bearer ${apiKey}` })
     return (body as { data: Array<{ embedding: number[] }> }).data.map(item => item.embedding)
   },
 })
@@ -105,7 +106,7 @@ export class EmbeddingCache {
     for (let start = 0; start < missing.length; start += batchSize) {
       const batch = missing.slice(start, start + batchSize)
       const vectors = await this.source.embed(batch, tag)
-      if (vectors.length !== batch.length || vectors.some(vector => vector.length !== EMBEDDING_WIDTH)) {
+      if (vectors.length !== batch.length || vectors.some(vector => vector.length !== EMBEDDING_DIMENSIONS)) {
         throw new Error(`The embedding model returned ${vectors.length} vectors of width ${vectors[0]?.length}.`)
       }
       const lines = batch.map((text, index) => {
