@@ -100,7 +100,7 @@ const buildApp = async (input: {
   onTaskQuery?: (query: unknown) => void
 }) => {
   const app = Fastify()
-  const prisma = {
+  const rows = {
     project: { findFirst: async () => ({ id: projectId, organizationId }) },
     boardSource: {
       findMany: async (query: { where?: { boardId?: string; id?: { in?: string[] } } }) => {
@@ -141,6 +141,11 @@ const buildApp = async (input: {
       }),
     },
     organizationMember: { count: async () => 1 },
+    agentTrigger: { findMany: async () => [] },
+  }
+  const prisma = {
+    ...rows,
+    $transaction: async <T>(action: (tx: typeof rows) => Promise<T>): Promise<T> => action(rows),
   } as unknown as PrismaClient
 
   clearBoardSourceAdapters()

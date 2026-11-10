@@ -1,3 +1,4 @@
+export * from './sentry-webhooks.js'
 export * from './executor-realtime.js'
 export * from './executor-session-alerts.js'
 export * from './platform-skills.js'
@@ -332,3 +333,5 @@ export * from '@nessie/executor-protocol'
 export * from './kelpie-host.js'
 
 export * from './github-ci.js'
+
+export * from './internal-events/board-issue-arrived.js'

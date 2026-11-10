@@ -6,6 +6,7 @@ import { PROJECT_CREATOR_TOOL_IDS, PROJECT_OPERATOR_TOOL_IDS } from '@nessie/run
 
 import {
   projectOperatorRunInputOfJob,
+  OWN_TRIGGER_TOOL_IDS,
   resolveRunProjectOperatorToolIds,
 } from '../../src/run/project-operator-admission.js'
 import { runChannelCreateTool } from '../../src/run/pa-tools/provisioning.js'
@@ -115,7 +116,7 @@ runDatabaseTest('Project operator alone keeps its project-room rule for creating
 
   const operator = { project_operator: true }
   const direct = await operatorContext(prisma, s, s.ownerId, { channelId: s.dmId })
-  assert.equal((await admission(prisma, direct, operator)).size, 0)
+  assert.deepEqual([...await admission(prisma, direct, operator)].sort(), [...OWN_TRIGGER_TOOL_IDS].sort())
   // Refused in the operator's own words: Create projects is not its grant.
   assert.match(await refusal(runProjectCreateTool(direct, { name: `Sneaky ${randomUUID()}` })), ARM_REFUSAL)
   // In its project room it still opens every verb.

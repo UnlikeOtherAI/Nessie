@@ -1,10 +1,13 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { verifyHmacSignature } from '@nessie/runtime'
+import { decodeSentryWebhook } from '@nessie/team-admin'
 import {
   isInternalEventName,
+  readSentryWebhookSettings,
+  type SentryWebhookEvent,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   type TriggerEventDispatchJobPayload,
   type TriggerWebhookDispatchJobPayload,
@@ -28,8 +31,9 @@ const SIGNATURE_HEADER = 'x-nessie-signature'
 const verifySignedWebhookRequest = (
   request: FastifyRequest,
   signingSecret: string,
+  sentry = false,
 ): boolean => {
-  const headerValue = request.headers[SIGNATURE_HEADER]
+  const headerValue = request.headers[sentry ? 'sentry-hook-signature' : SIGNATURE_HEADER]
   const provided = Array.isArray(headerValue) ? headerValue[0] : headerValue
 
   // The JSON content-type parser captures the unparsed buffer on `rawBody`; the
@@ -42,7 +46,7 @@ const verifySignedWebhookRequest = (
   return verifyHmacSignature({
     encoding: 'hex',
     payload: rawBody,
-    prefix: 'sha256=',
+    ...(sentry ? {} : { prefix: 'sha256=' }),
     secret: signingSecret,
     signature: provided,
   })
@@ -83,14 +87,16 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     request: FastifyRequest,
     reply: FastifyReply,
     triggerId: string,
+    sentryEvent?: SentryWebhookEvent,
   ) => {
     // The sender's own delivery id when it offers one; otherwise a key unique to
     // this request, which is what a sender with nothing to dedupe on honestly
     // has. Both the enqueue and the `agent_trigger_deliveries` row are keyed on
     // it, so a provider retry collapses at both layers and a sender without a
     // delivery id keeps firing every time — exactly as it did inline.
-    const dedupeKey =
-      readFirstHeader(request, [
+    const dedupeKey = sentryEvent
+      ? createHash('sha256').update((request as RequestWithRawBody).rawBody!).digest('hex')
+      : readFirstHeader(request, [
         'x-nessie-delivery-id',
         'x-github-delivery',
         'x-request-id',
@@ -109,7 +115,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
 
     const payload: TriggerWebhookDispatchJobPayload = {
       dedupeKey,
-      payload: request.body,
+      payload: sentryEvent ?? request.body,
       triggerId,
     }
     const enqueued = await enqueueQueueJob(prisma, {
@@ -186,7 +192,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       const { triggerId } = request.params as { triggerId: string }
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
-        select: { id: true, signingSecret: true },
+        select: { id: true, signingSecret: true, config: true },
       })
 
       if (!trigger || !trigger.signingSecret) {
@@ -194,11 +200,25 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      if (!verifySignedWebhookRequest(request, trigger.signingSecret)) {
+      const sentry = readSentryWebhookSettings(trigger.config)
+      if (!verifySignedWebhookRequest(request, trigger.signingSecret, sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')
         return reply
       }
 
+      if (sentry) {
+        let event: SentryWebhookEvent | null
+        try {
+          event = decodeSentryWebhook(readFirstHeader(request, ['sentry-hook-resource']), request.body, sentry)
+        } catch {
+          sendApiError(reply, 400, 'SENTRY_WEBHOOK_PAYLOAD_INVALID', 'Sentry webhook data is invalid.')
+          return reply
+        }
+        if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
+          return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
+        }
+        return acceptVerifiedWebhook(request, reply, trigger.id, event)
+      }
       return acceptVerifiedWebhook(request, reply, trigger.id)
     },
   )

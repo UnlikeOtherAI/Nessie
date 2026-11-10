@@ -5,9 +5,11 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord,
 } from '@nessie/runtime'
-import { InternalEventScopeKindSchema } from '@nessie/schemas'
+import { InternalEventScopeKindSchema, readSentryWebhookSettings, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   acquireAgentTodoAgentLock,
+  rearmSentryWebhookDeliveries,
+  sentryTriggerResumeRefusal,
   buildAgentVisibilityWhere,
   createAgentTrigger,
   createWorkflowTrigger,
@@ -293,6 +295,7 @@ export const resumeAgentTrigger = async (
   scope: AgentTriggerScope,
   /** The person resuming it; a document trigger asks whether they can read what it watches. */
   resumer: AgentTriggerEditor | null = null,
+  actorContext?: AuthorizedActionContext,
 ): Promise<AgentTriggerRecord | null> => {
   const existing = await prisma.agentTrigger.findFirst({
     select: {
@@ -303,6 +306,7 @@ export const resumeAgentTrigger = async (
       healthReason: true,
       healthRevision: true,
       id: true,
+      signingSecret: true,
       scopeBoardId: true,
       scopeKind: true,
       scopeRef: true,
@@ -315,13 +319,22 @@ export const resumeAgentTrigger = async (
   })
   if (!existing) return null
   const triggerId = existing.id
+  const sentry = existing.type === 'webhook' && readSentryWebhookSettings(existing.config) !== null
+  if (sentry) {
+    if (existing.status === 'needs_reauthorization') {
+      throw new TriggerResumeError('Reauthorize this Sentry trigger first.')
+    }
+    const refusal = await sentryTriggerResumeRefusal(prisma, { ...existing, agentId: existing.agent?.id ?? null,
+      organizationId: scope.organizationId, actorContext })
+    if (refusal) throw new TriggerResumeError(refusal)
+  }
 
   const needsRearm = SCHEDULER_TRIGGER_TYPES.includes(existing.type as AgentTriggerType)
   // A ticket, document or internal event trigger has no launch identity: its
   // own resume check below resolves its whole stored config instead, so one
   // that stopped on a health failure can be resumed once it is repaired.
   const resolvedOnResume = existing.type === 'ticket_changed' || existing.type === 'document_changed'
-    || existing.eventName !== null
+    || existing.eventName !== null || sentry
   if ((existing.status === 'error' || needsRearm) && !resolvedOnResume) {
     await assertTriggerCanResume(prisma, {
       agent: existing.agent,
@@ -408,6 +421,10 @@ export const resumeAgentTrigger = async (
       },
     })
     if (claimed.count === 0) return null
+    if (sentry) {
+      await rearmSentryWebhookDeliveries(tx, triggerId)
+      return tx.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+    }
 
     // The repair starts a new cadence. Old retries and trigger kickoffs must
     // not wake after the operator has explicitly resumed from a fresh point.

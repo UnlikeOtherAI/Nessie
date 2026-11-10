@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Agents' learned memories work without any setup",
+  "changes": [
+    "Nessie now connects to its memory service by itself. Nobody has to connect or grant anything before an agent can keep what it learns.",
+    "An agent's Memories tab no longer shows a notice that the memory service is not connected.",
+    "A memory an agent learned is no longer dropped when the memory service is briefly unreachable. It waits and is saved on the agent's next run.",
+    "Apps › Integrations › Memory now says when the memory service is not paired with this Nessie, separately from a refused request and from no answer."
+  ]
+}

@@ -2,7 +2,6 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { usePagedListReset } from '../../../facades/pagination/usePagedList'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { AGENT_MEMORY_SCOPES, type AgentMemoryItem, type AgentMemoryScope } from '@nessie/schemas'
 import {
   useAgentMemories,
@@ -19,9 +18,6 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PageBody, PageFooter } from '../../shared/PageBody'
 import { AgentMemoryDetail } from './AgentMemoryDetail'
 import { memoryErrorText, memoryStateLabel } from './memory-labels'
-
-/** Memory's own page in Apps › Integrations: the connection and Check connection. */
-export const MEMORY_SETTINGS_PATH = '/admin/apps/integrations/memory'
 
 const MemoryRow = ({ item, onSelect, selected }: {
   item: AgentMemoryItem
@@ -156,12 +152,6 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
         {update.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(update.error, t)}</p> : null}
         {settings.isPending ? <p role="status">{t('memories.loading')}</p> : null}
         {settings.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(settings.error, t)}</p> : null}
-        {connection && !connection.configured ? (
-          <Notice data-testid="memory-not-configured" size="sm" tone="warning">
-            {t('memories.notConfigured')}{' '}
-            <Link className="text-[color:var(--lnk)] hover:underline" to={MEMORY_SETTINGS_PATH}>{t('memories.openSettings')}</Link>
-          </Notice>
-        ) : null}
         {connection?.configured && !connection.identityReady ? (
           <Notice size="sm" tone="warning">{t('memories.identityRequired')}</Notice>
         ) : null}

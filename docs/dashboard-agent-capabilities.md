@@ -8,7 +8,8 @@ The run loads `Channel.dashboardId` from the database. This supplies the exact
 dashboard context to interactive turns and to scheduled updates alike.
 
 `dashboard_read` returns the revision, layout, presentation, widget IDs, complete
-definitions and lock state alongside bounded data samples. Table column bindings
+definitions and lock state alongside bounded data samples, with each widget's
+large rect and its height in px. Table column bindings
 can name a declared string destination column with `linkTo`, so issue labels
 open their HTTP(S) source records through the shared table renderer. `dashboard_delta_apply`
 applies a coherent edit against that revision through the ordinary dashboard
@@ -27,6 +28,23 @@ The designer edits the dashboard already bound to its conversation rather than
 creating another dashboard merely to rename it.
 Only revision conflicts recommend rereading and reconciling; permission or lock
 refusals preserve their actual explanation without suggesting a stale revision.
+
+`dashboard_widget_move` arranges by `rows` (each row's widgets left to right,
+with optional widths and an optional height in grid rows) or places exactly by `rects`; a call sends
+one of the two. `layoutDashboardRows` turns rows into a complete layout for all
+three breakpoints, and it is saved as the same `set_layout` operation as before,
+so validation, locks, the revision claim and publication are unchanged. Rows
+that cannot be laid out are refused in words that name the widget and the
+correction, and nothing is written.
+
+`dashboard_read` and every successful change end with a design check of the
+dashboard as it is after that call: no findings, or one line per finding that
+names the widget by title and says what to change. In `dashboard_read` it
+follows the untrusted-data frame. The check is computed from a fresh read after
+the change has committed; if that read fails, the change is still reported as
+made and the result says the check is unavailable. The rules, row arithmetic and
+default heights are in
+[layout and design review](dashboard-designer.md#layout-and-design-review).
 
 The global Dashboard Designer is an explicit-grant target alongside ordinary
 team agents and the Personal Assistant. Other global agents remain immutable.
@@ -100,7 +118,11 @@ authorization.
 Verification covers deterministic mutation identity/live publication, cross-dashboard
 refusal, lock refusal, exact authoring inspection, blueprint inventory/protected
 grant separation and a Czech recurring instruction retaining its authorizer.
-The database flow additionally exercises creation/import/widget replay, revision
+It also covers a rows move saved as one three-breakpoint `set_layout`, its
+refusals, unchanged `rects` placement and the design check on change results;
+the `@nessie/dashboard` unit tests cover every layout refusal and design rule.
+The database flow additionally exercises creation/import/widget replay, a rows
+move persisted through the real service, the read's placement lines, revision
 conflict, a Spanish weekly update, destination persistence, fire-time dashboard
 access revocation, and cross-project pagination confined to the selected team.
 The production run evaluation also drives scripted model decisions through the

@@ -881,6 +881,8 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:issue-triage": { "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:ticket-source-work": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -1088,6 +1090,10 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:sentry-webhooks": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "dev": {
       "cache": false,

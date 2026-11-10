@@ -276,7 +276,16 @@
     "commentChannelNone": "Není připojena žádná facebooková stránka ani instagramový účet, ke kterému můžete přidat agenta. Připojte ho v části Klienti › Kanály.",
     "commentChannelHelp": "Agent odpovídá na nové veřejné komentáře u příspěvků tohoto kanálu. Jeho odpovědi uvidí každý, kdo vidí příspěvek.",
     "commentModeSuggestHelp": "Každou veřejnou odpověď a skrytí schvaluje člověk na kartě ve vlákně příspěvku.",
-    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje."
+    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje.",
+    "issueProject": "Projekt",
+    "issueProjectPlaceholder": "Vyberte projekt",
+    "issueSource": "Zdroj GitHub",
+    "issueSourcePlaceholder": "Vyberte připojený repozitář",
+    "issueArrivalHelp": "Štítky, komentáře a uzavření se zapisují zpět na GitHub. Priorita zůstává pouze v Nessie.",
+    "issueSourceNone": "Připojte repozitář GitHub v Nastavení nástěnky → Připojené zdroje tohoto projektu s režimem Čtení a zápis.",
+    "issueOpenBoard": "Otevřít nástěnku projektu na nové kartě",
+    "issueInstructionsHelp": "Agent si tyto pokyny přečte při příchodu každého nového problému.",
+    "issueInstructionsExample": "Například: Označ chyby a požadavky na funkce, nastav prioritu a uzavři jasné duplicity s odkazem. Nejisté duplicity nech otevřené."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -949,6 +958,17 @@
         "subject": "newsletter",
         "listensTo": "Newslettery, o které se tento agent stará; vybírají se v Klienti › Newsletter"
       }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nové GitHub issue",
+        "description": "Probudí agenta, aby novým issue přidal štítky, nastavil prioritu a ověřil duplicity. Stávající issue přeskočí.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "Issue vzniklo před tímto pravidlem; starší import se přeskočí.",
+          "issue_unavailable": "Issue už na této nástěnce není otevřené."
+        }
+      }
     }
   },
   "emailReceived": {
@@ -1006,5 +1026,37 @@
     "waiting": "Čeká se, až to povolíte na počítači {{computer}}",
     "waitingNoName": "Čeká se, až to povolíte na svém počítači",
     "openComputer": "Otevřít počítač"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Zdroj webhooku",
+    "generic": "Jiná služba",
+    "mode": "Posílat do Nessie",
+    "newIssues": "Nové a opakovaně otevřené chyby",
+    "everyEvent": "Každý výskyt chyby",
+    "costHint": "Jeden tiket a úvodní analýza na chybu v Sentry. Další výskyty doplní podklady bez dalšího spuštění modelu; návrat chyby vyvolá nejvýše jednu další analýzu denně.",
+    "businessHint": "Každý výskyt chyby vyžaduje Sentry Business nebo Enterprise. Pro méně webhooků zvolte nové chyby.",
+    "organisation": "Organizace v Sentry",
+    "project": "Projekt v Nessie",
+    "chooseProject": "Vyberte projekt",
+    "board": "Nástěnka",
+    "chooseBoard": "Vyberte nástěnku",
+    "type": "Typ tiketu",
+    "chooseType": "Vyberte typ tiketu",
+    "routes": "Přiřazení projektů Sentry k epikům",
+    "projectSlug": "Projekt v Sentry",
+    "addRoute": "Přidat projekt Sentry",
+    "removeRoute": "Odebrat přiřazení",
+    "secret": "Tajný klíč klienta Sentry",
+    "secretSaved": "Klíč je uložený. Pro nahrazení vložte nový.",
+    "secretNeeded": "Vložte tajný klíč klienta z interní integrace Sentry.",
+    "saveSecret": "Uložit tajný klíč",
+    "secretUpdated": "Tajný klíč byl aktualizován.",
+    "secretFailed": "Tajný klíč se nepodařilo uložit.",
+    "endpoint": "URL webhooku",
+    "endpointAfterSave": "URL webhooku získáte po vytvoření spouštěče.",
+    "setup": "V Sentry vytvořte interní integraci a zapněte webhooky chyb (issue). Pro každý výskyt zapněte také webhooky událostí (error). Do integrace vložte tuto URL.",
+    "invalid": "Vyberte organizaci, projekt, nástěnku, typ tiketu a epik pro každý projekt Sentry.",
+    "secretRequired": "Zadejte tajný klíč klienta Sentry."
   }
 }

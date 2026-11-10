@@ -276,7 +276,16 @@
     "commentChannelNone": "Non è collegata nessuna pagina Facebook né alcun account Instagram a cui puoi assegnare un agente. Collegane uno in Clienti › Canali.",
     "commentChannelHelp": "L’agente risponde ai nuovi commenti pubblici sui post di questo canale. Chiunque veda un post vede le sue risposte.",
     "commentModeSuggestHelp": "Una persona approva ogni risposta pubblica e ogni occultamento sulla sua scheda, nel thread del post.",
-    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale."
+    "commentModeAutomaticHelp": "L’agente risponde e nasconde da solo finché chi lo ha configurato gestisce ancora il canale.",
+    "issueProject": "Progetto",
+    "issueProjectPlaceholder": "Scegli un progetto",
+    "issueSource": "Fonte GitHub",
+    "issueSourcePlaceholder": "Scegli un repository collegato",
+    "issueArrivalHelp": "Le etichette, i commenti e la chiusura vengono riportati su GitHub. La priorità resta solo in Nessie.",
+    "issueSourceNone": "Collega un repository GitHub in Impostazioni bacheca → Fonti collegate di questo progetto, con lettura e scrittura.",
+    "issueOpenBoard": "Apri la bacheca del progetto in una nuova scheda",
+    "issueInstructionsHelp": "L’agente legge queste istruzioni ogni volta che arriva una nuova segnalazione.",
+    "issueInstructionsExample": "Ad esempio: Etichetta bug e richieste di funzionalità, imposta la priorità e chiudi i duplicati certi con un link. Lascia aperti i duplicati incerti."
   },
   "meta": {
     "bindAgentChannel": "Collega prima questo agente a un canale",
@@ -949,6 +958,17 @@
         "subject": "campagna",
         "listensTo": "Le newsletter che questo agente segue, scelte in Clienti › Newsletter"
       }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nuova issue GitHub",
+        "description": "Attiva l’agente per etichettare le nuove issue, assegnare la priorità e verificare i duplicati. Le issue esistenti vengono ignorate.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "L’issue precede questa regola; le importazioni precedenti vengono ignorate.",
+          "issue_unavailable": "L’issue non è più aperta su questa bacheca."
+        }
+      }
     }
   },
   "emailReceived": {
@@ -1006,5 +1026,37 @@
     "waiting": "In attesa che tu lo consenta su {{computer}}",
     "waitingNoName": "In attesa che tu lo consenta sul tuo computer",
     "openComputer": "Apri computer"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Origine del webhook",
+    "generic": "Altro servizio",
+    "mode": "Invia a Nessie",
+    "newIssues": "Errori nuovi e ricomparsi",
+    "everyEvent": "Ogni evento di errore",
+    "costHint": "Un ticket e un’analisi iniziale per problema Sentry. Gli eventi ripetuti aggiornano le prove senza eseguire nuovamente il modello; le regressioni ricevono al massimo un’analisi aggiuntiva al giorno.",
+    "businessHint": "Ogni evento di errore richiede Sentry Business o Enterprise. Scegli i nuovi problemi per ridurre il traffico dei webhook.",
+    "organisation": "Organizzazione Sentry",
+    "project": "Progetto Nessie",
+    "chooseProject": "Scegli un progetto",
+    "board": "Bacheca",
+    "chooseBoard": "Scegli una bacheca",
+    "type": "Tipo di ticket",
+    "chooseType": "Scegli un tipo di ticket",
+    "routes": "Assegna i progetti Sentry alle epic",
+    "projectSlug": "Progetto Sentry",
+    "addRoute": "Aggiungi un progetto Sentry",
+    "removeRoute": "Rimuovi assegnazione",
+    "secret": "Segreto client di Sentry",
+    "secretSaved": "Segreto client salvato. Incollane uno nuovo per sostituirlo.",
+    "secretNeeded": "Incolla il segreto client dell’integrazione interna di Sentry.",
+    "saveSecret": "Salva segreto client",
+    "secretUpdated": "Segreto client aggiornato.",
+    "secretFailed": "Impossibile salvare il segreto client.",
+    "endpoint": "URL del webhook",
+    "endpointAfterSave": "Crea il trigger per ottenere l’URL del webhook.",
+    "setup": "In Sentry, crea un’integrazione interna e attiva i webhook dei problemi (issue). Per ogni evento, attiva anche i webhook degli errori (error). Incolla questo URL nell’integrazione.",
+    "invalid": "Scegli un’organizzazione, un progetto, una bacheca, un tipo di ticket e un’epic per ogni progetto Sentry.",
+    "secretRequired": "Inserisci il segreto client di Sentry."
   }
 }

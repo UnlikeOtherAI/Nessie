@@ -80,6 +80,26 @@ binding names a declared field of the correct type. Number cards may choose one
 of the product's fixed Font Awesome Free icon identifiers; they cannot supply an
 SVG, CSS class, or arbitrary icon name.
 
+Each kind has a small presentation vocabulary, all of it closed. A number card
+can show the change against a comparison column, a sparkline of a numeric
+column across the source's rows, an icon and one line of detail. A trend is a
+line, an area, or one column per period for counted events. A breakdown of one
+measure draws as a ranked list of bars with its labels and values as text. A
+table column can draw a short categorical value as a toned chip
+(`display: "badge"`, with `tones` mapping the source's own values to a tone) or
+a number beside a bar scaled to the column's largest value (`display: "bar"`).
+A widget's title can carry a small status chip, and one card can be the
+emphasised headline.
+
+Series take their colours from one fixed palette in a fixed order, stepped for
+light and dark themes; two or more series always show a legend, and one series
+never does because the title already names it. An author picks a tone only
+where colour says something about state. The card adapts to the size the
+layout gives it: the number and the plot keep their room, and the caption, the
+freshness wording and a sparkline's own row give way first, so a small card is
+never a clipped one. The rules and tokens are in the
+[dashboard widgets standard](standards/dashboard-widgets.md).
+
 Table columns may set `linkTo` to a declared string column containing the
 row’s destination. Only absolute HTTP(S) URLs without embedded credentials
 become links; missing or unsafe destinations keep the cell as text. Links open
@@ -182,6 +202,62 @@ subject to their existing team grants at execution time.
 The dashboard's **Edit → Delete dashboard** action confirms that permanent
 removal. It is offered only when the API's existing archive/delete authority
 allows it; cancelling keeps the dashboard, conversation and schedules intact.
+
+## Layout and design review
+
+Dashboard Designer arranges a dashboard by rows and is told what the result
+looks like after every change. Both are agent tools; neither adds a screen.
+
+`dashboard_widget_move` takes `rows`, top to bottom. Each row lists its widgets
+left to right and may give a height in grid rows. On the 12-column large grid a
+row's widgets share the width equally, the leftmost taking any spare column,
+unless the row gives `widths`, the columns each widget takes, adding up to 12
+(a trend beside a breakdown is `[8, 4]`). They take one height: the given one, or the tallest default among the row's
+kinds, capped at the smallest maximum in the row. The defaults are stat 4,
+status 3, gauge 5, timeseries, bar, donut and scatter 8, and table 10. Rows
+stack with no gaps. The medium grid puts two widgets on a line at 4 columns
+each, and a widget left alone on its line takes all 8 or its kind's maximum.
+The small grid gives every widget its own line at 4 columns. Heights carry
+over. A grid row is 32 px with a 12 px gap, so `h` rows are `44h - 12` px:
+4 rows are 164 px and 8 rows are 340 px.
+
+Rows are refused, in words that name the widget and the correction, when a
+widget id is unknown, repeated or left out; when a row would make a widget
+narrower or wider than its kind allows (five number cards in one row, a donut
+alone in a row); when given widths do not add up to 12; and when a given height
+is outside a row widget's limits.
+`rects` stays for exact placement and behaves as before; a call sends one or
+the other. Either way the result is one `set_layout` operation, so the layout
+validator, a person's locks, the revision claim and live publication apply as
+they do to a drag.
+
+`dashboard_read` and every successful change (`dashboard_delta_apply`,
+`dashboard_widget_add`, `dashboard_widget_update`, `dashboard_widget_move`,
+`dashboard_widget_remove`, `dashboard_presentation_update`) end with a design
+check of the dashboard as it then is: `Design check: no findings.`, or a count
+and one line per finding. In `dashboard_read` the check follows the
+untrusted-data frame, and each widget's line gives its large rect and its
+height in px. The check reads the large layout and the widget definitions:
+
+| Rule | Fires when |
+| --- | --- |
+| `unplaced_widget` | a widget has no rect on the large layout |
+| `overlap` | two rects overlap |
+| `row_not_filled` | consecutive grid rows hold a widget and leave the same columns empty |
+| `chart_too_short` | a timeseries, bar, donut or scatter is under 6 rows tall |
+| `table_too_short` | a table is under 6 rows tall |
+| `stat_too_wide` | a number card is over 6 columns wide |
+| `tables_stacked` | three or more tables are each 12 columns wide |
+| `sparkline_hidden` | a number card binds a sparkline and is under 4 rows tall, where it is not drawn |
+| `caption_hidden` | a widget has a caption and is under 6 rows tall, where it is not shown |
+| `title_truncated` | a title is longer than six and a half characters a column, five fewer beside a number card's icon |
+| `too_many_series` | a timeseries or bar has more than 8 series |
+
+A finding names the widget by its title, quoted and cut to 60 characters, and
+says what to change. It is advice to the agent: no change is refused because of
+a finding, and the check never rewrites an arrangement. The Designer's prompt
+tells it to fix every finding before presenting. The code is
+`layoutDashboardRows` and `reviewDashboardDesign` in `@nessie/dashboard`.
 
 The reproducible browser and backend verification is described in
 [the dashboard designer evaluation](testing/dashboard-designer-e2e.md).

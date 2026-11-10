@@ -95,6 +95,7 @@ export const TriggerEditorDialog = ({
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
   const [formError, setFormError] = useState<string | null>(null)
+  const [webhookSigningSecret, setWebhookSigningSecret] = useState('')
   const [joinChannelId, setJoinChannelId] = useState<string | null>(null)
   // A ticket or document trigger's server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
@@ -189,6 +190,7 @@ export const TriggerEditorDialog = ({
   // The draft hook seeds the form (from its stored row, else the baseline)
   // whenever the key changes; opening only has to clear the last error.
   useEffect(() => {
+    setWebhookSigningSecret('')
     if (!open) return
     setFormError(null)
     setJoinChannelId(null)
@@ -200,7 +202,7 @@ export const TriggerEditorDialog = ({
 
   // Existing email edits preserve their saved source and filter.
   const payloadFor = (current: TriggerFormState) => buildSubmitPayload(
-    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger)
+    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger, mode === 'create' ? webhookSigningSecret : undefined)
 
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
     if (result.field) setFieldErrors({ [result.field]: result.error })
@@ -321,6 +323,7 @@ export const TriggerEditorDialog = ({
           description: payload.description,
           enabled: payload.enabled,
           config: payload.config,
+          webhookSigningSecret: payload.webhookSigningSecret,
           nextRunAt: payload.nextRunAt,
           ...(ownChannel ? {} : { targetChannelId: form.targetChannelId }),
           ...(!ownChannel && defaultTarget?.targetKind === 'agent' && defaultTarget.targetThreadId
@@ -435,7 +438,8 @@ export const TriggerEditorDialog = ({
           ) : null}
 
           {form.triggerType === 'webhook' ? (
-            <WebhookTriggerFields mode={mode} trigger={trigger} webhookUrl={webhookUrl} />
+            <WebhookTriggerFields mode={mode} trigger={trigger} webhookUrl={webhookUrl} form={form} setForm={setForm}
+              secret={webhookSigningSecret} setSecret={setWebhookSigningSecret} />
           ) : null}
 
           {form.triggerType === 'event' ? (
@@ -475,7 +479,8 @@ export const TriggerEditorDialog = ({
 
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             submitting={isSubmitting}
-            saveBlocked={emailSave.readBlocked}
+            saveBlocked={emailSave.readBlocked || (catalogueEvent?.name === 'board.issue_arrived'
+              && !form.internalEvent?.values['sourceId'])}
             mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleClose}
             autosave={mode === 'edit' ? { state: edit.state, held: edit.held, retry: edit.retry } : undefined} />
       </form>

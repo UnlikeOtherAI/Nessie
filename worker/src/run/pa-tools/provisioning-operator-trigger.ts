@@ -22,7 +22,7 @@ const refuse = (path: string, reason: string): never => {
 }
 
 /** The agent is this one, or is in a live channel of this project. */
-const assertAgentOfProject = async (
+export const assertAgentOfProject = async (
   context: BuiltinToolRuntimeContext,
   agentId: string,
   projectId: string,

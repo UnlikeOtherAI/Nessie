@@ -135,6 +135,7 @@ export const useCreateAgentTrigger = () => {
   return useMutation({
     mutationFn: (input: {
       agentId: string
+      webhookSigningSecret?: string
       type: AgentTriggerRecord['type']
       name?: string
       description?: string
@@ -146,6 +147,7 @@ export const useCreateAgentTrigger = () => {
     }) =>
       apiClient.post<AgentTriggerRecord>(`/api/agents/${input.agentId}/triggers`, {
         type: input.type,
+        webhookSigningSecret: input.webhookSigningSecret,
         name: input.name,
         description: input.description,
         enabled: input.enabled,
@@ -224,6 +226,7 @@ export const useUpdateTrigger = () => {
   return useMutation({
     mutationFn: (input: {
       triggerId: string
+      webhookSigningSecret?: string
       name?: string | null
       description?: string | null
       enabled?: boolean

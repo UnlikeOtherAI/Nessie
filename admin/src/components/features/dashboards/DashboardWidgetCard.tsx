@@ -135,7 +135,7 @@ export const DashboardWidgetCard = ({
       {...(onRetry ? { onRetry } : {})}
       projection={projection}
     >
-      {/* Staleness desaturates the plot, never the frame or the footer: the
+      {/* Staleness desaturates the plot, never the frame or its freshness mark: the
           numbers stay readable while the widget admits how old they are. */}
       <div className="h-full" style={isStale ? { opacity: 0.75 } : undefined}>
         <WidgetBody projection={projection} />
