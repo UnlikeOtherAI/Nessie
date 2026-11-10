@@ -51,9 +51,12 @@ try {
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await take('people')
     if (width === 390) {
-      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-      await take('people-actions')
-      await page.keyboard.press('Escape')
+      const more = page.getByRole('button', { name: 'More page actions', exact: true })
+      if (!before || await more.isVisible()) {
+        await more.click()
+        await take('people-actions')
+        await page.keyboard.press('Escape')
+      }
     }
     await page.getByRole('link', { name: /Casey Morgan/ }).first().click()
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
