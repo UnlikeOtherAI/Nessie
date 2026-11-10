@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Read an Outbox message before the agent's reasoning",
+  "changes": [
+    "An open Outbox message now shows who it is to and from, then the subject and text, and only then why the agent chose the recipient, what it found and the evidence.",
+    "Each of those three parts folds on its own. A folded part stays folded for every message you open on that device, including after a reload."
+  ]
+}
