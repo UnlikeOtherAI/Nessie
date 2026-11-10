@@ -5,6 +5,7 @@ import {
   AgentStoreDetectorSchema,
 } from './agent-store-findings.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { AgentModelTierSchema } from './model-tier-plan.js'
 
 /**
  * The Agent Store — the wire contract of the catalogue a person browses and
@@ -222,6 +223,12 @@ export const AgentListingModelHintSchema = z.object({
   displayName: NonEmptyStringSchema,
   /** The simple-choices level it stood at on the publishing side, when it stood at one. */
   tierLevel: z.number().int().min(1).max(5).nullable(),
+  /**
+   * The tier the agent ran on when it was published. An installer's agent
+   * starts on the same tier under its own team's residency. Absent on a
+   * listing published before tiers.
+   */
+  tier: AgentModelTierSchema.nullable().optional(),
 })
 export type AgentListingModelHint = z.infer<typeof AgentListingModelHintSchema>
 
