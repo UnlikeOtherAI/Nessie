@@ -388,7 +388,6 @@
     "models": "AI models",
     "whoseModels": "Whose AI models",
     "modelsRefusal": "Only organization owners and admins choose AI models.",
-    "modelTestRefusal": "Only the organization owner or admin sends a test, because a test spends credits.",
     "people": "People",
     "whosePeople": "Whose people",
     "peopleRefusal": "You are not in a team yet, so there is no roster to show.",

@@ -10,15 +10,11 @@ import { adminScopeOf, type AdminScope } from '../../lib/admin-scope'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { currentTeamScopes, modelScopeOptions } from '../../facades/admin-scope/entitlements'
 
-// The catalogue's page belongs to the scope it was read at.
-export const CATALOGUE_PAGE_PARAMS = ['cursor', 'direction', 'page'] as const
-
 /**
- * The one scope switch of AI models and its two pages: the organisation and
- * the team the person is working in — teams are wholly independent, so no
- * other team's narrowing is offered — plus a team the address already names,
- * so a team page's doorway still opens. All three screens resolve the scope
- * this way, so a scope that is refused on the home is refused on its pages.
+ * The scope switch of AI models: the organisation and the team the person is
+ * working in — teams are wholly independent, so no other team's narrowing is
+ * offered — plus a team the address already names, so a team page's doorway
+ * still opens.
  */
 export const useModelsScope = (): AdminScopeSwitch & {
   isOrganizationAdmin: boolean
@@ -42,7 +38,6 @@ export const useModelsScope = (): AdminScopeSwitch & {
   )
   const admin = useAdminScope({
     ariaLabel: t('scopeLabel'),
-    clears: CATALOGUE_PAGE_PARAMS,
     failed: teams.isError,
     options,
     preferredTeamId: currentTeamId,
@@ -52,6 +47,3 @@ export const useModelsScope = (): AdminScopeSwitch & {
     : { kind: 'organisation' }
   return { ...admin, isOrganizationAdmin, scopeOf, teamsFailed: teams.isError }
 }
-
-/** The AI models home at one scope — where its pages return to. */
-export const modelsHomePath = (scopeValue: string): string => `/admin/models?scope=${encodeURIComponent(scopeValue)}`

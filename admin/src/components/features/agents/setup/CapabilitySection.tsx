@@ -30,7 +30,7 @@ const LevelsDoorway = () => {
     <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="agent-capability-doorway">
       {t('capability.noLevels')}{' '}
       {isSuperAdmin ? (
-        <Link className={linkClass} to="/admin/advanced/model-levels">{t('capability.setDefaults')}</Link>
+        <Link className={linkClass} to="/admin/advanced/models">{t('capability.setDefaults')}</Link>
       ) : (
         <Link className={linkClass} to="/admin/models">{t('capability.setInModels')}</Link>
       )}
@@ -47,9 +47,9 @@ export const capabilityIsModelField = (form: AgentConfigForm): boolean =>
 
 /**
  * The body of "How capable should it be?" in every state Simple setup can be
- * in: the level cards; and, where there is no card to offer — nobody has set
- * levels yet, or none of their models may be used here, which is said — the
- * ordinary model field. A question with no answers is worse than the control
+ * in: the tier cards; and, where there is no card to offer — this Nessie has
+ * no model for where the team's models may run, which is said — the ordinary
+ * model field, which still lists a person's own models. A question with no answers is worse than the control
  * it stands in for.
  */
 export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = null }: CapabilitySectionProps) => {
@@ -66,7 +66,7 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
   if (form.capabilityChoices.length === 0) {
     return (
       <div className="grid gap-3">
-        {form.hasModelLadder ? (
+        {form.noTierOffered ? (
           <Notice size="sm" tone="warning">{tiersT('picker.noneAvailable')}</Notice>
         ) : null}
         <AgentModelField
@@ -78,14 +78,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           needsReselect={form.localNeedsReselect}
           onSelect={form.onModelSelect}
           options={form.modelOptions}
-          profiles={form.modelProfiles}
           provider={form.state.provider}
           selected={form.selectedModel}
           streaming={form.state.streamingField === 'model'}
-          tiers={form.modelTiers}
         />
-        {form.hasModelLadder || form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
-          ? null : <LevelsDoorway />}
+        {form.noTierOffered ? <LevelsDoorway /> : null}
       </div>
     )
   }

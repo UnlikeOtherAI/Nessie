@@ -1,4 +1,4 @@
-import type { ModelTierEstimate } from '../../../facades/inference-models/model-tiers'
+import type { ModelTierEstimate } from '@nessie/schemas'
 import type { Translate } from './tier-copy'
 
 /**

@@ -369,15 +369,14 @@
     "runsThrough": "Runs through {{provider}}.",
     "connectedAccounts": "Connected accounts",
     "localNoFallback": "Local models never fall back to a cloud provider.",
-    "modelUnavailableNamed": "Current model ({{model}}) is unavailable — it may have been retired or switched off for this organization. Select a replacement.",
-    "modelUnavailable": "This agent’s stored model could not be matched — select a replacement.",
+    "modelUnavailableNamed": "Current model ({{model}}) is unavailable. Select a replacement.",
+    "modelUnavailable": "No model is set up for where this team’s models may run. Select one of your own models, or ask whoever runs this Nessie.",
     "organizationModels": "Organization models",
     "linkSubscription": "Link a personal subscription…",
     "modelSources": {
       "computers": "Your computers",
       "subscriptions": "Your AI plans",
-      "ledger": "Ledger models",
-      "profiles": "Purpose profiles"
+      "ledger": "Your organization’s models"
     },
     "openAssistant": "Open Design Assistant",
     "assistant": "Design Assistant",

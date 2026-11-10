@@ -1,6 +1,12 @@
-import type { ModelCustomerPrice, ModelHostingRegion } from '@nessie/schemas'
+import {
+  isModelResidencyWithin,
+  MODEL_RESIDENCIES,
+  type ModelResidency,
+  type ModelResidencySettings,
+  type ModelTierOffer,
+} from '@nessie/schemas'
 
-import type { Translate } from '../../model-tiers/tier-copy'
+import { residencyDescription, residencyName, type Translate } from '../../model-tiers/tier-copy'
 
 /**
  * What Admin › AI models shows, as the screen reads it. `ModelsScopeHome`
@@ -12,24 +18,6 @@ import type { Translate } from '../../model-tiers/tier-copy'
 export type ModelsScope =
   | { kind: 'organisation' }
   | { kind: 'team'; teamId: string; teamName: string }
-
-/** Where a ladder in force comes from, in the words the page uses. */
-export type ChoicesSource = 'installation' | 'organisation' | 'team'
-
-/**
- * Simple choices as this scope has them, for the one-line summary on the
- * home. `only` means the picker offers only the choices; `any` means the
- * choices exist (Simple setup offers them) but people can still pick any
- * model; `none` means no scope set any.
- */
-export type ChoicesSummary =
-  | { kind: 'loading' }
-  | { kind: 'none' }
-  | { kind: 'any' | 'only'; locked: boolean; names: string[]; source: ChoicesSource }
-
-export type ProfilesSummary =
-  | { loading: true }
-  | { hidden: number; offered: number }
 
 /**
  * AI on people's own computers. The control is shown only to the standing the
@@ -46,98 +34,92 @@ export type OwnComputersPolicy =
   }
   | { standing: 'checking' | 'forbidden' | 'unavailable' }
 
-/**
- * Where models may be hosted, at this scope: the regions that are on. A team
- * can only narrow the organisation's list, so at a team the organisation's
- * own list is carried too — a region the organisation turned off is shown
- * off and cannot be turned on here.
- */
-export type HostingPolicy = {
-  allowed: ModelHostingRegion[]
-  /** False while the setting loads, and under a lock from the organisation. */
-  canEdit: boolean
-  /** The organisation's own list at a team; null at the organisation. */
-  organisationAllowed: ModelHostingRegion[] | null
-}
-
-export type ModelTest =
-  | { kind: 'testing' }
-  | { kind: 'result'; latencyMs: number; message: string; ok: boolean }
-
-/** One row of the catalogue: one provider/model pair this Nessie can run. */
-export type CatalogueRow = {
-  /** Agents here pinned to this exact pair; nothing is drawn for zero. */
-  agentCount: number
-  /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
-  blockedByRegion: boolean
-  displayName: string
-  pricing?: ModelCustomerPrice
-  pricingState?: 'loading' | 'unavailable'
-  enabled: boolean
-  /** Where the pair's host stands, or null for a service Nessie does not know. */
-  hostingRegion: ModelHostingRegion | null
-  model: string
-  provider: string
-  providerDisplayName: string
-  test?: ModelTest
-}
-
-export const rowId = (row: Pick<CatalogueRow, 'model' | 'provider'>): string => `${row.provider}/${row.model}`
-
-export type CatalogueFilters = {
-  model: string
-  provider: string
-}
-
-export type CataloguePage = {
-  canNext: boolean
-  canPrevious: boolean
-  error?: string
-  /** The pager's range sentence, the shared list hook's own. */
-  label: string
-  loading: boolean
-  /** Zero-based, as the shared pager counts. */
-  page: number
-  pageCount: number
-  pageSize: number
-  rows: CatalogueRow[]
-  /** The server's count of matching pairs, not the rows on this page. */
-  total: number | undefined
-}
+/** Where this scope's models may run, as the server answers it; loading and failure are said, never guessed. */
+export type ResidencyPolicy =
+  | { state: 'loading' }
+  | { message: string; state: 'failed' }
+  | { settings: ModelResidencySettings; state: 'ready' }
 
 export type ModelsHomeData = {
-  paymentCollectionEnabled?: boolean
-  catalogue: CataloguePage
-  choices: ChoicesSummary
-  filters: CatalogueFilters
-  hosting: HostingPolicy
   ownComputers: OwnComputersPolicy
-  /** Profiles belong to the organisation; a team's home has none. */
-  profiles?: ProfilesSummary
+  residency: ResidencyPolicy
   scope: ModelsScope
 }
 
-const DOT = ' · '
+/** A team's choice: its organisation's residency, or one of its own. */
+export type ResidencyChoice = ModelResidency | 'inherit'
 
-/** The Simple choices row's one line. `t` is the `aiModels` namespace. */
-export const choicesSentence = (summary: ChoicesSummary, scope: ModelsScope, t: Translate): string => {
-  if (summary.kind === 'loading') return t('rows.loading')
-  if (summary.kind === 'none') return t('rows.choices.none')
-  const parts = [summary.names.join(', ')]
-  if (summary.source === 'installation') parts.push(t('rows.choices.installation'))
-  else if (scope.kind === 'team') parts.push(t(summary.source === 'team' ? 'rows.choices.team' : 'rows.choices.organisation'))
-  parts.push(t(summary.kind === 'only' ? 'rows.choices.only' : 'rows.choices.any'))
-  if (summary.locked) parts.push(t('rows.choices.locked'))
-  return parts.join(DOT)
+export type ResidencyOption = {
+  /** Where the models run, and which ones people would get. */
+  description: string
+  /** Not choosable: this Nessie has no model for it. */
+  disabled: boolean
+  label: string
+  value: ResidencyChoice
 }
 
-/** The Model profiles row's one line. */
-export const profilesSentence = (summary: ProfilesSummary, t: Translate): string => {
-  if ('loading' in summary) return t('rows.loading')
-  if (summary.offered + summary.hidden === 0) return t('rows.profiles.none')
-  const parts = [t('rows.profiles.offered', { count: summary.offered })]
-  if (summary.hidden > 0) parts.push(t('rows.profiles.hidden', { count: summary.hidden }))
-  return parts.join(DOT)
+/** The models a residency's levels run on, each once, in the ladder's order. */
+export const residencyModels = (offers: readonly ModelTierOffer[]): string[] =>
+  [...new Set(offers.map((offer) => offer.displayName))]
+
+const optionOf = (
+  settings: ModelResidencySettings,
+  residency: ModelResidency,
+  t: Translate,
+  tiersT: Translate,
+): Omit<ResidencyOption, 'value'> => {
+  const models = residencyModels(settings.ladders[residency])
+  return {
+    description: models.length > 0
+      ? `${residencyDescription(residency, tiersT)} ${t('residency.models', { models: models.join(', ') })}`
+      : `${residencyDescription(residency, tiersT)} ${t('residency.unavailable')}`,
+    disabled: models.length === 0,
+    label: residencyName(residency, tiersT),
+  }
+}
+
+/**
+ * The choices a scope has. An organisation chooses among all three. A team
+ * follows its organisation or chooses somewhere narrower, so it is offered
+ * "same as the organisation" and the residencies narrower than that — none
+ * when the organisation is already at the narrowest, or has fixed its choice
+ * for every team. `t` is the `aiModels` namespace's, `tiersT` `modelTiers`'.
+ */
+export const residencyOptions = (
+  settings: ModelResidencySettings,
+  t: Translate,
+  tiersT: Translate,
+): ResidencyOption[] => {
+  const above = settings.organisation
+  if (!above) {
+    return MODEL_RESIDENCIES.map((residency) => ({ ...optionOf(settings, residency, t, tiersT), value: residency }))
+  }
+  if (above.locked) return []
+  const narrower = MODEL_RESIDENCIES.filter((residency) =>
+    residency !== above.value && isModelResidencyWithin(residency, above.value))
+  if (narrower.length === 0) return []
+  return [
+    {
+      ...optionOf(settings, above.value, t, tiersT),
+      label: t('residency.sameAsOrganisation', { residency: residencyName(above.value, tiersT) }),
+      value: 'inherit',
+    },
+    ...narrower.map((residency) => ({ ...optionOf(settings, residency, t, tiersT), value: residency })),
+  ]
+}
+
+/** Which option is chosen now: a team with no choice of its own follows its organisation. */
+export const residencyChoiceOf = (settings: ModelResidencySettings): ResidencyChoice =>
+  settings.organisation ? settings.own.value ?? 'inherit' : settings.own.value ?? settings.effective
+
+/** Why a team has nothing to choose, when it has nothing; null when it has choices. */
+export const residencyFixedSentence = (settings: ModelResidencySettings, t: Translate, tiersT: Translate): string | null => {
+  const above = settings.organisation
+  if (!above) return null
+  const residency = residencyName(above.value, tiersT)
+  if (above.locked) return t('residency.lockedByOrganisation', { residency })
+  return MODEL_RESIDENCIES.some((entry) => entry !== above.value && isModelResidencyWithin(entry, above.value))
+    ? null : t('residency.nothingNarrower', { residency })
 }
 
 /** The own-computers row's one line: what it does, then where it stands. */
@@ -160,25 +142,3 @@ export const ownComputersSentence = (policy: OwnComputersPolicy, scope: ModelsSc
     }
   }
 }
-
-/** The In use cell: who still depends on this row before anyone flips its switch. */
-export const inUseSentence = (row: Pick<CatalogueRow, 'agentCount' | 'enabled'>, t: Translate): string | null => {
-  if (row.agentCount === 0) return null
-  return t(row.enabled ? 'models.inUse' : 'models.stillUsed', { count: row.agentCount })
-}
-
-/** A test's answer as one sentence named by its model; the provider's own words stay verbatim. */
-export const testSentence = (row: CatalogueRow, test: Extract<ModelTest, { kind: 'result' }>, t: Translate): string => {
-  const seconds = (Math.round(test.latencyMs / 100) / 10).toFixed(1)
-  if (test.ok) {
-    return test.message
-      ? t('models.testWorks', { model: row.displayName, reply: test.message, seconds })
-      : t('models.testWorksNoReply', { model: row.displayName, seconds })
-  }
-  return test.message
-    ? t('models.testFailed', { message: test.message, model: row.displayName, provider: row.providerDisplayName })
-    : t('models.testFailedNoReason', { model: row.displayName, provider: row.providerDisplayName })
-}
-
-/** A region's name in the reader's words. */
-export const regionName = (region: ModelHostingRegion, t: Translate): string => t('regions.' + region)

@@ -1,12 +1,20 @@
 import { z } from 'zod'
 import { AgentModelOptionSchema } from './agent-model-catalog.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
 
 export const AgentModelFundingSchema = z.object({
   current: AgentModelOptionSchema.nullable(),
+  /**
+   * A built-in's private choice of one of the organisation's tiers, in place
+   * of a named model in `current`. Null or absent when the person has made none.
+   */
+  currentTier: AgentModelTierSchema.nullable().optional(),
   /** A built-in's private local choice: the approved binding a re-save keeps without asking again. */
   currentLocalBindingId: z.string().uuid().nullable().optional(),
   /** The built-in's effective shared route; selecting it revokes only the caller's private grant. */
   sharedDefault: AgentModelOptionSchema.nullable(),
+  /** The tier the built-in's shared row runs on: what applies with no private choice. */
+  sharedTier: AgentModelTierSchema.nullable().optional(),
   version: z.string().uuid().nullable(),
   canRevoke: z.boolean(),
   options: AgentModelOptionSchema.array(),

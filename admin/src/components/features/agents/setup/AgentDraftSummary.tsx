@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { getInitials } from '../../../../lib/avatar'
-import { tierName } from '../../model-tiers/tier-copy'
 import type { AgentConfigForm } from '../page/useAgentConfigForm'
-import { selectedCapability } from './capability-options'
 import { webAccessState, webAccessTools } from './web-access'
 
 type AgentDraftSummaryProps = {
@@ -24,13 +22,12 @@ type AgentDraftSummaryProps = {
  */
 export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSummaryProps) => {
   const { t } = useTranslation('agentSetup')
-  const { t: tiersT } = useTranslation('modelTiers')
   const webTools = useMemo(() => webAccessTools(form.toolCatalog.groups), [form.toolCatalog.groups])
   const name = form.state.name.trim()
   const role = form.state.role.trim()
   const started = name !== '' || form.state.systemPrompt.trim() !== ''
-  const level = selectedCapability(form.capabilityChoices, form.selectedModel)
-  const model = level ? tierName(level.tier, tiersT) : form.selectedModel?.displayName ?? null
+  // A tier option is already named for its tier; anything else is the model's own name.
+  const model = form.selectedModel?.displayName ?? null
   const facts = [
     model,
     webTools.length > 0 ? t(webAccessState(webTools, form.state.tools) === false ? 'draft.webOff' : 'draft.webOn') : null,
