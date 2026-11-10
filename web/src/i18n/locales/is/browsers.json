@@ -1,0 +1,21 @@
+{
+  "intro": "Flestur hugbúnaður sem fyrirtæki nota var aldrei hannaður fyrir umboðsmenn. Bókunarkerfið, pöntunargátt birgjans, vörubirgðakerfið, útboðsgátt sveitarfélagsins, fasteignagáttin og Facebook og Instagram fyrirtækisins: ekkert þeirra er með tengi og flest munu aldrei fá slíkt. Umboðsmenn Nessie þurfa það ekki. Þeir nota vafra eins og aðrir í teyminu.",
+  "bookingsDemo": { "session": "Innskráning teymis", "steps": ["Opnaði laugardaginn", "Bókaði Faraósal kl. 14:00", "Staðfesting send"], "chip": "Bókað · Tanaka-fjölskyldunni tilkynnt" },
+  "where": { "title": "Raunverulegur vafri, í skýinu eða á tölvunni þinni", "text": "Hvert teymi hefur sameiginlegan vafra í skýinu og hver umboðsmaður heldur sínum eigin flipum þar. Þegar verk krefst einhvers sem virkar aðeins á skrifstofunni þinni — kerfis á þínu eigin neti eða vefsvæðis sem treystir aðeins á netfangið þitt — notar umboðsmaðurinn vafra á einni af þínum tölvum með Nessie-forritinu sem er sett upp þar." },
+  "signIn": { "title": "Skráðu þig inn einu sinni", "items": [
+    "<strong>Manneskja skráir sig inn, ekki umboðsmaðurinn.</strong> Opnaðu vafra teymisins úr þínu eigin samtali, skráðu þig inn á reikninginn eins og venjulega og staðfestu að innskráningunni sé deilt með teyminu. Eftir það vinna umboðsmenn með vafraaðgang í þeim reikningi.",
+    "<strong>Lykilorð eru hjá fólki.</strong> Þegar síða biður um lykilorð eða kóða slærðu því inn í öruggt innsláttarspjald. Umboðsmaðurinn sér það aldrei og það birtist aldrei í samtali.",
+    "<strong>Persónulegt er áfram persónulegt.</strong> Þínir eigin reikningar — persónulegi tölvupósturinn og bankinn — nota persónulega innskráningu sem er aðeins í þínu einkasamtali við þína umboðsmenn. Enginn annar í teyminu kemst í þá.",
+    "<strong>Einn rofi fyrir hvern umboðsmann.</strong> Vafraaðgangur er rofi á Aðgangsflipanum. Umboðsmaður án hans opnar aldrei vafrann."
+  ] },
+  "control": { "title": "Fylgstu með, taktu við og skilaðu stjórninni", "text": "Þú getur fylgst með vafra hvers umboðsmanns meðan hann vinnur, tekið stjórnina hvenær sem er og síðan skilað henni. Áður en hann fer á vefsvæði sem honum var ekki falið að nota spyr hann þig. Skjámyndir og skrár sem hann sækir fara í Skjöl þar sem teymið sér þær. Vinnan fer fram í rásinni eins og annað: umboðsmaðurinn segir hvað hann gerði, manneskja leiðréttir hann og hann gerir það þannig næst.", "guide": "<guide>Vafraleiðbeiningarnar</guide> fara yfir alla hnappa með myndum." },
+  "jobs": { "title": "Til hvers teymi nota þetta?", "items": [
+    "<strong>Bókanir.</strong> Taka við, færa og afbóka í bókunarkerfinu sem þú greiðir nú þegar fyrir.",
+    "<strong>Birgðir og birgjar.</strong> Lesa hvað er eftir í birgðakerfinu og undirbúa pöntun í gátt birgjans svo manneskja geti samþykkt hana.",
+    "<strong>Samfélagsmiðlar.</strong> Birta á Facebook, Instagram eða TikTok fyrirtækisins og svara athugasemdum með innskráningu á fyrirtækjareikninginn.",
+    "<strong>Rannsóknir.</strong> Biddu umboðsmann að finna öll sveitarfélög landsins; hann sækir þau, kortleggur útboðsgátt hvers þeirra og kannar hana samkvæmt tímaáætlun þinni.",
+    "<strong>Allt sem krefst innskráningar en hefur ekkert API.</strong> Fasteignagáttir, opinber þjónusta, bókhaldssíður og gamla stjórnborðið sem enginn vill snerta."
+  ] },
+  "supplierDemo": { "session": "Innskráning teymis", "steps": ["Opnaði pöntun miðvikudagsins", "Bætti við buffum, skelfiski og grænmeti", "Vistaði til samþykktar hjá Tom"], "chip": "Drög að pöntun tilbúin · bíður Toms" },
+  "connectors": { "title": "Þegar tenging er til staðar", "text": "Vafri er hægari en tenging og vefsvæði geta breyst undir honum. Þar sem kerfi býður upp á fullbúna tengingu — Google Workspace, Xero, HubSpot eða forrit í App Store — nota umboðsmenn hana og halda vafranum fyrir allt annað. Inni í þínum eigin hugbúnaði vinnur <employees>stafrænn starfsmaður</employees> á síðunni við hlið þess sem notar hana.", "see": "Sjáðu hann að störfum á <restaurant>veitingastað</restaurant>, í <escapeRoom>flóttaherbergi</escapeRoom>, á <architects>arkitektastofu</architects> eða í <shop>verslun</shop>.", "cta": "Biðja um boð" }
+}
