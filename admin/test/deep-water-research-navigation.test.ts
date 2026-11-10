@@ -87,7 +87,7 @@ test('each of those screens mounts the one brief host', () => {
 test('every composer a person posts from carries the Research button, coming back where it posts', () => {
   const composers: Array<{ file: string; place: RegExp }> = [
     // The conversation's own composer: the screen's thread.
-    { file: 'components/features/channels/workspace/ChannelConversationSurface.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
+    { file: 'components/features/channels/workspace/ConversationSurfaceComposer.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
     // A reply thread: under its root.
     {
       file: 'components/features/channels/thread-panel/ThreadReplyPanel.tsx',
@@ -112,8 +112,10 @@ test('every composer a person posts from carries the Research button, coming bac
   for (const { file, place } of composers) {
     const text = source(file)
     assert.match(text, place, `${file} opens a brief for the place it posts to`)
-    const button = file.endsWith('/ChannelConversationSurface.tsx')
-      ? /<ChannelComposer[\s\S]*?researchButton=\{props\.packageEditor \? undefined : researchButton\}/
+    // A brief comes back to a conversation, so the agent home's box — whose
+    // send is what opens one — carries none, like the package editor's.
+    const button = file.endsWith('/ConversationSurfaceComposer.tsx')
+      ? /const conversationTools = !packageEditor && !home\n[\s\S]*?<ChannelComposer[\s\S]*?researchButton=\{conversationTools \? researchButton : undefined\}/
       : /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/
     assert.match(text, button, `${file} gives ordinary conversations the button; the package editor stays confined`)
   }

@@ -4,10 +4,7 @@
   "home": {
     "starterQuestion": "S čím mi můžeš pomoci?",
     "talkWith": "{{name}} — konverzace",
-    "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionSidebar": "Vyberte konverzaci pod položkou {{name}} v nabídce nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionFirst": "Každá konverzace si uchovává vlastní kontext, proto pro každé téma začněte novou.",
+    "description": "Pro každé téma začněte novou konverzaci.",
     "tryAsking": "Zkuste se zeptat",
     "startWithLatest": "Začínat poslední konverzací",
     "startWithLatestFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu."
