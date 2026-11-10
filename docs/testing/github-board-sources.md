@@ -5,7 +5,7 @@
 Export an isolated, migrated `DATABASE_URL`, `TZ=UTC` and the hosted test key ring.
 Run `pnpm exec turbo run test:issue-triage --filter=@nessie/worker
 --filter=@nessie/team-admin --filter=@nessie/schemas --filter=@nessie/api
---concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
+--filter=@nessie/runtime --concurrency=1` for real CTO direct-chat setup, own-agent/team refusals,
 missing grants, a second responder, durable dispatch, backlog exclusion,
 duplicate deliveries, source removal, migration contracts and confined tools.
 The gate also covers source removal without a webhook and preserves the separate
@@ -16,7 +16,11 @@ Prompt coverage confirms that own-trigger tools can use the acting agent's ident
 without a directory grant.
 The UOA arrival regression retries an authority-deferred outbox event without
 deleting it, verifies agent-only wake identity, and checks original-custody
-revocation at queued admission and ticket-tool confinement.
+revocation at queued admission and ticket-tool confinement. It also completes
+Ledger attribution from the actual queued actor. Runtime coverage sends a
+configured agent call through the routed model client, preserves the captured
+UOA billing identity without a human tool carrier, and refuses tenant mismatches
+and absent authorizers.
 Run `test:ticket-source-work` for team-admin and the GitHub adapter's ordinary
 tests for provider labels, comments and closure.
 
