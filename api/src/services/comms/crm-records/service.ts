@@ -51,7 +51,8 @@ export type CrmWrite = {
       values: Record<string, unknown>
       idempotencyKey?: string
     }
-  | { operation: 'delete' | 'restore'; recordId: string; version: string }
+  | { operation: 'delete'; recordId: string; version: string }
+  | { operation: 'restore'; recordId: string; version: string }
   | { operation: 'define' | 'edit'; field: CrmFieldDefinition }
   | { operation: 'archive'; fieldKey: string }
 )
