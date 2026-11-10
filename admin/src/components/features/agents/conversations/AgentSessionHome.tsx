@@ -62,20 +62,11 @@ export const AgentSessionHome = ({
   const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   const suggestions = useAgentConversationSuggestions(agent.id, channelId)
-  const genericIdeas = agent.agentKind === 'personal_assistant'
-    ? [
-        t('home.personalIdeaPlan'),
-        t('home.personalIdeaSummary'),
-        t('home.personalIdeaProjects'),
-      ]
-    : [
-        t('home.agentIdeaRole', { role: agent.role }),
-        t('home.agentIdeaPlan'),
-        t('home.agentIdeaSummary'),
-      ]
-
+  // Until this person's own history yields three questions, the one question
+  // any agent can answer as it stands. Nothing a person typed is put into a
+  // sentence here: an agent's short description is free text in any language.
   const ideas = !suggestions.isError && suggestions.data?.questions.length === 3
-    ? suggestions.data.questions : genericIdeas
+    ? suggestions.data.questions : [t('home.starterQuestion')]
   const agentTitle = agent.agentKind === 'personal_assistant'
     ? t('room.personalAssistant') : agent.name
 

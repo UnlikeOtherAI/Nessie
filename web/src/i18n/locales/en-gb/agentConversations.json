@@ -14,7 +14,7 @@
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
       "Pick an earlier conversation, or press <strong>New conversation</strong>. Each conversation keeps its own context, so a new subject is best started fresh.",
-      "Write what you need, as you would to a colleague, and attach files if they help. <strong>Try asking</strong> offers a few ideas in an empty conversation.",
+      "Write what you need, as you would to a colleague, and attach files if they help. On the agent’s opening page, <strong>Try asking</strong> offers a question to start with; press it to send it. Once you have talked to the agent, it offers three questions drawn from your recent conversations with it instead.",
       "The agent answers in the conversation. Its status shows in the list beside each conversation."
     ]
   },

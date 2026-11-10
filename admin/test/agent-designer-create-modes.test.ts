@@ -67,6 +67,18 @@ test('Advanced is the agent page’s own fields, and Create opens the new agent�
   assert.match(page, /\{ replace: true \}\),\n\s+\{ replace: true \},\n\s+\)\}/)
 })
 
+test('a new agent’s short description starts empty', () => {
+  const designer = readSource('../src/components/features/agents/designer/useAgentDesigner.ts')
+  const defaults = designer.slice(designer.indexOf('const DEFAULT_STATE'), designer.indexOf('const reducer'))
+
+  // A word already in the field is a value: what a person types next is added
+  // to it, which is how a description came to begin "assistantGroups…". Empty
+  // shows the placeholder, and a blank one is still saved as the default.
+  assert.match(defaults, /\n  role: '',\n/)
+  const form = readSource('../src/components/features/agents/page/useAgentConfigForm.ts')
+  assert.match(form, /role: state\.role\.trim\(\) \|\| 'assistant',/)
+})
+
 test('the prompt-first tab explains that Configure reviews the inferred draft', () => {
   const chat = readSource('../src/components/features/agents/designer/DesignerChat.tsx')
 
