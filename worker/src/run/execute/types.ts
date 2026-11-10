@@ -116,6 +116,9 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
+  sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
+
   originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
