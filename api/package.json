@@ -189,7 +189,8 @@
     "test:super-users": "node --test --test-concurrency=1 --import tsx test/super-users-routes.test.ts test/policy-default-rules.test.ts test/auth-debug-login.test.ts",
     "test:executor-owner-confirmation": "node --test --test-concurrency=1 --import tsx test/executor-owner-confirmation.test.ts",
     "test:executor-team-names": "node --test --test-concurrency=1 --import tsx test/executor-team-names.test.ts test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts test/executor-owner-confirmation.test.ts test/auth-rate-limit.test.ts test/global-rate-limit-hook.test.ts",
-    "test:github-ci": "node --test --import tsx test/github-ci-tools.test.ts test/github-ci-routes.test.ts test/github-ci-connection.test.ts"
+    "test:github-ci": "node --test --import tsx test/github-ci-tools.test.ts test/github-ci-routes.test.ts test/github-ci-connection.test.ts",
+    "test:local-inference-retention": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/local-inference-transport-sweep.test.ts test/local-inference-retention-db.test.ts test/local-inference-run-lifecycle-db.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

@@ -937,3 +937,8 @@ conservative retained bounds; this never clears unknown external effects. Pure
 inline orchestration proven by that reconciliation resumes its existing worker
 context without reserving another outer call; nested calls retain their own
 admission and effect replay checks. See [local usage recovery](local-ollama-agents.md#usage-recovery-after-a-worker-restart).
+
+The shared accounting-scope lock acquires goal then root locks without parsing
+or admitting a budget. Receipt retirement uses that primitive before locking
+runs and attempts. Accounting operations retain their original budget and owner
+validation; maintenance never creates or repairs an allowance.
