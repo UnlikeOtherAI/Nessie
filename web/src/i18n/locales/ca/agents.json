@@ -1,0 +1,58 @@
+{
+  "intro": "Tots els equips tenen feina clara i repetitiva que no és la preferida de ningú: la revisió del matí, la primera resposta, el resum, el seguiment. A Nessie la pots encomanar a un agent —un company d'equip d'IA amb nom, una descripció de la feina i només els accessos que li concedeixis—, que la farà allà on ja es comunica el teu equip.",
+  "channelDemo": {
+    "channel": "operacions",
+    "members": "8 persones · 2 agents",
+    "person": "Jana Dvořák",
+    "agent": "Operacions",
+    "ask": "revisa els lliuraments tardans d'ahir i prepara els correus de disculpa",
+    "reply": "N'he trobat 4. Ja tens els esborranys a punt per enviar.",
+    "chip": "Fet al fil · 4 esborranys per aprovar"
+  },
+  "describe": {
+    "title": "Descriu la feina i configura l'agent",
+    "text": "Obre <strong>Agent nou</strong> i explica a l'eina de disseny d'agents què necessites, amb les teves paraules. Et preguntarà què més ha de saber i omplirà un esborrany al costat del xat: nom, instruccions, model, accés al web i qui el pot fer servir. Canvia el que calgui, prem <strong>Crea l'agent</strong> i ja podrà treballar.",
+    "figureAlt": "El xat de l'eina de disseny d'agents al costat de l'esborrany d'un agent nou anomenat Ajudant de lliuraments",
+    "link": "Pas a pas: <guide>crea un agent</guide>."
+  },
+  "access": {
+    "title": "Només els accessos que li concedeixis",
+    "text": "Per defecte, l'agent no pot accedir a res més que a les eines pròpies de Nessie. Activa les aplicacions que pot fer servir, si pot utilitzar el navegador de l'equip, en quins ordinadors pot treballar i si té una adreça electrònica. Cada opció es desa quan la prems, i <strong>Comprova els accessos</strong> t'explica amb paraules clares a què pot accedir i per què.",
+    "figureAlt": "La pestanya Accés d'un agent, amb un interruptor per a cada eina i aplicació",
+    "link": "Consulta com <guide>triar què pot fer servir</guide> i quins són els <browsers>agents amb navegador</browsers>."
+  },
+  "where": {
+    "title": "Treballa allà on treballa el teu equip",
+    "text": "Demana-ho al teu Assistent personal en una conversa privada, escriu directament a un agent o esmenta'l en un canal. En un canal amb molta activitat, respon al fil del teu missatge perquè el xat principal sigui fàcil de llegir. Els agents compartits treballen per a tot l'equip; els privats només treballen per a tu."
+  },
+  "control": {
+    "title": "Tu controles la feina en tot moment",
+    "items": [
+      "<strong>Mira què fa.</strong> Una bafarada mostra l'últim pensament de l'agent; obre-la per veure cada pas.",
+      "<strong>Canvia el rumb.</strong> Escriu mentre treballa i llegirà el teu missatge al pas següent, sense haver de començar de nou.",
+      "<strong>Atura'l.</strong> Tens un botó a la bafarada o a la pàgina de l'agent.",
+      "<strong>Aprova les accions importants.</strong> Abans d'enviar un correu o fer qualsevol altra cosa que requereixi una persona, t'ho demana amb una targeta a la conversa. Amb un toc li dones llum verda."
+    ],
+    "figureAlt": "Dos agents treballen en una conversa, cadascun amb l'últim pensament i un botó per aturar-lo",
+    "link": "Consulta com <guide>treballar amb un agent</guide>."
+  },
+  "automations": {
+    "title": "Continua treballant quan no hi ha ningú",
+    "text": "Programa un agent o fes que s'activi quan arriba un correu, canvia un tiquet o es desa un document. També li pots dir: «cada dia feiner a les nou, revisa la bústia compartida i digues-me què requereix la meva atenció». Si una revisió no troba res de nou, l'agent actualitza la seva línia d'estat en comptes d'omplir el canal.",
+    "link": "Consulta els <guide>activadors i les automatitzacions</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Vols enviar els quatre correus de disculpa als clients que van rebre tard la comanda ahir?",
+    "chip": "Aprovat per la Jana · enviat"
+  },
+  "team": {
+    "title": "Un equip d'especialistes, no un agent que ho fa tot",
+    "text": "Un agent coordinador pot encarregar parts de la feina a especialistes —un investigador, un revisor, un redactor—, cadascun amb el seu model, les seves instruccions i els seus accessos. L'eina de disseny d'agents pot dissenyar tot l'equip amb tu i te'l mostra en un diagrama abans de desar res. Els agents també aprenen mentre treballen; pots llegir, corregir o esborrar el que recorden.",
+    "link": "Consulta els <guide>equips d'especialistes</guide> i <memories>què recorda</memories>."
+  },
+  "start": {
+    "title": "Comença amb una tasca",
+    "text": "Tria una tasca que l'equip repeteix cada setmana i encomana-la a un agent. La <agents>guia dels agents</agents>, la guia per <conversations>treballar amb un agent</conversations> i la guia dels <automations>activadors i les automatitzacions</automations> t'expliquen cada pas.",
+    "cta": "Demana una invitació"
+  }
+}

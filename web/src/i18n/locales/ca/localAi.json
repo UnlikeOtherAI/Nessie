@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Cada resposta d'un agent l'escriu un model d'IA. A Nessie, normalment és un model que ofereix la teva organització i que es paga amb crèdits de l'equip. Però molts equips ja paguen Codex o Claude Code, i alguns executen els seus propis models als seus ordinadors. Nessie Computer permet que els agents facin servir qualsevol d'aquestes opcions.",
+    "L'agent no es mou. Les seves instruccions, eines, permisos, memòria i converses continuen a Nessie, que continua decidint què pot llegir i fer. Només canvia on s'escriu cada resposta: en el pla que pagues o en un model que allotges tu."
+  ],
+  "ways": {
+    "title": "Dues opcions diferents",
+    "items": [
+      "<strong>El teu propi pla d'IA.</strong> Codex o Claude Code, amb la sessió iniciada en un ordinador teu. Nessie Computer passa cada sol·licitud al programa, que l'envia a OpenAI o Anthropic amb el teu pla. El model continua funcionant al seu núvol. El que canvia és qui paga: el teu pla, sense cap càrrec de Nessie ni ús dels crèdits de l'equip.",
+      "<strong>Un model que allotges tu.</strong> Els pesos s'executen en maquinari que controles: Ollama o qualsevol servidor compatible amb l'API de xat d'OpenAI, com ara llama.cpp, LM Studio o vLLM, o un servidor propi com Strata. Pot funcionar al mateix ordinador o en una altra màquina de la xarxa de l'oficina. Les sol·licituds van de Nessie Computer a aquell servidor i no s'envien enlloc més."
+    ],
+    "after": "En tots dos casos, la sol·licitud inclou el context que l'agent necessita per a la tasca i arriba a aquell ordinador. Tria un model allotjat quan la informació no hagi d'arribar a una empresa d'IA; tria un pla si vols fer servir un model d'avantguarda que ja pagues.",
+    "figure": {
+      "alt": "Pestanya d'IA de Nessie Computer: Claude Code ha iniciat la sessió i està disponible per a l'equip, Codex no està instal·lat i el servidor de models Studio GPU està en línia.",
+      "caption": "Les dues opcions en una finestra: Claude Code funciona amb el pla del seu propietari i hi ha un servidor de models al mateix ordinador."
+    }
+  },
+  "how": {
+    "title": "Com funciona",
+    "text": "Nessie Computer funciona al teu ordinador i manté la connexió amb Nessie. Quan l'agent necessita una resposta, Nessie prepara la sol·licitud i l'envia per aquesta connexió. Nessie Computer la passa al programa o al servidor de models i retorna la resposta. No cal obrir res de la teva xarxa a Internet.",
+    "items": [
+      "El model només escriu. Quan vol fer servir una eina, Nessie l'executa amb els permisos propis de l'agent, igual que amb qualsevol altre model.",
+      "No hi ha cap alternativa automàtica. Si l'ordinador està apagat o el model no està disponible, l'agent explica per què i espera; mai no canvia d'amagat a un model del núvol.",
+      "Un ordinador, una cua. Les sol·licituds de totes les persones que fan servir aquell ordinador s'atenen per torns."
+    ]
+  },
+  "setup": {
+    "title": "Configura-ho en cinc passos",
+    "steps": [
+      "Un propietari o administrador de l'organització obre <strong>Administració</strong> › <strong>Models d'IA</strong> i activa <strong>IA als ordinadors de les persones</strong>.",
+      "Instal·la Nessie Computer a la màquina i afegeix-la al teu equip.",
+      "Si hi has iniciat la sessió, Codex o Claude Code apareixerà automàticament a la pestanya <strong>IA</strong>. Per afegir un servidor de models, prem <strong>Afegeix un servidor de models</strong>, posa-li un nom i indica'n l'adreça i si funciona en aquest ordinador o a la xarxa local.",
+      "Obre <strong>Configuració</strong> › <strong>Model</strong> de l'agent, tria el model a <strong>Els teus ordinadors</strong> i desa els canvis.",
+      "Demana una cosa senzilla a l'agent i comprova que la seva pàgina indiqui en quin ordinador funciona."
+    ],
+    "figure": {
+      "alt": "Pestanya d'IA de Nessie Computer amb el formulari del servidor de models: un nom, l'adreça del servidor i el lloc on funciona.",
+      "caption": "Afegeix un servidor de models a Nessie Computer amb la seva adreça. Funciona qualsevol servidor que respongui a l'API de xat d'OpenAI."
+    }
+  },
+  "control": {
+    "title": "Qui decideix",
+    "items": [
+      "L'organització decideix si es pot fer servir IA als ordinadors de les persones i pot bloquejar-ho per a tots els equips.",
+      "Només el propietari de l'ordinador tria quina IA s'hi fa servir, i només per als seus propis agents. Desar la tria és donar-hi l'aprovació.",
+      "Un agent de l'equip només funciona a l'ordinador d'una persona per als seus companys mentre aquesta comparteix l'ordinador amb l'equip. Pot deixar de compartir-lo en qualsevol moment."
+    ]
+  },
+  "see": {
+    "title": "Configura-ho",
+    "text": "La guia pas a pas, amb les adreces exactes que funcionen i el significat de cada estat, és <guide>Models d'IA als teus ordinadors</guide>. Trobaràs com instal·lar l'aplicació a <setup>Configura Nessie Computer</setup>.",
+    "cta": "Demana una invitació"
+  }
+}
