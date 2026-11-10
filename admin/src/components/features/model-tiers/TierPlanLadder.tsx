@@ -43,16 +43,22 @@ const standIn = (pair: ModelPair): AgentModelOption => ({
   source: 'ledger',
 })
 
-// One line per tier on a desktop — tier, model, effort, remove — and a stack
-// on a phone, where the remove control rides on the tier's own line.
+// One line per tier where the list is wide enough — tier, model, effort,
+// remove — and a stack where it is not, with the remove control riding on the
+// tier's own line. The list's own width decides, not the window's: beside an
+// open help rail a desktop list is as narrow as a tablet's.
+const COLUMNS = '@xl:grid-cols-[9.5rem_minmax(0,1fr)_8rem_5.5rem]'
+
 const rowGrid = [
   'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-4 py-3',
-  'md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_9.5rem_6rem] md:items-start',
+  COLUMNS,
+  '@xl:items-center',
 ].join(' ')
 
 const headGrid = [
   'hidden gap-x-3 border-b border-[color:var(--sep)] px-4 py-2 text-xs font-medium text-[color:var(--tx3)]',
-  'md:grid md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_9.5rem_6rem]',
+  '@xl:grid',
+  COLUMNS,
 ].join(' ')
 
 // A line under a tier lines up with its name: the meter's width and the gap.
@@ -71,7 +77,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
   const options = (choices ?? []).map(asOption)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[color:var(--sep)]">
+    <div className="@container overflow-hidden rounded-xl border border-[color:var(--sep)]">
       <div aria-hidden="true" className={headGrid}>
         <span>{t('plan.columns.tier')}</span>
         <span>{t('plan.columns.model')}</span>
@@ -89,17 +95,12 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
           const extra = renderExtra?.(tier) ?? null
           return (
             <li className={rowGrid} data-testid={`${idPrefix}-tier-${tier}`} key={tier}>
-              <div className="min-w-0">
-                <div className="flex min-w-0 items-center gap-3">
-                  <CostMeter tier={tier} />
-                  <span className="truncate text-sm font-medium text-[color:var(--tx)]">{name}</span>
-                </div>
-                <p className={`mt-1 text-xs leading-5 text-[color:var(--tx3)] ${METER_INDENT}`}>
-                  {modelTierDescription(tier, tiersT)}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <CostMeter tier={tier} />
+                <span className="truncate text-sm font-medium text-[color:var(--tx)]">{name}</span>
               </div>
 
-              <div className="justify-self-end md:order-4">
+              <div className="justify-self-end @xl:order-4">
                 {draft.pair ? (
                   <button
                     aria-label={t('plan.removeTier', { name })}
@@ -114,7 +115,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                 )}
               </div>
 
-              <div className="col-span-2 min-w-0 md:order-2 md:col-span-1">
+              <div className="col-span-2 min-w-0 @xl:order-2 @xl:col-span-1">
                 <ModelCombobox
                   disabled={choices === null}
                   emptyLabel={t('plan.noModelMatches')}
@@ -129,7 +130,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                 />
               </div>
 
-              <div className="col-span-2 md:order-3 md:col-span-1">
+              <div className="col-span-2 @xl:order-3 @xl:col-span-1">
                 <Select
                   aria-label={t('plan.effortFor', { name })}
                   disabled={draft.pair === null}
@@ -146,17 +147,16 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                 </Select>
               </div>
 
-              {unavailable ? (
-                <p
-                  className={`col-span-2 text-xs text-[color:var(--warning-text)] md:order-5 md:col-span-4 ${METER_INDENT}`}
-                  role="status"
-                >
-                  {t('plan.modelUnavailable', { model: value?.displayName ?? '', name })}
-                </p>
-              ) : null}
-              {extra ? (
-                <div className={`col-span-2 md:order-6 md:col-span-4 ${METER_INDENT}`}>{extra}</div>
-              ) : null}
+              {/* What the tier is for, then what people are shown on it: one block under the row. */}
+              <div className={`col-span-2 grid gap-0.5 @xl:order-5 @xl:col-span-4 ${METER_INDENT}`}>
+                <p className="text-xs leading-5 text-[color:var(--tx3)]">{modelTierDescription(tier, tiersT)}</p>
+                {unavailable ? (
+                  <p className="text-xs text-[color:var(--warning-text)]" role="status">
+                    {t('plan.modelUnavailable', { model: value?.displayName ?? '', name })}
+                  </p>
+                ) : null}
+                {extra}
+              </div>
             </li>
           )
         })}
