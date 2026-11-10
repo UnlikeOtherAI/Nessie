@@ -1,0 +1,54 @@
+// The documentation as a tree: categories, the pages in each, and the pages
+// that sit under one of them. The header's Docs menu, the docs sidebar, the
+// docs home, the footer and the not-found page all read it, so a page lands in
+// every one of them the moment it is registered with a category.
+
+import { DOCS_CATEGORIES, docsCopy, pages, type DocsCategory, type Page } from './registry'
+
+/** A top-level docs page and the pages that sit under it, in registry order. */
+export type DocsNode = { children: Page[]; page: Page }
+
+export type DocsBranch = { category: DocsCategory; nodes: DocsNode[] }
+
+const isDocsPage = (page: Page): boolean => page.path.startsWith('/docs/')
+
+// Built on first use, not at import: page modules draw the header, the header
+// reads this tree, and the registry imports those page modules.
+let built: { home: Page; pages: Page[]; tree: DocsBranch[] } | null = null
+
+const build = () => {
+  if (built) return built
+  const tree = DOCS_CATEGORIES.map((category) => {
+    const inCategory = pages.filter((page) => isDocsPage(page) && page.docsCategory === category)
+    return {
+      category,
+      nodes: inCategory
+        .filter((page) => !page.docsParent)
+        .map((page) => ({ children: inCategory.filter((child) => child.docsParent === page.path), page })),
+    }
+  }).filter((branch) => branch.nodes.length > 0)
+  const home = pages.find((page) => page.path === '/docs')
+  if (!home) throw new Error('The docs have no home page')
+  built = {
+    home,
+    pages: tree.flatMap((branch) => branch.nodes.flatMap((node) => [node.page, ...node.children])),
+    tree,
+  }
+  return built
+}
+
+/** The categories in reading order, each with its pages and the pages under them. */
+export const docsTree = (): DocsBranch[] => build().tree
+
+/** Every docs page in reading order: category by category, each parent before its children. */
+export const docsPages = (): Page[] => build().pages
+
+/** `/docs`, where the documentation starts: the Overview. */
+export const docsHomePage = (): Page => build().home
+
+/** A category's name and one-line summary. */
+export const docsCategoryCopy = (category: DocsCategory) => docsCopy.categories[category]
+
+/** The docs home's section for a category, so a category is a place a link can land. */
+export const docsCategoryHref = (category: DocsCategory) => `/docs#docs-${category}`
+
