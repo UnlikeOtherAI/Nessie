@@ -159,7 +159,7 @@ test('rows that cannot be laid out are refused in words and write nothing', asyn
   assert.match((await move({ rows: [{ widgetIds: [widgetId(1), widgetId(3)], height: 3 }] })).outputPreview,
     /^Row 1 height 3 does not fit "Accounts": a table widget is 5 to 30 grid rows tall\./)
   assert.match((await move({ rows: [{ widgets: [widgetId(1), widgetId(3)] }] })).outputPreview,
-    /^rows must be \[\{ widgetIds: \[widgetId, \.\.\.\], height\? \}\], top to bottom: /)
+    /^rows must be \[\{ widgetIds: \[widgetId, \.\.\.\], widths\?, height\? \}\], top to bottom: /)
 
   const one = /^Send exactly one of rows or rects/
   assert.match((await move({})).outputPreview, one)
