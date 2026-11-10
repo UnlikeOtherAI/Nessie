@@ -393,5 +393,43 @@
     "unconfirmed": "V repozitářích, které se podařilo zkontrolovat, nebyly nalezeny neúspěšné kontroly.",
     "clear": "Ve vybraných repozitářích nejsou žádné neúspěšné kontroly.",
     "updated": "Aktualizováno {{time}}"
+  },
+  "newSession": {
+    "action": "Nová relace",
+    "title": "Nová relace Codexu",
+    "description": "Codex pracuje na počítači {{computer}} pod vaším účtem, ve složce, kterou vyberete. Spustí ho váš osobní asistent a vy ho sledujete tady.",
+    "folder": "Složka",
+    "path": "Podsložka",
+    "pathPlaceholder": "Nepovinné, například apps/web",
+    "pathHint": "Uvnitř {{folder}}. Nechte prázdné, chcete-li pracovat přímo v {{folder}}.",
+    "prompt": "Co má Codex udělat?",
+    "promptPlaceholder": "Popište úkol, jak vypadá hotová práce a zda má otevřít pull request.",
+    "start": "Spustit",
+    "retry": "Zkusit znovu",
+    "starting": "Spouštím Codex na počítači {{computer}}…",
+    "waitingApproval": "Váš osobní asistent potřebuje vaše schválení, než Codex spustí. Schvalte to v konverzaci.",
+    "openConversation": "Otevřít konverzaci",
+    "openAgents": "Otevřít agenty počítače",
+    "sendRefused": "Nessie tento požadavek na spuštění nepřijalo. Upravte údaje a spusťte ho znovu.",
+    "sendFailed": "Požadavek na spuštění se do Nessie nedostal. Zkuste to znovu — dvakrát se nespustí.",
+    "message": "Spusť relaci Codexu na počítači {{computer}} ve složce {{folder}} s úkolem níže. Budu ji sledovat v sekci Dev, takže ji hlídat nemusíš.\n\n{{prompt}}",
+    "unavailable": {
+      "computer_offline": "Nové relace Codexu vyžadují, aby byl tento počítač online.",
+      "computer_paused": "Tento počítač je pozastavený, takže nové relace nepřijímá. Chcete-li nějakou spustit, obnovte ho přímo na počítači.",
+      "coding_sessions_off": "Relace pro programování nejsou na tomto počítači zapnuté, takže zde relaci Codexu spustit nelze.",
+      "codex_missing": "Codex na tomto počítači není nastavený, takže zde relaci Codexu spustit nelze.",
+      "roots_missing": "Tento počítač nemá pro relace programování nastavené žádné složky, takže zde relaci Codexu spustit nelze.",
+      "assistant_no_access": "Váš osobní asistent zatím tento počítač používat nemůže. Přidejte ho na kartě Agenti u počítače a zkuste to znovu.",
+      "assistant_busy": "Váš osobní asistent je zaneprázdněný ve své konverzaci. Zkuste to znovu, až skončí."
+    },
+    "refused": {
+      "coding_session_root_unknown": "Tento počítač už složku {{folder}} nenabízí. Vyberte jinou složku.",
+      "coding_session_root_unavailable": "Složka {{folder}} teď na tomto počítači není dostupná.",
+      "coding_session_path_invalid": "Tato podsložka uvnitř {{folder}} neexistuje.",
+      "coding_session_quota_exceeded": "Tento počítač už má spuštěno tolik relací, kolik povoluje. Jednu zavřete a zkuste to znovu.",
+      "outcome_unknown": "Nessie nedokázala zjistit, zda se Codex spustil. Než to zkusíte znovu, podívejte se do konverzace.",
+      "not_started": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč.",
+      "other": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč."
+    }
   }
 }

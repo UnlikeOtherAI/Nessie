@@ -388,5 +388,43 @@
     "unconfirmed": "No failures found in the repositories that could be checked.",
     "clear": "No failing checks in your selected repositories.",
     "updated": "Updated {{time}}"
+  },
+  "newSession": {
+    "action": "New session",
+    "title": "New Codex session",
+    "description": "Codex works on {{computer}} as you, in the folder you pick. Your Personal Assistant starts it, and you follow it here.",
+    "folder": "Folder",
+    "path": "Subfolder",
+    "pathPlaceholder": "Optional, for example apps/web",
+    "pathHint": "Inside {{folder}}. Leave it empty to work in {{folder}} itself.",
+    "prompt": "What should Codex do?",
+    "promptPlaceholder": "Describe the task, what done looks like, and whether to open a pull request.",
+    "start": "Start",
+    "retry": "Try again",
+    "starting": "Starting Codex on {{computer}}…",
+    "waitingApproval": "Your Personal Assistant needs your approval before it starts Codex. Approve it in the conversation.",
+    "openConversation": "Open the conversation",
+    "openAgents": "Open the computer’s agents",
+    "sendRefused": "Nessie didn’t accept that start. Change the details and start again.",
+    "sendFailed": "The start didn’t reach Nessie. Try again — it won’t start twice.",
+    "message": "Start a Codex session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
+    "unavailable": {
+      "computer_offline": "New Codex sessions need this computer to be online.",
+      "computer_paused": "This computer is paused, so it isn’t taking new sessions. Resume it on the computer to start one.",
+      "coding_sessions_off": "Coding sessions aren’t turned on for this computer, so a Codex session can’t start here.",
+      "codex_missing": "Codex isn’t set up on this computer, so a Codex session can’t start here.",
+      "roots_missing": "This computer has no folders set up for coding sessions, so a Codex session can’t start here.",
+      "assistant_no_access": "Your Personal Assistant can’t use this computer yet. Add it on the computer’s Agents tab, then try again.",
+      "assistant_busy": "Your Personal Assistant is busy in its conversation. Try again when it has finished."
+    },
+    "refused": {
+      "coding_session_root_unknown": "This computer no longer offers {{folder}}. Pick another folder.",
+      "coding_session_root_unavailable": "{{folder}} isn’t available on this computer right now.",
+      "coding_session_path_invalid": "That subfolder doesn’t exist inside {{folder}}.",
+      "coding_session_quota_exceeded": "This computer is already running as many sessions as it allows. Close one and try again.",
+      "outcome_unknown": "Nessie couldn’t tell whether Codex started. Check the conversation before trying again.",
+      "not_started": "Codex didn’t start. Your Personal Assistant says why in its conversation.",
+      "other": "Codex didn’t start. Your Personal Assistant says why in its conversation."
+    }
   }
 }

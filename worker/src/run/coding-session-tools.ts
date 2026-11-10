@@ -1,3 +1,4 @@
+import { CODING_SESSION_START_TOOL_NAME } from '@nessie/executor-manage'
 import type { ExecutorCodingAgentName, ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
@@ -25,7 +26,7 @@ export const CODING_SESSION_TOOL_NAMES = {
   list: 'coding_session_list',
   review: 'coding_session_review',
   send: 'coding_session_send',
-  start: 'coding_session_start',
+  start: CODING_SESSION_START_TOOL_NAME,
   wait: 'coding_session_wait',
   terminalStart: 'terminal_session_start',
   terminalRead: 'terminal_session_read',

@@ -173,7 +173,8 @@ test('the role a publisher hands over must be a wire role, not a call-site liter
 test('no message announcement is hand-assembled in the routes that used to build one', () => {
   for (const path of [
     'src/routes/voice-call-record.ts',
-    'src/routes/executors.ts',
+    // Run on a computer and Dev's New session both announce their launch here.
+    'src/routes/executor-run-launch-announce.ts',
     'src/services/integration-handoffs.ts',
   ]) {
     const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')

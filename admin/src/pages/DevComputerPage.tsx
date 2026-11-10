@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { ComputerStatusIcon } from '../components/features/dev/ComputerStatusIcon'
+import { NewSessionDialog } from '../components/features/dev/NewSessionDialog'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
 import { useExecutorMonitor } from '../facades/executors/monitor'
+import { useExecutorSessionStartOptions } from '../facades/executors/session-starts'
 
 /** The selected computer's monitor stays in Computers, independent of Admin. */
 export const DevComputerPage = () => {
@@ -18,14 +21,25 @@ export const DevComputerPage = () => {
   // The dashboard owns demand. This passive observer only supplies the header's OS mark.
   const monitor = useExecutorMonitor(executorId, false)
   const snapshot = monitor.data?.snapshot
+  // New session is the pairing owner's alone; the server answers nobody else.
+  const startOptions = useExecutorSessionStartOptions(executorId).data
+  const [starting, setStarting] = useState(false)
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={computer
         ? <ComputerStatusIcon status={monitor.isError ? 'unknown' : monitor.data && !monitor.data.online ? 'offline' : computer.status}
           variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
-        title={computer?.label ?? t('sections.computers')} />
+        title={computer?.label ?? t('sections.computers')}
+        actions={computer && startOptions && !startOptions.unavailable ? [{
+          id: 'new-session', kind: 'button' as const, label: t('newSession.action'),
+          onSelect: () => setStarting(true), priority: 90,
+        }] : []} />
       <PageBody>
+        {computer && startOptions?.unavailable ? (
+          <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="dev-new-session-unavailable">
+            {t(`newSession.unavailable.${startOptions.unavailable}`)}</p>
+        ) : null}
         {computers.isPending ? <ComputersDashboard computerId={executorId} />
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
           : computers.isError ? (
@@ -39,6 +53,11 @@ export const DevComputerPage = () => {
             <ComputersDashboard computerId={executorId} />
           )}
       </PageBody>
+      {/* Kept while open, so a start in flight is not lost when the computer's state moves. */}
+      {computer && startOptions && (starting || !startOptions.unavailable) ? (
+        <NewSessionDialog computerLabel={computer.label} executorId={executorId} onClose={() => setStarting(false)}
+          open={starting} rootNames={startOptions.rootNames} />
+      ) : null}
     </div>
   )
 }
