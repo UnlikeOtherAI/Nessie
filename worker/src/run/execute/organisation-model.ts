@@ -125,7 +125,9 @@ const pinOnRun = async (
  */
 export const keepPinnedOrganisationLane = (context: RunContext): void => {
   if (!context.run.organisationModelPin) return
-  Object.assign(context.agent, { localInferenceBindingId: null, model: null, modelSubscriptionId: null, provider: null })
+  Object.assign(context.agent, {
+    localInferenceBindingId: null, model: null, modelSubscriptionId: null, provider: null,
+  })
 }
 
 /**
