@@ -5,5 +5,6 @@
     "A computer's page in Dev has a New session button for the person who connected that computer. Pick one of the folders the computer offers, say what Codex should do, and the session opens in Dev, where you can follow it live, send a follow-up, interrupt a turn and close it.",
     "The request is sent as your own message to your Personal Assistant, which starts the session on that computer and replies there. If the start needs your approval, Dev says so and links to that conversation.",
     "The button explains itself instead of failing when the computer is offline or paused, offers no folders or has no Codex, when your assistant has no access to it, or when the assistant is busy with something else."
-  ]
+  ],
+  "pullRequest": 1684
 }
