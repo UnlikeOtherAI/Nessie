@@ -468,8 +468,6 @@
       "description": "Einstellungen, die dieses Team übernimmt oder selbst festlegt.",
       "title": "Teameinstellungen",
       "modelsGroup": "Modelle",
-      "modelsTitle": "Verfügbare Modelle",
-      "modelsValue": "Laut Richtlinie erlaubte Modelle",
       "localComputersTitle": "Lokale Computer",
       "localComputersAllowed": "Erlaubt",
       "localComputersDisabled": "Nicht erlaubt",
@@ -493,7 +491,8 @@
       "lockedKeys_few": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "lockedKeys_many": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "ownKeys_few": "{{count}} Schlüssel für dieses Team verfügbar",
-      "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar"
+      "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar",
+      "residencyTitle": "Wo Modelle laufen"
     },
     "inOrganization": "einem Team in {{organization}}",
     "inOrganizationTitle": "Ein Team in {{organization}}",
