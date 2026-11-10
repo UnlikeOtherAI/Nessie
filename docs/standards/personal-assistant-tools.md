@@ -361,13 +361,18 @@ Per-tool facts:
 - `agent_create` is in this file but **not reachable from the PA** — it carries
   `identityDelegatedOnly`, so only the Agent Designer calls it (above), and the
   PA hands the conversation over with `agent_handoff`. It maps to
-  `assertLedgerAgentModelSelection` + `createAgentRecord`, is member-level like
+  `assertAgentModelSelection` + `createAgentRecord`, is member-level like
   `POST /api/agents`, accepts optional `visibility`, and exposes no
   `agentKind`/`systemManaged`/`surfacePolicy`/`delegationMode`/`parentAgentId`;
   private creation stamps the acting member as owner and atomically provisions
   the owner-only home DM. `assertGenericAgentToolPolicyInput` refuses every
   `requiresExplicitGrant` key and DeepWater marker, so chat cannot grant itself
   research.
+- `agent_create` and `agent_update` choose an agent's model exactly as the
+  routes do: `modelTier` for the organisation's models (refused when the
+  team's residency does not offer it), or a person's own `provider` + `model`.
+  A named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`), and
+  the Designer's catalogue lists the offered tiers with the model each runs on.
 - `agent_conversations_list` → `listAgentConversationsForUser` (`safe: true`),
   mirroring `GET /api/agents/:agentId/conversations`, and
   `agent_conversation_start` → `startAgentConversation`, mirroring

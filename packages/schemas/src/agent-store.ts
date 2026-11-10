@@ -216,13 +216,15 @@ export const AgentListingAppNeedSchema = z.object({
 })
 export type AgentListingAppNeed = z.infer<typeof AgentListingAppNeedSchema>
 
-/** The model the agent was published on. A recommendation; the installer chooses. */
+/**
+ * The model the agent was published on: for an agent on the organisation's
+ * models, the model its tier ran on there. A recommendation; the installer
+ * chooses. A person's own model is never recommended.
+ */
 export const AgentListingModelHintSchema = z.object({
   provider: NonEmptyStringSchema,
   model: NonEmptyStringSchema,
   displayName: NonEmptyStringSchema,
-  /** The simple-choices level it stood at on the publishing side, when it stood at one. */
-  tierLevel: z.number().int().min(1).max(5).nullable(),
   /**
    * The tier the agent ran on when it was published. An installer's agent
    * starts on the same tier under its own team's residency. Absent on a
@@ -381,16 +383,11 @@ export const AgentInstallPlanSchema = z.object({
   name: NonEmptyStringSchema,
   /** The selected team's name, resolved when read, for the dialog's title. */
   teamName: z.string().nullable(),
-  /** The listing's recommendation resolved here: this team's model for the level, else the same model, else none. */
-  model: z.object({
-    provider: NonEmptyStringSchema,
-    model: NonEmptyStringSchema,
-  }).nullable(),
   modelHint: AgentListingModelHintSchema.nullable(),
   /**
    * The tier the listing recommends, for the dialog to start on: the one it
-   * was published on. Null or absent when it was published on a person's own
-   * model or before tiers.
+   * was published on, when this team is offered it. Null when it is not, or
+   * when the listing was published on a person's own model or before tiers.
    */
   modelTier: AgentModelTierSchema.nullable().optional(),
   counts: AgentListingCountsSchema,
@@ -400,12 +397,18 @@ export const AgentInstallPlanSchema = z.object({
 })
 export type AgentInstallPlan = z.infer<typeof AgentInstallPlanSchema>
 
-/** `POST /api/agent-store/listings/:slug/install`. Every choice is the installer's. */
+/**
+ * `POST /api/agent-store/listings/:slug/install`. Every choice is the
+ * installer's. The model is exactly one of a tier of the organisation's models
+ * (`modelTier`) or the installer's own model (`provider` + `model`); the
+ * install refuses both or neither (`AGENT_MODEL_SELECTION_CONFLICT`).
+ */
 export const AgentInstallBodySchema = z.object({
   name: z.string().trim().min(1).max(80),
   visibility: z.enum(['team', 'private']),
-  provider: NonEmptyStringSchema,
-  model: NonEmptyStringSchema,
+  modelTier: AgentModelTierSchema.optional(),
+  provider: NonEmptyStringSchema.optional(),
+  model: NonEmptyStringSchema.optional(),
   /** Set when the chosen model spends the installer's own linked plan. */
   modelSubscriptionId: z.string().uuid().nullable().default(null),
   include: z.object({

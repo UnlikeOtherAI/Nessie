@@ -1,6 +1,6 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, type AgentModelTier } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -79,8 +79,9 @@ export const registerAgentCreationRoutes = (
         visibility: body.visibility,
       })
       let modelSubscriptionId: string | null = null
-      if (!body.executorModelSelection
-        && (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined)) {
+      let modelTier: AgentModelTier | undefined
+      if (!body.executorModelSelection && (body.model !== undefined || body.provider !== undefined
+        || body.modelSubscriptionId !== undefined || body.modelTier !== undefined)) {
         const selection = await assertAgentModelSelection(prisma, {
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
@@ -90,6 +91,7 @@ export const registerAgentCreationRoutes = (
             : {}),
           model: body.model,
           modelSubscriptionId: body.modelSubscriptionId,
+          modelTier: body.modelTier,
           organizationId: actorContext.tenant.organizationId,
           ownerUserId: actorContext.actor.actorId,
           provider: body.provider,
@@ -100,6 +102,7 @@ export const registerAgentCreationRoutes = (
           teamId: actorContext.tenant.teamId,
         })
         modelSubscriptionId = selection.modelSubscriptionId
+        modelTier = selection.modelTier ?? undefined
       }
       // The one shared generate-then-attach seam, so a chat-created agent gets
       // the same face this route gives. A failed picture never fails the
@@ -140,6 +143,7 @@ export const registerAgentCreationRoutes = (
         effort: body.effort, contextStrategy: body.contextStrategy,
         defaultRunCreditCap: body.defaultRunCreditCap,
         model: body.model,
+        ...(modelTier ? { modelTier } : {}),
         name: body.name,
         organizationId: actorContext.tenant.organizationId,
         // The person clicking "create" is this agent's steward, so a member

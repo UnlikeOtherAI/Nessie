@@ -67,10 +67,9 @@ export const cloneAgentRecord = async (
       delegationMode: true,
       effort: true,
       contextStrategy: true,
-      model: true,
+      modelTier: true,
       name: true,
       organizationId: true,
-      provider: true,
       projectId: true,
       role: true,
       runLimits: true,
@@ -82,26 +81,15 @@ export const cloneAgentRecord = async (
       teamId: true,
       todosEnabled: true,
       toolPolicy: true,
-      modelSubscriptionId: true,
-      localInferenceBindingId: true,
       visibility: true,
     },
   })
   if (!source || !source.organizationId || isSystemManagedAgent(source)) return null
 
-  // A clone belongs to whoever cloned it, and a personal subscription is not
-  // transferable: the copy would otherwise spend the ORIGINAL owner's plan.
-  // Both halves of the selection are dropped together so the copy falls back to
-  // the deployment default rather than becoming a broken agent.
-  const clonesSubscription = source.modelSubscriptionId !== null
-  // A local binding includes the original owner's host consent. A copy cannot
-  // inherit either the host pointer or the `local/ollama` provider namespace:
-  // create would otherwise try to validate it as a cloud model, and a later
-  // run could expose the new owner's work to the old owner's computer.
-  const clonesLocalInference =
-    source.localInferenceBindingId !== null
-    || source.provider === 'local/ollama'
-
+  // A clone belongs to whoever cloned it and keeps its source's tier. A
+  // person's own model never travels: a subscription would spend the original
+  // owner's plan and a local binding carries their computer's consent, so the
+  // copy runs on the organisation's models at the source's tier.
   const toolPolicy = await stripProtectedAgentToolPolicy(
     prisma,
     source.toolPolicy,
@@ -118,11 +106,10 @@ export const cloneAgentRecord = async (
     skillPolicy: await readPortableAgentSkillPolicy(prisma, sourceAgentId),
     effort: source.effort,
     contextStrategy: source.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',
-    model: clonesSubscription || clonesLocalInference ? undefined : source.model ?? undefined,
+    modelTier: source.modelTier,
     name: `${source.name} (copy)`,
     organizationId: source.organizationId,
     ownerUserId: clonedByUserId,
-    provider: clonesSubscription || clonesLocalInference ? undefined : source.provider ?? undefined,
     projectId: source.projectId ?? undefined,
     role: source.role,
     runLimits: readAgentRunLimits(source.runLimits),

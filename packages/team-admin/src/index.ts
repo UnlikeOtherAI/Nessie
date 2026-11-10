@@ -21,6 +21,8 @@ export { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-acti
 export * from './agent-model-order.js'
 export * from './agent-model-options.js'
 export * from './agent-model-selection.js'
+export * from './agent-model-tier-admission.js'
+export * from './ledger-model-residency-admission.js'
 export * from './agent-model-replacement-card.js'
 export * from './agent-model-replacement.js'
 export * from './inference-model-availability.js'
