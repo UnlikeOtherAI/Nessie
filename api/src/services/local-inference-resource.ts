@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { ExecutorInferenceSourceSchema, sameExecutorInferenceSource, type LocalInferenceResourceControl,
   type LocalInferenceResourceAttachment } from '@nessie/schemas'
+import { consumeLocalInferenceEnrollment, type PreparedLocalInferenceEnrollment } from './local-inference-enrollment.js'
 import { verifyLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
 export const resourceControl = (resource: {
@@ -24,6 +25,7 @@ export const attachLocalInferenceResource = async (
     paused: boolean
     healthReason: 'termination_uncertain' | null
     action?: 'pause' | 'resume'
+    enrollment?: PreparedLocalInferenceEnrollment
   },
 ): Promise<LocalInferenceResourceControl | null> => {
   const proof = input.attachment
@@ -35,8 +37,12 @@ export const attachLocalInferenceResource = async (
   const lockKey = `local-inference-resource:${fingerprint}`
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}::text, 0))`
   let resource = await tx.localInferenceResource.findUnique({ where: { publicKeyFingerprint: fingerprint } })
-  if (resource && (resource.custodianUserId !== input.host.custodianUserId
-    || resource.organizationId !== input.host.organizationId)) return null
+  if (resource && resource.custodianUserId !== input.host.custodianUserId) return null
+  const enrolled = input.enrollment
+    ? await consumeLocalInferenceEnrollment(tx, input.enrollment, input.host) : false
+  if (input.enrollment && !enrolled) return null
+  // Creation provenance is never an implicit grant to another organisation.
+  if (resource && resource.organizationId !== input.host.organizationId && !enrolled) return null
   const host = await tx.localInferenceHost.findUnique({
     where: { id: input.host.id },
     select: { inferenceResourceId: true, pausedAt: true, role: true, personalProfileId: true, transport: true },
@@ -51,6 +57,11 @@ export const attachLocalInferenceResource = async (
   // A new cloud generation has independent capacity; outstanding old admissions
   // remain on their original resource. The physical host can never be moved.
   if (host.inferenceResourceId && host.inferenceResourceId !== resource?.id && source.kind !== 'chatgpt') return null
+  if (host.role === 'local_weights') {
+    const existing = await tx.localInferenceResourceEnrollment.findUnique({ where: { hostId: input.host.id } })
+    if (existing && (existing.resourceId !== resource?.id || existing.organizationId !== input.host.organizationId
+      || existing.custodianUserId !== input.host.custodianUserId)) return null
+  }
   if (!resource) {
     resource = await tx.localInferenceResource.create({
       data: {
@@ -77,6 +88,11 @@ export const attachLocalInferenceResource = async (
         },
       })
     }
+  }
+  if (host.role === 'local_weights') {
+    await tx.localInferenceResourceEnrollment.upsert({ where: { hostId: input.host.id }, update: {},
+      create: { hostId: input.host.id, resourceId: resource.id, organizationId: input.host.organizationId,
+        custodianUserId: input.host.custodianUserId } })
   }
   await tx.localInferenceHost.update({
     where: { id: input.host.id }, data: { inferenceResourceId: resource.id, pausedAt: resource.pausedAt },

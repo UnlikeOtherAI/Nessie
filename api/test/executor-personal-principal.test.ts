@@ -94,3 +94,11 @@ test('a UOA-bound computer names the local team, whichever team id its pairing s
   assert.equal(principal.teamId, teamId)
   assert.equal(principal.ownerSubject, 'uoa-subject')
 })
+
+test('shared Computer owner authority does not enable personal ChatGPT on hosted Nessie', async () => {
+  const world = principalFixture(null, false)
+  await assert.rejects(resolveExecutorPersonalPrincipal(world.prisma, { executorId, connectionEpoch: '1',
+    serverOrigin: 'https://api.nessie.example', config: { ...config, mode: 'hosted' } }),
+  /CHATGPT_DEPLOYMENT_UNAVAILABLE/u)
+  assert.equal(world.reads(), 0)
+})
