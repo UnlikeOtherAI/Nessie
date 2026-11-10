@@ -12,7 +12,7 @@ const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
 export const createDashboardFixture = ({
-  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false,
+  tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false, design,
 } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
@@ -33,7 +33,20 @@ export const createDashboardFixture = ({
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
     surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
     createdAt: timestamp, updatedAt: timestamp, channelIds: [] })
-  const widgets = Array.from({ length: tableState ? 1 : 6 }, (_, index) => {
+  // A drawn design (visual-designs.mjs) supplies every widget, its data and its place.
+  const designed = design ? design.widgets.map((entry, index) => ({
+    entry, id: uuid(10 + index),
+    spec: WidgetDefinitionSchema.parse({ schemaVersion: 1, sourceId: ids.source, ...entry.spec }),
+  })) : null
+  const designedLayout = designed ? {
+    lg: designed.map(({ id, entry: { rect: [x, y, w, h] } }) => ({ widgetId: id, x, y, w, h })),
+    md: designed.map(({ id, entry: { rect: [x, y, w, h] } }) => ({
+      widgetId: id, x: w >= 6 ? 0 : x >= 6 ? 4 : 0, y: y * 2 + (x >= 6 ? 1 : 0), w: w >= 6 ? 8 : 4, h })),
+    sm: designed.map(({ id, entry: { rect: [x, y, , h] } }) => ({ widgetId: id, x: 0, y: y * 12 + x, w: 4, h })),
+  } : null
+  const widgets = designed ? designed.map(({ id, spec }) => ({ id, dashboardId: ids.dashboard, sourceId: ids.source,
+    kind: spec.kind, schemaVersion: 1, spec, lockedAt: null }))
+  : Array.from({ length: tableState ? 1 : 6 }, (_, index) => {
     const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
       presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
       binding: { value: 'value' } })
@@ -47,8 +60,10 @@ export const createDashboardFixture = ({
   const layout = Object.fromEntries(['lg', 'md', 'sm'].map((size) => [size, widgets.map((widget, i) => ({
     widgetId: widget.id, x: 0, y: i * 6, w: size === 'lg' ? 12 : size === 'md' ? 8 : 4, h: 6,
   }))]))
-  let dashboard = { id: ids.dashboard, title: 'Delivery overview', projectId: ids.project, description: null,
-    layout, presentation: DashboardPresentationSchema.parse({}), revision: 1, createdBy: ids.user,
+  let dashboard = { id: ids.dashboard, title: design?.title ?? 'Delivery overview', projectId: ids.project, description: null,
+    layout: designedLayout ?? layout, presentation: DashboardPresentationSchema.parse(design ? {
+      insights: (design.insights ?? []).map((insight, index) => ({ id: uuid(60 + index), ...insight })),
+    } : {}), revision: 1, createdBy: ids.user,
     createdByType: 'user', updatedAt: timestamp, widgets, viewerCanDelete: true }
   let denied = false
   let deleted = false
@@ -64,7 +79,16 @@ export const createDashboardFixture = ({
     for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
       data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
   }
-  const projection = (widget) => ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+  const designedProjection = (widget) => {
+    const { entry } = designed.find((row) => row.id === widget.id)
+    const state = entry.state ?? 'fresh'
+    const dataset = state === 'error' || state === 'loading' ? undefined : { schemaVersion: 1, fetchedAt: timestamp,
+      columns: entry.data.columns, rows: state === 'empty' ? [] : entry.data.rows }
+    return { widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project, schemaVersion: 1,
+      kind: widget.kind, state, definition: widget.spec, ...(state === 'loading' ? {} : { fetchedAt: timestamp }),
+      ...(state === 'error' ? { errorCode: 'SOURCE_UNREACHABLE' } : {}), ...(dataset ? { dataset } : {}) }
+  }
+  const projection = (widget) => designed ? designedProjection(widget) : ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
       schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
       dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
         { key: 'name', label: 'Delivery', type: 'string', nullable: false },
