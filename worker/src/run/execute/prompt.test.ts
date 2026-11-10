@@ -364,8 +364,8 @@ test('a delegated assignment remains beside the exact AGENTS.md and personality.
 test('the shared main prompt guides proportionate completion without a token rule', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
   assert.match(system, /perform the authorized work with the available tools before ending/)
-  assert.match(system, /Most replies are a few sentences/)
-  assert.match(system, /A request for detail, a full account or exact references gets all of it/)
+  // Length is the reply section's guidance, present once; no rule in code caps it.
+  assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
   assert.doesNotMatch(system, /output-token cap/)
 })
 
@@ -391,5 +391,8 @@ test('the anchor opens with how to work and closes with how to reply, after ever
     assert.ok(at > 0 && at < system.indexOf(AGENT_REPLY_INSTRUCTIONS), `${block} comes before the reply instructions`)
   }
   assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_REPLY_INSTRUCTIONS))
+  assert.ok(AGENT_REPLY_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION),
+    'the identifier rule is part of how to reply')
+  assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
   assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
 })
