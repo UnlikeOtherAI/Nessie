@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
@@ -9,7 +10,7 @@ import { createRecoveryFixture } from './fixtures.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 const before = process.env.CRM_RECOVERY_BEFORE === '1'
-const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? '../tmp/crm-recovery')
+const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/crm-recovery'))
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
