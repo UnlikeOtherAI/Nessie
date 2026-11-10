@@ -366,6 +366,7 @@
     "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs",
     "test:e2e:platform-skills": "node e2e/platform-skills/app.mjs",
     "test:e2e:agent-skills": "node e2e/platform-skills/agents.mjs",
+    "test:e2e:agent-skills-unreachable": "node e2e/platform-skills/unreachable.mjs",
     "test:e2e:conversation-actions": "node e2e/conversation-actions/run.mjs",
     "test:e2e:platform-skills:preview": "node e2e/platform-skills/run.mjs",
     "test:e2e:mail-sync-settings": "node e2e/mail-sync-settings/run.mjs",
