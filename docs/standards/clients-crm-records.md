@@ -530,3 +530,66 @@ native record; list membership remains a separate post-create step.
 A failed required local draft write keeps the entered values editable and sends
 no create. Its message tells the person to keep the window open and try again;
 it never claims those unsaved values will survive closing or shows an exception.
+
+
+## Soft deletion and restoration
+
+The same Clients directory and record detail own active and deleted records.
+People has a Deleted action into its native person directory. Every generic
+record directory uses URL-backed `state=active|deleted`, and note/activity
+Timeline entries link to their native object/record detail. Deleted details are
+read-only and offer Restore. There is no erase or local CRM-value store.
+
+The human record API accepts `recordState=active|deleted` on a directory and
+`includeDeleted=true` on a detail. Defaults remain active. The DeepCRM adapter
+uses exactly `crm_records_query.record_state` and `crm_record_get.include_deleted`;
+deleted rows must return `deleted_at`, mapped to optional nullable `deletedAt`.
+Upstream cursors bind record state. No search, history or guessed-id fallback
+substitutes for this contract. Deploy the upstream contract first.
+
+Record `/delete` and `/restore` writes require explicit confirmation, current
+authority/schema/record revisions and an exact visible native record UUID.
+Both use fresh human UOA delegation under the selected local team's actual
+external organisation/team. Delete sends `expected_version`; Restore uses the
+native `{ id }` contract. The native policy remains authoritative for permissions,
+relationship restriction/cascade and restore conflicts. Independent notes are
+not erased with their person. No new agent tool or grant is added.
+
+Native continuation tokens bind caller/subject, local scope, native object,
+record version, authority configuration (including external organisation/team),
+schema and expiry. Continuations reauthorize and reread the exact record before
+accepting. The record schema carries a value-free authority-configuration fingerprint,
+including the actual external organisation/team, in `authorityBinding`. Browser
+recovery keys include that fingerprint, native object, record UUID and reader;
+a changed source cannot reconcile a previous source’s unknown outcome. The
+reconciliation response must carry that same authority fingerprint and local
+team/provider/object identity before its state can resolve the pending action.
+The browser tab retains only operation metadata and the sealed token;
+closing a pending card does not claim cancellation or success. A lost response
+freezes further mutations and offers a fresh include-deleted read of the same
+record. Only the observed requested state resolves it. An unchanged, failed or
+denied read leaves the outcome unknown; it never resends the mutation. A
+browser storage failure prevents dispatch.
+Deleted detail reuses the record's typed field renderer in read-only mode,
+including redaction, opening hours and named reference links, without mutation
+controls or raw native reference identifiers.
+
+
+### Human approval limit
+
+Native `confirm` continuations are supported and sealed as above. Native
+`approval` elicitation is **unsupported in the human record UI**: the existing
+provider boundary returns `approval_required` and discards its `requestState`.
+The browser retains only the truthful blocked result after reload. It cannot
+resume, approve or reject that upstream approval, and Check record only reads
+the actual record state. A matching observed deleted/active state is not proof
+that this approval was accepted. The UI directs the person to a different
+eligible CRM administrator for a separate review of the record.
+
+Canonical Nessie ApprovalRequest currently requires an agent or agent-access
+credential requester. Supporting ordinary human requesters and delivering their
+native approval to the eligible different administrator is a future canonical
+extension. Do not invent an agent requester, transfer a confirmation's authority,
+add local CRM authority or use a privilege fallback. An opaque sealed approval
+state could be retained as operation intent, but that alone would create no
+eligible recipient or approval doorway; this change does not add that contract.

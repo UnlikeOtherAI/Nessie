@@ -368,6 +368,8 @@ export const createHubSpotRecordProvider = (input: {
       await request(new URL(`${propertyUrl}/${encodeURIComponent(field.key)}`), 'PATCH', shape)
       return { state: 'done' }
     },
+    async delete() { throw new CrmRecordError(403, 'CRM_PROVIDER_UNSUPPORTED') },
+    async restore() { throw new CrmRecordError(403, 'CRM_PROVIDER_UNSUPPORTED') },
     async archiveField(key) {
       await request(new URL(`${propertyUrl}/${encodeURIComponent(key)}`), 'DELETE')
       return { state: 'done' }

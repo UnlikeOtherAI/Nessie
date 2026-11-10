@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:crm-recovery": "node --test --test-concurrency=1 --import tsx src/__tests__/comms-crm-lifecycle.test.ts",
     "test:folder-sync": "node --test --import tsx src/__tests__/executor-folder-sync.test.ts src/__tests__/executor-folder-sync-wire.test.ts src/__tests__/executor-folder-sync-receipts.test.ts",
     "test:executor-identity": "node --test --import tsx src/__tests__/executor-coding-sessions.test.ts",
     "test:run-authority": "node --test --import tsx src/__tests__/authority-reference.test.ts src/__tests__/push-dispatch-payload.test.ts src/__tests__/ticket-work-jobs.test.ts",

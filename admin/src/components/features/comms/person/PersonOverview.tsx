@@ -69,7 +69,7 @@ export const PersonOverview = ({ schema, record, onSection }: {
         <Link className="admin-button admin-button-secondary admin-button-compact"
           to={`${crmRecordPath(schema, record.id)}?section=timeline&entry=note`}>{t('personJournal.addNote')}</Link>}>
         <QueryState className="py-2" query={timeline} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
-          {() => latest ? <PersonTimelineEntry entry={latest} compact />
+          {() => latest ? <PersonTimelineEntry entry={latest} compact schema={schema} />
             : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
         </QueryState>
         <button className="admin-button admin-button-secondary justify-self-start"

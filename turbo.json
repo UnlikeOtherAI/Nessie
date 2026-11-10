@@ -8,6 +8,8 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
+    "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:local-cli-engines": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -943,6 +945,9 @@
     "test:crm-record-watch": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL"]
     },
+    "test:crm-recovery": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "test:crm-journal": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -968,6 +973,12 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:outreach": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:clients-channel-access": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],

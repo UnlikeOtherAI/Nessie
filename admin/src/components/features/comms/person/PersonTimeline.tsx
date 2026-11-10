@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CrmJournalEntry, CrmJournalInput, CrmObject } from '@nessie/schemas'
-import { useCrmAction } from '../../../../facades/comms-crm/records'
+import { crmRecordPath, useCrmAction } from '../../../../facades/comms-crm/records'
 import { crmJournalBase, useCrmJournal } from '../../../../facades/comms-crm/journal'
 import { useConsumedIntent } from '../../../../navigation/intent'
 import { formatDateTime } from '../../../../i18n/formatters'
@@ -14,7 +15,9 @@ const localNow = () => {
   const date = new Date()
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
-export const PersonTimelineEntry = ({ entry, compact = false }: { entry: CrmJournalEntry; compact?: boolean }) => {
+export const PersonTimelineEntry = ({ entry, compact = false, schema }: {
+  entry: CrmJournalEntry; compact?: boolean; schema?: CrmObject
+}) => {
   const { t, i18n } = useTranslation('commsCrm')
   const known = ['call', 'meeting', 'email', 'message', 'custom', 'note'].includes(entry.activityKind ?? '')
   return <article className="grid min-w-0 gap-2 border-b border-[color:var(--sep)] py-3">
@@ -25,6 +28,9 @@ export const PersonTimelineEntry = ({ entry, compact = false }: { entry: CrmJour
     <h3 className="break-words font-medium">{entry.title ?? t('personJournal.untitled')}</h3>
     {entry.body ? <p className={`whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)] ${compact ? 'line-clamp-3' : ''}`}>
       {entry.body}</p> : null}
+    {schema && entry.objectId ? <Link className="justify-self-start text-sm underline"
+      to={crmRecordPath({ ...schema, kind: 'objects', objectId: entry.objectId }, entry.id)}>
+      {t('recordLifecycle.openRecord')}</Link> : null}
     {entry.redacted ? <p className="text-xs text-[color:var(--tx3)]">{t('personJournal.someRestricted')}</p> : null}
   </article>
 }
@@ -93,7 +99,8 @@ export const PersonTimeline = ({ schema, recordId }: { schema: CrmObject; record
           {t('personJournal.logInteraction')}</button>
       </div>}
     <QueryState query={query} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
-      {() => items.length ? <div>{items.map(item => <PersonTimelineEntry key={item.id} entry={item} />)}</div>
+      {() => items.length ? <div>{items.map(item =>
+        <PersonTimelineEntry key={item.id} entry={item} schema={schema} />)}</div>
         : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
     </QueryState>
     {query.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"

@@ -176,9 +176,17 @@ then writes the reviewer's own message under the request card:
 
 `packages/runtime/src/builtin-clients-outbox-tools.ts`, run by
 `worker/src/run/pa-tools/clients-outbox-tool.ts`. All three are Clients tools:
-an agent on no SMS or email channel holds none of them, the Personal Assistant
-and global agents never do (`sharedAgentOnly`), and a customer's wake never
-does (`clientsReplyRunHolds`).
+the generic catalog requires connected Clients channel membership and the
+agent's tool policy. Preparing additionally requires an authorized SMS or email
+channel at invocation. The Personal Assistant and global agents never prepare
+(`sharedAgentOnly` and source admission), and a customer's wake holds none of
+these tools (`clientsReplyRunHolds`).
+
+The Tools switches alone do not grant channel access. Save the shared agent's
+**On request** role on a same-team connected channel first. Run setup projects
+Clients operations from that membership and the agent's tool policy; removing
+the membership withholds them again, and dispatch rechecks the current source
+authority. A read-only channel may hold prepared messages but cannot send them.
 
 - `clients_message_prepare` starts a request with `request` (a few words) or
   adds to one with `requestId`. It takes at most 25 messages a call and 1,000
@@ -262,3 +270,9 @@ seconds while an item is being sent. Every answer refreshes them all.
   because the deployment has no SMS provider. They schedule one, and the
   worker takes it at its time. They send one back, and the agent rewrites it.
   Finally they skip and restore one.
+
+The API `test:clients-channel-access` Turbo gate covers original-assurance
+email role saves, refusals before persistence, Outbox catalog membership and
+actual preparation with real PostgreSQL. The UOA HTTP service is a fixture.
+Use `test:e2e:outbox-real -- --prepare-only` for the local headless scripted-agent
+journey through the request card and review list without Send or Schedule.

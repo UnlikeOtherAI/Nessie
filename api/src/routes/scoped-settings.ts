@@ -30,6 +30,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
+import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 
 /**
  * Keys whose value is validated against something this generic route cannot
@@ -93,7 +94,10 @@ const memberTeamId = async (
   return team?.id ?? null
 }
 
-export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerScopedSettingsRoutes = (
+  app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = {},
+): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext, requireUserActor } = deps
 
   /**
@@ -165,7 +169,7 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
       actorContext,
       localRole: localRole?.role ?? null,
       organization: { externalOrgId: organization?.externalOrgId ?? null },
-    })
+    }, rosterDeps)
     if (access.status === 'allowed') return true
     if (access.status === 'unavailable') {
       sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',

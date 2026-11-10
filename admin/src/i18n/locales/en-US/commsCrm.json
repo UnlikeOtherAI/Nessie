@@ -444,7 +444,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "The current parent changed. Reload and review the replacement.",
       "CRM_PARENT_INVALID": "The current parent changed. Reload and review the replacement.",
       "CRM_REFERENCE_INVALID": "The change was not saved. Check your CRM permissions and try again.",
-      "CRM_RELATION_NOT_FOUND": "The record type is unavailable or its key already exists. Refresh the record types."
+      "CRM_RELATION_NOT_FOUND": "The record type is unavailable or its key already exists. Refresh the record types.",
+      "CRM_DELETE_RESTRICTED": "Linked records prevent deletion. Review the relationships before trying again.",
+      "CRM_RESTORE_CONFLICT": "The record or its links conflict with current CRM data. Resolve the conflict before restoring."
     },
     "addValue": "Add value",
     "remove": "Remove",
@@ -1247,5 +1249,30 @@
     "retrying": "Watch retrying",
     "startHelp": "Only changes saved after you start watching are included.",
     "noAgents": "No agents are available here. Choose Message me."
+  },
+  "recordLifecycle": {
+    "show": "Show records",
+    "active": "Active",
+    "deleted": "Deleted",
+    "empty": "No deleted records.",
+    "delete": "Delete",
+    "restore": "Restore",
+    "deleteTitle": "Delete {{name}}?",
+    "restoreTitle": "Restore {{name}}?",
+    "deleteHelp": "This removes the record from active views. It does not erase it. The CRM’s relationship rules may also delete linked records or remove links. Independent notes remain. You can find this record under Deleted and restore it if permitted.",
+    "restoreHelp": "This returns the record and recoverable links to active views. The CRM may refuse if another record now uses a unique value or a relationship conflicts.",
+    "deletedHelp": "This record is deleted. Restore it to edit it or use its other actions.",
+    "openRecord": "Open record",
+    "close": "Close",
+    "unknown": "The outcome is unknown. Check the record before taking another action. No delete or restore will be sent again.",
+    "pending": "A CRM decision is still pending. Reopen it to continue or check the record.",
+    "resume": "Review pending action",
+    "check": "Check record",
+    "stillUnknown": "The requested change is not visible yet. Its outcome is still unknown. You can check again; do not start another action.",
+    "readFailed": "The record could not be checked. Check your access or connection and try again.",
+    "storageFailed": "The recovery state could not be saved in this browser. Keep this window open and try again.",
+    "approvalBlocked": "This change needs a different eligible CRM administrator. Approval cannot be completed from this page, and its continuation was not retained. Ask an eligible administrator to review the record separately. Check record only reads its current state.",
+    "approvalPending": "The change is blocked by CRM approval. This page cannot resume that approval.",
+    "approvalUnchanged": "The record has not changed. This page still cannot resume the CRM approval."
   }
 }
