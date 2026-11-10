@@ -5,6 +5,7 @@
   "customer-channels": "канали-за-клиенти",
   "newsletters": "бюлетини",
   "outreach": "изходящи-съобщения",
+  "sales-agent": "агент-за-продажби",
   "employees": "служители",
   "browsers": "браузъри",
   "shared-documents": "споделени-документи",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "изпълнители",
   "executor-setup": "настройка-на-изпълнител",
+  "local-models": "локални-модели",
   "eu": "ес",
   "contact": "контакт",
   "terms": "условия",
   "privacy": "поверителност",
-  "development": "development"
+  "development": "development",
+  "local-ai": "собствен-ai"
 }

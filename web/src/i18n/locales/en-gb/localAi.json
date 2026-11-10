@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Every answer an agent gives is written by an AI model. In Nessie that is usually a model your organisation offers, paid for with team credits. But many teams already pay for Codex or Claude Code, and some run their own models on their own machines. Nessie Computer lets your agents use either.",
+    "The agent does not move. Its instructions, tools, permissions, memory and conversations stay in Nessie, and Nessie still decides what it may read and do. Only the writing of each answer happens on your side."
+  ],
+  "ways": {
+    "title": "Two ways, and they are not the same",
+    "items": [
+      "<strong>Your own AI plan.</strong> Codex or Claude Code, signed in on a computer of yours. Nessie Computer gives the program each request, and the program sends it to OpenAI or Anthropic under your plan. The model still runs in their cloud. What changes is who pays: your plan, with no fee from Nessie and no team credits.",
+      "<strong>A model you host.</strong> The weights run on hardware you control: Ollama, or any server that speaks the OpenAI chat API — llama.cpp, LM Studio, vLLM, or a server of your own such as Strata. It can run on the computer itself or on another machine on your office network. Requests go from Nessie Computer to that server and nowhere else."
+    ],
+    "after": "Either way, the request carries the context the agent needs for the job, so it reaches that computer. Pick a hosted model when the words must not reach an AI company; pick a plan when you want a frontier model you already pay for."
+  },
+  "how": {
+    "title": "How it works",
+    "text": "Nessie Computer runs on your machine and stays connected to Nessie. When the agent needs an answer, Nessie builds the request and passes it down that connection. Nessie Computer hands it to the program or the model server, and passes the answer back. Nothing on your network has to be opened to the internet.",
+    "items": [
+      "The model only writes. When it wants to use a tool, Nessie runs the tool with the agent's own permissions, exactly as with any other model.",
+      "There is no fallback. If the computer is off or the model is gone, the agent says why and waits; it never quietly switches to a cloud model.",
+      "One computer, one queue. Requests from everyone using that computer take turns."
+    ]
+  },
+  "setup": {
+    "title": "Set it up in five steps",
+    "steps": [
+      "An organisation owner or admin opens <strong>Admin</strong> › <strong>AI models</strong> and switches on <strong>AI on people’s own computers</strong>.",
+      "Install Nessie Computer on the machine and add it to your team.",
+      "Codex or Claude Code signed in there shows up by itself in its <strong>AI</strong> tab. For a model server, press <strong>Add a model server</strong>, give it a name and its address, and say whether it runs on this computer or on your local network.",
+      "Open your agent's <strong>Settings</strong> › <strong>Model</strong>, choose the model under <strong>Your computers</strong>, and save.",
+      "Ask the agent something short and check that its page names the computer it runs on."
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab with the Model server form: a name, the server's address, and where it runs.",
+      "caption": "Add a model server in Nessie Computer by its address. Any server that answers the OpenAI chat API works."
+    }
+  },
+  "control": {
+    "title": "Who decides",
+    "items": [
+      "The organisation decides whether people may use AI on their own computers at all, and can lock that for every team.",
+      "Only the computer's owner chooses its AI, and only for their own agents. Choosing and saving is the approval.",
+      "A team agent runs on someone's computer for their teammates only while they share that computer with the team. They can stop sharing at any time."
+    ],
+    "figure": {
+      "alt": "An agent's model field open, showing a model from a computer under Your computers.",
+      "caption": "Models from your computers have their own group in the agent's model list."
+    }
+  },
+  "see": {
+    "title": "Set it up",
+    "text": "The step-by-step guide, with the exact addresses that work and what every status means, is <guide>AI models on your own computers</guide>. Installing the app is in <setup>Set up Nessie Computer</setup>.",
+    "cta": "Request an invitation"
+  }
+}

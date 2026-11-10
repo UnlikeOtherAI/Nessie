@@ -22,6 +22,7 @@ const tags = linkTags({
   lists: '/docs/crm#lists',
   newsletters: '/docs/newsletters',
   outreach: '/docs/outreach',
+  salesAgent: '/docs/sales-agent',
 })
 
 type Keys<N extends 'docsChannels' | 'docsClients' | 'docsCrm' | 'docsNewsletters' | 'docsOutreach'> =

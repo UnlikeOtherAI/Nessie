@@ -5,6 +5,7 @@
   "customer-channels": "samskiptaleidir",
   "newsletters": "frettabref",
   "outreach": "utsending-skilabod",
+  "sales-agent": "soluumbodsmadur",
   "employees": "starfsfolk",
   "browsers": "vafrar",
   "shared-documents": "sameiginleg-skjol",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "fjarkeyrsluadilar",
   "executor-setup": "uppsetning-fjarkeyrsluadila",
+  "local-models": "stadbundin-likon",
   "eu": "eu",
   "contact": "hafa-samband",
   "terms": "skilmalar",
   "privacy": "personuvernd",
-  "development": "development"
+  "development": "development",
+  "local-ai": "eigin-gervigreind"
 }

@@ -6,11 +6,15 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { SceneCopy } from '../i18n/scene-copy'
+import { GuideFigure } from './guide-section'
 
 // The sales department: the argument that agents doing the legwork does not
 // only save a salary, it raises conversions, because the people you already
 // have spend their whole day on warm leads. Every claim here names the
 // mechanism behind it on the CRM page or an industry page.
+
+/** The Outbox, as the Clients guides show it: where every prepared message waits for a person. */
+const outbox = { height: 800, src: '/media/crm/outbox.webp', width: 1280 }
 
 export const SalesPage = () => {
   const copy = useCopy('sales')
@@ -38,6 +42,12 @@ export const SalesPage = () => {
       <ul>
         {copy.people.items.map((item) => <li key={item}>{item}</li>)}
       </ul>
+
+      <h2 id="first-research-agent">{copy.setup.title}</h2>
+      <p>{copy.setup.text}</p>
+      <ol>{copy.setup.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+      <GuideFigure copy={copy.setup.figure} picture={outbox} />
+      <p><Rich tags={linkTags({ guide: '/docs/sales-agent' })} text={copy.setup.guide} /></p>
 
       <h2 id="see">{copy.see.title}</h2>
       <p>

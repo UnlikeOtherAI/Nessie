@@ -5,6 +5,7 @@
   "customer-channels": "καναλια-πελατων",
   "newsletters": "ενημερωτικα-δελτια",
   "outreach": "προσεγγιση",
+  "sales-agent": "πρακτορας-πωλησεων",
   "employees": "υπαλληλοι",
   "browsers": "προγραμματα-περιηγησης",
   "shared-documents": "κοινα-εγγραφα",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "εκτελεστες",
   "executor-setup": "εγκατασταση-εκτελεστη",
+  "local-models": "τοπικα-μοντελα",
   "eu": "εε",
   "contact": "επικοινωνια",
   "terms": "οροι",
   "privacy": "απορρητο",
-  "development": "development"
+  "development": "development",
+  "local-ai": "δικη-σας-τν"
 }

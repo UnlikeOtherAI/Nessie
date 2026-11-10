@@ -54,6 +54,10 @@
           "label": "Ohjelmistokehitys",
           "summary": "CTO-agentti kirjoittaa tiketit ja toteuttaa ne omilla tietokoneillanne."
         },
+        "localAi": {
+          "label": "Omat tekoälymallit",
+          "summary": "Aja agentteja omalla tekoälytilauksellasi tai itse ylläpitämilläsi malleilla."
+        },
         "agents": {
           "label": "Tekoälyagentit",
           "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
@@ -113,6 +117,7 @@
       "browsers": "Selaimia käyttävät agentit",
       "sharedDocuments": "Jaetut dokumentit",
       "development": "Ohjelmistokehitys",
+      "localAi": "Omat tekoälymallit",
       "agents": "Tekoälyagentit",
       "projectManagement": "Projektinhallinta",
       "industries": "Toimialat"
