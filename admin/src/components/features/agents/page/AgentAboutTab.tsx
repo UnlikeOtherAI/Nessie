@@ -179,10 +179,7 @@ const InstructionsSection = ({
   })()
 
   return (
-    <Section
-      description={readOnly ? undefined : t('instructions.description')}
-      title={t('config.instructions')}
-    >
+    <Section title={t('config.instructions')}>
       {body}
     </Section>
   )
@@ -224,7 +221,7 @@ const ModelSection = ({
   // The Personal Assistant's telephone voice is an organisation owner or admin's to choose.
   const voiceReadOnly = readOnly && !(builtIn && agent.agentKind === 'personal_assistant' && isOrganizationAdmin)
   return (
-    <Section title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
+    <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
       {readOnly ? (
         <AgentModelFields agentId={agent.id} form={form} includeOptions={false} readOnly={readOnly} />
       ) : (
@@ -339,7 +336,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, documents, form, onSele
   const readOnly = builtIn || !canEdit
 
   return (
-    <PageBody className="agent-form-terse">
+    <PageBody>
       <AgentSaveLine form={form} />
       {builtIn ? <BuiltInAgentNote /> : null}
       <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectView={onSelectView} />
@@ -347,7 +344,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, documents, form, onSele
 
       {/* Its name and description head every tab; only somebody who may change them gets the fields. */}
       {readOnly ? null : (
-        <Section title={t('settings.nameAndRole')}>
+        <Section className="agent-form-terse" title={t('settings.nameAndRole')}>
           <AgentNameRoleFields form={form} readOnly={false} sideBySide />
         </Section>
       )}
