@@ -33,7 +33,7 @@ type Residencies = { organisation?: string; team?: string }
 /** The two stores a resolution reads, and the run row a pin is written to. */
 const fakePrisma = (input: { plan?: ModelTierPlan | null; residency?: Residencies; storedPin?: unknown }) => {
   const writes: unknown[] = []
-  let stored = input.storedPin ?? null
+  let stored: unknown = input.storedPin ?? null
   const prisma = {
     installationSetting: {
       findUnique: async () => (input.plan ? { value: input.plan } : null),
@@ -171,7 +171,7 @@ test('a built-in\'s private tier replaces its shared tier, and a private persona
     localInferenceBindingId: null, model: null, modelTier: null, provider: null, subscriptionId: null, ...fields,
   }) as ModelSubscriptionAgentGrant
   const builtIn = contextFor({ modelTier: 'medium', systemManaged: true })
-  await applyPrivateBuiltInModelChoice({ prisma: {} as PrismaClient }, builtIn, grant({ modelTier: 'low' }))
+  applyPrivateBuiltInModelChoice(builtIn, grant({ modelTier: 'low' }))
   assert.equal(builtIn.agent.modelTier, 'low')
   const { prisma } = fakePrisma({ plan: SAVED_PLAN })
   await admitRunOrganisationModel(prisma, builtIn, DEPLOYMENT)
@@ -179,7 +179,7 @@ test('a built-in\'s private tier replaces its shared tier, and a private persona
     ['deepseek-flash', 'none', 'low'])
 
   const personal = contextFor({ modelTier: 'medium', systemManaged: true })
-  await applyPrivateBuiltInModelChoice({ prisma: {} as PrismaClient }, personal,
+  applyPrivateBuiltInModelChoice(personal,
     grant({ provider: 'subscription/glm', model: 'glm-5', subscriptionId: 'subscription-1' }))
   assert.deepEqual([personal.agent.provider, personal.agent.model, personal.agent.modelSubscriptionId],
     ['subscription/glm', 'glm-5', 'subscription-1'])
@@ -201,9 +201,9 @@ test('a model profile outside the team\'s residency is skipped', async () => {
   const outside = fakePrisma({ residency: { team: 'eu' } })
   assert.equal(await profileRouteWithinResidency(outside.prisma,
     { agentId: 'agent-1', channelId: 'channel-1', organizationId: 'org-1', route }), undefined)
-  assert.equal(await profileRouteWithinResidency(outside.prisma,
+  const european = await profileRouteWithinResidency(outside.prisma,
     { agentId: 'agent-1', channelId: 'channel-1', organizationId: 'org-1', route: { ...route, provider: 'mistral' } })
-    ?.provider, 'mistral')
+  assert.equal(european?.provider, 'mistral')
 })
 
 test('an organisation-wide agent answers to the team the run acts in', () => {

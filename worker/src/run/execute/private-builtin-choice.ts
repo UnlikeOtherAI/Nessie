@@ -26,11 +26,10 @@ export const readRunModelGrant = async (
  * (`admitRunOrganisationModel`). Idempotent, because the local and
  * subscription lanes both resolve through it.
  */
-export const applyPrivateBuiltInModelChoice = async (
-  deps: Pick<ExecutionDependencies, 'prisma'>,
+export const applyPrivateBuiltInModelChoice = (
   context: RunContext,
   grant: ModelSubscriptionAgentGrant | null,
-): Promise<void> => {
+): void => {
   if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider) return
   if (grant.modelTier) {
     Object.assign(context.agent, {
@@ -51,7 +50,7 @@ export const overlayPrivateBuiltInModelChoice = async (
   context: RunContext,
 ): Promise<void> => {
   if (!context.agent.systemManaged) return
-  await applyPrivateBuiltInModelChoice(deps, context, await readRunModelGrant(deps, context))
+  applyPrivateBuiltInModelChoice(context, await readRunModelGrant(deps, context))
 }
 
 /** Whose computer this run's local lane may use, and whose private binding it is. */

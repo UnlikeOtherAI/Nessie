@@ -65,9 +65,8 @@ instead of the organization's Ledger credits. Rules that must not drift:
   would move a person's spend onto the organization with nobody agreeing to it.
 - **Organization budgets gate organization spend, so they do not gate this
   lane.** `applyBudgetGate` and its mid-run probe skip a pinned run: blocking
-  would refuse a run the organization is not paying for, and a `degrade`
-  verdict would rewrite it onto the organization's Ledger provider — moving the
-  very spend it was capping. The per-run backstop envelope still applies.
+  would refuse a run the organization is not paying for. No budget ever
+  substitutes a run's model. The per-run backstop envelope still applies.
 - **Exclusion from cost is structural**: `TokenLedgerEvent.billingSource` +
   `modelSubscriptionId` decide it, never the absence of a pricing profile.
   Attribution follows the subscription **owner**, not whoever posted, and the
