@@ -154,7 +154,8 @@ export const builtInFundingReset = async (harness) => {
   const picker = page.locator('#agent-model')
   await expectEventually(() => picker.inputValue(), 'Kimi for Coding (kimi-for-coding)', 'the obsolete private choice is displayed')
   await picker.click()
-  await page.getByRole('option').filter({ hasText: 'Medium' }).click()
+  // The picker's own rows: an own model also shows the Effort select, whose "Medium" is an option too.
+  await page.locator('[role="option"][id^="agent-model-option"]').filter({ hasText: 'Medium' }).click()
   const putWrites = () => page.evaluate(() => window.__agentSetupFixture.writes.filter((write) => write.method === 'PUT'))
   await expectEventually(async () => (await putWrites()).length, 1, 'the pick is the save')
   await harness.shoot(page, 'settings-built-in-reset-selected')
