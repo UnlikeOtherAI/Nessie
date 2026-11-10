@@ -7,6 +7,7 @@ import {
   type InternalEventName,
 } from '@nessie/schemas'
 
+import { boardIssueArrivedInstallHooks } from './board-issue-arrived-install.js'
 import { newsletterActivityInstallHooks } from './newsletter-follow-up-install.js'
 import { socialPageCommentInstallHooks } from './social-page-comment-install.js'
 import type { TriggerConfigRefusal } from './trigger-config-refusal.js'
@@ -34,6 +35,8 @@ export type InternalEventInstallHooks = {
     agent: { id: string; name: string }
     /** The trigger being edited or resumed; null for a create. */
     triggerId: string | null
+    targetChannelId?: string | null
+    config: Record<string, unknown>
   }) => Promise<TriggerConfigRefusal | null>
   /** `event_owned` events: the channel the threads open in, created if needed, the agent bound. */
   resolveTargetChannel?: (tx: Prisma.TransactionClient, input: {
@@ -56,6 +59,7 @@ export type InternalEventInstallHooks = {
  */
 export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentInstallHooks,
+  'board.issue_arrived': boardIssueArrivedInstallHooks,
   [NEWSLETTER_ACTIVITY_EVENT]: newsletterActivityInstallHooks,
 }
 

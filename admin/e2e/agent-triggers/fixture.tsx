@@ -87,7 +87,8 @@ const agents = [
 
 const room = (id: string, label: string, visibility: 'public' | 'protected') => ({
   defaultThreadId: `${id.slice(0, -2)}99`, id, label, name: label, organizationId: ORG, projectId: PROJECT,
-  projectName: 'Nessie', scope: 'project', teamId: ORG, teamName: 'Engineering', type: 'standard', visibility,
+  projectName: scenario.startsWith('issue-triage') ? 'Kelpie' : 'Nessie',
+  scope: 'project', teamId: ORG, teamName: 'Engineering', type: 'standard', visibility,
 })
 // The Personal Assistant (`pa`): one row for the organisation, left out of
 // `/api/agents` exactly as the server leaves it out, and read instead from the
@@ -261,6 +262,17 @@ const get = async (path: string) => {
   if (comments !== undefined) return comments
   if (scenario.startsWith('sentry') && sentryGet(url, EPIC) !== undefined) return sentryGet(url, EPIC)
   if (route === '/api/projects' && (params.get('private') === '1' || scenario.startsWith('sentry'))) return [{ id: PROJECT, name: 'Dev' }]
+  if (scenario.startsWith('issue-triage')) {
+    if (route === '/api/projects') return [{ id: PROJECT, name: 'Kelpie' }]
+    if (route === `/api/projects/${PROJECT}/sources`) return params.get('empty') === '1' ? [] : [{
+      id: '60000000-0000-4000-8000-000000000091', projectId: PROJECT, boardId: BOARD,
+      name: 'UnlikeOtherAI/kelpie', provider: 'github', writeMode: 'read_write', healthState: 'active',
+      container: { kind: 'repository', owner: 'UnlikeOtherAI', repo: 'kelpie' },
+    }]
+    if (route === `/api/projects/${PROJECT}/sources/60000000-0000-4000-8000-000000000091`) return {
+      id: '60000000-0000-4000-8000-000000000091', name: 'UnlikeOtherAI/kelpie', projectId: PROJECT,
+    }
+  }
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
@@ -420,6 +432,7 @@ const Scenario = () => {
   if (scenario === 'docs') return <DocsScenario state={fixture} />
   if (scenario === 'document-detail') return <DocumentDetailScenario agents={agents} channels={channels} />
   if (scenario === 'event-detail') return <InternalEventDetailScenario agents={agents} channels={channels} />
+  if (scenario === 'issue-triage-detail') return <InternalEventDetailScenario agents={agents} channels={channels} which="triage" />
   if (scenario === 'event-detail-limited') {
     return <InternalEventDetailScenario agents={agents} channels={channels} which="supplier" />
   }

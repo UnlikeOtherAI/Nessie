@@ -8,6 +8,7 @@ import {
   type InternalEventScopeKind,
 } from '@nessie/schemas'
 
+import { boardIssueArrivedFireHooks } from './board-issue-arrived-hooks.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
 import { ensureSubjectThread } from './internal-event-subject-thread.js'
 import { socialPageCommentFireHooks } from './social-page-comment-event.js'
@@ -186,6 +187,7 @@ export const DEFAULT_FIRE_HOOKS: Required<Omit<InternalEventFireHooks, 'onResult
  */
 export const INTERNAL_EVENT_FIRE_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventFireHooks>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentFireHooks,
+  'board.issue_arrived': boardIssueArrivedFireHooks,
 }
 
 /**

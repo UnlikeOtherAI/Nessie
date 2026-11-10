@@ -887,9 +887,7 @@
     "switchOn": "Zapnuto",
     "switchOff": "Vypnuto",
     "switchDescription": "Když je zapnuto, agent se učí opakovaně použitelné postupy a používá paměťovou službu. Vypnutím zastavíte obojí. Uložené vzpomínky zůstanou k přečtení a zapomenutí.",
-    "notConfigured": "Paměťová služba zatím na tomto Nessie není připojená.",
     "identityRequired": "Pro zobrazení vzpomínek se v tomto týmu přihlaste přes UnlikeOtherAI.",
-    "openSettings": "Otevřít nastavení paměti",
     "scope": "Čí vzpomínky",
     "personal": "Vaše",
     "shared": "Sdílené s týmem",
@@ -959,9 +957,9 @@
       "document": "Dokument"
     },
     "errors": {
-      "MEMORY_NOT_CONFIGURED": "Paměťová služba zatím na tomto Nessie není připojená.",
+      "MEMORY_NOT_CONFIGURED": "Tento Nessie nemá paměťovou službu.",
       "MEMORY_IDENTITY_REQUIRED": "Pro práci se vzpomínkami se v tomto týmu přihlaste přes UnlikeOtherAI.",
-      "MEMORY_DELEGATION_MISSING": "Paměťová služba zatím tomuto Nessie nebyla udělena. Vlastník organizace to ověří na stránce Paměť.",
+      "MEMORY_NOT_PAIRED": "Naučené vzpomínky teď nejsou dostupné. Vlastník organizace ověří připojení na stránce Paměť.",
       "MEMORY_REFUSED": "Paměťová služba požadavek odmítla.",
       "MEMORY_UNAVAILABLE": "Paměťová služba neodpověděla. Zkuste to za chvíli.",
       "MEMORY_NOT_FOUND": "Tato vzpomínka už neexistuje, nebo vznikla na místě, které nemůžete otevřít.",

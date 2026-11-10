@@ -465,6 +465,35 @@ for url in \
   verify_public_endpoint "$url"
 done
 
+# Memory is a capability nobody notices failing: an agent that cannot reach its
+# memory service still answers, it just learns and recalls nothing. So the
+# deploy asks, as Nessie itself and for no person, whether the two services are
+# paired (docs/standards/agent-memories.md → "The pairing check"). A broken
+# pairing is something a deploy can cause, and fails it. A memory service that
+# does not answer is not this deploy's doing and heals without one: it is
+# reported and the deploy stands.
+verify_memory_pairing() {
+  local check="packages/memory/dist/remember/pairing-check-cli.js"
+  if ! $COMPOSE exec -T nessie-worker test -f "$check"; then
+    echo "    this tree predates the memory pairing check; nothing to verify"
+    return 0
+  fi
+  local status=0
+  $COMPOSE exec -T nessie-worker node "$check" || status=$?
+  case "$status" in
+    0) return 0 ;;
+    2)
+      echo "::warning::The memory service did not answer the pairing check. Agents recall and learn nothing until it does; nothing in this deploy caused it."
+      return 0 ;;
+    *)
+      echo "    FAILED the memory service is not paired with this Nessie" >&2
+      return 1 ;;
+  esac
+}
+
+echo "==> Verifying the memory service pairing"
+verify_memory_pairing
+
 # Post-swap reclaim: the previous release's images are now unreferenced. Each
 # deploy pulls a fresh SHA-tagged image, so without this the disk grows by an
 # image per deploy on a box shared with ~40 other apps.
