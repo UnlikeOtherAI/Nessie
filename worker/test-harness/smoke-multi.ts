@@ -3,11 +3,8 @@
 // POST /api/threads/:id/messages on instance A → run.execute → the worker that
 // wins the claim → tool call → completion, read back on instance B.
 // Run: pnpm --filter @nessie/worker test:smoke:multi [--chaos] [--verbose]
-// Needs api/dist + worker/dist and a DEDICATED, freshly migrated Postgres at
-// DATABASE_URL: it bootstraps the owner over HTTP, which only works while no
-// user exists, so it cannot share a database the way smoke.ts can. It also needs
-// an S3-compatible bucket both instances share, because `filesystem` storage
-// gives each replica a private directory and `selfHosted` mode refuses it:
+// Needs api/dist + worker/dist, a dedicated freshly migrated DATABASE_URL and
+// one S3-compatible bucket shared by both replicas:
 //   docker compose -f infrastructure/compose/docker-compose.multi.yml up -d minio minio-setup
 // `--chaos` adds the Phase 0.4 kill steps (SIGTERM one worker mid-run, one API
 // mid-stream) and asserts the durability properties the horizontal-scaling plan
@@ -27,6 +24,7 @@ import {
 } from './smoke-multi-runtime.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
+import { multiSmokeToolDiagnostics } from './smoke-multi-diagnostics.js'
 import { runOutreachMultiSmoke } from './outreach-multi.js'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -448,7 +446,7 @@ const main = async (): Promise<void> => {
       toolCalls.length === 3 && toolCalls.filter((call) => call.toolName === 'channel_list').length === 1
       && toolCalls.filter((call) => call.toolName === 'tool_catalog').length === 2
       && toolCalls.every((call) => call.success === true),
-      `${toolCalls.length} tool call(s)`)
+      multiSmokeToolDiagnostics(toolCalls))
     // Five chat events: four scripted turns and one completion review. Posting the trigger message over
     // HTTP also books an embedding for memory capture, which smoke.ts never sees.
     const chatEvents = ledger.filter((event) => event.operationType === 'chat')
