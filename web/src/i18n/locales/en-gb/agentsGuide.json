@@ -168,7 +168,7 @@
       "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them."
     ],
     "note": "You only see memories learned in places you can open. Memories need the memory service, which an organisation owner connects.",
-    "figureAlt": "An agent’s Memories, opened from Advanced, with a memory open beside the list",
+    "figureAlt": "An agent’s Memories, opened from Advanced: the Keep memories for this agent switch, and the Yours and Shared with the team lists",
     "figureCaption": "Memories: read, correct or forget what the agent learned."
   },
   "specialists": {
