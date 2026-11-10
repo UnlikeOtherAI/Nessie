@@ -10213,35 +10213,6 @@ select.admin-input:disabled {
   font-weight: var(--font-weight-semibold);
 }
 
-/* --- Trying out a new agent --------------------------------------------- */
-/* The conversation is real, but the person is here to try the agent they just
-   made: a tinted strip with a dashed rule says so for as long as it shows. */
-.agent-preview-banner {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  border-bottom: 1px dashed var(--accent);
-  background: var(--accent-soft);
-  padding: 10px var(--page-gutter);
-  color: var(--tx);
-  font-size: 0.875rem;
-}
-
-.agent-preview-banner-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: var(--font-weight-semibold);
-}
-
-.agent-preview-banner-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
 /* Inside a settings group the tool sections are that frame's own rows, not
    frames of their own. */
 .settings-group-rows .tool-picker-group {
