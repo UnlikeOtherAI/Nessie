@@ -129,6 +129,43 @@ The public file-service contract lives in
 `packages/runtime/src/files/file-service-contract.ts`; `files/index.ts` remains
 the operation owner and preserves its public exports.
 
+## A conversation's files
+
+`GET /api/channels/:channelId/files?cursor=&limit=` lists the files attached to
+a conversation's messages, newest first by the time their message was sent, for
+the Files tab beside its messages (`ChannelFilesPanel`). It is a reader for a
+person's screen: it has no agent tool and no MCP mirror, and nothing is pushed
+to it. A file sent while the tab is open arrives with the next read.
+
+The route decides nothing about access. The room and its threads are admitted
+by the message route's own question, asked of the whole room
+(`listReadableChannelThreadIds`, built from the same candidates and live checks
+as `findThreadForUser` in `api/src/services/message-read-state.ts`). A direct
+conversation with an agent therefore lists the files of all its threads, and
+another team's room is missing. Every file is then put to
+`canAccessAttachment` before it is named, so the list never holds a file the
+download and thumbnail routes would refuse: a reply withheld from this reader
+in the feed has its files withheld here. Files of deleted messages, and of the
+`system` rows the feed never shows, are not listed.
+
+Each record is the ordinary attachment record with its `messageId` and
+`threadId` (`ChannelFileRecordSchema`). Pages are keyset pages over the
+message's `created_at` and the attachment's id, with an opaque forward cursor.
+There is no total and no backward cursor, because each file is judged for the
+reader; the admin retraces its steps with the cursor trail
+(`usePagedList`, `backward: 'trail'`). One request reads on past withheld
+files to fill its page, at most four times, so a page can be short while
+`hasMore` is true. The join is served by
+`messages_thread_id_created_at_id_keyset_idx` and the attachment's
+`message_id` index, so the read needed no migration. Its cost is one access
+decision per listed file, eight at a time.
+
+The tab draws an image file from the thumbnail the feed uses
+(`attachmentPreviewPath` in `admin/src/lib/uploads.ts`), fetched when its tile
+first comes into view, draws every other file as the glyph Documents gives its
+family, and opens a file in the shared viewer. Checks:
+[conversation files](../testing/conversation-files.md).
+
 ## Outbound email files
 
 Email senders share a bounded FileService byte reader (10 files, 25 MiB total).
