@@ -222,5 +222,10 @@
     "scheduleLoading": "Načítání naplánovaných aktualizací…",
     "scheduleError": "Naplánované aktualizace se nepodařilo načíst.",
     "schedules": "V této konverzaci můžete požádat o naplánování aktualizací přehledu, zobrazit jejich pokyny nebo zrušit své naplánované úkoly."
-  }
+  },
+  "total": "Celkem",
+  "other": "Ostatní",
+  "stat_trend": "Vývoj za období",
+  "change_up": "Nárůst o {{change}}",
+  "change_down": "Pokles o {{change}}"
 }

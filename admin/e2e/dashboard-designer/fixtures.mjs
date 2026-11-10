@@ -13,6 +13,7 @@ const timestamp = '2026-10-02T09:00:00.000Z'
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
 export const createDashboardFixture = ({
   tableState, tableLinks = false, workspaceChannel = false, personalAssistant = false, embedTable = false,
+  design, theme,
 } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
@@ -33,7 +34,25 @@ export const createDashboardFixture = ({
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
     surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
     createdAt: timestamp, updatedAt: timestamp, channelIds: [] })
-  const widgets = Array.from({ length: tableState ? 1 : 6 }, (_, index) => {
+  // A drawn design (visual-designs.mjs) supplies every widget, its data and its place.
+  const designed = design ? design.widgets.map((entry, index) => ({
+    entry, id: uuid(10 + index),
+    spec: WidgetDefinitionSchema.parse({ schemaVersion: 1, sourceId: ids.source, ...entry.spec }),
+  })) : null
+  const designedLayout = designed ? {
+    lg: designed.map(({ id, entry: { rect: [x, y, w, h] } }) => ({ widgetId: id, x, y, w, h })),
+    md: [...new Set(designed.map(({ entry }) => entry.rect[1]))].flatMap((top) => {
+      const row = designed.filter(({ entry }) => entry.rect[1] === top)
+      return row.map(({ id, entry: { rect: [, y, , h] } }, index) => {
+        const alone = row.length === 1 || (row.length % 2 === 1 && index === row.length - 1)
+        return { widgetId: id, x: alone ? 0 : (index % 2) * 4, y: y * 4 + Math.floor(index / 2), w: alone ? 8 : 4, h }
+      })
+    }),
+    sm: designed.map(({ id, entry: { rect: [x, y, , h] } }) => ({ widgetId: id, x: 0, y: y * 12 + x, w: 4, h })),
+  } : null
+  const widgets = designed ? designed.map(({ id, spec }) => ({ id, dashboardId: ids.dashboard, sourceId: ids.source,
+    kind: spec.kind, schemaVersion: 1, spec, lockedAt: null }))
+  : Array.from({ length: tableState ? 1 : 6 }, (_, index) => {
     const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
       presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
       binding: { value: 'value' } })
@@ -47,8 +66,10 @@ export const createDashboardFixture = ({
   const layout = Object.fromEntries(['lg', 'md', 'sm'].map((size) => [size, widgets.map((widget, i) => ({
     widgetId: widget.id, x: 0, y: i * 6, w: size === 'lg' ? 12 : size === 'md' ? 8 : 4, h: 6,
   }))]))
-  let dashboard = { id: ids.dashboard, title: 'Delivery overview', projectId: ids.project, description: null,
-    layout, presentation: DashboardPresentationSchema.parse({}), revision: 1, createdBy: ids.user,
+  let dashboard = { id: ids.dashboard, title: design?.title ?? 'Delivery overview', projectId: ids.project, description: null,
+    layout: designedLayout ?? layout, presentation: DashboardPresentationSchema.parse(design ? {
+      insights: (design.insights ?? []).map((insight, index) => ({ id: uuid(60 + index), ...insight })),
+    } : {}), revision: 1, createdBy: ids.user,
     createdByType: 'user', updatedAt: timestamp, widgets, viewerCanDelete: true }
   let denied = false
   let deleted = false
@@ -64,7 +85,17 @@ export const createDashboardFixture = ({
     for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
       data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
   }
-  const projection = (widget) => ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+  const designedProjection = (widget) => {
+    const { entry } = designed.find((row) => row.id === widget.id)
+    const state = entry.state ?? 'fresh'
+    const dataset = state === 'error' || state === 'loading' ? undefined : { schemaVersion: 1, fetchedAt: timestamp,
+      columns: entry.data.columns, rows: state === 'empty' ? [] : entry.data.rows }
+    return { widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project, schemaVersion: 1,
+      kind: widget.kind, state, definition: widget.spec, ...(state === 'loading' ? {} : { fetchedAt: timestamp }),
+      ...(state === 'error' ? { errorCode: 'SOURCE_UNREACHABLE' } : {}), ...(dataset ? { dataset } : {}) }
+  }
+  const projection = (widget) => designed ? designedProjection(widget) : ({
+      widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
       schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
       dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
         { key: 'name', label: 'Delivery', type: 'string', nullable: false },
@@ -167,6 +198,13 @@ export const createDashboardFixture = ({
       targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
     }])
     if (path === '/api/settings/scoped') return json({ settings: [] })
+    // A signed-in person's theme is their profile's, so a themed picture sets it there.
+    if (theme && path === '/api/auth/me') {
+      let profile
+      await fallback.respond({ request: () => request, fulfill: (response) => { profile = response.json } })
+      profile.data.user.preferences = { ...profile.data.user.preferences, theme }
+      return route.fulfill({ json: profile })
+    }
     return fallback.respond(route)
   }
   return {

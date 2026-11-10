@@ -2,7 +2,7 @@
   "manifest": {
     "blocks": [
       {
-        "kind": "anchor",
+        "kind": "instructions",
         "messages": [
           {
             "role": "system",
@@ -11,7 +11,7 @@
         ]
       },
       {
-        "kind": "conversation",
+        "kind": "request",
         "messages": [
           {
             "role": "user",

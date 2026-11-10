@@ -5,22 +5,30 @@
  * separate HTTP(S) destination; unbound or unsafe URLs remain plain text.
  */
 
+import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type {
+  DashboardCell,
   DashboardDataset,
   StatWidgetSchema,
   StatusWidgetSchema,
+  TableColumnBindingSchema,
   TableWidgetSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
-import { Pill, type PillTone } from '../../primitives/Pill'
+import { Pill } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
-import { DashboardMetricIcon } from './DashboardMetricIcon'
-import { formatCell, formatNumber, formatTemporal, tableLinkHref, toneTextClass } from './widget-format'
+import { Sparkline } from './WidgetSparkline'
+import { tableColumnLayout } from './widget-table-layout'
+import {
+  formatCell, formatNumber, formatTemporal, markColor, tableLinkHref, tonePill, toneTextClass,
+} from './widget-format'
 
 type StatWidget = z.infer<typeof StatWidgetSchema>
 type TableWidget = z.infer<typeof TableWidgetSchema>
 type StatusWidget = z.infer<typeof StatusWidgetSchema>
+type TableColumn = z.infer<typeof TableColumnBindingSchema>
 
 type IndexedDashboardRow = { values: DashboardDataset['rows'][number]; index: number }
 
@@ -54,44 +62,96 @@ export const StatWidgetView = ({
     : widget.binding.higherIsBetter
       ? delta >= 0
       : delta <= 0
+  const change = delta === null ? null : formatNumber(Math.abs(delta), { kind: 'percent', precision: 1 })
+
+  const sparkKey = widget.binding.spark
+  const trend = sparkKey
+    ? dataset.rows.flatMap((entry) => (typeof entry[sparkKey] === 'number' ? [entry[sparkKey] as number] : []))
+    : []
 
   return (
-    <div className="relative flex h-full flex-col justify-center">
-      {widget.options.icon ? (
+    <div className="dashboard-stat">
+      <div className="dashboard-stat-value-row">
         <span
-          aria-label={t('metric', { icon: widget.options.icon })}
-          className="absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]"
-          data-testid="stat-icon"
+          className={['dashboard-stat-value', toneTextClass[widget.presentation.tone]].join(' ')}
+          data-testid="stat-value"
         >
-          <DashboardMetricIcon className="h-3.5 w-3.5" icon={widget.options.icon} />
+          {value === null ? '—' : formatNumber(value, widget.format)}
         </span>
-      ) : null}
-      <div
-        className={[
-          'truncate text-3xl font-semibold tabular-nums',
-          toneTextClass[widget.presentation.tone],
-        ].join(' ')}
-        data-testid="stat-value"
-      >
-        {value === null ? '—' : formatNumber(value, widget.format)}
+        {delta !== null && change !== null ? (
+          <Pill
+            className="shrink-0 gap-1"
+            data-testid="stat-change"
+            radius="chip"
+            size="sm"
+            title={t(delta >= 0 ? 'change_up' : 'change_down', { change })}
+            tone={improving ? 'success' : 'danger'}
+            uppercase={false}
+          >
+            <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={delta >= 0 ? faArrowUp : faArrowDown} />
+            <span className="sr-only">{t(delta >= 0 ? 'change_up' : 'change_down', { change })}</span>
+            <span aria-hidden>{change}</span>
+          </Pill>
+        ) : null}
       </div>
-      {delta !== null ? (
-        <div
-          className={[
-            'mt-1 text-xs font-medium',
-            improving ? 'text-[color:var(--success-text)]' : 'text-[color:var(--danger-text)]',
-          ].join(' ')}
-        >
-          {delta >= 0 ? '▲' : '▼'} {formatNumber(Math.abs(delta), { kind: 'percent', precision: 1 })}
-        </div>
-      ) : null}
       {widget.presentation.detail ? (
-        <div className="mt-1 truncate text-xs text-[color:var(--tx3)]">
+        <div className="dashboard-stat-detail" title={widget.presentation.detail}>
           {widget.presentation.detail}
         </div>
       ) : null}
+      <Sparkline color={markColor(widget.presentation.tone)} label={t('stat_trend')} values={trend} />
     </div>
   )
+}
+
+const linkClass = 'inline-flex min-h-11 max-w-full items-center font-medium text-[color:var(--lnk)] '
+  + 'hover:underline focus-visible:underline sm:min-h-0'
+
+const TableCell = ({
+  column,
+  href,
+  max,
+  text,
+  value,
+}: {
+  column: TableColumn
+  href: string | null
+  /** The column's largest value, for a `bar` cell. */
+  max: number
+  text: string
+  value: DashboardCell
+}) => {
+  const content = href ? (
+    <a className={linkClass} href={href} rel="noopener noreferrer" target="_blank">
+      <span className="truncate">{text}</span>
+    </a>
+  ) : text
+  if (value === null) return content
+  if (column.display === 'badge') {
+    return (
+      <Pill
+        className="max-w-full truncate"
+        radius="chip"
+        size="sm"
+        tone={tonePill[column.tones?.[String(value)] ?? 'neutral']}
+        uppercase={false}
+      >
+        {content}
+      </Pill>
+    )
+  }
+  if (column.display === 'bar' && typeof value === 'number') {
+    const share = max > 0 ? Math.max(0, Math.min(value / max, 1)) : 0
+    return (
+      <span className="dashboard-cell-bar">
+        <span className="min-w-[5ch] text-right tabular-nums">{content}</span>
+        <span aria-hidden className="dashboard-cell-bar-track">
+          <span className="dashboard-cell-bar-fill" style={{ width: `${share * 100}%` }} />
+        </span>
+      </span>
+    )
+  }
+  return content
 }
 
 export const TableWidgetView = ({
@@ -124,34 +184,52 @@ export const TableWidgetView = ({
     })
   }
   const visible = rows.slice(0, binding.maxRows).map((values, index) => ({ values, index }))
+  // A bar is scaled to its column across every row, not just the visible ones,
+  // so scrolling or a narrower page never changes what a length means.
+  const columnMax = new Map(binding.columns.filter((column) => column.display === 'bar').map((column) => [
+    column.key,
+    rows.reduce((largest, row) => {
+      const cell = row[column.key]
+      return typeof cell === 'number' ? Math.max(largest, cell) : largest
+    }, 0),
+  ]))
+  const layout = tableColumnLayout(binding.columns.map((column) => ({
+    label: column.label,
+    texts: visible.map((row) => render(column.key, row.values[column.key] ?? null, column.format)),
+    ...(column.display ? { display: column.display } : {}),
+  })))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <DataTable<IndexedDashboardRow>
-        columns={binding.columns.map((column) => ({
+        columns={binding.columns.map((column, position) => ({
           key: column.key,
           header: column.label,
+          ...(layout.widths[position] ? { width: layout.widths[position] } : {}),
+          // Numbers line up on the right so their magnitudes compare at a glance;
+          // a bar cell carries its own alignment.
+          ...(columnTypes.get(column.key) === 'number' && !column.display ? { align: 'right' as const } : {}),
           render: (row) => {
             const value = row.values[column.key] ?? null
             const text = render(column.key, value, column.format)
             const href = column.linkTo && value !== null && text.trim()
               ? tableLinkHref(row.values[column.linkTo] ?? null) : null
-            return href ? (
-              <a className="inline-flex min-h-11 max-w-full items-center text-[color:var(--accent)] underline underline-offset-2 sm:min-h-0"
-                href={href} target="_blank" rel="noopener noreferrer"><span className="truncate">{text}</span></a>
-            ) : text
+            const max = columnMax.get(column.key) ?? 0
+            return <TableCell column={column} href={href} max={max} text={text} value={value} />
           },
           title: (row) => render(column.key, row.values[column.key] ?? null, column.format),
         }))}
         expandable
         label={widget.presentation.title ?? t('dashboardTable')}
+        layout="fixed"
+        minWidth={`${layout.floor}px`}
         presentation="embedded"
         rowKey={(row) => String(row.index)}
         rows={visible}
         viewportClassName="min-h-0 flex-1"
       />
       {rows.length > visible.length ? (
-        <div className="px-2 py-1.5 text-[11px] text-[color:var(--tx3)]">
+        <div className="px-2 pt-1.5 text-[11px] text-[color:var(--tx3)]">
           {t('moreRows', { count: rows.length - visible.length })}
         </div>
       ) : null}
@@ -159,11 +237,11 @@ export const TableWidgetView = ({
   )
 }
 
-const STATE_TONE: Record<'ok' | 'warning' | 'failing' | 'unknown', { labelKey: string; tone: PillTone }> = {
-  ok: { labelKey: 'status_ok', tone: 'success' },
-  warning: { labelKey: 'status_warning', tone: 'warning' },
-  failing: { labelKey: 'status_failing', tone: 'danger' },
-  unknown: { labelKey: 'status_unknown', tone: 'muted' },
+const STATE_TONE: Record<'ok' | 'warning' | 'failing' | 'unknown', { labelKey: string; dot: string }> = {
+  ok: { labelKey: 'status_ok', dot: 'var(--executing)' },
+  warning: { labelKey: 'status_warning', dot: 'var(--warning)' },
+  failing: { labelKey: 'status_failing', dot: 'var(--danger)' },
+  unknown: { labelKey: 'status_unknown', dot: 'var(--tx3)' },
 }
 
 export const StatusWidgetView = ({
@@ -185,14 +263,16 @@ export const StatusWidgetView = ({
   const since = widget.binding.since ? row?.[widget.binding.since] : null
 
   return (
-    <div className="flex h-full flex-col justify-center gap-1.5">
-      <span className="w-fit" data-testid="status-state">
-        <Pill radius="chip" tone={tone.tone} uppercase={false}>
+    <div className="flex h-full flex-col justify-center gap-0.5">
+      <span className="flex min-w-0 items-center gap-2.5" data-status={mapped} data-testid="status-state">
+        {/* The word carries the state; the dot only repeats it in colour. */}
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tone.dot }} />
+        <span className="truncate text-2xl font-semibold leading-8 tracking-tight text-[color:var(--tx)]">
           {t(tone.labelKey)}
-        </Pill>
+        </span>
       </span>
       {since ? (
-        <span className="text-xs text-[color:var(--tx3)]">
+        <span className="truncate pl-5 text-xs text-[color:var(--tx3)]">
           {t('since')} {typeof since === 'string' ? formatTemporal(since) : formatCell(since)}
         </span>
       ) : null}
