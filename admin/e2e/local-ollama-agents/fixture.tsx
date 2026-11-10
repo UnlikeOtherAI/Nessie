@@ -145,7 +145,7 @@ const client = {
     if (path === '/api/local-inference/hosts') return {
       hosts: hosts.map(host => ({ ...host, models: [...host.models] })), meta: { total: hosts.length },
     }
-    if (path.startsWith('/api/inference/model-tiers')) return { enabled: false, tiers: [], ladder: [] }
+    if (path.startsWith('/api/inference/tiers')) return { referenceCredits: null, residency: 'global', tiers: [] }
     if (path === '/api/executors') return []
     if (path.includes('/model-funding')) return { current: personalOption, sharedDefault: null,
       currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }

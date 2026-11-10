@@ -22,7 +22,7 @@ export const AgentModelChip = ({
 }: {
   agentId: string
   model: string | null | undefined
-  modelTier: AgentModelTier | null | undefined
+  modelTier?: AgentModelTier | null | undefined
   provider: string | null | undefined
   privateConversation?: boolean
   systemManaged?: boolean

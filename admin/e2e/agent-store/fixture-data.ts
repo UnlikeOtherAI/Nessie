@@ -9,6 +9,8 @@ import type {
   AgentStoreCategory,
   AgentStoreMineRow,
   AgentStorePublishableAgent,
+  ModelTierOffer,
+  ModelTierOffers,
 } from '@nessie/schemas'
 
 import type { AgentModelOption } from '../../src/lib/api-client'
@@ -158,7 +160,7 @@ export const refundDetail = (overrides: Partial<AgentListingDetail> = {}): Agent
   ].join(' '),
   installs: [],
   manage: null,
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tierLevel: 2 },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium', tierLevel: null },
   needs: {
     apps: [
       { appSlug: 'stripe', catalogueKey: 'stripe', name: 'Stripe', state: 'connected' },
@@ -193,7 +195,8 @@ export const REFUND_PLAN: AgentInstallPlan = {
   counts: REFUND_DESK.counts,
   grants: ['mailbox', 'send_mail'],
   model: { model: 'gpt-5-mini', provider: 'openai' },
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tierLevel: 2 },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium', tierLevel: null },
+  modelTier: 'medium',
   name: 'Refund Desk',
   teamName: TEAM_NAME,
   tools: [
@@ -214,13 +217,19 @@ export const MODEL_OPTIONS: AgentModelOption[] = [
   option('anthropic', 'Anthropic', 'claude-opus-5', 'Claude Opus 5'),
 ]
 
-export const MODEL_TIERS = {
-  enabled: true,
+const offer = (
+  tier: ModelTierOffer['tier'], provider: string, providerDisplayName: string, model: string, displayName: string,
+): ModelTierOffer => ({ displayName, effort: 'medium', estimate: null, model, provider, providerDisplayName, tier })
+
+/** `GET /api/inference/tiers`: the levels the selected team is offered. */
+export const MODEL_TIERS: ModelTierOffers = {
+  referenceCredits: null,
+  residency: 'global',
   tiers: [
-    { label: null, level: 1, model: 'gpt-5-nano', provider: 'openai' },
-    { label: null, level: 2, model: 'gpt-5-mini', provider: 'openai' },
-    { label: 'Deep work', level: 3, model: 'claude-sonnet-5', provider: 'anthropic' },
-    { label: null, level: 5, model: 'claude-opus-5', provider: 'anthropic' },
+    offer('low', 'openai', 'OpenAI', 'gpt-5-nano', 'GPT-5 nano'),
+    offer('medium', 'openai', 'OpenAI', 'gpt-5-mini', 'GPT-5 mini'),
+    offer('high', 'anthropic', 'Anthropic', 'claude-sonnet-5', 'Claude Sonnet 5'),
+    offer('max', 'anthropic', 'Anthropic', 'claude-opus-5', 'Claude Opus 5'),
   ],
 }
 
