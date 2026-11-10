@@ -174,7 +174,9 @@ try {
     await page.getByRole('button', { exact: true, name: 'Skip' }).click()
     await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}?view=skipped`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Review again' }).click()
-    await eventually(async () => assert.equal((await prisma.outboxItem.findUniqueOrThrow({ where: { id: items[2].id } }))
+    await eventually(async () => assert.equal((await prisma.outboxItem.findUniqueOrThrow({
+      where: { id: items[2].id },
+    }))
       .status, 'to_review'))
     step('skipped one and took it back into review')
 
