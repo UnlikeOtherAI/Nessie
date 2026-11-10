@@ -12,11 +12,13 @@ import { Link } from 'react-router-dom'
 export const CrmMutationFeedback = ({
   action,
   errorLabel,
+  dismissLabel,
   onConfirm,
   onDismiss,
   showSaved = true,
 }: {
   errorLabel?: string
+  dismissLabel?: string
   action: ReturnType<typeof useCrmAction>
   onConfirm?: () => void
   onDismiss?: () => void
@@ -68,7 +70,7 @@ export const CrmMutationFeedback = ({
               onClick={onDismiss ?? action.dismiss}
               type="button"
             >
-              {t('fields.cancel')}
+              {dismissLabel ?? t('fields.cancel')}
             </button>
             <button
               className="admin-button admin-button-primary"
