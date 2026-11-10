@@ -130,10 +130,13 @@ export const useSendMessageToThread = () => {
       creditBudgetIntent?: { limitCredits: string }
       explicitGoalIntent?: true
       /**
-       * The agent whose conversation this message opens. A conversation is
-       * listed only once something is said in it, so its lists are read again.
+       * Set when this message opens a conversation with an agent. A
+       * conversation is listed only once something is said in it, so the
+       * agent's lists are read again; and the record the start door returned,
+       * named by this message, is what the header reads on arrival — instead
+       * of the room's name until a read of its own lands.
        */
-      openingConversationWith?: string
+      opening?: { agentId: string; conversation?: AgentConversationRecord }
       threadId: string
     }) =>
       observeProductOperation('chat_send', () => apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
@@ -150,8 +153,15 @@ export const useSendMessageToThread = () => {
         queryKey: threadKeys.messages(input.threadId),
       })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      if (input.openingConversationWith) {
-        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.openingConversationWith) })
+      if (input.opening) {
+        const { agentId, conversation } = input.opening
+        if (conversation) {
+          queryClient.setQueryData<AgentConversationRecord>(
+            threadKeys.conversation(input.threadId),
+            applyConversationTitle(conversation, response.conversationTitle),
+          )
+        }
+        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(agentId) })
         void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
       }
     },
