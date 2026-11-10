@@ -86,7 +86,9 @@ for (const evidence of ['legacy_budget', 'invocation', 'pending_job', 'processin
         closedReason: 'owner_lease_expired', executorToken: randomUUID(), settledAt: old, reservedCalls: 1 } })
     } else {
       await f.prisma.queueJob.create({ data: { topic: 'run.execute', payload: { runId: f.run.id },
-        status: evidence === 'pending_job' ? 'pending' : 'processing' } })
+        status: evidence === 'pending_job' ? 'pending' : 'processing', enqueuedAt: old,
+        startedAt: evidence === 'processing_job' ? old : null,
+        lockedUntil: new Date(now.getTime() + 60 * 60_000) } })
     }
     await f.sweep()
     assert.ok(await f.prisma.localInferenceAttempt.findUnique({ where: { id: receipt.id } }))
