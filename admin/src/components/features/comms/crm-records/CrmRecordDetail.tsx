@@ -193,7 +193,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                   {() =>
                     detail ? (
                       <>
-                        <CrmRecordLifecycle key={`${identity}:${detail.schema.authorityId}:${detail.record.id}`}
+                        <CrmRecordLifecycle key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityBinding}:${detail.schema.objectId}:${detail.record.id}`}
                           schema={detail.schema} record={detail.record} open={lifecycleOpen}
                           onClose={() => setLifecycleOpen(false)} />
                         {detail.record.deletedAt ? <>

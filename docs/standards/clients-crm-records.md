@@ -558,7 +558,11 @@ not erased with their person. No new agent tool or grant is added.
 Native continuation tokens bind caller/subject, local scope, native object,
 record version, authority configuration (including external organisation/team),
 schema and expiry. Continuations reauthorize and reread the exact record before
-accepting. The browser tab retains only operation metadata and the sealed token;
+accepting. The record schema carries a value-free authority-configuration fingerprint,
+including the actual external organisation/team, in `authorityBinding`. Browser
+recovery keys include that fingerprint, native object, record UUID and reader;
+a changed source cannot reconcile a previous source’s unknown outcome.
+The browser tab retains only operation metadata and the sealed token;
 closing a pending card does not claim cancellation or success. A lost response
 freezes further mutations and offers a fresh include-deleted read of the same
 record. Only the observed requested state resolves it. An unchanged, failed or

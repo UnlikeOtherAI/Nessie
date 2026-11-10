@@ -64,6 +64,7 @@ export const CrmObjectSchema = z.object({
   authorityVersion: z.string(),
   schemaVersion: z.string(),
   authorityId: z.string(),
+  authorityBinding: z.string().optional(),
   objectId: z.string(),
   canConfigure: z.boolean(),
   fields: z.array(CrmFieldSchema),

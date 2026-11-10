@@ -12,7 +12,7 @@ export const createRecoveryFixture = () => {
   let mode = 'normal'
   let challenge = null
   const schema = (kind, objectId) => ({ kind, objectId, provider: 'deepcrm', teamId: base.ids.team,
-    authorityId: 'fixture-authority', objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
+    authorityId: 'fixture-authority', authorityBinding: 'fixture-native-team-binding', objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
     authorityVersion: '1', schemaVersion: '1', canConfigure: true,
     fields: objectId === 'obj-note' ? ['title', 'body'].map(key => ({ ...base.fields.contacts[0], key, label: key }))
       : base.fields.contacts })

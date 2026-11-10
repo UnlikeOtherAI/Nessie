@@ -88,7 +88,7 @@ export const createCrmRecordService = (deps: {
     const schema = await (await providerFor(actor, scope, authority)).schema()
     const styles = readProfileMapping(authority)?.optionStyles ?? []
     return {
-      ...schema, ...scope, authorityId: authority.id,
+      ...schema, ...scope, authorityId: authority.id, authorityBinding: crmCreateAuthorityHash(authority),
       authorityVersion: authority.updatedAt.toISOString(),
       canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
       fields: schema.fields.map((field) => ({ ...field, options: field.options.map((option) => {
