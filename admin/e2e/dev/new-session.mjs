@@ -33,9 +33,9 @@ const fillForm = async (page, {
   await headerAction(page, 'New session')
   const dialog = page.getByRole('dialog', { name: 'New Codex session' })
   await dialog.waitFor()
-  await dialog.getByLabel('Folder').selectOption(folder)
-  await dialog.getByLabel('Subfolder').fill(path)
-  await dialog.getByLabel('What should Codex do?').fill(prompt)
+  await dialog.locator('#dev-new-session-root').selectOption(folder)
+  await dialog.locator('#dev-new-session-path').fill(path)
+  await dialog.locator('#dev-new-session-prompt').fill(prompt)
   return dialog
 }
 
