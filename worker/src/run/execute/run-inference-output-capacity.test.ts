@@ -72,7 +72,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   } as unknown as RunContext
   const options = { subscription: null,
     thinkingRecorder: { appendReasoning: async () => {} } as unknown as ThinkingRecorder,
-    utilityModel: { model: 'cheaper-utility', provider: 'openai' } }
+    utilityModel: { effort: 'low', model: 'cheaper-utility', provider: 'openai' } }
   let listings = 0
   let requests = 0
   let failListing = false
