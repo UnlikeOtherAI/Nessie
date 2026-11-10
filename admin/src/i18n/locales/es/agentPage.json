@@ -94,7 +94,7 @@
     "newTitle": "Nueva página de agente",
     "tabTitle": "Pestaña {{tab}} de la página del agente",
     "helpTitle": "Ayuda con este agente",
-    "helpBody": "Usa las pestañas para cambiar sus instrucciones, acceso y configuración. Los cambios se guardan automáticamente. Si administras el agente, el Diseñador de agentes puede ayudarte con estos cambios."
+    "helpBody": "Las pestañas muestran las instrucciones, el acceso y la configuración del agente. Si tienes permiso para editarlo, los cambios se guardan automáticamente. El Diseñador de agentes puede ayudarte con estos cambios cuando esté disponible."
   },
   "builtIn": {
     "description": "Puedes elegir tu propia conexión de IA para tus conversaciones privadas; su configuración compartida solo cambia cuando se actualiza Nessie.",

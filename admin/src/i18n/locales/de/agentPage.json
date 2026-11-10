@@ -94,7 +94,7 @@
     "newTitle": "Neue Agentenseite",
     "tabTitle": "Registerkarte {{tab}} der Agentenseite",
     "helpTitle": "Hilfe zu diesem Agenten",
-    "helpBody": "Über die Registerkarten ändern Sie Anweisungen, Zugriff und Einstellungen. Änderungen werden automatisch gespeichert. Wenn Sie den Agenten verwalten, kann der Agenten-Designer Sie dabei unterstützen."
+    "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Der Agenten-Designer kann Sie dabei unterstützen, wenn er verfügbar ist."
   },
   "builtIn": {
     "description": "Für Ihre privaten Gespräche können Sie Ihre eigene KI-Verbindung wählen; seine gemeinsame Konfiguration ändert sich nur bei einem Nessie-Update.",

@@ -94,7 +94,7 @@
     "newTitle": "Nouvelle page d'agent",
     "tabTitle": "Onglet {{tab}} de la page agent",
     "helpTitle": "Aide pour cet agent",
-    "helpBody": "Utilisez les onglets pour modifier ses instructions, ses accès et ses paramètres. Les modifications sont enregistrées automatiquement. Si vous gérez cet agent, le Concepteur d’agents peut vous aider."
+    "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Le Concepteur d’agents peut vous aider lorsqu’il est disponible."
   },
   "builtIn": {
     "description": "Vous pouvez choisir votre propre connexion IA pour vos conversations privées ; sa configuration partagée ne change que lors des mises à jour de Nessie.",

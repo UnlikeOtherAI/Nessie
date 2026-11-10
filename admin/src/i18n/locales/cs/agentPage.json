@@ -94,7 +94,7 @@
     "newTitle": "Nová stránka agenta",
     "tabTitle": "{{tab}} na stránce agenta",
     "helpTitle": "Pomoc s tímto agentem",
-    "helpBody": "Na kartách můžete měnit pokyny, přístup a nastavení agenta. Změny se ukládají průběžně. Pokud agenta spravujete, může vám s úpravami pomoci Návrhář agentů."
+    "helpBody": "Na kartách najdete pokyny, přístup a nastavení agenta. Pokud smíte agenta upravovat, změny se ukládají automaticky. S úpravami vám může pomoci Návrhář agentů, pokud je dostupný."
   },
   "builtIn": {
     "description": "Pro své soukromé konverzace si můžete vybrat vlastní připojení k AI; jeho sdílená konfigurace se mění pouze při aktualizaci Nessie.",

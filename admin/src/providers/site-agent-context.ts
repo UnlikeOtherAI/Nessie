@@ -76,9 +76,8 @@ export const useSiteAgentPageAssistant = (path: string) => {
 }
 
 /** Resolve unavailable URL choices without exposing an empty panel. */
-export const siteAgentRailMode = (mode: SiteAgentMode, hasHelp: boolean, hasAssistant: boolean,
-  defaultToPage = false): SiteAgentMode =>
-  hasAssistant && (mode === 'page' || defaultToPage) ? 'page' : hasHelp && mode !== 'chat' ? 'help' : 'chat'
+export const siteAgentRailMode = (mode: SiteAgentMode, hasHelp: boolean, hasAssistant: boolean): SiteAgentMode =>
+  hasAssistant && mode === 'page' ? 'page' : hasHelp && mode !== 'chat' ? 'help' : 'chat'
 
 /** Only real page guidance enables the Help choice beside Chat. */
 export const useSiteAgentHelp = (path: string): boolean => {

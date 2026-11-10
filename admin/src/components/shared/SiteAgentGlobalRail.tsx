@@ -22,7 +22,7 @@ const ZERO = () => 0
  */
 export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const drawer = useSiteAgentDrawer()
-  const { pathname: path, search } = useLocation()
+  const path = useLocation().pathname
   const { t } = useTranslation('common')
   const wide = useViewport().atLeast.lg
   const coveringDocument = useSyncExternalStore(subscribeNativeChromeSuspended, nativeChromeSuspended, () => false)
@@ -68,8 +68,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const enabled = drawer?.enabled && drawer.globalRail
   // The same rule HelpRail uses to show its Chat panel: Chat is on screen when
   // the rail is open and either the page has no Help or Help's Chat tab is chosen.
-  const chatVisible = Boolean(enabled && open && siteAgentRailMode(drawer.mode, Boolean(help), Boolean(pageAssistant),
-    !new URLSearchParams(search).has('assistant')) === 'chat')
+  const chatVisible = Boolean(enabled && open && siteAgentRailMode(drawer.mode, Boolean(help), Boolean(pageAssistant)) === 'chat')
   const setChatVisible = drawer?.setChatVisible
   useEffect(() => { setChatVisible?.(chatVisible) }, [chatVisible, setChatVisible])
   const visible = wide ? open : open || overlay.mounted

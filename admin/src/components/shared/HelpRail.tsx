@@ -66,13 +66,13 @@ type HelpRailProps = {
 export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true, assistant }: HelpRailProps) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgentDrawer()
-  const { pathname: path, search } = useLocation()
+  const path = useLocation().pathname
   const store = agent?.railStore
   const { contribution, portal } = usePageAssistantContribution(id, path, assistant, !global ? store : undefined)
   const pageAssistant = global ? store?.pageAssistant(path) : contribution
   const [localMode, setLocalMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, assistant ? 'page' : 'help')
   const requestedMode = agent?.enabled ? agent.mode : localMode === 'chat' ? 'help' : localMode
-  const mode = siteAgentRailMode(requestedMode, hasHelp, Boolean(pageAssistant), !new URLSearchParams(search).has('assistant'))
+  const mode = siteAgentRailMode(requestedMode, hasHelp, Boolean(pageAssistant))
   const selectMode = agent?.enabled ? agent.setMode : setLocalMode
   const chat = Boolean(agent?.enabled && mode === 'chat')
   const page = mode === 'page'

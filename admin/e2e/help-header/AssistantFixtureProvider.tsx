@@ -8,7 +8,7 @@ import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobal
 export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) => {
   const path = useLocation().pathname
   const [store] = useState(createSiteAgentRailStore)
-  const [mode, rememberMode] = useState<SiteAgentMode>('help')
+  const [mode, rememberMode] = useState<SiteAgentMode>('page')
   const [chatOpen, setChatOpen] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)

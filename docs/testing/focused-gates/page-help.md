@@ -19,8 +19,9 @@ dialog must cover an open assistant, retain focus, and restore the rail after
 Start or Escape. `HELP_HEADER_PHASE=before` captures matching base evidence.
 
 `test:ui:page-assistants` through Turbo on `@nessie/admin`, with `DATABASE_URL`
-exported, runs the shared TabBar, chat and agent-design control checks locally.
-It excludes unrelated sign-in rendering and never runs in CI.
+exported, checks the specialist tab contract, portal provider/state retention
+and agent-design controls locally. General chat draft retention is exercised
+by the browser journeys. This focused gate never runs in CI.
 
 `node admin/e2e/help-header/specialists.mjs` checks the real agent-detail and
 newsletter-builder specialists at 1280 and 390 px, using the existing fixture
