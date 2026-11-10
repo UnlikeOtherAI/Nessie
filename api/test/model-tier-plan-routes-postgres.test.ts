@@ -68,7 +68,10 @@ const catalogue: CatalogueEntry[] = [
   { id: 'mistral-large-4-0', service: MISTRAL, ...priced(2, 6) },
   { id: 'gpt-5-mini', service: { id: 'openai', name: 'OpenAI' }, ...priced(0.25, 2) },
   { id: 'deepseek-flash', service: { id: 'deepseek', name: 'DeepSeek' } },
-].map((entry) => ({ ...entry, endpoints: ['chat/completions'], kind: 'service' }))
+// OpenAI's agent turns go to Responses (`ledgerAgentEndpoint`); every other service's to chat/completions.
+].map((entry) => ({
+  ...entry, endpoints: [entry.service.id === 'openai' ? 'responses' : 'chat/completions'], kind: 'service',
+}))
 
 const actorFor = (userId: string, role: string, tenant = { organizationId: orgId, projectId, teamId: designId }):
   AuthorizedActionContext => ({
