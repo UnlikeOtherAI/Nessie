@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).

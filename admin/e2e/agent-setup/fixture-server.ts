@@ -44,7 +44,6 @@ const state = {
     ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
   } : {}) },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
-    sharedDefault: null,
     // A built-in's shared row runs on a level; a person's private choice sits over it.
     sharedTier: builtin ? 'medium' as const : null,
     version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
