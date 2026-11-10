@@ -99,7 +99,7 @@ test('a pinned run reuses its pin even after the plan and the residency change',
   assert.equal(writes.length, 0)
 })
 
-test('a pinned run stays on its pin after its agent moved to a person's own model', async () => {
+test('a pinned run stays on its pin after its agent moved to a personal model', async () => {
   const pin: RunOrganisationModelPin = {
     version: 1, tierRequested: 'high', tierUsed: 'medium', residency: 'global', deploymentDefault: false,
     provider: 'openai', model: 'gpt-medium', effort: 'high',
