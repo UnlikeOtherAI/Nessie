@@ -5,8 +5,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { runAgenticLoop } from './agentic-loop.js'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
-import { createLocalProgramRun, inspectLocalProgram, isLocalProgramInspection, localProgramOperation,
+import { computerCatalogArguments, createLocalProgramRun, inspectLocalProgram, isLocalProgramInspection, localProgramOperation,
   localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import { executorCatalogOperations } from './tool-catalog-adapter.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { RunInterruption } from './execute/run-control.js'
 import { executorToolTimeouts } from './executor-command-timing.js'
@@ -31,10 +32,15 @@ const fixture = (tools: readonly ExecutorMcpTool[]): ExecutorToolset => ({
 })
 
 test('computer tool discovery with a blank optional server stays in the local catalogue', () => {
+  const catalog = new ToolCatalog(executorCatalogOperations([{ toolName: 'terminal_session_start',
+    description: 'Start a terminal on the computer.', inputSchema: schema }]))
   for (const server of [undefined, '', '  ']) {
-    const args = { action: 'search', capabilityId: 'local-computers', server, query: 'terminal' }
+    const args = { action: 'search', capabilityId: 'local-computers', server, groupId: '', query: 'terminal' }
     assert.equal(isLocalProgramInspection(args), false)
     assert.equal(localProgramTimingName('tool_catalog', args, new Map()), 'tool_catalog')
+    const found = catalog.execute(computerCatalogArguments(args))
+    assert.equal(found.success, true)
+    assert.equal(JSON.parse(found.output).operations[0]?.id, 'terminal_session_start')
   }
   assert.equal(isLocalProgramInspection({ action: 'search', capabilityId: 'local-computers', server: 'kelpie' }), true)
 })
