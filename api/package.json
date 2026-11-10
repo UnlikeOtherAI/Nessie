@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-intake.test.ts test/sentry-webhook-recovery.test.ts test/app-connection-recovery.test.ts test/trigger-membership-recovery.test.ts test/trigger-webhook-intake-enqueue.test.ts test/trigger-config-identity.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/comms-crm-records-providers.test.ts test/comms-crm-records-db.test.ts test/comms-crm-journal.test.ts test/crm-create-recovery-postgres.test.ts",
     "test:scoped-settings": "node --test --test-concurrency=1 --import tsx test/scoped-settings-assurance.test.ts test/scoped-settings-contract.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/mcp-document-formats.test.ts test/mcp-document-writes.test.ts test/mcp-tool-scopes.test.ts test/knowledge-file-store.test.ts test/auth-rate-limit-routes.test.ts test/knowledge-package-routes.test.ts test/knowledge-inference-origin.test.ts test/site-agent-model-contract.test.ts test/site-agent-model-tools.test.ts",

@@ -54,6 +54,10 @@
           "label": "Dezvoltare software",
           "summary": "Un agent CTO scrie tichetele și le realizează pe propriile calculatoare."
         },
+        "localAi": {
+          "label": "Modele AI proprii",
+          "summary": "Rulați agenții pe propriul abonament AI sau pe modele găzduite de dumneavoastră."
+        },
         "agents": {
           "label": "Agenți AI",
           "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
@@ -113,6 +117,7 @@
       "browsers": "Agenți cu browsere",
       "sharedDocuments": "Documente partajate",
       "development": "Dezvoltare software",
+      "localAi": "Modele AI proprii",
       "agents": "Agenți AI",
       "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"

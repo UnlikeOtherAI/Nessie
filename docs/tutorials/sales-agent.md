@@ -5,6 +5,14 @@ needed, and the tools that prepare customer messages for review in
 **Clients → Outbox**. These are separate permissions: access to a computer
 does not grant access to Docs or a customer channel.
 
+This file records one live setup and its evidence. The public, task-oriented
+guides are [Set up a sales research agent](https://nessie.works/docs/sales-agent)
+(`web/src/pages/sales-agent-guide.tsx`) and
+[AI models on your own computers](https://nessie.works/docs/local-models)
+(`web/src/pages/local-models-guide.tsx`). Model servers are added in Nessie
+Computer's **AI** tab; the CLI form below is the record of this setup, not the
+public instruction.
+
 ## Choose the team and agent
 
 1. Use the team switcher to select the team the agent works for.

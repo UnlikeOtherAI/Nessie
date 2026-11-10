@@ -5,6 +5,7 @@
   "customer-channels": "ग्राहक-चैनल",
   "newsletters": "न्यूज़लेटर",
   "outreach": "आउटरीच",
+  "sales-agent": "बिक्री-एजेंट",
   "employees": "कर्मचारी",
   "browsers": "ब्राउज़र",
   "shared-documents": "साझा-कागज़ात",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "एक्ज़ीक्यूटर",
   "executor-setup": "एक्ज़ीक्यूटर-सेटअप",
+  "local-models": "स्थानीय-मॉडल",
   "eu": "eu",
   "contact": "संपर्क",
   "terms": "शर्तें",
   "privacy": "गोपनीयता",
-  "development": "development"
+  "development": "development",
+  "local-ai": "अपना-ai"
 }

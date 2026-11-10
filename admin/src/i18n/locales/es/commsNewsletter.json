@@ -804,7 +804,11 @@
       "more_one": "{{count, number}} más. Sigue escribiendo para acotar.",
       "more_other": "{{count, number}} más. Sigue escribiendo para acotar."
     },
-    "paletteHelpNarrow": "Pulsa un bloque para añadirlo después del que tienes seleccionado."
+    "paletteHelpNarrow": "Pulsa un bloque para añadirlo después del que tienes seleccionado.",
+    "help": {
+      "title": "Editar este correo",
+      "body": "Añade bloques y selecciona uno para cambiar su texto o estilo. Los cambios se guardan automáticamente. El diseñador de boletines puede ayudarte a escribir y organizar el correo."
+    }
   },
   "templates": {
     "names": {

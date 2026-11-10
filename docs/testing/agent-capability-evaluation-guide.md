@@ -24,6 +24,15 @@ Repeat in another team/conversation. Confirm the original user message is
 unchanged in history. A product without host-context v1 support must report that
 it needs an update. See [agent voice](../standards/agent-voice.md).
 
+### How agents talk about finished work
+
+When requested, run the [agent communication evaluation](agent-communication-evaluation.md):
+twelve synthetic cases (greetings, status checks, finished actions, corrections,
+research, blocked and failed work, explanations, requests for exact references,
+Czech and Spanish, an unattended watch) or a replay of exported production runs.
+It prints each reply with structural counts and a judge model's grade. It is
+evidence for a person to read, not a gate, and it never runs in CI.
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a

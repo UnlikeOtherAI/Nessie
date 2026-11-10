@@ -112,6 +112,7 @@ const get = async (path: string): Promise<unknown> => {
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
     case '/api/inference/model-tiers/settings': return state.organisation
+    case '/api/settings/scoped': return { settings: [] }
     case '/api/tools': return tools
     case '/api/mcp/tools': return []
     case '/api/auth/me': return me()
@@ -129,6 +130,9 @@ const get = async (path: string): Promise<unknown> => {
     case `/api/agents/${AGENT_ID}/mailbox`: return null
     case `/api/agents/${AGENT_ID}/triggers`: return []
     case `/api/agents/${AGENT_ID}/availability`: return null
+    case `/api/agents/${AGENT_ID}/docs`:
+      if (params.get('instructions') === 'refused') throw new Error('The instructions could not be read.')
+      return { documents: [], coreDocuments: [] }
     case `/api/agents/${AGENT_ID}/store`: return null
     case '/api/users': return []
     case '/api/channels': return []
@@ -261,7 +265,7 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
       await pause(150)
     }
     await pause(300)
-    await call('1', 'set_name', { name: 'Delivery Helper' })
+    await call('1', 'set_name', { name: params.get('assistantFixture') === '1' ? 'Launch Scout' : 'Delivery Helper' })
     if (params.get('designer') === 'slow') {
       while (!aborted) await pause(200)
       return

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
+import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-behavior-prompt.js'
 import { buildModelPrompt } from './prompt.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { RunContext, StoredConversationMessage } from './types.js'
@@ -55,9 +56,10 @@ test('the PA gets a compact integration doorway instead of every setup guide', (
   const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
     hasIntegrationGuide: true,
   }))
-  assert.match(withGuide, /tool_catalog to inspect available capabilities/)
+  assert.match(withGuide, /tool_catalog to find and load the operations a task needs/)
+  assert.match(withGuide, /load it in one call/)
   assert.match(withGuide, /Explore relevant guides/)
-  assert.doesNotMatch(without, /tool_catalog to inspect/)
+  assert.doesNotMatch(without, /tool_catalog to find/)
   assert.doesNotMatch(withGuide, /Microsoft native mail currently imports/)
   assert.ok(withGuide.length - without.length < 800)
 })
@@ -362,14 +364,35 @@ test('a delegated assignment remains beside the exact AGENTS.md and personality.
 test('the shared main prompt guides proportionate completion without a token rule', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
   assert.match(system, /perform the authorized work with the available tools before ending/)
-  assert.match(system, /add detail when it helps the person act or when they ask for it/)
+  // Length is the reply section's guidance, present once; no rule in code caps it.
+  assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
   assert.doesNotMatch(system, /output-token cap/)
 })
 
 test('every agent receives the tool-confirmed readiness rule once', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  const rule = 'Report only what your tool calls confirmed. '
-    + 'Mark work ready or complete only when its required inputs, preparation and approvals are confirmed; '
+  const rule = 'Say something is done only when a tool result confirmed it. '
+    + 'Work is ready or complete only when its required inputs, preparation and approvals are confirmed; '
     + 'saving a plan alone does not finish the work.'
   assert.equal(system.split(rule).length - 1, 1)
+})
+
+test('the anchor opens with how to work and closes with how to reply, after every tool block', () => {
+  const context = makeContext('Aria')
+  const system = systemContent(buildModelPrompt([], context, 'hi', null, {
+    hasIntegrationGuide: true, hasCardTool: true, memory: { hasSave: true, hasSearch: true, hasRead: true },
+  }))
+  assert.ok(system.startsWith(['You are Aria.', ...AGENT_BEHAVIOR_INSTRUCTIONS].join('\n\n')),
+    'the behaviour list opens the anchor, straight after the name')
+  assert.ok(system.endsWith(`\n\n${AGENT_REPLY_INSTRUCTIONS}`), 'the reply instructions close it')
+  assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
+  for (const block of [/tool_catalog to find/, /memory_save/, /Never ask for, repeat, or put a secret in chat/]) {
+    const at = system.search(block)
+    assert.ok(at > 0 && at < system.indexOf(AGENT_REPLY_INSTRUCTIONS), `${block} comes before the reply instructions`)
+  }
+  assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_REPLY_INSTRUCTIONS))
+  assert.ok(AGENT_REPLY_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION),
+    'the identifier rule is part of how to reply')
+  assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
+  assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
 })

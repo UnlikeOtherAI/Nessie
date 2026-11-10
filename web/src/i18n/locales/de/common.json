@@ -54,6 +54,10 @@
           "label": "Softwareentwicklung",
           "summary": "Ein CTO-Agent schreibt die Tickets und setzt sie auf Ihren eigenen Computern um."
         },
+        "localAi": {
+          "label": "Eigene KI-Modelle",
+          "summary": "Agenten mit Ihrem eigenen KI-Abo oder mit selbst betriebenen Modellen ausführen."
+        },
         "agents": {
           "label": "KI-Agenten",
           "summary": "Einen Agenten in einer Unterhaltung beschreiben; die Kontrolle behalten, während er arbeitet."
@@ -113,6 +117,7 @@
       "browsers": "Agenten mit Browser",
       "sharedDocuments": "Geteilte Dokumente",
       "development": "Softwareentwicklung",
+      "localAi": "Eigene KI-Modelle",
       "agents": "KI-Agenten",
       "projectManagement": "Projektmanagement",
       "industries": "Branchen"

@@ -5,6 +5,7 @@
   "customer-channels": "saluran-klien",
   "newsletters": "newsletter-dan-formulir",
   "outreach": "penjangkauan",
+  "sales-agent": "agen-penjualan",
   "employees": "karyawan",
   "browsers": "browser",
   "shared-documents": "dokumen-bersama",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "eksekutor",
   "executor-setup": "pasang-eksekutor",
+  "local-models": "model-lokal",
   "eu": "eu",
   "contact": "kontak",
   "terms": "syarat",
   "privacy": "privasi",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ai-sendiri"
 }

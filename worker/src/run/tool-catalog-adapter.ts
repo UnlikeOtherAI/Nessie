@@ -5,6 +5,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
   capabilityPurposeBrief,
+  mainCatalogSchemaBudget,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -12,6 +13,7 @@ import {
 } from '@nessie/runtime'
 import type { McpToolset } from './mcp-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { contextWindowForModel } from './context-window.js'
 import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
@@ -161,6 +163,9 @@ export type RunCatalogInput = {
   capabilityIds?: ReadonlySet<string> | null
   /** An admitted procedure index requires a full read before use. Complete facts do not. */
   hasProcedureIndex?: boolean
+  /** The run's model and its known window bound the schema budget on a small window. */
+  model?: string | null
+  contextWindowTokens?: number | null
 }
 
 /** Every operation and guide a run's catalog holds, before any of it is projected. */
@@ -224,7 +229,9 @@ export const runCatalogMembers = (input: RunCatalogInput): {
 
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
-  const catalog = new ToolCatalog(operations, undefined, guides)
+  const budget = mainCatalogSchemaBudget(input.contextWindowTokens && input.contextWindowTokens > 0
+    ? input.contextWindowTokens : contextWindowForModel(input.model))
+  const catalog = new ToolCatalog(operations, budget.bytes, guides, budget.tokens)
   // The first ordinary model turn can choose a focused recall directly.
   // Membership, capability selection and schema limits still apply.
   if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })

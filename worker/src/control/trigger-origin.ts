@@ -5,7 +5,8 @@ import {
   extractTriggerLaunchOrigin,
   isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
-import type { AgentTriggerType, UoaSessionIdentity } from '@nessie/schemas'
+import { readSentryWebhookSettings,
+  type AgentTriggerType, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type TriggerExecutionOrigin = {
   organizationId: string
@@ -42,6 +43,7 @@ export type TriggerLaunchOriginReason =
   | 'agent_channel_access_lost'
   /** The stored launch origin is missing, malformed, or self-inconsistent. */
   | 'launch_origin_invalid'
+  | 'sentry_destination_unavailable'
 
 /**
  * The states an authorized person can repair by re-proving who they are. Every
@@ -61,7 +63,9 @@ export class TriggerLaunchOriginError extends Error {
   readonly detail: string
 
   constructor(reason: TriggerLaunchOriginReason, detail: string) {
-    const recovery = REAUTHORIZABLE_REASONS.has(reason)
+    const recovery = reason === 'sentry_destination_unavailable'
+      ? 'Repair the Sentry destination, then resume this trigger.'
+      : REAUTHORIZABLE_REASONS.has(reason)
       ? 'Sign in and reauthorize this schedule to resume it.'
       : reason === 'agent_channel_access_lost'
         ? 'Add the agent back to the channel, then resume this schedule.'
@@ -70,9 +74,8 @@ export class TriggerLaunchOriginError extends Error {
           : reason === 'member_inactive' || reason === 'team_unreachable'
             ? 'Restore the person\'s access, then resume this schedule.'
             : 'Repair the saved launch configuration before resuming this schedule.'
-    super(
-      `Scheduled task cannot run because ${detail}. ${recovery}`,
-    )
+    const subject = reason === 'sentry_destination_unavailable' ? 'Sentry webhook' : 'Scheduled task'
+    super(`${subject} cannot run because ${detail}. ${recovery}`)
     this.name = 'TriggerLaunchOriginError'
     this.reason = reason
     this.detail = detail
@@ -95,6 +98,7 @@ export const resolveTriggerExecutionOrigin = (input: {
   triggerType: AgentTriggerType
 }): TriggerExecutionOrigin => {
   const config = isJsonRecord(input.config) ? input.config : null
+  const sentry = input.triggerType === 'webhook' ? readSentryWebhookSettings(config) : null
   const hasCreatedByUserId =
     config !== null && Object.hasOwn(config, 'createdByUserId')
   const hasLaunchOrigin =
@@ -130,7 +134,8 @@ export const resolveTriggerExecutionOrigin = (input: {
 
     return {
       organizationId: launchOrigin.organizationId,
-      ...(launchOrigin.projectId ? { projectId: launchOrigin.projectId } : {}),
+      ...(sentry?.projectId || launchOrigin.projectId
+        ? { projectId: sentry?.projectId ?? launchOrigin.projectId } : {}),
       teamId: launchOrigin.teamId,
       // Replayed onto the run's actor context so the Ledger signer can verify
       // it against the product account link exactly as it verifies a live
@@ -141,6 +146,10 @@ export const resolveTriggerExecutionOrigin = (input: {
         : {}),
       userId: launchOrigin.userId,
     }
+  }
+
+  if (sentry) {
+    throw new TriggerLaunchOriginError('launch_origin_invalid', 'its original launch identity is missing')
   }
 
   const trustedAutonomousSchedule =

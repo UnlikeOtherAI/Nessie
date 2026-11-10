@@ -804,7 +804,11 @@
       "more_one": "{{count, number}} more. Keep typing to narrow it down.",
       "more_other": "{{count, number}} more. Keep typing to narrow them down."
     },
-    "paletteHelpNarrow": "Press a block to add it after the one you have selected."
+    "paletteHelpNarrow": "Press a block to add it after the one you have selected.",
+    "help": {
+      "title": "Edit this email",
+      "body": "Add blocks and select one to change its text or style. Changes save automatically. Newsletter designer can write and arrange the email with you."
+    }
   },
   "templates": {
     "names": {

@@ -782,7 +782,29 @@
     "noLocations": "Pas encore de site. Un site est un lieu d’une entreprise : une boutique, un bureau, un site. Ajoutez-le depuis la page de l’entreprise.",
     "noMatch": "Aucune fiche ne correspond.",
     "moreFieldsCount": "Autres champs ({{count}})",
-    "addLocation": "Ajouter un lieu"
+    "addLocation": "Ajouter un lieu",
+    "anyRecordType": "Tout type de fiche",
+    "unknownRecordType": "Type de fiche inconnu",
+    "relationshipPath": "{{from}} → {{label}} → {{to}}",
+    "relationshipHelp": "Choisissez les fiches à afficher ou à lier à {{name}}.",
+    "missingRelationshipType": "Nessie ne sait pas quel type de fiche cette relation lie. Vous ne pouvez donc pas ajouter de lien ici. Les liens existants restent affichés ci-dessous.",
+    "noMatchingRelationships": "Aucune fiche liée par cette relation pour le moment.",
+    "chooseRelatedRecord": "Choisir parmi {{object}}",
+    "linkPreview": "Ce lien sera créé : {{from}} → {{label}} → {{to}}",
+    "indistinguishableRelationships": "Votre CRM possède plusieurs relations nommées « {{relationship}} ». Elles conservent des liens distincts. Vérifiez les fiches liées ci-dessous avant d’en ajouter une. Si vous ne savez pas quelle relation utiliser, demandez à votre administrateur CRM.",
+    "relationshipCardinality": {
+      "one_to_one": "Une fiche source vers une fiche cible",
+      "one_to_many": "Une fiche source vers plusieurs fiches cibles",
+      "many_to_one": "Plusieurs fiches sources vers une fiche cible",
+      "many_to_many": "Plusieurs fiches sources vers plusieurs fiches cibles"
+    },
+    "indistinguishableRecordTypes": "Certains types de cette liste portent le même nom. Si vous ne savez pas lequel choisir, demandez à votre administrateur CRM.",
+    "changeRecord": "Changer",
+    "currentRecord": "{{name}} (cette fiche)",
+    "recordWithType": "{{name}} ({{object}})",
+    "chooseRelationshipRecordType": "Cette relation peut lier plusieurs types de fiche. Choisissez d’abord le type.",
+    "searchRecordType": "Rechercher dans {{object}}",
+    "unlinkHelp": "Dissocier supprime le lien. La fiche elle-même est conservée."
   },
   "fieldNames": {
     "domains": "Domaines du site web",

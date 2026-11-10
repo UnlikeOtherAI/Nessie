@@ -5,6 +5,7 @@
   "customer-channels": "klientu-kanalai",
   "newsletters": "naujienlaiskiai",
   "outreach": "siuntos",
+  "sales-agent": "pardavimu-agentas",
   "employees": "darbuotojai",
   "browsers": "narsykles",
   "shared-documents": "bendri-dokumentai",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "vykdytojai",
   "executor-setup": "vykdytoju-diegimas",
+  "local-models": "vietiniai-modeliai",
   "eu": "es",
   "contact": "kontaktai",
   "terms": "salygos",
   "privacy": "privatumas",
-  "development": "development"
+  "development": "development",
+  "local-ai": "nuosavas-di"
 }

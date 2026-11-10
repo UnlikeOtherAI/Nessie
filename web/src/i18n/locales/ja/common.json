@@ -54,6 +54,10 @@
           "label": "ソフトウェア開発",
           "summary": "CTO エージェントがチケットを書き、あなた自身のコンピューターで実装します。"
         },
+        "localAi": {
+          "label": "自分の AI モデル",
+          "summary": "自分の AI プランや自分でホストするモデルでエージェントを動かせます。"
+        },
         "agents": {
           "label": "AIエージェント",
           "summary": "会話でエージェントを説明し、作業中も主導権を握り続けます。"
@@ -113,6 +117,7 @@
       "browsers": "ブラウザを使うエージェント",
       "sharedDocuments": "共有ドキュメント",
       "development": "ソフトウェア開発",
+      "localAi": "自分の AI モデル",
       "agents": "AIエージェント",
       "projectManagement": "プロジェクト管理",
       "industries": "業種別"
