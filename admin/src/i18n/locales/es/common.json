@@ -417,5 +417,6 @@
     "runningElsewhere": "Este chat está en curso en otra ventana.",
     "cardLoading": "Cargando tarjeta…",
     "cardUnavailable": "Este elemento no está disponible."
-  }
+  },
+  "retiredAgent": "Agente retirado"
 }

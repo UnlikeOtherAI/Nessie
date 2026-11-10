@@ -190,7 +190,7 @@
     "aiModels": "Modelli di intelligenza artificiale",
     "connectedAccounts": "Account collegati",
     "deleteAgent": "Elimina agente",
-    "deleteBody": "{{name}} smetterà di funzionare: verrà rimosso da ogni canale in cui è stato inserito, le sue pianificazioni verranno eliminate e qualsiasi esecuzione che ha in volo verrà annullata. Il suo lavoro passato rimane nel registro.",
+    "deleteBody": "Verranno eliminate anche le sue cartelle di documenti.",
     "deleteFailed": "Impossibile eliminare questo agente.",
     "deleteThisAgent": "Elimina questo agente",
     "deleteTitle": "Eliminare {{name}}?",

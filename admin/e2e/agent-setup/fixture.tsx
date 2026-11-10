@@ -17,6 +17,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ModelLevelsPage } from '../../src/pages/admin/ModelLevelsPage'
+import { RetiredReferencesFixture } from './retired-references'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -104,6 +105,7 @@ const framed = (body: ReactNode) => {
 
 const entry = (() => {
   switch (scenario) {
+    case 'retired': return '/retired-references'
     case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
     case 'settings': return `/admin/agents/${AGENT_ID}?tab=settings`
     case 'installation': return '/admin/advanced/model-levels'
@@ -113,6 +115,7 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<RetiredReferencesFixture />), path: '/retired-references' },
   { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
     path: '/knowledge-base/agents/:agentId' },
   { element: framed(<div className="h-screen"><ChannelsPage /></div>), path: '/channels/:channelId' },

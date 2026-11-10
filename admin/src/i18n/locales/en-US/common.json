@@ -417,5 +417,6 @@
     "runningElsewhere": "This chat is running in another window.",
     "cardLoading": "Loading card…",
     "cardUnavailable": "This item is unavailable."
-  }
+  },
+  "retiredAgent": "Retired Agent"
 }

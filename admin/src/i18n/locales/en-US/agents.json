@@ -42,7 +42,7 @@
     "deleteAgent": "Delete agent",
     "deleteTitle": "Delete agent?",
     "deleteTitleNamed": "Delete {{name}}?",
-    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be canceled. Its past work will remain in the record.",
+    "deleteBody": "{{name}} will be removed from every channel, its triggers deleted and current runs canceled. Its document folders and files will be deleted. Past messages and references will identify it as “Retired Agent”.",
     "deleteFailed": "Unable to delete this agent.",
     "scope": {
       "ariaLabel": "Agent scopes",
@@ -84,7 +84,12 @@
     },
     "conversationFailed": "A conversation with this agent could not be opened.",
     "conversationFailedTitle": "No conversation opened",
-    "message": "Message"
+    "message": "Message",
+    "downloadZip": "Download ZIP",
+    "preparingZip": "Preparing ZIP…",
+    "zipStarted": "ZIP download started.",
+    "downloadFailed": "The ZIP could not be downloaded. Your agent and its documents have not been deleted.",
+    "downloadLimit": "The ZIP supports up to 500 items and 60 MiB of file content. Download the documents in smaller groups from Docs before deleting."
   },
   "detail": {
     "title": "Agent",

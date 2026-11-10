@@ -241,10 +241,11 @@ export const ChannelMessageFeed = ({
   const lookupAgentIdentity = useAgentIdentityLookup()
   const resolveAgentIdentity = useCallback(
     (agentId: string) => {
-      const agent = agentById.get(agentId) ?? lookupAgentIdentity(agentId) ?? null
+      const identity = lookupAgentIdentity(agentId)
+      const agent = identity?.retired ? identity : agentById.get(agentId) ?? identity ?? null
       return {
         agent,
-        name: isDedicatedAgentConversation ? assistantFallbackName : agent?.name ?? t('child.genericAgent'),
+        name: isDedicatedAgentConversation && !identity?.retired ? assistantFallbackName : agent?.name ?? t('child.genericAgent'),
       }
     },
     [agentById, assistantFallbackName, isDedicatedAgentConversation, lookupAgentIdentity, t],

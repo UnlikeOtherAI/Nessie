@@ -190,7 +190,7 @@
     "aiModels": "Modèles d'IA",
     "connectedAccounts": "Comptes connectés",
     "deleteAgent": "Supprimer l’agent",
-    "deleteBody": "{{name}} cessera de fonctionner : il est supprimé de tous les canaux dans lesquels il a été placé, ses horaires sont supprimés et toute exécution en cours est annulée. Son travail passé reste dans les archives.",
+    "deleteBody": "Ses dossiers de documents seront également supprimés.",
     "deleteFailed": "Impossible de supprimer cet agent.",
     "deleteThisAgent": "Supprimer cet agent",
     "deleteTitle": "Supprimer {{name}} ?",

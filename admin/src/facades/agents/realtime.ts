@@ -8,6 +8,7 @@ import { agentCardKeys } from '../agent-cards/keys'
 import { appConnectionRequestKeys } from '../app-connection-requests/keys'
 import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/realtime'
 import { invalidateApprovalRealtime } from '../approvals/realtime'
+import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
@@ -176,6 +177,9 @@ export const useAgentRealtime = (input: {
     // conversation. Re-read the entitled agent records before leaving that
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.retiredIdentities })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation })
       void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all,
         predicate: (query) => query.queryKey[1] === message.data.agentId && query.queryKey[2] !== 'detail',

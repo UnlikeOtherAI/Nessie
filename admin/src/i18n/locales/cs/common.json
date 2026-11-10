@@ -418,5 +418,6 @@
     "runningElsewhere": "Tento chat běží v jiném okně.",
     "cardLoading": "Načítání karty…",
     "cardUnavailable": "Tato položka není dostupná."
-  }
+  },
+  "retiredAgent": "Vyřazený agent"
 }

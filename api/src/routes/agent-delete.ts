@@ -1,4 +1,7 @@
 import type { FastifyInstance } from 'fastify'
+import { canReadSpace } from '@nessie/knowledge'
+import { resolveAgentDeletion } from '@nessie/team-admin'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { agentRealtimeScopes } from '@nessie/db'
 import { parseAgentId } from '@nessie/schemas'
 
@@ -21,12 +24,43 @@ import type { RouteDeps } from './types.js'
 export const registerAgentDeleteRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext, requireUserActor } = deps
 
+  app.get('/api/agents/:agentId/deletion-documents', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const { agentId } = request.params as { agentId: string }
+    const admission = await resolveAgentDeletion(prisma, actor, agentId)
+    if (admission.kind === 'not_found') return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+    if (admission.kind === 'refused') return sendApiError(reply, 403, admission.code, admission.message)
+    const { provider, buildViewer } = createKnowledgeAccess(deps)
+    const viewer = await buildViewer(actor)
+    const homes = await prisma.knowledgeSpace.findMany({
+      where: { organizationId: actor.tenant.organizationId, ownerAgentId: agentId, deletedAt: null },
+      select: { id: true, name: true }, orderBy: { id: 'asc' },
+    })
+    const spaces = []
+    for (const home of homes) {
+      const space = await provider.getSpace(actor.tenant.organizationId, home.id)
+      if (!space || !canReadSpace(space, viewer)) {
+        return sendApiError(reply, 403, 'AGENT_DOCUMENTS_UNREADABLE', 'Some agent documents cannot be downloaded.')
+      }
+      const pageCount = await prisma.knowledgePage.count({ where: {
+        organizationId: actor.tenant.organizationId, spaceId: home.id, deletedAt: null, status: { not: 'archived' },
+      } })
+      spaces.push({ ...home, pageCount })
+    }
+    return { data: spaces }
+  })
+
   app.delete('/api/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { agentId } = request.params as { agentId: string }
+    if ((request.query as { deleteDocuments?: string }).deleteDocuments !== 'true') {
+      return sendApiError(reply, 409, 'AGENT_DOCUMENT_DELETE_CONFIRMATION_REQUIRED',
+        'Reload Nessie before deleting this agent and its document folders.')
+    }
     const outcome = await deleteAgent(prisma, actorContext, agentId)
 
     if (outcome.kind === 'not_found') {

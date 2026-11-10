@@ -11,8 +11,10 @@ import {
 } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from '@nessie/db'
 
+import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
 import { updateAgentAvatar } from '@nessie/team-admin'
+import { createNativeKnowledgeProvider, ensureAgentDocsSpace } from '@nessie/knowledge'
 
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
@@ -142,10 +144,7 @@ const seed = async (prisma: PrismaClient) => {
       ownerAgentId: agentId,
       projectId,
       createdBy: stewardUserId,
-      // `knowledge_spaces_owner_agent_private_chk`: an agent-owned space must be
-      // `private`. Detaching the owner on delete is therefore the only move —
-      // the space stays valid with a null owner, while flipping its visibility
-      // instead would widen who can read the agent's documents.
+      // Agent-owned homes remain private through retirement and byte cleanup.
       visibility: 'private',
     },
   })
@@ -184,8 +183,21 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 
 dbTest('the delete revokes every live capability and keeps the row', async () => {
   await withDb(async (prisma) => {
+    const thread = await prisma.thread.create({ data: { channelId, agentId } })
+    const message = await prisma.message.create({ data: {
+      threadId: thread.id, agentId, role: 'assistant', content: 'Keep the historical conversation.',
+    } })
+    const otherHome = await prisma.knowledgeSpace.create({ data: {
+      organizationId: orgId, projectId, name: 'Other agent documents', ownerAgentId: teamOwnedAgentId,
+      visibility: 'private', createdBy: stewardUserId,
+    } })
     const outcome = await deleteAgent(prisma, actorFor(stewardUserId), agentId)
     assert.equal(outcome.kind, 'deleted')
+    const historical = await prisma.message.findUniqueOrThrow({ where: { id: message.id }, include: { agent: true } })
+    assert.equal(historical.content, message.content)
+    assert.equal(historical.agent?.name, 'Retired Agent')
+    assert.equal((await prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: otherHome.id } })).deletedAt, null)
+
 
     // The row survives — this is what makes the audit history readable.
     const row = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
@@ -195,12 +207,15 @@ dbTest('the delete revokes every live capability and keeps the row', async () =>
     assert.equal(await prisma.agentBinding.count({ where: { agentId } }), 0, 'bindings')
     assert.equal(await prisma.agentTrigger.count({ where: { agentId } }), 0, 'triggers')
 
-    // The auto-created documents space is DETACHED, not deleted: its pages are
-    // the project's work, and its foreign key is `onDelete: NoAction`.
     const space = await prisma.knowledgeSpace.findFirstOrThrow({
-      where: { organizationId: orgId },
+      where: { organizationId: orgId, ownerAgentId: agentId },
     })
-    assert.equal(space.ownerAgentId, null, 'the space is detached, not removed')
+    assert.ok(space.deletedAt, 'the document home is deleted with its agent')
+    assert.equal(await createNativeKnowledgeProvider(prisma).getSpace(orgId, space.id), null)
+    await assert.rejects(ensureAgentDocsSpace(prisma, {
+      agentId, organizationId: orgId, projectId, agentName: 'Cannot revive',
+    }), /unavailable/)
+
   })
 })
 
@@ -298,7 +313,7 @@ const withDeleteRoute = async (
     requireUserActor: () => true,
   } as never)
   try {
-    await run((id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}` }))
+    await run((id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}?deleteDocuments=true` }))
   } finally {
     await app.close()
   }
@@ -419,5 +434,59 @@ dbTest('a team move after avatar preflight prevents changing the portrait', asyn
     } finally {
       prisma.agent.update = original
     }
+  })
+})
+
+
+dbTest('retired identity lookup stays inside the team and excludes somebody else’s private agent', async () => {
+  await withDb(async prisma => {
+    await prisma.agent.updateMany({ where: { id: { in: [agentId, privateAgentId, teamOwnedAgentId] } },
+      data: { deletedAt: new Date(), name: 'Retired Agent' } })
+    await prisma.agent.update({ where: { id: teamOwnedAgentId }, data: { teamId: otherTeamId } })
+    const admission = createLocalHumanAuthorityFixture(prisma)
+    let actor = await admission.prepare(actorIn(adminUserId, teamId))
+    const app = Fastify()
+    registerAgentIndexRoutes(app, { prisma, requireActorContext: () => actor } as never)
+    try {
+      const identities = async () => {
+        const result = await app.inject({ url: '/api/agents/retired-identities' })
+        assert.equal(result.statusCode, 200, result.body)
+        return result.json().data.sort()
+      }
+      assert.deepEqual(await identities(), [agentId])
+      actor = await admission.prepare(actorIn(stewardUserId, teamId))
+      assert.deepEqual(await identities(), [agentId, privateAgentId].sort())
+      actor = await admission.prepare(actorIn(memberUserId, teamId))
+      assert.deepEqual(await identities(), [], 'unreachable retired agents are not a team directory')
+      const history = await prisma.thread.create({ data: { channelId } })
+      await prisma.message.create({ data: { threadId: history.id, agentId, role: 'assistant', content: 'History' } })
+      assert.deepEqual(await identities(), [agentId], 'a visible historical author has its retired identity')
+      actor = await admission.prepare(actorIn(adminUserId, otherTeamId))
+      assert.deepEqual(await identities(), [teamOwnedAgentId])
+    } finally { await app.close() }
+  })
+})
+
+
+dbTest('revocation after preflight rolls back retirement and leaves the document home intact', async () => {
+  await withDb(async prisma => {
+    const original = prisma.$transaction
+    const transaction = prisma.$transaction.bind(prisma)
+    prisma.$transaction = (async (...args: unknown[]) => {
+      await prisma.organizationMember.update({
+        where: { organizationId_userId: { organizationId: orgId, userId: stewardUserId } },
+        data: { deactivatedAt: new Date() },
+      })
+      return Reflect.apply(transaction, prisma, args)
+    }) as typeof prisma.$transaction
+    try {
+      const result = await deleteAgent(prisma, actorFor(stewardUserId), agentId)
+      assert.equal(result.kind, 'refused')
+      const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+      assert.equal(agent.deletedAt, null)
+      assert.notEqual(agent.name, 'Retired Agent')
+      assert.equal((await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: agentId } })).deletedAt, null)
+      assert.equal(await prisma.agentBinding.count({ where: { agentId } }), 1)
+    } finally { prisma.$transaction = original }
   })
 })

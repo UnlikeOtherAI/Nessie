@@ -57,7 +57,7 @@ export const AgentAvatar = ({
   // The directory wins on the picture, the caller wins on the label: a call
   // site naming an agent (a product assistant's display label, a PA presence's
   // display name) is stating what this surface should call it.
-  const identity: AgentIdentity | null = directoryEntry
+  const identity: AgentIdentity | null = directoryEntry?.retired ? directoryEntry : directoryEntry
     ? { ...directoryEntry, name: agent?.name ?? directoryEntry.name, role: agent?.role ?? directoryEntry.role }
     : agent ?? null
   const attachmentId = identity?.avatarAttachmentId ?? null

@@ -170,7 +170,7 @@
   },
   "delete": {
     "title": "Delete an agent",
-    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. It is removed from every channel, its schedules are deleted and any run in progress is cancelled. Its past work stays in the record."
+    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Settings</strong> → <strong>Delete this agent</strong>. The confirmation offers <strong>Download ZIP</strong> so you can keep its documents first. The ZIP includes uploaded files, document text, spreadsheets and folders, up to 500 items and 60 MiB of file content. A failed download leaves the agent and its documents in place. Choose <strong>Delete agent</strong> to remove the agent and its document folders, delete its triggers and cancel current runs. Past messages and references remain under <strong>Retired Agent</strong>."
   },
   "words": {
     "title": "What the words mean",

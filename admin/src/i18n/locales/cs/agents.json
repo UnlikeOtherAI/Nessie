@@ -42,7 +42,7 @@
     "deleteAgent": "Smazat agenta",
     "deleteTitle": "Smazat agenta?",
     "deleteTitleNamed": "Smazat agenta {{name}}?",
-    "deleteBody": "Agent {{name}} přestane fungovat: bude odebrán ze všech kanálů, ve kterých je umístěn, jeho spouštěče budou smazány a právě probíhající běhy budou zrušeny. Jeho dosavadní práce zůstane v záznamech.",
+    "deleteBody": "{{name}} bude odebrán ze všech kanálů, jeho spouštěče budou smazány a probíhající běhy zrušeny. Jeho složky s dokumenty a soubory budou smazány. U dřívějších zpráv a odkazů bude uvedeno „Vyřazený agent“.",
     "deleteFailed": "Agenta se nepodařilo smazat.",
     "scope": {
       "ariaLabel": "Rozsahy agentů",
@@ -84,7 +84,12 @@
     },
     "conversationFailed": "S tímto agentem se nepodařilo otevřít konverzaci.",
     "conversationFailedTitle": "Konverzace se neotevřela",
-    "message": "Napsat"
+    "message": "Napsat",
+    "downloadZip": "Stáhnout ZIP",
+    "preparingZip": "Připravuji ZIP…",
+    "zipStarted": "Stahování ZIP bylo zahájeno.",
+    "downloadFailed": "ZIP se nepodařilo stáhnout. Agent ani jeho dokumenty nebyli smazáni.",
+    "downloadLimit": "ZIP podporuje nejvýše 500 položek a 60 MiB obsahu souborů. Před smazáním stáhněte dokumenty po menších skupinách v Dokumentech."
   },
   "detail": {
     "title": "Agent",

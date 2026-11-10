@@ -209,14 +209,14 @@ const makeApp = (input: {
     $transaction: async <T>(action: (tx: unknown) => Promise<T>) => action(prisma),
     agent: {
       count: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? 1 : 0,
-      findFirst: async () => ({
+      findFirst: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? ({
         id: agentId,
         name: 'Researcher',
         projectId: input.agentProjectId === undefined ? projectId : input.agentProjectId,
         speakingStyle: input.systemManaged ? 'Measured and helpful.' : null,
         systemManaged: input.systemManaged ?? false,
         systemPrompt: input.systemManaged ? 'Help people find the right knowledge.' : null,
-      }),
+      }) : null,
       // Route accessibility and the live audience of an agent-owned space are
       // deliberately separate: an owner can reach an unbound agent's detail
       // surface without that agent's documents becoming readable.
