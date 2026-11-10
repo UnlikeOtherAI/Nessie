@@ -62,7 +62,14 @@ try {
       await model.waitFor()
       if (phase === 'after') await assertModelFieldDom(page)
       const selection = await model.inputValue()
-      const name = await page.locator('#agent-name').inputValue()
+      // Only somebody who may change the agent has a name field on About; for
+      // anybody else, and for a built-in agent, its name is the page's title.
+      const editable = !/readonly=1|builtin=1/u.test(scenario.query)
+      const agentName = () => editable
+        ? page.locator('#agent-name').inputValue()
+        : page.locator('h1').filter({ visible: true }).last().innerText()
+      const name = await agentName()
+      assert.ok(name.trim().length > 0, 'the agent is named on the page')
       await model.click()
       await page.getByRole('option', { name: 'Link a personal subscription…', exact: true })
         .scrollIntoViewIfNeeded()
@@ -87,7 +94,7 @@ try {
           if (!await more.evaluate(element => element.open)) await more.locator('summary').click()
         }
       }
-      assert.equal(await page.locator('#agent-name').inputValue(), name)
+      assert.equal(await agentName(), name)
       assert.equal(await page.getByRole('combobox').first().inputValue(), selection)
       await shot(page, 'returned-settings')
       assert.deepEqual(errors, [])
