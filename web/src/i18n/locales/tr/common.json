@@ -54,6 +54,10 @@
           "label": "Yazılım geliştirme",
           "summary": "Bir CTO ajanı biletleri yazar ve kendi bilgisayarlarınızda geliştirir."
         },
+        "localAi": {
+          "label": "Kendi yapay zekâ modelleriniz",
+          "summary": "Ajanları kendi yapay zekâ planınızla ya da kendi barındırdığınız modellerle çalıştırın."
+        },
         "agents": {
           "label": "Yapay zekâ ajanları",
           "summary": "Bir ajanı konuşarak tarif edin; o çalışırken kontrol sizde kalsın."
@@ -113,6 +117,7 @@
       "browsers": "Tarayıcılı ajanlar",
       "sharedDocuments": "Paylaşılan belgeler",
       "development": "Yazılım geliştirme",
+      "localAi": "Kendi yapay zekâ modelleriniz",
       "agents": "Yapay zekâ ajanları",
       "projectManagement": "Proje yönetimi",
       "industries": "Sektörler"

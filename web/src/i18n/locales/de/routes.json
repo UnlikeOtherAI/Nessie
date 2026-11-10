@@ -5,6 +5,7 @@
   "customer-channels": "kundenkanaele",
   "newsletters": "newsletter-und-formulare",
   "outreach": "outreach-und-postausgang",
+  "sales-agent": "vertriebsagent",
   "employees": "mitarbeitende",
   "browsers": "browser",
   "shared-documents": "geteilte-dokumente",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executors",
   "executor-setup": "executor-einrichten",
+  "local-models": "lokale-modelle",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "bedingungen",
   "privacy": "datenschutz",
-  "development": "development"
+  "development": "development",
+  "local-ai": "eigene-ki"
 }

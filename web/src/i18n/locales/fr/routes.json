@@ -5,6 +5,7 @@
   "customer-channels": "canaux-clients",
   "newsletters": "newsletters-formulaires",
   "outreach": "envois-groupes",
+  "sales-agent": "agent-commercial",
   "employees": "employes",
   "browsers": "navigateurs",
   "shared-documents": "documents-partages",
@@ -39,9 +40,11 @@
   "mcp": "mcp",
   "executors": "executeurs",
   "executor-setup": "installer-executeur",
+  "local-models": "modeles-locaux",
   "eu": "ue",
   "contact": "contact",
   "terms": "conditions",
   "privacy": "confidentialite",
-  "development": "development"
+  "development": "development",
+  "local-ai": "ia-personnelle"
 }

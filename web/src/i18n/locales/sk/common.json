@@ -54,6 +54,10 @@
           "label": "Vývoj softvéru",
           "summary": "Agent CTO napíše tikety a vyvinie ich na vašich vlastných počítačoch."
         },
+        "localAi": {
+          "label": "Vlastné modely AI",
+          "summary": "Spúšťajte agentov na vlastnom predplatnom AI alebo na modeloch, ktoré sami prevádzkujete."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Opíšte agenta v konverzácii; kým pracuje, riaďte vy."
@@ -113,6 +117,7 @@
       "browsers": "Agenti s prehliadačmi",
       "sharedDocuments": "Zdieľané dokumenty",
       "development": "Vývoj softvéru",
+      "localAi": "Vlastné modely AI",
       "agents": "AI agenti",
       "projectManagement": "Riadenie projektov",
       "industries": "Odvetvia"

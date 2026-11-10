@@ -54,6 +54,10 @@
           "label": "Tarkvaraarendus",
           "summary": "CTO-agent kirjutab piletid ja ehitab need teie enda arvutites."
         },
+        "localAi": {
+          "label": "Oma tehisintellekti mudelid",
+          "summary": "Käitage agente oma tehisintellekti paketiga või ise majutatud mudelitega."
+        },
         "agents": {
           "label": "AI-agendid",
           "summary": "Kirjeldage agent vestluses; jääge juhtima, kuni ta töötab."
@@ -113,6 +117,7 @@
       "browsers": "Brauseritega agendid",
       "sharedDocuments": "Jagatud dokumendid",
       "development": "Tarkvaraarendus",
+      "localAi": "Oma tehisintellekti mudelid",
       "agents": "AI-agendid",
       "projectManagement": "Projektijuhtimine",
       "industries": "Tegevusalad"

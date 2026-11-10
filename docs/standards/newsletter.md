@@ -579,8 +579,11 @@ with seven tools that edit the email open in the browser
 `email_move_block`, `email_remove_block`, `email_set_style` and
 `email_set_subject`. The person's Done saves what it made. It opens on its
 own only at the widest breakpoint (`2xl`), where four columns have room;
-narrower, a person opens it from the bar over the canvas, and while it is
-open the Blocks and Style panels give it their room and come back as the
+narrower, a person opens the shared title-bar Assistant action. Newsletter
+designer is the highlighted third choice beside Help and Assistant and is
+selected whenever the closed rail is reopened. Its conversation and Puck
+providers remain mounted through the shared page-assistant portal. While the
+rail is open the Blocks and Style panels give it their room and come back as the
 sheets the phone layout uses, so the email never shrinks to a thumbnail
 beside it (`BuilderLayout.tsx`).
 

@@ -54,6 +54,10 @@
           "label": "Programmatūras izstrāde",
           "summary": "CTO aģents uzraksta biļetes un izstrādā tās jūsu pašu datoros."
         },
+        "localAi": {
+          "label": "Savi MI modeļi",
+          "summary": "Darbiniet aģentus ar savu MI abonementu vai ar pašu mitinātiem modeļiem."
+        },
         "agents": {
           "label": "MI aģenti",
           "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
@@ -113,6 +117,7 @@
       "browsers": "Aģenti ar pārlūkprogrammu",
       "sharedDocuments": "Kopīgie dokumenti",
       "development": "Programmatūras izstrāde",
+      "localAi": "Savi MI modeļi",
       "agents": "MI aģenti",
       "projectManagement": "Projektu vadība",
       "industries": "Nozares"
