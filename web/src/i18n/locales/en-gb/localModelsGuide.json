@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer or the model server is not answering. Open Nessie Computer on that computer and check the server is running."
+        "meaning": "Nessie Computer or the model server is not answering. A brief connection failure recovers automatically when the computer and model server are reachable again; you do not need to reconnect or choose the model again. If it stays offline, open Nessie Computer on that computer and check the server is running."
       },
       {
         "term": "No models reported",
