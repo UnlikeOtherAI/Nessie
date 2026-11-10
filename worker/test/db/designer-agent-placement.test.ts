@@ -36,7 +36,8 @@ runDatabaseTest('agent_create and agent_bind_channel hand back links, not ids', 
   const homeId = privateAgent.bindings[0]?.channelId
   assert.ok(homeId, 'a private agent is created with its home')
   const lines = privateResult.outputPreview.split('\n')
-  assert.equal(lines[0], `Created agent [Night Owl](/admin/agents/${privateAgent.id}) (assistant) | model level: medium (organisation's models)`)
+  assert.equal(lines[0], `Created agent [Night Owl](/admin/agents/${privateAgent.id}) (assistant)`
+    + ' | model level: medium (organisation\'s models)')
   assert.equal(lines[1], `Lives in: its private home, [#Night Owl](/channels/${homeId}).`)
   // No model client on this run, so no picture — and the reason is data.
   assert.equal(lines[2], 'portrait: none (reason: "The model service is not configured.")')
