@@ -121,7 +121,7 @@
   "words": {
     "title": "What the words mean",
     "items": [
-      "<strong>Live</strong>, with a time: the numbers are current. The time is when they were last fetched, such as \"just now\" or \"5m ago\".",
+      "<strong>Live</strong>, with a time: the numbers are current. The time is when they were last fetched, such as \"just now\" or \"5m ago\". A narrow card shows only the coloured dot; point at it to read the words.",
       "<strong>Stale</strong>, with a time: the numbers are older than they should be, because the source has not refreshed for too long. They are still the last ones fetched, and the widget is dimmed.",
       "<strong>Snapshot</strong>, with a time: a copy of the numbers as they were at that moment. A snapshot does not update.",
       "<strong>No data returned</strong>: the last refresh worked and the service sent back no rows.",
@@ -147,11 +147,11 @@
   },
   "figures": {
     "dashboard": {
-      "alt": "A dashboard called Reliability. A note runs across the top. Below it are four number cards, each with a small trend line: error events, crashes, open issues and releases with errors. Under the cards, a column chart of crashes per day sits beside ranked bars of errors by project. At the bottom are two tables: the most common open issues, and new and regressed issues with a coloured status chip on each row.",
+      "alt": "A dashboard called Reliability. A note runs across the top. Below it are four number cards: error events and crashes, each with a small trend line under the number, then open issues and releases with errors. Under the cards, a column chart of crashes per day sits beside ranked bars of errors by project. At the bottom two tables begin: the most common open issues, with a bar beside each event count, and new and regressed issues with a coloured status chip on each row.",
       "caption": "A dashboard built by Dashboard Designer: a note, four number cards, a trend, a breakdown and two tables."
     },
     "phone": {
-      "alt": "The same Reliability dashboard on a phone, in one column: the note, then the number cards for error events, crashes, open issues and releases with errors, each with its trend line, with the crashes per day chart starting below them.",
+      "alt": "The same Reliability dashboard on a phone, in one column: the note, then the number cards for error events and crashes, each with its trend line, and for open issues and releases with errors.",
       "caption": "On a phone, the widgets stack in one column."
     }
   }
