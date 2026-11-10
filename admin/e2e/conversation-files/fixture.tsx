@@ -1,5 +1,5 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { ChannelFileRecord } from '@nessie/schemas'
+import { ChannelFileRecordSchema, type ChannelFileRecord } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -78,7 +78,7 @@ const NAMES: Array<[string, string]> = [
   ['README', 'application/octet-stream'],
 ]
 
-const file = (index: number, filename: string, mime: string): ChannelFileRecord => ({
+const file = (index: number, filename: string, mime: string): ChannelFileRecord => ChannelFileRecordSchema.parse({
   createdAt: new Date(Date.UTC(2026, 10, 9, 14, 0) - index * 3_600_000).toISOString(),
   filename, hasThumbnail: mime.startsWith('image/'), id: uuid(1000 + index),
   kind: mime.startsWith('image/') ? 'image' : 'file', messageId: uuid(5000 + index), mime,
