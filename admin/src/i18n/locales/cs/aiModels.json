@@ -222,7 +222,7 @@
     "tabsLabel": "Kde modely běží",
     "builtIn": "Toto jsou výchozí modely Nessie. Uloží se s vaší první změnou.",
     "emptyRunsOnDefault": "Není tu nastavena žádná úroveň. Agenti běží na výchozím modelu této Nessie, {{model}}.",
-    "emptyUnavailable": "Není tu nastavena žádná úroveň, takže organizace nemohou zvolit {{residency}}.",
+    "emptyUnavailable": "Není tu nastavena žádná úroveň, takže organizace nemohou zvolit {{residency}} a agenti organizací, které ji už mají, nemohou běžet.",
     "columns": {
       "tier": "Úroveň",
       "model": "Model",

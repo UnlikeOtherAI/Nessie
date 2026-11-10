@@ -174,24 +174,56 @@ serves it to any member, for the agent's own team or the session's.
 
 ## Run time
 
-- **Resolved once per run and pinned.** A resume or retry of the same run
-  reuses the pinned model and effort; the next run resolves again. A change
-  to the plan or to the residency therefore applies from each agent's next
-  run, which is what both screens say.
-- **`unavailable` starts no inference call.** The run fails closed with a
-  classified, persisted reason and one alert per transition
-  ([capability health](capability-health-alerts.md)). The remedy is an owner
-  or admin changing where models run, or the operator setting a model for the
-  place.
-- **Models a run picks for itself are tiers too.** A budget degrade runs on
-  the team's `low` tier; the utility model and the document research model
-  resolve a tier through the same function. Nothing reads an environment
-  variable or a local table to name an organisation-paid model.
-- **A model profile is used only inside the residency.** A profile whose
-  model's host the run's residency does not admit is skipped as a
-  non-runnable one is, and the run uses the agent's tier.
-- **The run's model snapshot** records the tier asked for, the tier used, the
-  residency, the pair, the effort and whether it was the deployment default.
+- **Resolved once per run and pinned.** `admitRunOrganisationModel`
+  (`worker/src/run/execute/organisation-model.ts`) runs at funding
+  admission, when the organisation pays, and writes
+  `runs.organisation_model_pin` (`RunOrganisationModelPinSchema`) with one
+  conditional update, so two executors racing on a run end on one model. A
+  retry, a resume and every continuation of the same work reuse the pin
+  (`inheritRunContextFields`); a new run resolves again. A change to the plan
+  or to the residency therefore applies from each agent's next run, which is
+  what both screens say.
+- **Whose residency.** The agent's team; for an organisation-wide agent such
+  as a built-in, the team the run acts in; else the organisation
+  (`organisationModelTeamId`).
+- **Whose effort.** An assigned tier runs at the tier's effort. The deployment
+  default runs at the agent's own.
+- **`unavailable` starts no inference call.** The run fails with a terminal
+  notice that names the remedy — an owner or admin changing where models run,
+  or the operator setting a model for the place — and carries
+  `metadata.organisationModelUnavailable: { code, residency, teamId }`
+  (`organisation-model-unavailable.ts`). There is no durable alert to owners
+  and admins yet: the state is reachable only by the operator emptying a
+  ladder organisations are on, and the plan screen says so where that is
+  done. A `UserAlertKind` for it is a follow-up
+  ([capability health](capability-health-alerts.md)).
+- **What a run picks for itself is a tier too.** The utility model
+  (compaction and checkpoint notes, tool auto-review, bounded document
+  analysis and research) and the worker's judges (contact names, CRM facts,
+  record watches, memory extraction) run on the team's `low` tier through
+  `resolveUtilityModel`; with no model for the residency they make no call.
+  A team's Clients translation runs on `comms_translation_policies.model_tier`
+  (`TRANSLATION_MODEL_UNAVAILABLE`, 409, when it resolves to nothing). No
+  environment variable or local table names an organisation-paid model.
+- **Budgets never replace the model.** They are advisory
+  ([run budgets](tech-and-run-budgets.md)); there is no degrade decision.
+- **A model profile is used only inside the residency.**
+  `profileRouteWithinResidency` skips a profile whose host the target team's
+  residency does not admit, at dispatch and at admission alike, and the run
+  answers on the agent's tier. A run on an approved profile route
+  (`Run.outcomeModelProvider`) is not resolved by tier, and a task worker
+  inherits its parent's admitted model exactly.
+- **SMS guest replies** answer on the agent's tier only when it resolves to
+  the deployment's own Ledger service, because that client reaches one
+  service; otherwise `PERSONAL_SMS_MODEL_UNAVAILABLE`.
+- **The run's model snapshot** records `organisationModel`: the tier asked
+  for, the tier used, the residency and whether the deployment default
+  answered.
+- **A person's own model has no organisation model gate.** The gate that
+  checked ChatGPT on a person's computer against the organisation's model
+  switches is gone with the switches;
+  `LocalInferenceEnablement` ("AI on people's own computers") is the
+  organisation's control over that lane.
 
 ## Migration
 
@@ -212,6 +244,8 @@ serves it to any member, for the agent's own team or the session's.
   with China is `global`, else one with the United States is `eu_us`, else
   `eu`);
 - the old simple-choices rows are deleted.
+
+`20261110120000_run_organisation_model_pin` adds the run's pin column.
 
 The organisation and team model switches (`inference_models.enabled`,
 `TeamInferenceModelAvailability`) are no longer read as availability.
