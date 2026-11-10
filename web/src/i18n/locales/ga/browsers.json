@@ -1,0 +1,55 @@
+{
+  "intro": "Níor tógadh formhór na mbogearraí a úsáideann do ghnólacht riamh do ghníomhairí. An córas áirithinte, tairseach orduithe an tsoláthraí, an córas stoic, tairseach tairiscintí na comhairle, tairseach réadmhaoine, Facebook agus Instagram do chuideachta: níl nascóir ag aon cheann acu, agus ní bheidh ag formhór acu go deo. Níl ceann de dhíth ar ghníomhairí Nessie. Úsáideann siad brabhsálaí, díreach cosúil le duine ar bith eile ar d’fhoireann.",
+  "bookingsDemo": {
+    "session": "Logáil isteach foirne",
+    "steps": [
+      "Osclaíodh an Satharn",
+      "Cuireadh seomra Pharaoh in áirithe, 14:00",
+      "Seoladh an deimhniú"
+    ],
+    "chip": "Curtha in áirithe · cuireadh scéala chuig teaghlach Tanaka"
+  },
+  "where": {
+    "title": "Fíorbhrabhsálaí, sa néal nó ar do ríomhaire",
+    "text": "Tá brabhsálaí sa néal ag gach foireann a roinneann a gníomhairí, agus coinníonn gach gníomhaire a chluaisíní féin ann. Nuair a bhíonn rud éigin de dhíth ar phost nach n-oibríonn ach ó d’oifig — córas ar do líonra féin, nó suíomh nach gcuireann muinín ach i do sheoladh — úsáideann an gníomhaire brabhsálaí ar cheann de do ríomhairí, tríd an aip Nessie atá suiteáilte air."
+  },
+  "signIn": {
+    "title": "Sínigh isteach uair amháin",
+    "items": [
+      "<strong>Síníonn duine isteach, ní an gníomhaire.</strong> Osclaíonn tú brabhsálaí na foirne ó do chomhrá féin, síníonn tú isteach sa chuntas mar is gnách, agus deimhníonn tú go roinnfear an síniú isteach leis an bhfoireann. As sin amach, oibríonn gníomhairí a bhfuil rochtain bhrabhsálaí acu sa chuntas sin.",
+      "<strong>Fanann pasfhocail le daoine.</strong> Nuair a iarrann leathanach pasfhocal nó cód, cuirtear isteach é trí chárta slán iontrála. Ní fheiceann an gníomhaire é agus ní thaispeántar i gcomhrá riamh é.",
+      "<strong>Fanann cúrsaí pearsanta pearsanta.</strong> Is síniú isteach pearsanta iad do chuntais féin — do ríomhphost pearsanta, do bhanc — agus ní úsáidtear iad ach i do chomhrá príobháideach féin le do ghníomhairí féin. Ní féidir le duine ar bith eile san fhoireann iad a rochtain.",
+      "<strong>Lascaire amháin do gach gníomhaire.</strong> Is lascaire ar chluaisín Rochtana an ghníomhaire í rochtain bhrabhsálaí. Ní osclaíonn gníomhaire gan an lascaire sin an brabhsálaí riamh."
+    ]
+  },
+  "control": {
+    "title": "Breathnaigh air, glac smacht, tabhair ar ais é",
+    "text": "Is féidir leat brabhsálaí aon ghníomhaire a fheiceáil agus é ag obair, smacht a ghlacadh ag am ar bith agus é a thabhairt ar ais dó. Sula dtéann sé chuig suíomh gréasáin nár iarradh air a úsáid, fiafraíonn sé díot. Sábháiltear scáileáin agus comhaid a íoslódálann sé i nDoiciméid, áit ar féidir leis an bhfoireann iad a fheiceáil. Bíonn an obair sa chainéal mar a bheadh aon obair eile: insíonn an gníomhaire duit cad a rinne sé, ceartaíonn duine é, agus foghlaimíonn sé an modh sin don chéad uair eile.",
+    "guide": "Mínítear gach cnaipe sa <guide>treoir bhrabhsálaí</guide>, le pictiúir."
+  },
+  "jobs": {
+    "title": "An úsáid a bhaineann foirne as",
+    "items": [
+      "<strong>Áirithintí.</strong> Áirithintí a ghlacadh, a athrú agus a chealú sa chóras áirithinte a n-íocann tú as cheana.",
+      "<strong>Stoc agus soláthraithe.</strong> An méid atá fágtha sa chóras stoic a léamh agus dréacht-ordú a ullmhú i dtairseach an tsoláthraí le deimhniú ag duine.",
+      "<strong>Na meáin shóisialta.</strong> Postáil ar Facebook, Instagram nó TikTok na cuideachta agus freagra a thabhairt ar thuairimí, agus tú sínithe isteach sa chuntas gnó.",
+      "<strong>Taighde.</strong> Iarr ar ghníomhaire gach comhairle sa tír a aimsiú; lódálann sé iad ar fad, mapálann sé tairseach tairiscintí gach ceann acu agus seiceálann sé de réir an sceidil a shocraíonn tú.",
+      "<strong>Rud ar bith a bhfuil logáil isteach de dhíth air agus nach bhfuil API aige.</strong> Tairseacha réadmhaoine, seirbhísí rialtais, suíomhanna cuntasaíochta, an seanphainéal riaracháin nach mian le duine ar bith baint leis."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Logáil isteach foirne",
+    "steps": [
+      "Osclaíodh ordú Dé Céadaoin",
+      "Cuireadh patties, sliogéisc agus glasraí leis",
+      "Sábháladh é le deimhniú ag Tom"
+    ],
+    "chip": "Dréachtaíodh an t-ordú · Tom le deimhniú"
+  },
+  "connectors": {
+    "title": "Nuair atá nascóir ar fáil",
+    "text": "Bíonn brabhsálaí níos moille ná nascóir, agus d’fhéadfadh suíomh gréasáin athrú faoina bhun. Nuair a chuireann córas nasc ceart ar fáil — Google Workspace, Xero, HubSpot nó aon aip san App Store — úsáideann gníomhairí é sin agus coinníonn siad an brabhsálaí do gach rud eile. I do bhogearraí féin, oibríonn <employees>fostaí digiteach</employees> ar an leathanach taobh leis an duine atá á úsáid.",
+    "see": "Féach air ag obair i <restaurant>mbialann</restaurant>, i <escapeRoom>seomra éalaithe</escapeRoom>, i <architects>stiúideo ailtireachta</architects> nó i <shop>siopa</shop>.",
+    "cta": "Iarr cuireadh"
+  }
+}
