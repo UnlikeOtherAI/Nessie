@@ -58,8 +58,9 @@ const failure = (
 ): ReauthorizeTriggerResult => ({ kind: 'error', code, message, status })
 
 export const reauthorizeAgentTrigger = async (
-  prisma: PrismaClient,
+  client: PrismaClient,
   input: {
+    transaction?: Prisma.TransactionClient
     actorContext: AuthorizedActionContext
     isOrganizationAdmin: boolean
     /**
@@ -72,6 +73,9 @@ export const reauthorizeAgentTrigger = async (
     triggerId: string
   },
 ): Promise<ReauthorizeTriggerResult> => {
+  const prisma = (input.transaction ?? client) as PrismaClient
+  const reauthorizeTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    input.transaction ? work(input.transaction) : client.$transaction(work)
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
     select: {
@@ -263,7 +267,7 @@ export const reauthorizeAgentTrigger = async (
   // Conditional on the state we read, so a pause landing between the read and
   // this write wins rather than being silently overwritten by a repair that
   // started earlier.
-  const claimed = await prisma.$transaction(async tx => {
+  const claimed = await reauthorizeTransaction(async tx => {
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         config: nextConfig as Prisma.InputJsonValue,

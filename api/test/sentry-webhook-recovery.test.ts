@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { extractTriggerLaunchOrigin } from '@nessie/runtime'
 import { updateAgentTrigger } from '@nessie/team-admin'
 import type { SentryWebhookEvent } from '@nessie/schemas'
@@ -120,5 +120,31 @@ runDatabaseTest('Sentry reauthorization preserves its team and replays the retai
   assert.ok((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: failed.id } })).nextRetryAt)
   await retryFailedTriggerDeliveries(prisma, (client, input) => reattemptTriggerDelivery(client, input, s.admission))
   assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: failed.id } })).status, 'delivered')
+  assert.equal(await prisma.task.count({ where: { projectId: s.project.id, typeId: s.bug.id } }), 1)
+})
+
+runDatabaseTest('Sentry repair and retained receipts commit or roll back with the caller transaction', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedSentry(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  await assert.rejects(dispatchWebhookTrigger(prisma,
+    { triggerId: s.trigger.id, dedupeKey: 'transaction', payload: event() },
+    async () => ({ status: 'denied', interactionRequired: true })), /original authorization/)
+  const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: {
+    triggerId: s.trigger.id, dedupeKey: 'webhook:transaction' } })
+  const repair = (transaction: Prisma.TransactionClient) => reauthorizeAgentTrigger(prisma,
+    { transaction, triggerId: s.trigger.id, isOrganizationAdmin: true, actorContext: s.actorContext })
+  await assert.rejects(prisma.$transaction(async tx => {
+    assert.equal((await repair(tx)).kind, 'ok')
+    assert.equal((await tx.agentTrigger.findUniqueOrThrow({ where: { id: s.trigger.id } })).status, 'active')
+    assert.ok((await tx.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })).nextRetryAt)
+    throw new Error('Roll back the fixture repair')
+  }), /Roll back the fixture repair/)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.trigger.id } })).status,
+    'needs_reauthorization')
+  assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })).nextRetryAt, null)
+  assert.equal((await prisma.$transaction(repair)).kind, 'ok')
+  await retryFailedTriggerDeliveries(prisma, (client, input) => reattemptTriggerDelivery(client, input, s.admission))
+  assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })).status, 'delivered')
   assert.equal(await prisma.task.count({ where: { projectId: s.project.id, typeId: s.bug.id } }), 1)
 })
