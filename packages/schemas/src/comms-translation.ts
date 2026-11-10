@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { AgentModelTierSchema, ModelTierOfferSchema } from './model-tier-plan.js'
+
 /** A normalised BCP 47 language tag, such as `en`, `en-GB` or `vi`. */
 export const ClientLanguageTagSchema = z.string()
   .trim()
@@ -49,43 +51,32 @@ export type UpdateCommsContactLanguagePolicy = z.infer<
   typeof UpdateCommsContactLanguagePolicySchema
 >
 
-export const CommsTranslationModelOptionSchema = z.object({
-  provider: z.string().min(1),
-  model: z.string().min(1),
-  providerDisplayName: z.string().min(1),
-  displayName: z.string().min(1),
-}).strict()
-export type CommsTranslationModelOption = z.infer<typeof CommsTranslationModelOptionSchema>
-
+/**
+ * A team's translation policy. Translations run on a tier of the
+ * organisation's models (`modelTier`), resolved under the team's residency
+ * like an agent's; `availableTiers` are the tiers this team is offered, empty
+ * for a reader who cannot manage the team.
+ */
 export const CommsTranslationSettingsSchema = z.object({
   teamId: z.string().uuid(),
   enabled: z.boolean(),
-  provider: z.string().min(1).nullable(),
-  model: z.string().min(1).nullable(),
+  modelTier: AgentModelTierSchema.nullable(),
   revision: z.number().int().positive(),
   canManage: z.boolean(),
-  availableModels: z.array(CommsTranslationModelOptionSchema),
+  availableTiers: z.array(ModelTierOfferSchema),
 }).strict()
 export type CommsTranslationSettings = z.infer<typeof CommsTranslationSettingsSchema>
 
 export const UpdateCommsTranslationSettingsSchema = z.object({
   enabled: z.boolean(),
-  provider: z.string().trim().min(1).nullable(),
-  model: z.string().trim().min(1).nullable(),
+  modelTier: AgentModelTierSchema.nullable(),
   expectedRevision: z.number().int().positive(),
 }).strict().superRefine((value, context) => {
-  if (value.enabled && (!value.provider || !value.model)) {
+  if (value.enabled && !value.modelTier) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ['model'],
-      message: 'An enabled translation policy requires a provider and model',
-    })
-  }
-  if ((value.provider === null) !== (value.model === null)) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['model'],
-      message: 'Provider and model must be selected together',
+      path: ['modelTier'],
+      message: 'An enabled translation policy requires a level',
     })
   }
 })

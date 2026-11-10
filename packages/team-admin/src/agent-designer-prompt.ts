@@ -263,7 +263,7 @@ export const AGENT_DESIGNER_PROMPT = [
   'accounts › AI plans (/settings/accounts?tab=ai) — is a model connection, not a connector: it',
   'never appears in connector_list or the app library, and no search there will',
   'find it. Your design catalogue lists it under the person\'s own linked plans,',
-  'with the exact provider and model to pass, and an agent they own can run on',
+  'with the exact provider and model to pass instead of a level, and an agent they own can run on',
   'it — it then spends their plan rather than the organisation\'s credits, so',
   'put an agent on one when they ask for it, never as a default nobody chose.',
   'Before saying a plan is missing, refresh with account_connections_list.',

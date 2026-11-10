@@ -15,7 +15,7 @@ test('personal selection validates its binding without deployment discovery or p
   const input = { agentId: 'agent', localInferenceBindingId: 'binding', organizationId: 'org',
     actingUserId: 'owner', ownerUserId: 'owner', teamId: 'team', provider: 'executor/chatgpt',
     model: 'chatgpt:gpt-6.1-sol', config: { apiKey: 'test-only', baseUrl: 'https://ledger.example/v1' } }
-  assert.deepEqual(await assertAgentModelSelection(prisma, input), { modelSubscriptionId: null })
+  assert.deepEqual(await assertAgentModelSelection(prisma, input), { modelSubscriptionId: null, modelTier: null })
   for (const override of [{ localInferenceBindingId: undefined }, { ownerUserId: 'foreign' },
     { model: 'changed' }, { modelSubscriptionId: 'subscription' }]) {
     await assert.rejects(assertAgentModelSelection(prisma, { ...input, ...override }))

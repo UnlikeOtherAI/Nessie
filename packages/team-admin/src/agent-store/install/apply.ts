@@ -17,6 +17,7 @@ import { z } from 'zod'
 
 import { createAgentRecord } from '../../agent-create.js'
 import { assertAgentModelSelection } from '../../agent-model-selection.js'
+import { assertExactlyOneModelChoice } from '../../agent-model-write.js'
 import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
 import { normalizeNextRunAt } from '../../trigger-core.js'
 import { createAgentTrigger } from '../../trigger-create.js'
@@ -251,11 +252,13 @@ export const installAgentListing = async (
   if (schedules.length > 0 && capture.kind !== 'captured') throw installRefused('schedules_need_a_signed_in_session')
   const apps = await deps.resolveAppNeeds(actor, version.config.apps)
   const toolPolicy = await buildInstalledToolPolicy(prisma, place, version.config, apps, body)
+  assertExactlyOneModelChoice(body)
   const selection = await assertAgentModelSelection(prisma, {
     ...await deps.modelCatalogue(actor),
     actingUserId: actor.actor.actorId,
     model: body.model,
     modelSubscriptionId: body.modelSubscriptionId,
+    modelTier: body.modelTier,
     organizationId: place.organizationId,
     ownerUserId: actor.actor.actorId,
     provider: body.provider,
@@ -282,6 +285,7 @@ export const installAgentListing = async (
     effort: version.config.effort,
     contextStrategy: version.config.contextStrategy,
     model: body.model,
+    ...(selection.modelTier ? { modelTier: selection.modelTier } : {}),
     modelSubscriptionId: selection.modelSubscriptionId,
     name: body.name,
     organizationId: place.organizationId,
