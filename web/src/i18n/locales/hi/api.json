@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "API क्या है",
+    "oneApi": "Nessie के पास एक ही HTTP API है। एडमिन वेब ऐप, macOS और iOS क्लाइंट, और Nessie Computer, सब उसके सामान्य क्लाइंट हैं, और वे जो कुछ कर सकते हैं वह किसी और तरीके से पहुँच में नहीं है। यह एक Fastify सर्वर पर चलने वाला JSON API है, GraphQL नहीं है, और इसका कोई अलग “सार्वजनिक” उपसमुच्चय नहीं है: आपकी अपनी स्क्रिप्ट्स जो सतह कॉल करती हैं, वही उत्पाद भी कॉल करता है।",
+    "versioning": "पाथ में कोई version सेगमेंट नहीं है। हर रूट <code>/api</code> के अंतर्गत है, सिवाय इनबाउंड MCP endpoint <code>POST /mcp</code> के और कुछ <code>/.well-known/</code> डिस्कवरी दस्तावेज़ों के। संगति इस तरह बनी रहती है कि सिर्फ़ फ़ील्ड जोड़े जाते हैं, इसलिए जो क्लाइंट अपरिचित चीज़ों को अनदेखा करता है, वह काम करता रहता है।"
+  },
+  "baseUrl": {
+    "heading": "बेस URL",
+    "origin": "Nessie Cloud API को https://api.nessie.works पर चलाता है। प्लेटफ़ॉर्म को खुद होस्ट करना एंटरप्राइज़ ग्राहकों के लिए है; उसका बेस URL वह origin है जिस पर उनकी डिप्लॉयमेंट API चलाती है — ऑपरेटर इसे <code>NESSIE_API_PUBLIC_URL</code> में सेट करता है, और API को जब अपना कोई पूरा URL बनाना होता है, तो वही मान इस्तेमाल होता है। जिस इंस्टेंस को हम चलाते हैं, उस पर वह <code>https://api.nessie.works</code> है; <code>pnpm dev</code> से शुरू किया गया डेवलपमेंट इंस्टेंस <code>http://localhost:5454</code> पर जवाब देता है।",
+    "cors": "एडमिन वेब ऐप API से अलग origin पर है, इसलिए ब्राउज़र क्लाइंट CORS allowlist (<code>NESSIE_CORS_ORIGINS</code>) के अधीन हैं। किसी स्क्रिप्ट या सर्वर से आने वाले अनुरोधों के पास जाँचने के लिए कोई origin नहीं होता, और वे इससे प्रभावित नहीं होते।"
+  },
+  "auth": {
+    "heading": "प्रमाणीकरण",
+    "intro": "सावधानी से चुने गए कुछ सार्वजनिक रूटों के बाहर हर अनुरोध मानक हेडर में एक access token लेकर आता है:",
+    "token": "यह token API द्वारा बनाया गया हस्ताक्षरित JWT है। यह अल्पकालिक है — डिफ़ॉल्ट रूप से तीस मिनट (<code>NESSIE_AUTH_TOKEN_TTL</code>) — और सामान्य कॉलर जो एकमात्र credential पेश करता है, यही है। <strong>Nessie के पास लंबे समय चलने वाली personal API keys नहीं हैं।</strong> अगर आप चाहते हैं कि कोई स्क्रिप्ट API कॉल करे, तो वह उसी तरह साइन इन करती है जैसे किसी व्यक्ति का ब्राउज़र करता है, और चलते-चलते अपना token नवीनीकृत करती है।",
+    "getting": {
+      "heading": "token कैसे पाएँ",
+      "session": "<code>POST /api/auth/session</code> एक सेशन बनाता है। वह access token और कॉलर की पहचान लौटाता है, और renewal token को एक अलग HTTP-only cookie के रूप में सेट करता है।",
+      "modes": "आप अपनी पहचान कैसे साबित करते हैं, यह इस पर निर्भर है कि इंस्टेंस कैसे डिप्लॉय हुआ है। <code>local</code> मोड में चलने वाला इंस्टेंस ईमेल और पासवर्ड स्वीकार करता है। <code>hosted</code> या <code>selfHosted</code> इंस्टेंस पर पासवर्ड साइन-इन सीधे <code>403 PASSWORD_AUTH_DISABLED</code> के साथ अस्वीकार किया जाता है, और अंदर आने का एकमात्र रास्ता कॉन्फ़िगर किया गया identity provider है — ताकि खाता उसके साथ एक दूसरा, कमज़ोर पहचान रास्ता कभी न बना सके।"
+    },
+    "sso": {
+      "heading": "identity provider के ज़रिए साइन इन",
+      "intro": "Single sign-on PKCE के साथ OAuth authorisation-code exchange है, तीन चरणों में। Nessie का अपना identity provider UnlikeOtherAI है, जो उस संगठन और टीम की संरचना का भी मालिक है जिसे कोई इंस्टेंस दर्शाता है; नीचे का exchange किसी भी कॉन्फ़िगर किए गए provider के लिए एक ही आकार का है।",
+      "providers": "<code>GET /api/auth/providers</code> बताता है कि यह इंस्टेंस क्या स्वीकार करता है, हर एक के <code>providerId</code>, एक लेबल, और इस बात के साथ कि साइन-इन पेज उस पर अपने आप रीडायरेक्ट करे या नहीं।",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, query parameters के रूप में <code>codeChallenge</code>, <code>redirectUri</code> और <code>state</code> के साथ, <code>{{authorizeResponse}}</code> लौटाता है। व्यक्ति को वहाँ भेजिए।",
+      "exchange": "provider उन्हें एक code के साथ आपके <code>redirectUri</code> पर लौटाता है। उसे <code>{{sessionBody}}</code> के साथ <code>POST /api/auth/session</code> पर वापस भेजिए — चारों एक साथ ज़रूरी हैं, और अधूरा सेट <code>400 EXTERNAL_AUTH_INCOMPLETE</code> है।"
+    },
+    "renewing": {
+      "heading": "सेशन नवीनीकृत करना",
+      "cookie": "renewal token कभी किसी response body में नहीं होता। वह <code>nessie_refresh</code> नाम की एक HTTP-only cookie के रूप में सेट होता है, <code>/api/auth</code> पाथ तक सीमित, और डिफ़ॉल्ट रूप से तीस दिन का जीवनकाल (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>) रखता है। उस cookie के साथ <code>POST /api/auth/refresh</code> कॉल करने पर वह खप जाता है, एक नया access token जारी होता है, और उसकी जगह नई cookie सेट होती है — tokens घूमते हैं, इसलिए चुराया गया token तभी तक काम का है जब तक असली क्लाइंट अगली बार नवीनीकृत न करे।",
+      "slots": "कई खातों में साइन इन किया हुआ ब्राउज़र हर साइन-इन के लिए ऐसी एक cookie रखता है, जिसका नाम <slotCookie/> है, और हर अनुरोध किस cookie से संबंधित है, यह <code>x-nessie-account-slot</code> हेडर से बताता है। जो क्लाइंट ऐसा हेडर नहीं भेजता, वह <code>nessie_refresh</code> से संबंधित माना जाता है, और कमांड-लाइन क्लाइंट को बस इतना ही चाहिए।",
+      "cookieJar": "इसलिए कमांड-लाइन क्लाइंट को cookie jar चाहिए। <code>curl</code> के साथ यह साइन-इन कॉल पर <code>--cookie-jar</code> और रीफ़्रेश पर <code>--cookie</code> है, जैसा नीचे के उदाहरण में है।"
+    },
+    "checked": {
+      "heading": "हर अनुरोध पर क्या जाँचा जाता है",
+      "body": "प्रमाणीकरण सिर्फ़ हस्ताक्षर की जाँच नहीं है। किसी handler के चलने से पहले API token का हस्ताक्षर और expiry जाँचता है, पुष्टि करता है कि सेशन रद्द नहीं हुआ (उपयोगकर्ता-व्यापी token version और अलग-अलग session id, दोनों से), और कॉलर की उस संगठन में सदस्यता लोड करता है जिसका token नाम लेता है। निष्क्रिय की गई सदस्यता <code>403</code> है। जब संगठन किसी बाहरी identity provider से जुड़ा हो, तो कॉलर की मौजूदा स्थिति अनुरोध पर उसी provider से फिर जाँची जाती है, token से नहीं पढ़ी जाती, ताकि ऊपर से हटाई गई पहुँच अगली expiry तक नहीं, तुरंत बंद हो जाए।"
+    },
+    "other": {
+      "heading": "वे credentials जो सेशन token नहीं हैं",
+      "body": "दो और bearer credentials मौजूद हैं, और दोनों सामान्य-उद्देश्य की key नहीं हैं। voice device credential सिर्फ़ voice call रूटों पर स्वीकार होता है; agent access credential सिर्फ़ MCP endpoint पर। इन्हें कहीं और पेश करने पर <code>403</code> मिलता है जो credential का नाम लेता है, और उसे कमज़ोर सेशन के रूप में दोबारा नहीं आज़माया जाता — देखिए <mcp>MCP और जुड़े हुए टूल</mcp>, agent credential कैसे जारी होता है।"
+    }
+  },
+  "envelope": {
+    "heading": "response envelope",
+    "success": "हर सफल response एक ऐसा object है जिसमें <code>data</code> key है। कोई खाली array नहीं है, और root पर कोई top-level payload नहीं है, ताकि क्लाइंट को कभी आकार के आधार पर भेद न करना पड़े:",
+    "lists": "list endpoints उसके बगल में एक <code>meta</code> object जोड़ते हैं। top level पर और कुछ नहीं जोड़ा जाता।",
+    "failures": "विफलताएँ भी एक ही आकार का उपयोग करती हैं, चाहे उन्हें कुछ भी पैदा करे:",
+    "fields": "<code>code</code> मशीन-पठनीय हिस्सा है और वही है जिसके आधार पर आपको शाखा बनानी चाहिए; <code>message</code> व्यक्ति के लिए है। <code>field</code> और <code>details</code> तब मौजूद होते हैं जब विफलता इतनी खास हो कि उसका पता लगाया जा सके। किसी अनदेखी सर्वर त्रुटि का उत्तर हमेशा <code>500 INTERNAL_ERROR</code> होता है, एक तय संदेश के साथ — मूल त्रुटि का पाठ लॉग होता है, लौटाया नहीं जाता, क्योंकि वह बाहर निकलते समय अनुरोध का डेटा उठा सकता है।",
+    "errors": {
+      "heading": "पहले जो error codes मिलेंगे",
+      "columns": {
+        "status": "Status",
+        "code": "Code",
+        "meaning": "अर्थ"
+      },
+      "meanings": {
+        "accountDeactivated": "इस संगठन की सदस्यता निष्क्रिय की गई है।",
+        "authRequired": "कोई bearer token नहीं है, या हेडर खराब था।",
+        "internalError": "एक अनदेखी सर्वर त्रुटि, जानबूझकर अस्पष्ट।",
+        "notFound": "ऐसा कोई रूट नहीं, या इस कॉलर को दिखने वाला ऐसा कोई रिकॉर्ड नहीं।",
+        "rateLimited": "एक bucket भर गया है। <code>Retry-After</code> पढ़िए।",
+        "tokenExpired": "access token की expiry निकल चुकी है। नवीनीकृत करके फिर कोशिश कीजिए।",
+        "tokenRevoked": "सेशन से साइन आउट किया गया था, या हर सेशन ज़बरदस्ती बंद कर दिया गया था।",
+        "validationError": "body या query schema से मेल नहीं खाई।"
+      }
+    }
+  },
+  "pagination": {
+    "heading": "पेजिनेशन",
+    "keyset": "list endpoints एक opaque keyset cursor से पेज करते हैं, offset से नहीं — कोई पढ़ रहा हो तब भी पंक्तियाँ जुड़ती हैं, और offset के साथ दूसरा पेज चुपचाप वह रिकॉर्ड दोहरा देता है जो पहला पेज पहले ही दिखा चुका था।",
+    "parameters": "तीन query parameters स्वीकार होते हैं: <code>cursor</code>, <code>limit</code> और <code>direction</code> (<code>forward</code> या <code>backward</code>)। डिफ़ॉल्ट पेज 25 है और सीमा 100; बड़ी मान को अस्वीकार करने के बजाय सीमित किया जाता है। जो endpoints क्रम या फ़िल्टर भी करते हैं, वे <code>sort</code>, <code>order</code> और मुक्त-पाठ <code>q</code> जोड़ते हैं।",
+    "meta": "पेज का <code>meta</code> बताता है कि आप कहाँ हैं:",
+    "cursors": "<code>nextCursor</code> और <code>prevCursor</code> दोनों असली हैं: Previous और Next, दोनों वे नियंत्रण हैं जिनकी व्यक्ति उम्मीद करता है। वे opaque हैं — सर्वर उनमें अपनी sort key एन्कोड करता है, और जो क्लाइंट किसी को पार्स या बनाता है, वह उस क्षण टूटेगा जब कोई सूची अपना क्रम बदलेगी। <code>total</code> ज़्यादातर सूचियों पर मौजूद है, और जहाँ गिनती का कोई अर्थ नहीं, जैसे रैंक किए गए खोज परिणाम, वहाँ छोड़ा गया है।"
+  },
+  "rateLimits": {
+    "heading": "रेट सीमाएँ",
+    "window": "सीमाएँ एक निश्चित विंडो के भीतर लागू होती हैं, और अनुरोध का body पढ़े जाने से पहले ही लागू हो जाती हैं। अस्वीकृत अनुरोध <code>429</code> होता है, code <code>RATE_LIMITED</code> और सेकंड में <code>Retry-After</code> हेडर के साथ।",
+    "buckets": "ज़्यादातर buckets क्लाइंट IP पर तय होते हैं; credential-संवेदी — साइन-इन, रीफ़्रेश, पासवर्ड की दोबारा पुष्टि, MCP credential लेखन — एक प्रति-खाता काउंटर भी रखते हैं और <em>किसी एक</em> के सीमा पार करने पर अस्वीकार करते हैं, ताकि एक पता बहुत-से खातों पर बौछार करे और एक खाता बहुत-से पतों से हमला झेले, दोनों एक दीवार से टकराएँ। साइन-इन का डिफ़ॉल्ट दस मिनट में प्रति IP 10 प्रयास और प्रति ईमेल पता 5 है; संदेश भेजने का डिफ़ॉल्ट प्रति मिनट 60; <code>/api/agents</code> के अंतर्गत लेखन प्रति मिनट 60। हर सीमा हर डिप्लॉयमेंट पर कॉन्फ़िगर की जा सकती है, इसलिए इन्हें अनुबंध नहीं, भेजे गए डिफ़ॉल्ट समझिए। Health checks और realtime streams इससे मुक्त हैं।"
+  },
+  "realtime": {
+    "heading": "Realtime",
+    "intro": "किसी बातचीत को पालने के लिए सूची को बार-बार पोल करना गलत तरीका है। इसके बजाय तीन streaming endpoints हैं:",
+    "events": "<code>GET /api/events/stream</code> — साइन इन किए व्यक्ति को जो कुछ दिखता है उस सबके लिए server-sent events।",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — एक थ्रेड के लिए server-sent events। यह <code>Last-Event-ID</code> का सम्मान करता है, इसलिए reconnect फिर से शुरू होता है, दोबारा नहीं।",
+    "activity": "<code>GET /api/activity</code> — एक WebSocket जो activity feed ले जाता है।",
+    "token": "ब्राउज़र WebSocket handshake पर हेडर सेट नहीं कर सकते, इसलिए WebSocket रूट access token को <code>?token=</code> query parameter के रूप में भी स्वीकार करता है। URL में token का यही एकमात्र स्थान है; हर दूसरा रूट हेडर लेता है।"
+  },
+  "families": {
+    "heading": "संसाधन परिवार",
+    "intro": "एक हज़ार से काफ़ी ज़्यादा endpoints हैं, जिन्हें सूचीबद्ध करना बहुत ज़्यादा होगा। वे परिवारों में समूहित हैं, और एक बार परिवार का prefix पता चल जाए तो अलग-अलग रूट अनुमानित रहते हैं — prefix पर एक collection, उसके नीचे एक रिकॉर्ड, और नामित कार्रवाइयाँ <code>POST</code> sub-paths के रूप में।",
+    "columns": {
+      "family": "परिवार",
+      "prefix": "Prefix",
+      "covers": "क्या शामिल है"
+    },
+    "rows": {
+      "agents": {
+        "covers": "एजेंट की परिभाषाएँ, उनकी चैनल बाइंडिंग, बातचीतें, करने के काम और स्थिति।",
+        "family": "Agents"
+      },
+      "approvals": {
+        "covers": "वे कार्रवाइयाँ जिन्हें एजेंट अकेले नहीं ले सकता, उनकी कतार, और उन्हें हल करने वाली एक कॉल।",
+        "family": "Approvals"
+      },
+      "audit": {
+        "covers": "संगठन का hash-chained ऑडिट ट्रेल, सत्यापन endpoint के साथ। ओनर और एडमिन।",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "साइन-इन, नवीनीकरण, साइन-आउट, वर्तमान पहचान, और व्यक्ति के अपने सेशन।",
+        "family": "Auth"
+      },
+      "calls": {
+        "covers": "चैनल के भीतर कॉलिंग, और voice assistant का सेशन, ट्रांसक्रिप्ट और device tokens।",
+        "family": "Calls और voice"
+      },
+      "channels": {
+        "covers": "बातचीत का मॉडल: चैनल में थ्रेड होते हैं, थ्रेड में संदेश, और जवाब एक मूल के नीचे नेस्ट होते हैं।",
+        "family": "Channels और threads"
+      },
+      "connectedTools": {
+        "covers": "वे MCP servers जिन्हें यह इंस्टेंस कॉल करता है। देखिए <mcp>MCP और जुड़े हुए टूल</mcp>।",
+        "family": "Connected tools"
+      },
+      "cost": {
+        "covers": "टोकन और लागत का हिसाब, बजट और रन के समय; अलग से, क्रेडिट और टॉप-अप। ओनर और एडमिन।",
+        "family": "Cost और usage"
+      },
+      "executors": {
+        "covers": "वे कंप्यूटर जिन पर एजेंट काम करते हैं, उनके वातावरण, और वह चैनल जिससे Nessie Computer जुड़ता है।",
+        "family": "Computers"
+      },
+      "health": {
+        "covers": "Liveness और readiness, दोनों सार्वजनिक। <code>/api/health/ready</code> डेटाबेस की भी जाँच करता है।",
+        "family": "Health"
+      },
+      "knowledge": {
+        "covers": "versioned पेजों और फ़ाइलों के space, टिप्पणियों, backlinks और खोज के साथ।",
+        "family": "Knowledge"
+      },
+      "mail": {
+        "covers": "जुड़े हुए मेलबॉक्स, एजेंट के मेलबॉक्स, और वे ड्राफ़्ट जो एजेंट ने किसी व्यक्ति की मंज़ूरी के लिए लिखे।",
+        "family": "Mail"
+      },
+      "organisation": {
+        "covers": "टेनेंट, टीम और सदस्यता का प्रबंधन, आमंत्रणों सहित।",
+        "family": "Organisation और teams"
+      },
+      "projects": {
+        "covers": "काम का ट्रैकिंग: किसी प्रोजेक्ट के अंतर्गत बोर्ड और कॉलम, उन पर टास्क, और उनके ऊपर iterations।",
+        "family": "Projects और boards"
+      },
+      "runs": {
+        "covers": "चल रहे एजेंट रन: रद्द करना, जारी रखना, फिर शुरू करना, किसी कंप्यूटर से बाँधना।",
+        "family": "Runs"
+      },
+      "search": {
+        "covers": "संदेश खोज, पूरे संगठन में या एक चैनल तक सीमित।",
+        "family": "Search"
+      },
+      "secrets": {
+        "covers": "स्पष्ट अनुदानों के साथ केवल-लिखने योग्य credential storage, और स्तरित कॉन्फ़िगरेशन मान।",
+        "family": "Secrets और settings"
+      },
+      "triggers": {
+        "covers": "शेड्यूल और webhooks जो एजेंट का काम शुरू करते हैं, उनके फ़ायरिंग इतिहास के साथ।",
+        "family": "Triggers"
+      },
+      "uploads": {
+        "covers": "पहले फ़ाइल अपलोड कीजिए, फिर लौटाए गए id को किसी संदेश से जोड़िए।",
+        "family": "Uploads"
+      }
+    },
+    "rights": "अधिकार हर रूट पर लागू होते हैं, परिवार पर नहीं। मोटे तौर पर: ऑडिट लॉग, लागत लेजर, नीति नियम और inference नियंत्रण तल संगठन के ओनर और एडमिन के लिए हैं, जबकि बातचीतें, प्रोजेक्ट, knowledge और approvals हर सदस्य के लिए खुले हैं, और उस सदस्य को जो वास्तव में दिखता है, उससे सीमित हैं।"
+  },
+  "examples": {
+    "heading": "व्यावहारिक उदाहरण",
+    "signIn": {
+      "heading": "साइन इन कीजिए और renewal cookie रखिए",
+      "intro": "<code>local</code> मोड वाले इंस्टेंस पर, पासवर्ड के साथ। access token body में वापस आता है; renewal token cookie jar में जाता है।",
+      "refresh": "जब token की expiry निकल जाए, तो cookie को एक नए के बदले में भुनाइए:",
+      "refreshed": "response वही <code>{{shape}}</code> आकार है, और cookie jar में अब घुमाया गया renewal token है।"
+    },
+    "channels": {
+      "heading": "वे चैनल सूचीबद्ध कीजिए जो आप देख सकते हैं",
+      "filters": "किसी एक टीम तक सीमित करने के लिए <code>?teamId=…</code> जोड़िए, या संग्रहित चैनल शामिल करने के लिए <code>?includeArchived=true</code>। <code>defaultThreadId</code> वह है जिस पर आप अगला पोस्ट करते हैं।"
+    },
+    "post": {
+      "heading": "एक संदेश पोस्ट कीजिए",
+      "intro": "संदेश में कुछ <code>content</code> या कम से कम एक अपलोड किया गया attachment होना चाहिए। एक <code>Idempotency-Key</code> भेजिए, और दोबारा भेजा गया अनुरोध दूसरी प्रति पोस्ट करने के बजाय पहले प्रयास के बनाए संदेश पर हल होता है।",
+      "created": "नया संदेश <code>201</code> है:",
+      "replay": "उसी idempotency key का दोबारा भेजा गया अनुरोध मूल संदेश और एक खाली <code>pendingAgentInvites</code> के साथ <code>200</code> लौटाता है, क्योंकि पहला प्रयास वह अलर्टिंग और डिस्पैच पहले ही कर चुका है जो वह array बताता है।",
+      "refusals": "इस रूट पर दो अस्वीकृतियाँ अलग से सँभालने लायक हैं। चैट की लंबाई सीमा से बड़ी सामग्री <code>413 MESSAGE_TOO_LARGE</code> है, और सही जवाब है पाठ को फ़ाइल के रूप में अपलोड करना। जो सामग्री संरचना में credential जैसी दिखे, वह <code>422 SECRET_INTERCEPTED</code> है — सर्वर संदेश के सहेजे, भेजे या लॉग होने से पहले ही मना कर देता है, और credential <code>/api/secrets</code> में होना चाहिए।"
+    }
+  }
+}
