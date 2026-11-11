@@ -573,7 +573,7 @@ when one changes, the same turn updates it, not this section.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read
-  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
+  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) and [sponsored serial research](docs/plans/2026-11-10-serial-board-research.md) before changing these paths.
 - **The workflow designer.** Steps keep world coordinates and one bounded
   viewport (40%–200%) moves the canvas — wheel pans, Ctrl + wheel and a pinch
   zoom around the pointer, a background drag pans, fit never enlarges — with a

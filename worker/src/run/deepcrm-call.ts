@@ -76,7 +76,7 @@ export type DeepCrmCallContext = {
 export type DeepCrmToolResult = AgenticToolResult & { pendingApproval?: ToolApprovalSuspension }
 
 /** The UOA identity a call is signed as: the run's person, or the approver of a continuation. */
-export type DeepCrmSigner = { subject: string; tokenVersion: number }
+export type DeepCrmSigner = { subject: string; tokenVersion: number; assuranceCredentialId?: string }
 
 export type DeepCrmCallOutcome =
   | { ok: true; answer: DeepCrmAnswer }

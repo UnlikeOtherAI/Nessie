@@ -11,6 +11,7 @@ import { SwitchRow } from '../../shared/SwitchRow'
 import { projectBoardColumnName, projectBoardName } from '../projects/board-name-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 import { TriggerFieldError, TriggerFieldSection, triggerFieldErrorAria } from './TriggerFieldParts'
+import { BoardResearchFields } from './BoardResearchFields'
 import {
   columnEndsWork,
   getDefaultTicketState,
@@ -74,6 +75,7 @@ export const TicketTriggerFields = ({
       ticket: {
         ...(current.ticket ?? getDefaultTicketState()),
         boardId: fallback.id,
+        boardResearch: null,
         typeIds: [],
         endOnColumnIds: [],
         pickupColumnIds: privateHome ? [] : startColumnsOf(fallback),
@@ -95,7 +97,7 @@ export const TicketTriggerFields = ({
         <div className="grid gap-1.5 md:col-span-2">
           <label className={fieldLabelClass} htmlFor="ticket-trigger-project">{t('ticket.workProject')}</label>
           <select className="admin-input" id="ticket-trigger-project" value={ticket.projectId ?? ''}
-            onChange={event => patch({ projectId: event.target.value, boardId: '',
+            onChange={event => patch({ projectId: event.target.value, boardId: '', boardResearch: null,
               typeIds: [], endOnColumnIds: [], pickupColumnIds: [] })}>
             <option value="">{t('ticket.chooseWorkProject')}</option>
             {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
@@ -111,6 +113,7 @@ export const TicketTriggerFields = ({
           id="ticket-trigger-board"
           onChange={(event) => patch({
             boardId: event.target.value,
+            boardResearch: null,
             typeIds: [],
             endOnColumnIds: [],
             pickupColumnIds: privateHome ? []
@@ -181,6 +184,10 @@ export const TicketTriggerFields = ({
         </label>
         <FieldError field="pickup" message={errors.pickup} />
       </Section> : null}
+
+      {!privateHome ? <BoardResearchFields agentId={form.agentId} boardId={ticket.boardId} columns={columns}
+        value={ticket.boardResearch} onChange={boardResearch => patch({ boardResearch })}
+        error={errors.boardResearch} /> : null}
 
       <Section error={errors.follow} errorField="follow" hint={t('ticket.wakeHint')} title={t('ticket.wakeTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">

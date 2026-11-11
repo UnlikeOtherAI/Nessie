@@ -1,5 +1,7 @@
 import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
+import { captureBoardResearchAuthorization } from './board-research-authority.js'
+import { enqueueBoardResearchDispatch } from './board-research-dispatch-job.js'
 import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -332,6 +334,20 @@ const createTicketChangedTrigger = async (
       targetThreadId: null,
     },
   })
+  if (resolved.config.boardResearch) {
+    const authorization = await captureBoardResearchAuthorization(tx, {
+      actor: input.actorContext, organizationId: input.agent.organizationId,
+      projectId: resolved.scopeProjectId, boardId: resolved.scopeBoardId,
+      researcherAgentId: input.agent.id, policy: resolved.config.boardResearch,
+      ruleConfig: resolved.config, targetChannelId: target.channelId,
+    })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: { config: {
+      ...resolved.config, ...input.authorship, boardResearchAuthorization: authorization,
+    } as unknown as Prisma.InputJsonValue } })
+    if (input.input.enabled !== false) await enqueueBoardResearchDispatch(tx, {
+      organizationId: input.agent.organizationId, triggerId: trigger.id, causeId: authorization.id,
+    })
+  }
   return mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)
 })
 

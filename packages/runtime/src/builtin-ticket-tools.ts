@@ -62,6 +62,24 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
+    id: 'ticket_research_ready', category: 'projects', label: 'Hand over research',
+    personalAssistantOnly: true, projectDelegatedOnly: true, safe: false,
+    summary: 'Complete sponsored board research after saved CRM and dossier readback.',
+    description: 'Only for explicitly sponsored serial board work. Finish the research Checklist with evidence; '
+      + 'read back CRM records and the full saved dossier, and use ticket_move to place this ticket in the '
+      + 'configured Review column first. This records the evidence handoff to the exact coordinator and '
+      + 'releases the next company only after the handoff is accepted. A reply, To-do or inference ending '
+      + 'does not finish research. Uncertain CRM effects must be reconciled first. This never sends mail.',
+    parameters: { type: 'object', properties: { ticketId: UUID, dossierPageId: UUID, dossierVersionId: UUID,
+      crmReadbackEffectIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
+      crmReferences: { type: 'array', minItems: 1, items: { type: 'object', properties: { readbackEffectId: UUID,
+        recordId: { type: 'string' }, dossierLinkId: { type: 'string' }, recordUrl: { type: 'string' } },
+      required: ['readbackEffectId', 'recordId', 'dossierLinkId', 'recordUrl'] } },
+      sourceLinks: { type: 'array', items: { type: 'string' }, minItems: 1 },
+      disposition: { type: 'string', enum: ['contact', 'defer', 'reject'] }, reason: { type: 'string' } },
+    required: ['ticketId', 'dossierPageId', 'dossierVersionId', 'crmReadbackEffectIds', 'crmReferences', 'sourceLinks', 'disposition', 'reason'] },
+  },
+  {
     id: 'ticket_checklist_apply', category: 'projects', label: 'Checklist — Create', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Checklist: create a task-owned checklist from a title and ordered steps.', safe: false,
     description: 'Create the ticket’s checklist directly. Steps take title and optional instructions. Refuses if a checklist already exists: read and edit it instead. Ticket write grants include Checklist; no agent template is read.',

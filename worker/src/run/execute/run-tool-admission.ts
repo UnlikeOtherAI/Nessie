@@ -35,6 +35,7 @@ export const PRIVATE_TICKET_HISTORY_TOOL_IDS: ReadonlySet<string> = new Set([
  * only change what it authored, and v1 keeps those to the Personal Assistant.
  */
 export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
+  'ticket_research_ready',
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
   'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',

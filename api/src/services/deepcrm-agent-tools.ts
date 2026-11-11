@@ -215,6 +215,7 @@ export const loadDeepCrmAgentTools = async (
           description: summarise(row.description),
           access: toolClass.access as DeepCrmToolAccess,
           enabled,
+          readOnly: mcpToolDescriptorAnnotationsFromMetadata(row.metadata).readOnlyHint === true,
           stale,
         },
       }
