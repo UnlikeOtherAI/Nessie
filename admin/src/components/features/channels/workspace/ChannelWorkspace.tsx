@@ -21,6 +21,7 @@ import { areConversationParticipantsSettled } from '../channel-tabs'
 import type { ConversationRenameDoorway } from '../rename-conversation'
 import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
+import { agentPageHeaderActions } from '../agent-page-doorway'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './ChannelOverlays'
@@ -146,7 +147,6 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const conversationsColumn = useConversationsColumnFit()
   const navigationStyle = useNavigationStyle()
   const {
-    agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
     conversationsColumnShown,
@@ -182,9 +182,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const sessionHome = useAgentSessionHome({
     activeChannel,
     conversationAgent,
-    conversationsAt: conversationsColumnShown
-      ? 'column'
-      : conversationsTabAvailable ? 'tab' : conversationsInSidebar ? 'sidebar' : 'none',
+    holdsConversations: conversationsColumnShown || conversationsTabAvailable || conversationsInSidebar,
     threadRoute: Boolean(threadId),
   })
   const {
@@ -210,9 +208,9 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
+  const openRoute = (path: string) => { void navigate(path) }
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
-
 
   const {
     activeCall,
@@ -275,6 +273,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     routeTool,
     searchParams,
     cancelConversationRename: titleEdit.cancel,
+    firstMessage: sessionHome,
     setSelectedMessageAgent,
     setSelectedMessageUser,
     threadId,
@@ -333,9 +332,12 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
           {details.screen ?? <ChannelConversationSurface
             packageEditor={Boolean(scope?.wireframeContext)}
-            header={scope?.header(chatToolHeaderActions({
+            header={scope?.header([...chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
-            }))}
+            }), ...agentPageHeaderActions({
+              // A wireframe's editing conversation shows only its messages.
+              agent: scope?.wireframeContext ? null : conversationAgent, onOpen: openRoute, t,
+            })])}
             emptyState={scope?.emptyState}
             sessionHome={sessionHome}
             conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
@@ -356,8 +358,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             chatDrop={messageSurface.chatDrop}
             composePlaceholder={composePlaceholder}
             composer={messageSurface.composer}
-            agentTabAvailable={agentTabAvailable}
             agentsTabAvailable={agentsTabAvailable}
+            onOpenRoute={openRoute}
             chatToolAgents={chatToolAgents}
             browserPipSlot={setBrowserPipSlot}
             selfBrowser={selfBrowser}

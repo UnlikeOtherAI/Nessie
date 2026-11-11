@@ -14,6 +14,7 @@ import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
+import { MessageNotSentError, type ComposerDelivery } from './composer-delivery'
 import {
   composerAttachmentIdsMatch,
   composerDraftIsEmpty,
@@ -48,9 +49,10 @@ interface UseChannelComposerParams {
   getSendExtras?: () => SendMessageThreadExtras
   // Entity-scoped draft key; null while the owning channel/thread is unknown.
   draftKey: string | null
-  // Where the text goes instead of the thread: a run's own steer route. It
-  // keeps the attempt's key, so a retry is the same request.
-  deliver?: (attempt: { clientMessageId: string; content: string }) => Promise<void>
+  // Where the message goes instead of the thread: a run's own steer route, or
+  // the conversation an agent home's first message opens. What it returns runs
+  // once the sent draft is let go, which is when that home opens the conversation.
+  deliver?: (attempt: ComposerDelivery) => Promise<(() => void) | void>
 }
 
 const newClientMessageId = (): string =>
@@ -261,9 +263,20 @@ export const useChannelComposer = ({
           })
         }
         setSendError(null)
-        const result = deliver
-          ? await deliver({ clientMessageId: sendAttempt.clientMessageId, content: attemptText }).then(() => null)
-          : await sendMessage.mutateAsync({
+        const delivered = deliver ? await deliver({
+          agentMentions: sendAttempt.agentMentions,
+          attachmentIds: attemptAttachmentIds,
+          clientMessageId: sendAttempt.clientMessageId,
+          content: attemptText,
+          ...(sendAttempt.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
+          ...(sendAttempt.threadId ? { threadId: sendAttempt.threadId } : {}),
+          rememberThread: async (threadId) => {
+            setDraft((current) => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
+              ? { ...current, sendAttempt: { ...current.sendAttempt, threadId } } : current)
+            await draft.flush()
+          },
+        }) : undefined
+        const result = deliver ? null : await sendMessage.mutateAsync({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
           ...(sendAttempt.creditBudgetIntent ? { creditBudgetIntent: sendAttempt.creditBudgetIntent } : {}),
@@ -303,6 +316,7 @@ export const useChannelComposer = ({
             return next
           })
         }
+        if (delivered) delivered()
       } catch (error) {
         if (!isCurrentAttempt()) return
         const definitiveRefusal = isDefinitiveSendRefusal(error) && !isRetry
@@ -324,8 +338,9 @@ export const useChannelComposer = ({
           activeAttemptIdRef.current = null
           sendAttemptLockedRef.current = false
         }
-        setSendError(definitiveRefusal || isSendAccessRefusal(error)
-          ? formErrorMessage(error, t('child.sendError')) : null)
+        setSendError(error instanceof MessageNotSentError ? error.message
+          : definitiveRefusal || isSendAccessRefusal(error)
+            ? formErrorMessage(error, t('child.sendError')) : null)
       } finally {
         setDeliveringAttempt((current) => current?.context === attemptDraftContext
           && current.clientMessageId === sendAttempt.clientMessageId ? null : current)

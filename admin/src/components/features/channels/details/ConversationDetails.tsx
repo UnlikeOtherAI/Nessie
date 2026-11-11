@@ -97,7 +97,12 @@ export const ConversationDetails = ({
   const body = adding ? (
     <DetailsAddPeople allUsers={allUsers} channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
   ) : section === 'people' ? (
-    <DetailsPeople channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
+    <DetailsPeople
+      assistantPresences={!isRoom(channel) && boundAgents.length === 1 ? personalAssistantPresences : undefined}
+      channel={channel}
+      channelUsers={channelUsers}
+      currentUserId={currentUserId}
+    />
   ) : section === 'agents' ? (
     <DetailsAgents
       agents={agents}

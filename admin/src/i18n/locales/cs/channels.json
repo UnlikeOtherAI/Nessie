@@ -164,13 +164,13 @@
     "join": "Připojit se",
     "searchMessages": "Hledat zprávy",
     "systemManaged": "Spravováno systémem",
-    "details": "Podrobnosti"
+    "details": "Podrobnosti",
+    "openAgentPage": "Otevřít stránku agenta"
   },
   "tabs": {
     "conversations": "Konverzace",
     "messages": "Zprávy",
     "files": "Soubory",
-    "agent": "Agent",
     "agents": "Agenti",
     "todos": "Úkoly",
     "triggers": "Spouštěče",
@@ -331,9 +331,12 @@
     "loadFailed": "Tikety se nepodařilo načíst."
   },
   "files": {
-    "unavailable": "Přehled souborů zatím není dostupný",
-    "messageAttachments": "Soubory můžete otevřít ve zprávách, ke kterým jsou přiložené.",
-    "openMessages": "Zobrazit zprávy"
+    "caption": "Soubory poslané v této konverzaci, od nejnovějších.",
+    "captionWithAgent": "Všechny soubory, které jste si s agentem {{name}} poslali, od nejnovějších.",
+    "empty": "V této konverzaci zatím nikdo neposlal žádný soubor.",
+    "emptyWithAgent": "S agentem {{name}} jste si zatím žádné soubory neposlali.",
+    "loadError": "Soubory se nepodařilo načíst.",
+    "agentDocuments": "Dokumenty agenta {{name}}"
   },
   "assistantPresences": {
     "title": "Přítomnost osobních asistentů",
@@ -352,14 +355,7 @@
     "title": "Agenti v tomto kanálu",
     "description": "Otevřete agenta a zobrazte jeho identitu, nástroje, úkoly a spouštěče.",
     "create": "Vytvořit agenta",
-    "empty": "V tomto kanálu zatím nejsou žádní agenti.",
-    "edit": "Upravit agenta",
-    "instructions": "Pokyny",
-    "noSystemPrompt": "Pro tohoto agenta zatím nejsou nakonfigurovány žádné systémové pokyny.",
-    "noCustomSystemPrompt": "Není nastaven žádný vlastní systémový pokyn.",
-    "tools": "Nástroje",
-    "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup.",
-    "open": "Otevřít agenta"
+    "empty": "V tomto kanálu zatím nejsou žádní agenti."
   },
   "userInfo": {
     "conversationUnavailable": "Konverzace není dostupná",

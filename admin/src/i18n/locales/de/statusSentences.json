@@ -49,6 +49,10 @@
     "paused": {
       "label": "Ausgeschaltet",
       "sentence": "Ausgeschaltet: Aktiviere es wieder, damit es ausgeführt wird."
+    },
+    "done": {
+      "label": "Erledigt",
+      "sentence": "Erledigt: Es sollte einmal laufen, und dieser Zeitpunkt ist vorbei. Gib ihm eine neue Zeit, damit es wieder läuft."
     }
   },
   "delivery": {

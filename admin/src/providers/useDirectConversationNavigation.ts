@@ -71,14 +71,22 @@ export const useTeamBrowserSignInDoorway = () => {
  * Opens the one-to-one conversation with an agent. Agent channel bindings are
  * also used by ordinary channels, so the server's stable DM key is the only
  * authority for resolving this destination.
+ *
+ * `replace` puts the conversation in place of the page that opened it: New
+ * agent does, so Back from a new agent's conversation returns to where New
+ * agent was pressed rather than to the finished form.
  */
 export const useAgentDmDoorway = () => {
   const navigate = useOpenRoute()
   const startConversation = useStartChannelConversation()
-  const open = useCallback((agentId: string, onError?: (error: Error) => void) => {
+  const open = useCallback((
+    agentId: string,
+    onError?: (error: Error) => void,
+    options?: { replace?: boolean },
+  ) => {
     startConversation.mutate({ agentIds: [agentId] }, {
       onError,
-      onSuccess: (channel) => { void navigate(`/channels/${channel.id}`) },
+      onSuccess: (channel) => { void navigate(`/channels/${channel.id}`, options) },
     })
   }, [navigate, startConversation])
   return { open, isPending: startConversation.isPending }
@@ -86,27 +94,3 @@ export const useAgentDmDoorway = () => {
 
 /** Retains the mentions' callable doorway while sharing its pending/error flow. */
 export const useNavigateToAgentDm = (): ((agentId: string) => void) => useAgentDmDoorway().open
-
-/** Router state a conversation carries while it is a new agent's try-out. */
-export type AgentPreviewState = { agentPreview: { id: string; name: string } }
-
-export const readAgentPreview = (state: unknown): AgentPreviewState['agentPreview'] | null => {
-  const preview = (state as Partial<AgentPreviewState> | null)?.agentPreview
-  return preview && typeof preview.id === 'string' && typeof preview.name === 'string' ? preview : null
-}
-
-/**
- * A just-created agent's first conversation, opened as its preview: the same
- * one-to-one conversation as everywhere else, marked on this visit only.
- */
-export const useAgentPreviewDoorway = () => {
-  const navigate = useOpenRoute()
-  const startConversation = useStartChannelConversation()
-  return useCallback((agent: { id: string; name: string }, onError: () => void) => {
-    const state: AgentPreviewState = { agentPreview: { id: agent.id, name: agent.name } }
-    startConversation.mutate({ agentIds: [agent.id] }, {
-      onError,
-      onSuccess: (channel) => { void navigate(`/channels/${channel.id}`, { replace: true, state }) },
-    })
-  }, [navigate, startConversation])
-}

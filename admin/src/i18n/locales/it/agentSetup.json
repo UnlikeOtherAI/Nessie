@@ -95,11 +95,5 @@
     "shared": "Condiviso con il team",
     "sharedHelp": "Disattivato: puoi usarlo solo tu.",
     "tools": "Strumenti e app"
-  },
-  "preview": {
-    "title": "Anteprima",
-    "body": "Stai provando {{name}}. Niente qui modifica la sua configurazione.",
-    "edit": "Modifica agente",
-    "done": "Fine"
   }
 }

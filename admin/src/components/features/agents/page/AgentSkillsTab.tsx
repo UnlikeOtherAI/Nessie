@@ -6,6 +6,7 @@ import {
 import {
   skillChoice, skillSelection, unavailableSkillKey, type SkillChoice,
 } from '../../../../facades/platform-skills/skill-choice'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { NestedStage } from '../../../../navigation/NestedStage'
 import { SkillCatalogue } from '../../platform-skills/SkillCatalogue'
@@ -64,8 +65,14 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
   // A withdrawn skill is not in the catalogue, but an agent that may still use
   // it cannot start a task that reads it, so it stays here to be switched off.
   const withdrawn = skills.saved?.effective.filter(row => !row.available) ?? []
+  // The tab's three reads fail together when the agent's skills cannot be
+  // reached, so they are asked for again together: one line, one Retry.
+  const reads = { isError: skills.query.isError, isLoading: skills.query.isLoading, refetch: () => {
+    void skills.query.refetch(); void catalogue.query.refetch(); void categories.refetch()
+  } }
   return <div className="relative flex min-h-0 flex-1 flex-col">
-    <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={skills.query}>{() => <>
+    <QueryState errorLabel={formErrorMessage(skills.query.error, t('loadError'))} loadingLabel={t('loading')}
+      query={reads}>{() => <>
       <PageBody>
         <div className="grid gap-3">
           <p className="text-sm text-[color:var(--tx2)]">{t('agentIntro', { name: agentName })}</p>

@@ -14,6 +14,7 @@ import {
 } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
+import { isDoneOneOffSchedule } from './trigger-done.js'
 
 // Trigger internals every writer needs: the record mapper, the webhook-key
 // invariant, schedule arming, and target resolution. Shared with the worker so
@@ -139,6 +140,8 @@ export const mapTriggerRecord = (
   targetThreadId: trigger.targetThreadId ? parseThreadId(trigger.targetThreadId) : undefined,
   lastFiredAt: toTimestamp(trigger.lastFiredAt),
   nextRunAt: toTimestamp(trigger.nextRunAt),
+  // Every surface reads the record, so this is where a done one-off is said once.
+  ...(isDoneOneOffSchedule(trigger) ? { done: true } : {}),
   createdAt: trigger.createdAt.toISOString(),
   updatedAt: trigger.updatedAt.toISOString(),
 })
