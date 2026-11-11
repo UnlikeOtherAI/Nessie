@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Para que servem as fontes ligadas",
+    "text": [
+      "Se o seu trabalho já está no GitHub, no Jira, no Linear ou no Trello, não precisa de o mudar. Ligue-o a um quadro, e as suas questões aparecem lá como tickets ao lado dos do próprio Nessie, para que as pessoas e os agentes trabalhem a partir de um só quadro. Decide se o quadro apenas as lê ou se também pode alterá-las."
+    ]
+  },
+  "where": {
+    "title": "Onde as encontrar",
+    "items": [
+      "No quadro: <strong>Configurar</strong> → <strong>Definições do quadro…</strong> → <strong>Fontes ligadas</strong>.",
+      "Num quadro com fontes, <strong>Configurar</strong> também lista cada fonte com <strong>Sincronizar</strong>, e indica quando foi atualizada pela última vez."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Precisa de ser membro do projeto, ou proprietário ou administrador da organização.",
+      "Precisa de uma conta no fornecedor que possa ver o trabalho. A sincronização é executada em seu nome, pelo que o quadro mostra o que a sua conta consegue ver.",
+      "Para o GitHub, abra o menu da sua conta → <strong>As suas definições</strong> → <strong>Contas ligadas</strong> → <strong>Ferramentas de projeto</strong>, e depois ligue a sua conta. Precisa de acesso ao repositório e de permissão para gerir os seus webhooks, para as atualizações em tempo real. Pode usar, em alternativa, um token de acesso pessoal clássico, com <code>repo</code>, <code>read:project</code> e <code>read:org</code>. Acrescente <code>admin:repo_hook</code> para as atualizações em tempo real; sem ele, o Nessie verifica alterações a cada poucos minutos."
+    ]
+  },
+  "connect": {
+    "title": "Ligar uma fonte",
+    "steps": [
+      "Abra <strong>Definições do quadro…</strong> → <strong>Fontes ligadas</strong> e escolha <strong>Ligar uma fonte</strong>.",
+      "Em <strong>Conta</strong>, escolha uma conta que já tenha ligado, ou ligue uma nova: <strong>Iniciar sessão em</strong> o fornecedor, colar uma chave ou, no caso do GitHub, colar o seu <strong>Token de acesso pessoal</strong>.",
+      "Em <strong>O que trazer</strong>, escolha o repositório, projeto, quadro ou equipa.",
+      "Escolha <strong>Adicionar fonte</strong>. A primeira sincronização começa e o trabalho aparece no quadro."
+    ],
+    "after": [
+      "Um quadro pode ter mais do que uma fonte, e os seus próprios tickets do Nessie continuam nele ao lado delas."
+    ]
+  },
+  "mapping": {
+    "title": "Associar estados, campos e pessoas",
+    "text": [
+      "Depois da primeira sincronização, as definições da fonte mostram o que o Nessie encontrou, e decide para onde vai cada parte:"
+    ],
+    "items": [
+      "<strong>Estados</strong>: a que fase de coluna pertence cada estado do fornecedor. Escolha um <strong>Predefinido</strong> por coluna, para que, ao mover um cartão no Nessie, se saiba que estado usar.",
+      "<strong>Campos</strong>: se cada campo do fornecedor é importado, por exemplo como etiquetas, ou <strong>Não importado</strong>.",
+      "<strong>Pessoas</strong>: quem é quem, do lado do fornecedor, no Nessie. As pessoas são <strong>Associadas por email</strong> quando o fornecedor partilha um endereço; escolha as restantes. Quem ficar <strong>Não associado</strong> mantém no cartão o nome que vem do fornecedor.",
+      "<strong>Modo de escrita</strong>: <strong>Só leitura</strong> deixa o fornecedor no controlo, pelo que um movimento que alteraria a fase de um ticket é recusado. <strong>Leitura e escrita</strong> permite que um movimento no quadro mova a questão no fornecedor, com a conta que a ligou."
+    ]
+  },
+  "sync": {
+    "title": "Manter tudo atualizado",
+    "text": [
+      "Cada fonte indica como se mantém atualizada: <strong>Atualizações em tempo real</strong>, <strong>Verifica a cada</strong> poucos minutos, ou <strong>Apenas sincronização manual</strong>. <strong>Sincronizar agora</strong> obtém as alterações de imediato. Se algo correr mal, a fonte indica o quê e oferece a correção ao lado: <strong>Voltar a ligar</strong>, <strong>Ligar como eu</strong>, <strong>Editar a associação abaixo</strong> ou <strong>Tentar novamente</strong>. <strong>Pausar</strong> e <strong>Retomar</strong> param e reiniciam a sincronização."
+    ]
+  },
+  "watchers": {
+    "title": "Avisar as pessoas quando o trabalho ligado muda",
+    "text": [
+      "<strong>Definições do quadro…</strong> → <strong>Observadores</strong> indica as pessoas que recebem um alerta quando um ticket ligado é movido ou reatribuído no fornecedor, depois de ter sido importado pela primeira vez. As alterações feitas no Nessie, e os próprios tickets do Nessie, não geram alertas para elas."
+    ]
+  },
+  "linear": {
+    "title": "Equipas do Linear em vários quadros",
+    "text": [
+      "Uma ligação ao Linear pode importar uma equipa inteira ou projetos selecionados do Linear, e enviar cada projeto para um quadro próprio, neste projeto ou noutro. Só a pessoa que ligou a conta do Linear pode configurar isto. Nesses quadros, o Linear gere as colunas: os seus nomes, a ordem e os novos estados seguem o Linear, e os movimentos usam o estado exato do Linear."
+    ]
+  },
+  "remove": {
+    "title": "Remover uma fonte",
+    "text": [
+      "Escolha <strong>Remover</strong> na fonte. Os seus tickets continuam no quadro como tickets comuns e deixam de ser atualizados. Nada é eliminado no fornecedor."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Pronta</strong>: a sincronizar normalmente.",
+      "<strong>Em pausa</strong>: a sincronização está parada até alguém a retomar.",
+      "<strong>O fornecedor deixou de aceitar esta ligação</strong>: inicie sessão de novo com <strong>Voltar a ligar</strong>.",
+      "<strong>O proprietário da conta deixou de ser membro ativo</strong>: outra pessoa liga a fonte com <strong>Ligar como eu</strong>.",
+      "<strong>Algo na associação precisa de uma decisão</strong>: um novo estado ou campo precisa de um lugar.",
+      "<strong>A sincronização continua a falhar</strong>: tente <strong>Tentar novamente</strong>; se continuar a falhar, verifique o acesso da conta no fornecedor."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um ticket ligado mostra a chave do fornecedor e uma ligação de volta para a questão.",
+      "No modo só de leitura, o fornecedor é dono do estado, do responsável e do título de um ticket. Os comentários escritos no Nessie permanecem no Nessie.",
+      "A prioridade e os campos personalizados não são escritos de volta no fornecedor.",
+      "Os quadros de Projetos do GitHub são apenas de leitura.",
+      "Ao remover um quadro, é oferecido mover as suas fontes para outro quadro, com os seus tickets; veja <boards>Quadros e tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triagem de novas questões do GitHub",
+    "text": [
+      "Peça ao seu CTO ou ao Designer de Agentes que faça a triagem das novas questões de um repositório GitHub ligado. Diga qual quadro usar, como escolher as etiquetas e a prioridade, e quando um duplicado pode ser fechado. Por exemplo: «Para as novas questões do Kelpie, etiquete os erros e os pedidos de funcionalidades, defina a prioridade, e ligue e feche os duplicados verdadeiros. Deixe abertos os duplicados incertos. Apenas triagem; não implemente nada.» O agente resolve por si o projeto, o repositório e a sua própria identidade; não precisa de fornecer identificadores internos."
+    ],
+    "steps": [
+      "Ligue o repositório em <strong>Definições do quadro…</strong> → <strong>Fontes ligadas</strong> com <strong>Leitura e escrita</strong>. O Nessie regista as atualizações em tempo real quando a conta GitHub ligada permite webhooks.",
+      "Um proprietário ou administrador da organização tem de pedir a regra. Numa conversa direta, o CTO pode configurar os seus próprios gatilhos quando o seu proprietário ativou a permissão <strong>Operador de projeto</strong>. Ou peça ao Designer de Agentes que configure o CTO. O CTO tem de já pertencer a um canal público desse projeto e ter as ferramentas de ticket de que precisa.",
+      "O agente responde com uma ligação para o gatilho guardado. Abra-a para inspecionar o repositório, as instruções e o destino. A mesma regra está em <strong>Admin</strong> → <strong>Automatizações</strong>, com o evento <strong>Nova questão do GitHub</strong>. Pode pausá-la ou editá-la aí, ou pedir ao agente."
+    ],
+    "after": [
+      "Também pode configurar a regra você mesmo: <strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Novo gatilho</strong>. Escolha o agente, o <strong>Evento</strong> e depois <strong>Nova questão do GitHub</strong>.",
+      "Só qualificam as questões criadas depois de a regra ser instalada. Importar questões antigas, comentários, edições e entregas repetidas de webhooks não inicia outra triagem. Cada questão que chega recebe a sua própria conversa no canal escolhido.",
+      "O agente pode comparar com os tickets do projeto e alterar as etiquetas, a prioridade, os comentários e o estado de fecho da questão recebida. As etiquetas, os comentários e o fecho são escritos de volta no GitHub. A prioridade mantém-se no Nessie. A triagem não dá ao agente acesso aos computadores nem inicia trabalho de implementação."
+    ]
+  }
+}

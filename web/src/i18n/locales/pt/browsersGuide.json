@@ -1,0 +1,92 @@
+{
+  "intro": "Quando um agente usa um navegador — para marcar, encomendar, publicar ou pesquisar algo num site —, pode acompanhar cada passo a partir da conversa, manter o navegador numa janela própria enquanto faz outra coisa e assumir o controlo em qualquer momento. O agente espera enquanto tem o controlo e continua quando o devolve.",
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Na conversa.</strong> Enquanto o agente usa o seu navegador, uma imagem em direto dele fica no canto inferior direito da conversa, acima da caixa de mensagens.",
+      "<strong>A coluna do Navegador.</strong> Carregue em <strong>Navegador</strong> na barra à direita de uma conversa com o agente. Num telemóvel, <strong>Navegador</strong> está no cabeçalho da conversa.",
+      "<strong>O seu próprio navegador.</strong> Abra a sua conversa consigo mesmo e carregue em <strong>Navegador</strong>. É aqui que inicia sessão nas contas que os seus agentes usam.",
+      "<strong>Quem pode usar um navegador.</strong> Abra o agente, depois <strong>Acesso</strong>, e encontre o interruptor <strong>Navegador</strong> em <strong>Navegador na cloud</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "steps": [
+      "Ligue uma conta de navegador na cloud. A sua própria fica em <strong>Contas ligadas</strong> nas suas definições; um proprietário ou administrador da organização liga a da empresa ou a de uma equipa em <strong>Ligações da empresa</strong>. O Nessie executa os navegadores na cloud na Browserbase.",
+      "Ative o <strong>Navegador</strong> no separador <strong>Acesso</strong> do agente. Um agente sem ele nunca abre um navegador.",
+      "Inicie sessão uma vez nas contas que o agente deve usar, como descrito em <signIn>Inícios de sessão e palavras-passe</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Acompanhe o trabalho",
+    "text": "A imagem no canto é o navegador do agente, em direto. Por baixo, uma linha indica quem tem o controlo — <strong>A Ada tem o controlo</strong> enquanto o agente trabalha — com um botão <strong>Assumir o controlo</strong> ao lado. Carregue na imagem para abrir o navegador na coluna do Navegador, onde está maior.",
+    "alt": "Uma conversa com o agente Ada. No canto inferior direito, uma pequena imagem em direto do navegador dela num site de companhia aérea, com «A Ada tem o controlo» e um botão Assumir o controlo por baixo.",
+    "caption": "A Ada reserva um voo; a conversa mostra o navegador dela no canto."
+  },
+  "dot": {
+    "title": "Ocultar, minimizar ou destacar",
+    "text": "Aponte para o pequeno ponto no canto superior direito da imagem e ele abre-se em três botões:",
+    "items": [
+      "<strong>Vermelho — Ocultar pré-visualização.</strong> Oculta a imagem deste navegador. O agente continua, e o próximo navegador que abrir volta a aparecer. Carregue em <strong>Navegador</strong> na barra para ver este.",
+      "<strong>Âmbar — Minimizar pré-visualização.</strong> Reduz a imagem a uma pequena pastilha no mesmo canto. Carregue na pastilha para repor a imagem.",
+      "<strong>Verde — Abrir na sua própria janela.</strong> Move o navegador para uma janela que pode colocar em qualquer ponto do ecrã."
+    ],
+    "alt": "A imagem do navegador com o ponto do canto aberto num botão vermelho, um âmbar e um verde.",
+    "caption": "O ponto abre-se em Ocultar pré-visualização, Minimizar pré-visualização e Abrir na sua própria janela."
+  },
+  "window": {
+    "title": "Mantenha-o numa janela própria",
+    "text": "A janela fica por cima das suas outras janelas, para que possa continuar a acompanhar enquanto trabalha noutra aplicação. No Nessie Desktop é uma janela da aplicação; no Chrome e no Edge é a janela de imagem no ecrã do próprio navegador. O Safari e o Firefox não a conseguem criar, por isso aí usa a coluna do Navegador. Enquanto a janela estiver aberta, a imagem do canto afasta-se; volta quando fechar a janela.",
+    "videoLabel": "Uma pessoa acompanha o agente Ada a reservar um voo, move o navegador dela para uma janela própria, aumenta a janela, assume o controlo para escolher um lugar e devolve-o.",
+    "videoCaption": "As ações do agente neste vídeo são roteirizadas, num site de uma companhia aérea fictícia.",
+    "sizesTitle": "O que aparece em cada tamanho",
+    "sizes": [
+      "<strong>Pequeno:</strong> apenas a página. Aponte para ela para ver quem tem o controlo e o botão <strong>Assumir o controlo</strong>.",
+      "<strong>Mais largo:</strong> <strong>Anterior</strong>, <strong>Seguinte</strong>, <strong>Recarregar</strong>, o endereço da página e quem tem o controlo.",
+      "<strong>Maior:</strong> os separadores do agente também ao longo do topo. A barra toma a cor da página que mostra."
+    ],
+    "sizesAlt": "A mesma janela do navegador em três tamanhos: só a página; a página com anterior, seguinte, recarregar e o endereço; e a página com os separadores também ao longo do topo."
+  },
+  "take": {
+    "title": "Assumir o controlo e devolver",
+    "steps": [
+      "Carregue em <strong>Assumir o controlo</strong> — na imagem do canto, na coluna do Navegador ou na janela. A partir do canto, o navegador abre-se em ecrã inteiro.",
+      "A linha passa a dizer <strong>Tem o controlo</strong>, e um contorno verde à volta da janela mostra que a página é sua. Clique, desloque-se e escreva como faria no seu próprio navegador; uma janela maior mostra-lhe também o endereço, os separadores e Anterior, Seguinte e Recarregar.",
+      "O agente espera: tudo o que tentar no navegador é recusado até devolver o controlo. Continua a ler a conversa, por isso diga-lhe o que alterou.",
+      "Carregue em <strong>Devolver à Ada</strong>. O agente continua a partir da página tal como a deixou."
+    ],
+    "alt": "A janela do navegador com «Tem o controlo» e um botão Devolver à Ada, um contorno verde à volta da janela, e o lugar 12A escolhido na página da companhia aérea.",
+    "someone": "Se a linha disser <strong>Outra pessoa tem o controlo</strong>, outra pessoa está a usar o navegador. <strong>Assumir o controlo</strong> fica desativado até ela o devolver."
+  },
+  "signIn": {
+    "title": "Inícios de sessão e palavras-passe",
+    "items": [
+      "<strong>Inicie sessão uma vez.</strong> Abra a sua conversa consigo mesmo, carregue em <strong>Navegador</strong>, escolha <strong>Equipa</strong> e inicie sessão na conta da forma habitual. O Nessie pede-lhe que confirme que o início de sessão é partilhado com a equipa inteira. A partir daí, os agentes com acesso ao navegador trabalham nessa conta.",
+      "<strong>O pessoal continua pessoal.</strong> Escolha <strong>Pessoal</strong> para as suas próprias contas. São usadas apenas nas suas conversas privadas com os seus próprios agentes.",
+      "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página precisa de uma palavra-passe ou de um código, o agente pede-lho com um cartão na conversa. O que escrever segue diretamente para o campo dessa página; o agente nunca o vê, e não fica guardado na conversa."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "note": "Ada é o nome do agente.",
+    "items": [
+      { "term": "A Ada tem o controlo", "meaning": "O agente está a trabalhar no navegador. Pode acompanhar, ou assumir o controlo." },
+      { "term": "Tem o controlo", "meaning": "Está a usar o navegador. O agente espera até devolver o controlo." },
+      { "term": "Tem o controlo noutra janela", "meaning": "Assumiu o controlo noutra janela ou separador. <strong>Assumir o controlo aqui</strong> move-o para esta." },
+      { "term": "Outra pessoa tem o controlo", "meaning": "Outra pessoa está a usar o navegador. Pode acompanhar até ela o devolver." },
+      { "term": "Ninguém tem o controlo", "meaning": "O navegador está aberto e ninguém o está a usar." },
+      { "term": "Apenas visualização", "meaning": "Pode acompanhar este navegador mas não o pode usar; só o seu proprietário privado pode." },
+      { "term": "Navegador fechado", "meaning": "O agente terminou com o navegador. Uma janela própria fecha-se sozinha um momento depois." }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "A imagem do canto atualiza-se a cada um segundo e meio; a coluna do Navegador e uma janela própria atualizam-se com mais frequência.",
+      "A imagem do canto serve apenas para acompanhar. Se fechar a janela em que estava a trabalhar, o seu controlo termina sozinho e o agente pode continuar.",
+      "Num telemóvel, ou quando a conversa é muito estreita, não há imagem no canto; use <strong>Navegador</strong> no cabeçalho da conversa.",
+      "As capturas de ecrã e os ficheiros que o agente transfere são guardados nos Documentos, onde a sua equipa os pode ver.",
+      "O Nessie Browser, o navegador integrado no Nessie no seu próprio computador, já abre como janela própria. Ainda não mostra uma imagem na conversa."
+    ]
+  }
+}
