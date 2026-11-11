@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Fiecare răspuns al unui agent este scris de un model AI. În Nessie, acesta este de obicei un model pe care îl oferă organizația dvs., plătit cu creditele echipei. Dar multe echipe plătesc deja pentru Codex sau Claude Code, iar unele își rulează propriile modele pe propriile mașini. Nessie Computer le permite agenților dumneavoastră să folosească oricare dintre ele.",
+    "Agentul nu se mută. Instrucțiunile, instrumentele, permisiunile, memoria și conversațiile sale rămân în Nessie, iar Nessie decide în continuare ce poate citi și ce poate face. Se mută doar scrierea fiecărui răspuns: către planul pe care îl plătiți sau către un model pe care îl găzduiți."
+  ],
+  "ways": {
+    "title": "Două moduri, și nu sunt același lucru",
+    "items": [
+      "<strong>Propriul dvs. plan AI.</strong> Codex sau Claude Code, autentificate pe un computer al dumneavoastră. Nessie Computer îi dă programului fiecare cerere, iar programul o trimite către OpenAI sau Anthropic, conform planului dvs. Modelul tot rulează în cloud-ul lor. Ce se schimbă este cine plătește: planul dvs., fără nicio taxă de la Nessie și fără credite de echipă.",
+      "<strong>Un model pe care îl găzduiți.</strong> Greutățile rulează pe hardware pe care îl controlați: Ollama sau orice server care vorbește API-ul de chat OpenAI — llama.cpp, LM Studio, vLLM sau un server propriu, precum Strata. Poate rula chiar pe computer sau pe o altă mașină din rețeaua biroului. Cererile merg de la Nessie Computer către acel server și nicăieri altundeva."
+    ],
+    "after": "Oricum ar fi, cererea poartă contextul de care are nevoie agentul pentru sarcină, astfel încât ajunge la acel computer. Alegeți un model găzduit atunci când cuvintele nu trebuie să ajungă la o companie de AI; alegeți un plan atunci când vreți un model de vârf pe care îl plătiți deja.",
+    "figure": {
+      "alt": "Fila AI din Nessie Computer: Claude Code autentificat și disponibil echipei, Codex neinstalat și un server de model numit Studio GPU, online.",
+      "caption": "Ambele moduri într-o singură fereastră: Claude Code rulează pe planul proprietarului său, iar un server de model pe același computer."
+    }
+  },
+  "how": {
+    "title": "Cum funcționează",
+    "text": "Nessie Computer rulează pe mașina dvs. și rămâne conectat la Nessie. Când agentul are nevoie de un răspuns, Nessie construiește cererea și o trece pe conexiunea aceea. Nessie Computer o predă programului sau serverului de model și trimite răspunsul înapoi. Nimic din rețeaua dvs. nu trebuie deschis către internet.",
+    "items": [
+      "Modelul doar scrie. Când vrea să folosească un instrument, Nessie rulează instrumentul cu permisiunile agentului, exact ca la orice alt model.",
+      "Nu există rezervă. Dacă computerul este oprit sau modelul a dispărut, agentul spune de ce și așteaptă; nu trece niciodată în tăcere pe un model din cloud.",
+      "Un computer, o coadă. Cererile tuturor celor care folosesc acel computer se succed pe rând."
+    ]
+  },
+  "setup": {
+    "title": "Configurați-l în cinci pași",
+    "steps": [
+      "Un proprietar sau administrator al organizației deschide <strong>Admin</strong> › <strong>AI models</strong> și activează <strong>AI on people’s own computers</strong>.",
+      "Instalați Nessie Computer pe mașină și adăugați-o la echipa dvs.",
+      "Codex sau Claude Code autentificate acolo apar singure în fila lor <strong>AI</strong>. Pentru un server de model, apăsați <strong>Add a model server</strong>, dați-i un nume și adresa lui și spuneți dacă rulează pe acest computer sau în rețeaua dvs. locală.",
+      "Deschideți <strong>Settings</strong> › <strong>Model</strong> al agentului dumneavoastră, alegeți modelul sub <strong>Your computers</strong> și salvați.",
+      "Cereți agentului ceva scurt și verificați că pagina lui numește computerul pe care rulează."
+    ],
+    "figure": {
+      "alt": "Fila AI din Nessie Computer, cu formularul Model server: un nume, adresa serverului și locul unde rulează.",
+      "caption": "Adăugați un server de model în Nessie Computer după adresa lui. Orice server care răspunde la API-ul de chat OpenAI funcționează."
+    }
+  },
+  "control": {
+    "title": "Cine decide",
+    "items": [
+      "Organizația decide dacă persoanele pot folosi deloc AI pe propriile computere și poate bloca această opțiune pentru fiecare echipă.",
+      "Doar proprietarul computerului îi alege AI-ul și doar pentru propriii agenți. Alegerea și salvarea reprezintă aprobarea.",
+      "Un agent de echipă rulează pe computerul cuiva pentru colegii acelei persoane doar cât timp computerul este partajat cu echipa. Partajarea poate fi oprită oricând."
+    ]
+  },
+  "see": {
+    "title": "Configurați-l",
+    "text": "Ghidul pas cu pas, cu adresele exacte care funcționează și sensul fiecărei stări, este <guide>Modelele AI de pe propriile computere</guide>. Instalarea aplicației este descrisă la <setup>Configurarea Nessie Computer</setup>.",
+    "cta": "Solicitați o invitație"
+  }
+}
