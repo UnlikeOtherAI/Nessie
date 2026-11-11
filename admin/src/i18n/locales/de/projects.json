@@ -578,7 +578,7 @@
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können Board-Einstellungen ändern.",
     "sourcesError": "Projektquellen konnten nicht geladen werden.",
     "sourcesLoading": "Projektquellen werden geladen…",
-    "columnsDescription": "Jede Spalte entspricht einer Lebenszyklusphase, damit Agenten und Genehmigungen weiterhin funktionieren.",
+    "columnsDescription": "Benennen Sie Ihre Spalten und ziehen Sie die Griffe mit den drei Balken, um die Reihenfolge zu ändern.",
     "readOnlyGeneralDescription": "Diese Werte beschreiben das Board für alle im Projekt.",
     "columnsMemberDescription": "Spalten werden von Projektmitgliedern verwaltet.",
     "watchersPermission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können sehen oder ändern, wer Quellenupdates erhält.",
@@ -586,8 +586,6 @@
     "renameColumnError": "Spalte konnte nicht umbenannt werden",
     "changeCategoryError": "Spaltenkategorie konnte nicht geändert werden",
     "bindingError": "Anzeige dieser Spalte konnte nicht geändert werden",
-    "moveUp": "Nach oben verschieben",
-    "moveDown": "Nach unten verschieben",
     "columnName": "Spaltenname",
     "columnCategory": "Spaltenkategorie",
     "shows": "Zeigt",
@@ -620,7 +618,9 @@
     "projectManager": "Projektmanager",
     "projectManagerDescription": "Beschreiben Sie, welche Tickets die Agenten bearbeiten sollen und wie. Der Projektmanager richtet den Ablauf mit Ihnen ein.",
     "askProjectManager": "Mit dem Projektmanager einrichten",
-    "projectManagerError": "Der Projektmanager konnte nicht geöffnet werden. Versuchen Sie es erneut."
+    "projectManagerError": "Der Projektmanager konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+    "columnsMappingDescription": "Ordnen Sie jede Spalte einer Phase zu und wählen Sie, welche Status der verbundenen Quellen sie anzeigt.",
+    "reorderError": "Die Spalten konnten nicht neu angeordnet werden. Versuchen Sie es erneut."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Entferne eine andere Projektverknüpfung in diesem Team, um diese hinzuzufügen.",
@@ -1094,7 +1094,8 @@
     "deleteNoEpicLeft_other": "{{count}} dieser Epics enthalten Tickets. Entfernen Sie zuerst deren Tickets oder legen Sie einen weiteren Epic-Typ an.",
     "deleteTicketsInEpic": "{{count}} dieser Tickets liegen in einem Epic und können daher keine Epics werden.",
     "deleteTicketsInEpic_one": "{{count}} dieser Tickets liegt in einem Epic und kann daher kein Epic werden.",
-    "deleteTicketsInEpic_other": "{{count}} dieser Tickets liegen in einem Epic und können daher keine Epics werden."
+    "deleteTicketsInEpic_other": "{{count}} dieser Tickets liegen in einem Epic und können daher keine Epics werden.",
+    "edit": "{{name}} bearbeiten"
   },
   "boardTypeFilter": {
     "label": "Board nach Typ filtern",
