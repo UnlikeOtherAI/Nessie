@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolumner",
     "text": [
-      "Varje kolumn tillhör ett steg: <strong>Att göra</strong>, <strong>Pågår</strong>, <strong>Granskning</strong> eller <strong>Klar</strong>. Steget är det ett ärendes status följer, så agenter och godkännanden fortsätter fungera oavsett vad du kallar kolumnen."
+      "Anpassade tavlor använder de kolumnnamn du väljer. Kontroller för steg och mappning av källstatus visas bara när tavlan har en ansluten källa. Befintliga ärendestatusar och agentarbetsflöden behålls när du byter namn på eller ordnar om kolumner. Ordningen i den här listan är ordningen från vänster till höger på tavlan."
     ],
     "steps": [
       "Öppna <strong>Tavlans inställningar…</strong> → <strong>Kolumner</strong>.",
-      "För att lägga till en skriver du ett namn bredvid <strong>Lägg till kolumn</strong>, väljer dess steg och väljer <strong>Lägg till kolumn</strong>. En emoji är valfri.",
-      "Byt namn på en kolumn genom att redigera dess namn; flytta den med pilarna; ändra dess steg med menyn bredvid.",
+      "För att lägga till en skriver du ett namn bredvid <strong>Lägg till kolumn</strong> och väljer <strong>Lägg till kolumn</strong>. En emoji är valfri.",
+      "Byt namn på en kolumn genom att redigera dess namn. Dra dess handtag med tre streck upp eller ner för att ändra ordningen. Med tangentbord: fokusera handtaget, tryck på mellanslag, använd pilarna upp och ner och tryck på mellanslag för att släppa det. Escape avbryter en flytt.",
+      "Om tavlan har en ansluten källa väljer du varje kolumns steg och de externa statusar den visar. Källor som är anslutna till andra tavlor lägger inte till mappningskontroller här; se <sources>Anslutna källor till tavlor</sources>.",
       "<strong>Ta bort</strong> tar bort en kolumn. Dess ärenden flyttas till den första kolumnen med samma steg; inget arbete raderas."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Ärendetyper och epics",
     "text": [
-      "En ärendetyp anger vad ett ärende är: en bugg, en funktion, ett designjobb. Varje tavla har egna typer; en ny tavla börjar med Bugg, Funktion och Epic. Hantera dem under <strong>Tavlans inställningar…</strong> → <strong>Typer</strong>: <strong>Ny typ</strong> lägger till en med namn, färg och märke, och varje typ kan byta namn, färg, ordning eller tas bort. När du tar bort en typ frågar Nessie vilken typ dess ärenden ska få i stället."
+      "En ärendetyp anger vad ett ärende är: en bugg, en funktion, ett designjobb. Varje tavla har egna typer; en ny tavla börjar med Bugg, Funktion och Epic. Öppna <strong>Tavlans inställningar…</strong> → <strong>Typer</strong>. Välj pennknappen <strong>Redigera</strong> bredvid en typ, ändra dess namn och välj sedan <strong>Spara</strong> eller <strong>Avbryt</strong>. Färg- och märkeskontrollerna ändrar hur den visas. Dra samma handtag med tre streck som på fliken Kolumner för att ordna om typerna; tangentbordskontrollerna fungerar på samma sätt. Det här är ordningen som visas när du väljer ett ärendes typ.",
+      "<strong>Ny typ</strong> lägger till en med namn, färg och märke. En typ är antingen ett vanligt ärende eller en epic, vilket väljs när den skapas. När du tar bort en typ frågar Nessie vilken typ dess ärenden ska få i stället."
     ]
   },
   "epics": {

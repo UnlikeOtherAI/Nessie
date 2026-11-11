@@ -1,7 +1,35 @@
 {
   "docs": {
     "sidebar": "Dokumentation",
-    "sections": { "guides": "Använd Nessie", "setup": "Konfigurera och anslut" },
+    "categories": {
+      "agents": {
+        "label": "Agenter",
+        "summary": "Skapa agenter, prata med dem och sätt dem igång med scheman och händelser."
+      },
+      "projects": {
+        "label": "Projekt och tavlor",
+        "summary": "Ordna arbete i projekt, tavlor och ärenden, och följ det på instrumentpaneler."
+      },
+      "documents": {
+        "label": "Dokument",
+        "summary": "Skriv, dela och synkronisera dokument och kalkylblad med personer och agenter."
+      },
+      "clients": {
+        "label": "Kunder och försäljning",
+        "summary": "Svara kunder på alla kanaler, sköt CRM:et och nå ut till listor."
+      },
+      "computers": {
+        "label": "Datorer",
+        "summary": "Ge agenter en riktig dator och kör dem på AI-modeller du redan har."
+      },
+      "connect": {
+        "label": "Installera och anslut",
+        "summary": "Installera Nessie, använd dess API och anslut ChatGPT, Claude och MCP-verktyg."
+      }
+    },
+    "menu": {
+      "expand": "Visa sidorna i {{category}}"
+    },
     "search": {
       "label": "Sök i dokumentationen",
       "placeholder": "Sök i dokumenten",
