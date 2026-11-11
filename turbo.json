@@ -548,6 +548,10 @@
     "test:billing-mode": {
       "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
     },
+    "test:organisation-model-run": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:billing-organisation": {
       "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
     },
