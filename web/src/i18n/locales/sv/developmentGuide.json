@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": "Mjukvaruarbete i Nessie körs på datorer som du ansluter. En agent — oftast en som du kallar CTO — skriver och organiserar ärenden på en projekttavla, plockar upp dem när du tilldelar dem, och utför arbetet på en av dina datorer med Claude Code, Codex eller ett annat program som är installerat där. Du följer varje kodsession när den sker och svarar på det den frågar, från din webbläsare eller din telefon."
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>CTO-agenten:</strong> öppna den under <strong>Agenter</strong>, eller prata med den i en projektkanal där den finns.",
+      "<strong>Ärendearbetsflöden:</strong> öppna projektets tavla och sedan <strong>Konfigurera → Tavlans inställningar… → Sätt upp med Project Manager</strong>.",
+      "<strong>Kodsessioner:</strong> <strong>Dev</strong>, under Projekt i sidofältet. Samma sessionssida öppnas från <strong>Admin › Datorer</strong> → en dator → <strong>Sessioner</strong> → <strong>Följ</strong>.",
+      "<strong>Starta en Codex-session själv:</strong> <strong>Dev</strong> → en dator under <strong>Datorer</strong> → <strong>Ny session</strong>. Bara personen som anslöt datorn ser den.",
+      "<strong>Vem som får använda en dator:</strong> <strong>Admin › Datorer</strong> → datorn → <strong>Agenter</strong> och <strong>Personer</strong>. Ett projekt listar sina datorer under <strong>Inställningar › Datorer</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Installera <strong>Nessie Computer</strong> på Mac-datorn, PC:n eller Linux-maskinen där arbetet ska köras, och anslut den till ditt team. <setup>installationsguiden</setup> går igenom det.",
+      "Installera och logga in i de kodassistenter du vill att agenter ska använda — Claude Code, Codex eller något annat verktyg för kommandoraden — på den datorn, under samma konto som Nessie Computer körs som. På macOS och Linux behöver terminalsessioner dessutom tmux.",
+      "I Nessie Computer på den datorn öppnar du <strong>Åtkomst</strong> och lägger till projektets mapp under <strong>Mappar</strong>. Claude Code, Codex och T3 Code får köras direkt; alla andra program frågar dig på datorn först.",
+      "Ha ett projekt med en tavla för arbetet. Vilken medlem som helst i projektet kan ändra dess tavlinställningar."
+    ]
+  },
+  "cto": {
+    "title": "Sätt upp CTO-agenten",
+    "intro": "CTO:n är en vanlig Nessie-agent som du skapar och namnger; Nessie installerar ingen åt dig. Ge den uppdraget med vanliga ord, så planerar den tillsammans med dig, skriver ärenden och utför kodningsarbetet.",
+    "steps": [
+      "Öppna <strong>Agenter</strong>, välj <strong>Ny agent</strong> och beskriv uppdraget för <strong>Agent Designer</strong> — till exempel ”En CTO som omvandlar våra planer till ärenden på webbplatstavlan och bygger dem på vår Mac för bygget”.",
+      "Lägg till agenten i projektets kanal, så att den kan läsa tavlan och prata med teamet där.",
+      "På datorns sida öppnar du <strong>Agenter</strong> och slår på CTO:n. Ändringar sparas direkt.",
+      "Be den om en plan i dess konversation eller i projektkanalen. Den kan skapa ärenden, skriva deras beskrivningar och checklistor, sätta etiketter på dem och placera dem i rätt kolumn."
+    ],
+    "operator": "För att låta CTO:n också sätta upp projekt, tavlor, kolumner, etiketter och ärendearbetsflöden åt dig kan en ägare eller administratör i organisationen ge den behörigheten <strong>projektoperatör</strong> — fråga Agent Designer eller din personliga assistent. Den agerar då med exakt rättigheterna hos personen som talar med den, bara i en projektkanal där den finns, och aldrig på eget schema eller i eget ärendearbete. Den kan inte ändra vem som finns i ett projekt eller vem som får använda en dator."
+  },
+  "tickets": {
+    "title": "Skicka ärenden till en dator",
+    "intro": "Ett ärendearbetsflöde berättar för agenten vilka ärenden den ska arbeta med, hur den ska göra det och när den ska sluta. Project Manager sätter upp det tillsammans med dig.",
+    "steps": [
+      "Öppna tavlan och välj sedan <strong>Konfigurera → Tavlans inställningar…</strong>, och tryck på <strong>Sätt upp med Project Manager</strong>.",
+      "Berätta för Project Manager vad som ska hända — till exempel ”När ett ärende tilldelas CTO, bygg det på en dator, öppna en pull request och flytta ärendet till Granskning.” Den sätter upp arbetsflödet och läser upp det för dig.",
+      "Tilldela ett ärende till CTO:n, eller flytta det till en kolumn som arbetsflödet plockar från. Arbetet startar där: kolumnen visar <strong>Agentarbetsflöde: CTO</strong>, och ärendet visar agenten, dess status och när den började.",
+      "Agenten öppnar en kodsession på en av de datorer den får använda. Den visas i <strong>Dev</strong> direkt."
+    ],
+    "rules": "Nytt arbete startar bara när en person tilldelar ett ärende eller flyttar det till en kolumn för uppplockning. Ärenden som en agent skapar eller flyttar själv startar inget arbete, så en plan som CTO:n skriver väntar på dig. Att flytta ärendet till Klar — eller den slutkolumn som arbetsflödet anger — avslutar arbetet. Du kan också sätta upp ett arbetsflöde från agentens sida: <strong>Utlösare → Ny utlösare → Ärendeändring</strong>.",
+    "computers": "Varje körning erbjuds varje tillgänglig dator som agenten får använda. Om ingen är online kan agenten välja en annan eller kolla igen senare, enligt vad dess arbetsflöde säger. I din egen konversation med CTO:n kan du också bara be den göra något på en av dess datorer; inget ärende behövs."
+  },
+  "dev": {
+    "title": "Följ och svara i Dev",
+    "intro": "<strong>Dev</strong> listar kodarbetet på varje dator du kan nå: arbete som agenter startat, och arbete du startat själv. Öppna en session för att se dess konversation och, för ett vanligt kommandofönster, dess levande skärm.",
+    "sections": "Listan har fyra delar. <strong>Datorer</strong> visar varje maskin och hur mycket av ditt arbete som ligger på den; öppna en för dess mätvärden och, på dina egna datorer, gränserna för Claude Code och Codex. <strong>Aktiva sessioner</strong> är det som körs, med det som behöver dig först. <strong>Vilande sessioner</strong> och <strong>Avslutade sessioner</strong> startar hopfällda.",
+    "rollout": "Dev når team i omgångar. Om du inte ser det i ditt sidofält ännu, öppna <strong>Admin › Datorer</strong>, välj datorn och sedan <strong>Sessioner → Följ</strong>: det är samma sida, med samma knappar."
+  },
+  "start": {
+    "title": "Starta en Codex-session själv",
+    "intro": "Du behöver inget ärende för att sätta Codex i arbete. Personen som anslöt en dator kan starta en Codex-session på den från Dev, och din personliga assistent startar den åt dig.",
+    "steps": [
+      "Öppna <strong>Dev</strong>, och sedan datorn under <strong>Datorer</strong>.",
+      "Tryck på <strong>Ny session</strong> överst på sidan.",
+      "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>.",
+      "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
+      "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
+    ],
+    "assistant": "Din förfrågan visas i din personliga assistents konversation som ditt eget meddelande, och assistenten svarar där. Om den behöver ditt godkännande först säger dialogen det och länkar till konversationen. Om Codex inte startade säger dialogen varför, och assistenten förklarar det i konversationen.",
+    "before": "Din personliga assistent måste få använda datorn: på datorns sida öppnar du <strong>Agenter</strong> och slår på den. Om <strong>Ny session</strong> saknas säger sidan i stället varför — till exempel att datorn är offline eller pausad, eller att Codex inte är konfigurerat på den."
+  },
+  "answer": {
+    "title": "Svara på det en session frågar om",
+    "intro": "Kodassistenter stannar för att fråga innan de kör ett kommando, ändrar filer, använder ett verktyg, behöver ett svar eller behöver en nyckel. Varje fråga är ett kort i slutet av sessionens konversation.",
+    "steps": [
+      "Öppna sessionen från <strong>Aktiva sessioner</strong>. Dess rad säger <strong>Behöver godkännande</strong>, <strong>Har en fråga</strong> eller <strong>Begär en hemlighet</strong>.",
+      "Läs kortet: det exakta kommandot och mappen, filerna med <strong>Visa ändringarna</strong>, eller frågan.",
+      "Tryck på en av knapparna assistenten erbjuder. Kortet säger när datorn har tagit emot ditt svar.",
+      "För att styra i stället skriver du i meddelandefältet och trycker på <strong>Skicka</strong>. Medan ett godkännande väntar står knappen <strong>Neka och skicka</strong>: den nekar begäran och ger assistenten ditt meddelande som dess nästa instruktion."
+    ],
+    "headers": {
+      "asks": "När den frågar om att",
+      "answer": "Du kan"
+    },
+    "rows": [
+      {
+        "asks": "Köra ett kommando",
+        "answer": "<strong>Godkänn</strong>, <strong>Godkänn för den här sessionen</strong>, <strong>Neka</strong> eller <strong>Stoppa steget</strong>"
+      },
+      {
+        "asks": "Ändra filer",
+        "answer": "Kontrollera dem med <strong>Visa ändringarna</strong>, och svara sedan som för ett kommando"
+      },
+      {
+        "asks": "Använda ett verktyg",
+        "answer": "<strong>Tillåt</strong>, <strong>Tillåt för den här sessionen</strong> eller <strong>Neka</strong>"
+      },
+      {
+        "asks": "Besvara frågor",
+        "answer": "Välj eller skriv ett svar, flytta med <strong>Föregående</strong> och <strong>Nästa</strong>, och skicka sedan med <strong>Skicka in</strong>"
+      },
+      {
+        "asks": "Ha en hemlighet, till exempel en API-nyckel",
+        "answer": "Klistra in den i sitt eget fält och spara. Den går direkt till datorn, visas aldrig i konversationen, och Nessie sparar den inte"
+      }
+    ],
+    "alerts": "Du får veta det när du är på annat håll: ett meddelande med <strong>Öppna session</strong> medan Nessie är öppet, och en post i din klocka när en session på din dator väntar på dig, avslutar sitt steg, misslyckas eller stängs. <strong>Inställningar › Aviseringar › Kodsessioner</strong> slår på eller av push-aviseringarna på dina enheter."
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "headers": {
+      "word": "På skärmen",
+      "meaning": "Vad det betyder"
+    },
+    "rows": [
+      {
+        "word": "Behöver dig",
+        "meaning": "Sessionen väntar på ditt svar eller ditt nästa meddelande."
+      },
+      {
+        "word": "Körs",
+        "meaning": "Startar eller arbetar. Inget att göra."
+      },
+      {
+        "word": "Vilande",
+        "meaning": "En sparad konversation vars livestatus datorn inte kan se, ofta en som startats utanför Nessie."
+      },
+      {
+        "word": "Avslutad",
+        "meaning": "Avbruten, misslyckad eller stängd."
+      },
+      {
+        "word": "Väntar på godkännande i Codex",
+        "meaning": "Frågan hör till programmets eget fönster på datorn. Svara där."
+      },
+      {
+        "word": "startad utanför Nessie",
+        "meaning": "Du eller någon annan startade den här sessionen på datorn själv."
+      },
+      {
+        "word": "Endast läsning",
+        "meaning": "Sessionen är delad med dig. Bara personen som anslöt datorn kan svara eller skicka indata."
+      },
+      {
+        "word": "Pausad på datorn",
+        "meaning": "Dess ägare pausade den i Nessie Computer. Arbetet väntar tills de återupptar det där."
+      },
+      {
+        "word": "Avstängd",
+        "meaning": "Pausad i Nessie. Agenter kan inte använda den förrän någon slår på den igen."
+      },
+      {
+        "word": "Svarar inte",
+        "meaning": "Datorn sover eller Nessie Computer körs inte. Svar väntar tills den ansluter igen."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Claude Code- och Codex-sessioner som redan finns på din dator",
+    "text": "Nessie hittar också de Claude Code- och Codex-konversationer du startat själv på en ansluten dator. De visas i Dev markerade med <strong>startad utanför Nessie</strong>, oftast under Vilande, eftersom datorn inte alltid kan avgöra om de arbetar. Agenter med åtkomst till datorn kan läsa dem och skicka dem ett meddelande.",
+    "switch": "Omkopplaren finns på datorn: i Nessie Computer, <strong>Åtkomst → Kodassistenter → Låt agenter läsa och skicka meddelanden till dina Claude Code- och Codex-konversationer</strong>. Att stänga av den låter konversationerna fortsätta köra.",
+    "send": "Att skicka till dem är experimentellt: <strong>Köa för Codex</strong> lägger ditt meddelande i Codex-kön, och <strong>Skicka till Claude</strong> når en Claude Code-session som är inställd att ta emot meddelanden från Nessie. Nessie kan inte bekräfta när något av dem läser det. En begäran som väntar i ett sådant program besvaras i det programmet."
+  },
+  "sharing": {
+    "title": "Dela en dator",
+    "intro": "En dator är från början bara din. Dela den från dess sida i <strong>Admin › Datorer</strong>, eller från menyn <strong>Åtkomst</strong> bredvid den i listan.",
+    "steps": [
+      "Under <strong>Personer</strong> slår du på <strong>Alla i</strong> ditt team, eller väljer <strong>Lägg till personer</strong> och ger varje person <strong>Kan använda</strong> eller <strong>Admin</strong>.",
+      "Under <strong>Projekt</strong> väljer du <strong>Lägg till ett projekt</strong> för att låta dess medlemmar använda datorn för det projektets arbete.",
+      "Under <strong>Agenter</strong> slår du på varje agent som får använda den."
+    ],
+    "who": "Personer som kan använda en dator kan starta vilken agent som helst som tillåts på den, för sitt eget arbete. En <strong>Admin</strong> hanterar också dess agenter, delning och livscykel. Att dela med teamet eller ett projekt låter också teamets administratörer hantera den. Att använda en dator öppnar inte någon annans konversationer på den.",
+    "drive": "Varje session på en dator körs som personen som anslöt den. Den personen svarar på dess frågor, skickar indata till den och stänger den. Personer som en session är delad med kan läsa konversationen och korten, utan knappar."
+  },
+  "pause": {
+    "title": "Pausa eller stäng av en dator",
+    "headers": {
+      "action": "Åtgärd",
+      "where": "Var",
+      "effect": "Vad den gör"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pausa</strong> / <strong>Återuppta</strong>",
+        "where": "Nessie Computer, i menyraden eller aviseringsytan",
+        "effect": "Agenter startar inget nytt på den här datorn. Arbete som redan startat blir klart. Nessie visar <strong>Pausad på datorn</strong>. Du kan pausa ett team eller alla."
+      },
+      {
+        "action": "<strong>Stäng av tills vidare</strong> / <strong>Slå på</strong>",
+        "where": "Nessie, datorns meny <strong>Stäng av eller ta bort</strong>",
+        "effect": "Nessie skickar inget arbete till datorn tills den slås på igen."
+      },
+      {
+        "action": "<strong>Koppla bort</strong> eller <strong>Ta bort från Nessie</strong>",
+        "where": "Nessie, samma meny",
+        "effect": "Avslutar anslutningen för gott. Anslut datorn igen för att använda den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "<strong>Program körs som du.</strong> En kodassistent som en agent startar körs under datorns ägares konto, med det kontots filer och inloggningar. Programreglerna i Nessie Computer avgör vilka program som får starta; de begränsar inte vad ett program gör efter det.",
+      "<strong>Reglerna finns på datorn.</strong> Mappar, program, webbplatser och lokala appar ställs bara in i Nessie Computer och ingen annanstans. Nessie avgör vilka personer och agenter i teamet som får använda datorn.",
+      "<strong>Terminaler följs, de skrivs inte i.</strong> Ett vanligt kommandofönster visar sin levande skärm i Nessie; ingen kan skriva i det från Nessie.",
+      "<strong>Varje team står för sig.</strong> En dator som ansluten till ett team visas aldrig i ett annat, inte ens för samma person.",
+      "<strong>Att följa startar inget.</strong> Att öppna en session läser bara den. Bara personen som anslöt datorn kan trycka på <strong>Stäng</strong>."
+    ],
+    "more": "För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>. För den större bilden, läs <article>Mjukvaruutveckling med Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "En kodsession i Dev: listan över sessioner till vänster, och till höger Claude Code som frågar om att köra projektets tester, med Godkänn, Godkänn för den här sessionen, Neka och Stoppa steget.",
+      "caption": "En session som väntar på godkännande. Kortet visar det exakta kommandot och mappen det körs i."
+    },
+    "phone": {
+      "alt": "Samma godkännandekort i en telefon, med kommandot och de fyra knapparna.",
+      "caption": "Samma svar från en telefon."
+    },
+    "people": {
+      "alt": "En dators flik Personer i Nessie: en omkopplare för alla i teamet, ägaren och en person med Kan använda, samt ett projekt.",
+      "caption": "Personer avgör vem som får använda datorn; Agenter avgör vilka agenter."
+    }
+  }
+}
