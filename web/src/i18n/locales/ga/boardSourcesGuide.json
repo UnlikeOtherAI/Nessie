@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil foinsí nasctha",
+    "text": [
+      "Má tá do chuid oibre cheana i GitHub, Jira, Linear nó Trello, ní gá duit í a bhogadh. Ceangail le clár í, agus léirítear a saincheisteanna ann mar thicéid taobh le Nessie féin, ionas go n-oibríonn daoine agus gníomhairí ó chlár amháin. Is tusa a chinneann an léann an clár iad amháin nó an féidir leis athrú a dhéanamh orthu freisin."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "Ar an gclár: <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong> → <strong>Foinsí nasctha</strong>.",
+      "Ar chlár le foinsí, liostálann <strong>Cumraigh</strong> gach foinse freisin agus <strong>Sync</strong> in aice léi, agus insíonn sé cathain a nuashonraíodh go deireanach í."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Caithfidh tú a bheith i do bhall den tionscadal, nó ina úinéir nó riarthóir eagraíochta.",
+      "Teastaíonn cuntas uait leis an soláthraí a fheiceann an obair. Ritheann an sioncrónú mar thusa, mar sin taispeánann an clár an méid is féidir lena chuntas féin a fheiceáil.",
+      "Le haghaidh GitHub, oscail roghchlár do chuntais → <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong> → <strong>Uirlisí tionscadail</strong>, agus ansin nasc do chuntas. Teastaíonn rochtain ar an stór agus cead chun a webhooks a bhainistiú le haghaidh nuashonruithe beo. Is féidir leat teoken pearsanta rochtana clasaiceach a úsáid ina ionad, le <code>repo</code>, <code>read:project</code> agus <code>read:org</code>. Cuir <code>admin:repo_hook</code> leis le haghaidh nuashonruithe beo; gan é, seiceálann Nessie athruithe gach cúpla nóiméad."
+    ]
+  },
+  "connect": {
+    "title": "Nasc foinse",
+    "steps": [
+      "Oscail <strong>Socruithe clár…</strong> → <strong>Foinsí nasctha</strong> agus roghnaigh <strong>Nasc foinse</strong>.",
+      "Faoi <strong>Cuntas</strong>, roghnaigh cuntas a nasc tú cheana, nó nasc ceann: <strong>Logáil isteach i</strong> an soláthraí, greamaigh eochair, nó le haghaidh GitHub greamaigh do <strong>Teoken pearsanta rochtana</strong>.",
+      "Faoi <strong>Cad le tabhairt isteach</strong>, roghnaigh an stór, an tionscadal, an clár nó an fhoireann.",
+      "Roghnaigh <strong>Cuir foinse leis</strong>. Tosaíonn an chéad sioncrónú, agus léirítear an obair ar an gclár."
+    ],
+    "after": [
+      "Is féidir le clár níos mó ná foinse amháin a bheith aige, agus fanann a thicéid Nessie féin air taobh leo."
+    ]
+  },
+  "mapping": {
+    "title": "Meaitseáil stádais, réimsí agus daoine",
+    "text": [
+      "Tar éis an chéad sioncrónaithe, taispeánann socruithe na foinse cad a fuair Nessie, agus cinneann tusa cá rachaidh gach cuid:"
+    ],
+    "items": [
+      "<strong>Stáit</strong>: cén chéim colúin a bhaineann le gach stádas ón soláthraí. Roghnaigh <strong>Réamhshocrú</strong> amháin do gach colún, ionas go mbeidh a fhios ag Nessie cén stádas le húsáid nuair a bhogann tú cárta.",
+      "<strong>Réimsí</strong>: an iompórtáiltear gach réimse ón soláthraí, mar shampla mar lipéid, nó <strong>Níor iompórtáladh</strong>.",
+      "<strong>Daoine</strong>: cé hé cé ag an soláthraí i Nessie. <strong>Meaitseáiltear de réir ríomhphoist</strong> daoine nuair a roinneann an soláthraí seoladh; roghnaigh an chuid eile. Coinníonn duine ar bith atá fágtha <strong>Gan nasc</strong> an t-ainm a fuair sé ón soláthraí ar an gcárta.",
+      "<strong>Mód scríbhneoireachta</strong>: fágann <strong>Léamh amháin</strong> an soláthraí i gceannas, agus diúltaítear do bhogadh a athródh céim ticéid. Ceadaíonn <strong>Léigh agus scríobh</strong> do bhogadh ar an gclár an tsaincheist a bhogadh sa soláthraí, faoin gcuntas a nasc í."
+    ]
+  },
+  "sync": {
+    "title": "Coinnigh go hathnuaite í",
+    "text": [
+      "Insíonn gach foinse conas a fhanann sí cothrom le dáta: <strong>Nuashonruithe beo</strong>, <strong>Seiceálann gach</strong> cúpla nóiméad, nó <strong>Sioncrónú de láimh amháin</strong>. Faigheann <strong>Sync anois</strong> athruithe láithreach. Má théann rud éigin mícheart, insíonn an fhoinse cad é agus cuireann sí an deisiú in aice leis: <strong>Athnasc</strong>, <strong>Nasc mar mise</strong>, <strong>Cuir an mapáil thíos in eagar</strong> nó <strong>Bain triail arís anois</strong>. Cuireann <strong>Sos</strong> agus <strong>Atosaigh</strong> an sioncrónú ar stad agus tosaíonn arís é."
+    ]
+  },
+  "watchers": {
+    "title": "Inis do dhaoine nuair a athraíonn obair nasctha",
+    "text": [
+      "Ainmníonn <strong>Socruithe clár…</strong> → <strong>Faireoirí</strong> na daoine a gheobhaidh foláireamh nuair a bhogtar nó a athshanntar ticéad nasctha ag an soláthraí tar éis dó a bheith iompórtáilte den chéad uair. Ní thugann athruithe a dhéantar in Nessie, ná ticéid Nessie féin, foláireamh dóibh."
+    ]
+  },
+  "linear": {
+    "title": "Foirne Linear thar roinnt clár",
+    "text": [
+      "Is féidir le nasc Linear foireann iomlán nó tionscadail roghnaithe Linear a iompórtáil, agus clár dá chuid féin a thabhairt do gach tionscadal, sa tionscadal seo nó i dtionscadal eile. Ní féidir ach leis an duine a nasc an cuntas Linear é seo a shocrú. Ar na cláir sin bainistíonn Linear na colúin: a n-ainmneacha, a n-ordú agus stáit nua a leanann Linear, agus úsáidtear an stát beacht Linear le haghaidh bogtha."
+    ]
+  },
+  "remove": {
+    "title": "Bain foinse",
+    "text": [
+      "Roghnaigh <strong>Bain</strong> ar an bhfoinse. Fanann a thicéid ar an gclár mar ghnáththicéid agus stopann siad de bheith ag nuashonrú. Ní scriostar aon rud sa soláthraí."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Réidh</strong>: ag sioncrónú de ghnáth.",
+      "<strong>Curtha ar sos</strong>: stoptar an sioncrónú go dtí go ndéanann duine éigin atosú air.",
+      "<strong>Scoir an soláthraí de ghlacadh leis an nasc seo</strong>: logáil isteach arís le <strong>Athnasc</strong>.",
+      "<strong>Ní ball gníomhach é úinéir a chuntais a thuilleadh</strong>: nascann duine eile é le <strong>Nasc mar mise</strong>.",
+      "<strong>Teastaíonn cinneadh do rud éigin inar mhapáil sé</strong>: teastaíonn áit do stádas nó réimse nua.",
+      "<strong>Tá an sioncrónú ag teip arís is arís eile</strong>: bain triail as <strong>Bain triail arís anois</strong>; mura n-éiríonn leis, seiceáil rochtain an chuntais sa soláthraí."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Taispeánann ticéad nasctha eochair an tsoláthraí agus nasc ar ais chuig an tsaincheist.",
+      "I mód léimh amháin, is leis an soláthraí stádas, sannaí agus teideal ticéid. Fanann tuairimí a scríobhtar in Nessie in Nessie.",
+      "Ní scríobhtar tosaíochtaí agus réimsí saincheaptha ar ais chuig an soláthraí.",
+      "Is léimh amháin iad cláir Tionscadal GitHub.",
+      "Nuair a scriosann tú clár, tairgtear duit a fhoinsí a bhogadh go clár eile lena dticéid; féach <boards>Cláir agus ticéid</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Scagadh saincheisteanna nua GitHub",
+    "text": [
+      "Iarr ar do CTO nó ar Dhearthóir na nGníomhairí saincheisteanna nua ó stór GitHub nasctha a scagadh. Abair cén clár a úsáidfear, conas lipéid agus tosaíocht a roghnú, agus nuair is féidir dúbailt a dhúnadh. Mar shampla: “Le haghaidh saincheisteanna nua Kelpie, lipéadaigh fabhtanna agus iarratais ghnéithe, socraigh tosaíocht, agus nasc agus dún dúbailtí fíora. Fág dúbailtí éiginnte oscailte. Scagadh amháin; ná cur aon rud i bhfeidhm.” Réitíonn an gníomhaire an tionscadal, an stór agus a fhéiniúlacht féin duit; ní gá duit ID inmheánacha a sholáthar."
+    ],
+    "steps": [
+      "Nasc an stór ó <strong>Socruithe clár…</strong> → <strong>Foinsí nasctha</strong> le <strong>Léigh agus scríobh</strong>. Cláraíonn Nessie nuashonruithe beo nuair a cheadaíonn cuntas GitHub nasctha webhooks.",
+      "Caithfidh úinéir nó riarthóir eagraíochta an riail a iarraidh. I gcomhrá díreach, is féidir leis an CTO a spreagthaí féin a chumrú nuair a chumasaigh a úinéir an cead <strong>Oibreoir tionscadail</strong> dó. Nó iarr ar Dhearthóir na nGníomhairí an CTO a chumrú. Caithfidh an CTO a bheith ina bhall de chainéal poiblí den tionscadal sin cheana agus na huirlisí ticéad a theastaíonn uaidh a bheith aige.",
+      "Freagraíonn an gníomhaire le nasc chuig an spreagadh sábháilte. Oscail é chun an stór, na treoracha agus an ceann scríbe a iniúchadh. Tá an riail chéanna faoi <strong>Admin</strong> → <strong>Uathoibriúcháin</strong>, le teagmhas <strong>Saincheist GitHub nua</strong>. Cuir ar sos nó cuir in eagar é ansin, nó iarr ar an ngníomhaire é."
+    ],
+    "after": [
+      "Is féidir leat an riail a chumrú tú féin freisin: <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Spreagadh nua</strong>. Roghnaigh an gníomhaire, <strong>Imeacht</strong>, ansin <strong>Saincheist GitHub nua</strong>.",
+      "Ní cháilíonn ach saincheisteanna a cruthaíodh tar éis na riail a shuiteáil. Ní thosaíonn iompórtáil saincheisteanna níos sine, tuairimí, eagarthóireachtaí ná seachadtaí athfhillteacha webhook scagadh eile. Faigheann gach saincheist a thagann isteach a comhrá féin sa chainéal roghnaithe.",
+      "Is féidir leis an ngníomhaire ticéid an tionscadail a chur i gcomparáid agus lipéid, tosaíocht, tuairimí agus stádas dúnta na saincheiste a theacht isteach a athrú. Scríobhtar lipéid, tuairimí agus dúnadh ar ais chuig GitHub. Fanann tosaíocht in Nessie. Ní thugann scagadh rochtain ríomhaire don ghníomhaire, ná ní thosaíonn sé obair chur chun feidhme."
+    ]
+  }
+}

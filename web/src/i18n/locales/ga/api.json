@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Cad is an API ann",
+    "oneApi": "Tá aon API HTTP amháin ag Nessie. Is cliaint ghnáthacha dó an aip ghréasáin riaracháin, na cliaint macOS agus iOS agus Nessie Computer, agus ní féidir aon rud dá ndéanann siad a shroicheadh ar bhealach ar bith eile. API JSON é thar fhreastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: is é an dromchla a ghlaonn do scripteanna féin air an dromchla céanna a ghlaonn an táirge air.",
+    "versioning": "Níl aon chuid leagan sa chosán. Faoi <code>/api</code> a bhíonn gach bealach, ach amháin an críochphointe MCP isteach ag <code>POST /mcp</code> agus cúpla doiciméad fionnachtana faoi <code>/.well-known/</code>. Bainistítear comhoiriúnacht trí réimsí nua amháin a chur leis, mar sin leanann cliant a leanann ar aghaidh gan aird a thabhairt ar a bhfuil sé gan aithint ag obair."
+  },
+  "baseUrl": {
+    "heading": "BunURL",
+    "origin": "Freastalaíonn Nessie Cloud ar an API ag https://api.nessie.works. Is le haghaidh custaiméirí fiontair an féinóstáil ar an ardán; is é a bhunURL an bunús ar a ndéanann a imlonnú freastal ar an API — socraíonn an oibreoir é mar <code>NESSIE_API_PUBLIC_URL</code>, agus is é an luach céanna a úsáideann an API nuair a chaithfidh sé URL iomlán a chruthú dó féin. Ar an ásc a reáchtálaimid, is é sin <code>https://api.nessie.works</code>; freagraíonn ásc forbartha a thosaítear le <code>pnpm dev</code> ar <code>http://localhost:5454</code>.",
+    "cors": "Is bunús difriúil é aip ghréasáin an riaracháin ón API, mar sin tá cliaint bhrabhsálaí faoi liosta ceadaithe CORS (<code>NESSIE_CORS_ORIGINS</code>). Níl bunús le seiceáil ag iarratais ó script nó ó fhreastalaí, agus ní théann siad i bhfeidhm air."
+  },
+  "auth": {
+    "heading": "Fíordheimhniú",
+    "intro": "Tá comhartha rochtana i gceannlíne chaighdeánach ag gach iarratas lasmuigh de thacar beag bealaí atá poiblí d’aon ghnó:",
+    "token": "Is JWT sínithe é an comhartha a ghiniúint an API. Tá sé gearrshaolach — tríocha nóiméad de réir réamhshocraithe (<code>NESSIE_AUTH_TOKEN_TTL</code>) — agus is é an t-aon dintiúr a chuireann glaoiteoir gnáthach i láthair riamh. <strong>Níl eochracha pearsanta fadsaoil API ag Nessie.</strong> Má theastaíonn script chun glaoch ar an API, logálann sé isteach ar an mbealach céanna a dhéanann brabhsálaí duine, agus athnuachaineann sé a chomhartha de réir a chéile.",
+    "getting": {
+      "heading": "Comhartha a fháil",
+      "session": "Cruthaíonn <code>POST /api/auth/session</code> seisiún. Freagraíonn sé leis an gcomhartha rochtana agus féiniúlacht an ghlaoiteora, agus socraíonn sé an comhartha athnuachana mar fhianán ar leith HTTP-only.",
+      "modes": "Braitheann an bealach a chruthaíonn tú cé thú ar conas a imlonnaítear an cás. Glacann cás a reáchtálann mód <code>local</code> le ríomhphost agus pasfhocal. Ar chás <code>hosted</code> nó <code>selfHosted</code> diúltaítear do logáil isteach le pasfhocal go hiomlán le <code>403 PASSWORD_AUTH_DISABLED</code>, agus is é an t-aon bhealach isteach ná an soláthraí féiniúlachta cumraithe — mar sin ní fhásann an cuntas riamh cosán féiniúlachta dara ann, níos lú slándála, taobh leis."
+    },
+    "sso": {
+      "heading": "Logáil isteach trí sholáthraí féiniúlachta",
+      "intro": "Is malartú cód údaraithe OAuth é sign-on aonair le PKCE, i dtrí chéim. Is é UnlikeOtherAI soláthraí féiniúlachta Nessie féin, agus is leis freisin an struchtúr eagraíochta agus foirne a léiríonn cás; tá an malartú thíos mar an gcéanna do gach soláthraí cumraithe.",
+      "providers": "Liostálann <code>GET /api/auth/providers</code> cad a ghlacann an cás seo, agus gach ceann acu <code>providerId</code>, lipéad agus an ndéanann leathanach logála isteach atreorú chuige go huathoibríoch.",
+      "authorize": "Freagraíonn <code>GET /api/auth/providers/:providerId/authorize</code>, le <code>codeChallenge</code>, <code>redirectUri</code> agus <code>state</code> mar pharaiméadair chuardaigh, le <code>{{authorizeResponse}}</code>. Seol an duine ansiúd.",
+      "exchange": "Cuireann an soláthraí ar ais chuig do <code>redirectUri</code> iad le cód. Postáil an cód sin ar ais mar <code>POST /api/auth/session</code> le <code>{{sessionBody}}</code> — teastaíonn an ceithre cinn le chéile, agus is <code>400 EXTERNAL_AUTH_INCOMPLETE</code> an tacar neamhiomlán."
+    },
+    "renewing": {
+      "heading": "Seisiún a athnuachan",
+      "cookie": "Ní bhíonn an comhartha athnuachana i gcorp freagartha riamh. Socraítear é mar fhianán HTTP-only darb ainm <code>nessie_refresh</code>, scóipthe don chosán <code>/api/auth</code>, le saolré tríocha lá de réir réamhshocraithe (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Má ghlaonn tú <code>POST /api/auth/refresh</code> leis an bhfianán sin, úsáidtear é, eisíonn sé comhartha rochtana úr agus socraíonn sé fianán nua ina áit — rothlaíonn na comharthaí, mar sin níl maith le comhartha goidte ach go dtí go n-athnuachaineann an cliant fíor an chéad uair eile.",
+      "slots": "Coinníonn brabhsálaí atá logáilte isteach i roinnt cuntas fianán den sort sin in aghaidh gach logála isteach, darb ainm <slotCookie/>, agus ainmníonn sé an ceann a bhaineann le hiarratas leis an gceannlíne <code>x-nessie-account-slot</code>. Glacann cliant nach seolann an ceannlíne sin leis go mbaineann sé le <code>nessie_refresh</code>, agus sin an méid a theastaíonn ó chliant líne ordaithe.",
+      "cookieJar": "Mar sin teastaíonn mála fianán ó chliant líne ordaithe. Le <code>curl</code> is é sin <code>--cookie-jar</code> ar an nglao logála isteach agus <code>--cookie</code> ar an athnuachan, mar atá sa sampla oibre thíos."
+    },
+    "checked": {
+      "heading": "Cad a sheiceáiltear ar gach iarratas",
+      "body": "Ní seiceáil síniú amháin é fíordheimhniú. Sula rithfidh láimhseálaí, fíorú an API síniú agus dul in éag an chomhartha, deimhníonn sé nach ndearnadh an seisiún a chúlghairm (faoi leagan an chomhartha ar fud an úsáideora agus faoi aitheantas an tseisiúin aonair araon), agus luchtaíonn sé ballraíocht an ghlaoiteora d’eagraíocht a ainmníonn an comhartha. Is <code>403</code> ballraíocht dhíghníomhachtaithe. Nuair a bhíonn an eagraíocht ceangailte le soláthraí féiniúlachta seachtrach, déantar seasamh reatha an ghlaoiteora a athsheiceáil leis an soláthraí sin ar an iarratas in ionad é a léamh ón gcomhartha, ionas go stopann rochtain a bhaintear suas an sruth ar an toirt seachas ag an gcéad dul in éag eile."
+    },
+    "other": {
+      "heading": "Dintiúir nach comharthaí seisiúin iad",
+      "body": "Tá dhá dhintiúr breise iompróra ann, agus ní heochair ghinearálta ceachtar acu. Ní ghlactar le dintiúr gléas gutha ach ar bhealaí glao gutha; ní ghlactar le dintiúr rochtana gníomhaire ach ar an gcríochphointe MCP. Diúltaítear do cheachtar acu in áit ar bith eile le <code>403</code> a ainmníonn an dintiúr, agus ní athraítear go seisiún níos laige é — féach <mcp>MCP agus uirlisí ceangailte</mcp> chun a fháil amach conas a eisítear dintiúr an ghníomhaire."
+    }
+  },
+  "envelope": {
+    "heading": "An clúdach freagartha",
+    "success": "Is réad é gach freagra rathúil a bhfuil eochair <code>data</code> aige. Níl aon eagar nocht ná luchtú barrleibhéil ag an bhfréamh, ionas nach gá do chliant riamh idirdhealú ar an struchtúr:",
+    "lists": "Cuireann críochphointí liostaí réad <code>meta</code> lena ais. Ní chuirtear rud ar bith eile leis ag an barrleibhéal riamh.",
+    "failures": "Úsáideann teipeanna struchtúr amháin freisin, cibé rud a spreag iad:",
+    "fields": "Is é <code>code</code> an chuid atá inléite ag an meaisín agus is ar a bhonn a chuir tú brainse; is do dhuine é <code>message</code>. Bíonn <code>field</code> agus <code>details</code> i láthair nuair is leor an teip chun í a aimsiú. Is <code>500 INTERNAL_ERROR</code> le teideal seasta i gcónaí aon earráid freastalaí gan láimhseáil — logáiltear téacs na hearráide bunúsaí, ní thugtar ar ais riamh é, mar d’fhéadfadh sonraí iarratais a bheith greamaithe de ar a bhealach amach.",
+    "errors": {
+      "heading": "Cóid earráide a fheicfidh tú ar dtús",
+      "columns": {
+        "status": "Stádas",
+        "code": "Cód",
+        "meaning": "Brí"
+      },
+      "meanings": {
+        "accountDeactivated": "Tá ballraíocht na heagraíochta seo díghníomhachtaithe.",
+        "authRequired": "Gan comhartha iompróra, nó bhí an ceannlíne mí-chumtha.",
+        "internalError": "Earráid freastalaí gan láimhseáil, dorcha d’aon ghnó.",
+        "notFound": "Níl a leithéid de bhealach ann, nó níl a leithéid de thaifead infheicthe don ghlaoiteoir seo.",
+        "rateLimited": "Tá buicéad lán. Léigh <code>Retry-After</code>.",
+        "tokenExpired": "Tá an comhartha rochtana thar a dhul in éag. Athnuachan agus déan arís é.",
+        "tokenRevoked": "Logáladh an seisiún amach, nó cuireadh iallach ar gach seisiún imeacht.",
+        "validationError": "Níor mheaitseáil an corp nó an iarratas leis an scéima."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Leathanachú",
+    "keyset": "Leathanaítear críochphointí liostaí le cúrsóir eochrasaíochta doshéanta, ní le hofsaid — cuirtear sraitheanna isteach agus duine ag léamh, agus le hofsaid athdhéanann an dara leathanach taifead a léirigh an chéad leathanach cheana gan a fhios.",
+    "parameters": "Glactar le trí pharaiméadar iarratais: <code>cursor</code>, <code>limit</code> agus <code>direction</code> (<code>forward</code> nó <code>backward</code>). Is é 25 an leathanach réamhshocraithe agus is é 100 an uasteorainn; cuirtear luach níos mó i dteorainn in ionad é a dhiúltú. Cuireann críochphointí a dhéanann sórtáil nó scagadh <code>sort</code>, <code>order</code> agus téacs saor <code>q</code> leis.",
+    "meta": "Insíonn <code>meta</code> an leathanaigh cá bhfuil tú:",
+    "cursors": "Tá <code>nextCursor</code> agus <code>prevCursor</code> araon fíor: is rialuithe iad Roimhe agus Ar aghaidh a bhfuil súil ag duine leo. Is doshéanta iad — ionchódaíonn an freastalaí a eochair sórtála féin iontu, agus briseann cliant a pharsálann nó a thógann ceann acu a luaithe a athraíonn liosta a ordú. Bíonn <code>total</code> i láthair ar an gcuid is mó de na liostaí, agus fágtar as é nuair nach bhfuil áireamh brí leis, mar shampla torthaí cuardaigh rangaithe."
+  },
+  "rateLimits": {
+    "heading": "Teorainneacha rátaí",
+    "window": "Is fuinneog sheasta a bhaineann le teorainneacha agus cuirtear i bhfeidhm iad sula léitear comhlacht an iarratais fiú. Is <code>429</code> le cód <code>RATE_LIMITED</code> agus ceannlíne <code>Retry-After</code> i soicindí a bhíonn in iarratas diúltaithe.",
+    "buckets": "Eochraítear an chuid is mó de na buicéid ar sheoladh IP an chliaint; coinníonn na cinn atá íogair do dhintiúir — logáil isteach, athnuachan, athdhearbhú pasfhocail, scríobh dintiúr MCP — cunntóir in aice le cuntas freisin, agus diúltaíonn siad nuair a bhuaileann <em>ceann ar bith</em> díobh, ionas go mbuailfidh bac seoladh amháin a spreagann go leor cuntas agus cuntas amháin a ionsaítear ó go leor seoltaí araon. Is é 10 iarracht in aghaidh an IP agus 5 in aghaidh an seoladh ríomhphoist in gach deich nóiméad na réamhshocruithe do logáil isteach; is é 60 sa nóiméad an réamhshocrú chun teachtaireacht a phostáil; is é 60 sa nóiméad do scríobh faoi <code>/api/agents</code>. Is féidir gach tairseach a chumrú de réir imlonnaithe, mar sin glac leis na réamhshocruithe seolta seo mar réamhshocruithe, ní mar chonradh. Ní théann seiceálacha sláinte agus sruthanna ama fíor i bhfeidhm orthu."
+  },
+  "realtime": {
+    "heading": "Fíor-ama",
+    "intro": "Is é an bealach mícheart comhrá a leanúint ná liosta a vótáil. Ina ionad sin, tá trí chríochphointe sruthaithe ann:",
+    "events": "<code>GET /api/events/stream</code> — imeachtaí curtha ón bhfreastalaí (server-sent events) do gach rud is féidir leis an duine logáilte isteach a fheiceáil.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — imeachtaí curtha ón bhfreastalaí do snáithe amháin. Urramaíonn sé <code>Last-Event-ID</code>, ionas go leanann athnascadh ar aghaidh ag tosú arís.",
+    "activity": "<code>GET /api/activity</code> — WebSocket a iompraíonn fothaigh na gníomhaíochta.",
+    "token": "Ní féidir le brabhsálaithe ceannlínte a shocrú le linn croitheadh láimhe WebSocket, mar sin glacann an bealach WebSocket leis an gcomhartha rochtana mar pharaiméadar iarratais <code>?token=</code> freisin. Is é sin an t-aon áit ina mbaineann comhartha le URL; glacann gach bealach eile leis sa cheannlíne."
+  },
+  "families": {
+    "heading": "Teaghlaigh acmhainní",
+    "intro": "Tá breis is míle críochphointe ann, rud atá i bhfad ró-mhór le liostáil. Grúpáiltear iad i dteaghlaigh, agus nuair a bhíonn réimír teaghlaigh ar eolas agat, tá na bealaí aonair intuartha — bailiúchán ag an réimír, taifead faoi, agus gníomhartha ainmnithe mar fho-chosáin <code>POST</code>.",
+    "columns": {
+      "family": "Teaghlach",
+      "prefix": "Réimír",
+      "covers": "Cad a chlúdaíonn sé"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Sainmhínithe gníomhaire, a gceangail le cainéal, a gcomhráite, a ndéanta agus a stádas.",
+        "family": "Gníomhairí"
+      },
+      "approvals": {
+        "covers": "An scuaine de ghníomhartha nach féidir le gníomhaire iad a dhéanamh ina n-aonar, agus an t-aon ghlao amháin a réitíonn iad.",
+        "family": "Ceaduithe"
+      },
+      "audit": {
+        "covers": "Rian iniúchta slabhraithe haisheanna na heagraíochta, le críochphointe fíorúcháin. Úinéirí agus riarthóirí.",
+        "family": "Iniúchadh"
+      },
+      "auth": {
+        "covers": "Logáil isteach, athnuachan, logáil amach, an fhéiniúlacht reatha, seisiúin an duine féin.",
+        "family": "Fíordheimhniú"
+      },
+      "calls": {
+        "covers": "Glaonna laistigh de chainéal, agus seisiún, tras-scríbhinn agus comharthaí gléis an chúntóra ghutha.",
+        "family": "Glaonna agus guth"
+      },
+      "channels": {
+        "covers": "Múnla na comhrá: coinníonn cainéil snáitheanna, coinníonn snáitheanna teachtaireachtaí, agus neadaíonn freagraí faoi fhréamh.",
+        "family": "Cainéil agus snáitheanna"
+      },
+      "connectedTools": {
+        "covers": "Freastalaithe MCP a nglaonn an cás seo amach orthu. Féach <mcp>MCP agus uirlisí ceangailte</mcp>.",
+        "family": "Uirlisí ceangailte"
+      },
+      "cost": {
+        "covers": "Cuntasaíocht comharthaí agus costais, buiséid agus amanna rithe; ar leith, creidmheasanna agus athlódáil. Úinéirí agus riarthóirí.",
+        "family": "Costas agus úsáid"
+      },
+      "executors": {
+        "covers": "Na ríomhairí a oibríonn gníomhairí orthu, a dtimpeallachtaí, agus an cainéal a nascann Nessie Computer tríd.",
+        "family": "Ríomhairí"
+      },
+      "health": {
+        "covers": "Bheith beo agus réidh, araon poiblí. Seiceálann <code>/api/health/ready</code> an bunachar sonraí freisin.",
+        "family": "Sláinte"
+      },
+      "knowledge": {
+        "covers": "Spásanna de leathanaigh agus comhaid leagan-rianaithe, le tuairimí, nascanna siar agus cuardach.",
+        "family": "Eolas"
+      },
+      "mail": {
+        "covers": "Bosca poist nasctha, boscaí poist gníomhaire, agus dréachtaí a scríobh gníomhaire do dhuine a cheadú.",
+        "family": "Post"
+      },
+      "organisation": {
+        "covers": "Riarachán an tionanta, na foirne agus na ballraíochta, lena n-áirítear cuireadh.",
+        "family": "Eagraíocht agus foirne"
+      },
+      "projects": {
+        "covers": "Rianú oibre: clár agus colúin faoi thionscadal, tascanna orthu, agus itearóganna thar iad sin.",
+        "family": "Tionscadail agus clár"
+      },
+      "runs": {
+        "covers": "Rití gníomhaire beo: cealú, leanúint ar aghaidh, atosú, ceangal le ríomhaire.",
+        "family": "Rití"
+      },
+      "search": {
+        "covers": "Cuardach teachtaireachtaí, ar fud na heagraíochta nó teoranta do chainéal amháin.",
+        "family": "Cuardach"
+      },
+      "secrets": {
+        "covers": "Stóráil dintiúr scríobh-amháin le deonuithe follasacha, agus luachanna cumraíochta ilchiseal.",
+        "family": "Rúin agus socruithe"
+      },
+      "triggers": {
+        "covers": "Sceidil agus webhooks a thosaíonn obair gníomhaire, lena stair lámhaigh.",
+        "family": "Spreagthaí"
+      },
+      "uploads": {
+        "covers": "Uaslódáil comhad ar dtús, ansin nasc an t-aitheantas a thugtar ar ais le teachtaireacht.",
+        "family": "Uaslódálacha"
+      }
+    },
+    "rights": "Cuirtear cearta i bhfeidhm de réir bhealach, ní de réir teaghlaigh. Go ginearálta: is dromchlaí d’úinéirí agus do riarthóirí na heagraíochta iad an log iniúchta, an leabhar costais, rialacha polasaí agus an plean rialaithe tátail, agus tá comhráite, tionscadail, eolas agus ceaduithe oscailte do gach ball, agus cúngaítear iad de réir an méid is féidir leis an mball sin a fheiceáil i ndáiríre."
+  },
+  "examples": {
+    "heading": "Samplaí oibre",
+    "signIn": {
+      "heading": "Logáil isteach agus coinnigh an fianán athnuachana",
+      "intro": "Ar chás de mhód <code>local</code>, le pasfhocal. Tagann an comhartha rochtana ar ais sa chorp; téann an comhartha athnuachana isteach sa mhála fianán.",
+      "refresh": "Nuair a théann an comhartha in éag, malartaigh an fianán ar cheann nua:",
+      "refreshed": "Is é an freagra an cruth céanna <code>{{shape}}</code>, agus tá an comhartha athnuachana athraithe sa mhála fianán anois."
+    },
+    "channels": {
+      "heading": "Liostaigh na cainéil is féidir leat a fheiceáil",
+      "filters": "Cuir <code>?teamId=…</code> leis chun teorainn a chur le foireann amháin, nó <code>?includeArchived=true</code> chun cainéil chartlainne a chur san áireamh. Is é <code>defaultThreadId</code> an snáithe a bhfuil tú chun postáil chuige ar ball."
+    },
+    "post": {
+      "heading": "Postáil teachtaireacht",
+      "intro": "Teastaíonn <code>content</code> éigin nó ceangaltán uaslódáilte amháin ar a laghad le teachtaireacht. Seol <code>Idempotency-Key</code> agus réitíonn iarratas arís a bhí ann don teachtaireacht a chruthaigh an chéad iarracht in ionad cóip dhara a phostáil.",
+      "created": "Is <code>201</code> teachtaireacht nua:",
+      "replay": "Freagraíonn athchur den eochair chéanna idempotency le <code>200</code> leis an teachtaireacht bhunaidh agus <code>pendingAgentInvites</code> folamh, mar rinne an chéad iarracht an fógairt agus an seoladh a chuireann an t-eagar síos cheana.",
+      "refusals": "Tá dhá dhiúltú ar an mbealach seo a fiú iad a láimhseáil go sonrach. Is <code>413 MESSAGE_TOO_LARGE</code> ábhar atá níos faide ná teorainn fad na comhrá, agus is é an freagra ceart an téacs a uaslódáil mar chomhad. Is <code>422 SECRET_INTERCEPTED</code> ábhar a bhfuil cuma dintiúir struchtúrtha air — diúltaíonn an freastalaí sula stórálfar, seolfar nó logálfar an teachtaireacht, agus baineann an dintiúr le <code>/api/secrets</code>."
+    }
+  }
+}
