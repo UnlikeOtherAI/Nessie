@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Ce este Nessie Computer",
+    "agentHasNoComputer": "Un agent din Nessie nu are computer. Poate citi ce se află în Nessie, poate vorbi cu oamenii și poate apela instrumente conectate prin rețea — dar nu poate deschide un fișier de pe un laptop, nu poate rula o comandă și nu poate vedea o pagină care există doar în spatele autentificării cuiva. Nessie Computer este modul prin care îi dați unuia o mașină pe care să lucreze.",
+    "daemon": "Nessie Computer este o aplicație mică pe care o instalați pe un computer pe care îl controlați. Se conectează spre exterior la instanța dvs. Nessie, dovedește ce mașină este cu o cheie care nu părăsește niciodată gazda și apoi oferă un set fix, numit, de operații — nimic altceva. Lucrul sosește ca instrucțiuni individuale semnate; rezultatele se întorc ca confirmări structurate și delimitate. Mașina nu acceptă niciodată o conexiune de intrare de la Nessie.",
+    "isNot": "Merită să fim preciși în privința a ceea ce <strong>nu</strong> este Nessie Computer, pentru că majoritatea instrumentelor de acces de la distanță sunt unul dintre aceste lucruri, iar Nessie Computer este intenționat niciunul dintre ele. Nu există SSH, nu există un shell de la distanță general, nu există atașare la un multiplexor de terminal pe care îl aveți deja deschis, nicio intrare standard din cloud și niciun proxy general de rețea locală. Nu este un server MCP și nu este un container sau un mediu de execuție în cloud — Nessie are deja acestea, iar sunt altceva. Un computer este un punct final cu capabilități și cu o listă închisă de operații, iar acea listă este întreaga suprafață.",
+    "development": "Pentru a da unui computer lucru de programare — tichete pe care le preia un agent, și sesiuni Claude Code și Codex pe care le urmăriți și la care răspundeți în Dev — vedeți <development>Dezvoltarea</development>. Pentru a permite agenților dvs. să folosească AI de pe el — Codex, Claude Code sau un model pe care îl găzduiți —, vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
+    "owner": {
+      "heading": "Cine poate folosi un computer",
+      "intro": "Un computer aparține persoanei care l-a conectat și începe ca al ei singur. Ea, sau oricine face administrator, decide cine altcineva îl poate folosi pe computer, din fila <strong>People</strong>, și ce agenți, din fila <strong>Agents</strong>.",
+      "headers": {
+        "scope": "Cine",
+        "invoke": "Ce poate face",
+        "manage": "Cum îl primește"
+      },
+      "rows": [
+        {
+          "scope": "Proprietarul",
+          "invoke": "Îl folosește, îl gestionează și răspunde sesiunilor sale de programare și le închide. Fiecare sesiune de pe el rulează în numele acestei persoane.",
+          "manage": "Conectarea computerului. Proprietatea nu trece către nimeni altcineva."
+        },
+        {
+          "scope": "O persoană numită",
+          "invoke": "<strong>Can use</strong>: pornește orice agent permis pe el, pentru propriul lucru. <strong>Admin</strong>: gestionează în plus agenții săi, partajarea și ciclul de viață.",
+          "manage": "<strong>Add people</strong> din fila People."
+        },
+        {
+          "scope": "Un proiect",
+          "invoke": "Membrii săi îl folosesc pentru lucrul acelui proiect.",
+          "manage": "<strong>Add a project</strong> din fila People."
+        },
+        {
+          "scope": "Toată lumea din echipă",
+          "invoke": "Oricine din echipă, acum sau mai târziu, îl poate folosi.",
+          "manage": "Comutatorul <strong>Everyone in</strong> din fila People."
+        }
+      ],
+      "lastAdmin": "Partajarea cu un proiect sau cu întreaga echipă le permite și administratorilor echipei să gestioneze computerul. Ca proprietar al organizației nu aveți, de unul singur, acces la computerul personal al cuiva, iar un computer conectat la o echipă nu apare niciodată în alta. Folosirea unui computer nu deschide conversațiile altcuiva de pe el."
+    }
+  },
+  "operations": {
+    "heading": "Ce poate face cu el, de fapt, un agent",
+    "intro": "Vocabularul de operații este fixat în cod, nu se configurează pe fiecare implementare. Se împarte în două, iar împărțirea decide ce trebuie instalat: unele operații Nessie Computer le servește din propriul său director de lucru, fără nicio mașină virtuală, iar restul au nevoie de un VM invitat pe sesiune, pe gazdă.",
+    "headers": {
+      "operation": "Operație",
+      "does": "Ce face",
+      "guest": "VM invitat"
+    },
+    "yes": "Da",
+    "no": "Nu",
+    "rows": {
+      "fileRead": "Listează și citește fișiere sub singura rădăcină de spațiu de lucru aleasă la asociere.",
+      "fileWrite": "Scrie într-o schiță copy-on-write a acelui spațiu de lucru. Nu deschide niciodată rădăcina reală pentru scriere.",
+      "review": "Raportează ce a modificat schița — până la 100 de căi relative, cu tip și număr de octeți, plus un digest al manifestului. Nu poartă conținutul fișierelor.",
+      "stop": "Desființează sesiunea pe care o deține rularea.",
+      "run": "Rulează o comandă ca vector de argumente fără shell într-un VM invitat fără ieșire în rețea. Nu există niciun șir de shell în această cale.",
+      "browser": "Conduce un browser din interiorul VM-ului invitat, față de o listă de origini configurată pe mașină. Observarea returnează un arbore de accesibilitate delimitat și, opțional, o imagine redusă; acțiunile sunt navigate, click, type, press și scroll față de un nod pe care agentul tocmai l-a observat — niciodată un selector, o coordonată sau un script.",
+      "coding": "Pornește o sesiune Codex gestionată în VM-ul invitat și citește înapoi starea de ciclu de viață, tipizată. Nu există atașare la terminal și nici canal de prompt: agentul află dacă sesiunea rulează, nu ce se află pe ecranul ei.",
+      "promote": "Aplică o schiță revizuită la spațiul de lucru real. Este singura operație care scrie pe gazdă și nu este oferită deloc modelelor."
+    },
+    "bundle": "Operațiile care nu au nevoie de VM invitat fac parte din <strong>pachetul spațiului de lucru</strong>. O gazdă care nu poate porni un VM invitat nu este un computer defect: se conectează normal, își raportează backend-ul de sandbox ca <code>none</code> și oferă pachetul spațiului de lucru și nimic altceva. Aceasta este starea în care ajunge o ediție Windows fără Hyper-V sau o mașină Linux al cărei utilizator nu poate folosi <code>/dev/kvm</code>, iar interfața o numește în loc să eșueze obscur.",
+    "browserNote": "Lucrul în browser nu este niciodată ceva ce pornește un agent din proprie inițiativă. Ruta obișnuită de legare a unei singure operații refuză <code>browser.open</code> și <code>browser.observe</code> direct; o rulare de browser este lansată de o persoană dintr-un canal, ca un pachet de patru operații pe o rulare nouă, și nicio legare suplimentară nu mai poate fi adăugată ulterior. Sesiunile de programare gestionate funcționează în același mod.",
+    "unavailable": "Mai există două grupuri în cod, care sunt intenționat indisponibile. Operațiile pentru conducerea unui tab Chrome în care sunteți deja autentificat au o implementare locală completă și o extensie de native messaging, dar planul de control refuză să le anunțe până când serverul poate dovedi că conversația de origine a fost privată și poate înregistra cine a dezvăluit ce — fundația este inertă intenționat, iar extensia nu este livrată în niciunul dintre instalatoare. Și mai multe operații de programare — attach, prompt, interrupt și close — sunt numite în schemă, dar nu au implementare, deci nu pot fi acordate."
+  },
+  "how": {
+    "heading": "Cum funcționează",
+    "outbound": {
+      "heading": "Conexiunea este mereu spre exterior",
+      "body": "Nessie Computer face conexiuni HTTPS și WSS spre exterior către API-ul dvs. Nessie și nimic altceva. Nessie nu formează niciodată un număr către un laptop, nu păstrează nicio adresă pentru el și nu tratează niciodată vreun endpoint din catalog drept transport către o mașină. De aceea funcționează dintr-o rețea de acasă, în spatele NAT-ului, pe un VPN corporativ, fără redirecționare de port și fără regulă de firewall de intrare — și de aceea închiderea Nessie Computer este o deconectare completă și imediată.",
+      "https": "Originea API-ului trebuie să fie HTTPS. Singura excepție este o adresă de buclă locală pentru persoanele care rulează Nessie pe propriul lor calculator, controlată printr-o variabilă de mediu proprie; niciun flag obișnuit nu transformă o origine de producție în HTTP simplu."
+    },
+    "pairing": {
+      "heading": "Conectarea dovedește o mașină, iar o persoană o confirmă",
+      "twoSided": "Conectarea este o dovadă cu două părți. Nessie Computer cere Nessie un cod de asociere din opt cifre, valabil zece minute și folosibil o singură dată; Nessie păstrează doar ce îi trebuie ca să găsească acea încercare.",
+      "machine": "Pe mașină, Nessie Computer generează o pereche de chei Ed25519, o stochează într-un depozit protejat de sistemul de operare, accesibil doar proprietarului, și scrie pe disc cererea semnată exactă <em>înainte</em> să facă orice apel de rețea — astfel încât un răspuns pierdut poate fi reîncercat cu aceeași cheie pregătită, în loc să se conecteze discret de două ori. Nessie stochează cheia publică și amprenta ei. Niciodată nu stochează cheia privată.",
+      "confirm": "O persoană autentificată introduce apoi codul în Nessie sau urmează linkul propriu al aplicației. Nessie îi arată numele computerului și sistemul și cere <strong>Connect</strong>; nimic nu este revendicat înainte de această apăsare. Conectarea nu poate fi finalizată niciodată din text de chat sau din transcrierea unui terminal: cere o acțiune umană deliberată, în interfața web sau desktop.",
+      "lostKey": "O mașină care își pierde cheia nu își poate recupera înregistrarea. Este deconectată și conectată din nou ca un computer nou. Rotația cheii, în schimb, este o singură tranzacție semnată atât de cheia veche, cât și de cea nouă."
+    },
+    "descriptor": {
+      "heading": "Descriptorul este declarația semnată a mașinii despre ea însăși",
+      "claim": "Un computer conectat publică un <strong>descriptor</strong>: o declarație semnată, revizuită monoton, doar cu fapte structurale — ce scheme de operații acceptă, limitele sale de resurse și de rețea, platforma sa și un digest al politicii sale locale. Nu poartă căi de gazdă și nu creează autoritate în cloud.",
+      "review": "O revizie corect semnată intră în vigoare imediat ce sosește; nu există un pas separat de revizuire. Ce oferă computerul este tot decis de propriile sale setări locale, iar reviziile merg doar înainte, astfel încât o declarație mai veche nu poate fi reluată.",
+      "signature": "Fiți clari în privința a ceea ce dovedește semnătura. Un descriptor semnat de cheia unui computer conectat dovedește că acea cheie a făcut declarația. Nu dovedește că gazda este nealterată, iar interfața trebuie să o spună."
+    },
+    "dispatch": {
+      "heading": "Expedierea: candidat, legare, comandă, confirmare",
+      "candidate": "Un agent nu numește niciodată un computer. Înainte ca o rulare să-l poată folosi, Nessie rezolvă operația logică într-un <em>candidat de disponibilitate</em> opac, de scurtă durată. Răspunsul nu conține niciun id de computer; baza de date păstrează doar un digest al mânerului, alături de cine și pentru ce a fost rezolvat. Modelele și clienții primesc un mâner, nu o mașină pe care să o selecteze.",
+      "resolver": "Disponibilitatea este un singur rezolvator, folosit identic de API, de worker, de interfață și de asistent:",
+      "binding": "Consumarea candidatului creează o <strong>legare</strong> sub un lacăt din baza de date, care reverifică fiecare dintre aceste porți încă o dată și avansează o barieră monotonă (fence). Expedierea le reverifică din nou. Consecința este că un grant retras, o politică restrânsă sau un computer deconectat între doi pași opresc lucrul, în loc să fie observate abia după aceea — iar o reîncercare nu poate ajunge niciodată pe o altă mașină decât cea la care era legată rularea.",
+      "queue": "Comanda în sine circulă prin jobul obișnuit de coadă al Nessie și prin ciclul de viață al apelului de instrument, nu printr-unul propriu. Nessie Computer cere lucru prin canalul său de control autentificat; nu i se împinge niciodată nimic. O comandă trece prin patru confirmări și nicio altă:",
+      "frames": "Fiecare cadru leagă id-ul comenzii, proveniența rulării, bariera legării, revizia capabilităților, o expirare, o cheie de idempotență și digesturile atât ale argumentelor, cât și ale încărcăturii. Nessie Computer refuză o nepotrivire, o politică învechită, o reluare sau o a doua rezultat pentru o comandă pe care a finalizat-o deja. Argumentele și rezultatele finale sunt criptate cu AES-256-GCM în repaus; baza de date păstrează text cifrat delimitat și digesturi canonice, nu conținut.",
+      "unknown": "Dacă o confirmare se pierde, Nessie <em>nu</em> presupune succes. Comanda este înregistrată ca rezultat necunoscut, iar rularea urmează calea normală de recuperare; Nessie Computer, care jurnalizează local fiecare comandă livrată înainte să înceapă lucrul, nu va repeta efectul secundar. O confirmare târzie poate totuși rezolva ambiguitatea onest."
+    },
+    "trust": {
+      "heading": "Granița de încredere",
+      "headers": {
+        "principal": "Principal",
+        "can": "Poate",
+        "cannot": "Nu poate"
+      },
+      "rows": [
+        {
+          "principal": "Persoana",
+          "can": "Conectează un computer, îl gestionează când are dreptul, confirmă modificările de acces și de politică și îl poate pune pe pauză chiar pe computer.",
+          "cannot": "Lărgi o politică pe care mașina însăși o refuză sau acționa fără drepturi actuale."
+        },
+        {
+          "principal": "Agentul, inclusiv asistentul personal",
+          "can": "Invocă o operație deja disponibilă pentru el; pregătește pentru persoana care a cerut o modificare propusă de acces.",
+          "cannot": "Administra accesul, să-și aprobe singur propria cerere, să aleagă o mașină, să modifice politica locală sau să aplice o modificare pe care a pregătit-o."
+        },
+        {
+          "principal": "Planul de control Nessie",
+          "can": "Rezolvă disponibilitatea, leagă o rulare, închiriază comenzi (lease) și păstrează fapte de audit redactate.",
+          "cannot": "Forma un număr către mașină, lărgi politica locală, ajunge la credențialele gazdei sau trata textul din terminal drept autorizare sau rezultat."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Aplică politica locală, se conectează spre exterior, rulează VM-ul invitat și gateway-ul, confirmă comenzile și refuză tot lucrul nou cât timp proprietarul său l-a pus pe pauză.",
+          "cannot": "Să-și extindă propriul domeniu, să accepte lucru învechit sau reluat, să expună direct spațiul de lucru al gazdei sau credențialele ori să trimită date locale brute în jurnalul de audit."
+        },
+        {
+          "principal": "VM-ul invitat și instrumentele din el",
+          "can": "Lucrează într-un sandbox copy-on-write, ajungând la rețea doar prin gateway.",
+          "cannot": "Să ajungă la fișierele gazdei, la credențialele gazdei, la rețea sau DNS directe ori să promoveze o modificare a gazdei."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Instalarea Nessie Computer și conectarea unei echipe",
+    "summary": "Instalați CLI-ul pentru Mac cu Homebrew, aplicațiile pentru Mac cu cask-uri Homebrew, CLI-ul pentru Linux prin APT sau DNF sau Nessie Computer pentru Windows prin WinGet. Fiecare echipă conectată are propriile permisiuni, stocate pe computer. Nessie controlează accesul în cadrul echipei; nu poate modifica resursele locale.",
+    "guide": "<setup>Ghidul de instalare</setup> conține comenzile exacte, fluxul codului din opt cifre, setările locale, pornirea, actualizările și dezinstalarea.",
+    "proven": {
+      "heading": "Cât de departe a fost dovedit efectiv fiecare platformă",
+      "body": "Starea celor trei sandbox-uri invitate diferă, iar diferența este semnificativă. macOS este backend-ul cu o cale invitată funcțională și exersată. Backend-ul Firecracker pe Linux și cel Hyper-V pe Windows sunt implementate și acoperite de teste pe partea gazdei — secvența de pornire, imaginile de disc, transporturile de control și de ieșire, protocolul de schiță —, dar niciun invitat nu a pornit încă pe hardware real în integrarea continuă a acestui proiect, pentru că asta cere o mașină cu KVM sau Hyper-V, iar joburile care ar dovedi acest lucru nu au avut niciodată una. Pachetul spațiului de lucru, care nu are nevoie de invitat, este exersat cap-coadă pe Windows, împotriva unei bucle reale de control. Tratați operațiile cu invitat pe Linux și Windows ca nedovedite până le dovediți pe propriul dvs. hardware. Ecranul de asociere din Nessie spune același lucru cu propriile cuvinte."
+    }
+  },
+  "security": {
+    "heading": "Securitate și izolare",
+    "root": {
+      "heading": "O singură rădăcină de spațiu de lucru, iar calea ei rămâne pe mașină",
+      "selection": "Asocierea selectează exact o rădăcină canonică de spațiu de lucru: un singur director, nu un set de dosare și niciodată cel mai apropiat părinte comun al lor. Nessie află numele de bază al rădăcinii, astfel încât o persoană să poată recunoaște granița în interfață; calea completă rămâne în starea mașinii, accesibilă doar proprietarului, și nu este urcată niciodată. Schimbarea rădăcinii este posibilă, dar doar după ce au fost șterse toate schițele și sandbox-urile locale, și produce o nouă revizie de descriptor, care trece prin aceeași revizuire umană ca orice altă modificare de politică. Nu se poate lărgi niciodată pe tăcute până la un director părinte.",
+      "paths": "Operațiile cu fișiere acceptă doar căi relative. Ele resping traversarea și orice componentă de legătură simbolică, reverifică faptul că rădăcina configurată este încă un director obișnuit și returnează rezultate structurate delimitate, fără nicio cale de gazdă."
+    },
+    "writes": {
+      "heading": "Scrierile merg într-o copie, iar doar o persoană le promovează",
+      "draft": "Un agent nu scrie niciodată în fișierele dvs. <code>file.write</code> creează un arbore copy-on-write delimitat în directorul de stare propriu al Nessie Computer, legat de rulare, iar citirile și listările ulterioare pentru acea rulare văd schița. Lucrul pe invitat, inclusiv sesiunile de programare, folosește același spațiu de lucru copy-on-write.",
+      "promote": "Aplicarea unei schițe la spațiul de lucru real este o singură operație — <code>workspace.promote</code> — și este singura scriere pe gazdă din sistem. Nu are deloc o schemă destinată modelului: niciun agent, niciun asistent și nicio cale furnizată de apelant nu pot transforma o schiță într-o scriere pe gazdă. În schimb, o persoană deschide <strong>Your reviewed drafts</strong>, apasă <strong>Review promotion</strong> și confirmă cu parola sa actuală. Serverul reverifică apoi digestul de revizuire confirmat, digestul manifestului, rularea de origine, utilizatorul și agentul, revizia autorizării, grant-ul operației și politica locală activă, înainte să creeze comanda. Pe mașină, Nessie Computer reconstruiește singur manifestul și refuză un digest care s-a schimbat — astfel încât o editare făcută după revizuire nu poate intra în aprobarea revizuirii.",
+      "apply": "Aplicarea propriu-zisă se bazează pe descriptori și este jurnalizată. Helper-ul nativ primește rădăcina spațiului de lucru și schița ca descriptori de director deja deschiși, niciodată ca căi; validează fiecare componentă cu operații fără urmărirea legăturilor, refuză legăturile simbolice, legăturile dure, fișierele speciale și traversările de montare și păstrează un jurnal all-or-recover, astfel încât un crash fie termină manifestul validat, fie restaurează originalul înainte ca orice altceva să ruleze."
+    },
+    "guest": {
+      "heading": "Invitatul nu are rețea, iar ieșirea este forțată",
+      "isolation": "Când o operație chiar are nevoie de un invitat, este un micro-VM Linux pe sesiune, fără directorul home al gazdei, fără socket Docker, fără agent SSH, fără mediu moștenit și fără montare a gazdei în afara partajării spațiului de lucru. Montarea runtime-ului executabil este doar în citire; montarea scriptibilă a spațiului de lucru interzice execuția, astfel încât orice rulează vine din payload-ul de runtime verificat, nu din ceva scris de un agent. Invitatul coboară la o identitate fără privilegii înainte să deschidă vreun socket, iar o partajare deținută de root eșuează pornirea, în loc să lase o sarcină privilegiată în funcțiune.",
+      "noNetwork": "Cel mai important este că invitatul nu are nicio interfață de rețea. Pe Linux, secvența de pornire nu configurează intenționat una și nu se creează niciun dispozitiv TAP; pe Windows, adaptorul de rețea virtual pe care îl adaugă Hyper-V implicit este eliminat la configurare. Singura cale a invitatului spre exterior a mașinii este un proxy de buclă locală din interiorul lui, tunelat printr-un socket virtual către o punte pe gazdă, care predă octeții gateway-ului propriu al Nessie Computer — un ascultător local de socket, accesibil doar proprietarului, fără ascultător TCP și fără mod general de redirecționare. Acel gateway este locul unde se aplică politica HTTP, CONNECT, WebSocket, redirecționare, origine, descărcare și încărcare, folosind mecanismul existent de fetch fixat al Nessie, în loc de o a doua implementare a acelorași reguli. Nu există punte NAT și nici rezolvator DNS direct: DNS alternativ, TCP brut, QUIC și ocolirea proxy-ului sunt toate interzise.",
+      "origins": "Lista de site-uri web pe care o aplică acel gateway este setată pe mașină, de proprietarul ei, sub Access › Websites, și nu este niciodată urcată intenționat. Interfața numește acea absență în loc să pretindă că Nessie este un editor de politici de origine: ca să aflați ce site-uri poate atinge un agent pe un computer, întrebați persoana care îl deține."
+    },
+    "credentials": {
+      "heading": "Credențiale",
+      "store": "Niciun depozit de credențiale al gazdei nu este montat vreodată într-un invitat. Nici keychain-ul, nici <code>~/.codex</code> sau <code>~/.claude</code>, nici un token global de CLI, nici o variabilă de mediu care poartă o cheie API. Singura autentificare acceptată pentru o sesiune de programare gestionată este un fișier de autentificare privat al proprietarului, al cărui conținut este citit doar de constructorul de initrd controlat de proprietar — niciodată de Nessie, niciodată de descriptor, niciodată de un jurnal sau de un argument de comandă — și mutat o singură dată într-un home privat în interiorul invitatului, care este distrus odată cu VM-ul. Acel invitat poate ajunge la exact o singură origine.",
+      "browser": "Browserul invitatului este și mai strict: fiecare sesiune primește un profil privat nou de browser și refuză unul pregătit de spațiul de lucru, astfel încât pornește fără cookie-uri, fără extensii și fără nicio stare de autentificare moștenită.",
+      "persisted": "Datele locale brute pot ajunge la un furnizor de modele doar în interiorul unei rulări explicite și delimitate. Ce persistă Nessie sunt manifeste redactate, digesturi ale argumentelor și politicii, digesturi ale rezultatelor și stare structurată. Conținutul fișierelor, ieșirea din terminal, DOM-ul browserului, credențialele și factorii de autentificare sunt interzise în înregistrările bazei de date, în intrările de audit, în jurnale, în evenimentele în timp real și în rapoartele de erori."
+    },
+    "grants": {
+      "heading": "Ce acordă un operator și cum le retrage",
+      "exact": "Permisiunea de a folosi un computer nu este un singur comutator. Un agent poate invoca o operație doar când deține un grant pentru acel computer <em>exact</em> și pentru acea operație <em>exactă</em>, <em>și</em> politica logică obișnuită a instrumentului o permite, <em>și</em> domeniul rulării se potrivește, <em>și</em> politica locală a mașinii o permite. Acordarea unei operații unui computer nu autorizează, deci, nimic pe altul, iar nimic nu ajunge mai departe decât permite proprietarul mașinii.",
+      "immediate": "Accesul agentului și partajarea iau efect amândouă imediat, pe pagina în sine, fără continuare de aprobare, fără solicitare de parolă și fără pas de reautentificare. Pe fila <strong>Agents</strong> a computerului, un manager activează sau dezactivează direct accesul unui agent la mașină; pe <strong>People</strong> acordă unei persoane Can use sau Admin ori extind folosirea la un proiect sau la toată lumea din echipa curentă, în același mod. În propria conversație cu asistentul personal — doar acolo, niciodată într-un canal partajat, într-un job programat sau în rularea altui agent —, asistentul poate pregăti în schimb o modificare de acces sau de atribuire pentru agent, care postează un card de confirmare în acea conversație; nimic nu se schimbă până nu apăsați Allow access pe el, iar textul de chat nu este niciodată o confirmare.",
+      "password": "Două modificări cer încă să reintroduceți parola actuală în momentul confirmării: o atribuire pregătită de asistent, care îi dă mașina unei persoane, nu unui agent; și o politică permanentă care permite colegilor să pornească comenzi pe ea în calitate de proprietar — politica de lucru pe tichete fără supraveghere. Deconectarea sau eliminarea unei mașini nu cer deliberat niciuna dintre acestea, pentru că un întrerupător de urgență nu trebuie să fie niciodată mai greu de atins decât ceea ce oprește. Promovarea unei schițe revizuite cere mereu. Jurnalul de audit înregistrează separat persoana care a acționat și implicarea asistentului.",
+      "states": "Un computer trece printr-un set mic și explicit de stări:",
+      "lifecycle": "Meniul <strong>Turn off or remove</strong> de pe pagina computerului cuprinde fiecare schimbare de ciclu de viață: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> și <strong>Remove from Nessie</strong>. Oprirea lasă computerul online, dar îl face să nu mai accepte comenzi; Nessie îl arată ca <strong>Turned off</strong>. Proprietarul îl poate pune pe pauză și în Nessie Computer însuși; Nessie îl arată atunci ca <strong>Paused on the computer</strong> și nu îi trimite nimic până când este reluat acolo. Deconectarea invalidează credențialele sale și fiecare mâner de candidat în așteptare și nu poate fi anulată — un computer deconectat se conectează din nou ca unul nou. Eliminarea face la fel și scoate, în plus, computerul din listă; spre deosebire de deconectare, este oferită indiferent de starea computerului, inclusiv a celui neterminat sau deja deconectat, pentru că este singura cale prin care un computer iese din listă. Golirea — terminarea lucrului pe care îl are deja înainte de a mai accepta altul — este o a treia stare reală în protocol, iar interfața o poate arăta, dar nimic de aici nu o pornește: doar un apel direct la API. Fiecare modificare de acces și fiecare tranziție de ciclu de viață confirmată, inclusiv golirea, avansează și epoca de conexiune a computerului, astfel încât următoarea sondare de control — cel mult la o secundă — eșuează în sens restrictiv și oprește fiecare invitat activ înainte ca el să se poată reconecta. Revocarea nu este o cerere pe care mașina o poate ignora."
+    }
+  },
+  "operating": {
+    "heading": "Rularea Nessie Computer",
+    "health": {
+      "heading": "Verificarea că funcționează sănătos",
+      "liveness": "Răspunsul propriu al Nessie este viabilitatea. Nessie Computer semnează un heartbeat, iar un computer a cărui ultimă activitate autentificată este mai veche de șaizeci de secunde este marcat durabil ca offline, înainte să poată fi listat, selectat sau să i se trimită lucru. Un computer care apare ca online și-a dovedit deja starea în ultimul minut.",
+      "noEndpoint": "Nu există niciun endpoint de sănătate pe mașină — Nessie Computer nu ascultă pe niciun port orientat către operator, intenționat. Pe macOS și Linux, întrebați direct CLI-ul:",
+      "where": "Pe macOS, status raportează agentul launchd al fiecărei echipe. Comanda systemctl este doar pentru Linux. Pe Windows, pictograma din zona de notificări este răspunsul dintr-o privire, meniul ei numește motivul, iar jurnalul serviciului conține detaliile. Pe fiecare platformă, fila <strong>Overview</strong> a computerului în Nessie arată ce permite, granița sa de date și când a fost văzut ultima dată."
+    },
+    "logs": {
+      "heading": "Jurnale",
+      "headers": {
+        "platform": "Platformă",
+        "where": "Unde"
+      },
+      "linux": "<linuxLog/>; Nessie Computer nu păstrează un fișier de jurnal propriu",
+      "windows": "<windowsLog/>, pe care îl deschide <strong>Settings › Help › Open logs folder</strong> în Nessie Computer",
+      "refusals": "Fiecare refuz pe care o persoană îl poate remedia ajunge acolo: un runtime nesemnat sau alterat, un director de stare care nu s-ar putea securiza, o echipă care nu a pornit la boot. Ce nu ajunge niciodată acolo este un cod de asociere, o cheie sau ieșirea unui proces copil. Nu există nicio setare de nivel de jurnal de ridicat, pentru că nu există nimic mai detaliat de activat.",
+      "mac": "CLI-ul pentru Mac scrie jurnalul serviciului fiecărei echipe în <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Actualizarea",
+      "body": "Actualizați CLI-ul prin Homebrew, APT sau DNF, apoi reporniți serviciul fiecărei echipe cu <code>disable</code>, urmat de <code>enable</code>. WinGet actualizează Nessie Computer pentru Windows. Instalatoarele directe Nessie Desktop oferă actualizări semnate în aplicație; instalările MSI și Debian folosesc managerul lor de pachete. Echipele conectate și permisiunile locale supraviețuiesc actualizărilor."
+    },
+    "removing": {
+      "heading": "Oprirea și eliminarea",
+      "stopping": "Oprirea este o cale grațioasă, deținută de Nessie Computer, nu un kill. Primește un semnal de terminare, oprește fiecare sesiune invitată, eliberează lease-ul și iese. Pe Linux, unitatea așteaptă cincisprezece secunde pentru un buget de demontare de zece secunde și nu escaladează niciodată la un kill care nu poate fi prins — pentru că un proces omorât în mijlocul demontării lasă un micro-VM și o suprapunere a spațiului de lucru fără nimic care să le curețe. O oprire care se blochează este deci vizibilă în <code>systemctl --user status</code>, în loc să fie tăcută, iar escaladarea este o decizie umană explicită.",
+      "linux": "Pentru a elimina pachetul Linux:",
+      "windows": "Pe Windows, <code>msiexec /x</code> oprește și elimină serviciul, intrările sale din registru și intrarea de pornire. Pe ambele platforme, starea conexiunii este lăsată intenționat în urmă — <linuxState/> pe Linux și <windowsState/> pe Windows. O conexiune este o cheie de mașină și o revizie semnată a politicii, iar dezinstalarea unui program nu este o cerere de a le distruge; reinstalarea le găsește acolo unde erau. Ștergeți directorul manual ca să uitați o conexiune și deconectați computerul în Nessie ca s-o încheiați și din cealaltă parte.",
+      "forget": "Nessie Computer oferă <strong>Disconnect</strong> pentru fiecare echipă ca acțiune de prim rang: oprește lucrul acelei echipe, elimină cheia mașinii și selecția dosarului și șterge permanent copiile locale ale schiței după o singură confirmare — lăsând înregistrarea de pe server și istoricul de audit pentru ca un proprietar să le păstreze sau să le revoce."
+    },
+    "failures": {
+      "heading": "Erori frecvente",
+      "headers": {
+        "symptom": "Simptom",
+        "meaning": "Ce înseamnă"
+      },
+      "rows": [
+        {
+          "symptom": "Computerul se conectează, dar oferă doar operații cu fișiere",
+          "meaning": "Gazda a raportat că nu există un backend de sandbox utilizabil. Pe Linux, verificați dacă puteți citi și scrie <code>/dev/kvm</code> și dacă sunteți în grupul <code>kvm</code> — ieșiți și reintrați în sesiune după ce vă adăugați. Pe Windows, ediția nu are Hyper-V; este o ediție, nu o setare."
+        },
+        {
+          "symptom": "Comenzile Nessie Computer lipsesc complet",
+          "meaning": "Build-ul nu provine verificabil de la editorul așteptat. Pe Linux, runtime-ul trebuie să fie deținut de root, fără bitul de scriere pentru grup sau pentru toți; pe Windows și macOS, semnătura trebuie să corespundă editorului sau echipei fixate în build. Fiecare dintre acestea refuză în cuvinte și numește remediul, în loc să ascundă comenzile."
+        },
+        {
+          "symptom": "Serviciul rulează, dar nu pornește nicio echipă și refuză fiecare comandă",
+          "meaning": "Ceva din instalare a fost înlocuit după împachetare. Acesta este comportamentul intenționat: o instalare alterată răspunde cu motivul, în loc să dispară, pentru că un serviciu oprit ar face ca Nessie Computer să numească greșit remediul."
+        },
+        {
+          "symptom": "O rulare se termină cu un rezultat necunoscut",
+          "meaning": "O confirmare finală s-a pierdut. Nessie nu raportează un rezultat pe care nu l-a primit: comanda este marcată necunoscută, rularea urmează calea de recuperare, iar efectul secundar nu este repetat. O confirmare târzie de la computer poate totuși să o rezolve."
+        },
+        {
+          "symptom": "O operație care a funcționat ieri este refuzată azi",
+          "meaning": "O poartă s-a schimbat între legare și expediere, iar verificările se repetă la fiecare pas: un grant retras, o revizie de descriptor care așteaptă revizuire, o politică locală restrânsă, un domeniu care nu mai corespunde rulării, o pauză pe computer sau o revocare. Refuzul numește care."
+        },
+        {
+          "symptom": "Un agent cere un browser și i se spune că nu poate",
+          "meaning": "Lucrul în browser și cel de programare sunt lansate de o persoană dintr-un canal, ca pachet întreg, pe o rulare nouă. Ruta obișnuită de legare le refuză intenționat, iar nicio operație de browser nu poate fi adăugată unei rulări care face deja altceva."
+        }
+      ]
+    }
+  }
+}
