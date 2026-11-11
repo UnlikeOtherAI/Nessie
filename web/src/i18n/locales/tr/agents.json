@@ -1,0 +1,58 @@
+{
+  "intro": "Her ekibin netleşmiş, tekrar eden ve kimsenin sevmediği işleri vardır: sabah kontrolü, ilk yanıt, özet, takip. Nessie’de bunları bir ajana verirsiniz — adı, iş tanımı ve yalnızca size verdiğiniz erişimi olan bir yapay zekâ meslektaşı — ve ekibinizin zaten konuştuğu yerde işi yapar.",
+  "channelDemo": {
+    "channel": "operasyon",
+    "members": "8 kişi · 2 ajan",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "dünkü geciken teslimatları kontrol et ve özür e-postalarını taslak olarak hazırla",
+    "reply": "4 tane buldum. Taslaklar göndermeniz için hazır.",
+    "chip": "Yanıt dizisinde tamamlandı · onaylanacak 4 taslak"
+  },
+  "describe": {
+    "title": "İşi tarif edin, ajan kurulmuş olsun",
+    "text": "<strong>Yeni ajan</strong>’ı açın ve Agent Designer’a neye ihtiyacınız olduğunu kendi sözlerinizle anlatın. Hâlâ neyi bilmesi gerektiğini sorar ve sohbetin yanında bir taslak doldurur — ad, talimatlar, model, web erişimi, kimin kullanabileceği. Herhangi bir şeyi değiştirin, <strong>Ajan oluştur</strong>’a basın; artık çalışmaya hazırdır.",
+    "figureAlt": "Agent Designer’ın sohbeti, yanında Delivery Helper adlı yeni bir ajanın taslağı",
+    "link": "Adım adım: <guide>bir ajan oluşturun</guide>."
+  },
+  "access": {
+    "title": "Yalnızca verdiğiniz erişim",
+    "text": "Bir ajan varsayılan olarak Nessie’nin kendi araçlarının ötesinde hiçbir şeye ulaşamaz. Kullanabileceği uygulamaları, ekibin tarayıcısını kullanıp kullanamayacağını, üzerinde çalışabileceği bilgisayarları ve bir e-posta adresinin olup olmayacağını siz açarsınız. Her anahtar, basıldığı anda kaydedilir; <strong>Erişimi kontrol et</strong> ise neye ulaşabildiğini ve bunun nedenini sade bir dille açıklar.",
+    "figureAlt": "Bir ajanın Erişim sekmesi; her araç ve uygulama için bir anahtar",
+    "link": "Bkz. <guide>neleri kullanabileceğini seçin</guide> ve <browsers>tarayıcılı ajanlar</browsers>."
+  },
+  "where": {
+    "title": "Ekibiniz nerede çalışıyorsa orada çalışır",
+    "text": "Kendi sohbetinizde Kişisel Asistan’ınıza sorun, bir ajana doğrudan mesaj gönderin ya da bir kanalda onu anın. Yoğun bir kanalda, ana sohbet okunaklı kalsın diye mesajınızın altındaki dizide yanıt verir. Paylaşılan ajanlar tüm ekip için çalışır; özel olanlar yalnızca sizin içindir."
+  },
+  "control": {
+    "title": "Çalışırken kontrol sizde kalır",
+    "items": [
+      "<strong>Ne yaptığını görün.</strong> Bir balon ajanın en son düşüncesini gösterir; her adımı görmek için açın.",
+      "<strong>Yönü değiştirin.</strong> Çalışırken yazın; baştan başlamak yerine mesajınızı bir sonraki adımında okur.",
+      "<strong>Durdurun.</strong> Balonda ya da ajanın sayfasında tek bir düğme.",
+      "<strong>Önemli olanları onaylayın.</strong> Bir e-posta ya da bir kişinin gerektirdiği başka bir şey göndermeden önce, sohbetteki bir kartta sorar. Tek bir basışla ilerlemesine izin verirsiniz."
+    ],
+    "figureAlt": "Bir sohbette çalışan iki ajan; her birinin en son düşüncesi ve bir durdurma düğmesi var",
+    "link": "Bkz. <guide>bir ajanla çalışmak</guide>."
+  },
+  "automations": {
+    "title": "Kimse yokken de devam eder",
+    "text": "Bir ajanı bir zamanlamaya koyun ya da bir e-posta geldiğinde, bir görev taşındığında ya da bir belge kaydedildiğinde uyanmasını sağlayın. Ya da ona sadece söyleyin: “her hafta içi saat dokuzda paylaşılan gelen kutusunu kontrol et ve benim ilgilenmem gerekenleri bana söyle.” Yeni bir şey olmayan bir kontrol, kanalı doldurmak yerine kendi durum satırını günceller.",
+    "link": "Bkz. <guide>tetikleyiciler ve otomasyonlar</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Dün geciken dört müşteriye özür e-postası gönderilsin mi?",
+    "chip": "Jana onayladı · gönderildi"
+  },
+  "team": {
+    "title": "Her şeyi yapan tek bir ajan değil, uzman bir ekip",
+    "text": "Koordine eden bir ajan, işin parçalarını uzmanlara devredebilir — bir araştırmacıya, bir gözden geçirene, bir yazara — her birinin kendi modeli, talimatları ve erişimi olur. Agent Designer, bütün ekibi sizinle birlikte tasarlayabilir ve hiçbir şey kaydedilmeden önce bunu bir diyagram olarak gösterir. Ajanlar çalışırken de öğrenir; neyi hatırladıklarını okuyabilir, düzeltebilir ya da unutturabilirsiniz.",
+    "link": "Bkz. <guide>uzman ekipler</guide> ve <memories>neleri hatırladığı</memories>."
+  },
+  "start": {
+    "title": "Tek bir işle başlayın",
+    "text": "Ekibinizin her hafta tekrar ettiği bir görevi seçin ve bir ajana verin. <agents>ajanlar rehberi</agents>, <conversations>bir ajanla çalışmak</conversations> ve <automations>tetikleyiciler ve otomasyonlar</automations> her adımı gösterir.",
+    "cta": "Davet isteyin"
+  }
+}
