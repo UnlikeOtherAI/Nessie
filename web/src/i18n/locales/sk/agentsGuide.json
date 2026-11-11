@@ -145,7 +145,7 @@
     "computer": {
       "title": "Spúšťajte ho cez Codex alebo Claude Code na vašom počítači",
       "intro": "Ak je Codex alebo Claude Code nainštalovaný a prihlásený na počítači, ktorý ste spárovali s Nessie, môže váš agent odpovedať cez neho. Agent si svoje pokyny, nástroje a konverzácie drží v Nessie; program na vašom počítači napíše každú odpoveď s využitím vášho vlastného plánu OpenAI alebo Anthropic.",
-      "before": "Predtým, než začnete: nainštalujte Nessie Computer na ten počítač a pripojte ho k tomuto tímu (pozri <computers>Nessie Computer</computers>) a prihláste sa tam do Codex alebo Claude Code. Nessie Computer ponúkne každý prihlásený program tímu sám od seba; <strong>Sprístupniť</strong> v jeho sekcii AI je zapnuté, pokiaľ ste ho nevypli.",
+      "before": "Predtým, než začnete: nainštalujte Nessie Computer na ten počítač a pripojte ho k tomuto tímu (pozri <computers>Nessie Computer</computers>) a prihláste sa tam do Codex alebo Claude Code. Nessie Computer ponúkne každý prihlásený program tímu sám od seba; jeho prepínač v karte AI je zapnutý, pokiaľ ste ho nevypli.",
       "steps": [
         "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
         "V časti <strong>Vaše počítače</strong> vyberte <strong>Codex na</strong> alebo <strong>Claude Code na</strong>, za ktorým nasleduje názov počítača.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Keď program nedokáže odpovedať, pole modelu agenta, položka <strong>AI, ktorá beží na tomto počítači</strong> a konverzácia povedia prečo:",
       "words": [
-        "<strong>Vypnuté na</strong> počítači: v Nessie Computer tam ste vypli <strong>Sprístupniť</strong>. Zapnite ho znova.",
+        "<strong>Vypnuté na</strong> počítači: v Nessie Computer ste tam vypli program na karte AI. Zapnite ho znova.",
         "<strong>Odhlásený</strong>: na tom počítači spustite <code>codex</code> alebo <code>claude</code> a prihláste sa.",
         "<strong>Nie je zapnutý</strong> na počítači: program alebo účet, ktorý ste pridali, už neexistuje. Nainštalujte ho a prihláste sa.",
         "<strong>Offline</strong> alebo <strong>Pozastavené</strong>: Nessie Computer tam nebeží, alebo ste ho pozastavili."

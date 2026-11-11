@@ -145,7 +145,7 @@
     "computer": {
       "title": "Pokrenite ga na Codexu ili Claude Codeu na vašem računalu",
       "intro": "Ako su Codex ili Claude Code instalirani i prijavljeni na računalu koje ste uparili s Nessiejem, vaš agent može odgovarati pomoću njih. Agent svoje upute, alate i razgovore čuva u Nessieju; program na vašem računalu piše svaki odgovor, koristeći vaš vlastiti plan kod OpenAI-ja ili Anthropica.",
-      "before": "Prije početka: instalirajte Nessie Computer na to računalo i povežite ga s ovim timom (pogledajte <computers>Nessie Computer</computers>) te se prijavite u Codex ili Claude Code na njemu. Nessie Computer sam nudi svaki prijavljeni program timu; <strong>Učini dostupnim</strong> u njegovom AI odjeljku uključeno je dok ga ne isključite.",
+      "before": "Prije početka: instalirajte Nessie Computer na to računalo i povežite ga s ovim timom (pogledajte <computers>Nessie Computer</computers>) te se tamo prijavite u Codex ili Claude Code. Nessie Computer sam nudi svaki prijavljeni program timu; njegov prekidač na kartici AI uključen je dok ga ne isključite.",
       "steps": [
         "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
         "Pod <strong>Vaša računala</strong> odaberite <strong>Codex uključen</strong> ili <strong>Claude Code uključen</strong>, a zatim ime računala.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kad program ne može odgovoriti, polje modela agenta, <strong>AI koji radi na ovom računalu</strong> na računalu i razgovor kažu zašto:",
       "words": [
-        "<strong>Isključeno na</strong> računalu: na njemu ste isključili <strong>Učini dostupnim</strong> u Nessie Computeru. Ponovno ga uključite.",
+        "<strong>Isključeno na</strong> računalu: na njemu ste u Nessie Computeru isključili program na kartici AI. Ponovno ga uključite.",
         "<strong>Signed out</strong>: na tom računalu pokrenite <code>codex</code> ili <code>claude</code> i prijavite se.",
         "<strong>Nije uključeno na</strong> računalu: program ili račun koji ste dodali više nije tu. Instalirajte ga i prijavite se.",
         "<strong>Izvan mreže</strong> ili <strong>Pauziran</strong>: Nessie Computer tamo ne radi ili ste ga pauzirali."

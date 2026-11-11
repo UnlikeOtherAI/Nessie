@@ -61,7 +61,7 @@
     "title": "Úsáid Codex nó Claude Code",
     "steps": [
       "Ar an ríomhaire, logáil isteach i Codex nó Claude Code uair amháin: rith <code>codex</code> nó <code>claude</code> i dteirminéal.",
-      "Oscail Nessie Computer, roghnaigh an fhoireann, agus oscail <strong>AI</strong>. Faoi <strong>Ar an ríomhaire seo</strong>, taispeánann an clár an cuntas a bhfuil sé logáilte isteach air, agus tá <strong>Déan ar fáil</strong> ar siúl.",
+      "Oscail Nessie Computer, roghnaigh an fhoireann, agus oscail <strong>AI</strong>. Faoi <strong>Ar an ríomhaire seo</strong>, taispeánann an clár an cuntas a bhfuil sé logáilte isteach air, agus tá a lasc ar siúl.",
       "In Nessie, oscail <strong>Socruithe</strong> an ghníomhaire › <strong>Samhail</strong>. Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ainm an ríomhaire.",
       "Léigh an nóta faoin bpáirc — téann do spriocanna agus do fhreagraí chuig OpenAI nó Anthropic faoi do phlean — agus sábháil."
     ],
@@ -69,7 +69,7 @@
       "Tuilleadh sonraí, lena n-áirítear cad is féidir a dhéanamh nuair a bhíonn tú logáilte amach: <agents>Rith é ar Codex nó Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Cluaisín AI de Nessie Computer do fhoireann amháin: Claude Code logáilte isteach le Déan ar fáil ar siúl, Codex gan suiteáil, gan pleananna ChatGPT, agus freastalaí samhla amháin, Studio GPU, ar líne leis an tsamhail a thuairiscíonn sé.",
+      "alt": "Cluaisín AI de Nessie Computer do fhoireann amháin: Claude Code logáilte isteach lena lasc ar siúl, Codex gan suiteáil, gan pleananna ChatGPT, agus freastalaí samhla amháin, Studio GPU, ar líne leis an tsamhail a thuairiscíonn sé.",
       "caption": "Taispeánann cluaisín AI cad a thairgeann an ríomhaire seo don fhoireann roghnaithe: Claude Code agus Codex lena logálacha isteach féin, agus na freastalaithe samhla a chuir tú leis."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Lig d’fhoireann é a úsáid",
     "text": [
       "Ní fhreagraíonn gníomhaire foirne a rithfidh ar do ríomhaire do chomhghleacaithe ach amháin fad a roinneann tú an ríomhaire sin le gach duine san fhoireann: <strong>Gach duine i</strong> d’fhoirne, i gcluaisín <strong>Rochtain</strong> roghchlár an ríomhaire sa liosta Ríomhairí nó ar a chluaisín <strong>Daoine</strong>. Feiceann do chomhghleacaithe ansin “Rith ar” an ríomhaire, roinnte lena bhfoireann. Múch an roinnt, agus fanann a dteachtaireacht go dtí go roinneann tú arís é.",
-      "Roinneann gach duine acmhainn an ríomhaire, de ghnáth iarraidh amháin ag an am. Fanann iarratais ar a seal; níl aon duine chun tosaigh."
+      "Roinneann gach duine acmhainn an ríomhaire. Freastalaíonn freastalaí samhla ar iarratas amháin ag an am, mura n-ardaíonn a úinéir an teorainn sin. Freastalaíonn Claude Code nó Codex ar ríomhaire ceithre iarratas ag an am, agus dhá iarratas ag plean ChatGPT. Fanann iarratais thar sin ar a seal; níl aon duine chun tosaigh."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Logáilte amach, Casta as ar, Gan ar",
-        "meaning": "Do Codex agus Claude Code: logáil isteach arís, cas <strong>Déan ar fáil</strong> ar ais ar siúl, nó suiteáil an clár. Féach <agents>Rith é ar Codex nó Claude Code</agents>."
+        "meaning": "Do Codex agus Claude Code: logáil isteach arís, cas an clár ar ais ar siúl sa chluaisín <strong>AI</strong> de Nessie Computer, nó suiteáil an clár. Féach <agents>Rith é ar Codex nó Claude Code</agents>."
       },
       {
         "term": "Curtha ar sos",
@@ -181,6 +181,27 @@
       "Coinníonn ríomhaire a cuireadh le dhá eagraíocht freastalaithe samhla agus ceadanna ar leithligh do gach ceann acu.",
       "Is féidir suas le 32 freastalaí samhla a shábháil do gach foireann ar ríomhaire.",
       "Má athraíonn tú seoladh freastalaí nó má bhaintear é, ní mór samhail an ghníomhaire a roghnú arís; ní bhogann sé chuig freastalaí eile leis féin riamh."
+    ]
+  },
+  "chatgpt": {
+    "title": "Ceangail plean ChatGPT",
+    "text": [
+      "Is féidir le Nessie Computer síniú isteach i gcuntas ChatGPT atá leat agus a phlean a úsáid do do ghníomhairí féin. Fanann an síniú isteach agus iarratais OpenAI ar do ríomhaire. Déanann freastalaí Nessie an obair a sceidealú agus faigheann sé na freagraí tríd an nasc ón ríomhaire."
+    ],
+    "steps": [
+      "Oscail Nessie Computer, roghnaigh do fhoireann, agus oscail an cluaisín <strong>AI</strong>.",
+      "Roghnaigh <strong>Cuir plean ChatGPT leis</strong>. Tabhair ainm ar an nasc ar féidir leat aithint, mar shampla “ChatGPT OR Main” nó “Cuntas oibre”.",
+      "Roghnaigh <strong>Logáil isteach le ChatGPT</strong>. Iarrann Nessie Computer go dtí leagan 1.0.40 san áireamh ort ar dtús nóta faoi theirminéil agus uirlisí códaithe a dhearbhú. Ní iarrann leaganacha níos déanaí é: oibríonn plean agus na huirlisí sin ag an am céanna.",
+      "Osclaíonn do bhrabhsálaí sínithe isteach OpenAI. Roghnaigh an cuntas leis an bplean ba mhaith leat a úsáid agus críochnaigh an síniú isteach.",
+      "Fill ar Nessie Computer. Nuair a thaispeánann an plean <strong>Logáilte isteach</strong>, oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Pleananna AI</strong> i Nessie.",
+      "Faigh do nasc ainmnithe ChatGPT agus roghnaigh a <strong>Samhail</strong>. Tagann an liosta ón gcuntas atá sínithe isteach ar do ríomhaire; mar shampla, nasctar Sol, Terra nó Luna ach amháin má thairgeann an cuntas sin iad."
+    ],
+    "after": [
+      "Mura n-oscaíonn an brabhsálaí, léigh an teachtaireacht dearg sa dialóg. Coinníonn <strong>Seiceáil arís</strong> an t-ainm a chuir tú isteach agus déanann sé an seiceáil arís. Tá teachtaireachtaí difriúla ag nuashonrú ríomhaire, nasc freastalaí agus fadhb cuntais.",
+      "Oibríonn an nasc le Nessie hostáilte freisin: ní shíníonn Nessie hostáilte isteach le OpenAI agus ní fhaigheann sé do dhintiúir ChatGPT. Ní mór do do ríomhaire fanacht ar siúl agus nasctha.",
+      "Tá sínithe isteach ag gach nasc féin. Má scoireann tú amach, baintear dintiúir an nasc sin den ríomhaire seo. Fanann obair chúlra as feidhm go dtí go gceadaíonn tú go sainráite é.",
+      "Baineann an rogha samhla le do ghníomhairí príobháideacha a úsáideann an nasc seo cheana, lena n-áirítear do rogha Personal Assistant agus Designer. Má tá tasc ag úsáid an nasc, fan go gcríochnaíonn sé agus roghnaigh arís. Coinníonn nasc gan rogha samhla na roghanna atá ag gach gníomhaire cheana.",
+      "Is féidir an rialú samhla céanna a oscailt ó <strong>Admin</strong> › <strong>Ríomhairí</strong>: oscail an ríomhaire agus a phlean ChatGPT. Fanann dintiúir do chuntais agus iarratais OpenAI ar Nessie Computer nuair a athraíonn tú an samhail i Nessie."
     ]
   }
 }

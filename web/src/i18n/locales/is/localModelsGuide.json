@@ -61,7 +61,7 @@
     "title": "Notaðu Codex eða Claude Code",
     "steps": [
       "Skráðu þig einu sinni inn í Codex eða Claude Code á tölvunni: keyrðu <code>codex</code> eða <code>claude</code> í flugstöð.",
-      "Opnaðu Nessie Computer, veldu teymið og opnaðu <strong>Gervigreind</strong>. Undir <strong>Á þessari tölvu</strong> sýnir forritið reikninginn sem það er innskráð á, og <strong>Gera tiltækt</strong> er kveikt.",
+      "Opnaðu Nessie Computer, veldu teymið og opnaðu <strong>Gervigreind</strong>. Undir <strong>Á þessari tölvu</strong> sýnir forritið reikninginn sem það er innskráð á, og rofinn þess er kveiktur.",
       "Í Nessie opnarðu <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>. Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og nafn tölvunnar.",
       "Lestu skýringuna undir reitnum — fyrirspurnir og svör fara til OpenAI eða Anthropic samkvæmt áskrift þinni — og vistaðu."
     ],
@@ -69,7 +69,7 @@
       "Nánari upplýsingar, þar með talið hvað á að gera þegar útskráð: <agents>Keyrðu hann á Codex eða Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Flipinn Gervigreind í Nessie Computer fyrir eitt teymi: Claude Code innskráð með Gera tiltækt kveikt, Codex ekki uppsett, engar ChatGPT-áskriftir, og einn líkanaþjónn, Studio GPU, á netinu með líkaninu sem hann tilkynnir.",
+      "alt": "Flipinn Gervigreind í Nessie Computer fyrir eitt teymi: Claude Code innskráð með rofann kveiktan, Codex ekki uppsett, engar ChatGPT-áskriftir, og einn líkanaþjónn, Studio GPU, á netinu með líkaninu sem hann tilkynnir.",
       "caption": "Gervigreindarflipinn sýnir hvað þessi tölva býður völdu teymi: Claude Code og Codex með eigin innskráningum, og líkanaþjónana sem þú bættir við."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Leyfðu teyminu þínu að nota hana",
     "text": [
       "Teymisumboðsmaður sem keyrir á tölvunni þinni svarar liðsfélögum þínum aðeins á meðan þú deilir þeirri tölvu með öllu teyminu: <strong>Allir í</strong> teyminu þínu, í valmynd <strong>Aðgangur</strong> tölvunnar í tölvulistanum eða á flipanum <strong>Fólk</strong>. Liðsfélagar þínir sjá þá „Keyrir á“ tölvuna, deilda með teyminu þínu. Slökktu á deilingunni og næsta skilaboð þeirra bíða þín.",
-      "Allir deila afkastagetu tölvunnar, yfirleitt einni beiðni í einu. Beiðnir bíða í röð; enginn fer fyrst."
+      "Allir deila afkastagetu tölvunnar. Líkanaþjónn svarar einni beiðni í einu, nema eigandi hans hækki þá tölu. Claude Code eða Codex á tölvu svarar fjórum í einu og ChatGPT-áskrift tveimur. Beiðnir umfram það bíða í röð; enginn fer fyrst."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Útskráð, Slökkt á, Ekki á",
-        "meaning": "Fyrir Codex og Claude Code: skráðu þig inn aftur, kveiktu á <strong>Gera tiltækt</strong> aftur, eða settu upp forritið. Sjá <agents>Keyrðu hann á Codex eða Claude Code</agents>."
+        "meaning": "Fyrir Codex og Claude Code: skráðu þig inn aftur, kveiktu aftur á forritinu á flipanum <strong>Gervigreind</strong> í Nessie Computer, eða settu upp forritið. Sjá <agents>Keyrðu hann á Codex eða Claude Code</agents>."
       },
       {
         "term": "Í bið",
@@ -181,6 +181,27 @@
       "Tölva sem er bætt við tvö fyrirtæki heldur aðskildum líkanaþjónum og heimildum fyrir hvert þeirra.",
       "Allt að 32 líkanaþjónar geta verið vistaðir fyrir hvert teymi á tölvu.",
       "Ef vistfangi þjóns er breytt eða hann fjarlægður þarf að velja líkan umboðsmannsins aftur; það færist aldrei sjálfkrafa yfir á annan þjón."
+    ]
+  },
+  "chatgpt": {
+    "title": "Tengdu ChatGPT-áskrift",
+    "text": [
+      "Nessie Computer getur skráð sig inn á ChatGPT-reikning sem þú átt og notað áskriftina fyrir þína eigin umboðsmenn. Innskráningin og beiðnir til OpenAI haldast á tölvunni þinni. Netþjónn Nessie raðar verkefnum og tekur við svörunum í gegnum tengingu tölvunnar."
+    ],
+    "steps": [
+      "Opnaðu Nessie Computer, veldu teymið og opnaðu flipann <strong>Gervigreind</strong>.",
+      "Veldu <strong>Bæta við ChatGPT-áskrift</strong>. Gefðu tengingunni nafn sem þú þekkir, til dæmis „ChatGPT OR Main“ eða „Vinnureikningur“.",
+      "Veldu <strong>Skráðu þig inn með ChatGPT</strong>. Nessie Computer útgáfur allt til 1.0.40 biður þig fyrst um að staðfesta athugasemd um flugstöðvar og forritunartól. Nýrri útgáfur spyrja ekki: áskriftin og þessi tól virka samtímis.",
+      "Vafrinn þinn opnar innskráningu OpenAI. Veldu reikninginn með áskriftinni sem þú vilt nota og ljúktu við innskráninguna.",
+      "Farðu aftur í Nessie Computer. Þegar áskriftin sýnir <strong>Innskráð</strong>, opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Gervigreindaráskriftir</strong> í Nessie.",
+      "Finndu nefndu ChatGPT-tenginguna þína og veldu <strong>Líkan</strong> hennar. Listinn kemur af reikningnum sem er skráður inn á tölvunni þinni; Sol, Terra eða Luna birtast til dæmis aðeins ef reikningurinn býður þau."
+    ],
+    "after": [
+      "Ef vafrinn opnast ekki, lestu rauðu skilaboðin í glugganum. <strong>Athuga aftur</strong> heldur nafninu sem þú slóst inn og reynir athugunina aftur. Uppfærsla tölvu, netþjónstenging og vandamál með reikning hafa hvert sín skilaboð.",
+      "Tengingin virkar líka með hýstu Nessie: hýst Nessie skráir sig ekki inn hjá OpenAI og tekur ekki við ChatGPT-aðgangsupplýsingunum þínum. Tölvan þín þarf að vera kveikt og tengd.",
+      "Hver tenging hefur sína eigin innskráningu. Ef þú skráir þig út eru aðgangsupplýsingar þeirrar tengingar fjarlægðar af þessari tölvu. Bakgrunnsvinna er áfram slökkt þar til þú leyfir hana sérstaklega.",
+      "Val á líkani gildir um einkaumboðsmenn þína sem nota þessa tengingu nú þegar, þar með talið þitt eigið val fyrir Personal Assistant og Designer. Ef verkefni notar tenginguna skaltu bíða þar til það er búið og velja aftur. Tenging án valins líkans heldur núverandi vali hvers umboðsmanns.",
+      "Þú nærð sömu líkanastillingu undir <strong>Stjórnun</strong> › <strong>Tölvur</strong>: opnaðu tölvuna og ChatGPT-áskriftir hennar. Aðgangsupplýsingarnar þínar og beiðnir til OpenAI haldast á Nessie Computer þegar þú breytir líkaninu í Nessie."
     ]
   }
 }

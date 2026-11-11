@@ -145,7 +145,7 @@
     "computer": {
       "title": "Uruchom go na Codex lub Claude Code na swoim komputerze",
       "intro": "Jeśli Codex lub Claude Code jest zainstalowany i zalogowany na komputerze sparowanym z Nessie, twój agent może odpowiadać przy jego pomocy. Agent zachowuje swoje instrukcje, narzędzia i rozmowy w Nessie; program na twoim komputerze pisze każdą odpowiedź, korzystając z twojego własnego planu OpenAI lub Anthropic.",
-      "before": "Zanim zaczniesz: zainstaluj Nessie Computer na tym komputerze i połącz go z tym zespołem (zobacz <computers>Nessie Computer</computers>), a potem zaloguj się tam do Codex lub Claude Code. Nessie Computer sam udostępnia zespołowi każdy zalogowany program; <strong>Udostępniaj</strong> w jego sekcji AI jest włączone, chyba że je wyłączyłeś.",
+      "before": "Zanim zaczniesz: zainstaluj Nessie Computer na tym komputerze i połącz go z tym zespołem (zobacz <computers>Nessie Computer</computers>), a potem zaloguj się tam do Codex lub Claude Code. Nessie Computer sam udostępnia zespołowi każdy zalogowany program; jego przełącznik w karcie AI jest włączony, chyba że go wyłączyłeś.",
       "steps": [
         "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
         "W sekcji <strong>Twoje komputery</strong> wybierz <strong>Codex na</strong> albo <strong>Claude Code na</strong>, a potem nazwę komputera.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Gdy program nie może odpowiedzieć, pole modelu agenta, <strong>AI działające na tym komputerze</strong> i rozmowa mówią, dlaczego:",
       "words": [
-        "<strong>Wyłączony na</strong> komputerze: wyłączyłeś tam <strong>Udostępniaj</strong> w Nessie Computer. Włącz to ponownie.",
+        "<strong>Wyłączony na</strong> komputerze: wyłączyłeś tam program w Nessie Computer, w karcie AI. Włącz go ponownie.",
         "<strong>Wylogowany</strong>: uruchom <code>codex</code> albo <code>claude</code> na tym komputerze i zaloguj się.",
         "<strong>Brak</strong> na komputerze: program albo dodane konto zniknęły. Zainstaluj go i zaloguj się.",
         "<strong>Offline</strong> lub <strong>Wstrzymany</strong>: Nessie Computer nie działa tam albo go wstrzymałeś."

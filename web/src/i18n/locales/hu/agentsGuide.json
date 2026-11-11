@@ -145,7 +145,7 @@
     "computer": {
       "title": "Futtatás a Codexen vagy a Claude Code-on az Ön számítógépén",
       "intro": "Ha a Codex vagy a Claude Code telepítve van és be van jelentkezve egy olyan számítógépen, amelyet párosított a Nessie-vel, az ügynöke ezzel is válaszolhat. Az ügynök az utasításait, eszközeit és beszélgetéseit a Nessie-ben tartja; a számítógépén futó program írja meg minden válaszát, az Ön saját OpenAI- vagy Anthropic-előfizetését használva.",
-      "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba. A Nessie Computer minden bejelentkezett programot magától felajánl a csapatnak; az MI-részében lévő <strong>Elérhetővé tétel</strong> alapértelmezetten be van kapcsolva, hacsak ki nem kapcsolta.",
+      "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba. A Nessie Computer minden bejelentkezett programot magától felajánl a csapatnak; az MI lapon lévő kapcsoló alapértelmezetten be van kapcsolva, hacsak ki nem kapcsolta.",
       "steps": [
         "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
         "A <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, majd a számítógép nevét.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Ha a program nem tud válaszolni, az ügynök modellmezője, a számítógép <strong>Ezen a számítógépen futó MI</strong> része és a beszélgetés megmondja, miért:",
       "words": [
-        "<strong>Kikapcsolva</strong> a számítógépen: ott kikapcsolta az <strong>Elérhetővé tétel</strong> lehetőséget a Nessie Computerben. Kapcsolja be újra.",
+        "<strong>Kikapcsolva</strong> a számítógépen: ott a Nessie Computer MI lapján kikapcsolta a programot. Kapcsolja be újra.",
         "<strong>Kijelentkezve</strong>: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot azon a számítógépen, és jelentkezzen be.",
         "<strong>Nincs fenn</strong> a számítógépen: a program vagy a hozzáadott fiók eltűnt. Telepítse és jelentkezzen be.",
         "<strong>Nincs kapcsolat</strong> vagy <strong>Szüneteltetve</strong>: a Nessie Computer ott nem fut, vagy Ön szüneteltette."

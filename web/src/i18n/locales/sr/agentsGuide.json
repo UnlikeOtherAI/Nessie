@@ -145,7 +145,7 @@
     "computer": {
       "title": "Pokrenite ga na Codex-u ili Claude Code-u na vašem računaru",
       "intro": "Ako su Codex ili Claude Code instalirani i prijavljeni na računaru koji ste uparili sa Nessie-jem, vaš agent može da odgovara preko njih. Vaš agent čuva svoja uputstva, alate i razgovore u Nessie-ju; program na vašem računaru piše svaki odgovor, koristeći vaš sopstveni OpenAI ili Anthropic plan.",
-      "before": "Pre nego što počnete: instalirajte Nessie Computer na tom računaru i povežite ga sa ovim timom (pogledajte <computers>Nessie Computer</computers>), i prijavite se u Codex ili Claude Code tamo. Nessie Computer svaki prijavljen program nudi timu sam od sebe; <strong>Učini dostupnim</strong> u njegovom odeljku AI je uključeno, osim ako ste ga isključili.",
+      "before": "Pre nego što počnete: instalirajte Nessie Computer na tom računaru i povežite ga sa ovim timom (pogledajte <computers>Nessie Computer</computers>), i prijavite se tamo u Codex ili Claude Code. Nessie Computer svaki prijavljen program sam nudi timu; njegov prekidač u kartici AI je uključen, osim ako ste ga isključili.",
       "steps": [
         "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
         "Pod <strong>Vaši računari</strong>, izaberite <strong>Codex na</strong> ili <strong>Claude Code na</strong>, pa ime računara.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kada program ne može da odgovori, polje za model agenta, <strong>AI koji radi na ovom računaru</strong> na računaru i razgovor kažu zašto:",
       "words": [
-        "<strong>Isključeno na</strong> računaru: tamo ste u Nessie Computer-u isključili <strong>Učini dostupnim</strong>. Uključite ga ponovo.",
+        "<strong>Isključeno na</strong> računaru: tamo ste program isključili u kartici AI u Nessie Computer-u. Uključite ga ponovo.",
         "<strong>Odjavljen</strong>: pokrenite <code>codex</code> ili <code>claude</code> na tom računaru i prijavite se.",
         "<strong>Nije uključeno</strong> na računaru: program ili nalog koji ste dodali je nestao. Instalirajte ga i prijavite se.",
         "<strong>Van mreže</strong> ili <strong>Pauzirano</strong>: Nessie Computer tamo ne radi, ili ste ga pauzirali."

@@ -145,7 +145,7 @@
     "computer": {
       "title": "Auf Codex oder Claude Code auf Ihrem Computer ausführen",
       "intro": "Ist Codex oder Claude Code auf einem Computer installiert und angemeldet, den Sie mit Nessie gekoppelt haben, kann Ihr Agent damit antworten. Ihr Agent behält seine Anweisungen, Werkzeuge und Unterhaltungen in Nessie; das Programm auf Ihrem Computer schreibt jede Antwort mit Ihrem eigenen OpenAI- oder Anthropic-Abo.",
-      "before": "Bevor Sie beginnen: Installieren Sie Nessie Computer auf diesem Computer und verbinden Sie ihn mit diesem Team (siehe <computers>Nessie Computer</computers>), und melden Sie sich dort bei Codex oder Claude Code an. Nessie Computer bietet jedes angemeldete Programm dem Team von selbst an; <strong>Verfügbar machen</strong> im KI-Bereich ist eingeschaltet, sofern Sie es nicht ausgeschaltet haben.",
+      "before": "Bevor Sie beginnen: Installieren Sie Nessie Computer auf diesem Computer und verbinden Sie ihn mit diesem Team (siehe <computers>Nessie Computer</computers>), und melden Sie sich dort bei Codex oder Claude Code an. Nessie Computer bietet jedes angemeldete Programm dem Team von selbst an; der Schalter im Tab KI ist eingeschaltet, sofern Sie ihn nicht ausgeschaltet haben.",
       "steps": [
         "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
         "Wählen Sie unter <strong>Ihre Computer</strong> entweder <strong>Codex auf</strong> oder <strong>Claude Code auf</strong>, gefolgt vom Namen des Computers.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kann das Programm nicht antworten, nennen das das Modellfeld des Agenten, der Bereich <strong>KI, die auf diesem Computer läuft</strong> des Computers und die Unterhaltung den Grund:",
       "words": [
-        "<strong>Ausgeschaltet auf</strong> dem Computer: Sie haben dort in Nessie Computer <strong>Verfügbar machen</strong> ausgeschaltet. Schalten Sie es wieder ein.",
+        "<strong>Ausgeschaltet auf</strong> dem Computer: Sie haben dort das Programm im Tab KI in Nessie Computer ausgeschaltet. Schalten Sie es wieder ein.",
         "<strong>Abgemeldet</strong>: Führen Sie auf diesem Computer <code>codex</code> oder <code>claude</code> aus und melden Sie sich an.",
         "<strong>Nicht vorhanden</strong> auf dem Computer: Das Programm oder das Konto, das Sie hinzugefügt haben, ist nicht mehr da. Installieren Sie es und melden Sie sich an.",
         "<strong>Offline</strong> oder <strong>Pausiert</strong>: Nessie Computer läuft dort nicht, oder Sie haben es pausiert."

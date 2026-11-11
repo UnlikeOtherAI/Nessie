@@ -174,6 +174,7 @@ export default defineConfig(({ command, mode }) => {
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
+  ...(includeLocalOllamaAgentsFixture ? { optimizeDeps: { entries: ['e2e/local-ollama-agents/index.html'] } } : {}),
   ...(includeReplyBroadcastFixture ? { optimizeDeps: { entries: ['e2e/reply-broadcast/index.html'] } } : {}),
   ...(includeAgentSetupFixture || includeAgentStoreFixture ? { optimizeDeps: { entries: [
     ...(includeAgentSetupFixture ? ['e2e/agent-setup/index.html'] : []),

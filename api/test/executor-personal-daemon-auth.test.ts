@@ -71,7 +71,7 @@ test('a ChatGPT host requires its own delegated key and explicit fresh configura
     { config }), null)
 })
 
-test('renewed parent, owner membership loss and hosted mode fence delegated work', async () => {
+test('renewed parent and owner membership loss fence delegated work', async () => {
   const parent = fixture()
   parent.setEpoch(2n)
   assert.equal(await authorizeLocalInferenceDaemon(parent.prisma, input, { config }), null)
@@ -83,6 +83,10 @@ test('renewed parent, owner membership loss and hosted mode fence delegated work
   assert.equal(await authorizeLocalInferenceDaemon(host.prisma, input, { config }), null)
   assert.equal(await authorizeLocalInferenceDaemon(fixture().prisma, input,
     { config: { ...config, mode: 'hosted' } }), null)
+  const hosted = await authorizeLocalInferenceDaemon(fixture().prisma, input,
+    { config: { ...config, mode: 'hosted', api: { ...config.api, publicUrl: 'http://127.0.0.1:5454' } } })
+  assert.equal(hosted?.personalAuthority?.kind, 'personal_live')
+  assert.equal(hosted?.personalAuthority?.principal.ownerUserId, ownerId)
 })
 
 

@@ -1,14 +1,27 @@
 # Executor ChatGPT wire verification
 
 The executor's `createChatgptBackend` consumes an exact paired-owner
-`ChatgptAuthProvider`. It accepts no server credential, vendor client id or
-model-supplied endpoint. Inference credential acquisition requires the signed
-attempt; discovery acquisition is owner-local metadata only. Production runtime
-composition remains local-only until source-aware server resource admission and
-the verified authentication consumer are integrated. The existing Desktop Ollama
-runtime is unchanged.
+`ChatgptAuthProvider`. It accepts no server credential or
+model-supplied endpoint. New sign-ins use the code-owned public personal-agent
+client also used by Codex and OpenClaw; the complete grant stays on the computer. Inference credential acquisition requires the signed
+attempt; discovery acquisition is owner-local metadata only. Runtime composition retains the existing source-aware resource admission and
+verified authentication consumer. The existing Desktop Ollama runtime is unchanged.
 
 ## Provider contract
+
+The 10 November personal-agent path uses local PKCE OAuth at
+`https://auth.openai.com/oauth/authorize` and `/oauth/token`, with the exact
+loopback callback `http://localhost:1455/auth/callback`. It pins the selected
+ChatGPT account from the verified ID token and sends that account header on
+local requests to `https://chatgpt.com/backend-api/codex/models` and
+`/responses`. Hosted Nessie only schedules work and receives signed inference;
+it neither registers an OAuth client nor receives credentials.
+
+Its authenticated catalogue supplies context sizes and flat function tools
+retain their original identity through continuation and tool-result replay.
+When a catalogue omits a separate output bound, the whole context window is
+a conservative ceiling, not a promise of a smaller enforced output cap.
+Existing SIWC profiles retain the following separate exact wire contract.
 
 The implementation follows the official [SIWC models and inference contract](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference)
 and [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations),
@@ -64,6 +77,14 @@ account/model or falls back to Ledger. Durable attempt no-replay and unknown
 liability still require their server/transport consumers before activation.
 
 ## Focused invocation
+
+The standalone public source gate is `pnpm exec turbo run
+test:chatgpt-connection --root-turbo-json=scripts/turbo.public.json
+--concurrency=1`. It covers personal OAuth, loopback rejection/cancellation,
+refresh, account-pinned discovery, text and tool replay, and public errors.
+Native browser URL admission and Mac process inventory run through
+`cargo test --locked --manifest-path native/Cargo.toml --jobs 2` on macOS.
+
 
 Export the dedicated migrated `DATABASE_URL` as required by the testing standard,
 then run:
@@ -131,8 +152,8 @@ exact profile/generation/consent under the selected owner/team. They must valida
 host role and source before attachment or claim, return matching source in control
 and admission, and never choose another pool on a miss. An unknown cloud
 termination releases server concurrency only; durable accepted-attempt no-replay
-and root unknown liability remain. Resource projection and the verified auth
-consumer must both be integrated before production discovery/claims are enabled.
+and root unknown liability remain. Production discovery and claims retain the integrated resource projection and
+verified authentication consumer.
 
 
 Historical raw positive PID `mutation.lock` claims are recoverable only for the
@@ -147,7 +168,50 @@ and managed launch barrier can prove quiescence; age is not evidence.
 Host acceptance fixtures use an explicitly injected cloud backend and an exact
 matching cloud coordinator source. The direct Ollama matcher remains physical.
 An accept-entry wait races actual host completion so a fenced/missing model
-fails with its outcome instead of waiting indefinitely. Production composition
-is still unavailable pending independent runtime and full source admission proof.
+fails with its outcome instead of waiting indefinitely. Production activation
+remains gated by independent runtime custody and full source admission proof.
 Cloud host result capabilities identify `executor/chatgpt`; they never claim
 `local_device` processing merely because the signed host transport is local.
+
+## 10 November local verification
+
+The personal OAuth/backend/error gate passed 43 tests and 14 public Turbo tasks
+on Windows Minis and Mac dictator at `1d0ec1e`. The Mac native helper passed
+62 tests. Its app passed strict SwiftLint and 170 tests. The startup-read
+correction at `b42b895` passed SwiftLint, the same 170 app tests and a release
+build. Version 1.0.36 passed Developer ID signing, strict verification, app/DMG
+notarization, stapling and Gatekeeper and its signed app payload is installed.
+Previous apps and the exact disk images are retained outside the worktree.
+
+Live menu and process inspection confirmed the startup hold pauses pairing
+and name reads and retains saved teams. The shared-console startup views use
+deterministic host projections. The signed 1.0.37 app and protected runtime were subsequently installed on the
+same OS boot, with pairings preserved and no Mac restart. The ended-controller
+recovery retains original history. Real sign-in is still blocked by currently
+live Nessie-managed host sessions; OAuth and live inference remain unverified. Public discovery metadata matched the
+pinned issuer, endpoints and JWKS. Console recovery journeys use deterministic
+host fixtures, with all seven locales and both native window sizes.
+
+## Connection model choice
+
+Nessie's shared ChatGPT connection control owns the model choice. The API stores
+only a product setting, at user scope under
+`localInference.chatgptModel.<host UUID>`, with its revision and the exact
+profile/generation/consent, model name, manifest digest and provider model id.
+It is not a credential or identity store and has no cascading override.
+The owner must be live in the selected team; the computer must report a fresh,
+currently published account source and model. The local-inference setting must
+permit setup. Personal models remain outside the organisation's model catalogue.
+
+A save locks the affected agents before the local policy lock, revalidates
+original editor and host authority, and updates only matching private bindings
+and the owner's built-in overlays. Each binding revision advances. Active
+pinned tasks refuse the switch; existing run snapshots remain unchanged.
+Prepared selections and activation reject an older connection choice. The agent
+catalogue offers only the chosen model after selection; a connection with no
+choice retains its previous per-agent selection. No native preferred-model list
+or server-side OpenAI client is introduced.
+
+The signed heartbeat's optional `displayLabel` is display metadata for a
+ChatGPT profile. It refreshes the host name without changing account authority.
+Other host roles cannot use it to rename their connection.

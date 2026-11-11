@@ -61,7 +61,7 @@
     "title": "Koristite Codex ili Claude Code",
     "steps": [
       "Na računalu se jednom prijavite u Codex ili Claude Code: pokrenite <code>codex</code> ili <code>claude</code> u terminalu.",
-      "Otvorite Nessie Computer, odaberite tim i otvorite <strong>AI</strong>. Pod <strong>Na ovom računalu</strong> program prikazuje račun u koji je prijavljen, a <strong>Učini dostupnim</strong> je uključeno.",
+      "Otvorite Nessie Computer, odaberite tim i otvorite <strong>AI</strong>. Pod <strong>Na ovom računalu</strong> program prikazuje račun u koji je prijavljen, a njegov prekidač je uključen.",
       "U Nessieju otvorite karticu <strong>Postavke</strong> agenta › <strong>Model</strong>. Pod <strong>Vaša računala</strong> odaberite <strong>Codex uključen</strong> ili <strong>Claude Code uključen</strong> i ime računala.",
       "Pročitajte napomenu ispod polja — vaši upiti i odgovori idu OpenAI-ju ili Anthropicu prema vašem planu — i spremite."
     ],
@@ -69,7 +69,7 @@
       "Više pojedinosti, uključujući što učiniti kad ste odjavljeni: <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
     ],
     "figure": {
-      "alt": "Kartica AI u Nessie Computeru za jedan tim: Claude Code prijavljen, Make available uključeno, Codex nije instaliran, nema ChatGPT planova i jedan poslužitelj modela, Studio GPU, na mreži s modelom koji prijavljuje.",
+      "alt": "Kartica AI u Nessie Computeru za jedan tim: Claude Code prijavljen s uključenim prekidačem, Codex nije instaliran, nema ChatGPT planova i jedan poslužitelj modela, Studio GPU, na mreži s modelom koji prijavljuje.",
       "caption": "Kartica AI prikazuje što ovo računalo nudi odabranom timu: Claude Code i Codex s vlastitim prijavama i poslužitelje modela koje ste dodali."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Neka vaš tim to koristi",
     "text": [
       "Timski agent koji radi na vašem računalu odgovara vašim suradnicima samo dok to računalo dijelite sa svim članovima tima: <strong>Svi u</strong> vašem timu, u izborniku <strong>Pristup</strong> računala na popisu Računala ili na kartici <strong>Osobe</strong>. Vaši suradnici tada vide „Pokreće se na” računalo, dijeljeno s vašim timom. Isključite dijeljenje i njihova sljedeća poruka čeka vas.",
-      "Svi dijele kapacitet računala, obično jedan zahtjev u isto vrijeme. Zahtjevi čekaju red; nitko nema prednost."
+      "Svi dijele kapacitet računala. Poslužitelj modela odgovara na jedan zahtjev u isto vrijeme, osim ako njegov vlasnik to ne poveća. Claude Code ili Codex na računalu odgovara na četiri istovremeno, a ChatGPT plan na dva. Zahtjevi iznad toga čekaju red; nitko nema prednost."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Odjavljen, Isključeno na, Nije uključeno na",
-        "meaning": "Za Codex i Claude Code: ponovno se prijavite, vratite <strong>Učini dostupnim</strong> na uključeno ili instalirajte program. Pogledajte <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
+        "meaning": "Za Codex i Claude Code: ponovno se prijavite, ponovno uključite program na kartici <strong>AI</strong> u Nessie Computeru ili instalirajte program. Pogledajte <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
       },
       {
         "term": "Pauzirano",
@@ -181,6 +181,27 @@
       "Računalo dodano u dvije organizacije zadržava zasebne poslužitelje modela i dopuštenja za svaku.",
       "Za svaki tim na računalu može se spremiti do 32 poslužitelja modela.",
       "Promjena adrese poslužitelja ili njegovo uklanjanje znači ponovni odabir modela agenta; model se nikad sam ne seli na drugi poslužitelj."
+    ]
+  },
+  "chatgpt": {
+    "title": "Povežite ChatGPT plan",
+    "text": [
+      "Nessie Computer može se prijaviti na ChatGPT račun koji posjedujete i koristiti njegov plan za vaše vlastite agente. Prijava i zahtjevi prema OpenAI ostaju na vašem računalu. Nessieov poslužitelj planira posao i prima odgovore preko veze računala."
+    ],
+    "steps": [
+      "Otvorite Nessie Computer, odaberite tim i otvorite karticu <strong>AI</strong>.",
+      "Odaberite <strong>Dodaj ChatGPT plan</strong>. Dajte vezi naziv koji prepoznajete, na primjer „ChatGPT OR Main“ ili „Poslovni račun“.",
+      "Odaberite <strong>Prijavi se putem ChatGPT-a</strong>. Nessie Computer do verzije 1.0.40 najprije traži da potvrdite napomenu o terminalima i alatima za kodiranje. Novije verzije ne pitaju: plan i ti alati rade istovremeno.",
+      "Vaš preglednik otvara prijavu za OpenAI. Odaberite račun s planom koji želite koristiti i dovršite prijavu.",
+      "Vratite se u Nessie Computer. Kada plan prikaže <strong>Prijavljen</strong>, u Nessieju otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>AI planovi</strong>.",
+      "Pronađite svoju imenovanu ChatGPT vezu i odaberite njen <strong>Model</strong>. Popis dolazi s računa prijavljenog na vašem računalu; primjerice, Sol, Terra ili Luna pojavljuju se samo ako ih taj račun nudi."
+    ],
+    "after": [
+      "Ako se preglednik ne otvori, pročitajte crvenu poruku u dijaloškom okviru. <strong>Provjeri ponovno</strong> zadržava naziv koji ste upisali i ponavlja provjeru. Ažuriranje računala, veza s poslužiteljem i problem s računom imaju različite poruke.",
+      "Veza radi i s hostiranim Nessiejem: hostirani Nessie ne prijavljuje se u OpenAI i ne prima vaše ChatGPT vjerodajnice. Vaše računalo mora ostati uključeno i povezano.",
+      "Svaka veza ima vlastitu prijavu. Odjava uklanja vjerodajnice te veze s ovog računala. Pozadinski rad ostaje isključen dok ga izričito ne dopustite.",
+      "Izbor modela primjenjuje se na vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, pričekajte da završi i odaberite ponovno. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta.",
+      "Istu kontrolu modela možete pronaći pod <strong>Administracija</strong> › <strong>Računala</strong>: otvorite računalo i njegove ChatGPT planove. Vaši podaci o računu i zahtjevi prema OpenAI ostaju na Nessie Computeru kad promijenite model u Nessieju."
     ]
   }
 }

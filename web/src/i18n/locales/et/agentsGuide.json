@@ -145,7 +145,7 @@
     "computer": {
       "title": "Käivita see Codexil või Claude Code'il oma arvutis",
       "intro": "Kui Codex või Claude Code on paigaldatud ja sisse logitud arvutis, mille seadsid Nessiega paari, saab sinu agent sellega vastata. Agent hoiab oma juhised, tööriistad ja vestlused Nessies; programm sinu arvutis kirjutab iga vastuse, kasutades sinu enda OpenAI või Anthropicu paketti.",
-      "before": "Enne alustamist: paigalda Nessie Computer sellesse arvutisse ja ühenda see selle meeskonnaga (vaata <computers>Nessie Computer</computers>) ning logi seal sisse Codexi või Claude Code'iga. Nessie Computer pakub iga sisselogitud programmi meeskonnale iseseisvalt; jaotises AI all olev <strong>Tee kättesaadavaks</strong> on sees, kui sa seda välja ei lülitanud.",
+      "before": "Enne alustamist: paigalda Nessie Computer sellesse arvutisse ja ühenda see selle meeskonnaga (vaata <computers>Nessie Computer</computers>) ning logi seal sisse Codexi või Claude Code'iga. Nessie Computer pakub iga sisselogitud programmi meeskonnale iseseisvalt; selle lüliti on vahekaardil Tehisintellekt sees, kui sa seda välja ei lülitanud.",
       "steps": [
         "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
         "Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ning arvuti nimi.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kui programm ei saa vastata, ütlevad agendi mudeli väli, arvuti <strong>Selles arvutis töötav tehisintellekt</strong> ja vestlus, miks:",
       "words": [
-        "<strong>Arvutis välja lülitatud</strong>: lülitasid seal Nessie Computeris välja <strong>Tee kättesaadavaks</strong>. Lülita see uuesti sisse.",
+        "<strong>Arvutis välja lülitatud</strong>: lülitasid seal Nessie Computeris programmi vahekaardil Tehisintellekt välja. Lülita see uuesti sisse.",
         "<strong>Välja logitud</strong>: käivita selles arvutis <code>codex</code> või <code>claude</code> ja logi sisse.",
         "<strong>Ei ole arvutis</strong>: programm või konto, mille lisasid, on kadunud. Paigalda see ja logi sisse.",
         "<strong>Võrguühenduseta</strong> või <strong>Peatatud</strong>: Nessie Computer ei tööta seal või sa peatasid selle."

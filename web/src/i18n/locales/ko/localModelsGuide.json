@@ -61,7 +61,7 @@
     "title": "Codex 또는 Claude Code 사용하기",
     "steps": [
       "컴퓨터에서 Codex나 Claude Code에 한 번 로그인하세요. 터미널에서 <code>codex</code> 또는 <code>claude</code>를 실행하면 됩니다.",
-      "Nessie Computer를 열고 팀을 고른 다음 <strong>AI</strong>를 엽니다. <strong>이 컴퓨터에서</strong> 아래에 프로그램이 로그인된 계정을 보여 주며, <strong>사용 가능하게 하기</strong>가 켜져 있습니다.",
+      "Nessie Computer를 열고 팀을 고른 다음 <strong>AI</strong>를 엽니다. <strong>이 컴퓨터에서</strong> 아래에 프로그램이 로그인된 계정을 보여 주며, 그 스위치가 켜져 있습니다.",
       "Nessie에서 에이전트의 <strong>설정</strong> › <strong>모델</strong>을 엽니다. <strong>내 컴퓨터</strong> 아래에서 <strong>Codex 사용</strong> 또는 <strong>Claude Code 사용</strong>과 컴퓨터 이름을 고르세요.",
       "입력란 아래의 안내를 읽으세요. 프롬프트와 답변은 여러분의 요금제에 따라 OpenAI나 Anthropic으로 전송됩니다. 그런 다음 저장하세요."
     ],
@@ -69,7 +69,7 @@
       "로그아웃되었을 때 해야 할 일을 포함한 자세한 내용은 <agents>Codex 또는 Claude Code로 실행하기</agents>를 참고하세요."
     ],
     "figure": {
-      "alt": "한 팀에 대한 Nessie Computer의 AI 탭. 로그인되어 사용 가능하게 하기가 켜져 있는 Claude Code, 설치되지 않은 Codex, ChatGPT 요금제 없음, 그리고 온라인 상태로 보고된 모델을 가진 모델 서버 ‘Studio GPU’ 하나가 보임.",
+      "alt": "한 팀에 대한 Nessie Computer의 AI 탭. 로그인되어 스위치가 켜져 있는 Claude Code, 설치되지 않은 Codex, ChatGPT 요금제 없음, 그리고 온라인 상태로 보고된 모델을 가진 모델 서버 ‘Studio GPU’ 하나가 보임.",
       "caption": "AI 탭은 이 컴퓨터가 선택된 팀에 제공하는 것을 보여 줍니다. 각자의 로그인으로 사용하는 Claude Code와 Codex, 그리고 여러분이 추가한 모델 서버입니다."
     }
   },
@@ -133,7 +133,7 @@
     "title": "팀이 사용하게 하기",
     "text": [
       "여러분의 컴퓨터에서 실행되는 팀 에이전트는 여러분이 그 컴퓨터를 팀 전체와 공유하는 동안에만 팀원들에게 답합니다. 컴퓨터 목록의 <strong>접근</strong> 메뉴나 컴퓨터의 <strong>사람</strong> 탭에서 팀의 <strong>다음 사람 모두</strong>를 켜세요. 그러면 팀원들은 컴퓨터가 공유되었다는 “실행 위치”를 보게 됩니다. 공유를 끄면 그들의 다음 메시지는 여러분을 기다립니다.",
-      "모두가 컴퓨터의 용량을 함께 사용하며, 보통 한 번에 한 요청씩 처리합니다. 요청은 차례를 기다리며, 먼저 처리되는 사람은 없습니다."
+      "모두가 컴퓨터의 용량을 함께 사용합니다. 모델 서버는 소유자가 올리지 않는 한 한 번에 한 요청에 응답합니다. 컴퓨터의 Claude Code나 Codex는 네 개의 요청에, ChatGPT 요금제는 두 개의 요청에 동시에 응답합니다. 그 이상의 요청은 차례를 기다리며, 먼저 처리되는 사람은 없습니다."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "로그아웃됨, 이 컴퓨터에서 꺼짐, 설치되지 않음",
-        "meaning": "Codex와 Claude Code의 경우입니다. 다시 로그인하거나, <strong>사용 가능하게 하기</strong>를 다시 켜거나, 프로그램을 설치하세요. <agents>Codex 또는 Claude Code로 실행하기</agents>를 참고하세요."
+        "meaning": "Codex와 Claude Code의 경우입니다. 다시 로그인하거나, Nessie Computer의 <strong>AI</strong> 탭에서 프로그램 스위치를 다시 켜거나, 프로그램을 설치하세요. <agents>Codex 또는 Claude Code로 실행하기</agents>를 참고하세요."
       },
       {
         "term": "일시 중지됨",
@@ -181,6 +181,27 @@
       "두 조직에 추가된 컴퓨터는 조직마다 모델 서버와 권한을 따로 유지합니다.",
       "컴퓨터에서 팀마다 최대 32개의 모델 서버를 저장할 수 있습니다.",
       "서버의 주소를 바꾸거나 서버를 제거하면 에이전트의 모델을 다시 골라야 합니다. 모델이 스스로 다른 서버로 옮겨 가는 일은 결코 없습니다."
+    ]
+  },
+  "chatgpt": {
+    "title": "ChatGPT 요금제 연결하기",
+    "text": [
+      "Nessie Computer는 여러분이 소유한 ChatGPT 계정에 로그인하고, 그 요금제를 여러분의 에이전트에 사용할 수 있습니다. 로그인과 OpenAI 요청은 여러분의 컴퓨터에 남아 있습니다. Nessie 서버는 작업 일정을 잡고, 컴퓨터의 연결을 통해 응답을 받습니다."
+    ],
+    "steps": [
+      "Nessie Computer를 열고 팀을 고른 다음 <strong>AI</strong> 탭을 엽니다.",
+      "<strong>ChatGPT 요금제 추가</strong>를 고르세요. 알아볼 수 있는 이름을 연결에 붙이세요. 예: ‘ChatGPT OR Main’ 또는 ‘업무 계정’.",
+      "<strong>ChatGPT로 로그인</strong>을 고르세요. 1.0.40 버전까지의 Nessie Computer는 먼저 터미널과 코딩 도구에 관한 안내를 확인하도록 요청합니다. 이후 버전에서는 묻지 않습니다. 요금제와 그 도구는 동시에 작동합니다.",
+      "브라우저에서 OpenAI 로그인 화면이 열립니다. 사용하려는 요금제가 있는 계정을 고르고 로그인을 마치세요.",
+      "Nessie Computer로 돌아오세요. 요금제에 <strong>로그인됨</strong>이 표시되면 Nessie의 <strong>내 설정</strong> › <strong>연결된 계정</strong> › <strong>AI 요금제</strong>를 엽니다.",
+      "이름을 붙인 ChatGPT 연결을 찾고 그 <strong>모델</strong>을 고르세요. 목록은 여러분의 컴퓨터에 로그인된 계정에서 나옵니다. 예를 들어 Sol, Terra, Luna는 그 계정이 제공하는 경우에만 나타납니다."
+    ],
+    "after": [
+      "브라우저가 열리지 않으면 대화 상자의 빨간 메시지를 읽으세요. <strong>다시 확인</strong>은 입력한 이름을 유지하고 확인을 다시 시도합니다. 컴퓨터 업데이트, 서버 연결, 계정 문제는 각각 다른 메시지로 표시됩니다.",
+      "연결은 호스팅된 Nessie에서도 작동합니다. 호스팅된 Nessie는 OpenAI에 로그인하거나 여러분의 ChatGPT 자격 증명을 받지 않습니다. 여러분의 컴퓨터는 계속 켜져 있고 연결되어 있어야 합니다.",
+      "연결마다 고유한 로그인이 있습니다. 로그아웃하면 해당 연결의 자격 증명이 이 컴퓨터에서 삭제됩니다. 백그라운드 작업은 명시적으로 허용하기 전까지 꺼져 있습니다.",
+      "모델 선택은 이 연결을 사용하는 여러분의 비공개 에이전트에 적용되며, 여러분의 Personal Assistant와 Designer 선택도 포함됩니다. 작업이 연결을 사용 중이면 끝날 때까지 기다린 뒤 다시 선택하세요. 모델 선택이 없는 연결은 기존의 에이전트별 선택을 유지합니다.",
+      "같은 모델 설정은 <strong>관리</strong> › <strong>컴퓨터</strong>에서도 열 수 있습니다. 컴퓨터와 그 ChatGPT 요금제를 여세요. Nessie에서 모델을 바꿔도 계정 자격 증명과 OpenAI 요청은 Nessie Computer에 남아 있습니다."
     ]
   }
 }

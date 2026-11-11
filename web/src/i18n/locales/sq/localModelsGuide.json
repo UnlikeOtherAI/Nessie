@@ -61,7 +61,7 @@
     "title": "Përdorni Codex ose Claude Code",
     "steps": [
       "Në kompjuter, hyni në Codex ose Claude Code një herë: ekzekutoni <code>codex</code> ose <code>claude</code> në një terminal.",
-      "Hapni Nessie Computer, zgjidhni ekipin, dhe hapni <strong>IA</strong>. Nën <strong>Në këtë kompjuter</strong>, programi shfaq llogarinë në të cilën është i kyçur, dhe <strong>Bëje të disponueshëm</strong> është i ndezur.",
+      "Hapni Nessie Computer, zgjidhni ekipin, dhe hapni <strong>IA</strong>. Nën <strong>Në këtë kompjuter</strong>, programi shfaq llogarinë në të cilën është i kyçur, dhe çelësi i tij është i ndezur.",
       "Në Nessie, hapni <strong>Cilësimet</strong> › <strong>Modeli</strong> të agjentit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong> dhe emrin e kompjuterit.",
       "Lexoni shënimin nën fushë — kërkesat dhe përgjigjet tuaja shkojnë te OpenAI ose Anthropic sipas planit tuaj — dhe ruajeni."
     ],
@@ -69,7 +69,7 @@
       "Më shumë detaje, përfshirë çfarë të bëni kur jeni jashtë llogarisë: <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Skeda AI e Nessie Computer për një ekip: Claude Code i hyrë me Bëje të disponueshëm të ndezur, Codex i pa instaluar, pa plane ChatGPT, dhe një server modeli, Studio GPU, në linjë me modelin që raporton.",
+      "alt": "Skeda AI e Nessie Computer për një ekip: Claude Code i hyrë me çelësin e ndezur, Codex i pa instaluar, pa plane ChatGPT, dhe një server modeli, Studio GPU, në linjë me modelin që raporton.",
       "caption": "Skeda AI tregon çfarë ofron ky kompjuter për ekipin e zgjedhur: Claude Code dhe Codex me hyrjet e tyre, dhe serverët e modeleve që keni shtuar."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Lejojeni ekipin tuaj ta përdorë",
     "text": [
       "Një agjent i ekipit që punon në kompjuterin tuaj u përgjigjet bashkëpunëtorëve tuaj vetëm ndërsa ju e ndani atë kompjuter me gjithë ekipin: <strong>Të gjithë në</strong> ekipin tuaj, te menuja <strong>Qasja</strong> e kompjuterit në listën e Kompjuterëve ose te skeda <strong>Personat</strong>. Bashkëpunëtorët tuaj shohin atëherë “Ekzekutohet në” kompjuterin, të ndarë me ekipin tuaj. Fikni ndarjen dhe mesazhi i tyre i radhës pret ju.",
-      "Të gjithë ndajnë kapacitetin e kompjuterit, zakonisht një kërkesë për herë. Kërkesat presin radhën e tyre; askush nuk shkon i pari."
+      "Të gjithë ndajnë kapacitetin e kompjuterit. Një server modeli përgjigjet për një kërkesë në çast, përveç nëse pronari e rrit këtë kufi. Claude Code ose Codex në një kompjuter përgjigjen për katër njëkohësisht, dhe një plan ChatGPT për dy. Kërkesat që tejkalojnë këtë presin radhën e tyre; askush nuk shkon i pari."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Jashtë llogarisë, Fikur në, Nuk është në",
-        "meaning": "Për Codex dhe Claude Code: hyni sërish, ndizni sërish <strong>Bëje të disponueshëm</strong>, ose instaloni programin. Shihni <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
+        "meaning": "Për Codex dhe Claude Code: hyni sërish, ndizni programin përsëri te skeda <strong>IA</strong> e Nessie Computer, ose instaloni programin. Shihni <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
       },
       {
         "term": "Në pauzë",
@@ -181,6 +181,27 @@
       "Një kompjuter i shtuar në dy organizata mban serverë modelesh dhe leje veç e veç për secilën.",
       "Deri në 32 serverë modelesh mund të ruhen për çdo ekip në një kompjuter.",
       "Ndryshimi i adresës së një serveri ose heqja e tij do të thotë të zgjidhni sërish modelin e agjentit; ai kurrë nuk zhvendoset vetvetiu në një server tjetër."
+    ]
+  },
+  "chatgpt": {
+    "title": "Lidhni një plan ChatGPT",
+    "text": [
+      "Nessie Computer mund të hyjë në një llogari ChatGPT që ju e zotëroni dhe të përdorë planin e saj për agjentët tuaj. Hyrja dhe kërkesat te OpenAI qëndrojnë në kompjuterin tuaj. Serveri i Nessie planifikon punën dhe merr përgjigjet përmes lidhjes së kompjuterit."
+    ],
+    "steps": [
+      "Hapni Nessie Computer, zgjidhni ekipin tuaj, dhe hapni skedën <strong>IA</strong>.",
+      "Zgjidhni <strong>Shto një plan ChatGPT</strong>. Jepini lidhjes një emër që e njihni, si “ChatGPT OR Main” ose “Llogari pune”.",
+      "Zgjidhni <strong>Hyr me ChatGPT</strong>. Nessie Computer deri në versionin 1.0.40 fillimisht ju kërkon të konfirmoni një shënim për terminalet dhe mjetet e kodimit. Versionet e mëvonshme nuk e kërkojnë këtë: plani dhe këto mjete funksionojnë njëkohësisht.",
+      "Shfletuesi juaj hap hyrjen e OpenAI. Zgjidhni llogarinë me planin që dëshironi ta përdorni dhe përfundoni hyrjen.",
+      "Kthehuni te Nessie Computer. Kur plani shfaq <strong>I hyrë</strong>, hapni <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Planet e IA-së</strong> në Nessie.",
+      "Gjeni lidhjen tuaj të emërtuar ChatGPT dhe zgjidhni <strong>Modelin</strong> e saj. Lista vjen nga llogaria e hyrë në kompjuterin tuaj; për shembull, Sol, Terra ose Luna shfaqen vetëm nëse ajo llogari i ofron ato."
+    ],
+    "after": [
+      "Nëse shfletuesi nuk hapet, lexoni mesazhin e kuq në dialog. <strong>Kontrollo sërish</strong> e mban emrin që keni shkruar dhe e ribën kontrollin. Një përditësim i kompjuterit, një lidhje serveri dhe një problem llogarie kanë mesazhe të ndryshme.",
+      "Lidhja funksionon edhe me Nessie të strehuar: Nessie i strehuar nuk hyn në OpenAI dhe nuk merr kredencialet tuaja të ChatGPT. Kompjuteri juaj duhet të mbetet i ndezur dhe i lidhur.",
+      "Çdo lidhje ka hyrjen e vet. Daljen nga llogaria e heq kredencialet e asaj lidhjeje nga ky kompjuter. Puna në sfond mbetet e fikur derisa ta lejoni shprehimisht.",
+      "Zgjedhja e modelit zbatohet për agjentët tuaj privatë që tashmë e përdorin këtë lidhje, përfshirë zgjedhjet tuaja për Personal Assistant dhe Designer. Nëse një detyrë po e përdor lidhjen, prisni të përfundojë dhe zgjidhni përsëri. Një lidhje pa zgjedhje modeli e mban zgjedhjen ekzistuese të çdo agjenti.",
+      "Të njëjtin kontroll të modelit e gjeni te <strong>Admin</strong> › <strong>Kompjuterët</strong>: hapni kompjuterin dhe planet e tij ChatGPT. Llogaria juaj dhe kërkesat te OpenAI qëndrojnë te Nessie Computer kur e ndryshoni modelin në Nessie."
     ]
   }
 }

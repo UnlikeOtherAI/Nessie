@@ -51,12 +51,10 @@ local protection fence. Fresh server dispatch must still revalidate live authori
 
 ## One OS-account admission guard
 
-Ordinary stdio-MCP cancellation signals the generation-checked visible process
-tree before closing the transport. The transport records birth identity even
-without a personal admission lease. This operational teardown is not positive
-credential-custody evidence: releasing a personal host lease still requires
-`stopTree` to prove termination. POSIX process-group and process-table sweeps
-retain an unknown verdict because escaped, reparented descendants may remain.
+Ending a stdio-MCP session closes its transport; a launch contained in a
+Windows Job also has its process tree stopped. This teardown is not
+credential-custody evidence, and there is no personal host lease to release
+(below).
 Linux `/proc` scans treat both `ENOENT` and `ESRCH` as an enumerated process
 having exited during the scan; other read failures invalidate the table. An
 unrelated task exiting must not suppress generation-checked cancellation of
@@ -92,33 +90,23 @@ Wall-clock age is not a recovery criterion. Unknown/malformed claims fail closed
 
 Registrations carry process identity and a guard version. They are cooperative
 runtime evidence, not OS isolation or a complete independent process inventory.
-Host leases persist child PID/start/containment evidence before losing the transport
-or coding handle. PID-only birth evidence remains unknown rather than guessing a
-generation. An uncertain process tree keeps its registration; transport closure
-alone must not release it. `stopTree` returns an explicit positive verdict only
-after inspection following termination; failed Windows exchanges, unavailable
-process tables, surviving descendants and an uncontained naturally exited root
-retain the lease. A confirmed no-spawn failure releases it. Runtime
-compatibility verification must reconcile any remaining registrations against
-actual process/session evidence; it must never discard them simply to permit login.
+Only Nessie Computer's own runtimes and credential runtimes register.
 
-A process group/table sweep alone cannot exclude a descendant that escaped and
-reparented before inspection, even if all observed members stopped. Such a stop
-retains the lease. The native Windows Job birth identity supports a contained stop;
-POSIX cgroup/native lifetime reconciliation and custom SDK-stdio birth containment
-remain prerequisites for releasing those uncertain registrations. This foundation
-does not present an observed stop as a complete containment proof.
-
-While any profile is protected, every unisolated arbitrary terminal, coding
-agent and custom stdio program is refused, including owner-private work and
-cached catalogue/call sessions. Private run authority permits inference; it is
-not credential-inaccessible host isolation. A Windows Job proves lifetime only.
-Activation refuses all outstanding arbitrary host leases instead of terminating
-sessions silently. The exact compiled control bridge can expose passive controls,
-but its launch/resume/Queue/Push/Steer paths encounter the same refusal. A similarly
-named custom program receives no exemption. Unrestricted host execution returns
-only after the last profile's credentials and every credential-bearing process
-are positively cleared. Proven isolated execution is a later capability.
+A signed-in plan and the programs agents start share the computer
+(Ondrej, 11 November 2026; the executor's `SECURITY.md`). Terminals, coding agents and custom stdio
+programs are not registered in the guard, a protected profile refuses none of
+them, and none of them refuses a sign-in or an activation. Such a program runs
+as the owner and can read the plan's token file, exactly as it can already read
+Codex's and Claude Code's own sign-ins; private run authority permits
+inference and was never credential-inaccessible host isolation. The native
+inventory taken before a plan starts counts Nessie Computer's own runtimes on
+macOS and Linux, not the programs they started. Through 1.0.40 every such
+program was refused while a profile was protected, and one that had run kept a
+plan from signing in; a record that version left is dropped at the next
+sign-in. On Windows the background service keeps plan sign-ins under its own
+account, so programs a service-run team starts can read them, for any owner of
+that computer. Live Nessie runtimes of another version still refuse a sign-in.
+Proven isolated execution is a later capability.
 
 Unpackaged development/test runtimes retain inactive behavior and are not eligible
 credential holders. Independent activation verification must reject such a live

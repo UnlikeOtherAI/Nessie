@@ -160,7 +160,7 @@ before changing a port, a resolver or a dev script.
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
-- macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
+- macOS personal custody uses the native helper, immutable release and Developer ID signed app-bundled helper described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
 - The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
 - Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
@@ -825,9 +825,9 @@ when one changes, the same turn updates it, not this section.
 
 ## Personal model subscriptions (Your AI plans on Connected accounts)
 
-Personal provider connections stay pinned at admission and never fall back to
-organisation Ledger credits. Server-side Codex is retired; ChatGPT credentials
-and inference belong on the user's computer under the gated executor contract.
+Personal provider connections stay pinned at admission and never fall back to Ledger credits.
+Server-side Codex is retired. New ChatGPT connections use personal OAuth on Nessie Computer;
+credentials and inference remain on that computer in every server deployment mode.
 The remaining provider grants, vault custody, discovery and accounting follow
 [personal model subscriptions](docs/standards/personal-model-subscriptions.md);
 read that standard before changing this area.

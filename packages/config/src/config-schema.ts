@@ -296,6 +296,9 @@ export const NessieConfigSchema = z.object({
       mcpSecretWriteIp: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
       mcpSecretWriteAccount: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
       executorDaemonIp: RateLimitRuleSchema.default({ max: 60, windowMs: 10 * 60_000 }),
+      // One challenge per model-host connection, shared by every computer
+      // behind one address; ten times the pairing rule it used to borrow.
+      localInferenceChallengeIp: RateLimitRuleSchema.default({ max: 600, windowMs: 10 * 60_000 }),
       stepUpIp: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
       stepUpAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 10 * 60_000 }),
       // Polling is legitimately repetitive — a person may sit on the code

@@ -145,7 +145,7 @@
     "computer": {
       "title": "Darbiniet to ar Codex vai Claude Code savā datorā",
       "intro": "Ja Codex vai Claude Code ir instalēts un pieteikts datorā, ko esat savienojis ar Nessie, jūsu aģents var atbildēt ar to. Aģents savus norādījumus, rīkus un sarunas glabā Nessie; programma jūsu datorā raksta katru atbildi, izmantojot jūsu pašu OpenAI vai Anthropic plānu.",
-      "before": "Pirms sākat: instalējiet Nessie Computer šajā datorā un savienojiet to ar šo komandu (skatiet <computers>Nessie Computer</computers>) un tur pieteicieties Codex vai Claude Code. Nessie Computer pats piedāvā katru pieteikto programmu komandai; <strong>Padarīt pieejamu</strong> tā sadaļā AI ir ieslēgts, ja vien to neesat izslēdzis.",
+      "before": "Pirms sākat: instalējiet Nessie Computer šajā datorā un savienojiet to ar šo komandu (skatiet <computers>Nessie Computer</computers>) un tur pieteicieties Codex vai Claude Code. Nessie Computer pats piedāvā katru pieteikto programmu komandai; tās slēdzis cilnē AI ir ieslēgts, ja vien to neesat izslēdzis.",
       "steps": [
         "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
         "Zem <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong>, kam seko datora nosaukums.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kad programma nevar atbildēt, aģenta modeļa laukā, datora <strong>MI, kas darbojas šajā datorā</strong> un sarunā ir teikts iemesls:",
       "words": [
-        "<strong>Izslēgts</strong> datorā: tur esat izslēdzis <strong>Padarīt pieejamu</strong> Nessie Computer. Ieslēdziet to vēlreiz.",
+        "<strong>Izslēgts</strong> datorā: tur esat izslēdzis programmu Nessie Computer cilnē AI. Ieslēdziet to vēlreiz.",
         "<strong>Atteicies</strong>: palaidiet <code>codex</code> vai <code>claude</code> šajā datorā un pieteicieties.",
         "<strong>Nav</strong> datorā: programma vai konts, ko pievienojāt, ir pazudis. Instalējiet to un pieteicieties.",
         "<strong>Bezsaistē</strong> vai <strong>Pauzēts</strong>: Nessie Computer tur nedarbojas vai arī jūs to pauzējāt."

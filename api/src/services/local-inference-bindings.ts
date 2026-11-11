@@ -3,7 +3,7 @@ import type { NessieConfig } from '@nessie/config'
 import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
   lockLocalInferenceSelectionAuthority,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
-  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
+  personalInferenceHostSourceIsCurrent, readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import {
   resolveScopedSetting,
 } from '@nessie/runtime'
@@ -221,6 +221,10 @@ export const prepareLocalInferenceBindingInTransaction = async (
   if (model.inferenceSource?.kind === 'chatgpt' && !await personalInferenceHostSourceIsCurrent(tx, {
     hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id, source: model.inferenceSource,
   })) throw new LocalInferenceBindingError('SOURCE_CHANGED', 'The ChatGPT account changed; select it again.')
+  if (host.role === 'chatgpt' && !personalConnectionModelMatches(await readPersonalConnectionModel(tx, {
+    hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id,
+  }), model)) throw new LocalInferenceBindingError('MODEL_CONFLICT',
+    'The model chosen on this ChatGPT connection changed; refresh and choose again.')
   const version = await policyVersion(tx, input.organizationId)
   const binding = await tx.agentLocalInferenceBinding.create({
     data: {

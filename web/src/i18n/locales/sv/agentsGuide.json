@@ -145,7 +145,7 @@
     "computer": {
       "title": "Kör den på Codex eller Claude Code på din dator",
       "intro": "Om Codex eller Claude Code är installerat och inloggat på en dator du parkopplat med Nessie kan din agent svara med det. Din agent behåller sina instruktioner, verktyg och konversationer i Nessie; programmet på din dator skriver varje svar, med din egen OpenAI- eller Anthropic-plan.",
-      "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där. Nessie Computer erbjuder varje inloggat program till teamet av sig självt; <strong>Gör tillgänglig</strong> i dess AI-avsnitt är på om du inte har stängt av det.",
+      "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där. Nessie Computer erbjuder varje inloggat program till teamet av sig självt; dess reglage i fliken AI är på om du inte har stängt av det.",
       "steps": [
         "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
         "Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> följt av datorns namn.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "När programmet inte kan svara visar agentens modellfält, datorns <strong>AI som körs på den här datorn</strong> och konversationen varför:",
       "words": [
-        "<strong>Avstängt på</strong> datorn: du stängde av <strong>Gör tillgänglig</strong> i Nessie Computer där. Slå på det igen.",
+        "<strong>Avstängt på</strong> datorn: du stängde av programmet i fliken AI i Nessie Computer där. Slå på det igen.",
         "<strong>Utloggad</strong>: kör <code>codex</code> eller <code>claude</code> på den datorn och logga in.",
         "<strong>Inte på</strong> datorn: programmet eller kontot du lade till finns inte längre. Installera det och logga in.",
         "<strong>Offline</strong> eller <strong>Pausad</strong>: Nessie Computer körs inte där, eller så har du pausat det."

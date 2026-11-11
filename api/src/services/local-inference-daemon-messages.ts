@@ -72,7 +72,7 @@ export const openLocalInferenceDaemonSocket = async (
  */
 export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input: {
   authorization: LocalInferenceDaemonAuthorization
-  heartbeat: { inventory: ObservedLocalModel[]; paused: boolean }
+  heartbeat: { inventory: ObservedLocalModel[]; paused: boolean; displayLabel?: string }
   sequence: number
   stillAuthorized?: (tx: Prisma.TransactionClient) => Promise<boolean>
 }): Promise<'recorded' | 'fenced' | 'replay'> => prisma.$transaction(async (tx) => {
@@ -96,6 +96,7 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
     where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null },
     data: {
       inventory: input.heartbeat.inventory, inventoryObservedAt: new Date(), lastSeenAt: new Date(),
+      ...(host.role === 'chatgpt' && input.heartbeat.displayLabel ? { displayLabel: input.heartbeat.displayLabel } : {}),
       // A device may always pause itself, including while offline. Only the
       // custodian's resume route clears that pause; a restarted daemon saying
       // `paused: false` cannot silently reverse the owner's decision.

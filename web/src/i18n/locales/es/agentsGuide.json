@@ -145,7 +145,7 @@
     "computer": {
       "title": "Ejecutarlo con Codex o Claude Code en tu ordenador",
       "intro": "Si Codex o Claude Code están instalados y con sesión iniciada en un ordenador que emparejaste con Nessie, tu agente puede responder con ellos. Tu agente conserva sus instrucciones, herramientas y conversaciones en Nessie; el programa de tu ordenador escribe cada respuesta, usando tu propio plan de OpenAI o Anthropic.",
-      "before": "Antes de empezar: instala Nessie Computer en ese ordenador y conéctalo a este equipo (consulta <computers>Nessie Computer</computers>), e inicia sesión en Codex o Claude Code allí. Nessie Computer ofrece por sí mismo cada programa con sesión iniciada al equipo; <strong>Poner a disposición</strong> en su sección de IA está activado salvo que lo hayas desactivado.",
+      "before": "Antes de empezar: instala Nessie Computer en ese ordenador y conéctalo a este equipo (consulta <computers>Nessie Computer</computers>), e inicia sesión en Codex o Claude Code allí. Nessie Computer ofrece por sí mismo cada programa con sesión iniciada al equipo; su interruptor en la pestaña IA está activado salvo que lo hayas desactivado.",
       "steps": [
         "Abre la pestaña <strong>Acerca de</strong> del agente y ve a <strong>Modelo</strong>.",
         "En <strong>Tus ordenadores</strong>, elige <strong>Codex en</strong> o <strong>Claude Code en</strong>, seguido del nombre del ordenador.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Cuando el programa no puede responder, el campo de modelo del agente, el <strong>Programa de IA de este ordenador</strong> del ordenador y la conversación indican el motivo:",
       "words": [
-        "<strong>Desactivado en</strong> el ordenador: desactivaste <strong>Poner a disposición</strong> en Nessie Computer allí. Actívalo de nuevo.",
+        "<strong>Desactivado en</strong> el ordenador: desactivaste el programa en la pestaña IA de Nessie Computer allí. Actívalo de nuevo.",
         "<strong>Sesión cerrada</strong>: ejecuta <code>codex</code> o <code>claude</code> en ese ordenador e inicia sesión.",
         "<strong>No disponible</strong> en el ordenador: el programa o la cuenta que añadiste ya no están. Instálalo e inicia sesión.",
         "<strong>Sin conexión</strong> o <strong>En pausa</strong>: Nessie Computer no se está ejecutando allí, o lo pausaste."

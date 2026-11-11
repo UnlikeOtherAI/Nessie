@@ -9,9 +9,9 @@ export type ExecutorPersonalPrincipalInput = ExecutorOwnerPrincipalInput
 export type PreparedExecutorPersonalPrincipal = PreparedExecutorOwnerPrincipal
 export type PersonalInferenceAuthorityDeps = ExecutorOwnerAuthorityDeps
 
-/** Hosted Nessie has no OpenAI integration for personal ChatGPT plans. */
+/** Deployment mode does not own the computer's personal OAuth grant or inference. */
 export const personalChatgptDeploymentAvailable = (config: Pick<NessieConfig, 'mode'>): boolean =>
-  ['local', 'selfHosted'].includes(config.mode)
+  ['local', 'selfHosted', 'hosted'].includes(config.mode)
 
 const requireDeployment = (input: ExecutorPersonalPrincipalInput): void => {
   if (!personalChatgptDeploymentAvailable(input.config)) throw new Error('CHATGPT_DEPLOYMENT_UNAVAILABLE')
