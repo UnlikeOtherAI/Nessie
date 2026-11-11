@@ -1,0 +1,87 @@
+{
+  "intro": "La sincronización de carpetas mantiene una copia de los documentos de tu equipo en una carpeta de tu propio ordenador. Si cambias un archivo allí, Nessie recibe el cambio; si lo cambias en Nessie, la carpeta lo sigue. Úsala para trabajar en tus aplicaciones habituales o para tener tus documentos a mano sin conexión.",
+  "sections": {
+    "where": {
+      "title": "Dónde encontrarlo",
+      "items": [
+        "En tu ordenador: la aplicación <strong>Nessie Computer</strong> → <strong>Documentos</strong>.",
+        "En Nessie: <strong>Admin</strong> → <strong>Ordenadores</strong> → tu ordenador → <strong>Sincronizar</strong>.",
+        "En Documentos, una nota en la parte inferior de la pantalla dice <strong>Sincronizado con</strong> tu ordenador, o que la sincronización te necesita. Púlsala para abrir la página de Sincronización."
+      ]
+    },
+    "before": {
+      "title": "Antes de empezar",
+      "items": [
+        "Instala Nessie Computer en el ordenador y conéctalo a tu cuenta. Consulta <computers>Configurar Nessie Computer</computers>.",
+        "El ordenador debe ser solo tuyo. La sincronización no se ofrece en un ordenador compartido con un equipo."
+      ]
+    },
+    "turnOn": {
+      "title": "Actívala",
+      "steps": [
+        "En Nessie Computer, abre <strong>Documentos</strong>.",
+        "Pulsa <strong>Elegir carpeta…</strong> y elige dónde deben ir los documentos. Nessie sugiere una carpeta de Nessie dentro de tu carpeta de Documentos.",
+        "Activa <strong>Guardar una copia de</strong> los documentos de tu equipo <strong>en este ordenador</strong>. Si la carpeta ya tiene archivos, la aplicación pregunta si quieres añadirlos a Nessie.",
+        "Pulsa <strong>Permitir en Nessie</strong>. Nessie abre la página de <strong>Sincronización</strong> de tu ordenador, que dice <strong>Esperando tu respuesta</strong>.",
+        "Lee qué significa permitir y luego pulsa <strong>Permitir la sincronización en este ordenador</strong>. Empieza la primera copia; la página muestra <strong>Iniciando</strong>, después <strong>Sincronizando</strong> y luego <strong>Al día</strong>."
+      ],
+      "after": [
+        "Permitir hace que la sincronización actúe en tu nombre: copia cada documento que puedes leer en este equipo, incluidos los sensibles y restringidos, y devuelve tus cambios con tu acceso. Las copias del ordenador no están cifradas, así que cualquiera que pueda usar esa cuenta del ordenador puede leerlas."
+      ]
+    },
+    "what": {
+      "title": "Qué hay en la carpeta",
+      "items": [
+        "Las <strong>carpetas</strong> aparecen como carpetas, una por cada espacio y proyecto que puedes leer, con tus propios documentos en Mis documentos.",
+        "Los <strong>archivos subidos</strong> conservan su formato original y se sincronizan en ambos sentidos cuando puedes editarlos.",
+        "Los <strong>documentos</strong> se convierten en archivos Markdown (.md) y se sincronizan en ambos sentidos. Un documento con un formato que un archivo Markdown no puede contener es de solo lectura en el ordenador.",
+        "Las <strong>hojas de cálculo</strong> se convierten en archivos .xlsx de su última versión guardada, y son de solo lectura en el ordenador. Edítalas en Nessie."
+      ],
+      "after": [
+        "No se copian: los documentos propios de los agentes, los documentos que te compartieron uno a uno, los documentos archivados, los enlaces y accesos directos, y los archivos de más de 5 GB. Una hoja de cálculo recién creada aparece cuando se guarda su primera versión."
+      ]
+    },
+    "decide": {
+      "title": "Cuando la sincronización te necesita",
+      "text": [
+        "La sincronización resuelve la mayoría de las cosas por sí sola. Cuando no puede, la página de Sincronización dice <strong>Te necesita</strong> y la nota de Documentos indica que la sincronización te necesita."
+      ],
+      "items": [
+        "<strong>Necesita tu decisión</strong> — un archivo cambió en los dos lugares a la vez. Se conservan ambas versiones. Pulsa <strong>Quedarme con la mía</strong>, <strong>Quedarme con la de Nessie</strong>, o <strong>Abrir documento</strong> para mirar antes.",
+        "<strong>Eliminaciones pendientes de tu decisión</strong> — muchos archivos se eliminaron en el ordenador a la vez. Nessie los conserva hasta que elijas <strong>Restaurar los archivos</strong> o <strong>Eliminar también en Nessie</strong>.",
+        "<strong>Notas de la sincronización</strong> — lo que la sincronización resolvió por sí sola, como una edición de un archivo de solo lectura que se conservó junto a él. Pulsa <strong>Descartar</strong> una vez la hayas leído."
+      ],
+      "after": [
+        "Nessie Computer tiene su propia lista <strong>Archivos por revisar</strong> para las mismas decisiones, y conserva los archivos que la sincronización eliminó en <strong>Archivos eliminados</strong> durante 30 días."
+      ]
+    },
+    "stop": {
+      "title": "Pausa o desactívala",
+      "items": [
+        "<strong>Pausar</strong> detiene todo lo que se mueve entre Nessie y el ordenador hasta que pulses <strong>Reanudar</strong>.",
+        "<strong>Desactivar</strong> detiene la sincronización. Los archivos que ya están en el ordenador permanecen allí; no se elimina nada."
+      ]
+    },
+    "words": {
+      "title": "Qué significan las palabras",
+      "items": [
+        "<strong>Al día</strong> — la carpeta coincide con Nessie.",
+        "<strong>Sincronizando</strong> — se están actualizando archivos.",
+        "<strong>Te necesita</strong> — algo espera tu decisión.",
+        "<strong>En pausa</strong> — la pausaste tú.",
+        "<strong>Detenida</strong> — la sincronización ya no puede actuar en tu nombre, por ejemplo porque cambió tu acceso. Pulsa <strong>Permitir de nuevo</strong>.",
+        "<strong>Sin conexión</strong> — el ordenador no está conectado. Los cambios esperan en ambos lados.",
+        "<strong>Carpeta no encontrada</strong> o <strong>Disco lleno</strong> — corrígelo en el ordenador y la sincronización continúa."
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "La sincronización cubre un equipo a la vez, y todo lo que puedes leer en él. No puedes elegir carpetas sueltas.",
+        "Los archivos no pueden moverse entre espacios dentro de la carpeta sincronizada. Muévelos en Nessie.",
+        "Los propietarios y administradores de la organización pueden ver que un ordenador sincroniza y desactivarlo, pero nunca ven los nombres de los archivos.",
+        "Para todo lo demás sobre los documentos, consulta <documents>Documentos</documents>."
+      ]
+    }
+  }
+}
