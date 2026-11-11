@@ -26,7 +26,7 @@
       },
       {
         "term": "Instrumentele de cercetare",
-        "meaning": "<strong>Web Caută</strong> și <strong>Web Fetch</strong> sub <strong>Web & research</strong>, ca să poată citi site-urile firmelor și registrele publice."
+        "meaning": "<strong>Web Search</strong> și <strong>Web Fetch</strong> sub <strong>Web & research</strong>, ca să poată citi site-urile firmelor și registrele publice."
       },
       {
         "term": "Instrumentele CRM",
@@ -38,7 +38,7 @@
       },
       {
         "term": "Instrumentele Cutia de ieșire",
-        "meaning": "<strong>Prepare Client Mesaje</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Mesaje</strong>. Ele pun mesaje în Cutia de ieșire; niciunul nu trimite."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Messages</strong>. Ele pun mesaje în Cutia de ieșire; niciunul nu trimite."
       }
     ],
     "after": [
@@ -90,7 +90,7 @@
   "research": {
     "title": "Lăsați-l să cerceteze",
     "text": [
-      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>web</strong> și activați <strong>Web Caută</strong> și <strong>Web Fetch</strong>. Atât este suficient ca să citească site-urile firmelor, directoarele și registrele publice ale firmelor."
+      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>web</strong> și activați <strong>Web Search</strong> și <strong>Web Fetch</strong>. Atât este suficient ca să citească site-urile firmelor, directoarele și registrele publice ale firmelor."
     ],
     "after": [
       "Un site care cere autentificare sau care nu își arată conținutul la o simplă preluare are nevoie de un browser. Aceasta este o permisiune separată, acordată de un proprietar sau administrator: vedeți <browsers>Agenții cu browsere</browsers>."
@@ -113,7 +113,7 @@
       "Deschideți <strong>Admin</strong> › <strong>Clienți</strong> și canalul de e-mail sau numărul de telefon de pe care vor pleca mesajele.",
       "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong> și alegeți-l. Pe un canal de e-mail alegeți <strong>La cerere</strong>: „Citește și redactează doar când i se cere. Verificați e-mailul și apăsați singur Trimite.” Pe celelalte canale, același rol se numește <strong>Ajută când este cerut</strong>.",
       "Apăsați <strong>Adăugați agent</strong>. Păstrați orice agent care răspunde deja canalului; acesta doar ajută când i se cere.",
-      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Mesaje</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Mesaje</strong> sunt active."
+      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Messages</strong> sunt active."
     ],
     "after": [
       "Instrumentele și canalul sunt doi pași separați. Cu instrumentele active, dar cu agentul neadăugat pe canal, nu are de unde să pregătească mesaje.",
@@ -137,7 +137,7 @@
   "run": {
     "title": "Ce vedeți cât timp lucrează",
     "items": [
-      "Conversația arată agentul lucrând, cu fiecare instrument pe care îl folosește: <strong>Using KB Workbook Read</strong> pentru listă, <strong>Using Web Caută</strong> și <strong>Using Web Fetch</strong> pentru cercetare, <strong>Using DeepCRM</strong> pentru fișe, apoi <strong>Prepare Client Mesaje</strong>.",
+      "Conversația arată agentul lucrând, cu fiecare instrument pe care îl folosește: <strong>Using KB Workbook Read</strong> pentru listă, <strong>Using Web Search</strong> și <strong>Using Web Fetch</strong> pentru cercetare, <strong>Using DeepCRM</strong> pentru fișe, apoi <strong>Prepare Client Messages</strong>.",
       "<strong>Pune pe pauză</strong> și <strong>Oprește</strong> sunt disponibile pe tot parcursul. Îi puteți scrie cât timp lucrează, de exemplu ca să corectați firma pe care a ales-o.",
       "Când termină, răspunde cu ce a găsit și unde a salvat, plus un card cu <strong>Revizuiți în cutia de ieșire</strong>."
     ]
@@ -162,7 +162,7 @@
   "learn": {
     "title": "Corectați-l o dată și păstrați lecția",
     "text": [
-      "Când corectați agentul, cereți-i explicit să salveze lecția pentru această sarcină, de exemplu: „Salvează asta ca regulă pentru cercetarea pub-urilor.” El o salvează cu <strong>Memory Salvează</strong> și vi-o poate citi înapoi; cereți-i să o facă și verificați formularea.",
+      "Când corectați agentul, cereți-i explicit să salveze lecția pentru această sarcină, de exemplu: „Salvează asta ca regulă pentru cercetarea pub-urilor.” El o salvează cu <strong>Memory Save</strong> și vi-o poate citi înapoi; cereți-i să o facă și verificați formularea.",
       "O lecție salvată astfel într-o cameră a echipei este păstrată pentru acel agent și acea cameră. Lucrul ulterior din acea cameră o poate folosi, chiar dacă învățarea automată a agentului este oprită. Este o notă pe care o citește agentul, nu o modificare a modelului, și nu îl face să țină minte fiecare conversație.",
       "Lecțiile dintr-o cameră partajată nu sunt neapărat listate în fila <strong>Amintiri</strong> a agentului, sub <strong>Ale dvs.</strong> sau <strong>Partajat cu echipa</strong>: acestea arată ce a învățat agentul cu dumneavoastră personal și ce păstrează pentru întreaga echipă. O filă goală nu înseamnă că lecția s-a pierdut; cereți agentului s-o citească înapoi. Vedeți <memories>Ce ține minte</memories>."
     ]
