@@ -21,6 +21,7 @@ import {
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
 import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-session-closes.js'
 import { executorIMessageSwitchInTransaction, recordExecutorIMessageReportInTransaction } from './imessage-state.js'
+import { executorIMessageOutboxInTransaction } from './imessage-outbox.js'
 import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -157,6 +158,7 @@ export const reportExecutorHeartbeat = async (
 ): Promise<{
   existingSessionsAllowed: boolean
   imessage?: ExecutorIMessageSwitch
+  imessageOutbox?: Array<{ id: string; to: string; text: string }>
   monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
@@ -268,12 +270,14 @@ export const reportExecutorHeartbeat = async (
     // iMessage on a Mac: keep what it reports, and answer with the owner's switch.
     await recordExecutorIMessageReportInTransaction(tx, { executorId: executor.id, report: input.imessage, observedAt })
     const imessage = await executorIMessageSwitchInTransaction(tx, executor.id)
+    const imessageOutbox = imessage?.enabled ? await executorIMessageOutboxInTransaction(tx, executor.id, now) : []
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
       executorId: executor.id, ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',
       ...(imessage ? { imessage } : {}),
+      ...(imessageOutbox.length > 0 ? { imessageOutbox } : {}),
       ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),

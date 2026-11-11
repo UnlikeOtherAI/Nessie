@@ -1,23 +1,18 @@
 import {
-  deliverExecutorIMessages,
   executorAssignedAgentIds,
   readExecutorIMessage,
   setExecutorIMessage,
 } from '@nessie/executor-manage'
 import {
-  ExecutorDaemonIMessageRequestSchema,
-  ExecutorDaemonIMessageResponseSchema,
   ExecutorIMessageStatusSchema,
   ExecutorIMessageSwitchRequestSchema,
-  EXECUTOR_DAEMON_IMESSAGE_PATH,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { PersonalIMessageInboxUnavailable, storePersonalIMessagesInTransaction } from '@nessie/team-admin'
+import { ensureIMessageClientsChannelInTransaction } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
@@ -26,10 +21,11 @@ import type { RouteDeps } from './types.js'
 const ParamsSchema = z.object({ executorId: z.string().uuid() }).strict()
 
 /**
- * iMessage on a Mac (docs/standards/imessage.md): the owner's switch on the
- * computer's Overview, and the Mac's signed hand-over of the messages it
- * received. `@nessie/executor-manage` decides who may do what; the owner's
- * home and its messages belong to `@nessie/team-admin`.
+ * iMessage on a Mac (docs/standards/imessage.md): the owner's switch, address
+ * and where messages go, on the computer's Overview. The Mac's own exchanges
+ * are in `executor-imessage-daemon-routes.ts`. `@nessie/executor-manage`
+ * decides who may do what; the owner-only Clients channel belongs to
+ * `@nessie/team-admin`.
  */
 export const registerExecutorIMessageRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
@@ -66,7 +62,8 @@ export const registerExecutorIMessageRoutes = (app: FastifyInstance, deps: Route
     const body = parseInput(ExecutorIMessageSwitchRequestSchema, request.body, reply)
     if (!body) return reply
     try {
-      const changed = await setExecutorIMessage(prisma, actor, { executorId, enabled: body.enabled })
+      const changed = await setExecutorIMessage(prisma, actor, { executorId, ...body },
+        ensureIMessageClientsChannelInTransaction)
       if (changed.turnedOn) {
         // Access to a computer is everything on it: the agents already assigned
         // here take the new operation through the Agents tab's own writer.
@@ -80,35 +77,6 @@ export const registerExecutorIMessageRoutes = (app: FastifyInstance, deps: Route
       await notifyExecutorStatus(deps, request.log, executorId, actor.tenant.organizationId)
       return createApiResponse(ExecutorIMessageStatusSchema.parse(changed.status))
     } catch (error) {
-      if (sendExecutorError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  app.post(EXECUTOR_DAEMON_IMESSAGE_PATH, { config: { public: true } }, async (request, reply) => {
-    const body = parseInput(ExecutorDaemonIMessageRequestSchema, request.body, reply)
-    if (!body) return reply
-    try {
-      const answer = await deliverExecutorIMessages(prisma, body, storePersonalIMessagesInTransaction)
-      // The row is the record; a lost announcement costs the owner a refresh.
-      for (const message of answer.saved.filter((entry) => entry.created)) {
-        await publishMessageNew(deps, {
-          channel: { id: message.channelId, organizationId: answer.organizationId,
-            systemChannelType: 'personal_assistant', visibility: 'private' },
-          message: { id: message.messageId, content: message.content, role: 'user', agentId: null, userId: null },
-          threadId: message.threadId,
-        }).catch((error: unknown) => {
-          request.log.warn({ err: error, executorId: body.executorId }, 'An iMessage arrival was not announced')
-        })
-      }
-      return createApiResponse(ExecutorDaemonIMessageResponseSchema.parse({
-        stored: answer.stored, switch: answer.switch,
-      }))
-    } catch (error) {
-      if (error instanceof PersonalIMessageInboxUnavailable) {
-        // The Mac keeps its cursor and tries again; nothing is lost.
-        return sendApiError(reply, 503, error.code, error.message)
-      }
       if (sendExecutorError(reply, error)) return reply
       throw error
     }

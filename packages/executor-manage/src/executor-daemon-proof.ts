@@ -54,6 +54,8 @@ export type ExecutorDaemonControlType =
   | 'sync'
   /** A Mac handing Nessie the iMessages it received (docs/standards/imessage.md). */
   | 'imessage'
+  /** What became of the Clients replies a Mac was handed. */
+  | 'imessage_sent'
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,

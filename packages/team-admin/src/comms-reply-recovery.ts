@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+import { recoverIMessageReplyInTransaction } from './imessage-clients-reply.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 
 const ORPHAN_AGE_MS = 2 * 60 * 1000
@@ -71,6 +72,8 @@ export const recoverCommsReply = async (
       where: { id: endpointId },
       select: { mailboxConnectionId: true, metaPageConnectionId: true, provider: true },
     })
+    // An iMessage reply is the owner's Mac's to send: never resent, only explained.
+    if (endpoint?.provider === 'imessage') return recoverIMessageReplyInTransaction(tx, clientRequestId, now)
     // A website chat reply never reaches a provider: like an unsent Meta or SMS
     // reply, one still pending past its claim's age fails.
     if (endpoint?.metaPageConnectionId || endpoint?.provider === 'sms' || endpoint?.provider === 'web') {

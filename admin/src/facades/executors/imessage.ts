@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExecutorIMessageStatusSchema, type ExecutorIMessageStatus } from '@nessie/schemas'
+import {
+  ExecutorIMessageStatusSchema, type ExecutorIMessageStatus, type ExecutorIMessageSwitchRequest,
+} from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
@@ -22,13 +24,13 @@ export const useExecutorIMessage = (executorId: string, enabled: boolean) => {
   })
 }
 
-/** The owner's switch; the answer replaces the screen's copy. */
+/** The owner's switch, address and where messages go; the answer replaces the screen's copy. */
 export const useExecutorIMessageSwitch = (executorId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (enabled: boolean) => apiClient.put(
-      `/api/executors/${executorId}/imessage`, { enabled }, undefined, ExecutorIMessageStatusSchema,
+    mutationFn: (change: ExecutorIMessageSwitchRequest) => apiClient.put(
+      `/api/executors/${executorId}/imessage`, change, undefined, ExecutorIMessageStatusSchema,
     ),
     onSuccess: (status: ExecutorIMessageStatus) => {
       queryClient.setQueryData(executorKeys.imessage(executorId), status)

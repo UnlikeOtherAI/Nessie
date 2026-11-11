@@ -135,6 +135,7 @@ import { registerExecutionEnvironmentRoutes } from './routes/execution-environme
 import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExecutorFolderSyncRoutes } from './routes/executor-folder-sync.js'
 import { registerExecutorIMessageRoutes } from './routes/executor-imessage.js'
+import { registerExecutorIMessageDaemonRoutes } from './routes/executor-imessage-daemon-routes.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
@@ -265,6 +266,7 @@ export const registerApiRoutes = (
   registerExecutorRoutes(app, deps, spreadsheetContext)
   registerExecutorFolderSyncRoutes(app, deps)
   registerExecutorIMessageRoutes(app, deps)
+  registerExecutorIMessageDaemonRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)

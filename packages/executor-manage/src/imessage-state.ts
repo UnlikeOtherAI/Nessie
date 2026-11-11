@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import {
+  ExecutorIMessageAddressSchema,
   ExecutorPlatformFactsSchema,
+  type ExecutorIMessageAddress,
   type ExecutorIMessageReport,
   type ExecutorIMessageState,
   type ExecutorIMessageSwitch,
@@ -15,7 +17,7 @@ type Tx = Prisma.TransactionClient
 
 /** The reports that name a missing permission or sign-in; each raises one alert when it starts. */
 export const IMESSAGE_HEALTH_REASONS = [
-  'needs_full_disk_access', 'needs_automation', 'messages_not_signed_in',
+  'needs_full_disk_access', 'needs_automation', 'messages_not_signed_in', 'sends_from_other_address',
 ] as const satisfies readonly ExecutorIMessageState[]
 export type IMessageHealthReason = (typeof IMESSAGE_HEALTH_REASONS)[number]
 
@@ -70,6 +72,21 @@ export const imessageInForce = async (
   && row.ownerUserId === executor.pairingOwnerUserId && executorRunsMacos(executor.platformFacts)
   && await executorIsOwnersAlone(tx, executor))
 
+/** The Mac's last reported addresses, phone numbers first. */
+export const reportedIMessageAddresses = (value: unknown): ExecutorIMessageAddress[] =>
+  ExecutorIMessageAddressSchema.array().safeParse(value).data ?? []
+
+/**
+ * The address sends come from and the channel is named after: the owner's
+ * choice while the Mac still reports it, otherwise the first reported address
+ * — a phone number when there is one, since the Mac lists those first.
+ */
+export const imessageAddressOf = (row: { address: string | null; addresses: unknown }): string | null => {
+  const addresses = reportedIMessageAddresses(row.addresses)
+  if (row.address && (addresses.length === 0 || addresses.some((entry) => entry.address === row.address))) return row.address
+  return addresses[0]?.address ?? row.address
+}
+
 /** The heartbeat answer's `imessage`: present for a Mac, absent for every other computer. */
 export const executorIMessageSwitchInTransaction = async (
   tx: Tx, executorId: string,
@@ -77,9 +94,10 @@ export const executorIMessageSwitchInTransaction = async (
   const executor = await tx.executor.findUnique({ where: { id: executorId }, select: IMESSAGE_EXECUTOR_SELECT })
   if (!executor || !executorRunsMacos(executor.platformFacts)) return undefined
   const row = await tx.executorIMessage.findUnique({ where: { executorId } })
+  const mode = row?.mode === 'assistant' ? 'assistant' as const : 'clients' as const
   return await imessageInForce(tx, executor, row)
-    ? { enabled: true, since: row!.enabledAt!.toISOString() }
-    : { enabled: false, since: null }
+    ? { enabled: true, since: row!.enabledAt!.toISOString(), address: imessageAddressOf(row!), mode }
+    : { enabled: false, since: null, address: null, mode }
 }
 
 /**
@@ -97,6 +115,8 @@ export const recordExecutorIMessageReportInTransaction = async (tx: Tx, input: {
   await tx.executorIMessage.update({ where: { executorId: row.executorId }, data: {
     machineState: input.report.state, machineStateAt: input.observedAt,
     ...(input.report.lastDeliveredAt ? { lastDeliveredAt: new Date(input.report.lastDeliveredAt) } : {}),
+    ...(input.report.addresses ? { addresses: input.report.addresses as Prisma.InputJsonValue } : {}),
+    newConversationsFrom: input.report.newConversationsFrom ?? null,
   } })
   const reason = row.enabled && (IMESSAGE_HEALTH_REASONS as readonly string[]).includes(input.report.state)
     ? input.report.state as IMessageHealthReason : null

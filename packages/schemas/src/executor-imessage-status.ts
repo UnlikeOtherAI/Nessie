@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExecutorIMessageStateSchema } from '@nessie/executor-protocol/executor-imessage'
+import { ExecutorIMessageAddressSchema, ExecutorIMessageStateSchema } from '@nessie/executor-protocol/executor-imessage'
 
 /**
  * iMessage on a Mac, as its owner sees it on the computer's Overview
@@ -22,16 +22,30 @@ export const ExecutorIMessageStatusSchema = z.object({
   stateAt: z.string().datetime().nullable(),
   lastDeliveredAt: z.string().datetime().nullable(),
   reachable: z.boolean(),
+  /** The Mac's addresses, phone numbers first, for the dropdown. */
+  addresses: z.array(ExecutorIMessageAddressSchema),
+  /** The address in force: the owner's choice, or the first phone number, else the first email. */
+  address: z.string().nullable(),
+  /** Where new messages go: an owner-only Clients channel, or only the Personal Assistant. */
+  mode: z.enum(['clients', 'assistant']),
+  /** The address Messages last began a conversation from, when it differs from `address`. */
+  sendsFrom: z.string().nullable(),
+  /** The owner-only Clients channel, once Clients mode made one: the "Open in Clients" doorway. */
+  commsEndpointId: z.string().uuid().nullable(),
 }).strict()
 export type ExecutorIMessageStatus = z.infer<typeof ExecutorIMessageStatusSchema>
 
 /** `PUT /api/executors/:executorId/imessage`: the owner's switch. */
-export const ExecutorIMessageSwitchRequestSchema = z.object({ enabled: z.boolean() }).strict()
+export const ExecutorIMessageSwitchRequestSchema = z.object({
+  enabled: z.boolean().optional(),
+  address: z.string().min(3).max(254).optional(),
+  mode: z.enum(['clients', 'assistant']).optional(),
+}).strict().refine((value) => Object.keys(value).length > 0, 'Change at least one setting.')
 export type ExecutorIMessageSwitchRequest = z.infer<typeof ExecutorIMessageSwitchRequestSchema>
 
 /** What an `executor_imessage` bell row says: which permission or sign-in the Mac started to lack. */
 export const ExecutorIMessageAlertSummarySchema = z.object({
   type: z.literal('health'),
-  reason: z.enum(['needs_full_disk_access', 'needs_automation', 'messages_not_signed_in']),
+  reason: z.enum(['needs_full_disk_access', 'needs_automation', 'messages_not_signed_in', 'sends_from_other_address']),
 })
 export type ExecutorIMessageAlertSummary = z.infer<typeof ExecutorIMessageAlertSummarySchema>

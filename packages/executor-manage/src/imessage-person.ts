@@ -11,7 +11,8 @@ import { executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { resolveExecutorLocalTeam } from './folder-sync-authority.js'
 import {
-  executorIsOwnersAlone, executorRunsMacos, IMESSAGE_EXECUTOR_SELECT, imessageInForce, type IMessageExecutor,
+  executorIsOwnersAlone, executorRunsMacos, IMESSAGE_EXECUTOR_SELECT, imessageAddressOf, imessageInForce,
+  reportedIMessageAddresses, type IMessageExecutor,
 } from './imessage-state.js'
 
 type Client = PrismaClient | Prisma.TransactionClient
@@ -59,8 +60,21 @@ const statusOf = async (
     stateAt: inForce ? row?.machineStateAt?.toISOString() ?? null : null,
     lastDeliveredAt: row?.lastDeliveredAt?.toISOString() ?? null,
     reachable: executorTakesWork(executor, new Date()),
+    addresses: reportedIMessageAddresses(row?.addresses),
+    address: row ? imessageAddressOf(row) : null,
+    mode: row?.mode === 'assistant' ? 'assistant' : 'clients',
+    sendsFrom: inForce && row?.newConversationsFrom && row.newConversationsFrom !== imessageAddressOf(row)
+      ? row.newConversationsFrom : null,
+    commsEndpointId: row?.commsEndpointId ?? null,
   }
 }
+
+/** What the owner-only Clients channel is made from; `@nessie/team-admin` owns the channel itself. */
+export type IMessageChannelTarget = {
+  executorId: string; organizationId: string; teamId: string; ownerUserId: string; address: string | null
+  commsEndpointId: string | null
+}
+export type IMessageChannelEnsurer = (tx: Prisma.TransactionClient, target: IMessageChannelTarget) => Promise<string>
 
 export const readExecutorIMessage = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string,
@@ -77,38 +91,56 @@ export const readExecutorIMessage = async (
  * route can extend the agents already on this computer to the new operation.
  */
 export const setExecutorIMessage = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, input: { executorId: string; enabled: boolean },
+  prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: { executorId: string; enabled?: boolean; address?: string; mode?: 'clients' | 'assistant' },
+  ensureChannel: IMessageChannelEnsurer,
   now = new Date(),
 ): Promise<{ status: ExecutorIMessageStatus; turnedOn: boolean }> => prisma.$transaction(async (tx) => {
   const { executor, row, userId } = await loadOwned(tx, actor, input.executorId)
   if (!executorRunsMacos(executor.platformFacts)) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'iMessage is only on a Mac.')
   }
-  if (input.enabled && !await executorIsOwnersAlone(tx, executor)) {
+  const enabled = input.enabled ?? row?.enabled ?? false
+  if (enabled && !await executorIsOwnersAlone(tx, executor)) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID,
       'iMessage is only on a computer that is yours alone. Make it "Just me" first.')
   }
+  if (input.address !== undefined
+    && !reportedIMessageAddresses(row?.addresses).some((entry) => entry.address === input.address)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'Choose one of the addresses this Mac reported.')
+  }
   const team = await resolveExecutorLocalTeam(tx, executor)
   if (!team) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Computer not found.')
-  const turnedOn = input.enabled && row?.enabled !== true
-  if (row?.enabled === input.enabled && row.teamId === team.id) {
-    return { status: await statusOf(tx, executor, row), turnedOn }
-  }
+  const turnedOn = enabled && row?.enabled !== true
   const data = {
-    enabled: input.enabled, teamId: team.id, ownerUserId: userId, organizationId: executor.organizationId,
+    enabled, teamId: team.id, ownerUserId: userId, organizationId: executor.organizationId,
+    ...(input.address !== undefined ? { address: input.address } : {}),
+    ...(input.mode !== undefined ? { mode: input.mode } : {}),
     ...(turnedOn ? { enabledAt: now } : {}),
-    ...(input.enabled ? {} : { healthReason: null }),
+    ...(enabled ? {} : { healthReason: null }),
   }
-  const saved = await tx.executorIMessage.upsert({
+  let saved = await tx.executorIMessage.upsert({
     where: { executorId: executor.id },
-    create: { executorId: executor.id, ...data, enabledAt: input.enabled ? now : null },
+    create: { executorId: executor.id, ...data, enabledAt: enabled ? now : null },
     update: data,
   })
+  // Clients mode: the owner-only channel exists from the moment it is in force,
+  // so its doorway works before the first message arrives.
+  if (saved.enabled && saved.mode === 'clients' && await imessageInForce(tx, executor, saved)) {
+    const commsEndpointId = await ensureChannel(tx, {
+      executorId: executor.id, organizationId: executor.organizationId, teamId: saved.teamId,
+      ownerUserId: saved.ownerUserId, address: imessageAddressOf(saved), commsEndpointId: saved.commsEndpointId,
+    })
+    if (commsEndpointId !== saved.commsEndpointId) {
+      saved = await tx.executorIMessage.update({ where: { executorId: executor.id }, data: { commsEndpointId } })
+    }
+  }
   await writeAuditEntryInTransaction(tx, {
-    action: input.enabled ? 'executor.imessage.enabled' : 'executor.imessage.disabled',
+    action: input.enabled === undefined ? 'executor.imessage.updated'
+      : input.enabled ? 'executor.imessage.enabled' : 'executor.imessage.disabled',
     actorId: userId, actorType: 'user', organizationId: executor.organizationId, outcome: 'success',
     requestId: actor.actionContext.requestId, resourceType: 'executor', resourceId: executor.id,
-    metadata: {},
+    metadata: { ...(input.mode ? { mode: input.mode } : {}), ...(input.address ? { addressChanged: true } : {}) },
   })
   return { status: await statusOf(tx, executor, saved), turnedOn }
 })

@@ -1337,6 +1337,8 @@ enum ProductIntegrationRunStatus {
 
 model User {
   crmRecordWatches CommsCrmRecordWatch[]
+  /// Owner-only Clients channels this person alone sees (iMessage on their Mac).
+  ownedCommsEndpoints CommsEndpoint[] @relation("CommsEndpointOwner")
   emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
@@ -7832,6 +7834,17 @@ model ExecutorIMessage {
   enabled         Boolean                     @default(false)
   /// When the owner last switched it on; the Mac delivers nothing older.
   enabledAt       DateTime?                   @map("enabled_at")
+  /// The owner's chosen address: the channel's identity and what sends must come from.
+  address         String?
+  /// `clients` (an owner-only Clients channel) or `assistant` (the owner's PA home).
+  mode            String                      @default("clients")
+  /// The Mac's last reported addresses (`ExecutorIMessageAddress[]`), phone numbers first.
+  addresses       Json?
+  /// The address Messages last began a conversation from, as the Mac reported it.
+  newConversationsFrom String?                @map("new_conversations_from")
+  /// The owner-only Clients channel, made the first time Clients mode is on.
+  commsEndpointId String?                     @unique @map("comms_endpoint_id") @db.Uuid
+  commsEndpoint   CommsEndpoint?              @relation(fields: [commsEndpointId], references: [id], onDelete: SetNull)
   machineState    String?                     @map("machine_state")
   machineStateAt  DateTime?                   @map("machine_state_at")
   lastDeliveredAt DateTime?                   @map("last_delivered_at")
@@ -13401,6 +13414,8 @@ enum CommsEndpointProvider {
   // A chat bubble on the team's own website; its widget is
   // CommsWebsiteChatWidget (docs/plans/2026-10-16-website-chat/api.md).
   web
+  // iMessage on its owner's Mac (docs/standards/imessage.md): always owner-only.
+  imessage
 }
 
 enum CommsEndpointStatus {
@@ -13568,6 +13583,10 @@ model CommsEndpoint {
   metaPageConnectionId String?            @map("meta_page_connection_id") @db.Uuid
   /// The channel's agent activity room, created on the first agent grant.
   roomChannelId       String?             @unique @map("room_channel_id") @db.Uuid
+  /// Set on an owner-only channel (iMessage on a Mac): only this person sees it,
+  /// its conversations, counts and search hits; no agent grant, automatic reply,
+  /// outreach or CRM suggestion uses it (docs/standards/imessage.md).
+  ownerUserId         String?             @map("owner_user_id") @db.Uuid
   /// Advanced by the one conditional update that claims a health transition,
   /// so a `clients_attention` alert is written once per transition.
   healthRevision      Int                 @default(0) @map("health_revision")
@@ -13579,6 +13598,8 @@ model CommsEndpoint {
   mailboxConnection MailboxConnection? @relation(fields: [mailboxConnectionId], references: [id], onDelete: Restrict)
   metaPageConnection CommsMetaPageConnection? @relation(fields: [metaPageConnectionId], references: [id], onDelete: Restrict)
   roomChannel Channel?            @relation(fields: [roomChannelId], references: [id], onDelete: SetNull)
+  owner User?                     @relation("CommsEndpointOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  executorIMessage ExecutorIMessage?
   streams CommsStream[]
   grants CommsEndpointGrant[]
   comments CommsMetaComment[]
