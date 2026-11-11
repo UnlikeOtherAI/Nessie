@@ -1,4 +1,4 @@
-import type { PrismaClient, VoiceSession } from '@prisma/client'
+import type { VoiceSession } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TOOL_CATALOG_NAME, type LedgerIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
