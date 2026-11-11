@@ -1,0 +1,71 @@
+{
+  "intro": "Coinníonn an chuid is mó de na foirne a n-eolas i gceithre áit ag an am céanna: tiomáint roinnte, vicí nach nuashonraíonn duine ar bith, scarbhileoga a scaiptear trí ríomhphost, agus bosca isteach an duine a scríobh an leagan deireanach. Ní féidir le gníomhairí cabhrú le doiciméid nach féidir leo a aimsiú. In Nessie, tá na pleananna, na nótaí, na scarbhileoga agus na comhaid a oibríonn d’fhoireann uathu i n-áit amháin, agus oibríonn do ghníomhairí iontu in éineacht leat — leis an rochtain chéanna is atá ag gach duine eile.",
+  "figures": {
+    "tree": {
+      "alt": "Doiciméid Nessie le crann fillteán ar thaobh na láimhe clé agus doiciméad Plean seolta oscailte ar thaobh na láimhe deise.",
+      "caption": "Seoladh earraigh slabhra caifitéireachta: plean, oidis, luachanna soláthraithe, costais biachláir agus grianghraif i bhfillteán amháin."
+    },
+    "spreadsheet": {
+      "alt": "Scarbhileog i Nessie le scagaire curtha i bhfeidhm agus meabhrán do leagan a sábháladh sular scrios gníomhaire sraitheanna.",
+      "caption": "Scrios gníomhaire trí shraith. Shábháil Nessie leagan roimhe sin, agus deir sé sin."
+    },
+    "share": {
+      "alt": "Dialóg Roinnt do dhoiciméad, le duine amháin ar féidir leis é a chur in eagar.",
+      "caption": "Roinn ó do dhoiciméid féin, mar Is féidir leo breathnú nó cur in eagar, i ndá chliceáil."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Áit amháin do rud a scríobhann d’fhoireann síos",
+      "text": [
+        "Tá <strong>Mo Dhoiciméid</strong> ag gach duine. Tá fillteán dá chuid féin ag gach tionscadal, laistigh den tionscadal agus sna Doiciméid. Coinníonn spásanna an méid a roinneann grúpa, mar shampla beartais na cuideachta ar fad. Uaslódáil rud ar bith — PDFanna, comhaid Oifige, grianghraif, cartlanna — nó scríobh i Nessie: doiciméid, scarbhileoga a gcuireann roinnt daoine in eagar ag an am céanna, agus wireframes inchliceáilte. Brabhsáil an méid go léir i gcolúin, i gcrann nó i liosta, ar do ríomhaire nó ar do ghuthán."
+      ]
+    },
+    "agents": {
+      "title": "Léann agus scríobhann gníomhairí san áit a n-oibríonn tú",
+      "items": [
+        "<strong>Iarr, agus aimsíonn sé an doiciméad.</strong> Cuardaíonn gníomhaire na doiciméid a bhfuil cead aige iad a léamh agus freagraíonn sé astu.",
+        "<strong>Féach air ag scríobh.</strong> Nuair a scríobhann gníomhaire tuarascáil, feiceann tú an téacs ag teacht de réir mar a scríobhann sé. Cuir stad air am ar bith agus ní shábháiltear rud ar bith.",
+        "<strong>Cúntóir in aice le gach doiciméad.</strong> Brúigh <strong>Cúntóir</strong> ar aon doiciméad oscailte agus iarr athrú; cuireann an gníomhaire an leathanach a bhfuil tú ag féachaint air in eagar.",
+        "<strong>Scarbhileoga beo.</strong> Líonann gníomhaire scarbhileog nó glanann sé suas í agus tú ag faire ar na cealla ag athrú, agus feiceann gach duine cé atá inti."
+      ]
+    },
+    "control": {
+      "title": "Socraíonn tusa cé a fheiceann cad",
+      "text": [
+        "Cinneann áit a bhfuil doiciméad cé a fheiceann é: is leatsa do dhoiciméid féin, is le tionscadal doiciméid an tionscadail, agus tá spás oscailte do na daoine a chuireann tú leis. Leanann gníomhairí na rialacha céanna go díreach — ní féidir le gníomhaire nach ceadaítear isteach i spás é a léamh, cibé duine a iarrann. Insíonn Faigh faisnéis i bhfocail shoiléire cé a fheiceann aon doiciméad."
+      ],
+      "items": [
+        "<strong>Fanann dréachtaí gníomhaire leatsa.</strong> Marcáiltear an méid a dhréachtaíonn gníomhaire le haghaidh athbhreithnithe. Feiceann tú na hathruithe, iarrann tú cinn eile i dtuairim, nó foilsíonn tú.",
+        "<strong>Is leagan gach athrú.</strong> Fill ar aon leagan níos luaithe, is duine nó gníomhaire a rinne é. Sábhálann scarbhileoga leagan leo féin sula ndéantar rud ar bith millteach.",
+        "<strong>Iarrann scriosadh faoi dhó</strong> nuair a bheadh fillteán lán oibre á bhaint ar fud an ghrúpa."
+      ]
+    },
+    "watch": {
+      "title": "Gníomhairí a dhéanann faire",
+      "text": [
+        "Abair le gníomhaire athbhreithniú a dhéanamh ar fhillteán tionscadail aon uair a shábhálann duine rud ann. Fanann sé go stopann na heagarthóireachtaí, léann sé go díreach an méid a athraíodh, agus tuairiscíonn sé sa chainéal a roghnaíonn tú — conradh a sheiceáil i gcoinne do rialacha, achoimre a choinneáil cothrom le dáta, nó an fhoireann a chur ar an eolas gur athraíodh an liosta praghsanna."
+      ]
+    },
+    "anywhere": {
+      "title": "Ar do ghuthán, ar do ríomhaire, i ChatGPT",
+      "text": [
+        "Uaslódáil grianghraif go díreach ó do ghuthán isteach i bhfillteán agus seol doiciméad tríd painéal roinnte an ghutháin. Leis an aip Nessie Computer, coinníonn fillteán ar do ríomhaire féin cóip de dhoiciméid d’fhoirne a fhanann ar aon dul leis sa dá threo. Agus is féidir le ChatGPT, Claude agus aipeanna AI eile a nascann tú na doiciméid chéanna a léamh agus a chur in eagar mar a dhéanann tú."
+      ]
+    },
+    "try": {
+      "title": "Bain triail as i gcúig nóiméad",
+      "steps": [
+        "Oscail <strong>Docs</strong> agus roghnaigh <strong>Nua</strong> → <strong>Fillteán</strong>. Tabhair ainm dó tar éis rud atá tú ag obair air.",
+        "Tarraing cúpla comhad isteach ann: liosta praghsanna, conradh, nótaí na míosa seo caite.",
+        "I gcomhrá, iarr ar do Chúntóir Pearsanta iad a léamh agus achoimre aon leathanaigh a scríobh isteach sa fhillteán céanna. Féach air ag scríobh.",
+        "Oscail an achoimre, brúigh <strong>Cuir in eagar</strong> agus athraigh líne amháin. Ansin oscail <strong>Stair na leaganacha</strong> chun an dá leagan a fheiceáil.",
+        "Cliceáil go deas ar an achoimre, roghnaigh <strong>Roinnt…</strong> agus roinn le comhghleacaí é."
+      ],
+      "after": [
+        "Míneofar gach céim sna treoracha: <documents>Doiciméid</documents>, <spreadsheets>Scarbhileoga</spreadsheets> agus <folderSync>Sioncrónaigh doiciméid le do ríomhaire</folderSync>."
+      ]
+    }
+  },
+  "cta": "Labhair linn faoi do dhoiciméid"
+}
