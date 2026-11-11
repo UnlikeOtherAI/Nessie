@@ -4,9 +4,9 @@
     "where": {
       "title": "Unde o găsiți",
       "items": [
-        "Pe computerul dvs.: aplicația <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
-        "În Nessie: <strong>Admin</strong> → <strong>Computers</strong> → computerul dvs. → <strong>Sync</strong>.",
-        "În Documents, o notă din partea de jos a ecranului spune <strong>Synced to</strong> computerul dvs. sau că sincronizarea are nevoie de dumneavoastră. Apăsați-o ca să deschideți pagina Sync."
+        "Pe computerul dvs.: aplicația <strong>Nessie Computer</strong> → <strong>Documente</strong>.",
+        "În Nessie: <strong>Admin</strong> → <strong>Computere</strong> → computerul dvs. → <strong>Sincronizare</strong>.",
+        "În Documente, o notă din partea de jos a ecranului spune <strong>Sincronizat cu</strong> computerul dvs. sau că sincronizarea are nevoie de dumneavoastră. Apăsați-o ca să deschideți pagina Sincronizare."
       ]
     },
     "before": {
@@ -19,11 +19,11 @@
     "turnOn": {
       "title": "Porniți-o",
       "steps": [
-        "În Nessie Computer, deschideți <strong>Documents</strong>.",
-        "Apăsați <strong>Choose folder…</strong> și alegeți unde trebuie să ajungă documentele. Nessie propune un dosar Nessie în dosarul dvs. Documents.",
-        "Activați <strong>Keep a copy of</strong> documentele echipei dvs. <strong>on this computer</strong>. Dacă dosarul are deja fișiere, aplicația întreabă dacă să le adauge în Nessie.",
-        "Apăsați <strong>Allow in Nessie</strong>. Nessie deschide pagina <strong>Sync</strong> a computerului dvs., care spune <strong>Waiting for you</strong>.",
-        "Citiți ce înseamnă permisiunea, apoi apăsați <strong>Allow sync on this computer</strong>. Prima copie începe; pagina arată <strong>Starting</strong>, apoi <strong>Syncing</strong>, apoi <strong>Up to date</strong>."
+        "În Nessie Computer, deschideți <strong>Documente</strong>.",
+        "Apăsați <strong>Alegeți dosarul…</strong> și alegeți unde trebuie să ajungă documentele. Nessie propune un dosar Nessie în dosarul dvs. Documente.",
+        "Activați <strong>Păstrează o copie a</strong> documentele echipei dvs. <strong>pe acest computer</strong>. Dacă dosarul are deja fișiere, aplicația întreabă dacă să le adauge în Nessie.",
+        "Apăsați <strong>Permite în Nessie</strong>. Nessie deschide pagina <strong>Sincronizare</strong> a computerului dvs., care spune <strong>Așteaptă după dvs.</strong>.",
+        "Citiți ce înseamnă permisiunea, apoi apăsați <strong>Permite sincronizarea pe acest computer</strong>. Prima copie începe; pagina arată <strong>Se pornește</strong>, apoi <strong>Se sincronizează</strong>, apoi <strong>La zi</strong>."
       ],
       "after": [
         "Permisiunea îi lasă sincronizării să acționeze în numele dumneavoastră: copiază fiecare document pe care îl puteți citi în această echipă, inclusiv cele sensibile și restricționate, și scrie înapoi modificările dumneavoastră cu accesul dumneavoastră. Copiile de pe computer nu sunt criptate, așa că oricine poate folosi acel cont de computer le poate citi."
@@ -32,7 +32,7 @@
     "what": {
       "title": "Ce se află în dosar",
       "items": [
-        "<strong>Dosarele</strong> apar ca foldere, câte unul pentru fiecare spațiu și proiect pe care le puteți citi, iar documentele dumneavoastră se află sub My Documents.",
+        "<strong>Dosarele</strong> apar ca foldere, câte unul pentru fiecare spațiu și proiect pe care le puteți citi, iar documentele dumneavoastră se află sub Documentele mele.",
         "<strong>Fișierele încărcate</strong> își păstrează formatul original și se sincronizează în ambele sensuri, atunci când le puteți edita.",
         "<strong>Documentele</strong> devin fișiere Markdown (.md) și se sincronizează în ambele sensuri. Un document cu o formatare pe care un fișier Markdown nu o poate păstra este doar pentru citire pe computer.",
         "<strong>Foile de calcul</strong> devin fișiere .xlsx cu ultima versiune salvată și sunt doar pentru citire pe computer. Editați-le în Nessie."
@@ -44,34 +44,34 @@
     "decide": {
       "title": "Când sincronizarea are nevoie de dumneavoastră",
       "text": [
-        "Sincronizarea rezolvă singură majoritatea lucrurilor. Când nu poate, pagina Sync spune <strong>Needs you</strong>, iar nota din Documents spune că sincronizarea are nevoie de dumneavoastră."
+        "Sincronizarea rezolvă singură majoritatea lucrurilor. Când nu poate, pagina Sincronizare spune <strong>Necesită atenția dvs.</strong>, iar nota din Documente spune că sincronizarea are nevoie de dumneavoastră."
       ],
       "items": [
-        "<strong>Needs your decision</strong> — un fișier a fost modificat în ambele locuri deodată. Ambele versiuni se păstrează. Apăsați <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> sau <strong>Open document</strong> ca să priviți întâi.",
-        "<strong>Deletions waiting for you</strong> — multe fișiere au fost șterse deodată pe computer. Nessie le păstrează până alegeți <strong>Put the files back</strong> sau <strong>Delete in Nessie too</strong>.",
-        "<strong>Notes from sync</strong> — ce a rezolvat sincronizarea singură, precum o modificare a unui fișier doar pentru citire, păstrată alături. Apăsați <strong>Dismiss</strong> după ce ați citit una."
+        "<strong>Necesită decizia dvs.</strong> — un fișier a fost modificat în ambele locuri deodată. Ambele versiuni se păstrează. Apăsați <strong>Păstrează-le pe ale mele</strong>, <strong>Păstrează-le pe ale Nessie</strong> sau <strong>Deschideți documentul</strong> ca să priviți întâi.",
+        "<strong>Ștergeri care așteaptă confirmarea dvs.</strong> — multe fișiere au fost șterse deodată pe computer. Nessie le păstrează până alegeți <strong>Readuce fișierele</strong> sau <strong>Șterge și în Nessie</strong>.",
+        "<strong>Notă din sincronizare</strong> — ce a rezolvat sincronizarea singură, precum o modificare a unui fișier doar pentru citire, păstrată alături. Apăsați <strong>Închide</strong> după ce ați citit una."
       ],
       "after": [
-        "Nessie Computer are propria listă <strong>Files to check</strong> pentru aceleași decizii și păstrează fișierele pe care le-a eliminat sincronizarea sub <strong>Deleted files</strong>, timp de 30 de zile."
+        "Nessie Computer are propria listă <strong>Fișiere de verificat</strong> pentru aceleași decizii și păstrează fișierele pe care le-a eliminat sincronizarea sub <strong>Fișiere șterse</strong>, timp de 30 de zile."
       ]
     },
     "stop": {
       "title": "Puneți pe pauză sau opriți-o",
       "items": [
-        "<strong>Pause</strong> oprește orice se mișcă între Nessie și computer până apăsați <strong>Resume</strong>.",
-        "<strong>Turn off</strong> oprește sincronizarea. Fișierele deja existente pe computer rămân acolo; nu se șterge nimic."
+        "<strong>Pune pe pauză</strong> oprește orice se mișcă între Nessie și computer până apăsați <strong>Reia</strong>.",
+        "<strong>Dezactivează</strong> oprește sincronizarea. Fișierele deja existente pe computer rămân acolo; nu se șterge nimic."
       ]
     },
     "words": {
       "title": "Ce înseamnă cuvintele",
       "items": [
-        "<strong>Up to date</strong> — dosarul se potrivește cu Nessie.",
-        "<strong>Syncing</strong> — fișierele se aduc la zi.",
-        "<strong>Needs you</strong> — ceva așteaptă decizia dumneavoastră.",
-        "<strong>Paused</strong> — l-ați pus pe pauză.",
-        "<strong>Stopped</strong> — sincronizarea nu mai poate acționa în numele dumneavoastră, de exemplu pentru că accesul dumneavoastră s-a schimbat. Apăsați <strong>Allow again</strong>.",
+        "<strong>La zi</strong> — dosarul se potrivește cu Nessie.",
+        "<strong>Se sincronizează</strong> — fișierele se aduc la zi.",
+        "<strong>Necesită atenția dvs.</strong> — ceva așteaptă decizia dumneavoastră.",
+        "<strong>Pus pe pauză</strong> — l-ați pus pe pauză.",
+        "<strong>Oprit</strong> — sincronizarea nu mai poate acționa în numele dumneavoastră, de exemplu pentru că accesul dumneavoastră s-a schimbat. Apăsați <strong>Permite din nou</strong>.",
         "<strong>Offline</strong> — computerul nu este conectat. Modificările așteaptă de ambele părți.",
-        "<strong>Folder missing</strong> sau <strong>Disk full</strong> — remediați pe computer și sincronizarea continuă."
+        "<strong>Dosar lipsă</strong> sau <strong>Discul este plin</strong> — remediați pe computer și sincronizarea continuă."
       ]
     },
     "good": {
@@ -80,7 +80,7 @@
         "Sincronizarea acoperă câte o echipă pe rând și tot ce puteți citi în ea. Nu puteți alege dosare individuale.",
         "Fișierele nu se pot muta între spații în dosarul sincronizat. Mutați-le în Nessie.",
         "Proprietarii și administratorii organizației pot vedea că un computer se sincronizează și îl pot opri, dar nu văd niciodată numele fișierelor.",
-        "Pentru tot restul despre documente, vedeți <documents>Documents</documents>."
+        "Pentru tot restul despre documente, vedeți <documents>Documente</documents>."
       ]
     }
   }
