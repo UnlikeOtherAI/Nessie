@@ -1,0 +1,92 @@
+{
+  "intro": "Quando un agente usa un browser — per prenotare, ordinare, pubblicare o cercare qualcosa su un sito web — puoi seguire ogni passaggio dalla conversazione, tenere il browser in una finestra a parte mentre fai altro e prendere il controllo in qualsiasi momento. L’agente attende mentre hai il controllo e riprende quando glielo restituisci.",
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Nella conversazione.</strong> Mentre l’agente usa il suo browser, un’immagine in diretta compare nell’angolo in basso a destra della conversazione, sopra la casella dei messaggi.",
+      "<strong>La colonna Browser.</strong> Premi <strong>Browser</strong> nella barra a destra di una conversazione con l’agente. Su un telefono, <strong>Browser</strong> è nell’intestazione della conversazione.",
+      "<strong>Il tuo browser.</strong> Apri la tua conversazione con te stesso e premi <strong>Browser</strong>. È qui che accedi agli account che usano i tuoi agenti.",
+      "<strong>Chi può usare un browser.</strong> Apri l’agente, poi <strong>Accesso</strong>, e trova l’interruttore <strong>Browser</strong> sotto <strong>Browser nel cloud</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "steps": [
+      "Collega un account di browser nel cloud. Il tuo va in <strong>Account collegati</strong> nelle tue impostazioni; un proprietario o amministratore dell’organizzazione collega quello dell’azienda o di un team in <strong>Connessioni aziendali</strong>. Nessie esegue i browser nel cloud su Browserbase.",
+      "Attiva <strong>Browser</strong> nella scheda <strong>Accesso</strong> dell’agente. Un agente senza questa opzione non apre mai un browser.",
+      "Accedi una volta agli account che l’agente deve usare, come descritto in <signIn>Accessi e password</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Osservalo lavorare",
+    "text": "L’immagine nell’angolo è il browser dell’agente, in diretta. Sotto, una riga indica chi ha il controllo — <strong>Ada ha il controllo</strong> mentre l’agente lavora — con accanto un pulsante <strong>Prendi il controllo</strong>. Premi l’immagine per aprire il browser nella colonna Browser, dove è più grande.",
+    "alt": "Una conversazione con l’agente Ada. Nell’angolo in basso a destra, una piccola immagine in diretta del suo browser su un sito di una compagnia aerea, con «Ada ha il controllo» e un pulsante Prendi il controllo sotto.",
+    "caption": "Ada prenota un volo; la conversazione mostra il suo browser nell’angolo."
+  },
+  "dot": {
+    "title": "Nasconderlo, ridurlo o staccarlo",
+    "text": "Passa il puntatore sul piccolo punto nell’angolo in alto a destra dell’immagine e si apre in tre pulsanti:",
+    "items": [
+      "<strong>Rosso — Nascondi anteprima.</strong> Nasconde l’immagine per questo browser. L’agente prosegue, e il browser successivo che apre ricompare. Premi <strong>Browser</strong> nella barra per vedere questo.",
+      "<strong>Giallo — Riduci anteprima.</strong> Riduce l’immagine a una piccola pillola nello stesso angolo. Premi la pillola per riportare l’immagine.",
+      "<strong>Verde — Apri in una finestra propria.</strong> Sposta il browser in una finestra che puoi collocare dove vuoi sullo schermo."
+    ],
+    "alt": "L’immagine del browser con il punto d’angolo aperto in un pulsante rosso, uno giallo e uno verde.",
+    "caption": "Il punto si apre in Nascondi anteprima, Riduci anteprima e Apri in una finestra propria."
+  },
+  "window": {
+    "title": "Tenerlo in una finestra propria",
+    "text": "La finestra resta sopra le altre finestre, così puoi continuare a guardare mentre lavori in un’altra app. In Nessie Desktop è una finestra dell’app; in Chrome ed Edge è la finestra picture-in-picture del browser. Safari e Firefox non possono crearne una, quindi lì usi la colonna Browser. Mentre la finestra è aperta, l’immagine nell’angolo si fa da parte; torna quando chiudi la finestra.",
+    "videoLabel": "Una persona guarda l’agente Ada prenotare un volo, sposta il suo browser in una finestra propria, la ingrandisce, prende il controllo per scegliere un posto e la restituisce.",
+    "videoCaption": "Le azioni dell’agente in questo video sono scritte in anticipo, su un sito di una compagnia aerea inventata.",
+    "sizesTitle": "Cosa compare a ogni dimensione",
+    "sizes": [
+      "<strong>Piccola:</strong> solo la pagina. Passaci sopra per vedere chi ha il controllo e il pulsante <strong>Prendi il controllo</strong>.",
+      "<strong>Più larga:</strong> <strong>Indietro</strong>, <strong>Avanti</strong>, <strong>Ricarica</strong>, l’indirizzo della pagina e chi ha il controllo.",
+      "<strong>Più grande:</strong> anche le schede dell’agente lungo la parte superiore. La barra assume il colore della pagina che mostra."
+    ],
+    "sizesAlt": "La stessa finestra del browser in tre dimensioni: solo la pagina; la pagina con indietro, avanti, ricarica e l’indirizzo; e la pagina con anche le schede in alto."
+  },
+  "take": {
+    "title": "Prendere il controllo e restituirlo",
+    "steps": [
+      "Premi <strong>Prendi il controllo</strong> — sull’immagine nell’angolo, nella colonna Browser o nella finestra. Dall’angolo, il browser si apre a schermo intero.",
+      "La riga ora dice <strong>Hai il controllo</strong>, e un contorno verde attorno alla finestra mostra che la pagina è tua. Clicca, scorri e scrivi come nel tuo browser; una finestra più grande ti dà anche l’indirizzo, le schede e Indietro, Avanti e Ricarica.",
+      "L’agente attende: qualsiasi cosa tenti nel browser viene rifiutata finché non lo restituisci. Continua a leggere la conversazione, quindi digli cosa hai cambiato.",
+      "Premi <strong>Restituisci a Ada</strong>. L’agente prosegue dalla pagina come l’hai lasciata."
+    ],
+    "alt": "La finestra del browser con «Hai il controllo» e un pulsante Restituisci a Ada, un contorno verde attorno alla finestra, e il posto 12A scelto sulla pagina della compagnia aerea.",
+    "someone": "Se la riga dice <strong>Qualcun altro ha il controllo</strong>, un’altra persona sta usando il browser. <strong>Prendi il controllo</strong> resta disattivato finché non lo restituisce."
+  },
+  "signIn": {
+    "title": "Accessi e password",
+    "items": [
+      "<strong>Accedi una volta.</strong> Apri la tua conversazione con te stesso, premi <strong>Browser</strong>, scegli <strong>Team</strong> e accedi all’account nel modo che usi di solito. Nessie ti chiede di confermare che l’accesso sia condiviso con l’intero team. Da quel momento, gli agenti con accesso al browser lavorano in quell’account.",
+      "<strong>Il personale resta personale.</strong> Scegli <strong>Personale</strong> per i tuoi account. Vengono usati solo nelle tue conversazioni private con i tuoi agenti.",
+      "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, l’agente te lo chiede con una scheda nella conversazione. Ciò che digiti va direttamente nel campo di quella pagina; l’agente non lo vede e non viene conservato nella conversazione."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "note": "Ada è il nome dell’agente.",
+    "items": [
+      { "term": "Ada ha il controllo", "meaning": "L’agente sta lavorando nel browser. Puoi osservare, oppure prendere il controllo." },
+      { "term": "Hai il controllo", "meaning": "Stai usando il browser. L’agente attende finché non lo restituisci." },
+      { "term": "Hai il controllo in un’altra finestra", "meaning": "Hai preso il controllo in un’altra finestra o scheda. <strong>Prendi il controllo qui</strong> lo sposta su questa." },
+      { "term": "Qualcun altro ha il controllo", "meaning": "Un’altra persona sta usando il browser. Puoi osservare finché non lo restituisce." },
+      { "term": "Nessuno ha il controllo", "meaning": "Il browser è aperto e nessuno lo sta usando." },
+      { "term": "Solo visualizzazione", "meaning": "Puoi osservare questo browser ma non usarlo; può farlo solo il suo proprietario privato." },
+      { "term": "Browser chiuso", "meaning": "L’agente ha finito con il browser. Una finestra propria si chiude da sola poco dopo." }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "L’immagine nell’angolo si aggiorna ogni un secondo e mezzo; la colonna Browser e una finestra propria si aggiornano più spesso.",
+      "L’immagine nell’angolo serve solo a guardare. Se chiudi la finestra in cui stavi lavorando, il tuo controllo termina da solo e l’agente può proseguire.",
+      "Su un telefono, o quando la conversazione è molto stretta, non c’è l’immagine nell’angolo; usa <strong>Browser</strong> nell’intestazione della conversazione.",
+      "Le schermate e i file che l’agente scarica vengono salvati in Documenti, dove il tuo team può vederli.",
+      "Nessie Browser, il browser integrato in Nessie sul tuo computer, si apre già come finestra propria. Non mostra ancora un’immagine nella conversazione."
+    ]
+  }
+}

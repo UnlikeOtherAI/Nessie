@@ -1,0 +1,69 @@
+{
+  "intro": "I clienti ti scrivono ovunque: la chat del tuo sito, Facebook, Instagram, la casella condivisa, un SMS. Qualcuno deve leggerli tutti, rispondere alle domande semplici, seguire quelle difficili e ricordare chi ha detto cosa. In Nessie è un’unica casella che il tuo team e i tuoi agenti condividono, con una scheda per ogni cliente dietro di essa.",
+  "video": {
+    "label": "L’Outbox di Clienti: una persona apre un messaggio preparato da un agente, legge perché l’agente ha scelto quel locale, lo invia, e rimanda il successivo all’agente con una nota.",
+    "caption": "Un agente ha preparato una presentazione per ogni locale della zona. Ciascuno attende nell’Outbox con le sue ragioni finché una persona non lo invia, lo pianifica o lo rimanda indietro."
+  },
+  "people": {
+    "title": "Persone e agenti nella stessa casella",
+    "text": "Ogni conversazione arriva in <strong>Clienti</strong>, qualunque sia il canale da cui proviene. Decidi tu cosa può fare l’agente su ciascun canale: aiutare quando richiesto, redigere ogni risposta perché una persona la approvi, oppure rispondere da solo. Chiunque può premere <strong>Prendi in carico</strong> su una conversazione, rispondere personalmente e poi restituirla. Quando l’agente non è sicuro, chiede aiuto nella conversazione invece di tirare a indovinare.",
+    "figure": {
+      "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",
+      "caption": "Dopo Prendi in carico rispondi tu; Riprendi risposte automatiche restituisce la conversazione all’agente."
+    },
+    "guide": "Come rispondere, assegnare e passare il lavoro: <guide>la guida alla casella Clienti</guide>."
+  },
+  "crm": {
+    "title": "Una scheda per ogni cliente",
+    "text": "Persone e aziende, con i loro campi, le loro email e i loro numeri, la fase del ciclo di vita e ogni conversazione collegata alla scheda. Chiunque ti scriva diventa un contatto da solo; aggiungi gli altri a mano, da un foglio di calcolo o dalle tue connessioni LinkedIn. Gli agenti leggono e aggiornano le stesse schede della persona per cui lavorano, così un contatto trovato dalla ricerca e una domanda ricevuta sul sito finiscono sulla stessa scheda.",
+    "guide": "Come importare, tenere gli elenchi e pulire i duplicati: <guide>Contatti e CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat del sito, Facebook, Instagram e SMS",
+    "text": "Metti una bolla di chat sul tuo sito in pochi minuti: scegli il suo colore e il messaggio di benvenuto, scegli le cartelle da cui l’agente può rispondere e incolla una riga di codice. Collega la tua pagina Facebook e il tuo account Instagram, e i loro messaggi privati arrivano nella stessa casella. Un numero di cellulare tuo porta nella casella anche i messaggi di testo. WhatsApp è in arrivo.",
+    "figure": {
+      "alt": "La pagina di progettazione della chat del sito, con i passaggi a sinistra e un’anteprima in tempo reale della bolla e del pannello della chat a destra.",
+      "caption": "Progetta la chat del sito e vedila come la vedranno i visitatori, poi copia una riga di codice."
+    },
+    "guide": "Passo dopo passo per ogni canale: <guide>Collegare i canali con i clienti</guide>."
+  },
+  "mailboxes": {
+    "title": "Caselle condivise",
+    "text": "Collega gli indirizzi che la tua attività già usa — <code>vendite@</code>, <code>assistenza@</code>, <code>prenotazioni@</code> — e l’intero team risponde da Clienti. Per l’email l’agente prepara la risposta e una persona preme Invia, così nulla esce dall’indirizzo della tua azienda senza che qualcuno l’abbia letto."
+  },
+  "support": {
+    "title": "Assistenza clienti dai tuoi documenti",
+    "text": "Metti ciò che sai nei Documenti: gli orari di apertura, la politica dei resi, i prezzi, le risposte alle venti domande che ricevi ogni giorno. L’agente della chat del sito risponde dalle cartelle che hai scelto, e solo da quelle. Ciò a cui non sa rispondere passa al tuo team."
+  },
+  "translation": {
+    "title": "Ogni lingua",
+    "text": "Un cliente scrive in giapponese; tu lo leggi in italiano con un solo clic su <strong>Traduci messaggio</strong>, e la tua risposta torna nella lingua del cliente. Un messaggio di outreach viene tradotto per ogni persona nella lingua che la sua scheda contatto indica, e vedi ogni traduzione prima dell’invio. Quali lingue parla ciascun collega è un’impostazione, non un’ipotesi."
+  },
+  "newsletter": {
+    "title": "Newsletter, outreach e Outbox",
+    "text": "Costruisci una newsletter a blocchi, provala nella tua casella e inviala a un elenco di contatti dalla tua casella, poi scopri chi l’ha aperta, cliccata o abbandonata. Per un messaggio breve a molte persone — il negozio è chiuso il lunedì — un lotto di outreach parte via SMS o email e fa arrivare ogni risposta nella casella. E quando chiedi a un agente di scrivere a ogni caffè che ha trovato, ogni messaggio attende nell’Outbox con le ragioni dell’agente finché non premi Invia.",
+    "figure": {
+      "alt": "La finestra Verifica e invia di un lotto di outreach, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",
+      "caption": "Prima che parta un lotto di outreach, vedi cosa dirà ciascuna lingua e chi viene escluso."
+    },
+    "guide": "Leggi <newsletters>Newsletter e moduli</newsletters> e <outreach>Outreach e Outbox</outreach>."
+  },
+  "social": {
+    "title": "Social media, tramite un browser",
+    "text": "Gli agenti hanno dei <browsers>browser</browsers> — nel cloud, oppure su un computer tuo. Accedi una volta all’account Facebook, Instagram o TikTok dell’azienda nel browser del team, dai all’agente di marketing l’accesso al browser, e lui lavora lì come lo faresti tu: pubblica i post che hai approvato, risponde ai commenti con la tua voce e ti riferisce."
+  },
+  "start": {
+    "title": "Iniziare in un pomeriggio",
+    "steps": [
+      "Apri <strong>Clienti</strong> e premi <strong>Prova Clienti gratis per un mese</strong>.",
+      "In <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong>, aggiungi una <channels>chat del sito o la tua pagina Facebook</channels>.",
+      "Metti un agente sul canale e scegli <strong>Bozze da approvare</strong>, così vedi ogni risposta prima che parta.",
+      "<crm>Importa i tuoi contatti</crm> da un foglio di calcolo, e metti i clienti abituali in un elenco.",
+      "Invia a quell’elenco il primo <outreach>messaggio di outreach</outreach> oppure la <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Scopri come va a finire per un <restaurant>ristorante</restaurant>, un <shop>negozio</shop>, un <hotel>hotel</hotel> o una <escapeRoom>stanza dell’evasione</escapeRoom>, oppure leggi come lavora il <sales>reparto vendite</sales> sugli stessi canali.",
+    "cta": "Richiedi un invito"
+  }
+}
