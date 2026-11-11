@@ -205,10 +205,10 @@ fee. Activation in local, self-hosted and hosted deployments requires verified
 native launch and credential custody, complete disclosure/accounting consumers
 and reachable UI. New named connections use the personal Codex/OpenClaw OAuth
 flow clarified on 10 November: the computer owns a fresh grant and all OpenAI
-requests; the Nessie server schedules work and receives replies. While credentials
-are protected, unisolated terminal, coding and custom program execution is
-unavailable, including owner-private work; the connection flow must explain this
-before sign-in. Server-side Codex authentication is retired without changing the
+requests; the Nessie server schedules work and receives replies. A signed-in
+plan and the terminals, coding tools and custom programs agents start share the
+computer: through Nessie Computer 1.0.40 a plan kept them off it, and that fence
+was removed (Ondrej, 11 November 2026; the executor's `SECURITY.md`). Server-side Codex authentication is retired without changing the
 other personal provider connections.
 
 The installed Linux mock journey passed on 2026-10-14, including a private

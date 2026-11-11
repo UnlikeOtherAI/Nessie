@@ -30,6 +30,9 @@ export const RATE_LIMIT_BUCKETS = {
   mcpSecretWriteIp: 'mcp.secret_write.ip',
   mcpSecretWriteAccount: 'mcp.secret_write.account',
   executorDaemonIp: 'executor.daemon.ip',
+  // A model host's connection challenge: one per connection, for every model
+  // source on every computer behind one address.
+  localInferenceChallengeIp: 'local_inference.challenge.ip',
   stepUpIp: 'auth.step_up.ip',
   stepUpAccount: 'auth.step_up.account',
   // Personal model subscriptions. `start` mints a device code at a shared
@@ -228,10 +231,15 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // one of the seven daemon routes that did, so the pairing surface was split
   // between this table and a hand-written call (2026-09-05 review, FO3-3).
   ['/api/executor-daemon/challenge', 'executorDaemonIp'],
-  // Like the executor pairing challenge, this is deliberately much tighter
-  // than its signed follow-up requests: it is public before the host key has
-  // been proved and must not become a host-id probing or storage-flood path.
-  ['/api/local-inference/daemon/challenge', 'executorDaemonIp'],
+  // Public before the host key is proved, so still far tighter than its
+  // signed follow-up requests: it must not become a host-id probing or
+  // storage-flood path. It has a rule of its own because it is spent on every
+  // connection, not once per pairing: a computer has a host per model source
+  // (its own models, each ChatGPT plan, Claude Code, Codex) per team, and every
+  // computer on a network shares one address. On the pairing rule's 60 per ten
+  // minutes a deploy that dropped every socket, or one host that kept failing,
+  // spent the allowance and left every computer there reconnecting.
+  ['/api/local-inference/daemon/challenge', 'localInferenceChallengeIp'],
   // An image upload is parsed before its signature can be checked, and its
   // body may be 5.6 MB, so it gets a bucket sized to real traffic rather than
   // the daemon-session flood ceiling. Its per-executor attempt rate is the

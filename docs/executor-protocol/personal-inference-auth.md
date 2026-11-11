@@ -353,16 +353,17 @@ composition and signed end-to-end checkpoint verification remain required.
 Custom MCP discovery and calls validate the signed private authority's run ID
 without requiring the separate coding bridge's `owner` payload. When that
 bridge owner exists its agent/person pins must still match. The session manager
-uses the authority for host admission and strips it before sending a custom
-program its MCP request. Only the compiled trusted coding bridge receives it
+strips the authority before sending a custom program its MCP request; it no
+longer admits the program against the guard (below). Only the compiled trusted coding bridge receives it
 for its subsequent host dispatch checks. Actual paired-origin validation remains
 mandatory before either operation reaches this dispatcher.
 
 
-Guard version 2 refuses all unisolated terminal/coding/custom stdio execution
-while any personal profile is protected, even with valid private-owner authority.
-Existing leases prevent activation; they are never silently stopped to sign in.
-The fence and activating credential-process generation are published before the
+Guard version 2 refused all unisolated terminal/coding/custom stdio execution
+while any personal profile was protected, through Nessie Computer 1.0.40. Later
+versions refuse none and record none in the guard, and a running program does
+not prevent activation (Ondrej, 11 November 2026; the executor's `SECURITY.md`).
+The protection and activating credential-process generation are published before the
 credential callback. Restarts register before token reads. Last-profile removal
 requires token deletion and positive clearance of every credential-runtime
 process; unknown/live processes keep the fence. The separate final controller
@@ -537,11 +538,9 @@ URL/state/ID hints through the public console contract.
 The local CLI public command is `personal-chatgpt --operation-stdin --state-dir
 <absolute paired state directory>`. Its bounded stdin accepts the shared
 `PersonalChatgptConsoleOperationSchema`; stdout consists only of shared public
-status JSON lines. A start without `acknowledgeHostRestriction: true` returns
-`host_restriction_acknowledgement_required` before key generation or OAuth.
-The owning computer must explain that terminal, coding and custom stdio MCP
-execution will be unavailable across its pairings while any personal credentials
-or unresolved protected outcomes remain. The first Linux implementation is
+status JSON lines. A start needs no `acknowledgeHostRestriction`: the field
+stays optional in the schema because apps through 1.0.40 send it, and nothing
+is restricted for it to acknowledge. The first Linux implementation is
 deliberately foreground: after the credential child acknowledges native custody,
 the public controller prints status and waits for the entire managed child tree.
 Status, cancel and disconnect may be invoked from a second terminal. It never
