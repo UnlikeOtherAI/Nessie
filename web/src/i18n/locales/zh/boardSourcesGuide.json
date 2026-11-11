@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "已连接的来源有什么用",
+    "text": [
+      "如果你的工作已经在 GitHub、Jira、Linear 或 Trello 中，你无需迁移它。将其连接到看板，它的议题就会以工单的形式出现在看板上，与 Nessie 自己的工单并列，因此人和智能体都在同一块看板上工作。你可以决定看板只读取这些工单，还是也可以更改它们。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它们",
+    "items": [
+      "在看板上：<strong>配置</strong> → <strong>看板设置…</strong> → <strong>已连接的来源</strong>。",
+      "在已有来源的看板上，<strong>配置</strong>还会列出每个来源及其<strong>同步</strong>按钮，并显示上次更新的时间。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你需要是项目成员，或是组织所有者或管理员。",
+      "你需要在提供方处拥有一个能够看到这些工作的账户。同步以你的身份运行，因此看板显示的是你的账户能看到的内容。",
+      "对于 GitHub，请打开账户菜单 → <strong>你的设置</strong> → <strong>已连接的账户</strong> → <strong>项目工具</strong>，然后连接你的账户。它需要访问该仓库的权限，以及管理其 Webhook 的权限，才能实现实时更新。你也可以改用经典的个人访问令牌，并勾选 <code>repo</code>、<code>read:project</code> 和 <code>read:org</code>。若要实时更新，请添加 <code>admin:repo_hook</code>；若不添加，Nessie 每隔几分钟检查一次变更。"
+    ]
+  },
+  "connect": {
+    "title": "连接来源",
+    "steps": [
+      "打开<strong>看板设置…</strong> → <strong>已连接的来源</strong>，然后选择<strong>连接来源</strong>。",
+      "在<strong>账户</strong>下，选择一个你已连接的账户，或连接新账户：<strong>登录</strong>提供方，粘贴密钥；若是 GitHub，则粘贴你的<strong>个人访问令牌</strong>。",
+      "在<strong>导入内容</strong>下，选择仓库、项目、看板或团队。",
+      "选择<strong>添加来源</strong>。首次同步随即开始，工作内容会显示在看板上。"
+    ],
+    "after": [
+      "一块看板可以拥有多个来源，它自己的 Nessie 工单会与这些来源的工单并存于该看板上。"
+    ]
+  },
+  "mapping": {
+    "title": "匹配状态、字段与人员",
+    "text": [
+      "首次同步之后，该来源的设置会显示 Nessie 发现的内容，由你决定每个部分应放在哪里："
+    ],
+    "items": [
+      "<strong>状态</strong>：提供方的每个状态属于哪个列阶段。为每一列选择一个<strong>默认</strong>值，这样在 Nessie 中移动卡片时，就知道该使用哪个状态。",
+      "<strong>字段</strong>：提供方的每个字段是否导入，例如作为标签导入，或设为<strong>不导入</strong>。",
+      "<strong>人员</strong>：在上游的每个人对应 Nessie 中的哪一位。提供方共享电子邮件地址的人员会<strong>按电子邮件匹配</strong>；其余人员请自行选择。仍为<strong>未关联</strong>的人员，会在卡片上保留提供方中的名字。",
+      "<strong>写入模式</strong>：<strong>只读</strong>会让提供方保持主导，因此会改变工单阶段的移动将被拒绝。<strong>读写</strong>则允许在看板上的移动同步到提供方，以连接该来源的账户身份执行。"
+    ]
+  },
+  "sync": {
+    "title": "保持最新",
+    "text": [
+      "每个来源都会说明它如何保持最新：<strong>实时更新</strong>、每隔几分钟<strong>检查一次</strong>，或<strong>仅手动同步</strong>。<strong>立即同步</strong>会马上获取变更。如果出现问题，来源会说明原因，并在旁边提供修复选项：<strong>重新连接</strong>、<strong>以我的身份连接</strong>、<strong>编辑下方的映射</strong>或<strong>立即重试</strong>。<strong>暂停</strong>和<strong>继续</strong>用于停止和重新开始同步。"
+    ]
+  },
+  "watchers": {
+    "title": "在关联的工作发生变化时通知相关人员",
+    "text": [
+      "<strong>看板设置…</strong> → <strong>关注者</strong>中列出的人员，会在已导入的关联工单于提供方中被移动或重新指派时收到提醒。在 Nessie 中做出的更改，以及 Nessie 自己的工单，不会向他们发出提醒。"
+    ]
+  },
+  "linear": {
+    "title": "跨多块看板的 Linear 团队",
+    "text": [
+      "Linear 连接可以导入整个团队或选定的 Linear 项目，并将每个项目分配到各自的看板上，既可以在本项目中，也可以在其他项目中。只有连接 Linear 账户的人才能进行此设置。在这些看板上，由 Linear 管理列：列的名称、顺序和新状态都跟随 Linear，移动时使用精确的 Linear 状态。"
+    ]
+  },
+  "remove": {
+    "title": "移除来源",
+    "text": [
+      "在该来源上选择<strong>移除</strong>。它的工单会作为普通工单保留在看板上，并停止更新。提供方中的任何内容都不会被删除。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "items": [
+      "<strong>就绪</strong>：同步正常进行。",
+      "<strong>已暂停</strong>：同步已停止，直到有人将其继续。",
+      "<strong>提供方已停止接受此连接</strong>：请使用<strong>重新连接</strong>重新登录。",
+      "<strong>其账户所有者已不再是活跃成员</strong>：由其他人使用<strong>以我的身份连接</strong>重新连接。",
+      "<strong>其映射中有内容需要决定</strong>：新的状态或字段需要指定位置。",
+      "<strong>同步持续失败</strong>：请尝试<strong>立即重试</strong>；如果仍然失败，请在提供方中检查该账户的访问权限。"
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "关联的工单会显示提供方的编号，以及一个返回该议题的链接。",
+      "在只读模式下，提供方掌控工单的状态、负责人和标题。在 Nessie 中撰写的评论保留在 Nessie 中。",
+      "优先级和自定义字段不会写回提供方。",
+      "GitHub Projects 看板为只读。",
+      "移除看板时，系统会提供将其来源连同工单一并移至另一块看板的选项；请参阅<boards>看板与工单</boards>。"
+    ]
+  },
+  "triage": {
+    "title": "分诊新的 GitHub 议题",
+    "text": [
+      "请你的 CTO 或智能体设计师对已连接的 GitHub 仓库中的新议题进行分诊。说明使用哪块看板、如何选择标签和优先级，以及何时可以关闭重复的议题。例如：“对于新的 Kelpie 议题，为缺陷和功能请求添加标签，设置优先级，并关联和关闭确属重复的议题。对不确定是否重复的议题保持开启。仅做分诊，不要实施任何内容。”智能体会为你解析项目、仓库及其自身身份；你无需提供内部 ID。"
+    ],
+    "steps": [
+      "在<strong>看板设置…</strong> → <strong>已连接的来源</strong>中，以<strong>读写</strong>模式连接该仓库。当已连接的 GitHub 账户允许设置 Webhook 时，Nessie 会注册实时更新。",
+      "规则必须由组织所有者或管理员提出。在直接对话中，当 CTO 的所有者开启了其<strong>项目操作员</strong>权限时，CTO 即可配置自己的触发器。或者请智能体设计师为 CTO 进行配置。CTO 必须已属于该项目的某个公开频道，并拥有所需的工单工具。",
+      "智能体会回复一个指向已保存触发器的链接。打开它即可检查仓库、指令和目标位置。同一规则位于<strong>管理后台</strong> → <strong>自动化</strong>下，事件为<strong>新的 GitHub 议题</strong>。你可以在那里暂停或编辑它，也可以请智能体代为处理。"
+    ],
+    "after": [
+      "你也可以自行配置该规则：<strong>管理后台</strong> → <strong>自动化</strong> → <strong>新建触发器</strong>。选择智能体、<strong>事件</strong>，然后选择<strong>新的 GitHub 议题</strong>。",
+      "只有在规则安装之后创建的议题才会符合条件。导入较早的议题、评论、编辑以及重复的 Webhook 投递，都不会再次启动分诊。每个到达的议题都会在所选频道中获得自己的对话。",
+      "智能体可以比对项目工单，并更改到达议题的标签、优先级、评论以及关闭状态。标签、评论和关闭操作会写回 GitHub。优先级则保留在 Nessie 中。分诊不会授予智能体访问电脑的权限，也不会启动实施工作。"
+    ]
+  }
+}
