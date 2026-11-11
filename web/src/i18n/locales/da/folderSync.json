@@ -1,0 +1,87 @@
+{
+  "intro": "Mappesynkronisering holder en kopi af dit teams dokumenter i en mappe på din egen computer. Ændrer du en fil dér, får Nessie ændringen; ændrer du den i Nessie, følger mappen med. Brug det til at arbejde i de apps, du plejer, eller til at have dine dokumenter ved hånden offline.",
+  "sections": {
+    "where": {
+      "title": "Sådan finder du det",
+      "items": [
+        "På din computer: appen <strong>Nessie Computer</strong> → <strong>Dokumenter</strong>.",
+        "I Nessie: <strong>Admin</strong> → <strong>Computere</strong> → din computer → <strong>Synkronisering</strong>.",
+        "I Dokumenter står en note nederst på skærmen, der siger <strong>Synkroniseret til</strong> din computer, eller at synkroniseringen kræver dig. Tryk på den for at åbne siden Synkronisering."
+      ]
+    },
+    "before": {
+      "title": "Før du begynder",
+      "items": [
+        "Installér Nessie Computer på computeren, og forbind den til din konto. Se <computers>Opsæt Nessie Computer</computers>.",
+        "Computeren skal være din alene. Synkronisering tilbydes ikke på en computer, der deles med et team."
+      ]
+    },
+    "turnOn": {
+      "title": "Slå den til",
+      "steps": [
+        "I Nessie Computer åbner du <strong>Dokumenter</strong>.",
+        "Tryk på <strong>Vælg mappe…</strong>, og vælg, hvor dokumenterne skal ligge. Nessie foreslår en Nessie-mappe i din mappe Dokumenter.",
+        "Slå <strong>Behold en kopi af</strong> dit teams dokumenter <strong>på denne computer</strong> til. Har mappen allerede filer i sig, spørger appen, om de skal tilføjes til Nessie.",
+        "Tryk på <strong>Tillad i Nessie</strong>. Nessie åbner computerens side <strong>Synkronisering</strong>, som siger <strong>Venter på dig</strong>.",
+        "Læs hvad tilladelse betyder, og tryk derefter på <strong>Tillad synkronisering på denne computer</strong>. Den første kopi starter; siden viser <strong>Starter</strong>, derefter <strong>Synkroniserer</strong>, derefter <strong>Opdateret</strong>."
+      ],
+      "after": [
+        "Tilladelse lader synkronisering handle som dig: den kopierer hvert dokument, du kan læse i dette team, også følsomme og fortrolige, og skriver dine ændringer tilbage med din adgang. Kopierne på computeren er ikke krypteret, så enhver, der kan bruge den computerkonto, kan læse dem."
+      ]
+    },
+    "what": {
+      "title": "Hvad der er i mappen",
+      "items": [
+        "<strong>Mapper</strong> vises som mapper, én for hvert område og projekt, du kan læse, med dine egne dokumenter under Mine dokumenter.",
+        "<strong>Uploadede filer</strong> beholder deres oprindelige format og synkroniseres begge veje, når du kan redigere dem.",
+        "<strong>Dokumenter</strong> bliver Markdown-filer (.md) og synkroniseres begge veje. Et dokument med formatering, en Markdown-fil ikke kan rumme, er skrivebeskyttet på computeren.",
+        "<strong>Regneark</strong> bliver .xlsx-filer med deres seneste gemte version og er skrivebeskyttede på computeren. Redigér dem i Nessie."
+      ],
+      "after": [
+        "Kopieres ikke: agenters egne dokumenter, dokumenter delt med dig enkeltvis, arkiverede dokumenter, links og genveje og filer over 5 GB. Et helt nyt regneark vises, når dets første version er gemt."
+      ]
+    },
+    "decide": {
+      "title": "Hvornår synkronisering kræver dig",
+      "text": [
+        "Synkronisering klarer det meste selv. Når den ikke kan, siger siden Synkronisering <strong>Kræver dig</strong>, og noten i Dokumenter siger, at synkronisering kræver dig."
+      ],
+      "items": [
+        "<strong>Kræver din beslutning</strong> — en fil ændret begge steder på samme tid. Begge versioner gemmes. Tryk på <strong>Behold min</strong>, <strong>Behold Nessies</strong> eller <strong>Åbn dokument</strong> for at kigge først.",
+        "<strong>Sletninger, der venter på dig</strong> — mange filer blev slettet på computeren på én gang. Nessie gemmer dem, indtil du vælger <strong>Læg filerne tilbage</strong> eller <strong>Slet også i Nessie</strong>.",
+        "<strong>Noter fra synkronisering</strong> — det, synkronisering klarede af sig selv, fx en redigering af en skrivebeskyttet fil, der er gemt ved siden af. Tryk på <strong>Afvis</strong>, når du har læst en."
+      ],
+      "after": [
+        "Nessie Computer har sin egen liste <strong>Filer at tjekke</strong> til de samme beslutninger og gemmer filer, som synkronisering har fjernet, under <strong>Slettede filer</strong> i 30 dage."
+      ]
+    },
+    "stop": {
+      "title": "Sæt på pause eller slå den fra",
+      "items": [
+        "<strong>Pause</strong> stopper alt, der bevæger sig mellem Nessie og computeren, indtil du trykker på <strong>Genoptag</strong>.",
+        "<strong>Slå fra</strong> stopper synkronisering. Filerne, der allerede er på computeren, bliver der; intet slettes."
+      ]
+    },
+    "words": {
+      "title": "Hvad ordene betyder",
+      "items": [
+        "<strong>Opdateret</strong> — mappen svarer til Nessie.",
+        "<strong>Synkroniserer</strong> — filerne opdateres.",
+        "<strong>Kræver dig</strong> — noget venter på din beslutning.",
+        "<strong>Pauset</strong> — du satte den på pause.",
+        "<strong>Stoppet</strong> — synkronisering kan ikke længere handle for dig, fx fordi din adgang er ændret. Tryk på <strong>Tillad igen</strong>.",
+        "<strong>Offline</strong> — computeren er ikke forbundet. Ændringer venter på begge sider.",
+        "<strong>Mappe mangler</strong> eller <strong>Disk fuld</strong> — ret det på computeren, og synkronisering fortsætter."
+      ]
+    },
+    "good": {
+      "title": "Godt at vide",
+      "items": [
+        "Synkronisering dækker ét team ad gangen og alt, du kan læse i det. Du kan ikke vælge enkelte mapper.",
+        "Filer kan ikke flyttes mellem områder i den synkroniserede mappe. Flyt dem i Nessie i stedet.",
+        "Organisationsejere og administratorer kan se, at en computer synkroniserer, og slå den fra, men ser aldrig filnavnene.",
+        "Alt andet om dokumenter findes under <documents>Dokumenter</documents>."
+      ]
+    }
+  }
+}
