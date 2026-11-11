@@ -1,0 +1,191 @@
+{
+  "docs": {
+    "sidebar": "Dokumentacija",
+    "sections": {
+      "guides": "Uporaba Nessie",
+      "setup": "Nastavitev in povezovanje"
+    },
+    "search": {
+      "label": "Iskanje v dokumentaciji",
+      "placeholder": "Iščite v dokumentaciji",
+      "noResults": "V dokumentaciji ni ničesar, kar bi ustrezalo »{{query}}«."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Prodajni oddelek",
+      "title": "Vaš prodajni oddelek, z agenti, ki opravijo garaško delo",
+      "summary": "Agenti pripravijo sezname potencialnih strank, prvi stik in vsako nadaljnje sporočilo. Vaši prodajniki se pogovarjajo s tistimi, ki so topli."
+    },
+    "crm": {
+      "navLabel": "CRM in komunikacijski kanali za stranke",
+      "title": "CRM in vsi komunikacijski kanali za stranke, deljeni z vašimi agenti",
+      "summary": "En CRM za ljudi in agente, s klepetom na spletnem mestu, besedilnimi sporočili, Facebookom, Instagramom, skupnimi poštnimi predali, e-novicami in družbenimi omrežji."
+    },
+    "employees": {
+      "navLabel": "Digitalni zaposleni",
+      "title": "Digitalni zaposleni, znotraj vaše lastne programske opreme",
+      "summary": "En odlomek kode postavi agenta Nessie v spletno aplikacijo ali skrbniško ploščo, ki jo vaša ekipa že uporablja."
+    },
+    "browsers": {
+      "navLabel": "Agenti z brskalnikom",
+      "title": "Agenti, ki uporabljajo brskalnik kot vsak drug",
+      "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, ki ga uporablja vaše podjetje, s povezavo ali brez nje."
+    },
+    "docs": {
+      "navLabel": "Pregled",
+      "title": "Dokumentacija Nessie",
+      "summary": "Kako delati z Nessie in njegovimi agenti ter kako ga nastaviti in povezati z orodji, ki jih že uporabljate."
+    },
+    "installation": {
+      "navLabel": "Gostovanje za podjetja",
+      "title": "Gostovanje Nessie za poslovne stranke",
+      "summary": "Namestite platformo Nessie na infrastrukturo svoje organizacije za uporabo v podjetju. Za povezavo osebnega ali ekipnega računalnika namestite Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, na katerem stoji vsak odjemalec Nessie, in kako se overiti pri njem."
+    },
+    "connect": {
+      "navLabel": "Povežite ChatGPT in Claude",
+      "title": "Povežite ChatGPT, Claude in druge aplikacije z UI",
+      "summary": "Dodajte Nessie v ChatGPT, Claude, Claude Code ali katerega koli odjemalca MCP in izberite, kaj sme početi kot vi."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP in povezana orodja",
+      "summary": "Povežite Nessie s strežniki MCP in združite zunanjega agenta, da lahko dela v Nessie kot vi."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Dajte agentu pravi računalnik, na katerem dela – na Linuxu, macOS ali Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Namestitev Nessie Computer",
+      "title": "Nastavitev Nessie Computer",
+      "summary": "Namestite, združite in upravljajte računalnik, ki deluje z agenti Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Brskalniki",
+      "title": "Delo ob brskalniku agenta",
+      "summary": "Spremljajte brskalnik agenta iz pogovora, ga hranite v lastnem oknu in prevzemite nadzor, kadarkoli ga potrebujete."
+    },
+    "docsClients": {
+      "navLabel": "Nabiralnik Clients",
+      "title": "Odgovarjajte strankam v nabiralniku Clients",
+      "summary": "Odgovarjajte, dodeljujte in razrešujte pogovore s strankami z vseh kanalov, z vašimi agenti ob sebi."
+    },
+    "docsCrm": {
+      "navLabel": "Stiki in CRM",
+      "title": "Stiki in CRM",
+      "summary": "Dodajajte in uvažajte stike, vodite sezname in delajte z zapisi oseb in podjetij, ki jim služite."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali za stranke",
+      "title": "Povežite kanale za stranke",
+      "summary": "Pripeljite klepet na spletnem mestu, Facebook, Instagram, skupno e-pošto in besedilna sporočila v Clients ter izberite, kdo odgovarja."
+    },
+    "docsNewsletters": {
+      "navLabel": "E-novice in obrazci",
+      "title": "E-novice, obrazci za prijavo in stični obrazci",
+      "summary": "Sestavite in pošljite e-novico seznamu stikov, preverite, kako je uspela, ter na svojem spletnem mestu zbirajte prijave in sporočila."
+    },
+    "docsOutreach": {
+      "navLabel": "Obveščanje in odhodni nabiralnik",
+      "title": "Obveščanje in odhodni nabiralnik",
+      "summary": "Pošljite eno sporočilo celotnemu seznamu prek SMS-a ali e-pošte in preverite sporočila, ki jih pripravijo agenti, preden odidejo."
+    },
+    "projectManagement": {
+      "navLabel": "Vodenje projektov",
+      "title": "Vodenje projektov z agenti na tabli",
+      "summary": "Table in naloge, na katerih ljudje in agenti delajo drug ob drugem, z vidnim vsakim delom in vsakim pravilom, zapisanim z običajnimi besedami."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Ustvarite projekt, izberite, kdo ga lahko vidi, in hranite njegovo delo, dokumente in pogovore na enem mestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Table in naloge",
+      "title": "Table in naloge",
+      "summary": "Organizirajte delo projekta v table, stolpce in naloge ter naloge predajte ljudem ali agentom."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani viri",
+      "title": "Povežite GitHub, Jiro, Linear ali Trello",
+      "summary": "Pripeljite delo iz GitHuba, Jire, Linearja ali Trella na projektno tablo in izberite, ali lahko Nessie to spreminja."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Nadzorne plošče",
+      "title": "Nadzorne plošče",
+      "summary": "Prikažite žive številke iz povezanih storitev in nalog projekta, zgrajene tako, da opišete, kaj želite videti."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti, ki delajo kot sodelavci in so odgovorni vam",
+      "summary": "Opišite agenta v pogovoru, mu dajte samo dostop, ki ga potrebuje, in ostanite v nadzoru, medtem ko dela."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Ustvarite agenta, povejte mu, kaj naj počne, in izberite, kaj sme uporabljati in kdo lahko dela z njim."
+    },
+    "agentConversations": {
+      "navLabel": "Delo z agentom",
+      "title": "Delo z agentom",
+      "summary": "Pogovarjajte se z agenti v pogovorih in kanalih, usmerjajte ali ustavite njihovo delo in odgovarjajte na njihova vprašanja."
+    },
+    "agentAutomations": {
+      "navLabel": "Sprožilci in avtomatizacije",
+      "title": "Sprožilci in avtomatizacije",
+      "summary": "Postavite agenta na urnik ali ga prebudite, ko prispe e-pošta, se naloga premakne ali se dokument shrani."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizirajte, pišite, delite in pregledujte dokumente in datoteke, ob katerih ljudje in agenti delajo skupaj."
+    },
+    "spreadsheets": {
+      "navLabel": "Preglednice",
+      "title": "Preglednice",
+      "summary": "Ustvarjajte, uvažajte, urejajte in izvažajte preglednice, v katerih ljudje in agenti delajo hkrati."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizirajte dokumente z računalnikom",
+      "title": "Sinhronizirajte dokumente z računalnikom",
+      "summary": "Hranite kopijo dokumentov svoje ekipe v mapi na svojem računalniku, usklajeno v obe smeri."
+    },
+    "sharedDocuments": {
+      "navLabel": "Deljeni dokumenti",
+      "title": "Deljeni dokumenti, v katerih lahko delajo vaši agenti",
+      "summary": "Eno mesto za dokumente, preglednice in datoteke vaše ekipe, kjer agenti berejo in pišejo ob vas po enakih pravilih dostopa."
+    },
+    "development": {
+      "navLabel": "Razvoj programske opreme",
+      "title": "Razvoj programske opreme z agentom CTO in vašimi računalniki",
+      "summary": "Agent napiše naloge in jih zgradi na vaših računalnikih s Claude Codeom ali Codexom, vsako sejo kodiranja pa odobrite v Razvoju."
+    },
+    "developmentGuide": {
+      "navLabel": "Razvoj",
+      "title": "Razvoj",
+      "summary": "Nastavite agenta CTO, pošljite naloge na vaše računalnike ter spremljajte in odgovarjajte na seje kodiranja v Razvoju."
+    },
+    "localAi": {
+      "navLabel": "Vaši lastni modeli UI",
+      "title": "Poganjajte svoje agente z UI, ki ga že imate",
+      "summary": "Uporabite svoj lastni načrt Codex ali Claude Code ali model, ki teče na vaši lastni strojni opremi, za vsakega agenta, ki ga imate v lasti."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent za prodajne raziskave",
+      "title": "Nastavite agenta za prodajne raziskave",
+      "summary": "Agentu dajte seznam svojih podjetij, naj vsakega raziskuje in ohrani, kar najde, v CRM-ju, ter pred odhodom preverite vsako sporočilo, ki ga pripravi."
+    },
+    "localModelsGuide": {
+      "navLabel": "Modeli UI na vaših računalnikih",
+      "title": "Modeli UI na vaših lastnih računalnikih",
+      "summary": "Zaženite agenta na Codexu ali Claude Codeu pod svojim načrtom ali na modelu, ki ga gostite z Ollamo ali drugim strežnikom, združljivim z OpenAI."
+    }
+  }
+}
