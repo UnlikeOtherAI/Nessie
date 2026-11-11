@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumendid on koht, kuhu sinu meeskond hoiab kirja, mida kirjutatakse: plaanid, märkmed, tabelid, vaateraamid ja iga fail, mille üles laadid. Inimesed ja agendid töötavad samades dokumentides samade ligipääsureeglitega ning iga muudatus salvestatakse versioonina, millele saad tagasi pöörduda.",
+  "sections": {
+    "find": {
+      "title": "Kust seda leida",
+      "items": [
+        "<strong>Dokumendid</strong> vasakus ribas avab dokumendid meeskonnale, kus oled. Telefonis on <strong>Dokumendid</strong> alumises ribas.",
+        "Projekti dokumendid on ka projektis: ava <strong>Projektid</strong>, vali projekt ja ava <strong>Dokumendid</strong>.",
+        "Agendi enda dokumendid asuvad jaotises <strong>Agendid</strong> dokumentides.",
+        "Link dokumendile, mille keegi sulle saadab, avab selle otse, kui sul on lubatud seda näha."
+      ]
+    },
+    "before": {
+      "title": "Enne alustamist",
+      "text": [
+        "Midagi ei pea seadistama. Igal inimesel on algusest peale <strong>Minu dokumendid</strong> ja igal projektil on oma kaust. Näed ainult selle meeskonna dokumente, kus oled; teise meeskonna nägemiseks vaheta meeskonda."
+      ]
+    },
+    "browse": {
+      "title": "Sirvi oma dokumente",
+      "text": [
+        "Vasak veerg loetleb kohad, kus dokumendid asuvad. Ava üks ja selle kaustad ning dokumendid ilmuvad selle kõrvale. Vali, kuidas neid näed, tööriistariba nupuga <strong>Vaade</strong>:"
+      ],
+      "items": [
+        "<strong>Veerud</strong> — iga kaust avaneb uues veerus paremal, nii et näed alati, kust tulid.",
+        "<strong>Puu</strong> — iga kaust ühes puus vasakul, avatud dokument selle kõrval.",
+        "<strong>Loend</strong> — üks kaust korraga, iga kirje muutmiskuupäeva, suuruse ja liigiga."
+      ],
+      "after": [
+        "<strong>Sorteeri</strong> järjestab kausta nime, muutmiskuupäeva, loomiskuupäeva, suuruse või liigi järgi. Allservas olev riba loendab, mis kaustas on, ja näitab, kui palju on sinu organisatsiooni mahust kasutusel."
+      ]
+    },
+    "places": {
+      "title": "Viimased, Minuga jagatud, Minu dokumendid, Agendid ja ruumid",
+      "items": [
+        "<strong>Viimased</strong> — mida sina ja su meeskond viimati muutsite, uusim esimesena.",
+        "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need.",
+        "<strong>Minu dokumendid</strong> — sinu enda dokumendid. Näed neid ainult sina ja need, kellega sa neid jagad.",
+        "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda.",
+        "<strong>Agendid</strong> — dokumendid, mida iga agent hoiab. Inimesed, kes agenti näevad, saavad neid lugeda.",
+        "<strong>Ruumid</strong> — jagatud kaustad inimeste grupile, näiteks üks kogu ettevõttele."
+      ]
+    },
+    "spaces": {
+      "title": "Loo ruum",
+      "text": [
+        "Ruum on jagatud kaust oma ligipääsuga. Kasuta seda dokumentide jaoks, mis kuuluvad grupile, mitte ühele projektile ega ühele inimesele."
+      ],
+      "steps": [
+        "Ava Dokumendid ja vali <strong>Uus</strong> → <strong>Ruum…</strong> või vajuta puus <strong>Ruumide</strong> kõrval <strong>+</strong>.",
+        "Anna sellele <strong>Nimi</strong>.",
+        "Vali selle <strong>Nähtavus</strong>. <strong>Organisatsioon</strong> avab selle kõigile meeskonnas ja <strong>Projekt</strong> ühe projekti kõigile liikmetele. <strong>Privaatne</strong>, <strong>Meeskond</strong> ja <strong>Kanal</strong> ruumid on avatud ainult inimestele ja agentidele, keda lisad.",
+        "Märgi kõik <strong>Agendid</strong>, kes tohivad selles lugeda ja kirjutada.",
+        "Vajuta <strong>Loo ruum</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Muuda, kes on ruumis",
+      "text": [
+        "Ava ruum ja vajuta <strong>Jagamine ja seaded</strong> (tööriistaribal liugurite nupp) või vali selle menüüst <strong>Jagamine ja seaded…</strong>. Seal muudad selle nime, kirjelduse ja nähtavust, lisad või eemaldad <strong>Ligipääsuga inimesed</strong> ja <strong>Ligipääsuga agendid</strong> ning lülitad sisse <strong>Piira muutmist</strong>, nii et ainult loetletud inimesed saavad midagi muuta; kõik teised saavad ikka lugeda. Iga muudatus salvestub, kui teed."
+      ]
+    },
+    "create": {
+      "title": "Loo dokument, tabel või vaateraam",
+      "steps": [
+        "Ava kaust, kuhu see peaks minema.",
+        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Tabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
+        "Kirjuta pealkiri. Uus dokument avaneb redaktoris; tabel või vaateraam avaneb kasutamiseks valmis."
+      ],
+      "after": [
+        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende kõigi nuppe."
+      ]
+    },
+    "write": {
+      "title": "Kirjuta ja avalda dokument",
+      "steps": [
+        "Ava dokument ja vajuta <strong>Muuda</strong>.",
+        "Kirjuta. Pealkirjad, loendid, tabelid, lingid ja pildid töötavad kõik ning sinu muudatused salvestuvad, kui kirjutad.",
+        "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine."
+      ],
+      "items": [
+        "<strong>Mustandid.</strong> Dokument, mis on märgitud <strong>Mustand</strong>, ei ole veel avaldatud. Otsing leiab selle alles siis, kui see on avaldatud.",
+        "<strong>Sildid.</strong> Kirjuta sildid teksti alla; koma või tühik muudab iga sildi märksõnaks, mille järgi dokumente leida.",
+        "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>.",
+        "<strong>Manused.</strong> Nupp <strong>Lisa manus</strong> dokumendi all lisab sellele faili, panemata seda kausta.",
+        "<strong>Assistent.</strong> Nupp <strong>Assistent</strong> paremas ülanurgas avab agendi dokumendi kõrval. Ta loeb dokumenti, millel oled, ja saab seda sinu eest muuta, samade Muuda ja salvesta vahendite kaudu, mida sina kasutad."
+      ]
+    },
+    "files": {
+      "title": "Laadi failid üles ja ava need",
+      "steps": [
+        "Ava kaust ja vali <strong>Uus</strong> → <strong>Laadi üles…</strong> või lohista failid arvutist kausta.",
+        "Jälgi üleslaadimise edenemist kausta allservas. Korraga saad üles laadida kuni 500 faili ja 5 GB."
+      ],
+      "items": [
+        "<strong>Eelvaated.</strong> PDF-id, pildid, video, heli ja tekstifailid avanevad Dokumentides. Kontoritöö failid, raamatud ja muud pikad failid avanevad loetava tekstieelvaatena, mida saab otsida; algse paigutuse saamiseks laadi fail alla.",
+        "<strong>Tabelifailid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub tabeliks, mida saad siin muuta. Vaata <spreadsheets>Tabelid</spreadsheets>.",
+        "<strong>Tekstifailid.</strong> Markdowni, HTML-i ja lihttekstifaile saab muuta kohapeal nuppudega <strong>Muuda Markdowni</strong>, <strong>Muuda HTML-i</strong> või <strong>Muuda tekstifaili</strong>.",
+        "<strong>Faili uus versioon.</strong> Vali faili menüüst <strong>Laadi üles uus versioon…</strong>. Vanemad versioonid jäävad ajalukku.",
+        "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>Vaata arhiivi sisu</strong>. <strong>Paki lahti</strong> paneb need uude kausta selle kõrvale."
+      ],
+      "after": [
+        "Otsing loeb üleslaaditud faili teksti. Faili <strong>Näita infot</strong> ütleb, kas see on juba <strong>Otsitav</strong>, ja kui ei ole, siis miks — näiteks mustand, pilt ilma tekstita või liiga suur fail lugemiseks."
+      ]
+    },
+    "wireframes": {
+      "title": "Vaateraamid",
+      "text": [
+        "Vaateraam on klõpsatav visand veebilehest või rakendusest: lehed, mille vahel saab klõpsata, joonistatud <strong>Kaartidena</strong> või <strong>Ridadena</strong>. Vali <strong>Uus</strong> → <strong>Vaateraam</strong>, seejärel vajuta <strong>Muuda agendiga</strong> ja ütle, mida muuta; agent muudab seda vestluses, mida näed ainult sina, ning kõik, kes vaateraami avavad, näevad salvestatud tulemust. <strong>Laadi alla .wf.zip</strong> ekspordib selle ja selle faili üleslaadimine toob selle tagasi muudetava vaateraamina."
+      ]
+    },
+    "versions": {
+      "title": "Naase varasema versiooni juurde",
+      "steps": [
+        "Ava dokumendi menüü ja vali <strong>Versiooniajalugu</strong> või vajuta avatud dokumendi allservas kella nuppu.",
+        "Vali versioon. Kaks veergu näitavad, mida see ütles ja mida dokument praegu ütleb, erinevused on märgitud.",
+        "Vajuta <strong>Taasta uue versioonina</strong>, et see tagasi tuua. Praegune tekst jääb ka ajalukku, nii et midagi ei kao."
+      ],
+      "after": [
+        "<strong>Nimeta see versioon…</strong> dokumendi muutmise menüüs annab praegusele versioonile nime, et loend oleks ka kuu aja pärast arusaadav. Faili ajaloost saad alla laadida mis tahes varasema versiooni."
+      ]
+    },
+    "comments": {
+      "title": "Kommentaarid ja märkmed",
+      "items": [
+        "<strong>Kommentaarid</strong> asuvad dokumendi all. Kirjuta kasti <strong>Lisa kommentaar…</strong>, vasta, reageeri ning <strong>Lahenda</strong> lõim, kui see on tehtud; <strong>Ava uuesti</strong> toob selle tagasi.",
+        "<strong>Märkmed</strong> kuuluvad lõigule. Vali tekst ja vajuta <strong>Lisa märkus</strong>; lõik jääb esile tõstetuna. Kui keegi kustutab hiljem selle teksti, jääb märkus loendisse, märgituna kui orvuna."
+      ],
+      "after": [
+        "Agendid loevad kommentaare ja märkmeid ning saavad neid ka kirjutada, nii et saad jätta agendile märkuse täpselt lausesse, mida mõtled."
+      ]
+    },
+    "sharing": {
+      "title": "Kes mida näeb",
+      "text": [
+        "See, kus dokument asub, otsustab, kes seda näeb. Ava <strong>Näita infot</strong> või <strong>Jagamine…</strong> selle menüüs, et näha vastust mis tahes dokumendi kohta lihtsates sõnades."
+      ],
+      "items": [
+        "<strong>Minu dokumendid</strong> — ainult sina ja need, kellega jagad dokumenti.",
+        "<strong>Projekti dokumendid</strong> — kõik projektis. Et muuta, kes neid näeb, muuda projekti liikmeid; eraldi jagamist pole.",
+        "<strong>Ruum</strong> — need, keda selle nähtavus ja seaded lubavad.",
+        "<strong>Agendi dokumendid</strong> — inimesed, kes seda agenti näevad."
+      ]
+    },
+    "share": {
+      "title": "Jaga dokumenti kaustast Minu dokumendid",
+      "steps": [
+        "Tee dokumendile, failile või kaustale paremklõps ja vali <strong>Jagamine…</strong>.",
+        "Vali inimene valikus <strong>Lisa inimene…</strong>.",
+        "Vali <strong>Võib vaadata</strong>, et lasta tal seda lugeda ja alla laadida, või <strong>Võib muuta</strong>, et lasta tal seda ka muuta.",
+        "Vajuta <strong>Valmis</strong>. Nad näevad seda kohe jaotises <strong>Minuga jagatud</strong>; keegi ei pea seda kinnitama."
+      ],
+      "after": [
+        "Keegi, kes võib sinu dokumenti muuta, ei saa seda ikka jagada, liigutada, avaldada ega kustutada. Tema muudatused salvestatakse versioonidena tema nime all ja sina avaldad need. Kausta jagamine jagab kõike selles, sealhulgas hiljem lisatut. Jagatud dokumendid ei ilmu teise inimese otsingusse."
+      ]
+    },
+    "links": {
+      "title": "Saada link",
+      "text": [
+        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama, ja telefonis avab telefoni enda jagamise paneeli. Link ei anna kunagi ligipääsu: ainult inimesed, kes dokumendi juba näevad, saavad seda avada."
+      ]
+    },
+    "organise": {
+      "title": "Nimeta ümber, liiguta ja kustuta",
+      "text": [
+        "Tee mis tahes dokumendile või kaustale paremklõps — või vajuta nuppu <strong>⋯</strong>, või hoia puuteekraanil all — et avada selle menüü."
+      ],
+      "items": [
+        "<strong>Nimeta ümber</strong> (F2) muudab nime kohapeal.",
+        "<strong>Teisalda…</strong> avab kaustavaliku. Võid ka lohistada kirjeid kausta. Kui teisaldamine muudaks, kes seda näeb, ütleb Nessie sulle, kes seda pärast näeb, ja küsib enne.",
+        "<strong>Kustuta</strong> küsib üks kord ühe dokumendi või väikese kausta puhul. Kausta kustutamisel, kus on veel midagi, või mitme kirje korraga kustutamisel küsitakse teist korda, sest see kustutab kõik sees olevad kõigi jaoks. Kustutamist ei saa tagasi võtta."
+      ]
+    },
+    "bulk": {
+      "title": "Laadi alla, teisalda või kustuta mitu korraga",
+      "steps": [
+        "Ava kaust ja vajuta <strong>Vali dokumendid</strong>.",
+        "Märgi soovitud kirjed või vali <strong>Vali kõik</strong>.",
+        "Vajuta <strong>Laadi ZIP alla</strong>, <strong>Teisalda…</strong> või <strong>Kustuta</strong>."
+      ],
+      "after": [
+        "ZIP mahutab kuni 500 kirjet ja 60 MiB. Kaustad tulevad kaasa kogu sisuga, mida näed. Dokumendid tulevad Markdownina või HTML-ina, tabelid .xlsx-na, vaateraamid .wf.zip-na ja failid nii, nagu need üles laeti. Kui üks kirje ei teisalda või kustu, jäävad teised tehtuks ja ülejäänud saab uuesti proovida."
+      ]
+    },
+    "phone": {
+      "title": "Sinu telefonis",
+      "text": [
+        "Dokumendid töötavad telefonis samamoodi. Kaustad avanevad korraga ühe kaupa; <strong>Uus</strong> → <strong>Laadi üles…</strong> lisab fotod ja failid telefonist kausta, kus oled, ning <strong>Jaga linki</strong> saadab dokumendi läbi telefoni jagamispaneeli."
+      ]
+    },
+    "project": {
+      "title": "Projekti dokumendid",
+      "text": [
+        "Igal projektil on oma dokumentide kaust, mida näidatakse projektis jaotises <strong>Dokumendid</strong> ja Dokumentides jaotises <strong>Projektid</strong>. Mõlemal pool on sama kaust. Kõik projektis võivad selles lugeda ja kirjutada, samuti projektis töötavad agendid."
+      ]
+    },
+    "agents": {
+      "title": "Agendid ja dokumendid",
+      "text": [
+        "Agendid kasutavad Dokumente nii nagu inimesed ja ei näe kunagi rohkem, kui neile on lubatud: agent loeb ruumi ainult siis, kui ruumi nähtavus või seaded ta sisse lasevad."
+      ]
+    },
+    "agentsRead": {
+      "title": "Palu agendil lugeda või kirjutada",
+      "text": [
+        "Vestluses palu agendil leida, lugeda, kokku võtta või kirjutada dokument. Ta otsib dokumentide seast, mida suudab lugeda, avab need ja vastab nende põhjal. Kui ta kirjutab uue dokumendi, näitab aken teksti, mis saabub agendi kirjutades; vajuta <strong>Peida</strong>, et töötada edasi, kuni ta lõpetab, või <strong>Peata — midagi ei salvestata</strong>, et tühistada. Kui see on salvestatud, viib <strong>Ava dokument</strong> sind sinna."
+      ]
+    },
+    "agentsReview": {
+      "title": "Vaata üle, mida agent muutis",
+      "text": [
+        "Agendi koostatud dokument on märgitud <strong>Agendi mustand</strong> ja kausta tööriistariba näitab <strong>Vajab ülevaatust</strong> koos ootavate arvuga. Ava üks ja vajuta <strong>Vaata muudatused üle</strong>, et näha, mis muutus, <strong>Palu muudatusi</strong>, et öelda agendile kommentaaris, või <strong>Avalda</strong>. Iga agendi muudatus on versioon, nii et saad alati varasema taastada."
+      ]
+    },
+    "agentsLive": {
+      "title": "Vaata, kes on dokumendis",
+      "text": [
+        "Kui teised — inimesed või agendid — on sama dokumendi või tabeli avanud, ilmuvad nende pildid üles ja nende koht tekstis on märgitud. Pildi peal hoides näed, kus nad on."
+      ]
+    },
+    "triggers": {
+      "title": "Ütle agendile, kui dokument muutub",
+      "text": [
+        "Agent saab üle vaadata projekti dokumendid iga kord, kui keegi need salvestab — lepingut kontrollides, kokkuvõtet uuendades või kanalile muudatustest teatades."
+      ],
+      "steps": [
+        "Projekti dokumentides või ruumis, mida kogu organisatsioon näeb, tee kaustale, dokumendile või failile paremklõps ja vali <strong>Ütle agendile, kui see muutub…</strong>.",
+        "Vali agent ja kanal, kuhu ta aruande teeb.",
+        "Vali, mis teda äratab: dokumendid, failid või mõlemad, valikuga <strong>Iga salvestus</strong> või ainult <strong>Avaldamine</strong>.",
+        "Määra <strong>Vaikne aken</strong>: kui kaua agent ootab pärast esimest salvestust, et hulk muudatusi saaks üheks ülevaatuseks.",
+        "Kirjuta agendi <strong>Juhised</strong> ja salvesta."
+      ],
+      "after": [
+        "Dokument näitab siis <strong>Saadetud</strong> agendile ülevaatuseks ja <strong>Vaadanud üle</strong> agendi poolt, kui ta on seda vaadanud; selle menüüs <strong>Ava ülevaatuslõim</strong> avab vestluse. Peatad või muudad seda jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Agent ei ärka kunagi oma enda muudatuste peale ja tabelid teda ei äratagi."
+      ]
+    },
+    "sync": {
+      "title": "Hoia koopiat oma arvutis",
+      "text": [
+        "Rakendusega Nessie Computer võib sinu enda arvuti kaust hoida koopiat meeskonna dokumentidest, mis jääb mõlemas suunas sünkroonis. Vaata <folderSync>Dokumentide sünkroonimine arvutisse</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Mida sõnad tähendavad",
+      "items": [
+        "<strong>Mustand</strong> — pole veel avaldatud. Otsing leiab selle, kui see on avaldatud.",
+        "<strong>Agendi mustand</strong> — agent kirjutas või muutis seda ja inimene pole seda veel üle vaadanud.",
+        "<strong>Vajab ülevaatust</strong> — agendi mustandid selles kaustas, mis ootavad sind.",
+        "<strong>Otsitav</strong> — otsing leiab selle. <strong>Indekseerimine…</strong> tähendab, et seda loetakse; <strong>Pole indekseeritud</strong> ütleb, miks seda ei leita.",
+        "<strong>Võib vaadata</strong> / <strong>Võib muuta</strong> — mida inimene, kellega jagasid, tohib teha.",
+        "<strong>Sünkroonitud</strong> — nende dokumentide koopia on hoitud arvutis."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Dokumendid kuuluvad ühele meeskonnale. Teisest meeskonnast siin midagi ei ilmu, ka organisatsiooni omanikele ja administraatoritele mitte.",
+        "Kustutatud dokumenti ei saa taastada. Arhiveeritud dokument on kadunud oma kaustast, kuid selle versioonid on alles.",
+        "Agendid järgivad samu ligipääsureegleid kui inimesed. Agent, kellel ei ole lubatud ruumi siseneda, ei saa lugeda seal olevat, kes ka ei küsiks.",
+        "Ühendatud tehisintellekti rakendused nagu ChatGPT ja Claude saavad lugeda ja muuta sinu dokumente sinu nimel. Vaata <connect>Ühenda ChatGPT ja Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumendid vaates Veerud: Sirvi, Minu dokumendid ja Spring-menüü käivitab kaustad kõrvuti.",
+      "caption": "Veerud: iga kaust avaneb selle kõrvale, kust tulid."
+    },
+    "tree": {
+      "alt": "Dokumendid vaates Puu, kus dokument Launch plan on avatud kausta puu kõrval.",
+      "caption": "Puu: iga kaust vasakul, avatud dokument paremal."
+    },
+    "list": {
+      "alt": "Kausta vaade Loend, kus iga kirje kohta on muutmiskuupäev, suurus ja liik.",
+      "caption": "Loend: üks kaust, koos kuupäevade, suuruste ja liikidega."
+    },
+    "newSpace": {
+      "alt": "Dialoog Loo ruum nimega, nähtavuse valikutega ja agentidega.",
+      "caption": "Loo ruum: nimi, kes seda näeb ja millised agendid selles töötada saavad."
+    },
+    "newMenu": {
+      "alt": "Menüü Uus: Kaust, Dokument, Tabel, Vaateraam ja Laadi üles.",
+      "caption": "Uus lisab kausta, dokumendi, tabeli või vaateraami või laadib failid üles."
+    },
+    "archive": {
+      "alt": "Arhiivi sisu dialoogis loetletuna, nupuga Paki lahti.",
+      "caption": "Vaata arhiivi sisse ja paki see seejärel lahti kausta selle kõrvale."
+    },
+    "versions": {
+      "alt": "Versiooniajalugu, mis võrdleb varasemat versiooni plaanist Launch plan praeguse versiooniga.",
+      "caption": "Versiooniajalugu märgib, mis muutus. Taasta uue versioonina toob varasema tagasi."
+    },
+    "share": {
+      "alt": "Dialoog Jaga dokumenti Launch plan, kus üks inimene saab muuta.",
+      "caption": "Jaga kaustast Minu dokumendid: vali inimene ja see, kas ta võib vaadata või muuta."
+    },
+    "menu": {
+      "alt": "Dokumendi menüü: Ava, Muuda, Näita infot, Jagamine, Versiooniajalugu, Nimeta ümber, Teisalda, Kopeeri link ja Kustuta.",
+      "caption": "Tee mis tahes dokumendile või kaustale paremklõps, et saada menüü."
+    },
+    "select": {
+      "alt": "Kausta kirjete valimine, kahe kirjega märgituna ning nuppudega Laadi ZIP alla, Teisalda ja Kustuta.",
+      "caption": "Vali dokumendid: laadi alla ZIP, teisalda või kustuta mitu korraga."
+    },
+    "phoneFolder": {
+      "alt": "Dokumentide kaust telefonis.",
+      "caption": "Kaust telefonis."
+    },
+    "phoneDocument": {
+      "alt": "Dokument avatud telefonis, ülaosas Jaga linki ja allosas Muuda.",
+      "caption": "Dokument telefonis, koos Jaga linki."
+    },
+    "project": {
+      "alt": "Projekti dokumendid, kus kaustad on projekti menüüs ja tühi kaust on valmis failidele.",
+      "caption": "Projekti dokumendid: sama kaust mis Dokumentides, projekti sees."
+    }
+  }
+}
