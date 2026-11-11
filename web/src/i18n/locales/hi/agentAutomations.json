@@ -4,9 +4,9 @@
     "title": "इसे कहाँ खोजें",
     "items": [
       "<strong>बातचीत में पूछिए।</strong> किसी एजेंट से बताइए कि क्या करना है और कब — “हर सोमवार 8:00 बजे, पिछले हफ़्ते के टिकटों का सारांश बनाओ” — और वह शेड्यूल खुद सहेज लेता है।",
-      "किसी एजेंट का पेज → <strong>Schedule</strong> → <strong>New trigger</strong>: वह सब कुछ जो इस एजेंट को जगाता है।",
-      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: टीम के हर ट्रिगर, एजेंट, प्रोजेक्ट, प्रकार और स्थिति के फ़िल्टर के साथ।",
-      "आपकी <strong>Personal Assistant</strong> बातचीत → <strong>Triggers</strong>: आपने अपने असिस्टेंट के लिए जो ट्रिगर सेट किए हैं। उन्हें सिर्फ़ आप देखते हैं।",
+      "किसी एजेंट का पेज → <strong>शेड्यूल</strong> → <strong>नया ट्रिगर</strong>: वह सब कुछ जो इस एजेंट को जगाता है।",
+      "<strong>एडमिन</strong> → <strong>ऑटोमेशन</strong> → <strong>शेड्यूल और ट्रिगर</strong>: टीम के हर ट्रिगर, एजेंट, प्रोजेक्ट, प्रकार और स्थिति के फ़िल्टर के साथ।",
+      "आपकी <strong>Personal Assistant</strong> बातचीत → <strong>ट्रिगर</strong>: आपने अपने असिस्टेंट के लिए जो ट्रिगर सेट किए हैं। उन्हें सिर्फ़ आप देखते हैं।",
       "किसी प्रोजेक्ट बोर्ड की कॉलम सेटिंग, दस्तावेज़ फ़ोल्डर और मेलबॉक्स की ईमेल सेटिंग वे ट्रिगर देती हैं जो वहीं के हैं: टिकट में बदलाव, दस्तावेज़ में बदलाव और ईमेल प्राप्त होना।"
     ]
   },
@@ -20,26 +20,26 @@
   "types": {
     "title": "एजेंट को क्या जगा सकता है",
     "items": [
-      "<strong>Schedule</strong> — एक बार तय समय पर, या <strong>Weekdays 9:00</strong> जैसे दोहराए जाने वाले शेड्यूल पर, आपके चुने समय-क्षेत्र में।",
-      "<strong>Interval</strong> — हर कुछ मिनट पर, आपके चुने पहले रन से, और चाहें तो <strong>Stop after</strong> समय तक।",
-      "<strong>Event</strong> — जब Nessie में कुछ होता है, जैसे कोई कार्य अपनी स्थिति बदले, कोई वर्कफ़्लो पूरा हो, टीम के Facebook Page या Instagram खाते पर नई टिप्पणी आए, या प्राप्तकर्ता कोई न्यूज़लेटर खोलें।",
+      "<strong>शेड्यूल</strong> — एक बार तय समय पर, या <strong>कार्यदिवस 9:00</strong> जैसे दोहराए जाने वाले शेड्यूल पर, आपके चुने समय-क्षेत्र में।",
+      "<strong>अंतराल</strong> — हर कुछ मिनट पर, आपके चुने पहले रन से, और चाहें तो <strong>इसके बाद रोकें</strong> समय तक।",
+      "<strong>इवेंट</strong> — जब Nessie में कुछ होता है, जैसे कोई कार्य अपनी स्थिति बदले, कोई वर्कफ़्लो पूरा हो, टीम के Facebook Page या Instagram खाते पर नई टिप्पणी आए, या प्राप्तकर्ता कोई न्यूज़लेटर खोलें।",
       "<strong>Webhook</strong> — जब कोई और सेवा इस ट्रिगर की अपनी key के साथ Nessie को कॉल करे।",
-      "<strong>Ticket change</strong> — जब कोई व्यक्ति टिकट को काम शुरू करने वाले कॉलम में ले जाए। हर टिकट को अपना काम का थ्रेड मिलता है।",
-      "<strong>Document change</strong> — जब कोई व्यक्ति उस प्रोजेक्ट दस्तावेज़ को सहेजे जिसे एजेंट देखता है। वह बदलाव की समीक्षा एक थ्रेड में करता है।",
-      "<strong>Email received</strong> — जब किसी मेलबॉक्स में मेल आए: <strong>Review email</strong>, <strong>Prepare a reply</strong> या <strong>Reply automatically</strong>।",
-      "<strong>Manual</strong> — सिर्फ़ तब, जब कोई <strong>Run now</strong> दबाए।"
+      "<strong>टिकट में बदलाव</strong> — जब कोई व्यक्ति टिकट को काम शुरू करने वाले कॉलम में ले जाए। हर टिकट को अपना काम का थ्रेड मिलता है।",
+      "<strong>दस्तावेज़ change</strong> — जब कोई व्यक्ति उस प्रोजेक्ट दस्तावेज़ को सहेजे जिसे एजेंट देखता है। वह बदलाव की समीक्षा एक थ्रेड में करता है।",
+      "<strong>ईमेल प्राप्त</strong> — जब किसी मेलबॉक्स में मेल आए: <strong>समीक्षा ईमेल</strong>, <strong>जवाब तैयार करें</strong> या <strong>अपने-आप जवाब दें</strong>।",
+      "<strong>मैनुअल</strong> — सिर्फ़ तब, जब कोई <strong>अभी चलाएँ</strong> दबाए।"
     ]
   },
   "schedule": {
     "title": "एजेंट को शेड्यूल पर रखिए",
     "steps": [
-      "एजेंट का पेज खोलिए → <strong>Schedule</strong> → <strong>New trigger</strong>।",
-      "उसे एक <strong>Trigger name</strong> दीजिए, जैसे “सुबह की डिलीवरी जाँच”, और <strong>Trigger type</strong> के अंतर्गत <strong>Schedule</strong> चुनिए।",
-      "<strong>Agent</strong> जाँचिए और <strong>Channel</strong> चुनिए जहाँ वह पोस्ट करता है।",
-      "<strong>Schedule mode</strong> के अंतर्गत <strong>One-off</strong> चुनिए और <strong>Run at</strong> के नीचे एक समय, या दोहराने वाले शेड्यूल के लिए <strong>Cron</strong>।",
-      "दोहराने वाले शेड्यूल के लिए <strong>Repeats</strong> के अंतर्गत एक चुनिए — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> या <strong>Monthly 1st 9:00</strong> — और <strong>Timezone</strong> जाँचिए। <strong>Advanced</strong> कोई भी दूसरा समय ले सकता है। विकल्पों के नीचे की पंक्ति बताती है कि वह कब चलता है।",
-      "ऐसी जाँच के लिए जो अक्सर कुछ नहीं पाती, <strong>Roll quiet runs into one status message</strong> चालू कीजिए: बिना नई चीज़ वाला रन अपना पिछला संदेश संपादित करता है, नया नहीं जोड़ता।",
-      "<strong>Create trigger</strong> दबाइए।"
+      "एजेंट का पेज खोलिए → <strong>शेड्यूल</strong> → <strong>नया ट्रिगर</strong>।",
+      "उसे एक <strong>ट्रिगर name</strong> दीजिए, जैसे “सुबह की डिलीवरी जाँच”, और <strong>ट्रिगर type</strong> के अंतर्गत <strong>शेड्यूल</strong> चुनिए।",
+      "<strong>एजेंट</strong> जाँचिए और <strong>चैनल</strong> चुनिए जहाँ वह पोस्ट करता है।",
+      "<strong>शेड्यूल mode</strong> के अंतर्गत <strong>One-off</strong> चुनिए और <strong>पर चलाएँ</strong> के नीचे एक समय, या दोहराने वाले शेड्यूल के लिए <strong>Cron</strong>।",
+      "दोहराने वाले शेड्यूल के लिए <strong>दोहराता है</strong> के अंतर्गत एक चुनिए — <strong>हर घंटे</strong>, <strong>रोज़ाना 9:00</strong>, <strong>कार्यदिवस 9:00</strong>, <strong>साप्ताहिक सोम 9:00</strong> या <strong>मासिक 1st 9:00</strong> — और <strong>समय क्षेत्र</strong> जाँचिए। <strong>उन्नत</strong> कोई भी दूसरा समय ले सकता है। विकल्पों के नीचे की पंक्ति बताती है कि वह कब चलता है।",
+      "ऐसी जाँच के लिए जो अक्सर कुछ नहीं पाती, <strong>शांत रन को एक स्थिति संदेश में समेटें</strong> चालू कीजिए: बिना नई चीज़ वाला रन अपना पिछला संदेश संपादित करता है, नया नहीं जोड़ता।",
+      "<strong>ट्रिगर बनाएँ</strong> दबाइए।"
     ],
     "instructions": "हर बार जगने पर एजेंट अपने निर्देशों से काम करता है। उनमें लिखिए कि शेड्यूल किया गया रन क्या करे, या बातचीत में एजेंट से कहिए, जो काम को शेड्यूल के साथ सहेज लेता है।",
     "figureAlt": "ट्रिगर बनाना: Europe/London समय-क्षेत्र में कार्यदिवसों पर 9:00 बजे दोहराने वाला Cron शेड्यूल",
@@ -56,19 +56,19 @@
   "manage": {
     "title": "ट्रिगर चलाइए, रोकिए या ठीक कीजिए",
     "items": [
-      "<strong>Run now</strong> उसे तुरंत शुरू करता है; रन <strong>Recent deliveries</strong> के अंतर्गत दिखता है।",
-      "<strong>Pause</strong> उसे तब तक रोकता है जब तक आप <strong>Resume</strong> न दबाएँ। <strong>Edit</strong> उसे बदलता है।",
-      "<strong>Delete trigger</strong> उसे हमेशा के लिए हटाता है। जो ट्रिगर पहले ही चल चुका हो, उसे हटाया नहीं जा सकता; उसे रोकिए।",
-      "जब कोई शेड्यूल अपने आप रुक जाए, तो उसका पेज बताता है कि क्यों और क्या करना है। कारण ठीक होने के बाद <strong>Reauthorise</strong> उसे आपकी तरफ़ से फिर शुरू करता है।"
+      "<strong>अभी चलाएँ</strong> उसे तुरंत शुरू करता है; रन <strong>हाल की डिलीवरी</strong> के अंतर्गत दिखता है।",
+      "<strong>रोकें</strong> उसे तब तक रोकता है जब तक आप <strong>फिर शुरू करें</strong> न दबाएँ। <strong>संपादित करें</strong> उसे बदलता है।",
+      "<strong>ट्रिगर हटाएँ</strong> उसे हमेशा के लिए हटाता है। जो ट्रिगर पहले ही चल चुका हो, उसे हटाया नहीं जा सकता; उसे रोकिए।",
+      "जब कोई शेड्यूल अपने आप रुक जाए, तो उसका पेज बताता है कि क्यों और क्या करना है। कारण ठीक होने के बाद <strong>फिर से अधिकृत करें</strong> उसे आपकी तरफ़ से फिर शुरू करता है।"
     ]
   },
   "words": {
     "title": "शब्दों का मतलब",
     "items": [
-      "<strong>Active</strong> — अपने अगले समय या इवेंट पर चलेगा।",
-      "<strong>Paused</strong> — किसी ने उसे रोका है, या वह अपने <strong>Stop after</strong> समय से आगे निकल गया।",
-      "<strong>Error</strong> — उसका आखिरी रन विफल हुआ; पेज बताता है क्यों।",
-      "<strong>Needs reauthorisation</strong> — वह अब साबित नहीं कर सकता कि वह किसकी तरफ़ से चलता है, जैसे साइन-इन बदलने के बाद। फिर से चलाने के लिए उसे reauthorise कीजिए।"
+      "<strong>सक्रिय</strong> — अपने अगले समय या इवेंट पर चलेगा।",
+      "<strong>रुका हुआ</strong> — किसी ने उसे रोका है, या वह अपने <strong>इसके बाद रोकें</strong> समय से आगे निकल गया।",
+      "<strong>त्रुटि</strong> — उसका आखिरी रन विफल हुआ; पेज बताता है क्यों।",
+      "<strong>फिर से अधिकृत करना होगा</strong> — वह अब साबित नहीं कर सकता कि वह किसकी तरफ़ से चलता है, जैसे साइन-इन बदलने के बाद। फिर से चलाने के लिए उसे reauthorise कीजिए।"
     ]
   },
   "good": {
@@ -78,21 +78,21 @@
       "शेड्यूल किया गया रन अपवाद पर रिपोर्ट करता है। जब कुछ नया न हो, तो एजेंट बिना पोस्ट किए खत्म हो सकता है।",
       "आपकी Personal Assistant के ट्रिगर सिर्फ़ आपके हैं, और सिर्फ़ उसके साथ आपकी अपनी बातचीत में पोस्ट होते हैं।",
       "अंतर्निहित एजेंटों के अपने कोई ट्रिगर नहीं होते; अपनी Personal Assistant या अपने किसी एजेंट से पूछिए।",
-      "वर्कफ़्लो और बैच जॉब ट्रिगर के साथ <strong>Admin</strong> → <strong>Automations</strong> में रहते हैं।",
+      "वर्कफ़्लो और बैच जॉब ट्रिगर के साथ <strong>एडमिन</strong> → <strong>ऑटोमेशन</strong> में रहते हैं।",
       "बातचीत, मंज़ूरियों और रन रोकने के लिए देखिए <conversations>एजेंट के साथ काम करना</conversations>।"
     ]
   },
   "sentry": {
     "title": "Sentry इश्यू को बग टिकटों में बदलिए",
     "steps": [
-      "अपने प्रोजेक्ट बोर्ड पर उन क्षेत्रों के लिए तीन epics बनाइए जिन्हें आप देखते हैं, जैसे Bugs - Admin, Bugs - API और Bugs - Apps। छाँटने के लिए एक एजेंट बनाइए और उसका मॉडल चुनिए।",
-      "एजेंट का पेज खोलिए → <strong>Schedule</strong> → <strong>New trigger</strong>। <strong>Webhook</strong> चुनिए, फिर <strong>Webhook source</strong> के अंतर्गत <strong>Sentry</strong>।",
-      "<strong>Nessie project</strong>, <strong>Board</strong> और Bug <strong>Ticket type</strong> चुनिए। <strong>Route Sentry projects to epics</strong> के अंतर्गत हर Sentry प्रोजेक्ट का slug लिखिए और उसका epic चुनिए।",
-      "ट्रैफ़िक सीमित रखने के लिए <strong>New and regressed issues</strong> रहने दीजिए। <strong>Every error event</strong> के लिए Sentry Business या Enterprise और एक error webhook सदस्यता चाहिए।",
-      "Sentry में एक internal integration बनाइए। उसका client secret <strong>Sentry client secret</strong> में चिपकाइए, फिर <strong>Create trigger</strong> दबाइए। मिला <strong>Webhook URL</strong> Sentry में कॉपी कीजिए और issue webhooks की सदस्यता लीजिए।",
-      "Nessie <strong>Apps</strong> में प्रोजेक्ट द्वारा साझा किया गया केवल-पढ़ने वाला Sentry integration token जोड़िए, और एजेंट को उसके समीक्षित पढ़ने वाले टूल दीजिए। एजेंट के <strong>Access</strong> टैब पर <strong>Read Ticket</strong> और <strong>Update Ticket</strong> चालू कीजिए। गंतव्य प्रोजेक्ट का चैनल इस्तेमाल कीजिए, और एजेंट से कहिए कि निष्कर्ष जोड़ते समय मौजूदा विवरण बनाए रखे।"
+      "अपने प्रोजेक्ट बोर्ड पर उन क्षेत्रों के लिए तीन एपिक्स बनाइए जिन्हें आप देखते हैं, जैसे बग - एडमिन, बग - API और बग - ऐप। छाँटने के लिए एक एजेंट बनाइए और उसका मॉडल चुनिए।",
+      "एजेंट का पेज खोलिए → <strong>शेड्यूल</strong> → <strong>नया ट्रिगर</strong>। <strong>Webhook</strong> चुनिए, फिर <strong>Webhook स्रोत</strong> के अंतर्गत <strong>Sentry</strong>।",
+      "<strong>Nessie प्रोजेक्ट</strong>, <strong>बोर्ड</strong> और बग <strong>टिकट type</strong> चुनिए। <strong>Sentry प्रोजेक्ट को एपिक पर भेजें</strong> के अंतर्गत हर Sentry प्रोजेक्ट का slug लिखिए और उसका एपिक चुनिए।",
+      "ट्रैफ़िक सीमित रखने के लिए <strong>नया and regressed issues</strong> रहने दीजिए। <strong>हर त्रुटि इवेंट</strong> के लिए Sentry व्यवसाय या एंटरप्राइज़ और एक error webhook सदस्यता चाहिए।",
+      "Sentry में एक internal integration बनाइए। उसका client secret <strong>Sentry client secret</strong> में चिपकाइए, फिर <strong>ट्रिगर बनाएँ</strong> दबाइए। मिला <strong>Webhook URL</strong> Sentry में कॉपी कीजिए और issue webhooks की सदस्यता लीजिए।",
+      "Nessie <strong>ऐप</strong> में प्रोजेक्ट द्वारा साझा किया गया केवल-पढ़ने वाला Sentry integration token जोड़िए, और एजेंट को उसके समीक्षित पढ़ने वाले टूल दीजिए। एजेंट के <strong>पहुँच</strong> टैब पर <strong>Read टिकट</strong> और <strong>अपडेट टिकट</strong> चालू कीजिए। गंतव्य प्रोजेक्ट का चैनल इस्तेमाल कीजिए, और एजेंट से कहिए कि निष्कर्ष जोड़ते समय मौजूदा विवरण बनाए रखे।"
     ],
     "limits": "हर Sentry इश्यू को एक टिकट और प्रारंभिक विश्लेषण मिलता है। दोहराई गई घटनाएँ बिना एक और मॉडल रन के उसकी रसीद अद्यतन करती हैं; दोबारा उभरे इश्यू के लिए हर इश्यू पर UTC दिन में एक फ़ॉलो-अप। टिकट पर इंसानों के बदलाव अपनी जगह बने रहते हैं। बहुत-से अलग-अलग इश्यू फिर भी कई विश्लेषण करवा सकते हैं, इसलिए ज़रूरत हो तो अपने एजेंट और टीम के खर्च नियंत्रणों का इस्तेमाल कीजिए।",
-    "recovery": "अगर कोई टिकट न दिखे, तो ट्रिगर का डिलीवरी इतिहास देखिए। पहुँच बहाल कीजिए या उसका गंतव्य ठीक कीजिए, और सहेजी गई डिलीवरी फिर कोशिश कर सकती है। Sentry से परीक्षण कीजिए; Run now उपलब्ध नहीं है। key बदलने के लिए नई key चिपकाइए और Save client secret दबाइए। सहेजी गई key फिर कभी नहीं दिखाई जाती।"
+    "recovery": "अगर कोई टिकट न दिखे, तो ट्रिगर का डिलीवरी इतिहास देखिए। पहुँच बहाल कीजिए या उसका गंतव्य ठीक कीजिए, और सहेजी गई डिलीवरी फिर कोशिश कर सकती है। Sentry से परीक्षण कीजिए; अभी चलाएँ उपलब्ध नहीं है। key बदलने के लिए नई key चिपकाइए और क्लाइंट सीक्रेट सहेजें दबाइए। सहेजी गई key फिर कभी नहीं दिखाई जाती।"
   }
 }
