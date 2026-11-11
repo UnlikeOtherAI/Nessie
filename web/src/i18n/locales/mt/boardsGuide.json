@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolonni",
     "text": [
-      "Kull kolonna tappartjeni għal stadju: <strong>Xi jrid isir</strong>, <strong>Qed isir</strong>, <strong>Reviżjoni</strong> jew <strong>Lest</strong>. L-istadju huwa dak li l-istatus ta’ biljett isegwi, għalhekk l-aġenti u l-approvazzjonijiet jibqgħu jaħdmu kemm-il-darba ssemmi l-kolonna."
+      "Bordijiet personalizzati jużaw l-ismijiet tal-kolonni li tagħżel. Il-kontrolli tal-istadju u tal-mappa tal-istati tas-sors jidhru biss meta dak il-bord ikollu sors konness. L-istatus eżistenti tal-biljetti u l-workflows tal-aġenti jinżammu meta tbiddel l-isem jew l-ordni tal-kolonni. L-ordni f’din il-lista hija l-ordni minn xellug għal lemin fuq il-bord."
     ],
     "steps": [
       "Iftaħ <strong>Issettjar tal-bord…</strong> → <strong>Kolonni</strong>.",
-      "Biex iżid waħda, ikteb isem ħdejn <strong>Żid kolonna</strong>, agħżel l-istadju tagħha, u agħżel <strong>Żid kolonna</strong>. Emoji hija fakultattiva.",
-      "Ibdel l-isem ta’ kolonna billi tieditja l-isem tagħha; mexxiha bil-frecċi; ibdel l-istadju tagħha bil-menu ħdejha.",
+      "Biex tiżdied waħda, ikteb isem ħdejn <strong>Żid kolonna</strong>, imbagħad agħżel <strong>Żid kolonna</strong>. Emoji hija fakultattiva.",
+      "Editja l-isem tal-kolonna biex tbiddlu. Iġbed il-handle bit-tliet linji tagħha ’l fuq jew ’l isfel biex tbiddel l-ordni. B’tastiera, iffoka l-handle, agħfas Space, uża l-frecċi ’l fuq u ’l isfel, imbagħad agħfas Space biex tħalliha. Escape jikkanċella l-ispostament.",
+      "Jekk dan il-bord ikollu sors konness, agħżel l-istadju ta’ kull kolonna u l-istati esterni li turi. Sorsi konnessi ma’ bordijiet oħra ma jżidux kontrolli tal-mappa hawn; ara <sources>Sorsi konnessi tal-bordijiet</sources>.",
       "<strong>Ħassar</strong> jneħħi kolonna. Il-biljetti tagħha jmorru fl-ewwel kolonna tal-istess stadju; ebda xogħol ma jitħassar."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipi ta’ biljetti u epics",
     "text": [
-      "Tip ta’ biljett jgħid x’inhu biljett: bug, funzjoni, xogħol ta’ disinn. Kull bord għandu t-tipi tiegħu; bord ġdid jibda b’Bug, Feature u Epic. Immaniġġahom f’<strong>Issettjar tal-bord…</strong> → <strong>Tipi</strong>: <strong>Tip ġdid</strong> iżid wieħed b’isem, kulur u marka, u kull tip jista’ jerġa’ jissemma, jinbidel il-kulur tiegħu, jerġa’ jiġi rrankjat jew jitħassar. Meta titħassar tip, jiġi mistoqsi liema tip għandhom jieħdu minflokha l-biljetti tiegħu."
+      "Tip ta’ biljett jgħid x’inhu biljett: bug, funzjoni, xogħol ta’ disinn. Kull bord għandu t-tipi tiegħu; bord ġdid jibda b’Bug, Feature u Epic. Iftaħ <strong>Issettjar tal-bord…</strong> → <strong>Tipi</strong>. Agħżel il-buttuna tal-lapes <strong>Editja</strong> ħdejn tip, ibdel l-isem tiegħu, imbagħad agħżel <strong>Issejvja</strong> jew <strong>Ikkanċella</strong>. Il-kontrolli tal-kulur u tal-marka jibdlu kif jidher. Iġbed l-istess handle bit-tliet linji użat fit-tab Kolonni biex tirranġa t-tipi; il-kontrolli tat-tastiera jaħdmu bl-istess mod. Din hija l-ordni li tintwera meta tagħżel it-tip ta’ biljett.",
+      "<strong>Tip ġdid</strong> iżid wieħed b’isem, kulur u marka. Tip huwa jew biljett standard jew epic, magħżul meta jinħoloq. Meta titħassar tip, jiġi mistoqsi liema tip għandhom jieħdu minflokha l-biljetti tiegħu."
     ]
   },
   "epics": {

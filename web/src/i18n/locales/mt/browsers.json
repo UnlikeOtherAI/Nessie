@@ -19,7 +19,7 @@
       "<strong>Persuna tidħol, mhux l-aġent.</strong> Tiftaħ il-browser tat-tim mill-konversazzjoni tiegħek stess, tidħol fil-kont bil-mod kif dejjem tagħmel, u tikkonferma li d-dħul qed jinqasam mat-tim. Minn hemm ’il quddiem, l-aġenti b’aċċess għall-browser jaħdmu f’dak il-kont.",
       "<strong>Il-passwords jibqgħu man-nies.</strong> Meta paġna titlob password jew kodiċi, dan jidħol permezz ta’ kartuna ta’ dħul sikur. L-aġent qatt ma jarah, u qatt ma jidher f’konversazzjoni.",
       "<strong>Il-personali jibqa’ personali.</strong> Il-kontijiet tiegħek stess — l-email personali tiegħek, il-bank tiegħek — huma dħul personali, użat biss fil-konversazzjoni privata tiegħek mal-aġenti tiegħek. Ħadd ieħor fit-tim ma jistax jilħaqhom.",
-      "<strong>Buttuna waħda għal kull aġent.</strong> L-aċċess għall-browser huwa switch fit-tab Aċċess tal-aġent. Aġent li m’għandux dak l-iswitch qatt ma jiftaħ il-browser."
+      "<strong>Switch wieħed għal kull aġent.</strong> L-aċċess għall-browser huwa switch fl-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent. Aġent li m’għandux dak l-iswitch qatt ma jiftaħ il-browser."
     ]
   },
   "control": {

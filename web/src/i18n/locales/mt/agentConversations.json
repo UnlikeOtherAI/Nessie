@@ -13,8 +13,10 @@
     "title": "Ibda konversazzjoni",
     "steps": [
       "Iftaħ l-aġent mill-menu, jew agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tiegħu.",
-      "Agħżel konversazzjoni preċedenti, jew agħfas <strong>Konversazzjoni ġdida</strong>. Kull konversazzjoni żżomm il-kuntest tagħha, għalhekk suġġett ġdid jibda aħjar minn fuq nett.",
-      "Ikteb dak li teħtieġ, bħallikieku qed tikteb lil kollega, u eħmeż fajls jekk jgħinu. <strong>Ipprova tistaqsi</strong> joffri xi ideat f’konversazzjoni vojta.",
+      "Il-paġna tal-ftuħ tal-aġent għandha kaxxa tal-messaġġi. Ikteb hemm dak li teħtieġ, bħallikieku qed tikteb lil kollega, u eħmeż fajls jekk jgħinu. Fuq kompjuter tista’ tibda tikteb hekk kif tinfetaħ il-paġna; fuq it-telefon il-kaxxa tinsab fil-qiegħ tal-iskrin.",
+      "Ibgħatha. Dan jibda konversazzjoni ġdida bil-messaġġ tiegħek bħala l-ewwel wieħed, u jiftaħha. Kull konversazzjoni żżomm il-kuntest tagħha, għalhekk suġġett ġdid jinbeda aħjar b’dan il-mod.",
+      "Jew agħfas mistoqsija taħt <strong>Ipprova tistaqsi</strong> biex tibgħatha bħala l-ewwel messaġġ tiegħek. Sakemm ma titkellimx mal-aġent, joffri mistoqsija waħda; wara dan, tlieta miġbuda mill-konverżazzjonijiet reċenti tiegħek magħha.",
+      "Biex tkompli suġġett preċedenti, agħżel il-konverżazzjoni tiegħu mil-lista. <strong>Konversazzjoni ġdida</strong> f’dik il-lista tiftaħ waħda vojta.",
       "L-aġent iwieġeb fil-konversazzjoni. L-istatus tiegħu jidher fil-lista ta’ kull konversazzjoni."
     ]
   },
@@ -80,6 +82,22 @@
       "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni."
     ]
   },
+  "files": {
+    "title": "Sib fajl minn konversazzjoni",
+    "intro": "Kull fajl mibgħut f’konversazzjoni, minnek, minn xi ħadd ieħor jew minn aġent, jinsab fit-tab tiegħu <strong>Fajls</strong>. Ma jkollokx għalfejn tiskrolla lura sal-messaġġ li ġie miegħu.",
+    "steps": [
+      "Iftaħ il-konversazzjoni u agħżel <strong>Fajls</strong> fil-ringiela tat-tabs ta’ fuq il-messaġġi.",
+      "Il-fajls jidhru f’bloċċi, l-iktar ġodda l-ewwel. Stampa turi ruħha; kull fajl ieħor juri ikona tat-tip tiegħu. L-isem tal-fajl jinsab taħt kull blokk, u l-isem sħiħ jidher meta tqiegħed il-puntatur fuqu.",
+      "Agħfas blokk biex tiftaħ il-fajl. Minn hemm tista’ <strong>Tniżżlu</strong> jew <strong>Issejvjah f’Docs</strong>.",
+      "Meta konversazzjoni jkollha aktar fajls milli jidhru f’paġna waħda, <strong>Li jmiss</strong> u <strong>Ta’ qabel</strong> taħt il-bloċċi jmorru bejn il-paġni."
+    ],
+    "notes": [
+      "Ma’ aġent, it-tab jkopri kull konversazzjoni li kellek miegħu u t-threads tat-tweġibiet tagħhom, mhux biss dik miftuħa.",
+      "F’konversazzjoni ma’ aġent wieħed, link bl-isem tal-aġent, bħal <strong>Id-dokumenti ta’ Scout</strong>, jinsab fil-quċċata tat-tab. Jiftaħ id-dokumenti li l-aġent iżomm fuq il-paġna tiegħu. Dan hemm għall-aġenti li għamlu n-nies, meta tkun tista’ tiftaħ id-dokumenti tagħhom. L-Assistent Personali u l-aġenti integrati l-oħra ma jżommu l-ebda dokument tagħhom infushom, għalhekk il-konversazzjonijiet tagħhom ma jurux link.",
+      "Tara biss il-fajls li tista’ tiftaħ. Fajl f’messaġġ imħassar ma jibqax jidher fil-lista.",
+      "Fajl mibgħut waqt li t-tab ikun miftuħ jidher l-ewwel darba li terġa’ tiftaħ it-tab."
+    ]
+  },
   "failures": {
     "title": "Meta xi ħaġa tmur ħażin",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Il-konversazzjoni tiegħek mal-Assistent Personali tiegħek, jew ma’ aġent integrat, hija privata għalik, u hemm l-aġent jaħdem bil-permessi tiegħek.",
       "L-aġenti iwieġbu bl-istess tul li kollega jwieġeb. Jekk titlobhom aktar dettall, jagħtuh.",
+      "Jekk ma tistax tinbeda konversazzjoni, il-messaġġ tiegħek jibqa’ fil-kaxxa u r-raġuni tidher fuqha, sabiex ma titlifx xejn minn dak li kiteb.",
+      "Wara li jkollok konversazzjoni ma’ aġent, il-paġna tal-ftuħ tiegħu turi <strong>Ibda bl-aħħar konversazzjoni</strong> fil-kantuniera t’isfel. Meta jkun mixgħul, jekk tagħżel l-aġent fil-menu jinfetaħ l-aħħar konversazzjoni tiegħek minflok il-paġna tal-ftuħ. Agħżel l-aġent mill-ġdid minn ġewwa dik il-konversazzjoni biex terġa’ tasal fil-paġna tal-ftuħ, fejn tista’ tfiha.",
       "Aġent jista’ jiskedalek xogħol għal aktar tard meta titlobu; ara <automations>triggers u awtomazzjonijiet</automations>.",
-      "Biex tistabbilixxi aġent, l-għodod tiegħu u l-mudell tiegħu, ara <agents>aġenti</agents>."
+      "Biex taqra jew tbiddel l-istruzzjonijiet, l-għodod u l-mudell ta’ aġent, agħfas <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tal-konversazzjoni tiegħek magħha; ara <agents>aġenti</agents>."
     ]
   }
 }
