@@ -19,7 +19,7 @@
       "<strong>Quem inicia sessão é uma pessoa, e não o agente.</strong> Abre o navegador da equipa a partir da sua própria conversa, inicia sessão na conta da forma habitual e confirma que o início de sessão é partilhado com a equipa. A partir daí, os agentes com acesso ao navegador trabalham nessa conta.",
       "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página pede uma palavra-passe ou um código, introduz-os através de um cartão de entrada segura. O agente nunca os vê, e nunca aparecem numa conversa.",
       "<strong>O pessoal continua pessoal.</strong> As suas contas próprias — o seu email pessoal, o seu banco — são um início de sessão pessoal, usado apenas na sua conversa privada com os seus próprios agentes. Ninguém mais na equipa as consegue alcançar.",
-      "<strong>Um interruptor por agente.</strong> O acesso ao navegador é um interruptor no separador Acesso do agente. Um agente sem ele nunca abre o navegador."
+      "<strong>Um interruptor por agente.</strong> O acesso ao navegador é um interruptor em <strong>Avançado</strong> → <strong>Acesso</strong> do agente. Um agente sem ele nunca abre o navegador."
     ]
   },
   "control": {

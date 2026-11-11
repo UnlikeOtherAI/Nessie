@@ -44,12 +44,13 @@
   "columns": {
     "title": "Colunas",
     "text": [
-      "Cada coluna pertence a uma fase: <strong>A fazer</strong>, <strong>Em curso</strong>, <strong>Revisão</strong> ou <strong>Concluído</strong>. A fase é aquilo que o estado de um ticket segue, por isso os agentes e as aprovações continuam a funcionar, seja qual for o nome que dê à coluna."
+      "Os quadros personalizados usam os nomes de coluna que escolher. Os controlos de mapeamento de etapa e de estado da origem só aparecem quando esse quadro tem uma fonte ligada. Os estados existentes dos tickets e os fluxos de trabalho dos agentes são mantidos quando renomeia ou reordena as colunas. A ordem desta lista é a ordem da esquerda para a direita no quadro."
     ],
     "steps": [
       "Abra <strong>Definições do quadro…</strong> → <strong>Colunas</strong>.",
-      "Para adicionar uma, escreva um nome ao lado de <strong>Adicionar coluna</strong>, escolha a sua fase e escolha <strong>Adicionar coluna</strong>. Um emoji é opcional.",
-      "Mude o nome de uma coluna editando-o; mova-a com as setas; altere a sua fase com o menu ao lado.",
+      "Para adicionar uma, escreva um nome ao lado de <strong>Adicionar coluna</strong> e carregue em <strong>Adicionar coluna</strong>. Um emoji é opcional.",
+      "Mude o nome de uma coluna editando-o. Arraste a sua pega de três barras para cima ou para baixo para alterar a ordem. Com o teclado, foque a pega, carregue em Espaço, use as setas para cima e para baixo e carregue em Espaço para a largar. Escape cancela um movimento.",
+      "Se este quadro tiver uma fonte ligada, escolha a etapa de cada coluna e os estados externos que ela mostra. As fontes ligadas a outros quadros não acrescentam aqui controlos de mapeamento; veja <sources>Fontes de quadro ligadas</sources>.",
       "<strong>Eliminar</strong> remove uma coluna. Os seus tickets passam para a primeira coluna da mesma fase; nenhum trabalho é eliminado."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipos de ticket e épicos",
     "text": [
-      "Um tipo de ticket diz o que é um ticket: um erro, uma funcionalidade, um trabalho de design. Cada quadro tem os seus próprios tipos; um novo quadro começa com Erro, Funcionalidade e Épico. Faça a gestão em <strong>Definições do quadro…</strong> → <strong>Tipos</strong>: <strong>Novo tipo</strong> acrescenta um com um nome, cor e marca, e cada tipo pode ser renomeado, recolorido, reordenado ou eliminado. Eliminar um tipo pergunta qual o tipo que os seus tickets devem passar a ter."
+      "Um tipo de ticket indica o que é um ticket: um erro, uma funcionalidade, um trabalho de design. Cada quadro tem os seus próprios tipos; um quadro novo começa com Bug, Feature e Epic. Abra <strong>Definições do quadro…</strong> → <strong>Tipos</strong>. Escolha o botão de lápis <strong>Editar</strong> ao lado de um tipo, altere o nome e escolha <strong>Guardar</strong> ou <strong>Cancelar</strong>. Os controlos de cor e de marca alteram a aparência. Arraste a mesma pega de três barras usada no separador Colunas para reordenar os tipos; os controlos de teclado funcionam da mesma forma. Esta é a ordem mostrada ao escolher o tipo de um ticket.",
+      "<strong>Novo tipo</strong> adiciona um com nome, cor e marca. Um tipo é um ticket normal ou um épico, escolhido ao ser criado. Ao eliminar um tipo, pergunta-se para que tipo devem passar os seus tickets."
     ]
   },
   "epics": {
