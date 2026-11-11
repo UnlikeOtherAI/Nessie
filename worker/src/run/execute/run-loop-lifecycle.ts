@@ -47,6 +47,15 @@ export const createRunLoopLifecycle = (
   | 'reviewCompletion'> => {
   const { normalizeToolName } = input
   let continuationPending = false
+  const workSettled = async (boundary?: 'effects') => {
+    if (context.boardResearchWorkId) {
+      const work = await deps.prisma.agentTicketWork.findFirst({ where: { id: context.boardResearchWorkId,
+        agentId: context.agent.id, threadId: context.run.threadId },
+      select: { researchReadyEventId: true, status: true } })
+      if (work?.researchReadyEventId && work.status === 'done') return true
+    }
+    return goalWorkSettled(deps.prisma, context, boundary)
+  }
   return {
     arrivals: createRunArrivals(deps, context, {
       crashCheckpoint: input.crashCheckpoint,
@@ -55,9 +64,9 @@ export const createRunLoopLifecycle = (
       thoughtLog: input.thinkingRecorder,
       watermark: input.conversation.watermark,
     }),
-    checkWorkSettled: (boundary?: 'effects') => goalWorkSettled(deps.prisma, context, boundary),
+    checkWorkSettled: workSettled,
     reviewCompletion: async (messages, outputText, options) => {
-      if (await goalWorkSettled(deps.prisma, context)) {
+      if (await workSettled()) {
         return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }

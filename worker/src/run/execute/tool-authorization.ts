@@ -1,4 +1,5 @@
 import { auditDenial } from './tool-authorization-audit.js'
+import { BOARD_RESEARCH_BUILTIN_TOOL_IDS, BOARD_RESEARCH_TICKET_MUTATION_IDS, BOARD_RESEARCH_TOOL_REFUSAL } from './board-research-confinement.js'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
 import { runToolConfinement } from './run-tool-confinement.js'
 import { RequestedHostedEmailArgsSchema } from
@@ -78,6 +79,14 @@ export const authorizeToolExecution = async (
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
+  const foreignResearchTicket = BOARD_RESEARCH_TICKET_MUTATION_IDS.has(toolName)
+    && args.ticketId !== context.ticketWorkScope?.taskId
+  if (context.boardResearchWorkId && (foreignResearchTicket || !BOARD_RESEARCH_BUILTIN_TOOL_IDS.has(toolName)
+    && !context.boardResearchMcpNames?.has(toolName))) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'board_research' }, 'ticket_work_standing')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args,
+      { message: BOARD_RESEARCH_TOOL_REFUSAL, reason: 'ticket_work_standing' }) }
+  }
 
   if (!await privateTicketToolTargetAllowed(prisma, context, toolActorContext, toolName, args)) {
     const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'

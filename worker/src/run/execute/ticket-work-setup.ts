@@ -47,6 +47,7 @@ const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_update', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
+  'ticket_research_ready',
   'ticket_attachment_list',
 ])
 
@@ -137,6 +138,7 @@ export const ticketWorkHostOutputRefusal = (
   : null
 
 export type TicketWorkRunFacts = {
+  boardResearch?: boolean
   /** The record has started a coding session, ever: what its machine answered is in its history. */
   heldSessions: boolean
   live: boolean
@@ -162,10 +164,11 @@ export const loadTicketWorkRunFacts = async (
   if (!isTicketWorkRun(input.actorContext) || !workId) return null
   const work = await prisma.agentTicketWork.findFirst({
     where: { id: workId, agentId: input.agentId, threadId: input.threadId },
-    select: { projectId: true, sessionIds: true, taskId: true, status: true },
+    select: { projectId: true, sessionIds: true, taskId: true, status: true, boardResearchAuthorization: true },
   })
   return work
     ? {
+        ...(work.boardResearchAuthorization ? { boardResearch: true } : {}),
         heldSessions: work.sessionIds.length > 0,
         live: LIVE.has(work.status),
         projectId: work.projectId,

@@ -1,4 +1,5 @@
 import { createWorkerPersonReader } from '../person-displays.js'
+import { prepareBoardResearchCrm } from '../board-research-crm.js'
 import { attributionFromActorContext } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -34,12 +35,16 @@ export const deepCrmContinuationOf = (payload: RunExecuteJobPayload): DeepCrmCon
 }
 
 /** The run's connector toolset: every MCP row it may call, DeepWater's and DeepCRM's included. */
-export const buildRunMcpToolset = (
+export const buildRunMcpToolset = async (
   deps: ExecutionDependencies,
   context: RunContext,
   payload: RunExecuteJobPayload,
   input: { deepWaterHandoffGuard: DeepWaterHandoffGuard; toolPolicy: McpToolPolicy },
-) => buildMcpToolset(
+) => {
+  const boardResearch = await prepareBoardResearchCrm(deps.prisma,
+    { actorContext: payload.actorContext, runId: context.run.id }, deps.humanAuthorityAdmission)
+  if (boardResearch) context.boardResearchWorkId = payload.actorContext.actionContext.ticketWorkId
+  const toolset = await buildMcpToolset(
   deps.prisma,
   context.channel.organizationId,
   input.toolPolicy,
@@ -69,6 +74,7 @@ export const buildRunMcpToolset = (
     ...(deps.mcpDispatch ? { dispatchMcpTool: deps.mcpDispatch } : {}),
     secretResolver: deps.mcpSecrets?.resolver,
     deepCrm: {
+      boardResearch,
       uoaAssuranceResolver: deps.uoaAssuranceResolver,
       readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
         organizationId: context.channel.organizationId,
@@ -102,3 +108,9 @@ export const buildRunMcpToolset = (
     },
   },
 )
+  if (boardResearch) {
+    toolset.entries.splice(0, toolset.entries.length, ...toolset.entries.filter(entry => entry.deepCrm?.role === 'tool'))
+    context.boardResearchMcpNames = new Set(toolset.entries.map(entry => entry.exposedName))
+  }
+  return toolset
+}

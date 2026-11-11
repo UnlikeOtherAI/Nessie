@@ -610,7 +610,8 @@
         "trigger_failed": "Il trigger non ha potuto avviare il lavoro ed è stato disattivato. Il proprietario può correggerlo dalla pagina Trigger.",
         "machine_offline": "La macchina del ticket è offline, quindi l’agente non è stato attivato. Il lavoro riprenderà quando si riconnetterà.",
         "limit_hours": "Il lavoro ha esaurito le ore consentite dalla macchina e si è fermato. Per continuare, sposta il ticket fuori da una colonna iniziale e poi di nuovo dentro.",
-        "limit_cost": "Il lavoro ha esaurito il budget di accesso alla macchina e si è fermato. Per continuare, sposta il ticket fuori da una colonna iniziale e poi di nuovo dentro."
+        "limit_cost": "Il lavoro ha esaurito il budget di accesso alla macchina e si è fermato. Per continuare, sposta il ticket fuori da una colonna iniziale e poi di nuovo dentro.",
+        "research_owned": "Questo agente è ancora responsabile di un’altra azienda o di un’azione incerta. Risolvi prima quel lavoro."
       },
       "reentry": {
         "agent_origin": "Riportato da un agente, il lavoro non è ripreso. Può riprenderlo una persona autorizzata a modificare il board.",
@@ -637,7 +638,8 @@
         "session_closed": "una sessione di programmazione è stata chiusa",
         "reminder": "un promemoria",
         "quiet": "non era pianificato altro",
-        "machine_back_online": "la macchina è tornata online"
+        "machine_back_online": "la macchina è tornata online",
+        "research_resumed": "la ricerca sulla stessa azienda è ripresa dopo la pausa"
       },
       "machineRefusal": {
         "policy_not_live": "Eseguito senza macchina: l’accesso macchina per questo trigger non è più attivo.",
@@ -691,7 +693,9 @@
         "trigger_disabled": "l’attivatore è stato disabilitato",
         "identity_unverifiable": "non è stato possibile verificare l’identità",
         "goal_completed": "l’obiettivo esplicito è stato completato",
-        "goal_stopped": "la persona ha interrotto l’obiettivo"
+        "goal_stopped": "la persona ha interrotto l’obiettivo",
+        "research_complete": "le prove della ricerca sono state consegnate",
+        "research_effect_uncertain": "il risultato di un’azione CRM è incerto; l’azienda resta in attesa"
       },
       "headline": "{{agent}} · {{status}} · avviato alle {{time}}",
       "limitRemedy": "Per continuare, sposta il ticket fuori da una colonna di avvio e poi riportalo dentro.",
@@ -775,7 +779,29 @@
     "typesHint": "Senza selezione sono inclusi tutti i tipi di ticket.",
     "workProject": "Progetto di lavoro",
     "chooseWorkProject": "Scegli un progetto di lavoro",
-    "privateAssignmentHint": "Il lavoro inizia solo quando una persona assegna esplicitamente questo agente a un ticket."
+    "privateAssignmentHint": "Il lavoro inizia solo quando una persona assegna esplicitamente questo agente a un ticket.",
+    "research": {
+      "title": "Un’azienda alla volta",
+      "hint": "Facoltativo. Un coordinatore designato può accodare attività aziendali per questo ricercatore.",
+      "enable": "Attiva la ricerca aziendale autorizzata",
+      "authority": "La persona che autorizza questo flusso permette le azioni CRM selezionate. Il suo accesso attuale viene verificato a ogni azione. Mettere in pausa la regola mantiene assegnata l’azienda in corso.",
+      "coordinator": "Coordinatore",
+      "chooseAgent": "Scegli il coordinatore",
+      "reviewColumn": "Colonna pronta per la revisione",
+      "chooseColumn": "Scegli una colonna di revisione",
+      "reviewRule": "Regola di revisione del coordinatore",
+      "chooseRule": "Scegli la sua regola di attività",
+      "unnamedRule": "Regola di attività senza nome",
+      "toolsHint": "Scegli solo azioni CRM già consentite. Questa approvazione non attiva strumenti. Indica esplicitamente le azioni di sola lettura per verificare gli esiti incerti.",
+      "readbackTool": "Sola lettura: può verificare un esito incerto",
+      "loadFailed": "Impossibile caricare gli agenti, le regole o le azioni CRM attuali. Riprova prima di salvare.",
+      "indexing": "I dossier conservano testo completo e collegamenti. Questo flusso salta gli embedding IA quando li salva. Apri il documento completo dal collegamento nell’attività o nel CRM; il richiamo semantico automatico non è garantito.",
+      "local": "Imposta prima il modello locale di questo ricercatore in Impostazioni. Se manca o non è disponibile, il lavoro sull’azienda resta sospeso senza passare al cloud.",
+      "incomplete": "Scegli coordinatore, colonna e regola di revisione, azioni CRM consentite e almeno un’azione di sola lettura.",
+      "authorityRefused": "Devono essere disponibili l’autorizzazione originale e i permessi attuali per team, bacheca, modello locale e CRM. Accedi come la persona che ha autorizzato il lavoro o correggi le scelte segnalate.",
+      "authorityUnavailable": "L’autorizzazione originale non è disponibile. L’azienda resta in attesa; riprova quando il servizio di autorizzazione sarà disponibile.",
+      "authorityMissing": "Una persona deve autorizzare esplicitamente questo flusso della bacheca. Agenti e accessi associati non possono attivarlo."
+    }
   },
   "document": {
     "space": "Spazio",

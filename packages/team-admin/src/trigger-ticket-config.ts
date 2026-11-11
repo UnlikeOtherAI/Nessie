@@ -274,6 +274,14 @@ export const resolveTicketChangedTrigger = async (
   }
   const pickup = config.pickup ? resolvePickup(board, config.pickup.columns, refusals) : []
   checkEndOn(board, config.endOn, refusals)
+  if (config.boardResearch) {
+    const ready = board.columns.find(column => column.id === config.boardResearch?.readyColumnId)
+    if (!config.pickup?.assignOnPickup || !ready || ready.category !== 'review'
+      || endsWork(ready, config.endOn) || pickup.some(entry => entry.column.id === ready.id)) {
+      refusals.push({ path: 'boardResearch', reason: 'Serial research needs assignment on pickup, '
+        + 'and a Review column that neither starts nor ends research before the explicit handoff.' })
+    }
+  }
   for (const { column, index } of pickup) {
     if (!endsWork(column, config.endOn)) continue
     refusals.push({
@@ -292,6 +300,7 @@ export const resolveTicketChangedTrigger = async (
   return {
     config: {
       boardId: board.id,
+      ...(config.boardResearch === undefined ? {} : { boardResearch: config.boardResearch }),
       onAssignment: config.onAssignment,
       typeIds: config.typeIds,
       pickup: config.pickup ? { assignOnPickup: config.pickup.assignOnPickup, columnIds } : null,
@@ -314,10 +323,11 @@ export const resolveTicketChangedTrigger = async (
 export const ticketChangedConfigAsInput = (stored: unknown): Record<string, unknown> => {
   const parsed = TicketChangedWorkConfigSchema.safeParse(stored)
   if (!parsed.success) return {}
-  const { boardId, endOn, follow, instructions, pickup,
+  const { boardId, boardResearch, endOn, follow, instructions, pickup,
     onAssignment, typeIds } = parsed.data
   return {
     boardId,
+    ...(boardResearch === undefined ? {} : { boardResearch }),
     onAssignment,
     typeIds,
     endOn,

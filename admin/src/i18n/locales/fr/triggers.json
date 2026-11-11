@@ -610,7 +610,8 @@
         "trigger_failed": "Ce déclencheur n’a pas pu démarrer le travail et a été désactivé. Son propriétaire peut corriger le problème dans la page Déclencheurs.",
         "machine_offline": "La machine de ce ticket est hors ligne ; l’agent n’a pas été réveillé. Le travail reprendra à sa reconnexion.",
         "limit_hours": "Le travail a utilisé toutes les heures machine autorisées et s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le.",
-        "limit_cost": "Le travail a épuisé son budget d’accès machine et s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le."
+        "limit_cost": "Le travail a épuisé son budget d’accès machine et s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le.",
+        "research_owned": "Cet agent reste responsable d’une autre entreprise ou d’une action incertaine. Résolvez d’abord ce travail."
       },
       "reentry": {
         "agent_origin": "Ramené par un agent ; le travail n’a pas repris. Une personne autorisée à modifier le tableau peut le reprendre.",
@@ -637,7 +638,8 @@
         "session_closed": "une session de programmation a été fermée",
         "reminder": "un rappel",
         "quiet": "rien d’autre n’était planifié",
-        "machine_back_online": "la machine est reconnectée"
+        "machine_back_online": "la machine est reconnectée",
+        "research_resumed": "la recherche sur la même entreprise a repris après la pause"
       },
       "machineRefusal": {
         "policy_not_live": "Exécuté sans machine : l’accès machine de ce déclencheur n’est plus actif.",
@@ -691,7 +693,9 @@
         "trigger_disabled": "le déclencheur a été désactivé",
         "identity_unverifiable": "l’identité n’a pas pu être vérifiée",
         "goal_completed": "l’objectif explicite a été terminé",
-        "goal_stopped": "la personne a arrêté l’objectif"
+        "goal_stopped": "la personne a arrêté l’objectif",
+        "research_complete": "les preuves de recherche ont été transmises",
+        "research_effect_uncertain": "le résultat d’une action CRM est incertain ; l’entreprise reste en attente"
       },
       "headline": "{{agent}} · {{status}} · démarré à {{time}}",
       "limitRemedy": "Pour continuer, sortez le ticket d’une colonne de démarrage, puis replacez-le dedans.",
@@ -775,7 +779,29 @@
     "typesHint": "Sans sélection, tous les types de tickets sont inclus.",
     "workProject": "Projet de travail",
     "chooseWorkProject": "Choisir un projet de travail",
-    "privateAssignmentHint": "Le travail commence uniquement lorsqu’une personne affecte explicitement cet agent à un ticket."
+    "privateAssignmentHint": "Le travail commence uniquement lorsqu’une personne affecte explicitement cet agent à un ticket.",
+    "research": {
+      "title": "Une entreprise à la fois",
+      "hint": "Facultatif. Un coordinateur désigné peut mettre des tâches d’entreprise en attente pour cet agent de recherche.",
+      "enable": "Activer la recherche d’entreprise autorisée",
+      "authority": "La personne qui autorise ce processus permet les actions CRM sélectionnées. Son accès actuel est vérifié pour chaque action. Mettre la règle en pause conserve l’entreprise en cours.",
+      "coordinator": "Coordinateur",
+      "chooseAgent": "Choisir le coordinateur",
+      "reviewColumn": "Colonne prête pour vérification",
+      "chooseColumn": "Choisir une colonne de vérification",
+      "reviewRule": "Règle de vérification du coordinateur",
+      "chooseRule": "Choisir sa règle de tâches",
+      "unnamedRule": "Règle de tâches sans nom",
+      "toolsHint": "Choisir uniquement des actions CRM déjà accordées. Cette autorisation n’active aucun outil. Marquer explicitement les actions en lecture seule pour vérifier les résultats incertains.",
+      "readbackTool": "Lecture seule : peut vérifier un résultat incertain",
+      "loadFailed": "Impossible de charger les agents, règles ou actions CRM actuels. Réessayez avant d’enregistrer.",
+      "indexing": "Les dossiers conservent leur texte intégral et leurs liens. Ce processus ne crée pas d’embeddings IA lors de leur enregistrement. Ouvrez le document complet depuis la tâche ou le lien CRM ; le rappel sémantique automatique n’est pas garanti.",
+      "local": "Définissez d’abord le propre modèle local de cet agent dans Paramètres. Un modèle local absent ou hors ligne suspend le travail sur l’entreprise sans recours au cloud.",
+      "incomplete": "Choisissez le coordinateur, la colonne et la règle de vérification, les actions CRM autorisées et au moins une action en lecture seule.",
+      "authorityRefused": "L’autorisation d’origine et les droits actuels sur l’équipe, le tableau, le modèle local et le CRM doivent être disponibles. Connectez-vous avec le compte de la personne ayant autorisé ce travail ou corrigez les choix signalés.",
+      "authorityUnavailable": "L’autorisation d’origine est indisponible. L’entreprise reste en attente ; réessayez lorsque le service d’autorisation est disponible.",
+      "authorityMissing": "Une personne doit autoriser explicitement ce processus du tableau. Les agents et les accès associés ne peuvent pas l’activer."
+    }
   },
   "document": {
     "space": "Espace",

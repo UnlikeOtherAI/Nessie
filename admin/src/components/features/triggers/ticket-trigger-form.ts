@@ -1,5 +1,7 @@
 import {
   DEFAULT_TICKET_FOLLOW_KINDS,
+  BoardResearchPolicySchema,
+  type BoardResearchPolicy,
   TicketChangedWorkConfigSchema,
   type ColumnCategory,
   type TicketFollowKind,
@@ -21,6 +23,7 @@ import { triggerText } from '../../../lib/trigger-text'
 export type TicketInstructionSection = 'general'
 
 export type TicketTriggerFormState = {
+  boardResearch?: BoardResearchPolicy | null
   boardId: string
   /** Draft-only project choice; the server derives authority from boardId. */
   projectId?: string
@@ -76,6 +79,7 @@ export const ticketStateFromConfig = (config: unknown): TicketTriggerFormState =
   }
   return {
     boardId: stored.boardId,
+    ...(stored.boardResearch === undefined ? {} : { boardResearch: stored.boardResearch }),
     pickupColumnIds: stored.pickup?.columnIds ?? [],
     assignOnPickup: stored.pickup?.assignOnPickup ?? true,
     followKinds: [...stored.follow.kinds],
@@ -109,9 +113,13 @@ export const buildTicketConfig = (state: TicketTriggerFormState): TicketConfigRe
   if (!general) {
     return { error: triggerText('ticket.errors.instructions'), field: 'instructions' }
   }
+  if (state.boardResearch && !BoardResearchPolicySchema.safeParse(state.boardResearch).success) {
+    return { error: triggerText('ticket.research.incomplete'), field: 'boardResearch' }
+  }
   return {
     config: {
       boardId: state.boardId,
+      ...(state.boardResearch === undefined ? {} : { boardResearch: state.boardResearch }),
       pickup: state.pickupColumnIds.length > 0
         ? { assignOnPickup: state.assignOnPickup, columns: state.pickupColumnIds.map((id) => ({ id })) }
         : null,
@@ -138,10 +146,12 @@ export type TicketFormField =
   | 'onAssignment'
   | 'typeIds'
   | 'instructions'
+  | 'boardResearch'
 
 const FIELD_ROOTS: readonly TicketFormField[] = [
   'targetChannelId', 'boardId', 'pickup', 'follow', 'endOn', 'onAssignment', 'typeIds',
   'instructions',
+  'boardResearch',
 ]
 
 /** `pickup.columns[0]` → `pickup`: the field a refusal's path names, or null for one the editor has no field for. */

@@ -325,6 +325,15 @@ own admin test. Browser coverage: `test:e2e:model-tiers` (behaviour) and
 `test:e2e:models-home` (every state, pictured); see
 [browser suites](../testing/browser-suites.md).
 
+## Run routing verification
+
+Export `DATABASE_URL` for an exclusive migrated PostgreSQL database and `TZ=UTC`,
+then run `pnpm exec turbo run test:organisation-model --filter=@nessie/worker --concurrency=1`.
+The real runner test checks the saved tier pin, outgoing main-request model,
+ledger model, resume pin and refusal without an inference request when the team's
+residency has no model. Its mock provider explicitly reports the scripted tier
+model; the mock server otherwise reports its default, independently of the request.
+
 ## Customer price disclosure
 
 Super users → AI models → All models uses the Ledger model alias as the

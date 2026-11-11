@@ -154,7 +154,7 @@ export const buildMcpToolset = async (
     rows: rows.filter(isManagedDeepCrmRow).flatMap((row) => {
       const originalToolName = extractOriginalToolName(row)
       return originalToolName && row.mcpInstanceId && row.mcpInstance
-        ? [{ teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId, originalToolName,
+        ? [{ registryEntryId: row.id, teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId, originalToolName,
           metadata: row.metadata }]
         : []
     }),

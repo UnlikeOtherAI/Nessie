@@ -233,6 +233,10 @@ export const TicketChangedTriggerConfigSchema = z
     boardId: uuid
       .optional()
       .describe('The board whose tickets this trigger works. May be left out when the project has one board.'),
+    boardResearch: stored.boardResearch.describe(
+      'Explicit human-sponsored serial research. Null keeps ordinary human-origin admission. '
+      + 'Only a person can authorize the exact coordinator, receiving rule and CRM tools.',
+    ),
     onAssignment: stored.onAssignment,
     typeIds: stored.typeIds,
     pickup: z
