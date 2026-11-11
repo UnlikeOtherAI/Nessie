@@ -13,8 +13,10 @@
     "title": "Start a conversation",
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
-      "Pick an earlier conversation, or press <strong>New conversation</strong>. Each conversation keeps its own context, so a new subject is best started fresh.",
-      "Write what you need, as you would to a colleague, and attach files if they help. <strong>Try asking</strong> offers a few ideas in an empty conversation.",
+      "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen.",
+      "Send it. That starts a new conversation with your message as its first, and opens it. Each conversation keeps its own context, so a new subject is best started this way.",
+      "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
+      "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
       "The agent answers in the conversation. Its status shows in the list beside each conversation."
     ]
   },
@@ -80,6 +82,22 @@
       "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation."
     ]
   },
+  "files": {
+    "title": "Find a file from a conversation",
+    "intro": "Every file sent in a conversation, by you, by somebody else or by an agent, is on its <strong>Files</strong> tab. You do not have to scroll back to the message it came with.",
+    "steps": [
+      "Open the conversation and choose <strong>Files</strong> in the row of tabs above the messages.",
+      "The files are shown as tiles, newest first. A picture shows itself; any other file shows an icon for its type. The file’s name is under each tile, and the full name appears when you point at it.",
+      "Press a tile to open the file. From there you can <strong>Download</strong> it or <strong>Save to Docs</strong>.",
+      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages."
+    ],
+    "notes": [
+      "With an agent, the tab covers every conversation you have had with it and their reply threads, not only the one that is open.",
+      "In a conversation with one agent, a link with the agent’s name, such as <strong>Scout’s documents</strong>, sits at the top of the tab. It opens the documents the agent keeps on its own page. It is there for agents that people made, when you may open their documents. The Personal Assistant and the other built-in agents keep no documents of their own, so their conversations show no link.",
+      "You see only the files you may open. A file on a deleted message is no longer listed.",
+      "A file sent while the tab is open appears the next time you open the tab."
+    ]
+  },
   "failures": {
     "title": "When something goes wrong",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Your conversation with your Personal Assistant, or with a built-in agent, is private to you, and there the agent works with your permissions.",
       "Agents answer at the length a colleague would. Ask for more detail and they give it.",
+      "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
+      "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",
       "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
-      "To set up an agent, its tools and its model, see <agents>agents</agents>."
+      "To read or change an agent’s instructions, tools and model, press <strong>Open agent page</strong> in the title bar of your conversation with it; see <agents>agents</agents>."
     ]
   }
 }

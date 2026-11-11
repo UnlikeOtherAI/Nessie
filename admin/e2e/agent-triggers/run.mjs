@@ -203,7 +203,7 @@ try {
       await context.close()
     }
 
-    // 1c. From the agent's own Triggers panel (its page's Schedule tab, a
+    // 1c. From the agent's own Triggers panel (its page's Triggers tab, a
     // conversation's Triggers tab): the editor is the CTO's and nobody else's.
     {
       const { context, errors, page } = await openPage(browser, options, `agent&channel=${CHANNEL_ID}`)

@@ -28,6 +28,8 @@ export const contextStrategyCases = async (harness) => {
 
   for (const gate of ['builtin=1', 'readonly=1']) {
     const restricted = await harness.open(`scenario=settings&pref=advanced&${gate}`)
+    // The same fold for every reader: what the model's More options hold is shown inert.
+    await restricted.getByTestId('agent-model-more').locator('summary').click()
     const disabled = restricted.getByLabel('Working context', { exact: true })
     await disabled.waitFor({ timeout: SETTLE_MS })
     assert.equal(await disabled.isDisabled(), true)

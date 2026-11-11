@@ -104,6 +104,17 @@ export const attachmentPath = (id: string): string => `/api/attachments/${id}`
 export const attachmentThumbnailPath = (id: string): string =>
   `/api/attachments/${id}/thumbnail`
 
+/**
+ * Where an attachment's inline preview comes from: its thumbnail when it has
+ * one, else the original for an image (stored before thumbnails existed, which
+ * are never backfilled), else nowhere — the caller draws a file glyph or pill.
+ */
+export const attachmentPreviewPath = (
+  attachment: Pick<AttachmentRecord, 'hasThumbnail' | 'id' | 'kind'>,
+): string | null => attachment.hasThumbnail
+  ? attachmentThumbnailPath(attachment.id)
+  : attachment.kind === 'image' ? attachmentPath(attachment.id) : null
+
 // Fetch authenticated bytes, then hand them to the native save/share bridge or
 // a transient browser download link. Never navigate the WebView to a blob URL.
 export const downloadAuthedPath = async (

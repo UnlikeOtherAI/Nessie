@@ -284,6 +284,28 @@ const sendNamingMessage = async (page, threadId, text) => {
 }
 
 /**
+ * Type into an agent home's message box and send: the first message of a
+ * conversation that does not exist yet. Answers with the conversation it was
+ * said in and the name that message gave it, both read from the thread's own
+ * message route — the home opens the conversation through the start door and
+ * then says the message exactly as any composer does.
+ */
+const sendFirstMessage = async (page, text) => {
+  const created = page.waitForResponse(
+    (response) => response.request().method() === 'POST'
+      && /^\/api\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname),
+    { timeout: 90_000 },
+  )
+  await sendMessage(page, text)
+  const response = await created
+  assert.equal(response.status(), 201, `the first message was accepted (${text})`)
+  const threadId = new URL(response.url()).pathname.split('/')[3]
+  await page.waitForURL((url) => url.pathname.endsWith(`/threads/${threadId}`), { timeout: 30_000 })
+  const payload = await response.json()
+  return { threadId, title: payload?.data?.conversationTitle ?? null }
+}
+
+/**
  * The agents the column is offering, through whichever control this width drew.
  *
  * `TabBar` lays the names out as a `radiogroup` when they fit and collapses to
@@ -541,14 +563,31 @@ const main = async () => {
         'a DM nobody has talked in has no conversations column')
       assert.equal(await page.getByTestId('agent-conversations-tab').count(), 0,
         'nor a Conversations section')
-      assert.match(await page.getByTestId('agent-session-home').last().innerText(), /Start a conversation/u,
-        'and its home asks for the first one')
+      assert.match(await page.getByTestId('agent-session-home').last().innerText(),
+        /Start a new conversation for each subject/u, 'and its home asks for the first one')
+      assert.equal(await page.getByTestId('agent-session-home').getByRole('switch').count(), 0,
+        'with no latest conversation to open, the home offers no switch for it')
     }
-    assert.equal(await desktop.locator('form.admin-compose:visible').count(), 0,
-      'the agent home has no selected session composer')
-    assert.equal(await desktop.getByTestId('agent-session-home').getByRole('button', {
-      name: 'New conversation',
-    }).count(), 1, 'the home offers a new session')
+    // The home starts a conversation with a message box, not a button: the
+    // one composer, in the middle of the page at 1280 px with the caret in it,
+    // and under the page at the bottom edge on a phone, where nothing is
+    // focused for the keyboard to cover the page.
+    const desktopHome = desktop.getByTestId('agent-session-home')
+    assert.equal(await desktopHome.getByRole('button', { name: 'New conversation' }).count(), 0,
+      'the home has no New conversation button')
+    assert.equal(await desktopHome.locator('form.admin-compose:visible').count(), 1,
+      'the home’s message box stands inside it')
+    await desktop.waitForFunction(
+      () => document.activeElement?.getAttribute('contenteditable') === 'true', undefined, { timeout: 15_000 })
+    const phoneHome = gallery.pages.phone.getByTestId('agent-session-home').last()
+    assert.equal(await phoneHome.locator('form.admin-compose').count(), 0, 'a phone’s home holds no box of its own')
+    assert.equal(await gallery.pages.phone.locator('form.admin-compose:visible').count(), 1,
+      'its box is the surface’s, under the home')
+    assert.equal(await gallery.pages.phone.evaluate(
+      () => document.activeElement?.getAttribute('contenteditable') ?? null), null,
+    'and a phone’s box is not focused on arrival')
+    await shot(desktop, SCREENSHOTS, 'home-message-box', 'desktop')
+    await shot(gallery.pages.phone, SCREENSHOTS, 'home-message-box', 'phone')
 
     // From here the reader prefers Tree: their DM's conversations are the rows
     // under its row in the sidebar, which the cases below read.
@@ -622,10 +661,11 @@ const main = async () => {
     })
 
     // ---- start-two --------------------------------------------------------
-    // Two presses, two threads, two isolated jobs. While the DM holds nothing
+    // Two starts, two threads, two isolated jobs. While the DM holds nothing
     // its sidebar doorway leads home and opens nothing — the home is where a
-    // first conversation starts — so the first is the home's press and the
-    // second the sidebar's, once the first is listed under the DM.
+    // first conversation starts — so the first is what is typed into the
+    // home's message box and the second the sidebar's press, once the first is
+    // listed under the DM.
     await goto(desktop, dmGeneral)
     await composer(desktop).waitFor({ timeout: 60_000 })
     const dmThreadCount = () => pipeline.prisma.thread.count({ where: { channelId: fixture.dmRoom.id } })
@@ -639,10 +679,10 @@ const main = async () => {
     const started = []
     for (const question of [ALPHA_QUESTION, BETA_QUESTION]) {
       const before = desktop.url()
-      if (started.length === 0) {
-        await desktop.getByTestId('agent-session-home')
-          .getByRole('button', { exact: true, name: 'New conversation' }).click()
-      } else {
+      // The home's box sends the question itself as the first message of a
+      // conversation it opens; the sidebar opens an empty one to type into.
+      const fromHome = started.length === 0 ? await sendFirstMessage(desktop, question) : null
+      if (!fromHome) {
         await desktop.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
         await sidebarNewConversation(desktop, fixture.agent.name).click()
       }
@@ -651,6 +691,10 @@ const main = async () => {
       await desktop.waitForURL((url) => url.href !== before
         && new RegExp(`${fixture.dmRoom.id}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname))
       const threadId = desktop.url().split('/threads/')[1]
+      if (fromHome) {
+        assert.equal(fromHome.threadId, threadId, 'the home opens the conversation its message was said in')
+        assert.equal(await dmThreadCount(), threadsBeforeHome + 1, 'and opened exactly one')
+      }
       assert.ok(!started.includes(threadId), 'the second press opens a second thread, not the first')
       // The reader is here to say the first thing; the caret has to be there.
       // The focus is applied on arrival rather than during the navigation, so
@@ -673,7 +717,7 @@ const main = async () => {
       // two "New conversation" rows tellable apart without anybody typing a
       // title. Asserted three times over, because three different readers
       // depend on it — the send's own response, the header, and the list.
-      const named = await sendNamingMessage(desktop, threadId, question)
+      const named = fromHome ? fromHome.title : await sendNamingMessage(desktop, threadId, question)
       assert.equal(named, question,
         'the send that named the conversation reports the name it chose')
       // The header takes the name from the send that gave it — no reload, no
@@ -715,16 +759,22 @@ const main = async () => {
     })
     runIds.push(alphaRun.id, betaRun.id)
 
-    // The live dot, while there still is one. The list polls at
-    // WATCHING_POLL_MS (5s) and each answer is delayed by the mock, so the
-    // window is real but not generous — hence a poll rather than one look.
+    // Both conversations are in the list by the name their first message gave
+    // them, and neither wears a run dot while its run is in flight: a green
+    // dot is the agent's own "its local model is online", never a
+    // conversation's (`AgentConversationList`). Until 2026-11-10 this step
+    // still waited for the "Running now" dot those rows lost on 2026-10-12.
     await goto(desktop, `${room}/threads/${alphaThreadId}`)
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
-    const sawLiveDot = await desktop.waitForFunction(() => {
+    await desktop.waitForFunction((titles) => {
       const rows = [...document.querySelectorAll('[data-testid="agent-conversation-row"]')]
-      return rows.some((row) => row.textContent?.includes('Running now'))
-    }, undefined, { timeout: 30_000 }).then(() => true).catch(() => false)
-    assert.ok(sawLiveDot, 'a conversation with a run in flight shows the live dot in the list')
+        .map((row) => row.textContent ?? '')
+      return titles.every((title) => rows.some((row) => row.includes(title)))
+    }, [ALPHA_QUESTION, BETA_QUESTION], { timeout: 30_000 })
+    assert.equal(
+      await desktop.locator('[data-testid="agent-conversation-row"]').filter({ hasText: 'Running now' }).count(), 0,
+      'a conversation with a run in flight wears no run dot in the list',
+    )
 
     const terminal = await pipeline.waitForTerminalRuns([alphaRun.id, betaRun.id], 90_000)
     assert.equal(terminal.get(alphaRun.id), 'completed', 'the first conversation’s run completes')
@@ -1368,7 +1418,7 @@ const main = async () => {
       plan,
       prisma: pipeline.prisma,
       screenshots: SCREENSHOTS,
-      sendNamingMessage,
+      sendFirstMessage,
       sidebarNewConversation,
     })
 

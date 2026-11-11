@@ -29,7 +29,7 @@ contracts. No native component changed.
 For the visibly changed settings, use the existing real-component fixture via
 `pnpm --filter @nessie/admin test:e2e:board-research`, with `CHROMIUM_PATH`, owned
 free API/admin ports and `NESSIE_LOG_HISTORY_EVIDENCE_DIR` outside the checkout.
-It enters through the Schedule panel’s New trigger action and exercises default
+It enters through the Triggers panel’s Add a trigger yourself action and exercises default
 off, incomplete choices, read-only classification, a transient authority hold,
 a saved opt-in after retry and pause/resume at desktop 1280 and phone 390. Its
 `--before` runner captures the actual base renderer through the same doorway. These bounded provider/fixture checks do not prove installed

@@ -12,6 +12,29 @@ The `20261106160000_remove_board_style` migration drops `boards.style` and
 It is registered as deploy-incompatible so deployment drains the previous API
 and worker replicas before dropping the column; see [redeploying](../deployment/redeploying.md).
 
+## Column editing and ordering
+
+Board settings → Columns owns column names, optional emoji and order. The
+board's Configure → Board settings doorway opens the same settings page.
+Three-bar handles reorder with pointer, touch or keyboard (Space to pick up,
+arrow keys to move, Space to drop, Escape to cancel). A failed save restores
+the confirmed order and shows an error; the same handle can retry.
+
+Custom boards hide category selectors and external-state bindings. A new custom
+column uses the existing `todo` category; renaming or reordering never changes
+categories, ticket status or placement. Category and binding controls appear
+only when a source belongs to this board, including sources without mapped
+states. A sibling board's sources do not expose controls or binding choices.
+Provider-managed boards retain their existing provider-owned columns.
+
+`PATCH .../boards/:boardId/columns/:columnId` with `position` moves a column to
+that zero-based index, clamped to the last index. The existing editable-board
+transaction locks the project and rechecks managed/archive ownership. The move
+shifts intervening columns and normalises positions together, including old
+duplicate or sparse positions. One failed transaction changes none of them.
+The client sends one mutation per drop and holds its proposed order until the
+confirmed board read returns; it never swaps two independent requests.
+
 ## Removal and archives
 
 Boards own their tickets. Removing a board never implicitly moves work to the

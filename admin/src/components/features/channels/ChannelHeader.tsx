@@ -7,6 +7,7 @@ import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-cl
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { agentPageHeaderActions } from './agent-page-doorway'
 import type { ChannelTitleFavorite } from './ChannelFavoriteButton'
 import { renameConversationHeaderActions, type ConversationRenameDoorway } from './rename-conversation'
 import { chatToolHeaderActions, type ChatToolId } from './tool-rail/chat-tools'
@@ -45,6 +46,11 @@ interface ChannelHeaderProps {
    * never spelt out here.
    */
   conversationRename: ConversationRenameDoorway | null
+  /**
+   * The one agent this conversation is with (`resolveConversationAgent`), whose
+   * page the header opens; null in a room and in a conversation with several.
+   */
+  conversationAgent: AgentRecord | null
   /** Pending check-backs in the current conversation, behind its Details doorway. */
   hasPendingReminders?: boolean
   externalAgentIdentity: ExternalAgentIdentity | null
@@ -60,6 +66,8 @@ interface ChannelHeaderProps {
   onJoin: () => void
   /** Details › People (`/channels/:id/info/members`). */
   onOpenMembers: () => void
+  /** Opens a route as the person's own navigation; the caller owns it. */
+  onOpenRoute: (path: string) => void
   onToggleSearch: () => void
   searchOpen: boolean
   titleFavorite: ChannelTitleFavorite | null
@@ -87,6 +95,7 @@ export const ChannelHeader = ({
   selfBrowser = false,
   hideConversations,
   conversation,
+  conversationAgent,
   conversationRename,
   hasPendingReminders = false,
   externalAgentIdentity,
@@ -99,6 +108,7 @@ export const ChannelHeader = ({
   onOpenChatTool,
   onOpenDetails,
   onOpenMembers,
+  onOpenRoute,
   onToggleSearch,
   searchOpen,
   voiceCallActive,
@@ -113,7 +123,9 @@ export const ChannelHeader = ({
       ? externalAgentIdentity?.name ?? activeChannel?.label ?? t('header.channels')
       : activeChannel?.label ?? t('header.channels')
   const title = conversation?.title ?? roomTitle
-  const conversationAgent = chatToolAgents.length === 1 ? chatToolAgents[0] : null
+  // The agent whose availability stands beside the title: the thread's own
+  // inside a conversation, else the one agent this room offers.
+  const titleAgent = chatToolAgents.length === 1 ? chatToolAgents[0] : null
   const { canOpenDetails, shouldJoin } = channelRoomControls({
     activeChannel,
     isPersonalAssistantConversation,
@@ -186,6 +198,9 @@ export const ChannelHeader = ({
       single,
       t,
     }),
+    // The agent's own page, where a conversation is with one agent: who it is,
+    // what it may use and how it is set up are read and changed there.
+    ...agentPageHeaderActions({ agent: conversationAgent, onOpen: onOpenRoute, t }),
     // Details, for everyone who can open the conversation: somebody who may
     // not change it reads it there, with who can (plan R9).
     ...(canOpenDetails ? [{
@@ -253,10 +268,10 @@ export const ChannelHeader = ({
       ) : undefined}
       title={title}
       titleInput={conversationRename?.editing ?? undefined}
-      titleAside={conversationAgent ? <AgentAvailability
-        agentId={conversationAgent.id} canRepair={false} compact
-        localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider} repairInCompact
-        systemManaged={conversationAgent.systemManaged && activeChannel?.type === 'dm' && !activeChannel.isGroupDm}
+      titleAside={titleAgent ? <AgentAvailability
+        agentId={titleAgent.id} canRepair={false} compact
+        localBindingId={titleAgent.localInferenceBindingId} provider={titleAgent.provider} repairInCompact
+        systemManaged={titleAgent.systemManaged && activeChannel?.type === 'dm' && !activeChannel.isGroupDm}
       /> : undefined}
     />
   )

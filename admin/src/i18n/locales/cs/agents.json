@@ -223,7 +223,7 @@
     "title": "Nedávná selhání běhů",
     "loading": "Načítání nedávných selhání…",
     "loadFailed": "Nedávná selhání se nepodařilo načíst.",
-    "empty": "V poslední době neselhal žádný běh bez dozoru.",
+    "empty": "V poslední době neselhal žádný úkol, který spustil sám.",
     "run": "Běh {{runId}}",
     "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
   },
@@ -252,7 +252,6 @@
     "runNow": "Spustit nyní",
     "resume": "Obnovit",
     "pause": "Pozastavit",
-    "recentDeliveries": "Nedávná doručení",
     "noDeliveries": "Zatím žádná doručení",
     "run": "běh {{runId}}",
     "manual": "ručně",
@@ -262,8 +261,8 @@
     "configuredCount_one": "{{count}} nakonfigurováno",
     "configuredCount_few": "{{count}} nakonfigurováno",
     "configuredCount_other": "{{count}} nakonfigurováno",
-    "new": "Nový spouštěč",
-    "empty": "Agent {{name}} zatím nic nespouští automaticky.",
+    "empty": "Agent {{name}} zatím nemá žádné spouštěče.",
+    "emptyHere": "Agent {{name}} zatím nemá v této konverzaci žádné spouštěče.",
     "notRunYet": "Zatím neběžel.",
     "reauthorize": "Znovu autorizovat",
     "edit": "Upravit",
@@ -274,20 +273,30 @@
     "pauseFailed": "Nepodařilo se vypnout.",
     "reauthorizeFailed": "Nepodařilo se znovu autorizovat.",
     "resumeFailed": "Nepodařilo se obnovit.",
-    "descriptionFor": "Co agenta {{name}} spouští a kdy běžel naposledy.",
+    "descriptionFor": "Co agenta {{name}} spouští: plán, událost v týmu, webhook nebo ruční spuštění. U každého spouštěče vidíte, kdy běžel naposledy.",
     "personalDescription": "Co spouští {{name}} pro vás. Vidíte je jen vy: každý běží vaším jménem a odpovídá v této konverzaci.",
-    "seeAutomations": "Zobrazit v Automatizacích"
+    "seeAutomations": "Zobrazit v Automatizacích",
+    "askAgent": "Požádat agenta {{name}} o nové plánované spuštění",
+    "askHere": "Nové plánované spuštění si vyžádejte od agenta {{name}} v této konverzaci.",
+    "askHerePersonal": "Nové plánované spuštění nebo spouštěč „{{type}}“ si vyžádejte od agenta {{name}} v této konverzaci.",
+    "askFailed": "Konverzaci se nepodařilo otevřít.",
+    "addByHand": "Přidat spouštěč ručně",
+    "addOfType": "Přidat spouštěč „{{type}}“",
+    "done": {
+      "heading": "Hotovo",
+      "ran": "Spuštěno",
+      "result": "Výsledek",
+      "didNotRun": "Neproběhlo",
+      "label": "Jednorázová spuštění, která už proběhla",
+      "open": "Otevřít {{name}}",
+      "loadError": "Proběhlá jednorázová spuštění se nepodařilo načíst."
+    }
   },
   "triggerStatus": {
     "active": "Aktivní",
     "paused": "Pozastavený",
     "error": "Chyba",
     "needs_reauthorization": "Vyžaduje opětovné ověření"
-  },
-  "deliveryStatus": {
-    "delivered": "Doručeno",
-    "failed": "Selhalo",
-    "pending": "Čeká"
   },
   "designer": {
     "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",
@@ -514,9 +523,6 @@
       "private": "Pouze vy",
       "team": "Sdíleno s týmem"
     },
-    "disabledTitle": "Úkoly jsou vypnuté",
-    "disabledOwner": "Zapněte úkoly v Nastavení na stránce agenta, aby mohl používat opakovaně použitelné kontrolní seznamy.",
-    "disabledMember": "Tento agent nemá zapnuté úkoly. Vlastník nebo správce organizace je může zapnout v Nastavení na stránce agenta.",
     "title": "Úkoly",
     "loading": "Načítání úkolů…",
     "loadFailed": "Úkoly se nepodařilo načíst.",
@@ -658,7 +664,6 @@
       "makeTemplate": "Vytvořit šablonu",
       "createFromTemplate": "Vytvořit úkol ze šablony"
     },
-    "openSettings": "Otevřít nastavení",
     "createSchedule": "Vytvořit plán"
   },
   "mailbox": {
@@ -692,14 +697,6 @@
   },
   "personalAssistant": {
     "title": "Osobní asistent"
-  },
-  "systemAgent": {
-    "dmOnly": "Pouze přímé zprávy",
-    "sharedSurface": "Sdílená plocha",
-    "actsAsUser": "Jedná jako uživatel",
-    "noDelegation": "Bez delegování",
-    "personalAssistantNotice": "Tato přímá konverzace je soukromá. Nastavení správce mohou ovlivnit chování, ale asistent stále jedná s vašimi oprávněními.",
-    "globalAgentNotice": "Tato přímá konverzace je soukromá a agent v ní pracuje s vašimi oprávněními. Poskytuje ho Nessie, takže se mění jen s aktualizací Nessie."
   },
   "drawer": {
     "title": "Podrobnosti agenta {{name}}",

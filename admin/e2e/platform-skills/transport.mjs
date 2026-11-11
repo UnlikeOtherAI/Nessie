@@ -50,7 +50,8 @@ const document = (n, title, parentPageId, body, kind = 'document') => ({
 
 /** Isolated transport for the real admin entry point, router and shell. */
 export const installTransport = async (context) => {
-  const state = { superAdmin: true, role: 'owner', denied: false, empty: false, failNext: null, calls: [],
+  const state = { superAdmin: true, role: 'owner', denied: false, unavailable: false, empty: false, failNext: null,
+    calls: [], misses: [],
     skills: [skill(1, 'Browser automation', 'Browser'), skill(2, 'Working with Clients', 'Product guidance'),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 10, `Browser guidance ${i + 1}`, 'Browser')),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 300, `Category guide ${i + 1}`, `Guidance ${i + 1}`))],
@@ -221,6 +222,9 @@ export const installTransport = async (context) => {
     if (path.startsWith(`/api/agents/${state.agent.id}/skills`)) {
       state.calls.push({ path: path + url.search, method, body })
       if (state.denied) return error(404, 'Agent not found')
+      // What the API answers while the reader's team access cannot be checked.
+      if (state.unavailable) return route.fulfill({ status: 503, json: { error: {
+        code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'UnlikeOtherAI could not verify your access. Please retry.' } } })
       const base = `/api/agents/${state.agent.id}/skills`, suffix = path.slice(base.length)
       if (!suffix) {
         if (method === 'PUT') {
@@ -252,6 +256,12 @@ export const installTransport = async (context) => {
       '/api/presence', '/api/agents/all', '/api/integrations/products', '/api/workflow-runs', '/api/auth/providers',
       '/api/alerts', '/api/mcp/tools', '/api/alerts/presence'].includes(path)) data = []
     if (path === '/api/agents') data = [state.agent]
+    if (path === '/api/agents/retired-identities') data = []
+    if (path === `/api/agents/${state.agent.id}`) data = state.agent
+    if (path === `/api/agents/${state.agent.id}/store`) data = { audiences: [], listing: null,
+      notPublishableReason: 'not_yours_to_edit', openVersion: null, origin: null, publishable: false }
+    if (path === `/api/agents/${state.agent.id}/status`) data = { agentId: state.agent.id, status: 'idle',
+      since: date, activeSubAgents: [], lastActivityAt: date }
     if (path === `/api/agents/${state.agent.id}/docs`) data = { space: null }
     if (path === '/api/agents/models') data = []
     if (path === '/api/tools') data = []
@@ -277,10 +287,11 @@ export const installTransport = async (context) => {
     if (path === '/api/direct-messages/unread') data = { items: [] }
     if (path === '/api/threads/activity') data = { items: [], hasMore: false, nextCursor: null, unreadTotal: 0 }
     if (path === '/api/themes') data = { themes: [], organizationDefault: null, teamDefault: null,
-      effectiveDefault: 'dark', canManageOrganization: false, canManageTeam: false }
+      effectiveDefault: 'daylight', canManageOrganization: false, canManageTeam: false }
     if (['/api/presence/heartbeat', '/api/push-surfaces/heartbeat'].includes(path)) data = {}
     if (path === '/api/events/stream') return route.fulfill({ body: '', contentType: 'text/event-stream' })
     if (path === '/api/billing/capability') data = { canManageBilling: false }
+    if (data === undefined) state.misses.push(`${method} ${path}`)
     return data === undefined ? error(404, 'Endpoint outside this evaluation') : send(data)
   })
   return { state, id }

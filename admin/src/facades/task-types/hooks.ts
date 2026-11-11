@@ -55,9 +55,9 @@ export const takenTypeFromError = (error: unknown): TaskTypeRecord | null => {
 
 const invalidateTypes = (queryClient: ReturnType<typeof useQueryClient>, projectId: string) => {
   // The family root: every board's list.
-  void queryClient.invalidateQueries({ queryKey: projectKeys.types(projectId) })
   // A rename, recolour, re-mark or delete changes what every card carrying it draws.
   void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+  return queryClient.invalidateQueries({ queryKey: projectKeys.types(projectId) })
 }
 
 export const useCreateBoardTaskType = (projectId: string, boardId: string) => {

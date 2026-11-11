@@ -15,6 +15,7 @@ import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
+import { PageBody, PageFooter } from '../../shared/PageBody'
 import { AgentMemoryDetail } from './AgentMemoryDetail'
 import { memoryErrorText, memoryStateLabel } from './memory-labels'
 
@@ -122,7 +123,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
 
   return (
     <section aria-label={t('memories.title')} className="flex h-full min-h-0 flex-col" data-testid="agent-memories">
-      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4">
+      <PageBody className="gap-4">
         <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
         {settings.data ? (
           <div className="grid gap-1">
@@ -257,14 +258,14 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             </div>
           </>
         ) : null}
-      </div>
-      {settings.data ? <div className="shrink-0 px-4">
+      </PageBody>
+      {settings.data ? <PageFooter>
         <PaginationFooter compact {...procedures} label={`${t('memories.procedures')} · ${procedures.label}`} />
         {scope === 'personal' ? <PaginationFooter compact {...personal}
           label={`${t('memories.savedPreferences')} · ${personal.label}`} /> : null}
         {ready ? <PaginationFooter compact {...memories}
           label={`${t(scope === 'personal' ? 'memories.learned' : 'memories.keptForTeam')} · ${memories.label}`} /> : null}
-      </div> : null}
+      </PageFooter> : null}
     </section>
   )
 }

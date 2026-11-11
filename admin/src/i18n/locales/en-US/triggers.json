@@ -36,7 +36,8 @@
     "allAgents": "All agents",
     "allProjects": "All projects",
     "on": "On",
-    "turnedOff": "Turned off"
+    "turnedOff": "Turned off",
+    "done": "Done"
   },
   "detail": {
     "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
@@ -105,7 +106,8 @@
     "once": "Once {{time}}",
     "oneOffUnscheduled": "One-time (no run scheduled)",
     "rolling": "Roll quiet runs into one status message",
-    "eachRun": "Post each run as a new message"
+    "eachRun": "Post each run as a new message",
+    "oneOff": "One-time"
   },
   "target": {
     "workflow": "Workflow {{id}}",
@@ -141,7 +143,8 @@
     "status": "Status",
     "type": "Type",
     "nextRun": "Next run",
-    "open": "Open"
+    "open": "Open",
+    "lastRan": "Last ran"
   },
   "picker": {
     "triggerType": "Trigger type",

@@ -36,7 +36,8 @@
     "allAgents": "Tous les agents",
     "allProjects": "Tous les projets",
     "on": "Activés",
-    "turnedOff": "Désactivés"
+    "turnedOff": "Désactivés",
+    "done": "Terminés"
   },
   "detail": {
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
@@ -105,7 +106,8 @@
     "once": "Une fois {{time}}",
     "oneOffUnscheduled": "Déclenchement unique (aucune exécution prévue)",
     "rolling": "Regrouper les exécutions silencieuses dans un seul message d’état",
-    "eachRun": "Publier un message pour chaque exécution"
+    "eachRun": "Publier un message pour chaque exécution",
+    "oneOff": "Déclenchement unique"
   },
   "target": {
     "workflow": "Flux de travail {{id}}",
@@ -141,7 +143,8 @@
     "status": "État",
     "type": "Type",
     "nextRun": "Prochaine exécution",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "lastRan": "Dernière exécution"
   },
   "picker": {
     "triggerType": "Type de déclencheur",

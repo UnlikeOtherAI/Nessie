@@ -115,7 +115,7 @@ test('the library owns navigation strokes and the smaller corner badge', () => {
 test('every mark the menus draw today has a name in the library', () => {
   const needed = [
     // Controls.
-    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users', 'shortcutArrow',
+    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users', 'shortcutArrow', 'reorder',
     // Admin, Your settings and Clients.
     'person', 'team', 'organisation', 'checklist', 'aiModels', 'connections', 'computer', 'apps',
     'automations', 'barChart', 'credits', 'security', 'tools', 'accessRules', 'pricing',

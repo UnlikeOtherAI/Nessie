@@ -222,7 +222,7 @@
     "title": "Esecuzioni non riuscite di recente",
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
-    "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
+    "empty": "Di recente nessuna attività avviata da solo è fallita.",
     "run": "Esecuzione {{runId}}",
     "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
@@ -251,7 +251,6 @@
     "runNow": "Esegui ora",
     "resume": "Riprendi",
     "pause": "Metti in pausa",
-    "recentDeliveries": "Consegne recenti",
     "noDeliveries": "Nessuna consegna ancora",
     "run": "esecuzione {{runId}}",
     "manual": "manuale",
@@ -260,8 +259,8 @@
     "configuredCount": "{{count}} configurati",
     "configuredCount_one": "{{count}} configurato",
     "configuredCount_other": "{{count}} configurati",
-    "new": "Nuovo trigger",
-    "empty": "{{name}} non esegue ancora nulla automaticamente.",
+    "empty": "{{name}} non ha ancora trigger.",
+    "emptyHere": "{{name}} non ha ancora trigger in questa conversazione.",
     "configuredCount_few": "{{count}} configurati",
     "notRunYet": "Non è ancora stato eseguito.",
     "reauthorize": "Autorizza di nuovo",
@@ -273,20 +272,30 @@
     "pauseFailed": "Impossibile disattivare.",
     "reauthorizeFailed": "Impossibile autorizzare di nuovo.",
     "resumeFailed": "Impossibile riprendere.",
-    "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
+    "descriptionFor": "Cosa attiva {{name}}: una pianificazione, un evento nel team, un webhook o un avvio manuale. Ogni trigger mostra quando è stato eseguito l’ultima volta.",
     "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
-    "seeAutomations": "Vedi in Automazioni"
+    "seeAutomations": "Vedi in Automazioni",
+    "askAgent": "Chiedi a {{name}} una nuova pianificazione",
+    "askHere": "Per aggiungere una pianificazione, chiedila a {{name}} in questa conversazione.",
+    "askHerePersonal": "Per aggiungere una pianificazione o un trigger «{{type}}», chiedilo a {{name}} in questa conversazione.",
+    "askFailed": "Impossibile aprire la conversazione.",
+    "addByHand": "Aggiungi un trigger manualmente",
+    "addOfType": "Aggiungi un trigger «{{type}}»",
+    "done": {
+      "heading": "Completate",
+      "ran": "Eseguita",
+      "result": "Risultato",
+      "didNotRun": "Non eseguita",
+      "label": "Pianificazioni singole già eseguite",
+      "open": "Apri {{name}}",
+      "loadError": "Impossibile caricare le pianificazioni già eseguite."
+    }
   },
   "triggerStatus": {
     "active": "Attivo",
     "paused": "In pausa",
     "error": "Errore",
     "needs_reauthorization": "Nuova autorizzazione richiesta"
-  },
-  "deliveryStatus": {
-    "delivered": "Consegnato",
-    "failed": "Non riuscito",
-    "pending": "In attesa"
   },
   "designer": {
     "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
@@ -513,9 +522,6 @@
       "private": "Solo tu",
       "team": "Condiviso con il team"
     },
-    "disabledTitle": "Le attività sono disattivate",
-    "disabledOwner": "Attiva le attività nelle Impostazioni della pagina dell’agente per fornirgli liste di controllo riutilizzabili.",
-    "disabledMember": "Le attività non sono attive per questo agente. Un proprietario o amministratore dell’organizzazione può attivarle nelle Impostazioni della pagina dell’agente.",
     "title": "Attività",
     "loading": "Caricamento attività…",
     "loadFailed": "Impossibile caricare le attività.",
@@ -656,7 +662,6 @@
       "makeTemplate": "Crea modello",
       "createFromTemplate": "Crea attività dal modello"
     },
-    "openSettings": "Apri le impostazioni",
     "createSchedule": "Crea pianificazione"
   },
   "mailbox": {
@@ -690,14 +695,6 @@
   },
   "personalAssistant": {
     "title": "Assistente personale"
-  },
-  "systemAgent": {
-    "dmOnly": "Solo messaggi diretti",
-    "sharedSurface": "Superficie condivisa",
-    "actsAsUser": "Agisce come utente",
-    "noDelegation": "Nessuna delega",
-    "personalAssistantNotice": "Questa conversazione diretta è privata. Le impostazioni amministrative possono influenzare il comportamento, ma l’assistente continua a operare con le tue autorizzazioni.",
-    "globalAgentNotice": "Questa conversazione diretta è privata e qui l’agente opera con le tue autorizzazioni. È fornito da Nessie, quindi cambia solo con gli aggiornamenti di Nessie."
   },
   "drawer": {
     "title": "Dettagli di {{name}}",
