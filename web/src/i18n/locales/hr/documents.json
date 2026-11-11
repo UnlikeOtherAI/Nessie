@@ -1,0 +1,318 @@
+{
+  "intro": "Documents je mjesto gdje vaš tim zapisuje što treba: planove, bilješke, tablice, wireframeove i svaku datoteku koju učitate. Osobe i agenti rade u istim dokumentima, s istim pravilima pristupa, a svaka promjena čuva se kao verzija na koju se možete vratiti.",
+  "sections": {
+    "find": {
+      "title": "Gdje ga pronaći",
+      "items": [
+        "<strong>Docs</strong> u lijevoj traci otvara Documents za tim u kojem ste. Na telefonu je to <strong>Docs</strong> u traci na dnu.",
+        "Dokumenti projekta nalaze se i u samom projektu: otvorite <strong>Projects</strong>, odaberite projekt i otvorite <strong>Docs</strong>.",
+        "Vlastiti dokumenti agenta nalaze se pod <strong>Agents</strong> u Documentsu.",
+        "Poveznica koju vam netko pošalje na dokument otvara ga izravno, ako ga smijete vidjeti."
+      ]
+    },
+    "before": {
+      "title": "Prije nego što počnete",
+      "text": [
+        "Ništa ne treba postavljati. Svaka osoba od početka ima <strong>My Documents</strong>, a svaki projekt ima vlastitu mapu. Vidite samo dokumente tima u kojem ste; promijenite tim da vidite dokumente drugog tima."
+      ]
+    },
+    "browse": {
+      "title": "Pregledajte svoje dokumente",
+      "text": [
+        "Lijevi stupac navodi mjesta na kojima dokumenti žive. Otvorite jedno i njegove mape i dokumenti pojavljuju se pokraj njega. Odaberite kako ih vidite pomoću <strong>View</strong> na alatnoj traci:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — svaka mapa se otvara u novom stupcu desno, pa uvijek vidite odakle dolazite.",
+        "<strong>Tree</strong> — svaka mapa u jednom stablu lijevo, s otvorenim dokumentom pokraj njega.",
+        "<strong>List</strong> — jedna mapa u isto vrijeme, s datumom izmjene, veličinom i vrstom svake stavke."
+      ],
+      "after": [
+        "<strong>Sort</strong> slaže mapu po nazivu, datumu izmjene, datumu stvaranja, veličini ili vrsti. Traka na dnu broji što je u mapi i prikazuje koliko je pohrane vaše organizacije iskorišteno."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents i prostori",
+      "items": [
+        "<strong>Latest</strong> — što ste vi i vaš tim nedavno uređivali, od najnovijeg.",
+        "<strong>Shared with me</strong> — dokumenti koje su vam drugi izravno podijelili. Broj uz njega ih broji.",
+        "<strong>My Documents</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svatko s kime ih podijelite.",
+        "<strong>Projects</strong> — jedna mapa za svaki projekt u kojem ste. Svatko u projektu je vidi.",
+        "<strong>Agents</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu vidjeti agenta mogu ih čitati.",
+        "<strong>Spaces</strong> — zajedničke mape za skupinu ljudi, primjerice za cijelu tvrtku."
+      ]
+    },
+    "spaces": {
+      "title": "Stvorite prostor",
+      "text": [
+        "Prostor je zajednička mapa s vlastitim pristupom. Koristite ga za dokumente koji pripadaju skupini, a ne jednom projektu ili jednoj osobi."
+      ],
+      "steps": [
+        "Otvorite Documents i odaberite <strong>New</strong> → <strong>Space…</strong>, ili pritisnite <strong>+</strong> pokraj <strong>Spaces</strong> u stablu.",
+        "Dajte mu <strong>Name</strong>.",
+        "Odaberite njegovu <strong>Visibility</strong>. <strong>Organisation</strong> ga otvara svima u timu, a <strong>Project</strong> svima u jednom projektu. Prostori <strong>Private</strong>, <strong>Team</strong> i <strong>Channel</strong> otvoreni su samo osobama i agentima koje dodate.",
+        "Označite sve <strong>Agents</strong> koji u njemu smiju čitati i pisati.",
+        "Pritisnite <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Promijenite tko je u prostoru",
+      "text": [
+        "Otvorite prostor i pritisnite <strong>Sharing &amp; settings</strong> (gumb s klizačima na alatnoj traci) ili odaberite <strong>Sharing &amp; settings…</strong> iz njegova izbornika. Tamo mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>People with access</strong> i <strong>Agents with access</strong>, te uključujete <strong>Restrict editing</strong> da samo osobe koje navedete mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka promjena sprema se čim je napravite."
+      ]
+    },
+    "create": {
+      "title": "Stvorite dokument, tablicu ili wireframe",
+      "steps": [
+        "Otvorite mapu u koju treba ići.",
+        "Pritisnite <strong>New</strong> i odaberite <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> ili <strong>Upload…</strong>.",
+        "Upišite naslov. Novi dokument se otvara u uređivaču; tablica ili wireframe otvara se spreman za upotrebu."
+      ],
+      "after": [
+        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za svaki od njih."
+      ]
+    },
+    "write": {
+      "title": "Napišite i objavite dokument",
+      "steps": [
+        "Otvorite dokument i pritisnite <strong>Edit</strong>.",
+        "Pišite. Naslovi, popisi, tablice, poveznice i slike rade, a vaše promjene se spremaju dok tipkate.",
+        "Pritisnite <strong>Publish</strong> kad je spreman za druge, ili ga zadržite kao nacrt. Pritisnite <strong>Done</strong> za prestanak uređivanja."
+      ],
+      "items": [
+        "<strong>Nacrti.</strong> Dokument označen s <strong>Draft</strong> još nije objavljen. Pretraga ga pronalazi tek kad bude objavljen.",
+        "<strong>Oznake.</strong> Upišite oznake ispod teksta; zarez ili razmak pretvara svaku u oznaku po kojoj možete pronaći dokumente.",
+        "<strong>Poveznice između dokumenata.</strong> Upišite <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako još ne postoji, Nessie nudi da ga stvori. Dokument navodi dokumente koji vode na njega pod <strong>Linked from</strong>.",
+        "<strong>Privici.</strong> <strong>Add attachment</strong> na dnu dokumenta dodaje mu datoteku, bez stavljanja u mapu.",
+        "<strong>Assistant.</strong> Gumb <strong>Assistant</strong> u gornjem desnom kutu otvara agenta pokraj dokumenta. On čita dokument na kojem ste i može ga uređivati umjesto vas, kroz isti Edit i spremanje koje koristite vi."
+      ]
+    },
+    "files": {
+      "title": "Učitajte datoteke i otvorite ih",
+      "steps": [
+        "Otvorite mapu i odaberite <strong>New</strong> → <strong>Upload…</strong>, ili povucite datoteke s računala na mapu.",
+        "Pratite napredak učitavanja na dnu mape. Možete učitati do 500 datoteka i 5 GB odjednom."
+      ],
+      "items": [
+        "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualne datoteke otvaraju se u Documentsu. Uredske datoteke, knjige i druge duge datoteke otvaraju se kao čitljiv tekstualni pregled u kojem možete tražiti; za izvorni izgled preuzmite datoteku.",
+        "<strong>Datoteke tablica.</strong> Učitana datoteka .xlsx, .csv ili .tsv postaje tablica koju ovdje možete uređivati. Pogledajte <spreadsheets>Tablice</spreadsheets>.",
+        "<strong>Tekstualne datoteke.</strong> Datoteke Markdown, HTML i obični tekst mogu se uređivati na mjestu pomoću <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> ili <strong>Edit text file</strong>.",
+        "<strong>Nova verzija datoteke.</strong> Odaberite <strong>Upload new version…</strong> iz izbornika datoteke. Starije verzije ostaju u njezinoj povijesti.",
+        "<strong>Arhive.</strong> Datoteka .zip ili druga arhiva prikazuje svoj sadržaj s <strong>View archive contents</strong>. <strong>Unarchive</strong> ih stavlja u novu mapu pokraj nje."
+      ],
+      "after": [
+        "Pretraga čita tekst onoga što učitate. <strong>Get Info</strong> datoteke kaže je li već <strong>Searchable</strong>, a kad nije, zašto — primjerice nacrt, slika bez teksta ili datoteka prevelika za čitanje."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframeovi",
+      "text": [
+        "Wireframe je klikabilna skica web-stranice ili aplikacije: stranice između kojih se klikne, nacrtane kao <strong>Cards</strong> ili <strong>Lines</strong>. Odaberite <strong>New</strong> → <strong>Wireframe</strong>, zatim pritisnite <strong>Edit with agent</strong> i recite što promijeniti; agent ga uređuje u razgovoru koji vidite samo vi, a svatko tko otvori wireframe vidi spremljen rezultat. <strong>Download .wf.zip</strong> ga izvozi, a učitavanjem te datoteke on se vraća kao uređivi wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Vratite se na raniju verziju",
+      "steps": [
+        "Otvorite izbornik dokumenta i odaberite <strong>Version history</strong>, ili pritisnite gumb sata na dnu otvorenog dokumenta.",
+        "Odaberite verziju. Dva stupca prikazuju što je pisalo u njoj i što dokument sada kaže, s označenim razlikama.",
+        "Pritisnite <strong>Restore as new version</strong> da je vratite. Trenutni tekst ostaje i u povijesti, pa se ništa ne gubi."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> u izborniku uređivanja dokumenta daje trenutnoj verziji naziv, pa popis i mjesec dana kasnije ima smisla. Povijest datoteke omogućuje preuzimanje bilo koje starije verzije."
+      ]
+    },
+    "comments": {
+      "title": "Komentari i bilješke",
+      "items": [
+        "<strong>Komentari</strong> se nalaze ispod dokumenta. Pišite u <strong>Add a comment…</strong>, odgovarajte, reagirajte i <strong>Resolve</strong> nit kad je gotova; <strong>Reopen</strong> je vraća.",
+        "<strong>Bilješke</strong> pripadaju odlomku. Označite tekst i pritisnite <strong>Add note</strong>; odlomak ostaje istaknut. Ako netko kasnije obriše taj tekst, bilješka ostaje na popisu, označena kao siroče."
+      ],
+      "after": [
+        "Agenti čitaju i komentare i bilješke te ih mogu pisati, pa možete ostaviti bilješku agentu na točno onoj rečenici koju mislite."
+      ]
+    },
+    "sharing": {
+      "title": "Tko što može vidjeti",
+      "text": [
+        "Mjesto na kojem dokument živi određuje tko ga može vidjeti. Otvorite <strong>Get Info</strong> ili <strong>Sharing…</strong> u njegovu izborniku da jednostavnim riječima vidite odgovor za bilo koji dokument."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — samo vi, plus svi s kojima podijelite dokument.",
+        "<strong>Docs projekta</strong> — svi u projektu. Da promijenite tko ih vidi, promijenite članove projekta; zasebnog dijeljenja nema.",
+        "<strong>Prostor</strong> — osobe koje dopuštaju njegova vidljivost i postavke.",
+        "<strong>Dokumenti agenta</strong> — osobe koje mogu vidjeti tog agenta."
+      ]
+    },
+    "share": {
+      "title": "Podijelite dokument iz My Documents",
+      "steps": [
+        "Desnom tipkom kliknite dokument, datoteku ili mapu i odaberite <strong>Sharing…</strong>.",
+        "Odaberite osobu pod <strong>Add a person…</strong>.",
+        "Odaberite <strong>Can view</strong> da im dopustite čitanje i preuzimanje, ili <strong>Can edit</strong> da mogu i mijenjati.",
+        "Pritisnite <strong>Done</strong>. Odmah ga vide pod <strong>Shared with me</strong>; nitko ga ne mora odobriti."
+      ],
+      "after": [
+        "Osoba koja može uređivati vaš dokument i dalje ne može dijeliti, premještati, objavljivati ili brisati ga. Njezine promjene spremaju se kao verzije pod njezinim imenom, a vi ih objavljujete. Dijeljenje mape dijeli sve u njoj, uključujući ono što se kasnije doda. Dijeljeni dokumenti ne pojavljuju se u pretrazi druge osobe."
+      ]
+    },
+    "links": {
+      "title": "Pošaljite poveznicu",
+      "text": [
+        "<strong>Copy link</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Share link</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Poveznica nikad ne daje pristup: dokument mogu otvoriti samo osobe koje ga već smiju vidjeti."
+      ]
+    },
+    "organise": {
+      "title": "Preimenujte, premjestite i obrišite",
+      "text": [
+        "Desnom tipkom kliknite bilo koji dokument ili mapu — ili pritisnite gumb <strong>⋯</strong>, ili ga držite na ekranu osjetljivom na dodir — za njihov izbornik."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) mijenja naziv na mjestu.",
+        "<strong>Move to…</strong> otvara izbornik mapa. Stavke možete i povući na mapu. Ako bi premještanje promijenilo tko ju može vidjeti, Nessie vas obavijesti tko će je vidjeti nakon toga i prvo pita.",
+        "<strong>Delete</strong> pita jednom za jedan dokument ili malu mapu. Brisanje mape s više sadržaja ili više stavki odjednom pita još jednom, jer briše sve unutra za sve. Brisanje se ne može poništiti."
+      ]
+    },
+    "bulk": {
+      "title": "Preuzmite, premjestite ili obrišite nekoliko odjednom",
+      "steps": [
+        "Otvorite mapu i pritisnite <strong>Select documents</strong>.",
+        "Označite stavke koje želite, ili <strong>Select all</strong>.",
+        "Pritisnite <strong>Download ZIP</strong>, <strong>Move to…</strong> ili <strong>Delete</strong>."
+      ],
+      "after": [
+        "ZIP sadrži do 500 stavki i 60 MiB. Mape dolaze sa svime što u njima možete vidjeti. Dokumenti stižu kao Markdown ili HTML, tablice kao .xlsx, wireframeovi kao .wf.zip, a datoteke onakve kakve su učitane. Ako jedna stavka ne uspije premjestiti ili obrisati, ostale ostaju završene i ostatak možete ponoviti."
+      ]
+    },
+    "phone": {
+      "title": "Na vašem telefonu",
+      "text": [
+        "Documents radi jednako na telefonu. Mape se otvaraju jedna po jedna; <strong>New</strong> → <strong>Upload…</strong> dodaje fotografije i datoteke s telefona u mapu u kojoj ste, a <strong>Share link</strong> šalje dokument kroz izbornik za dijeljenje telefona."
+      ]
+    },
+    "project": {
+      "title": "Docs projekta",
+      "text": [
+        "Svaki projekt ima vlastitu mapu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Documentsu pod <strong>Projects</strong>. Riječ je o istoj mapi na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu."
+      ]
+    },
+    "agents": {
+      "title": "Agenti i dokumenti",
+      "text": [
+        "Agenti koriste Documents kao što to rade ljudi i nikad ne vide više nego što smiju: agent čita prostor samo kad ga vidljivost ili postavke prostora puštaju unutra."
+      ]
+    },
+    "agentsRead": {
+      "title": "Zamolite agenta da čita ili piše",
+      "text": [
+        "U razgovoru zamolite agenta da pronađe, pročita, sažme ili napiše dokument. Pretražuje dokumente koje smije čitati, otvara ih i odgovara iz njih. Kad piše novi dokument, prozor prikazuje tekst koji stiže kako ga agent piše; pritisnite <strong>Hide</strong> da nastavite raditi dok završava, ili <strong>Stop — nothing is saved</strong> za otkazivanje. Kad se spremi, <strong>Open document</strong> vas vodi do njega."
+      ]
+    },
+    "agentsReview": {
+      "title": "Pregledajte što je agent promijenio",
+      "text": [
+        "Dokument koji je agent napisao kao nacrt označen je s <strong>Agent draft</strong>, a alatna traka mape prikazuje <strong>Needs review</strong> s brojem koji čeka. Otvorite ga i pritisnite <strong>Review changes</strong> da vidite što se promijenilo, <strong>Request changes</strong> da agentu kažete u komentaru ili <strong>Publish</strong>. Svaka izmjena koju agent napravi je verzija, pa se uvijek možete vratiti na raniju."
+      ]
+    },
+    "agentsLive": {
+      "title": "Vidite tko je u dokumentu",
+      "text": [
+        "Kad drugi — ljudi ili agenti — imaju otvoren isti dokument ili tablicu, njihove slike se pojavljuju na vrhu, a njihovo mjesto u tekstu je označeno. Zadržite pokazivač na slici da vidite gdje su."
+      ]
+    },
+    "triggers": {
+      "title": "Recite agentu kad se dokument promijeni",
+      "text": [
+        "Agent može pregledavati dokumente projekta svaki put kad ih netko spremi — provjeravajući ugovor, ažurirajući sažetak ili javljajući kanalu što se promijenilo."
+      ],
+      "steps": [
+        "U Docs projekta ili u prostoru koji svi u organizaciji mogu vidjeti desnom tipkom kliknite mapu, dokument ili datoteku i odaberite <strong>Tell an agent when this changes…</strong>.",
+        "Odaberite agenta i kanal u koji javlja.",
+        "Odaberite što ga budi: dokumenti, datoteke ili oboje, na <strong>Every save</strong> ili samo na <strong>A publish</strong>.",
+        "Postavite <strong>Quiet window</strong>: koliko agent čeka nakon prvog spremanja, da se niz izmjena pretvori u jedan pregled.",
+        "Napišite agentove <strong>Instructions</strong> i spremite."
+      ],
+      "after": [
+        "Dokument tada prikazuje <strong>Sent to</strong> agenta za pregled, a <strong>Reviewed by</strong> kad ga je pogledao; <strong>Open review thread</strong> u njegovom izborniku otvara razgovor. Pauzirate ga ili mijenjate u <strong>Admin</strong> → <strong>Automations</strong>. Agent se nikad ne budi zbog vlastitih izmjena, a tablice ga ne bude."
+      ]
+    },
+    "sync": {
+      "title": "Čuvajte kopiju na računalu",
+      "text": [
+        "Uz aplikaciju Nessie Computer, mapa na vašem računalu može sadržavati kopiju dokumenata vašeg tima koja se u oba smjera drži usklađenom. Pogledajte <folderSync>Sinkronizacija dokumenata na računalo</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Što znače pojmovi",
+      "items": [
+        "<strong>Draft</strong> — još nije objavljeno. Pretraga ga pronalazi kad se objavi.",
+        "<strong>Agent draft</strong> — agent ga je napisao ili promijenio, a osoba ga još nije pregledala.",
+        "<strong>Needs review</strong> — agentovi nacrti u ovoj mapi koji čekaju vas.",
+        "<strong>Searchable</strong> — pretraga ga može pronaći. <strong>Indexing…</strong> znači da se čita; <strong>Not indexed</strong> kaže zašto se ne može pronaći.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — što netko s kim ste podijelili smije raditi.",
+        "<strong>Synced to</strong> — kopija ovih dokumenata čuva se na računalu."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Dokumenti pripadaju jednom timu. Ništa iz drugog tima ovdje se ne pojavljuje, ni za vlasnike ni za administratore organizacije.",
+        "Obrisani dokument ne može se vratiti. Arhivirani nestaje iz svoje mape, ali se njegove verzije čuvaju.",
+        "Agenti slijede isti pristup kao ljudi. Agent kojem nije dopušten ulaz u prostor ne može čitati što je u njemu, tko god to traži.",
+        "Povezane AI aplikacije poput ChatGPT-ja i Claudea mogu čitati i uređivati vaše dokumente kao vi. Pogledajte <connect>Povežite ChatGPT i Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documents u prikazu Columns: Browse, My Documents i mapa Spring menu launch jedna pored druge.",
+      "caption": "Columns: svaka mapa se otvara pokraj one iz koje dolazite."
+    },
+    "tree": {
+      "alt": "Documents u prikazu Tree, s otvorenim dokumentom Launch plan pokraj stabla mapa.",
+      "caption": "Tree: svaka mapa lijevo, otvoreni dokument desno."
+    },
+    "list": {
+      "alt": "Prikaz List jedne mape, s datumom izmjene, veličinom i vrstom svake stavke.",
+      "caption": "List: jedna mapa, s datumima, veličinama i vrstama."
+    },
+    "newSpace": {
+      "alt": "Dijaloški okvir Create a space s poljem Name, izborima vidljivosti i Agents.",
+      "caption": "Create a space: naziv, tko ga može vidjeti i koji agenti u njemu mogu raditi."
+    },
+    "newMenu": {
+      "alt": "Izbornik New: Folder, Document, Spreadsheet, Wireframe i Upload.",
+      "caption": "New dodaje mapu, dokument, tablicu ili wireframe, ili učitava datoteke."
+    },
+    "archive": {
+      "alt": "Sadržaj arhive naveden u dijaloškom okviru, s gumbom Unarchive.",
+      "caption": "Pogledajte unutrašnjost arhive, zatim je raspakirajte u mapu pokraj nje."
+    },
+    "versions": {
+      "alt": "Povijest verzija koja uspoređuje raniju verziju dokumenta Launch plan s trenutnom.",
+      "caption": "Version history označava što se promijenilo. Restore as new version vraća raniju."
+    },
+    "share": {
+      "alt": "Dijaloški okvir Share za Launch plan, s jednom osobom koja može uređivati.",
+      "caption": "Dijelite iz My Documents: odaberite osobu i može li čitati ili uređivati."
+    },
+    "menu": {
+      "alt": "Izbornik dokumenta: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link i Delete.",
+      "caption": "Desnom tipkom kliknite bilo koji dokument ili mapu za njihov izbornik."
+    },
+    "select": {
+      "alt": "Odabir stavki u mapi, s dvije označene stavke i gumbima Download ZIP, Move to i Delete.",
+      "caption": "Select documents: preuzmite ZIP, premjestite ili obrišite nekoliko odjednom."
+    },
+    "phoneFolder": {
+      "alt": "Mapa dokumenata na telefonu.",
+      "caption": "Mapa na telefonu."
+    },
+    "phoneDocument": {
+      "alt": "Dokument otvoren na telefonu, s Share link na vrhu i Edit na dnu.",
+      "caption": "Dokument na telefonu, s Share link."
+    },
+    "project": {
+      "alt": "Docs projekta, s njegovim mapama u izborniku projekta i praznom mapom spremnom za datoteke.",
+      "caption": "Docs projekta: ista mapa kao u Documentsu, unutar projekta."
+    }
+  }
+}
