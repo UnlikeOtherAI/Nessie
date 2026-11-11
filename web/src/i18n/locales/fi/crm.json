@@ -1,0 +1,69 @@
+{
+  "intro": "Asiakkaat kirjoittavat sinulle kaikkialla: verkkosivusi chatiin, Facebookiin, Instagramiin, jaettuun postilaatikkoon, tekstiviestillä. Joku on luettava kaikki, vastattava helpoimpiin kysymyksiin, jahdattava vaikeat ja muistettava, kuka sanoi mitä. Nessiessä se on yksi postilaatikko, jonka tiimisi ja agenttisi jakavat, ja jokaista asiakasta kohden on yksi tietue sen takana.",
+  "video": {
+    "label": "Clientsin lähtevät: henkilö avaa agentin valmisteleman viestin, lukee, miksi agentti valitsi kyseisen baarin, lähettää sen ja lähettää seuraavan takaisin agentille muistion kera.",
+    "caption": "Agentti valmisteli esittelyn jokaiselle lähellä olevalle baarille. Jokainen odottaa Lähtevissä perusteluineen, kunnes henkilö lähettää sen, ajastaa sen tai lähettää sen takaisin."
+  },
+  "people": {
+    "title": "Ihmiset ja agentit samassa postilaatikossa",
+    "text": "Jokainen keskustelu päätyy kohtaan <strong>Clients</strong> kanavasta riippumatta. Päätät, mitä kullakin kanavalla olevalla agentilla saa tehdä: auttaa pyydettäessä, luonnostella jokainen vastaus henkilön hyväksyttäväksi tai vastata itsenäisesti. Kuka tahansa voi painaa keskustelussa <strong>Ota haltuun</strong>, vastata itse ja palauttaa sen. Kun agentti ei ole varma, se pyytää apua keskustelussa sen sijaan, että arvaisi.",
+    "figure": {
+      "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",
+      "caption": "Ota haltuun -toiminnon jälkeen vastaat itse; Jatka automaattisia vastauksia antaa keskustelun takaisin agentille."
+    },
+    "guide": "Vastaaminen, osoittaminen ja luovuttaminen: <guide>Clients-postilaatikon opas</guide>."
+  },
+  "crm": {
+    "title": "Yksi tietue jokaista asiakasta kohden",
+    "text": "Ihmiset ja yritykset kenttineen, sähköposteineen ja numeroineen, elinkaarivaiheineen ja jokaisine keskusteluineen tietueella. Jokaisesta, joka kirjoittaa sinulle, tulee kontakti itsestään; lisää muut käsin, taulukosta tai LinkedIn-yhteyksistäsi. Agentit lukevat ja päivittävät samoja tietueita kuin henkilö, jota ne palvelevat, joten tutkimuksessa löydetty liidi ja verkkosivuilla vastattu kysymys päätyvät samalle tietueelle.",
+    "guide": "Tuonti, listojen ylläpito ja kaksoiskappaleiden siivous: <guide>Kontaktit ja CRM</guide>."
+  },
+  "phone": {
+    "title": "Verkkosivun chat, Facebook, Instagram ja tekstiviestit",
+    "text": "Lisää chat-kupla verkkosivullesi muutamassa minuutissa: valitse sen väri ja tervetulotoivotus, valitse kansiot, joista agentti saa vastata, ja liitä yksi koodirivi. Yhdistä Facebook-sivusi ja Instagram-tilisi, jolloin niiden yksityiset viestit saapuvat samaan postilaatikkoon. Oma matkapuhelinnumerosi tuo tekstiviestitkin mukaan. WhatsApp on tulossa.",
+    "figure": {
+      "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja chat-kuplan ja paneelin elävä esikatselu oikealla.",
+      "caption": "Suunnittele verkkosivun chat ja näe se, miten kävijät näkevät sen, ja kopioi sitten yksi koodirivi."
+    },
+    "guide": "Vaihe vaiheelta kullekin kanavalle: <guide>Asiakaskanavien yhdistäminen</guide>."
+  },
+  "mailboxes": {
+    "title": "Jaetut postilaatikot",
+    "text": "Yhdistä yrityksessäsi jo olevat osoitteet — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — ja koko tiimi vastaa niihin Clientsista. Sähköpostissa agentti valmistelee vastauksen ja henkilö painaa Lähetä, joten mikään ei lähde yrityksesi osoitteesta ilman, että joku on lukenut sen."
+  },
+  "support": {
+    "title": "Asiakastuki omista dokumenteistasi",
+    "text": "Laita tietosi Dokumentteihin: aukioloajat, palautuskäytäntö, hinnat, vastaukset niihin kahteenkymmeneen kysymykseen, joita saat joka päivä. Verkkosivun chat-agentti vastaa valitsemistasi kansioista ja vain niistä. Kaikki, mihin se ei pysty vastaamaan, menee tiimillesi."
+  },
+  "translation": {
+    "title": "Kaikki kielet",
+    "text": "Asiakas kirjoittaa japaniksi; sinä luet sen englanniksi yhdellä painalluksella <strong>Käännä viesti</strong>, ja vastauksesi menee takaisin asiakkaan kielellä. Lähetysviesti käännetään jokaiselle henkilölle kielelle, joka hänen kontaktitietueensa mukaan puhutaan, ja näet jokaisen käännöksen ennen lähettämistä. Mitä kieliä kukin kollega puhuu, on asetus eikä arvaus."
+  },
+  "newsletter": {
+    "title": "Uutiskirjeet, tavoittaminen ja Lähtevät",
+    "text": "Rakenna uutiskirje lohkoista, testaa sitä omassa postilaatikossasi ja lähetä se kontaktilistalle omasta postilaatikostasi, ja näe sitten, kuka avasi, klikkasi tai erosi. Lyhyelle viestille monelle ihmiselle — kauppa on maanantaina kiinni — tavoittelueräkin lähtee tekstiviestinä tai sähköpostina, ja jokainen vastaus päätyy postilaatikkoon. Ja kun pyydät agenttia kirjoittamaan jokaiselle löytämällesi kahvilalle, jokainen viesti odottaa Lähtevissä agentin perusteluineen, kunnes painat Lähetä.",
+    "figure": {
+      "alt": "Tavoitteluerän Tarkista ja lähetä -ikkuna kanavineen, vastaanottajineen, pois jätettyine ihmisineen ja näytesanoman jokaisella kielellä.",
+      "caption": "Ennen kuin tavoitteluerä lähtee, näet, mitä kukin kieli sanoo ja kuka jää pois."
+    },
+    "guide": "Lue <newsletters>Uutiskirjeet ja lomakkeet</newsletters> ja <outreach>Tavoittelu ja Lähtevät</outreach>."
+  },
+  "social": {
+    "title": "Sosiaalinen media selaimen kautta",
+    "text": "Agenteilla on <browsers>selaimia</browsers> — pilvessä tai omalla tietokoneellasi. Kirjaa yrityksen Facebook-, Instagram- tai TikTok-tili tiimin selaimeen kerran, anna markkinointiagentille selainoikeus, ja se työskentelee siellä kuten sinä: se julkaisee hyväksymäsi julkaisut, vastaa kommentteihin äänelläsi ja raportoi takaisin."
+  },
+  "start": {
+    "title": "Aloita iltapäivässä",
+    "steps": [
+      "Avaa <strong>Clients</strong> ja paina <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>.",
+      "Lisää kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> <channels>verkkosivun chat tai Facebook-sivusi</channels>.",
+      "Aseta agentti kanavalle ja valitse <strong>Luonnokset hyväksyttäväksi</strong>, jolloin näet jokaisen vastauksen ennen lähettämistä.",
+      "<crm>Tuo kontaktisi</crm> taulukosta ja laita vakioasiakkaat listaan.",
+      "Lähetä tälle listalle ensimmäinen <outreach>tavoitteluviesti</outreach> tai <newsletters>uutiskirje</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Katso, miten tämä toimii <restaurant>ravintolassa</restaurant>, <shop>kaupassa</shop>, <hotel>hotellissa</hotel> tai <escapeRoom>pakohuoneessa</escapeRoom>, tai lue, miten <sales>myyntiosasto</sales> toimii samoilla kanavilla.",
+    "cta": "Pyydä kutsu"
+  }
+}
