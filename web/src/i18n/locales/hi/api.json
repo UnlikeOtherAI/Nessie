@@ -43,7 +43,7 @@
   "envelope": {
     "heading": "response envelope",
     "success": "हर सफल response एक ऐसा object है जिसमें <code>data</code> key है। कोई खाली array नहीं है, और root पर कोई top-level payload नहीं है, ताकि क्लाइंट को कभी आकार के आधार पर भेद न करना पड़े:",
-    "lists": "list endpoints उसके बगल में एक <code>meta</code> object जोड़ते हैं। top level पर और कुछ नहीं जोड़ा जाता।",
+    "lists": "सूची endpoints उसके बगल में एक <code>meta</code> object जोड़ते हैं। top level पर और कुछ नहीं जोड़ा जाता।",
     "failures": "विफलताएँ भी एक ही आकार का उपयोग करती हैं, चाहे उन्हें कुछ भी पैदा करे:",
     "fields": "<code>code</code> मशीन-पठनीय हिस्सा है और वही है जिसके आधार पर आपको शाखा बनानी चाहिए; <code>message</code> व्यक्ति के लिए है। <code>field</code> और <code>details</code> तब मौजूद होते हैं जब विफलता इतनी खास हो कि उसका पता लगाया जा सके। किसी अनदेखी सर्वर त्रुटि का उत्तर हमेशा <code>500 INTERNAL_ERROR</code> होता है, एक तय संदेश के साथ — मूल त्रुटि का पाठ लॉग होता है, लौटाया नहीं जाता, क्योंकि वह बाहर निकलते समय अनुरोध का डेटा उठा सकता है।",
     "errors": {
@@ -67,7 +67,7 @@
   },
   "pagination": {
     "heading": "पेजिनेशन",
-    "keyset": "list endpoints एक opaque keyset cursor से पेज करते हैं, offset से नहीं — कोई पढ़ रहा हो तब भी पंक्तियाँ जुड़ती हैं, और offset के साथ दूसरा पेज चुपचाप वह रिकॉर्ड दोहरा देता है जो पहला पेज पहले ही दिखा चुका था।",
+    "keyset": "सूची endpoints एक opaque keyset cursor से पेज करते हैं, offset से नहीं — कोई पढ़ रहा हो तब भी पंक्तियाँ जुड़ती हैं, और offset के साथ दूसरा पेज चुपचाप वह रिकॉर्ड दोहरा देता है जो पहला पेज पहले ही दिखा चुका था।",
     "parameters": "तीन query parameters स्वीकार होते हैं: <code>cursor</code>, <code>limit</code> और <code>direction</code> (<code>forward</code> या <code>backward</code>)। डिफ़ॉल्ट पेज 25 है और सीमा 100; बड़ी मान को अस्वीकार करने के बजाय सीमित किया जाता है। जो endpoints क्रम या फ़िल्टर भी करते हैं, वे <code>sort</code>, <code>order</code> और मुक्त-पाठ <code>q</code> जोड़ते हैं।",
     "meta": "पेज का <code>meta</code> बताता है कि आप कहाँ हैं:",
     "cursors": "<code>nextCursor</code> और <code>prevCursor</code> दोनों असली हैं: पिछला और अगला, दोनों वे नियंत्रण हैं जिनकी व्यक्ति उम्मीद करता है। वे opaque हैं — सर्वर उनमें अपनी sort key एन्कोड करता है, और जो क्लाइंट किसी को पार्स या बनाता है, वह उस क्षण टूटेगा जब कोई सूची अपना क्रम बदलेगी। <code>total</code> ज़्यादातर सूचियों पर मौजूद है, और जहाँ गिनती का कोई अर्थ नहीं, जैसे रैंक किए गए खोज परिणाम, वहाँ छोड़ा गया है।"
@@ -82,7 +82,7 @@
     "intro": "किसी बातचीत को पालने के लिए सूची को बार-बार पोल करना गलत तरीका है। इसके बजाय तीन streaming endpoints हैं:",
     "events": "<code>GET /api/events/stream</code> — साइन इन किए व्यक्ति को जो कुछ दिखता है उस सबके लिए server-sent events।",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — एक थ्रेड के लिए server-sent events। यह <code>Last-Event-ID</code> का सम्मान करता है, इसलिए reconnect फिर से शुरू होता है, दोबारा नहीं।",
-    "activity": "<code>GET /api/activity</code> — एक WebSocket जो activity feed ले जाता है।",
+    "activity": "<code>GET /api/activity</code> — एक WebSocket जो गतिविधि feed ले जाता है।",
     "token": "ब्राउज़र WebSocket handshake पर हेडर सेट नहीं कर सकते, इसलिए WebSocket रूट access token को <code>?token=</code> query parameter के रूप में भी स्वीकार करता है। URL में token का यही एकमात्र स्थान है; हर दूसरा रूट हेडर लेता है।"
   },
   "families": {
@@ -135,7 +135,7 @@
         "family": "स्वास्थ्य"
       },
       "knowledge": {
-        "covers": "versioned पेजों और फ़ाइलों के space, टिप्पणियों, backlinks और खोज के साथ।",
+        "covers": "versioned पेजों और फ़ाइलों के स्पेस, टिप्पणियों, backlinks और खोज के साथ।",
         "family": "ज्ञान"
       },
       "mail": {
