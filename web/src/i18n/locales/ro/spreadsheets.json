@@ -1,26 +1,26 @@
 {
-  "intro": "Foile de calcul din Nessie trăiesc în Documents, lângă tot ce scrie echipa dvs. Mai multe persoane și agenți pot lucra simultan în aceeași foaie de calcul, fiecare modificare este în timp real, iar versiunile se salvează automat, astfel încât o greșeală nu este niciodată definitivă.",
+  "intro": "Foile de calcul din Nessie trăiesc în Documente, lângă tot ce scrie echipa dvs. Mai multe persoane și agenți pot lucra simultan în aceeași foaie de calcul, fiecare modificare este în timp real, iar versiunile se salvează automat, astfel încât o greșeală nu este niciodată definitivă.",
   "sections": {
     "find": {
       "title": "Unde o găsiți",
       "items": [
-        "Deschideți <strong>Docs</strong> din bara din stânga, mergeți într-un dosar și deschideți o foaie de calcul. Foile de calcul au o pictogramă de grilă.",
-        "Într-un proiect, deschideți <strong>Docs</strong> din meniul proiectului.",
-        "Bara de jos a unei foi de calcul deschise conține acțiunile ei: sortare, filtrare, căutare, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> și <strong>Fullscreen</strong>."
+        "Deschideți <strong>Documente</strong> din bara din stânga, mergeți într-un dosar și deschideți o foaie de calcul. Foile de calcul au o pictogramă de grilă.",
+        "Într-un proiect, deschideți <strong>Documente</strong> din meniul proiectului.",
+        "Bara de jos a unei foi de calcul deschise conține acțiunile ei: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>."
       ]
     },
     "create": {
       "title": "Creați o foaie de calcul",
       "steps": [
         "Deschideți dosarul în care trebuie să ajungă.",
-        "Apăsați <strong>New</strong> → <strong>Spreadsheet</strong>.",
-        "Scrieți un <strong>Title</strong> și apăsați <strong>Create</strong>. Se deschide grila goală."
+        "Apăsați <strong>Nou</strong> → <strong>Foaie de calcul</strong>.",
+        "Scrieți un <strong>Titlu</strong> și apăsați <strong>Creați</strong>. Se deschide grila goală."
       ]
     },
     "import": {
       "title": "Aduceți un fișier Excel sau CSV",
       "steps": [
-        "Deschideți dosarul și alegeți <strong>New</strong> → <strong>Upload…</strong>, sau trageți fișierul pe dosar.",
+        "Deschideți dosarul și alegeți <strong>Nou</strong> → <strong>Încărcați…</strong>, sau trageți fișierul pe dosar.",
         "Alegeți un fișier .xlsx, .csv sau .tsv. Devine o foaie de calcul pe care o puteți edita aici.",
         "Citiți nota de la finalul importului: <strong>Imported with nothing dropped.</strong>, sau o listă cu orice nu poate duce această versiune."
       ],
@@ -32,8 +32,8 @@
       "title": "Lucrați în grilă",
       "items": [
         "<strong>Formule și formatare.</strong> Formulele, formatele numerelor, fonturile, culorile, bordurile, rândurile și coloanele înghețate și mai multe foi într-o singură foaie de calcul funcționează. <strong>Format</strong> arată sau ascunde bara de formatare.",
-        "<strong>Sort.</strong> Selectați un interval și apăsați <strong>Sort…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
-        "<strong>Filter.</strong> <strong>Filter</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Greater than</strong> sau <strong>Text contains</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
+        "<strong>Sortare.</strong> Selectați un interval și apăsați <strong>Sortare…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> sau <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
         "<strong>Find &amp; replace.</strong> Căutați în această foaie, în toate foile sau într-un interval, cu opțiuni de potrivire a majusculelor, a celulelor întregi, de căutare în interiorul formulelor sau de folosire a expresiilor regulate.",
         "<strong>Fullscreen.</strong> Umple fereastra cu grila."
       ]
@@ -47,20 +47,20 @@
     "versions": {
       "title": "Versiuni și revenirea la ele",
       "text": [
-        "O foaie de calcul nu are ciornă și nici Publish: ce tastați se salvează imediat. Versiunile sunt plasa dvs. de siguranță."
+        "O foaie de calcul nu are ciornă și nici Publică: ce tastați se salvează imediat. Versiunile sunt plasa dvs. de siguranță."
       ],
       "items": [
-        "<strong>Save version</strong> salvează o versiune cu nume la care vă puteți întoarce.",
-        "Nessie ia singur o versiune și înainte de orice operațiune distructivă, cum ar fi ștergerea rândurilor, după câteva minute liniștite și la fiecare 200 de modificări. Un banner spune ce s-a întâmplat și cine a făcut-o, cu <strong>Restore</strong> alături.",
-        "<strong>History</strong> listează versiunile. Descărcați oricare ca .xlsx sau restaurați una; starea curentă se salvează întâi ca versiune, astfel încât restaurarea nu pierde nimic niciodată."
+        "<strong>Salvează versiunea</strong> salvează o versiune cu nume la care vă puteți întoarce.",
+        "Nessie ia singur o versiune și înainte de orice operațiune distructivă, cum ar fi ștergerea rândurilor, după câteva minute liniștite și la fiecare 200 de modificări. Un banner spune ce s-a întâmplat și cine a făcut-o, cu <strong>Restaurează</strong> alături.",
+        "<strong>Istoric</strong> listează versiunile. Descărcați oricare ca .xlsx sau restaurați una; starea curentă se salvează întâi ca versiune, astfel încât restaurarea nu pierde nimic niciodată."
       ]
     },
     "export": {
       "title": "Descărcați-o",
       "steps": [
-        "Apăsați <strong>Export</strong>.",
+        "Apăsați <strong>Exportă</strong>.",
         "Alegeți <strong>Excel workbook (.xlsx) — every sheet</strong> sau <strong>CSV (.csv) — one sheet, values as displayed</strong> și foaia.",
-        "Apăsați <strong>Download</strong>."
+        "Apăsați <strong>Descarcă</strong>."
       ],
       "after": [
         "Rândurile ascunse de un filtru rămân ascunse în fișier, dar filtrul în sine nu se salvează."
@@ -83,7 +83,7 @@
   },
   "figures": {
     "grid": {
-      "alt": "O foaie de calcul cu un filtru pe coloana Owner, un banner de versiune automată, bara de formatare și bara de acțiuni.",
+      "alt": "O foaie de calcul cu un filtru pe coloana Proprietar, un banner de versiune automată, bara de formatare și bara de acțiuni.",
       "caption": "Un filtru în uz și banner-ul pentru o versiune pe care Nessie a salvat-o înainte ca un agent să șteargă rânduri."
     },
     "phone": {
