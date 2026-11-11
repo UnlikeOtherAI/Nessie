@@ -44,12 +44,13 @@
   "columns": {
     "title": "Spalten",
     "text": [
-      "Jede Spalte gehört zu einer Phase: <strong>To do</strong>, <strong>In Arbeit</strong>, <strong>Review</strong> oder <strong>Erledigt</strong>. Die Phase bestimmt den Status, dem ein Ticket folgt; Agenten und Freigaben funktionieren daher weiter, egal wie Sie die Spalte nennen."
+      "Eigene Boards verwenden die Spaltennamen, die Sie wählen. Die Steuerelemente für die Zuordnung von Phase und Quellenstatus erscheinen nur, wenn das Board eine verbundene Quelle hat. Bestehende Ticket-Status und Agenten-Workflows bleiben erhalten, wenn Sie Spalten umbenennen oder umordnen. Die Reihenfolge in dieser Liste ist die Reihenfolge von links nach rechts auf dem Board."
     ],
     "steps": [
       "Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Spalten</strong>.",
-      "Um eine hinzuzufügen, tippen Sie einen Namen neben <strong>Spalte hinzufügen</strong>, wählen die Phase und wählen <strong>Spalte hinzufügen</strong>. Ein Emoji ist optional.",
-      "Benennen Sie eine Spalte um, indem Sie ihren Namen bearbeiten; verschieben Sie sie mit den Pfeilen; ändern Sie ihre Phase über das Menü daneben.",
+      "Um eine hinzuzufügen, tippen Sie einen Namen neben <strong>Spalte hinzufügen</strong> und wählen Sie <strong>Spalte hinzufügen</strong>. Ein Emoji ist optional.",
+      "Benennen Sie eine Spalte um, indem Sie ihren Namen bearbeiten. Ziehen Sie den Griff mit den drei Balken nach oben oder unten, um die Reihenfolge zu ändern. Mit der Tastatur fokussieren Sie den Griff, drücken die Leertaste, nutzen die Pfeiltasten nach oben und unten und drücken dann erneut die Leertaste, um ihn abzulegen. Escape bricht eine Verschiebung ab.",
+      "Hat dieses Board eine verbundene Quelle, wählen Sie für jede Spalte die Phase und die externen Status, die sie anzeigt. Quellen, die mit anderen Boards verbunden sind, fügen hier keine Zuordnungssteuerung hinzu; siehe <sources>Verbundene Board-Quellen</sources>.",
       "<strong>Löschen</strong> entfernt eine Spalte. Ihre Tickets wandern in die erste Spalte derselben Phase; keine Arbeit wird gelöscht."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Ticket-Typen und Epics",
     "text": [
-      "Ein Ticket-Typ legt fest, was ein Ticket ist: ein Fehler, eine Funktion, eine Gestaltungsaufgabe. Jedes Board hat eigene Typen; ein neues Board beginnt mit Bug, Feature und Epic. Sie verwalten sie unter <strong>Board-Einstellungen…</strong> → <strong>Typen</strong>: <strong>Neuer Typ</strong> legt einen mit Name, Farbe und Kennzeichen an, und jeder Typ lässt sich umbenennen, neu einfärben, umordnen oder löschen. Beim Löschen eines Typs wird gefragt, welchen Typ seine Tickets stattdessen erhalten sollen."
+      "Ein Ticket-Typ legt fest, was ein Ticket ist: ein Fehler, eine Funktion, eine Gestaltungsaufgabe. Jedes Board hat eigene Typen; ein neues Board beginnt mit Bug, Feature und Epic. Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Typen</strong>. Wählen Sie neben einem Typ die Schaltfläche <strong>Bearbeiten</strong> mit dem Stift, ändern Sie seinen Namen und wählen Sie dann <strong>Speichern</strong> oder <strong>Abbrechen</strong>. Die Steuerelemente für Farbe und Kennzeichen ändern, wie er erscheint. Ziehen Sie denselben Griff mit den drei Balken wie auf dem Tab Spalten, um Typen umzuordnen; die Tastatursteuerung funktioniert genauso. Dies ist die Reihenfolge, in der sie beim Wählen des Typs eines Tickets angezeigt wird.",
+      "<strong>Neuer Typ</strong> fügt einen mit Name, Farbe und Kennzeichen hinzu. Ein Typ ist entweder ein Standardticket oder ein Epic, das beim Anlegen gewählt wird. Beim Löschen eines Typs wird gefragt, welchen Typ seine Tickets stattdessen erhalten sollen."
     ]
   },
   "epics": {
