@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolumny",
     "text": [
-      "Każda kolumna należy do etapu: <strong>Do zrobienia</strong>, <strong>W toku</strong>, <strong>Przegląd</strong> albo <strong>Gotowe</strong>. Etap to to, czemu odpowiada status zgłoszenia, dlatego agenci i zatwierdzenia działają niezależnie od tego, jak nazwiesz kolumnę."
+      "Własne tablice używają nazw kolumn, które wybierzesz. Opcje mapowania etapów i stanów źródła pojawiają się tylko wtedy, gdy tablica ma połączone źródło. Istniejące statusy zgłoszeń i przepływy agentów są zachowywane przy zmianie nazwy lub kolejności kolumn. Kolejność na tej liście to kolejność od lewej do prawej na tablicy."
     ],
     "steps": [
       "Otwórz <strong>Ustawienia tablicy…</strong> → <strong>Kolumny</strong>.",
-      "Aby dodać kolumnę, wpisz nazwę obok <strong>Dodaj kolumnę</strong>, wybierz jej etap i wybierz <strong>Dodaj kolumnę</strong>. Emoji jest opcjonalne.",
-      "Zmień nazwę kolumny, edytując ją; przesuń ją strzałkami; zmień jej etap w menu obok.",
+      "Aby dodać kolumnę, wpisz nazwę obok <strong>Dodaj kolumnę</strong>, a następnie wybierz <strong>Dodaj kolumnę</strong>. Emoji jest opcjonalne.",
+      "Zmień nazwę kolumny, edytując ją. Przeciągnij jej uchwyt z trzema paskami w górę lub w dół, aby zmienić kolejność. Z klawiaturą ustaw fokus na uchwycie, naciśnij Spację, użyj strzałek w górę i w dół, a następnie naciśnij Spację, aby upuścić. Escape anuluje przesunięcie.",
+      "Jeśli tablica ma połączone źródło, wybierz etap każdej kolumny i zewnętrzne stany, które pokazuje. Źródła połączone z innymi tablicami nie dodają tu opcji mapowania; zob. <sources>Połączone źródła tablicy</sources>.",
       "<strong>Usuń</strong> usuwa kolumnę. Jej zgłoszenia przechodzą do pierwszej kolumny tego samego etapu; żadna praca nie zostaje usunięta."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Typy zgłoszeń i epiki",
     "text": [
-      "Typ zgłoszenia określa, czym jest: błędem, funkcją, zadaniem projektowym. Każda tablica ma własne typy; nowa tablica zaczyna od Błąd, Funkcja i Epik. Zarządzasz nimi w <strong>Ustawienia tablicy…</strong> → <strong>Typy</strong>: <strong>Nowy typ</strong> dodaje typ z nazwą, kolorem i znacznikiem, a każdy typ można przemianować, przekolorować, przestawić lub usunąć. Usuwając typ, wybierasz, jaki typ powinny przyjąć jego zgłoszenia."
+      "Typ zgłoszenia mówi, czym jest zgłoszenie: błędem, funkcją, zadaniem projektowym. Każda tablica ma własne typy; nowa tablica zaczyna z Bug, Feature i Epic. Otwórz <strong>Ustawienia tablicy…</strong> → <strong>Typy</strong>. Wybierz przycisk ołówka <strong>Edytuj</strong> obok typu, zmień jego nazwę, a następnie wybierz <strong>Zapisz</strong> lub <strong>Anuluj</strong>. Elementy sterujące kolorem i znacznikiem zmieniają jego wygląd. Przeciągnij ten sam uchwyt z trzema paskami, którego używasz na karcie Kolumny, aby zmienić kolejność typów; sterowanie klawiaturą działa tak samo. To kolejność pokazywana przy wyborze typu zgłoszenia.",
+      "<strong>Nowy typ</strong> dodaje typ z nazwą, kolorem i znacznikiem. Typ to albo zwykłe zgłoszenie, albo epic, wybierany przy tworzeniu. Usunięcie typu pyta, na jaki typ powinny przejść jego zgłoszenia."
     ]
   },
   "epics": {

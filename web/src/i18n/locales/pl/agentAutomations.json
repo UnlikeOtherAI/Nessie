@@ -4,7 +4,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
-      "Strona agenta → <strong>Harmonogram</strong> → <strong>Nowy wyzwalacz</strong>: wszystko, co budzi tego agenta.",
+      "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
       "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong>: wszystkie wyzwalacze w zespole, z filtrami według agenta, projektu, typu i statusu.",
       "Rozmowa z twoim <strong>Osobistym asystentem</strong> → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Ustaw agentowi harmonogram",
     "steps": [
-      "Otwórz stronę agenta → <strong>Harmonogram</strong> → <strong>Nowy wyzwalacz</strong>.",
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Aby agent ustawił go za ciebie, zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
       "Nadaj mu <strong>Nazwę wyzwalacza</strong>, na przykład „Poranna kontrola dostaw”, a w polu <strong>Typ wyzwalacza</strong> wybierz <strong>Harmonogram</strong>.",
       "Sprawdź <strong>Agenta</strong> i wybierz <strong>Kanał</strong>, do którego publikuje.",
       "W polu <strong>Tryb harmonogramu</strong> wybierz <strong>Jednorazowo</strong> i godzinę w polu <strong>Uruchom o</strong>, albo <strong>Cron</strong> dla harmonogramu cyklicznego.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Uruchamianie, wstrzymywanie i naprawa wyzwalacza",
     "items": [
-      "<strong>Uruchom teraz</strong> startuje go od razu; uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
+      "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
       "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia.",
+      "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
+      "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje je dla całego zespołu.",
       "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",
       "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu jako ty, gdy usuniesz przyczynę."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Znaczenie słów",
     "items": [
-      "<strong>Aktywny</strong> — uruchomi się przy następnym czasie lub zdarzeniu.",
-      "<strong>Wstrzymany</strong> — ktoś go wstrzymał albo minął jego czas <strong>Zatrzymaj po</strong>.",
-      "<strong>Błąd</strong> — ostatnie uruchomienie się nie powiodło; strona podaje powód.",
-      "<strong>Wymaga ponownej autoryzacji</strong> — nie może już potwierdzić, w czyim imieniu działa, na przykład po zmianie logowania. Ponownie go autoryzuj, aby wznowić działanie."
+      "<strong>Włączony</strong> — uruchomi się przy następnym czasie lub zdarzeniu.",
+      "<strong>Wyłączony</strong> — ktoś go wstrzymał albo powtarzany harmonogram przekroczył czas <strong>Zatrzymaj po</strong>.",
+      "<strong>Zakończony</strong> — miał się wykonać jednorazowo, a ten czas już minął. Nie uruchomi się ponownie, dopóki nie podasz nowego czasu.",
+      "<strong>Błąd</strong> — przestał działać; jego strona wyjaśnia dlaczego.",
+      "<strong>Wymaga uwagi</strong> — nie może już potwierdzić, w czyim imieniu działa, na przykład po zmianie logowania. Autoryzuj go ponownie, aby wznowić.",
+      "<strong>Uruchomiony</strong>, <strong>Zakończony sukcesem</strong>, <strong>Nieudany</strong>, <strong>Anulowany</strong> — co robi jego ostatnie uruchomienie lub jak się zakończyło."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Zamieniaj problemy z Sentry w zgłoszenia błędów",
     "steps": [
       "Utwórz na tablicy projektu trzy epiki dla obszarów, które monitorujesz, na przykład Błędy - Administracja, Błędy - API i Błędy - Aplikacje. Utwórz agenta do selekcji i wybierz jego model.",
-      "Otwórz stronę agenta → <strong>Harmonogram</strong> → <strong>Nowy wyzwalacz</strong>. Wybierz <strong>Webhook</strong>, a potem <strong>Sentry</strong> w polu <strong>Źródło webhooka</strong>.",
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Wybierz <strong>Webhook</strong>, a następnie <strong>Sentry</strong> w polu <strong>Źródło webhooka</strong>.",
       "Wybierz <strong>Projekt Nessie</strong>, <strong>Tablicę</strong> i <strong>Typ zgłoszenia</strong> Błąd. W polu <strong>Kieruj projekty Sentry do epików</strong> wpisz identyfikator każdego projektu Sentry i wybierz jego epik.",
       "Ustaw <strong>Nowe i ponownie otwarte problemy</strong>, aby ograniczyć ruch. <strong>Każde zdarzenie błędu</strong> wymaga planu Sentry Business lub Enterprise oraz subskrypcji webhooka błędów.",
       "W Sentry utwórz integrację wewnętrzną. Wklej jej sekret klienta w pole <strong>Sekret klienta Sentry</strong>, a potem naciśnij <strong>Utwórz wyzwalacz</strong>. Skopiuj powstały <strong>Adres URL webhooka</strong> do Sentry i zasubskrybuj webhooki problemów.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Każdy problem Sentry dostaje jedno zgłoszenie i wstępną analizę. Powtarzające się zdarzenia aktualizują jego potwierdzenie bez kolejnego uruchomienia modelu; ponowne otwarcie problemu pozwala na jedną kolejną analizę dziennie (czas UTC). Zmiany ludzi w zgłoszeniu pozostają na miejscu. Wiele różnych problemów nadal może spowodować wiele analiz, dlatego w razie potrzeby użyj limitów wydatków agenta i zespołu.",
     "recovery": "Jeśli zgłoszenie się nie pojawia, sprawdź historię dostarczeń na wyzwalaczu. Przywróć dostęp lub napraw miejsce docelowe, a zapisane dostarczenie może zostać ponowione. Testuj z poziomu Sentry; opcja Uruchom teraz jest niedostępna. Aby zmienić sekret, wklej nowy i naciśnij Zapisz sekret klienta. Zapisany sekret nie jest już nigdy pokazywany."
+  },
+  "boardResearch": {
+    "title": "Badaj jedną firmę naraz z tablicy",
+    "steps": [
+      "Otwórz stronę badacza → <strong>O agencie</strong> i wybierz jego własny dopuszczony lokalny model. Użyj dwóch osobnych agentów należących do osób, widocznych dla wybranego zespołu, obu na publicznym kanale projektu tablicy.",
+      "Na karcie <strong>Wyzwalacze</strong> koordynatora wybierz <strong>Dodaj wyzwalacz samodzielnie → Zmiana zgłoszenia</strong> i utwórz regułę, która podejmuje kolumnę <strong>Przegląd</strong> tablicy. Zachowaj dotychczasowy model i dostęp koordynatora.",
+      "W <strong>Wyzwalacze → Dodaj wyzwalacz samodzielnie → Zmiana zgłoszenia</strong> na stronie badacza wybierz tę samą tablicę, jej kolumny podjęcia badań i <strong>Przypisz przy podjęciu</strong>. Kolumna Przegląd nie może ani rozpocząć, ani zakończyć pracy badacza.",
+      "Włącz <strong>sponsorowane badanie firm</strong>. Wybierz dokładnego koordynatora, kolumnę Przegląd, regułę odbiorczą i dozwolone narzędzia CRM. Wybierz narzędzia tylko do odczytu zadeklarowane przez dostawcę do ponownego odczytu. Istniejący dostęp do narzędzi nadal obowiązuje: przyznaj badaczowi akcję <strong>ticket_research_ready</strong> przez istniejące opcje <strong>Zaawansowane → Dostęp</strong>. Zapisz jako osoba sponsorująca tę pracę.",
+      "Daj badaczowi trwałą listę kontrolną badania oraz instrukcje zapisywania źródłowych wyników CRM i pełnego dossier połączonego ze zgłoszeniem i CRM. Koordynator może teraz umieszczać zgłoszenia firm w wybranych kolumnach podjęcia. Badacz przetrzymuje jedną całą firmę, dopóki wyraźnie nie przekaże zapisanych dowodów; tablica dostarcza następną firmę."
+    ],
+    "limits": [
+      "Zapisany sponsor jest odrębny od agenta wykonującego działania. Każdy efekt ponownie sprawdza bieżące prawa oryginalnego sponsora w zespole, tablicy, źródle, dokumentach i CRM. Wstrzymaj regułę lub wyłącz sponsorowanie, aby zatrzymać dalszą pracę. Brak uprawnień wymaga oryginalnej osoby; niedostępna usługa uprawnień wstrzymuje firmę do ponowienia.",
+      "Zakończona odpowiedź lub przeniesienie do Przeglądu nie kończy badania. Badacz musi odczytać pełne zapisane dossier i dowody CRM, dokończyć listę kontrolną badania i użyć wyraźnej akcji gotowości badania. Koordynator otrzymuje wtedy dowody w wątku pracy nad zgłoszeniem, aby je przejrzeć i przygotować niewysłane kontakty.",
+      "Akcja CRM o niepewnym wyniku wstrzymuje tę firmę i następne podjęcie przez badacza, nawet po ponownym uruchomieniu lub usunięciu jego starego uruchomienia. Zatwierdzony odczyt zwrotny pozostaje dostępny. Automatyczne uzgadnianie lub ponawianie niepewnych natywnych zapisów CRM nie jest w tym wydaniu obsługiwane; ogólny sukces lub błąd transportu nie może zdjąć wstrzymania.",
+      "Zapis dossier w tym przepływie pomija automatyczne kolejkowanie osadzeń AI. Pełne dossier pozostaje dostępne przez linki do dokumentów przy zgłoszeniu i w CRM oraz przez bezpośrednie odczyty. Fragmenty tekstu i deterministyczne linki do dokumentów są nadal zapisywane; wyszukiwanie semantyczne i automatyczne przywoływanie, które wymagają pominiętych osadzeń, nie są obiecane. To ograniczenie dotyczy tej operacji, a nie trwałego zakazu osobno autoryzowanego indeksowania.",
+      "Generowanie korzysta z dopuszczonego lokalnego toru badacza bez zapasowego przejścia do chmury. Osadzenia i indeksowanie na poziomie wdrożenia to osobna granica przetwarzania. Sponsorowanie nie daje badaczowi praw wysyłki poczty ani Skrzynki wychodzącej i nie dziedziczy prywatnych poprawek ani pamięci koordynatora."
+    ]
   }
 }
