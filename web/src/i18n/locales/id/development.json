@@ -1,0 +1,46 @@
+{
+  "intro": "Tim perangkat lunak kehilangan berhari-hari di celah antara rencana dan kode yang berjalan: mengubah rencana menjadi tiket, menyiapkan setiap tugas, dan menunggu asisten pemrograman yang berhenti dua jam lalu untuk mengajukan satu pertanyaan yang tidak dilihat siapa pun. Di Nessie, agen yang Anda sebut CTO menulis tiketnya, mengerjakannya di komputer Anda sendiri dengan Claude Code atau Codex, dan setiap pertanyaan yang diajukannya sampai kepada Anda di mana pun Anda berada.",
+  "plan": {
+    "title": "CTO mengubah rencana menjadi tiket",
+    "text": "Beri tahu CTO apa yang ingin dibangun, di percakapannya atau di saluran proyek. Ia menanyakan apa yang perlu diketahuinya, lalu menulis tiket di papan proyek Anda — deskripsi, daftar periksa, label, dan kolom yang tepat — untuk Anda baca sebelum pekerjaan dimulai. Dengan izin operator proyek, ia juga menyiapkan papan, kolom, dan alur kerja tiket baru bersama Anda, dengan hak yang sama persis dengan hak Anda dan tidak lebih."
+  },
+  "machines": {
+    "title": "Tiket diteruskan ke komputer Anda sendiri",
+    "text": "Pekerjaan dimulai saat Anda memintanya. Tugaskan tiket kepada CTO, atau pindahkan ke kolom yang diambil alur kerjanya, dan ia membuka Claude Code, Codex, atau alat lain yang terpasang di salah satu komputer yang boleh digunakannya: Mac untuk build di kantor, kotak Linux, atau laptop Anda sendiri. Ia bekerja di repositori Anda dengan alat dan masuk milik komputer itu, mengikuti alur kerja yang ditulis Manajer Proyek bersama Anda, lalu memindahkan tiket setelah selesai.",
+    "steps": [
+      "<strong>Rencanakan.</strong> Anda menjelaskan pekerjaannya; CTO menulis tiketnya.",
+      "<strong>Tugaskan.</strong> Anda menugaskan tiket, atau menyeretnya ke kolom pengambilan.",
+      "<strong>Bangun.</strong> CTO membuka sesi pengodean di komputer yang boleh digunakannya.",
+      "<strong>Jawab.</strong> Ia bertanya sebelum menjalankan perintah atau mengubah berkas; Anda menyetujui dari Dev.",
+      "<strong>Tinjau.</strong> Tiket dipindahkan ke Tinjauan, dan Anda memeriksa hasilnya."
+    ]
+  },
+  "dev": {
+    "title": "Setiap sesi, secara langsung, dan Anda yang menjawab",
+    "text": "Dev adalah jendela ke semua itu. Ia mencantumkan setiap sesi pengodean di komputer yang dapat Anda jangkau, dengan yang menunggu Anda di urutan pertama. Buka salah satunya untuk melihat percakapan, perintah, dan perubahan saat terjadi. Ketika Claude Code ingin menjalankan perintah, mengubah berkas, mengajukan pertanyaan, atau memerlukan kunci API, kartunya langsung tersedia: setujui, tolak, jawab, atau ketik apa yang seharusnya dilakukannya sebagai gantinya. Kunci yang Anda tempelkan langsung dikirim ke komputer dan tidak pernah masuk ke percakapan. Anda menerima pemberitahuan ketika sebuah sesi membutuhkan Anda, selesai, atau gagal, di desktop atau ponsel Anda."
+  },
+  "computers": {
+    "title": "Nessie Computer: mesin Anda, aturan Anda",
+    "text": "Nessie Computer adalah aplikasi kecil yang mengubah Mac, PC, atau mesin Linux menjadi mesin yang dapat dikerjakan CTO. Ia terhubung keluar ke Nessie, sehingga tidak ada yang menjangkau jaringan Anda, dan semua yang diizinkannya diputuskan di komputer itu sendiri.",
+    "items": [
+      "<strong>Anda memilih apa yang boleh disentuhnya.</strong> Folder, program, dan situs web diatur di komputer. Claude Code dan Codex boleh langsung berjalan; program lain akan bertanya kepada Anda terlebih dahulu.",
+      "<strong>Anda memilih siapa yang boleh menggunakannya.</strong> Simpan hanya untuk diri sendiri, sebutkan orang, bagikan kepada sebuah proyek, atau biarkan seluruh tim menggunakannya. Aktifkan atau nonaktifkan setiap agen.",
+      "<strong>Anda dapat menghentikannya kapan saja.</strong> Jeda di komputer, atau matikan di Nessie, dan agen tidak memulai apa pun yang baru di sana.",
+      "<strong>Sesi yang Anda mulai sendiri juga muncul.</strong> Percakapan Claude Code dan Codex yang sudah terbuka di komputer muncul di Dev, dan agen dapat membacanya dan mengirim pesan kepadanya jika Anda mengizinkannya."
+    ]
+  },
+  "today": {
+    "title": "Apa yang sudah berfungsi hari ini, dan apa yang akan datang",
+    "now": "<strong>Hari ini:</strong> CTO menulis dan mengerjakan tiket, alur kerja tiket yang disiapkan bersama Manajer Proyek, sesi pengodean di komputer Mac, Windows, dan Linux, menjawab persetujuan, pertanyaan, dan rahasia, berbagi komputer, serta menjedanya. Setiap sesi dapat diamati dan dijawab dari halaman komputer di Admin › Komputer.",
+    "coming": "<strong>Akan datang:</strong> Dev sebagai bagian tersendiri di bilah sisi sedang menjangkau tim secara bertahap, dan belum ada di akun semua orang. Sampai menjangkau akun Anda, halaman sesi yang sama dibuka dari Admin › Komputer. CTO adalah agen yang Anda buat dan jelaskan sendiri; belum ada yang siap pakai."
+  },
+  "start": {
+    "title": "Mulai",
+    "text": "Pasang Nessie Computer di mesin tempat pekerjaan seharusnya berjalan, buat CTO Anda, dan siapkan alur kerja papan Anda. <guide>Panduan pengembangan</guide> menjelaskan setiap langkah, dan <setup>Siapkan Nessie Computer</setup> membahas pemasangannya.",
+    "cta": "Minta undangan"
+  },
+  "figure": {
+    "alt": "Sebuah sesi pengodean di bagian Dev Nessie: Claude Code di Mac build meminta untuk menjalankan tes proyek, dengan tombol untuk menyetujui atau menolak.",
+    "caption": "Claude Code bertanya sebelum menjalankan perintah. Pemilik menjawab dari Dev."
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": "Pekerjaan perangkat lunak di Nessie berjalan di komputer yang Anda hubungkan. Sebuah agen — biasanya yang Anda sebut CTO — menulis dan mengatur tiket di papan proyek, mengambilnya saat Anda menugaskannya, dan mengerjakan pekerjaan di salah satu komputer Anda dengan Claude Code, Codex, atau program lain yang terpasang di sana. Anda mengamati setiap sesi pengodean saat berlangsung dan menjawab apa yang diminta, dari peramban atau ponsel Anda."
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Agen CTO:</strong> buka dari <strong>Agen</strong>, atau ajak bicara di saluran proyek tempat ia berada.",
+      "<strong>Alur kerja tiket:</strong> buka papan proyek, lalu <strong>Konfigurasi → Pengaturan papan… → Siapkan dengan Manajer Proyek</strong>.",
+      "<strong>Sesi pengodean:</strong> <strong>Dev</strong>, di bawah Proyek di bilah sisi. Halaman sesi yang sama dibuka dari <strong>Admin › Komputer</strong> → sebuah komputer → <strong>Sesi</strong> → <strong>Amati</strong>.",
+      "<strong>Mulai sesi Codex sendiri:</strong> <strong>Dev</strong> → sebuah komputer di bawah <strong>Komputer</strong> → <strong>Sesi baru</strong>. Hanya orang yang menghubungkan komputer itu yang melihatnya.",
+      "<strong>Siapa yang boleh menggunakan komputer:</strong> <strong>Admin › Komputer</strong> → komputernya → <strong>Agen</strong> dan <strong>Orang</strong>. Sebuah proyek mencantumkan komputernya di <strong>Pengaturan › Komputer</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Pasang <strong>Nessie Computer</strong> di Mac, PC, atau mesin Linux tempat pekerjaan seharusnya berjalan, dan hubungkan ke tim Anda. <setup>Panduan penyiapan</setup> menjelaskan langkah-langkahnya.",
+      "Pasang dan masuk ke asisten pengodean yang ingin Anda gunakan oleh agen — Claude Code, Codex, atau alat baris perintah lain — di komputer itu, dengan akun yang sama dengan tempat Nessie Computer berjalan. Di macOS dan Linux, sesi terminal juga memerlukan tmux.",
+      "Di Nessie Computer pada komputer itu, buka <strong>Akses</strong> dan tambahkan folder proyek di bawah <strong>Folder</strong>. Claude Code, Codex, dan T3 Code boleh langsung berjalan; program lain akan bertanya kepada Anda terlebih dahulu di komputer.",
+      "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya."
+    ]
+  },
+  "cto": {
+    "title": "Siapkan agen CTO",
+    "intro": "CTO adalah agen Nessie biasa yang Anda buat dan beri nama; Nessie tidak memasangkannya untuk Anda. Berikan tugasnya dengan kata-kata sederhana dan ia akan merencanakan bersama Anda, menulis tiket, dan mengerjakan pekerjaan pengodean.",
+    "steps": [
+      "Buka <strong>Agen</strong>, pilih <strong>Agen baru</strong>, dan jelaskan pekerjaannya kepada <strong>Perancang Agen</strong> — misalnya, “CTO yang mengubah rencana kami menjadi tiket di papan Website dan membangunnya di Mac build kami.”",
+      "Tambahkan agen ke saluran proyek, sehingga ia dapat membaca papan dan berbicara dengan tim di sana.",
+      "Di halaman komputer, buka <strong>Agen</strong> dan aktifkan CTO. Perubahan langsung tersimpan.",
+      "Minta rencana darinya dalam percakapan atau saluran proyek. Ia dapat membuat tiket, menulis deskripsi dan daftar periksanya, memberi label, dan menempatkannya di kolom yang tepat."
+    ],
+    "operator": "Agar CTO juga dapat menyiapkan proyek, papan, kolom, label, dan alur kerja tiket untuk Anda, pemilik atau admin organisasi dapat memberinya izin <strong>operator proyek</strong> — mintalah kepada Perancang Agen atau Asisten Pribadi Anda. Ia kemudian bertindak dengan hak yang sama persis dengan orang yang sedang berbicara dengannya, hanya di saluran proyek tempat ia berada, dan tidak pernah pada jadwal atau pekerjaan tiketnya sendiri. Ia tidak dapat mengubah siapa yang berada di proyek atau siapa yang boleh menggunakan komputer."
+  },
+  "tickets": {
+    "title": "Kirim tiket ke komputer",
+    "intro": "Alur kerja tiket memberi tahu agen tiket mana yang harus dikerjakan, bagaimana mengerjakannya, dan kapan berhenti. Manajer Proyek menyiapkannya bersama Anda.",
+    "steps": [
+      "Buka papan, lalu <strong>Konfigurasi → Pengaturan papan…</strong>, dan tekan <strong>Siapkan dengan Manajer Proyek</strong>.",
+      "Beri tahu Manajer Proyek apa yang seharusnya terjadi — misalnya, “Ketika sebuah tiket ditugaskan kepada CTO, bangun di komputer, buka permintaan tarik, dan pindahkan tiket ke Tinjauan.” Ia menyiapkan alur kerjanya dan membacakannya kembali kepada Anda.",
+      "Tugaskan tiket kepada CTO, atau pindahkan ke kolom yang diambil alur kerja. Pekerjaan dimulai di sana: kolom menampilkan <strong>Alur kerja agen: CTO</strong>, dan tiket menampilkan agen, statusnya, dan kapan ia dimulai.",
+      "Agen membuka sesi pengodean di salah satu komputer yang boleh digunakannya. Sesi itu langsung muncul di <strong>Dev</strong>."
+    ],
+    "rules": "Pekerjaan baru hanya dimulai ketika seseorang menugaskan tiket atau memindahkannya ke kolom pengambilan. Tiket yang dibuat atau dipindahkan sendiri oleh agen tidak memulai pekerjaan, sehingga rencana yang ditulis CTO menunggu Anda. Memindahkan tiket ke Selesai — atau kolom akhir yang disebutkan alur kerja — mengakhiri pekerjaan. Anda juga dapat menyiapkan alur kerja dari halaman agen: <strong>Pemicu → Pemicu baru → Perubahan tiket</strong>.",
+    "computers": "Setiap eksekusi ditawarkan ke setiap komputer yang tersedia dan boleh digunakan agen. Jika tidak ada yang daring, agen dapat memilih komputer lain atau memeriksa lagi nanti, sesuai alur kerjanya. Dalam percakapan pribadi Anda dengan CTO, Anda juga dapat meminta langsung agar ia melakukan sesuatu di salah satu komputernya; tidak diperlukan tiket."
+  },
+  "dev": {
+    "title": "Amati dan jawab di Dev",
+    "intro": "<strong>Dev</strong> mencantumkan pekerjaan pengodean di setiap komputer yang dapat Anda jangkau: pekerjaan yang dimulai agen, dan pekerjaan yang Anda mulai sendiri. Buka sebuah sesi untuk melihat percakapannya dan, untuk jendela perintah biasa, layarnya secara langsung.",
+    "sections": "Daftarnya memiliki empat bagian. <strong>Komputer</strong> menampilkan setiap mesin dan seberapa banyak pekerjaan Anda di dalamnya; buka salah satunya untuk pembacaannya dan, pada komputer Anda sendiri, batas Claude Code dan Codex. <strong>Sesi aktif</strong> berisi yang sedang berjalan, dengan apa pun yang membutuhkan Anda di urutan pertama. <strong>Sesi menganggur</strong> dan <strong>Sesi selesai</strong> dimulai dalam keadaan terlipat.",
+    "rollout": "Dev sedang menjangkau tim secara bertahap. Jika Anda belum melihatnya di bilah sisi, buka <strong>Admin › Komputer</strong>, pilih komputernya, lalu <strong>Sesi → Amati</strong>: itu halaman yang sama, dengan tombol yang sama."
+  },
+  "start": {
+    "title": "Mulai sesi Codex sendiri",
+    "intro": "Anda tidak memerlukan tiket untuk membuat Codex bekerja. Orang yang menghubungkan komputer dapat memulai sesi Codex di sana dari Dev, dan Asisten Pribadi Anda memulainya untuk Anda.",
+    "steps": [
+      "Buka <strong>Dev</strong>, lalu komputer di bawah <strong>Komputer</strong>.",
+      "Tekan <strong>Sesi baru</strong> di bagian atas halaman.",
+      "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>.",
+      "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
+      "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
+    ],
+    "assistant": "Permintaan Anda muncul dalam percakapan Asisten Pribadi sebagai pesan Anda sendiri, dan asisten membalas di sana. Jika ia memerlukan persetujuan Anda terlebih dahulu, dialog menyebutkannya dan menautkan ke percakapan. Jika Codex tidak dapat dimulai, dialog menjelaskan sebabnya, dan asisten menjelaskannya dalam percakapan.",
+    "before": "Asisten Pribadi Anda perlu diizinkan di komputer: di halaman komputer, buka <strong>Agen</strong> dan aktifkan. Jika <strong>Sesi baru</strong> tidak ada, halaman akan menjelaskan sebabnya — misalnya, komputer sedang luring atau dijeda, atau Codex belum disiapkan di sana."
+  },
+  "answer": {
+    "title": "Jawab apa yang diminta sebuah sesi",
+    "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi.",
+    "steps": [
+      "Buka sesi dari <strong>Sesi aktif</strong>. Barisnya menyebutkan <strong>Perlu persetujuan</strong>, <strong>Ada pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
+      "Baca kartunya: perintah dan folder yang tepat, berkas dengan <strong>Tampilkan perubahan</strong>, atau pertanyaannya.",
+      "Tekan salah satu tombol yang ditawarkan asisten. Kartu menyebutkan kapan komputer telah menerima jawaban Anda.",
+      "Untuk mengarahkan sebagai gantinya, ketik di kolom pesan dan tekan <strong>Kirim</strong>. Selama persetujuan menunggu, tombolnya berbunyi <strong>Tolak dan kirim</strong>: itu menolak permintaan dan memberikan pesan Anda kepada asisten sebagai instruksi berikutnya."
+    ],
+    "headers": {
+      "asks": "Saat ia meminta untuk",
+      "answer": "Anda dapat"
+    },
+    "rows": [
+      {
+        "asks": "Menjalankan perintah",
+        "answer": "<strong>Setujui</strong>, <strong>Setujui untuk sesi ini</strong>, <strong>Tolak</strong>, atau <strong>Hentikan giliran</strong>"
+      },
+      {
+        "asks": "Mengubah berkas",
+        "answer": "Periksa dengan <strong>Tampilkan perubahan</strong>, lalu jawab seperti untuk perintah"
+      },
+      {
+        "asks": "Menggunakan alat",
+        "answer": "<strong>Izinkan</strong>, <strong>Izinkan untuk sesi ini</strong>, atau <strong>Tolak</strong>"
+      },
+      {
+        "asks": "Menjawab pertanyaan",
+        "answer": "Pilih atau ketik jawaban, berpindah dengan <strong>Sebelumnya</strong> dan <strong>Berikutnya</strong>, lalu <strong>Kirim</strong>"
+      },
+      {
+        "asks": "Memiliki rahasia, seperti kunci API",
+        "answer": "Tempelkan ke kolomnya sendiri dan simpan. Rahasia itu langsung dikirim ke komputer, tidak pernah muncul dalam percakapan, dan Nessie tidak menyimpannya"
+      }
+    ],
+    "alerts": "Anda mengetahuinya saat berada di tempat lain: pemberitahuan dengan <strong>Buka sesi</strong> saat Nessie terbuka, dan entri di lonceng Anda ketika sebuah sesi di komputer Anda menunggu Anda, menyelesaikan gilirannya, gagal, atau ditutup. <strong>Pengaturan › Notifikasi › Sesi pengodean</strong> menghidupkan atau mematikan notifikasi push di perangkat Anda."
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "headers": {
+      "word": "Di layar",
+      "meaning": "Artinya"
+    },
+    "rows": [
+      {
+        "word": "Membutuhkan Anda",
+        "meaning": "Sesi menunggu jawaban Anda atau pesan berikutnya Anda."
+      },
+      {
+        "word": "Berjalan",
+        "meaning": "Sedang dimulai atau bekerja. Tidak ada yang perlu dilakukan."
+      },
+      {
+        "word": "Menganggur",
+        "meaning": "Percakapan tersimpan yang keadaan langsungnya tidak dapat dilihat komputer, sering kali dimulai di luar Nessie."
+      },
+      {
+        "word": "Selesai",
+        "meaning": "Diinterupsi, gagal, atau ditutup."
+      },
+      {
+        "word": "Menunggu persetujuan di Codex",
+        "meaning": "Pertanyaannya berada di jendela program itu sendiri di komputer tersebut. Jawab di sana."
+      },
+      {
+        "word": "dimulai di luar Nessie",
+        "meaning": "Anda atau seseorang memulai sesi ini di komputer itu sendiri."
+      },
+      {
+        "word": "Hanya baca",
+        "meaning": "Sesi dibagikan kepada Anda. Hanya orang yang menghubungkan komputer yang dapat menjawab atau mengirim masukan."
+      },
+      {
+        "word": "Dijeda di komputer",
+        "meaning": "Pemiliknya menjedanya di Nessie Computer. Pekerjaan menunggu sampai mereka melanjutkannya di sana."
+      },
+      {
+        "word": "Dimatikan",
+        "meaning": "Dijeda di Nessie. Agen tidak dapat menggunakannya sampai seseorang menyalakannya kembali."
+      },
+      {
+        "word": "Tidak merespons",
+        "meaning": "Komputer sedang tidur atau Nessie Computer tidak berjalan. Jawaban menunggu sampai tersambung kembali."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Sesi Claude Code dan Codex yang sudah ada di komputer Anda",
+    "text": "Nessie juga menemukan percakapan Claude Code dan Codex yang Anda mulai sendiri di komputer yang terhubung. Percakapan itu muncul di Dev dengan tanda <strong>dimulai di luar Nessie</strong>, biasanya di bawah Menganggur, karena komputer tidak selalu dapat memastikan apakah percakapan itu sedang bekerja. Agen yang memiliki akses ke komputer itu dapat membacanya dan mengirim pesan kepadanya.",
+    "switch": "Sakelarnya ada di komputer: di Nessie Computer, <strong>Akses → Asisten pengodean → Izinkan agen membaca dan mengirim pesan ke percakapan Claude Code dan Codex Anda</strong>. Mematikannya membiarkan percakapan tetap berjalan.",
+    "send": "Mengirim ke percakapan tersebut bersifat eksperimental: <strong>Antrikan untuk Codex</strong> menambahkan pesan Anda ke antrean Codex, dan <strong>Kirim ke Claude</strong> menjangkau sesi Claude Code yang disiapkan untuk menerima pesan dari Nessie. Nessie tidak dapat memastikan kapan keduanya dibaca. Permintaan yang menunggu di program seperti itu dijawab di dalam program tersebut."
+  },
+  "sharing": {
+    "title": "Bagikan sebuah komputer",
+    "intro": "Sebuah komputer awalnya hanya milik Anda. Bagikan dari halamannya di <strong>Admin › Komputer</strong>, atau dari menu <strong>Akses</strong> di sampingnya dalam daftar.",
+    "steps": [
+      "Di <strong>Orang</strong>, aktifkan <strong>Semua orang di</strong> tim Anda, atau pilih <strong>Tambah orang</strong> dan beri setiap orang <strong>Boleh menggunakan</strong> atau <strong>Admin</strong>.",
+      "Di bawah <strong>Proyek</strong>, pilih <strong>Tambah proyek</strong> untuk membiarkan anggotanya menggunakan komputer untuk pekerjaan proyek itu.",
+      "Di <strong>Agen</strong>, aktifkan setiap agen yang boleh menggunakannya."
+    ],
+    "who": "Orang yang dapat menggunakan komputer dapat memulai agen apa pun yang diizinkan di sana, untuk pekerjaan mereka sendiri. Seorang <strong>Admin</strong> juga mengelola agennya, pembagian, dan siklus hidupnya. Membagikan kepada tim atau proyek juga memungkinkan administrator tim mengelolanya. Menggunakan sebuah komputer tidak membuka percakapan milik orang lain di sana.",
+    "drive": "Setiap sesi di komputer berjalan atas nama orang yang menghubungkannya. Orang itu menjawab permintaannya, mengirim masukan kepadanya, dan menutupnya. Orang yang dibagi sesi dapat membaca percakapan dan kartu-kartunya, tanpa tombol."
+  },
+  "pause": {
+    "title": "Jeda atau matikan sebuah komputer",
+    "headers": {
+      "action": "Tindakan",
+      "where": "Di mana",
+      "effect": "Apa yang dilakukannya"
+    },
+    "rows": [
+      {
+        "action": "<strong>Jeda</strong> / <strong>Lanjutkan</strong>",
+        "where": "Nessie Computer, di bilah menu atau area notifikasi",
+        "effect": "Agen tidak memulai apa pun yang baru di komputer ini. Pekerjaan yang sudah dimulai tetap selesai. Nessie menampilkan <strong>Dijeda di komputer</strong>. Anda dapat menjeda satu tim atau semuanya."
+      },
+      {
+        "action": "<strong>Matikan untuk sementara</strong> / <strong>Nyalakan</strong>",
+        "where": "Nessie, menu <strong>Matikan atau hapus</strong> pada komputer",
+        "effect": "Nessie tidak mengirim pekerjaan apa pun ke komputer sampai komputer dinyalakan kembali."
+      },
+      {
+        "action": "<strong>Putuskan</strong> atau <strong>Hapus dari Nessie</strong>",
+        "where": "Nessie, menu yang sama",
+        "effect": "Mengakhiri koneksi secara permanen. Hubungkan komputer lagi untuk menggunakannya."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "<strong>Program berjalan atas nama Anda.</strong> Asisten pengodean yang dimulai agen berjalan di bawah akun pemilik komputer, dengan berkas dan masuk milik akun itu. Aturan program di Nessie Computer menentukan program mana yang boleh dimulai; aturan itu tidak membatasi apa yang dilakukan program setelahnya.",
+      "<strong>Aturan tinggal di komputer.</strong> Folder, program, situs web, dan aplikasi lokal diatur di Nessie Computer dan tidak di tempat lain. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakan komputer.",
+      "<strong>Terminal diamati, bukan diketik.</strong> Jendela perintah biasa menampilkan layarnya secara langsung di Nessie; tidak ada yang dapat mengetik ke dalamnya dari Nessie.",
+      "<strong>Setiap tim berdiri sendiri.</strong> Komputer yang terhubung ke satu tim tidak pernah muncul di tim lain, bahkan untuk orang yang sama.",
+      "<strong>Mengamati tidak memulai apa pun.</strong> Membuka sesi hanya membacanya. Hanya orang yang menghubungkan komputer yang dapat menekan <strong>Tutup</strong>."
+    ],
+    "more": "Tentang cara Nessie Computer menjaga keamanan sebuah mesin, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>. Untuk gambaran yang lebih besar, baca <article>Pengembangan perangkat lunak dengan Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Sebuah sesi pengodean di Dev: daftar sesi di sebelah kiri, dan di sebelah kanan Claude Code meminta untuk menjalankan tes proyek, dengan Setujui, Setujui untuk sesi ini, Tolak, dan Hentikan giliran.",
+      "caption": "Sebuah sesi menunggu persetujuan. Kartu menampilkan perintah yang tepat dan folder tempat ia berjalan."
+    },
+    "phone": {
+      "alt": "Kartu persetujuan yang sama di ponsel, dengan perintahnya dan empat tombol.",
+      "caption": "Jawaban yang sama dari ponsel."
+    },
+    "people": {
+      "alt": "Tab Orang pada sebuah komputer di Nessie: sakelar untuk semua orang di tim, pemilik dan seseorang dengan Boleh menggunakan, serta sebuah proyek.",
+      "caption": "Orang menentukan siapa yang boleh menggunakan komputer; Agen menentukan agen mana."
+    }
+  }
+}

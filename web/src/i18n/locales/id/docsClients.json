@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Klien adalah tempat setiap percakapan dengan pelanggan berada, dari saluran mana pun ia masuk: email, pesan teks, Facebook, Instagram, atau obrolan di situs web Anda. Tim dan agen Anda bekerja di kotak masuk yang sama, sehingga seseorang dapat melihat apa yang dikatakan agen, mengambil alih percakapan, dan mengembalikannya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Tekan <strong>Klien</strong> di navigasi utama. Halaman ini terbuka di <strong>Dasbor</strong>.",
+      "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>.",
+      "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
+      "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Saat pertama kali membuka Klien, halaman menawarkan <strong>Coba Klien gratis selama sebulan</strong>. Tidak ada biaya sampai Anda memilih paket.",
+      "Percakapan masuk setelah saluran terhubung. Seorang administrator melakukannya sekali; lihat <channels>Saluran pelanggan</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Mulai hari di Dasbor",
+    "text": [
+      "<strong>Dasbor</strong> menampilkan berapa banyak pelanggan di setiap tahap siklus hidup, kontak yang mungkin merupakan orang yang sama, percakapan yang masih terbuka, siapa di tim yang sedang daring, serta berapa banyak percakapan yang baru dibuka dan ditutup. Setiap angka membuka daftar di baliknya. Tim baru melihat panduan penyiapan singkat di sini sebagai gantinya: <strong>Hubungkan saluran</strong>, lalu <strong>Tentukan siapa yang menjawab</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Jawab sebuah percakapan",
+    "steps": [
+      "Buka <strong>Kotak masuk</strong> › <strong>Belum ditugaskan</strong> untuk melihat apa yang belum diambil siapa pun, atau <strong>Milik saya</strong> untuk milik Anda sendiri. Gunakan <strong>Tampilkan</strong> untuk mengurutkan menurut <strong>Menunggu paling lama</strong>.",
+      "Buka sebuah percakapan. Rincian pelanggan berada di sampingnya: catatannya, saluran lainnya, serta email dan nomornya.",
+      "Tekan tombol penerima tugas dan pilih <strong>Tugaskan kepada saya</strong>, agar tim tahu bahwa itu milik Anda.",
+      "Tulis di kotak di bawah <strong>Balasan</strong> dan tekan <strong>Kirim</strong>. Ketik / untuk menyisipkan balasan tersimpan. Pada email, <strong>Susun dengan AI</strong> menulis versi pertama untuk Anda sunting.",
+      "Beralih ke <strong>Catatan</strong> untuk meninggalkan sesuatu yang hanya dilihat tim Anda, lalu tekan <strong>Tambah catatan</strong>.",
+      "Setelah selesai, tekan <strong>Selesaikan</strong>. Jika Anda sedang menunggu pelanggan, pilih <strong>Menunggu pelanggan</strong> dari panah di sampingnya."
+    ],
+    "after": [
+      "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu."
+    ],
+    "figure": {
+      "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
+      "caption": "Setelah Ambil alih, Anda menjawab sendiri; Lanjutkan balasan otomatis mengembalikan percakapan kepada agen."
+    }
+  },
+  "agents": {
+    "title": "Bekerja dengan agen pada sebuah percakapan",
+    "text": [
+      "Sebuah baris di atas kotak balasan menyebutkan apa yang sedang dilakukan agen saluran: membalas otomatis, menyusun balasan untuk persetujuan, atau menunggu sampai diminta. Ketika agen ragu, ia menyebutkannya di sana — <em>meminta bantuan</em> — dan percakapan itu muncul di Kotak masuk.",
+      "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri; agen berhenti membalas dalam percakapan itu. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan penyusunan</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>. <strong>Aktivitas agen</strong> menampilkan semua yang dilakukan agen di saluran."
+    ]
+  },
+  "translate": {
+    "title": "Baca dan balas dalam bahasa apa pun",
+    "text": [
+      "Atur bahasa yang Anda kuasai di <strong>Admin</strong> › <strong>Klien</strong> › <strong>Bahasa & terjemahan</strong>, dan apakah percakapan baru diterjemahkan secara otomatis atau saat Anda memintanya. Dalam sebuah percakapan, <strong>Terjemahkan pesan</strong> menampilkan pesan dalam bahasa Anda dan <strong>Tampilkan yang asli</strong> kembali ke aslinya. Tulis balasan Anda dalam bahasa Anda sendiri: kotak balasan menyebutkan bahasa yang diterima pelanggan, dan Nessie menerjemahkannya sebelum dikirim."
+    ]
+  },
+  "savedReplies": {
+    "title": "Gunakan ulang jawaban dengan balasan tersimpan",
+    "text": [
+      "<strong>Admin</strong> › <strong>Klien</strong> › <strong>Balasan tersimpan</strong> menyimpan jawaban singkat yang sering diberikan tim Anda. Dalam balasan apa pun, ketik / atau tekan tombol balasan tersimpan untuk menyisipkannya. Apa pun yang sudah Anda tulis dapat disimpan dengan <strong>Simpan yang Anda tulis sebagai balasan…</strong>; ia disimpan sebagai draf dan muncul di daftar setelah diterbitkan."
+    ]
+  },
+  "tasks": {
+    "title": "Pantau tindak lanjut di Tugas",
+    "text": [
+      "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Milik saya",
+        "meaning": "Percakapan yang ditugaskan kepada Anda."
+      },
+      {
+        "term": "Belum ditugaskan",
+        "meaning": "Percakapan yang belum diambil siapa pun."
+      },
+      {
+        "term": "Perlu balasan",
+        "meaning": "Pelanggan menulis terakhir dan menunggu jawaban."
+      },
+      {
+        "term": "Menunggu pelanggan",
+        "meaning": "Anda sudah menjawab dan sedang menunggu mereka."
+      },
+      {
+        "term": "Diselesaikan",
+        "meaning": "Seseorang di tim menandainya selesai."
+      },
+      {
+        "term": "Ditutup setelah tidak aktif",
+        "meaning": "Percakapan ditutup dengan sendirinya setelah beberapa waktu tanpa pesan."
+      },
+      {
+        "term": "Siklus hidup",
+        "meaning": "Tahap yang dicapai pelanggan, dari calon pelanggan hingga klien, sesuai dengan nama yang digunakan CRM Anda."
+      },
+      {
+        "term": "Pengiriman belum dikonfirmasi",
+        "meaning": "Saluran menerima balasan Anda tetapi tidak pernah menyebutkan apakah balasan itu sampai."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Administrator menghubungkan saluran; setiap orang di tim dapat menjawab, menugaskan, dan menyelesaikan.",
+      "Agen hanya mengirim sejumlah terbatas balasan otomatis per jam dan per hari ke satu percakapan, lalu berhenti dan menyebutkannya.",
+      "Facebook dan Instagram hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
+      "Kotak surat yang dihubungkan atas nama diri sendiri berada di <strong>Kotak surat</strong> dalam menu yang sama. Itu surat pribadi Anda, bukan kotak masuk tim."
+    ]
+  }
+}
