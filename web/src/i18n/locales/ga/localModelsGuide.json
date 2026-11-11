@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is samhail a scríobhann freagraí gníomhaire. De ghnáth is samhail í a thairgeann d’eagraíocht trí Nessie, agus íoctar as le creidmheasanna foirne í. Ligeann Nessie Computer do ghníomhaire AI a úsáid ó ríomhaire de do chuid féin ina ionad sin: plean AI a íocann tú cheana féin, nó samhail a rithfidh ar do chrua-earraí féin.",
+      "Fanann an gníomhaire in Nessie cibé bealach a roghnaíonn tú: ní bhogann a threoracha, a uirlisí, a chuid ceadanna ná a chomhráite. Ní scríobhtar ach gach freagra in áit eile."
+    ]
+  },
+  "kinds": {
+    "title": "Dhá rud dhifriúla",
+    "text": [
+      "Is cosúil go bhfuil siad ag an liosta samhlacha, ach ní hionann iad, agus tá an difríocht tábhachtach maidir le cá dtéann do chuid sonraí."
+    ],
+    "terms": [
+      {
+        "term": "Do phlean AI féin: Codex nó Claude Code",
+        "meaning": "Tá Codex nó Claude Code suiteáilte agus logáilte isteach ar do ríomhaire. Tugann Nessie Computer gach iarratas don chlár, agus seolann an clár chuig OpenAI nó Anthropic é faoi do phlean féin. Ritheann an tsamhail ar a scamall siadsan, ní ar do ríomhaire. Ní chuireann Nessie táille leis agus ní úsáideann sé creidmheasanna foirne dó."
+      },
+      {
+        "term": "Samhail a óstálann tú: Ollama nó freastalaí samhla eile",
+        "meaning": "Ritheann meáchain na samhla ar chrua-earraí a rialaíonn tú: Ollama, nó aon fhreastalaí a fhreagraíonn API comhrá OpenAI, mar llama.cpp, LM Studio, vLLM nó Strata. Is féidir é a bheith ar an ríomhaire féin nó ar mheaisín eile ar do líonra áitiúil. Téann iarratais ó Nessie Computer chuig an bhfreastalaí sin agus chuig áit ar bith eile."
+      }
+    ],
+    "after": [
+      "Sa dá chás tógann Nessie an t-iarratas fós, mar sin téann comhthéacs an ghníomhaire — an comhrá agus an méid a léigh sé don jab — chuig an ríomhaire sin, agus le plean, ar aghaidh chuig OpenAI nó Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Admin</strong> › <strong>Samhlacha AI</strong> › <strong>AI ar ríomhaire daoine</strong>: an gceadaítear do dhaoine AI a úsáid ar a ríomhairí féin ar chor ar bith. Úinéirí agus riarthóirí na heagraíochta amháin.",
+      "Nessie Computer ar an ríomhaire, an fhoireann ag barr, ansin an cluaisín <strong>AI</strong>: Claude Code agus Codex faoi <strong>Ar an ríomhaire seo</strong>, agus <strong>Freastalaithe samhla</strong>.",
+      "Cluaisín <strong>Socruithe</strong> an ghníomhaire › <strong>Samhail</strong>, faoi <strong>Do ríomhairí</strong>: an áit a roghnaíonn tú é.",
+      "<strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Soláthraí tátail AI</strong>: samhlacha áitiúla gach ríomhaire, le <strong>Cuir samhlacha áitiúla ar sos</strong> agus <strong>Dínasc samhlacha áitiúla</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Nessie Computer suiteáilte ar an ríomhaire agus curtha leis an bhfoireann ar a n-oibríonn tú. Féach <setup>Socraigh Nessie Computer</setup>.",
+      "Le haghaidh plean: Codex nó Claude Code suiteáilte agus logáilte isteach ar an ríomhaire sin.",
+      "Le haghaidh samhla óstáilte: Ollama nó freastalaí samhla eile ag rith, leis an tsamhail ba mhaith leat luchtaithe. Ní íoslódálann ná ní thosaíonn Nessie samhail duit riamh.",
+      "Gníomhaire ar leatsa é. Is é úinéir an ríomhaire amháin is féidir leis a AI a roghnú dá ghníomhairí féin."
+    ]
+  },
+  "allow": {
+    "title": "Ceadaigh AI ar ríomhairí daoine",
+    "text": [
+      "Déanann úinéir nó riarthóir na heagraíochta é seo uair amháin. Ceadaíonn sé an socrú agus níos mó ná sin ní hea: ní roghnaíonn sé ríomhaire ná samhail do dhuine ar bith."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Samhlacha AI</strong>, le d’eagraíocht roghnaithe faoi <strong>Cé na samhlacha AI</strong>.",
+      "Ar <strong>AI ar ríomhairí daoine</strong>, cas ar <strong>Lig do dhaoine AI a úsáid ar a ríomhairí féin</strong>. Léann sé anois <strong>Ar siúl do gach duine</strong>.",
+      "Chun nach athraíonn gach foireann é di féin, cas ar <strong>Glas do gach foireann</strong> freisin."
+    ],
+    "after": [
+      "Roghnaigh foireann faoi <strong>Cé na samhlacha AI</strong> chun é a shocrú don fhoireann sin amháin. Ní féidir le foireann rud a chasadh ar a bhfuil an eagraíocht casta as, agus taispeánann foireann a shocraíonn eagraíocht ghlasáilte <strong>Glasáilte ag an eagraíocht</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Úsáid Codex nó Claude Code",
+    "steps": [
+      "Ar an ríomhaire, logáil isteach i Codex nó Claude Code uair amháin: rith <code>codex</code> nó <code>claude</code> i dteirminéal.",
+      "Oscail Nessie Computer, roghnaigh an fhoireann, agus oscail <strong>AI</strong>. Faoi <strong>Ar an ríomhaire seo</strong>, taispeánann an clár an cuntas a bhfuil sé logáilte isteach air, agus tá <strong>Déan ar fáil</strong> ar siúl.",
+      "In Nessie, oscail <strong>Socruithe</strong> an ghníomhaire › <strong>Samhail</strong>. Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ainm an ríomhaire.",
+      "Léigh an nóta faoin bpáirc — téann do spriocanna agus do fhreagraí chuig OpenAI nó Anthropic faoi do phlean — agus sábháil."
+    ],
+    "after": [
+      "Tuilleadh sonraí, lena n-áirítear cad is féidir a dhéanamh nuair a bhíonn tú logáilte amach: <agents>Rith é ar Codex nó Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Cluaisín AI de Nessie Computer do fhoireann amháin: Claude Code logáilte isteach le Déan ar fáil ar siúl, Codex gan suiteáil, gan pleananna ChatGPT, agus freastalaí samhla amháin, Studio GPU, ar líne leis an tsamhail a thuairiscíonn sé.",
+      "caption": "Taispeánann cluaisín AI cad a thairgeann an ríomhaire seo don fhoireann roghnaithe: Claude Code agus Codex lena logálacha isteach féin, agus na freastalaithe samhla a chuir tú leis."
+    }
+  },
+  "server": {
+    "title": "Cuir freastalaí samhla leis",
+    "text": [
+      "Aimsítear Ollama ar a calafort ghnáthach ar an ríomhaire féin de láimh féin. Is gá freastalaí eile — nó Ollama in áit eile — a chur leis uair amháin, ag a sheoladh."
+    ],
+    "steps": [
+      "Ar an ríomhaire, oscail Nessie Computer, roghnaigh an fhoireann, agus oscail <strong>AI</strong>.",
+      "Faoi <strong>Freastalaithe samhla</strong>, brúigh <strong>Cuir freastalaí samhla leis</strong>.",
+      "<strong>Ainm</strong>: aon ainm a aithneoidh tú, mar “Studio GPU”. Is é an t-ainm é i liosta samhlacha an ghníomhaire.",
+      "<strong>Seoladh an fhreastalaí</strong>: seoladh a API, de ghnáth ag críoch le <code>/v1</code>. Is é <code>http://127.0.0.1:8080/v1</code> freastalaí ar an ríomhaire seo ar chalafort 8080.",
+      "<strong>Cá rithfidh sé</strong>: <strong>Ar an ríomhaire seo</strong>, nó <strong>Ar mo líonra áitiúil</strong> le haghaidh meaisín eile.",
+      "<strong>Eochair API (roghnach)</strong>: ach amháin má iarrann do fhreastalaí ceann.",
+      "Brúigh <strong>Sábháil freastalaí</strong>. Nuair a fhreagraíonn an freastalaí, taispeánann sé <strong>Ar líne</strong> leis na samhlacha a thuairiscíonn sé."
+    ],
+    "after": [
+      "Iarrann <strong>Seiceáil naisc</strong> ar gach freastalaí arís. Athraíonn <strong>Bainistigh</strong> ar fhreastalaí a ainm, a sheoladh nó a eochair, nó baintear é.",
+      "Úsáideann Nessie na samhlacha a deir an freastalaí go bhfuil aige, leis an méid comhthéacs agus an tacaíocht íomhá a thuairiscíonn sé. Ba chóir go mbeadh an seoladh ina fhreastalaí samhla fíor ar do chrua-earraí, ní ina athsheachadadh chuig seirbhís scamaill; ní féidir le Nessie an difríocht a insint."
+    ],
+    "figure": {
+      "alt": "Cluaisín AI de Nessie Computer, leis an bhfoirm Freastalaí samhla ar oscailt: Ainm, Seoladh an fhreastalaí, Cá rithfidh sé socraithe go Ar an ríomhaire seo, agus eochair API roghnach.",
+      "caption": "Cuir freastalaí samhla leis uair amháin in aghaidh na foirne ar an ríomhaire sin. Taispeánann liosta samhlacha an ghníomhaire ansin gach samhail a thuairiscíonn sé."
+    }
+  },
+  "network": {
+    "title": "Freastalaí ar mheaisín eile",
+    "text": [
+      "Roghnaigh <strong>Ar mo líonra áitiúil</strong> nuair a rithfidh an tsamhail ar mheaisín eile, mar shampla bosca GPU san oifig. Ní theastaíonn ach ón ríomhaire a bhfuil Nessie Computer air; ní theastaíonn rud ar bith ó Nessie ón meaisín freastalaí, ach caithfidh sé éisteacht ar sheoladh atá inrochtana ag an ríomhaire sin, ní ar a loopback féin amháin."
+    ],
+    "items": [
+      "Glactar leis: loopback, seoltaí príobháideacha (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) agus seoltaí IPv6 príobháideacha (<code>fc00::/7</code>), nó ainm nach réitíonn ach chuig iad sin.",
+      "Diúltaítear: seoltaí poiblí, seoltaí nasc-áitiúil, agus raonta VPN lasmuigh díobh sin, mar <code>100.x.x.x</code> Tailscale. Diúltaítear do ainm a réitíonn chuig meascán de sheoltaí príobháideacha agus poiblí freisin.",
+      "Caithfidh an ríomhaire a bhfuil Nessie Computer air a bheith ar siúl agus nasctha chun go n-úsáidfeadh an gníomhaire an freastalaí."
+    ]
+  },
+  "choose": {
+    "title": "Roghnaigh é do ghníomhaire",
+    "steps": [
+      "Oscail cluaisín <strong>Socruithe</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
+      "Oscail páirc na samhla. Faoi <strong>Do ríomhairí</strong>, roghnaigh an tsamhail; tugtar ainm an fhreastalaí air má tá sí ó fhreastalaí a chuir tú leis, mar “Studio GPU · qwen3:8b”. Cuardaíonn clóscríobh sa pháirc de réir ceachtar ainm.",
+      "Sábháil. Insíonn leathanach an ghníomhaire ansin cá rithfidh sé."
+    ],
+    "after": [
+      "Níl ceadú ar an ríomhaire: is é an roghnú agus an sábháil an ceadú, agus ní féidir ach le húinéir an ríomhaire é a dhéanamh."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil go n-oibríonn sé",
+    "steps": [
+      "Iarr ar an ngníomhaire rud gearr a rá ina chomhrá.",
+      "Seiceáil go bhfreagraíonn sé, agus go nochtann ceanntásc an chomhrá nó a leathanach an ríomhaire a rithfidh air.",
+      "Mura bhfreagraíonn sé, léigh an teachtaireacht faoina pháirc samhla, <strong>AI a rithfidh ar an ríomhaire seo</strong> ar an ríomhaire i <strong>Admin</strong> › <strong>Ríomhairí</strong>, agus <strong>Soláthraí tátail AI</strong> i do shocruithe. Mínítear na focail thíos."
+    ],
+    "after": [
+      "Ní hionann ríomhaire a thaispeánann <strong>Ar líne</strong> agus samhlacha ar fáil air: tuairiscíonn an nasc agus na freastalaithe samhla ar leithligh. Ar feadh an ama a rithfidh Nessie Computer, déanann sé iarracht athnascadh leis féin; mar sin oscail é in ionad an ríomhaire a dhínascadh nó a chur leis arís."
+    ]
+  },
+  "share": {
+    "title": "Lig d’fhoireann é a úsáid",
+    "text": [
+      "Ní fhreagraíonn gníomhaire foirne a rithfidh ar do ríomhaire do chomhghleacaithe ach amháin fad a roinneann tú an ríomhaire sin le gach duine san fhoireann: <strong>Gach duine i</strong> d’fhoirne, i gcluaisín <strong>Rochtain</strong> roghchlár an ríomhaire sa liosta Ríomhairí nó ar a chluaisín <strong>Daoine</strong>. Feiceann do chomhghleacaithe ansin “Rith ar” an ríomhaire, roinnte lena bhfoireann. Múch an roinnt, agus fanann a dteachtaireacht go dtí go roinneann tú arís é.",
+      "Roinneann gach duine acmhainn an ríomhaire, de ghnáth iarraidh amháin ag an am. Fanann iarratais ar a seal; níl aon duine chun tosaigh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Ar líne",
+        "meaning": "D’fhreagair an freastalaí samhla agus thuairiscigh sé a shamhlacha."
+      },
+      {
+        "term": "As líne",
+        "meaning": "Ní fhreagraíonn Nessie Computer nó an freastalaí samhla. Oscail Nessie Computer ar an ríomhaire sin agus seiceáil go bhfuil an freastalaí ag rith."
+      },
+      {
+        "term": "Níor tuairiscíodh aon samhlacha",
+        "meaning": "D’fhreagair an freastalaí ach níor liostáil sé aon samhlacha. Luchtaigh samhail air, ansin brúigh <strong>Seiceáil naisc</strong>."
+      },
+      {
+        "term": "Samhail áitiúil gnóthach — fanann teachtaireachtaí nua a seal",
+        "meaning": "Tá iarratas duine eile ag rith ar an ríomhaire sin. Rithfidh do cheannsa ar ball."
+      },
+      {
+        "term": "Samhail áitiúil gan a bheith roinnte le do fhoireann",
+        "meaning": "Rithfidh an gníomhaire ar ríomhaire comhghleacaí nach bhfuil roinnte leis an bhfoireann aige. Ní féidir ach leis féin é a roinnt."
+      },
+      {
+        "term": "Roghnaigh arís",
+        "meaning": "D’athraigh an tsamhail nó d’imigh sí ón bhfreastalaí. Roghnaigh arís í i bpáirc samhla an ghníomhaire agus sábháil."
+      },
+      {
+        "term": "Logáilte amach, Casta as ar, Gan ar",
+        "meaning": "Do Codex agus Claude Code: logáil isteach arís, cas <strong>Déan ar fáil</strong> ar ais ar siúl, nó suiteáil an clár. Féach <agents>Rith é ar Codex nó Claude Code</agents>."
+      },
+      {
+        "term": "Curtha ar sos",
+        "meaning": "Bhrúigh duine éigin <strong>Cuir samhlacha áitiúla ar sos</strong>, nó chuir úinéir an ríomhaire ar sos é. Atosaigh ansin é."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní thiteann gníomhaire ar do ríomhaire siar go samhail scamaill riamh. Mura bhfuil an ríomhaire ar siúl, insíonn an gníomhaire duit cén fáth agus fanann sé.",
+      "Ní samhlacha áitiúla iad Codex agus Claude Code. Ritheann siad ar scamall OpenAI agus Anthropic faoi do phlean.",
+      "Coinníonn ríomhaire a cuireadh le dhá eagraíocht freastalaithe samhla agus ceadanna ar leithligh do gach ceann acu.",
+      "Is féidir suas le 32 freastalaí samhla a shábháil do gach foireann ar ríomhaire.",
+      "Má athraíonn tú seoladh freastalaí nó má bhaintear é, ní mór samhail an ghníomhaire a roghnú arís; ní bhogann sé chuig freastalaí eile leis féin riamh."
+    ]
+  }
+}
