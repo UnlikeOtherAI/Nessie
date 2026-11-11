@@ -42,6 +42,7 @@ export const EXECUTOR_OPERATION_LABELS: Record<ImplementedExecutorOperationKey, 
   'sandbox.stop': 'Stop a work session',
   'mcp.tools': 'Discover local app tools',
   'mcp.call': 'Use local app tools',
+  'imessage.send': 'Send iMessages as you',
 }
 
 export const executorOperationLabel = (key: string): string =>
