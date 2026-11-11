@@ -1,4 +1,5 @@
-import { readPublicationTeamAudience, publicationAudienceCanReadAgent } from './publication-audience.js'
+import { readPublicationTeamAudience, publicationAudienceCanReadAgent, publicationTeamCanReadAgent,
+  type PublicationReader } from './publication-audience.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
@@ -250,21 +251,25 @@ export const assertProjectWriteDestination = async (
       context.consumedSources?.privateConversationSources() ?? [])
     return
   }
-  const members = await context.prisma.projectMember.findMany({
-    where: { projectId: input.projectId },
-    select: { userId: true },
-  })
-  const projectMemberIds = new Set(members.map(({ userId }) => userId))
-  const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
   const teamId = resolveRunTeamId(context)
   if (!teamId) throw new Error('The publication team is unavailable.')
-  const teamMembers = await readPublicationTeamAudience(context, input.organizationId, teamId)
-  const readers = teamMembers.filter(({ role, userId }) => (
-    isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
-  ))
-  const audienceCanSeeAgent = (agentId: string) => publicationAudienceCanReadAgent(context, {
-    organizationId: input.organizationId, teamId, agentId, readers,
-  })
+  let readers: Promise<PublicationReader[]> | undefined
+  const audienceCanSeeAgent = async (agentId: string) => {
+    const scope = { organizationId: input.organizationId, teamId, agentId }
+    if (await publicationTeamCanReadAgent(context, scope)) return true
+    readers ??= (async () => {
+      const members = await context.prisma.projectMember.findMany({
+        where: { projectId: input.projectId }, select: { userId: true },
+      })
+      const projectMemberIds = new Set(members.map(({ userId }) => userId))
+      const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
+      const teamMembers = await readPublicationTeamAudience(context, input.organizationId, teamId)
+      return teamMembers.filter(({ role, userId }) => (
+        isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
+      ))
+    })()
+    return publicationAudienceCanReadAgent(context, { ...scope, readers: await readers })
+  }
   const consumed = context.consumedSources?.list() ?? []
   const launchChannels = await projectWideLaunchChannelIds(
     context,

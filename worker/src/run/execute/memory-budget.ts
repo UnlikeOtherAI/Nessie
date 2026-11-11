@@ -20,8 +20,20 @@ export const PROCEDURE_INDEX_LINE_CHARS = 200
 export const MAX_PROCEDURE_INDEX_LINES = 3
 /** A procedure line below this similarity is never offered. */
 export const PROCEDURE_INDEX_FLOOR = 0.45
-/** A recalled thought below this similarity is dropped; null until the evaluation sets one. */
-export const THOUGHT_FLOOR: number | null = null
+/**
+ * A recalled thought whose cosine to the question is below its embedding
+ * model's floor is dropped. Cosine scales differ by model, so a floor exists
+ * only for a model the recall benchmark measured
+ * (docs/testing/memory-recall-benchmark.md); any other model keeps every
+ * thought. jina-embeddings-v3 at 0.60, on 10 November 2026 with 10,000
+ * memories: the right memory stays among those kept for 82% of questions
+ * against 85% with no floor, and a prompt nothing answers keeps 0.3 memories
+ * instead of 5.
+ */
+export const THOUGHT_FLOORS: Readonly<Record<string, number>> = { 'jina-embeddings-v3': 0.6 }
+
+export const thoughtFloorFor = (embeddingModel: string | null | undefined): number | null =>
+  (embeddingModel ? THOUGHT_FLOORS[embeddingModel] : undefined) ?? null
 
 /** The memory block's sections, one telemetry label each, in the order they are filled and shown. */
 export const MEMORY_SECTION_LABELS = ['memory_cards', 'memory_procedures', 'memory_thoughts', 'memory_learned'] as const
@@ -125,10 +137,13 @@ const interleave = <T>(left: readonly T[], right: readonly T[]): T[] =>
 /**
  * Fill the block in order — card slots, procedure index lines, then thoughts
  * and learned entries by fused rank — whole entries only, until the budget is
- * spent. Below-floor procedures (and thoughts, once a floor is set) cost
- * nothing and are omitted; a block with nothing kept renders nothing.
+ * spent. Below-floor procedures and thoughts cost nothing and are omitted; a
+ * block with nothing kept renders nothing. `thoughtFloor` is the embedding
+ * model's (`thoughtFloorFor`); without one no thought is floored.
  */
-export const packMemorySection = (input: MemorySectionInput & { budgetTokens: number }): PackedMemorySection => {
+export const packMemorySection = (
+  input: MemorySectionInput & { budgetTokens: number; thoughtFloor?: number | null },
+): PackedMemorySection => {
   const floored: PackedMemorySection['omitted'] = []
   const procedures: MemoryEntry[] = []
   for (const entry of input.procedures) {
@@ -138,7 +153,7 @@ export const packMemorySection = (input: MemorySectionInput & { budgetTokens: nu
     } else procedures.push(entry)
   }
   const thoughts = input.thoughts.filter((entry) => {
-    if (!belowFloor(entry, THOUGHT_FLOOR)) return true
+    if (!belowFloor(entry, input.thoughtFloor ?? null)) return true
     floored.push({ id: entry.id, reason: 'floor', section: 'memory_thoughts' })
     return false
   })
