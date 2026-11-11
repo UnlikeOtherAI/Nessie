@@ -1,0 +1,110 @@
+{
+  "intro": "Du arbetar med en agent på samma sätt som med en kollega: du frågar i en konversation eller en kanal, den utför arbetet och svarar där. Medan den arbetar kan du följa med, lägga till något den bör veta, eller stoppa den. När den behöver ett beslut frågar den dig på ett kort.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation.",
+      "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
+      "På agentens sida, <strong>Öppna konversation</strong>.",
+      "I en kanal skriver du <strong>@</strong> och agentens namn."
+    ]
+  },
+  "start": {
+    "title": "Starta en konversation",
+    "steps": [
+      "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",
+      "Välj en tidigare konversation, eller tryck på <strong>Ny konversation</strong>. Varje konversation behåller sitt eget sammanhang, så ett nytt ämne startar bäst från början.",
+      "Skriv vad du behöver, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. <strong>Prova att fråga</strong> visar några förslag i en tom konversation.",
+      "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation."
+    ]
+  },
+  "channels": {
+    "title": "Agenter i en kanal",
+    "items": [
+      "Lägg till en delad agent i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Privata agenter arbetar bara i deras ägares privata konversation.",
+      "Nämn agenten med <strong>@</strong> för att fråga den något. I en kanal med andra personer svarar den i svarstråden under ditt meddelande, så att huvudchatten förblir lättläst; i en konversation med bara dig svarar den i huvudchatten.",
+      "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion.",
+      "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete."
+    ]
+  },
+  "watch": {
+    "title": "Följ arbetet",
+    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>.",
+    "figureAlt": "Två agenter i arbete: varje bubbla visar agentens namn, dess senaste tanke samt knappar för paus och stopp",
+    "figureCaption": "Bubblan för en agent i arbete, med paus och stopp."
+  },
+  "steer": {
+    "title": "Ändra riktning medan den arbetar",
+    "steps": [
+      "Skriv i konversationen medan agenten fortfarande arbetar. Meddelanderutan säger att <strong>den läser detta vid nästa steg</strong>.",
+      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om.",
+      "Vill du säga något bara till agenten skriver du i dess tankeprocess i stället. Meddelandet <strong>sparas i dess tankeprocess</strong> i stället för att läggas ut i konversationen, och du kan se var agenten läste det."
+    ],
+    "notes": [
+      "När agenten inte kan ta emot ett meddelande mitt i körningen står det i rutan att <strong>den ser detta när den har slutat</strong> i stället.",
+      "Om körningen avslutas innan den läst ett meddelande från tankeprocessen markeras meddelandet <strong>läste inte detta</strong>. Skicka det igen om det fortfarande är viktigt."
+    ]
+  },
+  "stop": {
+    "title": "Stoppa en körning",
+    "steps": [
+      "Tryck på stoppknappen på agentens bubbla i konversationen eller svarstråden, eller på dess status på agentens sida. Bubblan har också en pausknapp.",
+      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd.",
+      "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
+    ],
+    "document": "När en agent skriver ett dokument live har dokumentet en egen <strong>Stoppa</strong>: <strong>Stoppa — inget sparas</strong>. <strong>Dölj</strong> låter den fortsätta skriva i bakgrunden."
+  },
+  "approvals": {
+    "title": "Svara på det den frågar om",
+    "intro": "Innan en åtgärd som kräver en person stannar agenten och lägger ett kort i konversationen den arbetar i. Kortet säger vad den vill göra och varför.",
+    "steps": [
+      "Läs kortet. <strong>Visa detaljerna</strong> öppnar hela e-postmeddelandet, kommentaren eller ändringen den vill göra.",
+      "Tryck på <strong>Godkänn</strong>, eller <strong>Skicka</strong> för ett e-postmeddelande, för att låta den gå vidare. Agenten fortsätter där den stannade.",
+      "Tryck på <strong>Avbryt</strong> för att neka. Agenten utför inte den åtgärden."
+    ],
+    "notes": [
+      "Varje kort besvaras en gång. Ett kort som ingen svarar på löper ut, och ingenting händer.",
+      "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
+      "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
+      "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
+      "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från."
+    ],
+    "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
+    "figureCaption": "Ett kort är frågan och svaret på samma ställe."
+  },
+  "cards": {
+    "title": "Kort och säker inmatning",
+    "items": [
+      "Agenter använder kort för allt du ska bestämma eller fylla i: ett e-postutkast att skicka, ett val mellan alternativ, en plan att godkänna.",
+      "När du trycker på en knapp på ett kort skrivs ett vanligt meddelande från dig i konversationen, så att alla kan se vad som beslutades och av vem.",
+      "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen."
+    ]
+  },
+  "failures": {
+    "title": "När något går fel",
+    "items": [
+      "Om en körning misslyckas säger agenten varför i konversationen, med ord: en modell som är upptagen, en autentisering som behöver uppdateras, en konversation som är för lång för sin modell.",
+      "Agentens sida listar dem under <strong>Aktivitet</strong> → <strong>Körningar som misslyckades</strong>.",
+      "De flesta fel säger vem som kan åtgärda dem. Fråga igen när det är åtgärdat."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Kör</strong> — agenten arbetar nu.",
+      "<strong>I kö</strong> — den startar så snart den kan.",
+      "<strong>Väntar på godkännande</strong> — den har lagt ett kort och väntar på en person.",
+      "<strong>Behöver svar</strong> — den har ställt en fråga till dig.",
+      "<strong>Klar</strong>, <strong>Misslyckades</strong>, <strong>Avbruten</strong> — hur den senaste körningen slutade."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Din konversation med din personliga assistent, eller med en inbyggd agent, är privat för dig, och där arbetar agenten med dina behörigheter.",
+      "Agenter svarar i den längd en kollega skulle göra. Be om mer detaljer så ger de det.",
+      "En agent kan schemalägga arbete till senare när du ber om det; se <automations>utlösare och automatiseringar</automations>.",
+      "För att sätta upp en agent, dess verktyg och modell, se <agents>agenter</agents>."
+    ]
+  }
+}
