@@ -1,0 +1,92 @@
+{
+  "intro": "Ko agent uporabi brskalnik – da rezervira, naroči, objavi ali poišče nekaj na spletnem mestu –, lahko vsak korak spremljate iz pogovora, brskalnik držite v lastnem oknu, medtem ko delate kaj drugega, in kadar koli prevzamete nadzor. Agent čaka, medtem ko imate nadzor, in nadaljuje, ko ga vrnete.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>V pogovoru.</strong> Medtem ko agent uporablja svoj brskalnik, je živa slika tega v spodnjem desnem kotu pogovora, nad poljem za sporočilo.",
+      "<strong>Stolpec Brskalnik.</strong> Pritisnite <strong>Brskalnik</strong> v vrstici na desni strani pogovora z agentom. Na telefonu je <strong>Brskalnik</strong> v glavi pogovora.",
+      "<strong>Vaš lastni brskalnik.</strong> Odprite svoj pogovor s seboj in pritisnite <strong>Brskalnik</strong>. Tu se prijavite v račune, ki jih uporabljajo vaši agenti.",
+      "<strong>Kdo sme uporabljati brskalnik.</strong> Odprite agenta, nato <strong>Dostop</strong> in poiščite preklop <strong>Brskalnik</strong> pod <strong>Brskalnik v oblaku</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "steps": [
+      "Povežite račun brskalnika v oblaku. Vaš lastni je pod <strong>Povezani računi</strong> v vaših nastavitvah; lastnik ali skrbnik organizacije povezuje račune podjetja ali ekipe pod <strong>Povezave podjetja</strong>. Nessie brskalnike v oblaku poganja na Browserbase.",
+      "Vklopite <strong>Brskalnik</strong> na zavihku <strong>Dostop</strong> agenta. Agent brez njega nikoli ne odpre brskalnika.",
+      "Enkrat se prijavite v račune, ki naj jih agent uporablja, kot je opisano pod <signIn>Prijave in gesla</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Spremljajte, kako dela",
+    "text": "Slika v kotu je brskalnik agenta, v živo. Pod njo ena vrstica pove, kdo ima nadzor – <strong>Ada ima nadzor</strong>, medtem ko agent dela – z gumbom <strong>Prevzemi nadzor</strong> ob njej. Pritisnite sliko, da odprete brskalnik v stolpcu Brskalnik, kjer je večji.",
+    "alt": "Pogovor z agentko Ado. V spodnjem desnem kotu majhna živa slika njenega brskalnika na spletni strani letalske družbe, z besedilom „Ada ima nadzor“ in gumbom Prevzemi nadzor pod njim.",
+    "caption": "Ada rezervira let; pogovor v kotu prikazuje njen brskalnik."
+  },
+  "dot": {
+    "title": "Skrijte, pomanjšajte ali odprite v oknu",
+    "text": "Pokažite na majhno piko v zgornjem desnem kotu slike in se odpre v tri gumbe:",
+    "items": [
+      "<strong>Rdeč — Skrij predogled.</strong> Skrije sliko za ta brskalnik. Agent nadaljuje, naslednji brskalnik, ki ga odpre, pa se spet prikaže. Pritisnite <strong>Brskalnik</strong> v vrstici, da vidite tega.",
+      "<strong>Rumen — Pomanjšaj predogled.</strong> Sliko zloži v majhno pilulo v istem kotu. Pritisnite pilulo, da slika spet pride.",
+      "<strong>Zelen — Odpri v lastnem oknu.</strong> Premakne brskalnik v okno, ki ga lahko postavite kamor koli na zaslon."
+    ],
+    "alt": "Slika brskalnika s pičko v kotu, odprto v rdeč, rumen in zelen gumb.",
+    "caption": "Pika se odpre v Skrij predogled, Pomanjšaj predogled in Odpri v lastnem oknu."
+  },
+  "window": {
+    "title": "Hranite ga v lastnem oknu",
+    "text": "Okno ostane nad vašimi drugimi okni, tako da lahko spremljate, medtem ko delate v drugi aplikaciji. V Nessie Desktopu je to okno aplikacije; v Chromu in Edgeu je to lastno okno slike v sliki brskalnika. Safari in Firefox ga ne moreta ustvariti, zato tam uporabite stolpec Brskalnik. Medtem ko je okno odprto, se slika v kotu umakne; vrne se, ko okno zaprete.",
+    "videoLabel": "Oseba spremlja, kako agentka Ada rezervira let, premakne njen brskalnik v lastno okno, okno poveča, prevzame nadzor, da izbere sedež, in ga vrne.",
+    "videoCaption": "Dejanja agenta v tem videu so skriptirana, na spletnem mestu izmišljene letalske družbe.",
+    "sizesTitle": "Kaj se prikaže pri vsaki velikosti",
+    "sizes": [
+      "<strong>Majhno:</strong> samo stran. Pokažite nanjo, da vidite, kdo ima nadzor, in gumb <strong>Prevzemi nadzor</strong>.",
+      "<strong>Širše:</strong> <strong>Nazaj</strong>, <strong>Naprej</strong>, <strong>Ponovno naloži</strong>, naslov strani in kdo ima nadzor.",
+      "<strong>Večje:</strong> poleg tega še zavihki agenta vzdolž vrha. Vrstica prevzame barvo strani, ki jo prikazuje."
+    ],
+    "sizesAlt": "Isto okno brskalnika v treh velikostih: samo stran; stran z nazaj, naprej, ponovno naloži in naslovom; in stran z zavihki vzdolž vrha."
+  },
+  "take": {
+    "title": "Prevzemite nadzor in vrnite",
+    "steps": [
+      "Pritisnite <strong>Prevzemi nadzor</strong> – na sliki v kotu, v stolpcu Brskalnik ali v oknu. Iz kota se brskalnik odpre čez cel zaslon.",
+      "Vrstica zdaj pravi <strong>Imate nadzor</strong>, zelen obris okoli okna pa pokaže, da je stran vaša. Klikajte, drsite in tipkajte, kot bi v svojem brskalniku; večje okno vam prikaže tudi naslov, zavihke ter Nazaj, Naprej in Ponovno naloži.",
+      "Agent čaka: kar koli poskusi v brskalniku, je zavrnjeno, dokler ga ne vrnete. Še vedno bere pogovor, zato mu povejte, kaj ste spremenili.",
+      "Pritisnite <strong>Vrni Adi</strong>. Agent nadaljuje od strani, kot ste jo pustili."
+    ],
+    "alt": "Okno brskalnika z besedilom „Imate nadzor“ in gumbom Vrni Adi, zelenim obrisom okoli okna in izbranim sedežem 12A na strani letalske družbe.",
+    "someone": "Če vrstica pravi <strong>Nadzor ima nekdo drug</strong>, brskalnik uporablja druga oseba. <strong>Prevzemi nadzor</strong> ostane zatemnjen, dokler je ne vrne."
+  },
+  "signIn": {
+    "title": "Prijave in gesla",
+    "items": [
+      "<strong>Prijavite se enkrat.</strong> Odprite svoj pogovor s seboj, pritisnite <strong>Brskalnik</strong>, izberite <strong>Ekipa</strong> in se prijavite v račun, kot ste vajeni. Nessie vas prosi, da potrdite, da je prijava deljena z vso ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu.",
+      "<strong>Osebno ostane osebno.</strong> Izberite <strong>Osebno</strong> za svoje lastne račune. Uporabljajo se samo v vaših zasebnih pogovorih z lastnimi agenti.",
+      "<strong>Gesla ostanejo pri ljudeh.</strong> Kadar stran zahteva geslo ali kodo, vas agent zanj prosi s kartico v pogovoru. Kar vtipkate, gre naravnost v polje na tej strani; agent tega ne vidi in se ne hrani v pogovoru."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "note": "Ada je ime agenta.",
+    "items": [
+      { "term": "Ada ima nadzor", "meaning": "Agent dela v brskalniku. Lahko spremljate ali prevzamete nadzor." },
+      { "term": "Imate nadzor", "meaning": "Uporabljate brskalnik. Agent čaka, dokler ga ne vrnete." },
+      { "term": "Imate nadzor v drugem oknu", "meaning": "Nadzor ste prevzeli v drugem oknu ali zavihku. <strong>Prevzemi nadzor tukaj</strong> ga premakne sem." },
+      { "term": "Nadzor ima nekdo drug", "meaning": "Brskalnik uporablja druga oseba. Lahko spremljate, dokler ga ne vrne." },
+      { "term": "Nadzora nima nihče", "meaning": "Brskalnik je odprt in ga nihče ne uporablja." },
+      { "term": "Samo ogled", "meaning": "Ta brskalnik lahko spremljate, a ga ne morete uporabljati; le njegov zasebni lastnik." },
+      { "term": "Brskalnik zaprt", "meaning": "Agent je z brskalnikom končal. Okno, ki je samo svoje, se čez trenutek samo zapre." }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Slika v kotu se posodablja vsakih pol sekunde; stolpec Brskalnik in lastno okno se posodabljata pogosteje.",
+      "Slika v kotu samo spremlja. Če zaprete okno, v katerem ste delali, se vaš nadzor konča sam in agent lahko nadaljuje.",
+      "Na telefonu ali kadar je pogovor zelo ozek, v kotu ni slike; uporabite <strong>Brskalnik</strong> v glavi pogovora.",
+      "Posnetki zaslona in datoteke, ki jih agent prenese, se shranijo v Dokumente, kjer jih vaša ekipa lahko vidi.",
+      "Nessie Browser, brskalnik, vgrajen v Nessie na vašem računalniku, se že odpre kot lastno okno. V pogovoru še ne prikazuje slike."
+    ]
+  }
+}

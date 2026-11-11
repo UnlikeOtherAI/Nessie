@@ -1,0 +1,55 @@
+{
+  "intro": "Večina programske opreme, na kateri deluje vaše podjetje, ni bila narejena za agente. Sistem za rezervacije, naročilno stran dobavitelja, skladiščni sistem, portal za javna naročila občine, portal nepremičnin, Facebook in Instagram vašega podjetja: nobeden nima konektorja, večina ga nikoli ne bo imela. Nessiejevim agentom ni treba. Uporabljajo brskalnik, kot vsak drug v vaši ekipi.",
+  "bookingsDemo": {
+    "session": "Prijava ekipe",
+    "steps": [
+      "Odprto v soboto",
+      "Rezervirano Faraonska soba, 14:00",
+      "Potrditev poslana"
+    ],
+    "chip": "Rezervirano · družina Tanaka obveščena"
+  },
+  "where": {
+    "title": "Pravi brskalnik, v oblaku ali na vašem računalniku",
+    "text": "Vsaka ekipa ima brskalnik v oblaku, ki ga njeni agenti delijo, vsak agent pa v njem hrani svoje zavihke. Kadar naloga potrebuje nekaj, kar deluje samo iz vaše pisarne – sistem v vašem lastnem omrežju ali spletno mesto, ki zaupa samo vašemu naslovu –, agent namesto tega uporabi brskalnik na enem od vaših računalnikov, prek aplikacije Nessie, nameščene tam."
+  },
+  "signIn": {
+    "title": "Prijavite ga enkrat",
+    "items": [
+      "<strong>Prijavi se oseba, ne agent.</strong> Iz svojega pogovora odprete brskalnik ekipe, se prijavite v račun, kot ste vajeni, in potrdite, da je prijava deljena z ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu.",
+      "<strong>Gesla ostanejo pri ljudeh.</strong> Kadar stran zahteva geslo ali kodo, se vnese prek varne kartice za vnos. Agent je ne vidi in se nikoli ne prikaže v pogovoru.",
+      "<strong>Osebno ostane osebno.</strong> Vaši lastni računi – vaša osebna e-pošta, vaša banka – so osebna prijava, uporabljena samo v vašem zasebnem pogovoru z lastnimi agenti. Nihče drug v ekipi do njih ne more.",
+      "<strong>En preklop za vsakega agenta.</strong> Dostop do brskalnika je preklop na zavihku Dostop agenta. Agent brez njega brskalnika nikoli ne odpre."
+    ]
+  },
+  "control": {
+    "title": "Spremljajte, prevzemite, vrnite",
+    "text": "Medtem ko agent dela, lahko spremljate brskalnik kateregakoli agenta, kadar koli prevzamete nadzor in ga vrnete. Preden preide na spletno mesto, ki ga ni dobil nalogo uporabljati, vpraša. Posnetki zaslona in datoteke, ki jih prenese, pristanejo v Dokumentih, kjer jih ekipa lahko vidi. Delo je v kanalu kot vsako drugo: agent pove, kaj je naredil, oseba ga popravi, in od takrat naprej to dela tako.",
+    "guide": "<guide>Vodnik za brskalnik</guide> s slikami opisuje vsak gumb."
+  },
+  "jobs": {
+    "title": "Za kaj ga ekipe uporabljajo",
+    "items": [
+      "<strong>Rezervacije.</strong> Sprejemanje, premikanje in preklic rezervacij v sistemu za rezervacije, ki ga že plačujete.",
+      "<strong>Zaloga in dobavitelji.</strong> Branje, kaj je ostalo v skladiščnem sistemu, in osnutek naročila v portalu dobavitelja, da ga oseba potrdi.",
+      "<strong>Družbeni mediji.</strong> Objavljanje na Facebooku, Instagramu ali TikToku podjetja in odgovarjanje na komentarje, prijavljen v poslovni račun.",
+      "<strong>Raziskave.</strong> Če agentu rečete, naj poišče vse občine v državi, jih naloži vse, poišče portal za javna naročila vsake in jih preverja po urniku, ki ga nastavite.",
+      "<strong>Vse s prijavo in brez API-ja.</strong> Portali za nepremičnine, državne storitve, spletna mesta za računovodstvo, stara skrbniška plošča, ki se je nihče noče dotakniti."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Prijava ekipe",
+    "steps": [
+      "Odprto sredinsko naročilo",
+      "Dodano pleskavice, lupinarji, zelenjava",
+      "Shranjeno, da jo potrdi Tom"
+    ],
+    "chip": "Naročilo pripravljeno · čaka na Toma"
+  },
+  "connectors": {
+    "title": "Kadar konektor obstaja",
+    "text": "Brskalnik je počasnejši od konektorja, spletno mesto pa se lahko pod njim spremeni. Kjer sistem ponuja pravo povezavo – Google Workspace, Xero, HubSpot ali katero koli aplikacijo iz App Store –, agenti uporabijo to in brskalnik ohranijo za vse drugo. Znotraj lastne programske opreme <employees>digitalni zaposleni</employees> dela na strani ob osebi, ki jo uporablja.",
+    "see": "Oglejte si ga pri delu v <restaurant>restavraciji</restaurant>, <escapeRoom>sobi za pobeg</escapeRoom>, <architects>arhitekturnem studiu</architects> ali <shop>trgovini</shop>.",
+    "cta": "Zahtevajte povabilo"
+  }
+}
