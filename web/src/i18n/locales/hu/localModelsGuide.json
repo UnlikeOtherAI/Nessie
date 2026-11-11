@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Egy ügynök válaszait egy modell írja. Általában ez egy olyan modell, amelyet a szervezete a Nessie-n keresztül kínál, és csapatkreditből fizet. A Nessie Computer lehetővé teszi, hogy egy ügynök az Ön egyik számítógépéről használjon MI-t: egy MI-előfizetésről, amelyet már fizet, vagy egy saját hardveren futó modellről.",
+      "Az ügynök így is, úgy is a Nessie-ben marad: utasításai, eszközei, jogosultságai és beszélgetései nem mozognak. Csak az egyes válaszok megírása történik máshol."
+    ]
+  },
+  "kinds": {
+    "title": "Két különböző dolog",
+    "text": [
+      "A modelllistában ezek hasonlónak látszanak, de nem azonosak, és a különbség számít abban, hová kerülnek az adatai."
+    ],
+    "terms": [
+      {
+        "term": "Saját MI-előfizetés: Codex vagy Claude Code",
+        "meaning": "A Codex vagy a Claude Code telepítve van és be van jelentkezve a számítógépén. A Nessie Computer minden kérést átad neki, a program pedig az Ön saját előfizetésén keresztül az OpenAI-hoz vagy az Anthropichez küldi. A modell a felhőjükben fut, nem a számítógépén. A Nessie ezért nem számít fel díjat, és csapatkrediteket sem használ."
+      },
+      {
+        "term": "Saját üzemeltetésű modell: Ollama vagy más modellszerver",
+        "meaning": "A modell súlyai az Ön által irányított hardveren futnak: Ollama, vagy bármely olyan szerver, amely válaszol az OpenAI chat API-jára, például a llama.cpp, az LM Studio, a vLLM vagy a Strata. Lehet magán a számítógépen vagy a helyi hálózat másik gépén. A kérések a Nessie Computertől csak az adott szerverhez mennek, sehová máshova."
+      }
+    ],
+    "after": [
+      "Mindkét esetben a Nessie továbbra is felépíti a kérést, így az ügynök kontextusa — a beszélgetés és az, amit a feladathoz olvasott — eljut arra a számítógépre, előfizetés esetén pedig tovább az OpenAI-hoz vagy az Anthropichez."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>MI az emberek saját számítógépein</strong>: hogy az emberek használhatnak-e egyáltalán MI-t a saját számítógépeiken. Csak a szervezet tulajdonosai és adminisztrátorai.",
+      "A számítógépen lévő Nessie Computer, felül a csapat, majd az <strong>MI</strong> lap: a Claude Code és a Codex az <strong>Ezen a számítógépen</strong> alatt, valamint a <strong>Modellszerverek</strong>.",
+      "Az ügynök <strong>Beállítások</strong> lapja › <strong>Modell</strong>, az <strong>Az Ön számítógépei</strong> alatt: itt választja ki.",
+      "<strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong>: az egyes számítógépek helyi modelljei, a <strong>Helyi modellek szüneteltetése</strong> és a <strong>Helyi modellek leválasztása</strong> gombokkal."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A Nessie Computer telepítve van a számítógépen, és hozzáadva ahhoz a csapathoz, amellyel dolgozik. Lásd: <setup>Nessie Computer beállítása</setup>.",
+      "Előfizetéshez: a Codex vagy a Claude Code telepítve van és be van jelentkezve azon a számítógépen.",
+      "Egy saját üzemeltetésű modellhez: az Ollama vagy más modellszerver fut, a kívánt modellel betöltve. A Nessie soha nem tölt le és nem indít el helyette modellt.",
+      "Egy ügynök, amely az Öné. Csak a számítógép tulajdonosa választhat MI-t a saját ügynökeinek."
+    ]
+  },
+  "allow": {
+    "title": "MI engedélyezése az emberek saját számítógépein",
+    "text": [
+      "Ezt a szervezet tulajdonosa vagy adminisztrátora egyszer teszi meg. Csak a beállítást engedélyezi, többet nem: senki számítógépét vagy modelljét nem választja ki."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>MI-modellek</strong> menüpontot, a <strong>Kinek az MI-modelljei</strong> alatt kiválasztott szervezettel.",
+      "Az <strong>MI az emberek saját számítógépein</strong> részben kapcsolja be az <strong>Emberek használhatnak MI-t a saját számítógépeiken</strong> lehetőséget. Most ez áll: <strong>Mindenki számára bekapcsolva</strong>.",
+      "Hogy minden csapat ne változtassa meg magának, kapcsolja be a <strong>Zárolás minden csapatra</strong> lehetőséget is."
+    ],
+    "after": [
+      "A <strong>Kinek az MI-modelljei</strong> alatt válasszon csapatot, ha csak annak a csapatnak akarja beállítani. Egy csapat nem kapcsolhat be olyat, amit a szervezet kikapcsolt, a zárolt szervezet által beállított csapat pedig a <strong>A szervezet zárolta</strong> feliratot mutatja."
+    ]
+  },
+  "plan": {
+    "title": "Codex vagy Claude Code használata",
+    "steps": [
+      "A számítógépen egyszer jelentkezzen be a Codexbe vagy a Claude Code-ba: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot egy terminálban.",
+      "Nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot. Az <strong>Ezen a számítógépen</strong> alatt a program megmutatja, melyik fiókba van bejelentkezve, és az <strong>Elérhetővé tétel</strong> be van kapcsolva.",
+      "A Nessie-ben nyissa meg az ügynök <strong>Beállítások</strong> › <strong>Modell</strong> lapját. Az <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, és a számítógép nevét.",
+      "Olvassa el a mező alatti megjegyzést — a kérései és válaszai az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek —, majd mentsen."
+    ],
+    "after": [
+      "Részletesebben, beleértve azt is, mit kell tenni, ha kijelentkezett: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
+    ],
+    "figure": {
+      "alt": "A Nessie Computer MI lapja egy csapathoz: a Claude Code bejelentkezve, az Elérhetővé tétel bekapcsolva, a Codex nincs telepítve, nincs ChatGPT-csomag, és egy modellszerver, a Studio GPU, online, a jelentett modellel.",
+      "caption": "Az MI lap mutatja, mit kínál ez a számítógép a kiválasztott csapatnak: a Claude Code-ot és a Codexet a saját bejelentkezésükkel, valamint az Ön által hozzáadott modellszervereket."
+    }
+  },
+  "server": {
+    "title": "Modellszerver hozzáadása",
+    "text": [
+      "Az Ollamát a szokásos portján, magán a számítógépen a rendszer magától megtalálja. Bármely más szervert — vagy az Ollamát máshol — egyszer ad hozzá a címével."
+    ],
+    "steps": [
+      "A számítógépen nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot.",
+      "A <strong>Modellszerverek</strong> alatt nyomja meg a <strong>Modellszerver hozzáadása</strong> gombot.",
+      "<strong>Név</strong>: bármilyen név, amelyre emlékezni fog, például „Studio GPU”. Ez a név az ügynök modelllistájában jelenik meg.",
+      "<strong>Szerver címe</strong>: az API címe, általában <code>/v1</code>-re végződik. Egy erre a számítógépre, a 8080-as porton futó szerver címe: <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hol fut</strong>: az <strong>Ezen a számítógépen</strong>, vagy a <strong>A helyi hálózatomon</strong>, ha egy másik gépen van.",
+      "<strong>API-kulcs (nem kötelező)</strong>: csak akkor, ha a szerver kéri.",
+      "Nyomja meg a <strong>Szerver mentése</strong> gombot. Amikor a szerver válaszol, az <strong>Online</strong> állapotot mutatja a jelentett modellekkel együtt."
+    ],
+    "after": [
+      "A <strong>Kapcsolatok ellenőrzése</strong> minden szervert újra megkérdez. Egy szerveren a <strong>Kezelés</strong> megváltoztatja a nevét, címét vagy kulcsát, vagy eltávolítja.",
+      "A Nessie azokat a modelleket használja, amelyeket a szerver állít, hogy van neki, a jelentett kontextusmérettel és képtámogatással. A címnek valódi, az Ön hardverén futó modellszervernek kell lennie, nem egy felhőszolgáltatóhoz vezető átjátszónak; a Nessie ezt nem tudja megkülönböztetni."
+    ],
+    "figure": {
+      "alt": "A Nessie Computer MI lapja a Modellszerver űrlappal: Név, Szerver címe, Hol fut beállítva Ezen a számítógépen, és egy nem kötelező API-kulcs.",
+      "caption": "Modellszervert egyszer adjon hozzá csapatonként azon a számítógépen. Az ügynök modelllistája ezután mutatja a jelentett modelleket."
+    }
+  },
+  "network": {
+    "title": "Szerver egy másik gépen",
+    "text": [
+      "Válassza az <strong>A helyi hálózatomon</strong> lehetőséget, ha a modell egy másik gépen fut, például egy GPU-s gép az irodában. Csak a Nessie Computerrel rendelkező számítógépnek van rá szüksége; a szervergépnek semmire sincs szüksége a Nessie-től, de olyan címen kell figyelnie, amelyet az a számítógép elér, nem csak a saját loopback-címén."
+    ],
+    "items": [
+      "Elfogadott: loopback, privát címek (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) és privát IPv6-címek (<code>fc00::/7</code>), vagy olyan név, amely csak ezekre oldódik fel.",
+      "Elutasított: nyilvános címek, link-local címek és ezeken kívüli VPN-tartományok, például a Tailscale <code>100.x.x.x</code> tartománya. Az olyan nevet, amely privát és nyilvános címekre vegyesen oldódik fel, szintén elutasítjuk.",
+      "Ahhoz, hogy az ügynök használhassa a szervert, a Nessie Computerrel rendelkező számítógépnek be kell lennie kapcsolva és csatlakoztatva."
+    ]
+  },
+  "choose": {
+    "title": "Válassza ki egy ügynöknek",
+    "steps": [
+      "Nyissa meg az ügynök <strong>Beállítások</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+      "Nyissa meg a modellmezőt. Az <strong>Az Ön számítógépei</strong> alatt válassza ki a modellt; a hozzáadott szerverről származó modell a szerver nevét viseli, például „Studio GPU · qwen3:8b”. A mezőbe írva bármelyik névvel lehet keresni.",
+      "Mentés. Az ügynök oldala ezután megmutatja, hol fut."
+    ],
+    "after": [
+      "A számítógépen nincs külön jóváhagyás: a kiválasztás és a mentés maga a jóváhagyás, és ezt csak a számítógép tulajdonosa teheti meg."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "steps": [
+      "Kérdezzen az ügynöktől valami rövidet a beszélgetésében.",
+      "Ellenőrizze, hogy válaszol-e, és hogy a beszélgetés fejléce vagy az oldala megnevezi azt a számítógépet, amelyen fut.",
+      "Ha nem válaszol, olvassa el a modellmezője alatti üzenetet, a számítógép <strong>Ezen a számítógépen futó MI</strong> részét az <strong>Admin</strong> › <strong>Számítógépek</strong> alatt, és a beállításaiban az <strong>MI-szolgáltató</strong> részt. A szavakat lentebb magyarázzuk."
+    ],
+    "after": [
+      "Az, hogy egy számítógép <strong>Online</strong>, nem azt jelenti, hogy a modelljei elérhetők: a kapcsolat és a modellszerverek külön jelentenek. Amíg a Nessie Computer fut, magától próbál újracsatlakozni, ezért nyissa meg, ahelyett hogy leválasztaná a számítógépet vagy újra hozzáadná."
+    ]
+  },
+  "share": {
+    "title": "Engedje, hogy a csapata használja",
+    "text": [
+      "A csapat egy ügynöke, amely az Ön számítógépén fut, csak akkor válaszol a csapattársainak, ha megosztja azt a számítógépet a csapat minden tagjával: <strong>Mindenki számára</strong> a csapatában, a számítógép <strong>Hozzáférés</strong> menüjében a Számítógépek listában, vagy a <strong>Személyek</strong> lapján. A csapattársai ekkor látják a számítógépet a „Fut itt:” alatt, a csapattal megosztva. Ha kikapcsolja a megosztást, a következő üzenetük Önre vár.",
+      "Mindenki ugyanazt a számítógépes kapacitást osztja meg, általában egyszerre egy kéréssel. A kérések sorban várnak; senki sem kerül előre."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "A modellszerver válaszolt, és jelentette a modelljeit."
+      },
+      {
+        "term": "Offline",
+        "meaning": "A Nessie Computer vagy a modellszerver nem válaszol. Nyissa meg a Nessie Computert azon a számítógépen, és ellenőrizze, hogy a szerver fut-e."
+      },
+      {
+        "term": "Nem jelentett modelleket",
+        "meaning": "A szerver válaszolt, de nem sorolt fel modellt. Töltsön be rá egy modellt, majd nyomja meg a <strong>Kapcsolatok ellenőrzése</strong> gombot."
+      },
+      {
+        "term": "A helyi modell foglalt — az új üzenetek sorban várnak",
+        "meaning": "Valaki más kérése fut azon a számítógépen. Az Öné következik."
+      },
+      {
+        "term": "A helyi modell nincs megosztva a csapatával",
+        "meaning": "Az ügynök egy csapattárs számítógépén fut, amelyet nem osztott meg a csapattal. Csak ő oszthatja meg."
+      },
+      {
+        "term": "Válassza újra",
+        "meaning": "A modell megváltozott, vagy eltávolították a szerverről. Válassza ki újra az ügynök modellmezőjében, és mentse."
+      },
+      {
+        "term": "Kijelentkezve, Kikapcsolva ezen, Nincs fenn",
+        "meaning": "A Codexhez és a Claude Code-hoz: jelentkezzen be újra, kapcsolja vissza az <strong>Elérhetővé tétel</strong> lehetőséget, vagy telepítse a programot. Lásd: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
+      },
+      {
+        "term": "Szüneteltetve",
+        "meaning": "Valaki megnyomta a <strong>Helyi modellek szüneteltetése</strong> gombot, vagy a számítógép tulajdonosa szüneteltette. Ott folytassa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A számítógépén lévő ügynök soha nem tér vissza felhőbeli modellre. Ha a számítógép ki van kapcsolva, az ügynök megmondja, miért, és vár.",
+      "A Codex és a Claude Code nem helyi modellek. Az Ön csomagja szerint az OpenAI és az Anthropic felhőjében futnak.",
+      "Két szervezethez csatlakoztatott számítógép szervezetenként külön modellszervereket és jogosultságokat tart meg.",
+      "Egy számítógépen csapatonként legfeljebb 32 modellszerver menthető.",
+      "Egy szerver címének megváltoztatása vagy eltávolítása azt jelenti, hogy újra ki kell választani az ügynök modelljét; az soha nem költözik magától másik szerverre."
+    ]
+  }
+}
