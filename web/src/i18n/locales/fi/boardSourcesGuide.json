@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Mihin yhdistetyt lähteet ovat",
+    "text": [
+      "Jos työsi on jo GitHubissa, Jirassa, Linearissa tai Trellossa, sinun ei tarvitse siirtää sitä. Yhdistä se tauluun, ja sen ongelmat näkyvät siellä tikettinä Nessien omien rinnalla, joten ihmiset ja agentit työskentelevät yhdeltä taululta. Päätät, vain lukeeko taulu ne vai voiko se muuttaa niitä myös."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "Taululla: <strong>Määritä</strong> → <strong>Taulun asetukset…</strong> → <strong>Yhdistetyt lähteet</strong>.",
+      "Taululla, jolla on lähteitä, <strong>Määritä</strong> listaa myös jokaisen lähteen <strong>Synkronoi</strong>-painikkeen kanssa ja kertoo, milloin se päivittyi viimeksi."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Sinun pitää olla projektin jäsen tai organisaation omistaja tai ylläpitäjä.",
+      "Tarvitset tilin palveluntarjoajalla, joka näkee työn. Synkronointi toimii sinun nimissäsi, joten taulu näyttää sen, minkä tilisi näkee.",
+      "GitHubia varten avaa tilisi valikko → <strong>Omat asetukset</strong> → <strong>Yhdistetyt tilit</strong> → <strong>Projektityökalut</strong> ja yhdistä tilisi. Se tarvitsee pääsyn repositorioon ja oikeuden hallita sen webhookeja reaaliaikaisia päivityksiä varten. Voit käyttää sen sijaan klassista henkilökohtaista käyttöoikeustunnusta, jolla on <code>repo</code>, <code>read:project</code> ja <code>read:org</code>. Lisää <code>admin:repo_hook</code> reaaliaikaisia päivityksiä varten; ilman sitä Nessie tarkistaa muutokset muutaman minuutin välein."
+    ]
+  },
+  "connect": {
+    "title": "Yhdistä lähde",
+    "steps": [
+      "Avaa <strong>Taulun asetukset…</strong> → <strong>Yhdistetyt lähteet</strong> ja valitse <strong>Yhdistä lähde</strong>.",
+      "Kohdassa <strong>Tili</strong> valitse tili, jonka olet jo yhdistänyt, tai yhdistä uusi: <strong>Kirjaudu palveluun</strong>, liitä avain tai GitHubin tapauksessa liitä <strong>Henkilökohtainen käyttöoikeustunnus</strong>.",
+      "Kohdassa <strong>Mitä tuodaan</strong> valitse repositorio, projekti, taulu tai tiimi.",
+      "Valitse <strong>Lisää lähde</strong>. Ensimmäinen synkronointi alkaa, ja työ ilmestyy taululle."
+    ],
+    "after": [
+      "Taululla voi olla useampi kuin yksi lähde, ja sen omat Nessie-tiketit pysyvät siellä niiden rinnalla."
+    ]
+  },
+  "mapping": {
+    "title": "Yhdistä tilat, kentät ja henkilöt",
+    "text": [
+      "Ensimmäisen synkronoinnin jälkeen lähteen asetukset näyttävät, mitä Nessie löysi, ja päätät, mihin kukin osa menee:"
+    ],
+    "items": [
+      "<strong>Tilat</strong>: mihin sarakevaiheeseen kunkin palveluntarjoajan tila kuuluu. Valitse yksi <strong>Oletus</strong> sarakkeelle, jotta kortin siirtäminen Nessiessä tietää, mitä tilaa käyttää.",
+      "<strong>Kentät</strong>: tuodaanko kukin palveluntarjoajan kenttä, esimerkiksi tunnisteina, vai onko se <strong>Ei tuoda</strong>.",
+      "<strong>Henkilöt</strong>: kuka palveluntarjoajan puolella on kukin Nessiessä. Henkilöt yhdistetään <strong>sähköpostin perusteella</strong>, kun palveluntarjoaja jakaa osoitteen; valitse muut itse. Kaikki, jotka jäävät <strong>Ei yhdistetty</strong> -tilaan, pitävät nimensä palveluntarjoajalta kortilla.",
+      "<strong>Kirjoitustila</strong>: <strong>Vain luku</strong> jättää palveluntarjoajan hallintaan, joten siirto, joka muuttaisi tiketin vaihetta, hylätään. <strong>Luku ja kirjoitus</strong> antaa taulun siirron siirtää ongelman palveluntarjoajalla sen tilin nimissä, joka yhdisti sen."
+    ]
+  },
+  "sync": {
+    "title": "Pidä se ajan tasalla",
+    "text": [
+      "Jokainen lähde kertoo, miten se pysyy ajan tasalla: <strong>Reaaliaikaiset päivitykset</strong>, <strong>Tarkistaa</strong> muutaman minuutin välein tai <strong>Vain manuaalinen synkronointi</strong>. <strong>Synkronoi nyt</strong> hakee muutokset heti. Jos jokin menee pieleen, lähde kertoo mikä ja tarjoaa korjauksen sen vieressä: <strong>Yhdistä uudelleen</strong>, <strong>Yhdistä minuna</strong>, <strong>Muokkaa alla olevaa yhdistämistä</strong> tai <strong>Yritä uudelleen nyt</strong>. <strong>Keskeytä</strong> ja <strong>Jatka</strong> pysäyttävät ja käynnistävät synkronoinnin uudelleen."
+    ]
+  },
+  "watchers": {
+    "title": "Kerro ihmisille, kun yhdistetty työ muuttuu",
+    "text": [
+      "<strong>Taulun asetukset…</strong> → <strong>Seuraajat</strong> nimeää ihmiset, jotka saavat hälytyksen, kun yhdistetty tiketti siirretään tai sen vastuuhenkilö vaihtuu palveluntarjoajassa sen jälkeen, kun se tuotiin ensimmäisen kerran. Nessiessä tehdyt muutokset ja Nessien omat tiketit eivät hälytä heitä."
+    ]
+  },
+  "linear": {
+    "title": "Linear-tiimit useammalla taululla",
+    "text": [
+      "Linear-yhteys voi tuoda koko tiimin tai valitut Linear-projektit ja lähettää jokaisen projektin omalle taululleen tässä tai toisessa projektissa. Vain henkilö, joka yhdisti Linear-tilin, voi määrittää tämän. Näillä tauluilla Linear hallitsee sarakkeita: niiden nimet, järjestys ja uudet tilat seuraavat Linearia, ja siirrot käyttävät täsmälleen Linearin tilaa."
+    ]
+  },
+  "remove": {
+    "title": "Poista lähde",
+    "text": [
+      "Valitse lähteeltä <strong>Poista</strong>. Sen tiketit jäävät taululle tavallisina tikettinä ja lakkaavat päivittymästä. Palveluntarjoajalta ei poisteta mitään."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Valmis</strong>: synkronoi normaalisti.",
+      "<strong>Keskeytetty</strong>: synkronointi on pysäytetty, kunnes joku jatkaa sitä.",
+      "<strong>Palveluntarjoaja lopetti tämän yhteyden hyväksymisen</strong>: kirjaudu uudelleen sisään painamalla <strong>Yhdistä uudelleen</strong>.",
+      "<strong>Sen tilin omistaja ei ole enää aktiivinen jäsen</strong>: joku toinen yhdistää sen painamalla <strong>Yhdistä minuna</strong>.",
+      "<strong>Jokin sen yhdistämisessä vaatii päätöksen</strong>: uudella tilalla tai kentällä pitää olla paikka.",
+      "<strong>Synkronointi epäonnistuu jatkuvasti</strong>: kokeile <strong>Yritä uudelleen nyt</strong>; jos se epäonnistuu yhä, tarkista tilin käyttöoikeus palveluntarjoajan puolella."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Yhdistetty tiketti näyttää palveluntarjoajan tunnuksen ja linkin takaisin ongelmaan.",
+      "Vain luku -tilassa palveluntarjoaja omistaa tiketin tilan, vastuuhenkilön ja otsikon. Nessiessä kirjoitetut kommentit pysyvät Nessiessä.",
+      "Prioriteettia ja mukautettuja kenttiä ei kirjoiteta takaisin palveluntarjoajalle.",
+      "GitHub Projects -taulut ovat vain luku -tilassa.",
+      "Taulun poistaminen tarjoaa lähteiden siirtämistä toiselle taululle tikettiensä kanssa; katso <boards>Taulut ja tiketit</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Lajittele uudet GitHub-ongelmat",
+    "text": [
+      "Pyydä CTO:ta tai Agent Designeria lajittelemaan uudet ongelmat yhdistetystä GitHub-repositoriosta. Kerro, mitä taulua käytetään, miten tunnisteet ja prioriteetti valitaan ja milloin kaksoiskappale voidaan sulkea. Esimerkiksi: ”Uusien Kelpie-ongelmien kohdalla merkitse bugit ja ominaisuuspyynnöt, aseta prioriteetti, linkitä aidot kaksoiskappaleet ja sulje ne. Jätä epävarmat kaksoiskappaleet auki. Vain lajittelu; älä toteuta mitään.” Agentti selvittää projektin, repositorion ja oman identiteettinsä puolestasi; sinun ei tarvitse antaa sisäisiä tunnuksia."
+    ],
+    "steps": [
+      "Yhdistä repositorio kohdassa <strong>Taulun asetukset…</strong> → <strong>Yhdistetyt lähteet</strong> valinnalla <strong>Luku ja kirjoitus</strong>. Nessie rekisteröi reaaliaikaiset päivitykset, kun yhdistetty GitHub-tili sallii webhookit.",
+      "Organisaation omistajan tai ylläpitäjän pitää pyytää sääntö. Suorassa keskustelussa CTO voi määrittää omat triggerinsä, kun sen omistaja on ottanut käyttöön sen <strong>Projektioperaattori</strong>-oikeuden. Tai pyydä Agent Designeria määrittämään CTO. CTO:n pitää jo kuulua projektin julkiseen kanavaan ja sillä pitää olla tarvittavat tiketityökalut.",
+      "Agentti vastaa linkillä tallennettuun triggeriin. Avaa se tarkistaaksesi repositorion, ohjeet ja kohteen. Sama sääntö on kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> tapahtumalla <strong>Uusi GitHub-ongelma</strong>. Keskeytä tai muokkaa sitä siellä tai pyydä agenttia."
+    ],
+    "after": [
+      "Voit myös määrittää säännön itse: <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Uusi triggeri</strong>. Valitse agentti, <strong>Tapahtuma</strong> ja sitten <strong>Uusi GitHub-ongelma</strong>.",
+      "Vain säännön asentamisen jälkeen luodut ongelmat kelpaavat. Vanhempien ongelmien, kommenttien, muokkausten ja toistuvien webhook-toimitusten tuominen ei käynnistä uutta lajittelua. Jokainen saapuva ongelma saa oman keskustelunsa valitulla kanavalla.",
+      "Agentti voi verrata projektin tikettejä ja muuttaa saapuvan ongelman tunnisteita, prioriteettia, kommentteja ja suljettua tilaa. Tunnisteet, kommentit ja sulkeminen kirjoitetaan takaisin GitHubiin. Prioriteetti jää Nessieen. Lajittelu ei anna agentille pääsyä tietokoneelle eikä aloita toteutustyötä."
+    ]
+  }
+}

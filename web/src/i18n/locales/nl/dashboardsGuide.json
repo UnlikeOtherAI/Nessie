@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Waarvoor dashboards dienen",
+    "text": [
+      "Een dashboard toont live cijfers van de diensten die een project koppelt en van de eigen tickets van het project: crashes per dag, open issues, hoeveel werk er elke week af is. Gekoppelde gegevens kunnen volgens een schema worden ververst, elke widget zegt hoe oud zijn cijfers zijn, en iedereen in het project leest hetzelfde dashboard, zodat niemand een rapport opnieuw bouwt om dezelfde vraag twee keer te beantwoorden."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Dashboards</strong>. De pagina toont de dashboards van het project, met <strong>Dashboards zoeken</strong> boven de lijst.",
+      "Het <strong>Overzicht</strong> van het project heeft een tegel <strong>Dashboards</strong> die dezelfde lijst opent, en één live tegel per dashboard met de naam eronder. Kies een tegel om dat dashboard te openen.",
+      "In een gesprek verschijnt een dashboard dat een agent toont als een kleine live voorbeeldweergave in het bericht. Kies de voorbeeldweergave om het dashboard naast het gesprek te openen; zie <share>Een dashboard delen in een gesprek</share>.",
+      "Op een geopend dashboard opent <strong>Dashboard Designer</strong> het gesprek waarin het dashboard wordt gebouwd en gewijzigd."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Je hebt een project nodig; zie <projects>Projecten</projects>. Leden van het project, en eigenaars en beheerders van de organisatie, kunnen er een dashboard in maken.",
+      "Voor cijfers van een andere dienst heb je het webadres van de API van die dienst klaar en, als de dienst erom vraagt, een token. Een dashboard met de eigen tickets van het project heeft geen van beide nodig."
+    ]
+  },
+  "build": {
+    "title": "Bouw er een met Dashboard Designer",
+    "text": [
+      "Dashboard Designer is een agent die dashboards bouwt. Je beschrijft wat je wilt volgen; hij zoekt de gegevens en richt de widgets in."
+    ],
+    "steps": [
+      "Open de <strong>Dashboards</strong> van het project en kies <strong>Dashboard Designer vragen</strong>. In een project zonder dashboards doet <strong>Een dashboardgesprek starten</strong> hetzelfde. Een nieuw dashboard opent met het gesprek van Dashboard Designer ernaast.",
+      "Zeg in gewone woorden wat je wilt zien en waar de cijfers vandaan komen. Bijvoorbeeld: „Toon crashes per dag en de meest voorkomende open issues uit onze foutentracker op https://errors.example.com/api”, of „Hoeveel tickets hebben we deze kwartaal per week afgerond?”",
+      "Dashboard Designer leest de gegevens, controleert wat er terugkomt, bouwt het dashboard en geeft het een naam. Wanneer hij iets van jou nodig heeft, vraagt hij het.",
+      "Wanneer het dashboard klaar is, toont Dashboard Designer het in het gesprek als live voorbeeld en zegt wat hij heeft gebouwd. Het dashboard naast het gesprek vult zich terwijl elke widget wordt toegevoegd.",
+      "Wil je iets wijzigen, zeg het dan in hetzelfde gesprek: „maak de trend hoger”, „zet de tabellen naast elkaar”, „voeg een kaart toe voor open issues”. Het dashboard verandert ter plaatse."
+    ],
+    "after": [
+      "Je kunt ook een CSV-, JSON- of Excel-bestand bijvoegen en om een dashboard daarvan vragen. Een geïmporteerd bestand wordt niet ververst: het dashboard toont het bestand zoals het was toen je het bijvoegde.",
+      "Het gesprek hoort bij het dashboard. De kop zegt <strong>Gedeeld met iedereen die dit dashboard kan openen</strong>: ze kunnen het allemaal lezen en erin schrijven. Open het altijd opnieuw met <strong>Dashboard Designer</strong> bovenaan het dashboard.",
+      "Terwijl <strong>Wijzigingen volgen</strong> aan staat, omlijnt het dashboard de widgets die net zijn veranderd en scrolt het naar de eerste. Zet het bovenaan het dashboard uit als je liever op je plek blijft."
+    ]
+  },
+  "widgets": {
+    "title": "Wat een dashboard kan tonen",
+    "text": [
+      "Een dashboard bestaat uit widgets, en elke soort beantwoordt één vraag. Vraag ernaar in deze woorden of in je eigen woorden."
+    ],
+    "items": [
+      "<strong>Getalkaart</strong>: wat het getal nu is. Een kaart kan ook tonen hoeveel het is veranderd ten opzichte van een eerdere periode, een kleine trendlijn onder het getal, een pictogram en een regel met details. De verandering is groen als het goed nieuws is en rood als dat niet zo is, dus een daling van fouten is groen.",
+      "<strong>Trend</strong>: hoe een getal in de tijd is bewogen, getekend als een lijn, een gevuld vlak of één kolom per periode, zoals een dag.",
+      "<strong>Uitsplitsing</strong>: hoe een getal over categorieën is verdeeld, als gerangschikte balken met elk label en elke waarde erbij.",
+      "<strong>Samenstelling</strong>: het aandeel dat elke categorie uitmaakt, als een ring.",
+      "<strong>Doel</strong>: hoe dicht de huidige waarde bij het doel ligt.",
+      "<strong>Correlatie</strong>: hoe twee maten zich tot elkaar verhouden, als een spreidingsdiagram.",
+      "<strong>Tabel</strong>: de records zelf. Een cel kan een link zijn die het record in een nieuw tabblad opent, een gekleurde statuschip, of een getal met een balk ernaast die de grootte toont ten opzichte van het grootste in de kolom. Een tabel met meer rijen dan hij toont, zegt hoeveel er nog meer zijn.",
+      "<strong>Status</strong>: of iets <strong>OK</strong>, <strong>Waarschuwing</strong> of <strong>Storing</strong> is, en sinds wanneer."
+    ],
+    "after": [
+      "Dashboard Designer kan ook een korte notitie bovenaan een dashboard zetten, en een kleine statuschip naast de titel van een widget."
+    ]
+  },
+  "arrange": {
+    "title": "Zelf indelen",
+    "steps": [
+      "Open het dashboard en kies <strong>Bewerken</strong>. De achtergrond wordt een stippenraster.",
+      "Sleep een widget aan zijn bovenrand om hem te verplaatsen. Widgets schuiven vast op het raster, en de andere schuiven op om ruimte te maken.",
+      "Sleep de rechterrand, onderrand of rechterbenedenhoek van een widget om hem van formaat te veranderen. Elke soort widget heeft een kleinste en een grootste formaat.",
+      "Kies <strong>Klaar</strong>."
+    ],
+    "after": [
+      "De indeling wordt aan het eind van elke verplaatsing of formaatwijziging opgeslagen: de regel onder de titel zegt <strong>Opslaan…</strong>, daarna <strong>Opgeslagen</strong>. <strong>Klaar</strong> sluit alleen het bewerken af, dus er is niets op te slaan of weg te gooien. Heeft iemand anders het dashboard gewijzigd terwijl jij de indeling aanpaste, dan zegt de regel <strong>Zojuist bijgewerkt door iemand anders</strong> en laadt het dashboard opnieuw met hun wijziging.",
+      "Een dashboard houdt een aparte indeling aan voor brede, middelgrote en telefoonschermen. Je past degene aan waar je naar kijkt.",
+      "<strong>Geschiedenis</strong> opent <strong>Versies</strong>, de lijst met wijzigingen aan het dashboard: wanneer elke is gemaakt, wat er veranderde, en of een agent hem heeft gemaakt. Eén zitting van herschikken telt als één versie. De lijst is een logboek; er is geen bediening om terug te gaan naar een eerdere versie.",
+      "Een dashboard dat naast een gesprek is geopend, wordt op dezelfde manier ingedeeld, met <strong>Indeling bewerken</strong> en <strong>Klaar</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Zelf een widget toevoegen",
+    "text": [
+      "Je kunt met de hand widgets toevoegen aan elk dashboard dat je mag wijzigen. Om helemaal van nul te beginnen, kies je <strong>Leeg dashboard</strong> onder de <strong>Dashboards</strong> van het project; het nieuwe dashboard opent en zegt <strong>Nog geen widgets</strong>."
+    ],
+    "steps": [
+      "Kies <strong>Bewerken</strong>, en daarna <strong>Widget toevoegen</strong>. Op een dashboard zonder widgets doet <strong>Zelf een widget toevoegen</strong> beide stappen tegelijk.",
+      "Het paneel <strong>Widget toevoegen</strong> toont de acht soorten, elk met de vraag die het beantwoordt: <strong>Getalkaart</strong>, bijvoorbeeld, met „Wat is het getal nu?”. Kies er één. <strong>← kies een ander soort</strong> brengt je terug naar de lijst.",
+      "Geef de widget een <strong>Titel</strong> en kies zijn <strong>Gegevensbron</strong> uit de bronnen die al gekoppeld zijn.",
+      "Kies de kolommen die de widget leest. Het paneel vraagt alleen wat de soort nodig heeft en biedt alleen kolommen van het juiste type aan: een <strong>Waarde</strong>; voor een trend de <strong>Tijdas</strong>; voor een uitsplitsing of een samenstelling de <strong>Categorie</strong>; voor een doel de <strong>Huidige waarde</strong> en de <strong>Doelwaarde</strong>; voor een correlatie de <strong>X-waarde</strong> en de <strong>Y-waarde</strong>; voor een status de <strong>Statuskolom</strong>. Een tabel neemt de eerste zes kolommen van de bron.",
+      "Kies bij een getalkaart een <strong>Kaartpictogram</strong> als je dat wilt. Zet de <strong>Toon</strong> op <strong>Neutraal</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Succes</strong>, <strong>Waarschuwing</strong> of <strong>Gevaar</strong> wanneer de kleur iets over het getal moet zeggen.",
+      "Kies <strong>Widget toevoegen</strong>. De widget verschijnt onderaan het dashboard; sleep hem naar de plek waar hij hoort."
+    ],
+    "after": [
+      "Het paneel voegt een widget toe in zijn eenvoudigste vorm en gebruikt bronnen die al bestaan. Om een nieuwe bron te koppelen, een widget te wijzigen of te verwijderen, of een vergelijking met een eerdere periode toe te voegen, een trendlijn op een kaart, kolommen in plaats van een lijn, of statuschips in een tabel, vraag je het aan Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Houd het up-to-date",
+    "text": [
+      "Een gekoppelde dienst kan volgens een schema opnieuw worden gelezen. Zeg tegen Dashboard Designer hoe vaak: „ververs de foutcijfers elke 15 minuten”. Een bron zonder schema behoudt de cijfers van zijn laatste keer lezen. Elke widget toont wanneer zijn cijfers zijn opgehaald, en zegt <strong>Verouderd</strong> zodra ze te oud zijn.",
+      "Voor werk dat meer is dan een dienst opnieuw lezen, zoals elke maandag de afgeronde tickets van de week tellen en het dashboard bijwerken, vraag je Dashboard Designer in het gesprek van het dashboard om een geplande update, en zeg wat die moet doen en wanneer.",
+      "De geplande updates staan in het onderdeel <strong>Triggers</strong> van het gesprek, onder <strong>Planningen</strong>, elk met zijn instructies. De lijst is alleen-lezen. Wil je een update die je hebt gevraagd wijzigen of annuleren, vraag het dan in het gesprek.",
+      "Een geplande update draait met de toegang van de persoon die erom vroeg, en die wordt vóór elke run opnieuw gecontroleerd."
+    ]
+  },
+  "token": {
+    "title": "Een dienst koppelen die een token nodig heeft",
+    "steps": [
+      "Zeg tegen Dashboard Designer welke dienst je wilt en dat die een token nodig heeft. Plak het token niet in het gesprek.",
+      "Dashboard Designer richt de koppeling in en plaatst daarna een kaart met een vergrendeld veld voor het token.",
+      "Plak het token in het veld en verstuur de kaart. Het veld toont bolletjes terwijl je typt."
+    ],
+    "after": [
+      "Het token gaat rechtstreeks naar de koppeling. Het wordt nooit opnieuw getoond: niet aan jou, niet aan Dashboard Designer, en niet aan iemand die het gesprek leest, dat alleen vastlegt dat er een token is opgegeven. Om een token te vervangen, vraag je Dashboard Designer om een nieuwe kaart."
+    ]
+  },
+  "share": {
+    "title": "Een dashboard delen in een gesprek",
+    "text": [
+      "Dashboard Designer kan een dashboard tonen in een gesprek van het eigen project van het dashboard. Iedereen die het leest, ziet een kleine live voorbeeldweergave in het bericht, met dezelfde widgets en dezelfde cijfers als het volledige dashboard.",
+      "Kies de voorbeeldweergave om het dashboard op volledige grootte naast het gesprek te openen, dat ernaast bruikbaar blijft. Onder het dashboard toont <strong>Bronnotities</strong> waar de gegevens vandaan komen. <strong>Dashboardwerkruimte sluiten</strong> sluit het; op een telefoon ga je terug om naar het gesprek te keren.",
+      "Het tonen van een dashboard geeft niemand toegang die die niet al had. De voorbeeldweergave laadt het dashboard afzonderlijk voor elke lezer, dus iemand die het dashboard niet kan openen, ziet in plaats daarvan <strong>Dashboard niet beschikbaar — je hebt mogelijk geen toegang meer.</strong> en geen van de cijfers."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Live</strong>, met een tijd: de cijfers zijn actueel. De tijd is wanneer ze voor het laatst zijn opgehaald, zoals „zojuist” of „5 min. geleden”. Een smalle kaart toont alleen het gekleurde bolletje; wijs erop om de woorden te lezen.",
+      "<strong>Verouderd</strong>, met een tijd: de cijfers zijn ouder dan ze zouden moeten zijn, omdat de bron te lang niet is ververst. Het zijn nog steeds de laatst opgehaalde cijfers, en de widget is gedimd.",
+      "<strong>Momentopname</strong>, met een tijd: een kopie van de cijfers zoals ze op dat moment waren. Een momentopname wordt niet bijgewerkt.",
+      "<strong>Geen gegevens ontvangen</strong>: de laatste verversing werkte en de dienst stuurde geen rijen terug.",
+      "<strong>Verversen mislukt</strong>, met een tijd: de laatste verversing werkte niet, en de widget toont de cijfers van het gegeven tijdstip. <strong>Opnieuw proberen</strong> probeert het nog een keer.",
+      "<strong>Gegevens niet beschikbaar</strong>: de verversing werkte niet en er zijn geen eerdere cijfers om te tonen.",
+      "<strong>Wacht op de eerste verversing</strong>: de bron heeft nog niets opgehaald.",
+      "<strong>Je kunt deze gegevens niet zien</strong>: je kunt het dashboard openen, maar je hebt geen toegang tot de gegevens achter deze widget. Vraag het aan de eigenaar van het dashboard.",
+      "<strong>Deze widget kan niet worden weergegeven</strong>: Nessie kan de widget uit zijn gegevens zoals die nu zijn niet tekenen, bijvoorbeeld omdat de dienst nu andere kolommen teruggeeft.",
+      "<strong>OK</strong>, <strong>Waarschuwing</strong>, <strong>Storing</strong>, <strong>Onbekend</strong>: wat een statuswidget zegt. <strong>Onbekend</strong> betekent dat de dienst een waarde heeft teruggegeven waar de widget geen betekenis aan kan geven.",
+      "<strong>Wijzigingen volgen</strong>: omlijn de widgets die net zijn veranderd en scrol naar de eerste.",
+      "<strong>door een agent gemaakt</strong>: in de lijst van dashboards, een dashboard dat een agent heeft gemaakt."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een dashboard hoort bij één project. De leden van het project, en eigenaars en beheerders van de organisatie, kunnen het en het gesprek erbij openen. Niemand in een ander team ziet het.",
+      "Een dashboard wijzigen is voor wie het heeft gemaakt en voor eigenaars en beheerders van de organisatie.",
+      "Wanneer een project wordt gearchiveerd, kunnen de dashboards nog steeds worden gelezen, maar niemand kan ze bewerken, en ze behouden de gegevens die ze hadden tot het project wordt hersteld.",
+      "Een dashboard wordt alleen gebouwd uit de acht soorten widgets. Het kan geen eigen code draaien, geen andere website binnenin laden, en ook geen eigen kleuren en opmaak meenemen; kleuren komen uit de eigen set van Nessie.",
+      "Om een dashboard te verwijderen, kies je <strong>Bewerken</strong>, dan <strong>Dashboard verwijderen</strong>, en bevestig je. Dit verwijdert het dashboard, het gedeelde gesprek en de geplande updates definitief. De knop is er alleen voor mensen die dat mogen."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Een dashboard met de naam Betrouwbaarheid. Over de bovenkant loopt een notitie. Daaronder staan vier getalkaarten: foutgebeurtenissen en crashes, elk met een kleine trendlijn onder het getal, dan open issues en releases met fouten. Onder de kaarten staat een kolomgrafiek van crashes per dag naast gerangschikte balken van fouten per project. Onderaan beginnen twee tabellen: de meest voorkomende open issues, met een balk naast elk aantal gebeurtenissen, en nieuwe en opnieuw opgedoken issues met op elke rij een gekleurde statuschip.",
+      "caption": "Een dashboard gebouwd door Dashboard Designer: een notitie, vier getalkaarten, een trend, een uitsplitsing en twee tabellen."
+    },
+    "phone": {
+      "alt": "Hetzelfde dashboard Betrouwbaarheid op een telefoon, in één kolom: de notitie, dan de getalkaarten voor foutgebeurtenissen en crashes, elk met zijn trendlijn, en voor open issues en releases met fouten.",
+      "caption": "Op een telefoon stapelen de widgets zich op in één kolom."
+    }
+  }
+}

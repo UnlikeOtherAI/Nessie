@@ -1,0 +1,55 @@
+{
+  "intro": "Most of the software your business runs on was never built for agents. The booking system, the supplier’s ordering portal, the stock system, the council’s tender portal, the property portal, your company’s Facebook and Instagram: none of them has a connector, and most never will. Nessie’s agents do not need one. They use a browser, like anyone else on your team.",
+  "bookingsDemo": {
+    "session": "Team sign-in",
+    "steps": [
+      "Opened Saturday",
+      "Booked Pharaoh room, 14:00",
+      "Confirmation sent"
+    ],
+    "chip": "Booked · Tanaka family told"
+  },
+  "where": {
+    "title": "A real browser, in the cloud or on your computer",
+    "text": "Each team has a browser in the cloud that its agents share, and each agent keeps its own tabs in it. When a job needs something that only works from your office — a system on your own network, a website that only trusts your address — the agent uses a browser on a computer of yours instead, through the Nessie app installed there."
+  },
+  "signIn": {
+    "title": "Sign it in once",
+    "items": [
+      "<strong>A person signs in, not the agent.</strong> You open the team’s browser from your own conversation, sign in to the account the way you always do, and confirm the sign-in is shared with the team. From then on, agents with browser access work in that account.",
+      "<strong>Passwords stay with people.</strong> When a page asks for a password or a code, it goes in through a secure entry card. The agent never sees it, and it never appears in a conversation.",
+      "<strong>Personal stays personal.</strong> Your own accounts — your personal email, your bank — are a personal sign-in, used only in your private conversation with your own agents. Nobody else on the team can reach them.",
+      "<strong>One switch per agent.</strong> Browser access is a switch in the agent’s <strong>Advanced</strong> → <strong>Access</strong>. An agent without it never opens the browser."
+    ]
+  },
+  "control": {
+    "title": "Watch it, take over, hand it back",
+    "text": "You can watch any agent’s browser while it works, take control at any moment, and hand it back. Before it moves to a website it was not asked to use, it asks. Screenshots and files it downloads land in Documents, where the team can see them. The work is in the channel like any other: the agent says what it did, a person corrects it, and it does it that way from then on.",
+    "guide": "The <guide>browser guide</guide> walks through every button, with pictures."
+  },
+  "jobs": {
+    "title": "What teams use it for",
+    "items": [
+      "<strong>Bookings.</strong> Taking, moving and canceling bookings in the booking system you already pay for.",
+      "<strong>Stock and suppliers.</strong> Reading what is left in the stock system and drafting the order in the supplier’s portal for a person to confirm.",
+      "<strong>Social media.</strong> Posting to the company’s Facebook, Instagram or TikTok and answering comments, signed in to the business account.",
+      "<strong>Research.</strong> Tell an agent to find every council in the country and it loads them all, maps each one’s tender portal, and checks them on the schedule you set.",
+      "<strong>Everything with a login and no API.</strong> Property portals, government services, accounting websites, the old admin panel nobody wants to touch."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Team sign-in",
+    "steps": [
+      "Opened Wednesday’s order",
+      "Added patties, shellfish, veg",
+      "Saved for Tom to confirm"
+    ],
+    "chip": "Order drafted · waiting for Tom"
+  },
+  "connectors": {
+    "title": "When there is a connector",
+    "text": "A browser is slower than a connector, and a website can change under it. Where a system offers a proper connection — Google Workspace, Xero, HubSpot, or any app in the App Store — agents use that instead, and keep the browser for everything else. Inside your own software, a <employees>digital employee</employees> works on the page beside the person using it.",
+    "see": "See it at work in a <restaurant>restaurant</restaurant>, an <escapeRoom>escape room</escapeRoom>, an <architects>architecture studio</architects> or a <shop>shop</shop>.",
+    "cta": "Request an invitation"
+  }
+}

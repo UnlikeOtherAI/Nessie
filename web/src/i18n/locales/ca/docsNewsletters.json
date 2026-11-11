@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Un butlletí és un sol correu electrònic dissenyat, enviat una vegada a una sola llista de contactes, des de la teva pròpia bústia. El construeixes a partir de blocs, el proves a la teva pròpia safata d'entrada, l'envies o el programes, i veus qui l'ha obert, en què ha fet clic i qui s'ha donat de baixa.",
+      "Els formularis de subscripció i els formularis de contacte són la manera com la gent entra a les teves llistes des de la teva web. Un agent pot preparar una campanya per a tu, però només una persona l'envia."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Clients</strong> › <strong>Butlletí</strong> té quatre files: <strong>Campanyes</strong>, <strong>Rendiment</strong>, <strong>Formularis de subscripció</strong> i <strong>Configuració</strong>.",
+      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong> conté els formularis amb què la gent t'escriu.",
+      "Obre una llista de contactes i prem <strong>Envia un butlletí a aquesta llista</strong> o <strong>Formulari de subscripció per a aquesta llista</strong>, i la llista ja estarà triada."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
+      "Una llista de contactes. Consulta <lists>Contactes i el CRM</lists>.",
+      "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic."
+    ]
+  },
+  "campaign": {
+    "title": "Escriu i envia una campanya",
+    "steps": [
+      "Ves a <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Campanyes</strong> i prem <strong>Campanya nova</strong>.",
+      "Posa-li un <strong>Nom</strong> per al teu equip, tria a qui <strong>Enviar a</strong>, escull una maqueta o un disseny a <strong>Comença a partir de</strong>, i prem <strong>Crea la campanya</strong>.",
+      "La pàgina de la campanya enumera el que encara falta a <strong>Comprova abans d'enviar</strong>. Tria l'adreça <strong>De</strong> i escriu l'<strong>Assumpte</strong> i el <strong>Text de vista prèvia</strong>.",
+      "Prem <strong>Escriu el correu</strong>. S'obre l'editor.",
+      "Afegeix blocs —<strong>Títol</strong>, <strong>Text</strong>, <strong>Imatge</strong>, <strong>Botó</strong>, <strong>Columnes</strong> i més— i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar.",
+      "Prem <strong>Envia una prova a la meva safata d'entrada</strong> i llegeix-la com la llegirà un destinatari.",
+      "Prem <strong>Envia…</strong>. Nessie llegeix la llista i t'indica qui queda fora i per què. Prem <strong>Envia a … persones</strong>, o fes servir <strong>Programa…</strong> per triar una hora."
+    ],
+    "after": [
+      "A l'editor, obre <strong>Assistent</strong> a la barra del títol o a <strong>Més accions de la pàgina</strong>. S'obre primer el <strong>Dissenyador de butlletins</strong>, ressaltat: demana-li que escrigui, reorganitzi o estilitzi el correu. <strong>Ajuda</strong> ofereix una guia escrita i <strong>Assistent</strong> ofereix ajuda general de la pàgina. En tancar i tornar a obrir, tornes al Dissenyador de butlletins amb la teva conversa intacta.",
+      "Els correus surten a unes vint per minut. Un correu enviat no es pot retirar, i una campanya enviada no es pot editar; fes servir <strong>Duplica</strong> per començar-ne una de nova a partir d'ella."
+    ],
+    "figure": {
+      "alt": "L'editor de butlletins amb un correu format per un títol, una imatge, un text i un botó, i la llista de blocs al costat.",
+      "caption": "L'editor: els blocs a l'esquerra, i el correu tal com es veurà al mig."
+    }
+  },
+  "report": {
+    "title": "Mira com ha anat una campanya",
+    "text": [
+      "Obre una campanya enviada. <strong>Visió general</strong> mostra quants l'han obert, han fet clic, s'han donat de baixa i han rebotat, cadascun comparat amb la teva mitjana, les primeres 24 hores, quins enllaços s'han clicat i per què se n'ha anat la gent. <strong>Destinataris</strong> enumera cada persona i què ha fet, i <strong>Mostra</strong> el redueix, per exemple, a tots els que no l'han obert.",
+      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries."
+    ],
+    "figure": {
+      "alt": "L'informe d'una campanya enviada, amb blocs per a obertes, clicats, baixes i rebots, i un gràfic de les primeres 24 hores.",
+      "caption": "L'informe compara cada campanya amb la teva mitjana."
+    }
+  },
+  "followUp": {
+    "title": "Deixa que un agent faci el seguiment",
+    "text": [
+      "En una campanya, <strong>Qui fa el seguiment</strong> indica un agent, o <strong>Ningú</strong>. L'agent s'assabenta de qui ha obert, ha fet clic o s'ha donat de baixa, en lots, i els pot escriure. Qualsevol cosa que vulgui enviar espera que una persona l'aprovi. Defineix un valor per defecte per a cada butlletí, o un per llista, a <strong>Configuració</strong> › <strong>Qui fa el seguiment</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Recull subscripcions a la teva web",
+    "steps": [
+      "Ves a <strong>Butlletí</strong> › <strong>Formularis de subscripció</strong> i prem <strong>Formulari de subscripció nou</strong>.",
+      "Tria la llista a la qual s'uneix la gent a <strong>S'uneix la gent</strong> —o deixa que el formulari tingui la seva pròpia llista nova— i la <strong>Llengua</strong>. Prem <strong>Crea el formulari</strong>.",
+      "A la pestanya <strong>Formulari</strong>, escriu el que diu el formulari, afegeix un camp de nom o cognoms si en vols, tria un <strong>Aspecte</strong>, i escull la bústia de la qual arriba el correu de confirmació.",
+      "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie."
+    ],
+    "after": [
+      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació."
+    ]
+  },
+  "contact": {
+    "title": "Rep missatges amb un formulari de contacte",
+    "steps": [
+      "Ves a <strong>Contactes</strong> › <strong>Formularis de contacte</strong> i prem <strong>Formulari de contacte nou</strong>.",
+      "Tria la llista a la qual s'uneix la gent i la <strong>Llengua</strong>, i després prem <strong>Crea el formulari</strong>.",
+      "A la pestanya <strong>Formulari</strong>, defineix els <strong>Camps</strong> —correu, nom, telèfon, missatge, opcions, caselles de verificació— i, sota <strong>Informa aquesta bústia</strong>, tria qui rep un correu per a cada missatge.",
+      "Copia el codi de <strong>Afegeix-lo a la teva web</strong>, o comparteix l'enllaç."
+    ],
+    "after": [
+      "Cada missatge es guarda a la pestanya <strong>Missatges</strong>, i la persona s'associa a un registre del teu CRM o s'afegeix com a registre nou. La casella de màrqueting mai no és obligatòria. Qui la marca rep un correu de confirmació, i les campanyes només li arriben després que confirmi."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "Una campanya que s'està escrivint. Es desa sola i no s'envia res."
+      },
+      {
+        "term": "Programat",
+        "meaning": "Surt a l'hora indicada. <strong>Desprogramar</strong> la torna a convertir en esborrany."
+      },
+      {
+        "term": "S'està enviant",
+        "meaning": "Sortint, amb quants han sortit fins ara."
+      },
+      {
+        "term": "En pausa",
+        "meaning": "El teu proveïdor de correu ha demanat una pausa, o no s'ha pogut arribar a la bústia. La pàgina indica quan continua."
+      },
+      {
+        "term": "Fora de la llista",
+        "meaning": "A la llista però no enviat: s'ha donat de baixa, ha rebutjat el màrqueting, ha rebotat abans, no té adreça, o té una adreça duplicada."
+      },
+      {
+        "term": "Acceptant subscripcions",
+        "meaning": "El formulari de subscripció funciona. Deixa de funcionar quan no té llista o bústia per a la confirmació."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Cada correu porta un peu amb un enllaç de baixa per a la llista i per a cada butlletí del teu equip. La baixa funciona de seguida.",
+      "El correu s'envia en la llengua en què l'escrius. Només el peu segueix la llengua configurada per a l'remitent.",
+      "Qualsevol persona de l'equip pot escriure i enviar a les llistes de l'equip, des d'una bústia des de la qual tingui permís per enviar.",
+      "Les imatges vénen d'una sola carpeta de Documents, que triï a <strong>Configuració</strong> › <strong>Imatges</strong>.",
+      "Per aturar els robots dels teus formularis, afegeix Cloudflare Turnstile o hCaptcha a <strong>Configuració</strong> › <strong>Protecció contra el correu brossa</strong>."
+    ]
+  }
+}

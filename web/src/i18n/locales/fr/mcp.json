@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Ce qu’est MCP",
+    "body": "Le Model Context Protocol est une convention ouverte et simple pour décrire des outils à un modèle de langage et les appeler. Un serveur déclare ce qu’il sait faire — une liste d’outils nommés, chacun avec un schéma JSON pour ses arguments — et un client découvre cette liste et les invoque pour le compte du modèle. Il est volontairement sobre : l’intérêt est qu’une intégration écrite une seule fois fonctionne avec chaque modèle et chaque produit qui le parle."
+  },
+  "bothSides": {
+    "heading": "Nessie se trouve des deux côtés",
+    "intro": "Il vaut la peine d’être précis, car les deux moitiés se confondent facilement, et elles vivent sur des chemins volontairement différents.",
+    "items": [
+      "<strong>Sortant.</strong> Nessie est un <em>client</em> MCP. Vous connectez des serveurs exploités par d’autres, et les outils qu’ils exposent deviennent des outils que vos agents peuvent utiliser. La surface de gestion est <code>/api/mcp/*</code>.",
+      "<strong>Entrant.</strong> Nessie est aussi un <em>serveur</em> MCP. Un agent qui tourne ailleurs — Claude Code ou Codex sur l’ordinateur d’un développeur — peut agir sur vos tableaux et vos documents. Ce point d’entrée est <code>POST /mcp</code>, en dehors de <code>/api</code> à dessein, afin que les deux sens opposés ne soient pas séparés d’un seul segment de chemin."
+    ]
+  },
+  "outbound": {
+    "heading": "Connecter un serveur MCP à Nessie",
+    "objects": {
+      "heading": "Entrées du catalogue et instances",
+      "intro": "Il existe deux objets, et la distinction compte :",
+      "items": [
+        "Une <strong>entrée du catalogue</strong> est la définition d’un serveur — son nom, son transport, sa manière de s’authentifier. Elle est écrite une fois et peut être partagée.",
+        "Une <strong>instance</strong> est cette entrée installée à un périmètre donné, avec les identifiants qui permettent de l’atteindre. Installer la même entrée pour deux équipes différentes produit deux instances."
+      ],
+      "appStore": "La plupart des personnes ne touchent jamais directement à l’un ou l’autre. La porte d’entrée de l’administration est la boutique d’applications, à <code>/admin/apps</code> : elle parcourt le même catalogue, les détails de connexion masqués, et <code>Connecter</code> sur une fiche crée une instance. Les opérateurs qui veulent les objets bruts utilisent <code>/api/mcp/catalog</code> et <code>/api/mcp/instances</code>.",
+      "discovery": "Si un serveur ne figure pas encore dans le catalogue, <code>POST /api/mcp/discover</code> prend une URL et renvoie ce que le serveur dit de lui-même, et <code>POST /api/mcp/library/import</code> importe une entrée depuis la bibliothèque publique de serveurs. Une première connexion peut aussi être créée directement à partir d’une URL avec <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transports",
+      "http": "Nessie se connecte aux serveurs distants en HTTP. Deux transports fonctionnent : HTTP en flux continu (le transport MCP actuel) et l’ancien transport HTTP+SSE. Choisissez <code>http</code>, sauf si le serveur ne propose que <code>sse</code>.",
+      "stdio": "<strong>Le transport <code>stdio</code> est refusé pour les connecteurs que vous créez.</strong> stdio signifie que le serveur MCP est un processus local lancé par l’hôte, et exécuter des programmes arbitraires à l’intérieur du serveur Nessie n’est pas quelque chose qu’un opérateur peut examiner de façon significative. Les serveurs publiés uniquement comme paquet à exécuter localement sont écartés des imports de bibliothèque pour la même raison. Une valeur <code>ws</code> existe dans le champ de protocole et n’est pas implémentée : une connexion qui l’utilise échoue lorsque Nessie tente de l’ouvrir."
+    },
+    "authentication": {
+      "heading": "Comment Nessie s’authentifie auprès du serveur",
+      "methods": "Une entrée du catalogue déclare l’une de cinq méthodes : <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ou <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> consiste à injecter un en-tête, et l’entrée indique lequel et avec quel préfixe — ainsi, <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> et <code>X-Auth-Token: Token …</code> correspondent à la même méthode, configurée différemment. La clé elle-même est collée une seule fois avec <code>POST /api/mcp/instances/:instanceId/secret</code> et n’est plus jamais lisible ensuite ; aucune réponse des routes d’instance ne contient de référence à un identifiant.",
+      "oauth": "<code>oauth2</code> existe sous deux formes. Un serveur aux points de terminaison fixes les y déclare dans son entrée du catalogue. Un serveur qui publie des métadonnées standard n’a rien à configurer : Nessie lit les documents de ressource protégée et de serveur d’autorisation, et se crée lui-même un client par l’enregistrement dynamique de client, ou par le document de métadonnées d’identifiant client qu’il publie à son propre chemin well-known. Dans les deux cas, la poignée de main est <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, suivie de la redirection du fournisseur vers <code>GET /api/mcp/oauth/callback</code>. Le jeton d’état est à usage unique, conservé en base et valable dix minutes, et PKCE est toujours utilisé.",
+      "personal": "Une règle surprend : même un propriétaire d’organisation ne peut pas attacher à quelqu’un d’autre un jeton personnel ou OAuth. Un identifiant partagé n’est possible que pour une entrée à clé d’API validée comme telle ; tout le reste est refusé. Un identifiant qui appartient à une personne reste un identifiant qui appartient à cette personne."
+    },
+    "credentials": {
+      "heading": "Où vivent les identifiants",
+      "body": "Les secrets des connecteurs et les ensembles de jetons OAuth sont stockés dans votre propre base Postgres, dans des enveloppes AES-256-GCM liées à leur finalité, sous l’anneau de clés de chiffrement du déploiement, versionné indépendamment, et ne sont adressés que par des références opaques <code>secret_*</code>. Ils ne se trouvent délibérément <em>pas</em> dans le coffre de secrets externe qui conserve les autres secrets de Nessie. Un déploiement de production dont le magasin chiffré n’est pas configuré refuse de démarrer, plutôt que de réaliser une poignée de main OAuth qu’il laisserait ensuite tomber."
+    },
+    "reach": {
+      "heading": "Jusqu’où une connexion atteint",
+      "scopes": "Une instance est installée à l’un de six périmètres : <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ou <code>user</code>. Ce périmètre est un plafond strict quant aux exécutions qui peuvent l’utiliser, et les octrois ne peuvent que le restreindre davantage, jamais l’élargir — ainsi, un connecteur installé avec votre propre compte ne peut pas discrètement devenir un connecteur à l’échelle de l’organisation.",
+      "who": "Qui peut installer à quel endroit suit la même logique : les propriétaires et administrateurs de l’organisation gèrent les installations à n’importe quel périmètre ; chacun d’autres installe les connecteurs à son propre périmètre <code>user</code>, et peut voir les installations partagées qu’il est habilité à atteindre."
+    },
+    "tools": {
+      "heading": "Donner un outil à un agent",
+      "projection": "Connecter un serveur ne remet ses outils à personne. Lorsqu’une instance est installée, Nessie la sonde et projette chaque outil qu’elle annonce dans le registre des outils, que l’administration affiche à <code>/admin/advanced/tools</code> — outils intégrés, outils MCP, outils de lots et outils d’ordinateur réunis dans une seule liste, chacun avec sa source et son statut.",
+      "status": "Un outil projeté a l’un de trois statuts : <code>active</code>, <code>pending_review</code> ou <code>disabled</code>. Les outils issus d’une installation de périmètre partagé arrivent en <code>pending_review</code> et doivent être approuvés sur cette page avant qu’un agent ne les voie ; les outils issus de votre propre installation de périmètre <code>user</code> sont actifs immédiatement, car la seule personne concernée est vous. La relecture est récurrente, et non une formalité ponctuelle : si une sonde ultérieure constate que la description ou le schéma d’un outil a dérivé, il repasse en <code>pending_review</code> et n’est plus proposé tant que quelqu’un n’a pas examiné la modification.",
+      "whoMayCall": "Les agents qui peuvent ensuite appeler un outil actif sont déterminés de deux façons :",
+      "callItems": [
+        "Une connexion créée depuis la boutique d’applications <strong>exige un octroi explicite</strong>. Un agent n’obtient l’outil que lorsqu’un octroi le nomme, et l’octroi est vérifié par rapport à l’empreinte actuelle de l’outil ; un outil modifié exige donc une nouvelle décision.",
+        "Sinon, l’outil est activé par défaut pour les agents à portée de son périmètre, et les agents individuels sont désactivés dans le panneau de détail de l’outil."
+      ],
+      "grants": "Un octroi nomme exactement un mandant — un rôle ou un agent, jamais les deux — et un refus l’emporte sur une autorisation. Pour une connexion de périmètre <code>user</code>, la question ne se pose pas : tout agent avec lequel cette personne parle peut l’utiliser, et une désactivation explicite est la seule chose qui le retient.",
+      "wrongPlace": "Un point facile à chercher au mauvais endroit : <code>/settings/accounts</code> dans l’administration concerne les <em>comptes connectés</em> — Slack, les boîtes de messagerie, les abonnements aux modèles et les liens OAuth vers Linear, Jira, GitHub et Trello qui alimentent les tableaux externes. Les connecteurs MCP se trouvent à <code>/admin/apps</code>, et les outils qu’ils produisent à <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Barrières d’approbation sur les appels d’outils",
+      "body": "Certains appels d’outils s’arrêtent et attendent une personne. Lorsque c’est le cas, l’exécution n’échoue pas : l’invocation est figée — le nom de l’outil, une empreinte de ses arguments et assez d’état pour reprendre — et une demande d’approbation apparaît dans <code>/api/approvals</code>, pour qu’une personne y réponde. La reprise est idempotente, de sorte qu’une approbation dupliquée ne peut pas exécuter l’appel deux fois. La personne qui décide voit un résumé borné de ce qui est demandé ; les arguments exacts et l’exécution d’origine restent côté serveur.",
+      "intro": "Il existe deux barrières distinctes, et elles se configurent différemment.",
+      "items": [
+        "<strong>Les barrières structurelles</strong> sont une propriété de certains outils intégrés et ne sont pas configurables. L’envoi de courrier depuis la boîte d’un agent ou depuis une boîte connectée, l’envoi d’un brouillon Gmail, la déconnexion d’un compte de messagerie, la création, la modification ou l’annulation d’un événement de calendrier, et une action de navigateur qui écrirait sur un site où le navigateur n’est pas connecté, sont tous soumis à cette barrière. Elles disposent d’une fenêtre de 24 heures pour recevoir une réponse, au lieu des 30 minutes habituelles.",
+        "<strong>Les barrières de politique</strong> proviennent des règles de politique portant sur le couple <code>tool</code>/<code>invoke</code>. Une règle qui autorise une invocation peut porter <code>requiresApproval</code> ; sans approbation vérifiée, l’évaluation renvoie <code>APPROVAL_REQUIRED</code> au lieu d’exécuter. Les règles sont évaluées en refus d’abord et ordonnées par périmètre."
+      ],
+      "gap": "Quel écran d’administration rédige une règle de politique <code>requiresApproval</code> pour un outil — le modèle de données et l’application sont tous deux en place, mais nous n’avons pas pu confirmer l’écran qui écrit une telle règle."
+    }
+  },
+  "inbound": {
+    "heading": "Connecter un agent extérieur à Nessie",
+    "intro": "Dans l’autre sens. Nessie exécute son propre serveur MCP à <code>POST /mcp</code>, en HTTP en flux continu, et il est sans état : chaque appel porte son propre identifiant et résout son propre acteur, de sorte qu’aucune session ne lie un client à une réplique. ChatGPT, Claude, Claude Code, Codex ou un agent sur l’ordinateur portable de quelqu’un peuvent travailler sur vos tableaux, vos documents et vos clients depuis l’outil que cette personne utilise déjà. La marche à suivre pour chaque application se trouve sous <connect>Connecter ChatGPT, Claude et les autres applications d’IA</connect>.",
+    "credential": {
+      "heading": "Ce qu’est réellement un identifiant appairé",
+      "intro": "C’est la partie à bien comprendre, car le modèle mental évident — une clé d’API à laquelle on attache des autorisations — est le mauvais.",
+      "notIdentity": "<strong>Un identifiant appairé n’est jamais une identité.</strong> Il désigne une personne, et chaque appel d’outil s’exécute au nom de cette personne, sur les mêmes fonctions de service que celles qu’appellent les routes HTTP. Un agent ne peut donc atteindre rien que la personne qui le lui a prêté ne puisse atteindre en cliquant. Les périmètres ne font que restreindre cette portée ; aucun périmètre ne l’élargit.",
+      "liveness": "La validité est relue à chaque appel, jamais reprise du jeton : révocation, expiration, version de jeton de l’utilisateur, son appartenance à l’organisation et son rôle actuel. Une rétrogradation, une désactivation ou une demande de « déconnecte-moi partout » prend effet au prochain appel de l’agent, et non à l’expiration de l’identifiant.",
+      "token": "Le jeton est opaque, préfixé <code>nag1_</code>, stocké uniquement sous forme d’empreinte SHA-256, et valable 90 jours. Il est refusé par un <code>403</code> spécifique sur toute route autre que le point d’entrée MCP — le présenter ailleurs n’est pas un succès partiel à réessayer, et c’est ce qui empêche que « j’ai prêté mes tableaux à un agent » signifie « je lui ai prêté mon compte »."
+    },
+    "connect": {
+      "heading": "Deux façons de se connecter",
+      "browser": "Une application capable d’ouvrir un navigateur — ChatGPT, Claude, Claude Code, Codex — utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client à <code>POST /mcp/oauth/register</code>, jetons de renouvellement et indicateurs de ressource. L’application envoie la personne vers <code>/settings/security</code>, elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, et le navigateur revient vers l’application avec un code. Son jeton d’accès dure une heure et est renouvelé ; la connexion dure 90 jours.",
+      "device": "Un agent en ligne de commande ne contrôle aucun navigateur et ne peut héberger aucune URL de rappel ; il s’appaire donc avec le flux d’autorisation par appareil (RFC 8628).",
+      "steps": [
+        "L’agent appelle <code>POST /mcp/auth/device</code> avec un <code>clientName</code> et les <code>scopes</code> souhaités. Il reçoit un <code>device_code</code>, un <code>user_code</code> court, un <code>verification_uri</code> et un <code>verification_uri_complete</code> avec le code déjà dans la requête, ainsi que l’<code>interval</code> d’interrogation et un <code>expires_in</code>. Il affiche l’URI.",
+        "Une personne ouvre cette URI en étant connectée, à <code>/settings/security</code>. Elle voit quel agent demande l’accès, au nom de quel compte il agirait, jusqu’à quand, et exactement ce qu’il pourrait faire — et elle choisit <strong>Autoriser</strong> ou <strong>Ne pas autoriser</strong>.",
+        "L’agent interroge <code>POST /mcp/auth/token</code> avec le <code>deviceCode</code>, en tenant compte de <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> et <code>access_denied</code>. En cas de succès, il reçoit <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Dans tous les cas, une étape humaine intervient, car l’identifiant hérite des droits d’une personne, et une personne doit donc choisir de les prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation à <code>/admin/security?tab=programs</code>, et cette réponse est vérifiée lorsque quelqu’un autorise une connexion, et non lorsqu’un agent en démarre une."
+    },
+    "discovery": {
+      "heading": "Découverte",
+      "chain": "Un <code>POST /mcp</code> non authentifié répond <code>401</code> avec un en-tête <code>WWW-Authenticate</code> qui pointe vers <code>/.well-known/oauth-protected-resource</code> (RFC 9728), lequel désigne cette origine comme serveur d’autorisation ; ses métadonnées à <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nomment les points de terminaison d’enregistrement, d’autorisation, de jeton et de révocation. Cette chaîne est tout ce dont un client a besoin une fois qu’il connaît l’adresse. Pour trouver l’adresse à partir d’un domaine, un agent lit <code>/.well-known/ai-catalog.json</code>, qui désigne la carte du serveur à <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Les points de terminaison du flux par appareil figurent dans le document de ressource protégée, sous <code>x-nessie-device-authorization</code>.",
+      "alias": "Un déploiement peut aussi répondre à une seconde adresse, plus courte : <code>https://nessie.works/mcp</code> de Nessie Cloud est relayée vers l’API, et un client arrivé par cette voie reçoit cette adresse en retour comme ressource, tandis que la connexion reste sur l’API. Une redirection ne suffirait pas, car un client refuse des métadonnées qui nomment une autre adresse que celle qui lui a été donnée. L’exploitant liste ces origines dans <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Périmètres et outils",
+      "intro": "Les périmètres sont volontairement grossiers — un périmètre que personne ne sait expliquer est un périmètre que personne ne règle correctement. Une connexion qui atteint plusieurs équipes les liste avec <code>nessie_team_list</code>, et chaque autre outil nomme alors son <code>teamId</code>.",
+      "scopeHeader": "Périmètre",
+      "reachesHeader": "Atteint",
+      "rows": {
+        "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
+        "boardsWrite": "Création, modification et déplacement de tickets, et tout ce qu’ils contiennent",
+        "documentsRead": "Espaces de connaissances, documents et tableurs",
+        "documentsWrite": "Rédaction et modification de ceux-ci, et demande de publication d’un document",
+        "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
+        "clientsWrite": "Notes, prise en charge, attribution et clôture des conversations, listes de contacts et préparation des newsletters",
+        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sauf si la personne le coche",
+        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche"
+      },
+      "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
+      "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
+    },
+    "publishing": {
+      "heading": "Publier un document est une approbation, jamais un périmètre",
+      "rule": "Les agents rédigent ; une personne publie. Cette règle est imposée aux agents de Nessie eux-mêmes par le refus pur et simple d’un acteur agent — mais un identifiant appairé se résout en tant que <em>personne</em>, de sorte que ce refus ne peut pas le détecter. La barrière doit se trouver ailleurs.",
+      "approval": "Ainsi, <code>nessie_doc_publish</code> ne publie pas. Il ouvre une approbation <code>knowledge.page.publish</code> — la même qu’ouvre un agent de Nessie — et renvoie <code>{ status: \"awaiting_approval\", approvalId }</code>. Une interrogation renvoie la même demande au lieu d’en ouvrir une seconde. La décision se prend comme toutes les autres décisions de publication dans Nessie : par une personne, à propos de ce document, au moment où il existe.",
+      "noScope": "<strong>Il n’existe délibérément aucun périmètre de publication.</strong> Il en existait un — une case cochée au moment de l’appairage, indiquant que cet agent pouvait publier — et il a été retiré. Il décidait une fois, pour quatre-vingt-dix jours, une question que le produit pose ailleurs document par document, et il la décidait avant que le document n’existe, de sorte que la personne qui cochait ne pouvait pas savoir ce qu’elle acceptait de publier. <code>nessie_doc_publish</code> exige <code>documents_write</code>, car demander n’est pas gratuit — il lit la page et soumet une décision à quelqu’un —, mais ce périmètre n’accorde rien quant à la publication.",
+      "identities": "Deux identités sont enregistrées avec la demande, et la distinction est déterminante. Le <strong>demandeur est l’identifiant</strong>, jamais la personne au nom de laquelle il agit. Le <strong>valideur requis est cette personne</strong>, et seule elle peut répondre. Si la demande désignait la personne comme demandeur, la règle qui empêche quiconque d’approuver sa propre demande disqualifierait l’unique personne habilitée à décider."
+    },
+    "revoking": {
+      "heading": "Voir et révoquer ce qui est appairé",
+      "list": "Les agents appairés d’une personne sont listés à <code>/settings/security</code>, avec un libellé et une commande de révocation pour chacun. Un propriétaire ou un administrateur de l’organisation voit chaque identifiant de l’organisation à <code>/admin/security?tab=programs</code> — le nom de chacun, ce qu’il peut faire, s’il est actif et le compte qu’il emprunte — et peut révoquer n’importe lequel. La liste personnelle reste limitée à soi-même : une liste d’identifiants actifs est une liste de points d’appui, et non une lecture générale.",
+      "audit": "Les écritures effectuées via un identifiant sont attribuées à la personne qui le prête et portent l’identifiant de l’identifiant dans les métadonnées d’audit, de sorte que le journal puisse distinguer la modification propre d’une personne de celle que son agent a faite pour elle."
+    },
+    "gaps": {
+      "heading": "Ce qui n’est pas encore disponible",
+      "intro": "Soyons explicites, car l’écart entre les capacités d’un protocole et celles d’un serveur donné est l’endroit où la documentation pèche habituellement :",
+      "items": [
+        "Le chat, les canaux, les exécutions et la gestion des agents ne sont pas exposés via MCP.",
+        "Un programme prépare une newsletter et une personne l’envoie : rien n’envoie, ne planifie ni ne supprime une campagne, et l’e-mail lui-même est rédigé dans l’éditeur.",
+        "La liaison et la fusion de contacts, les modifications du schéma CRM, les imports et la configuration des canaux restent du ressort d’une personne dans le navigateur.",
+        "L’interrupteur de connexion est un réglage au niveau de l’organisation. Les exceptions au niveau de l’équipe et les exceptions personnelles ne peuvent pas être définies aujourd’hui par une équipe ni par une personne."
+      ]
+    }
+  }
+}

@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Prevádzkujte ho tam, kde majú byť vaše dáta.",
-        "text": "Nessie si môžete hostovať na infraštruktúre podľa vlastného výberu – pre interné použitie vašej organizácie zadarmo."
+        "text": "Podnikoví zákazníci môžu hostovať platformu Nessie na infraštruktúre svojej organizácie. Na pripojenie vlastného počítača si nainštalujte Nessie Computer."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Požiadať o pozvánku"
     },
     "selfHost": {
-      "title": "Radšej si to hostujete sami?",
-      "text": "Prevádzkujte Nessie pre interné použitie vašej organizácie na infraštruktúre podľa vlastného výberu.",
-      "cta": "Príručka k hostingu"
+      "title": "Podnikové hostovanie",
+      "text": "Podnikoví zákazníci môžu nasadiť platformu Nessie na vlastnej infraštruktúre. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
+      "cta": "Návod na podnikové hostovanie"
     },
     "byo": {
       "title": "Použite vlastné AI účty",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-mail", "label": "skutočná adresa pre každého agenta, nie integrácia bota" },
       { "value": "24/7", "label": "agenti pracujú, kým si vaši ľudia oddychujú" },
-      { "value": "Vaša voľba", "label": "infraštruktúry pre interné použitie vašej organizácie" }
+      { "value": "Vaša voľba", "label": "infraštruktúry pre podnikové hostovanie" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, to isté API ako v aplikáciách" },
       "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code alebo Codex, aby pracovali ako vy" },
       "executors": { "label": "počítače", "value": "Nessie Computer", "detail": "Počítače s macOS, Linuxom a Windowsom" },
-      "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Vaša infraštruktúra, vaše dáta" }
+      "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Podnikové hostovanie na vašej infraštruktúre" }
     }
   },
   "finalCta": {

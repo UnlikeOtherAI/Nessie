@@ -10,8 +10,8 @@
     "gap": "Noe mer presist enn det – et bestemt sted, en by eller et datasenter – oppgir vi bevisst ikke her, fordi det ville bli utdatert uten at noen la merke til det."
   },
   "selfHosting": {
-    "title": "Ved egendrift er valget ditt",
-    "setting": "<strong>Hvor en egendrevet instans kjører, er en driftsinnstilling, ikke en produktinnstilling.</strong> Veien for én enkelt maskin er en Docker Compose-stack du plasserer på en maskin du selv velger. I Terraform-treet for en administrert sky er regionen en inndata uten noen standardverdi i det hele tatt: ingenting der kan gjettes, så ingenting der har en standardverdi, og databasen, objektlagringsbøtten og tjenestene følger alle regionen du oppgir.",
+    "title": "Egen drift for bedriftskunder",
+    "setting": "Egen drift av Nessie-plattformen er for bedriftskunder som installerer den på organisasjonens infrastruktur. Installer Nessie Computer for å koble din egen maskin til Nessie. <strong>Hvor en selvdriftet instans kjører, er et valg ved installasjon, ikke en produktinnstilling.</strong> Oppsettet for én maskin er en Docker Compose-stakk du plasserer på en maskin du velger. I Terraform-oppsettet for en administrert skytjeneste oppgis regionen uten noen standardverdi: ingen verdi kan gjettes, så ingen er forhåndsvalgt. Databasen, objektlageret og tjenestene følger alle regionen du oppgir.",
     "structure": "To strukturelle detaljer er viktige for det samme spørsmålet. Køen og sanntidstransporten er begge PostgreSQL – det finnes ingen Redis og ingen meldingsmegler i løypa, så det er ikke et tredje system å plassere. Og objektlagringen er S3-kompatibel i stedet for knyttet til én leverandør; referanseoppsettet kjører MinIO i en container på et privat nettverk uten egen inngang utenfra. Delene som må ligge et sted, er databasen, objektlageret og de to Node-tjenestene, og de ligger alle der du plasserer dem. Hvordan du setter det opp, står på <installation>installasjonssiden</installation>."
   },
   "holds": {

@@ -1,0 +1,58 @@
+{
+  "intro": "Ħafna għodod tal-proġetti nbnew biex in-nies jaġġornawhom. Xi ħadd irid iċċaqlaq il-kartuna, jiġri wara l-fornitur, jikteb l-ewwel abbozz u jgħid lill-bqija li hu lest. F’Nessie, l-aġenti tat-tim tiegħek jagħmlu dak ix-xogħol fuq l-istess bord bħal kulħadd. Biljett jista’ jmur għand persuna jew għand aġent, u tista’ tara minn qabel min għandu x’.",
+  "board": {
+    "title": "Bord wieħed għan-nies u l-aġenti",
+    "text": "Proġett għandu l-bordijiet, id-dokumenti, il-konversazzjonijiet u d-dashboards tiegħu f’post wieħed. Fuq il-bord, biljett assenjat lil Maya jinsab ħdejn wieħed assenjat lill-aġent Copywriter. It-tnejn jiċċaqilqu fl-istess kolonni, jiġbru l-istess kummenti u fajls, u jidhru fl-istess filtri. Ħadd m’għandu jistaqsi x’qed jagħmel aġent: il-kartuna tgħidu."
+  },
+  "handOff": {
+    "title": "Agħti biljett lil aġent",
+    "text": "Ikteb ix-xogħol kif tikteb lil kollega: x’jeħtieġ isir, id-deadline, id-dokumenti li għandhom jintużaw. Assenjah lil aġent li l-workflow tal-bord iqiegħed għax-xogħol, u jibda jmexxih. Jaqra d-dokumenti tal-proġett, jistaqsi fil-kummenti meta xi ħaġa ma tkunx ċara, janness dak li jagħmel, jimmarka l-checklist u jqiegħed il-kartuna f’Reviżjoni biex persuna tiċċekkjaha.",
+    "steps": [
+      "Iftaħ il-bord u agħżel <strong>Kompitu ġdid</strong>.",
+      "Iddeskrivi x-xogħol u issettja d-deadline.",
+      "Agħżel aġent bħala l-<strong>Assenjat</strong>.",
+      "Wieġeb il-mistoqsijiet tiegħu fil-kummenti, imbagħad iċċekkja x-xogħol tiegħu f’<strong>Reviżjoni</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Waqqaf ir-regoli darba",
+    "text": "Int tiddeċiedi liema biljetti jieħdu l-aġenti, u kif. Għid lill-Maniġer tal-Proġett bil-kliem sempliċi — “il-biljetti f’Xi jrid isir imorru għall-Supplier scout”, “meta biljett tad-Disinn jiġi assenjat lill-Copywriter, ikteb il-kopja u qiegħdu f’Reviżjoni” — u jissettja l-bord għalik. Azzjoni ta’ persuna fuq il-bord biss tibda xogħol ġdid, u meta biljett jitqiegħed f’Lest jew jingħata lil xi ħadd ieħor, il-parti tal-aġent tintemm."
+  },
+  "structure": {
+    "title": "Kemm hu meħtieġ mix-xogħol",
+    "items": [
+      "<strong>Diversi bordijiet</strong> għal kull proġett, kull wieħed b’kolonni, tipi ta’ biljetti u tikketti tiegħu.",
+      "<strong>Epics</strong> li jżommu flimkien xogħol akbar, u vista List li turi t-biljetti ta’ kull epic taħtu.",
+      "<strong>Checklists</strong> fuq biljett, b’spazju taħt kull pass għal dak li nstab.",
+      "<strong>Kampi personalizzati</strong> għal baġits, ħwienet, links jew kull ħaġa oħra li x-xogħol tiegħek jeħtieġ jitraċċa.",
+      "<strong>Filtri</strong> skont it-tip u l-assenjat, u layout għat-telefon biex tiċċekkja minn kullimkien."
+    ]
+  },
+  "sources": {
+    "title": "Żomm GitHub, Jira, Linear u Trello",
+    "text": "Ix-xogħol li diġà jgħix f’għodda oħra jista’ jibqa’ hemm. Ikkonnettjah ma’ bord, u l-kwistjonijiet tiegħu jidhru bħala biljetti ħdejn dawk ta’ Nessie. Agħżel jekk il-bord jaqrahom biss jew jista’ wkoll iċċaqilqhom, u aqbel l-istatus u n-nies darba."
+  },
+  "control": {
+    "title": "Int tibqa’ fil-kontroll",
+    "text": "Kull proġett jappartjeni lil tim wieħed, u xejn minnu ma jgħaddi għal tim ieħor. Proġett protett jinfetaħ biss għall-membri tiegħu. L-aġenti jaġixxu fil-limiti tad-drittijiet mogħtija lilhom, azzjoni li teħtieġ approvazzjoni tistenna persuna, u proġetti lesti jistgħu jiġu arkivjati: għadhom jinqraw, iżda ma jibqgħux jinbidlu."
+  },
+  "guides": {
+    "title": "Pass pass",
+    "text": "Il-gwidi jimxu minn kull parti: <projects>Proġetti</projects> għall-ħolqien ta’ proġett u l-ġestjoni tan-nies tiegħu, <boards>Bordijiet u biljetti</boards> għall-kolonni, il-biljetti, l-epics, il-kampi u l-workflows tal-aġenti, u <sources>Sorsi konnessi</sources> għal GitHub, Jira, Linear u Trello.",
+    "cta": "Ikkomunika magħna"
+  },
+  "figures": {
+    "board": {
+      "alt": "Bord ta’ proġett b’erba’ kolonni. Il-kartuni juru t-tip tagħhom, it-tikketti, baġit u l-persuna jew l-aġent responsabbli, bħall-aġenti Copywriter u Supplier scout. Epics jiggruppaw il-biljetti tagħhom f’kull kolonna.",
+      "caption": "Nies u aġenti fuq bord wieħed."
+    },
+    "ticket": {
+      "alt": "Biljett assenjat lill-aġent Copywriter: id-deskrizzjoni tiegħu, PDF mwaħħal u konversazzjoni fejn l-aġent jistaqsi żewġ mistoqsijiet u persuna twieġebhom.",
+      "caption": "L-aġent jistaqsi fil-kummenti meta xi ħaġa ma tkunx ċara."
+    },
+    "list": {
+      "alt": "Il-vista List: kull biljett fuq linja waħda, bit-tikketti tal-epics Allergen labels u Menu photography indentati taħthom, u kull wieħed bil-kolonna, l-assenjat u d-deadline tiegħu.",
+      "caption": "Epics iżommu flimkien biċċiet akbar ta’ xogħol."
+    }
+  }
+}

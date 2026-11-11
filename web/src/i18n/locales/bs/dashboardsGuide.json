@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Čemu služe kontrolne table",
+    "text": [
+      "Kontrolna tabla prikazuje žive brojeve iz usluga koje projekat povezuje i iz vlastitih tiketa projekta: greške po danu, otvoreni problemi, koliko je posla završeno svake sedmice. Povezani podaci mogu se osvježavati po rasporedu, svaki vidžet kaže koliko su mu brojevi stari, a svi u projektu čitaju istu kontrolnu tablu, pa niko ne pravi izvještaj iznova da bi odgovorio na isto pitanje dvaput."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "U <strong>Projektima</strong> proširite projekat i izaberite <strong>Kontrolne table</strong>. Stranica navodi kontrolne table projekta, s <strong>Pretraži kontrolne table</strong> iznad spiska.",
+      "Pregled <strong>Pregled</strong> projekta ima pločicu <strong>Kontrolne table</strong> koja otvara isti spisak, i jednu živu pločicu za svaku kontrolnu tablu s njenim imenom ispod. Izaberite pločicu da otvorite tu kontrolnu tablu.",
+      "U razgovoru, kontrolna tabla koju agent prikaže pojavljuje se kao mali živi pregled u poruci. Izaberite pregled da otvorite kontrolnu tablu pored razgovora; pogledajte <share>Podijelite jednu u razgovoru</share>.",
+      "Na otvorenoj kontrolnoj tabli, <strong>Dizajner kontrolnih tabli</strong> otvara razgovor u kojem se kontrolna tabla pravi i mijenja."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Potreban vam je projekat; pogledajte <projects>Projekte</projects>. Članovi projekta, kao i vlasnici i administratori organizacije, mogu u njemu kreirati kontrolnu tablu.",
+      "Za brojeve iz druge usluge, pripremite web adresu API-ja te usluge i, ako usluga traži, token. Kontrolna tabla vlastitih tiketa projekta ne treba ništa od toga."
+    ]
+  },
+  "build": {
+    "title": "Napravite jednu uz Dizajner kontrolnih tabli",
+    "text": [
+      "Dizajner kontrolnih tabli je agent koji pravi kontrolne table. Opišete šta želite da pratite; on pronalazi podatke i rasporeduje vidžete."
+    ],
+    "steps": [
+      "Otvorite <strong>Kontrolne table</strong> projekta i izaberite <strong>Pitaj Dizajner kontrolnih tabli</strong>. U projektu bez kontrolnih tabli, isto radi <strong>Započni razgovor o kontrolnoj tabli</strong>. Nova kontrolna tabla se otvara s razgovorom Dizajnera kontrolnih tabli pored nje.",
+      "Recite jednostavnim riječima šta želite da vidite i odakle dolaze brojevi. Na primjer: „Prikaži greške po danu i najčešće otvorene probleme iz našeg praćenja grešaka na https://errors.example.com/api“, ili „Koliko tiketa smo završili svake sedmice ovog kvartala?“",
+      "Dizajner kontrolnih tabli čita podatke, provjerava šta vraćaju, pravi kontrolnu tablu i daje joj ime. Kad mu nešto treba od vas, pita.",
+      "Kad je kontrolna tabla spremna, Dizajner kontrolnih tabli je prikazuje u razgovoru kao živi pregled i kaže šta je napravio. Kontrolna tabla pored razgovora popunjava se kako se svaki vidžet dodaje.",
+      "Da nešto promijenite, recite to u istom razgovoru: „neka trend bude viši“, „stavi tabele jednu pored druge“, „dodaj karticu za otvorene probleme“. Kontrolna tabla se mijenja na mjestu."
+    ],
+    "after": [
+      "Možete priložiti i CSV, JSON ili Excel datoteku i zatražiti kontrolnu tablu iz nje. Uvezena datoteka se ne osvježava: kontrolna tabla prikazuje datoteku onakvu kakva je bila kad ste je priložili.",
+      "Razgovor pripada kontrolnoj tabli. Njegovo zaglavlje kaže <strong>Podijeljeno sa svakim ko može pristupiti ovoj kontrolnoj tabli</strong>: svi mogu čitati i pisati u njemu. Ponovo ga otvorite u bilo kom trenutku s <strong>Dizajner kontrolnih tabli</strong> pri vrhu kontrolne table.",
+      "Dok je <strong>Prati izmjene</strong> uključeno, kontrolna tabla ocrtava vidžete koji su se upravo promijenili i pomjera se do prvog. Isključite ga pri vrhu kontrolne table ako radije ostajete gdje jeste."
+    ]
+  },
+  "widgets": {
+    "title": "Šta kontrolna tabla može prikazati",
+    "text": [
+      "Kontrolna tabla se sastoji od vidžeta, a svaka vrsta odgovara na jedno pitanje. Tražite ih ovim riječima ili svojim."
+    ],
+    "items": [
+      "<strong>Kartica s brojem</strong>: koliki je broj sada. Kartica može pokazati i koliko se promijenio u odnosu na raniji period, malu liniju trenda ispod broja, ikonu i red detalja. Promjena je zelena kad je dobra vijest, a crvena kad nije, pa pad grešaka pokazuje zeleno.",
+      "<strong>Trend</strong>: kako se broj mijenjao kroz vrijeme, nacrtan kao linija, kao popunjena površina ili kao jedna kolona za svaki period, na primjer dan.",
+      "<strong>Raščlanjivanje</strong>: kako se broj dijeli po kategorijama, kao rangirane trake s ispisanom oznakom i vrijednošću svake.",
+      "<strong>Sastav</strong>: udio koji svaka kategorija čini, kao prsten.",
+      "<strong>Cilj</strong>: koliko je trenutna vrijednost blizu cilja.",
+      "<strong>Korelacija</strong>: kako su dvije mjere povezane, kao dijagram tačaka.",
+      "<strong>Tabela</strong>: sami zapisi. Ćelija može biti link koji otvara zapis u novoj kartici, obojeni čip statusa, ili broj s trakom pored koje pokazuje njegovu veličinu u odnosu na najveću u koloni. Tabela koja ima više redova nego što prikazuje kaže koliko ih još ima.",
+      "<strong>Status</strong>: da li je nešto <strong>U redu</strong>, <strong>Upozorenje</strong> ili <strong>Ne radi</strong>, i od kad."
+    ],
+    "after": [
+      "Dizajner kontrolnih tabli može dodati i kratku napomenu pri vrhu kontrolne table, te mali čip statusa pored naslova vidžeta."
+    ]
+  },
+  "arrange": {
+    "title": "Sami ga rasporedite",
+    "steps": [
+      "Otvorite kontrolnu tablu i izaberite <strong>Uredi</strong>. Pozadina se pretvara u tačkastu mrežu.",
+      "Prevucite vidžet za gornju ivicu da ga pomjerite. Vidžeti se uklapaju u mrežu, a ostali se pomjeraju da naprave mjesto.",
+      "Prevucite desnu ivicu, donju ivicu ili donji desni ugao vidžeta da mu promijenite veličinu. Svaka vrsta vidžeta ima najmanju i najveću veličinu.",
+      "Izaberite <strong>Gotovo</strong>."
+    ],
+    "after": [
+      "Raspored se čuva na kraju svakog prevlačenja ili promjene veličine: red ispod naslova kaže <strong>Čuvam…</strong>, pa <strong>Sačuvano</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema šta čuvati ili odbaciti. Ako je neko drugi promijenio kontrolnu tablu dok ste je raspoređivali, red kaže <strong>Upravo ažurirao neko drugi</strong> i kontrolna tabla se ponovo učitava s njegovom izmjenom.",
+      "Kontrolna tabla čuva zaseban raspored za široke, srednje i ekrane širine telefona. Rasporedite onaj koji gledate.",
+      "<strong>Historija</strong> otvara <strong>Verzije</strong>, spisak izmjena kontrolne table: kad je svaka napravljena, šta je promijenjeno i da li ju je napravio agent. Jedno sjedenje preraspoređivanja broji se kao jedna verzija. Spisak je zapis; nema kontrole za vraćanje na raniju verziju.",
+      "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Sami dodajte vidžet",
+    "text": [
+      "Vidžete možete dodavati ručno na svakoj kontrolnoj tabli koju smijete mijenjati. Da počnete od nule, izaberite <strong>Prazna kontrolna tabla</strong> u <strong>Kontrolnim tablama</strong> projekta; nova kontrolna tabla se otvara i kaže <strong>Još nema vidžeta</strong>."
+    ],
+    "steps": [
+      "Izaberite <strong>Uredi</strong>, zatim <strong>Dodaj vidžet</strong>. Na kontrolnoj tabli bez vidžeta, <strong>Dodaj vidžet sam</strong> radi oboje.",
+      "Panel <strong>Dodaj vidžet</strong> navodi osam vrsta, svaku s pitanjem na koje odgovara: <strong>Kartica s brojem</strong>, na primjer, s „Koliki je broj sada?“. Izaberite jednu. <strong>← izaberi drugu vrstu</strong> vraća vas na spisak.",
+      "Dajte vidžetu <strong>Naslov</strong> i izaberite njegov <strong>Izvor podataka</strong> iz izvora koji su već povezani.",
+      "Izaberite kolone koje vidžet čita. Panel traži samo ono što vrsta treba i nudi samo kolone odgovarajuće vrste: <strong>Vrijednost</strong>; za trend, njegovu <strong>Vremensku osu</strong>; za raščlanjivanje ili sastav, njegovu <strong>Kategoriju</strong>; za cilj, <strong>Trenutnu vrijednost</strong> i <strong>Ciljnu vrijednost</strong>; za korelaciju, <strong>X vrijednost</strong> i <strong>Y vrijednost</strong>; za status, <strong>Kolonu stanja</strong>. Tabela uzima prvih šest kolona izvora.",
+      "Za karticu s brojem izaberite <strong>Ikonu kartice</strong> ako želite. Postavite <strong>Ton</strong> na <strong>Neutralno</strong>, <strong>Naglašeno</strong>, <strong>Informacija</strong>, <strong>Uspjeh</strong>, <strong>Upozorenje</strong> ili <strong>Opasnost</strong> kad boja treba nešto da kaže o broju.",
+      "Izaberite <strong>Dodaj vidžet</strong>. Vidžet se pojavljuje na dnu kontrolne table; prevucite ga tamo gdje pripada."
+    ],
+    "after": [
+      "Panel dodaje vidžet u njegovom najprostijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, promijenite ili uklonite vidžet, ili dodate poređenje s ranijim periodom, liniju trenda na kartici, kolone umjesto linije ili čipove statusa u tabeli, zamolite Dizajner kontrolnih tabli."
+    ]
+  },
+  "upToDate": {
+    "title": "Držite je ažurnom",
+    "text": [
+      "Povezana usluga može se ponovo čitati po rasporedu. Recite Dizajneru kontrolnih tabli koliko često: „osvježavaj brojeve grešaka svakih 15 minuta“. Izvor bez rasporeda zadržava brojeve iz svog posljednjeg čitanja. Svaki vidžet pokazuje kad su njegovi brojevi preuzeti, i kaže <strong>Zastarjelo</strong> kad postanu previše stari.",
+      "Za posao koji je više od ponovnog čitanja usluge, kao što je brojanje završenih tiketa svake sedmice u ponedjeljak i osvježavanje kontrolne table, zamolite Dizajner kontrolnih tabli u razgovoru kontrolne table za zakazano osvježavanje, i recite šta treba da uradi i kada.",
+      "Zakazana osvježavanja navedena su u odjeljku <strong>Okidači</strong> razgovora, pod <strong>Rasporedi</strong>, svako sa svojim uputstvima. Spisak je samo za čitanje. Da promijenite ili otkažete osvježavanje koje ste zatražili, pitajte u razgovoru.",
+      "Zakazano osvježavanje radi s pristupom osobe koja ga je zatražila, provjeravanim ponovo prije svakog pokretanja."
+    ]
+  },
+  "token": {
+    "title": "Povežite uslugu koja traži token",
+    "steps": [
+      "Recite Dizajneru kontrolnih tabli koju uslugu želite i da joj treba token. Ne lijepite token u razgovor.",
+      "Dizajner kontrolnih tabli postavlja vezu, zatim objavlja karticu sa zaključanim poljem za token.",
+      "Nalijepite token u polje i pošaljite karticu. Polje prikazuje tačkice dok kucate."
+    ],
+    "after": [
+      "Token ide direktno u vezu. Nikad se ponovo ne prikazuje: ne vama, ne Dizajneru kontrolnih tabli, i nikome ko čita razgovor, koji bilježi samo da je token dat. Da zamijenite token, zatražite od Dizajnera kontrolnih tabli novu karticu."
+    ]
+  },
+  "share": {
+    "title": "Podijelite jednu u razgovoru",
+    "text": [
+      "Dizajner kontrolnih tabli može prikazati kontrolnu tablu u razgovoru u projektu same kontrolne table. Svako ko čita vidi mali živi pregled u poruci, s istim vidžetima i istim brojevima kao puna kontrolna tabla.",
+      "Izaberite pregled da otvorite kontrolnu tablu punom veličinom pored razgovora, koji ostaje upotrebljiv pored nje. Ispod kontrolne table, <strong>Napomene o izvoru</strong> navodi odakle su podaci. <strong>Zatvori radni prostor kontrolne table</strong> je zatvara; na telefonu se vratite nazad da se vratite u razgovor.",
+      "Prikazivanje kontrolne table nikome ne daje pristup koji nije imao. Pregled učitava kontrolnu tablu za svakog čitaoca posebno, pa osoba koja ne može otvoriti kontrolnu tablu umjesto nje vidi <strong>Kontrolna tabla nije dostupna — možda više nemate pristup njoj.</strong>, i nijedan njen broj."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "items": [
+      "<strong>Živo</strong>, s vremenom: brojevi su aktuelni. Vrijeme je kad su posljednji put preuzeti, na primjer „upravo sada“ ili „prije 5 min“. Uska kartica prikazuje samo obojenu tačku; pređite preko nje da pročitate riječi.",
+      "<strong>Zastarjelo</strong>, s vremenom: brojevi su stariji nego što bi trebalo, jer se izvor predugo nije osvježio. I dalje su posljednji preuzeti, a vidžet je zatamnjen.",
+      "<strong>Snimak</strong>, s vremenom: kopija brojeva kakvi su bili u tom trenutku. Snimak se ne ažurira.",
+      "<strong>Nema vraćenih podataka</strong>: posljednje osvježavanje je uspjelo i usluga nije vratila nijedan red.",
+      "<strong>Osvježavanje nije uspjelo</strong>, s vremenom: posljednje osvježavanje nije uspjelo, i vidžet prikazuje brojeve iz navedenog vremena. <strong>Pokušaj ponovo</strong> pokušava opet.",
+      "<strong>Podaci nisu dostupni</strong>: osvježavanje nije uspjelo i nema ranijih brojeva za prikaz.",
+      "<strong>Čeka prvo osvježavanje</strong>: izvor još ništa nije preuzeo.",
+      "<strong>Ne možete vidjeti ove podatke</strong>: možete otvoriti kontrolnu tablu, ali nemate pristup podacima iza ovog vidžeta. Pitajte vlasnika kontrolne table.",
+      "<strong>Ne mogu prikazati ovaj vidžet</strong>: Nessie ne može nacrtati vidžet iz njegovih podataka kakvi jesu, na primjer zato što usluga sada vraća druge kolone.",
+      "<strong>U redu</strong>, <strong>Upozorenje</strong>, <strong>Ne radi</strong>, <strong>Nepoznato</strong>: šta kaže vidžet statusa. <strong>Nepoznato</strong> znači da je usluga vratila vrijednost za koju vidžet nema značenje.",
+      "<strong>Prati izmjene</strong>: ocrtava vidžete koji su se upravo promijenili i pomjera se do prvog.",
+      "<strong>napravio agent</strong>: na spisku kontrolnih tabli, ona koju je agent kreirao."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Kontrolna tabla pripada jednom projektu. Članovi projekta, kao i vlasnici i administratori organizacije, mogu je otvoriti i njen razgovor. Niko u drugom timu je ne vidi.",
+      "Mijenjanje kontrolne table namijenjeno je osobi koja ju je kreirala i vlasnicima i administratorima organizacije.",
+      "Kad se projekat arhivira, njegove kontrolne table se i dalje mogu čitati, ali ih niko ne može uređivati i zadržavaju podatke koje su imale dok se projekat ne vrati.",
+      "Kontrolna tabla se pravi samo od osam vrsta vidžeta. Ne može pokretati prilagođeni kod, učitavati drugu web stranicu unutar sebe, niti preuzeti vlastite boje i stil; boje dolaze iz Nessieovog skupa boja.",
+      "Da obrišete kontrolnu tablu, izaberite <strong>Uredi</strong>, zatim <strong>Obriši kontrolnu tablu</strong>, i potvrdite. Ovo trajno briše kontrolnu tablu, njen zajednički razgovor i njena zakazana osvježavanja. Dugme postoji samo za osobe koje smiju brisati."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Kontrolna tabla pod nazivom Pouzdanost. Napomena se proteže pri vrhu. Ispod nje su četiri kartice s brojevima: događaji grešaka i pad aplikacije, svaka s malom linijom trenda ispod broja, zatim otvoreni problemi i izdanja s greškama. Ispod kartica, stupčasti grafikon padova po danu stoji pored rangiranih traka grešaka po projektu. Pri dnu počinju dvije tabele: najčešći otvoreni problemi, s trakom pored broja događaja, i novi i ponovo otvoreni problemi s obojenim čipom statusa u svakom redu.",
+      "caption": "Kontrolna tabla koju je napravio Dizajner kontrolnih tabli: napomena, četiri kartice s brojevima, trend, raščlanjivanje i dvije tabele."
+    },
+    "phone": {
+      "alt": "Ista kontrolna tabla Pouzdanost na telefonu, u jednoj koloni: napomena, zatim kartice s brojevima za događaje grešaka i pad aplikacije, svaka s linijom trenda, i za otvorene probleme i izdanja s greškama.",
+      "caption": "Na telefonu se vidžeti slažu u jednu kolonu."
+    }
+  }
+}

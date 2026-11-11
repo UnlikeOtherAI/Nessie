@@ -1,0 +1,69 @@
+{
+  "intro": "Az ügyfelek mindenhol írnak Önnek: a weboldalán lévő csevegésben, a Facebookon, az Instagramon, a közös postafiókban, SMS-ben. Valakinek el kell olvasnia mindegyiket, meg kell válaszolnia a könnyű kérdéseket, utána kell járnia a nehezebbeknek, és meg kell jegyeznie, ki mit mondott. A Nessie-ben ez egy közös postafiók, amelyet a csapata és az ügynökei használnak, minden ügyfélhez mögötte egy saját nyilvántartással.",
+  "video": {
+    "label": "A Clients kimenő üzenetei: valaki megnyit egy ügynök által előkészített üzenetet, elolvassa, miért ezt a kocsmát választotta az ügynök, elküldi, a következőt pedig egy megjegyzéssel visszaküldi az ügynöknek.",
+    "caption": "Egy ügynök bemutatkozó üzenetet készített minden közeli kocsmának. Mindegyik az indoklásával együtt a Kimenő üzenetekben várakozik, amíg egy személy el nem küldi, be nem ütemezi, vagy vissza nem küldi."
+  },
+  "people": {
+    "title": "Emberek és ügynökök ugyanabban a postafiókban",
+    "text": "Minden beszélgetés a <strong>Clients</strong>-be érkezik, bármelyik csatornán is érkezett. Ön dönti el, mit tehet az egyes csatornákon lévő ügynök: segít, ha kérik, minden választ piszkozatként készít el, hogy egy személy jóváhagyhassa, vagy önállóan válaszol. Bárki megnyomhatja a beszélgetésen az <strong>Átvétel</strong> gombot, maga válaszolhat, és visszaadhatja. Amikor az ügynök bizonytalan, a beszélgetésben kér segítséget, ahelyett hogy találgatna.",
+    "figure": {
+      "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",
+      "caption": "Az Átvétel után Ön maga válaszol; az Automatikus válaszok folytatása a beszélgetést visszaadja az ügynöknek."
+    },
+    "guide": "Hogyan válaszoljon, rendeljen hozzá és adjon át: <guide>a Clients postafiók útmutatója</guide>."
+  },
+  "crm": {
+    "title": "Egy nyilvántartás minden ügyfélről",
+    "text": "Személyek és vállalkozások a mezőikkel, e-mail-címeikkel és telefonszámaikkal, életciklus-szakaszukkal, és a nyilvántartásukon szereplő minden beszélgetéssel. Mindenki, aki Önnek ír, automatikusan kapcsolattá válik; a többit kézzel adja hozzá, táblázatból vagy a LinkedIn-kapcsolataiból. Az ügynökök ugyanazokat a nyilvántartásokat olvassák és frissítik, mint az a személy, akinek dolgoznak, így a kutatással talált érdeklődő és a weboldalon megválaszolt kérdés ugyanarra a nyilvántartásra kerül.",
+    "guide": "Importálás, listák vezetése és a duplikátumok rendezése: <guide>Kapcsolatok és a CRM</guide>."
+  },
+  "phone": {
+    "title": "Weboldali csevegés, Facebook, Instagram és SMS",
+    "text": "Néhány perc alatt csevegőbuborékot helyezhet a weboldalára: válassza ki a színét és az üdvözlő üzenetét, válassza ki azokat a mappákat, ahonnan az ügynök válaszolhat, és illesszen be egy kódsort. Csatlakoztassa a Facebook-oldalát és az Instagram-fiókját, és a privát üzeneteik ugyanabba a postafiókba érkeznek. Saját mobilszám esetén az SMS-ek is ide érkeznek. A WhatsApp hamarosan érkezik.",
+    "figure": {
+      "alt": "A weboldali csevegés tervezőoldala: a lépések a bal oldalon, a csevegőbuborék és a panel élő előnézete a jobb oldalon.",
+      "caption": "Tervezze meg a weboldali csevegést, és nézze meg úgy, ahogy a látogatók látják, majd másoljon egy kódsort."
+    },
+    "guide": "Lépésről lépésre minden csatornához: <guide>Ügyfélcsatornák csatlakoztatása</guide>."
+  },
+  "mailboxes": {
+    "title": "Megosztott postafiókok",
+    "text": "Csatlakoztassa a vállalkozásának már meglévő címeit — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — és a teljes csapat a Clients-ből válaszol rájuk. E-mailnél az ügynök előkészíti a választ, és egy személy nyomja meg a Küldés gombot, így semmi sem hagyja el a vállalati címet anélkül, hogy valaki el ne olvasta volna."
+  },
+  "support": {
+    "title": "Ügyfélszolgálat a saját dokumentumaiból",
+    "text": "Tegye be a Dokumentumokba, amit tud: a nyitvatartást, a visszaküldési szabályzatot, az árakat, a napi húsz kérdésre adott válaszokat. A weboldali csevegés ügynöke az Ön által kiválasztott mappákból válaszol, és csak azokból. Amire nem tud válaszolni, az a csapatához kerül."
+  },
+  "translation": {
+    "title": "Minden nyelv",
+    "text": "Egy ügyfél japánul ír; egy gombnyomással, az <strong>Üzenet fordítása</strong> segítségével angolul olvassa, a válasza pedig az ügyfél nyelvén megy vissza. Egy kimenő üzenet minden személynek a kapcsolati nyilvántartása szerinti nyelvre fordítódik, és mindegyik fordítást látja, mielőtt elmegy. Hogy melyik munkatársa milyen nyelven beszél, azt beállításként adja meg, nem találgatjuk."
+  },
+  "newsletter": {
+    "title": "Hírlevelek, megkeresések és a Kimenő üzenetek",
+    "text": "Készítsen hírlevelet blokkokból, tesztelje a saját postafiókjában, és küldje el egy kapcsolattartási listának a saját postafiókjából, majd nézze meg, ki nyitotta meg, kattintott, vagy iratkozott le. Rövid üzenethez sok embernek — hétfőn zárva tartunk — egy megkeresési köteg SMS-ben vagy e-mailben megy, és minden válasz a postafiókba érkezik. Ha pedig megkéri egy ügynököt, hogy írjon minden kávézónak, amit talált, minden üzenet a Kimenő üzenetekben várakozik az ügynök indoklásával együtt, amíg meg nem nyomja a Küldés gombot.",
+    "figure": {
+      "alt": "A megkeresési köteg Áttekintés és küldés párbeszédablaka: a csatornával, a címzettekkel, a kihagyott személyekkel és egy mintaüzenettel minden nyelven.",
+      "caption": "Mielőtt egy megkeresési köteg elmegy, látja, mit mond minden nyelv, és kiket hagytak ki."
+    },
+    "guide": "Olvassa el a <newsletters>Hírleveleket és űrlapokat</newsletters> és a <outreach>Megkeresést és a Kimenő üzeneteket</outreach>."
+  },
+  "social": {
+    "title": "Közösségi média böngészőn keresztül",
+    "text": "Az ügynököknek vannak <browsers>böngészőik</browsers> — a felhőben, vagy az Ön egyik számítógépén. Jelentkezzen be egyszer a cég Facebook-, Instagram- vagy TikTok-fiókjába a csapat böngészőjében, adjon a marketingügynöknek böngészőhozzáférést, és ott úgy dolgozik, ahogy Ön tenné: közzéteszi az Ön által jóváhagyott bejegyzéseket, a hozzászólásokra az Ön hangján válaszol, és visszajelent."
+  },
+  "start": {
+    "title": "Délután alatt elindulhat",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong>-et, és nyomja meg a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot.",
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong> alatt adjon hozzá egy <channels>weboldali csevegést vagy a Facebook-oldalát</channels>.",
+      "Helyezzen egy ügynököt a csatornára, és válassza a <strong>Jóváhagyásra váró piszkozatok</strong> lehetőséget, hogy minden választ lássa, mielőtt elmegy.",
+      "<crm>Importálja a kapcsolatait</crm> egy táblázatból, és tegye a törzsvásárlóit egy listába.",
+      "Küldje el annak a listának az első <outreach>megkeresési üzenetét</outreach> vagy a <newsletters>hírlevelét</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Nézze meg, hogyan működik ez egy <restaurant>étteremnél</restaurant>, egy <shop>üzletben</shop>, egy <hotel>szállodában</hotel> vagy egy <escapeRoom>szabadulószobában</escapeRoom>, vagy olvassa el, hogyan működik az <sales>értékesítési osztály</sales> ugyanezeken a csatornákon.",
+    "cta": "Meghívó kérése"
+  }
+}

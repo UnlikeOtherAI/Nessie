@@ -12,7 +12,7 @@
     },
     "handoff": "{{from}} je ovo predao agentu {{to}} · {{what}}",
     "rail": {
-      "admin": "Admin",
+      "admin": "Administracija",
       "channels": "Kanali",
       "clients": "Klijenti",
       "docs": "Dokumenti",

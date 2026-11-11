@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Was die API ist",
+    "oneApi": "Nessie hat eine einzige HTTP-API. Die Admin-Webanwendung, die Clients für macOS und iOS sowie Nessie Computer sind gewöhnliche Clients dieser API, und alles, was sie tun können, ist nur auf diesem Weg erreichbar. Es ist eine JSON-API auf einem Fastify-Server, sie ist kein GraphQL und hat keine gesonderte „öffentliche“ Teilmenge: Die Schnittstelle, die Ihre eigenen Skripte aufrufen, ist dieselbe, die das Produkt aufruft.",
+    "versioning": "Im Pfad gibt es kein Versionssegment. Jede Route liegt unter <code>/api</code>, mit Ausnahme des eingehenden MCP-Endpunkts <code>POST /mcp</code> und einiger <code>/.well-known/</code>-Erkennungsdokumente. Die Kompatibilität wird dadurch gewahrt, dass ausschließlich Felder hinzugefügt werden; ein Client, der unbekannte Felder ignoriert, funktioniert weiter."
+  },
+  "baseUrl": {
+    "heading": "Basis-URL",
+    "origin": "Nessie Cloud stellt die API unter https://api.nessie.works bereit. Das selbst gehostete Plattform-Setup ist für Enterprise-Kunden gedacht; ihre Basis-URL ist der Ursprung, unter dem ihre Installation die API ausliefert – der Betreiber setzt sie als <code>NESSIE_API_PUBLIC_URL</code>, und derselbe Wert verwendet die API, wenn sie eine eigene absolute URL erzeugen muss. Auf der von uns betriebenen Instanz ist das <code>https://api.nessie.works</code>; eine mit <code>pnpm dev</code> gestartete Entwicklungsinstanz antwortet unter <code>http://localhost:5454</code>.",
+    "cors": "Die Admin-Webanwendung hat einen anderen Ursprung als die API, daher unterliegen Browser-Clients einer CORS-Allowlist (<code>NESSIE_CORS_ORIGINS</code>). Anfragen von einem Skript oder einem Server haben keinen Ursprung, der geprüft werden könnte, und sind davon nicht betroffen."
+  },
+  "auth": {
+    "heading": "Authentifizierung",
+    "intro": "Jede Anfrage außerhalb einer kleinen Gruppe bewusst öffentlicher Routen trägt ein Zugriffstoken im Standard-Header:",
+    "token": "Das Token ist ein von der API ausgestelltes, signiertes JWT. Es ist kurzlebig – standardmäßig dreißig Minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) – und ist der einzige Nachweis, den ein gewöhnlicher Aufrufer je vorlegt. <strong>Nessie hat keine langlebigen persönlichen API-Schlüssel.</strong> Wenn ein Skript die API aufrufen soll, meldet es sich genauso an wie der Browser einer Person und erneuert sein Token laufend.",
+    "getting": {
+      "heading": "Ein Token abrufen",
+      "session": "<code>POST /api/auth/session</code> erstellt eine Sitzung. Die Antwort enthält das Zugriffstoken und die Identität des Aufrufers und setzt das Erneuerungstoken als eigenes HTTP-only-Cookie.",
+      "modes": "Wie Sie Ihre Identität nachweisen, hängt davon ab, wie die Instanz bereitgestellt ist. Eine Instanz im Modus <code>local</code> akzeptiert E-Mail und Passwort. Auf einer Instanz mit <code>hosted</code> oder <code>selfHosted</code> wird die Anmeldung mit Passwort grundsätzlich mit <code>403 PASSWORD_AUTH_DISABLED</code> abgelehnt, und der einzige Zugang ist der konfigurierte Identitätsanbieter. So kann das Konto nie einen zweiten, schwächeren Identitätsweg neben ihm bekommen."
+    },
+    "sso": {
+      "heading": "Anmeldung über einen Identitätsanbieter",
+      "intro": "Single Sign-on ist ein OAuth-Autorisierungscode-Austausch mit PKCE in drei Schritten. Der eigene Identitätsanbieter von Nessie ist UnlikeOtherAI, der außerdem die Organisations- und Teamstruktur besitzt, die eine Instanz abbildet; der folgende Austausch hat für jeden konfigurierten Anbieter dieselbe Form.",
+      "providers": "<code>GET /api/auth/providers</code> listet auf, was diese Instanz akzeptiert, jeweils mit einer <code>providerId</code>, einer Bezeichnung und der Angabe, ob die Anmeldeseite automatisch dorthin weiterleiten soll.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> mit <code>codeChallenge</code>, <code>redirectUri</code> und <code>state</code> als Query-Parametern antwortet mit <code>{{authorizeResponse}}</code>. Schicken Sie die Person dorthin.",
+      "exchange": "Der Anbieter leitet sie mit einem Code an Ihre <code>redirectUri</code> zurück. Senden Sie diesen als <code>POST /api/auth/session</code> mit <code>{{sessionBody}}</code> zurück – alle vier Felder sind gemeinsam erforderlich, und ein unvollständiger Satz ergibt <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Eine Sitzung erneuern",
+      "cookie": "Das Erneuerungstoken steht nie im Antwortkörper. Es wird als HTTP-only-Cookie namens <code>nessie_refresh</code> gesetzt, auf den Pfad <code>/api/auth</code> beschränkt, mit standardmäßig dreißig Tagen Gültigkeit (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Ein Aufruf von <code>POST /api/auth/refresh</code> mit diesem Cookie verbraucht es, stellt ein neues Zugriffstoken aus und setzt an seiner Stelle ein neues Cookie – die Token wechseln sich ab, sodass ein gestohlenes nur bis zur nächsten Erneuerung durch den echten Client gültig ist.",
+      "slots": "Ein Browser, der bei mehreren Konten angemeldet ist, behält pro Anmeldung ein solches Cookie, benannt <slotCookie/>, und gibt über den Header <code>x-nessie-account-slot</code> an, welches eine Anfrage betrifft. Ein Client, der diesen Header nicht sendet, meint <code>nessie_refresh</code>; das reicht einem Kommandozeilen-Client völlig.",
+      "cookieJar": "Ein Kommandozeilen-Client braucht daher einen Cookie-Speicher. Mit <code>curl</code> ist das <code>--cookie-jar</code> beim Anmeldeaufruf und <code>--cookie</code> beim Erneuern, wie im folgenden Beispiel."
+    },
+    "checked": {
+      "heading": "Was bei jeder Anfrage geprüft wird",
+      "body": "Authentifizierung bedeutet nicht nur eine Signaturprüfung. Bevor ein Handler läuft, prüft die API die Signatur und das Ablaufdatum des Tokens, stellt sicher, dass die Sitzung nicht widerrufen wurde (sowohl über die benutzerweite Token-Version als auch über die einzelne Sitzungs-ID), und lädt die Mitgliedschaft des Aufrufers in der Organisation, die das Token nennt. Eine deaktivierte Mitgliedschaft ergibt <code>403</code>. Wird die Organisation von einem externen Identitätsanbieter getragen, wird der aktuelle Status des Aufrufers bei jeder Anfrage bei diesem Anbieter erneut geprüft, statt ihn aus dem Token zu lesen. So endet ein dort entzogener Zugriff sofort und nicht erst beim nächsten Ablauf."
+    },
+    "other": {
+      "heading": "Zugangsdaten, die keine Sitzungstoken sind",
+      "body": "Es gibt zwei weitere Bearer-Zugangsdaten, und keines davon ist ein allgemeiner Schlüssel. Ein Gerätezugang für Sprache wird nur auf den Sprachanruf-Routen akzeptiert; ein Agent-Zugang nur auf dem MCP-Endpunkt. Wird einer der beiden anderswo vorgelegt, wird das mit einem <code>403</code> abgelehnt, das den Zugang nennt, und nicht als schwächere Sitzung neu versucht – siehe <mcp>MCP und verbundene Werkzeuge</mcp>, wie der Agent-Zugang ausgestellt wird."
+    }
+  },
+  "envelope": {
+    "heading": "Die Antworthülle",
+    "success": "Jede erfolgreiche Antwort ist ein Objekt mit dem Schlüssel <code>data</code>. Es gibt kein nacktes Array und keine Nutzlast auf der obersten Ebene, sodass ein Client nie anhand der Form unterscheiden muss:",
+    "lists": "Listen-Endpunkte fügen daneben ein Objekt <code>meta</code> hinzu. Auf der obersten Ebene wird nie etwas anderes ergänzt.",
+    "failures": "Auch Fehler haben eine einheitliche Form, unabhängig davon, was sie verursacht hat:",
+    "fields": "<code>code</code> ist der maschinenlesbare Teil, und danach sollten Sie verzweigen; <code>message</code> ist für Menschen bestimmt. <code>field</code> und <code>details</code> stehen dort, wo der Fehler genau genug zu verorten ist. Ein nicht abgefangener Serverfehler ist immer <code>500 INTERNAL_ERROR</code> mit einer festen Meldung – der eigentliche Fehlertext wird protokolliert, nie zurückgegeben, weil er auf dem Weg nach außen Anfragedaten aufgenommen haben kann.",
+    "errors": {
+      "heading": "Die Fehlercodes, denen Sie zuerst begegnen",
+      "columns": {
+        "status": "Status",
+        "code": "Code",
+        "meaning": "Bedeutung"
+      },
+      "meanings": {
+        "accountDeactivated": "Die Mitgliedschaft in dieser Organisation wurde deaktiviert.",
+        "authRequired": "Kein Bearer-Token oder der Header ist fehlerhaft.",
+        "internalError": "Ein nicht abgefangener Serverfehler, bewusst undurchsichtig.",
+        "notFound": "Keine solche Route oder kein solcher Datensatz, der für diesen Aufrufer sichtbar ist.",
+        "rateLimited": "Ein Kontingent ist ausgeschöpft. Lesen Sie <code>Retry-After</code>.",
+        "tokenExpired": "Das Zugriffstoken ist abgelaufen. Erneuern Sie es und versuchen Sie es erneut.",
+        "tokenRevoked": "Die Sitzung wurde abgemeldet oder alle Sitzungen wurden beendet.",
+        "validationError": "Der Körper oder die Abfrage entsprach nicht dem Schema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Seitenaufteilung",
+    "keyset": "Listen-Endpunkte blättern mit einem undurchsichtigen Keyset-Cursor statt mit einem Offset – Zeilen werden eingefügt, während jemand liest, und mit einem Offset wiederholt die zweite Seite stillschweigend einen Datensatz, den die erste Seite schon gezeigt hat.",
+    "parameters": "Drei Query-Parameter werden akzeptiert: <code>cursor</code>, <code>limit</code> und <code>direction</code> (<code>forward</code> oder <code>backward</code>). Die Standardseite umfasst 25 Einträge, die Obergrenze liegt bei 100; ein größerer Wert wird begrenzt statt abgelehnt. Endpunkte, die außerdem sortieren oder filtern, ergänzen <code>sort</code>, <code>order</code> und eine Freitextsuche <code>q</code>.",
+    "meta": "Das <code>meta</code> der Seite zeigt Ihnen, wo Sie stehen:",
+    "cursors": "<code>nextCursor</code> und <code>prevCursor</code> sind beide echt: Zurück und Weiter sind Steuerelemente, die eine Person erwartet. Sie sind undurchsichtig – der Server kodiert seinen eigenen Sortierschlüssel darin, und ein Client, der einen solchen Cursor zerlegt oder selbst baut, bricht, sobald eine Liste ihre Sortierung ändert. <code>total</code> ist bei den meisten Listen vorhanden und entfällt dort, wo Zählen nichts bedeutet, etwa bei gerankten Suchergebnissen."
+  },
+  "rateLimits": {
+    "heading": "Ratenbegrenzung",
+    "window": "Die Grenzen gelten pro festem Zeitfenster und werden erzwungen, bevor der Anfragekörper überhaupt gelesen wird. Eine abgelehnte Anfrage erhält <code>429</code> mit dem Code <code>RATE_LIMITED</code> und einem Header <code>Retry-After</code> in Sekunden.",
+    "buckets": "Die meisten Kontingente richten sich nach der Client-IP; die empfindlichen für Zugangsdaten – Anmeldung, Erneuerung, erneute Passwortbestätigung, Schreibvorgänge für MCP-Zugänge – führen zusätzlich einen Zähler pro Konto und lehnen ab, wenn <em>eine</em> der beiden Grenzen greift. So stoßen sowohl eine Adresse, die viele Konten bombardiert, als auch ein Konto, das von vielen Adressen aus angegriffen wird, auf eine Wand. Die Anmeldung erlaubt standardmäßig 10 Versuche pro IP und 5 pro E-Mail-Adresse in zehn Minuten; das Veröffentlichen einer Nachricht standardmäßig 60 pro Minute; Schreibvorgänge unter <code>/api/agents</code> standardmäßig 60 pro Minute. Jede Schwelle ist pro Installation konfigurierbar, betrachten Sie diese Werte daher als ausgelieferte Voreinstellungen und nicht als Vertrag. Health-Checks und die Echtzeit-Streams sind ausgenommen."
+  },
+  "realtime": {
+    "heading": "Echtzeit",
+    "intro": "Eine Liste abzufragen ist der falsche Weg, eine Unterhaltung zu verfolgen. Stattdessen gibt es drei Streaming-Endpunkte:",
+    "events": "<code>GET /api/events/stream</code> – Server-Sent Events für alles, was die angemeldete Person sehen kann.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> – Server-Sent Events für einen Faden. Er berücksichtigt <code>Last-Event-ID</code>, sodass eine Wiederverbindung fortsetzt statt neu zu beginnen.",
+    "activity": "<code>GET /api/activity</code> – ein WebSocket mit dem Aktivitätsfeed.",
+    "token": "Browser können beim WebSocket-Handshake keine Header setzen, daher akzeptiert die WebSocket-Route das Zugriffstoken auch als Query-Parameter <code>?token=</code>. Das ist der einzige Ort, an dem ein Token in einer URL steht; jede andere Route nimmt den Header."
+  },
+  "families": {
+    "heading": "Die Ressourcenfamilien",
+    "intro": "Es gibt weit über tausend Endpunkte – zu viele, um sie aufzulisten. Sie sind in Familien gruppiert, und sobald Sie das Präfix einer Familie kennen, sind die einzelnen Routen vorhersehbar: eine Sammlung unter dem Präfix, ein Datensatz darunter und benannte Aktionen als <code>POST</code>-Unterpfade.",
+    "columns": {
+      "family": "Familie",
+      "prefix": "Präfix",
+      "covers": "Was sie abdeckt"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agentendefinitionen, ihre Kanalbindungen, Unterhaltungen, To-dos und Status.",
+        "family": "Agenten"
+      },
+      "approvals": {
+        "covers": "Die Warteschlange der Aktionen, die ein Agent nicht eigenmächtig ausführen darf, und der eine Aufruf, der sie auflöst.",
+        "family": "Freigaben"
+      },
+      "audit": {
+        "covers": "Der hash-verkettete Audit-Trail der Organisation mit einem Prüfendpunkt. Nur Inhaber und Administratoren.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Anmeldung, Erneuerung, Abmeldung, die aktuelle Identität und die eigenen Sitzungen einer Person.",
+        "family": "Auth"
+      },
+      "calls": {
+        "covers": "Anrufe im Kanal sowie Sitzung, Transkript und Gerätetoken des Sprachassistenten.",
+        "family": "Anrufe und Sprache"
+      },
+      "channels": {
+        "covers": "Das Unterhaltungsmodell: Kanäle enthalten Fäden, Fäden enthalten Nachrichten, Antworten hängen unter einer Wurzel.",
+        "family": "Kanäle und Fäden"
+      },
+      "connectedTools": {
+        "covers": "MCP-Server, die diese Instanz selbst aufruft. Siehe <mcp>MCP und verbundene Werkzeuge</mcp>.",
+        "family": "Verbundene Werkzeuge"
+      },
+      "cost": {
+        "covers": "Token- und Kostenabrechnung, Budgets und Laufzeiten; getrennt davon Credits und Aufladungen. Nur Inhaber und Administratoren.",
+        "family": "Kosten und Nutzung"
+      },
+      "executors": {
+        "covers": "Die Computer, auf denen Agenten arbeiten, ihre Umgebungen und der Kanal, über den sich Nessie Computer verbindet.",
+        "family": "Computer"
+      },
+      "health": {
+        "covers": "Lebendigkeit und Bereitschaft, beide öffentlich. <code>/api/health/ready</code> prüft zusätzlich die Datenbank.",
+        "family": "Health"
+      },
+      "knowledge": {
+        "covers": "Bereiche mit versionierten Seiten und Dateien, mit Kommentaren, Rückverweisen und Suche.",
+        "family": "Wissen"
+      },
+      "mail": {
+        "covers": "Verbundene Postfächer, Agenten-Postfächer und Entwürfe, die ein Agent für eine Person zur Freigabe geschrieben hat.",
+        "family": "Post"
+      },
+      "organisation": {
+        "covers": "Verwaltung von Mandant, Teams und Mitgliedschaften, einschließlich Einladungen.",
+        "family": "Organisation und Teams"
+      },
+      "projects": {
+        "covers": "Arbeitsverfolgung: Boards und Spalten unter einem Projekt, Aufgaben darauf, Iterationen darüber.",
+        "family": "Projekte und Boards"
+      },
+      "runs": {
+        "covers": "Laufende Agentenläufe: abbrechen, fortsetzen, neu starten, an einen Computer binden.",
+        "family": "Läufe"
+      },
+      "search": {
+        "covers": "Nachrichtensuche, organisationsweit oder auf einen Kanal beschränkt.",
+        "family": "Suche"
+      },
+      "secrets": {
+        "covers": "Nur schreibbarer Speicher für Zugangsdaten mit ausdrücklichen Freigaben sowie mehrstufige Konfigurationswerte.",
+        "family": "Geheimnisse und Einstellungen"
+      },
+      "triggers": {
+        "covers": "Zeitpläne und Webhooks, die Agentenarbeit starten, mit ihrem Auslöseverlauf.",
+        "family": "Trigger"
+      },
+      "uploads": {
+        "covers": "Zuerst eine Datei hochladen, dann die zurückgegebene ID mit einer Nachricht verknüpfen.",
+        "family": "Uploads"
+      }
+    },
+    "rights": "Berechtigungen werden pro Route durchgesetzt, nicht pro Familie. Grob gesagt: Das Audit-Protokoll, das Kostenbuch, Richtlinienregeln und die Steuerung der Inferenz sind Flächen für Organisationsinhaber und Administratoren, während Unterhaltungen, Projekte, Wissen und Freigaben jedem Mitglied offenstehen und auf das eingeschränkt werden, was dieses Mitglied tatsächlich sehen kann."
+  },
+  "examples": {
+    "heading": "Praktische Beispiele",
+    "signIn": {
+      "heading": "Anmelden und das Erneuerungs-Cookie behalten",
+      "intro": "Auf einer Instanz im Modus <code>local</code>, mit Passwort. Das Zugriffstoken kommt im Körper zurück; das Erneuerungstoken landet im Cookie-Speicher.",
+      "refresh": "Wenn das Token abläuft, tauschen Sie das Cookie gegen ein neues:",
+      "refreshed": "Die Antwort hat dieselbe Form <code>{{shape}}</code>, und der Cookie-Speicher enthält jetzt das gewechselte Erneuerungstoken."
+    },
+    "channels": {
+      "heading": "Die Kanäle auflisten, die Sie sehen",
+      "filters": "Fügen Sie <code>?teamId=…</code> hinzu, um auf ein Team einzugrenzen, oder <code>?includeArchived=true</code>, um archivierte Kanäle einzuschließen. Die <code>defaultThreadId</code> ist der Faden, in den Sie als Nächstes posten."
+    },
+    "post": {
+      "heading": "Eine Nachricht veröffentlichen",
+      "intro": "Eine Nachricht braucht entweder einen <code>content</code> oder mindestens einen hochgeladenen Anhang. Senden Sie einen <code>Idempotency-Key</code>; eine wiederholte Anfrage führt dann zu der Nachricht, die der erste Versuch erstellt hat, statt eine zweite Kopie zu veröffentlichen.",
+      "created": "Eine neue Nachricht ist <code>201</code>:",
+      "replay": "Eine Wiederholung mit demselben Idempotency-Key antwortet mit <code>200</code>, der ursprünglichen Nachricht und einem leeren <code>pendingAgentInvites</code>, weil der erste Versuch die Benachrichtigung und Auslieferung bereits erledigt hat, die das Array beschreibt.",
+      "refusals": "Zwei Ablehnungen auf dieser Route sollten Sie gezielt behandeln. Inhalt über der Zeichenlängen-Grenze für Chats ergibt <code>413 MESSAGE_TOO_LARGE</code>; die richtige Antwort ist, den Text als Datei hochzuladen. Inhalt, der strukturell wie ein Zugangsdatum aussieht, ergibt <code>422 SECRET_INTERCEPTED</code> – der Server lehnt ab, bevor die Nachricht gespeichert, ausgeliefert oder protokolliert wird, und das Zugangsdatum gehört nach <code>/api/secrets</code>."
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "intro": "Pemicu membangunkan agen tanpa ada yang memintanya: setiap hari kerja pukul sembilan, setiap lima belas menit, saat email masuk, saat tiket dipindahkan ke kolom, atau saat dokumen disimpan. Agen mengerjakan tugasnya, memposting hasil temuannya di tempat yang Anda pilih, dan tetap diam jika tidak ada yang baru.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Tanyakan dalam percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8.00, rangkum tiket minggu lalu” — dan agen akan menyimpan jadwalnya sendiri.",
+      "Halaman agen → <strong>Pemicu</strong>: semua yang membangunkan agen ini, dengan jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri; <strong>Tambahkan pemicu sendiri</strong> membuka formulir untuk jenis pemicu apa pun.",
+      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong>: setiap pemicu dalam tim, dengan filter menurut agen, proyek, jenis, dan status.",
+      "Percakapan <strong>Asisten Pribadi</strong> Anda → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
+      "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Pemicu pada agen bersama disiapkan dan diubah oleh pemilik atau admin organisasi. Siapa pun dapat meminta agen dalam percakapan untuk menjadwalkan sesuatu untuk mereka.",
+      "Agen harus sudah berada di saluran tempat pemicu memposting. Pemicu tiket dan dokumen memposting ke saluran proyek publik, sehingga siapa pun yang dapat membaca pekerjaan tersebut dapat membaca utas agen tentangnya."
+    ]
+  },
+  "types": {
+    "title": "Apa yang dapat membangunkan agen",
+    "items": [
+      "<strong>Jadwal</strong> — sekali pada waktu yang ditetapkan, atau pada jadwal berulang seperti <strong>Hari kerja 9:00</strong>, dalam zona waktu yang Anda pilih.",
+      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
+      "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
+      "<strong>Webhook</strong> — saat layanan lain memanggil Nessie dengan kunci milik pemicu ini.",
+      "<strong>Perubahan tiket</strong> — saat seseorang memindahkan tiket ke kolom mulai kerja. Setiap tiket mendapat utas kerjanya sendiri.",
+      "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
+      "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
+      "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Jadwalkan agen",
+    "steps": [
+      "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Agar agen yang menyiapkannya, lihat <strong>Jadwalkan dari percakapan</strong> di bawah.",
+      "Beri <strong>Nama pemicu</strong>, misalnya “Pengecekan pengiriman pagi”, lalu di bawah <strong>Jenis pemicu</strong> pilih <strong>Jadwal</strong>.",
+      "Periksa <strong>Agen</strong> dan pilih <strong>Saluran</strong> tempat agen memposting.",
+      "Di bawah <strong>Mode jadwal</strong>, pilih <strong>Sekali</strong> dan waktu di bawah <strong>Jalankan pada</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
+      "Untuk jadwal berulang, pilih salah satu di bawah <strong>Ulangi</strong> — <strong>Setiap jam</strong>, <strong>Harian 9:00</strong>, <strong>Hari kerja 9:00</strong>, <strong>Mingguan Sen 9:00</strong>, atau <strong>Bulanan tgl 1 9:00</strong> — lalu periksa <strong>Zona waktu</strong>. <strong>Lanjutan</strong> menerima waktu lain yang mana pun. Baris di bawah pilihan menjelaskan kapan pemicu berjalan.",
+      "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
+      "Tekan <strong>Buat pemicu</strong>."
+    ],
+    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya.",
+    "figureAlt": "Membuat pemicu: jadwal Cron yang berulang setiap hari kerja pukul 9:00 dalam zona waktu Europe/London",
+    "figureCaption": "Sebuah jadwal: kapan ia berulang, dalam zona waktu apa, dan apakah eksekusi sepi tetap sepi."
+  },
+  "chat": {
+    "title": "Jadwalkan dari percakapan",
+    "items": [
+      "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen akan menanyakan zona waktu Anda jika belum mengetahuinya.",
+      "Minta agen mengirim pesan persis pada waktu tertentu — pengingat, catatan untuk tim — dan agen akan menyimpan pesan itu kata demi kata.",
+      "Tanyakan “apa yang sudah Anda jadwalkan?” untuk mendaftarnya, dan minta agen membatalkan salah satunya untuk menghentikannya. Jadwal tersebut juga muncul di bawah pemicunya."
+    ]
+  },
+  "manage": {
+    "title": "Jalankan, jeda, atau perbaiki pemicu",
+    "items": [
+      "<strong>Jalankan sekarang</strong> memulainya seketika. Tekan nama pemicu untuk membuka halamannya, tempat eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>.",
+      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya.",
+      "Jadwal yang diatur untuk berjalan sekali akan pindah ke <strong>Selesai</strong> setelah waktunya lewat: satu baris berisi waktu eksekusinya dan hasil akhirnya. Tekan barisnya untuk membukanya. Untuk menjalankannya lagi, tekan <strong>Edit</strong> di halamannya dan beri waktu baru; jadwal akan kembali ke daftar jadwal aktif.",
+      "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkannya untuk seluruh tim.",
+      "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",
+      "Ketika jadwal berhenti dengan sendirinya, halamannya menjelaskan sebabnya dan apa yang perlu dilakukan. <strong>Otorisasi ulang</strong> memulainya kembali atas nama Anda setelah penyebabnya diperbaiki."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Aktif</strong> — pemicu akan berjalan pada waktu atau peristiwa berikutnya.",
+      "<strong>Dimatikan</strong> — seseorang menjedanya, atau jadwal berulang telah melewati waktu <strong>Berhenti setelah</strong>-nya.",
+      "<strong>Selesai</strong> — jadwal ini diatur untuk berjalan sekali dan waktunya sudah lewat. Tidak akan berjalan lagi kecuali Anda memberinya waktu baru.",
+      "<strong>Galat</strong> — eksekusinya berhenti; halamannya menjelaskan sebabnya.",
+      "<strong>Perlu perhatian</strong> — pemicu tidak lagi dapat membuktikan atas nama siapa ia berjalan, misalnya setelah proses masuk berubah. Otorisasi ulang untuk melanjutkan.",
+      "<strong>Berjalan</strong>, <strong>Berhasil</strong>, <strong>Gagal</strong>, <strong>Dibatalkan</strong> — apa yang sedang dikerjakan eksekusi terbarunya, atau bagaimana eksekusi itu berakhir."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Jadwal berjalan atas nama orang yang mengaturnya, dengan akses mereka. Jika orang tersebut keluar dari organisasi, tim, atau saluran, jadwal akan berhenti dan memberi tahu hal itu.",
+      "Eksekusi terjadwal melaporkan hanya saat ada pengecualian. Jika tidak ada hal baru, agen dapat selesai tanpa memposting.",
+      "Pemicu pada Asisten Pribadi Anda hanya milik Anda dan hanya memposting dalam percakapan Anda sendiri dengannya.",
+      "Agen bawaan tidak memiliki pemicu sendiri; mintalah Asisten Pribadi Anda atau salah satu agen Anda.",
+      "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>.",
+      "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Ubah isu Sentry menjadi tiket bug",
+    "steps": [
+      "Buat tiga epik di papan proyek Anda untuk area yang Anda pantau, misalnya Bug - Admin, Bug - API, dan Bug - Apps. Buat agen untuk triase dan pilih modelnya.",
+      "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Pilih <strong>Webhook</strong>, lalu <strong>Sentry</strong> di bawah <strong>Sumber webhook</strong>.",
+      "Pilih <strong>Proyek Nessie</strong>, <strong>Papan</strong>, dan <strong>Jenis tiket</strong> Bug. Di bawah <strong>Arahkan proyek Sentry ke epik</strong>, masukkan slug setiap proyek Sentry dan pilih epiknya.",
+      "Biarkan <strong>Isu baru dan kambuh</strong> aktif untuk membatasi lalu lintas. <strong>Setiap peristiwa galat</strong> memerlukan Sentry Business atau Enterprise dan langganan webhook galat.",
+      "Di Sentry, buat integrasi internal. Tempelkan client secret-nya ke <strong>Client secret Sentry</strong>, lalu tekan <strong>Buat pemicu</strong>. Salin <strong>URL webhook</strong> yang dihasilkan ke Sentry dan berlangganan webhook isu.",
+      "Di <strong>Aplikasi</strong> Nessie, hubungkan token integrasi Sentry hanya-baca yang dibagikan di proyek dan berikan agen alat baca yang sudah ditinjau. Di tab <strong>Akses</strong> agen, aktifkan <strong>Baca tiket</strong> dan <strong>Perbarui tiket</strong>. Gunakan saluran proyek tujuan dan beri tahu agen untuk mempertahankan deskripsi yang ada saat menambahkan temuan."
+    ],
+    "limits": "Setiap isu Sentry mendapat satu tiket dan analisis awal. Peristiwa berulang memperbarui tanda terimanya tanpa menjalankan model lagi; kambuhnya isu mengizinkan satu tindak lanjut per isu per hari UTC. Perubahan manusia pada tiket tetap dipertahankan. Banyak isu berbeda tetap dapat menimbulkan banyak analisis, jadi gunakan kontrol belanja agen dan tim Anda bila diperlukan.",
+    "recovery": "Periksa riwayat pengiriman pada pemicu jika tiket tidak muncul. Pulihkan akses atau perbaiki tujuannya, dan pengiriman yang tersimpan dapat dicoba ulang. Uji dari Sentry; Jalankan sekarang tidak tersedia. Untuk mengganti secret, tempelkan secret pengganti dan tekan Simpan client secret. Secret yang tersimpan tidak pernah ditampilkan lagi."
+  },
+  "boardResearch": {
+    "title": "Riset satu perusahaan sekaligus dari papan",
+    "steps": [
+      "Buka halaman peneliti → <strong>Tentang</strong> dan pilih model lokalnya sendiri yang sudah diizinkan. Gunakan dua agen terpisah milik orang, yang terlihat oleh tim terpilih, keduanya berada di saluran proyek publik papan tersebut.",
+      "Di tab <strong>Pemicu</strong> koordinator, pilih <strong>Tambahkan pemicu sendiri → Perubahan tiket</strong> dan buat aturan yang mengambil kolom <strong>Tinjauan</strong> papan. Pertahankan model dan akses koordinator yang ada.",
+      "Di <strong>Pemicu → Tambahkan pemicu sendiri → Perubahan tiket</strong> milik peneliti, pilih papan yang sama, kolom pengambilan risetnya, dan <strong>Tugaskan saat pengambilan</strong>. Kolom Tinjauan tidak boleh memulai atau mengakhiri pekerjaan peneliti.",
+      "Aktifkan <strong>riset perusahaan yang disponsori</strong>. Pilih koordinator yang tepat, kolom Tinjauan, aturan penerima, dan alat CRM yang diizinkan. Pilih alat baca-saja yang dideklarasikan penyedia untuk membaca ulang. Akses alat yang ada tetap berlaku: berikan tindakan <strong>ticket_research_ready</strong> kepada peneliti melalui kontrol <strong>Lanjutan → Akses</strong> yang sudah ada. Simpan sebagai orang yang menyponsori pekerjaan ini.",
+      "Berikan kepada peneliti Daftar periksa riset yang tahan lama dan instruksi untuk menyimpan riset CRM bersumber serta dossier lengkap yang ditautkan dari tiket dan CRM. Koordinator sekarang dapat menempatkan tiket perusahaan di kolom pengambilan yang dipilih. Peneliti menyimpan satu perusahaan utuh sampai ia secara eksplisit menyerahkan bukti tersimpannya; papan memberikan perusahaan berikutnya."
+    ],
+    "limits": [
+      "Sponsor tersimpan terpisah dari agen pelaku. Setiap efek memeriksa ulang hak tim, papan, sumber, dokumen, dan CRM sponsor asli saat ini. Jeda aturan atau matikan sponsor untuk menghentikan pekerjaan lebih lanjut. Otoritas yang hilang memerlukan orang asli; layanan otoritas yang tidak tersedia menahan perusahaan untuk dicoba ulang.",
+      "Balasan yang selesai atau perpindahan ke Tinjauan tidak menyelesaikan riset. Peneliti harus membaca ulang seluruh dossier tersimpan dan bukti CRM, menyelesaikan daftar periksa riset, dan menggunakan tindakan riset-siap yang eksplisit. Koordinator kemudian menerima bukti di utas kerja tiketnya sendiri untuk ditinjau dan menyiapkan outreach yang belum dikirim.",
+      "Tindakan CRM dengan hasil yang tidak pasti menahan perusahaan itu dan pengambilan berikutnya oleh peneliti, bahkan setelah restart atau penghapusan eksekusi lamanya. Pembacaan ulang yang disetujui tetap tersedia. Rekonsiliasi otomatis atau pemutaran ulang penulisan CRM asli yang tidak pasti tidak didukung oleh rilis ini; keberhasilan umum atau galat transport tidak dapat menghapus penahanan.",
+      "Penyimpanan dossier dalam alur kerja ini melewatkan antrean embedding AI otomatis. Dossier lengkap tetap tersedia melalui tautan dokumen tiket/CRM dan pembacaan langsung. Potongan teks dan tautan dokumen deterministik tetap disimpan; pencarian semantik dan recall otomatis yang memerlukan embedding yang dilewati tidak dijanjikan. Ini adalah batasan khusus operasi, bukan larangan permanen untuk pengindeksan terpisah yang diotorisasi.",
+      "Pekerjaan generatif menggunakan jalur model lokal peneliti yang diizinkan tanpa cadangan cloud. Embedding dan pengindeksan deployment adalah batas pemrosesan yang terpisah. Sponsor tidak memberi peneliti hak kirim email atau Outbox, dan tidak mewarisi koreksi pribadi atau memori koordinator."
+    ]
+  }
+}

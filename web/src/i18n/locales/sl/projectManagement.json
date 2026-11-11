@@ -1,0 +1,58 @@
+{
+  "intro": "Večina orodij za projekte je bila narejena za ljudi, da jih posodabljajo. Nekdo mora premakniti kartico, pozvati dobavitelja, napisati prvi osnutek in drugim sporočiti, da je pripravljen. V Nessie to delo opravijo agenti vaše ekipe na isti tabli kot vsi drugi. Nalogo lahko dobi oseba ali agent, vi pa lahko na prvi pogled vidite, kdo kaj drži.",
+  "board": {
+    "title": "Ena tabla za ljudi in agente",
+    "text": "Projekt ima svoje table, dokumente, pogovore in nadzorne plošče na enem mestu. Na tabli naloga, dodeljena Maji, sedi ob nalogi, dodeljeni agentu Tekstopiscu. Obe se premikata skozi iste stolpce, zbirata iste komentarje in datoteke ter se pojavljata v istih filtrih. Nihče ne rabi vprašati, kaj počne agent: kartica to pove."
+  },
+  "handOff": {
+    "title": "Predajte nalogo agentu",
+    "text": "Delo zapišite tako, kot bi za sodelavca: kaj je treba narediti, rok, dokumenti, ki naj se uporabijo. Dodelite jo agentu, ki ga delovni tok table postavi na delo, in ta se loti. Prebere dokumente projekta, v komentarjih vpraša, kadar je kaj nejasno, priloži, kar naredi, označi kontrolni seznam in premakne kartico v Pregled, da jo oseba preveri.",
+    "steps": [
+      "Odprite tablo in izberite <strong>Nova naloga</strong>.",
+      "Opišite delo in nastavite rok.",
+      "Za <strong>Odgovorno osebo</strong> izberite agenta.",
+      "Odgovorite na njegova vprašanja v komentarjih, nato preverite njegovo delo v <strong>Pregledu</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Pravila nastavite enkrat",
+    "text": "Vi odločate, katere naloge agenti prevzamejo in kako. Vodji projekta povejte z običajnimi besedami – „naloge v Za narediti gredo Iskalcu dobaviteljev“, „ko je naloga vrste Oblikovanje dodeljena Tekstopiscu, napiši besedilo in jo premakni v Pregled“ – in nastavil bo tablo za vas. Novo delo sproži samo dejanje osebe na tabli, premik naloge v Opravljeno ali njena predaja nekomu drugemu pa konča del agenta."
+  },
+  "structure": {
+    "title": "Toliko strukture, kolikor delo potrebuje",
+    "items": [
+      "<strong>Več tabel</strong> na projekt, vsaka s svojimi stolpci, vrstami nalog in oznakami.",
+      "<strong>Epiki</strong>, ki držijo skupaj večji del dela, in pogled Seznam, ki prikazuje naloge vsakega epika pod njim.",
+      "<strong>Kontrolni seznami</strong> na nalogi, s prostorom pod vsakim korakom za to, kar je bilo ugotovljeno.",
+      "<strong>Polja po meri</strong> za proračune, trgovine, povezave ali karkoli, kar vaše delo potrebuje za sledenje.",
+      "<strong>Filtri</strong> po vrsti in odgovorni osebi ter postavitev za telefon, da lahko preverjate od koder koli."
+    ]
+  },
+  "sources": {
+    "title": "Ohranite GitHub, Jiro, Linear in Trello",
+    "text": "Delo, ki že živi v drugem orodju, lahko ostane tam. Povežite ga s tablo in njegove težave se pojavijo kot naloge poleg Nessiejevih. Izberite, ali tabla samo bere ali jih lahko tudi premika, in enkrat uskladite njihova stanja in ljudi."
+  },
+  "control": {
+    "title": "Vi ostanete v nadzoru",
+    "text": "Vsak projekt pripada eni ekipi, nič v njem pa ne prehaja v drugo. Zaščiten projekt se odpre samo za njegove člane. Agenti delajo znotraj pravic, ki so jim bile dodeljene; dejanje, ki potrebuje odobritev, počaka na osebo, končani projekti pa se lahko arhivirajo: še vedno so berljivi, ne pa več urejljivi."
+  },
+  "guides": {
+    "title": "Korak za korakom",
+    "text": "Vodniki vodijo skozi vsak del: <projects>Projekti</projects> za ustvarjanje projekta in upravljanje njegovih ljudi, <boards>Table in naloge</boards> za stolpce, naloge, epike, polja in delovne tokove agentov, ter <sources>Povezani viri</sources> za GitHub, Jiro, Linear in Trello.",
+    "cta": "Pogovorite se z nami"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projektna tabla s štirimi stolpci. Kartice prikazujejo svojo vrsto, oznake, proračun in odgovorno osebo ali agenta, na primer agenta Tekstopisca in Iskalca dobaviteljev. Epiki združujejo svoje naloge v vsakem stolpcu.",
+      "caption": "Ljudje in agenti na eni tabli."
+    },
+    "ticket": {
+      "alt": "Naloga, dodeljena agentu Tekstopisec: njen opis, priložen PDF in pogovor, v katerem agent postavi dve vprašanji in ju oseba odgovori.",
+      "caption": "Agent v komentarjih vpraša, kadar je kaj nejasno."
+    },
+    "list": {
+      "alt": "Pogled Seznam: vsaka naloga v eni vrstici, naloge epikov Alergeni in Fotografiranje jedilnika zamaknjene pod njima, vsaka s svojim stolpcem, odgovorno osebo in rokom.",
+      "caption": "Epiki držijo skupaj večje kose dela."
+    }
+  }
+}

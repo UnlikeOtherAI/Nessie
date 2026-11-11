@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Mire valók a projektek",
+    "text": [
+      "Egy projekt egy munkát tart a kezdettől a végéig: a táblákat és jegyeket, a dokumentumait, a beszélgetéseit és az irányítópultjait. Az emberek és az ügynökök egymás mellett dolgoznak benne, és aki megnyitja, ugyanazt a képet látja arról, mi van kész, mi késik, és ki mivel foglalkozik."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "A fő navigáció <strong>Projektek</strong> része felsorolja a csapatában lévő projekteket. Bontson ki egyet, és eljut az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong> és a <strong>Beállítások</strong> részhez.",
+      "A lista alatt lévő <strong>Összes projekt böngészése</strong> megmutatja a szervezetében lévő összes projektet, még azokat is, amelyekben nincs benne.",
+      "A lista alatti <strong>Új projekt</strong> és az <strong>Új létrehozása</strong> → <strong>Projekt</strong> egyaránt újat indít.",
+      "Telefonon egy projektre koppintva a táblája nyílik meg; a többi szakasz ugyanabban a listában található."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "text": [
+      "Egy csapatba kell bejelentkeznie. Egy projekt ahhoz a csapathoz tartozik, amelyben dolgozik, és semmi sem látszik belőle más csapatoknak."
+    ]
+  },
+  "create": {
+    "title": "Projekt létrehozása",
+    "steps": [
+      "A <strong>Projektek</strong> részben válassza az <strong>Új projekt</strong> lehetőséget.",
+      "Adjon neki <strong>Nevet</strong>.",
+      "Válassza ki a <strong>Láthatóságát</strong>: <strong>Nyilvános</strong> vagy <strong>Védett</strong>. Ezt később is megváltoztathatja.",
+      "Válassza a <strong>Projekt létrehozása</strong> lehetőséget."
+    ],
+    "after": [
+      "Az új projektnek egy táblája van, a <strong>Fő tábla</strong>, a Teendő, Folyamatban, Ellenőrzés és Kész oszlopokkal, valamint a Hiba, Funkció és Epic jegytípusokkal. Ezek bármelyikét átnevezheti vagy megváltoztathatja; lásd: <boards>Táblák és jegyek</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Az áttekintés",
+    "text": [
+      "Az <strong>Áttekintés</strong> a projekt címlapja. Csempéi megnyitják a <strong>Táblákat</strong>, a <strong>Dokumentumokat</strong>, az <strong>Irányítópultokat</strong>, a <strong>Csatornákat</strong>, a <strong>Személyeket</strong> és a <strong>Beállításokat</strong>, mindegyiken egy rövid számmal: nyitott jegyek, mikor változtak utoljára a dokumentumok, hány csatorna és személy van.",
+      "A csempék alatt a <strong>Az Ön munkája</strong> felsorolja az Önhöz rendelt nyitott jegyeket, a <strong>Határidő lejárt</strong>, a <strong>Sürgős</strong>, a <strong>Sikertelen</strong> és a <strong>Jóváhagyásra vár</strong> számlálókkal. A <strong>Legutóbbi dokumentumok</strong> a legutóbb írt vagy módosított dolgokat sorolja fel."
+    ]
+  },
+  "people": {
+    "title": "Emberek és láthatóság",
+    "text": [
+      "A tagok azok az emberek, akik a projektben dolgoznak. Bármely tag, és a szervezet bármely tulajdonosa vagy adminisztrátora módosíthatja a projektet: a beállításait, az embereket, a táblákat, az oszlopokat és a mezőket."
+    ]
+  },
+  "addPeople": {
+    "title": "Emberek hozzáadása vagy eltávolítása",
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> részét, és válassza a <strong>Személyek</strong> lehetőséget. A legtöbb projektoldal tetején lévő <strong>Tagok</strong> ugyanezt a listát nyitja meg.",
+      "A <strong>Hozzáadás ehhez a projekthez</strong> alatt keresse meg a személyt, és válassza a <strong>Hozzáadás</strong> lehetőséget.",
+      "Ha valakit ki szeretne venni, válassza a nevük melletti <strong>Eltávolítás a projektből</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha a projekt egy bejelentkezési szolgáltatójától származó csapatot tükröz, az emberei ott kezelődnek, és a lista ezt megmondja."
+    ]
+  },
+  "visibility": {
+    "title": "Nyilvános vagy védett",
+    "items": [
+      "<strong>Nyilvános</strong>: a szervezet bármely tagja megtalálhatja és megnyithatja a projektet.",
+      "<strong>Védett</strong>: csak a tagok és az adminisztrátorok nyithatják meg. Mindenki más az <strong>Összes projekt böngészése</strong> részben egy lakattal látja, a nevével, leírásával és tagjaival, így tudja, kitől kérdezzen."
+    ],
+    "after": [
+      "A <strong>Beállítások</strong> → <strong>Általános</strong> → <strong>Láthatóság</strong> alatt módosíthatja. Az oldal azonnal megmondja, mit jelent a változtatás, amint megteszi."
+    ]
+  },
+  "agents": {
+    "title": "Ügynökök egy projektben",
+    "text": [
+      "Az ügynökök nem tagok; azon keresztül dolgoznak egy projektben, amit nekik ad. Rendeljen jegyet egy ügynökhöz, adjon egy ügynököt a projekt valamelyik csatornájához, vagy hagyja, hogy a Projektvezető állítsa be a táblát, hogy az ügynökök magától vegyék fel a munkát. A <boards>Táblák és jegyek</boards> mindegyiket elmagyarázza.",
+      "Az ügynökök a számítógépein végzett kódolási munkát a <development>Fejlesztés</development> fedi le. A projekttel megosztott számítógépek a <strong>Beállítások</strong> → <strong>Számítógépek</strong> alatt vannak felsorolva."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentumok, beszélgetések és irányítópultok",
+    "items": [
+      "A <strong>Dokumentumok</strong> a projekt saját dokumentumtere: jegyzetek, táblázatok, fájlok és mappák. Bárki, aki megnyitja a projektet, olvashatja őket, és a projekt jegyein dolgozó ügynökök is használhatják.",
+      "Az áttekintésen a <strong>Csatornák</strong> a projekt legforgalmasabb beszélgetését nyitja meg. Új hozzáadásához a fő navigáció <strong>Csatornák</strong> részében nyissa meg a projekt sorának menüjét, és válassza a <strong>Csatorna hozzáadása a projekthez</strong> lehetőséget.",
+      "Az <strong>Irányítópultok</strong> a projekt csatlakoztatott szolgáltatásaiból származó élő számokat mutatja. Egy <strong>Üres irányítópult</strong>-ból indíthat egyet, vagy leírhatja, mit szeretne a <strong>Kérdezze az Irányítópult-tervezőt</strong> gombbal; lásd: <dashboards>Irányítópultok</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Név, leírás és kép",
+    "text": [
+      "A <strong>Beállítások</strong> → <strong>Általános</strong> tartalmazza a projekt <strong>Nevét</strong>, <strong>Leírását</strong> és <strong>Projektképét</strong>: egy emojit vagy egy feltöltött fotót. A módosítások azonnal mentődnek. A szervezet minden tagja olvashatja a nevet, a leírást és a tagokat — még egy védett projektét is."
+    ]
+  },
+  "shortcut": {
+    "title": "Parancsikon hozzáadása",
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> részét.",
+      "Kapcsolja be a <strong>Hozzáadás az oldalsávhoz / a lapsorhoz</strong> lehetőséget."
+    ],
+    "after": [
+      "A projektnek ezután saját helye lesz az oldalsávban, telefonon pedig a lapsorban, a képével együtt. A parancsikon csak az Öné: senki más navigációját nem változtatja meg, és a hozzáadásához nem kell szerkesztési joggal rendelkeznie a projekten. Egy archivált projekt vagy egy olyan, amelyet már nem nyithat meg, kiesik belőle."
+    ]
+  },
+  "archive": {
+    "title": "Projekt archiválása",
+    "steps": [
+      "A <strong>Projektek</strong> részben nyissa meg a projekt sorának menüjét.",
+      "Válassza a <strong>Projekt archiválása</strong> lehetőséget, majd erősítse meg a <strong>Projekt archiválása</strong> gombbal."
+    ],
+    "after": [
+      "Egy archivált projekt a lista alján lévő <strong>Archivált projektek</strong> közé kerül. Minden benne lévő még olvasható, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megtartják az adataikat. Visszaállításhoz nyissa meg a sorának menüjét ott, és válassza a <strong>Visszaállítás</strong> lehetőséget."
+    ]
+  },
+  "delete": {
+    "title": "Projekt törlése",
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> részét.",
+      "A <strong>Projekt törlése</strong> alatt válassza a <strong>Projekt törlése</strong> lehetőséget, majd a <strong>Törlés</strong> gombot."
+    ],
+    "after": [
+      "A törlés nem vonható vissza. A Nessie megtagadja, amíg a projektben még vannak dokumentumok, vagy megosztott számítógépek vannak hozzá, és mindegyikhez hivatkozást ad, így semmi sem vész el véletlenül. Egy csapatot tükröző projekt nem törölhető. Ha csak el szeretné tenni, inkább archiválja."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Tag</strong>: a projekthez adott személy. A tagok módosíthatják.",
+      "<strong>Nyilvános</strong> és <strong>Védett</strong>: ki nyithatja meg a projektet, a fentiek szerint.",
+      "<strong>Csillagozott</strong>: azok a projektek, amelyeket megcsillagozott, a lista tetején tartva.",
+      "<strong>Archivált</strong>: csak olvasható, amíg valaki vissza nem állítja."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy projekt egy csapathoz tartozik. A szervezet csapatai el vannak választva: egy másik csapat soha nem látja a projektjeit, még az adminisztrátorai sem.",
+      "Egy projektet csak a tagok, valamint a szervezet tulajdonosai és adminisztrátorai módosíthatják. Mindenki más, aki megnyithatja, olvashatja és dolgozhat a neki kiosztott jegyeken."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Egy projekt áttekintése: balra a Projektek lista, a projekt kibontva Áttekintés, Táblák, Dokumentumok, Irányítópultok és Beállítások részekkel; jobbra a Táblák, Dokumentumok, Irányítópultok, Csatornák, Személyek és Beállítások csempéi, fölötte az Ön munkájával és alatta a legutóbbi dokumentumokkal.",
+      "caption": "Egy projekt áttekintése, a szakaszaival a Projektek listában."
+    },
+    "create": {
+      "alt": "A Projekt létrehozása párbeszédablak egy Név mezővel, a Láthatóság választással, amely Nyilvános, és egy Projekt létrehozása gombbal.",
+      "caption": "Projekt létrehozása."
+    },
+    "people": {
+      "alt": "A projekt Személyek beállításai: három tag az e-mail-címükkel és egy eltávolítás gombbal, alattuk a Hozzáadás ehhez a projekthez egy Hozzáadás gombbal.",
+      "caption": "Beállítások → Személyek."
+    },
+    "archive": {
+      "alt": "Egy párbeszédablak, amelynek címe: Archiválja a Tavaszi menü indítását? Elmagyarázza, hogy minden továbbra is böngészhető, de senki sem szerkesztheti, a Mégse és a Projekt archiválása gombokkal.",
+      "caption": "Az archiválás mindent olvashatóan tart."
+    }
+  }
+}

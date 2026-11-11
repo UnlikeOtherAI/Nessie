@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Bilten je jedan dizajniran imejl, poslat jednom jednoj listi kontakata, sa sopstvenog sandučeta. Pravite ga od blokova, proveravate u sopstvenom inboxu, šaljete ili zakazujete, pa vidite ko ga je otvorio, šta je kliknuo i ko se odjavio.",
+      "Obrasci za prijavu i obrasci za kontakt su način na koji ljudi dolaze na vaše liste sa sajta. Agent može da pripremi kampanju za vas, ali je samo osoba šalje."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Klijenti</strong> › <strong>Bilten</strong> ima četiri reda: <strong>Kampanje</strong>, <strong>Učinak</strong>, <strong>Obrasci za prijavu</strong> i <strong>Podešavanja</strong>.",
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> sadrži obrasce preko kojih vam ljudi pišu.",
+      "Otvorite listu kontakata i pritisnite <strong>Pošalji bilten ovoj listi</strong> ili <strong>Obrazac za prijavu za ovu listu</strong>, i lista je već izabrana."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Sanduče tima za slanje, povezano pod <strong>Admin</strong> › <strong>Imejl adrese</strong>. Odgovori se vraćaju na njega.",
+      "Lista kontakata. Pogledajte <lists>Kontakti i CRM</lists>.",
+      "Vaša poštanska adresa pod <strong>Bilten</strong> › <strong>Podešavanja</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog imejla."
+    ]
+  },
+  "campaign": {
+    "title": "Napišite i pošaljite kampanju",
+    "steps": [
+      "Idite na <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Kampanje</strong> i pritisnite <strong>Nova kampanja</strong>.",
+      "Dajte joj <strong>Naziv</strong> za vaš tim, izaberite kome se <strong>Šalje</strong>, izaberite raspored ili dizajn pod <strong>Počni od</strong>, pa pritisnite <strong>Napravi kampanju</strong>.",
+      "Stranica kampanje navodi šta još nedostaje pod <strong>Proveri pre slanja</strong>. Izaberite adresu <strong>Od</strong> i napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>.",
+      "Pritisnite <strong>Napiši imejl</strong>. Otvara se alat za izradu.",
+      "Dodajte blokove — <strong>Naslov</strong>, <strong>Tekst</strong>, <strong>Slika</strong>, <strong>Dugme</strong>, <strong>Kolone</strong> i još — i podesite fontove i boje pod <strong>Stil imejla</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
+      "Pritisnite <strong>Pošalji probu u moj inbox</strong> i pročitajte je kao što će je primalac pročitati.",
+      "Pritisnite <strong>Pošalji…</strong>. Nessie čita listu i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji ljudima: …</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vreme."
+    ],
+    "after": [
+      "U alatu za izradu, otvorite <strong>Asistent</strong> u traci naslova ili pod <strong>Više radnji na stranici</strong>. Istaknuti <strong>Dizajner biltena</strong> otvara se prvi: zamolite ga da napiše, preraspodeli ili stilizuje imejl. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć za stranicu. Zatvaranje i ponovno otvaranje vraća vas u Dizajnera biltena sa sačuvanim razgovorom.",
+      "Imejlovi odlaze oko dvadeset u minuti. Poslat imejl ne može da se povuče, a poslata kampanja ne može da se menja; koristite <strong>Dupliraj</strong> da od nje napravite novu."
+    ],
+    "figure": {
+      "alt": "Alat za izradu biltena sa imejlom sastavljenim od naslova, slike, teksta i dugmeta, i spiskom blokova pored njega.",
+      "caption": "Alat za izradu: blokovi levo, imejl kakav će izgledati u sredini."
+    }
+  },
+  "report": {
+    "title": "Pogledajte kako je kampanja prošla",
+    "text": [
+      "Otvorite poslatu kampanju. <strong>Pregled</strong> pokazuje koliko je ljudi otvorilo, kliknulo, odjavilo se i vratilo se nazad, svaki u poređenju sa vašim prosekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navode svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo ljudima koji su se od tada pridružili listi, ili ljudima koji je nisu otvorili. <strong>Bilten</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete."
+    ],
+    "figure": {
+      "alt": "Izveštaj poslate kampanje, sa pločicama za otvoreno, kliknuto, odjavljeno i vraćeno, i grafikonom prvih 24 sata.",
+      "caption": "Izveštaj poredi svaku kampanju sa vašim prosekom."
+    }
+  },
+  "followUp": {
+    "title": "Neka agent prati",
+    "text": [
+      "Na kampanji, <strong>Ko prati</strong> navodi agenta, ili <strong>Niko</strong>. Agent saznaje ko je otvorio, kliknuo ili se odjavio, po jednu seriju u isto vreme, i može da im piše. Sve što želi da pošalje čeka da osoba to odobri. Postavite podrazumevano za svaki bilten, ili jedno po listi, pod <strong>Podešavanja</strong> › <strong>Ko prati</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Prikupljajte prijave na sajtu",
+    "steps": [
+      "Idite na <strong>Bilten</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>.",
+      "Izaberite listu u koju se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da obrazac ima sopstvenu novu listu — i <strong>Jezik</strong>. Pritisnite <strong>Napravi obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong>, napišite šta obrazac kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong> i izaberite sanduče sa kog dolazi imejl za potvrdu.",
+      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje."
+    ],
+    "after": [
+      "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu."
+    ]
+  },
+  "contact": {
+    "title": "Primajte poruke preko obrasca za kontakt",
+    "steps": [
+      "Idite na <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> i pritisnite <strong>Novi obrazac za kontakt</strong>.",
+      "Izaberite listu u koju se ljudi pridružuju i <strong>Jezik</strong>, pa pritisnite <strong>Napravi obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong>, podesite <strong>Polja</strong> — imejl, ime, telefon, poruku, izbore, polja za štikliranje — i pod <strong>Obavesti ovo sanduče</strong>, izaberite ko dobija imejl za svaku poruku.",
+      "Kopirajte kod iz <strong>Dodajte na svoj sajt</strong>, ili podelite link."
+    ],
+    "after": [
+      "Svaka poruka čuva se na kartici <strong>Poruke</strong>, a osoba se poklapa sa zapisom u vašem CRM-u ili se dodaje kao nova. Polje za marketing nikada nije obavezno. Ko ga štikira dobija imejl za potvrdu, a kampanje do njega dopiru tek kada potvrdi."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Kampanja koja se piše. Čuva se sama i ništa se ne šalje."
+      },
+      {
+        "term": "Zakazano",
+        "meaning": "Izlazi u prikazano vreme. <strong>Ukloni zakazivanje</strong> je vraća u nacrt."
+      },
+      {
+        "term": "Šalje se",
+        "meaning": "Izlazi, uz to koliko je do sada izašlo."
+      },
+      {
+        "term": "Pauzirano",
+        "meaning": "Vaš provajder imejla je tražio pauzu, ili sanduče nije moglo da se dostigne. Stranica kaže kada nastavlja."
+      },
+      {
+        "term": "Izostavljeno",
+        "meaning": "Na listi, ali nije poslato: odjavljen, odbio marketing, ranije vraćen, nema adrese, ili duplirana adresa."
+      },
+      {
+        "term": "Prima prijave",
+        "meaning": "Obrazac za prijavu radi. Prestaje kada nema listu ili sanduče za potvrdu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Svaki imejl nosi podnožje sa linkom za odjavu za listu i za svaki bilten vašeg tima. Odjava radi odmah.",
+      "Imejl se šalje na jeziku na kome ga pišete. Samo podnožje prati jezik podešen za pošiljaoca.",
+      "Svako u timu može da piše i šalje listama tima, sa sandučeta sa kog sme da šalje.",
+      "Slike dolaze iz jedne fascikle u Dokumentima, koju birate pod <strong>Podešavanja</strong> › <strong>Slike</strong>.",
+      "Da zaustavite botove na obrascima, dodajte Cloudflare Turnstile ili hCaptcha pod <strong>Podešavanja</strong> › <strong>Zaštita od neželjene pošte</strong>."
+    ]
+  }
+}

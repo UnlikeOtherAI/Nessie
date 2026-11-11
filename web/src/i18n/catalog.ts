@@ -6,9 +6,6 @@
 // a blank on the page. `pnpm lint:translations` holds the other languages to
 // the same shape.
 //
-// The namespaces in `english-only.json` — the docs and the Solutions articles —
-// exist in British English alone, and every language reads them from there.
-//
 // Each catalog is its own chunk, fetched only for the language being read.
 // The prerender loads every namespace before it renders; the browser loads
 // the ones the first page needs before it hydrates, and any other the moment
@@ -64,9 +61,9 @@ import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type terms from './locales/en-gb/terms.json'
-import englishOnly from './english-only.json'
+import type pageMeta from './locales/en-gb/pageMeta.json'
 import { useCopyLocale } from './locale-context'
-import { DEFAULT_LOCALE, type LocaleCode } from './locales'
+import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   agentAutomations: typeof agentAutomations
@@ -106,6 +103,7 @@ export type Catalogs = {
   localModelsGuide: typeof localModelsGuide
   mcp: typeof mcp
   newsletter: typeof newsletter
+  pageMeta: typeof pageMeta
   privacy: typeof privacy
   projectManagement: typeof projectManagement
   projectsGuide: typeof projectsGuide
@@ -135,13 +133,8 @@ export const registerCatalogs = (sources: CatalogLoaders) => {
 const loaded = new Map<string, unknown>()
 const loading = new Map<string, Promise<unknown>>()
 
-const ENGLISH_ONLY: ReadonlySet<string> = new Set(englishOnly.namespaces)
-
-/** A namespace written in English only: the docs and the Solutions articles. */
-export const isEnglishOnly = (namespace: Namespace): boolean => ENGLISH_ONLY.has(namespace)
-
 const keyFor = (locale: LocaleCode, namespace: string) =>
-  `./locales/${ENGLISH_ONLY.has(namespace) ? DEFAULT_LOCALE : locale}/${namespace}.json`
+  `./locales/${locale}/${namespace}.json`
 
 export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Promise<Catalogs[N]> => {
   const key = keyFor(locale, namespace)

@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Primii pași",
-    "text": "În Nessie Admin, deschideți Site agents pentru echipa selectată, înregistrați originea securizată exactă a site-ului și copiați scriptul de instalare. Adăugați acest script în site pentru a afișa chatul. Nessie folosește aceeași integrare în panoul Help, unde utilizatorii pot comuta între ajutorul pe pagină și Chat.",
+    "text": "În Nessie Admin, deschideți Site agents pentru echipa selectată, înregistrați originea securizată exactă a site-ului și copiați scriptul de instalare. Adăugați acest script în site pentru a afișa chatul. Nessie folosește aceeași integrare în panoul Ajutor, unde utilizatorii pot comuta între ajutorul pe pagină și Chat.",
     "setUp": "Configurați un agent de site"
   }
 }

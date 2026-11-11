@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir kanal, müşterilerinizin yazdığı bir adrestir: web sitenizdeki bir sohbet balonu, Facebook Sayfanız ya da Instagram hesabınız, paylaşılan bir e-posta adresi ya da bir cep numarası. Bir kez bağlayın; mesajları Clients gelen kutusuna düşer ve orada ekibiniz ile kanala yerleştirdiğiniz ajanlar yanıtlar."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> her kanalı listeler; üstte <strong>Kanal ekle</strong> bulunur.",
+      "Clients menüsünde her kanalın kendi satırı, <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altındadır.",
+      "Cep numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında, paylaşılan e-posta adresleri ise <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altındadır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Bir kanal eklemek için bir kuruluş sahibi ya da yöneticisi gerekir.",
+      "Facebook ve Instagram için: Mesajlaşma görevi ile yönettiğiniz bir Facebook Sayfası ve Instagram için o Sayfaya bağlı bir profesyonel hesap.",
+      "E-posta için: <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış paylaşılan bir ekip adresi."
+    ]
+  },
+  "websiteChat": {
+    "title": "Web sitenize bir sohbet ekleyin",
+    "steps": [
+      "<strong>Kanallar</strong>’a gidin, <strong>Kanal ekle</strong>’ye basın ve <strong>Web sitesi sohbeti ekle</strong>’yi seçin.",
+      "Bir <strong>Ad</strong> verin, isterseniz web sitenizi ekleyin ve <strong>Oluştur</strong>’a basın. Tasarım sayfası canlı önizlemeyle açılır.",
+      "<strong>Size özel yapın</strong> altında rengi, simgeyi, köşeyi, düğme metnini ve karşılama mesajını seçin.",
+      "<strong>Yazmadan önce</strong> altında bir ad ve e-posta isteyip istemeyeceğinize, ziyaretçilerin şartlarınızı kabul etmesi gerekip gerekmediğine karar verin.",
+      "<strong>Kimler yanıtlar</strong> altında yanıt verecek kişileri ekleyin ve <strong>Bu klasörlerden yanıtla</strong> altında ajanın yanıt verebileceği Belgeler klasörlerini seçin. Klasör olmadan her sohbet ekibinize gider.",
+      "<strong>Güvende tutun</strong> altında, sitenizi <strong>İzin verilen web siteleri</strong> altına ekleyin ve bir günde gönderebileceği otomatik yanıt sayısını belirleyin.",
+      "<strong>Web sitenizde yayınlayın</strong> altında <strong>Kodu kopyala</strong>’ya basın ve satırı sitenizdeki kapanış body etiketinin hemen önüne yapıştırın."
+    ],
+    "after": [
+      "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer."
+    ],
+    "figure": {
+      "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",
+      "caption": "Balonu tasarlayın ve ziyaretçilerin göreceği gibi görün, sonra tek satırlık kodu kopyalayın."
+    }
+  },
+  "meta": {
+    "title": "Facebook ve Instagram’ı bağlayın",
+    "steps": [
+      "<strong>Kanal ekle</strong>’de, <strong>Facebook ve Instagram</strong> için <strong>Bağlan</strong>’a basın ve Facebook ile oturum açın.",
+      "Nessie’ye geri dönün ve istediğiniz her Sayfa için <strong>Facebook mesajları</strong> ile <strong>Instagram mesajları</strong> seçeneklerini işaretleyin.",
+      "Gelen kutusundan yanıtlamak için <strong>Yanıtları Nessie’den gönder</strong> seçeneğini açık bırakın. Şimdilik yalnızca okumak için kapatın — ve bu hesaplara başka bir araç zaten yanıt veriyorsa, müşteriler iki yanıt almasın diye önce o aracı kapatın.",
+      "İşaretlediğiniz kanalları sayan düğmeye basın, örneğin <strong>2 kanalı bağla</strong>. İlk kanalın sayfası açılır."
+    ],
+    "after": [
+      "Instagram için, Instagram uygulamasında Mesaj denetimleri altında <strong>Mesajlara erişime izin ver</strong> seçeneğini açın; aksi halde mesaj gelmez. Nessie yalnızca özel mesajları işler; gönderileri ya da yorumları değil."
+    ]
+  },
+  "email": {
+    "title": "Paylaşılan bir e-posta adresini yanıtlayın",
+    "steps": [
+      "<strong>Kanal ekle</strong>’de <strong>E-posta</strong> için <strong>Posta kutusu seç</strong>’e basın, ekibin posta kutusunu seçin ve <strong>Posta kutusu ekle</strong>’ye basın. Ekibin herkesi paylaşılan iletilerini daha sonra okuyabilir.",
+      "Kanal <strong>Yalnızca okuma</strong> olarak başlar. Bu adresten artık başka hiçbir şey yanıt vermediğinde, <strong>Nessie’den göndermeye başla</strong> alanını doldurun ve <strong>Göndermeyi etkinleştir</strong>’e basın.",
+      "<strong>Gelen postaları şu kişi olarak okur</strong> altında ekipte kalacak birini seçin; Nessie posta kutusunu onun erişimiyle okur."
+    ],
+    "after": [
+      "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar."
+    ]
+  },
+  "sms": {
+    "title": "Bir cep numarası ekleyin",
+    "text": [
+      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler: işletmeyi ve ülkeyi seçin, ülkenin başvurusunu gönderin ve onay bekleyin, ardından bir numara seçip aylık ödeyin. Onu kullanacak ekibi seçin ve <strong>Gelen kısa mesajlar nereye gitmeli?</strong> altında <strong>Clients gelen kutusu</strong> ya da bir ajanı seçin.",
+      "Kısa mesajlar ekibin önceden ödenmiş kredilerinden ücretlendirilir. Sunucunuzda kısa mesajlaşma kurulu olmalıdır; değilse sayfa bunu söyler."
+    ]
+  },
+  "agents": {
+    "title": "Kimin yanıt vereceğini seçin",
+    "text": [
+      "Bir kanalın sayfasında <strong>Kim yanıtlayabilir</strong> kişileri listeler: bir <strong>Yanıtlayıcı</strong> okur ve yanıtlar; bir <strong>Yönetici</strong> ayrıca kimin erişebileceğine ve kanalın nasıl kurulacağına karar verir. <strong>Kişi ekle</strong>’ye basın, bir <strong>Rol</strong> seçin ve <strong>Erişim ekle</strong>’ye basın.",
+      "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar ya da yanıtlar. Ekipteki herkes, istediği zaman bir sohbeti ondan devralabilir."
+    ],
+    "figure": {
+      "alt": "Bir kanalın sayfasındaki Ajanlar bölümü; bir ajan otomatik yanıtlamaya ayarlı ve seçilebilecek üç rol.",
+      "caption": "Bir kanaldaki her ajanın bir rolü vardır; istendiğinde yardım etmekten otomatik yanıtlamaya kadar."
+    }
+  },
+  "services": {
+    "title": "Müşterilerin bir şey istemesine izin verin",
+    "text": [
+      "Bir hizmet, bir müşterinin kanalın ajanından yapmasını isteyebileceği bir şeydir; örneğin bir masa ayırtmak ya da bir siparişe bakmak. <strong>Hizmetler</strong> altında <strong>Hizmet ekle</strong>’ye basın, adını verin, <strong>Adımlar</strong>’ı yazın, <strong>Müşterinin verdiği bilgiler</strong>’i listeleyin ve neleri kullanabileceğini ve yalnızca bir şeye bakıp bakmayacağını ya da bir şeyi değiştirip değiştirmeyeceğini seçin. Çalışmadan önce her isteği görmek için <strong>Her isteği bir kişi onaylar</strong>’ı işaretleyin. Kanalın önce bir ajana ihtiyacı vardır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "İstendiğinde yardım eder",
+        "meaning": "Ajan, biri istediğinde okur ve taslak hazırlar. Gönderdiği her şeyi bir kişi onaylar."
+      },
+      {
+        "term": "Onay için taslaklar",
+        "meaning": "Ajan her yeni ileti için bir yanıt taslağı hazırlar. Her birini bir kişi onaylar."
+      },
+      {
+        "term": "Otomatik yanıtlar",
+        "meaning": "Ajan yeni iletileri kendi başına yanıtlar."
+      },
+      {
+        "term": "İstek üzerine · Taslak",
+        "meaning": "E-postadaki iki rol. Ajan yanıtları hazırlar; bir kişi gözden geçirip Gönder’e basar."
+      },
+      {
+        "term": "Yalnızca okuma",
+        "meaning": "İletiler gelir, ama henüz kimse Nessie’den yanıt veremez."
+      },
+      {
+        "term": "Yeniden bağlanmalı",
+        "meaning": "Hizmet Nessie’nin erişimini kabul etmeyi bıraktı. <strong>Yeniden bağlan</strong>’a basın."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "WhatsApp henüz bir Clients kanalı olarak kullanılamıyor.",
+      "Facebook ve Instagram, müşterinin son mesajından sonraki 24 saat içinde yanıt verilmesine izin verir.",
+      "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
+      "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
+      "<strong>Posta kutuları</strong> altındaki <strong>Posta kutusu bağla</strong> ile kendi adınıza bağladığınız posta kutuları, kendi postalarınızdır. Bir ekip kanalı değildir."
+    ]
+  }
+}

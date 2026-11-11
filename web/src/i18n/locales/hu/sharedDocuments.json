@@ -1,0 +1,71 @@
+{
+  "intro": "A legtöbb csapat tudását egyszerre négy helyen tartja: egy megosztott meghajtón, egy wikin, amelyet senki sem frissít, e-mailben körbeküldött táblázatokban, és annak a postafiókjában, aki az utolsó változatot írta. Az ügynökök nem segíthetnek olyan dokumentumokkal, amelyeket nem találnak meg. A Nessie-ben a tervek, jegyzetek, táblázatok és fájlok, amelyekre a csapata dolgozik, egy helyen vannak, és az ügynökei Ön mellett dolgoznak bennük — ugyanazzal a hozzáféréssel, mint mindenki más.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumentumok mappafával a bal oldalon, és az Indítási terv dokumentum megnyitva a jobb oldalon.",
+      "caption": "Egy kávézólánc tavaszi indítása: terv, receptek, beszállítói árajánlatok, menüköltségek és fotók egy mappában."
+    },
+    "spreadsheet": {
+      "alt": "Egy táblázat a Nessie-ben, alkalmazott szűrővel és egy szalaggal egy olyan változatról, amelyet mielőtt egy ügynök sorokat törölt, mentettek.",
+      "caption": "Egy ügynök három sort törölt. A Nessie előbb mentett egy változatot, és ezt megmondja."
+    },
+    "share": {
+      "alt": "Egy dokumentum Megosztás párbeszédablaka, egy személlyel, aki szerkesztheti.",
+      "caption": "Megosztás a saját dokumentumaiból, megtekintési vagy szerkesztési joggal, két kattintással."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Egy hely mindenre, amit a csapata leír",
+      "text": [
+        "Minden személynek van <strong>Saját dokumentumai</strong>. Minden projektnek saját mappája van, a projekten belül és a Dokumentumokban is. A terek azt tartják, amit egy csoport megoszt, például a cég egész szabályzatait. Feltölthet bármit — PDF-eket, irodai fájlokat, fényképeket, archívumokat —, vagy írhat a Nessie-ben: dokumentumokat, táblázatokat, amelyeket többen egyszerre szerkeszthetnek, és kattintható wireframe-eket. Mindezt oszlopokban, fában vagy listában böngészheti, a számítógépén vagy a telefonján."
+      ]
+    },
+    "agents": {
+      "title": "Az ügynökök ott olvasnak és írnak, ahol Ön dolgozik",
+      "items": [
+        "<strong>Kérdezzen, és megtalálja a dokumentumot.</strong> Egy ügynök keresi azokat a dokumentumokat, amelyeket olvashat, és azok alapján válaszol.",
+        "<strong>Nézze, ahogy ír.</strong> Amikor egy ügynök jelentést ír, látja, ahogy a szöveg megérkezik. Bármikor leállíthatja, és semmi sem mentődik.",
+        "<strong>Asszisztens minden dokumentum mellett.</strong> Nyomja meg az <strong>Asszisztens</strong> gombot bármely megnyitott dokumentumon, és kérjen változtatást; az ügynök a lapot szerkeszti, amelyet Ön néz.",
+        "<strong>Élő táblázatok.</strong> Egy ügynök kitölt vagy rendez egy táblázatot, miközben Ön nézi, ahogy a cellák változnak, és mindenki látja, ki van benne."
+      ]
+    },
+    "control": {
+      "title": "Ön dönti el, ki mit lát",
+      "text": [
+        "Az határozza meg, ki láthat egy dokumentumot, hogy hol van: a saját dokumentumai az Önéi, egy projekt dokumentumai a projekté, a tér pedig azoknak nyitott, akiket Ön hozzáad. Az ügynökök pontosan ugyanazokat a szabályokat követik — egy ügynök, akit nem engednek be egy térbe, nem olvashatja, bárki kéri is. Az Információk egyszerű szavakkal megmondja, ki láthat bármely dokumentumot."
+      ],
+      "items": [
+        "<strong>Az ügynöki piszkozatok Önre várnak.</strong> Ami egy ügynök piszkozatában van, átnézésre van jelölve. Látja a módosításokat, egy megjegyzésben másikat kérhet, vagy közzéteheti.",
+        "<strong>Minden módosítás verzió.</strong> Bármely korábbi verzióhoz visszatérhet, akár egy személy, akár egy ügynök készítette. A táblázatok magukból mentenek egy verziót, mielőtt bármi pusztító történne.",
+        "<strong>A törlés kétszer kérdez</strong>, ha egy egész munkát tartalmazó mappát törölne mindenki számára."
+      ]
+    },
+    "watch": {
+      "title": "Figyelő ügynökök",
+      "text": [
+        "Mondja meg egy ügynöknek, hogy nézze át a projektmappát, valahányszor valaki ment bele. Megvárja, amíg a szerkesztések abbamaradnak, pontosan elolvassa, mi változott, és a kiválasztott csatornában jelent: ellenőrzi a szerződést a szabályai szerint, aktuálisan tartja az összefoglalót, vagy megmondja a csapatnak, hogy az árlista változott."
+      ]
+    },
+    "anywhere": {
+      "title": "A telefonján, a számítógépén, a ChatGPT-ben",
+      "text": [
+        "Töltsön fel fényképeket közvetlenül a telefonjáról egy mappába, és küldjön egy dokumentumot a telefon megosztási lapján keresztül. A Nessie Computer alkalmazással a saját számítógépén lévő mappa a csapata dokumentumainak másolatát tartja naprakészen, mindkét irányban. A csatlakoztatott ChatGPT, Claude és más MI-alkalmazások pedig ugyanazokat a dokumentumokat olvashatják és szerkeszthetik, mint Ön."
+      ]
+    },
+    "try": {
+      "title": "Próbálja ki öt perc alatt",
+      "steps": [
+        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az <strong>Új</strong> → <strong>Mappa</strong> lehetőséget. Nevezze el arról, amin éppen dolgozik.",
+        "Húzzon bele néhány fájlt: egy árlistát, egy szerződést, a múlt havi jegyzeteket.",
+        "Egy beszélgetésben kérje meg a Személyi asszisztensét, hogy olvassa el őket, és írjon egy egyoldalas összefoglalót ugyanabba a mappába. Nézze, ahogy ír.",
+        "Nyissa meg az összefoglalót, nyomja meg a <strong>Szerkesztés</strong> gombot, és változtasson meg egy sort. Majd nyissa meg a <strong>Verziótörténet</strong> részt, hogy mindkét verziót lássa.",
+        "Kattintson jobb gombbal az összefoglalóra, válassza a <strong>Megosztás…</strong> lehetőséget, és ossza meg egy munkatársával."
+      ],
+      "after": [
+        "Minden lépést elmagyaráznak az útmutatók: <documents>Dokumentumok</documents>, <spreadsheets>Táblázatok</spreadsheets> és <folderSync>Dokumentumok szinkronizálása a számítógépére</folderSync>."
+      ]
+    }
+  },
+  "cta": "Beszéljen velünk a dokumentumairól"
+}

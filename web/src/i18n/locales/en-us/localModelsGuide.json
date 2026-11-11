@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "An agent's answers are written by a model. Usually that is a model your organization offers through Nessie, paid for with team credits. Nessie Computer lets an agent use AI from a computer of yours instead: an AI plan you already pay for, or a model running on your own hardware.",
+      "The agent stays in Nessie either way: its instructions, tools, permissions and conversations do not move. Only the writing of each answer happens elsewhere."
+    ]
+  },
+  "kinds": {
+    "title": "Two different things",
+    "text": [
+      "These look alike in the model list, but they are not the same, and the difference matters for where your data goes."
+    ],
+    "terms": [
+      {
+        "term": "Your own AI plan: Codex or Claude Code",
+        "meaning": "Codex or Claude Code is installed and signed in on your computer. Nessie Computer hands it each request, and the program sends it to OpenAI or Anthropic under your own plan. The model runs in their cloud, not on your computer. Nessie adds no fee and uses no team credits for it."
+      },
+      {
+        "term": "A model you host: Ollama or another model server",
+        "meaning": "The model's weights run on hardware you control: Ollama, or any server that answers the OpenAI chat API, such as llama.cpp, LM Studio, vLLM or Strata. It can be on the computer itself or on another machine on your local network. Requests go from Nessie Computer to that server and nowhere else."
+      }
+    ],
+    "after": [
+      "In both cases Nessie still builds the request, so the agent's context — the conversation and what it read for the job — travels to that computer, and with a plan, on to OpenAI or Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>: whether people may use AI on their own computers at all. Organization owners and admins only.",
+      "Nessie Computer on the computer, the team at the top, then the <strong>AI</strong> tab: Claude Code and Codex under <strong>On this computer</strong>, and <strong>Model servers</strong>.",
+      "The agent's <strong>Settings</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
+      "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>: each computer's local models, with <strong>Pause local models</strong> and <strong>Disconnect local models</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Nessie Computer installed on the computer and added to the team you work in. See <setup>Set up Nessie Computer</setup>.",
+      "For a plan: Codex or Claude Code installed and signed in on that computer.",
+      "For a hosted model: Ollama or another model server running, with the model you want loaded. Nessie never downloads or starts a model for you.",
+      "An agent you own. Only the computer's owner can choose its AI for their own agents."
+    ]
+  },
+  "allow": {
+    "title": "Allow AI on people’s own computers",
+    "text": [
+      "An organization owner or admin does this once. It allows the setup and nothing more: nobody's computer or model is chosen by it."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>AI models</strong>, with your organization selected under <strong>Whose AI models</strong>.",
+      "On <strong>AI on people’s own computers</strong>, switch on <strong>Let people use AI on their own computers</strong>. It now reads <strong>On for everyone</strong>.",
+      "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
+    ],
+    "after": [
+      "Choose a team under <strong>Whose AI models</strong> to set it for that team alone. A team cannot turn on what the organization turned off, and a team set by a locked organization shows <strong>Locked by the organization</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Use Codex or Claude Code",
+    "steps": [
+      "On the computer, sign in to Codex or Claude Code once: run <code>codex</code> or <code>claude</code> in a terminal.",
+      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and <strong>Make available</strong> is on.",
+      "In Nessie, open the agent's <strong>Settings</strong> › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer's name.",
+      "Read the note under the field — your prompts and replies go to OpenAI or Anthropic under your plan — and save."
+    ],
+    "after": [
+      "More detail, including what to do when it is signed out: <agents>Run it on Codex or Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab for one team: Claude Code signed in with Make available on, Codex not installed, no ChatGPT plans, and one model server, Studio GPU, online with the model it reports.",
+      "caption": "The AI tab shows what this computer offers the selected team: Claude Code and Codex on their own sign-ins, and the model servers you added."
+    }
+  },
+  "server": {
+    "title": "Add a model server",
+    "text": [
+      "Ollama on its usual port on the computer itself is found by itself. Any other server — or Ollama somewhere else — you add once, by its address."
+    ],
+    "steps": [
+      "On the computer, open Nessie Computer, choose the team, and open <strong>AI</strong>.",
+      "Under <strong>Model servers</strong>, press <strong>Add a model server</strong>.",
+      "<strong>Name</strong>: any name you will recognize, such as “Studio GPU”. It is the name in the agent's model list.",
+      "<strong>Server address</strong>: the address of its API, usually ending in <code>/v1</code>. A server on this computer at port 8080 is <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Where it runs</strong>: <strong>On this computer</strong>, or <strong>On my local network</strong> for another machine.",
+      "<strong>API key (optional)</strong>: only if your server asks for one.",
+      "Press <strong>Save server</strong>. When the server answers, it shows <strong>Online</strong> with the models it reports."
+    ],
+    "after": [
+      "<strong>Check connections</strong> asks every server again. <strong>Manage</strong> on a server changes its name, address or key, or removes it.",
+      "Nessie uses the models the server says it has, with the context size and image support it reports. The address should be a real model server on your hardware, not a relay to a cloud service; Nessie cannot tell the difference."
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab, with the Model server form open: Name, Server address, Where it runs set to On this computer, and an optional API key.",
+      "caption": "Add a model server once per team on that computer. The agent's model list then shows each model it reports."
+    }
+  },
+  "network": {
+    "title": "A server on another machine",
+    "text": [
+      "Choose <strong>On my local network</strong> when the model runs on another machine, for example a GPU box in the office. Only the computer with Nessie Computer needs it; the server machine needs nothing from Nessie, but it must listen on an address that computer can reach, not only on its own loopback."
+    ],
+    "items": [
+      "Accepted: loopback, private addresses (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) and private IPv6 addresses (<code>fc00::/7</code>), or a name that resolves only to those.",
+      "Refused: public addresses, link-local addresses, and VPN ranges outside those, such as Tailscale's <code>100.x.x.x</code>. A name that resolves to a mix of private and public addresses is refused too.",
+      "The computer with Nessie Computer must be on and connected for the agent to use the server."
+    ]
+  },
+  "choose": {
+    "title": "Choose it for an agent",
+    "steps": [
+      "Open the agent's <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+      "Open the model field. Under <strong>Your computers</strong>, choose the model; a model from a server you added is named after the server, such as “Studio GPU · qwen3:8b”. Typing in the field searches by either name.",
+      "Save. The agent's page then says where it runs."
+    ],
+    "after": [
+      "There is no approval on the computer: choosing and saving is the approval, and only the computer's owner can do it."
+    ]
+  },
+  "check": {
+    "title": "Check that it works",
+    "steps": [
+      "Ask the agent something short in its conversation.",
+      "Check that it answers, and that the conversation header or its page names the computer it runs on.",
+      "If it does not answer, read the message under its model field, the computer's <strong>AI that runs on this computer</strong> in <strong>Admin</strong> › <strong>Computers</strong>, and <strong>AI inference provider</strong> in your settings. The words are explained below."
+    ],
+    "after": [
+      "A computer that shows <strong>Online</strong> is not the same as its models being available: the connection and the model servers report separately. While Nessie Computer runs it keeps trying to reconnect by itself, so open it rather than disconnecting the computer or adding it again."
+    ]
+  },
+  "share": {
+    "title": "Let your team use it",
+    "text": [
+      "A team agent running on your computer answers your teammates only while you share that computer with everyone in the team: <strong>Everyone in</strong> your team, in the computer's <strong>Access</strong> menu in the Computers list or on its <strong>People</strong> tab. Your teammates then see “Runs on” the computer, shared with your team. Turn the share off and their next message waits for you.",
+      "Everyone shares the computer's capacity, usually one request at a time. Requests wait their turn; nobody goes first."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "The model server answered and reported its models."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer or the model server is not answering. A brief connection failure recovers automatically when the computer and model server are reachable again; you do not need to reconnect or choose the model again. If it stays offline, open Nessie Computer on that computer and check the server is running."
+      },
+      {
+        "term": "No models reported",
+        "meaning": "The server answered but listed no models. Load a model on it, then press <strong>Check connections</strong>."
+      },
+      {
+        "term": "Local model busy — new messages wait their turn",
+        "meaning": "Someone else's request is running on that computer. Yours runs next."
+      },
+      {
+        "term": "Local model not shared with your team",
+        "meaning": "The agent runs on a teammate's computer they have not shared with the team. Only they can share it."
+      },
+      {
+        "term": "Choose again",
+        "meaning": "The model changed or left the server. Choose it again in the agent's model field and save."
+      },
+      {
+        "term": "Signed out, Turned off on, Not on",
+        "meaning": "For Codex and Claude Code: sign in again, switch <strong>Make available</strong> back on, or install the program. See <agents>Run it on Codex or Claude Code</agents>."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Someone pressed <strong>Pause local models</strong>, or the computer's owner paused it. Resume it there."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An agent on your computer never falls back to a cloud model. If the computer is off, the agent tells you why and waits.",
+      "Codex and Claude Code are not local models. They run in OpenAI's and Anthropic's cloud on your plan.",
+      "A computer added to two organizations keeps separate model servers and permissions for each.",
+      "Up to 32 model servers can be saved for each team on a computer.",
+      "Changing a server's address or removing it means choosing the agent's model again; it never moves to another server by itself."
+    ]
+  }
+}

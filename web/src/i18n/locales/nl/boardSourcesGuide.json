@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Waarvoor gekoppelde bronnen dienen",
+    "text": [
+      "Als je werk al in GitHub, Jira, Linear of Trello staat, hoef je het niet te verplaatsen. Koppel het aan een bord, en de issues verschijnen daar als tickets naast die van Nessie, zodat mensen en agents vanaf één bord werken. Jij bepaalt of het bord de bronnen alleen leest of ze ook kan wijzigen."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "Op het bord: <strong>Configureren</strong> → <strong>Bordinstellingen…</strong> → <strong>Gekoppelde bronnen</strong>.",
+      "Op een bord met bronnen toont <strong>Configureren</strong> ook elke bron met <strong>Synchroniseren</strong>, en zegt wanneer die voor het laatst is bijgewerkt."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je moet lid zijn van het project, of eigenaar of beheerder van de organisatie.",
+      "Je hebt een account bij de provider nodig dat het werk kan zien. De synchronisatie draait als jij, dus het bord toont wat jouw account kan zien.",
+      "Voor GitHub open je je accountmenu → <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong> → <strong>Projecttools</strong>, en koppel daarna je account. Het heeft toegang tot de repository nodig en toestemming om de webhooks te beheren voor live-updates. Je kunt in plaats daarvan een klassiek persoonlijk toegangstoken gebruiken, met <code>repo</code>, <code>read:project</code> en <code>read:org</code>. Voeg <code>admin:repo_hook</code> toe voor live-updates; zonder dat controleert Nessie elke paar minuten op wijzigingen."
+    ]
+  },
+  "connect": {
+    "title": "Een bron koppelen",
+    "steps": [
+      "Open <strong>Bordinstellingen…</strong> → <strong>Gekoppelde bronnen</strong> en kies <strong>Een bron koppelen</strong>.",
+      "Kies onder <strong>Account</strong> een account dat je al hebt gekoppeld, of koppel er een: <strong>Aanmelden bij</strong> de provider, plak een sleutel, of plak bij GitHub je <strong>Persoonlijk toegangstoken</strong>.",
+      "Kies onder <strong>Wat je binnenhaalt</strong> de repository, het project, het bord of het team.",
+      "Kies <strong>Bron toevoegen</strong>. De eerste synchronisatie start en het werk verschijnt op het bord."
+    ],
+    "after": [
+      "Een bord kan meer dan één bron hebben, en de eigen Nessie-tickets blijven ernaast staan."
+    ]
+  },
+  "mapping": {
+    "title": "Statussen, velden en personen koppelen",
+    "text": [
+      "Na de eerste synchronisatie laten de instellingen van de bron zien wat Nessie vond, en jij bepaalt waar elk onderdeel naartoe gaat:"
+    ],
+    "items": [
+      "<strong>Statussen</strong>: welke kolomfase bij elke status van de provider hoort. Kies per kolom één <strong>Standaard</strong>, zodat Nessie weet welke status te gebruiken wanneer je een kaart verplaatst.",
+      "<strong>Velden</strong>: of elk veld van de provider wordt geïmporteerd, bijvoorbeeld als labels, of <strong>Niet geïmporteerd</strong>.",
+      "<strong>Personen</strong>: wie bij de provider wie in Nessie is. Personen worden <strong>Gekoppeld op e-mail</strong> waar de provider een adres deelt; kies de rest zelf. Wie <strong>Niet gekoppeld</strong> blijft, houdt op de kaart de naam van de provider.",
+      "<strong>Schrijfmodus</strong>: <strong>Alleen lezen</strong> laat de provider de leiding houden, dus een verplaatsing die de fase van een ticket zou wijzigen, wordt geweigerd. <strong>Lezen en schrijven</strong> laat een verplaatsing op het bord het issue bij de provider verplaatsen, onder het account dat het heeft gekoppeld."
+    ]
+  },
+  "sync": {
+    "title": "Houd het up-to-date",
+    "text": [
+      "Elke bron zegt hoe hij actueel blijft: <strong>Live-updates</strong>, <strong>Controleert elke</strong> paar minuten, of <strong>Alleen handmatig synchroniseren</strong>. <strong>Nu synchroniseren</strong> haalt wijzigingen meteen op. Gaat er iets mis, dan zegt de bron wat en biedt ernaast de oplossing: <strong>Opnieuw verbinden</strong>, <strong>Verbinden als mij</strong>, <strong>De koppeling hieronder bewerken</strong> of <strong>Nu opnieuw proberen</strong>. <strong>Pauzeren</strong> en <strong>Hervatten</strong> stoppen en herstarten de synchronisatie."
+    ]
+  },
+  "watchers": {
+    "title": "Laat mensen weten wanneer gekoppeld werk verandert",
+    "text": [
+      "<strong>Bordinstellingen…</strong> → <strong>Volgers</strong> noemt de mensen die een melding krijgen wanneer een gekoppeld ticket bij de provider wordt verplaatst of opnieuw toegewezen nadat het voor het eerst is geïmporteerd. Wijzigingen die in Nessie zijn gemaakt, en de eigen tickets van Nessie, melden hen niets."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teams over meerdere borden",
+    "text": [
+      "Een Linear-koppeling kan een heel team of geselecteerde Linear-projecten importeren, en elk project naar een eigen bord sturen, in dit project of een ander. Alleen de persoon die het Linear-account heeft gekoppeld, kan dit instellen. Op die borden beheert Linear de kolommen: hun namen, volgorde en nieuwe statussen volgen Linear, en verplaatsingen gebruiken de exacte Linear-status."
+    ]
+  },
+  "remove": {
+    "title": "Een bron verwijderen",
+    "text": [
+      "Kies <strong>Verwijderen</strong> bij de bron. Zijn tickets blijven als gewone tickets op het bord staan en stoppen met bijwerken. Er wordt niets verwijderd bij de provider."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Gereed</strong>: synchroniseert normaal.",
+      "<strong>Gepauzeerd</strong>: synchroniseren is gestopt tot iemand het hervat.",
+      "<strong>De provider accepteert deze verbinding niet meer</strong>: meld je opnieuw aan met <strong>Opnieuw verbinden</strong>.",
+      "<strong>De accounteigenaar is niet langer een actief lid</strong>: iemand anders koppelt het met <strong>Verbinden als mij</strong>.",
+      "<strong>Iets in de koppeling vraagt om een beslissing</strong>: een nieuwe status of een nieuw veld heeft een plek nodig.",
+      "<strong>Synchroniseren blijft mislukken</strong>: probeer <strong>Nu opnieuw proberen</strong>; blijft het mislukken, controleer dan de toegang van het account bij de provider."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een gekoppeld ticket toont de sleutel van de provider en een link terug naar het issue.",
+      "In de modus alleen-lezen beheert de provider de status, toegewezen persoon en titel van een ticket. Opmerkingen die in Nessie zijn geschreven, blijven in Nessie.",
+      "Prioriteit en aangepaste velden worden niet naar de provider teruggeschreven.",
+      "Borden van GitHub Projects zijn alleen-lezen.",
+      "Een bord verwijderen biedt aan de bronnen met hun tickets naar een ander bord te verplaatsen; zie <boards>Borden en tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Nieuwe GitHub-issues triëren",
+    "text": [
+      "Vraag je CTO of Agent Designer nieuwe issues uit een gekoppelde GitHub-repository te triëren. Zeg welk bord moet worden gebruikt, hoe labels en prioriteit worden gekozen, en wanneer een duplicaat mag worden gesloten. Bijvoorbeeld: „Voor nieuwe Kelpie-issues: label bugs en functieverzoeken, stel de prioriteit in, en koppel echte duplicaten en sluit ze. Laat onzekere duplicaten open. Alleen triëren; implementeer niets.” De agent zoekt het project, de repository en zijn eigen identiteit voor je op; je hoeft geen interne ID’s op te geven."
+    ],
+    "steps": [
+      "Koppel de repository in <strong>Bordinstellingen…</strong> → <strong>Gekoppelde bronnen</strong> met <strong>Lezen en schrijven</strong>. Nessie registreert live-updates wanneer het gekoppelde GitHub-account webhooks toestaat.",
+      "Een eigenaar of beheerder van de organisatie moet om de regel vragen. In een direct gesprek kan de CTO zijn eigen triggers instellen wanneer zijn eigenaar het recht <strong>Projectoperator</strong> heeft ingeschakeld. Of vraag de Agent Designer de CTO in te stellen. De CTO moet al lid zijn van een openbaar kanaal van dat project en de ticket-tools hebben die hij nodig heeft.",
+      "De agent antwoordt met een link naar de opgeslagen trigger. Open die om de repository, instructies en bestemming te controleren. Dezelfde regel staat onder <strong>Admin</strong> → <strong>Automatiseringen</strong>, met gebeurtenis <strong>Nieuw GitHub-issue</strong>. Pauzeer of bewerk hem daar, of vraag het de agent."
+    ],
+    "after": [
+      "Je kunt de regel ook zelf instellen: <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Nieuwe trigger</strong>. Kies de agent, <strong>Gebeurtenis</strong>, en dan <strong>Nieuw GitHub-issue</strong>.",
+      "Alleen issues die zijn aangemaakt nadat de regel is geïnstalleerd, komen in aanmerking. Oudere issues, opmerkingen, bewerkingen en herhaalde webhookleveringen importeren start geen nieuwe triage. Elk binnenkomend issue krijgt een eigen gesprek in het gekozen kanaal.",
+      "De agent kan de tickets van het project vergelijken en de labels, prioriteit, opmerkingen en gesloten status van het binnenkomende issue wijzigen. Labels, opmerkingen en sluiten worden teruggeschreven naar GitHub. Prioriteit blijft in Nessie. Triage geeft de agent geen toegang tot computers en start geen implementatiewerk."
+    ]
+  }
+}

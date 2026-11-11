@@ -1,0 +1,130 @@
+{
+  "intro": "Oibríonn tú le gníomhaire mar a oibríonn tú le comhghleacaí: iarrann tú i gcomhrá nó i gcainéal, déanann sé an obair agus freagraíonn sé ann. Agus é ag obair, is féidir leat féachaint air, rud a bhfuil eolas air a chur leis, nó stad a chur leis. Nuair a theastaíonn cinneadh uaidh, iarrann sé ort ar chárta.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é.",
+      "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
+      "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
+      "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire."
+    ]
+  },
+  "start": {
+    "title": "Tosaigh comhrá",
+    "steps": [
+      "Oscail an gníomhaire ón roghchlár, nó brúigh <strong>Oscail comhrá</strong> ar a leathanach.",
+      "Tá bosca teachtaireachta ar leathanach tosaigh an ghníomhaire. Scríobh ann cad a theastaíonn uait, mar a scríobhfá chuig comhghleacaí, agus cuir comhaid ceangailte má chabhraíonn siad. Ar ríomhaire is féidir leat tosú ag clóscríobh a luaithe a osclaítear an leathanach; ar fhón tá an bosca ag bun an scáileáin.",
+      "Seol é. Tosaíonn sé sin comhrá nua le do theachtaireacht mar an chéad cheann ann, agus osclaítear é. Coinníonn gach comhrá a chomhthéacs féin, mar sin is fearr ábhar nua a thosú sa bhealach sin.",
+      "Nó brúigh ceist faoi <strong>Bain triail as ag iarraidh</strong> chun í a sheoladh mar do chéad teachtaireacht. Go dtí go labhraíonn tú leis an ngníomhaire tairgeann sé ceist amháin; ina dhiaidh sin, trí cinn a tharraingítear ó do chomhráite le déanaí leis.",
+      "Chun leanúint le hábhar roimhe seo, roghnaigh a chomhrá ón liosta ina ionad. Osclaíonn <strong>Comhrá nua</strong> sa liosta sin comhrá folamh.",
+      "Freagraíonn an gníomhaire sa chomhrá. Taispeántar a stádas sa liosta in aice le gach comhrá."
+    ]
+  },
+  "channels": {
+    "title": "Gníomhairí i gcainéal",
+    "items": [
+      "Cuir gníomhaire comhroinnte le cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
+      "Luaigh an gníomhaire le <strong>@</strong> chun rud a iarraidh air. I gcainéal le daoine eile, freagraíonn sé sa snáithe freagartha faoi do theachtaireacht, ionas go mbeidh an phríomhchomhrá inléite; i gcomhrá a bhfuil tú féin ann amháin, freagraíonn sé sa phríomhchomhrá.",
+      "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin.",
+      "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach."
+    ]
+  },
+  "watch": {
+    "title": "Féach air ag obair",
+    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>.",
+    "figureAlt": "Dhá ghníomhaire ag obair: taispeánann gach burbhoilg ainm an ghníomhaire, a smaoineamh is deireanaí, agus cnaipí sosa agus stadaimh",
+    "figureCaption": "Burbhoilg gníomhaire atá ag obair, le sos agus stad."
+  },
+  "steer": {
+    "title": "Athraigh an treo agus é ag obair",
+    "steps": [
+      "Clóscríobh sa chomhrá fad a bhíonn an gníomhaire fós ag obair. Deir an bosca teachtaireachta <strong>léann sé seo ag a chéim eile</strong>.",
+      "Seol é. Glacann an gníomhaire do theachtaireacht roimh a chéim eile agus déanann sé coigeartuithe, gan tosú as an nua.",
+      "Chun rud a rá leis an ngníomhaire ina aonar, scríobh isteach ina phróiseas smaoinimh ina ionad sin. Coinnítear an teachtaireacht sin <strong>ina phróiseas smaoinimh</strong> in ionad í a phostáil sa chomhrá, agus is féidir leat a fheiceáil cá léigh an gníomhaire í."
+    ],
+    "notes": [
+      "Nuair nach féidir leis an ngníomhaire teachtaireacht a ghlacadh i lár rite, deir an bosca <strong>feicfidh sé seo tar éis dó críochnú</strong> ina ionad.",
+      "Má chríochnaíonn an rith sula léigh sé teachtaireacht ó phróiseas smaoinimh, marcáiltear an teachtaireacht <strong>níor léigh sé seo</strong>. Seol arís é mura bhfuil sé ábhartha go fóill."
+    ]
+  },
+  "stop": {
+    "title": "Stad a chur le rith",
+    "steps": [
+      "Brúigh an cnaipe stadaimh ar burbhoilg an ghníomhaire sa chomhrá nó sa snáithe freagartha, nó ar a stádas ar leathanach an ghníomhaire. Tá cnaipe sosa ag an mburbhoilg freisin.",
+      "Taispeánann sé <strong>Ag stopadh…</strong> fad a chríochnaíonn an gníomhaire an chéim ina bhfuil sé. Stopann sé ag pointe sábháilte in ionad i lár gníomhaíochta.",
+      "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó curtha ar sos <strong>Lean ar aghaidh</strong>, tosaíonn an gníomhaire ón áit ar stop sé."
+    ],
+    "document": "Nuair a bhíonn gníomhaire ag scríobh doiciméid go beo, tá a <strong>Stad</strong> féin ag an doiciméad: <strong>Stad — ní shábhálfar aon rud</strong>. Coinníonn <strong>Folaigh</strong> ag scríobh sa chúlra é."
+  },
+  "approvals": {
+    "title": "Freagair an rud a iarrann sé",
+    "intro": "Sula ndéanfaidh an gníomhaire gníomh a theastaíonn duine dó, stopann sé agus postálann sé cárta sa chomhrá ina bhfuil sé ag obair. Deir an cárta cad ba mhaith leis a dhéanamh agus cén fáth.",
+    "steps": [
+      "Léigh an cárta. Osclaíonn <strong>Taispeáin na sonraí</strong> an ríomhphost, an tuairim nó an t-athrú iomlán a theastaíonn uaidh a dhéanamh.",
+      "Brúigh <strong>Ceadaigh</strong>, nó <strong>Seol</strong> le haghaidh ríomhphoist, chun ligean dó dul ar aghaidh. Leanann an gníomhaire ón áit ar stop sé.",
+      "Brúigh <strong>Cealaigh</strong> chun diúltú. Ní dhéanann an gníomhaire an gníomh sin."
+    ],
+    "notes": [
+      "Freagraítear gach cárta uair amháin. Imíonn cárta nach bhfreagraíonn duine ar bith as feidhm, agus ní tharlaíonn aon rud.",
+      "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
+      "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
+      "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
+      "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad."
+    ],
+    "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
+    "figureCaption": "Is é cárta an cheist agus an fhreagra in aon áit amháin."
+  },
+  "cards": {
+    "title": "Cártaí agus iontráil shábháilte",
+    "items": [
+      "Úsáideann gníomhairí cártaí le haghaidh gach rud ar cheart duit cinneadh a dhéanamh air nó a líonadh: dréacht ríomhphoist le seoladh, rogha idir roinnt roghanna, plean le ceadú.",
+      "Nuair a bhrúnn tú cnaipe ar chárta, scríobhtar teachtaireacht ghnáthach uait sa chomhrá, ionas gur féidir le gach duine a fheiceáil cad a socraíodh agus cé a socraigh é.",
+      "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála sábháilte. Téann an méid a chlóscríobhann tú díreach chuig an áit a dteastaíonn sé; ní fheiceann an gníomhaire riamh é agus ní bhíonn sé le feiceáil sa chomhrá."
+    ]
+  },
+  "files": {
+    "title": "Faigh comhad ó chomhrá",
+    "intro": "Gach comhad a seoltar i gcomhrá, ag tú féin, ag duine eile nó ag gníomhaire, tá sé ar a chluaisín <strong>Comhaid</strong>. Ní gá duit scrollú siar go dtí an teachtaireacht ar tháinig sé léi.",
+    "steps": [
+      "Oscail an comhrá agus roghnaigh <strong>Comhaid</strong> sa sraith cluaisíní os cionn na dteachtaireachtaí.",
+      "Taispeántar na comhaid mar thíleanna, is nuaí ar dtús. Taispeánann pictiúr é féin; taispeánann comhad ar bith eile deilbhín dá chineál. Tá ainm an chomhaid faoi gach tíle, agus feictear an t-ainm iomlán nuair a dhíríonn tú air.",
+      "Brúigh tíle chun an comhad a oscailt. As sin is féidir leat <strong>Íoslódáil</strong> é nó <strong>Sábháil go Docs</strong>.",
+      "Nuair a bhíonn níos mó comhad i gcomhrá ná mar a oireann ar leathanach amháin, bogann <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> faoi na tíleanna idir na leathanaigh."
+    ],
+    "notes": [
+      "Le gníomhaire, clúdaíonn an cluaisín gach comhrá a bhí agat leis agus a snáithe freagartha, ní hamháin an comhrá atá oscailte.",
+      "I gcomhrá le gníomhaire amháin, bíonn nasc lena ainm, mar <strong>Doiciméid Scout</strong>, ag barr an chluaisín. Osclaíonn sé na doiciméid a choinníonn an gníomhaire ar a leathanach féin. Tá sé ann do ghníomhairí a rinne daoine, nuair is féidir leat a ndoiciméid a oscailt. Ní choinníonn an Cúntóir Pearsanta agus na gníomhairí ionsuite doiciméid dá gcuid féin, mar sin ní thaispeántar nasc ina gcomhráite.",
+      "Feiceann tú na comhaid a fhéadfaidh tú a oscailt amháin. Ní liostaítear comhad ar theachtaireacht scriosta a thuilleadh.",
+      "Feictear comhad a seoladh agus an cluaisín ar oscailt an chéad uair eile a osclaíonn tú an cluaisín."
+    ]
+  },
+  "failures": {
+    "title": "Nuair a théann rud éigin mícheart",
+    "items": [
+      "Má theipeann ar rith, insíonn an gníomhaire cén fáth sa chomhrá, i bhfocail: samhail atá gnóthach, teastas a theastaíonn a nuashonrú, comhrá atá ró-fhada dá shamhail.",
+      "Liostálann leathanach an ghníomhaire iad faoi <strong>Gníomhaíocht</strong> → <strong>Rití a theip</strong>.",
+      "Insíonn an chuid is mó de na teipeanna cé atá in ann iad a dheisiú. Iarr arís nuair a bheidh sé socraithe."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Ag rith</strong> — tá an gníomhaire ag obair anois.",
+      "<strong>Ar an scuaine</strong> — tosaíonn sé cibé uair is féidir leis.",
+      "<strong>Ag fanacht le ceadú</strong> — phostáil sé cárta agus tá sé ag fanacht le duine.",
+      "<strong>Teastaíonn freagra</strong> — chuir sé ceist ort.",
+      "<strong>Críochnaithe</strong>, <strong>Theip air</strong>, <strong>Cealaithe</strong> — conas a chríochnaigh an rith deireanach."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Tá do chomhrá le do Chúntóir Pearsanta, nó le gníomhaire ionsuite, príobháideach duit féin, agus oibríonn an gníomhaire ann le do chuid ceadanna.",
+      "Freagraíonn gníomhairí ar an bhfad a fhreagródh comhghleacaí. Iarr níos mó sonraí agus tabharfaidh siad iad.",
+      "Mura féidir comhrá a thosú, fanann do theachtaireacht sa bhosca agus feictear an chúis os a cionn, ionas nach gcailltear aon rud a scríobh tú.",
+      "Nuair a bheidh comhrá agat le gníomhaire, taispeánann a leathanach tosaigh <strong>Tosaigh leis an gcomhrá is déanaí</strong> sa chúinne bun. Nuair a bhíonn sé ar siúl, osclaíonn an gníomhaire a roghnaíonn tú sa roghchlár do chomhrá is déanaí in ionad an leathanaigh tosaigh. Roghnaigh an gníomhaire arís ó laistigh den chomhrá sin chun filleadh ar an leathanach tosaigh, áit ar féidir leat é a mhúchadh.",
+      "Is féidir le gníomhaire obair a sceidealú don todhchaí nuair a iarrann tú air; féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
+      "Chun treoracha, uirlisí agus samhail gníomhaire a léamh nó a athrú, brúigh <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil de do chomhrá leis; féach <agents>gníomhairí</agents>."
+    ]
+  }
+}

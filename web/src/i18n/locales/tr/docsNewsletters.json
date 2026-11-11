@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bülten, kendi posta kutunuzdan tek bir kişi listesine bir kez gönderilen, tasarlanmış tek bir e-postadır. Bloklardan oluşturur, kendi gelen kutunuzda denersiniz, gönderir ya da zamanlarsınız ve kimin açtığını, neye tıkladığını ve kimin ayrıldığını görürsünüz.",
+      "Kayıt formları ve iletişim formları, insanların web sitenizden listelerinize nasıl girdiğidir. Bir ajan sizin için bir kampanya hazırlayabilir, ancak göndermesini yalnızca bir kişi yapar."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Bülten</strong>’in dört satırı vardır: <strong>Kampanyalar</strong>, <strong>Performans</strong>, <strong>Kayıt formları</strong> ve <strong>Ayarlar</strong>.",
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong>, insanların size yazdığı formları tutar.",
+      "Bir kişi listesini açın ve <strong>Bu listeye bülten gönder</strong> ya da <strong>Bu liste için kayıt formu</strong>’na basın; liste zaten seçilmiş olur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Göndermek için, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış bir ekip posta kutusu. Yanıtlar oraya döner.",
+      "Bir kişi listesi. Bkz. <lists>Kişiler ve CRM</lists>.",
+      "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar."
+    ]
+  },
+  "campaign": {
+    "title": "Bir kampanya yazın ve gönderin",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Kampanyalar</strong>’a gidin ve <strong>Yeni kampanya</strong>’ya basın.",
+      "Ekibiniz için bir <strong>Ad</strong> verin, kime <strong>Gönderilecek</strong> seçin, <strong>Başlangıç noktası</strong> altında bir düzen ya da tasarım seçin ve <strong>Kampanya oluştur</strong>’a basın.",
+      "Kampanya sayfası, <strong>Göndermeden önce denetle</strong> altında hâlâ neyin gerektiğini listeler. <strong>Gönderen</strong> adresini seçin ve <strong>Konu</strong> ile <strong>Ön izleme metni</strong>’ni yazın.",
+      "<strong>E-postayı yaz</strong>’a basın. Düzenleyici açılır.",
+      "<strong>Başlık</strong>, <strong>Metin</strong>, <strong>Resim</strong>, <strong>Düğme</strong>, <strong>Sütunlar</strong> ve daha fazla bloğu ekleyin; yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. İlerledikçe kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın.",
+      "<strong>Gelen kutuma test gönder</strong>’e basın ve e-postayı bir alıcının göreceği gibi okuyun.",
+      "<strong>Gönder…</strong>’e basın. Nessie listeyi okur ve kimin dışarıda bırakıldığını ve nedenini söyler. <strong>… kişiye gönder</strong>’e basın ya da bir saat seçmek için <strong>Zamanla…</strong>’yı kullanın."
+    ],
+    "after": [
+      "Düzenleyicide, başlık çubuğunda ya da <strong>Diğer sayfa işlemleri</strong> altında <strong>Asistan</strong>’ı açın. Vurgulanan <strong>Bülten tasarımcısı</strong> önce açılır: e-postayı yazmasını, yeniden düzenlemesini ya da biçimlendirmesini isteyin. <strong>Yardım</strong> yazılı rehberlik verir ve <strong>Asistan</strong> genel sayfa yardımı sunar. Kapatıp yeniden açmak, sohbetiniz bozulmadan Bülten tasarımcısına döndürür.",
+      "E-postalar dakikada yaklaşık yirmi tane gider. Gönderilmiş bir e-posta geri alınamaz ve gönderilmiş bir kampanya düzenlenemez; ondan yeni bir tane başlatmak için <strong>Kopyala</strong>’yı kullanın."
+    ],
+    "figure": {
+      "alt": "Bir başlık, bir resim, metin ve bir düğmeden oluşan bir e-posta ile yanında blok listesi bulunan bülten düzenleyicisi.",
+      "caption": "Düzenleyici: solda bloklar, ortada e-postanın görüneceği hali."
+    }
+  },
+  "report": {
+    "title": "Bir kampanyanın nasıl gittiğini görün",
+    "text": [
+      "Gönderilmiş bir kampanyayı açın. <strong>Genel bakış</strong>, kaç kişinin açtığını, tıkladığını, aboneliğini iptal ettiğini ve geri döndüğünü; her birini ortalamanıza karşı, ilk 24 saati, hangi bağlantıların tıklandığını ve insanların neden ayrıldığını gösterir. <strong>Alıcılar</strong>, her kişiyi ve ne yaptığını listeler; <strong>Göster</strong> ise örneğin açmayan herkesi görecek şekilde daraltır.",
+      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır."
+    ],
+    "figure": {
+      "alt": "Gönderilmiş bir kampanyanın raporu; açılan, tıklanan, abonelikten çıkılan ve geri dönen için kutucuklar ve ilk 24 saatin bir grafiği.",
+      "caption": "Rapor, her kampanyayı ortalamanızla karşılaştırır."
+    }
+  },
+  "followUp": {
+    "title": "Bir ajanın takip etmesine izin verin",
+    "text": [
+      "Bir kampanyada <strong>Kim takip eder</strong>, bir ajanın adını ya da <strong>Hiç kimse</strong>’yi belirtir. Ajan, kimin açtığını, tıkladığını ya da aboneliğinden çıktığını bir seferde bir grup olarak öğrenir ve onlara yazabilir. Göndermek istediği her şey, bir kişinin onaylamasını bekler. Her bülten için ya da liste başına bir varsayılan, <strong>Ayarlar</strong> › <strong>Kim takip eder</strong> altında belirlenir."
+    ]
+  },
+  "signup": {
+    "title": "Web sitenizde kayıtları toplayın",
+    "steps": [
+      "<strong>Bülten</strong> › <strong>Kayıt formları</strong>’na gidin ve <strong>Yeni kayıt formu</strong>’na basın.",
+      "İnsanların <strong>Katılım</strong> altında katılacağı listeyi — ya da formun kendi yeni listesine sahip olmasını — ve <strong>Dil</strong>’i seçin. <strong>Form oluştur</strong>’a basın.",
+      "<strong>Form</strong> sekmesinde formun ne söylediğini yazın, isterseniz bir ad ya da soyad alanı ekleyin, bir <strong>Görünüm</strong> seçin ve onay e-postasının hangi posta kutusundan geleceğini seçin.",
+      "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın."
+    ],
+    "after": [
+      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir."
+    ]
+  },
+  "contact": {
+    "title": "Bir iletişim formuyla mesaj alın",
+    "steps": [
+      "<strong>Kişiler</strong> › <strong>İletişim formları</strong>’na gidin ve <strong>Yeni iletişim formu</strong>’na basın.",
+      "İnsanların katıldığı listeyi ve <strong>Dil</strong>’i seçin, ardından <strong>Form oluştur</strong>’a basın.",
+      "<strong>Form</strong> sekmesinde <strong>Alanlar</strong>’ı — e-posta, ad, telefon, mesaj, seçenekler, onay kutuları — ayarlayın ve <strong>Bu posta kutusuna bildir</strong> altında her mesaj için kimin e-posta alacağını seçin.",
+      "<strong>Sitenize ekleyin</strong>’den kodu kopyalayın ya da bağlantıyı paylaşın."
+    ],
+    "after": [
+      "Her mesaj <strong>Mesajlar</strong> sekmesinde tutulur ve kişi CRM’inizdeki bir kayda eşleştirilir ya da yeni bir kayıt olarak eklenir. Pazarlama onay kutusu asla zorunlu değildir. Onu işaretleyen kişi bir onay e-postası alır ve kampanyalar ona yalnızca onayladıktan sonra ulaşır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Yazılmakta olan bir kampanya. Kendini kaydeder ve hiçbir şey gönderilmez."
+      },
+      {
+        "term": "Zamanlandı",
+        "meaning": "Gösterilen saatte gider. <strong>Zamanlamayı kaldır</strong>, onu yeniden bir taslağa çevirir."
+      },
+      {
+        "term": "Gönderiliyor",
+        "meaning": "Gidiyor; şimdiye kadar kaç tanesinin gittiğiyle birlikte."
+      },
+      {
+        "term": "Duraklatıldı",
+        "meaning": "Posta sağlayıcınız bir duraklatma istedi ya da posta kutusuna ulaşılamadı. Sayfa ne zaman devam edeceğini söyler."
+      },
+      {
+        "term": "Dışarıda bırakıldı",
+        "meaning": "Listede ama kendisine gönderilmeyenler: aboneliği iptal eden, pazarlamayı reddeden, daha önce geri dönen, adresi olmayan ya da yinelenen bir adresi olan."
+      },
+      {
+        "term": "Kayıt alıyor",
+        "meaning": "Kayıt formu çalışıyor. Onay için bir listesi ya da posta kutusu olmadığında durur."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Her e-postada, liste için ve ekibinizden gelen her bülten için bir abonelikten çıkma bağlantısı bulunan bir altbilgi yer alır. Abonelikten çıkmak anında çalışır.",
+      "E-posta, yazdığınız dilde gönderilir. Yalnızca altbilgi, gönderen için ayarlanmış dili izler.",
+      "Ekipteki herkes, gönderebileceği bir posta kutusundan, ekibin listelerine yazabilir ve gönderebilir.",
+      "Resimler, <strong>Ayarlar</strong> › <strong>Resimler</strong> altında seçtiğiniz Belgeler içindeki tek bir klasörden gelir.",
+      "Formlarınıza botların girmesini önlemek için <strong>Ayarlar</strong> › <strong>Spam koruması</strong> altında Cloudflare Turnstile ya da hCaptcha ekleyin."
+    ]
+  }
+}

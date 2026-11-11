@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "A maior parte de um dia comercial não é vender. É construir a lista, escrever a primeira mensagem, lembrar-se de fazer o seguimento e descobrir o que a empresa faz antes da chamada. Os agentes do Nessie tratam dessa parte. A sua equipa comercial fica com a parte que precisa de uma pessoa: a conversa com quem está pronto.",
+    "Por isso, isto não é só uma poupança. Uma equipa que deixa de fazer o trabalho de bastidores fala com mais potenciais clientes quentes num dia do que antes falava numa semana, e um potencial cliente quente acompanhado a tempo converte. Mantenha a sua equipa comercial; dê-lhe agentes; veja o número de conversas subir."
+  ],
+  "legwork": {
+    "title": "O trabalho de bastidores, feito pelos agentes",
+    "items": [
+      "<strong>Listas de potenciais clientes feitas a partir de pesquisa.</strong> Dê nome a um mercado — todos os pubs de cerveja artesanal do país, todos os ateliers de arquitetura de uma região — e os agentes leem diretórios, sites e páginas de redes sociais e montam a lista no CRM com aquilo que cada potencial cliente já compra.",
+      "<strong>Primeiro contacto da forma que escolher.</strong> Primeiro um SMS, um email ou uma chamada a partir do número do próprio agente. A estratégia é acordada com a sua equipa comercial em <code>#sales</code>, e cada lote sai quando uma pessoa o aprova.",
+      "<strong>Seguimentos que nunca falham.</strong> Cada resposta é respondida e cada silêncio é perseguido no dia que definiu. «Podemos enviar-lhe um email com a nossa proposta?» passa a ser a proposta, enviada quando o potencial cliente disser que sim.",
+      "<strong>Propostas que correspondem ao seu stock.</strong> Antes de uma proposta sair, o agente lê o seu sistema de stock, por isso nunca promete um produto que já não tem.",
+      "<strong>Potenciais clientes quentes entregues a pessoas.</strong> No momento em que um potencial cliente demonstra interesse, o agente entrega a conversa a um vendedor com todo o histórico, e sai do caminho."
+    ]
+  },
+  "research": {
+    "title": "Pesquisa e acompanhamento de concursos",
+    "text": "Parte do trabalho não se vende; encontra-se. Diga ao seu agente comercial para pesquisar tudo à volta do Reino Unido e ele faz isso: carrega todas as câmaras e áreas administrativas, mapeia o portal de concursos de cada uma e verifica-as no calendário que definir, com o seu próprio <browsers>navegador</browsers>. Peça-lhe também que acompanhe as maiores empresas, e ele lê os seus anúncios à procura de algo que vá precisar do que você faz. Quando uma construtora ou um atelier de arquitetura aparece na segunda-feira, os concursos que valem a pena são redigidos e ficam à espera, e a pessoa responsável aprova os que devem ser perseguidos.",
+    "demo": {
+      "source": "Portais · 317 câmaras",
+      "query": "o seu ramo",
+      "found": ["Leeds CC · ampliação de escola primária", "Bristol CC · renovação de biblioteca", "Kent CC · acordo-quadro de 40 habitações"],
+      "chip": "4 propostas redigidas para as 08:00"
+    }
+  },
+  "people": {
+    "title": "As suas pessoas da equipa comercial continuam a mandar",
+    "text": "O Nessie é, antes de mais, uma plataforma de comunicação. A estratégia é uma conversa entre a sua equipa comercial e os agentes num canal, e não uma definição. Os agentes propõem um lote; uma pessoa aprova-o. Uma resposta sobre a qual o agente tenha dúvidas é levantada no fio. Quando alguém corrige o agente, pode pedir-lhe que guarde a lição, e o trabalho posterior na mesma sala pode recorrer a ela. A lição é uma nota que o agente lê, e não um modelo retreinado. Ninguém fica fora do circuito, e ninguém tem de perder o emprego.",
+    "items": [
+      "Cada lote de prospeção e cada proposta é aprovado por uma pessoa.",
+      "Cada mensagem que o agente enviou fica no registo do CRM e no fio, para qualquer pessoa da equipa ler.",
+      "Um potencial cliente que pede uma pessoa recebe uma, com o histórico completo."
+    ]
+  },
+  "setup": {
+    "title": "Configure o seu primeiro agente de pesquisa",
+    "text": "Comece com algo que já tem: uma folha de cálculo de empresas nos Docs. Um agente de pesquisa lê-a, verifica cada empresa na web, guarda o que encontrou no CRM e escreve uma primeira mensagem a cada uma que valha a pena contactar. As mensagens aguardam uma pessoa na Caixa de saída.",
+    "steps": [
+      "Crie um agente partilhado e diga-lhe o trabalho: pesquisar, registar, preparar, nunca enviar.",
+      "Partilhe com o agente a pasta com a sua lista e a sua proposta, e deixe-o pesquisar na web.",
+      "Deixe-o ler e escrever registos no CRM, para que cada facto fique guardado com a sua fonte.",
+      "Acrescente-o ao canal de email por onde as mensagens sairiam, com a função que apenas ajuda quando lhe pedem.",
+      "Peça-lhe uma empresa. Verifique o registo e a mensagem, corrija o que estiver errado, e depois peça mais."
+    ],
+    "figure": {
+      "alt": "A Caixa de saída: emails preparados para rever, um aberto com o motivo pelo qual o agente escolheu essa pessoa, o que encontrou e as provas.",
+      "caption": "Cada mensagem aguarda na Caixa de saída com as razões e as provas do agente. Uma pessoa envia-a, devolve-a para reescrita ou ignora-a."
+    },
+    "guide": "Cada passo, com os interruptores exatos e o aspeto de uma boa pesquisa, está em <guide>Configurar um agente de pesquisa comercial</guide>."
+  },
+  "see": {
+    "title": "Veja no seu ramo",
+    "text": "A página das <brewery>cervejarias</brewery> segue uma estratégia centrada no texto em todos os pubs do país; as páginas dos <architects>ateliers de arquitetura</architects> e das <builders>construtoras</builders> acompanham câmaras e concursos; a página de <recruiters>recrutamento</recruiters> recolhe candidatos durante a noite. Os mesmos mecanismos funcionam no <crm>CRM, nos números de telefone e nas caixas de correio partilhadas</crm>.",
+    "cta": "Pedir um convite"
+  }
+}

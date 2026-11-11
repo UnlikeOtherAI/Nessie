@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Hvað MCP er",
+    "body": "Model Context Protocol er lítill, opinn sáttmáli um að lýsa verkfærum fyrir tungumálalíkani og kalla á þau. Þjónn lýsir því sem hann getur gert — lista af nefndum verkfærum, sem hvert hefur JSON-skemu fyrir viðföng sín — og biðlari finnur þann lista og kallar á verkfærin fyrir hönd líkansins. Hann er vísvitandi hversdagslegur: kosturinn er að ein samþætting, skrifuð einu sinni, virkar með sérhverju líkani og sérhverri vöru sem talar hann."
+  },
+  "bothSides": {
+    "heading": "Nessie er beggja vegna þess",
+    "intro": "Það er þess virði að vera nákvæmur um það, því helmingarnir tveir er auðvelt að rugla saman og þeir búa á vísvitandi ólíkum slóðum.",
+    "items": [
+      "<strong>Út á við.</strong> Nessie er MCP-<em>biðlari</em>. Þú tengir þjóna sem einhver annar rekur, og verkfærin sem þeir bjóða verða verkfæri sem umboðsmenn þínir geta notað. Stjórnflöturinn er <code>/api/mcp/*</code>.",
+      "<strong>Inn á við.</strong> Nessie er líka MCP-<em>þjónn</em>. Umboðsmaður sem keyrir annars staðar — Claude Code eða Codex á tölvu forritara — getur kallað inn á borðin þín og skjöl. Sá endapunktur er <code>POST /mcp</code>, utan <code>/api</code> af ásetningi, þannig að tvær andstæðar merkingar eru ekki eitt slóðarhluti á milli."
+    ]
+  },
+  "outbound": {
+    "heading": "Tenging MCP-þjóns við Nessie",
+    "objects": {
+      "heading": "Vörulistafærslur og tilvik",
+      "intro": "Hlutirnir eru tveir, og greinarmunurinn skiptir máli:",
+      "items": [
+        "<strong>Vörulistafærsla</strong> er skilgreining þjónsins — heiti hans, flutningsleið hans, hvernig hann auðkennir sig. Hún er skrifuð einu sinni og má deila henni.",
+        "<strong>Tilvik</strong> er sú færsla uppsett á einu umfangi, með skilríkjunum sem ná til hennar. Að setja sömu færslu upp fyrir tvö mismunandi teymi býr til tvö tilvik."
+      ],
+      "appStore": "Flestir snerta hvorugt beint. Dyrnar í stjórnuninni eru forritaverslunin á <code>/admin/apps</code>: hún flettir sama vörulista með tengingarupplýsingunum faldar, og <code>Tengja</code> á skráningu býr til tilvik. Stjórnendur sem vilja hráu hlutina nota <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
+      "discovery": "Ef þjónn er ekki í vörulistanum enn tekur <code>POST /api/mcp/discover</code> vefslóð og les til baka það sem þjónninn segir um sjálfan sig, og <code>POST /api/mcp/library/import</code> sækir færslu úr opna þjónasafninu. Tenging við fyrstu keyrslu er líka hægt að búa til beint úr vefslóð með <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Flutningsleiðir",
+      "http": "Nessie tengist fjarþjónum yfir HTTP. Tvær flutningsleiðir virka: streamable HTTP (núverandi MCP-flutningur) og eldri HTTP+SSE. Veldu <code>http</code> nema þjónninn bjóði aðeins <code>sse</code>.",
+      "stdio": "<strong>Flutningsleiðin <code>stdio</code> er hafnað fyrir tengi sem þú smíðar.</strong> stdio þýðir að MCP-þjónninn er staðbundið ferli sem hýsillinn ræsir, og það að keyra handahófskenndar keyrslur inni í Nessie-þjóninum er ekki eitthvað sem stjórnandi getur marktækt yfirfarið. Þjónar sem eru aðeins birtir sem pakki til keyrslu á staðnum eru líka fjarlægðir úr innflutningum úr safninu af sömu ástæðu. Gildið <code>ws</code> er til í protocol-reitnum og er ekki útfært — tenging sem notar það mistekst þegar Nessie reynir að opna hana."
+    },
+    "authentication": {
+      "heading": "Hvernig Nessie auðkennir sig gagnvart þjóninum",
+      "methods": "Vörulistafærsla lýsir einni af fimm aðferðum: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eða <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> er innspýting í haus, og færslan segir hvaða haus og hvaða forskeyti — þannig eru <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> allt sama aðferðin stillt á mismunandi hátt. Lykillinn sjálfur er límdur inn einu sinni með <code>POST /api/mcp/instances/:instanceId/secret</code> og er aldrei lesanlegur aftur; ekkert svar frá tilviksleiðunum ber tilvísun í skilríki.",
+      "oauth": "<code>oauth2</code> kemur í tveimur formum. Þjónn með föstum endapunktum hefur þá í vörulistafærslunni sinni. Þjónn sem birtir staðlaðar lýsigögn þarf ekkert stillt: Nessie les skjölin um verndaða auðlind og heimildarþjóninn, og býr sjálft til biðlara með kraftmikilli biðlaraskráningu eða með auðkennismetagagnaskjalinu sem hann birtir á eigin þekkta slóð. Hvort sem er er handabandið <code>POST /api/mcp/instances/:instanceId/oauth/start</code> og síðan endurbeining veitandans aftur á <code>GET /api/mcp/oauth/callback</code>. Ástandsmerkið er notað einu sinni, geymt í gagnagrunninum og gilt í tíu mínútur, og PKCE er alltaf notað.",
+      "personal": "Ein regla kemur fólki á óvart: jafnvel eigandi fyrirtækis getur ekki fest persónulegt eða OAuth-merki á einhvern annan. Sameiginlegt skilríki er aðeins mögulegt fyrir API-lykilfærslu sem hefur verið staðfest sem slík; allt annað er hafnað. Skilríki sem tilheyrir manneskju er áfram skilríki þeirrar manneskju."
+    },
+    "credentials": {
+      "heading": "Hvar skilríkin eru geymd",
+      "body": "Leyndarmál tengja og OAuth-merkjapakkar eru geymd í þínum eigin Postgres-gagnagrunni, í tilgangsbundnum AES-256-GCM umslögum undir dulkóðunarlykilhring uppsetningarinnar sem er útgefinn sérstaklega, og eru aðeins tilgreindir með ógagnsæjum <code>secret_*</code> tilvísunum. Þau eru vísvitandi <em>ekki</em> í ytri leyndarmálageymslunni sem geymir önnur Nessie-leyndarmál. Framleiðsluuppsetning sem hefur ekki stillt dulkóðuðu geymsluna neitar að ræsa sig frekar en að ljúka OAuth-handabandi sem henni yrði síðan sleppt."
+    },
+    "reach": {
+      "heading": "Hvert tenging nær",
+      "scopes": "Tilvik er uppsett á einu af sex umfangi: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eða <code>user</code>. Það umfang er harður hámarksrammi um hvaða keyrslur mega nota það, og veitingar geta aðeins þrengt það enn frekar, aldrei víkkað það — þannig að tengi sem þú settir upp með þínum eigin reikningi getur ekki þagnarlaust orðið víðtækt fyrir allt fyrirtækið.",
+      "who": "Hver má setja upp hvar fylgir sömu lögun: eigendur og stjórnendur fyrirtækisins stýra uppsetningum á hvaða umfangi sem er; allir aðrir setja upp tengi á eigin <code>user</code>-umfangi, og geta séð sameiginlegar uppsetningar sem þeir hafa rétt til að ná til."
+    },
+    "tools": {
+      "heading": "Að gefa umboðsmanni verkfæri",
+      "projection": "Að tengja þjón afhendir ekki verkfæri hans neinum. Þegar tilvik er sett upp athugar Nessie það og varpar hverju verkfæri sem það auglýsir inn í verkfærasafnið, sem stjórnandinn sýnir á <code>/admin/advanced/tools</code> — innbyggð verkfæri, MCP-verkfæri, búntaverkfæri og tölvuverkfæri á einum lista, hvert með uppruna sínum og stöðu.",
+      "status": "Varpað verkfæri hefur eina af þremur stöðum: <code>active</code>, <code>pending_review</code> eða <code>disabled</code>. Verkfæri úr sameiginlegu umfangi uppsetningu koma sem <code>pending_review</code> og þarf að samþykkja á þeirri síðu áður en umboðsmaður sér þau; verkfæri úr þinni eigin <code>user</code>-uppsetningu eru virk strax, því eina manneskjan sem verður fyrir áhrifum ert þú. Yfirferð er endurtekin, ekki einskiptis athöfn: ef síðari athugun finnur að lýsing eða skema verkfæris hefur breyst, fer það aftur í <code>pending_review</code> og er ekki boðið fyrr en einhver skoðar breytinguna.",
+      "whoMayCall": "Hvaða umboðsmenn mega þá kalla á virkt verkfæri er ákveðið á einn af tveimur vegu:",
+      "callItems": [
+        "Tenging sem búin er til í forritaversluninni <strong>krefst skýrrar veitingar</strong>. Umboðsmaður fær verkfærið aðeins þegar veiting nefnir það, og veitingin er athuguð gegn núverandi fingrafari verkfærisins, þannig að breytt verkfæri þarf nýja ákvörðun.",
+        "Annars er verkfærið sjálfgefið á fyrir umboðsmenn innan seilingar umfangs þess, og einstökum umboðsmönnum er slökkt á því á smáatriðaspjaldi verkfærisins."
+      ],
+      "grants": "Veiting nefnir nákvæmlega einn aðila — hlutverk eða umboðsmann, aldrei hvort tveggja — og höfnun vinnur heimild. Fyrir tengingu á <code>user</code>-umfangi kemur spurningin ekki upp: sérhver umboðsmaður sem sú manneskja talar við getur notað hana, og skýr slökkvun er eina sem heldur henni frá.",
+      "wrongPlace": "Eitt sem er auðvelt að leita að á röngum stað: <code>/settings/accounts</code> í stjórnuninni eru <em>tengdir reikningar</em> — Slack, pósthólf, gervigreindaráskriftir og OAuth-tenglar við Linear, Jira, GitHub og Trello sem styðja ytri borð. MCP-tengi eru á <code>/admin/apps</code>, og verkfærin sem þau búa til eru á <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Samþykkishlið á verkfærakköllum",
+      "body": "Sum verkfærakköll stöðvast og bíða eftir manneskju. Þegar það gerist mistekst keyrslan ekki: kallinu er fryst — heiti verkfærisins, samantekt á viðföngum þess og nóg ástand til að halda áfram — og samþykkisbeiðni birtist á <code>/api/approvals</code> fyrir einhvern til að svara. Áframhald er idempotent, þannig að tvítekið samþykki getur ekki keyrt kallið tvisvar. Sá sem ákveður sér afmarkaða samantekt á því sem er spurt um; nákvæmu viðföngin og upprunakeyrslan haldast þjónsmegin.",
+      "intro": "Hliðin eru tvenns konar, og þær eru stilltar á ólíkan hátt.",
+      "items": [
+        "<strong>Byggingarhlið</strong> eru eiginleiki ákveðinna innbyggðra verkfæra og eru ekki stillanleg. Að senda póst úr eigin pósthólfi umboðsmanns eða úr tengdu pósthólfi, senda Gmail-drög, aftengja póstreikning, búa til, breyta eða hætta við dagatalsatburð, og vafraaðgerð sem myndi skrifa á vefsíðu sem vafrinn er ekki innskráður á, eru öll hliðuð þannig. Þau fá 24 klukkustunda glugga til að vera svarað í stað venjulegra 30 mínútna.",
+        "<strong>Stefnuhlið</strong> koma úr stefnureglum á <code>tool</code>/<code>invoke</code>-parinu. Regla sem leyfir kall getur borið <code>requiresApproval</code>, og án staðfests samþykkis skilar matið <code>APPROVAL_REQUIRED</code> í stað þess að keyra. Reglur eru metnar með höfnun fyrst og raðaðar eftir umfangi."
+      ],
+      "gap": "Hvaða stjórnskjár skrifar <code>requiresApproval</code>-stefnureglu fyrir verkfæri — gagnalíkanið og framfylgdin eru bæði til staðar, en við gátum ekki staðfest skjáinn sem skrifar slíka reglu."
+    }
+  },
+  "inbound": {
+    "heading": "Tenging utanaðkomandi umboðsmanns við Nessie",
+    "intro": "Hin áttin. Nessie keyrir eigin MCP-þjón á <code>POST /mcp</code>, yfir streamable HTTP, og hann er án stöðu: hvert kall ber eigin skilríki og leysir eigin notanda, þannig að engin seta er til að festa biðlara við eina eftirmynd. ChatGPT, Claude, Claude Code, Codex eða umboðsmaður á fartölvu einhvers getur unnið með borðin þín, skjöl og viðskiptavini innan þess verkfæris sem viðkomandi notar þegar. Skrefin fyrir hvert forrit eru í <connect>Tengdu ChatGPT, Claude og önnur gervigreindarforrit</connect>.",
+    "credential": {
+      "heading": "Hvað parað skilríki er í raun",
+      "intro": "Þetta er hlutinn sem þarf að skilja rétt, því augljósa hugarmyndin — API-lykill með heimildum áföstum — er röng.",
+      "notIdentity": "<strong>Parað skilríki er aldrei auðkenni.</strong> Það nefnir manneskju, og sérhvert verkfærakall keyrir í nafni þeirrar manneskju, gegn sömu þjónustuföllum og HTTP-leiðirnar kalla á. Umboðsmaður getur þar af leiðandi ekki náð í neitt sem sú manneskja sem lánaði hann gæti ekki náð með því að smella. Umfang þrengir þá seilingu aðeins; það er ekkert umfang sem víkkar hana.",
+      "liveness": "Lífmerki eru lesin aftur í sérhverju stöku kalli, aldrei treyst úr merkinu: afturköllun, gildistími, útgáfunúmer merkis notandans, aðild þeirra að fyrirtækinu og núverandi hlutverk. Lækkun í tign, óvirkjun eða „skráðu mig út alls staðar“ lendir í næsta kalli umboðsmannsins í stað þess að bíða eftir gildistíma skilríkisins.",
+      "token": "Merkið er ógagnsætt, með forskeytinu <code>nag1_</code>, geymt aðeins sem SHA-256-samantekt, og lifir í 90 daga. Því er hafnað með sérstöku <code>403</code> á sérhverri leið nema MCP-endapunktinum — að framvísa því annars staðar er ekki hlutaárangur til að reyna aftur, og það er það sem kemur í veg fyrir að „ég lánaði umboðsmanni borðin mín“ þýði „ég lánaði honum reikninginn minn“."
+    },
+    "connect": {
+      "heading": "Tvær leiðir til að tengjast",
+      "browser": "Forrit sem getur opnað vafra — ChatGPT, Claude, Claude Code, Codex — notar MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla biðlaraskráningu á <code>POST /mcp/oauth/register</code>, endurnýjunarmerki og resource indicators. Forritið sendir manneskjuna á <code>/settings/security</code>, hún velur hvað það má gera og hvaða teymi hennar það nær til, og vafrinn skilar henni til forritsins með kóða. Aðgangsmerki þess gildir í eina klukkustund og er endurnýjað; tengingin lifir í 90 daga.",
+      "device": "Skipanalínuumboðsmaður stjórnar engum vafra og getur ekki hýst endurkallsvefslóð, þannig að hann parar sig í staðinn með tækjaauðkenningarveitingu (RFC 8628).",
+      "steps": [
+        "Umboðsmaðurinn kallar <code>POST /mcp/auth/device</code> með <code>clientName</code> og <code>scopes</code> sem hann vill. Hann fær til baka <code>device_code</code>, stuttan <code>user_code</code>, <code>verification_uri</code> og <code>verification_uri_complete</code> með kóðanum þegar í fyrirspurninni, auk <code>interval</code> fyrir könnun og <code>expires_in</code>. Hann prentar vefslóðina.",
+        "Manneskja opnar þá vefslóð á meðan hún er innskráð, á <code>/settings/security</code>. Hún sér hvaða umboðsmaður biður, undir hvaða reikningi hann myndi vinna, til hvenær, og nákvæmlega hvað hann gæti gert — og velur <strong>Leyfa</strong> eða <strong>Ekki leyfa</strong>.",
+        "Umboðsmaðurinn kannar <code>POST /mcp/auth/token</code> með <code>deviceCode</code>, og virðir <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Við árangur fær hann <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Hvort sem er er mannlegt skref, því skilríkið erfir réttindi manneskju, þannig að manneskja þarf að velja að lána þau. Ekkert hér býr til aðgang úr engu. Tengingar má líka slökkva fyrir heilt fyrirtæki á <code>/admin/security?tab=programs</code>, og það svar er athugað þegar einhver samþykkir tengingu, ekki þegar umboðsmaður byrjar hana."
+    },
+    "discovery": {
+      "heading": "Uppgötvun",
+      "chain": "Óauðkennd <code>POST /mcp</code> svarar <code>401</code> með <code>WWW-Authenticate</code>-haus sem bendir á <code>/.well-known/oauth-protected-resource</code> (RFC 9728), sem nefnir þennan uppruna sem heimildarþjóninn; lýsigögnin á <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nefna skráningar-, heimildar-, merkja- og afturköllunarendapunktana. Þessi keðja er allt sem biðlari þarf þegar hann hefur vistfangið. Til að finna vistfangið út frá léni les umboðsmaður <code>/.well-known/ai-catalog.json</code>, sem nefnir Server Card á <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endapunktar tækjaveitingarinnar eru skráðir í skjalinu um verndaða auðlind undir <code>x-nessie-device-authorization</code>.",
+      "alias": "Uppsetning getur líka svarað á annarri, styttri vefslóð: <code>https://nessie.works/mcp</code> Nessie Cloud er framsend á API-ið, og biðlari sem kom þannig inn fær þá vefslóð til baka sem auðlind, á meðan innskráning er áfram á API-inu. Endurbeining myndi ekki duga, því biðlari hafnar lýsigögnum sem nefna aðra vefslóð en þá sem honum var gefin. Rekstraraðilinn skráir þessa uppruna í <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Umfang og verkfæri",
+      "intro": "Umfang er gróft af ásettu ráði — umfang sem enginn getur útskýrt er umfang sem enginn stillir rétt. Tenging sem nær til fleiri en eins teymis telur þau upp með <code>nessie_team_list</code>, og sérhvert annað verkfæri nefnir síðan <code>teamId</code> sitt.",
+      "scopeHeader": "Umfang",
+      "reachesHeader": "Nær til",
+      "rows": {
+        "boardsRead": "Verkefni, borð og verkmiðar, með athugasemdum þeirra, skrám, merkimiðum, gerðum og gátlistum",
+        "boardsWrite": "Að búa til, breyta og færa verkmiða, og allt sem á þeim er",
+        "documentsRead": "Þekkingarsvæði, skjöl og töflureikna",
+        "documentsWrite": "Að semja og breyta þeim, og biðja um að birta eitt",
+        "clientsRead": "Pósthólf viðskiptavina, tengiliði, tengiliðalista, fréttabréf og tengiliðaeyðublöð",
+        "clientsWrite": "Minnispunkta, töku, úthlutun og lokun samtala, tengiliðalista og undirbúning fréttabréfa",
+        "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað við nema manneskjan geri það",
+        "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, keyrð í hýstum vafra sem þú mátt stjórna. Aldrei hakað við nema manneskjan geri það"
+      },
+      "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
+      "trackers": "Það er engin sér fjölskylda verkfæra fyrir ytri rakningarkerfi. Borð er borð hvort sem verkefni þess eiga uppruna í Nessie eða eru speglaðir úr Linear, Jira, GitHub eða Trello, þannig að eitt verkfærasett nær yfir hvort tveggja, og sérhvert verkefni segir hvort það er. Það sem er ólíkt er skrifun: borð sem er speglað úr lesaðgangsgjafa hafnar skrifi með orðum, og segir umboðsmanninum að hitt kerfið eigi verkmiðann og að endurreyna muni ekki hjálpa."
+    },
+    "publishing": {
+      "heading": "Að birta skjal er samþykki, aldrei umfang",
+      "rule": "Umboðsmenn semja; manneskja birtir. Þessi regla er framfylgd fyrir eigin umboðsmenn Nessie með því að hafna umboðsmannsleikara algerlega — en parað skilríki leysist sem <em>manneskja</em>, þannig að sú höfnun getur ekki gripið það. Hliðið verður að vera annars staðar.",
+      "approval": "Þess vegna birtir <code>nessie_doc_publish</code> ekki. Það opnar <code>knowledge.page.publish</code>-samþykki — sama og umboðsmaður Nessie opnar — og skilar <code>{ status: \"awaiting_approval\", approvalId }</code>. Könnun skilar sömu beiðni í stað þess að opna aðra. Ákvörðunin er tekin á sama hátt og sérhver önnur birtingarákvörðun í Nessie er tekin: af manneskju, um það skjal, á þeirri stundu sem það er til.",
+      "noScope": "<strong>Það er vísvitandi enginn birtingarumfang.</strong> Það var eitt — hak við pörun sem sagði að þessi umboðsmaður mætti birta — og það var aflagt. Það ákvað, einu sinni og í níutíu daga, spurningu sem varan spyr alls staðar annars staðar fyrir hvert skjal, og það ákvað hana áður en skjalið var til, þannig að manneskjan sem hakaði við gat ekki vitað hvað hún var að samþykkja að birta. <code>nessie_doc_publish</code> þarfnast <code>documents_write</code>, því að spyrja er ekki ókeypis — það les síðuna og setur ákvörðun fyrir framan einhvern — en það umfang veitir ekkert um birtingu.",
+      "identities": "Tvö auðkenni eru skráð á beiðnina, og greinarmunurinn ber þunga. <strong>Beiðandinn er skilríkið</strong>, aldrei manneskjan sem það kemur fram fyrir. <strong>Nauðsynlegi samþykkjandinn er sú manneskja</strong>, og aðeins hún má svara. Ef beiðnin nefndi manneskjuna sem beiðanda, myndi reglan sem kemur í veg fyrir að einhver samþykki eigin beiðni útiloka þann eina sem hefur rétt til að ákveða."
+    },
+    "revoking": {
+      "heading": "Að sjá og afturkalla það sem er parað",
+      "list": "Pöruðum umboðsmönnum manneskju er skráð á <code>/settings/security</code>, með merki og afturköllunarstýringu fyrir hvern. Eigandi eða stjórnandi fyrirtækisins sér sérhvert skilríki í fyrirtækinu á <code>/admin/security?tab=programs</code> — hvað hvert heitir, hvað það má gera, hvort það er virkt, og hvers reikningi það fær lánað — og getur afturkallað hvert þeirra. Persónulegi listinn er eingöngu fyrir þann sjálfan sig: listi yfir virk skilríki er listi yfir fótfestur, ekki almennt lesefni.",
+      "audit": "Breytingar sem gerðar eru með skilríki eru skráðar á manneskjuna sem lánar það og bera auðkenni skilríkisins í endurskoðunarlýsigögnunum, þannig að skráin getur greint breytingu manneskju frá breytingu sem umboðsmaður hennar gerði fyrir hana."
+    },
+    "gaps": {
+      "heading": "Það sem er ekki tiltækt ennþá",
+      "intro": "Skýrt tekið fram, því bilið milli geta samskiptareglu og geta tiltekins þjóns er þar sem skjölun er yfirleitt röng:",
+      "items": [
+        "Spjall, rásir, keyrslur og stjórnun umboðsmanna eru ekki birt yfir MCP.",
+        "Forrit undirbýr fréttabréf og manneskja sendir það: ekkert sendir, tímasetur eða eyðir herferð, og tölvupósturinn sjálfur er skrifaður í hönnuðinum.",
+        "Tenging og sameining tengiliða, breytingar á CRM-skema, innflutningur og uppsetning rása eru áfram hjá manneskju í vafranum.",
+        "Tengirofinn er stilling á stigi fyrirtækis. Yfirskriftir á stigi teymis og einstaklings eru ekki eitthvað sem teymi eða manneskja getur stillt eins og er."
+      ]
+    }
+  }
+}

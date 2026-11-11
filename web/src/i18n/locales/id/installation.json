@@ -1,0 +1,124 @@
+{
+  "needs": {
+    "heading": "Yang Anda perlukan sebelum memulai",
+    "intro": "Panduan ini ditujukan bagi pelanggan enterprise yang menerapkan platform Nessie pada infrastruktur organisasi mereka sendiri. Agar agen dapat bekerja di komputer Anda, <computers>instal Nessie Computer</computers> dan hubungkan ke tim Anda. Penerapan enterprise memerlukan layanan berikut.",
+    "items": [
+      "<strong>PostgreSQL dengan <code>pgvector</code>.</strong> Ini wajib dan tidak dapat diganti: migrasi menjalankan <code>CREATE EXTENSION vector</code> dan membuat kolom <code>vector(1024)</code>. Produksi menggunakan <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 dan pnpm.</strong> Setiap Dockerfile di <code>infrastructure/docker/</code> dibangun di atas <code>node:22-slim</code>, dan repositori menetapkan versi pengelola paket di <code>package.json</code> akar (<code>pnpm@10.22.0</code>).",
+      "<strong>Endpoint model yang kompatibel dengan OpenAI beserta kuncinya.</strong> Agen dan embedding sama-sama menggunakannya. Lihat “Mengonfigurasi inferensi” di bawah.",
+      "<strong>Penyimpanan objek yang kompatibel dengan S3</strong>, untuk setiap penerapan selain lingkungan pengembang lokal. Unggahan pada disk lokal ditolak di luar mode <code>local</code>, dan penolakan itu menggagalkan proses mulai, bukan sekadar mengurangi fungsi. Lihat “Satu mesin atau cloud terkelola”."
+    ],
+    "tooling": "Docker dan reverse proxy diperlukan untuk metode kontainer yang dijelaskan di bawah, serta domain dan TLS untuk apa pun yang dapat diakses dari internet.",
+    "sizingGap": "Ukuran perangkat keras—CPU, memori, dan disk minimum untuk jumlah pengguna tertentu—tidak disebutkan di repositori, sehingga halaman ini juga tidak mencantumkannya."
+  },
+  "components": {
+    "heading": "Komponen dan hubungan di antaranya",
+    "columns": {"component": "Komponen", "whatItIs": "Fungsi", "ingress": "Akses masuk"},
+    "yes": "Ya",
+    "no": "Tidak",
+    "objectStorageName": "Penyimpanan objek",
+    "rows": {
+      "admin": "Antarmuka produk: bundle statis yang dibangun oleh Vite dan disajikan oleh nginx.",
+      "api": "API HTTP/WebSocket Fastify. Semua klien hanya berkomunikasi dengan API ini.",
+      "gateway": "Relay push opsional untuk APNs dan FCM. Nonaktif kecuali Anda sengaja mengaktifkannya.",
+      "objectStorage": "Lampiran, avatar, dan berkas basis pengetahuan. Kompatibel dengan S3; menggunakan MinIO di produksi.",
+      "postgres": "Database, antrean pekerjaan, dan bus realtime sekaligus.",
+      "web": "Situs publik. Statis, opsional, dan tidak diperlukan untuk menjalankan produk.",
+      "worker": "Orkestrasi agen dan eksekusi latar belakang. Memeriksa antrean pekerjaan secara berkala; tidak membuka port."
+    },
+    "oneImage": "API dan worker menggunakan <strong>satu image</strong>. Kedua paket saling terkait erat, sehingga <code>Dockerfile.app</code> membangun seluruh tim sekali saja dan kontainer worker mengganti perintahnya menjadi <code>node worker/dist/index.js</code>. Dalam mode <code>local</code> tidak ada kontainer worker: API menjalankan worker di dalam prosesnya sendiri.",
+    "noRedis": "<strong>Tidak ada Redis.</strong> Antrean pekerjaan dan transport realtime sama-sama menggunakan Postgres berdasarkan keputusan desain, bukan karena terlewat. Pohon Google Cloud menghapus modul Pub/Sub dan Redis karena alasan yang sama.",
+    "ports": {
+      "heading": "Port",
+      "local": "Dalam pengembangan lokal, API secara default menggunakan <code>5454</code> dan admin menggunakan <code>5455</code>. Checkout dapat memakai pasangan port sendiri dengan menetapkan <code>NESSIE_API_PORT</code> dan <code>NESSIE_ADMIN_PORT</code> di lingkungan atau di <code>.env</code> repositori; semua alat di repositori, termasuk rangkaian tes browser, membaca dua nilai yang sama. Pilih pasangan port sebelum memulai dan pertahankan: memindahkan layanan yang sedang berjalan ke port lain membuat admin berkomunikasi dengan API yang salah.",
+      "production": "Produksi berbeda dan tidak berubah oleh aturan tersebut. Kontainer API mendengarkan secara internal pada <code>5554</code> (ditetapkan melalui <code>NESSIE_API_PORT</code>) dan relay push pada <code>5556</code>, keduanya di belakang reverse proxy."
+    }
+  },
+  "development": {
+    "heading": "Menjalankan pada satu mesin untuk pengembangan",
+    "intro": "Repositori menyertakan berkas Compose yang hanya berisi database, satu-satunya yang diperlukan untuk alur pengembangan lokal.",
+    "afterInstall": "Kontainer tersebut mengekspos Postgres pada <code>55432</code>, dengan pengguna, kata sandi, dan database semuanya bernama <code>nessie</code>. Masukkan string koneksi ke dalam <code>.env</code> di akar repositori—skrip dev API membacanya—lalu terapkan migrasi dan bangun worker sekali, karena dalam mode lokal API memuat worker dari hasil build <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> menjalankan API dan admin secara paralel dengan hot reload, pada port 5454 dan 5455. Periksa apakah API merespons dengan <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres dan persyaratan pgvector",
+    "extensions": "Tiga ekstensi dibuat oleh migrasi itu sendiri—<code>vector</code>, <code>pg_trgm</code>, dan <code>pgcrypto</code>—sehingga peran yang menjalankannya harus diizinkan membuat ekstensi. Pada Postgres terkelola, periksa hal ini terlebih dahulu.",
+    "vectorWidth": "Lebar vektor merupakan bagian dari skema, bukan pengaturan. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code>, dan <code>knowledge_page_chunks.embedding</code> adalah kolom <code>vector(N)</code>, dan <code>N</code> dinyatakan sekali sebagai <code>EMBEDDING_DIMENSIONS</code> di <code>packages/schemas/src/embedding.ts</code>—saat ini 1024, lebar asli model embedding yang digunakan di produksi. Setiap permintaan embedding mengirimkan lebar itu, sehingga penyedia yang merespons dengan lebar lain akan gagal secara jelas, bukan menulis vektor yang ditolak database. Beralih ke model embedding dengan lebar berbeda mengharuskan Anda mengubah konstanta tersebut, menulis migrasi yang mengubah tipe ketiga kolom, dan membuat ulang embedding: vektor dengan lebar berbeda tidak dapat dikonversi, sehingga migrasi mengosongkannya menjadi null, bukan memangkasnya.",
+    "sharedNetwork": "Jika Anda menjalankan Nessie bersama aplikasi lain pada jaringan Docker bersama, beri nama yang berbeda untuk kontainer database-nya. Layanan Compose proyek ini bernama <code>nessie-postgres</code>, bukan <code>postgres</code>, karena nama layanan menjadi alias DNS pada jaringan bersama dan benturan nama membuat <code>postgres:5432</code> bergilir antara dua database."
+  },
+  "configuration": {
+    "heading": "Konfigurasi",
+    "layers": "Konfigurasi runtime berlapis: berkas <code>nessie.config.json</code> dipasang sebagai hanya-baca pada API dan worker, lalu variabel lingkungan menimpanya. Pemetaan keduanya ada di <code>ConfigEnvMap</code> dalam <code>packages/config</code>, yang merupakan daftar acuan.",
+    "mode": "<code>NESSIE_MODE</code> memilih bentuk penerapan: <code>local</code> (default dan jalur pengembang), <code>hosted</code>, atau <code>selfHosted</code> yang digunakan untuk instalasi yang dihosting sendiri. Mode ini menonaktifkan login dev dan mewajibkan daftar izin CORS.",
+    "tableIntro": "Tanpa pengaturan berikut, penerapan <code>selfHosted</code> tidak akan mulai atau tidak akan berfungsi:",
+    "columns": {"variable": "Variabel", "why": "Alasan"},
+    "rows": {
+      "authSecret": "32 byte dalam heksadesimal (<code>openssl rand -hex 32</code>). Digunakan untuk menandatangani sesi dan token bootstrap. Proses mulai gagal tanpanya di luar mode <code>local</code>, dan nilainya harus sama pada setiap replika serta di seluruh penerapan, atau setiap sesi akan berakhir pada setiap rilis.",
+      "cors": "Origin admin. Admin dan API memiliki origin terpisah, dan API harus memasukkan origin admin yang dilayaninya ke daftar izin.",
+      "database": "String koneksi Postgres.",
+      "keyRing": "Kumpulan kunci JSON dan label yang memilih root aktif, wajib di luar mode <code>local</code>. Ini adalah root yang <em>terpisah</em> dari rahasia penandatanganan—kumpulan kunci ini mengenkripsi setiap rahasia persisten yang disimpan Nessie. Jangan gunakan salah satunya sebagai yang lain.",
+      "model": "Tujuan inferensi. Lihat di bawah.",
+      "publicUrls": "Digunakan untuk membuat URI pengalihan OAuth di luar permintaan HTTP. API akan gagal saat permintaan tanpa nilai pertama.",
+      "storage": "Harus <code>s3</code>. <code>filesystem</code> adalah default dan ditolak dalam mode <code>hosted</code> dan <code>selfHosted</code>, sehingga penerapan yang tidak menetapkan nilai ini gagal dimulai, bukan menulis unggahan ke disk yang tidak dapat dibaca kontainer lain."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> menunjukkan bentuk persis semuanya, dengan blok opsional—penyimpanan objek, vault rahasia, SSO, dan email terhubung—sudah tersedia sebagai komentar. Katalog lengkap, termasuk setiap pengaturan opsional, ada di <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Menerapkan dengan Docker Compose",
+    "intro": "Salin <code>.env.prod.example</code> menjadi <code>.env</code> di sebelah <code>docker-compose.prod.yml</code> dan isi nilainya, lalu nyalakan database, lakukan build dan migrasi, kemudian mulai layanan. Urutannya penting: migrasi dan seed dijalankan pada database yang sudah aktif sebelum layanan apa pun mulai melayani permintaan.",
+    "lint": "Dockerfile produksi menjalankan lint setiap paket sebelum membangunnya, sehingga kegagalan lint menggagalkan build.",
+    "reconcile": {
+      "heading": "Langkah reconcile wajib dijalankan",
+      "body": "<code>reconcile</code> mengisi aturan kebijakan default setiap organisasi dan melengkapi izin alat protected-MCP dan Personal Assistant yang belum ada. Sebelumnya API melakukan ini saat mulai pada setiap replika; sekarang API terhubung, mendengarkan, dan tidak melakukan hal lain, sehingga <strong>tanpa langkah ini organisasi pertama tidak memiliki aturan kebijakan dan setiap pengikatan agen ditolak</strong>. Langkah ini idempoten sehingga aman dijalankan pada setiap penerapan; peningkatan yang dilakukan secara manual juga harus menjalankannya."
+    }
+  },
+  "firstOwner": {
+    "heading": "Akun pemilik pertama",
+    "intro": "Instalasi <code>selfHosted</code> baru belum memiliki pengguna, sehingga API membuat token bootstrap sekali pakai dan mencatat URL penyiapan. Token disimpan di Postgres, bukan di dalam proses, sehingga semua replika menggunakan token yang sama.",
+    "open": "Buka <bootstrapUrl/> dan buat akun pemilik. Token kedaluwarsa setelah 15 menit; mulai ulang layanan API untuk membuat token baru.",
+    "sso": "<strong>Jika Anda mengonfigurasi SSO, tidak ada langkah bootstrap sama sekali.</strong> Mode bootstrap dinonaktifkan begitu penyedia autentikasi eksternal diaktifkan—jika tidak, mode itu akan mengambil alih layar login—dan orang pertama yang masuk melalui SSO menyiapkan tim default dan menjadi pemiliknya."
+  },
+  "inference": {
+    "heading": "Mengonfigurasi inferensi",
+    "chat": "Chat kompatibel dengan OpenAI. <code>NESSIE_MODEL_BASE_URL</code> adalah endpoint, <code>NESSIE_MODEL_API_KEY</code> adalah token bearer, dan <code>NESSIE_MODEL_PROVIDER</code> menentukan adaptor—Nessie mengompilasi adaptor untuk <code>openai</code>, <code>kimi</code>, dan <code>deepseek</code>, serta mengakses penyedia lain melalui konektor umum yang kompatibel dengan OpenAI. <code>NESSIE_MODEL_NAME</code> menetapkan model default penerapan, tetapi pilihan model pada masing-masing agen tetap diutamakan.",
+    "embeddings": "<strong>Embedding dirutekan secara terpisah</strong>, karena penyedia chat mungkin tidak menyediakannya sama sekali—DeepSeek, misalnya, tidak memiliki endpoint embedding. Setiap bidang <code>NESSIE_EMBEDDING_*</code> yang tidak ditetapkan mewarisi penyedia chat, sehingga penerapan yang tidak menetapkan satu pun akan membuat embedding melalui endpoint chat. Tetapkan <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>, dan, pada proxy yang merutekan berdasarkan layanan, segmen layanan, ketika penyedia chat tidak dapat membuat embedding. Kesalahan konfigurasi ini gagal secara diam-diam: pengambilan memori dan pencarian basis pengetahuan beralih ke jalur leksikal dan tetap berjalan sambil mencatat <code>kb_search: query embedding failed</code>.",
+    "accounting": "Pencatatan biaya Nessie sendiri—buku besar token per organisasi dan pembatas anggaran—tidak terpengaruh oleh endpoint yang digunakan, dan bekerja sama baik atribusi bertanda tangan per panggilan dikonfigurasi maupun tidak."
+  },
+  "signIn": {
+    "heading": "Masuk",
+    "intro": "Nessie mengautentikasi pengguna melalui UnlikeOtherAI, yang juga mengelola struktur organisasi dan tim. Halaman login admin menampilkan satu tombol “Login / Register”.",
+    "flow": "Integrasi ini menggunakan alur config-JWT, bukan OIDC standar: API menyajikan dokumen konfigurasi bertanda tangan RS256 di <code>GET /api/auth/sso/config</code> dan JWKS yang sesuai di <code>GET /.well-known/jwks.json</code>, keduanya pada host API. Penyiapannya dilakukan sekali: buat pasangan kunci RSA-2048 dan tetapkan <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code>, dan <code>UOA_CONTACT_EMAIL</code>; klik tombol sekali untuk mengajukan permintaan integrasi; setelah disetujui, tautan sekali pakai yang membawa client secret dikirim ke alamat kontak; tetapkan <code>UOA_CLIENT_SECRET</code> dan mulai ulang API. <code>kid</code> harus unik untuk setiap domain."
+  },
+  "domain": {
+    "heading": "Menggunakan domain dengan TLS",
+    "origins": "Penerapan melayani tiga nama: situs publik, admin, dan API. <strong>Origin admin dan API tidak dapat dipertukarkan.</strong> <code>Dockerfile.admin</code> menyematkan <code>VITE_API_BASE_URL</code> ke dalam bundle saat build, sehingga setiap artefak admin yang dibangun—termasuk build desktop yang menyematkannya—harus dibangun menggunakan origin API. Jika dibangun menggunakan origin admin sendiri, <code>/api/auth/providers</code> akan mengarah ke shell HTML admin dan login terhenti pada “Loading providers...”.",
+    "proxy": "Produksi mengakhiri TLS di Caddy, yang memperoleh sertifikat per hostname melalui HTTP-01 tanpa memerlukan plugin penyedia DNS. Arahkan proxy ke kontainer admin dan web pada port 80 dan ke API pada port internalnya.",
+    "hops": "Tetapkan <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> sesuai jumlah proxy di depan API—1 jika berada di belakang satu reverse proxy. Nilai default-nya <code>0</code>, yang mengabaikan <code>X-Forwarded-For</code> sepenuhnya. Keputusan ini memiliki dua konsekuensi: nilainya juga menentukan kunci pembatasan laju autentikasi, sehingga nilai terlalu rendah membuat semua klien berbagi bucket proxy, sedangkan nilai terlalu tinggi memungkinkan klien memalsukan alamatnya sendiri. Pilih nilai rendah jika ragu dan ukur jumlahnya.",
+    "subdomains": "Setiap organisasi dan tim dapat dilayani pada subdomain sendiri, tetapi fitur ini nonaktif secara default. Fitur ini diatur oleh <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; jika tidak ditetapkan, tenant sama sekali tidak dirutekan berdasarkan hostname. Gerbang penerbitan sertifikat <code>NESSIE_TLS_CHECK_KEY</code> menolak semuanya selama nilainya tidak ditetapkan—default yang tepat untuk penerapan yang tidak menggunakan fitur ini.",
+    "health": {
+      "heading": "Pemeriksaan kesehatan",
+      "columns": {"endpoint": "Endpoint", "question": "Pertanyaan yang dijawab"},
+      "rows": {
+        "alive": "Apakah proses ini masih hidup? Gagal hanya setelah proses mulai menguras permintaan.",
+        "ops": "Bagaimana kondisi penerapan? Laporan untuk manusia—heartbeat worker, kedalaman antrean, pekerjaan yang gagal permanen—bukan probe.",
+        "ready": "Apakah replika ini dapat menerima permintaan baru? Arahkan load balancer ke endpoint ini."
+      },
+      "drain": "Saat menerima <code>SIGTERM</code>, API menguras permintaan alih-alih langsung berhenti. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> membatasi waktu pengurasan tersebut dan default-nya 25 detik; pastikan nilainya lebih kecil dari masa tenggang yang diberikan orkestrator kepada kontainer, atau runtime akan menghentikan proses terlebih dahulu dan pengurasan tidak berguna."
+    }
+  },
+  "upgrading": {
+    "heading": "Meningkatkan versi",
+    "steps": "Peningkatan versi menjalankan <code>prisma migrate deploy</code> pada database yang ada, lalu seed, kemudian <code>reconcile</code>. Keempat perintahnya sama seperti pada penerapan pertama.",
+    "tested": "Jalur ini diuji sesuai proses yang benar-benar dilalui pengguna self-hosted, bukan terhadap database baru: CI memulihkan snapshot yang tertinggal dua puluh migrasi, memigrasikannya ke versi terkini, memvalidasi skema, dan menjalankan smoke test pada tabel inti. Setiap rilis dalam rentang tersebut terbukti dapat menjadi sumber peningkatan versi. Folder migrasi tidak boleh diubah setelah di-commit, dan langkah lint menggagalkan build jika folder diganti nama, diubah nomornya, dihapus, atau dimodifikasi, karena keempatnya merusak <code>migrate deploy</code> untuk database yang sudah mencatat entri lama.",
+    "parked": "<strong>Satu migrasi yang gagal menghentikan semua penerapan setelahnya.</strong> <code>migrate deploy</code> berhenti pada kegagalan pertama dan menolak setiap migrasi berikutnya dengan <code>P3009</code>, sehingga instalasi tetap pada rilis lama sampai seseorang menanganinya secara manual. Produksi proyek ini sendiri pernah menolak setiap penerapan selama sehari karena hal ini. Untuk menanganinya, pastikan migrasi yang gagal benar-benar telah di-rollback—tidak boleh ada objek yang dibuatnya, dan apa pun yang diubahnya harus tetap dalam bentuk semula—baru kemudian tandai sebagai di-rollback. Migrasi yang diterapkan sebagian tidak memenuhi syarat.",
+    "backupGap": "Pencadangan dan pemulihan untuk penerapan Compose yang dihosting sendiri tidak didokumentasikan di repositori, sehingga halaman ini tidak menjelaskan prosedurnya."
+  },
+  "scaling": {
+    "heading": "Satu mesin atau cloud terkelola",
+    "proven": "Jalur Docker Compose pada satu host di atas sudah terbukti: produksi proyek ini sendiri menggunakannya pada satu server, dengan database, penyimpanan objek, API, worker, admin, dan situs sebagai kontainer di belakang reverse proxy bersama.",
+    "enforced": "Penskalaan ke lebih dari satu mesin mengubah tiga hal yang semuanya ditegakkan, bukan sekadar disarankan. Di luar mode <code>local</code>, Nessie menjalankan API dan worker sebagai proses terpisah dan masing-masing dalam beberapa salinan, sehingga kemampuan apa pun yang mengasumsikan satu proses memiliki disk mesin ditolak: penyimpanan objek filesystem (gagal saat mulai), template lingkungan eksekusi dengan penyedia <code>docker</code> (tidak aktif dan provisioning gagal secara jelas), serta alat bawaan <code>file_read</code>, <code>file_write</code>, dan <code>file_glob</code> (hasil alat gagal yang dapat dibaca agen). Setiap penolakan menyebutkan pengaturan, mode, dan alternatif yang harus digunakan.",
+    "cloud": "Untuk cloud terkelola, repositori menyediakan pohon Terraform di <code>infrastructure/terraform/</code> yang menargetkan Google Cloud: API sebagai layanan Cloud Run dengan minimal satu instance—API mempertahankan klien Postgres <code>LISTEN</code> dan menjalankan penyisiran pemeliharaan, sehingga penskalaan ke nol menghentikan pengiriman realtime—worker sebagai pool worker Cloud Run karena tidak membuka port dan Service tidak akan pernah siap, pekerjaan migrasi yang menjadi gerbang setiap rollout, Cloud SQL untuk PostgreSQL 17, dan bucket GCS yang diakses melalui backend yang kompatibel dengan S3.",
+    "unwalked": "<strong>Jalur itu sudah ditulis, tetapi belum dijalankan.</strong> Repositori menyatakannya dengan jelas, begitu pula halaman ini: belum ada proyek Google Cloud untuknya, tidak ada bagian dari pohon tersebut yang telah direncanakan atau diterapkan terhadap proyek nyata, jalur unggahan multipart ke GCS belum diuji terhadap bucket nyata, tipe resource pool worker belum divalidasi, dan jumlah hop trusted proxy di dalamnya adalah nilai sementara yang harus diukur, bukan hasil pengukuran. Admin dan situs publik sama sekali belum dimodelkan di sana. Anggap ini sebagai titik awal yang perlu Anda verifikasi, bukan penerapan yang didukung.",
+    "dataPage": "Lokasi data penerapan, apa yang disimpan perangkat lunak, dan apa yang sengaja tidak disimpannya dijelaskan pada halaman terpisah: <eu>Dibuat di EU, dan lokasi data Anda</eu>."
+  }
+}

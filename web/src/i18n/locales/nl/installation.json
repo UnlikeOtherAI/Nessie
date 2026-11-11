@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Wat u nodig hebt voordat u begint",
+    "intro": "Deze handleiding is bedoeld voor zakelijke klanten die het Nessie-platform op de infrastructuur van hun organisatie installeren. Wilt u agents op uw eigen computer laten werken, <computers>installeer dan Nessie Computer</computers> en verbind het met uw team. Een zakelijke installatie heeft de volgende diensten nodig.",
+    "items": [
+      "<strong>PostgreSQL met <code>pgvector</code>.</strong> Dit is verplicht en kan niet worden vervangen: de migraties voeren <code>CREATE EXTENSION vector</code> uit en maken kolommen van het type <code>vector(1024)</code>. Productie gebruikt <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 en pnpm.</strong> Elke Dockerfile in <code>infrastructure/docker/</code> bouwt op <code>node:22-slim</code>; de repository legt de pakketbeheerder vast in de <code>package.json</code> in de hoofdmap (<code>pnpm@10.22.0</code>).",
+      "<strong>Een OpenAI-compatibel modeleindpunt en een bijbehorende sleutel.</strong> Zowel agents als embeddings gebruiken dit eindpunt. Zie hieronder ‘Inferentie configureren’.",
+      "<strong>S3-compatibele objectopslag</strong>, voor elke installatie behalve de lokale ontwikkelomgeving. Uploads naar lokale schijf worden buiten de modus <code>local</code> geweigerd. Daardoor mislukt het opstarten, in plaats van dat het systeem met beperkte functionaliteit start. Zie ‘Eén machine of een beheerde cloud’."
+    ],
+    "tooling": "Voor de hieronder beschreven containerinstallatie zijn Docker en een reverse proxy nodig. Voor alles wat via internet bereikbaar is, zijn ook een domein en TLS nodig.",
+    "sizingGap": "De repository vermeldt nergens welke minimale CPU, geheugenruimte en schijfruimte voor een bepaald aantal gebruikers nodig zijn. Daarom staan die gegevens ook niet op deze pagina."
+  },
+  "components": {
+    "heading": "De onderdelen en hoe ze samenwerken",
+    "columns": {
+      "component": "Onderdeel",
+      "whatItIs": "Wat het is",
+      "ingress": "Inkomend verkeer"
+    },
+    "yes": "Ja",
+    "no": "Nee",
+    "objectStorageName": "Objectopslag",
+    "rows": {
+      "admin": "De productinterface: een statische bundel, gebouwd met Vite en aangeboden door nginx.",
+      "api": "De Fastify HTTP/WebSocket API. Elke client communiceert uitsluitend hiermee.",
+      "gateway": "Een optionele pushrelay voor APNs en FCM. Standaard uitgeschakeld; u moet deze zelf inschakelen.",
+      "objectStorage": "Bijlagen, avatars en bestanden van de kennisbank. S3-compatibel; in productie wordt MinIO gebruikt.",
+      "postgres": "De database, de takenwachtrij en de realtime berichtenbus in één.",
+      "web": "De openbare website. Statisch, optioneel en niet nodig om het product te draaien.",
+      "worker": "Orkestratie van agents en achtergrondtaken. Controleert de takenwachtrij en gebruikt geen poort."
+    },
+    "oneImage": "De API en de worker vormen <strong>één image</strong>. De twee pakketten zijn nauw verweven. Daarom bouwt <code>Dockerfile.app</code> het geheel één keer en vervangt de workercontainer het commando door <code>node worker/dist/index.js</code>. In de modus <code>local</code> is er helemaal geen workercontainer: de API draait de worker binnen zijn eigen proces.",
+    "noRedis": "<strong>Er is geen Redis.</strong> Zowel de takenwachtrij als het realtime transport gebruikt Postgres. Dat is een bewuste keuze: om dezelfde reden verwijdert de Google Cloud-configuratie de Pub/Sub- en Redis-modules.",
+    "ports": {
+      "heading": "Poorten",
+      "local": "Bij lokale ontwikkeling gebruikt de API standaard poort <code>5454</code> en de admin poort <code>5455</code>. Een checkout kan een eigen poortenpaar gebruiken door <code>NESSIE_API_PORT</code> en <code>NESSIE_ADMIN_PORT</code> in de omgeving of in de <code>.env</code> van de repository in te stellen. Alle tools in de repository, inclusief de browsertestsuites, lezen dezelfde twee waarden. Kies het paar voordat u begint en houd het aan: als u een actieve dienst naar een andere poort verplaatst, communiceert de admin met de verkeerde API.",
+      "production": "Voor productie geldt dit niet. De API-container luistert intern op <code>5554</code> (vastgelegd met <code>NESSIE_API_PORT</code>) en de pushrelay op <code>5556</code>, beide achter de reverse proxy."
+    }
+  },
+  "development": {
+    "heading": "Op één machine draaien voor ontwikkeling",
+    "intro": "De repository bevat een Compose-bestand met alleen een database. Dat is voldoende voor de lokale ontwikkelomgeving.",
+    "afterInstall": "Die container stelt Postgres beschikbaar op <code>55432</code>; de gebruiker, het wachtwoord en de database heten allemaal <code>nessie</code>. Zet de verbindingsreeks in een <code>.env</code> in de hoofdmap van de repository; het ontwikkelscript van de API leest deze. Voer daarna de migraties uit en bouw de worker één keer, want in de lokale modus laadt de API de worker uit de gebouwde <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> draait de API en de admin parallel met hot reload op 5454 en 5455. Controleer met <code>GET /api/health</code> of de API antwoordt."
+  },
+  "postgres": {
+    "heading": "Postgres en de vereiste pgvector-extensie",
+    "extensions": "De migraties maken zelf drie extensies aan: <code>vector</code>, <code>pg_trgm</code> en <code>pgcrypto</code>. De rol die ze uitvoert moet daarom extensies mogen aanmaken. Controleer dit als eerste bij een beheerde Postgres-instantie.",
+    "vectorWidth": "De vectordimensie maakt deel uit van het schema en is geen instelling. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> en <code>knowledge_page_chunks.embedding</code> zijn kolommen van het type <code>vector(N)</code>. <code>N</code> staat eenmaal als <code>EMBEDDING_DIMENSIONS</code> in <code>packages/schemas/src/embedding.ts</code>: momenteel 1024, de oorspronkelijke dimensie van het embeddingmodel in productie. Elk embeddingverzoek stuurt die dimensie mee. Een provider die met een andere dimensie zou antwoorden, geeft daardoor een duidelijke fout in plaats van vectoren te schrijven die de database weigert. Voor een embeddingmodel met een andere dimensie moet u die constante aanpassen, een migratie schrijven die de drie kolommen een nieuw type geeft en de embeddings opnieuw aanmaken. Vectoren met verschillende dimensies zijn niet om te zetten; de migratie zet ze daarom op null in plaats van ze af te kappen.",
+    "sharedNetwork": "Als u Nessie naast andere applicaties op een gedeeld Docker-netwerk draait, geef de databasecontainer dan een unieke naam. De eigen Compose-service van het project heet <code>nessie-postgres</code> en nooit <code>postgres</code>. De servicenaam wordt namelijk een DNS-alias op het gedeelde netwerk; bij een naamconflict verdeelt <code>postgres:5432</code> de verbindingen afwisselend over twee databases."
+  },
+  "configuration": {
+    "heading": "Configuratie",
+    "layers": "De runtimeconfiguratie bestaat uit lagen: een bestand <code>nessie.config.json</code> dat alleen-lezen in de API en de worker wordt aangekoppeld, met omgevingsvariabelen die voorrang hebben. De koppeling tussen beide staat in <code>ConfigEnvMap</code> in <code>packages/config</code>; dat is de definitieve lijst.",
+    "mode": "<code>NESSIE_MODE</code> bepaalt het type installatie: <code>local</code> (de standaard voor ontwikkeling), <code>hosted</code> of <code>selfHosted</code>, de instelling voor een zelfgehoste installatie. Die laatste schakelt ontwikkelaanmelding uit en vereist een CORS-toelatingslijst.",
+    "tableIntro": "Zonder deze instellingen start of werkt een <code>selfHosted</code>-installatie niet:",
+    "columns": {
+      "variable": "Variabele",
+      "why": "Waarom"
+    },
+    "rows": {
+      "authSecret": "32 bytes in hexadecimale vorm (<code>openssl rand -hex 32</code>). Ondertekent sessies en bootstraptokens. Buiten de modus <code>local</code> mislukt het opstarten zonder deze waarde. Ze moet op elke replica en bij elke uitrol gelijk zijn, anders vervallen alle sessies bij elke release.",
+      "cors": "De origin van de admin. De admin en API hebben verschillende origins en de API moet de origin van de admin toelaten.",
+      "database": "De Postgres-verbindingsreeks.",
+      "keyRing": "Een JSON-sleutelring en het label dat de actieve hoofdsleutel selecteert; verplicht buiten de modus <code>local</code>. Dit is een <em>aparte</em> hoofdsleutel, los van het ondertekeningsgeheim: de sleutelring versleutelt alle blijvend opgeslagen geheimen van Nessie. Gebruik de ene niet voor het doel van de andere.",
+      "model": "Het eindpunt voor inferentie. Zie hieronder.",
+      "publicUrls": "Wordt gebruikt om OAuth-omleidings-URI’s aan te maken buiten een HTTP-verzoek. Zonder de eerste geeft de API een fout bij het verzoek.",
+      "storage": "Moet <code>s3</code> zijn. <code>filesystem</code> is de standaard en wordt in de modi <code>hosted</code> en <code>selfHosted</code> geweigerd. Een installatie zonder expliciete instelling start dus niet, in plaats van uploads naar een schijf te schrijven die geen andere container kan lezen."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> toont de exacte vorm van alle instellingen, met de optionele blokken voor objectopslag, geheimenkluis, SSO en gekoppelde e-mail als commentaar. De volledige catalogus, inclusief alle optionele instellingen, staat in <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Installeren met Docker Compose",
+    "intro": "Kopieer <code>.env.prod.example</code> naar <code>.env</code> naast <code>docker-compose.prod.yml</code> en vul het bestand in. Start vervolgens de database, bouw de software, voer de migraties uit en start de diensten. De volgorde is belangrijk: de migraties en seedgegevens worden toegepast op een database die al draait, voordat een dienst verzoeken afhandelt.",
+    "lint": "De productie-Dockerfiles voeren de lintcontrole van elk pakket uit voordat ze het bouwen. Een lintfout betekent dus dat de build mislukt.",
+    "reconcile": {
+      "heading": "De reconcile-stap is verplicht",
+      "body": "<code>reconcile</code> vult de standaardbeleidsregels van elke organisatie en vult ontbrekende tooltoestemmingen voor protected-MCP en Personal Assistant aan. Voorheen deed de API dit bij het opstarten van elke replica; nu maakt de API alleen verbinding en luistert naar verzoeken. <strong>Zonder deze stap heeft de eerste organisatie geen beleidsregels en wordt elke koppeling van een agent geweigerd.</strong> De stap is idempotent en kan dus bij elke uitrol worden uitgevoerd. Ook bij een handmatige upgrade moet u deze uitvoeren."
+    }
+  },
+  "firstOwner": {
+    "heading": "Het eerste eigenaarsaccount",
+    "intro": "Een nieuwe <code>selfHosted</code>-installatie heeft geen gebruikers. Daarom maakt de API een eenmalig bootstraptoken aan en schrijft een installatie-URL naar het logboek. Het token staat in Postgres en niet in een proces, zodat alle replica’s hetzelfde token gebruiken.",
+    "open": "Open <bootstrapUrl/> en maak het eigenaarsaccount aan. Het token verloopt na 15 minuten; herstart de API-service om een nieuw token aan te maken.",
+    "sso": "<strong>Als u SSO configureert, is er helemaal geen bootstrapstap.</strong> De bootstrapmodus wordt uitgeschakeld zodra een externe authenticatieprovider actief is, omdat die anders het aanmeldscherm zou overnemen. De eerste persoon die zich via SSO aanmeldt, initialiseert het standaardteam en wordt de eigenaar."
+  },
+  "inference": {
+    "heading": "Inferentie configureren",
+    "chat": "Chat is OpenAI-compatibel. <code>NESSIE_MODEL_BASE_URL</code> is het eindpunt, <code>NESSIE_MODEL_API_KEY</code> het bearertoken en <code>NESSIE_MODEL_PROVIDER</code> de naam van de adapter. Nessie bouwt adapters voor <code>openai</code>, <code>kimi</code> en <code>deepseek</code>; andere providers worden via de generieke OpenAI-compatibele connector bereikt. <code>NESSIE_MODEL_NAME</code> stelt het standaardmodel van de installatie in. De eigen modelkeuze van een agent heeft voorrang.",
+    "embeddings": "<strong>Embeddings worden afzonderlijk gerouteerd</strong>, omdat de chatprovider ze mogelijk helemaal niet aanbiedt. DeepSeek heeft bijvoorbeeld geen embeddingeindpunt. Elk niet-ingesteld <code>NESSIE_EMBEDDING_*</code>-veld neemt de waarde van de chatprovider over. Als geen van deze velden is ingesteld, gebruikt de installatie het chateindpunt voor embeddings. Stel <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> en, bij een proxy die per service routeert, het servicesegment in als de chatprovider geen embeddings kan maken. Een verkeerde configuratie geeft geen duidelijke fout: geheugenopvraging en zoeken in de kennisbank vallen terug op lexicaal zoeken en gaan door, terwijl <code>kb_search: query embedding failed</code> wordt gelogd.",
+    "accounting": "De eigen kostenregistratie van Nessie, met het tokenoverzicht per organisatie en de budgetcontrole, werkt hetzelfde ongeacht het gekozen eindpunt en ongeacht of ondertekende toeschrijving per aanroep is geconfigureerd."
+  },
+  "signIn": {
+    "heading": "Aanmelden",
+    "intro": "Nessie authenticeert gebruikers via UnlikeOtherAI, dat ook de organisatie- en teamstructuur beheert. De aanmeldpagina van de admin toont één knop: ‘Login / Register’.",
+    "flow": "De integratie gebruikt een config-JWT-proces in plaats van standaard OIDC. De API biedt een ondertekend RS256-configuratiedocument aan op <code>GET /api/auth/sso/config</code> en de bijbehorende JWKS op <code>GET /.well-known/jwks.json</code>, beide op de API-host. De eenmalige inrichting verloopt als volgt: genereer een RSA-2048-sleutelpaar en stel <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> en <code>UOA_CONTACT_EMAIL</code> in; klik eenmaal op de knop om een integratieverzoek aan te maken; laat dit goedkeuren, waarna een eenmalige link met het clientgeheim naar het contactadres wordt gestuurd; stel <code>UOA_CLIENT_SECRET</code> in en herstart de API. De <code>kid</code> moet per domein uniek zijn."
+  },
+  "domain": {
+    "heading": "Achter een domein met TLS plaatsen",
+    "origins": "Een installatie bedient drie namen: de openbare website, de admin en de API. <strong>De origins van de admin en de API zijn niet onderling uitwisselbaar.</strong> <code>Dockerfile.admin</code> neemt <code>VITE_API_BASE_URL</code> tijdens de build op in de bundel. Daarom moet elk gebouwd adminartefact, inclusief een desktopbuild die het bevat, met de API-origin worden gebouwd. Gebruikt u de eigen origin van de admin, dan verwijst <code>/api/auth/providers</code> naar de HTML-shell van de admin en blijft aanmelden steken op ‘Loading providers...’.",
+    "proxy": "In productie beëindigt Caddy de TLS-verbinding. Caddy verkrijgt certificaten per hostnaam via HTTP-01 en heeft daarvoor geen DNS-providerplugin nodig. Richt de proxy op poort 80 van de admin- en webcontainers en op de interne poort van de API.",
+    "hops": "Stel <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> in op het aantal proxy’s vóór de API: 1 bij één reverse proxy. De standaardwaarde is <code>0</code>; daarmee wordt <code>X-Forwarded-For</code> volledig genegeerd. Deze keuze bepaalt ook waarop de snelheidslimieten voor authenticatie worden toegepast. Is de waarde te laag, dan delen alle clients de limiet van de proxy; is ze te hoog, dan kan een client zijn eigen adres vervalsen. Kies bij twijfel een lage waarde en meet deze.",
+    "subdomains": "Elke organisatie en elk team kan een eigen subdomein krijgen; dit staat standaard uit. De instelling <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> bepaalt dit. Als deze niet is ingesteld, worden tenants helemaal niet op hostnaam gerouteerd. De controle voor certificaatuitgifte <code>NESSIE_TLS_CHECK_KEY</code> weigert dan alles: de juiste standaard voor een installatie die deze functie niet gebruikt.",
+    "health": {
+      "heading": "Gezondheidscontroles",
+      "columns": {
+        "endpoint": "Eindpunt",
+        "question": "Welke vraag het beantwoordt"
+      },
+      "rows": {
+        "alive": "Is dit proces actief? Geeft pas een fout zodra het proces begint af te bouwen.",
+        "ops": "Hoe gaat het met de installatie? Een rapport voor een persoon met onder meer heartbeats van workers, wachtrijdiepte en mislukte taken; geen probe.",
+        "ready": "Mag deze replica nieuwe verzoeken aannemen? Richt de loadbalancer op dit eindpunt."
+      },
+      "drain": "Bij <code>SIGTERM</code> handelt de API lopende verzoeken af in plaats van direct te stoppen. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> begrenst die afbouw en staat standaard op 25 seconden. Houd deze waarde onder de respijtperiode die uw orchestrator de container geeft; anders beëindigt de runtime het proces eerst en heeft afbouwen geen zin."
+    }
+  },
+  "upgrading": {
+    "heading": "Upgraden",
+    "steps": "Een upgrade bestaat uit <code>prisma migrate deploy</code> op de bestaande database, gevolgd door de seedgegevens en daarna <code>reconcile</code>. Dit zijn dezelfde vier commando’s als bij de eerste installatie.",
+    "tested": "Het upgradepad wordt getest zoals een zelfhoster het daadwerkelijk gebruikt, niet met een nieuwe database: CI herstelt een momentopname van twintig migraties geleden, migreert die naar de huidige versie, valideert het schema en voert een rooktest uit op de kerntabellen. Elke release binnen dat bereik is een bewezen uitgangspunt voor een upgrade. Migratiemappen zijn onveranderlijk nadat ze zijn gecommit. Een lintcontrole laat de build mislukken als een map wordt hernoemd, hernummerd, verwijderd of gewijzigd, omdat elk van die acties <code>migrate deploy</code> breekt voor een database waarin de oude rij al is vastgelegd.",
+    "parked": "<strong>Eén mislukte migratie blokkeert alle volgende uitrollen.</strong> <code>migrate deploy</code> stopt bij de eerste fout en weigert elke latere migratie met <code>P3009</code>. De installatie blijft daardoor op de oude release totdat iemand dit handmatig oplost. De eigen productieomgeving van het project heeft hierdoor een dag lang elke uitrol geweigerd. Controleer eerst of de mislukte migratie echt is teruggedraaid: geen van de aangemaakte objecten mag bestaan en alles wat ze wijzigt moet nog in de oorspronkelijke staat zijn. Markeer de migratie pas daarna als teruggedraaid. Een gedeeltelijk toegepaste migratie komt daarvoor niet in aanmerking.",
+    "backupGap": "Back-up en herstel voor de zelfgehoste Compose-installatie zijn niet gedocumenteerd in de repository. Daarom beschrijft deze pagina daarvoor geen procedure."
+  },
+  "scaling": {
+    "heading": "Eén machine of een beheerde cloud",
+    "proven": "Het hierboven beschreven Docker Compose-pad op één host is bewezen: de eigen productieomgeving van het project draait zo op één server, met de database, objectopslag, API, worker, admin en website als containers achter een gedeelde reverse proxy.",
+    "enforced": "Opschalen naar meer dan één machine verandert drie zaken; dit zijn verplichtingen, geen adviezen. Buiten de modus <code>local</code> draait Nessie de API en de worker als afzonderlijke processen, met meerdere exemplaren van elk. Daarom worden functies geweigerd die ervan uitgaan dat één proces eigenaar is van de schijf van de machine: objectopslag op het bestandssysteem (het opstarten mislukt), sjablonen voor uitvoeringsomgevingen met de provider <code>docker</code> (inactief en provisioning geeft een duidelijke fout), en de ingebouwde tools <code>file_read</code>, <code>file_write</code> en <code>file_glob</code> (een mislukt toolresultaat dat de agent kan lezen). Elke weigering noemt de instelling, de modus en het alternatief.",
+    "cloud": "Voor een beheerde cloud bevat de repository een Terraform-configuratie in <code>infrastructure/terraform/</code> voor Google Cloud: de API als Cloud Run-service met minimaal één instantie, omdat deze een permanente Postgres <code>LISTEN</code>-client heeft en onderhoudsrondes uitvoert en realtime levering stopt als hij naar nul schaalt; de worker als Cloud Run-workerpool, omdat die geen poort gebruikt en een Service nooit gereed zou worden; een migratietaak die elke uitrol controleert; Cloud SQL voor PostgreSQL 17; en een GCS-bucket die via de S3-compatibele backend wordt bereikt.",
+    "unwalked": "<strong>Dit pad is beschreven, maar niet doorlopen.</strong> De repository en deze pagina zijn daar duidelijk over: er bestaat geen Google Cloud-project voor, geen onderdeel van de configuratie is tegen een echt project gepland of toegepast, de meerdelige upload naar GCS is niet met een echte bucket getest, het resourcetype voor de workerpool is niet gevalideerd en het aantal vertrouwde proxyhops is een nog te meten placeholder. De admin en de openbare website zijn er helemaal niet in gemodelleerd. Zie dit als een uitgangspunt dat u zelf moet verifiëren, niet als een ondersteunde installatie.",
+    "dataPage": "Waar de gegevens van een installatie staan, wat de software bewaart en wat bewust niet, staat op een aparte pagina: <eu>Gemaakt in de EU en waar uw gegevens staan</eu>."
+  }
+}

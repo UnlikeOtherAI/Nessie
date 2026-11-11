@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "E-novica je ena oblikovana e-poštna sporočila, poslana enkrat enemu seznamu stikov, iz vašega lastnega poštnega predala. Sestavite jo iz blokov, preizkusite v svojem nabiralniku, pošljete ali načrtujete in vidite, kdo jo je odprl, kaj je kliknil in kdo se je odjavil.",
+      "Prijavni obrazci in stični obrazci so način, kako ljudje prek vaše spletne strani pridejo na vaše sezname. Agent lahko pripravi kampanjo zanj, vendar jo pošlje samo oseba."
+    ]
+  },
+  "where": {
+    "title": "Kje jo najdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>E-novica</strong> ima štiri vrstice: <strong>Kampanje</strong>, <strong>Uspešnost</strong>, <strong>Obrazci za prijavo</strong> in <strong>Nastavitve</strong>.",
+      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong> hrani obrazce, prek katerih vam ljudje pišejo.",
+      "Odprite seznam stikov in pritisnite <strong>Pošlji e-novico temu seznamu</strong> ali <strong>Obrazec za prijavo za ta seznam</strong>; seznam je že izbran."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Poštni predal ekipe, s katerega pošiljate, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Odgovori se vračajo vanj.",
+      "Seznam stikov. Glejte <lists>Stiki in CRM</lists>.",
+      "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila."
+    ]
+  },
+  "campaign": {
+    "title": "Napišite in pošljite kampanjo",
+    "steps": [
+      "Pojdite na <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Kampanje</strong> in pritisnite <strong>Nova kampanja</strong>.",
+      "Dajte ji <strong>Ime</strong> za vašo ekipo, izberite, komu jo <strong>Pošlji</strong>, izberite postavitev ali zasnovo pod <strong>Začni z</strong> in pritisnite <strong>Ustvari kampanjo</strong>.",
+      "Stran kampanje pod <strong>Preveri pred pošiljanjem</strong> našteje, kaj je še treba. Izberite naslov <strong>Od</strong> ter napišite <strong>Zadevo</strong> in <strong>Predogled besedila</strong>.",
+      "Pritisnite <strong>Napiši e-pošto</strong>. Odpre se urejevalnik.",
+      "Dodajte bloke – <strong>Naslov</strong>, <strong>Besedilo</strong>, <strong>Slika</strong>, <strong>Gumb</strong>, <strong>Stolpci</strong> in drugi – ter nastavite pisave in barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete.",
+      "Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong> in ga preberite, kot ga bo prejemnik.",
+      "Pritisnite <strong>Pošlji…</strong>. Nessie prebere seznam in vam pove, kdo je izpuščen in zakaj. Pritisnite <strong>Pošlji … osebam</strong> ali uporabite <strong>Načrtuj…</strong>, da izberete čas."
+    ],
+    "after": [
+      "V urejevalniku v naslovni vrstici ali pod <strong>Več dejanj na strani</strong> odprite <strong>Pomočnik</strong>. Najprej se odpre poudarjen <strong>Oblikovalec e-novic</strong>: prosite ga, naj napiše, preuredi ali oblikuje e-pošto. <strong>Pomoč</strong> da pisna navodila, <strong>Pomočnik</strong> pa ponuja splošno pomoč pri strani. Ko zaprete in znova odprete, se vrnete k Oblikovalcu e-novic s svojim pogovorom, ki ostane nedotaknjen.",
+      "E-pošta odhaja približno dvajset na minuto. Poslane e-pošte ni mogoče preklicati, poslane kampanje pa ni mogoče urejati; uporabite <strong>Podvoji</strong>, da iz nje začnete novo."
+    ],
+    "figure": {
+      "alt": "Urejevalnik e-novic z e-pošto, sestavljeno iz naslova, slike, besedila in gumba, ter seznam blokov ob njej.",
+      "caption": "Urejevalnik: bloki na levi, e-pošta, kakršna bo videti, v sredini."
+    }
+  },
+  "report": {
+    "title": "Oglejte si, kako je kampanja uspela",
+    "text": [
+      "Odprite poslano kampanjo. <strong>Pregled</strong> prikazuje, koliko jih je odprlo, kliknilo, se odjavilo in koliko se jih je odbilo, vsako primerjano z vašim povprečjem, prvih 24 ur, kateri odseki so bili kliknjeni in zakaj so ljudje odstopili. <strong>Prejemniki</strong> našteva vsako osebo in kaj je naredila, <strong>Prikaži</strong> pa jo zoži na npr. vse, ki niso odprli.",
+      "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete."
+    ],
+    "figure": {
+      "alt": "Poročilo poslane kampanje s ploščicami za odprto, kliknjeno, odjavo in odbito, ter grafikon prvih 24 ur.",
+      "caption": "Poročilo primerja vsako kampanjo s vašim povprečjem."
+    }
+  },
+  "followUp": {
+    "title": "Naj agent sledi",
+    "text": [
+      "Pri kampanji <strong>Kdo sledi</strong> navede agenta ali <strong>Nihče</strong>. Agent izve, kdo je odprl, kliknil ali se odjavil, po serijah, in lahko jim piše. Vse, kar želi poslati, počaka, da oseba to odobri. Privzeto za vsako e-novico ali za vsak seznam nastavite pod <strong>Nastavitve</strong> › <strong>Kdo sledi</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Zbirajte prijave na svojem spletnem mestu",
+    "steps": [
+      "Pojdite na <strong>E-novica</strong> › <strong>Obrazci za prijavo</strong> in pritisnite <strong>Nov obrazec za prijavo</strong>.",
+      "Izberite seznam, v katerega se ljudje prijavijo, pod <strong>Ljudje se pridružijo</strong> – ali pa naj obrazec dobi svoj novi seznam – ter <strong>Jezik</strong>. Pritisnite <strong>Ustvari obrazec</strong>.",
+      "Na zavihku <strong>Obrazec</strong> napišite, kaj obrazec pravi, dodajte polje za ime ali priimek, če ga želite, izberite <strong>Videz</strong> in izberite poštni predal, s katerega prihaja potrditveno sporočilo.",
+      "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie."
+    ],
+    "after": [
+      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev."
+    ]
+  },
+  "contact": {
+    "title": "Sprejemajte sporočila z stičnim obrazcem",
+    "steps": [
+      "Pojdite na <strong>Stiki</strong> › <strong>Stični obrazci</strong> in pritisnite <strong>Nov stični obrazec</strong>.",
+      "Izberite seznam, v katerega se ljudje pridružijo, in <strong>Jezik</strong>, nato pritisnite <strong>Ustvari obrazec</strong>.",
+      "Na zavihku <strong>Obrazec</strong> nastavite <strong>Polja</strong> – e-pošta, ime, telefon, sporočilo, izbire, potrditvena polja – ter pod <strong>Obvesti ta poštni predal</strong> izberite, kdo prejme e-pošto za vsako sporočilo.",
+      "Kodo iz <strong>Dodajte na svoje spletno mesto</strong> kopirajte ali delite povezavo."
+    ],
+    "after": [
+      "Vsako sporočilo se shrani na zavihku <strong>Sporočila</strong>, oseba pa se ujame s zapisom v vašem CRM-ju ali doda kot nov zapis. Potrditveno polje za trženje ni nikoli obvezno. Kdor ga označi, prejme potrditveno e-pošto, kampanje pa mu sežejo šele po potrditvi."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Osnutek",
+        "meaning": "Kampanja, ki nastaja. Shranjuje se sama in nič ni poslano."
+      },
+      {
+        "term": "Načrtovano",
+        "meaning": "Odide ob prikazanem času. <strong>Prekliči načrt</strong> jo spet spremeni v osnutek."
+      },
+      {
+        "term": "Pošiljanje",
+        "meaning": "Odhaja, s številom tistih, ki so že odšli."
+      },
+      {
+        "term": "Začasno ustavljeno",
+        "meaning": "Vaš ponudnik e-pošte je zahteval premor ali poštnega predala ni bilo mogoče doseči. Stran pove, kdaj se nadaljuje."
+      },
+      {
+        "term": "Izpuščeno",
+        "meaning": "Na seznamu, vendar ni poslano: odjavljen, zavrnil trženje, že prej odbito, brez naslova ali podvojen naslov."
+      },
+      {
+        "term": "Sprejema prijave",
+        "meaning": "Obrazec za prijavo deluje. Ustavi se, kadar nima seznama ali poštnega predala za potrditev."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Vsaka e-pošta vsebuje nogo s povezavo za odjavo za seznam in za vsako e-novico vaše ekipe. Odjava deluje takoj.",
+      "E-pošta se pošlje v jeziku, v katerem jo napišete. Samo noga sledi jeziku, nastavljenemu za pošiljatelja.",
+      "Kdorkoli v ekipi lahko piše in pošilja seznamom ekipe z e-poštnega predala, s katerega sme pošiljati.",
+      "Slike prihajajo iz ene mape v Dokumentih, ki jo izberete pod <strong>Nastavitve</strong> › <strong>Slike</strong>.",
+      "Da preprečite robote na svojih obrazcih, dodajte Cloudflare Turnstile ali hCaptcha pod <strong>Nastavitve</strong> › <strong>Zaščita pred neželeno pošto</strong>."
+    ]
+  }
+}

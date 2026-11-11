@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Kanal ist eine Adresse, an die Ihre Kunden schreiben: eine Chatblase auf Ihrer Website, Ihre Facebook-Seite oder Ihr Instagram-Konto, eine gemeinsame E-Mail-Adresse oder eine Mobilnummer. Sie verbinden ihn einmal, dann landen seine Nachrichten im Clients-Posteingang, wo Ihr Team und die Agenten, die Sie dem Kanal zugeordnet haben, sie beantworten."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> listet jeden Kanal auf, oben mit <strong>Kanal hinzufügen</strong>.",
+      "Im Menü Clients hat jeder Kanal unter <strong>Posteingang</strong> › <strong>Konten</strong> seine eigene Zeile.",
+      "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsame E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Einen Kanal hinzuzufügen ist Sache eines Organisationsinhabers oder Administrators.",
+      "Für Facebook und Instagram: eine Facebook-Seite, die Sie mit der Aufgabe Nachrichten verwalten, und für Instagram ein Profikonto, das mit dieser Seite verknüpft ist.",
+      "Für E-Mail: eine gemeinsame Team-Adresse, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Einen Chat auf Ihre Website setzen",
+    "steps": [
+      "Gehen Sie zu <strong>Kanäle</strong>, drücken Sie <strong>Kanal hinzufügen</strong> und wählen Sie <strong>Website-Chat hinzufügen</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong>, fügen Sie gegebenenfalls Ihre Website hinzu und drücken Sie <strong>Erstellen</strong>. Die Gestaltungsseite öffnet sich mit einer Live-Vorschau.",
+      "Wählen Sie unter <strong>Machen Sie es zu Ihrem</strong> Farbe, Symbol, Ecke, Schaltflächentext und Begrüßungstext.",
+      "Legen Sie unter <strong>Bevor sie schreiben</strong> fest, ob nach Name und E-Mail gefragt wird und ob Besucher Ihren Bedingungen zustimmen müssen.",
+      "Fügen Sie unter <strong>Wer antwortet</strong> die Personen hinzu, die antworten, und unter <strong>Antworten aus diesen Ordnern</strong> die Dokumentordner, aus denen der Agent antworten darf. Ohne Ordner geht jeder Chat an Ihr Team.",
+      "Tragen Sie unter <strong>Sicher halten</strong> Ihre Website unter <strong>Erlaubte Websites</strong> ein und legen Sie fest, wie viele automatische Antworten pro Tag sie senden darf.",
+      "Drücken Sie unter <strong>Auf Ihre Website setzen</strong> auf <strong>Code kopieren</strong> und fügen Sie die Zeile kurz vor dem schließenden body-Tag in Ihre Seite ein."
+    ],
+    "after": [
+      "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang."
+    ],
+    "figure": {
+      "alt": "Die Gestaltungsseite des Website-Chats, mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",
+      "caption": "Gestalten Sie die Blase und sehen Sie sie so, wie Besucher sie sehen; kopieren Sie danach eine Zeile Code."
+    }
+  },
+  "meta": {
+    "title": "Facebook und Instagram verbinden",
+    "steps": [
+      "Drücken Sie unter <strong>Kanal hinzufügen</strong> bei <strong>Facebook & Instagram</strong> auf <strong>Verbinden</strong> und melden Sie sich mit Facebook an.",
+      "Zurück in Nessie setzen Sie für jede gewünschte Seite den Haken bei <strong>Facebook-Nachrichten</strong> und <strong>Instagram-Nachrichten</strong>.",
+      "Lassen Sie <strong>Antworten aus Nessie senden</strong> eingeschaltet, um aus dem Posteingang zu antworten. Schalten Sie es aus, wenn Sie vorerst nur lesen möchten – und wenn ein anderes Werkzeug diese Konten bereits beantwortet, schalten Sie dieses zuerst aus, damit Kunden nicht zwei Antworten erhalten.",
+      "Drücken Sie die Schaltfläche, die die angekreuzten Kanäle zählt, etwa <strong>2 Kanäle verbinden</strong>. Die Seite des ersten Kanals öffnet sich."
+    ],
+    "after": [
+      "Für Instagram schalten Sie in der Instagram-App unter Nachrichtensteuerung <strong>Zugriff auf Nachrichten erlauben</strong> ein, sonst kommen keine Nachrichten an. Nessie verarbeitet nur private Nachrichten, nicht Beiträge oder Kommentare."
+    ]
+  },
+  "email": {
+    "title": "Eine gemeinsame E-Mail-Adresse beantworten",
+    "steps": [
+      "Drücken Sie unter <strong>Kanal hinzufügen</strong> bei <strong>E-Mail</strong> auf <strong>Postfach wählen</strong>, wählen Sie das Team-Postfach und drücken Sie <strong>Postfach hinzufügen</strong>. Alle im Team können dann dessen gemeinsame Nachrichten lesen.",
+      "Der Kanal beginnt als <strong>Nur lesen</strong>. Wenn von dieser Adresse nichts anderes mehr antwortet, füllen Sie <strong>Senden aus Nessie beginnen</strong> aus und drücken Sie <strong>Senden aktivieren</strong>.",
+      "Wählen Sie unter <strong>Liest eingehende Post als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff."
+    ],
+    "after": [
+      "Bei E-Mail bereitet ein Agent Antworten vor, und eine Person drückt immer auf Senden."
+    ]
+  },
+  "sms": {
+    "title": "Eine Mobilnummer hinzufügen",
+    "text": [
+      "Ein Organisationsinhaber oder Administrator fügt eine Nummer unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu: Wählen Sie Unternehmen und Land, senden Sie den Antrag des Landes und warten Sie auf die Genehmigung, dann wählen Sie eine Nummer und bezahlen sie monatlich. Wählen Sie das Team, das sie nutzt, und wählen Sie unter <strong>Wohin sollen eingehende Textnachrichten?</strong> den <strong>Clients-Posteingang</strong> oder einen Agenten.",
+      "Textnachrichten werden aus dem Prepaid-Guthaben des Teams bezahlt. Auf Ihrem Server muss das Versenden von Textnachrichten eingerichtet sein; ist es nicht eingerichtet, sagt die Seite das."
+    ]
+  },
+  "agents": {
+    "title": "Wählen Sie, wer antwortet",
+    "text": [
+      "Auf der Seite eines Kanals listet <strong>Wer antworten kann</strong> die Personen: Ein <strong>Beantworter</strong> liest und antwortet, ein <strong>Verwalter</strong> entscheidet außerdem, wer Zugriff hat und wie der Kanal eingerichtet ist. Drücken Sie <strong>Person hinzufügen</strong>, wählen Sie eine <strong>Rolle</strong> und drücken Sie <strong>Zugriff hinzufügen</strong>.",
+      "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong>, wählen Sie seine Rolle und drücken Sie <strong>Agent hinzufügen</strong>. Pro Kanal entwirft oder beantwortet ein Agent. Jede Person im Team kann eine Unterhaltung jederzeit von ihm übernehmen."
+    ],
+    "figure": {
+      "alt": "Der Bereich Agenten auf der Seite eines Kanals, mit einem Agenten, der automatisch antwortet, und den drei wählbaren Rollen.",
+      "caption": "Jeder Agent auf einem Kanal hat eine Rolle, von Hilft auf Anfrage bis Antwortet automatisch."
+    }
+  },
+  "services": {
+    "title": "Kunden etwas anfragen lassen",
+    "text": [
+      "Ein Service ist etwas, das ein Kunde den Agenten des Kanals bitten darf, etwa einen Tisch zu reservieren oder eine Bestellung nachzuschlagen. Drücken Sie unter <strong>Services</strong> auf <strong>Service hinzufügen</strong>, geben Sie ihm einen Namen, schreiben Sie seine <strong>Schritte</strong>, listen Sie die <strong>Angaben des Kunden</strong> auf und wählen Sie, was er verwenden darf und ob er nur etwas nachschlägt oder etwas ändert. Setzen Sie den Haken bei <strong>Eine Person genehmigt jede Anfrage</strong>, um jede Anfrage zu sehen, bevor sie läuft. Der Kanal braucht zuerst einen Agenten."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Hilft auf Anfrage",
+        "meaning": "Der Agent liest und entwirft, wenn ihn jemand darum bittet. Eine Person genehmigt alles, was er sendet."
+      },
+      {
+        "term": "Entwürfe zur Freigabe",
+        "meaning": "Der Agent entwirft zu jeder neuen Nachricht eine Antwort. Eine Person genehmigt jede einzelne."
+      },
+      {
+        "term": "Antwortet automatisch",
+        "meaning": "Der Agent beantwortet neue Nachrichten selbstständig."
+      },
+      {
+        "term": "Auf Anfrage · Entwurf",
+        "meaning": "Die beiden Rollen für E-Mail. Der Agent bereitet Antworten vor; eine Person prüft sie und drückt auf Senden."
+      },
+      {
+        "term": "Nur lesen",
+        "meaning": "Nachrichten kommen an, aber vorerst kann niemand aus Nessie antworten."
+      },
+      {
+        "term": "Muss neu verbunden werden",
+        "meaning": "Der Dienst akzeptiert den Zugriff von Nessie nicht mehr. Drücken Sie <strong>Neu verbinden</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "WhatsApp ist als Clients-Kanal noch nicht verfügbar.",
+      "Facebook und Instagram erlauben eine Antwort innerhalb von 24 Stunden nach der letzten Nachricht des Kunden.",
+      "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
+      "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
+      "Postfächer, die Sie selbst verbinden – mit <strong>Postfach verbinden</strong> unter <strong>Postfächer</strong> –, sind Ihre eigene Post. Sie sind kein Team-Kanal."
+    ]
+  }
+}

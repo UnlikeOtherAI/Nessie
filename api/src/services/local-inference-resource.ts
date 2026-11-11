@@ -4,6 +4,22 @@ import { ExecutorInferenceSourceSchema, sameExecutorInferenceSource, type LocalI
 import { consumeLocalInferenceEnrollment, type PreparedLocalInferenceEnrollment } from './local-inference-enrollment.js'
 import { verifyLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
+/**
+ * How many turns a new pool takes at once. Every source has a pool of its own,
+ * so sources never wait for each other; this is how many turns one source runs
+ * side by side.
+ *
+ * - A Claude Code or Codex account: 4. Each turn is its own CLI process in its
+ *   own folder.
+ * - A ChatGPT plan: 2. The computer keeps at most four unsettled turns of a
+ *   plan, so two running and two reporting is its ceiling.
+ * - The computer's model servers: 1. They share one GPU until their owner
+ *   says otherwise (`setLocalInferenceResourceCapacity`, up to 16).
+ */
+export const startingLocalInferenceCapacity = (
+  role: string, source: { kind: string },
+): number => role === 'local_cli' ? 4 : source.kind === 'chatgpt' ? 2 : 1
+
 export const resourceControl = (resource: {
   id: string; capacity: number; controlRevision: number; pausedAt: Date | null; healthReason: string | null
   inferenceSource?: unknown
@@ -68,8 +84,7 @@ export const attachLocalInferenceResource = async (
         custodianUserId: input.host.custodianUserId, organizationId: input.host.organizationId,
         publicKey: proof.publicKey, publicKeyFingerprint: fingerprint,
         ...(source.kind === 'chatgpt' ? { inferenceSource: source } : {}),
-        // A Claude Code or Codex engine has a pool of its own and takes two turns at once.
-        ...(host.role === 'local_cli' ? { capacity: 2 } : {}),
+        capacity: startingLocalInferenceCapacity(host.role, source),
         pausedAt: input.paused || host.pausedAt ? new Date() : null, healthReason: input.healthReason,
       },
     })

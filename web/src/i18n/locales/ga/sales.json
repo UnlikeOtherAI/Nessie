@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Ní díolachán atá i bformhór lae díolacháin. Is é atá ann ná an liosta a thógáil, an chéad teachtaireacht a scríobh, cuimhneamh leanúint ar aghaidh, agus a fháil amach cad a dhéanann an chuideachta sula dtéitear ar an nglao. Déanann gníomhairí Nessie an chuid sin. Coinníonn do dhíoltóirí an chuid a theastaíonn duine d’aon ghnó: an comhrá le duine atá réidh.",
+    "Sin an fáth nach sábháil amháin é seo. Teagmhaíonn foireann nach ndéanann a cuid oibre coise féin níos mó leads te i lá ná mar a rinne sí roimhe seo i seachtain, agus iompaíonn lead te a leanann ar aghaidh in am. Coinnigh d’fhoireann díolacháin; tabhair gníomhairí di; féach ar líon na gcomhrán ag ardú."
+  ],
+  "legwork": {
+    "title": "An obair choise, déanta ag gníomhairí",
+    "items": [
+      "<strong>Liostaí leads bunaithe ar thaighde.</strong> Ainmnigh margadh — gach tábhairne beorach sa tír, gach stiúideo ailtireachta i réigiún — agus léann na gníomhairí eolairí, láithreáin ghréasáin agus leathanaigh shóisialta, agus tógann siad an liosta sa CRM leis an méid a cheannaíonn gach ionchas cheana.",
+      "<strong>An chéad teagmháil ar an mbealach a roghnaíonn tú.</strong> Téacs ar dtús, ríomhphost, glao ó uimhir an ghníomhaire féin. Comhaontaítear an straitéis le do dhíoltóirí in <code>#sales</code>, agus imíonn gach baisc nuair a cheadaíonn duine é.",
+      "<strong>Leanúintí nach dtiteann siar riamh.</strong> Freagraítear gach freagra agus leanntar gach tost ar an lá a shocraíonn tú. Athraíonn “An féidir linn ríomhphost a sheoladh chugat leis an tairiscint againn?” an tairiscint féin, a sheoltar nuair a deir an ionchas tá.",
+      "<strong>Tairiscintí a oireann do do stoc.</strong> Sula sheoltar tairiscint léann an gníomhaire do chóras stoc, ionas nach ngealltar riamh táirge nach bhfuil agat a thuilleadh.",
+      "<strong>Leads te a thugtar do dhaoine.</strong> An nóiméad a bhíonn ionchas suimiúil, tugann an gníomhaire an comhrá do dhíoltóir leis an stair iomlán, agus éiríonn sé as an mbealach."
+    ]
+  },
+  "research": {
+    "title": "Taighde agus faire ar thairiscintí",
+    "text": "Ní dhíoltar obair áirithe; faightear í. Abair le do ghníomhaire díolacháin taighde a dhéanamh ar gach rud ar fud na RA agus déanann sé é: luchtaíonn sé gach comhairle agus ceantar riaracháin, mapálann sé porta tairiscintí gach ceann, agus seiceálann sé iad ar an sceideal a shocraíonn tú, lena <browsers>bhrabhsálaí</browsers> féin. Iarr air na cuideachtaí is mó a fhaire freisin, agus léann sé a bhfógraí le haghaidh rud ar bith a bheidh ag teastáil uathu a dhéanann tusa. Nuair a thagann cuideachta tógála nó stiúideo ailtireachta isteach Dé Luain, bíonn na tairiscintí is fiú a leanúint ullmhaithe agus ag fanacht, agus ceadaíonn an duine i gceannas na cinn ar cheart iad a leanúint.",
+    "demo": {
+      "source": "Portaí · 317 comhairle",
+      "query": "do thrádsa",
+      "found": ["Comhairle Leeds · síneadh scoile bunscoile", "Comhairle Bristol · athchóiriú leabharlainne", "Comhairle Chontae Chill Chainnigh · creat 40 teach"],
+      "chip": "4 thairiscint dhréachtaithe do 08:00"
+    }
+  },
+  "people": {
+    "title": "Fanann do dhíoltóirí i gceannas",
+    "text": "Is ardán cumarsáide é Nessie ar dtús. Ní socrú é an straitéis, is comhrá í idir do dhíoltóirí agus na gníomhairí i gcainéal. Molann na gníomhairí baisc; ceadaíonn duine é. Ardaítear ceist sa snáithe nuair nach bhfuil an gníomhaire cinnte de fhreagra. Nuair a cheartaíonn duine an gníomhaire, is féidir leo iarraidh air an ceacht a shábháil, agus is féidir leis an obair ina dhiaidh sin sa seomra céanna tarraingt air. Is nóta é an ceacht a léann an gníomhaire, ní samhail atraenáilte arís é. Níl duine ar bith lasmuigh den lúb, agus ní gá do dhuine ar bith a phost a chailleadh.",
+    "items": [
+      "Ceadaíonn duine gach baisc chur chun cinn agus gach tairiscint.",
+      "Tá gach teachtaireacht a sheol an gníomhaire sa taifead CRM agus sa snáithe, le go léifidh duine ar bith san fhoireann iad.",
+      "Faigheann ionchas a iarrann duine tríd an bpearsa sin, leis an stair iomlán."
+    ]
+  },
+  "setup": {
+    "title": "Socraigh do chéad ghníomhaire taighde",
+    "text": "Tosaigh le rud atá agat cheana: scarbhileog de chuideachtaí i Docs. Léann gníomhaire taighde í, seiceálann sé gach cuideachta ar an ngréasán, coinníonn sé an méid a fuair sé sa CRM agus scríobhann sé céad teachtaireacht do gach ceann is fiú teagmháil a dhéanamh leis. Fanann na teachtaireachtaí le duine sa Bhosca Amach.",
+    "steps": [
+      "Cruthaigh gníomhaire comhroinnte agus abair leis an jab: taighde, taifead, ullmhú, ná seol riamh.",
+      "Roinn an fillteán le do liosta agus do thairiscint leis an ngníomhaire, agus lig dó cuardach a dhéanamh ar an ngréasán.",
+      "Lig dó taifid CRM a léamh agus a scríobh, ionas go gcoinnítear gach fíric lena foinse.",
+      "Cuir leis an gcainéal ríomhphoist as a seolfaí na teachtaireachtaí, leis an ról nach gcabhraíonn ach nuair a iarrtar air.",
+      "Iarr air cuideachta amháin a dhéanamh. Seiceáil an taifead agus an teachtaireacht, ceartaigh an méid atá mícheart, ansin iarr níos mó."
+    ],
+    "figure": {
+      "alt": "An Bosca Amach: ríomhphoist ullmhaithe le hathbhreithniú, ceann amháin oscailte lena chúis gur roghnaigh an gníomhaire an duine sin, an méid a fuair sé agus a fhianaise.",
+      "caption": "Fanann gach teachtaireacht sa Bhosca Amach lena cúiseanna agus fianaise an ghníomhaire. Seolann duine é, cuireann sé ar ais le haghaidh athscríobh é, nó scipeálann sé é."
+    },
+    "guide": "Gach céim, leis na lasca beachta agus cad is taighde maith ann, i <guide>Socraigh gníomhaire taighde díolacháin</guide>."
+  },
+  "see": {
+    "title": "Féach air i do thrádsa",
+    "text": "Leanann leathanach an <brewery>bhiorra</brewery> straitéis atá bunaithe ar théacs ar gach tábhairne sa tír; leanann leathanaigh an <architects>stiúideo ailtireachta</architects> agus an <builders>tógálaí</builders> comhairlí agus tairiscintí; scanann leathanach an <recruiters>earcaíochta</recruiters> thar oíche. Ritheann na meicníochtaí céanna ar an <crm>CRM, uimhreacha gutháin agus boscaí poist comhroinnte</crm>.",
+    "cta": "Iarr cuireadh"
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Til hvers borðin eru",
+    "text": [
+      "Borð sýnir vinnu verkefnis sem verkmiða í dálkum, þannig að hver sem er getur séð hvað bíður, hvað er á hreyfingu og hvað er fast. Verkmiði er eitt verk með einni manneskju eða einum umboðsmanni sem ber ábyrgð á því, og allt um verkið lifir á verkmiðanum: lýsingin, skrárnar, athugasemdirnar, gátlistinn."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "Í <strong>Verkefnum</strong>, opnaðu verkefni og veldu <strong>Borð</strong>. Hvert borð er skráð undir; sjálfgefna borð verkefnisins opnast fyrst.",
+      "Í síma opnarðu verkefnið; borðin eru röð efst á borðinu.",
+      "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> bætir verkmiða við hvaða verkefni og borð sem er, hvar sem er í forritinu.",
+      "Ef þú leitar að verkmiða eftir titli opnast hann á sínu borði."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Þú þarft verkefni; sjá <projects>Verkefni</projects>. Hver sem getur opnað verkefni getur lesið borð þess. Breytingar á borðum, dálkum, gerðum, merkimiðum og reitum er fyrir meðlimi verkefnisins og eigendur og stjórnendur fyrirtækisins."
+    ]
+  },
+  "boards": {
+    "title": "Borð",
+    "text": [
+      "Verkefni getur haft nokkur borð, til dæmis eitt fyrir hvert teymi eða eitt fyrir hverja tegund vinnu. Hvert borð hefur sína eigin dálka, verkmiðagerðir og merkimiða, og aðeins þá verkmiða sem settir eru á það."
+    ]
+  },
+  "createBoard": {
+    "title": "Búðu til borð",
+    "steps": [
+      "Í listanum yfir verkefni velurðu <strong>+</strong> við hlið <strong>Borð</strong>. Þú getur líka notað <strong>Stilla</strong> → <strong>Nýtt borð…</strong> á hvaða borði sem er, eða <strong>Nýtt borð</strong> undir <strong>Stillingar</strong> → <strong>Borð</strong> verkefnisins.",
+      "Gefðu því <strong>Nafn</strong> og, ef þú vilt, táknmynd. Táknmyndin er það sem birtist fyrir borðið í listanum yfir verkefni.",
+      "Undir <strong>Dálkar</strong> byrjarðu á sjálfgefnu dálkunum eða afritar dálka annars borðs.",
+      "Veldu <strong>Búa til borð</strong>. Nýja borðið opnast."
+    ]
+  },
+  "boardSettings": {
+    "title": "Stillingar borðs",
+    "text": [
+      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>Almennt</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong> og <strong>Tengdar uppsprettur</strong>. Á <strong>Almennt</strong> endurnefnir þú borðið, breytir táknmynd þess og velur <strong>Gera að sjálfgefnu</strong> til að gera það að borðinu sem verkefnið opnast á."
+    ]
+  },
+  "columns": {
+    "title": "Dálkar",
+    "text": [
+      "Sérsniðin borð nota dálkaheitin sem þú velur. Stjórntæki fyrir stig og tengingu við stöðu uppruna birtast aðeins þegar borðið er með tengdan uppruna. Núverandi stöður verkmiða og verkflæði umboðsmanna haldast þegar þú endurnefnir eða raðar dálkum upp á nýtt. Röðin á þessum lista er röðin frá vinstri til hægri á borðinu."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingar borðs…</strong> → <strong>Dálkar</strong>.",
+      "Til að bæta við skrifarðu heiti við hlið <strong>Bæta við dálki</strong> og velur síðan <strong>Bæta við dálki</strong>. Tákn er valfrjálst.",
+      "Endurnefndu dálk með því að breyta heitinu. Dragðu þriggja strika handfangið hans upp eða niður til að breyta röðinni. Með lyklaborði: veldu handfangið, ýttu á Bil, notaðu örvarnar upp og niður og ýttu síðan á Bil til að sleppa því. Escape hættir við færslu.",
+      "Ef þetta borð er með tengdan uppruna skaltu velja stig hvers dálks og ytri stöðurnar sem hann sýnir. Uppsprettur sem tengdar eru öðrum borðum bæta ekki við stjórntækjum fyrir tengingu hér; sjá <sources>Tengdar uppsprettur borðs</sources>.",
+      "<strong>Eyða</strong> fjarlægir dálk. Verkmiðar hans færast í fyrsta dálk sama stigs; ekkert verk er eytt."
+    ]
+  },
+  "removeBoard": {
+    "title": "Geymdu, færðu eða eyddu borði",
+    "text": [
+      "Undir <strong>Stillingar borðs…</strong> → <strong>Almennt</strong> velurðu <strong>Eyða borði</strong> og ákveður hvað verður um verkmiðana:"
+    ],
+    "items": [
+      "<strong>Geyma borð</strong> heldur borðinu og verkmiðum þess sem skrifvörðu safni undir <strong>Stillingar</strong> → <strong>Borð</strong> → <strong>Geymd borð</strong>, og stöðvar samstillingu þess og tímasett verk.",
+      "<strong>Færa á annað borð</strong> færir sérhvern verkmiða og tengda uppsprettu á borðið sem þú velur, og heldur stöðum þeirra, og eyðir síðan þessu borði.",
+      "<strong>Eyða öllum verkmiðum</strong> eyðir borðinu og öllum verkmiðum þess, þar með töldum athugasemdum, eftir aðra staðfestingu. Mál í GitHub, Jira, Linear eða Trello eru ekki snert."
+    ],
+    "after": [
+      "Verkefni heldur alltaf að minnsta kosti einu borði. Þegar þú fjarlægir sjálfgefna borðið velurðu nýtt sjálfgefið borð um leið."
+    ]
+  },
+  "views": {
+    "title": "Sýnir og síur",
+    "text": [
+      "Stýringarnar efst á borði breyta því hvað þú sérð, aldrei vinnunni sjálfri. Þær eru geymdar í vefslóðinni, þannig að tengill sem þú deilir opnar sömu sýn."
+    ],
+    "items": [
+      "<strong>Stilla</strong> → <strong>Spjöld</strong>, <strong>Línur</strong> eða <strong>Listi</strong>. Spjöld sýnir verkmiða í dálkum sínum. Línur sýnir eina línu fyrir hvert spjald. Listi sýnir alla verkmiða á einum lista, með verkmiðum hvers yfirflokks undir sér; <strong>Fella allt saman</strong> og <strong>Opna allt</strong> fella yfirflokkana saman eða út.",
+      "Gerðasían (<strong>Allar gerðir</strong>) sýnir eina verkmiðagerð, eða verkmiða með <strong>Engin gerð</strong>.",
+      "Úthlutunarsían (<strong>Allar úthlutanir</strong>) sýnir <strong>Mín mál</strong>, <strong>Óúthlutað</strong> eða verkmiða einnar manneskju eða eins umboðsmanns.",
+      "<strong>Stilla</strong> → <strong>Sýna geymd</strong> bætir síðasta dálki við með hættu, mistókst og geymdu verki."
+    ]
+  },
+  "tickets": {
+    "title": "Verkmiðar"
+  },
+  "createTicket": {
+    "title": "Búðu til verkmiða",
+    "steps": [
+      "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð.",
+      "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong>, <strong>Merkimiðar</strong> og sérsniðnir reitir.",
+      "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins."
+    ],
+    "after": [
+      "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst."
+    ]
+  },
+  "assign": {
+    "title": "Úthlutaðu manneskju eða umboðsmanni",
+    "text": [
+      "Opnaðu verkmiðann og veldu <strong>Úthlutun</strong>. Listinn geymir bæði manneskjur og umboðsmenn. Manneskja sér verkmiðann undir <strong>Þín vinna</strong> á yfirliti verkefnisins, og færslan <strong>Borð</strong> telur hann. Umboðsmaður byrjar á verkmiða þegar borðið hefur vinnuflæði fyrir hann; sjá <agents>Umboðsmenn á borðinu</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Færðu verkmiða",
+    "text": [
+      "Dragðu spjald yfir í annan dálk, eða breyttu <strong>Dálki</strong> í verkmiðanum. Staða verkmiðans fylgir stigi dálksins. Dragðu spjald yfir annað spjald til að setja bæði í einn yfirflokk."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Athugasemdir, skrár, skjöl og merkimiðar",
+    "text": [
+      "Smelltu á spjald til að opna það. Hver reitur vistast um leið og þú breytir honum."
+    ],
+    "items": [
+      "<strong>Athugasemdir</strong>: skrifaðu í reitinn neðst og veldu <strong>Birta</strong>. <strong>Hengja við</strong> bætir við skrá, annaðhvort sem skjali eða viðhengi. Þínar eigin athugasemdir er hægt að breyta eða eyða úr valmyndinni.",
+      "<strong>Viðhengi</strong>: <strong>Hlaða upp skrá</strong>, eða dragðu skrár inn á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafninu þínu og valfrjálsri ástæðu; hana er samt hægt að sækja.",
+      "<strong>Skjöl</strong>: tengdu skjal eða möppu úr Skjölum verkefnisins, hlaðið upp skrá, eða byrjaðu <strong>Nýja minnisblað</strong> eða <strong>Nýja töflu</strong> sem tilheyrir verkmiðanum.",
+      "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins."
+    ]
+  },
+  "checklist": {
+    "title": "Gátlistar",
+    "text": [
+      "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara."
+    ],
+    "steps": [
+      "Opnaðu verkmiðann og veldu flipann <strong>Gátlisti</strong>.",
+      "Gefðu gátlistanum titil og veldu <strong>Búa til gátlista</strong>.",
+      "Skrifaðu hvert skref og veldu <strong>Bæta við skrefi</strong>. <strong>Breyta skrefi</strong> bætir við leiðbeiningum; örvarnar raða; <strong>Fjarlægja</strong> eyðir skrefi.",
+      "Hakaðu við skref þegar það er búið, og skrifaðu niðurstöðuna undir því."
+    ]
+  },
+  "finish": {
+    "title": "Ljúktu, geymdu eða hættu við",
+    "items": [
+      "Verkmiði er kláraður þegar hann nær <strong>Lokið</strong>-dálki.",
+      "<strong>Stilla</strong> → <strong>Geyma allt lokið</strong> eða <strong>Geyma eldra en viku</strong> hreinsar kláruð verkefni út úr Lokið. Þau haldast kláruð og birtast aftur undir <strong>Sýna geymd</strong>, þar sem <strong>Taka úr geymslu</strong> skilar einu þeirra.",
+      "<strong>Hætta við verkefni</strong>, neðst á verkmiða, tekur hann af borðinu. Hætt við eða mistekinn verkmiði er hægt að setja aftur með <strong>Endurheimta</strong>."
+    ]
+  },
+  "types": {
+    "title": "Gerðir verkmiða og yfirflokkar",
+    "text": [
+      "Gerð verkmiða segir hvað verkmiði er: villa, eiginleiki, hönnunarverk. Hvert borð hefur sínar eigin gerðir; nýtt borð byrjar með Villu, Eiginleika og Yfirflokki. Opnaðu <strong>Stillingar borðs…</strong> → <strong>Gerðir</strong>. Veldu blýantshnappinn <strong>Breyta</strong> við hlið gerðar, breyttu heitinu og veldu síðan <strong>Vista</strong> eða <strong>Hætta við</strong>. Lit- og merkistýringar breyta því hvernig hún birtist. Dragðu sama þriggja strika handfangið og notað er á Dálkaflipanum til að raða gerðum upp á nýtt; lyklaborðsstýringar virka eins. Þetta er röðin sem sést þegar gerð verkmiðans er valin.",
+      "<strong>Ný gerð</strong> bætir við einni með heiti, lit og merki. Gerð er annaðhvort venjulegur verkmiði eða yfirflokkur, valið þegar hún er búin til. Þegar gerð er eytt er spurt hvaða gerð verkmiðar hennar eigi að taka í staðinn."
+    ]
+  },
+  "epics": {
+    "title": "Yfirflokkar",
+    "text": [
+      "Yfirflokkur er verkmiði sem heldur öðrum verkmiðum á sama borði, þannig að stærra verk er hægt að fylgja eftir sem einu. Gerð er annaðhvort venjulegur verkmiði eða yfirflokkur, og er valið þegar gerðin er búin til."
+    ],
+    "items": [
+      "Til að setja verkmiða í yfirflokk velurðu <strong>Yfirflokk</strong> í verkmiðanum, eða dregur spjald hans yfir spjald yfirflokksins.",
+      "Yfirflokkur sýnir <strong>Verkmiða í þessum yfirflokki</strong> og hversu margir eru búnir. <strong>Bæta við verkmiða</strong> býr til nýjan inni í honum; <strong>Bæta við því sem er til…</strong> færir inn verkmiða sem þegar er á borðinu.",
+      "Yfirflokkur getur ekki verið inni í öðrum yfirflokki."
+    ]
+  },
+  "labels": {
+    "title": "Merkimiðar",
+    "text": [
+      "Merkimiðar eru tögg til að raða verkmiðum: verslun, viðskiptavinur, teymi. Þeir tilheyra borðinu. Bættu þeim við úr verkmiða, eða í <strong>Stillingar borðs…</strong> → <strong>Merkimiðar</strong> með <strong>Nýr merkimiði</strong>, þar sem hvern merkimiða er hægt að endurnefna, lita upp á nýtt eða eyða."
+    ]
+  },
+  "fields": {
+    "title": "Sérsniðnir reitir",
+    "text": [
+      "Sérsniðnir reitir skrá allt sem verkmiði þarfnast umfram titil, forgang og skilafrest, svo sem fjárhagsáætlun, verslun eða tengil. Þeir tilheyra verkefninu, þannig að verkmiði ber sömu reiti á hverju borði."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Reiti</strong> verkefnisins, eða <strong>Stjórna reitum…</strong> í hvaða verkmiða sem er.",
+      "Skrifaðu heiti við hlið <strong>Bæta við reit</strong>, veldu gerð hans — <strong>Texti</strong>, <strong>Tala</strong>, <strong>Dagsetning</strong>, <strong>Tengill</strong>, <strong>Val</strong>, <strong>Margfalt val</strong> eða <strong>Manneskja</strong> — og veldu <strong>Bæta við reit</strong>.",
+      "Fyrir val bætirðu við valkostunum. Kveiktu á <strong>Sýna á spjaldi</strong> til að sjá gildið á borðinu."
+    ],
+    "after": [
+      "Gerð reits er ekki hægt að breyta þegar hann er til; bættu frekar við nýjum reit. Ef reit er eytt er gildi hans fjarlægt af hverjum verkmiða í verkefninu."
+    ]
+  },
+  "agents": {
+    "title": "Umboðsmenn á borðinu",
+    "text": [
+      "Umboðsmenn vinna verkmiða eins og manneskjur gera: þeir lesa verkmiðann og skjöl verkefnisins, skrifa athugasemdir, hengja við það sem þeir búa til, haka við gátlistann og færa spjaldið. Það sem ræsir þá er vinnuflæði á borðinu, skrifað einu sinni með einföldum orðum.",
+      "Vinna sem keyrir á tölvunum þínum, eins og forritun, er fjallað um í <development>Þróun</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Settu upp vinnuflæði með Verkefnastjóranum",
+    "steps": [
+      "Opnaðu borðið og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>.",
+      "Undir <strong>Almennt</strong>, undir <strong>Verkefnastjóri</strong>, velurðu <strong>Setja upp með Verkefnastjóra</strong>. Einkasamtal þitt við Verkefnastjórann opnast, og hann þekkir borðið þegar.",
+      "Segðu honum hvaða verkmiða umboðsmenn eiga að taka og hvernig: til dæmis „þegar Hönnunarverkmiði er úthlutað Textahöfundinum, skrifaðu textann og færðu hann í Yfirferð“, eða „allir verkmiðar sem lenda í Á að gera á þessu borði fara til Birgjaleitarmannsins“.",
+      "Verkefnastjórinn setur upp vinnuflæðið og segir þér hvað hann vistaði."
+    ],
+    "after": [
+      "Dálkur sem umboðsmenn taka verkmiða úr sýnir <strong>Vinnuflæði umboðsmanns</strong> og nafn umboðsmannsins. Spjald sem umboðsmaður vinnur að sýnir það, og verkmiðinn sýnir framvindu umboðsmannsins. Ef verkmiðinn er færður í Lokið, eða honum úthlutað aftur, lýkur vinnu umboðsmannsins við hann. Aðeins aðgerð manneskju á borðinu ræsir nýja vinnu; umboðsmaður ræsir sig aldrei sjálfur."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Á að gera</strong>, <strong>Í vinnslu</strong>, <strong>Yfirferð</strong>, <strong>Lokið</strong>: stigin fjögur sem dálkur getur tilheyrt.",
+      "<strong>Forgangur</strong>: <strong>Lágur</strong>, <strong>Miðlungs</strong>, <strong>Hár</strong> eða <strong>Brýnn</strong>.",
+      "<strong>Sjálfgefið</strong> borð: borðið sem verkefnið opnast á, og þangað sem verkmiðar sem eru búnir til án borðs lenda.",
+      "<strong>Geymt</strong>: kláruð vinna færð úr Lokið, eða borð haldið skrifvörðu.",
+      "<strong>Bíður samþykkis</strong>: umboðsmaður hefur beðið manneskju um að samþykkja skref áður en haldið er áfram."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Borð sýnir allt að 500 verkmiða, þá sem síðast var uppfært fyrst, og segir frá því þegar þeir eru fleiri.",
+      "Verkmiðum er hætt við eða þeir geymdir, ekki eytt einum í einu. Að eyða öllum verkmiðum borðs er val undir <strong>Eyða borði</strong>.",
+      "Verkmiðinn helst á sínu borði. Til að færa alla verkmiða á annað borð notarðu <strong>Færa á annað borð</strong> þegar borði er fjarlægt.",
+      "Merkimiðar og gerðir tilheyra borði; sérsniðnir reitir tilheyra öllu verkefninu.",
+      "Vinna úr GitHub, Jira, Linear eða Trello getur líka birst á borði; sjá <sources>Tengja GitHub, Jira, Linear eða Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Borð sem heitir Útgáfuborð með fjórum dálkum: Á að gera, Í vinnslu, Yfirferð og Lokið. Spjöld sýna gerð sína, merkimiða, fjárhagsáætlun, úthlutun — manneskju eða umboðsmann eins og Textahöfund — fjölda athugasemda og skilafresti. Yfirflokkar eins og Matseðilsmyndir flokka verkmiða sína í hverjum dálki.",
+      "caption": "Borð í Spjalda-sýn. Yfirflokkar flokka verkmiða sína í hverjum dálki."
+    },
+    "phone": {
+      "alt": "Sama borð í síma: heiti borðsins, Nýtt verkefni, röð með báðum borðunum og spjöldin í dálkinum Á að gera.",
+      "caption": "Í síma eru borðin röð efst."
+    },
+    "newBoard": {
+      "alt": "Glugginn Nýtt borð með reit fyrir heiti og táknmynd, valið Dálkar sem er stillt á Byrja með sjálfgefnu dálkunum, og hnappinn Búa til borð.",
+      "caption": "Að búa til borð."
+    },
+    "columns": {
+      "alt": "Flipinn Dálkar í stillingum borðs: Á að gera, Í vinnslu, Yfirferð og Lokið, hver með tákni, heiti, stigi og Eyða, og röð til að bæta við dálki.",
+      "caption": "Stillingar borðs → Dálkar."
+    },
+    "list": {
+      "alt": "Listasýnin: sérhver verkmiði á einni línu með gerð sinni, dálki, úthlutun, forgangi og skilafresti; verkmiðarnir í yfirflokkunum Ofnæmisvaldamerkingar og Matseðilsmyndir eru inndregnir undir þeim.",
+      "caption": "Listasýnin setur verkmiða hvers yfirflokks undir hann."
+    },
+    "ticket": {
+      "alt": "Opinn verkmiði, Skrifaðu lýsingar matseðilsins: titill, útdráttur, lýsing, skjöl, PDF-viðhengi og athugasemdir frá Maya, Textahöfundinum og Tom; hægra megin gerð hans, yfirflokkur, forgangur, úthlutun til Textahöfundarins, skilafrestur, dálkur, merkimiðar og sérsniðnir reitir.",
+      "caption": "Verkmiði úthlutaður umboðsmanni, ásamt samtalinu um hann."
+    },
+    "checklist": {
+      "alt": "Flipi Gátlisti verkmiðans sem heitir Texti matseðils, með fjórum skrefum; þau tvö fyrstu eru hökuð við og hafa athugasemdir um það sem fannst.",
+      "caption": "Gátlisti, tvö skref búin."
+    },
+    "fields": {
+      "alt": "Sérsniðnir reitir verkefnisins: Fjárhagsáætlun (€) sem tala, Verslun sem val með Hafnargötu, Gamla bænum og Báðum verslunum, og Uppskriftarblað sem tengill, hver með rofa fyrir Sýna á spjaldi.",
+      "caption": "Stillingar → Reitir."
+    },
+    "projectManager": {
+      "alt": "Flipinn Almennt í stillingum borðs með heiti borðsins, táknmynd, athugasemd um að þetta sé sjálfgefna borðið, Verkefnastjóra-hlutann með hnappnum Setja upp með Verkefnastjóra, og Eyða borði.",
+      "caption": "Stillingar borðs → Almennt, þar sem Verkefnastjórinn er."
+    }
+  }
+}

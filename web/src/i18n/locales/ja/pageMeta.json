@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "ドキュメント",
+    "categories": {
+      "agents": {
+        "label": "エージェント",
+        "summary": "エージェントを作成し、会話し、スケジュールやイベントに従って作業させます。"
+      },
+      "projects": {
+        "label": "プロジェクトとボード",
+        "summary": "作業をプロジェクト、ボード、チケットに整理し、ダッシュボードで追跡します。"
+      },
+      "documents": {
+        "label": "ドキュメント",
+        "summary": "人とエージェントとともに、ドキュメントとスプレッドシートを作成、共有、同期します。"
+      },
+      "clients": {
+        "label": "顧客と営業",
+        "summary": "すべてのチャネルで顧客に回答し、CRMを管理し、リストに働きかけます。"
+      },
+      "computers": {
+        "label": "コンピューター",
+        "summary": "エージェントに実際のコンピューターを与え、すでにお持ちのAIモデルで動かします。"
+      },
+      "connect": {
+        "label": "インストールと接続",
+        "summary": "Nessieをインストールし、そのAPIを使い、ChatGPT、Claude、MCPツールを接続します。"
+      }
+    },
+    "menu": {
+      "expand": "{{category}}のページを表示"
+    },
+    "search": {
+      "label": "ドキュメントを検索",
+      "placeholder": "ドキュメントを検索",
+      "noResults": "「{{query}}」に一致するドキュメントはありません。"
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "営業部門",
+      "title": "エージェントが実務を担う営業部門",
+      "summary": "エージェントが見込み客リストの作成、初回連絡、その後のフォローを担当します。営業担当者は関心のある相手と話せます。"
+    },
+    "crm": {
+      "navLabel": "CRMと顧客チャネル",
+      "title": "エージェントと共有するCRMと顧客チャネル",
+      "summary": "人とエージェントのための一つのCRMに、ウェブサイトのチャット、テキストメッセージ、Facebook、Instagram、共有メールボックス、ニュースレター、ソーシャルメディアを集約します。"
+    },
+    "employees": {
+      "navLabel": "デジタル従業員",
+      "title": "自社のソフトウェアで働くデジタル従業員",
+      "summary": "一つのスニペットで、チームが既に使っているウェブアプリや管理画面にNessieエージェントを組み込めます。"
+    },
+    "browsers": {
+      "navLabel": "ブラウザを使うエージェント",
+      "title": "人と同じようにブラウザを使うエージェント",
+      "summary": "アカウントに一度サインインすれば、コネクタの有無を問わず、業務で使うウェブサイトでエージェントが作業できます。"
+    },
+    "docs": {
+      "navLabel": "概要",
+      "title": "Nessieドキュメント",
+      "summary": "Nessieとエージェントの使い方、設定方法、普段使うツールとの接続方法を説明します。"
+    },
+    "installation": {
+      "navLabel": "インストール",
+      "title": "Nessieのインストール",
+      "summary": "一台のマシンからマネージドクラウドまで、選んだインフラでNessieを実行できます。"
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "すべてのNessieクライアントを支えるHTTP APIと、その認証方法を説明します。"
+    },
+    "connect": {
+      "navLabel": "ChatGPTとClaudeを接続",
+      "title": "ChatGPT、ClaudeなどのAIアプリを接続",
+      "summary": "NessieをChatGPT、Claude、Claude Code、または任意のMCPクライアントに追加し、自分の代理で許可する操作を選びます。"
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCPと接続ツール",
+      "summary": "NessieをMCPサーバーに接続し、外部エージェントをペアリングして自分の代理でNessie内の作業を行えるようにします。"
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Linux、macOS、Windows上の実際のコンピューターをエージェントに提供します。"
+    },
+    "executorSetup": {
+      "navLabel": "Nessie Computerをインストール",
+      "title": "Nessie Computerを設定",
+      "summary": "Nessieエージェントと連携するコンピューターをインストール、ペアリング、管理します。"
+    },
+    "browsersGuide": {
+      "navLabel": "ブラウザ",
+      "title": "エージェントのブラウザで一緒に作業",
+      "summary": "会話からエージェントのブラウザを見守り、別ウィンドウに表示し、必要なときに操作を引き継げます。"
+    },
+    "docsClients": {
+      "navLabel": "顧客受信箱",
+      "title": "顧客受信箱で顧客に返信",
+      "summary": "すべてのチャネルからの顧客との会話に、エージェントと共に返信し、担当者を割り当て、解決します。"
+    },
+    "docsCrm": {
+      "navLabel": "連絡先とCRM",
+      "title": "連絡先とCRM",
+      "summary": "連絡先を追加・インポートし、リストを管理して、取引先の人や企業の記録を扱います。"
+    },
+    "docsChannels": {
+      "navLabel": "顧客チャネル",
+      "title": "顧客チャネルを接続",
+      "summary": "ウェブサイトのチャット、Facebook、Instagram、共有メール、テキストメッセージを顧客受信箱に集約し、返信する担当者を選びます。"
+    },
+    "docsNewsletters": {
+      "navLabel": "ニュースレターとフォーム",
+      "title": "ニュースレター、登録フォーム、問い合わせフォーム",
+      "summary": "連絡先リスト向けのニュースレターを作成・送信して結果を確認し、ウェブサイトで登録やメッセージを受け付けます。"
+    },
+    "docsOutreach": {
+      "navLabel": "アウトリーチと送信箱",
+      "title": "アウトリーチと送信箱",
+      "summary": "リスト全体にテキストまたはメールでメッセージを送り、エージェントが準備したメッセージを送信前に確認します。"
+    },
+    "projectManagement": {
+      "navLabel": "プロジェクト管理",
+      "title": "エージェントとボードで進めるプロジェクト管理",
+      "summary": "人とエージェントが並んで働くボードとチケット。すべての作業が見え、ルールを平易な言葉で設定できます。"
+    },
+    "projectsGuide": {
+      "navLabel": "プロジェクト",
+      "title": "プロジェクト",
+      "summary": "プロジェクトを作成し、閲覧できる人を選び、作業、ドキュメント、会話を一か所にまとめます。"
+    },
+    "boardsGuide": {
+      "navLabel": "ボードとチケット",
+      "title": "ボードとチケット",
+      "summary": "プロジェクトの作業をボード、列、チケットに整理し、人やエージェントにチケットを割り当てます。"
+    },
+    "boardSourcesGuide": {
+      "navLabel": "接続済みソース",
+      "title": "GitHub、Jira、Linear、Trelloを接続",
+      "summary": "GitHub、Jira、Linear、Trelloの作業をプロジェクトボードに取り込み、Nessieによる変更を許可するか選びます。"
+    },
+    "dashboardsGuide": {
+      "navLabel": "ダッシュボード",
+      "title": "ダッシュボード",
+      "summary": "見たいものを説明するだけで、プロジェクトの接続サービスやチケットの最新数値を表示します。"
+    },
+    "agents": {
+      "navLabel": "AIエージェント",
+      "title": "同僚のように働き、あなたに報告するエージェント",
+      "summary": "会話でエージェントを説明し、必要なアクセスだけを与え、作業中も主導権を保ちます。"
+    },
+    "agentsGuide": {
+      "navLabel": "エージェント",
+      "title": "エージェント",
+      "summary": "エージェントを作成して作業を指示し、使えるものと一緒に働ける人を選びます。"
+    },
+    "agentConversations": {
+      "navLabel": "エージェントとの作業",
+      "title": "エージェントとの作業",
+      "summary": "会話やチャネルでエージェントと話し、作業を指示・停止し、質問に答えます。"
+    },
+    "agentAutomations": {
+      "navLabel": "トリガーと自動化",
+      "title": "トリガーと自動化",
+      "summary": "エージェントを定期実行するか、メールの到着、チケットの移動、ドキュメントの保存をきっかけに起動します。"
+    },
+    "documents": {
+      "navLabel": "ドキュメント",
+      "title": "ドキュメント",
+      "summary": "人とエージェントが一緒に、ドキュメントやファイルの整理、作成、共有、レビューを行います。"
+    },
+    "spreadsheets": {
+      "navLabel": "スプレッドシート",
+      "title": "スプレッドシート",
+      "summary": "人とエージェントが同時に作業できるスプレッドシートを作成、インポート、編集、エクスポートします。"
+    },
+    "folderSync": {
+      "navLabel": "ドキュメントをコンピューターに同期",
+      "title": "ドキュメントをコンピューターに同期",
+      "summary": "チームのドキュメントのコピーを自分のコンピューターのフォルダーに保存し、双方向で同期します。"
+    },
+    "sharedDocuments": {
+      "navLabel": "共有ドキュメント",
+      "title": "エージェントも作業できる共有ドキュメント",
+      "summary": "チームのドキュメント、スプレッドシート、ファイルを一か所にまとめ、同じアクセスルールの下でエージェントと共に読み書きします。"
+    },
+    "development": {
+      "navLabel": "ソフトウェア開発",
+      "title": "CTOエージェントと自分のコンピューターによるソフトウェア開発",
+      "summary": "エージェントがチケットを作成し、Claude CodeまたはCodexを使ってあなたのコンピューター上で実装します。Devから各コーディングセッションに応答できます。"
+    },
+    "developmentGuide": {
+      "navLabel": "開発",
+      "title": "開発",
+      "summary": "CTOエージェントを設定し、チケットをコンピューターに送り、Devでコーディングセッションを見守って応答します。"
+    },
+    "localAi": {
+      "navLabel": "自分のAIモデル",
+      "title": "手持ちのAIでエージェントを実行",
+      "summary": "自分が所有するエージェントに、契約済みのCodexやClaude Code、または自分のハードウェア上のモデルを使えます。"
+    },
+    "salesAgentGuide": {
+      "navLabel": "営業調査エージェント",
+      "title": "営業調査エージェントを設定",
+      "summary": "企業リストをエージェントに渡して各社を調査させ、結果をCRMに保存し、準備されたメッセージを送信前に確認します。"
+    },
+    "localModelsGuide": {
+      "navLabel": "コンピューター上のAIモデル",
+      "title": "自分のコンピューター上のAIモデル",
+      "summary": "契約済みのCodexやClaude Code、またはOllamaなどのOpenAI互換サーバーでホストするモデルでエージェントを実行します。"
+    }
+  }
+}

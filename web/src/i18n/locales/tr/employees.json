@@ -1,0 +1,36 @@
+{
+  "intro": "Çoğu şirket, kullanan insanlardan daha eski yazılımlarla çalışır: bir yönetim paneli, bir rezervasyon sistemi, işi görüp bu yıl değiştirilmeyecek bir dahili araç. Dijital bir çalışan, o yazılımın içinde yaşayan bir Nessie ajanıdır. Sayfaya tek bir kod parçacığı yapıştırın; yanında bir sohbet açılır — aracı yeniden yapmadan, ekibinizin o aracın sahip olmasını istediği ChatGPT tarzı asistan.",
+  "how": {
+    "title": "Nasıl çalışır",
+    "items": [
+      "<strong>Tek bir kod parçacığı.</strong> Nessie Yönetici’de sitenin adresini kaydeder ve kurulum betiğini kopyalarsınız. Bu tek betiği web uygulamanıza ya da yönetim panelinize ekleyin; sohbet her sayfada orada olur.",
+      "<strong>Kişinin bulunduğu sayfayı görür.</strong> Ajan ekranda ne olduğunu — formu, tabloyu, bağlantıları — okur ve o sistemdeki kişinin kendi izinleriyle çalışır. Kişinin sahip olduğundan fazla erişim almaz.",
+      "<strong>İşleri yapar.</strong> Kişinin izniyle formu doldurur, bağlantıyı takip eder, denetimleri kullanır: yirmi tıklamalık iş tek bir cümleye iner.",
+      "<strong>Nasıl yapılacağını hatırlar.</strong> Bir yönetici ona sohbetten yeniden kullanılabilir bir prosedür öğretebilir — bu sistemde bir iade nasıl işlenir, bir rezervasyon nasıl taşınır. Prosedür saklanmadan önce gözden geçirilir ve bir kişiye ya da müşteriye özgü olan her şey çıkarılır.",
+      "<strong>Bir kez düzeltirsiniz.</strong> Beğenmediğinizi söyleyin ve bir daha olmaz."
+    ],
+    "demo": {
+      "channel": "Rezervasyon sisteminiz · sayfa asistanı",
+      "members": "1 kişi · 1 ajan",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "Tanaka ailesinin Pharaoh odası rezervasyonunu pazar günü 16:00’ya taşı",
+      "reply": "Tamam — pazar 16:00’ya taşındı ve onay e-postası sizin onayınız için kuyruğa alındı.",
+      "chip": "Üç ekran, tek bir cümle"
+    }
+  },
+  "team": {
+    "title": "Yerine değil, tüm ekibinizle birlikte çalışır",
+    "text": "Dijital bir çalışan, insanlarınız ve diğer ajanlarınızla aynı Nessie ekibinin bir üyesidir. Yönetim panelinizdeki bir prosedür hakkında öğrendiği şey, bir e-postayı yanıtlayan destek ajanı ve CRM’i güncelleyen satış ajanı için de oradadır. Kanallara katılır, bir dizide ona soru sorulabilir ve aracı kullanan kişi, onun adına yaptığı her eylemin sorumlusu olarak kalır."
+  },
+  "suite": {
+    "title": "Bütünün bir parçası",
+    "text": "Dijital çalışanlar, Nessie’nin geri kalanının yanında yer alır: <crm>CRM ve müşteri kanalları</crm>, <sales>satış departmanı</sales> ve kendi e-posta adresleri ile telefon numaraları olan ajanlar. Bir restoranın ajanı stok sistemindeki stoğu kontrol eder ve çarşamba günü siparişi verilip verilmeyeceğini sorar; bir kliniğin ajanı, kendisine verilen randevu sistemine kayıt girer. <restaurant>Restoran</restaurant>, <clinic>klinik</clinic> ve <estateAgents>emlak ofisi</estateAgents> sayfalarına bakın."
+  },
+  "start": {
+    "title": "Başlarken",
+    "text": "İnsanlar sohbetin içinde UnlikeOtherAI ile oturum açar ve yapay zekâ kullanımının ücretini ödeyen ekibi seçer; bu, o ekibin mevcut model ve kredi kurallarına göre gerçekleşir. Teknik kurulum — tam kaynak, betik, aynı entegrasyonu kullanan Yardım çekmecesi — <siteAgents>site ajanı kurulum</siteAgents> sayfasındadır.",
+    "setUp": "Bir dijital çalışan kurun",
+    "talk": "Önce bizimle konuşun"
+  }
+}

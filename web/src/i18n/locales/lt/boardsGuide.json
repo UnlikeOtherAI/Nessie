@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Kam skirtos lentos",
+    "text": [
+      "Lenta rodo projekto darbą kaip užduotis stulpeliuose, todėl visi mato, kas laukia, kas juda ir kas įstrigo. Užduotis — vienas darbas, už kurį atsako vienas žmogus ar agentas, ir viskas apie tą darbą gyvena užduotyje: aprašymas, failai, komentarai, kontrolinis sąrašas."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Lentos</strong>. Kiekviena lenta išvardijama po juo; projekto numatytoji lenta atsidaro pirmoji.",
+      "Telefone atidarykite projektą; lentos rodomos juostoje viršuje.",
+      "<strong>Kurti naują</strong> → <strong>Užduotis</strong> prideda užduotį bet kuriam projektui ir lentai iš bet kurios programos vietos.",
+      "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Reikia projekto; žr. <projects>Projektai</projects>. Kas gali atverti projektą, gali skaityti jo lentas. Lentas, stulpelius, tipus, žymas ir laukus keisti gali projekto nariai bei organizacijos savininkai ir administratoriai."
+    ]
+  },
+  "boards": {
+    "title": "Lentos",
+    "text": [
+      "Projekte gali būti kelios lentos, pavyzdžiui po vieną kiekvienai komandai ar kiekvienam darbo tipui. Kiekviena lenta turi savo stulpelius, užduočių tipus ir žymas bei tik jai priskirtas užduotis."
+    ]
+  },
+  "createBoard": {
+    "title": "Sukurkite lentą",
+    "steps": [
+      "Projektų sąraše šalia <strong>Lentos</strong> pasirinkite <strong>+</strong>. Taip pat galite naudoti <strong>Konfigūruoti</strong> → <strong>Nauja lenta…</strong> bet kurioje lentoje arba <strong>Nauja lenta</strong> projekto <strong>Nustatymai</strong> → <strong>Lentos</strong> skiltyje.",
+      "Suteikite <strong>Pavadinimą</strong> ir, jei norite, piktogramą. Piktograma rodo, kaip lenta atrodo projektų sąraše.",
+      "Skiltyje <strong>Stulpeliai</strong> pradėkite nuo numatytųjų stulpelių arba nukopijuokite kitos lentos stulpelius.",
+      "Pasirinkite <strong>Sukurti lentą</strong>. Atsidaro nauja lenta."
+    ]
+  },
+  "boardSettings": {
+    "title": "Lentos nustatymai",
+    "text": [
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai: <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong> ir <strong>Prijungti šaltiniai</strong>. Skirtuke <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad ji taptų lenta, kurią projektas atidaro pirmiausia."
+    ]
+  },
+  "columns": {
+    "title": "Stulpeliai",
+    "text": [
+      "Pasirinktinėse lentose naudojami jūsų pasirinkti stulpelių pavadinimai. Etapų ir šaltinio būsenų susiejimo valdikliai rodomi tik tada, kai lentai prijungtas šaltinis. Esamos užduočių būsenos ir agentų darbo eigos išlieka, kai pervadinate ar perrikiuojate stulpelius. Šio sąrašo tvarka yra lentos stulpelių tvarka iš kairės į dešinę."
+    ],
+    "steps": [
+      "Atidarykite <strong>Lentos nustatymai…</strong> → <strong>Stulpeliai</strong>.",
+      "Norėdami pridėti stulpelį, įveskite pavadinimą šalia <strong>Pridėti stulpelį</strong>, tada pasirinkite <strong>Pridėti stulpelį</strong>. Jaustukas neprivalomas.",
+      "Pervardykite stulpelį redaguodami jo pavadinimą. Trijų juostelių rankeną vilkite aukštyn ar žemyn, kad pakeistumėte tvarką. Klaviatūra: fokusuokite rankeną, paspauskite Space, naudokite rodyklių aukštyn ir žemyn klavišus, tada paspauskite Space, kad paleistumėte. Escape atšaukia perkėlimą.",
+      "Jei lentai prijungtas šaltinis, kiekvienam stulpeliui pasirinkite etapą ir išorines būsenas, kurias jis rodo. Kitoms lentoms prijungti šaltiniai čia nepridės susiejimo valdiklių; žr. <sources>Prijungti lentų šaltiniai</sources>.",
+      "<strong>Ištrinti</strong> pašalina stulpelį. Jo užduotys perkeliamos į pirmąjį to paties etapo stulpelį; joks darbas neištrinamas."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archyvuokite, perkelkite ar ištrinkite lentą",
+    "text": [
+      "<strong>Lentos nustatymai…</strong> → <strong>Bendra</strong> pasirinkite <strong>Ištrinti lentą</strong> ir nuspręskite, kas nutinka užduotims:"
+    ],
+    "items": [
+      "<strong>Archyvuoti lentą</strong> palieka lentą ir jos užduotis kaip tik skaitomą archyvą skiltyje <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir sustabdo jos sinchronizavimą bei planuotą darbą.",
+      "<strong>Perkelti į kitą lentą</strong> perkelia kiekvieną užduotį ir prijungtą šaltinį į pasirinktą lentą, išsaugodamas jų būsenas, tada ištrina šią lentą.",
+      "<strong>Ištrinti visas užduotis</strong> ištrina lentą ir visas jos užduotis, įskaitant komentarus, po antro patvirtinimo. Problemos GitHub, Jira, Linear ar Trello nepaliečiamos."
+    ],
+    "after": [
+      "Projektas visada turi bent vieną lentą. Pašalinus numatytąją lentą, tuo pat metu pasirenkate naują numatytąją."
+    ]
+  },
+  "views": {
+    "title": "Rodiniai ir filtrai",
+    "text": [
+      "Lentos viršuje esantys valdikliai keičia tai, ką matote, bet niekada pačio darbo. Jie įrašomi adreso juostoje, todėl bendrinama nuoroda atveria tą patį rodinį."
+    ],
+    "items": [
+      "<strong>Konfigūruoti</strong> → <strong>Kortelės</strong>, <strong>Eilutės</strong> ar <strong>Sąrašas</strong>. Kortelės rodo užduotis jų stulpeliuose. Eilutės rodo po vieną eilutę kiekvienai kortelei. Sąrašas rodo visas užduotis viename sąraše, o po kiekvienu epu — jo užduotis; <strong>Suskleisti visus</strong> ir <strong>Išskleisti visus</strong> suskleidžia ir išskleidžia epus.",
+      "Tipo filtras (<strong>Visi tipai</strong>) rodo vieną užduoties tipą arba užduotis be tipo — <strong>Be tipo</strong>.",
+      "Vykdytojo filtras (<strong>Visi vykdytojai</strong>) rodo <strong>Mano problemas</strong>, <strong>Nepriskirta</strong> arba vieno žmogaus ar agento užduotis.",
+      "<strong>Konfigūruoti</strong> → <strong>Rodyti archyvuotus</strong> prideda paskutinį stulpelį su atšauktu, nepavykusiu ir archyvuotu darbu."
+    ]
+  },
+  "tickets": {
+    "title": "Užduotys"
+  },
+  "createTicket": {
+    "title": "Sukurkite užduotį",
+    "steps": [
+      "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą.",
+      "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong>, <strong>Žymos</strong> ir visi pasirinktiniai laukai.",
+      "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
+    ],
+    "after": [
+      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."
+    ]
+  },
+  "assign": {
+    "title": "Priskirkite žmogui ar agentui",
+    "text": [
+      "Atidarykite užduotį ir pasirinkite <strong>Vykdytojas</strong>. Sąraše yra ir žmonės, ir agentai. Žmogus mato užduotį skiltyje <strong>Jūsų darbas</strong> projekto apžvalgoje, o įrašas <strong>Lentos</strong> ją suskaičiuoja. Agentas pradeda dirbti su užduotimi, kai lentoje jai yra darbo eiga; žr. <agents>Agentai lentoje</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Perkelkite užduotį",
+    "text": [
+      "Vilkite kortelę į kitą stulpelį arba pakeiskite <strong>Stulpelis</strong> užduotyje. Užduoties būsena seka stulpelio etapą. Vilkite kortelę ant kitos kortelės, kad abi patektų į vieną epą."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentarai, failai, dokumentai ir žymos",
+    "text": [
+      "Spustelėkite kortelę, kad ją atidarytumėte. Kiekvienas laukas išsaugomas, kai jį keičiate."
+    ],
+    "items": [
+      "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",
+      "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti.",
+      "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja skaičiuoklė</strong>, priklausančią užduočiai.",
+      "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus."
+    ]
+  },
+  "checklist": {
+    "title": "Kontroliniai sąrašai",
+    "text": [
+      "Kontrolinis sąrašas suskaido užduotį į žingsnius, kiekvienas su vieta tam, ką rasta. Žmonės ir agentai, dirbantys su užduotimi, žymi žingsnius atlikus."
+    ],
+    "steps": [
+      "Atidarykite užduotį ir pasirinkite skirtuką <strong>Kontrolinis sąrašas</strong>.",
+      "Suteikite kontroliniam sąrašui pavadinimą ir pasirinkite <strong>Kurti kontrolinį sąrašą</strong>.",
+      "Įveskite kiekvieną žingsnį ir pasirinkite <strong>Pridėti žingsnį</strong>. <strong>Redaguoti žingsnį</strong> prideda instrukcijas; rodyklės keičia tvarką; <strong>Pašalinti</strong> ištrina žingsnį.",
+      "Pažymėkite žingsnį, kai jis atliktas, ir po juo užrašykite rezultatą."
+    ]
+  },
+  "finish": {
+    "title": "Baikite, archyvuokite ar atšaukite",
+    "items": [
+      "Užduotis baigta, kai ji pasiekia stulpelį <strong>Atlikta</strong>.",
+      "<strong>Konfigūruoti</strong> → <strong>Archyvuoti visas atliktas</strong> arba <strong>Archyvuoti senesnes nei savaitė</strong> išvalo baigtas užduotis iš skilties Atlikta. Jos lieka atliktos ir grįžta su <strong>Rodyti archyvuotus</strong>, kur <strong>Išarchyvuoti</strong> grąžina vieną.",
+      "<strong>Atšaukti užduotį</strong>, užduoties apačioje, pašalina ją iš lentos. Atšauktą ar nepavykusią užduotį galima grąžinti su <strong>Atkurti</strong>."
+    ]
+  },
+  "types": {
+    "title": "Užduočių tipai ir epai",
+    "text": [
+      "Užduoties tipas nusako, kas ta užduotis yra: klaida, funkcija, dizaino darbas. Kiekviena lenta turi savo tipus; nauja lenta pradeda su Klaida, Funkcija ir Epas. Atidarykite <strong>Lentos nustatymai…</strong> → <strong>Tipai</strong>. Šalia tipo pasirinkite pieštuko piktogramos mygtuką <strong>Redaguoti</strong>, pakeiskite pavadinimą, tada pasirinkite <strong>Išsaugoti</strong> arba <strong>Atšaukti</strong>. Spalvos ir žymės valdikliai keičia, kaip tipas rodomas. Norėdami pakeisti tipų tvarką, vilkite tą pačią trijų juostelių rankeną, kaip skirtuke Stulpeliai; klaviatūros valdikliai veikia taip pat. Ši tvarka rodoma renkantis užduoties tipą.",
+      "<strong>Naujas tipas</strong> prideda tipą su pavadinimu, spalva ir žyme. Tipas yra arba standartinė užduotis, arba epas – pasirenkama kuriant. Ištrinant tipą klausiama, kokiam tipui perkelti jo užduotis."
+    ]
+  },
+  "epics": {
+    "title": "Epai",
+    "text": [
+      "Epas — tai užduotis, kurioje yra kitos tos pačios lentos užduotys, todėl didesnį darbo gabalą galima sekti kaip vieną. Tipas yra arba įprasta užduotis, arba epas, pasirenkamas kuriant tipą."
+    ],
+    "items": [
+      "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės.",
+      "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje.",
+      "Epas negali būti kito epo viduje."
+    ]
+  },
+  "labels": {
+    "title": "Žymos",
+    "text": [
+      "Žymos — tai užduočių rūšiavimo žymos: parduotuvė, klientas, komanda. Jos priklauso lentai. Pridėkite jas iš užduoties arba <strong>Lentos nustatymai…</strong> → <strong>Žymos</strong> su <strong>Nauja žyma</strong>, kur kiekvieną galima pervadinti, perspalvinti ar ištrinti."
+    ]
+  },
+  "fields": {
+    "title": "Pasirinktiniai laukai",
+    "text": [
+      "Pasirinktiniai laukai įrašo viską, ko užduočiai reikia be pavadinimo, prioriteto ir termino, pavyzdžiui biudžetą, parduotuvę ar nuorodą. Jie priklauso projektui, todėl užduotis kiekvienoje lentoje turi tuos pačius laukus."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Laukai</strong> arba <strong>Tvarkyti laukus…</strong> bet kurioje užduotyje.",
+      "Šalia <strong>Pridėti lauką</strong> įveskite pavadinimą, pasirinkite jo tipą — <strong>Tekstas</strong>, <strong>Skaičius</strong>, <strong>Data</strong>, <strong>Nuoroda</strong>, <strong>Pasirinkimas</strong>, <strong>Kelių pasirinkimų</strong> ar <strong>Asmuo</strong> — ir pasirinkite <strong>Pridėti lauką</strong>.",
+      "Pasirinkimo laukui pridėkite variantus. Įjunkite <strong>Rodyti kortelėje</strong>, kad reikšmė matytųsi lentoje."
+    ],
+    "after": [
+      "Lauko tipo pakeisti, kai jis jau sukurtas, negalima; vietoj to pridėkite naują lauką. Ištrynus lauką, jo reikšmė pašalinama iš kiekvienos projekto užduoties."
+    ]
+  },
+  "agents": {
+    "title": "Agentai lentoje",
+    "text": [
+      "Agentai dirba su užduotimis kaip žmonės: perskaito užduotį ir projekto dokumentus, komentuoja, priedus prideda prie to, ką sukuria, žymi kontrolinį sąrašą ir perkelia kortelę. Juos paleidžia lentoje esanti darbo eiga, užrašyta kartą paprasta kalba.",
+      "Užduočių darbas, vykstantis jūsų kompiuteriuose, pavyzdžiui programavimas, aprašytas skiltyje <development>Programinės įrangos kūrimas</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Nustatykite darbo eigą su Projektų vadovu",
+    "steps": [
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>.",
+      "Skirtuke <strong>Bendra</strong>, skiltyje <strong>Projektų vadovas</strong>, pasirinkite <strong>Nustatyti su Projektų vadovu</strong>. Atsidaro jūsų privatus pokalbis su Projektų vadovu, kuris jau žino lentą.",
+      "Pasakykite, kurias užduotis agentai turi imti ir kaip: pavyzdžiui, „kai Dizaino užduotis priskiriama Kopijuotojui, parašyk tekstą ir perkelk į Peržiūrą“ arba „bet kuri užduotis, patekusi į Atlikti šioje lentoje, eina į Tiekėjų žvalgą“.",
+      "Projektų vadovas nustato darbo eigą ir praneša, ką išsaugojo."
+    ],
+    "after": [
+      "Stulpelis, kurio užduotis paima agentas, rodo <strong>Agento darbo eiga</strong> ir agento vardą. Kortelė, su kuria dirba agentas, tai parodo, o užduotis rodo agento eigą. Perkėlus užduotį į Atlikta arba ją perskyrus, agento darbas su ja baigiasi. Naują darbą paleidžia tik žmogaus veiksmas lentoje; agentas niekada nepradeda pats."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Atlikti</strong>, <strong>Vykdoma</strong>, <strong>Peržiūra</strong>, <strong>Atlikta</strong>: keturi etapai, kuriems gali priklausyti stulpelis.",
+      "<strong>Prioritetas</strong>: <strong>Žemas</strong>, <strong>Vidutinis</strong>, <strong>Aukštas</strong> arba <strong>Skubus</strong>.",
+      "<strong>Numatytoji</strong> lenta: lenta, į kurią atsidaro projektas ir kurioje nukeliauja užduotys, sukurtos be lentos.",
+      "<strong>Archyvuota</strong>: baigtas darbas, perkeltas iš Atlikta, ar lenta, laikoma tik skaitoma.",
+      "<strong>Laukia patvirtinimo</strong>: agentas paprašė žmogaus patvirtinti žingsnį, prieš jam tęsiant."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Lenta rodo iki 500 užduočių, naujausiai atnaujintas pirmiau, ir nurodo, jei yra daugiau.",
+      "Užduotys atšaukiamos arba archyvuojamos, o ne ištrinamos po vieną. Visų lentos užduočių ištrynimas — pasirinkimas <strong>Ištrinti lentą</strong> skiltyje.",
+      "Užduotis lieka savo lentoje. Norėdami perkelti visas užduotis į kitą lentą, naudokite <strong>Perkelti į kitą lentą</strong>, kai šalinate lentą.",
+      "Žymos ir tipai priklauso lentai; pasirinktiniai laukai priklauso visam projektui.",
+      "Darbas iš GitHub, Jira, Linear ar Trello taip pat gali atsirasti lentoje; žr. <sources>Prijungti GitHub, Jira, Linear ar Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Lenta, pavadinta Paleidimo lenta, su keturiais stulpeliais: Atlikti, Vykdoma, Peržiūra ir Atlikta. Kortelėse rodomas tipas, žymos, biudžetas, vykdytojas — žmogus ar agentas, pavyzdžiui Kopijuotojas — komentarų skaičius ir terminai. Epai, pavyzdžiui Meniu fotografavimas, grupuoja savo užduotis kiekviename stulpelyje.",
+      "caption": "Lenta Kortelių rodinyje. Epai grupuoja savo užduotis kiekviename stulpelyje."
+    },
+    "phone": {
+      "alt": "Ta pati lenta telefone: lentos pavadinimas, Nauja užduotis, juosta su dviem lentomis ir Atlikti stulpelio kortelės.",
+      "caption": "Telefone lentos rodomos juostoje viršuje."
+    },
+    "newBoard": {
+      "alt": "Dialogas Nauja lenta su Pavadinimo lauku ir piktograma, Stulpelių pasirinkimu nustatytu į Pradėti su numatytaisiais stulpeliais ir mygtuku Sukurti lentą.",
+      "caption": "Lentos kūrimas."
+    },
+    "columns": {
+      "alt": "Lentos nustatymų skirtukas Stulpeliai: Atlikti, Vykdoma, Peržiūra ir Atlikta, kiekvienas su jaustuku, pavadinimu, etapu ir Ištrinti, bei eilutė stulpeliui pridėti.",
+      "caption": "Lentos nustatymai → Stulpeliai."
+    },
+    "list": {
+      "alt": "Sąrašo rodinys: kiekviena užduotis vienoje eilutėje su tipu, stulpeliu, vykdytoju, prioritetu ir terminu; epų Alergenų žymos ir Meniu fotografavimas užduotys įtrauktos po jais.",
+      "caption": "Sąrašo rodinys padeda kiekvieno epo užduotis po juo."
+    },
+    "ticket": {
+      "alt": "Atidaryta užduotis Parašyti meniu aprašymus: pavadinimas, santrauka, aprašymas, dokumentai, pridėtas PDF ir komentarai nuo Maya, agento Kopijuotojas ir Tomo; dešinėje — jos tipas, epas, prioritetas, vykdytojas Kopijuotojas, terminas, stulpelis, žymos ir pasirinktiniai laukai.",
+      "caption": "Užduotis, priskirta agentui, su pokalbiu apie ją."
+    },
+    "checklist": {
+      "alt": "Užduoties skirtukas Kontrolinis sąrašas, pavadintas Meniu tekstas, su keturiais žingsniais; pirmi du pažymėti ir turi pastabas apie tai, kas rasta.",
+      "caption": "Kontrolinis sąrašas, du žingsniai atlikti."
+    },
+    "fields": {
+      "alt": "Projekto pasirinktiniai laukai: Biudžetas (€) kaip skaičius, Parduotuvė kaip pasirinkimas su Harbour Street, Old Town ir Abiem parduotuvėm, ir Receptų lapas kaip nuoroda, kiekvienas su jungikliu Rodyti kortelėje.",
+      "caption": "Nustatymai → Laukai."
+    },
+    "projectManager": {
+      "alt": "Lentos nustatymų skirtukas Bendra su lentos pavadinimu, piktograma, pastaba, kad tai numatytoji lenta, skiltis Projektų vadovas su mygtuku Nustatyti su Projektų vadovu ir Ištrinti lentą.",
+      "caption": "Lentos nustatymai → Bendra, kur yra Projektų vadovas."
+    }
+  }
+}

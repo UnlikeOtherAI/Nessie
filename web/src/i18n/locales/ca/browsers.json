@@ -1,0 +1,55 @@
+{
+  "intro": "La majoria del programari que fa servir la teva empresa no es va crear mai pensant en agents. El sistema de reserves, el portal de comandes dels proveïdors, el sistema d'estoc, el portal de licitacions del consell comarcal, el portal immobiliari, el Facebook i l'Instagram de l'empresa: cap no té un connector, i la majoria no en tindran mai. Els agents de Nessie no en necessiten cap. Fan servir un navegador, com qualsevol altra persona de l'equip.",
+  "bookingsDemo": {
+    "session": "Sessió de l'equip",
+    "steps": [
+      "Ha obert dissabte",
+      "Ha reservat la sala Faraó a les 14:00",
+      "S'ha enviat la confirmació"
+    ],
+    "chip": "Reserva feta · família Tanaka avisada"
+  },
+  "where": {
+    "title": "Un navegador de debò, al núvol o al teu ordinador",
+    "text": "Cada equip té un navegador al núvol que comparteixen els seus agents, i cada agent hi manté les seves pròpies pestanyes. Quan una tasca requereix alguna cosa que només funciona des de l'oficina —un sistema de la teva xarxa o un lloc web que només confia en la teva adreça—, l'agent fa servir un navegador en un ordinador teu, mitjançant l'aplicació Nessie instal·lada allí."
+  },
+  "signIn": {
+    "title": "Inicia-hi la sessió una vegada",
+    "items": [
+      "<strong>Hi inicia la sessió una persona, no l'agent.</strong> Obres el navegador de l'equip des de la teva pròpia conversa, inicies la sessió al compte com ho fas sempre i confirmes que es comparteixi amb l'equip. A partir d'aleshores, els agents amb accés al navegador poden fer servir aquest compte.",
+      "<strong>Les contrasenyes són cosa de les persones.</strong> Quan una pàgina demana una contrasenya o un codi, l'introdueixes en una targeta d'entrada segura. L'agent no la veu mai ni apareix en cap conversa.",
+      "<strong>El que és personal continua sent personal.</strong> Els teus comptes personals —el correu privat, el banc— són accessos personals que només es fan servir en la teva conversa privada amb els teus agents. Ningú més de l'equip hi pot accedir.",
+      "<strong>Un interruptor per agent.</strong> L’accés al navegador és un interruptor a <strong>Avançat</strong> → <strong>Accés</strong> de l’agent. Un agent sense ell no obre mai el navegador."
+    ]
+  },
+  "control": {
+    "title": "Observa'l, pren-ne el control i torna-l'hi",
+    "text": "Pots observar el navegador de qualsevol agent mentre treballa, prendre'n el control en qualsevol moment i tornar-l'hi. Abans d'anar a un lloc web que no li has demanat que faci servir, t'ho pregunta. Les captures de pantalla i els fitxers que descarrega es desen a Documents, on els pot veure l'equip. La feina es fa al canal com qualsevol altra: l'agent explica què ha fet, una persona el corregeix i, a partir de llavors, ho fa d'aquella manera.",
+    "guide": "La <guide>guia del navegador</guide> explica cada botó amb imatges."
+  },
+  "jobs": {
+    "title": "Per a què el fan servir els equips",
+    "items": [
+      "<strong>Reserves.</strong> Fer, modificar i cancel·lar reserves al sistema que ja tens contractat.",
+      "<strong>Estoc i proveïdors.</strong> Consultar què queda al sistema d'estoc i preparar la comanda al portal del proveïdor perquè una persona la confirmi.",
+      "<strong>Xarxes socials.</strong> Publicar a Facebook, Instagram o TikTok de l'empresa i respondre comentaris amb la sessió iniciada al compte professional.",
+      "<strong>Recerca.</strong> Demana a un agent que trobi tots els consells comarcals del país: els carregarà, identificarà el portal de licitacions de cadascun i els consultarà amb la periodicitat que hagis indicat.",
+      "<strong>Qualsevol lloc amb inici de sessió i sense API.</strong> Portals immobiliaris, serveis governamentals, llocs web de comptabilitat i aquell antic panell d'administració que ningú vol tocar."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Sessió de l'equip",
+    "steps": [
+      "Ha obert la comanda de dimecres",
+      "Hi ha afegit hamburgueses, marisc i verdura",
+      "L'ha desada perquè la confirmi en Tom"
+    ],
+    "chip": "Esborrany de comanda · pendent de confirmació d'en Tom"
+  },
+  "connectors": {
+    "title": "Quan hi ha un connector",
+    "text": "Un navegador és més lent que un connector, i el lloc web pot canviar. Quan un sistema ofereix una connexió adequada —Google Workspace, Xero, HubSpot o qualsevol aplicació de l'App Store—, els agents fan servir aquesta connexió i reserven el navegador per a la resta. Dins del teu propi programari, un <employees>empleat digital</employees> treballa a la pàgina al costat de la persona que la fa servir.",
+    "see": "Mira'l en acció en un <restaurant>restaurant</restaurant>, una <escapeRoom>sala d'escapament</escapeRoom>, un <architects>estudi d'arquitectura</architects> o una <shop>botiga</shop>.",
+    "cta": "Demana una invitació"
+  }
+}

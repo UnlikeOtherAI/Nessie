@@ -1,35 +1,29 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { fill } from '../i18n/catalog'
+import { fill, useCopy } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
 import { searchIndex, type SearchIndex } from './docs-search-index'
-import { docsCopy } from './registry'
 
-// Search across every docs page and article. They are written in English
-// only, so there is one index, written at build time by
-// `scripts/prerender.mjs` from the very pages it describes
-// (`/docs-search/en-gb.json`): each page's sections, with the anchor of the
-// heading each starts at. It is fetched on first use, so a page that is only
-// read never downloads it. A result opens in the reader's own language's
-// address, as every link does.
-
-let index: Promise<SearchIndex> | null = null
-const loadIndex = (): Promise<SearchIndex> => {
+// Each language searches its own prerendered index, loaded on first use.
+const indexes = new Map<string, Promise<SearchIndex>>()
+const loadIndex = (code: string): Promise<SearchIndex> => {
+  let index = indexes.get(code)
   if (!index) {
-    index = fetch('/docs-search/en-gb.json').then((response) => {
+    index = fetch(`/docs-search/${code}.json`).then((response) => {
       if (!response.ok) throw new Error(`search index ${response.status}`)
       return response.json() as Promise<SearchIndex>
     })
-    index.catch(() => { index = null })
+    indexes.set(code, index)
+    index.catch(() => { indexes.delete(code) })
   }
   return index
 }
 
 /** The docs search box: results as you type, arrow keys and Enter to go. */
 export const DocsSearch = ({ autoFocus = false, className }: { autoFocus?: boolean; className?: string }) => {
-  const copy = docsCopy.search
+  const copy = useCopy('pageMeta').docs.search
   const { code } = useLocale()
   const id = useId()
   const [query, setQuery] = useState('')
@@ -39,7 +33,7 @@ export const DocsSearch = ({ autoFocus = false, className }: { autoFocus?: boole
   const results = useMemo(() => (loaded ? searchIndex(loaded, query) : []), [loaded, query])
 
   const load = () => {
-    if (!loaded) void loadIndex().then(setLoaded).catch(() => undefined)
+    if (!loaded) void loadIndex(code).then(setLoaded).catch(() => undefined)
   }
   useEffect(() => {
     setActive(0)

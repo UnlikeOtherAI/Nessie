@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil clár",
+    "text": [
+      "Taispeánann clár obair tionscadail mar thicéid i gcolúin, ionas gur féidir le duine ar bith a fheiceáil cad atá ag feitheamh, cad atá ag bogadh agus cad atá i bhfolach. Is jab amháin é ticéad le duine nó gníomhaire amháin freagrach as, agus tá gach rud faoin jab ar an ticéad: an cur síos, na comhaid, na tuairimí, an liosta seiceála."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "Faoi <strong>Tionscadail</strong>, leathnaigh tionscadal agus roghnaigh <strong>Cláir</strong>. Liostáiltear gach clár faoina; osclaítear clár réamhshocraithe an tionscadail ar dtús.",
+      "Ar fhón, oscail an tionscadal; is stiall ag barr an chláir na cláir.",
+      "Cuireann <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> ticéad le haon tionscadal agus clár ó áit ar bith san aip.",
+      "Nuair a chuardaíonn tú ticéad faoina theideal, osclaítear é ar a chlár."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Teastaíonn tionscadal uait; féach <projects>Tionscadail</projects>. Is féidir le duine ar bith ar féidir leis tionscadal a oscailt a gcláir a léamh. Is le baill an tionscadail agus le húinéirí agus riarthóirí na heagraíochta cláir, colúin, cineálacha, lipéid agus réimsí a athrú."
+    ]
+  },
+  "boards": {
+    "title": "Cláir",
+    "text": [
+      "Is féidir le tionscadal roinnt clár a bheith aige, mar shampla ceann do gach foireann nó ceann do gach cineál oibre. Tá a cholúin, a chineálacha ticéad agus a lipéid féin ag gach clár, agus na ticéid a chuirtear air amháin."
+    ]
+  },
+  "createBoard": {
+    "title": "Cruthaigh clár",
+    "steps": [
+      "Sa liosta Tionscadail, roghnaigh <strong>+</strong> in aice le <strong>Cláir</strong>. Is féidir leat <strong>Cumraigh</strong> → <strong>Clár nua…</strong> a úsáid ar aon chlár, nó <strong>Clár nua</strong> i <strong>Socruithe</strong> → <strong>Cláir</strong> an tionscadail.",
+      "Tabhair <strong>Ainm</strong> dó agus, más mian leat, deilbhín. Is é an deilbhín an chaoi a dtaispeántar an clár sa liosta Tionscadail.",
+      "Faoi <strong>Colúin</strong>, tosaigh leis na colúin réamhshocraithe nó cóipeáil colúin clár eile.",
+      "Roghnaigh <strong>Cruthaigh clár</strong>. Osclaítear an clár nua."
+    ]
+  },
+  "boardSettings": {
+    "title": "Socruithe an chláir",
+    "text": [
+      "Oscail clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>. Is iad a chluaisíní <strong>Ginearálta</strong>, <strong>Colúin</strong>, <strong>Faireoirí</strong>, <strong>Lipéid</strong>, <strong>Cineálacha</strong> agus <strong>Foinsí nasctha</strong>. Ar <strong>Ginearálta</strong> athainmníonn tú an clár, athraíonn tú a dheilbhín, agus roghnaíonn tú <strong>Déan réamhshocrú</strong> chun é a dhéanamh ar an gclár a osclaíonn an tionscadal."
+    ]
+  },
+  "columns": {
+    "title": "Colúin",
+    "text": [
+      "Is iad ainmneacha colún a roghnaíonn tú ar chláir shaincheaptha. Ní thaispeántar rialuithe mapála céime agus stáit foinse ach nuair a bhíonn foinse nasctha ag an gclár sin. Coinnítear stádais ticéad reatha agus sreafaí oibre gníomhaire nuair a athainmníonn tú nó nuair a athordaíonn tú colúin. Is é an t-ord sa liosta seo an t-ord ó chlé go deas ar an gclár."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe clár…</strong> → <strong>Colúin</strong>.",
+      "Chun ceann a chur leis, clóscríobh ainm in aice le <strong>Cuir colún leis</strong>, agus roghnaigh <strong>Cuir colún leis</strong>. Tá emoji roghnach.",
+      "Athainmnigh colún trí a ainm a chur in eagar. Tarraing a handle trí-bharra suas nó síos chun an t-ord a athrú. Le méarchlár, dírigh ar an handle, brúigh Spás, úsáid na saigheada suas agus síos, agus brúigh Spás arís chun é a scaoileadh. Cealaíonn Escape bogadh.",
+      "Má tá foinse nasctha ag an gclár seo, roghnaigh céim gach colúin agus na stáit sheachtracha a thaispeánann sé. Ní thaispeánann foinsí nasctha le cláir eile rialuithe mapála anseo; féach <sources>Foinsí cláir nasctha</sources>.",
+      "Baineann <strong>Scrios</strong> colún. Bogtar a thicéid go dtí an chéad cholún den chéim chéanna; ní scriostar aon obair."
+    ]
+  },
+  "removeBoard": {
+    "title": "Cartlann, bog nó scrios clár",
+    "text": [
+      "I <strong>Socruithe clár…</strong> → <strong>Ginearálta</strong>, roghnaigh <strong>Scrios clár</strong> agus cinn cad a tharlaíonn do na ticéid:"
+    ],
+    "items": [
+      "<strong>Cartlann clár</strong> coinníonn an clár agus a thicéid mar chartlann inléite faoi <strong>Socruithe</strong> → <strong>Cláir</strong> → <strong>Cláir chartlainne</strong>, agus stopann sé a shioncrónú agus a obair sceidealaithe.",
+      "<strong>Bog chuig clár eile</strong> bogann gach ticéad agus foinse nasctha go dtí an clár a roghnaíonn tú, agus coinnítear a stádais; ansin scriostar an clár seo.",
+      "<strong>Scrios gach ticéad</strong> scriostar an clár agus a thicéid go léir, tuairimí san áireamh, tar éis dara deimhniú. Ní bhaineann sé le saincheisteanna i GitHub, Jira, Linear nó Trello."
+    ],
+    "after": [
+      "Coinníonn tionscadal clár amháin ar a laghad i gcónaí. Nuair a bhaintear an clár réamhshocraithe, roghnaíonn tú an réamhshocrú nua ag an am céanna."
+    ]
+  },
+  "views": {
+    "title": "Radharcanna agus scagairí",
+    "text": [
+      "Athraíonn na rialuithe ag barr clár an méid a fheiceann tú, ní an obair féin riamh. Cuimhnítear orthu sa seoladh, ionas go n-osclaíonn nasc a roinneann tú an radharc céanna."
+    ],
+    "items": [
+      "<strong>Cumraigh</strong> → <strong>Cártaí</strong>, <strong>Línte</strong> nó <strong>Liosta</strong>. Taispeánann Cártaí ticéid ina gcolúin. Taispeánann Línte líne amháin do gach cárta. Taispeánann Liosta gach ticéad i liosta amháin, agus ticéid gach eipice faoi; cuireann <strong>Tiontaigh gach ceann</strong> agus <strong>Leathnaigh gach ceann</strong> na heipicí i bhfilleadh.",
+      "Taispeánann an scagaire cineáil (<strong>Gach cineál</strong>) cineál ticéid amháin, nó ticéid gan <strong>Cineál</strong>.",
+      "Taispeánann an scagaire sannaithe (<strong>Gach sannaí</strong>) <strong>Mo shaincheisteanna</strong>, <strong>Neamhshannta</strong> nó ticéid duine amháin nó gníomhaire amháin.",
+      "Cuireann <strong>Cumraigh</strong> → <strong>Taispeáin cartlanna</strong> colún deiridh leis le hobair a cuireadh ar ceal, a theip nó a cartlanníodh."
+    ]
+  },
+  "tickets": {
+    "title": "Ticéid"
+  },
+  "createTicket": {
+    "title": "Cruthaigh ticéad",
+    "steps": [
+      "Ar an gclár, roghnaigh <strong>Tasc nua</strong>. Ó áit eile, úsáid <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> agus roghnaigh an tionscadal agus an clár.",
+      "Scríobh <strong>Teideal</strong>. Tá gach rud eile roghnach: <strong>Sleachta</strong>, <strong>Cur síos</strong> (greamaigh nó scaoil íomhánna isteach ann), an <strong>Cineál</strong>, an <strong>Eipic</strong>, an <strong>Tosaíocht</strong>, an <strong>Sannaí</strong>, an <strong>Sprioc-dáta</strong>, na <strong>Lipéid</strong> agus aon réimsí saincheaptha.",
+      "Roghnaigh <strong>Cruthaigh tasc</strong>. Léirítear an ticéad sa chéad cholún den chlár."
+    ],
+    "after": [
+      "Má dhúnann tú an dialóg sula gcruthaítear an ticéad, coinnítear do dhréacht don chéad uair eile."
+    ]
+  },
+  "assign": {
+    "title": "Sann don duine nó don ghníomhaire é",
+    "text": [
+      "Oscail an ticéad agus roghnaigh an <strong>Sannaí</strong>. Tá daoine agus gníomhairí araon sa liosta. Feiceann duine an ticéad faoi <strong>Do chuid oibre</strong> ar fhorbhreathnú an tionscadail, agus comhaireann an iontráil <strong>Cláir</strong> é. Tosaíonn gníomhaire ar ticéad nuair a bhíonn sreabhadh oibre don chlár dó; féach <agents>Gníomhairí ar an gclár</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Bog ticéad",
+    "text": [
+      "Tarraing cárta go colún eile, nó athraigh an <strong>Colún</strong> sa ticéad. Leanann stádas an ticéid céim an cholúin. Tarraing cárta ar chárta eile chun an dá cheann a chur in aon eipic amháin."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Tuairimí, comhaid, doiciméid agus lipéid",
+    "text": [
+      "Cliceáil cárta chun é a oscailt. Sábhálann gach réimse de réir mar a athraíonn tú é."
+    ],
+    "items": [
+      "<strong>Tuairimí</strong>: scríobh sa bhosca ag an mbun agus roghnaigh <strong>Postáil</strong>. Cuireann <strong>Ceangail</strong> comhad leis, mar dhoiciméad nó mar cheangaltán. Is féidir do thuairimí féin a chur in eagar nó a scriosadh ón roghchlár.",
+      "<strong>Ceangaltáin</strong>: <strong>Uaslódáil comhad</strong>, nó scaoil comhaid ar an liosta. Marcálann comhad a bhaintear go bhfuil sé baite, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós.",
+      "<strong>Doiciméid</strong>: nasc doiciméad nó fillteán ó Dhoiciméid an tionscadail, uaslódáil comhad, nó tosaigh <strong>Nóta nua</strong> nó <strong>Scarbhileog nua</strong> a bhaineann leis an ticéad.",
+      "<strong>Lipéid</strong>: roghnaigh iad atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Bainistigh lipéid…</strong> socruithe lipéad an chláir."
+    ]
+  },
+  "checklist": {
+    "title": "Liostaí seiceála",
+    "text": [
+      "Briseann liosta seiceála ticéad ina chéimeanna, agus spás ag gach ceann don méid a fuarthas. Cuireann daoine agus gníomhairí a oibríonn ar an ticéad tic leis na céimeanna de réir mar a théann siad ar aghaidh."
+    ],
+    "steps": [
+      "Oscail an ticéad agus roghnaigh an cluaisín <strong>Liosta seiceála</strong>.",
+      "Tabhair teideal don liosta seiceála agus roghnaigh <strong>Cruthaigh liosta seiceála</strong>.",
+      "Clóscríobh gach céim agus roghnaigh <strong>Cuir céim leis</strong>. Cuireann <strong>Cuir céim in eagar</strong> treoracha leis; athordaíonn na saigheada; scriosann <strong>Bain</strong> céim.",
+      "Cuir tic le céim nuair a bhíonn sí déanta, agus scríobh an toradh faoina."
+    ]
+  },
+  "finish": {
+    "title": "Críochnaigh, cartlannaigh nó cealaigh",
+    "items": [
+      "Bíonn ticéad críochnaithe nuair a shroicheann sé colún <strong>Déanta</strong>.",
+      "Glanann <strong>Cumraigh</strong> → <strong>Cartlannaigh gach déanta</strong> nó <strong>Cartlannaigh níos sine ná seachtain</strong> ticéid chríochnaithe as Déanta. Fanann siad déanta agus filleann siad le <strong>Taispeáin cartlanna</strong>, áit a bhfilleann <strong>Díchartlannaigh</strong> ceann amháin.",
+      "<strong>Cealaigh tasc</strong>, ag bun ticéid, baineann sé den chlár é. Is féidir ticéad a cealaíodh nó a theip a chur ar ais le <strong>Athchóirigh</strong>."
+    ]
+  },
+  "types": {
+    "title": "Cineálacha ticéad agus eipicí",
+    "text": [
+      "Deir cineál ticéid cad is ticéad ann: fabhtanna, gné, jab dearaidh. Tá a chineálacha féin ag gach clár; tosaíonn clár nua le Fabhtanna, Gnéithe agus Eipic. Oscail <strong>Socruithe clár…</strong> → <strong>Cineálacha</strong>. Roghnaigh an peann <strong>Cuir in eagar</strong> in aice le cineál, athraigh a ainm, agus roghnaigh <strong>Sábháil</strong> nó <strong>Cealaigh</strong>. Is iad na rialuithe dath agus marc a athraíonn cuma an chineáil. Tarraing an handle trí-bharra céanna a úsáidtear ar chluaisín na gColún chun cineálacha a athordú; oibríonn rialuithe méarchláir mar an gcéanna. Is é an t-ord seo an t-ord a thaispeántar nuair a roghnaítear cineál ticéid.",
+      "<strong>Cineál nua</strong> cuireann ceann leis le hainm, dath agus marc. Is ticéad caighdeánach nó eipic é cineál, rogha a dhéantar nuair a chruthaítear é. Nuair a scriostar cineál, fiafraítear cén cineál ba cheart a ghlacadh ina áit ag a chuid ticéad."
+    ]
+  },
+  "epics": {
+    "title": "Eipicí",
+    "text": [
+      "Is ticéad é eipic a bhfuil ticéid eile ar an gclár céanna aige, ionas gur féidir obair níos mó a leanúint mar aon rud amháin. Is ticéad caighdeánach nó eipic é cineál, rogha a dhéantar nuair a chruthaítear an cineál."
+    ],
+    "items": [
+      "Chun ticéad a chur in eipic, roghnaigh an <strong>Eipic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice.",
+      "Taispeánann eipic <strong>Ticéid san eipic seo</strong> agus cé mhéad atá déanta. Cruthaíonn <strong>Cuir ticéad leis</strong> ceann nua laistigh de; tugann <strong>Cuir ceann atá ann cheana leis…</strong> isteach ticéad atá ar an gclár cheana.",
+      "Ní féidir eipic a bheith istigh in eipic eile."
+    ]
+  },
+  "labels": {
+    "title": "Lipéid",
+    "text": [
+      "Is clibeanna iad lipéid chun ticéid a shórtáil: siopa, custaiméir, foireann. Baineann siad leis an gclár. Cuir leo ó ticéad, nó i <strong>Socruithe clár…</strong> → <strong>Lipéid</strong> le <strong>Lipéad nua</strong>, áit a bhfuil athainmniú, athdhathú nó scriosadh ar gach ceann acu."
+    ]
+  },
+  "fields": {
+    "title": "Réimsí saincheaptha",
+    "text": [
+      "Taifeadann réimsí saincheaptha rud ar bith a theastaíonn ó thicéad seachas a theideal, a thosaíocht agus a shprioc-dáta, mar bhuiséad, siopa nó nasc. Baineann siad leis an tionscadal, mar sin iompraíonn ticéad na réimsí céanna ar gach clár."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Réimsí</strong> an tionscadail, nó <strong>Bainistigh réimsí…</strong> in aon ticéad.",
+      "Clóscríobh ainm in aice le <strong>Cuir réimse leis</strong>, roghnaigh a chineál — <strong>Téacs</strong>, <strong>Uimhir</strong>, <strong>Dáta</strong>, <strong>Nasc</strong>, <strong>Rogha</strong>, <strong>Ilrogha</strong> nó <strong>Duine</strong> — agus roghnaigh <strong>Cuir réimse leis</strong>.",
+      "Le haghaidh roghanna, cuir na roghanna leis. Cas ar <strong>Taispeáin ar an gcárta</strong> chun an luach ar an gclár a fheiceáil."
+    ],
+    "after": [
+      "Ní féidir cineál réimse a athrú nuair a bhíonn sé ann; cuir réimse nua leis ina ionad. Má scriostar réimse, baintear a luach as gach ticéad sa tionscadal."
+    ]
+  },
+  "agents": {
+    "title": "Gníomhairí ar an gclár",
+    "text": [
+      "Oibríonn gníomhairí ticéid mar a oibríonn daoine: léann siad an ticéad agus doiciméid an tionscadail, déanann siad tuairimí, ceanglaíonn siad an méid a dhéanann siad, cuireann siad tic sa liosta seiceála agus bogann siad an cárta. Is sreabhadh oibre ar an gclár a thosaíonn iad, scríofa uair amháin i bhfocail shimplí.",
+      "Tá obair ticéad a rithfidh ar do ríomhairí, mar chódú, clúdaithe in <development>Forbairt</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Socraigh sreabhadh oibre leis an mBainisteoir Tionscadail",
+    "steps": [
+      "Oscail an clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>.",
+      "Ar <strong>Ginearálta</strong>, faoi <strong>Bainisteoir Tionscadail</strong>, roghnaigh <strong>Socraigh leis an mBainisteoir Tionscadail</strong>. Osclaítear do chomhrá príobháideach leis an mBainisteoir Tionscadail, agus é ar an eolas faoin gclár cheana.",
+      "Inis dó cé na ticéid ba chóir do ghníomhairí a ghlacadh agus conas: mar shampla, “nuair a shanntar ticéad Dearaidh don Chóipscríbhneoir, scríobh an cóip agus bog go hAthbhreithniú é”, nó “aon ticéad a théann isteach i Le déanamh ar an gclár seo, téann sé chuig an Taiscéalaí Soláthraí”.",
+      "Socraíonn an Bainisteoir Tionscadail an sreabhadh oibre agus insíonn sé duit cad a sábháil sé."
+    ],
+    "after": [
+      "Taispeánann colún a nglacann gníomhairí ticéid as <strong>Sreabhadh oibre gníomhaire</strong> agus ainm an ghníomhaire. Taispeánann cárta a bhfuil gníomhaire ag obair air é, agus taispeánann an ticéad dul chun cinn an ghníomhaire. Bogadh an ticéad go Déanta, nó athshannadh é, críochnaíonn sé obair an ghníomhaire air. Ní thosaíonn ach gníomh duine ar an gclár obair nua; ní thosaíonn gníomhaire é féin riamh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Le déanamh</strong>, <strong>Ar siúl</strong>, <strong>Athbhreithniú</strong>, <strong>Déanta</strong>: na ceithre chéim a bhfuil colún in ann a bheith ina leith.",
+      "<strong>Tosaíocht</strong>: <strong>Íseal</strong>, <strong>Meán</strong>, <strong>Ard</strong> nó <strong>Práinneach</strong>.",
+      "Clár <strong>réamhshocraithe</strong>: an clár a osclaíonn an tionscadal, agus an áit a dtagann ticéid a cruthaíodh gan chlár.",
+      "<strong>Cartlannaithe</strong>: obair chríochnaithe bogtha as Déanta, nó clár a coinníodh inléite.",
+      "<strong>Ag fanacht le ceadú</strong>: tá gníomhaire tar éis iarraidh ar dhuine céim a cheadú sula dtéann sé ar aghaidh."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Taispeánann clár suas le 500 ticéad, na ceann is déanaí a nuashonraíodh ar dtús, agus insíonn sé sin nuair a bhíonn níos mó ann.",
+      "Cealaítear nó cartlannaítear ticéid, ní scriostar aon cheann ar leith. Is rogha i <strong>Scrios clár</strong> ticéid clár iomlán a scriosadh.",
+      "Fanann ticéad ar a chlár. Chun gach ticéad a bhogadh go clár eile, úsáid <strong>Bog chuig clár eile</strong> nuair a bhaintear clár.",
+      "Baineann lipéid agus cineálacha le clár; baineann réimsí saincheaptha leis an tionscadal ina iomlán.",
+      "Is féidir obair ó GitHub, Jira, Linear nó Trello a bheith ar chlár freisin; féach <sources>Nasc GitHub, Jira, Linear nó Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Clár darb ainm Clár seolta le ceithre cholún, Le déanamh, Ar siúl, Athbhreithniú agus Déanta. Taispeánann cártaí a gcineál, a lipéid, buiséad, an duine sannta — duine nó gníomhaire mar Chóipscríbhneoir — líon na dtuairimí agus sprioc-dátaí. Grúpálann eipicí mar Grianghrafadóireacht biachlainne a gcuid ticéad i ngach colún.",
+      "caption": "Clár i radharc na gCártaí. Grúpálann eipicí a gcuid ticéad i ngach colún."
+    },
+    "phone": {
+      "alt": "An clár céanna ar fhón: ainm an chláir, Tasc nua, stiall leis an dá chlár, agus cártaí cholún Le déanamh.",
+      "caption": "Ar fhón, is stiall ag barr an chláir na cláir."
+    },
+    "newBoard": {
+      "alt": "Dialóg Clár nua le réimse Ainm agus deilbhín, rogha Colúin socraithe go Tosaigh leis na colúin réamhshocraithe, agus cnaipe Cruthaigh clár.",
+      "caption": "Clár á chruthú."
+    },
+    "columns": {
+      "alt": "Cluaisín Colúin de shocruithe an chláir: Le déanamh, Ar siúl, Athbhreithniú agus Déanta, gach ceann acu le emoji, ainm, céim agus Scrios, agus líne chun colún a chur leis.",
+      "caption": "Socruithe clár → Colúin."
+    },
+    "list": {
+      "alt": "An radharc Liosta: gach ticéad ar líne amháin lena chineál, colún, sannaí, tosaíocht agus sprioc-dáta; tá ticéid na n-eipiceanna Lipéid aileirgine agus Grianghrafadóireacht biachlainne eangaithe fúthu.",
+      "caption": "Cuireann an radharc Liosta ticéid gach eipice faoi."
+    },
+    "ticket": {
+      "alt": "Ticéad oscailte, Scríobh cur síos an bhiachláir: teideal, sleachta, cur síos, doiciméid, PDF ceangailte agus tuairimí ó Maya, an gníomhaire Cóipscríbhneoir agus Tom; ar thaobh na láimhe deise a chineál, eipic, tosaíocht, sannaí Cóipscríbhneoir, sprioc-dáta, colún, lipéid agus réimsí saincheaptha.",
+      "caption": "Ticéad sannta do ghníomhaire, leis an gcomhrá faoi."
+    },
+    "checklist": {
+      "alt": "Cluaisín Liosta seiceála an ticéid darb ainm Cóip an bhiachláir, le ceithre chéim; tá an chéad dhá cheann ticleáilte agus tá nótaí acu faoi na rudaí a fuarthas.",
+      "caption": "Liosta seiceála, dhá chéim déanta."
+    },
+    "fields": {
+      "alt": "Réimsí saincheaptha an tionscadail: Buiséad (€) mar uimhir, Siopa mar rogha le Sráid an Chuain, Sean-Chathair agus An dá shiopa, agus Bileog oideas mar nasc, gach ceann acu le lasc Taispeáin ar an gcárta.",
+      "caption": "Socruithe → Réimsí."
+    },
+    "projectManager": {
+      "alt": "Cluaisín Ginearálta de shocruithe an chláir le hainm an chláir, deilbhín, nóta gur an clár réamhshocraithe é seo, an rannóg Bainisteoir Tionscadail le cnaipe Socraigh leis an mBainisteoir Tionscadail, agus Scrios clár.",
+      "caption": "Socruithe clár → Ginearálta, áit a bhfuil an Bainisteoir Tionscadail."
+    }
+  }
+}

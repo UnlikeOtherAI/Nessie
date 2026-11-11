@@ -1,0 +1,92 @@
+{
+  "intro": "Lorsqu’un agent utilise un navigateur — pour réserver, commander, publier ou rechercher quelque chose sur un site web —, vous pouvez suivre chaque étape depuis la conversation, garder le navigateur dans une fenêtre à part pendant que vous faites autre chose, et reprendre la main à tout moment. L’agent attend pendant que vous avez le contrôle, et poursuit lorsque vous le lui rendez.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Dans la conversation.</strong> Pendant que l’agent utilise son navigateur, une image en direct de celui-ci s’affiche dans le coin inférieur droit de la conversation, au-dessus de la zone de saisie.",
+      "<strong>La colonne Navigateur.</strong> Appuyez sur <strong>Navigateur</strong> dans la barre de droite d’une conversation avec l’agent. Sur un téléphone, <strong>Navigateur</strong> se trouve dans l’en-tête de la conversation.",
+      "<strong>Votre propre navigateur.</strong> Ouvrez votre conversation avec vous-même et appuyez sur <strong>Navigateur</strong>. C’est là que vous vous connectez aux comptes qu’utilisent vos agents.",
+      "<strong>Qui peut utiliser un navigateur.</strong> Ouvrez l’agent, puis <strong>Accès</strong>, et repérez l’interrupteur <strong>Navigateur</strong> sous <strong>Navigateur dans le cloud</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "steps": [
+      "Connectez un compte de navigateur dans le cloud. Le vôtre se trouve sous <strong>Comptes connectés</strong> dans vos paramètres ; un propriétaire ou administrateur de l’organisation connecte celui de l’entreprise ou d’une équipe sous <strong>Connexions de l’entreprise</strong>. Nessie fait fonctionner les navigateurs dans le cloud avec Browserbase.",
+      "Activez <strong>Navigateur</strong> dans l’onglet <strong>Accès</strong> de l’agent. Un agent qui ne l’a pas n’ouvre jamais de navigateur.",
+      "Connectez-vous une fois aux comptes que l’agent doit utiliser, comme décrit sous <signIn>Connexions et mots de passe</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Suivre son travail",
+    "text": "L’image dans le coin est le navigateur de l’agent, en direct. Sous elle, une ligne indique qui a le contrôle — <strong>Ada a le contrôle</strong> pendant que l’agent travaille — avec un bouton <strong>Prendre le contrôle</strong> à côté. Appuyez sur l’image pour ouvrir le navigateur dans la colonne Navigateur, où il est plus grand.",
+    "alt": "Une conversation avec l’agent Ada. Dans le coin inférieur droit, une petite image en direct de son navigateur sur le site d’une compagnie aérienne, avec « Ada a le contrôle » et un bouton Prendre le contrôle en dessous.",
+    "caption": "Ada réserve un vol ; la conversation affiche son navigateur dans un coin."
+  },
+  "dot": {
+    "title": "Le masquer, le réduire ou le détacher",
+    "text": "Placez le pointeur sur le petit point dans le coin supérieur droit de l’image : il s’ouvre en trois boutons :",
+    "items": [
+      "<strong>Rouge — Masquer l’aperçu.</strong> Masque l’image pour ce navigateur. L’agent poursuit, et le navigateur suivant qu’il ouvrira réapparaîtra. Appuyez sur <strong>Navigateur</strong> dans la barre pour voir celui-ci.",
+      "<strong>Orange — Réduire l’aperçu.</strong> Replie l’image en une petite pastille dans le même coin. Appuyez sur la pastille pour faire réapparaître l’image.",
+      "<strong>Vert — Ouvrir dans sa propre fenêtre.</strong> Place le navigateur dans une fenêtre que vous pouvez déplacer où vous voulez sur votre écran."
+    ],
+    "alt": "L’image du navigateur, avec son point d’angle ouvert en trois boutons rouge, orange et vert.",
+    "caption": "Le point s’ouvre en Masquer l’aperçu, Réduire l’aperçu et Ouvrir dans sa propre fenêtre."
+  },
+  "window": {
+    "title": "Le garder dans une fenêtre à part",
+    "text": "La fenêtre reste au-dessus de vos autres fenêtres, si bien que vous pouvez continuer à suivre l’agent pendant que vous travaillez dans une autre application. Dans Nessie Desktop, c’est une fenêtre de l’application ; dans Chrome et Edge, c’est la fenêtre en incrustation (picture-in-picture) du navigateur. Safari et Firefox n’en proposent pas, et là vous utilisez la colonne Navigateur. Pendant que la fenêtre est ouverte, l’image du coin s’efface ; elle revient lorsque vous fermez la fenêtre.",
+    "videoLabel": "Une personne regarde l’agent Ada réserver un vol, déplace son navigateur dans une fenêtre à part, agrandit la fenêtre, prend le contrôle pour choisir un siège, puis le rend.",
+    "videoCaption": "Les actions de l’agent dans cette vidéo sont scénarisées, sur le site d’une compagnie aérienne fictive.",
+    "sizesTitle": "Ce qui apparaît à chaque taille",
+    "sizes": [
+      "<strong>Petite :</strong> la page seule. Placez le pointeur dessus pour voir qui a le contrôle et le bouton <strong>Prendre le contrôle</strong>.",
+      "<strong>Plus large :</strong> <strong>Précédent</strong>, <strong>Suivant</strong>, <strong>Actualiser</strong>, l’adresse de la page et qui a le contrôle.",
+      "<strong>Plus grande :</strong> en plus, les onglets de l’agent en haut. La barre prend la couleur de la page affichée."
+    ],
+    "sizesAlt": "La même fenêtre de navigateur à trois tailles : la page seule ; la page avec précédent, suivant, actualiser et l’adresse ; et la page avec, en plus, les onglets en haut."
+  },
+  "take": {
+    "title": "Prendre le contrôle et le rendre",
+    "steps": [
+      "Appuyez sur <strong>Prendre le contrôle</strong> — sur l’image du coin, dans la colonne Navigateur ou dans la fenêtre. Depuis le coin, le navigateur s’ouvre en plein écran.",
+      "La ligne indique maintenant <strong>Vous avez le contrôle</strong>, et un contour vert autour de la fenêtre montre que la page est à vous. Cliquez, faites défiler et saisissez comme dans votre propre navigateur ; une fenêtre plus grande vous donne aussi l’adresse, les onglets, ainsi que Précédent, Suivant et Actualiser.",
+      "L’agent attend : tout ce qu’il tente dans le navigateur est refusé jusqu’à ce que vous lui rendiez la main. Il lit toujours la conversation, alors dites-lui ce que vous avez modifié.",
+      "Appuyez sur <strong>Rendre le contrôle à Ada</strong>. L’agent poursuit depuis la page telle que vous l’avez laissée."
+    ],
+    "alt": "La fenêtre du navigateur avec « Vous avez le contrôle » et un bouton Rendre le contrôle à Ada, un contour vert autour de la fenêtre, et le siège 12A choisi sur la page de la compagnie aérienne.",
+    "someone": "Si la ligne indique <strong>Quelqu’un d’autre a le contrôle</strong>, une autre personne utilise le navigateur. <strong>Prendre le contrôle</strong> reste grisé jusqu’à ce qu’elle le rende."
+  },
+  "signIn": {
+    "title": "Connexions et mots de passe",
+    "items": [
+      "<strong>Connectez-vous une fois.</strong> Ouvrez votre conversation avec vous-même, appuyez sur <strong>Navigateur</strong>, choisissez <strong>Équipe</strong> et connectez-vous au compte comme vous le faites d’habitude. Nessie vous demande de confirmer que la connexion est partagée avec toute l’équipe. Dès lors, les agents qui ont accès au navigateur travaillent dans ce compte.",
+      "<strong>Le personnel reste personnel.</strong> Choisissez <strong>Personnel</strong> pour vos propres comptes. Ils ne servent que dans vos conversations privées avec vos propres agents.",
+      "<strong>Les mots de passe restent entre les mains des personnes.</strong> Lorsqu’une page demande un mot de passe ou un code, l’agent vous le demande au moyen d’une carte dans la conversation. Ce que vous saisissez va directement dans le champ de cette page ; l’agent ne le voit jamais, et il n’est pas conservé dans la conversation."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "note": "Ada désigne le nom de l’agent.",
+    "items": [
+      { "term": "Ada a le contrôle", "meaning": "L’agent travaille dans le navigateur. Vous pouvez regarder, ou prendre le contrôle." },
+      { "term": "Vous avez le contrôle", "meaning": "Vous utilisez le navigateur. L’agent attend jusqu’à ce que vous le lui rendiez." },
+      { "term": "Vous avez le contrôle dans une autre fenêtre", "meaning": "Vous avez pris le contrôle dans une autre fenêtre ou un autre onglet. <strong>Prendre le contrôle ici</strong> le transfère vers celui-ci." },
+      { "term": "Quelqu’un d’autre a le contrôle", "meaning": "Une autre personne utilise le navigateur. Vous pouvez regarder jusqu’à ce qu’elle le rende." },
+      { "term": "Personne n’a le contrôle", "meaning": "Le navigateur est ouvert et personne ne l’utilise." },
+      { "term": "Lecture seule", "meaning": "Vous pouvez regarder ce navigateur mais non l’utiliser ; seul son propriétaire privé le peut." },
+      { "term": "Navigateur fermé", "meaning": "L’agent a fini avec le navigateur. Une fenêtre à part se ferme d’elle-même un instant plus tard." }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "L’image dans le coin se met à jour toutes les une seconde et demie ; la colonne Navigateur et une fenêtre à part se mettent à jour plus souvent.",
+      "L’image dans le coin ne fait qu’observer. Si vous fermez la fenêtre dans laquelle vous travailliez, votre contrôle prend fin de lui-même et l’agent peut poursuivre.",
+      "Sur un téléphone, ou lorsque la conversation est très étroite, il n’y a pas d’image dans le coin ; utilisez <strong>Navigateur</strong> dans l’en-tête de la conversation.",
+      "Les captures d’écran et les fichiers que l’agent télécharge sont enregistrés dans Documents, où votre équipe peut les voir.",
+      "Nessie Browser, le navigateur intégré à Nessie sur votre propre ordinateur, s’ouvre déjà dans une fenêtre à part. Il n’affiche pas encore d’image dans la conversation."
+    ]
+  }
+}

@@ -10,7 +10,6 @@
 import type { ComponentType } from 'react'
 
 import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
-import englishPages from '../i18n/english-pages.json'
 
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
@@ -116,83 +115,70 @@ export type Page = {
 const commonCopy = (key: keyof Catalogs['common']['pages']) =>
   (get: CopyGetter): PageCopy => get('common').pages[key]
 
-/**
- * An English-only page's title, summary and nav label. They are bundled, not
- * fetched: the header, the footer and the docs sidebar name these pages in
- * every language.
- */
-const englishCopy = (key: keyof typeof englishPages.pages) => (): PageCopy => englishPages.pages[key]
-
-/** The docs sidebar's and the docs search's own words, English like the docs. */
-export const docsCopy = englishPages.docs
-
-const noCatalog: CopyGetter = () => {
-  throw new Error('An English-only page names itself without reading a catalog')
-}
-
-/** The title, summary and nav label of a docs page or article, which read no catalog. */
-export const englishPageCopy = (page: Page): PageCopy => page.copy(noCatalog)
+/** Page metadata shared by navigation and search. */
+const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
+  (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
 
 export const pages: Page[] = [
   {
     Component: SalesPage,
-    copy: englishCopy('sales'),
+    copy: pageMetaCopy('sales'),
     group: 'solutions',
     namespaces: ['demos', 'sales', 'scenes'],
     path: '/sales',
   },
   {
     Component: CrmPage,
-    copy: englishCopy('crm'),
+    copy: pageMetaCopy('crm'),
     group: 'solutions',
     namespaces: ['crm'],
     path: '/crm',
   },
   {
     Component: EmployeesPage,
-    copy: englishCopy('employees'),
+    copy: pageMetaCopy('employees'),
     group: 'solutions',
     namespaces: ['demos', 'employees'],
     path: '/employees',
   },
   {
     Component: BrowsersPage,
-    copy: englishCopy('browsers'),
+    copy: pageMetaCopy('browsers'),
     group: 'solutions',
     namespaces: ['browsers', 'browsersGuide', 'demos'],
     path: '/browsers',
   },
   {
     Component: AgentsPage,
-    copy: englishCopy('agents'),
+    copy: pageMetaCopy('agents'),
     group: 'solutions',
     namespaces: ['agents', 'demos'],
     path: '/agents',
   },
   {
     Component: ProjectManagementPage,
-    copy: englishCopy('projectManagement'),
+    copy: pageMetaCopy('projectManagement'),
     group: 'solutions',
     namespaces: ['projectManagement'],
     path: '/project-management',
   },
   {
     Component: SharedDocumentsPage,
-    copy: englishCopy('sharedDocuments'),
+    copy: pageMetaCopy('sharedDocuments'),
     group: 'solutions',
     namespaces: ['sharedDocuments'],
     path: '/shared-documents',
   },
   {
     Component: DevelopmentPage,
-    copy: englishCopy('development'),
+    copy: pageMetaCopy('development'),
     group: 'solutions',
     namespaces: ['development'],
     path: '/development',
   },
   {
     Component: LocalAiPage,
-    copy: englishCopy('localAi'),
+    copy: pageMetaCopy('localAi'),
     group: 'solutions',
     namespaces: ['localAi'],
     path: '/local-ai',
@@ -218,14 +204,14 @@ export const pages: Page[] = [
   {
     // Where the documentation starts; docs.nessie.works redirects here.
     Component: DocsHomePage,
-    copy: englishCopy('docs'),
+    copy: pageMetaCopy('docs'),
     group: 'resources',
     namespaces: [],
     path: '/docs',
   },
   {
     Component: AgentsGuidePage,
-    copy: englishCopy('agentsGuide'),
+    copy: pageMetaCopy('agentsGuide'),
     docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentsGuide'],
@@ -233,7 +219,7 @@ export const pages: Page[] = [
   },
   {
     Component: AgentConversationsPage,
-    copy: englishCopy('agentConversations'),
+    copy: pageMetaCopy('agentConversations'),
     docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentConversations'],
@@ -241,7 +227,7 @@ export const pages: Page[] = [
   },
   {
     Component: AgentAutomationsPage,
-    copy: englishCopy('agentAutomations'),
+    copy: pageMetaCopy('agentAutomations'),
     docsCategory: 'agents',
     group: 'resources',
     namespaces: ['agentAutomations'],
@@ -249,7 +235,7 @@ export const pages: Page[] = [
   },
   {
     Component: ProjectsGuidePage,
-    copy: englishCopy('projectsGuide'),
+    copy: pageMetaCopy('projectsGuide'),
     docsCategory: 'projects',
     group: 'resources',
     namespaces: ['projectsGuide'],
@@ -257,7 +243,7 @@ export const pages: Page[] = [
   },
   {
     Component: BoardsGuidePage,
-    copy: englishCopy('boardsGuide'),
+    copy: pageMetaCopy('boardsGuide'),
     docsCategory: 'projects',
     group: 'resources',
     namespaces: ['boardsGuide'],
@@ -265,7 +251,7 @@ export const pages: Page[] = [
   },
   {
     Component: BoardSourcesGuidePage,
-    copy: englishCopy('boardSourcesGuide'),
+    copy: pageMetaCopy('boardSourcesGuide'),
     docsCategory: 'projects',
     docsParent: '/docs/boards',
     group: 'resources',
@@ -274,7 +260,7 @@ export const pages: Page[] = [
   },
   {
     Component: DashboardsGuidePage,
-    copy: englishCopy('dashboardsGuide'),
+    copy: pageMetaCopy('dashboardsGuide'),
     docsCategory: 'projects',
     group: 'resources',
     namespaces: ['dashboardsGuide'],
@@ -282,7 +268,7 @@ export const pages: Page[] = [
   },
   {
     Component: DocumentsPage,
-    copy: englishCopy('documents'),
+    copy: pageMetaCopy('documents'),
     docsCategory: 'documents',
     group: 'resources',
     namespaces: ['documents'],
@@ -290,7 +276,7 @@ export const pages: Page[] = [
   },
   {
     Component: SpreadsheetsPage,
-    copy: englishCopy('spreadsheets'),
+    copy: pageMetaCopy('spreadsheets'),
     docsCategory: 'documents',
     group: 'resources',
     namespaces: ['spreadsheets'],
@@ -298,7 +284,7 @@ export const pages: Page[] = [
   },
   {
     Component: FolderSyncPage,
-    copy: englishCopy('folderSync'),
+    copy: pageMetaCopy('folderSync'),
     docsCategory: 'documents',
     docsParent: '/docs/documents',
     group: 'resources',
@@ -307,7 +293,7 @@ export const pages: Page[] = [
   },
   {
     Component: ClientsGuidePage,
-    copy: englishCopy('docsClients'),
+    copy: pageMetaCopy('docsClients'),
     docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsClients'],
@@ -315,7 +301,7 @@ export const pages: Page[] = [
   },
   {
     Component: CrmGuidePage,
-    copy: englishCopy('docsCrm'),
+    copy: pageMetaCopy('docsCrm'),
     docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsCrm'],
@@ -323,7 +309,7 @@ export const pages: Page[] = [
   },
   {
     Component: ChannelsGuidePage,
-    copy: englishCopy('docsChannels'),
+    copy: pageMetaCopy('docsChannels'),
     docsCategory: 'clients',
     docsParent: '/docs/clients',
     group: 'resources',
@@ -332,7 +318,7 @@ export const pages: Page[] = [
   },
   {
     Component: NewslettersGuidePage,
-    copy: englishCopy('docsNewsletters'),
+    copy: pageMetaCopy('docsNewsletters'),
     docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsNewsletters'],
@@ -340,7 +326,7 @@ export const pages: Page[] = [
   },
   {
     Component: OutreachGuidePage,
-    copy: englishCopy('docsOutreach'),
+    copy: pageMetaCopy('docsOutreach'),
     docsCategory: 'clients',
     group: 'resources',
     namespaces: ['docsOutreach'],
@@ -348,7 +334,7 @@ export const pages: Page[] = [
   },
   {
     Component: SalesAgentGuidePage,
-    copy: englishCopy('salesAgentGuide'),
+    copy: pageMetaCopy('salesAgentGuide'),
     docsCategory: 'clients',
     group: 'resources',
     namespaces: ['salesAgentGuide'],
@@ -356,7 +342,7 @@ export const pages: Page[] = [
   },
   {
     Component: BrowsersGuidePage,
-    copy: englishCopy('browsersGuide'),
+    copy: pageMetaCopy('browsersGuide'),
     docsCategory: 'agents',
     group: 'resources',
     namespaces: ['browsersGuide'],
@@ -364,7 +350,7 @@ export const pages: Page[] = [
   },
   {
     Component: DevelopmentGuidePage,
-    copy: englishCopy('developmentGuide'),
+    copy: pageMetaCopy('developmentGuide'),
     docsCategory: 'projects',
     group: 'resources',
     namespaces: ['developmentGuide'],
@@ -372,7 +358,7 @@ export const pages: Page[] = [
   },
   {
     Component: InstallationPage,
-    copy: englishCopy('installation'),
+    copy: pageMetaCopy('installation'),
     docsCategory: 'connect',
     group: 'resources',
     namespaces: ['installation'],
@@ -380,7 +366,7 @@ export const pages: Page[] = [
   },
   {
     Component: ApiPage,
-    copy: englishCopy('api'),
+    copy: pageMetaCopy('api'),
     docsCategory: 'connect',
     group: 'resources',
     namespaces: ['api'],
@@ -388,7 +374,7 @@ export const pages: Page[] = [
   },
   {
     Component: ConnectPage,
-    copy: englishCopy('connect'),
+    copy: pageMetaCopy('connect'),
     docsCategory: 'connect',
     group: 'resources',
     namespaces: ['connect'],
@@ -396,7 +382,7 @@ export const pages: Page[] = [
   },
   {
     Component: McpPage,
-    copy: englishCopy('mcp'),
+    copy: pageMetaCopy('mcp'),
     docsCategory: 'connect',
     group: 'resources',
     namespaces: ['mcp'],
@@ -404,7 +390,7 @@ export const pages: Page[] = [
   },
   {
     Component: ExecutorsPage,
-    copy: englishCopy('executors'),
+    copy: pageMetaCopy('executors'),
     docsCategory: 'computers',
     group: 'resources',
     namespaces: ['executors'],
@@ -412,7 +398,7 @@ export const pages: Page[] = [
   },
   {
     Component: ExecutorSetupPage,
-    copy: englishCopy('executorSetup'),
+    copy: pageMetaCopy('executorSetup'),
     docsCategory: 'computers',
     docsParent: '/docs/executors',
     group: 'resources',
@@ -421,7 +407,7 @@ export const pages: Page[] = [
   },
   {
     Component: LocalModelsGuidePage,
-    copy: englishCopy('localModelsGuide'),
+    copy: pageMetaCopy('localModelsGuide'),
     docsCategory: 'computers',
     docsParent: '/docs/executors',
     group: 'resources',
@@ -459,14 +445,6 @@ export const pages: Page[] = [
     path: '/privacy',
   },
 ]
-
-/**
- * The docs and the Solutions articles are written in English only. In every
- * other language they keep that language's header, footer and address, and
- * read their own words from British English (`i18n/english-only.json`).
- */
-export const isEnglishOnlyPage = (page: Page): boolean =>
-  page.group === 'solutions' || page.path === '/docs' || page.path.startsWith('/docs/')
 
 /** What docs search indexes: every docs page and every Solutions article. */
 export type SearchablePage = { kind: 'docs' | 'article'; path: string }

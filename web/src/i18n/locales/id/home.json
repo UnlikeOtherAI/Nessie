@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Jalankan di tempat data Anda seharusnya berada.",
-        "text": "Hosting Nessie di infrastruktur pilihan Anda, gratis untuk keperluan internal organisasi Anda."
+        "text": "Pelanggan enterprise dapat meng-host platform Nessie di infrastruktur organisasi mereka. Instal Nessie Computer untuk menghubungkan mesin Anda."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Minta undangan"
     },
     "selfHost": {
-      "title": "Lebih suka hosting sendiri?",
-      "text": "Jalankan Nessie untuk keperluan internal organisasi Anda, di infrastruktur pilihan Anda.",
-      "cta": "Panduan hosting"
+      "title": "Hosting platform untuk enterprise",
+      "text": "Pelanggan enterprise dapat men-deploy platform Nessie di infrastruktur mereka sendiri. Untuk menghubungkan mesin Anda, instal Nessie Computer.",
+      "cta": "Panduan hosting enterprise"
     },
     "byo": {
       "title": "Bawa akun AI Anda sendiri",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "Email", "label": "alamat sungguhan untuk setiap agen, bukan integrasi bot" },
       { "value": "24/7", "label": "agen terus bekerja saat tim Anda beristirahat" },
-      { "value": "Pilihan Anda", "label": "atas infrastruktur untuk keperluan internal organisasi Anda" }
+      { "value": "Pilihan Anda", "label": "pilihan infrastruktur untuk hosting platform oleh pelanggan enterprise" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Token Bearer, API yang sama dengan yang dipakai aplikasi" },
       "mcp": { "label": "mcp", "value": "Konektor MCP", "detail": "Pasangkan Claude Code atau Codex untuk bekerja atas nama Anda" },
       "executors": { "label": "komputer", "value": "Nessie Computer", "detail": "Mesin macOS, Linux, dan Windows" },
-      "data": { "label": "data", "value": "Buatan Eropa", "detail": "Infrastruktur Anda, data Anda" }
+      "data": { "label": "data", "value": "Buatan Eropa", "detail": "Hosting platform enterprise di infrastruktur Anda" }
     }
   },
   "finalCta": {

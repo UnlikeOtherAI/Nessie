@@ -1,0 +1,46 @@
+{
+  "intro": "Programinės įrangos komandos praranda visas dienas tarpe tarp plano ir veikiančio kodo: plano pavertimas užduotimis, kiekvienos užduoties nustatymas ir laukimas kodavimo asistento, kuris prieš dvi valandas sustojo uždavęs vieną klausimą, kurio niekas nepamatė. „Nessie“ agentas, kurį vadinate CTO, rašo užduotis, dirba su jomis jūsų pačių kompiuteriuose su Claude Code ar Codex, ir kiekvienas jo klausimas pasiekia jus, kur bebūtumėte.",
+  "plan": {
+    "title": "CTO paverčia planą užduotimis",
+    "text": "Pasakykite CTO, ką norite sukurti, jo pokalbyje ar projekto kanale. Jis klausia, ko jam reikia žinoti, tada rašo užduotis jūsų projekto lentoje — aprašymus, kontrolinius sąrašus, žymas ir tinkamą stulpelį —, kad perskaitytumėte prieš pradedant bet ką. Suteikus projekto operatoriaus leidimą, jis kartu su jumis nustato naujas lentas, stulpelius ir užduočių darbo eigas, turėdamas būtent jūsų teises ir nė vienos daugiau."
+  },
+  "machines": {
+    "title": "Užduotys keliauja į jūsų kompiuterius",
+    "text": "Darbas prasideda, kai pasakote. Priskirkite užduotį CTO arba perkelkite ją į stulpelį, iš kurio jo darbo eiga ją paima, ir jis atveria Claude Code, Codex ar kitą įdiegtą įrankį viename iš kompiuterių, kuriuos gali naudoti: biuro kūrimo Mac, Linux mašinoje, jūsų pačių nešiojamame kompiuteryje. Jis dirba jūsų saugykloje su to kompiuterio įrankiais ir prisijungimais, laikosi darbo eigos, kurią su jumis parašė Projektų vadovas, ir perkelia užduotį toliau, kai baigia.",
+    "steps": [
+      "<strong>Planas.</strong> Jūs aprašote darbą; CTO parašo užduotis.",
+      "<strong>Priskirti.</strong> Priskiriate užduotį arba ją nutempiate į paėmimo stulpelį.",
+      "<strong>Kurti.</strong> CTO atidaro kodavimo sesiją kompiuteryje, kurį gali naudoti.",
+      "<strong>Atsakyti.</strong> Prieš vykdydamas komandą ar keisdamas failus jis klausia; patvirtinate iš Dev.",
+      "<strong>Peržiūrėti.</strong> Užduotis perkeliama į Peržiūrą, o jūs patikrinate rezultatą."
+    ]
+  },
+  "dev": {
+    "title": "Kiekviena sesija, gyvai, ir į ją atsakote jūs",
+    "text": "Dev yra langas į visa tai. Jame išvardytos visos kodavimo sesijos kompiuteriuose, kurie jums prieinami, pirmiausia rodant laukiančias jūsų. Atidarykite vieną, kad matytumėte pokalbį, komandas ir pakeitimus, kai jie vyksta. Kai Claude Code nori vykdyti komandą, keisti failus, uždavė klausimą ar reikia API rakto, kortelė čia pat: patvirtinkite ją, atmeskite, atsakykite arba įrašykite, ką jis turėtų daryti. Įklijuotas raktas keliauja tiesiai į kompiuterį ir niekada į pokalbį. Gaunate pranešimą, kai sesijai reikia jūsų, kai ji baigiasi ar nepavyksta — darbalaukyje ar telefone."
+  },
+  "computers": {
+    "title": "Nessie Computer: jūsų mašina, jūsų taisyklės",
+    "text": "Nessie Computer yra nedidelė programėlė, kuri paverčia Mac, PC ar Linux mašiną mašina, su kuria CTO gali dirbti. Ji jungiasi į Nessie, todėl niekas nepasiekia jūsų tinklo, o viską, ką ji leidžia, nusprendžia pats kompiuteris.",
+    "items": [
+      "<strong>Jūs pasirenkate, ko ji gali liesti.</strong> Aplankus, programas ir svetaines nustatote kompiuteryje. Claude Code ir Codex gali veikti iš karto; bet kuri kita programa pirmiausia klausia jūsų.",
+      "<strong>Jūs pasirenkate, kas gali ją naudoti.</strong> Laikykite sau, įvardykite žmones, bendrinkite su projektu arba leiskite naudoti visai komandai. Kiekvieną agentą įjunkite ar išjunkite.",
+      "<strong>Bet kuriuo metu galite ją sustabdyti.</strong> Pristabdykite kompiuteryje arba išjunkite Nessie, ir agentai ten nieko nepradeda.",
+      "<strong>Sesijos, kurias pradėjote patys, taip pat rodomos.</strong> Claude Code ir Codex pokalbiai, jau atidaryti kompiuteryje, pasirodo Dev, o agentai, jei leidžiate, gali juos skaityti ir jiems rašyti."
+    ]
+  },
+  "today": {
+    "title": "Kas veikia šiandien, ir kas ateina",
+    "now": "<strong>Šiandien:</strong> CTO rašo ir dirba su užduotimis, užduočių darbo eigos nustatomos su Projektų vadovu, kodavimo sesijos veikia Mac, Windows ir Linux kompiuteriuose, atsakoma į patvirtinimus, klausimus ir paslaptis, kompiuteriai bendrinami ir pristabdomi. Kiekvieną sesiją galima stebėti ir į ją atsakyti iš kompiuterio puslapio Administravimas › Kompiuteriai.",
+    "coming": "<strong>Netrukus:</strong> Dev kaip atskira skiltis šoniniame meniu pasiekia komandas etapais ir dar nėra visų paskyrose. Kol ji pasieks jūsų, tą patį sesijos puslapį galima atverti iš Administravimas › Kompiuteriai. CTO yra agentas, kurį sukuriate ir aprašote patys; kol kas paruošto nėra."
+  },
+  "start": {
+    "title": "Pradėkite",
+    "text": "Įdiekite Nessie Computer mašinoje, kurioje darbas turi vykti, sukurkite savo CTO ir nustatykite savo lentos darbo eigą. <guide>Programinės įrangos kūrimo vadovas</guide> nuosekliai aprašo kiekvieną žingsnį, o <setup>Nustatyti Nessie Computer</setup> aprašo įdiegimą.",
+    "cta": "Prašyti kvietimo"
+  },
+  "figure": {
+    "alt": "Kodavimo sesija Nessie skiltyje Dev: Claude Code Mac kūrimo kompiuteryje prašo paleisti projekto testus, su mygtukais patvirtinti ar atmesti.",
+    "caption": "Claude Code klausia prieš vykdydamas komandą. Savininkas atsako iš Dev."
+  }
+}

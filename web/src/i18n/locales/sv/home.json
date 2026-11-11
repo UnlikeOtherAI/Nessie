@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Kör det där din data ska finnas.",
-        "text": "Drifta Nessie på infrastruktur du väljer själv – gratis för din organisations interna bruk."
+        "text": "Företagskunder kan drifta Nessie-plattformen på sin organisations infrastruktur. Installera Nessie Computer för att ansluta din egen dator."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Begär en inbjudan"
     },
     "selfHost": {
-      "title": "Vill du hellre drifta det själv?",
-      "text": "Kör Nessie för din organisations interna bruk, på infrastruktur du väljer.",
-      "cta": "Guide för egen drift"
+      "title": "Drift av plattformen för företagskunder",
+      "text": "Företagskunder kan driftsätta Nessie-plattformen på sin egen infrastruktur. Installera Nessie Computer för att ansluta din egen dator.",
+      "cta": "Guide för drift av plattformen för företag"
     },
     "byo": {
       "title": "Ta med dina egna AI-konton",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-post", "label": "en riktig adress åt varje agent, inte en botintegration" },
       { "value": "24/7", "label": "agenterna jobbar vidare medan dina medarbetare vilar" },
-      { "value": "Ditt val", "label": "av infrastruktur för din organisations interna bruk" }
+      { "value": "Ditt val", "label": "av infrastrukturen för företagskunders plattformsdrift" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-token, samma API som apparna använder" },
       "mcp": { "label": "mcp", "value": "MCP-anslutningar", "detail": "Parkoppla Claude Code eller Codex så de jobbar som du" },
       "executors": { "label": "datorer", "value": "Nessie Computer", "detail": "Datorer med macOS, Linux och Windows" },
-      "data": { "label": "data", "value": "Byggt i EU", "detail": "Din infrastruktur, din data" }
+      "data": { "label": "data", "value": "Byggt i EU", "detail": "Företagskunder driver plattformen på sin infrastruktur" }
     }
   },
   "finalCta": {

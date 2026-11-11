@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adresa",
+    "intro": "Svaka AI aplikacija povezuje se s Nessiejem na jednoj adresi:",
+    "summary": "Više od toga nijednoj ne treba. Prijava, registracija aplikacije i izbor šta sme raditi odvijaju se u Nessieju, na ekranu koji imenuje aplikaciju i kaže gdje će vas vratiti. Nikad ne kopirate ključ ili token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> je isti server na svojoj API adresi, onoj koju Nessie prikazuje pod Postavke › Sigurnost; oba rade. Pokrećete Nessie sami? Koristite svoju API adresu s <code>/mcp</code> na kraju."
+  },
+  "chatgpt": {
+    "steps": [
+      "Otvorite <plugins>ChatGPT dodatke</plugins>, izaberite dugme plus, zatim <strong>Dodaj prilagođeni MCP server</strong>.",
+      "Nazovite ga <strong>Nessie</strong>, i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
+      "Za autentifikaciju izaberite OAuth. ChatGPT se sam registruje kod Nessieja; nema šta drugo da se popuni.",
+      "Potvrdite upozorenje o prilagođenim serverima, zatim <strong>Kreiraj kao dodatak</strong>.",
+      "ChatGPT otvara Nessie. Prijavite se ako to traži, izaberite šta sme raditi i pritisnite <strong>Dozvoli</strong>."
+    ],
+    "plans": "Da li možete dodati prilagođeni server zavisi od vašeg ChatGPT plana i, u radnom prostoru kompanije, od toga šta njeni administratori dozvoljavaju. OpenAI povremeno mijenja ove kontrole; ako vaše izgledaju drugačije, slijedite <openai>OpenAI-jeve trenutne korake</openai> s adresom iznad."
+  },
+  "claude": {
+    "intro": "U claude.ai, aplikaciji za desktop ili mobilnoj aplikaciji:",
+    "steps": [
+      "Idite na <strong>Prilagodi › Konektori</strong> i izaberite <strong>Dodaj prilagođeni konektor</strong>.",
+      "Unesite <code>{{endpoint}}</code> kao URL servera. Ostavite ID i tajnu OAuth klijenta praznim.",
+      "Ako Claude pita kako da se predstavi, izaberite <strong>Registruj automatski</strong>.",
+      "Izaberite <strong>Poveži</strong>. Claude otvara Nessie, gdje birate šta sme raditi i pritiskate <strong>Dozvoli</strong>."
+    ],
+    "teamPlans": "Na planu Team ili Enterprise vlasnik dodaje konektor jednom, pod <strong>Postavke organizacije › Konektori</strong>, a svaka osoba se zatim povezuje sa svojim Nessie nalogom. Anthropicov vodič: <anthropic>Dodajte konektor koji nije u katalogu</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Zatim pokrenite <code>/mcp</code> u sesiji i izaberite autentifikaciju; Claude Code otvara vaš pregledač. Sami ne dodajte zaglavlje <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Bilo koji drugi MCP klijent",
+    "body": "Nessie govori streamable HTTP i MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta, tokene za obnavljanje i indikatore resursa. Klijent koji podržava udaljene servere s OAuthom treba samo adresu. Agent komandne linije koji ne može otvoriti pregledač umjesto toga se uparuje kratkim kodom; pogledajte <mcp>MCP i povezani alati</mcp>."
+  },
+  "decide": {
+    "heading": "Šta odlučujete kad se povezujete",
+    "intro": "Aplikacija radi u Nessieju kao vi, i dopire samo do onoga do čega vi možete doći. Na ekranu za odobrenje birate:",
+    "items": [
+      "<strong>Šta sme raditi.</strong> Čitati i mijenjati table, čitati dokumente i pisati ih kao nacrte, čitati Klijente, raditi u Klijentima, slati poruke kupcima i upravljati web stranicom vašeg tima. Slanje poruka kupcima i upravljanje web stranicom isključeni su dok ih ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo tražiti, a vi odobravate svaki.",
+      "<strong>Koji timovi.</strong> Tim u kojem ste i bilo koji drugi tim vaše organizacije koji označite. Aplikacija radi u jednom timu u isto vrijeme i nikad ništa ne premješta između njih."
+    ],
+    "lifetime": "Veza traje 90 dana. Nakon toga ponovo povežite aplikaciju."
+  },
+  "can": {
+    "heading": "Šta može raditi",
+    "items": [
+      "<strong>Tiketi:</strong> pronaći projekte i table, kreirati, uređivati i pomjerati tikete, komentarisati, prilagati datoteke i upravljati oznakama, tipovima tiketa i spiskovima zadataka.",
+      "<strong>Dokumenti:</strong> čitati vaše prostore znanja, pisati i uređivati dokumente i tabele, i tražiti od vas da objavite jedan.",
+      "<strong>Klijenti:</strong> čitati i raditi s ulaznom poštom kupaca preko e-pošte, SMS-a, Facebooka, Instagrama i chata na web stranici; čuvati kontakte i spiskove kontakata; pripremati kampanje newslettera, koje uvijek šalje osoba; i čitati podneske iz kontakt formulara."
+    ],
+    "start": "Započnite razgovor nečim poput „spisak mojih Nessie projekata“."
+  },
+  "manage": {
+    "heading": "Pregled i prekidanje onoga što ste povezali",
+    "body": "Svaka povezana aplikacija navedena je u Nessieju pod <strong>Postavke › Sigurnost › Programi prijavljeni kao vi</strong>, s onim što sme raditi, kojim timovima pristupa i kada je posljednji put korišćena. Opozovite je i prekinut će odmah. Vlasnik organizacije vidi svaku vezu u organizaciji i može potpuno isključiti povezivanje, pod <strong>Admin › Sigurnost › Programi prijavljeni kao osobe</strong>."
+  },
+  "trouble": {
+    "heading": "Ako nešto pođe po zlu",
+    "items": [
+      "<strong>„Ponovo povežite Nessie.“</strong> Prošlo je 90 dana, veza je opozvana, ili ste se odjavili svuda. Uklonite Nessie iz aplikacije i dodajte ga ponovo.",
+      "<strong>„Ovaj zahtjev za povezivanje je istekao ili je već odgovoreno na njega.“</strong> Ekran za odobrenje čeka deset minuta. Počnite povezivanje ponovo iz aplikacije.",
+      "<strong>Alat kaže da nedostaje dozvola.</strong> Niste je označili kad ste dozvolili aplikaciju. Opozovite vezu i ponovo se povežite, označivši je.",
+      "<strong>„Ova veza više ne može doći do tima…“</strong> Napustili ste taj tim. Ostali timovi veze i dalje rade; povežite se ponovo da ga vratite."
+    ]
+  },
+  "discover": {
+    "heading": "Za agente i alate koji otkrivaju servere",
+    "intro": "Nessie objavljuje standardne dokumente koje agent traži:",
+    "catalogs": "<code>{{catalog}}</code> i <code>{{apiCatalog}}</code> — AI katalog, koji imenuje Server Card na <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> i <code>{{authorizationServer}}</code> — kako se prijaviti (RFC 9728 i RFC 8414). Neautentifikovani poziv MCP endpointa upućuje na prvi.",
+    "registry": "<code>{{registryName}}</code> u zvaničnom MCP registru.",
+    "llms": "<code>{{llms}}</code> — ova stranica i ostatak dokumentacije, da je jezički model pročita."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "intro": "Clienții vă scriu peste tot: chatul de pe site, Facebook, Instagram, căsuța comună de intrare, un SMS. Cineva trebuie să citească tot, să răspundă la întrebările simple, să urmărească pe cele grele și să țină minte cine a spus ce. În Nessie, aceasta este o singură căsuță de intrare, comună echipei dvs. și agenților, cu o singură fișă pentru fiecare client în spatele ei.",
+  "video": {
+    "label": "Cutia de ieșire-ul Clienți: o persoană deschide un mesaj pregătit de un agent, citește de ce agentul a ales acea berărie, îl trimite, iar pe următorul îl trimite înapoi agentului, cu o notă.",
+    "caption": "Un agent a pregătit o prezentare pentru fiecare berărie din apropiere. Fiecare așteaptă în Cutia de ieșire, cu motivele sale, până când o persoană o trimite, o programează sau o trimite înapoi."
+  },
+  "people": {
+    "title": "Oameni și agenți în aceeași căsuță de intrare",
+    "text": "Fiecare conversație ajunge în <strong>Clienți</strong>, indiferent de canalul pe care a sosit. Dumneavoastră decideți ce poate face agentul de pe fiecare canal: ajută când i se cere, pregătește fiecare răspuns pentru ca o persoană să-l aprobe sau răspunde singur. Oricine poate apăsa <strong>Preia</strong> pe o conversație, poate răspunde chiar el și o poate preda înapoi. Când agentul nu este sigur, cere ajutor în conversație, în loc să ghicească.",
+    "figure": {
+      "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
+      "caption": "După Preia răspundeți singur; Reia răspunsurile automate predă conversația înapoi agentului."
+    },
+    "guide": "Cum răspundeți, atribuiți și predați: <guide>ghidul căsuței Clienți</guide>."
+  },
+  "crm": {
+    "title": "O singură fișă pentru fiecare client",
+    "text": "Persoane și firme, cu câmpurile lor, adresele de e-mail și numerele de telefon, etapa din ciclul de viață și fiecare conversație de pe fișă. Oricine vă scrie devine singur un contact; adăugați restul manual, dintr-o foaie de calcul sau din conexiunile dvs. de pe LinkedIn. Agenții citesc și actualizează aceleași fișe ca persoana pentru care lucrează, astfel încât un potențial client găsit prin cercetare și o întrebare primită pe site ajung pe aceeași fișă.",
+    "guide": "Cum importați, țineți liste și curățați duplicatele: <guide>Contacte și CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat pe site, Facebook, Instagram și SMS",
+    "text": "Puneți un balon de chat pe site în câteva minute: alegeți culoarea și mesajul de bun venit, selectați dosarele din care poate răspunde agentul și lipiți o linie de cod. Conectați pagina dvs. de Facebook și contul de Instagram, iar mesajele lor private ajung în aceeași căsuță de intrare. Un număr de mobil propriu aduce și mesajele SMS. WhatsApp este în pregătire.",
+    "figure": {
+      "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",
+      "caption": "Proiectați chatul de pe site și vedeți-l așa cum îl vor vedea vizitatorii, apoi copiați o linie de cod."
+    },
+    "guide": "Pas cu pas pentru fiecare canal: <guide>Conectați canalele cu clienții</guide>."
+  },
+  "mailboxes": {
+    "title": "Cutii poștale comune",
+    "text": "Conectați adresele pe care le are deja afacerea dvs. — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — iar toată echipa le răspunde din Clienți. La e-mail, agentul pregătește răspunsul, iar o persoană apasă Trimite, astfel încât nimic nu pleacă de la adresa companiei fără ca cineva să-l fi citit."
+  },
+  "support": {
+    "title": "Asistența clienților din propriile documente",
+    "text": "Puneți ce știți în Documente: programul, politica de retur, prețurile, răspunsurile la cele douăzeci de întrebări pe care le primiți în fiecare zi. Agentul de chat de pe site răspunde din dosarele pe care le alegeți și doar din acelea. Orice nu poate răspunde ajunge la echipa dvs."
+  },
+  "translation": {
+    "title": "Orice limbă",
+    "text": "Un client scrie în japoneză; dumneavoastră citiți în engleză cu o singură apăsare pe <strong>Traduceți mesajul</strong>, iar răspunsul dvs. se întoarce în limba clientului. Un mesaj de outreach este tradus pentru fiecare persoană în limba pe care fișa de contact o indică, iar vedeți fiecare traducere înainte să plece. Ce limbi vorbește fiecare coleg este o setare, nu o presupunere."
+  },
+  "newsletter": {
+    "title": "Buletine informative, outreach și Cutia de ieșire",
+    "text": "Construiți un buletin informativ din blocuri, testați-l în propria căsuță de e-mail și trimiteți-l unei liste de contacte din propria cutie poștală, apoi vedeți cine l-a deschis, a dat clic sau a plecat. Pentru un mesaj scurt către mulți oameni — magazinul e închis luni —, un lot de outreach pleacă prin SMS sau e-mail și aduce fiecare răspuns în căsuța de intrare. Și când îi cereți unui agent să scrie fiecărei cafenele pe care a găsit-o, fiecare mesaj așteaptă în Cutia de ieșire, cu motivele agentului, până apăsați Trimite.",
+    "figure": {
+      "alt": "Dialogul Revizuiți și trimiteți pentru un lot de outreach, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",
+      "caption": "Înainte ca un lot de outreach să plece, vedeți ce spune fiecare limbă și cine este exclus."
+    },
+    "guide": "Citiți <newsletters>Buletine informative și formulare</newsletters> și <outreach>Outreach și Cutia de ieșire</outreach>."
+  },
+  "social": {
+    "title": "Rețele sociale, printr-un browser",
+    "text": "Agenții au <browsers>browsere</browsers> — în cloud sau pe un computer al dvs. Autentificați o dată contul de Facebook, Instagram sau TikTok al companiei în browserul echipei, dați agentului de marketing acces la browser, iar el lucrează acolo ca dumneavoastră: publică postările pe care le-ați aprobat, răspunde la comentarii pe vocea dvs. și vă raportează."
+  },
+  "start": {
+    "title": "Începeți într-o după-amiază",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> și apăsați <strong>Încercați Clienți gratuit o lună</strong>.",
+      "Sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Canale</strong>, adăugați un <channels>chat pe site sau pagina dvs. de Facebook</channels>.",
+      "Puneți un agent pe canal și alegeți <strong>Ciorne pentru aprobare</strong>, ca să vedeți fiecare răspuns înainte să plece.",
+      "<crm>Importați-vă contactele</crm> dintr-o foaie de calcul și puneți clienții obișnuiți pe o listă.",
+      "Trimiteți acelei liste primul <outreach>mesaj de outreach</outreach> sau primul <newsletters>buletin informativ</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Vedeți cum se desfășoară acest lucru pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom> ori citiți cum lucrează <sales>departamentul de vânzări</sales> pe aceleași canale.",
+    "cta": "Solicitați o invitație"
+  }
+}

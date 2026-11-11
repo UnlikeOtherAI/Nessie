@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。Node.jsやソースコードのチェックアウトは必要ありません。",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLIは、Apple Silicon搭載のmacOS 15以降が必要です。",
+    "apps": "Nessieのデスクトップアプリ全体、またはNessie Computer単体の場合：",
+    "choose": "使用したいインターフェースを選びます。Nessie Computerでは、<strong>設定 → サインイン時にNessie Computerを開く</strong>で、自動起動を設定します。"
+  },
+  "debian": {
+    "heading": "DebianとUbuntu",
+    "intro": "x86_64のDebian 12以降、またはUbuntu 22.04以降では、署名付きのAPTリポジトリを使用してください。"
+  },
+  "fedora": {
+    "heading": "Fedora、Rocky Linux、AlmaLinux",
+    "intro": "x86_64のFedora、またはRocky Linux / AlmaLinux 9以降では、署名付きのRPMリポジトリを使用してください。",
+    "services": "Linuxのバックグラウンドサービスには、systemdが必要です。パッケージにはランタイムが含まれます。APTまたはDNFは、依存関係としてGitとtmuxもインストールします。"
+  },
+  "windows": {
+    "heading": "Windows向けNessie Computer",
+    "intro": "WinGetを使って、署名済みのNessie Computerをインストールします。",
+    "open": "スタートメニューまたは通知領域から<strong>Nessie Computer</strong>を開きます。接続したチームは、サインインしているWindowsアカウントとして動作します。対話型のターミナルプログラムは、ご自身のセッションでのみ実行されます。そのため、サインイン情報を利用できます。"
+  },
+  "pair": {
+    "heading": "チームを接続する",
+    "intro": "Nessie Computerで<strong>チームを接続</strong>を選びます。コマンドラインでは、sudoを使わず、通常のアカウントで実行してください。",
+    "ownServer": "組織専用のNessieサーバーを使う場合は、<code>nessie</code>をそのHTTPSのAPIアドレスに置き換えます。アプリでは<strong>組織独自のNessieサーバーを使用</strong>を選びます。",
+    "steps": [
+      "Nessie Computerには、すぐに8桁のペアリングコードが表示されます。",
+      "<strong>Nessieを開いて完了</strong>を押すか、Nessieで<strong>管理 › コンピューター › コンピューターを追加</strong>を開き、コードを入力します。",
+      "Nessieに、そのコンピューターの名前とシステムが表示されます。ご自身のコンピューターであれば、<strong>接続</strong>を押します。",
+      "コンピューターがオンラインであることを確認します。その後、そのページで、コンピューターを使用できるエージェントと人を選びます。"
+    ],
+    "next": "次は、作業を割り当てます。<development>開発</development>では、エージェントにそのコンピューターを使わせ、チケットを送り、コーディングセッションに回答させる方法を説明しています。Codex、Claude Code、またはそこでホストしているモデルでエージェントを動かす場合は、<localModels>ご自身のコンピューター上のAIモデル</localModels>をご覧ください。",
+    "another": "コードは10分で期限切れになり、1回だけ使えます。別のチームを接続するには、<strong>チームを接続</strong>をもう一度選ぶか、<code>login</code>を繰り返します。チームごとに、専用のマシンキー、フォルダー、プログラムのルール、起動サービスがあります。",
+    "permissions": "新しいチームでは、UnlikeOtherAI、Claude Code、Codex、T3 Codeのアプリを実行できます。ほかのプログラムは、まずコンピューター上でご自身に確認されます。そこで「今回のみ許可」（今回のみ許可）、「常に許可」（常に許可）、「許可しない」（許可しない）のいずれかで回答します。コンピューターにインストールされたローカルアプリは、オフにしない限りすべて使用できます。フォルダー、プログラム、ウェブサイト、ローカルアプリは、このコンピューター上のアクセスでのみ設定され、Nessieが変更することはできません。チーム内でどの人とエージェントが利用できるかは、Nessieが決めます。変更は、再起動しなくても直ちに反映されます。",
+    "terminal": "エージェントは、プログラムのルールで許可されている範囲で、このコンピューターの対話型ターミナルで、Codex、Claude Code、シェル、またはほかのインストール済みプログラムを起動することもできます。そうしたプログラムは、同じOSアカウントでインストールされ、サインイン済みである必要があります。macOSとLinuxではtmuxが必要です。ターミナルのプログラムは、OSアカウントのアクセス権を持ち、そのフォルダーはサンドボックスではありません。サンドボックス化された<code>command.run</code>には、別途<executors>ゲストランタイム</executors>が必要です。"
+  },
+  "startup": {
+    "heading": "起動、状態、アップデート",
+    "autostart": "チームが接続されると、対話型の<code>login</code>で自動起動が有効になります。macOSでは、ログイン時にlaunchdエージェントがそのチームを起動します。Linuxでは、systemdのユーザーサービスとlingeringにより、ログアウトや再起動の後も接続が維持されます。<strong>一時停止</strong>を押すと、再開するまでエージェントがそのコンピューターを使えなくなります。一時停止は、再起動後も維持されます。",
+    "foreground": "<code>disable</code>は、チームや権限を削除せずに、サービスを停止します。フォアグラウンドのセッションでは、先にそのサービスを無効にしてから、<daemonCommand/>を使います。明示的に<code>--state-dir</code>を指定して接続したチームは、フォアグラウンドで実行されます。",
+    "logs": "Mac CLIのログは<macLog/>にあります。Linuxのログは<linuxLog/>で確認できます。",
+    "upgrade": "パッケージマネージャーでアップグレードします。",
+    "windowsUpgrade": "Windowsでは<wingetUpgrade/>を使います。アップグレード後は、各CLIサービスを<code>disable</code>の後に<code>enable</code>を実行して再起動してください。CLIのマシンキーとローカルの権限は<stateDir/>にあります。デスクトップアプリは、状態をアカウントのアプリケーションデータディレクトリに保存します。どちらも、インストールされたパッケージの外側にあるため、アップグレードしても保持されます。",
+    "remove": "ソフトウェアを削除するには、すべてのCLIサービスを無効にするか、アプリのログイン設定をオフにして終了し、同じパッケージマネージャーでアンインストールします。アンインストールしても、接続のローカル状態は残ります。アクセスを取り消すには、Nessieでコンピューターを<strong>接続解除</strong>または<strong>削除</strong>してください。ローカルのファイルを削除するだけでは、サーバー上の記録は取り消されません。",
+    "details": "ローカルの設定の詳細は、<executors>ローカルの制御</executors>をご覧ください。"
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumenter er der teamet ditt oppbevarer det det skriver ned: planer, notater, regneark, wireframes og hver fil du laster opp. Personer og agenter jobber i de samme dokumentene, med de samme tilgangsreglene, og hver endring lagres som en versjon du kan gå tilbake til.",
+  "sections": {
+    "find": {
+      "title": "Slik finner du det",
+      "items": [
+        "<strong>Dokumenter</strong> i den venstre menyen åpner Dokumenter for teamet du er i. På en telefon er det <strong>Dokumenter</strong> i linjen nederst.",
+        "Et prosjekts dokumenter ligger også i prosjektet: åpne <strong>Prosjekter</strong>, velg prosjektet og åpne <strong>Dokumenter</strong>.",
+        "En agents egne dokumenter ligger under <strong>Agenter</strong> i Dokumenter.",
+        "En lenke noen sender deg til et dokument, åpner det direkte, hvis du har lov til å se det."
+      ]
+    },
+    "before": {
+      "title": "Før du begynner",
+      "text": [
+        "Ingenting må settes opp. Hver person har <strong>Mine dokumenter</strong> fra start, og hvert prosjekt har sin egen mappe. Du ser bare dokumentene til teamet du er i; bytt team for å se et annet teams."
+      ]
+    },
+    "browse": {
+      "title": "Bla i dokumentene dine",
+      "text": [
+        "Den venstre kolonnen lister stedene dokumenter ligger. Åpne ett, så vises mappene og dokumentene ved siden av. Velg hvordan du ser dem med <strong>Vis</strong> i verktøylinjen:"
+      ],
+      "items": [
+        "<strong>Kolonner</strong> — hver mappe åpnes i en ny kolonne til høyre, slik at du alltid ser hvor du kom fra.",
+        "<strong>Tre</strong> — hver mappe i ett tre til venstre, med det åpne dokumentet ved siden av.",
+        "<strong>Liste</strong> — én mappe om gangen, med dato for endring, størrelse og type for hvert element."
+      ],
+      "after": [
+        "<strong>Sorter</strong> ordner en mappe etter navn, dato for endring, dato for opprettelse, størrelse eller type. Linjen nederst teller hva som er i mappen, og viser hvor mye av organisasjonens lagringsplass som er brukt."
+      ]
+    },
+    "places": {
+      "title": "Sist brukt, Delt med meg, Mine dokumenter, Agenter og områder",
+      "items": [
+        "<strong>Sist brukt</strong> — det du og teamet ditt redigerte sist, nyeste først.",
+        "<strong>Delt med meg</strong> — dokumenter andre delte direkte med deg. Tallet ved siden av teller dem.",
+        "<strong>Mine dokumenter</strong> — dine egne dokumenter. Bare du ser dem, og de du deler dem med.",
+        "<strong>Prosjekter</strong> — én mappe for hvert prosjekt du er i. Alle i prosjektet ser den.",
+        "<strong>Agenter</strong> — dokumentene hver agent beholder. Personer som kan se agenten, kan lese dem.",
+        "<strong>Områder</strong> — delte mapper for en gruppe personer, for eksempel én for hele selskapet."
+      ]
+    },
+    "spaces": {
+      "title": "Opprett et område",
+      "text": [
+        "Et område er en delt mappe med egen tilgang. Bruk det for dokumenter som hører til en gruppe, ikke til ett prosjekt eller én person."
+      ],
+      "steps": [
+        "Åpne Dokumenter og velg <strong>Ny</strong> → <strong>Område…</strong>, eller trykk på <strong>+</strong> ved siden av <strong>Områder</strong> i treet.",
+        "Gi det et <strong>Navn</strong>.",
+        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong>, <strong>Team</strong> og <strong>Kanal</strong>-områder er bare åpne for personene og agentene du legger til.",
+        "Hak av for de <strong>Agentene</strong> som skal kunne lese og skrive i det.",
+        "Trykk på <strong>Opprett område</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Endre hvem som er i et område",
+      "text": [
+        "Åpne området og trykk på <strong>Deling &amp; innstillinger</strong> (glidebryterknappen i verktøylinjen), eller velg <strong>Deling &amp; innstillinger…</strong> fra menyen. Der endrer du navn, beskrivelse og synlighet, legger til eller fjerner <strong>Personer med tilgang</strong> og <strong>Agenter med tilgang</strong>, og slår på <strong>Begrens redigering</strong>, slik at bare de du lister opp, kan endre noe; alle andre kan fortsatt lese. Hver endring lagres etter hvert som du gjør den."
+      ]
+    },
+    "create": {
+      "title": "Opprett et dokument, regneark eller wireframe",
+      "steps": [
+        "Åpne mappen den skal inn i.",
+        "Trykk på <strong>Ny</strong> og velg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Regneark</strong>, <strong>Wireframe</strong> eller <strong>Last opp…</strong>.",
+        "Skriv en tittel. Et nytt dokument åpnes i redigeringsverktøyet; et regneark eller wireframe åpnes klart til bruk."
+      ],
+      "after": [
+        "Høyreklikk på en tom del av en mappe for de samme valgene. En tom mappe viser også knapper for hvert av dem."
+      ]
+    },
+    "write": {
+      "title": "Skriv og publiser et dokument",
+      "steps": [
+        "Åpne dokumentet og trykk på <strong>Rediger</strong>.",
+        "Skriv. Overskrifter, lister, tabeller, lenker og bilder fungerer alle, og endringene dine lagres mens du skriver.",
+        "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere."
+      ],
+      "items": [
+        "<strong>Utkast.</strong> Et dokument merket <strong>Utkast</strong> er ikke publisert ennå. Søk finner det først når det er publisert.",
+        "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellomrom gjør hver til en merkelapp du kan finne dokumenter etter.",
+        "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>.",
+        "<strong>Vedlegg.</strong> <strong>Legg til vedlegg</strong> nederst i et dokument legger til en fil i det, uten å legge den i mappen.",
+        "<strong>Assistent.</strong> Knappen <strong>Assistent</strong> øverst til høyre åpner en agent ved siden av dokumentet. Den leser dokumentet du er på, og kan redigere det for deg, gjennom den samme redigeringen og lagringen du bruker."
+      ]
+    },
+    "files": {
+      "title": "Last opp filer og åpne dem",
+      "steps": [
+        "Åpne en mappe og velg <strong>Ny</strong> → <strong>Last opp…</strong>, eller dra filer fra datamaskinen din over på mappen.",
+        "Følg opplastingsfremdriften nederst i mappen. Du kan laste opp inntil 500 filer, og 5 GB, om gangen."
+      ],
+      "items": [
+        "<strong>Forhåndsvisninger.</strong> PDF-er, bilder, video, lyd og tekstfiler åpnes i Dokumenter. Kontorfiler, bøker og andre lange filer åpnes som en lesbar tekstforhåndsvisning du kan søke i; last ned filen for det originale oppsettet.",
+        "<strong>Regnearkfiler.</strong> En opplastet .xlsx-, .csv- eller .tsv-fil blir et regneark du kan redigere her. Se <spreadsheets>Regneark</spreadsheets>.",
+        "<strong>Tekstfiler.</strong> Markdown-, HTML- og rene tekstfiler kan redigeres på stedet med <strong>Rediger Markdown</strong>, <strong>Rediger HTML</strong> eller <strong>Rediger tekstfil</strong>.",
+        "<strong>En ny versjon av en fil.</strong> Velg <strong>Last opp ny versjon…</strong> fra filens meny. De eldre versjonene blir i historikken.",
+        "<strong>Arkiver.</strong> En .zip- eller annen arkivfil viser innholdet med <strong>Vis arkivets innhold</strong>. <strong>Pakk ut</strong> legger innholdet i en ny mappe ved siden av."
+      ],
+      "after": [
+        "Søk leser teksten i det du laster opp. En fils <strong>Egenskaper</strong> sier om den er <strong>Søkbar</strong> ennå, og hvorfor ikke når den ikke er det – for eksempel et utkast, et bilde uten tekst, eller en fil som er for stor til å leses."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "En wireframe er en klikkbar skisse av et nettsted eller en app: sider du kan klikke mellom, tegnet som <strong>Kort</strong> eller <strong>Linjer</strong>. Velg <strong>Ny</strong> → <strong>Wireframe</strong>, trykk deretter på <strong>Rediger med agent</strong> og si hva som skal endres; en agent redigerer den i en samtale som bare du ser, og alle som åpner wireframen, ser det lagrede resultatet. <strong>Last ned .wf.zip</strong> eksporterer den, og opplasting av den filen henter den tilbake som en redigerbar wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Gå tilbake til en tidligere versjon",
+      "steps": [
+        "Åpne dokumentets meny og velg <strong>Versjonshistorikk</strong>, eller trykk på klokkeknappen nederst i et åpent dokument.",
+        "Velg en versjon. De to kolonnene viser hva den sa og hva dokumentet sier nå, med forskjellene merket.",
+        "Trykk på <strong>Gjenopprett som ny versjon</strong> for å hente den tilbake. Den nåværende teksten blir også i historikken, så ingenting går tapt."
+      ],
+      "after": [
+        "<strong>Gi denne versjonen et navn…</strong> i et dokuments redigeringsmeny gir den nåværende versjonen et navn, slik at listen fortsatt gir mening en måned senere. En fils historikk lar deg laste ned enhver tidligere versjon."
+      ]
+    },
+    "comments": {
+      "title": "Kommentarer og notater",
+      "items": [
+        "<strong>Kommentarer</strong> ligger under dokumentet. Skriv i <strong>Skriv en kommentar…</strong>, svar, reager, og <strong>Løs</strong> en tråd når den er ferdig; <strong>Åpne igjen</strong> henter den tilbake.",
+        "<strong>Notater</strong> hører til et avsnitt. Merk litt tekst og trykk på <strong>Legg til notat</strong>; avsnittet forblir uthevet. Hvis noen senere sletter den teksten, blir notatet liggende i listen, merket som foreldreløst."
+      ],
+      "after": [
+        "Agenter leser kommentarer og notater, og kan skrive dem, så du kan legge igjen et notat til en agent på den nøyaktige setningen du mener."
+      ]
+    },
+    "sharing": {
+      "title": "Hvem som kan se hva",
+      "text": [
+        "Hvor et dokument ligger, avgjør hvem som kan se det. Åpne <strong>Egenskaper</strong>, eller <strong>Deling…</strong> i menyen, for å se svaret for ethvert dokument med enkle ord."
+      ],
+      "items": [
+        "<strong>Mine dokumenter</strong> — bare du, og alle du deler et dokument med.",
+        "<strong>Et prosjekts Dokumenter</strong> — alle i prosjektet. For å endre hvem som ser dem, endrer du prosjektets medlemmer; det finnes ingen egen deling.",
+        "<strong>Et område</strong> — de personene området sin synlighet og innstillinger tillater.",
+        "<strong>En agents dokumenter</strong> — personene som kan se den agenten."
+      ]
+    },
+    "share": {
+      "title": "Del et dokument fra Mine dokumenter",
+      "steps": [
+        "Høyreklikk på dokumentet, filen eller mappen og velg <strong>Deling…</strong>.",
+        "Velg en person under <strong>Legg til en person…</strong>.",
+        "Velg <strong>Kan se</strong> for å la dem lese og laste det ned, eller <strong>Kan redigere</strong> for å la dem endre det også.",
+        "Trykk på <strong>Ferdig</strong>. De ser det med en gang under <strong>Delt med meg</strong>; ingen må godkjenne det."
+      ],
+      "after": [
+        "Den som kan redigere dokumentet ditt, kan fortsatt ikke dele, flytte, publisere eller slette det. Endringene deres lagres som versjoner under deres navn, og du publiserer dem. Å dele en mappe deler alt i den, også det som legges til senere. Delte dokumenter vises ikke i den andre personens søk."
+      ]
+    },
+    "links": {
+      "title": "Send en lenke",
+      "text": [
+        "<strong>Kopier lenke</strong> i et dokuments meny kopierer adressen. <strong>Del lenke</strong> øverst i et åpent dokument gjør det samme, og på en telefon åpner den telefonens egen delingsmeny. En lenke gir aldri tilgang: bare personer som allerede kan se dokumentet, kan åpne det."
+      ]
+    },
+    "organise": {
+      "title": "Gi nytt navn, flytt og slett",
+      "text": [
+        "Høyreklikk på et dokument eller en mappe – eller trykk på knappen <strong>⋯</strong>, eller hold den inne på en berøringsskjerm – for menyen."
+      ],
+      "items": [
+        "<strong>Gi nytt navn</strong> (F2) endrer navnet på stedet.",
+        "<strong>Flytt til…</strong> åpner en mappevelger. Du kan også dra elementer over på en mappe. Hvis flyttingen ville endre hvem som kan se det, forteller Nessie deg hvem som vil se det etterpå, og spør først.",
+        "<strong>Slett</strong> spør én gang for et enkelt dokument eller en liten mappe. Å slette en mappe med mer inni, eller flere elementer samtidig, spør en gang til, fordi det sletter alt inni for alle. Sletting kan ikke angres."
+      ]
+    },
+    "bulk": {
+      "title": "Last ned, flytt eller slett flere samtidig",
+      "steps": [
+        "Åpne mappen og trykk på <strong>Velg dokumenter</strong>.",
+        "Hak av elementene du vil ha, eller velg <strong>Velg alle</strong>.",
+        "Trykk på <strong>Last ned ZIP</strong>, <strong>Flytt til…</strong> eller <strong>Slett</strong>."
+      ],
+      "after": [
+        "En ZIP-fil rommer opptil 500 elementer og 60 MiB. Mapper kommer med alt i dem som du kan se. Dokumenter kommer som Markdown eller HTML, regneark som .xlsx, wireframes som .wf.zip og filer slik de ble lastet opp. Hvis ett element ikke kan flyttes eller slettes, blir de andre ferdige, og du kan prøve resten på nytt."
+      ]
+    },
+    "phone": {
+      "title": "På telefonen din",
+      "text": [
+        "Dokumenter fungerer på samme måte på en telefon. Mapper åpnes én om gangen; <strong>Ny</strong> → <strong>Last opp…</strong> legger bilder og filer fra telefonen til mappen du er i, og <strong>Del lenke</strong> sender et dokument gjennom telefonens delingsmeny."
+      ]
+    },
+    "project": {
+      "title": "Et prosjekts Dokumenter",
+      "text": [
+        "Hvert prosjekt har sin egen mappe med dokumenter, vist i prosjektet under <strong>Dokumenter</strong> og i Dokumenter under <strong>Prosjekter</strong>. Det er den samme mappen begge steder. Alle i prosjektet kan lese og skrive i den, og det samme kan agentene som jobber i prosjektet."
+      ]
+    },
+    "agents": {
+      "title": "Agenter og dokumenter",
+      "text": [
+        "Agenter bruker Dokumenter på samme måte som personer, og ser aldri mer enn de har lov til: en agent leser et område bare når områdets synlighet eller innstillinger slipper den inn."
+      ]
+    },
+    "agentsRead": {
+      "title": "Be en agent om å lese eller skrive",
+      "text": [
+        "I en samtale ber du en agent om å finne, lese, oppsummere eller skrive et dokument. Den søker i dokumentene den kan lese, åpner dem og svarer ut fra dem. Når den skriver et nytt dokument, viser et vindu teksten som kommer etter hvert som agenten skriver den; trykk på <strong>Skjul</strong> for å fortsette å jobbe mens den blir ferdig, eller <strong>Stopp – ingenting lagres</strong> for å avbryte. Når den er lagret, tar <strong>Åpne dokument</strong> deg dit."
+      ]
+    },
+    "agentsReview": {
+      "title": "Gjennomgå det en agent endret",
+      "text": [
+        "Et dokument en agent har laget et utkast til, er merket <strong>Agentutkast</strong>, og mappens verktøylinje viser <strong>Trenger gjennomgang</strong> med antallet som venter. Åpne et og trykk på <strong>Gjennomgå endringer</strong> for å se hva som endret seg, <strong>Be om endringer</strong> for å si det til agenten i en kommentar, eller <strong>Publiser</strong>. Hver redigering en agent gjør, er en versjon, så du kan alltid gjenopprette en tidligere."
+      ]
+    },
+    "agentsLive": {
+      "title": "Se hvem som er i et dokument",
+      "text": [
+        "Når andre – personer eller agenter – har det samme dokumentet eller regnearket åpent, vises bildene deres øverst, og plasseringen deres i teksten er merket. Hold musepekeren over et bilde for å se hvor de er."
+      ]
+    },
+    "triggers": {
+      "title": "Si fra til en agent når et dokument endres",
+      "text": [
+        "En agent kan gjennomgå et prosjekts dokumenter hver gang noen lagrer dem – kontrollere en kontrakt, oppdatere et sammendrag eller fortelle en kanal hva som endret seg."
+      ],
+      "steps": [
+        "I et prosjekts Dokumenter, eller i et område alle i organisasjonen kan se, høyreklikker du på en mappe, et dokument eller en fil og velger <strong>Si fra til en agent når dette endres…</strong>.",
+        "Velg agenten og kanalen den rapporterer i.",
+        "Velg hva som vekker den: dokumenter, filer eller begge, ved <strong>Hver lagring</strong> eller bare ved <strong>En publisering</strong>.",
+        "Sett <strong>Stillevindu</strong>: hvor lenge agenten venter etter den første lagringen, slik at en rekke redigeringer blir én gjennomgang.",
+        "Skriv agentens <strong>Instruksjoner</strong> og lagre."
+      ],
+      "after": [
+        "Dokumentet viser da <strong>Sendt til</strong> agenten for gjennomgang, og <strong>Gjennomgått av</strong> den når den har sett på det; <strong>Åpne gjennomgangstråden</strong> i menyen åpner samtalen. Du setter den på pause eller endrer den under <strong>Admin</strong> → <strong>Automatisering</strong>. Agenten vekkes aldri av sine egne redigeringer, og regneark vekker den ikke."
+      ]
+    },
+    "sync": {
+      "title": "Behold en kopi på datamaskinen din",
+      "text": [
+        "Med appen Nessie Computer kan en mappe på din egen datamaskin inneholde en kopi av teamets dokumenter som holdes i takt begge veier. Se <folderSync>Synkroniser dokumenter til datamaskinen din</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Hva ordene betyr",
+      "items": [
+        "<strong>Utkast</strong> — ikke publisert ennå. Søk finner det når det er publisert.",
+        "<strong>Agentutkast</strong> — en agent skrev eller endret det, og en person har ikke gjennomgått det ennå.",
+        "<strong>Trenger gjennomgang</strong> — agentutkast i denne mappen som venter på deg.",
+        "<strong>Søkbar</strong> — søk kan finne det. <strong>Indekserer…</strong> betyr at det leses; <strong>Ikke indeksert</strong> sier hvorfor det ikke kan finnes.",
+        "<strong>Kan se</strong> / <strong>Kan redigere</strong> — hva en du delte med, kan gjøre.",
+        "<strong>Synkronisert til</strong> — en kopi av disse dokumentene holdes på en datamaskin."
+      ]
+    },
+    "good": {
+      "title": "Greit å vite",
+      "items": [
+        "Dokumenter hører til ett team. Ingenting fra et annet team vises her, heller ikke for eiere og administratorer i organisasjonen.",
+        "Et slettet dokument kan ikke gjenopprettes. Et arkivert dokument er borte fra mappen sin, men versjonene beholdes.",
+        "Agenter følger samme tilgang som personer. En agent som ikke har lov til å komme inn i et område, kan ikke lese det som er i det, uansett hvem som ber om det.",
+        "Tilkoblede KI-apper som ChatGPT og Claude kan lese og redigere dokumentene dine som deg. Se <connect>Koble til ChatGPT og Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenter i visningen Kolonner: Bla, Mine dokumenter og mappen Vårmeny-lansering side om side.",
+      "caption": "Kolonner: hver mappe åpnes ved siden av den du kom fra."
+    },
+    "tree": {
+      "alt": "Dokumenter i visningen Tre, med dokumentet Lanseringsplan åpent ved siden av mappetreet.",
+      "caption": "Tre: hver mappe til venstre, det åpne dokumentet til høyre."
+    },
+    "list": {
+      "alt": "Listevisningen av en mappe, med dato for endring, størrelse og type for hvert element.",
+      "caption": "Liste: én mappe, med datoer, størrelser og typer."
+    },
+    "newSpace": {
+      "alt": "Dialogen Opprett område med Navn, valg for synlighet og Agenter.",
+      "caption": "Opprett et område: et navn, hvem som kan se det, og hvilke agenter som kan jobbe i det."
+    },
+    "newMenu": {
+      "alt": "Ny-menyen: Mappe, Dokument, Regneark, Wireframe og Last opp.",
+      "caption": "Ny legger til en mappe, et dokument, et regneark eller en wireframe, eller laster opp filer."
+    },
+    "archive": {
+      "alt": "Innholdet i et arkiv listet i en dialog, med en knapp for Pakk ut.",
+      "caption": "Se inn i et arkiv, og pakk det deretter ut i en mappe ved siden av."
+    },
+    "versions": {
+      "alt": "Versjonshistorikk som sammenligner en tidligere versjon av Lanseringsplan med den nåværende.",
+      "caption": "Versjonshistorikk markerer hva som endret seg. Gjenopprett som ny versjon henter en tidligere tilbake."
+    },
+    "share": {
+      "alt": "Delingsdialogen for Lanseringsplan, med én person som kan redigere.",
+      "caption": "Del fra Mine dokumenter: velg en person og om de kan se eller redigere."
+    },
+    "menu": {
+      "alt": "Menyen for et dokument: Åpne, Rediger, Egenskaper, Deling, Versjonshistorikk, Gi nytt navn, Flytt til, Kopier lenke og Slett.",
+      "caption": "Høyreklikk på et dokument eller en mappe for menyen."
+    },
+    "select": {
+      "alt": "Velg elementer i en mappe, med to elementer avkrysset og knappene Last ned ZIP, Flytt til og Slett.",
+      "caption": "Velg dokumenter: last ned en ZIP, eller flytt eller slett flere samtidig."
+    },
+    "phoneFolder": {
+      "alt": "En mappe med dokumenter på en telefon.",
+      "caption": "En mappe på en telefon."
+    },
+    "phoneDocument": {
+      "alt": "Et dokument åpent på en telefon, med Del lenke øverst og Rediger nederst.",
+      "caption": "Et dokument på en telefon, med Del lenke."
+    },
+    "project": {
+      "alt": "Et prosjekts Dokumenter, med mappene i prosjektmenyen og en tom mappe klar for filer.",
+      "caption": "Et prosjekts Dokumenter: den samme mappen som i Dokumenter, inne i prosjektet."
+    }
+  }
+}

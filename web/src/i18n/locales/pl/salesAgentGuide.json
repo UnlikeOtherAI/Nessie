@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Agent badań sprzedaży bierze listę firm, którą już masz w Dokumentach, ustala, kim jest każda z nich, zachowuje to, co znalazł, w CRM, i pisze pierwszą wiadomość do każdej wartej kontaktu. Wiadomości czekają w <strong>Clients</strong> › <strong>Skrzynce wychodzącej</strong>, aż osoba je przeczyta i naciśnie Wyślij. Nic nie wychodzi samo z siebie.",
+      "Ten przewodnik konfiguruje takiego agenta od zera, przeprowadza jedną firmę jako test, a potem zwiększa skalę. Przykładem jest browar Rush, którego agent bada puby i pisze do ich właścicieli."
+    ]
+  },
+  "pieces": {
+    "title": "Elementy i to, dlaczego każdy jest osobny",
+    "text": [
+      "Agent może robić tylko to, na co mu pozwolisz. Każdy z poniższych to osobne uprawnienie: włączenie jednego nigdy nie włącza innego."
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Wspólny agent z instrukcjami do tego zadania. Tylko wspólny agent może przygotowywać wiadomości w Skrzynce wychodzącej."
+      },
+      {
+        "term": "Jego model",
+        "meaning": "AI, które pisze jego odpowiedzi. Działa każdy model oferowany przez twoją organizację; zdolniejszy model lepiej bada. Zobacz <agents>Wybierz jego model</agents>."
+      },
+      {
+        "term": "Źródło w Dokumentach",
+        "meaning": "Folder z twoją listą firm, udostępniony agentowi w sekcji <strong>Agenci z dostępem</strong>, wraz z narzędziami <strong>Baza wiedzy</strong> i <strong>Arkusze</strong>, które pozwalają go odczytać."
+      },
+      {
+        "term": "Narzędzia badawcze",
+        "meaning": "<strong>Wyszukiwarka sieci</strong> i <strong>Pobieranie stron</strong> w sekcji <strong>Sieć i badania</strong>, dzięki którym czyta strony firm i publiczne rejestry."
+      },
+      {
+        "term": "Narzędzia CRM",
+        "meaning": "Narzędzia <strong>DeepCRM</strong>, które odczytują, tworzą i aktualizują rekordy oraz notatki. Działa w CRM jako osoba, która o to poprosiła."
+      },
+      {
+        "term": "Kanał z klientami",
+        "meaning": "Adres e-mail albo numer telefonu, z których wychodziłyby wiadomości. Agent musi zostać dodany do tego kanału."
+      },
+      {
+        "term": "Narzędzia Skrzynki wychodzącej",
+        "meaning": "<strong>Przygotuj wiadomości klientów</strong>, <strong>Odczytaj odesłane wiadomości</strong> i <strong>Przepisz wiadomości klientów</strong>. Umieszczają wiadomości w Skrzynce wychodzącej; żadne z nich nie wysyła."
+      }
+    ],
+    "after": [
+      "Komputer nie jest częścią tego zadania. Lista znajduje się w Dokumentach, a badania odbywają się w sieci, więc zostaw komputery wyłączone, chyba że zadanie wymaga programu, który działa tylko na nich."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Agent: <strong>Administracja</strong> › <strong>Agenci</strong> › <strong>Wspólne</strong>, a potem jego karty <strong>Dostęp</strong> i <strong>Ustawienia</strong>.",
+      "Źródło: <strong>Dokumenty</strong>, folder z twoją listą, a potem <strong>Udostępnianie i ustawienia</strong>.",
+      "Kanał: <strong>Administracja</strong> › <strong>Clients</strong>, a potem strona kanału.",
+      "Wynik: <strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> › <strong>Do sprawdzenia</strong>, a rekordy w <strong>Clients</strong> › <strong>Kontakty</strong> i <strong>Firmy</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Twoja lista firm w Dokumentach: arkusz z jednym wierszem na firmę i, najlepiej, stałym identyfikatorem każdego wiersza. Zobacz <spreadsheets>Arkusze</spreadsheets>.",
+      "Krótki dokument, który mówi, co sprzedajesz i co wolno ci obiecywać: produkty, co robią i czego nie obiecywać. Wiadomości agenta nie mogą zawierać niczego, czego w nim nie ma.",
+      "CRM zespołu. Zobacz <crm>Kontakty i CRM</crm>.",
+      "Kanał e-mail albo numer telefonu w Clients, z którego wychodziłyby wiadomości. Zobacz <channels>Kanały z klientami</channels>.",
+      "Właściciela albo administratora organizacji, który przekaże uprawnienia, jakich mogą udzielić tylko oni."
+    ]
+  },
+  "create": {
+    "title": "Utwórz agenta",
+    "steps": [
+      "Użyj przełącznika zespołu, by wybrać zespół, dla którego agent będzie pracować. Wszystko poniżej dzieje się w tym zespole.",
+      "Otwórz <strong>Administracja</strong> › <strong>Agenci</strong> i naciśnij <strong>Nowy agent</strong>.",
+      "Opisz zadanie Projektantowi agentów, na przykład: „Wspólny agent, który bada puby z naszej listy w Dokumentach, zachowuje to, co znajdzie, w CRM i przygotowuje dla nas pierwszy e-mail do sprawdzenia. Nigdy niczego nie wysyła.” Ustaw go jako <strong>Wspólnego</strong>.",
+      "Sprawdź nazwę, instrukcje i model w <strong>Szkicu</strong>, a potem utwórz agenta. Pojawi się w sekcji <strong>Wspólne</strong>."
+    ],
+    "after": [
+      "Więcej o tworzeniu i konfigurowaniu agentów: <agents>Agenci</agents>."
+    ]
+  },
+  "source": {
+    "title": "Daj mu listę z Dokumentów",
+    "steps": [
+      "Otwórz <strong>Dokumenty</strong> i folder z listą oraz dokumentem z twoją ofertą.",
+      "Otwórz <strong>Udostępnianie i ustawienia</strong>. W sekcji <strong>Agenci z dostępem</strong> wybierz agenta i poczekaj, aż zniknie <strong>Zapisywanie…</strong>.",
+      "Na karcie <strong>Dostęp</strong> agenta sprawdź, czy narzędzia <strong>Baza wiedzy</strong> i <strong>Arkusze</strong> są włączone. Bez nich agent nie może otworzyć folderu, który mu przekazano."
+    ],
+    "after": [
+      "Udostępnij jeden folder, którego potrzebuje zadanie, a nie całą przestrzeń. Agent widzi tylko to, co mu udostępnisz."
+    ]
+  },
+  "research": {
+    "title": "Pozwól mu badać",
+    "text": [
+      "Na karcie <strong>Dostęp</strong> agenta wyszukaj narzędzia dla <strong>web</strong> i włącz <strong>Wyszukiwarkę sieci</strong> oraz <strong>Pobieranie stron</strong>. To wystarczy, by czytać strony firm, katalogi i publiczne rejestry firm."
+    ],
+    "after": [
+      "Strona, która wymaga logowania albo nie pokazuje treści prostemu pobraniu, potrzebuje przeglądarki. To osobne uprawnienie właściciela lub administratora: zobacz <browsers>Agenci z przeglądarkami</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Pozwól mu zachowywać to, co znajdzie",
+    "steps": [
+      "Na karcie <strong>Dostęp</strong> agenta znajdź sekcję <strong>DeepCRM</strong>.",
+      "Włącz grupy do odczytu rekordów oraz do tworzenia i aktualizowania rekordów i notatek. Usuwanie zostaw wyłączone.",
+      "Narzędzie oznaczone <strong>Wyłączone, dopóki właściciel lub administrator go nie przyzna</strong> wymaga, by jeden z nich je włączył."
+    ],
+    "after": [
+      "Agent działa w CRM jako osoba, która go o to poprosiła, więc nigdy nie sięgnie do rekordu, którego ta osoba nie może zobaczyć."
+    ]
+  },
+  "channel": {
+    "title": "Połącz go z kanałem, z którego wychodzą wiadomości",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Clients</strong> i kanał e-mail albo numer telefonu, z którego wychodziłyby wiadomości.",
+      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong> i go wybierz. Na kanale e-mail wybierz <strong>Na żądanie</strong>: „Czyta i przygotowuje szkice na prośbę. Sprawdź e-mail i naciśnij Wyślij samodzielnie.” Na innych kanałach ta sama rola nazywa się <strong>Pomaga na prośbę</strong>.",
+      "Naciśnij <strong>Dodaj agenta</strong>. Zachowaj każdego agenta, który już odpowiada na kanale; ten pomaga tylko na prośbę.",
+      "Na karcie <strong>Dostęp</strong> agenta wyszukaj narzędzia dla <strong>client</strong> i sprawdź, czy <strong>Przygotuj wiadomości klientów</strong>, <strong>Odczytaj odesłane wiadomości</strong> i <strong>Przepisz wiadomości klientów</strong> są włączone."
+    ],
+    "after": [
+      "Narzędzia i kanał to dwa osobne kroki. Gdy narzędzia są włączone, a agent nie jest na kanale, nie ma skąd przygotowywać wiadomości.",
+      "Kanał e-mail, który jest nadal <strong>Tylko do odczytu</strong>, nadaje się do tego: wiadomości mogą być przygotowywane i sprawdzane. Wysyłanie z Nessie wymaga później <strong>Aktywuj wysyłanie</strong>, a w e-mailu osoba zawsze naciska Wyślij."
+    ],
+    "figure": {
+      "alt": "Sekcja Agenci na stronie kanału: każdy agent z jego rolą oraz wiersz do dodania kolejnego, z wybraną opcją Pomaga na prośbę.",
+      "caption": "Dodaj agenta do kanału z rolą, która tylko pomaga na prośbę. Osoba zatwierdza wszystko, co miałby wysłać."
+    }
+  },
+  "brief": {
+    "title": "Daj mu zadanie: najpierw jedna firma",
+    "text": [
+      "Napisz do agenta na kanale, na którym jest, albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie. Zacznij od jednej firmy, byś mógł sprawdzić każdy krok, zanim powierzysz mu pięćdziesiąt. Powiedz, gdzie jest lista, co zapisać, jak pisać i czego nie robić. Na przykład:"
+    ],
+    "example": "Zbadaj jeden pub z listy „Puby do zbadania” w Dokumenty › Sprzedaż, zaczynając od pierwszego wiersza. Przeczytaj naszą ofertę w „Co sprzedajemy” i nie obiecuj niczego, czego w niej nie ma. Sprawdź, czy pub nadal działa i kto go prowadzi, korzystając z jego strony i rejestru firm. Trzymaj markę, lokal i firmę, która go prowadzi, osobno. Zanim cokolwiek utworzysz, wyszukaj pub w CRM po nazwie, adresie i numerze firmy. Zapisz, co znalazłeś, z adresem źródła, datą odczytu i tym, jak bardzo jesteś pewien, i zanotuj, czego nie udało się znaleźć. Potem przygotuj jeden e-mail po angielsku do sprawdzenia przez nas, na adres, który pub publikuje, zaadresowany do pubu, chyba że wiesz, kto czyta tę skrzynkę. Wspomnij o wierszu, którego użyłeś. Niczego nie wysyłaj.",
+    "after": [
+      "Nazwij dokładne źródło. Agent, któremu dano folder dokumentów, czyta to, na co wskażesz; agent bez źródła może znaleźć inne."
+    ]
+  },
+  "run": {
+    "title": "Co widzisz, gdy pracuje",
+    "items": [
+      "Rozmowa pokazuje agenta w pracy, z każdym używanym narzędziem: <strong>Używa KB Workbook Read</strong> dla listy, <strong>Używa Wyszukiwarki sieci</strong> i <strong>Używa Pobierania stron</strong> do badań, <strong>Używa DeepCRM</strong> dla rekordów, a potem <strong>Przygotuj wiadomości klientów</strong>.",
+      "<strong>Wstrzymaj</strong> i <strong>Zatrzymaj</strong> są dostępne przez cały czas. Możesz do niego pisać w trakcie pracy, na przykład by poprawić firmę, którą wybrał.",
+      "Gdy skończy, odpowiada tym, co znalazł i gdzie to zapisał, oraz kartą z przyciskiem <strong>Sprawdź w skrzynce wychodzącej</strong>."
+    ]
+  },
+  "review": {
+    "title": "Sprawdź badanie i wiadomość",
+    "steps": [
+      "Otwórz rekord, który agent wskazuje w <strong>Clients</strong>, i przeczytaj, co zapisał. Sprawdź jeden albo dwa fakty z ich źródłami.",
+      "Naciśnij <strong>Sprawdź w skrzynce wychodzącej</strong> na jego karcie albo otwórz <strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> › <strong>Do sprawdzenia</strong>.",
+      "Otwórz wiadomość. Najpierw jest sama wiadomość, z tym, do kogo jest. Poniżej <strong>Dlaczego ta wiadomość</strong> pokazuje, dlaczego agent wybrał tych odbiorców, co znalazł i jakich dowodów użył. Sprawdź, czy dowody wskazują właściwy wiersz i właściwą firmę.",
+      "Jeśli chcesz, zmień słowa, a potem wyślij, zaplanuj albo zostaw to osobie, która odpowiada na tym kanale."
+    ],
+    "after": [
+      "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Odczytaj odesłane wiadomości</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
+      "Dowody błędne, na przykład zły wiersz albo zła firma? Przepisanie zmienia tylko temat, tekst i powód, a nie dowody. Naciśnij <strong>Pomiń</strong>, powiedz agentowi, co było nie tak, i poproś o przygotowanie zamiennika jako nowego żądania, wskazując w powodzie, którą wiadomość zastępuje. Stare żądanie już posiada ten adres i nie przyjmie go drugi raz. Pominięta wiadomość zostaje w <strong>Pominięte</strong>; jest odłożona, a nie usunięta."
+    ],
+    "figure": {
+      "alt": "Skrzynka wychodząca: przygotowane e-maile do sprawdzenia po lewej, jeden otwarty po prawej, z e-mailem najpierw, potem dlaczego agent wybrał tę osobę, co znalazł i jego dowody.",
+      "caption": "Każda przygotowana wiadomość pokazuje powody agenta i dowody. Pomiń, Odeślij do agenta…, Zaplanuj… i Wyślij e-mail należą wyłącznie do osoby."
+    }
+  },
+  "learn": {
+    "title": "Popraw go raz i zachowaj lekcję",
+    "text": [
+      "Gdy poprawiasz agenta, poproś go wprost, by zachował lekcję dla tego zadania, na przykład: „Zapisz to jako regułę badania pubów.” Zapisuje ją przez <strong>Zapis pamięci</strong> i może ci ją odczytać; poproś go o to i sprawdź sformułowanie.",
+      "Lekcja zapisana w ten sposób w pokoju zespołu jest przechowywana dla tego agenta i tego pokoju. Późniejsza praca w tym pokoju może z niej korzystać, nawet gdy automatyczne uczenie się agenta jest wyłączone. To notatka, którą agent czyta, a nie zmiana modelu, i nie sprawia, że agent pamięta każdą rozmowę.",
+      "Lekcje z wspólnego pokoju niekoniecznie są wymienione na karcie <strong>Wspomnienia</strong> agenta w sekcjach <strong>Twoje</strong> lub <strong>Udostępnione zespołowi</strong>: te pokazują to, czego agent nauczył się z tobą osobiście, i to, co przechowuje dla całego zespołu. Pusta karta nie oznacza, że lekcja przepadła; poproś agenta, by ci ją odczytał. Zobacz <memories>Co pamięta</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Zwiększ skalę po udanym teście",
+    "steps": [
+      "Przeprowadź jedną firmę i sprawdź wszystko: rekord, źródła, wiadomość i jej dowody. Popraw instrukcje albo zapisz lekcję za wszystko, co było błędne.",
+      "Przeprowadź kilka kolejnych, na przykład pięć, w jednym żądaniu, i sprawdź je w ten sam sposób.",
+      "Potem poproś o pełną liczbę. Powiedz, ile firm się liczy i że firma, którą odrzuci, nadal zostaje zapisana z powodem i zostaje zastąpiona z tej samej listy."
+    ],
+    "after": [
+      "Jedno wywołanie przygotowania obejmuje najwyżej 25 wiadomości, a jedno żądanie do 1000. Poproś agenta, by utrzymał duże zadanie w jednym żądaniu: Skrzynka wychodząca wyświetli je wtedy pod <strong>Żądania</strong> jako jedno zadanie. Wiadomość do adresu, który żądanie już zawiera, nie zostanie dodana drugi raz."
+    ]
+  },
+  "quality": {
+    "title": "Jak wygląda dobre badanie",
+    "items": [
+      "<strong>Lokal, marka i firma są rozdzielone.</strong> Pub może nosić nazwę browaru i być prowadzony przez kogoś innego. Sprawdź, kto go prowadzi, zanim podasz ich nazwisko.",
+      "<strong>Kontakty należą do miejsca, w którym je znaleziono.</strong> Publiczna skrzynka lokalu albo numer rezerwacji to własność lokalu, a nie jego właściciela: zachowaj je przy firmie, a nie w rekordzie osoby. Bez zgadywanych adresów.",
+      "<strong>Pisz do tego, kto czyta adres.</strong> Jeśli nikt nie wie, kto czyta skrzynkę lokalu, zaadresuj lokal, a nie nazwaną osobę.",
+      "<strong>Daty znaczą to, co mówią.</strong> Data rejestracji firmy nie jest datą, w której jej właściciel przejął ten lokal.",
+      "<strong>Działa teraz, sprawdzone teraz.</strong> Status w arkuszu to stara wiadomość; aktualne menu czy godziny otwarcia to dowody.",
+      "<strong>Każdy fakt ma źródło:</strong> adres, datę odczytu i to, jak pewny jest agent. Zapisuje się też to, czego nie udało się znaleźć.",
+      "<strong>Odrzucone firmy są zachowywane.</strong> Zamknięta, zduplikowana albo poza zakresem: badanie i powód zostają w CRM.",
+      "<strong>Rekordy są wyszukiwane, zanim zostaną utworzone,</strong> po nazwie, adresie i numerze firmy.",
+      "<strong>Wiadomość mówi tylko o tym, co sprzedajesz,</strong> bez cen, oszczędności ani dat, których nie ma w twoim dokumencie z ofertą."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Na żądanie",
+        "meaning": "Rola agenta na kanale e-mail: czyta i przygotowuje szkice tylko na prośbę, a osoba naciska Wyślij."
+      },
+      {
+        "term": "Tylko do odczytu",
+        "meaning": "Kanał e-mail, z którego Nessie czyta, ale z którego jeszcze nie wysyła. Przygotowywanie wiadomości nadal działa."
+      },
+      {
+        "term": "Do sprawdzenia",
+        "meaning": "Przygotowana wiadomość czekająca na osobę w Skrzynce wychodzącej."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Wiadomość, którą odesłałeś z notatką, czekająca na przepisanie przez agenta."
+      },
+      {
+        "term": "Przepisana",
+        "meaning": "Przepisanie przez agenta odesłanej przez ciebie wiadomości, czekające obok twojej notatki."
+      },
+      {
+        "term": "Pominięte",
+        "meaning": "Odłożone bez wysyłania. <strong>Przejrzyj ponownie</strong> przywraca je."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Przygotowanie niczego nie wysyła. Tylko osoba, która może odpowiadać na tym kanale, może wysłać jego wiadomości.",
+      "<strong>Sprawdź dostęp</strong> na karcie <strong>Dostęp</strong> agenta mówi prostymi słowami, do czego może sięgać i dlaczego.",
+      "Badania agenta działają na jego modelu i zużywają kredyty zespołu, chyba że jego model działa na twoim komputerze: zobacz <localModels>Modele AI na twoich własnych komputerach</localModels>.",
+      "Wiadomości ze Skrzynki wychodzącej są dla jednej osoby każda. Aby wysłać tę samą wiadomość do całej listy, użyj partii wysyłkowej: zobacz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>."
+    ]
+  }
+}

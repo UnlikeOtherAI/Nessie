@@ -1,0 +1,92 @@
+{
+  "intro": "Keď agent používa prehliadač — na rezerváciu, objednávku, zverejnenie alebo vyhľadanie niečoho na webovej stránke —, môžete sledovať každý krok z konverzácie, nechať prehliadač v samostatnom okne, kým robíte niečo iné, a kedykoľvek prevziať kontrolu. Agent čaká, kým máte kontrolu, a pokračuje, keď ju vrátite.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>V konverzácii.</strong> Keď agent používa svoj prehliadač, živý obraz sa nachádza v pravom dolnom rohu konverzácie, nad poľom správy.",
+      "<strong>Stĺpec Prehliadač.</strong> Stlačte <strong>Prehliadač</strong> v lište vpravo v konverzácii s agentom. Na telefóne je <strong>Prehliadač</strong> v hlavičke konverzácie.",
+      "<strong>Váš vlastný prehliadač.</strong> Otvorte svoju konverzáciu sám so sebou a stlačte <strong>Prehliadač</strong>. Tu sa prihlasujete do účtov, ktoré vaši agenti používajú.",
+      "<strong>Kto smie používať prehliadač.</strong> Otvorte agenta, potom <strong>Prístup</strong> a nájdite prepínač <strong>Prehliadač</strong> v časti <strong>Cloudový prehliadač</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "steps": [
+      "Pripojte účet cloudového prehliadača. Váš vlastný sa nachádza pod <strong>Pripojené účty</strong> vo vašich nastaveniach; vlastník alebo správca organizácie pripája firemný alebo tímový účet pod <strong>Firemné pripojenia</strong>. Nessie prevádzkuje cloudové prehliadače na Browserbase.",
+      "Zapnite <strong>Prehliadač</strong> na karte <strong>Prístup</strong> agenta. Agent bez neho nikdy neotvorí prehliadač.",
+      "Raz sa prihláste do účtov, ktoré má agent používať, ako je opísané v <signIn>Prihlásenia a heslá</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Sledujte, ako pracuje",
+    "text": "Obraz v rohu je prehliadač agenta, naživo. Pod ním jeden riadok hovorí, kto má kontrolu — <strong>Ada má kontrolu</strong>, kým agent pracuje — a vedľa neho je tlačidlo <strong>Prevziať kontrolu</strong>. Stlačte obraz a otvorí sa prehliadač v stĺpci Prehliadač, kde je väčší.",
+    "alt": "Konverzácia s agentkou Ada. V pravom dolnom rohu je malý živý obraz jej prehliadača na webovej stránke leteckej spoločnosti, s textom „Ada má kontrolu“ a tlačidlom Prevziať kontrolu pod ním.",
+    "caption": "Ada rezervuje let; konverzácia v rohu ukazuje jej prehliadač."
+  },
+  "dot": {
+    "title": "Skryte ho, minimalizujte alebo vysuňte do vlastného okna",
+    "text": "Ukážte na malú bodku v pravom hornom rohu obrazu a rozbalí sa na tri tlačidlá:",
+    "items": [
+      "<strong>Červené — Skryť náhľad.</strong> Skryje obraz pre tento prehliadač. Agent pokračuje a ďalší prehliadač, ktorý otvorí, sa zobrazí znova. Stlačte <strong>Prehliadač</strong> v lište, aby ste ho videli.",
+      "<strong>Oranžové — Minimalizovať náhľad.</strong> Zloží obraz do malej pilulky v tom istom rohu. Stlačením pilulky obraz vrátite.",
+      "<strong>Zelené — Otvoriť vo vlastnom okne.</strong> Presunie prehliadač do okna, ktoré môžete umiestniť kdekoľvek na obrazovke."
+    ],
+    "alt": "Obraz prehliadača s bodkou v rohu rozbalenou do červeného, oranžového a zeleného tlačidla.",
+    "caption": "Bodka sa rozbalí na Skryť náhľad, Minimalizovať náhľad a Otvoriť vo vlastnom okne."
+  },
+  "window": {
+    "title": "Nechajte to v samostatnom okne",
+    "text": "Okno zostáva nad vašimi ostatnými oknami, takže môžete sledovať, kým pracujete v inej aplikácii. V Nessie Desktop je to okno aplikácie; v Chrome a Edge je to vlastné okno obrazu v obraze prehliadača. Safari a Firefox ho vytvoriť nedokážu, takže tam použijete stĺpec Prehliadač. Kým je okno otvorené, obraz v rohu ustúpi; vráti sa, keď okno zatvoríte.",
+    "videoLabel": "Osoba sleduje, ako agentka Ada rezervuje let, presunie jej prehliadač do vlastného okna, zväčší okno, prevezme kontrolu, aby vybrala sedadlo, a vráti ju.",
+    "videoCaption": "Akcie agenta v tomto videu sú naskriptované, na webovej stránke vymyslenej leteckej spoločnosti.",
+    "sizesTitle": "Čo sa zobrazí pri každej veľkosti",
+    "sizes": [
+      "<strong>Malé:</strong> len stránka. Ukážte na ňu, aby ste videli, kto má kontrolu, a tlačidlo <strong>Prevziať kontrolu</strong>.",
+      "<strong>Širšie:</strong> <strong>Späť</strong>, <strong>Vpred</strong>, <strong>Obnoviť</strong>, adresa stránky a kto má kontrolu.",
+      "<strong>Väčšie:</strong> navyše karty agenta pozdĺž hornej časti. Lišta preberá farbu stránky, ktorú zobrazuje."
+    ],
+    "sizesAlt": "To isté okno prehliadača v troch veľkostiach: iba stránka; stránka s tlačidlami späť, vpred, obnoviť a adresou; a stránka s kartami aj pozdĺž hornej časti."
+  },
+  "take": {
+    "title": "Prevezmite kontrolu a vráťte ju",
+    "steps": [
+      "Stlačte <strong>Prevziať kontrolu</strong> — na obraze v rohu, v stĺpci Prehliadač alebo v okne. Z rohu sa prehliadač otvorí na celú obrazovku.",
+      "Riadok teraz hovorí <strong>Máte kontrolu</strong> a zelený rámik okolo okna ukazuje, že stránka je vaša. Klikajte, posúvajte a píšte tak, ako vo vlastnom prehliadači; väčšie okno vám dá aj adresu, karty a Späť, Vpred a Obnoviť.",
+      "Agent čaká: čokoľvek sa v prehliadači pokúsi urobiť, bude odmietnuté, kým ho nevrátite. Stále číta konverzáciu, takže mu povedzte, čo ste zmenili.",
+      "Stlačte <strong>Vrátiť Ade</strong>. Agent pokračuje zo stránky tak, ako ste ju nechali."
+    ],
+    "alt": "Okno prehliadača s textom „Máte kontrolu“ a tlačidlom Vrátiť Ade, zeleným rámikom okolo okna a vybraným sedadlom 12A na stránke leteckej spoločnosti.",
+    "someone": "Ak riadok hovorí <strong>Kontrolu má niekto iný</strong>, prehliadač používa iná osoba. <strong>Prevziať kontrolu</strong> zostáva sivé, kým ju nevráti."
+  },
+  "signIn": {
+    "title": "Prihlásenia a heslá",
+    "items": [
+      "<strong>Prihláste sa raz.</strong> Otvorte svoju konverzáciu sám so sebou, stlačte <strong>Prehliadač</strong>, vyberte <strong>Tím</strong> a prihláste sa do účtu tak, ako to vždy robíte. Nessie vás požiada potvrdiť, že prihlásenie je zdieľané s celým tímom. Odvtedy agenti s prístupom k prehliadaču pracujú v tomto účte.",
+      "<strong>Osobné zostáva osobné.</strong> Vyberte <strong>Osobný</strong> pre svoje vlastné účty. Používajú sa iba vo vašich súkromných konverzáciách s vlastnými agentmi.",
+      "<strong>Heslá zostávajú pri ľuďoch.</strong> Keď stránka potrebuje heslo alebo kód, agent vás o ňu požiada kartou v konverzácii. Čo napíšete, ide priamo do poľa na tej stránke; agent to nikdy nevidí a neuchováva sa to v konverzácii."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "note": "Ada predstavuje meno agenta.",
+    "items": [
+      { "term": "Ada má kontrolu", "meaning": "Agent pracuje v prehliadači. Môžete sledovať, alebo prevziať kontrolu." },
+      { "term": "Máte kontrolu", "meaning": "Prehliadač používate vy. Agent čaká, kým ho nevrátite." },
+      { "term": "Máte kontrolu v inom okne", "meaning": "Prevzali ste kontrolu v inom okne alebo karte. <strong>Prevziať kontrolu tu</strong> ju presunie sem." },
+      { "term": "Kontrolu má niekto iný", "meaning": "Prehliadač používa iná osoba. Môžete sledovať, kým ho nevráti." },
+      { "term": "Nikto nemá kontrolu", "meaning": "Prehliadač je otvorený a nikto ho nepoužíva." },
+      { "term": "Iba na prezeranie", "meaning": "Tento prehliadač môžete sledovať, ale nemôžete ho používať; používať ho môže iba jeho súkromný vlastník." },
+      { "term": "Prehliadač zatvorený", "meaning": "Agent s prehliadačom skončil. Samostatné okno sa o chvíľu zatvorí samo." }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Obraz v rohu sa aktualizuje každých jeden a pol sekundy; stĺpec Prehliadač a samostatné okno sa aktualizujú častejšie.",
+      "Obraz v rohu iba sleduje. Ak zatvoríte okno, v ktorom ste pracovali, vaša kontrola sa skončí sama a agent môže pokračovať.",
+      "Na telefóne alebo keď je konverzácia veľmi úzka, v rohu nie je žiadny obraz; použite <strong>Prehliadač</strong> v hlavičke konverzácie.",
+      "Snímky obrazovky a súbory, ktoré agent stiahne, sa ukladajú do Dokumentov, kde ich váš tím vidí.",
+      "Nessie Browser, prehliadač vstavaný do Nessie na vašom vlastnom počítači, sa už otvára ako samostatné okno. Zatiaľ nezobrazuje obraz v konverzácii."
+    ]
+  }
+}

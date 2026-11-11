@@ -1,0 +1,92 @@
+{
+  "intro": "Cuando un agente usa un navegador —para reservar, pedir, publicar o buscar algo en una web— puedes seguir cada paso desde la conversación, mantener el navegador en una ventana propia mientras haces otra cosa y tomar el control en cualquier momento. El agente espera mientras tú tienes el control y continúa cuando se lo devuelves.",
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>En la conversación.</strong> Mientras el agente usa su navegador, una imagen en directo aparece en la esquina inferior derecha de la conversación, encima del cuadro de mensaje.",
+      "<strong>La columna Navegador.</strong> Pulsa <strong>Navegador</strong> en la barra de la derecha de una conversación con el agente. En un teléfono, <strong>Navegador</strong> está en la cabecera de la conversación.",
+      "<strong>Tu propio navegador.</strong> Abre tu conversación contigo mismo y pulsa <strong>Navegador</strong>. Aquí es donde inicias sesión en las cuentas que usan tus agentes.",
+      "<strong>Quién puede usar un navegador.</strong> Abre el agente, luego <strong>Acceso</strong>, y busca el interruptor <strong>Navegador</strong> en <strong>Navegador en la nube</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "steps": [
+      "Conecta una cuenta de navegador en la nube. La tuya va en <strong>Cuentas conectadas</strong> dentro de tus ajustes; un propietario o administrador de la organización conecta la de la empresa o la de un equipo en <strong>Conexiones de la empresa</strong>. Nessie ejecuta los navegadores en la nube sobre Browserbase.",
+      "Activa <strong>Navegador</strong> en la pestaña <strong>Acceso</strong> del agente. Un agente sin él nunca abre un navegador.",
+      "Inicia sesión una vez en las cuentas que debe usar el agente, como se describe en <signIn>Inicios de sesión y contraseñas</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Mira cómo trabaja",
+    "text": "La imagen de la esquina es el navegador del agente, en directo. Debajo, una línea indica quién tiene el control —<strong>Ada tiene el control</strong> mientras trabaja el agente— con un botón <strong>Tomar el control</strong> a su lado. Pulsa la imagen para abrir el navegador en la columna Navegador, donde se ve más grande.",
+    "alt": "Una conversación con el agente Ada. En la esquina inferior derecha, una pequeña imagen en directo de su navegador en la web de una aerolínea, con «Ada tiene el control» y un botón Tomar el control debajo.",
+    "caption": "Ada reserva un vuelo; la conversación muestra su navegador en una esquina."
+  },
+  "dot": {
+    "title": "Ocúltalo, minimízalo o sácalo en una ventana",
+    "text": "Pasa el cursor sobre el pequeño punto de la esquina superior derecha de la imagen y se abre en tres botones:",
+    "items": [
+      "<strong>Rojo — Ocultar vista previa.</strong> Oculta la imagen de este navegador. El agente sigue trabajando, y el siguiente navegador que abra vuelve a aparecer. Pulsa <strong>Navegador</strong> en la barra para ver este.",
+      "<strong>Ámbar — Minimizar vista previa.</strong> Pliega la imagen en una pequeña píldora en la misma esquina. Pulsa la píldora para volver a mostrar la imagen.",
+      "<strong>Verde — Abrir en su propia ventana.</strong> Mueve el navegador a una ventana que puedes colocar donde quieras en la pantalla."
+    ],
+    "alt": "La imagen del navegador con su punto de esquina desplegado en un botón rojo, otro ámbar y otro verde.",
+    "caption": "El punto se despliega en Ocultar vista previa, Minimizar vista previa y Abrir en su propia ventana."
+  },
+  "window": {
+    "title": "Mantenlo en una ventana propia",
+    "text": "La ventana se mantiene por encima de tus otras ventanas, así que puedes seguir mirando mientras trabajas en otra aplicación. En Nessie Desktop es una ventana de la aplicación; en Chrome y Edge es la ventana de imagen en imagen propia del navegador. Safari y Firefox no pueden crearla, así que allí usas la columna Navegador. Mientras la ventana está abierta, la imagen de la esquina se aparta; vuelve a aparecer cuando cierras la ventana.",
+    "videoLabel": "Una persona observa cómo el agente Ada reserva un vuelo, mueve su navegador a una ventana propia, la agranda, toma el control para elegir un asiento y se lo devuelve.",
+    "videoCaption": "Las acciones del agente en este vídeo están guionizadas, en la web de una aerolínea ficticia.",
+    "sizesTitle": "Qué aparece en cada tamaño",
+    "sizes": [
+      "<strong>Pequeño:</strong> solo la página. Pasa el cursor sobre ella para ver quién tiene el control y el botón <strong>Tomar el control</strong>.",
+      "<strong>Más ancho:</strong> <strong>Atrás</strong>, <strong>Adelante</strong>, <strong>Recargar</strong>, la dirección de la página y quién tiene el control.",
+      "<strong>Más grande:</strong> además, las pestañas del agente a lo largo de la parte superior. La barra toma el color de la página que muestra."
+    ],
+    "sizesAlt": "La misma ventana del navegador en tres tamaños: solo la página; la página con atrás, adelante, recargar y la dirección; y la página con las pestañas también a lo largo de la parte superior."
+  },
+  "take": {
+    "title": "Tomar el control y devolverlo",
+    "steps": [
+      "Pulsa <strong>Tomar el control</strong>: en la imagen de la esquina, en la columna Navegador o en la ventana. Desde la esquina, el navegador se abre a pantalla completa.",
+      "La línea dice ahora <strong>Tienes el control</strong>, y un contorno verde alrededor de la ventana indica que la página es tuya. Haz clic, desplázate y escribe como lo harías en tu propio navegador; una ventana más grande también muestra la dirección, las pestañas y Atrás, Adelante y Recargar.",
+      "El agente espera: lo que intente en el navegador se rechaza hasta que se lo devuelvas. Sigue leyendo la conversación, así que dile qué cambiaste.",
+      "Pulsa <strong>Devolver a Ada</strong>. El agente continúa desde la página tal como la dejaste."
+    ],
+    "alt": "La ventana del navegador con «Tienes el control» y un botón Devolver a Ada, un contorno verde alrededor de la ventana y el asiento 12A elegido en la página de la aerolínea.",
+    "someone": "Si la línea dice <strong>Otra persona tiene el control</strong>, alguien más está usando el navegador. <strong>Tomar el control</strong> permanece en gris hasta que lo devuelvan."
+  },
+  "signIn": {
+    "title": "Inicios de sesión y contraseñas",
+    "items": [
+      "<strong>Inicia sesión una vez.</strong> Abre tu conversación contigo mismo, pulsa <strong>Navegador</strong>, elige <strong>Equipo</strong> e inicia sesión en la cuenta como lo haces siempre. Nessie te pide que confirmes que el inicio de sesión se comparte con todo el equipo. A partir de entonces, los agentes con acceso al navegador trabajan en esa cuenta.",
+      "<strong>Lo personal sigue siendo personal.</strong> Elige <strong>Personal</strong> para tus propias cuentas. Solo se usan en tus conversaciones privadas con tus propios agentes.",
+      "<strong>Las contraseñas siguen en manos de las personas.</strong> Cuando una página necesita una contraseña o un código, el agente te lo pide con una tarjeta en la conversación. Lo que escribes va directamente al campo de esa página; el agente nunca lo ve y no se guarda en la conversación."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "note": "Ada es el nombre del agente.",
+    "items": [
+      { "term": "Ada tiene el control", "meaning": "El agente está trabajando en el navegador. Puedes mirar o tomar el control." },
+      { "term": "Tienes el control", "meaning": "Estás usando el navegador. El agente espera hasta que se lo devuelvas." },
+      { "term": "Tienes el control en otra ventana", "meaning": "Tomaste el control en otra ventana o pestaña. <strong>Tomar el control aquí</strong> lo traslada a esta." },
+      { "term": "Otra persona tiene el control", "meaning": "Otra persona está usando el navegador. Puedes mirar hasta que lo devuelva." },
+      { "term": "Nadie tiene el control", "meaning": "El navegador está abierto y nadie lo usa." },
+      { "term": "Solo visualización", "meaning": "Puedes ver este navegador, pero no usarlo; solo lo puede usar su propietario privado." },
+      { "term": "Navegador cerrado", "meaning": "El agente ha terminado con el navegador. Una ventana propia se cierra sola poco después." }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "La imagen de la esquina se actualiza cada segundo y medio; la columna Navegador y una ventana propia se actualizan con más frecuencia.",
+      "La imagen de la esquina solo observa. Si cierras la ventana en la que trabajabas, tu control termina por sí solo y el agente puede seguir.",
+      "En un teléfono, o cuando la conversación es muy estrecha, no hay imagen en la esquina; usa <strong>Navegador</strong> en la cabecera de la conversación.",
+      "Las capturas de pantalla y los archivos que descarga el agente se guardan en Documentos, donde tu equipo puede verlos.",
+      "Nessie Browser, el navegador integrado en Nessie en tu propio ordenador, ya se abre en una ventana propia. Todavía no muestra una imagen en la conversación."
+    ]
+  }
+}

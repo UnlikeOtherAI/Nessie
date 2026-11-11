@@ -1,4 +1,5 @@
 import type { TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { PreparedBoardResearchSponsor } from '@nessie/team-admin'
 import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -26,6 +27,7 @@ import type {
  * back, and the dispatcher records a failed, retryable delivery.
  */
 export type TicketWorkTrigger = {
+  boardResearchSponsor?: PreparedBoardResearchSponsor
   ownerOrigin?: ScheduledTriggerLaunchOrigin
   ownerPeople?: TicketAuthorizerPeople
   ownerGrant?: PrivateTicketOwnerGrant
@@ -53,7 +55,7 @@ export type TicketWorkEvent = {
    * own coding sessions ending a turn, interrupted, failed or closed
    * (`session`, T5).
    */
-  kind?: 'thread_message' | 'reminder' | 'document' | 'session'
+  kind?: 'thread_message' | 'reminder' | 'document' | 'session' | 'workflow'
   /**
    * A document change as its dispatcher already told it: metadata only, the
    * document named by title only where every reader of the channel may read
@@ -77,7 +79,7 @@ export type TicketWorkStartInput = {
   task: { id: string; projectId: string }
   event: TicketWorkEvent
   /** The person whose own move or create started the work. */
-  startedByUserId: string
+  startedByUserId: string | null
   deliveryId: string
 }
 

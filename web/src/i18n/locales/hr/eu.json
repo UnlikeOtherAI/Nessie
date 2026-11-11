@@ -10,8 +10,8 @@
     "gap": "Sve preciznije od toga — određena lokacija, grad ili podatkovni centar — ovdje se namjerno ne navodi, jer bi zastarjelo a da nitko ne primijeti."
   },
   "selfHosting": {
-    "title": "Uz vlastiti hosting izbor je u vašim rukama",
-    "setting": "<strong>Gdje radi instanca koju sami hostirate postavka je implementacije, a ne postavka proizvoda.</strong> Put s jednim strojem je Docker Compose stog koji postavljate na stroj po vlastitom izboru. U Terraform stablu za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi slijede regiju koju navedete.",
+    "title": "Vlastiti hosting za poslovne korisnike",
+    "setting": "Vlastiti hosting platforme Nessie namijenjen je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije. Za povezivanje vlastitog računala s Nessiejem instalirajte Nessie Computer. <strong>Gdje radi instanca koju sami hostirate postavka je implementacije, a ne postavka proizvoda.</strong> Put s jednim strojem je Docker Compose stog koji postavljate na stroj po vlastitom izboru. U Terraform stablu za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi slijede regiju koju navedete.",
     "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i prijenos u stvarnom vremenu oba su PostgreSQL — na putu nema Redisa ni brokera poruka, pa nema ni trećeg sustava koji bi trebalo smjestiti. A objektna pohrana kompatibilna je sa S3-om i nije vezana uz jednog dobavljača; referentna implementacija pokreće MinIO u kontejneru na privatnoj mreži bez vlastitog ulaza izvana. Dijelovi koji moraju negdje živjeti su baza podataka, objektna pohrana i dva Node servisa, a svi žive tamo gdje ih vi postavite. Kako to postaviti opisano je na <installation>stranici s uputama za instalaciju</installation>."
   },
   "holds": {

@@ -1,0 +1,69 @@
+{
+  "intro": "Klienci piszą do ciebie wszędzie: przez czat na twojej stronie, na Facebooku, Instagramie, we wspólnej skrzynce, SMS-em. Ktoś musi to wszystko przeczytać, odpowiedzieć na łatwe pytania, dopytać w trudnych i pamiętać, kto co powiedział. W Nessie to jedna skrzynka, którą współdzielą twój zespół i agenci, z jednym rekordem dla każdego klienta w tle.",
+  "video": {
+    "label": "Skrzynka wychodząca w Clients: osoba otwiera wiadomość przygotowaną przez agenta, czyta, dlaczego agent wybrał tę knajpę, wysyła ją, a następną odsyła agentowi z notatką.",
+    "caption": "Agent przygotował wprowadzenie dla każdej pobliskiej knajpy. Każde czeka w skrzynce wychodzącej wraz z uzasadnieniem, aż osoba je wyśle, zaplanuje albo odeśle."
+  },
+  "people": {
+    "title": "Ludzie i agenci w tej samej skrzynce",
+    "text": "Każda rozmowa trafia do <strong>Clients</strong>, niezależnie od kanału. Ty decydujesz, co agent na każdym kanale może robić: pomagać na prośbę, przygotowywać każdą odpowiedź do zatwierdzenia przez osobę albo odpowiadać samodzielnie. Każdy może nacisnąć <strong>Przejmij</strong> przy rozmowie, odpowiedzieć sam i oddać ją z powrotem. Gdy agent nie jest pewny, prosi o pomoc w rozmowie zamiast zgadywać.",
+    "figure": {
+      "alt": "Rozmowa na Facebooku w skrzynce Clients po przejęciu, z przyciskiem Wznów automatyczne odpowiedzi nad wiadomościami i polem odpowiedzi pod nimi.",
+      "caption": "Po przejęciu odpowiadasz sam; Wznów automatyczne odpowiedzi oddaje rozmowę agentowi."
+    },
+    "guide": "Jak odpowiadać, przypisywać i przekazywać: <guide>przewodnik po skrzynce Clients</guide>."
+  },
+  "crm": {
+    "title": "Jeden rekord dla każdego klienta",
+    "text": "Osoby i firmy, z ich polami, adresami e-mail i numerami, etapem w cyklu życia i każdą rozmową przypisaną do rekordu. Każdy, kto do ciebie napisze, staje się kontaktem sam z siebie; resztę dodaj ręcznie, z arkusza albo z kontaktów LinkedIn. Agenci odczytują i aktualizują te same rekordy co osoba, dla której pracują, więc lead znaleziony w badaniu i pytanie zadane na stronie trafiają do tego samego rekordu.",
+    "guide": "Jak importować, prowadzić listy i porządkować duplikaty: <guide>Kontakty i CRM</guide>."
+  },
+  "phone": {
+    "title": "Czat na stronie, Facebook, Instagram i SMS",
+    "text": "Dodaj dymek czatu na swojej stronie w kilka minut: wybierz kolor i wiadomość powitalną, wskaż foldery, z których agent może odpowiadać, i wklej jedną linijkę kodu. Połącz swoją stronę na Facebooku i konto na Instagramie, a ich prywatne wiadomości trafią do tej samej skrzynki. Własny numer komórkowy też przyniesie SMS-y. WhatsApp jest w drodze.",
+    "figure": {
+      "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",
+      "caption": "Zaprojektuj czat na stronie i zobacz go tak, jak zobaczą odwiedzający, a potem skopiuj jedną linijkę kodu."
+    },
+    "guide": "Krok po kroku dla każdego kanału: <guide>Połącz kanały z klientami</guide>."
+  },
+  "mailboxes": {
+    "title": "Wspólne skrzynki pocztowe",
+    "text": "Połącz adresy, które twoja firma już ma — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — a cały zespół odpowiada na nie z Clients. W poczcie agent przygotowuje odpowiedź, a osoba naciska Wyślij, więc nic nie wychodzi z adresu firmy bez czyjejś lektury."
+  },
+  "support": {
+    "title": "Obsługa klienta z twoich własnych dokumentów",
+    "text": "Wpisz to, co wiesz, do Dokumentów: godziny otwarcia, zasady zwrotów, ceny, odpowiedzi na dwadzieścia pytań, które dostajesz codziennie. Agent czatu na stronie odpowiada z wybranych przez ciebie folderów i wyłącznie z nich. Wszystko, na co nie umie odpowiedzieć, trafia do twojego zespołu."
+  },
+  "translation": {
+    "title": "Każdy język",
+    "text": "Klient pisze po japońsku; ty czytasz to po angielsku jednym naciśnięciem <strong>Przetłumacz wiadomość</strong>, a twoja odpowiedź wraca w języku klienta. Wiadomość z kampanii jest tłumaczona dla każdej osoby na język, który wskazano w jej rekordzie kontaktu, i widzisz każde tłumaczenie, zanim wyjdzie. Jakimi językami posługuje się każdy współpracownik, to ustawienie, a nie zgadywanie."
+  },
+  "newsletter": {
+    "title": "Newslettery, wysyłka zbiorcza i skrzynka wychodząca",
+    "text": "Zbuduj newsletter z bloków, sprawdź go we własnej skrzynce i wyślij na listę kontaktów z własnej poczty, a potem zobacz, kto go otworzył, kliknął albo zrezygnował. W przypadku krótkiej wiadomości do wielu osób — sklep w poniedziałek jest zamknięty — partia wysyłkowa idzie SMS-em lub e-mailem, a każda odpowiedź trafia do skrzynki. A gdy poprosisz agenta, by napisał do każdej znalezionej kawiarni, każda wiadomość czeka w skrzynce wychodzącej wraz z uzasadnieniem agenta, aż naciśniesz Wyślij.",
+    "figure": {
+      "alt": "Okno Przegląd i wysyłka dla partii wysyłkowej, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
+      "caption": "Zanim partia wysyłkowa wyjdzie, widzisz, co każdy język powie i kto został pominięty."
+    },
+    "guide": "Przeczytaj <newsletters>Newslettery i formularze</newsletters> oraz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>."
+  },
+  "social": {
+    "title": "Media społecznościowe, przez przeglądarkę",
+    "text": "Agenci mają <browsers>przeglądarki</browsers> — w chmurze albo na twoim komputerze. Zaloguj konto firmowe na Facebooku, Instagramie lub TikToku w przeglądarce zespołu raz, daj agentowi marketingowemu dostęp do przeglądarki, a będzie pracował tam tak, jak ty: publikował posty, które zatwierdziłeś, odpowiadał na komentarze twoim głosem i raportował wyniki."
+  },
+  "start": {
+    "title": "Zacznij w jedno popołudnie",
+    "steps": [
+      "Otwórz <strong>Clients</strong> i naciśnij <strong>Wypróbuj Clients za darmo przez miesiąc</strong>.",
+      "W <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> dodaj <channels>czat na stronie albo swoją stronę na Facebooku</channels>.",
+      "Przydziel agenta do kanału i wybierz <strong>Szkice do zatwierdzenia</strong>, abyś widział każdą odpowiedź, zanim wyjdzie.",
+      "<crm>Zaimportuj swoje kontakty</crm> z arkusza i umieść stałych klientów na liście.",
+      "Wyślij tej liście pierwszą <outreach>wiadomość zbiorczą</outreach> albo <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Zobacz, jak to wygląda w <restaurant>restauracji</restaurant>, <shop>sklepie</shop>, <hotel>hotelu</hotel> albo <escapeRoom>escape roomie</escapeRoom>, lub przeczytaj, jak działa <sales>dział sprzedaży</sales> na tych samych kanałach.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

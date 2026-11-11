@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Mihin tauluja tarvitaan",
+    "text": [
+      "Taulu näyttää projektin työn tikettinä sarakkeissa, joten kuka tahansa näkee, mikä odottaa, mikä liikkuu ja mikä on jumissa. Tiketti on yksi työ, josta vastaa yksi henkilö tai agentti, ja kaikki työhön liittyvä asuu tiketillä: kuvaus, tiedostot, kommentit ja tarkistuslista."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Taulut</strong>. Jokainen taulu on luetteloitu alla; projektin oletustaulu aukeaa ensin.",
+      "Puhelimella avaa projekti; taulut ovat palkkina taulun yläreunassa.",
+      "<strong>Luo uusi</strong> → <strong>Tiketti</strong> lisää tiketin mihin tahansa projektiin ja tauluun mistä tahansa sovelluksessa.",
+      "Tiketin etsiminen otsikon perusteella avaa sen sen taululta."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Tarvitset projektin; katso <projects>Projektit</projects>. Kuka tahansa, joka voi avata projektin, voi lukea sen taulut. Taulujen, sarakkeiden, tyyppien, tunnisteiden ja kenttien muuttaminen on projektin jäsenten sekä organisaation omistajien ja ylläpitäjien tehtävä."
+    ]
+  },
+  "boards": {
+    "title": "Taulut",
+    "text": [
+      "Projektissa voi olla useita tauluja, esimerkiksi yksi tiimiä kohden tai yksi työlaji kohden. Jokaisella taululla on omat sarakkeensa, tikettityyppinsä ja tunnisteensa sekä vain sille asetetut tiketit."
+    ]
+  },
+  "createBoard": {
+    "title": "Luo taulu",
+    "steps": [
+      "Projektit-luettelossa valitse <strong>+</strong> kohdan <strong>Taulut</strong> vierestä. Voit myös käyttää mitä tahansa taulua varten kohtaa <strong>Määritä</strong> → <strong>Uusi taulu…</strong>, tai projektin <strong>Asetukset</strong> → <strong>Taulut</strong> -kohdan <strong>Uusi taulu</strong>.",
+      "Anna sille <strong>Nimi</strong> ja halutessasi kuvake. Kuvake näkyy taulun paikkana Projektit-luettelossa.",
+      "Kohdassa <strong>Sarakkeet</strong> aloita oletussarakkeilla tai kopioi toisen taulun sarakkeet.",
+      "Valitse <strong>Luo taulu</strong>. Uusi taulu avautuu."
+    ]
+  },
+  "boardSettings": {
+    "title": "Taulun asetukset",
+    "text": [
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong> ja <strong>Yhdistetyt lähteet</strong>. Välilehdellä <strong>Yleiset</strong> nimeät taulun uudelleen, vaihdat sen kuvakkeen ja valitset <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tälle taululle."
+    ]
+  },
+  "columns": {
+    "title": "Sarakkeet",
+    "text": [
+      "Mukautetuilla tauluilla on sinun valitsemasi sarakenimet. Vaiheiden ja lähdetilojen kytkentäpainikkeet näkyvät vain, kun taululla on yhdistetty lähde. Olemassa olevat tiketin tilat ja agenttien työnkulut säilyvät, kun nimeät sarakkeita uudelleen tai järjestät ne uudelleen. Tämän luettelon järjestys on taulun vasemmalta oikealle -järjestys."
+    ],
+    "steps": [
+      "Avaa <strong>Taulun asetukset…</strong> → <strong>Sarakkeet</strong>.",
+      "Lisätäksesi sarakkeen kirjoita nimi <strong>Lisää sarake</strong> -kentän viereen ja valitse <strong>Lisää sarake</strong>. Emoji on valinnainen.",
+      "Nimeä sarake uudelleen muokkaamalla sen nimeä. Muuta järjestystä vetämällä sen kolmen palkin kahvasta ylös tai alas. Näppäimistöllä kohdista kahva, paina välilyöntiä, käytä ylä- ja alanuolia ja paina välilyöntiä uudelleen, jotta pudotat sen. Esc peruu siirron.",
+      "Jos tällä taululla on yhdistetty lähde, valitse jokaiselle sarakkeelle vaihe ja ulkoiset tilat, joita se näyttää. Muille tauluille yhdistetyt lähteet eivät lisää tänne kytkentäsäätimiä; katso <sources>Yhdistetyt taulun lähteet</sources>.",
+      "<strong>Poista</strong> poistaa sarakkeen. Sen tiketit siirtyvät saman vaiheen ensimmäiseen sarakkeeseen; työtä ei poisteta."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkistoi, siirrä tai poista taulu",
+    "text": [
+      "Valitse kohdassa <strong>Taulun asetukset…</strong> → <strong>Yleiset</strong> <strong>Poista taulu</strong> ja päätä, mitä tiketeille tapahtuu:"
+    ],
+    "items": [
+      "<strong>Arkistoi taulu</strong> säilyttää taulun ja sen tiketit vain luettavana arkistona kohdassa <strong>Asetukset</strong> → <strong>Taulut</strong> → <strong>Arkistoidut taulut</strong> ja pysäyttää sen synkronoinnin ja aikataulutetun työn.",
+      "<strong>Siirrä toiselle taululle</strong> siirtää jokaisen tiketin ja yhdistetyn lähteen valitsemallesi taululle säilyttäen niiden tilat, ja poistaa sitten tämän taulun.",
+      "<strong>Poista kaikki tiketit</strong> poistaa taulun ja kaikki sen tiketit kommentit mukaan lukien toisen vahvistuksen jälkeen. Asioita GitHubissa, Jirassa, Linearissa tai Trellossa ei kosketa."
+    ],
+    "after": [
+      "Projektissa on aina vähintään yksi taulu. Kun poistat oletustaulun, valitset samalla uuden oletuksen."
+    ]
+  },
+  "views": {
+    "title": "Näkymät ja suodattimet",
+    "text": [
+      "Taulun yläreunan säätimet muuttavat sitä, mitä näet, eivät koskaan itse työtä. Ne muistetaan osoitteessa, joten jakamasi linkki avaa saman näkymän."
+    ],
+    "items": [
+      "<strong>Määritä</strong> → <strong>Kortit</strong>, <strong>Rivit</strong> tai <strong>Lista</strong>. Kortit näyttää tiketit niiden sarakkeissa. Rivit näyttää yhden rivin kutakin korttia kohden. Lista näyttää kaikki tiketit yhdessä listassa, ja kunkin epicin tiketit ovat sen alla; <strong>Tiivistä kaikki</strong> ja <strong>Laajenna kaikki</strong> taittavat epicit.",
+      "Tyyppisuodatin (<strong>Kaikki tyypit</strong>) näyttää yhden tikettityypin tai tiketit, joilla on <strong>Ei tyyppiä</strong>.",
+      "Vastuuhenkilön suodatin (<strong>Kaikki vastuuhenkilöt</strong>) näyttää <strong>Minun ongelmani</strong>, <strong>Vastuuta ei ole määritetty</strong> tai yhden henkilön tai agentin tiketit.",
+      "<strong>Määritä</strong> → <strong>Näytä arkistoidut</strong> lisää viimeisen sarakkeen peruutetuille, epäonnistuneille ja arkistoiduille töille."
+    ]
+  },
+  "tickets": {
+    "title": "Tiketit"
+  },
+  "createTicket": {
+    "title": "Luo tiketti",
+    "steps": [
+      "Valitse taululla <strong>Uusi tehtävä</strong>. Muualta käytä <strong>Luo uusi</strong> → <strong>Tiketti</strong> ja valitse projekti ja taulu.",
+      "Kirjoita <strong>Otsikko</strong>. Kaikki muu on valinnaista: <strong>Tiivistelmä</strong>, <strong>Kuvaus</strong> (liitä tai pudota kuvia siihen), <strong>Tyyppi</strong>, <strong>Epic</strong>, <strong>Prioriteetti</strong>, <strong>Vastuuhenkilö</strong>, <strong>Määräaika</strong>, <strong>Tunnisteet</strong> ja mahdolliset mukautetut kentät.",
+      "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen."
+    ],
+    "after": [
+      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."
+    ]
+  },
+  "assign": {
+    "title": "Anna se henkilölle tai agentille",
+    "text": [
+      "Avaa tiketti ja valitse <strong>Vastuuhenkilö</strong>. Luettelossa ovat sekä henkilöt että agentit. Henkilö näkee tiketin projektin yleiskatsauksen kohdassa <strong>Sinun työsi</strong>, ja <strong>Taulut</strong>-kohta laskee sen mukaan. Agentti aloittaa tiketillä, kun taululla on sille työnkulku; katso <agents>Agentit taululla</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Siirrä tiketti",
+    "text": [
+      "Vedä kortti toiseen sarakkeeseen tai muuta tiketin kohtaa <strong>Sarake</strong>. Tiketin tila seuraa sarakkeen vaihetta. Vedä kortti toisen kortin päälle, jolloin molemmat menevät samaan epiciin."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentit, tiedostot, dokumentit ja tunnisteet",
+    "text": [
+      "Napsauta korttia avataksesi sen. Jokainen kenttä tallentuu heti, kun muutat sitä."
+    ],
+    "items": [
+      "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",
+      "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata.",
+      "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi taulukko</strong>, joka kuuluu tikettiin.",
+      "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset."
+    ]
+  },
+  "checklist": {
+    "title": "Tarkistuslistat",
+    "text": [
+      "Tarkistuslista jakaa tiketin vaiheisiin, joista kussakin on tilaa löydetylle. Tiketillä työskentelevät ihmiset ja agentit rastittavat vaiheita edetessään."
+    ],
+    "steps": [
+      "Avaa tiketti ja valitse välilehti <strong>Tarkistuslista</strong>.",
+      "Anna tarkistuslistalle otsikko ja valitse <strong>Luo tarkistuslista</strong>.",
+      "Kirjoita jokainen vaihe ja valitse <strong>Lisää vaihe</strong>. <strong>Muokkaa vaihetta</strong> lisää ohjeita; nuolilla järjestät uudelleen; <strong>Poista</strong> poistaa vaiheen.",
+      "Rastita vaihe, kun se on valmis, ja kirjoita sen alle tulos."
+    ]
+  },
+  "finish": {
+    "title": "Viimeistele, arkistoi tai peruuta",
+    "items": [
+      "Tiketti on valmis, kun se saavuttaa <strong>Valmis</strong>-sarakkeen.",
+      "<strong>Määritä</strong> → <strong>Arkistoi kaikki valmiit</strong> tai <strong>Arkistoi vanhemmat kuin viikko</strong> siivoaa valmiit tiketit pois Valmis-sarakkeesta. Ne pysyvät valmiina ja tulevat takaisin <strong>Näytä arkistoidut</strong> -kohdassa, jossa <strong>Palauta arkistosta</strong> palauttaa yhden.",
+      "<strong>Peruuta tehtävä</strong> tiketin alalaidassa poistaa sen taululta. Peruutetun tai epäonnistuneen tiketin voi palauttaa painikkeella <strong>Palauta</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tikettityypit ja epicit",
+    "text": [
+      "Tikettityyppi kertoo, mikä tiketti on: virhe, ominaisuus, suunnittelutyö. Jokaisella taululla on omat tyyppinsä; uudella taululla on valmiina Bug, Feature ja Epic. Avaa <strong>Taulun asetukset…</strong> → <strong>Tyypit</strong>. Valitse tyypin vieressä kynän <strong>Muokkaa</strong>-painike, vaihda sen nimi ja valitse <strong>Tallenna</strong> tai <strong>Peruuta</strong>. Värin ja merkin säätimet muuttavat sitä, miten tyyppi näkyy. Järjestä tyyppejä vetämällä samaa kolmen palkin kahvaa kuin Sarakkeet-välilehdellä; näppäimistön säätimet toimivat samalla tavalla. Tämä on järjestys, joka näytetään, kun valitset tiketin tyypin.",
+      "<strong>Uusi tyyppi</strong> lisää tyypin nimellä, värillä ja merkillä. Tyyppi on joko tavallinen tiketti tai epic, joka valitaan luotaessa. Tyypin poistaminen kysyy, mikä tyyppi sen tiketeille annetaan sen sijaan."
+    ]
+  },
+  "epics": {
+    "title": "Epicit",
+    "text": [
+      "Epic on tiketti, joka pitää sisällään muita samalla taululla olevia tikettejä, jotta suurempaa työkokonaisuutta voi seurata yhtenä. Tyyppi on joko tavallinen tiketti tai epic, ja se valitaan tyyppiä luotaessa."
+    ],
+    "items": [
+      "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle.",
+      "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin.",
+      "Epic ei voi olla toisen epicin sisällä."
+    ]
+  },
+  "labels": {
+    "title": "Tunnisteet",
+    "text": [
+      "Tunnisteet ovat tikettien lajitteluun käytettäviä merkkejä: kauppa, asiakas, tiimi. Ne kuuluvat taululle. Lisää niitä tiketistä tai kohdassa <strong>Taulun asetukset…</strong> → <strong>Tunnisteet</strong> painikkeella <strong>Uusi tunniste</strong>, jolloin jokaisen voi nimetä uudelleen, värittää uudelleen tai poistaa."
+    ]
+  },
+  "fields": {
+    "title": "Mukautetut kentät",
+    "text": [
+      "Mukautetut kentät tallentavat kaiken, mitä tiketti tarvitsee nimensä, prioriteettinsa ja määräaikansa lisäksi, kuten budjetin, kaupan tai linkin. Ne kuuluvat projektiin, joten tiketillä on samat kentät jokaisella taululla."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Kentät</strong> tai <strong>Hallinnoi kenttiä…</strong> mistä tahansa tiketistä.",
+      "Kirjoita nimi <strong>Lisää kenttä</strong> -kentän viereen, valitse sen tyyppi — <strong>Teksti</strong>, <strong>Numero</strong>, <strong>Päivämäärä</strong>, <strong>Linkki</strong>, <strong>Valinta</strong>, <strong>Monivalinta</strong> tai <strong>Henkilö</strong> — ja valitse <strong>Lisää kenttä</strong>.",
+      "Valintakenttää varten lisää vaihtoehdot. Kytke <strong>Näytä kortissa</strong> päälle, jotta arvo näkyy taululla."
+    ],
+    "after": [
+      "Kentän tyyppiä ei voi vaihtaa, kun se on olemassa; lisää sen sijaan uusi kenttä. Kentän poistaminen poistaa sen arvon jokaiselta projektin tiketiltä."
+    ]
+  },
+  "agents": {
+    "title": "Agentit taululla",
+    "text": [
+      "Agentit työstävät tikettejä samalla tavalla kuin ihmiset: ne lukevat tiketin ja projektin dokumentit, kommentoivat, liittävät tekemänsä, rastittavat tarkistuslistan ja siirtävät kortin. Niitä käynnistää taulun työnkulku, joka kirjoitetaan kerran tavallisin sanoin.",
+      "Tikettityö, joka ajetaan tietokoneillasi, kuten koodaus, on kuvattu kohdassa <development>Kehitys</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Aseta työnkulku Project Managerilla",
+    "steps": [
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>.",
+      "Kohdassa <strong>Yleiset</strong>, osiossa <strong>Project Manager</strong>, valitse <strong>Aseta Project Managerilla</strong>. Yksityinen keskustelusi Project Managerin kanssa avautuu, ja se tuntee jo taulun.",
+      "Kerro, mitkä tiketit agenttien pitää ottaa ja miten: esimerkiksi ”kun Design-tiketti annetaan Copywriterille, kirjoita teksti ja siirrä se Tarkistukseen” tai ”jokainen tältä taululta Tehtävänä-sarakkeeseen tuleva tiketti menee Toimittajatiedustelijalle”.",
+      "Project Manager asettaa työnkulun ja kertoo, mitä se tallensi."
+    ],
+    "after": [
+      "Sarake, jonka tiketit agentti ottaa, näyttää <strong>Agentin työnkulku</strong> ja agentin nimen. Kortti, jolla agentti työskentelee, näyttää sen, ja tiketti näyttää agentin edistymisen. Tiketin siirtäminen Valmis-sarakkeeseen tai sen uudelleen antaminen päättää agentin työn sillä. Vain henkilön toimi taululla käynnistää uuden työn; agentti ei koskaan aloita itse."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Tehtävänä</strong>, <strong>Työn alla</strong>, <strong>Tarkistus</strong>, <strong>Valmis</strong>: neljä vaihetta, joihin sarake voi kuulua.",
+      "<strong>Prioriteetti</strong>: <strong>Matala</strong>, <strong>Keskitaso</strong>, <strong>Korkea</strong> tai <strong>Kiireellinen</strong>.",
+      "<strong>Oletustaulu</strong>: taulu, jolle projekti avautuu ja jolle ilman taulua luodut tiketit päätyvät.",
+      "<strong>Arkistoitu</strong>: valmis työ, joka on siirretty pois Valmis-sarakkeesta, tai taulu, joka on pidetty vain luettavana.",
+      "<strong>Odottaa hyväksyntää</strong>: agentti on pyytänyt henkilöä hyväksymään vaiheen ennen kuin se jatkaa."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Taulu näyttää enintään 500 tikettiä, viimeksi päivitetty ensin, ja kertoo, jos niitä on enemmän.",
+      "Tikettejä peruutetaan tai arkistoidaan, ei poisteta yksi kerrallaan. Koko taulun tikettien poistaminen on valinta kohdassa <strong>Poista taulu</strong>.",
+      "Tiketti pysyy taulullaan. Jos haluat siirtää kaikki tiketit toiselle taululle, käytä <strong>Siirrä toiselle taululle</strong> -vaihtoehtoa taulua poistaessa.",
+      "Tunnisteet ja tyypit kuuluvat taululle; mukautetut kentät kuuluvat koko projektiin.",
+      "Myös GitHubin, Jiran, Linearin tai Trellon työ voi näkyä taululla; katso <sources>GitHubin, Jiran, Linearin tai Trellon yhdistäminen</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Taulu nimeltä Launch board, jossa on neljä saraketta: Tehtävänä, Työn alla, Tarkistus ja Valmis. Kortit näyttävät tyypin, tunnisteet, budjetin, vastuuhenkilön — henkilön tai agentin, kuten Copywriterin — kommenttimäärät ja määräajat. Epicit, kuten Menu photography, ryhmittelevät tikettinsä kussakin sarakkeessa.",
+      "caption": "Taulu Kortit-näkymässä. Epicit ryhmittelevät tikettinsä kussakin sarakkeessa."
+    },
+    "phone": {
+      "alt": "Sama taulu puhelimella: taulun nimi, Uusi tehtävä, palkki kahden taulun kanssa ja Tehtävänä-sarakkeen kortit.",
+      "caption": "Puhelimella taulut ovat palkkina yläreunassa."
+    },
+    "newBoard": {
+      "alt": "Uusi taulu -ikkuna, jossa on Nimi-kenttä ja kuvake, Sarakkeet-valinta asetettuna aloittamaan oletussarakkeilla ja painike Luo taulu.",
+      "caption": "Taulun luominen."
+    },
+    "columns": {
+      "alt": "Taulun asetusten Sarakkeet-välilehti: Tehtävänä, Työn alla, Tarkistus ja Valmis, kullakin emoji, nimi, vaihe ja Poista, sekä rivi sarakkeen lisäämistä varten.",
+      "caption": "Taulun asetukset → Sarakkeet."
+    },
+    "list": {
+      "alt": "Lista-näkymä: jokainen tiketti yhdellä rivillä tyyppinsä, sarakkeensa, vastuuhenkilönsä, prioriteettinsa ja määräaikansa kanssa; epicien Allergeenit-tunnisteen ja Menu photography -epicin tiketit on sisennetty niiden alle.",
+      "caption": "Lista-näkymä asettaa kunkin epicin tiketit sen alle."
+    },
+    "ticket": {
+      "alt": "Avoin tiketti, Write the menu descriptions: otsikko, tiivistelmä, kuvaus, dokumentit, liitetty PDF ja kommentit Mayalta, Copywriter-agentilta ja Tomilta; oikealla sen tyyppi, epic, prioriteetti, vastuuhenkilö Copywriter, määräaika, sarake, tunnisteet ja mukautetut kentät.",
+      "caption": "Agentille annettu tiketti ja siitä käyty keskustelu."
+    },
+    "checklist": {
+      "alt": "Tiketin Tarkistuslista-välilehti otsikolla Menu copy, neljällä vaiheella; kaksi ensimmäistä on rastitettu ja niissä on muistiinpanot löydöksistä.",
+      "caption": "Tarkistuslista, kaksi vaihetta valmiina."
+    },
+    "fields": {
+      "alt": "Projektin mukautetut kentät: Budget (€) numerona, Shop valintana vaihtoehdoilla Harbour Street, Old Town ja Both shops sekä Recipe sheet linkkinä, kullakin Näytä kortissa -kytkin.",
+      "caption": "Asetukset → Kentät."
+    },
+    "projectManager": {
+      "alt": "Taulun asetusten Yleiset-välilehti taulun nimellä, kuvakkeella, huomautuksella että tämä on oletustaulu, Project Manager -osio painikkeella Aseta Project Managerilla sekä Poista taulu.",
+      "caption": "Taulun asetukset → Yleiset, missä Project Manager on."
+    }
+  }
+}

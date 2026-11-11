@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Hvað Nessie Computer er",
+    "agentHasNoComputer": "Umboðsmaður í Nessie hefur enga tölvu. Hann getur lesið það sem er í Nessie, talað við fólk og kallað á tengd verkfæri yfir netið — en hann getur hvorki opnað skrá á fartölvu, keyrt skipun né skoðað síðu sem er aðeins til bak við innskráningu einhvers. Nessie Computer er leiðin til að gefa honum vél til að vinna á.",
+    "daemon": "Nessie Computer er lítið forrit sem þú setur upp á tölvu sem þú stjórnar. Það tengist út á Nessie-tilvikið þitt, sannar hvaða vél það er með lykli sem yfirgefur aldrei hýsilinn, og býður síðan fast, nefnt sett af aðgerðum — ekkert annað. Verk berast sem einstakar undirritaðar skipanir; niðurstöður koma til baka sem takmarkaðar, skipulagðar kvittanir. Vélin tekur aldrei við innkomandi tengingu frá Nessie.",
+    "isNot": "Það skiptir máli að vera nákvæmur um hvað Nessie Computer er <strong>ekki</strong>, því flest tól fyrir fjaraðgang eru eitt af þessu og Nessie Computer er vísvitandi ekkert af þeim. Hér er enginn SSH, engin almenn fjarskel, engin tenging við flugstöðvarsýnarforrit sem þú hefur þegar opið, engin inntak úr skýinu og enginn almennur staðarnetsmilliþjónn. Það er ekki MCP-þjónn, og ekki gámur eða skýjakeyrsluumhverfi — Nessie hefur þau þegar, og þau eru annað mál. Tölva er endapunktur með getu og lokaðan lista yfir aðgerðir, og sá listi er allur flöturinn.",
+    "development": "Til að gefa tölvu forritunarvinnu — verkmiða sem umboðsmaður tekur upp, og Claude Code- og Codex-setur sem þú fylgist með og svarar í Þróun — sjá <development>Þróun</development>. Til að leyfa umboðsmönnum þínum að nota gervigreind frá henni — Codex, Claude Code eða líkani sem þú hýsir — sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
+    "owner": {
+      "heading": "Hver getur notað tölvu",
+      "intro": "Tölva tilheyrir þeim sem tengdi hana, og hún byrjar sem þeirra ein. Þau, eða hver sem þau gera að stjórnanda, ákveða hver annar má nota hana á flipanum <strong>Fólk</strong> tölvunnar, og hvaða umboðsmenn á flipanum <strong>Umboðsmenn</strong>.",
+      "headers": {
+        "scope": "Hver",
+        "invoke": "Hvað þau geta gert",
+        "manage": "Hvernig þau fá hana"
+      },
+      "rows": [
+        {
+          "scope": "Eigandi",
+          "invoke": "Notar hana, stýrir henni, og svarar og lokar forritunarsetum hennar. Sérhver seta á henni keyrir í nafni þessa aðila.",
+          "manage": "Að tengja tölvuna. Eignarhald færist ekki til neins annars."
+        },
+        {
+          "scope": "Tiltekinn aðili",
+          "invoke": "<strong>Getur notað</strong>: ræsir hvaða umboðsmann sem er leyfður á henni, í eigin vinnu. <strong>Stjórnandi</strong>: stýrir líka umboðsmönnum hennar, deilingu og líftíma.",
+          "manage": "<strong>Bæta við fólki</strong> á flipanum Fólk."
+        },
+        {
+          "scope": "Verkefni",
+          "invoke": "Meðlimir þess nota hana í vinnu verkefnisins.",
+          "manage": "<strong>Bæta við verkefni</strong> á flipanum Fólk."
+        },
+        {
+          "scope": "Allir í teyminu",
+          "invoke": "Allir í teyminu, nú eða síðar, geta notað hana.",
+          "manage": "Rofinn <strong>Allir í</strong> á flipanum Fólk."
+        }
+      ],
+      "lastAdmin": "Deiling með verkefni eða öllu teyminu gerir líka stjórnendum teymisins kleift að stýra tölvunni. Eignarhald á fyrirtækinu gefur ekki aðgang að einkatölvu einhvers af sjálfu sér, og tölva tengd einu teymi birtist aldrei í öðru. Notkun tölvu opnar ekki samtöl annarra á henni."
+    }
+  },
+  "operations": {
+    "heading": "Það sem umboðsmaður getur í raun gert með henni",
+    "intro": "Aðgerðaorðaforðinn er fastur í kóðanum, en ekki stilltur fyrir hverja uppsetningu. Hann skiptist í tvennt, og skiptingin ræður því hvað þú þarft að setja upp: sumar aðgerðir þjónar Nessie Computer úr eigin vinnumöppu án nokkurrar sýndarvélar, og hinar þurfa gestasýndarvél fyrir hverja setu á hýsilinum.",
+    "headers": {
+      "operation": "Aðgerð",
+      "does": "Hvað hún gerir",
+      "guest": "Gestasýndarvél"
+    },
+    "yes": "Já",
+    "no": "Nei",
+    "rows": {
+      "fileRead": "Listar og les skrár undir þeirri einu vinnumöppurót sem var valin við pörun.",
+      "fileWrite": "Skrifar í afrit með copy-on-write af þeirri vinnumöppu. Hún opnar aldrei raunverulegu rótina til skrifa.",
+      "review": "Skilar því sem drögin breyttu — allt að 100 hlutfallslegum slóðum með gerð og bætafjölda, auk samantektar á manifesti. Hún ber engar skráarefni.",
+      "stop": "Rífur niður setuna sem keyrslan á.",
+      "run": "Keyrir eina skipun sem skeljarlaus skipanavigur í gesti án útgangs. Hvergi á þessari leið er skeljastrengur.",
+      "browser": "Stýrir vafra inni í gestinum gegn lista yfir uppruna sem er stilltur á vélinni. Athugun skilar takmörkuðu aðgengistré og valfrjálsri minnkaðri mynd; aðgerðir eru að fara á vefslóð, smella, skrifa, ýta og fletta gegn hnút sem umboðsmaðurinn hefur nýlega skoðað — aldrei vali, hnitum eða skriftu.",
+      "coding": "Ræsir stýrða Codex-setu í gestinum og les til baka skipulagt lífsferilsástand. Hér er engin tenging við flugstöð og engin fyrirmælarás: umboðsmaðurinn kemst að því hvort setan keyrir, ekki hvað er á skjánum hennar.",
+      "promote": "Beitir yfirförnum drögum á raunverulegu vinnumöppuna. Þetta er eina aðgerðin sem skrifar á hýsilinn, og hún er vísvitandi ekki boðin líkönum yfirhöfuð."
+    },
+    "bundle": "Aðgerðirnar sem þurfa engan gest mynda <strong>vinnumöppubúntinn</strong>. Hýsill sem getur ekki ræst gest er ekki biluð tölva: hann tengist eðlilega, tilkynnir sandkassabakenda sinn sem <code>none</code>, og býður vinnumöppubúntinn og ekkert annað. Þetta er staðan sem útgáfa af Windows án Hyper-V, eða Linux-vél þar sem notandinn getur ekki notað <code>/dev/kvm</code>, endar í, og viðmótið nefnir hana í stað þess að mistakast óskýrt.",
+    "browserNote": "Vafravinna er aldrei eitthvað sem umboðsmaður byrjar af eigin frumkvæði. Venjuleg leið fyrir bindingu einnar aðgerðar hafnar <code>browser.open</code> og <code>browser.observe</code> algerlega; vafrakeyrsla er ræst af manneskju úr rás, sem eitt búnt af fjórum aðgerðum á nýrri keyrslu, og ekki er hægt að bæta við neinni frekari bindingu síðar. Stýrðar forritunarsetur virka eins.",
+    "unavailable": "Tveir hópar til viðbótar eru til í kóðanum og eru vísvitandi ekki tiltækir. Aðgerðir til að stýra Chrome-flipa þar sem innskráning er þegar til staðar hafa fullkomna staðbundna útfærslu og native-messaging viðbót, en stýriflöturinn neitar að auglýsa þær þar til þjónninn getur sannað að upprunalega samtalið var einkamál og skráð hver miðlaði hverju — grunnurinn er óvirkur af ásettu ráði, og viðbótin er ekki send með í hvorugum uppsetningarpakkanum. Auk þess eru nokkrar forritunaraðgerðir — tenging, fyrirmæli, truflun og lokun — nefndar í skemunni en hafa enga útfærslu, þannig að ekki er hægt að veita þær."
+  },
+  "how": {
+    "heading": "Hvernig þetta virkar",
+    "outbound": {
+      "heading": "Tengingin er alltaf út á við",
+      "body": "Nessie Computer myndar útgáfutengingar um HTTPS og WSS við Nessie API-ið þitt og ekkert annað. Nessie hringir aldrei í fartölvu, geymir aldrei vistfang fyrir hana, og meðhöndlar aldrei vörulistaenda sem flutningsleið að vél. Þess vegna virkar þetta frá heimaneti, á bak við NAT, á fyrirtækja-VPN, án portframsendingar og án innkomandi eldveggsreglu — og þess vegna er það að hætta Nessie Computer fullkomin og tafarlaus aftenging.",
+      "https": "API-uppruninn verður að vera HTTPS. Eina undantekningin er lúpbakavistfang fyrir fólk sem keyrir Nessie á eigin vél, á bak við eigin umhverfisbreytu; ekkert venjulegt flagg breytir framleiðsluuppruna í venjulegt HTTP."
+    },
+    "pairing": {
+      "heading": "Tenging sannar vél og manneskja staðfestir hana",
+      "twoSided": "Tenging er tvíhliða sönnun. Nessie Computer biður Nessie um átta stafa parkóða sem gildir í tíu mínútur og virkar einu sinni; Nessie geymir aðeins það sem þarf til að finna þá tilraun.",
+      "machine": "Á vélinni býr Nessie Computer til Ed25519-lyklapar, geymir hann í geymslu sem stýrikerfið verndar og eigandinn einn hefur aðgang að, og skrifar nákvæmlega undirritaða beiðnina á disk <em>áður</em> en neitt netkall er gert — þannig að týnt svar er hægt að endurreyna með sama undirbúna lyklinum í stað þess að tengjast tvisvar án þess að nokkur viti. Nessie geymir opinberu lykilinn og fingrafar hans. Það geymir aldrei einkalykilinn.",
+      "confirm": "Innskráð manneskja slær síðan kóðann inn í Nessie, eða fylgir eigin tengli forritsins. Nessie sýnir þeim heiti tölvunnar og stýrikerfi hennar og biður um <strong>Tengja</strong>; ekkert er staðfest fyrr en sá hnappur er ýttur. Ekki er hægt að ljúka tengingu úr spjalltexta eða flugstöðvarskrá: hún krefst ásetts mannlegs verks í vef- eða skjáforritinu.",
+      "lostKey": "Vél sem týnir lyklinum sínum getur ekki endurheimt skrána sína. Hún er aftengd og tengd aftur sem ný tölva. Lyklaskipti eru hins vegar ein færsla undirrituð bæði af gamla og nýja lyklinum."
+    },
+    "descriptor": {
+      "heading": "Lýsingin er undirrituð fullyrðing vélarinnar um sjálfa sig",
+      "claim": "Tengd tölva birtir <strong>lýsingu</strong>: undirritaða, einhliða endurskoðaða yfirlýsingu um skipulagsstaðreyndir einar — hvaða aðgerðaskemur hún styður, auðlinda- og netmörk hennar, stýrikerfi hennar og samantekt á staðbundinni stefnu hennar. Hún ber engar hýsilslóðir og skapar ekkert vald í skýinu.",
+      "review": "Rétt undirrituð endurskoðun tekur gildi um leið og hún berst; það er ekkert sérstakt yfirferðarskref. Það sem tölvan býður er enn ákveðið af eigin staðbundnum stillingum, og endurskoðanir fara aðeins fram á við, þannig að eldri fullyrðing er ekki hægt að endurspila.",
+      "signature": "Vertu skýr um hvað undirritunin sannar. Lýsing sem er undirrituð með lykli tengdrar tölvu sannar að sá lykill gerði fullyrðinguna. Hún sannar ekki að hýsillinn sé óskemmdur, og viðmótið verður að segja það."
+    },
+    "dispatch": {
+      "heading": "Sending: frambjóðandi, binding, skipun, kvittun",
+      "candidate": "Umboðsmaður nefnir aldrei tölvu. Áður en keyrsla getur notað tölvu breytir Nessie rökrænni aðgerð í ógagnsæjan, skammlífan <em>tiltækniframbjóðanda</em>. Svarið inniheldur ekkert tölvuauðkenni; gagnagrunnurinn geymir aðeins samantekt á meðhöndlinum ásamt því hver og hvað hann var leystur fyrir. Líkön og biðlarar fá meðhöndil, ekki velanlega vél.",
+      "resolver": "Tiltækni er einn leysir, notaður eins af API-inu, verkvinnslunni, viðmótinu og aðstoðarmanninum:",
+      "binding": "Neysla frambjóðandans býr til <strong>bindingu</strong> undir læsingu gagnagrunnsins sem athugar öll þessi hlið aftur í annað sinn og færir einhliða girðingu áfram. Sending athugar þau aftur. Afleiðingin er að heimild sem er afturkölluð, stefna sem er þrengd eða tölva sem er aftengd milli tveggja skrefa stöðvar verkið í stað þess að það sé tekið eftir síðar — og endurtekning getur aldrei lent á annarri vél en þeirri sem keyrslan var bundin við.",
+      "queue": "Skipunin sjálf er á venjulegu biðraðarverki Nessie og lífsferli tólakalla, en ekki á annarri sér röð. Nessie Computer biður um verk yfir auðkennda stjórnrás sína; ekki er ýtt á það. Skipun fer í gegnum fjórar kvittanir og engar aðrar:",
+      "frames": "Hver rammi bindur skipanaauðkenni, uppruna keyrslunnar, girðingu bindingarinnar, endurskoðun getunnar, gildistíma, idempotency-lykil og samantektir á bæði skipanavísum og efni. Nessie Computer hafnar misræmi, úreltri stefnu, endurspilun eða annarri niðurstöðu fyrir skipun sem það hefur þegar lokið. Vísar og lokaniðurstöður eru dulkóðaðar með AES-256-GCM í hvíld; gagnagrunnurinn geymir afmarkaðan dulritunartexta og staðlaðar samantektir, ekki efnið sjálft.",
+      "unknown": "Ef staðfesting týnist gerir Nessie <em>ekki</em> ráð fyrir árangri. Skipunin er skráð sem óþekkt niðurstaða og keyrslan fylgir venjulegri endurheimtarleið; Nessie Computer, sem skráir hverja afhenta skipun í dagbók á staðnum áður en vinna hefst, endurtekur ekki aukaverkunina. Seinkuð kvittun getur samt eytt óvissunni heiðarlega."
+    },
+    "trust": {
+      "heading": "Traustsmörk",
+      "headers": {
+        "principal": "Aðili",
+        "can": "Getur",
+        "cannot": "Getur ekki"
+      },
+      "rows": [
+        {
+          "principal": "Manneskja",
+          "can": "Tengja tölvu, stýra henni þegar hún hefur rétt til þess, staðfest aðgang og breytingar á stefnu, og gert hlé á henni á tölvunni sjálfri.",
+          "cannot": "Víkka stefnu sem vélin sjálf hafnar, eða gera nokkuð án núverandi réttar."
+        },
+        {
+          "principal": "Umboðsmaður, þar með talinn persónulegi aðstoðarmaðurinn",
+          "can": "Kalla á aðgerð sem er þegar tiltæk honum; undirbúa tillögu að breytingu á aðgangi fyrir þann sem bað um hana.",
+          "cannot": "Stjórna aðgangi, samþykkja sjálfan sig, velja vél, breyta staðbundinni stefnu, eða beita breytingu sem hann undirbjó."
+        },
+        {
+          "principal": "Stjórnflötur Nessie",
+          "can": "Leysa úr tiltækni, binda keyrslu, leigja skipanir, geyma ritskoðaðar staðreyndir í endurskoðun.",
+          "cannot": "Hringja í vélina, víkka staðbundna stefnu, ná í hýsilskilríki, eða meðhöndlað flugstöðvartexta sem heimild eða niðurstöðu."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Framfylgja staðbundinni stefnu, tengjast út á við, keyra gestinn og gáttina, staðfesta skipanir, og hafna öllu nýju verki meðan eigandi þess hefur gert hlé.",
+          "cannot": "Víkka eigið umfang, samþykkja úrelt eða endurspilað verk, birta vinnusvæði hýsilsins eða skilríki beint, eða senda hrá staðbundin gögn í endurskoðunarslóðina."
+        },
+        {
+          "principal": "Gestasýndarvélin og verkfærin í henni",
+          "can": "Vinna í copy-on-write sandkassa, ná í netið aðeins um gáttina.",
+          "cannot": "Ná í hýsilskrár, hýsilskilríki, beint net eða DNS, eða kynna breytingu á hýsli."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Uppsetning Nessie Computer og tenging teymis",
+    "summary": "Settu upp Mac CLI með Homebrew, Mac-forritin með Homebrew casks, Linux CLI með APT eða DNF, eða Nessie Computer fyrir Windows með WinGet. Sérhvert tengt teymi hefur sínar eigin heimildir, geymdar á tölvunni. Nessie stýrir aðgangi innan teymisins; það getur ekki breytt staðbundnum auðlindum.",
+    "guide": "<setup>Uppsetningarleiðbeiningarnar</setup> hafa nákvæmar skipanir, flæði átta stafa kóðans, staðbundnar stillingar, ræsingu, uppfærslur og fjarlægingu.",
+    "proven": {
+      "heading": "Hversu langt hver vettvangur hefur í raun verið sannaður",
+      "body": "Staða þriggja gestakassanna er ólík, og munurinn skiptir máli. macOS er bakendinn með virka, prófaða gestaleið. Firecracker-bakendinn á Linux og Hyper-V-bakendinn á Windows eru útfærðir og þaktir prófunum á hýsilhliðinni — ræsiröðin, diskamyndirnar, stjórn- og útgöngutengingarnar, drögareglan — en enginn gestur hefur enn ræst á raunverulegum vélbúnaði í samfelldri samþættingu þessa verkefnis, því það þarf vél með KVM eða Hyper-V og verkin sem myndu sanna það hafa aldrei haft slíka vél. Vinnumöppubúntinn, sem þarf engan gest, er prófaður frá enda til enda á Windows gegn raunverulegri stjórnlykkju. Meðhöndlaðu aðgerðir með gesti á Linux og Windows sem ósannaðar þar til þú hefur sannað þær á þínum eigin vélbúnaði. Pörunarskjárinn í Nessie segir það sama með sínum eigin orðum."
+    }
+  },
+  "security": {
+    "heading": "Öryggi og einangrun",
+    "root": {
+      "heading": "Ein vinnumöppurót, og slóð hennar helst á vélinni",
+      "selection": "Pörun velur nákvæmlega eina staðlaða vinnumöppurót: eina möppu, ekki safn af möppum, og aldrei næsta sameiginlega foreldri þeirra. Nessie er sagt grunnheiti rótarinnar, þannig að manneskja getur þekkt mörkin í viðmótinu; öll slóðin helst í stöðu vélarinnar sem aðeins eigandinn hefur aðgang að og er aldrei send upp. Hægt er að breyta rótinni, en aðeins eftir að allar staðbundnar drög og sandkassar hafa verið fjarlægðir, og það býr til nýja lýsingarendurskoðun sem fer í gegnum sömu mannlegu yfirferð og hver önnur breyting á stefnu. Hún getur aldrei þanist þegjandi út í foreldramöppu.",
+      "paths": "Skráaðgerðir taka aðeins við hlutfallslegum slóðum. Þær hafna yfirferð og sérhverjum táknrænum tengli í slóðinni, athuga aftur að stillta rótin sé enn venjuleg mappa, og skila afmörkuðum skipulögðum niðurstöðum sem innihalda enga hýsilslóð."
+    },
+    "writes": {
+      "heading": "Skrifað er í afrit, og aðeins manneskja beitir þeim",
+      "draft": "Umboðsmaður skrifar aldrei í skrárnar þínar. <code>file.write</code> býr til afmarkað copy-on-write tré undir eigin ástandsmöppu Nessie Computer, lykilað við keyrsluna, og síðari lestur og listar fyrir þá keyrslu sjá drögin. Verk í gestinum, þar með taldar forritunarsetur, nota sama copy-on-write vinnusvæði.",
+      "promote": "Að beita drögum á raunverulegu vinnumöppuna er ein aðgerð — <code>workspace.promote</code> — og það er eina hýsilskrifun í kerfinu. Hún hefur enga skemu sem líkanið sér: enginn umboðsmaður, enginn aðstoðarmaður og engin slóð sem kallandinn gefur getur breytt drögum í hýsilskrifun. Þess í stað opnar manneskja <strong>Yfirfarnu drögin þín</strong>, ýtir á <strong>Yfirfara beitingu</strong> og staðfestir með núverandi lykilorði sínu. Þjónninn athugar síðan aftur staðfesta yfirferðarsamantektina, samantekt manifestsins, upprunakeyrsluna, notandann og umboðsmanninn, heimildarendurskoðunina, aðgerðarheimildina og gildandi staðbundna stefnu áður en hann býr til skipunina. Á vélinni endurbyggir Nessie Computer manifestið sjálft og hafnar samantekt sem hefur breyst — þannig að breyting sem gerð er eftir yfirferðina getur ekki laumast inn á samþykki yfirferðarinnar.",
+      "apply": "Beitingin sjálf byggir á lýsandi bendlum og er skráð í dagbók. Innfædda hjálparforritið fær vinnumöppurótina og drögin sem þegar opnar möppulýsingar, aldrei sem slóðir; það sannreynir sérhvern hluta með aðgerðum án fylgingar á tengla, hafnar táknrænum tenglum, harðum tenglum, sérskrám og yfirferðum milli festinga, og heldur dagbók sem annað hvort lýkur staðfestu manifesti eða endurheimtir upprunalega áður en nokkuð annað keyrir."
+    },
+    "guest": {
+      "heading": "Gesturinn hefur ekkert net, og útgangur er þvingaður",
+      "isolation": "Þegar aðgerð þarf gest er það Linux-örsýndarvél fyrir hverja setu, án heimamöppu hýsils, án Docker-innstungu, án SSH-umboðsmanns, án erfðs umhverfis og án annarrar hýsilfestingar en vinnusvæðisdeilingarinnar. Keyrsluumhverfismöppan er aðeins lesanleg; vinnusvæðisfestingin sem má skrifa í bannar keyrslu, þannig að allt sem keyrir kemur frá staðfestu keyrsluumhverfinu en ekki frá einhverju sem umboðsmaður skrifaði. Gesturinn lækkar sig í óforréttinda auðkenni áður en hann opnar nokkra innstungu, og rótareigandi deiling kemur í veg fyrir ræsingu í stað þess að skilja eftir forréttinda vinnuálag í gangi.",
+      "noNetwork": "Mikilvægast er að gesturinn hefur ekkert netviðmót. Á Linux stillir ræsiröðin það vísvitandi aldrei og engin TAP-vél er búin til; á Windows er sýndarnetkortið sem Hyper-V bætir sjálfgefið við fjarlægt við uppsetningu. Eina leið gestsins út úr vélinni er staðbundinn milliþjónn inni í honum, göngaður yfir sýndarinnstungu til brúar á hýslinum, sem afhendir bætin til eigin gáttar Nessie Computer — eiganda-eingöngu staðbundinnar innstungu án TCP-hlustunar og án almenns framsendingarháttar. Þar er HTTP, CONNECT, WebSocket, endurbeiningar, uppruni, niðurhal og upphleðsla stýrt með núverandi festum sóknarbúnaði Nessie í stað annarrar útfærslu á sömu reglum. Hér er engin NAT-brú og enginn beinn DNS-leysir: varamaður DNS, hrá TCP, QUIC og framhjáhlaup milliþjóns eru öll bönnuð.",
+      "origins": "Vefsíðulistinn sem gáttin framfylgir er stilltur á vélinni, af eiganda hennar, undir Aðgangur › Vefsíður, og er vísvitandi aldrei sendur upp. Viðmótið nefnir þessa fjarveru í stað þess að láta eins og Nessie sé ritill fyrir uppruna: til að vita hvaða vefsíður umboðsmaður má ná á tölvu, spurðu þá manneskju sem á hana."
+    },
+    "credentials": {
+      "heading": "Skilríki",
+      "store": "Engin geymsla hýsilskilríkja er nokkurn tíma tengd við gest. Ekki lyklakippan, ekki <code>~/.codex</code> eða <code>~/.claude</code>, ekki almennt CLI-merki, ekki umhverfisbreyta sem geymir API-lykil. Eina studda innskráningin fyrir stýrða forritunarsetu er einkaskrá eiganda með auðkenningu, sem innihald er aðeins lesið af íhlutabyggjanda sem eigandinn stýrir — aldrei af Nessie, aldrei af lýsingunni, aldrei af skrá eða skipanaviðmiði — og er flutt einu sinni í einkaheimasvæði inni í gestinum, sem er eytt með sýndarvélinni. Þessi gestur nær aðeins einum uppruna.",
+      "browser": "Vafri gestsins er enn strangari: sérhver seta fær nýjan einkavafrasnið og hafnar þeim sem vinnusvæðið útbjó, þannig að hann byrjar án vafrakaka, án viðbóta og án óbeins innskráðs ástands.",
+      "persisted": "Hrá staðbundin gögn geta aðeins náð til líkanaveitu innan skýrrar, afmarkaðrar keyrslu. Það sem Nessie geymir er ritskoðaðar yfirlit, samantektir á viðföngum og stefnu, samantektir á niðurstöðum og skipulögð staða. Skráarinnihald, flugstöðvarúttak, DOM vafra, skilríki og auðkenningarþættir eru bönnuð í gagnagrunnsfærslum, endurskoðunarfærslum, skrám, rauntímaatburðum og villutilkynningum."
+    },
+    "grants": {
+      "heading": "Hvað stjórnandi veitir, og hvernig hann tekur það til baka",
+      "exact": "Heimildin til að nota tölvu er ekki einn rofi. Umboðsmaður getur kallað aðgerð aðeins þegar hann hefur heimild fyrir þá <em>nákvæmu</em> tölvu og þá <em>nákvæmu</em> aðgerð, <em>og</em> venjuleg rökræn verkfærastefna leyfir það, <em>og</em> umfang keyrslunnar passar, <em>og</em> eigin staðbundna stefna vélarinnar leyfir það. Að veita einni tölvu aðgerð heimilar þar af leiðandi ekkert á annarri, og ekkert nær lengra en eigandi vélarinnar leyfir á henni.",
+      "immediate": "Aðgangur umboðsmanna og deiling taka báðir gildi strax á síðunni sjálfri, án samþykkisskrefs, lykilorðsbeiðni eða nýrrar auðkenningar. Á flipanum <strong>Umboðsmenn</strong> tölvunnar slekkur stjórnandi eða kveikir á aðgangi umboðsmanns að vélinni beint; á <strong>Fólk</strong> veitir hann manneskju Getur notað eða Stjórnandi, eða víkkar notkun út í verkefni eða alla í núverandi teymi, á sama hátt. Í þínu eigin samtali við aðstoðarmanninn — aðeins þar, aldrei í sameiginlegri rás, áætluðu verki eða keyrslu annars umboðsmanns — getur aðstoðarmaðurinn í staðinn undirbúið breytingu á aðgangi umboðsmanns eða úthlutun, sem birtir staðfestingarspjald í því samtali; ekkert breytist fyrr en þú ýtir á Leyfa aðgang á því, og spjalltexti er aldrei staðfesting.",
+      "password": "Tvær breytingar krefjast enn þess að þú slærð inn núverandi lykilorð aftur á þeirri stundu sem staðfest er: úthlutun sem aðstoðarmaðurinn undirbjó og gefur manneskju, en ekki umboðsmanni, vélina; og viðvarandi stefna sem leyfir samstarfsfólki að ræsa skipanir á henni í nafni eiganda hennar, eftirlitslaus verkstefnan. Aftenging eða fjarlæging vélar biður viljandi um hvorugt, því rofi til að stöðva ætti aldrei að vera erfiðari að ná í en það sem hann stöðvar. Birting yfirfarinna drasga krefst þess alltaf. Endurskoðunarslóðin skráir þann sem framkvæmdi og þátttöku aðstoðarmannsins sérstaklega.",
+      "states": "Tölva fer í gegnum lítið og skýrt sett af stöðum:",
+      "lifecycle": "Valmyndin <strong>Slökkva eða fjarlægja</strong> á síðu tölvunnar geymir hverja lífsferilsbreytingu: <strong>Slökkva í bili</strong>, <strong>Kveikja</strong>, <strong>Aftengja</strong> og <strong>Fjarlægja úr Nessie</strong>. Slökkt á henni heldur tölvunni tengdri á netinu en stöðvar hana í að taka við skipunum; Nessie sýnir hana sem <strong>Slökkt</strong>. Eigandi hennar getur líka gert hlé á henni í Nessie Computer sjálfu; Nessie sýnir hana þá sem <strong>Í bið á tölvunni</strong> og sendir henni ekkert fyrr en hún er endurræst þar. Aftenging ógildir skilríki hennar og öll ólokin meðhöndlasöfn frambjóðenda, og er ekki hægt að afturkalla — aftengd tölva er tengd aftur sem ný. Fjarlæging gerir það sama og tekur tölvuna líka af listanum; ólíkt aftengingu er hún í boði hver sem staða tölvunnar er, þar með talið ólokin og þegar aftengd, því hún er eina leiðin af listanum. Tæming — að klára vinnuna sem hún hefur þegar áður en hún hættir að taka við meiru — er raunverulegt þriðja ástand í samskiptareglunum, og viðmótið getur sýnt tölvu í því, en ekkert hér ræsir slíkt: aðeins beint kall á API gerir það. Sérhver staðfest breyting á aðgangi og sérhver lífsferilsskipti, þar með talin tæming, færir líka tengingartímabil tölvunnar áfram, þannig að næsta stjórnkönnun hennar — í mesta lagi sekúndu síðar — mistekst lokað og stöðvar alla virka gesti áður en hún getur tengst aftur. Afturköllun er ekki beiðni sem vélin má hunsa."
+    }
+  },
+  "operating": {
+    "heading": "Keyrsla Nessie Computer",
+    "health": {
+      "heading": "Athugun á því að það sé heilbrigt",
+      "liveness": "Svar Nessie sjálfs er lífmerki. Nessie Computer undirritar hjartslátt, og tölva sem síðasta auðkennda virkni er eldri en sextíu sekúndur er varanlega merkt ótengd áður en hægt er að birta hana, velja hana eða senda á hana. Tölva sem birtist sem tengd hefur sannað sig innan síðustu mínútu.",
+      "noEndpoint": "Það er engin heilsuendapunktur á vélinni — Nessie Computer hlustar alls ekki á neina gátt sem stjórnandi sér, af ásettu ráði. Á macOS og Linux spyrðu CLI beint:",
+      "where": "Á macOS sýnir staða launchd-umboðsmann hvers teymis. Skipunin systemctl er aðeins fyrir Linux. Á Windows er táknið á tilkynningasvæðinu svarið í fljótu bragði, valmyndin nefnir ástæðuna, og þjónustuskráin geymir smáatriðin. Á öllum vettvöngum sýnir flipinn <strong>Yfirlit</strong> tölvunnar í Nessie hvað hún leyfir, gagnamörk hennar og hvenær sást til hennar síðast."
+    },
+    "logs": {
+      "heading": "Skrár",
+      "headers": {
+        "platform": "Vettvangur",
+        "where": "Hvar"
+      },
+      "linux": "<linuxLog/>; Nessie Computer heldur engri eigin skrá",
+      "windows": "<windowsLog/>, sem <strong>Stillingar › Hjálp › Opna skráamöppu</strong> í Nessie Computer opnar",
+      "refusals": "Hver synjun sem manneskja getur brugðist við lendir þar: óundirritaður eða átt keyrsluumhverfi, ríkismappa sem ekki væri hægt að tryggja, teymi sem ræsist ekki við ræsingu. Það sem lendir aldrei þar er parkóði, lykill eða úttak barnsferlis. Það er engin log-stigsstilling til að hækka, því það er ekkert ítarlegra til að kveikja á.",
+      "mac": "Mac CLI skrifar þjónustuskrá hvers teymis í <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Uppfærsla",
+      "body": "Uppfærðu CLI með Homebrew, APT eða DNF, og endurræstu síðan þjónustu hvers teymis með <code>disable</code> og síðan <code>enable</code>. WinGet uppfærir Nessie Computer fyrir Windows. Beinir uppsetningarpakkar Nessie Desktop bjóða undirrituð uppfærslur innan forritsins; MSI- og Debian-uppsetningar nota pakkastjórann sinn. Tengd teymi og staðbundnar heimildir lifa af uppfærslur."
+    },
+    "removing": {
+      "heading": "Stöðvun og fjarlæging",
+      "stopping": "Stöðvun er mjúk leið sem Nessie Computer á, ekki drápsmerki. Það tekur á móti lokunarmerki, stöðvar sérhverja gestasetu, sleppir leigu sinni og hættir. Á Linux bíður einingin fimmtán sekúndur fyrir tíu sekúndna niðurrifsfjárhagsáætlun og eskalerar aldrei í óstöðvanlegt drápsmerki — því ferli sem er drepið í miðju niðurrifi skilur eftir sig örsýndarvél og vinnusvæðisyfirlag sem enginn er eftir til að hreinsa. Stöðvun sem hangir er því sýnileg í <code>systemctl --user status</code> í stað þess að vera þögul, og að eskalera er ákvörðun sem manneskja tekur af ásetningi.",
+      "linux": "Til að fjarlægja Linux-pakkann:",
+      "windows": "Á Windows stöðvar og fjarlægir <code>msiexec /x</code> þjónustuna, skráningarfærslur hennar og ræsifærsluna. Á báðum vettvöngum er ástand tengingarinnar vísvitandi skilið eftir — <linuxState/> á Linux og <windowsState/> á Windows. Tenging er lykill vélarinnar og undirrituð stefnuendurskoðun, og að fjarlægja forrit er ekki beiðni um að eyða þeim; ný uppsetning finnur þá þar sem þeir voru. Eyddu möppunni handvirkt til að gleyma tengingu, og aftengdu tölvuna í Nessie til að ljúka henni frá hinum endanum.",
+      "forget": "Nessie Computer býður <strong>Aftengja</strong> fyrir hvert teymi sem fyrsta flokks aðgerð: hún stöðvar vinnu þess teymis, fjarlægir vélarlykilinn og möppuvalið, og eyðir varanlega staðbundnum drögum eftir eina staðfestingu — en skilur eftir þjónsskrána og endurskoðunarsöguna fyrir eiganda til að geyma eða afturkalla."
+    },
+    "failures": {
+      "heading": "Algengar bilanir",
+      "headers": {
+        "symptom": "Einkenni",
+        "meaning": "Hvað það þýðir"
+      },
+      "rows": [
+        {
+          "symptom": "Tölvan tengist en býður aðeins skráaðgerðir",
+          "meaning": "Hýsillinn tilkynnti enga nothæfa sandkassabakenda. Á Linux skaltu athuga hvort þú getur lesið og skrifað <code>/dev/kvm</code> og hvort þú ert í hópnum <code>kvm</code> — skráðu þig út og inn aftur eftir að þú bætir sjálfum þér við. Á Windows hefur útgáfan ekki Hyper-V; það er útgáfa, ekki stilling."
+        },
+        {
+          "symptom": "Stýringar Nessie Computer vantar alveg",
+          "meaning": "Smíðin er ekki sannanlega frá væntum útgefanda. Á Linux verður keyrsluumhverfið að vera í eigu rótar án hópa- eða alheimsskriftarbits; á Windows og macOS verður undirskriftin að passa við útgefanda eða teymi sem er fest í smíðina. Hvert þessara hafnar í orðum og nefnir lagfæringuna í stað þess að fela stýringarnar."
+        },
+        {
+          "symptom": "Þjónustan keyrir en ræsir ekkert teymi og hafnar hverri skipun",
+          "meaning": "Eitthvað í uppsetningunni var skipt út eftir pökkun. Þetta er ætluð hegðun: skemmd uppsetning svarar með ástæðunni í stað þess að hverfa, því stöðvuð þjónusta myndi láta Nessie Computer nefna ranga lagfæringu."
+        },
+        {
+          "symptom": "Keyrsla endar með óþekktri niðurstöðu",
+          "meaning": "Lokastaðfesting týndist. Nessie mun ekki tilkynna niðurstöðu sem það fékk ekki: skipunin er merkt óþekkt, keyrslan fer í endurheimtarleiðina, og aukaverkunin er ekki endurtekin. Seinkuð kvittun frá tölvunni getur samt eytt óvissunni."
+        },
+        {
+          "symptom": "Aðgerð sem virkaði í gær er hafnað í dag",
+          "meaning": "Hlið breyttist milli bindingar og sendingar, og athuganirnar eru endurteknar á hverju skrefi: heimild afturkölluð, lýsingarendurskoðun sem bíður yfirferðar, þrengd staðbundin stefna, umfang sem passar ekki lengur við keyrsluna, hlé á tölvunni, eða afturköllun. Hafnunin nefnir hvað það var."
+        },
+        {
+          "symptom": "Umboðsmaður biður um vafra og er sagt að hann geti það ekki",
+          "meaning": "Vafra- og forritunarvinna er ræst af manneskju úr rás sem heilt búnt á nýrri keyrslu. Venjuleg bindingarleið hafnar þeim af ásetningi, og ekki er hægt að bæta vafraaðgerð við keyrslu sem er þegar að gera eitthvað annað."
+        }
+      ]
+    }
+  }
+}

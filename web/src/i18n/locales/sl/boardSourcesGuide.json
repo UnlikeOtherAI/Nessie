@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Čemu so povezani viri",
+    "text": [
+      "Če vaše delo že živi v GitHubu, Jiri, Linearju ali Trellu, ga vam ni treba seliti. Povežite ga s tablo in njegove težave se tam prikažejo kot naloge poleg Nessiejevih, tako da ljudje in agenti delajo iz ene table. Sami odločite, ali tabla samo bere te naloge ali jih lahko tudi spreminja."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "Na tabli: <strong>Nastavi</strong> → <strong>Nastavitve table…</strong> → <strong>Povezani viri</strong>.",
+      "Na tabli z viri <strong>Nastavi</strong> prikaže tudi vsak vir s <strong>Sinhroniziraj</strong> in pove, kdaj je bil nazadnje posodobljen."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Biti morate član projekta ali lastnik ali skrbnik organizacije.",
+      "Potrebujete račun pri ponudniku, ki vidi delo. Sinhronizacija teče v vašem imenu, zato tabla prikazuje, kar vidi vaš račun.",
+      "Za GitHub odprite meni svojega računa → <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> → <strong>Orodja za projekte</strong> in nato povežite svoj račun. Potrebuje dostop do repozitorija in dovoljenje za upravljanje njegovih webhookov za posodobitve v živo. Lahko uporabite tudi klasični osebni dostopni žeton z <code>repo</code>, <code>read:project</code> in <code>read:org</code>. Za posodobitve v živo dodajte <code>admin:repo_hook</code>; brez njega Nessie preverja spremembe vsakih nekaj minut."
+    ]
+  },
+  "connect": {
+    "title": "Povežite vir",
+    "steps": [
+      "Odprite <strong>Nastavitve table…</strong> → <strong>Povezani viri</strong> in izberite <strong>Poveži vir</strong>.",
+      "Pod <strong>Račun</strong> izberite račun, ki ste ga že povezali, ali povežite novega: <strong>Prijavite se</strong> pri ponudniku, prilepite ključ ali pa za GitHub prilepite svoj <strong>Osebni dostopni žeton</strong>.",
+      "Pod <strong>Kaj prinesti</strong> izberite repozitorij, projekt, tablo ali ekipo.",
+      "Izberite <strong>Dodaj vir</strong>. Začne se prva sinhronizacija in delo se pojavi na tabli."
+    ],
+    "after": [
+      "Tabla lahko ima več virov, njene lastne Nessiejeve naloge pa ostanejo na njej poleg njih."
+    ]
+  },
+  "mapping": {
+    "title": "Uskladite stanja, polja in ljudi",
+    "text": [
+      "Po prvi sinhronizaciji nastavitve vira pokažejo, kaj je Nessie našel, vi pa odločite, kam sodi vsak del:"
+    ],
+    "items": [
+      "<strong>Stanja</strong>: kateri stopnji stolpca pripada vsako ponudnikovo stanje. Za vsak stolpec izberite en <strong>Privzeti</strong>, da Nessie ob premiku kartice ve, katero stanje naj uporabi.",
+      "<strong>Polja</strong>: ali je vsako ponudnikovo polje uvoženo, na primer kot oznake, ali <strong>Ni uvoženo</strong>.",
+      "<strong>Ljudje</strong>: kdo je pri ponudniku kdo v Nessie. Ljudje se <strong>ujemajo po e-pošti</strong>, kjer ponudnik deli naslov; preostale izberete sami. Kdor ostane <strong>Ni povezan</strong>, na kartici obdrži ime iz ponudnika.",
+      "<strong>Način pisanja</strong>: <strong>Samo branje</strong> pusti odločanje ponudniku, zato je premik, ki bi spremenil stopnjo naloge, zavrnjen. <strong>Branje in pisanje</strong> dovoli, da premik na tabli premakne težavo pri ponudniku, pod računom, ki ga je povezal."
+    ]
+  },
+  "sync": {
+    "title": "Ohranjajte jo posodobljeno",
+    "text": [
+      "Vsak vir pove, kako ostaja sveži: <strong>Posodobitve v živo</strong>, <strong>Preverja vsakih</strong> nekaj minut ali <strong>Samo ročna sinhronizacija</strong>. <strong>Sinhroniziraj zdaj</strong> takoj prinese spremembe. Če gre kaj narobe, vir pove, kaj, in ob tem ponudi popravek: <strong>Poveži znova</strong>, <strong>Poveži kot jaz</strong>, <strong>Uredi preslikavo spodaj</strong> ali <strong>Poskusi znova</strong>. <strong>Začasno ustavi</strong> in <strong>Nadaljuj</strong> sinhronizacijo ustavita oziroma znova zaženeta."
+    ]
+  },
+  "watchers": {
+    "title": "Povejte ljudem, kdaj se povezano delo spremeni",
+    "text": [
+      "<strong>Nastavitve table…</strong> → <strong>Spremljevalci</strong> navede ljudi, ki dobijo opozorilo, ko se povezana naloga pri ponudniku premakne ali dodeli drugi osebi po tem, ko je bila prvič uvožena. Spremembe, narejene v Nessie, in Nessiejeve lastne naloge jih ne opozorijo."
+    ]
+  },
+  "linear": {
+    "title": "Ekipe v Linearju na več tablah",
+    "text": [
+      "Povezava z Linearjem lahko uvozi celotno ekipo ali izbrane projekte Linear in vsak projekt pošlje na lastno tablo, v tem ali drugem projektu. To nastavi samo oseba, ki je povezala račun Linear. Na teh tablah stolpce upravlja Linear: njihova imena, vrstni red in nova stanja sledijo Linearju, premiki pa uporabljajo točno stanje iz Linearja."
+    ]
+  },
+  "remove": {
+    "title": "Odstranite vir",
+    "text": [
+      "Na viru izberite <strong>Odstrani</strong>. Njegove naloge ostanejo na tabli kot običajne naloge in se nehajo posodabljati. Pri ponudniku se nič ne izbriše."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Pripravljeno</strong>: sinhronizira se normalno.",
+      "<strong>Začasno ustavljeno</strong>: sinhronizacija je ustavljena, dokler jo nekdo ne nadaljuje.",
+      "<strong>Ponudnik ne sprejema več te povezave</strong>: znova se prijavite z <strong>Poveži znova</strong>.",
+      "<strong>Lastnik računa ni več aktivni član</strong>: nekdo drug jo poveže s <strong>Poveži kot jaz</strong>.",
+      "<strong>Nekaj v njeni preslikavi potrebuje odločitev</strong>: novo stanje ali polje potrebuje mesto.",
+      "<strong>Sinhronizacija še naprej ne uspeva</strong>: poskusite <strong>Poskusi znova</strong>; če še vedno ne uspe, preverite dostop računa pri ponudniku."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Povezana naloga prikazuje ključ ponudnika in povezavo nazaj na težavo.",
+      "V načinu samo za branje ponudnik odloča o stanju, dodeljeni osebi in naslovu naloge. Komentarji, napisani v Nessie, ostanejo v Nessie.",
+      "Prednost in polja po meri se ne zapisujejo nazaj k ponudniku.",
+      "Table GitHub Projects so samo za branje.",
+      "Ob odstranitvi table ponudi, da njene vire premakne na drugo tablo skupaj z nalogami; glejte <boards>Table in naloge</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Razvrstite nove težave v GitHubu",
+    "text": [
+      "Prosite svojega CTO ali Oblikovalca agentov, naj razvrsti nove težave iz povezanega repozitorija GitHub. Povejte, katero tablo uporabiti, kako izbrati oznake in prednost ter kdaj se lahko podvojena prijava zapre. Na primer: „Za nove težave Kelpie označi napake in zahteve za funkcije, nastavi prednost ter poveži in zapri resnične podvojene prijave. Negotove podvojene prijave pusti odprte. Samo razvrščaj; ničesar ne implementiraj.“ Agent projekt, repozitorij in svojo lastno identiteto poišče sam; notranjih ID-jev vam ni treba navajati."
+    ],
+    "steps": [
+      "Povežite repozitorij v <strong>Nastavitve table…</strong> → <strong>Povezani viri</strong> z <strong>Branje in pisanje</strong>. Nessie registrira posodobitve v živo, kadar povezani račun GitHub dovoljuje webhooke.",
+      "Pravilo mora zahtevati lastnik ali skrbnik organizacije. V neposrednem pogovoru lahko CTO nastavi svoje sprožilce, kadar mu lastnik omogoči dovoljenje <strong>Vodja projekta</strong>. Lahko pa Oblikovalca agentov prosite, naj nastavi CTO. CTO mora biti že član javnega kanala tega projekta in imeti orodja za naloge, ki jih potrebuje.",
+      "Agent odgovori s povezavo do shranjenega sprožilca. Odprite ga, da pregledate repozitorij, navodila in cilj. Isto pravilo je pod <strong>Admin</strong> → <strong>Avtomatizacije</strong> z dogodkom <strong>Nova težava v GitHubu</strong>. Tam ga začasno ustavite ali uredite, ali pa o tem vprašajte agenta."
+    ],
+    "after": [
+      "Pravilo lahko nastavite tudi sami: <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Nov sprožilec</strong>. Izberite agenta, <strong>Dogodek</strong> in nato <strong>Nova težava v GitHubu</strong>.",
+      "Upoštevajo se samo težave, ustvarjene po namestitvi pravila. Uvoz starejših težav, komentarjev, urejanj in ponovljenih dostav webhookov ne sproži nove razvrstitve. Vsaka prispela težava dobi svoj pogovor v izbranem kanalu.",
+      "Agent lahko primerja naloge projekta in spremeni oznake, prednost, komentarje in stanje zaprtja prispele težave. Oznake, komentarji in zapiranje se zapišejo nazaj v GitHub. Prednost ostane v Nessie. Razvrščanje agentu ne daje dostopa do računalnika in ne sproži dela na implementaciji."
+    ]
+  }
+}

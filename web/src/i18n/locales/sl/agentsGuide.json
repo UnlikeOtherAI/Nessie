@@ -1,0 +1,240 @@
+{
+  "intro": "Agent je AI sodelavec z imenom, navodili, modelom in orodji, ki mu jih dovolite. Vi odločate, kaj počne, kaj sme uporabljati in kdo lahko z njim dela. Nato dela v vaših pogovorih, kanalih in projektih ter pred vsakim dejanjem, ki zahteva osebo, vpraša človeka.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> v levi vrstici → <strong>Agenti</strong>. Seznam ima tri zavihke: <strong>Moji</strong>, <strong>Skupni</strong> in <strong>Vgrajeni</strong>.",
+      "<strong>Nov agent</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> začne novega.",
+      "Izberite agenta na seznamu, da odprete njegovo stran. <strong>Odpri pogovor</strong> na tej strani omogoča pogovor z njim.",
+      "V pogovoru z enim agentom <strong>Odpri stran agenta</strong> v naslovni vrstici odpre njegovo stran. Na majhnem zaslonu je pod <strong>Več dejanj na strani</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Tri vrste agentov",
+    "items": [
+      "<strong>Vaš Osebni pomočnik.</strong> Ima ga vsak. Njegov pogovor je zaseben za vas in tam deluje z vašimi pravicami: vašimi dokumenti, vašimi računi, vašimi projekti.",
+      "<strong>Vgrajeni agenti.</strong> Označeni so z <strong>Zagotavlja Nessie</strong> in so v vsaki ekipi enaki. Vsak ima zasebni pogovor z vami, tam deluje z vašimi pravicami in se spremeni samo takrat, ko se posodobi Nessie.",
+      "<strong>Vaši lastni agenti.</strong> Tisti, ki jih ustvari vaša ekipa. Zasebni agent se prikaže pod <strong>Moji</strong>, skupni pa pod <strong>Skupni</strong>."
+    ],
+    "builtInIntro": "Vgrajeni agenti so:",
+    "builtIn": [
+      "<strong>Oblikovalec agentov</strong> — z vami oblikuje in nastavi agente in ekipe agentov.",
+      "<strong>Vodja dostave</strong> — vodi zahtevani rezultat skozi načrtovanje, specialistično delo, preverjanje in dostavo.",
+      "<strong>Vodja projekta</strong> — ureja projektne table in odloča, kateri agenti in kako delajo naloge.",
+      "<strong>Oblikovalec nadzornih plošč</strong> — gradi nadzorne plošče iz vaših podatkov.",
+      "<strong>CFO</strong> — obnovi in vodi knjige podjetja iz njegovih pravih evidenc, kot osnutke ali v celoti.",
+      "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja."
+    ]
+  },
+  "designer": {
+    "title": "Ustvarite agenta z Oblikovalcem agentov",
+    "intro": "Najhitreje je, da agenta opišete in Oblikovalec agentov ga nastavi.",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Nov agent</strong>. Odprt je zavihek <strong>Ustvari</strong>.",
+      "V klepetu z lastnimi besedami opišite agenta: za kaj je, s kom dela in česa nikoli ne sme početi.",
+      "Oblikovalec agentov vpraša, kaj še mora vedeti, in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in kdo ga lahko uporablja.",
+      "Kar koli v osnutku spremenite z <strong>Uredi podrobnosti</strong> ali se še pogovarjajte. <strong>Začni znova</strong> ga počisti.",
+      "Pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo."
+    ],
+    "continue": "<strong>Nadaljuj v klepetu</strong> prenese pogovor v vaš lastni pogovor z Oblikovalcem agentov, osnutek pa ostane. Tam lahko nastavi tudi več agentov, ki delajo skupaj, in vam pokaže načrt, preden kaj shrani.",
+    "figureAlt": "Nov agent na zavihku Ustvari: klepet Oblikovalca agentov na eni strani in osnutek agenta na drugi",
+    "figureCaption": "Nov agent → Ustvari. Osnutek se izpolnjuje, medtem ko opisujete agenta.",
+    "phoneAlt": "Nov agent na telefonu s klepetom Oblikovalca agentov"
+  },
+  "advanced": {
+    "title": "Vsako možnost nastavite sami",
+    "steps": [
+      "Odprite <strong>Nov agent</strong> in izberite zavihek <strong>Napredno</strong>.",
+      "Pod <strong>Identiteta</strong> vnesite <strong>Ime</strong> in <strong>Kratek opis</strong>, ki se prikaže ob njegovem imenu.",
+      "Pod <strong>Kaj počne</strong> napišite njegova <strong>Navodila</strong>: za kaj je in kako naj se loti dela.",
+      "Pod <strong>Model</strong> izberite, kako zmogljiv naj bo.",
+      "Pod <strong>Dostop</strong> vklopite <strong>Deljeno z ekipo</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali ga pustite izklopljenega, da ga lahko uporabljate samo vi.",
+      "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom."
+    ],
+    "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
+  },
+  "page": {
+    "title": "Stran agenta",
+    "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje.",
+    "items": [
+      "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela.",
+      "<strong>Veščine</strong> — veščine, ki vodijo, kako dela.",
+      "<strong>Opravila</strong> — ponovno uporabni kontrolni seznami, ki jih obdeluje, kadar so opravila vklopljena.",
+      "<strong>Podagenti</strong> — specialisti, ki jim lahko preda delo.",
+      "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
+      "<strong>Napredno</strong> — kar odprete redko: njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) ter njegova <strong>Dejavnost</strong> (pogovori in neuspeli zagoni), nato stikalo za opravila in brisanje."
+    ],
+    "header": "Na vrhu strani <strong>Odpri pogovor</strong> omogoča pogovor z agentom, <strong>Objavi v Agent Store</strong> pa ponudi njegovo kopijo drugim. Pri agentu, ki ga ne smete spreminjati, <strong>Ustvari kopijo, ki jo imate</strong> naredi vašo kopijo za prilagajanje. Pod imenom, na vsakem zavihku, stran pove, kaj agent počne zdaj, z <strong>Ustavi</strong>, medtem ko dela, in kdo ga upravlja.",
+    "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
+    "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
+    "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
+    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Najprej se odpre poudarjen <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Ko panel zaprete in znova odprete, se vrnete k Oblikovalcu pomočnika ter ohranite svoj pogovor in nedokončano sporočilo. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
+  },
+  "instructions": {
+    "title": "Povejte mu, kaj naj počne",
+    "items": [
+      "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta.",
+      "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in način</strong>: kako agent govori z ljudmi (izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo) in glas, s katerim govori pri klicu. Njegov način dela je shranjen v <code>personality.md</code>.",
+      "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
+      "Skrivnosti ne sodijo v navodila in dokumente: kdor lahko bere agentove dokumente, lahko bere tudi njih."
+    ]
+  },
+  "access": {
+    "title": "Izberite, kaj sme uporabljati",
+    "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Vsako stikalo se shrani, ko ga pritisnete, stikalo posameznega razdelka pa vklopi ali izklopi celoten razdelek.",
+    "items": [
+      "<strong>Kdo ga lahko uporablja</strong> — ali je agent zaseben ali deljen z ekipo ter kdo je njegov lastnik.",
+      "<strong>Orodja in aplikacije</strong> — Nessiejeva lastna orodja, na primer spletno iskanje, dokumenti in naloge, ter aplikacije, ki jih je ekipa povezala.",
+      "<strong>Brskalnik v oblaku</strong> — agentu omogoča uporabo spletnih strani v brskalniku ekipe. Vklopi ga lastnik ali skrbnik organizacije. Glejte <browsers>agente z brskalnikom</browsers>.",
+      "<strong>E-pošta</strong> — agentu da lasten e-poštni naslov.",
+      "<strong>Računalniki, aplikacije in raziskave</strong> — na katerih računalnikih sme delati, izberete na zavihku <strong>Agenti</strong> vsakega računalnika, katere povezane aplikacije na strani <strong>Agenti z dostopom</strong> vsake aplikacije, raziskave pa na strani storitve za raziskave. Vsaka vrstica vodi tja."
+    ],
+    "check": "<strong>Preveri dostop</strong> z lastnimi besedami pojasni, kaj lahko agent doseže in zakaj.",
+    "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije.",
+    "figureAlt": "Dostop agenta, odprt iz zavihka Napredno, s stikali za njegova orodja in povezane aplikacije",
+    "figureCaption": "Dostop: vsako stikalo se shrani, ko ga pritisnete."
+  },
+  "email": {
+    "title": "Dajte mu e-poštni naslov",
+    "steps": [
+      "Odprite zavihek <strong>Napredno</strong> agenta, izberite <strong>Dostop</strong> in pojdite na <strong>E-pošta</strong>.",
+      "Vnesite <strong>Ime pred @</strong>. Nessie pove, ali je <strong>Na voljo</strong> ali <strong>Zasedeno</strong>.",
+      "Vklopite <strong>Lahko piše e-pošto, ki jo pošljete vi</strong>, če naj pripravlja odgovore. Vsakega pošljete s pritiskom na <strong>Pošlji</strong>.",
+      "Njegovo pošto berete iz e-poštnega naslova pod <strong>Kje deluje</strong> na zavihku <strong>O agentu</strong> ali <strong>Odpri nabiralnik</strong>. Pošta, premaknjena v <strong>Neželeno</strong>, se izbriše po sedmih dneh; <strong>Vrni v nabiralnik</strong> jo vrne nazaj."
+    ],
+    "note": "E-pošta je odvisna od tega, kako je vaš Nessie nastavljen. Kjer ni nastavljena, Dostop pove <strong>E-pošta še ni na voljo tukaj.</strong>"
+  },
+  "phone": {
+    "title": "Njegov glas pri telefonu",
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Več možnosti</strong> → <strong>Glas pri telefonu</strong> izbere model in glas, s katerim agent govori med telefonskim klicem. Telefonske številke ekipe so nastavljene v Clients; glejte <crm>telefonske številke in komunikacijske kanale strank</crm>."
+  },
+  "model": {
+    "title": "Izberite njegov model",
+    "steps": [
+      "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
+      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven, od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka pokaže model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven bolj premišljuje in pri enakem delu stane več.",
+      "Odprite <strong>Več možnosti</strong>, če želite agenta zagnati na enem od svojih lastnih modelov, nastaviti <strong>Napor</strong> (kako močno model razmišlja) na svojem lastnem modelu in <strong>Delovni kontekst</strong>, ki agentu lahko omogoča, da sam odloči, kaj ima v mislih pri dolgih nalogah."
+    ],
+    "notes": [
+      "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako ravnjo in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od svojega naslednjega zagona.",
+      "Modeli za ravnmi so odvisni tudi od tega, kje vaša organizacija dovoli, da se njeni modeli izvajajo; glejte <residency>Kje se izvajajo modeli vaše organizacije</residency>.",
+      "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
+      "Če za kraj, kjer lahko izvajajo modeli vaše ekipe, ni nastavljen noben model, to polje pove. Izberite enega od svojih lastnih modelov ali prosite lastnika ali skrbnika, naj spremeni, kje se modeli izvajajo.",
+      "Da ga zaženete na modelu, ki ga gostite sami, z Ollamo ali drugim strežnikom modelov na vašem računalniku ali lokalnem omrežju, glejte <localModels>modele UI na lastnih računalnikih</localModels>. Lokalni modeli nikoli ne preidejo na ponudnika v oblaku."
+    ],
+    "residency": {
+      "title": "Kje se izvajajo modeli vaše organizacije",
+      "intro": "Lastniki in skrbniki izberejo, kje se lahko izvajajo modeli organizacije. Vsak agent na ravni nato uporablja samo modele, ki gostujejo tam.",
+      "steps": [
+        "Odprite <strong>Admin</strong> → <strong>Modeli UI</strong>.",
+        "Pod <strong>Kje se izvajajo modeli</strong> izberite <strong>Samo Evropa</strong>, <strong>Evropa in Združene države</strong> ali <strong>Kjerkoli</strong>. Vsaka izbira navaja modele, ki jih ljudje dobijo z njo.",
+        "Pritisnite <strong>Spremeni</strong> za potrditev. Agenti uporabljajo nove modele od svojega naslednjega zagona.",
+        "Če želite za eno ekipo izbrati ožje mesto, na vrhu strani preklopite z <strong>Organizacija</strong> na ekipo. Vklopite <strong>Zakleni, kje se izvajajo modeli za vsako ekipo</strong>, da ekipe ne morejo izbrati svojega."
+      ],
+      "words": [
+        "<strong>Samo Evropa</strong> — modeli, ki gostujejo v Evropski uniji.",
+        "<strong>Evropa in Združene države</strong> — doda modele, ki gostujejo v Združenih državah.",
+        "<strong>Kjerkoli</strong> — doda vsakega drugega ponudnika, tudi tiste, ki gostujejo na Kitajskem. Pogosto najnižji strošek. Organizacija, ki ni izbrala ničesar, uporablja to.",
+        "<strong>Za to na tem Nessie ni nastavljen noben model</strong> — te izbire ni mogoče izbrati. Vprašajte tistega, ki upravlja vaš Nessie."
+      ],
+      "notes": [
+        "Ekipa lahko izbere ožje mesto od svoje organizacije, nikoli širše.",
+        "Izbira zajema modele, za katere vaša organizacija plačuje. Model na računalniku osebe ostane njej na voljo; <strong>UI na računalnikih ljudi</strong> na isti strani dovoli ali ustavi to nastavitev."
+      ]
+    },
+    "computer": {
+      "title": "Zaženite ga na Codex ali Claude Code na vašem računalniku",
+      "intro": "Če sta Codex ali Claude Code nameščena in prijavljena na računalniku, ki ste ga povezali z Nessie, lahko agent odgovarja z njima. Vaš agent navodila, orodja in pogovore hrani v Nessie; program na vašem računalniku napiše vsak odgovor z uporabo vašega lastnega načrta OpenAI ali Anthropic.",
+      "before": "Preden začnete: na tem računalniku namestite Nessie Computer in ga povežite s to ekipo (glejte <computers>Nessie Computer</computers>) ter se tam prijavite v Codex ali Claude Code. Nessie Computer vsak prijavljen program sam ponudi ekipi; <strong>Omogoči</strong> v njegovem razdelku UI je vklopljeno, dokler ga ne izklopite.",
+      "steps": [
+        "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
+        "Pod <strong>Vaši računalniki</strong> izberite <strong>Codex na</strong> ali <strong>Claude Code na</strong>, za njim pa ime računalnika.",
+        "Preberite opombo pod poljem: pove, da gredo pozivi in odgovori k OpenAI ali Anthropic pod vašim načrtom. Shranite."
+      ],
+      "wordsIntro": "Kadar program ne more odgovoriti, polje modela agenta, <strong>UI, ki teče na tem računalniku</strong> na računalniku in pogovor povedo, zakaj:",
+      "words": [
+        "<strong>Izklopljeno na</strong> računalniku: v Nessie Computer ste tam izklopili <strong>Omogoči</strong>. Vklopite ga znova.",
+        "<strong>Odjavljen</strong>: na tem računalniku zaženite <code>codex</code> ali <code>claude</code> in se prijavite.",
+        "<strong>Ni nameščen</strong> na računalniku: program ali račun, ki ste ga dodali, ni več tam. Namestite ga in se prijavite.",
+        "<strong>Brez povezave</strong> ali <strong>Začasno ustavljeno</strong>: Nessie Computer tam ne teče ali ste ga začasno ustavili."
+      ],
+      "notes": [
+        "Pozivi in odgovori ne ostanejo na vašem računalniku: gredo k OpenAI (Codex) ali Anthropic (Claude Code) pod vašim lastnim načrtom. Nessie zanje ne zaračuna pristojbine za sklepanje in ne porablja kreditov ekipe.",
+        "Računalnik lahko izbere samo njegov lastnik, za svoje agente. Pri agentu ekipe lahko sodelavci z agentom na vašem računalniku govorijo samo, dokler z vso ekipo delite ta računalnik.",
+        "Program orodij nikoli ne zažene sam. Predlaga jih, Nessie pa jih zažene z lastnimi pravicami agenta, kot pri vsakem drugem modelu.",
+        "Ne sprašujemo vas po kontekstnem oknu: program ga upravlja sam."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Kdo ga lahko uporablja in kdo ga lahko spreminja",
+    "items": [
+      "<strong>Zasebno</strong> — samo vi lahko vidite agenta in mu pišete, dela pa samo v vašem zasebnem pogovoru z njim.",
+      "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
+      "Ali je agent zasebni ali deljeni, izberete ob ustvarjanju; kasneje tega ne morete spremeniti."
+    ],
+    "ownershipIntro": "<strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko uporablja</strong> povedo, kdo upravlja agenta:",
+    "ownership": [
+      "<strong>V vaši lasti</strong> — vi ter lastniki in skrbniki organizacije ga lahko spreminjate.",
+      "<strong>Prenesi lastništvo na ekipo</strong> — vsak, ki lahko doseže agenta prek kanala, lahko zatem ureja njegova navodila, model, orodja in omejitve. Prikaže se kot <strong>V lasti ekipe</strong>.",
+      "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
+    ],
+    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
+    "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
+    "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
+  },
+  "memories": {
+    "title": "Kaj si zapomni",
+    "intro": "Agenti se učijo med delom: kako želite, da jih nagovarjate, koraki naloge, ki so jo dobro opravili, dejstva o vašem delu. <strong>Napredno</strong> → <strong>Spomini</strong> pokaže, kaj se je agent naučil.",
+    "items": [
+      "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
+      "Izberite spomin, da vidite, kje se je naučil. <strong>Popravi</strong> shrani vaš popravek kot osnutek, medtem ko se do takrat uporablja stara različica. <strong>Pozabi</strong> ga odstrani za vse, za katere je bil shranjen.",
+      "Stikalo <strong>Hrani spomine za tega agenta</strong> ga ustavi pri učenju. Obstoječi spomini ostanejo berljivi, zato jih lahko še vedno pozabite.",
+      "Ko agentu poveste, da se je nekaj, kar se je naučil, spremenilo, na primer nov postopek ali nova vrednost, obdrži novo različico in neha uporabljati staro. Če želite videti, kako je bilo prej, vprašajte agenta; lahko našteje prejšnje različice z datumi sprememb."
+    ],
+    "note": "Vidite samo spomine, pridobljene na mestih, ki jih lahko odprete.",
+    "figureAlt": "Spomini agenta, odprti iz zavihka Napredno: stikalo Hrani spomine za tega agenta ter seznama Vaši in Deljeno z ekipo",
+    "figureCaption": "Spomini: preberite, popravite ali pozabite, kar se je agent naučil."
+  },
+  "specialists": {
+    "title": "Dajte mu ekipo specialistov",
+    "intro": "Agent lahko dele naloge preda drugim agentom: raziskovalcu, recenzentu, piscu. Vsak specialist je običajen agent z lastnim modelom, navodili in dostopom.",
+    "steps": [
+      "Odprite zavihek <strong>Podagenti</strong> usklajevalnega agenta.",
+      "Pritisnite <strong>Dodaj specialista</strong> in izberite agenta pod <strong>Izberite agenta</strong>.",
+      "Pod <strong>Odgovornost</strong> povejte, kdaj vprašati tega specialista, kaj naj vrne in kako ga usklajevalec preveri.",
+      "Pritisnite <strong>Dodaj specialista</strong>. Kasneje izklopite <strong>Na voljo za dodeljevanje</strong>, da mu ne predajate več dela, ali ga <strong>Odstranite</strong> iz ekipe."
+    ],
+    "notes": [
+      "Oblikovalec agentov lahko z vami v svojem pogovoru oblikuje celotno ekipo in pokaže diagram, preden ga shrani.",
+      "Usklajevalec nikoli ne posoja lastnega dostopa. Vsak specialist dela s svojo nastavitvijo in dostopom osebe, ki je vprašala.",
+      "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo.",
+      "Ko naloga teče, jo na diagramu izberite, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."
+    ],
+    "figureAlt": "Ekipa specialistov, narisana kot diagram: usklajevalni agent z vodjo projekta, raziskovalcem in recenzentom",
+    "figureCaption": "Ekipa je pred shranjevanjem prikazana kot diagram."
+  },
+  "delete": {
+    "title": "Izbrišite agenta",
+    "text": "Odprite <strong>Admin</strong> → <strong>Agenti</strong> v ekipi agenta. Izbrišete lahko svoje agente; lastniki in skrbniki organizacije lahko izbrišejo tudi skupne agente. Uporabite gumb za brisanje v vrstici ali odprite agenta → <strong>Napredno</strong> → <strong>Izbriši tega agenta</strong>. Potrditev ponudi <strong>Prenesi ZIP</strong>, da lahko prej shranite njegove dokumente. ZIP vključuje naložene datoteke, besedilo dokumentov, preglednice in mape, do 500 elementov in 60 MiB vsebine datotek. Če prenos ne uspe, agent in njegovi dokumenti ostanejo na mestu. Izberite <strong>Izbriši agenta</strong>, da odstranite agenta in njegove mape z dokumenti, izbrišete njegove sprožilce in prekličete trenutne zagone. Pretekla sporočila in sklicevanja ostanejo pod <strong>Izbrisan agent</strong>."
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Zagotavlja Nessie</strong> — vgrajeni agent. Njegovo stran lahko preberete, toda njegova nastavitev se spremeni samo, ko se posodobi Nessie.",
+      "<strong>Zasebno</strong> / <strong>Deljeno</strong> — kdo lahko vidi agenta in ga uporablja.",
+      "<strong>V vaši lasti</strong> / <strong>V lasti ekipe</strong> — kdo ga lahko spreminja.",
+      "<strong>Pomočnik</strong> — začasni agent, ki ga je drug agent zagnal za del svojega dela.",
+      "<strong>Potrebuje pozornost</strong> – na zavihku O agentu: nekaj preprečuje, da bi agent deloval, kot bi moral, na primer model, ki ni več na voljo, ali sprožilec, ki se je ustavil. Povezava vodi do popravka."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Agent pripada eni ekipi. Druge ekipe v vaši organizaciji ga nikoli ne vidijo, prav tako ne njegovih pogovorov ali dokumentov.",
+      "Nihče drug ne vidi vaših zasebnih agentov, tudi lastniki in skrbniki organizacije ne.",
+      "Vsaka e-pošta, ki jo napiše agent, počaka, da oseba pritisne <strong>Pošlji</strong>.",
+      "Za pogovor z agenti, usmerjanje njihovega dela in odgovarjanje na njihova vprašanja glejte <conversations>delo z agentom</conversations>."
+    ]
+  }
+}

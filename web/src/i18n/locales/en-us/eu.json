@@ -10,8 +10,8 @@
     "gap": "Anything more precise than that — a specific site, city or data center — is deliberately not stated here, because it would go out of date without anyone noticing."
   },
   "selfHosting": {
-    "title": "Self-hosting puts the choice in your hands",
-    "setting": "<strong>Where a self-hosted instance runs is a deployment setting, not a product setting.</strong> The single-machine path is a Docker Compose stack you place on a machine you choose. In the Terraform tree for a managed cloud, the region is an input with no default at all: nothing there can be guessed, so nothing there has a default, and the database, the object-storage bucket and the services all follow the region you name.",
+    "title": "Self-hosting for enterprise customers",
+    "setting": "Self-hosting the Nessie platform is for enterprise customers deploying on their organization’s infrastructure. To connect your own machine to Nessie, install Nessie Computer instead. <strong>Where a self-hosted instance runs is a deployment setting, not a product setting.</strong> The single-machine path is a Docker Compose stack you place on a machine you choose. In the Terraform tree for a managed cloud, the region is an input with no default at all: nothing there can be guessed, so nothing there has a default, and the database, the object-storage bucket and the services all follow the region you name.",
     "structure": "Two structural details matter for the same question. The queue and the realtime transport are both PostgreSQL — there is no Redis and no message broker in the path, so there is no third system to place. And object storage is S3-compatible rather than tied to one vendor; the reference deployment runs MinIO in a container on a private network with no ingress of its own. The parts that have to live somewhere are the database, the object store and the two Node services, and they all live wherever you put them. How to stand that up is on the <installation>installation page</installation>."
   },
   "holds": {

@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumenti huwa fejn it-tim tiegħek iżomm dak li jikteb: pjanijiet, noti, spreadsheets, wireframes u kull fajl li titella’. In-nies u l-aġenti jaħdmu fl-istess dokumenti, bl-istess regoli ta’ aċċess, u kull bidla tinżamm bħala verżjoni li tista’ terġa’ lura għaliha.",
+  "sections": {
+    "find": {
+      "title": "Fejn issibu",
+      "items": [
+        "<strong>Dokumenti</strong> fil-kolonna tax-xellug tiftaħ Dokumenti għat-tim li qed taħdem fih. Fuq it-telefon hija <strong>Dokumenti</strong> fil-bar ta’ isfel.",
+        "Id-dokumenti ta’ proġett jinsabu wkoll fil-proġett: iftaħ <strong>Proġetti</strong>, agħżel il-proġett u iftaħ <strong>Dokumenti</strong>.",
+        "Id-dokumenti stess ta’ aġent jinsabu taħt <strong>Aġenti</strong> f’Dokumenti.",
+        "Link li xi ħadd jibgħatlek għal dokument jiftaħ id-dokument direttament, jekk int permess tarah."
+      ]
+    },
+    "before": {
+      "title": "Qabel ma tibda",
+      "text": [
+        "Ebda ħaġa ma teħtieġ issettjar. Kull persuna għandha <strong>Id-dokumenti tiegħi</strong> mill-bidu, u kull proġett għandu l-folder tiegħu. Tara biss id-dokumenti tat-tim li qed taħdem fih; ibdel it-tim biex tara dawk ta’ tim ieħor."
+      ]
+    },
+    "browse": {
+      "title": "Ibrawżja d-dokumenti tiegħek",
+      "text": [
+        "Il-kolonna tax-xellug telenka l-postijiet fejn jinsabu d-dokumenti. Iftaħ wieħed u l-folders u d-dokumenti tiegħu jidhru ħdejh. Agħżel kif tarahom b’<strong>Ara</strong> fil-barra tal-għodda:"
+      ],
+      "items": [
+        "<strong>Kolonni</strong> — kull folder jinfetaħ f’kolonna ġdida fuq il-lemin, sabiex dejjem tara minn fejn ġejt.",
+        "<strong>Siġra</strong> — kull folder f’siġra waħda fuq ix-xellug, bid-dokument miftuħ ħdejha.",
+        "<strong>Lista</strong> — folder wieħed kull darba, bid-data tal-modifika, id-daqs u t-tip ta’ kull oġġett."
+      ],
+      "after": [
+        "<strong>Ordna</strong> ittella’ folder skont l-isem, id-data tal-modifika, id-data tal-ħolqien, id-daqs jew it-tip. Is-strixxa fil-qiegħ tgħodd dak li hemm fil-folder u turi kemm mill-ħażna tal-organizzazzjoni tiegħek qed tintuża."
+      ]
+    },
+    "places": {
+      "title": "L-aħħar, Maqsum miegħi, Id-dokumenti tiegħi, Aġenti u spazji",
+      "items": [
+        "<strong>L-aħħar</strong> — dak li int u t-tim editjaw l-aktar reċentement, l-aktar ġdid l-ewwel.",
+        "<strong>Maqsum miegħi</strong> — dokumenti li nies oħra qasmu miegħek direttament. In-numru ħdejha jgħodd dawn.",
+        "<strong>Id-dokumenti tiegħi</strong> — id-dokumenti tiegħek stess. Int biss tarahom, u kull min taqsam magħhom.",
+        "<strong>Proġetti</strong> — folder wieħed għal kull proġett li int fih. Kulmin fil-proġett jarah.",
+        "<strong>Aġenti</strong> — id-dokumenti li kull aġent iżomm. In-nies li jistgħu jaraw l-aġent jistgħu jaqrawhom.",
+        "<strong>Spazji</strong> — folders kondiviżi għal grupp ta’ nies, bħal wieħed għall-kumpanija kollha."
+      ]
+    },
+    "spaces": {
+      "title": "Oħloq spazju",
+      "text": [
+        "Spazju huwa folder kondiviż b’aċċess tiegħu. Uża wieħed għal dokumenti li jappartjenu lil grupp, mhux lil proġett wieħed jew lil persuna waħda."
+      ],
+      "steps": [
+        "Iftaħ Dokumenti u agħżel <strong>Ġdid</strong> → <strong>Spazju…</strong>, jew agħfas <strong>+</strong> ħdejn <strong>Spazji</strong> fis-siġra.",
+        "Agħtih <strong>Isem</strong>.",
+        "Agħżel il-<strong>Viżibilità</strong> tiegħu. <strong>Organizzazzjoni</strong> jiftaħha għal kulħadd fit-tim, u <strong>Proġett</strong> għal kulħadd f’proġett wieħed. Spazji <strong>Privat</strong>, <strong>Tim</strong> u <strong>Kanal</strong> jinfetħu biss għan-nies u l-aġenti li tiżid.",
+        "Immarka kwalunkwe <strong>Aġenti</strong> li għandhom jistgħu jaqraw u jikitbu fih.",
+        "Agħfas <strong>Oħloq spazju</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Ibdel min hu fi spazju",
+      "text": [
+        "Iftaħ l-ispazju u agħfas <strong>Kondiviżjoni &amp; impostazzjonijiet</strong> (il-buttuna tal-kontrolli fil-barra tal-għodda), jew agħżel <strong>Kondiviżjoni &amp; impostazzjonijiet…</strong> mill-menu tiegħu. Hemm tibdel l-isem, id-deskrizzjoni u l-viżibilità tiegħu, iżżid jew tneħħi <strong>Nies b’aċċess</strong> u <strong>Aġenti b’aċċess</strong>, u tixgħel <strong>Illimita l-editjar</strong> sabiex biss in-nies li tlista jistgħu jbiddlu xi ħaġa; kulħadd ieħor jibqa’ jista’ jaqra. Kull bidla tissejvja hekk kif tagħmilha."
+      ]
+    },
+    "create": {
+      "title": "Oħloq dokument, spreadsheet jew wireframe",
+      "steps": [
+        "Iftaħ il-folder fejn għandu jmur.",
+        "Agħfas <strong>Ġdid</strong> u agħżel <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> jew <strong>Tella’ fajl…</strong>.",
+        "Ikteb titlu. Dokument ġdid jinfetaħ fl-editur; spreadsheet jew wireframe jinfetaħ lest biex tużah."
+      ],
+      "after": [
+        "Ikklikkja bil-lemin fuq parti vojta ta’ folder joffri l-istess għażliet. Folder vojt juri wkoll buttuni għal kull waħda minnhom."
+      ]
+    },
+    "write": {
+      "title": "Ikteb u ippubblika dokument",
+      "steps": [
+        "Iftaħ id-dokument u agħfas <strong>Editja</strong>.",
+        "Ikteb. Intestaturi, listi, tabelli, links u stampi kollha jaħdmu, u l-bidliet tiegħek jissejvjaw hekk kif tikteb.",
+        "Agħfas <strong>Ippubblika</strong> meta jkun lest għal oħrajn, jew żommu bħala abbozz. Agħfas <strong>Lest</strong> biex tieqaf tieditja."
+      ],
+      "items": [
+        "<strong>Abbozzi.</strong> Dokument immarkat <strong>Abbozz</strong> għadu m’huwiex ippubblikat. Is-search isibu biss ladarba jiġi ppubblikat.",
+        "<strong>Tikketti.</strong> Ikteb tikketti taħt it-test; virgola jew spazju jdawwru kull wieħed f’tag li bih issib dokumenti.",
+        "<strong>Links bejn dokumenti.</strong> Ikteb <strong>[[</strong> u l-bidu ta’ titlu biex tgħaqqad dokument ieħor. Jekk ma jkunx għadu jeżisti, Nessie joffri li joħloqu. Dokument jelenka d-dokumenti li jgħaqqdulu taħt <strong>Marbut minn</strong>.",
+        "<strong>Attachments.</strong> <strong>Żid attachment</strong> fil-qiegħ ta’ dokument iżid fajl miegħu, mingħajr ma jpoġġih fil-folder.",
+        "<strong>Assistent.</strong> Il-buttuna <strong>Assistent</strong> fuq il-lemin ta’ fuq tiftaħ aġent ħdejn id-dokument. Jaqra d-dokument li qiegħed fuqu u jista’ jeditjah għalik, permezz tal-istess Editja u s-salvataġġ li tuża int."
+      ]
+    },
+    "files": {
+      "title": "Ittella’ fajls u iftaħhom",
+      "steps": [
+        "Iftaħ folder u agħżel <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong>, jew iġbed fajls mill-kompjuter tiegħek fuq il-folder.",
+        "Ara l-progress tat-tlugħ fil-qiegħ tal-folder. Tista’ tittella’ sa 500 fajl, u 5 GB, f’daqqa."
+      ],
+      "items": [
+        "<strong>Ħarsiet minn qabel.</strong> PDFs, stampi, video, awdjo u fajls tat-test jinfetħu f’Dokumenti. Fajls ta’ Office, kotba u fajls twal oħra jinfetħu bħala preview tat-test li tista’ taqra u tfittex; niżżel il-fajl għat-tqegħid oriġinali tiegħu.",
+        "<strong>Fajls ta’ spreadsheet.</strong> Fajl .xlsx, .csv jew .tsv mgħobbi isir spreadsheet li tista’ teditja hawn. Ara <spreadsheets>Fuljetti</spreadsheets>.",
+        "<strong>Fajls tat-test.</strong> Fajls Markdown, HTML u tat-test sempliċi jistgħu jiġu editjati fuq il-post b’<strong>Editja Markdown</strong>, <strong>Editja HTML</strong> jew <strong>Editja fajl tat-test</strong>.",
+        "<strong>Verżjoni ġdida ta’ fajl.</strong> Agħżel <strong>Tella’ verżjoni ġdida…</strong> mill-menu tal-fajl. Il-verżjonijiet preċedenti jibqgħu fl-istorja tiegħu.",
+        "<strong>Arkivji.</strong> Fajl .zip jew arkivju ieħor juri l-kontenut tiegħu b’<strong>Ara l-kontenut tal-arkivju</strong>. <strong>Neħħi mill-arkivju</strong> iqiegħdu f’folder ġdid ħdejh."
+      ],
+      "after": [
+        "Is-search jaqra t-test ta’ dak li titella’. <strong>Informazzjoni</strong> ta’ fajl jgħid jekk huwiex <strong>Jista’ jinstab</strong> issa, u għaliex le meta ma jkunx — pereżempju, abbozz, stampa mingħajr test, jew fajl kbir wisq biex jinqara."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "Wireframe huwa abbozz li jista’ jiġi kklikkjat ta’ websajt jew app: paġni li tista’ tikklikkja bejniethom, imfassal bħala <strong>Kartuni</strong> jew <strong>Linji</strong>. Agħżel <strong>Ġdid</strong> → <strong>Wireframe</strong>, imbagħad agħfas <strong>Editja ma’ aġent</strong> u għid x’għandu jinbidel; aġent jeditjah f’konversazzjoni li tara int biss, u kulmin jiftaħ il-wireframe jara r-riżultat issejvjat. <strong>Niżżel .wf.zip</strong> jesporta, u jekk tittella’ dak il-fajl jerġa’ jiġi wireframe li jista’ jiġi editjat."
+      ]
+    },
+    "versions": {
+      "title": "Mur lura għal verżjoni preċedenti",
+      "steps": [
+        "Iftaħ il-menu tad-dokument u agħżel <strong>Storja tal-verżjonijiet</strong>, jew agħfas il-buttuna tal-arloġġ fil-qiegħ ta’ dokument miftuħ.",
+        "Agħżel verżjoni. Iż-żewġ kolonni juru dak li kienet tgħid u dak li jgħid id-dokument issa, bid-differenzi mmarkati.",
+        "Agħfas <strong>Erġa’ tpoġġi bħala verżjoni ġdida</strong> biex terġa’ tqiegħedha. It-test attwali jibqa’ wkoll fl-istorja, sabiex xejn ma jitlef."
+      ],
+      "after": [
+        "<strong>Agħti isem lil din il-verżjoni…</strong> fil-menu tal-editjar ta’ dokument jagħti isem lill-verżjoni attwali, sabiex il-lista tibqa’ tagħmel sens xahar wara. L-istorja ta’ fajl tippermettilek tniżżel kwalunkwe verżjoni preċedenti."
+      ]
+    },
+    "comments": {
+      "title": "Kummenti u noti",
+      "items": [
+        "<strong>Kummenti</strong> jinsabu taħt id-dokument. Ikteb f’<strong>Żid kumment…</strong>, wieġeb, irreaġixxi, u <strong>Issolvi</strong> thread meta jkun lest; <strong>Erġa’ tiftaħ</strong> iġibu lura.",
+        "<strong>Noti</strong> jappartjenu għal silta. Agħżel xi test u agħfas <strong>Żid nota</strong>; is-silta tibqa’ evidenzjata. Jekk xi ħadd jitħassar dak it-test aktar tard, in-nota tibqa’ fil-lista, immarkata bħala Mhux marbut."
+      ],
+      "after": [
+        "L-aġenti jaqraw il-kummenti u n-noti, u jistgħu jikitbu huma, sabiex tkun tista’ tħalli nota għal aġent fuq is-sentenza eżatta li tfisser."
+      ]
+    },
+    "sharing": {
+      "title": "Min jista’ jara x’",
+      "text": [
+        "Fejn jgħix dokument jiddeċiedi min jistgħu jarah. Iftaħ <strong>Informazzjoni</strong>, jew <strong>Kondiviżjoni…</strong> fil-menu tiegħu, biex tara t-tweġiba għal kwalunkwe dokument b’kliem sempliċi."
+      ],
+      "items": [
+        "<strong>Id-dokumenti tiegħi</strong> — int biss, flimkien ma’ kull min taqsam dokument miegħu.",
+        "<strong>Dokumenti ta’ proġett</strong> — kulmin fil-proġett. Biex tbiddel min jarahom, ibdel il-membri tal-proġett; m’hemm l-ebda qsim separat.",
+        "<strong>Spazju</strong> — in-nies li l-viżibilità u l-impostazzjonijiet tiegħu jħallu.",
+        "<strong>Dokumenti ta’ aġent</strong> — in-nies li jistgħu jaraw dak l-aġent."
+      ]
+    },
+    "share": {
+      "title": "Aqsam dokument minn Id-dokumenti tiegħi",
+      "steps": [
+        "Ikklikkja bil-lemin fuq id-dokument, il-fajl jew il-folder u agħżel <strong>Kondiviżjoni…</strong>.",
+        "Agħżel persuna f’<strong>Żid persuna…</strong>.",
+        "Agħżel <strong>Jista’ jara</strong> biex tħallihom jaqrawh u jniżżluh, jew <strong>Jista’ jeditja</strong> biex tħallihom ibiddluh ukoll.",
+        "Agħfas <strong>Lest</strong>. Jarawh minnufih taħt <strong>Maqsum miegħi</strong>; ebda ħadd m’għandu japprovah."
+      ],
+      "after": [
+        "Min jista’ jeditja d-dokument tiegħek għadu ma jistax jaqsmu, jmexxih, jippubblikah jew iħassru. Il-bidliet tiegħu jissejvjaw bħala verżjonijiet bismu, u int tippubblikahom. Qsim ta’ folder jaqsam kollox fih, inklużi dak li jiżdied aktar tard. Dokumenti maqsuma ma jidhrux fis-search tal-persuna l-oħra."
+      ]
+    },
+    "links": {
+      "title": "Ibgħat link",
+      "text": [
+        "<strong>Ikkopja l-link</strong> fil-menu ta’ dokument jikkopja l-indirizz tiegħu. <strong>Aqsam il-link</strong> fuq nett ta’ dokument miftuħ jagħmel l-istess, u fuq it-telefon jiftaħ il-menu tal-kondiviżjoni tat-telefon. Link qatt ma jagħti aċċess: biss nies li diġà jistgħu jaraw id-dokument jistgħu jiftħuh."
+      ]
+    },
+    "organise": {
+      "title": "Ibdel l-isem, aqlaq u ħassar",
+      "text": [
+        "Ikklikkja bil-lemin fuq kwalunkwe dokument jew folder — jew agħfas il-buttuna <strong>⋯</strong> tiegħu, jew żommu fuq skrin tat-touch — għall-menu tiegħu."
+      ],
+      "items": [
+        "<strong>Ibdel l-isem</strong> (F2) jibdel l-isem fuq il-post.",
+        "<strong>Ċaqlaq għal…</strong> jiftaħ għażla ta’ folder. Tista’ wkoll iġġib oġġetti fuq folder. Jekk il-moviment ibiddel min jarah, Nessie jgħidlek min jarah wara u jistaqsik qabel.",
+        "<strong>Ħassar</strong> jistaqsi darba għal dokument wieħed jew folder żgħir. Tħassir ta’ folder b’aktar ġewwa, jew ta’ diversi oġġetti f’daqqa, jistaqsi darbtejn, għax iħassar kollox ġewwa għal kulħadd. It-tħassir ma jistax jitneħħa."
+      ]
+    },
+    "bulk": {
+      "title": "Niżżel, aqlaq jew ħassar diversi f’daqqa",
+      "steps": [
+        "Iftaħ il-folder u agħfas <strong>Agħżel dokumenti</strong>.",
+        "Immarka l-oġġetti li tixtieq, jew <strong>Agħżel kollox</strong>.",
+        "Agħfas <strong>Niżżel ZIP</strong>, <strong>Ċaqlaq għal…</strong> jew <strong>Ħassar</strong>."
+      ],
+      "after": [
+        "ZIP jaħżen sa 500 oġġett u 60 MiB. Folders jiġu bil-kollox li tista’ tara ġewwa fihom. Dokumenti jaslu bħala Markdown jew HTML, spreadsheets bħala .xlsx, wireframes bħala .wf.zip, u fajls kif ġew mgħobbija. Jekk oġġett wieħed ma jiċċaqlaqx jew ma jitħassarx, l-oħrajn jibqgħu lesti u tista’ terġa’ tipprova l-bqija."
+      ]
+    },
+    "phone": {
+      "title": "Fuq it-telefon tiegħek",
+      "text": [
+        "Dokumenti jaħdem bl-istess mod fuq it-telefon. Il-folders jinfetħu waħda kull darba; <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong> iżid ritratti u fajls mit-telefon mal-folder li int fih, u <strong>Aqsam il-link</strong> jibgħat dokument permezz tal-menu tal-kondiviżjoni tat-telefon."
+      ]
+    },
+    "project": {
+      "title": "Docs ta’ proġett",
+      "text": [
+        "Kull proġett għandu l-folder tiegħu tad-dokumenti, muri fil-proġett taħt <strong>Dokumenti</strong> u f’Dokumenti taħt <strong>Proġetti</strong>. Huwa l-istess folder fiż-żewġ postijiet. Kulmin fil-proġett jista’ jaqra u jikteb fih, u hekk ukoll l-aġenti li jaħdmu fil-proġett."
+      ]
+    },
+    "agents": {
+      "title": "Aġenti u dokumenti",
+      "text": [
+        "L-aġenti jużaw Dokumenti bl-istess mod bħall-persuni, u qatt ma jaraw iktar milli huma permessi: aġent jaqra spazju biss meta l-visibility jew is-settings tal-ispazju jidħlu fih."
+      ]
+    },
+    "agentsRead": {
+      "title": "Itlob lil aġent jaqra jew jikteb",
+      "text": [
+        "F’konversazzjoni, itlob lil aġent isib, jaqra, jagħmel is-sommarju jew jikteb dokument. Ifittex fid-dokumenti li jista’ jaqra, jiftaħhom u jwieġeb minnhom. Meta jikteb dokument ġdid, tieqa turi t-test jaslu hekk kif l-aġent jiktbu; agħfas <strong>Aħbi</strong> biex tkompli taħdem waqt li jispiċċa, jew <strong>Waqqaf — xejn ma jiġi ssejvjat</strong> biex tikkanċellah. Meta jissejvja, <strong>Iftaħ id-dokument</strong> iġibek għalih."
+      ]
+    },
+    "agentsReview": {
+      "title": "Irrevedi dak li bidel aġent",
+      "text": [
+        "Dokument li abbozza aġent jiġi mmarkat <strong>Abbozz ta’ aġent</strong>, u l-barra tal-għodda tal-folder turi <strong>Jeħtieġ reviżjoni</strong> bin-numru li qed jistenna. Iftaħ wieħed u agħfas <strong>Irrevedi l-bidliet</strong> biex tara x’nbidel, <strong>Itlob bidliet</strong> biex tgħid lill-aġent f’kumment, jew <strong>Ippubblika</strong>. Kull editjar li jagħmel aġent huwa verżjoni, għalhekk dejjem tista’ terġa’ tpoġġi waħda preċedenti."
+      ]
+    },
+    "agentsLive": {
+      "title": "Ara min hu fi dokument",
+      "text": [
+        "Meta oħrajn — persuni jew aġenti — ikollhom l-istess dokument jew spreadsheet miftuħ, ir-ritratti tagħhom jidhru fil-quċċata, u l-post tagħhom fit-test jiġi mmarkat. Ippunta fuq ritratt biex tara fejn huma."
+      ]
+    },
+    "triggers": {
+      "title": "Għid lil aġent meta dokument jinbidel",
+      "text": [
+        "Aġent jista’ jirrevedi d-dokumenti ta’ proġett kull darba li xi ħadd isejvjahom — jiċċekkja kuntratt, jaġġorna sommarju jew jgħid lil kanal x’nbidel."
+      ],
+      "steps": [
+        "F’Docs ta’ proġett, jew f’spazju li kulħadd fl-organizzazzjoni jista’ jara, ikklikkja bil-lemin fuq folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>.",
+        "Agħżel l-aġent u l-kanal fejn jirrapporta.",
+        "Agħżel x’jqajjem it-trigger: dokumenti, fajls jew it-tnejn, fuq <strong>Kull salvataġġ</strong> jew biss fuq <strong>Ippubblikar</strong>.",
+        "Issettja l-<strong>Finestra ta’ silenzju</strong>: kemm jistenna l-aġent wara l-ewwel save, sabiex serje ta’ bidliet issir reviżjoni waħda.",
+        "Ikteb l-<strong>Istruzzjonijiet</strong> tal-aġent u sejvja."
+      ],
+      "after": [
+        "Id-dokument imbagħad juri <strong>Intbagħat lil</strong> l-aġent għar-reviżjoni, u <strong>Irrevedut minn</strong> ladarba jkun ħares; <strong>Iftaħ il-thread tar-reviżjoni</strong> fil-menu tiegħu jiftaħ il-konversazzjoni. Tista’ tpawżu jew tbiddlu f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>. L-aġent qatt ma jqum fuq l-editjar tiegħu stess, u spreadsheets ma jqumux."
+      ]
+    },
+    "sync": {
+      "title": "Żomm kopja fuq il-kompjuter tiegħek",
+      "text": [
+        "Bl-app Nessie Computer, folder fuq il-kompjuter tiegħek stess jista’ jżomm kopja tad-dokumenti tat-tim li tibqa’ fl-istess pass taż-żewġ naħat. Ara <folderSync>Sinkronizza d-dokumenti mal-kompjuter tiegħek</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "X’ifissru l-kliem",
+      "items": [
+        "<strong>Abbozz</strong> — għadu ma ġiex ippubblikat. Is-search isibu ladarba jiġi ppubblikat.",
+        "<strong>Abbozz ta’ aġent</strong> — aġent kiteb jew biddel dan, u persuna għadha ma rrevedietx.",
+        "<strong>Jeħtieġ reviżjoni</strong> — abbozzi ta’ aġenti f’dan il-folder li qed jistennew lilek.",
+        "<strong>Jista’ jinstab</strong> — is-search jista’ jsibuh. <strong>Qed jiġi indiċjat…</strong> ifisser li qed jinqara; <strong>Mhux indiċjat</strong> jgħid għaliex ma jistax jinstab.",
+        "<strong>Jista’ jara</strong> / <strong>Jista’ jeditja</strong> — x’jista’ jagħmel persuna li qsamt magħha.",
+        "<strong>Sinkronizzat ma’</strong> — kopja ta’ dawn id-dokumenti tinżamm fuq kompjuter."
+      ]
+    },
+    "good": {
+      "title": "Affarijiet utli li jridu jkunu magħrufa",
+      "items": [
+        "Dokumenti jappartjenu lil tim wieħed. Xejn minn tim ieħor ma jidher hawn, anke għal sidien u amministraturi tal-organizzazzjoni.",
+        "Dokument mħassar ma jistax jerġa’ jiġi restawrat. Dokument arkivjat jitneħħa mill-folder tiegħu, imma l-verżjonijiet tiegħu jinżammu.",
+        "L-aġenti jsegwu l-istess aċċess bħall-persuni. Aġent li m’huwiex permess fi spazju ma jistax jaqra dak li hemm fih, min jitolbu.",
+        "Apps konnessi tal-IA bħal ChatGPT u Claude jistgħu jaqraw u jeditjaw id-dokumenti tiegħek bħalek. Ara <connect>Konnettja ChatGPT u Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenti fil-vista Kolonni: Ibrawżja, Id-dokumenti tiegħi u l-folder Spring menu launch ġejjin flimkien.",
+      "caption": "Kolonni: kull folder jinfetaħ ħdejn dak li ġejt minnu."
+    },
+    "tree": {
+      "alt": "Dokumenti fil-vista Siġra, bid-dokument Launch plan miftuħ ħdejn is-siġra tal-folders.",
+      "caption": "Siġra: kull folder fuq ix-xellug, id-dokument miftuħ fuq il-lemin."
+    },
+    "list": {
+      "alt": "Il-vista Lista ta’ folder, bid-data tal-modifika, id-daqs u t-tip għal kull oġġett.",
+      "caption": "Lista: folder wieħed, bid-dati, id-daqsijiet u t-tipi."
+    },
+    "newSpace": {
+      "alt": "Id-djalogu Oħloq spazju b’Isem, għażliet ta’ Viżibilità u Aġenti.",
+      "caption": "Oħloq spazju: isem, min jista’ jarah u liema aġenti jistgħu jaħdmu fih."
+    },
+    "newMenu": {
+      "alt": "Il-menu Ġdid: Folder, Dokument, Spreadsheet, Wireframe u Tella’ fajl.",
+      "caption": "Ġdid iżid folder, dokument, spreadsheet jew wireframe, jew jittella’ fajls."
+    },
+    "archive": {
+      "alt": "Il-kontenut ta’ arkivju miktub f’djalogu, b’buttuna Neħħi mill-arkivju.",
+      "caption": "Ara ġewwa arkivju, imbagħad neħħih mill-arkivju fi folder ħdejh."
+    },
+    "versions": {
+      "alt": "Storja tal-verżjonijiet li tqabbel verżjoni preċedenti tal-Launch plan mal-attwali.",
+      "caption": "Storja tal-verżjonijiet timmarka x’nbidel. Erġa’ tpoġġi bħala verżjoni ġdida iġib lura waħda preċedenti."
+    },
+    "share": {
+      "alt": "Id-djalogu Kondiviżjoni għal Launch plan, b’persuna waħda li tista’ teditja.",
+      "caption": "Aqsam minn Id-dokumenti tiegħi: agħżel persuna u jekk tistax tara jew teditja."
+    },
+    "menu": {
+      "alt": "Il-menu ta’ dokument: Iftaħ, Editja, Informazzjoni, Kondiviżjoni, Storja tal-verżjonijiet, Ibdel l-isem, Ċaqlaq għal, Ikkopja l-link u Ħassar.",
+      "caption": "Ikklikkja bil-lemin fuq kwalunkwe dokument jew folder għall-menu tiegħu."
+    },
+    "select": {
+      "alt": "Oġġetti magħżula f’folder, b’tnejn immarkati u buttuni Niżżel ZIP, Ċaqlaq għal u Ħassar.",
+      "caption": "Agħżel dokumenti: niżżel ZIP, aqlaq jew ħassar diversi f’daqqa."
+    },
+    "phoneFolder": {
+      "alt": "Folder ta’ dokumenti fuq it-telefon.",
+      "caption": "Folder fuq it-telefon."
+    },
+    "phoneDocument": {
+      "alt": "Dokument miftuħ fuq it-telefon, b’Aqsam il-link fuq nett u Editja fil-qiegħ.",
+      "caption": "Dokument fuq it-telefon, b’Aqsam il-link."
+    },
+    "project": {
+      "alt": "Dokumenti ta’ proġett, bil-folders tiegħu fil-menu tal-proġett u folder vojt lest għall-fajls.",
+      "caption": "Dokumenti ta’ proġett: l-istess folder bħal f’Dokumenti, ġewwa l-proġett."
+    }
+  }
+}

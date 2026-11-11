@@ -10,8 +10,8 @@
     "gap": "Bundan daha kesin bir bilgi — belirli bir konum, şehir veya veri merkezi — bilerek burada verilmez, çünkü kimse fark etmeden güncelliğini yitirirdi."
   },
   "selfHosting": {
-    "title": "Kendi sunucunuzda çalıştırmak seçimi size bırakır",
-    "setting": "<strong>Kendi sunucunuzda çalışan bir kurulumun nerede çalışacağı bir dağıtım ayarıdır, ürün ayarı değildir.</strong> Tek makineli yol, seçtiğiniz bir makineye kurduğunuz bir Docker Compose yığınıdır. Yönetilen bir bulut için hazırlanan Terraform yapısında bölge, hiçbir varsayılan değeri olmayan bir girdidir: orada tahmin edilebilecek hiçbir şey yoktur, bu yüzden hiçbir şeyin varsayılanı da yoktur; veritabanı, nesne depolama kovası ve hizmetlerin tümü belirttiğiniz bölgeyi izler.",
+    "title": "Kurumsal müşteriler için kendi altyapısında barındırma",
+    "setting": "Nessie platformunu kendi altyapısında barındırma, platformu kuruluşlarının altyapısına dağıtan kurumsal müşteriler içindir. Kendi makinenizi Nessie’ye bağlamak için Nessie Computer’ı kurun. <strong>Kendi sunucunuzda çalışan bir kurulumun nerede çalışacağı bir dağıtım ayarıdır, ürün ayarı değildir.</strong> Tek makineli yol, seçtiğiniz bir makineye kurduğunuz bir Docker Compose yığınıdır. Yönetilen bir bulut için hazırlanan Terraform yapısında bölge, hiçbir varsayılan değeri olmayan bir girdidir: orada tahmin edilebilecek hiçbir şey yoktur, bu yüzden hiçbir şeyin varsayılanı da yoktur; veritabanı, nesne depolama kovası ve hizmetlerin tümü belirttiğiniz bölgeyi izler.",
     "structure": "Aynı soru için iki yapısal ayrıntı önemlidir. Kuyruk ve gerçek zamanlı iletim katmanı ikisi de PostgreSQL’dir; yolda Redis de, mesaj aracısı da yoktur, dolayısıyla konumlandırılacak üçüncü bir sistem yoktur. Nesne depolama da tek bir sağlayıcıya bağlı değil, S3 uyumludur; referans dağıtımda MinIO, kendine ait dışarıya açılan bir girişi olmayan özel bir ağda bir konteyner içinde çalışır. Bir yerde bulunması gereken parçalar veritabanı, nesne deposu ve iki Node hizmetidir; hepsi sizin koyduğunuz yerde çalışır. Bunun nasıl kurulacağı <installation>kurulum sayfasında</installation> anlatılıyor."
   },
   "holds": {

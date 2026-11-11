@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumenty sú miesto, kam váš tím ukladá to, čo zapisuje: plány, poznámky, tabuľky, wireframy a každý súbor, ktorý nahráte. Ľudia a agenti pracujú v tých istých dokumentoch s tými istými pravidlami prístupu a každá zmena sa uchová ako verzia, ku ktorej sa môžete vrátiť.",
+  "sections": {
+    "find": {
+      "title": "Kde to nájdete",
+      "items": [
+        "<strong>Dokumenty</strong> v ľavom paneli otvoria Dokumenty pre tím, v ktorom ste. Na telefóne je to <strong>Dokumenty</strong> na spodnej lište.",
+        "Dokumenty projektu sú aj v projekte: otvorte <strong>Projekty</strong>, vyberte projekt a otvorte <strong>Dokumenty</strong>.",
+        "Vlastné dokumenty agenta sú v Dokumentoch pod <strong>Agenti</strong>.",
+        "Odkaz, ktorý vám niekto pošle na dokument, ho otvorí priamo, ak ho smiete vidieť."
+      ]
+    },
+    "before": {
+      "title": "Predtým, než začnete",
+      "text": [
+        "Nič netreba nastavovať. Každá osoba má od začiatku <strong>Moje dokumenty</strong> a každý projekt má vlastný priečinok. Vidíte iba dokumenty tímu, v ktorom ste; ak chcete vidieť dokumenty iného tímu, prepnite tím."
+      ]
+    },
+    "browse": {
+      "title": "Prehliadajte svoje dokumenty",
+      "text": [
+        "Ľavý stĺpec vypisuje miesta, kde dokumenty žijú. Keď jedno otvoríte, jeho priečinky a dokumenty sa zobrazia vedľa. Ako ich zobrazíte, vyberte pomocou <strong>Zobrazenie</strong> na paneli nástrojov:"
+      ],
+      "items": [
+        "<strong>Stĺpce</strong> — každý priečinok sa otvorí v novom stĺpci vpravo, takže vždy vidíte, odkiaľ ste prišli.",
+        "<strong>Strom</strong> — každý priečinok v jednom strome vľavo, s otvoreným dokumentom vedľa.",
+        "<strong>Zoznam</strong> — jeden priečinok naraz, s dátumom úpravy, veľkosťou a typom každej položky."
+      ],
+      "after": [
+        "<strong>Zoradiť</strong> radí priečinok podľa názvu, dátumu úpravy, dátumu vytvorenia, veľkosti alebo typu. Pás dole počíta, čo je v priečinku, a ukazuje, koľko z úložiska vašej organizácie je použité."
+      ]
+    },
+    "places": {
+      "title": "Najnovšie, Zdieľané so mnou, Moje dokumenty, Agenti a priestory",
+      "items": [
+        "<strong>Najnovšie</strong> — čo ste vy a váš tím upravovali naposledy, najnovšie ako prvé.",
+        "<strong>Zdieľané so mnou</strong> — dokumenty, ktoré vám ľudia zdieľali priamo. Číslo vedľa nich ich počíta.",
+        "<strong>Moje dokumenty</strong> — vaše vlastné dokumenty. Vidíte ich iba vy a ľudia, s ktorými ich zdieľate.",
+        "<strong>Projekty</strong> — jeden priečinok pre každý projekt, v ktorom ste. Vidí ho každý v projekte.",
+        "<strong>Agenti</strong> — dokumenty, ktoré každý agent uchováva. Ľudia, ktorí môžu agenta vidieť, ich môžu čítať.",
+        "<strong>Priestory</strong> — zdieľané priečinky pre skupinu ľudí, napríklad jeden pre celú firmu."
+      ]
+    },
+    "spaces": {
+      "title": "Vytvorte priestor",
+      "text": [
+        "Priestor je zdieľaný priečinok s vlastným prístupom. Použite ho pre dokumenty, ktoré patria skupine, a nie jednému projektu alebo jednej osobe."
+      ],
+      "steps": [
+        "Otvorte Dokumenty a vyberte <strong>Nové</strong> → <strong>Priestor…</strong>, alebo stlačte <strong>+</strong> vedľa <strong>Priestorov</strong> v strome.",
+        "Dajte mu <strong>Názov</strong>.",
+        "Vyberte jeho <strong>Viditeľnosť</strong>. <strong>Organizácia</strong> ho otvorí každému v tíme a <strong>Projekt</strong> každému v jednom projekte. Priestory <strong>Súkromný</strong>, <strong>Tím</strong> a <strong>Kanál</strong> sú otvorené iba ľuďom a agentom, ktorých pridáte.",
+        "Označte ľubovoľných <strong>Agentov</strong>, ktorí v ňom môžu čítať a zapisovať.",
+        "Stlačte <strong>Vytvoriť priestor</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Zmeňte, kto je v priestore",
+      "text": [
+        "Otvorte priestor a stlačte <strong>Zdieľanie &amp; nastavenia</strong> (tlačidlo s posuvníkmi na paneli nástrojov), alebo vyberte <strong>Zdieľanie &amp; nastavenia…</strong> z jeho ponuky. Tam zmeníte jeho názov, popis a viditeľnosť, pridáte alebo odstránite <strong>Ľudí s prístupom</strong> a <strong>Agentov s prístupom</strong> a zapnete <strong>Obmedziť úpravy</strong>, takže môže čokoľvek meniť iba ľudia, ktorých uvediete; všetci ostatní to stále môžu čítať. Každá zmena sa uloží hneď, ako ju urobíte."
+      ]
+    },
+    "create": {
+      "title": "Vytvorte dokument, tabuľku alebo wireframe",
+      "steps": [
+        "Otvorte priečinok, kam má patriť.",
+        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
+        "Napíšte názov. Nový dokument sa otvorí v editore; tabuľka alebo wireframe sa otvorí pripravená na použitie."
+      ],
+      "after": [
+        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre každú z nich."
+      ]
+    },
+    "write": {
+      "title": "Napíšte a zverejnite dokument",
+      "steps": [
+        "Otvorte dokument a stlačte <strong>Upraviť</strong>.",
+        "Píšte. Nadpisy, zoznamy, tabuľky, odkazy a obrázky fungujú a vaše zmeny sa ukladajú, ako píšete.",
+        "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať."
+      ],
+      "items": [
+        "<strong>Koncepty.</strong> Dokument označený <strong>Koncept</strong> ešte nie je zverejnený. Vyhľadávanie ho nájde až po zverejnení.",
+        "<strong>Štítky.</strong> Napíšte štítky pod text; čiarka alebo medzera z každého urobí značku, podľa ktorej možno hľadať dokumenty.",
+        "<strong>Odkazy medzi dokumentmi.</strong> Napíšte <strong>[[</strong> a začiatok názvu, aby ste prepojili ďalší dokument. Ak ešte neexistuje, Nessie ponúkne jeho vytvorenie. Dokument vypisuje dokumenty, ktoré naň odkazujú, pod <strong>Odkazované z</strong>.",
+        "<strong>Prílohy.</strong> <strong>Pridať prílohu</strong> dole v dokumente pridá súbor k nemu, bez toho, aby sa vložil do priečinka.",
+        "<strong>Asistent.</strong> Tlačidlo <strong>Asistent</strong> vpravo hore otvorí agenta vedľa dokumentu. Číta dokument, na ktorom ste, a môže ho za vás upraviť cez tie isté Upraviť a uložiť, ktoré používate vy."
+      ]
+    },
+    "files": {
+      "title": "Nahrávajte súbory a otvárajte ich",
+      "steps": [
+        "Otvorte priečinok a vyberte <strong>Nové</strong> → <strong>Nahrať…</strong>, alebo presuňte súbory z počítača na priečinok.",
+        "Sledujte priebeh nahrávania dole v priečinku. Naraz môžete nahrať až 500 súborov a 5 GB."
+      ],
+      "items": [
+        "<strong>Náhľady.</strong> PDF, obrázky, video, zvuk a textové súbory sa otvoria v Dokumentoch. Kancelárske súbory, knihy a ďalšie dlhé súbory sa otvoria ako čitateľný textový náhľad, v ktorom môžete vyhľadávať; súbor stiahnite pre jeho pôvodné rozloženie.",
+        "<strong>Tabuľkové súbory.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane tabuľkou, ktorú tu môžete upravovať. Pozri <spreadsheets>Tabuľky</spreadsheets>.",
+        "<strong>Textové súbory.</strong> Súbory Markdown, HTML a čistý text sa dajú upravovať priamo cez <strong>Upraviť Markdown</strong>, <strong>Upraviť HTML</strong> alebo <strong>Upraviť textový súbor</strong>.",
+        "<strong>Nová verzia súboru.</strong> Vyberte <strong>Nahrať novú verziu…</strong> z ponuky súboru. Staršie verzie zostanú v jeho histórii.",
+        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>Zobraziť obsah archívu</strong>. <strong>Rozbaliť</strong> ho vloží do nového priečinka vedľa."
+      ],
+      "after": [
+        "Vyhľadávanie číta text toho, čo nahráte. <strong>Informácie o súbore</strong> súboru hovoria, či je už <strong>Prehľadávateľný</strong>, a ak nie je, prečo — napríklad koncept, obrázok bez textu alebo súbor príliš veľký na čítanie."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframy",
+      "text": [
+        "Wireframe je klikateľný náčrt webovej stránky alebo aplikácie: stránky, medzi ktorými môžete klikať, nakreslené ako <strong>Karty</strong> alebo <strong>Riadky</strong>. Vyberte <strong>Nové</strong> → <strong>Wireframe</strong>, potom stlačte <strong>Upraviť s agentom</strong> a povedzte, čo zmeniť; agent ho upraví v konverzácii, ktorú vidíte iba vy, a každý, kto wireframe otvorí, vidí uložený výsledok. <strong>Stiahnuť .wf.zip</strong> ho exportuje a nahratie tohto súboru ho vráti späť ako upraviteľný wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Vráťte sa k staršej verzii",
+      "steps": [
+        "Otvorte ponuku dokumentu a vyberte <strong>História verzií</strong>, alebo stlačte tlačidlo hodín dole v otvorenom dokumente.",
+        "Vyberte verziu. Dva stĺpce ukazujú, čo hovorila a čo dokument hovorí teraz, s vyznačenými rozdielmi.",
+        "Stlačte <strong>Obnoviť ako novú verziu</strong>, aby sa vrátila. Aktuálny text zostane aj v histórii, takže nič nezanikne."
+      ],
+      "after": [
+        "<strong>Pomenovať túto verziu…</strong> v ponuke úprav dokumentu dá aktuálnej verzii názov, aby zoznam dával zmysel aj o mesiac neskôr. História súboru vám umožní stiahnuť ľubovoľnú staršiu verziu."
+      ]
+    },
+    "comments": {
+      "title": "Komentáre a poznámky",
+      "items": [
+        "<strong>Komentáre</strong> sú pod dokumentom. Píšte do <strong>Pridať komentár…</strong>, odpovedajte, reagujte a <strong>Vyriešiť</strong> vlákno, keď je hotové; <strong>Znovu otvoriť</strong> ho vráti.",
+        "<strong>Poznámky</strong> patria k úseku textu. Označte nejaký text a stlačte <strong>Pridať poznámku</strong>; úsek zostane zvýraznený. Ak niekto neskôr ten text odstráni, poznámka zostane v zozname, označená ako osirelá."
+      ],
+      "after": [
+        "Agenti čítajú komentáre a poznámky a môžu ich písať, takže môžete nechať poznámku pre agenta na presnú vetu, ktorú myslíte."
+      ]
+    },
+    "sharing": {
+      "title": "Kto čo vidí",
+      "text": [
+        "Miesto, kde dokument žije, rozhoduje o tom, kto ho môže vidieť. Otvorte <strong>Informácie o súbore</strong> alebo <strong>Zdieľanie…</strong> v jeho ponuke, aby ste pre ľubovoľný dokument jednoducho videli odpoveď."
+      ],
+      "items": [
+        "<strong>Moje dokumenty</strong> — iba vy, plus ktokoľvek, s kým dokument zdieľate.",
+        "<strong>Dokumenty projektu</strong> — každý v projekte. Ak chcete zmeniť, kto ich vidí, zmeňte členov projektu; nie je tu samostatné zdieľanie.",
+        "<strong>Priestor</strong> — ľudia, ktorých jeho viditeľnosť a nastavenia povoľujú.",
+        "<strong>Dokumenty agenta</strong> — ľudia, ktorí môžu daného agenta vidieť."
+      ]
+    },
+    "share": {
+      "title": "Zdieľajte dokument z Mojich dokumentov",
+      "steps": [
+        "Kliknite na dokument, súbor alebo priečinok pravým tlačidlom a vyberte <strong>Zdieľanie…</strong>.",
+        "Vyberte osobu v <strong>Pridať osobu…</strong>.",
+        "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež.",
+        "Stlačte <strong>Hotovo</strong>. Hneď ho uvidí v <strong>Zdieľané so mnou</strong>; nikto ho nemusí schváliť."
+      ],
+      "after": [
+        "Niekto, kto môže upraviť váš dokument, ho stále nemôže zdieľať, presunúť, zverejniť ani odstrániť. Jeho zmeny sa uložia ako verzie pod jeho menom a vy ich zverejníte. Zdieľanie priečinka zdieľa všetko v ňom vrátane toho, čo sa pridá neskôr. Zdieľané dokumenty sa v hľadaní druhej osoby neobjavia."
+      ]
+    },
+    "links": {
+      "title": "Pošlite odkaz",
+      "text": [
+        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Odkaz nikdy nedáva prístup: dokument môžu otvoriť iba ľudia, ktorí ho už vidia."
+      ]
+    },
+    "organise": {
+      "title": "Premenujte, presuňte a odstráňte",
+      "text": [
+        "Kliknite pravým tlačidlom na ľubovoľný dokument alebo priečinok — alebo stlačte jeho tlačidlo <strong>⋯</strong>, alebo ho podržte na dotykovej obrazovke — pre jeho ponuku."
+      ],
+      "items": [
+        "<strong>Premenovať</strong> (F2) zmení jeho názov na mieste.",
+        "<strong>Presunúť do…</strong> otvorí výber priečinka. Položky môžete tiež pretiahnuť na priečinok. Ak by presun zmenil, kto ju môže vidieť, Nessie vám povie, kto ju uvidí potom, a najprv sa opýta.",
+        "<strong>Odstrániť</strong> sa opýta raz pri jednom dokumente alebo malom priečinku. Odstránenie priečinka s ďalším obsahom alebo viacerých položiek naraz sa opýta druhýkrát, lebo odstráni všetko v ňom pre všetkých. Odstránenie sa nedá vrátiť späť."
+      ]
+    },
+    "bulk": {
+      "title": "Stiahnite, presuňte alebo odstráňte naraz viacero",
+      "steps": [
+        "Otvorte priečinok a stlačte <strong>Vybrať dokumenty</strong>.",
+        "Označte položky, ktoré chcete, alebo <strong>Vybrať všetko</strong>.",
+        "Stlačte <strong>Stiahnuť ZIP</strong>, <strong>Presunúť do…</strong> alebo <strong>Odstrániť</strong>."
+      ],
+      "after": [
+        "ZIP obsahuje až 500 položiek a 60 MiB. Priečinky prichádzajú so všetkým, čo v nich vidíte. Dokumenty prichádzajú ako Markdown alebo HTML, tabuľky ako .xlsx, wireframy ako .wf.zip a súbory tak, ako boli nahrané. Ak jedna položka nie je presunutá alebo odstránená, ostatné zostanú hotové a ostatné môžete skúsiť znova."
+      ]
+    },
+    "phone": {
+      "title": "Na vašom telefóne",
+      "text": [
+        "Dokumenty fungujú na telefóne rovnako. Priečinky sa otvárajú jeden naraz; <strong>Nové</strong> → <strong>Nahrať…</strong> pridá fotky a súbory z telefónu do priečinka, v ktorom ste, a <strong>Zdieľať odkaz</strong> pošle dokument cez zdieľací panel telefónu."
+      ]
+    },
+    "project": {
+      "title": "Dokumenty projektu",
+      "text": [
+        "Každý projekt má vlastný priečinok dokumentov, zobrazený v projekte pod <strong>Dokumenty</strong> a v Dokumentoch pod <strong>Projekty</strong>. Je to ten istý priečinok na oboch miestach. Každý v projekte v ňom môže čítať a zapisovať, rovnako ako agenti pracujúci v projekte."
+      ]
+    },
+    "agents": {
+      "title": "Agenti a dokumenty",
+      "text": [
+        "Agenti používajú Dokumenty tak, ako ľudia, a nikdy nevidia viac, než smú: agent číta priestor iba vtedy, keď ho viditeľnosť alebo nastavenia priestoru do neho púšťajú."
+      ]
+    },
+    "agentsRead": {
+      "title": "Požiadajte agenta, aby čítal alebo zapisoval",
+      "text": [
+        "V konverzácii požiadajte agenta, aby našiel, prečítal, zhrnul alebo napísal dokument. Vyhľadá dokumenty, ktoré môže čítať, otvorí ich a odpovie z nich. Keď napíše nový dokument, okno zobrazuje text, ako prichádza, ako ho agent píše; stlačte <strong>Skryť</strong>, ak chcete pracovať, kým dopíše, alebo <strong>Zastaviť — nič sa neuloží</strong>, aby ste ho zrušili. Keď sa uloží, <strong>Otvoriť dokument</strong> vás tam zavedie."
+      ]
+    },
+    "agentsReview": {
+      "title": "Skontrolujte, čo agent zmenil",
+      "text": [
+        "Dokument, ktorý agent navrhol, je označený <strong>Koncept agenta</strong> a panel nástrojov priečinka zobrazuje <strong>Na kontrolu</strong> s počtom čakajúcich. Otvorte ho a stlačte <strong>Skontrolovať zmeny</strong>, aby ste videli, čo sa zmenilo, <strong>Požiadať o zmeny</strong>, aby ste to povedali agentovi v komentári, alebo <strong>Zverejniť</strong>. Každá úprava, ktorú agent urobí, je verzia, takže vždy môžete obnoviť staršiu."
+      ]
+    },
+    "agentsLive": {
+      "title": "Pozrite, kto je v dokumente",
+      "text": [
+        "Keď ostatní — ľudia alebo agenti — majú ten istý dokument alebo tabuľku otvorené, ich fotky sa objavia hore a ich miesto v texte je označené. Ukážte na fotku, aby ste videli, kde sú."
+      ]
+    },
+    "triggers": {
+      "title": "Povedzte agentovi, keď sa dokument zmení",
+      "text": [
+        "Agent môže skontrolovať dokumenty projektu zakaždým, keď ich niekto uloží — kontrolou zmluvy, aktualizáciou zhrnutia alebo oznámením kanálu, čo sa zmenilo."
+      ],
+      "steps": [
+        "V Dokumentoch projektu alebo v priestore, ktorý vidí každý v organizácii, kliknite na priečinok, dokument alebo súbor pravým tlačidlom a vyberte <strong>Povedz agentovi, keď sa toto zmení…</strong>.",
+        "Vyberte agenta a kanál, kam hlási.",
+        "Vyberte, čo ho prebudí: dokumenty, súbory alebo obe, pri <strong>Každom uložení</strong> alebo iba pri <strong>Zverejnení</strong>.",
+        "Nastavte <strong>Tiché okno</strong>: ako dlho agent čaká po prvom uložení, aby sa séria úprav zmenila na jedinú kontrolu.",
+        "Napíšte agentovi <strong>Pokyny</strong> a uložte."
+      ],
+      "after": [
+        "Dokument potom zobrazuje <strong>Odoslané</strong> agentovi na kontrolu a <strong>Skontroloval</strong> ho, keď sa naň pozrel; <strong>Otvoriť vlákno kontroly</strong> v jeho ponuke otvorí konverzáciu. Pozastavíte alebo zmeníte to v <strong>Admin</strong> → <strong>Automatizácie</strong>. Agent sa nikdy neprebúdza na vlastné úpravy a tabuľky ho neprebúdzajú."
+      ]
+    },
+    "sync": {
+      "title": "Uchovajte kópiu na svojom počítači",
+      "text": [
+        "S aplikáciou Nessie Computer môže priečinok na vašom počítači uchovávať kópiu dokumentov vášho tímu, ktorá sa drží v súlade oboma smermi. Pozri <folderSync>Synchronizácia dokumentov do vášho počítača</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Čo znamenajú slová",
+      "items": [
+        "<strong>Koncept</strong> — ešte nie je zverejnený. Vyhľadávanie ho nájde, keď bude zverejnený.",
+        "<strong>Koncept agenta</strong> — agent ho napísal alebo zmenil a osoba ho ešte nekontrolovala.",
+        "<strong>Na kontrolu</strong> — koncepty agentov v tomto priečinku, ktoré čakajú na vás.",
+        "<strong>Prehľadávateľný</strong> — vyhľadávanie ho dokáže nájsť. <strong>Indexuje sa…</strong> znamená, že sa číta; <strong>Neindexované</strong> hovorí, prečo sa nedá nájsť.",
+        "<strong>Môže zobraziť</strong> / <strong>Môže upraviť</strong> — čo môže človek, s ktorým ste zdieľali.",
+        "<strong>Synchronizované do</strong> — kópia týchto dokumentov je uložená na počítači."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Dokumenty patria jednému tímu. Nič z iného tímu sa tu nezobrazí, ani pre vlastníkov a správcov organizácie.",
+        "Odstránený dokument sa nedá obnoviť. Archivovaný je zo svojho priečinka preč, ale jeho verzie sa uchovávajú.",
+        "Agenti majú rovnaký prístup ako ľudia. Agent, ktorému sa nesmie vstúpiť do priestoru, nemôže čítať, čo je v ňom, bez ohľadu na to, kto sa pýta.",
+        "Pripojené aplikácie AI ako ChatGPT a Claude môžu čítať a upravovať vaše dokumenty ako vy. Pozri <connect>Pripojte ChatGPT a Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenty v zobrazení Stĺpce: Prehliadať, Moje dokumenty a ponuka Spustenie priečinka vedľa seba.",
+      "caption": "Stĺpce: každý priečinok sa otvorí vedľa toho, odkiaľ ste prišli."
+    },
+    "tree": {
+      "alt": "Dokumenty v zobrazení Strom, s otvoreným dokumentom Plán spustenia vedľa stromu priečinkov.",
+      "caption": "Strom: každý priečinok vľavo, otvorený dokument vpravo."
+    },
+    "list": {
+      "alt": "Zobrazenie Zoznam priečinka, s dátumom úpravy, veľkosťou a typom každej položky.",
+      "caption": "Zoznam: jeden priečinok, s dátumami, veľkosťami a typmi."
+    },
+    "newSpace": {
+      "alt": "Dialóg Vytvoriť priestor s Názvom, možnosťami Viditeľnosti a Agentmi.",
+      "caption": "Vytvoriť priestor: názov, kto ho môže vidieť a ktorí agenti v ňom môžu pracovať."
+    },
+    "newMenu": {
+      "alt": "Ponuka Nové: Priečinok, Dokument, Tabuľka, Wireframe a Nahrať.",
+      "caption": "Nové pridá priečinok, dokument, tabuľku alebo wireframe, alebo nahrá súbory."
+    },
+    "archive": {
+      "alt": "Obsah archívu vypísaný v dialógu s tlačidlom Rozbaliť.",
+      "caption": "Pozrite sa do archívu a potom ho rozbaľte do priečinka vedľa."
+    },
+    "versions": {
+      "alt": "História verzií porovnávajúca staršiu verziu Plánu spustenia s aktuálnou.",
+      "caption": "História verzií označuje, čo sa zmenilo. Obnoviť ako novú verziu vráti staršiu."
+    },
+    "share": {
+      "alt": "Dialóg Zdieľať pre Plán spustenia, s jednou osobou, ktorá môže upraviť.",
+      "caption": "Zdieľanie z Mojich dokumentov: vyberte osobu a či môže zobraziť, alebo upraviť."
+    },
+    "menu": {
+      "alt": "Ponuka dokumentu: Otvoriť, Upraviť, Informácie o súbore, Zdieľanie, História verzií, Premenovať, Presunúť do, Kopírovať odkaz a Odstrániť.",
+      "caption": "Kliknite pravým tlačidlom na ľubovoľný dokument alebo priečinok pre jeho ponuku."
+    },
+    "select": {
+      "alt": "Výber položiek v priečinku, s dvoma označenými položkami a tlačidlami Stiahnuť ZIP, Presunúť do a Odstrániť.",
+      "caption": "Vybrať dokumenty: stiahnite ZIP, presuňte alebo odstráňte naraz viacero."
+    },
+    "phoneFolder": {
+      "alt": "Priečinok dokumentov na telefóne.",
+      "caption": "Priečinok na telefóne."
+    },
+    "phoneDocument": {
+      "alt": "Dokument otvorený na telefóne, s Zdieľať odkaz hore a Upraviť dole.",
+      "caption": "Dokument na telefóne so Zdieľať odkaz."
+    },
+    "project": {
+      "alt": "Dokumenty projektu, s jeho priečinkami v ponuke projektu a prázdnym priečinkom pripraveným na súbory.",
+      "caption": "Dokumenty projektu: ten istý priečinok ako v Dokumentoch, vnútri projektu."
+    }
+  }
+}

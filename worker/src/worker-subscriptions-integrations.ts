@@ -45,6 +45,8 @@ import {
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   TRIGGER_TICKET_DISPATCH_TOPIC,
+  BOARD_RESEARCH_DISPATCH_TOPIC,
+  BoardResearchDispatchJobSchema,
   TriggerDocumentDispatchJobPayloadSchema,
   TriggerTicketDispatchJobPayloadSchema,
 } from '@nessie/schemas'
@@ -70,6 +72,8 @@ import {
 import { dispatchDocumentChange } from './control/document-trigger-dispatch.js'
 import { dispatchBoardIssueArrived } from './control/board-issue-arrived.js'
 import { dispatchTicketEvent } from './control/ticket-trigger-dispatch.js'
+import { dispatchBoardResearch } from './control/board-research-dispatch.js'
+import { dispatchBoardResearchHandoff } from './control/board-research-handoff.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
@@ -203,6 +207,13 @@ subscribe(
   },
   { signal: abortSignal },
 )
+
+subscribe(BOARD_RESEARCH_DISPATCH_TOPIC, async job => {
+  const payload = BoardResearchDispatchJobSchema.parse(job.payload)
+  if (payload.readyEventId) await dispatchBoardResearchHandoff(prisma,
+    { ...payload, readyEventId: payload.readyEventId }, deps.humanAuthorityAdmission)
+  await dispatchBoardResearch(prisma, payload, deps.humanAuthorityAdmission)
+}, { signal: abortSignal })
 
 // Document triggers: the end of one quiet window for one page, decided as one
 // review — in the page's ticket's live work, or the page's own thread.

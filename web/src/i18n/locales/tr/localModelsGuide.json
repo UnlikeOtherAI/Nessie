@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir ajanın yanıtlarını bir model yazar. Genellikle bu, kuruluşunuzun Nessie üzerinden sunduğu ve ekip kredileriyle ödenen bir modeldir. Nessie Computer, bir ajanın bunun yerine sizin bir bilgisayarınızdan yapay zekâ kullanmasını sağlar: zaten ödediğiniz bir yapay zekâ planı ya da kendi donanımınızda çalışan bir model.",
+      "Ajan her iki durumda da Nessie’de kalır: talimatları, araçları, izinleri ve sohbetleri taşınmaz. Yalnızca her yanıtın yazılması başka bir yerde gerçekleşir."
+    ]
+  },
+  "kinds": {
+    "title": "İki farklı şey",
+    "text": [
+      "Model listesinde bunlar birbirine benzer görünür, ama aynı değildir ve fark, verilerinizin nereye gittiği bakımından önemlidir."
+    ],
+    "terms": [
+      {
+        "term": "Kendi yapay zekâ planınız: Codex ya da Claude Code",
+        "meaning": "Codex ya da Claude Code bilgisayarınızda kurulu ve oturum açılmış. Nessie Computer her isteği ona verir ve program bunu kendi planınız kapsamında OpenAI ya da Anthropic’e gönderir. Model kendi bulutlarında çalışır, sizin bilgisayarınızda değil. Nessie bunun için ücret eklemez ve ekip kredisi kullanmaz."
+      },
+      {
+        "term": "Barındırdığınız bir model: Ollama ya da başka bir model sunucusu",
+        "meaning": "Modelin ağırlıkları kontrol ettiğiniz donanımda çalışır: Ollama ya da llama.cpp, LM Studio, vLLM ya da Strata gibi OpenAI sohbet API’sine yanıt veren herhangi bir sunucu. Bilgisayarın kendisinde ya da yerel ağınızdaki başka bir makinede olabilir. İstekler Nessie Computer’dan yalnızca o sunucuya gider, başka hiçbir yere."
+      }
+    ],
+    "after": [
+      "İki durumda da Nessie isteği yine oluşturur; bu nedenle ajanın bağlamı — sohbet ve işi için okuduğu şeyler — o bilgisayara, bir planla da OpenAI ya da Anthropic’e kadar ulaşır."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> › <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong>: insanların kendi bilgisayarlarında hiç yapay zekâ kullanıp kullanamayacağı. Yalnızca kuruluş sahipleri ve yöneticileri.",
+      "Bilgisayardaki Nessie Computer, üstteki ekip, ardından <strong>Yapay zekâ</strong> sekmesi: <strong>Bu bilgisayarda</strong> altında Claude Code ve Codex, ve <strong>Model sunucuları</strong>.",
+      "Ajanın <strong>Ayarlar</strong> sekmesi › <strong>Model</strong>, <strong>Bilgisayarlarınız</strong> altında: onu seçtiğiniz yer.",
+      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong>: her bilgisayarın yerel modelleri; <strong>Yerel modelleri duraklat</strong> ve <strong>Yerel modellerin bağlantısını kes</strong> ile."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Bilgisayara Nessie Computer kurulmuş ve çalıştığınız ekibe eklenmiş olmalı. Bkz. <setup>Nessie Computer’ı kurun</setup>.",
+      "Bir plan için: Codex ya da Claude Code o bilgisayara kurulmuş ve oturum açılmış olmalı.",
+      "Barındırılan bir model için: Ollama ya da başka bir model sunucusu çalışıyor olmalı ve istediğiniz model yüklü olmalı. Nessie sizin yerinize hiçbir modeli indirmez ya da başlatmaz.",
+      "Size ait bir ajan. Yalnızca bilgisayarın sahibi, kendi ajanları için yapay zekâsını seçebilir."
+    ]
+  },
+  "allow": {
+    "title": "İnsanların kendi bilgisayarlarında yapay zekâya izin verin",
+    "text": [
+      "Bunu bir kuruluş sahibi ya da yöneticisi bir kez yapar. Yalnızca kurulumu serbest bırakır, daha fazlasını değil: hiçbir kişinin bilgisayarı ya da modeli bununla seçilmez."
+    ],
+    "steps": [
+      "<strong>Kimin yapay zekâ modelleri</strong> altında kuruluşunuz seçiliyken <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açın.",
+      "<strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong> altında <strong>İnsanların kendi bilgisayarlarında yapay zekâ kullanmasına izin ver</strong>’i açın. Şimdi <strong>Herkes için açık</strong> yazar.",
+      "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>İnsanların kendi bilgisayarlarındaki yapay zekâyı tüm ekipler için kilitle</strong>’yi de açın."
+    ],
+    "after": [
+      "Yalnızca o ekip için ayarlamak üzere <strong>Kimin yapay zekâ modelleri</strong> altından bir ekip seçin. Bir ekip, kuruluşun kapattığını açamaz; kilitli bir kuruluş tarafından ayarlanan bir ekip <strong>Kuruluş tarafından kilitlendi</strong> gösterir."
+    ]
+  },
+  "plan": {
+    "title": "Codex ya da Claude Code kullanın",
+    "steps": [
+      "Bilgisayarda Codex ya da Claude Code’a bir kez oturum açın: bir terminalde <code>codex</code> ya da <code>claude</code> çalıştırın.",
+      "Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın. <strong>Bu bilgisayarda</strong> altında program oturum açtığı hesabı gösterir ve <strong>Kullanıma sun</strong> açıktır.",
+      "Nessie’de ajanın <strong>Ayarlar</strong> › <strong>Model</strong> bölümünü açın. <strong>Bilgisayarlarınız</strong> altında <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> ve bilgisayarın adını seçin.",
+      "Alanın altındaki notu okuyun — istemleriniz ve yanıtlarınız planınız kapsamında OpenAI ya da Anthropic’e gider — ve kaydedin."
+    ],
+    "after": [
+      "Oturumu kapatıldığında ne yapılacağı dâhil daha fazla ayrıntı: <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
+    ],
+    "figure": {
+      "alt": "Tek bir ekip için Nessie Computer’ın Yapay zekâ sekmesi: Kullanıma sun açık ve oturum açılmış Claude Code, kurulu olmayan Codex, ChatGPT planı yok ve çevrimiçi, bildirdiği modelle birlikte tek bir model sunucusu, Studio GPU.",
+      "caption": "Yapay zekâ sekmesi, bu bilgisayarın seçilen ekibe ne sunduğunu gösterir: kendi oturum açmalarıyla Claude Code ve Codex ile eklediğiniz model sunucuları."
+    }
+  },
+  "server": {
+    "title": "Bir model sunucusu ekleyin",
+    "text": [
+      "Bilgisayarın kendisinde, her zamanki bağlantı noktasındaki Ollama kendiliğinden bulunur. Başka herhangi bir sunucuyu — ya da başka bir yerdeki Ollama’yı — bir kez, adresiyle eklersiniz."
+    ],
+    "steps": [
+      "Bilgisayarda Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın.",
+      "<strong>Model sunucuları</strong> altında <strong>Bir model sunucusu ekle</strong>’ye basın.",
+      "<strong>Ad</strong>: tanıyacağınız herhangi bir ad, örneğin “Studio GPU”. Ajanın model listesindeki addır.",
+      "<strong>Sunucu adresi</strong>: API’sinin adresi, genellikle <code>/v1</code> ile biter. Bu bilgisayardaki 8080 bağlantı noktasındaki bir sunucu <code>http://127.0.0.1:8080/v1</code> olur.",
+      "<strong>Nerede çalışıyor</strong>: <strong>Bu bilgisayarda</strong> ya da başka bir makine için <strong>Yerel ağımda</strong>.",
+      "<strong>API anahtarı (isteğe bağlı)</strong>: yalnızca sunucunuz bunu isterse.",
+      "<strong>Sunucuyu kaydet</strong>’e basın. Sunucu yanıt verdiğinde, bildirdiği modellerle birlikte <strong>Çevrimiçi</strong> gösterir."
+    ],
+    "after": [
+      "<strong>Bağlantıları denetle</strong>, her sunucuyu yeniden sorar. Bir sunucudaki <strong>Yönet</strong>, adını, adresini ya da anahtarını değiştirir ya da sunucuyu kaldırır.",
+      "Nessie, sunucunun sahip olduğunu söylediği modelleri, bildirdiği bağlam boyutu ve görüntü desteğiyle kullanır. Adres, donanımınızdaki gerçek bir model sunucusu olmalıdır; bir bulut hizmetine aktarma olmamalıdır. Nessie bunun farkını anlayamaz."
+    ],
+    "figure": {
+      "alt": "Nessie Computer’ın Yapay zekâ sekmesi, Model sunucusu formu açıkken: Ad, Sunucu adresi, Nerede çalıştığı Bu bilgisayarda olarak ayarlı ve isteğe bağlı bir API anahtarı.",
+      "caption": "Bir model sunucusunu, o bilgisayarda ekip başına bir kez ekleyin. Ajanın model listesi, bildirdiği her modeli o zaman gösterir."
+    }
+  },
+  "network": {
+    "title": "Başka bir makinedeki bir sunucu",
+    "text": [
+      "Model başka bir makinede çalıştığında, örneğin ofisteki bir GPU kutusunda, <strong>Yerel ağımda</strong>’yı seçin. Yalnızca Nessie Computer’ı çalıştıran bilgisayarın buna ihtiyacı vardır; sunucu makinesinin Nessie’den hiçbir şeye ihtiyacı yoktur, ancak yalnızca kendi loopback’inde değil, o bilgisayarın erişebildiği bir adreste dinlemesi gerekir."
+    ],
+    "items": [
+      "Kabul edilenler: loopback, özel adresler (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ve özel IPv6 adresleri (<code>fc00::/7</code>) ya da yalnızca bunlara çözümlenen bir ad.",
+      "Reddedilenler: genel adresler, link-local adresler ve bunların dışındaki VPN aralıkları, örneğin Tailscale’in <code>100.x.x.x</code> aralığı. Özel ve genel adreslerin karışımına çözümlenen bir ad da reddedilir.",
+      "Ajanın sunucuyu kullanabilmesi için Nessie Computer’ın çalıştığı bilgisayar açık ve bağlı olmalıdır."
+    ]
+  },
+  "choose": {
+    "title": "Bir ajan için seçin",
+    "steps": [
+      "Ajanın <strong>Ayarlar</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
+      "Model alanını açın. <strong>Bilgisayarlarınız</strong> altında modeli seçin; eklediğiniz bir sunucudan gelen model, sunucunun adıyla anılır, örneğin “Studio GPU · qwen3:8b”. Alana yazmak her iki adla da arar.",
+      "Kaydedin. Ajanın sayfası bunun nerede çalıştığını gösterir."
+    ],
+    "after": [
+      "Bilgisayarda onay yoktur: seçmek ve kaydetmek onaydır ve bunu yalnızca bilgisayarın sahibi yapabilir."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "steps": [
+      "Ajana sohbetinde kısa bir şey sorun.",
+      "Yanıt verdiğini ve sohbet başlığında ya da sayfasında hangi bilgisayarda çalıştığının yazdığını kontrol edin.",
+      "Yanıt vermezse, model alanının altındaki iletiyi, <strong>Yönetici</strong> › <strong>Bilgisayarlar</strong> altındaki bilgisayarın <strong>Bu bilgisayarda çalışan yapay zekâ</strong> bölümünü ve ayarlarınızdaki <strong>Yapay zekâ çıkarım sağlayıcısı</strong>nı okuyun. Sözcükler aşağıda açıklanmıştır."
+    ],
+    "after": [
+      "<strong>Çevrimiçi</strong> gösteren bir bilgisayarın modelleri kullanılabilir olması aynı şey değildir: bağlantı ve model sunucuları ayrı ayrı bildirir. Nessie Computer çalıştığı sürece, kendiliğinden yeniden bağlanmayı denemeye devam eder; bu nedenle bilgisayarın bağlantısını kesmek ya da onu yeniden eklemek yerine onu açın."
+    ]
+  },
+  "share": {
+    "title": "Ekibinizin kullanmasını sağlayın",
+    "text": [
+      "Bilgisayarınızda çalışan bir ekip ajanı, takım arkadaşlarınıza yalnızca siz o bilgisayarı ekipteki herkesle paylaştığınızda yanıt verir: bilgisayarın Bilgisayarlar listesindeki <strong>Erişim</strong> menüsünde ya da <strong>Kişiler</strong> sekmesinde <strong>Ekibinizdeki herkes</strong>. Takım arkadaşlarınız, bilgisayarı “Şurada çalışır” olarak ve ekibinizle paylaşılmış olarak görür. Paylaşımı kapattığınızda, bir sonraki mesajları sizi bekler.",
+      "Herkes bilgisayarın kapasitesini paylaşır, genellikle bir seferde bir istek. İstekler sıralarını bekler; kimse öne geçmez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Çevrimiçi",
+        "meaning": "Model sunucusu yanıt verdi ve modellerini bildirdi."
+      },
+      {
+        "term": "Çevrimdışı",
+        "meaning": "Nessie Computer ya da model sunucusu yanıt vermiyor. Kısa süreli bir bağlantı kesintisi, bilgisayar ve model sunucusuna yeniden erişilebildiğinde kendiliğinden düzelir; yeniden bağlanmanız ya da modeli yeniden seçmeniz gerekmez. Çevrimdışı kalmaya devam ederse, o bilgisayarda Nessie Computer’ı açın ve sunucunun çalıştığını kontrol edin."
+      },
+      {
+        "term": "Bildirilen model yok",
+        "meaning": "Sunucu yanıt verdi ama hiç model listelemedi. Üzerine bir model yükleyin, ardından <strong>Bağlantıları denetle</strong>’ye basın."
+      },
+      {
+        "term": "Yerel model meşgul — yeni mesajlar sıralarını bekler",
+        "meaning": "Başkasının isteği o bilgisayarda çalışıyor. Sizinki sıradaki olacak."
+      },
+      {
+        "term": "Yerel model ekibinizle paylaşılmadı",
+        "meaning": "Ajan, ekibiyle paylaşmadığı bir takım arkadaşının bilgisayarında çalışıyor. Yalnızca o paylaşabilir."
+      },
+      {
+        "term": "Yeniden seçin",
+        "meaning": "Model sunucuda değişti ya da sunucudan ayrıldı. Ajanın model alanında yeniden seçin ve kaydedin."
+      },
+      {
+        "term": "Oturum kapalı, Şurada kapatıldı, Yok",
+        "meaning": "Codex ve Claude Code için: yeniden oturum açın, <strong>Kullanıma sun</strong>’u yeniden açın ya da programı kurun. Bkz. <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
+      },
+      {
+        "term": "Duraklatıldı",
+        "meaning": "Biri <strong>Yerel modelleri duraklat</strong>’a bastı ya da bilgisayarın sahibi onu duraklattı. Orada sürdürün."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bilgisayarınızdaki bir ajan asla bir bulut modeline geri dönmez. Bilgisayar kapalıysa, ajan size nedenini söyler ve bekler.",
+      "Codex ve Claude Code yerel modeller değildir. Planınız üzerinden OpenAI’nin ve Anthropic’in bulutlarında çalışırlar.",
+      "İki kuruluşa eklenmiş bir bilgisayar, her biri için ayrı model sunucuları ve izinler tutar.",
+      "Bir bilgisayarda ekip başına en fazla 32 model sunucusu kaydedilebilir.",
+      "Bir sunucunun adresini değiştirmek ya da onu kaldırmak, ajanın modelini yeniden seçmek anlamına gelir; model asla kendiliğinden başka bir sunucuya geçmez."
+    ]
+  }
+}

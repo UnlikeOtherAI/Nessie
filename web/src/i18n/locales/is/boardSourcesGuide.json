@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Til hvers tengdar uppsprettur eru",
+    "text": [
+      "Ef vinnan þín er þegar í GitHub, Jira, Linear eða Trello þarftu ekki að flytja hana. Tengdu hana við borð og verkefni hennar birtast þar sem verkmiðar við hlið verkmiða Nessie, þannig að fólk og umboðsmenn vinna af einu borði. Þú ákveður hvort borðið aðeins les þá eða getur líka breytt þeim."
+    ]
+  },
+  "where": {
+    "title": "Hvar þær eru",
+    "items": [
+      "Á borðinu: <strong>Stilla</strong> → <strong>Stillingar borðs…</strong> → <strong>Tengdar uppsprettur</strong>.",
+      "Á borði með uppsprettum listar <strong>Stilla</strong> einnig hverja uppsprettu með <strong>Samstilla</strong>, og segir hvenær hún síðast uppfærðist."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft að vera meðlimur verkefnisins, eða eigandi eða stjórnandi fyrirtækisins.",
+      "Þú þarft reikning hjá veitunni sem getur séð verkin. Samstillingin keyrir í þínu nafni, þannig að borðið sýnir það sem reikningurinn þinn getur séð.",
+      "Fyrir GitHub opnarðu reikningsvalmyndina → <strong>Þínar stillingar</strong> → <strong>Tengdir reikningar</strong> → <strong>Verkfæri verkefna</strong> og tengir reikninginn þinn. Hann þarf aðgang að geymslunni og heimild til að stýra vefkrókum hennar fyrir lifandi uppfærslur. Þú getur í staðinn notað klassískan persónulegan aðgangslykil með <code>repo</code>, <code>read:project</code> og <code>read:org</code>. Bættu við <code>admin:repo_hook</code> fyrir lifandi uppfærslur; án þess athugar Nessie breytingar á nokkurra mínútna fresti."
+    ]
+  },
+  "connect": {
+    "title": "Tengdu uppsprettu",
+    "steps": [
+      "Opnaðu <strong>Stillingar borðs…</strong> → <strong>Tengdar uppsprettur</strong> og veldu <strong>Tengja uppsprettu</strong>.",
+      "Undir <strong>Reikningur</strong> velurðu reikning sem þú hefur þegar tengt, eða tengir einn: <strong>Skráðu þig inn hjá</strong> veitunni, límir inn lykil, eða fyrir GitHub límirðu inn <strong>Persónulegan aðgangslykil</strong>.",
+      "Undir <strong>Hvað á að sækja</strong> velurðu geymsluna, verkefnið, borðið eða teymið.",
+      "Veldu <strong>Bæta við uppsprettu</strong>. Fyrsta samstillingin hefst og verkin birtast á borðinu."
+    ],
+    "after": [
+      "Borð getur haft fleiri en eina uppsprettu, og eigin verkmiðar þess í Nessie haldast á borðinu við hlið þeirra."
+    ]
+  },
+  "mapping": {
+    "title": "Pöruðu stöðum, reitum og fólki",
+    "text": [
+      "Eftir fyrstu samstillinguna sýna stillingar uppsprettunnar hvað Nessie fann, og þú ákveður hvar hver hluti fer:"
+    ],
+    "items": [
+      "<strong>Stöður</strong>: í hvaða stigi dálks hver staða veitunnar á heima. Veldu eina <strong>Sjálfgefna</strong> fyrir hvern dálk, þannig að þegar þú færir spjald í Nessie viti hún hvaða stöðu á að nota.",
+      "<strong>Reitir</strong>: hvort hver reitur veitunnar er sóttur, til dæmis sem merkimiðar, eða <strong>Ekki sótt</strong>.",
+      "<strong>Fólk</strong>: hver er hver hjá veitunni í Nessie. Fólk er <strong>Parað eftir netfangi</strong> þar sem veitan deilir netfangi; veldu hitt. Sá sem stendur eftir <strong>Ótengdur</strong> heldur nafninu sínu frá veitunni á spjaldinu.",
+      "<strong>Skrifhamur</strong>: <strong>Aðeins lestur</strong> lætur veituna ráða, þannig að færsla sem myndi breyta stigi verkmiða er hafnað. <strong>Lesa og skrifa</strong> leyfir færslu á borðinu að færa málið hjá veitunni, undir reikningnum sem tengdi hann."
+    ]
+  },
+  "sync": {
+    "title": "Haltu því uppfærðu",
+    "text": [
+      "Hver uppspretta segir hvernig hún helst uppfærð: <strong>Lifandi uppfærslur</strong>, <strong>Athugar á</strong> nokkurra mínútna fresti, eða <strong>Aðeins handvirk samstilling</strong>. <strong>Samstilla núna</strong> sækir breytingar strax. Ef eitthvað fer úrskeiðis segir uppsprettan hvað það er og býður lagfæringu við hliðina: <strong>Tengja aftur</strong>, <strong>Tengja sem mig</strong>, <strong>Breyta pöruninni hér fyrir neðan</strong> eða <strong>Reyna aftur núna</strong>. <strong>Gera hlé</strong> og <strong>Halda áfram</strong> stöðva og ræsa samstillingu aftur."
+    ]
+  },
+  "watchers": {
+    "title": "Segðu fólki frá þegar tengd vinna breytist",
+    "text": [
+      "<strong>Stillingar borðs…</strong> → <strong>Fylgjendur</strong> nefnir fólkið sem fær tilkynningu þegar tengdum verkmiða er fært eða honum úthlutað aftur hjá veitunni eftir að hann var fyrst sóttur. Breytingar sem gerðar eru í Nessie, og verkmiðar Nessie sjálfs, vekja þær ekki."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teymi yfir nokkur borð",
+    "text": [
+      "Linear-tenging getur sótt heilt teymi eða valin Linear-verkefni, og sent hvert verkefni á eigið borð, í þessu verkefni eða öðru. Aðeins sá sem tengdi Linear-reikninginn getur sett þetta upp. Á þeim borðum stýrir Linear dálkunum: nöfn þeirra, röð og nýjar stöður fylgja Linear, og færslur nota nákvæmlega stöðu Linear."
+    ]
+  },
+  "remove": {
+    "title": "Fjarlægðu uppsprettu",
+    "text": [
+      "Veldu <strong>Fjarlægja</strong> á uppsprettunni. Verkmiðar hennar haldast á borðinu sem venjulegir verkmiðar og hætta að uppfærast. Ekkert er eytt hjá veitunni."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Tilbúin</strong>: samstillir eðlilega.",
+      "<strong>Í bið</strong>: samstillingu er stöðvuð þar til einhver heldur henni áfram.",
+      "<strong>Veitan hætti að taka við þessari tengingu</strong>: skráðu þig inn aftur með <strong>Tengja aftur</strong>.",
+      "<strong>Eigandi reikningsins er ekki lengur virkur meðlimur</strong>: einhver annar tengir hana með <strong>Tengja sem mig</strong>.",
+      "<strong>Eitthvað í pöruninni þarfnast ákvörðunar</strong>: ný staða eða nýr reitur þarf stað.",
+      "<strong>Samstilling heldur áfram að mistakast</strong>: prófaðu <strong>Reyna aftur núna</strong>; ef hún heldur áfram að mistakast skaltu athuga aðgang reikningsins hjá veitunni."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tengdur verkmiði sýnir lykil veitunnar og tengil til baka á málið.",
+      "Í skrifvörðum ham á veitan stöðu verkmiðans, úthlutun og titil. Athugasemdir skrifaðar í Nessie haldast í Nessie.",
+      "Forgangur og sérsniðnir reitir eru ekki skrifaðir til baka til veitunnar.",
+      "Borð fyrir GitHub-verkefni eru aðeins lesin.",
+      "Þegar borði er eytt er boðið upp á að færa uppsprettur þess á annað borð ásamt verkmiðum; sjá <boards>Borð og verkmiðar</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Flokkaðu ný GitHub-mál",
+    "text": [
+      "Biddu CTO-inn þinn eða Umboðsmannahönnuðinn að flokka ný mál úr tengdri GitHub-geymslu. Segðu hvaða borð á að nota, hvernig eigi að velja merkimiða og forgang, og hvenær megi loka afriti. Til dæmis: „Fyrir ný Kelpie-mál: merktu villur og beiðnir um eiginleika, settu forgang, og tengdu og lokaðu raunverulegum afritum. Láttu óvissu afrit vera opin. Flokkaðu aðeins; útfærðu ekkert.“ Umboðsmaðurinn finnur verkefnið, geymsluna og sína eigin auðkenningu fyrir þig; þú þarft ekki að gefa upp innri auðkenni."
+    ],
+    "steps": [
+      "Tengdu geymsluna í <strong>Stillingar borðs…</strong> → <strong>Tengdar uppsprettur</strong> með <strong>Lesa og skrifa</strong>. Nessie skráir lifandi uppfærslur þegar tengdi GitHub-reikningurinn leyfir vefkróka.",
+      "Eigandi eða stjórnandi fyrirtækisins þarf að biðja um regluna. Í beinu samtali getur CTO-inn stillt eigin kveikjur þegar eigandi hans hefur virkjað heimild sína <strong>Verkefnastjórnandi</strong>. Eða biddu Umboðsmannahönnuðinn að stilla CTO-inn. CTO-inn verður þegar að vera í opinberri rás þessa verkefnis og hafa verkmiðaverkfærin sem hann þarfnast.",
+      "Umboðsmaðurinn svarar með tengli á vistuðu kveikjuna. Opnaðu hann til að skoða geymsluna, fyrirmælin og áfangastaðinn. Sama regla er undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>, með atburðinum <strong>Nýtt GitHub-mál</strong>. Gerðu hlé á henni eða breyttu henni þar, eða biddu umboðsmanninn um það."
+    ],
+    "after": [
+      "Hægt er líka að setja regluna upp handvirkt: <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Ný kveikja</strong>. Veldu umboðsmanninn, <strong>Atburð</strong> og síðan <strong>Nýtt GitHub-mál</strong>.",
+      "Aðeins mál sem búin voru til eftir að reglan var sett upp koma til greina. Innflutningur eldri mála, athugasemda, breytinga og endurtekinna vefkrókasendinga ræsir ekki aðra flokkun. Hvert mál sem berst fær sitt eigið samtal í völdu rásinni.",
+      "Umboðsmaðurinn getur borið saman verkmiða verkefnisins og breytt merkimiðum, forgangi, athugasemdum og lokaðri stöðu málsins sem berst. Merkimiðar, athugasemdir og lokun eru skrifuð til baka til GitHub. Forgangur helst í Nessie. Flokkunin gefur umboðsmanninum hvorki aðgang að tölvu né hefur útfærslu verks í för með sér."
+    ]
+  }
+}

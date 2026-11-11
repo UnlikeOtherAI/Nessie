@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Para que servem os dashboards",
+    "text": [
+      "Um dashboard mostra números em direto dos serviços que um projeto liga e dos próprios tickets do projeto: falhas por dia, questões abertas, quanto trabalho foi concluído em cada semana. Os dados ligados podem ser atualizados num calendário, cada widget indica a idade dos seus números, e todas as pessoas do projeto leem o mesmo dashboard, pelo que ninguém volta a construir um relatório para responder duas vezes à mesma pergunta."
+    ]
+  },
+  "where": {
+    "title": "Onde os encontrar",
+    "items": [
+      "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Dashboards</strong>. A página lista os dashboards do projeto, com <strong>Pesquisar dashboards</strong> por cima da lista.",
+      "A <strong>Visão geral</strong> do projeto tem um bloco <strong>Dashboards</strong> que abre a mesma lista, e um bloco em direto para cada dashboard com o seu nome por baixo. Escolha um bloco para abrir esse dashboard.",
+      "Numa conversa, um dashboard que um agente mostra aparece como uma pequena pré-visualização em direto na mensagem. Escolha a pré-visualização para abrir o dashboard ao lado da conversa; veja <share>Partilhar um numa conversa</share>.",
+      "Num dashboard aberto, o <strong>Designer de Dashboards</strong> abre a conversa em que o dashboard é construído e alterado."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Precisa de um projeto; veja <projects>Projetos</projects>. Os membros do projeto, bem como os proprietários e administradores da organização, podem criar um dashboard nele.",
+      "Para números de outro serviço, tenha pronto o endereço web da API desse serviço e, se o serviço pedir, um token. Um dashboard dos tickets do próprio projeto não precisa de nenhum dos dois."
+    ]
+  },
+  "build": {
+    "title": "Construa um com o Designer de Dashboards",
+    "text": [
+      "O Designer de Dashboards é um agente que constrói dashboards. Descreve o que quer acompanhar; ele encontra os dados e dispõe os widgets."
+    ],
+    "steps": [
+      "Abra os <strong>Dashboards</strong> do projeto e escolha <strong>Pedir ao Designer de Dashboards</strong>. Num projeto sem dashboards, <strong>Iniciar uma conversa de dashboard</strong> faz o mesmo. Um novo dashboard abre-se com a conversa do Designer de Dashboards ao lado.",
+      "Diga por palavras simples o que quer ver e de onde vêm os números. Por exemplo: «Mostre as falhas por dia e as questões abertas mais comuns do nosso rastreador de erros em https://errors.example.com/api», ou «Quantos tickets concluímos por semana neste trimestre?»",
+      "O Designer de Dashboards lê os dados, verifica o que devolvem, constrói o dashboard e dá-lhe um nome. Quando precisa de algo de si, pergunta.",
+      "Quando o dashboard está pronto, o Designer de Dashboards mostra-o na conversa como pré-visualização em direto e diz o que construiu. O dashboard ao lado da conversa vai-se preenchendo à medida que cada widget é acrescentado.",
+      "Para alterar algo, diga-o na mesma conversa: «torne a tendência mais alta», «coloque as tabelas lado a lado», «acrescente um cartão para as questões abertas». O dashboard muda no próprio lugar."
+    ],
+    "after": [
+      "Também pode anexar um ficheiro CSV, JSON ou Excel e pedir um dashboard a partir dele. Um ficheiro importado não é atualizado: o dashboard mostra o ficheiro tal como estava quando o anexou.",
+      "A conversa pertence ao dashboard. O seu cabeçalho diz <strong>Partilhada com todas as pessoas que podem aceder a este dashboard</strong>: todas podem lê-la e escrever nela. Volte a abri-la a qualquer momento com <strong>Designer de Dashboards</strong> no topo do dashboard.",
+      "Enquanto <strong>Seguir alterações</strong> estiver ativo, o dashboard contorna os widgets que acabaram de mudar e desloca-se para o primeiro. Desative-o no topo do dashboard se preferir ficar onde está."
+    ]
+  },
+  "widgets": {
+    "title": "O que um dashboard pode mostrar",
+    "text": [
+      "Um dashboard é feito de widgets, e cada tipo responde a uma pergunta. Peça-os com estas palavras ou com as suas."
+    ],
+    "items": [
+      "<strong>Cartão numérico</strong>: qual é o número agora. Um cartão pode também mostrar quanto mudou em relação a um período anterior, uma pequena linha de tendência por baixo do número, um ícone e uma linha de detalhe. A variação é verde quando é boa notícia e vermelha quando não é, pelo que uma descida de erros aparece a verde.",
+      "<strong>Tendência</strong>: como um número evoluiu ao longo do tempo, desenhado como linha, como área preenchida, ou como uma coluna por cada período, como um dia.",
+      "<strong>Decomposição</strong>: como um número se divide por categorias, em barras ordenadas, com cada etiqueta e valor escritos.",
+      "<strong>Composição</strong>: a parte que cada categoria representa, em forma de anel.",
+      "<strong>Meta</strong>: quão perto está o valor atual do seu objetivo.",
+      "<strong>Correlação</strong>: como duas medidas se relacionam, num gráfico de pontos.",
+      "<strong>Tabela</strong>: os próprios registos. Uma célula pode ser uma ligação que abre o registo num novo separador, um chip de estado colorido, ou um número com uma barra ao lado que mostra a sua dimensão face ao maior da coluna. Uma tabela com mais linhas do que as que mostra indica quantas mais existem.",
+      "<strong>Estado</strong>: se algo está <strong>OK</strong>, em <strong>Aviso</strong> ou <strong>Falhado</strong>, e desde quando."
+    ],
+    "after": [
+      "O Designer de Dashboards também pode colocar uma nota curta no topo de um dashboard, e um pequeno chip de estado ao lado do título de um widget."
+    ]
+  },
+  "arrange": {
+    "title": "Organize-o você mesmo",
+    "steps": [
+      "Abra o dashboard e escolha <strong>Editar</strong>. O fundo transforma-se numa grelha pontilhada.",
+      "Arraste um widget pela sua aresta superior para o mover. Os widgets encaixam na grelha, e os outros afastam-se para abrir espaço.",
+      "Arraste a aresta direita, a aresta inferior ou o canto inferior direito de um widget para o redimensionar. Cada tipo de widget tem um tamanho mínimo e um máximo.",
+      "Escolha <strong>Concluído</strong>."
+    ],
+    "after": [
+      "A disposição é guardada no fim de cada arrastamento ou redimensionamento: a linha por baixo do título diz <strong>A guardar…</strong> e depois <strong>Guardado</strong>. <strong>Concluído</strong> limita-se a sair da edição, por isso não há nada a guardar ou a descartar. Se outra pessoa alterou o dashboard enquanto o organizava, a linha diz <strong>Atualizado por outra pessoa agora mesmo</strong> e o dashboard recarrega com a alteração dela.",
+      "Um dashboard guarda uma disposição separada para ecrãs largos, médios e de largura de telemóvel. Organiza aquela que está a ver.",
+      "<strong>Histórico</strong> abre as <strong>Versões</strong>, a lista de alterações ao dashboard: quando foi feita cada uma, o que mudou e se foi um agente que a fez. Uma sessão de reorganização conta como uma versão. A lista é um registo; não tem controlo para voltar a uma versão anterior.",
+      "Um dashboard aberto ao lado de uma conversa organiza-se da mesma forma, com <strong>Editar disposição</strong> e <strong>Concluído</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Acrescente um widget você mesmo",
+    "text": [
+      "Pode acrescentar widgets manualmente a qualquer dashboard que possa alterar. Para começar do zero, escolha <strong>Dashboard em branco</strong> nos <strong>Dashboards</strong> do projeto; o novo dashboard abre-se e diz <strong>Ainda sem widgets</strong>."
+    ],
+    "steps": [
+      "Escolha <strong>Editar</strong> e depois <strong>Acrescentar widget</strong>. Num dashboard ainda sem widgets, <strong>Acrescente um widget você mesmo</strong> faz as duas coisas.",
+      "O painel <strong>Acrescentar um widget</strong> lista os oito tipos, cada um com a pergunta a que responde: o <strong>Cartão numérico</strong>, por exemplo, com «Qual é o número agora?». Escolha um. <strong>← escolher outro tipo</strong> leva-o de volta à lista.",
+      "Dê ao widget um <strong>Título</strong> e escolha a sua <strong>Fonte de dados</strong> entre as fontes já ligadas.",
+      "Escolha as colunas que o widget lê. O painel pede apenas o que o tipo precisa e oferece apenas colunas do tipo certo: um <strong>Valor</strong>; para uma tendência, o seu <strong>Eixo temporal</strong>; para uma decomposição ou uma composição, a sua <strong>Categoria</strong>; para uma meta, o <strong>Valor atual</strong> e o <strong>Valor da meta</strong>; para uma correlação, o <strong>Valor X</strong> e o <strong>Valor Y</strong>; para um estado, a <strong>Coluna de estado</strong>. Uma tabela usa as primeiras seis colunas da fonte.",
+      "Para um cartão numérico, escolha um <strong>Ícone do cartão</strong>, se quiser um. Defina o <strong>Tom</strong> como <strong>Neutro</strong>, <strong>Destaque</strong>, <strong>Informação</strong>, <strong>Sucesso</strong>, <strong>Aviso</strong> ou <strong>Perigo</strong> quando a cor deva dizer algo sobre o número.",
+      "Escolha <strong>Acrescentar widget</strong>. O widget aparece no fundo do dashboard; arraste-o para o lugar a que pertence."
+    ],
+    "after": [
+      "O painel acrescenta um widget na sua forma mais simples e usa fontes que já existem. Para ligar uma nova fonte, alterar ou remover um widget, ou acrescentar uma comparação com um período anterior, uma linha de tendência num cartão, colunas em vez de uma linha, ou chips de estado numa tabela, peça ao Designer de Dashboards."
+    ]
+  },
+  "upToDate": {
+    "title": "Mantenha-o atualizado",
+    "text": [
+      "Um serviço ligado pode ser lido de novo num calendário. Diga ao Designer de Dashboards com que frequência: «atualize os números de erros a cada 15 minutos». Uma fonte sem calendário mantém os números da sua última leitura. Cada widget mostra quando os seus números foram obtidos, e diz <strong>Desatualizado</strong> quando estão demasiado antigos.",
+      "Para trabalho que é mais do que voltar a ler um serviço, como contar os tickets concluídos da semana todas as segundas-feiras e atualizar o dashboard, peça ao Designer de Dashboards, na conversa do dashboard, uma atualização agendada, e diga o que deve fazer e quando.",
+      "As atualizações agendadas aparecem na secção <strong>Gatilhos</strong> da conversa, em <strong>Agendamentos</strong>, cada uma com as suas instruções. A lista é só de leitura. Para alterar ou cancelar uma atualização que pediu, peça-o na conversa.",
+      "Uma atualização agendada é executada com o acesso da pessoa que a pediu, verificado de novo antes de cada execução."
+    ]
+  },
+  "token": {
+    "title": "Ligar um serviço que precisa de um token",
+    "steps": [
+      "Diga ao Designer de Dashboards qual o serviço que quer e que ele precisa de um token. Não cole o token na conversa.",
+      "O Designer de Dashboards configura a ligação e depois publica um cartão com um campo bloqueado para o token.",
+      "Cole o token no campo e envie o cartão. O campo mostra pontos à medida que escreve."
+    ],
+    "after": [
+      "O token segue diretamente para a ligação. Nunca mais é mostrado: nem a você, nem ao Designer de Dashboards, nem a ninguém que leia a conversa, que regista apenas que um token foi fornecido. Para substituir um token, peça ao Designer de Dashboards um novo cartão."
+    ]
+  },
+  "share": {
+    "title": "Partilhar um numa conversa",
+    "text": [
+      "O Designer de Dashboards pode mostrar um dashboard numa conversa do próprio projeto do dashboard. Todas as pessoas que leem veem uma pequena pré-visualização em direto na mensagem, com os mesmos widgets e os mesmos números do dashboard completo.",
+      "Escolha a pré-visualização para abrir o dashboard em tamanho real ao lado da conversa, que continua utilizável ao lado dele. Por baixo do dashboard, <strong>Notas de fonte</strong> lista de onde vieram os dados. <strong>Fechar área do dashboard</strong> fecha-o; num telemóvel, volte atrás para regressar à conversa.",
+      "Mostrar um dashboard não dá acesso a ninguém que não o tivesse. A pré-visualização carrega o dashboard separadamente para cada leitor, por isso quem não consegue abrir o dashboard vê, no seu lugar, <strong>Dashboard indisponível — pode já não ter acesso a ele.</strong>, e nenhum dos seus números."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Em direto</strong>, com uma hora: os números estão atuais. A hora é a da última obtenção, como «agora mesmo» ou «há 5 min». Um cartão estreito mostra apenas o ponto colorido; aponte para ele para ler as palavras.",
+      "<strong>Desatualizado</strong>, com uma hora: os números são mais antigos do que deveriam, porque a fonte não se atualizou há demasiado tempo. Continuam a ser os últimos obtidos, e o widget fica esbatido.",
+      "<strong>Instantâneo</strong>, com uma hora: uma cópia dos números tal como estavam naquele momento. Um instantâneo não se atualiza.",
+      "<strong>Sem dados devolvidos</strong>: a última atualização funcionou e o serviço não devolveu linhas.",
+      "<strong>Falha na atualização</strong>, com uma hora: a última atualização não funcionou, e o widget mostra os números da hora indicada. <strong>Tentar novamente</strong> volta a tentar.",
+      "<strong>Dados indisponíveis</strong>: a atualização não funcionou e não há números anteriores para mostrar.",
+      "<strong>A aguardar a primeira atualização</strong>: a fonte ainda não obteve nada.",
+      "<strong>Não pode ver estes dados</strong>: pode abrir o dashboard, mas não tem acesso aos dados por trás deste widget. Pergunte ao proprietário do dashboard.",
+      "<strong>Não é possível apresentar este widget</strong>: o Nessie não consegue desenhar o widget a partir dos seus dados tal como estão, por exemplo porque o serviço passou a devolver outras colunas.",
+      "<strong>OK</strong>, <strong>Aviso</strong>, <strong>Falhado</strong>, <strong>Desconhecido</strong>: o que diz um widget de estado. <strong>Desconhecido</strong> significa que o serviço devolveu um valor que o widget não consegue interpretar.",
+      "<strong>Seguir alterações</strong>: contorna os widgets que acabaram de mudar e desloca-se para o primeiro.",
+      "<strong>criado por um agente</strong>: na lista de dashboards, um que um agente criou."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um dashboard pertence a um só projeto. Os membros do projeto, bem como os proprietários e administradores da organização, podem abri-lo e à sua conversa. Ninguém de outra equipa o vê.",
+      "Alterar um dashboard cabe à pessoa que o criou e aos proprietários e administradores da organização.",
+      "Quando um projeto é arquivado, os seus dashboards continuam legíveis, mas ninguém os pode editar, e mantêm os dados que tinham até o projeto ser restaurado.",
+      "Um dashboard é construído apenas com os oito tipos de widget. Não pode executar código personalizado, carregar outro site dentro de si, nem definir as suas próprias cores e estilos; as cores vêm do conjunto do próprio Nessie.",
+      "Para eliminar um dashboard, escolha <strong>Editar</strong> e depois <strong>Eliminar dashboard</strong>, e confirme. Isto elimina de forma definitiva o dashboard, a sua conversa partilhada e as suas atualizações agendadas. O botão está disponível apenas para quem tem permissão para o eliminar."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Um dashboard chamado Fiabilidade. Uma nota atravessa o topo. Por baixo, quatro cartões numéricos: eventos de erro e falhas, cada um com uma pequena linha de tendência por baixo do número, e depois questões abertas e lançamentos com erros. Por baixo dos cartões, um gráfico de colunas de falhas por dia fica ao lado de barras ordenadas de erros por projeto. No fundo começam duas tabelas: as questões abertas mais comuns, com uma barra ao lado de cada contagem de eventos, e as questões novas e as que regressaram, com um chip de estado colorido em cada linha.",
+      "caption": "Um dashboard construído pelo Designer de Dashboards: uma nota, quatro cartões numéricos, uma tendência, uma decomposição e duas tabelas."
+    },
+    "phone": {
+      "alt": "O mesmo dashboard Fiabilidade num telemóvel, numa só coluna: a nota, depois os cartões numéricos de eventos de erro e falhas, cada um com a sua linha de tendência, e de questões abertas e lançamentos com erros.",
+      "caption": "Num telemóvel, os widgets empilham-se numa só coluna."
+    }
+  }
+}

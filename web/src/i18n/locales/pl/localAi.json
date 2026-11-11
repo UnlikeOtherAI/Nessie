@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Każdą odpowiedź agenta pisze model AI. W Nessie zwykle jest to model, który oferuje twoja organizacja, opłacany kredytami zespołu. Wiele zespołów już jednak płaci za Codex lub Claude Code, a niektórzy uruchamiają własne modele na własnych maszynach. Nessie Computer pozwala agentom korzystać z jednego i drugiego.",
+    "Agent się nie przenosi. Jego instrukcje, narzędzia, uprawnienia, pamięć i rozmowy pozostają w Nessie, a Nessie nadal decyduje, co wolno mu czytać i robić. Przenosi się tylko pisanie każdej odpowiedzi: do planu, za który płacisz, albo do modelu, który hostujesz."
+  ],
+  "ways": {
+    "title": "Dwa sposoby, które nie są tym samym",
+    "items": [
+      "<strong>Twój własny plan AI.</strong> Codex lub Claude Code, zalogowane na twoim komputerze. Nessie Computer przekazuje programowi każde żądanie, a program wysyła je do OpenAI lub Anthropic w ramach twojego planu. Model nadal działa w ich chmurze. Zmienia się to, kto płaci: twój plan, bez opłaty od Nessie i bez kredytów zespołu.",
+      "<strong>Model, który hostujesz.</strong> Wagi działają na sprzęcie, którym zarządzasz: Ollama albo dowolny serwer obsługujący API czatu OpenAI — llama.cpp, LM Studio, vLLM lub własny serwer, na przykład Strata. Może działać na samym komputerze albo na innej maszynie w sieci biura. Żądania idą z Nessie Computer wyłącznie do tego serwera."
+    ],
+    "after": "W obu przypadkach żądanie zawiera kontekst, którego agent potrzebuje do zadania, więc trafia do tego komputera. Wybierz model hostowany, gdy słowa nie mogą trafić do firmy AI; wybierz plan, gdy chcesz model z najwyższej półki, za który już płacisz.",
+    "figure": {
+      "alt": "Karta AI w Nessie Computer: Claude Code zalogowane i dostępne dla zespołu, Codex niezainstalowany i serwer modeli o nazwie Studio GPU, online.",
+      "caption": "Oba sposoby w jednym oknie: Claude Code działające na planie właściciela oraz serwer modeli na tym samym komputerze."
+    }
+  },
+  "how": {
+    "title": "Jak to działa",
+    "text": "Nessie Computer działa na twojej maszynie i pozostaje połączony z Nessie. Gdy agent potrzebuje odpowiedzi, Nessie buduje żądanie i przekazuje je tym połączeniem w dół. Nessie Computer oddaje je programowi albo serwerowi modeli i zwraca odpowiedź. Nic w twojej sieci nie musi być otwarte na internet.",
+    "items": [
+      "Model tylko pisze. Gdy chce użyć narzędzia, Nessie uruchamia je z uprawnieniami samego agenta, dokładnie tak jak w przypadku każdego innego modelu.",
+      "Nie ma żadnego zapasowego rozwiązania. Jeśli komputer jest wyłączony albo model zniknął, agent mówi dlaczego i czeka; nigdy po cichu nie przełącza się na model z chmury.",
+      "Jeden komputer, jedna kolejka. Żądania wszystkich korzystających z tego komputera czekają na swoją kolej."
+    ]
+  },
+  "setup": {
+    "title": "Skonfiguruj w pięciu krokach",
+    "steps": [
+      "Właściciel lub administrator organizacji otwiera <strong>Administracja</strong> › <strong>Modele AI</strong> i włącza <strong>AI na własnych komputerach ludzi</strong>.",
+      "Zainstaluj Nessie Computer na maszynie i dodaj ją do swojego zespołu.",
+      "Codex lub Claude Code zalogowane tam pojawiają się same w zakładce <strong>AI</strong>. Dla serwera modeli naciśnij <strong>Dodaj serwer modeli</strong>, podaj mu nazwę i adres oraz określ, czy działa na tym komputerze, czy w sieci lokalnej.",
+      "Otwórz zakładkę <strong>Ustawienia</strong> › <strong>Model</strong> swojego agenta, wybierz model w sekcji <strong>Twoje komputery</strong> i zapisz.",
+      "Zadaj agentowi krótkie pytanie i sprawdź, czy jego strona wskazuje komputer, na którym działa."
+    ],
+    "figure": {
+      "alt": "Karta AI w Nessie Computer z formularzem serwera modeli: nazwa, adres serwera i miejsce działania.",
+      "caption": "Dodaj serwer modeli w Nessie Computer, podając jego adres. Każdy serwer odpowiadający na API czatu OpenAI się nada."
+    }
+  },
+  "control": {
+    "title": "Kto decyduje",
+    "items": [
+      "Organizacja decyduje, czy ludzie mogą w ogóle korzystać z AI na własnych komputerach, i może to zablokować dla każdego zespołu.",
+      "Tylko właściciel komputera wybiera jego AI, i to wyłącznie dla własnych agentów. Wybór i zapis to zatwierdzenie.",
+      "Agent zespołowy działa na czyimś komputerze dla jego współpracowników tylko wtedy, gdy właściciel udostępnia ten komputer zespołowi. Może w każdej chwili przestać go udostępniać."
+    ]
+  },
+  "see": {
+    "title": "Skonfiguruj",
+    "text": "Przewodnik krok po kroku, z dokładnymi adresami, które działają, i znaczeniem każdego statusu, znajduje się w <guide>Modele AI na twoich własnych komputerach</guide>. Instalacja aplikacji jest opisana w <setup>Konfiguracja Nessie Computer</setup>.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

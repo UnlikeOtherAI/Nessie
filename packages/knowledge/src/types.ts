@@ -343,6 +343,8 @@ export type UpdateSpaceInput = Partial<{
 }>
 
 export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
+  /** Internal explicit indexing choice. Null retains deterministic projection but enqueues no AI indexing. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
   id?: string
   authorId: string

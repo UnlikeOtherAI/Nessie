@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Les respostes d'un agent les escriu un model. Normalment és un model que la teva organització ofereix a través de Nessie, pagat amb crèdits de l'equip. Nessie Computer permet que un agent faci servir IA des d'un ordinador teu: un pla d'IA que ja pagues, o un model que s'executa al teu propi maquinari.",
+      "L'agent es queda a Nessie en qualsevol cas: les seves instruccions, eines, permisos i converses no es mouen. Només la redacció de cada resposta es fa en un altre lloc."
+    ]
+  },
+  "kinds": {
+    "title": "Dues coses diferents",
+    "text": [
+      "Aquestes dues coses semblen iguals a la llista de models, però no ho són, i la diferència importa per saber on van les teves dades."
+    ],
+    "terms": [
+      {
+        "term": "El teu propi pla d'IA: Codex o Claude Code",
+        "meaning": "Codex o Claude Code està instal·lat i amb sessió iniciada al teu ordinador. Nessie Computer li lliura cada petició, i el programa l'envia a OpenAI o Anthropic segons el teu propi pla. El model s'executa al seu núvol, no al teu ordinador. Nessie no hi afegeix cap tarifa i no fa servir crèdits de l'equip."
+      },
+      {
+        "term": "Un model que allotges tu: Ollama o un altre servidor de models",
+        "meaning": "Els pesos del model s'executen en un maquinari que controles: Ollama, o qualsevol servidor que respongui a l'API de xat d'OpenAI, com llama.cpp, LM Studio, vLLM o Strata. Pot ser a l'ordinador mateix o en una altra màquina de la teva xarxa local. Les peticions van de Nessie Computer a aquest servidor, i a cap més lloc."
+      }
+    ],
+    "after": [
+      "En tots dos casos, Nessie continua construint la petició, de manera que el context de l'agent —la conversa i el que ha llegit per a la feina— viatja fins a aquest ordinador i, amb un pla, fins a OpenAI o Anthropic."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> › <strong>Models d'IA</strong> › <strong>IA als ordinadors de les persones</strong>: si les persones poden fer servir IA als seus propis ordinadors. Només propietaris i administradors de l'organització.",
+      "Nessie Computer a l'ordinador, l'equip a la part superior, i després la pestanya <strong>IA</strong>: Claude Code i Codex sota <strong>En aquest ordinador</strong>, i <strong>Servidors de models</strong>.",
+      "La pestanya <strong>Configuració</strong> de l'agent › <strong>Model</strong>, sota <strong>Els teus ordinadors</strong>: on el tries.",
+      "<strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Proveïdor d'inferència d'IA</strong>: els models locals de cada ordinador, amb <strong>Posa en pausa els models locals</strong> i <strong>Desconnecta els models locals</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Nessie Computer instal·lat a l'ordinador i afegit a l'equip en què treballes. Consulta <setup>Configura Nessie Computer</setup>.",
+      "Per a un pla: Codex o Claude Code instal·lat i amb sessió iniciada en aquell ordinador.",
+      "Per a un model allotjat: Ollama o un altre servidor de models en execució, amb el model que vols carregat. Nessie mai no descarrega ni inicia un model per a tu.",
+      "Un agent del qual ets propietari. Només el propietari de l'ordinador pot triar la IA dels seus propis agents."
+    ]
+  },
+  "allow": {
+    "title": "Permet la IA als ordinadors de les persones",
+    "text": [
+      "Un propietari o administrador de l'organització ho fa una vegada. Permet la configuració i res més: no tria l'ordinador ni el model de ningú."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Models d'IA</strong>, amb la teva organització seleccionada a <strong>De quins models d'IA</strong>.",
+      "A <strong>IA als ordinadors de les persones</strong>, activa <strong>Permet que les persones facin servir la IA als seus propis ordinadors</strong>. Ara diu <strong>Activat per a tothom</strong>.",
+      "Per evitar que cada equip ho canviï per si mateix, activa també <strong>Bloqueja la IA als ordinadors de les persones per a tots els equips</strong>."
+    ],
+    "after": [
+      "Tria un equip a <strong>De quins models d'IA</strong> per configurar-ho només per a aquest equip. Un equip no pot activar el que l'organització ha desactivat, i un equip configurat per una organització bloquejada mostra <strong>Bloquejat per l'organització</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Fes servir Codex o Claude Code",
+    "steps": [
+      "A l'ordinador, inicia sessió a Codex o Claude Code una vegada: executa <code>codex</code> o <code>claude</code> en un terminal.",
+      "Obre Nessie Computer, tria l'equip i obre <strong>IA</strong>. Sota <strong>En aquest ordinador</strong>, el programa mostra el compte amb què té sessió iniciada, i <strong>Posa-ho disponible</strong> està activat.",
+      "A Nessie, obre la <strong>Configuració</strong> › <strong>Model</strong> de l'agent. Sota <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> i el nom de l'ordinador.",
+      "Llegeix la nota sota el camp —les teves instruccions i respostes van a OpenAI o Anthropic segons el teu pla— i desa."
+    ],
+    "after": [
+      "Més detall, incloent què fer quan s'ha tancat la sessió: <agents>Executa'l amb Codex o Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "La pestanya IA de Nessie Computer per a un equip: Claude Code amb sessió iniciada i Posa-ho disponible activat, Codex no instal·lat, cap pla de ChatGPT, i un servidor de models, Studio GPU, en línia amb el model que informa.",
+      "caption": "La pestanya IA mostra què ofereix aquest ordinador a l'equip seleccionat: Claude Code i Codex amb els seus propis inicis de sessió, i els servidors de models que hi has afegit."
+    }
+  },
+  "server": {
+    "title": "Afegeix un servidor de models",
+    "text": [
+      "Ollama al seu port habitual a l'ordinador mateix es troba sol. Qualsevol altre servidor —o Ollama en un altre lloc— l'afegeixes una vegada, per la seva adreça."
+    ],
+    "steps": [
+      "A l'ordinador, obre Nessie Computer, tria l'equip i obre <strong>IA</strong>.",
+      "Sota <strong>Servidors de models</strong>, prem <strong>Afegeix un servidor de models</strong>.",
+      "<strong>Nom</strong>: qualsevol nom que reconeixeràs, com «Studio GPU». És el nom a la llista de models de l'agent.",
+      "<strong>Adreça del servidor</strong>: l'adreça de la seva API, normalment acabada en <code>/v1</code>. Un servidor en aquest ordinador al port 8080 és <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>On s'executa</strong>: <strong>En aquest ordinador</strong>, o <strong>A la meva xarxa local</strong> per a una altra màquina.",
+      "<strong>Clau d'API (opcional)</strong>: només si el teu servidor en demana una.",
+      "Prem <strong>Desa el servidor</strong>. Quan el servidor respon, mostra <strong>En línia</strong> amb els models que informa."
+    ],
+    "after": [
+      "<strong>Comprova les connexions</strong> torna a consultar cada servidor. <strong>Gestiona</strong> a un servidor canvia el seu nom, la seva adreça o la seva clau, o l'elimina.",
+      "Nessie fa servir els models que el servidor diu que té, amb la mida de context i el suport d'imatges que informa. L'adreça ha de ser un servidor de models real al teu maquinari, no un enllaç a un servei al núvol; Nessie no ho pot distingir."
+    ],
+    "figure": {
+      "alt": "La pestanya IA de Nessie Computer, amb el formulari de servidor de models obert: Nom, Adreça del servidor, On s'executa configurat a En aquest ordinador, i una clau d'API opcional.",
+      "caption": "Afegeix un servidor de models una vegada per equip en aquell ordinador. La llista de models de l'agent mostra després cada model que informa."
+    }
+  },
+  "network": {
+    "title": "Un servidor en una altra màquina",
+    "text": [
+      "Tria <strong>A la meva xarxa local</strong> quan el model s'executa en una altra màquina, per exemple una caixa amb GPU a l'oficina. Només l'ordinador amb Nessie Computer ho necessita; la màquina del servidor no necessita res de Nessie, però ha d'escoltar en una adreça a la qual aquell ordinador pugui arribar, no només al seu propi loopback."
+    ],
+    "items": [
+      "Acceptades: loopback, adreces privades (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) i adreces IPv6 privades (<code>fc00::/7</code>), o un nom que es resol només en aquestes.",
+      "Rebutjades: adreces públiques, adreces d'enllaç local, i rangs de VPN fora d'aquests, com els <code>100.x.x.x</code> de Tailscale. Un nom que es resol en una barreja d'adreces privades i públiques també es rebutja.",
+      "L'ordinador amb Nessie Computer ha d'estar encès i connectat perquè l'agent pugui fer servir el servidor."
+    ]
+  },
+  "choose": {
+    "title": "Tria'l per a un agent",
+    "steps": [
+      "Obre la pestanya <strong>Configuració</strong> de l'agent i ves a <strong>Model</strong>.",
+      "Obre el camp del model. Sota <strong>Els teus ordinadors</strong>, tria el model; un model d'un servidor que has afegit porta el nom del servidor, com «Studio GPU · qwen3:8b». Escriure al camp cerca per qualsevol dels dos noms.",
+      "Desa. La pàgina de l'agent llavors indica on s'executa."
+    ],
+    "after": [
+      "A l'ordinador no hi ha cap aprovació: triar i desar és l'aprovació, i només el pot fer el propietari de l'ordinador."
+    ]
+  },
+  "check": {
+    "title": "Comprova que funciona",
+    "steps": [
+      "Pregunta a l'agent alguna cosa curta a la seva conversa.",
+      "Comprova que respon, i que la capçalera de la conversa o la seva pàgina indiquen l'ordinador on s'executa.",
+      "Si no respon, llegeix el missatge sota el seu camp de model, la <strong>IA que s'executa en aquest ordinador</strong> de l'ordinador a <strong>Admin</strong> › <strong>Ordinadors</strong>, i el <strong>Proveïdor d'inferència d'IA</strong> de la teva configuració. Les paraules s'expliquen més avall."
+    ],
+    "after": [
+      "Un ordinador que mostra <strong>En línia</strong> no és el mateix que tenir els seus models disponibles: la connexió i els servidors de models informen per separat. Mentre Nessie Computer el fa servir, continua intentant reconnectar-se sol; per tant, obre'l en lloc de desconnectar l'ordinador o tornar-lo a afegir."
+    ]
+  },
+  "share": {
+    "title": "Deixa que el teu equip l'utilitzi",
+    "text": [
+      "Un agent d'equip que s'executa al teu ordinador només respon als teus companys mentre comparteixis aquell ordinador amb tot l'equip: <strong>Tothom de</strong> el teu equip, al menú <strong>Accés</strong> de l'ordinador a la llista d'ordinadors o a la seva pestanya <strong>Persones</strong>. Els teus companys llavors veuen «S'executa a» l'ordinador, compartit amb el teu equip. Si desactives la compartició, el seu proper missatge espera que hi siguis.",
+      "Tothom comparteix la capacitat de l'ordinador, normalment una petició alhora. Les peticions esperen el seu torn; ningú no va primer."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "En línia",
+        "meaning": "El servidor de models ha respost i ha informat dels seus models."
+      },
+      {
+        "term": "Fora de línia",
+        "meaning": "Nessie Computer o el servidor de models no respon. Una fallada breu de connexió es recupera automàticament quan l'ordinador i el servidor de models tornen a ser accessibles; no cal que tornis a connectar-te ni a triar el model. Si continua fora de línia, obre Nessie Computer en aquell ordinador i comprova que el servidor s'està executant."
+      },
+      {
+        "term": "No s'han informat models",
+        "meaning": "El servidor ha respost però no ha enumerat cap model. Carrega-hi un model i després prem <strong>Comprova les connexions</strong>."
+      },
+      {
+        "term": "Model local ocupat —els nous missatges esperen el seu torn",
+        "meaning": "La petició d'una altra persona s'està executant en aquell ordinador. La teva és la següent."
+      },
+      {
+        "term": "Model local no compartit amb el teu equip",
+        "meaning": "L'agent s'executa a l'ordinador d'un company que no ha compartit amb l'equip. Només ell el pot compartir."
+      },
+      {
+        "term": "Tria de nou",
+        "meaning": "El model ha canviat o ha sortit del servidor. Torna'l a triar al camp de model de l'agent i desa."
+      },
+      {
+        "term": "Sessió tancada, Desactivat a, No instal·lat",
+        "meaning": "Per a Codex i Claude Code: torna a iniciar sessió, torna a activar <strong>Posa-ho disponible</strong>, o instal·la el programa. Consulta <agents>Executa'l amb Codex o Claude Code</agents>."
+      },
+      {
+        "term": "En pausa",
+        "meaning": "Algú ha premut <strong>Posa en pausa els models locals</strong>, o el propietari de l'ordinador l'ha posat en pausa. Reprèn-lo allà."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un agent al teu ordinador mai no torna a un model al núvol. Si l'ordinador està apagat, l'agent t'explica per què i espera.",
+      "Codex i Claude Code no són models locals. S'executen al núvol d'OpenAI i d'Anthropic, amb el teu pla.",
+      "Un ordinador afegit a dues organitzacions manté servidors de models i permisos separats per a cadascuna.",
+      "Es poden desar fins a 32 servidors de models per equip en un ordinador.",
+      "Canviar l'adreça d'un servidor o eliminar-lo vol dir tornar a triar el model de l'agent; mai no es mou a un altre servidor per si mateix."
+    ]
+  }
+}

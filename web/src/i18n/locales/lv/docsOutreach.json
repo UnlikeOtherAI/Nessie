@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Divi veidi, kā rakstīt daudziem klientiem bez tā, ka kāds ieraksta to pašu ziņu četrdesmit reizes. <strong>Sazināšanās izsūtne</strong> ir viena īsa ziņa visiem kontaktu saraksta cilvēkiem, vienā teksta vai e-pasta kanālā, pārbaudīta un nosūtīta vienreiz. <strong>Izejošās ziņas</strong> satur ziņas, ko aģents rakstījis katrai personai atsevišķi, piemēram, ievadu katrai atrastajai kafejnīcai, un jūs tās pārbaudāt pa vienai.",
+      "Nekas nenonāk ārā, kamēr persona nenospiež Sūtīt vai neieplāno to. Veidotam e-pastam visam sarakstam izmantojiet <newsletters>jaunumu vēstuli</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Izsūtnes</strong> uzskaita katru izsūtni ar <strong>Jauna izsūtne</strong> augšā.",
+      "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Veidnes</strong> satur tekstus, ko jūsu komanda atkārtoti izmanto.",
+      "Atveriet kontaktu sarakstu zem <strong>Kontakti</strong> un nospiediet <strong>Ziņot šim sarakstam…</strong>, lai sāktu izsūtni tam. Šaurā ekrānā tas ir zem <strong>Vairāk</strong>.",
+      "<strong>Klienti</strong> › <strong>Izejošās ziņas</strong> atrodas virs iesūtnes: <strong>Jāpārskata</strong>, <strong>Ieplānots</strong>, <strong>Pie aģenta</strong>, <strong>Nosūtīts</strong> un <strong>Izlaists</strong>.",
+      "Kad aģents ir sagatavojis ziņas, tā kartītē jūsu sarunā ir <strong>Pārskatīt izejošajās ziņās</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Teksta vai e-pasta kanāls, kas savienots ar Klientiem, un atļauja atbildēt tajā. Skatiet <channels>Klientu kanāli</channels>.",
+      "Kontaktu saraksts ar cilvēkiem, kurus vēlaties sasniegt. Skatiet <lists>Kontakti un CRM</lists>.",
+      "Mārketinga ziņām — piekrišana, kas apstiprināta katras personas ierakstā. Cilvēki bez tās tiek izlaisti jūsu vietā."
+    ]
+  },
+  "batch": {
+    "title": "Nosūtiet ziņu sarakstam",
+    "steps": [
+      "Dodieties uz <strong>Klienti</strong> › <strong>Sazināšanās</strong> un nospiediet <strong>Jauna izsūtne</strong>.",
+      "Dodiet tai <strong>Nosaukumu</strong>. To redz tikai jūsu komanda.",
+      "Sadaļā <strong>Sūtīt no</strong> izvēlieties kanālu, bet sadaļā <strong>Kam</strong> — kontaktu sarakstu.",
+      "Izvēlieties <strong>Mērķi</strong>. <strong>Mārketings</strong> sasniedz tikai cilvēkus, kuru mārketinga piekrišana ir apstiprināta. <strong>Pakalpojums</strong> ir paredzēts kaut kam, kas cilvēkiem jāzina, piemēram, slēgšanai, un nekad nesasniedz to, kas atbildēja STOP.",
+      "Izvēlieties apstiprinātu veidni vai izvēlieties <strong>Rakstīt savu ziņu</strong> un uzrakstiet to. E-pastam nepieciešams arī <strong>Temats</strong>. Pievienojiet lauku, piemēram, vārdu, un katra persona saņems savu.",
+      "Nospiediet <strong>Izveidot melnrakstu</strong>. Izsūtnes lapa atveras un saglabā katru izmaiņu, kamēr strādājat.",
+      "Lai sasniegtu katru personu viņas valodā, ieslēdziet <strong>Tulkot katrai personai</strong>. Sadaļā <strong>Kad</strong> izvēlieties <strong>Tiklīdz nospiežu Sūtīt</strong> vai <strong>Izvēlētā laikā</strong>.",
+      "Nospiediet <strong>Pārskatīt…</strong>. Nessie nolasa sarakstu un parāda, kas to saņem, kas nesaņem un kāpēc, pa vienam paraugam katrā valodā un aplēsto cenu.",
+      "Nospiediet <strong>Sūtīt … cilvēkiem</strong> vai <strong>Ieplānot … cilvēkiem</strong>, ja izvēlējāties laiku."
+    ],
+    "after": [
+      "Ziņas tiek sūtītas pa dažām minūtē, un jūs varat aiziet no lapas. Katra ir parasta saruna, tāpēc atbilde nonāk Klientu iesūtnē, atzīmēta ar izsūtni, no kuras tā nākusi."
+    ],
+    "figure": {
+      "alt": "Izsūtnes Pārskatīt un nosūtīt dialoglodziņš ar kanālu, saņēmējiem, cilvēkiem, kas izlaisti, un paraugziņu katrā valodā.",
+      "caption": "Pārskatīšana parāda tieši to, ko katra valoda teiks un kas tiek izlaists, pirms kaut kas aiziet."
+    }
+  },
+  "delivery": {
+    "title": "Sekojiet izsūtnei, kamēr tā tiek sūtīta",
+    "text": [
+      "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu.",
+      "Ja sūtīšana apstājas — piemēram, nav pietiekami teksta kredītu —, lapa saka, kāpēc. Novērsiet to un nospiediet <strong>Atsākt</strong>. Pauze pakalpojumu sniedzēja ierobežojuma dēļ turpinās pati. Lai apturētu izsūtni, atveriet <strong>Vairāk</strong> › <strong>Apturēt sūtīšanu</strong>; jau nosūtītās ziņas nevar atsaukt."
+    ]
+  },
+  "templates": {
+    "title": "Glabājiet tekstus veidnēs",
+    "steps": [
+      "Dodieties uz <strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Veidnes</strong> un nospiediet <strong>Jauna veidne</strong>.",
+      "Aizpildiet <strong>Nosaukumu</strong>, <strong>Kam tā paredzēta</strong> un <strong>Vispirms uzrakstīta</strong>, pēc tam nospiediet <strong>Izveidot veidni</strong>.",
+      "Uzrakstiet tekstu katram kanālam. Teksts var būt līdz 1600 rakstzīmēm; e-pastam ir temats un ziņa.",
+      "Nospiediet <strong>Pievienot valodu</strong> vai izmantojiet <strong>Tulkot…</strong> pirmajā valodā, lai pievienotu pārējās.",
+      "WhatsApp gadījumā atveriet teksta izvēlni un izvēlieties <strong>Iesniegt apstiprināšanai</strong>. Meta pārbauda katru WhatsApp tekstu, pirms tas var atvērt sarunu."
+    ],
+    "after": [
+      "Veidni var ievietot atbildē iesūtnē arī ar <strong>Ievietot veidni</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Pārbaudiet, ko sagatavoja aģents",
+    "steps": [
+      "Lūdziet kanāla pārvaldniekam pievienot jūsu komandas aģentu teksta vai e-pasta kanālam ar <strong>Pēc pieprasījuma</strong>. Sarunā ar šo aģentu lūdziet tam sagatavot ziņas, lai jūs tās pārbaudītu, nevis nosūtītu.",
+      "Aģents ievieto kartīti, kas saka, cik ziņas sagatavoja. Nospiediet <strong>Pārskatīt izejošajās ziņās</strong> vai atveriet <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>.",
+      "Atveriet ziņu. Ziņa ir pirmā, ar to, kam tā adresēta un no kā tā nāk. Zemāk <strong>Kāpēc šī ziņa</strong> parāda, kāpēc aģents izvēlējās šos cilvēkus, ko tas atrada un pierādījumus.",
+      "Pabeidzis ar daļu no pamatojuma? Nospiediet tās virsrakstu, lai to salocītu. Tas paliek salocīts katrai ziņai, ko atverat šajā ierīcē; nospiediet vēlreiz, lai to atvērtu.",
+      "Rediģējiet tematu vai tekstu, ja vēlaties. <strong>Atsaukt manus labojumus</strong> atjauno aģenta versiju.",
+      "Nospiediet <strong>Sūtīt e-pastu</strong> vai <strong>Sūtīt īsziņu</strong>, vai <strong>Ieplānot…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
+    ],
+    "after": [
+      "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi, un tā var attiekties uz katru ziņu no tā paša pieprasījuma. <strong>Izlaist</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
+      "Lai iestatītu aģentu, kas pēta uzņēmumu sarakstu un sagatavo ziņu katram, skatiet <salesAgent>Iestatīt pārdošanas izpētes aģentu</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Izejošās ziņas ar sagatavoto e-pastu sarakstu pārskatīšanai un vienu atvērtu blakus: vispirms e-pasts, pēc tam, kāpēc aģents izvēlējās šo personu.",
+      "caption": "Katrai sagatavotajai ziņai ir aģenta iemesli un pierādījumi, lai jūs varētu ātri izlemt."
+    }
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Izsūtne, kas tiek sagatavota. Nekas netiek nosūtīts."
+      },
+      {
+        "term": "Ierosināts",
+        "meaning": "Aģents uzrakstīja izsūtni un gaida, kamēr persona to apstiprina."
+      },
+      {
+        "term": "Ieplānots",
+        "meaning": "Izsūtne tiek nosūtīta norādītajā laikā. Atcelt, lai ko mainītu."
+      },
+      {
+        "term": "Sūta",
+        "meaning": "Ziņas tiek sūtītas pa dažām minūtē."
+      },
+      {
+        "term": "Pauzēts",
+        "meaning": "Sūtīšana apstājās. Lapa saka, vai tā gaida jūs vai turpinās pati."
+      },
+      {
+        "term": "Nav nosūtīts",
+        "meaning": "Cilvēks sarakstā tika izlaists, ar iemeslu: atbildēja STOP, nav piekrišanas, nav numura vai izsūtne pēdējo 24 stundu laikā."
+      },
+      {
+        "term": "Nav apstiprināts",
+        "meaning": "Pakalpojumu sniedzējs pieņēma ziņu, bet nekad nepateica, vai tā ir nonākusi. Tā netiek sūtīta atkārtoti, lai neviens to nesaņemtu divreiz."
+      },
+      {
+        "term": "Jāpārskata",
+        "meaning": "Sagatavota ziņa, kas gaida cilvēku izejošajās ziņās."
+      },
+      {
+        "term": "Pie aģenta",
+        "meaning": "Ziņa, ko nosūtījāt atpakaļ ar piezīmi, gaida aģenta pārrakstīšanu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Izsūtne sasniedz ne vairāk kā 500 cilvēkus, un neviens nesaņem vairāk par vienu izsūtni 24 stundu laikā.",
+      "Mārketinga īsziņām tiek automātiski pievienota atteikšanās rindiņa, bet mārketinga e-pastiem — atteikšanās saite.",
+      "Kad aģents ierosina izsūtni, šī kanāla pārvaldnieks to apstiprina no kartītes savā sarunā.",
+      "Jūs varat iestatīt WhatsApp izsūtnes un iegūt to veidņu apstiprinājumu, bet WhatsApp izsūtnes vēl nav piegādātas. Pagaidām izmantojiet teksta vai e-pasta kanālus.",
+      "Izejošās ziņas darbojas teksta un e-pasta kanāliem. Personīgais asistents nesagatavo izejošās ziņas; to dara aģents kanālā."
+    ]
+  }
+}

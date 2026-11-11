@@ -4,6 +4,7 @@ import {
   TICKET_WORK_TERMINAL_STATUSES,
   TicketChangedStoredConfigSchema,
   TicketTriggerInstructionsSchema,
+  type BoardResearchPolicy,
   type TicketChangedStoredConfig,
   type TicketFollowKind,
   type TicketTriggerInstructions,
@@ -50,6 +51,7 @@ export const ticketWorkConfigOf = (config: unknown): {
 export type ColumnRole = 'starts work' | 'ends work' | 'parks work' | null
 
 export type TicketWorkKickoffFacts = {
+  boardResearch?: BoardResearchPolicy | null
   ticket: {
     id: string
     title: string | null
@@ -132,6 +134,10 @@ const workLine = (facts: TicketWorkKickoffFacts): string => {
       + 'assigns it to you or moves it into a start-work column again. Do not move or change it now: at most, comment on it.'
   }
   const wake = `progress update ${work.wakeNumber}`
+  if (work.stateReason === 'research_effect_uncertain') {
+    return 'Work: held on this company because a CRM effect is uncertain. Read the durable effect receipts; '
+      + 'use only explicitly permitted readback. Do not replay a write, complete research or take another company.'
+  }
   if (work.status === 'parked') {
     return `Work: parked while the ticket is in a review column; ${started}; ${wake}. A person who can edit the `
       + 'board moving it back into a start-work column resumes it; your own move back does not.'
@@ -186,11 +192,21 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + `and nobody has answered yet. You are woken when ${answeredBy}; a reply from anyone else does not wake `
         + 'you. Follow your workflow while waiting for an answer.']
       : []),
-    'Use the computers already granted to you. Choose another available computer if one is offline. '
+    ...(facts.boardResearch ? [
+      'This is sponsored serial company research. Keep this entire company until the explicit research handoff. '
+        + 'You remain the agent actor; sponsorship is limited to the selected CRM actions and dossier save. '
+        + 'Read the ticket and durable Checklist on every continuation, save sources/results there, and use your own admitted local model. '
+        + 'Never borrow the coordinator model, send mail, delegate research or create recurring chat prompts. '
+        + 'Use the existing generic To-do only if its exact template is already approved; never put company content in a new template. '
+        + 'The dossier save skips AI embedding enqueue. Reach its full content through direct ticket/CRM document links; do not promise semantic recall. '
+        + `Read back the saved dossier and CRM research, complete the research Checklist, move to columnId=${facts.boardResearch.readyColumnId}, `
+        + 'then call ticket_research_ready with the current dossier page/version and observed CRM receipt IDs. A reply or column move alone is not completion. '
+        + 'The platform hands that event to the coordinator and selects the next company; do not queue the next company yourself.',
+    ] : ['Use the computers already granted to you. Choose another available computer if one is offline. '
       + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
       + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
       + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
-      + `as well, if your workflow calls for checking before an answer arrives.`,
+      + `as well, if your workflow calls for checking before an answer arrives.`]),
   ]
 }
 
@@ -314,5 +330,6 @@ export const loadTicketWorkKickoffFacts = async (
       },
     }) > 0,
     instructions: config.instructions,
+    ...(config.stored?.boardResearch ? { boardResearch: config.stored.boardResearch } : {}),
   }
 }

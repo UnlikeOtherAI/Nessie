@@ -32,6 +32,10 @@ export const AgentAutomationsPage = () => {
       </Narrow>
       <p>{copy.schedule.instructions}</p>
 
+      <h2 id="serial-board-research">{copy.boardResearch.title}</h2>
+      <RichSteps items={copy.boardResearch.steps} />
+      <RichItems items={copy.boardResearch.limits} />
+
       <h2 id="from-a-conversation">{copy.chat.title}</h2>
       <RichItems items={copy.chat.items} />
 

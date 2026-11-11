@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Um agente de pesquisa comercial recebe uma lista de empresas que já tem nos Docs, descobre quem é cada uma, guarda o que encontrou no CRM e escreve uma primeira mensagem a cada uma que valha a pena contactar. As mensagens aguardam em <strong>Clientes</strong> › <strong>Caixa de saída</strong> até uma pessoa as ler e carregar em Enviar. Nada sai por iniciativa própria.",
+      "Este guia configura um do zero, executa uma empresa como teste e depois aumenta a escala. O exemplo é uma cervejaria, a Rush, cujo agente pesquisa pubs e escreve aos proprietários."
+    ]
+  },
+  "pieces": {
+    "title": "As peças, e porque é que cada uma é separada",
+    "text": [
+      "Um agente só pode fazer o que lhe dá. Cada uma destas é uma permissão própria: ligar uma nunca liga outra."
+    ],
+    "terms": [
+      {
+        "term": "O agente",
+        "meaning": "Um agente partilhado com instruções para este trabalho. Só um agente partilhado pode preparar mensagens da Caixa de saída."
+      },
+      {
+        "term": "O seu modelo",
+        "meaning": "A IA que escreve as respostas. Qualquer modelo que a sua organização ofereça funciona; um modelo mais capaz faz uma pesquisa melhor. Veja <agents>Escolher o seu modelo</agents>."
+      },
+      {
+        "term": "A fonte nos Docs",
+        "meaning": "A pasta que contém a sua lista de empresas, partilhada com o agente em <strong>Agentes com acesso</strong>, mais as ferramentas <strong>Base de conhecimento</strong> e <strong>Folhas de cálculo</strong> para a ler."
+      },
+      {
+        "term": "Ferramentas de pesquisa",
+        "meaning": "<strong>Pesquisa na web</strong> e <strong>Obter da web</strong> em <strong>Web e pesquisa</strong>, para que possa ler os sites das empresas e os registos públicos."
+      },
+      {
+        "term": "Ferramentas do CRM",
+        "meaning": "As ferramentas do <strong>DeepCRM</strong> que leem, criam e atualizam registos e notas. Trabalha no CRM como a pessoa que pediu."
+      },
+      {
+        "term": "Um canal de clientes",
+        "meaning": "O endereço de email ou o número de telefone de onde as mensagens sairiam. O agente tem de ser acrescentado a esse canal."
+      },
+      {
+        "term": "Ferramentas da Caixa de saída",
+        "meaning": "<strong>Preparar mensagens de clientes</strong>, <strong>Ler mensagens devolvidas</strong> e <strong>Reescrever mensagens de clientes</strong>. Colocam mensagens na Caixa de saída; nenhuma delas envia."
+      }
+    ],
+    "after": [
+      "Um computador não faz parte deste trabalho. A lista está nos Docs e a pesquisa é na web, por isso deixe os computadores de fora, a menos que o trabalho precise de um programa que só corre lá."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "O agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Partilhados</strong>, depois os separadores <strong>Acesso</strong> e <strong>Definições</strong>.",
+      "A fonte: <strong>Docs</strong>, a pasta com a sua lista, depois <strong>Partilha & definições</strong>.",
+      "O canal: <strong>Admin</strong> › <strong>Clientes</strong>, depois a página do canal.",
+      "O resultado: <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>, e os registos em <strong>Clientes</strong> › <strong>Contactos</strong> e <strong>Empresas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "A sua lista de empresas nos Docs: uma folha de cálculo com uma linha por empresa e, idealmente, um ID estável para cada linha. Veja <spreadsheets>Folhas de cálculo</spreadsheets>.",
+      "Um documento curto que diga o que vende e o que pode afirmar: produtos, o que fazem, e o que não deve prometer. As mensagens do agente não devem dizer nada que não esteja nele.",
+      "O CRM da equipa. Veja <crm>Contactos e o CRM</crm>.",
+      "Um canal de email ou um número de telefone nos Clientes, de onde as mensagens sairão. Veja <channels>Canais dos clientes</channels>.",
+      "Um proprietário ou administrador da organização para lhe entregar as ferramentas que só eles podem conceder."
+    ]
+  },
+  "create": {
+    "title": "Criar o agente",
+    "steps": [
+      "Use o seletor de equipas para escolher a equipa para que o agente vai trabalhar. Tudo o que se segue acontece nessa equipa.",
+      "Abra <strong>Admin</strong> › <strong>Agentes</strong> e carregue em <strong>Novo agente</strong>.",
+      "Descreva o trabalho ao Designer de Agentes, por exemplo: «Um agente partilhado que pesquisa pubs da nossa lista nos Docs, guarda o que encontra no CRM e prepara um primeiro email para revermos. Nunca envia nada.» Torne-o <strong>Partilhado</strong>.",
+      "Verifique o nome, as instruções e o modelo no <strong>Rascunho</strong>, depois crie-o. Aparece em <strong>Partilhados</strong>."
+    ],
+    "after": [
+      "Mais sobre a criação e configuração de agentes: <agents>Agentes</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dê-lhe a lista nos Docs",
+    "steps": [
+      "Abra os <strong>Docs</strong> e a pasta que contém a lista e o documento da sua proposta.",
+      "Abra <strong>Partilha & definições</strong>. Em <strong>Agentes com acesso</strong>, selecione o agente e aguarde até <strong>A guardar…</strong> desaparecer.",
+      "No separador <strong>Acesso</strong> do agente, verifique se as ferramentas <strong>Base de conhecimento</strong> e <strong>Folhas de cálculo</strong> estão ativas. Sem elas, o agente não consegue abrir a pasta que lhe foi dada."
+    ],
+    "after": [
+      "Partilhe apenas a pasta que o trabalho precisa, e não um espaço inteiro. O agente só vê o que lhe partilhar."
+    ]
+  },
+  "research": {
+    "title": "Deixe-o pesquisar",
+    "text": [
+      "No separador <strong>Acesso</strong> do agente, procure as ferramentas por <strong>web</strong> e ative <strong>Pesquisa na web</strong> e <strong>Obter da web</strong>. Isso basta para ler os sites das empresas, os diretórios e os registos públicos de empresas."
+    ],
+    "after": [
+      "Um site que exija início de sessão, ou que não mostre o seu conteúdo a uma simples obtenção, precisa de um navegador. Isso é uma concessão separada de um proprietário ou administrador: veja <browsers>Agentes com navegador</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Deixe-o guardar o que encontra",
+    "steps": [
+      "No separador <strong>Acesso</strong> do agente, encontre a secção <strong>DeepCRM</strong>.",
+      "Ative os grupos para ler registos e para criar e atualizar registos e notas. Deixe a eliminação desligada.",
+      "Uma ferramenta marcada como <strong>Desativada até um proprietário ou administrador a conceder</strong> precisa que um deles a ative."
+    ],
+    "after": [
+      "O agente trabalha no CRM como a pessoa que lhe pediu, por isso nunca consegue alcançar um registo que essa pessoa não consiga alcançar."
+    ]
+  },
+  "channel": {
+    "title": "Ligue-o ao canal de onde as mensagens saem",
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Clientes</strong> e o canal de email ou o número de telefone de onde as mensagens vão sair.",
+      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong> e escolha-o. Num canal de email escolha <strong>A pedido</strong>: «Lê e redige quando lhe pedem. Reveja o email e carregue em Enviar você mesmo.» Nos outros canais, a mesma função chama-se <strong>Ajuda quando lhe pedem</strong>.",
+      "Carregue em <strong>Adicionar agente</strong>. Mantenha qualquer agente que já responda ao canal; este só ajuda quando lhe pedem.",
+      "No separador <strong>Acesso</strong> do agente, procure as ferramentas por <strong>cliente</strong> e verifique se <strong>Preparar mensagens de clientes</strong>, <strong>Ler mensagens devolvidas</strong> e <strong>Reescrever mensagens de clientes</strong> estão ativas."
+    ],
+    "after": [
+      "As ferramentas e o canal são dois passos separados. Com as ferramentas ativas mas o agente fora do canal, não há de onde preparar mensagens.",
+      "Um canal de email que ainda esteja <strong>Só de leitura</strong> serve para isto: as mensagens podem ser preparadas e revistas. Enviar a partir do Nessie exige <strong>Ativar envio</strong> mais tarde, e no email uma pessoa carrega sempre em Enviar."
+    ],
+    "figure": {
+      "alt": "A secção Agentes da página de um canal: cada agente com a sua função, e uma linha para acrescentar outro com Ajuda quando lhe pedem escolhida.",
+      "caption": "Acrescente o agente ao canal com a função que apenas ajuda quando lhe pedem. Uma pessoa aprova tudo o que ele enviaria."
+    }
+  },
+  "brief": {
+    "title": "Dê-lhe o trabalho: primeiro uma empresa",
+    "text": [
+      "Escreva ao agente num canal em que esteja, ou carregue em <strong>Abrir conversa</strong> na sua página. Comece com uma empresa, para poder verificar cada passo antes de lhe confiar cinquenta. Diga onde está a lista, o que registar, como escrever e o que não fazer. Por exemplo:"
+    ],
+    "example": "Pesquise um pub da lista «Pubs a pesquisar» em Docs › Comercial, começando pela primeira linha. Leia a nossa oferta em «O que vendemos» e não afirme nada que não esteja lá. Verifique se o pub continua a funcionar e quem o gere, usando o seu site e o registo comercial. Mantenha separados a marca, o estabelecimento e a empresa que o explora. Antes de criar algo, procure o pub no CRM pelo nome, morada e número de registo da empresa. Guarde o que encontrar, com o endereço da fonte, a data em que o leu e o seu grau de certeza, e registe o que não conseguiu encontrar. Depois prepare um email em inglês para revermos, para um endereço que o pub publique, dirigido ao pub, a menos que saiba quem o lê. Mencione a linha que usou. Não envie nada.",
+    "after": [
+      "Indique a fonte exata. Um agente a quem se dá uma pasta de documentos lê o que lhe aponta; um agente sem fonte indicada pode encontrar outra."
+    ]
+  },
+  "run": {
+    "title": "O que vê enquanto ele trabalha",
+    "items": [
+      "A conversa mostra o agente a trabalhar, com cada ferramenta que usa: <strong>A usar Leitura de folha de cálculo da base de conhecimento</strong> para a lista, <strong>A usar Pesquisa na web</strong> e <strong>A usar Obter da web</strong> para a pesquisa, <strong>A usar DeepCRM</strong> para os registos, e depois <strong>Preparar mensagens de clientes</strong>.",
+      "<strong>Pausar</strong> e <strong>Parar</strong> estão disponíveis durante todo o processo. Pode escrever-lhe enquanto trabalha, por exemplo para corrigir a empresa que escolheu.",
+      "Quando terminar, responde com o que encontrou e onde o guardou, e um cartão com <strong>Rever na Caixa de saída</strong>."
+    ]
+  },
+  "review": {
+    "title": "Verifique a pesquisa e a mensagem",
+    "steps": [
+      "Abra o registo que o agente indica em <strong>Clientes</strong> e leia o que guardou. Verifique um ou dois factos contra as suas fontes.",
+      "Carregue em <strong>Rever na Caixa de saída</strong> no seu cartão, ou abra <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>.",
+      "Abra a mensagem. Ela aparece primeiro, com o destinatário. Por baixo, <strong>Porque esta mensagem</strong> mostra porque é que o agente os escolheu, o que encontrou e as provas que usou. Verifique se as provas apontam para a linha certa e para a empresa certa.",
+      "Edite as palavras se quiser, e depois envie-a, agende-a, ou deixe-a para a pessoa que responde nesse canal."
+    ],
+    "after": [
+      "Palavras erradas? <strong>Devolver ao agente…</strong> com uma nota. O agente lê-a com <strong>Ler mensagens devolvidas</strong> e devolve uma reescrita marcada como <strong>Reescrita</strong>.",
+      "Provas erradas, como a linha errada ou a empresa errada? Uma reescrita altera apenas o assunto, o texto e a razão, não as provas. Carregue em <strong>Ignorar</strong>, diga ao agente o que estava errado, e peça-lhe que prepare uma substituição como novo pedido, indicando na razão qual a mensagem que substitui. O pedido antigo já tem esse endereço e não o aceita duas vezes. Uma mensagem ignorada fica em <strong>Ignoradas</strong>; é posta de lado, não eliminada."
+    ],
+    "figure": {
+      "alt": "A Caixa de saída: emails preparados para rever à esquerda, um aberto à direita com o email primeiro, depois porque é que o agente escolheu essa pessoa, o que encontrou e as provas.",
+      "caption": "Cada mensagem preparada mostra as razões e as provas do agente. Ignorar, Devolver ao agente…, Agendar… e Enviar email são todos da pessoa."
+    }
+  },
+  "learn": {
+    "title": "Corrija-o uma vez, e guarde a lição",
+    "text": [
+      "Quando corrigir o agente, peça-lhe por palavras claras que guarde a lição para este trabalho, por exemplo: «Guarde isto como uma regra para pesquisar pubs.» Guarda-a com <strong>Guardar memória</strong> e pode lê-la de volta; peça-lho, e verifique a redação.",
+      "Uma lição guardada desta forma numa sala de equipa fica reservada a esse agente e a essa sala. Trabalho posterior ali pode recorrer a ela, mesmo quando a aprendizagem automática do agente está desligada. É uma nota que o agente lê, e não uma alteração ao modelo, e não faz com que o agente se lembre de cada conversa.",
+      "As lições de uma sala partilhada não estão necessariamente listadas no separador <strong>Memórias</strong> do agente, em <strong>Suas</strong> ou em <strong>Partilhadas com a equipa</strong>: esses mostram o que o agente aprendeu consigo pessoalmente e o que guarda para toda a equipa. Um separador vazio não significa que a lição se perdeu; peça ao agente que a leia de volta. Veja <memories>O que se lembra</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Aumente a escala depois de um bom teste",
+    "steps": [
+      "Execute uma empresa e verifique tudo: o registo, as fontes, a mensagem e as suas provas. Corrija as instruções, ou guarde uma lição, para tudo o que estava errado.",
+      "Execute mais algumas, digamos cinco, num só pedido, e verifique-as da mesma forma.",
+      "Depois peça o número completo. Indique quantas empresas contam, e que uma empresa que o agente rejeite continua registada, com a razão, e é substituída a partir da mesma lista."
+    ],
+    "after": [
+      "Uma chamada de preparação contém no máximo 25 mensagens, e um pedido até 1.000. Peça ao agente que mantenha um trabalho grande num só pedido: a Caixa de saída passa a listá-lo em <strong>Pedidos</strong> como um só trabalho. Uma mensagem para um endereço que o pedido já tem não é acrescentada duas vezes."
+    ]
+  },
+  "quality": {
+    "title": "Como é uma boa pesquisa",
+    "items": [
+      "<strong>O estabelecimento, a marca e a empresa são mantidos separados.</strong> Um pub pode ter o nome de uma cervejaria e ser gerido por outra pessoa. Verifique quem o explora antes de o nomear.",
+      "<strong>Os contactos pertencem ao sítio onde foram encontrados.</strong> A caixa de correio pública ou o número de reservas de um estabelecimento são do estabelecimento, e não do seu proprietário: mantenha-os com a empresa, e não no registo de uma pessoa. Nada de endereços adivinhados.",
+      "<strong>Escreva a quem lê o endereço.</strong> Se ninguém sabe quem lê a caixa de correio do estabelecimento, escreva ao estabelecimento, e não a uma pessoa nomeada.",
+      "<strong>As datas significam o que dizem.</strong> A data em que uma empresa foi registada não é a data em que o seu proprietário assumiu este estabelecimento.",
+      "<strong>Em funcionamento agora, verificado agora.</strong> O estado numa folha de cálculo é notícia antiga; uma ementa ou um horário de abertura atuais são provas.",
+      "<strong>Cada facto tem uma fonte:</strong> o endereço, a data em que foi lido, e o grau de certeza do agente. O que não conseguiu encontrar também fica escrito.",
+      "<strong>As empresas rejeitadas são guardadas.</strong> Encerradas, duplicadas ou fora do âmbito, a pesquisa e a razão ficam no CRM.",
+      "<strong>Os registos são pesquisados antes de serem criados,</strong> pelo nome, morada e número de registo da empresa.",
+      "<strong>A mensagem só afirma o que vende,</strong> sem preços, poupanças ou datas que não estejam no seu documento de oferta."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "A pedido",
+        "meaning": "A função do agente num canal de email: lê e redige apenas quando lhe pedem, e uma pessoa carrega em Enviar."
+      },
+      {
+        "term": "Só de leitura",
+        "meaning": "Um canal de email que o Nessie lê mas a partir do qual ainda não envia. A preparação de mensagens continua a funcionar."
+      },
+      {
+        "term": "Para rever",
+        "meaning": "Uma mensagem preparada à espera de uma pessoa na Caixa de saída."
+      },
+      {
+        "term": "Com o agente",
+        "meaning": "Uma mensagem que devolveu com uma nota, à espera da reescrita do agente."
+      },
+      {
+        "term": "Reescrita",
+        "meaning": "A reescrita feita pelo agente de uma mensagem que devolveu, à espera ao lado da sua nota."
+      },
+      {
+        "term": "Ignorada",
+        "meaning": "Posta de lado sem envio. <strong>Rever de novo</strong> traz-a de volta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Preparar não envia nada. Só uma pessoa que consiga responder nesse canal pode enviar as suas mensagens.",
+      "<strong>Verificar acesso</strong> no separador <strong>Acesso</strong> do agente indica, por palavras simples, o que ele consegue alcançar e porquê.",
+      "A pesquisa do agente corre no seu modelo e usa os créditos da sua equipa, a menos que o modelo corra num computador seu: veja <localModels>Modelos de IA nos seus próprios computadores</localModels>.",
+      "As mensagens da Caixa de saída são para uma pessoa de cada vez. Para enviar a mesma mensagem a uma lista inteira, use um lote de prospeção: veja <outreach>Prospeção e a Caixa de saída</outreach>."
+    ]
+  }
+}

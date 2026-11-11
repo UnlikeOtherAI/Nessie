@@ -1,0 +1,92 @@
+{
+  "intro": "Wenn ein Agent einen Browser nutzt – um auf einer Website zu buchen, zu bestellen, zu veröffentlichen oder etwas nachzuschlagen –, können Sie jeden Schritt aus der Unterhaltung heraus verfolgen, den Browser in einem eigenen Fenster behalten, während Sie etwas anderes tun, und jederzeit übernehmen. Der Agent wartet, solange Sie die Kontrolle haben, und macht weiter, sobald Sie sie zurückgeben.",
+  "where": {
+    "title": "Wo Sie ihn finden",
+    "items": [
+      "<strong>In der Unterhaltung.</strong> Während der Agent seinen Browser nutzt, erscheint ein Live-Bild davon in der unteren rechten Ecke der Unterhaltung, über dem Eingabefeld.",
+      "<strong>Die Spalte Browser.</strong> Drücken Sie in der Leiste rechts neben einer Unterhaltung mit dem Agenten auf <strong>Browser</strong>. Auf einem Telefon steht <strong>Browser</strong> in der Kopfzeile der Unterhaltung.",
+      "<strong>Ihr eigener Browser.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst und drücken Sie <strong>Browser</strong>. Hier melden Sie sich bei den Konten an, die Ihre Agenten verwenden.",
+      "<strong>Wer einen Browser nutzen darf.</strong> Öffnen Sie den Agenten, dann <strong>Zugriff</strong>, und finden Sie den Schalter <strong>Browser</strong> unter <strong>Cloud-Browser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "steps": [
+      "Verbinden Sie ein Cloud-Browser-Konto. Ihr eigenes finden Sie in Ihren Einstellungen unter <strong>Verbundene Konten</strong>; ein Organisationsinhaber oder Administrator verbindet das Konto des Unternehmens oder eines Teams unter <strong>Unternehmensverbindungen</strong>. Nessie betreibt Cloud-Browser über Browserbase.",
+      "Schalten Sie <strong>Browser</strong> auf dem Tab <strong>Zugriff</strong> des Agenten ein. Ein Agent ohne diesen Schalter öffnet nie einen Browser.",
+      "Melden Sie sich einmal bei den Konten an, die der Agent verwenden soll, wie unter <signIn>Anmeldungen und Passwörter</signIn> beschrieben."
+    ]
+  },
+  "watch": {
+    "title": "Bei der Arbeit zusehen",
+    "text": "Das Bild in der Ecke ist der Browser des Agenten, live. Darunter nennt eine Zeile, wer die Kontrolle hat – <strong>Ada hat die Kontrolle</strong>, während der Agent arbeitet – mit einer Schaltfläche <strong>Kontrolle übernehmen</strong> daneben. Drücken Sie auf das Bild, um den Browser in der Spalte Browser zu öffnen, wo er größer ist.",
+    "alt": "Eine Unterhaltung mit dem Agenten Ada. In der unteren rechten Ecke ein kleines Live-Bild ihres Browsers auf der Website einer Fluggesellschaft, darunter „Ada hat die Kontrolle“ und eine Schaltfläche Kontrolle übernehmen.",
+    "caption": "Ada bucht einen Flug; die Unterhaltung zeigt ihren Browser in der Ecke."
+  },
+  "dot": {
+    "title": "Ausblenden, verkleinern oder herauslösen",
+    "text": "Zeigen Sie auf den kleinen Punkt oben rechts im Bild, und er klappt zu drei Schaltflächen auf:",
+    "items": [
+      "<strong>Rot – Vorschau ausblenden.</strong> Blendet das Bild für diesen Browser aus. Der Agent arbeitet weiter, und der nächste Browser, den er öffnet, erscheint wieder. Drücken Sie in der Leiste auf <strong>Browser</strong>, um diesen zu sehen.",
+      "<strong>Gelb – Vorschau verkleinern.</strong> Klappt das Bild in eine kleine Pille in derselben Ecke zusammen. Drücken Sie die Pille, um das Bild zurückzuholen.",
+      "<strong>Grün – In einem eigenen Fenster öffnen.</strong> Verschiebt den Browser in ein Fenster, das Sie irgendwo auf Ihrem Bildschirm platzieren können."
+    ],
+    "alt": "Das Browserbild mit seinem Eckpunkt, aufgeklappt zu einer roten, einer gelben und einer grünen Schaltfläche.",
+    "caption": "Der Punkt klappt zu Vorschau ausblenden, Vorschau verkleinern und In einem eigenen Fenster öffnen auf."
+  },
+  "window": {
+    "title": "In einem eigenen Fenster behalten",
+    "text": "Das Fenster bleibt über Ihren anderen Fenstern, sodass Sie weiter zusehen können, während Sie in einer anderen App arbeiten. In Nessie Desktop ist es ein Fenster der App; in Chrome und Edge ist es das eigene Bild-in-Bild-Fenster des Browsers. Safari und Firefox können keines erzeugen; dort nutzen Sie die Spalte Browser. Solange das Fenster offen ist, weicht das Bild in der Ecke zur Seite; es kehrt zurück, wenn Sie das Fenster schließen.",
+    "videoLabel": "Eine Person sieht zu, wie der Agent Ada einen Flug bucht, verschiebt ihren Browser in ein eigenes Fenster, vergrößert das Fenster, übernimmt die Kontrolle, um einen Sitzplatz zu wählen, und gibt sie zurück.",
+    "videoCaption": "Die Aktionen des Agenten in diesem Video sind vorgegeben, auf der Website einer erfundenen Fluggesellschaft.",
+    "sizesTitle": "Was in jeder Größe erscheint",
+    "sizes": [
+      "<strong>Klein:</strong> nur die Seite. Zeigen Sie darauf, um zu sehen, wer die Kontrolle hat, und die Schaltfläche <strong>Kontrolle übernehmen</strong>.",
+      "<strong>Breiter:</strong> <strong>Zurück</strong>, <strong>Vor</strong>, <strong>Neu laden</strong>, die Adresse der Seite und wer die Kontrolle hat.",
+      "<strong>Größer:</strong> zusätzlich die Tabs des Agenten oben. Die Leiste nimmt die Farbe der angezeigten Seite an."
+    ],
+    "sizesAlt": "Dasselbe Browserfenster in drei Größen: nur die Seite; die Seite mit Zurück, Vor, Neu laden und der Adresse; und die Seite mit zusätzlich den Tabs oben."
+  },
+  "take": {
+    "title": "Kontrolle übernehmen und zurückgeben",
+    "steps": [
+      "Drücken Sie <strong>Kontrolle übernehmen</strong> – am Bild in der Ecke, in der Spalte Browser oder im Fenster. Aus der Ecke heraus öffnet sich der Browser im Vollbild.",
+      "Die Zeile sagt jetzt <strong>Sie haben die Kontrolle</strong>, und ein grüner Rahmen um das Fenster zeigt, dass die Seite Ihnen gehört. Klicken, scrollen und tippen Sie wie in Ihrem eigenen Browser; ein größeres Fenster zeigt Ihnen außerdem die Adresse, die Tabs sowie Zurück, Vor und Neu laden.",
+      "Der Agent wartet: Was er im Browser versucht, wird abgelehnt, bis Sie zurückgeben. Er liest weiterhin die Unterhaltung, sagen Sie ihm also, was Sie geändert haben.",
+      "Drücken Sie <strong>An Ada zurückgeben</strong>. Der Agent macht von der Seite aus weiter, so wie Sie sie hinterlassen haben."
+    ],
+    "alt": "Das Browserfenster mit „Sie haben die Kontrolle“ und einer Schaltfläche An Ada zurückgeben, einem grünen Rahmen um das Fenster und dem gewählten Sitz 12A auf der Seite der Fluggesellschaft.",
+    "someone": "Steht in der Zeile <strong>Jemand anders hat die Kontrolle</strong>, nutzt eine andere Person den Browser. <strong>Kontrolle übernehmen</strong> bleibt ausgegraut, bis sie zurückgibt."
+  },
+  "signIn": {
+    "title": "Anmeldungen und Passwörter",
+    "items": [
+      "<strong>Einmal anmelden.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst, drücken Sie <strong>Browser</strong>, wählen Sie <strong>Team</strong> und melden Sie sich wie gewohnt beim Konto an. Nessie bittet Sie zu bestätigen, dass die Anmeldung mit dem ganzen Team geteilt wird. Von da an arbeiten Agenten mit Browserzugriff in diesem Konto.",
+      "<strong>Persönliches bleibt persönlich.</strong> Wählen Sie <strong>Persönlich</strong> für Ihre eigenen Konten. Sie werden nur in Ihren privaten Unterhaltungen mit Ihren eigenen Agenten verwendet.",
+      "<strong>Passwörter bleiben bei den Menschen.</strong> Braucht eine Seite ein Passwort oder einen Code, fragt der Agent Sie danach mit einer Karte in der Unterhaltung. Was Sie eintippen, geht direkt in das Feld auf dieser Seite; der Agent sieht es nie, und es wird nicht in der Unterhaltung gespeichert."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "note": "Ada steht für den Namen des Agenten.",
+    "items": [
+      { "term": "Ada hat die Kontrolle", "meaning": "Der Agent arbeitet im Browser. Sie können zusehen oder die Kontrolle übernehmen." },
+      { "term": "Sie haben die Kontrolle", "meaning": "Sie nutzen den Browser. Der Agent wartet, bis Sie zurückgeben." },
+      { "term": "Sie haben die Kontrolle in einem anderen Fenster", "meaning": "Sie haben die Kontrolle in einem anderen Fenster oder Tab übernommen. <strong>Hier Kontrolle übernehmen</strong> verschiebt sie in dieses Fenster." },
+      { "term": "Jemand anders hat die Kontrolle", "meaning": "Eine andere Person nutzt den Browser. Sie können zusehen, bis sie zurückgibt." },
+      { "term": "Niemand hat die Kontrolle", "meaning": "Der Browser ist geöffnet, und niemand nutzt ihn." },
+      { "term": "Nur Ansicht", "meaning": "Sie können diesen Browser ansehen, aber nicht nutzen; das kann nur sein privater Eigentümer." },
+      { "term": "Browser geschlossen", "meaning": "Der Agent ist mit dem Browser fertig. Ein eigenes Fenster schließt sich einen Moment später von selbst." }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Das Bild in der Ecke aktualisiert sich alle eineinhalb Sekunden; die Spalte Browser und ein eigenes Fenster aktualisieren häufiger.",
+      "Das Bild in der Ecke dient nur dem Zusehen. Schließen Sie das Fenster, in dem Sie gearbeitet haben, endet Ihre Kontrolle von selbst, und der Agent kann weitermachen.",
+      "Auf einem Telefon oder wenn die Unterhaltung sehr schmal ist, gibt es kein Bild in der Ecke; nutzen Sie <strong>Browser</strong> in der Kopfzeile der Unterhaltung.",
+      "Screenshots und Dateien, die der Agent herunterlädt, werden in Dokumente gespeichert, wo Ihr Team sie sehen kann.",
+      "Nessie Browser, der in Nessie auf Ihrem eigenen Computer eingebaute Browser, öffnet sich bereits als eigenes Fenster. Er zeigt in der Unterhaltung noch kein Bild."
+    ]
+  }
+}

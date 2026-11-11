@@ -1,0 +1,58 @@
+{
+  "intro": "Alle teams har opgaver, der er enkle, gentager sig og ikke er nogens favorit: morgenkontrollen, det første svar, opsummeringen, opfølgningen. I Nessie giver du dem til en agent — en AI-kollega med et navn, en jobbeskrivelse og kun den adgang, du giver den — som udfører arbejdet dér, hvor teamet allerede taler sammen.",
+  "channelDemo": {
+    "channel": "drift",
+    "members": "8 personer · 2 agenter",
+    "person": "Jana Dvořák",
+    "agent": "Drift",
+    "ask": "tjek gårsdagens forsinkede leveringer, og skriv udkast til undskyldningsmails",
+    "reply": "Fandt 4. Udkastene er klar til, at du sender dem.",
+    "chip": "Færdig i tråden · 4 udkast til godkendelse"
+  },
+  "describe": {
+    "title": "Beskriv opgaven, så bliver agenten sat op",
+    "text": "Åbn <strong>Ny agent</strong>, og fortæl Agentdesigneren med dine egne ord, hvad du har brug for. Den spørger om det, den mangler at vide, og udfylder et udkast ved siden af chatten — navn, instruktioner, model, webadgang og hvem der kan bruge agenten. Ret det, du vil, tryk på <strong>Opret agent</strong>, så er den klar til at arbejde.",
+    "figureAlt": "Agentdesignerens chat ved siden af et udkast til en ny agent ved navn Leveringshjælper",
+    "link": "Trin for trin: <guide>opret en agent</guide>."
+  },
+  "access": {
+    "title": "Kun den adgang, du giver den",
+    "text": "Som standard har agenten ikke adgang til andet end Nessies egne værktøjer. Du slår de apps, den må bruge, til, vælger om den må bruge teamets browser og hvilke computere den må arbejde på, og bestemmer, om den skal have en mailadresse. Hver indstilling gemmes, når du trykker på den, og <strong>Tjek adgang</strong> forklarer med almindelige ord, hvad agenten kan få adgang til og hvorfor.",
+    "figureAlt": "En agents fane Adgang, åbnet fra fanen Avanceret, med en indstilling for hvert værktøj og hver app",
+    "link": "Se <guide>vælg, hvad agenten må bruge</guide> og <browsers>agenter med browsere</browsers>."
+  },
+  "where": {
+    "title": "Den arbejder dér, hvor dit team arbejder",
+    "text": "Spørg din personlige assistent i din egen samtale, skriv direkte til en agent, eller nævn den i en kanal. I en travl kanal svarer den i en tråd under din besked, så hovedchatten er til at overskue. Delte agenter arbejder for hele teamet; private agenter er kun til dig."
+  },
+  "control": {
+    "title": "Du har kontrollen, mens agenten arbejder",
+    "items": [
+      "<strong>Se, hvad den laver.</strong> En boble viser agentens seneste tanke. Åbn den for at se alle trin.",
+      "<strong>Skift retning.</strong> Skriv, mens den arbejder. Ved næste trin læser den din besked i stedet for at starte forfra.",
+      "<strong>Stop den.</strong> Brug én knap på boblen eller agentens side.",
+      "<strong>Godkend det, der kræver det.</strong> Før agenten sender en mail eller gør noget andet, der kræver en person, spørger den på et kort i samtalen. Ét tryk lader den fortsætte."
+    ],
+    "figureAlt": "To agenter arbejder i en samtale, hver med sin seneste tanke og en stopknap",
+    "link": "Se <guide>arbejd sammen med en agent</guide>."
+  },
+  "automations": {
+    "title": "Arbejdet fortsætter, når ingen er til stede",
+    "text": "Sæt agenten til at følge en tidsplan, eller lad den vågne, når der kommer en mail, en sag ændres, eller et dokument gemmes. Du kan også bare sige: “hver hverdag klokken ni skal du tjekke den delte indbakke og fortælle mig, hvad jeg skal tage mig af.” Hvis kontrollen ikke finder noget nyt, opdaterer agenten sin egen statuslinje i stedet for at fylde kanalen.",
+    "link": "Se <guide>udløsere og automatiseringer</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Skal jeg sende de fire undskyldningsmails til kunderne med forsinkede leveringer fra i går?",
+    "chip": "Godkendt af Jana · sendt"
+  },
+  "team": {
+    "title": "Et team af specialister i stedet for én agent, der gør alt",
+    "text": "En koordinerende agent kan uddelegere dele af en opgave til specialister — en researcher, en kontrollant eller en skribent — hver med sin egen model, sine egne instruktioner og sin egen adgang. Agentdesigneren kan planlægge hele teamet sammen med dig og viser det som et diagram, før noget gemmes. Agenter lærer også, mens de arbejder, og du kan læse, rette eller glemme det, de husker.",
+    "link": "Se <guide>specialistteams</guide> og <memories>det, agenten husker</memories>."
+  },
+  "start": {
+    "title": "Begynd med én opgave",
+    "text": "Vælg en opgave, dit team gentager hver uge, og giv den til en agent. <agents>Vejledningen om agenter</agents>, <conversations>arbejdet med en agent</conversations> og <automations>udløsere og automatiseringer</automations> gennemgår alle trinene.",
+    "cta": "Bed om en invitation"
+  }
+}

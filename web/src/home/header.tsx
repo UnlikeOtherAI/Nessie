@@ -103,7 +103,7 @@ const MenuEntries = ({ close, entries, onNavigate }: {
  * differs, because a homepage section is not a page and never will be.
  */
 const useNavigation = () => {
-  const get = useNamespaces(['common'])
+  const get = useNamespaces(['common', 'pageMeta'])
   const nav = get('common').nav
   const fromRegistry = (group: 'solutions' | 'why'): MenuEntry[] =>
     pagesInGroup(group).map((page) => {

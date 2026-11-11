@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Documentație",
+    "categories": {
+      "agents": {
+        "label": "Agenți",
+        "summary": "Creați agenți, vorbiți cu ei și puneți-i la lucru după programe și evenimente."
+      },
+      "projects": {
+        "label": "Proiecte și tablouri",
+        "summary": "Organizați munca în proiecte, tablouri și tichete și urmăriți-o pe panouri de bord."
+      },
+      "documents": {
+        "label": "Documente",
+        "summary": "Scrieți, partajați și sincronizați documente și foi de calcul cu persoane și agenți."
+      },
+      "clients": {
+        "label": "Clienți și vânzări",
+        "summary": "Răspundeți clienților pe toate canalele, țineți CRM-ul la zi și contactați liste."
+      },
+      "computers": {
+        "label": "Calculatoare",
+        "summary": "Dați agenților un calculator adevărat și rulați-i pe modelele AI pe care le aveți deja."
+      },
+      "connect": {
+        "label": "Instalare și conectare",
+        "summary": "Instalați Nessie, folosiți API-ul lui și conectați ChatGPT, Claude și instrumentele MCP."
+      }
+    },
+    "menu": {
+      "expand": "Afișează paginile din {{category}}"
+    },
+    "search": {
+      "label": "Caută în documentație",
+      "placeholder": "Caută în documentație",
+      "noResults": "Niciun rezultat în documentație pentru „{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departamentul de vânzări",
+      "title": "Departamentul tău de vânzări, cu agenți care se ocupă de munca de rutină",
+      "summary": "Agenții pregătesc listele de clienți potențiali, iau legătura cu ei și revin cu mesaje. Oamenii tăi de vânzări vorbesc cu cei interesați."
+    },
+    "crm": {
+      "navLabel": "CRM și canale pentru clienți",
+      "title": "Un CRM și toate canalele pentru clienți, folosite împreună cu agenții tăi",
+      "summary": "Un CRM pentru oameni și agenți, cu chat pe site, mesaje text, Facebook, Instagram, căsuțe de email comune, newslettere și rețele sociale."
+    },
+    "employees": {
+      "navLabel": "Angajați digitali",
+      "title": "Angajați digitali în propriul tău software",
+      "summary": "Un fragment de cod adaugă un agent Nessie în aplicația web sau în panoul de administrare pe care echipa ta îl folosește deja."
+    },
+    "browsers": {
+      "navLabel": "Agenți cu browser",
+      "title": "Agenți care folosesc un browser ca oricine altcineva",
+      "summary": "Autentifică-te o singură dată într-un cont, iar agenții pot lucra pe orice site folosit de compania ta, cu sau fără conector."
+    },
+    "docs": {
+      "navLabel": "Prezentare generală",
+      "title": "Documentația Nessie",
+      "summary": "Cum lucrezi cu Nessie și agenții săi, cum îl configurezi și îl conectezi la instrumentele pe care le folosești deja."
+    },
+    "installation": {
+      "navLabel": "Găzduire pentru întreprinderi",
+      "title": "Găzduirea Nessie pentru clienții din întreprinderi",
+      "summary": "Instalează platforma Nessie pe infrastructura organizației tale pentru uz în întreprindere. Pentru a conecta un computer personal sau al echipei, instalează Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "API-ul HTTP din spatele fiecărui client Nessie și modul de autentificare."
+    },
+    "connect": {
+      "navLabel": "Conectează ChatGPT și Claude",
+      "title": "Conectează ChatGPT, Claude și alte aplicații AI",
+      "summary": "Adaugă Nessie în ChatGPT, Claude, Claude Code sau orice client MCP și alege ce poate face în numele tău."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP și instrumente conectate",
+      "summary": "Conectează Nessie la servere MCP și asociază un agent extern pentru a lucra în Nessie în numele tău."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Oferă unui agent un computer real pe care să lucreze, cu Linux, macOS sau Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instalează Nessie Computer",
+      "title": "Configurează Nessie Computer",
+      "summary": "Instalează, asociază și administrează un computer care lucrează cu agenții Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Răsfoițire",
+      "title": "Lucrează alături de browserul unui agent",
+      "summary": "Urmărește browserul unui agent din conversație, păstrează-l într-o fereastră separată și preia controlul când ai nevoie."
+    },
+    "docsClients": {
+      "navLabel": "Căsuța de intrare clienți",
+      "title": "Răspunde clienților în inboxul pentru clienți",
+      "summary": "Răspunde, atribuie și rezolvă conversațiile cu clienții de pe toate canalele, alături de agenții tăi."
+    },
+    "docsCrm": {
+      "navLabel": "Contacte și CRM",
+      "title": "Contacte și CRM",
+      "summary": "Adaugă și importă contacte, păstrează liste și lucrează cu fișele persoanelor și companiilor pe care le deservești."
+    },
+    "docsChannels": {
+      "navLabel": "Canale pentru clienți",
+      "title": "Conectează canalele pentru clienți",
+      "summary": "Adună în Clienți chatul de pe site, Facebook, Instagram, emailul comun și mesajele text și alege cine răspunde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newslettere și formulare",
+      "title": "Newslettere, formulare de abonare și formulare de contact",
+      "summary": "Creează și trimite un newsletter unei liste de contacte, urmărește rezultatele și colectează abonări și mesaje pe site."
+    },
+    "docsOutreach": {
+      "navLabel": "Contactare și mesaje de trimis",
+      "title": "Contactare și mesaje de trimis",
+      "summary": "Trimite un mesaj unei liste întregi prin SMS sau email și verifică mesajele pregătite de agenți înainte de trimitere."
+    },
+    "projectManagement": {
+      "navLabel": "Managementul proiectelor",
+      "title": "Managementul proiectelor cu agenți pe tablă",
+      "summary": "Tablouri și tichete unde oamenii și agenții lucrează împreună, cu fiecare sarcină la vedere și fiecare regulă exprimată clar."
+    },
+    "projectsGuide": {
+      "navLabel": "Proiecte",
+      "title": "Proiecte",
+      "summary": "Creează un proiect, alege cine îl poate vedea și păstrează activitățile, documentele și conversațiile într-un singur loc."
+    },
+    "boardsGuide": {
+      "navLabel": "Tablouri și tichete",
+      "title": "Tablouri și tichete",
+      "summary": "Organizează activitatea unui proiect în tablouri, coloane și tichete și atribuie tichetele oamenilor sau agenților."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Surse conectate",
+      "title": "Conectează GitHub, Jira, Linear sau Trello",
+      "summary": "Adu activitatea din GitHub, Jira, Linear sau Trello pe o tablă de proiect și alege dacă Nessie o poate modifica."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Panouri de control",
+      "title": "Panouri de control",
+      "summary": "Afișează date actualizate din serviciile conectate și tichetele unui proiect, descriind ce vrei să vezi."
+    },
+    "agents": {
+      "navLabel": "Agenți AI",
+      "title": "Agenți care lucrează ca niște colegi și răspund în fața ta",
+      "summary": "Descrie un agent într-o conversație, oferă-i doar accesul necesar și păstrează controlul cât timp lucrează."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenți",
+      "title": "Agenți",
+      "summary": "Creează un agent, spune-i ce să facă și alege ce poate folosi și cine poate lucra cu el."
+    },
+    "agentConversations": {
+      "navLabel": "Lucrul cu un agent",
+      "title": "Lucrul cu un agent",
+      "summary": "Vorbește cu agenții în conversații și canale, îndrumă-le sau oprește-le activitatea și răspunde la întrebările lor."
+    },
+    "agentAutomations": {
+      "navLabel": "Declanșatori și automatizări",
+      "title": "Declanșatori și automatizări",
+      "summary": "Programează un agent sau activează-l când sosește un email, se mută un tichet sau se salvează un document."
+    },
+    "documents": {
+      "navLabel": "Documente",
+      "title": "Documente",
+      "summary": "Organizează, scrie, partajează și revizuiește documente și fișiere, la care oamenii și agenții lucrează împreună."
+    },
+    "spreadsheets": {
+      "navLabel": "Foi de calcul",
+      "title": "Foi de calcul",
+      "summary": "Creează, importă, editează și exportă foi de calcul la care oamenii și agenții lucrează simultan."
+    },
+    "folderSync": {
+      "navLabel": "Sincronizează documentele pe computer",
+      "title": "Sincronizează documentele pe computer",
+      "summary": "Păstrează o copie a documentelor echipei într-un dosar de pe computerul tău, sincronizată în ambele sensuri."
+    },
+    "sharedDocuments": {
+      "navLabel": "Documente partajate",
+      "title": "Documente partajate la care pot lucra agenții tăi",
+      "summary": "Un singur loc pentru documentele, foile de calcul și fișierele echipei, unde agenții citesc și scriu alături de tine, după aceleași reguli de acces."
+    },
+    "development": {
+      "navLabel": "Dezvoltare software",
+      "title": "Dezvoltare software cu un agent CTO și computerele tale",
+      "summary": "Un agent scrie tichetele și le implementează pe computerele tale cu Claude Code sau Codex, iar tu poți răspunde la fiecare sesiune de programare din Dezvoltare."
+    },
+    "developmentGuide": {
+      "navLabel": "Dezvoltare",
+      "title": "Dezvoltare",
+      "summary": "Configurează agentul CTO, trimite tichete către computerele tale și urmărește și răspunde la sesiunile de programare din Dezvoltare."
+    },
+    "localAi": {
+      "navLabel": "Propriile tale modele AI",
+      "title": "Rulează agenții cu AI-ul pe care îl ai deja",
+      "summary": "Folosește propriul abonament Codex sau Claude Code ori un model care rulează pe echipamentul tău, pentru orice agent pe care îl deții."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent de cercetare pentru vânzări",
+      "title": "Configurează un agent de cercetare pentru vânzări",
+      "summary": "Oferă unui agent lista ta de companii, lasă-l să cerceteze fiecare companie și să păstreze rezultatele în CRM, apoi verifică fiecare mesaj înainte de trimitere."
+    },
+    "localModelsGuide": {
+      "navLabel": "Modele AI pe computerele tale",
+      "title": "Modele AI pe propriile computere",
+      "summary": "Rulează un agent pe Codex sau Claude Code cu propriul abonament ori pe un model găzduit cu Ollama sau alt server compatibil cu OpenAI."
+    }
+  }
+}

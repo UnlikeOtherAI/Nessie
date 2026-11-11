@@ -67,7 +67,7 @@
     "heading": "6. Id-dejta tiegħek, u min hu s-sid tagħha",
     "ownership": "<strong>Il-kontenut tiegħek jibqa’ tiegħek.</strong> Il-messaġġi, il-fajls, id-dokumenti, il-kompiti, il-konfigurazzjoni tal-agents u kull ma tpoġġi f’Nessie huma tiegħek. Aħna ma nitolbux is-sjieda tagħhom, u ma nbiegħuhomx.",
     "processing": "Nipproċessawh sabiex inħaddmu s-servizz: biex naħżnuh u nwasslu, biex nibagħtuh lill-fornitur tal-mudell li miegħu hija kkonfigurata l-installazzjoni tiegħek meta aġent jaħdem, biex nindiċizzawh sabiex l-aġenti u l-fittxija jkunu jistgħu isibuh, u biex inżommu t-traċċa tal-verifika u r-reġistru tal-ispiża li madwarhom inbena l-prodott. X’jiġri mid-data personali, u min ieħor jindaħal magħha, hu spjegat fil-<privacy>politika tal-privatezza</privacy>.",
-    "selfHosted": "Jekk tospita Nessie int stess, ma nżommu xejn minnha. Tkun fuq l-infrastruttura tiegħek u qatt ma narawha."
+    "selfHosted": "Għall-klijenti enterprise li jospitaw il-pjattaforma Nessie huma stess, ma nżommu xejn minnha. Tkun fuq l-infrastruttura tal-organizzazzjoni tiegħek u qatt ma narawha. L-installazzjoni ta’ Nessie Computer ma tospitax il-pjattaforma."
   },
   "agents": {
     "heading": "7. L-impjegati tal-AI, u dak li inti responsabbli għalih",

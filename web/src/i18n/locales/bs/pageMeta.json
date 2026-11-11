@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Dokumentacija",
+    "categories": {
+      "agents": {
+        "label": "Agenti",
+        "summary": "Kreirajte agente, razgovarajte s njima i stavite ih na posao prema rasporedima i događajima."
+      },
+      "projects": {
+        "label": "Projekti i table",
+        "summary": "Organizujte rad u projekte, table i tikete i pratite ga na kontrolnim tablama."
+      },
+      "documents": {
+        "label": "Dokumenti",
+        "summary": "Pišite, dijelite i sinhronizujte dokumente i tabele s ljudima i agentima."
+      },
+      "clients": {
+        "label": "Klijenti i prodaja",
+        "summary": "Odgovarajte klijentima na svim kanalima, vodite CRM i dopirite do lista."
+      },
+      "computers": {
+        "label": "Računari",
+        "summary": "Dajte agentima pravi računar i pokrećite ih na AI modelima koje već imate."
+      },
+      "connect": {
+        "label": "Instalacija i povezivanje",
+        "summary": "Instalirajte Nessie, koristite njegov API i povežite ChatGPT, Claude i MCP alate."
+      }
+    },
+    "menu": {
+      "expand": "Prikaži stranice u {{category}}"
+    },
+    "search": {
+      "label": "Pretraži dokumentaciju",
+      "placeholder": "Pretraži dokumentaciju",
+      "noResults": "U dokumentaciji nema rezultata za „{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Prodajni odjel",
+      "title": "Vaš prodajni tim, uz agente koji obavljaju pripremni posao",
+      "summary": "Agenti sastavljaju popise potencijalnih klijenata, ostvaruju prvi kontakt i šalju sve naknadne poruke. Vaši prodavači razgovaraju s onima koji su pokazali interes."
+    },
+    "crm": {
+      "navLabel": "CRM i kanali za korisnike",
+      "title": "CRM i svi kanali za korisnike, dostupni vašim agentima",
+      "summary": "Jedan CRM za ljude i agente, uz razgovor na web-stranici, tekstualne poruke, Facebook, Instagram, zajedničke poštanske sandučiće, biltene i društvene mreže."
+    },
+    "employees": {
+      "navLabel": "Digitalni zaposlenici",
+      "title": "Digitalni zaposlenici unutar vašeg softvera",
+      "summary": "Jedan isječak koda smješta Nessie agenta u web-aplikaciju ili administratorsku ploču koju vaš tim već koristi."
+    },
+    "browsers": {
+      "navLabel": "Agenti s preglednicima",
+      "title": "Agenti koji koriste preglednik kao i svi drugi",
+      "summary": "Prijavite račun jednom, a agenti će raditi na svakoj web-stranici koju vaše preduzeće koristi, bez obzira na to postoji li konektor."
+    },
+    "docs": {
+      "navLabel": "Pregled",
+      "title": "Nessie dokumentacija",
+      "summary": "Kako raditi s Nessiejem i njegovim agentima te kako ga postaviti i povezati s alatima koje već koristite."
+    },
+    "installation": {
+      "navLabel": "Hosting za preduzeća",
+      "title": "Hosting platforme Nessie za poslovne korisnike",
+      "summary": "Implementirajte platformu Nessie na infrastrukturi svoje organizacije za poslovne korisnike. Za povezivanje ličnog ili timskog računara instalirajte Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API koji stoji iza svakog Nessie klijenta i način autentifikacije."
+    },
+    "connect": {
+      "navLabel": "Povezivanje ChatGPT-a i Claudea",
+      "title": "Povežite ChatGPT, Claude i druge AI aplikacije",
+      "summary": "Dodajte Nessie u ChatGPT, Claude, Claude Code ili bilo koji MCP klijent i odaberite šta smije raditi u vaše ime."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i povezani alati",
+      "summary": "Povežite Nessie s MCP serverima i uparite vanjskog agenta kako bi mogao raditi u Nessieju kao vi."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Omogućite agentu da radi na pravom računaru — Linuxu, macOS-u ili Windowsu."
+    },
+    "executorSetup": {
+      "navLabel": "Instaliraj Nessie Computer",
+      "title": "Postavite Nessie Computer",
+      "summary": "Instalirajte, uparite i upravljajte računarom koji radi s Nessie agentima."
+    },
+    "browsersGuide": {
+      "navLabel": "Preglednici",
+      "title": "Radite uz agentov preglednik",
+      "summary": "Pratite agentov preglednik iz razgovora, držite ga u zasebnom prozoru i preuzmite kontrolu kad god zatreba."
+    },
+    "docsClients": {
+      "navLabel": "Prijemni sandučić za klijente",
+      "title": "Odgovarajte klijentima u prijemnom sandučiću",
+      "summary": "Odgovarajte, dodjeljujte i rješavajte razgovore s klijentima sa svih kanala, uz svoje agente."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakti i CRM",
+      "title": "Kontakti i CRM",
+      "summary": "Dodajte i uvezite kontakte, vodite popise i radite sa zapisima osoba i preduzeća kojima služite."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali za korisnike",
+      "title": "Povežite kanale za korisnike",
+      "summary": "Povežite razgovor na web-stranici, Facebook, Instagram, zajedničku e-poštu i tekstualne poruke s Klijentima te odaberite ko odgovara."
+    },
+    "docsNewsletters": {
+      "navLabel": "Bilteni i obrasci",
+      "title": "Bilteni, obrasci za prijavu i kontakt",
+      "summary": "Sastavite i pošaljite bilten popisu kontakata, pogledajte rezultate i prikupljajte prijave i poruke na web-stranici."
+    },
+    "docsOutreach": {
+      "navLabel": "Kontaktiranje i odlazne poruke",
+      "title": "Kontaktiranje i odlazne poruke",
+      "summary": "Pošaljite jednu poruku cijelom popisu SMS-om ili e-poštom i provjerite poruke koje su agenti pripremili prije slanja."
+    },
+    "projectManagement": {
+      "navLabel": "Upravljanje projektima",
+      "title": "Upravljanje projektima uz agente na ploči",
+      "summary": "Ploče i zadaci na kojima ljudi i agenti rade zajedno, uz vidljiv svaki posao i pravila napisana jasnim riječima."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Napravite projekt, odaberite ko ga može vidjeti i držite njegov rad, dokumente i razgovore na jednom mjestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Ploče i zadaci",
+      "title": "Ploče i zadaci",
+      "summary": "Organizujte projektni rad na pločama, u kolonama i zadacima te dodjeljujte zadatke ljudima ili agentima."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani izvori",
+      "title": "Povežite GitHub, Jira, Linear ili Trello",
+      "summary": "Prenesite rad iz GitHuba, Jire, Lineara ili Trella na projektnu ploču i odaberite smije li Nessie unositi izmjene."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Kontrolne ploče",
+      "title": "Kontrolne ploče",
+      "summary": "Prikažite ažurne brojke iz povezanih usluga i zadataka projekta tako što ćete opisati šta želite vidjeti."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti koji rade kao kolege i odgovaraju vama",
+      "summary": "Opišite agenta u razgovoru, dajte mu samo potreban pristup i zadržite kontrolu dok radi."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Napravite agenta, recite mu šta treba raditi i odaberite šta smije koristiti i ko može sarađivati s njim."
+    },
+    "agentConversations": {
+      "navLabel": "Rad s agentom",
+      "title": "Rad s agentom",
+      "summary": "Razgovarajte s agentima u razgovorima i kanalima, usmjeravajte ili zaustavite njihov rad i odgovorite na njihova pitanja."
+    },
+    "agentAutomations": {
+      "navLabel": "Okidači i automatizacije",
+      "title": "Okidači i automatizacije",
+      "summary": "Zakažite rad agenta ili ga pokrenite kada stigne e-pošta, premjesti se zadatak ili se sačuva dokument."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizujte, pišite, dijelite i pregledajte dokumente i datoteke, uz zajednički rad ljudi i agenata."
+    },
+    "spreadsheets": {
+      "navLabel": "Proračunske tablice",
+      "title": "Proračunske tablice",
+      "summary": "Napravite, uvezite, uređujte i izvezite proračunske tablice na kojima ljudi i agenti rade istovremeno."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizujte dokumente s računarom",
+      "title": "Sinhronizujte dokumente s računarom",
+      "summary": "Čuvajte kopiju timskih dokumenata u fascikli na svom računaru i usklađujte promjene u oba smjera."
+    },
+    "sharedDocuments": {
+      "navLabel": "Zajednički dokumenti",
+      "title": "Zajednički dokumenti u kojima mogu raditi vaši agenti",
+      "summary": "Jedno mjesto za timske dokumente, proračunske tablice i datoteke, gdje agenti čitaju i pišu uz vas prema istim pravilima pristupa."
+    },
+    "development": {
+      "navLabel": "Razvoj softvera",
+      "title": "Razvoj softvera uz CTO agenta i vlastite računare",
+      "summary": "Agent piše zadatke i izrađuje ih na vašim računarima pomoću Claude Codea ili Codexa, a vi odgovarate na svaku sesiju kodiranja iz Dev-a."
+    },
+    "developmentGuide": {
+      "navLabel": "Razvoj",
+      "title": "Razvoj",
+      "summary": "Postavite CTO agenta, šaljite zadatke na računare i pratite sesije kodiranja te odgovarajte na njih u Dev-u."
+    },
+    "localAi": {
+      "navLabel": "Vlastiti AI modeli",
+      "title": "Pokrenite agente uz AI koji već imate",
+      "summary": "Koristite vlastiti Codex ili Claude Code plan ili model na vlastitom hardveru za svakog agenta koji posjedujete."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent za istraživanje prodaje",
+      "title": "Postavite agenta za istraživanje prodaje",
+      "summary": "Dajte agentu popis preduzeća, dopustite mu da istraži svako od njih i sačuva nalaze u CRM-u, a zatim provjerite svaku pripremljenu poruku prije slanja."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI modeli na vašim računarima",
+      "title": "AI modeli na vlastitim računarima",
+      "summary": "Pokrenite agenta na Codexu ili Claude Codeu uz vlastiti plan ili na modelu koji hostujete pomoću Ollame ili drugog servera kompatibilnog s OpenAI-jem."
+    }
+  }
+}

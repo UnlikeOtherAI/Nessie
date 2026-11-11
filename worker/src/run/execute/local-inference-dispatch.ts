@@ -1,5 +1,5 @@
 import { reserveLocalInferenceUsage, settleLocalInferenceUsage } from './local-inference-accounting.js'
-import { LocalInferenceResultSchema } from '@nessie/schemas'
+import { BoardResearchInputAuthoritySchema, LocalInferenceResultSchema, type BoardResearchInputAuthority } from '@nessie/schemas'
 import { openLocalInferenceAttempt } from '@nessie/runtime'
 import { lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
 import { currentContextSourceReceipt } from './context-source-authority.js'
@@ -26,7 +26,7 @@ import {
 import {
   resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
 } from './local-inference-binding.js'
-import { openProvenancedProviderInput, retainPersonalProviderInputAuthority,
+import { openProvenancedProviderInput, retainPersonalProviderInputAuthority, retainBoardResearchProviderInputAuthority,
   type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
 import { localInferenceMessages } from './local-inference-messages.js'
@@ -225,11 +225,19 @@ export const dispatchLocalInference = async (input: {
   if (personal && !input.context.captureContextSourceReceipts) {
     throw new LocalInferenceDispatchError('This personal source requires a complete retained context authority.')
   }
-  const contextReceipts = personal ? await input.context.captureContextSourceReceipts!() : []
+  if (current.binding.boardResearch && !input.context.captureContextSourceReceipts) {
+    throw new LocalInferenceDispatchError('This board source requires retained context authority.')
+  }
+  const contextReceipts = personal || current.binding.boardResearch
+    ? await input.context.captureContextSourceReceipts!() : []
   const personalInputAuthority = personal && input.providerInput.kind === 'ready'
     ? retainPersonalProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
       currentContextSourceReceipt(input.context), contextReceipts) : null
   if (personal && !personalInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
+  const boardInputAuthority = current.binding.boardResearch && input.providerInput.kind === 'ready'
+    ? retainBoardResearchProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
+      currentContextSourceReceipt(input.context), contextReceipts, current.binding.boardResearch) : null
+  if (current.binding.boardResearch && !boardInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
   try {
     assertLocalInferenceSerializedSize(request, LOCAL_INFERENCE_MAX_REQUEST_BYTES)
   } catch {
@@ -239,7 +247,7 @@ export const dispatchLocalInference = async (input: {
     where: { invocationId },
     select: {
       deadlineAt: true, dispatchFence: true, encryptedResult: true, id: true, modelDigest: true, requestDigest: true,
-      state: true,
+      state: true, boardResearchInputAuthority: true,
     },
   })
   if (existing && (existing.id !== request.attemptId || existing.requestDigest !== requestDigest
@@ -280,6 +288,7 @@ export const dispatchLocalInference = async (input: {
         data: {
           ...personalPublication,
           ...(personalInputAuthority ? { personalInputAuthority } : {}),
+          ...(boardInputAuthority ? { boardResearchInputAuthority: boardInputAuthority } : {}),
           bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
             sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
           ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
@@ -296,7 +305,9 @@ export const dispatchLocalInference = async (input: {
       return created.dispatchFence
     })
     const result = await awaitLocalInferenceReceipt({
-      atRestEncryptionKeyRing, binding: input.binding, deadlineAt: existing?.deadlineAt ?? proposedDeadline,
+      boardInputAuthority: existing && current.binding.boardResearch
+        ? BoardResearchInputAuthoritySchema.parse(existing.boardResearchInputAuthority) : boardInputAuthority,
+      atRestEncryptionKeyRing, binding: current.binding, deadlineAt: existing?.deadlineAt ?? proposedDeadline,
       deps: input.deps, dispatchFence, invocationId, attemptId: request.attemptId, watch,
       idleLimitMs: input.idleLimitMs, pickupBy: Date.now() + LOCAL_PICKUP_DEADLINE_MS,
       ...(input.onReasoningDelta ? { onReasoningDelta: input.onReasoningDelta } : {}),
@@ -359,6 +370,7 @@ const endAttempt = async (
  * the receipt, so the streamed text is the receipt's text once.
  */
 const awaitLocalInferenceReceipt = async (input: {
+  boardInputAuthority: BoardResearchInputAuthority | null
   atRestEncryptionKeyRing: NonNullable<ExecutionDependencies['atRestEncryptionKeyRing']>
   attemptId: string
   binding: RunLocalInferenceBinding
@@ -391,7 +403,9 @@ const awaitLocalInferenceReceipt = async (input: {
   // attempt carries. An earlier one is a repeat; a later one means a frame was
   // lost, so the preview stops there and the receipt completes it.
   const applyFrames = async (): Promise<void> => {
-    for (const frame of input.watch.takeFrames()) {
+    const frames = input.watch.takeFrames()
+    if (frames.length) await input.binding.assertOutputAuthority?.(input.boardInputAuthority)
+    for (const frame of frames) {
       alive(Date.now())
       if (stream.stopped || frame.dispatchFence !== input.dispatchFence || frame.sequence < stream.next) continue
       if (frame.sequence > stream.next) {
@@ -427,6 +441,7 @@ const awaitLocalInferenceReceipt = async (input: {
         // A receipt accepted before expiry remains recoverable after the run or
         // host generation ends. This path never dispatches another request.
         if (state === 'completed' && row?.encryptedResult) {
+          await input.binding.assertOutputAuthority?.(input.boardInputAuthority)
           await applyFrames()
           const result = decodeReceipt(input.atRestEncryptionKeyRing, input.binding, input.invocationId,
             row.encryptedResult)

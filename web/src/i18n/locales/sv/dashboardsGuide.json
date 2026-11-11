@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Vad instrumentpaneler är till för",
+    "text": [
+      "En instrumentpanel visar live-siffror från de tjänster ett projekt ansluter och från projektets egna ärenden: krascher per dag, öppna ärenden, hur mycket arbete som slutförts varje vecka. Anslutna data kan uppdateras enligt ett schema, varje widget anger hur gamla dess siffror är, och alla i projektet läser samma instrumentpanel, så ingen bygger om en rapport för att svara på samma fråga två gånger."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du dem",
+    "items": [
+      "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Instrumentpaneler</strong>. Sidan listar projektets instrumentpaneler, med <strong>Sök instrumentpaneler</strong> ovanför listan.",
+      "Projektets <strong>Översikt</strong> har en panel <strong>Instrumentpaneler</strong> som öppnar samma lista, och en levande panel för varje instrumentpanel med dess namn under. Välj en panel för att öppna den instrumentpanelen.",
+      "I en konversation visas en instrumentpanel som en agent visar som en liten levande förhandsvisning i meddelandet. Välj förhandsvisningen för att öppna instrumentpanelen bredvid konversationen; se <share>Dela en i en konversation</share>.",
+      "På en öppen instrumentpanel öppnar <strong>Dashboard Designer</strong> konversationen där instrumentpanelen byggs och ändras."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Du behöver ett projekt; se <projects>Projekt</projects>. Medlemmar i projektet, och ägare och administratörer i organisationen, kan skapa en instrumentpanel i det.",
+      "För siffror från en annan tjänst behöver du webbadressen till tjänstens API till hands och, om tjänsten kräver det, en token. En instrumentpanel över projektets egna ärenden behöver varken ena eller andra."
+    ]
+  },
+  "build": {
+    "title": "Bygg en med Dashboard Designer",
+    "text": [
+      "Dashboard Designer är en agent som bygger instrumentpaneler. Du beskriver vad du vill följa; den hittar datan och lägger ut widgetarna."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Instrumentpaneler</strong> och välj <strong>Fråga Dashboard Designer</strong>. I ett projekt utan instrumentpaneler ännu gör <strong>Starta en chatt om instrumentpanel</strong> samma sak. En ny instrumentpanel öppnas med Dashboard Designer-konversationen bredvid sig.",
+      "Säg med vanliga ord vad du vill se och var siffrorna kommer ifrån. Till exempel: ”Visa krascher per dag och de vanligaste öppna felen från vår felövervakning på https://errors.example.com/api”, eller ”Hur många ärenden slutförde vi varje vecka under det här kvartalet?”",
+      "Dashboard Designer läser datan, kontrollerar vad den returnerar, bygger instrumentpanelen och ger den ett namn. När den behöver något från dig frågar den.",
+      "När instrumentpanelen är klar visar Dashboard Designer den i konversationen som en levande förhandsvisning och säger vad den byggde. Instrumentpanelen bredvid konversationen fylls i allteftersom varje widget läggs till.",
+      "För att ändra något, säg det i samma konversation: ”gör trenden högre”, ”lägg tabellerna sida vid sida”, ”lägg till ett kort för öppna ärenden”. Instrumentpanelen ändras på plats."
+    ],
+    "after": [
+      "Du kan också bifoga en CSV-, JSON- eller Excel-fil och be om en instrumentpanel av den. En importerad fil uppdateras inte: instrumentpanelen visar filen så som den var när du bifogade den.",
+      "Konversationen hör till instrumentpanelen. Dess rubrik säger <strong>Delas med alla som kan komma åt den här instrumentpanelen</strong>: alla kan läsa den och skriva i den. Öppna den igen när som helst med <strong>Dashboard Designer</strong> överst på instrumentpanelen.",
+      "Medan <strong>Följ ändringar</strong> är på markerar instrumentpanelen de widgetar som just ändrats och rullar till den första. Stäng av det överst på instrumentpanelen om du hellre vill stanna där du är."
+    ]
+  },
+  "widgets": {
+    "title": "Vad en instrumentpanel kan visa",
+    "text": [
+      "En instrumentpanel består av widgetar, och varje sort besvarar en fråga. Be om dem med dessa ord eller dina egna."
+    ],
+    "items": [
+      "<strong>Sifferkort</strong>: vad siffran är nu. Ett kort kan också visa hur mycket den förändrats jämfört med en tidigare period, en liten trendlinje under siffran, en ikon och en rad med detaljer. Förändringen är grön när det är goda nyheter och röd när det inte är det, så att en minskning av fel visas i grönt.",
+      "<strong>Trend</strong>: hur en siffra rört sig över tid, ritad som en linje, som en fylld yta, eller som en kolumn för varje period, till exempel en dag.",
+      "<strong>Fördelning</strong>: hur en siffra delar upp sig över kategorier, som rangordnade staplar med varje etikett och värde utskrivet.",
+      "<strong>Sammansättning</strong>: den andel varje kategori utgör, som en ring.",
+      "<strong>Mål</strong>: hur nära det aktuella värdet är sitt mål.",
+      "<strong>Korrelation</strong>: hur två mått förhåller sig till varandra, som en punktdiagram.",
+      "<strong>Tabell</strong>: själva posterna. En cell kan vara en länk som öppnar posten i en ny flik, en färgad statusbricka, eller en siffra med en stapel bredvid som visar dess storlek mot det största i kolumnen. En tabell som innehåller fler rader än den visar säger hur många fler det finns.",
+      "<strong>Status</strong>: om något är <strong>OK</strong>, <strong>Varning</strong> eller <strong>Fel</strong>, och sedan när."
+    ],
+    "after": [
+      "Dashboard Designer kan också lägga en kort notering överst på en instrumentpanel, och en liten statusbricka bredvid en widgets titel."
+    ]
+  },
+  "arrange": {
+    "title": "Ordna den själv",
+    "steps": [
+      "Öppna instrumentpanelen och välj <strong>Redigera</strong>. Bakgrunden blir ett prickigt rutnät.",
+      "Dra en widget i dess övre kant för att flytta den. Widgetar fäster i rutnätet, och de andra flyttar sig för att ge plats.",
+      "Dra en widgets högerkant, underkant eller nedre hörn för att ändra storlek på den. Varje sort widget har en minsta och en största storlek.",
+      "Välj <strong>Klar</strong>."
+    ],
+    "after": [
+      "Ordningen sparas i slutet av varje dra eller storleksändring: raden under titeln säger <strong>Sparar…</strong>, och sedan <strong>Sparad</strong>. <strong>Klar</strong> lämnar bara redigeringen, så det finns inget att spara eller kassera. Om någon annan ändrat instrumentpanelen medan du ordnade den, säger raden <strong>Uppdaterad av någon annan just nu</strong> och instrumentpanelen laddas om med deras ändring.",
+      "En instrumentpanel har en separat ordning för breda, medelstora och telefonbredda skärmar. Du ordnar den du tittar på.",
+      "<strong>Historik</strong> öppnar <strong>Versioner</strong>, listan över ändringar i instrumentpanelen: när varje gjordes, vad som ändrades och om en agent gjorde den. En omgång omorganisering räknas som en version. Listan är en logg; den har ingen kontroll för att gå tillbaka till en tidigare version.",
+      "En instrumentpanel som öppnas bredvid en konversation ordnas på samma sätt, med <strong>Redigera layout</strong> och <strong>Klar</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Lägg till en widget själv",
+    "text": [
+      "Du kan lägga till widgetar för hand på vilken instrumentpanel som helst du kan ändra. För att börja från början väljer du <strong>Tom instrumentpanel</strong> under projektets <strong>Instrumentpaneler</strong>; den nya instrumentpanelen öppnas och säger <strong>Inga widgetar ännu</strong>."
+    ],
+    "steps": [
+      "Välj <strong>Redigera</strong> och sedan <strong>Lägg till widget</strong>. På en instrumentpanel utan widgetar gör <strong>Lägg till en widget själv</strong> båda.",
+      "Panelen <strong>Lägg till en widget</strong> listar de åtta typerna, var och en med frågan den besvarar: <strong>Sifferkort</strong> till exempel, med ”Vad är siffran nu?”. Välj en. <strong>← välj en annan typ</strong> tar dig tillbaka till listan.",
+      "Ge widgeten en <strong>Titel</strong> och välj dess <strong>Datakälla</strong> bland de källor som redan är anslutna.",
+      "Välj de kolumner widgeten läser. Panelen frågar bara efter det typen behöver och erbjuder bara kolumner av rätt typ: ett <strong>Värde</strong>; för en trend, dess <strong>Tidsaxel</strong>; för en fördelning eller en sammansättning, dess <strong>Kategori</strong>; för ett mål, det <strong>Aktuella värdet</strong> och <strong>Målvärdet</strong>; för en korrelation, <strong>X-värdet</strong> och <strong>Y-värdet</strong>; för en status, <strong>Statuskolumnen</strong>. En tabell tar källans första sex kolumner.",
+      "För ett sifferkort väljer du en <strong>Kortikon</strong> om du vill ha en. Ställ in <strong>Ton</strong> på <strong>Neutral</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Lyckat</strong>, <strong>Varning</strong> eller <strong>Fara</strong> när färgen ska säga något om siffran.",
+      "Välj <strong>Lägg till widget</strong>. Widgeten visas längst ner på instrumentpanelen; dra den dit den hör hemma."
+    ],
+    "after": [
+      "Panelen lägger till en widget i sin enklaste form och använder källor som redan finns. För att ansluta en ny källa, ändra eller ta bort en widget, eller lägga till en jämförelse med en tidigare period, en trendlinje på ett kort, kolumner i stället för en linje, eller statusbrickor i en tabell, be Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Håll den uppdaterad",
+    "text": [
+      "En ansluten tjänst kan läsas om enligt ett schema. Säg till Dashboard Designer hur ofta: ”uppdatera felsiffrorna var 15:e minut”. En källa utan schema behåller siffrorna från sin senaste läsning. Varje widget visar när dess siffror hämtades, och säger <strong>Inaktuell</strong> när de är för gamla.",
+      "För arbete som är mer än att läsa en tjänst igen, till exempel att räkna veckans slutförda ärenden varje måndag och uppdatera instrumentpanelen, be Dashboard Designer i instrumentpanelens konversation om en schemalagd uppdatering, och säg vad den ska göra och när.",
+      "De schemalagda uppdateringarna listas i konversationens avsnitt <strong>Utlösare</strong>, under <strong>Scheman</strong>, var och en med sina instruktioner. Listan är skrivskyddad. För att ändra eller avbryta en uppdatering du bett om, be i konversationen.",
+      "En schemalagd uppdatering körs med åtkomsten hos personen som bad om den, kontrollerad på nytt före varje körning."
+    ]
+  },
+  "token": {
+    "title": "Anslut en tjänst som kräver en token",
+    "steps": [
+      "Säg till Dashboard Designer vilken tjänst du vill ha och att den behöver en token. Klistra inte in token:en i konversationen.",
+      "Dashboard Designer sätter upp anslutningen och lägger sedan ett kort med ett låst fält för token:en.",
+      "Klistra in token:en i fältet och skicka kortet. Fältet visar punkter när du skriver."
+    ],
+    "after": [
+      "Token:en går direkt till anslutningen. Den visas aldrig igen: varken för dig, för Dashboard Designer eller för någon som läser konversationen, som bara registrerar att en token angavs. För att byta ut en token, be Dashboard Designer om ett nytt kort."
+    ]
+  },
+  "share": {
+    "title": "Dela en i en konversation",
+    "text": [
+      "Dashboard Designer kan visa en instrumentpanel i en konversation i instrumentpanelens egna projekt. Alla som läser ser en liten levande förhandsvisning i meddelandet, med samma widgetar och samma siffror som hela instrumentpanelen.",
+      "Välj förhandsvisningen för att öppna instrumentpanelen i full storlek bredvid konversationen, som förblir användbar bredvid den. Under instrumentpanelen listar <strong>Källnoteringar</strong> var datan kommer ifrån. <strong>Stäng instrumentpanelsytan</strong> stänger den; i en telefon går du tillbaka för att återvända till konversationen.",
+      "Att visa en instrumentpanel ger ingen åtkomst som inte fanns förut. Förhandsvisningen laddar instrumentpanelen separat för varje läsare, så att någon som inte kan öppna instrumentpanelen ser <strong>Instrumentpanelen är inte tillgänglig — du kanske inte längre har åtkomst till den.</strong> i stället, och inga av dess siffror."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Live</strong>, med en tid: siffrorna är aktuella. Tiden är när de senast hämtades, till exempel ”just nu” eller ”för 5 min sedan”. Ett smalt kort visar bara den färgade pricken; peka på den för att läsa orden.",
+      "<strong>Inaktuell</strong>, med en tid: siffrorna är äldre än de borde vara, eftersom källan inte uppdaterats på för länge. De är fortfarande de senast hämtade, och widgeten är nedtonad.",
+      "<strong>Ögonblicksbild</strong>, med en tid: en kopia av siffrorna som de var vid det ögonblicket. En ögonblicksbild uppdateras inte.",
+      "<strong>Inga data returnerades</strong>: den senaste uppdateringen fungerade och tjänsten skickade inga rader.",
+      "<strong>Uppdateringen misslyckades</strong>, med en tid: den senaste uppdateringen fungerade inte, och widgeten visar siffrorna från den angivna tiden. <strong>Försök igen</strong> provar på nytt.",
+      "<strong>Data är inte tillgänglig</strong>: uppdateringen fungerade inte och det finns inga tidigare siffror att visa.",
+      "<strong>Väntar på sin första uppdatering</strong>: källan har inte hämtat något ännu.",
+      "<strong>Du kan inte se den här datan</strong>: du kan öppna instrumentpanelen, men du har inte åtkomst till datan bakom den här widgeten. Fråga instrumentpanelens ägare.",
+      "<strong>Kan inte visa den här widgeten</strong>: Nessie kan inte rita widgeten utifrån sin data i det skick den är, till exempel för att tjänsten nu returnerar andra kolumner.",
+      "<strong>OK</strong>, <strong>Varning</strong>, <strong>Fel</strong>, <strong>Okänd</strong>: vad en statuswidget säger. <strong>Okänd</strong> betyder att tjänsten returnerade ett värde som widgeten inte har någon betydelse för.",
+      "<strong>Följ ändringar</strong>: markera de widgetar som just ändrats och rulla till den första.",
+      "<strong>byggd av en agent</strong>: i listan över instrumentpaneler, en som en agent skapade."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En instrumentpanel hör till ett projekt. Projektets medlemmar, och ägare och administratörer i organisationen, kan öppna den och dess konversation. Ingen i ett annat team ser den.",
+      "Att ändra en instrumentpanel är för personen som skapade den och för ägare och administratörer i organisationen.",
+      "När ett projekt arkiveras kan dess instrumentpaneler fortfarande läsas, men ingen kan redigera dem och de behåller den data de hade tills projektet återställs.",
+      "En instrumentpanel byggs bara av de åtta typerna av widgetar. Den kan inte köra egen kod, ladda en annan webbplats i sig, eller ta egna färger och stilar; färgerna kommer från Nessies egen uppsättning.",
+      "För att ta bort en instrumentpanel väljer du <strong>Redigera</strong>, sedan <strong>Ta bort instrumentpanel</strong>, och bekräftar. Detta tar permanent bort instrumentpanelen, dess delade konversation och dess schemalagda uppdateringar. Knappen finns bara för personer som får ta bort den."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "En instrumentpanel som heter Tillförlitlighet. En notering löper över överkanten. Under den finns fyra sifferkort: felhändelser och krascher, var och en med en liten trendlinje under siffran, sedan öppna ärenden och releaser med fel. Under korten ligger ett kolumndiagram över krascher per dag bredvid rangordnade staplar över fel per projekt. Längst ner börjar två tabeller: de vanligaste öppna ärendena, med en stapel bredvid varje händelseantal, och nya och återkommande ärenden med en färgad statusbricka på varje rad.",
+      "caption": "En instrumentpanel byggd av Dashboard Designer: en notering, fyra sifferkort, en trend, en fördelning och två tabeller."
+    },
+    "phone": {
+      "alt": "Samma instrumentpanel Tillförlitlighet i en telefon, i en kolumn: noteringen, sedan sifferkorten för felhändelser och krascher, var och en med sin trendlinje, och för öppna ärenden och släpp med fel.",
+      "caption": "I en telefon staplas widgetarna i en kolumn."
+    }
+  }
+}

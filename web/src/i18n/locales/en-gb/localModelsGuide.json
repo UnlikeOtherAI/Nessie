@@ -133,7 +133,7 @@
     "title": "Let your team use it",
     "text": [
       "A team agent running on your computer answers your teammates only while you share that computer with everyone in the team: <strong>Everyone in</strong> your team, in the computer's <strong>Access</strong> menu in the Computers list or on its <strong>People</strong> tab. Your teammates then see “Runs on” the computer, shared with your team. Turn the share off and their next message waits for you.",
-      "Everyone shares the computer's capacity, usually one request at a time. Requests wait their turn; nobody goes first."
+      "Everyone shares the computer's capacity. A model server answers one request at a time unless its owner raises that. Claude Code or Codex on a computer answers four at once, and a ChatGPT plan two. Requests beyond that wait their turn; nobody goes first."
     ]
   },
   "words": {

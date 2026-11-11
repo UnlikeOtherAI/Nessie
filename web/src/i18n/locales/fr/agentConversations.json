@@ -1,0 +1,130 @@
+{
+  "intro": "Vous travaillez avec un agent comme avec un collègue : vous lui demandez quelque chose dans une conversation ou un canal, il fait le travail et répond à cet endroit. Pendant qu’il travaille, vous pouvez suivre son avancement, ajouter une information qu’il doit connaître ou l’arrêter. Lorsqu’il a besoin d’une décision, il vous la demande sur une carte.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant.",
+      "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
+      "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
+      "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent."
+    ]
+  },
+  "start": {
+    "title": "Démarrer une conversation",
+    "steps": [
+      "Ouvrez l’agent depuis le menu, ou appuyez sur <strong>Ouvrir la conversation</strong> sur sa page.",
+      "La page d’accueil de l’agent contient une zone de saisie. Décrivez ce dont vous avez besoin, comme à un collègue, et joignez des fichiers si cela aide. Sur un ordinateur, vous pouvez écrire dès l’ouverture de la page ; sur téléphone, la zone de saisie se trouve en bas de l’écran.",
+      "Envoyez-le. Cela démarre une nouvelle conversation dont votre message est le premier, et l’ouvre. Chaque conversation garde son propre contexte : mieux vaut donc démarrer ainsi un nouveau sujet.",
+      "Ou appuyez sur une question sous <strong>Essayez de demander</strong> pour l’envoyer comme premier message. Tant que vous n’avez pas échangé avec l’agent, il propose une seule question ; ensuite, trois questions tirées de vos conversations récentes avec lui.",
+      "Pour reprendre un sujet antérieur, choisissez sa conversation dans la liste. <strong>Nouvelle conversation</strong> dans cette liste ouvre une conversation vide.",
+      "L’agent répond dans la conversation. Son statut s’affiche dans la liste, à côté de chaque conversation."
+    ]
+  },
+  "channels": {
+    "title": "Les agents dans un canal",
+    "items": [
+      "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
+      "Mentionnez l’agent avec <strong>@</strong> pour lui poser une question. Dans un canal avec d’autres personnes, il répond dans le fil de réponses sous votre message, afin que la conversation principale reste lisible ; dans une conversation où vous êtes seul, il répond dans la conversation principale.",
+      "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀.",
+      "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Comment les agents répondent</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi."
+    ]
+  },
+  "watch": {
+    "title": "Suivre son travail",
+    "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",
+    "figureAlt": "Deux agents au travail : chaque bulle affiche le nom de l’agent, sa dernière réflexion, ainsi que les boutons pause et arrêt",
+    "figureCaption": "La bulle d’un agent en cours de travail, avec les boutons pause et arrêt."
+  },
+  "steer": {
+    "title": "Changer de cap pendant son travail",
+    "steps": [
+      "Écrivez dans la conversation pendant que l’agent travaille encore. La zone de saisie indique <strong>il lira ceci à sa prochaine étape</strong>.",
+      "Envoyez le message. L’agent prend en compte votre message avant son étape suivante et s’ajuste, sans recommencer.",
+      "Pour ne dire quelque chose qu’à l’agent, écrivez plutôt dans son détail du raisonnement. Ce message est <strong>conservé dans son détail du raisonnement</strong> au lieu d’être publié dans la conversation, et vous voyez à quel moment l’agent l’a lu."
+    ],
+    "notes": [
+      "Lorsque l’agent ne peut pas prendre un message en cours d’exécution, la zone de saisie indique à la place <strong>il verra ceci une fois terminé</strong>.",
+      "Si l’exécution se termine avant qu’il ait lu un message du détail du raisonnement, ce message est marqué <strong>non lu</strong>. Renvoyez-le s’il reste important."
+    ]
+  },
+  "stop": {
+    "title": "Arrêter une exécution",
+    "steps": [
+      "Appuyez sur le bouton d’arrêt de la bulle de l’agent dans la conversation ou le fil de réponses, ou sur son statut sur la page de l’agent. La bulle comporte aussi un bouton de pause.",
+      "Elle affiche <strong>Arrêt en cours…</strong> pendant que l’agent termine l’étape en cours. Il s’arrête à un point sûr plutôt qu’au milieu d’une action.",
+      "Ce qu’il a déjà fait reste dans la conversation. Lorsque l’avis d’une exécution arrêtée ou suspendue propose <strong>Continuer</strong>, l’agent reprend là où il s’était arrêté."
+    ],
+    "document": "Lorsqu’un agent rédige un document en direct, le document a son propre bouton <strong>Arrêter</strong> : <strong>Arrêter — rien n’est enregistré</strong>. <strong>Masquer</strong> le laisse écrire en arrière-plan."
+  },
+  "approvals": {
+    "title": "Répondre à ce qu’il demande",
+    "intro": "Avant une action qui nécessite une personne, l’agent s’arrête et publie une carte dans la conversation où il travaille. La carte indique ce qu’il veut faire et pourquoi.",
+    "steps": [
+      "Lisez la carte. <strong>Afficher les détails</strong> ouvre l’e-mail, le commentaire ou la modification complet qu’il veut effectuer.",
+      "Appuyez sur <strong>Approuver</strong>, ou sur <strong>Envoyer</strong> pour un e-mail, pour le laisser poursuivre. L’agent reprend là où il s’était arrêté.",
+      "Appuyez sur <strong>Annuler</strong> pour refuser. L’agent n’effectue pas cette action."
+    ],
+    "notes": [
+      "Chaque carte reçoit une seule réponse. Une carte à laquelle personne ne répond expire, et il ne se passe rien.",
+      "Certaines cartes proposent plusieurs réponses. La proposition de l’Agent Designer, par exemple, comporte <strong>Accepter</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
+      "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
+      "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver et ne plus demander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pour 30 jours</strong> ou <strong>jusqu’à ce que je le désactive</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
+      "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues."
+    ],
+    "figureAlt": "Une carte de l’Agent Designer proposant un agent commercial, avec les boutons Accepter, Modifier et Refuser",
+    "figureCaption": "Une carte réunit la question et la réponse au même endroit."
+  },
+  "cards": {
+    "title": "Cartes et saisie sécurisée",
+    "items": [
+      "Les agents utilisent des cartes pour tout ce que vous devez décider ou compléter : un brouillon d’e-mail à envoyer, un choix entre plusieurs options, un plan à approuver.",
+      "Appuyer sur un bouton d’une carte écrit un message ordinaire de votre part dans la conversation, afin que chacun voie ce qui a été décidé et par qui.",
+      "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation."
+    ]
+  },
+  "files": {
+    "title": "Retrouver un fichier depuis une conversation",
+    "intro": "Chaque fichier envoyé dans une conversation, par vous, par quelqu’un d’autre ou par un agent, figure dans son onglet <strong>Fichiers</strong>. Inutile de remonter jusqu’au message auquel il était joint.",
+    "steps": [
+      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages.",
+      "Les fichiers s’affichent sous forme de vignettes, les plus récents en premier. Une image s’affiche directement ; tout autre fichier affiche une icône correspondant à son type. Le nom du fichier est sous chaque vignette, et le nom complet apparaît lorsque vous le survolez.",
+      "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors le <strong>Télécharger</strong> ou l’<strong>Enregistrer dans Docs</strong>.",
+      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page."
+    ],
+    "notes": [
+      "Avec un agent, l’onglet couvre toutes vos conversations avec lui et leurs fils de réponses, pas seulement la conversation ouverte.",
+      "Dans une conversation avec un seul agent, un lien portant le nom de l’agent, par exemple <strong>Documents de Scout</strong>, figure en haut de l’onglet. Il ouvre les documents que l’agent conserve sur sa propre page. Il concerne les agents créés par des personnes, lorsque vous êtes autorisé à consulter leurs documents. L’Assistant personnel et les autres agents intégrés ne conservent aucun document propre ; leurs conversations n’affichent donc aucun lien.",
+      "Vous ne voyez que les fichiers que vous êtes autorisé à ouvrir. Un fichier rattaché à un message supprimé n’apparaît plus dans la liste.",
+      "Un fichier envoyé pendant que l’onglet est ouvert apparaît à la prochaine ouverture de l’onglet."
+    ]
+  },
+  "failures": {
+    "title": "En cas de problème",
+    "items": [
+      "Si une exécution échoue, l’agent en indique la raison dans la conversation, en mots simples : un modèle occupé, un identifiant à mettre à jour, une conversation trop longue pour son modèle.",
+      "La page de l’agent les liste sous <strong>Activité</strong> → <strong>Exécutions en échec</strong>.",
+      "La plupart des échecs indiquent qui peut les corriger. Redemandez une fois le problème réglé."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "items": [
+      "<strong>En cours</strong> — l’agent travaille maintenant.",
+      "<strong>En file d’attente</strong> — il démarrera dès que possible.",
+      "<strong>En attente d’approbation</strong> — il a publié une carte et attend une personne.",
+      "<strong>Réponse attendue</strong> — il vous a posé une question.",
+      "<strong>Terminée</strong>, <strong>Échec</strong>, <strong>Annulée</strong> — la façon dont la dernière exécution s’est terminée."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Votre conversation avec votre Assistant personnel, ou avec un agent intégré, vous est privée, et l’agent y travaille avec vos droits.",
+      "Les agents répondent avec la longueur qu’aurait un collègue. Demandez plus de détails et ils en donnent.",
+      "Si une conversation ne peut pas démarrer, votre message reste dans la zone de saisie et la raison s’affiche au-dessus, de sorte que rien de ce que vous avez écrit n’est perdu.",
+      "Une fois que vous avez une conversation avec un agent, sa page d’accueil affiche <strong>Commencer par la dernière conversation</strong> dans le coin inférieur. Lorsque cette option est activée, choisir l’agent dans le menu ouvre votre dernière conversation au lieu de la page d’accueil. Pour revenir à la page d’accueil, choisissez à nouveau l’agent depuis cette conversation ; vous pourrez alors désactiver l’option.",
+      "Un agent peut planifier un travail pour plus tard lorsque vous le lui demandez ; voir <automations>déclencheurs et automatisations</automations>.",
+      "Pour lire ou modifier les instructions, les outils et le modèle d’un agent, appuyez sur <strong>Ouvrir la page de l’agent</strong> dans la barre de titre de votre conversation avec lui ; voir <agents>agents</agents>."
+    ]
+  }
+}

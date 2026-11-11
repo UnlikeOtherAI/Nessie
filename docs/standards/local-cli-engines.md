@@ -39,7 +39,9 @@ Nessie's side of it (contract tranche D3).
   withdrawn one. `executorLocalInferenceDaemonStillAuthorized` also fences a
   `local_cli` socket of an older host epoch, except its result and termination
   receipts.
-- A `local_cli` host's resource starts with capacity 2 (its own pool).
+- A `local_cli` host's resource starts with capacity 4 (its own pool): each
+  turn is its own CLI process. `startingLocalInferenceCapacity` holds the
+  starting number for every kind of source.
 
 ## Inventory, selection and context
 

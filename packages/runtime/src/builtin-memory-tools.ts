@@ -43,6 +43,8 @@ export const MEMORY_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
     properties: {
       query: { type: 'string', description: 'What to look for, in your own words.' },
       limit: { type: 'integer', description: 'Results to return. Default 5, at most 20.' },
+      history: { type: 'boolean', description: 'Also list the earlier versions each memory replaced, for a question '
+        + 'about how something used to be. Default false.' },
     },
     required: ['query'],
   },

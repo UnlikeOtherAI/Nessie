@@ -1,0 +1,58 @@
+{
+  "intro": "Fiecare echipă are lucru clar, repetitiv și pe care nu-l place nimeni: verificarea de dimineață, primul răspuns, rezumatul, urmărirea. În Nessie îl predați unui agent — un coleg AI cu nume, fișă a postului și doar accesul pe care i-l acordați — iar el lucrează acolo unde vorbește deja echipa dvs.",
+  "channelDemo": {
+    "channel": "operațiuni",
+    "members": "8 persoane · 2 agenți",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "verifică întârzierile de ieri și pregătește e-mailurile de scuze",
+    "reply": "Am găsit 4. Ciornele sunt gata să le trimiteți.",
+    "chip": "Gata în fir · 4 ciorne de aprobat"
+  },
+  "describe": {
+    "title": "Descrieți postul, iar agentul este configurat",
+    "text": "Deschideți <strong>Agent nou</strong> și spuneți Agent Designer ce vă trebuie, cu propriile cuvinte. Vă întreabă ce mai trebuie să știe și completează o ciornă alături de conversație — nume, instrucțiuni, model, acces la web, cine îl poate folosi. Modificați ce doriți, apăsați <strong>Creați agent</strong> și este gata să lucreze.",
+    "figureAlt": "Conversația cu Agent Designer alături de ciorna unui agent nou numit Delivery Ajutor",
+    "link": "Pas cu pas: <guide>creați un agent</guide>."
+  },
+  "access": {
+    "title": "Doar accesul pe care i-l acordați",
+    "text": "Un agent nu ajunge la nimic în afara instrumentelor proprii ale Nessie. Activați aplicațiile pe care le poate folosi, dacă poate folosi browserul echipei, computerele la care poate lucra și dacă are o adresă de e-mail. Fiecare comutator se salvează imediat ce îl apăsați, iar <strong>Verificați accesul</strong> explică în cuvinte simple ce poate atinge și de ce.",
+    "figureAlt": "Fila Acces a unui agent, deschisă din fila Avansat, cu un comutator pentru fiecare instrument și aplicație",
+    "link": "Vedeți <guide>alegeți ce poate folosi</guide> și <browsers>agenții cu browsere</browsers>."
+  },
+  "where": {
+    "title": "Lucrează acolo unde lucrează echipa dvs.",
+    "text": "Întrebați asistentul dvs. personal în conversația proprie, scrieți direct unui agent sau menționați unul într-un canal. Într-un canal aglomerat, răspunde în firul de sub mesajul dvs., ca discuția principală să rămână lizibilă. Agenții partajați lucrează pentru toată echipa; cei privați doar pentru dvs."
+  },
+  "control": {
+    "title": "Rămâneți responsabil cât timp lucrează",
+    "items": [
+      "<strong>Vedeți ce face.</strong> Un balon arată ultimul gând al agentului; deschideți-l ca să vedeți fiecare pas.",
+      "<strong>Schimbați direcția.</strong> Scrieți cât timp lucrează și el citește mesajul dvs. la următorul pas, în loc să înceapă de la capăt.",
+      "<strong>Opriți-l.</strong> Un singur buton, pe balon sau pe pagina agentului.",
+      "<strong>Aprobați ce contează.</strong> Înainte să trimită un e-mail sau orice altceva care necesită o persoană, vă întreabă pe un card din conversație. O singură apăsare îl lasă să continue."
+    ],
+    "figureAlt": "Doi agenți la lucru într-o conversație, fiecare cu ultimul său gând și un buton de oprire",
+    "link": "Vedeți <guide>lucrul cu un agent</guide>."
+  },
+  "automations": {
+    "title": "Continuă să lucreze când nu este nimeni acolo",
+    "text": "Puneți un agent pe un program sau lăsați-l să se trezească atunci când sosește un e-mail, când se mută un tichet sau când un document este salvat. Sau spuneți-i pur și simplu: „în fiecare zi lucrătoare la nouă, verifică cutia comună și spune-mi ce mă privește.” O verificare fără nimic nou își modifică propriul rând de stare, în loc să umple canalul.",
+    "link": "Vedeți <guide>declanșatoare și automatizări</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Trimit cele patru e-mailuri de scuze clienților întârziați de ieri?",
+    "chip": "Aprobat de Jana · trimis"
+  },
+  "team": {
+    "title": "O echipă de specialiști, nu un singur agent care face totul",
+    "text": "Un agent coordonator poate da părți dintr-o sarcină unor specialiști — un cercetător, un revizor, un redactor —, fiecare cu propriul model, instrucțiuni și acces. Agent Designer poate proiecta împreună cu dvs. întreaga echipă și o arată ca diagramă înainte ca ceva să fie salvat. Agenții învață și pe parcurs, iar dvs. puteți citi, corecta sau uita ce țin minte.",
+    "link": "Vedeți <guide>echipele de specialiști</guide> și <memories>ce ține minte</memories>."
+  },
+  "start": {
+    "title": "Începeți cu o singură sarcină",
+    "text": "Alegeți o sarcină pe care echipa dvs. o repetă în fiecare săptămână și dați-o unui agent. <agents>Ghidul despre agenți</agents>, <conversations>lucrul cu un agent</conversations> și <automations>declanșatoarele și automatizările</automations> arată fiecare pas.",
+    "cta": "Solicitați o invitație"
+  }
+}

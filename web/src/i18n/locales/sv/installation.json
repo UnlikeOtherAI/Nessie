@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Det här behöver du innan du börjar",
+    "intro": "Den här guiden är avsedd för företagskunder som driftsätter Nessie-plattformen på sin organisations infrastruktur. Om du vill låta agenter arbeta på din egen dator ska du i stället <computers>installera Nessie Computer</computers> och ansluta den till ditt team. Företagsdriftsättningar behöver följande tjänster.",
+    "items": [
+      "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det är obligatoriskt och kan inte ersättas: migreringarna kör <code>CREATE EXTENSION vector</code> och skapar kolumner av typen <code>vector(1024)</code>. I produktion används <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 och pnpm.</strong> Alla Dockerfiler i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, och paket­hanteraren är låst i rotens <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>En OpenAI-kompatibel modelländpunkt och en nyckel till den.</strong> Både agenter och inbäddningar använder den. Se ”Konfigurera inferens” nedan.",
+      "<strong>S3-kompatibel objektlagring</strong> för alla driftsättningar utom den lokala utvecklingsmiljön. Uppladdningar till lokal disk nekas utanför läget <code>local</code>, och nekandet stoppar uppstarten i stället för att starta med begränsad funktionalitet. Se ”En dator eller ett hanterat moln”."
+    ],
+    "tooling": "Docker och en omvänd proxy behövs för containerlösningen som beskrivs längre ned. En domän och TLS behövs för allt som kan nås från internet.",
+    "sizingGap": "Databasen anger inga hårdvarukrav – minsta CPU, minne och diskutrymme för ett visst antal personer – så den här sidan anger inte heller några."
+  },
+  "components": {
+    "heading": "Komponenterna och hur de hänger ihop",
+    "columns": {
+      "component": "Komponent",
+      "whatItIs": "Vad den är",
+      "ingress": "Inkommande trafik"
+    },
+    "yes": "Ja",
+    "no": "Nej",
+    "objectStorageName": "Objektlagring",
+    "rows": {
+      "admin": "Produktens gränssnitt – en statisk Vite-byggd bundle som nginx levererar.",
+      "api": "Fastify-API för HTTP och WebSocket. Alla klienter kommunicerar med den och inget annat.",
+      "gateway": "Valfri vidarebefordrare för push via APNs och FCM. Avstängd om du inte uttryckligen aktiverar den.",
+      "objectStorage": "Bilagor, avatarer och kunskapsbasfiler. S3-kompatibel; MinIO i produktion.",
+      "postgres": "Databasen, jobbköhanteraren och realtidsbussen – alla tre.",
+      "web": "Den offentliga webbplatsen. Statisk och valfri, och behövs inte för att köra produkten.",
+      "worker": "Agentorkestrering och bakgrundskörningar. Hämtar jobb från kön och öppnar ingen port."
+    },
+    "oneImage": "API:t och arbetaren använder <strong>samma avbild</strong>. De två paketen är tätt sammankopplade, så <code>Dockerfile.app</code> bygger hela teamet en gång. Arbetarcontainern åsidosätter sedan kommandot med <code>node worker/dist/index.js</code>. I läget <code>local</code> finns ingen arbetarcontainer: API:t kör arbetaren inbäddad i sin egen process.",
+    "noRedis": "<strong>Redis används inte.</strong> Både jobbköhanteraren och realtidstransporten bygger på Postgres – ett medvetet val, inte en utelämning. Av samma skäl tar Google Cloud-trädet bort sina Pub/Sub- och Redis-moduler.",
+    "ports": {
+      "heading": "Portar",
+      "local": "Vid lokal utveckling använder API:t som standard <code>5454</code> och admin-gränssnittet <code>5455</code>. En checkout kan använda ett eget portpar genom att ange <code>NESSIE_API_PORT</code> och <code>NESSIE_ADMIN_PORT</code> i miljön eller i repositoryts <code>.env</code>. Alla verktyg i repot, även webbläsartesterna, läser samma värden. Välj portparet före start och behåll det: om en tjänst som redan körs byter port fortsätter admin-gränssnittet att prata med fel API.",
+      "production": "I produktion gäller en annan regel, som inte påverkas av detta. API-containern lyssnar internt på <code>5554</code> (låst med <code>NESSIE_API_PORT</code>) och push-vidarebefordraren på <code>5556</code>. Båda ligger bakom den omvända proxyn."
+    }
+  },
+  "development": {
+    "heading": "Kör på en dator för utveckling",
+    "intro": "Repot innehåller en Compose-fil med bara databasen – allt som behövs för den lokala utvecklingsloopen.",
+    "afterInstall": "Containern publicerar Postgres på <code>55432</code>, med användaren, lösenordet och databasen <code>nessie</code>. Lägg anslutningssträngen i en <code>.env</code> i repots rot; API:ts utvecklingsskript läser den. Kör sedan migreringarna och bygg arbetaren en gång. I lokalt läge läser API:t arbetaren från dess byggda <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> kör API:t och admin-gränssnittet parallellt med hot reload på port 5454 och 5455. Kontrollera att API:t svarar på <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres och kravet på pgvector",
+    "extensions": "Migreringarna skapar själva tre tillägg – <code>vector</code>, <code>pg_trgm</code> och <code>pgcrypto</code> – så rollen som kör dem måste ha rätt att skapa tillägg. Kontrollera detta först i en hanterad Postgres-tjänst.",
+    "vectorWidth": "Vektorns dimensionstal ingår i schemat och är ingen inställning. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> och <code>knowledge_page_chunks.embedding</code> är kolumner av typen <code>vector(N)</code>. <code>N</code> anges på ett ställe som <code>EMBEDDING_DIMENSIONS</code> i <code>packages/schemas/src/embedding.ts</code> – för närvarande 1024, modellens ursprungliga dimensionstal för inbäddningar som används i produktion. Varje begäran om inbäddningar skickar det värdet. Om en leverantör skulle svara med ett annat dimensionstal misslyckas begäran tydligt i stället för att skriva vektorer som databasen avvisar. Ett byte till en inbäddningsmodell med ett annat dimensionstal kräver att konstanten ändras, att en migrering ändrar typen på de tre kolumnerna och att inbäddningarna skapas på nytt. Vektorer med olika dimensionstal kan inte konverteras, så migreringen sätter dem till null i stället för att trunkera dem.",
+    "sharedNetwork": "Om du kör Nessie tillsammans med andra program på ett delat Docker-nätverk ska databaskontainern ha ett eget namn. Projektets Compose-tjänst heter <code>nessie-postgres</code>, aldrig <code>postgres</code>, eftersom tjänstenamnet blir ett DNS-alias i det delade nätverket. En namnkonflikt gör att <code>postgres:5432</code> växlar mellan två databaser."
+  },
+  "configuration": {
+    "heading": "Konfiguration",
+    "layers": "Körningskonfigurationen har flera lager: filen <code>nessie.config.json</code>, monterad skrivskyddad i API:t och arbetaren, med miljövariabler ovanpå. Kopplingen mellan dem finns i <code>ConfigEnvMap</code> i <code>packages/config</code>, som är den auktoritativa listan.",
+    "mode": "<code>NESSIE_MODE</code> väljer driftsättningsform: <code>local</code> (standard och utvecklarläget), <code>hosted</code> eller <code>selfHosted</code>, vilket används vid egen drift. Det stänger av utvecklarinloggning och kräver en CORS-tillåtelselista.",
+    "tableIntro": "En driftsättning med <code>selfHosted</code> startar inte eller fungerar inte utan följande inställningar:",
+    "columns": {
+      "variable": "Variabel",
+      "why": "Varför"
+    },
+    "rows": {
+      "authSecret": "32 byte hexadecimalt (<code>openssl rand -hex 32</code>). Signerar sessioner och starttoken. Utanför läget <code>local</code> avbryts uppstarten om värdet saknas. Det måste vara samma på varje replik och mellan driftsättningar, annars upphör alla sessioner vid varje lansering.",
+      "cors": "Admin-gränssnittets ursprung. Admin och API ligger på olika ursprung, och API:t måste tillåta ursprunget där admin-gränssnittet levereras.",
+      "database": "Postgres-anslutningssträngen.",
+      "keyRing": "En JSON-nyckelring och etiketten som väljer den aktiva rot­nyckeln. Krävs utanför läget <code>local</code>. Den är en <em>separat</em> rot från signeringshemligheten: nyckelringen krypterar alla beständiga hemligheter som Nessie lagrar. Återanvänd inte det ena som det andra.",
+      "model": "Vart inferensbegäranden skickas. Se nedan.",
+      "publicUrls": "Används för att skapa OAuth-omdirigerings-URI:er utanför en HTTP-begäran. API:t kastar ett fel vid begäran om den första saknas.",
+      "storage": "Måste vara <code>s3</code>. <code>filesystem</code> är standard och nekas i lägena <code>hosted</code> och <code>selfHosted</code>. Om driftsättningen inte anger något här misslyckas uppstarten i stället för att uppladdningar skrivs till en disk som inga andra containrar kan läsa."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> visar exakt format för alla inställningarna. Valfria block för objektlagring, hemlighetsvalv, SSO och ansluten e-post finns kommenterade på plats. Den fullständiga katalogen, med alla valfria inställningar, finns i <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Driftsätt med Docker Compose",
+    "intro": "Kopiera <code>.env.prod.example</code> till <code>.env</code> bredvid <code>docker-compose.prod.yml</code> och fyll i värdena. Starta sedan databasen, bygg, migrera och starta tjänsterna. Ordningen spelar roll: migreringar och grunddata körs mot en databas som redan är igång, innan någon tjänst börjar hantera trafik.",
+    "lint": "Produktions-Dockerfilerna kör lint för varje paket före bygget. Ett lintfel gör därför att bygget misslyckas.",
+    "reconcile": {
+      "heading": "Steget reconcile är obligatoriskt",
+      "body": "<code>reconcile</code> skapar standardregler för varje organisations policy och fyller i saknade behörigheter för skyddad MCP och Personal Assistant. Tidigare gjorde API:t detta vid uppstart på varje replik. Nu ansluter det och börjar lyssna utan att göra något annat. <strong>Utan det här steget saknar den första organisationen policyregler och alla agentkopplingar nekas.</strong> Steget kan köras flera gånger utan bieffekter, så det kostar inget att köra vid varje driftsättning. En uppgradering som tillämpas manuellt måste också köra det."
+    }
+  },
+  "firstOwner": {
+    "heading": "Det första ägarkontot",
+    "intro": "En ny <code>selfHosted</code>-installation har inga användare. Därför skapar API:t en engångstoken för initiering och loggar en installationsadress. Token lagras i Postgres i stället för i en process, så alla repliker ser samma token.",
+    "open": "Öppna <bootstrapUrl/> och skapa ägarkontot. Token upphör att gälla efter 15 minuter. Starta om API-tjänsten för att skapa en ny.",
+    "sso": "<strong>Om du konfigurerar SSO behövs inget initieringssteg.</strong> Initieringsläget stängs av så snart en extern autentiseringsleverantör aktiveras – annars skulle det ta över inloggningssidan. Den första personen som loggar in via SSO initierar standardteamet och blir dess ägare."
+  },
+  "inference": {
+    "heading": "Konfigurera inferens",
+    "chat": "Chatt är OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> anger ändpunkten, <code>NESSIE_MODEL_API_KEY</code> är bearer-token och <code>NESSIE_MODEL_PROVIDER</code> anger adaptern. Nessie bygger in adaptrar för <code>openai</code>, <code>kimi</code> och <code>deepseek</code>; andra tjänster nås via den generiska OpenAI-kompatibla anslutningen. <code>NESSIE_MODEL_NAME</code> anger driftsättningens standardmodell, men en agents eget modellval har företräde.",
+    "embeddings": "<strong>Inbäddningar skickas separat</strong>, eftersom chattleverantören kanske inte erbjuder dem. DeepSeek har till exempel ingen ändpunkt för inbäddningar. Varje oinställt fält <code>NESSIE_EMBEDDING_*</code> ärver chattleverantören, så om inga anges skapas inbäddningarna via chattändpunkten. Om chattleverantören inte kan skapa inbäddningar anger du <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> och tjänstesegmentet om proxyn dirigerar efter tjänst. En felaktig konfiguration misslyckas tyst: minnesåterkallning och kunskapsbassökning går över till en lexikal kanal och fortsätter, samtidigt som <code>kb_search: query embedding failed</code> loggas.",
+    "accounting": "Nessies egen kostnadsredovisning – tokenliggaren per organisation och budgetspärren – påverkas inte av vilken ändpunkt du anger. Den fungerar likadant oavsett om signerad attribution per anrop har konfigurerats."
+  },
+  "signIn": {
+    "heading": "Logga in",
+    "intro": "Nessie autentiserar personer via UnlikeOtherAI, som också hanterar organisationer och team. På admin-inloggningssidan visas en enda knapp: ”Logga in / Registrera dig”.",
+    "flow": "Integrationen använder ett config-JWT-flöde i stället för standard-OIDC: API:t tillhandahåller ett signerat RS256-konfigurationsdokument på <code>GET /api/auth/sso/config</code> och motsvarande JWKS på <code>GET /.well-known/jwks.json</code>, båda på API-värden. Installationen görs en gång: skapa ett RSA-2048-nyckelpar och ange <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> och <code>UOA_CONTACT_EMAIL</code>. Klicka en gång på knappen för att skicka en integrationsbegäran. När den godkänts skickas en engångslänk med klienthemligheten till kontaktadressen. Ange <code>UOA_CLIENT_SECRET</code> och starta om API:t. <code>kid</code> måste vara unikt för varje domän."
+  },
+  "domain": {
+    "heading": "Koppla en domän med TLS",
+    "origins": "En driftsättning använder tre värdnamn: den offentliga webbplatsen, admin-gränssnittet och API:t. <strong>Admin-gränssnittets och API:ts ursprung kan inte bytas mot varandra.</strong> <code>Dockerfile.admin</code> bäddar in <code>VITE_API_BASE_URL</code> i bundlen vid byggtillfället. Därför måste varje byggd admin-artefakt – även en skrivbordsapp som bäddar in den – byggas mot API:ts ursprung. Om den byggs mot admin-gränssnittets eget ursprung leder <code>/api/auth/providers</code> till admin-gränssnittets HTML-skal och inloggningen fastnar på ”Laddar leverantörer …”.",
+    "proxy": "I produktion avslutas TLS hos Caddy, som hämtar certifikat per värdnamn via HTTP-01 utan något tillägg för DNS-leverantören. Rikta proxyn mot admin- och webbcontainrarna på port 80 och mot API:t på dess interna port.",
+    "hops": "Ange <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> med antalet proxyservrar framför API:t – 1 om det finns en enda omvänd proxy. Standardvärdet <code>0</code> gör att <code>X-Forwarded-For</code> ignoreras helt. Värdet påverkar också autentiseringens hastighetsbegränsningar: är det för lågt delar alla klienter proxyns begränsningskvot, och är det för högt kan en klient förfalska sin adress. Börja lågt och mät.",
+    "subdomains": "Det går att ge varje organisation och team ett eget underdomännamn, men funktionen är avstängd som standard. Den styrs av <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Om värdet saknas dirigeras klienter inte alls efter värdnamn. Kontrollen för certifikatutfärdande, <code>NESSIE_TLS_CHECK_KEY</code>, nekar allt när den saknas – vilket är rätt standard för en driftsättning som inte använder funktionen.",
+    "health": {
+      "heading": "Hälsokontroller",
+      "columns": {
+        "endpoint": "Ändpunkt",
+        "question": "Fråga den besvarar"
+      },
+      "rows": {
+        "alive": "Är processen igång? Misslyckas först när processen har börjat stänga ned.",
+        "ops": "Hur fungerar driftsättningen? En rapport för människor – arbetarens pulssignaler, ködjup och misslyckade jobb – inte en kontrollsond.",
+        "ready": "Kan den här repliken ta emot nya begäranden? Det är den här ändpunkten lastbalanseraren ska kontrollera."
+      },
+      "drain": "Vid <code>SIGTERM</code> tömmer API:t pågående arbete i stället för att avslutas direkt. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> begränsar tömningstiden och har standardvärdet 25 sekunder. Håll det kortare än orkestratorns tidsfrist för containern, annars dödar körmiljön processen först och tömningen hjälper inte."
+    }
+  },
+  "upgrading": {
+    "heading": "Uppgradera",
+    "steps": "En uppgradering kör <code>prisma migrate deploy</code> mot den befintliga databasen, följt av grunddata och sedan <code>reconcile</code>. Samma fyra kommandon som vid den första driftsättningen.",
+    "tested": "Uppgraderingsvägen testas på det sätt en person med egen drift faktiskt använder den, inte mot en tom databas. CI återställer en ögonblicksbild från tjugo migreringar tillbaka, migrerar den till aktuell version, validerar schemat och kör ett röktest mot kärntabellerna. Alla versioner inom detta intervall är beprövade utgångspunkter för uppgradering. Migreringsmappar är oföränderliga efter att de checkats in. Ett lintsteg stoppar bygget om en mapp byter namn eller nummer, tas bort eller ändras, eftersom alla dessa ändringar får <code>migrate deploy</code> att misslyckas för databaser som redan registrerat den gamla raden.",
+    "parked": "<strong>En misslyckad migrering stoppar alla efterföljande driftsättningar.</strong> <code>migrate deploy</code> avbryts vid det första felet och nekar alla senare migreringar med <code>P3009</code>. Installationen blir kvar på den äldre versionen tills någon åtgärdar problemet manuellt. Projektets egen produktionsmiljö avvisade alla driftsättningar på det här sättet under en hel dag. Innan migreringen markeras som återställd måste du bekräfta att den verkligen rullades tillbaka: inga av objekten den skapar får finnas kvar och allt den ändrar ska ha sitt ursprungliga utseende. Först därefter kan den markeras som återställd. En migrering som delvis tillämpats går inte att återställa på det sättet.",
+    "backupGap": "Repot beskriver inte säkerhetskopiering och återställning för en Compose-driftsättning med egen drift, så den här sidan anger ingen procedur för det."
+  },
+  "scaling": {
+    "heading": "En dator eller ett hanterat moln",
+    "proven": "Docker Compose på en enda värd, som beskrivs ovan, är den beprövade lösningen. Projektets egen produktionsmiljö körs så på en server med databasen, objektlagringen, API:t, arbetaren, admin-gränssnittet och webbplatsen som containrar bakom en gemensam omvänd proxy.",
+    "enforced": "Att skala ut till fler än en dator innebär tre förändringar som upprätthålls av systemet, inte bara rekommenderas. Utanför läget <code>local</code> kör Nessie API:t och arbetaren som separata processer och med flera kopior av varje. Därför nekas funktioner som förutsätter att en process har tillgång till datorns disk: objektlagring med filsystem (uppstarten misslyckas), mallar för körningsmiljöer med leverantören <code>docker</code> (inaktiva, och etableringen misslyckas tydligt) samt de inbyggda verktygen <code>file_read</code>, <code>file_write</code> och <code>file_glob</code> (ett misslyckat verktygsresultat som agenten kan läsa). Varje nekande anger inställningen, läget och vad som ska användas i stället.",
+    "cloud": "För ett hanterat moln innehåller repot ett Terraform-träd i <code>infrastructure/terraform/</code> för Google Cloud. Det omfattar API:t som en Cloud Run-tjänst med minst en instans – den har en beständig Postgres-<code>LISTEN</code>-anslutning och kör underhållskörningar, så om den skalas till noll upphör leveransen i realtid. Arbetaren körs som en Cloud Run-arbetarpool eftersom den inte öppnar någon port och en tjänst aldrig skulle bli redo. Dessutom ingår ett migreringsjobb som måste bli klart före varje utrullning, Cloud SQL för PostgreSQL 17 och en GCS-bucket som nås via S3-kompatibel backend.",
+    "unwalked": "<strong>Den lösningen är beskriven, men inte utprovad.</strong> Det framgår tydligt både av repot och den här sidan: inget Google Cloud-projekt finns för den, inget i trädet har planerats eller tillämpats mot ett verkligt projekt, sökvägen för uppladdningar med flera delar till GCS har inte testats mot en riktig bucket, resurstypen för arbetarpoolen har inte validerats och antalet betrodda proxyhopp är ett platshållarvärde som ska mätas. Admin-gränssnittet och den offentliga webbplatsen finns inte heller med i modellen. Se detta som en utgångspunkt att verifiera, inte en driftsättning som stöds.",
+    "dataPage": "En separat sida beskriver var en driftsättnings data finns, vad programvaran lagrar och vad den medvetet inte lagrar: <eu>Tillverkad i EU och var dina data lagras</eu>."
+  }
+}

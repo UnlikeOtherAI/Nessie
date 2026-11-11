@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Het adres",
+    "intro": "Elke AI-app verbindt met Nessie op één adres:",
+    "summary": "Meer heeft geen van hen nodig. Aanmelden, de app registreren en kiezen wat hij mag doen, gebeurt allemaal in Nessie, op een scherm dat de app benoemt en zegt waar die je naartoe terugstuurt. Je kopieert nooit een sleutel of token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> is dezelfde server op zijn API-adres, het adres dat Nessie onder Instellingen › Beveiliging toont; beide werken. Draai je Nessie zelf? Gebruik dan je eigen API-adres met <code>/mcp</code> erachter."
+  },
+  "chatgpt": {
+    "steps": [
+      "Open <plugins>ChatGPT-plug-ins</plugins>, selecteer de plusknop en kies daarna <strong>Aangepaste MCP-server toevoegen</strong>.",
+      "Noem hem <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> <code>{{endpoint}}</code> in.",
+      "Kies OAuth voor authenticatie. ChatGPT registreert zichzelf bij Nessie; er is verder niets in te vullen.",
+      "Bevestig de waarschuwing over aangepaste servers en kies daarna <strong>Maken als plug-in</strong>.",
+      "ChatGPT opent Nessie. Meld je aan als daarom wordt gevraagd, kies wat het mag doen en druk op <strong>Toestaan</strong>."
+    ],
+    "plans": "Of je een aangepaste server kunt toevoegen, hangt af van je ChatGPT-abonnement en, in een werkruimte van een bedrijf, van wat de beheerders toestaan. OpenAI verplaatst deze bedieningselementen van tijd tot tijd; zien die er bij jou anders uit, volg dan <openai>de huidige stappen van OpenAI</openai> met het adres hierboven."
+  },
+  "claude": {
+    "intro": "In claude.ai, de desktopapp of de mobiele app:",
+    "steps": [
+      "Ga naar <strong>Aanpassen › Connectors</strong> en selecteer <strong>Aangepaste connector toevoegen</strong>.",
+      "Voer <code>{{endpoint}}</code> in als serveradres. Laat de OAuth-client-ID en het geheim leeg.",
+      "Als Claude vraagt hoe het zichzelf moet identificeren, kies dan <strong>Automatisch registreren</strong>.",
+      "Selecteer <strong>Verbinden</strong>. Claude opent Nessie, waar je kiest wat het mag doen en op <strong>Toestaan</strong> drukt."
+    ],
+    "teamPlans": "Bij een Team- of Enterprise-abonnement voegt een eigenaar de connector één keer toe, onder <strong>Organisatie-instellingen › Connectors</strong>, en daarna verbindt elke persoon hem met het eigen Nessie-account. De gids van Anthropic: <anthropic>Een connector toevoegen die niet in de catalogus staat</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Voer daarna <code>/mcp</code> uit in een sessie en kies om te authenticeren; Claude Code opent je browser. Voeg zelf geen <code>Authorization</code>-header toe."
+  },
+  "other": {
+    "heading": "Elke andere MCP-client",
+    "body": "Nessie spreekt streamable HTTP en het MCP-autorisatieprofiel: OAuth 2.1 met PKCE (S256), dynamische clientregistratie, verlengtokens en resource-indicators. Een client die externe servers met OAuth ondersteunt, heeft alleen het adres nodig. Een opdrachtregelagent die geen browser kan openen, koppelt zich in plaats daarvan met een korte code; zie <mcp>MCP en gekoppelde tools</mcp>."
+  },
+  "decide": {
+    "heading": "Wat je beslist wanneer je verbindt",
+    "intro": "De app werkt in Nessie als jij, en bereikt alleen wat jij kunt bereiken. Op het goedkeuringsscherm kies je:",
+    "items": [
+      "<strong>Wat hij mag doen.</strong> Borden lezen en wijzigen, documenten lezen en als concepten schrijven, Clients lezen, in Clients werken, klanten berichten sturen en de website van je team bedienen. Klanten berichten sturen en de website bedienen staan uit tenzij je ze aanzet. Het publiceren van een document is nooit een recht: de app kan alleen vragen, en jij keurt elk document goed.",
+      "<strong>Welke teams.</strong> Het team waarin je zit, en elk ander team van je organisatie dat je aanvinkt. De app werkt in één team tegelijk en verplaatst nooit iets tussen teams."
+    ],
+    "lifetime": "Een verbinding duurt 90 dagen. Daarna verbind je de app opnieuw."
+  },
+  "can": {
+    "heading": "Wat het kan doen",
+    "items": [
+      "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
+      "<strong>Documenten:</strong> je kennisruimten lezen, documenten en spreadsheets opstellen en bewerken, en vragen er een te publiceren.",
+      "<strong>Clients:</strong> de klantinbox lezen en afhandelen via e-mail, sms, Facebook, Instagram en websitechat; contacten en contactlijsten bijhouden; nieuwsbriefcampagnes voorbereiden, die altijd een persoon verstuurt; en inzendingen van contactformulieren lezen."
+    ],
+    "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
+  },
+  "manage": {
+    "heading": "Zien en verbreken wat je hebt verbonden",
+    "body": "Elke gekoppelde app staat in Nessie vermeld onder <strong>Instellingen › Beveiliging › Programma’s die als jou zijn aangemeld</strong>, met wat ze mogen doen, welke teams ze bereiken en wanneer ze voor het laatst zijn gebruikt. Intrekken beëindigt de verbinding meteen. Een eigenaar van de organisatie ziet elke verbinding in de organisatie, en kan koppelen helemaal uitschakelen onder <strong>Admin › Beveiliging › Programma’s die als personen zijn aangemeld</strong>."
+  },
+  "trouble": {
+    "heading": "Als er iets misgaat",
+    "items": [
+      "<strong>„Verbind Nessie opnieuw.”</strong> De 90 dagen zijn voorbij, de verbinding is ingetrokken, of je hebt overal afgemeld. Verwijder Nessie uit de app en voeg het opnieuw toe.",
+      "<strong>„Dit koppelingsverzoek is verlopen of al beantwoord.”</strong> Het goedkeuringsscherm wacht tien minuten. Begin het koppelen opnieuw vanuit de app.",
+      "<strong>Een tool zegt dat een recht ontbreekt.</strong> Je hebt het niet aangevinkt toen je de app toestond. Trek de verbinding in en verbind opnieuw, met het vinkje aan.",
+      "<strong>„Deze verbinding kan het team niet meer bereiken…”</strong> Je hebt dat team verlaten. De andere teams van de verbinding blijven werken; verbind opnieuw om het weer toe te voegen."
+    ]
+  },
+  "discover": {
+    "heading": "Voor agents en tools die servers zoeken",
+    "intro": "Nessie publiceert de standaarddocumenten waar een agent naar zoekt:",
+    "catalogs": "<code>{{catalog}}</code> en <code>{{apiCatalog}}</code> — de AI-catalogus, die de Server Card op <code>{{serverCard}}</code> noemt (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> en <code>{{authorizationServer}}</code> — hoe je je aanmeldt (RFC 9728 en RFC 8414). Een niet-geauthenticeerde aanroep van het MCP-eindpunt verwijst naar de eerste.",
+    "registry": "<code>{{registryName}}</code> in het officiële MCP-register.",
+    "llms": "<code>{{llms}}</code> — deze pagina en de rest van de documentatie, om door een taalmodel te lezen."
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "À quoi servent les tableaux de bord",
+    "text": [
+      "Un tableau de bord affiche des chiffres en direct provenant des services qu’un projet relie, et des tickets propres au projet : plantages par jour, problèmes ouverts, travail terminé chaque semaine. Les données connectées peuvent être actualisées selon une planification, chaque widget indique l’âge de ses chiffres, et toutes les personnes du projet lisent le même tableau de bord : personne n’a donc besoin de refaire un rapport pour répondre deux fois à la même question."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "items": [
+      "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux de bord</strong>. La page liste les tableaux de bord du projet, avec <strong>Rechercher des tableaux de bord</strong> au-dessus de la liste.",
+      "La <strong>Vue d’ensemble</strong> du projet comporte une tuile <strong>Tableaux de bord</strong> qui ouvre la même liste, ainsi qu’une tuile en direct pour chaque tableau de bord, avec son nom en dessous. Choisissez une tuile pour ouvrir ce tableau de bord.",
+      "Dans une conversation, un tableau de bord qu’un agent affiche apparaît sous forme d’un petit aperçu en direct dans le message. Choisissez l’aperçu pour ouvrir le tableau de bord à côté de la conversation ; voir <share>Partager un tableau de bord dans une conversation</share>.",
+      "Sur un tableau de bord ouvert, <strong>Dashboard Designer</strong> ouvre la conversation dans laquelle le tableau de bord est construit et modifié."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Vous avez besoin d’un projet ; voir <projects>Projets</projects>. Les membres du projet, ainsi que les propriétaires et administrateurs de l’organisation, peuvent y créer un tableau de bord.",
+      "Pour des chiffres provenant d’un autre service, préparez l’adresse web de l’API de ce service et, si celui-ci demande un jeton, ce jeton. Un tableau de bord fondé sur les tickets du projet n’a besoin ni de l’un ni de l’autre."
+    ]
+  },
+  "build": {
+    "title": "En construire un avec Dashboard Designer",
+    "text": [
+      "Dashboard Designer est un agent qui construit des tableaux de bord. Vous décrivez ce que vous voulez suivre ; il trouve les données et dispose les widgets."
+    ],
+    "steps": [
+      "Ouvrez les <strong>Tableaux de bord</strong> du projet et choisissez <strong>Demander à Dashboard Designer</strong>. Dans un projet qui n’a encore aucun tableau de bord, <strong>Démarrer une conversation sur un tableau de bord</strong> fait la même chose. Un nouveau tableau de bord s’ouvre, avec la conversation de Dashboard Designer à côté.",
+      "Dites en termes simples ce que vous voulez voir et d’où viennent les chiffres. Par exemple : « Affiche les plantages par jour et les problèmes ouverts les plus fréquents de notre suivi d’erreurs à l’adresse https://errors.example.com/api », ou « Combien de tickets avons-nous terminés chaque semaine ce trimestre ? »",
+      "Dashboard Designer lit les données, vérifie ce qu’elles renvoient, construit le tableau de bord et lui donne un nom. Lorsqu’il a besoin de quelque chose de votre part, il vous le demande.",
+      "Lorsque le tableau de bord est prêt, Dashboard Designer le montre dans la conversation sous forme d’aperçu en direct et indique ce qu’il a construit. Le tableau de bord à côté de la conversation se remplit à mesure que chaque widget est ajouté.",
+      "Pour modifier quoi que ce soit, dites-le dans la même conversation : « rends la tendance plus haute », « place les tableaux côte à côte », « ajoute une carte pour les problèmes ouverts ». Le tableau de bord se modifie sur place."
+    ],
+    "after": [
+      "Vous pouvez aussi joindre un fichier CSV, JSON ou Excel et demander un tableau de bord à partir de celui-ci. Un fichier importé ne se met pas à jour : le tableau de bord affiche le fichier tel qu’il était au moment de la pièce jointe.",
+      "La conversation appartient au tableau de bord. Son en-tête indique <strong>Partagé avec toutes les personnes qui peuvent accéder à ce tableau de bord</strong> : elles peuvent toutes le lire et y écrire. Rouvrez-la à tout moment avec <strong>Dashboard Designer</strong>, en haut du tableau de bord.",
+      "Tant que <strong>Suivre les modifications</strong> est activé, le tableau de bord met en évidence les widgets qui viennent de changer et fait défiler jusqu’au premier. Désactivez-le en haut du tableau de bord si vous préférez rester où vous êtes."
+    ]
+  },
+  "widgets": {
+    "title": "Ce qu’un tableau de bord peut afficher",
+    "text": [
+      "Un tableau de bord se compose de widgets, et chaque type répond à une seule question. Demandez-les avec ces mots ou avec les vôtres."
+    ],
+    "items": [
+      "<strong>Carte chiffre</strong> : la valeur du moment. Une carte peut aussi montrer son évolution par rapport à une période antérieure, une petite courbe de tendance sous le chiffre, une icône et une ligne de détail. L’évolution est verte lorsqu’il s’agit d’une bonne nouvelle, et rouge lorsqu’il ne s’agit pas d’une bonne nouvelle : une baisse des erreurs s’affiche donc en vert.",
+      "<strong>Tendance</strong> : l’évolution d’un chiffre au fil du temps, tracée sous forme de courbe, de zone remplie ou d’une colonne par période, par exemple par jour.",
+      "<strong>Répartition</strong> : la manière dont un chiffre se divise entre des catégories, sous forme de barres classées, avec chaque libellé et chaque valeur écrits.",
+      "<strong>Composition</strong> : la part que représente chaque catégorie, sous forme d’anneau.",
+      "<strong>Objectif</strong> : l’écart entre la valeur actuelle et son objectif.",
+      "<strong>Corrélation</strong> : le lien entre deux mesures, sous forme de nuage de points.",
+      "<strong>Tableau</strong> : les enregistrements eux-mêmes. Une cellule peut être un lien qui ouvre l’enregistrement dans un nouvel onglet, une pastille de statut colorée, ou un nombre accompagné d’une barre qui montre sa taille par rapport au plus grand de la colonne. Un tableau qui contient plus de lignes qu’il n’en affiche indique combien il en reste.",
+      "<strong>Statut</strong> : si quelque chose est <strong>OK</strong>, <strong>Avertissement</strong> ou <strong>En échec</strong>, et depuis quand."
+    ],
+    "after": [
+      "Dashboard Designer peut aussi placer une courte note en haut d’un tableau de bord, et une petite pastille de statut à côté du titre d’un widget."
+    ]
+  },
+  "arrange": {
+    "title": "L’agencer vous-même",
+    "steps": [
+      "Ouvrez le tableau de bord et choisissez <strong>Modifier</strong>. Le fond se transforme en grille pointillée.",
+      "Faites glisser un widget par son bord supérieur pour le déplacer. Les widgets s’alignent sur la grille, et les autres se décalent pour lui faire de la place.",
+      "Faites glisser le bord droit, le bord inférieur ou le coin inférieur droit d’un widget pour le redimensionner. Chaque type de widget a une taille minimale et une taille maximale.",
+      "Choisissez <strong>Terminé</strong>."
+    ],
+    "after": [
+      "La disposition s’enregistre à la fin de chaque glissement ou redimensionnement : la ligne sous le titre indique <strong>Enregistrement…</strong>, puis <strong>Enregistré</strong>. <strong>Terminé</strong> se contente de quitter la modification : il n’y a donc rien à enregistrer ni à annuler. Si quelqu’un d’autre a modifié le tableau de bord pendant que vous l’agenciez, la ligne indique <strong>Mis à jour par une autre personne à l’instant</strong> et le tableau de bord se recharge avec sa modification.",
+      "Un tableau de bord conserve une disposition distincte pour les écrans larges, moyens et de la largeur d’un téléphone. Vous agencez celle que vous regardez.",
+      "<strong>Historique</strong> ouvre les <strong>Versions</strong>, la liste des modifications du tableau de bord : la date de chacune, ce qui a changé et si un agent en est l’auteur. Une séance de réagencement compte pour une seule version. Cette liste est un registre ; elle ne permet pas de revenir à une version antérieure.",
+      "Un tableau de bord ouvert à côté d’une conversation s’agence de la même façon, avec <strong>Modifier la disposition</strong> et <strong>Terminé</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Ajouter vous-même un widget",
+    "text": [
+      "Vous pouvez ajouter des widgets à la main à tout tableau de bord que vous pouvez modifier. Pour partir de zéro, choisissez <strong>Tableau de bord vierge</strong> dans les <strong>Tableaux de bord</strong> du projet ; le nouveau tableau de bord s’ouvre et indique <strong>Aucun widget pour le moment</strong>."
+    ],
+    "steps": [
+      "Choisissez <strong>Modifier</strong>, puis <strong>Ajouter un widget</strong>. Sur un tableau de bord qui ne comporte encore aucun widget, <strong>Ajouter vous-même un widget</strong> fait les deux.",
+      "Le panneau <strong>Ajouter un widget</strong> liste les huit types, chacun avec la question à laquelle il répond : <strong>Carte chiffre</strong>, par exemple, avec « Quelle est la valeur actuelle ? ». Choisissez-en un. <strong>← choisir un autre type</strong> vous ramène à la liste.",
+      "Donnez au widget un <strong>Titre</strong> et choisissez sa <strong>Source de données</strong> parmi les sources déjà connectées.",
+      "Choisissez les colonnes que lit le widget. Le panneau ne demande que ce dont le type a besoin et ne propose que des colonnes du bon type : une <strong>Valeur</strong> ; pour une tendance, son <strong>Axe temporel</strong> ; pour une répartition ou une composition, sa <strong>Catégorie</strong> ; pour un objectif, la <strong>Valeur actuelle</strong> et la <strong>Valeur cible</strong> ; pour une corrélation, la <strong>Valeur X</strong> et la <strong>Valeur Y</strong> ; pour un statut, la <strong>Colonne d’état</strong>. Un tableau prend les six premières colonnes de la source.",
+      "Pour une carte chiffre, choisissez une <strong>Icône de carte</strong> si vous le souhaitez. Réglez la <strong>Tonalité</strong> sur <strong>Neutre</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Succès</strong>, <strong>Avertissement</strong> ou <strong>Danger</strong> lorsque la couleur doit indiquer quelque chose sur le chiffre.",
+      "Choisissez <strong>Ajouter le widget</strong>. Le widget apparaît en bas du tableau de bord ; faites-le glisser à l’endroit où il doit se trouver."
+    ],
+    "after": [
+      "Le panneau ajoute un widget dans sa forme la plus simple, en utilisant des sources qui existent déjà. Pour connecter une nouvelle source, modifier ou retirer un widget, ou ajouter une comparaison avec une période antérieure, une courbe de tendance sur une carte, des colonnes à la place d’une courbe, ou des pastilles de statut dans un tableau, demandez à Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Garder à jour",
+    "text": [
+      "Un service connecté peut être relu selon une planification. Indiquez à Dashboard Designer à quelle fréquence : « actualise les chiffres d’erreurs toutes les 15 minutes ». Une source sans planification conserve les chiffres de sa dernière lecture. Chaque widget indique quand ses chiffres ont été récupérés, et affiche <strong>Périmé</strong> lorsqu’ils sont trop anciens.",
+      "Pour un travail qui va au-delà de la relecture d’un service, comme le décompte des tickets terminés de la semaine chaque lundi et la mise à jour du tableau de bord, demandez à Dashboard Designer, dans la conversation du tableau de bord, une mise à jour planifiée, et dites ce qu’elle doit faire et quand.",
+      "Les mises à jour planifiées figurent dans la section <strong>Déclencheurs</strong> de la conversation, sous <strong>Planifications</strong>, chacune avec ses instructions. La liste est en lecture seule. Pour modifier ou annuler une mise à jour que vous avez demandée, demandez-le dans la conversation.",
+      "Une mise à jour planifiée s’exécute avec les droits de la personne qui l’a demandée, vérifiés de nouveau avant chaque exécution."
+    ]
+  },
+  "token": {
+    "title": "Connecter un service qui demande un jeton",
+    "steps": [
+      "Dites à Dashboard Designer quel service vous voulez et qu’il a besoin d’un jeton. Ne collez pas le jeton dans la conversation.",
+      "Dashboard Designer configure la connexion, puis publie une carte avec un champ verrouillé pour le jeton.",
+      "Collez le jeton dans le champ et envoyez la carte. Le champ affiche des points à mesure que vous tapez."
+    ],
+    "after": [
+      "Le jeton va directement à la connexion. Il n’est plus jamais affiché : ni à vous, ni à Dashboard Designer, ni à quiconque lit la conversation, qui enregistre seulement qu’un jeton a été fourni. Pour remplacer un jeton, demandez à Dashboard Designer une nouvelle carte."
+    ]
+  },
+  "share": {
+    "title": "Partager un tableau de bord dans une conversation",
+    "text": [
+      "Dashboard Designer peut afficher un tableau de bord dans une conversation du projet même du tableau de bord. Chaque lecteur voit un petit aperçu en direct dans le message, avec les mêmes widgets et les mêmes chiffres que le tableau de bord complet.",
+      "Choisissez l’aperçu pour ouvrir le tableau de bord en taille réelle à côté de la conversation, qui reste utilisable à côté. Sous le tableau de bord, <strong>Notes sur les sources</strong> indique d’où proviennent les données. <strong>Fermer l’espace du tableau de bord</strong> le ferme ; sur un téléphone, revenez en arrière pour retourner à la conversation.",
+      "Afficher un tableau de bord ne donne accès à personne à ce à quoi elle n’avait pas accès. L’aperçu charge le tableau de bord séparément pour chaque lecteur : une personne qui ne peut pas ouvrir le tableau de bord voit à sa place <strong>Tableau de bord indisponible — vous n’y avez peut-être plus accès.</strong>, et aucun de ses chiffres."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "items": [
+      "<strong>En direct</strong>, avec une heure : les chiffres sont à jour. L’heure est celle de leur dernière récupération, par exemple « à l’instant » ou « il y a 5 min ». Une carte étroite n’affiche que le point coloré ; placez le pointeur dessus pour lire le texte.",
+      "<strong>Périmé</strong>, avec une heure : les chiffres sont plus anciens qu’ils ne devraient l’être, parce que la source n’a pas été actualisée depuis trop longtemps. Ce sont toujours les derniers chiffres récupérés, et le widget est estompé.",
+      "<strong>Instantané</strong>, avec une heure : une copie des chiffres tels qu’ils étaient à ce moment-là. Un instantané ne se met pas à jour.",
+      "<strong>Aucune donnée renvoyée</strong> : la dernière actualisation a fonctionné et le service n’a renvoyé aucune ligne.",
+      "<strong>Échec de l’actualisation</strong>, avec une heure : la dernière actualisation n’a pas fonctionné, et le widget affiche les chiffres de l’heure indiquée. <strong>Réessayer</strong> relance l’opération.",
+      "<strong>Données indisponibles</strong> : l’actualisation n’a pas fonctionné et il n’existe aucun chiffre antérieur à afficher.",
+      "<strong>En attente de sa première actualisation</strong> : la source n’a encore rien récupéré.",
+      "<strong>Vous ne pouvez pas voir ces données</strong> : vous pouvez ouvrir le tableau de bord, mais vous n’avez pas accès aux données derrière ce widget. Demandez au propriétaire du tableau de bord.",
+      "<strong>Impossible d’afficher ce widget</strong> : Nessie ne peut pas dessiner le widget à partir de ses données telles qu’elles sont, par exemple parce que le service renvoie désormais d’autres colonnes.",
+      "<strong>OK</strong>, <strong>Avertissement</strong>, <strong>En échec</strong>, <strong>Inconnu</strong> : ce qu’indique un widget de statut. <strong>Inconnu</strong> signifie que le service a renvoyé une valeur qui n’a pas de sens pour le widget.",
+      "<strong>Suivre les modifications</strong> : met en évidence les widgets qui viennent de changer et fait défiler jusqu’au premier.",
+      "<strong>créé par un agent</strong> : dans la liste des tableaux de bord, un tableau créé par un agent."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un tableau de bord appartient à un seul projet. Les membres du projet, ainsi que les propriétaires et administrateurs de l’organisation, peuvent l’ouvrir ainsi que sa conversation. Personne dans une autre équipe ne le voit.",
+      "La modification d’un tableau de bord est réservée à la personne qui l’a créé, ainsi qu’aux propriétaires et administrateurs de l’organisation.",
+      "Lorsqu’un projet est archivé, ses tableaux de bord restent consultables, mais personne ne peut les modifier, et ils conservent les données qu’ils avaient jusqu’à la restauration du projet.",
+      "Un tableau de bord n’est construit qu’à partir des huit types de widgets. Il ne peut pas exécuter de code personnalisé, charger un autre site web à l’intérieur de lui-même, ni définir ses propres couleurs et son propre style ; les couleurs proviennent de la palette de Nessie.",
+      "Pour supprimer un tableau de bord, choisissez <strong>Modifier</strong>, puis <strong>Supprimer le tableau de bord</strong>, et confirmez. Cela supprime définitivement le tableau de bord, sa conversation partagée et ses mises à jour planifiées. Le bouton n’est présent que pour les personnes autorisées à le supprimer."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Un tableau de bord nommé Fiabilité. Une note traverse le haut. En dessous, quatre cartes chiffrées : événements d’erreur et plantages, chacun avec une petite courbe de tendance sous le chiffre, puis problèmes ouverts et versions avec erreurs. Sous les cartes, un histogramme des plantages par jour est placé à côté de barres classées des erreurs par projet. En bas, deux tableaux commencent : les problèmes ouverts les plus fréquents, avec une barre à côté du nombre d’événements de chacun, et les problèmes nouveaux et en régression, avec une pastille de statut colorée sur chaque ligne.",
+      "caption": "Un tableau de bord construit par Dashboard Designer : une note, quatre cartes chiffrées, une tendance, une répartition et deux tableaux."
+    },
+    "phone": {
+      "alt": "Le même tableau de bord Fiabilité sur un téléphone, en une seule colonne : la note, puis les cartes chiffrées des événements d’erreur et des plantages, chacune avec sa courbe de tendance, et des problèmes ouverts et des versions avec erreurs.",
+      "caption": "Sur un téléphone, les widgets s’empilent en une seule colonne."
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "intro": [
+    "Sérhvert svar umboðsmanns er skrifað af gervigreindarlíkani. Í Nessie er það yfirleitt líkan sem fyrirtækið þitt býður upp á og er greitt með inneignum teymisins. Mörg teymi greiða þó nú þegar fyrir Codex eða Claude Code og sum keyra eigin líkön á eigin tölvum. Nessie Computer gerir umboðsmönnum þínum kleift að nota hvort tveggja.",
+    "Umboðsmaðurinn sjálfur færist ekki. Leiðbeiningar hans, verkfæri, heimildir, minni og samtöl eru áfram í Nessie og Nessie ákveður enn hvað hann má lesa og gera. Aðeins ritun hvers svars færist: yfir í áskriftina sem þú greiðir fyrir eða líkan sem þú hýsir."
+  ],
+  "ways": {
+    "title": "Tvær leiðir sem eru ólíkar",
+    "items": [
+      "<strong>Þín eigin gervigreindaráskrift.</strong> Codex eða Claude Code, skráð inn á einni tölvunni þinni. Nessie Computer sendir forritinu hverja beiðni og forritið sendir hana til OpenAI eða Anthropic samkvæmt áskriftinni þinni. Líkanið keyrir áfram í skýi þeirra. Munurinn er hver greiðir: þín áskrift, án gjalds frá Nessie og án inneigna teymisins.",
+      "<strong>Líkan sem þú hýsir.</strong> Vigtirnar keyra á vélbúnaði sem þú stjórnar: Ollama eða hvaða þjóni sem er sem talar OpenAI-spjall-API — llama.cpp, LM Studio, vLLM eða þínum eigin þjóni, til dæmis Strata. Hann getur keyrt á tölvunni sjálfri eða annarri vél á skrifstofunetinu. Beiðnir fara frá Nessie Computer til þjónsins og hvergi annars staðar."
+    ],
+    "after": "Í báðum tilvikum inniheldur beiðnin það samhengi sem umboðsmaðurinn þarf fyrir verkið og fer því í tölvuna. Veldu hýst líkan þegar textinn má ekki berast gervigreindarfyrirtæki; veldu áskrift þegar þú vilt nota háþróað líkan sem þú greiðir nú þegar fyrir.",
+    "figure": { "alt": "Gervigreindarflipinn í Nessie Computer: Claude Code er innskráð og tiltækt teyminu, Codex er ekki uppsett og líkanamiðlari sem heitir Studio GPU er tengdur.", "caption": "Báðar leiðir í einum glugga: Claude Code keyrir á áskrift eiganda síns og líkanamiðlari á sömu tölvu." }
+  },
+  "how": {
+    "title": "Svona virkar þetta",
+    "text": "Nessie Computer keyrir á tölvunni þinni og helst tengt Nessie. Þegar umboðsmaður þarf svar setur Nessie saman beiðnina og sendir hana um tenginguna. Nessie Computer lætur forritið eða líkanamiðlarann fá hana og sendir svarið til baka. Ekkert á netinu þínu þarf að vera opið fyrir internetinu.",
+    "items": [
+      "Líkanið skrifar aðeins. Þegar það vill nota verkfæri keyrir Nessie verkfærið með heimildum umboðsmannsins, alveg eins og með hvaða annað líkan sem er.",
+      "Engin varaleið er til. Ef slökkt er á tölvunni eða líkanið ekki tiltækt segir umboðsmaðurinn hvers vegna og bíður; hann skiptir aldrei hljóðlega yfir í skýjalíkan.",
+      "Ein tölva, ein biðröð. Beiðnir allra sem nota tölvuna fara hver á eftir annarri."
+    ]
+  },
+  "setup": {
+    "title": "Settu þetta upp í fimm skrefum",
+    "steps": [
+      "Eigandi eða kerfisstjóri fyrirtækis opnar <strong>Stjórnborð</strong> › <strong>Gervigreindarlíkön</strong> og kveikir á <strong>Gervigreind á eigin tölvum fólks</strong>.",
+      "Settu upp Nessie Computer á vélinni og bættu henni við teymið þitt.",
+      "Codex eða Claude Code sem er skráð inn þar birtist sjálfkrafa á <strong>Gervigreind</strong>-flipanum. Fyrir líkanamiðlara skaltu ýta á <strong>Bæta við líkanamiðlara</strong>, gefa honum nafn og vistfang og velja hvort hann keyrir á þessari tölvu eða staðarnetinu þínu.",
+      "Opnaðu <strong>Stillingar</strong> › <strong>Gerð</strong> hjá umboðsmanninum, veldu líkanið undir <strong>Tölvurnar þínar</strong> og vistaðu.",
+      "Biddu umboðsmanninn um stutt svar og athugaðu hvort síðan hans sýni hvaða tölvu hann keyrir á."
+    ],
+    "figure": { "alt": "Gervigreindarflipinn í Nessie Computer með eyðublaðinu fyrir líkanamiðlara: nafn, vistfang miðlarans og hvar hann keyrir.", "caption": "Bættu líkanamiðlara við í Nessie Computer með vistfanginu. Allir miðlarar sem svara OpenAI-spjall-API virka." }
+  },
+  "control": {
+    "title": "Hver ræður",
+    "items": [
+      "Fyrirtækið ákveður hvort fólk megi yfirleitt nota gervigreind á eigin tölvum og getur læst þeirri stillingu fyrir öll teymi.",
+      "Aðeins eigandi tölvunnar velur gervigreindina og aðeins fyrir sína eigin umboðsmenn. Samþykkið felst í því að velja og vista.",
+      "Umboðsmaður teymis keyrir á tölvu einhvers fyrir samstarfsfólkið aðeins meðan eigandinn deilir tölvunni með teyminu. Eigandinn getur hætt að deila hvenær sem er."
+    ]
+  },
+  "see": {
+    "title": "Setja upp",
+    "text": "Skref-fyrir-skref leiðbeiningar, með nákvæmum vistföngum sem virka og útskýringu á hverri stöðu, eru í <guide>Gervigreindarlíkön á þínum eigin tölvum</guide>. Uppsetning forritsins er í <setup>Setja upp Nessie Computer</setup>.",
+    "cta": "Biðja um boð"
+  }
+}

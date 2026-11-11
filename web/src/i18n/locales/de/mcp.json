@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Was MCP ist",
+    "body": "Das Model Context Protocol ist eine kleine, offene Konvention, um einem Sprachmodell Werkzeuge zu beschreiben und sie aufzurufen. Ein Server erklärt, was er kann – eine Liste benannter Werkzeuge, jedes mit einem JSON-Schema für seine Argumente –, und ein Client ermittelt diese Liste und ruft die Werkzeuge im Auftrag des Modells auf. Es ist bewusst unspektakulär: Der Nutzen liegt darin, dass eine einmal geschriebene Integration mit jedem Modell und jedem Produkt funktioniert, das es spricht."
+  },
+  "bothSides": {
+    "heading": "Nessie steht auf beiden Seiten",
+    "intro": "Das lohnt sich genau zu unterscheiden, denn die beiden Hälften werden leicht verwechselt, und sie liegen bewusst auf verschiedenen Pfaden.",
+    "items": [
+      "<strong>Ausgehend.</strong> Nessie ist ein MCP-<em>Client</em>. Sie verbinden Server, die jemand anderes betreibt, und die Werkzeuge, die sie anbieten, werden zu Werkzeugen, die Ihre Agenten nutzen können. Die Verwaltungsoberfläche ist <code>/api/mcp/*</code>.",
+      "<strong>Eingehend.</strong> Nessie ist außerdem ein MCP-<em>Server</em>. Ein Agent, der anderswo läuft – Claude Code oder Codex auf dem Rechner einer Entwicklerin oder eines Entwicklers –, kann auf Ihre Boards und Dokumente zugreifen. Dieser Endpunkt ist <code>POST /mcp</code>, bewusst außerhalb von <code>/api</code>, damit die beiden gegensätzlichen Bedeutungen nicht nur ein Pfadsegment auseinanderliegen."
+    ]
+  },
+  "outbound": {
+    "heading": "Einen MCP-Server mit Nessie verbinden",
+    "objects": {
+      "heading": "Katalogeinträge und Instanzen",
+      "intro": "Es gibt zwei Objekte, und die Unterscheidung ist wichtig:",
+      "items": [
+        "Ein <strong>Katalogeintrag</strong> ist die Definition eines Servers – sein Name, sein Transport, seine Authentifizierung. Er wird einmal geschrieben und kann geteilt werden.",
+        "Eine <strong>Instanz</strong> ist dieser Eintrag, installiert in einem Geltungsbereich, mit den Zugangsdaten, die ihn erreichen. Wird derselbe Eintrag für zwei verschiedene Teams installiert, entstehen zwei Instanzen."
+      ],
+      "appStore": "Die meisten Menschen berühren keines von beiden direkt. Der Zugang in der Admin-Oberfläche ist der App Store unter <code>/admin/apps</code>: Er durchsucht denselben Katalog, mit ausgeblendeten Verbindungsdetails, und <code>Verbinden</code> auf einem Eintrag erstellt eine Instanz. Betreiber, die die rohen Objekte wollen, nutzen <code>/api/mcp/catalog</code> und <code>/api/mcp/instances</code>.",
+      "discovery": "Ist ein Server noch nicht im Katalog, nimmt <code>POST /api/mcp/discover</code> eine URL entgegen und liefert zurück, was der Server über sich selbst sagt; <code>POST /api/mcp/library/import</code> übernimmt einen Eintrag aus der öffentlichen Serverbibliothek. Eine Erstverbindung lässt sich auch direkt aus einer URL mit <code>POST /api/apps/custom</code> anlegen."
+    },
+    "transports": {
+      "heading": "Transporte",
+      "http": "Nessie verbindet sich über HTTP mit Remote-Servern. Zwei Transporte funktionieren: Streamable HTTP (der aktuelle MCP-Transport) und der ältere HTTP+SSE-Transport. Wählen Sie <code>http</code>, es sei denn, der Server bietet nur <code>sse</code> an.",
+      "stdio": "<strong>Der Transport <code>stdio</code> wird für Connectors, die Sie selbst schreiben, abgelehnt.</strong> stdio bedeutet, dass der MCP-Server ein lokaler Prozess ist, den der Host startet, und das Ausführen beliebiger Programme innerhalb des Nessie-Servers kann ein Betreiber nicht sinnvoll prüfen. Server, die nur als Paket zur lokalen Ausführung veröffentlicht sind, fallen aus demselben Grund aus Bibliotheksimporten heraus. Ein Wert <code>ws</code> existiert im Protokollfeld und ist nicht umgesetzt – eine Verbindung, die ihn nutzt, schlägt fehl, sobald Nessie sie öffnen will."
+    },
+    "authentication": {
+      "heading": "Wie Nessie sich gegenüber dem Server ausweist",
+      "methods": "Ein Katalogeintrag deklariert eine von fünf Methoden: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> oder <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> ist Header-Injektion, und der Eintrag legt fest, welcher Header und welches Präfix gilt – also sind <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> und <code>X-Auth-Token: Token …</code> alle dieselbe Methode, nur unterschiedlich konfiguriert. Der Schlüssel selbst wird einmal mit <code>POST /api/mcp/instances/:instanceId/secret</code> eingefügt und ist danach nie wieder lesbar; keine Antwort der Instanz-Routen enthält einen Verweis auf Zugangsdaten.",
+      "oauth": "<code>oauth2</code> gibt es in zwei Formen. Ein Server mit festen Endpunkten hat sie in seinem Katalogeintrag. Ein Server, der Standard-Metadaten veröffentlicht, braucht gar nichts konfigurieren: Nessie liest die Dokumente zur geschützten Ressource und zum Autorisierungsserver und besorgt sich selbst einen Client über dynamische Client-Registrierung oder über das Client-ID-Metadatendokument, das er unter seinem eigenen Well-known-Pfad veröffentlicht. In beiden Fällen läuft der Handshake über <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, gefolgt von der Weiterleitung des Anbieters zurück zu <code>GET /api/mcp/oauth/callback</code>. Das State-Token ist einmalig verwendbar, wird in der Datenbank gehalten, ist zehn Minuten gültig, und PKCE wird immer verwendet.",
+      "personal": "Eine Regel überrascht viele: Selbst ein Organisationsinhaber kann kein persönliches oder OAuth-Token an jemand anderen anhängen. Ein geteiltes Zugangsdatum ist nur für einen API-Schlüssel-Eintrag möglich, der als solcher geprüft wurde; alles andere wird abgelehnt. Ein Zugangsdatum, das einer Person gehört, bleibt ein Zugangsdatum dieser Person."
+    },
+    "credentials": {
+      "heading": "Wo die Zugangsdaten liegen",
+      "body": "Connector-Geheimnisse und OAuth-Token-Pakete werden in Ihrer eigenen Postgres-Datenbank gespeichert, in zweckgebundenen AES-256-GCM-Umschlägen unter dem unabhängig versionierten Schlüsselring der Installation, und sind nur über undurchsichtige <code>secret_*</code>-Verweise adressierbar. Sie liegen bewusst <em>nicht</em> im externen Geheimnis-Tresor, der andere Nessie-Geheimnisse enthält. Eine Produktionsinstallation, deren verschlüsselter Speicher nicht konfiguriert ist, startet gar nicht erst, statt einen OAuth-Handshake abzuschließen, den sie danach ins Leere laufen ließe."
+    },
+    "reach": {
+      "heading": "Wohin eine Verbindung reicht",
+      "scopes": "Eine Instanz wird in einem von sechs Geltungsbereichen installiert: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> oder <code>user</code>. Dieser Geltungsbereich ist eine feste Obergrenze dafür, welche Läufe sie nutzen können, und Freigaben können ihn nur weiter einschränken, nie erweitern – ein Connector, den Sie mit Ihrem eigenen Konto installiert haben, kann sich so nicht unbemerkt zu einem organisationsweiten machen.",
+      "who": "Wer wo installieren darf, folgt demselben Muster: Organisationsinhaber und Administratoren verwalten Installationen in jedem Geltungsbereich; alle anderen installieren Connectors im eigenen Geltungsbereich <code>user</code> und sehen geteilte Installationen, zu denen sie Zugang haben."
+    },
+    "tools": {
+      "heading": "Einem Agenten ein Werkzeug geben",
+      "projection": "Eine Verbindung zu einem Server gibt seine Werkzeuge an niemanden weiter. Wird eine Instanz installiert, prüft Nessie sie und überträgt jedes angebotene Werkzeug in die Werkzeugregistrierung – das ist, was die Admin-Oberfläche unter <code>/admin/advanced/tools</code> zeigt: eingebaute Werkzeuge, MCP-Werkzeuge, Paketwerkzeuge und Computer-Werkzeuge in einer Liste, jeweils mit Quelle und Status.",
+      "status": "Ein übertragenes Werkzeug hat einen von drei Status: <code>active</code>, <code>pending_review</code> oder <code>disabled</code>. Werkzeuge aus einer Installation mit geteiltem Geltungsbereich erscheinen als <code>pending_review</code> und müssen auf dieser Seite genehmigt werden, bevor ein Agent sie sieht; Werkzeuge aus Ihrer eigenen Installation im Geltungsbereich <code>user</code> sind sofort aktiv, weil Sie die einzige betroffene Person sind. Die Prüfung ist wiederkehrend und keine einmalige Förmlichkeit: Stellt eine spätere Prüfung fest, dass sich die Beschreibung oder das Schema eines Werkzeugs geändert hat, kehrt es zu <code>pending_review</code> zurück und wird nicht mehr angeboten, bis jemand die Änderung ansieht.",
+      "whoMayCall": "Welche Agenten ein aktives Werkzeug dann aufrufen dürfen, wird auf zwei Arten entschieden:",
+      "callItems": [
+        "Eine über den App Store angelegte Verbindung <strong>setzt eine ausdrückliche Freigabe voraus</strong>. Ein Agent erhält das Werkzeug nur, wenn eine Freigabe es nennt, und die Freigabe wird gegen den aktuellen Fingerabdruck des Werkzeugs geprüft; ein geändertes Werkzeug braucht daher eine neue Entscheidung.",
+        "Andernfalls ist das Werkzeug für die Agenten im Geltungsbereich seines Bereichs standardmäßig eingeschaltet, und einzelne Agenten werden im Detailfenster des Werkzeugs ausgeschaltet."
+      ],
+      "grants": "Eine Freigabe nennt genau einen Akteur – eine Rolle oder einen Agenten, nie beides –, und eine Ablehnung schlägt eine Zulassung. Bei einer Verbindung im Geltungsbereich <code>user</code> stellt sich die Frage nicht: Jeder Agent, mit dem diese Person spricht, kann sie nutzen, und nur ein ausdrücklicher Ausschalter hält sie zurück.",
+      "wrongPlace": "Eine Stelle, die man leicht an der falschen Stelle sucht: <code>/settings/accounts</code> in der Admin-Oberfläche sind <em>verbundene Konten</em> – Slack, Postfächer, Modell-Abos und die OAuth-Verknüpfungen zu Linear, Jira, GitHub und Trello, die externe Boards speisen. MCP-Connectors finden Sie unter <code>/admin/apps</code>, und die Werkzeuge, die sie erzeugen, unter <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Freigabeschranken bei Werkzeugaufrufen",
+      "body": "Manche Werkzeugaufrufe halten an und warten auf eine Person. Tun sie das, schlägt der Lauf nicht fehl: Der Aufruf wird eingefroren – der Werkzeugname, ein Hash seiner Argumente und genug Zustand, um fortzufahren – und eine Freigabeanfrage erscheint unter <code>/api/approvals</code>, damit jemand sie beantwortet. Das Fortsetzen ist idempotent, sodass eine doppelte Freigabe den Aufruf nicht zweimal ausführen kann. Die entscheidende Person sieht eine begrenzte Zusammenfassung dessen, was gefragt wird; die genauen Argumente und der Ursprungslauf bleiben serverseitig.",
+      "intro": "Es gibt zwei verschiedene Schranken, und sie werden unterschiedlich konfiguriert.",
+      "items": [
+        "<strong>Strukturelle Schranken</strong> sind eine Eigenschaft bestimmter eingebauter Werkzeuge und nicht konfigurierbar. Der Versand von E-Mails aus dem eigenen Postfach eines Agenten oder aus einem verbundenen Postfach, das Senden eines Gmail-Entwurfs, das Trennen eines Mailkontos, das Anlegen, Ändern oder Absagen eines Kalendertermins und eine Browseraktion, die auf eine Website schreiben würde, bei der der Browser nicht angemeldet ist, sind alle so geschützt. Dafür gibt es ein Antwortfenster von 24 Stunden statt der üblichen 30 Minuten.",
+        "<strong>Richtlinienschranken</strong> kommen aus Richtlinienregeln für das Paar <code>tool</code>/<code>invoke</code>. Eine Regel, die einen Aufruf erlaubt, kann <code>requiresApproval</code> tragen; ohne verifizierte Freigabe liefert die Auswertung <code>APPROVAL_REQUIRED</code> zurück, statt auszuführen. Regeln werden deny-first ausgewertet und nach Geltungsbereich geordnet."
+      ],
+      "gap": "Welcher Admin-Bildschirm eine Richtlinienregel mit <code>requiresApproval</code> für ein Werkzeug anlegt, ist nicht bestätigt: Das Datenmodell und die Durchsetzung sind beide vorhanden, aber wir konnten den Bildschirm, der eine solche Regel schreibt, nicht ausfindig machen."
+    }
+  },
+  "inbound": {
+    "heading": "Einen Agenten von außen mit Nessie verbinden",
+    "intro": "Die andere Richtung. Nessie betreibt einen eigenen MCP-Server unter <code>POST /mcp</code>, über Streamable HTTP, und er ist zustandslos: Jeder Aufruf trägt seine eigene Zugangsdaten und ermittelt seinen eigenen Akteur, sodass es keine Sitzung gibt, die einen Client an eine Replik binden müsste. ChatGPT, Claude, Claude Code, Codex oder ein Agent auf dem Laptop einer Person können an Ihren Boards, Dokumenten und Kunden arbeiten, aus dem Werkzeug heraus, das diese Person ohnehin nutzt. Die Schritt-für-Schritt-Anleitung für jede App finden Sie unter <connect>ChatGPT, Claude und andere KI-Apps verbinden</connect>.",
+    "credential": {
+      "heading": "Was ein gekoppeltes Zugangsdatum tatsächlich ist",
+      "intro": "Das ist der Teil, den man richtig verstehen muss, denn das naheliegende Denkmodell – ein API-Schlüssel mit angehängten Berechtigungen – ist das falsche.",
+      "notIdentity": "<strong>Ein gekoppeltes Zugangsdatum ist nie eine Identität.</strong> Es nennt einen Menschen, und jeder Werkzeugaufruf läuft als dieser Mensch, gegen dieselben Dienstfunktionen, die auch die HTTP-Routen aufrufen. Ein Agent kann daher nichts erreichen, was die Person, die ihn ausgeliehen hat, nicht auch per Klick erreichen könnte. Geltungsbereiche können diese Reichweite nur einschränken; es gibt keinen Geltungsbereich, der sie erweitert.",
+      "liveness": "Die Lebendigkeit wird bei jedem einzelnen Aufruf neu gelesen und nie aus dem Token übernommen: Widerruf, Ablauf, die Token-Version des Benutzers, seine Mitgliedschaft in der Organisation und seine aktuelle Rolle. Eine Herabstufung, eine Deaktivierung oder ein „Melde mich überall ab“ wirkt beim nächsten Aufruf des Agenten und nicht erst beim Ablauf des Zugangsdatums.",
+      "token": "Das Token ist undurchsichtig, beginnt mit <code>nag1_</code>, wird nur als SHA-256-Hash gespeichert und ist 90 Tage gültig. Auf jeder anderen Route als dem MCP-Endpunkt wird es mit einem bestimmten <code>403</code> abgelehnt – es an anderer Stelle vorzulegen ist kein Teilerfolg, den man wiederholen könnte. Genau das verhindert, dass „Ich habe einem Agenten meine Boards geliehen“ zu „Ich habe ihm mein Konto geliehen“ wird."
+    },
+    "connect": {
+      "heading": "Zwei Wege zu verbinden",
+      "browser": "Eine App, die einen Browser öffnen kann – ChatGPT, Claude, Claude Code, Codex –, nutzt das MCP-Autorisierungsprofil: OAuth 2.1 mit PKCE (S256), dynamische Client-Registrierung unter <code>POST /mcp/oauth/register</code>, Erneuerungstoken und Resource Indicators. Die App schickt die Person zu <code>/settings/security</code>, sie wählt, was die App tun darf und welche ihrer Teams sie erreicht, und der Browser kehrt mit einem Code zur App zurück. Dessen Zugriffstoken gilt eine Stunde und wird erneuert; die Verbindung besteht 90 Tage.",
+      "device": "Ein Kommandozeilen-Agent steuert keinen Browser und kann keine Callback-URL hosten, daher koppelt er sich stattdessen mit dem Device-Autorisierungsfluss (RFC 8628).",
+      "steps": [
+        "Der Agent ruft <code>POST /mcp/auth/device</code> mit einem <code>clientName</code> und den gewünschten <code>scopes</code> auf. Er erhält einen <code>device_code</code>, einen kurzen <code>user_code</code>, eine <code>verification_uri</code> und eine <code>verification_uri_complete</code> mit dem bereits eingesetzten Code in der Abfrage sowie das Abfrageintervall <code>interval</code> und <code>expires_in</code>. Er gibt die URI aus.",
+        "Eine Person öffnet diese URI angemeldet unter <code>/settings/security</code>. Sie sieht, welcher Agent fragt, in wessen Konto er arbeiten würde, bis wann und genau was er tun könnte – und wählt <strong>Zulassen</strong> oder <strong>Nicht zulassen</strong>.",
+        "Der Agent fragt <code>POST /mcp/auth/token</code> mit dem <code>deviceCode</code> ab und beachtet <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> und <code>access_denied</code>. Bei Erfolg erhält er <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "In jedem Fall gibt es einen menschlichen Schritt, denn das Zugangsdatum übernimmt die Berechtigungen einer Person, also muss eine Person entscheiden, sie zu verleihen. Hier wird kein Zugriff aus dem Nichts erzeugt. Das Verbinden lässt sich außerdem für eine ganze Organisation unter <code>/admin/security?tab=programs</code> ausschalten, und diese Antwort wird geprüft, wenn jemand eine Verbindung erlaubt, nicht erst, wenn ein Agent sie startet."
+    },
+    "discovery": {
+      "heading": "Erkennung",
+      "chain": "Ein nicht authentifiziertes <code>POST /mcp</code> antwortet mit <code>401</code> und einem Header <code>WWW-Authenticate</code>, der auf <code>/.well-known/oauth-protected-resource</code> verweist (RFC 9728); dieses nennt diesen Ursprung als Autorisierungsserver. Seine Metadaten unter <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nennen die Endpunkte für Registrierung, Autorisierung, Token und Widerruf. Diese Kette braucht ein Client, sobald er die Adresse hat. Um die Adresse ausgehend von einer Domain zu finden, liest ein Agent <code>/.well-known/ai-catalog.json</code>, das die Server Card unter <code>/mcp/server-card</code> nennt (MCP Server Cards, SEP-2127). Die Endpunkte des Device-Flows stehen im Dokument der geschützten Ressource unter <code>x-nessie-device-authorization</code>.",
+      "alias": "Eine Installation kann auch unter einer zweiten, kürzeren Adresse antworten: Die <code>https://nessie.works/mcp</code> der Nessie Cloud wird an die API weitergeleitet, und ein Client, der so kam, bekommt diese Adresse als Ressource zurückgegeben, während die Anmeldung bei der API bleibt. Eine Weiterleitung würde nicht genügen, denn ein Client lehnt Metadaten ab, die eine andere Adresse nennen als die, die er bekommen hat. Der Betreiber trägt diese Ursprünge in <code>NESSIE_MCP_ALIAS_ORIGINS</code> ein."
+    },
+    "scopes": {
+      "heading": "Scopes und Werkzeuge",
+      "intro": "Scopes sind mit Absicht grob gehalten – ein Scope, den niemand erklären kann, setzt auch niemand richtig. Eine Verbindung, die mehr als ein Team erreicht, listet sie mit <code>nessie_team_list</code> auf, und jedes andere Werkzeug nennt dann seine <code>teamId</code>.",
+      "scopeHeader": "Scope",
+      "reachesHeader": "Erreicht",
+      "rows": {
+        "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
+        "boardsWrite": "Tickets anlegen, bearbeiten und verschieben sowie alles auf ihnen",
+        "documentsRead": "Wissensbereiche, Dokumente und Tabellen",
+        "documentsWrite": "Sie entwerfen und bearbeiten sowie um die Veröffentlichung eines Dokuments bitten",
+        "clientsRead": "Das Kundenpostfach, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
+        "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Unterhaltungen, Kontaktlisten und das Vorbereiten von Newslettern",
+        "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine SMS. Wird nie angehakt, sofern die Person es nicht selbst tut",
+        "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut"
+      },
+      "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
+      "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."
+    },
+    "publishing": {
+      "heading": "Ein Dokument zu veröffentlichen ist eine Freigabe, nie ein Scope",
+      "rule": "Agenten entwerfen; eine Person veröffentlicht. Diese Regel wird für die eigenen Agenten von Nessie durchgesetzt, indem ein Agent als Akteur rundweg abgelehnt wird – aber ein gekoppeltes Zugangsdatum wird als <em>Person</em> aufgelöst, daher kann diese Ablehnung es nicht erfassen. Die Schranke muss an anderer Stelle liegen.",
+      "approval": "Daher veröffentlicht <code>nessie_doc_publish</code> nicht. Es öffnet eine Freigabe <code>knowledge.page.publish</code> – dieselbe, die auch ein Nessie-Agent öffnet – und liefert <code>{ status: \"awaiting_approval\", approvalId }</code> zurück. Eine Abfrage liefert dieselbe Anfrage zurück, statt eine zweite zu öffnen. Die Entscheidung fällt so, wie jede andere Veröffentlichungsentscheidung in Nessie fällt: durch eine Person, über dieses Dokument, in dem Moment, in dem es existiert.",
+      "noScope": "<strong>Einen Veröffentlichungs-Scope gibt es bewusst nicht.</strong> Es gab einen – ein Häkchen bei der Kopplung, das besagte, dieser Agent dürfe veröffentlichen –, und er wurde abgeschafft. Er entschied einmal und für neunzig Tage eine Frage, die das Produkt überall sonst pro Dokument stellt, und entschied sie, bevor das Dokument existierte; die Person, die das Häkchen setzte, konnte daher nicht wissen, was sie zur Veröffentlichung freigab. <code>nessie_doc_publish</code> braucht <code>documents_write</code>, denn Fragen ist nicht kostenlos – es liest die Seite und legt jemandem eine Entscheidung vor –, aber dieser Scope gewährt nichts in Bezug auf die Veröffentlichung.",
+      "identities": "Zwei Identitäten werden auf der Anfrage festgehalten, und die Unterscheidung trägt Gewicht. Der <strong>Anfragende ist das Zugangsdatum</strong>, nie der Mensch, in dessen Namen es handelt. Der <strong>erforderliche Genehmiger ist dieser Mensch</strong>, und nur er darf antworten. Würde die Anfrage die Person als Anfragende nennen, würde die Regel, die verhindert, dass jemand die eigene Anfrage genehmigt, ausgerechnet die eine Person ausschließen, die entscheiden darf."
+    },
+    "revoking": {
+      "heading": "Sehen und Widerrufen, was gekoppelt ist",
+      "list": "Die eigenen gekoppelten Agenten einer Person stehen unter <code>/settings/security</code>, jeweils mit einer Bezeichnung und einem Widerrufs-Schalter. Ein Inhaber oder Administrator der Organisation sieht jedes Zugangsdatum der Organisation unter <code>/admin/security?tab=programs</code> – wie es heißt, was es darf, ob es aktiv ist und wessen Konto es sich leiht – und kann jedes davon widerrufen. Die persönliche Liste bleibt auf die eigene Person beschränkt: Eine Liste aktiver Zugangsdaten ist eine Liste von Einstiegspunkten, kein allgemeiner Lesestoff.",
+      "audit": "Schreibvorgänge über ein Zugangsdatum werden dem ausleihenden Menschen zugeschrieben und tragen die ID des Zugangsdatums in den Audit-Metadaten, sodass das Protokoll die eigene Änderung einer Person von einer unterscheiden kann, die ihr Agent für sie vorgenommen hat."
+    },
+    "gaps": {
+      "heading": "Was noch nicht verfügbar ist",
+      "intro": "Ausdrücklich, denn der Abstand zwischen den Fähigkeiten eines Protokolls und denen eines bestimmten Servers ist der Ort, an dem Dokumentation meist versagt:",
+      "items": [
+        "Unterhaltungen, Kanäle, Läufe und die Verwaltung von Agenten sind über MCP nicht freigegeben.",
+        "Ein Programm bereitet einen Newsletter vor, und eine Person sendet ihn: Nichts sendet, plant oder löscht eine Kampagne, und die E-Mail selbst wird im Editor geschrieben.",
+        "Das Verknüpfen und Zusammenführen von Kontakten, Änderungen am CRM-Schema, Importe und die Einrichtung von Kanälen bleiben im Browser bei einer Person.",
+        "Der Verbindungsschalter ist eine Einstellung auf Organisationsebene. Überschreibungen auf Teamebene oder persönlich kann heute weder ein Team noch eine Person setzen."
+      ]
+    }
+  }
+}

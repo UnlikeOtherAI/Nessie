@@ -265,7 +265,7 @@
             "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
             "working": "Qed niċċekkja l-partenzi tal-Ġimgħa…",
             "checked": "Il-kamra 4 hi vakanti mis-10:00 nhar il-Ġimgħa",
-            "agent": "Reception",
+            "agent": "Riċeviment",
             "subject": "Früher Check-in",
             "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
             "chip": "Mwieġeb bil-Ġermaniż f’2 minuti"
@@ -289,7 +289,7 @@
           "title": "Iqajjem dak li ma jistax jiffissa",
           "text": "Mistieden jixtieq checkout tard f’ġurnata mimlija. L-aġent jistaqsi fi #reception, u l-persuna fuq ix-xift tiddeċiedi b’kklikk waħda.",
           "demo": {
-            "channel": "reception",
+            "channel": "riċeviment",
             "members": "3 persuni · 1 aġent",
             "person": "Persuna tar-reception",
             "agent": "Sam",
@@ -328,11 +328,11 @@
           ]
         },
         "reviews": {
-          "label": "Reviews",
+          "label": "Reviżjonijiet",
           "title": "Kull review tingħata tweġiba, bl-istil tiegħek.",
-          "summary": "Review tasal fuq Google jew Instagram. L-aġent iwieġeb kif għallimtu int; ilment jistenna persuna.",
+          "summary": "Reviżjoni tasal fuq Google jew Instagram. L-aġent iwieġeb kif għallimtu int; ilment jistenna persuna.",
           "stages": [
-            "Review ippubblikat",
+            "Reviżjoni ippubblikata",
             "Jaqra l-prenotazzjoni",
             "Iħejji t-tweġiba",
             "Skont ir-regoli tiegħek",
@@ -555,7 +555,7 @@
         },
         {
           "title": "Jistenna l-approvazzjoni tiegħek biex jibgħat",
-          "text": "Kull applikazzjoni tiġi abbozzata mid-dokumenti tiegħek u tistenna lill-persuna responsabbli biex taqrahom u tagħfas Approve.",
+          "text": "Kull applikazzjoni tiġi abbozzata mid-dokumenti tiegħek u tistenna lill-persuna responsabbli biex taqrahom u tagħfas Approva.",
           "demo": {
             "ask": "Ibgħat l-għotja żgħira ta’ Sport England · £9,800",
             "chip": "Approvata minn Hana · mibgħuta"
@@ -732,7 +732,7 @@
           "text": "Il-bordijiet u d-database tiegħek jinqraw kull lejla għal kull rwol miftuħ. Dak li jaqbel jiġi skorjat u jistenna filgħodu.",
           "demo": {
             "source": "Bordijiet + database · 6 rwoli miftuħa",
-            "query": "Senior QS, Manchester",
+            "query": "Surveyor tal-kwantitajiet anzjan, Manchester",
             "found": [
               "J. Okafor · QS, 7 snin, avviż ta’ 4 ġimgħat",
               "M. Lindqvist · QS senior, kuntratt",
@@ -786,7 +786,7 @@
       ],
       "lines": {
         "tenders": {
-          "label": "Tenders",
+          "label": "Sejħiet għall-offerti",
           "title": "Kull portal tal-kunsill li tlabt, maqra kull lejla.",
           "summary": "Itlob kull kunsill tal-pajjiż u l-aġent isibhom kollha, jimmappja l-portal ta’ kull wieħed, jaqrahom matul il-lejl u jżomm dawk li jaqblu mal-istudjo.",
           "stages": [
@@ -876,7 +876,7 @@
       ],
       "lines": {
         "tenders": {
-          "label": "Tenders",
+          "label": "Sejħiet għall-offerti",
           "title": "Kull xogħol pubbliku fiż-żona tiegħek, misjub fil-jum li jitpoġġa.",
           "summary": "Kunsilli, assoċjazzjonijiet tad-djar u skejjel jippubblikaw ix-xogħol tagħhom. L-aġent jaqra kollox u jżomm ix-xogħlijiet li l-kumpanija tiegħek tista’ tagħmel.",
           "stages": [

@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Kaks viisi kirjutada paljudele klientidele ilma, et keegi peaks sama sõnumit nelikümmend korda kirjutama. <strong>Väljuv sõnumipartii</strong> on üks lühike sõnum kõigile kontaktiloendis olevatele inimestele, ühel tekst- või e-kanalil, kontrollitud ja saadetud üks kord. <strong>Väljuv kast</strong> hoiab sõnumeid, mille agent kirjutas igale inimesele eraldi, näiteks tutvustuse igale leitud kohvikule, ja sina kontrollid neid ükshaaval.",
+      "Midagi ei lähe välja, enne kui inimene vajutab Saada või ajastab selle. Kujundatud e-kirja kogu loendile kasuta selle asemel <newsletters>uudiskirja</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Kliendid</strong> › <strong>Väljuvad sõnumid</strong> › <strong>Partiid</strong> loetleb iga partii, ülaosas <strong>Uus partii</strong>.",
+      "<strong>Kliendid</strong> › <strong>Väljuvad sõnumid</strong> › <strong>Mallid</strong> hoiab sõnastusi, mida sinu meeskond taaskasutab.",
+      "Ava jaotises <strong>Kontaktid</strong> kontaktiloend ja vajuta <strong>Saada sellele loendile sõnum…</strong>, et sellele partii alustada. Kitsal ekraanil on see jaotises <strong>Veel</strong>.",
+      "<strong>Kliendid</strong> › <strong>Väljuv kast</strong> asub postkasti kohal: <strong>Vaata üle</strong>, <strong>Ajastatud</strong>, <strong>Agendi juures</strong>, <strong>Saadetud</strong> ja <strong>Vahele jäetud</strong>.",
+      "Kui agent on ette valmistanud sõnumeid, on tema kaardil sinu vestluses nupp <strong>Vaata üle väljuvas kastis</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Tekst- või e-kanal, mis on Klientidega ühendatud, ja luba sellel vastata. Vaata <channels>Kliendikanaleid</channels>.",
+      "Kontaktiloend inimestega, keda tahad kätte saada. Vaata <lists>Kontaktid ja CRM</lists>.",
+      "Turunduse sõnumite puhul on iga inimese kirjel kinnitatud nõusolek. Ilma selleta jäetakse need sinu eest välja."
+    ]
+  },
+  "batch": {
+    "title": "Saada sõnum loendile",
+    "steps": [
+      "Mine <strong>Kliendid</strong> › <strong>Väljuvad sõnumid</strong> ja vajuta <strong>Uus partii</strong>.",
+      "Anna sellele <strong>Nimi</strong>. Seda näeb ainult sinu meeskond.",
+      "Jaotises <strong>Saada alates</strong> vali kanal ja jaotises <strong>Kellele</strong> kontaktiloend.",
+      "Vali <strong>Eesmärk</strong>. <strong>Turundus</strong> jõuab ainult inimesteni, kelle turundusnõusolek on kinnitatud. <strong>Teenus</strong> on selleks, et inimesed midagi teaksid, näiteks sulgemisest, ja ei jõua kunagi nendeni, kes vastasid STOP.",
+      "Vali kinnitatud mall või vali <strong>Kirjuta oma sõnum</strong> ja kirjuta see. E-kiri vajab ka <strong>Teemat</strong>. Lisa väli, näiteks eesnimi, ja iga inimene saab oma sõnumi.",
+      "Vajuta <strong>Loo mustand</strong>. Partii leht avaneb ja salvestab iga muudatuse, kui teed.",
+      "Et jõuda iga inimeseni tema enda keeles, lülita sisse <strong>Tõlgi iga inimese jaoks</strong>. Jaotises <strong>Millal</strong> vali <strong>Kohe, kui vajutan Saada</strong> või <strong>Valitud ajal</strong>.",
+      "Vajuta <strong>Vaata üle…</strong>. Nessie loeb loendi ja näitab, kes seda saab, kes ei saa ja miks, iga keele kohta ühe näidise ning hinnangulise maksumuse.",
+      "Vajuta <strong>Saada … inimesele</strong> või <strong>Ajasta … inimesele</strong>, kui valisid aja."
+    ],
+    "after": [
+      "Sõnumid lähevad välja mõned minutis ja sa võid lehe sulgeda. Iga sõnum on tavaline vestlus, seega vastus jõuab Klientide postkasti ja on märgitud partiiga, millest see tuli."
+    ],
+    "figure": {
+      "alt": "Partii dialoog Vaata üle ja saada, kus on kanal, adressaadid, need, kes on välja jäetud, ja näidissõnum igas keeles.",
+      "caption": "Vaata üle näitab täpselt, mida iga keel ütleb ja kes on välja jäetud, enne kui midagi läheb."
+    }
+  },
+  "delivery": {
+    "title": "Jälgi partiid saatmise ajal",
+    "text": [
+      "Ava partii jaotisest <strong>Partiid</strong>. Leht loeb saadetud, vastatud, ebaõnnestunud, mitte saadetud ja kinnitamata sõnumid, ning <strong>Saajad</strong> loetleb iga inimese koos sellega, mis juhtus. <strong>Näita saajaid</strong> piirab loendit ja rida avab selle inimese vestluse.",
+      "Kui saatmine peatub — näiteks tekstikrediiti pole piisavalt — ütleb leht, miks. Paranda see ja vajuta <strong>Jätka</strong>. Paus teenusepakkuja limiidi tõttu jätkub iseenesest. Partii peatamiseks ava <strong>Veel</strong> › <strong>Peata saatmine</strong>; juba saadetud sõnumeid ei saa tagasi võtta."
+    ]
+  },
+  "templates": {
+    "title": "Hoia sõnastused mallides",
+    "steps": [
+      "Mine <strong>Kliendid</strong> › <strong>Väljuvad sõnumid</strong> › <strong>Mallid</strong> ja vajuta <strong>Uus mall</strong>.",
+      "Täida <strong>Nimi</strong>, <strong>Milleks see on</strong> ja <strong>Kirjutatakse esmalt</strong>, seejärel vajuta <strong>Loo mall</strong>.",
+      "Kirjuta sõnastus iga kanali jaoks. Tekst võib olla kuni 1600 tähemärki; e-kirjal on teema ja sõnum.",
+      "Vajuta <strong>Lisa keel</strong> või kasuta esimesel keelel nuppu <strong>Tõlgi…</strong>, et lisada teised.",
+      "WhatsAppi puhul ava sõnastuse menüü ja vali <strong>Esita kinnitamiseks</strong>. Meta kontrollib iga WhatsAppi sõnastust enne, kui see saab vestluse avada."
+    ],
+    "after": [
+      "Malli saab panna ka vastusesse postkastis nupuga <strong>Lisa mall</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Kontrolli, mida agent ette valmistas",
+    "steps": [
+      "Lase kanali haldajal lisada sinu meeskonna agent tekst- või e-kanalile valikuga <strong>Päringul</strong>. Selle agendiga vestluses palu tal sõnumid ette valmistada, et sina neid kontrolliksid, mitte ei saadaks.",
+      "Agent postitab kaardi, mis ütleb, mitu ta ette valmistas. Vajuta <strong>Vaata üle väljuvas kastis</strong> või ava <strong>Kliendid</strong> › <strong>Väljuv kast</strong> › <strong>Vaata üle</strong>.",
+      "Ava sõnum. Esimesena on sõnum, koos sellega, kellele see läheb ja kellelt see tuleb. Selle all näitab <strong>Miks see sõnum</strong>, miks agent need inimesed valis, mida ta leidis ja tõendeid.",
+      "Oled ühe arutluseosaga valmis? Vajuta selle pealkirja, et see kokku voltida. See jääb iga sõnumi jaoks kokku volditud, mille avad sellel seadmel; vajuta uuesti, et avada.",
+      "Muuda teemat või teksti, kui soovid. <strong>Võta minu muudatused tagasi</strong> paneb tagasi agendi versiooni.",
+      "Vajuta <strong>Saada e-kiri</strong> või <strong>Saada tekst</strong>, või <strong>Ajasta…</strong>, et saata hiljem. Avaneb järgmine sõnum."
+    ],
+    "after": [
+      "Pole õige? <strong>Saada tagasi agendile…</strong> palub uut kirjutamist koos sinu märkusega, mis võib kehtida kõigile sama päringu sõnumitele. <strong>Jäta vahele</strong> paneb ühe kõrvale; <strong>Vaata uuesti üle</strong> toob selle tagasi.",
+      "Agendi seadistamiseks, mis uurib ettevõtete nimekirja ja valmistab igale ette sõnumi, vaata <salesAgent>Müügi uurimisagendi seadistamine</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Väljuv kast, kus on nimekiri ettevalmistatud e-kirjadest vaatamiseks ja üks avatud selle kõrval: e-kiri esimesena, siis põhjus, miks agent just selle inimese valis.",
+      "caption": "Iga ettevalmistatud sõnum kannab agendi põhjendusi ja tõendeid, nii et saad kiiresti otsustada."
+    }
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Partii, mida seadistatakse. Midagi ei saadeta."
+      },
+      {
+        "term": "Pakutud",
+        "meaning": "Agent kirjutas partii ja ootab, et inimene selle kinnitaks."
+      },
+      {
+        "term": "Ajastatud",
+        "meaning": "Partii läheb välja näidatud ajal. Tühista see, et midagi muuta."
+      },
+      {
+        "term": "Saadetakse",
+        "meaning": "Sõnumid lähevad välja mõned minutis."
+      },
+      {
+        "term": "Peatatud",
+        "meaning": "Saatmine peatus. Leht ütleb, kas see ootab sind või jätkub iseenesest."
+      },
+      {
+        "term": "Ei saadetud",
+        "meaning": "Loendis olevat inimest ei saadetud, põhjusega: vastas STOP, nõusolekut pole, numbrit pole või partii viimase 24 tunni jooksul."
+      },
+      {
+        "term": "Kinnitamata",
+        "meaning": "Teenusepakkuja võttis sõnumi vastu, kuid ei öelnud kunagi, kas see jõudis kohale. Seda ei saadeta uuesti, nii et keegi ei saa seda kaks korda."
+      },
+      {
+        "term": "Vaatamiseks",
+        "meaning": "Ettevalmistatud sõnum, mis ootab inimest väljuvas kastis."
+      },
+      {
+        "term": "Agendi juures",
+        "meaning": "Sõnum, mille saatsid tagasi koos märkusega, ootab agendi uut kirjutust."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Partii jõuab kuni 500 inimeseni ja keegi ei saa rohkem kui ühe partii 24 tunni jooksul.",
+      "Turunduse tekstsõnumitele lisatakse loobumise rida ja turunduse e-kirjadele loobumise link sinu eest.",
+      "Kui agent pakub partiid, kinnitab selle kanali haldaja selle oma vestluse kaardilt.",
+      "Saad seadistada WhatsAppi partiid ja saada nende mallid kinnitatud, kuid WhatsAppi partiid ei ole veel kohale toimetatud. Praegu kasuta teksti või e-kirja.",
+      "Väljuv kast töötab tekst- ja e-kanalitel. Isiklik assistent ei valmista ette väljuva kasti sõnumeid; seda teeb kanali agent."
+    ]
+  }
+}

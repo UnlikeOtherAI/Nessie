@@ -1,0 +1,94 @@
+{
+  "intro": "Nessie’deki elektronik tablolar, ekibinizin yazdığı her şeyin yanında Belgeler’de durur. Birkaç kişi ve ajan aynı elektronik tabloda aynı anda çalışabilir, her değişiklik canlıdır ve bir hata asla kalıcı olmasın diye sizin için sürümler alınır.",
+  "sections": {
+    "find": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Sol kenar çubuğunda <strong>Belgeler</strong>’i açın, bir klasöre gidin ve bir elektronik tabloyu açın. Elektronik tabloların bir ızgara simgesi vardır.",
+        "Bir projede, proje menüsünde <strong>Belgeler</strong>’i açın.",
+        "Açık bir elektronik tablonun altındaki çubuk, eylemlerini tutar: sırala, filtrele, bul, <strong>Sürüm kaydet</strong>, <strong>Geçmiş</strong>, <strong>Dışa aktar</strong> ve <strong>Tam ekran</strong>."
+      ]
+    },
+    "create": {
+      "title": "Bir elektronik tablo oluşturun",
+      "steps": [
+        "Elektronik tablonun gideceği klasörü açın.",
+        "<strong>Yeni</strong> → <strong>Elektronik tablo</strong>’ya basın.",
+        "Bir <strong>Başlık</strong> yazın ve <strong>Oluştur</strong>’a basın. Boş ızgara açılır."
+      ]
+    },
+    "import": {
+      "title": "Bir Excel ya da CSV dosyası getirin",
+      "steps": [
+        "Klasörü açın ve <strong>Yeni</strong> → <strong>Yükle…</strong>’yi seçin ya da dosyayı klasöre sürükleyin.",
+        "Bir .xlsx, .csv ya da .tsv dosyası seçin. Burada düzenleyebileceğiniz bir elektronik tablo olur.",
+        "İçe aktarma bittiğinde notu okuyun: <strong>Hiçbir şey düşmeden içe aktarıldı.</strong> ya da bu sürümün taşıyamadığı şeylerin bir listesi."
+      ],
+      "after": [
+        "Eski .xls dosyaları içe aktarılamaz. Bunları Excel’de açın, .xlsx olarak kaydedin ve o dosyayı yükleyin."
+      ]
+    },
+    "edit": {
+      "title": "Izgarada çalışın",
+      "items": [
+        "<strong>Formüller ve biçimlendirme.</strong> Formüller, sayı biçimleri, yazı tipleri, renkler, kenarlıklar, dondurulmuş satırlar ve sütunlar ile bir elektronik tablodaki birden fazla sayfa hepsi çalışır. <strong>Biçim</strong>, biçimlendirme araç çubuğunu gösterir ya da gizler.",
+        "<strong>Sıralama.</strong> Bir aralık seçin ve <strong>Sırala…</strong>’ya basın. Bir ya da daha fazla sütuna göre sıralayın ve başlıkları üstte tutmak için <strong>Verilerin başlık satırı var</strong>’ı işaretleyin.",
+        "<strong>Filtre.</strong> <strong>Filtre</strong>, her sütuna bir filtre ekler. İşaretlediğiniz değerlere göre ya da <strong>Büyüktür</strong> ya da <strong>Metin içerir</strong> gibi bir koşula göre filtreleyin. ızgaranın üstündeki şerit, kullanımda olan filtreleri listeler; <strong>Tümünü temizle</strong> bunları kaldırır.",
+        "<strong>Bul &amp; değiştir.</strong> Bu sayfada, tüm sayfalarda ya da bir aralıkta arayın; büyük/küçük harfi eşleştirme, tam hücreleri eşleştirme, formüllerin içinde arama ya da düzenli ifadeler kullanma seçenekleriyle.",
+        "<strong>Tam ekran.</strong> Pencereyi ızgarayla doldurur."
+      ]
+    },
+    "together": {
+      "title": "Birlikte çalışın",
+      "text": [
+        "Elektronik tablo açık olan herkes, birbirinin değişikliklerini olduğu anda görür ve en üstte kimin orada olduğunu görür. Bağlantınız kesilirse yazmaya devam edebilirsiniz: düzenlemeleriniz bekler ve çevrimiçi olduğunuzda gönderilir."
+      ]
+    },
+    "versions": {
+      "title": "Sürümler ve geri dönmek",
+      "text": [
+        "Bir elektronik tablonun taslağı ve Yayınla düğmesi yoktur: yazdığınız şey hemen kaydedilir. Sürümler güvenlik ağınızdır."
+      ],
+      "items": [
+        "<strong>Sürüm kaydet</strong>, dönebileceğiniz adlandırılmış bir sürüm kaydeder.",
+        "Nessie, satır silmek gibi yıkıcı bir şeyden önce, birkaç sessiz dakikadan sonra ve her 200 düzenlemede de kendiliğinden bir sürüm alır. Bir bildirim neyin olduğunu ve bunu kimin yaptığını söyler; yanında <strong>Geri yükle</strong> bulunur.",
+        "<strong>Geçmiş</strong> sürümleri listeler. Herhangi birini .xlsx olarak indirin ya da birini geri yükleyin; geçerli durum önce bir sürüm olarak kaydedilir, bu yüzden geri yüklemek hiçbir şeyi kaybettirmez."
+      ]
+    },
+    "export": {
+      "title": "İndirin",
+      "steps": [
+        "<strong>Dışa aktar</strong>’a basın.",
+        "<strong>Excel çalışma kitabı (.xlsx) — her sayfa</strong> ya da <strong>CSV (.csv) — bir sayfa, görüntülendiği gibi değerler</strong> ve sayfayı seçin.",
+        "<strong>İndir</strong>’e basın."
+      ],
+      "after": [
+        "Bir filtrenin gizlediği satırlar dosyada gizli kalır, ama filtrenin kendisi kaydedilmez."
+      ]
+    },
+    "agents": {
+      "title": "Elektronik tablolarda ajanlar",
+      "text": [
+        "Bir sohbette bir ajandan bir elektronik tabloyu doldurmasını, düzenlemesini ya da kontrol etmesini isteyin. Açık olan aynı canlı elektronik tabloda çalışır; böylece hücrelerin değiştiğini izlersiniz. Bir ajanın düzenlemeleri onay için tutulmaz: sizin geri alabilmenizi sağlayan otomatik sürümlerdir ve bildirim, hangi ajanın neyi yaptığını söyler."
+      ]
+    },
+    "good": {
+      "title": "Bilmeniz iyi olur",
+      "items": [
+        "İçe aktarılan bir dosyadaki birleştirilmiş hücreler dosyada tutulur ama birleştirilmiş olarak gösterilmez. Veri doğrulama, hücre yorumları, grafikler, resimler ve pivot tablolar henüz desteklenmiyor.",
+        "Bir elektronik tablo, diğer her belge gibi içinde bulunduğu klasörün erişimini izler. Bkz. <documents>Kimin neyi görebildiği</documents>.",
+        "Bir elektronik tablodaki değişiklik, klasörü değişiklikler için izleyen bir ajanı uyandırmaz."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Sahip sütununda bir filtre, otomatik sürüm bildirimi, biçimlendirme araç çubuğu ve eylem çubuğu olan bir elektronik tablo.",
+      "caption": "Kullanımda bir filtre ve bir ajan satır silmeden önce Nessie’nin aldığı bir sürümün bildirimi."
+    },
+    "phone": {
+      "alt": "Telefonda aynı elektronik tablo.",
+      "caption": "Elektronik tablolar telefonlarda da çalışır."
+    }
+  }
+}

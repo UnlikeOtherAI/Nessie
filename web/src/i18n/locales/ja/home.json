@@ -79,7 +79,7 @@
           "channel": "support",
           "members": "6人 · エージェント1体",
           "person": "Tomas Novak",
-          "agent": "Triage",
+          "agent": "トリアージ",
           "ask": "#4821 をお願いできる？",
           "reply": "対応します。返金は承認待ちの状態です。",
           "chip": "40秒で着手"
@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "データを置きたい場所で動かす。",
-        "text": "Nessieは選んだインフラでホスト可能。組織内での利用なら無料です。"
+        "text": "企業のお客様は、組織のインフラ上でNessieプラットフォームをホストできます。ご自身のマシンを接続するにはNessie Computerをインストールしてください。"
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "招待をリクエスト"
     },
     "selfHost": {
-      "title": "自社でホストしたい方へ",
-      "text": "組織内での利用なら、お好きなインフラでNessieを動かせます。",
-      "cta": "ホスティングガイド"
+      "title": "企業向けホスティング",
+      "text": "企業のお客様は、自社のインフラ上にNessieプラットフォームをデプロイできます。ご自身のマシンを接続するにはNessie Computerをインストールしてください。",
+      "cta": "企業向けホスティングガイド"
     },
     "byo": {
       "title": "お手持ちのAIアカウントを使う",
@@ -336,7 +336,7 @@
       },
       {
         "value": "選べる",
-        "label": "組織内での利用に合わせて、インフラを自由に"
+        "label": "企業向けホスティングのインフラを自由に選択"
       }
     ]
   },
@@ -374,7 +374,7 @@
     },
     "spec": {
       "host": {
-        "label": "host",
+        "label": "ホスト",
         "value": "Docker ComposeまたはTerraform",
         "detail": "pgvector付きPostgreSQL 17"
       },
@@ -394,9 +394,9 @@
         "detail": "macOS、Linux、Windowsのマシン"
       },
       "data": {
-        "label": "data",
+        "label": "データ",
         "value": "EU製",
-        "detail": "お客様のインフラ、お客様のデータ"
+        "detail": "自社のインフラで企業向けホスティング"
       }
     }
   },

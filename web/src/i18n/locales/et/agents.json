@@ -1,0 +1,58 @@
+{
+  "intro": "Igas tiimis on selgeid ja korduvaid töid, mis pole kellegi lemmikud: hommikune kontroll, esimene vastus, kokkuvõte või järeltegevus. Nessies saad need anda agendile — tehisintellektil põhinevale kolleegile, kellel on nimi, ametijuhend ja ainult sinu antud ligipääsud. Ta teeb töö ära seal, kus su tiim niigi suhtleb.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 inimest · 2 agenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "kontrolli eilseid hilinenud tarneid ja koosta vabanduskirjade mustandid",
+    "reply": "Leidsin 4 hilinenud tarnet. Mustandid on valmis, saad need üle vaadata ja saata.",
+    "chip": "Vestluslõimes tehtud · 4 mustandit ootab kinnitamist"
+  },
+  "describe": {
+    "title": "Kirjelda ülesannet ja agent seadistatakse",
+    "text": "Ava <strong>New agent</strong> ja kirjelda Agent Designerile oma sõnadega, mida vajad. See küsib puuduva info kohta ja koostab vestluse kõrvale mustandi — nime, juhised, mudeli, veebiligipääsu ja selle, kes saab agenti kasutada. Muuda soovitut, vajuta <strong>Create agent</strong> ja agent on tööks valmis.",
+    "figureAlt": "Agent Designeri vestlus uue Delivery Helperi-nimelise agendi seadistuse kõrval",
+    "link": "Samm-sammult: <guide>loo agent</guide>."
+  },
+  "access": {
+    "title": "Ainult sinu antud ligipääsud",
+    "text": "Vaikimisi pääseb agent ligi ainult Nessie enda tööriistadele. Lülita sisse rakendused, mida ta tohib kasutada, kas ta võib kasutada tiimi brauserit ja arvuteid ning kas tal on e-posti aadress. Muudatus salvestub kohe lülitit vajutades. <strong>Check access</strong> selgitab lihtsas keeles, millele agent ligi pääseb ja miks.",
+    "figureAlt": "Agendi Access-vahekaart, avatud vahekaardilt Täpsemalt, kus iga tööriista ja rakenduse jaoks on eraldi lüliti",
+    "link": "Vaata, kuidas <guide>valida, mida agent kasutada võib</guide> ja kuidas <browsers>agendid brausereid kasutavad</browsers>."
+  },
+  "where": {
+    "title": "Agent töötab seal, kus su tiimgi",
+    "text": "Palu midagi oma vestluses isiklikul assistendil, kirjuta agendile otse või maini teda kanalis. Kui kanal on aktiivne, vastab agent sinu sõnumi all vestluslõimes, nii jääb põhivestlus loetavaks. Jagatud agendid töötavad kogu tiimi heaks, privaatsed ainult sinu jaoks."
+  },
+  "control": {
+    "title": "Töö ajal jääb juhtimine sinu kätte",
+    "items": [
+      "<strong>Vaata, mida agent teeb.</strong> Mull näitab agendi viimast mõtet; ava see, et näha kõiki samme.",
+      "<strong>Muuda suunda.</strong> Kirjuta agendile töö ajal. Järgmisel sammul arvestab ta sinu sõnumiga, selle asemel et otsast alustada.",
+      "<strong>Peata agent.</strong> Üks nupp agendi mullil või lehel.",
+      "<strong>Kinnita olulised toimingud.</strong> Enne e-kirja või muu inimese kinnitust vajava asja saatmist küsib agent vestluses kuvatava kaardiga luba. Üks vajutus lubab tal jätkata."
+    ],
+    "figureAlt": "Vestluses töötavad kaks agenti, kummagi juures on näha viimane mõte ja peatamisnupp",
+    "link": "Vaata, kuidas <guide>agendiga töötada</guide>."
+  },
+  "automations": {
+    "title": "Töö jätkub ka siis, kui kedagi kohal pole",
+    "text": "Pane agent graafiku alusel tööle või lase tal käivituda e-kirja saabumisel, pileti oleku muutumisel või dokumendi salvestamisel. Võid ka lihtsalt öelda: „kontrolli igal tööpäeval kell üheksa jagatud postkasti ja anna teada, mis vajab minu tähelepanu“. Kui midagi uut pole, uuendab agent kanali täitmise asemel ise oma olekurida.",
+    "link": "Vaata <guide>käivitajaid ja automatiseerimist</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Kas saadan eile hilinenud neljale kliendile vabanduskirja?",
+    "chip": "Jana kinnitas · saadetud"
+  },
+  "team": {
+    "title": "Spetsialistidest koosnev tiim, mitte üks agent, kes teeb kõike",
+    "text": "Koordineeriv agent saab jagada töö osadeks spetsialistidele — näiteks uurijale, kontrollijale või kirjutajale — kellel kõigil on oma mudel, juhised ja ligipääsud. Agent Designer aitab kogu tiimi kujundada ja näitab enne salvestamist selle skeemi. Agendid õpivad töö käigus ning sina saad vaadata, parandada või unustada nende meelde jäetud teavet.",
+    "link": "Vaata <guide>spetsialistide tiime</guide> ja <memories>mida agent mäletab</memories>."
+  },
+  "start": {
+    "title": "Alusta ühest ülesandest",
+    "text": "Vali üks ülesanne, mida su tiim igal nädalal kordab, ja anna see agendile. <agents>Agentide juhend</agents>, <conversations>agendiga töötamine</conversations> ning <automations>käivitajad ja automatiseerimine</automations> näitavad kõiki samme.",
+    "cta": "Taotle kutset"
+  }
+}

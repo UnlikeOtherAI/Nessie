@@ -1,0 +1,92 @@
+{
+  "intro": "Når en agent bruger en browser — til at booke, bestille, poste eller slå noget op på en hjemmeside — kan du følge hvert trin fra samtalen, holde browseren i sit eget vindue, mens du laver noget andet, og overtage den når som helst. Agenten venter, mens du har kontrollen, og fortsætter, når du giver den tilbage.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>I samtalen.</strong> Mens agenten bruger sin browser, sidder et levende billede af den nederst til højre i samtalen, over beskedfeltet.",
+      "<strong>Kolonnen Browser.</strong> Tryk på <strong>Browser</strong> i listen til højre i en samtale med agenten. På en telefon er <strong>Browser</strong> i samtalens sidehoved.",
+      "<strong>Din egen browser.</strong> Åbn din samtale med dig selv, og tryk på <strong>Browser</strong>. Det er her, du logger ind på de konti, dine agenter bruger.",
+      "<strong>Hvem der må bruge en browser.</strong> Åbn agenten, derefter <strong>Adgang</strong>, og find kontakten <strong>Browser</strong> under <strong>Cloudbrowser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "steps": [
+      "Forbind en cloudbrowserkonto. Din egen ligger under <strong>Forbundne konti</strong> i dine indstillinger; en organisationsejer eller administrator forbinder virksomhedens eller et teams under <strong>Virksomhedsforbindelser</strong>. Nessie kører cloudbrowsere på Browserbase.",
+      "Slå <strong>Browser</strong> til på agentens fane <strong>Adgang</strong>. En agent uden den åbner aldrig en browser.",
+      "Log ind én gang på de konti, agenten skal bruge, som beskrevet under <signIn>Logins og adgangskoder</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Følg med, mens den arbejder",
+    "text": "Billedet i hjørnet er agentens browser, live. Under det siger en linje, hvem der har kontrollen — <strong>Ada har kontrollen</strong>, mens agenten arbejder — med en knap <strong>Overtag kontrollen</strong> ved siden af. Tryk på billedet for at åbne browseren i kolonnen Browser, hvor den er større.",
+    "alt": "En samtale med agenten Ada. Nederst til højre et lille levende billede af hendes browser på en flyselskabs hjemmeside, med teksten „Ada har kontrollen“ og en knap Overtag kontrollen under.",
+    "caption": "Ada booker en flyvning; samtalen viser hendes browser i hjørnet."
+  },
+  "dot": {
+    "title": "Skjul den, minimér den eller løsgør den",
+    "text": "Peg på den lille prik i billedets øverste højre hjørne, og den åbnes til tre knapper:",
+    "items": [
+      "<strong>Rød — Skjul forhåndsvisning.</strong> Skjuler billedet for denne browser. Agenten fortsætter, og den næste browser, den åbner, vises igen. Tryk på <strong>Browser</strong> i listen for at se denne.",
+      "<strong>Gul — Minimér forhåndsvisning.</strong> Folder billedet sammen til en lille pille i samme hjørne. Tryk på pillen for at hente billedet frem igen.",
+      "<strong>Grøn — Åbn i eget vindue.</strong> Flytter browseren til et vindue, du kan placere hvor som helst på skærmen."
+    ],
+    "alt": "Browserbilledet med hjørneprikken åbnet til en rød, en gul og en grøn knap.",
+    "caption": "Prikken åbner til Skjul forhåndsvisning, Minimér forhåndsvisning og Åbn i eget vindue."
+  },
+  "window": {
+    "title": "Hold den i et vindue for sig selv",
+    "text": "Vinduet bliver over dine andre vinduer, så du kan blive ved med at følge med, mens du arbejder i et andet program. I Nessie Desktop er det et vindue i appen; i Chrome og Edge er det browserens eget billede-i-billede-vindue. Safari og Firefox kan ikke lave ét, så der bruger du kolonnen Browser. Mens vinduet er åbent, træder billedet i hjørnet til side; det kommer tilbage, når du lukker vinduet.",
+    "videoLabel": "En person ser agenten Ada booke en flyvning, flytter hendes browser over i et vindue for sig selv, gør vinduet større, overtager kontrollen for at vælge et sæde og giver den tilbage.",
+    "videoCaption": "Agentens handlinger i denne video er scriptede, på et opdigtet flyselskabs hjemmeside.",
+    "sizesTitle": "Hvad der vises i hver størrelse",
+    "sizes": [
+      "<strong>Lille:</strong> kun siden. Peg på den for at se, hvem der har kontrollen, og knappen <strong>Overtag kontrollen</strong>.",
+      "<strong>Bredere:</strong> <strong>Tilbage</strong>, <strong>Frem</strong>, <strong>Genindlæs</strong>, sidens adresse og hvem der har kontrollen.",
+      "<strong>Større:</strong> agentens faner langs toppen også. Linjen får farven på den side, den viser."
+    ],
+    "sizesAlt": "Det samme browservindue i tre størrelser: kun siden; siden med tilbage, frem, genindlæs og adressen; og siden med faner langs toppen også."
+  },
+  "take": {
+    "title": "Overtag kontrollen, og giv den tilbage",
+    "steps": [
+      "Tryk på <strong>Overtag kontrollen</strong> — på billedet i hjørnet, i kolonnen Browser eller i vinduet. Fra hjørnet åbnes browseren på fuld skærm.",
+      "Linjen siger nu <strong>Du har kontrollen</strong>, og en grøn kant om vinduet viser, at siden er din. Klik, scroll og skriv, som du ville i din egen browser; et større vindue giver dig også adressen, fanerne og Tilbage, Frem og Genindlæs.",
+      "Agenten venter: det, den forsøger i browseren, afvises, indtil du giver den tilbage. Den læser stadig samtalen, så fortæl den, hvad du ændrede.",
+      "Tryk på <strong>Giv tilbage til Ada</strong>. Agenten fortsætter fra siden, præcis som du efterlod den."
+    ],
+    "alt": "Browservinduet med teksten „Du har kontrollen“ og en knap Giv tilbage til Ada, en grøn kant om vinduet og sæde 12A valgt på flyselskabets side.",
+    "someone": "Siger linjen <strong>Nogen andre har kontrollen</strong>, bruger en anden person browseren. <strong>Overtag kontrollen</strong> er nedtonet, indtil de giver den tilbage."
+  },
+  "signIn": {
+    "title": "Logins og adgangskoder",
+    "items": [
+      "<strong>Log ind én gang.</strong> Åbn din samtale med dig selv, tryk på <strong>Browser</strong>, vælg <strong>Team</strong>, og log ind på kontoen, som du plejer. Nessie beder dig bekræfte, at login deles med hele teamet. Fra da af arbejder agenter med browseradgang i den konto.",
+      "<strong>Personligt forbliver personligt.</strong> Vælg <strong>Personlig</strong> for dine egne konti. De bruges kun i dine private samtaler med dine egne agenter.",
+      "<strong>Adgangskoder bliver hos personerne.</strong> Når en side kræver en adgangskode eller en kode, beder agenten dig om den med et kort i samtalen. Det du skriver, går direkte ind i feltet på den side; agenten ser det aldrig, og det gemmes ikke i samtalen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "note": "Ada står for agentens navn.",
+    "items": [
+      { "term": "Ada har kontrollen", "meaning": "Agenten arbejder i browseren. Du kan følge med eller overtage kontrollen." },
+      { "term": "Du har kontrollen", "meaning": "Du bruger browseren. Agenten venter, indtil du giver den tilbage." },
+      { "term": "Du har kontrollen i et andet vindue", "meaning": "Du overtog kontrollen i et andet vindue eller en anden fane. <strong>Overtag kontrollen her</strong> flytter den til dette." },
+      { "term": "Nogen andre har kontrollen", "meaning": "En anden person bruger browseren. Du kan følge med, indtil de giver den tilbage." },
+      { "term": "Ingen har kontrollen", "meaning": "Browseren er åben, og ingen bruger den." },
+      { "term": "Kun visning", "meaning": "Du kan se denne browser, men ikke bruge den; kun dens private ejer kan." },
+      { "term": "Browseren er lukket", "meaning": "Agenten er færdig med browseren. Et vindue for sig selv lukker af sig selv et øjeblik senere." }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Billedet i hjørnet opdateres hvert halvandet sekund; kolonnen Browser og et vindue for sig selv opdateres oftere.",
+      "Billedet i hjørnet kun ser på. Lukker du det vindue, du arbejdede i, slutter din kontrol af sig selv, og agenten kan fortsætte.",
+      "På en telefon, eller når samtalen er meget smal, er der intet billede i hjørnet; brug <strong>Browser</strong> i samtalens sidehoved.",
+      "Skærmbilleder og filer, agenten downloader, gemmes i Dokumenter, hvor dit team kan se dem.",
+      "Nessie Browser, browseren indbygget i Nessie på din egen computer, åbner allerede som et vindue for sig selv. Den viser endnu ikke et billede i samtalen."
+    ]
+  }
+}

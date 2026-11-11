@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kembangkan tim Anda dengan karyawan AI",
-    "homeDescription": "Nessie memberi tim Anda karyawan AI dengan alamat email dan nomor telepon sendiri: departemen penjualan yang mengerjakan pekerjaan lapangan, CRM dengan setiap kanal pelanggan, kampanye, dukungan dalam setiap bahasa, dan karyawan digital di dalam perangkat lunak yang sudah Anda gunakan. Alternatif Slack buatan Eropa yang dapat Anda hosting sendiri.",
+    "homeDescription": "Nessie memberi tim Anda karyawan AI dengan alamat email dan nomor telepon sendiri: departemen penjualan yang menangani pekerjaan persiapan, CRM dengan semua kanal pelanggan, kampanye, dukungan dalam setiap bahasa, dan karyawan digital di perangkat lunak yang sudah Anda gunakan. Alternatif Slack dari Eropa, dengan opsi deployment platform Nessie di infrastruktur sendiri untuk pelanggan enterprise. Instal Nessie Computer untuk menghubungkan mesin Anda.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {

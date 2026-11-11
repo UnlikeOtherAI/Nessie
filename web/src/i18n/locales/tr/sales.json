@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Bir satış gününün çoğu satış yapmakla geçmez. Listeyi hazırlamak, ilk mesajı yazmak, takibi hatırlamak ve görüşmeden önce şirketin ne yaptığını öğrenmekle geçer. Nessie’nin ajanları bu kısmı yapar. Satış ekibiniz, bir insanın gerektirdiği kısmı korur: hazır olan biriyle konuşma.",
+    "Bu yüzden bu yalnızca bir tasarruf değildir. Kendi işini artık kendisi yapmayan bir ekip, eskiden bir haftada konuştuğundan daha fazla sıcak potansiyel müşteriyle bir günde konuşur; üzerinde zamanında takip yapılan sıcak bir potansiyel müşteri de satışa dönüşür. Satış ekibinizi koruyun; ona ajanlar verin; konuşma sayısının artmasını izleyin."
+  ],
+  "legwork": {
+    "title": "Ayak işi, ajanlar tarafından yapılır",
+    "items": [
+      "<strong>Araştırmadan oluşturulan potansiyel müşteri listeleri.</strong> Bir pazarı adlandırın — ülkedeki her el yapımı bira barı, bir bölgedeki her mimarlık stüdyosu — ajanlar dizinleri, web sitelerini ve sosyal medya sayfalarını okur ve listeyi, her potansiyel müşterinin zaten satın aldıklarıyla birlikte CRM’de oluşturur.",
+      "<strong>İlk temas, sizin seçtiğiniz şekilde.</strong> Önce bir kısa mesaj, bir e-posta, ajanın kendi numarasından bir arama. Strateji satış ekibinizle <code>#sales</code> kanalında kararlaştırılır ve her grup, bir kişi onayladığında gider.",
+      "<strong>Hiç kaçırılmayan takipler.</strong> Her yanıt yanıtlanır ve her sessizlik, sizin belirlediğiniz günde takip edilir. “Size teklifimizi içeren bir e-posta gönderebilir miyiz?” sorusu teklife dönüşür ve potansiyel müşteri evet dediğinde gönderilir.",
+      "<strong>Stokunuza uyan teklifler.</strong> Bir teklif gönderilmeden önce ajan stok sisteminizi okur; bu nedenle artık elinizde olmayan bir ürünü asla vaat etmez.",
+      "<strong>İnsanlara devredilen sıcak potansiyel müşteriler.</strong> Bir potansiyel müşteri ilgilendiği anda ajan, tüm geçmişle birlikte konuşmayı bir satış temsilcisine devreder ve kenara çekilir."
+    ]
+  },
+  "research": {
+    "title": "Araştırma ve ihale takibi",
+    "text": "Bazı işler satılmaz; bulunur. Satış ajanınıza Birleşik Krallık çevresindeki her şeyi araştırmasını söylediğinizde, yapar: her yerel yönetimi ve idari bölgeyi yükler, her birinin ihale portalını eşler ve sizin belirlediğiniz zamanlamayla, kendi <browsers>tarayıcısı</browsers> ile kontrol eder. En büyük şirketleri de izlemesini isterseniz, duyurularını yaptığınız işe ihtiyaç duyacak herhangi bir şey için okur. Bir inşaat şirketi ya da bir mimarlık stüdyosu pazartesi geldiğinde, teklif vermeye değer ihaleler taslak olarak hazır bekler ve sorumlu kişi takip edilecekleri onaylar.",
+    "demo": {
+      "source": "Portallar · 317 yerel yönetim",
+      "query": "sizin sektörünüz",
+      "found": ["Leeds CC · ilkokul ek binası", "Bristol CC · kütüphane yenilemesi", "Kent CC · 40 konutluk çerçeve anlaşma"],
+      "chip": "08:00 için 4 teklif taslağı hazır"
+    }
+  },
+  "people": {
+    "title": "Satış ekibiniz kontrolü elinde tutar",
+    "text": "Nessie önce bir iletişim platformudur. Strateji bir ayar değil, satış ekibinizle bir kanaldaki ajanlar arasındaki bir konuşmadır. Ajanlar bir grup önerir; bir kişi onaylar. Ajanın emin olmadığı bir yanıt dizide gündeme getirilir. Biri ajanı düzelttiğinde, dersi kaydetmesini isteyebilir ve aynı odadaki sonraki işler ondan yararlanabilir. Ders, yeniden eğitilmiş bir model değil, ajanın okuduğu bir nottur. Kimse döngünün dışında kalmaz ve kimsenin işini kaybetmesi gerekmez.",
+    "items": [
+      "Her ulaşım grubunu ve her teklifi bir kişi onaylar.",
+      "Ajanın gönderdiği her ileti CRM kaydında ve dizide durur; ekipteki herkes okuyabilir.",
+      "Bir kişi isterse, tüm geçmişiyle birlikte bir kişiyle görüşür."
+    ]
+  },
+  "setup": {
+    "title": "İlk araştırma ajanınızı kurun",
+    "text": "Zaten sahip olduğunuz bir şeyle başlayın: Belgeler’deki şirketlerin bir elektronik tablosu. Bir araştırma ajanı bunu okur, her şirketi web’de kontrol eder, bulduklarını CRM’de tutar ve ulaşmaya değer her biri için bir ilk mesaj yazar. Mesajlar Outbox’ta bir kişiyi bekler.",
+    "steps": [
+      "Paylaşılan bir ajan oluşturun ve ona işi söyleyin: araştır, kaydet, hazırla, asla gönderme.",
+      "Klasörü listenizle ve teklifinizle birlikte ajanla paylaşın ve ona web’de arama yapmasına izin verin.",
+      "CRM kayıtlarını okumasına ve yazmasına izin verin; böylece her gerçek kaynağıyla birlikte tutulur.",
+      "Mesajların çıkacağı e-posta kanalına, yalnızca istendiğinde yardım eden rolle ekleyin.",
+      "Ondan tek bir şirket yapmasını isteyin. Kaydı ve mesajı kontrol edin, yanlış olanı düzeltin, sonra daha fazlasını isteyin."
+    ],
+    "figure": {
+      "alt": "Outbox: incelenecek hazırlanmış e-postalar ve birinin açık olduğu, ajanın o kişiyi neden seçtiği, neyi bulduğu ve kanıtıyla birlikte.",
+      "caption": "Her ileti, ajanın nedenleri ve kanıtıyla birlikte Outbox’ta bekler. Bir kişi onu gönderir, yeniden yazılması için geri gönderir ya da atlar."
+    },
+    "guide": "Her adım, tam anahtarları ve iyi bir araştırmanın neye benzediğiyle birlikte <guide>Bir satış araştırma ajanı kurun</guide> bölümündedir."
+  },
+  "see": {
+    "title": "Sektörünüzde görün",
+    "text": "<brewery>Bira fabrikası</brewery> sayfası, ülkedeki her pub boyunca kısa mesaj öncelikli bir strateji izler; <architects>mimarlık stüdyosu</architects> ve <builders>inşaat</builders> sayfaları belediyeleri ve ihaleleri izler; <recruiters>işe alım</recruiters> sayfası gece boyunca kaynak bulur. Aynı mekanizmalar <crm>CRM, telefon numaraları ve paylaşılan posta kutularında</crm> çalışır.",
+    "cta": "Davet isteyin"
+  }
+}

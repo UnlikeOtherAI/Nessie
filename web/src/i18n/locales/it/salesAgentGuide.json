@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Un agente di ricerca commerciale prende una lista di aziende che hai già nei Docs, scopre chi è ciascuna, conserva ciò che ha trovato nel CRM e scrive un primo messaggio per ciascuna che vale la pena contattare. I messaggi attendono in <strong>Clienti</strong> › <strong>Outbox</strong> finché una persona non li legge e preme Invia. Nulla parte da solo.",
+      "Questa guida ne configura uno da zero, ne fa girare una azienda come prova, e poi scala. L’esempio è un birrificio, Rush, il cui agente fa ricerche sui pub e scrive ai gestori."
+    ]
+  },
+  "pieces": {
+    "title": "I componenti, e perché ciascuno è separato",
+    "text": [
+      "Un agente può fare solo ciò che gli dai. Ciascuno di questi è un permesso a sé: attivarne uno non ne attiva un altro."
+    ],
+    "terms": [
+      {
+        "term": "L’agente",
+        "meaning": "Un agente condiviso con le istruzioni per questo lavoro. Solo un agente condiviso può preparare messaggi per l’Outbox."
+      },
+      {
+        "term": "Il suo modello",
+        "meaning": "L’IA che scrive le sue risposte. Va bene qualsiasi modello offerto dalla tua organizzazione; uno più capace fa una ricerca migliore. Vedi <agents>Scegliere il suo modello</agents>."
+      },
+      {
+        "term": "La fonte nei Docs",
+        "meaning": "La cartella che contiene la tua lista di aziende, condivisa con l’agente in <strong>Agenti con accesso</strong>, più gli strumenti <strong>Knowledge base</strong> e <strong>Fogli di calcolo</strong> per leggerla."
+      },
+      {
+        "term": "Strumenti di ricerca",
+        "meaning": "<strong>Web Search</strong> e <strong>Web Fetch</strong> sotto <strong>Web e ricerca</strong>, così può leggere i siti delle aziende e i registri pubblici."
+      },
+      {
+        "term": "Strumenti CRM",
+        "meaning": "Gli strumenti <strong>DeepCRM</strong> che leggono, creano e aggiornano schede e note. Lavora nel CRM come la persona che l’ha richiesto."
+      },
+      {
+        "term": "Un canale con i clienti",
+        "meaning": "L’indirizzo email o il numero di telefono da cui partirebbero i messaggi. L’agente deve essere aggiunto a quel canale."
+      },
+      {
+        "term": "Strumenti dell’Outbox",
+        "meaning": "<strong>Prepara messaggi ai clienti</strong>, <strong>Leggi i messaggi rimandati</strong> e <strong>Riscrivi messaggi ai clienti</strong>. Mettono i messaggi nell’Outbox; nessuno di loro invia."
+      }
+    ],
+    "after": [
+      "Un computer non fa parte di questo lavoro. La lista vive nei Docs e la ricerca avviene sul web, quindi lascia i computer spenti a meno che il lavoro non richieda un programma che gira solo lì."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "L’agente: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Condivisi</strong>, poi le sue schede <strong>Accesso</strong> e <strong>Impostazioni</strong>.",
+      "La fonte: <strong>Docs</strong>, la cartella con la tua lista, poi <strong>Condivisione e impostazioni</strong>.",
+      "Il canale: <strong>Admin</strong> › <strong>Clienti</strong>, poi la pagina del canale.",
+      "Il risultato: <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>, e le schede in <strong>Clienti</strong> › <strong>Contatti</strong> e <strong>Aziende</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "La tua lista di aziende nei Docs: un foglio di calcolo con una riga per azienda e, idealmente, un ID stabile per ogni riga. Vedi <spreadsheets>Fogli di calcolo</spreadsheets>.",
+      "Un breve documento che dice cosa vendi e cosa puoi affermare: prodotti, cosa fanno e cosa non promettere. I messaggi dell’agente non devono dire nulla che non vi sia scritto.",
+      "Il CRM del team. Vedi <crm>Contatti e CRM</crm>.",
+      "Un canale email o un numero di telefono in Clienti da cui partiranno i messaggi. Vedi <channels>Canali con i clienti</channels>.",
+      "Un proprietario o amministratore dell’organizzazione a cui passare il lavoro, per gli strumenti che solo loro possono concedere."
+    ]
+  },
+  "create": {
+    "title": "Crea l’agente",
+    "steps": [
+      "Usa il selettore dei team per scegliere il team per cui lavorerà l’agente. Tutto quello che segue avviene in quel team.",
+      "Apri <strong>Admin</strong> › <strong>Agenti</strong> e premi <strong>Nuovo agente</strong>.",
+      "Descrivi il lavoro all’Agent Designer, per esempio: «Un agente condiviso che fa ricerche sui pub della nostra lista nei Docs, conserva ciò che trova nel CRM e prepara una prima email da verificare. Non invia mai nulla.» Rendilo <strong>Condiviso</strong>.",
+      "Controlla nome, istruzioni e modello nella <strong>Bozza</strong>, poi crealo. Compare sotto <strong>Condivisi</strong>."
+    ],
+    "after": [
+      "Altro su come creare e configurare gli agenti: <agents>Agenti</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dagli la lista nei Docs",
+    "steps": [
+      "Apri <strong>Docs</strong> e la cartella che contiene la lista e il documento della tua offerta.",
+      "Apri <strong>Condivisione e impostazioni</strong>. Sotto <strong>Agenti con accesso</strong>, seleziona l’agente e attendi che scompaia <strong>Salvataggio…</strong>.",
+      "Nella scheda <strong>Accesso</strong> dell’agente, verifica che gli strumenti <strong>Knowledge base</strong> e <strong>Fogli di calcolo</strong> siano attivi. Senza di essi l’agente non può aprire la cartella che gli è stata data."
+    ],
+    "after": [
+      "Condividi solo la cartella che il lavoro richiede, non un intero spazio. L’agente vede solo ciò che gli condividi."
+    ]
+  },
+  "research": {
+    "title": "Lascialo fare ricerca",
+    "text": [
+      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>web</strong> e attiva <strong>Web Search</strong> e <strong>Web Fetch</strong>. Basta questo per leggere i siti delle aziende, gli elenchi e i registri pubblici delle imprese."
+    ],
+    "after": [
+      "Un sito che richiede un accesso o non mostra il suo contenuto a un semplice fetch richiede un browser. È un permesso separato da concedere da un proprietario o amministratore: vedi <browsers>Agenti con browser</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lascialo conservare ciò che trova",
+    "steps": [
+      "Nella scheda <strong>Accesso</strong> dell’agente, trova la sezione <strong>DeepCRM</strong>.",
+      "Attiva i gruppi per leggere le schede e per creare e aggiornare schede e note. Lascia disattivata l’eliminazione.",
+      "Uno strumento contrassegnato come <strong>Disattivo finché un proprietario o amministratore non lo concede</strong> richiede che uno di loro lo attivi."
+    ],
+    "after": [
+      "L’agente lavora nel CRM come la persona che gliel’ha chiesto, quindi non può mai raggiungere una scheda che quella persona non può raggiungere."
+    ]
+  },
+  "channel": {
+    "title": "Collegalo al canale da cui partono i messaggi",
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Clienti</strong> e il canale email o il numero di telefono da cui partiranno i messaggi.",
+      "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong> e selezionalo. Su un canale email scegli <strong>Su richiesta</strong>: «Legge e redige quando richiesto. Rivedi l’email e premi Invia tu stesso.» Sugli altri canali lo stesso ruolo si chiama <strong>Aiuta su richiesta</strong>.",
+      "Premi <strong>Aggiungi agente</strong>. Mantieni qualsiasi agente che già risponde al canale; questo aiuta solo su richiesta.",
+      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>client</strong> e verifica che <strong>Prepara messaggi ai clienti</strong>, <strong>Leggi i messaggi rimandati</strong> e <strong>Riscrivi messaggi ai clienti</strong> siano attivi."
+    ],
+    "after": [
+      "Gli strumenti e il canale sono due passaggi separati. Con gli strumenti attivi ma l’agente non nel canale, non ha da dove preparare i messaggi.",
+      "Un canale email ancora <strong>Solo lettura</strong> va bene per questo: i messaggi possono essere preparati e rivisti. Per inviare da Nessie serve più tardi <strong>Attiva l’invio</strong>, e per l’email una persona preme sempre Invia."
+    ],
+    "figure": {
+      "alt": "La sezione Agenti nella pagina di un canale: ogni agente con il suo ruolo, e una riga per aggiungerne un altro con Aiuta su richiesta selezionato.",
+      "caption": "Aggiungi l’agente al canale con il ruolo che aiuta solo su richiesta. Una persona approva tutto ciò che invierebbe."
+    }
+  },
+  "brief": {
+    "title": "Dagli il compito: prima un’azienda",
+    "text": [
+      "Scrivi all’agente in un canale di cui fa parte, oppure premi <strong>Apri conversazione</strong> sulla sua pagina. Inizia con un’azienda, così puoi verificare ogni passaggio prima di affidargliene cinquanta. Di’ dove si trova la lista, cosa registrare, come scrivere e cosa non fare. Per esempio:"
+    ],
+    "example": "Fai ricerca su un pub della lista «Pub da studiare» nei Docs › Vendite, partendo dalla prima riga. Leggi la nostra offerta in «Cosa vendiamo» e non affermare nulla che non vi sia scritto. Verifica che il pub sia ancora aperto e chi lo gestisce, usando il suo sito web e il registro delle imprese. Tieni separati il marchio, il locale e la società che lo gestisce. Prima di creare qualsiasi cosa, cerca nel CRM il pub per nome, indirizzo e numero di iscrizione alla camera di commercio. Salva ciò che trovi, con l’indirizzo della fonte, la data in cui l’hai letto e quanto sei sicuro, e annota ciò che non sei riuscito a trovare. Poi prepara un’email in inglese da farci verificare, indirizzata a un indirizzo che il pub pubblica, rivolta al pub a meno che tu non sappia chi la legge. Indica la riga che hai usato. Non inviare nulla.",
+    "after": [
+      "Indica la fonte esatta. Un agente a cui viene data una cartella di documenti legge ciò che gli indichi; uno a cui non viene data alcuna fonte potrebbe trovarne un’altra."
+    ]
+  },
+  "run": {
+    "title": "Cosa vedi mentre lavora",
+    "items": [
+      "La conversazione mostra l’agente al lavoro, con ogni strumento che usa: <strong>Uso KB Workbook Read</strong> per la lista, <strong>Uso Web Search</strong> e <strong>Uso Web Fetch</strong> per la ricerca, <strong>Uso DeepCRM</strong> per le schede, poi <strong>Prepara messaggi ai clienti</strong>.",
+      "<strong>Pausa</strong> e <strong>Interrompi</strong> sono sempre disponibili. Puoi scrivergli mentre lavora, per esempio per correggere l’azienda che ha scelto.",
+      "Quando ha finito, risponde con ciò che ha trovato e dove l’ha salvato, con una scheda <strong>Rivedi nell’Outbox</strong>."
+    ]
+  },
+  "review": {
+    "title": "Verifica la ricerca e il messaggio",
+    "steps": [
+      "Apri la scheda che l’agente indica in <strong>Clienti</strong> e leggi ciò che ha salvato. Controlla uno o due dati rispetto alle loro fonti.",
+      "Premi <strong>Rivedi nell’Outbox</strong> sulla sua scheda, oppure apri <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>.",
+      "Apri il messaggio. Prima viene il messaggio, con il destinatario. Sotto, <strong>Perché questo messaggio</strong> mostra perché l’agente li ha scelti, cosa ha trovato e le prove usate. Verifica che le prove puntino alla riga giusta e all’azienda giusta.",
+      "Modifica le parole se vuoi, poi invialo, pianificalo, oppure lascialo alla persona che risponde su quel canale."
+    ],
+    "after": [
+      "Parole sbagliate? <strong>Rimanda all’agente…</strong> con una nota. L’agente la legge con <strong>Leggi i messaggi rimandati</strong> e restituisce una riscrittura contrassegnata come <strong>Riscritto</strong>.",
+      "Prove sbagliate, per esempio la riga sbagliata o l’azienda sbagliata? Una riscrittura cambia solo l’oggetto, il testo e il motivo, non le prove. Premi <strong>Salta</strong>, spiega all’agente cosa era sbagliato, e chiedigli di preparare un sostituto come nuova richiesta, indicando nel motivo quale messaggio sostituisce. La vecchia richiesta contiene già quell’indirizzo e non lo accetterà due volte. Un messaggio saltato resta sotto <strong>Saltati</strong>; viene messo da parte, non eliminato."
+    ],
+    "figure": {
+      "alt": "L’Outbox: a sinistra le email preparate da verificare, a destra una aperta con prima l’email, poi perché l’agente ha scelto quella persona, cosa ha trovato e le sue prove.",
+      "caption": "Ogni messaggio preparato mostra le ragioni e le prove dell’agente. Salta, Rimanda all’agente…, Pianifica… e Invia email sono tutte azioni della persona."
+    }
+  },
+  "learn": {
+    "title": "Correggilo una volta, e conserva la lezione",
+    "text": [
+      "Quando correggi l’agente, chiedigli esplicitamente di salvare la lezione per questo lavoro, per esempio: «Salva questo come regola per la ricerca sui pub.» La salva con <strong>Salva memoria</strong> e può rileggertela; chiedigli di farlo, e controlla le parole.",
+      "Una lezione salvata così in una stanza del team viene conservata per quell’agente e per quella stanza. Il lavoro successivo lì può attingervi, anche quando l’apprendimento automatico dell’agente è disattivato. È una nota che l’agente legge, non una modifica del modello, e non fa sì che l’agente ricordi ogni conversazione.",
+      "Le lezioni di una stanza condivisa non sono necessariamente elencate nella scheda <strong>Memorie</strong> dell’agente sotto <strong>Tue</strong> o <strong>Condivise con il team</strong>: queste mostrano ciò che l’agente ha imparato con te personalmente e ciò che conserva per l’intero team. Una scheda vuota non significa che la lezione sia andata persa; chiedi all’agente di rileggerla. Vedi <memories>Cosa ricorda</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Scala dopo una buona prova",
+    "steps": [
+      "Fai girare un’azienda e verifica tutto: la scheda, le fonti, il messaggio e le sue prove. Correggi le istruzioni, oppure salva una lezione, per tutto ciò che era sbagliato.",
+      "Fanne qualcun’altra, per esempio cinque, in un’unica richiesta, e verificale nello stesso modo.",
+      "Poi chiedi il numero completo. Indica quante aziende contano, e che un’azienda che l’agente scarta resta registrata, con il motivo, e viene sostituita dalla stessa lista."
+    ],
+    "after": [
+      "Una chiamata di preparazione contiene al massimo 25 messaggi, e una richiesta fino a 1.000. Chiedi all’agente di tenere un lavoro grande in un’unica richiesta: l’Outbox lo elenca allora sotto <strong>Richieste</strong> come un solo lavoro. Un messaggio a un indirizzo che la richiesta contiene già non viene aggiunto due volte."
+    ]
+  },
+  "quality": {
+    "title": "Come appare una buona ricerca",
+    "items": [
+      "<strong>Locale, marchio e azienda restano separati.</strong> Un pub può portare il nome di un birrificio ed essere gestito da qualcun altro. Verifica chi lo gestisce prima di nominarlo.",
+      "<strong>I contatti appartengono al luogo in cui sono stati trovati.</strong> La casella pubblica o il numero di prenotazione di un locale è del locale, non del suo proprietario: tienilo con l’attività, non nella scheda di una persona. Niente indirizzi indovinati.",
+      "<strong>Scrivi a chi legge l’indirizzo.</strong> Se nessuno sa chi legge la casella del locale, indirizza il messaggio al locale, non a una persona con nome.",
+      "<strong>Le date significano ciò che dicono.</strong> La data di registrazione di un’azienda non è la data in cui il suo proprietario ha rilevato questo locale.",
+      "<strong>Attivo adesso, verificato adesso.</strong> Lo stato in un foglio di calcolo è una notizia vecchia; un menu attuale o un orario di apertura sono prove.",
+      "<strong>Ogni dato ha una fonte:</strong> l’indirizzo, la data in cui è stato letto e quanto è sicuro l’agente. Anche ciò che non è riuscito a trovare viene annotato.",
+      "<strong>Le aziende scartate vengono conservate.</strong> Chiuse, duplicate o fuori ambito, la ricerca e il motivo restano nel CRM.",
+      "<strong>Le schede si cercano prima di crearle</strong>, per nome, indirizzo e numero di iscrizione.",
+      "<strong>Il messaggio afferma solo ciò che vendi</strong>, senza prezzi, risparmi o date che non sono nel tuo documento di offerta."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Su richiesta",
+        "meaning": "Il ruolo dell’agente su un canale email: legge e redige solo quando richiesto, e una persona preme Invia."
+      },
+      {
+        "term": "Solo lettura",
+        "meaning": "Un canale email che Nessie legge ma da cui non invia ancora. La preparazione dei messaggi funziona comunque."
+      },
+      {
+        "term": "Da verificare",
+        "meaning": "Un messaggio preparato che attende una persona nell’Outbox."
+      },
+      {
+        "term": "Presso l’agente",
+        "meaning": "Un messaggio che hai rimandato con una nota, in attesa della riscrittura dell’agente."
+      },
+      {
+        "term": "Riscritto",
+        "meaning": "La riscrittura dell’agente di un messaggio che hai rimandato, in attesa accanto alla tua nota."
+      },
+      {
+        "term": "Saltato",
+        "meaning": "Messo da parte senza inviare. <strong>Rivedi di nuovo</strong> lo riporta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "La preparazione non invia nulla. Solo una persona che può rispondere su quel canale può inviarne i messaggi.",
+      "<strong>Verifica accesso</strong> nella scheda <strong>Accesso</strong> dell’agente spiega con parole semplici cosa può raggiungere e perché.",
+      "La ricerca dell’agente gira sul suo modello e usa i crediti del tuo team, a meno che il suo modello non giri su un computer tuo: vedi <localModels>Modelli IA sui tuoi computer</localModels>.",
+      "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>."
+    ]
+  }
+}

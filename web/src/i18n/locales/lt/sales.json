@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Didžiąją pardavimų dienos dalį sudaro ne pardavimas. Tai sąrašo sudarymas, pirmosios žinutės rašymas, priminimas sekti tolesnius veiksmus ir sužinojimas, ką įmonė daro prieš skambutį. „Nessie“ agentai atlieka tą dalį. Jūsų pardavėjai pasilieka dalį, kuriai reikia žmogaus: pokalbį su asmeniu, kuris yra pasirengęs.",
+    "Todėl tai ne tik taupymas. Komanda, kuri nebeatlieka pati pirmų paieškų, per dieną kalbasi su daugiau šiltų potencialių klientų, nei anksčiau per savaitę, o šiltas potencialus klientas, su kuriuo laiku susisiekta, tampa klientu. Išlaikykite savo pardavimų komandą; suteikite jai agentų; stebėkite, kaip auga pokalbių skaičius."
+  ],
+  "legwork": {
+    "title": "Paieškas atlieka agentai",
+    "items": [
+      "<strong>Potencialių klientų sąrašai, sudaryti pagal tyrimą.</strong> Nurodykite rinką — kiekvieną amatinio alaus baro šalyje, kiekvieną architektūros studiją regione — ir agentai skaito katalogus, svetaines ir socialinių tinklų puslapius bei sudaro sąrašą su tuo, ką kiekvienas potencialus klientas jau perka, CRM.",
+      "<strong>Pirmas kontaktas, kaip pasirinksite.</strong> Pirmiausia SMS, el. laiškas, skambutis iš agento paties numerio. Strategija suderinama su jūsų pardavėjais <code>#sales</code> kanale, o kiekvienas paketas išeina, kai žmogus jį patvirtina.",
+      "<strong>Tolesni veiksmai, kurie niekada nevėluoja.</strong> Kiekvienas atsakymas gaunamas, o kiekviena tyla persekiojama jūsų nustatytą dieną. „Ar galime atsiųsti jums el. laišką su pasiūlymu?“ tampa pasiūlymu, išsiųstu, kai potencialus klientas sutinka.",
+      "<strong>Pasiūlymai, atitinkantys jūsų atsargas.</strong> Prieš išsiunčiant pasiūlymą agentas skaito jūsų sandėlio sistemą, todėl niekada nežada produkto, kurio nebeturite.",
+      "<strong>Šilti potencialūs klientai perduodami žmonėms.</strong> Tą akimirką, kai potencialus klientas domisi, agentas perduoda pokalbį pardavėjui su visa istorija ir pasitraukia."
+    ]
+  },
+  "research": {
+    "title": "Tyrimas ir pirkimų stebėjimas",
+    "text": "Kai kas nors nėra parduodama; tai randama. Pasakykite savo pardavimų agentui ištirti viską apie Jungtinę Karalystę, ir jis tai padaro: įkelia kiekvieną savivaldybę ir administracinį regioną, susieja kiekvieno pirkimų portalą ir tikrina juos pagal jūsų nustatytą tvarkaraštį su savo <browsers>naršykle</browsers>. Paprašykite jo stebėti ir didžiausias įmones — jis skaito jų pranešimus ieškodamas to, ko reikės tam, ką jūs darote. Kai pirmadienį atsiranda statybų įmonė ar architektūros studija, pirkimai, verti dalyvavimo, jau parengti ir laukia, o atsakingas asmuo patvirtina, kuriuos vytis.",
+    "demo": {
+      "source": "Portalai · 317 savivaldybių",
+      "query": "jūsų sritis",
+      "found": ["Leeds CC · pradinės mokyklos priestatas", "Bristol CC · bibliotekos atnaujinimas", "Kent CC · 40 namų sistema"],
+      "chip": "4 pasiūlymai parengti 08:00"
+    }
+  },
+  "people": {
+    "title": "Jūsų pardavėjai lieka atsakingi",
+    "text": "„Nessie“ pirmiausia yra komunikacijos platforma. Strategija — tai pokalbis tarp jūsų pardavėjų ir agentų kanale, o ne nustatymas. Agentai siūlo paketą; žmogus jį patvirtina. Atsakymą, dėl kurio agentas abejoja, iškelia gijoje. Kai kas nors ištaiso agentą, jis gali paprašyti išsaugoti pamoką, o vėliau darbas tame pačiame kambaryje gali ją panaudoti. Pamoka yra pastaba, kurią agentas perskaito, o ne iš naujo apmokytas modelis. Niekas nelieka už ciklo ribų, ir niekam nereikia prarasti darbo.",
+    "items": [
+      "Kiekvieną siuntimo paketą ir kiekvieną pasiūlymą patvirtina žmogus.",
+      "Kiekviena agento išsiųsta žinutė yra CRM įraše ir gijoje, kad ją galėtų perskaityti bet kas komandoje.",
+      "Potencialus klientas, kuris paprašo žmogaus, jį gauna su visa istorija."
+    ]
+  },
+  "setup": {
+    "title": "Nustatykite savo pirmąjį tyrimų agentą",
+    "text": "Pradėkite nuo to, ką jau turite: skaičiuoklės su įmonėmis Docs. Tyrimų agentas ją skaito, tikrina kiekvieną įmonę internete, įrašo tai, ką rado, į CRM ir parašo pirmą žinutę kiekvienai, kuri verta kontakto. Žinutės laukia asmens Siuntimo dėžutėje.",
+    "steps": [
+      "Sukurkite bendrą agentą ir pasakykite jam darbą: tirti, įrašyti, parengti, niekada nesiųsti.",
+      "Bendrinkite aplanką su savo sąrašu ir savo pasiūlymu su agentu bei leiskite jam ieškoti internete.",
+      "Leiskite jam skaityti ir rašyti CRM įrašus, kad kiekvienas faktas būtų saugomas su savo šaltiniu.",
+      "Pridėkite jį prie el. pašto kanalo, iš kurio išeitų žinutės, su vaidmeniu, kuris padeda tik paprašius.",
+      "Paprašykite jo atlikti vieną įmonę. Patikrinkite įrašą ir žinutę, ištaisykite, kas neteisinga, tada paprašykite daugiau."
+    ],
+    "figure": {
+      "alt": "Siuntimo dėžutė: parengti el. laiškai peržiūrai ir vienas atidarytas su priežastimi, kodėl agentas pasirinko tą asmenį, ką jis rado ir įrodymais.",
+      "caption": "Kiekviena žinutė laukia Siuntimo dėžutėje su agento priežastimis ir įrodymais. Žmogus ją išsiunčia, grąžina perrašymui arba praleidžia."
+    },
+    "guide": "Kiekvienas žingsnis, su tiksliais jungikliais ir tuo, kaip atrodo geras tyrimas, yra <guide>Nustatyti pardavimų tyrimų agentą</guide>."
+  },
+  "see": {
+    "title": "Pažiūrėkite savo srityje",
+    "text": "<brewery>Alaus daryklos</brewery> puslapyje laikomasi strategijos, pirmiausia per SMS, visoms šalies smuklėms; <architects>architektūros studijos</architects> ir <builders>statybininkų</builders> puslapiuose stebimos savivaldybės ir pirkimai; <recruiters>įdarbinimo</recruiters> puslapyje šaltiniai ieškomi per naktį. Tie patys mechanizmai veikia per <crm>CRM, telefono numerius ir bendras pašto dėžutes</crm>.",
+    "cta": "Prašyti kvietimo"
+  }
+}

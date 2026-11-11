@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "A cosa servono le fonti collegate",
+    "text": [
+      "Se il tuo lavoro è già su GitHub, Jira, Linear o Trello, non devi spostarlo. Collegalo a una bacheca e le sue issue compaiono lì come ticket accanto a quelli di Nessie, così persone e agenti lavorano da un’unica bacheca. Decidi tu se la bacheca può soltanto leggerle o anche modificarle."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarle",
+    "items": [
+      "Sulla bacheca: <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong>.",
+      "Su una bacheca con fonti, <strong>Configura</strong> elenca anche ciascuna fonte con <strong>Sincronizza</strong>, e indica quando è stata aggiornata l’ultima volta."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Devi essere membro del progetto, oppure proprietario o amministratore dell’organizzazione.",
+      "Ti serve un account presso il fornitore che possa vedere il lavoro. La sincronizzazione viene eseguita come te, quindi la bacheca mostra ciò che il tuo account può vedere.",
+      "Per GitHub, apri il menu del tuo account → <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong> → <strong>Strumenti di progetto</strong>, poi collega il tuo account. Serve l’accesso al repository e il permesso di gestirne i webhook per gli aggiornamenti in tempo reale. Puoi usare al suo posto un token di accesso personale classico, con <code>repo</code>, <code>read:project</code> e <code>read:org</code>. Aggiungi <code>admin:repo_hook</code> per gli aggiornamenti in tempo reale; senza di esso, Nessie controlla le modifiche ogni pochi minuti."
+    ]
+  },
+  "connect": {
+    "title": "Collegare una fonte",
+    "steps": [
+      "Apri <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong> e scegli <strong>Collega una fonte</strong>.",
+      "In <strong>Account</strong>, scegli un account che hai già collegato, oppure collegane uno: <strong>Accedi a</strong> il fornitore, incolla una chiave oppure, per GitHub, incolla il tuo <strong>Token di accesso personale</strong>.",
+      "In <strong>Cosa importare</strong>, scegli il repository, il progetto, la bacheca o il team.",
+      "Scegli <strong>Aggiungi fonte</strong>. Parte la prima sincronizzazione e il lavoro compare sulla bacheca."
+    ],
+    "after": [
+      "Una bacheca può avere più di una fonte, e i suoi ticket di Nessie restano lì accanto a quelli importati."
+    ]
+  },
+  "mapping": {
+    "title": "Abbinare stati, campi e persone",
+    "text": [
+      "Dopo la prima sincronizzazione, le impostazioni della fonte mostrano ciò che Nessie ha trovato, e decidi tu dove va ciascuna parte:"
+    ],
+    "items": [
+      "<strong>Stati</strong>: a quale fase di colonna appartiene ciascuno stato del fornitore. Scegli un <strong>Predefinito</strong> per colonna, così spostando una scheda in Nessie si sa quale stato usare.",
+      "<strong>Campi</strong>: se ciascun campo del fornitore viene importato, per esempio come etichetta, oppure <strong>Non importato</strong>.",
+      "<strong>Persone</strong>: chi è chi, nel fornitore, in Nessie. Le persone vengono <strong>Abbinate per email</strong> dove il fornitore condivide un indirizzo; scegli per le altre. Chi resta <strong>Non collegato</strong> conserva sulla scheda il nome fornito dal provider.",
+      "<strong>Modalità di scrittura</strong>: <strong>Sola lettura</strong> lascia il controllo al fornitore, quindi uno spostamento che cambierebbe la fase di un ticket viene rifiutato. <strong>Lettura e scrittura</strong> permette a uno spostamento sulla bacheca di spostare la issue nel fornitore, con l’account che l’ha collegato."
+    ]
+  },
+  "sync": {
+    "title": "Tenerla aggiornata",
+    "text": [
+      "Ogni fonte indica come resta aggiornata: <strong>Aggiornamenti in tempo reale</strong>, <strong>Controlla ogni</strong> pochi minuti, oppure <strong>Solo sincronizzazione manuale</strong>. <strong>Sincronizza ora</strong> recupera subito le modifiche. Se qualcosa va storto, la fonte dice cosa e offre accanto la soluzione: <strong>Ricollega</strong>, <strong>Collega come me</strong>, <strong>Modifica l’abbinamento qui sotto</strong> oppure <strong>Riprova ora</strong>. <strong>Pausa</strong> e <strong>Riprendi</strong> fermano e riavviano la sincronizzazione."
+    ]
+  },
+  "watchers": {
+    "title": "Avvisare le persone quando cambia il lavoro collegato",
+    "text": [
+      "<strong>Impostazioni bacheca…</strong> → <strong>Osservatori</strong> indica le persone che ricevono un avviso quando un ticket collegato viene spostato o riassegnato nel fornitore dopo essere stato importato per la prima volta. Le modifiche fatte in Nessie, e i ticket di Nessie, non le avvisano."
+    ]
+  },
+  "linear": {
+    "title": "Team Linear su più bacheche",
+    "text": [
+      "Una connessione Linear può importare un intero team o progetti Linear selezionati, e inviare ciascun progetto a una bacheca propria, in questo progetto o in un altro. Solo la persona che ha collegato l’account Linear può configurarlo. Su quelle bacheche le colonne sono gestite da Linear: i loro nomi, l’ordine e i nuovi stati seguono Linear, e gli spostamenti usano lo stato Linear esatto."
+    ]
+  },
+  "remove": {
+    "title": "Rimuovere una fonte",
+    "text": [
+      "Scegli <strong>Rimuovi</strong> sulla fonte. I suoi ticket restano sulla bacheca come normali ticket e smettono di aggiornarsi. Nel fornitore non viene eliminato nulla."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>Pronta</strong>: sincronizzazione regolare.",
+      "<strong>In pausa</strong>: la sincronizzazione è ferma finché qualcuno non la riprende.",
+      "<strong>Il fornitore ha smesso di accettare questa connessione</strong>: accedi di nuovo con <strong>Ricollega</strong>.",
+      "<strong>Il titolare dell’account non è più un membro attivo</strong>: qualcun altro la collega con <strong>Collega come me</strong>.",
+      "<strong>Qualcosa nel suo abbinamento richiede una decisione</strong>: uno stato o un campo nuovo ha bisogno di una collocazione.",
+      "<strong>La sincronizzazione continua a fallire</strong>: prova <strong>Riprova ora</strong>; se continua a fallire, controlla l’accesso dell’account nel fornitore."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un ticket collegato mostra la chiave del fornitore e un collegamento di ritorno alla issue.",
+      "In modalità di sola lettura il fornitore governa stato, assegnatario e titolo di un ticket. I commenti scritti in Nessie restano in Nessie.",
+      "Priorità e campi personalizzati non vengono riscritti nel fornitore.",
+      "Le bacheche di GitHub Projects sono di sola lettura.",
+      "Eliminando una bacheca viene proposto di spostare le sue fonti su un’altra bacheca insieme ai suoi ticket; vedi <boards>Bacheche e ticket</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Smistare le nuove issue di GitHub",
+    "text": [
+      "Chiedi al tuo CTO o all’Agent Designer di smistare le nuove issue di un repository GitHub collegato. Indica quale bacheca usare, come scegliere etichette e priorità, e quando un duplicato può essere chiuso. Per esempio: «Per le nuove issue di Kelpie, etichetta come bug e richieste di funzionalità, imposta la priorità, e collega e chiudi i duplicati autentici. Lascia aperti i duplicati incerti. Solo smistamento; non implementare nulla.» L’agente risolve per te il progetto, il repository e la sua stessa identità; non devi fornire ID interni."
+    ],
+    "steps": [
+      "Collega il repository in <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong> con <strong>Lettura e scrittura</strong>. Nessie registra gli aggiornamenti in tempo reale quando l’account GitHub collegato consente i webhook.",
+      "Un proprietario o amministratore dell’organizzazione deve chiedere la regola. In una conversazione diretta, il CTO può configurare i propri trigger quando il suo proprietario ha abilitato il permesso <strong>Operatore di progetto</strong>. Oppure chiedi all’Agent Designer di configurare il CTO. Il CTO deve già far parte di un canale pubblico di quel progetto e avere gli strumenti per i ticket di cui ha bisogno.",
+      "L’agente risponde con un collegamento al trigger salvato. Aprilo per controllare repository, istruzioni e destinazione. La stessa regola si trova in <strong>Admin</strong> → <strong>Automazioni</strong>, con evento <strong>Nuova issue GitHub</strong>. Puoi metterla in pausa o modificarla lì, oppure chiederlo all’agente."
+    ],
+    "after": [
+      "Puoi anche configurare la regola da solo: <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Nuovo trigger</strong>. Scegli l’agente, <strong>Evento</strong>, poi <strong>Nuova issue GitHub</strong>.",
+      "Qualificano solo le issue create dopo l’installazione della regola. L’importazione di issue più vecchie, i commenti, le modifiche e le consegne di webhook ripetute non avviano un altro smistamento. Ogni issue in arrivo ottiene una propria conversazione nel canale scelto.",
+      "L’agente può confrontare i ticket del progetto e modificare le etichette, la priorità, i commenti e lo stato di chiusura della issue in arrivo. Etichette, commenti e chiusura vengono riscritti su GitHub. La priorità resta in Nessie. Lo smistamento non dà all’agente accesso ai computer né avvia lavoro di implementazione."
+    ]
+  }
+}

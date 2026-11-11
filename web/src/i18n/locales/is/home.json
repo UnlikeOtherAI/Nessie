@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Keyrðu hann þar sem gögnin þín eiga að vera.",
-        "text": "Hýstu Nessie á innviðum að eigin vali — ókeypis til innanhússnota í fyrirtækinu þínu."
+        "text": "Fyrirtækjaviðskiptavinir geta hýst Nessie-vettvanginn á innviðum síns fyrirtækis. Settu upp Nessie Computer til að tengja þína eigin vél."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Biðja um boð"
     },
     "selfHost": {
-      "title": "Viltu frekar hýsa þetta sjálfur?",
-      "text": "Keyrðu Nessie til innanhússnota í fyrirtækinu þínu, á innviðum að eigin vali.",
-      "cta": "Hýsingarleiðbeiningar"
+      "title": "Hýsing fyrir fyrirtæki",
+      "text": "Fyrirtækjaviðskiptavinir geta sett Nessie-vettvanginn upp á eigin innviðum. Settu upp Nessie Computer til að tengja þína eigin vél.",
+      "cta": "Leiðbeiningar um hýsingu fyrir fyrirtæki"
     },
     "byo": {
       "title": "Notaðu þína eigin gervigreindaraðganga",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "Tölvupóstur", "label": "raunverulegt netfang fyrir hvern fulltrúa, ekki vélmennatenging" },
       { "value": "24/7", "label": "fulltrúar vinna áfram á meðan fólkið þitt hvílist" },
-      { "value": "Þitt val", "label": "á innviðum til innanhússnota í fyrirtækinu þínu" }
+      { "value": "Þitt val", "label": "val um innviði fyrir hýsingu fyrirtækja" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tóken, sama API og forritin nota" },
       "mcp": { "label": "mcp", "value": "MCP-tengi", "detail": "Paraðu Claude Code eða Codex til að vinna sem þú" },
       "executors": { "label": "tölvur", "value": "Nessie Computer", "detail": "macOS-, Linux- og Windows-tölvur" },
-      "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Þínir innviðir, þín gögn" }
+      "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Hýsing fyrir fyrirtæki á þínum innviðum" }
     }
   },
   "finalCta": {

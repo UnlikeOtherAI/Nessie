@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Et nyhetsbrev er én utformet e-post sendt én gang til én kontaktliste, fra din egen postboks. Du bygger den av blokker, tester den i din egen innboks, sender eller planlegger den, og ser hvem som åpnet den, hva de klikket på og hvem som meldte seg av.",
+      "Påmeldingsskjemaer og kontaktskjemaer er måten folk kommer på listene dine fra nettsiden din. En agent kan forberede en kampanje for deg, men bare en person sender den."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Clients</strong> › <strong>Nyhetsbrev</strong> har fire rader: <strong>Kampanjer</strong>, <strong>Resultater</strong>, <strong>Påmeldingsskjemaer</strong> og <strong>Innstillinger</strong>.",
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> inneholder skjemaene folk skriver til deg gjennom.",
+      "Åpne en kontaktliste og trykk på <strong>Send et nyhetsbrev til denne listen</strong> eller <strong>Påmeldingsskjema for denne listen</strong>, så er listen allerede valgt."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "En teampostboks å sende fra, koblet til under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar sendes tilbake dit.",
+      "En kontaktliste. Se <lists>Kontakter og CRM</lists>.",
+      "Din postadresse under <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> › <strong>Sending</strong>. Den skrives ut i bunnteksten på hver e-post."
+    ]
+  },
+  "campaign": {
+    "title": "Skriv og send en kampanje",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> og trykk på <strong>Ny kampanje</strong>.",
+      "Gi den et <strong>Navn</strong> for teamet ditt, velg hvem du vil <strong>Sende til</strong>, velg et oppsett eller design under <strong>Start fra</strong>, og trykk på <strong>Opprett kampanje</strong>.",
+      "Kampanjesiden lister det som fortsatt mangler under <strong>Sjekk før sending</strong>. Velg <strong>Fra</strong>-adressen og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>.",
+      "Trykk på <strong>Skriv e-posten</strong>. Redigeringsverktøyet åpnes.",
+      "Legg til blokker – <strong>Overskrift</strong>, <strong>Tekst</strong>, <strong>Bilde</strong>, <strong>Knapp</strong>, <strong>Kolonner</strong> og mer – og angi skrifter og farger under <strong>E-poststil</strong>. Den lagres underveis. Trykk på <strong>Ferdig</strong> for å gå tilbake.",
+      "Trykk på <strong>Send en test til innboksen min</strong> og les den slik en mottaker vil lese den.",
+      "Trykk på <strong>Send…</strong>. Nessie leser listen og sier hvem som er utelatt og hvorfor. Trykk på <strong>Send til … personer</strong>, eller bruk <strong>Planlegg…</strong> for å velge et tidspunkt."
+    ],
+    "after": [
+      "I redigeringsverktøyet åpner du <strong>Assistent</strong> i tittellinjen eller under <strong>Flere sidehandlinger</strong>. Den markerte <strong>Nyhetsbrevdesigneren</strong> åpnes først: be den skrive, flytte om eller style e-posten. <strong>Hjelp</strong> gir skriftlig veiledning, og <strong>Assistent</strong> tilbyr generell hjelp med siden. Når du lukker og åpner igjen, kommer du tilbake til Nyhetsbrevdesigneren med samtalen din intakt.",
+      "E-poster sendes ut med omtrent tjue i minuttet. En sendt e-post kan ikke tas tilbake, og en sendt kampanje kan ikke redigeres; bruk <strong>Dupliser</strong> for å starte en ny fra den."
+    ],
+    "figure": {
+      "alt": "Redigeringsverktøyet for nyhetsbrev med en e-post bestående av en overskrift, et bilde, tekst og en knapp, og listen over blokker ved siden av.",
+      "caption": "Redigeringsverktøyet: blokker til venstre, e-posten slik den vil se ut i midten."
+    }
+  },
+  "report": {
+    "title": "Se hvordan en kampanje gikk",
+    "text": [
+      "Åpne en sendt kampanje. <strong>Oversikt</strong> viser hvor mange som åpnet, klikket, meldte seg av og fikk e-posten returnert, hver målt mot gjennomsnittet ditt, de første 24 timene, hvilke lenker som ble klikket, og hvorfor folk dro. <strong>Mottakere</strong> lister hver person og hva de gjorde, og <strong>Vis</strong> begrenser listen til for eksempel alle som ikke åpnet.",
+      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger."
+    ],
+    "figure": {
+      "alt": "Rapporten for en sendt kampanje, med flis for åpnet, klikket, meldt av og returnert, og et diagram over de første 24 timene.",
+      "caption": "Rapporten sammenligner hver kampanje med gjennomsnittet ditt."
+    }
+  },
+  "followUp": {
+    "title": "La en agent følge opp",
+    "text": [
+      "På en kampanje navngir <strong>Hvem følger opp</strong> en agent, eller <strong>Ingen</strong>. Agenten hører hvem som åpnet, klikket eller meldte seg av, én batch om gangen, og kan skrive til dem. Alt den vil sende, venter på at en person godkjenner det. Sett en standard for alle nyhetsbrev, eller én per liste, under <strong>Innstillinger</strong> › <strong>Hvem følger opp</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Samle påmeldinger på nettsiden din",
+    "steps": [
+      "Gå til <strong>Nyhetsbrev</strong> › <strong>Påmeldingsskjemaer</strong> og trykk på <strong>Nytt påmeldingsskjema</strong>.",
+      "Velg listen folk blir med på under <strong>Folk melder seg på</strong> – eller la skjemaet ha sin egen nye liste – og <strong>Språk</strong>. Trykk på <strong>Opprett skjema</strong>.",
+      "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier, legger til et felt for fornavn eller etternavn hvis du vil, velger et <strong>Utseende</strong>, og velger postboksen bekreftelsen kommer fra.",
+      "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for."
+    ],
+    "after": [
+      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt."
+    ]
+  },
+  "contact": {
+    "title": "Ta imot meldinger med et kontaktskjema",
+    "steps": [
+      "Gå til <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> og trykk på <strong>Nytt kontaktskjema</strong>.",
+      "Velg listen folk blir med på, og <strong>Språk</strong>, og trykk deretter på <strong>Opprett skjema</strong>.",
+      "På fanen <strong>Skjema</strong> setter du <strong>Feltene</strong> – e-post, navn, telefon, melding, valg, avkrysningsbokser – og under <strong>Gi beskjed til denne postboksen</strong> velger du hvem som får en e-post for hver melding.",
+      "Kopier koden fra <strong>Legg til på nettstedet ditt</strong>, eller del lenken."
+    ],
+    "after": [
+      "Hver melding lagres på fanen <strong>Meldinger</strong>, og personen knyttes til en post i CRM-et ditt, eller legges til som ny. Avkrysningsboksen for markedsføring er aldri påkrevd. Den som krysser den av, får en bekreftelses-e-post, og kampanjer når dem først etter at de har bekreftet."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "En kampanje som skrives. Den lagrer seg selv, og ingenting sendes."
+      },
+      {
+        "term": "Planlagt",
+        "meaning": "Den går ut på tidspunktet som vises. <strong>Fjern planlegging</strong> gjør den til et utkast igjen."
+      },
+      {
+        "term": "Sendes",
+        "meaning": "Den går ut, med hvor mange som er sendt så langt."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "E-postleverandøren din ba om en pause, eller postboksen kunne ikke nås. Siden sier når den fortsetter."
+      },
+      {
+        "term": "Utelatt",
+        "meaning": "På listen, men ikke sendt til: meldt av, avslått markedsføring, returnert tidligere, ingen adresse, eller en duplisert adresse."
+      },
+      {
+        "term": "Tar imot påmeldinger",
+        "meaning": "Påmeldingsskjemaet fungerer. Det stopper når det mangler en liste eller en postboks for bekreftelsen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Hver e-post har en bunntekst med en avmeldingslenke for listen og for hvert nyhetsbrev fra teamet ditt. Å melde seg av virker med en gang.",
+      "E-posten sendes på språket du skriver den på. Bare bunnteksten følger språket som er satt for avsenderen.",
+      "Alle i teamet kan skrive og sende til teamets lister, fra en postboks de har lov til å sende fra.",
+      "Bilder kommer fra én mappe i Dokumenter, som du velger under <strong>Innstillinger</strong> › <strong>Bilder</strong>.",
+      "For å stoppe roboter på skjemaene dine, legg til Cloudflare Turnstile eller hCaptcha under <strong>Innstillinger</strong> › <strong>Spambeskyttelse</strong>."
+    ]
+  }
+}

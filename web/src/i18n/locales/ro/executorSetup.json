@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer conectează un computer pe care îl controlați la Nessie. Instalați-l sub contul de sistem de operare ale cărui fișiere și programe trebuie să le folosească. Nu aveți nevoie de Node.js sau de o copie a sursei.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI necesită macOS 15 sau mai nou pe Apple Silicon:",
+    "apps": "Pentru aplicația completă Nessie desktop sau pentru Nessie Computer de sine stătător:",
+    "choose": "Alegeți interfața pe care vreți să o folosiți. În Nessie Computer, <strong>Setări → Deschide Nessie Computer când mă conectez</strong> controlează pornirea automată."
+  },
+  "debian": {
+    "heading": "Debian și Ubuntu",
+    "intro": "Folosiți depozitul APT semnat pe Debian 12+ sau Ubuntu 22.04+ pe x86_64:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux și AlmaLinux",
+    "intro": "Folosiți depozitul RPM semnat pe Fedora sau Rocky Linux / AlmaLinux 9+ pe x86_64:",
+    "services": "Serviciile de fundal Linux necesită systemd. Pachetele includ runtime-ul; APT sau DNF instalează Git și tmux ca dependențe."
+  },
+  "windows": {
+    "heading": "Nessie Computer pentru Windows",
+    "intro": "Instalați Nessie Computer semnat folosind WinGet:",
+    "open": "Deschideți <strong>Nessie Computer</strong> din Pornește sau din zona de notificări. Echipele pe care le conectați rulează sub contul dvs. Windows autentificat. Programele de terminal interactive rulează doar în sesiunea dvs., unde sunt disponibile autentificările lor."
+  },
+  "pair": {
+    "heading": "Conectați o echipă",
+    "intro": "În Nessie Computer, alegeți <strong>Conectați o echipă</strong>. Din linia de comandă, rulați-l cu contul dvs. obișnuit, fără sudo:",
+    "ownServer": "Pentru serverul Nessie propriu al organizației dvs., înlocuiți <code>nessie</code> cu adresa HTTPS a API-ului său; în aplicație, alegeți <strong>Folosiți serverul Nessie al organizației dvs.</strong>.",
+    "steps": [
+      "Nessie Computer afișează imediat un cod de asociere din opt cifre.",
+      "Apăsați <strong>Deschideți Nessie ca să finalizați</strong> sau, în Nessie, deschideți <strong>Admin › Computere › Adăugați un computer</strong> și introduceți codul.",
+      "Nessie afișează numele computerului și sistemul. Apăsați <strong>Conectați</strong> dacă este al dumneavoastră.",
+      "Verificați că computerul este online, apoi alegeți pe pagina lui ce agenți și ce persoane pot să-l folosească."
+    ],
+    "next": "Apoi, dați-i de lucru: <development>Dezvoltarea</development> arată cum să lăsați un agent să folosească computerul, să-i trimiteți tichete și să răspundeți la sesiunile lui de programare. Pentru a rula agenți pe Codex, Claude Code sau pe un model găzduit de dumneavoastră acolo, vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
+    "another": "Codurile expiră după zece minute și funcționează o singură dată. Alegeți din nou <strong>Conectați o echipă</strong> sau repetați <code>login</code> ca să conectați o altă echipă. Fiecare echipă are propria cheie de mașină, propriile dosare, propriile reguli pentru programe și propriul serviciu de pornire.",
+    "permissions": "O echipă nouă poate rula aplicații de la UnlikeOtherAI, Claude Code, Codex și T3 Code; orice alt program vă întreabă mai întâi pe computer, unde răspundeți Permite once, Always allow sau Don’t allow. Fiecare aplicație locală instalată pe computer poate fi folosită, dacă nu o dezactivați. Dosarele, programele, site-urile web și aplicațiile locale se setează doar pe acest computer, sub Acces, iar Nessie nu le poate schimba. Nessie decide ce persoane și ce agenți din echipă îl pot folosi. Modificările se aplică imediat, fără repornire.",
+    "terminal": "Agenții pot porni, de asemenea, Codex, Claude Code, un shell sau orice alt program instalat, într-un terminal interactiv de pe acest computer, în măsura în care regulile programului permit. Asemenea programe trebuie să fie deja instalate și autentificate sub același cont; macOS și Linux au nevoie de tmux. Un program de terminal are accesul contului de sistem de operare, iar dosarul său nu este un sandbox. <code>command.run</code> izolat necesită separat <executors>mediul de execuție invitat</executors>."
+  },
+  "startup": {
+    "heading": "Pornire, stare și actualizări",
+    "autostart": "<code>login</code> interactiv activează pornirea automată după ce echipa este conectată. Pe macOS, un agent launchd pornește acea echipă când vă autentificați. Pe Linux, un serviciu utilizator systemd și lingering o mențin conectată după deconectare și repornire. <strong>Pune pe pauză</strong> oprește agenții să folosească computerul până o reluați, iar pauza rămâne după repornire.",
+    "foreground": "<code>disable</code> oprește serviciul fără să elimine echipa sau permisiunile ei. Pentru o sesiune în prim-plan, dezactivați întâi serviciul ei, apoi folosiți <daemonCommand/>. Echipele conectate cu un <code>--state-dir</code> explicit rulează în prim-plan.",
+    "logs": "Jurnalele CLI de pe Mac se află în <macLog/>. Jurnalele Linux sunt disponibile cu <linuxLog/>.",
+    "upgrade": "Actualizați cu managerul dvs. de pachete:",
+    "windowsUpgrade": "Pe Windows, folosiți <wingetUpgrade/>. Reporniți fiecare serviciu CLI cu <code>disable</code> urmat de <code>enable</code> după actualizare. Cheile de mașină CLI și permisiunile locale se află în <stateDir/>. Aplicațiile desktop își păstrează starea în directorul de date al aplicațiilor din contul dvs. Ambele sunt în afara pachetului instalat, deci actualizările le păstrează.",
+    "remove": "Ca să eliminați software-ul, dezactivați fiecare serviciu CLI sau opriți setarea de autentificare a aplicației și închideți-o, apoi dezinstalați prin același manager de pachete. Dezinstalarea păstrează starea locală a conexiunii. <strong>Deconectați</strong> sau <strong>Șterge</strong> computerul în Nessie ca să revocați accesul; ștergerea fișierelor locale singură nu revocă înregistrarea de pe server.",
+    "details": "Pentru detalii de configurare locală, vedeți <executors>controalele locale</executors>."
+  }
+}

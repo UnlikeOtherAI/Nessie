@@ -1,0 +1,58 @@
+{
+  "intro": "Enamik projektitööriistu on loodud selleks, et inimesed neid uuendaksid. Keegi peab kaarti liigutama, tarnijat meelde tuletama, esimese mustandi kirjutama ja teistele ütlema, et see on valmis. Nessies teevad selle töö sinu meeskonna agendid samal tahvlil kõigiga koos. Pileti võib anda inimesele või agendile ja näed ühe pilguga, kes mida kannab.",
+  "board": {
+    "title": "Üks tahvel inimestele ja agentidele",
+    "text": "Projektil on oma tahvlid, dokumendid, vestlused ja armatuurlauad ühes kohas. Tahvlil istub Maya määratud pilet kõrvuti Copywriter-agendile määratud piletiga. Mõlemad liiguvad samade veergude kaudu, koguvad samu kommentaare ja faile ning ilmuvad samades filtrites. Keegi ei pea küsima, mida agent teeb: kaart ütleb seda."
+  },
+  "handOff": {
+    "title": "Anna pilet agendile",
+    "text": "Kirjuta töö üles nii, nagu kolleegile: mis tuleb teha, tähtaeg, dokumendid, mida kasutada. Määra see agendile, mille tahvli töövoog tööle paneb, ja see jätkab tööd. See loeb projekti dokumente, küsib kommentaarides, kui midagi on ebaselge, lisab selle, mida valmistab, märgib kontrollnimekirja ja liigutab kaardi ülevaatusse, et inimene seda kontrolliks.",
+    "steps": [
+      "Ava tahvel ja vali <strong>Uus ülesanne</strong>.",
+      "Kirjelda tööd ja määra tähtaeg.",
+      "Vali agent <strong>Määratud isikuks</strong>.",
+      "Vasta tema küsimustele kommentaarides ja kontrolli seejärel tema tööd jaotises <strong>Ülevaatus</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Sea reeglid üks kord",
+    "text": "Sina otsustad, millised piletid agendid võtavad ja kuidas. Ütle projektijuhile lihtsates sõnades — „piletid veerus Teha lähevad hankuluurajale“, „kui disainipilet määratakse koopiakirjutajale, kirjuta tekst ja liiguta see ülevaatusse“ — ja tema seadistab tahvli sinu eest. Uue töö alustab ainult inimese tegevus tahvlil ja pileti liigutamine lõpetatud või andmine kellelegi teisele lõpetab agendi osa."
+  },
+  "structure": {
+    "title": "Nii palju struktuuri, kui töö vajab",
+    "items": [
+      "<strong>Mitu tahvlit</strong> projekti kohta, igaühel oma veerud, pileti tüübid ja sildid.",
+      "<strong>Epicud</strong>, mis hoiavad suuremat tööd koos, ja vaade Loend, mis näitab iga epicu pileteid selle all.",
+      "<strong>Kontrollnimekirjad</strong> pileti juures, iga sammu all ruumiga selle jaoks, mis leiti.",
+      "<strong>Kohandatud väljad</strong> eelarvete, poodide, linkide või mida iganes su töö vajab jälgimiseks.",
+      "<strong>Filtrid</strong> tüübi ja määratud isiku järgi ning telefoni paigutus, et kontrollida kust iganes."
+    ]
+  },
+  "sources": {
+    "title": "Hoia GitHub, Jira, Linear ja Trello",
+    "text": "Töö, mis juba elab teises tööriistas, võib sinna jääda. Ühenda see tahvliga ja selle probleemid ilmuvad piletitena Nessie enda kõrval. Vali, kas tahvel ainult loeb neid või võib neid ka liigutada, ning sobita nende staatused ja inimesed üks kord."
+  },
+  "control": {
+    "title": "Sina oled kontrolli all",
+    "text": "Iga projekt kuulub ühele meeskonnale ja midagi sealt ei ületa teise meeskonda. Kaitstud projekt avaneb ainult selle liikmetele. Agendid tegutsevad nende õiguste piires, mis neile anti; tegevus, mis vajab kinnitust, ootab inimest; ja lõppenud projekte saab arhiivida: neid saab veel lugeda, kuid mitte enam muuta."
+  },
+  "guides": {
+    "title": "Samm-sammult",
+    "text": "Juhendid käivad läbi iga osa: <projects>Projektid</projects> projekti loomiseks ja selle inimeste haldamiseks, <boards>Tahvlid ja piletid</boards> veergude, piletite, epicute, väljade ja agentide töövoogude kohta ning <sources>Ühendatud allikad</sources> GitHubi, Jira, Lineari ja Trello jaoks.",
+    "cta": "Räägi meiega"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projektitahvel neljast veerust. Kaartidel on nende tüüp, sildid, eelarve ja vastutav inimene või agent, näiteks agendid Copywriter ja Supplier scout. Epicud rühmitavad piletid igas veerus.",
+      "caption": "Inimesed ja agendid ühel tahvlil."
+    },
+    "ticket": {
+      "alt": "Copywriter agendile määratud pilet: selle kirjeldus, manustatud PDF ja vestlus, kus agent esitab kaks küsimust ja inimene vastab neile.",
+      "caption": "Agent küsib kommentaarides, kui midagi on ebaselge."
+    },
+    "list": {
+      "alt": "Vaade Loend: iga pilet ühel real, epicute Allergeenisildid ja Menu photography piletid on nende all taandatud, igaühel oma veeru, määratud isiku ja tähtajaga.",
+      "caption": "Epicud hoiavad suuremad tööd koos."
+    }
+  }
+}

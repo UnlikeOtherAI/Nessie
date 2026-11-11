@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "En salgsresearch-agent tager en liste over virksomheder, du allerede har i Docs, finder ud af, hvem hver enkelt er, gemmer det, den fandt, i CRM og skriver en første besked til hver, der er værd at kontakte. Beskederne venter i <strong>Clients</strong> › <strong>Udbakke</strong>, indtil en person læser dem og trykker på Send. Intet går ud af sig selv.",
+      "Denne guide opsætter en fra bunden, kører én virksomhed som test og skalerer derefter op. Eksemplet er et bryggeri, Rush, hvis agent researcher pubber og skriver til udlejerne."
+    ]
+  },
+  "pieces": {
+    "title": "Dele, og hvorfor hver er adskilt",
+    "text": [
+      "En agent kan kun gøre det, du giver den. Hver af disse er sin egen tilladelse: at slå én til slår aldrig en anden til."
+    ],
+    "terms": [
+      {
+        "term": "Agenten",
+        "meaning": "En delt agent med instruktioner til dette job. Kun en delt agent kan forberede udbakkebeskeder."
+      },
+      {
+        "term": "Dens model",
+        "meaning": "AI'en, der skriver dens svar. Enhver model, din organisation tilbyder, virker; en dygtig giver bedre research. Se <agents>Vælg dens model</agents>."
+      },
+      {
+        "term": "Kilden i Docs",
+        "meaning": "Mappen med din liste over virksomheder, delt med agenten under <strong>Agenter med adgang</strong>, plus dens værktøjer <strong>Vidensbase</strong> og <strong>Regneark</strong> til at læse den."
+      },
+      {
+        "term": "Researchværktøjer",
+        "meaning": "<strong>Websøgning</strong> og <strong>Webhentning</strong> under <strong>Web og research</strong>, så den kan læse virksomheders hjemmesider og offentlige registre."
+      },
+      {
+        "term": "CRM-værktøjer",
+        "meaning": "<strong>DeepCRM</strong>-værktøjerne, der læser, opretter og opdaterer poster og noter. Den arbejder i CRM som den person, der bad om det."
+      },
+      {
+        "term": "En kundekanal",
+        "meaning": "Mailadressen eller telefonnummeret, beskederne skulle gå ud fra. Agenten skal være tilføjet den kanal."
+      },
+      {
+        "term": "Udbakkeværktøjer",
+        "meaning": "<strong>Forbered kundebeskeder</strong>, <strong>Læs tilbagesendte beskeder</strong> og <strong>Omskriv kundebeskeder</strong>. De lægger beskeder i Udbakken; ingen af dem sender."
+      }
+    ],
+    "after": [
+      "En computer er ikke en del af dette job. Listen ligger i Docs, og researchen foregår på nettet, så lad computere være fra, medmindre jobbet kræver et program, der kun kører dér."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, derefter dens faner <strong>Adgang</strong> og <strong>Indstillinger</strong>.",
+      "Kilden: <strong>Docs</strong>, mappen med din liste, derefter <strong>Deling & indstillinger</strong>.",
+      "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, derefter kanalens side.",
+      "Resultatet: <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>, og posterne i <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheder</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Din liste over virksomheder i Docs: et regneark med én række pr. virksomhed og helst et stabilt ID for hver række. Se <spreadsheets>Regneark</spreadsheets>.",
+      "Et kort dokument, der siger, hvad du sælger, og hvad du må påstå: produkter, hvad de gør, og hvad du ikke må love. Agentens beskeder bør ikke sige noget, der ikke står i det.",
+      "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
+      "En mailkanal eller et telefonnummer i Clients, som beskederne skal gå ud fra. Se <channels>Kundekanaler</channels>.",
+      "En organisationsejer eller administrator at række hånden til, for de værktøjer, kun de kan tildele."
+    ]
+  },
+  "create": {
+    "title": "Opret agenten",
+    "steps": [
+      "Brug teamvælgeren til at vælge det team, agenten skal arbejde for. Alt nedenfor sker i det team.",
+      "Åbn <strong>Admin</strong> › <strong>Agenter</strong>, og tryk på <strong>Ny agent</strong>.",
+      "Beskriv opgaven for Agentdesigneren, fx: „En delt agent, der researcher pubber fra vores liste i Docs, gemmer det, den finder i CRM og udarbejder en første mail, vi kan kontrollere. Den sender aldrig noget.“ Gør den <strong>Delt</strong>.",
+      "Kontrollér navnet, instruktionerne og modellen i <strong>Udkastet</strong>, og opret derefter agenten. Den vises under <strong>Delte</strong>."
+    ],
+    "after": [
+      "Mere om oprettelse og opsætning af agenter: <agents>Agenter</agents>."
+    ]
+  },
+  "source": {
+    "title": "Giv den listen i Docs",
+    "steps": [
+      "Åbn <strong>Docs</strong> og mappen med listen og dit tilbudsdokument.",
+      "Åbn <strong>Deling & indstillinger</strong>. Under <strong>Agenter med adgang</strong> vælger du agenten og venter, til <strong>Gemmer…</strong> forsvinder.",
+      "Tjek på agentens fane <strong>Adgang</strong>, at værktøjerne <strong>Vidensbase</strong> og <strong>Regneark</strong> er slået til. Uden dem kan agenten ikke åbne den mappe, den fik."
+    ],
+    "after": [
+      "Del den ene mappe, jobbet har brug for, ikke et helt område. Agenten ser kun det, du deler med den."
+    ]
+  },
+  "research": {
+    "title": "Lad den researche",
+    "text": [
+      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>web</strong> og slår <strong>Websøgning</strong> og <strong>Webhentning</strong> til. Det er nok til at læse virksomheders hjemmesider, kataloger og offentlige erhvervsregistre."
+    ],
+    "after": [
+      "En hjemmeside, der kræver et login, eller som ikke viser sit indhold ved en simpel hentning, kræver en browser. Det er en særskilt tildeling fra en ejer eller administrator: se <browsers>Agenter med browsere</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lad den gemme det, den finder",
+    "steps": [
+      "På agentens fane <strong>Adgang</strong> finder du afsnittet <strong>DeepCRM</strong>.",
+      "Slå grupperne til for at læse poster og for at oprette og opdatere poster og noter. Lad sletning være fra.",
+      "Et værktøj markeret <strong>Fra, indtil en ejer eller administrator tildeler det</strong> kræver, at en af dem slår det til."
+    ],
+    "after": [
+      "Agenten arbejder i CRM som den person, der bad den om det, så den aldrig kan nå en post, den person ikke kan nå."
+    ]
+  },
+  "channel": {
+    "title": "Forbind den til kanalen, beskederne går ud fra",
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Clients</strong> og den mailkanal eller det telefonnummer, beskederne skal gå ud fra.",
+      "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong> og vælger den. På en mailkanal vælger du <strong>Efter anmodning</strong>: „Læser og udkaster, når der bliver bedt om det. Gennemgå mailen, og tryk selv på Send.“ På andre kanaler hedder den samme rolle <strong>Hjælper, når der bliver bedt om det</strong>.",
+      "Tryk på <strong>Tilføj agent</strong>. Behold enhver agent, der allerede svarer på kanalen; denne hjælper kun, når den bliver bedt om det.",
+      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>client</strong> og kontrollerer, at <strong>Forbered kundebeskeder</strong>, <strong>Læs tilbagesendte beskeder</strong> og <strong>Omskriv kundebeskeder</strong> er slået til."
+    ],
+    "after": [
+      "Værktøjerne og kanalen er to adskilte trin. Med værktøjerne slået til, men agenten ikke på kanalen, har den intet sted at forberede beskeder fra.",
+      "En mailkanal, der stadig er <strong>Kun læsning</strong>, er fint til dette: beskederne kan forberedes og gennemgås. Afsendelse fra Nessie kræver senere <strong>Aktivér afsendelse</strong>, og på mail trykker en person altid på Send."
+    ],
+    "figure": {
+      "alt": "Afsnittet Agenter på en kanals side: hver agent med sin rolle, og en række til at tilføje en anden med Hjælper, når der bliver bedt om det valgt.",
+      "caption": "Tilføj agenten til kanalen med den rolle, der kun hjælper, når den bliver bedt om det. En person godkender alt, den ville sende."
+    }
+  },
+  "brief": {
+    "title": "Giv den opgaven: først én virksomhed",
+    "text": [
+      "Skriv til agenten i en kanal, den er i, eller tryk på <strong>Åbn samtale</strong> på dens side. Start med én virksomhed, så du kan kontrollere hvert trin, før du stoler på den med halvtreds. Sig, hvor listen er, hvad der skal registreres, hvordan der skrives, og hvad der ikke må gøres. For eksempel:"
+    ],
+    "example": "Research én pub fra listen „Pubs to research“ i Docs › Sales, start med første række. Læs vores tilbud i „What we sell“, og påstå intet, der ikke står i det. Tjek, at pubben stadig har åbent, og hvem der driver den, ved hjælp af dens hjemmeside og erhvervsregistret. Hold brandet, stedet og virksomheden, der driver det, adskilt. Før du opretter noget, søg i CRM efter pubben på navn, adresse og CVR-nummer. Gem det, du finder, med kildeadressen, datoen du læste det og hvor sikker du er, og notér, hvad du ikke kunne finde. Forbered derefter én mail på engelsk, som vi kan gennemgå, til en adresse pubben offentliggør, adresseret til pubben, medmindre du ved, hvem der læser den. Nævn den række, du brugte. Send intet.",
+    "after": [
+      "Navngiv den præcise kilde. En agent, der får en mappe med dokumenter, læser det, du peger på; en, der ikke får nogen kilde, kan finde en anden."
+    ]
+  },
+  "run": {
+    "title": "Hvad du ser, mens den arbejder",
+    "items": [
+      "Samtalen viser agenten i arbejde, med hvert værktøj den bruger: <strong>Bruger KB Workbook Read</strong> til listen, <strong>Bruger Websøgning</strong> og <strong>Bruger Webhentning</strong> til research, <strong>Bruger DeepCRM</strong> til poster og derefter <strong>Forbered kundebeskeder</strong>.",
+      "<strong>Pause</strong> og <strong>Stop</strong> er der hele tiden. Du kan skrive til den, mens den arbejder, fx for at rette den virksomhed, den valgte.",
+      "Når den er færdig, svarer den med, hvad den fandt, og hvor den gemte det, og et kort med <strong>Gennemgå i udbakken</strong>."
+    ]
+  },
+  "review": {
+    "title": "Kontrollér researchen og beskeden",
+    "steps": [
+      "Åbn posten, agenten nævner i <strong>Clients</strong>, og læs det, den gemte. Kontrollér et eller to fakta mod deres kilder.",
+      "Tryk på <strong>Gennemgå i udbakken</strong> på dens kort, eller åbn <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>.",
+      "Åbn beskeden. Den kommer først, med hvem den er til. Under den viser <strong>Hvorfor denne besked</strong>, hvorfor agenten valgte dem, hvad den fandt og det bevis, den brugte. Kontrollér, at beviset peger på den rigtige række og den rigtige virksomhed.",
+      "Redigér ordene, hvis du vil, og send den derefter, planlæg den, eller lad den ligge til den person, der svarer på kanalen."
+    ],
+    "after": [
+      "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Læs tilbagesendte beskeder</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
+      "Beviset forkert, fx den forkerte række eller den forkerte virksomhed? En omskrivning ændrer kun emnet, teksten og begrundelsen, ikke beviset. Tryk på <strong>Spring over</strong>, fortæl agenten, hvad der var galt, og bed den forberede en erstatning som en ny anmodning, og skriv i begrundelsen, hvilken besked den erstatter. Den gamle anmodning har allerede den adresse og tager den ikke to gange. En sprunget over besked bliver under <strong>Sprunget over</strong>; den er lagt til side, ikke slettet."
+    ],
+    "figure": {
+      "alt": "Udbakken: forberedte mails til gennemgang til venstre, med én åben til højre, der viser mailen først, derefter hvorfor agenten valgte den person, hvad den fandt og dens beviser.",
+      "caption": "Hver forberedt besked viser agentens begrundelser og beviser. Spring over, Send tilbage til agenten…, Planlæg… og Send mail er alle personens valg."
+    }
+  },
+  "learn": {
+    "title": "Ret den én gang, og behold lektien",
+    "text": [
+      "Når du retter agenten, så bed den udtrykkeligt om at gemme lektien for dette job, fx: „Gem dette som en regel for research af pubber.“ Den gemmer den med <strong>Gem erindring</strong> og kan læse den op for dig; bed den om det, og kontrollér formuleringen.",
+      "En lektie, der gemmes på denne måde i et teamrum, bliver gemt for den agent og det rum. Senere arbejde der kan trække på den, også når agentens automatiske læring er slået fra. Det er en note, agenten læser, ikke en ændring af modellen, og den får ikke agenten til at huske hver samtale.",
+      "Lektier fra et delt rum står ikke nødvendigvis på agentens fane <strong>Erindringer</strong> under <strong>Dine</strong> eller <strong>Delt med teamet</strong>: de viser, hvad agenten lærte med dig personligt, og hvad den gemmer for hele teamet. En tom fane betyder ikke, at lektien er tabt; bed agenten om at læse den op. Se <memories>Hvad den husker</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Skaler op efter en god test",
+    "steps": [
+      "Kør én virksomhed, og kontrollér alt: posten, kilderne, beskeden og dens bevis. Ret instruktionerne, eller gem en lektie, for alt, der var forkert.",
+      "Kør nogle få flere, fx fem, i én anmodning, og kontrollér dem på samme måde.",
+      "Bed derefter om det fulde antal. Sig, hvor mange virksomheder der tæller, og at en virksomhed, den afviser, stadig registreres med årsagen og erstattes fra samme liste."
+    ],
+    "after": [
+      "Et enkelt forberedelseskald rummer højst 25 beskeder, og én anmodning op til 1.000. Bed agenten om at holde et stort job i én anmodning: Udbakken lister det så under <strong>Anmodninger</strong> som ét job. En besked til en adresse, anmodningen allerede rummer, tilføjes ikke to gange."
+    ]
+  },
+  "quality": {
+    "title": "Hvordan god research ser ud",
+    "items": [
+      "<strong>Stedet, brandet og virksomheden holdes adskilt.</strong> En pub kan bære et bryggeris navn og drives af en anden. Tjek, hvem der driver den, før du navngiver dem.",
+      "<strong>Kontakter hører til, hvor de blev fundet.</strong> Et stedets offentlige indbakke eller bookingnummer tilhører stedet, ikke dets ejer: behold det hos virksomheden, ikke på en persons post. Ingen gættede adresser.",
+      "<strong>Skriv til den, der læser adressen.</strong> Hvis ingen ved, hvem der læser stedets indbakke, så adressér stedet, ikke en navngiven person.",
+      "<strong>Datoer betyder, hvad de siger.</strong> Datoen en virksomhed blev registreret, er ikke datoen, dens ejer overtog dette sted.",
+      "<strong>Aktiv nu, tjekket nu.</strong> Et regnearks status er gammel nyhed; en aktuel menu eller åbningstider er bevis.",
+      "<strong>Hvert faktum har en kilde:</strong> adressen, datoen den blev læst, og hvor sikker agenten er. Det, den ikke kunne finde, skrives også ned.",
+      "<strong>Afviste virksomheder gemmes.</strong> Lukket, dublet eller uden for omfanget: researchen og årsagen bliver i CRM.",
+      "<strong>Poster søges, før de oprettes,</strong> på navn, adresse og CVR-nummer.",
+      "<strong>Beskeden påstår kun det, du sælger,</strong> uden priser, besparelser eller datoer, der ikke står i dit tilbudsdokument."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Efter anmodning",
+        "meaning": "Agentens rolle på en mailkanal: den læser og udkaster kun, når der bliver bedt om det, og en person trykker på Send."
+      },
+      {
+        "term": "Kun læsning",
+        "meaning": "En mailkanal, Nessie læser, men ikke endnu sender fra. Forberedelse af beskeder virker stadig."
+      },
+      {
+        "term": "Til gennemgang",
+        "meaning": "En forberedt besked, der venter på en person i Udbakken."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "En besked, du sendte tilbage med en note, der venter på agentens omskrivning."
+      },
+      {
+        "term": "Omskrevet",
+        "meaning": "Agentens omskrivning af en besked, du sendte tilbage, der venter ved siden af din note."
+      },
+      {
+        "term": "Sprunget over",
+        "meaning": "Lagt til side uden at blive sendt. <strong>Gennemgå igen</strong> henter den tilbage."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Forberedelse sender intet. Kun en person, der kan svare på den kanal, kan sende dens beskeder.",
+      "<strong>Tjek adgang</strong> på agentens fane <strong>Adgang</strong> siger med almindelige ord, hvad den kan nå, og hvorfor.",
+      "Agentens research kører på dens model og bruger dit teams credits, medmindre dens model kører på en af dine computere: se <localModels>AI-modeller på dine egne computere</localModels>.",
+      "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>."
+    ]
+  }
+}

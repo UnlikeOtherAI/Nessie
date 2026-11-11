@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adresas",
+    "intro": "Kiekviena DI programa jungiasi prie Nessie vienu adresu:",
+    "summary": "Tiek visiems jų reikia. Prisijungimas, programos registravimas ir leidimų parinkimas vyksta Nessie, ekrane, kuriame nurodoma programa ir kur jus nukreipti atgal. Jokio rakto ar žetono kopijuoti nereikia.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> yra tas pats serveris jo API adresu — tuo, kurį Nessie rodo skiltyje Nustatymai › Saugumas; veikia bet kuris. Naudojate savo Nessie diegimą? Naudokite savo API adresą su <code>/mcp</code> gale."
+  },
+  "chatgpt": {
+    "steps": [
+      "Atidarykite <plugins>ChatGPT įskiepius</plugins>, pasirinkite pliuso mygtuką, tada <strong>Pridėti tinkintą MCP serverį</strong>.",
+      "Pavadinkite jį <strong>Nessie</strong>, o skiltyje <strong>Ryšys</strong> įveskite <code>{{endpoint}}</code>.",
+      "Autentifikavimui pasirinkite OAuth. ChatGPT pats registruojasi Nessie; daugiau nieko pildyti nereikia.",
+      "Patvirtinkite įspėjimą apie tinkintus serverius, tada <strong>Sukurti kaip įskiepį</strong>.",
+      "ChatGPT atveria Nessie. Jei paprašoma, prisijunkite, pasirinkite, ką jis gali daryti, ir paspauskite <strong>Leisti</strong>."
+    ],
+    "plans": "Ar galite pridėti tinkintą serverį, priklauso nuo jūsų ChatGPT plano ir, įmonės darbo erdvėje, nuo to, ką leidžia jos administratoriai. OpenAI šiuos valdiklius kartais perkelia; jei jūsų atrodo kitaip, vadovaukitės <openai>dabartiniais OpenAI žingsniais</openai> su aukščiau pateiktu adresu."
+  },
+  "claude": {
+    "intro": "claude.ai, darbalaukio programoje ar mobiliojoje programoje:",
+    "steps": [
+      "Eikite į <strong>Tinkinti › Jungtys</strong> ir pasirinkite <strong>Pridėti tinkintą jungtį</strong>.",
+      "Serverio URL įveskite <code>{{endpoint}}</code>. OAuth kliento ID ir paslaptį palikite tuščius.",
+      "Jei Claude klausia, kaip jis turi save atpažinti, pasirinkite <strong>Registruoti automatiškai</strong>.",
+      "Pasirinkite <strong>Prisijungti</strong>. Claude atveria Nessie, kur pasirenkate, ką jis gali daryti, ir paspaudžiate <strong>Leisti</strong>."
+    ],
+    "teamPlans": "Team arba Enterprise plane savininkas jungtį prideda vieną kartą, skiltyje <strong>Organizacijos nustatymai › Jungtys</strong>, o kiekvienas asmuo tuomet ją prijungia savo Nessie paskyra. Anthropic vadovas: <anthropic>Pridėti jungtį, kurios nėra kataloge</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Tada sesijoje paleiskite <code>/mcp</code> ir pasirinkite autentifikuotis; Claude Code atidaro jūsų naršyklę. Patys nepridėkite <code>Authorization</code> antraštės."
+  },
+  "other": {
+    "heading": "Bet kuris kitas MCP klientas",
+    "body": "Nessie kalba srautiniu HTTP ir MCP autorizacijos profiliu: OAuth 2.1 su PKCE (S256), dinamine kliento registracija, atnaujinimo žetonais ir resursų nuorodomis. Klientui, palaikančiam nuotolinius serverius su OAuth, reikia tik adreso. Komandinės eilutės agentas, kuris negali atverti naršyklės, vietoj to susiejama trumpu kodu; žr. <mcp>MCP ir prijungti įrankiai</mcp>."
+  },
+  "decide": {
+    "heading": "Ką nusprendžiate prisijungdami",
+    "intro": "Programa Nessie veikia jūsų vardu ir pasiekia tik tai, ką pasiekiate jūs. Patvirtinimo ekrane pasirenkate:",
+    "items": [
+      "<strong>Ką ji gali daryti.</strong> Skaityti ir keisti lentas, skaityti dokumentus ir rašyti juos kaip juodraščius, skaityti Klientus, dirbti Klientuose, rašyti klientams ir valdyti jūsų komandos svetainę. Žinutės klientams siuntimas ir svetainės valdymas išjungti, kol jų neįjungiate. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
+      "<strong>Kurias komandas.</strong> Komandą, kurioje esate, ir bet kurią kitą jūsų organizacijos komandą, kurią pažymite. Programa veikia vienoje komandoje vienu metu ir niekada nieko tarp jų nepersikelia."
+    ],
+    "lifetime": "Jungtis galioja 90 dienų. Po to programą prijunkite iš naujo."
+  },
+  "can": {
+    "heading": "Ką ji gali daryti",
+    "items": [
+      "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
+      "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei skaičiuokles, prašyti jūsų paskelbti vieną iš jų.",
+      "<strong>Klientai:</strong> skaityti ir tvarkyti klientų gautuosius el. paštu, SMS, Facebook, Instagram ir svetainės pokalbiuose; saugoti kontaktus ir kontaktų sąrašus; rengti naujienlaiškių kampanijas, kurias visada išsiunčia žmogus; ir skaityti kontaktų formų pateikimus."
+    ],
+    "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
+  },
+  "manage": {
+    "heading": "Ką prijungėte — matyti ir atjungti",
+    "body": "Kiekviena prijungta programa išvardyta Nessie skiltyje <strong>Nustatymai › Saugumas › Programos, prisijungusios kaip jūs</strong>, nurodant, ką ji gali daryti, kurias komandas pasiekia ir kada ji paskutinį kartą buvo naudota. Panaikinti ją nutraukia iš karto. Organizacijos savininkas mato kiekvieną jungtį organizacijoje ir gali visiškai išjungti prijungimą skiltyje <strong>Administravimas › Saugumas › Programos, prisijungusios kaip žmonės</strong>."
+  },
+  "trouble": {
+    "heading": "Kai kas nors nepavyksta",
+    "items": [
+      "<strong>„Prijunkite Nessie iš naujo.“</strong> 90 dienų praėjo, jungtis buvo panaikinta arba atsijungėte visur. Pašalinkite Nessie iš programos ir pridėkite ją iš naujo.",
+      "<strong>„Ši jungimosi užklausa nebegalioja arba jau atsakyta.“</strong> Patvirtinimo ekranas laukia dešimt minučių. Pradėkite jungtis iš naujo iš programos.",
+      "<strong>Įrankis sako, kad trūksta leidimo.</strong> Jo nepažymėjote, kai leidote programai. Panaikinkite jungtį ir prisijunkite iš naujo, pažymėdami jį.",
+      "<strong>„Ši jungtis nebepasiekia komandos…“</strong> Jūs palikote tą komandą. Kitos jungties komandos veikia toliau; prisijunkite iš naujo, kad ją vėl pridėtumėte."
+    ]
+  },
+  "discover": {
+    "heading": "Agentams ir įrankiams, kurie randa serverius",
+    "intro": "Nessie skelbia standartinius dokumentus, kurių ieško agentas:",
+    "catalogs": "<code>{{catalog}}</code> ir <code>{{apiCatalog}}</code> — DI katalogas, nurodantis serverio kortelę adresu <code>{{serverCard}}</code> (MCP serverių kortelės, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> ir <code>{{authorizationServer}}</code> — kaip prisijungti (RFC 9728 ir RFC 8414). Neautentifikuotas kvietimas į MCP galinį tašką nukreipia į pirmąjį.",
+    "registry": "<code>{{registryName}}</code> oficialiame MCP registre.",
+    "llms": "<code>{{llms}}</code> — šis puslapis ir likusi dokumentacija, kad ją perskaitytų kalbos modelis."
+  }
+}

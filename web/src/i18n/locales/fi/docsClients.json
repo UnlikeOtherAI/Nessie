@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Clients on paikka, jossa jokainen keskustelu asiakkaan kanssa elää, kanavasta riippumatta: sähköposti, tekstiviesti, Facebook, Instagram tai verkkosivusi chat. Tiimisi ja agenttisi työskentelevät samassa postilaatikossa, joten henkilö näkee, mitä agentti sanoi, voi ottaa keskustelun haltuunsa ja palauttaa sen."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Paina päävalikon <strong>Clients</strong>-kohtaa. Se avautuu <strong>Yleiskatsaukseen</strong>.",
+      "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>.",
+      "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
+      "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Kun avaat Clientsin ensimmäisen kerran, se tarjoaa <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>. Mitään ei veloiteta, ennen kuin valitset tilauksen.",
+      "Keskustelut saapuvat, kun kanava on yhdistetty. Ylläpitäjä tekee sen kerran; katso <channels>Asiakaskanavat</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Aloita päivä Yleiskatsauksesta",
+    "text": [
+      "<strong>Yleiskatsaus</strong> näyttää, kuinka monta asiakasta on kussakin elinkaaren vaiheessa, kontaktit, jotka voivat olla sama henkilö, avoimet keskustelut, kuka tiimistä on paikalla ja kuinka monta keskustelua on avattu ja suljettu viime aikoina. Jokainen luku avaa sen takana olevan luettelon. Uusi tiimi näkee täällä sen sijaan lyhyen käyttöönotto-oppaan: <strong>Yhdistä kanava</strong>, sitten <strong>Päätä, kuka vastaa</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Vastaa keskusteluun",
+    "steps": [
+      "Avaa <strong>Postilaatikko</strong> › <strong>Kohdistamattomat</strong> nähdäksesi, mitä kukaan ei ole ottanut, tai <strong>Minun</strong> omasi. Käytä <strong>Näytä</strong>-valikkoa lajitellaksesi kohdan <strong>Odottanut pisimpään</strong> mukaan.",
+      "Avaa keskustelu. Asiakkaan tiedot ovat sen vieressä: hänen tietueensa, muut kanavansa sekä sähköpostit ja numerot.",
+      "Paina vastuuhenkilöpainiketta ja valitse <strong>Kohdista minulle</strong>, jotta tiimi tietää, että keskustelu on sinun.",
+      "Kirjoita <strong>Vastaus</strong>-kohdan alla olevaan ruutuun ja paina <strong>Lähetä</strong>. Kirjoita / lisätäksesi tallennetun vastauksen. Sähköpostissa <strong>Luonnostele tekoälyllä</strong> kirjoittaa ensimmäisen version, jonka voit muokata.",
+      "Vaihda <strong>Muistiinpanoon</strong> jättääksesi jotakin, minkä vain tiimisi näkee, ja paina <strong>Lisää muistiinpano</strong>.",
+      "Kun olet valmis, paina <strong>Ratkaise</strong>. Jos odotat asiakasta, valitse <strong>Odotetaan asiakasta</strong> sen vieressä olevasta nuolesta."
+    ],
+    "after": [
+      "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi."
+    ],
+    "figure": {
+      "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",
+      "caption": "Ota haltuun -toiminnon jälkeen vastaat itse; Jatka automaattisia vastauksia antaa keskustelun takaisin agentille."
+    }
+  },
+  "agents": {
+    "title": "Työskentele keskustelun agentin kanssa",
+    "text": [
+      "Vastauskentän yläpuolella oleva rivi kertoo, mitä kanavan agentti tekee: vastaa automaattisesti, luonnostelee vastauksia hyväksyttäväksi tai odottaa, kunnes sitä pyydetään. Kun agentti ei ole varma, se kertoo siitä siinä — <em>pyysi apua</em> — ja keskustelu ilmestyy postilaatikkoon.",
+      "Paina <strong>Ota haltuun</strong> vastataksesi itse; agentti lakkaa vastaamasta siinä keskustelussa. Paina <strong>Jatka automaattisia vastauksia</strong> antaaksesi sen takaisin, tai sähköpostissa <strong>Jatka luonnostelua</strong>. Sinulle odottava luonnos on merkitty <strong>Tarkista</strong>. <strong>Agentin toiminta</strong> näyttää kaiken, minkä agentti teki kanavalla."
+    ]
+  },
+  "translate": {
+    "title": "Lue ja vastaa millä tahansa kielellä",
+    "text": [
+      "Aseta puhumasi kielet kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kielet ja käännös</strong>, ja päätä, käännetäänkö uudet keskustelut automaattisesti vai kun pyydät. Keskustelussa <strong>Käännä viesti</strong> näyttää viestin omalla kielelläsi ja <strong>Näytä alkuperäinen</strong> palauttaa sen. Kirjoita vastauksesi omalla kielelläsi: vastauskenttä kertoo, millä kielellä asiakas sen saa, ja Nessie kääntää sen ennen lähettämistä."
+    ]
+  },
+  "savedReplies": {
+    "title": "Käytä uudelleen tallennettuja vastauksia",
+    "text": [
+      "<strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Tallennetut vastaukset</strong> sisältää lyhyitä vastauksia, joita tiimisi antaa usein. Kirjoita mihin tahansa vastaukseen / tai paina tallennettujen vastausten painiketta lisätäksesi yhden. Mitä tahansa olet kirjoittanut, voidaan tallentaa kohdalla <strong>Tallenna kirjoittamasi vastaukseksi…</strong>; se tallentuu luonnoksena ja ilmestyy luetteloon, kun se on julkaistu."
+    ]
+  },
+  "tasks": {
+    "title": "Pidä kirjaa seurannoista Tehtävissä",
+    "text": [
+      "<strong>Tehtävät</strong> listaa toimet, jotka tiimisi lupasi asiakkaalle: soita takaisin perjantaina, lähetä tarjous. Lisää tehtävä henkilön tai yrityksen tietueelta kohdilla <strong>Seuraavat askeleet</strong> tai <strong>Lisää seuranta</strong>. Suodata kohdalla <strong>Vastuuhenkilö</strong> ja <strong>Näytä</strong> — <strong>Avoimet</strong>, <strong>Myöhässä</strong> tai <strong>Historia</strong> — ja avaa tehtävä merkitäksesi sen <strong>Valmiiksi</strong>, valitaksesi uuden päivämäärän tai asettaaksesi muistutuksen."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Minun",
+        "meaning": "Sinulle kohdistetut keskustelut."
+      },
+      {
+        "term": "Kohdistamattomat",
+        "meaning": "Keskustelut, joita kukaan ei ole vielä ottanut."
+      },
+      {
+        "term": "Tarvitsee vastauksen",
+        "meaning": "Asiakas kirjoitti viimeksi ja odottaa vastausta."
+      },
+      {
+        "term": "Odotetaan asiakasta",
+        "meaning": "Olet vastannut ja odotat häntä."
+      },
+      {
+        "term": "Ratkaistu",
+        "meaning": "Joku tiimissä merkitsi sen valmiiksi."
+      },
+      {
+        "term": "Suljettu toimettomuuden jälkeen",
+        "meaning": "Se sulkeutui itsestään ajan kuluttua ilman viestejä."
+      },
+      {
+        "term": "Elinkaari",
+        "meaning": "Vaihe, jossa asiakas on, mahdollisesta asiakkaasta asiakkaaksi, sellaisena kuin CRM nimeää sen."
+      },
+      {
+        "term": "Toimitusta ei vahvistettu",
+        "meaning": "Kanava otti vastauksesi vastaan, mutta ei koskaan kertonut, oliko se perillä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Ylläpitäjät yhdistävät kanavat; kaikki tiimissä voivat vastata, kohdistaa ja ratkaista.",
+      "Agentti lähettää vain rajoitetun määrän automaattisia vastauksia tunnissa ja päivässä yhteen keskusteluun, sitten se pysähtyy ja kertoo siitä.",
+      "Facebook ja Instagram sallivat vastauksen vain 24 tunnin sisällä asiakkaan viimeisimmästä viestistä. Vastauskenttä kertoo, kun tämä aika on päättynyt.",
+      "Postilaatikot, jotka yhdistit itsesi nimissä, löytyvät saman valikon kohdasta <strong>Postilaatikot</strong>. Ne ovat sinun omaa postiasi, eivät tiimin postilaatikko."
+    ]
+  }
+}

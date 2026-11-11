@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Suurin osa myyntipäivästä ei ole myymistä. Se on listan rakentamista, ensimmäisen viestin kirjoittamista, seurannan muistamista ja sen selvittämistä, mitä yritys tekee ennen puhelua. Nessien agentit tekevät tuon osan. Myyjäsi säilyttävät sen osan, joka vaatii ihmisen: keskustelun ihmisen kanssa, joka on valmis.",
+    "Siksi tämä ei ole pelkkä säästö. Tiimi, joka ei enää tee omaa selvitystyötään, puhuu päivässä useammille lämpimille liideille kuin ennen viikossa, ja lämmin liidi, johon tartutaan ajoissa, kääntyy kaupaksi. Pidä myyntitiimisi; anna sille agentit; seuraa, kuinka keskustelujen määrä kasvaa."
+  ],
+  "legwork": {
+    "title": "Selvitystyö, jonka agentit tekevät",
+    "items": [
+      "<strong>Liidilistat tutkimuksen pohjalta.</strong> Nimeä markkina — jokainen käsityöoluttupubi maassa, jokainen arkkitehtitoimisto alueella — ja agentit lukevat hakemistoja, verkkosivuja ja sosiaalisen median sivuja ja rakentavat listan CRM:ään sen kanssa, mitä kukin mahdollinen asiakas jo ostaa.",
+      "<strong>Ensikontakti haluamallasi tavalla.</strong> Ensin tekstiviesti, sähköposti tai puhelu agentin omalta numerolta. Strategia sovitaan myyjiesi kanssa kanavalla <code>#sales</code>, ja jokainen erä lähtee, kun henkilö hyväksyy sen.",
+      "<strong>Seurannat, jotka eivät koskaan lipsu.</strong> Jokaiseen vastaukseen vastataan ja jokaista hiljaisuutta jahdataan sinä päivänä, jonka asetat. ”Voimmeko lähettää sinulle sähköpostin tarjouksestamme?” muuttuu tarjoukseksi, joka lähtee, kun mahdollinen asiakas sanoo kyllä.",
+      "<strong>Tarjoukset, jotka vastaavat varastoasi.</strong> Ennen kuin tarjous lähtee, agentti lukee varastojärjestelmäsi, joten se ei koskaan luvata tuotetta, jota sinulla ei enää ole.",
+      "<strong>Lämpimät liidit ihmisille.</strong> Heti kun mahdollinen asiakas on kiinnostunut, agentti antaa keskustelun myyjälle koko historian kanssa ja väistyy sivuun."
+    ]
+  },
+  "research": {
+    "title": "Tutkimus ja tarjouskilpailujen seuranta",
+    "text": "Osa työstä ei myydä, vaan se löydetään. Kerro myyntiagentillesi tutkia kaikki Iso-Britannian ympärillä, ja se tekee sen: se lataa jokaisen kunnan ja hallinnollisen alueen, kartoittaa jokaisen tarjouspalvelun ja tarkistaa ne sinun asettamallasi aikataululla omalla <browsers>selaimellaan</browsers>. Pyydä sitä seuraamaan myös suurimpia yrityksiä, ja se lukee niiden ilmoitukset löytääkseen kaiken, mikä vaatii sitä, mitä teet. Kun rakennusyritys tai arkkitehtitoimisto ilmestyy maanantaina, tarjouskilpailut, joiden kanssa kannattaa kilpailla, ovat valmiina luonnoksina ja odottavat, ja vastuuhenkilö hyväksyy ne, joita lähdetään tavoittelemaan.",
+    "demo": {
+      "source": "Palvelut · 317 kuntaa",
+      "query": "alasi",
+      "found": ["Leeds CC · peruskoulun laajennus", "Bristol CC · kirjaston saneeraus", "Kent CC · 40 asunnon puitesopimus"],
+      "chip": "4 ehdotusta laadittu kello 8.00 mennessä"
+    }
+  },
+  "people": {
+    "title": "Myyjäsi pitävät ohjat",
+    "text": "Nessie on ensisijaisesti viestintäalusta. Strategia on keskustelu myyjiesi ja kanavan agenttien välillä, ei asetus. Agentit ehdottavat erää; henkilö hyväksyy sen. Vastaus, josta agentti on epävarma, nostetaan ketjuun. Kun joku korjaa agentin, hän voi pyytää sitä tallentamaan opetuksen, ja myöhemmin samassa tilassa tehtävä työ voi hyödyntää sitä. Opetus on muistiinpano, jonka agentti lukee, ei uudelleenkoulutettu malli. Kukaan ei jää ulkopuolelle, eikä kenenkään tarvitse menettää työpaikkaansa.",
+    "items": [
+      "Jokaisen tavoitteluerän ja jokaisen tarjouksen hyväksyy henkilö.",
+      "Jokainen agentin lähettämä viesti on CRM-tietueessa ja ketjussa, jonka kuka tahansa tiimissä voi lukea.",
+      "Mahdollinen asiakas, joka pyytää ihmistä, saa sellaisen koko historian kanssa."
+    ]
+  },
+  "setup": {
+    "title": "Aseta ensimmäinen tutkimusagenttisi",
+    "text": "Aloita jostakin, mitä sinulla jo on: taulukosta yrityksistä Dokumenteissa. Tutkimusagentti lukee sen, tarkistaa jokaisen yrityksen verkosta, säilyttää löydetyt tiedot CRM:ssä ja kirjoittaa ensimmäisen viestin jokaiselle, joka kannattaa tavoitella. Viestit odottavat henkilöä Lähtevissä.",
+    "steps": [
+      "Luo jaettu agentti ja kerro sille tehtävä: tutki, kirjaa, valmistele, älä koskaan lähetä.",
+      "Jaa kansio listasi kanssa ja tarjouksesi agentin kanssa, ja anna sen hakea verkosta.",
+      "Anna sen lukea ja kirjoittaa CRM-tietueita, jotta jokainen tieto säilytetään lähteensä kanssa.",
+      "Lisää se sähköpostikanavalle, jolta viestit lähtisivät, roolilla, joka auttaa vain pyydettäessä.",
+      "Pyydä sitä tekemään yksi yritys. Tarkista tietue ja viesti, korjaa virheet ja pyydä sitten lisää."
+    ],
+    "figure": {
+      "alt": "Lähtevät: valmistellut sähköpostit tarkistettavana, yksi avattuna, jossa näkyy, miksi agentti valitsi kyseisen henkilön, mitä se löysi ja sen todisteet.",
+      "caption": "Jokainen viesti odottaa Lähtevissä agentin perusteluineen ja todisteineen. Henkilö lähettää sen, lähettää sen takaisin uudelleenkirjoitettavaksi tai ohittaa sen."
+    },
+    "guide": "Jokainen vaihe tarkkoine kytkimineen ja siitä, miltä hyvä tutkimus näyttää, on kohdassa <guide>Pystytä myyntitutkimusagentti</guide>."
+  },
+  "see": {
+    "title": "Katso se omalla alallasi",
+    "text": "<brewery>Panimon</brewery> sivu noudattaa tekstiviesti-ensimmäistä strategiaa jokaisessa maan pubissa; <architects>arkkitehtitoimiston</architects> ja <builders>rakentajan</builders> sivut seuraavat kuntia ja tarjouskilpailuja; <recruiters>rekrytoinnin</recruiters> sivu hankkii ehdokkaita yön yli. Samat mekanismit toimivat <crm>CRM:ssä, puhelinnumeroissa ja jaetuissa postilaatikoissa</crm>.",
+    "cta": "Pyydä kutsu"
+  }
+}

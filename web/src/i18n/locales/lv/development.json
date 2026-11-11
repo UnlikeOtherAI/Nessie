@@ -1,0 +1,46 @@
+{
+  "intro": "Programmatūras komandas zaudē veselas dienas plaisā starp plānu un strādājošu kodu: plāna pārvēršanā uzdevumos, katra uzdevuma iestatīšanā un gaidīšanā uz kodēšanas palīgu, kas pirms divām stundām apstājās uzdot vienu jautājumu, ko neviens neredzēja. Nessie aģents, ko sauc par CTO, raksta uzdevumus, izpilda tos jūsu pašu datoros ar Claude Code vai Codex, un katrs jautājums, ko tas uzdod, sasniedz jūs, lai kur jūs būtu.",
+  "plan": {
+    "title": "CTO pārvērš plānu uzdevumos",
+    "text": "Pastāstiet CTO, ko vēlaties izveidot, tā sarunā vai projekta kanālā. Tas jautā, ko tam jāzina, pēc tam raksta uzdevumus jūsu projekta dēlī — aprakstus, kontrolsarakstus, etiķetes un pareizo kolonnu —, lai jūs tos izlasītu, pirms kaut kas sākas. Ja tam ir piešķirta projekta operatora tiesība, tas kopā ar jums arī iestata jaunus dēļus, kolonnas un uzdevumu darbplūsmas, tikai ar tām tiesībām, kādas ir jums, ne vairāk."
+  },
+  "machines": {
+    "title": "Uzdevumi nonāk jūsu pašu datoros",
+    "text": "Darbs sākas, kad jūs to sakāt. Piešķiriet uzdevumu CTO vai pārvietojiet to kolonnā, no kuras tā darbplūsma to paņem, un tas atver Claude Code, Codex vai citu instalētu rīku vienā no datoriem, ko tas drīkst izmantot: biroja būvēšanas Mac, Linux ierīcē, jūsu pašu klēpjdatorā. Tas strādā jūsu repozitorijā ar šī datora rīkiem un pieteikšanos, seko darbplūsmai, ko Projektu vadītājs uzrakstīja kopā ar jums, un pārvieto uzdevumu tālāk, kad tas pabeigts.",
+    "steps": [
+      "<strong>Plāns.</strong> Jūs aprakstāt darbu; CTO raksta uzdevumus.",
+      "<strong>Piešķirt.</strong> Jūs piešķirat uzdevumu vai ievelkat to paņemšanas kolonnā.",
+      "<strong>Būvēt.</strong> CTO atver kodēšanas sesiju datorā, ko tas drīkst izmantot.",
+      "<strong>Atbildēt.</strong> Tas jautā, pirms izpilda komandu vai maina failus; jūs apstiprināt no Dev.",
+      "<strong>Pārskatīt.</strong> Uzdevums pāriet uz Pārskatīšanu, un jūs pārbaudāt rezultātu."
+    ]
+  },
+  "dev": {
+    "title": "Katra sesija tiešraidē, un jūs uz to atbildat",
+    "text": "Dev ir logs uz visu. Tajā uzskaitīta katra kodēšanas sesija datoros, kurus varat sasniegt, un vispirms tās, kas gaida jūs. Atveriet vienu, lai redzētu sarunu, komandas un izmaiņas, kamēr tās notiek. Kad Claude Code vēlas izpildīt komandu, mainīt failus, uzdot jautājumu vai vajag API atslēgu, kartīte ir tieši šeit: apstipriniet, noraidiet, atbildiet vai ierakstiet, ko tam darīt tā vietā. Atslēga, ko ielīmējat, nonāk tieši datorā un nekad nesarunā. Jūs saņemat paziņojumu, kad sesijai nepieciešams jūs, tā pabeidzas vai neizdodas, savā datorā vai tālrunī."
+  },
+  "computers": {
+    "title": "Nessie Computer: jūsu mašīna, jūsu noteikumi",
+    "text": "Nessie Computer ir mazā lietotne, kas Mac, PC vai Linux mašīnu pārvērš par tādu, ar ko CTO var strādāt. Tā savienojas ar Nessie, tāpēc nekas neiekļūst jūsu tīklā, un viss, ko tā atļauj, tiek lemts pašā datorā.",
+    "items": [
+      "<strong>Jūs izvēlaties, ko tas drīkst aiztikt.</strong> Mapes, programmas un tīmekļa vietnes iestata datorā. Claude Code un Codex var darboties uzreiz; jebkura cita programma vispirms jautā jums.",
+      "<strong>Jūs izvēlaties, kas to drīkst izmantot.</strong> Turiet to sev, nosauciet cilvēkus, kopīgojiet ar projektu vai ļaujiet visai komandai to izmantot. Katru aģentu ieslēdziet vai izslēdziet.",
+      "<strong>Jūs to varat apturēt jebkurā brīdī.</strong> Pauzējiet to datorā vai izslēdziet Nessie, un aģenti tur nesāk neko jaunu.",
+      "<strong>Sesijas, ko sākāt pats, arī parādās.</strong> Claude Code un Codex sarunas, kas jau atvērtas datorā, parādās Dev, un aģenti tās var lasīt un sūtīt tām ziņas, ja jūs to atļaujat."
+    ]
+  },
+  "today": {
+    "title": "Kas darbojas šodien un kas nāk",
+    "now": "<strong>Šodien:</strong> CTO raksta un izpilda uzdevumus, uzdevumu darbplūsmas, kas iestatītas ar Projektu vadītāju, kodēšanas sesijas Mac, Windows un Linux datoros, apstiprinājumu, jautājumu un noslēpumu atbildēšana, datoru kopīgošana un to apturēšana. Katru sesiju var vērot un uz to atbildēt no datora lapas sadaļā Admin › Datori.",
+    "coming": "<strong>Nāk:</strong> Dev kā sava sadaļa sānjoslā pakāpeniski sasniedz komandas un vēl nav visu kontos. Kamēr tas nesasniedz jūsu kontu, tā pati sesijas lapa atveras no Admin › Datori. CTO ir aģents, ko jūs izveidojat un aprakstāt paši; sagatavota vēl nav."
+  },
+  "start": {
+    "title": "Sāciet",
+    "text": "Instalējiet Nessie Computer datorā, kurā darbam jānotiek, izveidojiet savu CTO un iestatiet sava dēļa darbplūsmu. <guide>izstrādes rokasgrāmata</guide> izskaidro katru soli, un <setup>Nessie Computer iestatīšana</setup> aptver instalēšanu.",
+    "cta": "Pieprasīt uzaicinājumu"
+  },
+  "figure": {
+    "alt": "Kodēšanas sesija Nessie sadaļā Dev: Claude Code uz būvēšanas Mac vēlas palaist projekta testus, ar pogām apstiprināt vai noraidīt.",
+    "caption": "Claude Code jautā, pirms izpilda komandu. Īpašnieks atbild no Dev."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Katru atbildi, ko sniedz aģents, raksta MI modelis. Nessie tas parasti ir modelis, ko jūsu organizācija piedāvā un ko maksā ar komandas kredītiem. Taču daudzas komandas jau maksā par Codex vai Claude Code, un dažas darbina savus modeļus savos datoros. Nessie Computer ļauj jūsu aģentiem izmantot abus.",
+    "Aģents nepārvietojas. Tā norādījumi, rīki, tiesības, atmiņa un sarunas paliek Nessie, un Nessie joprojām izlemj, ko tas drīkst lasīt un darīt. Pārvietojas tikai katras atbildes rakstīšana: uz plānu, par ko maksājat, vai uz modeli, ko mitināt jūs."
+  ],
+  "ways": {
+    "title": "Divi veidi, un tie nav vienādi",
+    "items": [
+      "<strong>Jūsu pašu MI plāns.</strong> Codex vai Claude Code, pieteikts jūsu datorā. Nessie Computer programmai nodod katru pieprasījumu, un programma to nosūta uz OpenAI vai Anthropic saskaņā ar jūsu plānu. Modelis joprojām darbojas viņu mākonī. Mainās tas, kas maksā: jūsu plāns, bez Nessie maksas un bez komandas kredītiem.",
+      "<strong>Modelis, ko mitināt jūs.</strong> Svari darbojas uz aparatūras, ko kontrolējat jūs: Ollama vai jebkurš serveris, kas runā ar OpenAI tērzēšanas API — llama.cpp, LM Studio, vLLM vai pats savs serveris, piemēram, Strata. Tas var darboties pašā datorā vai citā mašīnā jūsu biroja tīklā. Pieprasījumi iet no Nessie Computer uz šo serveri un nekur citur."
+    ],
+    "after": "Jebkurā gadījumā pieprasījums nes kontekstu, ko aģents vajag darbam, tāpēc tas sasniedz šo datoru. Izvēlieties mitināto modeli, ja vārdiem nav jānonāk pie MI uzņēmuma; izvēlieties plānu, ja vēlaties augstākās klases modeli, par ko jau maksājat.",
+    "figure": {
+      "alt": "Nessie Computer cilne AI: Claude Code pieteikts un pieejams komandai, Codex nav instalēts un modeļa serveris Studio GPU ir tiešsaistē.",
+      "caption": "Abi veidi vienā logā: Claude Code darbojas uz tā īpašnieka plāna un modeļa serveris tajā pašā datorā."
+    }
+  },
+  "how": {
+    "title": "Kā tas darbojas",
+    "text": "Nessie Computer darbojas jūsu mašīnā un paliek savienots ar Nessie. Kad aģentam vajag atbildi, Nessie veido pieprasījumu un nodod to pa šo savienojumu. Nessie Computer to nodod programmai vai modeļa serverim un atdod atbildi atpakaļ. Nekas jūsu tīklā nav jāatver internetam.",
+    "items": [
+      "Modelis tikai raksta. Kad tas vēlas izmantot rīku, Nessie izpilda rīku ar aģenta paša tiesībām, tieši kā jebkuram citam modelim.",
+      "Rezerves varianta nav. Ja dators ir izslēgts vai modelis ir pazudis, aģents pasaka iemeslu un gaida; tas nekad klusi nepārslēdzas uz mākoņa modeli.",
+      "Viens dators, viena rinda. Pieprasījumi no visiem, kas izmanto šo datoru, nāk pēc kārtas."
+    ]
+  },
+  "setup": {
+    "title": "Iestatiet to piecos soļos",
+    "steps": [
+      "Organizācijas īpašnieks vai administrators atver <strong>Admin</strong> › <strong>MI modeļi</strong> un ieslēdz <strong>MI cilvēku paša datoros</strong>.",
+      "Instalējiet Nessie Computer mašīnā un pievienojiet to savai komandai.",
+      "Codex vai Claude Code, kas tur pieteikts, pats parādās savā cilnē <strong>AI</strong>. Modeļa serverim nospiediet <strong>Pievienot modeļu serveri</strong>, dodiet tam nosaukumu un adresi un pasakiet, vai tas darbojas šajā datorā vai jūsu lokālajā tīklā.",
+      "Atveriet sava aģenta <strong>Iestatījumi</strong> › <strong>Modelis</strong>, sadaļā <strong>Jūsu datori</strong> izvēlieties modeli un saglabājiet.",
+      "Pajautājiet aģentam kaut ko īsu un pārbaudiet, vai tā lapā ir norādīts dators, kurā tas darbojas."
+    ],
+    "figure": {
+      "alt": "Nessie Computer cilne AI ar modeļa servera veidlapu: nosaukums, servera adrese un vieta, kur tas darbojas.",
+      "caption": "Pievienojiet modeļa serveri Nessie Computer pēc tā adreses. Darbojas jebkurš serveris, kas atbild uz OpenAI tērzēšanas API."
+    }
+  },
+  "control": {
+    "title": "Kas izlemj",
+    "items": [
+      "Organizācija izlemj, vai personas vispār drīkst izmantot MI savos datoros, un var to bloķēt visām komandām.",
+      "Tikai datora īpašnieks izvēlas tā MI, un tikai saviem aģentiem. Izvēle un saglabāšana ir apstiprinājums.",
+      "Komandas aģents darbojas kāda datorā tā komandas biedriem tikai tik ilgi, kamēr šī persona koplieto šo datoru ar komandu. Koplietošanu jebkurā laikā var pārtraukt."
+    ]
+  },
+  "see": {
+    "title": "Iestatiet to",
+    "text": "Soli pa solim rokasgrāmata ar precīzām adresēm, kas darbojas, un to, ko nozīmē katrs statuss, ir <guide>MI modeļi jūsu pašu datoros</guide>. Lietotnes instalēšana ir sadaļā <setup>Nessie Computer iestatīšana</setup>.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}
