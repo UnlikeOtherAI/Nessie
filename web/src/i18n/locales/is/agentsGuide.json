@@ -74,7 +74,7 @@
     "title": "Segðu honum hvað hann á að gera",
     "items": [
       "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins.",
-      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
+      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu). Vinnustíll hans er geymdur í <code>personality.md</code>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
       "Haltu leyndarmálum út úr fyrirmælum og skjölum: hver sem getur lesið skjöl umboðsmannsins getur lesið þau."
     ]
@@ -105,8 +105,8 @@
     "note": "Tölvupóstur fer eftir því hvernig Nessie er sett upp hjá þér. Þar sem hann er ekki uppsettur segir flipinn <strong>Tölvupóstur er ekki í boði hér ennþá.</strong>"
   },
   "phone": {
-    "title": "Rödd hans í símanum",
-    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>."
+    "title": "Rödd hans í símtölum",
+    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> geymir tvær raddir. <strong>Rödd</strong> er sú sem umboðsmaðurinn talar með þegar einhver hringir í hann í Nessie: rödd frá Google Gemini eða xAI Grok þegar teymið þitt getur notað Grok. <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>."
   },
   "model": {
     "title": "Veldu líkan hans",

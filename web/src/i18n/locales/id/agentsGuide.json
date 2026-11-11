@@ -74,7 +74,7 @@
     "title": "Beri tahu apa yang harus dikerjakan",
     "items": [
       "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen.",
-      "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
+      "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya). Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jauhkan rahasia dari instruksi dan dokumen: siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
@@ -105,8 +105,8 @@
     "note": "Email bergantung pada cara Nessie Anda disiapkan. Jika belum disiapkan, Akses akan menampilkan <strong>Email belum tersedia di sini.</strong>"
   },
   "phone": {
-    "title": "Suaranya di telepon",
-    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>."
+    "title": "Suaranya dalam panggilan",
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> berisi dua suara. <strong>Suara</strong> adalah suara yang digunakan agen saat seseorang menelepon agen di dalam Nessie: suara Google Gemini, atau suara xAI Grok jika tim Anda dapat menggunakan Grok. <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>."
   },
   "model": {
     "title": "Pilih modelnya",

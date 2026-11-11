@@ -74,7 +74,7 @@
     "title": "Ütle talle, mida teha",
     "items": [
       "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>.",
-      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
+      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust). Tema töö stiil hoitakse failis <code>personality.md</code>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Hoia saladused juhistest ja dokumentidest eemal: igaüks, kes saab agendi dokumente lugeda, saab neid lugeda."
     ]
@@ -105,8 +105,8 @@
     "note": "E-post sõltub sellest, kuidas sinu Nessie on seadistatud. Kui ei ole, ütleb Ligipääs <strong>E-post ei ole siin veel saadaval.</strong>"
   },
   "phone": {
-    "title": "Tema hääl telefonis",
-    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>."
+    "title": "Tema hääl kõnedes",
+    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> sisaldab kahte häält. <strong>Hääl</strong> on see, millega agent räägib, kui keegi talle Nessie’s helistab: Google Gemini hääl või xAI Grok hääl, kui teie meeskond saab Grokit kasutada. <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>."
   },
   "model": {
     "title": "Vali tema mudel",

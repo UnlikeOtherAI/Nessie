@@ -74,7 +74,7 @@
     "title": "Fortæl den, hvad den skal gøre",
     "items": [
       "<strong>Instruktioner</strong>, på fanen <strong>Om</strong>, er der, hvor hver kørsel starter. Skriv, hvad agenten er til, hvordan den skal arbejde, og hvornår den skal spørge. De gemmes som agentens <code>AGENTS.md</code>-dokument.",
-      "<strong>Flere muligheder</strong> under instruktionerne rummer <strong>Stemme og tone</strong>: hvordan agenten taler med folk (vælg en stil som <strong>Kort og direkte</strong>, og ret derefter ordlyden) og den stemme, den taler med på et opkald. Dens arbejdsstil gemmes i <code>personality.md</code>.",
+      "<strong>Flere muligheder</strong> under instruktionerne rummer <strong>Stemme og tone</strong>: hvordan agenten taler med folk (vælg en stil som <strong>Kort og direkte</strong>, og ret derefter ordlyden). Dens arbejdsstil gemmes i <code>personality.md</code>.",
       "<strong>Avanceret</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Læg referencemateriale der, og den læser det, når den arbejder. Et dokument kan deles snævrere end agenten.",
       "Hold hemmeligheder ude af instruktioner og dokumenter: alle, der kan læse agentens dokumenter, kan læse dem."
     ]
@@ -105,8 +105,8 @@
     "note": "Mail afhænger af, hvordan din Nessie er sat op. Hvor den ikke er, siger Adgang <strong>Mail er ikke tilgængelig her endnu.</strong>"
   },
   "phone": {
-    "title": "Dens stemme på telefonen",
-    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> → <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>."
+    "title": "Dens stemme ved opkald",
+    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> rummer to stemmer. <strong>Stemme</strong> er den, agenten taler med, når nogen ringer til den i Nessie: en stemme fra Google Gemini eller, når dit team må bruge Grok, en stemme fra xAI Grok. <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>."
   },
   "model": {
     "title": "Vælg dens model",

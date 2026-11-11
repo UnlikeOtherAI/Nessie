@@ -74,7 +74,7 @@
     "title": "Pastāstiet tam, ko darīt",
     "items": [
       "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>.",
-      "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
+      "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu). Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Neieliekiet noslēpumus norādījumos un dokumentos: ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
@@ -105,8 +105,8 @@
     "note": "E-pasts ir atkarīgs no tā, kā iestatīts jūsu Nessie. Ja tas šeit nav pieejams, Piekļuvē tiek rādīts <strong>E-pasts šeit vēl nav pieejams.</strong>"
   },
   "phone": {
-    "title": "Tā balss tālrunī",
-    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
+    "title": "Tā balss zvanos",
+    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> satur divas balsis. <strong>Balss</strong> ir tā, ar kuru aģents runā, kad kāds tam zvana Nessie: Google Gemini balss vai xAI Grok balss, ja jūsu komanda var izmantot Grok. <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
   },
   "model": {
     "title": "Izvēlieties tā modeli",

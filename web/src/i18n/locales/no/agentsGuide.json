@@ -74,7 +74,7 @@
     "title": "Si hva den skal gjøre",
     "items": [
       "<strong>Instruksjonene</strong>, på fanen <strong>Om</strong>, er der hver kjøring starter. Si hva agenten er til for, hvordan den skal jobbe og når den skal spørre. De lagres som agentens dokument <code>AGENTS.md</code>.",
-      "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
+      "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå). Arbeidsstilen lagres i <code>personality.md</code>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
       "Hold hemmeligheter utenfor instruksjoner og dokumenter: alle som kan lese agentens dokumenter, kan lese dem."
     ]
@@ -105,8 +105,8 @@
     "note": "E-post avhenger av hvordan Nessie er satt opp. Der den ikke er det, sier Tilgang <strong>E-post er ikke tilgjengelig her ennå.</strong>"
   },
   "phone": {
-    "title": "Stemmen på telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Telefonstemme</strong> velger modellen og stemmen agenten bruker i et telefonanrop. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>."
+    "title": "Stemmen i samtaler",
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> inneholder to stemmer. <strong>Stemme</strong> er stemmen agenten bruker når noen ringer til den i Nessie: en stemme fra Google Gemini, eller en stemme fra xAI Grok når teamet ditt kan bruke Grok. <strong>Telefonstemme</strong> velger modellen og stemmen agenten bruker i et telefonanrop. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>."
   },
   "model": {
     "title": "Velg modellen",

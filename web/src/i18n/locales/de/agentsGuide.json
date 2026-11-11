@@ -74,7 +74,7 @@
     "title": "Sagen Sie ihm, was er tun soll",
     "items": [
       "<strong>Anweisungen</strong> auf dem Tab <strong>Info</strong> sind der Ausgangspunkt jedes Laufs. Sagen Sie, wofür der Agent da ist, wie er arbeiten soll und wann er nachfragen soll. Sie werden als das Dokument <code>AGENTS.md</code> des Agenten gespeichert.",
-      "<strong>Weitere Optionen</strong> unter den Anweisungen enthalten <strong>Stimme und Art</strong>: wie der Agent mit Menschen spricht (wählen Sie einen Stil wie <strong>Knapp und direkt</strong> und bearbeiten Sie dann den Wortlaut) und die Stimme, mit der er bei einem Anruf spricht. Seine Arbeitsweise steht in <code>personality.md</code>.",
+      "<strong>Weitere Optionen</strong> unter den Anweisungen enthalten <strong>Stimme und Art</strong>: wie der Agent mit Menschen spricht (wählen Sie einen Stil wie <strong>Knapp und direkt</strong> und bearbeiten Sie dann den Wortlaut). Seine Arbeitsweise steht in <code>personality.md</code>.",
       "<strong>Erweitert</strong> → <strong>Dokumente</strong> ist der eigene Dokumentenbereich des Agenten. Legen Sie dort Referenzmaterial ab; er liest es, wenn er arbeitet. Ein Dokument lässt sich enger teilen als der Agent selbst.",
       "Halten Sie Geheimnisse aus Anweisungen und Dokumenten heraus: Jede Person, die die Dokumente des Agenten lesen kann, kann sie auch lesen."
     ]
@@ -105,8 +105,8 @@
     "note": "E-Mail hängt davon ab, wie Ihr Nessie eingerichtet ist. Ist es nicht eingerichtet, zeigt der Zugriff <strong>E-Mail ist hier noch nicht verfügbar.</strong>"
   },
   "phone": {
-    "title": "Seine Stimme am Telefon",
-    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Telefonstimme</strong> legt Modell und Stimme fest, mit denen der Agent bei einem Telefonanruf spricht. Die Telefonnummern des Teams richten Sie selbst unter Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>."
+    "title": "Seine Stimme bei Anrufen",
+    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> enthält zwei Stimmen. <strong>Stimme</strong> ist die, mit der der Agent spricht, wenn jemand ihn in Nessie anruft: eine Stimme von Google Gemini oder, wenn Ihr Team Grok nutzen darf, eine Stimme von xAI Grok. <strong>Telefonstimme</strong> legt Modell und Stimme fest, mit denen der Agent bei einem Telefonanruf spricht. Die Telefonnummern des Teams richten Sie selbst unter Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>."
   },
   "model": {
     "title": "Wählen Sie sein Modell",

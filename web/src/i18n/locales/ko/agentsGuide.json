@@ -74,7 +74,7 @@
     "title": "무엇을 할지 알려 주세요",
     "items": [
       "<strong>지침</strong>은 <strong>정보</strong> 탭에 있으며, 모든 실행이 여기서 시작됩니다. 에이전트의 목적, 작업 방식, 질문해야 할 때를 적으세요. 지침은 에이전트의 <code>AGENTS.md</code> 문서로 저장됩니다.",
-      "지침 아래의 <strong>추가 옵션</strong>에는 <strong>음성과 말투</strong>가 있습니다. 에이전트가 사람에게 말하는 방식(<strong>간결하고 직접적</strong> 같은 스타일을 고른 뒤 문구를 편집)과 통화에서 사용하는 목소리를 정합니다. 작업 방식은 <code>personality.md</code>에 보관됩니다.",
+      "지침 아래의 <strong>추가 옵션</strong>에는 <strong>음성과 말투</strong>가 있습니다. 에이전트가 사람에게 말하는 방식(<strong>간결하고 직접적</strong> 같은 스타일을 고른 뒤 문구를 편집)을 정합니다. 작업 방식은 <code>personality.md</code>에 보관됩니다.",
       "<strong>고급</strong> → <strong>문서</strong>는 에이전트 자신의 문서 공간입니다. 참고 자료를 넣어 두면 에이전트가 작업할 때 읽습니다. 문서는 에이전트보다 더 좁은 범위로 공유할 수 있습니다.",
       "비밀 정보는 지침과 문서에 넣지 마세요. 에이전트의 문서를 읽을 수 있는 사람은 누구나 그 내용을 읽을 수 있습니다."
     ]
@@ -105,8 +105,8 @@
     "note": "이메일은 Nessie 설정 방식에 따라 다릅니다. 사용할 수 없는 곳에서는 접근 화면에 <strong>이 곳에서는 아직 이메일을 사용할 수 없습니다.</strong>라고 표시됩니다."
   },
   "phone": {
-    "title": "전화에서의 음성",
-    "text": "<strong>정보</strong> → <strong>모델</strong> → <strong>추가 옵션</strong> → <strong>전화 음성</strong>에서 전화 통화 중 에이전트가 사용할 모델과 음성을 고릅니다. 팀의 전화번호 자체는 Clients에서 설정합니다. <crm>전화번호와 고객 채널</crm>을 참고하세요."
+    "title": "통화에서의 음성",
+    "text": "<strong>정보</strong> → <strong>모델</strong> → <strong>추가 옵션</strong>에는 음성이 두 가지 있습니다. <strong>음성</strong>은 누군가 Nessie에서 에이전트에게 전화를 걸 때 에이전트가 말하는 목소리입니다. Google Gemini 음성이나, 팀이 Grok을 사용할 수 있는 경우 xAI Grok 음성을 고를 수 있습니다. <strong>전화 음성</strong>에서는 전화 통화 중 에이전트가 사용할 모델과 음성을 고릅니다. 팀의 전화번호 자체는 Clients에서 설정합니다. <crm>전화번호와 고객 채널</crm>을 참고하세요."
   },
   "model": {
     "title": "모델 고르기",

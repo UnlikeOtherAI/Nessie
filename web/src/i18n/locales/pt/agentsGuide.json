@@ -74,7 +74,7 @@
     "title": "Diga-lhe o que deve fazer",
     "items": [
       "As <strong>Instruções</strong>, no separador <strong>Sobre</strong>, são onde começa cada execução. Diga para que serve o agente, como deve trabalhar e quando deve perguntar. São guardadas como o documento <code>AGENTS.md</code> do agente.",
-      "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto) e a voz com que fala numa chamada. O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
+      "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto). O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
       "<strong>Avançado</strong> → <strong>Documentos</strong> é o espaço de documentos próprio do agente. Coloque aí material de referência, e ele lê-o quando trabalha. Um documento pode ser partilhado de forma mais restrita do que o agente.",
       "Mantenha os segredos fora das instruções e dos documentos: quem pode ler os documentos do agente pode lê-los."
     ]
@@ -105,8 +105,8 @@
     "note": "O email depende da configuração do seu Nessie. Quando não está configurado, o Acesso diz <strong>O email ainda não está disponível aqui.</strong>"
   },
   "phone": {
-    "title": "A sua voz ao telefone",
-    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os números de telefone da equipa configuram-se no Clientes; veja <crm>números de telefone e canais de clientes</crm>."
+    "title": "A sua voz nas chamadas",
+    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> tem duas vozes. <strong>Voz</strong> é aquela com que o agente fala quando alguém o chama no Nessie: uma voz do Google Gemini ou, quando a sua equipa pode usar o Grok, uma voz do xAI Grok. <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os números de telefone da equipa configuram-se no Clientes; veja <crm>números de telefone e canais de clientes</crm>."
   },
   "model": {
     "title": "Escolha o seu modelo",

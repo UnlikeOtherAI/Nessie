@@ -74,7 +74,7 @@
     "title": "Recite mu šta da radi",
     "items": [
       "<strong>Upute</strong>, na kartici <strong>O agentu</strong>, su mjesto odakle počinje svako izvršavanje. Recite čemu agent služi, kako treba raditi i kada treba pitati. Čuvaju se kao agentov dokument <code>AGENTS.md</code>.",
-      "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i način</strong>: kako agent razgovara s ljudima (izaberite stil, na primjer <strong>Kratko i direktno</strong>, pa uredite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
+      "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i način</strong>: kako agent razgovara s ljudima (izaberite stil, na primjer <strong>Kratko i direktno</strong>, pa uredite formulaciju). Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov vlastiti prostor za dokumente. Stavite tu referentni materijal, a on ga čita kada radi. Dokument se može dijeliti uže nego sam agent.",
       "Ne stavljajte tajne u uputstva i dokumente: svako ko može čitati agentove dokumente može ih pročitati."
     ]
@@ -105,8 +105,8 @@
     "note": "E-pošta zavisi od toga kako je vaš Nessie postavljen. Tamo gdje nije, Pristup kaže <strong>E-pošta ovdje još nije dostupna.</strong>"
   },
   "phone": {
-    "title": "Njegov glas na telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas na telefonu</strong> bira model i glas kojim agent govori tokom telefonskog poziva. Telefonski brojevi tima postavljaju se u Clientsu; pogledajte <crm>telefonske brojeve i kanale za klijente</crm>."
+    "title": "Njegov glas u pozivima",
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> sadrži dva glasa. <strong>Glas</strong> je glas kojim agent govori kad ga neko pozove u Nessieu: Google Gemini glas ili xAI Grok glas kada vaš tim može koristiti Grok. <strong>Glas na telefonu</strong> bira model i glas kojim agent govori tokom telefonskog poziva. Telefonski brojevi tima postavljaju se u Clientsu; pogledajte <crm>telefonske brojeve i kanale za klijente</crm>."
   },
   "model": {
     "title": "Izaberite njegov model",

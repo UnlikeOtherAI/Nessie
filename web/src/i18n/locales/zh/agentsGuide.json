@@ -74,7 +74,7 @@
     "title": "告诉它做什么",
     "items": [
       "<strong>指令</strong>位于<strong>概览</strong>选项卡中，是每次运行的起点。说明智能体的用途、应如何工作，以及何时应当提问。它们会保存为该智能体的 <code>AGENTS.md</code> 文档。",
-      "指令下方的<strong>更多选项</strong>包含<strong>语气与风格</strong>：智能体与人交谈的方式（可选择如<strong>简洁直接</strong>之类的风格，然后再编辑措辞），以及它通话时所用的声音。它的工作风格保存在 <code>personality.md</code> 中。",
+      "指令下方的<strong>更多选项</strong>包含<strong>语气与风格</strong>：智能体与人交谈的方式（可选择如<strong>简洁直接</strong>之类的风格，然后再编辑措辞）。它的工作风格保存在 <code>personality.md</code> 中。",
       "<strong>高级</strong> → <strong>文档</strong>是智能体自己的文档空间。将参考资料放在这里，它工作时就会读取。文档的共享范围可以比智能体本身更窄。",
       "请勿将机密信息放入指令和文档中：任何能阅读智能体文档的人都可以读取它们。"
     ]
@@ -105,8 +105,8 @@
     "note": "电子邮件功能取决于你的 Nessie 设置方式。如果未设置，“权限”会显示<strong>此处暂不支持电子邮件。</strong>"
   },
   "phone": {
-    "title": "它的电话语音",
-    "text": "<strong>概览</strong> → <strong>模型</strong> → <strong>更多选项</strong> → <strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和声音。团队的电话号码本身在“客户”中设置；请参阅<crm>电话号码与客户渠道</crm>。"
+    "title": "它的通话语音",
+    "text": "<strong>概览</strong> → <strong>模型</strong> → <strong>更多选项</strong>中有两种语音。<strong>语音</strong>是有人在 Nessie 中呼叫智能体时它所用的声音：可以是 Google Gemini 语音，若团队可以使用 Grok，也可以是 xAI Grok 语音。<strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和声音。团队的电话号码本身在“客户”中设置；请参阅<crm>电话号码与客户渠道</crm>。"
   },
   "model": {
     "title": "选择它的模型",

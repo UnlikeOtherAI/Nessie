@@ -74,7 +74,7 @@
     "title": "Vertel hem wat hij moet doen",
     "items": [
       "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent.",
-      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
+      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan). Zijn werkwijze staat in <code>personality.md</code>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Houd geheimen uit de instructies en documenten: iedereen die de documenten van de agent kan lezen, kan ze ook zien."
     ]
@@ -105,8 +105,8 @@
     "note": "E-mail hangt af van hoe je Nessie is ingesteld. Waar dat niet zo is, zegt Toegang <strong>E-mail is hier nog niet beschikbaar.</strong>"
   },
   "phone": {
-    "title": "Zijn stem aan de telefoon",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent in een telefoongesprek spreekt. De telefoonnummers van het team zelf worden ingesteld in Clients; zie <crm>telefoonnummers en klantkanalen</crm>."
+    "title": "Zijn stem bij gesprekken",
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> bevat twee stemmen. <strong>Stem</strong> is de stem waarmee de agent spreekt wanneer iemand hem in Nessie belt: een stem van Google Gemini, of een stem van xAI Grok als je team Grok mag gebruiken. <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent in een telefoongesprek spreekt. De telefoonnummers van het team zelf worden ingesteld in Clients; zie <crm>telefoonnummers en klantkanalen</crm>."
   },
   "model": {
     "title": "Kies zijn model",

@@ -74,7 +74,7 @@
     "title": "Thuajini çfarë të bëjë",
     "items": [
       "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit.",
-      "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
+      "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët). Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve: kushdo që mund t’i lexojë dokumentet e agjentit mund t’i lexojë edhe ato."
     ]
@@ -105,8 +105,8 @@
     "note": "Email varet nga mënyra si është konfiguruar Nessie juaj. Aty ku nuk është, Qasja thotë <strong>Email nuk është ende i disponueshëm këtu.</strong>"
   },
   "phone": {
-    "title": "Zëri i tij në telefon",
-    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri telefonik</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një telefonatë. Vetë numrat telefonikë të ekipit konfigurohen te Klientët; shihni <crm>numrat telefonikë dhe kanalet e klientëve</crm>."
+    "title": "Zëri i tij në thirrje",
+    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> ka dy zëra. <strong>Zëri</strong> është ai me të cilin agjenti flet kur dikush e thërret në Nessie: një zë Google Gemini ose një zë xAI Grok, kur ekipi juaj mund të përdorë Grok. <strong>Zëri telefonik</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një telefonatë. Vetë numrat telefonikë të ekipit konfigurohen te Klientët; shihni <crm>numrat telefonikë dhe kanalet e klientëve</crm>."
   },
   "model": {
     "title": "Zgjidhni modelin e tij",
