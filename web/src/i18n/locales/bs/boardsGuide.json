@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolone",
     "text": [
-      "Svaka kolona pripada fazi: <strong>Za uraditi</strong>, <strong>U toku</strong>, <strong>Pregled</strong> ili <strong>Završeno</strong>. Faza je ono čemu status tiketa prati, pa agenti i odobrenja nastavljaju raditi bez obzira na to kako nazovete kolonu."
+      "Prilagođene table koriste nazive kolona koje izaberete. Kontrole za mapiranje faza i stanja izvora pojavljuju se samo kada tabla ima povezan izvor. Postojeći statusi tiketa i tokovi rada agenata se čuvaju kada preimenujete ili preređujete kolone. Redoslijed na ovom spisku je redoslijed table s lijeva na desno."
     ],
     "steps": [
       "Otvorite <strong>Postavke table…</strong> → <strong>Kolone</strong>.",
-      "Da dodate kolonu, ukucajte naziv pored <strong>Dodaj kolonu</strong>, izaberite njenu fazu i izaberite <strong>Dodaj kolonu</strong>. Emoji je opcionalan.",
-      "Preimenujte kolonu uređivanjem njenog naziva; pomjerite je strelicama; promijenite joj fazu pomoću menija pored nje.",
+      "Da dodate kolonu, ukucajte naziv pored <strong>Dodaj kolonu</strong>, zatim izaberite <strong>Dodaj kolonu</strong>. Emodži je neobavezan.",
+      "Preimenujte kolonu tako što ćete urediti njen naziv. Prevucite njen dršku sa tri linije gore ili dolje da promijenite redoslijed. Tastaturom fokusirajte dršku, pritisnite Space, koristite strelice gore i dolje, pa pritisnite Space da je spustite. Escape otkazuje premještanje.",
+      "Ako ova tabla ima povezan izvor, izaberite fazu svake kolone i vanjska stanja koja prikazuje. Izvori povezani s drugim tablama ovdje ne dodaju kontrole mapiranja; pogledajte <sources>Povezani izvori table</sources>.",
       "<strong>Obriši</strong> uklanja kolonu. Njeni tiketi prelaze u prvu kolonu iste faze; nijedan rad se ne briše."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipovi tiketa i epovi",
     "text": [
-      "Tip tiketa kaže šta je tiket: greška, funkcija, zadatak dizajna. Svaka tabla ima sopstvene tipove; nova tabla počinje s Greška, Funkcija i Ep. Upravljajte njima u <strong>Postavke table…</strong> → <strong>Tipovi</strong>: <strong>Novi tip</strong> dodaje jedan s nazivom, bojom i oznakom, a svaki tip se može preimenovati, ponovo obojiti, prerasporediti ili obrisati. Brisanje tipa pita koji tip tiketi treba da uzmu umjesto njega."
+      "Vrsta tiketa kaže šta tiket jeste: greška, funkcija, zadatak dizajna. Svaka tabla ima svoje tipove; nova tabla počinje s Bug, Feature i Epic. Otvorite <strong>Postavke table…</strong> → <strong>Tipovi</strong>. Izaberite dugme olovke <strong>Uredi</strong> pored tipa, promijenite mu naziv, pa izaberite <strong>Sačuvaj</strong> ili <strong>Otkaži</strong>. Kontrole boje i oznake mijenjaju kako se prikazuje. Prevucite istu dršku sa tri linije koja se koristi na kartici Kolone da preuredite tipove; tastaturne kontrole rade na isti način. Ovo je redoslijed koji se prikazuje pri izboru vrste tiketa.",
+      "<strong>Novi tip</strong> dodaje jedan s nazivom, bojom i oznakom. Tip je ili standardni tiket ili epik, izabran pri kreiranju. Brisanje tipa pita koji tip tiketi treba da preuzmu umjesto njega."
     ]
   },
   "epics": {
