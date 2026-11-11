@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Para qué sirven las fuentes conectadas",
+    "text": [
+      "Si tu trabajo ya vive en GitHub, Jira, Linear o Trello, no tienes que moverlo. Conéctalo a un tablero y sus incidencias aparecerán allí como tickets junto a los de Nessie, de modo que personas y agentes trabajen desde un mismo tablero. Tú decides si el tablero solo las lee o también puede cambiarlas."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlas",
+    "items": [
+      "En el tablero: <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong>.",
+      "En un tablero con fuentes, <strong>Configurar</strong> también enumera cada fuente con <strong>Sincronizar</strong>, e indica cuándo se actualizó por última vez."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Debes ser miembro del proyecto, o propietario o administrador de la organización.",
+      "Necesitas una cuenta en el proveedor que pueda ver el trabajo. La sincronización se ejecuta en tu nombre, así que el tablero muestra lo que tu cuenta puede ver.",
+      "En GitHub, abre tu menú de cuenta → <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong> → <strong>Herramientas de proyecto</strong>, y luego conecta tu cuenta. Necesita acceso al repositorio y permiso para gestionar sus webhooks para las actualizaciones en directo. Puedes usar en su lugar un token de acceso personal clásico, con <code>repo</code>, <code>read:project</code> y <code>read:org</code>. Añade <code>admin:repo_hook</code> para las actualizaciones en directo; sin él, Nessie comprueba los cambios cada pocos minutos."
+    ]
+  },
+  "connect": {
+    "title": "Conectar una fuente",
+    "steps": [
+      "Abre <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong> y elige <strong>Conectar una fuente</strong>.",
+      "En <strong>Cuenta</strong>, elige una cuenta que ya hayas conectado, o conecta una: <strong>Inicia sesión en</strong> el proveedor, pega una clave o, en el caso de GitHub, pega tu <strong>Token de acceso personal</strong>.",
+      "En <strong>Qué traer</strong>, elige el repositorio, proyecto, tablero o equipo.",
+      "Elige <strong>Añadir fuente</strong>. Empieza la primera sincronización y el trabajo aparece en el tablero."
+    ],
+    "after": [
+      "Un tablero puede tener más de una fuente, y sus propios tickets de Nessie permanecen en él junto a ellas."
+    ]
+  },
+  "mapping": {
+    "title": "Asociar estados, campos y personas",
+    "text": [
+      "Tras la primera sincronización, los ajustes de la fuente muestran lo que encontró Nessie, y tú decides dónde va cada parte:"
+    ],
+    "items": [
+      "<strong>Estados</strong>: a qué fase de columna pertenece cada estado del proveedor. Elige un <strong>Predeterminado</strong> por columna, para que al mover una tarjeta en Nessie se sepa qué estado usar.",
+      "<strong>Campos</strong>: si cada campo del proveedor se importa, por ejemplo como etiquetas, o <strong>No se importa</strong>.",
+      "<strong>Personas</strong>: quién es quién en origen dentro de Nessie. Las personas se <strong>Asocian por correo</strong> cuando el proveedor comparte una dirección; elige el resto. Quien quede <strong>Sin vincular</strong> conserva en la tarjeta el nombre que da el proveedor.",
+      "<strong>Modo de escritura</strong>: <strong>Solo lectura</strong> deja al proveedor al mando, así que un movimiento que cambiaría la fase de un ticket se rechaza. <strong>Lectura y escritura</strong> permite que un movimiento en el tablero mueva la incidencia en el proveedor, con la cuenta que la conectó."
+    ]
+  },
+  "sync": {
+    "title": "Mantenlo actualizado",
+    "text": [
+      "Cada fuente indica cómo se mantiene al día: <strong>Actualizaciones en directo</strong>, <strong>Comprueba cada</strong> pocos minutos, o <strong>Solo sincronización manual</strong>. <strong>Sincronizar ahora</strong> obtiene los cambios de inmediato. Si algo sale mal, la fuente indica qué ocurre y ofrece la solución junto a ella: <strong>Volver a conectar</strong>, <strong>Conectar como yo</strong>, <strong>Editar la asociación de abajo</strong> o <strong>Reintentar ahora</strong>. <strong>Pausar</strong> y <strong>Reanudar</strong> detienen y reinician la sincronización."
+    ]
+  },
+  "watchers": {
+    "title": "Avisa a las personas cuando cambie el trabajo conectado",
+    "text": [
+      "<strong>Ajustes del tablero…</strong> → <strong>Seguidores</strong> indica las personas que reciben un aviso cuando un ticket conectado se mueve o se reasigna en el proveedor después de haberse importado. Los cambios hechos en Nessie, y los tickets propios de Nessie, no les avisan."
+    ]
+  },
+  "linear": {
+    "title": "Equipos de Linear en varios tableros",
+    "text": [
+      "Una conexión con Linear puede importar un equipo completo o proyectos de Linear seleccionados, y enviar cada proyecto a un tablero propio, en este proyecto o en otro. Solo la persona que conectó la cuenta de Linear puede configurarlo. En esos tableros, Linear gestiona las columnas: sus nombres, su orden y los nuevos estados siguen a Linear, y los movimientos usan el estado exacto de Linear."
+    ]
+  },
+  "remove": {
+    "title": "Quitar una fuente",
+    "text": [
+      "Elige <strong>Quitar</strong> en la fuente. Sus tickets permanecen en el tablero como tickets normales y dejan de actualizarse. No se elimina nada en el proveedor."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "items": [
+      "<strong>Listo</strong>: sincronizando con normalidad.",
+      "<strong>En pausa</strong>: la sincronización está detenida hasta que alguien la reanude.",
+      "<strong>El proveedor ha dejado de aceptar esta conexión</strong>: inicia sesión de nuevo con <strong>Volver a conectar</strong>.",
+      "<strong>Su titular ya no es un miembro activo</strong>: otra persona la conecta con <strong>Conectar como yo</strong>.",
+      "<strong>Algo de su asociación necesita una decisión</strong>: un estado o campo nuevo necesita un lugar.",
+      "<strong>La sincronización sigue fallando</strong>: prueba con <strong>Reintentar ahora</strong>; si sigue fallando, revisa el acceso de la cuenta en el proveedor."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un ticket conectado muestra la clave del proveedor y un enlace de vuelta a la incidencia.",
+      "En el modo de solo lectura, el proveedor es dueño del estado, el responsable y el título de un ticket. Los comentarios escritos en Nessie se quedan en Nessie.",
+      "La prioridad y los campos personalizados no se escriben de vuelta en el proveedor.",
+      "Los tableros de GitHub Projects son de solo lectura.",
+      "Al eliminar un tablero se ofrece trasladar sus fuentes a otro tablero junto con sus tickets; consulta <boards>Tableros y tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Clasificar las nuevas incidencias de GitHub",
+    "text": [
+      "Pide a tu CTO o al Diseñador de agentes que clasifique las nuevas incidencias de un repositorio de GitHub conectado. Indica qué tablero usar, cómo elegir las etiquetas y la prioridad, y cuándo se puede cerrar un duplicado. Por ejemplo: «Para las nuevas incidencias de Kelpie, etiqueta los errores y las peticiones de funcionalidad, asigna la prioridad, y enlaza y cierra los duplicados genuinos. Deja abiertos los duplicados dudosos. Solo clasificar; no implementes nada.» El agente resuelve por ti el proyecto, el repositorio y su propia identidad; no necesitas facilitar identificadores internos."
+    ],
+    "steps": [
+      "Conecta el repositorio en <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong> con <strong>Lectura y escritura</strong>. Nessie registra las actualizaciones en directo cuando la cuenta de GitHub conectada permite los webhooks.",
+      "Un propietario o administrador de la organización debe pedir la regla. En una conversación directa, el CTO puede configurar sus propios disparadores cuando su propietario ha activado su permiso de <strong>Operador de proyecto</strong>. O pide al Diseñador de agentes que configure al CTO. El CTO debe pertenecer ya a un canal público de ese proyecto y tener las herramientas de tickets que necesita.",
+      "El agente responde con un enlace al disparador guardado. Ábrelo para revisar el repositorio, las instrucciones y el destino. La misma regla está en <strong>Admin</strong> → <strong>Automatizaciones</strong>, con el evento <strong>Nueva incidencia de GitHub</strong>. Puedes pausarla o editarla allí, o pedírselo al agente."
+    ],
+    "after": [
+      "También puedes configurar la regla tú mismo: <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Nuevo disparador</strong>. Elige el agente, el <strong>Evento</strong> y luego <strong>Nueva incidencia de GitHub</strong>.",
+      "Solo califican las incidencias creadas después de instalar la regla. Importar incidencias antiguas, comentarios, ediciones y entregas repetidas de webhooks no inicia otra clasificación. Cada incidencia que llega obtiene su propia conversación en el canal elegido.",
+      "El agente puede comparar los tickets del proyecto y cambiar las etiquetas, la prioridad, los comentarios y el estado de cierre de la incidencia recibida. Las etiquetas, los comentarios y el cierre se escriben de vuelta en GitHub. La prioridad se queda en Nessie. La clasificación no da al agente acceso a ningún ordenador ni inicia trabajo de implementación."
+    ]
+  }
+}
