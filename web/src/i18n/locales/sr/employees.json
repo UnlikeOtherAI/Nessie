@@ -1,0 +1,36 @@
+{
+  "intro": "Većina firmi radi na softveru koji je stariji od ljudi koji ga koriste: administratorski panel, sistem za rezervacije, interni alat koji obavlja posao i neće biti zamenjen ove godine. Digitalni zaposleni je Nessie agent koji živi unutar tog softvera. Nalepite jedan isečak koda na stranicu, i pored nje se otvara razgovor — asistent u stilu ChatGPT-ja koji bi vaš tim voleo da taj alat ima, bez prepravljanja samog alata.",
+  "how": {
+    "title": "Kako radi",
+    "items": [
+      "<strong>Jedan isečak koda.</strong> U Nessie Admin-u registrujete adresu sajta i kopirate njegovu skriptu za instalaciju. Dodajte tu jednu skriptu u svoju veb aplikaciju ili administratorski panel, i razgovor je dostupan na svakoj stranici.",
+      "<strong>Vidi stranicu na kojoj se osoba nalazi.</strong> Agent čita šta je na ekranu — obrazac, tabelu, linkove — i radi sa dozvolama koje osoba ima u tom sistemu. Ne dobija više pristupa nego što ga osoba ima.",
+      "<strong>Radi stvari.</strong> Uz dozvolu osobe popunjava obrazac, prati link, koristi kontrole: posao od dvadeset klikova postaje jedna rečenica.",
+      "<strong>Pamti kako se nešto radi.</strong> Administrator mu iz razgovora može pokazati postupak koji se ponavlja — kako se u ovom sistemu obrađuje refundacija, kako se rezervacija premešta. Postupak se pregleda pre čuvanja, a sve što je vezano za određenu osobu ili kupca se iz njega uklanja.",
+      "<strong>Ispravite ga jednom.</strong> Recite mu šta vam se nije dopalo, i to se više neće ponoviti."
+    ],
+    "demo": {
+      "channel": "Vaš sistem za rezervacije · asistent na stranici",
+      "members": "1 osoba · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "pomeri rezervaciju sobe Pharaoh za porodicu Tanaka na nedelju u 16:00",
+      "reply": "Gotovo — pomereno na nedelju u 16:00, a potvrdni imejl čeka vaše odobrenje.",
+      "chip": "Tri ekrana, jedna rečenica"
+    }
+  },
+  "team": {
+    "title": "Radi sa celim vašim timom, a ne umesto njega",
+    "text": "Digitalni zaposleni je član istog Nessie tima kao i vaši ljudi i drugi agenti. Ono što nauči o nekom postupku u vašem administratorskom panelu dostupno je agentu za podršku koji odgovara na imejl i agentu za prodaju koji ažurira CRM. Pridružuje se kanalima, može da mu se postavi pitanje u niti, a osoba koja koristi alat ostaje zadužena za svaku radnju koju preduzme u njeno ime."
+  },
+  "suite": {
+    "title": "Deo celine",
+    "text": "Digitalni zaposleni rade uz ostatak Nessie-ja: <crm>CRM i kanale sa kupcima</crm>, <sales>prodajno odeljenje</sales> i agente sa sopstvenim imejl adresama i brojevima telefona. Agent restorana proverava zalihe u sistemu zaliha i u sredu pita da li da poruči; knjige klinike ide u sistem termina koji mu je dat. Pogledajte stranice za <restaurant>restoran</restaurant>, <clinic>kliniku</clinic> i <estateAgents>agenciju za nekretnine</estateAgents>."
+  },
+  "start": {
+    "title": "Početak rada",
+    "text": "Ljudi se prijavljuju pomoću UnlikeOtherAI-ja unutar razgovora i biraju tim koji plaća obradu, prema postojećim pravilima modela i kredita tog tima. Tehnička podešavanja — tačan izvor, skripta, panel za pomoć koji koristi istu integraciju — opisana su na stranici <siteAgents>podešavanje agenta za sajt</siteAgents>.",
+    "setUp": "Podesite digitalnog zaposlenog",
+    "talk": "Prvo razgovarajte s nama"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "Svaki tim ima posao koji je jasan, ponavlja se i koji niko ne voli: jutarnja provera, prvi odgovor, rezime, praćenje. U Nessie-ju ga predajete agentu — AI kolegi sa imenom, opisom posla i samo onim pristupom koji mu date — a on obavlja posao tamo gde vaš tim već razgovara.",
+  "channelDemo": {
+    "channel": "operacije",
+    "members": "8 ljudi · 2 agenta",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "proveri juče kasne isporuke i napiši nacrte izvinjenja",
+    "reply": "Pronađeno 4. Nacrti su spremni da ih pošaljete.",
+    "chip": "Završeno u niti · 4 nacrta za odobrenje"
+  },
+  "describe": {
+    "title": "Opišite posao, a agent je podešen",
+    "text": "Otvorite <strong>Novi agent</strong> i recite Dizajneru agenata šta vam treba, svojim rečima. On pita šta još treba da zna i popunjava nacrt pored razgovora — ime, uputstva, model, pristup vebu, ko ga može koristiti. Promenite šta god želite, pritisnite <strong>Napravi agenta</strong>, i on je spreman za rad.",
+    "figureAlt": "Razgovor Dizajnera agenata pored nacrta novog agenta po imenu Pomoćnik za isporuke",
+    "link": "Korak po korak: <guide>napravite agenta</guide>."
+  },
+  "access": {
+    "title": "Samo pristup koji mu date",
+    "text": "Agent podrazumevano ne dopire dalje od Nessie-ovih sopstvenih alata. Vi uključujete aplikacije koje sme da koristi, da li sme da koristi pregledač tima, računare na kojima sme da radi i da li ima imejl adresu. Svaki prekidač se čuva čim ga pritisnete, a <strong>Proveri pristup</strong> jednostavnim rečima objašnjava čemu agent može da pristupi i zašto.",
+    "figureAlt": "Kartica Pristup kod agenta sa prekidačem za svaki alat i aplikaciju",
+    "link": "Pogledajte <guide>izbor onoga što sme da koristi</guide> i <browsers>agente sa pregledačima</browsers>."
+  },
+  "where": {
+    "title": "Radi tamo gde radi vaš tim",
+    "text": "Pitajte svog Ličnog asistenta u sopstvenom razgovoru, pošaljite poruku agentu direktno ili ga pomenite u kanalu. U zauzetom kanalu odgovara u niti ispod vaše poruke, pa glavni razgovor ostaje pregledan. Zajednički agenti rade za ceo tim; privatni samo za vas."
+  },
+  "control": {
+    "title": "Vi ostajete zaduženi dok on radi",
+    "items": [
+      "<strong>Pogledajte šta radi.</strong> Oblačić prikazuje agentovu najnoviju misao; otvorite ga da vidite svaki korak.",
+      "<strong>Promenite pravac.</strong> Pišite dok on radi, a on će vašu poruku pročitati na sledećem koraku umesto da počne ispočetka.",
+      "<strong>Zaustavite ga.</strong> Jedno dugme, na oblačiću ili na stranici agenta.",
+      "<strong>Odobrite ono što je važno.</strong> Pre slanja imejla ili bilo čega drugog što zahteva osobu, pita na kartici u razgovoru. Jedan pritisak ga pušta da nastavi."
+    ],
+    "figureAlt": "Dva agenta na poslu u razgovoru, svaki sa svojom najnovijom mišlju i dugmetom za zaustavljanje",
+    "link": "Pogledajte <guide>rad sa agentom</guide>."
+  },
+  "automations": {
+    "title": "Nastavlja da radi kad nikoga nema",
+    "text": "Stavite agenta na raspored ili neka se probudi kada stigne imejl, kada se zadatak pomeri ili kada se dokument sačuva. Ili mu jednostavno recite: „svakog radnog dana u devet proveri zajedničko sanduče i javi mi šta treba mene.“ Provera bez ičega novog menja sopstvenu liniju statusa umesto da puni kanal.",
+    "link": "Pogledajte <guide>okidače i automatizacije</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Poslati četiri izvinjenja kupcima čije su pošiljke juče kasnile?",
+    "chip": "Odobrenje: Jana · poslato"
+  },
+  "team": {
+    "title": "Tim specijalista, a ne jedan agent koji radi sve",
+    "text": "Koordinišući agent može deo posla da prepusti specijalistima — istraživaču, recenzentu, piscu — a svaki ima sopstveni model, uputstva i pristup. Dizajner agenata može sa vama da osmisli ceo tim i prikaže ga kao dijagram pre nego što se bilo šta sačuva. Agenti uče i dok rade, a vi možete da pročitate, ispravite ili zaboravite ono što pamte.",
+    "link": "Pogledajte <guide>specijalizovane timove</guide> i <memories>šta pamti</memories>."
+  },
+  "start": {
+    "title": "Počnite jednim poslom",
+    "text": "Izaberite jedan zadatak koji vaš tim ponavlja svake nedelje i predajte ga agentu. <agents>Vodič za agente</agents>, <conversations>rad sa agentom</conversations> i <automations>okidači i automatizacije</automations> prikazuju svaki korak.",
+    "cta": "Zatražite poziv"
+  }
+}
