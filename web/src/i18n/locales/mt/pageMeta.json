@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentazzjoni",
-    "sections": {
-      "guides": "Kif tuża Nessie",
-      "setup": "Waqqaf u qabbad"
+    "categories": {
+      "agents": {
+        "label": "Aġenti",
+        "summary": "Oħloq aġenti, kellem magħhom, u poġġihom jaħdmu fuq skedi u avvenimenti."
+      },
+      "projects": {
+        "label": "Proġetti u bordijiet",
+        "summary": "Organizza x-xogħol f’proġetti, bordijiet u biljetti, u segwih fuq dashboards."
+      },
+      "documents": {
+        "label": "Dokumenti",
+        "summary": "Ikteb, aqsam u sinkronizza dokumenti u spreadsheets man-nies u mal-aġenti."
+      },
+      "clients": {
+        "label": "Klijenti u bejgħ",
+        "summary": "Wieġeb lill-klijenti fuq kull kanal, żomm is-CRM, u ikkuntattja listi."
+      },
+      "computers": {
+        "label": "Kompjuters",
+        "summary": "Agħti lill-aġenti kompjuter reali, u ħaddimhom fuq mudelli tal-IA li diġà għandek."
+      },
+      "connect": {
+        "label": "Installa u qabbad",
+        "summary": "Installa Nessie, uża l-API tiegħu, u qabbad ChatGPT, Claude u għodod MCP."
+      }
+    },
+    "menu": {
+      "expand": "Uri l-paġni f’{{category}}"
     },
     "search": {
       "label": "Fittex fid-dokumentazzjoni",
