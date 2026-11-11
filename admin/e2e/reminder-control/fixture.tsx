@@ -55,6 +55,7 @@ const Fixture = () => {
       activeCall={false} activeChannel={channel} boundAgents={[]} callEligible={false} callMeetingUri={null}
       callStarting={false} channelUsers={[]} chatToolAgents={[]} hideConversations={true}
       conversation={{ eyebrow: 'Private conversation', title: 'Report chat' }} conversationRename={null}
+      conversationAgent={null} onOpenRoute={() => undefined}
       externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
       personalAssistantPresenceCount={0} joinPending={false} onCallButton={() => undefined}
       onJoin={() => undefined} onOpenChatTool={() => undefined} onOpenDetails={() => setDetails(true)}

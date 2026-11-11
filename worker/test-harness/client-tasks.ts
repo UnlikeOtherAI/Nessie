@@ -8,6 +8,7 @@ import type { MockScenario } from '@nessie/mock-llm'
 
 process.env.NESSIE_DB_URL ??= process.env.DATABASE_URL
 process.env.NESSIE_MODEL_PROVIDER = 'openai'
+process.env.NESSIE_MODEL_NAME = 'mock-model'
 process.env.NESSIE_MODEL_API_KEY = 'mock-token'
 process.env.OPENAI_API_KEY = 'mock-token'
 

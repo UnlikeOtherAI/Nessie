@@ -1,4 +1,5 @@
 import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
+import { dispatchBoardResearch } from './board-research-dispatch.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -300,6 +301,11 @@ export const dispatchTicketEvent = async (
       columnsByBoard.set(boardId, columns)
     }
     const work = await readWork(prisma, row.id, event)
+    if (config.data.boardResearch && !work) {
+      await dispatchBoardResearch(prisma, { organizationId: job.organizationId, triggerId: row.id },
+        options.humanAuthorityAdmission)
+      continue
+    }
     let trigger: TicketWorkTrigger = { id: row.id, agentId: row.agentId, organizationId: job.organizationId,
       targetChannelId: row.targetChannelId, config: config.data }
     if (seam.prepare) trigger = await seam.prepare({ trigger, ...(work ? { workId: work.id } : {}) })

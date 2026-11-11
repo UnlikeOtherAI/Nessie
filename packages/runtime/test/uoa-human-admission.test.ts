@@ -146,6 +146,20 @@ test('a request scope lets the handler reuse the admission read without another 
   assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me', '/org/me'])
 })
 
+test('a receipt with a floor is never cut from a nearly spent held decision', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  assert.ok((await admit.prepare(scope)).receipt)
+  f.advance(45_000)
+  assert.equal((await admit(scope)).status, 'allowed')
+  assert.equal(f.paths.length, 2, 'a plain check still reuses the held decision')
+  assert.ok((await admit.prepare(scope)).receipt)
+  assert.equal(f.paths.length, 2, 'a caller that asks for no floor keeps the held decision')
+  const prepared = await admit.prepare(scope, { minRemainingMs: 20_000 })
+  assert.ok(prepared.receipt)
+  assert.equal(f.paths.length, 4, 'fifteen seconds left is under the floor, so UOA is asked again')
+})
+
 test('under-lock receipts cannot cross scope, factory, serialization, expiry or local revocation', async () => {
   const f = fixture()
   const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)

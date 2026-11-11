@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -349,8 +349,21 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
   the base. It checks profile tabs, Back and direct URL restoration, supported
-  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  built-in/reader boundaries, and desktop/phone Documents
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+- The agent page's tabs (About · Skills · To-dos · Sub-agents · Triggers · Advanced) use local headless
+  `@nessie/admin test:e2e:agent-page` over the agent-setup fixture (`&page=1`), with external
+  `AGENT_PAGE_EVIDENCE`; `AGENT_PAGE_PHASE=before` photographs a base revision with the tabs it had.
+  It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
+  working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
+  that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+- A conversation with one agent has no Agent section: its header's **Open agent page** action is
+  pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
+  `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the
+  local-only `node scripts/run-tests.mjs ui test/channel-retired-tab.test.ts`. The local headless
+  `test:e2e:model-account-navigation` journey follows the doorway from a new agent's conversation to its
+  page and back, and opens the old link; `test:e2e:dashboard-designer` checks the drawer's header.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
@@ -364,7 +377,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
 
-- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`. The same gate runs the agent Skills routes for a UOA-bound organisation (`api/test/agent-skills-uoa-db.test.ts`); an agent page that survives a failing tab is `admin/test/agent-read-retirement.test.ts` and the local `test:e2e:agent-skills-unreachable` journey.
 
 ## Executors
 
@@ -381,7 +394,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 ## Agents, conversations and boards
 
-- Board placement and default-switch concurrency: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --concurrency=2` with an isolated migrated `DATABASE_URL`; the race waits for the actual PostgreSQL lock queue. Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
+- Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md).
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
@@ -389,7 +402,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
-- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
+- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md). Recall ranking is pinned by `worker/test/db/thought-recall-ranking.test.ts` in the worker database leg; the request-only `bench:recall` runner measures it at scale ([recall benchmark](memory-recall-benchmark.md)).
 
 - How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
@@ -439,7 +452,11 @@ the journey starts the source-based API and Vite server from its own checkout.
 
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
+- Done one-off schedules, the agent's Triggers tab and its paged done list use `test:index-pagination` on team-admin, API, worker and admin, and the local headless `test:e2e:agent-schedule` journey; see [done schedules verification](done-schedules.md).
+
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
+
+- An agent DM's home starts a conversation from the conversation composer ([reply threads](../standards/reply-threads.md#the-homes-message-box)). The admin's ordinary `test` holds the source rules and the draft contract (`admin/test/agent-home-first-message.test.ts`); the local-only `node scripts/run-tests.mjs ui test/agent-home-first-message-delivery.test.ts` (from `admin/`) drives the composer through a failed start, a lost answer, a reload and a retry. The local headless `test:e2e:agent-conversations` and `test:e2e:agent-suggestions` journeys send a typed first message and a suggestion against the real API and worker at desktop and phone widths, and check where the box stands and that a phone is not focused on arrival.
 
 - Structured global-agent mentions and channel invitations use `test:agent-mentions` through Turbo on API and Admin with an exclusive migrated `DATABASE_URL`; the local headless `@nessie/admin test:e2e:agent-mentions` journey checks consent, exact binding destination and trigger, typed refusal handling, draft preservation and the non-admin next step at desktop and phone widths. See [agent-channel binding](../standards/agent-channel-binding.md#mentions-and-consent).
 
@@ -461,7 +478,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.
 
-Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md). Organisation routing uses `test:organisation-model --filter=@nessie/worker` through Turbo with an exclusive migrated `DATABASE_URL` and `TZ=UTC`; see [model availability](../standards/inference-model-availability.md#run-routing-verification).
 
 ### AI model customer prices
 
@@ -471,8 +488,9 @@ subject/model/unit/expiry binding, lifecycle credential and exact endpoint audie
 region transport regressions, catalogue authorization regressions and exact
 credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
 with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
-`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
-and phone collapsed/expanded rows, keyboard controls, independent switches,
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers the
+All models tab of Super users › AI models on desktop and phone: collapsed and
+expanded rows, keyboard controls, a Test button that leaves the row closed,
 standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
 Synthetic rates do not verify a live UOA tariff or provider settlement.
 
@@ -750,12 +768,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
-`admin/`: shared channel and private-assistant routes at both widths. Set
-`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records the previous placeholder. The final journey checks the honest unavailable
-state, absence of the Scope card, keyboard message-tab navigation, phone overflow
-and a minimum 44px action target with touch emulation at 390px.
+A conversation's Files tab, its paged read and the link to an agent's documents
+follow [conversation files](conversation-files.md): the database-backed
+`test/channel-files.test.ts` in `@nessie/api`, the unit
+`test/channel-files-doorway.test.ts` in `@nessie/admin`, and the local-only
+headless `test:e2e:conversation-files` (the grid's states) and
+`test:e2e:channel-files` (the tab inside the real conversation screen).
 
 ## Reply broadcast control
 
@@ -801,42 +819,7 @@ evidence; see [browser suites](browser-suites.md).
 
 ## Conversation project billing scope
 
-Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
-`@nessie/worker` and `@nessie/api` with an exclusive migrated `DATABASE_URL`,
-`TZ=UTC` and the hosted test encryption ring. The database admission cases
-distinguish session, agent and conversation projects, cover uncapped and capped
-admissions and project-free Clients rooms, and refuse five first-admission
-scope mismatches. Home admission cases compare the SQL guard with the canonical
-owning-team resolver for explicit project owners, legacy anchors and tied anchor
-creation times; hidden placement and sibling teams are refused without capture.
-They preserve actor/UOA authority and restart roots. Pending
-drain and steering cases retain the selected team, scope queued execution to
-the conversation project, and keep ticket, reminder and Clients wakes separate
-from human messages and capped turns. Worker
-cases cover orchestration, continuations and agent conversation launches with
-the full admission-scope fixture. The preclaim instruction-recovery case retains
-its original job, actor and cap while normalizing an ambient project, skips a
-mismatched source, and keeps terminal requests excluded. Runtime cases refuse organization, team,
-project, UOA-team and owner mismatches and prove immutable physical/root origins.
-API cases exercise the existing Restart doorway with an ambient session project
-and retain the failed run; this is new admission, never a replay or rewrite of
-the terminal queue job. The home-team regressions also exercise private/global
-agent handoffs and drains, dashboard and outcome workers, email reply delivery,
-knowledge amendments and body release, CFO document homes, scheduled delivery
-retry, API webhook/manual pending drains, board manager briefs, access-wait
-resume, Designer Continue in chat, manual-fire dedupe namespaces and delegated
-card continuation. Internal-event and document-trigger wakes in a team's shared
-room admit with the room's owning team, never the channel root's hidden
-`Channel.teamId`; the newsletter follow-up and document-trigger suites cover them. Ordinary retry fixtures record their
-agent's actual project/team; a missing selected team is never inferred at drain.
-
-The home-admission checks above do not establish complete financial-origin or
-run-budget capture for homes. The existing financial-origin trigger still joins
-the physical `Channel.teamId`; a hidden placement team without the matching UOA
-binding can therefore leave that origin absent. This admission correction does
-not change that trigger, backfill historical proof or claim physical/root budget
-coverage for those homes. Existing captured origins remain immutable and paid
-dispatch still rejects a mismatch.
+The run-billing origin gate and its checks: [conversation billing scope](focused-gates/conversation-billing-scope.md).
 
 ## Sign-in action hierarchy
 
@@ -884,8 +867,6 @@ geometry. Its provider boundary is the existing CRM fixture, not a live
 provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
 
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
-
-Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
 The same guide lists `test:e2e:tablet-team-menu` for native team-dropdown placement and dismissal.
@@ -943,6 +924,8 @@ Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
 
+Local inference reconnects: run `pnpm exec turbo run test:local-inference-reconnect --filter=@nessie/api --concurrency=1` with `DATABASE_URL` exported. The signed HTTP regression covers lost claim answers, automatic stale-epoch recovery, replay, parent fences, key checks and unchanged socket fences. It is render-free and uses a scoped Prisma fake; it claims no PostgreSQL coverage.
+
 Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
@@ -960,3 +943,23 @@ Run `node scripts/report-raw-ui-strings.mjs --check` and
 `node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
 The CLI regression checks rejected raw copy and accepted translation keys through
 the real entry point, including Windows paths. Both checks are part of root lint.
+
+### Computer session authorization after a slow command
+
+Run `pnpm exec turbo run test:executor-cancellation --filter=@nessie/worker --concurrency=1`
+with an isolated migrated `DATABASE_URL` exported. This gate includes the
+60-second UOA receipt-expiry regression, original-source renewal, revoked and
+unavailable authority, known refusals before dispatch, unknown commit failures,
+blank optional catalogue/session-list fields and root-usage settlement. It
+requires no native build. Then use the installed computer through a signed-in
+conversation: start a terminal, read its output after a slow launch, start
+Claude and Codex, read their real replies and close only those test sessions.
+The Dev **New session** doorway also requires its Personal Assistant's selected
+model host to be available; that inference dependency is separate from the
+computer's installed coding programs.
+
+
+## Sponsored serial board research
+
+Use the [focused verification guide](serial-board-research.md) for the database,
+authority, serial-pickup, handoff and browser checks for sponsored board research.

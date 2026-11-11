@@ -9,9 +9,10 @@ import { CurrentPersonalAssistantRow } from '../../../shared/channel-members/Mem
 
 /**
  * Colleagues' assistants standing in this conversation, plus the control to
- * add or remove your own. It renders from both the Agent section (a one-to-one
- * conversation that also carries a presence) and the Agents list, so the
- * presence roster has one implementation rather than one per panel.
+ * add or remove your own. It renders from the Agents list, from a room's
+ * Details › Agents and — for a direct conversation with one agent, which has
+ * neither — from Details › People, so the presence roster has one
+ * implementation rather than one per panel.
  *
  * Returns null when there is nothing to say and nothing to do.
  */

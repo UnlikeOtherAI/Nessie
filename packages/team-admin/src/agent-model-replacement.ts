@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
+import type { AgentModelTierConfig } from './agent-model-tier-admission.js'
 import type { AgentModelReplacement } from '@nessie/schemas'
 import { resolveSubscriptionModels, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { resolveLiveEntitlements } from '@nessie/runtime'
@@ -17,7 +17,7 @@ const stale = () => new AgentModelSelectionError('AGENT_MODEL_REPLACEMENT_STALE'
 export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: {
   agentId: string; actor: AgentEditActor; binding: AgentModelReplacement; model: string
   requestId: string
-  config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>; subscriptionSecrets?: SubscriptionSecretStore | null
+  config: AgentModelTierConfig; subscriptionSecrets?: SubscriptionSecretStore | null
 }): Promise<(tx: Prisma.TransactionClient) => Promise<void>> => {
   const { actor, binding } = input
   if (actor.userId !== binding.ownerUserId) throw stale()

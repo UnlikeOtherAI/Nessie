@@ -221,7 +221,6 @@
         "toolRegistry": "Registre des outils",
         "accessRules": "Règles d’accès",
         "modelPricing": "Tarifs des modèles",
-        "modelLevels": "Niveaux de modèle par défaut",
         "telemetry": "Télémétrie",
         "announcements": "Annonces",
         "systemHealth": "État du système",
@@ -238,7 +237,9 @@
         "skills": "Compétences",
         "toolFeedback": "Retours sur les outils système",
         "danger": "Danger",
-        "superUsers": "Super-utilisateurs"
+        "superUsers": "Super-utilisateurs",
+        "superModels": "Modèles et niveaux",
+        "modelProfiles": "Profils de modèles"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",

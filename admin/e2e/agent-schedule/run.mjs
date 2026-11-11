@@ -1,0 +1,352 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+/**
+ * The agent's Triggers tab, headless, at 1280 and 390 px
+ * (docs/standards/done-schedules.md): nothing set up, live triggers only, live
+ * with a few done one-offs, more done one-offs than a page holds, somebody who
+ * does not manage the organisation, their own Personal Assistant, and an agent
+ * conversation's Triggers tab.
+ *
+ * `--capture-only` takes the same shots and asserts nothing, so the states can
+ * be photographed on a revision that predates the done list. Shots go to
+ * `NESSIE_AGENT_SCHEDULE_EVIDENCE_DIR`, never into the checkout.
+ */
+
+const captureOnly = process.argv.includes('--capture-only')
+const prefix = process.env.NESSIE_AGENT_SCHEDULE_SHOT_PREFIX ?? ''
+const output = process.env.NESSIE_AGENT_SCHEDULE_EVIDENCE_DIR
+  || resolve(homedir(), '.local/share/nessie/testing/agent-schedule', new Date().toISOString().replaceAll(/[:.]/g, '-'))
+await mkdir(output, { recursive: true })
+
+const AGENT_ID = '61000000-0000-4000-8000-000000000001'
+const CHANNEL_ID = '61000000-0000-4000-8000-000000000002'
+const THREAD_ID = '61000000-0000-4000-8000-000000000003'
+const VIEWPORTS = [
+  { name: 'desktop', options: { locale: 'en-GB', viewport: { height: 800, width: 1280 } } },
+  { name: 'phone', options: { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } } },
+]
+
+const panel = (page) => page.getByTestId('agent-trigger-panel')
+
+/** Opens a scenario and waits for `ready`, the thing that shows it has drawn. */
+const open = async (browser, options, query, ready = panel) => {
+  const context = await browser.newContext(options)
+  // Nothing leaves for a real API: the session read is the fixture's, anything else is not in it.
+  await context.route('**/api/**', (route) => route.fulfill({
+    body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json',
+    status: new URL(route.request().url()).pathname === '/api/auth/me' ? 401 : 404,
+  }))
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  // A cold dev server transforms the whole fixture graph on the first page,
+  // every locale catalogue included; on a busy machine that takes minutes.
+  await page.goto(`${ADMIN_URL}/e2e/agent-schedule/index.html?${query}`, { timeout: 600_000 })
+  await page.locator('[data-ready="true"]').waitFor({ timeout: 300_000 })
+  await ready(page).first().waitFor()
+  return { context, errors, page }
+}
+
+// Arrivals finish; a spinner on a running trigger never does, so it is not waited for.
+const settle = async (page) => {
+  await page.waitForFunction(() => document.getAnimations().every((animation) =>
+    animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity))
+  await page.waitForTimeout(200)
+}
+const shoot = async (page, name, viewport) => {
+  await settle(page)
+  await page.screenshot({ path: resolve(output, `${prefix}${name}-${viewport.options.viewport.width}.png`) })
+}
+/**
+ * A second shot with a one-off that has run at the top of the view: on a phone
+ * the done rows sit below the first screen, and on a revision that predates
+ * the done list the same one-off is a full row further down.
+ */
+const shootDone = async (page, name, viewport, text) => {
+  const target = page.getByText(text, { exact: true }).first()
+  if (await target.count() === 0) return
+  await target.evaluate((node) => node.scrollIntoView({ block: 'start' }))
+  await page.mouse.wheel(0, -96)
+  await shoot(page, `${name}-done`, viewport)
+}
+const FIRST_DONE = 'Your Guy scheduler acceptance 2026-10-31'
+const state = (page) => page.evaluate(() => window.__agentScheduleFixture)
+const noSidewaysScroll = async (page, label) => {
+  const { inner, scroll } = await page.evaluate(() => ({
+    inner: window.innerWidth, scroll: document.documentElement.scrollWidth,
+  }))
+  assert.ok(scroll <= inner, `${label}: the page scrolls sideways (${scroll} > ${inner})`)
+}
+const doneTable = (page) => page.getByTestId('agent-done-schedules')
+const doneRows = (page) => doneTable(page).locator('tbody tr')
+const liveRows = (page) => page.getByTestId('agent-trigger-row')
+const top = async (locator) => (await locator.first().boundingBox())?.y ?? Number.NaN
+
+/** No state of the tab shouts: every control is secondary or a link. */
+const noPrimaryButton = async (page, label) =>
+  assert.equal(await page.locator('.admin-button-primary').count(), 0, `${label}: no primary button`)
+
+const scenarios = {
+  empty: async (page, label) => {
+    await page.getByText('Ondrej CTO has no triggers yet.', { exact: true }).waitFor()
+    assert.equal(await doneTable(page).count(), 0, `${label}: no done list`)
+    assert.equal(await liveRows(page).count(), 0)
+    await page.getByRole('button', { name: 'Ask Ondrej CTO for a new schedule', exact: true }).waitFor()
+    await page.getByRole('link', { name: 'See them in Automations', exact: true }).waitFor()
+    await noPrimaryButton(page, label)
+  },
+  live: async (page, label) => {
+    await liveRows(page).first().waitFor()
+    assert.equal(await liveRows(page).count(), 5, `${label}: every live trigger, in full`)
+    assert.equal(await doneTable(page).count(), 0, `${label}: nothing is done, so no done list`)
+    assert.equal(await page.getByText('Recent deliveries').count(), 0, `${label}: deliveries are on the trigger's page`)
+    const first = liveRows(page).first()
+    await first.getByText('On', { exact: true }).waitFor()
+    await first.getByText('Running', { exact: true }).waitFor()
+    await first.getByText(/^Next run: .* · Last ran /).waitFor()
+    assert.equal(await page.getByText('Next run: —').count(), 0, `${label}: a trigger with no next run states none`)
+    // A manual trigger that never ran says so once, and has no next run to state.
+    await liveRows(page).last().getByText('It has not run yet.', { exact: true }).waitFor()
+    await noPrimaryButton(page, label)
+  },
+  mixed: async (page, label) => {
+    await doneTable(page).waitFor()
+    assert.equal(await liveRows(page).count(), 5)
+    assert.equal(await doneRows(page).count(), 4, `${label}: four done one-offs, one line each`)
+    assert.ok(await top(liveRows(page)) < await top(doneTable(page)), `${label}: live schedules sit above the done ones`)
+    const finished = doneRows(page).first()
+    await finished.getByText('Your Guy scheduler acceptance 2026-10-31', { exact: true }).waitFor()
+    assert.equal(await finished.getByText('On', { exact: true }).count(), 0, `${label}: a done one-off is not On`)
+    assert.equal(await finished.getByRole('button', { name: /^(Run now|Pause|Resume|Edit)$/ }).count(), 0,
+      `${label}: a done one-off offers nothing its routes would refuse`)
+    assert.equal(await page.getByText('One-off (no run scheduled)').count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Next page', exact: true }).count(), 0,
+      `${label}: four rows need no pager`)
+    await noPrimaryButton(page, label)
+  },
+  member: async (page, label) => {
+    await page.getByText('Only an organisation owner or admin can see and change what wakes Ondrej CTO.', { exact: true })
+      .waitFor()
+    assert.equal(await liveRows(page).count(), 0)
+    const reads = (await state(page)).reads
+    assert.ok(reads.every((path) => !path.includes('/triggers')), `${label}: nothing is asked that would be refused`)
+  },
+  'pa-member': async (page, label) => {
+    await doneTable(page).waitFor()
+    assert.equal(await liveRows(page).count(), 3)
+    assert.equal(await liveRows(page).getByRole('button').count(), 0, `${label}: rows are read-only for a member`)
+    assert.equal(await doneTable(page).getByRole('button', { name: /^Open / }).count(), 0,
+      `${label}: a member is not sent to a trigger page they cannot read`)
+    await page.getByRole('button', { name: 'Add an “Email received” trigger', exact: true }).waitFor()
+    assert.equal(await page.getByTestId('agent-trigger-automations').count(), 0,
+      `${label}: Automations is an owner's or admin's page`)
+    // The assistant is asked for the two kinds it sets up itself.
+    assert.match(await page.getByTestId('agent-trigger-ask-here').innerText(),
+      /^To add a schedule or an “Email received” trigger, ask .+ in this conversation.$/u, label)
+    await noPrimaryButton(page, label)
+  },
+  conversation: async (page, label) => {
+    await doneTable(page).waitFor()
+    await page.getByText('To add a schedule, ask Ondrej CTO in this conversation.', { exact: true }).waitFor()
+    assert.equal(await doneRows(page).count(), 3, `${label}: only this conversation's done one-offs`)
+    const reads = (await state(page)).reads.filter((path) => path.includes('/triggers/done'))
+    assert.ok(reads.length > 0 && reads.every((path) => path.includes(`threadId=${THREAD_ID}`)),
+      `${label}: the conversation is a filter the read asks for`)
+    await noPrimaryButton(page, label)
+  },
+}
+
+const paged = async (browser, viewport, host) => {
+  const label = `paged ${host} ${viewport.name}`
+  const { context, errors, page } = await open(browser, viewport.options, `scenario=paged&host=${host}`)
+  try {
+    // A revision that predates the done list draws the same one-offs as full rows.
+    const row = (number) => (captureOnly ? page : doneTable(page))
+      .getByText(`One-off reminder ${number}`, { exact: true })
+    const next = page.getByRole('button', { name: 'Next page', exact: true })
+    await row(1).waitFor()
+    await shoot(page, `paged-${host}`, viewport)
+    await shootDone(page, `paged-${host}`, viewport, 'One-off reminder 1')
+    if (captureOnly) return
+    assert.equal(await doneRows(page).count(), 25, `${label}: one page of done one-offs`)
+    await page.getByText('1–25 of 63', { exact: true }).waitFor()
+    assert.equal(await liveRows(page).count(), 5)
+    await next.click()
+    await row(26).waitFor()
+    assert.equal(await row(1).count(), 0)
+    assert.equal(await liveRows(page).count(), 5, `${label}: every live trigger is still shown on page two`)
+    assert.ok(await top(liveRows(page)) < await top(doneTable(page)), `${label}: live stays on top on page two`)
+    await shoot(page, `paged-${host}-page-2`, viewport)
+    await shootDone(page, `paged-${host}-page-2`, viewport, 'One-off reminder 26')
+    await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+    await row(1).waitFor()
+    await page.getByRole('combobox', { name: 'Items per page' }).selectOption('10')
+    await row(10).waitFor()
+    assert.equal(await doneRows(page).count(), 10)
+    await next.click()
+    await row(11).waitFor()
+    // A fresh mount keeps the chosen size. (The fixture's router is in memory,
+    // so the page position, which lives in the address, starts again here.)
+    await page.reload()
+    await page.locator('[data-ready="true"]').waitFor()
+    await row(1).waitFor()
+    assert.equal(await page.getByRole('combobox', { name: 'Items per page' }).inputValue(), '10')
+    assert.equal(await doneRows(page).count(), 10)
+    await next.click()
+    await row(11).waitFor()
+    const reads = (await state(page)).reads
+    const doneReads = reads.filter((path) => path.includes('/triggers/done'))
+    assert.ok(doneReads.every((path) => [10, 25, 50, 100]
+      .includes(Number(new URL(path, page.url()).searchParams.get('limit')))), `${label}: every done read is bounded`)
+    assert.ok(reads.filter((path) => /\/triggers(\/activity)?(\?|$)/.test(path))
+      .every((path) => path.includes('state=live')), `${label}: the unpaged reads ask for live triggers only`)
+    assert.ok(reads.every((path) => !path.includes('/history')), `${label}: no per-row delivery read`)
+    if (host === 'tab') {
+      // The pager is the page's footer: in view however far the body scrolls.
+      for (const scrollTop of [0, 100_000]) {
+        await page.locator('.admin-page-body').evaluate((node, value) => { node.scrollTop = value }, scrollTop)
+        const bounds = await next.boundingBox()
+        assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.options.viewport.height,
+          `${label}: the pager stays in view at scroll ${scrollTop}`)
+      }
+    }
+    await noSidewaysScroll(page, label)
+    await noPrimaryButton(page, label)
+    assert.deepEqual(errors, [], label)
+    console.log(`${label}: bounded pages, live on top, reload and footer passed`)
+  } catch (error) {
+    await page.screenshot({ path: resolve(output, `${prefix}paged-${host}-${viewport.name}-failure.png`) })
+    throw error
+  } finally { await context.close() }
+}
+
+/** Where each doorway leads, for the person who presses it. */
+const doorways = async (browser, viewport) => {
+  const label = `doorways ${viewport.name}`
+  {
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=mixed')
+    await doneRows(page).first().click()
+    await page.getByTestId('arrived').waitFor()
+    assert.match((await state(page)).location, /^\/admin\/automations\/triggers\/61000000-/,
+      `${label}: a done row opens the trigger's own page`)
+    assert.deepEqual(errors, [], label)
+    await context.close()
+  }
+  {
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=live')
+    await page.getByRole('button', { name: 'Ask Ondrej CTO for a new schedule', exact: true }).click()
+    await page.getByTestId('arrived').waitFor()
+    const { location, posted } = await state(page)
+    assert.equal(location, `/channels/${CHANNEL_ID}`, `${label}: asking opens the conversation with the agent`)
+    assert.deepEqual(posted.at(-1)?.body?.agentIds, [AGENT_ID], `${label}: the conversation is with this agent`)
+    assert.deepEqual(errors, [], label)
+    await context.close()
+  }
+  {
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=conversation')
+    await page.getByRole('button', { name: 'Add a trigger yourself', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Create a trigger' }).waitFor()
+    assert.deepEqual(errors, [], label)
+    await context.close()
+  }
+  console.log(`${label}: done row, ask and form doorways passed`)
+}
+
+// A fresh server from this checkout by default, so the run proves this
+// checkout's code. `NESSIE_AGENT_SCHEDULE_REUSE_SERVER=1` adopts one already on
+// the port, for repeated runs against a server the same checkout started.
+/**
+ * The two other screens that word a trigger's state: Automations › Schedules
+ * and triggers, and a done one-off's own page. Each reads Done from the record,
+ * as the Triggers tab does.
+ */
+const otherScreens = async (browser, viewport) => {
+  const label = `other screens ${viewport.name}`
+  const named = (text) => (page) => page.getByText(text, { exact: true })
+  {
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=automations', named(FIRST_DONE))
+    const row = page.locator('tbody tr').filter({ hasText: FIRST_DONE })
+    await shoot(page, 'automations', viewport)
+    await shootDone(page, 'automations', viewport, FIRST_DONE)
+    if (!captureOnly) {
+      await row.getByText('Done', { exact: true }).waitFor()
+      assert.equal(await row.getByText('On', { exact: true }).count(), 0, `${label}: a done one-off is not On`)
+      await row.getByTestId('trigger-last-run').waitFor()
+      assert.equal(await row.getByTestId('trigger-next-run').count(), 0, `${label}: it states no next run`)
+      await noSidewaysScroll(page, label)
+      assert.deepEqual(errors, [], label)
+    }
+    await context.close()
+  }
+  if (!captureOnly) {
+    // The Done filter is in the address, as the status strip writes it.
+    const { context, errors, page } = await open(browser, viewport.options, 'scenario=automations&status=done',
+      named(FIRST_DONE))
+    await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 4)
+    assert.equal(await page.getByText('Morning delivery check', { exact: true }).count(), 0,
+      `${label}: the Done filter lists done one-offs only`)
+    assert.ok((await state(page)).reads.some((path) => path.startsWith('/api/triggers?') && path.includes('status=done')),
+      `${label}: the filter is the server's`)
+    await shoot(page, 'automations-done-filter', viewport)
+    assert.deepEqual(errors, [], label)
+    await context.close()
+  }
+  for (const [made, name] of [['agent', FIRST_DONE], ['editor', 'Remind Jakub about the Kelpie release']]) {
+    const { context, errors, page } = await open(browser, viewport.options, `scenario=trigger-page&made=${made}`,
+      (opened) => opened.getByRole('heading', { name }))
+    await shoot(page, `trigger-page-${made}`, viewport)
+    if (!captureOnly) {
+      await page.getByText('Done', { exact: true }).first().waitFor()
+      for (const action of ['Run now', 'Pause', 'Resume']) {
+        assert.equal(await page.getByRole('button', { name: action, exact: true }).count(), 0,
+          `${label}: a done one-off made by the ${made} offers no ${action}`)
+      }
+      assert.equal(await page.getByText('Next run', { exact: true }).count(), 0, `${label}: no next run is stated`)
+      await noSidewaysScroll(page, label)
+      assert.deepEqual(errors, [], label)
+    }
+    await context.close()
+  }
+  if (!captureOnly) console.log(`${label}: Automations and the trigger page read Done`)
+}
+
+const server = await startAdmin({ reuseExisting: process.env.NESSIE_AGENT_SCHEDULE_REUSE_SERVER === '1' })
+let browser
+try {
+  browser = await launchBrowser()
+  for (const viewport of VIEWPORTS) {
+    for (const [name, check] of Object.entries(scenarios)) {
+      const label = `${name} ${viewport.name}`
+      const { context, errors, page } = await open(browser, viewport.options, `scenario=${name}`)
+      try {
+        // Each state's own content has arrived before it is photographed.
+        if (!captureOnly) await check(page, label)
+        else await page.waitForLoadState('networkidle')
+        await shoot(page, name, viewport)
+        await shootDone(page, name, viewport, FIRST_DONE)
+        if (!captureOnly) {
+          await noSidewaysScroll(page, label)
+          assert.deepEqual(errors, [], label)
+          console.log(`${label}: passed`)
+        }
+      } catch (error) {
+        await page.screenshot({ path: resolve(output, `${prefix}${name}-${viewport.name}-failure.png`) })
+        throw error
+      } finally { await context.close() }
+    }
+    await paged(browser, viewport, 'panel')
+    await otherScreens(browser, viewport)
+    if (!captureOnly) {
+      await paged(browser, viewport, 'tab')
+      await doorways(browser, viewport)
+    }
+  }
+  console.log(`Agent schedule evidence: ${output}`)
+} finally { await browser?.close(); await stopProcess(server) }

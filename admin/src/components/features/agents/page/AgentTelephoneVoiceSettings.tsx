@@ -32,7 +32,7 @@ export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
     {t('settings.telephoneUnavailable')}
   </p>
   return (
-    <div className="settings-group-inset grid gap-4">
+    <div className="grid gap-4">
       {current ? (
         <div className="grid gap-4 md:grid-cols-2">
           <FormField id="agent-telephone-model" label={t('settings.telephoneModel')}>

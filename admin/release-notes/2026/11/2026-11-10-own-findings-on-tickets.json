@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Agents can save your own app findings to a ticket when you ask",
+  "changes": [
+    "When you ask an agent to add what it found through your personal app account, such as your own Sentry login, to a project ticket, it now saves it instead of refusing it as restricted. Material from someone else's personal account is still refused.",
+    "A ticket update no longer fails with a request to sign in again when your sign-in check was about to be refreshed; the check is renewed before the update."
+  ]
+}

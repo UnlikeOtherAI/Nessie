@@ -3,12 +3,13 @@ export { runAgentAvatarGenerateTool } from './agent-avatar-generation.js'
 import { loadConfig } from '@nessie/config'
 import {
   AgentAvatarBackgroundColorSchema,
-  AgentEffortSchema, AgentContextStrategySchema,
+  AgentEffortSchema, AgentContextStrategySchema, AgentModelTierSchema,
   RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
 import {
   assertAgentModelSelection,
+  isOrganisationModelLane,
   ledgerAgentModelCatalogRequestHeaders,
   readAgentRecordForActor,
   updateAgentAvatar,
@@ -26,6 +27,7 @@ import { z } from 'zod'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
+import { describeAgentModel } from './agent-model-description.js'
 import { formatSection } from './tool-output.js'
 import { describeBoundChannelIds, resolveBoundChannelReferences } from './bound-channel-references.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
@@ -74,7 +76,7 @@ const describeConfig = (
   `owner: ${config.owner
     ? `${config.owner.displayName ?? config.owner.userId} (${config.owner.ownerState})`
     : 'team-owned'}`,
-  `model: ${config.model ? `${config.provider ?? '?'}/${config.model}` : 'deployment default'}`,
+  describeAgentModel(config),
   `model subscription: ${config.modelSubscriptionId ?? 'organisation/default lane'}`,
   `local inference binding: ${config.localInferenceBindingId ?? 'none'}`,
   `voice: ${config.voiceName ?? 'default'}`,
@@ -152,6 +154,7 @@ const AgentUpdateInputSchema = z.object({
   role: z.string().min(1).optional(),
   speakingStyle: z.string().nullable().optional(),
   systemPrompt: z.string().optional(),
+  modelTier: AgentModelTierSchema.optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().nullable().optional(),
@@ -195,42 +198,40 @@ export const runAgentUpdateTool = async (
     )
   }
 
-  // The resulting pair, validated against the agent's owner-to-be, exactly as
-  // `PUT /api/agents/:agentId` validates it: chat cannot point an agent at a
-  // model that will fail on its first run, nor at somebody else's personal plan.
+  // The resulting choice, validated exactly as `PUT /api/agents/:agentId`
+  // validates it: a tier the team is offered, or a person's own model.
   let modelSubscriptionId: string | null | undefined
-  if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined) {
+  if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined
+    || patch.modelTier !== undefined) {
     const stored = await context.prisma.agent.findFirst({
       where: { id: agentId, organizationId: member.organizationId },
-      select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true, teamId: true },
+      select: { localInferenceBindingId: true, model: true, modelSubscriptionId: true, modelTier: true,
+        ownerUserId: true, provider: true, teamId: true },
     })
+    const toTier = patch.modelTier !== undefined && patch.provider === undefined && patch.model === undefined
+    const nextProvider = toTier ? null : patch.provider ?? stored?.provider ?? null
     const selection = await assertAgentModelSelection(context.prisma, {
       agentId,
+      localInferenceBindingId: patch.localInferenceBindingId ?? stored?.localInferenceBindingId ?? null,
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
         : {}),
-      model: patch.model ?? stored?.model ?? undefined,
-      // Only for the provider it was linked under: a stored pointer carried
-      // across a provider change is validated against the wrong set of links
-      // and refuses a move that is perfectly legitimate. Same reasoning as
-      // `PUT /api/agents/:agentId`.
+      model: toTier ? null : patch.model ?? stored?.model ?? null,
+      modelTier: patch.modelTier,
+      // Only for the provider it was linked under, as the route does.
       ...(patch.modelSubscriptionId !== undefined
         ? { modelSubscriptionId: patch.modelSubscriptionId }
-        : stored?.modelSubscriptionId
-        && (patch.provider ?? stored.provider) === stored.provider
+        : stored?.modelSubscriptionId && nextProvider === stored.provider
         ? { modelSubscriptionId: stored.modelSubscriptionId }
         : {}),
       organizationId: member.organizationId,
       ownerUserId:
         patch.ownerUserId === undefined ? stored?.ownerUserId ?? null : patch.ownerUserId,
-      // Same grandfathering as the route: an agent already on a pair the
-      // organisation switched off stays editable; moving one onto a disabled
-      // pair is refused.
-      previousSelection: { model: stored?.model, provider: stored?.provider },
-      provider: patch.provider ?? stored?.provider ?? undefined,
+      previousTier: stored && isOrganisationModelLane(stored) ? stored.modelTier : null,
+      provider: nextProvider,
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
         actorContext: member.actorContext,
         ledgerIdentity: context.ledgerIdentity,
@@ -294,7 +295,7 @@ export const runAgentUpdateTool = async (
     outputPreview: [
       `Updated agent "${agent.name}" (${agent.role})`,
       `changed: ${changed.join(', ') || 'nothing'}`,
-      `model=${agent.model ? `${agent.provider ?? '?'}/${agent.model}` : 'deployment default'}`
+      describeAgentModel(agent)
       + ` | effort=${agent.effort ?? 'medium'}`,
       ...(canonicalCore
         ? [`core revisions: ${canonicalCore.documents.map((document) => `${document.role} v${document.versionNumber}`).join(', ')}`]

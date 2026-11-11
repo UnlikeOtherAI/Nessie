@@ -3,7 +3,7 @@ import type { NessieConfig } from '@nessie/config'
 import { hashJsonValue, soleReaderOfChannel, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ExecutorInferenceSourceSchema, ObservedLocalModelSchema, PersonalInferencePrincipalSchema,
   isPersonalInferenceBuiltin, sameExecutorInferenceSource } from '@nessie/schemas'
-import { personalAutomationDefinitionDigest, personalInferenceCloudPolicyAllows,
+import { personalAutomationDefinitionDigest,
   personalInferenceHostSourceIsCurrent, personalInferenceScopePolicyRefusal,
   prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
   type PreparedLocalInferenceSelectionAuthority } from '@nessie/team-admin'
@@ -81,8 +81,7 @@ export const readPersonalAutomationSource = async (prisma: Client, input: Person
   if (!inventory.success) refusePersonalAutomation()
   const model = inventory.data.find(item => item.name === binding.modelName
     && item.manifestDigest === binding.manifestDigest && sameExecutorInferenceSource(item.inferenceSource, source))
-  if (!model?.providerModelId || !await personalInferenceCloudPolicyAllows(prisma, { ...input,
-    modelName: model.name, providerModelId: model.providerModelId })) refusePersonalAutomation()
+  if (!model?.providerModelId) refusePersonalAutomation()
   if (!model.personalBackgroundConsentRevision) refusePersonalAutomation('local_consent_required')
   return { authority, source, principal, binding, model, definitionDigest: personalAutomationDefinitionDigest(trigger) }
 }

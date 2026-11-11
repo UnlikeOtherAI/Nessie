@@ -97,8 +97,11 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
     if (wide) {
       assert.equal(await page.locator('[data-testid="channel-tab-conversations"]').count(), 0,
         'with a column there is no Conversations tab')
-      const homeText = await page.getByTestId('agent-session-home').innerText()
-      assert.match(homeText, /on the left/u, 'the home points at the column')
+      const homeBox = page.getByTestId('agent-session-home').locator('form.admin-compose')
+      assert.equal(await homeBox.count(), 1, 'beside the column the home is a message box')
+      assert.equal(await page.getByTestId('agent-session-home')
+        .getByRole('switch', { name: 'Start with the latest conversation' }).count(), 1,
+      'and, now the DM holds conversations, the switch for its latest one')
     } else {
       assert.equal(await page.locator('[data-testid="agent-conversations-column"]').count(), 0,
         `no column on a ${viewport}`)
@@ -233,12 +236,16 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
       .waitFor({ timeout: 60_000 })
   }
 
-  // On a phone the Messages section is still the home's prompts, which now
-  // point at the tab rather than at a column.
+  // On a phone the Messages section is still the home's prompts, and its
+  // message box stands under them at the bottom edge, like any chat's.
   const phone = gallery.pages.phone
   await goto(phone, `${home}?tab=messages`)
   const prompts = phone.getByTestId('agent-session-home').last()
   await prompts.waitFor({ timeout: 60_000 })
-  assert.match(await prompts.innerText(), /under Conversations/u, 'the phone home names the tab')
+  assert.equal(await prompts.locator('form.admin-compose').count(), 0, 'the phone home holds no box of its own')
+  const phoneBox = await phone.locator('form.admin-compose:visible').last().boundingBox()
+  const phonePrompts = await prompts.boundingBox()
+  assert.ok(phoneBox && phonePrompts && phoneBox.y >= phonePrompts.y + phonePrompts.height - 1,
+    'the message box stands below the phone home')
   await phone.screenshot({ path: `${screenshots}/home-column/phone-messages.png` })
 }

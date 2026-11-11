@@ -51,8 +51,8 @@ try {
       assert.deepEqual(await page.evaluate(() => window.__agentMemoryCalls), [])
     }
     await shot('documents')
-    await open(`${profile}?tab=instructions`)
-    await page.getByTestId('agent-tab-instructions').waitFor()
+    await open(`${profile}?tab=documents`)
+    await page.getByTestId('agent-tab-documents').waitFor()
     const closeDesigner = page.getByRole('button', { name: 'Close Agent Designer', exact: true })
     if (await closeDesigner.isVisible()) await closeDesigner.click()
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().waitFor()
@@ -60,7 +60,9 @@ try {
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().scrollIntoViewIfNeeded()
     await shot('instructions-documents')
     if (phase === 'after') {
-      await chooseTab('Memories')
+      // Memories is opened from Advanced.
+      await chooseTab('Advanced')
+      await page.getByTestId('agent-advanced-memories').click()
       await page.getByTestId('agent-memories').waitFor()
       assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
       assert.ok((await page.evaluate(() => window.__agentSetupRouter.state.location.search)).includes('tab=memories'))

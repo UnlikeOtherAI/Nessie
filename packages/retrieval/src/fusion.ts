@@ -1,5 +1,11 @@
 export const HYBRID_FUSION_CONFIG = {
   recencyDecayPerDay: 0.01,
+  /**
+   * Added to the fused score, where the best rank scores 1/61: recency outweighs
+   * rank among candidates. Thought search stopped doing this (a 5% multiplier in
+   * `match_thoughts_in_scopes`) after the recall benchmark measured it; message
+   * and document search still use this value and have not been measured.
+   */
   recencyWeight: 0.01,
   reciprocalRankK: 60,
   /** The use prior's reach: at most this share of the fused score, up or down. */

@@ -49,6 +49,10 @@
     "paused": {
       "label": "Desactivado",
       "sentence": "Desactivado: vuelve a activarlo para que se ejecute de nuevo."
+    },
+    "done": {
+      "label": "Finalizado",
+      "sentence": "Finalizado: debía ejecutarse una vez y esa hora ya pasó. Ponle una nueva hora para ejecutarlo de nuevo."
     }
   },
   "delivery": {

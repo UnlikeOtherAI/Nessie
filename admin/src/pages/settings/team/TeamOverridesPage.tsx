@@ -12,11 +12,8 @@ import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-import {
-  useModelTierSettings,
-  type ModelTiersSettings,
-  type ModelTiersValue,
-} from '../../../facades/inference-models/model-tiers'
+import { residencyName } from '../../../components/features/model-tiers/tier-copy'
+import { useModelResidency } from '../../../facades/inference-models/tiers'
 import { useMailboxConnections } from '../../../facades/mailbox-connections/hooks'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
 import { useSecrets } from '../../../facades/secrets/hooks'
@@ -96,37 +93,9 @@ const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) 
  * page owning the setting with this team already chosen. The team page never
  * re-implements a setting (docs/plans/2026-09-26-admin-ux-overhaul.md §6.8).
  */
-/**
- * The levels' chips at a team. The installation is a source the settings
- * cascade has no scope for, so it earns its own two chips here and the
- * organisation's and the team's stay the shared ones.
- */
-const modelTierChips = (
-  resolved: ModelTiersSettings['resolved'],
-  value: ModelTiersValue | null,
-  setupT: (key: string) => string,
-): InheritanceChip[] => {
-  const { lockedAtScope, setAtScope } = resolved
-  return [
-    ...(setAtScope === 'installation' ? [{ label: setupT('levels.setByInstallation'), tone: 'muted' as const }] : []),
-    ...teamInheritanceChips({
-      canEdit: lockedAtScope === null || lockedAtScope === 'team',
-      key: 'inference.modelTiers',
-      lockedAtScope: lockedAtScope === 'installation' ? null : lockedAtScope,
-      lockedHere: false,
-      setAtScope: setAtScope === 'installation' ? null : setAtScope,
-      value,
-    }),
-    ...(lockedAtScope === 'installation'
-      ? [{ label: setupT('levels.lockedByInstallationChip'), tone: 'warning' as const }]
-      : []),
-  ]
-}
-
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
-  const { t: setupT } = useTranslation('agentSetup')
   const viewer: ScopeViewer = {  isOrganizationAdmin: useIsOrganizationAdmin() }
   const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
   const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
@@ -136,9 +105,7 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
   const ownComputers = ownComputersDoorway(models, useOrganizationAdministration())
   const policyReadable = 'href' in ownComputers
   // Read with the same standing that opens AI models at this team's scope.
-  const tiers = useModelTierSettings('team', team.id, 'href' in models)
-  const tiersValue = tiers.data?.resolved.value ?? null
-  const tiersOn = Boolean(tiersValue?.enabled && tiersValue.tiers.length > 0)
+  const residency = useModelResidency('team', team.id, 'href' in models)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const mailboxes = useMailboxConnections()
@@ -164,19 +131,19 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
       <div className="settings-content-stack">
         <Group title={t('team.overrides.modelsGroup')}>
           <Setting
+            chips={residency.data ? teamInheritanceChips({
+              canEdit: !residency.data.organisation?.locked,
+              key: 'inference.residency',
+              lockedAtScope: residency.data.organisation?.locked ? 'organization' : null,
+              lockedHere: false,
+              setAtScope: residency.data.own.value ? 'team' : 'organization',
+              value: residency.data.effective,
+            }) : []}
             target={models}
-            title={t('team.overrides.modelsTitle')}
-            value={t('team.overrides.modelsValue')}
-          />
-          <Setting
-            chips={tiers.data ? modelTierChips(tiers.data.resolved, tiersValue, setupT) : []}
-            target={models}
-            title={tiersT('overrides.title')}
+            title={t('team.overrides.residencyTitle')}
             value={'reason' in models
               ? models.reason
-              : once(tiers, () => tiersOn
-                ? tiersT('overrides.on', { count: tiersValue?.tiers.length ?? 0 })
-                : tiersT('overrides.off'), t)}
+              : once(residency, () => residencyName(residency.data?.effective ?? 'global', tiersT), t)}
           />
           <Setting
             chips={policyReadable ? teamInheritanceChips(policySetting) : []}

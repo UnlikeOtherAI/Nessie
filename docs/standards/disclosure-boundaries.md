@@ -460,6 +460,13 @@ Facts not restated there:
   Explicit reads, conversation history and checkpoints keep their existing
   provenance; a chosen foreign read still blocks private checklist text and
   templates. Ordinary/shared runs retain their existing recall rules.
+- **A person may put their own material on a board.** A `user:<id>` scope is
+  one person's own reach — their personal app account's output, say. The
+  project write gate (`assertProjectWriteDestination`) treats it as implied
+  only when that person is the run's open asker (`consumedSources.requester()`),
+  because on their own live turn the write is that person sharing it (rule 4).
+  Another person's user scope, and any user scope on a run nobody is live in,
+  stays refused. Pinned by `worker/src/run/pa-tools/ticket-context.test.ts`.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,
@@ -701,7 +708,7 @@ Facts not restated there:
   share affordance goes only to a reader who satisfies the basis directly,
   never a grant recipient. The WS/SSE terminal events carry `restricted: true`
   instead of a preview.
-- The agent page's "Message details (technical)" fold, on its Activity tab,
+- The agent page's "Message details (technical)" fold, under Advanced → Activity,
   merges at most 100 ordered candidates from two
   independently indexed history arms. Direct messages read at most 101 rows;
   run-derived messages read at most 101 rows for each distinct conversation the

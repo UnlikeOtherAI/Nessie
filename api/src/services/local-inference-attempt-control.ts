@@ -1,3 +1,4 @@
+import { authorizeBoardResearchAttemptDelivery, type PreparedBoardResearchAttempts } from './board-research-attempt-authority.js'
 import type { Prisma } from '@prisma/client'
 import { ExecutorInferenceSourceSchema } from '@nessie/schemas'
 import { inspectLocalInferenceAttemptLifecycle } from '@nessie/runtime'
@@ -5,6 +6,7 @@ import { inspectLocalInferenceAttemptLifecycle } from '@nessie/runtime'
 export const controlLocalInferenceAttempt = async (input: {
   attemptId: string
   authorizePersonalAttempt?: () => Promise<boolean>
+  boardResearch?: PreparedBoardResearchAttempts
   requiresPersonalAuthority?: boolean
   dispatchFence: number
   hostId: string
@@ -13,6 +15,8 @@ export const controlLocalInferenceAttempt = async (input: {
   tx: Prisma.TransactionClient
 }): Promise<'active' | 'cancelled' | 'expired' | 'fenced'> => {
   if (!await input.stillAuthorized()) return 'fenced'
+  if (!await authorizeBoardResearchAttemptDelivery(input.tx, { hostId: input.hostId,
+    attemptId: input.attemptId, prepared: input.boardResearch })) return 'fenced'
   const route = await input.tx.localInferenceAttempt.findFirst({ where: { id: input.attemptId, hostId: input.hostId },
     select: { inferenceSource: true, personalAuthority: true } })
   if (!route) return 'fenced'

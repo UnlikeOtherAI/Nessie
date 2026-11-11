@@ -35,7 +35,7 @@ export const TriggerRunState = ({
   const runningCount = activity.running.length
   if (runningCount > 0) {
     return (
-      <Pill data-testid="trigger-run-state" tone="accent">
+      <Pill data-testid="trigger-run-state" tone="accent" uppercase={false}>
         <span className="inline-flex items-center gap-1.5">
           <Spinner />
           {runningCount > 1 ? t('runState.runningCount', { count: runningCount }) : t('runState.running')}
@@ -57,8 +57,10 @@ export const TriggerRunState = ({
       ? t('runState.failed')
       : t('runState.cancelled')
 
+  // Sentence case, like the status chip it sits beside: "On" next to
+  // "SUCCEEDED" read as two different kinds of thing.
   return (
-    <Pill data-testid="trigger-run-state" tone={tone}>
+    <Pill data-testid="trigger-run-state" tone={tone} uppercase={false}>
       {label}
     </Pill>
   )

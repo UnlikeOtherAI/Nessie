@@ -65,9 +65,8 @@ instead of the organization's Ledger credits. Rules that must not drift:
   would move a person's spend onto the organization with nobody agreeing to it.
 - **Organization budgets gate organization spend, so they do not gate this
   lane.** `applyBudgetGate` and its mid-run probe skip a pinned run: blocking
-  would refuse a run the organization is not paying for, and a `degrade`
-  verdict would rewrite it onto the organization's Ledger provider — moving the
-  very spend it was capping. The per-run backstop envelope still applies.
+  would refuse a run the organization is not paying for. No budget ever
+  substitutes a run's model. The per-run backstop envelope still applies.
 - **Exclusion from cost is structural**: `TokenLedgerEvent.billingSource` +
   `modelSubscriptionId` decide it, never the absence of a pricing profile.
   Attribution follows the subscription **owner**, not whoever posted, and the
@@ -154,9 +153,9 @@ Facts not restated there:
   model-judged post-run memory extractor is part of this memory lane: it uses
   the deployment utility route and never reads or changes the source run's
   personal-subscription pin.
-- **Utility model is explicitly null** for a subscription run, not a lookup
-  miss: `NESSIE_UTILITY_MODEL` names a Ledger-catalogue model a subscription
-  backend may not serve.
+- **Utility model is explicitly null** for a subscription run: the utility
+  model is the organisation's Low tier, so a person's plan never pays for it
+  and every helper call stays on the run's own model.
 - Package `@nessie/model-subscriptions` (adapters, vault store, coordinator);
   routes `/api/model-subscriptions*`; surfaces are the Your AI plans
   section on Connected accounts' AI plans tab (`/settings/accounts?tab=ai`),
@@ -164,8 +163,8 @@ Facts not restated there:
   each opening its account page (`/settings/accounts/ai-plan:<id>`) with Link
   it again — the same dialog, bound to that plan, so a different account is
   refused — Disconnect, the agents running on it and Check access; the
-  **Your subscriptions** group in the model picker on an agent's Settings tab
-  (`/admin/agents/:id?tab=settings`) and in New agent's Configure mode
+  **Your subscriptions** group in the model picker on an agent's About tab
+  (`/admin/agents/:id`) and in New agent's Configure mode
   (`/admin/agents/new?mode=configure`), which also carries the "Link a
   personal subscription…" doorway to that tab when none is linked, and the
   Designer's own conversation: its catalogue's "own linked plans" group, and
@@ -328,9 +327,11 @@ database check keeps a null `subscription_id` to private (non-empty
 `scope_user_id`) rows, so an agent-wide grant always names a plan. Writing one
 goes through `assertAgentModelSelection` with the picker's team, so an
 organisation-, team- or region-blocked pair is refused and an unchanged choice
-still passes. Run admission applies it only while the run's owning team still
-allows the pair; otherwise the built-in runs on its shared model, exactly as
-for somebody who never chose. A shared agent shown model-only gains no Ledger
+still passes. At run admission a private tier (`model_tier`) replaces the
+shared row's tier for that run, which then resolves through the installation's
+plan under the run's team residency like any agent's
+(`worker/src/run/execute/organisation-model.ts`); a private personal model
+keeps its pair and effort. A shared agent shown model-only gains no Ledger
 choices — its Ledger model is its configuration, edited by its editors. A
 built-in also offers the models on the person's own computers: the private row
 then points at the person's own approved binding

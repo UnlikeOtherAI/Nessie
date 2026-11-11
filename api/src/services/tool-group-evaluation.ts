@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { ToolGroupEvaluationSelectorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { checkBudget, createInferenceService, recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
-import { assertAgentModelSelection } from '@nessie/team-admin'
+import { assertLedgerModelAdmittedForTeam } from '@nessie/team-admin'
 import { evaluateToolGroupTrial, getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
 
 import { requireToolGroupEvaluationAuthority, toolGroupEvaluationScope,
@@ -17,7 +17,7 @@ export type ToolGroupEvaluationDeps = {
   authorize: Parameters<typeof requireToolGroupEvaluationAuthority>[0]['authorize']
   createInference?: typeof createInferenceService
   recordUsage?: typeof recordInferenceUsage
-  validateModel?: typeof assertAgentModelSelection
+  validateModel?: typeof assertLedgerModelAdmittedForTeam
   budget?: typeof checkBudget
   evaluate?: typeof evaluateToolGroupTrial
   reconcileUsage?: typeof import('./tool-group-usage-reconciliation.js').reconcileToolGroupUsageEvidence

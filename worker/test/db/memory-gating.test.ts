@@ -364,3 +364,52 @@ runDatabaseTest('memory_save keeps a preference as the asking person\'s own', as
     )
   })
 })
+
+runDatabaseTest('a replaced memory stays out of search and comes back, through the same gate, only with history', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const current = s.thoughts.devRoom
+    /** A version of `from`, retired the way filing retires one: replaced by `current`. */
+    const earlier = async (from: string, content: string, daysAgo: number) => {
+      const id = randomUUID()
+      await pool.query(`INSERT INTO thoughts (id, content, content_hash, embedding, owner_id, owner_type, audience_type,
+          audience_id, organization_id, project_id, team_id, visibility, sensitivity_tier, importance, metadata,
+          embedding_model, dims, created_at, updated_at)
+        SELECT $2::uuid, $3, $2::text, embedding, owner_id, owner_type, audience_type, audience_id, organization_id,
+          project_id, team_id, visibility, sensitivity_tier, importance, '{}'::jsonb, embedding_model, dims,
+          now() - make_interval(days => $4::int), now()
+        FROM thoughts WHERE id = $1::uuid`, [from, id, content, daysAgo])
+      // As filing's supersedeMemory retires a replaced thought.
+      await pool.query(`UPDATE thoughts SET deleted_at = now(),
+          metadata = metadata || jsonb_build_object('superseded_by', $2::text) WHERE id = $1::uuid`, [id, current])
+      return id
+    }
+    const before = await earlier(current, 'Spend: cloud spend alerts went to the ops room.', 90)
+    const oldest = await earlier(current, 'Spend: cloud spend alerts went by email.', 300)
+    await pool.query(`UPDATE thoughts SET metadata = metadata || jsonb_build_object('superseded_by', $2::text)
+      WHERE id = $1::uuid`, [oldest, before])
+    const finance = await earlier(s.thoughts.financeRoom, 'Spend: the finance room saw alerts first.', 60)
+    const forgotten = await earlier(current, 'Spend: alerts were paged to the CEO.', 30)
+    await pool.query(`UPDATE thoughts SET metadata = metadata || '{"remember_admission":"forgotten"}'::jsonb
+      WHERE id = $1::uuid`, [forgotten])
+
+    const { context, sink } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const plain = await runMemorySearchTool(context, { query: current })
+    assert.deepEqual(memoryIdsIn(plain), [current], 'only the current version, without history')
+    const withHistory = await runMemorySearchTool(context, { history: true, query: current })
+    assert.match(withHistory, /Earlier versions, replaced and no longer current/)
+    assert.deepEqual(memoryIdsIn(withHistory), [current, before, oldest].sort(),
+      'the chain back through each replaced version')
+    assert.ok(withHistory.indexOf(before) < withHistory.indexOf(oldest), 'newest replacement first')
+    assert.ok(!withHistory.includes(finance), 'a version the developer may not open is not shown')
+    assert.ok(!withHistory.includes(forgotten), 'a forgotten version is never shown')
+    // The run rechecks what it read before the next model call; an earlier version passes as one.
+    const read = sink.admittedVersions!().find(source => source.kind === 'thought' && source.id === before)
+    assert.equal(read?.version, 'replaced')
+    const deps = { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient } } as never
+    await authorizeMemorySource(deps, { actorContext: context.actorContext } as never, context.runContext!, read!)
+    await pool.query(`UPDATE thoughts SET metadata = metadata || '{"remember_admission":"forgotten"}'::jsonb
+      WHERE id = $1::uuid`, [before])
+    await assert.rejects(authorizeMemorySource(deps, { actorContext: context.actorContext } as never,
+      context.runContext!, read!), /withdrawn|no longer readable/, 'forgetting it withdraws the read')
+  })
+})

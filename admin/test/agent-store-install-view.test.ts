@@ -11,6 +11,7 @@ import {
   planModelOption,
   toggled,
 } from '../src/components/features/agent-store/install-view.js'
+import { TIER_OPTION_PROVIDER } from '../src/components/features/model-tiers/tier-options.js'
 import type { AgentModelOption } from '../src/lib/api-client.js'
 
 /**
@@ -28,10 +29,12 @@ const option = (provider: string, model: string, extra: Partial<AgentModelOption
 })
 
 const SUBSCRIPTION = '40000000-0000-4000-8000-000000000001'
+// The installer's own plan, and the levels the team is offered.
 const OPTIONS: AgentModelOption[] = [
   option('openai', 'gpt-5-mini', { modelSubscriptionId: SUBSCRIPTION, source: 'subscription' }),
-  option('openai', 'gpt-5-mini'),
-  option('anthropic', 'claude-sonnet-5'),
+  option(TIER_OPTION_PROVIDER, 'low'),
+  option(TIER_OPTION_PROVIDER, 'medium'),
+  option(TIER_OPTION_PROVIDER, 'high'),
 ]
 
 const plan = (overrides: Partial<AgentInstallPlan> = {}): AgentInstallPlan => ({
@@ -43,25 +46,29 @@ const plan = (overrides: Partial<AgentInstallPlan> = {}): AgentInstallPlan => ({
   counts: { checklists: 1, documents: 3, examples: 1, lessons: 2, procedures: 3, schedules: 0 },
   grants: ['mailbox'],
   model: { model: 'gpt-5-mini', provider: 'openai' },
-  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tierLevel: 2 },
+  modelHint: { displayName: 'GPT-5 mini', model: 'gpt-5-mini', provider: 'openai', tier: 'medium' },
+  modelTier: 'medium',
   name: 'Refund Desk',
   teamName: 'Customer Support',
   tools: [{ id: 'web_search', name: 'Web search' }, { id: 'documents', name: 'Documents' }],
   ...overrides,
 })
 
-test('the recommended model is preselected from the shared purse, never a personal plan', () => {
+test('the recommended level is preselected from the shared purse, never a personal plan', () => {
   const chosen = planModelOption(plan(), OPTIONS)
+  assert.equal(chosen?.model, 'medium')
   assert.equal(chosen?.source, 'ledger')
   assert.equal(chosen?.modelSubscriptionId, undefined)
 })
 
-test('a recommendation this team cannot choose leaves the model for the installer to pick', () => {
-  assert.equal(planModelOption(plan({ model: { model: 'gpt-9', provider: 'openai' } }), OPTIONS), null)
-  assert.equal(planModelOption(plan({ model: null }), OPTIONS), null)
-  const state = initialInstallState(plan({ model: null }), OPTIONS)
+test('a level this team is not offered starts on the nearest one it is, and no recommendation starts on none', () => {
+  // Ultra is not offered here: a run would use High, so the dialog starts there.
+  assert.equal(planModelOption(plan({ modelTier: 'ultra' }), OPTIONS)?.model, 'high')
+  const none = plan({ modelHint: null, modelTier: null })
+  assert.equal(planModelOption(none, OPTIONS), null)
+  const state = initialInstallState(none, OPTIONS)
   assert.equal(canSubmitInstall(state), false)
-  assert.equal(installBody(state, plan({ model: null })), null)
+  assert.equal(installBody(state, none), null)
 })
 
 test('the dialog opens with everything on that can be on, and only connected apps', () => {
@@ -103,6 +110,12 @@ test('the body carries the installer\'s own choices and passes the contract', ()
     visibility: 'private',
   })
   assert.equal(AgentInstallBodySchema.safeParse(body).success, true)
+
+  // A level is posted as the level alone: never a model the installer did not name.
+  const onLevel = installBody({ ...state, model: OPTIONS[3] ?? null }, plan())
+  assert.equal(onLevel && 'modelTier' in onLevel ? onLevel.modelTier : null, 'high')
+  assert.equal(onLevel && 'model' in onLevel, false)
+  assert.equal(onLevel && 'provider' in onLevel, false)
 })
 
 test('a name of spaces cannot be submitted', () => {

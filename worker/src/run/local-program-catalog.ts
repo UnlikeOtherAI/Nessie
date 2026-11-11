@@ -8,12 +8,23 @@ import { runInterruptionOf } from './execute/run-control.js'
 export type LocalProgramSource = { server: string; executorId?: string }
 export type LocalProgramCall = LocalProgramSource & { tool: string; schemaRevision: string }
 
+/** An omitted/blank optional server searches Nessie's own computer tools. */
+export const isLocalProgramInspection = (args: Record<string, unknown>): boolean => (
+  (args.action === 'open' || args.action === 'search') && args.capabilityId === 'local-computers'
+  && typeof args.server === 'string' && args.server.trim().length > 0
+)
+
+/** Strict provider schemas may fill an unused group with an empty string. */
+export const computerCatalogArguments = (args: Record<string, unknown>): Record<string, unknown> => (
+  args.capabilityId === 'local-computers' && typeof args.groupId === 'string' && !args.groupId.trim()
+    ? { ...args, groupId: undefined } : args
+)
+
 /** Resolve the transport before reserving time, just as dispatch resolves it. */
 export const localProgramTimingName = (name: string, args: Record<string, unknown>,
   calls: ReadonlyMap<string, LocalProgramCall>): string => {
   if (calls.has(name)) return 'executor_mcp_call'
-  if (name === TOOL_CATALOG_NAME && args.capabilityId === 'local-computers'
-    && typeof args.server === 'string' && (args.action === 'open' || args.action === 'search')) {
+  if (name === TOOL_CATALOG_NAME && isLocalProgramInspection(args)) {
     return 'executor_mcp_tools'
   }
   return name

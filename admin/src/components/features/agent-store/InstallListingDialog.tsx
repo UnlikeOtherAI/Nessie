@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useAgentInstallPlan, useInstallAgentListing } from '../../../facades/agent-store/hooks'
 import { useAgentModelOptions } from '../../../facades/agents/hooks'
-import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
-import { useOfferedModelProfiles } from '../../../facades/inference-profiles/hooks'
+import { useModelTierOffers } from '../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../lib/api-client'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -21,6 +20,7 @@ import { AgentVisibilityPicker } from '../agents/AgentVisibilityPicker'
 import { AgentModelField } from '../agents/designer/AgentModelField'
 import { modelOptionSource } from '../agents/designer/model-options'
 import { choosableModelOptions } from '../agents/designer/model-picker-rows'
+import { tierOptions } from '../model-tiers/tier-options'
 import { useInstallDraft } from './useInstallDraft'
 import { agentStoreErrorMessage } from './agent-store-errors'
 import {
@@ -41,8 +41,6 @@ type InstallFormProps = {
   optionsLoading: boolean
   plan: AgentInstallPlan
   slug: string
-  profiles: Parameters<typeof AgentModelField>[0]['profiles']
-  tiers: Parameters<typeof AgentModelField>[0]['tiers']
 }
 
 /**
@@ -50,7 +48,7 @@ type InstallFormProps = {
  * them exactly once, so it mounts only after they have arrived — starting it
  * empty and patching it later would overwrite what a quick person had typed.
  */
-const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, tiers }: InstallFormProps) => {
+const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFormProps) => {
   const { t } = useTranslation('agentStore')
   const { t: commonT } = useTranslation('common')
   const navigate = useOpenRoute()
@@ -117,12 +115,10 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
           model={state.model?.model ?? ''}
           onSelect={(model) => { patch({ model }); setModelError(false) }}
           options={options}
-          profiles={profiles}
           provider={state.model?.provider ?? ''}
           selected={state.model}
           streaming={false}
           error={modelError ? t('install.modelRequired') : undefined}
-          tiers={tiers}
         />
         {plan.modelHint ? (
           <p className="text-xs text-[color:var(--tx3)]" data-testid="install-model-hint">
@@ -267,18 +263,17 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
   const { t } = useTranslation('agentStore')
   const plan = useAgentInstallPlan(listing.slug, open)
   const modelOptions = useAgentModelOptions()
-  const tiersQuery = useEffectiveModelTiers()
-  // A new agent starts on an ordinary model; its own page is the doorway to a
-  // model on the owner's computer.
-  const tiers = tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
-  const profiles = useOfferedModelProfiles().data ?? null
+  const { t: tiersT } = useTranslation('modelTiers')
+  const offers = useModelTierOffers()
+  // A new agent starts on one of the team's tiers or the installer's own
+  // plan; its own page is the doorway to a model on the owner's computer.
   const options = useMemo(
-    () => choosableModelOptions(
-      (modelOptions.data ?? []).filter((option) => modelOptionSource(option) !== 'local'),
-      tiers,
-      profiles,
-    ),
-    [modelOptions.data, profiles, tiers],
+    () => choosableModelOptions([
+      ...(modelOptions.data ?? []).filter((option) =>
+        modelOptionSource(option) !== 'local' && modelOptionSource(option) !== 'ledger'),
+      ...tierOptions(offers.data?.tiers ?? [], tiersT),
+    ]),
+    [modelOptions.data, offers.data, tiersT],
   )
   const title = plan.data?.teamName
     ? t('install.title', { name: listing.name, team: plan.data.teamName })
@@ -288,7 +283,7 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
     <Dialog description={t('install.intro')} onClose={onClose} open={open} size="lg" title={title}>
       {plan.isError ? (
         <Notice data-testid="install-plan-error" role="alert" tone="danger">{t('install.planError')}</Notice>
-      ) : !plan.data || modelOptions.isPending ? (
+      ) : !plan.data || modelOptions.isPending || offers.isPending ? (
         <Skeleton variant="detail" />
       ) : (
         <InstallForm
@@ -298,9 +293,7 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
           options={options}
           optionsLoading={modelOptions.isLoading}
           plan={plan.data}
-          profiles={profiles}
           slug={listing.slug}
-          tiers={tiers}
         />
       )}
     </Dialog>

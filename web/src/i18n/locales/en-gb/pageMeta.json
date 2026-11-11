@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Documentation",
-    "sections": {
-      "guides": "Using Nessie",
-      "setup": "Set up and connect"
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Create agents, talk to them, and put them to work on schedules and events."
+      },
+      "projects": {
+        "label": "Projects and boards",
+        "summary": "Organise work into projects, boards and tickets, and follow it on dashboards."
+      },
+      "documents": {
+        "label": "Documents",
+        "summary": "Write, share and sync documents and spreadsheets with people and agents."
+      },
+      "clients": {
+        "label": "Clients and sales",
+        "summary": "Answer customers on every channel, keep the CRM, and reach out to lists."
+      },
+      "computers": {
+        "label": "Computers",
+        "summary": "Give agents a real computer, and run them on AI models you already have."
+      },
+      "connect": {
+        "label": "Install and connect",
+        "summary": "Install Nessie, use its API, and connect ChatGPT, Claude and MCP tools."
+      }
+    },
+    "menu": {
+      "expand": "Show the pages in {{category}}"
     },
     "search": {
       "label": "Search the documentation",

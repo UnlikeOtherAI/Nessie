@@ -6,12 +6,15 @@ import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Input } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
+import { SortableSettingsList } from '../../../components/shared/SortableSettingsList'
+import { taskTypeName } from '../../../components/shared/task-type-presentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { nextLabelColor } from '../../../facades/task-labels/hooks'
 import {
   takenTypeFromError,
   useBoardTaskTypes,
   useCreateBoardTaskType,
+  useUpdateBoardTaskType,
 } from '../../../facades/task-types/hooks'
 import { TaskTypeIconPicker } from './TaskTypeIconPicker'
 import { TaskTypeRow } from './TaskTypeRow'
@@ -42,6 +45,7 @@ export const TypesSettingsSection = ({
   const { t } = useTranslation('projects')
   const typesQuery = useBoardTaskTypes(projectId, boardId)
   const create = useCreateBoardTaskType(projectId, boardId)
+  const move = useUpdateBoardTaskType(projectId, boardId)
   const types = typesQuery.data ?? []
   const [adding, setAdding] = useState(false)
   const [newName, setNewName] = useState('')
@@ -61,7 +65,7 @@ export const TypesSettingsSection = ({
 
   const add = () => {
     const name = newName.trim()
-    if (!name || create.isPending) return
+    if (!name || create.isPending || move.isPending) return
     setNewError(null)
     create.mutate(
       { color: newColor, icon: newIcon, name, role: newRole },
@@ -84,6 +88,7 @@ export const TypesSettingsSection = ({
       actions={canAdminister && !adding ? (
         <button
           className="admin-button admin-button-primary admin-button-compact"
+            disabled={move.isPending}
           onClick={startAdding}
           type="button"
         >
@@ -105,12 +110,22 @@ export const TypesSettingsSection = ({
         query={typesQuery}
       >
         {() => (
-          <ul aria-label={t('taskTypes.title')} className="grid divide-y divide-[color:var(--sep)]">
-            {types.map((type, index) => (
+          <SortableSettingsList
+            disabled={!canAdminister || create.isPending}
+            items={types}
+            label={(type) => taskTypeName(type, t)}
+            onMove={async (id, position) => {
+              await move.mutateAsync({ id, position })
+              onSaved()
+            }}
+            onMoveError={(cause) => onSaveError(formErrorMessage(cause, t('taskTypes.reorderError')))}
+          >
+          {(ordered, busy) => <ul aria-label={t('taskTypes.title')} className="grid divide-y divide-[color:var(--sep)]">
+            {ordered.map((type) => (
               <TaskTypeRow
                 boardId={boardId}
                 canAdminister={canAdminister}
-                index={index}
+                disabled={busy}
                 key={type.id}
                 onSaveError={onSaveError}
                 onSaved={onSaved}
@@ -119,7 +134,8 @@ export const TypesSettingsSection = ({
                 types={types}
               />
             ))}
-          </ul>
+          </ul>}
+          </SortableSettingsList>
         )}
       </QueryState>
 
@@ -149,7 +165,7 @@ export const TypesSettingsSection = ({
             <TaskTypeIconPicker label={t('taskTypes.newTypeIcon')} onChange={setNewIcon} value={newIcon} />
             <button
               className="admin-button admin-button-primary admin-button-compact"
-              disabled={!newName.trim() || create.isPending}
+              disabled={!newName.trim() || create.isPending || move.isPending}
               onClick={add}
               type="button"
             >

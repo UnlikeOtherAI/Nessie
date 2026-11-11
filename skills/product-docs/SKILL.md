@@ -27,8 +27,9 @@ it never stands in for the user docs.
 
 | What | Where |
 | --- | --- |
-| Guide for using a feature | `/docs/<topic>`, sidebar section **Using Nessie** (`docsSection: 'guides'`) |
-| Install, API, MCP, computers | `/docs/<topic>`, sidebar section **Set up and connect** |
+| Guide for using a feature | `/docs/<topic>` in the category for the area a person works in (`docsCategory`: `agents`, `projects`, `documents`, `clients`, `computers`) |
+| Install, API, MCP | `/docs/<topic>`, category **Install and connect** (`docsCategory: 'connect'`) |
+| A guide that only makes sense after another | `docsParent: '/docs/<parent>'`, same category, one level deep |
 | What a feature does for a business | A Solutions page (`/browsers`, `/crm`, …) that links to its guide |
 | Words | `web/src/i18n/locales/<code>/<namespace>.json` in every language |
 | Title, summary, nav label | `web/src/i18n/locales/<code>/pageMeta.json` in every language |
@@ -36,7 +37,10 @@ it never stands in for the user docs.
 
 Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar,
 footer and the docs home (`/docs`, also docs.nessie.works) read from it, in
-registry order. A top-level path the website's nginx sends to the app
+registry order. Docs pages are drawn as one tree (`web/src/pages/docs-tree.ts`):
+the header's Docs menu lists the categories, the sidebar folds them, and the
+docs home has a section per category. A new category needs its label and
+summary in every language's `pageMeta.json` (`docs.categories`). A top-level path the website's nginx sends to the app
 (`infrastructure/docker/web-nginx.conf`: `/documents`, `/projects`, `/search`,
 `/contact`, …) can never be a website page; check that list first. Prefer a new section on an
 existing page to a new page. One guide page per area a person works in, one

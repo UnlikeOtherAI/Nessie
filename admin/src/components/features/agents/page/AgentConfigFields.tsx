@@ -11,6 +11,7 @@ import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import { AgentModelField } from '../designer/AgentModelField'
+import { isTierOption } from '../../model-tiers/tier-options'
 import { AgentMannerField, AgentVoiceField } from '../designer/AgentSpeechFieldset'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
 import type { AgentConfigForm } from './useAgentConfigForm'
@@ -130,14 +131,20 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
-export const AgentModelFields = ({ agentId, form, includeModel = true, modelFieldId, readOnly }: FieldsProps & {
+export const AgentModelFields = ({
+  agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
+}: FieldsProps & {
   agentId?: string
   /** False where the capability section already is the model field (`capabilityIsModelField`). */
   includeModel?: boolean
+  /** False where effort, working context and voice are drawn elsewhere, folded under More options. */
+  includeOptions?: boolean
   modelFieldId?: string
 }) => {
   const { t } = useTranslation('agentPage')
   const personalPlan = form.state.provider === 'executor/chatgpt'
+  // A tier is a model and the effort it runs at, so effort is a choice only on a person's own model.
+  const ownModel = form.selectedModel !== null && !isTierOption(form.selectedModel)
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
     { hint: t('config.effortHints.none'), label: t('config.efforts.none'), value: 'none' },
     { hint: t('config.effortHints.low'), label: t('config.efforts.low'), value: 'low' },
@@ -159,15 +166,14 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       needsReselect={form.localNeedsReselect}
       onSelect={form.onModelSelect}
       options={form.modelOptions}
-      profiles={form.modelProfiles}
       provider={form.state.provider}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       teamAgent={!form.modelOnly && form.state.visibility === 'team'}
-      tiers={form.modelTiers}
     /> : null}
+    {includeOptions ? <>
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
-      <FormField
+      {ownModel ? <FormField
         error={personalPlan && form.state.effort === 'none' ? t('config.personalEffortRequired') : undefined}
         help={t('config.effortHelp')}
         id="agent-reasoning-effort"
@@ -183,7 +189,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
             </option>
           ))}
         </Select>
-      </FormField>
+      </FormField> : null}
       <FormField id="agent-context-strategy" label={t('config.contextStrategy')} help={t('config.contextHelp')}>
         <Select
           value={form.state.contextStrategy}
@@ -199,6 +205,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       onVoiceNameChange={form.edit.voiceName}
       voiceName={form.state.voiceName}
     />
+    </> : null}
   </div>
   )
 }

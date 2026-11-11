@@ -178,6 +178,8 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
         description: z.string(),
         access: DeepCrmToolAccessSchema,
         enabled: z.boolean(),
+        /** Provider-declared, pinned descriptor annotation; missing annotations never establish readback. */
+        readOnly: z.boolean().optional(),
         /** Explicit only: a grant exists but its fingerprint is stale. Drawn as off, with why. */
         stale: z.boolean(),
       }).strict()),

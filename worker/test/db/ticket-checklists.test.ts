@@ -28,7 +28,7 @@ runDatabaseTest('ticket.work Checklist writes as its agent, preserves disclosure
       actorContext: { actor: { actorType: 'agent', actorId: agent.id, roles: [] },
         tenant: { organizationId, teamId: team.id }, actionContext: { purpose: TICKET_WORK_PURPOSE } },
       consumedSources: { add: (scope: { scopeId: string; scopeType: string }) => consumed.push(scope),
-        list: () => consumed, hostOutputScopes: () => [], privateConversationSources: () => [] },
+        list: () => consumed, hostOutputScopes: () => [], privateConversationSources: () => [], requester: () => null },
       realtimeTransport: { publishWs: async () => undefined },
     } as unknown as BuiltinToolRuntimeContext
     await runTicketChecklistApplyTool(context, { ticketId: task.id, title: 'Release', steps: [{ title: 'Build' }] })

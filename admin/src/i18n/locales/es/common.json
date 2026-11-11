@@ -418,5 +418,11 @@
     "cardLoading": "Cargando tarjeta…",
     "cardUnavailable": "Este elemento no está disponible."
   },
-  "retiredAgent": "Agente retirado"
+  "retiredAgent": "Agente retirado",
+  "reorder": {
+    "handle": "Reordenar {{name}}",
+    "instructions": "Para reordenar un elemento, pulsa Espacio, usa las flechas arriba y abajo y vuelve a pulsar Espacio para soltarlo o Escape para cancelar.",
+    "position": "{{name}}, posición {{position}} de {{count}}.",
+    "cancelled": "Movimiento cancelado."
+  }
 }

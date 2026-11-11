@@ -6,6 +6,7 @@ import { Pill } from '../../../components/primitives/Pill'
 import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Input } from '../../../components/shared/FormControls'
 import { TaskTypeMark } from '../../../components/shared/TaskTypeMark'
+import { SortableSettingsItem } from '../../../components/shared/SortableSettingsList'
 import { taskTypeName } from '../../../components/shared/task-type-presentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
@@ -17,14 +18,14 @@ import { DeleteTaskTypeDialog } from './DeleteTaskTypeDialog'
 import { TaskTypeIconPicker } from './TaskTypeIconPicker'
 
 const iconButtonClass = [
-  'flex h-8 w-8 flex-none items-center justify-center rounded text-[color:var(--tx3)]',
+  'flex h-11 w-11 flex-none items-center justify-center rounded text-[color:var(--tx3)]',
   'hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] disabled:opacity-40 disabled:hover:bg-transparent',
 ].join(' ')
 
 type TaskTypeRowProps = {
   boardId: string
   canAdminister: boolean
-  index: number
+  disabled?: boolean
   onSaveError: (message: string) => void
   onSaved: () => void
   projectId: string
@@ -35,14 +36,13 @@ type TaskTypeRowProps = {
 /**
  * One of a board's types in Board → Settings → Types: its mark, its name
  * (rename in place — Enter saves, Escape cancels), how many tickets carry it,
- * its colour and mark, its place in the board's order (buttons, so the order
- * is reachable by keyboard and on a phone) and Delete, which asks where its
- * tickets go.
+ * its colour and mark, a shared drag handle, and Delete, which asks where its
+ * tickets go. Edit opens the name field with explicit Save and Cancel actions.
  */
 export const TaskTypeRow = ({
   boardId,
   canAdminister,
-  index,
+  disabled = false,
   onSaveError,
   onSaved,
   projectId,
@@ -50,6 +50,7 @@ export const TaskTypeRow = ({
   types,
 }: TaskTypeRowProps) => {
   const { t } = useTranslation('projects')
+  const { t: common } = useTranslation('common')
   const update = useUpdateBoardTaskType(projectId, boardId)
   const name = taskTypeName(type, t)
   const [renaming, setRenaming] = useState(false)
@@ -71,7 +72,8 @@ export const TaskTypeRow = ({
 
   const saveName = () => {
     const trimmed = draftName.trim()
-    if (!trimmed || trimmed === name) {
+    if (!trimmed || update.isPending || disabled) return
+    if (trimmed === name) {
       setRenaming(false)
       return
     }
@@ -92,17 +94,25 @@ export const TaskTypeRow = ({
   }
 
   return (
-    <li className="grid gap-1 py-2" data-type-id={type.id}>
-      {/* The count sits under the name, so the controls keep one line from a
-          desktop down to a phone. */}
-      <div className="flex items-center gap-2">
+    <SortableSettingsItem
+      as="li"
+      className="grid gap-1 py-2"
+      disabled={!canAdminister || disabled || update.isPending || renaming}
+      id={type.id}
+      label={name}
+    >
+      {(handle) => <>
+      {/* The count stays with the name; controls wrap onto a second line on phones. */}
+      <div className="flex flex-wrap items-center gap-2" data-type-id={type.id}>
+        {canAdminister ? handle : null}
         <TaskTypeMark type={type} />
-        <div className="grid min-w-0 flex-1 justify-items-start">
+        <div className="grid min-w-32 flex-1 justify-items-start">
           {renaming ? (
             <Input
               aria-label={t('taskTypes.nameOf', { name })}
               autoFocus
-              className="w-full max-w-xs"
+              className="min-h-11 w-full max-w-xs"
+              disabled={disabled || update.isPending}
               maxLength={40}
               onChange={(event) => setDraftName(event.target.value)}
               onKeyDown={(event) => {
@@ -122,7 +132,7 @@ export const TaskTypeRow = ({
             <span className="flex min-w-0 max-w-full items-center gap-1.5">
               <button
                 className="min-w-0 truncate rounded px-1 text-left text-sm font-medium text-[color:var(--tx)] enabled:hover:bg-[color:var(--overlay)] disabled:cursor-default"
-                disabled={!canAdminister}
+                disabled={!canAdminister || disabled || update.isPending}
                 onClick={startRenaming}
                 title={canAdminister ? t('taskTypes.rename', { name }) : undefined}
                 type="button"
@@ -141,42 +151,46 @@ export const TaskTypeRow = ({
             {type.taskCount > 0 ? t('taskTypes.ticketCount', { count: type.taskCount }) : t('taskTypes.noTickets')}
           </span>
         </div>
-        <span className="flex flex-none items-center gap-1.5">
+        <span className="ml-auto flex flex-wrap items-center gap-1.5 [&_button]:min-h-11 [&_button]:min-w-11">
           <ColorSwatchPicker
-            disabled={!canAdminister}
+            disabled={!canAdminister || disabled || update.isPending}
             label={t('taskTypes.colourOf', { name })}
             onChange={(color) => save({ color, id: type.id }, 'taskTypes.recolourError')}
             value={type.color}
           />
           <TaskTypeIconPicker
-            disabled={!canAdminister}
+            disabled={!canAdminister || disabled || update.isPending}
             label={t('taskTypes.iconOf', { name })}
             onChange={(icon) => save({ icon, id: type.id }, 'taskTypes.iconError')}
             value={type.icon}
           />
           {canAdminister ? (
             <>
-              <button
-                aria-label={t('taskTypes.moveUp', { name })}
+              {renaming ? <>
+                <button
+                  className="admin-button admin-button-primary admin-button-compact min-h-11"
+                  disabled={!draftName.trim() || disabled || update.isPending}
+                  onClick={saveName}
+                  type="button"
+                >{common('save')}</button>
+                <button
+                  className="admin-button admin-button-secondary admin-button-compact min-h-11"
+                  disabled={disabled || update.isPending}
+                  onClick={() => { setNameError(null); setRenaming(false) }}
+                  type="button"
+                >{t('common.cancel')}</button>
+              </> : <button
+                aria-label={t('taskTypes.edit', { name })}
                 className={iconButtonClass}
-                disabled={index === 0 || update.isPending}
-                onClick={() => save({ id: type.id, position: index - 1 }, 'taskTypes.reorderError')}
+                disabled={disabled || update.isPending}
+                onClick={startRenaming}
+                title={t('taskTypes.edit', { name })}
                 type="button"
-              >
-                <Icon name="arrowUp" size="md" />
-              </button>
-              <button
-                aria-label={t('taskTypes.moveDown', { name })}
-                className={iconButtonClass}
-                disabled={index === types.length - 1 || update.isPending}
-                onClick={() => save({ id: type.id, position: index + 1 }, 'taskTypes.reorderError')}
-                type="button"
-              >
-                <Icon name="arrowDown" size="md" />
-              </button>
+              ><Icon name="pencil" size="md" /></button>}
               <button
                 aria-label={t('taskTypes.delete', { name })}
                 className={iconButtonClass}
+                disabled={disabled || update.isPending}
                 onClick={() => setDeleteOpen(true)}
                 type="button"
               >
@@ -198,6 +212,7 @@ export const TaskTypeRow = ({
           types={types}
         />
       ) : null}
-    </li>
+      </>}
+    </SortableSettingsItem>
   )
 }

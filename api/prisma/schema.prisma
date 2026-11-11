@@ -267,6 +267,19 @@ enum AgentEffort {
   max
 }
 
+/// The six fixed model tiers, least to most capable
+/// (`AGENT_MODEL_TIERS` in packages/schemas/src/model-tier-plan.ts). The
+/// installation's model tier plan maps each to a model and an effort per
+/// residency.
+enum AgentModelTier {
+  low
+  medium
+  high
+  xhigh
+  max
+  ultra
+}
+
 // How an agent's turns are executed. `inference` (the default for every
 // existing agent) runs Nessie's own agentic loop; `external_mcp` proxies each
 // turn directly to an external product over MCP with no Nessie inference.
@@ -1880,6 +1893,7 @@ model Organization {
   executorConversationLeases       ExecutorConversationLease[]
   executorStandingPolicies         ExecutorStandingPolicy[]
   agentTicketWork                  AgentTicketWork[]
+  agentTicketWorkEffects           AgentTicketWorkEffect[]
   agentTodoTemplates               AgentTodoTemplate[]
   agentTodos                       AgentTodo[]
   agentMailboxes                   AgentMailbox[]
@@ -4143,6 +4157,12 @@ model Agent {
   speakingStyle                  String?                         @map("speaking_style")
   provider                       String?                         @map("provider")
   model                          String?                         @map("model")
+  /// The tier an agent on the organisation's models runs on. It decides only
+  /// while `provider` and `model` are NULL — the organisation lane
+  /// (`isOrganisationModelLane`); a person's own model keeps its pair and
+  /// ignores this. Resolved through the installation's model tier plan under
+  /// the agent's team's residency (`resolveOrganisationModel`).
+  modelTier                      AgentModelTier                  @default(medium) @map("model_tier")
   /// Set when this agent runs on its owner's personal subscription. The
   /// selection is an explicit pointer, never a parse of `provider`, because a
   /// person may link two accounts at the same provider and the two must be
@@ -4919,6 +4939,9 @@ model Run {
   authorityCapturePending Boolean @default(true) @map("authority_capture_pending")
   /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
   personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
+  /// The organisation model this run was resolved to (`RunOrganisationModelPinSchema`), written once at
+  /// admission and reused by its retries, resumes and continuations; null on every other lane.
+  organisationModelPin Json? @map("organisation_model_pin")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
@@ -5888,6 +5911,11 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// Explicit sponsorship snapshot; ordinary ownerOrigin does not imply this authorization.
+  boardResearchAuthorization Json? @map("board_research_authorization")
+  researchReadyEventId String? @map("research_ready_event_id") @db.Uuid
+  researchHandoffWorkId String? @map("research_handoff_work_id") @db.Uuid
+  researchHandoffState String? @map("research_handoff_state")
   /// Original narrow owner authorizer; never refreshed from mutable trigger configuration.
   ownerOrigin Json? @map("owner_origin")
   goalRevision Int @default(0) @map("goal_revision")
@@ -5988,6 +6016,43 @@ model AgentTicketWork {
   @@index([startedByUserId])
   @@index([startedByEventId])
   @@map("agent_ticket_work")
+}
+
+/// Retained intent for a sponsored CRM call, including after task/work deletion.
+/// Stable references and hashes only; CRM values remain at the provider and in normal run evidence.
+/// Work/run/tool references deliberately have no cascading foreign key: an unknown effect must keep
+/// serial ownership even when its old ticket or run is deleted. Tenant deletion is the retention boundary.
+model AgentTicketWorkEffect {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  workId String @map("work_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  executorToken String @map("executor_token") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  authorizationId String @map("authorization_id") @db.Uuid
+  /// Original product authorization references survive loss of the run, ticket or rule. No credentials or profiles.
+  authorizationSnapshot Json @map("authorization_snapshot")
+  registryEntryId String @map("registry_entry_id") @db.Uuid
+  fingerprint String
+  argumentsHash String @map("arguments_hash")
+  providerRequestId String @map("provider_request_id")
+  providerTool String @map("provider_tool")
+  /// Readback requires the pinned provider readOnlyHint and explicit human selection; never inferred from a name.
+  kind String
+  /// dispatched | observed | unknown | reconciled. No generic failure proves not-applied.
+  state String @default("dispatched")
+  resultHash String? @map("result_hash")
+  reconciledByEventId String? @map("reconciled_by_event_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  settledAt DateTime? @map("settled_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, toolCallId])
+  @@index([organizationId, agentId, state])
+  @@index([workId, state])
+  @@map("agent_ticket_work_effects")
 }
 
 /// A one-off "check back in N minutes" wake an agent sets for itself
@@ -11895,6 +11960,8 @@ model LocalInferenceChallenge {
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
 model LocalInferenceAttempt {
+  /// Explicit board-local source references, separate from personal/cloud authority and encrypted prompt bytes.
+  boardResearchInputAuthority Json? @map("board_research_input_authority")
   inferenceSource    Json?                      @map("inference_source")
   personalAuthority Json?                      @map("personal_authority")
   personalDelegationSnapshot Json?             @map("personal_delegation_snapshot")
@@ -14621,6 +14688,8 @@ model CommsCrmMessageSuggestion {
 model CommsTranslationPolicy {
   teamId           String   @id @map("team_id") @db.Uuid
   enabled          Boolean  @default(false)
+  /// The tier translations run on, through the installation's model tier plan.
+  modelTier        AgentModelTier? @map("model_tier")
   provider         String?
   model            String?
   revision         Int      @default(1)
@@ -15137,8 +15206,13 @@ model ModelSubscriptionAgentGrant {
   supplierUserId String @map("supplier_user_id") @db.Uuid
   subscriptionId String? @map("subscription_id") @db.Uuid
   localInferenceBindingId String? @map("local_inference_binding_id") @db.Uuid
-  provider String
-  model String
+  /// A database CHECK makes a row exactly one of two choices: a tier on the
+  /// organisation's models (`modelTier` set; no provider, model, subscription
+  /// or local binding) or a named model of the person's own (`modelTier`
+  /// NULL; `provider` and `model` set).
+  modelTier AgentModelTier? @map("model_tier")
+  provider String?
+  model String?
   version String @default(uuid()) @db.Uuid
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   subscription ModelSubscription? @relation(fields: [organizationId, subscriptionId, supplierUserId], references: [organizationId, id, userId], onDelete: Cascade)

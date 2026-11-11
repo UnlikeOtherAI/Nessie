@@ -111,9 +111,10 @@ try {
       await drawer.getByText('Review delivery evidence every Monday.', { exact: true }).waitFor()
       assert.equal(await drawer.getByTestId('agent-trigger-create').count(), 0)
       assert.ok(!fixture.requests.includes(`GET /api/agents/${ids.agent}/triggers`))
-      await selectTab(page, drawer, 'Agent')
-      await drawer.getByTestId('channel-agent-panel').waitFor()
+      // The drawer repeats nothing of the Designer's own page: its header opens that page.
+      assert.equal(await drawer.getByTestId('channel-agent-panel').count(), 0)
       assert.equal(await drawer.getByRole('button', { name: 'Add my assistant', exact: true }).count(), 0)
+      if (mode !== 'page') await drawer.locator('[data-page-header-action="agent-page"]:visible').waitFor()
       await selectTab(page, drawer, 'Messages')
       await composer.filter({ hasText: 'Keep this dashboard draft' }).waitFor()
       if (nativePhone) await nativeAction(page, 'chat-tool-browser')

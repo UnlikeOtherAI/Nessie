@@ -11,6 +11,7 @@ import { settleDocumentSession } from '../execute/document-session-claim.js'
 import { applyDocumentEdits } from '../execute/document-stream-edit.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
+import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 import { recordKnowledgeSpaceRead, versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 import {
   canReadPageVersions,
@@ -64,7 +65,7 @@ export const runKbDocumentEditTool = async (
 
   const organizationId = String(context.channel.organizationId)
   const fileService = dependencies.files ?? fileServiceFor(context.prisma)
-  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
+  let provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
   const page = await provider.getPage(organizationId, pageId)
   if (!page) {
     throw new Error(`Knowledge page not found: ${pageId}`)
@@ -73,6 +74,9 @@ export const runKbDocumentEditTool = async (
   if (!space) {
     throw new Error(`Knowledge space not found: ${page.spaceId}`)
   }
+  const dossier = await prepareBoardResearchDossier(context, { taskId: page.taskId, spaceId: page.spaceId, pageId })
+  if (dossier && !dependencies.provider) provider = createWorkerKnowledgeProvider(context,
+    { boardResearchDossier: dossier })
   const principal = buildSpaceViewerPrincipal(context)
   const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
   if (principal.actorType === 'agent' && space.sensitivityTier === 'restricted') {
@@ -120,10 +124,12 @@ export const runKbDocumentEditTool = async (
   const anchor = firstMatch >= 0 ? sectionAtOffset(document.content, firstMatch) : null
   return writingInPage(context, page, anchor, () => saveDocumentEdit(context, {
     applied, document, edits, input, organizationId, page, pageId, provider, fileService, space,
+    ...(dossier ? { inferenceOrigin: null } : {}),
   }))
 }
 
 type SaveInput = {
+  inferenceOrigin?: null
   applied: string
   document: NonNullable<Awaited<ReturnType<typeof readMarkdownDocument>>>
   edits: { find: string; replace: string }[]
@@ -139,7 +145,8 @@ type SaveInput = {
 /** The save half: the live session's claim, the stored bytes and the new version. */
 const saveDocumentEdit = async (
   context: BuiltinToolRuntimeContext,
-  { applied, document, edits, input, organizationId, page, pageId, provider, fileService, space }: SaveInput,
+  { applied, document, edits, input, organizationId, page, pageId, provider, fileService, space,
+    inferenceOrigin }: SaveInput,
 ): Promise<ToolExecutionResult> => {
   const recorder = context.documentStream
   const session = context.toolCallId
@@ -187,6 +194,7 @@ const saveDocumentEdit = async (
 
   try {
     const version = await provider.addFileVersion({
+      ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
       authorId: context.agentId,
       authorType: 'agent',

@@ -2,7 +2,7 @@ import type { AgentListingAppNeed, AgentListingDetail } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../primitives/icons'
-import { tierName } from '../model-tiers/tier-copy'
+import { modelTierName } from '../model-tiers/tier-copy'
 import { comesWithRows, type ComesWithRow, type ListingGroup } from './listing-view'
 
 type ListingAboutTabProps = {
@@ -129,11 +129,8 @@ export const ListingAboutTab = ({ listing, onOpenGroup }: ListingAboutTabProps) 
         <section className={SECTION} data-testid="listing-model">
           <h3 className={HEADING}>{t('listing.model')}</h3>
           <p className="text-sm text-[color:var(--tx2)]">
-            {hint.tierLevel !== null
-              ? t('listing.modelHintTier', {
-                model: hint.displayName,
-                tier: tierName({ label: null, level: hint.tierLevel }, tiersT),
-              })
+            {hint.tier
+              ? t('listing.modelHintTier', { model: hint.displayName, tier: modelTierName(hint.tier, tiersT) })
               : t('listing.modelHint', { model: hint.displayName })}
           </p>
         </section>
