@@ -61,7 +61,7 @@
     "title": "使用 Codex 或 Claude Code",
     "steps": [
       "在电脑上，登录 Codex 或 Claude Code 一次：在终端中运行 <code>codex</code> 或 <code>claude</code>。",
-      "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong>。在<strong>在此电脑上</strong>下，该程序会显示它所登录的账户，且<strong>提供给团队</strong>处于开启状态。",
+      "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong>。在<strong>在此电脑上</strong>下，该程序会显示它所登录的账户，并且其开关处于开启状态。",
       "在 Nessie 中，打开智能体的<strong>设置</strong> › <strong>模型</strong>。在<strong>你的电脑</strong>下，选择<strong>Codex 在</strong>或<strong>Claude Code 在</strong>，再选择该电脑的名称。",
       "阅读字段下方的说明——你的提示词和回复将依据你的套餐发送至 OpenAI 或 Anthropic——然后保存。"
     ],
@@ -69,7 +69,7 @@
       "更多细节，包括登出时该怎么办：<agents>在 Codex 或 Claude Code 上运行</agents>。"
     ],
     "figure": {
-      "alt": "某个团队的 Nessie Computer AI 选项卡：Claude Code 已登录且“提供给团队”已开启，Codex 未安装，没有 ChatGPT 套餐，并有一个在线的模型服务器 Studio GPU，显示其报告的模型。",
+      "alt": "某个团队的 Nessie Computer AI 选项卡：Claude Code 已登录且其开关已开启，Codex 未安装，没有 ChatGPT 套餐，并有一个在线的模型服务器 Studio GPU，显示其报告的模型。",
       "caption": "AI 选项卡显示这台电脑向所选团队提供的内容：Claude Code 和 Codex 使用各自的登录账户，以及你添加的模型服务器。"
     }
   },
@@ -133,7 +133,7 @@
     "title": "让你的团队使用它",
     "text": [
       "团队智能体在你的电脑上运行时，只有在你将该电脑与团队中的每个人共享的情况下，才会为你的队友作答：在电脑列表的<strong>访问</strong>菜单中，或在其<strong>人员</strong>选项卡中选择<strong>团队中所有人</strong>。随后，你的队友会看到该电脑的“运行于”信息，并标明它与你的团队共享。关闭共享后，他们的下一条消息就会等待你处理。",
-      "所有人共享该电脑的处理能力，通常一次只处理一个请求。请求会依次等待，没有人可以插队。"
+      "所有人共享该电脑的处理能力。模型服务器一次只回答一个请求，除非其所有者提高这一上限。电脑上的 Claude Code 或 Codex 一次可回答四个请求，ChatGPT 套餐一次可回答两个。超出的请求依次等待，没有人可以插队。"
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "已登出、已在此电脑上关闭、未在此电脑上",
-        "meaning": "适用于 Codex 和 Claude Code：请重新登录、将<strong>提供给团队</strong>重新开启，或安装该程序。参阅<agents>在 Codex 或 Claude Code 上运行</agents>。"
+        "meaning": "适用于 Codex 和 Claude Code：请重新登录、在 Nessie Computer 的<strong>AI</strong>选项卡中将该程序的开关重新开启，或安装该程序。参阅<agents>在 Codex 或 Claude Code 上运行</agents>。"
       },
       {
         "term": "已暂停",
@@ -181,6 +181,27 @@
       "同时添加到两个组织的电脑，会为每个组织分别保留独立的模型服务器和权限。",
       "在一台电脑上，每个团队最多可以保存 32 个模型服务器。",
       "更改服务器地址或将其移除，意味着需要重新为智能体选择模型；模型绝不会自行迁移到另一台服务器。"
+    ]
+  },
+  "chatgpt": {
+    "title": "连接 ChatGPT 套餐",
+    "text": [
+      "Nessie Computer 可以登录你拥有的 ChatGPT 账户，并将其套餐用于你自己的智能体。登录及发往 OpenAI 的请求都保留在你的电脑上。Nessie 的服务器负责安排工作，并通过电脑的连接接收回复。"
+    ],
+    "steps": [
+      "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong> 选项卡。",
+      "选择 <strong>添加 ChatGPT 套餐</strong>。为该连接取一个你能认出的名称，例如“ChatGPT OR Main”或“工作账户”。",
+      "选择 <strong>使用 ChatGPT 登录</strong>。Nessie Computer 1.0.40 及更早版本会先要求你确认一条关于终端和编码工具的说明。之后的版本不再询问，套餐与这些工具可以同时使用。",
+      "浏览器会打开 OpenAI 的登录页面。选择拥有你想使用的套餐的账户，并完成登录。",
+      "返回 Nessie Computer。当套餐显示 <strong>已登录</strong>时，打开 Nessie 中的 <strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>AI 套餐</strong>。",
+      "找到你命名的 ChatGPT 连接，并选择其 <strong>模型</strong>。列表来自你电脑上已登录的账户；例如，只有该账户提供时，才会显示 Sol、Terra 或 Luna。"
+    ],
+    "after": [
+      "如果浏览器没有打开，请阅读对话框中的红色提示信息。<strong>重新检查</strong>会保留你输入的名称并再次检查。电脑更新、服务器连接和账户问题各有不同的提示信息。",
+      "托管版 Nessie 同样可用：托管版 Nessie 不会登录 OpenAI，也不会接收你的 ChatGPT 凭据。你的电脑必须保持开机并保持连接。",
+      "每个连接都有自己的登录。退出登录会从这台电脑上删除该连接的凭据。后台工作在你明确允许之前保持关闭。",
+      "模型选择适用于已在使用此连接的你的私人智能体，包括你自己的 Personal Assistant 和 Designer 的选择。如果某项任务正在使用该连接，请等它完成后再重新选择。没有模型选择的连接会保留各智能体现有的选择。",
+      "你也可以在 <strong>管理后台</strong> › <strong>电脑</strong> 中找到同一个模型控件：打开该电脑及其 ChatGPT 套餐。在 Nessie 中更改模型时，你的账户凭据和 OpenAI 请求仍保留在 Nessie Computer 上。"
     ]
   }
 }

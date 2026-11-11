@@ -61,7 +61,7 @@
     "title": "Kasuta Codexit või Claude Code'i",
     "steps": [
       "Arvutis logi Codexi või Claude Code'iga kord sisse: käivita terminalis <code>codex</code> või <code>claude</code>.",
-      "Ava Nessie Computer, vali meeskond ja ava <strong>Tehisintellekt</strong>. Jaotises <strong>Selles arvutis</strong> näitab programm kontot, millega ta on sisse logitud, ja <strong>Tee kättesaadavaks</strong> on sees.",
+      "Ava Nessie Computer, vali meeskond ja ava <strong>Tehisintellekt</strong>. Jaotises <strong>Selles arvutis</strong> näitab programm kontot, millega ta on sisse logitud, ja selle lüliti on sees.",
       "Nessies ava agendi <strong>Seaded</strong> › <strong>Mudel</strong>. Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ja arvuti nimi.",
       "Loe välja all olevat märkust — sinu päringud ja vastused lähevad sinu paketi alusel OpenAI-sse või Anthropicu — ja salvesta."
     ],
@@ -69,7 +69,7 @@
       "Täpsemad üksikasjad, sealhulgas mida teha, kui oled välja logitud: <agents>Käivita see Codexil või Claude Code'il</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computeri vahekaart Tehisintellekt ühele meeskonnale: Claude Code sisse logitud, Tee kättesaadavaks sees, Codex pole paigaldatud, ChatGPT pakette pole ja üks mudeliserver, Studio GPU, võrgus koos mudeliga, mille ta teatab.",
+      "alt": "Nessie Computeri vahekaart Tehisintellekt ühele meeskonnale: Claude Code sisse logitud, lüliti sees, Codex pole paigaldatud, ChatGPT pakette pole ja üks mudeliserver, Studio GPU, võrgus koos mudeliga, mille ta teatab.",
       "caption": "Vahekaart Tehisintellekt näitab, mida see arvuti valitud meeskonnale pakub: Claude Code ja Codex oma sisselogimistega ning sinu lisatud mudeliserverid."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Lase oma meeskonnal seda kasutada",
     "text": [
       "Meeskonna agent, mis töötab sinu arvutis, vastab sinu kaasliikmetele ainult siis, kui jagad seda arvutit kogu meeskonnaga: <strong>Kõik</strong> sinu meeskonnas, arvutite loendis oleva arvuti menüüs <strong>Ligipääs</strong> või selle vahekaardil <strong>Inimesed</strong>. Sinu kaasliikmed näevad siis arvuti juures „Töötab arvutis“, jagatuna sinu meeskonnaga. Lülita jagamine välja ja nende järgmine sõnum ootab sind.",
-      "Kõik jagavad arvuti võimsust, tavaliselt üks päring korraga. Päringud ootavad oma järjekorda; keegi ei saa eesõigust."
+      "Kõik jagavad arvuti võimsust. Mudeliserver vastab korraga ühele päringule, kuni selle omanik limiiti tõstab. Arvutis olev Codex või Claude Code vastab korraga neljale ja ChatGPT pakett kahele. Nendest rohkem päringud ootavad oma järjekorda; keegi ei saa eesõigust."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Välja logitud, Arvutis välja lülitatud, Pole arvutis",
-        "meaning": "Codexi ja Claude Code'i puhul: logi uuesti sisse, lülita <strong>Tee kättesaadavaks</strong> tagasi sisse või paigalda programm. Vaata <agents>Käivita see Codexil või Claude Code'il</agents>."
+        "meaning": "Codexi ja Claude Code'i puhul: logi uuesti sisse, lülita programm Nessie Computeri vahekaardil <strong>Tehisintellekt</strong> uuesti sisse või paigalda programm. Vaata <agents>Käivita see Codexil või Claude Code'il</agents>."
       },
       {
         "term": "Peatatud",
@@ -181,6 +181,27 @@
       "Kahte organisatsiooni lisatud arvuti hoiab iga organisatsiooni jaoks eraldi mudeliservereid ja lube.",
       "Arvutis võib iga meeskonna jaoks salvestada kuni 32 mudeliserverit.",
       "Serveri aadressi muutmisel või selle eemaldamisel tuleb agendi mudel uuesti valida; see ei liigu iseseisvalt teisele serverile."
+    ]
+  },
+  "chatgpt": {
+    "title": "Ühenda ChatGPT pakett",
+    "text": [
+      "Nessie Computer saab logida sisse sinule kuuluvale ChatGPT kontole ja kasutada selle paketti sinu enda agentide jaoks. Sisselogimine ja OpenAI päringud jäävad sinu arvutisse. Nessie server ajastab töö ja saab vastused arvuti ühenduse kaudu."
+    ],
+    "steps": [
+      "Ava Nessie Computer, vali meeskond ja ava vahekaart <strong>Tehisintellekt</strong>.",
+      "Vali <strong>Lisa ChatGPT pakett</strong>. Anna ühendusele nimi, mille tunned ära, näiteks „ChatGPT OR Main” või „Töökonto”.",
+      "Vali <strong>Logi sisse ChatGPT-ga</strong>. Nessie Computer kuni versioonini 1.0.40 palub kõigepealt kinnitada märkuse terminalide ja kodeerimistööriistade kohta. Hilisemates versioonides seda ei küsita: pakett ja need tööriistad töötavad samal ajal.",
+      "Su brauser avab OpenAI sisselogimise. Vali konto, millel on soovitud pakett, ja lõpeta sisselogimine.",
+      "Naase Nessie Computeri juurde. Kui pakett näitab <strong>Sisse logitud</strong>, ava Nessie’s <strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>AI paketid</strong>.",
+      "Leia oma nimega ChatGPT ühendus ja vali selle <strong>Mudel</strong>. Loend tuleb arvutis sisse logitud kontolt; näiteks Sol, Terra või Luna ilmuvad ainult siis, kui konto neid pakub."
+    ],
+    "after": [
+      "Kui brauser ei avane, loe dialoogi punast teadet. <strong>Kontrolli uuesti</strong> säilitab sinu sisestatud nime ja kordab kontrolli. Arvuti uuendus, serveriühendus ja konto probleem annavad erinevaid teateid.",
+      "Ühendus töötab ka hostitud Nessiega: hostitud Nessie ei logi OpenAI-sse sisse ega saa sinu ChatGPT mandaate. Sinu arvuti peab jääma sisselülitatuks ja ühendatuks.",
+      "Igal ühendusel on oma sisselogimine. Väljalogimine eemaldab selle ühenduse mandaadid sellest arvutist. Taustatöö jääb välja lülitatuks, kuni sa selle eraldi lubad.",
+      "Mudeli valik kehtib sinu privaatsetele agentidele, kes juba seda ühendust kasutavad, sealhulgas sinu Personal Assistanti ja Designeri valikutele. Kui ülesanne kasutab ühendust, oota, kuni see lõpeb, ja vali siis uuesti. Ühendus ilma mudeli valikuta säilitab olemasolevad agendipõhised valikud.",
+      "Sama mudeli juhtimise leiad jaotisest <strong>Admin</strong> › <strong>Arvutid</strong>: ava arvuti ja tema ChatGPT paketid. Sinu konto mandaadid ja OpenAI päringud jäävad Nessie Computeri juurde, kui muudad Nessies mudelit."
     ]
   }
 }

@@ -145,7 +145,7 @@
     "computer": {
       "title": "Kør den på Codex eller Claude Code på din computer",
       "intro": "Hvis Codex eller Claude Code er installeret og logget ind på en computer, du har parret med Nessie, kan din agent svare med det. Din agent beholder sine instruktioner, værktøjer og samtaler i Nessie; programmet på din computer skriver hvert svar med din egen OpenAI- eller Anthropic-plan.",
-      "before": "Før du begynder: installér Nessie Computer på den computer, og forbind den til dette team (se <computers>Nessie Computer</computers>), og log ind på Codex eller Claude Code dér. Nessie Computer tilbyder selv hvert indloggede program til teamet; <strong>Gør tilgængelig</strong> i dens AI-sektion er slået til, medmindre du har slået det fra.",
+      "before": "Før du begynder: installér Nessie Computer på den computer, og forbind den til dette team (se <computers>Nessie Computer</computers>), og log ind på Codex eller Claude Code dér. Nessie Computer tilbyder selv hvert indloggede program til teamet; dets kontakt i AI-fanen er slået til, medmindre du har slået den fra.",
       "steps": [
         "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
         "Under <strong>Dine computere</strong> vælger du <strong>Codex på</strong> eller <strong>Claude Code på</strong> efterfulgt af computerens navn.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Når programmet ikke kan svare, siger agentens modelfelt, computerens <strong>AI, der kører på denne computer</strong> og samtalen, hvorfor:",
       "words": [
-        "<strong>Slået fra på</strong> computeren: du slog <strong>Gør tilgængelig</strong> fra i Nessie Computer dér. Slå den til igen.",
+        "<strong>Slået fra på</strong> computeren: du slog programmet fra i Nessie Computers AI-fane dér. Slå det til igen.",
         "<strong>Logget ud</strong>: kør <code>codex</code> eller <code>claude</code> på computeren, og log ind.",
         "<strong>Ikke til stede</strong> på computeren: programmet eller den konto, du tilføjede, er væk. Installér det, og log ind.",
         "<strong>Offline</strong> eller <strong>Sat på pause</strong>: Nessie Computer kører ikke dér, eller du har sat den på pause."

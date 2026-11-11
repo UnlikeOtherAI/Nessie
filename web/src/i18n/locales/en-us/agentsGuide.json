@@ -145,7 +145,7 @@
     "computer": {
       "title": "Run it on Codex or Claude Code on your computer",
       "intro": "If Codex or Claude Code is installed and signed in on a computer you paired with Nessie, your agent can answer with it. Your agent keeps its instructions, tools and conversations in Nessie; the program on your computer writes each reply, using your own OpenAI or Anthropic plan.",
-      "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there. Nessie Computer offers each signed-in program to the team by itself; <strong>Make available</strong> in its AI section is on unless you turned it off.",
+      "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there. Nessie Computer offers each signed-in program to the team by itself; its switch in the AI tab is on unless you turned it off.",
       "steps": [
         "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
         "Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> followed by the computer’s name.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "When the program cannot answer, the agent’s model field, the computer’s <strong>AI that runs on this computer</strong> and the conversation say why:",
       "words": [
-        "<strong>Turned off on</strong> the computer: you switched <strong>Make available</strong> off in Nessie Computer there. Switch it on again.",
+        "<strong>Turned off on</strong> the computer: you switched the program off in Nessie Computer’s AI tab there. Switch it on again.",
         "<strong>Signed out</strong>: run <code>codex</code> or <code>claude</code> on that computer and sign in.",
         "<strong>Not on</strong> the computer: the program or the account you added is gone. Install it and sign in.",
         "<strong>Offline</strong> or <strong>Paused</strong>: Nessie Computer is not running there, or you paused it."

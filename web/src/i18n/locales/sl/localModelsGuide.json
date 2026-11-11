@@ -61,7 +61,7 @@
     "title": "Uporabite Codex ali Claude Code",
     "steps": [
       "Na računalniku se enkrat prijavite v Codex ali Claude Code: v terminalu zaženite <code>codex</code> ali <code>claude</code>.",
-      "Odprite Nessie Computer, izberite ekipo in odprite <strong>UI</strong>. Pod <strong>Na tem računalniku</strong> program pokaže račun, v katerega je prijavljen, <strong>Omogoči</strong> pa je vklopljeno.",
+      "Odprite Nessie Computer, izberite ekipo in odprite <strong>UI</strong>. Pod <strong>Na tem računalniku</strong> program pokaže račun, v katerega je prijavljen, njegovo stikalo pa je vklopljeno.",
       "V Nessie odprite <strong>Nastavitve</strong> agenta › <strong>Model</strong>. Pod <strong>Vaši računalniki</strong> izberite <strong>Codex na</strong> ali <strong>Claude Code na</strong> in ime računalnika.",
       "Preberite opombo pod poljem – vaši pozivi in odgovori gredo k OpenAI ali Anthropic pod vašim načrtom – in shranite."
     ],
@@ -69,7 +69,7 @@
       "Več podrobnosti, vključno s tem, kaj storiti, ko ste odjavljeni: <agents>Zaženite ga na Codexu ali Claude Codeu</agents>."
     ],
     "figure": {
-      "alt": "Zavihek UI Nessie Computer za eno ekipo: Claude Code je prijavljen, Omogoči je vklopljeno, Codex ni nameščen, ni načrtov ChatGPT in je en strežnik modela, Studio GPU, na spletu z modelom, ki ga prijavi.",
+      "alt": "Zavihek UI Nessie Computer za eno ekipo: Claude Code je prijavljen, stikalo je vklopljeno, Codex ni nameščen, ni načrtov ChatGPT in je en strežnik modela, Studio GPU, na spletu z modelom, ki ga prijavi.",
       "caption": "Zavihek UI prikazuje, kaj ta računalnik ponuja izbrani ekipi: Claude Code in Codex z lastnimi prijavami ter strežnike modelov, ki ste jih dodali."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Naj vaša ekipa uporablja",
     "text": [
       "Agent ekipe, ki teče na vašem računalniku, odgovarja vašim sodelavcem samo, dokler ta računalnik delite z vsemi v ekipi: <strong>Vsi v</strong> vaši ekipi, v meniju <strong>Dostop</strong> računalnika na seznamu Računalniki ali na zavihku <strong>Osebe</strong>. Vaši sodelavci nato vidijo »Teče na« računalniku, deljenem z vašo ekipo. Če deljenje izklopite, njihovo naslednje sporočilo počaka na vas.",
-      "Vsi delijo zmogljivost računalnika, običajno eno zahtevo naenkrat. Zahteve čakajo na svoj red; nihče ne gre prvi."
+      "Vsi delijo zmogljivost računalnika. Strežnik modela običajno odgovori na eno zahtevo naenkrat, razen če lastnik to število poveča. Claude Code ali Codex na računalniku odgovori na štiri naenkrat, načrt ChatGPT pa na dve. Zahteve nad tem čakajo na svoj red; nihče ne gre prvi."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Odjavljen, Izklopljeno na, Ni nameščen",
-        "meaning": "Za Codex in Claude Code: znova se prijavite, ponovno vklopite <strong>Omogoči</strong> ali namestite program. Glejte <agents>Zaženite ga na Codexu ali Claude Codeu</agents>."
+        "meaning": "Za Codex in Claude Code: znova se prijavite, znova vklopite program na zavihku <strong>UI</strong> v Nessie Computer ali namestite program. Glejte <agents>Zaženite ga na Codexu ali Claude Codeu</agents>."
       },
       {
         "term": "Začasno ustavljeno",
@@ -181,6 +181,27 @@
       "Računalnik, dodan dvema organizacijama, ohrani ločena strežnika modelov in dovoljenja za vsako.",
       "Za vsako ekipo na računalniku je mogoče shraniti do 32 strežnikov modelov.",
       "Sprememba naslova strežnika ali njegova odstranitev pomeni, da morate model agenta izbrati znova; sam se nikoli ne premakne na drug strežnik."
+    ]
+  },
+  "chatgpt": {
+    "title": "Povežite načrt ChatGPT",
+    "text": [
+      "Nessie Computer se lahko prijavi v račun ChatGPT, ki ga imate, in uporabi njegov načrt za vaše lastne agente. Prijava in zahteve do OpenAI ostanejo na vašem računalniku. Strežnik Nessie načrtuje delo in prejema odgovore prek povezave računalnika."
+    ],
+    "steps": [
+      "Odprite Nessie Computer, izberite ekipo in odprite <strong>UI</strong>.",
+      "Izberite <strong>Dodaj načrt ChatGPT</strong>. Povezavi dajte ime, ki ga prepoznate, na primer „ChatGPT OR Main“ ali „Službeni račun“.",
+      "Izberite <strong>Prijavi se s ChatGPT</strong>. Nessie Computer do različice 1.0.40 najprej zahteva potrditev opombe o terminalih in orodjih za kodiranje. Novejše različice ne sprašujejo: načrt in ta orodja delujejo hkrati.",
+      "Vaš brskalnik odpre prijavo OpenAI. Izberite račun z načrtom, ki ga želite uporabiti, in dokončajte prijavo.",
+      "Vrnite se v Nessie Computer. Ko načrt prikaže <strong>Prijavljen</strong>, v Nessieju odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Načrti UI</strong>.",
+      "Poiščite svojo imenovano povezavo ChatGPT in izberite njen <strong>Model</strong>. Seznam prihaja iz računa, prijavljenega na vašem računalniku; Sol, Terra ali Luna se na primer prikažejo le, če jih ta račun ponuja."
+    ],
+    "after": [
+      "Če se brskalnik ne odpre, preberite rdeče sporočilo v pogovornem oknu. <strong>Preveri znova</strong> ohrani ime, ki ste ga vpisali, in ponovi preverjanje. Posodobitev računalnika, povezava s strežnikom in težava z računom imajo različna sporočila.",
+      "Povezava deluje tudi z gostovanim Nessiejem: gostovani Nessie se ne prijavlja v OpenAI in ne prejema vaših poverilnic ChatGPT. Vaš računalnik mora ostati vklopljen in povezan.",
+      "Vsaka povezava ima svojo prijavo. Odjava odstrani poverilnice te povezave s tega računalnika. Delo v ozadju ostane izklopljeno, dokler ga izrecno ne dovolite.",
+      "Izbira modela velja za vaše zasebne agente, ki že uporabljajo to povezavo, vključno z vašimi izbirami za Personal Assistant in Designer. Če opravilo uporablja povezavo, počakajte, da se konča, in izberite znova. Povezava brez izbire modela ohrani obstoječe izbire za posamezne agente.",
+      "Isti nadzor modela najdete pod <strong>Admin</strong> › <strong>Računalniki</strong>: odprite računalnik in njegove načrte ChatGPT. Vaše poverilnice računa in zahteve do OpenAI ostanejo v Nessie Computer, ko spremenite model v Nessieju."
     ]
   }
 }

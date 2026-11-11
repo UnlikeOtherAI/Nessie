@@ -145,7 +145,7 @@
     "computer": {
       "title": "Keyrðu hann á Codex eða Claude Code á tölvunni þinni",
       "intro": "Ef Codex eða Claude Code er uppsett og innskráð á tölvu sem þú paraðir við Nessie getur umboðsmaðurinn svarað með því. Umboðsmaðurinn geymir fyrirmæli sín, verkfæri og samtöl í Nessie; forritið á tölvunni skrifar hvert svar, með þinni eigin OpenAI- eða Anthropic-áskrift.",
-      "before": "Áður en þú byrjar: settu upp Nessie Computer á tölvunni og tengdu hana við þetta teymi (sjá <computers>Nessie Computer</computers>), og skráðu þig inn í Codex eða Claude Code þar. Nessie Computer býður hverju innskráðu forriti til teymisins af sjálfu sér; <strong>Gera tiltækt</strong> í gervigreindarhlutanum er kveikt nema þú hafir slökkt á því.",
+      "before": "Áður en þú byrjar: settu upp Nessie Computer á tölvunni og tengdu hana við þetta teymi (sjá <computers>Nessie Computer</computers>), og skráðu þig inn í Codex eða Claude Code þar. Nessie Computer býður hverju innskráðu forriti til teymisins af sjálfu sér; rofinn í flipanum Gervigreind er kveiktur nema þú hafir slökkt á honum.",
       "steps": [
         "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
         "Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og síðan nafn tölvunnar.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Þegar forritið getur ekki svarað segja líkanreitur umboðsmannsins, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni og samtalið hvers vegna:",
       "words": [
-        "<strong>Slökkt á</strong> tölvunni: þú slökktir á <strong>Gera tiltækt</strong> í Nessie Computer þar. Kveiktu aftur á því.",
+        "<strong>Slökkt á</strong> tölvunni: þú slökktir á forritinu á flipanum Gervigreind í Nessie Computer þar. Kveiktu aftur á því.",
         "<strong>Útskráð</strong>: keyrðu <code>codex</code> eða <code>claude</code> á tölvunni og skráðu þig inn.",
         "<strong>Ekki á</strong> tölvunni: forritið eða reikningurinn sem þú bættir við er horfinn. Settu það upp og skráðu þig inn.",
         "<strong>Ótengt</strong> eða <strong>Í bið</strong>: Nessie Computer keyrir ekki þar, eða þú gerðir hlé á því."

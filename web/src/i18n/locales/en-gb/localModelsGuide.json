@@ -191,7 +191,7 @@
     "steps": [
       "Open Nessie Computer, choose your team, then open the <strong>AI</strong> tab.",
       "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognise, such as “ChatGPT OR Main” or “Work account”.",
-      "Choose <strong>Sign in with ChatGPT</strong>. Nessie Computer up to version 1.0.40 first asks you to confirm a note about terminals and coding tools; later versions have no such limit, and a plan works while your agents use them.",
+      "Choose <strong>Sign in with ChatGPT</strong>. Nessie Computer up to version 1.0.40 first asks you to confirm a note about terminals and coding tools. Later versions do not ask: a plan and those tools work at the same time.",
       "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
       "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI plans</strong>.",
       "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."

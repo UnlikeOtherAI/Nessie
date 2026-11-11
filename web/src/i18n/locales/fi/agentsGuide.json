@@ -145,7 +145,7 @@
     "computer": {
       "title": "Aja se Codexilla tai Claude Codella tietokoneellasi",
       "intro": "Jos Codex tai Claude Code on asennettu ja kirjauduttu sisään tietokoneella, jonka yhdistit Nessieen, agenttisi voi vastata sillä. Agentti säilyttää ohjeensa, työkalunsa ja keskustelunsa Nessiessä; tietokoneellasi oleva ohjelma kirjoittaa jokaisen vastauksen omalla OpenAI- tai Anthropic-tilauksellasi.",
-      "before": "Ennen kuin aloitat: asenna Nessie Computer sille tietokoneelle ja yhdistä se tähän tiimiin (katso <computers>Nessie Computer</computers>), ja kirjaudu Codexiin tai Claude Codeen siellä. Nessie Computer tarjoaa jokaisen sisäänkirjautuneen ohjelman tiimille itse; <strong>Tee saatavilla</strong> sen tekoälyosiossa on päällä, ellet ole kytkenyt sitä pois.",
+      "before": "Ennen kuin aloitat: asenna Nessie Computer sille tietokoneelle ja yhdistä se tähän tiimiin (katso <computers>Nessie Computer</computers>), ja kirjaudu Codexiin tai Claude Codeen siellä. Nessie Computer tarjoaa jokaisen sisäänkirjautuneen ohjelman tiimille itse; sen kytkin Tekoäly-välilehdellä on päällä, ellet ole kytkenyt sitä pois.",
       "steps": [
         "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
         "Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kun ohjelma ei voi vastata, agentin mallikenttä, tietokoneen <strong>Tekoäly, joka toimii tällä tietokoneella</strong> ja keskustelu kertovat syyn:",
       "words": [
-        "<strong>Pois päältä</strong> tietokoneella: kytkit <strong>Tee saatavilla</strong> pois päältä Nessie Computerissa. Kytke se takaisin päälle.",
+        "<strong>Pois päältä</strong> tietokoneella: kytkit ohjelman pois päältä Nessie Computerin Tekoäly-välilehdeltä siellä. Kytke se takaisin päälle.",
         "<strong>Kirjautunut ulos</strong>: aja <code>codex</code> tai <code>claude</code> kyseisellä tietokoneella ja kirjaudu sisään.",
         "<strong>Ei käytössä</strong> tietokoneella: ohjelma tai lisäämäsi tili on poistunut. Asenna se ja kirjaudu sisään.",
         "<strong>Offline</strong> tai <strong>Keskeytetty</strong>: Nessie Computer ei ole käynnissä siellä, tai keskeytit sen."

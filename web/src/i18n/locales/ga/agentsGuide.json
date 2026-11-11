@@ -145,7 +145,7 @@
     "computer": {
       "title": "Rith é ar Codex nó Claude Code ar do ríomhaire",
       "intro": "Má tá Codex nó Claude Code suiteáilte agus logáilte isteach ar ríomhaire a nasc tú le Nessie, is féidir le do ghníomhaire freagairt leis. Coinníonn do ghníomhaire a threoracha, a uirlisí agus a chomhráite in Nessie; scríobhann an clár ar do ríomhaire gach freagra, ag úsáid do phlean OpenAI nó Anthropic féin.",
-      "before": "Sula dtosaíonn tú: suiteáil Nessie Computer ar an ríomhaire sin agus nasc é leis an bhfoireann seo (féach <computers>Nessie Computer</computers>), agus logáil isteach i Codex nó Claude Code ann. Tairgeann Nessie Computer gach clár logáilte isteach don fhoireann dó féin; tá <strong>Déan ar fáil</strong> ar siúl i gcuid AI aige mura gcasann tú as é.",
+      "before": "Sula dtosaíonn tú: suiteáil Nessie Computer ar an ríomhaire sin agus nasc é leis an bhfoireann seo (féach <computers>Nessie Computer</computers>), agus logáil isteach i Codex nó Claude Code ann. Tairgeann Nessie Computer gach clár logáilte isteach don fhoireann dó féin; tá a lasc sa chluaisín AI ar siúl mura gcasann tú as é.",
       "steps": [
         "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
         "Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ansin ainm an ríomhaire.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Nuair nach féidir leis an gclár freagairt, insíonn páirc samhla an ghníomhaire, <strong>AI a rithfidh ar an ríomhaire seo</strong> ar an ríomhaire agus an comhrá cén fáth:",
       "words": [
-        "<strong>Casta as</strong> ar an ríomhaire: chas tú <strong>Déan ar fáil</strong> as i Nessie Computer ann. Cas ar ais é.",
+        "<strong>Casta as</strong> ar an ríomhaire: chas tú an clár as i gcluaisín AI de Nessie Computer ann. Cas ar ais é.",
         "<strong>Logáilte amach</strong>: rith <code>codex</code> nó <code>claude</code> ar an ríomhaire sin agus logáil isteach.",
         "<strong>Gan ar</strong> an ríomhaire: tá an clár nó an cuntas a chuir tú leis imithe. Suiteáil é agus logáil isteach.",
         "<strong>As líne</strong> nó <strong>Curtha ar sos</strong>: níl Nessie Computer ag rith ann, nó chuir tú ar sos é."

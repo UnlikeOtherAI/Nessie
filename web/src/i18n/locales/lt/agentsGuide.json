@@ -145,7 +145,7 @@
     "computer": {
       "title": "Paleiskite jį Codex ar Claude Code jūsų kompiuteryje",
       "intro": "Jei Codex ar Claude Code įdiegta ir prisijungta kompiuteryje, kurį susiejote su Nessie, jūsų agentas gali atsakyti naudodamas tą programą. Agentas instrukcijas, įrankius ir pokalbius laiko Nessie; programa jūsų kompiuteryje parašo kiekvieną atsakymą, naudodama jūsų pačių OpenAI ar Anthropic planą.",
-      "before": "Prieš pradėdami: įdiekite Nessie Computer tame kompiuteryje ir prijunkite jį prie šios komandos (žr. <computers>Nessie Computer</computers>) bei prisijunkite prie Codex ar Claude Code tame kompiuteryje. Nessie Computer kiekvieną prisijungusią programą pats siūlo komandai; <strong>Padaryti prieinamą</strong> jo DI skiltyje yra įjungta, nebent jį išjungėte.",
+      "before": "Prieš pradėdami: įdiekite Nessie Computer tame kompiuteryje ir prijunkite jį prie šios komandos (žr. <computers>Nessie Computer</computers>) bei prisijunkite prie Codex ar Claude Code tame kompiuteryje. Nessie Computer kiekvieną prisijungusią programą pats siūlo komandai; jos jungiklis DI skirtuke įjungtas, nebent jį išjungėte.",
       "steps": [
         "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
         "Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong>, o po to — kompiuterio pavadinimą.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kai programa negali atsakyti, agento modelio laukelis, kompiuterio <strong>DI, veikiantis šiame kompiuteryje</strong> ir pokalbis parodo priežastį:",
       "words": [
-        "<strong>Išjungta kompiuteryje</strong>: ten Nessie Computer išjungėte <strong>Padaryti prieinamą</strong>. Vėl įjunkite.",
+        "<strong>Išjungta kompiuteryje</strong>: ten Nessie Computer išjungėte programą DI skirtuke. Vėl įjunkite.",
         "<strong>Atsijungta</strong>: tame kompiuteryje paleiskite <code>codex</code> arba <code>claude</code> ir prisijunkite.",
         "<strong>Nėra kompiuteryje</strong>: programa ar jūsų pridėta paskyra dingo. Įdiekite ją ir prisijunkite.",
         "<strong>Neprisijungusi</strong> arba <strong>Pristabdyta</strong>: Nessie Computer ten neveikia arba jį pristabdėte."

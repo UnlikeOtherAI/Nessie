@@ -145,7 +145,7 @@
     "computer": {
       "title": "شغّله على Codex أو Claude Code على حاسوبك",
       "intro": "إذا كان Codex أو Claude Code مثبتاً ومسجلاً دخوله على حاسوب قرنته بـ Nessie، يستطيع وكيلك الرد به. ويحتفظ وكيلك بتعليماته وأدواته ومحادثاته في Nessie؛ ويكتب البرنامج على حاسوبك كل رد، مستخدماً خطة OpenAI أو Anthropic الخاصة بك.",
-      "before": "قبل أن تبدأ: ثبّت Nessie Computer على ذلك الحاسوب واربطه بهذا الفريق (راجع <computers>Nessie Computer</computers>)، وسجّل الدخول إلى Codex أو Claude Code هناك. يعرض Nessie Computer كل برنامج مسجّل الدخول على الفريق من تلقاء نفسه؛ و<strong>إتاحته</strong> في قسم الذكاء الاصطناعي مفعّل ما لم تكن قد أوقفته.",
+      "before": "قبل أن تبدأ: ثبّت Nessie Computer على ذلك الحاسوب واربطه بهذا الفريق (راجع <computers>Nessie Computer</computers>)، وسجّل الدخول إلى Codex أو Claude Code هناك. يعرض Nessie Computer كل برنامج مسجّل الدخول على الفريق من تلقاء نفسه؛ ومفتاح تشغيله في تبويب الذكاء الاصطناعي مفعّل ما لم تكن قد أوقفته.",
       "steps": [
         "افتح تبويب <strong>حول</strong> للوكيل واذهب إلى <strong>النموذج</strong>.",
         "تحت <strong>أجهزتك</strong>، اختر <strong>Codex على</strong> أو <strong>Claude Code على</strong> متبوعاً باسم الحاسوب.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "حين لا يستطيع البرنامج الرد، يذكر حقل نموذج الوكيل، و<strong>الذكاء الاصطناعي الذي يعمل على هذا الحاسوب</strong> على الحاسوب، والمحادثة السبب:",
       "words": [
-        "<strong>مُوقف على</strong> الحاسوب: أوقفت <strong>إتاحته</strong> في Nessie Computer هناك. أعد تفعيله.",
+        "<strong>مُوقف على</strong> الحاسوب: أوقفت البرنامج من تبويب الذكاء الاصطناعي في Nessie Computer هناك. أعد تشغيله.",
         "<strong>مسجّل خروج</strong>: شغّل <code>codex</code> أو <code>claude</code> على ذلك الحاسوب وسجّل الدخول.",
         "<strong>غير مثبّت</strong> على الحاسوب: البرنامج أو الحساب الذي أضفته لم يعد موجوداً. ثبّته وسجّل الدخول.",
         "<strong>غير متصل</strong> أو <strong>موقوف مؤقتاً</strong>: Nessie Computer لا يعمل هناك، أو أوقفته أنت مؤقتاً."

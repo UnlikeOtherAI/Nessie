@@ -61,7 +61,7 @@
     "title": "Izmantojiet Codex vai Claude Code",
     "steps": [
       "Datorā vienreiz pieteicieties Codex vai Claude Code: termināļī palaidiet <code>codex</code> vai <code>claude</code>.",
-      "Atveriet Nessie Computer, izvēlieties komandu un atveriet <strong>AI</strong>. Sadaļā <strong>Šajā datorā</strong> programma parāda kontu, ar kuru tā pieteikta, un <strong>Padarīt pieejamu</strong> ir ieslēgts.",
+      "Atveriet Nessie Computer, izvēlieties komandu un atveriet <strong>AI</strong>. Sadaļā <strong>Šajā datorā</strong> programma parāda kontu, ar kuru tā pieteikta, un tās slēdzis ir ieslēgts.",
       "Nessie atveriet aģenta <strong>Iestatījumi</strong> › <strong>Modelis</strong>. Sadaļā <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong> un datora nosaukumu.",
       "Izlasiet piezīmi zem lauka — jūsu uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu — un saglabājiet."
     ],
@@ -69,7 +69,7 @@
       "Sīkāka informācija, arī par to, ko darīt, ja tas ir izrakstīts: <agents>Palaist to ar Codex vai Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computer cilne AI vienai komandai: Claude Code pieteikts ar ieslēgtu Padarīt pieejamu, Codex nav instalēts, nav ChatGPT plānu un viens modeļa serveris, Studio GPU, tiešsaistē ar modeli, ko tas ziņo.",
+      "alt": "Nessie Computer cilne AI vienai komandai: Claude Code pieteikts ar ieslēgtu slēdzi, Codex nav instalēts, nav ChatGPT plānu un viens modeļa serveris, Studio GPU, tiešsaistē ar modeli, ko tas ziņo.",
       "caption": "Cilne AI rāda, ko šis dators piedāvā izvēlētajai komandai: Claude Code un Codex ar saviem pieteikšanās datiem un modeļu serveri, ko pievienojāt."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Ļaujiet komandai to izmantot",
     "text": [
       "Komandas aģents, kas darbojas jūsu datorā, atbild jūsu komandas biedriem tikai tik ilgi, kamēr koplietojat šo datoru ar visiem komandā: <strong>Visi jūsu komandā</strong> datoru sarakstā izvēlnē <strong>Piekļuve</strong> vai cilnē <strong>Cilvēki</strong>. Jūsu komandas biedri tad redz “Darbojas uz” datora, kas kopīgots ar jūsu komandu. Izslēdzot koplietošanu, viņu nākamā ziņa gaida jūs.",
-      "Visi dala datora jaudu, parasti pa vienam pieprasījumam vienlaikus. Pieprasījumi gaida savu kārtu; neviens nevar tikt pirmais."
+      "Visi dala datora jaudu. Modeļa serveris vienlaikus atbild uz vienu pieprasījumu, ja vien tā īpašnieks to nepalielina. Codex vai Claude Code datorā atbild uz četriem vienlaikus, bet ChatGPT plāns — uz diviem. Pieprasījumi virs šā skaita gaida savu kārtu; neviens nevar tikt pirmais."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Izrakstīts, Izslēgts datorā, Nav datorā",
-        "meaning": "Codex un Claude Code gadījumā: pieteicieties vēlreiz, ieslēdziet atpakaļ <strong>Padarīt pieejamu</strong> vai instalējiet programmu. Skatiet <agents>Palaist to ar Codex vai Claude Code</agents>."
+        "meaning": "Codex un Claude Code gadījumā: pieteicieties vēlreiz, ieslēdziet programmu atpakaļ Nessie Computer cilnē <strong>AI</strong> vai instalējiet programmu. Skatiet <agents>Palaist to ar Codex vai Claude Code</agents>."
       },
       {
         "term": "Pauzēts",
@@ -181,6 +181,27 @@
       "Dators, kas pievienots divām organizācijām, saglabā atsevišķus modeļu serverus un tiesības katrai.",
       "Katrai komandai datorā var saglabāt līdz 32 modeļu serveriem.",
       "Mainot servera adresi vai to noņemot, jāizvēlas aģenta modelis vēlreiz; tas nekad pats nepāriet uz citu serveri."
+    ]
+  },
+  "chatgpt": {
+    "title": "Pievienojiet ChatGPT plānu",
+    "text": [
+      "Nessie Computer var pieteikties jums piederošā ChatGPT kontā un izmantot tā plānu jūsu pašu aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Nessie serveris plāno darbu un saņem atbildes caur datora savienojumu."
+    ],
+    "steps": [
+      "Atveriet Nessie Computer, izvēlieties komandu un atveriet cilni <strong>AI</strong>.",
+      "Izvēlieties <strong>Pievienot ChatGPT plānu</strong>. Dodiet savienojumam nosaukumu, ko atpazīsit, piemēram, „ChatGPT OR Main” vai „Darba konts”.",
+      "Izvēlieties <strong>Pieteikties ar ChatGPT</strong>. Nessie Computer līdz versijai 1.0.40 vispirms lūdz apstiprināt piezīmi par termināļiem un kodēšanas rīkiem. Jaunākajās versijās to neprasa: plāns un šie rīki darbojas vienlaikus.",
+      "Jūsu pārlūkprogramma atver OpenAI pieteikšanos. Izvēlieties kontu ar plānu, ko vēlaties izmantot, un pabeidziet pieteikšanos.",
+      "Atgriezieties Nessie Computer. Kad plāns rāda <strong>Pieteicies</strong>, atveriet Nessie <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI plāni</strong>.",
+      "Atrodiet savu nosaukto ChatGPT savienojumu un izvēlieties tā <strong>Modelis</strong>. Saraksts nāk no datorā pieteiktā konta; piemēram, Sol, Terra vai Luna parādās tikai tad, ja konts tos piedāvā."
+    ],
+    "after": [
+      "Ja pārlūkprogramma neatveras, izlasiet dialoga sarkano ziņojumu. <strong>Pārbaudīt vēlreiz</strong> saglabā ievadīto nosaukumu un atkārto pārbaudi. Datora atjauninājumam, servera savienojumam un konta problēmai ir atšķirīgi ziņojumi.",
+      "Savienojums darbojas arī ar mitināto Nessie: mitinātais Nessie nepieslēdzas OpenAI un nesaņem jūsu ChatGPT akreditācijas datus. Jūsu datoram jāpaliek ieslēgtam un savienotam.",
+      "Katram savienojumam ir sava pieteikšanās. Izrakstīšanās noņem šā savienojuma akreditācijas datus no šā datora. Fona darbs paliek izslēgts, līdz to skaidri atļaujat.",
+      "Modeļa izvēle attiecas uz jūsu privātajiem aģentiem, kas jau izmanto šo savienojumu, tostarp uz jūsu Personal Assistant un Designer izvēlēm. Ja uzdevums izmanto savienojumu, pagaidiet, kamēr tas beigsies, un izvēlieties vēlreiz. Savienojums bez modeļa izvēles saglabā esošās izvēles katram aģentam.",
+      "To pašu modeļa vadību atradīsiet sadaļā <strong>Admin</strong> › <strong>Datori</strong>: atveriet datoru un tā ChatGPT plānus. Jūsu konta akreditācijas dati un OpenAI pieprasījumi paliek Nessie Computer, kad Nessie maināt modeli."
     ]
   }
 }

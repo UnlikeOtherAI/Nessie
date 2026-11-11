@@ -145,7 +145,7 @@
     "computer": {
       "title": "Executa'l amb Codex o Claude Code al teu ordinador",
       "intro": "Si Codex o Claude Code està instal·lat i amb sessió iniciada en un ordinador que has vinculat a Nessie, el teu agent pot respondre amb ell. L'agent manté les seves instruccions, eines i converses a Nessie; el programa del teu ordinador escriu cada resposta, fent servir el teu propi pla d'OpenAI o d'Anthropic.",
-      "before": "Abans de començar: instal·la Nessie Computer en aquest ordinador i connecta'l a aquest equip (consulta <computers>Nessie Computer</computers>), i inicia sessió a Codex o Claude Code allà. Nessie Computer ofereix per si mateix cada programa amb sessió iniciada a l'equip; <strong>Posa-ho disponible</strong> a la seva secció d'IA està activat tret que l'hagis desactivat.",
+      "before": "Abans de començar: instal·la Nessie Computer en aquest ordinador i connecta'l a aquest equip (consulta <computers>Nessie Computer</computers>), i inicia sessió a Codex o Claude Code allà. Nessie Computer ofereix per si mateix cada programa amb sessió iniciada a l'equip; l'interruptor de la pestanya IA està activat tret que l'haguis desactivat.",
       "steps": [
         "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
         "A <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> seguit del nom de l'ordinador.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Quan el programa no pot respondre, el camp de model de l'agent, <strong>IA que s'executa en aquest ordinador</strong> de l'ordinador i la conversa indiquen el motiu:",
       "words": [
-        "<strong>Desactivat a</strong> l'ordinador: has desactivat <strong>Posa-ho disponible</strong> a Nessie Computer d'aquell ordinador. Torna a activar-lo.",
+        "<strong>Desactivat a</strong> l'ordinador: has desactivat el programa a la pestanya IA de Nessie Computer d'aquell ordinador. Torna a activar-lo.",
         "<strong>Sessió tancada</strong>: executa <code>codex</code> o <code>claude</code> en aquell ordinador i inicia sessió.",
         "<strong>No instal·lat</strong> a l'ordinador: el programa o el compte que hi vas afegir ja no hi és. Instal·la'l i inicia sessió.",
         "<strong>Fora de línia</strong> o <strong>En pausa</strong>: Nessie Computer no s'està executant allà, o l'has posat en pausa."

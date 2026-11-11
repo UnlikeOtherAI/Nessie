@@ -145,7 +145,7 @@
     "computer": {
       "title": "ご自身のコンピューター上のCodexまたはClaude Codeで動かす",
       "intro": "NessieとペアリングしたコンピューターにCodexまたはClaude Codeがインストールされ、サインインしている場合、エージェントはそれを使って回答できます。エージェントの指示、ツール、会話は、Nessieに残ります。コンピューター上のプログラムが、ご自身のOpenAIまたはAnthropicのプランを使って、各回答を書きます。",
-      "before": "始める前に：そのコンピューターにNessie Computerをインストールし、このチームに接続してください（<computers>Nessie Computer</computers>をご覧ください）。そのうえで、そのコンピューターでCodexまたはClaude Codeにサインインしてください。Nessie Computerは、サインイン済みの各プログラムを自動でチームに提供します。AIセクションの<strong>利用可能にする</strong>は、オフにしない限りオンになっています。",
+      "before": "始める前に：そのコンピューターにNessie Computerをインストールし、このチームに接続してください（<computers>Nessie Computer</computers>をご覧ください）。そのうえで、そのコンピューターでCodexまたはClaude Codeにサインインしてください。Nessie Computerは、サインイン済みの各プログラムを自動でチームに提供します。AIタブのスイッチは、オフにしない限りオンになっています。",
       "steps": [
         "エージェントの<strong>概要</strong>タブを開き、<strong>モデル</strong>に進みます。",
         "<strong>あなたのコンピューター</strong>の下で、<strong>Codex（有効）</strong>または<strong>Claude Code（有効）</strong>を選び、続けてコンピューターの名前を選びます。",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "プログラムが回答できない場合は、エージェントのモデル入力欄、コンピューターの<strong>このコンピューターで動作するAI</strong>（このコンピューターで動作するAI）、そして会話に理由が表示されます。",
       "words": [
-        "そのコンピューターで<strong>オフにしている</strong>（オフになっています）：そのコンピューターのNessie Computerで、<strong>利用可能にする</strong>をオフにしています。もう一度オンにしてください。",
+        "そのコンピューターで<strong>オフにしている</strong>：そのコンピューターのNessie ComputerのAIタブでプログラムをオフにしています。もう一度オンにしてください。",
         "<strong>サインアウト中</strong>（サインアウト済み）：そのコンピューターで<code>codex</code>または<code>claude</code>を実行し、サインインしてください。",
         "そのコンピューターに<strong>未接続</strong>（ありません）：プログラム、または追加したアカウントがなくなっています。インストールしてサインインしてください。",
         "<strong>オフライン</strong>（オフライン）または<strong>一時停止中</strong>（一時停止中）：そのコンピューターでNessie Computerが動いていないか、一時停止しています。"

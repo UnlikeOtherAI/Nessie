@@ -145,7 +145,7 @@
     "computer": {
       "title": "Ekzekutojeni me Codex ose Claude Code në kompjuterin tuaj",
       "intro": "Nëse Codex ose Claude Code është instaluar dhe i hyrë në një kompjuter që e keni çiftuar me Nessie, agjenti juaj mund t’i përgjigjet me të. Agjenti mban udhëzimet, mjetet dhe bisedat e tij në Nessie; programi në kompjuterin tuaj shkruan çdo përgjigje, duke përdorur planin tuaj OpenAI ose Anthropic.",
-      "before": "Para se të filloni: instaloni Nessie Computer në atë kompjuter dhe lidhni me këtë ekip (shihni <computers>Nessie Computer</computers>), dhe hyni në Codex ose Claude Code atje. Nessie Computer e ofron vetë çdo program ku është hyrë ekipit; <strong>Bëje të disponueshëm</strong> te seksioni i tij AI është i aktivizuar përveç nëse e keni fikur.",
+      "before": "Para se të filloni: instaloni Nessie Computer në atë kompjuter dhe lidheni me këtë ekip (shihni <computers>Nessie Computer</computers>), dhe hyni në Codex ose Claude Code atje. Nessie Computer e ofron vetë çdo program ku është hyrë ekipit; çelësi i tij te skeda AI është i aktivizuar përveç nëse e keni fikur.",
       "steps": [
         "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
         "Te <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong>, pastaj emrin e kompjuterit.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kur programi nuk mund të përgjigjet, fusha e modelit të agjentit, <strong>IA që vepron në këtë kompjuter</strong> i kompjuterit dhe biseda thonë arsyen:",
       "words": [
-        "<strong>Fikur në</strong> kompjuterin: e keni çaktivizuar <strong>Bëje të disponueshëm</strong> në Nessie Computer atje. Aktivizojeni sërish.",
+        "<strong>Fikur në</strong> kompjuterin: e keni fikur programin te skeda AI e Nessie Computer atje. Aktivizojeni sërish.",
         "<strong>Jashtë llogarisë</strong>: ekzekutoni <code>codex</code> ose <code>claude</code> në atë kompjuter dhe hyni.",
         "<strong>Nuk është në</strong> kompjuterin: programi ose llogaria që keni shtuar mungon. Instaloni dhe hyni.",
         "<strong>Jashtë linje</strong> ose <strong>Në pauzë</strong>: Nessie Computer nuk po funksionon atje, ose e keni pezulluar."

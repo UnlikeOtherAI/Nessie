@@ -61,7 +61,7 @@
     "title": "Naudokite Codex ar Claude Code",
     "steps": [
       "Kompiuteryje vieną kartą prisijunkite prie Codex ar Claude Code: terminale paleiskite <code>codex</code> ar <code>claude</code>.",
-      "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite <strong>DI</strong>. Skiltyje <strong>Šiame kompiuteryje</strong> programa rodo paskyrą, prie kurios prisijungusi, ir <strong>Padaryti prieinamą</strong> įjungta.",
+      "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite <strong>DI</strong>. Skiltyje <strong>Šiame kompiuteryje</strong> programa rodo paskyrą, prie kurios prisijungusi, ir jos jungiklis įjungtas.",
       "„Nessie“ atidarykite agento <strong>Nustatymai</strong> › <strong>Modelis</strong>. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong> ir kompiuterio pavadinimą.",
       "Perskaitykite pastabą po lauku — jūsų užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą — ir išsaugokite."
     ],
@@ -69,7 +69,7 @@
       "Daugiau informacijos, įskaitant tai, ką daryti, kai atsijungta: <agents>Paleiskite jį Codex ar Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computer DI skirtukas vienai komandai: Claude Code prisijungęs su įjungtu Padaryti prieinamą, Codex neįdiegtas, nėra ChatGPT planų ir vienas modelio serveris Studio GPU, prisijungęs su savo nurodytu modeliu.",
+      "alt": "Nessie Computer DI skirtukas vienai komandai: Claude Code prisijungęs su įjungtu jungikliu, Codex neįdiegtas, nėra ChatGPT planų ir vienas modelio serveris Studio GPU, prisijungęs su savo nurodytu modeliu.",
       "caption": "DI skirtukas rodo, ką šis kompiuteris siūlo pasirinktai komandai: Claude Code ir Codex su jų pačių prisijungimais ir jūsų pridėtus modelių serverius."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Leiskite komandai ja naudotis",
     "text": [
       "Komandos agentas, veikiantis jūsų kompiuteryje, atsako jūsų komandos draugams tik tol, kol bendrinate tą kompiuterį su visa komanda: <strong>Visiems iš</strong> jūsų komandos, kompiuterio meniu <strong>Prieiga</strong> kompiuterių sąraše arba jo skirtuke <strong>Žmonės</strong>. Jūsų komandos draugai tuomet mato „Veikia“ kompiuteryje, bendrinamame su jūsų komanda. Išjungus bendrinimą, jų kita žinutė laukia jūsų.",
-      "Visi dalijasi kompiuterio pajėgumais, paprastai po vieną užklausą vienu metu. Užklausos laukia eilės; niekas nepasitraukia į priekį."
+      "Visi dalijasi kompiuterio pajėgumais. Modelio serveris vienu metu atsako į vieną užklausą, nebent jo savininkas tai padidina. Codex ar Claude Code kompiuteryje atsako į keturias vienu metu, o ChatGPT planas — į dvi. Užklausos virš šio skaičiaus laukia savo eilės; niekas nepasitraukia į priekį."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Atsijungta, Išjungta kompiuteryje, Nėra kompiuteryje",
-        "meaning": "Codex ir Claude Code atveju: prisijunkite iš naujo, įjunkite <strong>Padaryti prieinamą</strong> atgal arba įdiegkite programą. Žr. <agents>Paleiskite jį Codex ar Claude Code</agents>."
+        "meaning": "Codex ir Claude Code atveju: prisijunkite iš naujo, vėl įjunkite programą Nessie Computer skirtuke <strong>DI</strong> arba įdiegkite programą. Žr. <agents>Paleiskite jį Codex ar Claude Code</agents>."
       },
       {
         "term": "Pristabdytas",
@@ -181,6 +181,27 @@
       "Kompiuteris, pridėtas prie dviejų organizacijų, išlaiko atskirus modelių serverius ir leidimus kiekvienai.",
       "Kiekvienai komandai kompiuteryje galima išsaugoti iki 32 modelių serverių.",
       "Pakeitus serverio adresą ar jį pašalinus, reikia iš naujo pasirinkti agento modelį; jis niekada pats neperkeliamas į kitą serverį."
+    ]
+  },
+  "chatgpt": {
+    "title": "Prijunkite ChatGPT planą",
+    "text": [
+      "Nessie Computer gali prisijungti prie jums priklausančios ChatGPT paskyros ir naudoti jos planą jūsų pačių agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Nessie serveris planuoja darbą ir gauna atsakymus per kompiuterio ryšį."
+    ],
+    "steps": [
+      "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite skirtuką <strong>DI</strong>.",
+      "Pasirinkite <strong>Pridėti ChatGPT planą</strong>. Suteikite ryšiui pažįstamą pavadinimą, pavyzdžiui, „ChatGPT OR Main“ arba „Darbo paskyra“.",
+      "Pasirinkite <strong>Prisijungti su ChatGPT</strong>. Nessie Computer iki 1.0.40 versijos pirmiausia paprašo patvirtinti pastabą apie terminalus ir kodavimo įrankius. Vėlesnėse versijose to nereikalaujama: planas ir tie įrankiai veikia tuo pačiu metu.",
+      "Jūsų naršyklė atidaro OpenAI prisijungimą. Pasirinkite paskyrą su norimu planu ir baikite prisijungti.",
+      "Grįžkite į Nessie Computer. Kai planas rodo <strong>Prisijungta</strong>, atidarykite Nessie <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI planai</strong>.",
+      "Raskite savo pavadintą ChatGPT ryšį ir pasirinkite jo <strong>Modelis</strong>. Sąrašas gaunamas iš kompiuteryje prisijungtos paskyros; pavyzdžiui, Sol, Terra ar Luna pasirodo tik tuo atveju, jei paskyra juos siūlo."
+    ],
+    "after": [
+      "Jei naršyklė neatsidaro, perskaitykite raudoną pranešimą dialogo lange. <strong>Patikrinti dar kartą</strong> išsaugo jūsų įvestą pavadinimą ir pakartoja patikrinimą. Kompiuterio atnaujinimo, serverio ryšio ir paskyros problemos turi skirtingus pranešimus.",
+      "Ryšys veikia ir su valdomu Nessie: valdomas Nessie neprisijungia prie OpenAI ir negauna jūsų ChatGPT prisijungimo duomenų. Jūsų kompiuteris turi likti įjungtas ir prijungtas.",
+      "Kiekvienas ryšys turi savo prisijungimą. Atsijungimas pašalina to ryšio prisijungimo duomenis iš šio kompiuterio. Fono darbai lieka išjungti, kol jį aiškiai leisite.",
+      "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir Designer pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
+      "Tą patį modelio valdymą rasite skiltyje <strong>Admin</strong> › <strong>Kompiuteriai</strong>: atidarykite kompiuterį ir jo ChatGPT planus. Jūsų paskyros prisijungimo duomenys ir OpenAI užklausos lieka Nessie Computer, kai Nessie keičiate modelį."
     ]
   }
 }

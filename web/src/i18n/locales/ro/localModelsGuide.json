@@ -61,7 +61,7 @@
     "title": "Folosiți Codex sau Claude Code",
     "steps": [
       "Pe computer, autentificați-vă o dată în Codex sau Claude Code: rulați <code>codex</code> sau <code>claude</code> într-un terminal.",
-      "Deschideți Nessie Computer, alegeți echipa și deschideți <strong>AI</strong>. Sub <strong>Pe acest computer</strong>, programul arată contul în care este autentificat, iar <strong>Faceți disponibil</strong> este activat.",
+      "Deschideți Nessie Computer, alegeți echipa și deschideți <strong>AI</strong>. Sub <strong>Pe acest computer</strong>, programul arată contul în care este autentificat, iar comutatorul este activat.",
       "În Nessie, deschideți fila <strong>Setări</strong> a agentului › <strong>Model</strong>. Sub <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong> și numele computerului.",
       "Citiți nota de sub câmp — solicitările și răspunsurile dvs. merg către OpenAI sau Anthropic, conform planului dvs. — și salvați."
     ],
@@ -69,7 +69,7 @@
       "Mai multe detalii, inclusiv ce să faceți când sunteți deconectat: <agents>Rulați-l cu Codex sau Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Fila AI din Nessie Computer pentru o echipă: Claude Code autentificat, cu Faceți disponibil activat, Codex neinstalat, fără planuri ChatGPT și un server de model, Studio GPU, online cu modelul pe care îl raportează.",
+      "alt": "Fila AI din Nessie Computer pentru o echipă: Claude Code autentificat, cu comutatorul activat, Codex neinstalat, fără planuri ChatGPT și un server de model, Studio GPU, online cu modelul pe care îl raportează.",
       "caption": "Fila AI arată ce oferă acest computer echipei selectate: Claude Code și Codex, pe propriile autentificări, și serverele de modele pe care le-ați adăugat."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Lăsați echipa dvs. să-l folosească",
     "text": [
       "Un agent de echipă care rulează pe computerul dvs. răspunde colegilor dvs. doar cât timp partajați acel computer cu toți membrii echipei: <strong>Toți din</strong> echipa dvs., în meniul <strong>Acces</strong> al computerului din lista Computere sau pe fila sa <strong>Persoane</strong>. Colegii dvs. văd apoi „Runs on” computerul, partajat cu echipa dvs. Dezactivați partajarea și următorul lor mesaj așteaptă după dumneavoastră.",
-      "Toată lumea împarte capacitatea computerului, de obicei câte o cerere pe rând. Cererile așteaptă rândul lor; nimeni nu trece primul."
+      "Toată lumea împarte capacitatea computerului. Un server de model răspunde la o cerere pe rând, dacă proprietarul nu o mărește. Claude Code sau Codex de pe un computer răspund la patru deodată, iar un plan ChatGPT la două. Cererile peste acest număr așteaptă rândul lor; nimeni nu trece primul."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Deconectat, Dezactivat pe, Dezactivat",
-        "meaning": "Pentru Codex și Claude Code: autentificați-vă din nou, reactivați <strong>Faceți disponibil</strong> sau instalați programul. Vedeți <agents>Rulați-l cu Codex sau Claude Code</agents>."
+        "meaning": "Pentru Codex și Claude Code: autentificați-vă din nou, reactivați programul în fila <strong>AI</strong> din Nessie Computer sau instalați programul. Vedeți <agents>Rulați-l cu Codex sau Claude Code</agents>."
       },
       {
         "term": "Pus pe pauză",
@@ -181,6 +181,27 @@
       "Un computer adăugat la două organizații își păstrează serverele de modele și permisiunile separate pentru fiecare.",
       "Până la 32 de servere de modele pot fi salvate pentru fiecare echipă pe un computer.",
       "Schimbarea adresei unui server sau eliminarea lui înseamnă alegerea din nou a modelului agentului; acesta nu trece niciodată singur pe un alt server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Conectați un plan ChatGPT",
+    "text": [
+      "Nessie Computer se poate autentifica într-un cont ChatGPT care vă aparține și poate folosi planul acestuia pentru propriii agenți. Autentificarea și cererile către OpenAI rămân pe computerul dvs. Serverul Nessie programează lucrul și primește răspunsurile prin conexiunea computerului."
+    ],
+    "steps": [
+      "Deschideți Nessie Computer, alegeți echipa și deschideți fila <strong>AI</strong>.",
+      "Alegeți <strong>Adăugați un plan ChatGPT</strong>. Dați conexiunii un nume pe care îl recunoașteți, de exemplu „ChatGPT OR Main” sau „Cont de lucru”.",
+      "Alegeți <strong>Autentificați-vă cu ChatGPT</strong>. Nessie Computer până la versiunea 1.0.40 vă cere mai întâi să confirmați o notă despre terminale și instrumente de programare. Versiunile ulterioare nu cer asta: un plan și aceste instrumente funcționează în același timp.",
+      "Browserul deschide autentificarea OpenAI. Alegeți contul cu planul pe care doriți să îl folosiți și finalizați autentificarea.",
+      "Reveniți la Nessie Computer. Când planul afișează <strong>Autentificat</strong>, deschideți în Nessie <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Planuri AI</strong>.",
+      "Găsiți conexiunea ChatGPT cu numele dat și alegeți <strong>Model</strong>. Lista vine de la contul autentificat pe computerul dvs.; de exemplu, Sol, Terra sau Luna apar doar dacă acel cont le oferă."
+    ],
+    "after": [
+      "Dacă browserul nu se deschide, citiți mesajul roșu din dialog. <strong>Verificați din nou</strong> păstrează numele pe care l-ați scris și reia verificarea. O actualizare a computerului, conexiunea la server și o problemă de cont au mesaje diferite.",
+      "Conexiunea funcționează și cu Nessie găzduit: Nessie găzduit nu se autentifică la OpenAI și nu primește datele dvs. ChatGPT. Computerul dvs. trebuie să rămână pornit și conectat.",
+      "Fiecare conexiune are propria autentificare. Deconectarea elimină datele de autentificare ale acelei conexiuni de pe acest computer. Lucrul în fundal rămâne oprit până îl permiteți explicit.",
+      "Alegerea modelului se aplică agenților dvs. privați care folosesc deja această conexiune, inclusiv alegerile proprii pentru Asistentul personal și Designer. Dacă o sarcină folosește conexiunea, așteptați să se termine și alegeți din nou. O conexiune fără alegere de model păstrează alegerile existente pentru fiecare agent.",
+      "Același control de model îl găsiți la <strong>Admin</strong> › <strong>Computere</strong>: deschideți computerul și planurile sale ChatGPT. Datele contului dvs. și cererile către OpenAI rămân la Nessie Computer când schimbați modelul în Nessie."
     ]
   }
 }

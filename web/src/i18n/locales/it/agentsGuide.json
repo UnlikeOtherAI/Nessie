@@ -145,7 +145,7 @@
     "computer": {
       "title": "Farlo girare su Codex o Claude Code sul tuo computer",
       "intro": "Se Codex o Claude Code sono installati e hai effettuato l’accesso su un computer collegato a Nessie, il tuo agente può rispondere tramite quel programma. L’agente conserva in Nessie le proprie istruzioni, strumenti e conversazioni; il programma sul tuo computer scrive ogni risposta, usando il tuo piano personale di OpenAI o Anthropic.",
-      "before": "Prima di iniziare: installa Nessie Computer su quel computer e collegalo a questo team (vedi <computers>Nessie Computer</computers>), e accedi lì a Codex o Claude Code. Nessie Computer offre da sé ogni programma con accesso effettuato al team; <strong>Rendi disponibile</strong> nella sua sezione IA è attivo a meno che tu non lo abbia disattivato.",
+      "before": "Prima di iniziare: installa Nessie Computer su quel computer e collegalo a questo team (vedi <computers>Nessie Computer</computers>), e accedi lì a Codex o Claude Code. Nessie Computer offre da sé ogni programma con accesso effettuato al team; il suo interruttore nella scheda IA è attivo a meno che tu non lo abbia disattivato.",
       "steps": [
         "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
         "In <strong>I tuoi computer</strong>, scegli <strong>Codex su</strong> oppure <strong>Claude Code su</strong>, seguito dal nome del computer.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Quando il programma non può rispondere, il campo modello dell’agente, la voce <strong>IA che gira su questo computer</strong> del computer e la conversazione spiegano il motivo:",
       "words": [
-        "<strong>Disattivato su</strong> il computer: hai disattivato <strong>Rendi disponibile</strong> in Nessie Computer lì. Riattivalo.",
+        "<strong>Disattivato su</strong> il computer: lì hai disattivato il programma nella scheda IA di Nessie Computer. Riattivalo.",
         "<strong>Disconnesso</strong>: esegui <code>codex</code> o <code>claude</code> su quel computer e accedi.",
         "<strong>Non presente</strong> sul computer: il programma o l’account che avevi aggiunto non c’è più. Installalo e accedi.",
         "<strong>Non in linea</strong> o <strong>In pausa</strong>: Nessie Computer non è in esecuzione lì, oppure l’hai messo in pausa."
