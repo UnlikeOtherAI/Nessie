@@ -282,6 +282,30 @@ does not start.
   cannot place carries no sources Nessie can see, so automatic recall in a
   room never takes it; a search the person asked for may, inside the places it
   sent. The team boundary is applied again to everything that comes back.
+- **The relevance judge.** A search ranks by likeness, so it returns its
+  nearest memories whether or not any is about the request. Where the run has
+  Jev (`createRecallJudge`, `worker/src/run/execute/recall-judge.ts`),
+  automatic recall puts each search's candidates to it before taking any: the
+  thoughts that passed the gate and the block's floors, and the discovered
+  memories the block would show — twice the count a recall keeps
+  (`RECALL_GATE_DEPTH`; the memory service is asked for that many). Jev reads
+  the request, up to four turns before it and each candidate, and answers
+  `related` or `unrelated` per memory (`gateRecall`,
+  `packages/memory/src/recall-gate.ts`). At 0.9
+  (`RECALL_GATE_MINIMUM_PROBABILITY`) a sure `unrelated` drops a memory the
+  search ranked in its first five, and a sure `related` loads first wherever
+  the search ranked it; the count kept never grows and nothing unjudged fills
+  a dropped memory's place (`selectJudgedRecall`). Doubt, a timeout (1.5 s),
+  a state too long for Jev to read whole and any failure keep the search's
+  first five. A dropped memory was never recalled: it is not marked accessed,
+  logged in the recall ledger, reported to the memory service or admitted to
+  the run's sink. A search the person or the model asked for (`memory_search`,
+  an exact read) is never judged; neither are the card, the person's explicit
+  preferences or a run on a person's own subscription or computer, which has
+  no Jev gate at all. The call is a recall cost like the question's
+  embedding: attributed to the run through Ledger, outside the run's root
+  allowance. `bench:recall judge` measures it
+  ([memory recall benchmark](../testing/memory-recall-benchmark.md#the-relevance-judge)).
 - **Context.** What passed joins the recalled thoughts in the run's memory
   block — "How the person asking wants to be treated:" for the slots, then the
   recalled thoughts and "Learned memories:" — without any memory a recalled
@@ -468,8 +492,14 @@ the asker's slots load in a shared room and their other entries only where
 the room may read them; a discovered memory passes the room's gate as its
 thought would and never reaches another team; admission sends scope keys and
 the card slot behind a fence, and a failed one is retried by the next run;
-recall proceeds when the service is slow; and without the connection or with
-the switch off nothing changes.
+recall proceeds when the service is slow; without the connection or with
+the switch off nothing changes; and with a scripted Jev the relevance judge
+drops a thought and a discovered memory before either is logged, marked or
+reported, loads a confirmed one first, is never asked about a requested
+search, and keeps the searches' own first five when it fails.
+`packages/memory/test/recall-gate.test.ts` pins what Jev is shown and what a
+judged recall keeps at the bar; `worker/src/run/execute/recall-judge.test.ts`
+pins which runs have a judge.
 
 ### Published learning from the Agent Store
 

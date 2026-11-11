@@ -10,12 +10,15 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   agentMemoryEnabled,
+  isBlockDescriptor,
+  learnedDescriptorText,
   loadQuestionVector,
   recallLearnedMemories,
   reportLearnedUse,
   runMemoryPerson,
   type LearnedRecall,
 } from '../learned-memory.js'
+import type { RecallJudge } from './recall-judge.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -25,8 +28,11 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * admission").
  */
 
-/** What a recall needs: the thought search's, and the memory service beside it (none when absent). */
-export type RecallDeps = Pick<ExecutionDependencies, 'learnedMemory' | 'prisma' | 'searchConfig'>
+/**
+ * What a recall needs: the thought search's, the memory service beside it
+ * (none when absent), and Jev for automatic recall's relevance judge (none off Ledger).
+ */
+export type RecallDeps = Pick<ExecutionDependencies, 'decisionClient' | 'learnedMemory' | 'prisma' | 'searchConfig'>
 
 type Scopes = Pick<AccessibleScopes, 'audienceIds' | 'audienceTypes'>
 type Queryable = ExecutionDependencies['searchConfig']['pool']
@@ -101,10 +107,33 @@ const placeDescriptors = async (
 }
 
 /**
+ * What automatic recall keeps of the gated discoveries: the judge's pick of
+ * those the block would show and, as before, the rest of the search's first
+ * `limit`, which the block never shows.
+ */
+const judgedDescriptors = async (
+  judge: RecallJudge,
+  gated: readonly RememberDescriptor[],
+  limit: number,
+): Promise<RememberDescriptor[]> => {
+  const shown = await judge.select(
+    gated.filter(isBlockDescriptor).map((descriptor) => ({ descriptor, id: descriptor.revisionId })),
+    (candidate) => learnedDescriptorText(candidate.descriptor),
+    limit,
+  )
+  return [
+    ...shown.map((candidate) => candidate.descriptor),
+    ...gated.slice(0, limit).filter((descriptor) => !isBlockDescriptor(descriptor)),
+  ]
+}
+
+/**
  * The learned half of one recall: the card and one discover, in the places the
  * gate computed — the room's for automatic recall, the person's for a search
  * they asked for — with the question's own embedding when it has one, then
- * held to the gate. What was loaded is reported afterwards, never waited for.
+ * held to the gate. Automatic recall's judge then picks among the discovered
+ * memories the block would show, from a deeper search, before any is reported
+ * or admitted. What was loaded is reported afterwards, never waited for.
  * Null when the service is not set up, the agent's memory is off, or there is
  * no person whose session fits the run's team.
  */
@@ -115,6 +144,8 @@ export const learnedRecallFor = async (
   input: {
     admit: (lineage: ThoughtDisclosureLineage) => boolean
     contained: Scopes
+    /** Automatic recall's relevance judge; a search the person asked for has none. */
+    judge?: RecallJudge | null
     limit: number
     query: string
     reach: Scopes
@@ -135,10 +166,11 @@ export const learnedRecallFor = async (
       embeddingModel: deps.searchConfig.modelClient.embeddingModel, messageId: payload.messageId,
     }).catch(() => null),
   ])
+  const judge = requested ? null : input.judge ?? null
   const recall = await recallLearnedMemories(service, person, {
-    limit: input.limit, query: input.query, queryVector, scopeKeys,
+    limit: judge ? judge.depth(input.limit) : input.limit, query: input.query, queryVector, scopeKeys,
   })
-  const placed = await placeDescriptors(deps.searchConfig.pool, recall.descriptors, {
+  const gated = await placeDescriptors(deps.searchConfig.pool, recall.descriptors, {
     admit: input.admit,
     agentId: context.agent.id,
     organizationId: context.channel.organizationId,
@@ -148,6 +180,12 @@ export const learnedRecallFor = async (
     requested,
     teamId: input.teamId,
   })
+  const descriptors = judge ? await judgedDescriptors(judge, gated.descriptors, input.limit) : gated.descriptors
+  const keptThoughts = new Set(descriptors.flatMap((descriptor) => thoughtOfRecord(descriptor.recordId) ?? []))
+  const placed = {
+    descriptors,
+    lineages: gated.lineages.filter((lineage) => keptThoughts.has(lineage.thoughtId)),
+  }
   reportLearnedUse(service, person, {
     descriptors: placed.descriptors, kind: requested ? 'selected' : 'retrieved', runId: context.run.id,
   })

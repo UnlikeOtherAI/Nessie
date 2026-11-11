@@ -1,7 +1,7 @@
 import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
-import type { MemoryEntry } from './memory-budget.js'
+import { belowFloor, PROCEDURE_INDEX_FLOOR, type MemoryEntry } from './memory-budget.js'
 
 export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
   metadata?: unknown; relevanceSimilarity?: number | null; memoryType?: string }
@@ -30,6 +30,16 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
       ? { score: memory.relevanceSimilarity } : learning ? { score: 0 } : {}),
   }
 }
+
+/**
+ * The recalled thoughts the memory block's floors keep, in the order given.
+ * The block never shows the rest, so the relevance judge is not asked about them.
+ */
+export const thoughtsAboveFloor = <Thought extends RecalledThought>(
+  memories: readonly Thought[],
+  thoughtFloor: number | null,
+): Thought[] => memories.filter((memory) => !belowFloor(
+  memoryIndexEntry(memory), learningMetadataOf(memory.metadata) ? PROCEDURE_INDEX_FLOOR : thoughtFloor))
 
 export const memoryIndexParts = (memories: readonly RecalledThought[], toolNames?: ReadonlySet<string>) => {
   const procedures: MemoryEntry[] = []

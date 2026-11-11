@@ -123,7 +123,8 @@ export type PackedMemorySection = RenderedMemorySection & {
   tokens: number
 }
 
-const belowFloor = (entry: MemoryEntry, floor: number | null): boolean =>
+/** Whether a floor drops this entry: only one whose cosine is known and under it. */
+export const belowFloor = (entry: MemoryEntry, floor: number | null): boolean =>
   floor !== null && entry.score !== undefined && entry.score < floor
 
 /**

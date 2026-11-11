@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
+import type { DecisionModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
@@ -10,6 +11,7 @@ import { renderProcedureMarkdown } from '@remember-ninja/learning'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { buildMemoryContext, recallMemories, retrieveRelevantMemories, retrieveRunRecall }
   from '../../src/run/execute/memory.js'
+import type { StoredConversationMessage } from '../../src/run/execute/types.js'
 import { loadLearnedMemoryService, type LearnedMemoryService } from '../../src/run/learned-memory.js'
 import {
   buildRunMemoryConsolidationJobPayload,
@@ -116,7 +118,10 @@ const actorContext = (s: Seed, userId: string, team: Team, sessionTeam = team) =
   tenant: { channelId: team.roomId, organizationId: s.organizationId, projectId: team.projectId, teamId: team.teamId },
 })
 
-const recallDeps = (prisma: PrismaClient, pool: Pool, learnedMemory?: LearnedMemoryService | null) => ({
+const recallDeps = (
+  prisma: PrismaClient, pool: Pool, learnedMemory?: LearnedMemoryService | null, decisionClient?: DecisionModelClient,
+) => ({
+  ...(decisionClient ? { decisionClient } : {}),
   ...(learnedMemory !== undefined ? { learnedMemory } : {}),
   prisma,
   searchConfig: { modelClient: { embed: async () => sameVector(), embeddingModel: 'test-embedding' }, pool },
@@ -145,18 +150,22 @@ const recallIn = async (
   pool: Pool,
   s: Seed,
   input: {
+    conversation?: StoredConversationMessage[]
+    decisionClient?: DecisionModelClient
     learnedMemory?: LearnedMemoryService | null
+    prompt?: string
     sessionTeam?: Team
     sink?: ConsumedSourceSink
     team: Team
     userId: string
   },
 ) => retrieveRunRecall(
-  recallDeps(prisma, pool, input.learnedMemory),
+  recallDeps(prisma, pool, input.learnedMemory, input.decisionClient),
   roomContext(s, input.team, input.sink),
   { actorContext: actorContext(s, input.userId, input.team, input.sessionTeam) } as never,
-  'how do we work',
+  input.prompt ?? 'how do we work',
   { kind: 'local', organizationId: s.organizationId, userId: input.userId },
+  input.conversation ? { conversation: input.conversation } : {},
 ).then((recall) => ({
   ...recall,
   // The learned half as the prompt's memory block renders it.
@@ -564,5 +573,98 @@ runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, o
     })
     assert.equal(remember.requests.length, 0)
     assert.ok((await filed(pool, s)).every((thought) => thought.metadata['remember_admission'] === undefined))
+  })
+})
+
+/**
+ * Jev as a stub that answers by what each memory says: sure of the ones about
+ * Acme, sure against the canteen and the car park, unsure of the rest.
+ */
+const judgeStub = (calls: Array<{ questions: number; state: Record<string, unknown> }> = []): DecisionModelClient => ({
+  evaluate: async (input) => {
+    calls.push({ questions: Object.keys(input.questions).length, state: input.state })
+    const memories = input.state['memories'] as Array<{ memory: number; text: string }>
+    return Object.fromEntries(memories.map(({ memory, text }) => {
+      const related = /Acme/u.test(text) ? 0.97 : /goulash|warehouse/u.test(text) ? 0.04 : 0.5
+      return [`memory_${memory}`, { type: 'choice' as const, choice: related >= 0.5 ? 'related' : 'unrelated',
+        probabilities: { related, unrelated: 1 - related } }]
+    }))
+  },
+})
+
+runDatabaseTest('the relevance judge decides what automatic recall loads, before anything is marked or reported', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const remember = createRememberStandIn({ leak: true })
+    const admitted = async (content: string) => {
+      const thoughtId = await insertThought(pool, s, { id: s.a.roomId, team: s.a }, content, false)
+      return remember.add({
+        cardSlot: null, cohort: shared(s, s.a), markdown: content, recordId: `nessie-thought:${thoughtId}`,
+        role: 'knowledge', scopeKeys: [`channel:${s.a.roomId}`],
+      })
+    }
+    // Eight thoughts the search finds alike: more than a recall keeps, so rank alone cannot say which load.
+    const lunch = await insertRoomThought(pool, s, s.a, 'The canteen serves goulash on Fridays.')
+    for (const index of [1, 2, 3, 4, 5, 6]) await insertRoomThought(pool, s, s.a, `Stand-up note ${index}.`)
+    const invoicing = await insertRoomThought(pool, s, s.a, 'Acme invoices go to ap@acme.example.')
+    const terms = await admitted('Acme pays in 45 days.')
+    const parking = await admitted('Visitors park behind the warehouse.')
+
+    const calls: Array<{ questions: number; state: Record<string, unknown> }> = []
+    const prompt = 'a kam ji teda poslat??'
+    const judged = await recallIn(prisma, pool, s, {
+      conversation: [
+        { content: 'Potřebuju vystavit fakturu pro Acme.', id: randomUUID(), role: 'user' },
+        { content: 'Jasně, připravím ji.', id: randomUUID(), role: 'assistant' },
+        { content: prompt, id: randomUUID(), role: 'user' },
+      ],
+      decisionClient: judgeStub(calls), learnedMemory: remember.service, prompt, team: s.a, userId: s.ceoId,
+    })
+    // Sure of it, so it loads first wherever the search ranked it; the canteen never loads,
+    // and nothing from below the cut takes its place.
+    assert.equal(judged.memories[0]?.id, invoicing)
+    assert.ok(judged.memories.length <= 5)
+    assert.ok(judged.memories.slice(1).every((memory) => /^Stand-up note/u.test(memory.content)))
+    assert.match(judged.learnedContext ?? '', /45 days/u)
+    assert.doesNotMatch(judged.learnedContext ?? '', /warehouse/u)
+    // One question per candidate in each search; the request with the turns before it, not after.
+    assert.deepEqual(calls.map((call) => call.questions).sort(), [2, 8])
+    for (const call of calls) {
+      assert.equal(call.state['latest_request'], prompt)
+      assert.deepEqual((call.state['conversation_before_it'] as { content: string }[]).map((turn) => turn.content),
+        ['Potřebuju vystavit fakturu pro Acme.', 'Jasně, připravím ji.'])
+    }
+    // The memory service was asked for twice the count, and told only of what loaded.
+    const discover = remember.requests.find((request) => request.endpoint === 'discover')
+    assert.equal(discover?.body.limit, 10)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    assert.deepEqual(remember.requests.filter((request) => request.endpoint === 'use')
+      .map((request) => request.body.revisionId), [terms.revisionId])
+    // A dropped thought is not a recall: no ledger row, no access that would lift it next time.
+    const { rows: logged } = await pool.query<{ thought_id: string }>(
+      'SELECT thought_id FROM thought_recalls WHERE thought_id = ANY($1::uuid[])', [[lunch, invoicing]])
+    assert.deepEqual(logged.map((row) => row.thought_id), [invoicing])
+    const { rows: [seen] } = await pool.query<{ access_count: number }>(
+      'SELECT access_count FROM thoughts WHERE id = $1::uuid', [lunch])
+    assert.equal(seen?.access_count, 0)
+
+    // A search the person asked for is theirs to judge: a judge handed to it is never asked.
+    const asked = await recallMemories(recallDeps(prisma, pool, remember.service), roomContext(s, s.a), {
+      actorContext: actorContext(s, s.devId, s.a),
+    } as never, prompt, { kind: 'local', organizationId: s.organizationId, userId: s.devId }, {
+      judge: { depth: () => 99, select: async () => { throw new Error('a requested search was judged') } },
+      requestedBy: { messageId: randomUUID(), scopeKeys: new Set(), userId: s.devId },
+    })
+    assert.equal(asked.memories.length, 5)
+    assert.equal(remember.requests.filter((request) => request.endpoint === 'discover').at(-1)?.body.limit, 5)
+
+    // Jev down: the search's own first five, and both discovered memories, as before.
+    const failing: DecisionModelClient = { evaluate: async () => { throw new Error('ledger down') } }
+    const unjudged = await recallIn(prisma, pool, s, {
+      decisionClient: failing, learnedMemory: remember.service, prompt, team: s.a, userId: s.ceoId,
+    })
+    assert.equal(unjudged.memories.length, 5)
+    assert.match(unjudged.learnedContext ?? '', /45 days/u)
+    assert.match(unjudged.learnedContext ?? '', /warehouse/u)
+    assert.ok(parking.revisionId)
   })
 })

@@ -268,6 +268,19 @@ export const reportLearnedUse = (
  */
 export type LearnedContext = { cards: MemoryEntry[]; learned: MemoryEntry[] }
 
+/**
+ * Whether the memory block shows a discovered memory. This descriptor contract
+ * has neither cosine nor observed tool names, so learned documents enter only
+ * through a validated local index; explicit service search/read remains
+ * available through its own source gate.
+ */
+export const isBlockDescriptor = (descriptor: RememberDescriptor): boolean =>
+  !['procedure', 'template', 'example'].includes(descriptor.role)
+
+/** A discovered memory as the block words it, and as the relevance judge reads it. */
+export const learnedDescriptorText = (descriptor: RememberDescriptor): string =>
+  `${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()})`
+
 export const buildLearnedContext = (
   recall: LearnedRecall,
   options: { skipRevisionIds?: ReadonlySet<string> } = {},
@@ -279,15 +292,11 @@ export const buildLearnedContext = (
   const learned = [
     ...recall.entries.filter((entry) => !skip.has(entry.revisionId))
       .map((entry) => ({ id: entry.revisionId, reference: `[memory ${entry.revisionId}]`, text: entry.text.trim() })),
-    // This descriptor contract has neither cosine nor observed tool names.
-    // Learned documents enter only through a validated local index; explicit
-    // service search/read remains available through its own source gate.
-    ...recall.descriptors.filter((descriptor) => !['procedure', 'template', 'example'].includes(descriptor.role)
-      && !skip.has(descriptor.revisionId))
+    ...recall.descriptors.filter((descriptor) => isBlockDescriptor(descriptor) && !skip.has(descriptor.revisionId))
       .map((descriptor) => ({
         id: descriptor.revisionId,
         reference: `[memory ${descriptor.revisionId}]`,
-        text: `${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()})`,
+        text: learnedDescriptorText(descriptor),
       })),
   ]
   return cards.length > 0 || learned.length > 0 ? { cards, learned } : null

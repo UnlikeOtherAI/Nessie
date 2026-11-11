@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import { storeAt } from './corpus.js'
 import type { EmbeddingCache } from './embeddings.js'
+import { loadJudgedRuns, summariseJudged, type JudgedSummary } from './judge.js'
 import { packRuns, summarisePack, type PackSummary } from './pack.js'
 import { cosineFacts, policySweep, quantile, summarise, type PolicyRow, type RunSummary } from './score.js'
 import { supersedeChecks, type SupersedeCheck } from './supersede.js'
@@ -34,6 +35,7 @@ type Report = {
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
   packs: Array<{ size: number; store: string; tiers: PackSummary[] }>
   supersede: Array<{ size: number; checks: SupersedeCheck[] }>
+  judged: JudgedSummary[]
 }
 
 export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCache): void => {
@@ -65,6 +67,7 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
         ? [{ size, store, tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned)) }] : []
     })),
     supersede: sizes.map(size => ({ size, checks: supersedeChecks(corpus, storeAt(corpus, size), cache) })),
+    judged: loadJudgedRuns(out).map(judged => summariseJudged(corpus, judged)),
   }
   writeFileSync(resolve(out, 'report.json'), JSON.stringify(report, null, 2))
   writeFileSync(resolve(out, 'report.md'), render(report))
@@ -134,6 +137,21 @@ const render = (report: Report): string => {
       tiers.map(tier => [String(tier.budget), num(tier.answerable.tokens, 0), num(tier.answerable.entries),
         pct(tier.answerable.hit), pct(tier.answerable.noiseShare), pct(tier.answerable.harmfulAny),
         pct(tier.answerable.truncated), num(tier.off.tokens, 0), num(tier.near.tokens, 0)])), '')
+  }
+  if (report.judged.length > 0) {
+    parts.push('## With the relevance judge', '',
+      'Each engine's candidates, twice what recall keeps, put through the judge. "No judge" is the same '
+        + 'candidates cut to five. A bar is how sure Jev must be to drop a memory or bring one in from below the cut.',
+      '',
+      table(['Engine', 'Store', 'Size', 'Bar', 'Right one first', 'Right one kept', 'Kept', 'Noise kept',
+        'Wrong answer kept', 'Unrelated prompt: kept', 'Look-alike prompt: kept'],
+      report.judged.flatMap(run => run.bars.map(({ bar, summary }) => [run.engine, run.store, String(run.size),
+        bar === null ? 'No judge' : num(bar, 2), pct(summary.answerable.hit1), pct(summary.answerable.hit5),
+        num(summary.answerable.returned), num(summary.answerable.noise), pct(summary.answerable.harmfulAny),
+        num(summary.noAnswer.off.returned), num(summary.noAnswer.near.returned)]))), '',
+      table(['Engine', 'Store', 'Size', 'Prompts Jev answered', 'Median ms', 'p95 ms'],
+        report.judged.map(run => [run.engine, run.store, String(run.size), pct(run.answered),
+          num(run.latencyMs.p50, 0), num(run.latencyMs.p95, 0)])), '')
   }
   parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms'],
     report.runs.filter(run => run.store === 'raw').map(run =>

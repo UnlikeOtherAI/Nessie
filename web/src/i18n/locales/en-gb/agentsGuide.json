@@ -190,6 +190,7 @@
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
       "Choose a memory to see where it was learned. <strong>Correct</strong> saves your correction as a draft, and the version in use stays in use until then. <strong>Forget</strong> removes it for everyone it was kept for.",
       "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them.",
+      "Before each answer the agent is given only the memories that fit what you asked. If it leaves out something it should know, ask it to check its memories.",
       "When you tell an agent that something it learned has changed, such as a new process or a new value, it keeps the new version and stops using the old one. To see how something used to be, ask the agent; it can list the earlier versions with the dates they changed."
     ],
     "note": "You only see memories learned in places you can open.",

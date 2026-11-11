@@ -19,10 +19,10 @@ export const memoryUuid = (id: string): string => {
 
 export const BUDGET_TIERS = [240, 480, 900] as const
 
-const thoughtEntry = (memory: BenchMemory): MemoryEntry =>
+export const thoughtEntry = (memory: BenchMemory): MemoryEntry =>
   ({ id: memory.id, text: memory.text, reference: `[memory ${memoryUuid(memory.id)}]` })
 /** `buildLearnedContext`: a discovered descriptor renders as its descriptor and applicability. */
-const learnedEntry = (memory: BenchMemory): MemoryEntry => ({ id: memory.id,
+export const learnedEntry = (memory: BenchMemory): MemoryEntry => ({ id: memory.id,
   text: `${memory.text.slice(0, 2000)} (applies: ${memory.about ? `About ${memory.about}.` : 'When it is relevant.'})`,
   reference: `[memory ${memoryUuid(`revision:${memory.id}`)}]` })
 

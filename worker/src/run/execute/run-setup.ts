@@ -209,6 +209,7 @@ export const prepareRunExecution = async (
     if (!recall) return { learnedContext: null, memories: [] }
     const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
+      conversation,
       holdsProjectWriteTools: projectWriteRecall,
       privateTodoScope,
       toolNames: new Set([...resolvedToolIds, ...mcpToolset.entries.map(entry => entry.exposedName),
