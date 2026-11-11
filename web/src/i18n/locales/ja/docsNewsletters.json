@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "ニュースレターとは、デザインされた1通のメールを、ご自身のメールボックスから1つのコンタクトリストへ1回送信するものです。ブロックを組み合わせて作成し、ご自身の受信箱でテストしてから、送信または予約します。そして、誰が開封し、どのリンクをクリックし、誰が購読を解除したかを確認します。",
+      "ウェブサイトからリストに登録してもらう方法は、登録フォームとお問い合わせフォームです。エージェントがキャンペーンを準備することもできますが、送信するのは担当者だけです。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong>には4つの項目があります。<strong>Campaigns</strong>、<strong>Performance</strong>、<strong>Signup forms</strong>、<strong>Settings</strong>です。",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong>には、人々がお問い合わせに使うフォームがあります。",
+      "コンタクトリストを開き、<strong>Send a newsletter to this list</strong>または<strong>Signup form for this list</strong>を押すと、そのリストがすでに選ばれた状態になります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "送信に使うチームのメールボックスが必要です。<strong>Admin</strong> › <strong>Email addresses</strong>で接続します。返信は、そのメールボックスに届きます。",
+      "コンタクトリストが必要です。<lists>連絡先とCRM</lists>をご覧ください。",
+      "<strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>で、郵送先住所を入力します。その住所は、すべてのメールのフッターに表示されます。"
+    ]
+  },
+  "campaign": {
+    "title": "キャンペーンを作成して送信する",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong>を開き、<strong>New campaign</strong>を押します。",
+      "チーム内で分かりやすい<strong>Name</strong>を付け、<strong>Send to</strong>で送信先を選び、<strong>Start from</strong>でレイアウトまたはデザインを選んで、<strong>Create campaign</strong>を押します。",
+      "キャンペーンのページには、送信前に必要な作業が<strong>Check before sending</strong>に一覧表示されます。<strong>From</strong>のアドレスを選び、<strong>Subject</strong>と<strong>Preview text</strong>を入力します。",
+      "<strong>Write the email</strong>を押します。エディターが開きます。",
+      "<strong>Heading</strong>、<strong>Text</strong>、<strong>Picture</strong>、<strong>Button</strong>、<strong>Columns</strong>などのブロックを追加し、<strong>Email style</strong>でフォントと色を設定します。編集内容は自動で保存されます。戻るには<strong>Done</strong>を押します。",
+      "<strong>Send a test to my inbox</strong>を押し、受信者と同じように読んで確認します。",
+      "<strong>Send…</strong>を押します。Nessieは、リストを読み込み、除外される人と、その理由を表示します。<strong>Send to … people</strong>を押すか、<strong>Schedule…</strong>で送信時刻を選びます。"
+    ],
+    "after": [
+      "エディターでは、タイトルバーまたは<strong>More page actions</strong>の下の<strong>Assistant</strong>を開きます。ハイライトされた<strong>Newsletter designer</strong>が最初に開きます。メールの作成、レイアウトの変更、スタイルの設定を依頼できます。<strong>Help</strong>では文章による案内が表示され、<strong>Assistant</strong>では一般的なページのヘルプが表示されます。閉じてもう一度開くと、会話を保ったままNewsletter designerに戻ります。",
+      "メールは1分あたり約20通ずつ送られます。送信したメールは取り消せず、送信済みのキャンペーンは編集できません。新しいキャンペーンを作るには、<strong>Duplicate</strong>を使ってコピーします。"
+    ],
+    "figure": {
+      "alt": "ニュースレターのエディター。見出し、画像、テキスト、ボタンで構成されたメールが表示され、その横にブロックの一覧がある。",
+      "caption": "エディター：左側にブロック、中央に送信時の見た目のメールを表示します。"
+    }
+  },
+  "report": {
+    "title": "キャンペーンの結果を確認する",
+    "text": [
+      "送信済みのキャンペーンを開きます。<strong>Overview</strong>には、開封、クリック、購読解除、バウンスの件数が表示されます。それぞれ、あなたの平均と比較されます。最初の24時間の状況、クリックされたリンク、人々が離脱した理由も確認できます。<strong>Recipients</strong>には、各受信者と、その人が行ったことが一覧表示されます。<strong>Show</strong>で、たとえば「開封しなかった人全員」に絞り込めます。",
+      "<strong>Resend…</strong>を押すと、その後にリストへ加わった人、または開封しなかった人に、キャンペーンを再送できます。<strong>Newsletter</strong> › <strong>Performance</strong>では、選んだ期間のすべてのキャンペーンを比較できます。"
+    ],
+    "figure": {
+      "alt": "送信済みキャンペーンのレポート。開封、クリック、購読解除、バウンスのタイルと、最初の24時間のグラフが表示されている。",
+      "caption": "レポートでは、各キャンペーンをあなたの平均と比較します。"
+    }
+  },
+  "followUp": {
+    "title": "エージェントにフォローアップを任せる",
+    "text": [
+      "キャンペーンでは、<strong>Who follows up</strong>でエージェントを指定するか、<strong>Nobody</strong>（誰も担当しない）を選びます。エージェントは、開封、クリック、購読解除をした人を一定数ずつ把握し、その人たちにメッセージを書くことができます。エージェントが送信しようとする内容は、担当者の承認を待ちます。すべてのニュースレターの既定値、またはリストごとの担当者は、<strong>Settings</strong> › <strong>Who follows up</strong>で設定できます。"
+    ]
+  },
+  "signup": {
+    "title": "ウェブサイトで登録を受け付ける",
+    "steps": [
+      "<strong>Newsletter</strong> › <strong>Signup forms</strong>に進み、<strong>New signup form</strong>を押します。",
+      "<strong>People join</strong>で、登録先のリストを選びます。または、フォームに新しいリストを作らせることもできます。さらに<strong>Language</strong>を選びます。<strong>Create form</strong>を押します。",
+      "<strong>Form</strong>タブで、フォームに表示する文章を書きます。必要であれば、名前（姓または名）の入力欄を追加し、<strong>Look</strong>を選んで、確認メールの送信元となるメールボックスを選びます。",
+      "<strong>Add to your site</strong>で<strong>Copy code</strong>を押し、コードをウェブサイトに貼り付けます。または、Nessieがホストする<strong>Link to the form</strong>を共有します。"
+    ],
+    "after": [
+      "すべての登録は、メールで確認されるまで有効になりません。そのため、他人が勝手にメールアドレスを入力して追加されることはありません。<strong>Signups</strong>タブには登録が1件ずつ表示され、使い捨てや不審な登録にはフラグが付きます。確認メールを再送することもできます。"
+    ]
+  },
+  "contact": {
+    "title": "お問い合わせフォームでメッセージを受け付ける",
+    "steps": [
+      "<strong>Contacts</strong> › <strong>Contact forms</strong>に進み、<strong>New contact form</strong>を押します。",
+      "人が登録するリストと<strong>Language</strong>を選び、<strong>Create form</strong>を押します。",
+      "<strong>Form</strong>タブで<strong>Fields</strong>を設定します。メールアドレス、名前、電話番号、メッセージ、選択肢、チェックボックスなどです。さらに<strong>Tell this mailbox</strong>で、メッセージごとにメールを受け取る人を選びます。",
+      "<strong>Add to your site</strong>からコードをコピーするか、リンクを共有します。"
+    ],
+    "after": [
+      "各メッセージは<strong>Messages</strong>タブに保存され、その人はCRM内の記録と照合されるか、新しい記録として追加されます。マーケティングのチェックボックスは必須ではありません。チェックした人には確認メールが届き、確認が済んだ後にのみキャンペーンが届きます。"
+    ]
+  },
+  "words": {
+    "title": "表示される言葉の意味",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "作成中のキャンペーンです。自動で保存され、何も送信されません。"
+      },
+      {
+        "term": "Scheduled",
+        "meaning": "表示された時刻に送信されます。<strong>Unschedule</strong>を押すと、下書きに戻ります。"
+      },
+      {
+        "term": "Sending",
+        "meaning": "送信中です。これまでに送られた件数も表示されます。"
+      },
+      {
+        "term": "Paused",
+        "meaning": "メールの配信元から一時停止を求められたか、メールボックスに接続できませんでした。再開のタイミングは、ページに表示されます。"
+      },
+      {
+        "term": "Left out",
+        "meaning": "リストには含まれていますが、送信されない人です。購読解除済み、マーケティングを拒否、以前にバウンス、アドレスがない、またはアドレスが重複しているなどの理由があります。"
+      },
+      {
+        "term": "Taking signups",
+        "meaning": "登録フォームが機能しています。リストまたは確認用のメールボックスがなくなると、受付を停止します。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "すべてのメールのフッターには、そのリストと、チームのすべてのニュースレターの購読解除リンクが含まれます。購読解除はすぐに反映されます。",
+      "メールは、作成時に選んだ言語で送られます。フッターだけが、送信者に設定された言語に従います。",
+      "チームの誰でも、チームのリストに対して作成と送信ができます。ただし、送信に使えるメールボックスからのみ送信できます。",
+      "画像は、Documentsの1つのフォルダーから読み込まれます。このフォルダーは、<strong>Settings</strong> › <strong>Pictures</strong>で選びます。",
+      "フォームへのボットの投稿を防ぐには、<strong>Settings</strong> › <strong>Spam protection</strong>で、Cloudflare TurnstileまたはhCaptchaを追加します。"
+    ]
+  }
+}
