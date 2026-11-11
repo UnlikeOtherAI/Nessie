@@ -47,6 +47,7 @@ export {
   buildAgentVisibilityWhere,
   buildOwnedAgentWhere,
   buildVisibleAgentWhere,
+  buildTeamReadableAgentWhere,
   listVisibleAgentIdsForUser,
   type AgentVisibilityScope,
   type VisibleAgentWhereInput,
