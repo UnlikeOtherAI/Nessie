@@ -44,13 +44,14 @@
   "columns": {
     "title": "Kolonner",
     "text": [
-      "Hver kolonne hører til et trinn: <strong>Å gjøre</strong>, <strong>Pågår</strong>, <strong>Gjennomgang</strong> eller <strong>Ferdig</strong>. Trinnet er det en saks status følger, så agenter og godkjenninger fungerer uansett hva du kaller kolonnen."
+      "Egne tavler bruker kolonnenavnene du velger. Kontroller for å koble faser og kildetilstander vises bare når tavlen har en tilkoblet kilde. Eksisterende saksstatuser og agentarbeidsflyter beholdes når du gir kolonner nytt navn eller endrer rekkefølgen. Rekkefølgen i denne listen er rekkefølgen fra venstre til høyre på tavlen."
     ],
     "steps": [
       "Åpne <strong>Tavleinnstillinger…</strong> → <strong>Kolonner</strong>.",
-      "For å legge til en skriver du et navn ved siden av <strong>Legg til kolonne</strong>, velger trinnet, og velger <strong>Legg til kolonne</strong>. En emoji er valgfri.",
-      "Gi nytt navn til en kolonne ved å redigere navnet; flytt den med pilene; endre trinnet med menyen ved siden av.",
-      "<strong>Slett</strong> fjerner en kolonne. Sakene flyttes til den første kolonnen med samme trinn; ingen arbeid slettes."
+      "For å legge til en, skriv et navn ved siden av <strong>Legg til kolonne</strong>, og velg deretter <strong>Legg til kolonne</strong>. Emoji er valgfritt.",
+      "Gi en kolonne nytt navn ved å redigere navnet. Dra håndtaket med tre streker opp eller ned for å endre rekkefølgen. Med tastatur: sett fokus på håndtaket, trykk mellomrom, bruk piltastene opp og ned, og trykk deretter mellomrom for å slippe den. Escape avbryter en flytting.",
+      "Hvis tavlen har en tilkoblet kilde, velger du hver kolonnes fase og de eksterne tilstandene den viser. Kilder koblet til andre tavler legger ikke til koblingskontroller her; se <sources>Tilkoblede tavlekilder</sources>.",
+      "<strong>Slett</strong> fjerner en kolonne. Sakene i den flyttes til den første kolonnen i samme fase; ingen arbeid slettes."
     ]
   },
   "removeBoard": {
@@ -140,7 +141,8 @@
   "types": {
     "title": "Sakstyper og epics",
     "text": [
-      "En sakstype sier hva en sak er: en feil, en funksjon, en designjobb. Hver tavle har sine egne typer; en ny tavle starter med Feil, Funksjon og Epic. Administrer dem under <strong>Tavleinnstillinger…</strong> → <strong>Typer</strong>: <strong>Ny type</strong> legger til en med navn, farge og merke, og hver type kan få nytt navn, ny farge, ny rekkefølge eller slettes. Når du sletter en type, spør systemet hvilken type sakene skal få i stedet."
+      "En sakstype sier hva en sak er: en feil, en funksjon, en designjobb. Hver tavle har sine egne typer; en ny tavle starter med Feil, Funksjon og Epic. Åpne <strong>Tavleinnstillinger…</strong> → <strong>Typer</strong>. Velg blyantknappen <strong>Rediger</strong> ved siden av en type, endre navnet, og velg deretter <strong>Lagre</strong> eller <strong>Avbryt</strong>. Kontrollene for farge og merke endrer hvordan den vises. Dra det samme håndtaket med tre streker som brukes på fanen Kolonner for å endre rekkefølgen på typene; tastaturkontrollene fungerer på samme måte. Dette er rekkefølgen som vises når du velger en sak sin type.",
+      "<strong>Ny type</strong> legger til en med navn, farge og merke. En type er enten en vanlig sak eller en epic, valgt når den opprettes. Ved sletting av en type spørres det hvilken type sakene skal få i stedet."
     ]
   },
   "epics": {
