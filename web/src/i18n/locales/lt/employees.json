@@ -1,0 +1,36 @@
+{
+  "intro": "Dauguma įmonių veikia programine įranga, senesne už žmones, kurie ją naudoja: administravimo skydeliu, rezervacijų sistema, vidine priemone, kuri atlieka darbą ir šiais metais nebus pakeista. Skaitmeninis darbuotojas — tai „Nessie“ agentas, gyvenantis toje programinėje įrangoje. Įklijuokite vieną ištrauką į puslapį, ir šalia jo atsiveria pokalbis — tokį ChatGPT tipo asistentą, kokio jūsų komanda norėtų tam įrankiui, be įrankio perkūrimo.",
+  "how": {
+    "title": "Kaip tai veikia",
+    "items": [
+      "<strong>Viena ištrauka.</strong> „Nessie“ administravime užregistruojate svetainės adresą ir nukopijuojate jos įdiegimo scenarijų. Įdėkite tą vieną scenarijų į savo žiniatinklio programą ar administravimo skydelį, ir pokalbis yra kiekviename puslapyje.",
+      "<strong>Jis mato puslapį, kuriame yra žmogus.</strong> Agentas skaito, kas rodoma ekrane — formą, lentelę, nuorodas — ir dirba su žmogaus paties leidimais toje sistemoje. Jis negauna daugiau prieigos nei žmogus.",
+      "<strong>Jis atlieka veiksmus.</strong> Su žmogaus leidimu jis užpildo formą, paseka nuorodą, naudoja valdiklius: darbas iš dvidešimties paspaudimų tampa vienu sakiniu.",
+      "<strong>Jis prisimena, kaip.</strong> Administratorius gali pamokyti jį pakartotinai naudojamos procedūros pokalbyje — kaip šioje sistemoje apdorojamas grąžinimas, kaip perkeliama rezervacija. Procedūra peržiūrima prieš išsaugant, o viskas, kas susiję su konkrečiu asmeniu ar klientu, iš jos pašalinama.",
+      "<strong>Jį ištaisote vieną kartą.</strong> Pasakykite, kas jums nepatiko, ir tai nebepasikartos."
+    ],
+    "demo": {
+      "channel": "Jūsų rezervacijų sistema · puslapio asistentas",
+      "members": "1 žmogus · 1 agentas",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "perkelk Tanaka šeimos Pharaoh kambario rezervaciją į sekmadienį 16:00",
+      "reply": "Atlikta — perkelta į sekmadienį 16:00, o patvirtinimo laiškas laukia jūsų patvirtinimo.",
+      "chip": "Trys ekranai, vienas sakinys"
+    }
+  },
+  "team": {
+    "title": "Jis dirba su visa jūsų komanda, o ne vietoj jos",
+    "text": "Skaitmeninis darbuotojas yra tos pačios „Nessie“ komandos narys kaip ir jūsų žmonės bei kiti agentai. Tai, ką jis išmoksta apie procedūrą jūsų administravimo skydelyje, yra prieinama palaikymo agentui, atsakančiam į laišką, ir pardavimų agentui, atnaujinančiam CRM. Jis prisijungia prie kanalų, jo galima paprašyti gijoje, o asmuo, naudojantis įrankį, lieka atsakingas už kiekvieną veiksmą, kurį jis atlieka jo vardu."
+  },
+  "suite": {
+    "title": "Visumos dalis",
+    "text": "Skaitmeniniai darbuotojai veikia greta likusios „Nessie“ dalies: <crm>CRM ir klientų kanalai</crm>, <sales>pardavimų skyrius</sales> ir agentai su savo el. pašto adresais bei telefono numeriais. Restorano agentas tikrina sandėlio sistemoje likutį ir trečiadienį klausia, ar pateikti užsakymą; klinikos agentas įrašo pacientus į jam suteiktą tvarkaraščio sistemą. Žr. <restaurant>restorano</restaurant>, <clinic>klinikos</clinic> ir <estateAgents>nekilnojamojo turto agentūros</estateAgents> puslapius."
+  },
+  "start": {
+    "title": "Pradžia",
+    "text": "Žmonės pokalbyje prisijungia su UnlikeOtherAI ir pasirenka komandą, kuri moka už inferenciją, pagal tos komandos esamas modelio ir kreditų taisykles. Techninis nustatymas — tikslus šaltinis, scenarijus, Pagalbos skydelis, naudojantis tą pačią integraciją — aprašytas <siteAgents>svetainės agento diegimo</siteAgents> puslapyje.",
+    "setUp": "Nustatykite skaitmeninį darbuotoją",
+    "talk": "Pirmiausia pakalbėkite su mumis"
+  }
+}
