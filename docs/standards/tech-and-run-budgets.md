@@ -133,13 +133,15 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     until the requested work finishes or encounters a concrete blocker, without
     changing its permissions or replaying completed tools. The correction count
     is checkpointed for accounting, never as a stop gate. A run that only
-    re-answers is the one exception: after three reviews in a row send it
+    re-answers is the one exception: after eight reviews in a row send it
     back with no tool call between them, its next answer is published without
     a review (`MAX_REVIEWS_WITHOUT_WORK`). Each review re-reads the whole
     run, almost none of it from the provider's cache, so a run stuck this way
-    spent more on reviews than on work: in the fortnight to 11 November 2026
-    five production runs asked for 1,103 reviews past the third in a row
-    (the longest 371), which was 55% of all inference cost. Existing cancellation,
+    spent more on reviews than on work. In the fortnight to 11 November 2026
+    the longest such streak that went on to do work was four reviews; four
+    production runs never did, with streaks of 56, 324, 363 and 371, and
+    their 1,082 reviews past the eighth were 54% of all inference cost.
+    Existing cancellation,
     approval and provider-recovery stops take precedence. A malformed
     decision gets one strict protocol repair, metered against the same accounting root; it never counts as evidence that the work is done. The inference
     service forwards the caller's abort signal to both streamed and nonstreamed

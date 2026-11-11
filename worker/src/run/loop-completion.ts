@@ -16,14 +16,16 @@ type CompletionOutcome =
 
 /**
  * How many reviews in a row may send a run back when it answers again without
- * calling a tool. A run that has re-answered this many times has shown it will
- * not or cannot do more, and every further review re-reads the whole run: on
- * production in the fortnight to 11 November 2026, five runs asked for 1,103
- * reviews past this point, the longest 371 in a row, for 55% of all inference
- * cost. The next answer is published as it stands. Tool work between reviews
- * starts the count again, so a run that is working is never stopped by it.
+ * calling a tool. Some runs need several nudges before they act: on production
+ * in the fortnight to 11 November 2026 the longest such streak that went on to
+ * do work was four reviews. Four runs never did. Their streaks ran to 56, 324,
+ * 363 and 371 reviews, each re-reading the whole run, and the 1,082 reviews
+ * past this limit were 54% of all inference cost. No streak fell between five
+ * and fifty-five. Past the limit the next answer is published as it stands.
+ * Tool work between reviews starts the count again, so a run that is working
+ * is never stopped by it.
  */
-export const MAX_REVIEWS_WITHOUT_WORK = 3
+export const MAX_REVIEWS_WITHOUT_WORK = 8
 
 /** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {

@@ -41,35 +41,38 @@ const boundary = (verdicts: boolean[]) => {
   return { followUp, messages, reviewed, step }
 }
 
-test('a run that only re-answers is reviewed three times in a row, then published as it stands', async () => {
+test('a run that only re-answers is reviewed up to the limit in a row, then published as it stands', async () => {
   const run = boundary([])
   for (let round = 1; round <= MAX_REVIEWS_WITHOUT_WORK; round += 1) {
     assert.deepEqual(await run.step(answer(`nejde to, nemám přístup (${round})`)), { kind: 'continue' })
   }
-  assert.equal(run.reviewed.length, 3)
+  assert.equal(run.reviewed.length, MAX_REVIEWS_WITHOUT_WORK)
   // Each rejection left the answer and the reviewer's reason for the run to act on.
-  assert.equal(run.messages.filter((message) => message.role === 'assistant').length, 3)
-  assert.equal(run.messages.filter((message) => message.role === 'system').length, 3)
+  assert.equal(run.messages.filter((message) => message.role === 'assistant').length, MAX_REVIEWS_WITHOUT_WORK)
+  assert.equal(run.messages.filter((message) => message.role === 'system').length, MAX_REVIEWS_WITHOUT_WORK)
 
   const last = await run.step(answer('fakt to nejde, potřebuju přístup od admina'))
   assert.deepEqual(last, { kind: 'finish', text: 'fakt to nejde, potřebuju přístup od admina' })
-  assert.equal(run.reviewed.length, 3, 'the fourth answer is not reviewed')
-  assert.equal(run.followUp.attempts, 3)
+  assert.equal(run.reviewed.length, MAX_REVIEWS_WITHOUT_WORK, 'the answer past the limit is not reviewed')
+  assert.equal(run.followUp.attempts, MAX_REVIEWS_WITHOUT_WORK)
 })
 
 test('tool work between reviews starts the count again', async () => {
   const run = boundary([])
-  assert.deepEqual(await run.step(answer('hotovo?')), { kind: 'continue' })
-  assert.deepEqual(await run.step(answer('uz to mam lol')), { kind: 'continue' })
-  assert.equal(run.followUp.withoutWork, 2)
+  for (let round = 1; round < MAX_REVIEWS_WITHOUT_WORK; round += 1) {
+    assert.deepEqual(await run.step(answer(`uz to mam lol (${round})`)), { kind: 'continue' })
+  }
+  assert.equal(run.followUp.withoutWork, MAX_REVIEWS_WITHOUT_WORK - 1)
   assert.deepEqual(await run.step(toolCall()), { kind: 'tools' })
   assert.equal(run.followUp.withoutWork, 0)
-  // Three more reviews are asked for after the work, and only then is an answer let through.
-  for (const text of ['první', 'druhý', 'třetí']) assert.deepEqual(await run.step(answer(text)), { kind: 'continue' })
-  assert.equal(run.reviewed.length, 5)
-  assert.deepEqual(await run.step(answer('čtvrtý')), { kind: 'finish', text: 'čtvrtý' })
-  assert.equal(run.reviewed.length, 5)
-  assert.equal(run.followUp.attempts, 5)
+  // The whole limit is available again after the work, and only then is an answer let through.
+  for (let round = 1; round <= MAX_REVIEWS_WITHOUT_WORK; round += 1) {
+    assert.deepEqual(await run.step(answer(`další pokus (${round})`)), { kind: 'continue' })
+  }
+  assert.equal(run.reviewed.length, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
+  assert.deepEqual(await run.step(answer('poslední')), { kind: 'finish', text: 'poslední' })
+  assert.equal(run.reviewed.length, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
+  assert.equal(run.followUp.attempts, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
 })
 
 test('an accepted answer finishes as before, however many reviews came first', async () => {
