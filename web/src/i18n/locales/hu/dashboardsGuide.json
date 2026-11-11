@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Mire valók az irányítópultok",
+    "text": [
+      "Az irányítópult a projekt által csatlakoztatott szolgáltatások és a projekt saját jegyei élő számait mutatja: napi összeomlások, nyitott hibák, hetente elvégzett munka. A csatlakoztatott adatok ütemezetten frissülhetnek, minden elem megmutatja, mennyire frissek a számai, és a projekt minden tagja ugyanazt az irányítópultot olvassa, így senki sem állít össze újra egy jelentést ugyanazért a kérdésért."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza az <strong>Irányítópultok</strong> menüpontot. Az oldalon a projekt irányítópultjai vannak, a lista felett a <strong>Irányítópultok keresése</strong> mezővel.",
+      "A projekt <strong>Áttekintésében</strong> van egy <strong>Irányítópultok</strong> csempe, amely ugyanezt a listát nyitja meg, és minden irányítópulthoz egy élő csempe a nevével alatta. Válasszon egy csempét a megfelelő irányítópult megnyitásához.",
+      "Egy beszélgetésben az ügynök által megmutatott irányítópult kis élő előnézetként jelenik meg az üzenetben. Válassza az előnézetet, hogy az irányítópult a beszélgetés mellett nyíljon meg; lásd: <share>Irányítópult megosztása egy beszélgetésben</share>.",
+      "Egy megnyitott irányítópulton az <strong>Irányítópult-tervező</strong> megnyitja azt a beszélgetést, amelyben az irányítópult készül és változik."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "text": [
+      "Projektre van szüksége; lásd: <projects>Projektek</projects>. A projekt tagjai, valamint a szervezet tulajdonosai és adminisztrátorai hozhatnak benne létre irányítópultot.",
+      "Egy másik szolgáltatás számaihoz készítse elő a szolgáltatás API-jának webcímét, és ha a szolgáltatás tokent kér, azt is. A projekt saját jegyeiből készült irányítópulthoz egyik sem kell."
+    ]
+  },
+  "build": {
+    "title": "Készítsen egyet az Irányítópult-tervezővel",
+    "text": [
+      "Az Irányítópult-tervező egy olyan ügynök, amely irányítópultokat épít. Leírja, mit szeretne figyelni; az megkeresi az adatokat, és elrendezi az elemeket."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Irányítópultok</strong> részét, és válassza a <strong>Kérdezze az Irányítópult-tervezőt</strong> lehetőséget. Olyan projektben, ahol még nincs irányítópult, a <strong>Irányítópult-csevegés indítása</strong> ugyanezt teszi. Az új irányítópult az Irányítópult-tervező beszélgetésével együtt nyílik meg.",
+      "Egyszerű szavakkal mondja meg, mit szeretne látni, és honnan származnak a számok. Például: „Mutasd a napi összeomlásokat és a leggyakoribb nyitott hibákat a hibakövetőnkből itt: https://errors.example.com/api”, vagy „Hány jegyet fejeztünk be hetente ebben a negyedévben?”",
+      "Az Irányítópult-tervező beolvassa az adatokat, ellenőrzi, amit visszaadnak, felépíti az irányítópultot, és nevet ad neki. Ha valamire szüksége van Öntől, megkérdezi.",
+      "Amikor az irányítópult elkészül, az Irányítópult-tervező élő előnézetként mutatja a beszélgetésben, és elmondja, mit épített. A beszélgetés melletti irányítópult minden elem hozzáadásakor feltöltődik.",
+      "Bármit szeretne módosítani, mondja meg ugyanabban a beszélgetésben: „legyen magasabb a trend”, „tegye egymás mellé a táblázatokat”, „adjon hozzá egy kártyát a nyitott hibákhoz”. Az irányítópult helyben változik."
+    ],
+    "after": [
+      "Csatolhat CSV-, JSON- vagy Excel-fájlt is, és kérhet belőle irányítópultot. Egy importált fájl nem frissül: az irányítópult a csatolás pillanatában lévő állapotát mutatja.",
+      "A beszélgetés az irányítópulthoz tartozik. Fejlécében ez áll: <strong>Megosztva mindenkivel, aki hozzáfér ehhez az irányítópulthoz</strong>: mindenki olvashatja, és írhat bele. Bármikor újra megnyithatja az irányítópult tetején lévő <strong>Irányítópult-tervező</strong> gombbal.",
+      "Amíg a <strong>Változások követése</strong> be van kapcsolva, az irányítópult körvonalazza az épp változott elemeket, és az elsőhöz gördül. Ha szeretné a helyén maradni, kapcsolja ki az irányítópult tetején."
+    ]
+  },
+  "widgets": {
+    "title": "Mit tud megmutatni egy irányítópult",
+    "text": [
+      "Az irányítópult elemekből áll, és minden fajta egy kérdésre felel. Kérje őket ezekkel a szavakkal, vagy a sajátjaival."
+    ],
+    "items": [
+      "<strong>Számkártya</strong>: mi a szám most. A kártya megmutathatja azt is, mennyit változott egy korábbi időszakhoz képest, a szám alatt egy kis trendvonalat, egy ikont és egy sornyi részletet. A változás zöld, ha jó hír, és piros, ha nem, így a hibák csökkenése zölden jelenik meg.",
+      "<strong>Trend</strong>: hogyan változott egy szám az idő során; vonalként, kitöltött területként, vagy időszakonként, például naponként egy oszlopként.",
+      "<strong>Bontás</strong>: hogyan oszlik meg egy szám kategóriák között, rangsorolt sávokként, minden címkével és értékkel kiírva.",
+      "<strong>Összetétel</strong>: az egyes kategóriák részesedése, gyűrűdiagramon.",
+      "<strong>Cél</strong>: mennyire áll közel a jelenlegi érték a céljához.",
+      "<strong>Korreláció</strong>: hogyan függ össze két mérőszám, pontdiagramon.",
+      "<strong>Táblázat</strong>: maguk a rekordok. Egy cella lehet hivatkozás, amely új lapon nyitja meg a rekordot, színes állapotcímke, vagy egy szám mellett sáv, amely az oszlop legnagyobb értékéhez képest mutatja a méretét. Ha a táblázat több sort tart, mint amennyit megmutat, megmondja, hány van még.",
+      "<strong>Állapot</strong>: hogy valami <strong>OK</strong>, <strong>Figyelmeztetés</strong> vagy <strong>Hibás</strong>, és mióta."
+    ],
+    "after": [
+      "Az Irányítópult-tervező egy rövid megjegyzést is elhelyezhet az irányítópult tetején, és egy kis állapotcímkét egy elem címe mellett."
+    ]
+  },
+  "arrange": {
+    "title": "Rendezze el maga",
+    "steps": [
+      "Nyissa meg az irányítópultot, és válassza a <strong>Szerkesztés</strong> lehetőséget. A háttér pontozott rácsra vált.",
+      "Egy elemet a felső szélénél fogva húzva mozgathat. Az elemek a rácshoz igazodnak, a többi pedig helyet ad nekik.",
+      "Egy elem méretét a jobb szélénél, az alsó szélénél vagy a jobb alsó sarkánál fogva húzva módosíthatja. Minden elemfajtának van legkisebb és legnagyobb mérete.",
+      "Válassza a <strong>Kész</strong> lehetőséget."
+    ],
+    "after": [
+      "Az elrendezés minden húzás vagy átméretezés végén mentődik: a cím alatti sor <strong>Mentés…</strong>, majd <strong>Mentve</strong> feliratot mutat. A <strong>Kész</strong> csak kilép a szerkesztésből, így nincs mit menteni vagy elvetni. Ha valaki más módosította az irányítópultot, miközben Ön rendezte, a sor megmondja: <strong>Valaki más most frissítette</strong>, és az irányítópult az ő módosításával töltődik újra.",
+      "Egy irányítópult külön elrendezést tart a széles, a közepes és a telefonszélességű képernyőkhöz. Mindig azt rendezi, amelyet éppen néz.",
+      "Az <strong>Előzmények</strong> megnyitja a <strong>Verziók</strong> listát, az irányítópult változásainak listáját: mikor készült minden változás, mi változott, és készítette-e ügynök. Egy átrendezési ülés egy verziónak számít. A lista nyilvántartás; nincs benne vezérlő egy korábbi verzióra való visszalépéshez.",
+      "A beszélgetés melletti irányítópultot ugyanúgy lehet rendezni, az <strong>Elrendezés szerkesztése</strong> és a <strong>Kész</strong> gombokkal."
+    ]
+  },
+  "addWidget": {
+    "title": "Adjon hozzá elemet saját kezűleg",
+    "text": [
+      "Bármelyik irányítópulthoz, amelyet módosíthat, kézzel is hozzáadhat elemeket. Ha a semmiből indulna, a projekt <strong>Irányítópultok</strong> részében válassza az <strong>Üres irányítópult</strong> lehetőséget; az új irányítópult megnyílik, és a <strong>Még nincs elem</strong> üzenetet mutatja."
+    ],
+    "steps": [
+      "Válassza a <strong>Szerkesztés</strong>, majd az <strong>Elem hozzáadása</strong> lehetőséget. Olyan irányítópulton, amelynek még nincs eleme, az <strong>Elem hozzáadása saját kezűleg</strong> mindkettőt elvégzi.",
+      "Az <strong>Elem hozzáadása</strong> panel a nyolc fajtát sorolja fel, mindegyiket a kérdésével együtt: például a <strong>Számkártya</strong> a „Mi a szám most?” kérdéssel. Válasszon egyet. A <strong>← válasszon másik fajtát</strong> visszavisz a listához.",
+      "Adjon az elemnek <strong>Címet</strong>, és válassza ki az <strong>Adatforrást</strong> a már csatlakoztatott források közül.",
+      "Válassza ki az oszlopokat, amelyeket az elem olvas. A panel csak azt kéri, amire a fajtának szüksége van, és csak a megfelelő típusú oszlopokat kínálja: egy <strong>Érték</strong>; trendnél az <strong>Idő tengelye</strong>; bontásnál vagy összetételnél a <strong>Kategória</strong>; célnál a <strong>Jelenlegi érték</strong> és a <strong>Célérték</strong>; korrelációnál az <strong>X érték</strong> és az <strong>Y érték</strong>; állapotnál az <strong>Állapot oszlopa</strong>. A táblázat a forrás első hat oszlopát veszi.",
+      "Számkártyánál válasszon <strong>Kártyaikont</strong>, ha szeretne egyet. Állítsa a <strong>Hangulatot</strong> <strong>Semleges</strong>, <strong>Kiemelt</strong>, <strong>Információ</strong>, <strong>Siker</strong>, <strong>Figyelmeztetés</strong> vagy <strong>Veszély</strong> értékre, ha a szín mond valamit a számról.",
+      "Válassza az <strong>Elem hozzáadása</strong> lehetőséget. Az elem az irányítópult alján jelenik meg; húzza oda, ahová tartozik."
+    ],
+    "after": [
+      "A panel a legegyszerűbb formájában ad hozzá elemet, és már létező forrásokat használ. Új forrás csatlakoztatásához, elem módosításához vagy eltávolításához, egy korábbi időszakhoz való összehasonlításhoz, kártyán lévő trendvonalhoz, egy vonal helyett oszlopokhoz vagy táblázatban lévő állapotcímkékhez kérdezze az Irányítópult-tervezőt."
+    ]
+  },
+  "upToDate": {
+    "title": "Tartsa naprakészen",
+    "text": [
+      "Egy csatlakoztatott szolgáltatást ütemezetten újra be lehet olvasni. Mondja meg az Irányítópult-tervezőnek, milyen gyakran: „frissítsd a hibaszámokat 15 percenként”. Ütemezés nélküli forrás megtartja az utolsó olvasás számait. Minden elem megmutatja, mikor kérték le a számait, és az <strong>Elavult</strong> feliratot mutatja, ha már túl régiek.",
+      "Olyan munkához, amely több, mint egy szolgáltatás újraolvasása — például minden hétfőn megszámolni a héten elkészült jegyeket, és frissíteni az irányítópultot —, kérjen az Irányítópult-tervezőtől ütemezett frissítést az irányítópult beszélgetésében, és mondja meg, mit tegyen és mikor.",
+      "Az ütemezett frissítések a beszélgetés <strong>Triggerek</strong> részében, az <strong>Ütemezések</strong> alatt szerepelnek, mindegyik az utasításaival. A lista csak olvasható. Egy kért frissítés módosításához vagy törléséhez kérje a beszélgetésben.",
+      "Egy ütemezett frissítés azzal a hozzáféréssel fut, amellyel a kérő személy rendelkezett, és minden futtatás előtt újra ellenőrzik."
+    ]
+  },
+  "token": {
+    "title": "Csatlakoztasson egy tokent igénylő szolgáltatást",
+    "steps": [
+      "Mondja meg az Irányítópult-tervezőnek, melyik szolgáltatást szeretné, és hogy tokent igényel. Ne illessze be a tokent a beszélgetésbe.",
+      "Az Irányítópult-tervező beállítja a kapcsolatot, majd közzétesz egy kártyát, amelyen zárolt mező van a tokennek.",
+      "Illessze be a tokent a mezőbe, és küldje be a kártyát. A mező gépelés közben pontokat mutat."
+    ],
+    "after": [
+      "A token közvetlenül a kapcsolathoz kerül. Soha nem jelenik meg újra: sem Önnek, sem az Irányítópult-tervezőnek, sem annak, aki a beszélgetést olvassa, amely csak azt rögzíti, hogy tokent adtak meg. Egy token cseréjéhez kérjen az Irányítópult-tervezőtől új kártyát."
+    ]
+  },
+  "share": {
+    "title": "Megosztás egy beszélgetésben",
+    "text": [
+      "Az Irányítópult-tervező megmutathat egy irányítópultot az irányítópult saját projektjének beszélgetésében. Mindenki, aki olvassa, az üzenetben egy kis élő előnézetet lát, ugyanazokkal az elemekkel és ugyanazokkal a számokkal, mint a teljes irányítópulton.",
+      "Az előnézetre kattintva az irányítópult teljes méretben nyílik meg a beszélgetés mellett, amely mellette továbbra is használható. Az irányítópult alatt a <strong>Forrásmegjegyzések</strong> megmutatja, honnan származnak az adatok. Az <strong>Irányítópult-munkaterület bezárása</strong> bezárja; telefonon a visszalépéssel tér vissza a beszélgetéshez.",
+      "Egy irányítópult megjelenítése senkinek sem ad hozzáférést, akinek korábban nem volt. Az előnézet minden olvasónak külön tölti be az irányítópultot, így aki nem nyithatja meg, annak a helyén ez jelenik meg: <strong>Az irányítópult nem érhető el — lehet, hogy már nincs hozzáférése.</strong>, és nem látja a számait."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Élő</strong>, idővel: a számok naprakészek. Az idő az utolsó lekérés ideje, például „éppen most” vagy „5 perce”. Egy keskeny kártya csak a színes pöttyöt mutatja; vigye rá az egeret a szöveg olvasásához.",
+      "<strong>Elavult</strong>, idővel: a számok a kelleténél régebbiek, mert a forrás túl régen nem frissült. Még mindig az utolsó lekért számok, és az elem elhalványul.",
+      "<strong>Pillanatkép</strong>, idővel: a számok másolata abban a pillanatban. A pillanatkép nem frissül.",
+      "<strong>Nem érkezett adat</strong>: az utolsó frissítés sikerült, és a szolgáltatás nem küldött sorokat.",
+      "<strong>A frissítés sikertelen</strong>, idővel: az utolsó frissítés nem sikerült, és az elem a megadott időpontból származó számokat mutatja. Az <strong>Újrapróbálkozás</strong> ismét próbálja.",
+      "<strong>Az adat nem érhető el</strong>: a frissítés nem sikerült, és nincsenek korábbi számok a megjelenítéshez.",
+      "<strong>Az első frissítésre vár</strong>: a forrás még nem kért le semmit.",
+      "<strong>Ezt az adatot nem látja</strong>: megnyithatja az irányítópultot, de nincs hozzáférése az elem mögötti adatokhoz. Kérdezze az irányítópult tulajdonosát.",
+      "<strong>Ezt az elemet nem lehet megjeleníteni</strong>: a Nessie jelenlegi adataiból nem tudja kirajzolni az elemet, például mert a szolgáltatás mostantól más oszlopokat ad vissza.",
+      "<strong>OK</strong>, <strong>Figyelmeztetés</strong>, <strong>Hibás</strong>, <strong>Ismeretlen</strong>: amit egy állapotelem mond. Az <strong>Ismeretlen</strong> azt jelenti, hogy a szolgáltatás olyan értéket adott vissza, amelynek az elem nincs jelentése.",
+      "<strong>Változások követése</strong>: körvonalazza az épp változott elemeket, és az elsőhöz gördül.",
+      "<strong>ügynök készítette</strong>: az irányítópultok listájában az, amelyet egy ügynök hozott létre."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy irányítópult egy projekthez tartozik. A projekt tagjai, valamint a szervezet tulajdonosai és adminisztrátorai megnyithatják és a beszélgetését is. Egy másik csapatban senki sem látja.",
+      "Egy irányítópult módosítása azt illeti, aki létrehozta, valamint a szervezet tulajdonosait és adminisztrátorait.",
+      "Amikor egy projekt archiválásra kerül, az irányítópultjai továbbra is olvashatók, de senki sem szerkesztheti őket, és megtartják az adataikat, amíg a projektet vissza nem állítják.",
+      "Az irányítópult csak a nyolc elemfajtából épül. Nem futtathat egyéni kódot, nem tölthet be másik weboldalt, és nem használhat saját színeket vagy stílust; a színek a Nessie saját készletéből jönnek.",
+      "Irányítópult törléséhez válassza a <strong>Szerkesztés</strong>, majd az <strong>Irányítópult törlése</strong> lehetőséget, és erősítse meg. Ez véglegesen törli az irányítópultot, a megosztott beszélgetését és az ütemezett frissítéseit. A gomb csak azoknak látszik, akik törölhetik."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "A Megbízhatóság nevű irányítópult. Egy megjegyzés fut át a tetején. Alatta négy számkártya: hibaesemények és összeomlások, mindegyik a szám alatt egy kis trendvonallal, majd nyitott hibák és kiadások hibákkal. A kártyák alatt egy oszlopdiagram az összeomlásokról napi bontásban, mellette a projektek szerinti hibák rangsorolt sávjai. Alul két táblázat kezdődik: a leggyakoribb nyitott hibák, mellettük egy-egy sáv az eseményszámokkal, valamint az új és visszatérő hibák, soronként egy színes állapotcímkével.",
+      "caption": "Az Irányítópult-tervező által épített irányítópult: egy megjegyzés, négy számkártya, egy trend, egy bontás és két táblázat."
+    },
+    "phone": {
+      "alt": "Ugyanez a Megbízhatóság irányítópult telefonon, egy oszlopban: a megjegyzés, majd a hibaesemények és összeomlások számkártyái, mindegyik a trendvonalával, valamint a nyitott hibák és a hibákkal járó kiadások.",
+      "caption": "Telefonon az elemek egy oszlopba kerülnek."
+    }
+  }
+}
