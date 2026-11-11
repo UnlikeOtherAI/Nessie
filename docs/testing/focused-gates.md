@@ -478,7 +478,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.
 
-Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md). Organisation routing uses `test:organisation-model --filter=@nessie/worker` through Turbo with an exclusive migrated `DATABASE_URL` and `TZ=UTC`; see [model availability](../standards/inference-model-availability.md#run-routing-verification).
 
 ### AI model customer prices
 
