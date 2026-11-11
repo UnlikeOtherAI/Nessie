@@ -73,10 +73,10 @@
     "items": [
       "<strong>Kész</strong>: a szinkronizálás rendben működik.",
       "<strong>Szüneteltetve</strong>: a szinkronizálás leáll, amíg valaki folytatja.",
-      "<strong>A szolgáltató már nem fogadja el ezt a kapcsolatot</strong>: jelentkezzen be újra a <strong>Újracsatlakozás</strong> gombbal.",
+      "<strong>A szolgáltató már nem fogadja el ezt a kapcsolatot</strong>: jelentkezzen be újra az <strong>Újracsatlakozás</strong> gombbal.",
       "<strong>A fiók tulajdonosa már nem aktív tag</strong>: valaki más csatlakoztatja a <strong>Csatlakozás az én nevemben</strong> gombbal.",
       "<strong>A leképezésében döntést igénylő elem van</strong>: egy új állapotnak vagy mezőnek helyet kell kapnia.",
-      "<strong>A szinkronizálás folyamatosan hibázik</strong>: próbálja a <strong>Újrapróbálkozás most</strong> gombot; ha továbbra is hibázik, ellenőrizze a fiók hozzáférését a szolgáltatónál."
+      "<strong>A szinkronizálás folyamatosan hibázik</strong>: próbálja az <strong>Újrapróbálkozás most</strong> gombot; ha továbbra is hibázik, ellenőrizze a fiók hozzáférését a szolgáltatónál."
     ]
   },
   "good": {
