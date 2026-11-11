@@ -1,0 +1,98 @@
+{
+  "intro": "Een trigger wekt een agent zonder dat iemand erom vraagt: elke werkdag om negen uur, elke vijftien minuten, wanneer er een e-mail binnenkomt, wanneer een ticket naar een kolom verplaatst of wanneer een document wordt opgeslagen. De agent doet het werk, zet wat hij vond op de plek die je koos en blijft stil als er niets nieuws is.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Vraag het in het gesprek.</strong> Vertel een agent wat hij moet doen en wanneer — „elke maandag om 8:00, vat de tickets van vorige week samen” — en hij slaat de planning zelf op.",
+      "De pagina van een agent → <strong>Planning</strong> → <strong>Nieuwe trigger</strong>: alles wat deze agent wekt.",
+      "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Planningen en triggers</strong>: elke trigger in het team, met filters op agent, project, type en status.",
+      "Je gesprek met je <strong>Personal Assistant</strong> → <strong>Triggers</strong>: de triggers die je voor je eigen assistent hebt ingesteld. Alleen jij ziet ze.",
+      "De kolominstellingen van een projectbord, een documentmap en de e-mailinstellingen van een postbus bieden de triggers die daarbij horen: ticketwijziging, documentwijziging en e-mail ontvangen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een trigger op een gedeelde agent wordt ingesteld en gewijzigd door een eigenaar of beheerder van de organisatie. Iedereen kan een agent in een gesprek vragen iets voor hem in te plannen.",
+      "De agent moet al in het kanaal zitten waar een trigger naartoe post. Ticket- en documenttriggers posten in een openbaar projectkanaal, dus iedereen die het werk kan lezen, kan de thread van de agent erover lezen."
+    ]
+  },
+  "types": {
+    "title": "Wat een agent kan wekken",
+    "items": [
+      "<strong>Planning</strong> — eenmalig op een vast tijdstip, of volgens een herhalend schema zoals <strong>Werkdagen 9:00</strong>, in de tijdzone die je kiest.",
+      "<strong>Interval</strong> — elke zoveel minuten, vanaf een eerste run die je kiest, eventueel tot een tijdstip dat je instelt bij <strong>Stoppen na</strong>.",
+      "<strong>Gebeurtenis</strong> — wanneer er iets gebeurt in Nessie, zoals een taak die van status verandert, een workflow die eindigt, een nieuwe reactie op de Facebook-pagina of het Instagram-account van het team, of ontvangers die een nieuwsbrief openen.",
+      "<strong>Webhook</strong> — wanneer een andere dienst Nessie aanroept met de eigen sleutel van deze trigger.",
+      "<strong>Ticketwijziging</strong> — wanneer iemand een ticket in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread.",
+      "<strong>Documentwijziging</strong> — nadat iemand een projectdocument heeft opgeslagen dat de agent volgt. Hij bekijkt de wijziging in een thread.",
+      "<strong>E-mail ontvangen</strong> — wanneer post in een postbus binnenkomt: <strong>E-mail beoordelen</strong>, <strong>Antwoord voorbereiden</strong> of <strong>Automatisch antwoorden</strong>.",
+      "<strong>Handmatig</strong> — alleen wanneer iemand op <strong>Nu uitvoeren</strong> drukt."
+    ]
+  },
+  "schedule": {
+    "title": "Zet een agent op een schema",
+    "steps": [
+      "Open de pagina van de agent → <strong>Planning</strong> → <strong>Nieuwe trigger</strong>.",
+      "Geef de trigger een <strong>Naam van de trigger</strong>, zoals „Controle leveringen ’s ochtends”, en kies onder <strong>Type trigger</strong> de optie <strong>Planning</strong>.",
+      "Controleer de <strong>Agent</strong> en kies het <strong>Kanaal</strong> waarin hij post.",
+      "Kies onder <strong>Planningsmodus</strong> <strong>Eenmalig</strong> en een tijd onder <strong>Uitvoeren op</strong>, of <strong>Cron</strong> voor een herhalend schema.",
+      "Kies voor een herhalend schema één optie onder <strong>Herhaling</strong> — <strong>Elk uur</strong>, <strong>Dagelijks 9:00</strong>, <strong>Werkdagen 9:00</strong>, <strong>Wekelijks ma 9:00</strong> of <strong>Maandelijks 1e 9:00</strong> — en controleer de <strong>Tijdzone</strong>. <strong>Geavanceerd</strong> neemt elke andere timing. De regel onder de keuzes zegt wanneer hij draait.",
+      "Zet voor een controle die meestal niets vindt <strong>Stille runs samenvoegen tot één statusbericht</strong> aan: een run zonder nieuws bewerkt het laatste bericht in plaats van er een nieuw bericht aan toe te voegen.",
+      "Druk op <strong>Trigger aanmaken</strong>."
+    ],
+    "instructions": "Elke keer dat hij wordt gewekt, werkt de agent vanuit zijn eigen instructies. Zeg daarin wat een geplande run moet doen, of vraag het de agent in het gesprek; dan wordt de taak samen met het schema opgeslagen.",
+    "figureAlt": "Een trigger aanmaken: een Cron-schema dat op werkdagen om 9:00 herhaalt in de tijdzone Europe/London",
+    "figureCaption": "Een schema: wanneer het zich herhaalt, in welke tijdzone, en of stille runs stil blijven."
+  },
+  "chat": {
+    "title": "Plannen vanuit een gesprek",
+    "items": [
+      "Vraag elke agent iets later of herhaaldelijk te doen. Hij vraagt om je tijdzone als hij die niet kent.",
+      "Vraag hem een exact bericht op een vast tijdstip te sturen — een herinnering, een notitie voor het team — en hij slaat dat bericht woord voor woord op.",
+      "Vraag „wat heb je gepland?” om ze te zien, en vraag hem er één te annuleren om die te stoppen. Ze verschijnen ook onder zijn triggers."
+    ]
+  },
+  "manage": {
+    "title": "Een trigger uitvoeren, pauzeren of herstellen",
+    "items": [
+      "<strong>Nu uitvoeren</strong> start hem meteen; de run verschijnt onder <strong>Recente leveringen</strong>.",
+      "<strong>Pauzeren</strong> stopt hem tot je op <strong>Hervatten</strong> drukt. <strong>Bewerken</strong> past hem aan.",
+      "<strong>Trigger verwijderen</strong> haalt hem definitief weg. Een trigger die al heeft gedraaid, kan niet worden verwijderd; pauzeer hem dan.",
+      "Wanneer een planning zichzelf stopt, zegt de pagina waarom en wat je moet doen. <strong>Opnieuw autoriseren</strong> start hem weer als je de oorzaak hebt opgelost."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Actief</strong> — hij draait op zijn volgende tijdstip of bij zijn volgende gebeurtenis.",
+      "<strong>Gepauzeerd</strong> — iemand heeft hem gepauzeerd, of hij is voorbij zijn tijdstip bij <strong>Stoppen na</strong>.",
+      "<strong>Fout</strong> — zijn laatste run is mislukt; de pagina zegt waarom.",
+      "<strong>Opnieuw autoriseren nodig</strong> — hij kan niet langer bewijzen namens wie hij draait, bijvoorbeeld nadat een aanmelding is gewijzigd. Autoriseer hem opnieuw om hem te hervatten."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een planning draait als de persoon die hem instelde, met diens toegang. Verlaat die persoon de organisatie, het team of het kanaal, dan stopt de planning en meldt hij dat.",
+      "Een geplande run meldt alleen uitzonderingen. Als er niets nieuws is, kan de agent eindigen zonder iets te posten.",
+      "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
+      "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",
+      "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>.",
+      "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Sentry-issues omzetten in bugtickets",
+    "steps": [
+      "Maak op je projectbord drie epics aan voor de gebieden die je bewaakt, zoals Bugs - Admin, Bugs - API en Bugs - Apps. Maak een agent voor de triage aan en kies zijn model.",
+      "Open de pagina van de agent → <strong>Planning</strong> → <strong>Nieuwe trigger</strong>. Kies <strong>Webhook</strong> en daarna <strong>Sentry</strong> onder <strong>Bron van de webhook</strong>.",
+      "Kies het <strong>Nessie-project</strong>, het <strong>Bord</strong> en het <strong>Tickettype</strong> Bug. Voer onder <strong>Sentry-projecten naar epics sturen</strong> bij elk Sentry-project de slug in en kies de bijbehorende epic.",
+      "Houd <strong>Nieuwe en opnieuw opgedoken issues</strong> aan om het verkeer te beperken. <strong>Elke foutgebeurtenis</strong> vereist Sentry Business of Enterprise en een abonnement op foutwebhooks.",
+      "Maak in Sentry een interne integratie aan. Plak het clientgeheim in <strong>Sentry-clientgeheim</strong> en druk daarna op <strong>Trigger aanmaken</strong>. Kopieer de resulterende <strong>Webhook-URL</strong> naar Sentry en abonneer je op issue-webhooks.",
+      "Verbind in Nessie onder <strong>Apps</strong> een door het project gedeeld Sentry-integratietoken dat alleen mag lezen, en geef de agent zijn gecontroleerde leestools. Zet op het tabblad <strong>Toegang</strong> van de agent <strong>Ticket lezen</strong> en <strong>Ticket bijwerken</strong> aan. Gebruik een kanaal van het doelproject en zeg de agent dat hij de bestaande beschrijving moet bewaren wanneer hij bevindingen toevoegt."
+    ],
+    "limits": "Elk Sentry-issue krijgt één ticket en een eerste analyse. Herhaalde gebeurtenissen werken de ontvangstbevestiging bij zonder een nieuwe modelrun; opnieuw opgedoken fouten krijgen per issue één vervolgbeurt per UTC-dag. Wijzigingen die mensen in het ticket aanbrengen, blijven staan. Veel verschillende issues kunnen toch veel analyses veroorzaken, gebruik daarom waar nodig de uitgavenlimieten van je agent en team.",
+    "recovery": "Controleer de leveringsgeschiedenis van de trigger als een ticket niet verschijnt. Herstel de toegang of repareer de bestemming, dan kan de bewaarde levering opnieuw worden geprobeerd. Test vanuit Sentry; Nu uitvoeren is niet beschikbaar. Om het geheim te vervangen, plak je het nieuwe geheim en druk je op Clientgeheim opslaan. Het opgeslagen geheim wordt nooit opnieuw getoond."
+  }
+}
