@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "문서",
-    "sections": {
-      "guides": "Nessie 사용하기",
-      "setup": "설정 및 연결"
+    "categories": {
+      "agents": {
+        "label": "에이전트",
+        "summary": "에이전트를 만들고, 대화하며, 일정과 이벤트에 따라 일하게 합니다."
+      },
+      "projects": {
+        "label": "프로젝트와 보드",
+        "summary": "작업을 프로젝트, 보드, 티켓으로 정리하고 대시보드에서 진행 상황을 확인합니다."
+      },
+      "documents": {
+        "label": "문서",
+        "summary": "사람과 에이전트와 함께 문서와 스프레드시트를 작성하고, 공유하고, 동기화합니다."
+      },
+      "clients": {
+        "label": "고객과 영업",
+        "summary": "모든 채널에서 고객에게 답하고, CRM을 관리하며, 목록의 사람들에게 연락합니다."
+      },
+      "computers": {
+        "label": "컴퓨터",
+        "summary": "에이전트에게 실제 컴퓨터를 주고, 이미 가진 AI 모델로 실행합니다."
+      },
+      "connect": {
+        "label": "설치 및 연결",
+        "summary": "Nessie를 설치하고, API를 사용하며, ChatGPT, Claude, MCP 도구를 연결합니다."
+      }
+    },
+    "menu": {
+      "expand": "{{category}}의 페이지 보기"
     },
     "search": {
       "label": "문서 검색",
