@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "प्रोजेक्ट किसलिए हैं",
+    "text": [
+      "प्रोजेक्ट काम के एक टुकड़े को शुरू से अंत तक रखता है: उसके बोर्ड और टिकट, उसके दस्तावेज़, उसकी बातचीतें और उसके डैशबोर्ड। लोग और एजेंट उसमें साथ-साथ काम करते हैं, और उसे खोलने वाला हर व्यक्ति एक ही तस्वीर देखता है: क्या हो चुका, क्या देर से चल रहा है और किसके पास क्या है।"
+    ]
+  },
+  "where": {
+    "title": "इन्हें कहाँ खोजें",
+    "items": [
+      "मुख्य नेविगेशन में <strong>Projects</strong> आपकी टीम के प्रोजेक्ट दिखाता है। किसी एक को फैलाकर उसके <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> और <strong>Settings</strong> तक पहुँचिए।",
+      "सूची के नीचे <strong>Browse all projects</strong> आपके संगठन के हर प्रोजेक्ट को दिखाता है, जिनमें वे भी शामिल हैं जिनमें आप नहीं हैं।",
+      "सूची के नीचे <strong>New project</strong>, और <strong>Create new</strong> → <strong>Project</strong>, दोनों एक नया प्रोजेक्ट शुरू करते हैं।",
+      "फ़ोन पर किसी प्रोजेक्ट को छूने से उसका बोर्ड खुलता है; बाकी सेक्शन उसी सूची में हैं।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "text": [
+      "आपको किसी टीम में साइन इन होना चाहिए। प्रोजेक्ट उस टीम का होता है जिसमें आप काम कर रहे हैं, और उसकी कोई चीज़ दूसरी टीमों को नहीं दिखती।"
+    ]
+  },
+  "create": {
+    "title": "एक प्रोजेक्ट बनाइए",
+    "steps": [
+      "<strong>Projects</strong> में <strong>New project</strong> चुनिए।",
+      "उसे एक <strong>Name</strong> दीजिए।",
+      "उसकी <strong>Visibility</strong> चुनिए: <strong>Public</strong> या <strong>Protected</strong>। यह बाद में बदला जा सकता है।",
+      "<strong>Create project</strong> चुनिए।"
+    ],
+    "after": [
+      "नए प्रोजेक्ट में एक बोर्ड है, <strong>Main board</strong>, जिसमें कॉलम To do, In progress, Review और Done हैं, और टिकट प्रकार Bug, Feature और Epic। इनमें से किसी का भी नाम बदलने या उसे बदलने के लिए देखिए <boards>बोर्ड और टिकट</boards>।"
+    ]
+  },
+  "overview": {
+    "title": "ओवरव्यू",
+    "text": [
+      "<strong>Overview</strong> प्रोजेक्ट का पहला पेज है। उसकी टाइलें <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> और <strong>Settings</strong> खोलती हैं, हर एक के छोटे आँकड़े के साथ: खुले टिकट, दस्तावेज़ आखिरी बार कब बदले, कितने चैनल और कितने लोग हैं।",
+      "टाइलों के नीचे, <strong>Your work</strong> आपको सौंपे गए खुले टिकट दिखाता है, जिनके साथ <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> और <strong>Awaiting approval</strong> के काउंटर हैं। <strong>Latest documents</strong> वह सूची देता है जो सबसे हाल में लिखी या बदली गई।"
+    ]
+  },
+  "people": {
+    "title": "लोग और दृश्यता",
+    "text": [
+      "सदस्य वे लोग हैं जो प्रोजेक्ट में काम करते हैं। कोई भी सदस्य, और किसी संगठन का कोई भी ओनर या एडमिन, प्रोजेक्ट बदल सकता है: उसकी सेटिंग, लोग, बोर्ड, कॉलम और फ़ील्ड।"
+    ]
+  },
+  "addPeople": {
+    "title": "लोगों को जोड़िए या हटाइए",
+    "steps": [
+      "प्रोजेक्ट की <strong>Settings</strong> खोलिए और <strong>People</strong> चुनिए। अधिकांश प्रोजेक्ट पेजों के ऊपर का <strong>Members</strong> वही सूची खोलता है।",
+      "<strong>Add to this project</strong> के अंतर्गत व्यक्ति खोजिए और <strong>Add</strong> चुनिए।",
+      "किसी को निकालने के लिए, उसके नाम के बगल में <strong>Remove from project</strong> चुनिए।"
+    ],
+    "after": [
+      "अगर प्रोजेक्ट आपके साइन-इन प्रोवाइडर की किसी टीम को दर्शाता है, तो उसके लोग वहीं सँभाले जाते हैं, और सूची यह बताती है।"
+    ]
+  },
+  "visibility": {
+    "title": "सार्वजनिक या संरक्षित",
+    "items": [
+      "<strong>Public</strong>: संगठन का कोई भी व्यक्ति प्रोजेक्ट ढूँढ और खोल सकता है।",
+      "<strong>Protected</strong>: उसे सिर्फ़ सदस्य और एडमिन खोल सकते हैं। बाकी लोग उसे <strong>Browse all projects</strong> में ताले के साथ देखते हैं, उसके नाम, विवरण और सदस्यों के साथ, ताकि जानें कि किससे पूछना है।"
+    ],
+    "after": [
+      "इसे <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong> में बदलिए। जैसे ही आप बदलाव करते हैं, पेज बताता है कि उसका मतलब क्या है।"
+    ]
+  },
+  "agents": {
+    "title": "प्रोजेक्ट में एजेंट",
+    "text": [
+      "एजेंट सदस्य नहीं होते; वे प्रोजेक्ट में उस चीज़ के ज़रिए काम करते हैं जो आप उन्हें देते हैं। किसी एजेंट को टिकट सौंपिए, किसी एजेंट को प्रोजेक्ट के किसी चैनल में जोड़िए, या Project Manager से बोर्ड सेट करवाइए, ताकि एजेंट अपने आप काम उठाएँ। <boards>बोर्ड और टिकट</boards> हर एक को समझाता है।",
+      "एजेंट आपके कंप्यूटरों पर जो कोडिंग काम करते हैं, वह <development>Development</development> में है। प्रोजेक्ट के साथ साझा कंप्यूटर <strong>Settings</strong> → <strong>Computers</strong> में सूचीबद्ध हैं।"
+    ]
+  },
+  "docs": {
+    "title": "दस्तावेज़, बातचीतें और डैशबोर्ड",
+    "items": [
+      "<strong>Docs</strong> प्रोजेक्ट का अपना दस्तावेज़ स्थान है: नोट्स, स्प्रेडशीट, फ़ाइलें और फ़ोल्डर। जो कोई प्रोजेक्ट खोल सकता है, वह उन्हें पढ़ सकता है, और प्रोजेक्ट के टिकटों पर काम करने वाले एजेंट उनका इस्तेमाल कर सकते हैं।",
+      "Overview पर <strong>Channels</strong> प्रोजेक्ट की सबसे व्यस्त बातचीत खोलता है। एक जोड़ने के लिए मुख्य नेविगेशन में <strong>Channels</strong> पर जाइए, प्रोजेक्ट की पंक्ति का मेनू खोलिए और <strong>Add channel to project</strong> चुनिए।",
+      "<strong>Dashboards</strong> प्रोजेक्ट से जुड़ी सेवाओं के लाइव आँकड़े दिखाता है। एक <strong>Blank dashboard</strong> से शुरू कीजिए, या <strong>Ask Dashboard Designer</strong> से अपनी ज़रूरत बताइए; देखिए <dashboards>डैशबोर्ड</dashboards>।"
+    ]
+  },
+  "general": {
+    "title": "नाम, विवरण और तस्वीर",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> में प्रोजेक्ट का <strong>Name</strong>, <strong>Description</strong> और <strong>Project picture</strong> है: एक इमोजी या अपलोड की गई फ़ोटो। जैसे ही आप बदलते हैं, बदलाव सहेजे जाते हैं। संगठन का हर व्यक्ति नाम, विवरण और सदस्य पढ़ सकता है, संरक्षित प्रोजेक्ट के भी।"
+    ]
+  },
+  "shortcut": {
+    "title": "एक शॉर्टकट जोड़िए",
+    "steps": [
+      "प्रोजेक्ट की <strong>Settings</strong> → <strong>General</strong> खोलिए।",
+      "<strong>Add to sidebar/tab bar</strong> चालू कीजिए।"
+    ],
+    "after": [
+      "प्रोजेक्ट अब आपके साइडबार में, या फ़ोन पर टैब बार में, अपनी तस्वीर के साथ अपनी जगह पाता है। यह शॉर्टकट सिर्फ़ आपका है: यह किसी और की नेविगेशन नहीं बदलता, और इसे जोड़ने के लिए आपको प्रोजेक्ट संपादित करने की अनुमति होना ज़रूरी नहीं। जो प्रोजेक्ट संग्रहित हो, या जिसे आप अब खोल नहीं सकते, वह सूची से हट जाता है।"
+    ]
+  },
+  "archive": {
+    "title": "प्रोजेक्ट संग्रहित कीजिए",
+    "steps": [
+      "<strong>Projects</strong> में प्रोजेक्ट की पंक्ति का मेनू खोलिए।",
+      "<strong>Archive project</strong> चुनिए, फिर <strong>Archive project</strong> से पुष्टि कीजिए।"
+    ],
+    "after": [
+      "संग्रहित प्रोजेक्ट सूची के नीचे <strong>Archived projects</strong> में चला जाता है। उसमें सब कुछ अब भी पढ़ा जा सकता है, पर कोई उसे संपादित नहीं कर सकता, या दस्तावेज़, बोर्ड या डैशबोर्ड नहीं जोड़ सकता, और उसके डैशबोर्ड अपना पुराना डेटा रखते हैं। उसे वापस लाने के लिए वहाँ उसकी पंक्ति का मेनू खोलिए और <strong>Restore</strong> चुनिए।"
+    ]
+  },
+  "delete": {
+    "title": "प्रोजेक्ट मिटाइए",
+    "steps": [
+      "प्रोजेक्ट की <strong>Settings</strong> → <strong>General</strong> खोलिए।",
+      "<strong>Delete project</strong> के अंतर्गत <strong>Delete project</strong> चुनिए, फिर <strong>Delete</strong>।"
+    ],
+    "after": [
+      "मिटाने को पलटा नहीं जा सकता। जब तक प्रोजेक्ट में दस्तावेज़ हैं या उसके साथ साझा कंप्यूटर हैं, Nessie मना करता है, और हर एक का लिंक देता है, ताकि कुछ गलती से न खोए। जो प्रोजेक्ट किसी टीम को दर्शाता है, उसे मिटाया नहीं जा सकता। जब आपको उसे बस हटाना हो, तो उसे संग्रहित कीजिए।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "items": [
+      "<strong>Member</strong>: प्रोजेक्ट में जोड़ा गया एक व्यक्ति। सदस्य उसे बदल सकते हैं।",
+      "<strong>Public</strong> और <strong>Protected</strong>: कौन प्रोजेक्ट खोल सकता है, ऊपर के अनुसार।",
+      "<strong>Starred</strong>: वे प्रोजेक्ट जिन्हें आपने स्टार किया है, आपकी सूची के ऊपर रखे जाते हैं।",
+      "<strong>Archived</strong>: किसी के वापस लाने तक सिर्फ़ पढ़ने योग्य।"
+    ]
+  },
+  "good": {
+    "title": "जानने लायक बातें",
+    "items": [
+      "एक प्रोजेक्ट एक टीम का होता है। किसी संगठन की टीमें अलग-अलग हैं: कोई दूसरी टीम कभी आपके प्रोजेक्ट नहीं देखती, उसके एडमिन भी नहीं।",
+      "किसी प्रोजेक्ट को सिर्फ़ सदस्य, और संगठन के ओनर व एडमिन, बदल सकते हैं। जो कोई उसे खोल सकता है, वह पढ़ सकता है और उसे सौंपे गए टिकटों पर काम कर सकता है।"
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "किसी प्रोजेक्ट का ओवरव्यू: बाईं ओर Projects सूची, जिसमें प्रोजेक्ट Overview, Boards, Docs, Dashboards और Settings में फैला है, और दाईं ओर Boards, Docs, Dashboards, Channels, People और Settings की टाइलें, व्यक्ति के काम और ताज़ा दस्तावेज़ों के ऊपर।",
+      "caption": "प्रोजेक्ट का ओवरव्यू, Projects सूची में उसके सेक्शनों के साथ।"
+    },
+    "create": {
+      "alt": "Create a project डायलॉग, जिसमें Name फ़ील्ड, Public पर सेट Visibility विकल्प और Create project बटन है।",
+      "caption": "एक प्रोजेक्ट बनाना।"
+    },
+    "people": {
+      "alt": "प्रोजेक्ट की People सेटिंग: तीन सदस्य, उनके ईमेल पते और हटाने का बटन, और उनके नीचे Add to this project के साथ एक Add बटन।",
+      "caption": "Settings → People।"
+    },
+    "archive": {
+      "alt": "Archive Spring menu launch? नाम का एक डायलॉग, जो समझाता है कि सब कुछ अब भी देखा जा सकता है पर कोई संपादित नहीं कर सकता, Cancel और Archive project बटनों के साथ।",
+      "caption": "संग्रहित करने से सब कुछ पढ़ने योग्य रहता है।"
+    }
+  }
+}
