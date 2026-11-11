@@ -1,0 +1,92 @@
+{
+  "intro": "Kada agent koristi pregledač — da rezerviše, naruči, objavi ili nešto potraži na sajtu — svaki korak možete pratiti iz razgovora, držati pregledač u sopstvenom prozoru dok radite nešto drugo i preuzeti kontrolu u bilo kom trenutku. Agent čeka dok vi imate kontrolu, a nastavlja kada mu je vratite.",
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>U razgovoru.</strong> Dok agent koristi svoj pregledač, njegova živa slika se nalazi u donjem desnom uglu razgovora, iznad polja za poruku.",
+      "<strong>Kolona Pregledač.</strong> Pritisnite <strong>Pregledač</strong> na traci s desne strane razgovora sa agentom. Na telefonu je <strong>Pregledač</strong> u zaglavlju razgovora.",
+      "<strong>Vaš sopstveni pregledač.</strong> Otvorite razgovor sa samim sobom i pritisnite <strong>Pregledač</strong>. Tu se prijavljujete na naloge koje koriste vaši agenti.",
+      "<strong>Ko sme da koristi pregledač.</strong> Otvorite agenta, pa <strong>Pristup</strong>, i pronađite prekidač <strong>Pregledač</strong> pod <strong>Pregledač u oblaku</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "steps": [
+      "Povežite nalog pregledača u oblaku. Vaš sopstveni ide pod <strong>Povezani nalozi</strong> u vašim podešavanjima; vlasnik ili administrator organizacije povezuje nalog firme ili tima pod <strong>Veze firme</strong>. Nessie pokreće pregledače u oblaku na Browserbase-u.",
+      "Uključite <strong>Pregledač</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikada ne otvara pregledač.",
+      "Jednom se prijavite na naloge koje agent treba da koristi, kao što je opisano pod <signIn>Prijave i lozinke</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Pratite ga dok radi",
+    "text": "Slika u uglu je pregledač agenta, uživo. Ispod nje jedan red kaže ko ima kontrolu — <strong>Ada ima kontrolu</strong> dok agent radi — uz dugme <strong>Preuzmi kontrolu</strong> pored. Pritisnite sliku da otvorite pregledač u koloni Pregledač, gde je veći.",
+    "alt": "Razgovor sa agentom Adom. U donjem desnom uglu mala živa slika njenog pregledača na sajtu avio-kompanije, sa „Ada ima kontrolu“ i dugmetom Preuzmi kontrolu ispod.",
+    "caption": "Ada rezerviše let; razgovor u svom uglu prikazuje njen pregledač."
+  },
+  "dot": {
+    "title": "Sakrijte ga, umanjite ili izvucite u poseban prozor",
+    "text": "Pokažite na malu tačku u gornjem desnom uglu slike i ona se otvara u tri dugmeta:",
+    "items": [
+      "<strong>Crveno — Sakrij pregled.</strong> Sakriva sliku za ovaj pregledač. Agent nastavlja, a sledeći pregledač koji otvori ponovo se pojavljuje. Pritisnite <strong>Pregledač</strong> na traci da vidite ovaj.",
+      "<strong>Žuto — Umanji pregled.</strong> Sažima sliku u mali dugmić u istom uglu. Pritisnite dugmić da se slika vrati.",
+      "<strong>Zeleno — Otvori u sopstvenom prozoru.</strong> Premešta pregledač u prozor koji možete postaviti bilo gde na ekranu."
+    ],
+    "alt": "Slika pregledača sa tačkom u uglu otvorenom u crveno, žuto i zeleno dugme.",
+    "caption": "Tačka se otvara u Sakrij pregled, Umanji pregled i Otvori u sopstvenom prozoru."
+  },
+  "window": {
+    "title": "Držite ga u sopstvenom prozoru",
+    "text": "Prozor ostaje iznad vaših drugih prozora, pa možete da pratite dok radite u drugoj aplikaciji. U aplikaciji Nessie Desktop to je prozor same aplikacije; u Chrome-u i Edge-u to je sopstveni prozor pregledača sa slikom u slici. Safari i Firefox ne mogu da naprave takav prozor, pa tamo koristite kolonu Pregledač. Dok je prozor otvoren, slika u uglu se povlači; vraća se kada zatvorite prozor.",
+    "videoLabel": "Osoba gleda kako agent Ada rezerviše let, premešta njen pregledač u sopstveni prozor, povećava prozor, preuzima kontrolu da izabere sedište i vraća je.",
+    "videoCaption": "Radnje agenta u ovom snimku su unapred zadate, na izmišljenom sajtu avio-kompanije.",
+    "sizesTitle": "Šta se prikazuje u svakoj veličini",
+    "sizes": [
+      "<strong>Mala:</strong> sama stranica. Pokažite na nju da vidite ko ima kontrolu i dugme <strong>Preuzmi kontrolu</strong>.",
+      "<strong>Šira:</strong> <strong>Nazad</strong>, <strong>Napred</strong>, <strong>Osveži</strong>, adresa stranice i ko ima kontrolu.",
+      "<strong>Veća:</strong> uz to i agentovi tabovi pri vrhu. Traka preuzima boju stranice koju prikazuje."
+    ],
+    "sizesAlt": "Isti prozor pregledača u tri veličine: samo stranica; stranica sa nazad, napred, osveži i adresom; i stranica sa tabovima pri vrhu."
+  },
+  "take": {
+    "title": "Preuzmite kontrolu i vratite je",
+    "steps": [
+      "Pritisnite <strong>Preuzmi kontrolu</strong> — na slici u uglu, u koloni Pregledač ili u prozoru. Iz ugla se pregledač otvara preko celog ekrana.",
+      "Red sada kaže <strong>Vi imate kontrolu</strong>, a zelena linija oko prozora pokazuje da je stranica vaša. Klikćite, skrolujte i kucajte kao u sopstvenom pregledaču; veći prozor vam takođe daje adresu, tabove, Nazad, Napred i Osveži.",
+      "Agent čeka: sve što pokuša u pregledaču biva odbijeno dok ne vratite kontrolu. I dalje čita razgovor, pa mu recite šta ste promenili.",
+      "Pritisnite <strong>Vrati Adi</strong>. Agent nastavlja sa stranice tačno onakve kakvu ste je ostavili."
+    ],
+    "alt": "Prozor pregledača sa „Vi imate kontrolu“ i dugmetom Vrati Adi, zelenom linijom oko prozora i izabranim sedištem 12A na stranici avio-kompanije.",
+    "someone": "Ako red kaže <strong>Neko drugi ima kontrolu</strong>, neka druga osoba koristi pregledač. <strong>Preuzmi kontrolu</strong> ostaje zasivljeno dok ona ne vrati kontrolu."
+  },
+  "signIn": {
+    "title": "Prijave i lozinke",
+    "items": [
+      "<strong>Prijavite se jednom.</strong> Otvorite razgovor sa samim sobom, pritisnite <strong>Pregledač</strong>, izaberite <strong>Tim</strong> i prijavite se na nalog kao i uvek. Nessie traži da potvrdite da je prijava deljena sa celim timom. Od tada agenti sa pristupom pregledaču rade na tom nalogu.",
+      "<strong>Lično ostaje lično.</strong> Izaberite <strong>Lično</strong> za svoje sopstvene naloge. Koriste se samo u vašim privatnim razgovorima sa sopstvenim agentima.",
+      "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica traži lozinku ili kod, agent vas to pita preko kartice u razgovoru. Ono što ukucate ide direktno u polje na toj stranici; agent to nikada ne vidi i ne čuva se u razgovoru."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "note": "Ada je ime agenta u primeru.",
+    "items": [
+      { "term": "Ada ima kontrolu", "meaning": "Agent radi u pregledaču. Možete da pratite ili da preuzmete kontrolu." },
+      { "term": "Vi imate kontrolu", "meaning": "Vi koristite pregledač. Agent čeka dok mu ne vratite kontrolu." },
+      { "term": "Vi imate kontrolu u drugom prozoru", "meaning": "Preuzeli ste kontrolu u drugom prozoru ili tabu. <strong>Preuzmi kontrolu ovde</strong> prebacuje je u ovaj." },
+      { "term": "Neko drugi ima kontrolu", "meaning": "Druga osoba koristi pregledač. Možete da pratite dok ne vrati kontrolu." },
+      { "term": "Niko nema kontrolu", "meaning": "Pregledač je otvoren i niko ga ne koristi." },
+      { "term": "Samo pregled", "meaning": "Možete da pratite ovaj pregledač, ali ne i da ga koristite; to može samo njegov privatni vlasnik." },
+      { "term": "Pregledač zatvoren", "meaning": "Agent je završio s pregledačem. Sopstveni prozor se sam zatvara malo kasnije." }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Slika u uglu se osvežava svakih pola sekunde; kolona Pregledač i sopstveni prozor osvežavaju se češće.",
+      "Slika u uglu samo prati. Ako zatvorite prozor u kome ste radili, vaša kontrola se sama završava i agent može da nastavi.",
+      "Na telefonu, ili kada je razgovor vrlo uzak, nema slike u uglu; koristite <strong>Pregledač</strong> u zaglavlju razgovora.",
+      "Snimci ekrana i fajlovi koje agent preuzme čuvaju se u Dokumentima, gde ih vaš tim može videti.",
+      "Nessie Browser, pregledač ugrađen u Nessie na vašem sopstvenom računaru, već se otvara kao sopstveni prozor. Još ne prikazuje sliku u razgovoru."
+    ]
+  }
+}
