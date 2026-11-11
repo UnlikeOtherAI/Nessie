@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Müügi uurimisagent võtab nimekirja ettevõtetest, mis sul juba on Dokumentides, selgitab välja, kes on iga ettevõte, hoiab leitu CRM-is ja kirjutab esimese sõnumi igale, kellega on mõtet ühendust võtta. Sõnumid ootavad jaotises <strong>Kliendid</strong> › <strong>Väljuv kast</strong>, kuni inimene need loeb ja vajutab Saada. Midagi ei lähe välja iseseisvalt.",
+      "See juhend seadistab ühe nullist, käivitab ühe ettevõttega katse ja skaleerib seejärel. Näide on õllevabrik Rush, mille agent uurib pube ja kirjutab maaomanikele."
+    ]
+  },
+  "pieces": {
+    "title": "Osad ja miks iga üks on eraldi",
+    "text": [
+      "Agent saab teha ainult seda, mida sa talle annad. Igaüks neist on oma luba: ühe sisselülitamine ei lülita sisse teist."
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Jagatud agent, kellel on selle töö juhised. Ainult jagatud agent saab valmistada väljuva kasti sõnumeid."
+      },
+      {
+        "term": "Tema mudel",
+        "meaning": "Tehisintellekt, mis kirjutab tema vastused. Töötab iga mudel, mida sinu organisatsioon pakub; võimekam mudel teeb paremat uurimistööd. Vaata <agents>Vali tema mudel</agents>."
+      },
+      {
+        "term": "Allikas Dokumentides",
+        "meaning": "Kaust, mis hoiab sinu ettevõtete nimekirja, jagatud agendiga jaotises <strong>Agendid, kellel on ligipääs</strong>, plus tema tööriistad <strong>Teadmistebaas</strong> ja <strong>Tabelid</strong> selle lugemiseks."
+      },
+      {
+        "term": "Uurimistööriistad",
+        "meaning": "<strong>Veebiotsing</strong> ja <strong>Veebi toomine</strong> jaotises <strong>Veeb ja uuringud</strong>, et ta saaks lugeda ettevõtete veebilehti ja avalikke registreid."
+      },
+      {
+        "term": "CRM-i tööriistad",
+        "meaning": "<strong>DeepCRM</strong>-i tööriistad, mis loevad, loovad ja uuendavad kirjeid ning märkmeid. Ta töötab CRM-is selle inimese nimel, kes palus."
+      },
+      {
+        "term": "Kliendikanal",
+        "meaning": "E-posti aadress või telefoninumber, millelt sõnumid lahkuksid. Agent peab olema sellele kanalile lisatud."
+      },
+      {
+        "term": "Väljuva kasti tööriistad",
+        "meaning": "<strong>Valmista ette kliendisõnumid</strong>, <strong>Loe tagasisaadetud sõnumeid</strong> ja <strong>Kirjuta kliendisõnumid ümber</strong>. Need panevad sõnumid väljuvasse kasti; ükski neist ei saada."
+      }
+    ],
+    "after": [
+      "Arvuti ei kuulu sellesse tööle. Nimekiri elab Dokumentides ja uurimine toimub veebis, seega jäta arvutid välja, kui töö ei vaja programmi, mis jookseb ainult seal."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Agent: <strong>Admin</strong> › <strong>Agendid</strong> › <strong>Jagatud</strong>, seejärel vahekaardid <strong>Ligipääs</strong> ja <strong>Seaded</strong>.",
+      "Allikas: <strong>Dokumendid</strong>, kaust sinu nimekirjaga, seejärel <strong>Jagamine ja seaded</strong>.",
+      "Kanal: <strong>Admin</strong> › <strong>Kliendid</strong>, seejärel kanali leht.",
+      "Tulemus: <strong>Kliendid</strong> › <strong>Väljuv kast</strong> › <strong>Vaata üle</strong>, ning kirjed jaotistes <strong>Kliendid</strong> › <strong>Kontaktid</strong> ja <strong>Ettevõtted</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Sinu ettevõtete nimekiri Dokumentides: tabel, kus on üks rida ettevõtte kohta ja soovitavalt iga rea jaoks püsiv ID. Vaata <spreadsheets>Tabelid</spreadsheets>.",
+      "Lühike dokument, mis ütleb, mida sa müüd ja mida tohib väita: tooted, mida nad teevad, ja mida mitte lubada. Agendi sõnumid ei tohiks öelda midagi, mida selles ei ole.",
+      "Meeskonna CRM. Vaata <crm>Kontaktid ja CRM</crm>.",
+      "E-posti kanal või telefoninumber Klientides, millelt sõnumid lahkuvad. Vaata <channels>Kliendikanaleid</channels>.",
+      "Organisatsiooni omanik või administraator, kellele anda üle need tööriistad, mida ainult nemad saavad lubada."
+    ]
+  },
+  "create": {
+    "title": "Loo agent",
+    "steps": [
+      "Kasuta meeskonnavahetajat, et valida meeskond, kellele agent töötab. Kõik allpool toimub selles meeskonnas.",
+      "Ava <strong>Admin</strong> › <strong>Agendid</strong> ja vajuta <strong>Uus agent</strong>.",
+      "Kirjelda töö agendi kujundajale, näiteks: „Jagatud agent, mis uurib pube meie nimekirjast Dokumentides, hoiab leitud CRM-is ja koostab meie kontrollimiseks esimese e-kirja. Ta ei saada kunagi midagi.“ Tee see <strong>Jagatuks</strong>.",
+      "Kontrolli nime, juhiseid ja mudelit jaotises <strong>Mustand</strong>, seejärel loo agent. See ilmub jaotisse <strong>Jagatud</strong>."
+    ],
+    "after": [
+      "Rohkem agentide loomise ja seadistamise kohta: <agents>Agendid</agents>."
+    ]
+  },
+  "source": {
+    "title": "Anna talle nimekiri Dokumentides",
+    "steps": [
+      "Ava <strong>Dokumendid</strong> ja kaust, kus on nimekiri ja sinu pakkumise dokument.",
+      "Ava <strong>Jagamine ja seaded</strong>. Jaotises <strong>Ligipääsuga agendid</strong> vali agent ja oota, kuni <strong>Salvestan…</strong> kaob.",
+      "Agendi vahekaardil <strong>Ligipääs</strong> kontrolli, et tööriistad <strong>Teadmistebaas</strong> ja <strong>Tabelid</strong> on sisse lülitatud. Ilma nendeta ei saa agent avada kausta, mis talle anti."
+    ],
+    "after": [
+      "Jaga ainult üht kausta, mida töö vajab, mitte kogu ruumi. Agent näeb ainult seda, mida sa talle jagad."
+    ]
+  },
+  "research": {
+    "title": "Lase tal uurida",
+    "text": [
+      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>web</strong> ja lülita sisse <strong>Veebiotsing</strong> ja <strong>Veebi toomine</strong>. See on piisav, et lugeda ettevõtete veebilehti, katalooge ja avalikke ärregistreid."
+    ],
+    "after": [
+      "Veebileht, mis nõuab sisselogimist või ei näita oma sisu lihtsa toomisega, vajab brauserit. See on omaniku või administraatori eraldi luba: vaata <browsers>Agendid brauseriga</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lase tal hoida, mida ta leiab",
+    "steps": [
+      "Agendi vahekaardil <strong>Ligipääs</strong> leia jaotis <strong>DeepCRM</strong>.",
+      "Lülita sisse rühmad kirjete lugemiseks ning kirjete ja märkmete loomiseks ja uuendamiseks. Kustutamine jäta välja.",
+      "Tööriist, mis on märgitud <strong>Väljas, kuni omanik või administraator selle annab</strong>, vajab, et üks neist selle sisse lülitaks."
+    ],
+    "after": [
+      "Agent töötab CRM-is selle inimese nimel, kes ta palus, nii et ta ei jõua kunagi kirjeni, mis see inimene ei pääse ligi."
+    ]
+  },
+  "channel": {
+    "title": "Ühenda ta kanaliga, millelt sõnumid lahkuvad",
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Kliendid</strong> ja e-posti kanal või telefoninumber, millelt sõnumid lahkuvad.",
+      "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong> ja vali ta. E-posti kanalil vali <strong>Päringul</strong>: „Loeb ja koostab mustandeid, kui palutakse. Vaata e-kiri üle ja vajuta ise Saada.“ Teistel kanalitel nimetatakse sama roll <strong>Aitab, kui palutakse</strong>.",
+      "Vajuta <strong>Lisa agent</strong>. Hoia alles iga agent, mis juba kanalile vastab; see aitab ainult siis, kui palutakse.",
+      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>client</strong> ja kontrolli, et <strong>Valmista ette kliendisõnumid</strong>, <strong>Loe tagasisaadetud sõnumeid</strong> ja <strong>Kirjuta kliendisõnumid ümber</strong> on sisse lülitatud."
+    ],
+    "after": [
+      "Tööriistad ja kanal on kaks eraldi sammu. Kui tööriistad on sees, aga agent ei ole kanalil, pole tal kust sõnumeid ette valmistada.",
+      "Kanal, mis on veel <strong>Ainult lugemine</strong>, sobib selleks: sõnumeid saab ette valmistada ja üle vaadata. Saatmine Nessiest vajab hiljem <strong>Aktiveeri saatmine</strong>, ja e-posti puhul vajutab alati inimene Saada."
+    ],
+    "figure": {
+      "alt": "Kanali lehe jaotis Agendid: iga agent oma rolliga ja rida teise lisamiseks, kus on valitud Aitab, kui palutakse.",
+      "caption": "Lisa agent kanalile rolliga, mis aitab ainult siis, kui palutakse. Inimene kinnitab kõik, mida ta saadaks."
+    }
+  },
+  "brief": {
+    "title": "Anna talle töö: esmalt üks ettevõte",
+    "text": [
+      "Kirjuta agendile kanalis, kus ta on, või vajuta tema lehel <strong>Ava vestlus</strong>. Alusta ühe ettevõttega, et saaksid iga sammu kontrollida enne, kui usaldad talle viiskümmend. Ütle, kus nimekiri on, mida salvestada, kuidas kirjutada ja mida mitte teha. Näiteks:"
+    ],
+    "example": "Uuri üks pub nimekirjast „Uuritavad pubid“ Dokumendid › Müük, alustades esimesest reast. Loe meie pakkumist „Mida me müüme“ ja ära väida midagi, mida seal ei ole. Kontrolli, kas pub on endiselt avatud ja kes seda juhib, kasutades tema veebilehte ja ärregistrit. Hoia bränd, koht ja ettevõte, mis seda opereerib, eraldi. Enne midagi loomist otsi CRM-ist pubi nime, aadressi ja registrikoodi järgi. Salvesta leitu koos allika aadressi, lugemise kuupääva ja sellega, kui kindel sa oled, ning märgi, mida ei õnnestunud leida. Seejärel valmista ette üks e-kiri inglise keeles, mida meie kontrollime, aadressile, mille pub avaldab, ja adresseeri pubi, kui sa ei tea, kes seda loeb. Maini kasutatud rida. Ära saada midagi.",
+    "after": [
+      "Nimeta täpne allikas. Agent, kellele antakse dokumentide kaust, loeb seda, millele sa talle osutad; ilma allikata võib ta leida mõne teise."
+    ]
+  },
+  "run": {
+    "title": "Mida näed, kui ta töötab",
+    "items": [
+      "Vestlus näitab agenti töötamas koos iga tööriistaga, mida ta kasutab: <strong>Kasutab KB töövihiku lugemist</strong> nimekirja jaoks, <strong>Kasutab veebiotsingut</strong> ja <strong>Kasutab veebi toomist</strong> uurimiseks, <strong>Kasutab DeepCRM-i</strong> kirjete jaoks, seejärel <strong>Valmista ette kliendisõnumid</strong>.",
+      "<strong>Peata</strong> ja <strong>Peata käitus</strong> on olemas kogu aeg. Võid talle kirjutada, kui ta töötab, näiteks et parandada ettevõtet, mille ta valis.",
+      "Kui ta on lõpetanud, vastab ta, mida ta leidis ja kuhu salvestas, ning kaardiga <strong>Vaata üle väljuvas kastis</strong>."
+    ]
+  },
+  "review": {
+    "title": "Kontrolli uurimist ja sõnumit",
+    "steps": [
+      "Ava kirje, mille agent nimetab jaotises <strong>Kliendid</strong>, ja loe, mida ta salvestas. Kontrolli üht või kahte fakti nende allikate vastu.",
+      "Vajuta tema kaardil <strong>Vaata üle väljuvas kastis</strong> või ava <strong>Kliendid</strong> › <strong>Väljuv kast</strong> › <strong>Vaata üle</strong>.",
+      "Ava sõnum. See tuleb esimesena, koos sellega, kellele see on. Selle all näitab <strong>Miks see sõnum</strong>, miks agent need valis, mida ta leidis ja millist tõendit kasutas. Kontrolli, et tõend osutab õigele reale ja õigele ettevõttele.",
+      "Muuda sõnu, kui soovid, ja seejärel saada see, ajasta see või jäta see inimesele, kes sellele kanalile vastab."
+    ],
+    "after": [
+      "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Loe tagasisaadetud sõnumeid</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
+      "Tõend valesti, näiteks vale rida või vale ettevõte? Ümberkirjutus muudab ainult teemat, teksti ja põhjust, mitte tõendit. Vajuta <strong>Jäta vahele</strong>, ütle agendile, mis oli valesti, ja palu tal valmistada asendus uue taotlusena, märkides oma põhjenduses, millist sõnumit see asendab. Vana taotlus hoiab juba seda aadressi ega võta seda kaks korda vastu. Vahele jäetud sõnum jääb jaotisse <strong>Vahele jäetud</strong>; see on kõrvale pandud, mitte kustutatud."
+    ],
+    "figure": {
+      "alt": "Väljuv kast: ettevalmistatud e-kirjad ülevaatamiseks vasakul, üks avatud paremal, kus on kõigepealt e-kiri, seejärel põhjus, miks agent just selle inimese valis, mida ta leidis ja tõendid.",
+      "caption": "Iga ettevalmistatud sõnum näitab agendi põhjuseid ja tõendeid. Jäta vahele, Saada tagasi agendile…, Ajasta… ja Saada e-kiri on kõik inimese otsused."
+    }
+  },
+  "learn": {
+    "title": "Paranda üks kord ja hoia õppetund",
+    "text": [
+      "Kui parandad agenti, palu tal sõnade kaupa salvestada õppetund sellele tööle, näiteks: „Salvesta see reeglina pubide uurimise kohta.“ Ta salvestab selle käsuga <strong>Mälu salvestamine</strong> ja võib selle sulle tagasi lugeda; palu seda teha ja kontrolli sõnastust.",
+      "Nii jagatud ruumis salvestatud õppetund hoitakse selle agendi ja selle ruumi jaoks. Hilisem töö seal saab seda kasutada isegi siis, kui agendi automaatne õppimine on välja lülitatud. See on märkus, mida agent loeb, mitte muudatus mudelis, ja see ei tee agendist mäletajat iga vestluse kohta.",
+      "Jagatud ruumi õppetunnid ei pruugi olla loetletud agendi vahekaardil <strong>Mälestused</strong> jaotistes <strong>Sinu</strong> või <strong>Jagatud meeskonnaga</strong>: need näitavad, mida agent on õppinud just sinuga isiklikult ja mida ta hoiab kogu meeskonna jaoks. Tühi vahekaart ei tähenda, et õppetund kadus; palu agendil see tagasi lugeda. Vaata <memories>Mida ta mäletab</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Skaleeri pärast head katset",
+    "steps": [
+      "Käivita üks ettevõte ja kontrolli kõike: kirjet, allikaid, sõnumit ja selle tõendit. Paranda juhised või salvesta õppetund kõige jaoks, mis oli valesti.",
+      "Käivita mõned veel, näiteks viis, ühes taotluses, ja kontrolli neid samamoodi.",
+      "Seejärel palu täielik arv. Ütle, mitu ettevõtet loeb, ja et ettevõte, mille ta tagasi lükkab, jääb ikka salvestatuks koos põhjusega ning asendatakse samast nimekirjast."
+    ],
+    "after": [
+      "Üks ettevalmistamise kutse hoiab kuni 25 sõnumit ja üks taotlus kuni 1000. Palu agendil hoida suur töö ühes taotluses: väljuv kast loetleb selle siis jaotises <strong>Taotlused</strong> ühe tööna. Sõnumit aadressile, mida taotlus juba hoiab, ei lisata kaks korda."
+    ]
+  },
+  "quality": {
+    "title": "Mis välja näeb hea uurimine",
+    "items": [
+      "<strong>Koht, bränd ja ettevõte on eraldi.</strong> Pubi võib kanda õllevabriku nime ja seda juhtida keegi teine. Kontrolli, kes seda opereerib, enne kui nimetad neid.",
+      "<strong>Kontaktid kuuluvad sinna, kust need leiti.</strong> Koha avalik postkast või broneerimisnumber on koha oma, mitte selle omaniku oma: hoia seda ettevõttega, mitte inimese kirjel. Arvatud aadresse ei kasutata.",
+      "<strong>Kirjuta sellele, kes aadressi loeb.</strong> Kui keegi ei tea, kes koha postkasti loeb, adresseeri koht, mitte nimetatud inimest.",
+      "<strong>Kuupäevad tähendavad seda, mida ütlevad.</strong> Kuupäev, millal ettevõte registreeriti, ei ole kuupäev, millal selle omanik selle koha üle võttis.",
+      "<strong>Praegu tegutsemine, praegu kontrollitud.</strong> Tabeli olek on vana uudis; praegune menüü või lahtiolekuajad on tõend.",
+      "<strong>Igal faktil on allikas:</strong> aadress, lugemise kuupäev ja see, kui kindel agent on. Kirja pannakse ka see, mida ta ei leidnud.",
+      "<strong>Tagasi lükatud ettevõtted jäetakse alles.</strong> Suletud, topeltkirje või väljaspool ulatust, uurimine ja põhjus jäävad CRM-i.",
+      "<strong>Kirjeid otsitakse enne loomist</strong> nime, aadressi ja registrikoodi järgi.",
+      "<strong>Sõnum väidab ainult seda, mida sa müüd,</strong> ilma hindade, säästude või kuupäevadeta, mis ei ole sinu pakkumise dokumendis."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Päringul",
+        "meaning": "Agendi roll e-posti kanalil: ta loeb ja koostab mustandeid ainult siis, kui palutakse, ja inimene vajutab Saada."
+      },
+      {
+        "term": "Ainult lugemine",
+        "meaning": "E-posti kanal, mida Nessie loeb, kuid millelt ta veel ei saada. Sõnumite ettevalmistamine töötab siiski."
+      },
+      {
+        "term": "Vaatamiseks",
+        "meaning": "Ettevalmistatud sõnum, mis ootab inimest väljuvas kastis."
+      },
+      {
+        "term": "Agendi juures",
+        "meaning": "Sõnum, mille saatsid tagasi koos märkusega, ootab agendi ümberkirjutust."
+      },
+      {
+        "term": "Ümber kirjutatud",
+        "meaning": "Agendi ümberkirjutus sõnumile, mille saatsid tagasi, ootab sinu märkuse kõrval."
+      },
+      {
+        "term": "Vahele jäetud",
+        "meaning": "Kõrvale pandud ilma saatmata. <strong>Vaata uuesti üle</strong> toob selle tagasi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ettevalmistamine ei saada midagi. Ainult inimene, kes saab sellel kanalil vastata, saab selle sõnumeid saata.",
+      "Agendi vahekaardil <strong>Ligipääs</strong> olev <strong>Kontrolli ligipääsu</strong> ütleb lihtsate sõnadega, mida ta ulatub ja miks.",
+      "Agendi uurimine töötab tema mudelil ja kasutab sinu meeskonna krediite, välja arvatud juhul, kui tema mudel töötab sinu arvutis: vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
+      "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>."
+    ]
+  }
+}
