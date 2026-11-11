@@ -1,0 +1,98 @@
+{
+  "intro": "Trigeris pamodina aģentu, neviens to neprasot: katru darbdienu plkst. 9, ik piecpadsmit minūtes, kad ienāk e-pasts, kad uzdevums pāriet kolonnā vai kad tiek saglabāts dokuments. Aģents veic darbu, ieraksta atrasto tur, kur esat izvēlējies, un klusē, ja nav nekā jauna.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Pajautājiet sarunā.</strong> Pastāstiet aģentam, ko darīt un kad, — “katru pirmdienu plkst. 8 apkopo pagājušās nedēļas uzdevumus” — un tas pats saglabā grafiku.",
+      "Aģenta lapa → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>: viss, kas pamodina šo aģentu.",
+      "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong>: visi komandas trigeri ar filtriem pēc aģenta, projekta, veida un statusa.",
+      "Jūsu <strong>Personīgā asistenta</strong> saruna → <strong>Trigeri</strong>: trigeri, ko esat iestatījis savam asistentam. Tos redz tikai jūs.",
+      "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Trigeri koplietotam aģentam tiek iestatīti un mainīti organizācijas īpašnieka vai administratora lomā. Ikviens sarunā var lūgt aģentam ieplānot kaut ko tieši viņam.",
+      "Aģentam jau jābūt tajā kanālā, kur trigeris ieraksta. Uzdevumu un dokumentu trigeri ieraksta publiskā projekta kanālā, tāpēc ikviens, kas var redzēt darbu, var lasīt aģenta pavedienu par to."
+    ]
+  },
+  "types": {
+    "title": "Kas var pamodināt aģentu",
+    "items": [
+      "<strong>Grafiks</strong> — vienreiz noteiktā laikā vai atkārtotā grafikā, piemēram, <strong>Darbdienās 9:00</strong>, jūsu izvēlētajā laika joslā.",
+      "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
+      "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
+      "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie, izmantojot šī trigera paša atslēgu.",
+      "<strong>Uzdevuma izmaiņa</strong> — kad persona pārvieto uzdevumu kolonnā darba sākšanai. Katram uzdevumam ir sava darba pavediens.",
+      "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
+      "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
+      "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Ieplānojiet aģentam grafiku",
+    "steps": [
+      "Atveriet aģenta lapu → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>.",
+      "Ievadiet <strong>Trigera nosaukumu</strong>, piemēram, “Rīta piegāžu pārbaude”, un sadaļā <strong>Trigera veids</strong> izvēlieties <strong>Grafiks</strong>.",
+      "Pārbaudiet <strong>Aģentu</strong> un izvēlieties <strong>Kanālu</strong>, kurā tas ieraksta.",
+      "Sadaļā <strong>Grafika režīms</strong> izvēlieties <strong>Vienreiz</strong> un laiku sadaļā <strong>Palaist</strong>, vai <strong>Cron</strong> atkārtotam grafikam.",
+      "Atkārtotam grafikam izvēlieties kādu no sadaļas <strong>Atkārtot</strong> variantiem — <strong>Ik stundu</strong>, <strong>Ik dienu 9:00</strong>, <strong>Darbdienās 9:00</strong>, <strong>Ik nedēļu pirmdienās 9:00</strong> vai <strong>Ik mēnesi 1. datumā 9:00</strong> — un pārbaudiet <strong>Laika joslu</strong>. <strong>Papildu</strong> ļauj ievadīt jebkuru citu laiku. Rindā zem izvēlēm redzams, kad tas tiks palaists.",
+      "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Apkopot klusās izpildes vienā statusa ziņojumā</strong>: izpilde bez jauna satura rediģē tā pēdējo ziņu, nevis pievieno jaunu.",
+      "Nospiediet <strong>Izveidot trigeri</strong>."
+    ],
+    "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku.",
+    "figureAlt": "Trigera izveide: Cron grafiks, kas atkārtojas darbdienās plkst. 9:00 Europe/London laika joslā",
+    "figureCaption": "Grafiks: kad tas atkārtojas, kurā laika joslā un vai klusās izpildes paliek klusas."
+  },
+  "chat": {
+    "title": "Ieplānojiet no sarunas",
+    "items": [
+      "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Ja tas nezina jūsu laika joslu, tas to pajautās.",
+      "Pajautājiet tam nosūtīt precīzu ziņu noteiktā laikā — atgādinājumu, piezīmi komandai — un tas saglabās ziņu vārd pa vārdam.",
+      "Pajautājiet “ko jūs esat ieplānojis?”, lai saņemtu sarakstu, un pajautājiet atcelt vienu, lai to apturētu. Tie parādās arī pie tā trigeriem."
+    ]
+  },
+  "manage": {
+    "title": "Palaidiet, pauzējiet vai labojiet trigeri",
+    "items": [
+      "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās sadaļā <strong>Nesenās piegādes</strong>.",
+      "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to.",
+      "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",
+      "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal kā jūs, kad esat novērsis cēloni."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Aktīvs</strong> — tas tiks izpildīts nākamajā laikā vai notikumā.",
+      "<strong>Pauzēts</strong> — kāds to ir pauzējis vai tas ir sasniedzis laiku <strong>Apturēt pēc</strong>.",
+      "<strong>Kļūda</strong> — pēdējā izpilde neizdevās; lapā ir norādīts iemesls.",
+      "<strong>Nepieciešama atkārtota autorizācija</strong> — tas vairs nevar pierādīt, kā kāds darbojas, piemēram, pēc tam, kad mainījās pieteikšanās. Atkārtoti autorizējiet to, lai atsāktu."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Grafiks darbojas kā persona, kura to iestatīja, ar viņas piekļuvi. Ja šī persona pamet organizāciju, komandu vai kanālu, grafiks apstājas un par to paziņo.",
+      "Plānota izpilde ziņo tikai par izņēmumiem. Ja nav nekā jauna, aģents var pabeigt darbu, neko neierakstot.",
+      "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
+      "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
+      "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>.",
+      "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Pārvērtiet Sentry problēmas kļūdu uzdevumos",
+    "steps": [
+      "Izveidojiet trīs epikus savā projektu dēlī uzraugāmajām jomām, piemēram, Bugs - Admin, Bugs - API un Bugs - Apps. Izveidojiet aģentu sākotnējai pārskatīšanai un izvēlieties tā modeli.",
+      "Atveriet aģenta lapu → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>. Izvēlieties <strong>Webhook</strong>, pēc tam <strong>Sentry</strong> sadaļā <strong>Webhook avots</strong>.",
+      "Izvēlieties <strong>Nessie projektu</strong>, <strong>Dēli</strong> un kļūdas <strong>Uzdevuma veidu</strong>. Sadaļā <strong>Maršrutēt Sentry projektus uz epikiem</strong> ievadiet katra Sentry projekta slug un izvēlieties tā epiku.",
+      "Lai ierobežotu noslogojumu, atstājiet <strong>Jaunas un atkārtoti parādījušās problēmas</strong>. <strong>Katrs kļūdas notikums</strong> prasa Sentry Business vai Enterprise un kļūdu webhook abonementu.",
+      "Sentry izveidojiet iekšēju integrāciju. Ielīmējiet tās klienta noslēpumu laukā <strong>Sentry klienta noslēpums</strong> un nospiediet <strong>Izveidot trigeri</strong>. Nokopējiet iegūto <strong>Webhook URL</strong> Sentry un abonējiet problēmu webhook.",
+      "Nessie <strong>Lietotnēs</strong> pievienojiet projektam kopīgu tikai lasīšanas Sentry integrācijas pilnvaru un piešķiriet aģentam tā pārskatītos lasīšanas rīkus. Aģenta cilnē <strong>Piekļuve</strong> ieslēdziet <strong>Lasīt uzdevumu</strong> un <strong>Atjaunināt uzdevumu</strong>. Izmantojiet galamērķa projekta kanālu un pasakiet aģentam saglabāt esošo aprakstu, pievienojot atradumus."
+    ],
+    "limits": "Katrai Sentry problēmai ir viens uzdevums un sākotnējā analīze. Atkārtoti notikumi atjaunina tās saņemšanas ierakstu bez jaunas modeļa izpildes; atkārtoti parādījušām problēmām ir atļauta viena turpmākā analīze katrai problēmai UTC dienā. Cilvēku izmaiņas uzdevumā paliek spēkā. Daudzas dažādas problēmas tomēr joprojām var izraisīt daudzas analīzes, tāpēc vajadzības gadījumā izmantojiet sava aģenta un komandas tēriņu ierobežojumus.",
+    "recovery": "Ja uzdevums neparādās, pārbaudiet trigera piegādes vēsturi. Atjaunojiet piekļuvi vai salabojiet galamērķi, un saglabātā piegāde var mēģināt vēlreiz. Testējiet no Sentry; Palaist tagad nav pieejams. Lai nomainītu noslēpumu, ievadiet jauno un nospiediet Saglabāt klienta noslēpumu. Saglabātais noslēpums vairs netiek rādīts."
+  }
+}
