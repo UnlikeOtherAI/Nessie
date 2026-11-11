@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "接続したソースの役割",
+    "text": [
+      "作業がすでにGitHub、Jira、Linear、Trelloにあるなら、移動させる必要はありません。ボードに接続すると、それらの課題がNessie自身のチケットと並んでボードに表示されます。そのため、人とエージェントが1つのボードで作業できます。ボードがソースを読み取るだけにするか、変更も可能にするかは、あなたが決められます。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "ボードで、<strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>の順に選びます。",
+      "ソースが接続されたボードでは、<strong>Configure</strong>に各ソースと<strong>Sync</strong>が一覧表示され、最後に更新された日時も表示されます。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "プロジェクトのメンバーであるか、組織のオーナーまたは管理者である必要があります。",
+      "作業を閲覧できるプロバイダーのアカウントが必要です。同期はあなたの権限で実行されるため、ボードにはあなたのアカウントで見える内容が表示されます。",
+      "GitHubの場合は、アカウントメニューから<strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>Project tools</strong>の順に開き、アカウントを接続します。リポジトリへのアクセスと、ライブ更新のためのWebhook管理の権限が必要です。代わりに、従来型の個人アクセストークンを使うこともできます。その場合は、<code>repo</code>、<code>read:project</code>、<code>read:org</code>を付与します。ライブ更新には<code>admin:repo_hook</code>も追加します。追加しない場合、Nessieは数分ごとに変更を確認します。"
+    ]
+  },
+  "connect": {
+    "title": "ソースを接続する",
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Connected sources</strong>を開き、<strong>Connect a source</strong>を選びます。",
+      "<strong>Account</strong>で、すでに接続済みのアカウントを選ぶか、新しく接続します。新しく接続する場合は、プロバイダーに<strong>Sign in to</strong>するか、キーを貼り付けます。GitHubの場合は、<strong>Personal access token</strong>を貼り付けます。",
+      "<strong>What to bring in</strong>で、リポジトリ、プロジェクト、ボード、またはチームを選びます。",
+      "<strong>Add source</strong>を選びます。最初の同期が始まり、作業がボードに表示されます。"
+    ],
+    "after": [
+      "1つのボードに複数のソースを接続できます。ボード独自のNessieチケットは、接続したソースのチケットと並んで残ります。"
+    ]
+  },
+  "mapping": {
+    "title": "ステータス、フィールド、担当者を対応付ける",
+    "text": [
+      "最初の同期の後、ソースの設定にNessieが見つけた内容が表示されます。各項目をどこに配置するかは、あなたが決めます。"
+    ],
+    "items": [
+      "<strong>States</strong>：プロバイダーの各ステータスを、どの列の段階に属させるかを決めます。列ごとに<strong>Default</strong>を1つ選んでおくと、Nessieでカードを移動したときに、使うべきステータスがわかります。",
+      "<strong>Fields</strong>：プロバイダーの各フィールドを取り込むかどうかを決めます。例えば、ラベルとして取り込むか、<strong>Not imported</strong>（取り込まない）にするかを選びます。",
+      "<strong>People</strong>：プロバイダー側の各人物が、Nessieのどの人に当たるかを決めます。プロバイダーがメールアドレスを共有している場合は、<strong>Matched by email</strong>（メールアドレスで照合）されます。残りは手動で選びます。<strong>Not linked</strong>（未リンク）のままの人は、プロバイダーの名前がカードにそのまま表示されます。",
+      "<strong>Write mode</strong>：<strong>Read only</strong>にすると、プロバイダーが管理を続けます。そのため、チケットの段階が変わるような移動は拒否されます。<strong>Read & write</strong>にすると、ボード上の移動が、接続したアカウントの権限でプロバイダー側の課題にも反映されます。"
+    ]
+  },
+  "sync": {
+    "title": "最新の状態に保つ",
+    "text": [
+      "各ソースは、最新の状態を保つ方法を示しています。<strong>Live updates</strong>（ライブ更新）、数分ごとの<strong>Checks every</strong>（確認間隔）、または<strong>Manual sync only</strong>（手動同期のみ）のいずれかです。<strong>Sync now</strong>を押すと、変更がすぐに取得されます。問題が起きた場合、ソースは原因を示し、その横に対処法を表示します。<strong>Reconnect</strong>、<strong>Connect as me</strong>、<strong>Edit the mapping below</strong>、または<strong>Retry now</strong>のいずれかです。<strong>Pause</strong>で同期を止め、<strong>Resume</strong>で再開します。"
+    ]
+  },
+  "watchers": {
+    "title": "接続した作業が変わったら知らせる",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong>では、最初に取り込まれた後にプロバイダー側で接続済みのチケットが移動または再割り当てされたときに、通知を受け取る人を指定します。Nessieで行った変更と、Nessie独自のチケットは、通知の対象になりません。"
+    ]
+  },
+  "linear": {
+    "title": "複数のボードにまたがるLinearチーム",
+    "text": [
+      "Linearの接続では、チーム全体、または選んだLinearプロジェクトを取り込めます。各プロジェクトは、このプロジェクトまたは別のプロジェクトにある専用のボードに割り当てられます。この設定ができるのは、Linearアカウントを接続した本人だけです。これらのボードでは、列はLinearが管理します。列の名前、順序、新しいステータスはLinearに従い、移動はLinearの正確なステータスを使います。"
+    ]
+  },
+  "remove": {
+    "title": "ソースを削除する",
+    "text": [
+      "ソースの<strong>Remove</strong>を選びます。そのチケットは、通常のチケットとしてボードに残り、更新は止まります。プロバイダー側では何も削除されません。"
+    ]
+  },
+  "words": {
+    "title": "表示される言葉の意味",
+    "items": [
+      "<strong>Ready</strong>：通常どおり同期しています。",
+      "<strong>Paused</strong>：誰かが再開するまで、同期は停止しています。",
+      "<strong>The provider stopped accepting this connection</strong>（プロバイダーがこの接続を受け付けなくなりました）：<strong>Reconnect</strong>で、もう一度サインインしてください。",
+      "<strong>Its account owner is no longer an active member</strong>（アカウントの所有者が、もうアクティブなメンバーではありません）：ほかの人が<strong>Connect as me</strong>で接続し直します。",
+      "<strong>Something in its mapping needs a decision</strong>（対応付けの中に決める必要のある項目があります）：新しいステータスまたはフィールドの配置先が必要です。",
+      "<strong>Syncing keeps failing</strong>（同期が失敗し続けています）：<strong>Retry now</strong>を試してください。それでも失敗する場合は、プロバイダーでそのアカウントのアクセス権を確認してください。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "接続したチケットには、プロバイダーのキーと、元の課題へのリンクが表示されます。",
+      "読み取り専用モードでは、ステータス、担当者、タイトルはプロバイダーが管理します。Nessieで書いたコメントは、Nessieに残ります。",
+      "優先度とカスタムフィールドは、プロバイダーに書き戻されません。",
+      "GitHub Projectsのボードは、読み取り専用です。",
+      "ボードを削除するときは、ソースをチケットと一緒に別のボードへ移すことができます。詳しくは<boards>ボードとチケット</boards>をご覧ください。"
+    ]
+  },
+  "triage": {
+    "title": "新しいGitHubの課題をトリアージする",
+    "text": [
+      "接続したGitHubリポジトリの新しい課題のトリアージを、CTOまたはAgent Designerに依頼できます。使用するボード、ラベルと優先度の選び方、重複をいつクローズしてよいかを伝えてください。例えば、「新しいKelpieの課題は、バグと機能要望にラベルを付け、優先度を設定してください。本当に重複している場合は、リンクしてクローズしてください。重複かどうか不確かな場合は開いたままにしてください。トリアージのみを行い、実装は行わないでください。」のように依頼します。プロジェクト、リポジトリ、エージェント自身のIDは、エージェントが解決します。内部のIDを入力する必要はありません。"
+    ],
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Connected sources</strong>で、<strong>Read & write</strong>を選んでリポジトリを接続します。接続したGitHubアカウントがWebhookを許可している場合、Nessieはライブ更新を登録します。",
+      "ルールの設定は、組織のオーナーまたは管理者に依頼する必要があります。直接の会話では、所有者がCTOに<strong>Project operator</strong>の権限を与えていれば、CTOが自分のトリガーを設定できます。または、Agent DesignerにCTOの設定を依頼します。CTOは、そのプロジェクトの公開チャンネルにすでに参加しており、必要なチケット用のツールを持っている必要があります。",
+      "エージェントは、保存したトリガーへのリンクで返信します。リンクを開くと、リポジトリ、指示、投稿先を確認できます。同じルールは<strong>Admin</strong> → <strong>Automations</strong>にあり、イベントは<strong>New GitHub issue</strong>（新しいGitHubの課題）です。そこで一時停止または編集するか、エージェントに依頼してください。"
+    ],
+    "after": [
+      "ご自身でルールを設定することもできます。<strong>Admin</strong> → <strong>Automations</strong> → <strong>New trigger</strong>の順に選びます。エージェントを選び、<strong>Event</strong>で<strong>New GitHub issue</strong>を選びます。",
+      "対象になるのは、ルールを設定した後に作成された課題だけです。過去の課題、コメント、編集、Webhookの再送は、トリアージを新たに開始させません。届いた課題ごとに、選んだチャンネルに専用の会話が作られます。",
+      "エージェントは、プロジェクトのチケットを比較し、届いた課題のラベル、優先度、コメント、クローズの状態を変更できます。ラベル、コメント、クローズはGitHubに書き戻されます。優先度はNessieに残ります。トリアージによって、エージェントがコンピューターにアクセスしたり、実装作業を始めたりすることはありません。"
+    ]
+  }
+}
