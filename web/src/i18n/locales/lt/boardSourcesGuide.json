@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Kam skirti prijungti šaltiniai",
+    "text": [
+      "Jei jūsų darbas jau gyvena GitHub, Jira, Linear ar Trello, jo perkelti nereikia. Prijunkite jį prie lentos, ir jo problemos ten pasirodys kaip užduotys šalia Nessie savųjų, todėl žmonės ir agentai dirba iš vienos lentos. Jūs nusprendžiate, ar lenta tik skaito jas, ar gali jas ir keisti."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "Lentoje: <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong> → <strong>Prijungti šaltiniai</strong>.",
+      "Lentoje su šaltiniais <strong>Konfigūruoti</strong> taip pat išvardija kiekvieną šaltinį su <strong>Sinchronizuoti</strong> ir nurodo, kada jis paskutinį kartą atsinaujino."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Turite būti projekto narys arba organizacijos savininkas ar administratorius.",
+      "Reikia paskyros pas tiekėją, kuri mato darbą. Sinchronizacija vykdoma jūsų vardu, todėl lenta rodo tai, ką matote jūsų paskyra.",
+      "GitHub atveju atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> → <strong>Projektų įrankiai</strong> ir prijunkite savo paskyrą. Jai reikia prieigos prie saugyklos ir leidimo valdyti jos webhook'us tiesioginiams atnaujinimams. Vietoj jo galite naudoti klasikinį asmeninį prieigos žetoną su <code>repo</code>, <code>read:project</code> ir <code>read:org</code>. Tiesioginiams atnaujinimams pridėkite <code>admin:repo_hook</code>; be jo Nessie tikrina pakeitimus kas kelias minutes."
+    ]
+  },
+  "connect": {
+    "title": "Prijunkite šaltinį",
+    "steps": [
+      "Atidarykite <strong>Lentos nustatymai…</strong> → <strong>Prijungti šaltiniai</strong> ir pasirinkite <strong>Prijungti šaltinį</strong>.",
+      "Skiltyje <strong>Paskyra</strong> pasirinkite paskyrą, kurią jau esate prijungę, arba prijunkite naują: <strong>Prisijunkite prie</strong> tiekėjo, įklijuokite raktą ar, GitHub atveju, įklijuokite savo <strong>Asmeninį prieigos žetoną</strong>.",
+      "Skiltyje <strong>Ką įtraukti</strong> pasirinkite saugyklą, projektą, lentą ar komandą.",
+      "Pasirinkite <strong>Pridėti šaltinį</strong>. Prasideda pirmoji sinchronizacija, ir darbas pasirodo lentoje."
+    ],
+    "after": [
+      "Lentoje gali būti daugiau nei vienas šaltinis, o jos pačios Nessie užduotys lieka šalia jų."
+    ]
+  },
+  "mapping": {
+    "title": "Suderinkite būsenas, laukus ir žmones",
+    "text": [
+      "Po pirmosios sinchronizacijos šaltinio nustatymuose matote, ką Nessie rado, ir nusprendžiate, kur kiekviena dalis turi eiti:"
+    ],
+    "items": [
+      "<strong>Būsenos</strong>: kuriam stulpelio etapui priklauso kiekviena tiekėjo būsena. Kiekvienam stulpeliui pasirinkite vieną <strong>Numatytąją</strong>, kad perkeliant kortelę Nessie žinotų, kurią būseną naudoti.",
+      "<strong>Laukai</strong>: ar kiekvienas tiekėjo laukas importuojamas, pavyzdžiui kaip žymos, ar <strong>Neimportuojamas</strong>.",
+      "<strong>Žmonės</strong>: kas tiekėjo pusėje yra kas Nessie. Žmonės <strong>Susieti pagal el. paštą</strong>, kai tiekėjas pateikia adresą; likusius pasirinkite patys. Kas lieka <strong>Nesusietas</strong>, kortelėje išlaiko savo vardą iš tiekėjo.",
+      "<strong>Rašymo režimas</strong>: <strong>Tik skaitymui</strong> palieka valdymą tiekėjui, todėl perkėlimas, keičiantis užduoties etapą, atmetamas. <strong>Skaitymas ir rašymas</strong> leidžia perkelti problemą tiekėjo sistemoje, veikiant paskyrai, kuri ją prijungė."
+    ]
+  },
+  "sync": {
+    "title": "Laikykite atnaujintą",
+    "text": [
+      "Kiekvienas šaltinis nurodo, kaip išlieka aktualus: <strong>Tiesioginiai atnaujinimai</strong>, <strong>Tikrina kas</strong> kelias minutes arba <strong>Tik rankinė sinchronizacija</strong>. <strong>Sinchronizuoti dabar</strong> atsiunčia pakeitimus iš karto. Jei kas nors nutinka, šaltinis parodo, kas tai, ir šalia pasiūlo taisymą: <strong>Prijungti iš naujo</strong>, <strong>Prijungti kaip mane</strong>, <strong>Redaguoti toliau esantį susiejimą</strong> arba <strong>Bandyti dabar</strong>. <strong>Pristabdyti</strong> ir <strong>Tęsti</strong> sustabdo ir vėl paleidžia sinchronizavimą."
+    ]
+  },
+  "watchers": {
+    "title": "Pranešti žmonėms, kai keičiasi prijungtas darbas",
+    "text": [
+      "<strong>Lentos nustatymai…</strong> → <strong>Stebėtojai</strong> nurodo žmones, kurie gauna įspėjimą, kai prijungta užduotis tiekėjo sistemoje perkeliama ar perskiriama po to, kai buvo pirmą kartą importuota. Pakeitimai, padaryti Nessie, ir Nessie savos užduotys jiems įspėjimų nesiunčia."
+    ]
+  },
+  "linear": {
+    "title": "Linear komandos keliose lentose",
+    "text": [
+      "Linear prijungimas gali importuoti visą komandą ar pasirinktus Linear projektus ir kiekvieną projektą nukreipti į savo lentą — šiame projekte ar kitame. Tai gali nustatyti tik asmuo, prijungęs Linear paskyrą. Tose lentose stulpelius tvarko Linear: jų pavadinimai, tvarka ir naujos būsenos seka Linear, o perkėlimai naudoja tikslią Linear būseną."
+    ]
+  },
+  "remove": {
+    "title": "Pašalinti šaltinį",
+    "text": [
+      "Pasirinkite <strong>Pašalinti</strong> prie šaltinio. Jo užduotys lieka lentoje kaip įprastos užduotys ir nustoja atsinaujinti. Tiekėjo sistemoje nieko neištrinama."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Paruoštas</strong>: sinchronizuojama įprastai.",
+      "<strong>Pristabdytas</strong>: sinchronizavimas sustabdytas, kol kas nors jį atnaujins.",
+      "<strong>Tiekėjas nebepriima šio prisijungimo</strong>: prisijunkite iš naujo su <strong>Prijungti iš naujo</strong>.",
+      "<strong>Jo paskyros savininkas nebėra aktyvus narys</strong>: kas nors kitas prijungia ją su <strong>Prijungti kaip mane</strong>.",
+      "<strong>Kažkas jo susiejime reikalauja sprendimo</strong>: naujai būsenai ar laukui reikia vietos.",
+      "<strong>Sinchronizavimas nuolat nepavyksta</strong>: pabandykite <strong>Bandyti dabar</strong>; jei nepavyksta ir toliau, patikrinkite paskyros prieigą tiekėjo sistemoje."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Prijungta užduotis rodo tiekėjo raktą ir nuorodą atgal į problemą.",
+      "Tik skaitymo režimu tiekėjas valdo užduoties būseną, vykdytoją ir pavadinimą. Nessie parašyti komentarai lieka Nessie.",
+      "Prioritetai ir pasirinktiniai laukai į tiekėją negrąžinami.",
+      "GitHub Projects lentos yra tik skaitomos.",
+      "Pašalinant lentą, siūloma perkelti jos šaltinius į kitą lentą kartu su užduotimis; žr. <boards>Lentos ir užduotys</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Sortuokite naujas GitHub problemas",
+    "text": [
+      "Paprašykite savo CTO ar Agento kūrėjo sortuoti naujas problemas iš prijungtos GitHub saugyklos. Pasakykite, kurią lentą naudoti, kaip rinktis žymas ir prioritetą bei kada dublikatą galima uždaryti. Pavyzdžiui: „Naujoms Kelpie problemoms pažymėk klaidas ir funkcijų prašymus, nustatyk prioritetą, susik ir uždaryk tikrus dublikatus. Abejotinus dublikatus palik atvirus. Tik sortuok; nieko neįgyvendink.“ Agentas pats išsprendžia projektą, saugyklą ir savo tapatybę už jus; vidinių ID pateikti nereikia."
+    ],
+    "steps": [
+      "Saugyklą prijunkite <strong>Lentos nustatymai…</strong> → <strong>Prijungti šaltiniai</strong> su <strong>Skaitymas ir rašymas</strong>. Nessie užregistruoja tiesioginius atnaujinimus, kai prijungta GitHub paskyra leidžia webhook'us.",
+      "Taisyklės paprašo organizacijos savininkas ar administratorius. Tiesioginiame pokalbyje CTO gali nustatyti savo paleidiklius, kai jo savininkas įjungė leidimą <strong>Projekto operatorius</strong>. Arba paprašykite Agento kūrėjo sukonfigūruoti CTO. CTO jau turi priklausyti viešam to projekto kanalui ir turėti reikalingus užduočių įrankius.",
+      "Agentas atsako nuoroda į išsaugotą paleidiklį. Atidarykite ją, kad patikrintumėte saugyklą, instrukcijas ir paskirtį. Ta pati taisyklė yra <strong>Administravimas</strong> → <strong>Automatizavimas</strong>, su įvykiu <strong>Nauja GitHub problema</strong>. Ją galima pristabdyti ar redaguoti ten arba paprašyti agento."
+    ],
+    "after": [
+      "Taisyklę galite sukonfigūruoti ir patys: <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Naujas paleidiklis</strong>. Pasirinkite agentą, <strong>Įvykis</strong>, tada <strong>Nauja GitHub problema</strong>.",
+      "Tinka tik problemos, sukurtos po to, kai taisyklė įdiegta. Senesnių problemų, komentarų, redagavimų ir pakartotinių webhook pristatymų importavimas nepradeda naujo sortavimo. Kiekviena atvykstanti problema gauna savo pokalbį pasirinktame kanale.",
+      "Agentas gali palyginti projekto užduotis ir pakeisti atvykstančios problemos žymas, prioritetą, komentarus ir uždarymo būseną. Žymos, komentarai ir uždarymas įrašomi atgal į GitHub. Prioritetas lieka Nessie. Sortavimas agentui nesuteikia prieigos prie kompiuterio ir nepradeda įgyvendinimo darbo."
+    ]
+  }
+}

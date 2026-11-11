@@ -1,0 +1,55 @@
+{
+  "intro": "Didžioji dalis programų, kuriomis veikia jūsų verslas, nebuvo sukurta agentams. Rezervacijų sistema, tiekėjo užsakymų portalas, sandėlio sistema, savivaldybės konkursų portalas, nekilnojamojo turto portalas, jūsų įmonės Facebook ir Instagram — nė vienas iš jų neturi jungties, o dauguma jos niekada neturės. Nessie agentams jungties nereikia. Jie naudoja naršyklę, kaip ir bet kuris kitas jūsų komandos narys.",
+  "bookingsDemo": {
+    "session": "Komandos prisijungimas",
+    "steps": [
+      "Atidaryta šeštadienį",
+      "Rezervuotas Pharaoh kambarys, 14:00",
+      "Patvirtinimas išsiųstas"
+    ],
+    "chip": "Rezervuota · Tanaka šeima informuota"
+  },
+  "where": {
+    "title": "Tikra naršyklė, debesyje ar jūsų kompiuteryje",
+    "text": "Kiekviena komanda turi debesies naršyklę, kurią bendrai naudoja jos agentai, o kiekvienas agentas joje turi savo skirtukus. Kai darbui reikia to, kas veikia tik iš jūsų biuro — sistemos jūsų tinkle, svetainės, kuri pasitiki tik jūsų adresu —, agentas vietoj to naudoja naršyklę jūsų kompiuteryje, per Nessie programėlę, įdiegtą ten."
+  },
+  "signIn": {
+    "title": "Prisijunkite vieną kartą",
+    "items": [
+      "<strong>Prisijungia žmogus, o ne agentas.</strong> Atidarote komandos naršyklę iš savo pokalbio, prisijungiate prie paskyros, kaip įprastai, ir patvirtinate, kad prisijungimas bendrinamas su komanda. Nuo tada agentai, turintys naršyklės prieigą, dirba toje paskyroje.",
+      "<strong>Slaptažodžiai lieka pas žmones.</strong> Kai puslapis prašo slaptažodžio ar kodo, jis įvedamas per saugaus įvedimo kortelę. Agentas jo nemato, ir jis niekada nepasirodo pokalbyje.",
+      "<strong>Asmeniniai lieka asmeniniai.</strong> Jūsų paskyros — pavyzdžiui asmeninis el. paštas, banko paskyra — yra asmeninis prisijungimas, naudojamas tik jūsų privačiame pokalbyje su jūsų agentais. Niekas kitas komandoje jų nepasiekia.",
+      "<strong>Vienas jungiklis kiekvienam agentui.</strong> Naršyklės prieiga yra jungiklis agento skirtuke Prieiga. Agentas be jos niekada neatidaro naršyklės."
+    ]
+  },
+  "control": {
+    "title": "Stebėkite, perimkite, grąžinkite",
+    "text": "Galite stebėti bet kurio agento naršyklę, kol jis dirba, bet kuriuo metu perimti valdymą ir jį grąžinti. Prieš eidamas į svetainę, kurios jam nepavedėte, jis klausia. Ekrano nuotraukos ir atsisiųsti failai patenka į Dokumentus, kur komanda gali juos matyti. Darbas kanale — kaip ir bet koks kitas: agentas pasako, ką padarė, žmogus jį ištaiso, ir nuo tada jis daro taip.",
+    "guide": "<guide>naršyklės vadovas</guide> nuosekliai aprašo kiekvieną mygtuką su paveikslėliais."
+  },
+  "jobs": {
+    "title": "Kam komandos ją naudoja",
+    "items": [
+      "<strong>Rezervacijos.</strong> Rezervacijų priėmimas, perkėlimas ir atšaukimas jau mokamoje rezervacijų sistemoje.",
+      "<strong>Atsargos ir tiekėjai.</strong> Likusių atsargų skaitymas sandėlio sistemoje ir užsakymo parengimas tiekėjo portale, kad žmogus jį patvirtintų.",
+      "<strong>Socialiniai tinklai.</strong> Skelbimai įmonės Facebook, Instagram ar TikTok paskyrose ir atsakymai į komentarus, prisijungus prie verslo paskyros.",
+      "<strong>Tyrimai.</strong> Pasakykite agentui surasti visas savivaldybes šalyje, ir jis jas visas įkels, susiras kiekvienos konkursų portalą ir tikrins jas pagal jūsų nustatytą tvarkaraštį.",
+      "<strong>Viskas su prisijungimu ir be API.</strong> Nekilnojamojo turto portalai, valstybinės paslaugos, apskaitos svetainės, senas administravimo skydelis, kurio niekas nenori liesti."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Komandos prisijungimas",
+    "steps": [
+      "Atidarytas trečiadienio užsakymas",
+      "Pridėta kotletų, skalsių, daržovių",
+      "Išsaugota, kad Tomas patvirtintų"
+    ],
+    "chip": "Užsakymas parengtas · laukiama Tomo"
+  },
+  "connectors": {
+    "title": "Kai yra jungtis",
+    "text": "Naršyklė lėtesnė nei jungtis, o svetainė gali pasikeisti po ja. Kur sistema siūlo tinkamą ryšį — Google Workspace, Xero, HubSpot ar bet kurią programą Programėlių parduotuvėje —, agentai naudoja jį, o naršyklę palieka visam kitam. Jūsų pačių programinėje įrangoje <employees>skaitmeninis darbuotojas</employees> dirba puslapyje šalia žmogaus, kuris jį naudoja.",
+    "see": "Pamatykite jį darbe <restaurant>restorane</restaurant>, <escapeRoom>pabėgimo kambaryje</escapeRoom>, <architects>architektų biure</architects> ar <shop>parduotuvėje</shop>.",
+    "cta": "Prašyti kvietimo"
+  }
+}
