@@ -48,7 +48,7 @@
     "loading": "Loading the choices…",
     "suggested": "Suggested",
     "custom": "Custom",
-    "customHelp": "Chosen in Advanced. Pick a choice here to replace it.",
+    "customHelp": "One of your own models, chosen in Advanced. Pick a level here to replace it.",
     "openAdvanced": "Open Advanced",
     "estimate": {
       "both": "{{credits}} credits ≈ {{replies}} or {{tasks}}",
@@ -62,9 +62,9 @@
       "taskCount_other": "{{formatted}} longer tasks"
     },
     "estimateNote": "Estimates for typical work at today's model prices. What an agent actually uses depends on the work.",
-    "noLevels": "No model levels have been set up yet, so the full model list is shown.",
-    "setDefaults": "Set default model levels",
-    "setInModels": "Set them in AI models"
+    "noLevels": "No model is set up for where this team’s models may run.",
+    "setDefaults": "Set up the models",
+    "setInModels": "Choose where models run"
   },
   "web": {
     "title": "Does it need the web?",
@@ -74,41 +74,6 @@
     "mixed": "Some web tools are off. Each one is on the Access tab.",
     "saved": "Saved.",
     "saveFailed": "Web access couldn't be changed. Nothing was saved."
-  },
-  "levels": {
-    "organisationSource": "Levels for this organization",
-    "useInstallation": "Use the installation's defaults",
-    "useOwnOrganisation": "Set this organization's own",
-    "inheritedInstallationOn_one": "Uses the installation's default level, and the model picker offers only that.",
-    "inheritedInstallationOn_other": "Uses the installation's {{count}} default levels, and the model picker offers only those.",
-    "inheritedInstallationOff_one": "Simple agent setup offers the installation's default level. The model picker still lists every model.",
-    "inheritedInstallationOff_other": "Simple agent setup offers the installation's {{count}} default levels. The model picker still lists every model.",
-    "inheritedInstallationNone": "The installation has no default levels.",
-    "lockedByInstallation": "Whoever runs this Nessie has set the levels for every organization, so they can't be changed here.",
-    "setByInstallation": "Set by installation",
-    "lockedByInstallationChip": "Locked by installation"
-  },
-  "installation": {
-    "eyebrow": "Advanced",
-    "title": "Default model levels",
-    "description": "The model levels every organization on this Nessie starts from, lowest cost to most capable. Simple agent setup offers them by name; an organization or a team can choose other models unless you lock them. What credits buy on each level is worked out from today's model prices, so it stays current on its own.",
-    "reference": "Show what this many credits buy",
-    "referenceHelp": "One amount for every level, so the choices compare on equal terms.",
-    "referenceInvalid": "Enter a whole number of credits between 100 and 10,000,000.",
-    "restrict": "Offer only these in the model picker",
-    "restrictDetail": "On: the full model picker lists the levels in place of every model. Off: it lists every model, and Simple setup still offers the levels.",
-    "lock": "Organizations can't set their own levels",
-    "lockDetail": "Every organization and team uses these. Otherwise an owner or admin can set their own.",
-    "saveFailed": "The levels couldn't be saved. Nothing was changed.",
-    "loading": "Loading the default model levels…",
-    "loadFailed": "The default model levels couldn't be loaded.",
-    "rate": "Credits used per US$1 of model cost",
-    "rateHelp": "1,000 credits are US$1, so 1,300 is model cost plus 30%. Keep it the same as the pricing plan in UnlikeOtherAI. Leave it blank if this Nessie doesn't charge credits; no estimates are shown then.",
-    "ratePlaceholder": "For example 1300",
-    "rateInvalid": "Enter a whole number between 1 and 1,000,000, or leave it blank.",
-    "previewNow": "Shown to people now: {{estimate}}",
-    "previewAfterSave": "The estimate appears once this is saved.",
-    "previewNoPrice": "No price is published for this model, so people see no estimate."
   },
   "draft": {
     "startOver": "Start over",
@@ -130,11 +95,5 @@
     "shared": "Shared with the team",
     "sharedHelp": "Off, only you can use it.",
     "tools": "Tools and apps"
-  },
-  "preview": {
-    "title": "Preview",
-    "body": "You are trying out {{name}}. Nothing here changes how it is set up.",
-    "edit": "Edit agent",
-    "done": "Done"
   }
 }

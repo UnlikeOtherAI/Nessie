@@ -169,7 +169,9 @@ column's so the DM asks for one page and shares it with the sidebar.
 `conversationsAt` gains `'sidebar'` — Tree and the DM holds a conversation —
 with a new `home.descriptionSidebar` line ("Pick a conversation under
 {{name}} in the menu, or start a new one." or as good), and `'none'` stays
-what it is for a DM nothing has been said in. `ChannelConversationSurface`
+what it is for a DM nothing has been said in. (Since 2026-11-10 the home is a
+message box and says none of these lines; `conversationsAt` is the one fact
+`holdsConversations`.) `ChannelConversationSurface`
 receives `null` for both `conversationsColumn` and `conversationsTab`, which
 it already handles.
 

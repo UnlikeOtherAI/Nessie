@@ -221,7 +221,6 @@
         "toolRegistry": "Registro degli strumenti",
         "accessRules": "Regole di accesso",
         "modelPricing": "Prezzi dei modelli",
-        "modelLevels": "Livelli di modello predefiniti",
         "telemetry": "Telemetria",
         "announcements": "Annunci",
         "systemHealth": "Stato del sistema",
@@ -238,7 +237,9 @@
         "skills": "Competenze",
         "toolFeedback": "Feedback sugli strumenti di sistema",
         "danger": "Pericolo",
-        "superUsers": "Super utenti"
+        "superUsers": "Super utenti",
+        "superModels": "Modelli e livelli",
+        "modelProfiles": "Profili dei modelli"
       },
       "scopeLabel": "Ambito",
       "moreInSection": "Altro in quest’area",

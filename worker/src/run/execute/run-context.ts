@@ -32,6 +32,8 @@ export const loadRunContext = async (
           model: true,
           localInferenceBindingId: true,
           modelSubscriptionId: true,
+          // The organisation-lane tier, resolved at funding admission (`organisation-model.ts`).
+          modelTier: true,
           name: true,
           parentAgentId: true,
           ownerUserId: true,
@@ -168,7 +170,8 @@ export const loadRunContext = async (
     },
     consumedSources,
     run: {
-      personalInferenceSnapshot: run.personalInferenceSnapshot, triggerMessageId: run.triggerMessageId,
+      personalInferenceSnapshot: run.personalInferenceSnapshot, organisationModelPin: run.organisationModelPin,
+      triggerMessageId: run.triggerMessageId,
       id: run.id,
       goalBudgetRootRunId: run.goalBudgetRootRunId,
       goalOwnerKind: run.goalOwnerKind,

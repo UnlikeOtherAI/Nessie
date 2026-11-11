@@ -76,7 +76,7 @@ export const deletionCases = async harness => {
     await harness.close(refused)
   }
 
-  const settings = await openDialog(harness, 'scenario=settings')
+  const settings = await openDialog(harness, 'scenario=settings&tab=advanced')
   if (!before) await settings.getByRole('button', { name: 'Download ZIP', exact: true }).waitFor()
   await harness.shoot(settings, 'delete-settings-ready', false)
   await settings.getByRole('button', { name: 'Cancel', exact: true }).click()

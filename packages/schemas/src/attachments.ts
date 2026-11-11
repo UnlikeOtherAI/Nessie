@@ -33,6 +33,17 @@ export const AttachmentRecordSchema = z.object({
 })
 export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
 
+/**
+ * One file of a conversation, as its Files tab lists it: the stored file, the
+ * message it was sent with and that message's thread. `messageId` is always
+ * set here, which is what the shared viewer reads to offer Save to Docs.
+ */
+export const ChannelFileRecordSchema = AttachmentRecordSchema.extend({
+  messageId: z.string().uuid(),
+  threadId: z.string().uuid(),
+})
+export type ChannelFileRecord = z.infer<typeof ChannelFileRecordSchema>
+
 export const SaveChatAttachmentToDocsBodySchema = z.object({
   spaceId: z.string().uuid(),
   parentPageId: z.string().uuid().nullable().default(null),

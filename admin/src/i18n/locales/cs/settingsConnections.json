@@ -498,7 +498,7 @@
       "modelUnavailable": "{{model}} — nedostupný",
       "modelBusy": "Počkejte na dokončení úloh využívajících toto připojení a pak model vyberte znovu.",
       "modelChanged": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu.",
-      "modelDenied": "Váš tým tento model nepovoluje. Vyberte jiný model.",
+      "modelDenied": "Váš tým vypnul generování odpovědí přes počítače. Požádejte správce týmu o jeho zapnutí.",
       "modelFailed": "Model se nepodařilo uložit. Zkontrolujte připojení počítače a zkuste to znovu."
     },
     "openComputer": "Otevřít počítač",

@@ -3,7 +3,6 @@ import {
   toAdmin,
   toAgentStoreReview,
   toCompanyConnections,
-  toModels,
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
@@ -88,37 +87,13 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // Every organisation page shares one screen identity, so page A → page B
     // swaps in place. These three are one page per concern behind the scope
-    // switch (`?scope=organisation|team:<id>`): AI models with its catalogue
-    // filters (`modelProvider`, never the `provider` Connected accounts
-    // consumes), and Keys with its status strip.
+    // switch (`?scope=organisation|team:<id>`): AI models with where its
+    // models may run, and Keys with its status strip.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['scope', 'status', 'model', 'modelProvider'] },
+    intent: { state: ['scope', 'status'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/(?:models|connections|keys)$/,
-    root: adminRoot,
-    section: 'admin',
-    type: 'detail',
-  },
-  {
-    // Simple choices, pushed from AI models at one scope: the ladder people
-    // pick from instead of model names. Back returns to the scope it came from.
-    fillsViewport: true,
-    depth: 2,
-    intent: { state: ['scope'] },
-    parentOf: toModels,
-    pattern: /^\/admin\/models\/choices$/,
-    root: adminRoot,
-    section: 'admin',
-    type: 'detail',
-  },
-  {
-    // Model profiles, pushed from AI models: the organisation's named models
-    // for kinds of work, with their approval.
-    fillsViewport: true,
-    depth: 2,
-    parentOf: toModels,
-    pattern: /^\/admin\/models\/profiles$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
@@ -273,7 +248,19 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     fillsViewport: true,
     depth: 2,
     parentOf: toSuperUsers,
-    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-profiles|health|push|debug)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // The installation's plan: a tab per residency, then every model there is,
+    // with its search and page in the address.
+    fillsViewport: true,
+    depth: 2,
+    intent: { state: ['tab', 'model', 'page', 'limit'] },
+    parentOf: toSuperUsers,
+    pattern: /^\/admin\/advanced\/models$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

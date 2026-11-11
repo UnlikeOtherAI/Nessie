@@ -12,6 +12,7 @@ import {
 } from '@nessie/executor-manage'
 import { EXECUTOR_COMMAND_CANCELLED_RESULT, type ExecutorProfile } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
 import { executorCommandTtlMs } from './executor-command-timing.js'
 import { isCorrectableExecutorFailure } from './executor-correctable-failures.js'
@@ -30,6 +31,21 @@ import { INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
  */
 
 export const EXECUTOR_COMMAND_TOPIC = 'executor.command'
+
+/** A long machine call must not leave the next call holding an expired UOA receipt. */
+export const refreshExecutorCommandActor = async (
+  actor?: AuthorizedActionContext,
+): Promise<AuthorizedActionContext | undefined> => {
+  if (!actor?.actionContext.uoaIdentity) return actor
+  const prepared = await prepareDerivedActorHumanAuthority(actor, actor)
+  if (!prepared.actorContext) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED,
+      prepared.decision.status === 'unavailable'
+        ? 'The original computer authorization could not be checked. No machine command was sent.'
+        : 'The original computer authorization is no longer available. No machine command was sent.')
+  }
+  return prepared.actorContext
+}
 
 /** What a command is sent through: one of the run's bindings. */
 export type ExecutorCommandTarget = {
@@ -122,115 +138,119 @@ export const createExecutorCommandDispatch = (input: {
   const commandId = randomUUID()
   const toolCallRecordId = randomUUID()
   input.recordIdByProviderCall.set(providerToolCallId, toolCallRecordId)
-  const created = await prisma.$transaction(async (tx) => {
-    const binding = await assertExecutorCommandBindingCurrent(tx, target.bindingId, {
-      actorContext: input.actorContext,
-      // browser.open is the one transition that consumes its freshly
-      // created pending session. Delivery still requires active, so a
-      // queued command cannot reopen a stopped browser.
-      allowPendingBrowserOpen: target.operationKey === 'browser.open',
-      allowPendingCodingLaunch: target.operationKey === 'coding.launch',
-      allowPendingCommandRun: target.operationKey === 'command.run',
-    })
-    if (binding.runId !== input.runId) throw new Error('Executor binding run mismatch.')
-    if (binding.sessionId !== target.sessionId) throw new Error('Executor binding session mismatch.')
-    if (
-      target.operationKey === 'browser.open'
-      || target.operationKey === 'coding.launch'
-      || target.operationKey === 'command.run'
-    ) {
-      if (!binding.sessionId || !target.sessionProfile) {
-        return { sessionUnavailable: target.sessionProfile ?? 'workspace_sandbox' as const }
-      }
-      const activated = await tx.executorSession.updateMany({
-        where: {
-          executorId: binding.executorId,
-          id: binding.sessionId,
-          profile: target.sessionProfile,
-          runId: input.runId,
-          status: 'pending',
-        },
-        data: { status: 'active' },
+  // Re-admit the same captured person outside effect locks. A newer login or
+  // another person's authority can never replace the binding's original source.
+  const created = await refreshExecutorCommandActor(input.actorContext).then(actorContext =>
+    prisma.$transaction(async (tx) => {
+      const binding = await assertExecutorCommandBindingCurrent(tx, target.bindingId, {
+        actorContext,
+        // browser.open is the one transition that consumes its freshly
+        // created pending session. Delivery still requires active, so a
+        // queued command cannot reopen a stopped browser.
+        allowPendingBrowserOpen: target.operationKey === 'browser.open',
+        allowPendingCodingLaunch: target.operationKey === 'coding.launch',
+        allowPendingCommandRun: target.operationKey === 'command.run',
       })
-      if (activated.count !== 1) return { sessionUnavailable: target.sessionProfile }
-    }
-    if (
-      target.operationKey === 'browser.observe'
-      || target.operationKey === 'browser.act'
-      || (target.sessionProfile === 'workspace_sandbox' && target.operationKey === 'workspace.review')
-      || (target.sessionProfile === 'coding_session' && (
-        target.operationKey === 'coding.observe' || target.operationKey === 'workspace.review'
-      ))
-    ) {
-      if (!binding.sessionId || !target.sessionProfile) {
-        return { sessionUnavailable: target.sessionProfile ?? 'workspace_sandbox' as const }
+      if (binding.runId !== input.runId) throw new Error('Executor binding run mismatch.')
+      if (binding.sessionId !== target.sessionId) throw new Error('Executor binding session mismatch.')
+      if (
+        target.operationKey === 'browser.open'
+        || target.operationKey === 'coding.launch'
+        || target.operationKey === 'command.run'
+      ) {
+        if (!binding.sessionId || !target.sessionProfile) {
+          return { sessionUnavailable: target.sessionProfile ?? 'workspace_sandbox' as const }
+        }
+        const activated = await tx.executorSession.updateMany({
+          where: {
+            executorId: binding.executorId,
+            id: binding.sessionId,
+            profile: target.sessionProfile,
+            runId: input.runId,
+            status: 'pending',
+          },
+          data: { status: 'active' },
+        })
+        if (activated.count !== 1) return { sessionUnavailable: target.sessionProfile }
       }
-      const active = await tx.executorSession.findFirst({
-        where: {
-          executorId: binding.executorId,
-          id: binding.sessionId,
-          profile: target.sessionProfile,
+      if (
+        target.operationKey === 'browser.observe'
+        || target.operationKey === 'browser.act'
+        || (target.sessionProfile === 'workspace_sandbox' && target.operationKey === 'workspace.review')
+        || (target.sessionProfile === 'coding_session' && (
+          target.operationKey === 'coding.observe' || target.operationKey === 'workspace.review'
+        ))
+      ) {
+        if (!binding.sessionId || !target.sessionProfile) {
+          return { sessionUnavailable: target.sessionProfile ?? 'workspace_sandbox' as const }
+        }
+        const active = await tx.executorSession.findFirst({
+          where: {
+            executorId: binding.executorId,
+            id: binding.sessionId,
+            profile: target.sessionProfile,
+            runId: input.runId,
+            status: target.sessionProfile === 'coding_session'
+              ? { in: ['active', 'attention'] }
+              : 'active',
+          },
+          select: { id: true },
+        })
+        if (!active) return { sessionUnavailable: target.sessionProfile }
+      }
+      if (target.operationKey === 'sandbox.stop' && binding.sessionId) {
+        await tx.executorSession.updateMany({
+          where: {
+            executorId: binding.executorId,
+            id: binding.sessionId,
+            ...(target.sessionProfile ? { profile: target.sessionProfile } : {}),
+            runId: input.runId,
+            status: { in: ['pending', 'active', 'attention', 'detached'] },
+          },
+          data: { status: 'stopped' },
+        })
+      }
+      const toolCall = await tx.toolCall.create({
+        data: {
+          id: toolCallRecordId,
+          agentId: input.agentId,
+          inputSummary: summarizeToolInput(args),
           runId: input.runId,
-          status: target.sessionProfile === 'coding_session'
-            ? { in: ['active', 'attention'] }
-            : 'active',
+          startedAt,
+          toolName,
+          executorBindingId: target.bindingId,
+          ...(options.parentToolCallId ? { parentToolCallId: options.parentToolCallId } : {}),
         },
         select: { id: true },
       })
-      if (!active) return { sessionUnavailable: target.sessionProfile }
-    }
-    if (target.operationKey === 'sandbox.stop' && binding.sessionId) {
-      await tx.executorSession.updateMany({
-        where: {
-          executorId: binding.executorId,
-          id: binding.sessionId,
-          ...(target.sessionProfile ? { profile: target.sessionProfile } : {}),
-          runId: input.runId,
-          status: { in: ['pending', 'active', 'attention', 'detached'] },
+      const queueJob = await tx.queueJob.create({
+        data: {
+          idempotencyKey: `executor-command:${input.runId}:${providerToolCallId}`,
+          payload: { commandId },
+          status: 'pending',
+          topic: EXECUTOR_COMMAND_TOPIC,
         },
-        data: { status: 'stopped' },
+        select: { id: true },
       })
-    }
-    const toolCall = await tx.toolCall.create({
-      data: {
-        id: toolCallRecordId,
-        agentId: input.agentId,
-        inputSummary: summarizeToolInput(args),
-        runId: input.runId,
-        startedAt,
-        toolName,
-        executorBindingId: target.bindingId,
-        ...(options.parentToolCallId ? { parentToolCallId: options.parentToolCallId } : {}),
-      },
-      select: { id: true },
-    })
-    const queueJob = await tx.queueJob.create({
-      data: {
-        idempotencyKey: `executor-command:${input.runId}:${providerToolCallId}`,
-        payload: { commandId },
-        status: 'pending',
-        topic: EXECUTOR_COMMAND_TOPIC,
-      },
-      select: { id: true },
-    })
-    const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey))
-    const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
-    const expiresAt = capped ? options.expiresBy! : ttlExpiry
-    await createExecutorCommand(tx, {
-      actorContext: input.actorContext,
-      bindingId: target.bindingId,
-      commandId,
-      encryptionSecret,
-      expiresAt,
-      payload: executorCommandPayload(target, args, input.runId, binding),
-      queueJobId: queueJob.id,
-      toolCallId: toolCall.id,
-    })
-    return { capped, expiresAt, toolCallId: toolCall.id }
-  }).catch((error: unknown) => {
-    // The coding-sessions rule refused the call where its command is made:
-    // the lane's own refusal, in words the model can pass on to the person.
-    if (error instanceof ExecutorError && error.code === EXECUTOR_ERROR_CODES.CODING_SESSIONS_OWNER_ONLY) {
+      const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey))
+      const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
+      const expiresAt = capped ? options.expiresBy! : ttlExpiry
+      await createExecutorCommand(tx, {
+        actorContext,
+        bindingId: target.bindingId,
+        commandId,
+        encryptionSecret,
+        expiresAt,
+        payload: executorCommandPayload(target, args, input.runId, binding),
+        queueJobId: queueJob.id,
+        toolCallId: toolCall.id,
+      })
+      return { capped, expiresAt, toolCallId: toolCall.id }
+    })).catch((error: unknown) => {
+    // An authorization refusal before dispatch rolled back the command transaction.
+    // Its measured execution is known; it must not become unknown usage that
+    // blocks every later tool. Ambiguous database/transport failures still throw.
+    if (error instanceof ExecutorError) {
       return { refused: { code: error.code, message: error.message, success: false } }
     }
     throw error

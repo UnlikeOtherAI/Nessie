@@ -419,5 +419,11 @@
     "cardLoading": "Načítání karty…",
     "cardUnavailable": "Tato položka není dostupná."
   },
-  "retiredAgent": "Vyřazený agent"
+  "retiredAgent": "Vyřazený agent",
+  "reorder": {
+    "handle": "Změnit pořadí položky {{name}}",
+    "instructions": "Chcete-li přesunout položku, stiskněte mezerník, použijte šipky nahoru a dolů a dalším stisknutím mezerníku ji umístěte. Klávesou Escape přesun zrušíte.",
+    "position": "{{name}}, pozice {{position}} z {{count}}.",
+    "cancelled": "Přesun byl zrušen."
+  }
 }

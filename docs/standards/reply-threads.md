@@ -245,8 +245,8 @@ its first section, Conversations, which the home opens on — one component,
 `AgentConversationBrowser`, with New
 conversation, a server-side search (`?q=`) and 30 rows a page
 (`isConversationsColumnShown`, `isConversationsTabAvailable`). In Tree the page
-draws neither, at any width, and its home says where the list is ("Pick a
-conversation under CTO in the menu"). Tree has no search of its own — the
+draws neither, at any width: the list is under the agent in the menu, which is
+how the reader got there. Tree has no search of its own — the
 column's `?q=` search is Classic's — and Load more reaches every conversation.
 The placement rule, the search and its
 disclosure boundary are in the plan's "The agent DM's own column"
@@ -255,15 +255,16 @@ The column and the section reuse `AgentConversationList` (`roomId`) and the
 tree reads the same rows through `useAgentConversationRows` (`limit`,
 `pageSize`), so what is listed and in what order cannot differ; all of them use
 the access scoped query. Selecting the agent's bare DM opens its session
-home — New conversation and example requests — and selecting a child opens
-that exact thread. The existing Conversations tool remains a doorway inside
+home — a message box that starts a conversation, and example requests — and
+selecting a child opens that exact thread. The existing Conversations tool remains a doorway inside
 shared rooms, where agents do not have a dedicated DM row in the sidebar, and
 it still lists every room's. In an agent DM the Conversations rail, phone
 header action and info action are hidden; Browser remains available when the
 agent has that grant.
 
-**Where the agent's entry lands.** The home's bottom-right switch, **Start
-with the latest conversation**, is the reader's own choice for that DM,
+**Where the agent's entry lands.** Once the DM holds a conversation, the
+home's bottom-right switch, **Start with the latest conversation**, is the
+reader's own choice for that DM,
 stored on their membership beside `muted`
 (`channel_members.start_with_latest_conversation`, projected as
 `ChannelRecord.startWithLatestConversation`, written by
@@ -281,6 +282,47 @@ DM, the entry opens the home, which is where the choice is unmade. A menu
 selection returns to Channels with one Back on every layout, including when
 the setting opened the latest conversation. Only the newest press navigates,
 so a slow answer never pulls the reader back from somewhere they went since.
+
+### The home's message box
+
+The home starts a conversation with the conversation composer, not a button:
+what a person writes there is the first message of a conversation that does
+not exist yet (`AgentSessionHome`, `ConversationSurfaceComposer`). It is the
+workspace's one composer with its send handed to the home
+(`useChannelComposer` → `deliver`, `composer-delivery.ts`,
+`useAgentSessionHome`), so the draft, files, mentions, dictation, credential
+capture, oversize paste and retry are the ones every conversation has.
+
+- **Two doors, both existing.** Sending calls the bare start
+  (`POST /api/agents/:agentId/conversations` with the DM's `channelId`), which
+  hands back the person's still-empty conversation rather than stacking a
+  second, and then the thread's own `POST /api/threads/:threadId/messages`.
+  The opener therefore carries whatever a message can — files, mentions, a
+  goal — is named by the same first-message rule (see "Titles"), and has one
+  idempotency key. The start route's own `message` field carries text only
+  and is no longer used by the home. A suggestion is sent the same way, and
+  leaves whatever is typed in the box alone.
+- **A retry is the same message in the same conversation.** The conversation
+  the start opened is kept with the attempt before the message goes
+  (`sendAttempt.threadId`, stored with the draft), so Retry — after a reload
+  too — says it there instead of opening another.
+- **Nothing typed is lost.** A start that fails has said nothing anywhere, so
+  the words stay editable with the reason above the box
+  (`MessageNotSentError`). Only a message whose answer was lost locks into the
+  composer's "could not confirm … Retry". The conversation opens after the
+  composer has let the sent draft go, so coming back to the home never finds a
+  sent message waiting to be sent again. The unsent first message is the
+  home's own draft (`draft:agent-home:<channelId>`), never the General
+  thread's.
+- **Where it stands.** With room it stands open in the middle of the page, a
+  little above the centre, and takes the caret when the page opens on a fine
+  pointer; standing open means focus and blur move nothing under it. On the
+  single-column (phone) layout it is the surface's bottom composer, one line
+  at rest like any chat's, and is never focused on arrival, so the keyboard
+  does not cover the page.
+- **What it leaves out.** A research brief, Run on a computer, a browser and a
+  lease chip each act on a conversation that exists, so the home's box does
+  not offer them; they are in the conversation's box a moment later.
 
 ## One-on-one rooms
 

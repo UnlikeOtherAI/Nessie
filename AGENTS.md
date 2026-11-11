@@ -133,7 +133,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
+Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
 ## Ports
 
@@ -637,7 +637,7 @@ when one changes, the same turn updates it, not this section.
   run a team agent on it; availability is a separate expiring agent lease. Read
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its
-  user/executor surfaces.
+  user/executor surfaces; automatic reconnects use [the focused gate](docs/testing/focused-gates.md).
   A saved choice mirrors whatever model its computer runs: its reported (or owner-entered) context and vision; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
   Claude Code and Codex signed in on a paired computer are `local_cli` hosts under the same rules, paid by their owner's own plan; read [local CLI engines](docs/standards/local-cli-engines.md).
 - **Sequential task sets** use deterministic import, scheduling and output;
@@ -705,12 +705,12 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
 - Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
-- **Model availability — the owner decides, and the decision is real.** The
-  Models page lists Ledger's live catalogue left-joined to the organisation's
-  own rows, an absent row means available, and a row it writes is a container
-  that can never redirect a run. A disable is enforced at the picker *and* at
-  the one write-time validator; an agent already pinned keeps working, and every
-  surface says so.
+- **Model levels and where models run.** Super users map six tiers to a
+  model and an effort per residency; an organisation chooses only the
+  residency, which a team may narrow; an agent on the organisation's models
+  stores a tier, never a model. One resolver answers every picker and every
+  run and fails closed, and a person's own model (their plan, their computer)
+  is outside all of it.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
 - Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
@@ -869,7 +869,7 @@ Read [agent documents](docs/standards/agent-documents.md) before changing this b
 ## Agent memories — one view, read as the person looking
 
 What an agent learned lives in remember.ninja and is shown, corrected and
-forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
+forgotten on its page under Advanced › Memories (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Pairing is one shared secret, set by

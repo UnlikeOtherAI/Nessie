@@ -45,7 +45,6 @@ test('funding attribution resolves the exact supplier once and maps the current 
     actionContext: {} } as AuthorizedActionContext
   const result = await readAgentModelFunding(prisma as never, actor, {
     agentId: randomUUID(), systemManaged: false, teamId: randomUUID(),
-    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'meta/muse-spark-1.3-contributor' },
   }, localDeps)
   assert.equal(result.current?.selectionDisabled, true)
   assert.equal(result.current?.providerDisplayName, 'Kimi for Coding')
@@ -56,7 +55,7 @@ test('funding attribution resolves the exact supplier once and maps the current 
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE LABEL/)
 })
 
-test('a built-in with null stored model presents the real shared route beside its obsolete private grant', async () => {
+test("a built-in presents its shared tier beside the reader's obsolete private grant", async () => {
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -70,18 +69,17 @@ test('a built-in with null stored model presents the real shared route beside it
       return { supplierUserId: userId, subscriptionId: randomUUID(), model: 'kimi-for-coding',
         provider: 'subscription/kimi', version: randomUUID() }
     } },
-    agent: { findUnique: async () => ({ model: null, provider: null }) },
+    agent: { findUnique: async () => ({ modelTier: 'high' }) },
   }
   const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
     actionContext: {} } as AuthorizedActionContext
   const result = await readAgentModelFunding(prisma as never, actor, {
     agentId, systemManaged: true, teamId: null,
-    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'meta/muse-spark-1.3-contributor' },
   }, localDeps)
   assert.equal(result.current?.selectionDisabled, true)
   assert.equal(result.canRevoke, true)
-  assert.deepEqual(result.sharedDefault, { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
-    displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' })
+  assert.equal(result.sharedTier, 'high')
+  assert.equal(result.currentTier, null)
 })
 
 test('a refused UOA name lookup still shows the reader their own local Personal Assistant choice', async () => {
@@ -96,7 +94,7 @@ test('a refused UOA name lookup still shows the reader their own local Personal 
       localInferenceBindingId: bindingId, model: 'qwen3.8', provider: 'local/ollama', version: randomUUID() }) },
     agentLocalInferenceBinding: { findFirst: async () => ({ id: bindingId, hostId, manifestDigest: 'a'.repeat(64),
       modelName: 'qwen3.8', inferenceSource: null, capabilitySnapshot: { identitySource: 'owner_configuration' } }) },
-    agent: { findUnique: async () => ({ model: 'shared', provider: 'deepseek' }) },
+    agent: { findUnique: async () => ({ modelTier: 'medium' }) },
   }
   const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
     actionContext: { uoaIdentity: { organizationId: 'upstream-org', teamId: 'upstream-team', subject: 's',
@@ -104,9 +102,30 @@ test('a refused UOA name lookup still shows the reader their own local Personal 
   const refused = async () => { throw new Error('UOA_SESSION_REQUIRED') }
   const result = await readAgentModelFunding(prisma as never, actor, {
     agentId, systemManaged: true, teamId: randomUUID(),
-    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'deepseek-flash' },
   }, { personDisplays: { invalidateOrganization() {}, resolve: refused }, readDirectory: refused })
   assert.equal(result.currentLocalBindingId, bindingId)
   assert.equal(result.current?.localInferenceHostId, hostId)
   assert.equal(result.current?.provider, 'local/ollama')
+})
+
+test("a built-in's private tier choice reads back as currentTier, never as a named model", async () => {
+  const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    user: { findUnique: async () => ({ displayName: 'Full Send' }) },
+    modelSubscription: { findMany: async () => [] },
+    modelSubscriptionAgentGrant: { findUnique: async () => ({ supplierUserId: userId, subscriptionId: null,
+      localInferenceBindingId: null, modelTier: 'xhigh', model: null, provider: null, version: randomUUID() }) },
+    agent: { findUnique: async () => ({ modelTier: 'medium' }) },
+  }
+  const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actionContext: {} } as AuthorizedActionContext
+  const result = await readAgentModelFunding(prisma as never, actor, {
+    agentId, systemManaged: true, teamId: null,
+  }, localDeps)
+  assert.equal(result.current, null)
+  assert.equal(result.currentTier, 'xhigh')
+  assert.equal(result.sharedTier, 'medium')
+  assert.equal(result.canRevoke, true)
 })

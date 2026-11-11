@@ -22,9 +22,12 @@ test('the agent page contributes Design Assistant to the shared Help rail', () =
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   const rail = readSource('../src/components/shared/HelpRail.tsx')
 
+  // The assistant is offered to someone who manages the agent; the two widest
+  // views (the skill catalogue, the memory reader) keep their width.
   assert.match(page, /<HelpRailLayout/)
-  assert.match(page, /assistant=\{manages && instructionsReadable/)
-  assert.match(page, /pageContext=\{agentPageAssistantContext\(tab, t\)\}/)
+  assert.match(page,
+    /assistant=\{manages && instructionsReadable && view !== 'skills' && view !== 'memories' \? \{/)
+  assert.match(page, /pageContext=\{agentPageAssistantContext\(view, t\)\}/)
   assert.doesNotMatch(page, /DesignerAssistantDock|dockOpen/)
   assert.match(rail, /tone: 'primary'/)
 
@@ -35,7 +38,7 @@ test('agent rows open the agent page, the only way into editing', () => {
   const table = readSource('../src/components/features/agents/AgentsTable.tsx')
   const row = readSource('../src/components/features/agents/AgentsTable.tsx')
 
-  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}\?tab=settings`\)\}/)
+  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}`\)\}/)
   assert.doesNotMatch(list, /agents\/designer/)
   assert.doesNotMatch(table, /onEdit|showMenu/)
   assert.doesNotMatch(row, /AgentRowMenu|Edit in designer|Actions for/)

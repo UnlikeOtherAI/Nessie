@@ -498,7 +498,7 @@
       "modelUnavailable": "{{model}} — nicht verfügbar",
       "modelBusy": "Warten Sie, bis die Aufgaben über diese Verbindung abgeschlossen sind, und wählen Sie das Modell erneut.",
       "modelChanged": "Die Verbindung oder die Modellliste hat sich geändert. Laden Sie die Seite neu und wählen Sie erneut.",
-      "modelDenied": "Ihr Team erlaubt dieses Modell nicht. Wählen Sie ein anderes Modell.",
+      "modelDenied": "Ihr Team hat die Antwortgenerierung über Computer deaktiviert. Bitten Sie einen Teamadministrator, sie zu aktivieren.",
       "modelFailed": "Das Modell konnte nicht gespeichert werden. Prüfen Sie, ob der Computer verbunden ist, und versuchen Sie es erneut."
     },
     "openComputer": "Computer öffnen",

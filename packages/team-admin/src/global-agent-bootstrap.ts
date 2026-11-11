@@ -9,7 +9,6 @@ import {
 import { ensureDefaultThread, loadTeamProjectScope } from './channel-records.js'
 import {
   listGlobalAgentBlueprints,
-  resolveGlobalAgentModel,
   type GlobalAgentBlueprint,
 } from './global-agent-blueprints.js'
 import { ensureSystemTeam } from './system-teams.js'
@@ -61,15 +60,16 @@ const buildGlobalAgentData = (
   blueprint: GlobalAgentBlueprint,
   toolPolicy: Record<string, boolean>,
 ): Prisma.AgentUncheckedCreateInput => {
-  const { model, provider } = resolveGlobalAgentModel(blueprint)
   return {
     agentKind: GLOBAL_AGENT_KIND,
     delegationMode: GLOBAL_AGENT_DELEGATION_MODE,
     effort: blueprint.effort,
-    model,
+    // On the organisation's models at the blueprint's tier: never a named pair.
+    model: null,
+    modelTier: blueprint.modelTier,
     name: blueprint.name,
     organizationId,
-    provider,
+    provider: null,
     role: blueprint.role,
     surfacePolicy: GLOBAL_AGENT_SURFACE_POLICY,
     systemManaged: true,

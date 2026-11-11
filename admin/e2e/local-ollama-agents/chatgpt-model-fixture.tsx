@@ -10,9 +10,10 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 let modelFailure = params.has('model-error')
+const computerId = '00000000-0000-4000-8000-0000000000c1'
 const host: LocalInferenceHost = { role: 'chatgpt', displayLabel: 'ChatGPT OR Main',
   personalProfileId: '11111111-1111-4111-8111-111111111111', personalTeamId: 'team-design',
-  availability: 'online', executorId: 'executor-chatgpt', id: '00000000-0000-4000-8000-0000000000f2',
+  availability: 'online', executorId: computerId, id: '00000000-0000-4000-8000-0000000000f2',
   lastSeenAt: new Date().toISOString(), paused: false, status: 'active', transport: 'executor', modelChoice: null,
   models: ['sol', 'terra', 'luna'].map((model, index) => ({
     name: 'chatgpt:opaque-profile:gpt-6.1-' + model,
@@ -28,7 +29,10 @@ const api = { delete: unexpected, patch: unexpected, post: unexpected,
     calls.push({ method: 'GET', path })
     if (path === '/api/local-inference/hosts') return { chatgptAvailable: true,
       hosts: [{ ...host }], meta: { total: 1 } }
-    if (path === '/api/executors') return [{ id: 'executor-chatgpt', label: 'Study Mac' }]
+    if (path === '/api/executors') return [{ id: computerId, label: 'Study Mac', status: 'online',
+      scope: { kind: 'private', organizationId: '00000000-0000-4000-8000-000000000001' },
+      profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
+      createdAt: '2026-11-11T00:00:00.000Z', updatedAt: '2026-11-11T00:00:00.000Z' }]
     throw new Error('Unexpected GET ' + path)
   },
   put: async (path: string, body: unknown) => {
@@ -52,7 +56,7 @@ const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}>
   <ApiClientProvider client={api}><MemoryRouter>
     <main className="mx-auto max-w-4xl p-5 text-[color:var(--tx)]">
-      <PersonalChatgptSection executorId={params.get('chatgpt-model') === 'computer' ? 'executor-chatgpt' : undefined} />
+      <PersonalChatgptSection executorId={params.get('chatgpt-model') === 'computer' ? computerId : undefined} />
     </main>
   </MemoryRouter></ApiClientProvider>
 </QueryClientProvider>)

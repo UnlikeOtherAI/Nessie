@@ -66,14 +66,22 @@ try {
   const button = page.getByTestId('agent-session-home').getByRole('button', { name: questions[0], exact: true })
   await button.waitFor()
   assert.equal(plan.suggestionCalls, 1, 'reload uses durable cache')
+  // A suggestion is a first message like one typed into the home's box: the
+  // start door opens the conversation, and the thread's own route says it.
   const started = page.waitForResponse((response) => response.request().method() === 'POST'
     && response.url().endsWith(`/agents/${fixture.agent.id}/conversations`))
+  const said = page.waitForResponse((response) => response.request().method() === 'POST'
+    && /^\/api\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname))
   await button.click()
   const response = await started
   assert.equal(response.status(), 201)
   const result = (await response.json()).data
-  assert.equal(result.message.content, questions[0], 'button sends the exact displayed question')
   assert.equal(result.conversation.channel.id, fixture.dmRoom.id, 'the new conversation retains its private audience')
+  const sent = await said
+  assert.equal(sent.status(), 201)
+  const message = (await sent.json()).data.message
+  assert.equal(message.content, questions[0], 'button sends the exact displayed question')
+  assert.equal(message.threadId, result.conversation.id, 'as the first message of the conversation it opened')
   await page.waitForURL(`**/threads/${result.conversation.id}`)
   await page.locator('form.admin-compose:visible').waitFor()
   await page.screenshot({ path: resolve(screenshots, 'phone-started.png') })

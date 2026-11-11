@@ -61,8 +61,8 @@ test('Announcements is visible to the instance super-admin only', () => {
   assert.equal(isAdminNavItemVisible(announcements, viewer({ isSuperAdmin: true })), true)
 })
 
-test('Default model levels is the installation\'s, so only its operator sees it', () => {
-  const levels = navItem('/admin/advanced/model-levels')
+test('Models and levels is the installation\'s, so only its operator sees it', () => {
+  const levels = navItem('/admin/advanced/models')
   assert.equal(isAdminNavItemVisible(levels, viewer()), false)
   assert.equal(isAdminNavItemVisible(levels, viewer({ isOwner: true })), false)
   assert.equal(isAdminNavItemVisible(levels, viewer({ canManageOrganization: true, isAdmin: true })), false)
@@ -103,7 +103,8 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
       ['/admin/advanced/pricing', 'Model pricing'],
-      ['/admin/advanced/model-levels', 'Default model levels'],
+      ['/admin/advanced/models', 'AI models'],
+      ['/admin/advanced/model-profiles', 'Model profiles'],
       ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],

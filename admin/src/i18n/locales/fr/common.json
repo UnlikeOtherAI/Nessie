@@ -418,5 +418,11 @@
     "cardLoading": "Chargement de la carte…",
     "cardUnavailable": "Cet élément est indisponible."
   },
-  "retiredAgent": "Agent retiré"
+  "retiredAgent": "Agent retiré",
+  "reorder": {
+    "handle": "Déplacer {{name}}",
+    "instructions": "Pour déplacer un élément, appuyez sur Espace, utilisez les flèches haut et bas, puis appuyez à nouveau sur Espace pour le déposer ou sur Échap pour annuler.",
+    "position": "{{name}}, position {{position}} sur {{count}}.",
+    "cancelled": "Déplacement annulé."
+  }
 }

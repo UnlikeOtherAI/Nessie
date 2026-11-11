@@ -6,7 +6,7 @@ import { ObservedLocalModelSchema, PersonalInferencePrincipalSchema, ExecutorInf
 } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, prepareLocalInferenceSelectionAuthority,
   consumeLocalInferenceSelectionAuthority, lockLocalInferenceSelectionAuthority,
-  personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
+  personalInferenceHostSourceIsCurrent,
   personalConnectionModelKey, readPersonalConnectionModel, type PersonalConnectionModelChoice,
   type PersonalInferenceAuthorityDeps } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
@@ -65,9 +65,8 @@ export const selectPersonalConnectionModel = async (prisma: PrismaClient, input:
     }
     const policy = await resolveScopedSetting<boolean>(tx, { organizationId: input.organizationId,
       teamId: input.teamId, userId: input.editorUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
-    if (policy.value !== true || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
-      teamId: input.teamId, modelName: model.name, providerModelId: model.providerModelId })) {
-      throw new PersonalConnectionModelError('POLICY_DENIED', 'This model is not allowed in this team.')
+    if (policy.value !== true) {
+      throw new PersonalConnectionModelError('POLICY_DENIED', 'Inference through computers is disabled in this team.')
     }
     const scope = choiceScope(input)
     const current = await readPersonalConnectionModel(tx, scope)

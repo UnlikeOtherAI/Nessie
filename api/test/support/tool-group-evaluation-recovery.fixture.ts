@@ -157,8 +157,6 @@ export const recoveryFixture = async (t: TestContext) => {
     budget: async () => ({ action: 'allow' }),
     validateModel: async (_prisma, input) => {
       assert.equal(input.teamId, team.id)
-      assert.equal(input.actingUserId, user.id)
-      return { modelSubscriptionId: null }
     },
     prepareCampaignFunding: async context => {
       fundingContexts.push(context)

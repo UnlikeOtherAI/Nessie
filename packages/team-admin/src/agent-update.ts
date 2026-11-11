@@ -12,6 +12,7 @@ import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/exec
 import type {
   AgentAvatarBackgroundColor,
   AgentEffort,
+  AgentModelTier,
   AgentRecord,
   AgentRunLimits,
 } from '@nessie/schemas'
@@ -42,6 +43,7 @@ import {
 } from './agent-tool-policy-core.js'
 import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
+import { assertSingleModelChoice, planAgentModelWrite } from './agent-model-write.js'
 export { activateLocalInferenceBinding }
 
 /**
@@ -67,7 +69,10 @@ export type UpdateAgentRecordInput = {
   contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
   defaultRunCreditCap?: string | null
+  /** A person's own model only; an organisation-paid pair is refused. */
   model?: string
+  /** Puts the agent on this tier of the organisation's models, clearing any named model. */
+  modelTier?: AgentModelTier
   /**
    * `undefined` leaves the pointer alone; `null` clears it. The validator
    * always returns an explicit value when the model/provider pair is being
@@ -117,6 +122,7 @@ export const updateAgentRecord = async (
     }
     actor = { ...actor, sourceActor: prepared.actorContext }
   }
+  assertSingleModelChoice(input)
   const entitlements = await resolveAgentActorEntitlements(prisma, actor)
   const ownerMembershipSnapshot = entitlements.kind === 'uoa' && input.ownerUserId
     && input.ownerUserId !== actor.userId && actor.sourceActor
@@ -294,39 +300,45 @@ export const updateAgentRecord = async (
     // `undefined` carries the stored style forward; `null` (an emptied field)
     // clears it.
     const speakingStyle = speakingStyleWriteValue(input.speakingStyle)
-    const fundingChanged = transfersOwnership || Boolean(localBinding)
-      || (input.model !== undefined && input.model !== existing.model)
-      || (input.provider !== undefined && input.provider !== existing.provider)
-      || (input.modelSubscriptionId !== undefined && input.modelSubscriptionId !== existing.modelSubscriptionId)
-    const nextSubscriptionId = transfersOwnership || localBinding ? null
-      : input.modelSubscriptionId === undefined ? existing.modelSubscriptionId : input.modelSubscriptionId
+    const modelWrite = planAgentModelWrite({
+      existing, localBinding, transfersOwnership,
+      patch: {
+        ...(input.model === undefined ? {} : { model: input.model }),
+        ...(input.modelSubscriptionId === undefined ? {} : { modelSubscriptionId: input.modelSubscriptionId }),
+        ...(input.modelTier === undefined ? {} : { modelTier: input.modelTier }),
+        ...(input.provider === undefined ? {} : { provider: input.provider }),
+      },
+    })
+    const { fundingChanged, next: nextModel } = modelWrite
+    // Leaving a model on somebody's computer ends its bindings with it.
+    if (modelWrite.endsLocalBinding && !transfersLocalInferenceOwnership) {
+      await tx.agentLocalInferenceBinding.updateMany({
+        data: { reason: 'replaced', status: 'revoked' },
+        where: { agentId, organizationId: input.organizationId, scopeUserId: '', status: { in: ['active', 'pending'] } },
+      })
+    }
     const fundingVersion = randomUUID()
     const agent = await tx.agent.update({
       where: { id: agentId },
       data: {
         ...(fundingChanged ? { modelFundingVersion: fundingVersion, modelSubscriptionGrants: {
           deleteMany: {},
-          ...(nextSubscriptionId ? { create: {
+          ...(nextModel.modelSubscriptionId ? { create: {
             organizationId: input.organizationId, supplierUserId: actor.userId,
-            subscriptionId: nextSubscriptionId, provider: input.provider ?? existing.provider!,
-            model: input.model ?? existing.model!, version: fundingVersion,
+            subscriptionId: nextModel.modelSubscriptionId, provider: nextModel.provider!,
+            model: nextModel.model!, version: fundingVersion,
           } } : {}),
         } } : {}),
         agentKind: existing.agentKind,
         delegationMode: existing.delegationMode,
         effort: input.effort ?? existing.effort,
-        model: localBinding?.modelName ?? (transfersOwnership ? null : input.model ?? existing.model),
         // An owner transfer takes the agent off the previous owner's personal
-        // plan. Clearing all three together is what stops the new owner
-        // inheriting spend on somebody else's subscription; the run-time gate
-        // would refuse it anyway, but a silently broken agent is a worse
-        // outcome than one that falls back to the deployment default.
-        modelSubscriptionId: localBinding ? null : (transfersOwnership
-          ? null
-          : input.modelSubscriptionId === undefined
-            ? existing.modelSubscriptionId
-            : input.modelSubscriptionId),
-        localInferenceBindingId: localBinding?.id ?? existing.localInferenceBindingId,
+        // plan (`planAgentModelWrite`): the new owner never inherits spend on
+        // somebody else's subscription.
+        model: nextModel.model,
+        modelSubscriptionId: nextModel.modelSubscriptionId,
+        modelTier: nextModel.modelTier,
+        localInferenceBindingId: nextModel.localInferenceBindingId,
         name: existing.systemManaged
           ? existing.name
           : input.name ?? existing.name,
@@ -335,8 +347,7 @@ export const updateAgentRecord = async (
           : input.ownerUserId === undefined
             ? existing.ownerUserId
             : input.ownerUserId,
-        provider: localBinding ? localBinding.provider
-          : (transfersOwnership ? null : input.provider ?? existing.provider),
+        provider: nextModel.provider,
         role: input.role ?? existing.role,
         contextStrategy: existing.systemManaged ? 'standard' : input.contextStrategy ?? existing.contextStrategy,
         runLimits: runLimitsWriteValue(input.runLimits),

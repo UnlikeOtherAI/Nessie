@@ -200,7 +200,8 @@ only a product setting, at user scope under
 profile/generation/consent, model name, manifest digest and provider model id.
 It is not a credential or identity store and has no cascading override.
 The owner must be live in the selected team; the computer must report a fresh,
-currently published account source and model allowed by the team's cloud policy.
+currently published account source and model. The local-inference setting must
+permit setup. Personal models remain outside the organisation's model catalogue.
 
 A save locks the affected agents before the local policy lock, revalidates
 original editor and host authority, and updates only matching private bindings

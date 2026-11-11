@@ -11,7 +11,7 @@ import {
   canReadAgentMailbox,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
-import { buildViewerThreadWhere } from '@nessie/team-admin'
+import { buildAccessibleChannelWhere, buildViewerThreadWhere } from '@nessie/team-admin'
 import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
@@ -30,6 +30,87 @@ import { canReadDashboardConversation } from '@nessie/dashboard'
  * on the conversation.
  */
 const READ_CURSOR_CANDIDATE_LIMIT = 200
+
+/** Who is opening a thread, as a route resolves them from its request. */
+export type ThreadReader = {
+  organizationId: string
+  sourceActor?: AuthorizedActionContext
+  /** The selected team: a thread of another team's room is not found. */
+  teamId: string
+  uoaIdentity?: UoaSessionIdentity
+  userId: string
+}
+
+const candidateRoomSelect = {
+  id: true,
+  dashboardId: true,
+  organizationId: true,
+  type: true,
+  visibility: true,
+  systemChannelType: true,
+  agentMailbox: { select: { id: true } },
+} satisfies Prisma.ChannelSelect
+
+type CandidateRoom = Prisma.ChannelGetPayload<{ select: typeof candidateRoomSelect }>
+
+/**
+ * Rooms opened through their owning resource rather than by membership: a
+ * Clients activity room, a dashboard's conversation, an agent's mail room.
+ * They are candidates only; each resource's live authority is asked after.
+ */
+const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] => [
+  commsActivityChannelWhere({ organizationId: reader.organizationId, teamId: reader.teamId }),
+  { dashboardId: { not: null }, organizationId: reader.organizationId, deletedAt: null },
+  {
+    organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
+    systemChannelType: 'agent_email', agentMailbox: { isNot: null },
+  },
+]
+
+// The predicate itself lives in `@nessie/team-admin` now that the agent
+// conversation list, the start door and the `conversation_reference` tool
+// all have to answer "may this person open this thread" the same way.
+// Integrated surfaces add candidates, then ask their owning resource's
+// live authority; a stale channel membership cannot admit them.
+const candidateThreadWhere = (reader: ThreadReader): Prisma.ThreadWhereInput => ({
+  OR: [
+    buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId),
+    ...integratedRoomWhere(reader).map((channel) => ({ channel })),
+  ],
+})
+
+const canReadClientRoom = async (
+  prisma: PrismaClient,
+  channel: CandidateRoom,
+  reader: ThreadReader,
+): Promise<boolean> => channel.systemChannelType !== 'client_channel'
+  || Boolean(await resolveCommsActivityRoomAccess(prisma, {
+    channelId: channel.id, organizationId: reader.organizationId, teamId: reader.teamId,
+    userId: reader.userId, uoaIdentity: reader.uoaIdentity,
+  }, (_db, scope) => resolveOriginalReaderEntitlements(prisma, { ...scope, teamId: reader.teamId },
+    reader.sourceActor)))
+
+const canReadDashboardRoom = async (
+  prisma: PrismaClient,
+  channel: CandidateRoom,
+  reader: ThreadReader,
+): Promise<boolean> => !channel.dashboardId || await canReadDashboardConversation(prisma, {
+  dashboardId: channel.dashboardId, userId: reader.userId, organizationId: reader.organizationId,
+  teamId: reader.teamId, sourceActor: reader.sourceActor,
+})
+
+/** The mailbox a thread is read with: its own mail conversation's, else its mail room's. */
+const threadMailboxId = (
+  thread: { emailConversation: { mailboxId: string } | null },
+  channel: CandidateRoom,
+): string | null => thread.emailConversation?.mailboxId
+  ?? (channel.systemChannelType === 'agent_email' ? channel.agentMailbox?.id ?? null : null)
+
+const canReadMailbox = (prisma: PrismaClient, mailboxId: string, reader: ThreadReader): Promise<boolean> =>
+  canReadAgentMailbox(prisma, {
+    mailboxId, organizationId: reader.organizationId, teamId: reader.teamId,
+    userId: reader.userId, uoaIdentity: reader.uoaIdentity,
+  }, { actorContext: reader.sourceActor })
 
 export const findThreadForUser = async (
   prisma: PrismaClient,
@@ -52,48 +133,71 @@ export const findThreadForUser = async (
     }
   }) | null
 > => {
+  const reader: ThreadReader = { organizationId, sourceActor, teamId, uoaIdentity, userId }
   const thread = await prisma.thread.findFirst({
-    // The predicate itself lives in `@nessie/team-admin` now that the agent
-    // conversation list, the start door and the `conversation_reference` tool
-    // all have to answer "may this person open this thread" the same way.
-    // Integrated surfaces add candidates, then ask their owning resource's
-    // live authority below; a stale channel membership cannot admit them.
-    where: {
-      id: threadId,
-      OR: [buildViewerThreadWhere(userId, organizationId, teamId),
-        { channel: commsActivityChannelWhere({ organizationId, teamId }) }, {
-        channel: { dashboardId: { not: null }, organizationId, deletedAt: null },
-      }, {
-        channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId),
-          systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
-      }],
-    },
+    where: { id: threadId, ...candidateThreadWhere(reader) },
     include: {
-      channel: {
-        select: {
-          id: true,
-          dashboardId: true,
-          organizationId: true,
-          type: true,
-          visibility: true,
-          systemChannelType: true,
-          agentMailbox: { select: { id: true } },
-        },
-      },
+      channel: { select: candidateRoomSelect },
       emailConversation: { select: { mailboxId: true } },
     },
   })
-  if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
-    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity,
-  }, (_db, scope) => resolveOriginalReaderEntitlements(prisma, { ...scope, teamId }, sourceActor)))) return null
-  const mailboxId = thread?.emailConversation?.mailboxId
-    ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)
-  if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId, uoaIdentity },
-    { actorContext: sourceActor })) return null
-  if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-    dashboardId: thread.channel.dashboardId, userId, organizationId, teamId, sourceActor,
-  }))) return null
+  if (!thread) return null
+  if (!(await canReadClientRoom(prisma, thread.channel, reader))) return null
+  const mailboxId = threadMailboxId(thread, thread.channel)
+  if (mailboxId && !(await canReadMailbox(prisma, mailboxId, reader))) return null
+  if (!(await canReadDashboardRoom(prisma, thread.channel, reader))) return null
   return thread
+}
+
+/**
+ * Every thread of one room that this person may open: `findThreadForUser`'s
+ * question asked of the whole room, from the same candidates and the same live
+ * checks. Null when the room itself is not theirs to open, which is not the
+ * same as a room that holds no thread yet.
+ */
+export const listReadableChannelThreadIds = async (
+  prisma: PrismaClient,
+  channelId: string,
+  reader: ThreadReader,
+): Promise<string[] | null> => {
+  const channel = await prisma.channel.findFirst({
+    where: {
+      id: channelId,
+      OR: [
+        buildAccessibleChannelWhere({
+          organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId,
+        }),
+        ...integratedRoomWhere(reader),
+      ],
+    },
+    select: candidateRoomSelect,
+  })
+  if (!channel) return null
+  if (!(await canReadClientRoom(prisma, channel, reader))) return null
+  if (!(await canReadDashboardRoom(prisma, channel, reader))) return null
+  // A room's threads share at most a few mailboxes; each is asked once. A
+  // mail room is read with its own mailbox, so a refusal there is the room's.
+  const mailboxes = new Map<string, Promise<boolean>>()
+  const roomMailboxId = threadMailboxId({ emailConversation: null }, channel)
+  if (roomMailboxId) {
+    mailboxes.set(roomMailboxId, canReadMailbox(prisma, roomMailboxId, reader))
+    if (!(await mailboxes.get(roomMailboxId))) return null
+  }
+  const threads = await prisma.thread.findMany({
+    where: { channelId, ...candidateThreadWhere(reader) },
+    select: { id: true, emailConversation: { select: { mailboxId: true } } },
+  })
+  const readable: string[] = []
+  for (const thread of threads) {
+    const mailboxId = threadMailboxId(thread, channel)
+    if (mailboxId) {
+      const answer = mailboxes.get(mailboxId) ?? canReadMailbox(prisma, mailboxId, reader)
+      mailboxes.set(mailboxId, answer)
+      if (!(await answer)) continue
+    }
+    readable.push(thread.id)
+  }
+  return readable
 }
 
 export const markThreadRead = async (

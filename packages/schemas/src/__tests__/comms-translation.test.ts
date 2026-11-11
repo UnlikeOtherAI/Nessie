@@ -22,11 +22,17 @@ test('a preferred client language must be among the declared languages', () => {
   }).success, true)
 })
 
-test('an enabled team policy requires one exact provider and model pair', () => {
+test('an enabled team policy requires a level, and names no model', () => {
   assert.equal(UpdateCommsTranslationSettingsSchema.safeParse({
-    enabled: true, provider: null, model: null, expectedRevision: 1,
+    enabled: true, modelTier: null, expectedRevision: 1,
   }).success, false)
   assert.equal(UpdateCommsTranslationSettingsSchema.safeParse({
-    enabled: true, provider: 'openai', model: 'gpt-6-luna', expectedRevision: 1,
+    enabled: true, modelTier: 'high', expectedRevision: 1,
+  }).success, true)
+  assert.equal(UpdateCommsTranslationSettingsSchema.safeParse({
+    enabled: true, modelTier: 'high', provider: 'openai', model: 'gpt-6-luna', expectedRevision: 1,
+  }).success, false)
+  assert.equal(UpdateCommsTranslationSettingsSchema.safeParse({
+    enabled: false, modelTier: null, expectedRevision: 1,
   }).success, true)
 })

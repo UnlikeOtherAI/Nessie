@@ -41,7 +41,7 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
     runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
     channelId: context.channel.id, organizationId: context.channel.organizationId,
     interactive: false, actorContext,
-  }, context.sentryTriageScope, toolName, args, input.mcpEntries)
+  }, context.sentryTriageScope, toolName, args, input.mcpEntries, context.humanAuthorityAdmission)
   if (sentry) return { message: sentry, source: 'sentry_triage_scope', reason: 'tool_not_granted' as const }
   const email = await emailReplyReadRefusal(prisma, context.emailTriggerReply, toolName, args)
   if (email) return { message: email, source: 'email_reply_scope', reason: 'tool_not_granted' as const }

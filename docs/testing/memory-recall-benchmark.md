@@ -169,6 +169,47 @@ to its answer.
 
 Both scan every memory of the team. `LEARNED_RECALL_BUDGET_MS` is 800.
 
+## Results with jina-embeddings-v3, 10 November 2026
+
+The same corpus and runners on production's embedding model: Nessie's thoughts
+embedded with no task, the memory service with Jina's passage and query tasks.
+Thought search includes the bounded-recency fix.
+
+| Right memory, in the five kept | 300 | 1,000 | 3,000 | 10,000 | 20,000 |
+| --- | --- | --- | --- | --- | --- |
+| Thought search | 96% | 93% | 89% | 85% | 83% |
+| Memory service, with vectors | 94% | 91% | 88% | 87% | 86% |
+| Memory service, text only | 86% | 84% | 82% | 78% | 76% |
+
+**Thought floor.** With a floor applied to the five recalled thoughts, as
+`packMemorySection` applies it:
+
+| Floor | Right one kept, 10,000 | Noise kept | Unrelated prompt keeps | Look-alike prompt keeps |
+| --- | --- | --- | --- | --- |
+| none | 85% | 4.0 | 5.0 | 5.0 |
+| 0.60 | 82% | 3.4 | 0.3 | 4.6 |
+| 0.65 | 75% | 2.0 | 0.1 | 3.5 |
+
+0.60 is set for `jina-embeddings-v3` (`THOUGHT_FLOORS`). Wanted memories sit
+at a cosine of 0.61 (5th percentile) to 0.74 (median); the nearest memory to an
+unrelated prompt at 0.52 (median) to 0.63 (95th percentile). A look-alike
+prompt's nearest is 0.69, as close as a real answer, so no floor removes it.
+
+**Memory service.** Its passage and query vectors sit lower: wanted memories at
+0.39 to 0.62, an unrelated prompt's nearest at 0.24. Its existing 0.3 floor on
+the vector arm already keeps unrelated prompts out of that arm. What still
+comes back for them, 3.3 memories on average at 10,000, comes from the text
+arm, which matches any shared word. Raising the vector floor does not reach it;
+the text arm needs its own rule. Not changed here.
+
+**Latency.** The memory service's median search was 271 ms at 10,000 memories
+and 604 ms at 20,000 (p95 912 ms, over Nessie's 800 ms wait). A team past about
+10,000 learned memories needs a vector index there.
+
+**Changed processes.** With Jina, the no-model replacement rule
+(`decideMemoryMerge`) would fire for 6 of the 18 changes, against 1 with the
+stand-in: the median similarity of a new version to the old one is 0.83.
+
 ## What the results changed
 
 - **Recency is a bounded prior** (`20261110190000_thought_recall_bounded_recency`).
@@ -186,17 +227,18 @@ Both scan every memory of the team. `LEARNED_RECALL_BUDGET_MS` is 800.
   in rank order; the two-memory ranking test did not, four times in six,
   because the planner joins a small table differently. A team with few
   memories was the one exposed.
-- **A floor reads cosine** (`memoryIndexEntry`). `THOUGHT_FLOOR` would have
-  been compared with the fused rank score, which is 0.03 at best. It is still
-  unset.
+- **A floor reads cosine** (`memoryIndexEntry`). A thought floor would have
+  been compared with the fused rank score, which is 0.03 at best.
+- **A thought floor, per embedding model** (`THOUGHT_FLOORS`): 0.60 for
+  `jina-embeddings-v3`, measured above. A model the benchmark has not measured
+  has no floor; measure it before adding one.
 - **The memory service** switched PostgreSQL's JIT off for its search and its
   deploy can install an embedding key (remember.ninja#30).
 
 ## Limits
 
-- The embedding model is a stand-in. `THOUGHT_FLOOR` and the memory service's
-  `DEFAULT_MIN_SIMILARITY` need this run repeated with `--jina-key-file`
-  before either is set.
+- The first results above used a stand-in model; the Jina section supersedes
+  them where they differ.
 - One room of one team: access rules decide nothing here. The gating suites
   cover them.
 - Learned procedures, their index lines and `PROCEDURE_INDEX_FLOOR` are not in

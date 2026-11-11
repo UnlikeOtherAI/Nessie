@@ -1,7 +1,7 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
+import { resolvePersonalInferenceHostPrincipal,
   personalInferenceHostSourceIsCurrent, localInferenceHostComputers,
   readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
@@ -71,11 +71,7 @@ export const listLocalInferenceModelOptions = async (
         model.inferenceSource?.kind === 'chatgpt' && Boolean(model.providerModelId)
         && personalConnectionModelMatches(choice, model)
         && await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id,
-          organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource })
-        && await personalInferenceCloudPolicyAllows(prisma, {
-          organizationId: input.organizationId, teamId: input.teamId!, modelName: model.name,
-          providerModelId: model.providerModelId!,
-        }) })))
+          organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource }) })))
       return allowed.flatMap(({ model, allowed }) => allowed && model.inferenceSource?.kind === 'chatgpt'
         && model.inferenceSource.profileId === host.personalProfileId && model.capabilities.includes('text')
         ? [{ description: 'Processed by OpenAI using your ChatGPT plan. Nessie adds no inference fee.',

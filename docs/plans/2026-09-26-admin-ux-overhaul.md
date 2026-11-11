@@ -325,18 +325,29 @@ conversation's side panel is deferred.
 
 **Agents.** Tabs Mine · Shared · Built-in, a New agent action, the same table
 (name, visibility pill, owner, availability sentence, open its conversation).
-An agent's page keeps the identity header (avatar, name, role, status
-sentence, who manages it, Stop while running, Open conversation) and has six
-tabs, designed narrow enough to be phone-ready:
+An agent's page has a title row of Back, the agent's picture, its name and
+its actions (Open conversation, the page's one filled button; Publish to the
+Agent Store or Create a copy you own beside it). Below the header's rule, on
+every tab: the status in words with Stop while a run is live, its short
+description and who manages it, then the strip. Six tabs, designed narrow
+enough to be phone-ready (restructured 2026-11-10 from ten: About ·
+Instructions · Memories · Skills · Access · To-dos · Sub-agents · Schedule ·
+Activity · Settings):
 
 | Tab | Holds | Replaces |
 |---|---|---|
-| About | What it is, its model, where it lives (channels and projects, linked), what it may use (chips into Access), attention items (model unavailable, computer offline, mailbox suspended), recent activity | The identity block, the agent info drawer and the scattered health lines |
-| Instructions | Instructions (`AGENTS.md`), manner (`personality.md`), its other documents (the agent's Documents space), checklists it can follow (to-do templates, including Repeat on a schedule) | Edit › Basics system prompt, Behavior › manner, Documents tab, To-dos › Templates |
-| Access | Grouped switches with one shape: Apps and accounts · Computers · Cloud browser (grant, sign-ins, reset) · Documents it can read or write · Email address (claim, send policy) · Research (DeepWater bundle) · Built-in tools (collapsed, by category). Owner-only rows say so. | Tools tab, Designer › Tools, App › Agents with access, mailbox "Agents with access", executor › Agents, Email tab, Tool detail › Agent access |
-| Schedule | Everything that wakes it: schedules, intervals, board columns ("starts work when a ticket enters…"), document watches, webhooks, manual; each row Run now / Pause / Edit; health sentence and Reauthorize | Activity › trigger panel, the Triggers list filtered to this agent |
-| Activity | Conversations (tickets and documents folded), to-dos, runs and failures, mailbox (link to the reader), helpers it spawned (only when any), tool log (collapsed, marked technical) | Activity, To-dos › instances, Sub-Agents, Messages, mailbox page |
-| Settings | Model (with "Link your AI plan" and "Ask an admin to enable a model" doorways, local-model approval), effort, run limits in plain terms ("stop a task after N minutes or N dollars of estimated cost"), voice, visibility (fixed after creation), ownership (transfer, take), to-dos on/off, delete | Edit › Model, Behavior › limits, ownership controls, Designer › To-dos |
+| About | What needs attention (model unavailable, mailbox suspended, schedules stopped, unattended runs that failed, each with where to act); its name and short description; its instructions (`AGENTS.md`) with its manner (`personality.md`) under More options; its model level, with the exact model, effort, working context, voice and telephone voice under More options and the "link your AI plan" / "ask an admin to enable a model" doorways; where it works (channels, projects, its email address) | The old About, Instructions (the two core fields) and Settings tabs |
+| Skills | The published skills it may use | unchanged |
+| To-dos | Its to-dos and reusable checklists; when to-dos are off, the switch that turns them on | unchanged |
+| Sub-agents | Its specialists and the jobs they ran | unchanged |
+| Schedule | Everything that wakes it: schedules, intervals, board columns, document watches, webhooks, manual; each row Run now / Pause / Edit; health sentence and Reauthorize | unchanged |
+| Advanced | A short list of rows, each opening a surface at an address of its own (`?tab=documents`, `memories`, `access`, `activity`) with the way back to Advanced: **Documents** (its instruction files and its other documents, the agent's Documents space), **Memories**, **Access** (who may use it and who owns it; tools and apps, cloud browser, email address, and the doorways to computers, apps, accounts and research), **Activity** (conversations, unattended runs that failed, helpers it started, and the technical tool log and message details). Under them: to-dos on/off and Delete agent | The old Memories, Access and Activity tabs, the Instructions tab's documents, and Settings' visibility, ownership, to-dos and delete |
+
+`?tab=instructions` and `?tab=settings` name nothing now and open About,
+where their fields are; `?tab=access`, `memories` and `activity` open the
+same surface they always did, under Advanced. The Activity tab's "Right now"
+line is the status row; its mailbox line is About's email address; its to-dos
+and helpers links are the To-dos and Sub-agents tabs.
 
 Someone who does not manage the agent sees the same page read-only, with who
 manages it and what they may do: Message, Create a copy you own, or ask the

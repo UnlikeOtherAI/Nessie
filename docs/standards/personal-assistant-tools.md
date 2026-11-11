@@ -361,13 +361,18 @@ Per-tool facts:
 - `agent_create` is in this file but **not reachable from the PA** — it carries
   `identityDelegatedOnly`, so only the Agent Designer calls it (above), and the
   PA hands the conversation over with `agent_handoff`. It maps to
-  `assertLedgerAgentModelSelection` + `createAgentRecord`, is member-level like
+  `assertAgentModelSelection` + `createAgentRecord`, is member-level like
   `POST /api/agents`, accepts optional `visibility`, and exposes no
   `agentKind`/`systemManaged`/`surfacePolicy`/`delegationMode`/`parentAgentId`;
   private creation stamps the acting member as owner and atomically provisions
   the owner-only home DM. `assertGenericAgentToolPolicyInput` refuses every
   `requiresExplicitGrant` key and DeepWater marker, so chat cannot grant itself
   research.
+- `agent_create` and `agent_update` choose an agent's model exactly as the
+  routes do: `modelTier` for the organisation's models (refused when the
+  team's residency does not offer it), or a person's own `provider` + `model`.
+  A named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`), and
+  the Designer's catalogue lists the offered tiers with the model each runs on.
 - `agent_conversations_list` → `listAgentConversationsForUser` (`safe: true`),
   mirroring `GET /api/agents/:agentId/conversations`, and
   `agent_conversation_start` → `startAgentConversation`, mirroring
@@ -542,7 +547,7 @@ them from there:
   the PA only the types it may hold, and a board column's or a folder's
   doorway never offers it (`agentsForTriggerType`). A global agent holds no
   trigger, so its conversation offers no Triggers tab. The PA's shared agent
-  page has no Schedule tab: its triggers are personal and live in each
+  page has no Triggers tab: its triggers are personal and live in each
   person's own conversation.
 
 `schedule_task` still writes the same rows from chat, for any member, and
@@ -810,6 +815,11 @@ remain structural boundaries. Ordinary per-agent denies, registry switches and
 temporary catalog selections cannot remove them. Their schemas remain active
 in the tool catalog at startup, resume and release. Run-specific structural
 withholding and destination/owner/team checks still apply.
+
+A one-off that has run is `done` in `list_scheduled_tasks`, as it is on the
+agent's Triggers tab, and no longer counts towards the 25 schedules an agent may
+hold for one person; `schedule_task` with its id and a new time makes it live
+again ([done schedules](done-schedules.md)).
 
 Message text preserves whitespace and Unicode; detected credentials are redacted
 before saving, and the tool result explicitly reports that change.

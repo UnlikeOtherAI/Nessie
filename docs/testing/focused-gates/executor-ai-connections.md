@@ -53,7 +53,7 @@ It captures no images unless `CHATGPT_MODEL_SCREENSHOTS` names a directory.
 Browser checks never run in CI. Actual account discovery and provider inference
 still require the signed installed computer and the person's OAuth sign-in.
 
-On a cold worktree, first build the admin's workspace dependencies with
+On a cold worktree, run `pnpm prisma:generate`, then build the admin's workspace dependencies with
 `pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`.
 This prepares packages such as `@nessie/client-core` without building an admin
 production bundle. The fixture flag limits dependency discovery to its own HTML entry.

@@ -14,6 +14,7 @@ import {
 } from '../../../facades/workflows/hooks'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
+import { triggerStateSentence } from '../../../lib/status-sentences'
 import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Pill } from '../../primitives/Pill'
@@ -168,8 +169,9 @@ export const WorkflowInstallationDetail = ({
                     ) : null}
                     <span
                       className="h-2 w-2 rounded-full"
-                      style={{ background: getTriggerStatusColor(trigger.status) }}
-                      title={t(`triggerStatus.${trigger.status}`, { defaultValue: trigger.status })}
+                      style={{ background: getTriggerStatusColor(trigger) }}
+                      title={trigger.done ? triggerStateSentence(trigger).label
+                        : t(`triggerStatus.${trigger.status}`, { defaultValue: trigger.status })}
                     />
                   </>
                 }
