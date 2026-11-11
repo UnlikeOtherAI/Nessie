@@ -44,12 +44,13 @@
   "columns": {
     "title": "Columnas",
     "text": [
-      "Cada columna pertenece a una fase: <strong>Por hacer</strong>, <strong>En curso</strong>, <strong>Revisión</strong> o <strong>Hecho</strong>. La fase es lo que sigue el estado de un ticket, así que los agentes y las aprobaciones siguen funcionando diga lo que diga el nombre de la columna."
+      "Los tableros personalizados usan los nombres de columna que elijas. Los controles de asignación de fase y de estado de origen solo aparecen cuando el tablero tiene una fuente conectada. Los estados de tickets existentes y los flujos de trabajo de los agentes se conservan al renombrar o reordenar columnas. El orden de esta lista es el orden de izquierda a derecha en el tablero."
     ],
     "steps": [
       "Abre <strong>Ajustes del tablero…</strong> → <strong>Columnas</strong>.",
-      "Para añadir una, escribe un nombre junto a <strong>Añadir columna</strong>, elige su fase y pulsa <strong>Añadir columna</strong>. El emoji es opcional.",
-      "Cambia el nombre de una columna editando su nombre; muévela con las flechas; cambia su fase con el menú que tiene al lado.",
+      "Para añadir una, escribe un nombre junto a <strong>Añadir columna</strong> y pulsa <strong>Añadir columna</strong>. El emoji es opcional.",
+      "Cambia el nombre de una columna editando su nombre. Arrastra su asa de tres barras hacia arriba o hacia abajo para cambiar el orden. Con el teclado, enfoca el asa, pulsa Espacio, usa las flechas arriba y abajo y luego pulsa Espacio para soltarla. Escape cancela un movimiento.",
+      "Si este tablero tiene una fuente conectada, elige la fase de cada columna y los estados externos que muestra. Las fuentes conectadas a otros tableros no añaden controles de asignación aquí; consulta <sources>Fuentes de tablero conectadas</sources>.",
       "<strong>Eliminar</strong> quita una columna. Sus tickets pasan a la primera columna de la misma fase; no se borra ningún trabajo."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipos de ticket y épicas",
     "text": [
-      "Un tipo de ticket indica qué es un ticket: un error, una funcionalidad, un trabajo de diseño. Cada tablero tiene sus propios tipos; un tablero nuevo empieza con Error, Funcionalidad y Épica. Gestiónalos en <strong>Ajustes del tablero…</strong> → <strong>Tipos</strong>: <strong>Nuevo tipo</strong> añade uno con un nombre, un color y una marca, y cada tipo puede renombrarse, recolorearse, reordenarse o eliminarse. Al eliminar un tipo se pregunta qué tipo deben tomar sus tickets."
+      "Un tipo de ticket indica qué es un ticket: un error, una funcionalidad, un trabajo de diseño. Cada tablero tiene sus propios tipos; un tablero nuevo empieza con Error, Funcionalidad y Épica. Abre <strong>Ajustes del tablero…</strong> → <strong>Tipos</strong>. Pulsa el botón <strong>Editar</strong> con el lápiz junto a un tipo, cambia su nombre y luego elige <strong>Guardar</strong> o <strong>Cancelar</strong>. Los controles de color y marca cambian cómo se muestra. Arrastra la misma asa de tres barras que se usa en la pestaña Columnas para reordenar los tipos; los controles de teclado funcionan igual. Este es el orden que se muestra al elegir el tipo de un ticket.",
+      "<strong>Nuevo tipo</strong> añade uno con un nombre, un color y una marca. Un tipo es un ticket estándar o una épica, que se elige al crearlo. Al eliminar un tipo se pregunta qué tipo deben tomar sus tickets."
     ]
   },
   "epics": {
