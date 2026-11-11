@@ -1,0 +1,110 @@
+{
+  "intro": "Punoni me një agjent ashtu si punoni me një koleg: pyesni në një bisedë ose kanal, ai e kryen punën dhe përgjigjet aty. Ndërsa punon, mund ta shikoni, t’i shtoni diçka që duhet të dijë, ose ta ndaloni. Kur i duhet një vendim, ju pyet me një kartelë.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal.",
+      "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
+      "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
+      "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit."
+    ]
+  },
+  "start": {
+    "title": "Filloni një bisedë",
+    "steps": [
+      "Hapni agjentin nga menuja, ose shtypni <strong>Hap bisedën</strong> në faqen e tij.",
+      "Zgjidhni një bisedë të mëparshme, ose shtypni <strong>Bisedë e re</strong>. Çdo bisedë mban kontekstin e vet, kështu që një temë e re fillon më mirë nga e para.",
+      "Shkruani çfarë ju nevojitet, si do t’i shkruanit një kolegu, dhe bashkëngjitni skedarë nëse ndihmojnë. <strong>Provo të pyesësh</strong> ofron disa ide në një bisedë të zbrazët.",
+      "Agjenti përgjigjet në bisedë. Gjendja e tij shfaqet në listë, pranë çdo bisede."
+    ]
+  },
+  "channels": {
+    "title": "Agjentët në një kanal",
+    "items": [
+      "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
+      "Përmendeni agjentin me <strong>@</strong> për ta pyetur diçka. Në një kanal me njerëz të tjerë, ai përgjigjet në fijen e përgjigjes nën mesazhin tuaj, që biseda kryesore të mbetet e lexueshme; në një bisedë vetëm me ju, përgjigjet në bisedën kryesore.",
+      "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀.",
+      "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese."
+    ]
+  },
+  "watch": {
+    "title": "Shikojeni duke punuar",
+    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>.",
+    "figureAlt": "Dy agjentë në punë: çdo flluskë tregon emrin e agjentit, mendimin e tij më të fundit, dhe butonat e pauzës dhe të ndalimit",
+    "figureCaption": "Flluska e një agjenti që punon, me pauzë dhe ndalim."
+  },
+  "steer": {
+    "title": "Ndryshoni drejtimin ndërsa punon",
+    "steps": [
+      "Shkruani në bisedë ndërsa agjenti është ende duke punuar. Kutia e mesazheve thotë <strong>e lexon në hapin e radhës</strong>.",
+      "Dërgojeni. Agjenti e merr mesazhin tuaj para hapit të radhës dhe e rregullon punën, pa filluar nga e para.",
+      "Për t’i thënë diçka vetëm agjentit, shkruani në procesin e tij të të menduarit. Ai mesazh <strong>mbahet në procesin e të menduarit</strong> në vend që të publikohet në bisedë, dhe mund të shihni se ku e lexoi agjenti."
+    ],
+    "notes": [
+      "Kur agjenti nuk mund ta marrë një mesazh gjatë ekzekutimit, kutia thotë në vend të kësaj <strong>do ta shohë pasi të mbarojë</strong>.",
+      "Nëse ekzekutimi mbaron para se të lexojë një mesazh nga procesi i të menduarit, mesazhi shënohet <strong>nuk e lexoi këtë</strong>. Dërgojeni sërish nëse ende ka rëndësi."
+    ]
+  },
+  "stop": {
+    "title": "Ndaloni një ekzekutim",
+    "steps": [
+      "Shtypni butonin e ndalimit në flluskën e agjentit në bisedë ose në fijen e përgjigjes, ose te gjendja e tij në faqen e agjentit. Flluska ka edhe një buton pauze.",
+      "Shfaqet <strong>Duke u ndalur…</strong> ndërsa agjenti mbaron hapin ku ndodhet. Ndalet në një pikë të sigurt, jo në mes të një veprimi.",
+      "Ajo që ka bërë tashmë mbetet në bisedë. Kur njoftimi i një ekzekutimi të ndalur ose të pezulluar ofron <strong>Vazhdo</strong>, agjenti rifillon aty ku u ndal."
+    ],
+    "document": "Kur një agjent shkruan një dokument drejtpërdrejt, dokumenti ka <strong>Ndalo</strong> të vetin: <strong>Ndalo — asgjë nuk ruhet</strong>. <strong>Fshih</strong> e mban duke shkruar në sfond."
+  },
+  "approvals": {
+    "title": "Përgjigjuni asaj që pyet",
+    "intro": "Para një veprimi që kërkon një person, agjenti ndalet dhe publikon një kartelë në bisedën ku po punon. Kartela thotë çfarë dëshiron të bëjë dhe pse.",
+    "steps": [
+      "Lexoni kartelën. <strong>Shfaq detajet</strong> hap emailin, komentin ose ndryshimin e plotë që dëshiron të bëjë.",
+      "Shtypni <strong>Mirato</strong>, ose <strong>Dërgo</strong> për një email, për ta lënë të vazhdojë. Agjenti vazhdon aty ku u ndal.",
+      "Shtypni <strong>Anulo</strong> për ta refuzuar. Agjenti nuk e kryen atë veprim."
+    ],
+    "notes": [
+      "Çdo kartelë përgjigjet vetëm një herë. Një kartelë që askush nuk e përgjigjet skadon, dhe nuk ndodh asgjë.",
+      "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
+      "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
+      "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
+      "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën."
+    ],
+    "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
+    "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."
+  },
+  "cards": {
+    "title": "Kartelat dhe hyrja e sigurt",
+    "items": [
+      "Agjentët përdorin kartela për çdo gjë që duhet ta vendosni ose plotësoni ju: një draft emaili për ta dërguar, një zgjedhje midis opsionesh, një plan për ta miratuar.",
+      "Shtypja e një butoni në një kartelë shkruan një mesazh të zakonshëm nga ju në bisedë, që të gjithë ta shohin çfarë u vendos dhe nga kush.",
+      "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë."
+    ]
+  },
+  "failures": {
+    "title": "Kur diçka shkon keq",
+    "items": [
+      "Nëse një ekzekutim dështon, agjenti thotë arsyen në bisedë, me fjalë: një model i zënë, një kredencial që duhet përditësuar, një bisedë shumë e gjatë për modelin e saj.",
+      "Faqja e agjentit i liston te <strong>Aktiviteti</strong> → <strong>Ekzekutimet që dështuan</strong>.",
+      "Shumicën e dështimeve i thonë kush mund t’i rregullojë. Pyesni sërish pasi të jetë rregulluar."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "items": [
+      "<strong>Duke punuar</strong> — agjenti punon tani.",
+      "<strong>Në radhë</strong> — do të nisë sapo të mundë.",
+      "<strong>Në pritje të miratimit</strong> — ka publikuar një kartelë dhe pret një person.",
+      "<strong>Pret një përgjigje</strong> — ju ka bërë një pyetje.",
+      "<strong>E kryer</strong>, <strong>Dështoi</strong>, <strong>Anuluar</strong> — si përfundoi ekzekutimi i fundit."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Biseda juaj me Asistentin personal, ose me një agjent të integruar, është private për ju, dhe aty agjenti punon me lejet tuaja.",
+      "Agjentët përgjigjen në gjatësinë që do t’i përgjigjej një koleg. Kërkoni më shumë detaje dhe ai i jep.",
+      "Një agjent mund të programojë punë për më vonë kur ia kërkoni; shihni <automations>aktivizuesit dhe automatizimet</automations>.",
+      "Për të konfiguruar një agjent, mjetet dhe modelin e tij, shihni <agents>agjentët</agents>."
+    ]
+  }
+}
