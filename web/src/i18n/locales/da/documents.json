@@ -106,7 +106,7 @@
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Et wireframe er en klikbar skitse af en hjemmeside eller en app: sider, du kan klikke dig imellem, tegnet som <strong>Cards</strong> eller <strong>Lines</strong>. Vælg <strong>Ny</strong> → <strong>Wireframe</strong>, tryk derefter på <strong>Edit with agent</strong> og sig, hvad der skal ændres; en agent redigerer det i en samtale, som kun du ser, og alle, der åbner wireframet, ser det gemte resultat. <strong>Download .wf.zip</strong> eksporterer det, og upload af den fil bringer det tilbage som et redigerbart wireframe."
+        "Et wireframe er en klikbar skitse af en hjemmeside eller en app: sider, du kan klikke dig imellem, tegnet som <strong>Cards</strong> eller <strong>Lines</strong>. Vælg <strong>Ny</strong> → <strong>Wireframe</strong>, tryk derefter på <strong>Redigér med agent</strong> og sig, hvad der skal ændres; en agent redigerer det i en samtale, som kun du ser, og alle, der åbner wireframet, ser det gemte resultat. <strong>Download .wf.zip</strong> eksporterer det, og upload af den fil bringer det tilbage som et redigerbart wireframe."
       ]
     },
     "versions": {

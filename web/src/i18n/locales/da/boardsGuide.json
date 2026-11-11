@@ -235,7 +235,7 @@
       "caption": "Visningen Liste samler hver epics tickets under den."
     },
     "ticket": {
-      "alt": "Et åbent ticket, Write the menu descriptions: titel, uddrag, beskrivelse, dokumenter, en vedhæftet PDF og kommentarer fra Maya, agenten Copywriter og Tom; til højre dets type, epic, prioritet, ansvarlig Copywriter, frist, kolonne, etiketter og brugerdefinerede felter.",
+      "alt": "Et åbent ticket, Skriv menubeskrivelserne: titel, uddrag, beskrivelse, dokumenter, en vedhæftet PDF og kommentarer fra Maya, agenten Copywriter og Tom; til højre dets type, epic, prioritet, ansvarlig Copywriter, frist, kolonne, etiketter og brugerdefinerede felter.",
       "caption": "Et ticket tildelt en agent, med samtalen om det."
     },
     "checklist": {
