@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": "Nessieでのソフトウェア作業は、接続したご自身のコンピューター上で実行されます。通常はCTOと呼ばれるエージェントが、プロジェクトのボードにチケットを書き、整理します。チケットを割り当てられると作業を取り上げ、ご自身のコンピューターに入っているClaude Code、Codex、またはほかのプログラムを使って、作業を行います。すべてのコーディングセッションは、進行するにつれて、ブラウザまたはスマートフォンから確認できます。セッションが質問してきた場合は、そこで回答できます。"
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>CTOエージェント：</strong><strong>Agents</strong>から開くか、そのエージェントが参加しているプロジェクトのチャンネルで話しかけます。",
+      "<strong>チケットのワークフロー：</strong>プロジェクトのボードを開き、<strong>Configure → Board settings… → Set up with Project Manager</strong>を選びます。",
+      "<strong>コーディングセッション：</strong>サイドバーのProjectsの下にある<strong>Dev</strong>です。同じセッションのページは、<strong>Admin › Computers</strong> → コンピューター → <strong>Sessions</strong> → <strong>Watch</strong>からも開けます。",
+      "<strong>ご自身でCodexセッションを開始する：</strong><strong>Dev</strong> → <strong>Computers</strong>の下のコンピューター → <strong>New session</strong>です。そのコンピューターを接続した本人だけに表示されます。",
+      "<strong>コンピューターを使える人：</strong><strong>Admin › Computers</strong> → コンピューター → <strong>Agents</strong>と<strong>People</strong>です。プロジェクトでは、<strong>Settings › Computers</strong>にそのコンピューターが一覧表示されます。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "作業を実行させたいMac、PC、またはLinuxマシンに<strong>Nessie Computer</strong>をインストールし、チームに接続します。<setup>セットアップガイド</setup>に手順があります。",
+      "エージェントに使わせたいコーディングアシスタント（Claude Code、Codex、またはそのほかのコマンドラインツール）を、そのコンピューターにインストールし、Nessie Computerが実行されるアカウントと同じアカウントでサインインします。macOSとLinuxでは、ターミナルのセッションにはtmuxも必要です。",
+      "そのコンピューターのNessie Computerで<strong>Access</strong>を開き、<strong>Folders</strong>の下にプロジェクトのフォルダーを追加します。Claude Code、Codex、T3 Codeはすぐに実行できます。それ以外のプログラムは、まずコンピューター上でご自身に確認されます。",
+      "作業用のボードがあるプロジェクトを用意します。プロジェクトのメンバーであれば、誰でもそのボードの設定を変更できます。"
+    ]
+  },
+  "cto": {
+    "title": "CTOエージェントを設定する",
+    "intro": "CTOは、ご自身が作成し、名前を付ける通常のNessieエージェントです。Nessieが自動でインストールするものではありません。作業内容を平易な言葉で伝えると、CTOはあなたと一緒に計画を立て、チケットを書き、コーディング作業を行います。",
+    "steps": [
+      "<strong>Agents</strong>を開き、<strong>New agent</strong>を選んで、<strong>Agent Designer</strong>に作業内容を説明します。例えば「当社の計画をWebsiteボードのチケットにまとめ、ビルド用Macで実装するCTO」のように伝えます。",
+      "エージェントをプロジェクトのチャンネルに追加します。そうすると、ボードを読み、そこでチームと話せるようになります。",
+      "コンピューターのページで<strong>Agents</strong>を開き、CTOをオンにします。変更はすぐに保存されます。",
+      "会話またはプロジェクトのチャンネルで、計画を依頼します。CTOは、チケットの作成、説明とチェックリストの記述、ラベル付け、適切な列への配置を行えます。"
+    ],
+    "operator": "CTOにも、プロジェクト、ボード、列、ラベル、チケットのワークフローを設定させたい場合は、組織のオーナーまたは管理者が、<strong>project operator</strong>の権限を付与できます。Agent Designerまたはご自身のパーソナルアシスタントに依頼してください。その後、CTOは、話しかけてきた人の権限と完全に同じ範囲で、CTOが参加しているプロジェクトのチャンネルでのみ動作します。CTOが、自分のスケジュールで動いたり、チケットの作業を勝手に行ったりすることはありません。また、プロジェクトのメンバーや、コンピューターを使える人を変更することもできません。"
+  },
+  "tickets": {
+    "title": "チケットをコンピューターに送る",
+    "intro": "チケットのワークフローは、エージェントにどのチケットに取り組むか、どのように進めるか、いつ止めるかを伝えます。プロジェクトマネージャーが、あなたと一緒にワークフローを設定します。",
+    "steps": [
+      "ボードを開き、<strong>Configure → Board settings…</strong>を選んで、<strong>Set up with Project Manager</strong>を押します。",
+      "プロジェクトマネージャーに、何が起きるべきかを伝えます。例えば「チケットがCTOに割り当てられたら、コンピューターで実装し、プルリクエストを作成して、チケットをReviewに移してください」のように伝えます。プロジェクトマネージャーはワークフローを設定し、その内容を確認して伝えます。",
+      "チケットをCTOに割り当てるか、ワークフローが取り上げる列へ移動します。そこから作業が始まります。列には<strong>Agent workflow: CTO</strong>が表示され、チケットにはエージェント、その状態、開始時刻が表示されます。",
+      "エージェントは、使用を許可されているコンピューターの1台でコーディングセッションを開きます。そのセッションは、すぐに<strong>Dev</strong>に表示されます。"
+    ],
+    "rules": "新しい作業が始まるのは、人がチケットを割り当てるか、取り上げ用の列へ移動したときだけです。エージェント自身が作成または移動したチケットでは、作業は始まりません。そのため、CTOが書いた計画は、あなたの確認を待ちます。チケットをDone、またはワークフローが指定する終了列に移動すると、作業は終わります。エージェントのページからもワークフローを設定できます。<strong>Triggers → New trigger → Ticket change</strong>を使います。",
+    "computers": "実行のたびに、そのエージェントが使用を許可されている利用可能なコンピューターすべてが候補になります。オンラインのものがない場合、エージェントはワークフローの指示に従って、別のコンピューターを選ぶか、後で再確認します。CTOとのご自身の会話では、チケットを作成しなくても、コンピューターの1台で何かを行うよう依頼できます。"
+  },
+  "dev": {
+    "title": "Devで確認し、回答する",
+    "intro": "<strong>Dev</strong>には、利用できるすべてのコンピューター上のコーディング作業が一覧表示されます。エージェントが開始した作業と、ご自身で開始した作業の両方が含まれます。セッションを開くと、その会話を確認できます。通常のコマンドウィンドウの場合は、ライブの画面も確認できます。",
+    "sections": "一覧は4つの部分からなります。<strong>Computers</strong>には、各マシンと、そこにあるご自身の作業量が表示されます。コンピューターを開くと、その測定値が表示されます。ご自身のコンピューターでは、Claude CodeとCodexの上限も表示されます。<strong>Active sessions</strong>には、実行中のセッションが表示されます。ご自身の対応が必要なものが、先頭に表示されます。<strong>Idle sessions</strong>と<strong>Finished sessions</strong>は、折りたたんだ状態で始まります。",
+    "rollout": "Devは、段階的にチームへ提供されています。サイドバーにまだ表示されない場合は、<strong>Admin › Computers</strong>を開き、コンピューターを選んで、<strong>Sessions → Watch</strong>を選んでください。同じページで、同じボタンが表示されます。"
+  },
+  "start": {
+    "title": "ご自身でCodexセッションを開始する",
+    "intro": "Codexに作業させるのに、チケットは必要ありません。コンピューターを接続した本人は、Devからそのコンピューターで Codexセッションを開始できます。また、パーソナルアシスタントがあなたの代わりに開始することもできます。",
+    "steps": [
+      "<strong>Dev</strong>を開き、<strong>Computers</strong>の下にあるコンピューターを選びます。",
+      "ページ上部の<strong>New session</strong>を押します。",
+      "<strong>Folder</strong>を選びます。Nessie Computerの<strong>Access</strong>で追加したフォルダーから選びます。作業がさらに深い階層にある場合は、<code>apps/web</code>のような<strong>Subfolder</strong>を選びます。",
+      "<strong>What should Codex do?</strong>の下に作業内容を記述し、<strong>Start</strong>を押します。",
+      "ダイアログには<strong>Starting Codex on …</strong>と表示され、その後セッションが開きます。追加の指示を送ったり、<strong>Interrupt</strong>で1つのやり取りを止めたり、<strong>Close</strong>でセッションを終えたりできます。ほかのセッションと同じです。"
+    ],
+    "assistant": "依頼内容は、あなたのパーソナルアシスタントとの会話に、あなた自身のメッセージとして表示されます。アシスタントはその会話で回答します。先に承認が必要な場合は、ダイアログにその旨が表示され、会話へのリンクが示されます。Codexが開始しなかった場合は、ダイアログに理由が表示され、アシスタントが会話の中で説明します。",
+    "before": "パーソナルアシスタントがそのコンピューターを使えるように許可されている必要があります。コンピューターのページで<strong>Agents</strong>を開き、オンにしてください。<strong>New session</strong>が表示されない場合は、ページに理由が表示されます。例えば、コンピューターがオフラインまたは一時停止中である、そのコンピューターにCodexが設定されていない、などです。"
+  },
+  "answer": {
+    "title": "セッションからの質問に答える",
+    "intro": "コーディングアシスタントは、コマンドを実行する前、ファイルを変更する前、ツールを使う前、回答が必要なとき、またはキーが必要なときに、停止して確認します。各質問は、セッションの会話の末尾にあるカードとして表示されます。",
+    "steps": [
+      "<strong>Active sessions</strong>からセッションを開きます。その行には、<strong>Needs approval</strong>（承認が必要）、<strong>Has a question</strong>（質問があります）、<strong>Asks for a secret</strong>（シークレットを求めています）のいずれかが表示されます。",
+      "カードを読みます。正確なコマンドとフォルダー、<strong>Show the changes</strong>で確認できるファイル、または質問内容が表示されています。",
+      "アシスタントが提示するボタンのいずれかを押します。カードには、コンピューターがご自身の回答を受け付けたことが表示されます。",
+      "代わりに指示したい場合は、入力欄に入力して<strong>Send</strong>を押します。承認が待機中の間は、ボタンの表示が<strong>Decline and send</strong>（拒否して送信）になります。これは、その依頼を拒否し、あなたのメッセージを次の指示としてアシスタントに渡します。"
+    ],
+    "headers": {
+      "asks": "アシスタントが求める内容",
+      "answer": "あなたができること"
+    },
+    "rows": [
+      {
+        "asks": "コマンドの実行",
+        "answer": "<strong>Approve</strong>、<strong>Approve for this session</strong>、<strong>Decline</strong>、または<strong>Stop the turn</strong>"
+      },
+      {
+        "asks": "ファイルの変更",
+        "answer": "<strong>Show the changes</strong>で内容を確認し、その後はコマンドの場合と同じように回答します"
+      },
+      {
+        "asks": "ツールの使用",
+        "answer": "<strong>Allow</strong>、<strong>Allow for this session</strong>、または<strong>Decline</strong>"
+      },
+      {
+        "asks": "質問への回答",
+        "answer": "選択するか、回答を入力します。<strong>Previous</strong>と<strong>Next</strong>で移動し、その後<strong>Submit</strong>を押します"
+      },
+      {
+        "asks": "APIキーなどのシークレット",
+        "answer": "専用の入力欄に貼り付けて保存します。キーはコンピューターに直接送られ、会話には決して表示されず、Nessieも保管しません"
+      }
+    ],
+    "alerts": "ほかの作業をしている間も通知を受け取れます。Nessieを開いているときは、<strong>Open session</strong>付きの通知が表示されます。コンピューター上のセッションが、あなたの対応を待つか、やり取りを終えるか、失敗するか、閉じた場合は、ベルのアイコンに項目が追加されます。<strong>Settings › Notifications › Coding sessions</strong>で、お使いのデバイスのプッシュ通知をオンまたはオフにできます。"
+  },
+  "words": {
+    "title": "表示される言葉の意味",
+    "headers": {
+      "word": "画面上の表示",
+      "meaning": "意味"
+    },
+    "rows": [
+      {
+        "word": "Needs you",
+        "meaning": "セッションが、あなたの回答または次の指示を待っています。"
+      },
+      {
+        "word": "Running",
+        "meaning": "開始中または作業中です。何もする必要はありません。"
+      },
+      {
+        "word": "Idle",
+        "meaning": "保存された会話です。コンピューターがそのライブの状態を把握できず、多くの場合、Nessieの外で開始されたものです。"
+      },
+      {
+        "word": "Finished",
+        "meaning": "中断された、失敗した、または閉じられたものです。"
+      },
+      {
+        "word": "Waiting for approval in Codex",
+        "meaning": "この質問は、そのコンピューター上のプログラム自身のウィンドウに属します。そこで回答してください。"
+      },
+      {
+        "word": "started outside Nessie",
+        "meaning": "あなた、または誰かが、コンピューター上で直接このセッションを開始しました。"
+      },
+      {
+        "word": "Read only",
+        "meaning": "そのセッションはあなたと共有されています。回答または入力を送れるのは、コンピューターを接続した本人だけです。"
+      },
+      {
+        "word": "Paused on the computer",
+        "meaning": "所有者がNessie Computerで一時停止しました。そこで再開されるまで、作業は待機します。"
+      },
+      {
+        "word": "Turned off",
+        "meaning": "Nessieで一時停止されています。誰かが再びオンにするまで、エージェントは使えません。"
+      },
+      {
+        "word": "Not answering",
+        "meaning": "コンピューターがスリープしているか、Nessie Computerが動いていません。再接続されるまで、回答は待機します。"
+      }
+    ]
+  },
+  "existing": {
+    "title": "ご自身のコンピューターにすでにあるClaude CodeとCodexのセッション",
+    "text": "Nessieは、接続されたコンピューター上で、ご自身が開始したClaude CodeとCodexの会話も見つけます。それらはDevに、<strong>started outside Nessie</strong>（Nessieの外で開始）と表示されます。コンピューターが、それらの作業中かどうかを常に判断できるとは限らないため、通常はIdleの下に表示されます。そのコンピューターにアクセスできるエージェントは、それらを読んだり、メッセージを送ったりできます。",
+    "switch": "このスイッチはコンピューター側にあります。Nessie Computerで、<strong>Access → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>（エージェントがClaude CodeとCodexの会話を読み、メッセージを送ることを許可する）を選びます。オフにしても、会話は実行され続けます。",
+    "send": "これらの会話へのメッセージ送信は、試験的な機能です。<strong>Queue for Codex</strong>は、メッセージをCodexのキューに追加します。<strong>Send to Claude</strong>は、Nessieからのメッセージを受け取るように設定されたClaude Codeのセッションに届きます。Nessieは、どちらのプログラムがそのメッセージを読んだかを確認できません。そのプログラム内で待機しているリクエストには、そのプログラム内で回答してください。"
+  },
+  "sharing": {
+    "title": "コンピューターを共有する",
+    "intro": "コンピューターは、最初はご自身だけのものです。<strong>Admin › Computers</strong>にあるそのページ、または一覧でその横の<strong>Access</strong>メニューから共有します。",
+    "steps": [
+      "<strong>People</strong>で、チームの<strong>Everyone in</strong>をオンにするか、<strong>Add people</strong>を選び、それぞれの人に<strong>Can use</strong>（利用可能）または<strong>Admin</strong>（管理者）を付与します。",
+      "<strong>Projects</strong>の下で、<strong>Add a project</strong>を選びます。そうすると、そのプロジェクトのメンバーが、そのプロジェクトの作業にコンピューターを使えます。",
+      "<strong>Agents</strong>で、使用を許可するエージェントをそれぞれオンにします。"
+    ],
+    "who": "コンピューターを使える人は、そのコンピューターで許可されているエージェントを、自分の作業のために開始できます。<strong>Admin</strong>は、そのエージェント、共有、ライフサイクルも管理します。チームまたはプロジェクトと共有すると、チームの管理者もそのコンピューターを管理できます。コンピューターを使っても、ほかの人の会話が開かれることはありません。",
+    "drive": "コンピューター上のすべてのセッションは、それを接続した人として実行されます。その人が、セッションからの要求に回答し、入力を送り、閉じます。セッションを共有されている人は、会話とカードを読めますが、ボタンは表示されません。"
+  },
+  "pause": {
+    "title": "コンピューターを一時停止またはオフにする",
+    "headers": {
+      "action": "操作",
+      "where": "場所",
+      "effect": "効果"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pause</strong> / <strong>Resume</strong>",
+        "where": "Nessie Computer。メニューバーまたは通知領域にあります",
+        "effect": "このコンピューターでは、エージェントが新しい作業を開始しなくなります。すでに開始された作業は完了します。Nessieには<strong>Paused on the computer</strong>と表示されます。1つのチームだけ、またはすべてのチームを一時停止できます。"
+      },
+      {
+        "action": "<strong>Turn off for now</strong> / <strong>Turn on</strong>",
+        "where": "Nessie。コンピューターの<strong>Turn off or remove</strong>メニュー",
+        "effect": "再びオンにするまで、Nessieはこのコンピューターに作業を送りません。"
+      },
+      {
+        "action": "<strong>Disconnect</strong>または<strong>Remove from Nessie</strong>",
+        "where": "Nessie。同じメニュー",
+        "effect": "接続を完全に終了します。使うには、コンピューターを再度接続してください。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "<strong>プログラムは、あなたとして実行されます。</strong>エージェントが開始したコーディングアシスタントは、コンピューターの所有者のアカウントで、そのアカウントのファイルとサインイン情報を使って実行されます。Nessie Computerのプログラムのルールは、どのプログラムを開始できるかを決めます。ただし、その後にプログラムが何をするかは制限しません。",
+      "<strong>ルールはコンピューター上にあります。</strong>フォルダー、プログラム、ウェブサイト、ローカルアプリは、Nessie Computerで設定します。ほかの場所では設定しません。チーム内でどの人とエージェントがそのコンピューターを使えるかは、Nessieが決めます。",
+      "<strong>ターミナルは、見るだけで入力はできません。</strong>通常のコマンドウィンドウは、Nessieでライブの画面を表示します。Nessieから入力することはできません。",
+      "<strong>チームごとに独立しています。</strong>1つのチームに接続されたコンピューターが、同じ人であっても、ほかのチームに表示されることはありません。",
+      "<strong>見ているだけでは、何も開始されません。</strong>セッションを開くのは、読むだけです。<strong>Close</strong>を押せるのは、コンピューターを接続した本人だけです。"
+    ],
+    "more": "Nessie Computerがマシンを安全に保つ仕組みについては、<computers>Nessie Computer</computers>をご覧ください。インストールについては、<setup>Nessie Computerを設定する</setup>をご覧ください。全体像については、<article>Nessieでのソフトウェア開発</article>をお読みください。"
+  },
+  "figures": {
+    "session": {
+      "alt": "Devのコーディングセッション。左側はセッションの一覧、右側ではClaude Codeがプロジェクトのテストの実行を求めており、Approve、Approve for this session、Decline、Stop the turnのボタンがある。",
+      "caption": "承認を待っているセッション。カードには、正確なコマンドと、それが実行されるフォルダーが表示されます。"
+    },
+    "phone": {
+      "alt": "スマートフォンで表示した同じ承認カード。コマンドと4つのボタンがある。",
+      "caption": "スマートフォンからも、同じように回答できます。"
+    },
+    "people": {
+      "alt": "Nessieのコンピューターの People タブ。チーム全員のためのスイッチ、所有者、Can useの権限を持つ人、そしてプロジェクトが表示されている。",
+      "caption": "Peopleでは、どの人がコンピューターを使えるかを決め、Agentsでは、どのエージェントが使えるかを決めます。"
+    }
+  }
+}
