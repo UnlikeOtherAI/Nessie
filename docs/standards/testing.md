@@ -153,12 +153,17 @@ The split replaced one runner that held every suite
 and took 25-31 minutes. No build runs while tests import its output. What a
 leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
-Linux test legs install tmux before running the executor's interactive tests.
-APT update and install each have a 180-second process deadline, followed by a
+Linux test legs install tmux before running the executor's interactive tests,
+from the package lists the runner image already has. The lists are refreshed
+only when that install fails, and a refresh that fails or runs out of time does
+not end the attempt: the install is tried again on whatever was refreshed. A
+refresh reads every source the image lists, so one unreachable third-party
+source used to fail every leg (Launchpad's PPA host, 11 November 2026). APT
+update and install each have a 180-second process deadline, followed by a
 10-second kill grace, bounded network retries and a 30-second package-lock wait.
-The pair retries up to three times with five seconds between attempts. A stalled
-mirror therefore retries or fails the gate; it cannot hold a test shard forever.
-The tests start only after installation succeeds.
+An attempt is retried up to three times with five seconds between attempts. A
+stalled mirror therefore retries or fails the gate; it cannot hold a test shard
+forever. The tests start only after tmux is present.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's

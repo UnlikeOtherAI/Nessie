@@ -494,12 +494,23 @@ jobs:
         # The runner image is not our dependency declaration.
         run: |
           apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          install_tmux() {
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
+          }
+          # tmux is installed from the package lists the image already has. A
+          # refresh reads every source the image lists, and when Launchpad's PPA
+          # host stopped answering (11 November 2026) it used its whole deadline
+          # three times and failed every leg after nine minutes. A refresh is
+          # tried only when the install fails, and one that fails or runs out of
+          # time does not end the attempt: Ubuntu's own lists are refreshed
+          # within seconds, and the install that follows decides.
           for attempt in 1 2 3; do
+            if command -v tmux >/dev/null; then break; fi
             echo "Installing tmux (attempt ${attempt}/3)"
-            if sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
-              && sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux; then
-              break
-            fi
+            if install_tmux; then break; fi
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
+              || echo "The package lists were not fully refreshed; installing from what is there."
+            if install_tmux; then break; fi
             if [ "$attempt" -eq 3 ]; then
               echo "tmux installation failed after three bounded attempts." >&2
               exit 1
