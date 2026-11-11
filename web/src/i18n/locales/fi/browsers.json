@@ -19,7 +19,7 @@
       "<strong>Ihminen kirjautuu sisään, ei agentti.</strong> Avaa tiimin selaimen omasta keskustelustasi, kirjaudu tilille tavalliseen tapaan ja vahvista, että kirjautuminen jaetaan tiimin kanssa. Sen jälkeen selaimen käyttöoikeuden saaneet agentit voivat käyttää kyseistä tiliä.",
       "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu pyytää salasanaa tai koodia, se syötetään suojatulla syöttökortilla. Agentti ei näe sitä, eikä se näy keskustelussa.",
       "<strong>Henkilökohtaiset tilit pysyvät henkilökohtaisina.</strong> Omat tilisi — henkilökohtainen sähköpostisi tai pankkitilisi — ovat henkilökohtaisia kirjautumisia, joita käytetään vain yksityisessä keskustelussasi omien agenttiesi kanssa. Muut tiimin jäsenet eivät pääse niihin käsiksi.",
-      "<strong>Yksi kytkin agenttia kohti.</strong> Selaimen käyttöoikeus on kytkin agentin Käyttöoikeudet-välilehdellä. Agentti, jolla ei ole sitä, ei koskaan avaa selainta."
+      "<strong>Yksi kytkin agenttia kohti.</strong> Selaimen käyttöoikeus on kytkin agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> -kohdassa. Agentti, jolla ei ole sitä, ei koskaan avaa selainta."
     ]
   },
   "control": {
