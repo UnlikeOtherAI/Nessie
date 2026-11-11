@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir satış araştırma ajanı, Belgeler’de zaten sahip olduğunuz bir şirket listesini alır, her birinin kim olduğunu öğrenir, bulduklarını CRM’de tutar ve ulaşmaya değer her biri için bir ilk mesaj yazar. Mesajlar, bir kişi onları okuyup Gönder’e basana kadar <strong>Clients</strong> › <strong>Outbox</strong>’ta bekler. Hiçbir şey kendiliğinden gitmez.",
+      "Bu rehber, sıfırdan bir tane kurar, bir şirketle test eder ve sonra ölçeği büyütür. Örnek bir bira fabrikası, Rush’tır; ajanı pub’ları araştırır ve pub sahiplerine yazar."
+    ]
+  },
+  "pieces": {
+    "title": "Parçalar ve her birinin neden ayrı olduğu",
+    "text": [
+      "Bir ajan yalnızca size verdiğiniz şeyi yapabilir. Bunların her biri kendi iznidir: birini açmak bir diğerini asla açmaz."
+    ],
+    "terms": [
+      {
+        "term": "Ajan",
+        "meaning": "Bu iş için talimatları olan paylaşılan bir ajan. Yalnızca paylaşılan bir ajan Outbox iletileri hazırlayabilir."
+      },
+      {
+        "term": "Modeli",
+        "meaning": "Yanıtlarını yazan yapay zekâ. Kuruluşunuzun sunduğu her model çalışır; yetenekli bir model daha iyi araştırma yapar. Bkz. <agents>Modelini seçin</agents>."
+      },
+      {
+        "term": "Belgelerdeki kaynak",
+        "meaning": "Şirket listenizi tutan klasör; <strong>Erişimi olan ajanlar</strong> altında ajanla paylaşılmış ve onu okumak için <strong>Bilgi tabanı</strong> ile <strong>Elektronik tablolar</strong> araçları."
+      },
+      {
+        "term": "Araştırma araçları",
+        "meaning": "<strong>Web ve araştırma</strong> altındaki <strong>Web araması</strong> ve <strong>Web getirme</strong>; böylece şirket web sitelerini ve kamu sicillerini okuyabilir."
+      },
+      {
+        "term": "CRM araçları",
+        "meaning": "Kayıtları ve notları okuyan, oluşturan ve güncelleyen <strong>DeepCRM</strong> araçları. CRM’de, isteyen kişi olarak çalışır."
+      },
+      {
+        "term": "Bir müşteri kanalı",
+        "meaning": "İletilerin çıkacağı e-posta adresi ya da telefon numarası. Ajanın o kanala eklenmiş olması gerekir."
+      },
+      {
+        "term": "Outbox araçları",
+        "meaning": "<strong>Müşteri iletilerini hazırla</strong>, <strong>Geri gönderilen iletileri oku</strong> ve <strong>Müşteri iletilerini yeniden yaz</strong>. İletileri Outbox’a koyarlar; hiçbiri göndermez."
+      }
+    ],
+    "after": [
+      "Bu iş için bir bilgisayar gerekmez. Liste Belgeler’de durur ve araştırma web üzerinde yapılır; bu yüzden işin yalnızca orada çalışan bir programa ihtiyacı olmadıkça bilgisayarları kapalı tutun."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ajan: <strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Paylaşılan</strong>, ardından <strong>Erişim</strong> ve <strong>Ayarlar</strong> sekmeleri.",
+      "Kaynak: <strong>Belgeler</strong>, listenizin olduğu klasör, ardından <strong>Paylaşım & ayarlar</strong>.",
+      "Kanal: <strong>Yönetici</strong> › <strong>Clients</strong>, ardından kanalın sayfası.",
+      "Sonuç: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong> ve <strong>Clients</strong> › <strong>Kişiler</strong> ile <strong>İşletmeler</strong> içindeki kayıtlar."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Belgeler’de şirket listeniz: her şirket için bir satır ve ideal olarak her satır için sabit bir kimlik içeren bir elektronik tablo. Bkz. <spreadsheets>Elektronik tablolar</spreadsheets>.",
+      "Ne sattığınızı ve neyi iddia edebileceğinizi söyleyen kısa bir belge: ürünler, ne yaptıkları ve neyi vaat etmemeniz gerektiği. Ajanın iletileri, onda olmayan hiçbir şeyi söylememelidir.",
+      "Ekibin CRM’i. Bkz. <crm>Kişiler ve CRM</crm>.",
+      "İletilerin çıkacağı, Clients’ta bir e-posta kanalı ya da telefon numarası. Bkz. <channels>Müşteri kanalları</channels>.",
+      "Yalnızca onların verebileceği araçlar için bir kuruluş sahibi ya da yöneticisi."
+    ]
+  },
+  "create": {
+    "title": "Ajanı oluşturun",
+    "steps": [
+      "Ajanın çalışacağı ekibi seçmek için ekip değiştiriciyi kullanın. Aşağıdaki her şey o ekipte gerçekleşir.",
+      "<strong>Yönetici</strong> › <strong>Ajanlar</strong>’ı açın ve <strong>Yeni ajan</strong>’a basın.",
+      "İşi Agent Designer’a tarif edin, örneğin: “Belgeler’deki listemizden pub’ları araştıran, bulduklarını CRM’de tutan ve bizim kontrol etmemiz için bir ilk e-posta hazırlayan paylaşılan bir ajan. Asla hiçbir şey göndermez.” <strong>Paylaşılan</strong> yapın.",
+      "<strong>Taslak</strong>’taki adı, talimatları ve modeli kontrol edin, ardından oluşturun. <strong>Paylaşılan</strong> altında görünür."
+    ],
+    "after": [
+      "Ajan oluşturma ve kurma hakkında daha fazlası: <agents>Ajanlar</agents>."
+    ]
+  },
+  "source": {
+    "title": "Listeyi Belgeler’de ona verin",
+    "steps": [
+      "<strong>Belgeler</strong>’i ve listenizi ve teklif belgenizi tutan klasörü açın.",
+      "<strong>Paylaşım & ayarlar</strong>’ı açın. <strong>Erişimi olan ajanlar</strong> altında ajanı seçin ve <strong>Kaydediliyor…</strong> yazısı kayboluncaya kadar bekleyin.",
+      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Bilgi tabanı</strong> ve <strong>Elektronik tablolar</strong> araçlarının açık olduğunu kontrol edin. Bunlar olmadan ajan kendisine verilen klasörü açamaz."
+    ],
+    "after": [
+      "İşin ihtiyaç duyduğu tek klasörü paylaşın, bütün bir alanı değil. Ajan yalnızca onunla paylaştığınız şeyi görür."
+    ]
+  },
+  "research": {
+    "title": "Araştırmasına izin verin",
+    "text": [
+      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>web</strong> arayın ve <strong>Web araması</strong> ile <strong>Web getirme</strong>’yi açın. Şirket web sitelerini, dizinleri ve kamu işletme sicillerini okumak için bu yeterlidir."
+    ],
+    "after": [
+      "Oturum açma gerektiren ya da basit bir getirmeyle içeriğini göstermeyen bir web sitesi bir tarayıcı gerektirir. Bu, bir sahip ya da yöneticiden ayrı bir izindir: bkz. <browsers>Tarayıcılı ajanlar</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Bulduğunu tutmasına izin verin",
+    "steps": [
+      "Ajanın <strong>Erişim</strong> sekmesinde <strong>DeepCRM</strong> bölümünü bulun.",
+      "Kayıtları okuma ve kayıtları ile notları oluşturma ve güncelleme gruplarını açın. Silmeyi kapalı bırakın.",
+      "<strong>Bir sahip ya da yönetici verene kadar kapalı</strong> olarak işaretlenmiş bir araç, açılması için bunlardan birine ihtiyaç duyar."
+    ],
+    "after": [
+      "Ajan CRM’de, ona soran kişi olarak çalışır; bu nedenle o kişinin erişemeyeceği bir kayda asla ulaşamaz."
+    ]
+  },
+  "channel": {
+    "title": "İletilerin çıkacağı kanala bağlayın",
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Clients</strong>’ı ve iletilerin çıkacağı e-posta kanalını ya da telefon numarasını açın.",
+      "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın ve onu seçin. Bir e-posta kanalında <strong>İstek üzerine</strong>’yi seçin: “İstendiğinde okur ve taslak hazırlar. E-postayı inceleyin ve kendiniz Gönder’e basın.” Diğer kanallarda aynı rol <strong>İstendiğinde yardım eder</strong> olarak adlandırılır.",
+      "<strong>Ajan ekle</strong>’ye basın. Kanala zaten yanıt veren bir ajan varsa onu tutun; bu ajan yalnızca istendiğinde yardım eder.",
+      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>client</strong> arayın ve <strong>Müşteri iletilerini hazırla</strong>, <strong>Geri gönderilen iletileri oku</strong> ve <strong>Müşteri iletilerini yeniden yaz</strong>’ın açık olduğunu kontrol edin."
+    ],
+    "after": [
+      "Araçlar ve kanal iki ayrı adımdır. Araçlar açıkken ama ajan kanalda değilse, iletileri hazırlayabileceği bir yer yoktur.",
+      "Hâlâ <strong>Yalnızca okuma</strong> durumunda olan bir e-posta kanalı bunun için sorun değildir: iletiler hazırlanabilir ve incelenebilir. Nessie’den göndermek daha sonra <strong>Göndermeyi etkinleştir</strong> gerektirir ve e-postada bir kişi her zaman Gönder’e basar."
+    ],
+    "figure": {
+      "alt": "Bir kanalın sayfasındaki Ajanlar bölümü: her ajan rolüyle birlikte ve İstendiğinde yardım eder seçili, başka birini eklemek için bir satır.",
+      "caption": "Ajanı kanala yalnızca istendiğinde yardım eden rolüyle ekleyin. Göndereceği her şeyi bir kişi onaylar."
+    }
+  },
+  "brief": {
+    "title": "Ona işi verin: önce tek bir şirket",
+    "text": [
+      "Ajana, içinde olduğu bir kanalda yazın ya da sayfasındaki <strong>Sohbeti aç</strong>’a basın. Ellisine güvenmeden önce her adımı kontrol edebilmek için tek bir şirketle başlayın. Listenin nerede olduğunu, neyi kaydedeceğini, nasıl yazacağını ve neyi yapmaması gerektiğini söyleyin. Örneğin:"
+    ],
+    "example": "Belgeler › Satış altındaki “Araştırılacak pub’lar” listesinden bir pub’ı, ilk satırdan başlayarak araştır. “Sattıklarımız” bölümündeki teklifimizi oku ve orada olmayan hiçbir şeyi iddia etme. Web sitesini ve işletme sicilini kullanarak pub’ın hâlâ faaliyette olup olmadığını ve kimin işlettiğini kontrol et. Markayı, mekânı ve onu işleten şirketi birbirinden ayrı tut. Herhangi bir şey oluşturmadan önce pub’ı adı, adresi ve şirket numarasıyla CRM’de ara. Bulduklarını kaynak adresi, okuma tarihi ve ne kadar emin olduğunla birlikte kaydet ve bulamadıklarını not et. Sonra bizim kontrol etmemiz için, pub’ın yayımladığı bir adrese, kimin okuduğunu bilmiyorsan pub’a hitaben, İngilizce bir e-posta hazırla. Kullandığın satırı belirt. Hiçbir şey gönderme.",
+    "after": [
+      "Tam kaynağı adlandırın. Bir belge klasörü verilen bir ajan, kendisine gösterdiğinizi okur; hiçbir kaynak verilmeyen bir ajan başka bir şey bulabilir."
+    ]
+  },
+  "run": {
+    "title": "Çalışırken neler görürsünüz",
+    "items": [
+      "Sohbet, ajanın çalıştığını ve kullandığı her aracı gösterir: liste için <strong>KB Çalışma Kitabı Okuma</strong> kullanılıyor, araştırma için <strong>Web araması</strong> ve <strong>Web getirme</strong> kullanılıyor, kayıtlar için <strong>DeepCRM</strong> kullanılıyor, ardından <strong>Müşteri iletilerini hazırla</strong>.",
+      "<strong>Duraklat</strong> ve <strong>Durdur</strong> boyunca oradadır. Çalışırken ona yazabilirsiniz; örneğin seçtiği şirketi düzeltmek için.",
+      "İş bittiğinde, bulduklarını ve nereye kaydettiğini yanıtlar; bir kartla birlikte <strong>Outbox’ta incele</strong>."
+    ]
+  },
+  "review": {
+    "title": "Araştırmayı ve iletiyi kontrol edin",
+    "steps": [
+      "Ajanın <strong>Clients</strong> içinde adlandırdığı kaydı açın ve kaydettiklerini okuyun. Bir veya iki gerçeği kaynaklarıyla karşılaştırın.",
+      "Kartındaki <strong>Outbox’ta incele</strong>’ye basın ya da <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong>’i açın.",
+      "İletiyi açın. Önce gelir, kime gittiğiyle birlikte. Altında <strong>Bu mesaj neden</strong>, ajanın bu kişiyi neden seçtiğini, bulduğunu ve kullandığı kanıtı gösterir. Kanıtın doğru satıra ve doğru şirkete işaret ettiğini kontrol edin.",
+      "İsterseniz sözcükleri düzenleyin, sonra gönderin, zamanlayın ya da o kanalı yanıtlayan kişiye bırakın."
+    ],
+    "after": [
+      "Sözcükler yanlış mı? Bir notla birlikte <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Geri gönderilen iletileri oku</strong> ile okur ve <strong>Yeniden yazıldı</strong> olarak işaretlenmiş bir yeniden yazım döndürür.",
+      "Kanıt yanlış mı, örneğin yanlış satır ya da yanlış şirket? Bir yeniden yazım yalnızca konuyu, metni ve nedeni değiştirir, kanıtı değil. <strong>Atla</strong>’ya basın, ajana neyin yanlış olduğunu söyleyin ve yerine geçecek bir iletiyi yeni bir istek olarak hazırlamasını isteyin; nedeninde hangi iletinin yerini aldığını belirterek. Eski istek o adresi zaten tutar ve onu iki kez kabul etmez. Atlanan bir ileti <strong>Atlandı</strong> altında kalır; bir kenara konulmuştur, silinmemiştir."
+    ],
+    "figure": {
+      "alt": "Outbox: solda incelenecek hazırlanmış e-postalar, sağda açık olan bir tanesi; önce e-posta, ardından ajanın o kişiyi neden seçtiği, neyi bulduğu ve kanıtı.",
+      "caption": "Hazırlanan her ileti ajanın nedenlerini ve kanıtını gösterir. Atla, Ajana geri gönder…, Zamanla… ve E-posta gönder hepsi kişinin seçimidir."
+    }
+  },
+  "learn": {
+    "title": "Bir kez düzeltin, dersi saklayın",
+    "text": [
+      "Ajanı düzelttiğinizde, bu iş için dersi kaydetmesini açıkça isteyin, örneğin: “Bunu pub araştırması için bir kural olarak kaydet.” <strong>Hafıza kaydet</strong> ile kaydeder ve size geri okuyabilir; isteyin ve ifadeyi kontrol edin.",
+      "Bu şekilde bir ekip odasında kaydedilen bir ders, o ajan ve o oda için tutulur. Oradaki sonraki işler, ajanın otomatik öğrenmesi kapalı olsa bile ondan yararlanabilir. Bu, ajanın okuduğu bir nottur, modelde bir değişiklik değildir ve ajana her sohbeti hatırlatmaz.",
+      "Paylaşılan bir odadaki dersler, ajanın <strong>Hatıralar</strong> sekmesinde <strong>Sizin</strong> ya da <strong>Ekiple paylaşılan</strong> altında mutlaka listelenmez: bunlar ajanın sizinle kişisel olarak neler öğrendiğini ve tüm ekip için neleri tuttuğunu gösterir. Boş bir sekme, dersin kaybolduğu anlamına gelmez; ajana geri okutun. Bkz. <memories>Neleri hatırlar</memories>."
+    ]
+  },
+  "scale": {
+    "title": "İyi bir testten sonra ölçeği büyütün",
+    "steps": [
+      "Bir şirketi çalıştırın ve hepsini kontrol edin: kayıt, kaynaklar, ileti ve kanıtı. Yanlış olan her şey için talimatları düzeltin ya da bir ders kaydedin.",
+      "Birkaç tane daha çalıştırın, diyelim beş, tek bir istekte ve aynı şekilde kontrol edin.",
+      "Sonra tam sayıyı isteyin. Hangi şirketlerin sayılacağını ve reddettiği bir şirketin nedeniyle birlikte kaydedilmeye devam edeceğini, aynı listeden değiştirileceğini söyleyin."
+    ],
+    "after": [
+      "Tek bir hazırlama çağrısı en fazla 25 ileti tutar; tek bir istek ise en fazla 1.000. Büyük bir işi tek bir istekte tutmasını ajandan isteyin: Outbox, o zaman onu <strong>İstekler</strong> altında tek bir iş olarak listeler. İstek tarafından zaten tutulan bir adrese yapılan bir ileti iki kez eklenmez."
+    ]
+  },
+  "quality": {
+    "title": "İyi araştırma neye benzer",
+    "items": [
+      "<strong>Mekân, marka ve şirket birbirinden ayrı tutulur.</strong> Bir pub bir bira fabrikasının adını taşıyabilir ve başka biri tarafından işletiliyor olabilir. Adını vermeden önce kimin işlettiğini kontrol edin.",
+      "<strong>İletişim bilgileri bulundukları yere aittir.</strong> Bir mekânın herkese açık gelen kutusu ya da rezervasyon numarası, mekânın numarasıdır, sahibinin değil: onu bir kişinin kaydında değil, işletmeyle birlikte tutun. Tahmin edilmiş adresler yok.",
+      "<strong>Adresi okuyan kişiye yazın.</strong> Mekânın gelen kutusunu kimin okuduğunu kimse bilmiyorsa, adlandırılmış bir kişiye değil mekâna hitap edin.",
+      "<strong>Tarihler söyledikleri anlama gelir.</strong> Bir şirketin kayıt tarihi, sahibinin bu mekânı devraldığı tarih değildir.",
+      "<strong>Şimdi faaliyetteyse, şimdi kontrol edilmiştir.</strong> Bir elektronik tablodaki durum eski haberdir; güncel bir menü ya da çalışma saatleri kanıttır.",
+      "<strong>Her gerçeğin bir kaynağı vardır:</strong> adres, okunduğu tarih ve ajanın ne kadar emin olduğu. Bulamadığı şey de yazılıdır.",
+      "<strong>Reddedilen şirketler tutulur.</strong> Kapalı, yinelenen ya da kapsam dışı olsun, araştırma ve neden CRM’de kalır.",
+      "<strong>Kayıtlar oluşturulmadan önce aranır,</strong> ad, adres ve şirket numarasıyla.",
+      "<strong>İleti yalnızca sattığınızı iddia eder,</strong> teklif belgenizde olmayan hiçbir fiyat, indirim ya da tarih olmadan."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "İstek üzerine",
+        "meaning": "Ajanın bir e-posta kanalındaki rolü: yalnızca istendiğinde okur ve taslak hazırlar; bir kişi Gönder’e basar."
+      },
+      {
+        "term": "Yalnızca okuma",
+        "meaning": "Nessie’nin okuduğu ama henüz bir şey göndermediği bir e-posta kanalı. İleti hazırlamak yine de çalışır."
+      },
+      {
+        "term": "İncelenecek",
+        "meaning": "Outbox’ta bir kişinin bakmasını bekleyen hazırlanmış bir ileti."
+      },
+      {
+        "term": "Ajanda",
+        "meaning": "Bir notla size geri gönderdiğiniz ve ajanın yeniden yazmasını beklediğiniz bir ileti."
+      },
+      {
+        "term": "Yeniden yazıldı",
+        "meaning": "Geri gönderdiğiniz bir iletinin ajan tarafından yeniden yazımı; notunuzun yanında bekler."
+      },
+      {
+        "term": "Atlandı",
+        "meaning": "Göndermeden bir kenara konuldu. <strong>Yeniden incele</strong> onu geri getirir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Hazırlamak hiçbir şey göndermez. Yalnızca o kanalda yanıt verebilen bir kişi iletilerini gönderebilir.",
+      "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Erişimi kontrol et</strong>, neye ulaşabildiğini ve bunun nedenini sade bir dille söyler.",
+      "Ajanın araştırması kendi modeli üzerinde çalışır ve ekip kredilerinizi kullanır; modeli sizin bir bilgisayarınızda çalışmadığı sürece. Bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
+      "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>."
+    ]
+  }
+}
