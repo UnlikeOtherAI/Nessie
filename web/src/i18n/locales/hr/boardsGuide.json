@@ -44,12 +44,13 @@
   "columns": {
     "title": "Stupci",
     "text": [
-      "Svaki stupac pripada jednoj fazi: <strong>Za napraviti</strong>, <strong>U tijeku</strong>, <strong>Pregled</strong> ili <strong>Gotovo</strong>. Faza je ono čemu status zadatka slijedi, pa agenti i odobrenja nastavljaju raditi bez obzira na to kako nazovete stupac."
+      "Prilagođene ploče koriste nazive stupaca koje odaberete. Kontrole za faze i mapiranje stanja izvora pojavljuju se samo kad ploča ima povezani izvor. Postojeći statusi zadataka i tijekovi rada agenata zadržavaju se kad preimenujete ili preslažete stupce. Redoslijed na ovom popisu redoslijed je slijeva nadesno na ploči."
     ],
     "steps": [
       "Otvorite <strong>Postavke ploče…</strong> → <strong>Stupci</strong>.",
-      "Za dodavanje upišite naziv pokraj <strong>Dodaj stupac</strong>, odaberite njegovu fazu i odaberite <strong>Dodaj stupac</strong>. Emoji je izborni.",
-      "Preimenujte stupac uređivanjem naziva; premjestite ga strelicama; promijenite mu fazu izbornikom pokraj njega.",
+      "Za dodavanje upišite naziv pored <strong>Dodaj stupac</strong>, zatim odaberite <strong>Dodaj stupac</strong>. Emoji je neobavezan.",
+      "Preimenujte stupac uređivanjem naziva. Povucite njegovu ručku s tri crte gore ili dolje da promijenite redoslijed. Tipkovnicom fokusirajte ručku, pritisnite razmaknicu, koristite strelice gore i dolje, zatim pritisnite razmaknicu da je ispustite. Tipka Esc otkazuje premještanje.",
+      "Ako ova ploča ima povezani izvor, odaberite fazu svakog stupca i vanjska stanja koja prikazuje. Izvori povezani s drugim pločama ovdje ne dodaju kontrole mapiranja; pogledajte <sources>Povezani izvori ploča</sources>.",
       "<strong>Obriši</strong> uklanja stupac. Njegovi zadaci prelaze u prvi stupac iste faze; nijedan posao se ne briše."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Vrste zadataka i epici",
     "text": [
-      "Vrsta zadatka kaže što je zadatak: greška, funkcija, dizajnerski posao. Svaka ploča ima vlastite vrste; nova ploča počinje s Bug, Feature i Epic. Njima upravljate u <strong>Postavke ploče…</strong> → <strong>Vrste</strong>: <strong>Nova vrsta</strong> dodaje jednu s nazivom, bojom i oznakom, a svaka vrsta se može preimenovati, obojiti, preurediti ili obrisati. Brisanjem vrste pita se koju vrstu njezini zadaci trebaju preuzeti umjesto nje."
+      "Vrsta zadatka određuje što je zadatak: greška, značajka, posao dizajna. Svaka ploča ima vlastite vrste; nova ploča počinje s Bug, Feature i Epic. Otvorite <strong>Postavke ploče…</strong> → <strong>Vrste</strong>. Odaberite gumb <strong>Uredi</strong> s olovkom pored vrste, promijenite naziv, zatim odaberite <strong>Spremi</strong> ili <strong>Odustani</strong>. Kontrole boje i oznake mijenjaju kako se vrsta prikazuje. Povucite istu ručku s tri crte kao na kartici Stupci da preslažete vrste; tipkovnicom se radi na isti način. Ovo je redoslijed prikazan pri odabiru vrste zadatka.",
+      "<strong>Nova vrsta</strong> dodaje vrstu s nazivom, bojom i oznakom. Vrsta je ili standardni zadatak ili Epic, što se bira pri stvaranju. Brisanje vrste pita kojoj će vrsti zadaci pripasti umjesto nje."
     ]
   },
   "epics": {
