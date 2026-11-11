@@ -19,7 +19,7 @@
       "<strong>Sisse logib inimene, mitte agent.</strong> Ava tiimi brauser enda vestlusest, logi kontole sisse nagu tavaliselt ja kinnita, et sisselogimist jagatakse tiimiga. Seejärel saavad brauserile ligipääsuga agendid seda kontot kasutada.",
       "<strong>Paroolid jäävad inimestele.</strong> Kui leht küsib parooli või koodi, sisesta see turvalisele sisestuskaardile. Agent seda ei näe ning see ei ilmu vestlusesse.",
       "<strong>Isiklik jääb isiklikuks.</strong> Sinu enda kontod — isiklik e-post või pangakonto — on isiklik sisselogimine, mida kasutatakse ainult sinu privaatses vestluses sinu agentidega. Keegi teine tiimis neile ligi ei pääse.",
-      "<strong>Igal agendil on oma lüliti.</strong> Brauseri ligipääsu lüliti asub agendi vahekaardil Access. Ilma selleta agent brauserit ei ava."
+      "<strong>Igal agendil on oma lüliti.</strong> Brauseri ligipääsu lüliti asub agendi <strong>Täpsemalt</strong> → <strong>Ligipääs</strong> all. Ilma selleta agent brauserit ei ava."
     ]
   },
   "control": {

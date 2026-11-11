@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentatsioon",
-    "sections": {
-      "guides": "Nessie kasutamine",
-      "setup": "Seadistamine ja ühendamine"
+    "categories": {
+      "agents": {
+        "label": "Agendid",
+        "summary": "Loo agente, vestle nendega ja pane nad tööle ajastuste ja sündmuste järgi."
+      },
+      "projects": {
+        "label": "Projektid ja tahvlid",
+        "summary": "Korralda töö projektideks, tahvliteks ja piletiteks ning jälgi seda armatuurlaudadel."
+      },
+      "documents": {
+        "label": "Dokumendid",
+        "summary": "Kirjuta, jaga ja sünkrooni dokumente ja tabeleid inimeste ja agentidega."
+      },
+      "clients": {
+        "label": "Kliendid ja müük",
+        "summary": "Vasta klientidele kõigis kanalites, halda CRM-i ja saada sõnumeid loenditele."
+      },
+      "computers": {
+        "label": "Arvutid",
+        "summary": "Anna agentidele päris arvuti ja käita neid mudelitel, mis sul juba on."
+      },
+      "connect": {
+        "label": "Paigaldamine ja ühendamine",
+        "summary": "Paigalda Nessie, kasuta selle API-t ning ühenda ChatGPT, Claude ja MCP tööriistad."
+      }
+    },
+    "menu": {
+      "expand": "Kuva lehed kategoorias {{category}}"
     },
     "search": {
       "label": "Otsige dokumentatsioonist",
