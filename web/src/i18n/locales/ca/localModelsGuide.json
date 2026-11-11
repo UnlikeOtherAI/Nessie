@@ -51,7 +51,7 @@
     "steps": [
       "Obre <strong>Admin</strong> › <strong>Models d'IA</strong>, amb la teva organització seleccionada a <strong>De quins models d'IA</strong>.",
       "A <strong>IA als ordinadors de les persones</strong>, activa <strong>Permet que les persones facin servir la IA als seus propis ordinadors</strong>. Ara diu <strong>Activat per a tothom</strong>.",
-      "Per evitar que cada equip ho canviï per si mateix, activa també <strong>Bloqueja per a tots els equips</strong>."
+      "Per evitar que cada equip ho canviï per si mateix, activa també <strong>Bloqueja la IA als ordinadors de les persones per a tots els equips</strong>."
     ],
     "after": [
       "Tria un equip a <strong>De quins models d'IA</strong> per configurar-ho només per a aquest equip. Un equip no pot activar el que l'organització ha desactivat, i un equip configurat per una organització bloquejada mostra <strong>Bloquejat per l'organització</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Fora de línia",
-        "meaning": "Nessie Computer o el servidor de models no respon. Obre Nessie Computer en aquell ordinador i comprova que el servidor s'està executant."
+        "meaning": "Nessie Computer o el servidor de models no respon. Una fallada breu de connexió es recupera automàticament quan l'ordinador i el servidor de models tornen a ser accessibles; no cal que tornis a connectar-te ni a triar el model. Si continua fora de línia, obre Nessie Computer en aquell ordinador i comprova que el servidor s'està executant."
       },
       {
         "term": "No s'han informat models",

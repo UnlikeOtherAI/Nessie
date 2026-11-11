@@ -51,7 +51,7 @@
     "steps": [
       "Otevřete <strong>Admin</strong> › <strong>Modely AI</strong>, s vaší organizací vybranou v <strong>Čí modely AI</strong>.",
       "V části <strong>AI na vlastních počítačích lidí</strong> zapněte <strong>Umožnit lidem používat AI na jejich vlastních počítačích</strong>. Nyní bude stát <strong>Zapnuto pro všechny</strong>.",
-      "Aby to žádný tým nemohl změnit sám za sebe, zapněte také <strong>Zamknout pro každý tým</strong>."
+      "Aby to žádný tým nemohl změnit sám za sebe, zapněte také <strong>Zamknout AI na vlastních počítačích lidí pro každý tým</strong>."
     ],
     "after": [
       "Chcete-li to nastavit jen pro jeden tým, vyberte ho v <strong>Čí modely AI</strong>. Tým nemůže zapnout to, co organizace vypnula, a tým nastavený zamknutou organizací ukazuje <strong>Zamknuto organizací</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer nebo server modelů neodpovídá. Otevřete Nessie Computer na tom počítači a zkontrolujte, že server běží."
+        "meaning": "Nessie Computer nebo server modelů neodpovídá. Krátký výpadek připojení se obnoví automaticky, jakmile budou počítač a server modelů znovu dostupné; nemusíte se znovu připojovat ani znovu vybírat model. Pokud zůstane offline, otevřete Nessie Computer na tom počítači a zkontrolujte, že server běží."
       },
       {
         "term": "Nenahlášeny žádné modely",

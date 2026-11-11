@@ -42,7 +42,7 @@
       "Dodijelite tiket CTO-u, ili ga pomjerite u kolonu s koje tok rada preuzima. Rad tada počinje: kolona prikazuje <strong>Tok rada agenta: CTO</strong>, a tiket prikazuje agenta, njegovo stanje i kad je počeo.",
       "Agent otvara sesiju programiranja na jednom od računara koje smije koristiti. Odmah se pojavljuje u <strong>Dev</strong>."
     ],
-    "rules": "Novi rad počinje samo kad osoba dodijeli tiket ili ga pomjeri u kolonu za preuzimanje. Tiketi koje agent sam kreira ili pomjera ne pokreću rad, pa plan koji CTO napiše čeka vas. Pomjeranje tiketa u Završeno — ili u krajnju kolonu koju tok rada navodi — završava rad. Tok rada možete podesiti i sa stranice agenta: <strong>Okidači → Novi okidač → Promjena tiketa</strong>.",
+    "rules": "Novi rad počinje samo kad osoba dodijeli tiket ili ga pomjeri u kolonu za preuzimanje. Tiketi koje agent sam kreira ili pomjera ne pokreću rad, pa plan koji CTO napiše čeka vas. Pomjeranje tiketa u Završeno — ili u krajnju kolonu koju tok rada navodi — završava rad. Tok rada možete podesiti i sa stranice agenta: <strong>Raspored → Dodaj okidač sam → Promjena tiketa</strong>.",
     "computers": "Svako pokretanje se nudi svakom dostupnom računaru koji agent smije koristiti. Ako nijedan nije na mreži, agent može izabrati drugi ili provjeriti kasnije, kako navodi njegov tok rada. U vašem vlastitom razgovoru s CTO-om možete ga i jednostavno zamoliti da nešto uradi na jednom od njegovih računara; tiket nije potreban."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."
     ],
-    "assistant": "Vaš zahtjev se pojavljuje u razgovoru s Personalnim asistentom kao vaša vlastita poruka, a asistent tamo odgovara. Ako mu prvo treba vaše odobrenje, dijalog to kaže i vodi do razgovora. Ako se Codex nije pokrenuo, dijalog kaže zašto, a asistent objašnjava u razgovoru.",
+    "assistant": "Vaš zahtjev se pojavljuje u razgovoru s Personalnim asistentom kao vaša vlastita poruka, a asistent tamo odgovara. Asistentu je potreban dostupan model prije nego što može pokrenuti Codex; ako je lokalni host koji je izabrao van mreže, otvorite Postavke → Model asistenta da popravite vezu. Ako mu prvo treba vaše odobrenje, dijalog to kaže i vodi do razgovora. Ako se Codex nije pokrenuo, dijalog kaže zašto, a asistent objašnjava u razgovoru.",
     "before": "Vaš Personalni asistent mora biti dozvoljen na računaru: na stranici računara otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umjesto toga kaže zašto — na primjer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen."
   },
   "answer": {

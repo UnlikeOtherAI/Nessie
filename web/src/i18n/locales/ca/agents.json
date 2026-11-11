@@ -18,7 +18,7 @@
   "access": {
     "title": "Només els accessos que li concedeixis",
     "text": "Per defecte, l'agent no pot accedir a res més que a les eines pròpies de Nessie. Activa les aplicacions que pot fer servir, si pot utilitzar el navegador de l'equip, en quins ordinadors pot treballar i si té una adreça electrònica. Cada opció es desa quan la prems, i <strong>Comprova els accessos</strong> t'explica amb paraules clares a què pot accedir i per què.",
-    "figureAlt": "La pestanya Accés d'un agent, amb un interruptor per a cada eina i aplicació",
+    "figureAlt": "La pestanya Accés d'un agent, oberta des de la pestanya Avançat, amb un interruptor per a cada eina i aplicació",
     "link": "Consulta com <guide>triar què pot fer servir</guide> i quins són els <browsers>agents amb navegador</browsers>."
   },
   "where": {

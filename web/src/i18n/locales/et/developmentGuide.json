@@ -42,7 +42,7 @@
       "Määra pilet CTO-le või liiguta see veergu, millest töövoog võtab. Töö algab sealt: veerg näitab <strong>Agendi töövoog: CTO</strong>, pilet näitab agenti, tema olekut ja seda, millal ta alustas.",
       "Agent avab kodeerimise seansi ühes arvutis, mida tal on lubatud kasutada. See ilmub kohe jaotisse <strong>Dev</strong>."
     ],
-    "rules": "Uus töö algab ainult siis, kui inimene määrab pileti või liigutab selle võtuveergu. Piletid, mille agent ise loob või liigutab, ei käivita tööd, seega plaan, mille CTO kirjutab, ootab sind. Pileti liigutamine valmis — või töövoo nimetatud lõppveergu — lõpetab töö. Töövoo saad seadistada ka agendi lehelt: <strong>Päästikud → Uus päästik → Pileti muutus</strong>.",
+    "rules": "Uus töö algab ainult siis, kui inimene määrab pileti või liigutab selle võtuveergu. Piletid, mille agent ise loob või liigutab, ei käivita tööd, seega plaan, mille CTO kirjutab, ootab sind. Pileti liigutamine valmis — või töövoo nimetatud lõppveergu — lõpetab töö. Töövoo saad seadistada ka agendi lehelt: <strong>Ajastus → Lisa päästik ise → Pileti muutus</strong>.",
     "computers": "Iga käitus pakutakse igale saadaolevale arvutile, mida agent tohib kasutada. Kui ükski pole võrgus, võib agent valida teise või kontrollida hiljem, nagu tema töövoog ütleb. Oma vestluses CTO-ga võid talle lihtsalt paluda midagi teha ühes tema arvutis; piletit ei ole vaja."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Kirjelda ülesannet jaotises <strong>Mida Codex peaks tegema?</strong> ja vajuta <strong>Alusta</strong>.",
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
     ],
-    "assistant": "Sinu päring ilmub sinu isikliku assistendi vestlusse sinu enda sõnumina ja assistent vastab seal. Kui see vajab esmalt sinu luba, ütleb dialoog seda ja viitab vestlusele. Kui Codex ei käivitunud, ütleb dialoog, miks, ja assistent selgitab seda vestluses.",
+    "assistant": "Sinu päring ilmub sinu isikliku assistendi vestlusse sinu enda sõnumina ja assistent vastab seal. Assistent vajab enne Codexi käivitamist saadaolevat mudelit; kui tema valitud kohalik host on võrguühenduseta, ava assistendi Seaded → Mudel ja paranda ühendus. Kui see vajab esmalt sinu luba, ütleb dialoog seda ja viitab vestlusele. Kui Codex ei käivitunud, ütleb dialoog, miks, ja assistent selgitab seda vestluses.",
     "before": "Sinu isikliku assistendi tuleb arvutis lubada: arvuti lehel ava <strong>Agendid</strong> ja lülita ta sisse. Kui <strong>Uus seanss</strong> puudub, ütleb leht selle asemel, miks — näiteks et arvuti on võrguühenduseta või peatatud või et Codexit seal pole seadistatud."
   },
   "answer": {

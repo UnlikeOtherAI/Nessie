@@ -42,7 +42,7 @@
       "Tildel et ticket til CTO’en, eller flyt det ind i en kolonne, workflowet henter fra. Arbejdet starter der og derefter: kolonnen viser <strong>Agent-workflow: CTO</strong>, og ticketet viser agenten, dens tilstand og hvornår den startede.",
       "Agenten åbner en kodesession på en af de computere, den må bruge. Den vises i <strong>Dev</strong> med det samme."
     ],
-    "rules": "Nyt arbejde starter kun, når en person tildeler et ticket eller flytter det ind i en hentekolonne. Tickets, en agent opretter eller flytter selv, starter ikke arbejde, så en plan, CTO’en skriver, venter på dig. Flytter du ticketet til Færdig — eller den sluttekolonne, workflowet navngiver — stopper arbejdet. Du kan også opsætte et workflow fra agentens side: <strong>Triggere → Ny trigger → Ticketændring</strong>.",
+    "rules": "Nyt arbejde starter kun, når en person tildeler et ticket eller flytter det ind i en hentekolonne. Tickets, en agent opretter eller flytter selv, starter ikke arbejde, så en plan, CTO’en skriver, venter på dig. Flytter du ticketet til Færdig — eller den sluttekolonne, workflowet navngiver — stopper arbejdet. Du kan også opsætte et workflow fra agentens side: <strong>Plan → Tilføj selv en trigger → Ticketændring</strong>.",
     "computers": "Hver kørsel tilbydes hver tilgængelig computer, agenten må bruge. Er ingen online, kan agenten vælge en anden eller tjekke igen senere, som dens workflow siger. I din egen samtale med CTO’en kan du også bare bede den om at gøre noget på en af dens computere; intet ticket er nødvendigt."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Beskriv opgaven under <strong>Hvad skal Codex gøre?</strong>, og tryk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."
     ],
-    "assistant": "Din forespørgsel vises i din personlige assistents samtale som din egen besked, og assistenten svarer der. Har den brug for din godkendelse først, siger dialogen det og linker til samtalen. Starter Codex ikke, siger dialogen hvorfor, og assistenten forklarer det i samtalen.",
+    "assistant": "Din forespørgsel vises i din personlige assistents samtale som din egen besked, og assistenten svarer der. Assistenten har brug for en tilgængelig model, før den kan starte Codex; er den valgte lokale vært offline, åbner du assistentens Indstillinger → Model for at reparere forbindelsen. Har den brug for din godkendelse først, siger dialogen det og linker til samtalen. Starter Codex ikke, siger dialogen hvorfor, og assistenten forklarer det i samtalen.",
     "before": "Din personlige assistent skal have lov til at bruge computeren: På computerens side åbner du <strong>Agenter</strong> og slår den til. Mangler <strong>Ny session</strong>, siger siden i stedet hvorfor — fx at computeren er offline eller sat på pause, eller at Codex ikke er sat op på den."
   },
   "answer": {

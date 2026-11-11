@@ -51,7 +51,7 @@
     "steps": [
       "Ava <strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong>, kusjuures sinu organisatsioon on valitud jaotises <strong>Kelle tehisintellekti mudelid</strong>.",
       "Jaotises <strong>Tehisintellekt inimeste enda arvutites</strong> lülita sisse <strong>Luba inimestel kasutada tehisintellekti oma arvutites</strong>. Nüüd on märgitud <strong>Kõigile sisse</strong>.",
-      "Et ükski meeskond ei muudaks seda enda jaoks, lülita sisse ka <strong>Lukusta kõigi meeskondade jaoks</strong>."
+      "Et ükski meeskond ei muudaks seda enda jaoks, lülita sisse ka <strong>Lukusta tehisintellekt inimeste enda arvutites kõigi meeskondade jaoks</strong>."
     ],
     "after": [
       "Vali jaotises <strong>Kelle tehisintellekti mudelid</strong> meeskond, et seada see ainult sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja meeskond, mille on seadnud lukustatud organisatsioon, näitab <strong>Lukustatud organisatsiooni poolt</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Võrguühenduseta",
-        "meaning": "Nessie Computer või mudeliserver ei vasta. Ava selles arvutis Nessie Computer ja kontrolli, et server töötab."
+        "meaning": "Nessie Computer või mudeliserver ei vasta. Lühike ühendusrike taastub automaatselt, kui arvuti ja mudeliserver on jälle kättesaadavad; uuesti ühendama ega mudelit uuesti valima ei pea. Kui see jääb võrguühenduseta, ava selles arvutis Nessie Computer ja kontrolli, et server töötab."
       },
       {
         "term": "Ei teatatud ühtegi mudelit",

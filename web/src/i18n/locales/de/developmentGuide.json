@@ -42,7 +42,7 @@
       "Weisen Sie ein Ticket dem CTO zu oder verschieben Sie es in eine Spalte, aus der der Workflow aufnimmt. Die Arbeit beginnt dann: Die Spalte zeigt <strong>Agenten-Workflow: CTO</strong>, und das Ticket zeigt den Agenten, seinen Zustand und den Startzeitpunkt.",
       "Der Agent öffnet eine Coding-Sitzung auf einem der Computer, die er nutzen darf. Sie erscheint sofort in <strong>Dev</strong>."
     ],
-    "rules": "Neue Arbeit beginnt nur, wenn eine Person ein Ticket zuweist oder es in eine Aufnahme-Spalte verschiebt. Tickets, die ein Agent selbst anlegt oder verschiebt, starten keine Arbeit; ein Plan, den der CTO schreibt, wartet daher auf Sie. Das Verschieben des Tickets nach Erledigt – oder in die Endspalte, die der Workflow nennt – beendet die Arbeit. Sie können einen Workflow auch auf der Seite des Agenten einrichten: <strong>Trigger → Neuer Trigger → Ticketänderung</strong>.",
+    "rules": "Neue Arbeit beginnt nur, wenn eine Person ein Ticket zuweist oder es in eine Aufnahme-Spalte verschiebt. Tickets, die ein Agent selbst anlegt oder verschiebt, starten keine Arbeit; ein Plan, den der CTO schreibt, wartet daher auf Sie. Das Verschieben des Tickets nach Erledigt – oder in die Endspalte, die der Workflow nennt – beendet die Arbeit. Sie können einen Workflow auch auf der Seite des Agenten einrichten: <strong>Zeitplan → Trigger selbst hinzufügen → Ticketänderung</strong>.",
     "computers": "Jeder Lauf wird jedem verfügbaren Computer angeboten, den der Agent nutzen darf. Ist keiner online, kann der Agent einen anderen wählen oder später erneut nachsehen, wie es sein Workflow vorgibt. In Ihrer eigenen Unterhaltung mit dem CTO können Sie ihn auch einfach bitten, etwas auf einem seiner Computer zu tun; dafür ist kein Ticket nötig."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Beschreiben Sie die Aufgabe unter <strong>Was soll Codex tun?</strong> und drücken Sie <strong>Starten</strong>.",
       "Der Dialog zeigt <strong>Codex wird gestartet auf …</strong> und öffnet dann die Sitzung. Senden Sie Folgenachrichten, drücken Sie <strong>Unterbrechen</strong>, um einen Durchgang zu stoppen, und <strong>Schließen</strong>, um die Sitzung zu beenden, wie bei jeder anderen Sitzung."
     ],
-    "assistant": "Ihre Anfrage erscheint in der Unterhaltung Ihres Personal Assistant als Ihre eigene Nachricht, und der Assistent antwortet dort. Braucht sie zuerst Ihre Freigabe, sagt der Dialog das und verlinkt die Unterhaltung. Startet Codex nicht, nennt der Dialog den Grund, und der Assistent erklärt ihn in der Unterhaltung.",
+    "assistant": "Ihre Anfrage erscheint in der Unterhaltung Ihres Personal Assistant als Ihre eigene Nachricht, und der Assistent antwortet dort. Der Assistent braucht ein verfügbares Modell, bevor er Codex starten kann; ist der gewählte lokale Host offline, öffnen Sie die Einstellungen → Modell des Assistenten, um die Verbindung zu reparieren. Braucht die Anfrage zuerst Ihre Freigabe, sagt der Dialog das und verlinkt die Unterhaltung. Startet Codex nicht, nennt der Dialog den Grund, und der Assistent erklärt ihn in der Unterhaltung.",
     "before": "Ihr Personal Assistant muss auf dem Computer zugelassen sein: Öffnen Sie auf der Seite des Computers <strong>Agenten</strong> und schalten Sie ihn ein. Fehlt <strong>Neue Sitzung</strong>, nennt die Seite stattdessen den Grund – etwa dass der Computer offline oder pausiert ist oder dass Codex darauf nicht eingerichtet ist."
   },
   "answer": {
