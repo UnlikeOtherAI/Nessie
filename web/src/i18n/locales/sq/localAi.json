@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Çdo përgjigje që jep një agjent shkruhet nga një model AI. Në Nessie kjo zakonisht është një model që organizata juaj ofron, i paguar me kredite të ekipit. Por shumë ekipe paguajnë tashmë për Codex ose Claude Code, dhe disa ekzekutojnë modelet e tyre në makinat e tyre. Nessie Computer i lejon agjentët tuaj të përdorin njërën ose tjetrën.",
+    "Agjenti nuk zhvendoset. Udhëzimet, mjetet, lejet, kujtesa dhe bisedat e tij mbeten në Nessie, dhe Nessie vazhdon të vendosë çfarë mund të lexojë dhe të bëjë. Zhvendoset vetëm shkrimi i çdo përgjigjeje: te plani që paguani, ose te një model që strehoni ju."
+  ],
+  "ways": {
+    "title": "Dy rrugë, dhe nuk janë e njëjta gjë",
+    "items": [
+      "<strong>Plani juaj personal i IA-së.</strong> Codex ose Claude Code, i hyrë në një kompjuter tuaj. Nessie Computer i jep programit çdo kërkesë, dhe programi e dërgon te OpenAI ose Anthropic sipas planit tuaj. Modeli akoma punon në cloud-in e tyre. Ajo që ndryshon është kush paguan: plani juaj, pa tarifë nga Nessie dhe pa kredite ekipi.",
+      "<strong>Një model që strehoni ju.</strong> Peshat punojnë në harduerin që kontrolloni ju: Ollama, ose çdo server që flet API-n e bisedës OpenAI — llama.cpp, LM Studio, vLLM, ose një server i vetin si Strata. Mund të punojë në vetë kompjuterin ose në një makinë tjetër në rrjetin e zyrës suaj. Kërkesat shkojnë nga Nessie Computer drejt atij serveri dhe askund tjetër."
+    ],
+    "after": "Në të dyja rastet, kërkesa mban kontekstin që i duhet agjentit për punën, kështu që arrin te ai kompjuter. Zgjidhni një model të strehuar kur fjalët nuk duhet të arrijnë te një kompani AI; zgjidhni një plan kur doni një model të avancuar për të cilin paguani tashmë.",
+    "figure": {
+      "alt": "Skeda AI e Nessie Computer: Claude Code i kyçur dhe i disponueshëm për ekipin, Codex i pa instaluar, dhe një server modeli me emrin Studio GPU, në linjë.",
+      "caption": "Të dy rrugët në një dritare: Claude Code që punon me planin e pronarit të tij, dhe një server modeli në të njëjtin kompjuter."
+    }
+  },
+  "how": {
+    "title": "Si funksionon",
+    "text": "Nessie Computer punon në makinën tuaj dhe mbetet i lidhur me Nessie. Kur agjenti ka nevojë për një përgjigje, Nessie e ndërton kërkesën dhe e kalon poshtë asaj lidhjeje. Nessie Computer ia dorëzon programit ose serverit të modelit, dhe ia kthen përgjigjen mbrapsht. Asgjë në rrjetin tuaj nuk duhet hapur për internetin.",
+    "items": [
+      "Modeli vetëm shkruan. Kur dëshiron të përdorë një mjet, Nessie e ekzekuton mjetin me lejet e vetë agjentit, saktësisht si me çdo model tjetër.",
+      "Nuk ka rezervë. Nëse kompjuteri është fikur ose modeli nuk është më, agjenti thotë pse dhe pret; kurrë nuk kalon heshtazi te një model në cloud.",
+      "Një kompjuter, një radhë. Kërkesat e të gjithëve që përdorin atë kompjuter presin radhën e tyre."
+    ]
+  },
+  "setup": {
+    "title": "Konfiguroni në pesë hapa",
+    "steps": [
+      "Një pronar ose administrator i organizatës hap <strong>Admin</strong> › <strong>Modelet e IA-së</strong> dhe ndez <strong>IA te kompjuterat e vetë njerëzve</strong>.",
+      "Instaloni Nessie Computer në makinë dhe shtojeni te ekipi juaj.",
+      "Codex ose Claude Code i hyrë atje shfaqet vetë te skeda <strong>IA</strong>. Për një server modeli, shtypni <strong>Shto një server modeli</strong>, jepini një emër dhe adresën e tij, dhe thoni nëse ekzekutohet në këtë kompjuter ose në rrjetin tuaj lokal.",
+      "Hapni <strong>Cilësimet</strong> › <strong>Modeli</strong> të agjentit tuaj, zgjidhni modelin nën <strong>Kompjuterët tuaj</strong>, dhe ruajeni.",
+      "Pyesni agjentin diçka të shkurtër dhe kontrolloni që faqja e tij emëron kompjuterin ku punon."
+    ],
+    "figure": {
+      "alt": "Skeda AI e Nessie Computer me formularin Server modeli: një emër, adresa e serverit, dhe ku ekzekutohet.",
+      "caption": "Shtoni një server modeli në Nessie Computer me adresën e tij. Çdo server që përgjigjet API-n e bisedës OpenAI funksionon."
+    }
+  },
+  "control": {
+    "title": "Kush vendos",
+    "items": [
+      "Organizata vendos nëse njerëzit mund të përdorin fare AI në kompjuterat e tyre, dhe mund ta kyçë këtë për çdo ekip.",
+      "Vetëm pronari i kompjuterit zgjedh AI-në e tij, dhe vetëm për agjentët e vet. Zgjedhja dhe ruajtja janë miratimi.",
+      "Një agjent i ekipit punon në kompjuterin e dikujt për bashkëpunëtorët e tij vetëm ndërsa ai e ndan atë kompjuter me ekipin. Mund ta ndalë ndarjen në çdo kohë."
+    ]
+  },
+  "see": {
+    "title": "Konfiguroni",
+    "text": "Udhëzuesi hap pas hapi, me adresat e sakta që funksionojnë dhe kuptimin e çdo statusi, është <guide>modelet e IA-së në kompjuterët tuaj</guide>. Instalimi i aplikacionit është te <setup>Konfiguro Nessie Computer</setup>.",
+    "cta": "Kërkoni një ftesë"
+  }
+}
