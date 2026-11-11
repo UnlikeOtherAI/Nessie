@@ -27,10 +27,10 @@
   "setup": {
     "title": "Configurați-l în cinci pași",
     "steps": [
-      "Un proprietar sau administrator al organizației deschide <strong>Admin</strong> › <strong>AI models</strong> și activează <strong>AI on people’s own computers</strong>.",
+      "Un proprietar sau administrator al organizației deschide <strong>Admin</strong> › <strong>Modele AI</strong> și activează <strong>AI pe computerele oamenilor</strong>.",
       "Instalați Nessie Computer pe mașină și adăugați-o la echipa dvs.",
-      "Codex sau Claude Code autentificate acolo apar singure în fila lor <strong>AI</strong>. Pentru un server de model, apăsați <strong>Add a model server</strong>, dați-i un nume și adresa lui și spuneți dacă rulează pe acest computer sau în rețeaua dvs. locală.",
-      "Deschideți <strong>Settings</strong> › <strong>Model</strong> al agentului dumneavoastră, alegeți modelul sub <strong>Your computers</strong> și salvați.",
+      "Codex sau Claude Code autentificate acolo apar singure în fila lor <strong>AI</strong>. Pentru un server de model, apăsați <strong>Adăugați un server de model</strong>, dați-i un nume și adresa lui și spuneți dacă rulează pe acest computer sau în rețeaua dvs. locală.",
+      "Deschideți <strong>Setări</strong> › <strong>Model</strong> al agentului dumneavoastră, alegeți modelul sub <strong>Computerele dvs.</strong> și salvați.",
       "Cereți agentului ceva scurt și verificați că pagina lui numește computerul pe care rulează."
     ],
     "figure": {

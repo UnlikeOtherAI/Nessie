@@ -68,12 +68,12 @@
       "summary": "Instalează, asociază și administrează un computer care lucrează cu agenții Nessie."
     },
     "browsersGuide": {
-      "navLabel": "Browsere",
+      "navLabel": "Răsfoițire",
       "title": "Lucrează alături de browserul unui agent",
       "summary": "Urmărește browserul unui agent din conversație, păstrează-l într-o fereastră separată și preia controlul când ai nevoie."
     },
     "docsClients": {
-      "navLabel": "Inbox clienți",
+      "navLabel": "Căsuța de intrare clienți",
       "title": "Răspunde clienților în inboxul pentru clienți",
       "summary": "Răspunde, atribuie și rezolvă conversațiile cu clienții de pe toate canalele, alături de agenții tăi."
     },
@@ -100,7 +100,7 @@
     "projectManagement": {
       "navLabel": "Managementul proiectelor",
       "title": "Managementul proiectelor cu agenți pe tablă",
-      "summary": "Table și tichete unde oamenii și agenții lucrează împreună, cu fiecare sarcină la vedere și fiecare regulă exprimată clar."
+      "summary": "Tabel și tichete unde oamenii și agenții lucrează împreună, cu fiecare sarcină la vedere și fiecare regulă exprimată clar."
     },
     "projectsGuide": {
       "navLabel": "Proiecte",
@@ -108,8 +108,8 @@
       "summary": "Creează un proiect, alege cine îl poate vedea și păstrează activitățile, documentele și conversațiile într-un singur loc."
     },
     "boardsGuide": {
-      "navLabel": "Table și tichete",
-      "title": "Table și tichete",
+      "navLabel": "Tabel și tichete",
+      "title": "Tabel și tichete",
       "summary": "Organizează activitatea unui proiect în table, coloane și tichete și atribuie tichetele oamenilor sau agenților."
     },
     "boardSourcesGuide": {
@@ -165,12 +165,12 @@
     "development": {
       "navLabel": "Dezvoltare software",
       "title": "Dezvoltare software cu un agent CTO și computerele tale",
-      "summary": "Un agent scrie tichetele și le implementează pe computerele tale cu Claude Code sau Codex, iar tu poți răspunde la fiecare sesiune de programare din Dev."
+      "summary": "Un agent scrie tichetele și le implementează pe computerele tale cu Claude Code sau Codex, iar tu poți răspunde la fiecare sesiune de programare din Dezvoltare."
     },
     "developmentGuide": {
       "navLabel": "Dezvoltare",
       "title": "Dezvoltare",
-      "summary": "Configurează agentul CTO, trimite tichete către computerele tale și urmărește și răspunde la sesiunile de programare din Dev."
+      "summary": "Configurează agentul CTO, trimite tichete către computerele tale și urmărește și răspunde la sesiunile de programare din Dezvoltare."
     },
     "localAi": {
       "navLabel": "Propriile tale modele AI",
