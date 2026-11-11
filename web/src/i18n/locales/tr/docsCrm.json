@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "CRM, ekibinizin birlikte çalıştığı kişiler ve işletmelere dair kaydıdır: ayrıntıları, yaşam döngüsü aşaması, yaptığınız konuşmalar ve bir sonraki adım için verdiğiniz sözler. Bir kanala yazan herkes bir kişi olur; bu yüzden müşteriler yazdıkça kayıt kendiliğinden dolar. Ajanlar, çalıştıkları kişi adına aynı kayıtları okur ve günceller."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İnsanlar</strong> herkesi listeler. Satırı açarak her yaşam döngüsü aşamasını ayrı ayrı görün.",
+      "<strong>Kişiler</strong> altında ayrıca <strong>CRM’inizde henüz yok</strong>, <strong>İletişim formları</strong>, <strong>Listeleriniz</strong> ve varsa <strong>Birleştirme önerileri</strong> bulunur.",
+      "<strong>Clients</strong> › <strong>İşletmeler</strong>, şirketler için <strong>Tümü</strong>’ne ve onların dükkânları, ofisleri ve sahaları için <strong>Konumlar</strong>’a sahiptir.",
+      "Bir konuşmada, yanındaki müşteri ayrıntılarında <strong>Kişiyi aç</strong> bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Ekibinizin CRM’i DeepCRM’dir ve ekibinize otomatik olarak bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>CRM bağlantısını denetle</strong>’ye basar; bu, DeepCRM uygulama sayfasını açar."
+    ]
+  },
+  "add": {
+    "title": "Kişi ekleyin",
+    "text": [
+      "Kanallarınızdan birine yazan kişiler kendiliğinden eklenir. Diğerlerini eklemek için <strong>Kişiler</strong>’in yanındaki <strong>+</strong>’ya basın ve <strong>Kişi ekle</strong>’yi seçin."
+    ],
+    "steps": [
+      "<strong>Nasıl</strong> altında <strong>Elle</strong>, <strong>İçe aktar</strong> ya da <strong>Metin yapıştır</strong>’ı seçin.",
+      "İçe aktarma için nereden olduğunu seçin: <strong>Dosya</strong>, her kişi için bir satır ve bir başlık satırı içeren bir CSV ya da Excel dosyası alır; <strong>LinkedIn</strong>, LinkedIn’in veri indirmesindeki Connections dosyasını alır ve iletişim kutusu nasıl alınacağını gösterir. Nessie’niz sunuyorsa, bir Mailchimp kitlesini de okuyabilir ya da içinde kişiler olan herhangi bir metni yapıştırıp <strong>Kişileri bul</strong>’a basabilirsiniz.",
+      "İsterseniz herkesi <strong>Listeye ekle</strong> altında bir listeye koyun.",
+      "Bulunanları kontrol edin ve istemediğiniz herkesin işaretini kaldırın. Kimseye mesaj gönderilmez ve zaten bir kişi olan biri iki kez eklenmez.",
+      "<strong>… kişi ekle</strong>’ye basın, ardından <strong>Bitti</strong>."
+    ],
+    "figure": {
+      "alt": "Kişi ekle iletişim kutusu; Elle, İçe aktar ve Metin yapıştır ile İçe aktarma kaynakları Dosya ve LinkedIn.",
+      "caption": "Kişileri elle, bir dosyadan ya da LinkedIn dışa aktarmasından ya da yapıştırılmış metinden ekleyin."
+    }
+  },
+  "lists": {
+    "title": "İnsanları listelerde gruplayın",
+    "text": [
+      "Bir liste, tek bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizdeki herkes bunları görür. <strong>Kişiler</strong> › <strong>Yeni liste</strong>’nin yanındaki <strong>+</strong>’ya basın, bir <strong>Ad</strong> verin ve <strong>Liste oluştur</strong>’a basın. İnsanları satırlarındaki <strong>Listeye ekle</strong> ile ekleyin.",
+      "Bir listenin sayfası, ona bir <newsletters>bülten</newsletters> ya da bir <outreach>toplu iletişim grubu</outreach> başlattığınız yerdir. Bir listeyi silmek, içindeki herkesi kişi olarak tutar."
+    ]
+  },
+  "record": {
+    "title": "Bir kişinin kaydı üzerinde çalışın",
+    "text": [
+      "<strong>İnsanlar</strong>’dan birini açın. <strong>Genel bakış</strong> kim olduklarını, takiplerini, en son notu ve ilişkilerini gösterir. <strong>Zaman çizelgesi</strong> geçmiştir: <strong>Not ekle</strong>’ye ya da bir arama, toplantı ya da e-posta için <strong>Etkileşimi kaydet</strong>’e basın. <strong>Konuşmalar</strong>, kanallar boyunca onlarla yapılan her konuşmayı listeler; <strong>Ayrıntılar</strong> ise alanlarını tutar.",
+      "Daha sonra yapılacak bir şey için <strong>Takip ekle</strong>’ye basın; bu <strong>Clients</strong> › <strong>Görevler</strong> altında görünür. Bir kaydın ne zaman değiştiğini öğrenmek için göz düğmesine basın ve <strong>Değişiklikleri izle</strong>’yi seçin: hangi değişikliklerin sayılacağını ve size mesaj mı gönderileceğini yoksa bir ajana mı söylenileceğini belirtin."
+    ],
+    "figure": {
+      "alt": "CRM’de bir kişinin kaydı; ayrıntıları, yaşam döngüsü aşaması, takipleri ve en son notuyla.",
+      "caption": "Bir kişinin kaydı: kim olduğu, neler olduğu ve sırada ne olduğu."
+    }
+  },
+  "businesses": {
+    "title": "İşletmeler ve konumlar",
+    "text": [
+      "<strong>İşletmeler</strong> › <strong>Tümü</strong>’ne gidin ve <strong>İşletme ekle</strong>’ye basın. Bir işletme kaydının <strong>Ayrıntılar</strong>, <strong>Sonraki adımlar</strong> ve <strong>İlişkiler</strong> bölümleri vardır. CRM’iniz karşılık gelen kayıt türlerini kurduğunda, <strong>İnsanlar</strong> ve <strong>Konumlar</strong> onun çalışanlarını ve sahalarını gösterir. <strong>Konumlar</strong> altında <strong>Konum ekle</strong>, bir dükkânı, ofisi ya da sahayı kaydeder.",
+      "Mevcut kayıtları görmek ya da bağlamak için <strong>İlişkiler</strong>’i açın. Her <strong>İlişki</strong>, kimin kiminle ilişkili olduğunu gösteren tek bir cümle olarak okunur: <strong>Kişiler → şurada çalışır → Harbour Bakery</strong>. <strong>Kişilerden seç</strong>’e basın, kişiyi seçin, ardından <strong>Kaydı bağla</strong>’ya basmadan önce <strong>Bu bağlanacak</strong> bölümünü kontrol edin. <strong>Değiştir</strong> aramayı yeniden açar; <strong>İptal</strong> ise bağlantı eklemeden kapatır. Bazı ilişkiler önce bir kayıt türü seçmenize izin verir. <strong>Bağlantıyı kaldır</strong> yalnızca bağlantıyı siler ve kaydı tutar. İlişki adları ve kayıt türleri CRM’inizden gelir. Aynı adlı tanımlar ayrı bağlantıları korur; aşağıda bağlı kayıtları kontrol edin ve hangi tanımı kullanacağınızdan emin değilseniz bir CRM yöneticisine sorun. Geçerli türdeki tüm kayıtlara göz atmak için <strong>Ayrıntılar</strong> → <strong>Kayıt dizinini aç</strong>’ı açın."
+    ]
+  },
+  "tidy": {
+    "title": "Kayıtları düzenli tutun",
+    "items": [
+      "<strong>CRM’inizde henüz yok</strong>, kayıtı olmadan size yazmış kişileri listeler. Onları doğru kişiye bağlamak için <strong>Bağla</strong>’ya ya da <strong>Kişi oluştur</strong>’a basın.",
+      "<strong>Birleştirme önerileri</strong>, aynı kişi gibi görünen iki kişiyi nedeniyle birlikte gösterir — aynı telefon, aynı e-posta, aynı ad. <strong>İncele</strong>’ye basın, hangisinin tutulacağını seçin ve <strong>Birleştir</strong>’e basın; <strong>Birleştirmeyi geri al</strong> bunu geri alır. <strong>Aynı değil</strong>, öneriyi kapatır.",
+      "Bir müşteri bir iletide yeni bir ayrıntı — yeni bir meslektaş, bir telefon numarası — bahsettiğinde, <strong>Bu iletide bulundu</strong> bloğu bunu eklemeyi önerir. <strong>Ekle</strong>’ye basın ya da kapatın.",
+      "Kişiler ve İşletmeler’in en üstündeki <strong>Alanlar</strong>, bir ekip sahibinin ya da yöneticisinin üyelik numarası ya da sözleşme tarihi gibi özel alanlar eklemesini sağlar.",
+      "Bir kişiyi ya da işletmeyi açın ve sayfa işlemlerinden <strong>Sil</strong>’i seçin (dar ekranlarda <strong>Diğer</strong> altında). Onaylayın; bu, kaydı silmeden etkin görünümlerden kaldırır. İlişki kuralları silmeyi engelleyebilir ya da ilgili kayıtları ve bağlantıları da kaldırabilir. Notlar bağımsız kayıtlardır: birini ayrıca silmek için bir Zaman çizelgesi girdisinde <strong>Kaydı aç</strong>’ı kullanın.",
+      "Bir kişiyi geri getirmek için <strong>İnsanlar</strong> → <strong>Silinenler</strong>’i açın. İşletme ve diğer kayıt dizinlerinde <strong>Kayıtları göster</strong> → <strong>Silinenler</strong> bulunur. Kaydı açın ve <strong>Geri yükle</strong>’yi seçin. Yeniden yükleme seçili görünümü korur. DeepCRM, geçerli izninizi denetler ve geçerli kayıtlarla ya da bağlantılarla çakışan bir geri yüklemeyi reddedebilir.",
+      "CRM onay isterse, <strong>Onayla</strong>’ya basmadan önce gözden geçirin. Kapatmak bekleyen eylemi, yeniden yüklemeden sonra bu tarayıcı sekmesinde kullanılabilir tutar. Bir yanıt kaybolursa <strong>Kaydı denetle</strong>’yi kullanın; Nessie orijinal kaydı, değişikliği tekrarlamadan okur. Bilinmeyen bir sonuç, denetlenebilene kadar bilinmeyen kalır.",
+      "Farklı bir yöneticinin onayını gerektiren bir CRM isteği, yeniden yüklemeden sonra bile burada engelli kalır. Bu sayfa o onayı sürdüremez, çünkü devamı saklanmadı. Uygun bir CRM yöneticisinin kaydı ayrıca incelemesini isteyin. <strong>Kaydı denetle</strong> yalnızca geçerli kayıt durumunu okur; isteği onaylamaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Kişi",
+        "meaning": "Bağlı bir kanala yazan ya da sizin eklediğiniz herkes."
+      },
+      {
+        "term": "İnsanlar",
+        "meaning": "CRM’inizdeki herkes; yazdıkları e-posta adresleri ve numaralarıyla birlikte."
+      },
+      {
+        "term": "CRM’inizde henüz yok",
+        "meaning": "Bir kanala yazmış ama CRM’inizde henüz bir kişisi olmayan biri."
+      },
+      {
+        "term": "İşletme",
+        "meaning": "Sattığınız bir şirket: bir potansiyel müşteri ya da bir müşteri."
+      },
+      {
+        "term": "Konum",
+        "meaning": "Bir işletmenin sahip olduğu bir yer: bir dükkân, bir ofis, bir saha."
+      },
+      {
+        "term": "Yaşam döngüsü aşaması",
+        "meaning": "Bir kişinin, CRM’inizin kendi aşamalarında, potansiyel müşteriden müşteriye kadar bulunduğu yer."
+      },
+      {
+        "term": "Birleştirme önerileri",
+        "meaning": "Aynı kişi olabilecek iki kişi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Listeler ve kişiler seçili ekibe aittir. Kuruluşunuzdaki başka bir ekip bunları görmez.",
+      "Kişileri birleştirmek, kişilerin geldiği her kanalın bir yöneticisini gerektirir.",
+      "Bir içe aktarma asla kimseye mesaj göndermez. Pazarlama, insanlara yalnızca onayları kayıtlarında doğrulandıktan sonra ulaşır.",
+      "Bir kayıt izleme, değişiklikleri geldikçe kontrol etmek için ekibinizin kredilerini kullanır."
+    ]
+  }
+}

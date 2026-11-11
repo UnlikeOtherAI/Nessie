@@ -1,0 +1,318 @@
+{
+  "intro": "Belgeler, ekibinizin yazılı olarak tuttuğu her şeyin yeridir: planlar, notlar, elektronik tablolar, wireframe’ler ve yüklediğiniz her dosya. İnsanlar ve ajanlar aynı belgelerde, aynı erişim kurallarıyla çalışır ve her değişiklik, dönebileceğiniz bir sürüm olarak saklanır.",
+  "sections": {
+    "find": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Sol kenar çubuğundaki <strong>Belgeler</strong>, içinde bulunduğunuz ekip için Belgeler’i açar. Telefonda bu, alttaki çubukta <strong>Belgeler</strong>’dir.",
+        "Bir projenin belgeleri de projenin içindedir: <strong>Projeler</strong>’i açın, projeyi seçin ve <strong>Belgeler</strong>’i açın.",
+        "Bir ajanın kendi belgeleri, Belgeler’in içindeki <strong>Ajanlar</strong> altındadır.",
+        "Birinin size gönderdiği bir belge bağlantısı, görmenize izin varsa belgeyi doğrudan açar."
+      ]
+    },
+    "before": {
+      "title": "Başlamadan önce",
+      "text": [
+        "Hiçbir şeyin kurulması gerekmez. Her kişinin başından beri <strong>Belgelerim</strong>’i vardır ve her projenin kendi klasörü vardır. Yalnızca içinde bulunduğunuz ekibin belgelerini görürsünüz; başka bir ekibinkini görmek için ekip değiştirin."
+      ]
+    },
+    "browse": {
+      "title": "Belgelerinize göz atın",
+      "text": [
+        "Sol sütun, belgelerin bulunduğu yerleri listeler. Birini açtığınızda klasörleri ve belgeleri yanında görünür. Bunları araç çubuğundaki <strong>Görünüm</strong> ile seçin:"
+      ],
+      "items": [
+        "<strong>Sütunlar</strong> — her klasör sağda yeni bir sütunda açılır; böylece nereden geldiğinizi her zaman görürsünüz.",
+        "<strong>Ağaç</strong> — her klasör solda tek bir ağaçta, açık belge yanında.",
+        "<strong>Liste</strong> — bir seferde bir klasör; her öğenin değiştirilme tarihi, boyutu ve türüyle birlikte."
+      ],
+      "after": [
+        "<strong>Sırala</strong>, bir klasörü ada, değiştirilme tarihine, oluşturulma tarihine, boyuta ya da türe göre sıralar. Alttaki şerit, klasördeki öğeleri sayar ve kuruluşunuzun depolamasının ne kadarının kullanıldığını gösterir."
+      ]
+    },
+    "places": {
+      "title": "Son, Benimle paylaşılan, Belgelerim, Ajanlar ve alanlar",
+      "items": [
+        "<strong>Son</strong> — sizin ve ekibinizin en son düzenlediği şeyler, en yeniden eskiye.",
+        "<strong>Benimle paylaşılan</strong> — başkalarının doğrudan sizinle paylaştığı belgeler. Yanındaki sayı bunları sayar.",
+        "<strong>Belgelerim</strong> — kendi belgeleriniz. Yalnızca siz ve onları paylaştığınız kişiler görür.",
+        "<strong>Projeler</strong> — üyesi olduğunuz her proje için bir klasör. Projedeki herkes bunu görür.",
+        "<strong>Ajanlar</strong> — her ajanın tuttuğu belgeler. Ajanı görebilen kişiler bunları okuyabilir.",
+        "<strong>Alanlar</strong> — bir grup insan için paylaşılan klasörler, örneğin tüm şirket için bir tane."
+      ]
+    },
+    "spaces": {
+      "title": "Bir alan oluşturun",
+      "text": [
+        "Bir alan, kendi erişimi olan paylaşılan bir klasördür. Tek bir projeye ya da tek bir kişiye değil, bir gruba ait belgeler için kullanın."
+      ],
+      "steps": [
+        "Belgeler’i açın ve <strong>Yeni</strong> → <strong>Alan…</strong>’u seçin ya da ağaçta <strong>Alanlar</strong>’ın yanındaki <strong>+</strong>’ya basın.",
+        "Bir <strong>Ad</strong> verin.",
+        "<strong>Görünürlüğünü</strong> seçin. <strong>Kuruluş</strong> onu ekipteki herkese, <strong>Proje</strong> ise tek bir projedeki herkese açar. <strong>Özel</strong>, <strong>Ekip</strong> ve <strong>Kanal</strong> alanları yalnızca eklediğiniz kişilere ve ajanlara açıktır.",
+        "İçinde okuyup yazabilmesi gereken <strong>Ajanlar</strong>’ı işaretleyin.",
+        "<strong>Alan oluştur</strong>’a basın."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Bir alanda kimin olduğunu değiştirin",
+      "text": [
+        "Alanı açın ve <strong>Paylaşım &amp; ayarlar</strong>’a basın (araç çubuğundaki kaydırıcı düğmesi) ya da menüsünden <strong>Paylaşım &amp; ayarlar…</strong>’ı seçin. Orada adını, açıklamasını ve görünürlüğünü değiştirirsiniz; <strong>Erişimi olan kişiler</strong> ve <strong>Erişimi olan ajanlar</strong> ekleyip kaldırırsınız ve yalnızca listelediğiniz kişilerin herhangi bir şeyi değiştirebilmesi için <strong>Düzenlemeyi kısıtla</strong>’yı açarsınız; diğer herkes yine okuyabilir. Her değişiklik, yaptığınız anda kaydedilir."
+      ]
+    },
+    "create": {
+      "title": "Bir belge, elektronik tablo ya da wireframe oluşturun",
+      "steps": [
+        "Belgenin gideceği klasörü açın.",
+        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Elektronik tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
+        "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir elektronik tablo ya da wireframe ise kullanıma hazır olarak açılır."
+      ],
+      "after": [
+        "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, her biri için de düğmeler gösterir."
+      ]
+    },
+    "write": {
+      "title": "Bir belge yazın ve yayınlayın",
+      "steps": [
+        "Belgeyi açın ve <strong>Düzenle</strong>’ye basın.",
+        "Yazın. Başlıklar, listeler, tablolar, bağlantılar ve resimler çalışır; değişiklikleriniz yazdıkça kaydedilir.",
+        "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın."
+      ],
+      "items": [
+        "<strong>Taslaklar.</strong> <strong>Taslak</strong> olarak işaretlenmiş bir belge henüz yayınlanmamıştır. Arama, ancak yayınlandığında onu bulur.",
+        "<strong>Etiketler.</strong> Metnin altına etiket yazın; bir virgül ya da boşluk her birini, belgeleri bulmak için kullanabileceğiniz bir etikete dönüştürür.",
+        "<strong>Belgeler arasındaki bağlantılar.</strong> Başka bir belgeye bağlanmak için <strong>[[</strong> ve başlığın başını yazın. Henüz yoksa, Nessie onu oluşturmayı önerir. Bir belge, ona bağlanan belgeleri <strong>Buradan bağlanan</strong> altında listeler.",
+        "<strong>Ekler.</strong> Bir belgenin altındaki <strong>Ek ekle</strong>, bir dosyayı klasöre koymadan ona ekler.",
+        "<strong>Asistan.</strong> Sağ üstteki <strong>Asistan</strong> düğmesi, belgenin yanında bir ajan açar. Üzerinde bulunduğunuz belgeyi okur ve sizin kullandığınız Düzenle ve kaydet ile sizin yerinize düzenleyebilir."
+      ]
+    },
+    "files": {
+      "title": "Dosya yükleyin ve açın",
+      "steps": [
+        "Bir klasörü açın ve <strong>Yeni</strong> → <strong>Yükle…</strong>’yi seçin ya da bilgisayarınızdan dosyaları klasöre sürükleyin.",
+        "Klasörün altında yükleme ilerlemesini izleyin. Bir seferde en fazla 500 dosya ve 5 GB yükleyebilirsiniz."
+      ],
+      "items": [
+        "<strong>Önizlemeler.</strong> PDF’ler, resimler, video, ses ve metin dosyaları Belgeler’de açılır. Ofis dosyaları, kitaplar ve diğer uzun dosyalar, aranabilir okunabilir bir metin önizlemesi olarak açılır; özgün düzeni için dosyayı indirin.",
+        "<strong>Elektronik tablo dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir elektronik tablo olur. Bkz. <spreadsheets>Elektronik tablolar</spreadsheets>.",
+        "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
+        "<strong>Bir dosyanın yeni sürümü.</strong> Dosyanın menüsünden <strong>Yeni sürüm yükle…</strong>’yi seçin. Eski sürümler geçmişinde kalır.",
+        "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>Arşiv içeriğini görüntüle</strong> ile gösterir. <strong>Arşivden çıkar</strong>, içeriği yanında yeni bir klasöre koyar."
+      ],
+      "after": [
+        "Arama, yüklediğiniz şeylerin metnini okur. Bir dosyanın <strong>Bilgi al</strong> bölümü, dosyanın şu an <strong>Aranabilir</strong> olup olmadığını ve olmadığında nedenini söyler — örneğin bir taslak, metni olmayan bir resim ya da okunamayacak kadar büyük bir dosya."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe’ler",
+      "text": [
+        "Bir wireframe, bir web sitesinin ya da uygulamanın tıklanabilir bir taslağıdır: aralarında tıklayabileceğiniz sayfalar, <strong>Kartlar</strong> ya da <strong>Satırlar</strong> olarak çizilmiş. <strong>Yeni</strong> → <strong>Wireframe</strong>’i seçin, ardından <strong>Ajanla düzenle</strong>’ye basın ve neyin değişeceğini söyleyin; bir ajan, yalnızca sizin gördüğünüz bir sohbette düzenler ve wireframe’i açan herkes kaydedilmiş sonucu görür. <strong>.wf.zip indir</strong> onu dışa aktarır ve bu dosyayı yüklemek onu düzenlenebilir bir wireframe olarak geri getirir."
+      ]
+    },
+    "versions": {
+      "title": "Önceki bir sürüme dönün",
+      "steps": [
+        "Belgenin menüsünü açın ve <strong>Sürüm geçmişi</strong>’ni seçin ya da açık bir belgenin altındaki saat düğmesine basın.",
+        "Bir sürüm seçin. İki sütun, o sürümün ne dediğini ve belgenin şimdi ne dediğini, farklar işaretlenmiş olarak gösterir.",
+        "Geri getirmek için <strong>Yeni sürüm olarak geri yükle</strong>’ye basın. Mevcut metin de geçmişte kalır; böylece hiçbir şey kaybolmaz."
+      ],
+      "after": [
+        "Bir belgenin düzenleme menüsündeki <strong>Bu sürüme ad ver…</strong>, mevcut sürüme bir ad verir; böylece liste bir ay sonra da anlamlı kalır. Bir dosyanın geçmişi, önceki herhangi bir sürümü indirmenize izin verir."
+      ]
+    },
+    "comments": {
+      "title": "Yorumlar ve notlar",
+      "items": [
+        "<strong>Yorumlar</strong> belgenin altında durur. <strong>Yorum ekle…</strong> alanına yazın, yanıtlayın, tepki verin ve iş bittiğinde bir dizi <strong>Çözüldü</strong> olarak işaretleyin; <strong>Yeniden aç</strong> onu geri getirir.",
+        "<strong>Notlar</strong> bir pasaja aittir. Bir metin seçin ve <strong>Not ekle</strong>’ye basın; pasaj vurgulu kalır. Biri bu metni daha sonra silerse, not listede kalır ve yetimsiz olarak işaretlenir."
+      ],
+      "after": [
+        "Ajanlar yorumları ve notları okur ve yazabilir; böylece tam olarak kastettiğiniz cümlede bir ajana not bırakabilirsiniz."
+      ]
+    },
+    "sharing": {
+      "title": "Kimin neyi görebildiği",
+      "text": [
+        "Bir belgenin nerede durduğu, onu kimin görebileceğine karar verir. Herhangi bir belge için yanıtı sade bir dille görmek üzere <strong>Bilgi al</strong>’ı ya da menüsündeki <strong>Paylaşım…</strong>’ı açın."
+      ],
+      "items": [
+        "<strong>Belgelerim</strong> — yalnızca siz ve belgeyi paylaştığınız kişiler.",
+        "<strong>Bir projenin Belgeleri</strong> — projedeki herkes. Kimin gördüğünü değiştirmek için projenin üyelerini değiştirin; ayrı bir paylaşım yoktur.",
+        "<strong>Bir alan</strong> — görünürlüğünün ve ayarlarının izin verdiği kişiler.",
+        "<strong>Bir ajanın belgeleri</strong> — o ajanı görebilen kişiler."
+      ]
+    },
+    "share": {
+      "title": "Belgelerim’den bir belgeyi paylaşın",
+      "steps": [
+        "Belgeye, dosyaya ya da klasöre sağ tıklayın ve <strong>Paylaşım…</strong>’ı seçin.",
+        "<strong>Bir kişi ekle…</strong> altından bir kişi seçin.",
+        "Okuyup indirebilmesi için <strong>Görüntüleyebilir</strong>’i, değiştirebilmesi için de <strong>Düzenleyebilir</strong>’i seçin.",
+        "<strong>Bitti</strong>’ye basın. Kişi, <strong>Benimle paylaşılan</strong> altında hemen görür; kimsenin onaylaması gerekmez."
+      ],
+      "after": [
+        "Belgenizi düzenleyebilen biri yine de paylaşamaz, taşıyamaz, yayınlayamaz ya da silemez. Değişiklikleri kendi adına sürüm olarak kaydedilir ve siz yayınlarsınız. Bir klasörü paylaşmak, içindekilerin hepsini — sonradan eklenenler dahil — paylaşır. Paylaşılan belgeler diğer kişinin aramasında görünmez."
+      ]
+    },
+    "links": {
+      "title": "Bir bağlantı gönderin",
+      "text": [
+        "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Bir bağlantı asla erişim vermez: yalnızca belgeyi zaten görebilen kişiler açabilir."
+      ]
+    },
+    "organise": {
+      "title": "Yeniden adlandırın, taşıyın ve silin",
+      "text": [
+        "Herhangi bir belgeye ya da klasöre sağ tıklayın — ya da <strong>⋯</strong> düğmesine basın ya da dokunmatik ekranda basılı tutun — menüsü için."
+      ],
+      "items": [
+        "<strong>Yeniden adlandır</strong> (F2) adını yerinde değiştirir.",
+        "<strong>Taşı…</strong> bir klasör seçiciyi açar. Öğeleri bir klasöre sürükleyerek de taşıyabilirsiniz. Taşıma kimin göreceğini değiştirecekse, Nessie sonrasında kimin göreceğini söyler ve önce sorar.",
+        "<strong>Sil</strong>, tek bir belge ya da küçük bir klasör için bir kez sorar. İçinde daha fazlası olan bir klasörü ya da birden fazla öğeyi aynı anda silmek ikinci kez sorar; çünkü herkes için içindeki her şeyi siler. Silme geri alınamaz."
+      ]
+    },
+    "bulk": {
+      "title": "Birkaç öğeyi birden indirin, taşıyın ya da silin",
+      "steps": [
+        "Klasörü açın ve <strong>Belgeleri seç</strong>’e basın.",
+        "İstediğiniz öğeleri işaretleyin ya da <strong>Tümünü seç</strong>’i kullanın.",
+        "<strong>ZIP indir</strong>, <strong>Taşı…</strong> ya da <strong>Sil</strong>’e basın."
+      ],
+      "after": [
+        "Bir ZIP en fazla 500 öğe ve 60 MiB tutar. Klasörler, görebildiğiniz içindeki her şeyle birlikte gelir. Belgeler Markdown ya da HTML, elektronik tablolar .xlsx, wireframe’ler .wf.zip ve dosyalar yüklendikleri haliyle gelir. Bir öğe taşınamaz ya da silinemezse, diğerleri tamamlanmış kalır ve kalanları yeniden deneyebilirsiniz."
+      ]
+    },
+    "phone": {
+      "title": "Telefonunuzda",
+      "text": [
+        "Belgeler telefonda da aynı çalışır. Klasörler birer birer açılır; <strong>Yeni</strong> → <strong>Yükle…</strong>, telefondaki fotoğrafları ve dosyaları içinde bulunduğunuz klasöre ekler ve <strong>Bağlantıyı paylaş</strong>, bir belgeyi telefonun paylaşım sayfasından gönderir."
+      ]
+    },
+    "project": {
+      "title": "Bir projenin Belgeleri",
+      "text": [
+        "Her projenin kendi belge klasörü vardır; projede <strong>Belgeler</strong> altında ve Belgeler’de <strong>Projeler</strong> altında gösterilir. İki yerde de aynı klasördür. Projedeki herkes içine okuyup yazabilir; projede çalışan ajanlar da öyle."
+      ]
+    },
+    "agents": {
+      "title": "Ajanlar ve belgeler",
+      "text": [
+        "Ajanlar Belgeler’i insanlar gibi kullanır ve izin verilenden fazlasını asla görmez: bir ajan, bir alanı yalnızca alanın görünürlüğü ya da ayarları içeri almasına izin verdiğinde okur."
+      ]
+    },
+    "agentsRead": {
+      "title": "Bir ajandan okumasını ya da yazmasını isteyin",
+      "text": [
+        "Bir sohbette bir ajandan bir belgeyi bulmasını, okumasını, özetlemesini ya da yazmasını isteyin. Okuyabildiği belgeleri arar, açar ve onlardan yanıtlar. Yeni bir belge yazdığında, ajan yazarken metnin gelişini gösteren bir pencere açılır; o bitirirken çalışmaya devam etmek için <strong>Gizle</strong>’ye ya da iptal etmek için <strong>Durdur — hiçbir şey kaydedilmez</strong>’e basın. Kaydedildiğinde, <strong>Belgeyi aç</strong> sizi ona götürür."
+      ]
+    },
+    "agentsReview": {
+      "title": "Bir ajanın değiştirdiklerini gözden geçirin",
+      "text": [
+        "Bir ajanın taslak hazırladığı belge <strong>Ajan taslağı</strong> olarak işaretlenir ve klasörün araç çubuğu, bekleyen sayısıyla birlikte <strong>İncelemeyi bekliyor</strong>’u gösterir. Birini açın ve neyin değiştiğini görmek için <strong>Değişiklikleri incele</strong>’ye, ajana bir yorumla söylemek için <strong>Değişiklik iste</strong>’ye ya da <strong>Yayınla</strong>’ya basın. Bir ajanın yaptığı her düzenleme bir sürümdür; bu yüzden önceki birini her zaman geri yükleyebilirsiniz."
+      ]
+    },
+    "agentsLive": {
+      "title": "Bir belgede kimin olduğunu görün",
+      "text": [
+        "Başkaları — insanlar ya da ajanlar — aynı belgeyi ya da elektronik tabloyu açtığında, resimleri üstte görünür ve metindeki yerleri işaretlenir. Nerede olduklarını görmek için bir resmin üzerine gelin."
+      ]
+    },
+    "triggers": {
+      "title": "Bir belge değiştiğinde bir ajana haber verin",
+      "text": [
+        "Bir ajan, biri bir proje belgesini her kaydettiğinde bunları inceleyebilir — bir sözleşmeyi denetlemek, bir özeti güncellemek ya da neyin değiştiğini bir kanala bildirmek."
+      ],
+      "steps": [
+        "Bir projenin Belgeleri’nde ya da kuruluştaki herkesin görebildiği bir alanda, bir klasöre, belgeye ya da dosyaya sağ tıklayın ve <strong>Bu değiştiğinde bir ajana haber ver…</strong>’i seçin.",
+        "Ajanı ve raporlayacağı kanalı seçin.",
+        "Neyin onu uyandıracağını seçin: belgeler, dosyalar ya da ikisi; <strong>Her kayıtta</strong> ya da yalnızca <strong>Bir yayınlamada</strong>.",
+        "<strong>Sessiz pencere</strong>’yi ayarlayın: ilk kayıttan sonra ajanın ne kadar bekleyeceği; böylece bir dizi düzenleme tek bir incelemeye dönüşür.",
+        "Ajanın <strong>Talimatları</strong>nı yazın ve kaydedin."
+      ],
+      "after": [
+        "Belge daha sonra incelemesi için ajana <strong>Gönderildi</strong> ve bir kez baktıktan sonra <strong>İnceleyen</strong> olarak gösterir; menüsündeki <strong>İnceleme konuşmasını aç</strong>, sohbeti açar. Bunu <strong>Yönetici</strong> → <strong>Otomasyonlar</strong>’da duraklatır ya da değiştirirsiniz. Ajan kendi düzenlemeleriyle asla uyanmaz ve elektronik tablolar onu uyandırmaz."
+      ]
+    },
+    "sync": {
+      "title": "Bilgisayarınızda bir kopya tutun",
+      "text": [
+        "Nessie Computer uygulamasıyla, kendi bilgisayarınızdaki bir klasör, ekibinizin belgelerinin iki yönlü olarak senkron kalan bir kopyasını tutabilir. Bkz. <folderSync>Belgeleri bilgisayarınıza eşitleyin</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Sözcüklerin anlamı",
+      "items": [
+        "<strong>Taslak</strong> — henüz yayınlanmadı. Yayınlandığında arama onu bulur.",
+        "<strong>Ajan taslağı</strong> — bir ajan yazdı ya da değiştirdi ve bir kişi henüz incelemedi.",
+        "<strong>İncelemeyi bekliyor</strong> — bu klasörde sizi bekleyen ajan taslakları.",
+        "<strong>Aranabilir</strong> — arama onu bulabilir. <strong>Dizinleniyor…</strong> okunduğu anlamına gelir; <strong>Dizinlenmedi</strong> ise neden bulunamayacağını söyler.",
+        "<strong>Görüntüleyebilir</strong> / <strong>Düzenleyebilir</strong> — paylaştığınız birinin neler yapabileceği.",
+        "<strong>Eşitlendiği yer</strong> — bu belgelerin bir kopyasının bir bilgisayarda tutulduğu."
+      ]
+    },
+    "good": {
+      "title": "Bilmeniz iyi olur",
+      "items": [
+        "Belgeler tek bir ekibe aittir. Başka bir ekipten hiçbir şey burada görünmez; kuruluş sahipleri ve yöneticiler için de öyle.",
+        "Silinen bir belge geri yüklenemez. Arşivlenen bir belge klasöründen kalkar, ama sürümleri korunur.",
+        "Ajanlar, insanlarla aynı erişimi izler. Bir alana girmesine izin verilmeyen bir ajan, kim isterse istesin içindekileri okuyamaz.",
+        "ChatGPT ve Claude gibi bağlı yapay zekâ uygulamaları, belgelerinizi sizin adınıza okuyabilir ve düzenleyebilir. Bkz. <connect>ChatGPT ve Claude’u bağlayın</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Sütunlar görünümünde Belgeler: Gözat, Belgelerim ve Spring menu launch klasörü yan yana.",
+      "caption": "Sütunlar: her klasör, geldiğiniz klasörün yanında açılır."
+    },
+    "tree": {
+      "alt": "Ağaç görünümünde Belgeler; klasör ağacının yanında açık Launch plan belgesiyle.",
+      "caption": "Ağaç: solda her klasör, sağda açık belge."
+    },
+    "list": {
+      "alt": "Bir klasörün Liste görünümü; her öğe için değiştirilme tarihi, boyut ve tür ile.",
+      "caption": "Liste: tek bir klasör; tarihleri, boyutları ve türleriyle."
+    },
+    "newSpace": {
+      "alt": "Ad, görünürlük seçenekleri ve Ajanlar ile Alan oluştur iletişim kutusu.",
+      "caption": "Alan oluşturun: bir ad, kimin görebileceği ve hangi ajanların içinde çalışabileceği."
+    },
+    "newMenu": {
+      "alt": "Yeni menüsü: Klasör, Belge, Elektronik tablo, Wireframe ve Yükle.",
+      "caption": "Yeni, bir klasör, belge, elektronik tablo ya da wireframe ekler ya da dosya yükler."
+    },
+    "archive": {
+      "alt": "Bir iletişim kutusunda listelenen bir arşivin içeriği ve bir Arşivden çıkar düğmesi.",
+      "caption": "Bir arşivin içine bakın, sonra yanında bir klasöre arşivden çıkarın."
+    },
+    "versions": {
+      "alt": "Launch plan’ın önceki bir sürümünü şu anki sürümle karşılaştıran sürüm geçmişi.",
+      "caption": "Sürüm geçmişi neyin değiştiğini işaretler. Yeni sürüm olarak geri yükle, öncekini geri getirir."
+    },
+    "share": {
+      "alt": "Launch plan için Paylaş iletişim kutusu; düzenleyebilen bir kişi ile.",
+      "caption": "Belgelerim’den paylaşın: bir kişi seçin ve görüntüleyebilsin mi yoksa düzenleyebilsin mi, belirleyin."
+    },
+    "menu": {
+      "alt": "Bir belgenin menüsü: Aç, Düzenle, Bilgi al, Paylaşım, Sürüm geçmişi, Yeniden adlandır, Taşı, Bağlantıyı kopyala ve Sil.",
+      "caption": "Herhangi bir belgeye ya da klasöre menüsü için sağ tıklayın."
+    },
+    "select": {
+      "alt": "Bir klasörde öğeleri seçme; iki öğe işaretli ve ZIP indir, Taşı ve Sil düğmeleriyle.",
+      "caption": "Belgeleri seçin: bir ZIP indirin, birkaç öğeyi birden taşıyın ya da silin."
+    },
+    "phoneFolder": {
+      "alt": "Telefonda bir belge klasörü.",
+      "caption": "Telefonda bir klasör."
+    },
+    "phoneDocument": {
+      "alt": "Telefonda açık bir belge; üstte Bağlantıyı paylaş ve altta Düzenle ile.",
+      "caption": "Bağlantıyı paylaş ile telefonda bir belge."
+    },
+    "project": {
+      "alt": "Bir projenin Belgeleri; klasörleri proje menüsünde ve dosyalar için boş bir klasör hazır.",
+      "caption": "Bir projenin Belgeleri: Belgeler’deki ile aynı klasör, projenin içinde."
+    }
+  }
+}
