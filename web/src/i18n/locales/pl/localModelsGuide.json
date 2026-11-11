@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Odpowiedzi agenta pisze model. Zwykle jest to model, który twoja organizacja oferuje przez Nessie, opłacany kredytami zespołu. Nessie Computer pozwala agentowi korzystać z AI z komputera należącego do ciebie: z planu AI, za który już płacisz, albo z modelu działającego na twoim własnym sprzęcie.",
+      "Agent zostaje w Nessie w obu przypadkach: jego instrukcje, narzędzia, uprawnienia i rozmowy się nie przenoszą. Poza Nessie dzieje się tylko pisanie każdej odpowiedzi."
+    ]
+  },
+  "kinds": {
+    "title": "Dwie różne rzeczy",
+    "text": [
+      "Na liście modeli wyglądają podobnie, ale nie są tym samym, a różnica ma znaczenie dla tego, dokąd trafiają twoje dane."
+    ],
+    "terms": [
+      {
+        "term": "Twój własny plan AI: Codex lub Claude Code",
+        "meaning": "Codex lub Claude Code jest zainstalowane i zalogowane na twoim komputerze. Nessie Computer przekazuje mu każde żądanie, a program wysyła je do OpenAI lub Anthropic w ramach twojego planu. Model działa w ich chmurze, nie na twoim komputerze. Nessie nie dolicza za to opłaty i nie zużywa kredytów zespołu."
+      },
+      {
+        "term": "Model, który hostujesz: Ollama lub inny serwer modeli",
+        "meaning": "Wagi modelu działają na sprzęcie, którym zarządzasz: Ollama albo dowolny serwer odpowiadający na API czatu OpenAI, na przykład llama.cpp, LM Studio, vLLM lub Strata. Może być na samym komputerze albo na innej maszynie w twojej sieci lokalnej. Żądania idą z Nessie Computer wyłącznie do tego serwera."
+      }
+    ],
+    "after": [
+      "W obu przypadkach Nessie nadal buduje żądanie, więc kontekst agenta — rozmowa i to, co przeczytał przy zadaniu — trafia na ten komputer, a przy planie dalej do OpenAI lub Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> › <strong>Modele AI</strong> › <strong>AI na własnych komputerach ludzi</strong>: czy ludzie w ogóle mogą korzystać z AI na swoich komputerach. Tylko właściciele i administratorzy organizacji.",
+      "Nessie Computer na komputerze, zespół na górze, a potem zakładka <strong>AI</strong>: Claude Code i Codex w sekcji <strong>Na tym komputerze</strong> oraz <strong>Serwery modeli</strong>.",
+      "Zakładka <strong>Ustawienia</strong> agenta › <strong>Model</strong>, w sekcji <strong>Twoje komputery</strong>: tam go wybierasz.",
+      "<strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong> › <strong>Dostawca wnioskowania AI</strong>: lokalne modele każdego komputera, z przyciskami <strong>Wstrzymaj lokalne modele</strong> i <strong>Rozłącz lokalne modele</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Nessie Computer zainstalowany na komputerze i dodany do zespołu, w którym pracujesz. Zobacz <setup>Konfiguracja Nessie Computer</setup>.",
+      "W przypadku planu: Codex lub Claude Code zainstalowane i zalogowane na tym komputerze.",
+      "W przypadku modelu hostowanego: Ollama albo inny serwer modeli uruchomiony, z załadowanym modelem, którego chcesz. Nessie nigdy nie pobiera ani nie uruchamia modelu za ciebie.",
+      "Agent, którego jesteś właścicielem. Tylko właściciel komputera może wybrać AI dla swoich własnych agentów."
+    ]
+  },
+  "allow": {
+    "title": "Zezwól na AI na własnych komputerach ludzi",
+    "text": [
+      "Właściciel lub administrator organizacji robi to raz. Pozwala to tylko na konfigurację i nic więcej: nie wybiera niczyjego komputera ani modelu."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Modele AI</strong>, z wybraną twoją organizacją w sekcji <strong>Czyje modele AI</strong>.",
+      "W sekcji <strong>AI na własnych komputerach ludzi</strong> włącz <strong>Pozwól ludziom korzystać z AI na ich własnych komputerach</strong>. Teraz widnieje <strong>Włączone dla wszystkich</strong>.",
+      "Aby żaden zespół nie zmieniał tego dla siebie, włącz też <strong>Zablokuj dla każdego zespołu</strong>."
+    ],
+    "after": [
+      "Wybierz zespół w sekcji <strong>Czyje modele AI</strong>, aby ustawić to tylko dla niego. Zespół nie może włączyć tego, co organizacja wyłączyła, a zespół ustawiony przez zablokowaną organizację pokazuje <strong>Zablokowane przez organizację</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Użyj Codex lub Claude Code",
+    "steps": [
+      "Na komputerze zaloguj się do Codex lub Claude Code raz: uruchom <code>codex</code> albo <code>claude</code> w terminalu.",
+      "Otwórz Nessie Computer, wybierz zespół i otwórz <strong>AI</strong>. W sekcji <strong>Na tym komputerze</strong> program pokazuje konto, na które jest zalogowany, a <strong>Udostępniaj</strong> jest włączone.",
+      "W Nessie otwórz <strong>Ustawienia</strong> › <strong>Model</strong> agenta. W sekcji <strong>Twoje komputery</strong> wybierz <strong>Codex na</strong> albo <strong>Claude Code na</strong> i nazwę komputera.",
+      "Przeczytaj notkę pod polem — twoje prompty i odpowiedzi trafiają do OpenAI lub Anthropic w ramach twojego planu — i zapisz."
+    ],
+    "after": [
+      "Więcej szczegółów, w tym co zrobić, gdy jesteś wylogowany: <agents>Uruchom go na Codex lub Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Karta AI w Nessie Computer dla jednego zespołu: Claude Code zalogowane z włączonym Udostępniaj, Codex niezainstalowany, brak planów ChatGPT i jeden serwer modeli, Studio GPU, online z modelem, który zgłasza.",
+      "caption": "Karta AI pokazuje, co ten komputer oferuje wybranemu zespołowi: Claude Code i Codex na własnych logowaniach oraz dodane przez ciebie serwery modeli."
+    }
+  },
+  "server": {
+    "title": "Dodaj serwer modeli",
+    "text": [
+      "Ollama na jej zwykłym porcie na samym komputerze zostaje odnaleziona sama. Każdy inny serwer — albo Ollama gdzie indziej — dodajesz raz, podając jego adres."
+    ],
+    "steps": [
+      "Na komputerze otwórz Nessie Computer, wybierz zespół i otwórz <strong>AI</strong>.",
+      "W sekcji <strong>Serwery modeli</strong> naciśnij <strong>Dodaj serwer modeli</strong>.",
+      "<strong>Nazwa</strong>: dowolna nazwa, którą rozpoznasz, na przykład „Studio GPU”. To ta nazwa pojawia się na liście modeli agenta.",
+      "<strong>Adres serwera</strong>: adres jego API, zwykle kończący się na <code>/v1</code>. Serwer na tym komputerze na porcie 8080 to <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Miejsce działania</strong>: <strong>Na tym komputerze</strong> albo <strong>W mojej sieci lokalnej</strong> dla innej maszyny.",
+      "<strong>Klucz API (opcjonalnie)</strong>: tylko jeśli twój serwer o niego prosi.",
+      "Naciśnij <strong>Zapisz serwer</strong>. Gdy serwer odpowie, pokaże <strong>Online</strong> wraz z modelami, które zgłasza."
+    ],
+    "after": [
+      "<strong>Sprawdź połączenia</strong> pyta każdy serwer ponownie. <strong>Zarządzaj</strong> przy serwerze zmienia jego nazwę, adres lub klucz albo go usuwa.",
+      "Nessie używa modeli, które serwer deklaruje, z rozmiarem kontekstu i obsługą obrazów, które zgłasza. Adres powinien być prawdziwym serwerem modeli na twoim sprzęcie, a nie przekaźnikiem do usługi z chmury; Nessie nie potrafi tego odróżnić."
+    ],
+    "figure": {
+      "alt": "Karta AI w Nessie Computer z otwartym formularzem serwera modeli: Nazwa, Adres serwera, Miejsce działania ustawione na Na tym komputerze oraz opcjonalny klucz API.",
+      "caption": "Dodaj serwer modeli raz na zespół na tym komputerze. Lista modeli agenta pokazuje wtedy każdy model, który zgłasza."
+    }
+  },
+  "network": {
+    "title": "Serwer na innej maszynie",
+    "text": [
+      "Wybierz <strong>W mojej sieci lokalnej</strong>, gdy model działa na innej maszynie, na przykład na pudełku z GPU w biurze. Potrzebuje tego tylko komputer z Nessie Computer; maszyna z serwerem nie potrzebuje niczego od Nessie, ale musi nasłuchiwać na adresie, który ten komputer może osiągnąć, a nie tylko na własnym loopbacku."
+    ],
+    "items": [
+      "Akceptowane: loopback, adresy prywatne (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) i prywatne adresy IPv6 (<code>fc00::/7</code>), albo nazwa, która rozwiązuje się wyłącznie do nich.",
+      "Odrzucane: adresy publiczne, adresy link-local oraz zakresy VPN spoza tych, na przykład <code>100.x.x.x</code> Tailscale. Nazwa, która rozwiązuje się zarówno do adresów prywatnych, jak i publicznych, też jest odrzucana.",
+      "Komputer z Nessie Computer musi być włączony i połączony, aby agent mógł korzystać z serwera."
+    ]
+  },
+  "choose": {
+    "title": "Wybierz go dla agenta",
+    "steps": [
+      "Otwórz zakładkę <strong>Ustawienia</strong> agenta i przejdź do <strong>Model</strong>.",
+      "Otwórz pole modelu. W sekcji <strong>Twoje komputery</strong> wybierz model; model z dodanego serwera nosi nazwę serwera, na przykład „Studio GPU · qwen3:8b”. Wpisywanie w polu wyszukuje po każdej z tych nazw.",
+      "Zapisz. Strona agenta wtedy pokazuje, gdzie działa."
+    ],
+    "after": [
+      "Na komputerze nie ma zatwierdzenia: wybór i zapis to zatwierdzenie, a może to zrobić tylko właściciel komputera."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy działa",
+    "steps": [
+      "Zadaj agentowi krótkie pytanie w jego rozmowie.",
+      "Sprawdź, czy odpowiada i czy nagłówek rozmowy albo jego strona wskazuje komputer, na którym działa.",
+      "Jeśli nie odpowiada, przeczytaj komunikat pod jego polem modelu, <strong>AI działające na tym komputerze</strong> na komputerze w <strong>Administracja</strong> › <strong>Komputery</strong> oraz <strong>Dostawcę wnioskowania AI</strong> w swoich ustawieniach. Znaczenie słów wyjaśniono poniżej."
+    ],
+    "after": [
+      "Komputer pokazujący <strong>Online</strong> nie oznacza, że jego modele są dostępne: połączenie i serwery modeli zgłaszają się osobno. Dopóki Nessie Computer działa, sam stara się połączyć ponownie, więc otwórz go zamiast rozłączać komputer lub dodawać go jeszcze raz."
+    ]
+  },
+  "share": {
+    "title": "Pozwól zespołowi z tego korzystać",
+    "text": [
+      "Agent zespołowy działający na twoim komputerze odpowiada twoim współpracownikom tylko wtedy, gdy udostępniasz ten komputer wszystkim w zespole: <strong>Wszyscy w</strong> twoim zespole, w menu <strong>Dostęp</strong> komputera na liście Komputerów albo na jego zakładce <strong>Osoby</strong>. Twoi współpracownicy widzą wtedy „Działa na” tym komputerze, udostępnionym zespołowi. Wyłącz udostępnianie, a ich następna wiadomość zaczeka na ciebie.",
+      "Wszyscy dzielą się pojemnością komputera, zwykle po jednym żądaniu naraz. Żądania czekają na swoją kolej; nikt nie idzie pierwszy."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Serwer modeli odpowiedział i zgłosił swoje modele."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer albo serwer modeli nie odpowiada. Otwórz Nessie Computer na tym komputerze i sprawdź, czy serwer działa."
+      },
+      {
+        "term": "Brak zgłoszonych modeli",
+        "meaning": "Serwer odpowiedział, ale nie wymienił żadnych modeli. Załaduj na nim model, a potem naciśnij <strong>Sprawdź połączenia</strong>."
+      },
+      {
+        "term": "Model lokalny zajęty — nowe wiadomości czekają na swoją kolej",
+        "meaning": "Na tym komputerze działa żądanie kogoś innego. Twoje będzie następne."
+      },
+      {
+        "term": "Model lokalny nieudostępniony twojemu zespołowi",
+        "meaning": "Agent działa na komputerze współpracownika, którego nie udostępnił zespołowi. Tylko on może to zmienić."
+      },
+      {
+        "term": "Wybierz ponownie",
+        "meaning": "Model się zmienił albo zniknął z serwera. Wybierz go ponownie w polu modelu agenta i zapisz."
+      },
+      {
+        "term": "Wylogowany, Wyłączony na, Brak",
+        "meaning": "Dla Codex i Claude Code: zaloguj się ponownie, włącz z powrotem <strong>Udostępniaj</strong> albo zainstaluj program. Zobacz <agents>Uruchom go na Codex lub Claude Code</agents>."
+      },
+      {
+        "term": "Wstrzymane",
+        "meaning": "Ktoś nacisnął <strong>Wstrzymaj lokalne modele</strong>, albo właściciel komputera go wstrzymał. Wznów go tam."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Agent na twoim komputerze nigdy nie przechodzi na model z chmury. Jeśli komputer jest wyłączony, agent mówi ci dlaczego i czeka.",
+      "Codex i Claude Code nie są modelami lokalnymi. Działają w chmurze OpenAI i Anthropic w ramach twojego planu.",
+      "Komputer dodany do dwóch organizacji zachowuje osobne serwery modeli i uprawnienia dla każdej z nich.",
+      "Dla każdego zespołu na komputerze można zapisać do 32 serwerów modeli.",
+      "Zmiana adresu serwera albo jego usunięcie oznacza ponowny wybór modelu agenta; nigdy nie przenosi się sam na inny serwer."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Synchronizacja folderu utrzymuje kopię dokumentów zespołu w folderze na twoim komputerze. Zmień tam plik, a Nessie dostanie zmianę; zmień go w Nessie, a folder pójdzie za nim. Użyj jej, by pracować w ulubionych aplikacjach albo mieć dokumenty pod ręką bez połączenia.",
+  "sections": {
+    "where": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "Na komputerze: aplikacja <strong>Nessie Computer</strong> → <strong>Dokumenty</strong>.",
+        "W Nessie: <strong>Administracja</strong> → <strong>Komputery</strong> → twój komputer → <strong>Synchronizacja</strong>.",
+        "W Dokumentach notatka na dole ekranu mówi <strong>Zsynchronizowano z</strong> twoim komputerem albo że synchronizacja wymaga ciebie. Naciśnij ją, aby otworzyć stronę Synchronizacji."
+      ]
+    },
+    "before": {
+      "title": "Zanim zaczniesz",
+      "items": [
+        "Zainstaluj Nessie Computer na komputerze i połącz go z twoim kontem. Zobacz <computers>Konfiguracja Nessie Computer</computers>.",
+        "Komputer musi być tylko twój. Synchronizacja nie jest oferowana na komputerze udostępnionym zespołowi."
+      ]
+    },
+    "turnOn": {
+      "title": "Włącz ją",
+      "steps": [
+        "W Nessie Computer otwórz <strong>Dokumenty</strong>.",
+        "Naciśnij <strong>Wybierz folder…</strong> i wskaż, gdzie mają trafiać dokumenty. Nessie proponuje folder Nessie w twoim folderze Dokumenty.",
+        "Włącz <strong>Zachowuj kopię</strong> dokumentów zespołu <strong>na tym komputerze</strong>. Jeśli folder już zawiera pliki, aplikacja pyta, czy dodać je do Nessie.",
+        "Naciśnij <strong>Zezwól w Nessie</strong>. Nessie otwiera stronę <strong>Synchronizacja</strong> twojego komputera, która mówi <strong>Czeka na ciebie</strong>.",
+        "Przeczytaj, co oznacza zezwolenie, a potem naciśnij <strong>Zezwól na synchronizację na tym komputerze</strong>. Pierwsza kopia się zaczyna; strona pokazuje <strong>Uruchamianie</strong>, potem <strong>Synchronizacja</strong>, a na końcu <strong>Aktualne</strong>."
+      ],
+      "after": [
+        "Zezwolenie pozwala synchronizacji działać w twoim imieniu: kopiuje każdy dokument, który możesz czytać w tym zespole, łącznie z poufnymi i ograniczonymi, i zapisuje twoje zmiany z twoim dostępem. Kopie na komputerze nie są szyfrowane, więc każdy, kto może używać tego konta systemowego, może je czytać."
+      ]
+    },
+    "what": {
+      "title": "Co jest w folderze",
+      "items": [
+        "<strong>Foldery</strong> pojawiają się jako foldery, po jednym dla każdej przestrzeni i projektu, które możesz czytać, a twoje własne dokumenty znajdują się w Moich dokumentach.",
+        "<strong>Wgrane pliki</strong> zachowują oryginalny format i synchronizują się w obie strony, gdy możesz je edytować.",
+        "<strong>Dokumenty</strong> stają się plikami Markdown (.md) i synchronizują się w obie strony. Dokument z formatowaniem, którego plik Markdown nie może zawierać, jest tylko do odczytu na komputerze.",
+        "<strong>Arkusze</strong> stają się plikami .xlsx ze swojej ostatniej zapisanej wersji i są tylko do odczytu na komputerze. Edytuj je w Nessie."
+      ],
+      "after": [
+        "Nie są kopiowane: własne dokumenty agentów, dokumenty udostępnione tobie pojedynczo, zarchiwizowane dokumenty, linki i skróty oraz pliki większe niż 5 GB. Nowo utworzony arkusz pojawi się po zapisaniu jego pierwszej wersji."
+      ]
+    },
+    "decide": {
+      "title": "Kiedy synchronizacja wymaga ciebie",
+      "text": [
+        "Synchronizacja sama rozstrzyga większość spraw. Gdy nie może, strona Synchronizacji mówi <strong>Wymaga ciebie</strong>, a notatka w Dokumentach mówi, że synchronizacja wymaga ciebie."
+      ],
+      "items": [
+        "<strong>Wymaga twojej decyzji</strong> — plik zmienił się w obu miejscach naraz. Obie wersje są zachowane. Naciśnij <strong>Zachowaj moją</strong>, <strong>Zachowaj wersję z Nessie</strong> albo <strong>Otwórz dokument</strong>, by najpierw zajrzeć.",
+        "<strong>Usunięcia czekające na ciebie</strong> — wiele plików zostało usuniętych na komputerze naraz. Nessie je zachowuje, aż wybierzesz <strong>Przywróć pliki</strong> albo <strong>Usuń także w Nessie</strong>.",
+        "<strong>Uwagi z synchronizacji</strong> — to, co synchronizacja sama rozstrzygnęła, na przykład edycję pliku tylko do odczytu zachowaną obok. Naciśnij <strong>Odrzuć</strong>, gdy jedną przeczytasz."
+      ],
+      "after": [
+        "Nessie Computer ma własną listę <strong>Pliki do sprawdzenia</strong> dla tych samych decyzji i zachowuje pliki usunięte przez synchronizację w <strong>Usunięte pliki</strong> przez 30 dni."
+      ]
+    },
+    "stop": {
+      "title": "Wstrzymaj lub wyłącz ją",
+      "items": [
+        "<strong>Wstrzymaj</strong> zatrzymuje wszystko, co przenosi się między Nessie a komputerem, aż naciśniesz <strong>Wznów</strong>.",
+        "<strong>Wyłącz</strong> zatrzymuje synchronizację. Pliki już na komputerze tam zostają; nic nie jest usuwane."
+      ]
+    },
+    "words": {
+      "title": "Znaczenie słów",
+      "items": [
+        "<strong>Aktualne</strong> — folder odpowiada Nessie.",
+        "<strong>Synchronizacja</strong> — pliki są doprowadzane do aktualnego stanu.",
+        "<strong>Wymaga ciebie</strong> — coś czeka na twoją decyzję.",
+        "<strong>Wstrzymane</strong> — ty je wstrzymałeś.",
+        "<strong>Zatrzymane</strong> — synchronizacja nie może już działać w twoim imieniu, na przykład dlatego, że zmienił się twój dostęp. Naciśnij <strong>Zezwól ponownie</strong>.",
+        "<strong>Offline</strong> — komputer nie jest połączony. Zmiany czekają po obu stronach.",
+        "<strong>Brak folderu</strong> lub <strong>Dysk pełny</strong> — napraw to na komputerze, a synchronizacja ruszy dalej."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Synchronizacja obejmuje jeden zespół naraz i wszystko, co w nim możesz czytać. Nie możesz wybrać pojedynczych folderów.",
+        "Pliki nie mogą przenosić się między przestrzeniami w zsynchronizowanym folderze. Przenieś je zamiast tego w Nessie.",
+        "Właściciele i administratorzy organizacji mogą zobaczyć, że komputer się synchronizuje, i wyłączyć to, ale nigdy nie widzą nazw plików.",
+        "Wszystko inne o dokumentach znajdziesz w <documents>Dokumentach</documents>."
+      ]
+    }
+  }
+}
