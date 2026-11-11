@@ -1,0 +1,318 @@
+{
+  "intro": "Skjöl er þar sem teymið þitt geymir það sem það skrifar niður: áætlanir, minnispunkta, töflureikna, vírramma og allar skrár sem þú hleður upp. Fólk og umboðsmenn vinna í sömu skjölunum, með sömu aðgangsreglum, og sérhver breyting er geymd sem útgáfa sem þú getur farið aftur til.",
+  "sections": {
+    "find": {
+      "title": "Hvar þetta er",
+      "items": [
+        "<strong>Skjöl</strong> í hliðarstikunni til vinstri opnar Skjöl fyrir það teymi sem þú ert í. Í síma er það <strong>Skjöl</strong> í stikunni neðst.",
+        "Skjöl verkefnis eru líka í verkefninu: opnaðu <strong>Verkefni</strong>, veldu verkefnið og opnaðu <strong>Skjöl</strong>.",
+        "Eigin skjöl umboðsmanns eru undir <strong>Umboðsmenn</strong> í Skjölum.",
+        "Tengill sem einhver sendir þér á skjal opnar það beint, ef þú mátt sjá það."
+      ]
+    },
+    "before": {
+      "title": "Áður en þú byrjar",
+      "text": [
+        "Ekkert þarf að setja upp. Sérhver manneskja hefur <strong>Skjölin mín</strong> frá upphafi, og sérhvert verkefni hefur sína eigin möppu. Þú sérð aðeins skjöl þess teymis sem þú ert í; skiptu um teymi til að sjá skjöl annars teymis."
+      ]
+    },
+    "browse": {
+      "title": "Flettu í skjölunum þínum",
+      "text": [
+        "Vinstri dálkurinn listar staðina þar sem skjöl eru geymd. Opnaðu einn þeirra og möppurnar og skjölin birtast við hliðina. Veldu hvernig þú sérð þau með <strong>Sýn</strong> á tækjastikunni:"
+      ],
+      "items": [
+        "<strong>Dálkar</strong> — hver mappa opnast í nýjum dálki til hægri, þannig að þú sérð alltaf hvaðan þú komst.",
+        "<strong>Tré</strong> — hver mappa í einu tré vinstra megin, með opna skjalið við hliðina.",
+        "<strong>Listi</strong> — ein mappa í einu, með breytingardagsetningu, stærð og gerð hvers atriðis."
+      ],
+      "after": [
+        "<strong>Röðun</strong> raðar möppu eftir heiti, breytingardagsetningu, stofndagsetningu, stærð eða gerð. Stikan neðst telur það sem er í möppunni og sýnir hversu mikið af geymslurými fyrirtækisins er í notkun."
+      ]
+    },
+    "places": {
+      "title": "Nýjast, Deilt með mér, Skjölin mín, Umboðsmenn og svæði",
+      "items": [
+        "<strong>Nýjast</strong> — það sem þú og teymið þitt breyttuð síðast, það nýjasta fyrst.",
+        "<strong>Deilt með mér</strong> — skjöl sem annað fólk deildi beint með þér. Talan við hliðina telur þau.",
+        "<strong>Skjölin mín</strong> — þín eigin skjöl. Aðeins þú sérð þau, og þeir sem þú deilir þeim með.",
+        "<strong>Verkefni</strong> — ein mappa fyrir hvert verkefni sem þú ert í. Allir í verkefninu sjá hana.",
+        "<strong>Umboðsmenn</strong> — skjölin sem hver umboðsmaður geymir. Fólk sem getur séð umboðsmanninn getur lesið þau.",
+        "<strong>Svæði</strong> — sameiginlegar möppur fyrir hóp fólks, svo sem eina fyrir allt fyrirtækið."
+      ]
+    },
+    "spaces": {
+      "title": "Búðu til svæði",
+      "text": [
+        "Svæði er sameiginleg mappa með eigin aðgangi. Notaðu það fyrir skjöl sem tilheyra hópi frekar en einu verkefni eða einni manneskju."
+      ],
+      "steps": [
+        "Opnaðu Skjöl og veldu <strong>Nýtt</strong> → <strong>Svæði…</strong>, eða ýttu á <strong>+</strong> við hlið <strong>Svæði</strong> í trénu.",
+        "Gefðu því <strong>Heiti</strong>.",
+        "Veldu <strong>Sýnileika</strong>. <strong>Fyrirtæki</strong> opnar það fyrir öllum í teyminu, og <strong>Verkefni</strong> fyrir öllum í einu verkefni. <strong>Einkamál</strong>, <strong>Teymi</strong> og <strong>Rás</strong> svæði eru aðeins opin fólkinu og umboðsmönnunum sem þú bætir við.",
+        "Merktu við hverja <strong>Umboðsmenn</strong> sem eiga að geta lesið og skrifað í það.",
+        "Ýttu á <strong>Búa til svæði</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Breyttu því hver er í svæði",
+      "text": [
+        "Opnaðu svæðið og ýttu á <strong>Deiling og stillingar</strong> (rennihnappinn á tækjastikunni), eða veldu <strong>Deiling og stillingar…</strong> úr valmynd þess. Þar breytirðu heiti þess, lýsingu og sýnileika, bætir við eða fjarlægir <strong>Fólk með aðgang</strong> og <strong>Umboðsmenn með aðgang</strong>, og kveikir á <strong>Takmarka breytingar</strong> svo aðeins fólkið sem þú skráir geti breytt einhverju; allir aðrir geta samt lesið. Hver breyting vistast um leið og hún er gerð."
+      ]
+    },
+    "create": {
+      "title": "Búðu til skjal, töflureikni eða vírramma",
+      "steps": [
+        "Opnaðu möppuna þar sem það á að vera.",
+        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Töflureikni</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
+        "Skrifaðu titil. Nýtt skjal opnast í ritlinum; töflureikni eða vírrammi opnast tilbúinn til notkunar."
+      ],
+      "after": [
+        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir hvern þeirra."
+      ]
+    },
+    "write": {
+      "title": "Skrifaðu og birtu skjal",
+      "steps": [
+        "Opnaðu skjalið og ýttu á <strong>Breyta</strong>.",
+        "Skrifaðu. Fyrirsagnir, listar, töflur, tenglar og myndir virka öll, og breytingar þínar vistast um leið og þú skrifar.",
+        "Ýttu á <strong>Birta</strong> þegar það er tilbúið fyrir aðra, eða geymdu það sem drög. Ýttu á <strong>Lokið</strong> til að hætta að breyta."
+      ],
+      "items": [
+        "<strong>Drög.</strong> Skjal merkt <strong>Drög</strong> er ekki birt ennþá. Leit finnur það aðeins þegar það hefur verið birt.",
+        "<strong>Merkimiðar.</strong> Skrifaðu merkimiða undir textanum; komma eða bil breytir hverjum þeirra í merki sem þú getur fundið skjöl eftir.",
+        "<strong>Tenglar milli skjala.</strong> Skrifaðu <strong>[[</strong> og upphaf titils til að tengja annað skjal. Ef það er ekki til ennþá býður Nessie að búa það til. Skjal listar þau skjöl sem tengjast því undir <strong>Tengt frá</strong>.",
+        "<strong>Viðhengi.</strong> <strong>Bæta við viðhengi</strong> neðst á skjali bætir skrá við það, án þess að setja hana í möppuna.",
+        "<strong>Aðstoðarmaður.</strong> Hnappurinn <strong>Aðstoðarmaður</strong> efst til hægri opnar umboðsmann við hlið skjalsins. Hann les skjalið sem þú ert á og getur breytt því fyrir þig, í gegnum sömu Breyta- og vistunaraðgerð og þú notar."
+      ]
+    },
+    "files": {
+      "title": "Hlaðu upp skrám og opnaðu þær",
+      "steps": [
+        "Opnaðu möppu og veldu <strong>Nýtt</strong> → <strong>Hlaða upp…</strong>, eða dragðu skrár úr tölvunni þinni á möppuna.",
+        "Fylgstu með framvindu upphleðslu neðst í möppunni. Þú getur hlaðið upp allt að 500 skrám og 5 GB í einu."
+      ],
+      "items": [
+        "<strong>Forskoðun.</strong> PDF-skjöl, myndir, myndskeið, hljóð og textaskrár opnast í Skjölum. Skrifstofuskrár, bækur og aðrar löngar skrár opnast sem lesanleg textaforskoðun sem þú getur leitað í; sæktu skrána fyrir upprunalega útlitið.",
+        "<strong>Töflureiknaskrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður töflureikni sem þú getur breytt hér. Sjá <spreadsheets>Töflureikna</spreadsheets>.",
+        "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
+        "<strong>Ný útgáfa af skrá.</strong> Veldu <strong>Hlaða upp nýrri útgáfu…</strong> úr valmynd skrárinnar. Eldri útgáfurnar haldast í sögu hennar.",
+        "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>Skoða innihald safnskrár</strong>. <strong>Taka úr safni</strong> setur það í nýja möppu við hliðina á henni."
+      ],
+      "after": [
+        "Leit les texta þess sem þú hleður upp. <strong>Upplýsingar</strong> skráarinnar segja hvort hún er <strong>Leitarhæf</strong> ennþá, og hvers vegna ekki þegar hún er það ekki — til dæmis drög, mynd án texta, eða skrá sem er of stór til að lesa."
+      ]
+    },
+    "wireframes": {
+      "title": "Vírrammar",
+      "text": [
+        "Vírrammi er smellanleg skissa af vefsíðu eða forriti: síður sem þú smellir á milli, teiknaðar sem <strong>Spjöld</strong> eða <strong>Línur</strong>. Veldu <strong>Nýtt</strong> → <strong>Vírrammi</strong>, ýttu síðan á <strong>Breyta með umboðsmanni</strong> og segðu hvað á að breyta; umboðsmaður breytir honum í samtali sem aðeins þú sérð, og allir sem opna vírrammann sjá vistuðu niðurstöðuna. <strong>Sækja .wf.zip</strong> flytur hann út, og ef þú hleður þeirri skrá upp kemur hann aftur sem breytanlegur vírrammi."
+      ]
+    },
+    "versions": {
+      "title": "Farðu aftur í eldri útgáfu",
+      "steps": [
+        "Opnaðu valmynd skjalsins og veldu <strong>Útgáfusaga</strong>, eða ýttu á klukkuhnappinn neðst á opnu skjali.",
+        "Veldu útgáfu. Dálkarnir tveir sýna hvað hún sagði og hvað skjalið segir núna, með mismununum merktum.",
+        "Ýttu á <strong>Endurheimta sem nýja útgáfu</strong> til að koma henni aftur. Núverandi texti er líka geymdur í sögunni, þannig að ekkert glatast."
+      ],
+      "after": [
+        "<strong>Nefna þessa útgáfu…</strong> í breytivalmynd skjals gefur núverandi útgáfu nafn, þannig að listinn sé enn skiljanlegur mánuði síðar. Saga skrár leyfir þér að sækja hvaða eldri útgáfu sem er."
+      ]
+    },
+    "comments": {
+      "title": "Athugasemdir og minnispunktar",
+      "items": [
+        "<strong>Athugasemdir</strong> eru undir skjalinu. Skrifaðu í <strong>Bæta við athugasemd…</strong>, svaraðu, bregstu við og <strong>Leystu</strong> þráð þegar hann er búinn; <strong>Opna aftur</strong> skilar honum.",
+        "<strong>Minnispunktar</strong> tilheyra kafla. Veldu texta og ýttu á <strong>Bæta við minnispunkti</strong>; kaflinn helst auðkenndur. Ef einhver eyðir þeim texta síðar helst minnispunkturinn á listanum, merktur sem munaðarlaus."
+      ],
+      "after": [
+        "Umboðsmenn lesa athugasemdir og minnispunkta og geta skrifað þá, svo þú getur skilið eftir minnispunkt fyrir umboðsmann á nákvæmlega þá setningu sem þú átt við."
+      ]
+    },
+    "sharing": {
+      "title": "Hver getur séð hvað",
+      "text": [
+        "Hvar skjal er geymt ræður því hver getur séð það. Opnaðu <strong>Upplýsingar</strong>, eða <strong>Deiling…</strong> í valmynd þess, til að sjá svarið fyrir hvaða skjal sem er með einföldum orðum."
+      ],
+      "items": [
+        "<strong>Skjölin mín</strong> — aðeins þú, og allir sem þú deilir skjali með.",
+        "<strong>Skjöl verkefnis</strong> — allir í verkefninu. Til að breyta hverjir sjá þau breytirðu meðlimum verkefnisins; það er engin sérstök deiling.",
+        "<strong>Svæði</strong> — fólkið sem sýnileiki þess og stillingar leyfa.",
+        "<strong>Skjöl umboðsmanns</strong> — fólkið sem getur séð þann umboðsmann."
+      ]
+    },
+    "share": {
+      "title": "Deildu skjali úr Skjölunum mínum",
+      "steps": [
+        "Hægri-smelltu á skjalið, skrána eða möppuna og veldu <strong>Deiling…</strong>.",
+        "Veldu manneskju undir <strong>Bæta við manneskju…</strong>.",
+        "Veldu <strong>Getur skoðað</strong> til að leyfa henni að lesa og sækja það, eða <strong>Getur breytt</strong> til að leyfa henni að breyta því líka.",
+        "Ýttu á <strong>Lokið</strong>. Hún sér það strax undir <strong>Deilt með mér</strong>; enginn þarf að samþykkja það."
+      ],
+      "after": [
+        "Sá sem getur breytt skjalinu þínu getur samt ekki deilt, fært, birt eða eytt því. Breytingar hans vistast sem útgáfur undir hans nafni, og þú birtir þær. Ef þú deilir möppu deilirðu öllu sem í henni er, þar með töldu því sem bætt verður við síðar. Deild skjöl birtast ekki í leit hins aðilans."
+      ]
+    },
+    "links": {
+      "title": "Sendu tengil",
+      "text": [
+        "<strong>Afrita tengil</strong> í valmynd skjals afritar vefslóð þess. <strong>Deila tengli</strong> efst á opnu skjali gerir það sama, og í síma opnar það deilingarblað símans. Tengill veitir aldrei aðgang: aðeins fólk sem getur þegar séð skjalið getur opnað það."
+      ]
+    },
+    "organise": {
+      "title": "Endurnefndu, færðu og eyddu",
+      "text": [
+        "Hægri-smelltu á hvaða skjal eða möppu sem er — eða ýttu á hnappinn <strong>⋯</strong>, eða haltu inni á snertiskjá — fyrir valmynd þess."
+      ],
+      "items": [
+        "<strong>Endurnefna</strong> (F2) breytir heitinu á staðnum.",
+        "<strong>Færa í…</strong> opnar möppuvali. Þú getur líka dregið atriði á möppu. Ef færslan myndi breyta því hver getur séð það segir Nessie þér hverjir munu sjá það á eftir og spyr fyrst.",
+        "<strong>Eyða</strong> spyr einu sinni um eitt skjal eða litla möppu. Eyðing möppu með fleiru í eða margra atriða í einu spyr í annað sinn, því hún eyðir öllu innihaldinu fyrir alla. Ekki er hægt að afturkalla eyðingu."
+      ]
+    },
+    "bulk": {
+      "title": "Sæktu, færðu eða eyddu nokkrum í einu",
+      "steps": [
+        "Opnaðu möppuna og ýttu á <strong>Velja skjöl</strong>.",
+        "Merktu þau atriði sem þú vilt, eða <strong>Velja allt</strong>.",
+        "Ýttu á <strong>Sækja ZIP</strong>, <strong>Færa í…</strong> eða <strong>Eyða</strong>."
+      ],
+      "after": [
+        "ZIP-skrá tekur allt að 500 atriði og 60 MiB. Möppur fylgja með öllu því sem þú getur séð í þeim. Skjöl koma sem Markdown eða HTML, töflureiknar sem .xlsx, vírrammar sem .wf.zip og skrár eins og þær voru hlaðnar upp. Ef eitt atriði mistekst að færast eða eyðast haldast hin unnin og þú getur reynt aftur við hin."
+      ]
+    },
+    "phone": {
+      "title": "Í símanum þínum",
+      "text": [
+        "Skjöl virkar eins í síma. Möppur opnast eina í einu; <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> bætir myndum og skrám úr símanum við möppuna sem þú ert í, og <strong>Deila tengli</strong> sendir skjal í gegnum deilingarblað símans."
+      ]
+    },
+    "project": {
+      "title": "Skjöl verkefnis",
+      "text": [
+        "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka."
+      ]
+    },
+    "agents": {
+      "title": "Umboðsmenn og skjöl",
+      "text": [
+        "Umboðsmenn nota Skjöl eins og fólk gerir, og sjá aldrei meira en þeim er leyft: umboðsmaður les svæði aðeins þegar sýnileiki eða stillingar svæðisins hleypa honum inn."
+      ]
+    },
+    "agentsRead": {
+      "title": "Biddu umboðsmann um að lesa eða skrifa",
+      "text": [
+        "Í samtali biðurðu umboðsmann um að finna, lesa, draga saman eða skrifa skjal. Hann leitar í skjölunum sem hann getur lesið, opnar þau og svarar út frá þeim. Þegar hann skrifar nýtt skjal sýnir gluggi textann birtast jafnóðum og umboðsmaðurinn skrifar hann; ýttu á <strong>Fela</strong> til að halda áfram að vinna á meðan hann klárar, eða <strong>Stöðva — ekkert er vistað</strong> til að hætta við. Þegar það er vistað tekur <strong>Opna skjal</strong> þig þangað."
+      ]
+    },
+    "agentsReview": {
+      "title": "Yfirfarðu það sem umboðsmaður breytti",
+      "text": [
+        "Skjal sem umboðsmaður samdi er merkt <strong>Drög umboðsmanns</strong>, og tækjastika möppunnar sýnir <strong>Þarfnast yfirferðar</strong> með fjölda þeirra sem bíða. Opnaðu eitt og ýttu á <strong>Yfirfara breytingar</strong> til að sjá hvað breyttist, <strong>Biðja um breytingar</strong> til að segja umboðsmanninum það í athugasemd, eða <strong>Birta</strong>. Sérhver breyting sem umboðsmaður gerir er útgáfa, þannig að þú getur alltaf endurheimt eldri."
+      ]
+    },
+    "agentsLive": {
+      "title": "Sjáðu hver er í skjali",
+      "text": [
+        "Þegar aðrir — fólk eða umboðsmenn — hafa sama skjal eða töflureikni opið birtast myndir þeirra efst, og staða þeirra í textanum er merkt. Færðu músina yfir mynd til að sjá hvar þau eru."
+      ]
+    },
+    "triggers": {
+      "title": "Segðu umboðsmanni þegar skjal breytist",
+      "text": [
+        "Umboðsmaður getur yfirfarið skjöl verkefnis í hvert skipti sem einhver vistar þau — yfirfarið samning, uppfært samantekt eða sagt rás hvað breyttist."
+      ],
+      "steps": [
+        "Í Skjölum verkefnis, eða í svæði sem allir í fyrirtækinu sjá, hægri-smelltu á möppu, skjal eða skrá og veldu <strong>Segðu umboðsmanni þegar þetta breytist…</strong>.",
+        "Veldu umboðsmanninn og rásina þar sem hann skilar niðurstöðum.",
+        "Veldu hvað vekur hann: skjöl, skrár eða hvort tveggja, á <strong>Hverri vistun</strong> eða aðeins við <strong>Birtingu</strong>.",
+        "Stilltu <strong>Rólegan glugga</strong>: hversu lengi umboðsmaðurinn bíður eftir fyrstu vistun, svo að hrina breytinga verði ein yfirferð.",
+        "Skrifaðu <strong>Fyrirmæli</strong> umboðsmannsins og vistaðu."
+      ],
+      "after": [
+        "Skjalið sýnir þá <strong>Sent til</strong> umboðsmannsins til yfirferðar, og <strong>Yfirfarið af</strong> þegar hann hefur litið á það; <strong>Opna yfirferðarþráð</strong> í valmynd þess opnar samtalið. Þú gerir hlé á því eða breytir því í <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Umboðsmaðurinn vaknar aldrei við eigin breytingar, og töflureiknar vekja hann ekki."
+      ]
+    },
+    "sync": {
+      "title": "Geymdu afrit á tölvunni þinni",
+      "text": [
+        "Með Nessie Computer forritinu getur mappa á þinni eigin tölvu geymt afrit af skjölum teymisins þíns sem helst í samræmi í báðar áttir. Sjá <folderSync>Samstilltu skjöl við tölvuna þína</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "items": [
+        "<strong>Drög</strong> — ekki birt ennþá. Leit finnur það þegar það hefur verið birt.",
+        "<strong>Drög umboðsmanns</strong> — umboðsmaður skrifaði það eða breytti, og manneskja hefur ekki yfirfarið það ennþá.",
+        "<strong>Þarfnast yfirferðar</strong> — drög umboðsmanns í þessari möppu sem bíða eftir þér.",
+        "<strong>Leitarhæft</strong> — leit getur fundið það. <strong>Skráning…</strong> þýðir að það er verið að lesa það; <strong>Ekki skráð</strong> segir hvers vegna það finnst ekki.",
+        "<strong>Getur skoðað</strong> / <strong>Getur breytt</strong> — hvað manneskja sem þú deildir með má gera.",
+        "<strong>Samstillt við</strong> — afrit af þessum skjölum er geymt á tölvu."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Skjöl tilheyra einu teymi. Ekkert úr öðru teymi birtist hér, hvorki fyrir eigendur fyrirtækisins né stjórnendur þess.",
+        "Eyddu skjali er ekki hægt að endurheimta. Geymt skjal er horfið úr möppunni, en útgáfur þess eru geymdar.",
+        "Umboðsmenn fylgja sama aðgangi og fólk. Umboðsmaður sem ekki má fara inn í svæði getur ekki lesið það sem í því er, hver sem biður um það.",
+        "Tengd gervigreindarforrit eins og ChatGPT og Claude geta lesið og breytt skjölunum þínum eins og þú. Sjá <connect>Tengdu ChatGPT og Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Skjöl í Dálka-sýn: Flettingar, Skjölin mín og Ræsingarvalmyndin sem hlið við hlið.",
+      "caption": "Dálkar: hver mappa opnast við hliðina á þeirri sem þú komst frá."
+    },
+    "tree": {
+      "alt": "Skjöl í Tré-sýn, með skjalinu Ræsingaráætlun opnu við hlið möpputrésins.",
+      "caption": "Tré: hver mappa vinstra megin, opna skjalið hægra megin."
+    },
+    "list": {
+      "alt": "Listasýn möppu, með breytingardagsetningu, stærð og gerð fyrir hvert atriði.",
+      "caption": "Listi: ein mappa, með dagsetningum, stærðum og gerðum."
+    },
+    "newSpace": {
+      "alt": "Glugginn Búa til svæði með Heiti, valkostum fyrir sýnileika og Umboðsmönnum.",
+      "caption": "Búa til svæði: heiti, hver getur séð það og hvaða umboðsmenn geta unnið í því."
+    },
+    "newMenu": {
+      "alt": "Nýtt-valmyndin: Mappa, Skjal, Töflureiknir, Vírrammi og Hlaða upp.",
+      "caption": "Nýtt bætir við möppu, skjali, töflureikni eða vírramma, eða hleður upp skrám."
+    },
+    "archive": {
+      "alt": "Innihald safnskrár skráð í glugga, með hnappinum Taka úr safni.",
+      "caption": "Skoðaðu inn í safnskrá, og taktu hana síðan úr safni í möppu við hliðina."
+    },
+    "versions": {
+      "alt": "Útgáfusaga sem ber saman eldri útgáfu af Ræsingaráætlun við þá núverandi.",
+      "caption": "Útgáfusaga merkir hvað breyttist. Endurheimta sem nýja útgáfu skilar eldri útgáfu aftur."
+    },
+    "share": {
+      "alt": "Deilingarglugginn fyrir Ræsingaráætlun, með einni manneskju sem getur breytt.",
+      "caption": "Deildu úr Skjölunum mínum: veldu manneskju og hvort hún getur skoðað eða breytt."
+    },
+    "menu": {
+      "alt": "Valmynd skjals: Opna, Breyta, Upplýsingar, Deiling, Útgáfusaga, Endurnefna, Færa í, Afrita tengil og Eyða.",
+      "caption": "Hægri-smelltu á hvaða skjal eða möppu sem er fyrir valmynd þess."
+    },
+    "select": {
+      "alt": "Velja atriði í möppu, með tveimur merktum atriðum og hnöppunum Sækja ZIP, Færa í og Eyða.",
+      "caption": "Velja skjöl: sæktu ZIP, færðu eða eyddu nokkrum í einu."
+    },
+    "phoneFolder": {
+      "alt": "Mappa með skjölum í síma.",
+      "caption": "Mappa í síma."
+    },
+    "phoneDocument": {
+      "alt": "Skjal opið í síma, með Deila tengli efst og Breyta neðst.",
+      "caption": "Skjal í síma, með Deila tengli."
+    },
+    "project": {
+      "alt": "Skjöl verkefnis, með möppum þess í valmynd verkefnisins og tómri möppu tilbúinni fyrir skrár.",
+      "caption": "Skjöl verkefnis: sama mappa og í Skjölum, inni í verkefninu."
+    }
+  }
+}
