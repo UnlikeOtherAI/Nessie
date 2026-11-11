@@ -19,7 +19,7 @@
       "<strong>A person signs in, not the agent.</strong> You open the team’s browser from your own conversation, sign in to the account the way you always do, and confirm the sign-in is shared with the team. From then on, agents with browser access work in that account.",
       "<strong>Passwords stay with people.</strong> When a page asks for a password or a code, it goes in through a secure entry card. The agent never sees it, and it never appears in a conversation.",
       "<strong>Personal stays personal.</strong> Your own accounts — your personal email, your bank — are a personal sign-in, used only in your private conversation with your own agents. Nobody else on the team can reach them.",
-      "<strong>One switch per agent.</strong> Browser access is a switch on the agent’s Access tab. An agent without it never opens the browser."
+      "<strong>One switch per agent.</strong> Browser access is a switch in the agent’s <strong>Advanced</strong> → <strong>Access</strong>. An agent without it never opens the browser."
     ]
   },
   "control": {
