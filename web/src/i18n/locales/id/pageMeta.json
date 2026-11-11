@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentasi",
-    "sections": {
-      "guides": "Menggunakan Nessie",
-      "setup": "Penyiapan dan koneksi"
+    "categories": {
+      "agents": {
+        "label": "Agen",
+        "summary": "Buat agen, ajak bicara dengan mereka, dan minta mereka bekerja sesuai jadwal dan peristiwa."
+      },
+      "projects": {
+        "label": "Proyek dan papan",
+        "summary": "Atur pekerjaan ke dalam proyek, papan, dan tiket, lalu pantau di dasbor."
+      },
+      "documents": {
+        "label": "Dokumen",
+        "summary": "Tulis, bagikan, dan sinkronkan dokumen serta lembar kerja dengan orang dan agen."
+      },
+      "clients": {
+        "label": "Klien dan penjualan",
+        "summary": "Jawab pelanggan di setiap saluran, kelola CRM, dan hubungi daftar kontak."
+      },
+      "computers": {
+        "label": "Komputer",
+        "summary": "Berikan agen komputer sungguhan, dan jalankan mereka dengan model AI yang sudah Anda miliki."
+      },
+      "connect": {
+        "label": "Pasang dan hubungkan",
+        "summary": "Pasang Nessie, gunakan API-nya, dan hubungkan ChatGPT, Claude, dan alat MCP."
+      }
+    },
+    "menu": {
+      "expand": "Tampilkan halaman di {{category}}"
     },
     "search": {
       "label": "Telusuri dokumentasi",

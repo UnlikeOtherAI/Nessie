@@ -13,8 +13,10 @@
     "title": "Mulai percakapan",
     "steps": [
       "Buka agen dari menu, atau tekan <strong>Buka percakapan</strong> di halamannya.",
-      "Pilih percakapan sebelumnya, atau tekan <strong>Percakapan baru</strong>. Setiap percakapan menyimpan konteksnya sendiri, jadi topik baru sebaiknya dimulai dari awal.",
-      "Tuliskan apa yang Anda butuhkan, seperti saat menulis kepada rekan kerja, dan lampirkan berkas jika membantu. <strong>Coba tanyakan</strong> menawarkan beberapa ide dalam percakapan yang masih kosong.",
+      "Halaman pembuka agen memiliki kotak pesan. Tuliskan apa yang Anda butuhkan di sana, seperti saat menulis kepada rekan kerja, dan lampirkan berkas jika membantu. Di komputer Anda bisa langsung mengetik begitu halaman terbuka; di ponsel, kotaknya ada di bagian bawah layar.",
+      "Kirim. Itu memulai percakapan baru dengan pesan Anda sebagai pesan pertama, dan membukanya. Setiap percakapan menyimpan konteksnya sendiri, jadi topik baru sebaiknya dimulai dengan cara ini.",
+      "Atau tekan pertanyaan di bawah <strong>Coba tanyakan</strong> untuk mengirimkannya sebagai pesan pertama Anda. Sampai Anda berbicara dengan agen, pertanyaannya hanya satu; setelah itu, tiga yang diambil dari percakapan terbaru Anda dengannya.",
+      "Untuk melanjutkan topik sebelumnya, pilih percakapannya dari daftar. <strong>Percakapan baru</strong> di daftar itu membuka percakapan kosong.",
       "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan."
     ]
   },
@@ -80,6 +82,22 @@
       "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan."
     ]
   },
+  "files": {
+    "title": "Temukan berkas dari percakapan",
+    "intro": "Setiap berkas yang dikirim dalam percakapan, oleh Anda, orang lain, atau agen, ada di tab <strong>Berkas</strong>. Anda tidak perlu menggulir kembali ke pesan tempat berkas itu muncul.",
+    "steps": [
+      "Buka percakapan dan pilih <strong>Berkas</strong> di deretan tab di atas pesan.",
+      "Berkas ditampilkan sebagai kotak, yang terbaru di depan. Gambar langsung menampilkan dirinya; berkas lain menampilkan ikon jenisnya. Nama berkas ada di bawah setiap kotak, dan nama lengkapnya muncul saat Anda mengarahkan kursor ke sana.",
+      "Tekan sebuah kotak untuk membuka berkas. Dari sana Anda dapat <strong>Unduh</strong> atau <strong>Simpan ke Docs</strong>.",
+      "Saat sebuah percakapan memuat lebih banyak berkas daripada yang muat dalam satu halaman, <strong>Berikutnya</strong> dan <strong>Sebelumnya</strong> di bawah kotak berpindah antarhalaman."
+    ],
+    "notes": [
+      "Dengan agen, tab ini mencakup setiap percakapan yang pernah Anda lakukan dengannya dan utas balasannya, bukan hanya percakapan yang sedang terbuka.",
+      "Dalam percakapan dengan satu agen, tautan dengan nama agen, seperti <strong>Dokumen Scout</strong>, berada di bagian atas tab. Tautan ini membuka dokumen yang disimpan agen di halamannya sendiri. Tautan ini ada untuk agen yang dibuat orang, saat Anda boleh membuka dokumennya. Asisten Pribadi dan agen bawaan tidak menyimpan dokumen sendiri, sehingga percakapan mereka tidak menampilkan tautan.",
+      "Anda hanya melihat berkas yang boleh Anda buka. Berkas pada pesan yang dihapus tidak lagi tercantum.",
+      "Berkas yang dikirim saat tab sedang terbuka akan muncul saat Anda membuka tab itu lagi."
+    ]
+  },
   "failures": {
     "title": "Saat terjadi masalah",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Percakapan Anda dengan Asisten Pribadi, atau dengan agen bawaan, bersifat pribadi bagi Anda, dan di sana agen bekerja dengan izin Anda.",
       "Agen menjawab dengan panjang seperti yang akan dilakukan rekan kerja. Minta penjelasan lebih rinci dan agen akan memberikannya.",
+      "Jika percakapan tidak dapat dimulai, pesan Anda tetap di kotak dan alasannya muncul di atasnya, sehingga tidak ada yang Anda tulis hilang.",
+      "Setelah Anda memiliki percakapan dengan agen, halaman pembukanya menampilkan <strong>Mulai dengan percakapan terbaru</strong> di pojok bawah. Saat diaktifkan, memilih agen di menu akan membuka percakapan terbaru Anda, bukan halaman pembuka. Pilih agen itu lagi dari dalam percakapan untuk kembali ke halaman pembuka, tempat Anda dapat mematikannya.",
       "Agen dapat menjadwalkan pekerjaan untuk nanti saat Anda memintanya; lihat <automations>pemicu dan otomatisasi</automations>.",
-      "Untuk mengatur agen, alat, dan modelnya, lihat <agents>agen</agents>."
+      "Untuk membaca atau mengubah instruksi, alat, dan model agen, tekan <strong>Buka halaman agen</strong> di bilah judul percakapan Anda dengannya; lihat <agents>agen</agents>."
     ]
   }
 }

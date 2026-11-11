@@ -19,7 +19,7 @@
       "<strong>Seseorang yang login, bukan agennya.</strong> Buka browser tim dari percakapan Anda sendiri, login ke akun seperti biasa, lalu konfirmasikan bahwa login tersebut dibagikan dengan tim. Setelah itu, agen yang memiliki akses browser dapat menggunakan akun tersebut.",
       "<strong>Kata sandi tetap menjadi urusan Anda.</strong> Saat halaman meminta kata sandi atau kode, masukkan melalui kartu input aman. Agen tidak pernah melihatnya dan kata sandi atau kode itu tidak pernah muncul di percakapan.",
       "<strong>Yang pribadi tetap pribadi.</strong> Akun pribadi Anda — seperti email pribadi dan rekening bank — menggunakan login pribadi yang hanya dipakai dalam percakapan privat Anda dengan agen milik Anda. Anggota tim lain tidak dapat mengaksesnya.",
-      "<strong>Satu sakelar untuk tiap agen.</strong> Akses browser adalah sakelar di tab Akses agen. Agen yang tidak diberi akses ini tidak akan membuka browser."
+      "<strong>Satu sakelar untuk tiap agen.</strong> Akses browser adalah sakelar di <strong>Lanjutan</strong> → <strong>Akses</strong> agen. Agen yang tidak diberi akses ini tidak akan membuka browser."
     ]
   },
   "control": {
