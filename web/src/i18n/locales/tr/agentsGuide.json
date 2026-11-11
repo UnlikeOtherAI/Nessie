@@ -5,7 +5,8 @@
     "items": [
       "Sol menüde <strong>Yönetici</strong> → <strong>Ajanlar</strong>. Listede üç sekme vardır: <strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong>.",
       "Bu listenin üstündeki <strong>Yeni ajan</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, yeni bir ajan başlatır.",
-      "Sayfasını açmak için listeden bir ajan seçin. Bu sayfadaki <strong>Sohbeti aç</strong>, onunla konuşmanızı sağlar."
+      "Sayfasını açmak için listeden bir ajan seçin. Bu sayfadaki <strong>Sohbeti aç</strong>, onunla konuşmanızı sağlar.",
+      "Tek bir ajanla olan bir sohbetin başlık çubuğundaki <strong>Ajan sayfasını aç</strong>, sayfasını açar. Küçük bir ekranda <strong>Diğer sayfa işlemleri</strong> altındadır."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "Sohbette ajanı kendi sözlerinizle tarif edin: ne için olduğunu, kiminle çalışacağını ve asla ne yapmaması gerektiğini.",
       "Agent Designer hâlâ neyi bilmesi gerektiğini sorar ve sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin kullanabileceği.",
       "Taslaktaki herhangi bir şeyi <strong>Ayrıntıları düzenle</strong> ile değiştirin ya da konuşmaya devam edin. <strong>Baştan başla</strong> taslağı temizler.",
-      "<strong>Ajan oluştur</strong>’a basın. Sayfası açılır ve çalışmaya hazırdır."
+      "<strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır."
     ],
     "continue": "<strong>Sohbette devam et</strong>, konuşmayı taslak ile birlikte Agent Designer ile kendi sohbetinize taşır. Orada birlikte çalışan birkaç ajanı da kurabilir ve hiçbir şey kaydedilmeden önce size planı gösterebilir.",
     "figureAlt": "Oluştur sekmesinde yeni ajan: bir yanda Agent Designer’ın sohbeti, diğer yanda taslak ajan",
@@ -48,27 +49,23 @@
       "<strong>Ne yapar</strong> altında <strong>Talimatlar</strong>’ı yazın: ne için olduğunu ve bunu nasıl yapması gerektiğini.",
       "<strong>Model</strong> altında ne kadar yetenekli olması gerektiğini seçin.",
       "<strong>Erişim</strong> altında, ekibinizin kanallarda kullanabileceği bir ajan için <strong>Ekiple paylaş</strong> seçeneğini açın ya da yalnızca sizin kullanmanız için kapalı bırakın.",
-      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Ajan oluştur</strong>’a basın."
+      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır."
     ],
     "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
   },
   "page": {
     "title": "Ajanın sayfası",
-    "intro": "Bir ajanla ilgili her şey, sekmeler halinde sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
+    "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
     "items": [
-      "<strong>Hakkında</strong> — ne olduğu, nerede çalıştığı, kimin yönettiği ve dikkat gerektiren her şey.",
-      "<strong>Talimatlar</strong> — talimatları, insanlarla nasıl konuştuğu, kontrol listeleri ve belgeleri.",
-      "<strong>Hatıralar</strong> — öğrendiği ve düzeltebileceğiniz ya da unutturabileceğiniz şeyler.",
+      "<strong>Hakkında</strong> — dikkat gerektiren her şey, adı ve kısa açıklaması, talimatları, modeli ve çalıştığı yer.",
       "<strong>Beceriler</strong> — çalışma biçimini yönlendiren beceriler.",
-      "<strong>Erişim</strong> — kullanabileceği araçlar, uygulamalar, tarayıcı ve e-posta adresi.",
       "<strong>Yapılacaklar</strong> — yapılacaklar açıkken üzerinde çalıştığı yeniden kullanılabilir kontrol listeleri.",
       "<strong>Alt ajanlar</strong> — ona iş devredebileceğiniz uzmanlar.",
-      "<strong>Zamanlama</strong> — onu kendiliğinden uyandıran her şey. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
-      "<strong>Etkinlik</strong> — sohbetleri, şu anda ne yaptığı, başarısız çalıştırmaları ve posta kutusu.",
-      "<strong>Ayarlar</strong> — ad, model, telefon sesi, sahiplik ve silme."
+      "<strong>Tetikleyiciler</strong> — onu uyandıran her şey: zamanlamalar, olaylar, webhook’lar ve elle başlatmalar. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
+      "<strong>Gelişmiş</strong> — nadiren açtıklarınız: <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> (kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong> (sohbetler ve başarısız çalıştırmalar); ardından yapılacaklar anahtarı ve silme."
     ],
-    "header": "Sayfanın üstünde <strong>Sohbeti aç</strong> ajanla konuşmanızı sağlar; <strong>Ajan Mağazası’nda yayınla</strong> ise bir kopyasını başkalarına sunar. Değiştiremediğiniz bir ajanda <strong>Size ait bir kopya oluştur</strong>, ayarlamanız için kendi kopyanızı yapar.",
-    "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Ayarlar’a kadar sekmeler sırasında",
+    "header": "Sayfanın üstünde <strong>Sohbeti aç</strong> ajanla konuşmanızı sağlar; <strong>Ajan Mağazası’nda yayınla</strong> ise bir kopyasını başkalarına sunar. Değiştiremediğiniz bir ajanda <strong>Size ait bir kopya oluştur</strong>, ayarlamanız için kendi kopyanızı yapar. Adın altında, her sekmede sayfa, ajanın şu an ne yaptığını gösterir; çalışırken <strong>Durdur</strong> ile birlikte, ve onu kimin yönettiğini.",
+    "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
     "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Vurgulanan <strong>Tasarım Asistanı</strong> önce açılır. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Paneli kapatıp yeniden açmak sizi Tasarım Asistanı’na döndürür ve sohbetinizi ile yarım kalan mesajınızı korur. Tasarım Asistanı, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Ona ne yapacağını söyleyin",
     "items": [
-      "<strong>Talimatlar</strong>, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler.",
+      "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler.",
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
-      "<strong>Belgeleri</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
+      "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Talimatlarda ve belgelerde gizli bilgileri tutmayın: ajanın belgelerini okuyabilen herkes bunları okuyabilir."
     ]
   },
   "access": {
     "title": "Neleri kullanabileceğini seçin",
-    "intro": "Ajanın <strong>Erişim</strong> sekmesini açın. Her anahtar, basıldığı anda kaydedilir ve bir bölümün kendi anahtarı tüm bölümü açar ya da kapatır.",
+    "intro": "Ajanın <strong>Gelişmiş</strong> sekmesini açın ve <strong>Erişim</strong>’i seçin. Her anahtar, basıldığı anda kaydedilir ve bir bölümün kendi anahtarı tüm bölümü açar ya da kapatır.",
     "items": [
+      "<strong>Kimin kullanabileceği</strong> — ajanın özel mi yoksa ekiple paylaşılan mı olduğu ve sahibinin kim olduğu.",
       "<strong>Araçlar ve uygulamalar</strong> — web araması, belgeler ve görevler gibi Nessie’nin kendi araçları ile ekibinizin bağladığı uygulamalar.",
       "<strong>Bulut tarayıcısı</strong> — ajanın ekibin tarayıcısındaki web sitelerini kullanmasını sağlar. Bir kuruluş sahibi ya da yöneticisi açar. Bkz. <browsers>tarayıcılı ajanlar</browsers>.",
       "<strong>E-posta</strong> — ajana kendi e-posta adresini verir.",
@@ -93,42 +91,63 @@
     ],
     "check": "<strong>Erişimi kontrol et</strong>, ajanın neye ulaşabildiğini ve bunun nedenini sade bir dille açıklar.",
     "protected": "Bulut tarayıcısı, proje ve diğer korumalı araçları bir kuruluş sahibi ya da yöneticisi verir.",
-    "figureAlt": "Bir ajanın Erişim sekmesi; araçları ve bağlı uygulamaları için anahtarlarla",
+    "figureAlt": "Gelişmiş’ten açılan Erişim; ajanın araçları ve bağlı uygulamaları için anahtarlarla",
     "figureCaption": "Erişim: her anahtar, basıldığı anda kaydedilir."
   },
   "email": {
     "title": "Ona bir e-posta adresi verin",
     "steps": [
-      "Ajanın <strong>Erişim</strong> sekmesinde <strong>E-posta</strong>’ya gidin.",
+      "Ajanın <strong>Gelişmiş</strong> sekmesini açın, <strong>Erişim</strong>’i seçin ve <strong>E-posta</strong>’ya gidin.",
       "<strong>@ öncesi ad</strong>’ı yazın. Nessie, adın <strong>Uygun</strong> mu yoksa <strong>Alınmış</strong> mı olduğunu söyler.",
       "Yanıt taslağı hazırlaması gerekiyorsa <strong>Sizin göndermeniz için e-posta yazabilir</strong> seçeneğini açın. Her birini siz <strong>Gönder</strong>’e basarak gönderirsiniz.",
-      "Postalarını <strong>Etkinlik</strong> → <strong>Postasını aç</strong> ya da <strong>Gelen kutusunu aç</strong> üzerinden okuyun. <strong>Spam</strong>’e taşınan postalar yedi gün sonra silinir; <strong>Gelen kutusuna geri yükle</strong> birini geri getirir."
+      "Postalarını <strong>Hakkında</strong> sekmesindeki <strong>Çalıştığı yer</strong> altındaki e-posta adresinden ya da <strong>Gelen kutusunu aç</strong> üzerinden okuyun. <strong>Spam</strong>’e taşınan postalar yedi gün sonra silinir; <strong>Gelen kutusuna geri yükle</strong> birini geri getirir."
     ],
-    "note": "E-posta, Nessie’nizin nasıl kurulduğuna bağlıdır. Kurulu değilse sekme <strong>E-posta henüz burada kullanılamıyor.</strong> der."
+    "note": "E-posta, Nessie’nizin nasıl kurulduğuna bağlıdır. Kurulu değilse Erişim <strong>E-posta henüz burada kullanılamıyor.</strong> der."
   },
   "phone": {
     "title": "Telefondaki sesi",
-    "text": "<strong>Ayarlar</strong> → <strong>Telefon sesi</strong>, ajanın bir telefon görüşmesinde konuşacağı modeli ve sesi seçer. Ekibin telefon numaralarının kendisi Clients’ta kurulur; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>."
+    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın bir telefon görüşmesinde konuşacağı modeli ve sesi seçer. Ekibin telefon numaralarının kendisi Clients’ta kurulur; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>."
   },
   "model": {
     "title": "Modelini seçin",
     "steps": [
-      "Ajanın <strong>Ayarlar</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
-      "<strong>Ne kadar yetenekli olmalı?</strong> altında bir düzey seçin. Her biri, belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yetenekli bir düzey daha çok düşünür ve aynı iş için daha pahalıya gelir.",
-      "Tam model, <strong>Çaba</strong> (modelin ne kadar zorlu düşündüğü) ve uzun görevlerde ajanın neyi akılda tutacağına karar verebildiği <strong>Çalışma bağlamı</strong> için <strong>Diğer seçenekler</strong>’i açın."
+      "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
+      "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her biri çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek bir düzey daha çok düşünür ve aynı iş için daha pahalıya gelir.",
+      "Ajanı kendi modellerinizden biri üzerinde çalıştırmak için <strong>Diğer seçenekler</strong>’i açın; kendi modelinizde <strong>Çaba</strong> (modelin ne kadar zorlu düşündüğü) ayarlamak ve uzun görevlerde ajanın neyi akılda tutacağına karar verebildiği <strong>Çalışma bağlamı</strong> için de açın."
     ],
     "notes": [
-      "Kuruluşunuzun hangi modelleri sunacağı <strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong> bölümünde seçilir. Bulamadığınız bir model orada açılmamıştır.",
+      "Düzeyleri seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini seçer. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
+      "Düzeylerin arkasındaki modeller, kuruluşunuzun modellerinin nerede çalışmasına izin verdiğine de bağlıdır; bkz. <residency>Kuruluşunuzun modelleri nerede çalışır</residency>.",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
-      "Bir ajanın modeli artık kullanılamıyorsa, Hakkında sekmesi bunu söyler ve siz başka bir model seçene kadar yeni iş başlatmaz.",
+      "Modellerin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden modellerin nerede çalıştığını değiştirmesini isteyin.",
       "Kendi bilgisayarınızdaki ya da yerel ağınızdaki Ollama ya da başka bir model sunucusuyla barındırdığınız bir modelde çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>. Yerel modeller asla bir bulut sağlayıcısına geri dönmez."
     ],
+    "residency": {
+      "title": "Kuruluşunuzun modelleri nerede çalışır",
+      "intro": "Sahipler ve yöneticiler, kuruluşun modellerinin nerede çalışabileceğini seçer. Bir düzeydeki her ajan yalnızca orada barındırılan modelleri kullanır.",
+      "steps": [
+        "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın.",
+        "<strong>Modeller nerede çalışır</strong> altında <strong>Yalnızca Avrupa</strong>, <strong>Avrupa ve Amerika Birleşik Devletleri</strong> ya da <strong>Herhangi bir yer</strong> seçin. Her seçenek, insanların onunla aldığı modelleri listeler.",
+        "Onaylamak için <strong>Değiştir</strong>’e basın. Ajanlar yeni modelleri bir sonraki çalıştırmalarından itibaren kullanır.",
+        "Bir ekip için daha dar bir yer seçmek için sayfanın üstündeki <strong>Kuruluş</strong>’tan ekibe geçin. Ekiplerin kendi seçimlerini yapmasını durdurmak için <strong>Modellerin nerede çalıştığını tüm ekipler için kilitle</strong> seçeneğini açın."
+      ],
+      "words": [
+        "<strong>Yalnızca Avrupa</strong> — Avrupa Birliği’nde barındırılan modeller.",
+        "<strong>Avrupa ve Amerika Birleşik Devletleri</strong> — Birleşik Devletler’de barındırılan modelleri ekler.",
+        "<strong>Herhangi bir yer</strong> — Çin’de barındırılanlar dahil diğer tüm sağlayıcıları ekler. Çoğu zaman en düşük maliyet. Hiçbir şey seçmemiş bir kuruluş bunu kullanır.",
+        "<strong>Bu Nessie’de bunun için bir model ayarlanmamış</strong> — bu seçim yapılamaz. Nessie’nizi işleten kişiye sorun."
+      ],
+      "notes": [
+        "Bir ekip, kuruluşundan daha dar bir yer seçebilir, asla daha geniş değil.",
+        "Seçim, kuruluşunuzun ödediği modelleri kapsar. Bir kişinin kendi bilgisayarındaki bir model, o kişi için kullanılabilir kalır; aynı sayfadaki <strong>İnsanların kendi bilgisayarlarındaki yapay zekâ</strong> bu kurulumu izin verir ya da durdurur."
+      ]
+    },
     "computer": {
       "title": "Bilgisayarınızdaki Codex ya da Claude Code üzerinde çalıştırın",
       "intro": "Codex ya da Claude Code, Nessie ile eşleştirdiğiniz bir bilgisayarda kurulu ve oturum açmışsa, ajanınız onunla yanıt verebilir. Ajanınız talimatlarını, araçlarını ve sohbetlerini Nessie’de tutar; yanıtı her seferinde bilgisayarınızdaki program yazar ve kendi OpenAI ya da Anthropic planınızı kullanır.",
       "before": "Başlamadan önce: o bilgisayara Nessie Computer’ı kurun ve bu ekibe bağlayın (bkz. <computers>Nessie Computer</computers>) ve orada Codex ya da Claude Code’a oturum açın. Nessie Computer, oturum açılmış her programı kendiliğinden ekibe sunar; yapay zekâ bölümündeki <strong>Kullanıma sun</strong> seçeneği, kapatmadığınız sürece açıktır.",
       "steps": [
-        "Ajanın <strong>Ayarlar</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
+        "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
         "<strong>Bilgisayarlarınız</strong> altında, <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> seçeneğini ve ardından bilgisayarın adını seçin.",
         "Alanın altındaki notu okuyun: istemlerin ve yanıtların planınız kapsamında OpenAI ya da Anthropic’e gittiğini söyler. Kaydedin."
       ],
@@ -154,26 +173,27 @@
       "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
       "Bir ajanın özel mi yoksa paylaşılan mı olacağı oluşturulduğunda seçilir ve sonradan değiştirilemez."
     ],
-    "ownershipIntro": "<strong>Ayarlar</strong> → <strong>Sahiplik</strong>, ajanı kimin yönettiğini söyler:",
+    "ownershipIntro": "<strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Kimin kullanabileceği</strong>, ajanı kimin yönettiğini söyler:",
     "ownership": [
       "<strong>Size ait</strong> — siz, kuruluş sahipleri ve yöneticiler değiştirebilir.",
       "<strong>Sahipliği ekibe devret</strong> — bir kanal üzerinden ajana ulaşabilen herkes talimatlarını, modelini, araçlarını ve sınırlarını düzenleyebilir. <strong>Ekip sahipli</strong> olarak görünür.",
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
     "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
-    "figureAlt": "Bir ajanın Ayarlar sekmesi: adı, kısa açıklaması, model düzeyi ve telefon sesi",
-    "figureCaption": "Ayarlar: ajanın kim olduğu ve onu neyin çalıştırdığı."
+    "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
+    "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
   },
   "memories": {
     "title": "Neleri hatırlar",
-    "intro": "Ajanlar çalışırken öğrenir: sizin nasıl hitap edilmek istediğinizi, iyi yaptıkları bir işin adımlarını, işiniz hakkındaki gerçekleri. <strong>Hatıralar</strong> sekmesi, bir ajanın neler öğrendiğini gösterir.",
+    "intro": "Ajanlar çalışırken öğrenir: sizin nasıl hitap edilmek istediğinizi, iyi yaptıkları bir işin adımlarını, işiniz hakkındaki gerçekleri. <strong>Gelişmiş</strong> → <strong>Hatıralar</strong>, bir ajanın neler öğrendiğini gösterir.",
     "items": [
       "<strong>Sizin</strong> hatıralar, nasıl ele alınmak istediğinizi ve ajanın sizinle birlikte öğrendiklerini tutar. <strong>Ekiple paylaşılan</strong> ise herkes için sakladıklarını tutar.",
       "Bir hatıraya bakarak nerede öğrenildiğini görün. <strong>Düzelt</strong>, düzeltmenizi bir taslak olarak kaydeder; kullanımda olan sürüm, o zamana kadar kullanımda kalır. <strong>Unut</strong>, onun saklandığı herkes için hatırayı kaldırır.",
-      "<strong>Bu ajan için hatıraları tut</strong> anahtarı, öğrenmesini durdurur. Mevcut hatıralar okunabilir kalır, böylece onları yine de unutturabilirsiniz."
+      "<strong>Bu ajan için hatıraları tut</strong> anahtarı, öğrenmesini durdurur. Mevcut hatıralar okunabilir kalır, böylece onları yine de unutturabilirsiniz.",
+      "Bir ajana öğrendiği bir şeyin değiştiğini söylediğinizde, örneğin yeni bir süreç ya da yeni bir değer, yeni sürümü tutar ve eskisini kullanmayı bırakır. Bir şeyin eskiden nasıl olduğunu görmek için ajana sorun; değiştikleri tarihlerle önceki sürümleri listeleyebilir."
     ],
     "note": "Yalnızca açabildiğiniz yerlerde öğrenilen hatıraları görürsünüz.",
-    "figureAlt": "Bir ajanın Hatıralar sekmesi; listenin yanında açık bir hatıra",
+    "figureAlt": "Gelişmiş’ten açılan Hatıralar; Bu ajan için hatıraları tut anahtarı ve Sizin ile Ekiple paylaşılan listeleri",
     "figureCaption": "Hatıralar: ajanın öğrendiklerini okuyun, düzeltin ya da unutturun."
   },
   "specialists": {
@@ -188,7 +208,7 @@
     "notes": [
       "Agent Designer, sohbetinizde bütün ekibi sizinle birlikte tasarlayabilir ve kaydetmeden önce diyagramı gösterir.",
       "Bir koordinatör kendi erişimini asla ödünç vermez. Her uzman, kendi kurulumu ve işi isteyen kişinin erişimiyle çalışır.",
-      "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez.",
+      "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez.",
       "Bir iş çalışırken, dallarını görmek için diyagramda seçin; <strong>İşi durdur</strong> onu durdurur."
     ],
     "figureAlt": "Bir uzman ekibi diyagram olarak: bir proje yöneticisi, bir araştırmacı ve bir gözden geçirenle koordine eden bir ajan",
@@ -196,7 +216,7 @@
   },
   "delete": {
     "title": "Bir ajanı silin",
-    "text": "Ajanın ekibinde <strong>Yönetici</strong> → <strong>Ajanlar</strong>’ı açın. Kendi ajanlarınızı silebilirsiniz; kuruluş sahipleri ve yöneticiler paylaşılan ajanları da silebilir. Satırdaki sil düğmesini kullanın ya da ajanı açın → <strong>Ayarlar</strong> → <strong>Bu ajanı sil</strong>. Onay penceresi, önce belgelerini saklayabilmeniz için <strong>ZIP indir</strong> seçeneğini sunar. ZIP; yüklenen dosyaları, belge metinlerini, elektronik tabloları ve klasörleri içerir; en fazla 500 öğe ve 60 MiB dosya içeriği. İndirme başarısız olursa ajan ve belgeleri yerinde kalır. Ajanı ve belge klasörlerini kaldırmak, tetikleyicilerini silmek ve geçerli çalıştırmaları iptal etmek için <strong>Ajanı sil</strong>’i seçin. Eski iletiler ve başvurular <strong>Emekli edilmiş ajan</strong> altında kalır."
+    "text": "Ajanın ekibinde <strong>Yönetici</strong> → <strong>Ajanlar</strong>’ı açın. Kendi ajanlarınızı silebilirsiniz; kuruluş sahipleri ve yöneticiler paylaşılan ajanları da silebilir. Satırdaki sil düğmesini kullanın ya da ajanı açın → <strong>Gelişmiş</strong> → <strong>Bu ajanı sil</strong>. Onay penceresi, önce belgelerini saklayabilmeniz için <strong>ZIP indir</strong> seçeneğini sunar. ZIP; yüklenen dosyaları, belge metinlerini, elektronik tabloları ve klasörleri içerir; en fazla 500 öğe ve 60 MiB dosya içeriği. İndirme başarısız olursa ajan ve belgeleri yerinde kalır. Ajanı ve belge klasörlerini kaldırmak, tetikleyicilerini silmek ve geçerli çalıştırmaları iptal etmek için <strong>Ajanı sil</strong>’i seçin. Eski iletiler ve başvurular <strong>Emekli edilmiş ajan</strong> altında kalır."
   },
   "words": {
     "title": "Sözcüklerin anlamı",
@@ -205,7 +225,7 @@
       "<strong>Özel</strong> / <strong>Paylaşılan</strong> — ajanı kimin görebileceği ve kullanabileceği.",
       "<strong>Size ait</strong> / <strong>Ekip sahipli</strong> — ajanı kimin değiştirebileceği.",
       "<strong>Yardımcı</strong> — başka bir ajanın işinin bir bölümü için başlattığı geçici ajan.",
-      "<strong>Dikkat gerekiyor</strong> — Hakkında sekmesinde: ajanın olması gerektiği gibi çalışmasını engelleyen bir şey var, örneğin artık sunulmayan bir model ya da durmuş bir zamanlama. Düzeltmeye bağlanır."
+      "<strong>Dikkat gerekiyor</strong> — Hakkında sekmesinde: ajanın olması gerektiği gibi çalışmasını engelleyen bir şey var, örneğin artık sunulmayan bir model ya da durmuş bir tetikleyici. Düzeltmeye bağlanır."
     ]
   },
   "good": {

@@ -1,7 +1,15 @@
 {
   "docs": {
     "sidebar": "Belgeler",
-    "sections": {"guides":"Nessie'yi kullanma","setup":"Kurulum ve bağlantı"},
+    "categories": {
+      "agents": {"label":"Ajanlar","summary":"Ajan oluşturun, onlarla konuşun ve zamanlamalar ile olaylarla çalışmalarını sağlayın."},
+      "projects": {"label":"Projeler ve panolar","summary":"İşi projelere, panolara ve görevlere düzenleyin; gösterge panellerinde takip edin."},
+      "documents": {"label":"Belgeler","summary":"Belgeleri ve elektronik tabloları insanlar ve ajanlarla yazın, paylaşın ve eşitleyin."},
+      "clients": {"label":"Müşteriler ve satış","summary":"Her kanalda müşterilere yanıt verin, CRM’i yönetin ve listelere ulaşın."},
+      "computers": {"label":"Bilgisayarlar","summary":"Ajanlara gerçek bir bilgisayar verin ve zaten sahip olduğunuz yapay zekâ modellerinde çalıştırın."},
+      "connect": {"label":"Kurulum ve bağlantı","summary":"Nessie’yi kurun, API’sini kullanın ve ChatGPT, Claude ile MCP araçlarını bağlayın."}
+    },
+    "menu": {"expand":"{{category}} sayfalarını göster"},
     "search": {"label":"Belgelerde ara","placeholder":"Belgelerde ara","noResults":"Belgelerde “{{query}}” ile eşleşen bir içerik yok."}
   },
   "pages": {
