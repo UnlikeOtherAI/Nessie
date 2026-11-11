@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Nessie Computer nedir",
+    "agentHasNoComputer": "Nessie’deki bir ajanın bilgisayarı yoktur. Nessie’de olanı okuyabilir, insanlarla konuşabilir ve bağlı araçları ağ üzerinden çağırabilir; ancak bir dizüstü bilgisayardaki bir dosyayı açamaz, bir komut çalıştıramaz ya da yalnızca birinin oturumunun arkasında var olan bir sayfaya bakamaz. Nessie Computer, üzerinde çalışması için ona bir makine vermenin yoludur.",
+    "daemon": "Nessie Computer, kontrol ettiğiniz bir bilgisayara kurduğunuz küçük bir uygulamadır. Nessie örneğinize dışarı doğru bağlanır, makinenin hangisi olduğunu asla ana makineden ayrılmayan bir anahtarla kanıtlar ve ardından sabit, adlandırılmış bir işlem kümesi sunar — başka hiçbir şey. İş, tek tek imzalı komutlar olarak gelir; sonuçlar sınırlı, yapılandırılmış makbuzlar olarak döner. Makine, Nessie’den gelen hiçbir gelen bağlantıyı kabul etmez.",
+    "isNot": "Nessie Computer’ın <strong>ne olmadığını</strong> kesin olarak belirtmekte fayda var; çünkü uzaktan erişim araçlarının çoğu bunlardan biridir ve Nessie Computer bilerek bunların hiçbiri değildir. SSH yoktur, ortak bir uzak kabuk yoktur, zaten açık bir terminal çoklayıcısına bağlanma yoktur, bulut tarafında standart girdi yoktur ve genel bir yerel ağ vekili yoktur. Bir MCP sunucusu değildir; bir konteyner ya da bulut çalıştırma ortamı da değildir — Nessie bunlara zaten sahiptir ve bunlar başka şeylerdir. Bir bilgisayar, kapalı bir işlem listesi olan, yetenek taşıyan bir uç noktadır ve yüzeyin tamamı bu listedir.",
+    "development": "Bir bilgisayara kodlama işi vermek için — bir ajanın aldığı görevler ve Dev’de izleyip yanıtladığınız Claude Code ve Codex oturumları — bkz. <development>Geliştirme</development>. Ajanlarınızın oradan yapay zekâyı kullanmasını — Codex, Claude Code ya da barındırdığınız bir model — sağlamak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
+    "owner": {
+      "heading": "Bir bilgisayarı kim kullanabilir",
+      "intro": "Bir bilgisayar, onu bağlayan kişiye aittir ve başlangıçta yalnızca onundur. Bu kişi ya da yönetici yaptığı herkes, bilgisayarın <strong>Kişiler</strong> sekmesinde ona başka kimlerin erişebileceğini, <strong>Ajanlar</strong> sekmesinde ise hangi ajanların erişebileceğini belirler.",
+      "headers": {
+        "scope": "Kim",
+        "invoke": "Neler yapabilir",
+        "manage": "Nasıl erişir"
+      },
+      "rows": [
+        {
+          "scope": "Sahip",
+          "invoke": "Kullanır, yönetir ve üzerindeki kodlama oturumlarını yanıtlar ve kapatır. Üzerindeki her oturum bu kişi adına çalışır.",
+          "manage": "Bilgisayarı bağlamak. Sahiplik başka birine geçmez."
+        },
+        {
+          "scope": "Adı verilmiş bir kişi",
+          "invoke": "<strong>Kullanabilir</strong>: kendi işi için üzerinde izinli herhangi bir ajanı başlatır. <strong>Yönetici</strong>: ayrıca ajanlarını, paylaşımını ve yaşam döngüsünü yönetir.",
+          "manage": "Kişiler sekmesinde <strong>Kişi ekle</strong>."
+        },
+        {
+          "scope": "Bir proje",
+          "invoke": "Üyeleri, o projenin işi için kullanır.",
+          "manage": "Kişiler sekmesinde <strong>Proje ekle</strong>."
+        },
+        {
+          "scope": "Ekipteki herkes",
+          "invoke": "Ekipteki herkes, şimdi ya da sonra, kullanabilir.",
+          "manage": "Kişiler sekmesindeki <strong>Herkes</strong> anahtarı."
+        }
+      ],
+      "lastAdmin": "Bir proje ya da tüm ekiple paylaşmak, ekibin yöneticilerinin de bilgisayarı yönetmesine izin verir. Bir kuruluşun sahibi olmak tek başına birinin kişisel bilgisayarına erişim vermez ve bir ekibe bağlı bir bilgisayar asla başka bir ekipte görünmez. Bir bilgisayarı kullanmak, orada başkalarının sohbetlerini açmaz."
+    }
+  },
+  "operations": {
+    "heading": "Bir ajan onunla gerçekte ne yapabilir",
+    "intro": "İşlem sözcük dağarcığı yapılandırmayla değil, kodda sabittir. İki bölüme ayrılır ve bu bölünme, neyi kurmanız gerektiğini belirler: bazı işlemleri Nessie Computer hiçbir sanal makine olmadan kendi geçici dizininden sunar; geri kalanlar ana makinede oturum başına bir konuk sanal makine ister.",
+    "headers": {
+      "operation": "İşlem",
+      "does": "Ne yapar",
+      "guest": "Konuk sanal makine"
+    },
+    "yes": "Evet",
+    "no": "Hayır",
+    "rows": {
+      "fileRead": "Eşleştirme sırasında seçilen tek çalışma alanı kökünün altındaki dosyaları listeler ve okur.",
+      "fileWrite": "O çalışma alanının yazma üzerine kopyalama (copy-on-write) taslağına yazar. Gerçek kökü yazmak için asla açmaz.",
+      "review": "Taslağın neleri değiştirdiğini bildirir — göreli yollar, tür ve bayt sayısıyla en fazla 100 yol, ayrıca bir manifesto özeti. Dosya içeriği taşımaz.",
+      "stop": "Bu çalıştırmanın sahip olduğu oturumu sonlandırır.",
+      "run": "Hiç ağ çıkışı olmayan bir konukta, kabuksuz bir argüman vektörü olarak tek bir komutu çalıştırır. Bu yolun hiçbir yerinde kabuk dizgisi yoktur.",
+      "browser": "Bilgisayarda yapılandırılmış bir köken listesine karşı, konuğun içinde bir tarayıcıyı yönetir. Gözlem, sınırlı bir erişilebilirlik ağacı ve isteğe bağlı küçültülmüş bir resim döndürür; eylemler, ajanın az önce gözlemlediği bir düğüme karşı gezinme, tıklama, yazma, basma ve kaydırmadır — asla bir seçici, bir koordinat ya da bir betik değil.",
+      "coding": "Konukta yönetilen bir Codex oturumu başlatır ve tipli yaşam döngüsü durumunu geri okur. Terminal ekleme ve istem kanalı yoktur: ajan oturumun çalışıp çalışmadığını öğrenir, ekranında ne olduğunu değil.",
+      "promote": "İncelenmiş bir taslağı gerçek çalışma alanına uygular. Ana makineye yazan tek işlem budur ve bilerek hiçbir modele sunulmaz."
+    },
+    "bundle": "Konuk gerektirmeyen işlemler, <strong>çalışma alanı paketi</strong>dir. Konuk başlatamayan bir ana makine bozuk bir bilgisayar değildir: normal şekilde bağlanır, korumalı alan arka ucunu <code>none</code> olarak bildirir ve yalnızca çalışma alanı paketini sunar. Hyper-V’si olmayan bir Windows sürümü ya da kullanıcısı <code>/dev/kvm</code> kullanamayan bir Linux makinesi bu durumda kalır; arayüz bunu belirsiz bir hata vermek yerine adıyla söyler.",
+    "browserNote": "Tarayıcı işi, bir ajanın kendi inisiyatifiyle asla başlattığı bir şey değildir. Sıradan tek işlem bağlama yolu, <code>browser.open</code> ve <code>browser.observe</code> işlemlerini doğrudan reddeder; bir tarayıcı çalıştırması, bir kişi tarafından bir kanaldan, yeni bir çalıştırmada dört işlemlik tek bir paket olarak başlatılır ve sonradan ona başka bir bağlama eklenemez. Yönetilen kodlama oturumları da aynı şekilde çalışır.",
+    "unavailable": "Kodda iki grup daha vardır ve bilerek kullanılamaz durumdadır. Zaten oturum açtığınız bir Chrome sekmesini yönetmek için işlemlerin tam bir yerel uygulaması ve bir yerel mesajlaşma uzantısı vardır; ancak denetim düzlemi, sunucu kaynak konuşmanın özel olduğunu ve kimin neyi ifşa ettiğini kaydedebildiğini kanıtlayana kadar bunları duyurmaz — temel bilerek etkisizdir ve uzantı iki kurulum paketinde de dağıtılmaz. Ayrıca birçok kodlama işlemi — ekleme, istem, kesme ve kapatma — şemada adlandırılmış ama uygulaması olmadığı için verilemez."
+  },
+  "how": {
+    "heading": "Nasıl çalışır",
+    "outbound": {
+      "heading": "Bağlantı her zaman dışa doğrudur",
+      "body": "Nessie Computer, Nessie API’nize dışa doğru HTTPS ve WSS bağlantıları kurar; başka hiçbir yere değil. Nessie hiçbir zaman bir dizüstü bilgisayarı aramaz, onun için bir adres tutmaz ve herhangi bir katalog uç noktasını bir makine taşıması olarak görmez. Bu nedenle ev ağından, NAT arkasından, kurumsal bir VPN üzerinden, bağlantı noktası yönlendirmesi ve gelen bir güvenlik duvarı kuralı olmadan çalışır — ve Nessie Computer’dan çıkmak, tam ve anında bir bağlantı kesmedir.",
+      "https": "API kökü HTTPS olmalıdır. Tek istisna, Nessie’yi kendi makinesinde çalıştıran kişiler için kendi ortam değişkeni arkasındaki bir loopback adresidir; hiçbir olağan bayrak bir üretim kökünü düz HTTP’ye çevirmez."
+    },
+    "pairing": {
+      "heading": "Bağlanmak bir makineyi kanıtlar, bir kişi onaylar",
+      "twoSided": "Bağlanmak iki taraflı bir kanıttır. Nessie Computer, Nessie’den on dakika geçerli ve bir kez çalışan sekiz haneli bir eşleştirme kodu ister; Nessie yalnızca o denemeyi bulmak için gereken şeyi saklar.",
+      "machine": "Makinede Nessie Computer bir Ed25519 anahtar çifti üretir, bunu yalnızca sahibinin erişebildiği, işletim sistemince korunan depolamada tutar ve herhangi bir ağ çağrısı yapmadan <em>önce</em> tam imzalı isteği diske yazar — böylece kaybolan bir yanıt, sessizce iki kez bağlanmak yerine aynı hazırlanmış anahtarla yeniden denenebilir. Nessie, ortak anahtarı ve parmak izini saklar. Özel anahtarı asla saklamaz.",
+      "confirm": "Oturum açmış bir kişi, kodu Nessie’ye girer ya da uygulamanın kendi bağlantısını izler. Nessie ona bilgisayarın adını ve sistemini gösterir ve <strong>Bağlan</strong>’ı sorar; o basıştan önce hiçbir şey iddia edilmez. Bağlanma, sohbet metninden ya da bir terminal dökümünden asla tamamlanamaz: web ya da masaüstü arayüzünde kasıtlı bir insan eylemi gerektirir.",
+      "lostKey": "Anahtarını kaybeden bir makine, kaydını geri alamaz. Bağlantısı kesilir ve yeni bir bilgisayar olarak yeniden bağlanır. Anahtar döndürme ise buna karşılık, hem eski hem yeni anahtarla imzalanmış tek bir işlemdir."
+    },
+    "descriptor": {
+      "heading": "Tanımlayıcı, makinenin kendisi hakkındaki imzalı iddiasıdır",
+      "claim": "Bağlı bir bilgisayar bir <strong>tanımlayıcı</strong> yayınlar: yalnızca yapısal gerçeklerin imzalı, yalnızca ileriye doğru revize edilen bir beyanı — hangi işlem şemalarını desteklediği, kaynak ve ağ sınırları, platformu ve yerel ilkesinin bir özeti. Ana makine yollarını taşımaz ve bulutta hiçbir yetki yaratmaz.",
+      "review": "Doğru imzalı bir revizyon, ulaşır ulaşmaz geçerli olur; ayrı bir inceleme adımı yoktur. Bilgisayarın sunduğu şey yine kendi yerel ayarlarıyla belirlenir ve revizyonlar yalnızca ileri gider; bu nedenle eski bir iddia tekrar oynatılamaz.",
+      "signature": "İmzanın neyi kanıtladığı konusunda net olun. Bağlı bir bilgisayarın anahtarıyla imzalanmış bir tanımlayıcı, o anahtarın iddiayı yaptığını kanıtlar. Ana makinenin ele geçirilmediğini kanıtlamaz ve arayüz bunu söylemek zorundadır."
+    },
+    "dispatch": {
+      "heading": "Gönderim: aday, bağlama, komut, makbuz",
+      "candidate": "Bir ajan asla bir bilgisayar adlandırmaz. Bir çalıştırma birini kullanmadan önce Nessie, mantıksal işlemi opak, kısa ömürlü bir <em>kullanılabilirlik adayına</em> çözer. Yanıt bir bilgisayar kimliği içermez; veritabanı yalnızca tutamağın bir özetini ve kimin ve neyin için çözüldüğünü tutar. Modeller ve istemciler seçilebilir bir makine değil, bir tutamak alır.",
+      "resolver": "Kullanılabilirlik tek bir çözümleyicidir ve API, worker, arayüz ve asistan tarafından aynı şekilde kullanılır:",
+      "binding": "Adayı tüketmek, veritabanı kilidi altında bu kapıların her birini ikinci kez denetleyen ve tek yönlü ilerleyen bir fence değerini ilerleten bir <strong>bağlama</strong> oluşturur. Gönderim onları yine yeniden denetler. Sonuç şudur: iki adım arasında geri çekilen bir izin, daraltılan bir ilke ya da bağlantısı kesilen bir bilgisayar, iş sonradan fark edilmek yerine durur — ve bir yeniden deneme, çalıştırmanın bağlandığı makineden farklı bir makinede asla gerçekleşemez.",
+      "queue": "Komutun kendisi, ikinci bir tane yerine Nessie’nin olağan kuyruk işi ve araç çağrısı yaşam döngüsü üzerinden ilerler. Nessie Computer, işi kimliği doğrulanmış kontrol kanalı üzerinden ister; ona asla itilmez. Bir komut yalnızca dört makbuz üzerinden ilerler ve başka hiçbiri yoktur:",
+      "frames": "Her çerçeve komut kimliğini, çalıştırma kaynağını, bağlama fence değerini, yetenek revizyonunu, bir son kullanma süresini, bir idempotency anahtarını ve hem argümanların hem yükün özetlerini bağlar. Nessie Computer, bir uyuşmazlığı, bayat bir ilkeyi, bir tekrar oynatmayı ya da zaten tamamladığı bir komut için ikinci bir sonucu reddeder. Argümanlar ve terminal sonuçları dinlenirken AES-256-GCM ile şifrelenir; veritabanı içerik değil, sınırlı şifreli metin ve kanonik özetler tutar.",
+      "unknown": "Bir onay kaybolursa Nessie başarıyı <em>varsaymaz</em>. Komut bilinmeyen bir sonuç olarak kaydedilir ve çalıştırma olağan kurtarma yolunu izler; işe başlamadan önce teslim edilen her komutu yerel olarak günlüğe kaydeden Nessie Computer, yan etkiyi tekrarlamaz. Geç gelen bir makbuz, belirsizliği yine dürüstçe çözebilir."
+    },
+    "trust": {
+      "heading": "Güven sınırı",
+      "headers": {
+        "principal": "Taraf",
+        "can": "Yapabilir",
+        "cannot": "Yapamaz"
+      },
+      "rows": [
+        {
+          "principal": "Kişi",
+          "can": "Bir bilgisayarı bağlayabilir, hak kazandığında yönetebilir, erişim ve ilke değişikliklerini onaylayabilir ve bilgisayarın üzerinde kendisi duraklatabilir.",
+          "cannot": "Makinenin kendisinin reddettiği bir ilkeyi genişletemez ya da mevcut yetki olmadan işlem yapamaz."
+        },
+        {
+          "principal": "Kişisel asistan dâhil ajan",
+          "can": "Ona zaten sunulmuş bir işlemi çağırabilir; isteyen kişi için önerilen bir erişim değişikliği hazırlayabilir.",
+          "cannot": "Erişimi yönetemez, kendini onaylayamaz, bir makine seçemez, yerel ilkeyi değiştiremez ya da kendi hazırladığı bir değişikliği uygulayamaz."
+        },
+        {
+          "principal": "Nessie denetim düzlemi",
+          "can": "Kullanılabilirliği çözer, bir çalıştırmayı bağlar, komutları kiralar, düzeltilmiş denetim gerçeklerini tutar.",
+          "cannot": "Makineyi arayamaz, yerel ilkeyi genişletemez, ana makine kimlik bilgilerine ulaşamaz ya da terminal metnini bir yetkilendirme ya da sonuç olarak ele alamaz."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Yerel ilkeyi uygular, dışa doğru bağlanır, konuğu ve ağ geçidini çalıştırır, komutları onaylar ve sahibi duraklatmışken tüm yeni işi reddeder.",
+          "cannot": "Kendi kapsamını genişletemez, bayat ya da tekrar oynatılmış işi kabul edemez, ana makine çalışma alanını ya da kimlik bilgilerini doğrudan açamaz ya da ham yerel veriyi denetim izine gönderemez."
+        },
+        {
+          "principal": "Konuk sanal makine ve içindeki araçlar",
+          "can": "Yazma üzerine kopyalama yapan bir korumalı alanda çalışır; ağa yalnızca ağ geçidi üzerinden ulaşır.",
+          "cannot": "Ana makine dosyalarına, ana makine kimlik bilgilerine, doğrudan ağa ya da DNS’e ulaşamaz ya da bir ana makine değişikliğini yükseltemez."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Nessie Computer’ı kurmak ve bir ekip bağlamak",
+    "summary": "Mac CLI’yi Homebrew ile, Mac uygulamalarını Homebrew cask’leriyle, Linux CLI’yi APT ya da DNF ile ya da Windows için Nessie Computer’ı WinGet ile kurun. Bağlı her ekibin, bilgisayarda saklanan kendi izinleri vardır. Nessie erişimi ekip içinde denetler; yerel kaynakları değiştiremez.",
+    "guide": "<setup>kurulum rehberi</setup>, tam komutları, sekiz haneli kod akışını, yerel ayarları, başlatmayı, güncellemeleri ve kaldırmayı içerir.",
+    "proven": {
+      "heading": "Her platform gerçekte ne kadar kanıtlandı",
+      "body": "Üç konuk korumalı alanının durumu farklıdır ve bu fark önemlidir. macOS, çalışan ve denenmiş bir konuk yolu olan arka uçtur. Linux’taki Firecracker arka ucu ve Windows’taki Hyper-V arka ucu uygulanmıştır ve ana makine tarafı testlerle kapsanmıştır — başlatma dizisi, disk görüntüleri, denetim ve çıkış taşımaları, taslak protokolü — ancak bu projenin sürekli entegrasyonunda henüz hiçbir konuk gerçek donanımda açılmadı; çünkü bunun için KVM ya da Hyper-V olan bir makine gerekir ve bunu kanıtlayacak işlerin hiç böyle bir makinesi olmadı. Konuk gerektirmeyen çalışma alanı paketi, Windows’ta gerçek bir denetim döngüsüne karşı uçtan uca denenmiştir. Linux ve Windows’taki konuk destekli işlemleri, kendi donanımınızda kanıtlayana kadar kanıtlanmamış sayın. Nessie’deki eşleştirme ekranı aynı şeyi kendi sözcükleriyle söyler."
+    }
+  },
+  "security": {
+    "heading": "Güvenlik ve kısıtlama",
+    "root": {
+      "heading": "Tek bir çalışma alanı kökü ve yolu makinede kalır",
+      "selection": "Eşleştirme, tam olarak bir kanonik çalışma alanı kökü seçer: bir klasör kümesi değil, tek bir dizin ve asla en yakın ortak üst dizini değil. Nessie’ye kökün temel adı bildirilir; böylece kişi arayüzde sınırı tanıyabilir. Tam yol, yalnızca sahibinin erişebildiği makine durumunda kalır ve asla yüklenmez. Kökü değiştirmek mümkündür, ama yalnızca her yerel taslak ve korumalı alan kaldırıldıktan sonra yapılır ve diğer her ilke değişikliğiyle aynı insan incelemesinden geçen yeni bir tanımlayıcı revizyonu üretir. Sessizce bir üst dizine genişletilemez.",
+      "paths": "Dosya işlemleri yalnızca göreli yolları kabul eder. Geçişleri ve her sembolik bağlantı bileşenini reddeder, yapılandırılmış kökün hâlâ sıradan bir dizin olduğunu yeniden denetler ve hiçbir ana makine yolu içermeyen sınırlı yapılandırılmış sonuçlar döndürür."
+    },
+    "writes": {
+      "heading": "Yazmalar bir kopyaya gider ve yalnızca bir kişi onları yükseltir",
+      "draft": "Bir ajan dosyalarınıza asla yazmaz. <code>file.write</code>, Nessie Computer’ın kendi durum dizini altında, çalıştırmaya bağlı sınırlı bir yazma üzerine kopyalama ağacı oluşturur; o çalıştırma için sonraki okumalar ve listeler taslağı görür. Kodlama oturumları da dâhil olmak üzere konuk işi aynı yazma üzerine kopyalama geçici alanını kullanır.",
+      "promote": "Bir taslağı gerçek çalışma alanına uygulamak, tek bir işlemdir — <code>workspace.promote</code> — ve sistemdeki tek ana makine yazmasıdır. Modele dönük hiçbir şeması yoktur: hiçbir ajan, asistan ya da çağıran tarafından sağlanan bir yol bir taslağı ana makine yazmasına çeviremez. Bunun yerine bir kişi <strong>İncelenmiş taslaklarınız</strong>’ı açar, <strong>Yükseltmeyi incele</strong>’ye basar ve mevcut parolasıyla onaylar. Sunucu daha sonra komutu oluşturmadan önce, onaylanmış inceleme özetini, manifesto özetini, kaynak çalıştırmayı, kullanıcıyı ve ajanı, yetki revizyonunu, işlem iznini ve etkin yerel ilkeyi yeniden denetler. Makinede Nessie Computer manifestoyu kendisi yeniden oluşturur ve değişmiş bir özeti reddeder — böylece inceleme sonrasında yapılan bir düzenleme, incelemenin onayının arkasına gizlenemez.",
+      "apply": "Uygulama kendisi tanımlayıcı tabanlı ve günlüklüdür. Yerel yardımcı, çalışma alanı kökünü ve taslağı yol olarak değil, zaten açılmış dizin tanımlayıcıları olarak alır; her bileşeni takip etmeyen işlemlerle doğrular, sembolik bağlantıları, sabit bağlantıları, özel dosyaları ve bağlama geçişlerini reddeder ve hiçbir şey çalışmadan önce ya doğrulanmış manifestoyu tamamlayan ya da orijinali geri yükleyen, tümü-ya-da-kurtar bir günlük tutar."
+    },
+    "guest": {
+      "heading": "Konuğun ağı yoktur ve çıkış zorunludur",
+      "isolation": "Bir işlem bir konuğa gerek duyduğunda, oturum başına bir Linux mikro sanal makinesidir; ana makine ana dizini, Docker soketi, SSH ajanı, miras alınan bir ortam ve çalışma alanı paylaşımı dışında hiçbir ana makine bağlamaz. Çalıştırılabilir çalışma zamanı bağlantısı salt okunurdur; yazılabilir çalışma alanı bağlantısı yürütmeyi yasaklar; bu nedenle çalışan her şey, bir ajanın yazdığı bir şeyden değil, doğrulanmış çalışma zamanı yükünden gelir. Konuk, herhangi bir soket açmadan önce ayrıcalıksız bir kimliğe düşer ve kök sahipli bir paylaşım, ayrıcalıklı bir iş yükünü çalışır bırakmak yerine önyüklemeyi başarısız kılar.",
+      "noNetwork": "En önemlisi, konuğun hiçbir ağ arabirimi yoktur. Linux’ta başlatma dizisi bilerek hiçbirini yapılandırmaz ve hiçbir TAP aygıtı oluşturulmaz; Windows’ta Hyper-V’nin varsayılan olarak eklediği sanal ağ bağdaştırıcısı kurulum sırasında kaldırılır. Konuğun makineden çıkmanın tek yolu, içindeki bir loopback vekili üzerinden, bir sanal soket ile ana makinedeki bir köprüye tünellenen bir yoldur; köprü baytları Nessie Computer’ın kendi ağ geçidine verir — TCP dinleyicisi ve genel yönlendirme modu olmayan, yalnızca sahibinin erişebildiği yerel bir soket dinleyicisi. HTTP, CONNECT, WebSocket, yönlendirme, köken, indirme ve yükleme ilkesi bu ağ geçidinde uygulanır; aynı kuralların ikinci bir uygulamasını yazmak yerine Nessie’nin mevcut sabitlenmiş getirme mekanizmasını kullanır. NAT köprüsü ve doğrudan bir DNS çözümleyici yoktur: alternatif DNS, ham TCP, QUIC ve vekil atlatma hepsi reddedilir.",
+      "origins": "Bu ağ geçidinin uyguladığı web sitesi listesi, makinede sahibi tarafından, Erişim › Web siteleri altında ayarlanır ve bilerek asla yüklenmez. Arayüz bu yokluğu, Nessie’nin bir köken ilkesi düzenleyicisiymiş gibi davranmak yerine adıyla belirtir: bir bilgisayarda bir ajanın hangi web sitelerine erişebileceğini bilmek için, ona sahip olan kişiye sorun."
+    },
+    "credentials": {
+      "heading": "Kimlik bilgileri",
+      "store": "Hiçbir ana makine kimlik bilgisi deposu bir konuğa bağlanmaz. Anahtar zinciri de değil, <code>~/.codex</code> ya da <code>~/.claude</code> de değil, genel bir CLI belirteci de değil, bir API anahtarı taşıyan bir ortam değişkeni de değil. Yönetilen bir kodlama oturumu için desteklenen tek oturum açma, içeriği yalnızca sahibin denetlediği initrd oluşturucusu tarafından okunan, sahibine özel bir kimlik doğrulama dosyasıdır — hiçbir zaman Nessie, tanımlayıcı, günlük ya da komut argümanı tarafından değil — ve konuk içindeki özel bir ana dizine bir kez taşınır; bu dizin sanal makineyle birlikte yok edilir. O konuk tam olarak tek bir kökene ulaşabilir.",
+      "browser": "Konuk tarayıcısı daha da katıdır: her oturum yeni, özel bir tarayıcı profili alır ve çalışma alanının hazırladığı bir profili reddeder; bu nedenle çerezleri, uzantıları ya da çevresel oturum açılmış durumu olmadan başlar.",
+      "persisted": "Ham yerel veri, bir model sağlayıcısına yalnızca açık ve sınırlı bir çalıştırma içinde ulaşabilir. Nessie’nin kalıcı tuttukları, düzeltilmiş (redacted) manifestolar, argüman ve ilke özetleri, sonuç özetleri ve yapılandırılmış durumdur. Dosya içerikleri, terminal çıktısı, tarayıcı DOM’u, kimlik bilgileri ve kimlik doğrulama faktörleri veritabanı kayıtlarında, denetim girdilerinde, günlüklerde, gerçek zamanlı olaylarda ve hata raporlarında yasaktır."
+    },
+    "grants": {
+      "heading": "Bir operatör neyi verir ve nasıl geri alır",
+      "exact": "Bir bilgisayarı kullanma izni tek bir anahtar değildir. Bir ajan, yalnızca o <em>tam</em> bilgisayar ve o <em>tam</em> işlem için bir izne sahipse, <em>ve</em> olağan mantıksal araç ilkesi buna izin veriyorsa, <em>ve</em> çalıştırmanın kapsamı eşleşiyorsa, <em>ve</em> makinenin kendi yerel ilkesi buna izin veriyorsa bir işlemi çağırabilir. Bir bilgisayara bir işlem vermek, bu nedenle başka hiçbir bilgisayarda yetki vermez ve hiçbir şey makinenin sahibinin üzerinde izin verdiğinin ötesine uzanmaz.",
+      "immediate": "Ajan erişimi ve paylaşım, sayfanın kendisinde hemen geçerli olur; onay devamı, parola isteği ya da yeni bir kimlik doğrulama adımı yoktur. Bilgisayarın <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açar ya da kapatır; <strong>Kişiler</strong> sekmesinde ise bir kişiye Kullanabilir ya da Yönetici verir ya da kullanımı bir projeye ya da mevcut ekipteki herkese aynı şekilde genişletir. Yalnızca kendi asistan sohbetinizde — asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalıştırmasında değil — asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir; bu, o sohbette bir onay kartı gönderir. Üzerindeki İzin ver düğmesine basana kadar hiçbir şey değişmez ve sohbet metni asla bir onay değildir.",
+      "password": "İki değişiklik, onayın olduğu anda hâlâ mevcut parolanızı yeniden girmenizi gerektirir: bir kişiye, bir ajan yerine makineyi veren asistan tarafından hazırlanmış bir atama; ve meslektaşlarının sahibi gibi bilgisayarda komut başlatmasına izin veren kalıcı bir ilke — gözetimsiz görev işi ilkesi. Bağlantıyı kesmek ya da bir makineyi kaldırmak bilerek hiçbirini istemez; çünkü bir acil durdurma düğmesi, durdurduğu şeye ulaşmaktan daha zor olamaz. İncelenmiş bir taslağın yükseltilmesi her zaman ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
+      "states": "Bir bilgisayar küçük, açık bir durum kümesinden geçer:",
+      "lifecycle": "Bilgisayarın sayfasındaki <strong>Kapat ya da kaldır</strong> menüsü her yaşam döngüsü değişikliğini tutar: <strong>Şimdilik kapat</strong>, <strong>Aç</strong>, <strong>Bağlantıyı kes</strong> ve <strong>Nessie’den kaldır</strong>. Kapatmak, bilgisayarı çevrimiçi bırakır ama komut kabul etmesini durdurur; Nessie bunu <strong>Kapatıldı</strong> olarak gösterir. Sahibi, Nessie Computer’ın kendisinde de duraklatabilir; Nessie bunu o zaman <strong>Bilgisayarda duraklatıldı</strong> olarak gösterir ve orada sürdürülene kadar hiçbir şey göndermez. Bağlantıyı kesmek, kimlik bilgilerini ve bekleyen her aday tutamağını geçersiz kılar ve geri alınamaz — bağlantısı kesilen bir bilgisayar yeni bir bilgisayar olarak yeniden bağlanır. Kaldır da aynısını yapar ve ayrıca bilgisayarı listeden çıkarır; bağlantıyı kesmenin aksine, bilgisayarın durumu ne olursa olsun — tamamlanmamış ve zaten bağlantısı kesilmiş olanlar dâhil — sunulur, çünkü listeden çıkmanın tek yoludur. Boşaltma — daha fazla iş almadan önce sahip olduğu işi bitirmek — protokolde gerçek bir üçüncü durumdur ve arayüz bir bilgisayarı bu durumda gösterebilir, ancak burada hiçbir şey onu başlatmaz: yalnızca API’ye doğrudan bir çağrı başlatır. Onaylanan her erişim değişikliği ve yaşam döngüsü geçişi, boşaltma dâhil, bilgisayarın bağlantı dönemini de ilerletir; böylece bir sonraki kontrol yoklaması — en fazla bir saniye sonra — başarısız olarak kapanır ve yeniden bağlanmadan önce canlı her konuğu durdurur. İptal, makinenin yok sayabileceği bir istek değildir."
+    }
+  },
+  "operating": {
+    "heading": "Nessie Computer’ı çalıştırmak",
+    "health": {
+      "heading": "Sağlıklı olduğunu denetlemek",
+      "liveness": "Nessie’nin kendi yanıtı canlılıktır. Nessie Computer bir kalp atışı imzalar ve son kimliği doğrulanmış etkinliği altmış saniyeden eski olan bir bilgisayar, listelenmeden, seçilmeden ya da gönderim alınmadan önce kalıcı olarak çevrimdışı işaretlenir. Çevrimiçi görünen bir bilgisayar, son bir dakika içinde kendini kanıtlamıştır.",
+      "noEndpoint": "Makinede bir sağlık uç noktası yoktur — Nessie Computer, tasarım gereği hiçbir operatöre dönük bağlantı noktası dinlemez. macOS ve Linux’ta doğrudan CLI’ye sorun:",
+      "where": "macOS’ta durum, her ekibin launchd ajanını bildirir. systemctl komutu yalnızca Linux’tadır. Windows’ta bildirim alanındaki simge bir bakışta yanıttır; menüsü nedeni adlandırır ve hizmet günlüğü ayrıntıyı taşır. Her platformda bilgisayarın Nessie’deki <strong>Genel bakış</strong> sekmesi, neye izin verdiğini, veri sınırını ve en son ne zaman görüldüğünü gösterir."
+    },
+    "logs": {
+      "heading": "Günlükler",
+      "headers": {
+        "platform": "Platform",
+        "where": "Nerede"
+      },
+      "linux": "<linuxLog/>; Nessie Computer kendi günlük dosyasını tutmaz",
+      "windows": "<windowsLog/>, Nessie Computer’da <strong>Ayarlar › Yardım › Günlükler klasörünü aç</strong> ile açılır",
+      "refusals": "Bir kişinin harekete geçebileceği her ret oraya düşer: imzasız ya da kurcalanmış bir çalışma zamanı, güvence altına alınamayan bir durum dizini, önyüklemede başlamayan bir ekip. Oraya asla düşmeyen şey bir eşleştirme kodu, bir anahtar ya da bir alt işlemin çıktısıdır. Yükseltilecek bir günlük düzeyi ayarı yoktur, çünkü açılacak daha ayrıntılı bir şey yoktur.",
+      "mac": "Mac CLI, her ekibin hizmet günlüğünü <macLog/> konumuna yazar."
+    },
+    "upgrading": {
+      "heading": "Yükseltme",
+      "body": "CLI’yi Homebrew, APT ya da DNF ile yükseltin, ardından her ekibin hizmetini <code>disable</code> ve ardından <code>enable</code> ile yeniden başlatın. WinGet, Windows için Nessie Computer’ı yükseltir. Doğrudan Nessie Desktop kurulum dosyaları imzalı uygulama içi güncellemeler sunar; MSI ve Debian kurulumları ise paket yöneticilerini kullanır. Bağlı ekipler ve yerel izinler yükseltmelerden sağ çıkar."
+    },
+    "removing": {
+      "heading": "Durdurma ve kaldırma",
+      "stopping": "Durdurmak, öldürme değil, Nessie Computer’ın sahip olduğu zarif bir yoldur. Bir sonlandırma sinyali alır, her konuk oturumunu durdurur, kiralamasını bırakır ve çıkar. Linux’ta birim, on saniyelik bir kapatma bütçesi için on beş saniye bekler ve yakalanamayan bir öldürme işlemine asla yükseltmez — çünkü kapatma sırasında öldürülen bir süreç, bir mikro sanal makineyi ve bir çalışma alanı katmanını temizleyecek hiçbir şey kalmadan bırakır. Takılan bir durdurma, bu nedenle sessiz olmak yerine <code>systemctl --user status</code> içinde görünür ve yükseltmek açık bir insan kararıdır.",
+      "linux": "Linux paketini kaldırmak için:",
+      "windows": "Windows’ta <code>msiexec /x</code> hizmeti, kayıt defteri girdilerini ve başlangıç girdisini durdurup kaldırır. İki platformda da bağlantının durumu bilerek geride bırakılır — Linux’ta <linuxState/>, Windows’ta <windowsState/>. Bir bağlantı bir makine anahtarı ve imzalı bir ilke revizyonudur; bir programı kaldırmak onları yok etme isteği değildir; yeniden kurulum onları oldukları yerde bulur. Bir bağlantıyı unutmak için dizini elle silin ve diğer taraftan sonlandırmak için bilgisayarı Nessie’de bağlantısını kesin.",
+      "forget": "Nessie Computer, her ekip için bir birinci sınıf eylem olarak <strong>Bağlantıyı kes</strong>’i sunar: o ekibin işini durdurur, makine anahtarını ve klasör seçimini kaldırır ve tek bir onaydan sonra yerel taslak kopyalarını kalıcı olarak siler — sunucu tarafındaki kaydı ve denetim geçmişini ise bir sahibin tutmak ya da iptal etmek üzere bırakır."
+    },
+    "failures": {
+      "heading": "Yaygın hatalar",
+      "headers": {
+        "symptom": "Belirti",
+        "meaning": "Anlamı"
+      },
+      "rows": [
+        {
+          "symptom": "Bilgisayar bağlanır ama yalnızca dosya işlemleri sunar",
+          "meaning": "Ana makine kullanılabilir bir korumalı alan arka ucu bildirmedi. Linux’ta <code>/dev/kvm</code> dosyasını okuyup yazıp yazamadığınızı ve <code>kvm</code> grubunda olup olmadığınızı kontrol edin — kendinizi eklediğinizde oturumu kapatıp yeniden açın. Windows’ta sürümde Hyper-V yoktur; bu bir ayar değil, bir sürüm farkıdır."
+        },
+        {
+          "symptom": "Nessie Computer’ın denetimleri tamamen yok",
+          "meaning": "Derleme, beklenen yayıncıdan doğrulanabilir biçimde gelmiyor. Linux’ta çalışma zamanı kök sahipli olmalı ve grup ya da herkes yazma biti olmamalıdır; Windows ve macOS’ta imza, derlemeye sabitlenmiş yayıncı ya da ekiple eşleşmelidir. Bunların her biri sözcüklerle reddeder ve denetimleri gizlemek yerine çözümü adlandırır."
+        },
+        {
+          "symptom": "Hizmet çalışır ama hiçbir ekip başlatmaz ve her komutu reddeder",
+          "meaning": "Kurulumdaki bir şey, paketlemeden sonra değiştirilmiş. Bu amaçlanan davranıştır: kurcalanmış bir kurulum, kaybolmak yerine nedeni yanıtlar; çünkü durmuş bir hizmet, Nessie Computer’ı yanlış çözümü adlandırmaya zorlardı."
+        },
+        {
+          "symptom": "Bir çalıştırma bilinmeyen bir sonuçla biter",
+          "meaning": "Bir son onay kaybolmuştur. Nessie, almadığı bir sonucu bildirmez: komut bilinmeyen olarak işaretlenir, çalıştırma kurtarma yolunu izler ve yan etki tekrarlanmaz. Bilgisayardan geç gelen bir makbuz yine de çözebilir."
+        },
+        {
+          "symptom": "Dün çalışan bir işlem bugün reddediliyor",
+          "meaning": "Bağlama ile gönderim arasında bir kapı değişti ve denetimler her adımda tekrarlanır: geri çekilen bir izin, incelemeyi bekleyen bir tanımlayıcı revizyonu, daraltılmış yerel bir ilke, çalıştırmayla artık eşleşmeyen bir kapsam, bilgisayarda bir duraklatma ya da bir iptal. Ret hangisi olduğunu adlandırır."
+        },
+        {
+          "symptom": "Bir ajan tarayıcı istiyor ve yapamayacağı söyleniyor",
+          "meaning": "Tarayıcı ve kodlama işi, bir kişi tarafından bir kanaldan yeni bir çalıştırmada tek bir paket olarak başlatılır. Sıradan bağlama yolu, tasarım gereği bunları reddeder ve zaten başka bir şey yapmakta olan bir çalıştırmaya hiçbir tarayıcı işlemi eklenemez."
+        }
+      ]
+    }
+  }
+}

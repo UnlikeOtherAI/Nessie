@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun. Node.js ya da bir kaynak kod kopyasına ihtiyacınız yoktur.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI, Apple Silicon üzerinde macOS 15 ya da sonrasını gerektirir:",
+    "apps": "Tam Nessie masaüstü uygulaması ya da tek başına Nessie Computer için:",
+    "choose": "Kullanmak istediğiniz arayüzü seçin. Nessie Computer’da <strong>Ayarlar → Oturum açtığımda Nessie Computer’ı aç</strong>, otomatik başlatmayı denetler."
+  },
+  "debian": {
+    "heading": "Debian ve Ubuntu",
+    "intro": "x86_64 Debian 12+ ya da Ubuntu 22.04+ üzerinde imzalı APT deposunu kullanın:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux ve AlmaLinux",
+    "intro": "x86_64 Fedora ya da Rocky Linux / AlmaLinux 9+ üzerinde imzalı RPM deposunu kullanın:",
+    "services": "Linux arka plan hizmetleri systemd gerektirir. Paketler çalışma zamanını içerir; APT ya da DNF, Git ve tmux’u bağımlılık olarak kurar."
+  },
+  "windows": {
+    "heading": "Windows için Nessie Computer",
+    "intro": "İmzalı Nessie Computer’ı WinGet kullanarak kurun:",
+    "open": "<strong>Nessie Computer</strong>’ı Başlat’tan ya da bildirim alanından açın. Bağladığınız ekipler, oturum açmış Windows hesabınız olarak çalışır. Etkileşimli terminal programları yalnızca kendi oturumunuzda çalışır; çünkü oturum açmaları orada kullanılabilir."
+  },
+  "pair": {
+    "heading": "Bir ekip bağlayın",
+    "intro": "Nessie Computer’da <strong>Bir ekip bağla</strong>’yı seçin. Komut satırında, sudo kullanmadan, normal hesabınızla çalıştırın:",
+    "ownServer": "Kuruluşunuzun kendi Nessie sunucusu için <code>nessie</code> yerine HTTPS API adresini yazın; uygulamada <strong>Kuruluşumun kendi Nessie sunucusunu kullan</strong>’ı seçin.",
+    "steps": [
+      "Nessie Computer, hemen sekiz haneli bir eşleştirme kodu gösterir.",
+      "Tamamlamak için <strong>Bitirmek için Nessie’yi aç</strong>’a basın ya da Nessie’de <strong>Yönetici › Bilgisayarlar › Bilgisayar ekle</strong>’yi açıp kodu yazın.",
+      "Nessie bilgisayarın adını ve sistemini gösterir. Bilgisayar sizinse <strong>Bağlan</strong>’a basın.",
+      "Bilgisayarın çevrimiçi olduğunu kontrol edin, ardından sayfasında hangi ajanların ve kişilerin onu kullanabileceğini seçin."
+    ],
+    "next": "Sırada, ona iş verin: <development>Geliştirme</development>, bir ajanın bilgisayarı nasıl kullanacağını, ona görevler nasıl göndereceğinizi ve kodlama oturumlarını nasıl yanıtlayacağınızı gösterir. Ajanları orada Codex, Claude Code ya da barındırdığınız bir modelle çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
+    "another": "Kodlar on dakika sonra geçerliliğini yitirir ve yalnızca bir kez çalışır. Başka bir ekip bağlamak için <strong>Bir ekip bağla</strong>’yı yeniden seçin ya da <code>login</code> komutunu tekrarlayın. Her ekibin kendi makine anahtarı, klasörleri, program kuralları ve başlangıç hizmeti vardır.",
+    "permissions": "Yeni bir ekip, UnlikeOtherAI, Claude Code, Codex ve T3 Code uygulamalarını çalıştırabilir; başka herhangi bir program önce bilgisayarda sizi sorar ve orada bir kez izin ver, her zaman izin ver ya da izin verme diye yanıtlarsınız. Bilgisayarda kurulu her yerel uygulama, kapatmadığınız sürece kullanılabilir. Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca bu bilgisayarda, Erişim altında ayarlanır ve Nessie bunları değiştiremez. Ekipteki hangi kişilerin ve ajanların onu kullanabileceğine Nessie karar verir. Değişiklikler yeniden başlatmaya gerek kalmadan hemen uygulanır.",
+    "terminal": "Ajanlar, program kurallarının izin verdiği ölçüde, bu bilgisayarda etkileşimli bir terminalde Codex, Claude Code, bir kabuk ya da kurulu başka herhangi bir programı da başlatabilir. Bu tür programlar zaten kurulu olmalı ve aynı hesap altında oturum açılmış olmalıdır; macOS ve Linux’ta tmux gerekir. Bir terminal programı işletim sistemi hesabının erişimine sahiptir ve klasörü bir korumalı alan değildir. Korumalı alanlı <code>command.run</code> ayrıca <executors>konuk çalışma zamanı</executors> gerektirir."
+  },
+  "startup": {
+    "heading": "Başlangıç, durum ve güncellemeler",
+    "autostart": "Etkileşimli <code>login</code>, ekip bağlandıktan sonra otomatik başlatmayı açar. macOS’ta bir launchd ajanı, oturum açtığınızda o ekibi başlatır. Linux’ta bir systemd kullanıcı hizmeti ve lingering, oturumu kapatma ve yeniden başlatmada bağlantıyı korur. <strong>Duraklat</strong>, siz sürdürene kadar ajanların bilgisayarı kullanmasını durdurur ve yeniden başlatmalarda da duraklatılmış kalır.",
+    "foreground": "<code>disable</code>, ekibi ya da izinlerini kaldırmadan hizmeti durdurur. Ön plan oturumu için önce hizmetini devre dışı bırakın, ardından <daemonCommand/> komutunu kullanın. Açık bir <code>--state-dir</code> ile bağlanan ekipler ön planda çalışır.",
+    "logs": "Mac CLI günlükleri <macLog/> içindedir. Linux günlükleri <linuxLog/> ile erişilebilir.",
+    "upgrade": "Paket yöneticinizle yükseltin:",
+    "windowsUpgrade": "Windows’ta <wingetUpgrade/> kullanın. Yükseltmeden sonra her CLI hizmetini <code>disable</code> ardından <code>enable</code> ile yeniden başlatın. CLI makine anahtarları ve yerel izinler <stateDir/> konumunda durur. Masaüstü uygulamaları durumlarını hesabın uygulama veri dizininde tutar. İkisi de kurulu paketin dışındadır; bu yüzden yükseltmeler onları korur.",
+    "remove": "Yazılımı kaldırmak için her CLI hizmetini devre dışı bırakın ya da uygulamanın oturum açma ayarını kapatıp uygulamayı kapatın; ardından aynı paket yöneticisiyle kaldırın. Kaldırmak, bağlantının yerel durumunu korur. Erişimi iptal etmek için bilgisayarı Nessie’de <strong>Bağlantıyı kes</strong> ya da <strong>Sil</strong>; yalnızca yerel dosyaları silmek sunucudaki kaydı iptal etmez.",
+    "details": "Yerel yapılandırma ayrıntıları için bkz. <executors>yerel denetimler</executors>."
+  }
+}
