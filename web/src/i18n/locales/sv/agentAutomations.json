@@ -4,7 +4,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när, till exempel ”varje måndag kl. 8.00, sammanfatta förra veckans ärenden”, så sparar den schemat själv.",
-      "Agentens sida → <strong>Schema</strong> → <strong>Ny utlösare</strong>: allt som väcker den här agenten.",
+      "Agentens sida → <strong>Utlösare</strong>: allt som väcker den här agenten, med engångsscheman som redan körts under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv; <strong>Lägg till en utlösare själv</strong> öppnar formuläret för alla slags utlösare.",
       "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong>: alla utlösare i teamet, med filter för agent, projekt, typ och status.",
       "Din konversation med <strong>Din personliga assistent</strong> → <strong>Utlösare</strong>: de utlösare du har satt upp för din egen assistent. Bara du ser dem.",
       "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [
-      "Öppna agentens sida → <strong>Schema</strong> → <strong>Ny utlösare</strong>.",
+      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. För att agenten ska ställa in den i stället, se <strong>Schemalägg från en konversation</strong> nedan.",
       "Ge den ett <strong>Utlösarnamn</strong>, till exempel ”Kontroll av morgonleveranser”, och välj <strong>Utlösartyp</strong> <strong>Schema</strong>.",
       "Kontrollera <strong>Agent</strong> och välj <strong>Kanal</strong> som den postar i.",
       "Under <strong>Schematyp</strong> väljer du <strong>Engångskörning</strong> och en tid under <strong>Kör vid</strong>, eller <strong>Cron</strong> för ett återkommande schema.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Kör, pausa eller rätta en utlösare",
     "items": [
-      "<strong>Kör nu</strong> startar den direkt; körningen visas under <strong>Senaste leveranser</strong>.",
+      "<strong>Kör nu</strong> startar den direkt. Tryck på utlösarens namn för att öppna dess sida, där körningen visas under <strong>Senaste leveranser</strong>.",
       "<strong>Pausa</strong> stoppar den tills du trycker på <strong>Återuppta</strong>. <strong>Redigera</strong> ändrar den.",
+      "Ett schema som är inställt att köras en gång flyttas under <strong>Klara</strong> när dess tid passerat: en rad med när det kördes och hur det slutade. Tryck på raden för att öppna den. För att köra det igen, tryck på <strong>Redigera</strong> på dess sida och ange en ny tid; det går tillbaka bland de aktiva scheman.",
+      "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
       "<strong>Ta bort utlösare</strong> tar bort den för gott. En utlösare som redan har körts kan inte tas bort; pausa den i stället.",
       "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen som du, när du har åtgärdat orsaken."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Vad orden betyder",
     "items": [
-      "<strong>Aktiv</strong> — den körs vid nästa angivna tid eller händelse.",
-      "<strong>Pausad</strong> — någon pausade den, eller så har den passerat sin tidpunkt för <strong>Stoppa efter</strong>.",
-      "<strong>Fel</strong> — dess senaste körning misslyckades; sidan visar varför.",
-      "<strong>Behöver auktoriseras om</strong> — den kan inte längre visa vem den kör som, till exempel efter att en inloggning ändrats. Auktorisera om den för att återuppta."
+      "<strong>På</strong> — den körs vid nästa angivna tid eller händelse.",
+      "<strong>Avstängd</strong> — någon pausade den, eller så har ett återkommande schema passerat sin tidpunkt för <strong>Stoppa efter</strong>.",
+      "<strong>Klar</strong> — den var inställd att köras en gång och tiden har passerat. Den körs inte igen om du inte anger en ny tid.",
+      "<strong>Fel</strong> — den har slutat köras; sidan visar varför.",
+      "<strong>Behöver åtgärdas</strong> — den kan inte längre visa vem den kör som, till exempel efter att en inloggning ändrats. Auktorisera om den för att återuppta.",
+      "<strong>Kör</strong>, <strong>Lyckades</strong>, <strong>Misslyckades</strong>, <strong>Avbruten</strong> — vad dess senaste körning gör, eller hur den slutade."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Gör Sentry-fel till felärenden",
     "steps": [
       "Skapa tre epics på din projekttavla för de områden du övervakar, till exempel Buggar - Admin, Buggar - API och Buggar - Appar. Skapa en agent för triage och välj dess modell.",
-      "Öppna agentens sida → <strong>Schema</strong> → <strong>Ny utlösare</strong>. Välj <strong>Webhook</strong> och sedan <strong>Sentry</strong> under <strong>Webhook-källa</strong>.",
+      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. Välj <strong>Webhook</strong> och sedan <strong>Sentry</strong> under <strong>Webhook-källa</strong>.",
       "Välj <strong>Nessie-projekt</strong>, <strong>Tavla</strong> och ärendetypen Bugg under <strong>Ärendetyp</strong>. Under <strong>Dirigera Sentry-projekt till epics</strong> anger du varje Sentry-projekts slug och väljer dess epic.",
       "Behåll <strong>Nya och återkommande fel</strong> för att begränsa trafiken. <strong>Varje felhändelse</strong> kräver Sentry Business eller Enterprise och en prenumeration på felwebhooken.",
       "I Sentry skapar du en intern integration. Klistra in dess klienthemlighet i <strong>Sentrys klienthemlighet</strong> och tryck sedan på <strong>Skapa utlösare</strong>. Kopiera den resulterande <strong>Webhook-URL:en</strong> till Sentry och prenumerera på webhooks för ärenden.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Varje Sentry-fel får ett ärende och en första analys. Upprepade händelser uppdaterar dess kvitto utan en ny modellkörning; återkommande fel tillåter en uppföljning per fel och UTC-dygn. Mänskliga ändringar i ärendet behålls. Många olika fel kan ändå ge många analyser, så använd agentens och teamets kostnadsgränser vid behov.",
     "recovery": "Kontrollera leveranshistoriken på utlösaren om ett ärende inte dyker upp. Återställ åtkomsten eller reparera målet, så kan den sparade leveransen försökas igen. Testa från Sentry; Kör nu är inte tillgänglig. För att byta hemligheten klistrar du in den nya och trycker på Spara klienthemlighet. Den sparade hemligheten visas aldrig igen."
+  },
+  "boardResearch": {
+    "title": "Forska om ett företag i taget från en tavla",
+    "steps": [
+      "Öppna forskarens sida → <strong>Om</strong> och välj dess egen godkända lokala modell. Använd två separata, personägda agenter som är synliga för det valda teamet, båda i tavlans offentliga projektkanal.",
+      "På koordinatorns flik <strong>Utlösare</strong> väljer du <strong>Lägg till en utlösare själv → Ärendeändring</strong> och skapar en regel som plockar upp tavlans kolumn <strong>Granskning</strong>. Behåll koordinatorns befintliga modell och åtkomst.",
+      "På forskarens <strong>Utlösare → Lägg till en utlösare själv → Ärendeändring</strong> väljer du samma tavla, dess kolumner för forskningsuppgifter och <strong>Tilldela vid upplock</strong>. Kolumnen Granskning får varken starta eller avsluta forskarens arbete.",
+      "Aktivera <strong>sponsrad företagsforskning</strong>. Välj exakt koordinatorn, kolumnen Granskning, mottagningsregeln och tillåtna CRM-verktyg. Välj de skrivskyddade verktyg som leverantören deklarerat för återläsning. Befintlig verktygsåtkomst gäller fortfarande: ge forskarens åtgärd <strong>ticket_research_ready</strong> via de befintliga kontrollerna under <strong>Avancerat → Åtkomst</strong>. Spara som personen som sponsrar arbetet.",
+      "Ge forskaren en varaktig forsknings-checklista och instruktioner att spara källbelagd CRM-forskning och ett fullständigt underlag länkat från ärendet och CRM:et. Koordinatorn kan nu placera företagsärenden i de valda upplockskolumnerna. Forskaren behåller ett helt företag tills den uttryckligen lämnar över sina sparade belägg; tavlan levererar nästa företag."
+    ],
+    "limits": [
+      "Den sparade sponsorn är skild från agentens aktör. Varje effekt kontrollerar på nytt den ursprunglige sponsorns aktuella rättigheter i team, tavla, källa, dokument och CRM. Pausa regeln eller stäng av sponsringen för att stoppa fortsatt arbete. Saknad behörighet kräver den ursprunglige personen; en otillgänglig behörighetstjänst håller företaget för nytt försök.",
+      "Ett färdigt svar eller en flytt till Granskning avslutar inte forskningen. Forskaren måste läsa tillbaka hela det sparade underlaget och CRM-beläggen, slutföra forsknings-checklistan och använda den uttryckliga åtgärden forskning klar. Koordinatorn får då beläggen i sin egen ärendearbetstråd för att granska och förbereda ej skickad kontakt.",
+      "En CRM-åtgärd med osäkert resultat håller kvar det företaget och forskarens nästa upplock, även efter omstart eller radering av dess gamla körning. Godkänd läsning förblir tillgänglig. Automatisk avstämning eller upprepning av osäkra inbyggda CRM-skrivningar stöds inte i den här utgåvan; ett generiskt framgångs- eller transportfel kan inte rensa spärren.",
+      "Underlagets sparning i detta arbetsflöde utelämnar automatisk AI-inbäddning i kö. Hela underlaget förblir tillgängligt via ärendets och CRM:ets dokumentlänkar och direkta läsningar. Textdelar och deterministiska dokumentlänkar sparas fortfarande; semantisk sökning och automatisk återkallelse som kräver de utelämnade inbäddningarna utlovas inte. Detta är en begränsning för just denna åtgärd, inte ett permanent förbud mot separat godkänd indexering.",
+      "Generativt arbete använder forskarens godkända lokala väg utan reservövergång till moln. Inbäddningar och indexering på driftsättningsnivå är en separat behandlingsgräns. Sponsring ger forskaren ingen rätt att skicka e-post eller använda utkorgen och ärver inga av koordinatorns privata rättelser eller minne."
+    ]
   }
 }

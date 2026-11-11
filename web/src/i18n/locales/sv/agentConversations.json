@@ -13,8 +13,10 @@
     "title": "Starta en konversation",
     "steps": [
       "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",
-      "Välj en tidigare konversation, eller tryck på <strong>Ny konversation</strong>. Varje konversation behåller sitt eget sammanhang, så ett nytt ämne startar bäst från början.",
-      "Skriv vad du behöver, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. <strong>Prova att fråga</strong> visar några förslag i en tom konversation.",
+      "Agentens startsida har ett meddelandefält. Skriv vad du behöver där, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. På en dator kan du börja skriva så fort sidan öppnas; på en telefon finns fältet längst ner på skärmen.",
+      "Skicka det. Då startar en ny konversation med ditt meddelande som första, och den öppnas. Varje konversation behåller sitt eget sammanhang, så ett nytt ämne startar bäst på det sättet.",
+      "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den.",
+      "För att fortsätta ett tidigare ämne väljer du dess konversation från listan i stället. <strong>Ny konversation</strong> i listan öppnar en tom.",
       "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation."
     ]
   },
@@ -80,6 +82,22 @@
       "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen."
     ]
   },
+  "files": {
+    "title": "Hitta en fil från en konversation",
+    "intro": "Varje fil som skickas i en konversation, av dig, av någon annan eller av en agent, finns på fliken <strong>Filer</strong>. Du behöver inte scrolla tillbaka till meddelandet den kom med.",
+    "steps": [
+      "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena.",
+      "Filerna visas som brickor, nyast först. En bild visar sig själv; övriga filer visar en ikon för sin typ. Filens namn står under varje bricka, och hela namnet visas när du pekar på den.",
+      "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>.",
+      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna."
+    ],
+    "notes": [
+      "Med en agent omfattar fliken alla konversationer du haft med den och deras svarstrådar, inte bara den som är öppen.",
+      "I en konversation med en agent visas en länk med agentens namn, som <strong>Scouts dokument</strong>, överst på fliken. Den öppnar dokumenten agenten har på sin egen sida. Den finns för agenter som personer skapat, när du får öppna deras dokument. Den personliga assistenten och de andra inbyggda agenterna har inga egna dokument, så deras konversationer visar ingen länk.",
+      "Du ser bara de filer du får öppna. En fil på ett raderat meddelande finns inte längre med i listan.",
+      "En fil som skickas medan fliken är öppen visas nästa gång du öppnar fliken."
+    ]
+  },
   "failures": {
     "title": "När något går fel",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Din konversation med din personliga assistent, eller med en inbyggd agent, är privat för dig, och där arbetar agenten med dina behörigheter.",
       "Agenter svarar i den längd en kollega skulle göra. Be om mer detaljer så ger de det.",
+      "Om en konversation inte kan startas stannar ditt meddelande kvar i rutan och skälet visas ovanför den, så ingenting du skrivit går förlorat.",
+      "När du har en konversation med en agent visar dess startsida <strong>Börja med senaste konversationen</strong> i nedre hörnet. När det är på öppnar det att välja agenten i menyn din senaste konversation i stället för startsidan. Välj agenten igen inifrån konversationen för att komma tillbaka till startsidan, där du kan stänga av det.",
       "En agent kan schemalägga arbete till senare när du ber om det; se <automations>utlösare och automatiseringar</automations>.",
-      "För att sätta upp en agent, dess verktyg och modell, se <agents>agenter</agents>."
+      "För att läsa eller ändra en agents instruktioner, verktyg och modell, tryck på <strong>Öppna agentsidan</strong> i namnraden i din konversation med den; se <agents>agenter</agents>."
     ]
   }
 }

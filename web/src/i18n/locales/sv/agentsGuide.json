@@ -5,7 +5,8 @@
     "items": [
       "<strong>Admin</strong> i den vänstra listen → <strong>Agenter</strong>. Listan har tre flikar: <strong>Mina</strong>, <strong>Delade</strong> och <strong>Inbyggda</strong>.",
       "<strong>Ny agent</strong> överst i listan, eller menyn <strong>Skapa</strong> → <strong>Agent</strong>, startar en ny.",
-      "Välj en agent i listan för att öppna dess sida. <strong>Öppna konversation</strong> på sidan startar en konversation med den."
+      "Välj en agent i listan för att öppna dess sida. <strong>Öppna konversation</strong> på sidan startar en konversation med den.",
+      "I en konversation med en agent öppnar <strong>Öppna agentsidan</strong> i namnraden dess sida. På en liten skärm finns den under <strong>Fler sidåtgärder</strong>."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "Beskriv agenten i chatten med egna ord: vad den är till för, vem den arbetar med och vad den aldrig får göra.",
       "Agent Designer frågar vad den fortfarande behöver veta och fyller i <strong>Utkast</strong> bredvid chatten: namn, roll, instruktioner, modell, webbåtkomst och vem som får använda den.",
       "Ändra något i utkastet med <strong>Redigera uppgifter</strong>, eller fortsätt prata. <strong>Börja om</strong> rensar det.",
-      "Tryck på <strong>Skapa agent</strong>. Dess sida öppnas, och den är redo att arbeta."
+      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta."
     ],
     "continue": "<strong>Fortsätt i chatten</strong> flyttar konversationen till din egen konversation med Agent Designer, och utkastet följer med. Där kan den också sätta upp flera agenter som arbetar tillsammans och visa dig planen innan något sparas.",
     "figureAlt": "Ny agent på fliken Skapa: Agent Designers chatt på ena sidan och utkastet till agenten på den andra",
@@ -48,27 +49,23 @@
       "Under <strong>Vad den gör</strong> skriver du dess <strong>Instruktioner</strong>: vad den är till för och hur den ska gå tillväga.",
       "Under <strong>Modell</strong> väljer du hur kapabel den ska vara.",
       "Under <strong>Åtkomst</strong> slår du på <strong>Delas med teamet</strong> för en agent som ditt team kan använda i kanaler, eller låter det vara avslaget så att bara du kan använda den.",
-      "Under <strong>Verktyg och appar</strong> slår du av det den inte ska använda, och trycker sedan på <strong>Skapa agent</strong>."
+      "Under <strong>Verktyg och appar</strong> slår du av det den inte ska använda, och trycker sedan på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas."
     ],
     "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
   },
   "page": {
     "title": "Agentens sida",
-    "intro": "Allt om en agent finns på dess sida, i flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
+    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
     "items": [
-      "<strong>Om</strong> — vad den är, var den arbetar, vem som hanterar den och allt som kräver uppmärksamhet.",
-      "<strong>Instruktioner</strong> — dess instruktioner, hur den talar med personer, dess checklistor och dess dokument.",
-      "<strong>Minnen</strong> — vad den har lärt sig, som du kan rätta eller glömma.",
+      "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar.",
       "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",
-      "<strong>Åtkomst</strong> — de verktyg, appar, webbläsare och e-postadress den får använda.",
       "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
       "<strong>Underagenter</strong> — de specialister den kan lämna arbete till.",
-      "<strong>Schema</strong> — allt som väcker den av sig själv. Se <automations>utlösare och automatiseringar</automations>.",
-      "<strong>Aktivitet</strong> — dess konversationer, vad den gör just nu, körningar som misslyckades och dess postlåda.",
-      "<strong>Inställningar</strong> — namn, modell, telefonröst, ägarskap och att ta bort den."
+      "<strong>Utlösare</strong> — allt som väcker den: scheman, händelser, webhooks och manuella starter. Se <automations>utlösare och automatiseringar</automations>.",
+      "<strong>Avancerat</strong> — det du sällan öppnar: dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (konversationer och körningar som misslyckades), följt av reglaget för att-göra-listor och att ta bort den."
     ],
-    "header": "Överst på sidan startar <strong>Öppna konversation</strong> en konversation med agenten, och <strong>Publicera i Agent Store</strong> erbjuder andra en kopia av den. På en agent du inte kan ändra skapar <strong>Skapa en kopia du äger</strong> en egen kopia att justera.",
-    "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Inställningar",
+    "header": "Överst på sidan startar <strong>Öppna konversation</strong> en konversation med agenten, och <strong>Publicera i Agent Store</strong> erbjuder andra en kopia av den. På en agent du inte kan ändra skapar <strong>Skapa en kopia du äger</strong> en egen kopia att justera. Under namnet, på varje flik, säger sidan vad agenten gör just nu, med <strong>Stoppa</strong> medan den arbetar, och vem som hanterar den.",
+    "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Avancerat",
     "figureCaption": "En agents sida. Varje flik är en del av dess uppsättning.",
     "assistantTitle": "Få hjälp att ändra en agent",
     "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Den markerade <strong>Designassistenten</strong> öppnas först. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. När du stänger och öppnar panelen återgår den till Designassistenten och behåller din konversation och det ofärdiga meddelandet. Designassistenten är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Säg vad den ska göra",
     "items": [
-      "<strong>Instruktioner</strong> är där varje körning startar. Säg vad agenten är till för, hur den ska arbeta och när den ska fråga. De sparas som agentens dokument <code>AGENTS.md</code>.",
+      "<strong>Instruktioner</strong>, på fliken <strong>Om</strong>, är där varje körning startar. Säg vad agenten är till för, hur den ska arbeta och när den ska fråga. De sparas som agentens dokument <code>AGENTS.md</code>.",
       "<strong>Fler alternativ</strong> under instruktionerna innehåller <strong>Röst och sätt</strong>: hur agenten talar med personer (välj en stil som <strong>Kort och rakt</strong>, och redigera sedan formuleringen) och rösten den talar med i ett samtal. Dess arbetssätt sparas i <code>personality.md</code>.",
-      "<strong>Dess dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
+      "<strong>Avancerat</strong> → <strong>Dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
       "Håll hemligheter borta från instruktioner och dokument: alla som kan läsa agentens dokument kan läsa dem."
     ]
   },
   "access": {
     "title": "Välj vad den får använda",
-    "intro": "Öppna agentens flik <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
+    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
     "items": [
+      "<strong>Vem som får använda den</strong> — om agenten är privat eller delad med teamet, och vem som äger den.",
       "<strong>Verktyg och appar</strong> — Nessies egna verktyg, som webbsökning, dokument och ärenden, och de appar ditt team har anslutit.",
       "<strong>Molnwebbläsare</strong> — låter agenten använda webbplatser i teamets webbläsare. En ägare eller administratör i organisationen slår på det. Se <browsers>agenter med webbläsare</browsers>.",
       "<strong>E-post</strong> — ger agenten en egen e-postadress.",
@@ -93,42 +91,63 @@
     ],
     "check": "<strong>Kontrollera åtkomst</strong> förklarar med enkla ord vad agenten kan nå och varför.",
     "protected": "Molnwebbläsaren, projektverktyg och andra skyddade verktyg är för en ägare eller administratör i organisationen att bevilja.",
-    "figureAlt": "En agents flik Åtkomst, med reglage för dess verktyg och anslutna appar",
+    "figureAlt": "En agents Åtkomst, öppnad från Avancerat, med reglage för dess verktyg och anslutna appar",
     "figureCaption": "Åtkomst: varje reglage sparas när du trycker på det."
   },
   "email": {
     "title": "Ge den en e-postadress",
     "steps": [
-      "På agentens flik <strong>Åtkomst</strong> går du till <strong>E-post</strong>.",
+      "Öppna agentens flik <strong>Avancerat</strong>, välj <strong>Åtkomst</strong> och gå till <strong>E-post</strong>.",
       "Skriv <strong>Namnet före @</strong>. Nessie säger om det är <strong>Ledigt</strong> eller <strong>Upptaget</strong>.",
       "Slå på <strong>Kan skriva e-post som du skickar</strong> om den ska skriva utkast till svar. Du trycker på <strong>Skicka</strong> på varje.",
-      "Läs dess post från <strong>Aktivitet</strong> → <strong>Öppna dess post</strong>, eller <strong>Öppna inkorg</strong>. Post som flyttas till <strong>Skräppost</strong> raderas efter sju dagar; <strong>Återställ till inkorgen</strong> hämtar tillbaka ett meddelande."
+      "Läs dess post från dess e-postadress under <strong>Var den arbetar</strong> på fliken <strong>Om</strong>, eller <strong>Öppna inkorg</strong>. Post som flyttas till <strong>Skräppost</strong> raderas efter sju dagar; <strong>Återställ till inkorgen</strong> hämtar tillbaka ett meddelande."
     ],
-    "note": "E-post beror på hur din Nessie är installerat. Där det inte är gjort säger fliken <strong>E-post är inte tillgänglig här ännu.</strong>"
+    "note": "E-post beror på hur din Nessie är installerat. Där det inte är gjort säger Åtkomst <strong>E-post är inte tillgänglig här ännu.</strong>"
   },
   "phone": {
     "title": "Dess röst i telefon",
-    "text": "<strong>Inställningar</strong> → <strong>Telefonröst</strong> väljer modellen och rösten som agenten talar med i ett telefonsamtal. Teamets telefonnummer i sig sätts upp i Clients; se <crm>telefonnummer och kundkanaler</crm>."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten som agenten talar med i ett telefonsamtal. Teamets telefonnummer i sig sätts upp i Clients; se <crm>telefonnummer och kundkanaler</crm>."
   },
   "model": {
     "title": "Välj dess modell",
     "steps": [
-      "Öppna agentens flik <strong>Inställningar</strong> och gå till <strong>Modell</strong>.",
-      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå. Varje visar ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en mer kapabel nivå tänker hårdare och kostar mer för samma arbete.",
-      "Öppna <strong>Fler alternativ</strong> för den exakta modellen, dess <strong>Ansträngning</strong> (hur hårt modellen tänker) och <strong>Arbetskontext</strong>, som kan låta agenten avgöra vad den ska komma ihåg i långa uppgifter."
+      "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
+      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå tänker hårdare och kostar mer för samma arbete.",
+      "Öppna <strong>Fler alternativ</strong> för att i stället köra agenten på en av dina egna modeller, för att ställa in <strong>Ansträngning</strong> (hur hårt modellen tänker) på din egen modell, och för <strong>Arbetskontext</strong>, som kan låta agenten avgöra vad den ska komma ihåg i långa uppgifter."
     ],
     "notes": [
-      "Vilka modeller din organisation erbjuder väljs under <strong>Admin</strong> → <strong>AI-modeller</strong>. En modell du inte hittar är inte påslagen där.",
+      "Du väljer en nivå, aldrig en modell med namn. De som driver Nessie väljer modellen bakom varje nivå och hur hårt den tänker. När de byter den använder din agent den nya modellen från sin nästa körning.",
+      "Modellerna bakom nivåerna beror också på var din organisation tillåter att dess modeller körs; se <residency>Var organisationens modeller körs</residency>.",
       "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
-      "Om en agents modell inte längre är tillgänglig säger fliken Om det, och den startar inget nytt arbete förrän du väljer en annan.",
+      "Om ingen modell är konfigurerad för var ditt teams modeller får köras säger modellfältet det. Välj en av dina egna modeller, eller be en ägare eller administratör att ändra var modeller körs.",
       "För att köra den på en modell du själv är värd, med Ollama eller en annan modellserver på din egen dator eller ditt lokala nätverk, se <localModels>AI-modeller på dina egna datorer</localModels>. Lokala modeller går aldrig över till en molnleverantör."
     ],
+    "residency": {
+      "title": "Var organisationens modeller körs",
+      "intro": "Ägare och administratörer väljer var organisationens modeller får köras. Varje agent på en nivå använder då bara modeller som är värdade där.",
+      "steps": [
+        "Öppna <strong>Admin</strong> → <strong>AI-modeller</strong>.",
+        "Under <strong>Var modeller körs</strong>, välj <strong>Bara Europa</strong>, <strong>Europa och USA</strong> eller <strong>Var som helst</strong>. Varje val visar vilka modeller människor får med det.",
+        "Tryck på <strong>Ändra</strong> för att bekräfta. Agenter använder de nya modellerna från sin nästa körning.",
+        "För att välja något snävare för ett team, byt från <strong>Organisation</strong> till teamet överst på sidan. Slå på <strong>Lås var modeller körs för alla team</strong> för att hindra team från att välja egna."
+      ],
+      "words": [
+        "<strong>Bara Europa</strong> — modeller som är värdade i Europeiska unionen.",
+        "<strong>Europa och USA</strong> — lägger till modeller som är värdade i USA.",
+        "<strong>Var som helst</strong> — lägger till alla andra leverantörer, inklusive de som är värdade i Kina. Ofta lägst kostnad. En organisation som inte valt något använder detta.",
+        "<strong>Ingen modell är konfigurerad för detta på den här Nessie</strong> — det valet kan inte väljas. Fråga den som driver din Nessie."
+      ],
+      "notes": [
+        "Ett team kan välja något snävare än sin organisation, aldrig bredare.",
+        "Valet omfattar de modeller din organisation betalar för. En modell på en persons egen dator förblir tillgänglig för den personen; <strong>AI på människors egna datorer</strong> på samma sida tillåter eller stoppar den uppsättningen."
+      ]
+    },
     "computer": {
       "title": "Kör den på Codex eller Claude Code på din dator",
       "intro": "Om Codex eller Claude Code är installerat och inloggat på en dator du parkopplat med Nessie kan din agent svara med det. Din agent behåller sina instruktioner, verktyg och konversationer i Nessie; programmet på din dator skriver varje svar, med din egen OpenAI- eller Anthropic-plan.",
       "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där. Nessie Computer erbjuder varje inloggat program till teamet av sig självt; <strong>Gör tillgänglig</strong> i dess AI-avsnitt är på om du inte har stängt av det.",
       "steps": [
-        "Öppna agentens flik <strong>Inställningar</strong> och gå till <strong>Modell</strong>.",
+        "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
         "Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> följt av datorns namn.",
         "Läs noteringen under fältet: den säger att prompter och svar går till OpenAI eller Anthropic under din plan. Spara."
       ],
@@ -154,26 +173,27 @@
       "<strong>Delad</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
       "Om en agent är privat eller delad väljs när den skapas och kan inte ändras i efterhand."
     ],
-    "ownershipIntro": "<strong>Inställningar</strong> → <strong>Ägarskap</strong> visar vem som hanterar agenten:",
+    "ownershipIntro": "<strong>Avancerat</strong> → <strong>Åtkomst</strong> → <strong>Vem som får använda den</strong> visar vem som hanterar agenten:",
     "ownership": [
       "<strong>Ägs av dig</strong> — du, och ägare och administratörer i organisationen, kan ändra den.",
       "<strong>Överlåt ägarskapet till teamet</strong> — alla som kan nå agenten genom en kanal kan då redigera dess instruktioner, modell, verktyg och gränser. Den visas som <strong>Ägs av teamet</strong>.",
       "<strong>Ta över ägarskapet</strong> — gör en teamägd agent till din igen, så att bara du och ägare och administratörer i organisationen kan redigera den."
     ],
     "store": "För att ge andra team en kopia, publicera den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicering skapar en förberedd kopia: den som installerar den får en självständig agent av egen, och din agent och dess åtkomst förblir din.",
-    "figureAlt": "En agents flik Inställningar: dess namn, korta beskrivning, modellnivå och telefonröst",
-    "figureCaption": "Inställningar: vem den är och vad som kör den."
+    "figureAlt": "En agents Åtkomst, öppnad från Avancerat: vem som får använda den, vem som får ändra den och knappen Överlåt ägarskapet till teamet",
+    "figureCaption": "Åtkomst: vem som får använda agenten och vem som får ändra den."
   },
   "memories": {
     "title": "Vad den minns",
-    "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. Fliken <strong>Minnen</strong> visar vad en agent har lärt sig.",
+    "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. <strong>Avancerat</strong> → <strong>Minnen</strong> visar vad en agent har lärt sig.",
     "items": [
       "<strong>Dina</strong> innehåller hur du vill bli bemött och vad agenten lärde sig med dig. <strong>Delat med teamet</strong> innehåller det den sparar åt alla.",
       "Välj ett minne för att se var det lärdes. <strong>Rätta</strong> sparar din rättelse som ett utkast, och versionen i bruk förblir i bruk tills dess. <strong>Glöm</strong> tar bort det för alla det sparades för.",
-      "Reglaget <strong>Behåll minnen för den här agenten</strong> slutar låta den lära sig. Befintliga minnen går fortfarande att läsa, så att du kan glömma dem."
+      "Reglaget <strong>Behåll minnen för den här agenten</strong> slutar låta den lära sig. Befintliga minnen går fortfarande att läsa, så att du kan glömma dem.",
+      "När du säger till en agent att något den lärt sig har ändrats, till exempel en ny rutin eller ett nytt värde, behåller den den nya versionen och slutar använda den gamla. Vill du se hur något var förr, fråga agenten; den kan lista de tidigare versionerna med datum för när de ändrades."
     ],
     "note": "Du ser bara minnen som lärts in på platser du kan öppna.",
-    "figureAlt": "En agents flik Minnen, med ett minne öppet bredvid listan",
+    "figureAlt": "En agents Minnen, öppnad från Avancerat: reglaget Behåll minnen för den här agenten och listorna Dina och Delat med teamet",
     "figureCaption": "Minnen: läs, rätta eller glöm vad agenten lärt sig."
   },
   "specialists": {
@@ -188,7 +208,7 @@
     "notes": [
       "Agent Designer kan designa hela teamet tillsammans med dig i dess konversation, och visar diagrammet innan det sparas.",
       "En samordnare lånar aldrig ut sin egen åtkomst. Varje specialist arbetar med sin egen uppsättning och åtkomsten hos den person som bad om arbetet.",
-      "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
+      "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
       "När ett jobb körs väljer du det i diagrammet för att se dess grenar; <strong>Stoppa jobbet</strong> stoppar det."
     ],
     "figureAlt": "Ett specialistteam ritat som ett diagram: en samordnande agent med en projektledare, en forskare och en granskare",
@@ -196,7 +216,7 @@
   },
   "delete": {
     "title": "Ta bort en agent",
-    "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Inställningar</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, kalkylblad och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
+    "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Avancerat</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, kalkylblad och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
   },
   "words": {
     "title": "Vad orden betyder",
@@ -205,7 +225,7 @@
       "<strong>Privat</strong> / <strong>Delad</strong> — vem som kan se och använda agenten.",
       "<strong>Ägs av dig</strong> / <strong>Ägs av teamet</strong> — vem som kan ändra den.",
       "<strong>Hjälpare</strong> — en tillfällig agent som en annan agent startade för en del av sitt arbete.",
-      "<strong>Behöver uppmärksamhet</strong> — på fliken Om: något hindrar agenten från att arbeta som den ska, till exempel en modell som inte längre erbjuds eller ett schema som stannat. Det länkar till åtgärden."
+      "<strong>Behöver uppmärksamhet</strong> — på fliken Om: något hindrar agenten från att arbeta som den ska, till exempel en modell som inte längre erbjuds eller en utlösare som stannat. Det länkar till åtgärden."
     ]
   },
   "good": {

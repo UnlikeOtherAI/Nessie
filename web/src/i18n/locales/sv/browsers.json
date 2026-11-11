@@ -6,7 +6,7 @@
     "<strong>En person loggar in, inte agenten.</strong> Öppna teamets webbläsare från din egen konversation, logga in på kontot som vanligt och bekräfta att inloggningen delas med teamet. Därefter kan agenter med webbläsaråtkomst arbeta i det kontot.",
     "<strong>Lösenord stannar hos människor.</strong> När en sida ber om ett lösenord eller en kod anger du det i ett säkert inmatningskort. Agenten ser det aldrig och det visas aldrig i en konversation.",
     "<strong>Privat förblir privat.</strong> Dina egna konton — din privata e-post och din bank — använder en personlig inloggning som bara används i din privata konversation med dina egna agenter. Ingen annan i teamet kommer åt dem.",
-    "<strong>En reglage per agent.</strong> Webbläsaråtkomst är ett reglage på agentens flik Åtkomst. En agent utan åtkomst öppnar aldrig webbläsaren."
+    "<strong>En reglage per agent.</strong> Webbläsaråtkomst är ett reglage under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong>. En agent utan åtkomst öppnar aldrig webbläsaren."
   ] },
   "control": { "title": "Titta, ta över och lämna tillbaka", "text": "Du kan följa vilken agents webbläsare som helst medan den arbetar, ta kontrollen när som helst och lämna tillbaka den. Innan agenten går till en webbplats som den inte fått i uppdrag att använda frågar den dig. Skärmbilder och filer den hämtar hamnar i Dokument, där teamet kan se dem. Arbetet sker i kanalen som allt annat: agenten berättar vad den gjorde, en person rättar den och nästa gång gör den på det sättet.", "guide": "<guide>Webbläsarguiden</guide> går igenom varje knapp med bilder." },
   "jobs": { "title": "Vad team använder det till", "items": [
