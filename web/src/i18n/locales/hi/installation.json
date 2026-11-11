@@ -48,7 +48,7 @@
   },
   "configuration": {
     "heading": "कॉन्फ़िगरेशन",
-    "layers": "रनटाइम कॉन्फ़िगरेशन परतों में लागू होता है: API और worker में read-only माउंट की गई <code>nessie.config.json</code> फ़ाइल, जिसके ऊपर environment variables लागू होते हैं। दोनों के बीच मैपिंग <code>ConfigEnvMap</code> है, जो <code>packages/config</code> में है; यही आधिकारिक सूची है।",
+    "layers": "रनटाइम कॉन्फ़िगरेशन परतों में लागू होता है: API और worker में read-केवल माउंट की गई <code>nessie.config.json</code> फ़ाइल, जिसके ऊपर environment variables लागू होते हैं। दोनों के बीच मैपिंग <code>ConfigEnvMap</code> है, जो <code>packages/config</code> में है; यही आधिकारिक सूची है।",
     "mode": "<code>NESSIE_MODE</code> तैनाती का स्वरूप चुनता है: <code>local</code> (डिफ़ॉल्ट और डेवलपर तरीका), <code>hosted</code> या <code>selfHosted</code> — self-hosted इंस्टॉल इसी का उपयोग करता है। यह dev login बंद करता है और CORS allowlist अनिवार्य करता है।",
     "tableIntro": "<code>selfHosted</code> तैनाती इनके बिना शुरू नहीं होगी या काम नहीं करेगी:",
     "columns": { "variable": "वेरिएबल", "why": "कारण" },

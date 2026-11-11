@@ -9,7 +9,7 @@
     "title": "इसे कहाँ खोजें",
     "items": [
       "मुख्य नेविगेशन में <strong>Clients</strong> दबाइए। वह <strong>डैशबोर्ड</strong> पर खुलता है।",
-      "Clients मेनू में <strong>इनबॉक्स</strong> है, जिसमें <strong>सभी</strong>, <strong>मेरे</strong> और <strong>असाइन नहीं</strong> हैं; फिर <strong>खाते</strong> के अंतर्गत हर चैनल की एक पंक्ति, और <strong>Lifecycle</strong> के अंतर्गत हर चरण की एक पंक्ति।",
+      "Clients मेनू में <strong>इनबॉक्स</strong> है, जिसमें <strong>सभी</strong>, <strong>मेरे</strong> और <strong>असाइन नहीं</strong> हैं; फिर <strong>खाते</strong> के अंतर्गत हर चैनल की एक पंक्ति, और <strong>जीवनचक्र</strong> के अंतर्गत हर चरण की एक पंक्ति।",
       "<strong>कार्य</strong>, मेनू के ऊपर, उन फ़ॉलो-अप की सूची देता है जो आपकी टीम को करने हैं।",
       "पूरी टीम की सेटिंग <strong>एडमिन</strong> › <strong>Clients</strong> के अंतर्गत हैं: <strong>चैनल</strong>, <strong>सहेजे गए जवाब</strong> और <strong>भाषाएँ और अनुवाद</strong>।"
     ]
@@ -98,7 +98,7 @@
         "meaning": "बिना संदेशों के कुछ समय बाद यह अपने आप बंद हो गई।"
       },
       {
-        "term": "Lifecycle",
+        "term": "जीवनचक्र",
         "meaning": "वह चरण जिस पर ग्राहक है, संभावित ग्राहक से लेकर क्लाइंट तक, जैसा आपका CRM उसे नाम देता है।"
       },
       {
