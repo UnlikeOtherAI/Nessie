@@ -14,12 +14,26 @@ type CompletionOutcome =
   | { kind: 'cancelled' }
   | { kind: 'finish'; text: string; incompleteReason?: LoopResult['incompleteReason'] }
 
+/**
+ * How many reviews in a row may send a run back when it answers again without
+ * calling a tool. Some runs need several nudges before they act: on production
+ * in the fortnight to 11 November 2026 the longest such streak that went on to
+ * do work was four reviews. Four runs never did. Their streaks ran to 56, 324,
+ * 363 and 371 reviews, each re-reading the whole run, and the 1,082 reviews
+ * past this limit were 54% of all inference cost. No streak fell between five
+ * and fifty-five. Past the limit the next answer is published as it stands.
+ * Tool work between reviews starts the count again, so a run that is working
+ * is never stopped by it.
+ */
+export const MAX_REVIEWS_WITHOUT_WORK = 8
+
 /** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {
   allInvocations: InvocationRecord[]
   cancelled: () => Promise<boolean>
   deliveredToConversation: boolean
-  followUp: { attempts: number }
+  /** `attempts` is every review that sent the run back; `withoutWork` those in a row with no tool call since. */
+  followUp: { attempts: number; withoutWork: number }
   lastAssistantText: string
   messages: ProviderMessage[]
   outputFinalization: OutputFinalizationState
@@ -54,10 +68,14 @@ export const resolveLoopCompletion = async (input: {
       incompleteReason: finalization.reason === 'length' ? 'provider_output_limit' : 'empty_provider_response',
     }
   }
-  if (result.toolCalls.length > 0) return { kind: 'tools' }
+  if (result.toolCalls.length > 0) {
+    input.followUp.withoutWork = 0
+    return { kind: 'tools' }
+  }
   outputFinalization.pending = false
   if (input.reviewCompletion && safeOutputText && !input.deliveredToConversation
-    && !(outputFinalization.used && outputFinalization.noTools)) {
+    && !(outputFinalization.used && outputFinalization.noTools)
+    && input.followUp.withoutWork < MAX_REVIEWS_WITHOUT_WORK) {
     let malformedOutput: string | undefined
     let malformedIssues: string[] | undefined
     // One protocol repair, with the same usage accounting and cancellation as the
@@ -83,6 +101,7 @@ export const resolveLoopCompletion = async (input: {
       if (!review) throw new Error('Completion review returned no decision')
       if (review.needsFollowUp) {
         input.followUp.attempts += 1
+        input.followUp.withoutWork += 1
         appendAnswer()
         instruction('The completion review says needsFollowUp=true. Continue only the authorized unfinished '
           + 'work, or explain the concrete blocker. Do not repeat completed actions. '
