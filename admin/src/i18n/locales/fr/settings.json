@@ -468,8 +468,6 @@
       "description": "Paramètres hérités par cette équipe ou définis pour elle.",
       "title": "Paramètres de l’équipe",
       "modelsGroup": "Modèles",
-      "modelsTitle": "Modèles disponibles",
-      "modelsValue": "Modèles autorisés par la politique",
       "localComputersTitle": "Ordinateurs locaux",
       "localComputersAllowed": "Autorisé",
       "localComputersDisabled": "Non autorisé",
@@ -493,7 +491,8 @@
       "lockedKeys_few": "{{count}} clés verrouillées à un niveau supérieur",
       "lockedKeys_many": "{{count}} clés verrouillées à un niveau supérieur",
       "ownKeys_few": "{{count}} clés disponibles pour cette équipe",
-      "ownKeys_many": "{{count}} clés disponibles pour cette équipe"
+      "ownKeys_many": "{{count}} clés disponibles pour cette équipe",
+      "residencyTitle": "Où fonctionnent les modèles"
     },
     "inOrganization": "une équipe de {{organization}}",
     "inOrganizationTitle": "Une équipe de {{organization}}",

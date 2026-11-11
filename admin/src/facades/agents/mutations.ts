@@ -4,6 +4,7 @@ import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
   AgentEffort,
+  AgentModelTier,
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
   RestoreAgentCoreDocumentBodySchema,
@@ -39,6 +40,11 @@ export const useCreateAgent = () => {
       contextStrategy?: 'standard' | 'agent_managed'
       executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
       model?: string
+      /**
+       * The tier of the organisation's models the agent runs on. Sent instead
+       * of a `provider`/`model` pair, which only a person's own model carries.
+       */
+      modelTier?: AgentModelTier
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
        * `null` — the value a Ledger model sends — leaves the agent on the
@@ -77,6 +83,8 @@ export const useUpdateAgent = () => {
       effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
       model?: string
+      /** See `useCreateAgent`: the organisation's tier, in place of a pair. */
+      modelTier?: AgentModelTier
       /** See `useCreateAgent`: which linked account the model spends. */
       modelSubscriptionId?: string | null
       name?: string

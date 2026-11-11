@@ -498,7 +498,7 @@
       "modelUnavailable": "{{model}} — indisponible",
       "modelBusy": "Attendez la fin des tâches utilisant cette connexion, puis choisissez à nouveau le modèle.",
       "modelChanged": "La connexion ou la liste des modèles a changé. Actualisez la page et choisissez à nouveau.",
-      "modelDenied": "Votre équipe n’autorise pas ce modèle. Choisissez un autre modèle.",
+      "modelDenied": "Votre équipe a désactivé la génération de réponses via les ordinateurs. Demandez à un administrateur de l’équipe de l’activer.",
       "modelFailed": "Impossible d’enregistrer le modèle. Vérifiez que l’ordinateur est connecté et réessayez."
     },
     "openComputer": "Ouvrir l’ordinateur",

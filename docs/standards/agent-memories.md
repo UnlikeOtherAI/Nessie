@@ -18,10 +18,10 @@ described below.
 ## Home and doorways
 
 - **The Memories view** lives on the agent profile in Admin → Agents →
-  the agent → Memories (`/admin/agents/:agentId?tab=memories`). The profile's
-  existing URL-backed tab strip opens `AgentLearningPane` without the
+  the agent → Advanced → Memories (`/admin/agents/:agentId?tab=memories`, the
+  address it has always had). The profile's Advanced tab opens `AgentLearningPane` without the
   configuration Designer; its controls and rows keep their natural height. Built-in agents
-  keep only their supported tabs. Documents in the Instructions tab and the
+  keep only their supported tabs. Documents under the Advanced tab and the
   Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether
@@ -350,6 +350,9 @@ does not start.
     measured that and chose the 5 %. `searchThoughtCandidatesInScopes` orders
     its rows by that score itself: it joins the ranked rows back to `thoughts`,
     a join keeps no order, and recall keeps the first rows it is given.
+    A recalled thought whose cosine is under its embedding model's floor
+    (`THOUGHT_FLOORS`, 0.60 for `jina-embeddings-v3`) is left out of the memory
+    block; a model without a measured floor keeps every thought.
   - **Reported to the memory service.** After the run, the worker reports the
     outcome of each applied learned memory as `use` with `kind: 'outcome'`,
     `outcome` `pass` or `fail`, `mode: 'production'` and the source as

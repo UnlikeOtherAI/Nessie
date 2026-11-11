@@ -290,9 +290,9 @@ export const codingBridgeArguments = (
       return { message: key ?? args.data, sessionId: args.sessionId, terminal: true }
     }
     case CODING_SESSION_TOOL_NAMES.list:
-      return { ...(args.search === undefined ? {} : { search: args.search }),
-        ...(args.provider === undefined ? {} : { provider: args.provider }),
-        ...(args.cursor === undefined ? {} : { cursor: args.cursor }) }
+      return { ...(text(args.search) ? { search: text(args.search) } : {}),
+        ...(text(args.provider) ? { provider: text(args.provider) } : {}),
+        ...(text(args.cursor) ? { cursor: text(args.cursor) } : {}) }
     case CODING_SESSION_TOOL_NAMES.start: {
       const path = text(args.path)
       const title = text(args.title)

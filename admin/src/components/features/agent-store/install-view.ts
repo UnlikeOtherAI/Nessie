@@ -1,5 +1,12 @@
-import type { AgentInstallBody, AgentInstallPlan, AgentListingCounts } from '@nessie/schemas'
+import {
+  resolveModelTierAssignment,
+  type AgentInstallBody,
+  type AgentInstallPlan,
+  type AgentListingCounts,
+} from '@nessie/schemas'
+import type { AgentInstallRequest } from '../../../facades/agent-store/hooks'
 import type { AgentModelOption } from '../../../lib/api-client'
+import { tierOfOption } from '../model-tiers/tier-options'
 import { listingLearnedTotal } from './agent-store-view'
 
 /**
@@ -16,18 +23,23 @@ export type InstallFormState = {
   visibility: AgentInstallBody['visibility']
 }
 
-/** The option the plan's resolved model names, among the ones this person may choose. */
+/**
+ * The tier the dialog starts on: the one the listing recommends, or, where
+ * this team is not offered it, the nearest tier it is. A recommendation is
+ * always a tier, so it never spends a personal plan the installer did not
+ * pick; a listing that recommends none leaves the choice to the installer.
+ */
 export const planModelOption = (
   plan: AgentInstallPlan,
   options: readonly AgentModelOption[],
-): AgentModelOption | null =>
-  plan.model
-    ? options.find((option) =>
-      option.provider === plan.model?.provider
-      && option.model === plan.model.model
-      // A recommendation never spends a personal plan the installer did not pick.
-      && (option.source ?? 'ledger') === 'ledger') ?? null
-    : null
+): AgentModelOption | null => {
+  const offered = options.flatMap((option) => {
+    const tier = tierOfOption(option)
+    return tier && !option.selectionDisabled ? [{ option, tier }] : []
+  })
+  const wanted = plan.modelTier ?? plan.modelHint?.tier ?? null
+  return wanted ? resolveModelTierAssignment(offered, wanted)?.option ?? null : null
+}
 
 export const initialInstallState = (
   plan: AgentInstallPlan,
@@ -58,9 +70,10 @@ export const installGroups = (counts: AgentListingCounts): {
 export const canSubmitInstall = (state: InstallFormState): boolean =>
   state.name.trim().length > 0 && state.model !== null
 
-export const installBody = (state: InstallFormState, plan: AgentInstallPlan): AgentInstallBody | null => {
+export const installBody = (state: InstallFormState, plan: AgentInstallPlan): AgentInstallRequest | null => {
   if (!state.model || state.name.trim().length === 0) return null
   const groups = installGroups(plan.counts)
+  const modelTier = tierOfOption(state.model)
   return {
     // Only connected apps can be on, whatever the set holds.
     apps: plan.apps
@@ -72,10 +85,12 @@ export const installBody = (state: InstallFormState, plan: AgentInstallPlan): Ag
       learned: groups.learned > 0 && state.include.learned,
       schedules: groups.schedules > 0 && state.include.schedules,
     },
-    model: state.model.model,
-    modelSubscriptionId: state.model.modelSubscriptionId ?? null,
+    ...(modelTier ? { modelTier } : {
+      model: state.model.model,
+      modelSubscriptionId: state.model.modelSubscriptionId ?? null,
+      provider: state.model.provider,
+    }),
     name: state.name.trim(),
-    provider: state.model.provider,
     tools: plan.tools.filter((tool) => state.tools.has(tool.id)).map((tool) => tool.id),
     visibility: state.visibility,
   }

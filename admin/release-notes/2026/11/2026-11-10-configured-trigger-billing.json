@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep saved billing identity for issue-arrival triage",
+  "changes": [
+    "Configured agent triggers retain their saved authorizer for model billing, so issue-arrival triage can run without a person sending a message.",
+    "The run remains agent-authored and keeps its existing tool permissions and selected-team boundary."
+  ]
+}

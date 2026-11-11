@@ -340,8 +340,8 @@ Root app layout:
   verified against its approval row, organization, direct run lineage, tool
   name, and argument hash, then consumed at dispatch. The token and the full
   resume state are server-only and never appear in approval responses.
-- A tool rule with `conditions.reviewMode: 'auto'` runs one `NESSIE_UTILITY_MODEL`
-  reviewer after deterministic authorization and before dispatch, only for unsafe
+- A tool rule with `conditions.reviewMode: 'auto'` runs one utility-model
+  reviewer (the organisation's Low tier for the run's team) after deterministic authorization and before dispatch, only for unsafe
   builtins, real remote MCP calls, and the executor actuation operations
   `browser.act` / `command.run` (offered to the model as `executor_browser_act` /
   `executor_command_run`; the dotted spelling stays the registry id and the audit action).

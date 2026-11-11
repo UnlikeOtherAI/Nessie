@@ -1,10 +1,12 @@
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, isRequesterIdentityRefusal, providerFailureDetails,
   recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
-import type { AuthorizedActionContext, CrmWatchEvent, CrmWatchConfig } from '@nessie/schemas'
+import { reasoningEffortForAgentEffort,
+  type AuthorizedActionContext, type CrmWatchEvent, type CrmWatchConfig } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { runInferenceGraph } from '../run/inference.js'
+import { resolveUtilityModel } from '../run/execute/utility-model.js'
 import { createProviderRequestHeadersResolver } from '../run/inference-identity.js'
 
 const Decision = z.object({ match: z.boolean(), sufficientEvidence: z.boolean(),
@@ -45,12 +47,16 @@ export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerId
   const attribution = { ...attributionFromActorContext(actor, { agentId: null, runId: null,
     systemComponent: 'crm-record-watch' }), actorType: 'user' as const }
   const model = loadConfig().model
+  // The watching team's Low tier; a residency with no model cannot judge.
+  const target = await resolveUtilityModel(deps.prisma, {
+    organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+  }, 'low')
+  if (!target) throw new CrmWatchCriteriaError('CRM_WATCH_JUDGEMENT_UNAVAILABLE')
   const result = await runInferenceGraph(deps.prisma, {
     actorContext: actor, organizationId: actor.tenant.organizationId,
-    agent: { id: 'crm-record-watch', model: model.modelName ?? null,
-      provider: model.serviceId ?? model.provider, routingProfileId: null },
+    agent: { id: 'crm-record-watch', model: target.model, provider: target.provider, routingProfileId: null },
     modelConfig: model, stream: false, maxOutputTokensOverride: 220,
-    reasoningEffort: 'low', responseFormat: { type: 'json_object' },
+    reasoningEffort: reasoningEffortForAgentEffort(target.effort), responseFormat: { type: 'json_object' },
     requestHeadersForProvider: createProviderRequestHeadersResolver({ attribution,
       ledgerIdentity: deps.ledgerIdentity }),
     baseMessages: [{ role: 'system', content: [

@@ -468,8 +468,6 @@
       "description": "Ajustes que este equipo hereda o controla.",
       "title": "Configuración del equipo",
       "modelsGroup": "Modelos",
-      "modelsTitle": "Modelos disponibles",
-      "modelsValue": "Modelos permitidos por la política",
       "localComputersTitle": "Ordenadores locales",
       "localComputersAllowed": "Permitido",
       "localComputersDisabled": "No permitido",
@@ -493,7 +491,8 @@
       "lockedKeys_few": "{{count}} claves bloqueadas en un nivel superior",
       "lockedKeys_many": "{{count}} claves bloqueadas en un nivel superior",
       "ownKeys_few": "{{count}} claves disponibles para este equipo",
-      "ownKeys_many": "{{count}} claves disponibles para este equipo"
+      "ownKeys_many": "{{count}} claves disponibles para este equipo",
+      "residencyTitle": "Dónde funcionan los modelos"
     },
     "inOrganization": "un equipo de {{organization}}",
     "inOrganizationTitle": "Un equipo de {{organization}}",

@@ -1,12 +1,21 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AgentModelFundingSchema, SetAgentModelFundingSchema } from '@nessie/schemas'
-import type { z } from 'zod'
+import { AgentModelFundingSchema, type AgentModelTier } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { accountKeys } from '../accounts/keys'
 import { agentKeys } from './keys'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+
+/**
+ * What a person chooses for an agent they fund: one of their own models, a
+ * model on their own computer through its approved binding, or — for a
+ * built-in's private choice — one of the organisation's tiers. `null`
+ * withdraws the choice.
+ */
+export type AgentModelFundingSelection =
+  | { localInferenceBindingId?: string; model: string; provider: string; subscriptionId?: string }
+  | { modelTier: AgentModelTier }
 
 const path = (agentId: string, teamId?: string) =>
   `/api/agents/${encodeURIComponent(agentId)}/model-funding${teamId ? `?teamId=${encodeURIComponent(teamId)}` : ''}`
@@ -24,7 +33,7 @@ export const useAssignAgentModelFunding = (agentId: string, teamId?: string) => 
   const client = useApiClient()
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (input: z.infer<typeof SetAgentModelFundingSchema>) =>
+    mutationFn: (input: { expectedVersion: string | null; selection: AgentModelFundingSelection | null }) =>
       client.put(path(agentId, teamId), input, undefined, AgentModelFundingSchema),
     onSuccess: () => Promise.all([
       cache.invalidateQueries({ queryKey: agentKeys.all }),

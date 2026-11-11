@@ -164,13 +164,13 @@
     "join": "Join",
     "searchMessages": "Search messages",
     "systemManaged": "System managed",
-    "details": "Details"
+    "details": "Details",
+    "openAgentPage": "Open agent page"
   },
   "tabs": {
     "conversations": "Conversations",
     "messages": "Messages",
     "files": "Files",
-    "agent": "Agent",
     "agents": "Agents",
     "todos": "To-dos",
     "triggers": "Triggers",
@@ -329,9 +329,12 @@
     "loadFailed": "Couldn't load these tickets."
   },
   "files": {
-    "unavailable": "File browsing isn’t available yet",
-    "messageAttachments": "You can open files from the messages they’re attached to.",
-    "openMessages": "View messages"
+    "caption": "Files sent in this conversation, newest first.",
+    "captionWithAgent": "Every file you and {{name}} have sent each other, newest first.",
+    "empty": "No files have been sent in this conversation yet.",
+    "emptyWithAgent": "You and {{name}} haven’t sent each other any files yet.",
+    "loadError": "The files could not be loaded.",
+    "agentDocuments": "{{name}}’s documents"
   },
   "assistantPresences": {
     "title": "Personal Assistant presences",
@@ -350,14 +353,7 @@
     "title": "Agents in this channel",
     "description": "Open one to see its identity, tools, to-dos, and triggers.",
     "create": "Create agent",
-    "empty": "No agents are bound to this channel yet.",
-    "edit": "Edit agent",
-    "instructions": "Instructions",
-    "noSystemPrompt": "No system prompt configured for this agent yet.",
-    "noCustomSystemPrompt": "No custom system prompt configured.",
-    "tools": "Tools",
-    "toolsDescription": "Everything {{name}} can reach in a run.",
-    "open": "Open agent"
+    "empty": "No agents are bound to this channel yet."
   },
   "userInfo": {
     "conversationUnavailable": "Conversation unavailable",

@@ -888,9 +888,6 @@
     "modeAutomatic": "Automatisch übersetzen",
     "teamTranslation": "KI-Übersetzung für dieses Team",
     "aiTranslation": "KI-Übersetzung",
-    "model": "Übersetzungsmodell",
-    "chooseModel": "Modell auswählen",
-    "chooseModelFirst": "Wählen Sie ein Modell, um sie einzuschalten.",
     "loading": "Übersetzungseinstellungen werden geladen…",
     "loadFailed": "Die Übersetzungseinstellungen konnten nicht geladen werden.",
     "noLanguages": "Keine Sprachen ausgewählt",
@@ -915,7 +912,11 @@
     "sentToClientIn": "An den Kunden auf {{language}} gesendet",
     "unknownLanguage": "Unbekannte Sprache",
     "translateFailed": "Diese Nachricht konnte nicht übersetzt werden. Versuchen Sie es erneut.",
-    "sendFailed": "Die Antwort konnte nicht übersetzt werden. Sie wurde nicht gesendet."
+    "sendFailed": "Die Antwort konnte nicht übersetzt werden. Sie wurde nicht gesendet.",
+    "level": "Übersetzungsstufe",
+    "chooseLevel": "Stufe wählen",
+    "chooseLevelFirst": "Wählen Sie eine Stufe, um dies einzuschalten.",
+    "noLevels": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet."
   },
   "services": {
     "title": "Dienste",

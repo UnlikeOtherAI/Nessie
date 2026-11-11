@@ -23,7 +23,7 @@ try {
       : ['collapsed', 'standard', 'peak', 'missing', 'currency', 'non_token', 'dynamic', 'invalid',
           'loading', 'error', 'no_collection', 'partial', 'free', 'conditions', 'expired']
     for (const state of shots) {
-      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&prices=${state}`, { timeout: 120_000 })
+      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=plan&tab=models&help=0&prices=${state}`, { timeout: 120_000 })
       const table = page.getByRole('table', { name: 'Models', exact: true })
       try { await table.waitFor() } catch (error) {
         throw new Error(`${error.message}\nPage errors: ${errors.join('\n')}\nServer: ${server.output().slice(-5000)}`)
@@ -56,11 +56,10 @@ try {
           if (state === 'expired') assert.equal(await page.getByText('Price evidence expired', { exact: true }).count(), 4)
           if (state === 'conditions') await page.getByText('Provider receipt required', { exact: false }).waitFor()
         }
-        // The independent switch must not trigger the row's disclosure.
+        // The independent Test button must not trigger the row's disclosure.
         if (state === 'collapsed') {
-          await first.getByRole('switch').click()
+          await first.getByRole('button', { exact: true, name: 'Test' }).click()
           assert.equal(await button.getAttribute('aria-expanded'), 'false')
-          await first.getByRole('switch').click()
         }
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,

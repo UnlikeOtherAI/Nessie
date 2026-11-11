@@ -11,12 +11,9 @@ import {
   TEAM,
   USER,
   agent,
-  effectiveTiers,
-  installationSettings,
   modelOptions,
-  organisationSettings,
+  tierOffers,
   tools,
-  withEstimates,
 } from './fixture-data'
 
 /**
@@ -29,8 +26,6 @@ import {
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
 const superAdmin = params.get('super') !== '0'
-const sharedDefault = { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
-  displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' as const }
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
   modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
@@ -49,7 +44,8 @@ const state = {
     ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
   } : {}) },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
-    sharedDefault: builtin ? sharedDefault : null,
+    // A built-in's shared row runs on a level; a person's private choice sits over it.
+    sharedTier: builtin ? 'medium' as const : null,
     version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
     canRevoke: builtin && params.get('grant') === 'stale', options: [],
   } as z.infer<typeof AgentModelFundingSchema>,
@@ -57,12 +53,6 @@ const state = {
     model: null as string | null, voice: null as string | null },
   listReads: [] as string[],
   designerRequests: [] as unknown[],
-  installation: installationSettings(params.get('installation') === 'empty'),
-  organisation: organisationSettings(
-    params.get('locked') === 'installation',
-    params.get('own') === '1',
-    params.get('installation') !== 'empty',
-  ),
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
   unanswered: [] as string[],
   writes: [] as Recorded[],
@@ -95,9 +85,8 @@ const get = async (path: string): Promise<unknown> => {
       if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
       if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
-      return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+      return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
     case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
-    case '/api/inference/routing-profiles/offered': return []
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
     case '/api/voice/telephone/models': return {
       protocolVersion: '2',
@@ -109,9 +98,7 @@ const get = async (path: string): Promise<unknown> => {
         { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
     }
     case `/api/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
-    case '/api/inference/model-tiers': return effectiveTiers(levels)
-    case '/api/inference/model-tiers/installation': return state.installation
-    case '/api/inference/model-tiers/settings': return state.organisation
+    case '/api/inference/tiers': return tierOffers(levels)
     case '/api/settings/scoped': return { settings: [] }
     case '/api/tools': return tools
     case '/api/mcp/tools': return []
@@ -129,6 +116,7 @@ const get = async (path: string): Promise<unknown> => {
     case `/api/agents/${AGENT_ID}/status`: return null
     case `/api/agents/${AGENT_ID}/mailbox`: return null
     case `/api/agents/${AGENT_ID}/triggers`: return []
+    case `/api/agents/${AGENT_ID}/run-failures`: return { failures: [] }
     case `/api/agents/${AGENT_ID}/availability`: return null
     case `/api/agents/${AGENT_ID}/docs`:
       if (params.get('instructions') === 'refused') throw new Error('The instructions could not be read.')
@@ -182,30 +170,6 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
   if (path === '/api/auth/me/preferences') {
     state.preferences = { ...state.preferences, ...(body as Record<string, unknown>) }
     return me()
-  }
-  if (path === '/api/inference/model-tiers/installation') {
-    const next = body as { locked?: boolean; value: typeof state.installation.value }
-    state.installation = {
-      ...state.installation,
-      locked: next.locked ?? false,
-      // The server answers a save with the estimates the new setup produces.
-      preview: next.value ? withEstimates(next.value.tiers, next.value) : [],
-      value: next.value,
-    }
-    return state.installation
-  }
-  if (path === '/api/inference/model-tiers/settings') {
-    const next = body as { value: typeof state.organisation.own.value }
-    state.organisation = {
-      ...state.organisation,
-      own: { locked: false, value: next.value },
-      resolved: {
-        ...state.organisation.resolved,
-        setAtScope: next.value ? 'organization' : 'installation',
-        value: next.value ?? state.organisation.above.value,
-      },
-    }
-    return state.organisation
   }
   if (path === `/api/agents/${AGENT_ID}`) {
     if (params.get('refuse') === 'web') throw new Error('The fixture refused this write.')
@@ -273,12 +237,12 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
     if (aborted) return
     await call('2', 'set_role', { role: 'Customer support' })
     await call('3', 'set_system_prompt', { content: INSTRUCTIONS })
-    await call('4', 'set_model', { model: 'gpt-5-mini', provider: 'openai' })
+    await call('4', 'set_model', { model: 'medium', provider: 'nessie/tier' })
     await call('5', 'batch_toggle_tools', {
       tools: ['web_search', 'web_fetch', 'http_fetch'].map((toolId) => ({ enabled: false, toolId })),
     })
     send('text.delta', {
-      content: 'I chose Standard: answering from order details is routine, but it has to read them carefully. '
+      content: 'I chose Medium: answering from order details is routine, but it has to read them carefully. '
         + 'I left the web off, because everything it needs is in your own systems.',
     })
     if (!aborted) controller.close()

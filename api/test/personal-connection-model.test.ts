@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, ObservedLocalModelSchema } from '@nessie/schemas'
 import { readPersonalConnectionModel } from '@nessie/team-admin'
-import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
-import { authenticateLocalInferenceDaemonEnvelope } from '../src/services/local-inference-daemon-intake.js'
+import { signLocalInferenceEnvelope, verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
+import { authorizeLocalInferenceDaemon } from '../src/services/local-inference-daemon-auth.js'
 import { recordLocalInferenceHeartbeat } from '../src/services/local-inference-daemon-messages.js'
 import { selectPersonalConnectionModel } from '../src/services/personal-connection-model.js'
 import { listLocalInferenceModelOptions } from '../src/services/local-inference-model-options.js'
@@ -61,8 +62,20 @@ dbTest('a connection changes its private agents to the exact discovered model wi
 dbTest('concurrent connection choices use a revision fence and change the binding only once', async t => {
   const f = await setup(t)
   await f.finish()
-  const results = await Promise.allSettled([selectPersonalConnectionModel(f.prisma, f.input),
-    selectPersonalConnectionModel(f.prisma, { ...f.input, modelName: f.luna.name, manifestDigest: f.luna.manifestDigest })])
+  let arrived = 0
+  let release!: () => void
+  const barrier = new Promise<void>(resolve => { release = resolve })
+  const racing = new Proxy(f.prisma, { get(target, property) {
+    if (property !== '$transaction') return Reflect.get(target, property)
+    return async (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => {
+      if (++arrived === 2) release()
+      await barrier
+      return target.$transaction(work)
+    }
+  } })
+  const results = await Promise.allSettled([selectPersonalConnectionModel(racing, f.input),
+    selectPersonalConnectionModel(racing, { ...f.input, modelName: f.luna.name, manifestDigest: f.luna.manifestDigest })])
+  assert.equal(arrived, 2)
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
   const refused = results.find(result => result.status === 'rejected')
   assert.ok(refused && refused.status === 'rejected')
@@ -81,7 +94,7 @@ dbTest('a private Personal Assistant choice updates only its owner overlay', asy
     organizationId_agentId_scopeUserId: { organizationId: f.seed.organizationId,
       agentId: agent.id, scopeUserId: f.owner.id } } })
   assert.equal(grant.model, f.terra.name)
-  assert.equal(grant.localInferenceBindingId, f.binding.id)
+  assert.equal(grant.localInferenceBindingId, (await f.binding()).id)
 })
 
 dbTest('the HTTP control is owner and selected-team scoped, with no invented model or account substitution', async t => {
@@ -131,13 +144,15 @@ dbTest('the named account reaches Nessie only through its current signed heartbe
     header: { purpose: 'heartbeat', hostId: f.host.id, organizationId: f.seed.organizationId,
       connectionEpoch: '1', executorConnectionEpoch: '1', protocolVersion: 1,
       sequence: 1, sentAt: new Date().toISOString() } })
-  const daemon = await authenticateLocalInferenceDaemonEnvelope(f.prisma, { config: f.config,
-    envelope, body: heartbeat, purpose: 'heartbeat' })
+  const daemon = await authorizeLocalInferenceDaemon(f.prisma, envelope, { config: f.config })
   assert.ok(daemon)
-  assert.equal(await recordLocalInferenceHeartbeat(f.prisma, { authorization: daemon.authorization,
-    heartbeat, sequence: 1, stillAuthorized: daemon.stillAuthorized }), 'recorded')
+  assert.equal(verifyLocalInferenceEnvelope({ envelope, body: heartbeat, machinePublicKey: daemon.machinePublicKey }).ok, true)
+  assert.equal(await recordLocalInferenceHeartbeat(f.prisma, { authorization: daemon,
+    heartbeat, sequence: 1 }), 'recorded')
+  assert.equal(await recordLocalInferenceHeartbeat(f.prisma, { authorization: daemon,
+    heartbeat, sequence: 1 }), 'replay')
   assert.equal((await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: f.host.id } })).displayLabel,
     'ChatGPT OR Main')
-  assert.equal(await authenticateLocalInferenceDaemonEnvelope(f.prisma, { config: f.config, envelope,
-    body: { ...heartbeat, displayLabel: 'Unsigned replacement' }, purpose: 'heartbeat' }), null)
+  assert.equal(verifyLocalInferenceEnvelope({ envelope, machinePublicKey: daemon.machinePublicKey,
+    body: { ...heartbeat, displayLabel: 'Unsigned replacement' } }).ok, false)
 })

@@ -56,15 +56,21 @@ export const SettingsRow = ({
 export const SettingsLinkRow = ({
   description,
   leading,
+  replace,
+  testId,
   title,
   to,
 }: {
   description?: ReactNode
   leading?: ReactNode
+  /** For a row that changes what this page shows rather than leaving it: no history entry. */
+  replace?: boolean
+  testId?: string
   title: ReactNode
   to: string
 }) => (
-  <Link className="settings-row settings-row-compact-action settings-row-link" to={to}>
+  <Link className="settings-row settings-row-compact-action settings-row-link" data-testid={testId}
+    replace={replace} to={to}>
     {leading ? <span className="settings-row-leading">{leading}</span> : null}
     <span className="settings-row-copy">
       <span className="settings-row-title block">{title}</span>

@@ -294,7 +294,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+- Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -349,8 +349,21 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
   the base. It checks profile tabs, Back and direct URL restoration, supported
-  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  built-in/reader boundaries, and desktop/phone Documents
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+- The agent page's tabs (About · Skills · To-dos · Sub-agents · Triggers · Advanced) use local headless
+  `@nessie/admin test:e2e:agent-page` over the agent-setup fixture (`&page=1`), with external
+  `AGENT_PAGE_EVIDENCE`; `AGENT_PAGE_PHASE=before` photographs a base revision with the tabs it had.
+  It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
+  working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
+  that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+- A conversation with one agent has no Agent section: its header's **Open agent page** action is
+  pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
+  `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the
+  local-only `node scripts/run-tests.mjs ui test/channel-retired-tab.test.ts`. The local headless
+  `test:e2e:model-account-navigation` journey follows the doorway from a new agent's conversation to its
+  page and back, and opens the old link; `test:e2e:dashboard-designer` checks the drawer's header.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
@@ -364,7 +377,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
 
-- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`. The same gate runs the agent Skills routes for a UOA-bound organisation (`api/test/agent-skills-uoa-db.test.ts`); an agent page that survives a failing tab is `admin/test/agent-read-retirement.test.ts` and the local `test:e2e:agent-skills-unreachable` journey.
 
 ## Executors
 
@@ -380,6 +393,29 @@ Package coverage, simulator replay, console checks and the headless desktop/phon
 journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
 
 ## Agents, conversations and boards
+
+- Board column handles and connected-source-only mapping: run local headless
+  `pnpm --filter @nessie/admin test:e2e:board-columns` with an external
+  `BOARD_COLUMNS_EVIDENCE` directory. The real board settings journey covers
+  desktop and phone, pointer/touch and keyboard moves, cancellation, saved
+  order after reload, failed-save recovery, adding and renaming columns, and
+  mapping scoped to this board. It also checks type drag/reload and the pencil
+  Edit action, cancellation, failed rename with draft retention and Save retry.
+  The local-only `test:ui:board-settings` Turbo task on `@nessie/admin` covers
+  type-row permissions, Edit and shared handles; it never runs in CI.
+  The ordinary admin unit gate also checks that the handle uses the icon
+  registry's three-bar `reorder` mark.
+  `BOARD_COLUMNS_CAPTURE=1` enables the bounded PR screenshots; normal runs
+  write no images. Types captures show one row editing and the other rows
+  normally, so the same frame covers Edit and the shared handles.
+  `BOARD_COLUMNS_PHASE=before` captures the
+  base revision with the same demo data and viewports. Its Vite config scans
+  the app entry and permits shared installed dependencies for that base worktree.
+  `NAV_E2E_ADMIN_MODE=preview` exercises an already-built admin bundle instead.
+  The database order
+  regression runs in `test:checklists` on `@nessie/team-admin` through Turbo
+  with an isolated migrated `DATABASE_URL`; it checks both move directions,
+  stable stages, sibling isolation and duplicate-position repair.
 
 - Board placement and default-switch concurrency: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --concurrency=2` with an isolated migrated `DATABASE_URL`; the race waits for the actual PostgreSQL lock queue. Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
 
@@ -439,7 +475,11 @@ the journey starts the source-based API and Vite server from its own checkout.
 
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
+- Done one-off schedules, the agent's Triggers tab and its paged done list use `test:index-pagination` on team-admin, API, worker and admin, and the local headless `test:e2e:agent-schedule` journey; see [done schedules verification](done-schedules.md).
+
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
+
+- An agent DM's home starts a conversation from the conversation composer ([reply threads](../standards/reply-threads.md#the-homes-message-box)). The admin's ordinary `test` holds the source rules and the draft contract (`admin/test/agent-home-first-message.test.ts`); the local-only `node scripts/run-tests.mjs ui test/agent-home-first-message-delivery.test.ts` (from `admin/`) drives the composer through a failed start, a lost answer, a reload and a retry. The local headless `test:e2e:agent-conversations` and `test:e2e:agent-suggestions` journeys send a typed first message and a suggestion against the real API and worker at desktop and phone widths, and check where the box stands and that a phone is not focused on arrival.
 
 - Structured global-agent mentions and channel invitations use `test:agent-mentions` through Turbo on API and Admin with an exclusive migrated `DATABASE_URL`; the local headless `@nessie/admin test:e2e:agent-mentions` journey checks consent, exact binding destination and trigger, typed refusal handling, draft preservation and the non-admin next step at desktop and phone widths. See [agent-channel binding](../standards/agent-channel-binding.md#mentions-and-consent).
 
@@ -471,8 +511,9 @@ subject/model/unit/expiry binding, lifecycle credential and exact endpoint audie
 region transport regressions, catalogue authorization regressions and exact
 credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
 with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
-`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
-and phone collapsed/expanded rows, keyboard controls, independent switches,
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers the
+All models tab of Super users › AI models on desktop and phone: collapsed and
+expanded rows, keyboard controls, a Test button that leaves the row closed,
 standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
 Synthetic rates do not verify a live UOA tariff or provider settlement.
 
@@ -559,48 +600,8 @@ follow [the return-visit startup guide](startup-snapshot.md).
 
 ## Chat transcripts
 
-Channel first-history rendering uses admin `test:chat-virtualization` (unit),
-`test:ui:channel-history` (local rendering), and local headless
-`test:e2e:channel-history-loading`. Run the first two through Turbo with
-`--filter=@nessie/admin`. The browser gate covers 55 delayed initial messages,
-newest-message positioning and cached Back/Forward at desktop/phone widths;
-see [Channels menu loading](channel-menu-loading.md). It uses a controlled HTTP
-boundary and needs no database or native build. UI tasks never run in CI.
-
-Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
-through Turbo on `@nessie/api` and `@nessie/runtime`, with an exclusive migrated `DATABASE_URL`, UTC
-and the hosted test encryption ring. The local headless
-`@nessie/admin test:e2e:attachment-docs` checks the shared viewer/folder-picker
-flow; see [received file viewers](attachment-viewer.md).
-
-Chat attachment inventories, bounded text reads, PDF extraction and attachment
-privacy use `test:chat-attachments` through Turbo on `@nessie/worker`, with an
-exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring.
-It includes a 4,000-line pasted file, Unicode ranges, stream closure, prompt
-inventories without text/PDF bytes, and real attachment access checks.
-Rebuild the worker after this gate; see [file storage](../standards/file-storage.md).
-
-Received chat, mail and Clients file pills share the local headless
-`@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
-text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
-and header downloads; see [received file viewers](attachment-viewer.md).
-Document Share link and nested folder uploads use `test:document-link-share` and local `test:e2e:document-folder-upload`; see [mobile document actions](mobile-document-actions.md). Admin preview units use `test:chat-attachments`; existing transfer controls and
-preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
-
-`@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
-scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
-headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
-reset, long histories and first-message mail arrival. For a scoped mail/date
-follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
-`--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
-scope reset. See
-[chat virtualization](../standards/chat-virtualization.md).
-
-Exact agent-authored scheduled messages: `test:scheduled-messages` on
-`@nessie/worker`, with an exclusive migrated `DATABASE_URL` and `TZ=UTC`.
-Covers saved content, required recipient timezone/offset, DST, intrinsic tool
-availability, ownership and fire-time admission, transaction recovery and the
-message publishing outbox; no browser or native build is involved.
+See [chat transcript verification](focused-gates/chat-transcripts.md) for history,
+attachment, virtual scrolling and exact scheduled-message gates.
 
 ## Enterprise sign-in assurance
 
@@ -750,12 +751,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
-`admin/`: shared channel and private-assistant routes at both widths. Set
-`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records the previous placeholder. The final journey checks the honest unavailable
-state, absence of the Scope card, keyboard message-tab navigation, phone overflow
-and a minimum 44px action target with touch emulation at 390px.
+A conversation's Files tab, its paged read and the link to an agent's documents
+follow [conversation files](conversation-files.md): the database-backed
+`test/channel-files.test.ts` in `@nessie/api`, the unit
+`test/channel-files-doorway.test.ts` in `@nessie/admin`, and the local-only
+headless `test:e2e:conversation-files` (the grid's states) and
+`test:e2e:channel-files` (the tab inside the real conversation screen).
 
 ## Reply broadcast control
 
@@ -943,6 +944,8 @@ Dashboard-agent finalization after tool use is covered by `@nessie/runtime`
 `test:model-discovery` through Turbo, including DeepSeek history replay when
 the final request offers no further tools.
 
+Local inference reconnects: run `pnpm exec turbo run test:local-inference-reconnect --filter=@nessie/api --concurrency=1` with `DATABASE_URL` exported. The signed HTTP regression covers lost claim answers, automatic stale-epoch recovery, replay, parent fences, key checks and unchanged socket fences. It is render-free and uses a scoped Prisma fake; it claims no PostgreSQL coverage.
+
 Local inference organisation enrolments: export an exclusive migrated `DATABASE_URL`
 and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
@@ -960,3 +963,17 @@ Run `node scripts/report-raw-ui-strings.mjs --check` and
 `node --test scripts/report-raw-ui-strings.test.mjs` on the development host.
 The CLI regression checks rejected raw copy and accepted translation keys through
 the real entry point, including Windows paths. Both checks are part of root lint.
+
+### Computer session authorization after a slow command
+
+Run `pnpm exec turbo run test:executor-cancellation --filter=@nessie/worker --concurrency=1`
+with an isolated migrated `DATABASE_URL` exported. This gate includes the
+60-second UOA receipt-expiry regression, original-source renewal, revoked and
+unavailable authority, known refusals before dispatch, unknown commit failures,
+blank optional catalogue/session-list fields and root-usage settlement. It
+requires no native build. Then use the installed computer through a signed-in
+conversation: start a terminal, read its output after a slow launch, start
+Claude and Codex, read their real replies and close only those test sessions.
+The Dev **New session** doorway also requires its Personal Assistant's selected
+model host to be available; that inference dependency is separate from the
+computer's installed coding programs.

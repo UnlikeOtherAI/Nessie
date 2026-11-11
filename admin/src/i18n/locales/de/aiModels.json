@@ -1,30 +1,12 @@
 {
   "scopeLabel": "Wessen KI-Modelle",
   "intro": {
-    "organisation": "Wählen Sie, welche KI-Modelle Ihre Agenten verwenden dürfen.",
-    "team": "Wählen Sie, welche KI-Modelle die Agenten im Team {{team}} verwenden dürfen."
+    "organisation": "Legen Sie fest, wo die KI-Modelle Ihrer Organisation laufen dürfen.",
+    "team": "Legen Sie fest, wo die vom Team {{team}} genutzten KI-Modelle laufen dürfen."
   },
   "rows": {
     "label": "Einstellungen",
     "loading": "Wird geladen…",
-    "choices": {
-      "title": "Einfache Auswahl",
-      "none": "Nicht eingerichtet · die Leute wählen Modelle nach Namen",
-      "installation": "Nessie-Standard",
-      "organisation": "von der Organisation festgelegt",
-      "team": "eigene Auswahl des Teams",
-      "only": "die Leute wählen nur aus diesen",
-      "any": "die Leute können auch jedes Modell nach Namen wählen",
-      "locked": "gesperrt"
-    },
-    "profiles": {
-      "title": "Modellprofile",
-      "none": "Noch keine · ein Modell, benannt nach einer Art von Arbeit, etwa Schreiben",
-      "offered_one": "{{count}} angeboten",
-      "offered_other": "{{count}} angeboten",
-      "hidden_one": "{{count}} ausgeblendet",
-      "hidden_other": "{{count}} ausgeblendet"
-    },
     "ownComputers": {
       "title": "KI auf eigenen Computern",
       "what": "Erlaubt den Leuten, ein auf ihrem eigenen Computer installiertes KI-Modell zu verwenden.",
@@ -32,7 +14,7 @@
       "onEveryone": "An für alle",
       "onTeam": "An für {{team}}",
       "lockedAbove": "Von der Organisation gesperrt",
-      "lock": "Für jedes Team sperren",
+      "lock": "KI auf eigenen Computern für jedes Team sperren",
       "turnOn": "Den Leuten KI auf eigenen Computern erlauben",
       "turnOff": "Den Leuten KI auf eigenen Computern untersagen",
       "checking": "Wir prüfen, wer das festlegen darf…",
@@ -43,157 +25,78 @@
     }
   },
   "models": {
-    "title": "Modelle",
-    "intro": {
-      "organisation": "Jedes Modell ist an, bis Sie es ausschalten. Ausschalten verbirgt es vor neuen Agenten; Agenten, die es bereits verwenden, arbeiten weiter. Test schickt eine kurze Nachricht und verbraucht ein paar Credits.",
-      "team": "Die Modelle, die die Organisation erlaubt. Schalten Sie die aus, die dieses Team nicht verwenden soll; was die Organisation ausgeschaltet hat, erscheint hier nicht."
-    },
     "find": "Modell suchen",
-    "findPlaceholder": "Modell suchen…",
-    "provider": "Nach Anbieter filtern",
-    "providerPlaceholder": "Anbieter…",
     "count_one": "{{count}} Modell",
     "count_other": "{{count}} Modelle",
     "matching_one": "{{count}} passend",
     "matching_other": "{{count}} passend",
-    "switchOnThese_one": "Dieses {{count}} einschalten",
-    "switchOnThese_other": "Diese {{count}} einschalten",
-    "switchOffThese_one": "Dieses {{count}} ausschalten",
-    "switchOffThese_other": "Diese {{count}} ausschalten",
     "noMatches": "Kein Modell passt.",
     "noModels": "Diese Nessie bietet noch keine Chat-Modelle an.",
-    "catalogueFailed": "Der Modellkatalog konnte nicht gelesen werden.",
-    "changeFailed": "Dieses Modell konnte nicht geändert werden. Nichts wurde gespeichert.",
     "table": {
       "label": "Modelle",
       "model": "Modell",
       "provider": "Anbieter",
-      "inUse": "In Benutzung",
-      "test": "Test",
-      "on": "An"
+      "test": "Test"
     },
-    "inUse_one": "{{count}} Agent",
-    "inUse_other": "{{count}} Agenten",
-    "stillUsed_one": "{{count}} Agent verwendet es noch",
-    "stillUsed_other": "{{count}} Agenten verwenden es noch",
     "testing": "Wird getestet…",
     "testFailedToSend": "Der Test konnte nicht gesendet werden. Nichts wurde berechnet.",
-    "switchOn": "{{model}} einschalten",
-    "switchOff": "{{model}} ausschalten",
     "testWorks": "{{model}} funktioniert. Antwort nach {{seconds}} s: „{{reply}}“",
     "testWorksNoReply": "{{model}} funktioniert. Antwort nach {{seconds}} s.",
     "testFailed": "{{model}} hat nicht geantwortet. {{provider}} meldet: {{message}}",
     "testFailedNoReason": "{{model}} hat nicht geantwortet, und {{provider}} nannte keinen Grund.",
     "markWorks": "✓ Funktioniert",
-    "markFailed": "✕ Keine Antwort",
-    "bulk": {
-      "onTitle": "Jedes passende Modell einschalten?",
-      "offTitle": "Jedes passende Modell ausschalten?",
-      "body_one": "Das ändert das {{count}} passende Modell im gesamten Katalog, nicht nur die Zeilen auf dieser Seite. Agenten, die ein ausgeschaltetes Modell bereits verwenden, arbeiten weiter.",
-      "body_other": "Das ändert alle {{count}} passenden Modelle im gesamten Katalog, nicht nur die Zeilen auf dieser Seite. Agenten, die ein ausgeschaltetes Modell bereits verwenden, arbeiten weiter.",
-      "on": "Einschalten",
-      "off": "Ausschalten",
-      "switchedOn_one": "{{count}} Modell eingeschaltet.",
-      "switchedOn_other": "{{count}} Modelle eingeschaltet.",
-      "switchedOff_one": "{{count}} Modell ausgeschaltet.",
-      "switchedOff_other": "{{count}} Modelle ausgeschaltet.",
-      "failed": "Die passenden Modelle konnten nicht geändert werden. Nichts wurde gespeichert."
-    }
+    "markFailed": "✕ Keine Antwort"
   },
   "help": {
-    "home": {
-      "whoDecides": "Wer entscheidet",
-      "whoDecidesOrganisation": "Eigentümer und Admins der Organisation entscheiden, was überhaupt verwendet werden darf. Ein Team kann für sich mehr ausschalten, aber nie einschalten, was die Organisation ausgeschaltet hat. Das Team neben Organisation ist das, in dem Sie gerade arbeiten.",
-      "whoDecidesTeam": "{{team}} kann nur mehr ausschalten, nie wieder einschalten: Was die Organisation ausgeschaltet hat, erscheint hier nicht. Eigentümer und Admins der Organisation ändern das im Reiter Organisation.",
-      "choicesAndProfiles": "Einfache Auswahl und Profile",
-      "choicesAndProfilesText": "Die einfache Auswahl macht aus Modellnamen bis zu fünf klare Stufen, die günstigste zuerst, aus denen die Leute beim Einrichten eines Agenten wählen. Ein Modellprofil ist ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt, das jeder in der Organisation in seinen Modelllisten wählen kann. Keines von beidem holt ein ausgeschaltetes Modell zurück.",
-      "ownComputers": "KI auf eigenen Computern",
-      "ownComputersText": "Erlaubt den Leuten, ein auf ihrem eigenen Computer installiertes Modell zu verwenden, etwa ein lokales Ollama. Es erlaubt nur die Einrichtung; jede Person wählt weiterhin Computer und Modell selbst. Für jedes Team sperren hindert ein Team daran, das für sich zu ändern.",
-      "words": "Was die Wörter bedeuten",
-      "on": "An",
-      "onMeaning": "Ihre Agenten dürfen es verwenden, und den Leuten wird es angeboten.",
-      "offWord": "Aus",
-      "offMeaning": "vor neuen Agenten verborgen; die, die es bereits verwenden, arbeiten weiter.",
-      "inUse": "In Benutzung",
-      "inUseMeaning": "wie viele Agenten es gerade verwenden. Drücken Sie die Zahl, um sie zu sehen und zuerst umzuziehen.",
-      "test": "Test",
-      "testMeaning": "schickt dem Modell ein kurzes „Hallo“ und zeigt seine Antwort. Verbraucht ein paar Credits.",
-      "hosting": "Wo Modelle gehostet werden",
-      "hostingText": "Jedes Modell läuft auf den Computern seines Anbieters, in Europa, den Vereinigten Staaten oder China. Schalten Sie eine Region aus, und jedes dort gehostete Modell wird hier ausgeschaltet, auch später hinzugefügte; Agenten, die eines bereits verwenden, arbeiten weiter, bis sie umgezogen sind. Ein Host, den Nessie nicht kennt, steht unter keiner Region und wird von dieser Regel nie ausgeschaltet.",
-      "hostingWord": "Hier nicht erlaubt",
-      "hostingMeaning": "der Host des Modells steht in einer ausgeschalteten Region; schalten Sie die Region wieder ein, um es zu verwenden."
-    },
-    "choices": {
-      "what": "Was eine Stufe ist",
-      "whatText": "Ein klarer Name für ein Modell — Einfach, Standard, Premium —, damit die Leute beim Einrichten eines Agenten nach Kosten und Stärke wählen statt nach Modellnamen. Die Balken neben jeder Stufe sagen nur „mehr oder weniger als die darüber“; sie sind nie ein Preis. Das Modell hinter jeder Stufe erscheint weiterhin klein überall dort, wo die Stufe gezeigt wird.",
-      "whoDecides": "Wer entscheidet",
-      "whoDecidesOrganisation": "Eigentümer und Admins legen die Stufen für alle fest und können sie sperren, sodass jedes Team genau diese verwendet. Der Nessie-Standard sind die Stufen, mit denen diese Installation beginnt.",
-      "whoDecidesTeam": "Ein Team verwendet die Stufen der Organisation, bis eine Eigentümerin oder ein Admin ihm eigene gibt. Die Organisation kann ihre Stufen für jedes Team sperren.",
-      "words": "Was die Wörter bedeuten",
-      "onlyThese": "Nur diese Stufen zeigen",
-      "onlyTheseMeaning": "beim Einrichten eines Agenten wählen die Leute eine davon, kein Modell nach Namen.",
-      "notOffered": "Nicht angeboten",
-      "notOfferedMeaning": "diese Stufe hat kein Modell, also sieht sie niemand.",
-      "switchedOff": "Ausgeschaltet",
-      "switchedOffMeaning": "das Modell der Stufe wurde unter KI-Modelle ausgeschaltet, daher sehen die Leute diese Stufe nicht, bis sie verschoben wird."
-    },
     "profiles": {
       "what": "Was ein Profil ist",
-      "whatText": "Ein nach einer Art von Arbeit benanntes Modell — schnelle Erkundung, sorgfältige Prüfung — mit einem Hinweis, wann es passt. Jeder in der Organisation kann ein Profil für eine Aufgabe wählen; der Hinweis ist das, was sie lesen.",
+      "whatText": "Ein Modell, benannt für eine Art von Arbeit — schnelle Erkundung, sorgfältige Prüfung — mit einem Hinweis, wann es zu verwenden ist. Der Agent Designer liest den Hinweis, wenn er ein Team von Agenten vorbereitet.",
       "whoDecides": "Wer entscheidet",
-      "whoDecidesText": "Eigentümer und Admins der Organisation schreiben Profile. Speichern bietet ein Profil sofort an — eine eigene Freigabe gibt es nicht — und es lässt sich jederzeit ausblenden, ohne es zu löschen. Andere Mitglieder sehen diese Seite nie; sie wählen angebotene Profile in ihren Modelllisten. Das Modell hinter einem Profil muss unter KI-Modelle weiterhin an sein.",
+      "whoDecidesText": "Nur wer dieses Nessie betreibt, schreibt Profile, weil ein Profil ein Modell benennt. Mit dem Speichern wird es sofort angeboten, und es lässt sich jederzeit ausblenden, ohne es zu löschen.",
       "words": "Was die Wörter bedeuten",
       "offered": "Angeboten",
-      "offeredMeaning": "in allen Modelllisten sichtbar, die Leute können es wählen.",
+      "offeredMeaning": "für den Agent Designer in dieser Organisation verfügbar.",
       "hidden": "Ausgeblendet",
       "hiddenMeaning": "gespeichert, aber vorerst nicht sichtbar.",
       "retired": "Ausgemustert",
       "retiredMeaning": "für die Aufgaben behalten, die es verwendet haben; für neue nicht angeboten."
+    },
+    "home": {
+      "whoDecides": "Wer entscheidet",
+      "ownComputers": "KI auf eigenen Computern",
+      "ownComputersText": "Erlaubt den Leuten, ein auf ihrem eigenen Computer installiertes Modell zu verwenden, etwa ein lokales Ollama. Es erlaubt nur die Einrichtung; jede Person wählt weiterhin Computer und Modell selbst. Die Sperre für jedes Team hindert ein Team daran, das für sich zu ändern.",
+      "words": "Was die Wörter bedeuten",
+      "whoDecidesOrganisation": "Wer dieses Nessie betreibt, wählt das Modell hinter jeder Stufe. Eigentümer und Admins der Organisation legen fest, wo diese Modelle laufen dürfen. Ein Team kann einen engeren Ort wählen, nie einen weiteren. Das Team neben Organisation ist das, in dem Sie gerade arbeiten.",
+      "whoDecidesTeam": "{{team}} kann einen engeren Ort wählen als die Organisation, nie einen weiteren. Eigentümer und Admins ändern die Auswahl der Organisation auf dem Tab Organisation.",
+      "residency": "Wo Modelle laufen",
+      "residencyText": "Jedes Modell läuft auf den Computern seines Anbieters. Nur Europa hält die Modelle der Organisation in der Europäischen Union. Europa und Vereinigte Staaten nimmt in den Vereinigten Staaten gehostete Anbieter hinzu. Überall nimmt jeden weiteren Anbieter hinzu, auch in China gehostete. Die beiden engeren Auswahlen nutzen nur Anbieter, deren Standort Nessie kennt.",
+      "levels": "Stufen",
+      "levelsText": "Niemand wählt ein Modell nach Namen. Die Leute wählen eine von bis zu sechs Stufen, von Niedrig bis Ultra, und die Stufe bestimmt das Modell und wie gründlich es nachdenkt. Das Modell hinter einer Stufe kann sich ändern, ohne dass jemand einen Agenten bearbeitet.",
+      "level": "Stufe",
+      "levelMeaning": "was eine Person für einen Agenten wählt. Niedrig kostet am wenigsten, Ultra ist am leistungsfähigsten.",
+      "runsOn": "Läuft auf",
+      "runsOnMeaning": "das Modell, das hier für eine Stufe antwortet.",
+      "ownModel": "Eigenes Modell einer Person",
+      "ownModelMeaning": "ein Modell auf dem eigenen Computer einer Person oder ein KI-Tarif, den sie selbst bezahlt. Die Organisation wählt es nicht aus und bezahlt es nicht."
+    },
+    "plan": {
+      "words": "Was die Wörter bedeuten",
+      "testMeaning": "schickt dem Modell ein kurzes „Hallo“ und zeigt seine Antwort. Verbraucht ein paar Credits.",
+      "what": "Was eine Stufe ist",
+      "whatText": "Die Leute wählen für einen Agenten eine Stufe, nie ein Modell. Jede Stufe ist ein Modell und der Aufwand, mit dem es läuft. Ein Modell kann mehrere Stufen mit unterschiedlichem Aufwand bedienen. Eine Stufe ohne Modell wird nicht angeboten, und ein Agent, der schon darauf steht, läuft auf der nächstniedrigeren Stufe, die ein Modell hat. Wo keine Stufe ein Modell hat, laufen Agenten auf dem Standardmodell dieses Nessie, sofern es dort gehostet ist, wo dieser Ort es erlaubt.",
+      "residency": "Wo Modelle laufen",
+      "residencyText": "Eine Organisation wählt Nur Europa, Europa und Vereinigte Staaten oder Überall, und ihre Agenten nutzen die Stufen dieses Tabs. Ein Tab listet nur Modelle, die dort gehostet sind, wo er es erlaubt. Ein Modell, dessen Region Nessie nicht kennt, passt nur zu Überall.",
+      "effort": "Aufwand",
+      "effortText": "Wie gründlich das Modell nachdenkt, bevor es antwortet. Mehr Aufwand ist langsamer und kostet mehr. Aus schaltet das Nachdenken ab, wo das Modell es erlaubt. Ein Modell, das eine Einstellung nicht anbietet, nutzt die nächstliegende, die es hat.",
+      "notOfferedMeaning": "die Stufe hat hier kein Modell, also kann niemand sie wählen.",
+      "usedByMeaning": "die Stufen, für die ein Modell antwortet.",
+      "regionUnknownMeaning": "Nessie kann nicht feststellen, wo der Anbieter gehostet ist, daher passt das Modell nur zu Überall."
     }
-  },
-  "choices": {
-    "title": "Einfache Auswahl",
-    "back": "Zurück zu KI-Modelle",
-    "intro": {
-      "organisation": "Bis zu fünf klare Stufen, von der günstigsten zur leistungsfähigsten, die die Leute statt Modellnamen wählen.",
-      "team": "Die Stufen, aus denen die Leute im Team {{team}} beim Einrichten eines Agenten wählen, von der günstigsten zur leistungsfähigsten."
-    },
-    "source": {
-      "labelOrganisation": "Stufen für diese Organisation",
-      "labelTeam": "Stufen für {{team}}",
-      "installation": "Nessie-Standard",
-      "ownOrganisation": "Unsere eigenen",
-      "organisation": "Wie die Organisation",
-      "ownTeam": "Eigene von {{team}}"
-    },
-    "inherited": {
-      "installationOrganisation_one": "Sie verwenden die Standardstufe von Nessie.",
-      "installationOrganisation_other": "Sie verwenden die {{count}} Standardstufen von Nessie.",
-      "installationTeam_one": "{{team}} verwendet die Standardstufe von Nessie.",
-      "installationTeam_other": "{{team}} verwendet die {{count}} Standardstufen von Nessie.",
-      "organisationTeam_one": "{{team}} verwendet die Stufe der Organisation.",
-      "organisationTeam_other": "{{team}} verwendet die {{count}} Stufen der Organisation.",
-      "noneInstallation": "Nessie hat keine Standardstufen, daher wählen die Leute Modelle nach Namen.",
-      "noneOrganisation": "Die Organisation hat keine Stufen festgelegt, daher wählen die Leute in {{team}} Modelle nach Namen.",
-      "only": "Die Leute wählen nur aus diesen.",
-      "any": "Die Leute können auch jedes Modell nach Namen wählen."
-    },
-    "locked": {
-      "installation": "Wer diese Nessie betreibt, hat diese Stufen für jede Organisation gesperrt.",
-      "organisation": "Die Organisation hat diese Stufen für jedes Team gesperrt."
-    },
-    "offerOnly": "Beim Einrichten eines Agenten nur diese Stufen zeigen",
-    "offerOnlyDetail": "Aus: Die Leute können auch jedes Modell nach Namen wählen.",
-    "offerOnlyOn": "Nur diese Stufen zeigen",
-    "offerOnlyOff": "Die Leute jedes Modell wählen lassen",
-    "needsOne": "Wählen Sie für mindestens eine Stufe ein Modell, um nur diese zu zeigen.",
-    "lock": "Jedes Team verwendet diese Stufen",
-    "lockDetail": "Andernfalls kann eine Eigentümerin oder ein Admin einem Team eigene geben."
   },
   "profiles": {
     "title": "Modellprofile",
-    "back": "Zurück zu KI-Modelle",
-    "intro": "Ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt. Sobald es gespeichert ist, kann jeder in der Organisation es in seinen Modelllisten wählen.",
+    "back": "Zurück zu Super-Benutzern",
+    "intro": "Ein Modell, benannt für eine Art von Arbeit, mit einem Hinweis, wann es zu verwenden ist. Ein angebotenes Profil kann der Agent Designer nutzen, wenn er für diese Organisation ein Team von Agenten vorbereitet.",
     "new": "Neues Profil",
     "startFirst": "Mit einem Beispiel beginnen:",
     "startMore": "Ein Beispiel hinzufügen:",
@@ -216,7 +119,7 @@
       "editTitle": "Profil bearbeiten",
       "name": "Name",
       "model": "Modell",
-      "modelHelp": "Es werden nur Modelle angeboten, die unter KI-Modelle an sind.",
+      "modelHelp": "Aufgeführt ist jedes Modell, das dieses Nessie ausführen kann.",
       "chooseModel": "Modell wählen",
       "noModelMatches": "Kein Modell passt.",
       "multiStage": "Dieses ältere Profil führt mehrere Modelle nacheinander aus, daher lässt sich sein Modell hier nicht ändern.",
@@ -251,25 +154,12 @@
     "saveFailed": "Das Profil konnte nicht gespeichert werden.",
     "loading": "Profile werden geladen…",
     "loadFailed": "Die Profile konnten nicht geladen werden.",
-    "refused": "Nur Eigentümer und Admins der Organisation verwalten Modellprofile."
+    "refused": "Modellprofile verwaltet nur, wer dieses Nessie betreibt."
   },
   "regions": {
     "eu": "Europa",
     "us": "Vereinigte Staaten",
     "cn": "China"
-  },
-  "hosting": {
-    "label": "Gehostet in",
-    "allow": "In {{region}} gehostete Modelle erlauben",
-    "disallow": "In {{region}} gehostete Modelle ausschalten",
-    "offForOrganisation": "Für die ganze Organisation aus",
-    "blocked": "Hier nicht erlaubt",
-    "blockedSwitch": "Aus: In {{region}} gehostete Modelle sind hier nicht erlaubt",
-    "confirmTitle": "Jedes in {{region}} gehostete Modell ausschalten?",
-    "confirmBody": "Jedes in {{region}} gehostete Modell wird hier ausgeschaltet, auch später hinzugefügte. Agenten, die eines bereits verwenden, arbeiten weiter, bis sie umgezogen sind.",
-    "confirm": "Ausschalten",
-    "saved": "Hosting-Regionen gespeichert.",
-    "saveFailed": "Die Hosting-Regionen konnten nicht gespeichert werden."
   },
   "pricing": {
     "heading": "Credits pro 1 Million Tokens",
@@ -303,5 +193,89 @@
     },
     "noCollection": "Die Nutzung wird in Credits erfasst. Für dieses Team werden keine Zahlungen eingezogen.",
     "loadFailed": "Die Preise sind vorübergehend nicht verfügbar. Versuchen Sie es später erneut."
+  },
+  "plan": {
+    "estimates": {
+      "reference": "Zeigen, was so viele Credits bringen",
+      "referenceHelp": "Ein Betrag für alle Stufen, damit sich die Optionen direkt vergleichen lassen.",
+      "referenceInvalid": "Geben Sie eine ganze Zahl an Credits zwischen 100 und 10.000.000 ein.",
+      "rate": "Verbrauchte Credits pro US$1 Modellkosten",
+      "rateHelp": "1.000 Credits entsprechen US$1, also bedeutet 1.300 Modellkosten plus 30 %. Halten Sie den Wert gleich wie den Tarif in UnlikeOtherAI. Lassen Sie das Feld leer, wenn diese Nessie-Instanz keine Credits berechnet; dann werden keine Schätzungen angezeigt.",
+      "ratePlaceholder": "Zum Beispiel 1300",
+      "rateInvalid": "Geben Sie eine ganze Zahl zwischen 1 und 1.000.000 ein oder lassen Sie das Feld leer.",
+      "title": "Was Credits kaufen",
+      "intro": "Jede Stufe zeigt den Leuten, was eine Menge Credits auf ihr kauft, berechnet aus den heutigen Modellpreisen."
+    },
+    "previewNow": "Wird jetzt angezeigt: {{estimate}}",
+    "previewAfterSave": "Die Schätzung erscheint nach dem Speichern.",
+    "previewNoPrice": "Für dieses Modell ist kein Preis veröffentlicht, daher sehen Personen keine Schätzung.",
+    "remove": "Entfernen",
+    "notOffered": "Nicht angeboten",
+    "chooseModel": "Modell wählen",
+    "noModelMatches": "Kein verfügbares Modell passt.",
+    "catalogueUnavailable": "Der Modellkatalog konnte nicht gelesen werden, daher können gerade keine Modelle gewählt werden.",
+    "removeTier": "{{name}} nicht mehr anbieten",
+    "title": "Modelle und Stufen",
+    "intro": "Wählen Sie das Modell hinter jeder der sechs Stufen, aus denen die Leute wählen, und wie gründlich es nachdenkt. Jeder Ort, an dem Modelle laufen dürfen, hat seine eigenen Stufen. Eine Änderung gilt ab dem nächsten Lauf jedes Agenten.",
+    "tabsLabel": "Wo Modelle laufen",
+    "builtIn": "Das sind die Startmodelle von Nessie. Sie werden mit Ihrer ersten Änderung gespeichert.",
+    "emptyRunsOnDefault": "Hier ist keine Stufe festgelegt. Agenten laufen auf dem Standardmodell dieses Nessie, {{model}}.",
+    "emptyUnavailable": "Hier ist keine Stufe festgelegt, daher können Organisationen {{residency}} nicht wählen, und Agenten von Organisationen, die es bereits nutzen, können nicht laufen.",
+    "columns": {
+      "tier": "Stufe",
+      "model": "Modell",
+      "effort": "Aufwand"
+    },
+    "ladderLabel": "Stufen, von der günstigsten bis zur leistungsfähigsten",
+    "effortFor": "Aufwand für {{name}}",
+    "efforts": {
+      "none": "Aus",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Max"
+    },
+    "modelUnavailable": "{{model}} steht nicht mehr in der Modellliste, daher wird den Leuten {{name}} nicht angeboten. Wählen Sie ein anderes Modell oder entfernen Sie es.",
+    "saveFailed": "Die Modelle konnten nicht gespeichert werden. Es wurde nichts geändert.",
+    "loading": "Modelle werden geladen…",
+    "loadFailed": "Die Modelle konnten nicht geladen werden.",
+    "catalogueStillWorks": "Die bereits gespeicherten Stufen funktionieren weiter."
+  },
+  "residency": {
+    "title": "Wo Modelle laufen",
+    "intro": {
+      "organisation": "Agenten auf den Modellen der Organisation nutzen nur Modelle, die am gewählten Ort gehostet sind. Ein Team kann einen engeren Ort wählen, nie einen weiteren.",
+      "team": "{{team}} kann einen engeren Ort wählen als die Organisation, nie einen weiteren."
+    },
+    "models": "Modelle: {{models}}.",
+    "unavailable": "Dafür ist auf diesem Nessie kein Modell eingerichtet. Fragen Sie, wer es betreibt.",
+    "sameAsOrganisation": "Wie die Organisation ({{residency}})",
+    "lockedByOrganisation": "Die Organisation hat für jedes Team festgelegt: {{residency}}.",
+    "nothingNarrower": "Die Organisation erlaubt {{residency}}, und das ist bereits die engste Auswahl.",
+    "lock": "Den Ort, an dem Modelle laufen, für jedes Team sperren",
+    "lockDetail": "Wenn aus, kann ein Eigentümer oder Admin für ein Team einen engeren Ort wählen.",
+    "saved": "Der Ort, an dem Modelle laufen, wurde gespeichert.",
+    "saveFailed": "Der Ort, an dem Modelle laufen, konnte nicht gespeichert werden. Es wurde nichts geändert.",
+    "loadFailed": "Der Ort, an dem Modelle laufen, konnte nicht geladen werden.",
+    "confirmTitle": "{{residency}} verwenden?",
+    "confirmBodyOrganisation": "Ab seinem nächsten Lauf nutzt jeder Agent auf den Modellen der Organisation die Modelle dieser Auswahl. Teams, die einen engeren Ort gewählt haben, behalten ihre Auswahl. Agenten auf dem eigenen Modell einer Person sind nicht betroffen.",
+    "confirmBodyTeam": "Ab seinem nächsten Lauf nutzt jeder Agent im Team {{team}} auf den Modellen der Organisation die Modelle dieser Auswahl. Agenten auf dem eigenen Modell einer Person sind nicht betroffen.",
+    "confirm": "Ändern",
+    "notChosen": "Bisher wurde nichts gewählt, daher gilt {{residency}}."
+  },
+  "levels": {
+    "title": "Stufen, aus denen die Leute wählen",
+    "intro": "Worauf jede Stufe mit {{residency}} läuft. Die Leute wählen eine Stufe, wenn sie einen Agenten einrichten.",
+    "none": "Dieses Nessie hat für diese Auswahl noch kein Modell, daher können Agenten hier nicht auf den Modellen der Organisation laufen. Wählen Sie einen anderen Ort oder fragen Sie, wer dieses Nessie betreibt.",
+    "notOffered": "Hier nicht angeboten."
+  },
+  "catalogue": {
+    "title": "Alle Modelle",
+    "intro": "Jedes Modell, das dieses Nessie ausführen kann. Ein Modell wird nur über eine Stufe genutzt. Der Test sendet eine kurze Nachricht und verbraucht ein paar Credits.",
+    "findPlaceholder": "Modell oder Anbieter suchen…",
+    "regionUnknown": "Region unbekannt",
+    "usedBy": "Genutzt von",
+    "use": "{{residency}} · {{tier}}"
   }
 }

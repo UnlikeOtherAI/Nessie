@@ -49,6 +49,10 @@
     "paused": {
       "label": "Vypnuto",
       "sentence": "Vypnuto: znovu ho zapněte, aby se mohl spouštět."
+    },
+    "done": {
+      "label": "Hotovo",
+      "sentence": "Hotovo: mělo se spustit jednou a ten čas už uplynul. Chcete-li ho spustit znovu, nastavte mu nový čas."
     }
   },
   "delivery": {

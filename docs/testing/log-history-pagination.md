@@ -9,7 +9,9 @@ The trigger reader gate runs before both the count and bounded delivery query;
 private Personal Assistant schedules remain their author's in their selected team.
 Ticket-trigger authors also need current board entitlement inside the selected
 team; entitlement to a second team's board never permits reading its deliveries.
-The agent panel remains a deliberately bounded three-delivery activity preview.
+The agent panel shows no deliveries: a row links to this page for them. Its own
+paged list is the agent's done one-off schedules
+([done schedules](../standards/done-schedules.md)).
 
 Dashboard History, opened from a dashboard's header action, pages its versions
 instead of stopping at fifty entries. The panel pins the shared footer below its
@@ -34,8 +36,8 @@ person, selected team and source permission. Search/scope changes start a new wa
 Audit inventory: audit events, alerts, workflow runs/failed runs, computer sessions,
 platform skill versions, import receipts and communication histories already use
 bounded pagination. Conversation transcripts use incremental older-message reads
-and are not administrative history tables. Dashboard's five-row summary and the
-agent trigger panel are intentionally bounded in-context previews.
+and are not administrative history tables. Dashboard's five-row summary is an
+intentionally bounded in-context preview.
 `ThoughtProcessTimeline` and `AgentActivityTimeline` display one run/message's
 chronological account inside its conversation; they are detail transcripts,
 not an owning history across runs. Finder columns, catalogue shelves and the

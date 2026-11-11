@@ -9,6 +9,7 @@ import type {
 import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../provider-protocol-capture.js'
 import { finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError } from './openai-tool-protocol.js'
 import { createOpenAiUtf8Decoder, decodeOpenAiUtf8 } from './openai-utf8.js'
+import { contentPartsFromOpenAi } from './openai-content-chunks.js'
 export { collectChatStream } from './openai-chat-stream.js'
 
 export type OpenAiUsage = {
@@ -27,7 +28,8 @@ export type OpenAiChatResponse = {
   choices?: Array<{
     finish_reason?: string | null
     message?: {
-      content?: string | null
+      // Mistral with reasoning on: a list of text and thinking chunks.
+      content?: string | null | Array<Record<string, unknown>>
       // DeepSeek, DashScope and vLLM-style engines; OpenRouter says `reasoning`.
       reasoning_content?: string | null
       reasoning?: string | null
@@ -95,10 +97,12 @@ export const normalizeFinishReason = (
  * name, adopted by DashScope, vLLM and SGLang; OpenRouter normalises every
  * upstream to `reasoning`. Production's default route is OpenRouter, so a
  * reader that knew only the first name showed no thinking at all there.
+ * Mistral uses neither: its thinking arrives as `thinking` chunks inside a
+ * list-valued `content` (`openai-content-chunks.ts`), read here too.
  */
 export const reasoningTextFromOpenAi = (
-  part: { reasoning_content?: string | null; reasoning?: string | null } | undefined,
-): string => part?.reasoning_content || part?.reasoning || ''
+  part: { reasoning_content?: string | null; reasoning?: string | null; content?: unknown } | undefined,
+): string => part?.reasoning_content || part?.reasoning || contentPartsFromOpenAi(part?.content).reasoning
 
 export const usageFromOpenAi = (
   usage: unknown,
@@ -220,15 +224,18 @@ export const parseOpenAiChatResponse = (value: unknown,
       && typeof choice.finish_reason !== 'string') throw new OpenAiProtocolError('invalid_chunk')
     finishReason = normalizeFinishReason(choice.finish_reason as string | null | undefined)
     const message = choice.message
-    for (const key of ['content', 'reasoning_content', 'reasoning']) {
+    for (const key of ['reasoning_content', 'reasoning']) {
       if (message[key] !== undefined && message[key] !== null && typeof message[key] !== 'string') {
         throw new OpenAiProtocolError('invalid_chunk')
       }
     }
+    // A string, or Mistral's list of text and thinking chunks.
+    const content = contentPartsFromOpenAi(message.content)
     const toolCalls = mapToolCallsFromOpenAi(message.tool_calls, finishReason, capture)
     capture.terminal({ transport: 'nonstream', done: true, finishReason, usage: { ...usage }, outcome: 'complete' })
-    return { finishReason, usage, toolCalls, outputText: message.content as string | null | undefined ?? '',
-      reasoningText: reasoningTextFromOpenAi(message as { reasoning?: string; reasoning_content?: string }),
+    return { finishReason, usage, toolCalls, outputText: content.text,
+      reasoningText: reasoningTextFromOpenAi(message as { reasoning?: string; reasoning_content?: string })
+        || content.reasoning,
       model: typeof value.model === 'string' ? value.model : undefined }
   } catch (error) {
     if (error instanceof OpenAiProtocolError) { error.usage = { ...usage }; error.finishReason = finishReason }

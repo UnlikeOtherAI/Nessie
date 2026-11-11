@@ -14,7 +14,7 @@ import { AuthorizedActionContextSchema, UoaSessionIdentitySchema, type Authorize
 import { createModelClient } from '@nessie/runtime'
 import type { RateLimiter } from '../../rate-limit.js'
 
-import { sendableTranslationPolicy, translateCommsText } from '../translation.js'
+import { resolveTranslationModel, sendableTranslationPolicy, translateCommsText } from '../translation.js'
 import { lockWebsiteChatEndpoint } from '../website-chat/widget-record.js'
 import { countWelcomeTranslation } from './limits.js'
 import { loadPublicWidget, type PublicWidget } from './widget.js'
@@ -155,8 +155,9 @@ const readCurrentWelcome = async (
   if (!widget || widget.endpointId !== input.endpointId || !withinOrigin(widget, input.origin)) return null
   const source = widget.appearance.welcome
   if (!source.trim()) return null
-  const policy = await prisma.commsTranslationPolicy.findUnique({ where: { teamId: widget.teamId } })
-  if (!policy?.enabled || !policy.provider || !policy.model) return null
+  if (!input.modelConfig) return null
+  const policy = await resolveTranslationModel(prisma, { config: input.modelConfig, teamId: widget.teamId })
+  if (typeof policy === 'string') return null
   return {
     widget,
     source,
@@ -228,7 +229,8 @@ const cacheStillCurrent = async (
     tx.commsWebsiteChatWidget.findUnique({ where: { endpointId: input.endpointId },
       select: { key: true, organizationId: true, teamId: true, welcomeRevision: true,
         welcomePublisherUserId: true, welcomePublisherUoaIdentity: true, appearance: true, limits: true } }),
-    tx.commsTranslationPolicy.findUnique({ where: { teamId: context.widget.teamId } }),
+    input.modelConfig ? resolveTranslationModel(tx, { config: input.modelConfig, teamId: context.widget.teamId })
+      : Promise.resolve('disabled' as const),
     tx.commsEndpointGrant.findFirst({ where: { endpointId: input.endpointId,
       userId: context.widget.welcomePublisherUserId ?? '', role: 'manager' }, select: { id: true } }),
     tx.websiteChatWelcomeTranslationClaim.findFirst({
@@ -247,7 +249,7 @@ const cacheStillCurrent = async (
     || widget.key !== input.key || widget.organizationId !== context.widget.organizationId
     || widget.teamId !== context.widget.teamId || widget.welcomeRevision !== context.key.welcomeRevision
     || widget.welcomePublisherUserId !== context.widget.welcomePublisherUserId || !grant || !claim
-    || !policy?.enabled || policy.provider !== context.key.provider || policy.model !== context.key.model
+    || typeof policy === 'string' || policy.provider !== context.key.provider || policy.model !== context.key.model
     || policy.revision !== context.key.policyRevision || !organization || !team) return false
   if (context.publisher.bound) {
     const authority = await consumeActorHumanAuthority(tx as PrismaClient, context.publisher.actorContext)
@@ -347,13 +349,14 @@ export const translateWebsiteChatWelcome = async (
     }
     const afterClaim = await authorizeWelcome(prisma, request, latest)
     if (!afterClaim) return null
-    const policy = await sendableTranslationPolicy(prisma, context.widget.teamId)
+    const policy = await sendableTranslationPolicy(prisma, context.widget.teamId, input.modelConfig)
     if (policy.provider !== latest.key.provider || policy.model !== latest.key.model
       || policy.revision !== latest.key.policyRevision) return null
     const translated = await translateCommsText({
       attribution: afterClaim.attribution,
       config: input.modelConfig,
       createClient: input.createClient,
+      effort: policy.effort,
       ledgerIdentity: input.ledgerIdentity ?? null,
       logger: input.logger,
       model: policy.model,

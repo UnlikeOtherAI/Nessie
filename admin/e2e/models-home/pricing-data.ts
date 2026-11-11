@@ -1,8 +1,12 @@
 import type { ModelCustomerPrice } from '@nessie/schemas'
-import type { CatalogueRow } from '../../src/components/features/inference-models/home/models-home-model'
+
+type Priced<Row> = Row & { pricing?: ModelCustomerPrice; pricingState?: 'loading' | 'unavailable' }
 
 /** Synthetic UOA outputs. Browser proof never claims a live tariff or provider request. */
-export const pricedRow = (row: CatalogueRow, state: string | null): CatalogueRow => {
+export const pricedRow = <Row extends { model: string; provider: string }>(
+  row: Row,
+  state: string | null,
+): Priced<Row> => {
   if (state === 'loading') return { ...row, pricingState: 'loading' }
   if (state === 'error') return { ...row, pricingState: 'unavailable' }
   const reason = ['missing', 'currency', 'non_token', 'dynamic', 'invalid'].includes(state ?? '')

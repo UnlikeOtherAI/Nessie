@@ -18,6 +18,7 @@ import {
   parseThreadId,
   parseUserId,
   MemoryConsolidationExtractionSchema,
+  reasoningEffortForAgentEffort,
   type AuthorizedActionContext,
   type MemoryConsolidationInferenceOrigin,
 } from '@nessie/schemas'
@@ -28,11 +29,6 @@ import { resolveUtilityModel } from './execute/utility-model.js'
 
 const modelConfig = loadConfig().model
 export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_600
-
-type ExtractionModel = {
-  model: string | null
-  provider: string | null
-}
 
 type ExtractionDeps = {
   ledgerIdentity?: LedgerIdentityService | null
@@ -159,25 +155,6 @@ const extractionMessages = (input: ConsolidationExtractionInput) => [
     role: 'user' as const },
 ]
 
-const loadExtractionModel = async (
-  deps: ExtractionDeps,
-  organizationId: string,
-): Promise<ExtractionModel> => {
-  // All memory work is deployment-billed, including memory derived from a run
-  // that used a personal subscription. Resolve the utility model against the
-  // deployment route; mutable agent selection and the source run's personal
-  // pin never participate in this call.
-  const fallback = {
-    model: modelConfig.modelName ?? null,
-    provider: modelConfig.serviceId ?? modelConfig.provider,
-  }
-  const utilityProvider = fallback.provider
-  const utility = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
-    organizationId,
-    providerKey: utilityProvider,
-  })
-  return utility ?? fallback
-}
 
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
@@ -193,7 +170,13 @@ export const createMemoryCandidateExtractor = (
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
   if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return { candidates: [] }
   const context = actorContextFor(input.origin)
-  const target = await loadExtractionModel(deps, input.origin.organizationId)
+  // Memory work is the organisation's spend, including memory derived from a
+  // run on a person's own model: the source team's Low tier, never the source
+  // run's pin. A residency with no model extracts nothing.
+  const target = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
+    organizationId: input.origin.organizationId, teamId: input.origin.teamId ?? null,
+  }, 'low')
+  if (!target) return { candidates: [] }
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {
     actorContext: context,
     agent: {
@@ -206,7 +189,7 @@ export const createMemoryCandidateExtractor = (
     maxOutputTokensOverride: MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
     modelConfig,
     organizationId: input.origin.organizationId,
-    reasoningEffort: 'low',
+    reasoningEffort: reasoningEffortForAgentEffort(target.effort),
     responseFormat: { type: 'json_object' },
     requestHeadersForProvider: createProviderRequestHeadersResolver({
       attribution: input.origin,

@@ -336,12 +336,19 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'accessRules' },
       },
       { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
-      // The installation's default levels, which every organisation starts from.
+      // The installation's plan: the model and effort behind each tier, per residency.
       {
-        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/model-levels',
-        label: 'Default model levels',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/models',
+        label: 'AI models',
         visibleTo: (viewer) => viewer.isSuperAdmin,
-        leading: { icon: 'layers' },
+        leading: { icon: 'aiModels' },
+      },
+      // An organisation's named models for kinds of work; only the operator names a model.
+      {
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/model-profiles',
+        label: 'Model profiles',
+        visibleTo: (viewer) => viewer.isSuperAdmin,
+        leading: { icon: 'bookmark' },
       },
       { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
       {
@@ -416,7 +423,8 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/tools': 'toolRegistry',
   '/admin/advanced/access-rules': 'accessRules',
   '/admin/advanced/pricing': 'modelPricing',
-  '/admin/advanced/model-levels': 'modelLevels',
+  '/admin/advanced/models': 'superModels',
+  '/admin/advanced/model-profiles': 'modelProfiles',
   '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/skills': 'skills',
   '/admin/advanced/announcements': 'announcements',

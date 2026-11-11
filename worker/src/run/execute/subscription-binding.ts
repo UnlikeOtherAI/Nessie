@@ -82,7 +82,7 @@ export const resolveRunSubscriptionBinding = async (
   }
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
   const grant = await readRunModelGrant(deps, context)
-  await applyPrivateBuiltInModelChoice(deps, context, grant)
+  applyPrivateBuiltInModelChoice(context, grant)
   const provider = context.agent.provider
   if (!looksLikeSubscriptionProviderColumn(provider)) return context.run.modelSubscriptionId
     ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }

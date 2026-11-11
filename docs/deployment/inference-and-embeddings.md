@@ -21,8 +21,10 @@ NESSIE_MODEL_NAME=deepseek-flash
 ```
 
 Both API and worker set this exact route in production Compose; Terraform's
-planned deployment defaults match it. The Agent Designer and other built-in
-agents with no explicit model inherit it. DeepSeek Flash was verified on the
+planned deployment defaults match it. A run on the organisation's models uses
+the model its agent's tier resolves to in the installation's plan under the
+team's residency; this deployment model answers only where that residency has
+no ladder and admits its host (the built-in plan's Anywhere). DeepSeek Flash was verified on the
 live AI models page through the **DeepSeek** provider on 2026-10-13; the
 Alibaba and Hugging Face copies of that model are separate routes.
 
@@ -33,7 +35,14 @@ onto another provider or funding lane.
 
 The base URL and credential are unchanged: the configured Ledger base URL has
 its path rewritten to the service id, and the same Ledger app key authenticates
-it. An agent's own model selection still outranks the deployment default.
+it. A person's own model (a personal plan, or a model on their computer) is
+never resolved through the plan or the residency.
+
+Helper calls on the organisation's models — compaction and checkpoint notes,
+tool auto-review, document analysis — run on the Low tier of the run's team
+through the same plan. `NESSIE_UTILITY_MODEL`, `NESSIE_DOCUMENT_RESEARCH_MODEL`
+and `NESSIE_DOCUMENT_RESEARCH_PROVIDER` no longer exist; remove them from a
+deployment's environment.
 
 ### Ledger's UOA reservation credential
 

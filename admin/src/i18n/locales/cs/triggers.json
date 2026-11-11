@@ -36,7 +36,8 @@
     "allAgents": "Všichni agenti",
     "allProjects": "Všechny projekty",
     "on": "Zapnuto",
-    "turnedOff": "Vypnuto"
+    "turnedOff": "Vypnuto",
+    "done": "Hotovo"
   },
   "detail": {
     "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
@@ -105,7 +106,8 @@
     "once": "Jednou {{time}}",
     "oneOffUnscheduled": "Jednorázově (bez naplánovaného spuštění)",
     "rolling": "Sloučit tiché běhy do jedné stavové zprávy",
-    "eachRun": "Každý běh zveřejnit jako novou zprávu"
+    "eachRun": "Každý běh zveřejnit jako novou zprávu",
+    "oneOff": "Jednorázově"
   },
   "target": {
     "workflow": "Pracovní postup {{id}}",
@@ -141,7 +143,8 @@
     "status": "Stav",
     "type": "Typ",
     "nextRun": "Další spuštění",
-    "open": "Otevřít"
+    "open": "Otevřít",
+    "lastRan": "Naposledy spuštěno"
   },
   "picker": {
     "triggerType": "Typ triggeru",

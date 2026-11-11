@@ -1,9 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AgentInstallPlan, AgentListingModelHint, AuthorizedActionContext } from '@nessie/schemas'
+import type {
+  AgentInstallPlan, AgentListingModelHint, AgentModelTier, AuthorizedActionContext,
+} from '@nessie/schemas'
 
-import { isModelPairSelectableAtScope, loadScopeDisabledModelPairs } from '../../inference-model-availability.js'
-import { resolveModelTierCascade } from '../../model-tiers-cascade.js'
-import type { AgentStoreDeps } from '../authority.js'
+import { listAdmittedModelTiers } from '../../agent-model-tier-admission.js'
+import type { AgentStoreDeps, AgentStoreModelCatalogueAccess } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
 import { findVisibleListing, listingNotFound, type ListingFacts } from '../catalogue/reader.js'
 import { AgentSnapshotConfigSchema, type AgentSnapshotConfig } from '../snapshot-config.js'
@@ -48,28 +49,21 @@ export const loadListedVersion = async (
 }
 
 /**
- * The recommendation resolved here: this team's model for the level the agent
- * stood at, when this team uses levels; else the same model, when this team
- * may choose it; else none. Availability is the one authority, and the write
- * checks it again (`assertAgentModelSelection`).
+ * The tier the listing recommends, when this team is offered it: the tier
+ * the agent ran on where it was published. A listing published on a person's
+ * own model, or before tiers, recommends none. The install checks the choice
+ * again (`assertAgentModelSelection`).
  */
-export const resolveRecommendedModel = async (
+export const resolveRecommendedTier = async (
   prisma: PrismaClient,
   place: { organizationId: string; teamId: string },
   hint: AgentListingModelHint | null,
-): Promise<AgentInstallPlan['model']> => {
-  if (!hint) return null
-  const [tiers, disabled] = await Promise.all([
-    resolveModelTierCascade(prisma, place),
-    loadScopeDisabledModelPairs(prisma, place.organizationId, place.teamId),
-  ])
-  const enabledTiers = tiers.resolved.value?.enabled ? tiers.resolved.value.tiers : []
-  const level = hint.tierLevel === null ? undefined : enabledTiers.find((tier) => tier.level === hint.tierLevel)
-  const candidates = [
-    ...(level ? [{ model: level.model, provider: level.provider }] : []),
-    { model: hint.model, provider: hint.provider },
-  ]
-  return candidates.find((pair) => isModelPairSelectableAtScope(disabled, pair.provider, pair.model)) ?? null
+  catalogue: AgentStoreModelCatalogueAccess,
+): Promise<AgentModelTier | null> => {
+  const tier = hint?.tier
+  if (!tier) return null
+  const offers = await listAdmittedModelTiers(prisma, { ...catalogue, ...place })
+  return offers.tiers.some((offer) => offer.tier === tier) ? tier : null
 }
 
 /** `GET /api/agent-store/listings/:slug/install-plan` — sees it. */
@@ -81,17 +75,17 @@ export const buildInstallPlan = async (
 ): Promise<AgentInstallPlan> => {
   const { listing, version } = await loadListedVersion(prisma, actor, slug)
   const viewer = agentStoreViewerOf(actor)
-  const [team, model, apps] = await Promise.all([
+  const [team, modelTier, apps] = await Promise.all([
     prisma.team.findUnique({ select: { name: true }, where: { id: viewer.teamId } }),
-    resolveRecommendedModel(prisma, viewer, version.config.model),
+    resolveRecommendedTier(prisma, viewer, version.config.model, await deps.modelCatalogue(actor)),
     deps.resolveAppNeeds(actor, version.config.apps),
   ])
   return {
     apps,
     counts: version.counts,
     grants: version.config.grants,
-    model,
     modelHint: version.config.model,
+    modelTier,
     name: listing.name,
     teamName: team?.name ?? '',
     tools: version.config.tools,

@@ -54,7 +54,7 @@ try {
           animations: 'disabled', caret: 'hide' })
       }
       await page.goto(url)
-      await page.getByTestId('agent-tab-settings').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
       const sourcePath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
       await shot(page, 'settings')
       if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
@@ -81,7 +81,7 @@ try {
         assert.equal(context.pages().length, 1)
         await page.evaluate(() => window.__fixtureHistoryBack())
         await waitForRetainedRoute(page, sourcePath)
-        await page.getByTestId('agent-tab-settings').waitFor()
+        await page.getByTestId('agent-tab-about').waitFor()
         if (scenario.more) {
           const more = page.getByTestId('agent-model-more')
           if (!await more.evaluate(element => element.open)) await more.locator('summary').click()

@@ -148,9 +148,9 @@ const client = {
     if (path === '/api/local-inference/hosts') return {
       hosts: hosts.map(host => ({ ...host, models: [...host.models] })), meta: { total: hosts.length },
     }
-    if (path.startsWith('/api/inference/model-tiers')) return { enabled: false, tiers: [], ladder: [] }
+    if (path.startsWith('/api/inference/tiers')) return { referenceCredits: null, residency: 'global', tiers: [] }
     if (path === '/api/executors') return []
-    if (path.includes('/model-funding')) return { current: personalOption, sharedDefault: null,
+    if (path.includes('/model-funding')) return { current: personalOption,
       currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }
     if (path.includes('/availability')) {
       if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
@@ -292,6 +292,7 @@ const AvailabilitySurfaces = () => {
       activeCall={false} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
       callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Local conversation', title: 'Maxis' }} conversationRename={null}
+      conversationAgent={null} onOpenRoute={() => undefined}
       externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
       personalAssistantPresenceCount={0} joinPending={false} onCallButton={() => undefined}
       onJoin={() => undefined} onOpenChatTool={() => undefined} onOpenDetails={() => undefined}
@@ -329,6 +330,7 @@ const PersonalAssistantConversation = () => {
       callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
       conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
+      conversationAgent={null} onOpenRoute={() => undefined}
       isPersonalAssistantConversation personalAssistantPresenceCount={0} joinPending={false}
       onCallButton={() => undefined} onJoin={() => undefined} onOpenChatTool={() => undefined}
       onOpenDetails={() => undefined} onOpenMembers={() => undefined} onToggleSearch={() => undefined}

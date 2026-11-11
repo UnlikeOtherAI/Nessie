@@ -11,10 +11,7 @@ import type {
   UserRecord,
 } from '../../../../lib/api-client'
 import { CallBanner } from '../../../shared/CallBanner'
-import { AgentPreviewBanner } from '../../agents/setup/AgentPreviewBanner'
-import { AgentPersonalPlanUsage } from '../../local-inference/AgentPersonalPlanUsage'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
-import { ChannelComposer } from '../ChannelComposer'
 import { channelRoomControls } from '../channel-room-controls'
 import {
   ChannelMessageFeed,
@@ -25,7 +22,7 @@ import { ChannelTabBar } from '../ChannelTabBar'
 import { ChannelTabPanels } from '../ChannelTabPanels'
 import { ExternalAgentIntro } from '../ExternalAgentIntro'
 import { useFeedSteering } from '../useFeedSteering'
-import { AgentSessionHome, type AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
+import { AgentSessionHome } from '../../agents/conversations/AgentSessionHome'
 import { AgentConversationBrowser } from '../../agents/conversations/AgentConversationBrowser'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
 import type { ConversationRenameDoorway } from '../rename-conversation'
@@ -46,8 +43,10 @@ import type { useChannelMentions } from './useChannelMentions'
 import type { useChannelMessageSearch } from './useChannelMessageSearch'
 import type { useExecutorRunLauncher } from './useExecutorRunLauncher'
 import type { useReplyThread } from '../useReplyThread'
-import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
+import { usePhoneLayout } from '../../../../navigation/mobile-shell'
+import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
+import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 /** Whose conversations, held in which DM, with which one on screen. */
@@ -57,7 +56,8 @@ export interface ChannelConversationSurfaceProps {
   /** An owning editor supplies its own contextual bar over the same conversation. */
   header?: ReactNode
   emptyState?: ReactNode
-  sessionHome?: AgentSessionHomeProps | null
+  /** An agent DM's home, shown in place of a feed while no conversation is open. */
+  sessionHome?: AgentSessionHomeState | null
   /** An agent DM's conversations as a column below the header, where one fits. */
   conversationsColumn: AgentDmConversations | null
   /** An agent DM's conversations as its first section, where no column holds them. */
@@ -75,12 +75,13 @@ export interface ChannelConversationSurfaceProps {
   /** The header's rename doorway; the page owns the rule and the dialog. */
   conversationRename: ConversationRenameDoorway | null
   agentMap: Map<string, AgentRecord>
-  agentTabAvailable: boolean
   agentsTabAvailable: boolean
   boundAgents: AgentRecord[]
   // The single agent a direct conversation is with, when there is one. Its
-  // To-dos and Triggers sections hang off it.
+  // To-dos and Triggers sections hang off it, and the header opens its page.
   conversationAgent: AgentRecord | null
+  /** Opens a route as the person's own navigation; the page owns it. */
+  onOpenRoute: (path: string) => void
   // The agents whose tools this room offers — a set, because an ordinary room
   // an agent works in has a conversations doorway too, while tabs need one agent.
   chatToolAgents: readonly AgentRecord[]
@@ -193,7 +194,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   activeChannel,
   activeThreadId,
   agentMap,
-  agentTabAvailable,
   agentsTabAvailable,
   boundAgents,
   channelLiveness,
@@ -206,8 +206,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   conversationsTab,
   documentSessions,
   documentStore,
-  executorLauncher,
-  kelpieControl,
   externalAgentIdentity,
   feedItems,
   feedScroll,
@@ -219,7 +217,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   todosTabAvailable,
   personalAssistantPresences,
   sessionHome,
-  mentionEntities,
   messageActions,
   me,
   onCreateAgent,
@@ -248,7 +245,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
     submitEdit,
     updatePending,
   } = messageActions
-  const researchButton = useResearchComposerButton(composer.message)
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
@@ -264,6 +260,18 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
     messages: feedItems.flatMap((item) => (item.kind === 'message' ? [item.message] : [])),
     openThread: replyThread.openThread, pending: pendingMessages, users: channelUsers,
   })
+  // One box, in one of two places: the middle of the agent home where the page
+  // has room, the bottom edge everywhere else.
+  const phoneLayout = usePhoneLayout()
+  const homeShown = visibleActiveTab === 'messages' && Boolean(sessionHome)
+  const surfaceComposer = (
+    <ConversationSurfaceComposer
+      inline={homeShown && !phoneLayout}
+      placeholder={sessionHome ? composePlaceholder : steering.placeholder}
+      surface={props}
+      threadLink={steering.threadLink}
+    />
+  )
 
   return (
     <div
@@ -291,8 +299,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
         />
       ) : null}
 
-      <AgentPreviewBanner />
-
       {activeCall?.meetingUri ? (
         <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />
       ) : null}
@@ -317,7 +323,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!props.packageEditor ? <ChannelTabBar
-            showAgentTab={agentTabAvailable}
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
             showAutomationsTab={!isConversationSurface}
@@ -333,9 +338,14 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             data-testid="channel-content-scroll"
             ref={feedScroll.containerRef}
           >
-            <div ref={feedScroll.contentRef}>
-              {visibleActiveTab === 'messages' && sessionHome ? <AgentSessionHome {...sessionHome} />
-                : visibleActiveTab === 'messages' ? (
+            <div className={homeShown ? 'flex min-h-full flex-col' : undefined} ref={feedScroll.contentRef}>
+              {visibleActiveTab === 'messages' && sessionHome ? (
+                <AgentSessionHome
+                  composer={phoneLayout ? null : surfaceComposer}
+                  home={sessionHome}
+                  locked={composer.isSendPending || composer.hasUnresolvedAttempt}
+                />
+              ) : visibleActiveTab === 'messages' ? (
                 <ChannelMessageFeed
                   readOnly={!roomControls.canPost}
                   channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
@@ -414,7 +424,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 currentUserId={me.user.id}
                 visibleActiveTab={visibleActiveTab}
                 onCreateAgent={onCreateAgent}
-                onOpenMessages={() => setActiveTab('messages')}
               />
             </div>
           </div>
@@ -423,70 +432,14 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           ) : null}
           </div>
 
-          {/* The composer, or why it is not here (`ChannelPostRefusal`). */}
+          {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
+              agent home it stands in the middle of the page where there is room,
+              and here, at the bottom edge like any chat's, on a phone. */}
           {visibleActiveTab === 'messages' && !sessionHome ? (
             <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
           ) : null}
-
-          {visibleActiveTab === 'messages' && !sessionHome && roomControls.canPost && !workThread?.readOnly ? (
-            <>
-              {activeChannel?.adminOnlyPosting && activeChannel.visibility === 'public'
-                && !isConversationSurface ? (
-                  <label className="flex items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
-                    <input checked={composer.requiresConfirmation}
-                      className="accent-[var(--accent)]"
-                      disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
-                      onChange={(event) => composer.setRequiresConfirmation(event.target.checked)}
-                      type="checkbox" />
-                    {t('overhaul.requiresConfirmation')}
-                  </label>
-                ) : null}
-              {steering.threadLink}
-              {conversationAgent && activeChannel?.type === 'dm' && !activeChannel.isGroupDm
-                && activeChannel.dmUserId === me.user.id ? <div className="px-5">
-                  <AgentPersonalPlanUsage agentId={conversationAgent.id} />
-                </div> : null}
-            <ChannelComposer canSetGoal={!props.packageEditor && Boolean(conversationAgent)}
-              allowAttachments={!props.packageEditor}
-              attachments={composer.attachments}
-              inviteErrors={composer.inviteErrors}
-              invitingAgentId={composer.invitingAgentId}
-              isSendPending={composer.isSendPending}
-              hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
-              sendError={composer.sendError}
-              mentionEntities={mentionEntities}
-              mentionRef={composer.mentionRef}
-              message={composer.message}
-              pendingAgentInvites={composer.pendingAgentInvites}
-              placeholder={steering.placeholder}
-              onChangeMessage={composer.setMessage}
-              onDismissPendingAgent={composer.dismissPendingAgent}
-              onDismissSecretCapture={composer.dismissSecretCapture}
-              mentionInvite={composer.mentionInvite}
-              onInsertAtSign={() => composer.mentionRef.current?.insertAtSign()}
-              onInsertEmoji={composer.insertEmoji}
-              onInsertHashSign={() => composer.mentionRef.current?.insertHashSign()}
-              onInvitePendingAgent={(agentId) => void composer.invitePendingAgent(agentId)}
-              onConfirmSecretCapture={composer.confirmSecretCapture}
-              researchButton={props.packageEditor ? undefined : researchButton}
-              onOpenExecutorRun={props.packageEditor ? undefined : executorLauncher.open}
-              executorLeaseIndicator={executorLauncher.leaseIndicator}
-              kelpieControl={props.packageEditor ? undefined : kelpieControl}
-              onOversizePaste={composer.setOversizePaste}
-              onSubmitForm={(event) => {
-                feedScroll.pinToBottom()
-                channelLiveness.markSent()
-                void composer.sendMessageSubmit(event)
-              }}
-              onSubmitText={(text, agentMentions, options) => {
-                feedScroll.pinToBottom()
-                channelLiveness.markSent()
-                void composer.sendText(text, agentMentions, options)
-              }}
-              secretCapture={composer.secretCapture}
-            />
-            </>
-          ) : null}
+          {visibleActiveTab === 'messages'
+            && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly) ? surfaceComposer : null}
         </div>
       </div>
 
