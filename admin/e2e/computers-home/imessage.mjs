@@ -56,7 +56,8 @@ try {
     for (const [name, state] of Object.entries(STATES)) {
       current = state
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&imessage=1`, { timeout: 90_000 })
-      await page.locator('main').getByText('iMessage', { exact: true }).first().waitFor({ timeout: 60_000 })
+      // The section title is an uppercase label, not in innerText: wait for the switch row.
+      await page.locator('[data-imessage-switch]').waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `imessage-${name}-${width}.png`) })
     }
