@@ -213,6 +213,9 @@
     "test:personal-inference": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_NATIVE_SECURITY_HELPER"]
     },
+    "test:chatgpt-model": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_NATIVE_SECURITY_HELPER"]
+    },
     "test:chatgpt-auth": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_NATIVE_SECURITY_HELPER"]
     },
