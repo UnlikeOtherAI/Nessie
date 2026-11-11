@@ -15,7 +15,7 @@
     "token": "यह token API द्वारा बनाया गया हस्ताक्षरित JWT है। यह अल्पकालिक है — डिफ़ॉल्ट रूप से तीस मिनट (<code>NESSIE_AUTH_TOKEN_TTL</code>) — और सामान्य कॉलर जो एकमात्र credential पेश करता है, यही है। <strong>Nessie के पास लंबे समय चलने वाली personal API keys नहीं हैं।</strong> अगर आप चाहते हैं कि कोई स्क्रिप्ट API कॉल करे, तो वह उसी तरह साइन इन करती है जैसे किसी व्यक्ति का ब्राउज़र करता है, और चलते-चलते अपना token नवीनीकृत करती है।",
     "getting": {
       "heading": "token कैसे पाएँ",
-      "session": "<code>POST /api/auth/session</code> एक सेशन बनाता है। वह access token और कॉलर की पहचान लौटाता है, और renewal token को एक अलग HTTP-only cookie के रूप में सेट करता है।",
+      "session": "<code>POST /api/auth/session</code> एक सेशन बनाता है। वह access token और कॉलर की पहचान लौटाता है, और renewal token को एक अलग HTTP-केवल cookie के रूप में सेट करता है।",
       "modes": "आप अपनी पहचान कैसे साबित करते हैं, यह इस पर निर्भर है कि इंस्टेंस कैसे डिप्लॉय हुआ है। <code>local</code> मोड में चलने वाला इंस्टेंस ईमेल और पासवर्ड स्वीकार करता है। <code>hosted</code> या <code>selfHosted</code> इंस्टेंस पर पासवर्ड साइन-इन सीधे <code>403 PASSWORD_AUTH_DISABLED</code> के साथ अस्वीकार किया जाता है, और अंदर आने का एकमात्र रास्ता कॉन्फ़िगर किया गया identity provider है — ताकि खाता उसके साथ एक दूसरा, कमज़ोर पहचान रास्ता कभी न बना सके।"
     },
     "sso": {
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "सेशन नवीनीकृत करना",
-      "cookie": "renewal token कभी किसी response body में नहीं होता। वह <code>nessie_refresh</code> नाम की एक HTTP-only cookie के रूप में सेट होता है, <code>/api/auth</code> पाथ तक सीमित, और डिफ़ॉल्ट रूप से तीस दिन का जीवनकाल (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>) रखता है। उस cookie के साथ <code>POST /api/auth/refresh</code> कॉल करने पर वह खप जाता है, एक नया access token जारी होता है, और उसकी जगह नई cookie सेट होती है — tokens घूमते हैं, इसलिए चुराया गया token तभी तक काम का है जब तक असली क्लाइंट अगली बार नवीनीकृत न करे।",
+      "cookie": "renewal token कभी किसी response body में नहीं होता। वह <code>nessie_refresh</code> नाम की एक HTTP-केवल cookie के रूप में सेट होता है, <code>/api/auth</code> पाथ तक सीमित, और डिफ़ॉल्ट रूप से तीस दिन का जीवनकाल (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>) रखता है। उस cookie के साथ <code>POST /api/auth/refresh</code> कॉल करने पर वह खप जाता है, एक नया access token जारी होता है, और उसकी जगह नई cookie सेट होती है — tokens घूमते हैं, इसलिए चुराया गया token तभी तक काम का है जब तक असली क्लाइंट अगली बार नवीनीकृत न करे।",
       "slots": "कई खातों में साइन इन किया हुआ ब्राउज़र हर साइन-इन के लिए ऐसी एक cookie रखता है, जिसका नाम <slotCookie/> है, और हर अनुरोध किस cookie से संबंधित है, यह <code>x-nessie-account-slot</code> हेडर से बताता है। जो क्लाइंट ऐसा हेडर नहीं भेजता, वह <code>nessie_refresh</code> से संबंधित माना जाता है, और कमांड-लाइन क्लाइंट को बस इतना ही चाहिए।",
       "cookieJar": "इसलिए कमांड-लाइन क्लाइंट को cookie jar चाहिए। <code>curl</code> के साथ यह साइन-इन कॉल पर <code>--cookie-jar</code> और रीफ़्रेश पर <code>--cookie</code> है, जैसा नीचे के उदाहरण में है।"
     },
@@ -78,7 +78,7 @@
     "buckets": "ज़्यादातर buckets क्लाइंट IP पर तय होते हैं; credential-संवेदी — साइन-इन, रीफ़्रेश, पासवर्ड की दोबारा पुष्टि, MCP credential लेखन — एक प्रति-खाता काउंटर भी रखते हैं और <em>किसी एक</em> के सीमा पार करने पर अस्वीकार करते हैं, ताकि एक पता बहुत-से खातों पर बौछार करे और एक खाता बहुत-से पतों से हमला झेले, दोनों एक दीवार से टकराएँ। साइन-इन का डिफ़ॉल्ट दस मिनट में प्रति IP 10 प्रयास और प्रति ईमेल पता 5 है; संदेश भेजने का डिफ़ॉल्ट प्रति मिनट 60; <code>/api/agents</code> के अंतर्गत लेखन प्रति मिनट 60। हर सीमा हर डिप्लॉयमेंट पर कॉन्फ़िगर की जा सकती है, इसलिए इन्हें अनुबंध नहीं, भेजे गए डिफ़ॉल्ट समझिए। स्वास्थ्य जाँच और realtime streams इससे मुक्त हैं।"
   },
   "realtime": {
-    "heading": "Realtime",
+    "heading": "रियलटाइम",
     "intro": "किसी बातचीत को पालने के लिए सूची को बार-बार पोल करना गलत तरीका है। इसके बजाय तीन streaming endpoints हैं:",
     "events": "<code>GET /api/events/stream</code> — साइन इन किए व्यक्ति को जो कुछ दिखता है उस सबके लिए server-sent events।",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — एक थ्रेड के लिए server-sent events। यह <code>Last-Event-ID</code> का सम्मान करता है, इसलिए reconnect फिर से शुरू होता है, दोबारा नहीं।",
