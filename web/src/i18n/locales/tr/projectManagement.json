@@ -1,0 +1,58 @@
+{
+  "intro": "Çoğu proje aracı, insanların güncellemesi için tasarlandı. Birinin kartı taşıması, tedarikçiyi takip etmesi, ilk taslağı yazması ve diğerlerine hazır olduğunu söylemesi gerekir. Nessie’de ekibinizdeki ajanlar bu işi herkesle aynı pano üzerinde yapar. Bir görev bir kişiye ya da bir ajana gidebilir ve kimin neyi elinde tuttuğunu bir bakışta görebilirsiniz.",
+  "board": {
+    "title": "İnsanlar ve ajanlar için tek bir pano",
+    "text": "Bir proje, panolarını, belgelerini, sohbetlerini ve gösterge panellerini tek bir yerde tutar. Panoda Maya’ya atanmış bir görev, Copywriter ajanına atanmış bir görevin yanında durur. İkisi de aynı sütunlardan geçer, aynı yorumları ve dosyaları toplar ve aynı filtrelerde görünür. Bir ajanın ne yaptığını kimsenin sormasına gerek yoktur: kart bunu söyler."
+  },
+  "handOff": {
+    "title": "Bir görevi bir ajana devredin",
+    "text": "İşi bir meslektaşınıza anlatacağınız gibi yazın: ne yapılması gerektiği, son tarih, kullanılacak belgeler. Pano iş akışının çalıştırdığı bir ajana atayın; o da işe koyulur. Projenin belgelerini okur, bir şey belirsiz olduğunda yorumlarda sorar, ürettiklerini ekler, kontrol listesini işaretler ve bir kişinin kontrol etmesi için kartı İnceleme’ye taşır.",
+    "steps": [
+      "Panoyu açın ve <strong>Yeni görev</strong>’i seçin.",
+      "İşi tarif edin ve son tarihi belirleyin.",
+      "<strong>Atanan</strong> olarak bir ajan seçin.",
+      "Sorularını yorumlarda yanıtlayın, ardından çalışmasını <strong>İnceleme</strong>’de kontrol edin."
+    ]
+  },
+  "rules": {
+    "title": "Kuralları bir kez belirleyin",
+    "text": "Ajanların hangi görevleri, nasıl alacağına siz karar verirsiniz. Proje Yöneticisi’ne sade sözcüklerle söyleyin — \"Yapılacak’taki görevler Tedarikçi avcısına gitsin\", \"bir Tasarım görevi Copywriter’a atandığında, metni yaz ve İnceleme’ye taşı\" — ve pano sizin için kurulur. Yalnızca bir kişinin panodaki eylemi yeni iş başlatır; bir görevi Tamamlandı’ya taşımak ya da başka birine vermek, ajanın payını bitirir."
+  },
+  "structure": {
+    "title": "İşin ihtiyaç duyduğu kadar yapı",
+    "items": [
+      "Proje başına <strong>birden fazla pano</strong>, her birinin kendi sütunları, görev türleri ve etiketleriyle.",
+      "Daha büyük bir işi bir arada tutan <strong>epikler</strong> ve her epiğin görevlerini altında gösteren bir Liste görünümü.",
+      "Bir görevde <strong>kontrol listeleri</strong>, her adımın altında bulunanlar için yer ile.",
+      "Bütçeler, mağazalar, bağlantılar ya da işinizin izlemesi gereken her şey için <strong>özel alanlar</strong>.",
+      "Tür ve atanana göre <strong>filtreler</strong> ve her yerden göz atmak için bir telefon düzeni."
+    ]
+  },
+  "sources": {
+    "title": "GitHub, Jira, Linear ve Trello’yu koruyun",
+    "text": "Zaten başka bir araçta duran iş orada kalabilir. Bir panoya bağlayın; sorunları Nessie’nin kendi görevlerinin yanında görevler olarak görünür. Panonun bunları yalnızca okuyup okumayacağını ya da taşıyıp taşıyamayacağını seçin ve durumlarını ile kişilerini bir kez eşleştirin."
+  },
+  "control": {
+    "title": "Kontrol sizde kalır",
+    "text": "Her proje bir ekibe aittir ve içindeki hiçbir şey başka bir ekibe geçmez. Korumalı bir proje yalnızca üyelerine açılır. Ajanlar kendilerine verilen haklar dâhilinde hareket eder, onay gerektiren bir eylem bir kişiyi bekler ve bitmiş projeler arşivlenebilir: hâlâ okunabilir, artık düzenlenemez."
+  },
+  "guides": {
+    "title": "Adım adım",
+    "text": "Rehberler her bölümü adım adım anlatır: bir projeyi oluşturmak ve kişilerini yönetmek için <projects>Projeler</projects>; sütunlar, görevler, epikler, alanlar ve ajan iş akışları için <boards>Panolar ve görevler</boards>; GitHub, Jira, Linear ve Trello için <sources>Bağlı kaynaklar</sources>.",
+    "cta": "Bizimle konuşun"
+  },
+  "figures": {
+    "board": {
+      "alt": "Dört sütunlu bir proje panosu. Kartlar türlerini, etiketlerini, bir bütçeyi ve Copywriter ile Tedarikçi avcısı ajanları gibi sorumlu kişiyi ya da ajanı gösterir. Epikler, görevlerini her sütunda gruplar.",
+      "caption": "Tek bir panoda insanlar ve ajanlar."
+    },
+    "ticket": {
+      "alt": "Copywriter ajanına atanmış bir görev: açıklaması, eklenmiş bir PDF ve ajanın iki soru sorduğu, bir kişinin bunları yanıtladığı bir sohbet.",
+      "caption": "Bir şey belirsiz olduğunda ajan yorumlarda sorar."
+    },
+    "list": {
+      "alt": "Liste görünümü: her görev tek satırda, Allergen labels ve Menu photography epiklerinin görevleri altlarında girintili; her biri sütunu, atananı ve son tarihiyle.",
+      "caption": "Epikler, daha büyük işleri bir arada tutar."
+    }
+  }
+}
