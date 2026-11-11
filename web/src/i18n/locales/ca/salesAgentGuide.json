@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Un agent de recerca de vendes agafa una llista d'empreses que ja tens a Docs, descobreix qui és cadascuna, desa el que ha trobat al CRM i escriu un primer missatge a cadascuna que valgui la pena contactar. Els missatges esperen a <strong>Clients</strong> › <strong>Safata de sortida</strong> fins que una persona els llegeix i prem Envia. Res no surt sol.",
+      "Aquesta guia en configura un des de zero, executa una empresa com a prova, i després n'escala la feina. L'exemple és una cervesseria, Rush, l'agent de la qual investiga pubs i escriu als propietaris."
+    ]
+  },
+  "pieces": {
+    "title": "Les peces, i per què cada una és separada",
+    "text": [
+      "Un agent només pot fer el que li dónes. Cadascuna d'aquestes és un permís propi: activar-ne una mai no activa una altra."
+    ],
+    "terms": [
+      {
+        "term": "L'agent",
+        "meaning": "Un agent compartit amb instruccions per a aquesta feina. Només un agent compartit pot preparar missatges de la Safata de sortida."
+      },
+      {
+        "term": "El seu model",
+        "meaning": "La IA que escriu les seves respostes. Funciona qualsevol model que ofereixi la teva organització; un de capaç fa millor recerca. Consulta <agents>Tria el seu model</agents>."
+      },
+      {
+        "term": "La font a Docs",
+        "meaning": "La carpeta que conté la teva llista d'empreses, compartida amb l'agent a <strong>Agents amb accés</strong>, més les eines <strong>Base de coneixement</strong> i <strong>Fulls de càlcul</strong> per llegir-la."
+      },
+      {
+        "term": "Eines de recerca",
+        "meaning": "<strong>Web Search</strong> i <strong>Web Fetch</strong> sota <strong>Web i recerca</strong>, perquè pugui llegir els llocs web d'empreses i els registres públics."
+      },
+      {
+        "term": "Eines del CRM",
+        "meaning": "Les eines de <strong>DeepCRM</strong> que llegeixen, creen i actualitzen registres i notes. Treballa al CRM com la persona que ho ha demanat."
+      },
+      {
+        "term": "Un canal de client",
+        "meaning": "L'adreça de correu o el número de telèfon des dels quals sortirien els missatges. L'agent ha de ser afegit a aquest canal."
+      },
+      {
+        "term": "Eines de la Safata de sortida",
+        "meaning": "<strong>Prepara missatges de clients</strong>, <strong>Llegeix missatges retornats</strong> i <strong>Reescriu missatges de clients</strong>. Posen missatges a la Safata de sortida; cap d'elles no envia."
+      }
+    ],
+    "after": [
+      "Un ordinador no forma part d'aquesta feina. La llista és a Docs i la recerca és a la web, de manera que deixa els ordinadors desactivats tret que la feina necessiti un programa que només s'executa allà."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "L'agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Compartits</strong>, i després les seves pestanyes <strong>Accés</strong> i <strong>Configuració</strong>.",
+      "La font: <strong>Docs</strong>, la carpeta amb la teva llista, i després <strong>Compartició &amp; configuració</strong>.",
+      "El canal: <strong>Admin</strong> › <strong>Clients</strong>, i després la pàgina del canal.",
+      "El resultat: <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>, i els registres a <strong>Clients</strong> › <strong>Contactes</strong> i <strong>Empreses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "La teva llista d'empreses a Docs: un full de càlcul amb una fila per empresa i, idealment, un identificador estable per a cada fila. Consulta <spreadsheets>Fulls de càlcul</spreadsheets>.",
+      "Un document breu que digui què vens i què pots afirmar: productes, què fan i què no has de prometre. Els missatges de l'agent no haurien de dir res que no hi sigui.",
+      "El CRM de l'equip. Consulta <crm>Contactes i el CRM</crm>.",
+      "Un canal de correu o un número de telèfon a Clients des del qual sortiran els missatges. Consulta <channels>Canals de clients</channels>.",
+      "Un propietari o administrador de l'organització per concedir les eines que només ells poden donar."
+    ]
+  },
+  "create": {
+    "title": "Crea l'agent",
+    "steps": [
+      "Fes servir el selector d'equip per triar l'equip per al qual treballarà l'agent. Tot el que segueix passa en aquest equip.",
+      "Obre <strong>Admin</strong> › <strong>Agents</strong> i prem <strong>Agent nou</strong>.",
+      "Descriu la feina a l'Agent Dissenyador, per exemple: «Un agent compartit que investiga pubs de la nostra llista a Docs, desa el que troba al CRM i prepara un primer correu perquè el revisem. Mai no envia res.» Fes-lo <strong>Compartit</strong>.",
+      "Revisa el nom, les instruccions i el model a l'<strong>Esborrany</strong>, i després crea'l. Apareix a <strong>Compartits</strong>."
+    ],
+    "after": [
+      "Més sobre la creació i la configuració dels agents: <agents>Agents</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dona-li la llista a Docs",
+    "steps": [
+      "Obre <strong>Docs</strong> i la carpeta que conté la llista i el document de la teva oferta.",
+      "Obre <strong>Compartició &amp; configuració</strong>. Sota <strong>Agents amb accés</strong>, selecciona l'agent i espera fins que desaparegui <strong>S'està desant…</strong>.",
+      "A la pestanya <strong>Accés</strong> de l'agent, comprova que les eines <strong>Base de coneixement</strong> i <strong>Fulls de càlcul</strong> estan activades. Sense elles, l'agent no pot obrir la carpeta que li has donat."
+    ],
+    "after": [
+      "Comparteix només la carpeta que necessita la feina, no un espai sencer. L'agent només veu el que comparteixes amb ell."
+    ]
+  },
+  "research": {
+    "title": "Deixa que investigui",
+    "text": [
+      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per a <strong>web</strong> i activa <strong>Web Search</strong> i <strong>Web Fetch</strong>. Això és suficient per llegir els llocs web d'empreses, els directoris i els registres públics d'empreses."
+    ],
+    "after": [
+      "Un lloc web que requereix inici de sessió o que no mostra el seu contingut en una simple descàrrega necessita un navegador. És una concessió separada d'un propietari o administrador: consulta <browsers>Agents amb navegadors</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Deixa que guardi el que troba",
+    "steps": [
+      "A la pestanya <strong>Accés</strong> de l'agent, troba la secció <strong>DeepCRM</strong>.",
+      "Activa els grups per llegir registres i per crear i actualitzar registres i notes. Deixa desactivada l'eliminació.",
+      "Una eina marcada com a <strong>Desactivada fins que un propietari o administrador la concedeixi</strong> necessita que un d'ells l'activi."
+    ],
+    "after": [
+      "L'agent treballa al CRM com la persona que li ho ha demanat, de manera que mai no pot arribar a un registre que aquella persona no pugui veure."
+    ]
+  },
+  "channel": {
+    "title": "Connecta'l al canal des del qual surten els missatges",
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Clients</strong> i el canal de correu o el número de telèfon des dels quals sortiran els missatges.",
+      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong> i selecciona'l. En un canal de correu, tria <strong>A petició</strong>: «Llegeix i redacta quan se li demana. Revisa el correu i prem Envia tu mateix.» En altres canals, el mateix rol es diu <strong>Ajuda quan se li demana</strong>.",
+      "Prem <strong>Afegeix l'agent</strong>. Mantén qualsevol agent que ja respongui al canal; aquest només ajuda quan se li demana.",
+      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per a <strong>client</strong> i comprova que <strong>Prepara missatges de clients</strong>, <strong>Llegeix missatges retornats</strong> i <strong>Reescriu missatges de clients</strong> estan activades."
+    ],
+    "after": [
+      "Les eines i el canal són dos passos separats. Amb les eines activades però sense l'agent al canal, no té des d'on preparar missatges.",
+      "Un canal de correu que encara és <strong>Només lectura</strong> serveix per a això: els missatges es poden preparar i revisar. Enviar des de Nessie requereix després <strong>Activa l'enviament</strong>, i al correu una persona sempre prem Envia."
+    ],
+    "figure": {
+      "alt": "La secció Agents de la pàgina d'un canal: cada agent amb el seu rol, i una fila per afegir-ne un altre amb Ajuda quan se li demana triat.",
+      "caption": "Afegeix l'agent al canal amb el rol que només ajuda quan se li demana. Una persona aprova qualsevol cosa que enviaria."
+    }
+  },
+  "brief": {
+    "title": "Dona-li la feina: primer una empresa",
+    "text": [
+      "Escriu a l'agent en un canal on sigui, o prem <strong>Obre la conversa</strong> a la seva pàgina. Comença amb una sola empresa, perquè puguis comprovar cada pas abans de confiar-li cinquanta. Digues on és la llista, què cal registrar, com s'ha d'escriure i què no s'ha de fer. Per exemple:"
+    ],
+    "example": "Investiga un pub de la llista «Pubs per investigar» a Docs › Vendes, començant per la primera fila. Llegeix la nostra oferta a «Què venem» i no afirmis res que no hi sigui. Comprova que el pub encara està obert i qui el gestiona, fent servir el seu lloc web i el registre d'empreses. Mantén separats la marca, el local i l'empresa que l'explota. Abans de crear res, cerca el pub al CRM pel nom, l'adreça i el número d'empresa. Desa el que trobis, amb l'adreça de la font, la data en què ho vas llegir i quin grau de seguretat tens, i anota el que no has pogut trobar. Després prepara un correu en anglès perquè el revisem, dirigit a una adreça que publica el pub, i adreçat al pub tret que sàpigues qui el llegeix. Menciona la fila que has fet servir. No enviïs res.",
+    "after": [
+      "Anomena la font exacta. Un agent al qual se li dona una carpeta de documents llegeix el que li indiques; un al qual no se li dona cap font pot trobar-ne una altra."
+    ]
+  },
+  "run": {
+    "title": "Què veus mentre treballa",
+    "items": [
+      "La conversa mostra l'agent treballant, amb cada eina que fa servir: <strong>Usant KB Workbook Read</strong> per a la llista, <strong>Usant Web Search</strong> i <strong>Usant Web Fetch</strong> per a la recerca, <strong>Usant DeepCRM</strong> per als registres, i després <strong>Prepara missatges de clients</strong>.",
+      "<strong>Pausa</strong> i <strong>Atura</strong> hi són durant tot el procés. Pots escriure-li mentre treballa, per exemple per corregir l'empresa que ha triat.",
+      "Quan acaba, respon amb el que ha trobat i on ho ha desat, i una targeta amb <strong>Revisa a la Safata de sortida</strong>."
+    ]
+  },
+  "review": {
+    "title": "Revisa la recerca i el missatge",
+    "steps": [
+      "Obre el registre que l'agent indica a <strong>Clients</strong> i llegeix el que ha desat. Comprova una o dues dades amb les seves fonts.",
+      "Prem <strong>Revisa a la Safata de sortida</strong> a la seva targeta, o obre <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>.",
+      "Obre el missatge. Va primer, amb a qui va dirigit. A sota, <strong>Per què aquest missatge</strong> mostra per què l'agent les ha triat, què ha trobat i les proves que ha fet servir. Comprova que les proves apunten a la fila i a l'empresa correctes.",
+      "Edita les paraules si vols, i després envia'l, programa'l, o deixa'l per a la persona que respon en aquest canal."
+    ],
+    "after": [
+      "Paraules incorrectes? <strong>Envia-ho de nou a l'agent…</strong> amb una nota. L'agent el llegeix amb <strong>Llegeix missatges retornats</strong> i torna una reescriptura marcada com a <strong>Reescrit</strong>.",
+      "Proves incorrectes, com la fila equivocada o l'empresa equivocada? Una reescriptura només canvia l'assumpte, el text i el motiu, no les proves. Prem <strong>Omet</strong>, digues a l'agent què estava malament, i demana-li que prepari un substitut com una sol·licitud nova, indicant al seu motiu quin missatge substitueix. La sol·licitud anterior ja conté aquella adreça i no la tornarà a acceptar. Un missatge omès es queda a <strong>Omesos</strong>; s'aparta, no se suprimeix."
+    ],
+    "figure": {
+      "alt": "La Safata de sortida: correus preparats per revisar a l'esquerra, un d'obert a la dreta amb el correu primer, i després per què l'agent ha triat aquella persona, què ha trobat i les seves proves.",
+      "caption": "Cada missatge preparat mostra els motius i les proves de l'agent. Omet, Envia-ho de nou a l'agent…, Programa… i Envia el correu són decisions de la persona."
+    }
+  },
+  "learn": {
+    "title": "Corregeix-lo una vegada, i guarda la lliçó",
+    "text": [
+      "Quan corregeixis l'agent, demana-li amb totes les paraules que desi la lliçó per a aquesta feina, per exemple: «Desa això com una regla per investigar pubs.» La desa amb <strong>Memory Save</strong> i te la pot llegir; demana-li que ho faci i comprova la redacció.",
+      "Una lliçó desada d'aquesta manera en una sala d'equip es conserva per a aquell agent i aquella sala. Un treball posterior allà es pot basar en ella, fins i tot mentre l'aprenentatge automàtic de l'agent està desactivat. És una nota que l'agent llegeix, no un canvi del model, i no fa que l'agent recordi cada conversa.",
+      "Les lliçons d'una sala compartida no apareixen necessàriament a la pestanya <strong>Memòries</strong> de l'agent sota <strong>Teves</strong> o <strong>Compartides amb l'equip</strong>: aquestes mostren el que l'agent ha après amb tu personalment i el que guarda per a tot l'equip. Una pestanya buida no vol dir que la lliçó s'hagi perdut; demana a l'agent que te la llegeixi. Consulta <memories>Què recorda</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Escala després d'una bona prova",
+    "steps": [
+      "Executa una empresa i comprova-ho tot: el registre, les fonts, el missatge i les seves proves. Corregeix les instruccions, o desa una lliçó, per a qualsevol cosa que estigui malament.",
+      "Executa-ne algunes més, per exemple cinc, en una sola sol·licitud, i comprova-les de la mateixa manera.",
+      "Després demana el número complet. Digues quantes empreses compten, i que una empresa que rebutja es continua registrant, amb el motiu, i se substitueix des de la mateixa llista."
+    ],
+    "after": [
+      "Una crida de preparació conté com a màxim 25 missatges, i una sol·licitud fins a 1.000. Demana a l'agent que mantingui una feina gran en una sola sol·licitud: la Safata de sortida la mostrarà aleshores sota <strong>Sol·licituds</strong> com una sola feina. Un missatge a una adreça que la sol·licitud ja conté no s'afegeix dues vegades."
+    ]
+  },
+  "quality": {
+    "title": "Com és una bona recerca",
+    "items": [
+      "<strong>El local, la marca i l'empresa es mantenen separats.</strong> Un pub pot portar el nom d'una cervesseria i ser gestionat per una altra persona. Comprova qui l'explota abans de nomenar-la.",
+      "<strong>Els contactes pertanyen on es van trobar.</strong> La bústia pública o el número de reserves d'un local són del local, no del seu propietari: guarda'ls amb l'empresa, no al registre d'una persona. Sense adreces endevinades.",
+      "<strong>Escriu a qui llegeix l'adreça.</strong> Si ningú no sap qui llegeix la bústia del local, adreça't al local, no a una persona amb nom.",
+      "<strong>Les dates volen dir el que diuen.</strong> La data en què es va registrar una empresa no és la data en què el seu propietari es va fer càrrec d'aquest local.",
+      "<strong>Activitat actual, comprovada ara.</strong> L'estat d'un full de càlcul és una notícia antiga; una carta o un horari actuals són proves.",
+      "<strong>Cada dada té una font:</strong> l'adreça, la data en què es va llegir i el grau de seguretat de l'agent. També s'anota el que no ha pogut trobar.",
+      "<strong>Les empreses rebutjades es conserven.</strong> Tancada, duplicada o fora d'abast, la recerca i el motiu es queden al CRM.",
+      "<strong>Els registres es busquen abans de crear-los,</strong> pel nom, l'adreça i el número d'empresa.",
+      "<strong>El missatge només afirma el que vens,</strong> sense preus, estalvis o dates que no siguin al document de la teva oferta."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "A petició",
+        "meaning": "El rol de l'agent en un canal de correu: llegeix i redacta només quan se li demana, i una persona prem Envia."
+      },
+      {
+        "term": "Només lectura",
+        "meaning": "Un canal de correu que Nessie llegeix però des del qual encara no envia. Preparar missatges continua funcionant."
+      },
+      {
+        "term": "Per revisar",
+        "meaning": "Un missatge preparat que espera una persona a la Safata de sortida."
+      },
+      {
+        "term": "Amb l'agent",
+        "meaning": "Un missatge que has enviat de tornada amb una nota, que espera la reescriptura de l'agent."
+      },
+      {
+        "term": "Reescrit",
+        "meaning": "La reescriptura de l'agent d'un missatge que has enviat de tornada, que espera al costat de la teva nota."
+      },
+      {
+        "term": "Omès",
+        "meaning": "Apartat sense enviar. <strong>Torna a revisar</strong> el torna a portar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Preparar no envia res. Només una persona que pot respondre en aquell canal pot enviar els seus missatges.",
+      "<strong>Comprova l'accés</strong> a la pestanya <strong>Accés</strong> de l'agent diu en paraules senzilles a què pot arribar i per què.",
+      "La recerca de l'agent s'executa amb el seu model i fa servir els crèdits del teu equip, tret que el seu model s'executi en un ordinador teu: consulta <localModels>Models d'IA als teus propis ordinadors</localModels>.",
+      "Els missatges de la Safata de sortida són per a una persona cadascun. Per enviar el mateix missatge a una llista sencera, fes servir un lot de contacte: consulta <outreach>Contacte i la Safata de sortida</outreach>."
+    ]
+  }
+}
