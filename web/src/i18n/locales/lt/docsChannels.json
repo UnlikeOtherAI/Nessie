@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Kanalas — tai adresas, kuriuo jums rašo klientai: pokalbių langelis jūsų svetainėje, jūsų Facebook puslapis ar Instagram paskyra, bendras el. pašto adresas ar mobilusis numeris. Prijunkite jį vieną kartą, ir jo žinutės atkeliauja į Klientų gautuosius, kur jas atsako jūsų komanda ir agentai, kuriuos prie kanalo priskyrėte."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> išvardija kiekvieną kanalą, o viršuje — <strong>Pridėti kanalą</strong>.",
+      "Klientų meniu kiekvienas kanalas turi savo eilutę po <strong>Gautieji</strong> › <strong>Paskyros</strong>.",
+      "Mobilieji numeriai yra <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai — <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Kanalą pridėti gali organizacijos savininkas ar administratorius.",
+      "Facebook ir Instagram atveju: Facebook puslapis, kuriuo valdote su Žinučių užduotimi, o Instagram atveju — profesionali paskyra, susieta su tuo puslapiu.",
+      "El. paštui: bendras komandos adresas, prijungtas per <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Įdėkite pokalbį į savo svetainę",
+    "steps": [
+      "Eikite į <strong>Kanalai</strong>, paspauskite <strong>Pridėti kanalą</strong> ir pasirinkite <strong>Pridėti svetainės pokalbį</strong>.",
+      "Suteikite <strong>Pavadinimą</strong>, jei norite, pridėkite savo svetainę ir paspauskite <strong>Sukurti</strong>. Atsidaro dizaino puslapis su gyva peržiūra.",
+      "Skiltyje <strong>Padarykite savą</strong> pasirinkite spalvą, piktogramą, kampą, mygtuko tekstą ir pasisveikinimo žinutę.",
+      "Skiltyje <strong>Prieš jiems rašant</strong> nuspręskite, ar prašyti vardo ir el. pašto, ir ar lankytojai turi sutikti su jūsų sąlygomis.",
+      "Skiltyje <strong>Kas atsako</strong> pridėkite žmones, kurie atsako, ir, skiltyje <strong>Atsako iš šių aplankų</strong>, Dokumentų aplankus, iš kurių agentas gali atsakyti. Be aplanko visi pokalbiai eina jūsų komandai.",
+      "Skiltyje <strong>Saugokite</strong> pridėkite savo svetainę skiltyje <strong>Leidžiamos svetainės</strong> ir nustatykite, kiek automatinių atsakymų per dieną ji gali siųsti.",
+      "Skiltyje <strong>Įdėkite į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite eilutę į savo svetainę, prieš uždarantį body žymą."
+    ],
+    "after": [
+      "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius."
+    ],
+    "figure": {
+      "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio burbulo ir skydelio peržiūra.",
+      "caption": "Suprojektuokite burbulą ir pamatykite jį taip, kaip jį matys lankytojai, tada nukopijuokite vieną kodo eilutę."
+    }
+  },
+  "meta": {
+    "title": "Prijunkite Facebook ir Instagram",
+    "steps": [
+      "Skiltyje <strong>Pridėti kanalą</strong> paspauskite <strong>Prijungti</strong> prie <strong>Facebook ir Instagram</strong> ir prisijunkite su Facebook.",
+      "Grįžę į Nessie, pažymėkite <strong>Facebook žinutės</strong> ir <strong>Instagram žinutės</strong> kiekvienam norimam puslapiui.",
+      "Palikite <strong>Siųsti atsakymus iš Nessie</strong> įjungtą, kad atsakytumėte iš Gautųjų. Išjunkite, jei kol kas tik skaitote — ir jei šių paskyrų jau atsako kitas įrankis, pirmiausia išjunkite jį, kad klientai negautų dviejų atsakymų.",
+      "Paspauskite mygtuką, kuris suskaičiuoja pažymėtus kanalus, pavyzdžiui <strong>Prijungti 2 kanalus</strong>. Atsidaro pirmojo kanalo puslapis."
+    ],
+    "after": [
+      "Instagram atveju įjunkite <strong>Leisti prieigą prie žinučių</strong> Instagram programėlėje, skiltyje Žinučių valdikliai, kitaip žinutės neatkeliaus. „Nessie“ tvarko tik privačias žinutes, o ne įrašus ar komentarus."
+    ]
+  },
+  "email": {
+    "title": "Atsakykite į bendrą el. pašto adresą",
+    "steps": [
+      "Skiltyje <strong>Pridėti kanalą</strong> paspauskite <strong>Pasirinkti pašto dėžutę</strong> prie <strong>El. paštas</strong>, pasirinkite komandos pašto dėžutę ir paspauskite <strong>Pridėti pašto dėžutę</strong>. Visi komandos nariai tuomet gali skaityti jos bendras žinutes.",
+      "Kanalas prasideda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir paspauskite <strong>Aktyvuoti siuntimą</strong>.",
+      "Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; „Nessie“ skaito pašto dėžutę su jo prieiga."
+    ],
+    "after": [
+      "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti."
+    ]
+  },
+  "sms": {
+    "title": "Pridėkite mobilųjį numerį",
+    "text": [
+      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>: pasirenka verslą ir šalį, siunčia tos šalies paraišką ir laukia patvirtinimo, tada pasirenka numerį ir moka už jį kas mėnesį. Pasirinkite komandą, kuri juo naudojasi, ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> pasirinkite <strong>Klientų gautuosius</strong> arba agentą.",
+      "SMS apmokamos iš komandos išankstinių kreditų. Jūsų serveryje turi būti nustatyti SMS pranešimai; jei ne, puslapis tai nurodo."
+    ]
+  },
+  "agents": {
+    "title": "Pasirinkite, kas atsako",
+    "text": [
+      "Kanalo puslapyje <strong>Kas gali atsakyti</strong> išvardija žmones: <strong>Atsakovas</strong> skaito ir atsako, o <strong>Vadovas</strong> taip pat nusprendžia, kas turi prieigą ir kaip kanalas nustatytas. Paspauskite <strong>Pridėti asmenį</strong>, pasirinkite <strong>Vaidmenį</strong> ir paspauskite <strong>Pridėti prieigą</strong>.",
+      "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong>, pasirinkite jo vaidmenį ir paspauskite <strong>Pridėti agentą</strong>. Vienas agentas kanale rengia juodraščius arba atsako. Bet kas komandoje bet kuriuo metu gali perimti iš jo pokalbį."
+    ],
+    "figure": {
+      "alt": "Kanalo puslapio skiltis Agentai: agentas nustatytas atsakyti automatiškai ir trys pasirenkami vaidmenys.",
+      "caption": "Kiekvienas kanalo agentas turi vieną vaidmenį — nuo pagalbos, kai paprašoma, iki automatinio atsakymo."
+    }
+  },
+  "services": {
+    "title": "Leiskite klientams prašyti dalykų",
+    "text": [
+      "Paslauga — tai kas nors, ko klientas gali paprašyti kanalo agento, pavyzdžiui užsisakyti staliuką ar patikrinti užsakymą. Skiltyje <strong>Paslaugos</strong> paspauskite <strong>Pridėti paslaugą</strong>, pavadinkite ją, parašykite jos <strong>Žingsnius</strong>, išvardykite <strong>Duomenis, kuriuos pateikia klientas</strong>, ir pasirinkite, ką ji gali naudoti bei ar tik ieško, ar ką nors keičia. Pažymėkite <strong>Žmogus patvirtina kiekvieną užklausą</strong>, kad matytumėte kiekvieną užklausą prieš jai vykstant. Kanalui pirmiausia reikia agento."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Padeda, kai paprašoma",
+        "meaning": "Agentas skaito ir rengia juodraščius, kai kas nors jo paprašo. Žmogus patvirtina bet ką, ką jis išsiunčia."
+      },
+      {
+        "term": "Juodraščiai patvirtinimui",
+        "meaning": "Agentas parengia atsakymo juodraštį į kiekvieną naują žinutę. Žmogus patvirtina kiekvieną."
+      },
+      {
+        "term": "Atsako automatiškai",
+        "meaning": "Agentas pats atsako į naujas žinutes."
+      },
+      {
+        "term": "Pagal prašymą · Juodraštis",
+        "meaning": "Du vaidmenys el. paštui. Agentas parengia atsakymus; žmogus peržiūri ir paspaudžia Siųsti."
+      },
+      {
+        "term": "Tik skaitymui",
+        "meaning": "Žinutės atkeliauja, bet kol kas niekas negali atsakyti iš „Nessie“."
+      },
+      {
+        "term": "Reikia prijungti iš naujo",
+        "meaning": "Paslauga nebepriima „Nessie“ prieigos. Paspauskite <strong>Prijungti iš naujo</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "WhatsApp kaip Klientų kanalas kol kas nepasiekiamas.",
+      "Facebook ir Instagram leidžia atsakyti per 24 valandas nuo paskutinės kliento žinutės.",
+      "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
+      "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
+      "Pašto dėžutės, kurias prijungiate kaip save, pridedamos skiltyje <strong>Pašto dėžutės</strong> su <strong>Prijungti pašto dėžutę</strong>, yra jūsų asmeninis paštas. Jos nėra komandos kanalas."
+    ]
+  }
+}
