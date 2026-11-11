@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Dva načina da pišete mnogim kupcima bez da iko kuca istu poruku četrdeset puta. <strong>Serija kontaktiranja</strong> je jedna kratka poruka svima na spisku kontakata, na jednom tekstualnom ili e-mail kanalu, provjerena i poslana jednom. <strong>Izlazno sanduče</strong> sadrži poruke koje je agent napisao za svaku osobu posebno, na primjer predstavljanje svakoj kafani koju je pronašao, i vi ih provjeravate jednu po jednu.",
+      "Ništa ne izlazi dok osoba ne pritisne Pošalji ili ne zakaže slanje. Za dizajniran e-mail cijelom spisku, koristite umjesto toga <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Klijenti</strong> › <strong>Kontaktiranje</strong> › <strong>Serije</strong> navodi svaku seriju, s <strong>Nova serija</strong> pri vrhu.",
+      "<strong>Klijenti</strong> › <strong>Kontaktiranje</strong> › <strong>Šabloni</strong> sadrži formulacije koje vaš tim ponovo koristi.",
+      "Otvorite spisak kontakata pod <strong>Kontakti</strong> i pritisnite <strong>Pošalji poruku ovom spisku…</strong> da započnete seriju za njega. Na užem ekranu nalazi se pod <strong>Više</strong>.",
+      "<strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> nalazi se iznad Sandučeta: <strong>Za pregled</strong>, <strong>Zakazano</strong>, <strong>Kod agenta</strong>, <strong>Poslano</strong> i <strong>Preskočeno</strong>.",
+      "Kad agent pripremi poruke, njegova kartica u vašem razgovoru ima <strong>Pregledaj u Izlaznom sandučetu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Tekstualni ili e-mail kanal povezan s Klijentima, i dozvola da se na njemu odgovara. Pogledajte <channels>Kanale za kupce</channels>.",
+      "Spisak kontakata s osobama koje želite dosegnuti. Pogledajte <lists>Kontakti i CRM</lists>.",
+      "Za marketinške poruke, pristanak potvrđen na zapisu svake osobe. Osobe bez njega se za vas izostavljaju."
+    ]
+  },
+  "batch": {
+    "title": "Pošaljite poruku spisku",
+    "steps": [
+      "Idite na <strong>Klijenti</strong> › <strong>Kontaktiranje</strong> i pritisnite <strong>Nova serija</strong>.",
+      "Dajte joj <strong>Naziv</strong>. Vidi ga samo vaš tim.",
+      "Pod <strong>Šalji sa</strong>, izaberite kanal, a pod <strong>Za</strong>, spisak kontakata.",
+      "Izaberite <strong>Svrhu</strong>. <strong>Marketing</strong> dopire samo do osoba čiji je marketinški pristanak potvrđen. <strong>Usluga</strong> je za nešto što ljudi treba da znaju, kao što je zatvaranje, i nikad ne dopire do onoga ko je odgovorio STOP.",
+      "Izaberite odobreni šablon, ili izaberite <strong>Napiši vlastitu poruku</strong> i napišite je. E-mail takođe treba <strong>Predmet</strong>. Dodajte polje, kao što je ime, i svaka osoba dobija svoju.",
+      "Pritisnite <strong>Kreiraj nacrt</strong>. Otvara se stranica serije i čuva svaku izmjenu dok je pravite.",
+      "Da dosegnete svaku osobu na njenom jeziku, uključite <strong>Prevedi za svaku osobu</strong>. Pod <strong>Kada</strong>, izaberite <strong>Čim pritisnem Pošalji</strong> ili <strong>U vrijeme koje izaberem</strong>.",
+      "Pritisnite <strong>Pregledaj…</strong>. Nessie čita spisak i prikazuje ko je dobija, ko ne dobija i zašto, po jedan primjer na svakom jeziku, i procijenjeni trošak.",
+      "Pritisnite <strong>Pošalji … osobama</strong>, ili <strong>Zakaži za … osoba</strong> ako ste izabrali vrijeme."
+    ],
+    "after": [
+      "Poruke izlaze nekoliko u minuti, i možete napustiti stranicu. Svaka je obična razgovor, pa odgovor stiže u sanduče Klijenata, označen serijom iz koje potiče."
+    ],
+    "figure": {
+      "alt": "Dijalog Pregledaj i pošalji za seriju, s njenim kanalom, primaocima, osobama koje su izostavljene i primjerom poruke na svakom jeziku.",
+      "caption": "Pregled prikazuje tačno šta će svaki jezik reći i ko je izostavljen, prije nego što išta krene."
+    }
+  },
+  "delivery": {
+    "title": "Pratite seriju dok se šalje",
+    "text": [
+      "Otvorite seriju iz <strong>Serija</strong>. Stranica broji šta je poslato, odgovoreno, neuspjelo, nije poslato i nepotvrđeno, a <strong>Primaoci</strong> navodi svaku osobu s onim što se desilo. <strong>Prikaži primaoce</strong> sužava spisak, a red otvara razgovor te osobe.",
+      "Ako slanje stane — na primjer, nema dovoljno kredita za tekstualne poruke — stranica kaže zašto. Riješite to i pritisnite <strong>Nastavi</strong>. Pauza zbog ograničenja pružaoca nastavlja se sama. Da zaustavite seriju, otvorite <strong>Više</strong> › <strong>Zaustavi slanje</strong>; poruke koje su već poslate ne mogu se vratiti."
+    ]
+  },
+  "templates": {
+    "title": "Čuvajte formulacije u šablonima",
+    "steps": [
+      "Idite na <strong>Klijenti</strong> › <strong>Kontaktiranje</strong> › <strong>Šabloni</strong> i pritisnite <strong>Novi šablon</strong>.",
+      "Popunite <strong>Naziv</strong>, <strong>Čemu služi</strong> i <strong>Prvo napisano u</strong>, zatim pritisnite <strong>Kreiraj šablon</strong>.",
+      "Napišite formulaciju za svaki kanal. Tekst može imati do 1.600 znakova; e-mail ima predmet i poruku.",
+      "Pritisnite <strong>Dodaj jezik</strong>, ili koristite <strong>Prevedi…</strong> na prvom jeziku, da dodate ostale.",
+      "Za WhatsApp, otvorite meni formulacije i izaberite <strong>Pošalji na odobrenje</strong>. Meta provjerava svaku WhatsApp formulaciju prije nego što može otvoriti razgovor."
+    ],
+    "after": [
+      "Šablon se takođe može staviti u odgovor u Sandučetu pomoću <strong>Umetni šablon</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Provjerite šta je agent pripremio",
+    "steps": [
+      "Neka menadžer kanala doda vašeg agenta tima na tekstualni ili e-mail kanal s <strong>Na zahtjev</strong>. U razgovoru s tim agentom zamolite ga da pripremi poruke da ih vi provjerite umjesto da ih šalje.",
+      "Agent objavljuje karticu koja kaže koliko je poruka pripremio. Pritisnite <strong>Pregledaj u Izlaznom sandučetu</strong>, ili otvorite <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> › <strong>Za pregled</strong>.",
+      "Otvorite poruku. Poruka dolazi prva, s tim kome je namijenjena i ko je pošiljalac. Ispod nje, <strong>Zašto ova poruka</strong> prikazuje zašto ju je agent izabrao, šta je pronašao i dokaze.",
+      "Gotovi ste s dijelom obrazloženja? Pritisnite njegovo zaglavlje da ga sklopite. Ostaje sklopljen za svaku poruku koju otvorite na ovom uređaju; pritisnite ponovo da ga otvorite.",
+      "Uredite predmet ili tekst ako želite. <strong>Poništi moje izmjene</strong> vraća verziju agenta.",
+      "Pritisnite <strong>Pošalji e-mail</strong> ili <strong>Pošalji tekst</strong>, ili <strong>Zakaži…</strong> da je pošaljete kasnije. Otvara se sljedeća poruka."
+    ],
+    "after": [
+      "Nije u redu? <strong>Vrati agentu…</strong> traži ponovno pisanje s vašom napomenom, koje se može primijeniti na svaku poruku iz istog zahtjeva. <strong>Preskoči</strong> odlaže jednu na stranu; <strong>Pregledaj ponovo</strong> je vraća.",
+      "Da podesite agenta koji istražuje spisak firmi i priprema poruku za svaku, pogledajte <salesAgent>Podesite agenta za prodajno istraživanje</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Izlazno sanduče, sa spiskom pripremljenih e-mailova za pregled i jednim otvorenim pored: prvo e-mail, zatim zašto je agent izabrao tu osobu.",
+      "caption": "Svaka pripremljena poruka nosi agentove razloge i dokaze, pa možete brzo odlučiti."
+    }
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Serija koja se postavlja. Ništa se ne šalje."
+      },
+      {
+        "term": "Predloženo",
+        "meaning": "Agent je napisao seriju i čeka da je osoba odobri."
+      },
+      {
+        "term": "Zakazano",
+        "meaning": "Serija izlazi u prikazano vrijeme. Otkažite je da biste nešto promijenili."
+      },
+      {
+        "term": "Šalje se",
+        "meaning": "Poruke izlaze nekoliko u minuti."
+      },
+      {
+        "term": "Pauzirano",
+        "meaning": "Slanje je stalo. Stranica kaže da li čeka vas ili nastavlja samo od sebe."
+      },
+      {
+        "term": "Nije poslato",
+        "meaning": "Osoba na spisku je izostavljena, s razlogom: odgovorila STOP, nema pristanka, nema broja, ili serija u posljednja 24 sata."
+      },
+      {
+        "term": "Nepotvrđeno",
+        "meaning": "Pružalac je prihvatio poruku, ali nikad nije javio da li je stigla. Ne šalje se ponovo, pa niko ne dobija dvaput."
+      },
+      {
+        "term": "Za pregled",
+        "meaning": "Pripremljena poruka koja čeka osobu u Izlaznom sandučetu."
+      },
+      {
+        "term": "Kod agenta",
+        "meaning": "Poruka koju ste vratili s napomenom, i koja čeka agentovo ponovno pisanje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Serija dopire najviše do 500 osoba, a niko ne dobija više od jedne serije u 24 sata.",
+      "Marketinške tekstualne poruke dobijaju liniju za odjavu, a marketinški e-mailovi link za odjavu, dodano za vas.",
+      "Kad agent predloži seriju, menadžer tog kanala je odobrava s kartice u svom razgovoru.",
+      "Možete podesiti WhatsApp serije i dobiti odobrenje njihovih šablona, ali WhatsApp serije još nisu isporučene. Za sada koristite tekst ili e-mail.",
+      "Izlazno sanduče radi za tekstualne i e-mail kanale. Personalni asistent ne priprema poruke Izlaznog sandučeta; to radi agent na kanalu."
+    ]
+  }
+}
