@@ -13,8 +13,10 @@
     "title": "Pradėkite pokalbį",
     "steps": [
       "Atidarykite agentą iš meniu arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje.",
-      "Pasirinkite ankstesnį pokalbį arba paspauskite <strong>Naujas pokalbis</strong>. Kiekvienas pokalbis išlaiko savo kontekstą, todėl naują temą geriausia pradėti nuo nulio.",
-      "Parašykite, ko jums reikia, kaip rašytumėte kolegai, ir pridėkite failus, jei jie padeda. <strong>Pabandykite paklausti</strong> tuščiame pokalbyje pasiūlo keletą idėjų.",
+      "Agento atidarymo puslapyje yra žinučių laukas. Parašykite, ko reikia, kaip kolegai, ir, jei padeda, pridėkite failų. Kompiuteryje galite pradėti rašyti iškart, kai puslapis atsidaro; telefone laukas yra ekrano apačioje.",
+      "Išsiųskite ją. Taip prasideda naujas pokalbis, kurio pirmoji žinutė yra jūsų, ir pokalbis atidaromas. Kiekvienas pokalbis išlaiko savo kontekstą, todėl naują temą geriausia pradėti šiuo būdu.",
+      "Arba paspauskite klausimą po <strong>Pabandykite paklausti</strong>, kad jis būtų išsiųstas kaip pirmoji žinutė. Kol su agentu nesate kalbėję, siūlomas vienas klausimas; vėliau – trys, paimti iš jūsų pastarųjų pokalbių su juo.",
+      "Norėdami tęsti ankstesnę temą, sąraše pasirinkite jos pokalbį. Sąraše esantis <strong>Naujas pokalbis</strong> atveria tuščią pokalbį.",
       "Agentas atsako pokalbyje. Jo būsena rodoma sąraše šalia kiekvieno pokalbio."
     ]
   },
@@ -80,6 +82,22 @@
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje."
     ]
   },
+  "files": {
+    "title": "Raskite failą pokalbyje",
+    "intro": "Kiekvienas pokalbyje siųstas failas – nesvarbu, ar jį siuntėte jūs, kas nors kitas, ar agentas – yra skirtuke <strong>Failai</strong>. Jums nereikia ritinėti iki žinutės, su kuria jis buvo atsiųstas.",
+    "steps": [
+      "Atidarykite pokalbį ir virš žinučių esančioje skirtukų eilutėje pasirinkite <strong>Failai</strong>.",
+      "Failai rodomi plytelėmis, naujausi – pirmiausia. Paveikslėlis rodomas pats; kiti failai rodo savo tipo piktogramą. Failo pavadinimas yra po kiekviena plytele, o pilnas pavadinimas atsiranda užvedus žymeklį.",
+      "Paspauskite plytelę, kad atidarytumėte failą. Iš čia galite jį <strong>Atsisiųsti</strong> arba <strong>Išsaugoti Docs</strong>.",
+      "Kai pokalbyje failų yra daugiau, nei telpa viename puslapyje, <strong>Kitas</strong> ir <strong>Ankstesnis</strong> po plytelėmis perjungia puslapius."
+    ],
+    "notes": [
+      "Su agentu skirtukas apima visus jūsų pokalbius su juo ir jų atsakymų gijas, o ne tik atidarytą pokalbį.",
+      "Pokalbyje su vienu agentu skirtuko viršuje yra nuoroda su agento vardu, pavyzdžiui <strong>Scout dokumentai</strong>. Ji atveria dokumentus, kuriuos agentas laiko savo puslapyje. Ji skirta žmonių sukurtiems agentams, kai galite atverti jų dokumentus. Asmeninis asistentas ir kiti įmontuoti agentai neturi savo dokumentų, todėl jų pokalbiuose nuorodos nėra.",
+      "Matote tik tuos failus, kuriuos galite atverti. Failas ištrintoje žinutėje nebesirodo sąraše.",
+      "Failas, išsiųstas kol skirtukas atidarytas, pasirodo kitą kartą atidarius skirtuką."
+    ]
+  },
   "failures": {
     "title": "Kai kas nors nepavyksta",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Jūsų pokalbis su Asmeniniu asistentu ar įmontuotu agentu yra privatus tik jums, ir ten agentas veikia pagal jūsų leidimus.",
       "Agentai atsako tiek, kiek atsakytų kolega. Paprašykite daugiau detalių — jie pateiks.",
+      "Jei pokalbio pradėti nepavyksta, jūsų žinutė lieka lauke, o priežastis rodoma virš jos, todėl nieko, ką parašėte, neprarandate.",
+      "Kai turite pokalbį su agentu, jo atidarymo puslapio apatiniame kampe rodoma <strong>Pradėti nuo naujausio pokalbio</strong>. Jei tai įjungta, pasirinkus agentą meniu atsidaro jūsų naujausias pokalbis, o ne atidarymo puslapis. Norėdami grįžti į atidarymo puslapį, pokalbio viduje vėl pasirinkite agentą; ten galite tai išjungti.",
       "Agentas gali suplanuoti darbą vėliau, kai to paprašote; žr. <automations>paleidikliai ir automatizavimas</automations>.",
-      "Norėdami nustatyti agentą, jo įrankius ir modelį, žr. <agents>agentai</agents>."
+      "Norėdami perskaityti ar pakeisti agento instrukcijas, įrankius ir modelį, pokalbio su juo antraštės juostoje paspauskite <strong>Atidaryti agento puslapį</strong>; žr. <agents>agentai</agents>."
     ]
   }
 }

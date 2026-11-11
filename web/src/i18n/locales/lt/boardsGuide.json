@@ -44,12 +44,13 @@
   "columns": {
     "title": "Stulpeliai",
     "text": [
-      "Kiekvienas stulpelis priklauso etapui: <strong>Atlikti</strong>, <strong>Vykdoma</strong>, <strong>Peržiūra</strong> arba <strong>Atlikta</strong>. Etapas — tai, kurio laikosi užduoties būsena, todėl agentai ir patvirtinimai veikia, kaip bepavadintumėte stulpelį."
+      "Pasirinktinėse lentose naudojami jūsų pasirinkti stulpelių pavadinimai. Etapų ir šaltinio būsenų susiejimo valdikliai rodomi tik tada, kai lentai prijungtas šaltinis. Esamos užduočių būsenos ir agentų darbo eigos išlieka, kai pervadinate ar perrikiuojate stulpelius. Šio sąrašo tvarka yra lentos stulpelių tvarka iš kairės į dešinę."
     ],
     "steps": [
       "Atidarykite <strong>Lentos nustatymai…</strong> → <strong>Stulpeliai</strong>.",
-      "Norėdami pridėti, šalia <strong>Pridėti stulpelį</strong> įveskite pavadinimą, pasirinkite jo etapą ir pasirinkite <strong>Pridėti stulpelį</strong>. Jaustukas neprivalomas.",
-      "Stulpelį pervadinkite redaguodami pavadinimą; perkelkite rodyklėmis; jo etapą pakeiskite meniu šalia.",
+      "Norėdami pridėti stulpelį, įveskite pavadinimą šalia <strong>Pridėti stulpelį</strong>, tada pasirinkite <strong>Pridėti stulpelį</strong>. Jaustukas neprivalomas.",
+      "Pervardykite stulpelį redaguodami jo pavadinimą. Trijų juostelių rankeną vilkite aukštyn ar žemyn, kad pakeistumėte tvarką. Klaviatūra: fokusuokite rankeną, paspauskite Space, naudokite rodyklių aukštyn ir žemyn klavišus, tada paspauskite Space, kad paleistumėte. Escape atšaukia perkėlimą.",
+      "Jei lentai prijungtas šaltinis, kiekvienam stulpeliui pasirinkite etapą ir išorines būsenas, kurias jis rodo. Kitoms lentoms prijungti šaltiniai čia nepridės susiejimo valdiklių; žr. <sources>Prijungti lentų šaltiniai</sources>.",
       "<strong>Ištrinti</strong> pašalina stulpelį. Jo užduotys perkeliamos į pirmąjį to paties etapo stulpelį; joks darbas neištrinamas."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Užduočių tipai ir epai",
     "text": [
-      "Užduoties tipas nusako, kas ta užduotis yra: klaida, funkcija, dizaino darbas. Kiekviena lenta turi savo tipus; nauja lenta pradeda su Klaida, Funkcija ir Epas. Jais tvarkote <strong>Lentos nustatymai…</strong> → <strong>Tipai</strong>: <strong>Naujas tipas</strong> prideda tipą su pavadinimu, spalva ir žymeniu, o kiekvieną tipą galima pervadinti, perspalvinti, perrikiuoti ar ištrinti. Ištrinant tipą klausiama, koks tipas turi tekti jo užduotims."
+      "Užduoties tipas nusako, kas ta užduotis yra: klaida, funkcija, dizaino darbas. Kiekviena lenta turi savo tipus; nauja lenta pradeda su Klaida, Funkcija ir Epas. Atidarykite <strong>Lentos nustatymai…</strong> → <strong>Tipai</strong>. Šalia tipo pasirinkite pieštuko piktogramos mygtuką <strong>Redaguoti</strong>, pakeiskite pavadinimą, tada pasirinkite <strong>Išsaugoti</strong> arba <strong>Atšaukti</strong>. Spalvos ir žymės valdikliai keičia, kaip tipas rodomas. Norėdami pakeisti tipų tvarką, vilkite tą pačią trijų juostelių rankeną, kaip skirtuke Stulpeliai; klaviatūros valdikliai veikia taip pat. Ši tvarka rodoma renkantis užduoties tipą.",
+      "<strong>Naujas tipas</strong> prideda tipą su pavadinimu, spalva ir žyme. Tipas yra arba standartinė užduotis, arba epas – pasirenkama kuriant. Ištrinant tipą klausiama, kokiam tipui perkelti jo užduotis."
     ]
   },
   "epics": {
