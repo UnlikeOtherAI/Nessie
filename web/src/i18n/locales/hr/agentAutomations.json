@@ -1,0 +1,98 @@
+{
+  "intro": "Okidač budi agenta bez ičijeg zahtjeva: svakog radnog dana u devet, svakih petnaest minuta, kad stigne e-poruka, kad se zadatak premjesti u drugi stupac ili kad se dokument spremi. Agent obavi posao, objavi što je pronašao gdje ste odabrali i ostane tih kad nema ničega novog.",
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Pitajte u razgovoru.</strong> Recite agentu što treba učiniti i kada — „svakog ponedjeljka u 8:00 sažmi zadatke iz prošlog tjedna” — i on će sam spremiti raspored.",
+      "Stranica agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: sve što budi ovog agenta.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: svi okidači u timu, s filtrima po agentu, projektu, vrsti i statusu.",
+      "Razgovor s vašim <strong>Personal Assistant</strong> → <strong>Triggers</strong>: okidači koje ste postavili za svog osobnog asistenta. Vidite ih samo vi.",
+      "Postavke stupca na ploči projekta, mapa dokumenata i postavke e-pošte sandučića nude okidače koji tamo pripadaju: promjena zadatka, promjena dokumenta i primljena e-pošta."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Okidač na zajedničkom agentu postavlja i mijenja vlasnik ili administrator organizacije. Svatko može u razgovoru zamoliti agenta da mu nešto zakaže.",
+      "Agent mora već biti u kanalu u koji okidač objavljuje. Okidači za zadatke i dokumente objavljuju u javni kanal projekta, pa svi koji mogu čitati rad mogu čitati i nit agenta o tome."
+    ]
+  },
+  "types": {
+    "title": "Što može probuditi agenta",
+    "items": [
+      "<strong>Schedule</strong> — jednom u zadano vrijeme ili prema ponavljajućem rasporedu, primjerice <strong>Weekdays 9:00</strong>, u vremenskoj zoni koju odaberete.",
+      "<strong>Interval</strong> — svakih određenih minuta, od prvog pokretanja koje odaberete, po želji do vremena <strong>Stop after</strong>.",
+      "<strong>Event</strong> — kad se nešto dogodi u Nessieju, primjerice kad zadatak promijeni stanje, kad završi tijek rada, kad stigne novi komentar na Facebook stranici ili Instagram računu tima ili kad primatelji otvore newsletter.",
+      "<strong>Webhook</strong> — kad drugi servis pozove Nessie s vlastitim ključem ovog okidača.",
+      "<strong>Ticket change</strong> — kad osoba premjesti zadatak u stupac za početak rada. Svaki zadatak dobiva vlastitu nit rada.",
+      "<strong>Document change</strong> — nakon što osoba spremi dokument projekta koji agent prati. Agent pregledava promjenu u niti.",
+      "<strong>Email received</strong> — kad u sandučić stigne pošta: <strong>Review email</strong>, <strong>Prepare a reply</strong> ili <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — samo kad netko pritisne <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Postavite agenta na raspored",
+    "steps": [
+      "Otvorite stranicu agenta → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Upišite <strong>Trigger name</strong>, primjerice „Jutarnja provjera isporuke”, i pod <strong>Trigger type</strong> odaberite <strong>Schedule</strong>.",
+      "Provjerite <strong>Agent</strong> i odaberite <strong>Channel</strong> u koji objavljuje.",
+      "Pod <strong>Schedule mode</strong> odaberite <strong>One-off</strong> i vrijeme pod <strong>Run at</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
+      "Za ponavljajući raspored izaberite jedan pod <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ili <strong>Monthly 1st 9:00</strong> — i provjerite <strong>Timezone</strong>. <strong>Advanced</strong> prihvaća svako drugo vremensko određenje. Redak ispod izbora kaže kada se pokreće.",
+      "Za provjeru koja obično ništa ne pronađe uključite <strong>Roll quiet runs into one status message</strong>: pokretanje bez ičega novoga uređuje njegovu zadnju poruku umjesto da dodaje novu.",
+      "Pritisnite <strong>Create trigger</strong>."
+    ],
+    "instructions": "Pri svakom buđenju agent radi prema vlastitim uputama. U njima recite što pokrenuto prema rasporedu treba učiniti ili zamolite agenta u razgovoru, što sprema zadatak zajedno s rasporedom.",
+    "figureAlt": "Stvaranje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
+    "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i ostaju li tiha pokretanja tiha."
+  },
+  "chat": {
+    "title": "Zakazivanje iz razgovora",
+    "items": [
+      "Zamolite bilo kojeg agenta da nešto učini kasnije ili ponavljajuće. Ako ne zna vašu vremensku zonu, pitat će za nju.",
+      "Zamolite ga da pošalje točnu poruku u zadano vrijeme — podsjetnik, bilješku timu — i spremit će tu poruku doslovno.",
+      "Pitajte „što si zakazao?” da ih popiše, a zatražite otkazivanje ako želite zaustaviti jedno. Pojavljuju se i među njegovim okidačima."
+    ]
+  },
+  "manage": {
+    "title": "Pokrenite, pauzirajte ili popravite okidač",
+    "items": [
+      "<strong>Run now</strong> ga odmah pokreće; pokretanje se pojavljuje pod <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> ga zaustavlja dok ne pritisnete <strong>Resume</strong>. <strong>Edit</strong> ga mijenja.",
+      "<strong>Delete trigger</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
+      "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Reauthorise</strong> ga ponovno pokreće kao vi."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "items": [
+      "<strong>Active</strong> — pokrenut će se u sljedeće zakazano vrijeme ili pri sljedećem događaju.",
+      "<strong>Paused</strong> — netko ga je pauzirao ili je prošlo vrijeme <strong>Stop after</strong>.",
+      "<strong>Error</strong> — zadnje pokretanje nije uspjelo; stranica kaže zašto.",
+      "<strong>Needs reauthorisation</strong> — više ne može dokazati u čije ime radi, primjerice nakon promjene prijave. Ponovno ga autorizirajte da nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Raspored radi u ime osobe koja ga je postavila, s njezinim pristupom. Ako ona napusti organizaciju, tim ili kanal, raspored se zaustavlja i to javlja.",
+      "Pokretanje prema rasporedu izvještava samo o iznimkama. Kad nema ničega novog, agent može završiti bez objave.",
+      "Okidači na vašem Personal Assistantu isključivo su vaši i objavljuju samo u vašem razgovoru s njim.",
+      "Ugrađeni agenti nemaju vlastite okidače; umjesto toga pitajte svog Personal Assistanta ili jednog od svojih agenata.",
+      "Tijekovi rada i skupni poslovi nalaze se uz okidače pod <strong>Admin</strong> → <strong>Automations</strong>.",
+      "O razgovorima, odobrenjima i zaustavljanju pokretanja pogledajte <conversations>rad s agentom</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Pretvorite Sentry probleme u zadatke o greškama",
+    "steps": [
+      "Na ploči projekta stvorite tri epica za područja koja pratite, primjerice Bugs - Admin, Bugs - API i Bugs - Apps. Stvorite agenta za trijažu i odaberite njegov model.",
+      "Otvorite stranicu agenta → <strong>Schedule</strong> → <strong>New trigger</strong>. Odaberite <strong>Webhook</strong>, zatim <strong>Sentry</strong> pod <strong>Webhook source</strong>.",
+      "Odaberite <strong>Nessie project</strong>, <strong>Board</strong> i vrstu zadatka Bug pod <strong>Ticket type</strong>. Pod <strong>Route Sentry projects to epics</strong> upišite oznaku (slug) svakog Sentry projekta i odaberite njegov epic.",
+      "Zadržite <strong>New and regressed issues</strong> radi ograničenja prometa. <strong>Every error event</strong> zahtijeva Sentry Business ili Enterprise i pretplatu na webhook za greške.",
+      "U Sentryju stvorite internu integraciju. Zalijepite njezinu klijentsku tajnu u <strong>Sentry client secret</strong>, zatim pritisnite <strong>Create trigger</strong>. Kopirajte nastali <strong>Webhook URL</strong> u Sentry i pretplatite se na webhook za probleme.",
+      "U Nessieju pod <strong>Apps</strong> povežite čitateljski token Sentry integracije dijeljen s projektom i dodijelite agentu njegove pregledane alate za čitanje. Na kartici <strong>Access</strong> agenta uključite <strong>Read Ticket</strong> i <strong>Update Ticket</strong>. Koristite kanal odredišnog projekta i recite agentu da pri dodavanju nalaza zadrži postojeći opis."
+    ],
+    "limits": "Svaki Sentry problem dobiva jedan zadatak i početnu analizu. Ponovljeni događaji ažuriraju njegovu potvrdu bez novog pokretanja modela; ponovna pojava problema dopušta jedno naknadno praćenje po problemu po danu u UTC-u. Ljudske izmjene zadatka ostaju na mjestu. Mnogo različitih problema i dalje može uzrokovati mnogo analiza, pa po potrebi koristite kontrole potrošnje agenta i tima.",
+    "recovery": "Ako se zadatak ne pojavi, provjerite povijest isporuka na okidaču. Vratite pristup ili popravite odredište i spremljena isporuka se može ponovno pokušati. Testirajte iz Sentryja; Run now nije dostupan. Za promjenu tajne zalijepite zamjensku i pritisnite Save client secret. Spremljena tajna se nikad više ne prikazuje."
+  }
+}
