@@ -1,0 +1,220 @@
+{
+  "intro": "エージェントとは、名前、指示、モデル、そしてあなたが許可したツールを持つ、AIの同僚です。何をするか、何を使ってよいか、誰が一緒に作業できるかは、あなたが決めます。その後、エージェントはあなたの会話、チャンネル、プロジェクトの中で作業します。人の判断が必要なことの前には、必ず人に確認します。",
+  "where": {
+    "title": "場所",
+    "items": [
+      "左のレールにある<strong>Admin</strong> → <strong>Agents</strong>。一覧には3つのタブがあります。<strong>Mine</strong>、<strong>Shared</strong>、<strong>Built-in</strong>です。",
+      "一覧の上部にある<strong>New agent</strong>、または<strong>Create</strong>メニュー → <strong>Agent</strong>で、新しいエージェントを作成できます。",
+      "一覧でエージェントを選ぶと、そのページが開きます。そのページの<strong>Open conversation</strong>で、エージェントと話せます。"
+    ]
+  },
+  "kinds": {
+    "title": "エージェントの3つの種類",
+    "items": [
+      "<strong>パーソナルアシスタント。</strong>全員が1つ持っています。その会話は、あなただけのものです。そこでは、あなたのドキュメント、アカウント、プロジェクトなど、あなたの権限で作業します。",
+      "<strong>組み込みエージェント。</strong><strong>Provided by Nessie</strong>（Nessieが提供）と表示され、どのチームでも同じです。それぞれ、あなたとの非公開の会話を持ち、その中であなたの権限で作業します。変更されるのは、Nessieが更新されたときだけです。",
+      "<strong>ご自身のエージェント。</strong>チームが作成するエージェントです。非公開のエージェントは<strong>Mine</strong>に、共有のエージェントは<strong>Shared</strong>に表示されます。"
+    ],
+    "builtInIntro": "組み込みエージェントは次のとおりです。",
+    "builtIn": [
+      "<strong>Agent Designer</strong>：あなたと一緒に、エージェントやエージェントのチームを設計し、設定します。",
+      "<strong>Delivery Manager</strong>：依頼された成果に向けて、計画、専門家による作業、確認、納品を進めます。",
+      "<strong>Project Manager</strong>：プロジェクトのボードを整理し、どのエージェントがどのようにチケットを担当するかを決めます。",
+      "<strong>Dashboard Designer</strong>：あなたのデータからダッシュボードを作成します。",
+      "<strong>CFO</strong>：会社の実際の記録から帳簿を作り直し、維持します。下書きとして、または完全な形で行います。",
+      "<strong>Wireframe Designer</strong>：クリックで操作できるワイヤーフレームを編集します。"
+    ]
+  },
+  "designer": {
+    "title": "Agent Designerでエージェントを作成する",
+    "intro": "最も早い方法は、エージェントを説明し、Agent Designerに設定してもらうことです。",
+    "steps": [
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>を開きます。<strong>Create</strong>タブが開いています。",
+      "チャットで、エージェントを自分の言葉で説明します。何のためのものか、誰と一緒に働くか、決してしてはいけないことは何かを伝えます。",
+      "Agent Designerは、まだ必要な情報を尋ねたうえで、チャットの横にある<strong>Draft</strong>に入力します。名前、役割、指示、モデル、Webへのアクセス、利用できる人です。",
+      "下書きを変更するには<strong>Edit details</strong>を使うか、会話を続けます。<strong>Start over</strong>で、下書きを消去します。",
+      "<strong>Create agent</strong>を押します。そのエージェントのページが開き、作業を開始できる状態になります。"
+    ],
+    "continue": "<strong>Continue in chat</strong>を押すと、下書きを引き継いだまま、会話がAgent Designerとのあなた専用の会話に移ります。そこでは、連携して動く複数のエージェントを設定し、保存する前に計画を表示することもできます。",
+    "figureAlt": "Createタブの新しいエージェント。一方にAgent Designerのチャット、もう一方に下書きのエージェントが表示されている。",
+    "figureCaption": "New agent → Create。説明を入力すると、下書きに内容が入っていきます。",
+    "phoneAlt": "スマートフォンの新しいエージェント画面。Agent Designerのチャットが表示されている。"
+  },
+  "advanced": {
+    "title": "すべての項目を自分で設定する",
+    "steps": [
+      "<strong>New agent</strong>を開き、<strong>Advanced</strong>タブを選びます。",
+      "<strong>Identity</strong>で、<strong>Name</strong>と<strong>Short description</strong>を入力します。短い説明は、名前の横に表示されます。",
+      "<strong>What it does</strong>で、<strong>Instructions</strong>を書きます。何のためのエージェントで、どのように進めるべきかを記載します。",
+      "<strong>Model</strong>で、どの程度の性能を持たせるかを選びます。",
+      "<strong>Access</strong>で、チームがチャンネルで使えるエージェントにする場合は<strong>Shared with the team</strong>をオンにします。ご自身だけが使えるようにする場合は、オフのままにします。",
+      "<strong>Tools and apps</strong>で、使わせたくないものをオフにしてから、<strong>Create agent</strong>を押します。"
+    ],
+    "note": "組み込みツールは、オフにしない限り有効になっています。接続されたアプリと保護されたツールは、オフの状態で始まります。"
+  },
+  "page": {
+    "title": "エージェントのページ",
+    "intro": "1つのエージェントに関する情報は、すべてそのページのタブにあります。エージェントを管理する人は、その場で編集でき、変更は行うたびに保存されます。そのほかの人には、同じタブが読み取り専用で表示されます。",
+    "items": [
+      "<strong>About</strong>：エージェントが何か、どこで働くか、誰が管理するか、対応が必要な事項。",
+      "<strong>Instructions</strong>：指示、人との話し方、チェックリスト、ドキュメント。",
+      "<strong>Memories</strong>：エージェントが学んだこと。修正したり、忘れさせたりできます。",
+      "<strong>Skills</strong>：エージェントの作業を導くスキル。",
+      "<strong>Access</strong>：使ってよいツール、アプリ、ブラウザ、メールアドレス。",
+      "<strong>To-dos</strong>：ToDoが有効な場合に、エージェントが順に取り組む再利用可能なチェックリスト。",
+      "<strong>Sub-agents</strong>：作業を任せられる専門家。",
+      "<strong>Schedule</strong>：エージェントを自動で起動するすべてのもの。<automations>トリガーと自動化</automations>をご覧ください。",
+      "<strong>Activity</strong>：その会話、現在行っていること、失敗した実行、メールボックス。",
+      "<strong>Settings</strong>：名前、モデル、電話での音声、所有権、削除。"
+    ],
+    "header": "ページの上部には、<strong>Open conversation</strong>でエージェントと話せるボタンがあり、<strong>Publish to the Agent Store</strong>では、ほかの人に複製を提供できます。変更できないエージェントには、<strong>Create a copy you own</strong>で、ご自身が所有するコピーを作成し、調整できます。",
+    "figureAlt": "エージェントのページのAboutタブ。AboutからSettingsまでのタブが並んでいる。",
+    "figureCaption": "エージェントのページ。各タブは、設定の1つの部分です。",
+    "assistantTitle": "エージェントの変更をサポートしてもらう",
+    "assistant": "管理しているエージェントでは、タイトルバーの右端にある<strong>Assistant</strong>を開くか、画面が小さい場合は<strong>More page actions</strong>から開きます。ハイライトされた<strong>Design Assistant</strong>が最初に開きます。指示、名前、役割、モデル、ツールの変更を依頼できます。書面での案内が必要な場合は<strong>Help</strong>に、ページ全般の支援が必要な場合は<strong>Assistant</strong>に切り替えられます。パネルを閉じて再度開くと、Design Assistantに戻り、会話と書きかけのメッセージが残ります。Design Assistantは、指示が読み込まれた後に利用できます。ただし、SkillsとMemoriesでは利用できません。"
+  },
+  "instructions": {
+    "title": "何をすべきかを伝える",
+    "items": [
+      "<strong>Instructions</strong>は、すべての実行が始まる場所です。エージェントが何のためのもので、どのように作業し、いつ確認すべきかを伝えてください。内容は、エージェントの<code>AGENTS.md</code>ドキュメントとして保存されます。",
+      "指示の下の<strong>More options</strong>には、<strong>Voice and manner</strong>（声と話し方）があります。ここで、エージェントが人と話す方法を設定します。例えば<strong>Brief and direct</strong>（簡潔で率直）などのスタイルを選び、文言を編集できます。電話で話すときの声もここで設定します。作業のスタイルは<code>personality.md</code>に保存されます。",
+      "<strong>Its documents</strong>（ドキュメント）は、エージェント専用のドキュメントスペースです。参考資料をここに入れると、エージェントは作業時にそれを読みます。ドキュメントは、エージェント本体より狭い範囲で共有できます。",
+      "指示やドキュメントに、秘密情報を書かないでください。エージェントのドキュメントを読める人は、誰でもそれを読めてしまいます。"
+    ]
+  },
+  "access": {
+    "title": "使ってよいものを選ぶ",
+    "intro": "エージェントの<strong>Access</strong>タブを開きます。各スイッチは押したときに保存されます。セクションごとのスイッチで、そのセクション全体をオンまたはオフにできます。",
+    "items": [
+      "<strong>Tools and apps</strong>：Web検索、ドキュメント、チケットなど、Nessie自身のツールと、チームが接続したアプリ。",
+      "<strong>Cloud browser</strong>：エージェントがチームのブラウザでWebサイトを使えるようにします。組織のオーナーまたは管理者がオンにします。<browsers>ブラウザを使うエージェント</browsers>をご覧ください。",
+      "<strong>Email</strong>：エージェント専用のメールアドレスを与えます。",
+      "<strong>Computers, apps and research</strong>：エージェントが作業してよいコンピューターは、各コンピューターの<strong>Agents</strong>タブで選びます。接続されたアプリは、各アプリの<strong>Agents with access</strong>で選びます。リサーチは、リサーチサービスのページで設定します。各行からその場所へのリンクがあります。"
+    ],
+    "check": "<strong>Check access</strong>では、エージェントが何にアクセスできるか、その理由を平易な言葉で説明します。",
+    "protected": "Cloud browser、プロジェクト、そのほかの保護されたツールは、組織のオーナーまたは管理者が許可します。",
+    "figureAlt": "エージェントのAccessタブ。ツールと接続済みアプリのスイッチが表示されている。",
+    "figureCaption": "Access：各スイッチは押した時点で保存されます。"
+  },
+  "email": {
+    "title": "メールアドレスを与える",
+    "steps": [
+      "エージェントの<strong>Access</strong>タブで、<strong>Email</strong>に進みます。",
+      "<strong>Name before the @</strong>（@の前の名前）を入力します。Nessieは、<strong>Available</strong>（利用可能）か<strong>Taken</strong>（使用中）かを表示します。",
+      "下書きの返信を作成させたい場合は、<strong>Can write emails for you to send</strong>（あなたが送信するためのメールを作成できる）をオンにします。各メールは、あなたが<strong>Send</strong>を押して送信します。",
+      "エージェントのメールは、<strong>Activity</strong> → <strong>Open its mail</strong>、または<strong>Open inbox</strong>で読めます。<strong>Spam</strong>に移動されたメールは、7日後に削除されます。<strong>Restore to Inbox</strong>で、受信箱に戻せます。"
+    ],
+    "note": "メールの利用可否は、お使いのNessieの設定によります。利用できない場合は、そのタブに<strong>Email is not available here yet.</strong>（この環境ではまだメールを利用できません。）と表示されます。"
+  },
+  "phone": {
+    "title": "電話での音声",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong>では、エージェントが電話で話すときのモデルと音声を選べます。チームの電話番号そのものは、Clientsで設定します。<crm>電話番号と顧客チャンネル</crm>をご覧ください。"
+  },
+  "model": {
+    "title": "モデルを選ぶ",
+    "steps": [
+      "エージェントの<strong>Settings</strong>タブを開き、<strong>Model</strong>に進みます。",
+      "<strong>How capable should it be?</strong>（どの程度の性能が必要か）の下で、レベルを選びます。各レベルには、クレジット数でおおよそどれだけの回答や、より長い作業ができるかが表示されます。性能の高いレベルほど、より深く考えますが、同じ作業でもコストがかかります。",
+      "<strong>More options</strong>を開くと、正確なモデル、<strong>Effort</strong>（モデルがどれだけ深く考えるか）、<strong>Working context</strong>を設定できます。Working contextでは、長い作業の中で、エージェントが覚えておくべき内容を自分で判断できるようになります。"
+    ],
+    "notes": [
+      "組織が提供するモデルは、<strong>Admin</strong> → <strong>AI models</strong>で選びます。見つからないモデルは、そこで有効になっていません。",
+      "すでにお支払いのAIプランでエージェントを動かすには、<strong>Connected accounts</strong>でリンクします。エージェントは、ご自身のコンピューター上のモデルでも動かせます。<localModels>ご自身のコンピューター上のAIモデル</localModels>をご覧ください。",
+      "エージェントのモデルが利用できなくなった場合は、そのAboutタブにその旨が表示されます。別のモデルを選ぶまで、新しい作業は開始されません。",
+      "ご自身のコンピューターまたはローカルネットワーク上で、Ollamaまたはほかのモデルサーバーを使ってホストしているモデルで動かすには、<localModels>ご自身のコンピューター上のAIモデル</localModels>をご覧ください。ローカルのモデルがクラウドのプロバイダーに切り替わることはありません。"
+    ],
+    "computer": {
+      "title": "ご自身のコンピューター上のCodexまたはClaude Codeで動かす",
+      "intro": "NessieとペアリングしたコンピューターにCodexまたはClaude Codeがインストールされ、サインインしている場合、エージェントはそれを使って回答できます。エージェントの指示、ツール、会話は、Nessieに残ります。コンピューター上のプログラムが、ご自身のOpenAIまたはAnthropicのプランを使って、各回答を書きます。",
+      "before": "始める前に：そのコンピューターにNessie Computerをインストールし、このチームに接続してください（<computers>Nessie Computer</computers>をご覧ください）。そのうえで、そのコンピューターでCodexまたはClaude Codeにサインインしてください。Nessie Computerは、サインイン済みの各プログラムを自動でチームに提供します。AIセクションの<strong>Make available</strong>は、オフにしない限りオンになっています。",
+      "steps": [
+        "エージェントの<strong>Settings</strong>タブを開き、<strong>Model</strong>に進みます。",
+        "<strong>Your computers</strong>の下で、<strong>Codex on</strong>または<strong>Claude Code on</strong>を選び、続けてコンピューターの名前を選びます。",
+        "入力欄の下の注意書きを読みます。プロンプトと返信は、ご自身のプランに基づいて、OpenAIまたはAnthropicに送られることが書かれています。保存します。"
+      ],
+      "wordsIntro": "プログラムが回答できない場合は、エージェントのモデル入力欄、コンピューターの<strong>AI that runs on this computer</strong>（このコンピューターで動作するAI）、そして会話に理由が表示されます。",
+      "words": [
+        "そのコンピューターで<strong>Turned off on</strong>（オフになっています）：そのコンピューターのNessie Computerで、<strong>Make available</strong>をオフにしています。もう一度オンにしてください。",
+        "<strong>Signed out</strong>（サインアウト済み）：そのコンピューターで<code>codex</code>または<code>claude</code>を実行し、サインインしてください。",
+        "そのコンピューターに<strong>Not on</strong>（ありません）：プログラム、または追加したアカウントがなくなっています。インストールしてサインインしてください。",
+        "<strong>Offline</strong>（オフライン）または<strong>Paused</strong>（一時停止中）：そのコンピューターでNessie Computerが動いていないか、一時停止しています。"
+      ],
+      "notes": [
+        "プロンプトと返信は、コンピューターに残りません。ご自身のプランに基づいて、Codexの場合はOpenAI、Claude Codeの場合はAnthropicに送られます。Nessieは、これらの推論に手数料を加えず、チームのクレジットも使いません。",
+        "コンピューターを選べるのは、その所有者だけです。自分のエージェント用の場合に限ります。チームのエージェントでは、ご自身がそのコンピューターをチーム全員と共有している間だけ、チームメンバーがそのコンピューター上のエージェントと話せます。",
+        "プログラム自体がツールを実行することはありません。ツールを提案し、Nessieがエージェント自身の権限で実行します。ほかのモデルと同じ仕組みです。",
+        "コンテキストウィンドウの指定は求められません。プログラムが自分で管理します。"
+      ]
+    }
+  },
+  "sharing": {
+    "title": "誰が使え、誰が変更できるか",
+    "items": [
+      "<strong>Private</strong>（非公開）：ご自身だけがエージェントを見て、メッセージを送れます。エージェントは、ご自身との非公開の会話でのみ動作します。",
+      "<strong>Shared</strong>（共有）：エージェントは共有のチャンネルで作業できます。そのチャンネルを見られる人は、エージェントを見つけられます。そのチャンネルに投稿できる人は、エージェントに話しかけられます。チャンネルの<strong>Details</strong> → <strong>Agents</strong>から、チャンネルに追加します。",
+      "エージェントが非公開か共有かは、作成時に選びます。作成後に変更することはできません。"
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong>（所有権）では、誰がエージェントを管理するかを示します。",
+    "ownership": [
+      "<strong>Owned by you</strong>（ご自身が所有）：ご自身と、組織のオーナーおよび管理者が変更できます。",
+      "<strong>Transfer ownership to team</strong>（チームに所有権を移す）：チャンネル経由でエージェントに接続できる全員が、その指示、モデル、ツール、制限を編集できるようになります。表示は<strong>Team-owned</strong>（チームが所有）になります。",
+      "<strong>Take ownership</strong>（所有権を取る）：チームが所有するエージェントを、再びご自身のものにします。その後は、ご自身と組織のオーナーおよび管理者だけが編集できます。"
+    ],
+    "store": "ほかのチームにコピーを提供するには、<strong>Agent Store</strong>（<strong>Admin</strong> → <strong>Agent Store</strong>）で公開します。公開すると、準備済みのコピーが作成されます。インストールした人は、独立した自分のエージェントを得ます。そして、ご自身のエージェントとそのアクセス権は、ご自身のものとして残ります。",
+    "figureAlt": "エージェントのSettingsタブ。名前、短い説明、モデルのレベル、電話での音声が表示されている。",
+    "figureCaption": "Settings：エージェントが誰であり、何がそれを動かしているか。"
+  },
+  "memories": {
+    "title": "覚えていること",
+    "intro": "エージェントは、作業しながら学習します。例えば、どのように呼ばれたいか、うまくできた作業の手順、あなたの仕事に関する事実などです。<strong>Memories</strong>タブには、エージェントが学んだ内容が表示されます。",
+    "items": [
+      "<strong>Yours</strong>（あなたのもの）には、どのように扱われたいか、そしてエージェントがあなたとともに学んだ内容が表示されます。<strong>Shared with the team</strong>（チームと共有）には、全員のために保持している内容が表示されます。",
+      "メモリーを選ぶと、どこで学習されたかがわかります。<strong>Correct</strong>を押すと、修正内容が下書きとして保存されます。それまでは、使用中のバージョンが引き続き使われます。<strong>Forget</strong>を押すと、そのメモリーが保持されていた全員に対して削除されます。",
+      "<strong>Keep memories for this agent</strong>（このエージェントのメモリーを保持）のスイッチをオフにすると、学習を止められます。既存のメモリーは引き続き閲覧できるため、必要に応じて忘れさせることもできます。"
+    ],
+    "note": "見られるのは、あなたが開ける場所で学習されたメモリーだけです。",
+    "figureAlt": "エージェントのMemoriesタブ。一覧の横に1つのメモリーが開いている。",
+    "figureCaption": "Memories：エージェントが学んだ内容を、読んだり、修正したり、忘れさせたりできます。"
+  },
+  "specialists": {
+    "title": "専門家のチームを与える",
+    "intro": "エージェントは、作業の一部をほかのエージェントに任せられます。例えば、リサーチャー、レビュアー、ライターです。各専門家は、独自のモデル、指示、アクセス権を持つ通常のエージェントです。",
+    "steps": [
+      "調整役のエージェントの<strong>Sub-agents</strong>タブを開きます。",
+      "<strong>Add specialist</strong>を押し、<strong>Choose an agent</strong>でエージェントを選びます。",
+      "<strong>Responsibility</strong>（責任）の下で、いつこの専門家に依頼するか、何を返すべきか、調整役がどのように確認するかを伝えます。",
+      "<strong>Add specialist</strong>を押します。後で、作業を任せるのを止めるには<strong>Available for delegation</strong>（委任可能）をオフにします。チームから外すには<strong>Remove</strong>を押します。"
+    ],
+    "notes": [
+      "Agent Designerは、その会話であなたと一緒にチーム全体を設計できます。保存する前に、図を表示します。",
+      "調整役は、自分のアクセス権を貸すことはありません。各専門家は、独自の設定と、依頼した人のアクセス権で作業します。",
+      "1つの仕事のために、エージェントが一時的な補助エージェントを開始することもあります。補助エージェントは、<strong>Activity</strong> → <strong>Helpers it started</strong>（開始した補助エージェント）に表示され、チームに保存されることはありません。",
+      "仕事が実行中の場合は、図上で選ぶと、その分岐が表示されます。<strong>Stop job</strong>で停止できます。"
+    ],
+    "figureAlt": "専門家チームを図で表したもの。プロジェクトマネージャー、リサーチャー、レビュアーを持つ調整役のエージェント。",
+    "figureCaption": "チームは、保存する前に図として表示されます。"
+  },
+  "delete": {
+    "title": "エージェントを削除する",
+    "text": "エージェントのチームで、<strong>Admin</strong> → <strong>Agents</strong>を開きます。ご自身のエージェントは削除できます。組織のオーナーおよび管理者は、共有のエージェントも削除できます。行の削除ボタンを使うか、エージェント → <strong>Settings</strong> → <strong>Delete this agent</strong>を開きます。確認画面には<strong>Download ZIP</strong>が表示されます。先にドキュメントを保存しておけます。ZIPには、アップロードされたファイル、ドキュメントの本文、スプレッドシート、フォルダーが含まれます。上限は500項目、ファイルの内容が60 MiBまでです。ダウンロードに失敗した場合、エージェントとそのドキュメントはそのまま残ります。<strong>Delete agent</strong>を選ぶと、エージェントとそのドキュメントのフォルダーを削除し、そのトリガーを削除して、現在の実行を取り消します。過去のメッセージと参照は、<strong>Retired Agent</strong>（退役したエージェント）の下に残ります。"
+  },
+  "words": {
+    "title": "表示される言葉の意味",
+    "items": [
+      "<strong>Provided by Nessie</strong>（Nessieが提供）：組み込みエージェントです。そのページは閲覧できますが、設定が変わるのはNessieが更新されたときだけです。",
+      "<strong>Private</strong>（非公開）／<strong>Shared</strong>（共有）：エージェントを誰が見て使えるか。",
+      "<strong>Owned by you</strong>（ご自身が所有）／<strong>Team-owned</strong>（チームが所有）：誰が変更できるか。",
+      "<strong>Helper</strong>（補助エージェント）：別のエージェントが、その作業の一部のために開始した一時的なエージェントです。",
+      "<strong>Needs attention</strong>（対応が必要）：Aboutタブに表示されます。提供されなくなったモデルや、止まったスケジュールなど、エージェントが正しく動くのを妨げている項目があることを示します。修正方法へのリンクがあります。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "エージェントは1つのチームに属します。組織内のほかのチームが、そのエージェント、会話、ドキュメントを見ることはありません。",
+      "ご自身の非公開のエージェントは、組織のオーナーと管理者を含め、ほかの誰にも見えません。",
+      "エージェントが書くすべてのメールは、人が<strong>Send</strong>を押すまで待機します。",
+      "エージェントと話す、作業を方向付ける、依頼に答えるには、<conversations>エージェントとの作業</conversations>をご覧ください。"
+    ]
+  }
+}
