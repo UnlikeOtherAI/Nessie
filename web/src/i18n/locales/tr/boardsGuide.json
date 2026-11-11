@@ -44,12 +44,13 @@
   "columns": {
     "title": "Sütunlar",
     "text": [
-      "Her sütun bir aşamaya aittir: <strong>Yapılacak</strong>, <strong>Devam ediyor</strong>, <strong>İnceleme</strong> ya da <strong>Tamamlandı</strong>. Aşama, bir görevin durumunun takip ettiği şeydir; bu yüzden sütuna ne ad verirseniz verin ajanlar ve onaylar çalışmaya devam eder."
+      "Özel panolar, seçtiğiniz sütun adlarını kullanır. Aşama ve kaynak durumu eşleme denetimleri yalnızca panoya bağlı bir kaynak olduğunda görünür. Sütunları yeniden adlandırdığınızda ya da sıralarını değiştirdiğinizde mevcut görev durumları ve ajan iş akışları korunur. Bu listedeki sıra, panoda soldan sağa sıradır."
     ],
     "steps": [
       "<strong>Pano ayarları…</strong> → <strong>Sütunlar</strong>’ı açın.",
-      "Bir sütun eklemek için <strong>Sütun ekle</strong>’nin yanına bir ad yazın, aşamasını seçin ve <strong>Sütun ekle</strong>’ye basın. Bir emoji isteğe bağlıdır.",
-      "Bir sütunu adını düzenleyerek yeniden adlandırın; oklarla taşıyın; aşamasını yanındaki menüden değiştirin.",
+      "Bir sütun eklemek için <strong>Sütun ekle</strong>’nin yanına bir ad yazın ve <strong>Sütun ekle</strong>’ye basın. Bir emoji isteğe bağlıdır.",
+      "Bir sütunu adını düzenleyerek yeniden adlandırın. Sıralamayı değiştirmek için üç çizgili tutamacını yukarı ya da aşağı sürükleyin. Klavyeyle, tutamacı odaklayın, Space tuşuna basın, yukarı ve aşağı oklarını kullanın, sonra bırakmak için Space tuşuna basın. Escape taşımayı iptal eder.",
+      "Bu panoya bağlı bir kaynak varsa, her sütunun aşamasını ve gösterdiği dış durumları seçin. Diğer panolara bağlı kaynaklar burada eşleme denetimi eklemez; bkz. <sources>Panolara bağlı kaynaklar</sources>.",
       "<strong>Sil</strong>, bir sütunu kaldırır. Görevleri aynı aşamanın ilk sütununa taşınır; hiçbir iş silinmez."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Görev türleri ve epikler",
     "text": [
-      "Bir görev türü, bir görevin ne olduğunu söyler: bir hata, bir özellik, bir tasarım işi. Her panonun kendi türleri vardır; yeni bir pano Bug, Feature ve Epic ile başlar. Bunları <strong>Pano ayarları…</strong> → <strong>Türler</strong> bölümünde yönetin: <strong>Yeni tür</strong>, bir ad, renk ve işaretle bir tür ekler; her tür yeniden adlandırılabilir, yeniden renklendirilebilir, yeniden sıralanabilir ya da silinebilir. Bir türü silmek, görevlerinin yerine hangi türü alacağını sorar."
+      "Bir görev türü, bir görevin ne olduğunu söyler: bir hata, bir özellik, bir tasarım işi. Her panonun kendi türleri vardır; yeni bir pano Bug, Feature ve Epic ile başlar. Açmak için <strong>Pano ayarları…</strong> → <strong>Türler</strong>’i seçin. Bir türün yanındaki kalem <strong>Düzenle</strong> düğmesine basın, adını değiştirin, sonra <strong>Kaydet</strong> ya da <strong>İptal</strong>’i seçin. Renk ve işaret denetimleri türün nasıl göründüğünü değiştirir. Türleri yeniden sıralamak için Sütunlar sekmesindeki aynı üç çizgili tutamacı sürükleyin; klavye denetimleri de aynı şekilde çalışır. Bir görevin türünü seçerken gösterilen sıra budur.",
+      "<strong>Yeni tür</strong> bir ad, renk ve işaret ile bir tür ekler. Bir tür ya standart bir görev ya da bir epik olur; oluşturulurken seçilir. Bir türü silmek, görevlerinin yerine hangi türü alacağını sorar."
     ]
   },
   "epics": {

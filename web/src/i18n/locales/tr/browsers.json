@@ -19,7 +19,7 @@
       "<strong>Oturumu bir ajan değil, bir kişi açar.</strong> Ekibin tarayıcısını kendi sohbetinizden açarsınız, hesaba her zamanki gibi oturum açarsınız ve oturumun ekiple paylaşıldığını onaylarsınız. Bundan sonra tarayıcı erişimi olan ajanlar o hesapta çalışır.",
       "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, bu güvenli bir giriş kartı üzerinden girilir. Ajan bunu hiç görmez ve bir sohbette asla görünmez.",
       "<strong>Kişisel olan kişisel kalır.</strong> Kendi hesaplarınız — kişisel e-postanız, bankanız — yalnızca kendi ajanlarınızla olan özel sohbetinizde kullanılan kişisel bir oturumdur. Ekipteki hiç kimse bunlara ulaşamaz.",
-      "<strong>Ajan başına tek bir anahtar.</strong> Tarayıcı erişimi, ajanın Erişim sekmesinde bir anahtardır. Bu anahtarı olmayan bir ajan tarayıcıyı asla açmaz."
+      "<strong>Ajan başına tek bir anahtar.</strong> Tarayıcı erişimi, ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde bir anahtardır. Bu anahtarı olmayan bir ajan tarayıcıyı asla açmaz."
     ]
   },
   "control": {

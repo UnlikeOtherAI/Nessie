@@ -4,7 +4,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
-      "Bir ajanın sayfası → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>: bu ajanı uyandıran her şey.",
+      "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran her şey; önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. <strong>Kendin bir tetikleyici ekle</strong> her tür tetikleyici için formu açar.",
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>: ekipteki her tetikleyici; ajana, projeye, türe ve duruma göre süzebilirsiniz.",
       "<strong>Kişisel Asistan</strong> sohbetiniz → <strong>Tetikleyiciler</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Yalnızca siz görürsünüz.",
       "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [
-      "Ajanın sayfasını açın → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>.",
+      "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. Ajanın bunu kendisinin kurmasını isterseniz aşağıdaki <strong>Sohbetten zamanlayın</strong> bölümüne bakın.",
       "Bir <strong>Tetikleyici adı</strong> verin, örneğin “Sabah teslimat kontrolü”, ve <strong>Tetikleyici türü</strong> altında <strong>Zamanlama</strong>’yı seçin.",
       "<strong>Ajan</strong> alanını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
       "<strong>Zamanlama modu</strong> altında <strong>Tek seferlik</strong>’i ve <strong>Şu zamanda çalıştır</strong> altında bir saat seçin ya da tekrarlanan bir zamanlama için <strong>Cron</strong>’u seçin.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
     "items": [
-      "<strong>Şimdi çalıştır</strong> onu hemen başlatır; çalıştırma <strong>Son teslimatlar</strong> altında görünür.",
+      "<strong>Şimdi çalıştır</strong> onu hemen başlatır. Tetikleyicinin adına basarak sayfasını açın; çalıştırma orada <strong>Son teslimatlar</strong> altında görünür.",
       "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir.",
+      "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
+      "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi bunları tüm ekip için gösterir.",
       "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
       "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı sizin adınıza yeniden başlatır."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Sözcüklerin anlamı",
     "items": [
-      "<strong>Etkin</strong> — bir sonraki zamanında ya da olayında çalışacak.",
-      "<strong>Duraklatıldı</strong> — biri onu duraklattı ya da <strong>Şu süre sonra durdur</strong> saatini geçti.",
-      "<strong>Hata</strong> — son çalıştırması başarısız oldu; sayfa nedenini gösterir.",
-      "<strong>Yeniden yetkilendirme gerekiyor</strong> — örneğin oturum açma değiştiğinden beri, kimin adına çalıştığını artık kanıtlayamıyor. Devam etmesi için yeniden yetkilendirin."
+      "<strong>Açık</strong> — bir sonraki zamanında ya da olayında çalışacak.",
+      "<strong>Kapalı</strong> — biri onu duraklattı ya da yinelenen bir zamanlama <strong>Şu süre sonra durdur</strong> saatini geçti.",
+      "<strong>Tamamlandı</strong> — bir kez çalışacak şekilde ayarlanmıştı ve o zaman geçti. Yeni bir zaman vermedikçe yeniden çalışmaz.",
+      "<strong>Hata</strong> — çalışmayı durdurdu; sayfası nedenini gösterir.",
+      "<strong>Dikkat gerekiyor</strong> — örneğin oturum açma değiştiğinden beri, kimin adına çalıştığını artık kanıtlayamıyor. Devam etmesi için yeniden yetkilendirin.",
+      "<strong>Çalışıyor</strong>, <strong>Başarılı</strong>, <strong>Başarısız</strong>, <strong>İptal edildi</strong> — son çalıştırmasının ne yaptığı ya da nasıl bittiği."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Sentry sorunlarını hata görevlerine dönüştürün",
     "steps": [
       "Proje panonuzda izlediğiniz alanlar için üç epik oluşturun, örneğin Bugs - Admin, Bugs - API ve Bugs - Apps. Ayıklama için bir ajan oluşturun ve modelini seçin.",
-      "Ajanın sayfasını açın → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>. <strong>Webhook</strong>’u, ardından <strong>Webhook kaynağı</strong> altında <strong>Sentry</strong>’yi seçin.",
+      "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. <strong>Webhook</strong>’u, ardından <strong>Webhook kaynağı</strong> altında <strong>Sentry</strong>’yi seçin.",
       "<strong>Nessie projesini</strong>, <strong>Pano</strong>yu ve Bug <strong>Görev türü</strong>nü seçin. <strong>Sentry projelerini epiklere yönlendir</strong> altında her Sentry proje kısa adını girin ve epikini seçin.",
       "Trafiği sınırlamak için <strong>Yeni ve yinelenen sorunlar</strong> seçeneğini tutun. <strong>Her hata olayı</strong> seçeneği Sentry Business ya da Enterprise planını ve bir hata webhook aboneliğini gerektirir.",
       "Sentry’de bir dahili entegrasyon oluşturun. Client secret değerini <strong>Sentry client secret</strong> alanına yapıştırın, ardından <strong>Tetikleyici oluştur</strong>’a basın. Oluşan <strong>Webhook URL</strong>’yi Sentry’ye kopyalayın ve sorun webhook’larına abone olun.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Her Sentry sorunu tek bir görev ve ilk analizi alır. Tekrarlanan olaylar, yeni bir model çalıştırması olmadan görevin alındı kaydını günceller; yeniden ortaya çıkan sorunlar, sorun başına UTC gününde bir takip analizine izin verir. Göreve yapılan insan değişiklikleri yerinde kalır. Çok sayıda ayrı sorun yine de çok sayıda analize yol açabilir; bu yüzden gerektiğinde ajan ve ekip harcama denetimlerinizi kullanın.",
     "recovery": "Görev görünmezse tetikleyicideki teslimat geçmişini kontrol edin. Erişimi geri yükleyin ya da hedefini onarın; kaydedilmiş teslimat yeniden denenebilir. Sentry’den test edin; Şimdi çalıştır kullanılamaz. Gizli anahtarı döndürmek için yeni değeri yapıştırın ve Client secret’ı kaydet düğmesine basın. Kaydedilen gizli anahtar bir daha gösterilmez."
+  },
+  "boardResearch": {
+    "title": "Bir panodan her seferinde bir şirketi araştırın",
+    "steps": [
+      "Araştırmacının sayfasını açın → <strong>Hakkında</strong> ve kendi onaylı yerel modelini seçin. Seçilen ekibe görünür, kişiye ait iki ayrı ajan kullanın; ikisi de panonun herkese açık proje kanalında olsun.",
+      "Koordinatörün <strong>Tetikleyiciler</strong> sekmesinde <strong>Kendin bir tetikleyici ekle → Görev değişikliği</strong>’ni seçin ve panonun <strong>İnceleme</strong> sütununu alan bir kural oluşturun. Koordinatörün mevcut modelini ve erişimini koruyun.",
+      "Araştırmacının <strong>Tetikleyiciler → Kendin bir tetikleyici ekle → Görev değişikliği</strong> bölümünde aynı panoyu, araştırma alma sütunlarını ve <strong>Alırken ata</strong>’yı seçin. İnceleme sütunu araştırmacının işini ne başlatmalı ne de bitirmeli.",
+      "<strong>Sponsorlu şirket araştırması</strong>nı etkinleştirin. Tam koordinatörü, İnceleme sütununu, alım kuralını ve izin verilen CRM araçlarını seçin. Geri okuma için sağlayıcının belirttiği salt okunur araçları seçin. Mevcut araç erişimi yine geçerlidir: araştırmacının <strong>ticket_research_ready</strong> eylemini mevcut <strong>Gelişmiş → Erişim</strong> denetimleriyle verin. Bu işi sponsorlayan kişi olarak kaydedin.",
+      "Araştırmacıya kalıcı bir araştırma kontrol listesi ve kaynaklı CRM araştırmasını ile görevden ve CRM’den bağlanan tam bir dosyayı kaydetme talimatı verin. Koordinatör artık şirket görevlerini seçili alım sütunlarına yerleştirebilir. Araştırmacı, kayıtlı kanıtlarını açıkça devredene kadar bir bütün şirketi tutar; sonraki şirketi pano sağlar."
+    ],
+    "limits": [
+      "Kaydedilen sponsor, ajanın eyleyicisinden ayrıdır. Her etki, orijinal sponsorun ekip, pano, kaynak, belge ve CRM üzerindeki güncel haklarını yeniden denetler. Daha fazla işi durdurmak için kuralı duraklatın ya da sponsorluğu kapatın. Eksik yetki, orijinal kişiyi gerektirir; kullanılamayan bir yetki hizmeti şirketi yeniden deneme için tutar.",
+      "Biten bir yanıt ya da İnceleme’ye taşıma araştırmayı tamamlamaz. Araştırmacı tüm kayıtlı dosyayı ve CRM kanıtlarını geri okumalı, araştırma kontrol listesini bitirmeli ve açık araştırma hazır eylemini kullanmalıdır. Koordinatör bu kanıtları, gönderilmemiş ulaşımı incelemek ve hazırlamak için kendi görev iş konuşmasında alır.",
+      "Sonucu belirsiz bir CRM eylemi, eski çalıştırmanın yeniden başlatılması ya da silinmesinden sonra bile o şirketi ve araştırmacının bir sonraki alımını tutar. Onaylı geri okuma kullanılabilir olmaya devam eder. Bu sürümde belirsiz yerel CRM yazımlarının otomatik uzlaştırılması ya da yeniden oynatılması desteklenmez; genel bir başarı ya da aktarım hatası bekletmeyi temizleyemez.",
+      "Bu iş akışının dosya kaydı, otomatik yapay zekâ gömme kuyruğa alımını atlar. Tam dosya, görev/CRM belge bağlantıları ve doğrudan okumalar yoluyla kullanılabilir kalır. Metin parçaları ve deterministik belge bağlantıları yine kaydedilir; anlamsal arama ve atlanan gömmeleri gerektiren otomatik hatırlama vaat edilmez. Bu, işleme özgü bir sınırlamadır; ayrıca yetkilendirilmiş dizinlemeye kalıcı bir yasak değildir.",
+      "Üretken iş, bulut yedeği olmadan araştırmacının onaylı yerel hattını kullanır. Platform düzeyindeki gömmeler ve dizinleme ayrı bir işleme sınırıdır. Sponsorluk araştırmacıya posta ya da Outbox gönderme hakkı vermez ve koordinatörün özel düzeltmelerini ya da belleğini devralmaz."
+    ]
   }
 }

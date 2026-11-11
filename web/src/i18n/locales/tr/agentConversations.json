@@ -13,8 +13,10 @@
     "title": "Bir sohbet başlatın",
     "steps": [
       "Ajanı menüden açın ya da sayfasındaki <strong>Sohbeti aç</strong> düğmesine basın.",
-      "Daha önceki bir sohbeti seçin ya da <strong>Yeni sohbet</strong> düğmesine basın. Her sohbet kendi bağlamını korur; bu yüzden yeni bir konu en iyi sıfırdan başlatılır.",
-      "Bir meslektaşınıza yazar gibi ihtiyacınızı yazın ve yardımcı olacaksa dosya ekleyin. Boş bir sohbette <strong>Sormayı dene</strong> birkaç fikir sunar.",
+      "Ajan sayfasında bir mesaj kutusu vardır. İhtiyacınızı orada bir meslektaşınıza yazar gibi yazın ve yardımcı olacaksa dosya ekleyin. Bilgisayarda sayfa açılır açılmaz yazmaya başlayabilirsiniz; telefonda kutu ekranın altındadır.",
+      "Gönderin. Bu, mesajınızı ilk mesaj olarak içeren yeni bir sohbet başlatır ve onu açar. Her sohbet kendi bağlamını korur; bu yüzden yeni bir konu en iyi bu şekilde başlatılır.",
+      "Ya da mesajınız olarak göndermek için <strong>Sormayı dene</strong> altındaki sorulardan birine basın. Ajanla konuşana kadar tek bir soru sunar; sonrasında son sohbetlerinizden çıkarılan üç soru sunar.",
+      "Bunun yerine önceki bir konuya devam etmek için listeden o sohbeti seçin. Listedeki <strong>Yeni sohbet</strong>, boş bir sohbet açar.",
       "Ajan yanıtını sohbette verir. Durumu, her sohbetin yanındaki listede görünür."
     ]
   },
@@ -80,6 +82,22 @@
       "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez."
     ]
   },
+  "files": {
+    "title": "Bir sohbetteki dosyayı bulun",
+    "intro": "Bir sohbette gönderilen her dosya — sizin, başka birinin ya da bir ajanın gönderdiği — <strong>Dosyalar</strong> sekmesinde bulunur. Dosyanın geldiği mesaja geri kaydırmanız gerekmez.",
+    "steps": [
+      "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
+      "Dosyalar kutucuk olarak, en yenisi önde gösterilir. Bir resim kendi kendine görünür; diğer her dosya türünü gösteren bir simge gösterir. Dosya adı her kutucuğun altındadır ve üzerine geldiğinizde tam ad görünür.",
+      "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz.",
+      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar."
+    ],
+    "notes": [
+      "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",
+      "Tek bir ajanla olan bir sohbette, sekmenin en üstünde <strong>Scout’un belgeleri</strong> gibi ajanın adını taşıyan bir bağlantı bulunur. Bu, ajanın kendi sayfasında tuttuğu belgeleri açar. İnsanların oluşturduğu ajanlar için vardır; bu ajanların belgelerini açmanıza izin verildiğinde kullanılır. Kişisel Asistan ve diğer yerleşik ajanların kendi belgeleri yoktur; bu yüzden onların sohbetlerinde bağlantı görünmez.",
+      "Yalnızca açabileceğiniz dosyaları görürsünüz. Silinmiş bir mesajdaki dosya artık listelenmez.",
+      "Sekme açıkken gönderilen bir dosya, sekmeyi bir sonraki açışınızda görünür."
+    ]
+  },
   "failures": {
     "title": "Bir şey ters gittiğinde",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Kişisel Asistan’ınızla ya da yerleşik bir ajanla olan sohbetiniz yalnızca size özeldir ve orada ajan sizin izinlerinizle çalışır.",
       "Ajanlar bir meslektaşın vereceği uzunlukta yanıt verir. Daha fazla ayrıntı isterseniz verirler.",
+      "Bir ajanla sohbet başlatamazsanız mesajınız kutuda kalır ve nedeni üstünde görünür; böylece yazdığınız hiçbir şey kaybolmaz.",
+      "Bir ajanla bir sohbetiniz olduktan sonra, açılış sayfası sağ alt köşede <strong>En son sohbetle başla</strong> seçeneğini gösterir. Açıkken menüden ajanı seçmek, açılış sayfası yerine en son sohbetinizi açar. Açılış sayfasına dönmek ve bunu kapatmak için ajanı sohbetin içinden yeniden seçin.",
       "Sizin istemeniz üzerine bir ajan işi daha sonrası için zamanlayabilir; bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
-      "Bir ajanı, araçlarını ve modelini kurmak için bkz. <agents>ajanlar</agents>."
+      "Bir ajanın talimatlarını, araçlarını ve modelini okumak ya da değiştirmek için, onunla sohbetinizin başlık çubuğunda <strong>Ajan sayfasını aç</strong>’a basın; bkz. <agents>ajanlar</agents>."
     ]
   }
 }
