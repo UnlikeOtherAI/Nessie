@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Većina prodajnog dana nije prodaja. To je sastavljanje spiska, pisanje prve poruke, sjećanje na praćenje i saznavanje šta kompanija radi prije poziva. Nessieovi agenti rade taj dio. Vaši prodavci zadržavaju dio koji traži čovjeka: razgovor s nekim ko je spreman.",
+    "Zato ovo nije samo ušteda. Tim koji više sam ne obavlja pripremni posao razgovara s više toplih potencijalnih kupaca za jedan dan nego nekad za sedmicu, a topli potencijalni kupac kome se na vrijeme javi postaje kupac. Zadržite svoj prodajni tim; dajte mu agente; gledajte kako broj razgovora raste."
+  ],
+  "legwork": {
+    "title": "Pripremni posao, koji rade agenti",
+    "items": [
+      "<strong>Spiskovi potencijalnih kupaca iz istraživanja.</strong> Imenujte tržište — svaku zanatsku pivnicu u zemlji, svaki arhitektonski studio u regiji — a agenti čitaju imenike, web stranice i stranice na društvenim mrežama i sastavljaju spisak u CRM-u s onim što svaki potencijalni kupac već kupuje.",
+      "<strong>Prvi kontakt na način koji vi birate.</strong> Najprije tekstualna poruka, zatim e-mail, ili poziv s agentovog vlastitog broja. Strategija se dogovara s vašim prodavcima u <code>#sales</code>, a svaka serija izlazi kad je osoba odobri.",
+      "<strong>Praćenja koja nikad ne kasne.</strong> Svaki odgovor se odgovara, a svaka tišina se prati na dan koji postavite. „Možemo li vam poslati e-mail s našom ponudom?“ postaje ponuda, poslata kad potencijalni kupac kaže da.",
+      "<strong>Ponude koje odgovaraju vašim zalihama.</strong> Prije nego što ponuda izađe, agent čita vaš sistem zaliha, pa nikad ne obećava proizvod koji više nemate.",
+      "<strong>Topli potencijalni kupci predati ljudima.</strong> Čim potencijalni kupac pokaže interes, agent predaje razgovor prodavcu s cijelom historijom i sklanja se."
+    ]
+  },
+  "research": {
+    "title": "Istraživanje i praćenje tendera",
+    "text": "Neki posao se ne prodaje; nalazi se. Recite svom prodajnom agentu da istraži sve širom Ujedinjenog Kraljevstva, i on to radi: učitava svaku lokalnu upravu i administrativnu oblast, mapira portal tendera svake i provjerava ih po rasporedu koji postavite, s vlastitim <browsers>pregledačem</browsers>. Zamolite ga da prati i najveće kompanije, i on čita njihova saopštenja za sve što će trebati ono što vi radite. Kad građevinska firma ili arhitektonski studio dođe u ponedjeljak, tenderi vrijedni ponude su već nacrtani i čekaju, a osoba zadužena odobrava one za koje treba ići.",
+    "demo": {
+      "source": "Portali · 317 lokalnih uprava",
+      "query": "vaša djelatnost",
+      "found": ["Leeds CC · proširenje osnovne škole", "Bristol CC · obnova biblioteke", "Kent CC · okvir za 40 stambenih jedinica"],
+      "chip": "4 prijedloga pripremljena za 08:00"
+    }
+  },
+  "people": {
+    "title": "Vaši prodavci ostaju zaduženi",
+    "text": "Nessie je prije svega platforma za komunikaciju. Strategija je razgovor između vaših prodavaca i agenata na kanalu, a ne podešavanje. Agenti predlažu seriju; osoba je odobrava. Odgovor o kojem agent nije siguran iznosi se u niti. Kad neko ispravi agenta, može ga zamoliti da sačuva lekciju, i kasnije se rad u istoj sobi može oslanjati na nju. Lekcija je bilješka koju agent čita, a ne ponovo istrenirani model. Niko nije van petlje, i niko ne mora izgubiti posao.",
+    "items": [
+      "Svaku seriju kontaktiranja i svaku ponudu odobrava osoba.",
+      "Svaka poruka koju je agent poslao nalazi se u zapisu CRM-a i u niti, da je svako iz tima može pročitati.",
+      "Potencijalni kupac koji traži osobu dobija osobu, s punom historijom."
+    ]
+  },
+  "setup": {
+    "title": "Podesite svog prvog agenta za istraživanje",
+    "text": "Počnite s nečim što već imate: tabelom kompanija u Dokumentima. Agent za istraživanje čita je, provjerava svaku kompaniju na webu, čuva ono što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontaktiranja. Poruke čekaju osobu u Izlaznom sandučetu.",
+    "steps": [
+      "Napravite zajedničkog agenta i recite mu posao: istražuje, bilježi, priprema, nikad ne šalje.",
+      "Podijelite fasciklu s vašim spiskom i vašom ponudom s agentom, i pustite ga da pretražuje web.",
+      "Dozvolite mu da čita i piše zapise CRM-a, da se svaka činjenica čuva s izvorom.",
+      "Dodajte ga na kanal e-pošte s kojeg bi poruke izlazile, s ulogom koja pomaže samo kad se zatraži.",
+      "Zamolite ga da uradi jednu kompaniju. Provjerite zapis i poruku, ispravite šta nije u redu, zatim tražite još."
+    ],
+    "figure": {
+      "alt": "Izlazno sanduče: pripremljeni e-mailovi za pregled, jedan otvoren s razlogom zašto je agent izabrao tu osobu, šta je pronašao i dokazima.",
+      "caption": "Svaka poruka čeka u Izlaznom sandučetu s agentovim razlozima i dokazima. Osoba je šalje, vraća je na ponovno pisanje ili je preskače."
+    },
+    "guide": "Svaki korak, s tačnim prekidačima i opisom dobrog istraživanja, nalazi se u <guide>Podesite agenta za prodajno istraživanje</guide>."
+  },
+  "see": {
+    "title": "Pogledajte to u svojoj djelatnosti",
+    "text": "Stranica <brewery>pivnice</brewery> prati strategiju koja počinje tekstualnom porukom za svaku kafanu u zemlji; stranice <architects>arhitektonskog studija</architects> i <builders>građevinske firme</builders> prate lokalne uprave i tendere; stranica <recruiters>agencije za zapošljavanje</recruiters> pronalazi kandidate preko noći. Isti mehanizmi rade na <crm>CRM-u, telefonskim brojevima i zajedničkim sandučićima</crm>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}
