@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Wofür Projekte da sind",
+    "text": [
+      "Ein Projekt begleitet ein Stück Arbeit von Anfang bis Ende: seine Boards und Tickets, seine Dokumente, seine Unterhaltungen und seine Dashboards. Personen und Agenten arbeiten darin nebeneinander, und jeder, der es öffnet, sieht dasselbe Bild davon, was erledigt ist, was im Verzug ist und wer was übernommen hat."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "<strong>Projekte</strong> in der Hauptnavigation listet die Projekte Ihres Teams auf. Klappen Sie eines auf, um zu seiner <strong>Übersicht</strong>, zu <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong> zu gelangen.",
+      "<strong>Alle Projekte durchsuchen</strong> unter der Liste zeigt jedes Projekt Ihrer Organisation, auch jene, in denen Sie nicht Mitglied sind.",
+      "<strong>Neues Projekt</strong> unter der Liste und <strong>Neu erstellen</strong> → <strong>Projekt</strong> starten jeweils ein neues.",
+      "Auf einem Telefon öffnet das Antippen eines Projekts sein Board; die übrigen Bereiche stehen in derselben Liste."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Sie müssen bei einem Team angemeldet sein. Ein Projekt gehört zu dem Team, in dem Sie arbeiten, und nichts darin wird anderen Teams angezeigt."
+    ]
+  },
+  "create": {
+    "title": "Ein Projekt anlegen",
+    "steps": [
+      "Wählen Sie unter <strong>Projekte</strong> <strong>Neues Projekt</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong>.",
+      "Wählen Sie seine <strong>Sichtbarkeit</strong>: <strong>Öffentlich</strong> oder <strong>Geschützt</strong>. Das können Sie später ändern.",
+      "Wählen Sie <strong>Projekt erstellen</strong>."
+    ],
+    "after": [
+      "Das neue Projekt hat ein Board, <strong>Hauptboard</strong>, mit den Spalten To do, In Arbeit, Review und Erledigt sowie den Ticket-Typen Bug, Feature und Epic. Benennen Sie jede davon um oder ändern Sie sie; siehe <boards>Boards und Tickets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Die Übersicht",
+    "text": [
+      "<strong>Übersicht</strong> ist die Startseite des Projekts. Ihre Kacheln öffnen <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>, jede mit einer kurzen Zählung: offene Tickets, wann die Dokumente zuletzt geändert wurden, wie viele Kanäle und Personen es gibt.",
+      "Unter den Kacheln listet <strong>Ihre Arbeit</strong> die offenen Tickets, die Ihnen zugewiesen sind, mit Zählern für <strong>Überfällig</strong>, <strong>Dringend</strong>, <strong>Fehlgeschlagen</strong> und <strong>Wartet auf Freigabe</strong>. <strong>Neueste Dokumente</strong> listet, was zuletzt geschrieben oder geändert wurde."
+    ]
+  },
+  "people": {
+    "title": "Personen und Sichtbarkeit",
+    "text": [
+      "Mitglieder sind die Personen, die im Projekt arbeiten. Jedes Mitglied sowie jeder Organisationsinhaber und Administrator kann das Projekt ändern: seine Einstellungen, Personen, Boards, Spalten und Felder."
+    ]
+  },
+  "addPeople": {
+    "title": "Personen hinzufügen oder entfernen",
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts und wählen Sie <strong>Personen</strong>. <strong>Mitglieder</strong> oben auf den meisten Projektseiten öffnet dieselbe Liste.",
+      "Suchen Sie unter <strong>Zu diesem Projekt hinzufügen</strong> die Person und wählen Sie <strong>Hinzufügen</strong>.",
+      "Um jemanden zu entfernen, wählen Sie neben dem Namen <strong>Aus dem Projekt entfernen</strong>."
+    ],
+    "after": [
+      "Spiegelt das Projekt ein Team Ihres Anmeldeanbieters, werden seine Personen dort verwaltet, und die Liste sagt das."
+    ]
+  },
+  "visibility": {
+    "title": "Öffentlich oder geschützt",
+    "items": [
+      "<strong>Öffentlich</strong>: Jeder in der Organisation kann das Projekt finden und öffnen.",
+      "<strong>Geschützt</strong>: Nur Mitglieder und Administratoren können es öffnen. Alle anderen sehen es mit einem Schloss unter <strong>Alle Projekte durchsuchen</strong>, mit Namen, Beschreibung und Mitgliedern, damit sie wissen, wen sie fragen müssen."
+    ],
+    "after": [
+      "Ändern Sie es unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> → <strong>Sichtbarkeit</strong>. Die Seite erklärt, was die Änderung bedeutet, sobald Sie sie vornehmen."
+    ]
+  },
+  "agents": {
+    "title": "Agenten in einem Projekt",
+    "text": [
+      "Agenten sind keine Mitglieder; sie arbeiten in einem Projekt über das, was Sie ihnen geben. Weisen Sie einem Agenten ein Ticket zu, fügen Sie einen Agenten einem Kanal des Projekts hinzu oder lassen Sie den Project Manager ein Board einrichten, damit Agenten selbstständig Arbeit übernehmen. <boards>Boards und Tickets</boards> erklärt jedes davon.",
+      "Programmierarbeit, die Agenten auf Ihren Computern erledigen, behandelt <development>Entwicklung</development>. Computer, die mit dem Projekt geteilt sind, listet <strong>Einstellungen</strong> → <strong>Computer</strong> auf."
+    ]
+  },
+  "docs": {
+    "title": "Docs, Unterhaltungen und Dashboards",
+    "items": [
+      "<strong>Docs</strong> ist der eigene Dokumentenbereich des Projekts: Notizen, Tabellen, Dateien und Ordner. Jeder, der das Projekt öffnen kann, kann sie lesen, und Agenten, die an den Tickets des Projekts arbeiten, können sie nutzen.",
+      "<strong>Kanäle</strong> auf der Übersicht öffnet die meistgenutzte Unterhaltung des Projekts. Um einen hinzuzufügen, gehen Sie in der Hauptnavigation zu <strong>Kanäle</strong>, öffnen das Menü in der Zeile des Projekts und wählen <strong>Kanal zum Projekt hinzufügen</strong>.",
+      "<strong>Dashboards</strong> zeigt Live-Kennzahlen aus den Diensten, die das Projekt verbindet. Starten Sie eines über ein <strong>Leeres Dashboard</strong> oder beschreiben Sie mit <strong>Dashboard Designer fragen</strong>, was Sie möchten; siehe <dashboards>Dashboards</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Name, Beschreibung und Bild",
+    "text": [
+      "<strong>Einstellungen</strong> → <strong>Allgemein</strong> enthält den <strong>Namen</strong>, die <strong>Beschreibung</strong> und das <strong>Projektbild</strong> des Projekts: ein Emoji oder ein hochgeladenes Foto. Änderungen werden sofort gespeichert. Jeder in der Organisation kann Name, Beschreibung und Mitglieder lesen, auch bei einem geschützten Projekt."
+    ]
+  },
+  "shortcut": {
+    "title": "Eine Verknüpfung hinzufügen",
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong>.",
+      "Schalten Sie <strong>Zur Seitenleiste/Tab-Leiste hinzufügen</strong> ein."
+    ],
+    "after": [
+      "Das Projekt hat jetzt seinen eigenen Platz in Ihrer Seitenleiste oder auf einem Telefon in der Tab-Leiste, mit seinem Bild. Die Verknüpfung gehört nur Ihnen: Sie ändert die Navigation niemand anderes, und zum Hinzufügen müssen Sie das Projekt nicht bearbeiten dürfen. Ein archiviertes Projekt oder eines, das Sie nicht mehr öffnen können, fällt heraus."
+    ]
+  },
+  "archive": {
+    "title": "Ein Projekt archivieren",
+    "steps": [
+      "Öffnen Sie unter <strong>Projekte</strong> das Menü in der Zeile des Projekts.",
+      "Wählen Sie <strong>Projekt archivieren</strong> und bestätigen Sie mit <strong>Projekt archivieren</strong>."
+    ],
+    "after": [
+      "Ein archiviertes Projekt wandert unten in der Liste nach <strong>Archivierte Projekte</strong>. Alles darin lässt sich weiterhin lesen, aber niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen; seine Dashboards behalten die Daten, die sie hatten. Um es zurückzuholen, öffnen Sie dort das Menü seiner Zeile und wählen <strong>Wiederherstellen</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Ein Projekt löschen",
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong>.",
+      "Wählen Sie unter <strong>Projekt löschen</strong> zuerst <strong>Projekt löschen</strong> und dann <strong>Löschen</strong>."
+    ],
+    "after": [
+      "Löschen lässt sich nicht rückgängig machen. Nessie verweigert das, solange das Projekt noch Dokumente enthält oder Computer mit ihm geteilt sind, und verlinkt Sie zu jedem davon, damit nichts versehentlich verloren geht. Ein Projekt, das ein Team spiegelt, lässt sich nicht löschen. Wenn Sie es nur aus dem Weg haben möchten, archivieren Sie es stattdessen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Mitglied</strong>: eine Person, die dem Projekt hinzugefügt wurde. Mitglieder können es ändern.",
+      "<strong>Öffentlich</strong> und <strong>Geschützt</strong>: wer das Projekt öffnen kann, wie oben beschrieben.",
+      "<strong>Mit Stern markiert</strong>: Projekte, die Sie mit einem Stern versehen haben, ganz oben in Ihrer Liste.",
+      "<strong>Archiviert</strong>: nur lesbar, bis jemand es wiederherstellt."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Projekt gehört zu einem Team. Teams einer Organisation sind getrennt: Ein anderes Team sieht Ihre Projekte nie, auch nicht dessen Administratoren.",
+      "Nur Mitglieder sowie Organisationsinhaber und Administratoren können ein Projekt ändern. Alle anderen, die es öffnen können, können es lesen und an den Tickets arbeiten, die ihnen zugewiesen werden."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Die Übersicht eines Projekts: links die Liste Projekte mit dem aufgeklappten Projekt, mit Übersicht, Boards, Docs, Dashboards und Einstellungen; rechts Kacheln für Boards, Docs, Dashboards, Kanäle, Personen und Einstellungen über der eigenen Arbeit der Person und den neuesten Dokumenten.",
+      "caption": "Die Übersicht eines Projekts, mit seinen Bereichen in der Liste Projekte."
+    },
+    "create": {
+      "alt": "Der Dialog Projekt erstellen mit einem Feld für den Namen, einer Sichtbarkeitsauswahl auf Öffentlich und einer Schaltfläche Projekt erstellen.",
+      "caption": "Ein Projekt anlegen."
+    },
+    "people": {
+      "alt": "Die Einstellungen Personen des Projekts: drei Mitglieder mit ihren E-Mail-Adressen und einer Schaltfläche zum Entfernen, darunter Zu diesem Projekt hinzufügen mit einer Schaltfläche Hinzufügen.",
+      "caption": "Einstellungen → Personen."
+    },
+    "archive": {
+      "alt": "Ein Dialog mit dem Titel Projekt Frühjahrs-Menü-Launch archivieren? Er erklärt, dass sich alles weiterhin durchsuchen lässt, aber niemand es bearbeiten kann, mit den Schaltflächen Abbrechen und Projekt archivieren.",
+      "caption": "Beim Archivieren bleibt alles lesbar."
+    }
+  }
+}
