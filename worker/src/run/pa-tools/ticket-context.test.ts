@@ -177,3 +177,18 @@ test('the same public channel from any other source is not implied', async () =>
     /restricted research into this shared project/,
   )
 })
+
+test('project-only publication needs no human roster, and an unrelated project stays restricted', async () => {
+  const { context, consumedSources } = checklistContext(new Set())
+  context.actorContext = { ...context.actorContext,
+    actor: { actorType: 'agent', actorId: context.agentId as never },
+    tenant: { organizationId: member.organizationId, teamId: member.teamId as never },
+    actionContext: { requestId: 'unattended-project-publication' },
+  }
+  context.prisma.projectMember.findMany = () => { throw new Error('Unexpected audience enumeration') }
+  consumedSources.add({ scopeType: 'project', scopeId: PROJECT_ID })
+  await assertProjectWriteDestination(context, { organizationId: member.organizationId, projectId: PROJECT_ID })
+  consumedSources.add({ scopeType: 'project', scopeId: 'another-project' })
+  await assert.rejects(assertProjectWriteDestination(context,
+    { organizationId: member.organizationId, projectId: PROJECT_ID }), /restricted research/)
+})

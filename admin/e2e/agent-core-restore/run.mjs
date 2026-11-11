@@ -217,7 +217,7 @@ try {
     assert.equal(await page.getByRole('textbox', { name: 'Instructions', exact: true }).count(), 0)
     await capture('required-file')
     const otherTabs = [['about', 'About'], ['memories', 'Memories'], ['skills', 'Skills'],
-      ['access', 'Access'], ['todos', 'To-dos'], ['sub-agents', 'Sub-agents'], ['schedule', 'Schedule']]
+      ['access', 'Access'], ['todos', 'To-dos'], ['sub-agents', 'Sub-agents'], ['schedule', 'Triggers']]
     if (before) {
       for (const [tab] of otherTabs) { await visit(tab); await unavailable.waitFor(); await capture(tab) }
       await visit('settings'); await unavailable.waitFor(); await capture('settings')

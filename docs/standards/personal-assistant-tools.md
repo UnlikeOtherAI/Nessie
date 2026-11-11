@@ -547,7 +547,7 @@ them from there:
   the PA only the types it may hold, and a board column's or a folder's
   doorway never offers it (`agentsForTriggerType`). A global agent holds no
   trigger, so its conversation offers no Triggers tab. The PA's shared agent
-  page has no Schedule tab: its triggers are personal and live in each
+  page has no Triggers tab: its triggers are personal and live in each
   person's own conversation.
 
 `schedule_task` still writes the same rows from chat, for any member, and
@@ -815,6 +815,11 @@ remain structural boundaries. Ordinary per-agent denies, registry switches and
 temporary catalog selections cannot remove them. Their schemas remain active
 in the tool catalog at startup, resume and release. Run-specific structural
 withholding and destination/owner/team checks still apply.
+
+A one-off that has run is `done` in `list_scheduled_tasks`, as it is on the
+agent's Triggers tab, and no longer counts towards the 25 schedules an agent may
+hold for one person; `schedule_task` with its id and a new time makes it live
+again ([done schedules](done-schedules.md)).
 
 Message text preserves whitespace and Unicode; detected credentials are redacted
 before saving, and the tool result explicitly reports that change.

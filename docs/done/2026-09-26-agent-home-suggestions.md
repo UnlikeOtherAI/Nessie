@@ -12,7 +12,11 @@
 3. Atomically claim attempts in Postgres, including failed attempts, so replicas,
    reloads and simultaneous tabs cannot spend the budget twice.
 4. Keep the existing generic prompts when no usable history or model result exists.
-   Keep the existing new-conversation flow and destination.
+   Keep the existing new-conversation flow and destination. (Since 2026-11-10
+   the fallback is one question, below, and the home starts a conversation
+   from a message box: a suggestion is sent through the start door and then
+   the thread's own message route, like a typed first message —
+   [reply threads](../standards/reply-threads.md#the-homes-message-box).)
 5. Verify cache cadence, concurrent claims, malformed output, private-source access,
    and desktop/phone rendering and starting a conversation from a suggestion.
 
@@ -45,6 +49,17 @@ from another DM, shared channel, organisation or person is admitted. This explic
 DM scope matches the suggestion's destination. The prompt treats history as data,
 asks for three distinct concrete next questions in the person's language, and
 avoids inventing tasks or suggesting already completed work.
+
+Until that history yields three questions, the home offers one:
+"What can you help me with?" (`home.starterQuestion`), the same for every
+agent and the Personal Assistant. A suggestion is sent as the person's first
+message exactly as drawn, so it must be a message an agent can act on as it
+stands, and no value is ever put into it. The three earlier fallbacks failed
+both tests: "What can you help me with as {{role}}?" spliced the agent's
+free-text short description into the sentence, and "Help me make a plan" and
+"Summarise the relevant context" named nothing to plan or summarise.
+`admin/test/agent-session-home-starter.test.ts` holds the rule in all seven
+languages.
 
 Only question text and source ids/hashes are retained, never a transcript copy.
 Every read rechecks the DM audience and every retained source's deletion, edits,

@@ -5,7 +5,8 @@
     "items": [
       "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
-      "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it."
+      "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
+      "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
       "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Press <strong>Create agent</strong>. Its page opens, and it is ready to work."
+      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work."
     ],
     "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
     "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",
@@ -48,27 +49,23 @@
       "Under <strong>What it does</strong>, write its <strong>Instructions</strong>: what it is for and how it should go about it.",
       "Under <strong>Model</strong>, choose how capable it should be.",
       "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
-      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>."
+      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
     ],
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },
   "page": {
     "title": "The agent’s page",
-    "intro": "Everything about one agent is on its page, in tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
+    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
     "items": [
-      "<strong>About</strong> — what it is, where it works, who manages it and anything that needs attention.",
-      "<strong>Instructions</strong> — its instructions, how it talks to people, its checklists and its documents.",
-      "<strong>Memories</strong> — what it has learned, which you can correct or forget.",
+      "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works.",
       "<strong>Skills</strong> — the skills that guide how it works.",
-      "<strong>Access</strong> — the tools, apps, browser and email address it may use.",
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the specialists it can hand work to.",
-      "<strong>Schedule</strong> — everything that wakes it by itself. See <automations>triggers and automations</automations>.",
-      "<strong>Activity</strong> — its conversations, what it is doing right now, runs that failed and its mailbox.",
-      "<strong>Settings</strong> — name, model, telephone voice, ownership and deleting it."
+      "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
+      "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
     ],
-    "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust.",
-    "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Settings",
+    "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust. Under the name, on every tab, the page says what the agent is doing now, with <strong>Stop</strong> while it works, and who manages it.",
+    "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
     "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. The highlighted <strong>Design Assistant</strong> opens first. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. Closing and reopening the panel returns to Design Assistant and keeps your conversation and unfinished message. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Tell it what to do",
     "items": [
-      "<strong>Instructions</strong> are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document.",
+      "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document.",
       "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
-      "<strong>Its documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
+      "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "Keep secrets out of instructions and documents: anyone who can read the agent’s documents can read them."
     ]
   },
   "access": {
     "title": "Choose what it may use",
-    "intro": "Open the agent’s <strong>Access</strong> tab. Each switch saves as you press it, and a section’s own switch turns the whole section on or off.",
+    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Each switch saves as you press it, and a section’s own switch turns the whole section on or off.",
     "items": [
+      "<strong>Who may use it</strong> — whether the agent is private or shared with the team, and who owns it.",
       "<strong>Tools and apps</strong> — Nessie’s own tools, such as web search, documents and tickets, and the apps your team has connected.",
       "<strong>Cloud browser</strong> — lets the agent use websites in the team’s browser. An organisation owner or admin switches it on. See <browsers>agents with browsers</browsers>.",
       "<strong>Email</strong> — gives the agent an email address of its own.",
@@ -93,27 +91,27 @@
     ],
     "check": "<strong>Check access</strong> explains in plain words what the agent can reach and why.",
     "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
-    "figureAlt": "An agent’s Access tab, with switches for its tools and connected apps",
+    "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
     "figureCaption": "Access: each switch saves as you press it."
   },
   "email": {
     "title": "Give it an email address",
     "steps": [
-      "On the agent’s <strong>Access</strong> tab, go to <strong>Email</strong>.",
+      "Open the agent’s <strong>Advanced</strong> tab, choose <strong>Access</strong> and go to <strong>Email</strong>.",
       "Type the <strong>Name before the @</strong>. Nessie says whether it is <strong>Available</strong> or <strong>Taken</strong>.",
       "Switch on <strong>Can write emails for you to send</strong> if it should draft replies. You press <strong>Send</strong> on each one.",
-      "Read its mail from <strong>Activity</strong> → <strong>Open its mail</strong>, or <strong>Open inbox</strong>. Mail moved to <strong>Spam</strong> is deleted after seven days; <strong>Restore to Inbox</strong> brings one back."
+      "Read its mail from its email address under <strong>Where it works</strong> on the <strong>About</strong> tab, or <strong>Open inbox</strong>. Mail moved to <strong>Spam</strong> is deleted after seven days; <strong>Restore to Inbox</strong> brings one back."
     ],
-    "note": "Email depends on how your Nessie is set up. Where it is not, the tab says <strong>Email is not available here yet.</strong>"
+    "note": "Email depends on how your Nessie is set up. Where it is not, Access says <strong>Email is not available here yet.</strong>"
   },
   "phone": {
     "title": "Its voice on the phone",
-    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>."
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>."
   },
   "model": {
     "title": "Choose its model",
     "steps": [
-      "Open the agent’s <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+      "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level thinks harder and costs more for the same work.",
       "Open <strong>More options</strong> to run the agent on one of your own models instead, to set <strong>Effort</strong> (how hard the model thinks) on your own model, and for <strong>Working context</strong>, which can let the agent decide what to keep in mind on long tasks."
     ],
@@ -149,7 +147,7 @@
       "intro": "If Codex or Claude Code is installed and signed in on a computer you paired with Nessie, your agent can answer with it. Your agent keeps its instructions, tools and conversations in Nessie; the program on your computer writes each reply, using your own OpenAI or Anthropic plan.",
       "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there. Nessie Computer offers each signed-in program to the team by itself; <strong>Make available</strong> in its AI section is on unless you turned it off.",
       "steps": [
-        "Open the agent’s <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+        "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
         "Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> followed by the computer’s name.",
         "Read the note under the field: it says that prompts and replies go to OpenAI or Anthropic under your plan. Save."
       ],
@@ -175,26 +173,26 @@
       "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
       "Whether an agent is private or shared is chosen when it is created and cannot be changed afterwards."
     ],
-    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> says who manages the agent:",
+    "ownershipIntro": "<strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may use it</strong> says who manages the agent:",
     "ownership": [
       "<strong>Owned by you</strong> — you, and organisation owners and admins, can change it.",
       "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
     "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours.",
-    "figureAlt": "An agent’s Settings tab: its name, short description, model level and telephone voice",
-    "figureCaption": "Settings: who it is and what runs it."
+    "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
+    "figureCaption": "Access: who may use the agent and who may change it."
   },
   "memories": {
     "title": "What it remembers",
-    "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. The <strong>Memories</strong> tab shows what an agent has learned.",
+    "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. <strong>Advanced</strong> → <strong>Memories</strong> shows what an agent has learned.",
     "items": [
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
       "Choose a memory to see where it was learned. <strong>Correct</strong> saves your correction as a draft, and the version in use stays in use until then. <strong>Forget</strong> removes it for everyone it was kept for.",
       "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them."
     ],
     "note": "You only see memories learned in places you can open.",
-    "figureAlt": "An agent’s Memories tab, with a memory open beside the list",
+    "figureAlt": "An agent’s Memories, opened from Advanced: the Keep memories for this agent switch, and the Yours and Shared with the team lists",
     "figureCaption": "Memories: read, correct or forget what the agent learned."
   },
   "specialists": {
@@ -209,7 +207,7 @@
     "notes": [
       "The Agent Designer can design the whole team with you in its conversation, and shows the diagram before saving it.",
       "A coordinator never lends its own access. Each specialist works with its own setup and the access of the person who asked.",
-      "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
+      "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
       "When a job is running, select it on the diagram to see its branches; <strong>Stop job</strong> stops it."
     ],
     "figureAlt": "A specialist team drawn as a diagram: a coordinating agent with a project manager, a researcher and a reviewer",
@@ -217,7 +215,7 @@
   },
   "delete": {
     "title": "Delete an agent",
-    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Settings</strong> → <strong>Delete this agent</strong>. The confirmation offers <strong>Download ZIP</strong> so you can keep its documents first. The ZIP includes uploaded files, document text, spreadsheets and folders, up to 500 items and 60 MiB of file content. A failed download leaves the agent and its documents in place. Choose <strong>Delete agent</strong> to remove the agent and its document folders, delete its triggers and cancel current runs. Past messages and references remain under <strong>Retired Agent</strong>."
+    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Advanced</strong> → <strong>Delete this agent</strong>. The confirmation offers <strong>Download ZIP</strong> so you can keep its documents first. The ZIP includes uploaded files, document text, spreadsheets and folders, up to 500 items and 60 MiB of file content. A failed download leaves the agent and its documents in place. Choose <strong>Delete agent</strong> to remove the agent and its document folders, delete its triggers and cancel current runs. Past messages and references remain under <strong>Retired Agent</strong>."
   },
   "words": {
     "title": "What the words mean",
@@ -226,7 +224,7 @@
       "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
       "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
       "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",
-      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a schedule that stopped. It links to the fix."
+      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix."
     ]
   },
   "good": {

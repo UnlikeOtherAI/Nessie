@@ -71,7 +71,7 @@ const level = async (harness) => {
 
 /** Case 7: the to-dos switch saves as it is pressed, alone, and a refusal puts it back. */
 const todos = async (harness) => {
-  const page = await harness.open('scenario=settings')
+  const page = await harness.open('scenario=settings&tab=advanced')
   const control = page.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await control.waitFor({ timeout: SETTLE_MS })
   assert.equal(await control.getAttribute('aria-checked'), 'false')
@@ -86,7 +86,7 @@ const todos = async (harness) => {
   await harness.close(page)
 
   // The fixture refuses every write to the agent here (`&refuse=web`).
-  const refused = await harness.open('scenario=settings&refuse=web')
+  const refused = await harness.open('scenario=settings&tab=advanced&refuse=web')
   const refusedControl = refused.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await refusedControl.waitFor({ timeout: SETTLE_MS })
   await refusedControl.click()
@@ -98,25 +98,42 @@ const todos = async (harness) => {
   await harness.close(refused)
 }
 
-/** Case 8: a built-in agent and a reader get the tab with nothing of theirs to change. */
+/**
+ * Case 8: a built-in agent and a reader get About with nothing of theirs to change. Its name and
+ * description head the page, so neither gets the fields; its instructions are there to read.
+ */
 const noSwitch = async (harness) => {
   const builtIn = await harness.open('scenario=settings&builtin=1')
   await builtIn.getByText('Provided by Nessie.', { exact: true }).waitFor({ timeout: SETTLE_MS })
   assert.equal(await builtIn.getByTestId('agent-capability').count(), 0)
-  assert.equal(await builtIn.getByRole('switch', { name: 'Enable to-dos for this agent' }).count(), 0,
-    'a built-in agent has no to-dos switch')
-  assert.equal(await builtIn.locator('#agent-name').isDisabled(), true)
+  assert.equal(await builtIn.locator('#agent-name').count(), 0, 'a built-in agent has no name field')
+  assert.equal(await builtIn.locator('#agent-system-prompt').isDisabled(), true)
   await harness.shoot(builtIn, 'settings-built-in')
   await harness.close(builtIn)
 
   const reader = await harness.open('scenario=settings&readonly=1')
-  await reader.locator('#agent-name').waitFor({ timeout: SETTLE_MS })
+  await reader.locator('#agent-system-prompt').waitFor({ timeout: SETTLE_MS })
   assert.equal(await reader.getByTestId('agent-capability').count(), 0)
-  assert.equal(await reader.getByRole('switch', { name: 'Enable to-dos for this agent' }).isDisabled(), true)
-  assert.equal(await reader.locator('#agent-name').isDisabled(), true)
-  assert.equal(await reader.locator('#agent-name').inputValue(), 'Delivery Helper')
+  assert.equal(await reader.locator('#agent-name').count(), 0, 'a reader has no name field')
+  assert.equal(await reader.locator('#agent-system-prompt').isDisabled(), true)
   await harness.shoot(reader, 'settings-reader')
   await harness.close(reader)
+
+  // Advanced, where the to-dos switch is: absent for a built-in agent, fixed for a reader.
+  const builtInAdvanced = await harness.open('scenario=settings&tab=advanced&builtin=1')
+  await builtInAdvanced.getByTestId('agent-advanced-access').waitFor({ timeout: SETTLE_MS })
+  assert.equal(await builtInAdvanced.getByRole('switch', { name: 'Enable to-dos for this agent' }).count(), 0,
+    'a built-in agent has no to-dos switch')
+  assert.equal(await builtInAdvanced.getByTestId('agent-delete').count(), 0)
+  await harness.close(builtInAdvanced)
+
+  const readerAdvanced = await harness.open('scenario=settings&tab=advanced&readonly=1')
+  const readerSwitch = readerAdvanced.getByRole('switch', { name: 'Enable to-dos for this agent' })
+  await readerSwitch.waitFor({ timeout: SETTLE_MS })
+  assert.equal(await readerSwitch.isDisabled(), true)
+  assert.equal(await readerAdvanced.getByTestId('agent-delete').count(), 0, 'a reader cannot delete the agent')
+  await harness.shoot(readerAdvanced, 'advanced-reader')
+  await harness.close(readerAdvanced)
 }
 
 export const settingsCases = async (harness) => {
@@ -131,6 +148,8 @@ export const telephoneVoice = async (harness) => {
   const page = await harness.open('scenario=settings')
   const model = page.locator('#agent-telephone-model')
   const voice = page.locator('#agent-telephone-voice')
+  // Telephone voice folds under the model's More options.
+  await page.locator('[data-testid="agent-model-more"] > summary').click()
   await model.waitFor({ timeout: SETTLE_MS })
   assert.equal(await model.inputValue(), 'openai/gpt-realtime')
   assert.equal(await voice.inputValue(), 'marin')

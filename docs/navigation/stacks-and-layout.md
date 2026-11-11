@@ -383,7 +383,7 @@ one floor of the split stack (`desktop-knowledge-agent-tree`).
 **`AgentDetailPage` is built.** It registers no local Back: `/admin/agents/:id` is a
 real depth-2 route whose parent is Agents, so the shared route Back returns
 there. Its old `columnBase` registration outranked every Knowledge stage
-inside the agent's documents (now Its documents on the Instructions tab), so
+inside the agent's documents (now Documents, opened from the page's Advanced tab), so
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
 

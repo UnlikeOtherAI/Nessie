@@ -6,7 +6,6 @@ import type {
 import { ChannelAutomationsPanel } from './ChannelAutomationsPanel'
 import { AgentTriggerPanel } from '../agents/AgentTriggerPanel'
 import { AgentTodosTab } from '../agents/todos/AgentTodosTab'
-import { ChannelAgentPanel } from './panels/ChannelAgentPanel'
 import { ChannelAgentsPanel } from './panels/ChannelAgentsPanel'
 import { ChannelFilesPanel } from './panels/ChannelFilesPanel'
 import type { ChannelTab } from './channel-tabs'
@@ -17,20 +16,19 @@ interface ChannelTabPanelsProps {
   activeChannel: ChannelRecord | null
   activeThreadId: string | null
   boundAgents: AgentRecord[]
-  // The single agent this conversation is with, when there is one. Its Agent,
-  // To-dos and Triggers sections all hang off it, and its presence is what
-  // replaces the Agents roster with the Agent section.
+  // The single agent this conversation is with, when there is one. Its To-dos
+  // and Triggers sections hang off it, and a conversation that has one has no
+  // Agents roster.
   conversationAgent: AgentRecord | null
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
   currentUserId: string
-  onOpenMessages: () => void
   onCreateAgent: () => void
 }
 
 /**
  * Routes the conversation's non-message sections to their panel. Each section
  * is its own file: they answer different questions, and the agent-shaped ones
- * (Agent, To-dos, Triggers) render the very components `/admin/agents/:id` renders
+ * (To-dos, Triggers) render the very components `/admin/agents/:id` renders
  * rather than a channel-flavoured copy.
  */
 export const ChannelTabPanels = ({
@@ -43,7 +41,6 @@ export const ChannelTabPanels = ({
   personalAssistantPresences,
   currentUserId,
   onCreateAgent,
-  onOpenMessages,
 }: ChannelTabPanelsProps) => (
   <>
     {visibleActiveTab === 'automations' && activeChannel ? (
@@ -51,17 +48,7 @@ export const ChannelTabPanels = ({
     ) : null}
 
     {visibleActiveTab === 'files' ? (
-      <ChannelFilesPanel onOpenMessages={onOpenMessages} />
-    ) : null}
-
-    {visibleActiveTab === 'agent' && conversationAgent ? (
-      <ChannelAgentPanel
-        activeChannel={activeChannel}
-        agent={conversationAgent}
-        currentUserId={currentUserId}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-        personalAssistantPresences={personalAssistantPresences}
-      />
+      <ChannelFilesPanel agent={conversationAgent} channel={activeChannel} />
     ) : null}
 
     {visibleActiveTab === 'to-dos' && conversationAgent ? (

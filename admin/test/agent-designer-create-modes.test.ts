@@ -49,21 +49,34 @@ test('one draft sits above the modes, and the conversation is only in Create', (
   assert.match(flow, /const first = assistant\.chat\.messages\.length === 0/)
 })
 
-test('Advanced is the agent page’s own fields, and Create opens the new agent’s preview', () => {
+test('Advanced is the agent page’s own fields, and Create opens the new agent’s conversation', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
   const page = readSource('../src/pages/AgentDetailPage.tsx')
-  const surface = readSource('../src/components/features/channels/workspace/ChannelConversationSurface.tsx')
 
   for (const field of ['AgentNameRoleFields', 'AgentModelFields', 'AgentInstructionsField', 'AgentMannerFields', 'NewAgentTools', 'CapabilitySection']) {
     assert.match(flow, new RegExp(`<${field} form=\\{form\\}`), `${field} is the page's own field`)
   }
   // Yes/no settings are switches, visibility included.
   assert.match(flow, /form\.actions\.setVisibility\(shared \? 'team' : 'private'\)/)
-  // Create opens the agent's conversation marked as its preview; if that
-  // cannot open, the agent's page replaces the flow as before.
-  assert.match(page, /onCreated=\{\(agent\) => openPreview\(/)
-  assert.match(page, /\(\) => void navigate\(`\$\{AGENTS_PATH\}\/\$\{agent\.id\}`, \{ replace: true \}\)/)
-  assert.match(surface, /<AgentPreviewBanner \/>/)
+  // Create opens the agent's conversation in place of the flow, through the
+  // doorway every other surface uses; if that cannot open, the agent's page
+  // replaces the flow instead.
+  assert.match(page, /const conversation = useAgentDmDoorway\(\)/)
+  assert.match(page, /onCreated=\{\(agent\) => conversation\.open\(\n\s+agent\.id,/)
+  assert.match(page, /\(\) => void navigate\(`\$\{AGENTS_PATH\}\/\$\{agent\.id\}`, \{ replace: true \}\),/)
+  assert.match(page, /\{ replace: true \}\),\n\s+\{ replace: true \},\n\s+\)\}/)
+})
+
+test('a new agent’s short description starts empty', () => {
+  const designer = readSource('../src/components/features/agents/designer/useAgentDesigner.ts')
+  const defaults = designer.slice(designer.indexOf('const DEFAULT_STATE'), designer.indexOf('const reducer'))
+
+  // A word already in the field is a value: what a person types next is added
+  // to it, which is how a description came to begin "assistantGroups…". Empty
+  // shows the placeholder, and a blank one is still saved as the default.
+  assert.match(defaults, /\n  role: '',\n/)
+  const form = readSource('../src/components/features/agents/page/useAgentConfigForm.ts')
+  assert.match(form, /role: state\.role\.trim\(\) \|\| 'assistant',/)
 })
 
 test('the prompt-first tab explains that Configure reviews the inferred draft', () => {

@@ -36,7 +36,8 @@
     "allAgents": "Tutti gli agenti",
     "allProjects": "Tutti i progetti",
     "on": "Attivi",
-    "turnedOff": "Disattivati"
+    "turnedOff": "Disattivati",
+    "done": "Completati"
   },
   "detail": {
     "takeOverOwner": "Questa programmazione appartiene a un’altra persona. Prendine esplicitamente il controllo per eseguirla a tuo nome.",
@@ -105,7 +106,8 @@
     "once": "Una volta {{time}}",
     "oneOffUnscheduled": "Singola esecuzione (nessuna esecuzione pianificata)",
     "rolling": "Raggruppa le esecuzioni silenziose in un messaggio di stato",
-    "eachRun": "Pubblica ogni esecuzione come nuovo messaggio"
+    "eachRun": "Pubblica ogni esecuzione come nuovo messaggio",
+    "oneOff": "Singola esecuzione"
   },
   "target": {
     "workflow": "Flusso di lavoro {{id}}",
@@ -141,7 +143,8 @@
     "status": "Stato",
     "type": "Tipo",
     "nextRun": "Prossima esecuzione",
-    "open": "Apri"
+    "open": "Apri",
+    "lastRan": "Ultima esecuzione"
   },
   "picker": {
     "triggerType": "Tipo di trigger",
