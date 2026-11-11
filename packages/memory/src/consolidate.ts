@@ -398,7 +398,7 @@ export const consolidateRunMemories = async (
       embeddingModel: config.modelClient.embeddingModel,
       kind: write.candidate.kind,
       organizationId: run.organization_id,
-      supersedes: write.candidate.learning?.supersedes,
+      supersedes: write.candidate.replaces ?? [],
       teamId,
     })
     if (merge.action === 'update') {
@@ -449,7 +449,7 @@ export const consolidateRunMemories = async (
       await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
       supersededCount += 1
     }
-    if (!thought.isDuplicate) for (const id of write.candidate.learning?.supersedes ?? []) {
+    if (!thought.isDuplicate) for (const id of write.candidate.replaces ?? []) {
       if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
       const named = await decideMemoryMerge(config.pool, { about: write.candidate.about,
         audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
