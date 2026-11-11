@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Dua cara untuk menulis kepada banyak pelanggan tanpa ada yang mengetik pesan yang sama empat puluh kali. <strong>Kumpulan penjangkauan</strong> adalah satu pesan singkat untuk semua orang dalam daftar kontak, melalui satu saluran pesan teks atau email, diperiksa dan dikirim sekali. <strong>Kotak Keluar</strong> menyimpan pesan yang ditulis agen untuk masing-masing orang, seperti perkenalan kepada setiap kafe yang ditemukannya, dan Anda memeriksanya satu per satu.",
+      "Tidak ada yang dikirim sampai seseorang menekan Kirim atau menjadwalkannya. Untuk email yang didesain kepada seluruh daftar, gunakan <newsletters>buletin</newsletters> sebagai gantinya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Klien</strong> › <strong>Penjangkauan</strong> › <strong>Kumpulan</strong> mencantumkan setiap kumpulan, dengan <strong>Kumpulan baru</strong> di bagian atas.",
+      "<strong>Klien</strong> › <strong>Penjangkauan</strong> › <strong>Templat</strong> berisi kalimat yang digunakan ulang tim Anda.",
+      "Buka daftar kontak di bawah <strong>Kontak</strong> dan tekan <strong>Kirim pesan ke daftar ini…</strong> untuk memulai kumpulan untuknya. Di layar sempit, tombol ini berada di bawah <strong>Lainnya</strong>.",
+      "<strong>Klien</strong> › <strong>Kotak Keluar</strong> berada di atas Kotak masuk: <strong>Untuk ditinjau</strong>, <strong>Dijadwalkan</strong>, <strong>Bersama agen</strong>, <strong>Terkirim</strong>, dan <strong>Dilewati</strong>.",
+      "Ketika agen sudah menyiapkan pesan, kartunya dalam percakapan Anda memiliki <strong>Tinjau di Kotak Keluar</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Saluran pesan teks atau email yang terhubung ke Klien, serta izin untuk menjawab di sana. Lihat <channels>Saluran pelanggan</channels>.",
+      "Daftar kontak dengan orang-orang yang ingin Anda jangkau. Lihat <lists>Kontak dan CRM</lists>.",
+      "Untuk pesan pemasaran, persetujuan yang dikonfirmasi pada catatan setiap orang. Orang yang tidak memilikinya dikecualikan untuk Anda."
+    ]
+  },
+  "batch": {
+    "title": "Kirim pesan ke sebuah daftar",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Penjangkauan</strong> dan tekan <strong>Kumpulan baru</strong>.",
+      "Beri <strong>Nama</strong>. Hanya tim Anda yang melihatnya.",
+      "Di bawah <strong>Kirim dari</strong>, pilih saluran, dan di bawah <strong>Kepada</strong>, pilih daftar kontak.",
+      "Pilih <strong>Tujuan</strong>. <strong>Pemasaran</strong> hanya menjangkau orang yang persetujuan pemasarannya dikonfirmasi. <strong>Layanan</strong> untuk sesuatu yang perlu diketahui orang, seperti penutupan, dan tidak pernah menjangkau siapa pun yang membalas STOP.",
+      "Pilih templat yang disetujui, atau pilih <strong>Tulis pesan saya sendiri</strong> dan tulislah. Email juga memerlukan <strong>Subjek</strong>. Tambahkan bidang, seperti nama depan, dan setiap orang mendapat pesannya sendiri.",
+      "Tekan <strong>Buat draf</strong>. Halaman kumpulan terbuka dan menyimpan setiap perubahan saat Anda membuatnya.",
+      "Untuk menjangkau setiap orang dalam bahasa mereka sendiri, aktifkan <strong>Terjemahkan untuk setiap orang</strong>. Di bawah <strong>Kapan</strong>, pilih <strong>Segera setelah saya tekan Kirim</strong> atau <strong>Pada waktu yang saya pilih</strong>.",
+      "Tekan <strong>Tinjau…</strong>. Nessie membaca daftar dan menampilkan siapa yang menerimanya, siapa yang tidak dan mengapa, satu contoh dalam setiap bahasa, serta perkiraan biayanya.",
+      "Tekan <strong>Kirim ke … orang</strong>, atau <strong>Jadwalkan untuk … orang</strong> jika Anda memilih waktu."
+    ],
+    "after": [
+      "Pesan dikirim beberapa setiap menit, dan Anda dapat meninggalkan halaman. Setiap pesan adalah percakapan biasa, sehingga balasan masuk ke kotak masuk Klien, ditandai dengan kumpulan asalnya."
+    ],
+    "figure": {
+      "alt": "Dialog Tinjau dan kirim untuk sebuah kumpulan, dengan saluran, penerima, orang yang dikecualikan, dan contoh pesan dalam setiap bahasa.",
+      "caption": "Tinjau menampilkan dengan tepat apa yang akan dikatakan setiap bahasa, dan siapa yang dikecualikan, sebelum ada yang dikirim."
+    }
+  },
+  "delivery": {
+    "title": "Pantau kumpulan saat dikirim",
+    "text": [
+      "Buka kumpulan dari <strong>Kumpulan</strong>. Halaman menghitung apa yang terkirim, dibalas, gagal, tidak terkirim, dan belum dikonfirmasi, dan <strong>Penerima</strong> mencantumkan setiap orang beserta apa yang terjadi. <strong>Tampilkan penerima</strong> mempersempit daftar, dan sebuah baris membuka percakapan orang tersebut.",
+      "Jika pengiriman berhenti — misalnya karena kredit pesan teks tidak cukup — halaman menyebutkan sebabnya. Perbaiki dan tekan <strong>Lanjutkan</strong>. Jeda karena batas penyedia akan berlanjut dengan sendirinya. Untuk menghentikan kumpulan, buka <strong>Lainnya</strong> › <strong>Hentikan pengiriman</strong>; pesan yang sudah terkirim tidak dapat ditarik kembali."
+    ]
+  },
+  "templates": {
+    "title": "Simpan kalimat dalam templat",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Penjangkauan</strong> › <strong>Templat</strong> dan tekan <strong>Templat baru</strong>.",
+      "Isi <strong>Nama</strong>, <strong>Untuk apa</strong>, dan <strong>Pertama ditulis di</strong>, lalu tekan <strong>Buat templat</strong>.",
+      "Tulis kalimatnya untuk setiap saluran. Pesan teks dapat berisi hingga 1.600 karakter; email memiliki subjek dan pesan.",
+      "Tekan <strong>Tambah bahasa</strong>, atau gunakan <strong>Terjemahkan…</strong> pada bahasa pertama, untuk menambahkan yang lain.",
+      "Untuk WhatsApp, buka menu kalimat dan pilih <strong>Kirim untuk persetujuan</strong>. Meta memeriksa setiap kalimat WhatsApp sebelum dapat membuka percakapan."
+    ],
+    "after": [
+      "Templat juga dapat dimasukkan ke dalam balasan di Kotak masuk dengan <strong>Sisipkan templat</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Periksa apa yang disiapkan agen",
+    "steps": [
+      "Minta pengelola saluran menambahkan agen tim Anda ke saluran pesan teks atau email dengan <strong>Atas permintaan</strong>. Dalam percakapan dengan agen itu, mintalah ia menyiapkan pesan untuk Anda periksa, alih-alih mengirimnya.",
+      "Agen memposting kartu yang menyebutkan berapa banyak yang disiapkannya. Tekan <strong>Tinjau di Kotak Keluar</strong>, atau buka <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>.",
+      "Buka sebuah pesan. Pesannya ditampilkan lebih dulu, dengan siapa penerimanya dan siapa pengirimnya. Di bawahnya, <strong>Mengapa pesan ini</strong> menampilkan alasan agen memilih mereka, apa yang ditemukannya, dan buktinya.",
+      "Sudah selesai dengan sebagian alasan? Tekan judulnya untuk melipatnya. Ia tetap terlipat untuk setiap pesan yang Anda buka di perangkat ini; tekan lagi untuk membukanya.",
+      "Sunting subjek atau teks jika Anda mau. <strong>Batalkan suntingan saya</strong> mengembalikan versi agen.",
+      "Tekan <strong>Kirim email</strong> atau <strong>Kirim pesan teks</strong>, atau <strong>Jadwalkan…</strong> untuk mengirimnya nanti. Pesan berikutnya terbuka."
+    ],
+    "after": [
+      "Tidak sesuai? <strong>Kirim kembali ke agen…</strong> meminta penulisan ulang dengan catatan Anda, yang dapat berlaku untuk setiap pesan dari permintaan yang sama. <strong>Lewati</strong> menyisihkan satu pesan; <strong>Tinjau lagi</strong> mengembalikannya.",
+      "Untuk mengatur agen yang meneliti daftar perusahaan dan menyiapkan pesan untuk masing-masing, lihat <salesAgent>Atur agen riset penjualan</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Kotak Keluar, dengan daftar email yang disiapkan untuk ditinjau dan satu dibuka di sampingnya: emailnya lebih dulu, lalu alasan agen memilih orang tersebut.",
+      "caption": "Setiap pesan yang disiapkan memuat alasan dan bukti agen, sehingga Anda dapat memutuskan dengan cepat."
+    }
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Kumpulan yang sedang disiapkan. Tidak ada yang dikirim."
+      },
+      {
+        "term": "Diusulkan",
+        "meaning": "Agen menulis kumpulan itu dan menunggu seseorang menyetujuinya."
+      },
+      {
+        "term": "Dijadwalkan",
+        "meaning": "Kumpulan akan dikirim pada waktu yang ditampilkan. Batalkan untuk mengubah apa pun."
+      },
+      {
+        "term": "Mengirim",
+        "meaning": "Pesan sedang dikirim beberapa setiap menit."
+      },
+      {
+        "term": "Dijeda",
+        "meaning": "Pengiriman berhenti. Halaman menyebutkan apakah ia menunggu Anda atau berlanjut dengan sendirinya."
+      },
+      {
+        "term": "Tidak terkirim",
+        "meaning": "Seseorang dalam daftar dikecualikan, dengan alasannya: membalas STOP, tidak ada persetujuan, tidak ada nomor, atau kumpulan dalam 24 jam terakhir."
+      },
+      {
+        "term": "Belum dikonfirmasi",
+        "meaning": "Penyedia menerima pesan tetapi tidak pernah menyebutkan apakah pesan itu sampai. Pesan tidak dikirim ulang, sehingga tidak ada yang menerimanya dua kali."
+      },
+      {
+        "term": "Untuk ditinjau",
+        "meaning": "Pesan yang disiapkan dan menunggu seseorang di Kotak Keluar."
+      },
+      {
+        "term": "Bersama agen",
+        "meaning": "Pesan yang Anda kirim kembali dengan catatan, menunggu penulisan ulang dari agen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Sebuah kumpulan menjangkau paling banyak 500 orang, dan tidak ada orang yang menerima lebih dari satu kumpulan dalam 24 jam.",
+      "Pesan teks pemasaran mendapat baris berhenti berlangganan dan email pemasaran mendapat tautan berhenti berlangganan, yang ditambahkan untuk Anda.",
+      "Ketika agen mengusulkan sebuah kumpulan, pengelola saluran itu menyetujuinya dari kartu dalam percakapan mereka.",
+      "Anda dapat menyiapkan kumpulan WhatsApp dan mendapatkan persetujuan templatnya, tetapi kumpulan WhatsApp belum dikirim. Gunakan pesan teks atau email untuk saat ini.",
+      "Kotak Keluar berfungsi untuk saluran pesan teks dan email. Asisten Pribadi tidak menyiapkan pesan Kotak Keluar; agen pada saluran yang melakukannya."
+    ]
+  }
+}
