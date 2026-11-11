@@ -54,6 +54,7 @@ test('signed cloud attachments isolate generation capacity and retain old resour
   const first = await f.attach(f.source, keys)
   assert.ok(first)
   assert.deepEqual(first.inferenceSource, f.source)
+  assert.equal(first.capacity, 2, 'a plan answers two agents at once')
   assert.equal(await f.attach({ ...f.source, accountGeneration: 2 }, keys), null)
   const second = await f.attach({ ...f.source, accountGeneration: 2 })
   assert.ok(second)
