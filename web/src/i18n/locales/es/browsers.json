@@ -2,7 +2,11 @@
   "intro": "La mayoría del software que utiliza tu empresa nunca se diseñó para agentes. El sistema de reservas, el portal de pedidos de proveedores, el sistema de inventario, el portal de licitaciones del ayuntamiento, el portal inmobiliario, las cuentas de Facebook e Instagram de tu empresa: ninguno tiene una integración y la mayoría nunca la tendrá. Los agentes de Nessie no la necesitan. Usan un navegador, como cualquier otra persona de tu equipo.",
   "bookingsDemo": {
     "session": "Inicio de sesión del equipo",
-    "steps": ["Abrió el sábado", "Reservó la sala Faraón, a las 14:00", "Envió la confirmación"],
+    "steps": [
+      "Abrió el sábado",
+      "Reservó la sala Faraón, a las 14:00",
+      "Envió la confirmación"
+    ],
     "chip": "Reserva hecha · familia Tanaka avisada"
   },
   "where": {
@@ -15,7 +19,7 @@
       "<strong>Inicia sesión tú, no el agente.</strong> Abre el navegador del equipo desde tu propia conversación, inicia sesión en la cuenta como haces habitualmente y confirma que quieres compartir el acceso con el equipo. A partir de entonces, los agentes con acceso al navegador podrán usar esa cuenta.",
       "<strong>Las contraseñas siguen siendo privadas.</strong> Si una página pide una contraseña o un código, introdúcelo en una tarjeta segura. El agente nunca lo ve y nunca aparece en una conversación.",
       "<strong>Lo personal sigue siendo personal.</strong> Tus cuentas personales —tu correo privado o tu banco— se inician desde tu conversación privada y solo las usan tus propios agentes. Nadie más del equipo puede acceder a ellas.",
-      "<strong>Un interruptor por agente.</strong> El acceso al navegador se activa en la pestaña Acceso del agente. Si no lo tiene activado, nunca abrirá el navegador."
+      "<strong>Un interruptor por agente.</strong> El acceso al navegador es un interruptor en <strong>Avanzado</strong> → <strong>Acceso</strong> del agente. Un agente sin él nunca abre el navegador."
     ]
   },
   "control": {
@@ -35,7 +39,11 @@
   },
   "supplierDemo": {
     "session": "Inicio de sesión del equipo",
-    "steps": ["Abrió el pedido del miércoles", "Añadió hamburguesas, marisco y verduras", "Lo guardó para que Tom lo confirme"],
+    "steps": [
+      "Abrió el pedido del miércoles",
+      "Añadió hamburguesas, marisco y verduras",
+      "Lo guardó para que Tom lo confirme"
+    ],
     "chip": "Pedido preparado · a la espera de Tom"
   },
   "connectors": {

@@ -4,7 +4,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Pídeselo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
-      "En la página de un agente → <strong>Programación</strong> → <strong>Nuevo disparador</strong>: todo lo que despierta a este agente.",
+      "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añade un disparador tú mismo</strong> abre el formulario para cualquier tipo de disparador.",
       "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong>: todos los disparadores del equipo, con filtros por agente, proyecto, tipo y estado.",
       "Tu conversación con <strong>Personal Assistant</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los disparadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
-      "Abre la página del agente → <strong>Programación</strong> → <strong>Nuevo disparador</strong>.",
+      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Para que lo configure el agente en su lugar, consulta más abajo <strong>Programar desde una conversación</strong>.",
       "Ponle un <strong>Nombre del disparador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de disparador</strong> elige <strong>Programación</strong>.",
       "Comprueba el <strong>Agente</strong> y elige el <strong>Canal</strong> donde publica.",
       "En <strong>Modo de programación</strong>, elige <strong>Única</strong> y una hora en <strong>Ejecutar a las</strong>, o <strong>Cron</strong> para una programación periódica.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Ejecutar, pausar o corregir un disparador",
     "items": [
-      "<strong>Ejecutar ahora</strong> lo inicia de inmediato; la ejecución aparece en <strong>Entregas recientes</strong>.",
+      "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del disparador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>.",
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica.",
+      "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
+      "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, el filtro <strong>Hecho</strong> los muestra para todo el equipo.",
       "<strong>Eliminar disparador</strong> lo borra de forma definitiva. Un disparador que ya se ha ejecutado no se puede eliminar; en ese caso, pausarlo.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo en tu nombre una vez corregida la causa."
     ]
@@ -66,9 +68,11 @@
     "title": "Qué significan las palabras",
     "items": [
       "<strong>Activo</strong> — se ejecutará en su próxima hora o evento.",
-      "<strong>En pausa</strong> — alguien lo ha pausado, o ha llegado a su hora de <strong>Detener después de</strong>.",
-      "<strong>Error</strong> — su última ejecución falló; la página indica por qué.",
-      "<strong>Requiere volver a autorizar</strong> — ya no puede demostrar en nombre de quién se ejecuta, por ejemplo después de que cambiara un inicio de sesión. Vuelve a autorizarlo para reanudarlo."
+      "<strong>Desactivado</strong> — alguien lo ha pausado, o una programación repetida ha superado su hora de <strong>Detener después de</strong>.",
+      "<strong>Hecho</strong> — estaba configurado para ejecutarse una vez y esa hora ya ha pasado. No volverá a ejecutarse a menos que le pongas una hora nueva.",
+      "<strong>Error</strong> — ha dejado de ejecutarse; su página indica el motivo.",
+      "<strong>Requiere atención</strong> — ya no puede demostrar en nombre de quién se ejecuta, por ejemplo después de que cambiara un inicio de sesión. Vuelve a autorizarlo para reanudarlo.",
+      "<strong>En curso</strong>, <strong>Completada</strong>, <strong>Fallida</strong>, <strong>Cancelada</strong> — qué está haciendo su última ejecución o cómo terminó."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Convertir incidencias de Sentry en tickets de error",
     "steps": [
       "Crea tres épicas en el tablero de tu proyecto para las áreas que vigilas, como Errores - Admin, Errores - API y Errores - Apps. Crea un agente para la clasificación y elige su modelo.",
-      "Abre la página del agente → <strong>Programación</strong> → <strong>Nuevo disparador</strong>. Elige <strong>Webhook</strong> y, en <strong>Origen del webhook</strong>, <strong>Sentry</strong>.",
+      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Elige <strong>Webhook</strong> y, en <strong>Origen del webhook</strong>, <strong>Sentry</strong>.",
       "Elige el <strong>Proyecto de Nessie</strong>, el <strong>Tablero</strong> y el <strong>Tipo de ticket</strong> Error. En <strong>Enviar los proyectos de Sentry a épicas</strong>, escribe el slug de cada proyecto de Sentry y elige su épica.",
       "Deja <strong>Incidencias nuevas y reabiertas</strong> para limitar el tráfico. <strong>Cada evento de error</strong> requiere Sentry Business o Enterprise y una suscripción a webhooks de errores.",
       "En Sentry, crea una integración interna. Pega su secreto de cliente en <strong>Secreto de cliente de Sentry</strong> y pulsa <strong>Crear disparador</strong>. Copia la <strong>URL del webhook</strong> resultante en Sentry y suscríbete a los webhooks de incidencias.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Cada incidencia de Sentry obtiene un ticket y un análisis inicial. Los eventos repetidos actualizan su recibo sin una nueva ejecución del modelo; las reapariciones permiten un seguimiento por incidencia y día UTC. Los cambios humanos en el ticket se mantienen. Muchas incidencias distintas pueden generar muchos análisis, así que usa, si hace falta, los controles de gasto de tu agente y de tu equipo.",
     "recovery": "Si un ticket no aparece, revisa el historial de entregas del disparador. Restaura el acceso o repara su destino y la entrega guardada podrá reintentarse. Prueba desde Sentry; Ejecutar ahora no está disponible. Para rotar el secreto, pega el nuevo y pulsa Guardar secreto de cliente. El secreto guardado no vuelve a mostrarse nunca."
+  },
+  "boardResearch": {
+    "title": "Investigar una empresa cada vez desde un tablero",
+    "steps": [
+      "Abre la página del investigador → <strong>Acerca de</strong> y selecciona su propio modelo local admitido. Usa dos agentes independientes, propiedad de personas, visibles para el equipo seleccionado, ambos en el canal de proyecto público del tablero.",
+      "En la pestaña <strong>Disparadores</strong> del coordinador, elige <strong>Añade un disparador tú mismo → Cambio de ticket</strong> y crea una regla que recoja la columna <strong>Revisión</strong> del tablero. Mantén el modelo y el acceso existentes del coordinador.",
+      "En la pestaña <strong>Disparadores → Añade un disparador tú mismo → Cambio de ticket</strong> del investigador, elige el mismo tablero, sus columnas de recogida para la investigación y <strong>Asignar al recoger</strong>. La columna Revisión no debe iniciar ni terminar el trabajo del investigador.",
+      "Activa la <strong>investigación de empresas patrocinada</strong>. Elige el coordinador exacto, la columna Revisión, la regla receptora y las herramientas de CRM permitidas. Para la verificación, selecciona las herramientas de solo lectura que declare el proveedor. El acceso existente a las herramientas sigue aplicándose: concede al investigador la acción <strong>ticket_research_ready</strong> mediante sus controles actuales en <strong>Avanzado → Acceso</strong>. Guarda como la persona que patrocina este trabajo.",
+      "Dale al investigador una lista de comprobación de investigación duradera e instrucciones para guardar la investigación de CRM con fuentes y un expediente completo enlazado desde el ticket y el CRM. El coordinador ya puede colocar tickets de empresas en las columnas de recogida seleccionadas. El investigador mantiene una empresa completa hasta que entrega explícitamente las pruebas guardadas; el tablero aporta la siguiente empresa."
+    ],
+    "limits": [
+      "El patrocinador guardado es independiente del agente que actúa. Cada efecto vuelve a comprobar los derechos actuales del patrocinador original sobre el equipo, el tablero, la fuente, los documentos y el CRM. Pausa la regla o desactiva el patrocinio para detener más trabajo. Si falta la autorización, se requiere a la persona original; si el servicio de autorización no está disponible, la empresa queda retenida para reintentar.",
+      "Una respuesta terminada o un paso a Revisión no completa la investigación. El investigador debe volver a leer el expediente completo guardado y las pruebas de CRM, terminar la lista de comprobación de la investigación y usar la acción explícita de investigación lista. Después, el coordinador recibe las pruebas en su propio hilo de trabajo del ticket para revisarlas y preparar los contactos no enviados.",
+      "Una acción de CRM con resultado incierto retiene esa empresa y la siguiente recogida del investigador, incluso tras un reinicio o la eliminación de su ejecución anterior. La lectura aprobada sigue disponible. La conciliación o repetición automática de escrituras nativas de CRM inciertas no está soportada en esta versión; un éxito genérico o un error de transporte no puede levantar la retención.",
+      "El guardado del expediente en este flujo omite la puesta en cola automática de incrustaciones de IA. El expediente completo sigue disponible mediante sus enlaces de documento de ticket y CRM y mediante lecturas directas. Los fragmentos de texto y los enlaces de documento deterministas siguen guardándose; no se prometen la búsqueda semántica ni la recuperación automática que requieren las incrustaciones omitidas. Se trata de una limitación de esta operación concreta, no de una prohibición permanente de la indexación autorizada por separado.",
+      "El trabajo generativo usa la vía local admitida del investigador sin alternativa en la nube. Las incrustaciones e indexación del despliegue son un límite de procesamiento independiente. El patrocinio no da al investigador derechos de envío de correo ni de Outbox, y no hereda las correcciones privadas ni la memoria del coordinador."
+    ]
   }
 }

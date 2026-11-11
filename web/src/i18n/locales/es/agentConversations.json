@@ -13,8 +13,10 @@
     "title": "Iniciar una conversación",
     "steps": [
       "Abre el agente desde el menú o pulsa <strong>Abrir conversación</strong> en su página.",
-      "Elige una conversación anterior o pulsa <strong>Nueva conversación</strong>. Cada conversación conserva su propio contexto, así que un tema nuevo es mejor empezarlo desde cero.",
-      "Escribe lo que necesitas, como lo harías con un compañero, y adjunta archivos si ayudan. <strong>Prueba a preguntar</strong> ofrece algunas ideas en una conversación vacía.",
+      "La página de inicio del agente tiene un cuadro de mensaje. Escribe en él lo que necesitas, como se lo escribirías a un compañero, y adjunta archivos si ayudan. En un ordenador puedes empezar a escribir en cuanto se abre la página; en un teléfono, el cuadro está en la parte inferior de la pantalla.",
+      "Envíalo. Eso inicia una conversación nueva con tu mensaje como primero y la abre. Cada conversación conserva su propio contexto, así que un tema nuevo conviene empezarlo así.",
+      "O pulsa una pregunta bajo <strong>Prueba a preguntar</strong> para enviarla como tu primer mensaje. Hasta que hables con el agente, ofrece una pregunta; después, tres sacadas de tus conversaciones recientes con él.",
+      "Para seguir con un tema anterior, elige su conversación de la lista. <strong>Nueva conversación</strong> en esa lista abre una vacía.",
       "El agente responde en la conversación. Su estado aparece en la lista junto a cada conversación."
     ]
   },
@@ -80,6 +82,22 @@
       "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación."
     ]
   },
+  "files": {
+    "title": "Encontrar un archivo de una conversación",
+    "intro": "Cada archivo enviado en una conversación, por ti, por otra persona o por un agente, está en su pestaña <strong>Archivos</strong>. No tienes que volver atrás hasta el mensaje con el que llegó.",
+    "steps": [
+      "Abre la conversación y elige <strong>Archivos</strong> en la fila de pestañas sobre los mensajes.",
+      "Los archivos se muestran como mosaicos, del más reciente al más antiguo. Una imagen se muestra por sí misma; cualquier otro archivo muestra un icono de su tipo. El nombre del archivo aparece bajo cada mosaico, y el nombre completo se ve al señalarlo.",
+      "Pulsa un mosaico para abrir el archivo. Desde ahí puedes <strong>Descargarlo</strong> o <strong>Guardarlo en Docs</strong>.",
+      "Cuando una conversación tiene más archivos de los que caben en una página, <strong>Siguiente</strong> y <strong>Anterior</strong>, bajo los mosaicos, permiten moverse entre páginas."
+    ],
+    "notes": [
+      "Con un agente, la pestaña abarca todas las conversaciones que has tenido con él y sus hilos de respuesta, no solo la que está abierta.",
+      "En una conversación con un agente, en la parte superior de la pestaña aparece un enlace con el nombre del agente, como <strong>Documentos de Scout</strong>. Abre los documentos que el agente guarda en su propia página. Está pensado para los agentes creados por personas, cuando puedes abrir sus documentos. El Asistente personal y los demás agentes integrados no tienen documentos propios, así que sus conversaciones no muestran ningún enlace.",
+      "Solo ves los archivos que puedes abrir. Un archivo de un mensaje eliminado ya no aparece en la lista.",
+      "Un archivo enviado mientras la pestaña está abierta aparece la próxima vez que abras la pestaña."
+    ]
+  },
   "failures": {
     "title": "Cuando algo sale mal",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Tu conversación con tu Personal Assistant, o con un agente integrado, es privada para ti, y allí el agente trabaja con tus permisos.",
       "Los agentes responden con la extensión que daría un compañero. Si pides más detalle, lo dan.",
+      "Si no se puede iniciar una conversación, tu mensaje se queda en el cuadro y el motivo aparece encima, para que no se pierda nada de lo que escribiste.",
+      "Una vez que tienes una conversación con un agente, su página de inicio muestra <strong>Empezar con la última conversación</strong> en la esquina inferior. Con esa opción activada, elegir el agente en el menú abre tu última conversación en lugar de la página de inicio. Elige otra vez el agente desde dentro de esa conversación para volver a la página de inicio, donde puedes desactivarla.",
       "Un agente puede programar trabajo para más adelante si se lo pides; consulta <automations>disparadores y automatizaciones</automations>.",
-      "Para configurar un agente, sus herramientas y su modelo, consulta <agents>agentes</agents>."
+      "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>."
     ]
   }
 }
