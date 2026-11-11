@@ -1,0 +1,46 @@
+{
+  "intro": "Ekipet e softuerit humbin ditë të tëra në hapësirën mes një plani dhe kodit që punon: shndërrimi i planit në bileta, konfigurimi i çdo detyre, dhe pritja e një asistenti kodimi që u ndal para dy orësh për të bërë një pyetje që askush nuk e pa. Në Nessie, një agjent që e thërrisni CTO shkruan biletat, i punon ato në kompjuterat tuaj me Claude Code ose Codex, dhe çdo pyetje që bën arrin te ju kudo që jeni.",
+  "plan": {
+    "title": "CTO e shndërron planin në bileta",
+    "text": "Thuajini CTO-së çfarë doni të ndërtohet, në bisedën e tij ose në kanalin e projektit. Ai pyet çfarë i duhet të dijë, pastaj shkruan biletat në tabelën e projektit tuaj — përshkrimet, listat e kontrollit, etiketat dhe kolonën e duhur — që ju t’i lexoni përpara se të nisë diçka. Me lejen e operatorit të projektit, ai gjithashtu konfiguron me ju tabela, kolona dhe rrjedha pune të reja për biletat, me të drejtat tuaja saktësisht dhe asgjë më shumë."
+  },
+  "machines": {
+    "title": "Biletat shkojnë te kompjuterat tuaj",
+    "text": "Puna nis kur ju thoni. Caktojeni një biletë CTO-së, ose zhvendoseni në kolonën nga e merr rrjedha e tij e punës, dhe ai hap Claude Code, Codex ose një tjetër mjet të instaluar në një nga kompjuterat ku mund të punojë: Mac-un e ndërtimit në zyrë, një kuti Linux, laptopin tuaj. Punon në depon tuaj me mjetet dhe hyrjet e atij kompjuteri, ndjek rrjedhën e punës që shkroi Menaxheri i projektit me ju, dhe e zhvendos biletën më tej kur mbaron.",
+    "steps": [
+      "<strong>Plan.</strong> Ju e përshkruani punën; CTO shkruan biletat.",
+      "<strong>Cakto.</strong> Ju caktoni një biletë, ose e tërhiqni në kolonën e marrjes.",
+      "<strong>Ndërto.</strong> CTO hap një seancë kodimi në një kompjuter që mund ta përdorë.",
+      "<strong>Përgjigju.</strong> Pyet përpara se të ekzekutojë një komandë ose të ndryshojë skedarë; ju miratoni nga Zhvillimi.",
+      "<strong>Shqyrto.</strong> Biletë kalon në Shqyrtim, dhe ju kontrolloni rezultatin."
+    ]
+  },
+  "dev": {
+    "title": "Çdo seancë, e drejtpërdrejtë, dhe ju i përgjigjeni",
+    "text": "Zhvillimi është dritarja nga shihet gjithë kjo. Liston çdo seancë kodimi në kompjuterat që mund t’i arrini, me ato që presin ju në krye. Hapeni një për të parë bisedën, komandat dhe ndryshimet ndërsa ndodhin. Kur Claude Code do të ekzekutojë një komandë, të ndryshojë skedarë, të bëjë një pyetje ose të kërkojë një çelës API, kartela është aty: miratojeni, refuzojeni, përgjigjuni, ose shkruani çfarë duhet të bëjë në vend të kësaj. Një çelës që ngjitni shkon drejt e te kompjuteri dhe kurrë në bisedë. Merrni një njoftim kur një seancë ju duhet, përfundon ose dështon, në desktop ose në telefon."
+  },
+  "computers": {
+    "title": "Nessie Computer: makina juaj, rregullat tuaja",
+    "text": "Nessie Computer është aplikacioni i vogël që e kthen një Mac, PC ose makinë Linux në një makinë ku mund të punojë CTO. Lidhet vetë me Nessie, kështu që asgjë nuk hyn në rrjetin tuaj, dhe gjithçka që lejon vendoset vetë në kompjuter.",
+    "items": [
+      "<strong>Ju zgjidhni çfarë mund të prekë.</strong> Dosjet, programet dhe faqet e internetit caktohen në kompjuter. Claude Code dhe Codex mund të punojnë menjëherë; çdo program tjetër ju pyet së pari.",
+      "<strong>Ju zgjidhni kush mund ta përdorë.</strong> Mbajeni për vete, emërtoni persona, ndajeni me një projekt, ose lëreni gjithë ekipin ta përdorë. Aktivizoni ose çaktivizoni çdo agjent veç e veç.",
+      "<strong>Mund ta ndaloni në çdo moment.</strong> Pezulloeni në kompjuter, ose fikeni në Nessie, dhe agjentët nuk nisin asgjë të re aty.",
+      "<strong>Edhe seancat që keni nisur vetë shfaqen.</strong> Bisedat e Claude Code dhe Codex që janë hapur tashmë në kompjuter shfaqen në Zhvillim, dhe agjentët mund t’i lexojnë dhe t’u shkruajnë atyre nëse e lejoni."
+    ]
+  },
+  "today": {
+    "title": "Çfarë funksionon sot, dhe çfarë vjen",
+    "now": "<strong>Sot:</strong> CTO që shkruan dhe punon biletat, rrjedhat e punës për biletat të konfiguruara me Menaxherin e projektit, seanca kodimi në kompjuterat Mac, Windows dhe Linux, përgjigja ndaj miratimeve, pyetjeve dhe sekreteve, ndarja e kompjuterave dhe pezullimi i tyre. Çdo seancë mund të shikohet dhe të përgjigjet nga faqja e një kompjuteri te Admin › Kompjuterët.",
+    "coming": "<strong>Vjen:</strong> Zhvillimi si seksion i veçantë në shiritin anësor po arrin ekipet në faza, dhe nuk është ende në llogarinë e të gjithëve. Deri sa të arrijë te juaja, e njëjta faqe e seancës hapet nga Admin › Kompjuterët. CTO është një agjent që e krijoni dhe e përshkruani vetë; nuk ka ende një të gatshëm."
+  },
+  "start": {
+    "title": "Filloni",
+    "text": "Instaloni Nessie Computer në makinën ku duhet të punojë puna, krijoni CTO-në tuaj, dhe konfiguroni rrjedhën e punës së tabelës suaj. <guide>udhëzuesi i zhvillimit</guide> shpjegon çdo hap, dhe <setup>Konfiguro Nessie Computer</setup> mbulon instalimin.",
+    "cta": "Kërkoni një ftesë"
+  },
+  "figure": {
+    "alt": "Një seancë kodimi te seksioni Zhvillimi i Nessie: Claude Code në një Mac ndërtimi kërkon të ekzekutojë testet e projektit, me butona për ta miratuar ose refuzuar.",
+    "caption": "Claude Code pyet para se të ekzekutojë një komandë. Pronari përgjigjet nga Zhvillimi."
+  }
+}
