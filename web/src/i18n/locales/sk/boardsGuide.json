@@ -198,7 +198,7 @@
     "items": [
       "<strong>Treba urobiť</strong>, <strong>Prebieha</strong>, <strong>Kontrola</strong>, <strong>Hotovo</strong>: štyri fázy, ku ktorým môže stĺpec patriť.",
       "<strong>Priorita</strong>: <strong>Nízka</strong>, <strong>Stredná</strong>, <strong>Vysoká</strong> alebo <strong>Naliehavá</strong>.",
-      "Predvolená nástenka: nástenka, na ktorej sa projekt otvára a kam pristanú tikety vytvorené bez nástenky.",
+      "<strong>Predvolená</strong> nástenka: nástenka, na ktorej sa projekt otvára a kam pristanú tikety vytvorené bez nástenky.",
       "<strong>Archivované</strong>: dokončená práca presunutá z Hotovo, alebo nástenka ponechaná len na čítanie.",
       "<strong>Čaká na schválenie</strong>: agent požiadal osobu, aby schválila krok skôr, než pokračuje."
     ]
