@@ -7,6 +7,9 @@ import { consumeActorHumanAuthority, consumePrivateTicketOwnerGrant, privateTick
 import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE,
   matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 
+/** A tool consumes the run's receipt after its own reads; never start one nearly spent. */
+const TOOL_RECEIPT_MIN_MS = 20_000
+
 /** Preserves the queue item, its retry budget and historical effect receipts. */
 export class HumanAuthorityDeferredError extends QueueRetryAfterError {
   readonly fatalToolExecution = true
@@ -94,7 +97,7 @@ export const createWorkerHumanAuthority = (
       return assertWorkerMachineAuthority(deps.prisma, actorContext)
     }
     if (!teamId) throw new HumanAuthorityDeferredError('denied')
-    const prepared = await prepareActorHumanAuthority(admission, context)
+    const prepared = await prepareActorHumanAuthority(admission, context, { minRemainingMs: TOOL_RECEIPT_MIN_MS })
     if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
       throw new HumanAuthorityDeferredError(prepared.decision.status === 'unavailable' ? 'unavailable' : 'denied')
     }
