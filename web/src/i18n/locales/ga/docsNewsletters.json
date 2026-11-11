@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is ríomhphost dearaithe amháin é nuachlitir a sheoltar uair amháin chuig liosta teagmhálaithe amháin, ó do bhosca poist féin. Tógann tú ó bhloic é, tástálann tú i do bhosca isteach féin é, seolann tú nó sceidealaíonn tú é, agus feiceann tú cé a d’oscail é, cad a chliceáil siad agus cé a d’imigh.",
+      "Is iad foirmeacha clárúcháin agus foirmeacha teagmhála an bealach ar fhaigheann daoine ar do liostaí ó do shuíomh gréasáin. Is féidir le gníomhaire feachtas a ullmhú duit, ach ní sheolann duine ach é."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Nuachlitir</strong> le ceithre shraith: <strong>Feachtais</strong>, <strong>Feidhmíocht</strong>, <strong>Foirmeacha clárúcháin</strong> agus <strong>Socruithe</strong>.",
+      "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> coinníonn na foirmeacha a scríobhann daoine chugat tríd.",
+      "Oscail liosta teagmhálaithe agus brúigh <strong>Seol nuachlitir chuig an liosta seo</strong> nó <strong>Foirm clárúcháin don liosta seo</strong>, agus tá an liosta roghnaithe cheana."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
+      "Liosta teagmhálaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>.",
+      "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist."
+    ]
+  },
+  "campaign": {
+    "title": "Scríobh agus seol feachtas",
+    "steps": [
+      "Téigh go <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Feachtais</strong> agus brúigh <strong>Feachtas nua</strong>.",
+      "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh cé a <strong>Seolfar chuig</strong>, roghnaigh leagan amach nó dearadh faoi <strong>Tosaigh ó</strong>, agus brúigh <strong>Cruthaigh feachtas</strong>.",
+      "Liostálann leathanach an fheachtais an rud atá fós de dhíth faoi <strong>Seiceáil sula seoltar</strong>. Roghnaigh an seoladh <strong>Ó</strong> agus scríobh an <strong>Ábhar</strong> agus an <strong>Téacs réamhamhairc</strong>.",
+      "Brúigh <strong>Scríobh an ríomhphost</strong>. Osclaítear an dearthóir.",
+      "Cuir bloic leis — <strong>Ceanntásc</strong>, <strong>Téacs</strong>, <strong>Pictiúr</strong>, <strong>Cnaipe</strong>, <strong>Colúin</strong> agus tuilleadh — agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais.",
+      "Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong> agus léigh é mar a léifidh faighteoir é.",
+      "Brúigh <strong>Seol…</strong>. Léann Nessie an liosta agus insíonn sé duit cé a fágadh amach agus cén fáth. Brúigh <strong>Seol chuig … daoine</strong>, nó úsáid <strong>Sceidealaigh…</strong> chun am a roghnú."
+    ],
+    "after": [
+      "Sa dearthóir, oscail <strong>Cúntóir</strong> sa teideal nó faoi <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong>. Osclaítear an <strong>Dearthóir Nuachlitreacha</strong> aibhsithe ar dtús: iarr air an ríomhphost a scríobh, a athrangú nó a stíliú. Tugann <strong>Cabhair</strong> treoir scríofa agus tairgeann <strong>Cúntóir</strong> cabhair ghinearálta leis an leathanach. Filleann dúnadh agus athoscailt ar an Dearthóir Nuachlitreacha le do chomhrá slán.",
+      "Téann ríomhphoist amach thart ar fiche sa nóiméad. Ní féidir ríomhphost seolta a tharraingt siar, agus ní féidir feachtas seolta a chur in eagar; úsáid <strong>Dúblaigh</strong> chun ceann nua a thosú uaidh."
+    ],
+    "figure": {
+      "alt": "Dearthóir na nuachlitreacha le ríomhphost déanta de cheanntásc, pictiúr, téacs agus cnaipe, agus liosta na mbloc in aice leis.",
+      "caption": "An dearthóir: bloic ar thaobh na láimhe clé, an ríomhphost mar a bheidh sé ar lár."
+    }
+  },
+  "report": {
+    "title": "Féach ar an mbealach a d’éirigh le feachtas",
+    "text": [
+      "Oscail feachtas seolta. Taispeánann <strong>Forbhreathnú</strong> cé mhéad a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, gach ceann acu i gcomparáid le do mheán, na chéad 24 uair an chloig, na naisc a cliceáladh agus cén fáth ar imigh daoine. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a rinne siad, agus cúngaíonn <strong>Taispeáin</strong> é go, mar shampla, gach duine nár oscail é.",
+      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú."
+    ],
+    "figure": {
+      "alt": "Tuarascáil feachtais sheolta, le tíleanna do na daoine a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, agus cairt de na chéad 24 uair an chloig.",
+      "caption": "Déanann an tuarascáil comparáid idir gach feachtas agus do mheán."
+    }
+  },
+  "followUp": {
+    "title": "Lig do ghníomhaire leanúint ar aghaidh",
+    "text": [
+      "Ar fheachtas, ainmníonn <strong>Cé a leanann ar aghaidh</strong> gníomhaire, nó <strong>Duine ar bith</strong>. Cloiseann an gníomhaire cé a d’oscail, a chliceáil nó a d’éirigh as, baisc ag an am, agus is féidir leis scríobh chucu. Fanann rud ar bith a theastaíonn uaidh a sheoladh go ndéanann duine é a cheadú. Socraigh réamhshocrú do gach nuachlitir, nó ceann amháin do gach liosta, faoi <strong>Socruithe</strong> › <strong>Cé a leanann ar aghaidh</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Bailigh clárúcháin ar do shuíomh gréasáin",
+    "steps": [
+      "Téigh go <strong>Nuachlitir</strong> › <strong>Foirmeacha clárúcháin</strong> agus brúigh <strong>Foirm clárúcháin nua</strong>.",
+      "Roghnaigh an liosta a chláraíonn daoine <strong>Cláraíonn daoine chuig</strong> — nó lig don fhoirm a liosta nua féin a bheith aici — agus an <strong>Teanga</strong>. Brúigh <strong>Cruthaigh foirm</strong>.",
+      "Ar chluaisín na <strong>Foirme</strong>, scríobh cad a deir an fhoirm, cuir réimse ainm chéad nó ainm deiridh leis más mian leat ceann, roghnaigh <strong>Cuma</strong>, agus roghnaigh an bosca poist a sheolann an ríomhphost deimhnithe.",
+      "Ar <strong>Cuir le do shuíomh</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh isteach i do shuíomh gréasáin é, nó roinn an <strong>Nasc chuig an bhfoirm</strong> a óstálann Nessie."
+    ],
+    "after": [
+      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís."
+    ]
+  },
+  "contact": {
+    "title": "Glac teachtaireachtaí le foirm teagmhála",
+    "steps": [
+      "Téigh go <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> agus brúigh <strong>Foirm teagmhála nua</strong>.",
+      "Roghnaigh an liosta a chláraíonn daoine agus an <strong>Teanga</strong>, ansin brúigh <strong>Cruthaigh foirm</strong>.",
+      "Ar chluaisín na <strong>Foirme</strong>, socraigh na <strong>Réimsí</strong> — ríomhphost, ainm, guth, teachtaireacht, roghanna, boscaí tic — agus faoi <strong>Inis don bhosca poist seo</strong>, roghnaigh cé a fhaigheann ríomhphost do gach teachtaireacht.",
+      "Cóipeáil an cód ó <strong>Cuir le do shuíomh</strong>, nó roinn an nasc."
+    ],
+    "after": [
+      "Coinnítear gach teachtaireacht ar an gcluaisín <strong>Teachtaireachtaí</strong>, agus meaitseáiltear an duine le taifead i do CRM nó cruthaítear ceann nua dóibh. Ní éilítear an bosca tic margaíochta riamh. Faigheann duine a chuireann tic ann ríomhphost deimhnithe, agus ní sroicheann feachtais iad ach tar éis dóibh a dheimhniú."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Feachtas á scríobh. Sábhálann sé é féin agus ní sheoltar aon rud."
+      },
+      {
+        "term": "Sceidealta",
+        "meaning": "Téann sé amach ag an am a thaispeántar. Athraíonn <strong>Bain an sceideal</strong> ar ais ina dhréacht é."
+      },
+      {
+        "term": "Ag seoladh",
+        "meaning": "Ag dul amach, agus cé mhéad a d’imigh go dtí seo."
+      },
+      {
+        "term": "Curtha ar sos",
+        "meaning": "D’iarr do sholáthraí poist sos, nó nach raibh an bosca poist ar fáil. Insíonn an leathanach nuair a leanann sé ar aghaidh."
+      },
+      {
+        "term": "Fágtha amach",
+        "meaning": "Ar an liosta ach gan seoladh chuige: dhíshuibscríobh, dhiúltaigh margaíocht, sheachadadh ar ais roimhe seo, gan seoladh, nó seoladh dúbailte."
+      },
+      {
+        "term": "Ag glacadh le clárúcháin",
+        "meaning": "Oibríonn an fhoirm clárúcháin. Stopann sí nuair nach bhfuil liosta nó bosca poist ann don deimhniú."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Tá buntéacs le nasc díshuibscríobhta don liosta agus do gach nuachlitir ó d’fhoireann i ngach ríomhphost. Oibríonn díshuibscríobh láithreach.",
+      "Seoltar an ríomhphost sa teanga a scríobhann tú é. Ní leanann ach an bunthéacs teanga an seoltóra a socraíodh.",
+      "Is féidir le duine ar bith san fhoireann scríobh agus seoladh chuig liostaí na foirne, ó bhosca poist ar féidir leo seoladh uaidh.",
+      "Tagann pictiúir ó fhillteán amháin sna Doiciméid, a roghnaíonn tú faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>.",
+      "Chun botaí a stopadh ar do fhoirmeacha, cuir Cloudflare Turnstile nó hCaptcha leis faoi <strong>Socruithe</strong> › <strong>Cosaint ar spam</strong>."
+    ]
+  }
+}
