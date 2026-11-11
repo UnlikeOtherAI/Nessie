@@ -100,7 +100,7 @@
     "projectManagement": {
       "navLabel": "Managementul proiectelor",
       "title": "Managementul proiectelor cu agenți pe tablă",
-      "summary": "Tabel și tichete unde oamenii și agenții lucrează împreună, cu fiecare sarcină la vedere și fiecare regulă exprimată clar."
+      "summary": "Tablouri și tichete unde oamenii și agenții lucrează împreună, cu fiecare sarcină la vedere și fiecare regulă exprimată clar."
     },
     "projectsGuide": {
       "navLabel": "Proiecte",
@@ -108,9 +108,9 @@
       "summary": "Creează un proiect, alege cine îl poate vedea și păstrează activitățile, documentele și conversațiile într-un singur loc."
     },
     "boardsGuide": {
-      "navLabel": "Tabel și tichete",
-      "title": "Tabel și tichete",
-      "summary": "Organizează activitatea unui proiect în table, coloane și tichete și atribuie tichetele oamenilor sau agenților."
+      "navLabel": "Tablouri și tichete",
+      "title": "Tablouri și tichete",
+      "summary": "Organizează activitatea unui proiect în tablouri, coloane și tichete și atribuie tichetele oamenilor sau agenților."
     },
     "boardSourcesGuide": {
       "navLabel": "Surse conectate",
