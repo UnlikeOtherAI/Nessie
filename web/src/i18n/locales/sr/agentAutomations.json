@@ -1,0 +1,98 @@
+{
+  "intro": "Okidač budi agenta bez ičijeg traženja: svakog radnog dana u devet, na svakih petnaest minuta, kada stigne imejl, kada se zadatak pomeri u kolonu ili kada se dokument sačuva. Agent obavlja posao, objavljuje šta je našao tamo gde ste izabrali i ćuti kada nema ničeg novog.",
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedeljka u 8:00 sažmi zadatke iz prošle nedelje“ — i on sam sačuva raspored.",
+      "Stranica agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>: sve što budi ovog agenta.",
+      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong>: svi okidači u timu, sa filterima po agentu, projektu, vrsti i statusu.",
+      "Razgovor sa vašim <strong>Ličnim asistentom</strong> → <strong>Okidači</strong>: okidači koje ste podesili za svog asistenta. Vidite ih samo vi.",
+      "Podešavanja kolone na tabli projekta, fascikla dokumenata i podešavanja imejla sandučeta nude okidače koji tamo pripadaju: promena zadatka, promena dokumenta i primljen imejl."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Okidač na zajedničkom agentu podešava i menja vlasnik ili administrator organizacije. Svako može u razgovoru da zamoli agenta da nešto zakaže za njega.",
+      "Agent već mora biti u kanalu u koji okidač objavljuje. Okidači za zadatke i dokumente objavljuju u javnom kanalu projekta, pa svako ko može da čita rad može da čita i nit agenta o njemu."
+    ]
+  },
+  "types": {
+    "title": "Šta može da probudi agenta",
+    "items": [
+      "<strong>Raspored</strong> — jednom u zadatom trenutku, ili po ponavljajućem rasporedu kao što je <strong>Radni dani 9:00</strong>, u vremenskoj zoni koju izaberete.",
+      "<strong>Interval</strong> — na svakih određeni broj minuta, od prvog izvršavanja koje izaberete, po želji do vremena <strong>Zaustavi posle</strong>.",
+      "<strong>Događaj</strong> — kada se nešto desi u Nessie-ju, poput promene stanja zadatka, završetka toka rada ili novog komentara na Facebook stranici ili Instagram nalogu tima, ili kada primaoci otvore bilten.",
+      "<strong>Webhook</strong> — kada neka druga usluga pozove Nessie sa sopstvenim ključem ovog okidača.",
+      "<strong>Promena zadatka</strong> — kada osoba prebaci zadatak u kolonu za početak rada. Svaki zadatak dobija sopstvenu nit rada.",
+      "<strong>Promena dokumenta</strong> — kada osoba sačuva projektni dokument koji agent prati. Promenu pregleda u niti.",
+      "<strong>Primljen imejl</strong> — kada imejl stigne u sanduče: <strong>Pregledaj imejl</strong>, <strong>Pripremi odgovor</strong> ili <strong>Odgovori automatski</strong>.",
+      "<strong>Ručno</strong> — samo kada neko pritisne <strong>Pokreni odmah</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Stavite agenta na raspored",
+    "steps": [
+      "Otvorite stranicu agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>.",
+      "Dajte mu <strong>Naziv okidača</strong>, na primer „Jutarnja provera isporuka“, pa pod <strong>Vrsta okidača</strong> izaberite <strong>Raspored</strong>.",
+      "Proverite <strong>Agenta</strong> i izaberite <strong>Kanal</strong> u koji objavljuje.",
+      "Pod <strong>Režim rasporeda</strong> izaberite <strong>Jednokratno</strong> i vreme pod <strong>Pokreni u</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
+      "Za ponavljajući raspored izaberite jedan pod <strong>Ponavlja se</strong> — <strong>Na sat</strong>, <strong>Svakog dana 9:00</strong>, <strong>Radnim danima 9:00</strong>, <strong>Nedeljno pon 9:00</strong> ili <strong>Mesečno 1. 9:00</strong> — i proverite <strong>Vremensku zonu</strong>. <strong>Napredno</strong> prihvata bilo koje drugo vreme. Red ispod izbora kaže kada se pokreće.",
+      "Za proveru koja obično ništa ne nađe uključite <strong>Sažmi tiha izvršavanja u jednu poruku statusa</strong>: izvršavanje bez ičega novog menja njegovu poslednju poruku umesto da doda novu.",
+      "Pritisnite <strong>Napravi okidač</strong>."
+    ],
+    "instructions": "Svaki put kada se probudi, agent radi prema sopstvenim uputstvima. U njima recite šta zakazano izvršavanje treba da uradi, ili zamolite agenta u razgovoru, što čuva zadatak zajedno s rasporedom.",
+    "figureAlt": "Pravljenje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
+    "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i da li tiha izvršavanja ostaju tiha."
+  },
+  "chat": {
+    "title": "Zakažite iz razgovora",
+    "items": [
+      "Zamolite bilo kog agenta da nešto uradi kasnije ili ponovljeno. Ako ne zna vašu vremensku zonu, pita za nju.",
+      "Zamolite ga da pošalje tačnu poruku u zadato vreme — podsetnik, belešku timu — i on će sačuvati tu poruku reč po reč.",
+      "Pitajte „šta si zakazao?“ da ih izlista, a ako želite da jedan zaustavite, zamolite ga da ga otkaže. Pojavljuju se i pod njegovim okidačima."
+    ]
+  },
+  "manage": {
+    "title": "Pokrenite, pauzirajte ili ispravite okidač",
+    "items": [
+      "<strong>Pokreni odmah</strong> ga odmah pokreće; izvršavanje se pojavljuje pod <strong>Nedavne isporuke</strong>.",
+      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja.",
+      "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već izvršio ne može se obrisati; umesto toga pauzirajte ga.",
+      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizujte</strong> ga pokreće ponovo, u vaše ime, kada otklonite uzrok."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "items": [
+      "<strong>Aktivno</strong> — pokrenuće se u sledeće zakazano vreme ili na sledeći događaj.",
+      "<strong>Pauzirano</strong> — neko ga je pauzirao, ili je prošlo vreme <strong>Zaustavi posle</strong>.",
+      "<strong>Greška</strong> — poslednje izvršavanje nije uspelo; stranica kaže zašto.",
+      "<strong>Potrebna ponovna autorizacija</strong> — više ne može da dokaže u čije ime radi, na primer posle promene prijave. Ponovo ga autorizujte da nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Raspored radi u ime osobe koja ga je podesila, sa njenim pristupom. Ako ta osoba napusti organizaciju, tim ili kanal, raspored se zaustavlja i to kaže.",
+      "Zakazano izvršavanje javlja samo izuzetke. Kada nema ičega novog, agent može da završi bez objavljivanja.",
+      "Okidači na vašem Ličnom asistentu samo su vaši i objavljuju samo u vašem razgovoru sa njim.",
+      "Ugrađeni agenti nemaju sopstvene okidače; umesto toga pitajte svog Ličnog asistenta ili nekog od svojih agenata.",
+      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>.",
+      "Za razgovore, odobrenja i zaustavljanje izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Pretvorite Sentry probleme u zadatke za greške",
+    "steps": [
+      "Na tabli projekta napravite tri epika za oblasti koje pratite, na primer Greške - Admin, Greške - API i Greške - Aplikacije. Napravite agenta za trijažu i izaberite njegov model.",
+      "Otvorite stranicu agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>. Izaberite <strong>Webhook</strong>, pa <strong>Sentry</strong> pod <strong>Izvor webhook-a</strong>.",
+      "Izaberite <strong>Nessie projekat</strong>, <strong>Tablu</strong> i <strong>Vrstu zadatka</strong> Greška. Pod <strong>Usmeri Sentry projekte u epike</strong> unesite skraćenicu svakog Sentry projekta i izaberite njegov epik.",
+      "Držite <strong>Nove i ponovljene probleme</strong> da ograničite saobraćaj. <strong>Svaki događaj greške</strong> zahteva Sentry Business ili Enterprise i pretplatu na webhook za greške.",
+      "U Sentry-ju napravite internu integraciju. Nalepite njenu klijentsku tajnu u <strong>Sentry klijentska tajna</strong>, pa pritisnite <strong>Napravi okidač</strong>. Kopirajte dobijenu <strong>Webhook adresu</strong> u Sentry i pretplatite se na webhook-ove za probleme.",
+      "U Nessie-jevim <strong>Aplikacijama</strong> povežite token za Sentry integraciju samo za čitanje, deljen na nivou projekta, i dodelite agentu njegove pregledane alate za čitanje. Na kartici <strong>Pristup</strong> agenta uključite <strong>Čitaj zadatak</strong> i <strong>Ažuriraj zadatak</strong>. Koristite kanal odredišnog projekta i recite agentu da sačuva postojeći opis kada dodaje nalaze."
+    ],
+    "limits": "Svaki Sentry problem dobija jedan zadatak i početnu analizu. Ponovljeni događaji ažuriraju njegov zapis bez novog izvršavanja modela; ponovna pojava dozvoljava jedno dodatno praćenje po problemu dnevno po UTC-u. Ljudske izmene zadatka ostaju na mestu. Mnogo različitih problema i dalje može da izazove mnogo analiza, pa po potrebi koristite kontrole troškova agenta i tima.",
+    "recovery": "Proverite istoriju isporuka na okidaču ako se zadatak ne pojavi. Vratite pristup ili popravite odredište, pa sačuvana isporuka može da se pokuša ponovo. Testirajte iz Sentry-ja; Pokreni odmah nije dostupno. Da biste promenili tajnu, nalepite zamenu i pritisnite Sačuvaj klijentsku tajnu. Sačuvana tajna se nikada ne prikazuje ponovo."
+  }
+}
