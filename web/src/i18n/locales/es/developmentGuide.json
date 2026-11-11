@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": "El trabajo de software en Nessie se ejecuta en ordenadores que conectas. Un agente —normalmente uno que llamas CTO— escribe y organiza tickets en un tablero de proyecto, los recoge cuando los asignas y hace el trabajo en uno de tus ordenadores con Claude Code, Codex u otro programa instalado allí. Sigues cada sesión de programación mientras ocurre y respondes lo que pregunta, desde tu navegador o tu teléfono."
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>El agente CTO:</strong> ábrelo desde <strong>Agentes</strong>, o háblale en un canal del proyecto en el que esté.",
+      "<strong>Flujos de trabajo de tickets:</strong> abre el tablero del proyecto y luego <strong>Configurar → Ajustes del tablero… → Configurar con el Gestor de proyectos</strong>.",
+      "<strong>Sesiones de programación:</strong> <strong>Dev</strong>, debajo de Proyectos en la barra lateral. La misma página de sesión se abre desde <strong>Admin › Ordenadores</strong> → un ordenador → <strong>Sesiones</strong> → <strong>Ver</strong>.",
+      "<strong>Iniciar tú mismo una sesión de Codex:</strong> <strong>Dev</strong> → un ordenador en <strong>Ordenadores</strong> → <strong>Nueva sesión</strong>. Solo lo ve la persona que conectó el ordenador.",
+      "<strong>Quién puede usar un ordenador:</strong> <strong>Admin › Ordenadores</strong> → el ordenador → <strong>Agentes</strong> y <strong>Personas</strong>. Un proyecto enumera sus ordenadores en <strong>Ajustes › Ordenadores</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Instala <strong>Nessie Computer</strong> en el Mac, PC o máquina Linux en la que debe ejecutarse el trabajo, y conéctalo a tu equipo. La <setup>guía de configuración</setup> te acompaña en el proceso.",
+      "Instala e inicia sesión en los asistentes de programación que quieras que usen los agentes —Claude Code, Codex o cualquier otra herramienta de línea de comandos— en ese ordenador, con la misma cuenta con la que se ejecuta Nessie Computer. En macOS y Linux, las sesiones de terminal también necesitan tmux.",
+      "En Nessie Computer de ese ordenador, abre <strong>Acceso</strong> y añade la carpeta del proyecto en <strong>Carpetas</strong>. Claude Code, Codex y T3 Code pueden ejecutarse de inmediato; cualquier otro programa te pregunta antes en el ordenador.",
+      "Ten un proyecto con un tablero para el trabajo. Cualquier miembro del proyecto puede cambiar sus ajustes de tablero."
+    ]
+  },
+  "cto": {
+    "title": "Configura el agente CTO",
+    "intro": "El CTO es un agente normal de Nessie que tú creas y nombras; Nessie no instala uno por ti. Dale el trabajo con palabras sencillas y planificará contigo, escribirá tickets y hará el trabajo de programación.",
+    "steps": [
+      "Abre <strong>Agentes</strong>, elige <strong>Nuevo agente</strong> y describe el trabajo al <strong>Diseñador de agentes</strong> —por ejemplo, «Un CTO que convierta nuestros planes en tickets del tablero de la web y los construya en nuestro Mac de compilación».",
+      "Añade el agente al canal del proyecto, para que pueda leer el tablero y hablar con el equipo allí.",
+      "En la página del ordenador, abre <strong>Agentes</strong> y activa el CTO. Los cambios se guardan al momento.",
+      "Pídele un plan en su conversación o en el canal del proyecto. Puede crear tickets, escribir sus descripciones y listas de comprobación, etiquetarlos y colocarlos en la columna adecuada."
+    ],
+    "operator": "Para que el CTO también configure por ti proyectos, tableros, columnas, etiquetas y flujos de trabajo de tickets, un propietario o administrador de la organización puede concederle el permiso de <strong>operador de proyecto</strong> —pídelo al Diseñador de agentes o a tu asistente personal—. Entonces actúa con exactamente los derechos de la persona que le habla, solo en un canal de proyecto en el que esté, y nunca con su propia programación ni en el trabajo de sus tickets. No puede cambiar quién está en un proyecto ni quién puede usar un ordenador."
+  },
+  "tickets": {
+    "title": "Envía tickets a un ordenador",
+    "intro": "Un flujo de trabajo de tickets indica al agente qué tickets trabajar, cómo trabajarlos y cuándo parar. El Gestor de proyectos lo configura contigo.",
+    "steps": [
+      "Abre el tablero, luego <strong>Configurar → Ajustes del tablero…</strong>, y pulsa <strong>Configurar con el Gestor de proyectos</strong>.",
+      "Dile al Gestor de proyectos lo que debe pasar —por ejemplo, «Cuando se asigne un ticket al CTO, constrúyelo en un ordenador, abre una solicitud de cambios y mueve el ticket a Revisión». Configura el flujo de trabajo y te lo repite.",
+      "Asigna un ticket al CTO, o muévelo a una columna desde la que recoja el flujo de trabajo. El trabajo empieza entonces: la columna muestra <strong>Flujo de trabajo del agente: CTO</strong>, y el ticket muestra el agente, su estado y cuándo empezó.",
+      "El agente abre una sesión de programación en uno de los ordenadores que puede usar. Aparece en <strong>Dev</strong> de inmediato."
+    ],
+    "rules": "Un trabajo nuevo empieza solo cuando una persona asigna un ticket o lo mueve a una columna de recogida. Los tickets que un agente crea o mueve por sí mismo no inician trabajo, así que un plan que escribe el CTO espera a que lo revises. Mover el ticket a Hecho —o a la columna final que nombra el flujo de trabajo— termina el trabajo. También puedes configurar un flujo de trabajo desde la página del agente: <strong>Disparadores → Nuevo disparador → Cambio de ticket</strong>.",
+    "computers": "Cada ejecución se ofrece en cada ordenador disponible que el agente puede usar. Si ninguno está en línea, el agente puede elegir otro o volver a comprobar más tarde, según indique su flujo de trabajo. En tu propia conversación con el CTO, también puedes pedirle que haga algo en uno de sus ordenadores; no hace falta ningún ticket."
+  },
+  "dev": {
+    "title": "Ver y responder en Dev",
+    "intro": "<strong>Dev</strong> enumera el trabajo de programación de cada ordenador al que puedes llegar: el trabajo que iniciaron los agentes y el que empezaste tú. Abre una sesión para ver su conversación y, en el caso de una ventana de comandos sencilla, su pantalla en vivo.",
+    "sections": "La lista tiene cuatro partes. <strong>Ordenadores</strong> muestra cada máquina y cuánto de tu trabajo hay en ella; ábrela para ver sus lecturas y, en tus propios ordenadores, los límites de Claude Code y Codex. <strong>Sesiones activas</strong> son las que se están ejecutando, con cualquier cosa que te necesite primero. <strong>Sesiones inactivas</strong> y <strong>Sesiones terminadas</strong> empiezan plegadas.",
+    "rollout": "Dev está llegando a los equipos por fases. Si todavía no lo ves en tu barra lateral, abre <strong>Admin › Ordenadores</strong>, elige el ordenador y luego <strong>Sesiones → Ver</strong>: es la misma página, con los mismos botones."
+  },
+  "start": {
+    "title": "Inicia tú mismo una sesión de Codex",
+    "intro": "No necesitas un ticket para poner a trabajar a Codex. La persona que conectó un ordenador puede iniciar una sesión de Codex en él desde Dev, y tu Personal Assistant la inicia por ti.",
+    "steps": [
+      "Abre <strong>Dev</strong> y luego el ordenador en <strong>Ordenadores</strong>.",
+      "Pulsa <strong>Nueva sesión</strong> en la parte superior de la página.",
+      "Elige una <strong>Carpeta</strong> —las carpetas que añadiste en <strong>Acceso</strong> de Nessie Computer— y, si el trabajo está más adentro, una <strong>Subcarpeta</strong> como <code>apps/web</code>.",
+      "Describe la tarea en <strong>¿Qué debe hacer Codex?</strong> y pulsa <strong>Iniciar</strong>.",
+      "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
+    ],
+    "assistant": "Tu solicitud aparece en la conversación de tu Personal Assistant como un mensaje tuyo, y el asistente responde allí. Si antes necesita tu aprobación, el diálogo lo indica y enlaza con la conversación. Si Codex no se inició, el diálogo indica el motivo y el asistente lo explica en la conversación.",
+    "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—."
+  },
+  "answer": {
+    "title": "Responde a lo que pregunta una sesión",
+    "intro": "Los asistentes de programación se detienen para preguntar antes de ejecutar un comando, cambiar archivos, usar una herramienta, necesitar una respuesta o una clave. Cada pregunta es una tarjeta al final de la conversación de la sesión.",
+    "steps": [
+      "Abre la sesión desde <strong>Sesiones activas</strong>. Su fila dice <strong>Necesita aprobación</strong>, <strong>Tiene una pregunta</strong> o <strong>Pide un secreto</strong>.",
+      "Lee la tarjeta: el comando exacto y la carpeta, los archivos con <strong>Mostrar los cambios</strong>, o la pregunta.",
+      "Pulsa uno de los botones que ofrece el asistente. La tarjeta indica cuándo el ordenador ha aceptado tu respuesta.",
+      "Para dirigirlo en su lugar, escribe en el campo de mensaje y pulsa <strong>Enviar</strong>. Mientras una aprobación está en espera, el botón dice <strong>Rechazar y enviar</strong>: rechaza la solicitud y da tu mensaje al asistente como su siguiente instrucción."
+    ],
+    "headers": {
+      "asks": "Cuando pide",
+      "answer": "Puedes"
+    },
+    "rows": [
+      {
+        "asks": "Ejecutar un comando",
+        "answer": "<strong>Aprobar</strong>, <strong>Aprobar para esta sesión</strong>, <strong>Rechazar</strong> o <strong>Detener el turno</strong>"
+      },
+      {
+        "asks": "Cambiar archivos",
+        "answer": "Revisarlos con <strong>Mostrar los cambios</strong>, y luego responder como para un comando"
+      },
+      {
+        "asks": "Usar una herramienta",
+        "answer": "<strong>Permitir</strong>, <strong>Permitir para esta sesión</strong> o <strong>Rechazar</strong>"
+      },
+      {
+        "asks": "Responder preguntas",
+        "answer": "Elegir o escribir una respuesta, moverte con <strong>Anterior</strong> y <strong>Siguiente</strong>, y luego <strong>Enviar</strong>"
+      },
+      {
+        "asks": "Tener un secreto, como una clave de API",
+        "answer": "Pegarla en su propio campo y guardarla. Va directamente al ordenador, nunca aparece en la conversación, y Nessie no la conserva"
+      }
+    ],
+    "alerts": "Te enteras cuando estás en otra cosa: un aviso con <strong>Abrir sesión</strong> mientras Nessie está abierto, y una entrada en tu campana cuando una sesión de tu ordenador te espera, termina su turno, falla o se cierra. <strong>Ajustes › Notificaciones › Sesiones de programación</strong> activa o desactiva las notificaciones push en tus dispositivos."
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "headers": {
+      "word": "En pantalla",
+      "meaning": "Qué significa"
+    },
+    "rows": [
+      {
+        "word": "Te necesita",
+        "meaning": "La sesión espera tu respuesta o tu siguiente mensaje."
+      },
+      {
+        "word": "En ejecución",
+        "meaning": "Iniciando o trabajando. Nada que hacer."
+      },
+      {
+        "word": "Inactiva",
+        "meaning": "Una conversación guardada cuyo estado en vivo el ordenador no puede ver, a menudo una iniciada fuera de Nessie."
+      },
+      {
+        "word": "Terminada",
+        "meaning": "Interrumpida, fallida o cerrada."
+      },
+      {
+        "word": "Esperando aprobación en Codex",
+        "meaning": "La pregunta pertenece a la ventana propia del programa en ese ordenador. Respóndela allí."
+      },
+      {
+        "word": "iniciada fuera de Nessie",
+        "meaning": "Tú o alguien inició esta sesión en el propio ordenador."
+      },
+      {
+        "word": "Solo lectura",
+        "meaning": "La sesión está compartida contigo. Solo la persona que conectó el ordenador puede responder o enviar datos."
+      },
+      {
+        "word": "En pausa en el ordenador",
+        "meaning": "Su propietario la pausó en Nessie Computer. El trabajo espera hasta que la reanude allí."
+      },
+      {
+        "word": "Apagado",
+        "meaning": "En pausa en Nessie. Los agentes no pueden usarlo hasta que alguien lo vuelva a encender."
+      },
+      {
+        "word": "Sin respuesta",
+        "meaning": "El ordenador está suspendido o Nessie Computer no se está ejecutando. Las respuestas esperan a que vuelva a conectarse."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Sesiones de Claude Code y Codex que ya hay en tu ordenador",
+    "text": "Nessie también encuentra las conversaciones de Claude Code y Codex que iniciaste tú mismo en un ordenador conectado. Aparecen en Dev marcadas como <strong>iniciada fuera de Nessie</strong>, normalmente en Inactivas, porque el ordenador no siempre puede saber si están trabajando. Los agentes con acceso a ese ordenador pueden leerlas y enviarles un mensaje.",
+    "switch": "El interruptor está en el ordenador: en Nessie Computer, <strong>Acceso → Asistentes de programación → Permitir que los agentes lean y envíen mensajes a tus conversaciones de Claude Code y Codex</strong>. Desactivarlo deja las conversaciones en marcha.",
+    "send": "Enviarles mensajes es experimental: <strong>Poner en cola para Codex</strong> añade tu mensaje a la cola de Codex, y <strong>Enviar a Claude</strong> llega a una sesión de Claude Code preparada para recibir mensajes de Nessie. Nessie no puede confirmar cuándo lo lee ninguno de los dos. Una solicitud que espera en uno de esos programas se responde en ese programa."
+  },
+  "sharing": {
+    "title": "Comparte un ordenador",
+    "intro": "Un ordenador empieza siendo solo tuyo. Compártelo desde su página en <strong>Admin › Ordenadores</strong>, o desde el menú <strong>Acceso</strong> junto a él en la lista.",
+    "steps": [
+      "En <strong>Personas</strong>, activa <strong>Todos en</strong> tu equipo, o elige <strong>Añadir personas</strong> y da a cada una <strong>Puede usar</strong> o <strong>Administrador</strong>.",
+      "En <strong>Proyectos</strong>, elige <strong>Añadir un proyecto</strong> para que sus miembros usen el ordenador en el trabajo de ese proyecto.",
+      "En <strong>Agentes</strong>, activa cada agente que pueda usarlo."
+    ],
+    "who": "Las personas que pueden usar un ordenador pueden iniciar cualquier agente permitido en él, para su propio trabajo. Un <strong>Administrador</strong> también gestiona sus agentes, el compartir y su ciclo de vida. Compartir con el equipo o con un proyecto también permite que los administradores del equipo lo gestionen. Usar un ordenador no abre las conversaciones de nadie más en él.",
+    "drive": "Cada sesión de un ordenador se ejecuta como la persona que lo conectó. Esa persona responde a sus solicitudes, le envía datos y la cierra. Las personas con las que se comparte una sesión pueden leer la conversación y las tarjetas, sin botones."
+  },
+  "pause": {
+    "title": "Pausa o apaga un ordenador",
+    "headers": {
+      "action": "Acción",
+      "where": "Dónde",
+      "effect": "Qué hace"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pausar</strong> / <strong>Reanudar</strong>",
+        "where": "Nessie Computer, en la barra de menús o en el área de notificaciones",
+        "effect": "Los agentes no inician nada nuevo en este ordenador. El trabajo ya iniciado termina. Nessie muestra <strong>En pausa en el ordenador</strong>. Puedes pausar un equipo o todos."
+      },
+      {
+        "action": "<strong>Apagar por ahora</strong> / <strong>Encender</strong>",
+        "where": "Nessie, en el menú <strong>Apagar o quitar</strong> del ordenador",
+        "effect": "Nessie no envía trabajo al ordenador hasta que se vuelva a encender."
+      },
+      {
+        "action": "<strong>Desconectar</strong> o <strong>Quitar de Nessie</strong>",
+        "where": "Nessie, en el mismo menú",
+        "effect": "Termina la conexión de forma definitiva. Conecta el ordenador de nuevo para usarlo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "<strong>Los programas se ejecutan como tú.</strong> Un asistente de programación que inicia un agente se ejecuta con la cuenta del propietario del ordenador, con sus archivos e inicios de sesión. Las reglas de programas de Nessie Computer deciden qué programas pueden iniciarse; no limitan lo que hace un programa después.",
+      "<strong>Las reglas viven en el ordenador.</strong> Las carpetas, los programas, las webs y las aplicaciones locales se configuran en Nessie Computer y en ningún otro sitio. Nessie decide qué personas y agentes del equipo pueden usar el ordenador.",
+      "<strong>Las terminales se observan, no se escribe en ellas.</strong> Una ventana de comandos sencilla muestra su pantalla en vivo en Nessie; nadie puede escribir en ella desde Nessie.",
+      "<strong>Cada equipo es independiente.</strong> Un ordenador conectado a un equipo nunca aparece en otro, ni siquiera para la misma persona.",
+      "<strong>Observar no inicia nada.</strong> Abrir una sesión solo la lee. Solo la persona que conectó el ordenador puede pulsar <strong>Cerrar</strong>."
+    ],
+    "more": "Para saber cómo Nessie Computer mantiene segura una máquina, consulta <computers>Nessie Computer</computers>. Para instalarlo, consulta <setup>Configurar Nessie Computer</setup>. Para la visión general, lee <article>Desarrollo de software con Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Una sesión de programación en Dev: la lista de sesiones a la izquierda y, a la derecha, Claude Code pidiendo ejecutar las pruebas del proyecto, con Aprobar, Aprobar para esta sesión, Rechazar y Detener el turno.",
+      "caption": "Una sesión en espera de aprobación. La tarjeta muestra el comando exacto y la carpeta en la que se ejecuta."
+    },
+    "phone": {
+      "alt": "La misma tarjeta de aprobación en un teléfono, con el comando y los cuatro botones.",
+      "caption": "La misma respuesta desde un teléfono."
+    },
+    "people": {
+      "alt": "La pestaña Personas de un ordenador en Nessie: un interruptor para todos en el equipo, el propietario y una persona con Puede usar, y un proyecto.",
+      "caption": "Personas decide quién puede usar el ordenador; Agentes decide qué agentes."
+    }
+  }
+}
