@@ -869,7 +869,7 @@ Read [agent documents](docs/standards/agent-documents.md) before changing this b
 ## Agent memories — one view, read as the person looking
 
 What an agent learned lives in remember.ninja and is shown, corrected and
-forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
+forgotten on its page under Advanced › Memories (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Pairing is one shared secret, set by

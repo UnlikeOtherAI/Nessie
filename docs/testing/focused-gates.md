@@ -349,8 +349,21 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
   the base. It checks profile tabs, Back and direct URL restoration, supported
-  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  built-in/reader boundaries, and desktop/phone Documents
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+- The agent page's tabs (About · Skills · To-dos · Sub-agents · Triggers · Advanced) use local headless
+  `@nessie/admin test:e2e:agent-page` over the agent-setup fixture (`&page=1`), with external
+  `AGENT_PAGE_EVIDENCE`; `AGENT_PAGE_PHASE=before` photographs a base revision with the tabs it had.
+  It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
+  working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
+  that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+- A conversation with one agent has no Agent section: its header's **Open agent page** action is
+  pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
+  `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the
+  local-only `node scripts/run-tests.mjs ui test/channel-retired-tab.test.ts`. The local headless
+  `test:e2e:model-account-navigation` journey follows the doorway from a new agent's conversation to its
+  page and back, and opens the old link; `test:e2e:dashboard-designer` checks the drawer's header.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
@@ -364,7 +377,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
 
-- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`. The same gate runs the agent Skills routes for a UOA-bound organisation (`api/test/agent-skills-uoa-db.test.ts`); an agent page that survives a failing tab is `admin/test/agent-read-retirement.test.ts` and the local `test:e2e:agent-skills-unreachable` journey.
 
 ## Executors
 
@@ -439,7 +452,11 @@ the journey starts the source-based API and Vite server from its own checkout.
 
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
+- Done one-off schedules, the agent's Triggers tab and its paged done list use `test:index-pagination` on team-admin, API, worker and admin, and the local headless `test:e2e:agent-schedule` journey; see [done schedules verification](done-schedules.md).
+
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
+
+- An agent DM's home starts a conversation from the conversation composer ([reply threads](../standards/reply-threads.md#the-homes-message-box)). The admin's ordinary `test` holds the source rules and the draft contract (`admin/test/agent-home-first-message.test.ts`); the local-only `node scripts/run-tests.mjs ui test/agent-home-first-message-delivery.test.ts` (from `admin/`) drives the composer through a failed start, a lost answer, a reload and a retry. The local headless `test:e2e:agent-conversations` and `test:e2e:agent-suggestions` journeys send a typed first message and a suggestion against the real API and worker at desktop and phone widths, and check where the box stands and that a phone is not focused on arrival.
 
 - Structured global-agent mentions and channel invitations use `test:agent-mentions` through Turbo on API and Admin with an exclusive migrated `DATABASE_URL`; the local headless `@nessie/admin test:e2e:agent-mentions` journey checks consent, exact binding destination and trigger, typed refusal handling, draft preservation and the non-admin next step at desktop and phone widths. See [agent-channel binding](../standards/agent-channel-binding.md#mentions-and-consent).
 
@@ -751,12 +768,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
-`admin/`: shared channel and private-assistant routes at both widths. Set
-`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records the previous placeholder. The final journey checks the honest unavailable
-state, absence of the Scope card, keyboard message-tab navigation, phone overflow
-and a minimum 44px action target with touch emulation at 390px.
+A conversation's Files tab, its paged read and the link to an agent's documents
+follow [conversation files](conversation-files.md): the database-backed
+`test/channel-files.test.ts` in `@nessie/api`, the unit
+`test/channel-files-doorway.test.ts` in `@nessie/admin`, and the local-only
+headless `test:e2e:conversation-files` (the grid's states) and
+`test:e2e:channel-files` (the tab inside the real conversation screen).
 
 ## Reply broadcast control
 

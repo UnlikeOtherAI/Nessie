@@ -43,7 +43,7 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   return (
     <PageBody>
       <Section title={t('title')} description={t('description')} actions={graph?.canEdit ? (
-        <button className="admin-button admin-button-primary admin-button-compact" type="button"
+        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
           onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
       ) : undefined}>
         <QueryState query={displayedQuery} loadingLabel={t('loading')} errorLabel={t('unavailable')}>
@@ -66,7 +66,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                   </select>
                 </label>
               ) : null}
-              <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} />
+              {/* A team of one has nothing to draw. */}
+              {graph.edges.length > 0 || graph.rootRunId
+                ? <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} /> : null}
               {graph.rootRunId ? (
                 <>
                   {outcomeQuery.data?.[0] ? <OutcomeJobDetails id={outcomeQuery.data[0].id} showGraph={false} /> : null}

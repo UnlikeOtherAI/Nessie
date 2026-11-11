@@ -95,11 +95,5 @@
     "shared": "Partagé avec l’équipe",
     "sharedHelp": "Désactivé : vous seul pouvez l’utiliser.",
     "tools": "Outils et applications"
-  },
-  "preview": {
-    "title": "Aperçu",
-    "body": "Vous essayez {{name}}. Rien ici ne modifie sa configuration.",
-    "edit": "Modifier l’agent",
-    "done": "Terminé"
   }
 }

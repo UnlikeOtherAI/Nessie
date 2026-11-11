@@ -95,11 +95,5 @@
     "shared": "Shared with the team",
     "sharedHelp": "Off, only you can use it.",
     "tools": "Tools and apps"
-  },
-  "preview": {
-    "title": "Preview",
-    "body": "You are trying out {{name}}. Nothing here changes how it is set up.",
-    "edit": "Edit agent",
-    "done": "Done"
   }
 }

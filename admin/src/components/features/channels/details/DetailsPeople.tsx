@@ -2,11 +2,16 @@ import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useAddChannelMember, useRemoveChannelMember } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import type { ChannelRecord, UserRecord } from '../../../../lib/api-client'
+import type {
+  ChannelRecord,
+  PersonalAssistantPresenceParticipant,
+  UserRecord,
+} from '../../../../lib/api-client'
 import { AvailableUserRow, CurrentUserRow } from '../../../shared/channel-members/MemberUserRow'
 import { useUserMemberFilters } from '../../../shared/channel-members/useMemberFilters'
 import { FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
+import { ChannelPersonalAssistantPresences } from '../panels/ChannelPersonalAssistantPresences'
 import { isRoom } from './details-sections'
 
 /**
@@ -19,6 +24,13 @@ export const canAddPeople = (channel: ChannelRecord): boolean =>
   isRoom(channel) && channel.viewerCanManage
 
 type DetailsPeopleProps = {
+  /**
+   * The assistants standing in a direct conversation with one agent. Such a
+   * conversation has neither an Agents section here nor a roster of its own,
+   * so they are listed, and yours is added, under its people. Absent
+   * everywhere else: a room's are under Agents.
+   */
+  assistantPresences?: PersonalAssistantPresenceParticipant[]
   channel: ChannelRecord
   channelUsers: UserRecord[]
   currentUserId: string
@@ -29,9 +41,10 @@ type DetailsPeopleProps = {
  * the screen over this one (`/info/members/add`), opened from the header's
  * Add. Agents are not people and are placed under Agents, by a narrower
  * authority than adding a person — the one line below says who, so nobody
- * looks for them here.
+ * looks for them here. A person's own assistant is the exception in a direct
+ * conversation with one agent (`assistantPresences`).
  */
-export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsPeopleProps) => {
+export const DetailsPeople = ({ assistantPresences, channel, channelUsers, currentUserId }: DetailsPeopleProps) => {
   const { t } = useTranslation('channels')
   const removeMember = useRemoveChannelMember()
   const [search, setSearch] = useState('')
@@ -71,6 +84,14 @@ export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsP
           <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleMatch')}</p>
         ) : null}
       </div>
+      {assistantPresences ? (
+        <ChannelPersonalAssistantPresences
+          activeChannel={channel}
+          currentUserId={currentUserId}
+          isPersonalAssistantConversation={false}
+          presences={assistantPresences}
+        />
+      ) : null}
     </div>
   )
 }

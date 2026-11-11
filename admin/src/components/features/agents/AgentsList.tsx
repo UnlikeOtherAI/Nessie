@@ -90,7 +90,7 @@ export const AgentsList = () => {
             onDelete={(agent) => {
               setPendingDelete(agent)
             }}
-            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}?tab=settings`)}
+            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
             token={token}
           />
         </div>

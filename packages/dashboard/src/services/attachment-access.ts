@@ -108,11 +108,15 @@ export const canAccessMessageAttachment = async (
   const mailbox = message.thread.channel.agentMailbox
   const mailThread = message.thread.channel.systemChannelType === 'agent_email' || message.thread.emailConversation
   if (mailbox && mailThread && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
+  // Explicit fresh proof wins; otherwise the request's own admitted authority.
+  // Without either, a UOA organisation rebuilds the read from bare identity
+  // fields, which production refuses, and every agent file built on a source
+  // vanished there while every local install still served it.
   if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
     disclosureSources: message.disclosureSources, messageId: message.id,
     organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, userId: input.userId,
-    liveEntitlements: input.liveEntitlements,
+    ...(input.liveEntitlements ? { liveEntitlements: input.liveEntitlements } : { sourceActor: input.sourceActor }),
   })) return false
   if (message.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
     ...input, dashboardId: message.thread.channel.dashboardId,
@@ -363,6 +367,7 @@ export const canAccessAttachment = async (
     return canAccessMessageAttachment(prisma, {
       messageId: attachment.messageId,
       liveEntitlements: input.liveEntitlements,
+      sourceActor: input.sourceActor,
       uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       teamId: input.teamId,

@@ -257,7 +257,7 @@ const main = async () => {
       const browserDoor = page.getByRole('button', { name: 'Browser', exact: true })
       assert.equal(await browserDoor.count(), 0, 'an ungranted agent must not expose a browser doorway')
       await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=access`, { waitUntil: 'domcontentloaded' })
-      await page.getByRole('tab', { name: 'Access', exact: true }).waitFor()
+      await page.getByTestId('agent-tab-access').waitFor()
       await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
       // An ungranted agent's Cloud browser section says it has none, rather
       // than reading its correctly-refused browser as a failure.
@@ -358,13 +358,23 @@ const main = async () => {
         const mobileBrowserDoor = () => page.locator(`${mobileBrowserDoorSelector}:visible`)
         assert.equal(await mobileBrowserDoor().count(), 0, 'an ungranted phone agent must not expose a browser doorway')
         // Start a real thread before changing its persisted grant so the phone
-        // assertion exercises browser access inside a conversation.
-        await page.getByTestId('agent-session-home').last()
-          .getByRole('button', { name: 'New conversation', exact: true }).click()
+        // assertion exercises browser access inside a conversation. The home's
+        // message box opens one by saying something in it; this case wants a
+        // thread nothing was said in, so it comes from the start door that box
+        // calls first, and the page is loaded on it.
+        await page.getByTestId('agent-session-home').last().waitFor()
+        const startedConversation = await call(`/api/agents/${mobileAgent.id}/conversations`, {
+          body: { channelId: mobileAgent.homeChannelId }, method: 'POST', token: seed.token,
+        })
+        const mobileThreadId = startedConversation.conversation.id
+        const conversationSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
+        await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}/threads/${mobileThreadId}`, {
+          waitUntil: 'domcontentloaded',
+        })
+        await conversationSubscription
         await page.waitForURL((url) =>
           new RegExp(`/${mobileAgent.homeChannelId}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname),
         )
-        const mobileThreadId = page.url().split('/threads/')[1]
         const mobileConversation = await call(`/api/threads/${mobileThreadId}/conversation`, { token: seed.token })
         assert.ok(
           mobileConversation.id === mobileThreadId && mobileConversation.agentId === mobileAgent.id,

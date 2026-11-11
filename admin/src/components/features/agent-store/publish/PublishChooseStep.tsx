@@ -92,7 +92,7 @@ export const PublishChooseStep = ({ agentId, agentName, audiences, inventory, on
     title: entry.name,
   })), [inventory.checklists, t])
   const scheduleRows = useMemo<TravelRow[]>(() => inventory.schedules.map((entry) => ({
-    // In words, as the agent's own Schedule tab says it — never the expression.
+    // In words, as the agent's own Triggers tab says it — never the expression.
     detail: entry.intervalMinutes !== null
       ? t('publish.everyMinutes', { count: entry.intervalMinutes })
       : entry.cron ? describeRepeatingSchedule(entry.cron) : null,

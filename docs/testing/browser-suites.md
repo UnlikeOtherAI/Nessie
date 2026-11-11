@@ -585,6 +585,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   owns Back over, and which a pushed screen covers and Back restores; on
   `single` the pushed screen itself, not a dialog. The rule is in
   [`docs/navigation/overlays.md`](../navigation/overlays.md).
+- **Agent schedule coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:agent-schedule`. A pure fixture suite
+  (`admin/e2e/agent-schedule/`) over a stubbed client that drives the real
+  `AgentTriggerPanel` and `AgentScheduleTab`: live triggers on top, done
+  one-off schedules one line each beneath them and paged on the server, no
+  primary button, and the doorways to the agent's conversation, the form and
+  the trigger's page. States, assertions and the capture-only mode are in
+  [done schedules verification](done-schedules.md).
 - **Agent triggers coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-triggers`. A pure fixture suite
   (`NESSIE_AGENT_TRIGGERS_E2E_FIXTURE`) that drives the real

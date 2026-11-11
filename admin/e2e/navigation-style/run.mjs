@@ -202,7 +202,8 @@ const treeConversations = (browser) => scenario(browser, {
     'and is read a page of fifteen at a time')
   assert.equal(await page.getByTestId('agent-conversations-column').count(), 0, 'the page has no conversations column')
   assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and no Conversations section')
-  assert.match(await page.getByTestId('agent-session-home').innerText(), /in the menu/u, 'its home points at the menu')
+  assert.equal(await page.getByTestId('agent-session-home').locator('form.admin-compose').count(), 1,
+    'its home is a message box, with the list in the menu beside it')
   await assertNoRowDot(page, 'agent-session-sidebar-row')
   await shot(page, 'tree-dm-desktop')
 
@@ -263,7 +264,7 @@ const classicConversations = (browser, viewport) => scenario(browser, {
       (count) => document.querySelectorAll('[data-testid="agent-conversation-column-row"]').length === count,
       TOTAL,
     )
-    assert.match(await home.innerText(), /on the left/u, 'the home points at the column')
+    assert.equal(await home.locator('form.admin-compose').count(), 1, 'the home is a message box beside the column')
     await assertNoRowDot(page, 'agent-conversation-column-row')
     assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and there is no section beside it')
   } else {

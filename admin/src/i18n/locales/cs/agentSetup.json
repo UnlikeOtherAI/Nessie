@@ -97,11 +97,5 @@
     "shared": "Sdílený s týmem",
     "sharedHelp": "Když je vypnuto, může ho používat jen vy.",
     "tools": "Nástroje a aplikace"
-  },
-  "preview": {
-    "title": "Náhled",
-    "body": "Zkoušíte agenta {{name}}. Nic z toho nemění jeho nastavení.",
-    "edit": "Upravit agenta",
-    "done": "Hotovo"
   }
 }
