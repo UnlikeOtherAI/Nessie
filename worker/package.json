@@ -175,8 +175,12 @@
     "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts",
     "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts",
     "test:local-usage-recovery": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/execute/local-inference-legacy-usage.test.ts src/run/execute/local-inference-recovery.test.ts test/db/local-usage-recovery.test.ts test/db/local-inference-dispatch-lifecycle.test.ts",
+<<<<<<< HEAD
     "test:issue-triage": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/project-operator-admission.test.ts src/run/execute/prompt.test.ts src/run/execute/operator-write-gate.test.ts src/run/execute/internal-event-run-setup.test.ts src/run/execute/board-issue-triage-scope.test.ts test/db/board-issue-triage.test.ts test/db/board-issue-triage-uoa.test.ts test/db/project-operator.test.ts test/db/project-creator.test.ts test/db/project-directory-uoa.test.ts test/db/internal-event-fire.test.ts test/db/internal-event-run.test.ts",
     "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/board-research-authority.test.ts test/db/board-research-serial.test.ts test/db/board-research-effects.test.ts test/db/board-research-handoff.test.ts test/ticket-trigger-decision.test.ts src/run/deepcrm-toolset.test.ts src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts src/run/execute/local-inference-dispatch.test.ts src/run/agentic-loop-work-state.test.ts"
+=======
+    "test:issue-triage": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/project-operator-admission.test.ts src/run/execute/prompt.test.ts src/run/execute/operator-write-gate.test.ts src/run/execute/internal-event-run-setup.test.ts src/run/execute/board-issue-triage-scope.test.ts test/db/board-issue-triage.test.ts test/db/board-issue-triage-uoa.test.ts test/db/project-operator.test.ts test/db/project-creator.test.ts test/db/project-directory-uoa.test.ts test/db/internal-event-fire.test.ts test/db/internal-event-run.test.ts src/run/pa-tools/ticket-context.test.ts test/publication-audience.test.ts"
+>>>>>>> origin/main
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
