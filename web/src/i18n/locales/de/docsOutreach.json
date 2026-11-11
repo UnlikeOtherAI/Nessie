@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Es gibt zwei Wege, viele Kunden anzuschreiben, ohne dass jemand dieselbe Nachricht vierzigmal tippt. Ein <strong>Outreach-Stapel</strong> ist eine kurze Nachricht an alle auf einer Kontaktliste, über einen Text- oder E-Mail-Kanal, geprüft und einmal gesendet. Die <strong>Outbox</strong> enthält Nachrichten, die ein Agent jeweils für eine einzelne Person geschrieben hat, etwa eine Vorstellung für jedes gefundene Café, und Sie prüfen sie nacheinander.",
+      "Nichts geht hinaus, bis eine Person auf Senden drückt oder die Nachricht plant. Für eine gestaltete E-Mail an eine ganze Liste verwenden Sie stattdessen einen <newsletters>Newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Stapel</strong> listet jeden Stapel auf, oben mit <strong>Neuer Stapel</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Vorlagen</strong> enthält Formulierungen, die Ihr Team wiederverwendet.",
+      "Öffnen Sie eine Kontaktliste unter <strong>Kontakte</strong> und drücken Sie <strong>Dieser Liste schreiben…</strong>, um dafür einen Stapel zu beginnen. Auf einem schmalen Bildschirm steht sie unter <strong>Mehr</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> steht über dem Posteingang: <strong>Zu prüfen</strong>, <strong>Geplant</strong>, <strong>Beim Agenten</strong>, <strong>Gesendet</strong> und <strong>Übersprungen</strong>.",
+      "Wenn ein Agent Nachrichten vorbereitet hat, hat seine Karte in Ihrer Unterhaltung <strong>In der Outbox prüfen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Ein mit Clients verbundener Text- oder E-Mail-Kanal und die Berechtigung, darauf zu antworten. Siehe <channels>Kundenkanäle</channels>.",
+      "Eine Kontaktliste mit den Personen, die Sie erreichen möchten. Siehe <lists>Kontakte und das CRM</lists>.",
+      "Bei Marketingnachrichten muss die Einwilligung jeder Person in ihrem Datensatz bestätigt sein. Personen ohne Einwilligung lässt Nessie für Sie aus."
+    ]
+  },
+  "batch": {
+    "title": "Eine Nachricht an eine Liste senden",
+    "steps": [
+      "Gehen Sie zu <strong>Clients</strong> › <strong>Outreach</strong> und drücken Sie <strong>Neuer Stapel</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong>. Nur Ihr Team sieht ihn.",
+      "Wählen Sie unter <strong>Senden von</strong> den Kanal und unter <strong>An</strong> die Kontaktliste.",
+      "Wählen Sie den <strong>Zweck</strong>. <strong>Marketing</strong> erreicht nur Personen, deren Marketing-Einwilligung bestätigt ist. <strong>Service</strong> dient dazu, etwas mitzuteilen, das Menschen wissen müssen, etwa eine Schließung, und erreicht nie jemanden, der mit STOP geantwortet hat.",
+      "Wählen Sie eine freigegebene Vorlage oder wählen Sie <strong>Eigene Nachricht schreiben</strong> und verfassen Sie sie. Eine E-Mail braucht außerdem einen <strong>Betreff</strong>. Fügen Sie ein Feld hinzu, etwa den Vornamen, dann erhält jede Person eine eigene Nachricht.",
+      "Drücken Sie <strong>Entwurf erstellen</strong>. Die Seite des Stapels öffnet sich und speichert jede Änderung, sobald Sie sie vornehmen.",
+      "Um jede Person in ihrer eigenen Sprache zu erreichen, aktivieren Sie <strong>Für jede Person übersetzen</strong>. Wählen Sie unter <strong>Wann</strong> entweder <strong>Sobald ich auf Senden drücke</strong> oder <strong>Zu einem Zeitpunkt meiner Wahl</strong>.",
+      "Drücken Sie <strong>Prüfen…</strong>. Nessie liest die Liste und zeigt, wer sie erhält, wer nicht und warum, dazu je ein Muster in jeder Sprache und die geschätzten Kosten.",
+      "Drücken Sie <strong>An … Personen senden</strong> oder <strong>Für … Personen planen</strong>, wenn Sie eine Uhrzeit gewählt haben."
+    ],
+    "after": [
+      "Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, daher landet eine Antwort im Clients-Posteingang, markiert mit dem Stapel, aus dem sie stammt."
+    ],
+    "figure": {
+      "alt": "Der Dialog Prüfen und senden für einen Stapel mit Kanal, Empfängern, den ausgelassenen Personen und einer Musternachricht in jeder Sprache.",
+      "caption": "Prüfen zeigt genau, was jede Sprache sagt und wer ausgelassen wird, bevor etwas hinausgeht."
+    }
+  },
+  "delivery": {
+    "title": "Einen Stapel während des Versands verfolgen",
+    "text": [
+      "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person.",
+      "Hört der Versand auf – etwa weil das Textguthaben nicht reicht –, nennt die Seite den Grund. Beheben Sie ihn und drücken Sie <strong>Fortsetzen</strong>. Eine Pause wegen eines Limits des Anbieters geht von selbst weiter. Um einen Stapel anzuhalten, öffnen Sie <strong>Mehr</strong> › <strong>Versand stoppen</strong>; bereits gesendete Nachrichten lassen sich nicht zurückholen."
+    ]
+  },
+  "templates": {
+    "title": "Formulierungen in Vorlagen aufbewahren",
+    "steps": [
+      "Gehen Sie zu <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Vorlagen</strong> und drücken Sie <strong>Neue Vorlage</strong>.",
+      "Füllen Sie <strong>Name</strong>, <strong>Wofür sie dient</strong> und <strong>Zuerst geschrieben in</strong> aus und drücken Sie dann <strong>Vorlage erstellen</strong>.",
+      "Schreiben Sie die Formulierung für jeden Kanal. Ein Text kann bis zu 1.600 Zeichen umfassen; eine E-Mail hat einen Betreff und eine Nachricht.",
+      "Drücken Sie <strong>Eine Sprache hinzufügen</strong> oder verwenden Sie bei der ersten Sprache <strong>Übersetzen…</strong>, um die übrigen hinzuzufügen.",
+      "Öffnen Sie bei WhatsApp das Menü der Formulierung und wählen Sie <strong>Zur Freigabe einreichen</strong>. Meta prüft jede WhatsApp-Formulierung, bevor sie eine Unterhaltung eröffnen kann."
+    ],
+    "after": [
+      "Eine Vorlage lässt sich mit <strong>Vorlage einfügen</strong> auch in eine Antwort im Posteingang setzen."
+    ]
+  },
+  "outbox": {
+    "title": "Prüfen, was ein Agent vorbereitet hat",
+    "steps": [
+      "Lassen Sie einen Kanal-Verwalter Ihren Team-Agenten mit <strong>Auf Anfrage</strong> zum Text- oder E-Mail-Kanal hinzufügen. Bitten Sie ihn in einer Unterhaltung mit diesem Agenten, Nachrichten zur Prüfung vorzubereiten, statt sie zu senden.",
+      "Der Agent veröffentlicht eine Karte, die sagt, wie viele er vorbereitet hat. Drücken Sie <strong>In der Outbox prüfen</strong> oder öffnen Sie <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>.",
+      "Öffnen Sie eine Nachricht. Zuerst kommt die Nachricht, mit Empfänger und Absender. Darunter zeigt <strong>Warum diese Nachricht</strong>, weshalb der Agent sie gewählt hat, was er gefunden hat und die Belege.",
+      "Ist ein Teil der Begründung erledigt? Drücken Sie seine Überschrift, um ihn einzuklappen. Er bleibt für jede Nachricht eingeklappt, die Sie auf diesem Gerät öffnen; drücken Sie erneut, um ihn zu öffnen.",
+      "Ändern Sie bei Bedarf Betreff oder Text. <strong>Meine Änderungen rückgängig machen</strong> stellt die Fassung des Agenten wieder her.",
+      "Drücken Sie <strong>E-Mail senden</strong> oder <strong>Text senden</strong> oder <strong>Planen…</strong>, um sie später zu senden. Die nächste Nachricht öffnet sich."
+    ],
+    "after": [
+      "Nicht richtig? <strong>An Agenten zurücksenden…</strong> bittet um eine Neufassung mit Ihrer Notiz, die auf alle Nachrichten derselben Anfrage angewendet werden kann. <strong>Überspringen</strong> legt eine beiseite; <strong>Erneut prüfen</strong> holt sie zurück.",
+      "Um einen Agenten einzurichten, der eine Liste von Unternehmen recherchiert und für jedes eine Nachricht vorbereitet, siehe <salesAgent>Einen Vertriebsrecherche-Agenten einrichten</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Die Outbox mit einer Liste vorbereiteter E-Mails zur Prüfung und einer geöffneten daneben: zuerst die E-Mail, dann warum der Agent diese Person gewählt hat.",
+      "caption": "Jede vorbereitete Nachricht trägt die Gründe und Belege des Agenten, sodass Sie schnell entscheiden können."
+    }
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Ein Stapel, der gerade eingerichtet wird. Es wird nichts gesendet."
+      },
+      {
+        "term": "Vorgeschlagen",
+        "meaning": "Ein Agent hat den Stapel geschrieben und wartet darauf, dass eine Person ihn genehmigt."
+      },
+      {
+        "term": "Geplant",
+        "meaning": "Der Stapel geht zur angezeigten Zeit hinaus. Brechen Sie ihn ab, um etwas zu ändern."
+      },
+      {
+        "term": "Wird gesendet",
+        "meaning": "Nachrichten gehen einige pro Minute hinaus."
+      },
+      {
+        "term": "Pausiert",
+        "meaning": "Der Versand ist angehalten. Die Seite zeigt, ob er auf Sie wartet oder von selbst weiterläuft."
+      },
+      {
+        "term": "Nicht gesendet",
+        "meaning": "Eine Person auf der Liste wurde ausgelassen, mit dem Grund: hat mit STOP geantwortet, keine Einwilligung, keine Nummer oder ein Stapel in den letzten 24 Stunden."
+      },
+      {
+        "term": "Unbestätigt",
+        "meaning": "Der Anbieter hat die Nachricht angenommen, aber nie gemeldet, ob sie angekommen ist. Sie wird nicht erneut gesendet, damit niemand sie zweimal erhält."
+      },
+      {
+        "term": "Zu prüfen",
+        "meaning": "Eine vorbereitete Nachricht, die in der Outbox auf eine Person wartet."
+      },
+      {
+        "term": "Beim Agenten",
+        "meaning": "Eine Nachricht, die Sie mit einer Notiz zurückgeschickt haben und auf die Neufassung des Agenten wartet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Stapel erreicht höchstens 500 Personen, und niemand erhält mehr als einen Stapel in 24 Stunden.",
+      "Marketing-SMS erhalten einen Abmeldehinweis, Marketing-E-Mails einen Abmeldelink, beides wird für Sie ergänzt.",
+      "Schlägt ein Agent einen Stapel vor, genehmigt ein Verwalter dieses Kanals ihn über die Karte in dessen Unterhaltung.",
+      "Sie können WhatsApp-Stapel einrichten und deren Vorlagen freigeben lassen, aber WhatsApp-Stapel werden noch nicht zugestellt. Nutzen Sie vorerst Text oder E-Mail.",
+      "Die Outbox funktioniert für Text- und E-Mail-Kanäle. Der Personal Assistant bereitet keine Outbox-Nachrichten vor; das macht ein Agent des Kanals."
+    ]
+  }
+}
