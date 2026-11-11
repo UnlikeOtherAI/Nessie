@@ -1,0 +1,110 @@
+{
+  "intro": "Þú vinnur með umboðsmanni eins og með samstarfsfélaga: þú spyrð í samtali eða rás, hann vinnur verkið og svarar þar. Á meðan hann vinnur geturðu fylgst með, bætt við einhverju sem hann þarf að vita eða stöðvað hann. Þegar hann þarf ákvörðun spyr hann þig á spjaldi.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann.",
+      "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
+      "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
+      "Í rás skrifarðu <strong>@</strong> og nafn umboðsmannsins."
+    ]
+  },
+  "start": {
+    "title": "Hefja samtal",
+    "steps": [
+      "Opnaðu umboðsmanninn úr valmyndinni, eða ýttu á <strong>Opna samtal</strong> á síðu hans.",
+      "Veldu fyrra samtal, eða ýttu á <strong>Nýtt samtal</strong>. Hvert samtal heldur sínu eigin samhengi, þannig að nýtt efni er best að hefja frá grunni.",
+      "Skrifaðu það sem þú þarfnast, eins og þú myndir gera við samstarfsfélaga, og hengdu við skrár ef þær hjálpa. <strong>Prófaðu að spyrja</strong> býður upp á nokkrar hugmyndir í tómu samtali.",
+      "Umboðsmaðurinn svarar í samtalinu. Staða hans birtist í listanum við hvert samtal."
+    ]
+  },
+  "channels": {
+    "title": "Umboðsmenn í rás",
+    "items": [
+      "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
+      "Nefndu umboðsmanninn með <strong>@</strong> til að spyrja hann um eitthvað. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo að aðalspjallið haldist læsilegt; í samtali þar sem þú ert einn svarar hann í aðalspjallinu.",
+      "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀.",
+      "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni."
+    ]
+  },
+  "watch": {
+    "title": "Fylgstu með vinnunni",
+    "text": "Á meðan umboðsmaður vinnur birtist blaðra í lok samtalsins með nafni hans og nýjustu hugsun. Veldu hana til að opna hugsanaferlið: hvert skref, verkfæri og niðurstöðu hingað til. Síða umboðsmannsins sýnir það sama undir <strong>Virkni</strong> → <strong>Núna</strong>.",
+    "figureAlt": "Tveir umboðsmenn að störfum: hver blaðra sýnir nafn umboðsmannsins, nýjustu hugsun hans og hnappa til að gera hlé og stöðva",
+    "figureCaption": "Blaðra vinnandi umboðsmanns, með hléhnappi og stöðvunarhnappi."
+  },
+  "steer": {
+    "title": "Breyttu um stefnu á meðan hann vinnur",
+    "steps": [
+      "Skrifaðu í samtalið á meðan umboðsmaðurinn er enn að vinna. Skilaboðareiturinn segir <strong>hann les þetta í næsta skrefi sínu</strong>.",
+      "Sendu það. Umboðsmaðurinn tekur skilaboðin þín upp áður en næsta skref hans hefst og aðlagar sig, án þess að byrja upp á nýtt.",
+      "Til að segja umboðsmanninum eitthvað einum skaltu skrifa í hugsanaferli hans í staðinn. Þau skilaboð eru <strong>geymd í hugsanaferlinu</strong> í stað þess að birtast í samtalinu, og þú sérð hvar umboðsmaðurinn las þau."
+    ],
+    "notes": [
+      "Þegar umboðsmaðurinn getur ekki tekið við skilaboðum meðan á keyrslu stendur segir reiturinn <strong>hann sér þetta eftir að hann lýkur</strong> í staðinn.",
+      "Ef keyrslunni lýkur áður en hann las skilaboð úr hugsanaferlinu er þeim merkt <strong>las ekki þetta</strong>. Sendu þau aftur ef þau skipta enn máli."
+    ]
+  },
+  "stop": {
+    "title": "Stöðvaðu keyrslu",
+    "steps": [
+      "Ýttu á stöðvunarhnappinn á blöðru umboðsmannsins í samtalinu eða svarþræðinum, eða á stöðu hans á síðu umboðsmannsins. Blaðran er einnig með hléhnapp.",
+      "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð.",
+      "Það sem hann hefur þegar gert helst í samtalinu. Þegar tilkynning um stöðvaða eða í bið keyrslu býður upp á <strong>Halda áfram</strong> tekur umboðsmaðurinn upp þráðinn þar sem hann stöðvaðist."
+    ],
+    "document": "Þegar umboðsmaður skrifar skjal í rauntíma hefur skjalið sína eigin <strong>Stöðva</strong>: <strong>Stöðva — ekkert er vistað</strong>. <strong>Fela</strong> heldur honum áfram að skrifa í bakgrunni."
+  },
+  "approvals": {
+    "title": "Svaraðu því sem hann spyr um",
+    "intro": "Áður en aðgerð sem þarfnast manneskju fer fram stöðvast umboðsmaðurinn og birtir spjald í samtalinu sem hann vinnur í. Spjaldið segir hvað hann vill gera og hvers vegna.",
+    "steps": [
+      "Lestu spjaldið. <strong>Sýna upplýsingar</strong> opnar allan tölvupóstinn, athugasemdina eða breytinguna sem hann vill gera.",
+      "Ýttu á <strong>Samþykkja</strong>, eða <strong>Senda</strong> fyrir tölvupóst, til að leyfa honum að halda áfram. Umboðsmaðurinn heldur áfram þar sem hann stöðvaðist.",
+      "Ýttu á <strong>Hætta við</strong> til að hafna. Umboðsmaðurinn framkvæmir þá aðgerð ekki."
+    ],
+    "notes": [
+      "Hvert spjald er svarað einu sinni. Spjald sem enginn svarar rennur út og ekkert gerist.",
+      "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga Umboðsmannahönnuðarins hefur til dæmis <strong>Samþykkja</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
+      "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
+      "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
+      "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr."
+    ],
+    "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
+    "figureCaption": "Spjald er spurningin og svarið á einum stað."
+  },
+  "cards": {
+    "title": "Spjöld og örugg innsláttur",
+    "items": [
+      "Umboðsmenn nota spjöld fyrir allt sem þú ættir að ákveða eða fylla út: drög að tölvupósti til sendingar, val milli valkosta, áætlun til samþykktar.",
+      "Þegar þú ýtir á hnapp á spjaldi skrifast venjuleg skilaboð frá þér í samtalið, þannig að allir geta séð hvað var ákveðið og af hverjum.",
+      "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu."
+    ]
+  },
+  "failures": {
+    "title": "Þegar eitthvað fer úrskeiðis",
+    "items": [
+      "Ef keyrsla mistekst segir umboðsmaðurinn í samtalinu hvers vegna, með orðum: líkan sem er upptekið, skilríki sem þarf að uppfæra, samtal sem er of langt fyrir líkanið.",
+      "Síða umboðsmannsins skráir þær undir <strong>Virkni</strong> → <strong>Keyrslur sem mistókust</strong>.",
+      "Flestar villur segja hver getur lagað þær. Spurðu aftur þegar búið er að laga þær."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Í keyrslu</strong> — umboðsmaðurinn er að vinna núna.",
+      "<strong>Í biðröð</strong> — hann byrjar um leið og hann getur.",
+      "<strong>Bíður samþykkis</strong> — hann birti spjald og bíður eftir manneskju.",
+      "<strong>Þarfnast svars</strong> — hann spurði þig spurningar.",
+      "<strong>Lokið</strong>, <strong>Mistókst</strong>, <strong>Hætt við</strong> — hvernig síðasta keyrsla lauk."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Samtal þitt við Persónulega aðstoðarmanninn þinn, eða við innbyggðan umboðsmann, er einkamál þitt, og þar vinnur umboðsmaðurinn samkvæmt þínum heimildum.",
+      "Umboðsmenn svara í þeirri lengd sem samstarfsfélagi myndi gera. Biddu um meiri útskýringu og þeir veita hana.",
+      "Umboðsmaður getur skipulagt vinnu síðar þegar þú biður hann um það; sjá <automations>kveikjur og sjálfvirkni</automations>.",
+      "Til að setja upp umboðsmann, verkfæri hans og líkan hans, sjá <agents>umboðsmenn</agents>."
+    ]
+  }
+}
