@@ -44,12 +44,13 @@
   "columns": {
     "title": "Colúin",
     "text": [
-      "Baineann gach colún le céim: <strong>Le déanamh</strong>, <strong>Ar siúl</strong>, <strong>Athbhreithniú</strong> nó <strong>Déanta</strong>. Is í an chéim atá i gceist le stádas ticéid a leanúint, mar sin oibríonn gníomhairí agus ceadanna cibé ainm a thugann tú ar an gcolún."
+      "Is iad ainmneacha colún a roghnaíonn tú ar chláir shaincheaptha. Ní thaispeántar rialuithe mapála céime agus stáit foinse ach nuair a bhíonn foinse nasctha ag an gclár sin. Coinnítear stádais ticéad reatha agus sreafaí oibre gníomhaire nuair a athainmníonn tú nó nuair a athordaíonn tú colúin. Is é an t-ord sa liosta seo an t-ord ó chlé go deas ar an gclár."
     ],
     "steps": [
       "Oscail <strong>Socruithe clár…</strong> → <strong>Colúin</strong>.",
-      "Chun ceann a chur leis, clóscríobh ainm in aice le <strong>Cuir colún leis</strong>, roghnaigh a chéim agus roghnaigh <strong>Cuir colún leis</strong>. Tá emoji roghnach.",
-      "Athainmnigh colún trína ainm a chur in eagar; bog é leis na saigheada; athraigh a chéim leis an roghchlár in aice leis.",
+      "Chun ceann a chur leis, clóscríobh ainm in aice le <strong>Cuir colún leis</strong>, agus roghnaigh <strong>Cuir colún leis</strong>. Tá emoji roghnach.",
+      "Athainmnigh colún trí a ainm a chur in eagar. Tarraing a handle trí-bharra suas nó síos chun an t-ord a athrú. Le méarchlár, dírigh ar an handle, brúigh Spás, úsáid na saigheada suas agus síos, agus brúigh Spás arís chun é a scaoileadh. Cealaíonn Escape bogadh.",
+      "Má tá foinse nasctha ag an gclár seo, roghnaigh céim gach colúin agus na stáit sheachtracha a thaispeánann sé. Ní thaispeánann foinsí nasctha le cláir eile rialuithe mapála anseo; féach <sources>Foinsí cláir nasctha</sources>.",
       "Baineann <strong>Scrios</strong> colún. Bogtar a thicéid go dtí an chéad cholún den chéim chéanna; ní scriostar aon obair."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Cineálacha ticéad agus eipicí",
     "text": [
-      "Deir cineál ticéid cad is ticéad ann: fabhtanna, gné, jab dearaidh. Tá a chineálacha féin ag gach clár; tosaíonn clár nua le Fabhtanna, Gnéithe agus Eipic. Bainistigh iad i <strong>Socruithe clár…</strong> → <strong>Cineálacha</strong>: cuireann <strong>Cineál nua</strong> ceann leis le hainm, dath agus marc, agus is féidir gach cineál a athainmniú, a athdhathú, a athordú nó a scriosadh. Nuair a scriostar cineál, fiafraítear cén cineál ba cheart a ghlacadh ina áit ag a chuid ticéad."
+      "Deir cineál ticéid cad is ticéad ann: fabhtanna, gné, jab dearaidh. Tá a chineálacha féin ag gach clár; tosaíonn clár nua le Fabhtanna, Gnéithe agus Eipic. Oscail <strong>Socruithe clár…</strong> → <strong>Cineálacha</strong>. Roghnaigh an peann <strong>Cuir in eagar</strong> in aice le cineál, athraigh a ainm, agus roghnaigh <strong>Sábháil</strong> nó <strong>Cealaigh</strong>. Is iad na rialuithe dath agus marc a athraíonn cuma an chineáil. Tarraing an handle trí-bharra céanna a úsáidtear ar chluaisín na gColún chun cineálacha a athordú; oibríonn rialuithe méarchláir mar an gcéanna. Is é an t-ord seo an t-ord a thaispeántar nuair a roghnaítear cineál ticéid.",
+      "<strong>Cineál nua</strong> cuireann ceann leis le hainm, dath agus marc. Is ticéad caighdeánach nó eipic é cineál, rogha a dhéantar nuair a chruthaítear é. Nuair a scriostar cineál, fiafraítear cén cineál ba cheart a ghlacadh ina áit ag a chuid ticéad."
     ]
   },
   "epics": {

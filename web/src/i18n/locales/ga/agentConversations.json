@@ -13,8 +13,10 @@
     "title": "Tosaigh comhrá",
     "steps": [
       "Oscail an gníomhaire ón roghchlár, nó brúigh <strong>Oscail comhrá</strong> ar a leathanach.",
-      "Roghnaigh comhrá roimhe seo, nó brúigh <strong>Comhrá nua</strong>. Coinníonn gach comhrá a chomhthéacs féin, mar sin is fearr ábhar nua a thosú as an nua.",
-      "Scríobh cad a theastaíonn uait, mar a scríobhfá chuig comhghleacaí, agus cuir comhaid ceangailte má chabhraíonn siad. Cuireann <strong>Bain triail as ag iarraidh</strong> roinnt smaointe ar fáil i gcomhrá folamh.",
+      "Tá bosca teachtaireachta ar leathanach tosaigh an ghníomhaire. Scríobh ann cad a theastaíonn uait, mar a scríobhfá chuig comhghleacaí, agus cuir comhaid ceangailte má chabhraíonn siad. Ar ríomhaire is féidir leat tosú ag clóscríobh a luaithe a osclaítear an leathanach; ar fhón tá an bosca ag bun an scáileáin.",
+      "Seol é. Tosaíonn sé sin comhrá nua le do theachtaireacht mar an chéad cheann ann, agus osclaítear é. Coinníonn gach comhrá a chomhthéacs féin, mar sin is fearr ábhar nua a thosú sa bhealach sin.",
+      "Nó brúigh ceist faoi <strong>Bain triail as ag iarraidh</strong> chun í a sheoladh mar do chéad teachtaireacht. Go dtí go labhraíonn tú leis an ngníomhaire tairgeann sé ceist amháin; ina dhiaidh sin, trí cinn a tharraingítear ó do chomhráite le déanaí leis.",
+      "Chun leanúint le hábhar roimhe seo, roghnaigh a chomhrá ón liosta ina ionad. Osclaíonn <strong>Comhrá nua</strong> sa liosta sin comhrá folamh.",
       "Freagraíonn an gníomhaire sa chomhrá. Taispeántar a stádas sa liosta in aice le gach comhrá."
     ]
   },
@@ -80,6 +82,22 @@
       "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála sábháilte. Téann an méid a chlóscríobhann tú díreach chuig an áit a dteastaíonn sé; ní fheiceann an gníomhaire riamh é agus ní bhíonn sé le feiceáil sa chomhrá."
     ]
   },
+  "files": {
+    "title": "Faigh comhad ó chomhrá",
+    "intro": "Gach comhad a seoltar i gcomhrá, ag tú féin, ag duine eile nó ag gníomhaire, tá sé ar a chluaisín <strong>Comhaid</strong>. Ní gá duit scrollú siar go dtí an teachtaireacht ar tháinig sé léi.",
+    "steps": [
+      "Oscail an comhrá agus roghnaigh <strong>Comhaid</strong> sa sraith cluaisíní os cionn na dteachtaireachtaí.",
+      "Taispeántar na comhaid mar thíleanna, is nuaí ar dtús. Taispeánann pictiúr é féin; taispeánann comhad ar bith eile deilbhín dá chineál. Tá ainm an chomhaid faoi gach tíle, agus feictear an t-ainm iomlán nuair a dhíríonn tú air.",
+      "Brúigh tíle chun an comhad a oscailt. As sin is féidir leat <strong>Íoslódáil</strong> é nó <strong>Sábháil go Docs</strong>.",
+      "Nuair a bhíonn níos mó comhad i gcomhrá ná mar a oireann ar leathanach amháin, bogann <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> faoi na tíleanna idir na leathanaigh."
+    ],
+    "notes": [
+      "Le gníomhaire, clúdaíonn an cluaisín gach comhrá a bhí agat leis agus a snáithe freagartha, ní hamháin an comhrá atá oscailte.",
+      "I gcomhrá le gníomhaire amháin, bíonn nasc lena ainm, mar <strong>Doiciméid Scout</strong>, ag barr an chluaisín. Osclaíonn sé na doiciméid a choinníonn an gníomhaire ar a leathanach féin. Tá sé ann do ghníomhairí a rinne daoine, nuair is féidir leat a ndoiciméid a oscailt. Ní choinníonn an Cúntóir Pearsanta agus na gníomhairí ionsuite doiciméid dá gcuid féin, mar sin ní thaispeántar nasc ina gcomhráite.",
+      "Feiceann tú na comhaid a fhéadfaidh tú a oscailt amháin. Ní liostaítear comhad ar theachtaireacht scriosta a thuilleadh.",
+      "Feictear comhad a seoladh agus an cluaisín ar oscailt an chéad uair eile a osclaíonn tú an cluaisín."
+    ]
+  },
   "failures": {
     "title": "Nuair a théann rud éigin mícheart",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Tá do chomhrá le do Chúntóir Pearsanta, nó le gníomhaire ionsuite, príobháideach duit féin, agus oibríonn an gníomhaire ann le do chuid ceadanna.",
       "Freagraíonn gníomhairí ar an bhfad a fhreagródh comhghleacaí. Iarr níos mó sonraí agus tabharfaidh siad iad.",
+      "Mura féidir comhrá a thosú, fanann do theachtaireacht sa bhosca agus feictear an chúis os a cionn, ionas nach gcailltear aon rud a scríobh tú.",
+      "Nuair a bheidh comhrá agat le gníomhaire, taispeánann a leathanach tosaigh <strong>Tosaigh leis an gcomhrá is déanaí</strong> sa chúinne bun. Nuair a bhíonn sé ar siúl, osclaíonn an gníomhaire a roghnaíonn tú sa roghchlár do chomhrá is déanaí in ionad an leathanaigh tosaigh. Roghnaigh an gníomhaire arís ó laistigh den chomhrá sin chun filleadh ar an leathanach tosaigh, áit ar féidir leat é a mhúchadh.",
       "Is féidir le gníomhaire obair a sceidealú don todhchaí nuair a iarrann tú air; féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
-      "Chun gníomhaire, a uirlisí agus a shamhail a shocrú, féach <agents>gníomhairí</agents>."
+      "Chun treoracha, uirlisí agus samhail gníomhaire a léamh nó a athrú, brúigh <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil de do chomhrá leis; féach <agents>gníomhairí</agents>."
     ]
   }
 }
