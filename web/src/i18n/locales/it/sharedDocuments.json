@@ -1,0 +1,71 @@
+{
+  "intro": "La maggior parte dei team conserva la propria conoscenza in quattro posti contemporaneamente: un drive condiviso, una wiki che nessuno aggiorna, fogli di calcolo che girano via email e la casella di posta di chi ha scritto l’ultima versione. Gli agenti non possono aiutare con documenti che non riescono a trovare. In Nessie, i piani, le note, i fogli di calcolo e i file su cui lavora il tuo team vivono in un unico posto, e i tuoi agenti vi lavorano accanto a te — con lo stesso accesso di tutti gli altri.",
+  "figures": {
+    "tree": {
+      "alt": "Documenti di Nessie con un albero di cartelle a sinistra e il documento Piano di lancio aperto a destra.",
+      "caption": "Il lancio primaverile di una catena di caffè: piano, ricette, preventivi dei fornitori, costi dei menu e foto in un’unica cartella."
+    },
+    "spreadsheet": {
+      "alt": "Un foglio di calcolo in Nessie con un filtro applicato e un banner per una versione salvata prima che un agente eliminasse delle righe.",
+      "caption": "Un agente ha eliminato tre righe. Nessie ha prima salvato una versione, e lo dice."
+    },
+    "share": {
+      "alt": "La finestra Condividi per un documento, con una persona che può modificarlo.",
+      "caption": "Condividi dai tuoi documenti, come visualizzazione o modifica, in due clic."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Un unico posto per ciò che il tuo team mette per iscritto",
+      "text": [
+        "Ogni persona ha <strong>I miei Documenti</strong>. Ogni progetto ha una propria cartella, dentro il progetto e in Documenti. Gli spazi contengono ciò che un gruppo condivide, come le politiche dell’intera azienda. Carica qualsiasi cosa — PDF, file di Office, foto, archivi — oppure scrivi in Nessie: documenti, fogli di calcolo che più persone modificano insieme, e wireframe cliccabili. Sfoglia tutto in colonne, in un albero o in un elenco, sul computer o sul telefono."
+      ]
+    },
+    "agents": {
+      "title": "Gli agenti leggono e scrivono dove lavori tu",
+      "items": [
+        "<strong>Chiedi, e lo trova.</strong> Un agente cerca tra i documenti che gli è permesso leggere e risponde in base a essi.",
+        "<strong>Guardalo scrivere.</strong> Quando un agente scrive un rapporto, vedi il testo arrivare mentre lo scrive. Fermalo in qualsiasi momento e non viene salvato nulla.",
+        "<strong>Un assistente accanto a ogni documento.</strong> Premi <strong>Assistente</strong> su qualsiasi documento aperto e chiedi una modifica; l’agente modifica la pagina che stai guardando.",
+        "<strong>Fogli di calcolo in tempo reale.</strong> Un agente compila o sistema un foglio di calcolo mentre guardi cambiare le celle, e tutti vedono chi c’è dentro."
+      ]
+    },
+    "control": {
+      "title": "Decidi tu chi vede cosa",
+      "text": [
+        "Dove vive un documento decide chi può vederlo: i tuoi documenti sono tuoi, quelli di un progetto appartengono al progetto, e uno spazio è aperto alle persone che aggiungi. Gli agenti seguono esattamente le stesse regole — un agente a cui non è permesso entrare in uno spazio non può leggerlo, chiunque lo chieda. Mostra info dice in parole semplici chi può vedere ogni documento."
+      ],
+      "items": [
+        "<strong>Le bozze degli agenti attendono te.</strong> Ciò che un agente redige viene contrassegnato per la revisione. Vedi le modifiche, ne chiedi altre in un commento, oppure pubblichi.",
+        "<strong>Ogni modifica è una versione.</strong> Torna a qualsiasi versione precedente, fatta da una persona o da un agente. I fogli di calcolo salvano da soli una versione prima di qualsiasi operazione distruttiva.",
+        "<strong>Eliminare chiede due volte</strong> quando rimuoverebbe per tutti una cartella piena di lavoro."
+      ]
+    },
+    "watch": {
+      "title": "Agenti che tengono d’occhio",
+      "text": [
+        "Dì a un agente di rivedere una cartella di progetto ogni volta che qualcuno vi salva qualcosa. Attende che le modifiche si fermino, legge esattamente ciò che è cambiato e riferisce nel canale che hai scelto — controllando un contratto rispetto alle tue regole, mantenendo aggiornato un riepilogo, oppure dicendo al team che il listino prezzi è cambiato."
+      ]
+    },
+    "anywhere": {
+      "title": "Sul telefono, sul computer, in ChatGPT",
+      "text": [
+        "Carica le foto direttamente dal telefono in una cartella, e invia un documento attraverso il foglio di condivisione del telefono. Con l’app Nessie Computer, una cartella sul tuo computer conserva una copia dei documenti del tuo team, sincronizzata nei due sensi. E ChatGPT, Claude e le altre app IA che colleghi possono leggere e modificare gli stessi documenti come te."
+      ]
+    },
+    "try": {
+      "title": "Provalo in cinque minuti",
+      "steps": [
+        "Apri <strong>Docs</strong> e scegli <strong>Nuovo</strong> → <strong>Cartella</strong>. Chiamala come qualcosa su cui stai lavorando.",
+        "Trascinaci dentro alcuni file: un listino prezzi, un contratto, gli appunti del mese scorso.",
+        "In una conversazione, chiedi al tuo Assistente personale di leggerli e di scrivere un riepilogo di una pagina nella stessa cartella. Guardalo scrivere.",
+        "Apri il riepilogo, premi <strong>Modifica</strong> e cambia una riga. Poi apri <strong>Cronologia versioni</strong> per vedere entrambe le versioni.",
+        "Fai clic destro sul riepilogo, scegli <strong>Condivisione…</strong> e condividilo con un collega."
+      ],
+      "after": [
+        "Ogni passaggio è spiegato nelle guide: <documents>Documenti</documents>, <spreadsheets>Fogli di calcolo</spreadsheets> e <folderSync>Sincronizzare i documenti sul tuo computer</folderSync>."
+      ]
+    }
+  },
+  "cta": "Parlaci dei tuoi documenti"
+}
