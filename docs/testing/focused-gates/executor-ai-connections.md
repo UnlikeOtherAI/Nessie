@@ -40,9 +40,9 @@ see [runtime custody](../../executor-protocol/managed-runtime-custody.md).
 
 ## ChatGPT connection model choice in Nessie
 
-The API's `test:chatgpt-auth` Turbo gate includes
-`api/test/personal-connection-model.test.ts`. Run it with a dedicated migrated
-`DATABASE_URL`. It covers owner/selected-team isolation, current signed catalogue
+Run `pnpm exec turbo run test:chatgpt-model --filter=@nessie/api --concurrency=2`
+with a dedicated migrated `DATABASE_URL`. The same six cases remain in
+`test:chatgpt-auth` for full personal-inference regression coverage. It covers owner/selected-team isolation, current signed catalogue
 and account source, optimistic revisions, private agent and built-in overlay
 updates, unchanged run pins and refusal while a pinned task is active.
 
@@ -50,6 +50,8 @@ Run `pnpm --filter @nessie/admin test:e2e:chatgpt-model` locally, with free
 worktree ports. It uses the existing local-inference fixture and real shared
 controls at 1280/390 px, both doorways, all seven locales, and save refusal/retry.
 It captures no images unless `CHATGPT_MODEL_SCREENSHOTS` names a directory.
+Keep PostgreSQL near the test process: the full authority suite uses short interactive
+transactions and must not be verified over an SSH database tunnel.
 Browser checks never run in CI. Actual account discovery and provider inference
 still require the signed installed computer and the person's OAuth sign-in.
 
