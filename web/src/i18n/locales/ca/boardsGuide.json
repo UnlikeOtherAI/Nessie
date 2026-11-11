@@ -44,12 +44,13 @@
   "columns": {
     "title": "Columnes",
     "text": [
-      "Cada columna pertany a una etapa: <strong>Per fer</strong>, <strong>En curs</strong>, <strong>Revisió</strong> o <strong>Fet</strong>. L'etapa és el que segueix l'estat d'un tiquet, de manera que els agents i les aprovacions continuen funcionant independentment del nom que donis a la columna."
+      "Els taulers personalitzats fan servir els noms de columna que tries. Els controls d’assignació d’etapa i d’estat de la font només apareixen quan aquell tauler té una font connectada. Els estats de tiquet i els fluxos d’agents existents es conserven en canviar el nom o l’ordre de les columnes. L’ordre d’aquesta llista és l’ordre d’esquerra a dreta del tauler."
     ],
     "steps": [
       "Obre <strong>Configuració del tauler…</strong> → <strong>Columnes</strong>.",
-      "Per afegir-ne una, escriu un nom al costat de <strong>Afegeix una columna</strong>, tria la seva etapa i tria <strong>Afegeix una columna</strong>. Un emoji és opcional.",
-      "Canvia el nom d'una columna editant-lo; mou-la amb les fletxes; canvia la seva etapa amb el menú del costat.",
+      "Per afegir-ne una, escriu un nom al costat de <strong>Afegeix una columna</strong>, després tria <strong>Afegeix una columna</strong>. Un emoji és opcional.",
+      "Canvia el nom d’una columna editant-lo. Arrossega la seva nansa de tres barres amunt o avall per canviar l’ordre. Amb el teclat, enfoca la nansa, prem Espai, fes servir les fletxes amunt i avall i després prem Espai per deixar-la anar. Escape cancel·la un moviment.",
+      "Si aquest tauler té una font connectada, tria l’etapa de cada columna i els estats externs que mostra. Les fonts connectades a altres taulers no afegeixen controls d’assignació aquí; consulta <sources>Fonts de tauler connectades</sources>.",
       "<strong>Suprimeix</strong> elimina una columna. Els seus tiquets passen a la primera columna de la mateixa etapa; no se suprimeix cap feina."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipus de tiquet i èpiques",
     "text": [
-      "Un tipus de tiquet indica què és un tiquet: un error, una funcionalitat, una feina de disseny. Cada tauler té els seus propis tipus; un tauler nou comença amb Error, Funcionalitat i Èpica. Gestiona'ls a <strong>Configuració del tauler…</strong> → <strong>Tipus</strong>: <strong>Tipus nou</strong> n'afegeix un amb un nom, un color i una marca, i cada tipus es pot reanomenar, canviar de color, reordenar o suprimir. En suprimir un tipus, es pregunta quin tipus han de prendre en lloc seu els seus tiquets."
+      "Un tipus de tiquet indica què és un tiquet: un error, una funcionalitat, una feina de disseny. Cada tauler té els seus propis tipus; un tauler nou comença amb Error, Funcionalitat i Èpica. Obre <strong>Configuració del tauler…</strong> → <strong>Tipus</strong>. Tria el botó de llapis <strong>Edita</strong> al costat d’un tipus, canvia’n el nom i després tria <strong>Desa</strong> o <strong>Cancel·la</strong>. Els controls de color i de marca canvien com apareix. Arrossega la mateixa nansa de tres barres de la pestanya Columnes per reordenar els tipus; els controls de teclat funcionen igual. Aquest és l’ordre que es mostra en triar el tipus d’un tiquet.",
+      "<strong>Tipus nou</strong> n’afegeix un amb un nom, un color i una marca. Un tipus és un tiquet estàndard o una èpica, que es tria en crear-lo. En suprimir un tipus es pregunta quin tipus han de prendre els seus tiquets en lloc seu."
     ]
   },
   "epics": {

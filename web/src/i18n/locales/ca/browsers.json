@@ -19,7 +19,7 @@
       "<strong>Hi inicia la sessió una persona, no l'agent.</strong> Obres el navegador de l'equip des de la teva pròpia conversa, inicies la sessió al compte com ho fas sempre i confirmes que es comparteixi amb l'equip. A partir d'aleshores, els agents amb accés al navegador poden fer servir aquest compte.",
       "<strong>Les contrasenyes són cosa de les persones.</strong> Quan una pàgina demana una contrasenya o un codi, l'introdueixes en una targeta d'entrada segura. L'agent no la veu mai ni apareix en cap conversa.",
       "<strong>El que és personal continua sent personal.</strong> Els teus comptes personals —el correu privat, el banc— són accessos personals que només es fan servir en la teva conversa privada amb els teus agents. Ningú més de l'equip hi pot accedir.",
-      "<strong>Un interruptor per agent.</strong> L'accés al navegador es controla amb un interruptor a la pestanya Accés de l'agent. Si no el té activat, l'agent no obre el navegador."
+      "<strong>Un interruptor per agent.</strong> L’accés al navegador és un interruptor a <strong>Avançat</strong> → <strong>Accés</strong> de l’agent. Un agent sense ell no obre mai el navegador."
     ]
   },
   "control": {

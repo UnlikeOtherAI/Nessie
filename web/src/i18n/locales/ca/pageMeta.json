@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Documentació",
-    "sections": {
-      "guides": "Com fer servir Nessie",
-      "setup": "Configurar i connectar"
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Crea agents, parla amb ells i posa’ls a treballar amb programacions i esdeveniments."
+      },
+      "projects": {
+        "label": "Projectes i taulers",
+        "summary": "Organitza la feina en projectes, taulers i tiquets, i fes-ne el seguiment en taulers de control."
+      },
+      "documents": {
+        "label": "Documents",
+        "summary": "Escriu, comparteix i sincronitza documents i fulls de càlcul amb persones i agents."
+      },
+      "clients": {
+        "label": "Clients i vendes",
+        "summary": "Respon els clients a tots els canals, mantén el CRM i contacta amb les llistes."
+      },
+      "computers": {
+        "label": "Ordinadors",
+        "summary": "Dona als agents un ordinador de veritat i fes-los funcionar amb els models d’IA que ja tens."
+      },
+      "connect": {
+        "label": "Instal·la i connecta",
+        "summary": "Instal·la Nessie, fes servir la seva API i connecta ChatGPT, Claude i les eines MCP."
+      }
+    },
+    "menu": {
+      "expand": "Mostra les pàgines de {{category}}"
     },
     "search": {
       "label": "Cerca a la documentació",
