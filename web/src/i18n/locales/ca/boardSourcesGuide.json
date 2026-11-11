@@ -41,7 +41,7 @@
       "<strong>Estats</strong>: a quina etapa de columna pertany cadascun dels estats del proveïdor. Tria un <strong>Per defecte</strong> per columna, de manera que en moure una targeta a Nessie se sàpiga quin estat fer servir.",
       "<strong>Camps</strong>: si cadascun dels camps del proveïdor s'importa, per exemple com a etiquetes, o bé <strong>No s'importa</strong>.",
       "<strong>Persones</strong>: qui és qui al proveïdor dins de Nessie. Les persones es fan coincidir <strong>Per correu electrònic</strong> quan el proveïdor comparteix una adreça; tria la resta. Qui quedi <strong>Sense vincular</strong> mantindrà el seu nom del proveïdor a la targeta.",
-      "<strong>Mode d'escriptura</strong>: <strong>Només lectura</strong> deixa el proveïdor al capdavant, de manera que un moviment que canviaria l'etapa d'una tasca es rebutja. <strong>Lectura i escriptura</strong> permet que un moviment al tauler mogui la incidència al proveïdor, amb el compte que la va connectar."
+      "<strong>Mode d'escriptura</strong>: <strong>Només lectura</strong> deixa el proveïdor al capdavant, de manera que un moviment que canviaria l'etapa d'un tiquet es rebutja. <strong>Lectura i escriptura</strong> permet que un moviment al tauler mogui la incidència al proveïdor, amb el compte que la va connectar."
     ]
   },
   "sync": {
@@ -53,7 +53,7 @@
   "watchers": {
     "title": "Avisa les persones quan canvia la feina connectada",
     "text": [
-      "<strong>Configuració del tauler…</strong> → <strong>Observadors</strong> indica les persones que reben un avís quan una tasca connectada es mou o es reassigna al proveïdor després d'haver-se importat per primera vegada. Els canvis fets a Nessie, i les tasques pròpies de Nessie, no els avisen."
+      "<strong>Configuració del tauler…</strong> → <strong>Observadors</strong> indica les persones que reben un avís quan un tiquet connectat es mou o es reassigna al proveïdor després d'haver-se importat per primera vegada. Els canvis fets a Nessie, i els tiquets propis de Nessie, no els avisen."
     ]
   },
   "linear": {
@@ -82,8 +82,8 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "Una tasca connectada mostra la clau del proveïdor i un enllaç de retorn a la incidència.",
-      "En el mode de només lectura, el proveïdor és qui mana sobre l'estat, l'assignat i el títol d'una tasca. Els comentaris escrits a Nessie es queden a Nessie.",
+      "Un tiquet connectat mostra la clau del proveïdor i un enllaç de retorn a la incidència.",
+      "En el mode de només lectura, el proveïdor és qui mana sobre l'estat, l'assignat i el títol d'un tiquet. Els comentaris escrits a Nessie es queden a Nessie.",
       "Els camps de prioritat i personalitzats no es tornen a escriure al proveïdor.",
       "Els taulers de Projectes de GitHub són només de lectura.",
       "En eliminar un tauler, s'ofereix moure les seves fonts a un altre tauler amb les seves tasques; consulta <boards>Taulers i tasques</boards>."
