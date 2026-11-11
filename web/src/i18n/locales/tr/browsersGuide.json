@@ -1,0 +1,92 @@
+{
+  "intro": "Bir ajan bir tarayıcı kullandığında — bir web sitesinde rezervasyon yapmak, sipariş vermek, paylaşım yapmak ya da bir şeye bakmak için — her adımı sohbetten izleyebilir, tarayıcıyı başka bir işle uğraşırken kendi penceresinde tutabilir ve istediğiniz an kontrolü devralabilirsiniz. Siz kontrolde olduğunuzda ajan bekler; kontrolü geri verdiğinizde kaldığı yerden devam eder.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Sohbette.</strong> Ajan tarayıcısını kullanırken, canlı görüntüsü sohbetin sağ alt köşesinde, mesaj kutusunun üstünde durur.",
+      "<strong>Tarayıcı sütunu.</strong> Ajanla olan bir sohbetin sağındaki şeritte <strong>Tarayıcı</strong>’ya basın. Telefonda <strong>Tarayıcı</strong>, sohbetin üst başlığındadır.",
+      "<strong>Kendi tarayıcınız.</strong> Kendinizle olan sohbetinizi açın ve <strong>Tarayıcı</strong>’ya basın. Ajanlarınızın kullandığı hesaplara oturum açtığınız yer burasıdır.",
+      "<strong>Tarayıcı kullanabilecekler.</strong> Ajanı açın, ardından <strong>Erişim</strong>’i seçin ve <strong>Bulut tarayıcısı</strong> altındaki <strong>Tarayıcı</strong> anahtarını bulun."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "steps": [
+      "Bir bulut tarayıcısı hesabı bağlayın. Kendi hesabınız ayarlarınızdaki <strong>Bağlı hesaplar</strong> altına girer; bir kuruluş sahibi ya da yöneticisi şirketin ya da bir ekibin hesabını <strong>Şirket bağlantıları</strong> altında bağlar. Nessie bulut tarayıcılarını Browserbase üzerinde çalıştırır.",
+      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Tarayıcı</strong>’yı açın. Bu anahtarı olmayan bir ajan asla tarayıcı açmaz.",
+      "Ajanın kullanması gereken hesaplara <signIn>Oturumlar ve parolalar</signIn> bölümünde anlatıldığı gibi bir kez oturum açın."
+    ]
+  },
+  "watch": {
+    "title": "Çalışmasını izleyin",
+    "text": "Köşedeki görüntü, ajanın tarayıcısının canlı hâlidir. Altında tek bir satır kontrolün kimde olduğunu söyler — ajan çalışırken <strong>Ada kontrolde</strong> — yanında bir <strong>Kontrolü al</strong> düğmesi vardır. Tarayıcıyı, daha büyük olduğu Tarayıcı sütununda açmak için görüntüye basın.",
+    "alt": "Ajan Ada ile bir sohbet. Sağ alt köşede, bir havayolu web sitesindeki tarayıcısının küçük canlı bir görüntüsü; altında “Ada kontrolde” yazısı ve bir Kontrolü al düğmesi.",
+    "caption": "Ada bir uçuş rezerve ediyor; sohbet tarayıcısını köşesinde gösteriyor."
+  },
+  "dot": {
+    "title": "Gizleyin, küçültün ya da ayırın",
+    "text": "Görüntünün sağ üst köşesindeki küçük noktanın üzerine gelin; üç düğmeye açılır:",
+    "items": [
+      "<strong>Kırmızı — Önizlemeyi gizle.</strong> Bu tarayıcı için görüntüyü gizler. Ajan devam eder ve açtığı bir sonraki tarayıcı yeniden görünür. Bunu görmek için şeritteki <strong>Tarayıcı</strong>’ya basın.",
+      "<strong>Sarı — Önizlemeyi küçült.</strong> Görüntüyü aynı köşede küçük bir hapa katlar. Görüntüyü geri getirmek için hapa basın.",
+      "<strong>Yeşil — Kendi penceresinde aç.</strong> Tarayıcıyı ekranınızda istediğiniz yere koyabileceğiniz bir pencereye taşır."
+    ],
+    "alt": "Köşe noktası açılmış tarayıcı görüntüsü; kırmızı, sarı ve yeşil düğmelerle.",
+    "caption": "Nokta, Önizlemeyi gizle, Önizlemeyi küçült ve Kendi penceresinde aç seçeneklerine açılır."
+  },
+  "window": {
+    "title": "Kendi penceresinde tutun",
+    "text": "Pencere diğer pencerelerinizin üstünde kalır; böylece başka bir uygulamada çalışırken izlemeye devam edebilirsiniz. Nessie Masaüstü’nde bu, uygulamanın bir penceresidir; Chrome ve Edge’de tarayıcının kendi resim içinde resim penceresidir. Safari ve Firefox bir pencere oluşturamaz; bu yüzden orada Tarayıcı sütununu kullanırsınız. Pencere açıkken köşedeki görüntü kenara çekilir; pencereyi kapattığınızda geri gelir.",
+    "videoLabel": "Bir kişi, ajan Ada’nın bir uçuşu rezerve etmesini izler, tarayıcısını kendi penceresine taşır, pencereyi büyütür, bir koltuk seçmek için kontrolü alır ve geri verir.",
+    "videoCaption": "Bu videodaki ajan eylemleri senaryolu ve uydurma bir havayolunun web sitesinde gerçekleşmektedir.",
+    "sizesTitle": "Her boyutta neler görünür",
+    "sizes": [
+      "<strong>Küçük:</strong> yalnızca sayfa. Kimin kontrolde olduğunu ve <strong>Kontrolü al</strong> düğmesini görmek için üzerine gelin.",
+      "<strong>Daha geniş:</strong> <strong>Geri</strong>, <strong>İleri</strong>, <strong>Yenile</strong>, sayfanın adresi ve kontrolün kimde olduğu.",
+      "<strong>Daha büyük:</strong> ayrıca üstte ajanın sekmeleri. Çubuk, gösterdiği sayfanın rengini alır."
+    ],
+    "sizesAlt": "Aynı tarayıcı penceresi üç boyutta: yalnızca sayfa; geri, ileri, yenile ve adresli sayfa; ve ayrıca üstte sekmelerle sayfa."
+  },
+  "take": {
+    "title": "Kontrolü alın ve geri verin",
+    "steps": [
+      "<strong>Kontrolü al</strong>’a basın — köşedeki görüntüde, Tarayıcı sütununda ya da pencerede. Köşeden, tarayıcı tam ekran açılır.",
+      "Satır artık <strong>Kontrol sizde</strong> yazar ve pencerenin etrafındaki yeşil çerçeve sayfanın sizin olduğunu gösterir. Kendi tarayıcınızda olduğu gibi tıklayın, kaydırın ve yazın; daha büyük bir pencere size adres çubuğunu, sekmeleri ve Geri, İleri ve Yenile düğmelerini de verir.",
+      "Ajan bekler: tarayıcıda denediği her şey, siz geri verene kadar reddedilir. Yine de sohbeti okur; bu yüzden neyi değiştirdiğinizi ona söyleyin.",
+      "<strong>Ada’ya geri ver</strong>’e basın. Ajan, sayfadan bıraktığınız yerden devam eder."
+    ],
+    "alt": "“Kontrol sizde” yazısı ve bir Ada’ya geri ver düğmesi olan tarayıcı penceresi; pencerenin etrafında yeşil bir çerçeve ve havayolunun sayfasında seçilmiş 12A koltuğu.",
+    "someone": "Satırda <strong>Kontrol başka birinde</strong> yazıyorsa, tarayıcıyı başka bir kişi kullanıyordur. <strong>Kontrolü al</strong>, o kişi geri verene kadar soluk kalır."
+  },
+  "signIn": {
+    "title": "Oturumlar ve parolalar",
+    "items": [
+      "<strong>Bir kez oturum açın.</strong> Kendinizle olan sohbetinizi açın, <strong>Tarayıcı</strong>’ya basın, <strong>Ekip</strong>’i seçin ve hesaba her zamanki gibi oturum açın. Nessie, oturumun tüm ekiple paylaşıldığını onaylamanızı ister. Bundan sonra tarayıcı erişimi olan ajanlar o hesapta çalışır.",
+      "<strong>Kişisel olan kişisel kalır.</strong> Kendi hesaplarınız için <strong>Kişisel</strong>’i seçin. Bunlar yalnızca kendi ajanlarınızla olan özel sohbetlerinizde kullanılır.",
+      "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, ajan bunu sohbetteki bir kartla sizden ister. Yazdığınız şey doğrudan o sayfadaki alana gider; ajan onu hiç görmez ve sohbette saklanmaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "note": "Ada, ajanın adının yerine kullanılmıştır.",
+    "items": [
+      { "term": "Ada kontrolde", "meaning": "Ajan tarayıcıda çalışıyor. İzleyebilir ya da kontrolü alabilirsiniz." },
+      { "term": "Kontrol sizde", "meaning": "Tarayıcıyı kullanıyorsunuz. Siz geri verene kadar ajan bekler." },
+      { "term": "Kontrol başka bir pencerede", "meaning": "Kontrolü başka bir pencerede ya da sekmede aldınız. <strong>Burada kontrolü al</strong>, kontrolü bu pencereye taşır." },
+      { "term": "Kontrol başka birinde", "meaning": "Tarayıcıyı başka bir kişi kullanıyor. O geri verene kadar izleyebilirsiniz." },
+      { "term": "Kontrol kimsede değil", "meaning": "Tarayıcı açık ve kimse kullanmıyor." },
+      { "term": "Yalnızca görüntüleme", "meaning": "Bu tarayıcıyı izleyebilirsiniz ama kullanamazsınız; yalnızca özel sahibi kullanabilir." },
+      { "term": "Tarayıcı kapatıldı", "meaning": "Ajan tarayıcıyı bitirdi. Kendi penceresi, biraz sonra kendiliğinden kapanır." }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Köşedeki görüntü her bir buçuk saniyede bir güncellenir; Tarayıcı sütunu ve kendi penceresi ise daha sık güncellenir.",
+      "Köşedeki görüntü yalnızca izler. Çalıştığınız pencereyi kapatırsanız kontrolünüz kendiliğinden biter ve ajan devam edebilir.",
+      "Telefonda ya da sohbet çok darsa, köşede görüntü yoktur; sohbetin üst başlığındaki <strong>Tarayıcı</strong>’yı kullanın.",
+      "Ajanın indirdiği ekran görüntüleri ve dosyalar, ekibinizin görebileceği Belgeler’e kaydedilir.",
+      "Kendi bilgisayarınızda Nessie’ye yerleşik olan Nessie Browser, zaten kendi penceresi olarak açılır. Henüz sohbette bir görüntü göstermiyor."
+    ]
+  }
+}
