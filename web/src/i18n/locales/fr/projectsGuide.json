@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "À quoi servent les projets",
+    "text": [
+      "Un projet regroupe un travail du début à la fin : ses tableaux et tickets, ses documents, ses conversations et ses tableaux de bord. Personnes et agents y travaillent côte à côte, et toute personne qui l’ouvre voit la même image de ce qui est fait, de ce qui accuse du retard et de qui détient quoi."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "items": [
+      "<strong>Projets</strong> dans la navigation principale liste les projets de votre équipe. Développez-en un pour accéder à sa <strong>Vue d’ensemble</strong>, à ses <strong>Tableaux</strong>, à ses <strong>Docs</strong>, à ses <strong>Tableaux de bord</strong> et à ses <strong>Réglages</strong>.",
+      "<strong>Parcourir tous les projets</strong>, sous la liste, affiche chaque projet de votre organisation, y compris ceux dont vous ne faites pas partie.",
+      "<strong>Nouveau projet</strong>, sous la liste, et <strong>Créer</strong> → <strong>Projet</strong> en démarrent un nouveau.",
+      "Sur un téléphone, appuyer sur un projet ouvre son tableau ; les autres sections se trouvent dans la même liste."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Vous devez être connecté à une équipe. Un projet appartient à l’équipe dans laquelle vous travaillez, et rien de ce qu’il contient n’est affiché aux autres équipes."
+    ]
+  },
+  "create": {
+    "title": "Créer un projet",
+    "steps": [
+      "Dans <strong>Projets</strong>, choisissez <strong>Nouveau projet</strong>.",
+      "Donnez-lui un <strong>Nom</strong>.",
+      "Choisissez sa <strong>Visibilité</strong> : <strong>Public</strong> ou <strong>Protégé</strong>. Vous pourrez la modifier plus tard.",
+      "Choisissez <strong>Créer le projet</strong>."
+    ],
+    "after": [
+      "Le nouveau projet comporte un seul tableau, <strong>Tableau principal</strong>, avec les colonnes À faire, En cours, À vérifier et Terminé, ainsi que les types de tickets Bug, Fonctionnalité et Epic. Renommez-les ou modifiez-les à votre guise ; voir <boards>Tableaux et tickets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "La vue d’ensemble",
+    "text": [
+      "<strong>Vue d’ensemble</strong> est la page d’accueil du projet. Ses tuiles ouvrent <strong>Tableaux</strong>, <strong>Docs</strong>, <strong>Tableaux de bord</strong>, <strong>Canaux</strong>, <strong>Personnes</strong> et <strong>Réglages</strong>, chacune avec un bref compteur : tickets ouverts, date de la dernière modification des documents, nombre de canaux et de personnes.",
+      "Sous les tuiles, <strong>Votre travail</strong> liste les tickets ouverts qui vous sont assignés, avec des compteurs pour <strong>En retard</strong>, <strong>Urgent</strong>, <strong>En échec</strong> et <strong>En attente d’approbation</strong>. <strong>Derniers documents</strong> liste ce qui a été rédigé ou modifié le plus récemment."
+    ]
+  },
+  "people": {
+    "title": "Personnes et visibilité",
+    "text": [
+      "Les membres sont les personnes qui travaillent sur le projet. Tout membre, ainsi que tout propriétaire ou administrateur de l’organisation, peut modifier le projet : ses réglages, ses personnes, ses tableaux, ses colonnes et ses champs."
+    ]
+  },
+  "addPeople": {
+    "title": "Ajouter ou retirer des personnes",
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> du projet et choisissez <strong>Personnes</strong>. <strong>Membres</strong>, en haut de la plupart des pages du projet, ouvre la même liste.",
+      "Sous <strong>Ajouter à ce projet</strong>, trouvez la personne et choisissez <strong>Ajouter</strong>.",
+      "Pour retirer quelqu’un, choisissez <strong>Retirer du projet</strong> à côté de son nom."
+    ],
+    "after": [
+      "Si le projet reflète une équipe de votre fournisseur de connexion, ses personnes y sont gérées, et la liste l’indique."
+    ]
+  },
+  "visibility": {
+    "title": "Public ou protégé",
+    "items": [
+      "<strong>Public</strong> : toute personne de l’organisation peut trouver le projet et l’ouvrir.",
+      "<strong>Protégé</strong> : seuls les membres et les administrateurs peuvent l’ouvrir. Tous les autres le voient avec un cadenas dans <strong>Parcourir tous les projets</strong>, avec son nom, sa description et ses membres, afin de savoir à qui s’adresser."
+    ],
+    "after": [
+      "Modifiez-la dans <strong>Réglages</strong> → <strong>Général</strong> → <strong>Visibilité</strong>. La page indique aussitôt ce que cette modification signifie."
+    ]
+  },
+  "agents": {
+    "title": "Les agents dans un projet",
+    "text": [
+      "Les agents ne sont pas membres ; ils travaillent dans un projet selon ce que vous leur donnez. Assignez un ticket à un agent, ajoutez un agent à l’un des canaux du projet, ou laissez le Project Manager configurer un tableau afin que les agents prennent le travail d’eux-mêmes. <boards>Tableaux et tickets</boards> explique chacun de ces points.",
+      "Le travail de code que font les agents sur vos ordinateurs est décrit dans <development>Développement</development>. Les ordinateurs partagés avec le projet sont listés sous <strong>Réglages</strong> → <strong>Ordinateurs</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, conversations et tableaux de bord",
+    "items": [
+      "<strong>Docs</strong> est l’espace de documents propre au projet : notes, tableurs, fichiers et dossiers. Toute personne qui peut ouvrir le projet peut les lire, et les agents qui travaillent sur les tickets du projet peuvent les utiliser.",
+      "<strong>Canaux</strong> dans la vue d’ensemble ouvre la conversation la plus active du projet. Pour en ajouter une, rendez-vous dans <strong>Canaux</strong> de la navigation principale, ouvrez le menu sur la ligne du projet et choisissez <strong>Ajouter un canal au projet</strong>.",
+      "<strong>Tableaux de bord</strong> affiche des chiffres en direct provenant des services que le projet relie. Démarrez-en un à partir d’un <strong>Tableau de bord vierge</strong>, ou décrivez ce que vous voulez avec <strong>Demander à Dashboard Designer</strong> ; voir <dashboards>Tableaux de bord</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nom, description et image",
+    "text": [
+      "<strong>Réglages</strong> → <strong>Général</strong> contient le <strong>Nom</strong>, la <strong>Description</strong> et l’<strong>Image du projet</strong> : un émoji ou une photo téléversée. Les modifications s’enregistrent au fur et à mesure. Toute personne de l’organisation peut lire le nom, la description et les membres, même d’un projet protégé."
+    ]
+  },
+  "shortcut": {
+    "title": "Ajouter un raccourci",
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> du projet → <strong>Général</strong>.",
+      "Activez <strong>Ajouter à la barre latérale / à la barre d’onglets</strong>."
+    ],
+    "after": [
+      "Le projet dispose désormais de son propre emplacement dans votre barre latérale, ou dans la barre d’onglets sur un téléphone, avec son image. Le raccourci vous est strictement personnel : il ne modifie la navigation de personne d’autre, et vous n’avez pas besoin de pouvoir modifier le projet pour l’ajouter. Un projet archivé, ou que vous ne pouvez plus ouvrir, disparaît de la liste."
+    ]
+  },
+  "archive": {
+    "title": "Archiver un projet",
+    "steps": [
+      "Dans <strong>Projets</strong>, ouvrez le menu sur la ligne du projet.",
+      "Choisissez <strong>Archiver le projet</strong>, puis confirmez avec <strong>Archiver le projet</strong>."
+    ],
+    "after": [
+      "Un projet archivé passe dans <strong>Projets archivés</strong>, en bas de la liste. Tout ce qu’il contient reste consultable, mais personne ne peut le modifier ni y ajouter de documents, de tableaux ou de tableaux de bord, et ses tableaux de bord conservent les données qu’ils avaient. Pour le restaurer, ouvrez le menu de sa ligne à cet endroit et choisissez <strong>Restaurer</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Supprimer un projet",
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> du projet → <strong>Général</strong>.",
+      "Sous <strong>Supprimer le projet</strong>, choisissez <strong>Supprimer le projet</strong>, puis <strong>Supprimer</strong>."
+    ],
+    "after": [
+      "La suppression est irréversible. Nessie la refuse tant que le projet contient encore des documents ou que des ordinateurs sont partagés avec lui, et vous renvoie vers chacun d’eux, afin que rien ne soit perdu par inadvertance. Un projet reflétant une équipe ne peut pas être supprimé. Si vous voulez simplement le mettre de côté, archivez-le plutôt."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "items": [
+      "<strong>Membre</strong> : une personne ajoutée au projet. Les membres peuvent le modifier.",
+      "<strong>Public</strong> et <strong>Protégé</strong> : qui peut ouvrir le projet, comme indiqué ci-dessus.",
+      "<strong>Favori</strong> : les projets que vous avez marqués d’une étoile, conservés en haut de votre liste.",
+      "<strong>Archivé</strong> : en lecture seule jusqu’à ce que quelqu’un le restaure."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un projet appartient à une seule équipe. Les équipes d’une organisation sont séparées : une autre équipe ne voit jamais vos projets, même ses administrateurs.",
+      "Seuls les membres, ainsi que les propriétaires et administrateurs de l’organisation, peuvent modifier un projet. Tous les autres qui peuvent l’ouvrir peuvent le lire et travailler sur les tickets qui leur sont confiés."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "La vue d’ensemble d’un projet : la liste Projets à gauche, avec le projet développé en Vue d’ensemble, Tableaux, Docs, Tableaux de bord et Réglages ; à droite, des tuiles pour Tableaux, Docs, Tableaux de bord, Canaux, Personnes et Réglages au-dessus du travail de la personne et des derniers documents.",
+      "caption": "La vue d’ensemble d’un projet, avec ses sections dans la liste Projets."
+    },
+    "create": {
+      "alt": "La fenêtre Créer un projet avec un champ Nom, un choix de Visibilité réglé sur Public et un bouton Créer le projet.",
+      "caption": "Création d’un projet."
+    },
+    "people": {
+      "alt": "Les réglages Personnes du projet : trois membres avec leurs adresses e-mail et un bouton de retrait, et en dessous Ajouter à ce projet avec un bouton Ajouter.",
+      "caption": "Réglages → Personnes."
+    },
+    "archive": {
+      "alt": "Une fenêtre intitulée Archiver le menu de lancement du Printemps ? expliquant que tout reste consultable mais que personne ne peut modifier, avec les boutons Annuler et Archiver le projet.",
+      "caption": "Archiver garde tout lisible."
+    }
+  }
+}
