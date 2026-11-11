@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "智能体的回答由模型撰写。通常，这是你的组织通过 Nessie 提供、以团队积分付费的模型。Nessie Computer 则允许智能体改用你自己电脑上的 AI：你已付费的 AI 套餐，或运行在你自有硬件上的模型。",
+      "无论哪种方式，智能体都保留在 Nessie 中：它的指令、工具、权限和对话都不会迁移。只有每个回答的撰写工作会在别处完成。"
+    ]
+  },
+  "kinds": {
+    "title": "两种不同的东西",
+    "text": [
+      "它们在模型列表中看起来相似，但并不相同，而这一差别关系到你的数据会去往何处。"
+    ],
+    "terms": [
+      {
+        "term": "你自己的 AI 套餐：Codex 或 Claude Code",
+        "meaning": "Codex 或 Claude Code 已安装并登录在你的电脑上。Nessie Computer 会将每个请求交给它，再由该程序依据你自己的套餐将其发送给 OpenAI 或 Anthropic。模型运行在他们的云端，而不在你的电脑上。Nessie 不为此收取任何费用，也不使用团队积分。"
+      },
+      {
+        "term": "你托管的模型：Ollama 或其他模型服务器",
+        "meaning": "模型权重运行在你控制的硬件上：Ollama，或任何能够响应 OpenAI 聊天 API 的服务器，例如 llama.cpp、LM Studio、vLLM 或 Strata。它可以位于电脑本身上，也可以位于你本地网络中的另一台机器上。请求从 Nessie Computer 发往该服务器，而不会发往其他任何地方。"
+      }
+    ],
+    "after": [
+      "在这两种情况下，Nessie 依然会构建请求，因此智能体的上下文——对话以及它为完成工作而读取的内容——都会被传送到那台电脑，若使用套餐，则还会进一步传送给 OpenAI 或 Anthropic。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>管理后台</strong> › <strong>AI 模型</strong> › <strong>人员自有电脑上的 AI</strong>：决定人们是否可以在自己的电脑上使用 AI。仅限组织所有者和管理员。",
+      "电脑上的 Nessie Computer，顶部选择团队，然后打开 <strong>AI</strong> 选项卡：<strong>在此电脑上</strong>下显示 Claude Code 和 Codex，以及<strong>模型服务器</strong>。",
+      "智能体的<strong>设置</strong>选项卡 › <strong>模型</strong>，位于<strong>你的电脑</strong>下：你在此处进行选择。",
+      "<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>AI 推理提供方</strong>：每台电脑的本地模型，可进行<strong>暂停本地模型</strong>和<strong>断开本地模型</strong>操作。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "在该电脑上安装 Nessie Computer，并将其添加到你工作所在的团队。参阅<setup>设置 Nessie Computer</setup>。",
+      "若使用套餐：在该电脑上安装并登录 Codex 或 Claude Code。",
+      "若使用托管模型：Ollama 或其他模型服务器正在运行，并已加载你想要的模型。Nessie 绝不会替你下载或启动模型。",
+      "一个你拥有的智能体。只有电脑的所有者可以为其自己的智能体选择该电脑的 AI。"
+    ]
+  },
+  "allow": {
+    "title": "允许在人们自己的电脑上使用 AI",
+    "text": [
+      "组织所有者或管理员只需操作一次。此操作只允许进行设置，而不会选定任何人的电脑或模型。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>AI 模型</strong>，并在<strong>哪个组织的 AI 模型</strong>下选择你的组织。",
+      "在<strong>人员自有电脑上的 AI</strong>下，开启<strong>允许人们在自己的电脑上使用 AI</strong>。此时它会显示为<strong>对所有人开启</strong>。",
+      "若要防止每个团队自行更改此设置，请同时开启<strong>为每个团队锁定</strong>。"
+    ],
+    "after": [
+      "在<strong>哪个组织的 AI 模型</strong>下选择一个团队，即可仅为该团队设置此项。团队无法开启组织已关闭的内容；而由已锁定的组织设置的团队，则会显示<strong>由组织锁定</strong>。"
+    ]
+  },
+  "plan": {
+    "title": "使用 Codex 或 Claude Code",
+    "steps": [
+      "在电脑上，登录 Codex 或 Claude Code 一次：在终端中运行 <code>codex</code> 或 <code>claude</code>。",
+      "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong>。在<strong>在此电脑上</strong>下，该程序会显示它所登录的账户，且<strong>提供给团队</strong>处于开启状态。",
+      "在 Nessie 中，打开智能体的<strong>设置</strong> › <strong>模型</strong>。在<strong>你的电脑</strong>下，选择<strong>Codex 在</strong>或<strong>Claude Code 在</strong>，再选择该电脑的名称。",
+      "阅读字段下方的说明——你的提示词和回复将依据你的套餐发送至 OpenAI 或 Anthropic——然后保存。"
+    ],
+    "after": [
+      "更多细节，包括登出时该怎么办：<agents>在 Codex 或 Claude Code 上运行</agents>。"
+    ],
+    "figure": {
+      "alt": "某个团队的 Nessie Computer AI 选项卡：Claude Code 已登录且“提供给团队”已开启，Codex 未安装，没有 ChatGPT 套餐，并有一个在线的模型服务器 Studio GPU，显示其报告的模型。",
+      "caption": "AI 选项卡显示这台电脑向所选团队提供的内容：Claude Code 和 Codex 使用各自的登录账户，以及你添加的模型服务器。"
+    }
+  },
+  "server": {
+    "title": "添加模型服务器",
+    "text": [
+      "在电脑本身上使用其常用端口的 Ollama 会被自动发现。其他任何服务器——或位于其他地方的 Ollama——只需通过其地址添加一次。"
+    ],
+    "steps": [
+      "在电脑上打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong>。",
+      "在<strong>模型服务器</strong>下，按下<strong>添加模型服务器</strong>。",
+      "<strong>名称</strong>：任何你能认出的名字，例如“Studio GPU”。它就是智能体模型列表中显示的名称。",
+      "<strong>服务器地址</strong>：其 API 的地址，通常以 <code>/v1</code> 结尾。位于此电脑上、端口为 8080 的服务器地址为 <code>http://127.0.0.1:8080/v1</code>。",
+      "<strong>运行位置</strong>：<strong>在此电脑上</strong>，或对于另一台机器选择<strong>在我的本地网络上</strong>。",
+      "<strong>API 密钥（可选）</strong>：仅当你的服务器要求时才填写。",
+      "按下<strong>保存服务器</strong>。服务器响应后，会显示<strong>在线</strong>，并列出它报告的模型。"
+    ],
+    "after": [
+      "<strong>检查连接</strong>会重新询问每个服务器。服务器上的<strong>管理</strong>可以更改其名称、地址或密钥，也可以将其移除。",
+      "Nessie 会使用服务器声称拥有的模型，并采用其报告的上下文大小和图像支持情况。该地址应指向你硬件上真正的模型服务器，而不是云服务的中继；Nessie 无法分辨两者的区别。"
+    ],
+    "figure": {
+      "alt": "Nessie Computer 的 AI 选项卡，已打开模型服务器表单：名称、服务器地址、运行位置设为“在此电脑上”，以及可选的 API 密钥。",
+      "caption": "在该电脑上，每个团队只需添加一次模型服务器。之后，智能体的模型列表会显示其报告的每个模型。"
+    }
+  },
+  "network": {
+    "title": "另一台机器上的服务器",
+    "text": [
+      "当模型运行在另一台机器上时（例如办公室里的 GPU 机器），请选择<strong>在我的本地网络上</strong>。只有运行 Nessie Computer 的电脑需要访问它；服务器机器无需从 Nessie 获取任何东西，但它必须监听该电脑可以访问的地址，而不能仅监听自身的回环地址。"
+    ],
+    "items": [
+      "可接受：回环地址、私有地址（<code>10.x.x.x</code>、<code>172.16.x.x</code>–<code>172.31.x.x</code>、<code>192.168.x.x</code>）以及私有 IPv6 地址（<code>fc00::/7</code>），或仅解析为这些地址的主机名。",
+      "会被拒绝：公共地址、链路本地地址，以及这些范围之外的 VPN 地址段，例如 Tailscale 的 <code>100.x.x.x</code>。解析结果同时包含私有和公共地址的主机名也会被拒绝。",
+      "若要让智能体使用该服务器，运行 Nessie Computer 的电脑必须处于开机并已连接的状态。"
+    ]
+  },
+  "choose": {
+    "title": "为智能体选择它",
+    "steps": [
+      "打开智能体的<strong>设置</strong>选项卡，进入<strong>模型</strong>。",
+      "打开模型字段。在<strong>你的电脑</strong>下，选择模型；来自你所添加服务器的模型，会以该服务器的名称命名，例如“Studio GPU · qwen3:8b”。在字段中输入即可按任一名称搜索。",
+      "保存。随后，智能体的页面会显示它的运行位置。"
+    ],
+    "after": [
+      "电脑上不需要任何批准：选择并保存本身即是批准，并且只有电脑的所有者可以这样做。"
+    ]
+  },
+  "check": {
+    "title": "检查它是否正常工作",
+    "steps": [
+      "在对话中向智能体提出一个简短的问题。",
+      "检查它是否作答，以及对话标题或其页面是否显示了它运行所在的电脑。",
+      "如果它没有作答，请阅读其模型字段下方的消息、<strong>管理后台</strong> › <strong>电脑</strong>中该电脑的<strong>在此电脑上运行的 AI</strong>，以及你设置中的 <strong>AI 推理提供方</strong>。这些词语的含义见下文。"
+    ],
+    "after": [
+      "显示为<strong>在线</strong>的电脑，并不代表其模型可用：连接状态与模型服务器分别报告。Nessie Computer 运行期间，会不断尝试自行重新连接，因此请打开它，而不要断开电脑连接或重新添加它。"
+    ]
+  },
+  "share": {
+    "title": "让你的团队使用它",
+    "text": [
+      "团队智能体在你的电脑上运行时，只有在你将该电脑与团队中的每个人共享的情况下，才会为你的队友作答：在电脑列表的<strong>访问</strong>菜单中，或在其<strong>人员</strong>选项卡中选择<strong>团队中所有人</strong>。随后，你的队友会看到该电脑的“运行于”信息，并标明它与你的团队共享。关闭共享后，他们的下一条消息就会等待你处理。",
+      "所有人共享该电脑的处理能力，通常一次只处理一个请求。请求会依次等待，没有人可以插队。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "在线",
+        "meaning": "模型服务器已作答，并报告了它的模型。"
+      },
+      {
+        "term": "离线",
+        "meaning": "Nessie Computer 或模型服务器没有响应。请在该电脑上打开 Nessie Computer，并检查服务器是否正在运行。"
+      },
+      {
+        "term": "未报告任何模型",
+        "meaning": "服务器已作答，但未列出任何模型。请在其上加载一个模型，然后按下<strong>检查连接</strong>。"
+      },
+      {
+        "term": "本地模型繁忙——新消息正在排队等待",
+        "meaning": "其他人的请求正在该电脑上运行。你的请求将紧接其后运行。"
+      },
+      {
+        "term": "本地模型未与你的团队共享",
+        "meaning": "该智能体运行在一位队友的电脑上，而对方尚未将其与团队共享。只有对方本人可以共享它。"
+      },
+      {
+        "term": "请重新选择",
+        "meaning": "模型已更改或已从服务器中移除。请在智能体的模型字段中重新选择它，然后保存。"
+      },
+      {
+        "term": "已登出、已在此电脑上关闭、未在此电脑上",
+        "meaning": "适用于 Codex 和 Claude Code：请重新登录、将<strong>提供给团队</strong>重新开启，或安装该程序。参阅<agents>在 Codex 或 Claude Code 上运行</agents>。"
+      },
+      {
+        "term": "已暂停",
+        "meaning": "有人按下了<strong>暂停本地模型</strong>，或电脑的所有者将其暂停。请在该电脑上将其恢复。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "你电脑上的智能体绝不会退回到云端模型。若电脑关机，智能体会告诉你原因并等待。",
+      "Codex 和 Claude Code 不属于本地模型。它们依据你的套餐，运行在 OpenAI 和 Anthropic 的云端。",
+      "同时添加到两个组织的电脑，会为每个组织分别保留独立的模型服务器和权限。",
+      "在一台电脑上，每个团队最多可以保存 32 个模型服务器。",
+      "更改服务器地址或将其移除，意味着需要重新为智能体选择模型；模型绝不会自行迁移到另一台服务器。"
+    ]
+  }
+}
