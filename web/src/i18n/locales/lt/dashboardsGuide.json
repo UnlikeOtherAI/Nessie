@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Kam skirti skydeliai",
+    "text": [
+      "Skydelis rodo gyvus skaičius iš paslaugų, kurias prijungia projektas, ir iš paties projekto užduočių: avarijos per dieną, atviros problemos, kiek darbo baigta kiekvieną savaitę. Prijungti duomenys gali atsinaujinti pagal tvarkaraštį, kiekvienas valdiklis nurodo, kiek seni jo skaičiai, ir visi projekto nariai skaito tą patį skydelį, todėl niekas neperkuria ataskaitos tam pačiam klausimui atsakyti du kartus."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Skydeliai</strong>. Puslapyje išvardyti projekto skydeliai, o virš sąrašo — <strong>Ieškoti skydelių</strong>.",
+      "Projekto <strong>Apžvalga</strong> turi plytelę <strong>Skydeliai</strong>, kuri atveria tą patį sąrašą, ir po vieną gyvą plytelę kiekvienam skydeliui su jo pavadinimu po ja. Pasirinkite plytelę, kad atidarytumėte tą skydelį.",
+      "Pokalbyje skydelis, kurį parodo agentas, atsiranda kaip mažas gyvas vaizdas žinutėje. Pasirinkite vaizdą, kad atidarytumėte skydelį šalia pokalbio; žr. <share>Bendrinti vieną pokalbyje</share>.",
+      "Atidarytame skydelyje <strong>Skydelių kūrėjas</strong> atveria pokalbį, kuriame skydelis kuriamas ir keičiamas."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Reikia projekto; žr. <projects>Projektai</projects>. Projekto nariai ir organizacijos savininkai bei administratoriai gali jame sukurti skydelį.",
+      "Skaičiams iš kitos paslaugos paruoškite tos paslaugos API interneto adresą ir, jei paslauga reikalauja, žetoną. Projekto užduočių skydeliui nei vieno, nei kito nereikia."
+    ]
+  },
+  "build": {
+    "title": "Sukurkite vieną su Skydelių kūrėju",
+    "text": [
+      "Skydelių kūrėjas yra agentas, kuris kuria skydelius. Jūs aprašote, ką norite stebėti; jis suranda duomenis ir išdėsto valdiklius."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Skydeliai</strong> ir pasirinkite <strong>Klausti Skydelių kūrėjo</strong>. Projekte, kuriame dar nėra skydelių, tą patį daro <strong>Pradėti skydelio pokalbį</strong>. Naujas skydelis atsidaro su šalia esančiu Skydelių kūrėjo pokalbiu.",
+      "Paprastais žodžiais pasakykite, ką norite matyti ir iš kur imami skaičiai. Pavyzdžiui: „Parodyk avarijas per dieną ir dažniausias atviras problemas iš mūsų klaidų sekimo įrankio https://errors.example.com/api“, arba „Kiek užduočių baigėme kiekvieną savaitę šį ketvirtį?“",
+      "Skydelių kūrėjas perskaito duomenis, patikrina, ką jie grąžina, sukuria skydelį ir jam suteikia pavadinimą. Kai jam ko nors reikia iš jūsų, jis klausia.",
+      "Kai skydelis paruoštas, Skydelių kūrėjas parodo jį pokalbyje kaip gyvą peržiūrą ir pasako, ką sukūrė. Skydelis šalia pokalbio pildosi, kai pridedamas kiekvienas valdiklis.",
+      "Norėdami ką nors pakeisti, pasakykite tame pačiame pokalbyje: „padaryk tendenciją aukštesnę“, „sudėk lenteles greta“, „pridėk kortelę atvirom problemom“. Skydelis keičiasi vietoje."
+    ],
+    "after": [
+      "Galite prikabinti ir CSV, JSON ar Excel failą bei paprašyti skydelio iš jo. Importuotas failas neatsinaujina: skydelis rodo failą tokį, koks buvo, kai jį prikabinote.",
+      "Pokalbis priklauso skydeliui. Jo antraštėje parašyta <strong>Bendrinama su visais, kas gali pasiekti šį skydelį</strong>: jie visi gali jį skaityti ir rašyti jame. Atverkite jį bet kada su <strong>Skydelių kūrėju</strong> skydelio viršuje.",
+      "Kol įjungtas <strong>Sekti pakeitimus</strong>, skydelis apibrėžia ką tik pakeistus valdiklius ir slenka prie pirmojo. Išjunkite jį skydelio viršuje, jei norite likti toje pačioje vietoje."
+    ]
+  },
+  "widgets": {
+    "title": "Ką gali rodyti skydelis",
+    "text": [
+      "Skydelis sudarytas iš valdiklių, ir kiekvienas tipas atsako į vieną klausimą. Prašykite jų šiais žodžiais arba savais."
+    ],
+    "items": [
+      "<strong>Skaičiaus kortelė</strong>: koks skaičius yra dabar. Kortelė taip pat gali rodyti, kiek jis pasikeitė, palyginti su ankstesniu laikotarpiu, mažą tendencijos liniją po skaičiumi, piktogramą ir detalių eilutę. Pokytis žalias, kai tai gera žinia, ir raudonas, kai ne, todėl klaidų sumažėjimas rodomas žaliai.",
+      "<strong>Tendencija</strong>: kaip skaičius kito laikui bėgant — linija, užpildyta sritis ar po vieną stulpelį kiekvienam laikotarpiui, pavyzdžiui dienai.",
+      "<strong>Skirstymas</strong>: kaip skaičius pasiskirsto pagal kategorijas — surikiuotomis juostomis, kur kiekvienas pavadinimas ir reikšmė užrašyti.",
+      "<strong>Sudėtis</strong>: kiekvienos kategorijos dalis žiedo pavidalu.",
+      "<strong>Tikslas</strong>: kaip arti dabartinė reikšmė yra tikslo.",
+      "<strong>Koreliacija</strong>: kaip dvi matas susijusios — taškų diagrama.",
+      "<strong>Lentelė</strong>: patys įrašai. Langelis gali būti nuoroda, atidaranti įrašą naujame skirtuke, spalvota būsenos žymė arba skaičius su juosta šalia, rodanti jo dydį palyginti su didžiausiu stulpelyje. Lentelė, turinti daugiau eilučių nei rodo, nurodo, kiek jų dar yra.",
+      "<strong>Būsena</strong>: ar kas nors yra <strong>Gerai</strong>, <strong>Įspėjimas</strong> ar <strong>Nepavyksta</strong>, ir nuo kada."
+    ],
+    "after": [
+      "Skydelių kūrėjas taip pat gali įdėti trumpą pastabą skydelio viršuje ir mažą būsenos žymę šalia valdiklio pavadinimo."
+    ]
+  },
+  "arrange": {
+    "title": "Sutvarkykite patys",
+    "steps": [
+      "Atidarykite skydelį ir pasirinkite <strong>Redaguoti</strong>. Fonas virsta taškuotu tinkleliu.",
+      "Valdiklį perkelkite tempdami už viršutinio krašto. Valdikliai prisitraukia prie tinklelio, o kiti pasislenka, kad sudarytų vietą.",
+      "Valdiklio dešinįjį kraštą, apatinį kraštą ar apatinį dešinįjį kampą tempkite, kad pakeistumėte dydį. Kiekvienas valdiklių tipas turi mažiausią ir didžiausią dydį.",
+      "Pasirinkite <strong>Atlikta</strong>."
+    ],
+    "after": [
+      "Išdėstymas išsaugomas kiekvieno tempimo ar dydžio keitimo pabaigoje: eilutė po antrašte rodo <strong>Saugoma…</strong>, tada <strong>Išsaugota</strong>. <strong>Atlikta</strong> tik išeina iš redagavimo, todėl nėra ko išsaugoti ar atmesti. Jei kas nors kitas pakeitė skydelį, kol jūs jį tvarkėte, eilutėje rodoma <strong>Ką tik atnaujino kažkas kitas</strong>, ir skydelis įkeliamas iš naujo su jų pakeitimu.",
+      "Skydelis saugo atskirą išdėstymą plačiam, vidutiniam ir telefono pločio ekranui. Tvarkote tą, kurį žiūrite.",
+      "<strong>Istorija</strong> atveria <strong>Versijas</strong> — skydelio pakeitimų sąrašą: kada padarytas kiekvienas, kas pasikeitė ir ar tai padarė agentas. Vienas perstatymo seansas skaičiuojamas kaip viena versija. Sąrašas yra įrašas; grįžti į ankstesnę versiją jame valdiklio nėra.",
+      "Skydelis, atidarytas šalia pokalbio, tvarkomas taip pat, su <strong>Redaguoti išdėstymą</strong> ir <strong>Atlikta</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Pridėkite valdiklį patys",
+    "text": [
+      "Valdiklius galite pridėti rankiniu būdu prie bet kurio skydelio, kurį galite keisti. Norėdami pradėti nuo nieko, projekto <strong>Skydeliai</strong> pasirinkite <strong>Tuščias skydelis</strong>; naujas skydelis atsidaro ir parodo <strong>Valdiklių dar nėra</strong>."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Redaguoti</strong>, tada <strong>Pridėti valdiklį</strong>. Skydelyje, kuriame valdiklių dar nėra, <strong>Pridėti valdiklį patiems</strong> atlieka abu veiksmus.",
+      "Skydelis <strong>Pridėti valdiklį</strong> išvardija aštuonis tipus, kiekvienas su klausimu, į kurį atsako: pavyzdžiui <strong>Skaičiaus kortelė</strong> — su „Koks skaičius dabar?“. Pasirinkite vieną. <strong>← pasirinkti kitą tipą</strong> grąžina į sąrašą.",
+      "Suteikite valdikliui <strong>Pavadinimą</strong> ir pasirinkite jo <strong>Duomenų šaltinį</strong> iš jau prijungtų šaltinių.",
+      "Pasirinkite stulpelius, kuriuos valdiklis skaito. Skydelis klausia tik to, ko reikia tipui, ir siūlo tik to tipo stulpelius: <strong>Reikšmė</strong>; tendencijai — jos <strong>Laiko ašis</strong>; skirstymui ar sudėčiai — jos <strong>Kategorija</strong>; tikslui — <strong>Dabartinė reikšmė</strong> ir <strong>Tikslo reikšmė</strong>; koreliacijai — <strong>X reikšmė</strong> ir <strong>Y reikšmė</strong>; būsenai — <strong>Būsenos stulpelis</strong>. Lentelė paima pirmuosius šešis šaltinio stulpelius.",
+      "Skaičiaus kortelei pasirinkite <strong>Kortelės piktogramą</strong>, jei norite. Nustatykite <strong>Toną</strong> į <strong>Neutralus</strong>, <strong>Akcentas</strong>, <strong>Informacija</strong>, <strong>Sėkmė</strong>, <strong>Įspėjimas</strong> ar <strong>Pavojus</strong>, kai spalva turi ką nors pasakyti apie skaičių.",
+      "Pasirinkite <strong>Pridėti valdiklį</strong>. Valdiklis atsiranda skydelio apačioje; nutempkite jį ten, kur jam vieta."
+    ],
+    "after": [
+      "Skydelis prideda valdiklį paprasčiausia forma ir naudoja jau esančius šaltinius. Norėdami prijungti naują šaltinį, pakeisti ar pašalinti valdiklį arba pridėti palyginimą su ankstesniu laikotarpiu, tendencijos liniją kortelėje, stulpelius vietoj linijos ar būsenos žymes lentelėje, klauskite Skydelių kūrėjo."
+    ]
+  },
+  "upToDate": {
+    "title": "Laikykite atnaujintą",
+    "text": [
+      "Prijungta paslauga gali būti skaitoma iš naujo pagal tvarkaraštį. Pasakykite Skydelių kūrėjui, kaip dažnai: „atnaujink klaidų skaičius kas 15 minučių“. Šaltinis be tvarkaraščio išlaiko skaičius iš paskutinio skaitymo. Kiekvienas valdiklis rodo, kada jo skaičiai buvo gauti, ir pažymi <strong>Pasenę</strong>, kai jie per seni.",
+      "Darbui, kuris yra daugiau nei paslaugos perskaitymas iš naujo — pavyzdžiui, savaitės baigtų užduočių suskaičiavimas kiekvieną pirmadienį ir skydelio atnaujinimas —, skydelio pokalbyje paprašykite Skydelių kūrėjo planuoto atnaujinimo ir pasakykite, ką jis turi daryti ir kada.",
+      "Planuoti atnaujinimai išvardyti pokalbio skiltyje <strong>Paleidikliai</strong>, po <strong>Tvarkaraščiai</strong>, kiekvienas su savo instrukcijomis. Sąrašas tik skaitomas. Norėdami pakeisti ar atšaukti atnaujinimą, kurį paprašėte, klauskite pokalbyje.",
+      "Planuotas atnaujinimas vykdomas su to asmens, kuris jo paprašė, prieiga, kuri patikrinama prieš kiekvieną vykdymą."
+    ]
+  },
+  "token": {
+    "title": "Prijunkite paslaugą, kuriai reikia žetono",
+    "steps": [
+      "Pasakykite Skydelių kūrėjui, kurią paslaugą norite ir kad jai reikia žetono. Žetono neįklijuokite į pokalbį.",
+      "Skydelių kūrėjas nustato ryšį, tada paskelbia kortelę su užrakinamu žetono lauku.",
+      "Įklijuokite žetoną į lauką ir pateikite kortelę. Lauke rašant rodomi taškai."
+    ],
+    "after": [
+      "Žetonas keliauja tiesiai į ryšį. Jis niekada nerodomas dar kartą: nei jums, nei Skydelių kūrėjui, nei kam nors, kas skaito pokalbį — pokalbyje įrašoma tik tai, kad žetonas buvo pateiktas. Norėdami pakeisti žetoną, paprašykite Skydelių kūrėjo naujos kortelės."
+    ]
+  },
+  "share": {
+    "title": "Bendrinkite vieną pokalbyje",
+    "text": [
+      "Skydelių kūrėjas gali parodyti skydelį pokalbyje to paties skydelio projekte. Kiekvienas skaitytojas mato mažą gyvą peržiūrą žinutėje su tais pačiais valdikliais ir tais pačiais skaičiais kaip visas skydelis.",
+      "Pasirinkite peržiūrą, kad atvertumėte skydelį pilname dydyje šalia pokalbio, kuriuo ir toliau galima naudotis. Po skydeliu <strong>Šaltinių pastabos</strong> išvardija, iš kur atėjo duomenys. <strong>Uždaryti skydelio darbo sritį</strong> jį uždaro; telefone grįžkite atgal, kad sugrįžtumėte į pokalbį.",
+      "Skydelio rodymas niekam nesuteikia prieigos, kurios jis neturėjo. Peržiūra kiekvienam skaitytojui įkelia skydelį atskirai, todėl tas, kas negali atverti skydelio, vietoj jo mato <strong>Skydelis nepasiekiamas — galbūt nebeturite prieigos prie jo.</strong> ir nei vieno jo skaičiaus."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Gyvas</strong>, su laiku: skaičiai aktualūs. Laikas — kada jie paskutinį kartą gauti, pavyzdžiui „ką tik“ ar „prieš 5 min.“. Siaura kortelė rodo tik spalvotą tašką; užveskite pelę, kad perskaitytumėte žodžius.",
+      "<strong>Pasenęs</strong>, su laiku: skaičiai senesni, nei turėtų būti, nes šaltinis per ilgai neatsinaujino. Jie vis dar paskutiniai gauti, o valdiklis užtemdytas.",
+      "<strong>Momentinė nuotrauka</strong>, su laiku: skaičių kopija tuo metu. Momentinė nuotrauka neatsinaujina.",
+      "<strong>Duomenų negrąžinta</strong>: paskutinis atnaujinimas pavyko, o paslauga negrąžino nė vienos eilutės.",
+      "<strong>Atnaujinimas nepavyko</strong>, su laiku: paskutinis atnaujinimas nepavyko, o valdiklis rodo skaičius nuo nurodyto laiko. <strong>Bandyti dar kartą</strong> bando iš naujo.",
+      "<strong>Duomenys nepasiekiami</strong>: atnaujinimas nepavyko ir ankstesnių skaičių nėra ką rodyti.",
+      "<strong>Laukiama pirmo atnaujinimo</strong>: šaltinis dar nieko negavo.",
+      "<strong>Šių duomenų nematote</strong>: skydelį galite atverti, bet neturite prieigos prie šio valdiklio duomenų. Klauskite skydelio savininko.",
+      "<strong>Šio valdiklio rodyti negalima</strong>: Nessie negali nupiešti valdiklio iš jo duomenų tokių, kokie jie yra, pavyzdžiui todėl, kad paslauga dabar grąžina kitus stulpelius.",
+      "<strong>Gerai</strong>, <strong>Įspėjimas</strong>, <strong>Nepavyksta</strong>, <strong>Nežinoma</strong>: ką sako būsenos valdiklis. <strong>Nežinoma</strong> reiškia, kad paslauga grąžino reikšmę, kurios valdiklis neturi prasmės.",
+      "<strong>Sekti pakeitimus</strong>: apibrėžti ką tik pakeistus valdiklius ir slinkti prie pirmojo.",
+      "<strong>sukurta agento</strong>: skydelių sąraše — tas, kurį sukūrė agentas."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Skydelis priklauso vienam projektui. Projekto nariai ir organizacijos savininkai bei administratoriai gali jį atverti ir atidaryti jo pokalbį. Niekas kitoje komandoje jo nemato.",
+      "Skydelį keisti gali tas, kas jį sukūrė, ir organizacijos savininkai bei administratoriai.",
+      "Projektui archyvavus, jo skydeliai vis dar skaitomi, bet niekas jų negali redaguoti, ir jie išlaiko turėtus duomenis, kol projektas neatkuriamas.",
+      "Skydelis sudarytas tik iš aštuonių valdiklių tipų. Jis negali vykdyti pasirinkto kodo, įkelti kitos svetainės savo viduje ar pats pasirinkti savo spalvų ir stiliaus; spalvos ateina iš Nessie savo rinkinio.",
+      "Norėdami ištrinti skydelį, pasirinkite <strong>Redaguoti</strong>, tada <strong>Ištrinti skydelį</strong>, ir patvirtinkite. Tai visam laikui ištrina skydelį, jo bendrą pokalbį ir jo planuotus atnaujinimus. Mygtukas rodomas tik tiems, kam leista jį ištrinti."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Skydelis, pavadintas Patikimumas. Viršuje eina pastaba. Žemiau — keturios skaičių kortelės: klaidų įvykiai ir avarijos, kiekviena su maža tendencijos linija po skaičiumi, tada atviros problemos ir leidimai su klaidomis. Po kortelėmis stulpelinė diagrama, rodanti avarijas per dieną, stovi šalia surikiuotų juostų su klaidomis pagal projektą. Apačioje prasideda dvi lentelės: dažniausios atviros problemos su juosta šalia kiekvieno įvykių skaičiaus ir naujos bei grįžusios problemos su spalvota būsenos žyme kiekvienoje eilutėje.",
+      "caption": "Skydelis, sukurtas Skydelių kūrėjo: pastaba, keturios skaičių kortelės, tendencija, skirstymas ir dvi lentelės."
+    },
+    "phone": {
+      "alt": "Tas pats Patikimumo skydelis telefone vienoje skiltyje: pastaba, tada skaičių kortelės klaidų įvykiams ir avarijoms, kiekviena su tendencijos linija, ir atviroms problemoms bei leidimams su klaidomis.",
+      "caption": "Telefone valdikliai sudedami į vieną skiltį."
+    }
+  }
+}
