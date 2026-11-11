@@ -1,3 +1,4 @@
+import { prepareBoardResearchAttemptCandidates } from './board-research-attempt-authority.js'
 import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { preparePersonalInferenceAttemptCandidates, lockPreparedPersonalInferenceAttempt } from './personal-inference-attempt-preparation.js'
 import { authorizePersonalInferenceAttemptAdmission } from './personal-inference-attempt-admission.js'
@@ -107,11 +108,13 @@ export const answerLocalInferenceDaemonRequest = async (
     const preparations = authorization.host.role === 'chatgpt' ? await preparePersonalInferenceAttemptCandidates(prisma, {
       hostId, requestId: poll.data.requestId, config: context.config,
         humanAuthority: context.humanAuthority }) : new Map()
+    const boardResearch = await prepareBoardResearchAttemptCandidates(prisma, { hostId,
+      requestId: poll.data.requestId, humanAuthority: context.humanAuthority })
     const attempt = await prisma.$transaction(async (tx) => {
       for (const prepared of preparations.values()) await lockPreparedPersonalInferenceAttempt(tx, prepared)
       if (!await stillAuthorized(tx)) return null
       return pollLocalInferenceAttempt(tx, {
-        encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId,
+        encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId, boardResearch,
         inferenceSource: poll.data.inferenceSource,
         authorizePersonalAttempt: attemptId => authorizePersonalInferenceAttemptAdmission(tx, {
           attemptId, hostId, prepared: preparations.get(attemptId), purpose: 'claim', config: context.config, prisma,
@@ -135,11 +138,13 @@ export const answerLocalInferenceDaemonRequest = async (
     const preparations = authorization.host.role === 'chatgpt' ? await preparePersonalInferenceAttemptCandidates(prisma, {
       hostId, attemptId: control.data.attemptId, config: context.config,
         humanAuthority: context.humanAuthority }) : new Map()
+    const boardResearch = await prepareBoardResearchAttemptCandidates(prisma, { hostId,
+      attemptId: control.data.attemptId, humanAuthority: context.humanAuthority })
     const state = await prisma.$transaction(async (tx) => {
       for (const prepared of preparations.values()) await lockPreparedPersonalInferenceAttempt(tx, prepared)
       return controlLocalInferenceAttempt({
       attemptId: control.data.attemptId, dispatchFence: control.data.dispatchFence, hostId,
-      stillAuthorized: () => stillAuthorized(tx), tx,
+      stillAuthorized: () => stillAuthorized(tx), tx, boardResearch,
       requiresPersonalAuthority: authorization.host.role === 'chatgpt',
       authorizePersonalAttempt: () => authorizePersonalInferenceAttemptAdmission(tx, {
         attemptId: control.data.attemptId, hostId, prepared: preparations.get(control.data.attemptId), purpose: 'control', config: context.config, prisma,

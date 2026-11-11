@@ -14,6 +14,7 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   'installedByUserId',
   'launchOrigin',
   'authorizerOrigin',
+  'boardResearchAuthorization',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

@@ -1,22 +1,71 @@
 {
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
-    "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
-    "eval:product-awareness": {
+    "test:organisation-model": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ", "PRODUCT_AWARENESS_MODEL_URL"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "test:mail-reply": {
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "TZ"
+      ],
+      "cache": false
+    },
+    "eval:product-awareness": {
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "TZ",
+        "PRODUCT_AWARENESS_MODEL_URL"
+      ],
       "cache": false
     },
     "test:dashboard": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+      "env": [
+        "DATABASE_URL",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING"
+      ]
     },
     "test:product-awareness": {
-      "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ"],
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "TZ"
+      ],
       "cache": false
+    },
+    "test:board-research": {
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "TZ",
+        "NESSIE_STORAGE_LOCAL_PATH",
+        "NESSIE_MODE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING"
+      ],
+      "cache": false,
+      "outputs": []
     }
   }
 }

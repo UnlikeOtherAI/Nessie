@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Sponsor serial company research on an existing board",
+  "changes": [
+    "Ticket-change rules have a default-off option for an exact coordinator and researcher, board, Review handoff and permitted CRM actions. The saved person\u2019s original authority is rechecked while the agent remains the actor.",
+    "The researcher keeps one whole company through restarts and uncertain CRM effects. Only an explicit handoff of saved dossier, Checklist and CRM readback evidence releases its next pickup. Uncertain native writes stay held; automatic reconciliation is not promised.",
+    "Dossiers saved through this workflow skip automatic AI embedding enqueue and remain reachable through direct ticket and CRM links. Other document indexing is unchanged."
+  ]
+}

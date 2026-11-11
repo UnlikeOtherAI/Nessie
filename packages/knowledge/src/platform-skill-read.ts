@@ -114,7 +114,7 @@ export async function listPlatformSkills(
 
 /** Metadata exposure is a release receipt, never evidence of reading or applying a document body. */
 export const authorizePublishedPlatformSkillMetadata = async (
-  prisma: PrismaClient, source: { id: string; version: string; hash: string },
+  prisma: PrismaClient | Prisma.TransactionClient, source: { id: string; version: string; hash: string },
 ): Promise<void> => {
   const skill = await prisma.platformSkill.findUnique({ where: { id: source.id } })
   const release = skill?.publishedReleaseId && await prisma.platformSkillRelease.findFirst({
@@ -161,7 +161,7 @@ export const readPublishedPlatformSkill = async (prisma: PrismaClient, raw: unkn
 
 /** Durable context receipts remain admitted only while their exact release is live. */
 export const authorizePublishedPlatformSkillVersion = async (
-  prisma: PrismaClient, source: { id: string; version: string; hash: string },
+  prisma: PrismaClient | Prisma.TransactionClient, source: { id: string; version: string; hash: string },
 ): Promise<void> => {
   const row = await prisma.platformSkillVersion.findUnique({ where: { id: source.id },
     include: { page: { include: { skill: true } } } })
