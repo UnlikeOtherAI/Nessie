@@ -137,6 +137,8 @@ export type RunContext = {
   /** Derived from the source-checked memory entries actually offered in this prompt. */
   hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger
+  /** Agent-managed runs: each recalled memory's block, by its exact prompt text (`renderMemoryBlocks`). */
+  memoryBlocks?: ReadonlyMap<string, import('./memory-budget.js').MemoryBlock>
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */

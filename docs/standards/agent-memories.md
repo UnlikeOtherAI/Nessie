@@ -296,7 +296,10 @@ does not start.
   what did not fit is logged at debug level with the run id. The budget caps
   injection only, never storage, recall depth or what the agent reads on
   request; `test:prompt-budget` keeps the block and every other prompt
-  section under reviewed ceilings.
+  section under reviewed ceilings. A run whose agent edits its own working
+  view (the Agent-managed context strategy) carries the same entries as one
+  group per memory, so the agent keeps or drops each
+  ([working context](working-context.md#recalled-memories)).
 - **Use.** Each discovered memory loaded is reported with `use` — `retrieved`
   for automatic recall, `selected` for a search the person asked for — after
   the fact and never awaited. Every recall-ledger row (`thought_recalls`)
@@ -305,7 +308,9 @@ does not start.
   as referenced (`markRecallsReferenced`).
   - **Applied.** The ledger records a deliberate body read (`memory_read`,
     including a page, or an ordinary body result returned by `memory_search`)
-    or a reply citation of the memory's `[memory <id>]` reference. Search body
+    or a reply citation of the memory's `[memory <id>]` reference, or the
+    agent keeping the memory when it edits an Agent-managed working view
+    (`recordKeptMemories`; a kept index line is not one). Search body
     results are marked together in one transaction; an index descriptor alone
     is not a body read. These are body-read/citation receipts, not proof that
     every returned item influenced the answer. `markRecallApplied` records it
