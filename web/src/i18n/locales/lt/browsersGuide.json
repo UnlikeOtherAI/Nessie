@@ -1,0 +1,92 @@
+{
+  "intro": "Kai agentas naudoja naršyklę — rezervuoja, užsako, skelbia ar ieško ko nors svetainėje —, galite stebėti kiekvieną žingsnį iš pokalbio, laikyti naršyklę atskirame lange, kol darote ką nors kita, ir bet kuriuo metu perimti valdymą. Kol turite valdymą, agentas laukia, o grąžinus jį tęsia darbą.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Pokalbyje.</strong> Kol agentas naudoja savo naršyklę, gyvas jos vaizdas rodomas pokalbio apatiniame dešiniajame kampe, virš žinutės lauko.",
+      "<strong>Naršyklės stulpelis.</strong> Paspauskite <strong>Naršyklė</strong> dešiniajame pokalbio su agentu krašte. Telefone <strong>Naršyklė</strong> yra pokalbio antraštėje.",
+      "<strong>Jūsų naršyklė.</strong> Atidarykite savo pokalbį su savimi ir paspauskite <strong>Naršyklė</strong>. Čia prisijungiate prie paskyrų, kurias naudoja jūsų agentai.",
+      "<strong>Kas gali naudoti naršyklę.</strong> Atidarykite agentą, tada <strong>Prieiga</strong>, ir raskite jungiklį <strong>Naršyklė</strong> skiltyje <strong>Debesies naršyklė</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "steps": [
+      "Prijunkite debesies naršyklės paskyrą. Jūsų pačių — <strong>Prijungtos paskyros</strong> jūsų nustatymuose; organizacijos savininkas ar administratorius prijungia įmonės ar komandos paskyrą skiltyje <strong>Įmonės jungtys</strong>. Nessie debesies naršykles valdo Browserbase.",
+      "Įjunkite <strong>Naršyklė</strong> agento skirtuke <strong>Prieiga</strong>. Agentas be jo niekada neatidaro naršyklės.",
+      "Prisijunkite vieną kartą prie paskyrų, kurias agentas turi naudoti, kaip aprašyta skiltyje <signIn>Prisijungimai ir slaptažodžiai</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Stebėkite, kaip jis dirba",
+    "text": "Vaizdas kampe yra agento naršyklė, gyvai. Po juo viena eilutė nurodo, kas turi valdymą — <strong>Ada turi valdymą</strong>, kol agentas dirba — ir šalia yra mygtukas <strong>Perimti valdymą</strong>. Paspauskite vaizdą, kad atidarytumėte naršyklę Naršyklės stulpelyje, kur ji didesnė.",
+    "alt": "Pokalbis su agentu Ada. Apatiniame dešiniajame kampe mažas gyvas jos naršyklės vaizdas oro linijos svetainėje, o po juo „Ada turi valdymą“ ir mygtukas Perimti valdymą.",
+    "caption": "Ada užsako skrydį; pokalbis rodo jos naršyklę kampe."
+  },
+  "dot": {
+    "title": "Paslėpkite, sumažinkite ar iškelkite",
+    "text": "Užveskite pelę ant mažo taško vaizdo viršutiniame dešiniajame kampe, ir jis išsiskleidžia į tris mygtukus:",
+    "items": [
+      "<strong>Raudona — Slėpti peržiūrą.</strong> Paslepia vaizdą šiai naršyklei. Agentas dirba toliau, o kitą naršyklę, kurią atvers, vaizdas vėl pasirodys. Norėdami matyti šią, paspauskite <strong>Naršyklė</strong> juostoje.",
+      "<strong>Gintarinė — Sumažinti peržiūrą.</strong> Sulanko vaizdą į mažą kapsulę tame pačiame kampe. Paspauskite kapsulę, kad vaizdas vėl atsirastų.",
+      "<strong>Žalia — Atverti savo lange.</strong> Perkelia naršyklę į langą, kurį galite padėti bet kur ekrane."
+    ],
+    "alt": "Naršyklės vaizdas su kampo tašku, išskleistu į raudoną, gintarinį ir žalią mygtukus.",
+    "caption": "Taškas išsiskleidžia į Slėpti peržiūrą, Sumažinti peržiūrą ir Atverti savo lange."
+  },
+  "window": {
+    "title": "Laikykite jį atskirame lange",
+    "text": "Langas lieka virš kitų jūsų langų, todėl galite toliau stebėti, kol dirbate kitoje programoje. Nessie darbalaukio programoje tai yra programos langas; Chrome ir Edge naršyklėse tai naršyklės paveikslėlis paveikslėlyje langas. Safari ir Firefox negali sukurti tokio lango, todėl ten naudojate Naršyklės stulpelį. Kol langas atidarytas, vaizdas kampe pasitraukia; jis grįžta, kai langą uždarote.",
+    "videoLabel": "Žmogus stebi, kaip agentas Ada užsako skrydį, perkelia jos naršyklę į atskirą langą, padidina langą, perima valdymą sėdimos vietos pasirinkimui ir grąžina jį.",
+    "videoCaption": "Agento veiksmai šiame vaizdo įraše scenarijuoti, išgalvotos oro linijos svetainėje.",
+    "sizesTitle": "Kas rodoma kiekvienu dydžiu",
+    "sizes": [
+      "<strong>Mažas:</strong> tik puslapis. Užveskite pelę, kad pamatytumėte, kas turi valdymą, ir mygtuką <strong>Perimti valdymą</strong>.",
+      "<strong>Platesnis:</strong> <strong>Atgal</strong>, <strong>Pirmyn</strong>, <strong>Perkrauti</strong>, puslapio adresas ir tai, kas turi valdymą.",
+      "<strong>Didesnis:</strong> be to, viršuje ir agento skirtukai. Juosta įgauna rodomo puslapio spalvą."
+    ],
+    "sizesAlt": "Ta pati naršyklės langas trimis dydžiais: tik puslapis; puslapis su atgal, pirmyn, perkrauti ir adresu; ir puslapis, kuriame viršuje dar yra skirtukai."
+  },
+  "take": {
+    "title": "Perimkite valdymą ir grąžinkite",
+    "steps": [
+      "Paspauskite <strong>Perimti valdymą</strong> — ant vaizdo kampe, Naršyklės stulpelyje arba lange. Iš kampo naršyklė atsidaro per visą ekraną.",
+      "Eilutė dabar sako <strong>Turite valdymą</strong>, o aplink langą žalias kontūras rodo, kad puslapis jūsų. Spauskite, slinkite ir rašykite taip, kaip savo naršyklėje; didesniame lange taip pat matote adresą, skirtukus ir Atgal, Pirmyn bei Perkrauti.",
+      "Agentas laukia: ką jis bandytų naršyklėje, atmetama, kol negrąžinate. Jis vis tiek skaito pokalbį, todėl pasakykite jam, ką pakeitėte.",
+      "Paspauskite <strong>Grąžinti Adai</strong>. Agentas tęsia nuo puslapio taip, kaip paliksite."
+    ],
+    "alt": "Naršyklės langas su „Turite valdymą“ ir mygtuku Grąžinti Adai, žaliu kontūru aplink langą ir pasirinkta 12A vieta oro linijos puslapyje.",
+    "someone": "Jei eilutėje parašyta <strong>Valdo kitas asmuo</strong>, naršyklę naudoja kitas žmogus. <strong>Perimti valdymą</strong> lieka pilka, kol jis negrąžina."
+  },
+  "signIn": {
+    "title": "Prisijungimai ir slaptažodžiai",
+    "items": [
+      "<strong>Prisijunkite vieną kartą.</strong> Atidarykite savo pokalbį su savimi, paspauskite <strong>Naršyklė</strong>, pasirinkite <strong>Komanda</strong> ir prisijunkite prie paskyros, kaip įprastai. Nessie paprašo patvirtinti, kad prisijungimas bendrinamas su visa komanda. Nuo tada agentai, turintys naršyklės prieigą, dirba toje paskyroje.",
+      "<strong>Asmeniniai lieka asmeniniai.</strong> Savo paskyroms pasirinkite <strong>Asmeninė</strong>. Jos naudojamos tik jūsų privačiuose pokalbiuose su jūsų agentais.",
+      "<strong>Slaptažodžiai lieka pas žmones.</strong> Kai puslapiui reikia slaptažodžio ar kodo, agentas jo paprašo kortelėje pokalbyje. Ką įvedate, keliauja tiesiai į to puslapio lauką; agentas to nemato, ir tai nelieka pokalbyje."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "note": "Ada yra agento vardas.",
+    "items": [
+      { "term": "Ada turi valdymą", "meaning": "Agentas dirba naršyklėje. Galite stebėti arba perimti valdymą." },
+      { "term": "Turite valdymą", "meaning": "Naudojate naršyklę. Agentas laukia, kol grąžinsite." },
+      { "term": "Turite valdymą kitame lange", "meaning": "Valdymą perėmėte kitame lange ar skirtuke. <strong>Perimti valdymą čia</strong> perkelia jį į šį." },
+      { "term": "Valdo kitas asmuo", "meaning": "Naršyklę naudoja kitas žmogus. Galite stebėti, kol jis grąžins." },
+      { "term": "Niekas nevaldo", "meaning": "Naršyklė atidaryta, ir niekas ja nesinaudoja." },
+      { "term": "Tik peržiūra", "meaning": "Šią naršyklę galite stebėti, bet ja naudotis negalite; tai gali tik jos privatus savininkas." },
+      { "term": "Naršyklė uždaryta", "meaning": "Agentas baigė darbą su naršykle. Atskiras langas po akimirkos užsidaro pats." }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Vaizdas kampe atsinaujina kas pusantros sekundės; Naršyklės stulpelis ir atskiras langas atsinaujina dažniau.",
+      "Vaizdas kampe tik stebi. Jei uždarote langą, kuriame dirbote, jūsų valdymas baigiasi savaime ir agentas gali tęsti.",
+      "Telefone arba kai pokalbis labai siauras, vaizdo kampe nėra; naudokite <strong>Naršyklė</strong> pokalbio antraštėje.",
+      "Ekrano nuotraukos ir failai, kuriuos agentas atsisiunčia, išsaugomi Dokumentuose, kur jūsų komanda gali juos matyti.",
+      "Nessie naršyklė, įmontuota Nessie jūsų kompiuteryje, jau atsidaro kaip atskiras langas. Pokalbyje jos vaizdo dar nerodoma."
+    ]
+  }
+}
