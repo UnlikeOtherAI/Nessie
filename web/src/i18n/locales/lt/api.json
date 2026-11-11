@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Kas yra API",
+    "oneApi": "Nessie turi vieną HTTP API. Administravimo žiniatinklio programa, macOS ir iOS klientai bei Nessie Computer yra įprasti jo klientai, ir nieko, ką jie gali padaryti, nepasiekiama kitu būdu. Tai JSON API, veikiantis Fastify serveryje; tai ne GraphQL, ir jame nėra atskiro „viešo“ poaibio: paveikslas, kurį kviečia jūsų scenarijai, yra tas pats, kurį kviečia produktas.",
+    "versioning": "Kelyje versijos segmento nėra. Kiekvienas maršrutas yra po <code>/api</code>, išskyrus gaunamą MCP galinį tašką <code>POST /mcp</code> ir keletą <code>/.well-known/</code> atradimo dokumentų. Suderinamumas užtikrinamas tik pridedant laukus, todėl klientas, kuris ignoruoja tai, ko neatpažįsta, ir toliau veikia."
+  },
+  "baseUrl": {
+    "heading": "Bazinis URL",
+    "origin": "Nessie debesis API teikia adresu https://api.nessie.works. Platformos talpinimas savo serveriuose skirtas įmonių klientams; jos bazinis URL — tas šaltinis, kuriame jų diegimas teikia API. Operatorius nustato jį kaip <code>NESSIE_API_PUBLIC_URL</code>, ir ta pati reikšmė naudojama, kai API turi sugeneruoti savo absoliutų URL. Mūsų eksploatuojamame egzemplioriuje tai <code>https://api.nessie.works</code>; kūrimo egzemplioriuje, paleistame su <code>pnpm dev</code>, atsakoma adresu <code>http://localhost:5454</code>.",
+    "cors": "Administravimo žiniatinklio programa yra kitas šaltinis nei API, todėl naršyklės klientams taikomas CORS leidžiamųjų sąrašas (<code>NESSIE_CORS_ORIGINS</code>). Skriptų ar serverių užklausos šaltinio neturi, todėl jų tai nepaveikia."
+  },
+  "auth": {
+    "heading": "Autentifikavimas",
+    "intro": "Kiekviena užklausa, išskyrus nedidelį rinkinį tyčia viešų maršrutų, perduoda prieigos žetoną standartiniame antraštės lauke:",
+    "token": "Žetonas yra pasirašytas JWT, sukurtas API. Jis trumpalaikis — pagal numatytuosius nustatymus trisdešimt minučių (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ir tai vienintelis įgaliojimas, kurį paprastas kreipiantis pateikia. <strong>Nessie neturi ilgalaikių asmeninių API raktų.</strong> Jei norite, kad scenarijus kreiptųsi į API, jis prisijungia taip pat, kaip žmogaus naršyklė, ir atnaujina savo žetoną eigoje.",
+    "getting": {
+      "heading": "Kaip gauti žetoną",
+      "session": "<code>POST /api/auth/session</code> sukuria sesiją. Ji atsako prieigos žetonu ir kreipiančiojo tapatybe bei nustato atnaujinimo žetoną atskiru slapuku, nepasiekiamu HTTP scenarijams.",
+      "modes": "Tai, kaip įrodote, kas esate, priklauso nuo to, kaip diegiamas egzempliorius. Egzempliorius, veikiantis <code>local</code> režimu, priima el. paštą ir slaptažodį. Egzemplioriuje <code>hosted</code> ar <code>selfHosted</code> prisijungimas slaptažodžiu visiškai atmetamas su <code>403 PASSWORD_AUTH_DISABLED</code>, ir vienintelis įėjimas yra sukonfigūruotas tapatybės teikėjas — todėl paskyra niekada neįgyja antros, silpnesnės tapatybės šalia jo."
+    },
+    "sso": {
+      "heading": "Prisijungimas per tapatybės teikėją",
+      "intro": "Vienas prisijungimas yra OAuth autorizacijos kodo mainai su PKCE, trijų žingsnių procesas. Nessie tapatybės teikėjas yra UnlikeOtherAI, kuris taip pat valdo organizacijos ir komandų struktūrą, kurią egzempliorius atspindi; toliau aprašytų mainų forma ta pati bet kuriam sukonfigūruotam teikėjui.",
+      "providers": "<code>GET /api/auth/providers</code> išvardija tai, ką šis egzempliorius priima: kiekvienas su <code>providerId</code>, etikete ir tuo, ar prisijungimo puslapis turi automatiškai nukreipti į jį.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> su <code>codeChallenge</code>, <code>redirectUri</code> ir <code>state</code> kaip užklausos parametrais atsako <code>{{authorizeResponse}}</code>. Nukreipkite žmogų ten.",
+      "exchange": "Teikėjas grąžina jį į jūsų <code>redirectUri</code> su kodu. Nusiųskite jį atgal kaip <code>POST /api/auth/session</code> su <code>{{sessionBody}}</code> — visi keturi reikalingi kartu, o neužbaigtas rinkinys grąžina <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Sesijos atnaujinimas",
+      "cookie": "Atnaujinimo žetono niekada nėra atsakymo turinyje. Jis nustatomas kaip HTTP slapukas pavadinimu <code>nessie_refresh</code>, apribotas keliu <code>/api/auth</code>, o galiojimo laikas pagal numatytuosius nustatymus — trisdešimt dienų (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Iškvietus <code>POST /api/auth/refresh</code> su tuo slapuku, jis sunaudojamas, išduodamas naujas prieigos žetonas ir vietoj jo nustatomas naujas slapukas — žetonai rotuojami, todėl pavogtas tinka tik tol, kol tikrasis klientas kitą kartą atnaujins.",
+      "slots": "Naršyklė, prisijungusi prie kelių paskyrų, laiko po vieną tokį slapuką kiekvienam prisijungimui, pavadinimu <slotCookie/>, ir užklausa, kurios ji yra, nurodo antraštės <code>x-nessie-account-slot</code> pagalba. Klientas, kuris tokios antraštės nesiunčia, kalba apie <code>nessie_refresh</code> — tai vienintelis, ko reikia komandinės eilutės klientui.",
+      "cookieJar": "Todėl komandinės eilutės klientui reikia slapukų failo. Su <code>curl</code> tai <code>--cookie-jar</code> prisijungimo iškvietime ir <code>--cookie</code> atnaujinimo iškvietime, kaip parodyta toliau pateiktame pavyzdyje."
+    },
+    "checked": {
+      "heading": "Kas tikrinama kiekvienoje užklausoje",
+      "body": "Autentifikavimas — ne tik parašo patikra. Prieš vykdant apdorojimo funkciją, API patikrina žetono parašą ir galiojimo pabaigą, patvirtina, kad sesija nebuvo panaikinta (tiek pagal visos naudotojo žetono versiją, tiek pagal atskirą sesijos identifikatorių), ir įkelia kreipiančiojo narystę organizacijoje, kurią nurodo žetonas. Išjungta narystė grąžina <code>403</code>. Kai organizacija remiasi išoriniu tapatybės teikėju, kreipiančiojo dabartinė padėtis tikrinama su tuo teikėju užklausos metu, o ne skaitoma iš žetono, todėl prieiga, panaikinta aukštesniame lygmenyje, nustoja veikti iš karto, o ne kitą kartą pasibaigus galiojimui."
+    },
+    "other": {
+      "heading": "Įgaliojimai, kurie nėra sesijos žetonai",
+      "body": "Egzistuoja dar du kiti nešiotojo įgaliojimai, ir nė vienas nėra bendrosios paskirties raktas. Balso įrenginio įgaliojimas priimamas tik balso skambučių maršrutuose; agento prieigos įgaliojimas priimamas tik MCP galiniame taške. Pateikus bet kurį iš jų kitur, atsakoma <code>403</code>, nurodant įgaliojimą, o ne bandoma kaip silpnesnė sesija — žr. <mcp>MCP ir prijungti įrankiai</mcp>, kaip išduodamas agento įgaliojimas."
+    }
+  },
+  "envelope": {
+    "heading": "Atsakymo apvalkalas",
+    "success": "Kiekvienas sėkmingas atsakymas yra objektas su <code>data</code> raktu. Nėra jokio paprasto masyvo ir jokio aukščiausio lygmens turinio šaknyje, todėl klientas niekada neturi atskirti pagal formą:",
+    "lists": "Sąrašų galutiniams taškams šalia pridedamas <code>meta</code> objektas. Aukščiausiame lygmenyje niekas kitas niekada nepridedama.",
+    "failures": "Klaidos taip pat naudoja vieną formą, kad ir kas jas sukeltų:",
+    "fields": "<code>code</code> yra mašinai skaitoma dalis, ir pagal ją reikia šakotis; <code>message</code> skirtas žmogui. <code>field</code> ir <code>details</code> pateikiami, kai klaida pakankamai konkreti, kad ją būtų galima surasti. Nesuvaldyta serverio klaida visada yra <code>500 INTERNAL_ERROR</code> su fiksuotu pranešimu — pagrindinis klaidos tekstas įrašomas į žurnalą, bet niekada negrąžinamas, nes jis galėjo pasiimti užklausos duomenų išeidamas.",
+    "errors": {
+      "heading": "Klaidų kodai, su kuriais susidursite pirmiausia",
+      "columns": {
+        "status": "Būsena",
+        "code": "Kodas",
+        "meaning": "Reikšmė"
+      },
+      "meanings": {
+        "accountDeactivated": "Šios organizacijos narystė išjungta.",
+        "authRequired": "Nešiotojo žetono nėra arba antraštė neteisinga.",
+        "internalError": "Nesuvaldyta serverio klaida, tyčia neatskleidžiama.",
+        "notFound": "Tokio maršruto nėra arba šiam kreipiančiajam nematomas toks įrašas.",
+        "rateLimited": "Krepšys pilnas. Perskaitykite <code>Retry-After</code>.",
+        "tokenExpired": "Prieigos žetono galiojimas pasibaigė. Atnaujinkite ir bandykite iš naujo.",
+        "tokenRevoked": "Sesija buvo atjungta arba visos sesijos buvo priverstinai nutrauktos.",
+        "validationError": "Turinys ar užklausa neatitiko schemos."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Puslapiavimas",
+    "keyset": "Sąrašų galiniai taškai puslapiuoja naudodami neskaidrią raktų žymę, o ne poslinkį — eilutės įterpiamos, kol kas nors skaito, ir su poslinkiu antrasis puslapis tyliai pakartoja įrašą, kurį jau parodė pirmasis.",
+    "parameters": "Priimami trys užklausos parametrai: <code>cursor</code>, <code>limit</code> ir <code>direction</code> (<code>forward</code> arba <code>backward</code>). Numatytasis puslapis — 25, o viršutinė riba — 100; didesnė reikšmė apribojama, o ne atmetama. Galiniai taškai, kurie taip pat rūšiuoja ar filtruoja, prideda <code>sort</code>, <code>order</code> ir laisvo teksto <code>q</code>.",
+    "meta": "Puslapio <code>meta</code> parodo, kur esate:",
+    "cursors": "<code>nextCursor</code> ir <code>prevCursor</code> abu tikri: Ankstesnis ir Kitas yra abu valdikliai, kurių žmogus tikisi. Jie neskaidrūs — serveris į juos įkoduoja savo rūšiavimo raktą, o klientas, kuris juos išskaido ar sukuria, nulūš, kai sąrašas pakeis savo tvarką. <code>total</code> yra daugumoje sąrašų, o tose vietose, kur skaičiavimas neprasmingas, pavyzdžiui ranguotuose paieškos rezultatuose, jo nėra."
+  },
+  "rateLimits": {
+    "heading": "Užklausų ribos",
+    "window": "Ribos taikomos fiksuotame laiko lange ir įvykdomos dar prieš skaitant užklausos turinį. Atmesta užklausa yra <code>429</code> su kodu <code>RATE_LIMITED</code> ir <code>Retry-After</code> antraštė sekundėmis.",
+    "buckets": "Dauguma krepšių susieti su kliento IP adresu; į kredencialams jautrius — prisijungimą, atnaujinimą, slaptažodžio patvirtinimą iš naujo, MCP įgaliojimų rašymą — taip pat įeina skaitiklis kiekvienai paskyrai, ir užklausa atmetama, kai suveikia <em>bet kuris</em>, todėl vienas adresas, pliekiantis daugelį paskyrų, ir viena paskyra, puolama iš daugelio adresų, susiduria su siena. Prisijungimas pagal numatytuosius nustatymus leidžia 10 bandymų iš IP ir 5 iš el. pašto adreso per dešimt minučių; žinutės siuntimas — 60 per minutę; rašymas keliuose <code>/api/agents</code> — 60 per minutę. Kiekvieną ribą galima konfigūruoti pagal diegimą, todėl šiuos numatytuosius nustatymus laikykite tik išsiųstais, o ne sutartimi. Sveikatos patikros ir realaus laiko srautai neapribojami."
+  },
+  "realtime": {
+    "heading": "Realus laikas",
+    "intro": "Sąrašo apklausa — neteisingas būdas sekti pokalbį. Vietoj jos yra trys srautų galiniai taškai:",
+    "events": "<code>GET /api/events/stream</code> — serverio siunčiami įvykiai visam, ką prisijungęs asmuo gali matyti.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — serverio siunčiami įvykiai vienai gijai. Jis gerbia <code>Last-Event-ID</code>, todėl prisijungimas iš naujo tęsiasi, o ne pradedamas iš naujo.",
+    "activity": "<code>GET /api/activity</code> — WebSocket, perduodantis veiklos srautą.",
+    "token": "Naršyklės negali nustatyti antraščių WebSocket rankos paspaudime, todėl WebSocket maršrutas taip pat priima prieigos žetoną kaip <code>?token=</code> užklausos parametrą. Tai vienintelė vieta, kur žetonas priklauso URL; visi kiti maršrutai jį ima iš antraštės."
+  },
+  "families": {
+    "heading": "Išteklių šeimos",
+    "intro": "Yra gerokai daugiau nei tūkstantis galinių taškų — per daug, kad juos visus išvardytume. Jie grupuojami į šeimas, ir kai žinote šeimos priešdėlį, atskiri maršrutai nuspėjami: kolekcija priešdėlyje, įrašas po juo ir pavadinti veiksmai kaip <code>POST</code> pošakiai.",
+    "columns": {
+      "family": "Šeima",
+      "prefix": "Priešdėlis",
+      "covers": "Ką apima"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agentų apibrėžimai, jų kanalų susiejimai, pokalbiai, darbai ir būsena.",
+        "family": "Agentai"
+      },
+      "approvals": {
+        "covers": "Veiksmų, kurių agentas negali atlikti vienašališkai, eilė ir vienas iškvietimas, kuris juos išsprendžia.",
+        "family": "Patvirtinimai"
+      },
+      "audit": {
+        "covers": "Organizacijos maišos grandine susietas audito pėdsakas su patikros galiniu tašku. Savininkams ir administratoriams.",
+        "family": "Auditas"
+      },
+      "auth": {
+        "covers": "Prisijungimas, atnaujinimas, atsijungimas, dabartinė tapatybė, paties asmens sesijos.",
+        "family": "Autentifikavimas"
+      },
+      "calls": {
+        "covers": "Skambinimas kanale ir balso asistento sesija, perrašas bei įrenginių žetonai.",
+        "family": "Skambučiai ir balsas"
+      },
+      "channels": {
+        "covers": "Pokalbių modelis: kanaluose yra gijos, gijose — žinutės, atsakymai įdedami po šaknine žinute.",
+        "family": "Kanalai ir gijos"
+      },
+      "connectedTools": {
+        "covers": "MCP serveriai, į kuriuos šis egzempliorius kreipiasi. Žr. <mcp>MCP ir prijungti įrankiai</mcp>.",
+        "family": "Prijungti įrankiai"
+      },
+      "cost": {
+        "covers": "Žetonų ir išlaidų apskaita, biudžetai ir vykdymų trukmės; atskirai — kreditai ir papildymai. Savininkams ir administratoriams.",
+        "family": "Išlaidos ir naudojimas"
+      },
+      "executors": {
+        "covers": "Kompiuteriai, kuriuose dirba agentai, jų aplinkos ir kanalas, per kurį jungiasi Nessie Computer.",
+        "family": "Kompiuteriai"
+      },
+      "health": {
+        "covers": "Gyvybingumas ir parengtis, abu vieši. <code>/api/health/ready</code> taip pat tikrina duomenų bazę.",
+        "family": "Sveikata"
+      },
+      "knowledge": {
+        "covers": "Versijuotų puslapių ir failų erdvės su komentarais, atgalinėmis nuorodomis ir paieška.",
+        "family": "Žinios"
+      },
+      "mail": {
+        "covers": "Prijungtos pašto dėžutės, agentų pašto dėžutės ir juodraščiai, kuriuos agentas parengė žmogui patvirtinti.",
+        "family": "Paštas"
+      },
+      "organisation": {
+        "covers": "Nuomininko, komandos ir narystės administravimas, įskaitant kvietimus.",
+        "family": "Organizacija ir komandos"
+      },
+      "projects": {
+        "covers": "Darbo sekimas: lentos ir stulpeliai projekte, juose esančios užduotys, iteracijos virš jų.",
+        "family": "Projektai ir lentos"
+      },
+      "runs": {
+        "covers": "Gyvi agentų vykdymai: atšaukti, tęsti, paleisti iš naujo, susieti su kompiuteriu.",
+        "family": "Vykdymai"
+      },
+      "search": {
+        "covers": "Žinučių paieška, visai organizacijai arba apribota vienu kanalu.",
+        "family": "Paieška"
+      },
+      "secrets": {
+        "covers": "Tik rašymo kredencialų saugykla su aiškiais leidimais ir sluoksniuotos konfigūracijos reikšmės.",
+        "family": "Paslaptys ir nustatymai"
+      },
+      "triggers": {
+        "covers": "Tvarkaraščiai ir webhook, paleidžiantys agentų darbą, su jų paleidimų istorija.",
+        "family": "Paleidikliai"
+      },
+      "uploads": {
+        "covers": "Pirmiausia įkelkite failą, tada susiekite grąžintą identifikatorių su žinute.",
+        "family": "Įkėlimai"
+      }
+    },
+    "rights": "Teisės taikomos pagal maršrutą, o ne pagal šeimą. Bendrai: audito žurnalas, išlaidų knyga, politikos taisyklės ir išvados valdymo plokštuma yra organizacijos savininkų ir administratorių paviršiai, o pokalbiai, projektai, žinios ir patvirtinimai atviri bet kuriam nariui ir siaurinami pagal tai, ką tas narys iš tikrųjų mato."
+  },
+  "examples": {
+    "heading": "Pavyzdžiai",
+    "signIn": {
+      "heading": "Prisijunkite ir išsaugokite atnaujinimo slapuką",
+      "intro": "Egzemplioriuje <code>local</code> režimu su slaptažodžiu. Prieigos žetonas grįžta atsakymo turinyje; atnaujinimo žetonas patenka į slapukų failą.",
+      "refresh": "Kai žetonas pasibaigia, pakeiskite slapuką į naują:",
+      "refreshed": "Atsakymas yra tos pačios <code>{{shape}}</code> formos, o slapukų failas dabar laiko pasuktą atnaujinimo žetoną."
+    },
+    "channels": {
+      "heading": "Išvardykite kanalus, kuriuos matote",
+      "filters": "Pridėkite <code>?teamId=…</code>, kad susiaurintumėte iki vienos komandos, arba <code>?includeArchived=true</code>, kad įtrauktumėte archyvuotus kanalus. <code>defaultThreadId</code> yra tai, kur rašysite toliau."
+    },
+    "post": {
+      "heading": "Paskelbkite žinutę",
+      "intro": "Žinutei reikia arba kažkokio <code>content</code>, arba bent vieno įkelto priedo. Pateikite <code>Idempotency-Key</code>, ir pakartota užklausa išsisprendžia į žinutę, kurią sukūrė pirmasis bandymas, o ne skelbia antrą kopiją.",
+      "created": "Nauja žinutė yra <code>201</code>:",
+      "replay": "Pakartotinis tokio paties idempotencijos rakto kvietimas atsako <code>200</code> su pradine žinute ir tuščiu <code>pendingAgentInvites</code>, nes pirmasis bandymas jau atliko įspėjimą ir siuntimą, kuriuos aprašo masyvas.",
+      "refusals": "Verta aiškiai tvarkyti du šio maršruto atmetimus. Turinys, viršijantis pokalbio ilgio ribą, yra <code>413 MESSAGE_TOO_LARGE</code>, ir tinkamas atsakas — įkelti tekstą kaip failą. Turinys, struktūriškai panašus į kredencialą, yra <code>422 SECRET_INTERCEPTED</code> — serveris atmeta prieš tai, kai žinutė išsaugoma, siunčiama ar įrašoma į žurnalą, o kredencialas priklauso <code>/api/secrets</code>."
+    }
+  }
+}
