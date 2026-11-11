@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Përgjigjet e një agjenti shkruhen nga një model. Zakonisht ai është një model që organizata juaj e ofron përmes Nessie, i paguar me kredite ekipi. Nessie Computer i lejon një agjenti të përdorë AI nga një kompjuter i juaji në vend të kësaj: një plan AI që paguani tashmë, ose një model që punon në harduerin tuaj.",
+      "Agjenti mbetet në Nessie në të dyja rastet: udhëzimet, mjetet, lejet dhe bisedat e tij nuk zhvendosen. Vetëm shkrimi i çdo përgjigjeje bëhet diku tjetër."
+    ]
+  },
+  "kinds": {
+    "title": "Dy gjëra të ndryshme",
+    "text": [
+      "Këto duken njëlloj në listën e modeleve, por nuk janë e njëjta gjë, dhe ndryshimi ka rëndësi për vendin ku shkojnë të dhënat tuaja."
+    ],
+    "terms": [
+      {
+        "term": "Plani juaj AI: Codex ose Claude Code",
+        "meaning": "Codex ose Claude Code është instaluar dhe i hyrë në kompjuterin tuaj. Nessie Computer ia dorëzon çdo kërkesë, dhe programi e dërgon te OpenAI ose Anthropic sipas planit tuaj. Modeli punon në cloud-in e tyre, jo në kompjuterin tuaj. Nessie nuk shton tarifë dhe nuk përdor kredite ekipi për të."
+      },
+      {
+        "term": "Një model që strehoni ju: Ollama ose një server tjetër modelesh",
+        "meaning": "Peshat e modelit punojnë në harduerin që kontrolloni ju: Ollama, ose çdo server që përgjigjet API-n e bisedës OpenAI, si llama.cpp, LM Studio, vLLM ose Strata. Mund të jetë në vetë kompjuterin ose në një makinë tjetër në rrjetin tuaj lokal. Kërkesat shkojnë nga Nessie Computer drejt atij serveri dhe askund tjetër."
+      }
+    ],
+    "after": [
+      "Në të dyja rastet Nessie ende e ndërton kërkesën, kështu që konteksti i agjentit — biseda dhe ajo që lexoi për punën — udhëton drejt atij kompjuteri, dhe me një plan, më tej te OpenAI ose Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "<strong>Admin</strong> › <strong>Modelet e IA-së</strong> › <strong>IA te kompjuterat e vetë njerëzve</strong>: nëse njerëzit mund të përdorin AI në kompjuterat e tyre fare. Vetëm pronarët dhe administratorët e organizatës.",
+      "Nessie Computer në kompjuter, ekipi në krye, pastaj skeda <strong>IA</strong>: Claude Code dhe Codex nën <strong>Në këtë kompjuter</strong>, dhe <strong>Serverët e modeleve</strong>.",
+      "Skeda <strong>Cilësimet</strong> e agjentit › <strong>Modeli</strong>, nën <strong>Kompjuterët tuaj</strong>: aty e zgjidhni.",
+      "<strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Ofruesi i inferencës AI</strong>: modelet lokale të çdo kompjuteri, me <strong>Pauzo modelet lokale</strong> dhe <strong>Shkëput modelet lokale</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Nessie Computer i instaluar në kompjuter dhe i shtuar te ekipi ku punoni. Shihni <setup>Konfiguro Nessie Computer</setup>.",
+      "Për një plan: Codex ose Claude Code i instaluar dhe i hyrë në atë kompjuter.",
+      "Për një model të strehuar: Ollama ose një server tjetër modelesh që punon, me modelin që doni të ngarkuar. Nessie kurrë nuk shkarkon ose nis një model për ju.",
+      "Një agjent që zotëroni ju. Vetëm pronari i kompjuterit mund të zgjedhë AI-në e tij për agjentët e vet."
+    ]
+  },
+  "allow": {
+    "title": "Lejoni AI në kompjuterat e vetë njerëzve",
+    "text": [
+      "Një pronar ose administrator i organizatës e bën këtë një herë. Ajo lejon konfigurimin dhe asgjë më shumë: asnjë kompjuter ose model i askujt nuk zgjidhet prej saj."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Modelet e IA-së</strong>, me organizatën tuaj të zgjedhur te <strong>Të cilit modelet e IA-së</strong>.",
+      "Te <strong>IA te kompjuterat e vetë njerëzve</strong>, ndizni <strong>Lejo njerëzit të përdorin IA në kompjuterat e tyre</strong>. Tani shkruan <strong>Të ndezur për të gjithë</strong>.",
+      "Për të mos e lejuar çdo ekip ta ndryshojë vetë, ndizni edhe <strong>Kyç për çdo ekip</strong>."
+    ],
+    "after": [
+      "Zgjidhni një ekip te <strong>Të cilit modelet e IA-së</strong> për ta vendosur vetëm për atë ekip. Një ekip nuk mund të ndezë atë që organizata e fiku, dhe një ekip i vendosur nga një organizatë e kyçur shfaq <strong>E kyçur nga organizata</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Përdorni Codex ose Claude Code",
+    "steps": [
+      "Në kompjuter, hyni në Codex ose Claude Code një herë: ekzekutoni <code>codex</code> ose <code>claude</code> në një terminal.",
+      "Hapni Nessie Computer, zgjidhni ekipin, dhe hapni <strong>IA</strong>. Nën <strong>Në këtë kompjuter</strong>, programi shfaq llogarinë në të cilën është i kyçur, dhe <strong>Bëje të disponueshëm</strong> është i ndezur.",
+      "Në Nessie, hapni <strong>Cilësimet</strong> › <strong>Modeli</strong> të agjentit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong> dhe emrin e kompjuterit.",
+      "Lexoni shënimin nën fushë — kërkesat dhe përgjigjet tuaja shkojnë te OpenAI ose Anthropic sipas planit tuaj — dhe ruajeni."
+    ],
+    "after": [
+      "Më shumë detaje, përfshirë çfarë të bëni kur jeni jashtë llogarisë: <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Skeda AI e Nessie Computer për një ekip: Claude Code i hyrë me Bëje të disponueshëm të ndezur, Codex i pa instaluar, pa plane ChatGPT, dhe një server modeli, Studio GPU, në linjë me modelin që raporton.",
+      "caption": "Skeda AI tregon çfarë ofron ky kompjuter për ekipin e zgjedhur: Claude Code dhe Codex me hyrjet e tyre, dhe serverët e modeleve që keni shtuar."
+    }
+  },
+  "server": {
+    "title": "Shtoni një server modeli",
+    "text": [
+      "Ollama në portin e zakonshëm në vetë kompjuterin gjendet vetë. Çdo server tjetër — ose Ollama diku tjetër — e shtoni një herë, me adresën e tij."
+    ],
+    "steps": [
+      "Në kompjuter, hapni Nessie Computer, zgjidhni ekipin, dhe hapni <strong>IA</strong>.",
+      "Nën <strong>Serverët e modeleve</strong>, shtypni <strong>Shto një server modeli</strong>.",
+      "<strong>Emri</strong>: çdo emër që do ta njihni, si “Studio GPU”. Është emri në listën e modeleve të agjentit.",
+      "<strong>Adresa e serverit</strong>: adresa e API-t të tij, zakonisht që përfundon me <code>/v1</code>. Një server në këtë kompjuter në portin 8080 është <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Ku ekzekutohet</strong>: <strong>Në këtë kompjuter</strong>, ose <strong>Në rrjetin tim lokal</strong> për një makinë tjetër.",
+      "<strong>Çelësi API (opsional)</strong>: vetëm nëse serveri juaj kërkon një.",
+      "Shtypni <strong>Ruaj serverin</strong>. Kur serveri përgjigjet, shfaq <strong>Në linjë</strong> me modelet që raporton."
+    ],
+    "after": [
+      "<strong>Kontrollo lidhjet</strong> pyet përsëri çdo server. <strong>Menaxho</strong> te një server ndryshon emrin, adresën ose çelësin e tij, ose e heq.",
+      "Nessie përdor modelet që thotë serveri se i ka, me madhësinë e kontekstit dhe mbështetjen e imazheve që raporton. Adresa duhet të jetë një server i vërtetë modelesh në harduerin tuaj, jo një ridrejtues te një shërbim në cloud; Nessie nuk mund ta dallojë ndryshimin."
+    ],
+    "figure": {
+      "alt": "Skeda AI e Nessie Computer, me formularin e Serverit të modelit të hapur: Emri, Adresa e serverit, Ku ekzekutohet e vendosur në Në këtë kompjuter, dhe një çelës API opsional.",
+      "caption": "Shtoni një server modeli një herë për ekip në atë kompjuter. Lista e modeleve të agjentit shfaq pastaj çdo model që raporton."
+    }
+  },
+  "network": {
+    "title": "Një server në një makinë tjetër",
+    "text": [
+      "Zgjidhni <strong>Në rrjetin tim lokal</strong> kur modeli ekzekutohet në një makinë tjetër, për shembull një kuti GPU në zyrë. Vetëm kompjuteri me Nessie Computer e ka nevojë; makina e serverit nuk ka nevojë për asgjë nga Nessie, por duhet të dëgjojë në një adresë që kompjuteri mund ta arrijë, jo vetëm në loopback-un e vet."
+    ],
+    "items": [
+      "Pranohen: loopback, adresat private (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) dhe adresat private IPv6 (<code>fc00::/7</code>), ose një emër që zgjidhet vetëm në to.",
+      "Refuzohen: adresat publike, adresat link-local, dhe gamat VPN jashtë këtyre, si <code>100.x.x.x</code> të Tailscale. Një emër që zgjidhet në një përzierje adresash private dhe publike refuzohet gjithashtu.",
+      "Kompjuteri me Nessie Computer duhet të jetë i ndezur dhe i lidhur që agjenti të përdorë serverin."
+    ]
+  },
+  "choose": {
+    "title": "Zgjidhni për një agjent",
+    "steps": [
+      "Hapni skedën <strong>Cilësimet</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
+      "Hapni fushën e modelit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni modelin; një model nga një server që keni shtuar emërtohet sipas serverit, si “Studio GPU · qwen3:8b”. Shkrimi në fushë kërkon sipas njërit prej emrave.",
+      "Ruajeni. Faqja e agjentit tregon atëherë ku ekzekutohet."
+    ],
+    "after": [
+      "Nuk ka miratim në kompjuter: zgjedhja dhe ruajtja janë miratimi, dhe vetëm pronari i kompjuterit mund ta bëjë."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionon",
+    "steps": [
+      "Pyesni agjentin diçka të shkurtër në bisedën e tij.",
+      "Kontrolloni që përgjigjet, dhe që koka e bisedës ose faqja e tij emëron kompjuterin ku punon.",
+      "Nëse nuk përgjigjet, lexoni mesazhin nën fushën e modelit të tij, <strong>IA që vepron në këtë kompjuter</strong> të kompjuterit në <strong>Admin</strong> › <strong>Kompjuterët</strong>, dhe <strong>Ofruesi i inferencës AI</strong> në cilësimet tuaja. Fjalët shpjegohen më poshtë."
+    ],
+    "after": [
+      "Një kompjuter që shfaq <strong>Në linjë</strong> nuk do të thotë që modelet e tij janë të disponueshme: lidhja dhe serverët e modeleve raportojnë veç e veç. Ndërsa Nessie Computer punon në të, provon vetvetiu të rilidhet, prandaj hapeni në vend që ta shkëputni kompjuterin ose ta shtoni sërish."
+    ]
+  },
+  "share": {
+    "title": "Lejojeni ekipin tuaj ta përdorë",
+    "text": [
+      "Një agjent i ekipit që punon në kompjuterin tuaj u përgjigjet bashkëpunëtorëve tuaj vetëm ndërsa ju e ndani atë kompjuter me gjithë ekipin: <strong>Të gjithë në</strong> ekipin tuaj, te menuja <strong>Qasja</strong> e kompjuterit në listën e Kompjuterëve ose te skeda <strong>Personat</strong>. Bashkëpunëtorët tuaj shohin atëherë “Ekzekutohet në” kompjuterin, të ndarë me ekipin tuaj. Fikni ndarjen dhe mesazhi i tyre i radhës pret ju.",
+      "Të gjithë ndajnë kapacitetin e kompjuterit, zakonisht një kërkesë për herë. Kërkesat presin radhën e tyre; askush nuk shkon i pari."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Në linjë",
+        "meaning": "Serveri i modelit u përgjigj dhe raportoi modelet e tij."
+      },
+      {
+        "term": "Jashtë linje",
+        "meaning": "Nessie Computer ose serveri i modelit nuk po përgjigjet. Hapni Nessie Computer në atë kompjuter dhe kontrolloni që serveri punon."
+      },
+      {
+        "term": "Asnjë model i raportuar",
+        "meaning": "Serveri u përgjigj, por nuk listoi asnjë model. Ngarkoni një model në të, pastaj shtypni <strong>Kontrollo lidhjet</strong>."
+      },
+      {
+        "term": "Modeli lokal i zënë — mesazhet e reja presin radhën e tyre",
+        "meaning": "Kërkesa e dikujt tjetër po ekzekutohet në atë kompjuter. E juaja është radha tjetër."
+      },
+      {
+        "term": "Modeli lokal nuk është ndarë me ekipin tuaj",
+        "meaning": "Agjenti punon në një kompjuter të një bashkëpunëtori që nuk e ka ndarë me ekipin. Vetëm ai mund ta ndajë."
+      },
+      {
+        "term": "Zgjidhe sërish",
+        "meaning": "Modeli ndryshoi ose u largua nga serveri. Zgjidheni sërish në fushën e modelit të agjentit dhe ruajeni."
+      },
+      {
+        "term": "Jashtë llogarisë, Fikur në, Nuk është në",
+        "meaning": "Për Codex dhe Claude Code: hyni sërish, ndizni sërish <strong>Bëje të disponueshëm</strong>, ose instaloni programin. Shihni <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
+      },
+      {
+        "term": "Në pauzë",
+        "meaning": "Dikush shtypi <strong>Pauzo modelet lokale</strong>, ose pronari i kompjuterit e vendosi në pauzë. Vazhdojeni aty."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një agjent në kompjuterin tuaj nuk kalon kurrë te një model në cloud. Nëse kompjuteri është fikur, agjenti ju thotë pse dhe pret.",
+      "Codex dhe Claude Code nuk janë modele lokale. Ekzekutohen në cloud-in e OpenAI dhe Anthropic, me planin tuaj.",
+      "Një kompjuter i shtuar në dy organizata mban serverë modelesh dhe leje veç e veç për secilën.",
+      "Deri në 32 serverë modelesh mund të ruhen për çdo ekip në një kompjuter.",
+      "Ndryshimi i adresës së një serveri ose heqja e tij do të thotë të zgjidhni sërish modelin e agjentit; ai kurrë nuk zhvendoset vetvetiu në një server tjetër."
+    ]
+  }
+}
