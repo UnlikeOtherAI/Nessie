@@ -42,4 +42,3 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
-
