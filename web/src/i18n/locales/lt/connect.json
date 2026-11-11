@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",
-    "body": "Kiekviena prijungta programa išvardyta Nessie skiltyje <strong>Nustatymai › Saugumas › Programos, prisijungusios kaip jūs</strong>, nurodant, ką ji gali daryti, kurias komandas pasiekia ir kada ji paskutinį kartą buvo naudota. <strong>Panaikinti</strong> ją nutraukia iš karto. Organizacijos savininkas mato kiekvieną jungtį organizacijoje ir gali visiškai išjungti prijungimą skiltyje <strong>Administravimas › Saugumas › Programos, prisijungusios kaip žmonės</strong>."
+    "body": "Kiekviena prijungta programa išvardyta Nessie skiltyje <strong>Nustatymai › Saugumas › Programos, prisijungusios kaip jūs</strong>, nurodant, ką ji gali daryti, kurias komandas pasiekia ir kada ji paskutinį kartą buvo naudota. Panaikinti ją nutraukia iš karto. Organizacijos savininkas mato kiekvieną jungtį organizacijoje ir gali visiškai išjungti prijungimą skiltyje <strong>Administravimas › Saugumas › Programos, prisijungusios kaip žmonės</strong>."
   },
   "trouble": {
     "heading": "Kai kas nors nepavyksta",
