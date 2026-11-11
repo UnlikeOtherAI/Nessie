@@ -19,7 +19,7 @@
       "<strong>Een persoon meldt zich aan, niet de agent.</strong> Je opent de browser van het team vanuit je eigen gesprek, meldt je aan bij het account zoals je altijd doet, en bevestigt dat de aanmelding met het team wordt gedeeld. Vanaf dat moment werken agents met browsertoegang in dat account.",
       "<strong>Wachtwoorden blijven bij mensen.</strong> Wanneer een pagina om een wachtwoord of code vraagt, gaat die via een kaart voor veilige invoer. De agent ziet het nooit, en het verschijnt nooit in een gesprek.",
       "<strong>Privé blijft privé.</strong> Je eigen accounts — je persoonlijke e-mail, je bank — zijn een persoonlijke aanmelding, alleen gebruikt in je privégesprek met je eigen agents. Niemand anders in het team kan erbij.",
-      "<strong>Eén schakelaar per agent.</strong> Browsertoegang is een schakelaar op het tabblad Toegang van de agent. Een agent zonder die schakelaar opent nooit de browser."
+      "<strong>Eén schakelaar per agent.</strong> Browsertoegang is een schakelaar in <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent. Een agent zonder die schakelaar opent nooit de browser."
     ]
   },
   "control": {

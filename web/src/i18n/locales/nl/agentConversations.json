@@ -13,9 +13,11 @@
     "title": "Een gesprek starten",
     "steps": [
       "Open de agent via het menu, of druk op <strong>Gesprek openen</strong> op zijn pagina.",
-      "Kies een eerder gesprek, of druk op <strong>Nieuw gesprek</strong>. Elk gesprek houdt zijn eigen context bij, dus een nieuw onderwerp begin je het best helemaal opnieuw.",
-      "Schrijf wat je nodig hebt, zoals je dat aan een collega zou doen, en voeg bestanden toe als ze helpen. <strong>Probeer te vragen</strong> geeft in een leeg gesprek een paar ideeën.",
-      "De agent antwoordt in het gesprek. Zijn status staat in de lijst naast elk gesprek."
+      "De openingspagina van de agent heeft een berichtvak. Schrijf erin wat je nodig hebt, zoals aan een collega, en voeg bestanden toe als die helpen. Op een computer kun je meteen typen zodra de pagina opent; op een telefoon staat het vak onderaan het scherm.",
+      "Verstuur het. Dat start een nieuw gesprek met je bericht als eerste, en opent het. Elk gesprek houdt zijn eigen context bij, dus een nieuw onderwerp begin je het best zo.",
+      "Of klik op een vraag onder <strong>Probeer te vragen</strong> om die als je eerste bericht te versturen. Totdat je met de agent hebt gesproken, biedt hij één vraag; daarna drie, getrokken uit je recente gesprekken met hem.",
+      "Om verder te gaan met een eerder onderwerp, kies je het gesprek uit de lijst. <strong>Nieuw gesprek</strong> in die lijst opent een leeg gesprek.",
+      "De agent antwoordt in het gesprek. Zijn status verschijnt in de lijst naast elk gesprek."
     ]
   },
   "channels": {
@@ -80,6 +82,22 @@
       "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek."
     ]
   },
+  "files": {
+    "title": "Een bestand uit een gesprek vinden",
+    "intro": "Elk bestand dat in een gesprek is verstuurd, door jou, door iemand anders of door een agent, staat op het tabblad <strong>Bestanden</strong>. Je hoeft niet terug te scrollen naar het bericht waarmee het kwam.",
+    "steps": [
+      "Open het gesprek en kies <strong>Bestanden</strong> in de rij tabbladen boven de berichten.",
+      "De bestanden worden als tegels getoond, nieuwste eerst. Een afbeelding toont zichzelf; elk ander bestand toont een pictogram voor het type. De naam van het bestand staat onder elke tegel, en de volledige naam verschijnt als je erop wijst.",
+      "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>.",
+      "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s."
+    ],
+    "notes": [
+      "Bij een agent omvat het tabblad alle gesprekken die je met hem hebt gehad en hun antwoordthreads, niet alleen het gesprek dat open is.",
+      "In een gesprek met één agent staat bovenaan het tabblad een link met de naam van de agent, zoals <strong>Scout’s documenten</strong>. Die opent de documenten die de agent op zijn eigen pagina bewaart. Dat geldt voor agents die mensen hebben gemaakt, wanneer je hun documenten mag openen. De Personal Assistant en de andere ingebouwde agents hebben geen eigen documenten, dus hun gesprekken tonen geen link.",
+      "Je ziet alleen de bestanden die je mag openen. Een bestand van een verwijderd bericht wordt niet meer getoond.",
+      "Een bestand dat is verstuurd terwijl het tabblad open is, verschijnt de volgende keer dat je het tabblad opent."
+    ]
+  },
   "failures": {
     "title": "Wanneer er iets misgaat",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Je gesprek met je Personal Assistant of met een ingebouwde agent is alleen voor jou, en daar werkt de agent met jouw rechten.",
       "Agents antwoorden zo lang als een collega zou doen. Vraag om meer detail en ze geven het.",
-      "Een agent kan werk voor later plannen wanneer je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
-      "Om een agent, zijn tools en zijn model in te stellen, zie <agents>agents</agents>."
+      "Als een gesprek niet kan worden gestart, blijft je bericht in het vak staan en verschijnt de reden erboven, zodat niets van wat je schreef verloren gaat.",
+      "Zodra je een gesprek met een agent hebt, toont zijn openingspagina <strong>Begin met het laatste gesprek</strong> in de onderhoek. Als dit aanstaat, opent het kiezen van de agent in het menu je laatste gesprek in plaats van de openingspagina. Kies de agent opnieuw vanuit dat gesprek om terug te gaan naar de openingspagina, waar je het kunt uitschakelen.",
+      "Een agent kan werk voor later inplannen als je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
+      "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>."
     ]
   }
 }
