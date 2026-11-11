@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "ドキュメント",
-    "sections": {
-      "guides": "Nessieの使い方",
-      "setup": "設定と接続"
+    "categories": {
+      "agents": {
+        "label": "エージェント",
+        "summary": "エージェントを作成し、会話し、スケジュールやイベントに従って作業させます。"
+      },
+      "projects": {
+        "label": "プロジェクトとボード",
+        "summary": "作業をプロジェクト、ボード、チケットに整理し、ダッシュボードで追跡します。"
+      },
+      "documents": {
+        "label": "ドキュメント",
+        "summary": "人とエージェントとともに、ドキュメントとスプレッドシートを作成、共有、同期します。"
+      },
+      "clients": {
+        "label": "顧客と営業",
+        "summary": "すべてのチャネルで顧客に回答し、CRMを管理し、リストに働きかけます。"
+      },
+      "computers": {
+        "label": "コンピューター",
+        "summary": "エージェントに実際のコンピューターを与え、すでにお持ちのAIモデルで動かします。"
+      },
+      "connect": {
+        "label": "インストールと接続",
+        "summary": "Nessieをインストールし、そのAPIを使い、ChatGPT、Claude、MCPツールを接続します。"
+      }
+    },
+    "menu": {
+      "expand": "{{category}}のページを表示"
     },
     "search": {
       "label": "ドキュメントを検索",
