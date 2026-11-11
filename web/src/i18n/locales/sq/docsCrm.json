@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "CRM është regjistri i ekipit tuaj për personat dhe bizneset me të cilët punoni: të dhënat e tyre, faza e ciklit të jetës, bisedat që keni pasur dhe ato që premtuat të bëni më pas. Kushdo që shkruan në një kanal bëhet kontakt, kështu që regjistri mbushet vetvetiu ndërsa klientët shkruajnë. Agjentët lexojnë dhe përditësojnë të njëjtët regjistra, si personi për të cilin punojnë."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Personat</strong> liston të gjithë. Hapni rreshtin për të shfaqur çdo fazë të ciklit të jetës veç e veç.",
+      "Nën <strong>Kontaktet</strong> gjeni edhe <strong>Ende jo në CRM-në tuaj</strong>, <strong>Formularët e kontaktit</strong>, <strong>Listat</strong> tuaja dhe, kur ka, <strong>Sugjerimet për bashkim</strong>.",
+      "<strong>Klientët</strong> › <strong>Bizneset</strong> ka <strong>Të gjitha</strong> për kompanitë dhe <strong>Vendndodhjet</strong> për dyqanet, zyrat dhe lokacionet e tyre.",
+      "Në një bisedë, të dhënat e klientit pranë saj kanë <strong>Hap personin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "CRM i ekipit tuaj është DeepCRM, i lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrat e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Kontrollo lidhjen e CRM-së</strong>, që hap faqen e aplikacionit DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Shtoni kontakte",
+    "text": [
+      "Personat që shkruajnë në një nga kanalet tuaja shtohen vetë. Për të shtuar pjesën tjetër, shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> dhe zgjidhni <strong>Shto kontakte</strong>."
+    ],
+    "steps": [
+      "Te <strong>Si</strong>, zgjidhni <strong>Me dorë</strong>, <strong>Importo</strong> ose <strong>Ngjit tekst</strong>.",
+      "Për një import, zgjidhni nga ku: <strong>Skedar</strong> merr një skedar CSV ose Excel me një rresht për person dhe një rresht titulli; <strong>LinkedIn</strong> merr skedarin e Lidhjeve nga shkarkimi i të dhënave të LinkedIn, dhe dialogu tregon si ta merrni. Aty ku Nessie juaj i ofron, mund të lexoni edhe një audiencë Mailchimp, ose të ngjitni çdo tekst me persona brenda dhe të shtypni <strong>Gjej kontaktet</strong>.",
+      "Opsionalisht, vendosni të gjithë në një listë te <strong>Shto në listë</strong>.",
+      "Kontrolloni kush u gjet dhe hiqni shenjën te kushdo që nuk dëshironi. Askush nuk merr mesazh, dhe një person që është tashmë kontakt nuk shtohet dy herë.",
+      "Shtypni <strong>Shto … kontakte</strong>, pastaj <strong>Gati</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogu Shto kontakte me Me dorë, Importo dhe Ngjit tekst, dhe burimet e importit Skedar dhe LinkedIn.",
+      "caption": "Shtoni kontakte me dorë, nga një skedar ose eksportim LinkedIn, ose nga tekst i ngjitur."
+    }
+  },
+  "lists": {
+    "title": "Gruponi personat në lista",
+    "text": [
+      "Një listë është një grup i emërtuar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe gjithë ekipi juaj i sheh ato. Shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> › <strong>Listë e re</strong>, jepini një <strong>Emër</strong> dhe shtypni <strong>Krijo listën</strong>. Shtoni persona me <strong>Shto në listë</strong> te rreshtat e tyre.",
+      "Faqja e një liste është vendi ku nisni një <newsletters>buletin</newsletters> ose një <outreach>grup përhapjeje</outreach> për të. Fshirja e një liste e mban secilin në të si kontakt."
+    ]
+  },
+  "record": {
+    "title": "Punoni me regjistrin e një personi",
+    "text": [
+      "Hapni dikë nga <strong>Personat</strong>. <strong>Përmbledhja</strong> shfaq kush është, ndjekjet e tij, shënimin më të fundit dhe marrëdhëniet. <strong>Kronologjia</strong> është historiku: shtypni <strong>Shto shënim</strong>, ose <strong>Regjistro ndërveprimin</strong> për një telefonatë, takim ose email. <strong>Bisedat</strong> liston çdo bisedë me të në kanale të ndryshme, dhe <strong>Detajet</strong> mban fushat e tij.",
+      "Shtypni <strong>Shto ndjekje</strong> për diçka për të bërë më vonë; shfaqet te <strong>Klientët</strong> › <strong>Detyrat</strong>. Për të dëgjuar kur ndryshon një regjistër, shtypni butonin e syrit dhe zgjidhni <strong>Ndiq ndryshimet</strong>: thoni cilat ndryshime kanë rëndësi, dhe nëse të shkruajë juve apo t’i thotë një agjenti."
+    ],
+    "figure": {
+      "alt": "Regjistri i një personi në CRM, me të dhënat e tij, fazën e ciklit të jetës, ndjekjet dhe shënimin më të fundit.",
+      "caption": "Regjistri i një personi: kush është, çfarë ndodhi, dhe çfarë vjen më pas."
+    }
+  },
+  "businesses": {
+    "title": "Bizneset dhe vendndodhjet",
+    "text": [
+      "Shkoni te <strong>Bizneset</strong> › <strong>Të gjitha</strong> dhe shtypni <strong>Shto biznes</strong>. Një regjistër biznesi ka <strong>Detajet</strong>, <strong>Hapat e radhës</strong> dhe <strong>Lidhjet</strong>. Kur CRM-ja juaj ka konfiguruar llojet përkatëse të regjistrave, <strong>Personat</strong> dhe <strong>Vendndodhjet</strong> shfaqin stafin dhe lokacionet e tij. Nën <strong>Vendndodhjet</strong>, <strong>Shto vendndodhje</strong> regjistron një dyqan, zyrë ose lokacion.",
+      "Hapni <strong>Lidhjet</strong> për të parë ose lidhur regjistra ekzistues. Çdo <strong>Lidhje</strong> lexohet si një fjali që tregon kush lidhet me kë: <strong>Kontaktet → punon në → Harbour Bakery</strong>. Shtypni <strong>Zgjidh nga Kontaktet</strong>, zgjidhni personin, pastaj kontrolloni <strong>Kjo do të lidhë</strong> para se të shtypni <strong>Lidh regjistrin</strong>. <strong>Ndrysho</strong> hap sërish kërkimin; <strong>Anulo</strong> e mbyll pa shtuar një lidhje. Disa lidhje ju lejojnë të zgjidhni fillimisht një lloj regjistri. <strong>Hiq lidhjen</strong> heq vetëm lidhjen dhe e mban regjistrin. Emrat e lidhjeve dhe llojet e regjistrave vijnë nga CRM-ja juaj. Përkufizimet me emra identikë mbajnë lidhje të veçanta; kontrolloni regjistrat e lidhur më poshtë, dhe pyesni një administrator të CRM-së nëse nuk jeni të sigurt cilin përkufizim të përdorni. Për të shfletuar të gjitha regjistrat e llojit aktual, hapni <strong>Detajet</strong> → <strong>Hap drejtorinë e regjistrimeve</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Mbajini regjistrat të rregullt",
+    "items": [
+      "<strong>Ende jo në CRM-në tuaj</strong> liston personat që ju shkruan, por nuk kanë regjistër. Shtypni <strong>Lidh</strong> për t’i bashkuar me personin e duhur, ose <strong>Krijo personin</strong>.",
+      "<strong>Sugjerimet për bashkim</strong> shfaq dy kontakte që duken si i njëjti person, me arsyen — të njëjtin telefon, të njëjtin email, të njëjtin emër. Shtypni <strong>Shqyrto</strong>, zgjidhni cilin ta mbani, dhe <strong>Bashko</strong>; <strong>Zhbashko</strong> e zhbën. <strong>Jo i njëjti</strong> e heq sugjerimin.",
+      "Kur një klient përmend një detaj të ri në një mesazh — një koleg të ri, një numër telefoni — një bllok <strong>Gjetur në këtë mesazh</strong> ofron ta shtojë. Shtypni <strong>Shto</strong>, ose hiqeni.",
+      "<strong>Fushat</strong>, në krye të Personave dhe Bizneseve, lejon një pronar ose administrator të ekipit të shtojë fusha të personalizuara, si një numër anëtarësimi ose një datë kontrate.",
+      "Hapni një person ose biznes dhe zgjidhni <strong>Fshi</strong> nga veprimet e faqes (nën <strong>Më shumë</strong> në ekrane të ngushta). Konfirmoni për ta hequr nga pamjet aktive pa e fshirë përgjithmonë. Rregullat e lidhjeve mund ta pengojnë fshirjen ose të heqin edhe regjistrat dhe lidhjet e lidhura. Shënimet janë regjistra të pavarur: përdorni <strong>Hap regjistrin</strong> te një hyrje e Kronologjisë për ta fshirë veçmas.",
+      "Për të rikthyer një person, hapni <strong>Personat</strong> → <strong>Të fshirat</strong>. Drejtoritë e bizneseve dhe regjistrave të tjerë kanë <strong>Shfaq regjistrat</strong> → <strong>Të fshirat</strong>. Hapni regjistrin dhe zgjidhni <strong>Rikthe</strong>. Rifreskimi e ruan pamjen e zgjedhur. DeepCRM kontrollon lejen tuaj aktuale dhe mund të refuzojë një rikthim që bie në konflikt me regjistrat ose lidhjet aktuale.",
+      "Nëse CRM-ja kërkon konfirmim, shqyrtojeni para se të shtypni <strong>Konfirmo</strong>. Mbyllja e ruan veprimin në pritje të disponueshëm në këtë skedë shfletuesi pas rifreskimit. Nëse një përgjigje humbet, përdorni <strong>Kontrollo regjistrin</strong>; Nessie lexon regjistrin origjinal pa e përsëritur ndryshimin. Një rezultat i panjohur mbetet i panjohur deri sa të mund të kontrollohet.",
+      "Një kërkesë CRM që kërkon miratimin e një administratori tjetër mbetet e bllokuar këtu, edhe pas rifreskimit. Kjo faqe nuk mund ta rifillojë atë miratim sepse vazhdimi i tij nuk u ruajt. Kërkojini një administratori të kualifikuar të CRM-së ta shqyrtojë regjistrin veç e veç. <strong>Kontrollo regjistrin</strong> lexon vetëm gjendjen aktuale të regjistrit; nuk e miraton kërkesën."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Kushdo që ka shkruar në një kanal të lidhur, ose që e keni shtuar ju."
+      },
+      {
+        "term": "Persona",
+        "meaning": "Çdokush në CRM-në tuaj, me emailet dhe numrat nga të cilët shkruan."
+      },
+      {
+        "term": "Ende jo në CRM-në tuaj",
+        "meaning": "Dikush që ka shkruar në një kanal, por nuk ka ende një person në CRM-në tuaj."
+      },
+      {
+        "term": "Biznes",
+        "meaning": "Një kompani së cilës i shisni: një kandidat ose një klient."
+      },
+      {
+        "term": "Vendndodhje",
+        "meaning": "Një vend që ka një biznes: një dyqan, një zyrë, një lokacion."
+      },
+      {
+        "term": "Faza e ciklit të jetës",
+        "meaning": "Ku ndodhet një person, nga kandidati deri te klienti, në fazat e vetë CRM-së suaj."
+      },
+      {
+        "term": "Sugjerimet për bashkim",
+        "meaning": "Dy kontakte që mund të jenë i njëjti person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Listat dhe kontaktet i përkasin ekipit të zgjedhur. Një ekip tjetër në organizatën tuaj nuk i sheh ato.",
+      "Bashkimi i kontakteve kërkon një menaxher të çdo kanali nëpër të cilin kaluan kontaktet.",
+      "Një import nuk i dërgon mesazh askujt. Marketingu arrin personat vetëm pasi pëlqimi i tyre është konfirmuar në regjistrin e tyre.",
+      "Një ndjekje regjistri përdor kreditet e ekipit tuaj për të kontrolluar ndryshimet ndërsa vijnë."
+    ]
+  }
+}
