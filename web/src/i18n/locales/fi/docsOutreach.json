@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Kaksi tapaa kirjoittaa monille asiakkaille, ilman että kukaan kirjoittaa samaa viestiä neljäkymmentä kertaa. <strong>Tavoitteluerä</strong> on yksi lyhyt viesti kaikille kontaktilistalla, yhdellä tekstiviesti- tai sähköpostikanavalla, tarkistettuna ja lähetettynä kerran. <strong>Lähtevät</strong> pitää sisällään viestit, jotka agentti kirjoitti kullekin henkilölle erikseen, kuten esittelyn jokaiselle löytämälleen kahvilalle, ja tarkistat ne yksi kerrallaan.",
+      "Mitään ei lähde ennen kuin henkilö painaa Lähetä tai ajastaa sen. Koko listalle suunnitellun sähköpostin tekemiseen käytä sen sijaan <newsletters>uutiskirjettä</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Erät</strong> listaa kaikki erät, ja <strong>Uusi erä</strong> on yläreunassa.",
+      "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Mallit</strong> sisältää sanamuotoja, joita tiimisi käyttää uudelleen.",
+      "Avaa kontaktilista kohdassa <strong>Kontaktit</strong> ja paina <strong>Viestitä tälle listalle…</strong> aloittaaksesi siihen erän. Kapealla näytöllä se on kohdassa <strong>Lisää</strong>.",
+      "<strong>Clients</strong> › <strong>Lähtevät</strong> on postilaatikon yläpuolella: <strong>Tarkistettavana</strong>, <strong>Ajastettu</strong>, <strong>Agentilla</strong>, <strong>Lähetetty</strong> ja <strong>Ohitettu</strong>.",
+      "Kun agentti on valmistellut viestejä, sen kortissa keskustelussasi on <strong>Tarkista Lähtevissä</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Tekstiviesti- tai sähköpostikanava, joka on yhdistetty Clientsiin, ja lupa vastata siellä. Katso <channels>Asiakaskanavat</channels>.",
+      "Kontaktilista ihmisistä, joihin haluat tavoittaa. Katso <lists>Kontaktit ja CRM</lists>.",
+      "Markkinointiviesteille kunkin henkilön tietueeseen vahvistettu suostumus. Ilman sitä olevat jätetään sinulle pois."
+    ]
+  },
+  "batch": {
+    "title": "Lähetä viesti listalle",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Tavoittelu</strong> ja paina <strong>Uusi erä</strong>.",
+      "Anna sille <strong>Nimi</strong>. Vain tiimisi näkee sen.",
+      "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista.",
+      "Valitse <strong>Tarkoitus</strong>. <strong>Markkinointi</strong> tavoittaa vain ihmiset, joilta markkinointisuostumus on vahvistettu. <strong>Palvelu</strong> on tarkoitettu tiedoksi, kuten sulkemisilmoitus, eikä koskaan tavoita ketään, joka vastasi STOP.",
+      "Valitse hyväksytty malli tai valitse <strong>Kirjoita oma viesti</strong> ja kirjoita se. Sähköposti tarvitsee myös <strong>Aiheen</strong>. Lisää kenttä, kuten etunimi, ja jokainen henkilö saa oman viestinsä.",
+      "Paina <strong>Luo luonnos</strong>. Erän sivu avautuu ja tallentaa jokaisen muutoksen heti.",
+      "Tavoittaaksesi jokaisen omalla kielellään kytke <strong>Käännä jokaiselle henkilölle</strong> päälle. Kohdassa <strong>Milloin</strong> valitse <strong>Heti kun painan Lähetä</strong> tai <strong>Valitsemaani aikaan</strong>.",
+      "Paina <strong>Tarkista…</strong>. Nessie lukee listan ja näyttää, kuka saa viestin, kuka ei ja miksi, yhden näytteen jokaisella kielellä ja arvioidun kustannuksen.",
+      "Paina <strong>Lähetä … ihmiselle</strong> tai <strong>Ajasta … ihmiselle</strong>, jos valitsit ajan."
+    ],
+    "after": [
+      "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen on tavallinen keskustelu, joten vastaus saapuu Clients-postilaatikkoon merkittynä erästä, josta se tuli."
+    ],
+    "figure": {
+      "alt": "Erän Tarkista ja lähetä -ikkuna kanavineen, vastaanottajineen, pois jätettyine ihmisineen ja näytesanoman jokaisella kielellä.",
+      "caption": "Tarkista näyttää juuri sen, mitä kukin kieli sanoo, ja kuka jää pois, ennen kuin mitään lähtee."
+    }
+  },
+  "delivery": {
+    "title": "Seuraa erää sen lähettämisen aikana",
+    "text": [
+      "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun.",
+      "Jos lähettäminen pysähtyy — esimerkiksi tekstikrediittejä ei ole tarpeeksi — sivu kertoo syyn. Korjaa se ja paina <strong>Jatka</strong>. Palveluntarjoajan rajoituksen aiheuttama tauko jatkuu itsestään. Erän pysäyttämiseksi avaa <strong>Lisää</strong> › <strong>Lopeta lähettäminen</strong>; jo lähetettyjä viestejä ei voi perua."
+    ]
+  },
+  "templates": {
+    "title": "Säilytä sanamuodot malleissa",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Mallit</strong> ja paina <strong>Uusi malli</strong>.",
+      "Täytä <strong>Nimi</strong>, <strong>Mihin se on tarkoitettu</strong> ja <strong>Kirjoitetaan ensin</strong>, ja paina sitten <strong>Luo malli</strong>.",
+      "Kirjoita sanamuoto kullekin kanavalle. Teksti voi olla enintään 1 600 merkkiä; sähköpostilla on aihe ja viesti.",
+      "Paina <strong>Lisää kieli</strong> tai käytä ensimmäisen kielen kohdalla <strong>Käännä…</strong> lisätäksesi muut.",
+      "WhatsAppia varten avaa sanamuodon valikko ja valitse <strong>Lähetä hyväksyttäväksi</strong>. Meta tarkistaa jokaisen WhatsApp-sanamuodon, ennen kuin se voi aloittaa keskustelun."
+    ],
+    "after": [
+      "Mallin voi myös lisätä vastaukseen postilaatikosta kohdalla <strong>Lisää malli</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Tarkista, mitä agentti valmisteli",
+    "steps": [
+      "Pyydä kanavan ylläpitäjää lisäämään tiimisi agentti tekstiviesti- tai sähköpostikanavalle kohdalla <strong>Pyynnöstä</strong>. Pyydä keskustelussa sitä agentin kanssa valmistelemaan viestejä tarkistettaviksi sen sijaan, että se lähettäisi ne.",
+      "Agentti lähettää kortin, joka kertoo, kuinka monta se valmisteli. Paina <strong>Tarkista Lähtevissä</strong> tai avaa <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>.",
+      "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa ja keneltä. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja todisteet.",
+      "Oletko valmis jonkin perustelun osan kanssa? Paina sen otsikkoa taittaaksesi sen. Se pysyy taitettuna jokaisessa tällä laitteella avaamassasi viestissä; paina uudelleen avataksesi sen.",
+      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version.",
+      "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
+    ],
+    "after": [
+      "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi, ja se voi koskea jokaista saman pyynnön viestiä. <strong>Ohita</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
+      "Agentin pystyttämiseksi, joka tutkii yritysluettelon ja valmistelee viestin jokaiselle, katso <salesAgent>Pystytä myyntitutkimusagentti</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Lähtevät, jossa on luettelo valmistelluista sähköposteista tarkistettavaksi ja yksi avattuna vieressä: ensin sähköposti, sitten miksi agentti valitsi kyseisen henkilön.",
+      "caption": "Jokaisessa valmistellussa viestissä on agentin perustelut ja todisteet, joten voit päättää nopeasti."
+    }
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Erä, jota valmistellaan. Mitään ei lähetetä."
+      },
+      {
+        "term": "Ehdotettu",
+        "meaning": "Agentti kirjoitti erän, ja se odottaa henkilön hyväksyntää."
+      },
+      {
+        "term": "Ajastettu",
+        "meaning": "Erä lähtee näytettyyn aikaan. Peru se muuttaaksesi mitään."
+      },
+      {
+        "term": "Lähetetään",
+        "meaning": "Viestejä lähtee muutama minuutissa."
+      },
+      {
+        "term": "Keskeytetty",
+        "meaning": "Lähettäminen pysähtyi. Sivu kertoo, odottaako se sinua vai jatkuuko itsestään."
+      },
+      {
+        "term": "Ei lähetetty",
+        "meaning": "Listalla oleva henkilö jätettiin pois syineen: vastasi STOP, ei suostumusta, ei numeroa tai erä viimeisten 24 tunnin aikana."
+      },
+      {
+        "term": "Vahvistamaton",
+        "meaning": "Palveluntarjoaja otti viestin vastaan, mutta ei koskaan kertonut, oliko se perillä. Sitä ei lähetetä uudelleen, joten kukaan ei saa sitä kahdesti."
+      },
+      {
+        "term": "Tarkistettavana",
+        "meaning": "Valmisteltu viesti, joka odottaa henkilöä Lähtevissä."
+      },
+      {
+        "term": "Agentilla",
+        "meaning": "Viesti, jonka lähetit takaisin muistiinpanon kera ja joka odottaa agentin uudelleenkirjoitusta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Erä tavoittaa enintään 500 ihmistä, eikä kukaan saa enempää kuin yhden erän 24 tunnin aikana.",
+      "Markkinointitekstiviesteihin lisätään puolestasi peruutusrivi ja markkinointisähköposteihin peruutuslinkki.",
+      "Kun agentti ehdottaa erää, kanavan manageri hyväksyy sen kortista hänen keskustelussaan.",
+      "Voit asettaa WhatsApp-eriä ja hakea niille mallien hyväksynnän, mutta WhatsApp-eriä ei vielä toimiteta. Käytä toistaiseksi tekstiviestiä tai sähköpostia.",
+      "Lähtevät toimii tekstiviesti- ja sähköpostikanavilla. Personal Assistant ei valmistele Lähtevien viestejä; kanavalla oleva agentti tekee sen."
+    ]
+  }
+}
