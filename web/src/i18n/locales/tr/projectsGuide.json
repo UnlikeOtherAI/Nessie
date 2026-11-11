@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Projeler ne için",
+    "text": [
+      "Bir proje, bir işin başından sonuna kadarını tutar: panoları ve görevleri, belgeleri, sohbetleri ve gösterge panelleri. İnsanlar ve ajanlar onda yan yana çalışır ve onu açan herkes, neyin bittiğinin, neyin geciktiğinin ve kimin neyi elinde tuttuğunun aynı resmini görür."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ana gezinmedeki <strong>Projeler</strong>, ekibinizdeki projeleri listeler. Birini genişletin ve <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’a ulaşın.",
+      "Listenin altındaki <strong>Tüm projelere göz at</strong>, üyesi olmadıklarınız dâhil, kuruluşunuzdaki her projeyi gösterir.",
+      "Listenin altındaki <strong>Yeni proje</strong> ve <strong>Yeni oluştur</strong> → <strong>Proje</strong>, ikisi de yeni bir proje başlatır.",
+      "Telefonda bir projeye dokunmak panosunu açar; diğer bölümler aynı listededir."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Bir ekibe oturum açmış olmanız gerekir. Bir proje, üzerinde çalıştığınız ekibe aittir ve içindeki hiçbir şey diğer ekiplere gösterilmez."
+    ]
+  },
+  "create": {
+    "title": "Bir proje oluşturun",
+    "steps": [
+      "<strong>Projeler</strong>’de <strong>Yeni proje</strong>’yi seçin.",
+      "Bir <strong>Ad</strong> verin.",
+      "<strong>Görünürlüğünü</strong> seçin: <strong>Herkese açık</strong> ya da <strong>Korumalı</strong>. Bunu daha sonra da değiştirebilirsiniz.",
+      "<strong>Proje oluştur</strong>’u seçin."
+    ],
+    "after": [
+      "Yeni projenin Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunları ve Bug, Feature ve Epic görev türleriyle birlikte, <strong>Ana pano</strong> adında bir panosu vardır. Bunların herhangi birini yeniden adlandırın ya da değiştirin; bkz. <boards>Panolar ve görevler</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Genel bakış",
+    "text": [
+      "<strong>Genel bakış</strong>, projenin ön sayfasıdır. Karoları <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong>, <strong>Kanallar</strong>, <strong>İnsanlar</strong> ve <strong>Ayarlar</strong>’ı açar; her birinde kısa bir sayı vardır: açık görevler, belgelerin en son ne zaman değiştiği, kaç kanal ve kaç kişi olduğu.",
+      "Karoların altında <strong>İşleriniz</strong>, size atanmış açık görevleri, <strong>Gecikmiş</strong>, <strong>Acil</strong>, <strong>Başarısız</strong> ve <strong>Onay bekleniyor</strong> sayaçlarıyla listeler. <strong>Son belgeler</strong>, en son yazılan ya da değiştirilenleri listeler."
+    ]
+  },
+  "people": {
+    "title": "İnsanlar ve görünürlük",
+    "text": [
+      "Üyeler projede çalışan kişilerdir. Herhangi bir üye ve herhangi bir kuruluş sahibi ya da yöneticisi, projeyi değiştirebilir: ayarlarını, kişilerini, panolarını, sütunlarını ve alanlarını."
+    ]
+  },
+  "addPeople": {
+    "title": "Kişi ekleyin ya da çıkarın",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong>’ını açın ve <strong>İnsanlar</strong>’ı seçin. Çoğu proje sayfasının üstündeki <strong>Üyeler</strong> aynı listeyi açar.",
+      "<strong>Bu projeye ekle</strong> altında kişiyi bulun ve <strong>Ekle</strong>’yi seçin.",
+      "Birini çıkarmak için adının yanındaki <strong>Projeden çıkar</strong>’ı seçin."
+    ],
+    "after": [
+      "Proje, oturum açma sağlayıcınızdaki bir ekibi yansıtıyorsa, kişileri orada yönetilir ve liste bunu söyler."
+    ]
+  },
+  "visibility": {
+    "title": "Herkese açık ya da korumalı",
+    "items": [
+      "<strong>Herkese açık</strong>: kuruluştaki herkes projeyi bulabilir ve açabilir.",
+      "<strong>Korumalı</strong>: yalnızca üyeler ve yöneticiler açabilir. Diğer herkes, <strong>Tüm projelere göz at</strong> içinde adı, açıklaması ve üyeleriyle birlikte bir kilit ile görür; böylece kime soracaklarını bilirler."
+    ],
+    "after": [
+      "<strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Görünürlük</strong> bölümünde değiştirin. Sayfa, değişikliği yaptığınız anda ne anlama geldiğini söyler."
+    ]
+  },
+  "agents": {
+    "title": "Bir projedeki ajanlar",
+    "text": [
+      "Ajanlar üye değildir; bir projede onlara verdiğiniz şeyler aracılığıyla çalışırlar. Bir görevi bir ajana atayın, bir ajanı projenin kanallarından birine ekleyin ya da ajanların işi kendi başlarına almaları için Proje Yöneticisi’nin bir pano kurmasına izin verin. <boards>Panolar ve görevler</boards> her birini açıklar.",
+      "Ajanların bilgisayarlarınızda yaptığı kodlama işi <development>Geliştirme</development> bölümünde ele alınır. Projeyle paylaşılan bilgisayarlar, <strong>Ayarlar</strong> → <strong>Bilgisayarlar</strong> altında listelenir."
+    ]
+  },
+  "docs": {
+    "title": "Belgeler, sohbetler ve gösterge panelleri",
+    "items": [
+      "<strong>Belgeler</strong>, projenin kendi belge alanıdır: notlar, elektronik tablolar, dosyalar ve klasörler. Projeyi açabilen herkes bunları okuyabilir ve projenin görevlerinde çalışan ajanlar bunları kullanabilir.",
+      "Genel bakıştaki <strong>Kanallar</strong>, projenin en yoğun sohbetini açar. Bir tane eklemek için ana gezinmedeki <strong>Kanallar</strong>’a gidin, projenin satırındaki menüyü açın ve <strong>Projeye kanal ekle</strong>’yi seçin.",
+      "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Ad, açıklama ve resim",
+    "text": [
+      "<strong>Ayarlar</strong> → <strong>Genel</strong>, projenin <strong>Adı</strong>, <strong>Açıklaması</strong> ve <strong>Proje resmi</strong>’ni tutar: bir emoji ya da yüklenmiş bir fotoğraf. Değişiklikler yaptığınız anda kaydedilir. Kuruluştaki herkes, korumalı bir projenin bile adını, açıklamasını ve üyelerini okuyabilir."
+    ]
+  },
+  "shortcut": {
+    "title": "Bir kısayol ekleyin",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
+      "<strong>Kenar çubuğuna/sekme çubuğuna ekle</strong>’yi açın."
+    ],
+    "after": [
+      "Proje artık kenar çubuğunuzda, ya da telefonda sekme çubuğunda, resmiyle birlikte kendi yerine sahip olur. Kısayol yalnızca sizindir: kimsenin gezinmesini değiştirmez ve projeyi eklemek için onu düzenleyebiliyor olmanız gerekmez. Arşivlenmiş ya da artık açamadığınız bir proje listeden çıkar."
+    ]
+  },
+  "archive": {
+    "title": "Bir projeyi arşivleyin",
+    "steps": [
+      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın.",
+      "<strong>Projeyi arşivle</strong>’yi seçin, ardından <strong>Projeyi arşivle</strong> ile onaylayın."
+    ],
+    "after": [
+      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin."
+    ]
+  },
+  "delete": {
+    "title": "Bir projeyi silin",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
+      "<strong>Projeyi sil</strong> altında <strong>Projeyi sil</strong>’i, ardından <strong>Sil</strong>’i seçin."
+    ],
+    "after": [
+      "Silme geri alınamaz. Proje hâlâ belge tutuyorsa ya da onunla paylaşılmış bilgisayarlar varsa Nessie reddeder ve her birine bağlantı verir; böylece hiçbir şey yanlışlıkla kaybolmaz. Bir ekibi yansıtan bir proje silinemez. Yalnızca yolun dışında olmasını istiyorsanız, onun yerine arşivleyin."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Üye</strong>: projeye eklenmiş bir kişi. Üyeler projeyi değiştirebilir.",
+      "<strong>Herkese açık</strong> ve <strong>Korumalı</strong>: yukarıda anlatıldığı gibi projeyi kimin açabileceği.",
+      "<strong>Yıldızlı</strong>: yıldızladığınız projeler, listenizin en üstünde tutulur.",
+      "<strong>Arşivlenmiş</strong>: biri geri yükleyene kadar salt okunur."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir proje tek bir ekibe aittir. Bir kuruluştaki ekipler ayrıdır: başka bir ekip, yöneticileri dâhil, projelerinizi asla görmez.",
+      "Bir projeyi yalnızca üyeler ve kuruluş sahipleri ile yöneticileri değiştirebilir. Onu açabilen diğer herkes okuyabilir ve kendisine verilen görevler üzerinde çalışabilir."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Bir projenin genel bakışı: solda Genel bakış, Panolar, Belgeler, Gösterge panelleri ve Ayarlar’a genişletilmiş Projeler listesi; sağda Panolar, Belgeler, Gösterge panelleri, Kanallar, İnsanlar ve Ayarlar karoları, kişinin işlerinin ve son belgelerin üstünde.",
+      "caption": "Bir projenin genel bakışı, bölümleri Projeler listesinde."
+    },
+    "create": {
+      "alt": "Ad alanı, Herkese açık olarak ayarlı bir Görünürlük seçeneği ve bir Proje oluştur düğmesi olan Proje oluştur iletişim kutusu.",
+      "caption": "Bir proje oluşturma."
+    },
+    "people": {
+      "alt": "Projenin İnsanlar ayarları: e-posta adresleri ve bir kaldır düğmesiyle üç üye, altlarında bir Ekle düğmesiyle Bu projeye ekle.",
+      "caption": "Ayarlar → İnsanlar."
+    },
+    "archive": {
+      "alt": "Her şeye hâlâ göz atılabileceğini ama kimsenin düzenleyemeyeceğini açıklayan, Spring menu launch arşivlensin mi? başlıklı bir iletişim kutusu; İptal ve Projeyi arşivle düğmeleriyle.",
+      "caption": "Arşivlemek, her şeyi okunabilir tutar."
+    }
+  }
+}
