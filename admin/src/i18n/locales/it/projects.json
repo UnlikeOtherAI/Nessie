@@ -578,7 +578,7 @@
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificare le impostazioni della board.",
     "sourcesError": "Impossibile caricare le fonti del progetto.",
     "sourcesLoading": "Caricamento fonti del progetto…",
-    "columnsDescription": "Ogni colonna corrisponde a una fase del ciclo di vita, così agenti e approvazioni continuano a funzionare.",
+    "columnsDescription": "Assegna un nome alle colonne e trascina le maniglie a tre barre per cambiarne l’ordine.",
     "readOnlyGeneralDescription": "Questi valori descrivono la board a tutti i membri del progetto.",
     "columnsMemberDescription": "Le colonne sono gestite dai membri del progetto.",
     "watchersPermission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono vedere o modificare chi riceve gli aggiornamenti delle fonti.",
@@ -586,8 +586,6 @@
     "renameColumnError": "Impossibile rinominare la colonna",
     "changeCategoryError": "Impossibile cambiare la categoria della colonna",
     "bindingError": "Impossibile modificare il contenuto della colonna",
-    "moveUp": "Sposta su",
-    "moveDown": "Sposta giù",
     "columnName": "Nome colonna",
     "columnCategory": "Categoria colonna",
     "shows": "Mostra",
@@ -620,7 +618,9 @@
     "projectManager": "Responsabile di progetto",
     "projectManagerDescription": "Descrivi quali ticket devono gestire gli agenti e come. Il responsabile di progetto configurerà il processo con te.",
     "askProjectManager": "Configura con il responsabile di progetto",
-    "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova."
+    "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova.",
+    "columnsMappingDescription": "Associa ogni colonna a una fase e scegli quali stati delle fonti collegate mostrare.",
+    "reorderError": "Impossibile riordinare le colonne. Riprova."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Rimuovi un’altra scorciatoia di progetto in questo team per aggiungere questa.",
@@ -1094,7 +1094,8 @@
     "deleteNoEpicLeft_other": "{{count}} di questi epic contengono ticket. Rimuovi prima i loro ticket, oppure aggiungi un altro tipo di epic.",
     "deleteTicketsInEpic": "{{count}} di questi ticket sono in un epic, quindi non possono diventare epic.",
     "deleteTicketsInEpic_one": "{{count}} di questi ticket è in un epic, quindi non può diventare un epic.",
-    "deleteTicketsInEpic_other": "{{count}} di questi ticket sono in un epic, quindi non possono diventare epic."
+    "deleteTicketsInEpic_other": "{{count}} di questi ticket sono in un epic, quindi non possono diventare epic.",
+    "edit": "Modifica {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filtra la board per tipo",

@@ -161,7 +161,8 @@ export const BoardSettingsPage = () => {
   }, [saveState.status])
 
   const bindableStates = useMemo<BindableState[]>(
-    () => (sourcesQuery.data ?? []).flatMap((source) => source.stateMapping.flatMap((entry) =>
+    () => (sourcesQuery.data ?? []).filter((source) => source.boardId === boardId)
+      .flatMap((source) => source.stateMapping.flatMap((entry) =>
       entry.category && entry.category !== 'archived'
         ? [{
             category: entry.category,
@@ -172,8 +173,9 @@ export const BoardSettingsPage = () => {
           }]
         : [],
     )),
-    [sourcesQuery.data],
+    [boardId, sourcesQuery.data],
   )
+  const hasConnectedSources = (sourcesQuery.data ?? []).some((source) => source.boardId === boardId)
 
   if (!projectId) return null
 
@@ -252,7 +254,8 @@ export const BoardSettingsPage = () => {
               >
                 {() => (
                   <Section
-                    description={t('boardSettings.columnsDescription')}
+                    description={t(hasConnectedSources
+                      ? 'boardSettings.columnsMappingDescription' : 'boardSettings.columnsDescription')}
                     title={t('boardSettings.columns')}
                   >
                     <BoardColumnsEditor
@@ -262,6 +265,7 @@ export const BoardSettingsPage = () => {
                       onSaveError={(message) => setSaveState({ message, status: 'error' })}
                       onSaved={() => setSaveState({ status: 'success' })}
                       projectId={projectId}
+                      showMapping={hasConnectedSources}
                     />
                   </Section>
                 )}

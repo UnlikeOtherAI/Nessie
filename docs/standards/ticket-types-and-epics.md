@@ -186,6 +186,13 @@ board, one level deep; and one writer keeps the tree true.
 - **A rename** clears `systemNameKey`; a colour is stored lower-case; a
   `position` moves the type among its board's types and renumbers the rest in
   one transaction.
+- **Types settings** offers a pencil Edit action beside each type. It opens
+  the existing name editor with Save and Cancel; failed saves retain the draft
+  and explain the error. The name remains a rename doorway. Ordering uses
+  `SortableSettingsList` and its three-bar handle, shared with Columns settings:
+  pointer, touch and keyboard, with cancellation and confirmed-order recovery
+  after a failed save. Readers have no edit or reorder controls. The type list
+  refetch completes before a successful move releases its proposed order.
 - **Delete names its replacement, and the choice is required.** The body is
   `{ replacementTypeId: uuid | null }`: another type of the same board, or
   null for "No type" — never a default. One transaction locks the tickets of

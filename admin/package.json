@@ -436,7 +436,9 @@
     "test:e2e:super-users": "node e2e/admin-homes/super-users.mjs",
     "test:e2e:admin-menu-placement": "node e2e/admin-homes/menu-placement.mjs",
     "test:github-ci": "node scripts/run-tests.mjs unit test/github-ci.test.ts",
-    "test:e2e:agent-detail": "node e2e/agent-detail-loading/run.mjs"
+    "test:e2e:agent-detail": "node e2e/agent-detail-loading/run.mjs",
+    "test:e2e:board-columns": "node e2e/board-columns/run.mjs",
+    "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
