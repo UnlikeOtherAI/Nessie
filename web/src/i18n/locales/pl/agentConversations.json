@@ -1,0 +1,110 @@
+{
+  "intro": "Z agentem pracujesz tak jak z kolegą: pytasz w rozmowie lub na kanale, a on wykonuje pracę i odpowiada tam. Podczas pracy możesz ją obserwować, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem.",
+      "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
+      "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
+      "Na kanale wpisz <strong>@</strong> i nazwę agenta."
+    ]
+  },
+  "start": {
+    "title": "Rozpocznij rozmowę",
+    "steps": [
+      "Otwórz agenta z menu albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie.",
+      "Wybierz wcześniejszą rozmowę albo naciśnij <strong>Nowa rozmowa</strong>. Każda rozmowa ma własny kontekst, dlatego nowy temat najlepiej zacząć od nowa.",
+      "Napisz, czego potrzebujesz, tak jak napisałbyś do kolegi, i w razie potrzeby dołącz pliki. <strong>Zobacz, o co zapytać</strong> podpowiada kilka pomysłów w pustej rozmowie.",
+      "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy."
+    ]
+  },
+  "channels": {
+    "title": "Agenci na kanale",
+    "items": [
+      "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Agenci</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
+      "Wspomnij agenta przez <strong>@</strong>, aby go o coś zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny; w rozmowie tylko z tobą odpowiada w głównym czacie.",
+      "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀.",
+      "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy."
+    ]
+  },
+  "watch": {
+    "title": "Obserwuj pracę",
+    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",
+    "figureAlt": "Dwóch agentów przy pracy: każdy dymek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski wstrzymania i zatrzymania",
+    "figureCaption": "Dymek pracującego agenta z przyciskami wstrzymania i zatrzymania."
+  },
+  "steer": {
+    "title": "Zmień kierunek w trakcie pracy",
+    "steps": [
+      "Pisz w rozmowie, gdy agent jeszcze pracuje. Pole wiadomości mówi: <strong>odczyta to przy następnym kroku</strong>.",
+      "Wyślij. Agent podejmie twoją wiadomość przed kolejnym krokiem i dostosuje się, bez zaczynania od nowa.",
+      "Aby powiedzieć coś tylko agentowi, pisz w jego toku myślenia. Ta wiadomość jest <strong>zachowana w toku myślenia</strong> zamiast opublikowana w rozmowie, a ty widzisz, gdzie agent ją przeczytał."
+    ],
+    "notes": [
+      "Gdy agent nie może przyjąć wiadomości w trakcie uruchomienia, pole mówi zamiast tego: <strong>zobaczy to po zakończeniu</strong>.",
+      "Jeśli uruchomienie zakończy się, zanim przeczyta wiadomość z toku myślenia, wiadomość zostanie oznaczona: <strong>nie przeczytał tego</strong>. Wyślij ją ponownie, jeśli nadal ma znaczenie."
+    ]
+  },
+  "stop": {
+    "title": "Zatrzymaj uruchomienie",
+    "steps": [
+      "Naciśnij przycisk zatrzymania na dymku agenta w rozmowie lub wątku odpowiedzi albo na jego statusie na stronie agenta. Dymek ma też przycisk wstrzymania.",
+      "Pokazuje <strong>Zatrzymywanie…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, a nie w połowie działania.",
+      "To, co już zrobił, pozostaje w rozmowie. Gdy powiadomienie o zatrzymanym lub wstrzymanym uruchomieniu proponuje <strong>Kontynuuj</strong>, agent podejmuje pracę tam, gdzie przerwał."
+    ],
+    "document": "Gdy agent pisze dokument na żywo, dokument ma własne <strong>Zatrzymaj</strong>: <strong>Zatrzymaj — nic nie zostanie zapisane</strong>. <strong>Ukryj</strong> pozwala mu pisać dalej w tle."
+  },
+  "approvals": {
+    "title": "Odpowiadaj na to, o co pyta",
+    "intro": "Przed działaniem, które wymaga osoby, agent zatrzymuje się i publikuje kartę w rozmowie, w której pracuje. Karta mówi, co chce zrobić i dlaczego.",
+    "steps": [
+      "Przeczytaj kartę. <strong>Pokaż szczegóły</strong> otwiera cały e-mail, komentarz lub zmianę, którą chce wprowadzić.",
+      "Naciśnij <strong>Zatwierdź</strong>, a przy e-mailu <strong>Wyślij</strong>, aby pozwolić mu działać dalej. Agent kontynuuje od miejsca, w którym się zatrzymał.",
+      "Naciśnij <strong>Anuluj</strong>, aby odmówić. Agent nie podejmie tego działania."
+    ],
+    "notes": [
+      "Na każdą kartę odpowiada się raz. Karta, na którą nikt nie odpowie, wygasa i nic się nie dzieje.",
+      "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Projektanta agentów ma na przykład <strong>Przyjmij</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
+      "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
+      "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
+      "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą."
+    ],
+    "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
+    "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
+  },
+  "cards": {
+    "title": "Karty i bezpieczne wprowadzanie danych",
+    "items": [
+      "Agenci używają kart do wszystkiego, co powinieneś rozstrzygnąć lub uzupełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
+      "Naciśnięcie przycisku na karcie zapisuje w rozmowie zwykłą wiadomość od ciebie, dzięki czemu wszyscy widzą, co zostało ustalone i przez kogo.",
+      "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia."
+    ]
+  },
+  "failures": {
+    "title": "Gdy coś pójdzie nie tak",
+    "items": [
+      "Jeśli uruchomienie się nie powiedzie, agent w rozmowie wyjaśnia, dlaczego, słowami: model jest zajęty, poświadczenie wymaga aktualizacji, rozmowa jest za długa dla jego modelu.",
+      "Strona agenta wymienia je w sekcji <strong>Aktywność</strong> → <strong>Nieudane uruchomienia</strong>.",
+      "Większość błędów wskazuje, kto może je naprawić. Gdy zostaną naprawione, zapytaj ponownie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Działa</strong> — agent pracuje teraz.",
+      "<strong>W kolejce</strong> — ruszy, gdy tylko będzie mógł.",
+      "<strong>Czeka na zatwierdzenie</strong> — opublikował kartę i czeka na osobę.",
+      "<strong>Potrzebuje odpowiedzi</strong> — zadał ci pytanie.",
+      "<strong>Gotowe</strong>, <strong>Nieudane</strong>, <strong>Anulowane</strong> — jak zakończyło się ostatnie uruchomienie."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Twoja rozmowa z Osobistym asystentem albo z wbudowanym agentem jest prywatna i dostępna tylko dla ciebie; agent działa tam z twoimi uprawnieniami.",
+      "Agenci odpowiadają tak długo, jak odpowiedziałby kolega. Poproś o więcej szczegółów, a je dostaniesz.",
+      "Agent może zaplanować pracę na później, gdy go o to poprosisz; zobacz <automations>wyzwalacze i automatyzacje</automations>.",
+      "Aby skonfigurować agenta, jego narzędzia i model, zobacz <agents>agenci</agents>."
+    ]
+  }
+}

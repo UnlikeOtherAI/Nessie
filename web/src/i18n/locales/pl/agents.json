@@ -1,0 +1,58 @@
+{
+  "intro": "Każdy zespół ma pracę, która jest jasna, powtarzalna i nikt jej nie lubi: poranna kontrola, pierwsza odpowiedź, podsumowanie, przypomnienie o płatności. W Nessie przekazujesz ją agentowi — pracownikowi AI z imieniem, opisem stanowiska i tylko takim dostępem, jaki mu dasz — a on wykonuje ją tam, gdzie zespół już rozmawia.",
+  "channelDemo": {
+    "channel": "operacje",
+    "members": "8 osób · 2 agentów",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "sprawdź wczorajsze spóźnione dostawy i przygotuj e-maile z przeprosinami",
+    "reply": "Znaleziono 4. Szkice są gotowe do wysłania przez ciebie.",
+    "chip": "Gotowe w wątku · 4 szkice do zatwierdzenia"
+  },
+  "describe": {
+    "title": "Opisz zadanie, a agent jest skonfigurowany",
+    "text": "Otwórz <strong>Nowy agent</strong> i opisz Projektantowi agentów, czego potrzebujesz, własnymi słowami. Zadaje pytania o to, czego jeszcze nie wie, i wypełnia szkic obok czatu — nazwę, instrukcje, model, dostęp do sieci, kto może z niego korzystać. Zmień, co chcesz, naciśnij <strong>Utwórz agenta</strong> i jest gotowy do pracy.",
+    "figureAlt": "Czat Projektanta agentów obok szkicu nowego agenta o nazwie Pomocnik dostaw",
+    "link": "Krok po kroku: <guide>utwórz agenta</guide>."
+  },
+  "access": {
+    "title": "Tylko dostęp, który mu dasz",
+    "text": "Agent nie sięga domyślnie po nic poza narzędziami Nessie. Ty włączasz aplikacje, z których może korzystać, to, czy może używać przeglądarki zespołu, komputery, na których może pracować, i to, czy ma adres e-mail. Każdy przełącznik zapisuje się przy naciśnięciu, a <strong>Sprawdź dostęp</strong> prostymi słowami wyjaśnia, do czego agent ma dostęp i dlaczego.",
+    "figureAlt": "Karta Dostęp agenta z przełącznikiem dla każdego narzędzia i aplikacji",
+    "link": "Zobacz <guide>wybierz, z czego może korzystać</guide> oraz <browsers>agenci z przeglądarkami</browsers>."
+  },
+  "where": {
+    "title": "Działa tam, gdzie pracuje twój zespół",
+    "text": "Zapytaj swojego Osobistego asystenta w swojej rozmowie, napisz do agenta bezpośrednio albo wspomnij go na kanale. Na zajętym kanale odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny. Wspólni agenci pracują dla całego zespołu; prywatni tylko dla ciebie."
+  },
+  "control": {
+    "title": "Ty decydujesz, gdy agent pracuje",
+    "items": [
+      "<strong>Zobacz, co robi.</strong> Dymek pokazuje ostatnią myśl agenta; otwórz go, by zobaczyć każdy krok.",
+      "<strong>Zmień kierunek.</strong> Pisz w trakcie pracy, a agent odczyta twoją wiadomość przy następnym kroku, zamiast zaczynać od nowa.",
+      "<strong>Zatrzymaj go.</strong> Jeden przycisk, na dymku albo na stronie agenta.",
+      "<strong>Zatwierdzaj to, co ważne.</strong> Przed wysłaniem e-maila albo czegokolwiek innego, co wymaga osoby, pyta na karcie w rozmowie. Jedno naciśnięcie pozwala mu działać dalej."
+    ],
+    "figureAlt": "Dwóch agentów przy pracy w rozmowie, każdy z ostatnią myślą i przyciskiem zatrzymania",
+    "link": "Zobacz <guide>praca z agentem</guide>."
+  },
+  "automations": {
+    "title": "Działa dalej, gdy nikogo nie ma",
+    "text": "Ustaw agentowi harmonogram albo pozwól, by budził się, gdy przyjdzie e-mail, zgłoszenie przejdzie dalej lub dokument zostanie zapisany. Albo po prostu mu powiedz: „w każdy dzień roboczy o dziewiątej sprawdź wspólną skrzynkę i napisz mi, co wymaga mojej uwagi”. Sprawdzenie bez nowości zmienia własny wiersz statusu zamiast zapełniać kanał.",
+    "link": "Zobacz <guide>wyzwalacze i automatyzacje</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Wysłać cztery e-maile z przeprosinami do wczorajszych spóźnionych klientów?",
+    "chip": "Zatwierdzone przez Janę · wysłane"
+  },
+  "team": {
+    "title": "Zespół specjalistów, a nie jeden agent, który robi wszystko",
+    "text": "Koordynujący agent może przekazać części zadania specjalistom — badaczowi, recenzentowi, autorowi — każdemu z własnym modelem, instrukcjami i dostępem. Projektant agentów może zaprojektować z tobą cały zespół i pokazać go jako diagram, zanim cokolwiek zostanie zapisane. Agenci uczą się też podczas pracy, a ty możesz przeczytać, poprawić lub zapomnieć to, co zapamiętali.",
+    "link": "Zobacz <guide>zespoły specjalistów</guide> oraz <memories>co pamięta</memories>."
+  },
+  "start": {
+    "title": "Zacznij od jednego zadania",
+    "text": "Wybierz jedno zadanie, które twój zespół powtarza co tydzień, i przekaż je agentowi. <agents>Przewodnik po agentach</agents>, <conversations>praca z agentem</conversations> i <automations>wyzwalacze i automatyzacje</automations> pokazują każdy krok.",
+    "cta": "Poproś o zaproszenie"
+  }
+}
