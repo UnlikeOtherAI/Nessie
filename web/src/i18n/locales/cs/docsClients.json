@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Klienti jsou místem, kde žije každá konverzace se zákazníkem, ať přišla z jakéhokoli kanálu: e-mail, SMS, Facebook, Instagram nebo chat na vašem webu. Váš tým a vaši agenti pracují ve stejné schránce, takže člověk vidí, co agent řekl, může konverzaci převzít a vrátit ji zpět."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "Stiskněte <strong>Klienti</strong> v hlavní navigaci. Otevře se na <strong>Přehledu</strong>.",
+      "Menu Klientů má <strong>Schránku</strong> s <strong>Všemi</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi pod <strong>Životním cyklem</strong>.",
+      "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
+      "Nastavení pro celý tým je pod <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong> a <strong>Jazyky a překlady</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Když Klienty poprvé otevřete, nabídnou <strong>Vyzkoušet Klienty zdarma na měsíc</strong>. Dokud nezvolíte tarif, nic se neúčtuje.",
+      "Konverzace přicházejí, jakmile je kanál připojen. Správce to udělá jednou; viz <channels>Zákaznické kanály</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Začněte den na Přehledu",
+    "text": [
+      "<strong>Přehled</strong> ukazuje, kolik zákazníků je v jednotlivých fázích životního cyklu, kontakty, které mohou být tatáž osoba, otevřené konverzace, kdo z týmu je online, a kolik konverzací se nedávno otevřelo a zavřelo. Každé číslo otevře seznam, který za ním stojí. Nový tým tu místo toho vidí krátkého průvodce nastavením: <strong>Připojit kanál</strong>, pak <strong>Rozhodnout, kdo odpovídá</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Odpovězte na konverzaci",
+    "steps": [
+      "Otevřete <strong>Schránku</strong> › <strong>Nepřiřazené</strong>, abyste viděli, co si nikdo nevzal, nebo <strong>Moje</strong> pro své vlastní. Pomocí <strong>Zobrazit</strong> seřadíte podle <strong>Nejdéle čeká</strong>.",
+      "Otevřete konverzaci. Vedle ní jsou údaje o zákazníkovi: jeho záznam, jeho další kanály a jeho e-maily a čísla.",
+      "Stiskněte tlačítko přiřazené osoby a zvolte <strong>Přiřadit mně</strong>, aby tým věděl, že je vaše.",
+      "Napište do pole pod <strong>Odpověď</strong> a stiskněte <strong>Odeslat</strong>. Zadáním / vložíte uloženou odpověď. U e-mailu vám <strong>Napsat s AI</strong> připraví první verzi k úpravám.",
+      "Přepněte na <strong>Poznámku</strong>, chcete-li nechat něco, co vidí jen váš tým, a stiskněte <strong>Přidat poznámku</strong>.",
+      "Až budete hotovi, stiskněte <strong>Vyřešit</strong>. Čekáte-li na zákazníka, zvolte <strong>Čeká na zákazníka</strong> ze šipky vedle něj."
+    ],
+    "after": [
+      "Zprávu, která nevyžaduje odpověď, například poděkování, lze v její nabídce označit <strong>Odpověď není potřeba</strong>, takže konverzace přestane být počítána jako čekající."
+    ],
+    "figure": {
+      "alt": "Konverzace na Facebooku ve schránce Klientů po Převzít, s tlačítkem Obnovit automatické odpovědi nad zprávami a polem pro odpověď pod nimi.",
+      "caption": "Po Převzít odpovídáte sami; Obnovit automatické odpovědi vrátí konverzaci agentovi."
+    }
+  },
+  "agents": {
+    "title": "Pracujte s agentem v konverzaci",
+    "text": [
+      "Řádek nad polem pro odpověď říká, co dělá agent kanálu: odpovídá automaticky, připravuje koncepty ke schválení, nebo čeká, dokud ho o něco nepožádáte. Když si agent není jistý, řekne to tam — <em>požádal o pomoc</em> — a konverzace se objeví ve Schránce.",
+      "Stiskněte <strong>Převzít</strong>, chcete-li odpovídat sami; agent v té konverzaci přestane odpovídat. Stiskněte <strong>Obnovit automatické odpovědi</strong>, abyste ji vrátili, nebo u e-mailu <strong>Obnovit psaní konceptů</strong>. Koncept čekající na vás má <strong>Zkontrolovat</strong>. <strong>Činnost agenta</strong> ukazuje vše, co agent na kanálu udělal."
+    ]
+  },
+  "translate": {
+    "title": "Čtěte a odpovídejte v jakémkoli jazyce",
+    "text": [
+      "Jazyky, kterými mluvíte, nastavíte v <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Jazyky a překlady</strong>, a také to, zda se nové konverzace překládají automaticky, nebo až na vaši žádost. V konverzaci <strong>Přeložit zprávu</strong> ukáže zprávu ve vašem jazyce a <strong>Zobrazit originál</strong> se vrátí zpět. Svou odpověď napište ve svém jazyce: pole pro odpověď říká, v jakém jazyce ji zákazník dostane, a Nessie ji přeloží, než se odešle."
+    ]
+  },
+  "savedReplies": {
+    "title": "Používejte znovu odpovědi z uložených odpovědí",
+    "text": [
+      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Uložené odpovědi</strong> obsahuje krátké odpovědi, které váš tým často dává. V kterékoli odpovědi napište / nebo stiskněte tlačítko uložených odpovědí a vložte jednu. Cokoli, co jste napsali, lze uložit tlačítkem <strong>Uložit, co jste napsali, jako odpověď…</strong>; uloží se jako koncept a po zveřejnění se objeví v seznamu."
+    ]
+  },
+  "tasks": {
+    "title": "Hlídejte navazující kroky v Úkolech",
+    "text": [
+      "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Moje",
+        "meaning": "Konverzace přiřazené vám."
+      },
+      {
+        "term": "Nepřiřazené",
+        "meaning": "Konverzace, kterou si zatím nikdo nevzal."
+      },
+      {
+        "term": "Potřebuje odpověď",
+        "meaning": "Zákazník napsal naposledy a čeká na odpověď."
+      },
+      {
+        "term": "Čeká na zákazníka",
+        "meaning": "Vy jste odpověděli a čekáte na něj."
+      },
+      {
+        "term": "Vyřešeno",
+        "meaning": "Někdo z týmu ji označil jako hotovou."
+      },
+      {
+        "term": "Uzavřeno po nečinnosti",
+        "meaning": "Samo se uzavřela po době bez zpráv."
+      },
+      {
+        "term": "Životní cyklus",
+        "meaning": "Fáze, ve které je zákazník, od potenciálního po klienta, podle názvů vašeho CRM."
+      },
+      {
+        "term": "Doručení nepotvrzeno",
+        "meaning": "Kanál vaši odpověď převzal, ale nikdy neřekl, zda dorazila."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Kanály připojují správci; každý v týmu může odpovídat, přiřazovat a vyřešit konverzaci.",
+      "Agent odešle jen omezený počet automatických odpovědí za hodinu a za den jedné konverzaci, pak se pozastaví a řekne to.",
+      "Facebook a Instagram dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
+      "Schránky připojené na váš vlastní účet jsou v menu pod <strong>Schránky</strong>. Jsou to vaše osobní zprávy, ne doručená pošta týmu."
+    ]
+  }
+}
