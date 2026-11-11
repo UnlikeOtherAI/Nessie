@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentasjon",
-    "sections": {
-      "guides": "Bruke Nessie",
-      "setup": "Sett opp og koble til"
+    "categories": {
+      "agents": {
+        "label": "Agenter",
+        "summary": "Lag agenter, snakk med dem og sett dem i arbeid etter planer og hendelser."
+      },
+      "projects": {
+        "label": "Prosjekter og tavler",
+        "summary": "Organiser arbeid i prosjekter, tavler og saker, og følg det på dashbord."
+      },
+      "documents": {
+        "label": "Dokumenter",
+        "summary": "Skriv, del og synkroniser dokumenter og regneark med personer og agenter."
+      },
+      "clients": {
+        "label": "Kunder og salg",
+        "summary": "Svar kunder på alle kanaler, hold oversikt i CRM og nå ut til lister."
+      },
+      "computers": {
+        "label": "Maskiner",
+        "summary": "Gi agenter en ekte maskin, og la dem kjøre på KI-modeller du allerede har."
+      },
+      "connect": {
+        "label": "Installer og koble til",
+        "summary": "Installer Nessie, bruk API-et og koble til ChatGPT, Claude og MCP-verktøy."
+      }
+    },
+    "menu": {
+      "expand": "Vis sidene i {{category}}"
     },
     "search": {
       "label": "Søk i dokumentasjonen",

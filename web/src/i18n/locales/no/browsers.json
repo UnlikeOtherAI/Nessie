@@ -19,7 +19,7 @@
       "<strong>En person logger inn, ikke agenten.</strong> Du åpner teamets nettleser fra din egen samtale, logger inn på kontoen slik du alltid gjør, og bekrefter at innloggingen deles med teamet. Fra da av jobber agenter med nettlesertilgang i den kontoen.",
       "<strong>Passord forblir hos folk.</strong> Når en side ber om et passord eller en kode, legges det inn via et kort for sikker inntasting. Agenten ser det aldri, og det vises aldri i en samtale.",
       "<strong>Privat forblir privat.</strong> Dine egne kontoer – din private e-post, din bank – er en personlig innlogging, og brukes bare i din private samtale med dine egne agenter. Ingen andre på teamet kan nå dem.",
-      "<strong>En bryter per agent.</strong> Nettlesertilgang er en bryter på agentens fane for tilgang. En agent uten den åpner aldri nettleseren."
+      "<strong>Én bryter per agent.</strong> Nettleserstilgang er en bryter under <strong>Avansert</strong> → <strong>Tilgang</strong> på agenten. En agent uten den åpner aldri nettleseren."
     ]
   },
   "control": {

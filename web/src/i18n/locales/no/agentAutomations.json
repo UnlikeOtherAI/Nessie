@@ -4,7 +4,7 @@
     "title": "Slik finner du den",
     "items": [
       "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 08:00, oppsummer forrige ukes saker» – så lagrer den tidsplanen selv.",
-      "Agentens side → <strong>Tidsplan</strong> → <strong>Ny utløser</strong>: alt som vekker denne agenten.",
+      "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
       "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong>: alle utløsere i teamet, med filtre for agent, prosjekt, type og status.",
       "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
       "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Sett en agent på en tidsplan",
     "steps": [
-      "Åpne agentens side → <strong>Tidsplan</strong> → <strong>Ny utløser</strong>.",
+      "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. For at agenten skal sette den opp i stedet, se <strong>Planlegg fra en samtale</strong> nedenfor.",
       "Gi den et <strong>Navn på utløseren</strong>, for eksempel «Sjekk morgenlevering», og velg <strong>Tidsplan</strong> under <strong>Type utløser</strong>.",
       "Kontroller <strong>Agent</strong> og velg <strong>Kanal</strong> den legger meldinger i.",
       "Under <strong>Planmodus</strong> velger du <strong>Engangs</strong> og et tidspunkt under <strong>Kjør kl.</strong>, eller <strong>Cron</strong> for en gjentakende plan.",
@@ -56,19 +56,23 @@
   "manage": {
     "title": "Kjør, pause eller rett en utløser",
     "items": [
-      "<strong>Kjør nå</strong> starter den med en gang; kjøringen vises under <strong>Nylige leveranser</strong>.",
+      "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>.",
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den.",
+      "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
+      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
       "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
-      "Når en tidsplan stopper av seg selv, sier siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen, som deg, når du har rettet årsaken."
+      "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen som deg når du har rettet årsaken."
     ]
   },
   "words": {
     "title": "Hva ordene betyr",
     "items": [
       "<strong>Aktiv</strong> — den kjører ved neste tidspunkt eller hendelse.",
-      "<strong>Pauset</strong> — noen satte den på pause, eller den passerte tidspunktet for <strong>Stopp etter</strong>.",
-      "<strong>Feil</strong> — den siste kjøringen mislyktes; siden sier hvorfor.",
-      "<strong>Trenger ny autorisasjon</strong> — den kan ikke lenger bevise hvem den kjører som, for eksempel etter at en innlogging endret seg. Autoriser den på nytt for å fortsette."
+      "<strong>Slått av</strong> — noen satte den på pause, eller en gjentakende plan har passert tidspunktet for <strong>Stopp etter</strong>.",
+      "<strong>Ferdig</strong> — den var satt til å kjøre én gang, og det tidspunktet har passert. Den kjører ikke igjen med mindre du gir den et nytt tidspunkt.",
+      "<strong>Feil</strong> — den har sluttet å kjøre; siden forklarer hvorfor.",
+      "<strong>Trenger oppmerksomhet</strong> — den kan ikke lenger bevise hvem den kjører som, for eksempel etter at en innlogging er endret. Autoriser den på nytt for å fortsette.",
+      "<strong>Kjører</strong>, <strong>Vellykket</strong>, <strong>Mislyktes</strong>, <strong>Avbrutt</strong> — hva den siste kjøringen gjør, eller hvordan den endte."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Gjør Sentry-feil om til feilsaker",
     "steps": [
       "Opprett tre epics på prosjekttavlen for områdene du overvåker, for eksempel Feil – Admin, Feil – API og Feil – Apper. Opprett en agent for triagering og velg modellen.",
-      "Åpne agentens side → <strong>Tidsplan</strong> → <strong>Ny utløser</strong>. Velg <strong>Webhook</strong>, og deretter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. Velg <strong>Webhook</strong>, deretter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
       "Velg <strong>Nessie-prosjektet</strong>, <strong>Tavle</strong> og <strong>Sakstype</strong> Feil. Skriv inn slugen for hvert Sentry-prosjekt under <strong>Send Sentry-prosjekter til epics</strong>, og velg epicen for hvert av dem.",
       "Behold <strong>Nye og tilbakevendte saker</strong> for å begrense trafikken. <strong>Hver feilhendelse</strong> krever Sentry Business eller Enterprise og et abonnement på feilwebhooks.",
       "Opprett en intern integrasjon i Sentry. Lim inn klienthemmeligheten i <strong>Sentry-klienthemmelighet</strong>, og trykk på <strong>Opprett utløser</strong>. Kopier den resulterende <strong>Webhook-URL</strong> inn i Sentry, og abonner på webhooks for saker.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Hver Sentry-sak får én feilsak og en første analyse. Gjentatte hendelser oppdaterer kvitteringen uten en ny modellkjøring; tilbakevendte feil tillater én oppfølging per sak per UTC-dag. Menneskelige endringer i saken blir værende. Mange ulike saker kan likevel gi mange analyser, så bruk agentens og teamets forbruksgrenser ved behov.",
     "recovery": "Sjekk leveransehistorikken på utløseren hvis en feilsak ikke dukker opp. Gjenopprett tilgang eller rett målet, så kan den lagrede leveransen prøves på nytt. Test fra Sentry; Kjør nå er ikke tilgjengelig. For å bytte hemmeligheten limer du inn den nye og trykker på Lagre klienthemmelighet. Den lagrede hemmeligheten vises aldri igjen."
+  },
+  "boardResearch": {
+    "title": "Undersøk ett selskap om gangen fra en tavle",
+    "steps": [
+      "Åpne forskerens side → <strong>Om</strong> og velg dens egen godkjente lokale modell. Bruk to separate agenter som eies av personer og er synlige for det valgte teamet, begge i tavlens offentlige prosjektkanal.",
+      "På koordinatorens fane <strong>Utløsere</strong> velger du <strong>Legg til en utløser selv → Sakendring</strong> og lager en regel som plukker opp tavlens kolonne <strong>Review</strong>. Behold koordinatorens eksisterende modell og tilgang.",
+      "På forskerens <strong>Utløsere → Legg til en utløser selv → Sakendring</strong> velger du samme tavle, kolonnene for opplukking av research og <strong>Tildel ved opplukking</strong>. Kolonnen Review må verken starte eller avslutte forskerens arbeid.",
+      "Aktiver <strong>sponset selskapsresearch</strong>. Velg den nøyaktige koordinatoren, kolonnen Review, mottaksregelen og tillatte CRM-verktøy. Velg verktøy merket som skrivebeskyttet av leverandøren, for tilbakelesing. Eksisterende verktøytilgang gjelder fortsatt: gi forskerens handling <strong>ticket_research_ready</strong> gjennom de eksisterende kontrollene under <strong>Avansert → Tilgang</strong>. Lagre som personen som sponser dette arbeidet.",
+      "Gi forskeren en varig research-sjekkliste og instruksjoner for å lagre kildebelagt CRM-research og et fullstendig dossier koblet fra saken og CRM. Koordinatoren kan nå legge selskapssaker i de valgte opplukkingskolonnene. Forskeren beholder ett helt selskap til den eksplisitt overleverer lagrede bevis; tavlen gir neste selskap."
+    ],
+    "limits": [
+      "Den lagrede sponsoren er skilt fra agenten som handler. Hver handling sjekker den opprinnelige sponsorens nåværende tilganger til team, tavle, kilde, dokument og CRM. Sett regelen på pause eller slå av sponsorering for å stoppe videre arbeid. Manglende tilgang krever den opprinnelige personen; en utilgjengelig autorisasjonstjeneste holder selskapet tilbake for nytt forsøk.",
+      "Et ferdig svar eller et flytt til Review fullfører ikke research. Forskeren må lese tilbake hele det lagrede dossieret og CRM-beviset, fullføre research-sjekklisten og bruke den eksplisitte research-ready-handlingen. Koordinatoren får da beviset i sin egen arbeidstråd for saken, for å gjennomgå det og forberede ikke-sendt outreach.",
+      "En CRM-handling med usikkert resultat holder selskapet og forskerens neste opplukking tilbake, selv etter en omstart eller sletting av den gamle kjøringen. Godkjent tilbakelesing er fortsatt tilgjengelig. Automatisk avstemming eller gjentakelse av usikre CRM-skrivinger støttes ikke i denne utgivelsen; en generell suksess eller transportfeil kan ikke fjerne holdet.",
+      "Lagring av dossieret i denne arbeidsflyten hopper over automatisk AI-embedding-køsetting. Det fullstendige dossieret er fortsatt tilgjengelig via dokumentlenkene på saken/CRM og direkte lesing. Tekstbiter og deterministiske dokumentlenker lagres fortsatt; semantisk søk og automatisk gjenfinning som krever de utelatte embeddingene, lover vi ikke. Dette er en begrensning for denne operasjonen, ikke et varig forbud mot separat autorisert indeksering.",
+      "Generativt arbeid bruker forskerens godkjente lokale kjøring uten reserve i skyen. Embeddings og indeksering i driften er en egen behandlingsgrense. Sponsorering gir forskeren ingen rett til å sende e-post eller Outbox, og arver ikke koordinatorens private rettinger eller minne."
+    ]
   }
 }
