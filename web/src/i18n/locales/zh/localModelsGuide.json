@@ -51,7 +51,7 @@
     "steps": [
       "打开<strong>管理后台</strong> › <strong>AI 模型</strong>，并在<strong>哪个组织的 AI 模型</strong>下选择你的组织。",
       "在<strong>人员自有电脑上的 AI</strong>下，开启<strong>允许人们在自己的电脑上使用 AI</strong>。此时它会显示为<strong>对所有人开启</strong>。",
-      "若要防止每个团队自行更改此设置，请同时开启<strong>为每个团队锁定</strong>。"
+      "若要防止每个团队自行更改此设置，请同时开启<strong>为每个团队锁定人员自有电脑上的 AI</strong>。"
     ],
     "after": [
       "在<strong>哪个组织的 AI 模型</strong>下选择一个团队，即可仅为该团队设置此项。团队无法开启组织已关闭的内容；而由已锁定的组织设置的团队，则会显示<strong>由组织锁定</strong>。"
@@ -145,7 +145,7 @@
       },
       {
         "term": "离线",
-        "meaning": "Nessie Computer 或模型服务器没有响应。请在该电脑上打开 Nessie Computer，并检查服务器是否正在运行。"
+        "meaning": "Nessie Computer 或模型服务器没有响应。短暂的连接中断会在电脑和模型服务器恢复可达后自动恢复，无需重新连接或再次选择模型。如果仍然离线，请在该电脑上打开 Nessie Computer，并检查服务器是否正在运行。"
       },
       {
         "term": "未报告任何模型",

@@ -51,7 +51,7 @@
     "steps": [
       "Otvorte <strong>Admin</strong> › <strong>Modely AI</strong>, s vybranou vašou organizáciou pod <strong>Čie modely AI</strong>.",
       "Pri <strong>AI na vlastných počítačoch ľudí</strong> zapnite <strong>Povoliť ľuďom používať AI na ich vlastných počítačoch</strong>. Teraz hovorí <strong>Zapnuté pre všetkých</strong>.",
-      "Aby to žiadny tím nemohol zmeniť sám za seba, zapnite aj <strong>Zamknúť pre všetky tímy</strong>."
+      "Aby to žiadny tím nemohol zmeniť sám za seba, zapnite aj <strong>Zamknúť AI na vlastných počítačoch ľudí pre všetky tímy</strong>."
     ],
     "after": [
       "Vyberte tím pod <strong>Čie modely AI</strong>, aby ste to nastavili iba pre ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a tím nastavený zamknutou organizáciou ukazuje <strong>Zamknuté organizáciou</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer alebo server modelu neodpovedá. Otvorte Nessie Computer na tom počítači a skontrolujte, že server beží."
+        "meaning": "Nessie Computer alebo server modelu neodpovedá. Krátky výpadok pripojenia sa obnoví automaticky, keď sú počítač a server modelu opäť dostupné; nemusíte sa znova pripájať ani znova vyberať model. Ak zostane offline, otvorte Nessie Computer na tom počítači a skontrolujte, že server beží."
       },
       {
         "term": "Nenahlásené žiadne modely",

@@ -51,7 +51,7 @@
     "steps": [
       "Open <strong>Admin</strong> › <strong>AI models</strong>, with your organization selected under <strong>Whose AI models</strong>.",
       "On <strong>AI on people’s own computers</strong>, switch on <strong>Let people use AI on their own computers</strong>. It now reads <strong>On for everyone</strong>.",
-      "To keep every team from changing it for itself, also switch on <strong>Lock for every team</strong>."
+      "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
       "Choose a team under <strong>Whose AI models</strong> to set it for that team alone. A team cannot turn on what the organization turned off, and a team set by a locked organization shows <strong>Locked by the organization</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer or the model server is not answering. Open Nessie Computer on that computer and check the server is running."
+        "meaning": "Nessie Computer or the model server is not answering. A brief connection failure recovers automatically when the computer and model server are reachable again; you do not need to reconnect or choose the model again. If it stays offline, open Nessie Computer on that computer and check the server is running."
       },
       {
         "term": "No models reported",
