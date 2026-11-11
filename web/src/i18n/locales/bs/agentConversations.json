@@ -13,8 +13,10 @@
     "title": "Započnite razgovor",
     "steps": [
       "Otvorite agenta iz menija ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici.",
-      "Izaberite raniji razgovor ili pritisnite <strong>Novi razgovor</strong>. Svaki razgovor čuva svoj kontekst, pa je novu temu najbolje započeti ispočetka.",
-      "Napišite šta vam treba, kao što biste napisali kolegi, i priložite datoteke ako pomažu. <strong>Probajte pitati</strong> nudi nekoliko ideja u praznom razgovoru.",
+      "Početna stranica agenta ima polje za poruku. Napišite šta vam treba, kao što biste pisali kolegi, i priložite datoteke ako pomognu. Na računaru možete početi kucati čim se stranica otvori; na telefonu je polje pri dnu ekrana.",
+      "Pošaljite. Time započinje novi razgovor, s vašom porukom kao prvom, i otvara ga. Svaki razgovor zadržava vlastiti kontekst, pa je novu temu najbolje započeti na ovaj način.",
+      "Ili pritisnite pitanje ispod <strong>Probajte pitati</strong> da ga pošaljete kao prvu poruku. Dok ne razgovarate s agentom, nudi jedno pitanje; nakon toga tri, izabrana iz vaših nedavnih razgovora s njim.",
+      "Da nastavite raniju temu, izaberite njen razgovor sa spiska. <strong>Novi razgovor</strong> na tom spisku otvara prazan.",
       "Agent odgovara u razgovoru. Njegov status se prikazuje na spisku pored svakog razgovora."
     ]
   },
@@ -80,6 +82,22 @@
       "Kad web stranica ili usluga traži lozinku ili kod, agent objavljuje karticu za siguran unos. Ono što ukucate ide direktno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru."
     ]
   },
+  "files": {
+    "title": "Pronađite datoteku iz razgovora",
+    "intro": "Svaka datoteka poslana u razgovoru, od vas, od nekog drugog ili od agenta, nalazi se na kartici <strong>Datoteke</strong>. Ne morate da se vraćate do poruke uz koju je stigla.",
+    "steps": [
+      "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka.",
+      "Datoteke su prikazane kao pločice, najnovije prve. Slika se prikazuje sama; svaka druga datoteka prikazuje ikonu za svoj tip. Naziv datoteke je ispod svake pločice, a puni naziv se pojavljuje kada pokažete na nju.",
+      "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>.",
+      "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica."
+    ],
+    "notes": [
+      "Uz agenta, kartica obuhvata svaki razgovor koji ste imali s njim i njihove niti odgovora, a ne samo otvoreni.",
+      "U razgovoru s jednim agentom, na vrhu kartice nalazi se veza s imenom agenta, na primjer <strong>Scoutovi dokumenti</strong>. Ona otvara dokumente koje agent čuva na svojoj stranici. Namijenjena je agentima koje su napravili ljudi, kada smijete otvarati njihove dokumente. Lični asistent i drugi ugrađeni agenti nemaju sopstvene dokumente, pa njihovi razgovori ne prikazuju vezu.",
+      "Vidite samo datoteke koje smijete otvoriti. Datoteka uz obrisanu poruku više nije navedena.",
+      "Datoteka poslana dok je kartica otvorena pojavljuje se sljedeći put kada otvorite karticu."
+    ]
+  },
   "failures": {
     "title": "Kad nešto pođe po zlu",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Vaš razgovor s Personalnim asistentom ili s ugrađenim agentom privatan je samo za vas, i tu agent radi s vašim dozvolama.",
       "Agenti odgovaraju onoliko detaljno koliko bi odgovorio kolega. Zatražite više detalja i dobićete ih.",
+      "Ako razgovor ne može početi, vaša poruka ostaje u polju, a razlog se prikazuje iznad nje, tako da se ništa što ste napisali ne gubi.",
+      "Kada imate razgovor s agentom, njegova početna stranica prikazuje <strong>Počni s posljednjim razgovorom</strong> u donjem uglu. Kada je uključeno, izbor agenta iz menija otvara vaš posljednji razgovor umjesto početne stranice. Ponovo izaberite agenta iz tog razgovora da se vratite na početnu stranicu, gdje ga možete isključiti.",
       "Agent može zakazati posao za kasnije kad ga zamolite; pogledajte <automations>okidače i automatizacije</automations>.",
-      "Za podešavanje agenta, njegovih alata i njegovog modela pogledajte <agents>agenti</agents>."
+      "Da pročitate ili promijenite upute, alate i model agenta, pritisnite <strong>Otvori stranicu agenta</strong> u naslovnoj traci vašeg razgovora s njim; pogledajte <agents>agente</agents>."
     ]
   }
 }

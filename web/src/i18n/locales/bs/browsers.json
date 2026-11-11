@@ -19,7 +19,7 @@
       "<strong>Prijavljuje se osoba, ne agent.</strong> Otvorite preglednik tima iz vlastitog razgovora, prijavite se na račun kao i obično i potvrdite dijeljenje prijave s timom. Nakon toga agenti s pristupom pregledniku rade na tom računu.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica zatraži lozinku ili kod, unosite ga u sigurnu karticu za unos. Agent ga nikada ne vidi i ne pojavljuje se u razgovoru.",
       "<strong>Lično ostaje lično.</strong> Na vlastite račune — ličnu e-poštu ili banku — prijavljujete se privatno, samo u svom privatnom razgovoru s vlastitim agentima. Niko drugi u timu ne može im pristupiti.",
-      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledniku uključuje se na kartici Access agenta. Agent bez tog pristupa nikada ne otvara preglednik."
+      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledaču je prekidač u <strong>Naprednom</strong> → <strong>Pristupu</strong> agenta. Agent bez njega nikada ne otvara pregledač."
     ]
   },
   "control": {
