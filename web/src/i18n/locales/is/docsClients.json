@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Viðskiptavinir er þar sem hvert samtal við viðskiptavin á heima, á hvaða rás sem það kom: tölvupóstur, textaskilaboð, Facebook, Instagram eða spjallið á vefsíðunni þinni. Teymið þitt og umboðsmennirnir vinna í sama pósthólfinu, þannig að manneskja getur séð hvað umboðsmaður sagði, tekið samtal yfir og skilað því aftur."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Ýttu á <strong>Viðskiptavini</strong> í aðalleiðsögninni. Hann opnast á <strong>Yfirliti</strong>.",
+      "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>.",
+      "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
+      "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Í fyrsta skipti sem þú opnar Viðskiptavini býðst þér <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>. Ekkert er innheimt fyrr en þú velur áskrift.",
+      "Samtöl berast þegar rás er tengd. Stjórnandi gerir það einu sinni; sjá <channels>Rásir viðskiptavina</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Byrjaðu daginn á Yfirlitinu",
+    "text": [
+      "<strong>Yfirlitið</strong> sýnir hversu margir viðskiptavinir eru á hverju stigi lífsferilsins, tengiliði sem gætu verið sama manneskjan, opin samtöl, hver í teyminu er á netinu, og hversu mörg samtöl opnuðust og lokuðust nýlega. Hver tala opnar listann á bak við sig. Nýtt teymi sér í staðinn stutta uppsetningarleiðbeiningu hér: <strong>Tengdu rás</strong>, og síðan <strong>Ákveddu hver svarar</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Svaraðu samtali",
+    "steps": [
+      "Opnaðu <strong>Pósthólf</strong> › <strong>Úthlutað ekki</strong> til að sjá það sem enginn hefur tekið, eða <strong>Mín</strong> fyrir þín eigin. Notaðu <strong>Sýna</strong> til að raða eftir <strong>Beðið lengst</strong>.",
+      "Opnaðu samtal. Upplýsingar viðskiptavinarins eru við hliðina: skráin hans, aðrar rásir hans, og netföng hans og númer.",
+      "Ýttu á úthlutunarhnappinn og veldu <strong>Úthluta mér</strong>, svo teymið viti að það er þitt.",
+      "Skrifaðu í reitinn undir <strong>Svar</strong> og ýttu á <strong>Senda</strong>. Skrifaðu / til að setja inn vistað svar. Á tölvupósti skrifar <strong>Semja með gervigreind</strong> fyrstu útgáfu fyrir þig til að breyta.",
+      "Skiptu yfir í <strong>Athugasemd</strong> til að skilja eitthvað eftir sem aðeins teymið þitt sér, og ýttu á <strong>Bæta við athugasemd</strong>.",
+      "Þegar því er lokið skaltu ýta á <strong>Leysa</strong>. Ef þú bíður eftir viðskiptavininum velurðu <strong>Bíður eftir viðskiptavini</strong> úr örinni við hliðina."
+    ],
+    "after": [
+      "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans."
+    ],
+    "figure": {
+      "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",
+      "caption": "Með Taka yfir er samtalið í þínum höndum; Halda áfram sjálfvirkum svörum skilar samtalinu aftur til umboðsmannsins."
+    }
+  },
+  "agents": {
+    "title": "Vinna með umboðsmanninum í samtali",
+    "text": [
+      "Lína fyrir ofan svarreitinn segir hvað umboðsmaður rásarinnar er að gera: svarar sjálfkrafa, semur drög til samþykkis, eða bíður þar til hann er beðinn. Þegar umboðsmaðurinn er óviss segir hann það þar — <em>bað um aðstoð</em> — og samtalið birtist í Pósthólfinu.",
+      "Ýttu á <strong>Taka yfir</strong> til að svara í eigin persónu; umboðsmaðurinn hættir þá að svara í því samtali. Ýttu á <strong>Halda áfram sjálfvirkum svörum</strong> til að skila því, eða <strong>Halda áfram að semja drög</strong> á tölvupósti. Drög sem bíða þín hafa <strong>Yfirfara</strong>. <strong>Virkni umboðsmanns</strong> sýnir allt sem umboðsmaðurinn gerði á rásinni."
+    ]
+  },
+  "translate": {
+    "title": "Lestu og svaraðu á hvaða tungumáli sem er",
+    "text": [
+      "Stilltu þau tungumál sem þú talar undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Tungumál og þýðing</strong>, og hvort ný samtöl eru þýdd sjálfkrafa eða þegar þú biður um það. Í samtali sýnir <strong>Þýða skilaboð</strong> skilaboð á þínu tungumáli og <strong>Sýna frumtexta</strong> fer til baka. Skrifaðu svarið á þínu eigin tungumáli: svarreiturinn segir hvaða tungumál viðskiptavinurinn fær það á, og Nessie þýðir það áður en það er sent."
+    ]
+  },
+  "savedReplies": {
+    "title": "Endurnýttu svör með vistuðum svörum",
+    "text": [
+      "<strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Vistuð svör</strong> geymir stutt svör sem teymið þitt gefur oft. Í hvaða svari sem er skrifarðu / eða ýtir á hnapp vistaðra svara til að setja eitt inn. Hvað sem þú hefur skrifað er hægt að geyma með <strong>Vista það sem þú skrifaðir sem svar…</strong>; það er vistað sem drög og birtist á listanum þegar það hefur verið birt."
+    ]
+  },
+  "tasks": {
+    "title": "Haltu utan um eftirfylgni í Verkefnum",
+    "text": [
+      "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Mín",
+        "meaning": "Samtöl úthlutuð þér."
+      },
+      {
+        "term": "Úthlutað ekki",
+        "meaning": "Samtöl sem enginn hefur tekið ennþá."
+      },
+      {
+        "term": "Þarfnast svars",
+        "meaning": "Viðskiptavinurinn skrifaði síðast og bíður eftir svari."
+      },
+      {
+        "term": "Bíður eftir viðskiptavini",
+        "meaning": "Þú svaraðir og bíður eftir honum."
+      },
+      {
+        "term": "Leyst",
+        "meaning": "Einhver í teyminu merkti það lokið."
+      },
+      {
+        "term": "Lokað eftir aðgerðaleysi",
+        "meaning": "Það lokaðist af sjálfu sér eftir tíma án skilaboða."
+      },
+      {
+        "term": "Lífsferill",
+        "meaning": "Stigið sem viðskiptavinurinn er á, frá mögulegum viðskiptavini til viðskiptavinar, eins og CRM-kerfið þitt nefnir það."
+      },
+      {
+        "term": "Afhending óstaðfest",
+        "meaning": "Rásin tók við svarinu þínu en sagði aldrei hvort það hefði borist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Stjórnendur tengja rásir; allir í teyminu geta svarað, úthlutað og leyst.",
+      "Umboðsmaður sendir aðeins takmarkaðan fjölda sjálfvirkra svara á klukkustund og á dag í eitt samtal, og stöðvast þá og segir frá því.",
+      "Facebook og Instagram leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
+      "Pósthólf sem þú tengir á eigin reikning eru undir <strong>Pósthólf</strong> í sömu valmynd. Þau eru þinn eigin póstur, ekki pósthólf teymisins."
+    ]
+  }
+}
