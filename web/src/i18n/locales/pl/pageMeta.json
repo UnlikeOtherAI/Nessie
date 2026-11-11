@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentacja",
-    "sections": {
-      "guides": "Korzystanie z Nessie",
-      "setup": "Konfiguracja i połączenie"
+    "categories": {
+      "agents": {
+        "label": "Agenci",
+        "summary": "Twórz agentów, rozmawiaj z nimi i zlecaj im pracę według harmonogramów i zdarzeń."
+      },
+      "projects": {
+        "label": "Projekty i tablice",
+        "summary": "Organizuj pracę w projekty, tablice i zgłoszenia oraz śledź ją na pulpitach."
+      },
+      "documents": {
+        "label": "Dokumenty",
+        "summary": "Pisz, udostępniaj i synchronizuj dokumenty oraz arkusze z ludźmi i agentami."
+      },
+      "clients": {
+        "label": "Klienci i sprzedaż",
+        "summary": "Odpowiadaj klientom na każdym kanale, prowadź CRM i kontaktuj się z listami."
+      },
+      "computers": {
+        "label": "Komputery",
+        "summary": "Daj agentom prawdziwy komputer i uruchamiaj ich na modelach AI, które już masz."
+      },
+      "connect": {
+        "label": "Instalacja i połączenia",
+        "summary": "Zainstaluj Nessie, korzystaj z jego API i połącz ChatGPT, Claude oraz narzędzia MCP."
+      }
+    },
+    "menu": {
+      "expand": "Pokaż strony w kategorii {{category}}"
     },
     "search": {
       "label": "Szukaj w dokumentacji",

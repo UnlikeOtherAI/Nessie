@@ -13,8 +13,10 @@
     "title": "Rozpocznij rozmowę",
     "steps": [
       "Otwórz agenta z menu albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie.",
-      "Wybierz wcześniejszą rozmowę albo naciśnij <strong>Nowa rozmowa</strong>. Każda rozmowa ma własny kontekst, dlatego nowy temat najlepiej zacząć od nowa.",
-      "Napisz, czego potrzebujesz, tak jak napisałbyś do kolegi, i w razie potrzeby dołącz pliki. <strong>Zobacz, o co zapytać</strong> podpowiada kilka pomysłów w pustej rozmowie.",
+      "Strona otwarcia agenta ma pole wiadomości. Napisz w nim, czego potrzebujesz, tak jak napisałbyś do współpracownika, i w razie potrzeby dołącz pliki. Na komputerze możesz zacząć pisać od razu po otwarciu strony; na telefonie pole jest u dołu ekranu.",
+      "Wyślij. To rozpoczyna nową rozmowę, której pierwszą wiadomością jest twoja, i ją otwiera. Każda rozmowa ma własny kontekst, dlatego nowy temat najlepiej zacząć w ten sposób.",
+      "Możesz też nacisnąć pytanie pod <strong>Spróbuj zapytać</strong>, aby wysłać je jako pierwszą wiadomość. Dopóki nie rozmawiałeś z agentem, proponuje jedno pytanie; potem trzy, wybrane z twoich ostatnich rozmów z nim.",
+      "Aby kontynuować wcześniejszy temat, wybierz jego rozmowę z listy. <strong>Nowa rozmowa</strong> na tej liście otwiera pustą.",
       "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy."
     ]
   },
@@ -80,6 +82,22 @@
       "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia."
     ]
   },
+  "files": {
+    "title": "Znajdź plik z rozmowy",
+    "intro": "Każdy plik wysłany w rozmowie — przez ciebie, kogoś innego lub agenta — znajduje się na jej karcie <strong>Pliki</strong>. Nie musisz przewijać do wiadomości, z którą przyszedł.",
+    "steps": [
+      "Otwórz rozmowę i wybierz <strong>Pliki</strong> w rzędzie kart nad wiadomościami.",
+      "Pliki są pokazane jako kafelki, od najnowszych. Obrazek pokazuje się sam; każdy inny plik ma ikonę swojego typu. Nazwa pliku jest pod każdym kafelkiem, a pełna nazwa pojawia się po najechaniu kursorem.",
+      "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>.",
+      "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami."
+    ],
+    "notes": [
+      "Przy agencie karta obejmuje wszystkie twoje rozmowy z nim i ich wątki odpowiedzi, nie tylko tę otwartą.",
+      "W rozmowie z jednym agentem na górze karty znajduje się link z jego nazwą, np. <strong>Dokumenty Scout</strong>. Otwiera dokumenty, które agent prowadzi na swojej stronie. Dotyczy agentów utworzonych przez ludzi, gdy wolno ci otwierać ich dokumenty. Asystent Personalny i pozostali wbudowani agenci nie mają własnych dokumentów, więc ich rozmowy nie pokazują linku.",
+      "Widzisz tylko pliki, które możesz otworzyć. Plik z usuniętej wiadomości nie jest już wymieniony.",
+      "Plik wysłany, gdy karta jest otwarta, pojawi się przy następnym jej otwarciu."
+    ]
+  },
   "failures": {
     "title": "Gdy coś pójdzie nie tak",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Twoja rozmowa z Osobistym asystentem albo z wbudowanym agentem jest prywatna i dostępna tylko dla ciebie; agent działa tam z twoimi uprawnieniami.",
       "Agenci odpowiadają tak długo, jak odpowiedziałby kolega. Poproś o więcej szczegółów, a je dostaniesz.",
+      "Jeśli rozmowy nie da się rozpocząć, twoja wiadomość zostaje w polu, a powód pojawia się nad nim, więc nic z tego, co napisałeś, nie przepada.",
+      "Gdy masz już rozmowę z agentem, jego strona otwarcia pokazuje w dolnym rogu <strong>Zacznij od najnowszej rozmowy</strong>. Gdy jest włączone, wybór agenta w menu otwiera twoją najnowszą rozmowę zamiast strony otwarcia. Wybierz agenta ponownie z wnętrza tej rozmowy, aby wrócić do strony otwarcia, gdzie możesz to wyłączyć.",
       "Agent może zaplanować pracę na później, gdy go o to poprosisz; zobacz <automations>wyzwalacze i automatyzacje</automations>.",
-      "Aby skonfigurować agenta, jego narzędzia i model, zobacz <agents>agenci</agents>."
+      "Aby przeczytać lub zmienić instrukcje, narzędzia i model agenta, naciśnij <strong>Otwórz stronę agenta</strong> na pasku tytułu swojej rozmowy z nim; zob. <agents>agenci</agents>."
     ]
   }
 }

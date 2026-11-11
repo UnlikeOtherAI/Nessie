@@ -19,7 +19,7 @@
       "<strong>Loguje się osoba, a nie agent.</strong> Otwierasz przeglądarkę zespołu z własnej rozmowy, logujesz się na konto jak zawsze i potwierdzasz, że logowanie jest udostępnione zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie.",
       "<strong>Hasła zostają u ludzi.</strong> Gdy strona prosi o hasło lub kod, wpisujesz je przez bezpieczną kartę wprowadzania danych. Agent nigdy go nie widzi i nie pojawia się ono w rozmowie.",
       "<strong>Osobiste pozostaje osobiste.</strong> Twoje własne konta — prywatna poczta, bank — to logowanie osobiste, używane tylko w twojej prywatnej rozmowie z własnymi agentami. Nikt inny w zespole nie ma do nich dostępu.",
-      "<strong>Jeden przełącznik na agenta.</strong> Dostęp do przeglądarki to przełącznik na karcie Dostęp agenta. Agent bez niego nigdy nie otwiera przeglądarki."
+      "<strong>Jeden przełącznik na agenta.</strong> Dostęp do przeglądarki to przełącznik w <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta. Agent bez niego nigdy nie otwiera przeglądarki."
     ]
   },
   "control": {
