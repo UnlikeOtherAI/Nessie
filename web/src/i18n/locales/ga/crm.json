@@ -1,0 +1,69 @@
+{
+  "intro": "Scríobhann custaiméirí chugat i ngach áit: comhrá do shuímh ghréasáin, Facebook, Instagram, an bosca isteach roinnte, teacs. Caithfidh duine éigin é seo go léir a léamh, na ceisteanna éasca a fhreagairt, na ceisteanna deacra a leanúint agus cuimhneamh cé a dúirt cad. In Nessie is bosca isteach amháin é sin a roinneann d’fhoireann agus do ghníomhairí, agus taifead amháin ag gach custaiméir taobh thiar de.",
+  "video": {
+    "label": "Bosca Amach Clients: osclaíonn duine teachtaireacht a d’ullmhaigh gníomhaire, léann sé cén fáth ar roghnaigh an gníomhaire an tábhairne sin, seolann sé é, agus cuireann sé an chéad cheann eile ar ais chuig an ngníomhaire le nóta.",
+    "caption": "D’ullmhaigh gníomhaire réamhrá do gach tábhairne in aice láimhe. Fanann gach ceann acu sa Bhosca Amach lena chúiseanna go seolann duine é, go sceidealaíonn sé é nó go gcuireann sé ar ais é."
+  },
+  "people": {
+    "title": "Daoine agus gníomhairí sa bhosca isteach céanna",
+    "text": "Tagann gach comhrá isteach i <strong>Clients</strong>, cibé cainéal a tháinig sé air. Cinneann tusa cad is féidir leis an ngníomhaire ar gach cainéal a dhéanamh: cabhrú nuair a iarrtar air, dréacht a dhéanamh de gach freagra le go ndéanfaidh duine ceadú air, nó freagairt uaidh féin. Is féidir le duine ar bith brú ar <strong>Tóg seilbh</strong> ar chomhrá, freagairt é féin agus é a thabhairt ar ais. Nuair nach bhfuil an gníomhaire cinnte, iarrann sé cabhair sa chomhrá in ionad tomhas a dhéanamh.",
+    "figure": {
+      "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",
+      "caption": "Tar éis Tóg seilbh freagraíonn tú féin; tugann Atosaigh freagraí uathoibríocha an comhrá ar ais don ghníomhaire."
+    },
+    "guide": "Conas freagairt, sannadh agus aistriú: <guide>treoir bhosca isteach Clients</guide>."
+  },
+  "crm": {
+    "title": "Taifead amháin ag gach custaiméir",
+    "text": "Daoine agus gnólachtaí, lena réimsí, a ríomhphoist agus a n-uimhreacha, a gcéim saoil agus gach comhrá ar an taifead. Cruthaíonn gach duine a scríobhann chugat teagmhálaí dá chuid féin; cuir an chuid eile leis de láimh, ó scarbhileog nó ó do naisc LinkedIn. Léann gníomhairí agus nuashonraíonn siad na taifid chéanna is a dhéanann an duine ar a bhfuil siad ag obair, ionas go dtagann ceannaire a fuarthas trí thaighde agus ceist a freagraíodh ar an suíomh ar an taifead céanna.",
+    "guide": "Conas iompórtáil, liostaí a choinneáil agus dúbailtí a ghlanadh: <guide>Teagmhálaithe agus an CRM</guide>."
+  },
+  "phone": {
+    "title": "Comhrá suímh ghréasáin, Facebook, Instagram agus teacs",
+    "text": "Cuir cnap comhrá ar do shuíomh gréasáin i gceann cúpla nóiméad: roghnaigh a dhath agus a theachtaireacht fáilte, roghnaigh na fillteáin as a bhfuil an gníomhaire ar a chumas freagairt, agus greamaigh líne cóid amháin. Nasc do Leathanach Facebook agus do chuntas Instagram, agus tagann a dteachtaireachtaí príobháideacha isteach sa bhosca isteach céanna. Tugann uimhir ghutháin phearsanta duit teachtaireachtaí téacs isteach freisin. Tá WhatsApp ag teacht.",
+    "figure": {
+      "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",
+      "caption": "Dear comhrá an tsuímh ghréasáin agus féach air mar a fheicfidh cuairteoirí é, ansin cóipeáil líne cóid amháin."
+    },
+    "guide": "Céim ar chéim do gach cainéal: <guide>Nasc cainéil custaiméirí</guide>."
+  },
+  "mailboxes": {
+    "title": "Boscaí poist comhroinnte",
+    "text": "Nasc na seoltaí atá ag do ghnó cheana — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — agus freagraíonn an fhoireann ar fad iad ó Clients. Maidir le ríomhphost ullmhaíonn an gníomhaire an freagra agus brúann duine Seol, ionas nach bhfágann rud ar bith seoladh ríomhphoist do chuideachta gan go léifidh duine éigin é."
+  },
+  "support": {
+    "title": "Tacaíocht do chustaiméirí ó do cháipéisí féin",
+    "text": "Cuir an méid a bhfuil a fhios agat i nDoiciméid: uaireanta oscailte, beartas aisíocaíochta, na praghsanna, na freagraí ar an bhfiche ceist a gheobhaidh tú gach lá. Freagraíonn gníomhaire comhrá an tsuímh ghréasáin ó na fillteáin a roghnaíonn tú, agus ó iad sin amháin. Téann rud ar bith nach féidir leis a fhreagairt chuig d’fhoireann."
+  },
+  "translation": {
+    "title": "Gach teanga",
+    "text": "Scríobhann custaiméir i Seapáinis; léann tú i mBéarla é le brú amháin ar <strong>Aistrigh teachtaireacht</strong>, agus téann do fhreagra ar ais i dteanga an chustaiméara. Aistrítear teachtaireacht forbartha do gach duine sa teanga a deir taifead an teagmhálaí a labhraíonn siad, agus feiceann tú gach aistriúchán sula seoltar é. Is socrú é cé na teangacha a labhraíonn gach comhghleacaí, ní tomhas."
+  },
+  "newsletter": {
+    "title": "Nuachlitreacha, cur chun cinn agus an Bosca Amach",
+    "text": "Tóg nuachlitir ó bhloic, tástáil í i do bhosca isteach féin agus seol chuig liosta teagmhálaithe í ó do bhosca poist féin, agus ansin feiceann tú cé a d’oscail, a chliceáil nó a d’imigh. Le haghaidh teachtaireachta gearr do go leor daoine — tá an siopa dúnta Dé Luain — téann baisc chur chun cinn le téacs nó ríomhphost agus tuirlingíonn gach freagra sa bhosca isteach. Agus nuair a iarrann tú ar ghníomhaire scríobh chuig gach caifitéaire a fuair sé, fanann gach teachtaireacht sa Bhosca Amach, lena cúiseanna an ghníomhaire, go mbrúnn tú Seol.",
+    "figure": {
+      "alt": "An dialóg Athbhreithnigh agus seol do bhaisc chur chun cinn, lena cainéal, faighteoirí, na daoine a fágadh amach agus teachtaireacht samplach i ngach teanga.",
+      "caption": "Sula dtéann baisc chur chun cinn amach, feiceann tú cad a deir gach teanga agus cé a fágadh amach."
+    },
+    "guide": "Léigh <newsletters>Nuachlitreacha agus foirmeacha</newsletters> agus <outreach>Cur chun cinn agus an Bosca Amach</outreach>."
+  },
+  "social": {
+    "title": "Meán sóisialta, trí bhrabhsálaí",
+    "text": "Tá <browsers>brabhsálaithe</browsers> ag gníomhairí — sa scamall, nó ar ríomhaire de do chuid féin. Logáil cuntas Facebook, Instagram nó TikTok na cuideachta isteach i mbrabhsálaí na foirne uair amháin, tabhair rochtain brabhsálaí don ghníomhaire margaíochta, agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na postálacha a cheadaigh tú, freagraíonn sé tuairimí i do ghuth, agus tuairiscíonn sé ar ais."
+  },
+  "start": {
+    "title": "Tosaigh i gcúrsa tráthnóna",
+    "steps": [
+      "Oscail <strong>Clients</strong> agus brúigh <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>.",
+      "Faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Cainéil</strong>, cuir <channels>comhrá suímh ghréasáin nó do Leathanach Facebook</channels> leis.",
+      "Cuir gníomhaire ar an gcainéal agus roghnaigh <strong>Dréacht le ceadú</strong>, ionas go bhfeiceann tú gach freagra sula dtéann sé.",
+      "<crm>Iompórtáil do theagmhálaithe</crm> ó scarbhileog, agus cuir na rialtóirí i liosta.",
+      "Seol an liosta sin an chéad <outreach>teachtaireacht chur chun cinn</outreach> nó <newsletters>nuachlitir</newsletters> acu."
+    ]
+  },
+  "close": {
+    "see": "Féach conas a théann seo i gcrích do <restaurant>bhialann</restaurant>, <shop>siopa</shop>, <hotel>óstán</hotel> nó <escapeRoom>seomra éalaithe</escapeRoom>, nó léigh conas a oibríonn an <sales>roinn díolacháin</sales> ar na cainéil chéanna.",
+    "cta": "Iarr cuireadh"
+  }
+}
