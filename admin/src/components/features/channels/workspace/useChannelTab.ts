@@ -3,7 +3,7 @@ import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import type { NavigationStyle } from '../../../../lib/navigation-style'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
-import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../channel-tabs'
+import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -48,7 +48,6 @@ type ChannelTabInput = {
 }
 
 export type ChannelTabState = {
-  agentTabAvailable: boolean
   agentsTabAvailable: boolean
   conversationAgent: AgentRecord | null
   /**
@@ -121,7 +120,6 @@ export const useChannelTab = ({
     isPersonalAssistantConversation,
     personalAssistantPresenceCount: activeChannel?.personalAssistantPresences?.length ?? 0,
   })
-  const agentTabAvailable = isConversationAgentTabAvailable(conversationAgent)
   const todosTabAvailable = !activeChannel?.dashboardId && isConversationTodosTabAvailable(conversationAgent)
   const triggersTabAvailable = Boolean(activeChannel?.dashboardId && conversationAgent)
     || isConversationTriggersTabAvailable({
@@ -133,7 +131,6 @@ export const useChannelTab = ({
   // reachable, so the strip, the panel, and the fallback below can never
   // disagree about whether a tab exists.
   const tabAvailability: Record<ChannelTab, boolean> = {
-    agent: agentTabAvailable,
     agents: agentsTabAvailable,
     automations: !isConversationSurface,
     conversations: conversationsTabAvailable,
@@ -169,7 +166,6 @@ export const useChannelTab = ({
     openingTab,
     settled,
     selectedTabAvailable,
-    agentTabAvailable,
     agentsTabAvailable,
     conversationsTabAvailable,
     isConversationSurface,
@@ -178,7 +174,6 @@ export const useChannelTab = ({
   ])
 
   return {
-    agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
     conversationsColumnShown: isConversationsColumnShown(conversationsList),

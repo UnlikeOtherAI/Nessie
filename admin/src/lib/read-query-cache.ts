@@ -33,6 +33,11 @@ type Confirmed = Projection & { data: unknown }
 export type ReadRetirement = {
   families: QueryKey[]
   revisions: { key: QueryKey; update: (data: unknown) => unknown }[]
+  /**
+   * Reads this refusal cannot speak for, asked again so their own answer
+   * decides: a refused part of a record says nothing about the record itself.
+   */
+  recheck?: QueryKey[]
 }
 
 /** A bounded disk projection of selected React Query reads, never authority. */
@@ -135,9 +140,9 @@ export const createReadQueryCache = ({
           // A refused canonical family also clears its display projections.
           // A 401 ends all saved reads; narrower refusals stay in their family.
           const families = deniedFamilies?.(event.query.queryKey) ?? [event.query.queryKey]
+          const retirement = status === 401 ? undefined : retireDenied?.(event.query.queryKey)
           if (status === 401) confirmed.clear()
           else {
-            const retirement = retireDenied?.(event.query.queryKey)
             families.push(...retirement?.families ?? [])
             for (const { key, update } of retirement?.revisions ?? []) {
               const hash = hashKey(key)
@@ -161,6 +166,9 @@ export const createReadQueryCache = ({
               fetchStatus: 'idle', error: event.query.state.error })
           }
           flush()
+          // Only a read somebody is looking at is fetched now; any other is
+          // marked stale and asks again when it is next shown.
+          for (const queryKey of retirement?.recheck ?? []) void queryClient.invalidateQueries({ queryKey })
           return
         }
       }

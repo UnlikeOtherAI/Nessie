@@ -74,7 +74,7 @@ export const AgentAvailability = ({
       {repair ? (
         <Link
           className="text-[color:var(--lnk)] hover:underline"
-          to={`/admin/agents/${agentId}?tab=settings`}
+          to={`/admin/agents/${agentId}`}
         >
           {t('availability.repair')}
         </Link>

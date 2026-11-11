@@ -28,6 +28,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
 import { resolveHomeAgentConversation } from '../services/private-agent-conversations.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
+import { registerChannelFileRoutes } from './channel-files.js'
 import { registerChannelMemberRoutes } from './channel-members.js'
 import { registerGlobalAgentRoutes } from './global-agents.js'
 import { registerPersonalAssistantRoutes } from './personal-assistant.js'
@@ -51,6 +52,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   registerGlobalAgentRoutes(app, deps)
   registerChannelMemberRoutes(app, deps)
   registerChannelDirectoryRoutes(app, deps)
+  registerChannelFileRoutes(app, deps)
 
   app.get('/api/channels', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

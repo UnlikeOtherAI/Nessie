@@ -74,9 +74,9 @@ test('a healthy schedule shows no failure banner', () => {
 test('needs_reauthorization reads as recoverable, not as a hard error', () => {
   // Tone drives the status pill. Reauthorizing is a button away, so it is not
   // painted with the same finality as a broken target.
-  assert.equal(getTriggerTone('needs_reauthorization'), 'warning')
-  assert.equal(getTriggerTone('error'), 'danger')
-  assert.equal(getTriggerTone('active'), 'success')
+  assert.equal(getTriggerTone({ status: 'needs_reauthorization' }), 'warning')
+  assert.equal(getTriggerTone({ status: 'error' }), 'danger')
+  assert.equal(getTriggerTone({ status: 'active' }), 'success')
 })
 
 test('a delivery payload remains inspectable as formatted JSON', () => {

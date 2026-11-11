@@ -27,6 +27,13 @@ import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-di
 interface ChannelComposerProps {
   /** The editor and Send only — the thought-process dialog's way to steer a run. */
   bare?: boolean
+  /**
+   * Stands open at rest. For a box in the middle of a page, where opening on
+   * focus would move what is under it; a bottom-anchored one grows upward.
+   */
+  alwaysOpen?: boolean
+  /** What the toolbar says, in place of its tools, while a send is on its way. */
+  pendingLabel?: string
   allowAttachments?: boolean
   canSetGoal?: boolean
   mentionRef: RefObject<MentionInputHandle | null>
@@ -67,6 +74,8 @@ interface ChannelComposerProps {
 
 export const ChannelComposer = ({
   bare = false,
+  alwaysOpen = false,
+  pendingLabel,
   allowAttachments = true,
   canSetGoal = false,
   mentionRef,
@@ -120,10 +129,12 @@ export const ChannelComposer = ({
   // opens while focus is anywhere inside it, and stays open while anything is
   // staged, so nothing a person has written or attached is ever folded away.
   const expandedByContent =
-    message.trim().length > 0
+    alwaysOpen
+    || message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
   const composerLocked = isSendPending || hasUnresolvedAttempt
+  const sendingLabel = isSendPending ? pendingLabel : undefined
 
   return (
     // The shell fits the visual viewport, so the composer needs no keyboard
@@ -239,7 +250,10 @@ export const ChannelComposer = ({
           />
           <ComposerAttachments attachments={attachments} />
           {bare ? null : <div className="admin-compose-bar">
-          <div className={`admin-compose-actions flex items-center gap-1 ${hasUnresolvedAttempt ? 'invisible' : ''}`}>
+          {sendingLabel ? (
+            <p className="truncate text-sm text-[color:var(--tx2)]" role="status">{sendingLabel}</p>
+          ) : null}
+          <div className={`admin-compose-actions items-center gap-1 ${sendingLabel ? 'hidden' : 'flex'} ${hasUnresolvedAttempt ? 'invisible' : ''}`}>
             <button
               className={toolbarButtonClass}
               onClick={onInsertAtSign}

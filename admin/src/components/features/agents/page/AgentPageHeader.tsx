@@ -1,5 +1,4 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCloneAgent } from '../../../../facades/agents/hooks'
@@ -12,9 +11,6 @@ import { useAgentStorePublication } from '../../../../facades/agent-store/publis
 import { agentPublishHref } from '../../agent-store/agent-store-view'
 import { useAgentDmDoorway } from '../../../../providers/useDirectConversationNavigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
-import { AgentIdentityBlock } from '../AgentIdentityBlock'
-import { agentOwnershipLabel } from '../AgentOwnershipState'
-import { useAgentEditViewer } from '../agent-edit-authority'
 import { privateAgentHomeChannelId } from '../PrivateAgentHomeLink'
 
 type AgentPageHeaderProps = {
@@ -24,29 +20,18 @@ type AgentPageHeaderProps = {
   builtIn: boolean
   canEdit: boolean
   onBack: () => void
-  tabs?: ReactNode
-  /** Configuration that does not use activity, ownership or conversation actions. */
-  focused?: boolean
 }
 
 /**
- * The agent's identity, on every tab and every state of the page: its
- * picture, name, role and state in words, who manages it, Stop while a run is
- * live, and the way into a conversation with it. Somebody who does not manage
- * it is told whom to ask, and offered a copy of their own to change instead.
+ * The agent page's title row, the same on every tab and in every state: Back,
+ * the agent's picture, its name, and the page's actions — Open conversation,
+ * the one filled button on the page, with publishing or a copy beside it.
+ * Its state, description and the tab strip sit below the header's rule
+ * (`AgentPageIntro`).
  */
-export const AgentPageHeader = ({
-  agent,
-  avatarContext,
-  builtIn,
-  canEdit,
-  onBack,
-  tabs,
-  focused = false,
-}: AgentPageHeaderProps) => {
+export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack }: AgentPageHeaderProps) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
-  const viewer = useAgentEditViewer()
   const { pushToast } = useToasts()
   const conversationDoorway = useAgentDmDoorway()
   const cloneAgent = useCloneAgent()
@@ -113,25 +98,12 @@ export const AgentPageHeader = ({
     } satisfies PageHeaderAction] : []),
   ]
 
-  const manager = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
-
   return (
     <ScreenHeader
-      actions={focused ? [] : actions}
+      actions={actions}
       backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
-      subtitleContent={focused ? undefined :
-        // The identity block the drawer renders too, with its heading withheld
-        // because this header owns the screen's single `h1`.
-        <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">
-          <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-manager">
-            {manager}
-            {!canEdit && !builtIn ? ` · ${t('about.askManager')}` : ''}
-          </p>
-        </AgentIdentityBlock>
-      }
-      tabs={tabs}
       title={agent.name}
     />
   )

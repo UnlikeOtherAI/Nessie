@@ -222,7 +222,7 @@
     "title": "Échecs récents d’exécution",
     "loading": "Chargement des échecs récents…",
     "loadFailed": "Impossible de charger les échecs récents.",
-    "empty": "Aucune exécution sans surveillance n’a échoué récemment.",
+    "empty": "Aucune tâche lancée seul n’a échoué récemment.",
     "run": "Exécution {{runId}}",
     "messageUnavailable": "Cette exécution a échoué. Ouvrez-la pour en savoir plus."
   },
@@ -251,7 +251,6 @@
     "runNow": "Exécuter maintenant",
     "resume": "Reprendre",
     "pause": "Mettre en pause",
-    "recentDeliveries": "Livraisons récentes",
     "noDeliveries": "Aucune livraison pour le moment",
     "run": "exécution {{runId}}",
     "manual": "manuel",
@@ -260,8 +259,8 @@
     "configuredCount": "{{count}} configuré(s)",
     "configuredCount_one": "{{count}} configuré",
     "configuredCount_other": "{{count}} configurés",
-    "new": "Nouveau déclencheur",
-    "empty": "{{name}} ne s’exécute encore automatiquement dans aucun cas.",
+    "empty": "{{name}} n’a pas encore de déclencheur.",
+    "emptyHere": "{{name}} n’a pas encore de déclencheur dans cette conversation.",
     "configuredCount_few": "{{count}} configurés",
     "notRunYet": "Aucune exécution pour le moment.",
     "reauthorize": "Réautoriser",
@@ -273,20 +272,30 @@
     "pauseFailed": "Impossible de désactiver.",
     "reauthorizeFailed": "Impossible de réautoriser.",
     "resumeFailed": "Impossible de reprendre.",
-    "descriptionFor": "Ce qui déclenche {{name}} et la date de sa dernière exécution.",
+    "descriptionFor": "Ce qui déclenche {{name}} : une planification, un événement dans l’équipe, un webhook ou un démarrage manuel. Chaque déclencheur indique sa dernière exécution.",
     "personalDescription": "Ce qui déclenche {{name}} pour vous. Ils ne sont visibles que par vous : chacun s’exécute en votre nom et répond dans cette conversation.",
-    "seeAutomations": "Voir dans Automatisations"
+    "seeAutomations": "Voir dans Automatisations",
+    "askAgent": "Demander une nouvelle planification à {{name}}",
+    "askHere": "Pour ajouter une planification, demandez-la à {{name}} dans cette conversation.",
+    "askHerePersonal": "Pour ajouter une planification ou un déclencheur « {{type}} », demandez-le à {{name}} dans cette conversation.",
+    "askFailed": "Impossible d’ouvrir la conversation.",
+    "addByHand": "Ajouter un déclencheur vous-même",
+    "addOfType": "Ajouter un déclencheur « {{type}} »",
+    "done": {
+      "heading": "Terminées",
+      "ran": "Exécutée",
+      "result": "Résultat",
+      "didNotRun": "Non exécutée",
+      "label": "Planifications uniques déjà exécutées",
+      "open": "Ouvrir {{name}}",
+      "loadError": "Impossible de charger les planifications déjà exécutées."
+    }
   },
   "triggerStatus": {
     "active": "Actif",
     "paused": "En pause",
     "error": "Erreur",
     "needs_reauthorization": "Nouvelle autorisation requise"
-  },
-  "deliveryStatus": {
-    "delivered": "Livré",
-    "failed": "Échec",
-    "pending": "En attente"
   },
   "designer": {
     "chatFailed": "Le concepteur d’agents n’a pas pu répondre. Réessayez.",
@@ -513,9 +522,6 @@
       "private": "Vous seul",
       "team": "Partagé avec l’équipe"
     },
-    "disabledTitle": "Les tâches sont désactivées",
-    "disabledOwner": "Activez les tâches dans les paramètres de la page de l’agent pour lui donner des listes de contrôle réutilisables.",
-    "disabledMember": "Les tâches ne sont pas activées pour cet agent. Un propriétaire ou administrateur de l’organisation peut les activer dans les paramètres de la page de l’agent.",
     "title": "Tâches",
     "loading": "Chargement des tâches…",
     "loadFailed": "Impossible de charger les tâches.",
@@ -656,7 +662,6 @@
       "makeTemplate": "Créer un modèle",
       "createFromTemplate": "Créer une tâche à partir du modèle"
     },
-    "openSettings": "Ouvrir les paramètres",
     "createSchedule": "Créer le planning"
   },
   "mailbox": {
@@ -690,14 +695,6 @@
   },
   "personalAssistant": {
     "title": "Assistant personnel"
-  },
-  "systemAgent": {
-    "dmOnly": "Messages directs uniquement",
-    "sharedSurface": "Surface partagée",
-    "actsAsUser": "Agit comme utilisateur",
-    "noDelegation": "Aucune délégation",
-    "personalAssistantNotice": "Cette conversation directe reste privée. Les réglages gérés par l’administrateur peuvent modifier le comportement, mais l’assistant utilise toujours vos autorisations.",
-    "globalAgentNotice": "Cette conversation directe reste privée, et l’agent y travaille avec vos autorisations. Il est fourni par Nessie et ne change qu’avec les mises à jour de Nessie."
   },
   "drawer": {
     "title": "Détails de {{name}}",

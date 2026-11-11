@@ -164,13 +164,13 @@
     "join": "Partecipa",
     "searchMessages": "Cerca messaggi",
     "systemManaged": "Gestito dal sistema",
-    "details": "Dettagli"
+    "details": "Dettagli",
+    "openAgentPage": "Apri la pagina dell’agente"
   },
   "tabs": {
     "conversations": "Conversazioni",
     "messages": "Messaggi",
     "files": "File",
-    "agent": "Agente",
     "agents": "Agenti",
     "todos": "Attività",
     "triggers": "Trigger",
@@ -329,9 +329,12 @@
     "loadFailed": "Impossibile caricare questi ticket."
   },
   "files": {
-    "unavailable": "L’elenco dei file non è ancora disponibile",
-    "messageAttachments": "Puoi aprire i file dai messaggi a cui sono allegati.",
-    "openMessages": "Visualizza messaggi"
+    "caption": "File inviati in questa conversazione, dal più recente.",
+    "captionWithAgent": "Tutti i file che tu e {{name}} vi siete scambiati, dal più recente.",
+    "empty": "In questa conversazione non è ancora stato inviato alcun file.",
+    "emptyWithAgent": "Tu e {{name}} non vi siete ancora scambiati alcun file.",
+    "loadError": "Impossibile caricare i file.",
+    "agentDocuments": "Documenti di {{name}}"
   },
   "assistantPresences": {
     "title": "Presenze degli assistenti personali",
@@ -350,14 +353,7 @@
     "title": "Agenti in questo canale",
     "description": "Apri un agente per vederne identità, strumenti, attività e trigger.",
     "create": "Crea agente",
-    "empty": "Nessun agente è ancora associato a questo canale.",
-    "edit": "Modifica agente",
-    "instructions": "Istruzioni",
-    "noSystemPrompt": "Non è ancora stato configurato un prompt di sistema per questo agente.",
-    "noCustomSystemPrompt": "Nessun prompt di sistema personalizzato configurato.",
-    "tools": "Strumenti",
-    "toolsDescription": "Tutto ciò a cui {{name}} può accedere durante un’esecuzione.",
-    "open": "Apri agente"
+    "empty": "Nessun agente è ancora associato a questo canale."
   },
   "userInfo": {
     "conversationUnavailable": "Conversazione non disponibile",

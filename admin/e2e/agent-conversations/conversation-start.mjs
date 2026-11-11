@@ -50,7 +50,7 @@ export const exerciseConversationStart = async ({
   plan,
   prisma,
   screenshots,
-  sendNamingMessage,
+  sendFirstMessage,
   sidebarNewConversation,
 }) => {
   const desktop = gallery.pages.desktop
@@ -61,15 +61,14 @@ export const exerciseConversationStart = async ({
   plan.conversationTitles = { ...(plan.conversationTitles ?? {}), [NAMING_QUESTION]: NAMING_TITLE }
 
   // ---- short title ------------------------------------------------------
+  // Said in the home's message box: the conversation it opens is named by it.
   await goto(desktop, home)
   await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
-  const beforeNaming = desktop.url()
-  await desktop.getByTestId('agent-session-home')
-    .getByRole('button', { exact: true, name: 'New conversation' }).click()
-  await desktop.waitForURL((url) => url.href !== beforeNaming && inDm.test(url.pathname))
+  const naming = await sendFirstMessage(desktop, NAMING_QUESTION)
+  assert.ok(inDm.test(new URL(desktop.url()).pathname), 'the home opens the conversation in the DM')
   const namingThreadId = threadIdOf(desktop)
-  const interim = await sendNamingMessage(desktop, namingThreadId, NAMING_QUESTION)
-  assert.equal(interim, NAMING_INTERIM, 'the first message names it at once, cut at eight words')
+  assert.equal(naming.threadId, namingThreadId)
+  assert.equal(naming.title, NAMING_INTERIM, 'the first message names it at once, cut at eight words')
   await expectTopHeading(desktop, NAMING_TITLE,
     'the model’s short name replaces the interim one on the open header, with no reload')
   await sidebarRows(desktop).filter({ hasText: NAMING_TITLE }).first().waitFor({ timeout: 30_000 })

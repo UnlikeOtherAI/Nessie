@@ -505,6 +505,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   editor keeps Send's measured clearance (`.admin-compose-bare`). It takes
   words only: a pasted file is refused where it lands, with the reason, and an
   oversized paste is offered trimming, never "Send as file".
+  An agent DM's home is the conversation surface's own composer before a
+  conversation exists (`ConversationSurfaceComposer`,
+  [reply threads](reply-threads.md#the-homes-message-box)). In the middle of
+  the page it is `alwaysOpen`: a box that opened on focus there would move the
+  suggestions under it, and pull one from under the pointer that pressed it.
+  On a phone it is the bottom composer, one line at rest. While the
+  conversation opens, its toolbar says so in place of its tools
+  (`pendingLabel`), so the frame never grows a line for it.
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
   window: the holder's executor lease chip ("Minis · local apps · until 21:40 ·

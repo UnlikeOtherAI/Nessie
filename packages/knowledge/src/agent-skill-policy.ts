@@ -5,7 +5,7 @@ import {
   type AgentSkillPolicyRecord, type AuthorizedActionContext, type PublishedSkillSummary,
 } from '@nessie/schemas'
 import { assertAgentEditAuthority, isAgentAccessibleToActor, resolveAgentEditAuthority,
-  resolveLiveEntitlements } from '@nessie/runtime'
+  resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill } from './platform-skill-read.js'
 import { assertPlatformSkillReleaseReview } from './platform-skill-review.js'
 
@@ -78,16 +78,24 @@ export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
     unavailableSelections: UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? []) })
 }
 
-/** Selected-team read and live edit authority are reused; system agents have a read-only catalogue doorway. */
+/**
+ * Selected-team read and live edit authority are reused; system agents have a read-only catalogue doorway.
+ *
+ * The actor's entitlements come from the request's original admitted authority, the way every other
+ * per-agent read takes them. A UOA read rebuilt here from the session's identity fields carried no
+ * assurance resolver, so in a UOA organisation it could never complete, read as a refusal, and every
+ * Skills route answered "Agent not found" for an agent its own page had just loaded. A check that
+ * cannot complete throws `AgentAccessUnavailableError` (503), never a 404.
+ */
 export const authorizeAgentSkillPolicy = async (db: Db, actor: AuthorizedActionContext, agentId: string,
   write = false) => {
   const agent = await db.agent.findUnique({ where: { id: agentId } })
-  const live = await resolveLiveEntitlements(db, { organizationId: actor.tenant.organizationId,
-    userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity })
-  const builtInVisible = agent?.systemManaged && !agent.deletedAt && (agent.organizationId === null
+  if (!agent) throw new PlatformSkillError(404, 'Agent not found')
+  const live = await resolveOriginalActorEntitlements(db as PrismaClient, actor)
+  const builtInVisible = agent.systemManaged && !agent.deletedAt && (agent.organizationId === null
     || agent.organizationId === actor.tenant.organizationId) && (!agent.teamId || agent.teamId === actor.tenant.teamId)
     && (agent.visibility !== 'private' || agent.ownerUserId === actor.actor.actorId)
-  if (live.kind === 'denied' || !agent || (!builtInVisible
+  if (live.kind === 'denied' || (!builtInVisible
     && !await isAgentAccessibleToActor(db as PrismaClient, actor, agentId, live))) {
     throw new PlatformSkillError(404, 'Agent not found')
   }

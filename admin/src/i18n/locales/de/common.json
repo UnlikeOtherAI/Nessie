@@ -418,5 +418,11 @@
     "cardLoading": "Karte wird geladen…",
     "cardUnavailable": "Dieser Eintrag ist nicht verfügbar."
   },
-  "retiredAgent": "Stillgelegter Agent"
+  "retiredAgent": "Stillgelegter Agent",
+  "reorder": {
+    "handle": "{{name}} verschieben",
+    "instructions": "Drücken Sie die Leertaste, um einen Eintrag aufzunehmen. Verschieben Sie ihn mit den Pfeiltasten nach oben oder unten und drücken Sie erneut die Leertaste zum Ablegen oder Escape zum Abbrechen.",
+    "position": "{{name}}, Position {{position}} von {{count}}.",
+    "cancelled": "Verschieben abgebrochen."
+  }
 }

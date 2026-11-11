@@ -395,6 +395,24 @@ export const updateBoardColumn = async (
     select: { id: true, category: true },
   })
   if (!existing) return { error: 'COLUMN_NOT_FOUND' as const }
+  // A move is one transaction, not two position swaps whose intermediate
+  // result can be read (or left behind after a failed second request).
+  let position: number | undefined
+  if (input.position !== undefined) {
+    const ordered = await tx.boardColumn.findMany({
+      where: { boardId },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      select: { id: true, position: true },
+    })
+    const [moving] = ordered.splice(ordered.findIndex((column) => column.id === columnId), 1)
+    position = Math.min(input.position, ordered.length)
+    ordered.splice(position, 0, moving!)
+    for (const [index, column] of ordered.entries()) {
+      if (column.id !== columnId && column.position !== index) {
+        await tx.boardColumn.update({ where: { id: column.id }, data: { position: index } })
+      }
+    }
+  }
   const column = await (async () => {
     const updated = await tx.boardColumn.update({
       where: { id: columnId },
@@ -403,7 +421,7 @@ export const updateBoardColumn = async (
         ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
         ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
-        ...(input.position !== undefined ? { position: input.position } : {}),
+        ...(position !== undefined ? { position } : {}),
         ...(input.stateBindings !== undefined
           ? { stateBindings: input.stateBindings as unknown as Prisma.InputJsonValue }
           : {}),

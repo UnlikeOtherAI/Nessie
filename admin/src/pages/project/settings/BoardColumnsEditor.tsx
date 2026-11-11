@@ -11,6 +11,7 @@ import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { projectBoardColumnName } from '../../../components/features/projects/board-name-presentation'
 import { usePatchQueue } from '../../../hooks/usePatchQueue'
+import { SortableSettingsItem, SortableSettingsList } from '../../../components/shared/SortableSettingsList'
 
 const CategorySelect = ({
   value,
@@ -40,7 +41,7 @@ const CategorySelect = ({
   </Select>
 }
 
-/** The states of every source in the project whose category matches a column. */
+/** The states of this board's connected sources, matched to columns by category. */
 export type BindableState = {
   sourceId: string
   sourceName: string
@@ -53,30 +54,22 @@ type ColumnRowProps = {
   bindableStates: BindableState[]
   boardId: string
   column: BoardColumnRecord
-  isFirst: boolean
-  isLast: boolean
-  nextId?: string
-  nextPosition?: number
+  disabled: boolean
   onSaveError: (message: string) => void
   onSaved: () => void
-  prevId?: string
-  prevPosition?: number
   projectId: string
+  showMapping: boolean
 }
 
 const ColumnRow = ({
   bindableStates,
   boardId,
   column,
-  isFirst,
-  isLast,
-  nextId,
-  nextPosition,
+  disabled,
   onSaveError,
   onSaved,
-  prevId,
-  prevPosition,
   projectId,
+  showMapping,
 }: ColumnRowProps) => {
   const { t } = useTranslation('projects')
   const update = useUpdateColumn(projectId, boardId)
@@ -154,40 +147,18 @@ const ColumnRow = ({
     bindingQueue.save({ stateBindings: next })
   }
 
-  // Reorder by swapping this column's position with its neighbour's.
-  const swapWith = (otherId?: string, otherPosition?: number) => {
-    if (otherId === undefined || otherPosition === undefined) return
-    update.mutate({ id: column.id, position: otherPosition })
-    update.mutate({ id: otherId, position: column.position })
-  }
-
   return (
-    <>
+    <SortableSettingsItem
+      className="grid gap-2"
+      disabled={disabled || update.isPending || remove.isPending}
+      id={column.id}
+      label={projectBoardColumnName(column, t)}
+    >
+      {(handle) => <>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-col">
-          <button
-            aria-label={t('boardSettings.moveUp')}
-            className="h-11 w-11 text-[10px] text-[color:var(--tx3)] hover:text-[color:var(--tx)]
-              disabled:opacity-30"
-            disabled={isFirst}
-            onClick={() => swapWith(prevId, prevPosition)}
-            type="button"
-          >
-            ▲
-          </button>
-          <button
-            aria-label={t('boardSettings.moveDown')}
-            className="h-11 w-11 text-[10px] text-[color:var(--tx3)] hover:text-[color:var(--tx)]
-              disabled:opacity-30"
-            disabled={isLast}
-            onClick={() => swapWith(nextId, nextPosition)}
-            type="button"
-          >
-            ▼
-          </button>
-        </div>
+        {handle}
         <EmojiField
-          disabled={update.isPending}
+          disabled={disabled || update.isPending}
           fallback={<Icon name="smile" size="md" />}
           label={t('columnIcon.chooseNamed', { name: column.name })}
           onChange={(iconEmoji) => update.mutate({ id: column.id, iconEmoji }, {
@@ -200,18 +171,21 @@ const ColumnRow = ({
         <Input
           aria-label={t('boardSettings.columnName')}
           className="min-h-11 min-w-32 flex-1"
+          disabled={disabled}
           onBlur={commitName}
           onChange={(event) => setName(event.target.value)}
           size="compact"
           value={name}
         />
-        <CategorySelect
+        {showMapping ? <CategorySelect
           ariaLabel={t('boardSettings.columnCategory')}
+          disabled={disabled}
           onChange={commitCategory}
           value={column.category}
-        />
+        /> : null}
         <button
           className="min-h-11 px-2 text-xs text-[color:var(--tx3)] hover:text-[color:var(--danger-text)]"
+          disabled={disabled}
           onClick={() => setDeleteOpen(true)}
           type="button"
         >
@@ -222,7 +196,7 @@ const ColumnRow = ({
       {/* Binding a column to specific external states is what lets "Code
           review" and "QA" be two Review columns that mean different things
           upstream — and it decides which state a move writes back. */}
-      {matching.length > 0 ? (
+      {showMapping && matching.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5 pl-6">
           <span className="text-xs text-[color:var(--tx3)]">{t('boardSettings.shows')}</span>
           {matching.map((state) => {
@@ -235,6 +209,7 @@ const ColumnRow = ({
               <button
                 className="rounded-full"
                 key={`${state.sourceId}:${state.externalStateId}`}
+                disabled={disabled}
                 onClick={() => toggleBinding(state)}
                 type="button"
               >
@@ -264,7 +239,8 @@ const ColumnRow = ({
         open={deleteOpen}
         title={t('boardSettings.deleteColumnTitle', { name: projectBoardColumnName(column, t) })}
       />
-    </>
+      </>}
+    </SortableSettingsItem>
   )
 }
 
@@ -275,14 +251,10 @@ type BoardColumnsEditorProps = {
   onSaveError: (message: string) => void
   onSaved: () => void
   projectId: string
+  showMapping: boolean
 }
 
-/**
- * The columns of one board. Every column maps to one of the four lifecycle
- * stages, because those are what the worker, approvals and transitions drive —
- * a board with no column for a stage simply does not show that work, which is
- * how a "Review queue" board is built without any filter vocabulary.
- */
+/** Custom boards edit columns directly; connected boards also expose state mapping. */
 export const BoardColumnsEditor = ({
   bindableStates,
   boardId,
@@ -290,9 +262,11 @@ export const BoardColumnsEditor = ({
   onSaveError,
   onSaved,
   projectId,
+  showMapping,
 }: BoardColumnsEditorProps) => {
   const { t } = useTranslation('projects')
   const createColumn = useCreateColumn(projectId, boardId)
+  const moveColumn = useUpdateColumn(projectId, boardId)
   const [newName, setNewName] = useState('')
   const [newEmoji, setNewEmoji] = useState<string | null>(null)
   const [newCategory, setNewCategory] = useState<ColumnCategory>('todo')
@@ -302,12 +276,13 @@ export const BoardColumnsEditor = ({
     const trimmed = newName.trim()
     if (!trimmed) return
     createColumn.mutate(
-      { name: trimmed, category: newCategory, iconEmoji: newEmoji },
+      { name: trimmed, category: showMapping ? newCategory : 'todo', iconEmoji: newEmoji },
       {
         onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.addColumnError'))),
         onSuccess: () => {
           setNewName('')
           setNewEmoji(null)
+          onSaved()
         },
       },
     )
@@ -315,29 +290,36 @@ export const BoardColumnsEditor = ({
 
   return (
     <>
-      <div className="grid gap-2">
-        {ordered.map((column, index) => (
+      <SortableSettingsList
+        disabled={createColumn.isPending}
+        items={ordered}
+        label={(column) => projectBoardColumnName(column, t)}
+        onMove={async (id, position) => {
+          await moveColumn.mutateAsync({ id, position })
+          onSaved()
+        }}
+        onMoveError={(cause) => onSaveError(formErrorMessage(cause, t('boardSettings.reorderError')))}
+      >
+      {(rows, busy) => <div className="grid gap-2">
+        {rows.map((column) => (
           <ColumnRow
             key={column.id}
             bindableStates={bindableStates}
             boardId={boardId}
             column={column}
-            isFirst={index === 0}
-            isLast={index === ordered.length - 1}
-            nextId={ordered[index + 1]?.id}
-            nextPosition={ordered[index + 1]?.position}
+            disabled={busy}
             onSaveError={onSaveError}
             onSaved={onSaved}
-            prevId={ordered[index - 1]?.id}
-            prevPosition={ordered[index - 1]?.position}
             projectId={projectId}
+            showMapping={showMapping}
           />
         ))}
-      </div>
+      </div>}
+      </SortableSettingsList>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] pt-3">
         <EmojiField
-          disabled={createColumn.isPending}
+          disabled={createColumn.isPending || moveColumn.isPending}
           fallback={<Icon name="smile" size="md" />}
           label={t('columnIcon.choose')}
           onChange={setNewEmoji}
@@ -347,19 +329,21 @@ export const BoardColumnsEditor = ({
         <Input
           aria-label={t('boardSettings.newColumnName')}
           className="min-h-11 min-w-32 flex-1"
+          disabled={moveColumn.isPending}
           onChange={(event) => setNewName(event.target.value)}
           placeholder={t('boardSettings.newColumnNamePlaceholder')}
           size="compact"
           value={newName}
         />
-        <CategorySelect
+        {showMapping ? <CategorySelect
           ariaLabel={t('boardSettings.newColumnCategory')}
           onChange={setNewCategory}
           value={newCategory}
-        />
+          disabled={moveColumn.isPending}
+        /> : null}
         <button
           className="admin-button admin-button-primary admin-button-compact min-h-11"
-          disabled={!newName.trim() || createColumn.isPending}
+          disabled={!newName.trim() || createColumn.isPending || moveColumn.isPending}
           onClick={handleAdd}
           type="button"
         >

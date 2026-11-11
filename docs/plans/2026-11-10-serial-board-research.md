@@ -12,7 +12,7 @@ board, reviews the research and prepares unsent outreach. The canonical board
 is the backlog. Task Sets, a second ticket queue and recurring chat prompts are
 not part of this capability.
 
-The existing agent **Schedule → Ticket change** editor owns the opt-in. The
+The existing agent **Triggers → Add a trigger yourself → Ticket change** editor owns the opt-in. The
 board's existing **Configure Board Settings → Project Manager** doorway links
 to that saved rule. The person chooses the exact board, pickup columns,
 coordinator, researcher, completion column, receiving coordinator rule and CRM
