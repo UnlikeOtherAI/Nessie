@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë panelet",
+    "text": [
+      "Një panel shfaq numra të drejtpërdrejtë nga shërbimet që lidh një projekt dhe nga biletat vetë të projektit: përplasje në ditë, çështje të hapura, sa punë u përfundua çdo javë. Të dhënat e lidhura mund të rifreskohen sipas orarit, çdo widget thotë sa të vjetra janë numrat e tij, dhe të gjithë në projekt e lexojnë të njëjtin panel, kështu që askush nuk e rindërton një raport për të dhënë përgjigjen e së njëjtës pyetje dy herë."
+    ]
+  },
+  "where": {
+    "title": "Ku t’i gjeni",
+    "items": [
+      "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Panelet</strong>. Faqja liston panelet e projektit, me <strong>Kërko panele</strong> mbi listë.",
+      "<strong>Përmbledhja</strong> e projektit ka një pllakëz <strong>Panelet</strong> që hap të njëjtën listë, dhe një pllakëz të drejtpërdrejtë për secilin panel me emrin e tij poshtë. Zgjidhni një pllakëz për të hapur atë panel.",
+      "Në një bisedë, një panel që shfaq një agjent paraqitet si një pamje e vogël e drejtpërdrejtë në mesazh. Zgjidhni pamjen për ta hapur panelin pranë bisedës; shihni <share>Ndajeni një panel në një bisedë</share>.",
+      "Në një panel të hapur, <strong>Dizajnuesi i paneleve</strong> hap bisedën ku ndërtohet dhe ndryshohet paneli."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Ju duhet një projekt; shihni <projects>Projektet</projects>. Anëtarët e projektit, dhe pronarët dhe administratorët e organizatës, mund të krijojnë një panel në të.",
+      "Për të dhëna nga një shërbim tjetër, kini gati adresën e internetit të API-t të shërbimit dhe, nëse shërbimi kërkon një, një token. Një panel i biletave të vetë projektit nuk ka nevojë për asnjërën."
+    ]
+  },
+  "build": {
+    "title": "Ndërtoni një me Dizajnuesin e paneleve",
+    "text": [
+      "Dizajnuesi i paneleve është një agjent që ndërton panele. Ju përshkruani çfarë doni të ndiqni; ai gjen të dhënat dhe i vendos widget-et në rregull."
+    ],
+    "steps": [
+      "Hapni <strong>Panelet</strong> e projektit dhe zgjidhni <strong>Pyet Dizajnuesin e paneleve</strong>. Në një projekt pa asnjë panel ende, <strong>Nis një bisedë për panelin</strong> bën të njëjtën gjë. Një panel i ri hapet me bisedën e Dizajnuesit të paneleve pranë vetes.",
+      "Thoni me fjalë të thjeshta çfarë doni të shihni dhe nga vjen numrat. Për shembull: “Shfaq përplasjet në ditë dhe çështjet më të zakonshme të hapura nga gjurmuesi ynë i gabimeve te https://errors.example.com/api”, ose “Sa bileta përfunduam çdo javë këtë tremujor?”",
+      "Dizajnuesi i paneleve lexon të dhënat, kontrollon çfarë kthehet, ndërton panelin dhe i jep një emër. Kur i duhet diçka nga ju, pyet.",
+      "Kur paneli është gati, Dizajnuesi i paneleve e shfaq në bisedë si një pamje e drejtpërdrejtë dhe thotë çfarë ndërtoi. Paneli pranë bisedës plotësohet ndërsa shtohet çdo widget.",
+      "Për të ndryshuar çfarëdo, thuajeni në të njëjtën bisedë: “bëje trendin më të lartë”, “vendosi tabelat njëra pranë tjetrës”, “shto një kartelë për çështjet e hapura”. Paneli ndryshon në vend."
+    ],
+    "after": [
+      "Mund të bashkëngjitni edhe një skedar CSV, JSON ose Excel dhe të kërkoni një panel nga ai. Një skedar i importuar nuk rifreskohet: paneli e shfaq skedarin ashtu si ishte kur e bashkëngjitët.",
+      "Biseda i përket panelit. Titulli i saj thotë <strong>Ndarë me këdo që ka qasje në këtë panel</strong>: të gjithë mund ta lexojnë dhe shkruajnë në të. Hapeni sërish në çdo kohë me <strong>Dizajnuesi i paneleve</strong> në krye të panelit.",
+      "Ndërsa <strong>Ndiq ndryshimet</strong> është i aktivizuar, paneli vizaton kontur te widget-et që sapo ndryshuan dhe lëviz te i pari. Fikeni në krye të panelit nëse preferoni të qëndroni aty ku jeni."
+    ]
+  },
+  "widgets": {
+    "title": "Çfarë mund të shfaqë një panel",
+    "text": [
+      "Një panel përbëhet nga widget-e, dhe çdo lloj përgjigjet për një pyetje. Kërkojini ato me këto fjalë ose me tuajat."
+    ],
+    "items": [
+      "<strong>Kartelë numri</strong>: sa është numri tani. Një kartelë mund të tregojë edhe sa ndryshoi krahasuar me një periudhë më të hershme, një vijë të vogël trendi nën numër, një ikonë dhe një rresht detaji. Ndryshimi është i gjelbër kur është lajm i mirë dhe i kuq kur nuk është, kështu që një rënie e gabimeve shfaqet e gjelbër.",
+      "<strong>Trendi</strong>: si u lëviz një numër me kalimin e kohës, i vizatuar si vijë, si sipërfaqe e mbushur, ose si një kolonë për çdo periudhë, si një ditë.",
+      "<strong>Ndarja</strong>: si ndahet një numër në kategori, si shirita të renditur me çdo etiketë dhe vlerë të shkruar.",
+      "<strong>Përbërja</strong>: pjesa që zë çdo kategori, si unazë.",
+      "<strong>Objektivi</strong>: sa afër është vlera aktuale me objektivin e vet.",
+      "<strong>Korrelacioni</strong>: si lidhen dy masa, si grafik pikash.",
+      "<strong>Tabela</strong>: vetë regjistrat. Një qelizë mund të jetë një lidhje që hap regjistrin në një skedë të re, një çip statusi me ngjyrë, ose një numër me një shirit pranë që tregon madhësinë e tij krahasuar me më të madhin e kolonës. Një tabelë që mban më shumë rreshta se sa shfaq thotë sa të tjerë ka.",
+      "<strong>Statusi</strong>: nëse diçka është <strong>OK</strong>, <strong>Paralajmërim</strong> ose <strong>Dështim</strong>, dhe që kur."
+    ],
+    "after": [
+      "Dizajnuesi i paneleve mund të vendosë edhe një shënim të shkurtër në krye të panelit, dhe një çip të vogël statusi pranë titullit të një widget-i."
+    ]
+  },
+  "arrange": {
+    "title": "Rregulloni vetë",
+    "steps": [
+      "Hapni panelin dhe zgjidhni <strong>Redakto</strong>. Sfondi kthehet në një rrjetë me pika.",
+      "Tërhiqni një widget nga skaji i sipërm për ta zhvendosur. Widget-et ngjiten në rrjetë, dhe të tjerët zhvendosen për të bërë vend.",
+      "Tërhiqni skajin e djathtë, skajin e poshtëm ose qoshen e poshtme djathtas të një widget-i për ta ndryshuar madhësinë. Çdo lloj widget-i ka një madhësi më të vogël dhe një më të madhe.",
+      "Zgjidhni <strong>Gati</strong>."
+    ],
+    "after": [
+      "Rregullimi ruhet në fund të çdo tërheqjeje ose ndryshimi madhësie: rreshti nën titull thotë <strong>Duke ruajtur…</strong>, pastaj <strong>U ruajt</strong>. <strong>Gati</strong> vetëm del nga redaktimi, kështu që nuk ka çfarë të ruhet ose hidhet. Nëse dikush tjetër e ndryshoi panelin ndërsa po e rregullonit, rreshti thotë <strong>Përditësuar nga dikush tjetër pak më parë</strong> dhe paneli rifreskohet me ndryshimin e tij.",
+      "Një panel mban një rregullim të veçantë për ekranet e gjera, të mesme dhe për telefon. Rregulloni atë që po shikoni.",
+      "<strong>Historiku</strong> hap <strong>Versionet</strong>, listën e ndryshimeve të panelit: kur u bë secili, çfarë ndryshoi, dhe nëse e bëri një agjent. Një seancë rirregullimi numërohet si një version. Lista është një regjistër; nuk ka kontroll për t’u kthyer te një version më i hershëm.",
+      "Një panel i hapur pranë një bisede rregullohet në të njëjtën mënyrë, me <strong>Redakto paraqitjen</strong> dhe <strong>Gati</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Shtoni vetë një widget",
+    "text": [
+      "Mund të shtoni widget-e me dorë në çdo panel që mund ta ndryshoni. Për të nisur nga e para, zgjidhni <strong>Panel bosh</strong> te <strong>Panelet</strong> e projektit; paneli i ri hapet dhe thotë <strong>Ende pa widget-e</strong>."
+    ],
+    "steps": [
+      "Zgjidhni <strong>Redakto</strong>, pastaj <strong>Shto widget</strong>. Në një panel pa asnjë widget ende, <strong>Shtoni vetë një widget</strong> i bën të dyja.",
+      "Paneli <strong>Shto një widget</strong> liston tetë llojet, secili me pyetjen që përgjigjet: <strong>Kartelë numri</strong>, për shembull, me “Sa është numri tani?”. Zgjidhni një. <strong>← zgjidh një lloj tjetër</strong> ju kthen te lista.",
+      "Jepini widget-it një <strong>Titull</strong> dhe zgjidhni <strong>Burimin e të dhënave</strong> nga burimet që janë lidhur tashmë.",
+      "Zgjidhni kolonat që lexon widget-i. Paneli kërkon vetëm atë që i duhet llojit dhe ofron vetëm kolona të llojit të duhur: një <strong>Vlerë</strong>; për një trend, <strong>Boshtin kohor</strong> të tij; për një ndarje ose përbërje, <strong>Kategorinë</strong>; për një objektiv, <strong>Vlerën aktuale</strong> dhe <strong>Vlerën e objektivit</strong>; për një korrelacion, <strong>Vlerën X</strong> dhe <strong>Vlerën Y</strong>; për një status, <strong>Kolonën e gjendjes</strong>. Një tabelë merr gjashtë kolonat e para të burimit.",
+      "Për një kartelë numri, zgjidhni një <strong>Ikonë kartele</strong> nëse dëshironi. Vendosni <strong>Tonin</strong> në <strong>Neutral</strong>, <strong>Theksi</strong>, <strong>Info</strong>, <strong>Sukses</strong>, <strong>Paralajmërim</strong> ose <strong>Rrezik</strong> kur ngjyra duhet të thotë diçka për numrin.",
+      "Zgjidhni <strong>Shto një widget</strong>. Widget-i shfaqet në fund të panelit; tërhiqeni atje ku i takon."
+    ],
+    "after": [
+      "Paneli shton një widget në formën e tij më të thjeshtë dhe përdor burime që ekzistojnë tashmë. Për të lidhur një burim të ri, për të ndryshuar ose hequr një widget, ose për të shtuar një krahasim me një periudhë më të hershme, një vijë trendi në një kartelë, kolona në vend të një vije, ose çipa statusi në një tabelë, kërkojani Dizajnuesit të paneleve."
+    ]
+  },
+  "upToDate": {
+    "title": "Mbajeni të përditësuar",
+    "text": [
+      "Një shërbim i lidhur mund të lexohet sërish sipas orarit. Thuajani Dizajnuesit të paneleve sa shpesh: “rifresko numrat e gabimeve çdo 15 minuta”. Një burim pa orar mban numrat nga leximi i tij i fundit. Çdo widget shfaq kur u morën numrat e tij, dhe thotë <strong>I vjetëruar</strong> sapo janë shumë të vjetër.",
+      "Për punë që është më shumë se një rilexim i një shërbimi, si numërimi i biletave të përfunduara çdo të hënë dhe përditësimi i panelit, kërkoni te Dizajnuesi i paneleve në bisedën e panelit një përditësim të programuar, dhe thoni çfarë duhet të bëjë dhe kur.",
+      "Përditësimet e programuara listohen te seksioni <strong>Aktivizuesit</strong> i bisedës, nën <strong>Orarët</strong>, çdo njëri me udhëzimet e tij. Lista është vetëm për lexim. Për të ndryshuar ose anuluar një përditësim që kërkuat, kërkoni në bisedë.",
+      "Një përditësim i programuar punon me qasjen e personit që e kërkoi, e kontrolluar sërish përpara çdo ekzekutimi."
+    ]
+  },
+  "token": {
+    "title": "Lidhni një shërbim që kërkon token",
+    "steps": [
+      "Thuajani Dizajnuesit të paneleve cilin shërbim dëshironi dhe që ai kërkon një token. Mos e ngjitni tokenin në bisedë.",
+      "Dizajnuesi i paneleve e konfiguron lidhjen, pastaj publikon një kartelë me një fushë të kyçur për tokenin.",
+      "Ngjitni tokenin në fushë dhe dorëzoni kartelën. Fusha shfaq pika ndërsa shkruani."
+    ],
+    "after": [
+      "Tokeni shkon drejt e te lidhja. Nuk shfaqet kurrë më: as për ju, as për Dizajnuesin e paneleve, as për askënd që lexon bisedën, e cila regjistron vetëm që u dha një token. Për të zëvendësuar një token, kërkoni te Dizajnuesi i paneleve një kartelë të re."
+    ]
+  },
+  "share": {
+    "title": "Ndajeni një panel në një bisedë",
+    "text": [
+      "Dizajnuesi i paneleve mund të shfaqë një panel në një bisedë të projektit vetë të panelit. Këdo që lexon shikon një pamje të vogël të drejtpërdrejtë në mesazh, me të njëjtat widget-e dhe të njëjtat numra si paneli i plotë.",
+      "Zgjidhni pamjen për ta hapur panelin në madhësi të plotë pranë bisedës, që mbetet e përdorshme aty pranë. Nën panel, <strong>Shënimet e burimit</strong> liston nga erdhën të dhënat. <strong>Mbyll hapësirën e panelit</strong> e mbyll; në telefon, kthehuni mbrapa për t’u kthyer te biseda.",
+      "Shfaqja e një paneli nuk i jep askujt qasje që nuk e kishte. Pamja e ngarkon panelin veçmas për çdo lexues, kështu që dikush që nuk mund ta hapë panelin sheh në vend të tij <strong>Paneli nuk është i disponueshëm — mund të mos keni më qasje në të.</strong> dhe asnjë nga numrat e tij."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "items": [
+      "<strong>Të drejtpërdrejtë</strong>, me një kohë: numrat janë të tanishëm. Koha është kur u morën për herë të fundit, si “pak më parë” ose “para 5 min.”. Një kartelë e ngushtë shfaq vetëm pikën me ngjyrë; kaloni mbi të për të lexuar fjalët.",
+      "<strong>I vjetëruar</strong>, me një kohë: numrat janë më të vjetër se duhet, sepse burimi nuk është rifreskuar për shumë kohë. Janë ende numrat e fundit të marrë, dhe widget-i është i zbehur.",
+      "<strong>Fotografi</strong>, me një kohë: një kopje e numrave ashtu siç ishin në atë moment. Një fotografi nuk përditësohet.",
+      "<strong>Nuk u kthye asnjë e dhënë</strong>: rifreskimi i fundit funksionoi dhe shërbimi nuk ktheu asnjë rresht.",
+      "<strong>Rifreskimi dështoi</strong>, me një kohë: rifreskimi i fundit nuk funksionoi, dhe widget-i shfaq numrat nga koha e dhënë. <strong>Provo sërish</strong> provon përsëri.",
+      "<strong>Të dhënat nuk janë të disponueshme</strong>: rifreskimi nuk funksionoi dhe nuk ka numra më të hershëm për të shfaqur.",
+      "<strong>Duke pritur rifreskimin e parë</strong>: burimi nuk ka marrë ende asgjë.",
+      "<strong>Nuk mund t’i shihni këto të dhëna</strong>: mund ta hapni panelin, por nuk keni qasje në të dhënat prapa këtij widget-i. Pyesni pronarin e panelit.",
+      "<strong>Nuk mund ta shfaq këtë widget</strong>: Nessie nuk mund ta vizatojë widget-in nga të dhënat e tij ashtu siç janë, për shembull sepse shërbimi tani kthen kolona të tjera.",
+      "<strong>OK</strong>, <strong>Paralajmërim</strong>, <strong>Dështim</strong>, <strong>I panjohur</strong>: çfarë thotë një widget statusi. <strong>I panjohur</strong> do të thotë se shërbimi kthen një vlerë që widget-i nuk ka kuptim për të.",
+      "<strong>Ndiq ndryshimet</strong>: vizaton konturin e widget-eve që sapo ndryshuan dhe lëviz te i pari.",
+      "<strong>e ndërtuar nga një agjent</strong>: në listën e paneleve, një që krijoi një agjent."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një panel i përket një projekti. Anëtarët e projektit, dhe pronarët dhe administratorët e organizatës, mund ta hapin atë dhe bisedën e tij. Askush në një ekip tjetër nuk e sheh.",
+      "Ndryshimi i një paneli është për personin që e krijoi dhe për pronarët dhe administratorët e organizatës.",
+      "Kur një projekt arkivohet, panelet e tij mund të lexohen akoma, por askush nuk mund t’i redaktojë dhe ato mbajnë të dhënat që kishin deri sa të rikthehet projekti.",
+      "Një panel ndërtohet vetëm nga tetë llojet e widget-eve. Nuk mund të ekzekutojë kod të personalizuar, të ngarkojë një faqe tjetër brenda vetes, ose të marrë ngjyrat dhe stilin e vet; ngjyrat vijnë nga grupi i Nessie.",
+      "Për të fshirë një panel, zgjidhni <strong>Redakto</strong>, pastaj <strong>Fshi panelin</strong>, dhe konfirmoni. Kjo fshin përgjithmonë panelin, bisedën e tij të ndarë dhe përditësimet e tij të programuara. Butoni është aty vetëm për personat që lejohen ta fshijnë."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Një panel me emrin Besueshmëria. Një shënim shtrihet në krye. Më poshtë janë katër kartela numrash: ngjarje gabimesh dhe përplasje, secila me një vijë të vogël trendi nën numër, pastaj çështje të hapura dhe publikime me gabime. Nën kartelat, një grafik kolonash i përplasjeve në ditë ndodhet pranë shiritave të renditur të gabimeve sipas projektit. Në fund fillojnë dy tabela: çështjet më të zakonshme të hapura, me një shirit pranë çdo numri ngjarjesh, dhe çështjet e reja dhe të rikthyera me një çip statusi me ngjyrë në çdo rresht.",
+      "caption": "Një panel i ndërtuar nga Dizajnuesi i paneleve: një shënim, katër kartela numrash, një trend, një ndarje dhe dy tabela."
+    },
+    "phone": {
+      "alt": "I njëjti panel Besueshmëria në telefon, në një kolonë: shënimi, pastaj kartelat e numrave për ngjarjet e gabimeve dhe përplasjet, secila me vijën e vet të trendit, dhe për çështjet e hapura dhe publikimet me gabime.",
+      "caption": "Në telefon, widget-et renditen në një kolonë."
+    }
+  }
+}
