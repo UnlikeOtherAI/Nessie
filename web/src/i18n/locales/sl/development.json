@@ -1,0 +1,46 @@
+{
+  "intro": "Programske ekipe izgubijo cele dneve v prostoru med načrtom in delujočo kodo: pretvarjanje načrta v naloge, nastavljanje vsake naloge in čakanje, da pomočnik za kodiranje, ki se je pred dvema urama ustavil, postavi eno vprašanje, ki ga nihče ni videl. V Nessie agent, ki mu rečete CTO, napiše naloge, jih obdela na vaših lastnih računalnikih s Claude Codeom ali Codexom, vsako vprašanje, ki ga postavi, pa vas doseže, kjerkoli ste.",
+  "plan": {
+    "title": "CTO pretvori načrt v naloge",
+    "text": "CTO povejte, kaj želite zgraditi, v njegovem pogovoru ali v kanalu projekta. Vpraša, kaj mora vedeti, nato za vas napiše naloge na projektni tabli – opise, kontrolne sezname, oznake in pravi stolpec –, da jih preberete, preden se karkoli začne. Če ima pooblastilo vodje projekta, s vami nastavi tudi nove table, stolpce in delovne tokove nalog, z natanko vašimi pravicami in nič več."
+  },
+  "machines": {
+    "title": "Naloge gredo na vaše lastne računalnike",
+    "text": "Delo se začne, ko to rečete. Nalogo dodelite CTO-ju ali jo premaknete v stolpec, iz katerega jo prevzame njegov delovni tok, in ta odpre Claude Code, Codex ali drugo nameščeno orodje na enem od računalnikov, ki jih sme uporabljati: Mac za izgradnjo v pisarni, računalnik z Linuxom, vaš lastni prenosnik. Dela v vašem repozitoriju z orodji in prijavami tega računalnika, sledi delovnemu toku, ki ga je z vami napisal Vodja projekta, in ob koncu premakne nalogo naprej.",
+    "steps": [
+      "<strong>Načrtujte.</strong> Opišete delo; CTO napiše naloge.",
+      "<strong>Dodelite.</strong> Nalogo dodelite ali jo povlečete v stolpec za prevzem.",
+      "<strong>Zgradite.</strong> CTO odpre sejo kodiranja na računalniku, ki ga sme uporabljati.",
+      "<strong>Odgovorite.</strong> Preden zažene ukaz ali spremeni datoteke, vpraša; odobrite jih v Razvoju.",
+      "<strong>Pregledajte.</strong> Naloga se premakne v Pregled, vi pa preverite rezultat."
+    ]
+  },
+  "dev": {
+    "title": "Vsaka seja, v živo, in vi odgovorite",
+    "text": "Razvoj je okno v vse to. Našteje vsako sejo kodiranja na računalnikih, do katerih imate dostop, najprej tiste, ki čakajo na vas. Odprite eno in v živo vidite pogovor, ukaze in spremembe. Ko Claude Code želi zagnati ukaz, spremeniti datoteke, postaviti vprašanje ali potrebuje ključ API-ja, je kartica tu: odobrite jo, zavrnite, odgovorite nanjo ali vtipkajte, kaj naj naredi namesto tega. Ključ, ki ga prilepite, gre naravnost na računalnik in nikoli v pogovor. Obvestilo dobite, kadar seja potrebuje vas, konča ali odpove, na namizju ali na telefonu."
+  },
+  "computers": {
+    "title": "Nessie Computer: vaš stroj, vaša pravila",
+    "text": "Nessie Computer je majhna aplikacija, ki spremeni Mac, PC ali Linux stroj v stroj, na katerem lahko CTO dela. Povezuje se navzven k Nessie, zato nič ne seže v vaše omrežje, vse, kar dovoli, pa na računalniku odloči sam računalnik.",
+    "items": [
+      "<strong>Izberete, česa se sme dotikati.</strong> Mape, programi in spletna mesta se nastavijo na računalniku. Claude Code in Codex lahko začneta takoj; vsak drug program vas najprej vpraša.",
+      "<strong>Izberete, kdo ga sme uporabljati.</strong> Naj bo samo vaš, navedite osebe, delite ga s projektom ali pa naj ga uporablja cela ekipa. Vsakega agenta lahko vklopite ali izklopite.",
+      "<strong>Kadarkoli ga lahko ustavite.</strong> Začasno ga ustavite na računalniku ali ga izklopite v Nessie, agenti pa tam ne začnejo ničesar novega.",
+      "<strong>Seje, ki ste jih začeli sami, se prikažejo tudi.</strong> Pogovori s Claude Codeom in Codexom, že odprti na računalniku, se prikažejo v Razvoju, agenti pa jih lahko berejo in jim pišejo, če to dovolite."
+    ]
+  },
+  "today": {
+    "title": "Kaj že deluje danes in kaj prihaja",
+    "now": "<strong>Danes:</strong> CTO piše in obdeluje naloge, delovni tokovi nalog, nastavljeni z Vodjo projekta, seje kodiranja na računalnikih Mac, Windows in Linux, odgovarjanje na odobritve, vprašanja in skrivnosti, deljenje računalnikov in njihovo začasno ustavljanje. Vsako sejo lahko spremljate in nanjo odgovarjate s strani računalnika pod Admin › Računalniki.",
+    "coming": "<strong>Prihaja:</strong> Razvoj kot lasten razdelek v stranski vrstici se postopoma uvaja ekipam in še ni na računu vsakogar. Dokler ne pride do vašega, se ista stran seje odpre iz Admin › Računalniki. CTO je agent, ki ga ustvarite in opišete sami; gotovega še ni."
+  },
+  "start": {
+    "title": "Začnite",
+    "text": "Namestite Nessie Computer na računalnik, na katerem naj tečejo naloge, ustvarite svojega CTO-ja in nastavite delovni tok svoje table. <guide>Vodnik za razvoj</guide> vodi skozi vsak korak, <setup>Nastavitev Nessie Computer</setup> pa pokriva namestitev.",
+    "cta": "Zahtevajte povabilo"
+  },
+  "figure": {
+    "alt": "Seja kodiranja v razdelku Razvoj v Nessie: Claude Code na Macu za izgradnjo sprašuje, ali naj zažene teste projekta, z gumbi za odobritev ali zavrnitev.",
+    "caption": "Claude Code vpraša, preden zažene ukaz. Lastnik odgovori iz Razvoja."
+  }
+}
