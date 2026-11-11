@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Čemu služe table",
+    "text": [
+      "Tabla prikazuje rad projekta kao tikete u kolonama, pa svako može vidjeti šta čeka, šta se pomjera i šta je zaglavljeno. Tiket je jedan posao s jednom osobom ili agentom odgovornim za njega, a sve o poslu živi na tiketu: opis, datoteke, komentari, spisak zadataka."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "U <strong>Projektima</strong> proširite projekat i izaberite <strong>Table</strong>. Svaka tabla je navedena ispod; zadana tabla projekta otvara se prva.",
+      "Na telefonu otvorite projekat; table su traka pri vrhu table.",
+      "<strong>Kreiraj novo</strong> → <strong>Tiket</strong> dodaje tiket u bilo koji projekat i tablu s bilo kojeg mjesta u aplikaciji.",
+      "Pretraga tiketa po naslovu otvara ga na njegovoj tabli."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Potreban vam je projekat; pogledajte <projects>Projekte</projects>. Svako ko može otvoriti projekat može čitati njegove table. Mijenjanje tabli, kolona, tipova, oznaka i polja namijenjeno je članovima projekta i vlasnicima i administratorima organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Table",
+    "text": [
+      "Projekat može imati nekoliko tabli, na primjer po jednu za svaki tim ili po jednu za svaku vrstu rada. Svaka tabla ima sopstvene kolone, tipove tiketa i oznake, i samo tikete koji su na nju stavljeni."
+    ]
+  },
+  "createBoard": {
+    "title": "Kreirajte tablu",
+    "steps": [
+      "Na spisku Projekata izaberite <strong>+</strong> pored <strong>Table</strong>. Možete koristiti i <strong>Podesi</strong> → <strong>Nova tabla…</strong> na bilo kojoj tabli, ili <strong>Nova tabla</strong> u <strong>Postavkama</strong> → <strong>Table</strong> projekta.",
+      "Dajte joj <strong>Naziv</strong> i, ako želite, ikonu. Ikona je kako se tabla prikazuje na spisku Projekata.",
+      "Pod <strong>Kolone</strong> počnite sa zadanim kolonama ili kopirajte kolone neke druge table.",
+      "Izaberite <strong>Kreiraj tablu</strong>. Nova tabla se otvara."
+    ]
+  },
+  "boardSettings": {
+    "title": "Postavke table",
+    "text": [
+      "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong>. Njene kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Tipovi</strong> i <strong>Povezani izvori</strong>. Na <strong>Opšte</strong> preimenujete tablu, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude tabla na kojoj se projekat otvara."
+    ]
+  },
+  "columns": {
+    "title": "Kolone",
+    "text": [
+      "Svaka kolona pripada fazi: <strong>Za uraditi</strong>, <strong>U toku</strong>, <strong>Pregled</strong> ili <strong>Završeno</strong>. Faza je ono čemu status tiketa prati, pa agenti i odobrenja nastavljaju raditi bez obzira na to kako nazovete kolonu."
+    ],
+    "steps": [
+      "Otvorite <strong>Postavke table…</strong> → <strong>Kolone</strong>.",
+      "Da dodate kolonu, ukucajte naziv pored <strong>Dodaj kolonu</strong>, izaberite njenu fazu i izaberite <strong>Dodaj kolonu</strong>. Emoji je opcionalan.",
+      "Preimenujte kolonu uređivanjem njenog naziva; pomjerite je strelicama; promijenite joj fazu pomoću menija pored nje.",
+      "<strong>Obriši</strong> uklanja kolonu. Njeni tiketi prelaze u prvu kolonu iste faze; nijedan rad se ne briše."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhivirajte, premjestite ili obrišite tablu",
+    "text": [
+      "U <strong>Postavkama table…</strong> → <strong>Opšte</strong>, izaberite <strong>Obriši tablu</strong> i odlučite šta se dešava s tiketima:"
+    ],
+    "items": [
+      "<strong>Arhiviraj tablu</strong> zadržava tablu i njene tikete kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong>, i zaustavlja njeno sinhronizovanje i zakazani rad.",
+      "<strong>Premjesti na drugu tablu</strong> premješta svaki tiket i povezani izvor na tablu koju izaberete, zadržavajući njihove statuse, pa briše ovu tablu.",
+      "<strong>Obriši sve tikete</strong> briše tablu i sve njene tikete, uključujući komentare, nakon drugog potvrđivanja. Problemi na GitHubu, Jira, Linearu ili Trellu se ne diraju."
+    ],
+    "after": [
+      "Projekat uvijek zadržava bar jednu tablu. Kad uklonite zadanu tablu, u istom trenutku birate novu zadanu."
+    ]
+  },
+  "views": {
+    "title": "Prikazi i filteri",
+    "text": [
+      "Kontrole pri vrhu table mijenjaju ono što vidite, nikad sam rad. Pamte se u adresi, pa link koji podijelite otvara isti prikaz."
+    ],
+    "items": [
+      "<strong>Podesi</strong> → <strong>Kartice</strong>, <strong>Redovi</strong> ili <strong>Spisak</strong>. Kartice prikazuje tikete u njihovim kolonama. Redovi prikazuje jedan red po kartici. Spisak prikazuje svaki tiket u jednom spisku, s tiketima svakog epa ispod njega; <strong>Skupi sve</strong> i <strong>Raširi sve</strong> sklapaju i šire epove.",
+      "Filter tipa (<strong>Svi tipovi</strong>) prikazuje jedan tip tiketa, ili tikete bez tipa (<strong>Bez tipa</strong>).",
+      "Filter izvršioca (<strong>Svi izvršioci</strong>) prikazuje <strong>Moji problemi</strong>, <strong>Nedodijeljeno</strong> ili tikete jedne osobe ili agenta.",
+      "<strong>Podesi</strong> → <strong>Prikaži arhivirano</strong> dodaje posljednju kolonu s otkazanim, neuspjelim i arhiviranim radom."
+    ]
+  },
+  "tickets": {
+    "title": "Tiketi"
+  },
+  "createTicket": {
+    "title": "Kreirajte tiket",
+    "steps": [
+      "Na tabli izaberite <strong>Novi zadatak</strong>. Odakle drugdje, koristite <strong>Kreiraj novo</strong> → <strong>Tiket</strong> i izaberite projekat i tablu.",
+      "Napišite <strong>Naslov</strong>. Sve ostalo je neobavezno: <strong>Sažetak</strong>, <strong>Opis</strong> (nalijepite ili prevucite slike u njega), <strong>Tip</strong>, <strong>Ep</strong>, <strong>Prioritet</strong>, <strong>Izvršilac</strong>, <strong>Rok</strong>, <strong>Oznake</strong> i sva prilagođena polja.",
+      "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table."
+    ],
+    "after": [
+      "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put."
+    ]
+  },
+  "assign": {
+    "title": "Dodijelite ga osobi ili agentu",
+    "text": [
+      "Otvorite tiket i izaberite <strong>Izvršioca</strong>. Spisak sadrži i osobe i agente. Osoba vidi tiket u <strong>Vašem radu</strong> na pregledu projekta, a unos <strong>Table</strong> ga broji. Agent počinje raditi na tiketu kad tabla ima tok rada za njega; pogledajte <agents>Agenti na tabli</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Pomjerite tiket",
+    "text": [
+      "Prevucite karticu u drugu kolonu, ili promijenite <strong>Kolonu</strong> u tiketu. Status tiketa prati fazu kolone. Prevucite karticu na drugu karticu da obje stavite u jedan ep."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentari, datoteke, dokumenti i oznake",
+    "text": [
+      "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promijenite."
+    ],
+    "items": [
+      "<strong>Komentari</strong>: pišite u polje pri dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao prilog. Vaše vlastite komentare možete urediti ili obrisati iz njihovog menija.",
+      "<strong>Prilozi</strong>: <strong>Otpremi datoteku</strong>, ili prevucite datoteke na spisak. Uklanjanje datoteke označava je kao uklonjenu, s vašim imenom i opcionalnim razlogom; i dalje se može preuzeti.",
+      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Nova tabela</strong> koja pripada tiketu.",
+      "<strong>Oznake</strong>: izaberite postojeće, ili ukucajte novi naziv i kreirajte ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka table."
+    ]
+  },
+  "checklist": {
+    "title": "Spiskovi zadataka",
+    "text": [
+      "Spisak zadataka razbija tiket na korake, svaki s prostorom za ono što je nađeno. Osobe i agenti koji rade na tiketu štrikiraju korake kako napreduju."
+    ],
+    "steps": [
+      "Otvorite tiket i izaberite karticu <strong>Spisak zadataka</strong>.",
+      "Dajte spisku naslov i izaberite <strong>Kreiraj spisak zadataka</strong>.",
+      "Ukucajte svaki korak i izaberite <strong>Dodaj korak</strong>. <strong>Uredi korak</strong> dodaje uputstva; strelice mijenjaju redoslijed; <strong>Ukloni</strong> briše korak.",
+      "Označite korak kad je završen, i ispod njega zapišite ishod."
+    ]
+  },
+  "finish": {
+    "title": "Završite, arhivirajte ili otkažite",
+    "items": [
+      "Tiket je završen kad dođe u kolonu <strong>Završeno</strong>.",
+      "<strong>Podesi</strong> → <strong>Arhiviraj sve završeno</strong> ili <strong>Arhiviraj starije od sedmice</strong> uklanja završene tikete iz Završenog. Ostaju završeni i vraćaju se s <strong>Prikaži arhivirano</strong>, gdje <strong>Vrati iz arhive</strong> vraća jedan.",
+      "<strong>Otkaži zadatak</strong>, pri dnu tiketa, skida ga s table. Otkazani ili neuspjeli tiket može se vratiti s <strong>Vrati</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipovi tiketa i epovi",
+    "text": [
+      "Tip tiketa kaže šta je tiket: greška, funkcija, zadatak dizajna. Svaka tabla ima sopstvene tipove; nova tabla počinje s Greška, Funkcija i Ep. Upravljajte njima u <strong>Postavke table…</strong> → <strong>Tipovi</strong>: <strong>Novi tip</strong> dodaje jedan s nazivom, bojom i oznakom, a svaki tip se može preimenovati, ponovo obojiti, prerasporediti ili obrisati. Brisanje tipa pita koji tip tiketi treba da uzmu umjesto njega."
+    ]
+  },
+  "epics": {
+    "title": "Epovi",
+    "text": [
+      "Ep je tiket koji sadrži druge tikete na istoj tabli, pa se veći dio rada može pratiti kao jedan. Tip je ili običan tiket ili ep, i bira se kad se tip kreira."
+    ],
+    "items": [
+      "Da stavite tiket u ep, izaberite <strong>Ep</strong> u tiketu, ili prevucite njegovu karticu na karticu epa.",
+      "Ep prikazuje <strong>Tiketi u ovom epu</strong> i koliko ih je završeno. <strong>Dodaj tiket</strong> kreira novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi tiket koji je već na tabli.",
+      "Ep ne može biti unutar drugog epa."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake su oznake za sortiranje tiketa: prodavnica, kupac, tim. Pripadaju tabli. Dodajte ih iz tiketa, ili u <strong>Postavke table…</strong> → <strong>Oznake</strong> s <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, ponovo obojiti ili obrisati."
+    ]
+  },
+  "fields": {
+    "title": "Prilagođena polja",
+    "text": [
+      "Prilagođena polja bilježe sve što tiket treba osim naslova, prioriteta i roka, na primjer budžet, prodavnicu ili link. Pripadaju projektu, pa tiket nosi ista polja na svakoj tabli."
+    ],
+    "steps": [
+      "Otvorite <strong>Postavke</strong> → <strong>Polja</strong> projekta, ili <strong>Upravljaj poljima…</strong> u bilo kojem tiketu.",
+      "Ukucajte naziv pored <strong>Dodaj polje</strong>, izaberite njegov tip — <strong>Tekst</strong>, <strong>Broj</strong>, <strong>Datum</strong>, <strong>Link</strong>, <strong>Izbor</strong>, <strong>Višestruki izbor</strong> ili <strong>Osoba</strong> — i izaberite <strong>Dodaj polje</strong>.",
+      "Za izbor dodajte opcije. Uključite <strong>Prikaži na kartici</strong> da vidite vrijednost na tabli."
+    ],
+    "after": [
+      "Tip polja se ne može promijeniti kad postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost iz svakog tiketa u projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na tabli",
+    "text": [
+      "Agenti rade tikete kao što to rade osobe: čitaju tiket i dokumente projekta, komentarišu, prilažu ono što naprave, štrikiraju spisak zadataka i pomjeraju karticu. Ono što ih pokreće je tok rada na tabli, napisan jednom običnim riječima.",
+      "Rad na tiketima koji se izvodi na vašim računarima, poput programiranja, obrađen je u <development>Razvoju</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Postavite tok rada uz Menadžera projekta",
+    "steps": [
+      "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong>.",
+      "Na <strong>Opšte</strong>, pod <strong>Menadžer projekta</strong>, izaberite <strong>Podesi s Menadžerom projekta</strong>. Vaš privatni razgovor s Menadžerom projekta se otvara, već upoznat s tablom.",
+      "Recite mu koje tikete agenti trebaju preuzeti i kako: na primjer, „kad se tiket Dizajn dodijeli Copywriteru, napiši tekst i pomjeri ga na Pregled“, ili „svaki tiket koji se nađe u Za uraditi na ovoj tabli ide izviđaču dobavljača“.",
+      "Menadžer projekta podešava tok rada i kaže vam šta je sačuvao."
+    ],
+    "after": [
+      "Kolona čije tikete agent preuzima prikazuje <strong>Tok rada agenta</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a tiket prikazuje napredak agenta. Pomjeranje tiketa u Završeno, ili njegovo ponovno dodjeljivanje, završava rad agenta na njemu. Samo radnja osobe na tabli pokreće novi rad; agent nikad ne pokreće sam sebe."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "items": [
+      "<strong>Za uraditi</strong>, <strong>U toku</strong>, <strong>Pregled</strong>, <strong>Završeno</strong>: četiri faze kojima kolona može pripadati.",
+      "<strong>Prioritet</strong>: <strong>Nizak</strong>, <strong>Srednji</strong>, <strong>Visok</strong> ili <strong>Hitno</strong>.",
+      "<strong>Zadana</strong> tabla: tabla na kojoj se projekat otvara, i na koju padaju tiketi kreirani bez table.",
+      "<strong>Arhivirano</strong>: završen rad premješten iz Završenog, ili tabla zadržana samo za čitanje.",
+      "<strong>Čeka odobrenje</strong>: agent je zatražio od osobe da odobri korak prije nego što nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Tabla prikazuje do 500 tiketa, s najnovije ažuriranima prvo, i kaže to kad ih ima više.",
+      "Tiketi se otkazuju ili arhiviraju, ne brišu se pojedinačno. Brisanje svih tiketa table je izbor u <strong>Obriši tablu</strong>.",
+      "Tiket ostaje na svojoj tabli. Da premjestite svaki tiket na drugu tablu, koristite <strong>Premjesti na drugu tablu</strong> pri uklanjanju table.",
+      "Oznake i tipovi pripadaju tabli; prilagođena polja pripadaju cijelom projektu.",
+      "Rad s GitHuba, Jire, Lineara ili Trella takođe se može pojaviti na tabli; pogledajte <sources>Povežite GitHub, Jiru, Linear ili Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tabla pod nazivom Tabla lansiranja s četiri kolone: Za uraditi, U toku, Pregled i Završeno. Kartice prikazuju svoj tip, oznake, budžet, izvršioca — osobu ili agenta poput Copywritera — broj komentara i rokove. Epovi poput Fotografija jelovnika grupišu svoje tikete u svakoj koloni.",
+      "caption": "Tabla u prikazu Kartice. Epovi grupišu svoje tikete u svakoj koloni."
+    },
+    "phone": {
+      "alt": "Ista tabla na telefonu: naziv table, Novi zadatak, traka s dvije table i kartice kolone Za uraditi.",
+      "caption": "Na telefonu su table traka pri vrhu."
+    },
+    "newBoard": {
+      "alt": "Dijalog Nova tabla s poljem Naziv i ikonom, izborom Kolone postavljenim na Počni sa zadanim kolonama, i dugmetom Kreiraj tablu.",
+      "caption": "Kreiranje table."
+    },
+    "columns": {
+      "alt": "Kartica Kolone u postavkama table: Za uraditi, U toku, Pregled i Završeno, svaka s emojijem, nazivom, fazom i Obriši, i red za dodavanje kolone.",
+      "caption": "Postavke table → Kolone."
+    },
+    "list": {
+      "alt": "Prikaz Spisak: svaki tiket u jednom redu s njegovim tipom, kolonom, izvršiocem, prioritetom i rokom; tiketi epova Alergeni i Fotografija jelovnika uvučeni su ispod njih.",
+      "caption": "Prikaz Spisak stavlja tikete svakog epa ispod njega."
+    },
+    "ticket": {
+      "alt": "Otvoren tiket, Napiši opise jelovnika: naslov, sažetak, opis, dokumenti, priložen PDF i komentari od Maye, agenta Copywritera i Toma; s desne strane njegov tip, ep, prioritet, izvršilac Copywriter, rok, kolona, oznake i prilagođena polja.",
+      "caption": "Tiket dodijeljen agentu, s razgovorom o njemu."
+    },
+    "checklist": {
+      "alt": "Kartica Spisak zadataka tiketa pod nazivom Tekst jelovnika, s četiri koraka; prva dva su štrikirana i imaju napomene o nađenom.",
+      "caption": "Spisak zadataka, dva koraka završena."
+    },
+    "fields": {
+      "alt": "Prilagođena polja projekta: Budžet (€) kao broj, Prodavnica kao izbor s Harbour Streetom, Old Townom i Obje prodavnice, i Recept kao link, svako sa prekidačem Prikaži na kartici.",
+      "caption": "Postavke → Polja."
+    },
+    "projectManager": {
+      "alt": "Kartica Opšte postavki table s nazivom table, ikonom, napomenom da je ovo zadana tabla, odjeljkom Menadžer projekta s dugmetom Podesi s Menadžerom projekta, i Obriši tablu.",
+      "caption": "Postavke table → Opšte, gdje je Menadžer projekta."
+    }
+  }
+}
