@@ -923,3 +923,13 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## iMessage on a Mac
+
+[iMessage](../standards/imessage.md). Executor (in `executor/`):
+`node scripts/run-tests.mjs --test-concurrency=1 test/imessage-chat-database.test.ts test/imessage-bridge.test.ts`.
+Owner-only Clients channel, with an exported `DATABASE_URL`: the API's
+`test/imessage-owner-only-postgres.test.ts` (a teammate and an organisation
+admin cannot list, read, count or search it). Local headless only:
+`pnpm --filter @nessie/admin test:e2e:imessage` (the Overview panel's states at
+1280 and 390 px, the address default and each control's save).

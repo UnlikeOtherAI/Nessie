@@ -8,6 +8,7 @@ import {
   ADD_STEPS, AddComputerDialog, type AddConnection, type FoundComputer,
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
+import { ComputerIMessagePanel } from '../../src/components/features/executors/home/ComputerIMessagePanel'
 import { ComputerOwnerConfirmation } from '../../src/components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
 import { useComputerAccessWords } from '../../src/components/features/executors/home/useComputersHomeData'
@@ -224,7 +225,10 @@ const Fixture = () => {
         {page === 'computer' ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
             slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id}
-              owner={params.get('owner') === 'unconfirmed'} /> }}
+              owner={params.get('owner') === 'unconfirmed'} />,
+              // iMessage on the owner's Mac (e2e/computers-home/imessage.mjs answers its reads).
+              ...(params.get('imessage') ? { overview: <ComputerIMessagePanel executorId={computer.id} name={computer.name}
+                now={NOW} /> } : {}) }}
             teamName={TEAM} users={USERS} />
         ) : (
           <ComputersHome
