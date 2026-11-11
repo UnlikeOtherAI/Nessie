@@ -108,7 +108,8 @@ export type AgentClientChannel = {
   endpointId: string
   organizationId: string
   teamId: string
-  provider: 'facebook' | 'instagram' | 'sms' | 'email' | 'web'
+  /** `imessage` only as the owner's own channel, read by their Personal Assistant (docs/standards/imessage.md). */
+  provider: 'facebook' | 'instagram' | 'sms' | 'email' | 'web' | 'imessage'
   label: string
   status: 'active' | 'read_only'
   mode: CommsAgentMode
