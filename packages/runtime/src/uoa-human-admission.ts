@@ -27,6 +27,12 @@ export type HumanAuthorityPrepareOptions = {
   fresh?: boolean
   /** The admitted HTTP request's scope, so its handler reuses this admission's `/org/me` answer. */
   uoaReadScope?: UoaOrgMeRequestScope
+  /**
+   * Shortest life the receipt may start with; a held decision with less left is
+   * read afresh. A worker consumes its receipt after a tool's own work, so one
+   * cut from a nearly spent decision expired mid-call.
+   */
+  minRemainingMs?: number
 }
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
@@ -38,8 +44,6 @@ export type HumanAuthorityAdmission = {
 
 export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
 type Allowed = Extract<HumanAuthorityDecision, { status: 'allowed' }>
-/** Shortest remaining life a prepared receipt starts with; a fresh read gives up to 60 s. */
-const RECEIPT_MIN_VALIDITY_MS = 20_000
 const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
   recheckBy: value.recheckBy ? new Date(value.recheckBy.getTime()) : null,
   entitlements: value.entitlements.kind === 'uoa' ? { ...value.entitlements,
@@ -174,10 +178,8 @@ export const createUoaHumanAdmission = (
   const admission = check as HumanAuthorityAdmission
   admission.prepare = async (scope, options) => {
     let decision = await check(scope, options)
-    // A receipt is consumed after the caller's own work, so one cut from a
-    // nearly spent cached decision expires mid-use; read afresh instead.
-    if (decision.status === 'allowed' && decision.recheckBy
-      && decision.recheckBy.getTime() - clock() < RECEIPT_MIN_VALIDITY_MS) {
+    if (options?.minRemainingMs && decision.status === 'allowed' && decision.recheckBy
+      && decision.recheckBy.getTime() - clock() < options.minRemainingMs) {
       decision = await check(scope, { ...options, fresh: true })
     }
     if (decision.status !== 'allowed') return { decision }
