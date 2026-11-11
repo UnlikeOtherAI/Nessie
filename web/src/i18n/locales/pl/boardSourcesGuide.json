@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Do czego służą połączone źródła",
+    "text": [
+      "Jeśli twoja praca już znajduje się w GitHub, Jira, Linear lub Trello, nie musisz jej przenosić. Połącz ją z tablicą, a jej problemy pojawią się tam jako zgłoszenia obok zgłoszeń Nessie, dzięki czemu ludzie i agenci pracują z jednej tablicy. Ty decydujesz, czy tablica tylko je odczytuje, czy może je także zmieniać."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "Na tablicy: <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong> → <strong>Połączone źródła</strong>.",
+      "Na tablicy z źródłami <strong>Konfiguruj</strong> pokazuje też każde źródło z przyciskiem <strong>Synchronizuj</strong> i informuje, kiedy ostatnio się zaktualizowało."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Musisz być członkiem projektu albo właścicielem lub administratorem organizacji.",
+      "Potrzebujesz konta u dostawcy, które widzi tę pracę. Synchronizacja działa w twoim imieniu, więc tablica pokazuje to, co widzi twoje konto.",
+      "W przypadku GitHub otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> → <strong>Narzędzia projektu</strong>, a następnie połącz swoje konto. Potrzebuje ono dostępu do repozytorium i uprawnienia do zarządzania jego webhookami, by aktualizacje były na bieżąco. Zamiast tego możesz użyć klasycznego osobistego tokenu dostępu z uprawnieniami <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Dodaj <code>admin:repo_hook</code>, by mieć aktualizacje na bieżąco; bez niego Nessie sprawdza zmiany co kilka minut."
+    ]
+  },
+  "connect": {
+    "title": "Połącz źródło",
+    "steps": [
+      "Otwórz <strong>Ustawienia tablicy…</strong> → <strong>Połączone źródła</strong> i wybierz <strong>Połącz źródło</strong>.",
+      "W sekcji <strong>Konto</strong> wybierz konto, które już połączyłeś, albo połącz nowe: <strong>Zaloguj się do</strong> dostawcy, wklej klucz, a w przypadku GitHub wklej swój <strong>Osobisty token dostępu</strong>.",
+      "W sekcji <strong>Co przenieść</strong> wybierz repozytorium, projekt, tablicę lub zespół.",
+      "Wybierz <strong>Dodaj źródło</strong>. Rozpocznie się pierwsza synchronizacja, a praca pojawi się na tablicy."
+    ],
+    "after": [
+      "Tablica może mieć więcej niż jedno źródło, a jej własne zgłoszenia Nessie pozostają na niej obok nich."
+    ]
+  },
+  "mapping": {
+    "title": "Dopasuj statusy, pola i osoby",
+    "text": [
+      "Po pierwszej synchronizacji ustawienia źródła pokazują, co znalazło Nessie, a ty decydujesz, gdzie trafi każda część:"
+    ],
+    "items": [
+      "<strong>Stany</strong>: do którego etapu kolumny należy każdy status dostawcy. Wybierz jeden <strong>Domyślny</strong> dla każdej kolumny, aby przeniesienie karty w Nessie wiedziało, którego statusu użyć.",
+      "<strong>Pola</strong>: czy każde pole dostawcy jest importowane, na przykład jako etykiety, czy <strong>Nie importowane</strong>.",
+      "<strong>Osoby</strong>: kto po stronie dostawcy odpowiada komu w Nessie. Osoby są <strong>Dopasowywane według e-maila</strong>, jeśli dostawca udostępnia adres; resztę wybierasz ręcznie. Osoby pozostałe <strong>Niepowiązane</strong> zachowują na karcie imię od dostawcy.",
+      "<strong>Tryb zapisu</strong>: <strong>Tylko do odczytu</strong> pozostawia kontrolę dostawcy, więc przeniesienie zmieniające etap zgłoszenia zostaje odrzucone. <strong>Odczyt i zapis</strong> pozwala przeniesieniu na tablicy przenieść problem także u dostawcy, na koncie, które go połączyło."
+    ]
+  },
+  "sync": {
+    "title": "Utrzymuj aktualność",
+    "text": [
+      "Każde źródło mówi, jak pozostaje aktualne: <strong>Aktualizacje na żywo</strong>, <strong>Sprawdza co</strong> kilka minut albo <strong>Tylko ręczna synchronizacja</strong>. <strong>Synchronizuj teraz</strong> pobiera zmiany od razu. Gdy coś pójdzie nie tak, źródło mówi, co to jest, i obok oferuje naprawę: <strong>Połącz ponownie</strong>, <strong>Połącz jako ja</strong>, <strong>Edytuj dopasowanie poniżej</strong> albo <strong>Ponów teraz</strong>. <strong>Wstrzymaj</strong> i <strong>Wznów</strong> zatrzymują i ponownie uruchamiają synchronizację."
+    ]
+  },
+  "watchers": {
+    "title": "Informuj ludzi o zmianach w połączonej pracy",
+    "text": [
+      "<strong>Ustawienia tablicy…</strong> → <strong>Obserwujący</strong> wymienia osoby, które dostają alert, gdy połączone zgłoszenie zostanie przeniesione lub przypisane ponownie u dostawcy po pierwszym zaimportowaniu. Zmiany dokonane w Nessie oraz własne zgłoszenia Nessie tych alertów nie uruchamiają."
+    ]
+  },
+  "linear": {
+    "title": "Zespoły Linear na kilku tablicach",
+    "text": [
+      "Połączenie z Linear może zaimportować cały zespół albo wybrane projekty Linear i przypisać każdy projekt do osobnej tablicy, w tym projekcie lub innym. Konfigurować to może tylko osoba, która połączyła konto Linear. Na tych tablicach kolumny zarządza Linear: ich nazwy, kolejność i nowe stany podążają za Linear, a przeniesienia używają dokładnego stanu z Linear."
+    ]
+  },
+  "remove": {
+    "title": "Usuń źródło",
+    "text": [
+      "Wybierz <strong>Usuń</strong> przy źródle. Jego zgłoszenia pozostają na tablicy jako zwykłe zgłoszenia i przestają się aktualizować. Nic nie zostaje usunięte u dostawcy."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Gotowe</strong>: synchronizacja działa normalnie.",
+      "<strong>Wstrzymane</strong>: synchronizacja jest zatrzymana, dopóki ktoś jej nie wznowi.",
+      "<strong>Dostawca przestał przyjmować to połączenie</strong>: zaloguj się ponownie przez <strong>Połącz ponownie</strong>.",
+      "<strong>Właściciel jego konta nie jest już aktywnym członkiem</strong>: ktoś inny łączy je przez <strong>Połącz jako ja</strong>.",
+      "<strong>Coś w jego dopasowaniu wymaga decyzji</strong>: nowy status lub pole potrzebuje miejsca.",
+      "<strong>Synchronizacja ciągle się nie udaje</strong>: spróbuj <strong>Ponów teraz</strong>; jeśli nadal się nie udaje, sprawdź dostęp konta u dostawcy."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Połączone zgłoszenie pokazuje klucz dostawcy i link powrotny do problemu.",
+      "W trybie tylko do odczytu dostawca zarządza statusem, osobą przypisaną i tytułem zgłoszenia. Komentarze napisane w Nessie pozostają w Nessie.",
+      "Priorytet i pola niestandardowe nie są zapisywane z powrotem u dostawcy.",
+      "Tablice Projektów GitHub są tylko do odczytu.",
+      "Usunięcie tablicy oferuje przeniesienie jej źródeł razem z zgłoszeniami na inną tablicę; zobacz <boards>Tablice i zgłoszenia</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Wstępna segregacja nowych problemów GitHub",
+    "text": [
+      "Poproś swojego CTO albo Projektanta agentów o wstępną segregację nowych problemów z połączonego repozytorium GitHub. Powiedz, której tablicy użyć, jak dobierać etykiety i priorytet oraz kiedy można zamknąć duplikat. Na przykład: „Dla nowych problemów w Kelpie nadawaj etykiety błędów i próśb o funkcje, ustaw priorytet, łącz prawdziwe duplikaty i zamykaj je. Niepewne duplikaty zostaw otwarte. Tylko segregacja; niczego nie wdrażaj.” Agent sam ustala projekt, repozytorium i swoją tożsamość; nie musisz podawać wewnętrznych identyfikatorów."
+    ],
+    "steps": [
+      "Połącz repozytorium w <strong>Ustawienia tablicy…</strong> → <strong>Połączone źródła</strong> z <strong>Odczyt i zapis</strong>. Nessie rejestruje aktualizacje na żywo, gdy połączone konto GitHub ma uprawnienia do webhooków.",
+      "Regułę musi zlecić właściciel lub administrator organizacji. W bezpośredniej rozmowie CTO może skonfigurować własne wyzwalacze, gdy jego właściciel włączył mu uprawnienie <strong>Operator projektu</strong>. Możesz też poprosić Projektanta agentów o skonfigurowanie CTO. CTO musi już należeć do publicznego kanału tego projektu i mieć narzędzia do zgłoszeń, których potrzebuje.",
+      "Agent odpowiada linkiem do zapisanego wyzwalacza. Otwórz go, aby sprawdzić repozytorium, instrukcje i miejsce docelowe. Ta sama reguła znajduje się w <strong>Administracja</strong> → <strong>Automatyzacje</strong>, ze zdarzeniem <strong>Nowy problem GitHub</strong>. Możesz ją tam wstrzymać lub edytować albo poprosić o to agenta."
+    ],
+    "after": [
+      "Regułę możesz też skonfigurować samodzielnie: <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Nowy wyzwalacz</strong>. Wybierz agenta, <strong>Zdarzenie</strong>, a potem <strong>Nowy problem GitHub</strong>.",
+      "Kwalifikują się tylko problemy utworzone po zainstalowaniu reguły. Import starszych problemów, komentarzy, edycji i powtórzonych dostarczeń webhooków nie uruchamia kolejnej segregacji. Każdy nadchodzący problem dostaje własną rozmowę w wybranym kanale.",
+      "Agent może porównać zgłoszenia projektu i zmienić etykiety, priorytet, komentarze oraz status zamknięcia nadchodzącego problemu. Etykiety, komentarze i zamknięcie są zapisywane z powrotem w GitHub. Priorytet pozostaje w Nessie. Segregacja nie daje agentowi dostępu do komputera ani nie uruchamia pracy wdrożeniowej."
+    ]
+  }
+}

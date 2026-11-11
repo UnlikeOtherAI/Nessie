@@ -1,0 +1,92 @@
+{
+  "intro": "Gdy agent korzysta z przeglądarki — by zarezerwować, zamówić, opublikować lub sprawdzić coś na stronie internetowej — możesz obserwować każdy krok z rozmowy, trzymać przeglądarkę w osobnym oknie, gdy robisz coś innego, i przejąć kontrolę w każdej chwili. Agent czeka, dopóki masz kontrolę, i kontynuuje, gdy ją oddasz.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>W rozmowie.</strong> Gdy agent używa przeglądarki, na żywo pokazuje się jej obraz w prawym dolnym rogu rozmowy, nad polem wiadomości.",
+      "<strong>Kolumna Przeglądarka.</strong> Naciśnij <strong>Przeglądarka</strong> na pasku po prawej stronie rozmowy z agentem. Na telefonie <strong>Przeglądarka</strong> znajduje się w nagłówku rozmowy.",
+      "<strong>Twoja własna przeglądarka.</strong> Otwórz rozmowę z samym sobą i naciśnij <strong>Przeglądarka</strong>. Tutaj logujesz się na konta, których używają twoi agenci.",
+      "<strong>Kto może używać przeglądarki.</strong> Otwórz agenta, potem <strong>Dostęp</strong>, i znajdź przełącznik <strong>Przeglądarka</strong> w sekcji <strong>Przeglądarka w chmurze</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "steps": [
+      "Połącz konto przeglądarki w chmurze. Twoje własne znajduje się w <strong>Połączonych kontach</strong> w ustawieniach; właściciel lub administrator organizacji łączy konto firmowe albo zespołowe w <strong>Połączeniach firmy</strong>. Nessie uruchamia przeglądarki w chmurze na Browserbase.",
+      "Włącz <strong>Przeglądarkę</strong> na karcie <strong>Dostęp</strong> agenta. Agent bez niej nigdy nie otwiera przeglądarki.",
+      "Zaloguj się raz na konta, z których ma korzystać agent, tak jak opisano w <signIn>Logowania i hasła</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Obserwuj pracę",
+    "text": "Obraz w rogu to przeglądarka agenta, na żywo. Pod nim jedna linia mówi, kto ma kontrolę — <strong>Ada ma kontrolę</strong>, gdy agent pracuje — a obok jest przycisk <strong>Przejmij kontrolę</strong>. Naciśnij obraz, aby otworzyć przeglądarkę w kolumnie Przeglądarka, gdzie jest większa.",
+    "alt": "Rozmowa z agentem Ada. W prawym dolnym rogu mały obraz na żywo jej przeglądarki na stronie linii lotniczej, z napisem „Ada ma kontrolę” i przyciskiem Przejmij kontrolę pod spodem.",
+    "caption": "Ada rezerwuje lot; rozmowa pokazuje przeglądarkę Ady w rogu."
+  },
+  "dot": {
+    "title": "Ukryj, zminimalizuj albo wyciągnij do osobnego okna",
+    "text": "Najedź na mały punkt w prawym górnym rogu obrazu, a rozwinie się w trzy przyciski:",
+    "items": [
+      "<strong>Czerwony — Ukryj podgląd.</strong> Ukrywa obraz tej przeglądarki. Agent pracuje dalej, a następna przeglądarka, którą otworzy, znowu się pojawi. Naciśnij <strong>Przeglądarka</strong> na pasku, by zobaczyć tę.",
+      "<strong>Bursztynowy — Zminimalizuj podgląd.</strong> Składa obraz do małej pastylki w tym samym rogu. Naciśnij pastylkę, by przywrócić obraz.",
+      "<strong>Zielony — Otwórz we własnym oknie.</strong> Przenosi przeglądarkę do okna, które możesz umieścić w dowolnym miejscu ekranu."
+    ],
+    "alt": "Obraz przeglądarki z punktem w rogu rozwiniętym w czerwony, bursztynowy i zielony przycisk.",
+    "caption": "Punkt rozwija się w Ukryj podgląd, Zminimalizuj podgląd i Otwórz we własnym oknie."
+  },
+  "window": {
+    "title": "Trzymaj ją w osobnym oknie",
+    "text": "Okno pozostaje nad innymi oknami, więc możesz obserwować, pracując w innej aplikacji. W Nessie Desktop to okno aplikacji; w Chrome i Edge to własne okno obrazu w obrazie przeglądarki. Safari i Firefox nie potrafią go utworzyć, więc tam korzystasz z kolumny Przeglądarka. Gdy okno jest otwarte, obraz w rogu się chowa; wraca po zamknięciu okna.",
+    "videoLabel": "Osoba obserwuje, jak agent Ada rezerwuje lot, przenosi przeglądarkę Ady do osobnego okna, powiększa okno, przejmuje kontrolę, by wybrać miejsce, i oddaje kontrolę.",
+    "videoCaption": "Działania agenta w tym filmie są zaplanowane, na wymyślonej stronie linii lotniczej.",
+    "sizesTitle": "Co pojawia się w każdym rozmiarze",
+    "sizes": [
+      "<strong>Mały:</strong> sama strona. Najedź na nią, by zobaczyć, kto ma kontrolę, i przycisk <strong>Przejmij kontrolę</strong>.",
+      "<strong>Szerszy:</strong> <strong>Wstecz</strong>, <strong>Dalej</strong>, <strong>Odśwież</strong>, adres strony i informacja, kto ma kontrolę.",
+      "<strong>Większy:</strong> dodatkowo karty agenta wzdłuż góry. Pasek przyjmuje kolor strony, którą pokazuje."
+    ],
+    "sizesAlt": "To samo okno przeglądarki w trzech rozmiarach: sama strona; strona z przyciskami wstecz, dalej, odśwież i adresem; strona z kartami wzdłuż góry."
+  },
+  "take": {
+    "title": "Przejmij kontrolę i oddaj ją",
+    "steps": [
+      "Naciśnij <strong>Przejmij kontrolę</strong> — na obrazie w rogu, w kolumnie Przeglądarka albo w oknie. Z rogu przeglądarka otwiera się na pełnym ekranie.",
+      "Linia pokazuje teraz <strong>Masz kontrolę</strong>, a zielony zarys wokół okna oznacza, że strona jest twoja. Klikaj, przewijaj i pisz jak we własnej przeglądarce; większe okno daje też adres, karty oraz Wstecz, Dalej i Odśwież.",
+      "Agent czeka: cokolwiek spróbuje zrobić w przeglądarce, zostanie odrzucone, dopóki jej nie oddasz. Nadal czyta rozmowę, więc powiedz mu, co zmieniłeś.",
+      "Naciśnij <strong>Oddaj Adzie</strong>. Agent kontynuuje od strony w takim stanie, w jakim ją zostawiłeś."
+    ],
+    "alt": "Okno przeglądarki z napisem „Masz kontrolę” i przyciskiem Oddaj Adzie, zielonym zarysem wokół okna i wybranym miejscem 12A na stronie linii lotniczej.",
+    "someone": "Jeśli linia pokazuje <strong>Ktoś inny ma kontrolę</strong>, z przeglądarki korzysta inna osoba. <strong>Przejmij kontrolę</strong> pozostaje wyszarzone, dopóki ona jej nie odda."
+  },
+  "signIn": {
+    "title": "Logowania i hasła",
+    "items": [
+      "<strong>Zaloguj się raz.</strong> Otwórz rozmowę z samym sobą, naciśnij <strong>Przeglądarka</strong>, wybierz <strong>Zespół</strong> i zaloguj się na konto jak zawsze. Nessie prosi cię o potwierdzenie, że logowanie jest udostępnione całemu zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie.",
+      "<strong>Osobiste pozostaje osobiste.</strong> Wybierz <strong>Osobiste</strong> dla własnych kont. Są używane tylko w twoich prywatnych rozmowach z własnymi agentami.",
+      "<strong>Hasła zostają u ludzi.</strong> Gdy strona potrzebuje hasła lub kodu, agent prosi cię o nie kartą w rozmowie. To, co wpiszesz, trafia prosto do pola na tej stronie; agent tego nie widzi i nie jest to zapisywane w rozmowie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "note": "Ada to imię agenta.",
+    "items": [
+      { "term": "Ada ma kontrolę", "meaning": "Agent pracuje w przeglądarce. Możesz obserwować albo przejąć kontrolę." },
+      { "term": "Masz kontrolę", "meaning": "Korzystasz z przeglądarki. Agent czeka, aż ją oddasz." },
+      { "term": "Masz kontrolę w innym oknie", "meaning": "Przejąłeś kontrolę w innym oknie albo karcie. <strong>Przejmij kontrolę tutaj</strong> przenosi ją do tego okna." },
+      { "term": "Ktoś inny ma kontrolę", "meaning": "Inna osoba korzysta z przeglądarki. Możesz obserwować, dopóki jej nie odda." },
+      { "term": "Nikt nie ma kontroli", "meaning": "Przeglądarka jest otwarta i nikt z niej nie korzysta." },
+      { "term": "Tylko podgląd", "meaning": "Możesz obserwować tę przeglądarkę, ale nie możesz z niej korzystać; może to robić tylko jej prywatny właściciel." },
+      { "term": "Przeglądarka zamknięta", "meaning": "Agent skończył z przeglądarką. Osobne okno zamyka się samo chwilę później." }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Obraz w rogu odświeża się co półtorej sekundy; kolumna Przeglądarka i osobne okno odświeżają się częściej.",
+      "Obraz w rogu tylko obserwuje. Jeśli zamkniesz okno, w którym pracowałeś, twoja kontrola kończy się sama i agent może kontynuować.",
+      "Na telefonie albo gdy rozmowa jest bardzo wąska, obrazu w rogu nie ma; użyj <strong>Przeglądarka</strong> w nagłówku rozmowy.",
+      "Zrzuty ekranu i pliki pobrane przez agenta są zapisywane w Dokumentach, gdzie twój zespół je widzi.",
+      "Nessie Browser, przeglądarka wbudowana w Nessie na twoim własnym komputerze, już otwiera się jako osobne okno. Na razie nie pokazuje obrazu w rozmowie."
+    ]
+  }
+}
