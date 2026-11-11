@@ -13,8 +13,10 @@
     "title": "Sāciet sarunu",
     "steps": [
       "Atveriet aģentu no izvēlnes vai nospiediet <strong>Atvērt sarunu</strong> tā lapā.",
-      "Izvēlieties iepriekšēju sarunu vai nospiediet <strong>Jauna saruna</strong>. Katra saruna saglabā savu kontekstu, tāpēc jaunu tematu labāk sākt no jauna.",
-      "Uzrakstiet, kas jums vajadzīgs, kā kolēģim, un pievienojiet failus, ja tie palīdz. <strong>Pamēģiniet jautāt</strong> tukšā sarunā piedāvā dažas idejas.",
+      "Aģenta atvēršanas lapā ir ziņojuma lauks. Uzrakstiet, kas nepieciešams, kā kolēģim, un, ja noder, pievienojiet failus. Datorā varat sākt rakstīt, tiklīdz lapa ir atvērta; tālrunī lauks atrodas ekrāna apakšā.",
+      "Nosūtiet to. Tādējādi sākas jauna saruna, kuras pirmā ziņa ir jūsu, un saruna tiek atvērta. Katra saruna saglabā savu kontekstu, tāpēc jaunu tematu labāk sākt tieši šādi.",
+      "Vai nospiediet jautājumu zem <strong>Mēģiniet jautāt</strong>, lai to nosūtītu kā pirmo ziņu. Līdz brīdim, kad esat runājis ar aģentu, tas piedāvā vienu jautājumu; pēc tam — trīs, kas ņemti no jūsu pēdējām sarunām ar to.",
+      "Lai turpinātu iepriekšēju tematu, sarakstā izvēlieties tā sarunu. Sarakstā <strong>Jauna saruna</strong> atver tukšu sarunu.",
       "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai."
     ]
   },
@@ -80,6 +82,22 @@
       "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā."
     ]
   },
+  "files": {
+    "title": "Atrodiet failu sarunā",
+    "intro": "Katrs sarunā nosūtītais fails — gan no jums, gan no kāda cita vai aģenta — atrodas cilnē <strong>Faili</strong>. Nav jāritina līdz ziņai, ar kuru fails tika nosūtīts.",
+    "steps": [
+      "Atveriet sarunu un virs ziņām izvēlieties <strong>Faili</strong> cilņu rindā.",
+      "Faili tiek rādīti kā flīzes, jaunākie pirmie. Attēls rādās pats; jebkurš cits fails rāda sava veida ikonu. Faila nosaukums atrodas zem katras flīzes, un pilns nosaukums parādās, kad uz tā norādāt.",
+      "Nospiediet flīzi, lai atvērtu failu. No turienes varat <strong>Lejupielādēt</strong> to vai <strong>Saglabāt Docs</strong>.",
+      "Ja sarunā ir vairāk failu, nekā var ietilpināt vienā lappusē, <strong>Nākamā</strong> un <strong>Iepriekšējā</strong> zem flīzēm pārvieto starp lappusēm."
+    ],
+    "notes": [
+      "Ar aģentu cilne aptver visas jūsu sarunas ar to un tās atbilžu pavedienus, nevis tikai atvērto sarunu.",
+      "Sarunā ar vienu aģentu cilnes augšdaļā atrodas saite ar aģenta vārdu, piemēram, <strong>Scout dokumenti</strong>. Tā atver dokumentus, ko aģents glabā savā lapā. Tā attiecas uz cilvēku izveidotiem aģentiem, kad drīkstat atvērt viņu dokumentus. Personīgais asistents un citi iebūvētie aģenti paši dokumentus nelieto, tāpēc to sarunās saite nerādās.",
+      "Redzamie faili ir tikai tie, ko drīkstat atvērt. Fails dzēstā ziņā sarakstā vairs netiek rādīts.",
+      "Fails, kas nosūtīts, kamēr cilne bija atvērta, parādās nākamreiz, kad atverat cilni."
+    ]
+  },
   "failures": {
     "title": "Kad kaut kas noiet greizi",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Jūsu saruna ar Personīgo asistentu vai ar iebūvētu aģentu ir privāta tikai jums, un tajā aģents strādā ar jūsu tiesībām.",
       "Aģenti atbild tik garumā, cik atbildētu kolēģis. Ja lūdzat vairāk detaļu, tās tiek sniegtas.",
+      "Ja sarunu nevar sākt, jūsu ziņa paliek laukā, un iemesls tiek rādīts virs tās, tāpēc nekas no uzrakstītā netiek zaudēts.",
+      "Kad esat sarunājies ar aģentu, tā atvēršanas lapas apakšējā stūrī parādās <strong>Sākt ar jaunāko sarunu</strong>. Ja tas ir ieslēgts, aģenta izvēle izvēlnē atver jūsu jaunāko sarunu, nevis atvēršanas lapu. Lai atgrieztos atvēršanas lapā, sarunā vēlreiz izvēlieties aģentu; tur to var izslēgt.",
       "Aģents var ieplānot darbu vēlākam laikam, ja to lūdzat; skatiet <automations>trigerus un automatizāciju</automations>.",
-      "Lai iestatītu aģentu, tā rīkus un tā modeli, skatiet <agents>aģentus</agents>."
+      "Lai izlasītu vai mainītu aģenta norādījumus, rīkus un modeli, nospiediet <strong>Atvērt aģenta lapu</strong> savas sarunas ar to virsrakstu joslā; skatiet <agents>aģenti</agents>."
     ]
   }
 }

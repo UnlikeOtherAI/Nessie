@@ -5,7 +5,8 @@
     "items": [
       "<strong>Admin</strong> kreisajā joslā → <strong>Aģenti</strong>. Sarakstam ir trīs cilnes: <strong>Mani</strong>, <strong>Koplietotie</strong> un <strong>Iebūvētie</strong>.",
       "<strong>Jauns aģents</strong> šī saraksta augšā vai izvēlne <strong>Izveidot</strong> → <strong>Aģents</strong> sāk jaunu.",
-      "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. <strong>Atvērt sarunu</strong> šajā lapā sāk sarunu ar to."
+      "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. <strong>Atvērt sarunu</strong> šajā lapā sāk sarunu ar to.",
+      "Sarunā ar vienu aģentu nospiediet <strong>Atvērt aģenta lapu</strong> virsrakstu joslā, un tiks atvērta tā lapa. Mazā ekrānā tā atrodas zem <strong>Vairāk lapas darbību</strong>."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "Sarunā savos vārdos aprakstiet aģentu: kam tas paredzēts, ar ko tas strādā un ko tam nekad nedrīkst darīt.",
       "Aģentu dizainers jautā, ko vēl jāzina, un aizpilda <strong>Melnrakstu</strong> blakus sarunai: nosaukumu, lomu, norādījumus, modeli, piekļuvi tīmeklim un to, kas to var izmantot.",
       "Mainiet jebko melnrakstā ar <strong>Rediģēt informāciju</strong> vai turpiniet sarunu. <strong>Sākt no jauna</strong> to notīra.",
-      "Nospiediet <strong>Izveidot aģentu</strong>. Atveras tā lapa, un tas ir gatavs strādāt."
+      "Nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu saruna ar jauno aģentu, un tas ir gatavs darbam."
     ],
     "continue": "<strong>Turpināt sarunā</strong> pārceļ sarunu uz jūsu pašu sarunu ar Aģentu dizaineri, un melnraksts tiek pārnests. Tur var arī iestatīt vairākus aģentus, kas strādā kopā, un parādīt plānu, pirms kaut kas tiek saglabāts.",
     "figureAlt": "Jauns aģents cilnē Izveidot: Aģentu dizainera saruna vienā pusē un melnraksta aģents otrā",
@@ -48,27 +49,23 @@
       "Sadaļā <strong>Ko tas dara</strong> uzrakstiet tā <strong>Norādījumus</strong>: kam tas paredzēts un kā tam jāstrādā.",
       "Sadaļā <strong>Modelis</strong> izvēlieties, cik spējīgam tam jābūt.",
       "Sadaļā <strong>Piekļuve</strong> ieslēdziet <strong>Koplietots ar komandu</strong> aģentam, ko jūsu komanda var izmantot kanālos, vai atstājiet izslēgtu, lai to varat izmantot tikai jūs.",
-      "Sadaļā <strong>Rīki un lietotnes</strong> izslēdziet visu, ko tas nedrīkst izmantot, un nospiediet <strong>Izveidot aģentu</strong>."
+      "Sadaļā <strong>Rīki un lietotnes</strong> izslēdziet visu, ko aģents nedrīkst izmantot, un pēc tam nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu saruna ar jauno aģentu."
     ],
     "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
   },
   "page": {
     "title": "Aģenta lapa",
-    "intro": "Viss par vienu aģentu atrodas tā lapā cilnēs. Persona, kas pārvalda aģentu, rediģē vietā, un katra izmaiņa saglabājas, tiklīdz tiek veikta; ikviens cits redz tās pašas cilnes tikai lasīšanai.",
+    "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai.",
     "items": [
-      "<strong>Par</strong> — kas tas ir, kur tas strādā, kas to pārvalda un kas prasa uzmanību.",
-      "<strong>Norādījumi</strong> — tā norādījumi, kā tas runā ar cilvēkiem, tā kontrolsaraksti un dokumenti.",
-      "<strong>Atmiņas</strong> — ko tas ir iemācījies un ko varat labot vai aizmirst.",
+      "<strong>Par</strong> — kas prasa uzmanību, tā nosaukums un īss apraksts, norādījumi, modelis un vieta, kur tas strādā.",
       "<strong>Prasmes</strong> — prasmes, kas vada tā darbu.",
-      "<strong>Piekļuve</strong> — rīki, lietotnes, pārlūkprogramma un e-pasta adrese, ko tas drīkst izmantot.",
       "<strong>Uzdevumi</strong> — atkārtoti izmantojami kontrolsaraksti, caur kuriem tas iet, kad uzdevumi ir ieslēgti.",
       "<strong>Apakšaģenti</strong> — specialisti, kuriem tas var nodot darbu.",
-      "<strong>Grafiks</strong> — viss, kas to pamodina pats. Skatiet <automations>trigerus un automatizāciju</automations>.",
-      "<strong>Aktivitāte</strong> — tā sarunas, ko tas dara tieši tagad, neizdevušās izpildes un tā pastkaste.",
-      "<strong>Iestatījumi</strong> — nosaukums, modelis, balss tālruņa sarunām, īpašumtiesības un dzēšana."
+      "<strong>Trigeri</strong> — viss, kas to pamodina: grafiki, notikumi, webhook un manuālas palaišanas. Skatiet <automations>trigerus un automatizāciju</automations>.",
+      "<strong>Papildu</strong> — ko atverat reti: <strong>Dokumenti</strong>, <strong>Atmiņas</strong>, <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un <strong>Aktivitāte</strong> (sarunas un neizdevušās izpildes), tad uzdevumu slēdzis un aģenta dzēšana."
     ],
-    "header": "Lapas augšdaļā <strong>Atvērt sarunu</strong> sāk sarunu ar aģentu, un <strong>Publicēt Aģentu veikalā</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Izveidot kopiju, kuru jūs īpašat</strong> izveido jūsu pašu kopiju, ko pielāgot.",
-    "figureAlt": "Aģenta lapa cilnē Par ar cilņu rindu no Par līdz Iestatījumi",
+    "header": "Lapas augšdaļā <strong>Atvērt sarunu</strong> ļauj runāt ar aģentu, bet <strong>Publicēt Aģentu veikalā</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Izveidot savu kopiju</strong> izveido jūsu kopiju pielāgošanai. Zem nosaukuma visās cilnēs lapa rāda, ko aģents dara tieši tagad, ar <strong>Apturēt</strong>, kamēr tas strādā, un kas to pārvalda.",
+    "figureAlt": "Aģenta lapa cilnē Par, ar cilņu rindu no Par līdz Papildu",
     "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa.",
     "assistantTitle": "Saņemiet palīdzību, mainot aģentu",
     "assistant": "Aģentam, ko pārvaldāt, atveriet <strong>Asistents</strong> virsrakstjoslas tālākajā labajā pusē vai no <strong>Vairāk lapas darbību</strong> mazākā ekrānā. Vispirms atveras izcelts <strong>Dizaina asistents</strong>. Lūdziet tam mainīt aģenta norādījumus, nosaukumu, lomu, modeli vai rīkus. Varat pārslēgties uz <strong>Palīdzība</strong> rakstiskām norādēm vai uz <strong>Asistents</strong> vispārīgai palīdzībai ar lapu. Aizverot un atverot paneli, atgriezīsieties pie Dizaina asistenta, un jūsu saruna un nepabeigtā ziņa paliks. Dizaina asistents ir pieejams, kad norādījumi ir ielādēti, izņemot cilnēs Prasmes un Atmiņas."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Pastāstiet tam, ko darīt",
     "items": [
-      "<strong>Norādījumi</strong> ir vieta, kur sākas katra izpilde. Pasakiet, kam aģents paredzēts, kā tam jāstrādā un kad jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>.",
+      "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>.",
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
-      "<strong>Tā dokumenti</strong> ir aģenta paša dokumentu vieta. Ievietojiet tur atsauces materiālu, un tas to lasa, kad strādā. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
+      "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Neieliekiet noslēpumus norādījumos un dokumentos: ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
   },
   "access": {
     "title": "Izvēlieties, ko tas drīkst izmantot",
-    "intro": "Atveriet aģenta cilni <strong>Piekļuve</strong>. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un sadaļas slēdzis ieslēdz vai izslēdz visu sadaļu.",
+    "intro": "Atveriet aģenta cilni <strong>Papildu</strong> un izvēlieties <strong>Piekļuve</strong>. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un sadaļas slēdzis ieslēdz vai izslēdz visu sadaļu.",
     "items": [
+      "<strong>Kas drīkst lietot</strong> — vai aģents ir privāts vai koplietots ar komandu, un kam tas pieder.",
       "<strong>Rīki un lietotnes</strong> — Nessie paši rīki, piemēram, tīmekļa meklēšana, dokumenti un uzdevumi, un lietotnes, ko jūsu komanda ir savienojusi.",
       "<strong>Mākoņa pārlūkprogramma</strong> — ļauj aģentam izmantot tīmekļa vietnes komandas pārlūkprogrammā. To ieslēdz organizācijas īpašnieks vai administrators. Skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>.",
       "<strong>E-pasts</strong> — dod aģentam savu e-pasta adresi.",
@@ -93,42 +91,63 @@
     ],
     "check": "<strong>Pārbaudīt piekļuvi</strong> vienkāršos vārdos paskaidro, ko aģents var sasniegt un kāpēc.",
     "protected": "Mākoņa pārlūkprogrammu, projektu un citus aizsargātus rīkus piešķir organizācijas īpašnieks vai administrators.",
-    "figureAlt": "Aģenta cilne Piekļuve ar slēdžiem tā rīkiem un savienotajām lietotnēm",
+    "figureAlt": "Aģenta piekļuve, atvērta no Papildu, ar slēdžiem tā rīkiem un pievienotajām lietotnēm",
     "figureCaption": "Piekļuve: katrs slēdzis saglabājas, tiklīdz to nospiežat."
   },
   "email": {
     "title": "Dodiet tam e-pasta adresi",
     "steps": [
-      "Aģenta cilnē <strong>Piekļuve</strong> dodieties uz <strong>E-pasts</strong>.",
+      "Atveriet aģenta cilni <strong>Papildu</strong>, izvēlieties <strong>Piekļuve</strong> un dodieties uz <strong>E-pasts</strong>.",
       "Ierakstiet <strong>Vārdu pirms @</strong>. Nessie pasaka, vai tas ir <strong>Pieejams</strong> vai <strong>Aizņemts</strong>.",
       "Ieslēdziet <strong>Var rakstīt e-pastus, ko jūs nosūtāt</strong>, ja tam jāsagatavo atbilžu melnraksti. Katru no tiem nosūtāt jūs nospiežat <strong>Sūtīt</strong>.",
-      "Lasiet tā pastu no <strong>Aktivitāte</strong> → <strong>Atvērt tā pastu</strong> vai <strong>Atvērt iesūtni</strong>. Pasts, kas pārvietots uz <strong>Mēstulēm</strong>, tiek dzēsts pēc septiņām dienām; <strong>Atjaunot iesūtnē</strong> to atgriež."
+      "Tā pastu lasiet no e-pasta adreses, kas atrodas zem <strong>Kur tas strādā</strong> cilnē <strong>Par</strong>, vai nospiediet <strong>Atvērt iesūtni</strong>. Vēstules, kas pārvietotas uz <strong>Surogātpastu</strong>, tiek dzēstas pēc septiņām dienām; <strong>Atjaunot iesūtnē</strong> atgriež vienu no tām."
     ],
-    "note": "E-pasts ir atkarīgs no tā, kā iestatīts jūsu Nessie. Ja nav iestatīts, cilnē ir teikts <strong>E-pasts šeit vēl nav pieejams.</strong>"
+    "note": "E-pasts ir atkarīgs no tā, kā iestatīts jūsu Nessie. Ja tas šeit nav pieejams, Piekļuvē tiek rādīts <strong>E-pasts šeit vēl nav pieejams.</strong>"
   },
   "phone": {
     "title": "Tā balss tālrunī",
-    "text": "<strong>Iestatījumi</strong> → <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
+    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
   },
   "model": {
     "title": "Izvēlieties tā modeli",
     "steps": [
-      "Atveriet aģenta cilni <strong>Iestatījumi</strong> un dodieties uz <strong>Modelis</strong>.",
-      "Zem <strong>Cik spējīgam tam jābūt?</strong> izvēlieties līmeni. Katrs rāda aptuveni, cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt; spējīgāks līmenis domā dziļāk un par tiem pašiem darbiem maksā vairāk.",
-      "Atveriet <strong>Papildu opcijas</strong>, lai izvēlētos precīzu modeli, tā <strong>Piepūli</strong> (cik smagi modelis domā) un <strong>Darba kontekstu</strong>, kas var ļaut aģentam izlemt, ko paturēt prātā garos uzdevumos."
+      "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
+      "Zem <strong>Cik spējīgam tam jābūt?</strong> izvēlieties līmeni no <strong>Zems</strong> līdz <strong>Ultra</strong>. Katrs rāda modeli, uz kura tas darbojas, un aptuveni, cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt; augstāks līmenis domā dziļāk un par tiem pašiem darbiem maksā vairāk.",
+      "Atveriet <strong>Papildu opcijas</strong>, lai aģentu palaistu ar vienu no saviem modeļiem, iestatītu jūsu modelim <strong>Piepūli</strong> (cik smagi modelis domā) un <strong>Darba kontekstu</strong>, kas var ļaut aģentam pašam izlemt, ko paturēt prātā garos uzdevumos."
     ],
     "notes": [
-      "Kuri modeļi ir pieejami jūsu organizācijai, izvēlas <strong>Admin</strong> → <strong>MI modeļi</strong>. Modelis, ko neatrodat, tur nav ieslēgts.",
+      "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents izmanto jauno modeli no nākamās izpildes.",
+      "Modeļi aiz līmeņiem ir atkarīgi arī no tā, kur jūsu organizācija ļauj darbināt savus modeļus; skatiet <residency>Kur darbojas organizācijas modeļi</residency>.",
       "Lai aģentu darbinātu ar MI plānu, par kuru jau maksājat, savienojiet to sadaļā <strong>Savienotie konti</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
-      "Ja aģenta modelis vairs nav pieejams, tā cilnē Par tas ir teikts, un tas nesāk jaunu darbu, kamēr neizvēlaties citu.",
+      "Ja nav iestatīts modelis vietai, kur var darboties jūsu komandas modeļi, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",
       "Lai to darbinātu ar modeli, ko jūs uzturat, izmantojot Ollama vai citu modeļu serveri jūsu datorā vai lokālajā tīklā, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>. Lokālie modeļi nekad nepāriet uz mākoņa pakalpojumu sniedzēju."
     ],
+    "residency": {
+      "title": "Kur darbojas organizācijas modeļi",
+      "intro": "Īpašnieki un administratori izvēlas, kur organizācijas modeļi var darboties. Tad katrs līmeņa aģents izmanto tikai tur mitinātus modeļus.",
+      "steps": [
+        "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong>.",
+        "Sadaļā <strong>Kur darbojas modeļi</strong> izvēlieties <strong>Tikai Eiropa</strong>, <strong>Eiropa un ASV</strong> vai <strong>Jebkur</strong>. Katra izvēle parāda modeļus, ko cilvēki saņem ar to.",
+        "Nospiediet <strong>Mainīt</strong>, lai apstiprinātu. Aģenti izmanto jaunos modeļus no nākamās izpildes.",
+        "Lai vienai komandai izvēlētos šaurāku vietu, lapas augšdaļā pārslēdzieties no <strong>Organizācija</strong> uz šo komandu. Ieslēdziet <strong>Bloķēt, kur darbojas modeļi, visām komandām</strong>, lai komandas nevarētu izvēlēties paši."
+      ],
+      "words": [
+        "<strong>Tikai Eiropa</strong> — modeļi, kas mitināti Eiropas Savienībā.",
+        "<strong>Eiropa un ASV</strong> — pievieno modeļus, kas mitināti ASV.",
+        "<strong>Jebkur</strong> — pievieno visus pārējos pakalpojumu sniedzējus, tostarp tos, kas mitināti Ķīnā. Bieži vien vislētākais. Organizācija, kas nav neko izvēlējusies, izmanto šo.",
+        "<strong>Šajā Nessie šim nav iestatīts modelis</strong> — šo izvēli nevar izvēlēties. Jautājiet tam, kas pārvalda jūsu Nessie."
+      ],
+      "notes": [
+        "Komanda var izvēlēties šaurāku vietu nekā tās organizācija, bet ne plašāku.",
+        "Izvēle attiecas uz modeļiem, par kuriem maksā jūsu organizācija. Modelis cilvēka datorā viņam paliek pieejams; <strong>AI cilvēku datoros</strong> tajā pašā lapā atļauj vai aptur šo iestatījumu."
+      ]
+    },
     "computer": {
       "title": "Darbiniet to ar Codex vai Claude Code savā datorā",
       "intro": "Ja Codex vai Claude Code ir instalēts un pieteikts datorā, ko esat savienojis ar Nessie, jūsu aģents var atbildēt ar to. Aģents savus norādījumus, rīkus un sarunas glabā Nessie; programma jūsu datorā raksta katru atbildi, izmantojot jūsu pašu OpenAI vai Anthropic plānu.",
       "before": "Pirms sākat: instalējiet Nessie Computer šajā datorā un savienojiet to ar šo komandu (skatiet <computers>Nessie Computer</computers>) un tur pieteicieties Codex vai Claude Code. Nessie Computer pats piedāvā katru pieteikto programmu komandai; <strong>Padarīt pieejamu</strong> tā sadaļā AI ir ieslēgts, ja vien to neesat izslēdzis.",
       "steps": [
-        "Atveriet aģenta cilni <strong>Iestatījumi</strong> un dodieties uz <strong>Modelis</strong>.",
+        "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
         "Zem <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong>, kam seko datora nosaukums.",
         "Izlasiet piezīmi zem lauka: tajā teikts, ka uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu. Saglabājiet."
       ],
@@ -154,26 +173,27 @@
       "<strong>Koplietots</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>.",
       "To, vai aģents ir privāts vai koplietots, izvēlas tā izveidošanas brīdī, un vēlāk to nevar mainīt."
     ],
-    "ownershipIntro": "<strong>Iestatījumi</strong> → <strong>Īpašumtiesības</strong> nosaka, kas pārvalda aģentu:",
+    "ownershipIntro": "<strong>Papildu</strong> → <strong>Piekļuve</strong> → <strong>Kas drīkst lietot</strong> norāda, kas pārvalda aģentu:",
     "ownership": [
       "<strong>Pieder jums</strong> — jūs un organizācijas īpašnieki un administratori varat to mainīt.",
       "<strong>Nodot komandai</strong> — ikviens, kas var sasniegt aģentu caur kanālu, tad var rediģēt tā norādījumus, modeli, rīkus un ierobežojumus. Tas tiek rādīts kā <strong>Komandas īpašumā</strong>.",
       "<strong>Pārņemt</strong> — padara komandas īpašumā esošu aģentu atkal jūsu: tikai jūs un organizācijas īpašnieki un administratori to varat rediģēt."
     ],
     "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to instalē, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu.",
-    "figureAlt": "Aģenta cilne Iestatījumi: tā nosaukums, īsais apraksts, modeļa līmenis un balss tālrunī",
-    "figureCaption": "Iestatījumi: kas tas ir un kas to darbina."
+    "figureAlt": "Aģenta piekļuve, atvērta no Papildu: kas drīkst lietot, kas drīkst mainīt un poga Nodot īpašumtiesības komandai",
+    "figureCaption": "Piekļuve: kas drīkst lietot aģentu un kas drīkst to mainīt."
   },
   "memories": {
     "title": "Ko tas atceras",
-    "intro": "Aģenti mācās, strādājot: kā jūs vēlaties, lai jūs uzrunā, kādus soļus labi izdarīja, faktus par jūsu darbu. Cilne <strong>Atmiņas</strong> rāda, ko aģents ir iemācījies.",
+    "intro": "Aģenti mācās, strādājot: kā jūs vēlaties, lai jūs uzrunā, veiksmīgi paveikto darba soļus, faktus par jūsu darbu. <strong>Papildu</strong> → <strong>Atmiņas</strong> rāda, ko aģents ir iemācījies.",
     "items": [
       "<strong>Jūsu</strong> satur to, kā vēlaties, lai ar jums apietas, un to, ko aģents iemācījās ar jums. <strong>Koplietots ar komandu</strong> satur to, ko tas glabā visiem.",
       "Izvēlieties atmiņu, lai redzētu, kur tā iemācīta. <strong>Labot</strong> saglabā jūsu labojumu kā melnrakstu, un līdz tam lietotā versija paliek lietošanā. <strong>Aizmirst</strong> noņem to visiem, kuriem tā tika glabāta.",
-      "Slēdzis <strong>Glabāt atmiņas šim aģentam</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc jūs joprojām varat tās aizmirst."
+      "Slēdzis <strong>Glabāt atmiņas šim aģentam</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc jūs joprojām varat tās aizmirst.",
+      "Kad pastāstāt aģentam, ka kaut kas, ko tas iemācījies, ir mainījies, piemēram, jauns process vai jauna vērtība, tas paturēs jauno versiju un pārtrauks izmantot veco. Lai redzētu, kā kaut kas bija agrāk, jautājiet aģentam; tas var uzskaitīt iepriekšējās versijas ar datumiem, kad tās mainījās."
     ],
     "note": "Jūs redzat tikai atmiņas, kas iemācītas vietās, kuras varat atvērt.",
-    "figureAlt": "Aģenta cilne Atmiņas ar atvērtu atmiņu blakus sarakstam",
+    "figureAlt": "Aģenta atmiņas, atvērtas no Papildu: slēdzis Glabāt šī aģenta atmiņas un saraksti Jūsu un Koplietots ar komandu",
     "figureCaption": "Atmiņas: lasiet, labojiet vai aizmirstiet to, ko aģents iemācījās."
   },
   "specialists": {
@@ -188,7 +208,7 @@
     "notes": [
       "Aģentu dizainers var kopā ar jums izveidot visu komandu savā sarunā un parāda diagrammu, pirms to saglabāt.",
       "Koordinators nekad neaizdod savu piekļuvi. Katrs specialists strādā ar savu iestatījumu un ar tā cilvēka piekļuvi, kas lūdza.",
-      "Vienam darbam aģents var arī sākt pagaidu palīgu. Palīgi parādās sadaļā <strong>Aktivitāte</strong> → <strong>Palīgi, kurus tas sāka</strong> un nekad netiek saglabāti komandā.",
+      "Vienam darbam aģents var arī palaist pagaidu palīgu. Palīgi parādās zem <strong>Papildu</strong> → <strong>Aktivitāte</strong> → <strong>Palīgi, ko tas sācis</strong> un nekad netiek saglabāti komandai.",
       "Kad darbs noris, atlasiet to diagrammā, lai redzētu tā atzarojumus; <strong>Apturēt darbu</strong> to aptur."
     ],
     "figureAlt": "Specialistu komanda, zīmēta kā diagramma: koordinējošais aģents ar projektu vadītāju, pētnieku un recenzentu",
@@ -196,7 +216,7 @@
   },
   "delete": {
     "title": "Dzēst aģentu",
-    "text": "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> aģenta komandā. Jūs varat dzēst savus aģentus; organizācijas īpašnieki un administratori var dzēst arī koplietotos aģentus. Izmantojiet rindas dzēšanas pogu vai atveriet aģentu → <strong>Iestatījumi</strong> → <strong>Dzēst šo aģentu</strong>. Apstiprinājumā ir <strong>Lejupielādēt ZIP</strong>, lai vispirms saglabātu tā dokumentus. ZIP ietver augšupielādētos failus, dokumentu tekstu, izklājlapas un mapes, līdz 500 vienībām un 60 MiB failu satura. Neveiksmīga lejupielāde atstāj aģentu un tā dokumentus vietā. Izvēlieties <strong>Dzēst aģentu</strong>, lai noņemtu aģentu un tā dokumentu mapes, dzēstu tā trigerus un atceltu pašreizējās izpildes. Vecās ziņas un atsauces paliek zem <strong>Izdzēstais aģents</strong>."
+    "text": "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> aģenta komandā. Jūs varat dzēst savus aģentus; organizācijas īpašnieki un administratori var dzēst arī koplietotus aģentus. Izmantojiet rindas dzēšanas pogu vai atveriet aģentu → <strong>Papildu</strong> → <strong>Dzēst šo aģentu</strong>. Apstiprinājumā ir <strong>Lejupielādēt ZIP</strong>, lai vispirms saglabātu tā dokumentus. ZIP ietver augšupielādētos failus, dokumentu tekstu, izklājlapas un mapes — līdz 500 vienībām un 60 MiB failu satura. Ja lejupielāde neizdodas, aģents un tā dokumenti paliek vietā. Izvēlieties <strong>Dzēst aģentu</strong>, lai noņemtu aģentu un tā dokumentu mapes, dzēstu tā trigerus un atceltu pašreizējās izpildes. Vecās ziņas un atsauces paliek zem <strong>Izdzēstais aģents</strong>."
   },
   "words": {
     "title": "Ko nozīmē vārdi",
@@ -205,7 +225,7 @@
       "<strong>Privāts</strong> / <strong>Koplietots</strong> — kas var redzēt un izmantot aģentu.",
       "<strong>Pieder jums</strong> / <strong>Komandas īpašumā</strong> — kas var to mainīt.",
       "<strong>Palīgs</strong> — pagaidu aģents, ko cits aģents sāka kādai daļai no sava darba.",
-      "<strong>Nepieciešama uzmanība</strong> — cilnē Par: kaut kas traucē aģentam strādāt pareizi, piemēram, modelis, kas vairs nav pieejams, vai grafiks, kas apstājies. Tā saite ved uz labojumu."
+      "<strong>Nepieciešama uzmanība</strong> — cilnē Par: kaut kas traucē aģentam darboties kā jādarbojas, piemēram, modelis vairs nav pieejams vai trigeris apstājies. Saite ved uz labojumu."
     ]
   },
   "good": {
