@@ -248,10 +248,10 @@
         "granted": "Dodijeljeno",
         "notGranted": "Nije dodijeljeno",
         "grants": {
-          "sales": "#sales",
+          "sales": "#prodaja",
           "crm": "CRM · kontakti i prodajne prilike",
           "playbook": "Dokumenti › Prodajni priručnik",
-          "leadership": "#leadership",
+          "leadership": "#vodstvo",
           "finance": "Financijske tablice"
         }
       },

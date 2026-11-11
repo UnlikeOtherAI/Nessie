@@ -6,23 +6,23 @@
   },
   "handOff": {
     "title": "Dodijelite zadatak agentu",
-    "text": "Zapišite zadatak kao što biste objasnili kolegi: što treba uraditi, rok i dokumente koje treba koristiti. Dodijelite ga agentu kojeg pokreće tok rada na ploči i on će početi. Čita projektne dokumente, pita u komentarima kada nešto nije jasno, prilaže svoj rezultat, označava stavke na kontrolnom popisu i premješto karticu u Review kako bi je osoba provjerila.",
+    "text": "Zapišite zadatak kao što biste objasnili kolegi: što treba uraditi, rok i dokumente koje treba koristiti. Dodijelite ga agentu kojeg pokreće tok rada na ploči i on će početi. Čita projektne dokumente, pita u komentarima kada nešto nije jasno, prilaže svoj rezultat, označava stavke na kontrolnom popisu i premješta karticu u Pregled kako bi je osoba provjerila.",
     "steps": [
-      "Otvorite ploču i izaberite <strong>New task</strong>.",
+      "Otvorite ploču i izaberite <strong>Novi zadatak</strong>.",
       "Opišite zadatak i postavite rok.",
-      "Odaberite agenta kao <strong>Assignee</strong>.",
-      "Odgovorite na njegova pitanja u komentarima, a zatim provjerite rad u odjeljku <strong>Review</strong>."
+      "Odaberite agenta kao <strong>Izvršitelj</strong>.",
+      "Odgovorite na njegova pitanja u komentarima, a zatim provjerite rad u odjeljku <strong>Pregled</strong>."
     ]
   },
   "rules": {
     "title": "Postavite pravila jednom",
-    "text": "Vi odlučujete koje zadatke agenti preuzimaju i kako. Jednostavnim riječima recite Project Manageru — „zadaci u To do idu agentu Supplier scout”, „kada se zadatak Design dodijeli agentu Copywriter, napiši tekst i premjesti ga u Review” — i on će postaviti ploču. Novi rad započinje samo kada osoba nešto uradi na ploči, a premještonje zadatka u Done ili dodjela drugoj osobi završava agentov dio."
+    "text": "Vi odlučujete koje zadatke agenti preuzimaju i kako. Jednostavnim riječima recite Project Manageru — „zadaci u Za napraviti idu agentu Supplier scout”, „kada se zadatak Design dodijeli agentu Copywriter, napiši tekst i premjesti ga u Review” — i on će postaviti ploču. Novi rad započinje samo kada osoba nešto uradi na ploči, a premještanje zadatka u Gotovo ili dodjela drugoj osobi završava agentov dio."
   },
   "structure": {
     "title": "Struktura prema potrebama posla",
     "items": [
       "<strong>Više ploča</strong> po projektu, svaka sa svojim kolonama, vrstama zadataka i oznakama.",
-      "<strong>Epici</strong> okupljaju veće cjeline posla, a prikaz List prikazuje zadatke svakog epica ispod njega.",
+      "<strong>Epici</strong> okupljaju veće cjeline posla, a prikaz Popis prikazuje zadatke svakog epica ispod njega.",
       "<strong>Kontrolni popisi</strong> u zadatku, s prostorom za nalaze ispod svake stavke.",
       "<strong>Prilagođena polja</strong> za budžete, prodavnice, veze ili bilo što drugo što treba pratiti u poslu.",
       "<strong>Filteri</strong> prema vrsti i zaduženoj osobi te prikaz za telefon kako biste provjerili stanje odakle god želite."
@@ -38,7 +38,7 @@
   },
   "guides": {
     "title": "Korak po korak",
-    "text": "Vodiči objašnjavaju svaki dio: <projects>Projects</projects> za izradu projekta i upravljanje članovima, <boards>Boards and tickets</boards> za stupci, zadatke, epice, polja i tokove rada agenata te <sources>Connected sources</sources> za GitHub, Jira, Linear i Trello.",
+    "text": "Vodiči objašnjavaju svaki dio: <projects>Projekti</projects> za izradu projekta i upravljanje članovima, <boards>Ploče i zadaci</boards> za stupci, zadatke, epice, polja i tokove rada agenata te <sources>Povezani izvori</sources> za GitHub, Jira, Linear i Trello.",
     "cta": "Razgovarajte s nama"
   },
   "figures": {
@@ -51,7 +51,7 @@
       "caption": "Agent pita u komentarima kada nešto nije jasno."
     },
     "list": {
-      "alt": "Prikaz List: svaki zadatak u jednom retku, zadaci epova Allergen labels i Menu photography uvučeni ispod njih, svaki sa svojim stupcem, zaduženom osobom i rokom.",
+      "alt": "Prikaz Popis: svaki zadatak u jednom retku, zadaci epova Allergen labels i Menu photography uvučeni ispod njih, svaki sa svojim stupcem, zaduženom osobom i rokom.",
       "caption": "Epici okupljaju veće cjeline posla."
     }
   }

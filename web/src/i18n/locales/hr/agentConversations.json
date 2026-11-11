@@ -4,72 +4,72 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom.",
-      "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>New conversation</strong> pokreće novi.",
-      "Na stranici agenta: <strong>Open conversation</strong>.",
+      "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
+      "Na stranici agenta: <strong>Otvori razgovor</strong>.",
       "U kanalu upišite <strong>@</strong> i ime agenta."
     ]
   },
   "start": {
     "title": "Pokrenite razgovor",
     "steps": [
-      "Otvorite agenta iz izbornika ili pritisnite <strong>Open conversation</strong> na njegovoj stranici.",
-      "Odaberite raniji razgovor ili pritisnite <strong>New conversation</strong>. Svaki razgovor zadržava vlastiti kontekst, pa je novu temu najbolje započeti iz početka.",
-      "Napišite što vam treba, kao što biste napisali kolegi, i priložite datoteke ako pomažu. <strong>Try asking</strong> nudi nekoliko ideja u praznom razgovoru.",
+      "Otvorite agenta iz izbornika ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici.",
+      "Odaberite raniji razgovor ili pritisnite <strong>Novi razgovor</strong>. Svaki razgovor zadržava vlastiti kontekst, pa je novu temu najbolje započeti iz početka.",
+      "Napišite što vam treba, kao što biste napisali kolegi, i priložite datoteke ako pomažu. <strong>Pokušajte pitati</strong> nudi nekoliko ideja u praznom razgovoru.",
       "Agent odgovara u razgovoru. Njegov status prikazan je na popisu uz svaki razgovor."
     ]
   },
   "channels": {
     "title": "Agenti u kanalu",
     "items": [
-      "Dodajte zajedničkog agenta u kanal iz <strong>Details</strong> → <strong>Agents</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
+      "Dodajte zajedničkog agenta u kanal iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da ga nešto pitate. U kanalu s drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje čitljiv; u razgovoru samo s vama odgovara u glavnom razgovoru.",
       "Dok radi na nekoj poruci, ona dobiva reakciju 👀.",
-      "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Details</strong> → <strong>How agents respond</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada."
+      "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada."
     ]
   },
   "watch": {
     "title": "Pratite rad",
-    "text": "Dok agent radi, na kraju razgovora prikazuje se oblačić s njegovim imenom i njegovom zadnjom mišlju. Odaberite ga da otvorite tijek razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Activity</strong> → <strong>Right now</strong>.",
+    "text": "Dok agent radi, na kraju razgovora prikazuje se oblačić s njegovim imenom i njegovom zadnjom mišlju. Odaberite ga da otvorite tijek razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>.",
     "figureAlt": "Dva agenta u radu: svaki oblačić prikazuje ime agenta, njegovu zadnju misao te gumbe za pauziranje i zaustavljanje",
     "figureCaption": "Oblačić agenta u radu, s gumbima za pauziranje i zaustavljanje."
   },
   "steer": {
     "title": "Promijenite smjer dok radi",
     "steps": [
-      "Pišite u razgovoru dok agent još radi. Polje za poruku kaže <strong>it reads this at its next step</strong>.",
+      "Pišite u razgovoru dok agent još radi. Polje za poruku kaže <strong>Agent će to pročitati u sljedećem koraku</strong>.",
       "Pošaljite. Agent preuzima vašu poruku prije sljedećeg koraka i prilagođava se, bez ponovnog pokretanja.",
-      "Ako želite nešto reći samo agentu, pišite u njegovom tijeku razmišljanja. Ta poruka se <strong>kept in its thought process</strong> umjesto da se objavi u razgovoru, a vidite i gdje ju je agent pročitao."
+      "Ako želite nešto reći samo agentu, pišite u njegovom tijeku razmišljanja. Ta poruka se <strong>zadržava u njegovu tijeku razmišljanja</strong> umjesto da se objavi u razgovoru, a vidite i gdje ju je agent pročitao."
     ],
     "notes": [
-      "Kad agent ne može preuzeti poruku usred rada, polje umjesto toga kaže <strong>it will see this after it finishes</strong>.",
-      "Ako pokretanje završi prije nego što je pročitao poruku iz tijeka razmišljanja, poruka se označava s <strong>didn’t read this</strong>. Pošaljite je ponovno ako je i dalje važna."
+      "Kad agent ne može preuzeti poruku usred rada, polje umjesto toga kaže <strong>Agent će to vidjeti nakon što završi</strong>.",
+      "Ako pokretanje završi prije nego što je pročitao poruku iz tijeka razmišljanja, poruka se označava s <strong>nije to pročitao</strong>. Pošaljite je ponovno ako je i dalje važna."
     ]
   },
   "stop": {
     "title": "Zaustavite pokretanje",
     "steps": [
       "Pritisnite gumb za zaustavljanje na oblačiću agenta u razgovoru ili niti odgovora, ili na njegovu statusu na stranici agenta. Oblačić ima i gumb za pauzu.",
-      "Prikazuje <strong>Stopping…</strong> dok agent završava korak na kojem je. Zaustavlja se na sigurnoj točki, a ne usred radnje.",
-      "Ono što je već učinio ostaje u razgovoru. Kad obavijest o zaustavljenom ili pauziranom pokretanju nudi <strong>Continue</strong>, agent nastavlja tamo gdje je stao."
+      "Prikazuje <strong>Zaustavljanje…</strong> dok agent završava korak na kojem je. Zaustavlja se na sigurnoj točki, a ne usred radnje.",
+      "Ono što je već učinio ostaje u razgovoru. Kad obavijest o zaustavljenom ili pauziranom pokretanju nudi <strong>Nastavi</strong>, agent nastavlja tamo gdje je stao."
     ],
-    "document": "Kad agent piše dokument uživo, dokument ima vlastiti <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> ostavlja da piše u pozadini."
+    "document": "Kad agent piše dokument uživo, dokument ima vlastiti <strong>Zaustavi</strong>: <strong>Zaustavi — ništa se ne sprema</strong>. <strong>Sakrij</strong> ostavlja da piše u pozadini."
   },
   "approvals": {
     "title": "Odgovorite na ono što pita",
     "intro": "Prije radnje koja traži osobu, agent staje i objavljuje karticu u razgovoru u kojem radi. Kartica kaže što želi učiniti i zašto.",
     "steps": [
-      "Pročitajte karticu. <strong>Show the details</strong> otvara cijelu e-poruku, komentar ili promjenu koju želi napraviti.",
-      "Pritisnite <strong>Approve</strong>, odnosno <strong>Send</strong> za e-poruku, da mu dopustite nastavak. Agent nastavlja tamo gdje je stao.",
-      "Pritisnite <strong>Cancel</strong> za odbijanje. Agent tu radnju neće poduzeti."
+      "Pročitajte karticu. <strong>Prikaži pojedinosti</strong> otvara cijelu e-poruku, komentar ili promjenu koju želi napraviti.",
+      "Pritisnite <strong>Odobri</strong>, odnosno <strong>Pošalji</strong> za e-poruku, da mu dopustite nastavak. Agent nastavlja tamo gdje je stao.",
+      "Pritisnite <strong>Odustani</strong> za odbijanje. Agent tu radnju neće poduzeti."
     ],
     "notes": [
       "Na svaku karticu odgovara se jednom. Kartica na koju nitko ne odgovori istječe i ništa se ne događa.",
-      "Neke kartice nude više od jednog odgovora. Prijedlog Agent Designera, primjerice, ima <strong>Accept</strong>, <strong>Edit</strong> i <strong>Decline</strong>.",
+      "Neke kartice nude više od jednog odgovora. Prijedlog Agent Designera, primjerice, ima <strong>Prihvati</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, karticu dobivate i u razgovoru s Personal Assistantom.",
-      "Za e-poštu iz vašeg Gmaila, <strong>Approve, and don’t ask again</strong> ili <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> ili <strong>until I turn it off</strong>) sprema pravilo. Možete ga poništiti pod <strong>Connected accounts</strong>. Nikad se ne primjenjuje na raspored ni na automatizaciju.",
+      "Za e-poštu iz vašeg Gmaila, <strong>Odobri i više ne pitaj</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) sprema pravilo. Možete ga poništiti pod <strong>Povezani računi</strong>. Nikad se ne primjenjuje na raspored ni na automatizaciju.",
       "Nema zasebnog popisa odobrenja. Uvijek su u razgovoru iz kojeg potječu."
     ],
-    "figureAlt": "Kartica Agent Designera s prijedlogom agenta za prodaju, s gumbima Accept, Edit i Decline",
+    "figureAlt": "Kartica Agent Designera s prijedlogom agenta za prodaju, s gumbima Prihvati, Uredi i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mjestu."
   },
   "cards": {
@@ -84,18 +84,18 @@
     "title": "Kad nešto pođe po zlu",
     "items": [
       "Ako pokretanje ne uspije, agent u razgovoru kaže zašto, riječima: model je zauzet, vjerodajnicu treba ažurirati, razgovor je predugačak za njegov model.",
-      "Stranica agenta ih navodi pod <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Stranica agenta ih navodi pod <strong>Aktivnost</strong> → <strong>Neuspjela pokretanja</strong>.",
       "Većina grešaka kaže tko ih može ispraviti. Kad se ispravi, pitajte ponovno."
     ]
   },
   "words": {
     "title": "Što znače pojmovi",
     "items": [
-      "<strong>Running</strong> — agent upravo radi.",
-      "<strong>Queued</strong> — započet će čim bude mogao.",
-      "<strong>Waiting for approval</strong> — objavio je karticu i čeka osobu.",
-      "<strong>Needs a reply</strong> — postavio je pitanje vama.",
-      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — kako je završilo zadnje pokretanje."
+      "<strong>Pokreće se</strong> — agent upravo radi.",
+      "<strong>U redu čekanja</strong> — započet će čim bude mogao.",
+      "<strong>Čeka odobrenje</strong> — objavio je karticu i čeka osobu.",
+      "<strong>Treba odgovor</strong> — postavio je pitanje vama.",
+      "<strong>Gotovo</strong>, <strong>Neuspjelo</strong>, <strong>Otkazano</strong> — kako je završilo zadnje pokretanje."
     ]
   },
   "good": {

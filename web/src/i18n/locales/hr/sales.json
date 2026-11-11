@@ -7,7 +7,7 @@
     "title": "Terenski posao, koji obavljaju agenti",
     "items": [
       "<strong>Popisi potencijalnih kupaca izrađeni istraživanjem.</strong> Imenujte tržište — svaki pub s craft pivom u zemlji, svaki arhitektonski studio u regiji — a agenti čitaju imenike, web-stranice i stranice na društvenim mrežama te grade popis u CRM-u s onim što svaki potencijalni kupac već kupuje.",
-      "<strong>Prvi kontakt na način koji odaberete.</strong> Prvo tekstualna poruka, zatim e-pošta, poziv s agentovog vlastitog broja. Strategiju dogovarate s prodavačima u <code>#sales</code>, a svaka serija odlazi kad je osoba odobri.",
+      "<strong>Prvi kontakt na način koji odaberete.</strong> Prvo tekstualna poruka, zatim e-pošta, poziv s agentovog vlastitog broja. Strategiju dogovarate s prodavačima u <code>#prodaja</code>, a svaka serija odlazi kad je osoba odobri.",
       "<strong>Praćenje koje nikad ne zakasni.</strong> Svaki odgovor se odgovara, a svaka tišina se slijedi na dan koji postavite. „Možemo li vam poslati e-poštu s našom ponudom?” postaje ponuda, poslana kad potencijalni kupac kaže da.",
       "<strong>Ponude koje odgovaraju vašoj zalihi.</strong> Prije nego što ponuda ode, agent čita vaš sustav zaliha, pa nikad ne obećava proizvod koji više nemate.",
       "<strong>Topli potencijalni kupci predani ljudima.</strong> Čim se potencijalni kupac zainteresira, agent razgovor predaje prodavaču sa čitavom poviješću i tu se povlači."
@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Postavite svog prvog agenta za istraživanje",
-    "text": "Počnite s nečim što već imate: tablicom tvrtki u Docs. Agent za istraživanje čita je, provjerava svaku tvrtku na webu, zadržava što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontakta. Poruke čekaju osobu u Outboxu.",
+    "text": "Počnite s nečim što već imate: tablicom tvrtki u Dokumentima. Agent za istraživanje čita je, provjerava svaku tvrtku na webu, zadržava što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontakta. Poruke čekaju osobu u odlaznoj pošti.",
     "steps": [
       "Stvorite zajedničkog agenta i recite mu posao: istraži, zabilježi, pripremi, nikad ne šalji.",
       "Podijelite mapu sa svojim popisom i svojom ponudom s agentom i pustite ga da pretražuje web.",
@@ -43,7 +43,7 @@
       "Zamolite ga da obradi jednu tvrtku. Provjerite zapis i poruku, ispravite što nije u redu, zatim zatražite još."
     ],
     "figure": {
-      "alt": "Outbox: pripremljene e-poruke za pregled, jedna otvorena s razlogom zašto je agent odabrao tu osobu, što je pronašao i njegovim dokazima.",
+      "alt": "Odlazna pošta: pripremljene e-poruke za pregled, jedna otvorena s razlogom zašto je agent odabrao tu osobu, što je pronašao i njegovim dokazima.",
       "caption": "Svaka poruka čeka u Outboxu s razlozima agenta i dokazima. Osoba je šalje, vraća na prepisivanje ili preskače."
     },
     "guide": "Svaki korak, s točnim prekidačima i opisom dobrog istraživanja, nalazi se u <guide>Postavljanje agenta za prodajna istraživanja</guide>."

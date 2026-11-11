@@ -11,13 +11,13 @@
   },
   "describe": {
     "title": "Opišite posao i agent će biti postavljen",
-    "text": "Otvorite <strong>New agent</strong> i recite Agent Designeru što vam treba, vlastitim riječima. Pitat će vas što još treba znati i pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i tko ga može koristiti. Promijenite što želite, pritisnite <strong>Create agent</strong> i agent je spreman za rad.",
+    "text": "Otvorite <strong>Novi agent</strong> i recite Agent Designeru što vam treba, vlastitim riječima. Pitat će vas što još treba znati i pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i tko ga može koristiti. Promijenite što želite, pritisnite <strong>Stvori agenta</strong> i agent je spreman za rad.",
     "figureAlt": "Razgovor s Agent Designerom pored nacrta novog agenta Delivery Helper",
     "link": "Upute korak po korak: <guide>napravite agenta</guide>."
   },
   "access": {
     "title": "Samo pristup koji mu date",
-    "text": "Agent prema zadanim postavkama nema pristup ničemu osim vlastitim Nessie alatima. Uključujete aplikacije koje smije koristiti, smije li koristiti preglednik tima, računala na kojima može raditi i ima li adresu e-pošte. Svaki prekidač sprema se čim ga pritisnete, a <strong>Check access</strong> jednostavnim riječima objašnjava čemu agent može pristupiti i zašto.",
+    "text": "Agent prema zadanim postavkama nema pristup ničemu osim vlastitim Nessie alatima. Uključujete aplikacije koje smije koristiti, smije li koristiti preglednik tima, računala na kojima može raditi i ima li adresu e-pošte. Svaki prekidač sprema se čim ga pritisnete, a <strong>Provjeri pristup</strong> jednostavnim riječima objašnjava čemu agent može pristupiti i zašto.",
     "figureAlt": "Kartica Access agenta s prekidačem za svaki alat i aplikaciju",
     "link": "Pogledajte <guide>kako odabrati što smije koristiti</guide> i <browsers>agente s preglednicima</browsers>."
   },
@@ -29,7 +29,7 @@
     "title": "Vi ostajete zaduženi dok agent radi",
     "items": [
       "<strong>Pratite šta radi.</strong> Oblačić prikazuje posljednju agentovu misao; otvorite ga da vidite svaki korak.",
-      "<strong>Promijenize smjer.</strong> Pišite dok radi, a on će pročitati vašu poruku u sljedećem koraku, bez počinjanja ispočetka.",
+      "<strong>Promijenite smjer.</strong> Pišite dok radi, a on će pročitati vašu poruku u sljedećem koraku, bez počinjanja ispočetka.",
       "<strong>Zaustavite ga.</strong> Jedno dugme na oblačiću ili stranici agenta.",
       "<strong>Odobrite važne radnje.</strong> Prije slanja e-pošte ili druge radnje koja traži osobu, agent pita putem kartice u razgovoru. Jedan pritisak omogućava nastavak."
     ],

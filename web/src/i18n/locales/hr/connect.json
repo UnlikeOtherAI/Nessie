@@ -3,27 +3,27 @@
     "heading": "Adresa",
     "intro": "Svaka AI aplikacija povezuje se s Nessiejem na jednoj adresi:",
     "summary": "Ništa drugo nijednoj od njih ne treba. Prijava, registracija aplikacije i odabir što smije raditi odvijaju se u Nessieju, na zaslonu koji imenuje aplikaciju i kamo će vas vratiti. Nikad ne kopirate ključ ni token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> je isti poslužitelj na svojoj API adresi, onoj koju Nessie prikazuje pod Settings › Security; oba načina rade. Sami pokrećete Nessie? Upotrijebite svoju API adresu s <code>/mcp</code> na kraju."
+    "apiAddress": "<code>{{apiEndpoint}}</code> je isti poslužitelj na svojoj API adresi, onoj koju Nessie prikazuje pod Postavke › Sigurnost; oba načina rade. Sami pokrećete Nessie? Upotrijebite svoju API adresu s <code>/mcp</code> na kraju."
   },
   "chatgpt": {
     "steps": [
-      "Otvorite <plugins>ChatGPT Plugins</plugins>, odaberite gumb plus, zatim <strong>Add custom MCP server</strong>.",
-      "Nazovite ga <strong>Nessie</strong> i pod <strong>Connection</strong> unesite <code>{{endpoint}}</code>.",
+      "Otvorite <plugins>ChatGPT Plugins</plugins>, odaberite gumb plus, zatim <strong>Dodaj prilagođeni MCP poslužitelj</strong>.",
+      "Nazovite ga <strong>Nessie</strong> i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
       "Za autentifikaciju odaberite OAuth. ChatGPT se sam registrira kod Nessieja; ništa drugo ne treba popuniti.",
-      "Potvrdite upozorenje o prilagođenim poslužiteljima, zatim <strong>Create as a plugin</strong>.",
-      "ChatGPT otvara Nessie. Ako to zatraži, prijavite se, odaberite što smije raditi i pritisnite <strong>Allow</strong>."
+      "Potvrdite upozorenje o prilagođenim poslužiteljima, zatim <strong>Stvori kao dodatak</strong>.",
+      "ChatGPT otvara Nessie. Ako to zatraži, prijavite se, odaberite što smije raditi i pritisnite <strong>Dopusti</strong>."
     ],
     "plans": "Može li dodati prilagođeni poslužitelj ovisi o vašem ChatGPT planu i, u poslovnom radnom prostoru, o tome što njegovi administratori dopuštaju. OpenAI s vremena na vrijeme mijenja te kontrole; ako su vaše drugačije, slijedite <openai>trenutačne OpenAI korake</openai> s adresom iznad."
   },
   "claude": {
     "intro": "U claude.ai, aplikaciji za desktop ili mobilnoj aplikaciji:",
     "steps": [
-      "Idite na <strong>Customize › Connectors</strong> i odaberite <strong>Add custom connector</strong>.",
+      "Idite na <strong>Prilagodi › Konektori</strong> i odaberite <strong>Dodaj prilagođeni konektor</strong>.",
       "Unesite <code>{{endpoint}}</code> kao URL poslužitelja. Polja OAuth ID klijenta i tajnu ostavite prazna.",
-      "Ako Claude pita kako da se predstavi, odaberite <strong>Register automatically</strong>.",
-      "Odaberite <strong>Connect</strong>. Claude otvara Nessie, gdje birate što smije raditi i pritiskate <strong>Allow</strong>."
+      "Ako Claude pita kako da se predstavi, odaberite <strong>Registriraj automatski</strong>.",
+      "Odaberite <strong>Poveži</strong>. Claude otvara Nessie, gdje birate što smije raditi i pritiskate <strong>Dopusti</strong>."
     ],
-    "teamPlans": "Na planu Team ili Enterprise vlasnik jednom dodaje konektor pod <strong>Organization settings › Connectors</strong>, a svaka osoba ga zatim povezuje svojim vlastitim Nessie računom. Anthropicov vodič: <anthropic>Dodavanje konektora koji nije u katalogu</anthropic>."
+    "teamPlans": "Na planu Team ili Enterprise vlasnik jednom dodaje konektor pod <strong>Postavke organizacije › Konektori</strong>, a svaka osoba ga zatim povezuje svojim vlastitim Nessie računom. Anthropicov vodič: <anthropic>Dodavanje konektora koji nije u katalogu</anthropic>."
   },
   "claudeCode": {
     "afterAdd": "Zatim u sesiji pokrenite <code>/mcp</code> i odaberite autentifikaciju; Claude Code otvara vaš preglednik. Sami ne dodajte zaglavlje <code>Authorization</code>."
@@ -52,15 +52,15 @@
   },
   "manage": {
     "heading": "Pregled i prekid onoga što ste povezali",
-    "body": "Svaka povezana aplikacija navedena je u Nessieju pod <strong>Settings › Security › Programs signed in as you</strong>, s onim što smije raditi, kojim timovima pristupa i kad je zadnji put korištena. Revoke je odmah prekida. Vlasnik organizacije vidi svaku vezu u organizaciji i može potpuno isključiti povezivanje pod <strong>Admin › Security › Programs signed in as people</strong>."
+    "body": "Svaka povezana aplikacija navedena je u Nessieju pod <strong>Postavke › Sigurnost › Programi prijavljeni kao vi</strong>, s onim što smije raditi, kojim timovima pristupa i kad je zadnji put korištena. Opozovi odmah prekida vezu. Vlasnik organizacije vidi svaku vezu u organizaciji i može potpuno isključiti povezivanje pod <strong>Administracija › Sigurnost › Programi prijavljeni kao osobe</strong>."
   },
   "trouble": {
     "heading": "Ako nešto pođe po zlu",
     "items": [
-      "<strong>„Connect Nessie again.”</strong> Isteklo je 90 dana, veza je opozvana ili ste se odjavili svugdje. Uklonite Nessie iz aplikacije i dodajte ga ponovno.",
-      "<strong>„This connection request has expired or was already answered.”</strong> Zaslon za odobrenje čeka deset minuta. Započnite povezivanje ponovno iz aplikacije.",
+      "<strong>„Ponovno poveži Nessie.”</strong> Isteklo je 90 dana, veza je opozvana ili ste se odjavili svugdje. Uklonite Nessie iz aplikacije i dodajte ga ponovno.",
+      "<strong>„Ovaj zahtjev za povezivanje je istekao ili je već odgovoreno na njega.”</strong> Zaslon za odobrenje čeka deset minuta. Započnite povezivanje ponovno iz aplikacije.",
       "<strong>Alat kaže da dopuštenje nedostaje.</strong> Niste ga označili kad ste dopustili aplikaciji. Opozovite vezu i povežite se ponovno, označivši ga.",
-      "<strong>„This connection can no longer reach the team…”</strong> Napustili ste taj tim. Ostali timovi veze i dalje rade; povežite se ponovno da ga vratite."
+      "<strong>„Ova veza više ne može doći do tima…”</strong> Napustili ste taj tim. Ostali timovi veze i dalje rade; povežite se ponovno da ga vratite."
     ]
   },
   "discover": {

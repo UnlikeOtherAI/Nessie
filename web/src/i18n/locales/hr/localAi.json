@@ -11,7 +11,7 @@
     ],
     "after": "U oba slučaja zahtjev sadrži kontekst potreban agentu za zadatak, pa stiže do tog računaloa. Odaberite hostovani model kada sadržaj ne smije stići do AI kompanije; odaberite plan ako želite napredni model koji već plaćate.",
     "figure": {
-      "alt": "Nessie Computer’s AI tab: Claude Code signed in and available to the team, Codex not installed, and a model server called Studio GPU, online.",
+      "alt": "Kartica AI u Nessie Computeru: Claude Code prijavljen i dostupan timu, Codex nije instaliran i poslužitelj modela Studio GPU, na mreži.",
       "caption": "Obje mogućnosti u jednom prozoru: Claude Code na planu vlasnika i server modela na istom računalou."
     }
   },
@@ -27,14 +27,14 @@
   "setup": {
     "title": "Postavite u pet koraka",
     "steps": [
-      "Vlasnik ili administrator organizacije otvara <strong>Admin</strong> › <strong>AI models</strong> i uključuje <strong>AI na vlastitim računaloima</strong>.",
+      "Vlasnik ili administrator organizacije otvara <strong>Administracija</strong> › <strong>AI modeli</strong> i uključuje <strong>AI na vlastitim računalima</strong>.",
       "Instalirajte Nessie Computer na mašinu i dodajte je svom timu.",
-      "Prijavljeni Codex ili Claude Code automatski se prikazuje na kartici <strong>AI</strong>. Za server modela pritisnite <strong>Add a model server</strong>, unesite naziv i adresu te navedite radi li na ovom računalou ili u vašoj lokalnoj mreži.",
-      "Otvorite <strong>Settings</strong> › <strong>Model</strong> agenta, izaberite model u odjeljku <strong>Your computers</strong> i sačuvajte.",
+      "Prijavljeni Codex ili Claude Code automatski se prikazuje na kartici <strong>AI</strong>. Za poslužitelj modela pritisnite <strong>Dodaj poslužitelj modela</strong>, unesite naziv i adresu te navedite radi li na ovom računalu ili u vašoj lokalnoj mreži.",
+      "Otvorite <strong>Postavke</strong> › <strong>Model</strong> agenta, izaberite model u odjeljku <strong>Vaša računala</strong> i sačuvajte.",
       "Postavite agentu kratko pitanje i provjerite navodi li njegova stranica računalo na kojem radi."
     ],
     "figure": {
-      "alt": "Nessie Computer’s AI tab with the Model server form: a name, the server’s address, and where it runs.",
+      "alt": "Kartica AI u Nessie Computeru s obrascem Poslužitelj modela: naziv, adresa poslužitelja i gdje radi.",
       "caption": "Dodajte poslužitelj modela u Nessie Computer pomoću njegove adrese. Radi svaki poslužitelj koji podržava OpenAI chat API."
     }
   },
@@ -48,7 +48,7 @@
   },
   "see": {
     "title": "Postavite ga",
-    "text": "Vodič s koracima, tačnim adresama koje rade i značenjem svakog statusa nalazi se u odjeljku <guide>AI models on your own computers</guide>. Instalacija aplikacije opisana je u odjeljku <setup>Set up Nessie Computer</setup>.",
+    "text": "Vodič s koracima, točnim adresama koje rade i značenjem svakog statusa nalazi se u odjeljku <guide>AI modeli na vlastitim računalima</guide>. Instalacija aplikacije opisana je u odjeljku <setup>Postavljanje Nessie Computera</setup>.",
     "cta": "Zatražite pozivnicu"
   }
 }
