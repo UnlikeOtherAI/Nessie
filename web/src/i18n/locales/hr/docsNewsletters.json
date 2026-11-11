@@ -1,0 +1,124 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Newsletter je jedna dizajnirana e-poruka poslana jednom jednom popisu kontakata, iz vašeg vlastitog sandučića. Sastavljate ga od blokova, provjeravate u vlastitom sandučiću, šaljete ili zakazujete te vidite tko ju je otvorio, što je kliknuo i tko se odjavio.",
+      "Obrasci za prijavu i obrasci za kontakt način su na koji se ljudi s vaše web-stranice dodaju na vaše popise. Agent vam može pripremiti kampanju, ali je samo osoba šalje."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> ima četiri retka: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> i <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> sadrži obrasce kojima vam ljudi pišu.",
+      "Otvorite popis kontakata i pritisnite <strong>Send a newsletter to this list</strong> ili <strong>Signup form for this list</strong>, a popis je već odabran."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Sandučić tima s kojeg šaljete, povezan pod <strong>Admin</strong> › <strong>Email addresses</strong>. Odgovori se vraćaju na njega.",
+      "Popis kontakata. Pogledajte <lists>Kontakti i CRM</lists>.",
+      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Ispisuje se u podnožju svake e-poruke."
+    ]
+  },
+  "campaign": {
+    "title": "Napišite i pošaljite kampanju",
+    "steps": [
+      "Idite na <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> i pritisnite <strong>New campaign</strong>.",
+      "Dajte joj <strong>Name</strong> za vaš tim, odaberite kome da <strong>Send to</strong>, izaberite raspored ili dizajn pod <strong>Start from</strong> i pritisnite <strong>Create campaign</strong>.",
+      "Stranica kampanje navodi što još treba pod <strong>Check before sending</strong>. Odaberite adresu <strong>From</strong> i napišite <strong>Subject</strong> i <strong>Preview text</strong>.",
+      "Pritisnite <strong>Write the email</strong>. Otvara se uređivač.",
+      "Dodajte blokove — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> i još — te postavite fontove i boje pod <strong>Email style</strong>. Sprema se dok radite. Pritisnite <strong>Done</strong> za povratak.",
+      "Pritisnite <strong>Send a test to my inbox</strong> i pročitajte je kao što će je primatelj.",
+      "Pritisnite <strong>Send…</strong>. Nessie čita popis i kaže vam tko je izostavljen i zašto. Pritisnite <strong>Send to … people</strong> ili upotrijebite <strong>Schedule…</strong> da odaberete vrijeme."
+    ],
+    "after": [
+      "U uređivaču otvorite <strong>Assistant</strong> u naslovnoj traci ili pod <strong>More page actions</strong>. Istaknuti <strong>Newsletter designer</strong> otvara se prvi: zamolite ga da napiše, preslaže ili oblikuje e-poruku. <strong>Help</strong> daje pisane upute, a <strong>Assistant</strong> nudi opću pomoć za stranicu. Zatvaranje i ponovno otvaranje vraća na Newsletter designer s razgovorom netaknutim.",
+      "E-poruke odlaze otprilike dvadeset u minuti. Poslana e-poruka se ne može povući, a poslana kampanja se ne može uređivati; upotrijebite <strong>Duplicate</strong> da iz nje započnete novu."
+    ],
+    "figure": {
+      "alt": "Uređivač newslettera s e-poštom sastavljenom od naslova, slike, teksta i gumba, te popisom blokova pokraj nje.",
+      "caption": "Uređivač: blokovi lijevo, e-pošta onako kako će izgledati u sredini."
+    }
+  },
+  "report": {
+    "title": "Pogledajte kako je kampanja prošla",
+    "text": [
+      "Otvorite poslanu kampanju. <strong>Overview</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i vratilo se, svaki u odnosu na vaš prosjek, prvih 24 sata, koje su poveznice kliknute i zašto su ljudi otišli. <strong>Recipients</strong> popisuje svaku osobu i što je učinila, a <strong>Show</strong> to sužava na, primjerice, sve koji nisu otvorili."
+    ],
+    "figure": {
+      "alt": "Izvještaj poslane kampanje, s pločicama za otvorene, kliknute, odjavljene i vraćene poruke te grafikonom prvih 24 sata.",
+      "caption": "Izvještaj uspoređuje svaku kampanju s vašim prosjekom."
+    }
+  },
+  "followUp": {
+    "title": "Neka agent prati",
+    "text": [
+      "Na kampanji <strong>Who follows up</strong> imenuje agenta ili <strong>Nobody</strong>. Agent saznaje tko je otvorio, kliknuo ili se odjavio, po jednu seriju, i može im pisati. Sve što želi poslati čeka da osoba to odobri. Postavite zadanu vrijednost za svaki newsletter ili po jednu za svaki popis pod <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Prikupljajte prijave na web-stranici",
+    "steps": [
+      "Idite na <strong>Newsletter</strong> › <strong>Signup forms</strong> i pritisnite <strong>New signup form</strong>.",
+      "Odaberite popis na koji se ljudi pridružuju pod <strong>People join</strong> — ili neka obrazac ima vlastiti novi popis — i <strong>Language</strong>. Pritisnite <strong>Create form</strong>.",
+      "Na kartici <strong>Form</strong> napišite što obrazac kaže, dodajte polje za ime ili prezime ako želite, odaberite <strong>Look</strong> i izaberite sandučić s kojeg dolazi e-poruka za potvrdu.",
+      "Pod <strong>Add to your site</strong> pritisnite <strong>Copy code</strong> i zalijepite ga na svoju web-stranicu ili podijelite <strong>Link to the form</strong> koji Nessie čuva na svom poslužitelju."
+    ],
+    "after": [
+      "Svaka prijava potvrđuje se e-poštom prije nego što se računa, pa nitko ne može biti dodan tako da netko drugi upiše njegovu adresu. Kartica <strong>Signups</strong> prikazuje svaku, označava jednokratne ili sumnjive prijave i može ponovno poslati potvrdu."
+    ]
+  },
+  "contact": {
+    "title": "Primajte poruke obrascem za kontakt",
+    "steps": [
+      "Idite na <strong>Contacts</strong> › <strong>Contact forms</strong> i pritisnite <strong>New contact form</strong>.",
+      "Odaberite popis na koji se ljudi pridružuju i <strong>Language</strong>, zatim pritisnite <strong>Create form</strong>.",
+      "Na kartici <strong>Form</strong> postavite <strong>Fields</strong> — e-poštu, ime, telefon, poruku, izbore, potvrdne okvire — i pod <strong>Tell this mailbox</strong> odaberite tko za svaku poruku dobiva e-poštu.",
+      "Kopirajte kod iz <strong>Add to your site</strong> ili podijelite poveznicu."
+    ],
+    "after": [
+      "Svaka poruka čuva se na kartici <strong>Messages</strong>, a osoba se spaja sa zapisom u vašem CRM-u ili se dodaje kao novi zapis. Potvrdni okvir za marketing nikad nije obavezan. Tko ga označi dobiva e-poštu za potvrdu, a kampanje do njega dopiru tek nakon što potvrdi."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "Kampanja koja se piše. Sprema se sama i ništa se ne šalje."
+      },
+      {
+        "term": "Scheduled",
+        "meaning": "Odlazi u prikazano vrijeme. <strong>Unschedule</strong> je vraća u nacrt."
+      },
+      {
+        "term": "Sending",
+        "meaning": "Odlazi, s koliko je dosad otišlo."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Vaš pružatelj pošte je tražio pauzu ili sandučić nije dostupan. Stranica kaže kada se nastavlja."
+      },
+      {
+        "term": "Left out",
+        "meaning": "Na popisu, ali mu nije poslano: odjavljeni, odbili marketing, prije su vraćeni, nemaju adresu ili je adresa duplicirana."
+      },
+      {
+        "term": "Taking signups",
+        "meaning": "Obrazac za prijavu radi. Prestaje kad nema popis ili sandučić za potvrdu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Svaka e-poruka sadrži podnožje s poveznicom za odjavu za popis i za svaki newsletter vašeg tima. Odjava radi odmah.",
+      "E-poruka se šalje na jeziku na kojem je napišete. Samo podnožje slijedi jezik postavljen za pošiljatelja.",
+      "Svatko u timu može pisati i slati na popise tima, s bilo kojeg sandučića s kojeg smije slati.",
+      "Slike dolaze iz jedne mape u Documents, koju odabirete pod <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Da spriječite robote na vašim obrascima, dodajte Cloudflare Turnstile ili hCaptcha pod <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}
