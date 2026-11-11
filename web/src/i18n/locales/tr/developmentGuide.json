@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": "Nessie’deki yazılım işi, bağladığınız bilgisayarlarda çalışır. Bir ajan — genellikle CTO adını verdiğiniz bir ajan — bir proje panosunda görevleri yazar ve düzenler, siz atadığınızda onları alır ve işi orada kurulu Claude Code, Codex ya da başka bir programla sizin bilgisayarlarınızdan birinde yapar. Her kodlama oturumunu olduğu anda izler ve sorduklarını tarayıcınızdan ya da telefonunuzdan yanıtlarsınız."
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>CTO ajanı:</strong> <strong>Ajanlar</strong>’dan açın ya da bulunduğu bir proje kanalında onunla konuşun.",
+      "<strong>Görev iş akışları:</strong> projenin panosunu açın, ardından <strong>Yapılandır → Pano ayarları… → Proje Yöneticisi ile kur</strong>.",
+      "<strong>Kodlama oturumları:</strong> kenar çubuğunda Projeler’in altındaki <strong>Dev</strong>. Aynı oturum sayfası <strong>Yönetici › Bilgisayarlar</strong> → bir bilgisayar → <strong>Oturumlar</strong> → <strong>İzle</strong> üzerinden açılır.",
+      "<strong>Kendiniz bir Codex oturumu başlatın:</strong> <strong>Dev</strong> → <strong>Bilgisayarlar</strong> altındaki bir bilgisayar → <strong>Yeni oturum</strong>. Yalnızca bilgisayarı bağlayan kişi bunu görür.",
+      "<strong>Bir bilgisayarı kimin kullanabileceği:</strong> <strong>Yönetici › Bilgisayarlar</strong> → bilgisayar → <strong>Ajanlar</strong> ve <strong>Kişiler</strong>. Bir proje, bilgisayarlarını <strong>Ayarlar › Bilgisayarlar</strong> altında listeler."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "İşin çalışması gereken Mac, PC ya da Linux makinesine <strong>Nessie Computer</strong>’ı kurun ve ekibinize bağlayın. <setup>kurulum rehberi</setup> adımları gösterir.",
+      "Ajanların kullanmasını istediğiniz kodlama asistanlarını — Claude Code, Codex ya da başka herhangi bir komut satırı aracını — o bilgisayarda, Nessie Computer’ın çalıştığı hesapla kurun ve oturum açın. macOS ve Linux’ta terminal oturumları ayrıca tmux gerektirir.",
+      "O bilgisayarda Nessie Computer’da <strong>Erişim</strong>’i açın ve projenin klasörünü <strong>Klasörler</strong> altına ekleyin. Claude Code, Codex ve T3 Code hemen çalışabilir; başka herhangi bir program bilgisayarda önce sizi sorar.",
+      "İş için bir panosu olan bir projeniz olsun. Projenin herhangi bir üyesi pano ayarlarını değiştirebilir."
+    ]
+  },
+  "cto": {
+    "title": "CTO ajanını kurun",
+    "intro": "CTO, sizin oluşturduğunuz ve adlandırdığınız sıradan bir Nessie ajanıdır; Nessie sizin yerinize bir tane kurmaz. Ona işi sade sözcüklerle verin; sizinle birlikte plan yapar, görevleri yazar ve kodlama işini yapar.",
+    "steps": [
+      "<strong>Ajanlar</strong>’ı açın, <strong>Yeni ajan</strong>’ı seçin ve işi <strong>Agent Designer</strong>’a tarif edin — örneğin, “Planlarımızı Web Sitesi panosunda görevlere çeviren ve bunları derleme Mac’imizde geliştiren bir CTO.”",
+      "Ajanı projenin kanalına ekleyin; böylece panoyu okuyabilir ve oradaki ekiple konuşabilir.",
+      "Bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve CTO’yu açın. Değişiklikler hemen kaydedilir.",
+      "Sohbetinde ya da proje kanalında ondan bir plan isteyin. Görev oluşturabilir, açıklamalarını ve kontrol listelerini yazabilir, etiketleyebilir ve doğru sütuna koyabilir."
+    ],
+    "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — Agent Designer’a ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez."
+  },
+  "tickets": {
+    "title": "Görevleri bir bilgisayara gönderin",
+    "intro": "Bir görev iş akışı, ajana hangi görevler üzerinde çalışacağını, bunları nasıl yapacağını ve ne zaman duracağını söyler. Proje Yöneticisi bunu sizinle birlikte kurar.",
+    "steps": [
+      "Panoyu açın, ardından <strong>Yapılandır → Pano ayarları…</strong> seçin ve <strong>Proje Yöneticisi ile kur</strong>’a basın.",
+      "Proje Yöneticisi’ne ne olması gerektiğini söyleyin — örneğin, “Bir görev CTO’ya atandığında, bir bilgisayarda derle, bir çekme isteği aç ve görevi İnceleme’ye taşı.” İş akışını kurar ve size geri okur.",
+      "Bir görevi CTO’ya atayın ya da iş akışının aldığı bir sütuna taşıyın. İş orada ve o andan itibaren başlar: sütun <strong>Ajan iş akışı: CTO</strong> gösterir ve görev, ajanı, durumunu ve ne zaman başladığını gösterir.",
+      "Ajan, kullanabileceği bilgisayarlardan birinde bir kodlama oturumu açar. Hemen <strong>Dev</strong>’de görünür."
+    ],
+    "rules": "Yeni iş yalnızca bir kişi bir görevi atadığında ya da alma sütununa taşıdığında başlar. Bir ajanın kendisinin oluşturduğu ya da taşıdığı görevler iş başlatmaz; bu yüzden CTO’nun yazdığı bir plan sizi bekler. Görevi Tamamlandı’ya — ya da iş akışının adını verdiği son sütuna — taşımak işi bitirir. Bir iş akışını ajanın sayfasından da kurabilirsiniz: <strong>Tetikleyiciler → Yeni tetikleyici → Görev değişikliği</strong>.",
+    "computers": "Her çalıştırma, ajanın kullanabileceği her kullanılabilir bilgisayara sunulur. Hiçbiri çevrimiçi değilse, ajan iş akışının söylediği gibi başka birini seçebilir ya da daha sonra tekrar bakabilir. CTO ile kendi sohbetinizde, bilgisayarlarından birinde bir şey yapmasını da doğrudan isteyebilirsiniz; bir görev gerekmez."
+  },
+  "dev": {
+    "title": "Dev’de izleyin ve yanıtlayın",
+    "intro": "<strong>Dev</strong>, erişebildiğiniz her bilgisayardaki kodlama işini listeler: ajanların başlattığı işler ve sizin kendiniz başlattığınız işler. Bir oturumu açarak sohbetini ve düz bir komut penceresi için canlı ekranını görün.",
+    "sections": "Liste dört bölümden oluşur. <strong>Bilgisayarlar</strong>, her makineyi ve işinizin ne kadarının orada olduğunu gösterir; birini açarak okumalarını ve kendi bilgisayarlarınızda Claude Code ve Codex sınırlarını görün. <strong>Etkin oturumlar</strong>, çalışanları ve önce sizi bekleyen her şeyi gösterir. <strong>Boşta oturumlar</strong> ve <strong>Tamamlanan oturumlar</strong> katlanmış olarak başlar.",
+    "rollout": "Dev, ekiplere aşamalı olarak ulaşıyor. Kenar çubuğunuzda henüz görmüyorsanız, <strong>Yönetici › Bilgisayarlar</strong>’ı açın, bilgisayarı seçin, ardından <strong>Oturumlar → İzle</strong>: aynı sayfadır, aynı düğmelerle."
+  },
+  "start": {
+    "title": "Kendiniz bir Codex oturumu başlatın",
+    "intro": "Codex’i çalıştırmak için bir göreve ihtiyacınız yoktur. Bir bilgisayarı bağlayan kişi, Dev’den o bilgisayarda bir Codex oturumu başlatabilir ve Kişisel Asistanınız sizin için başlatır.",
+    "steps": [
+      "<strong>Dev</strong>’i açın, ardından <strong>Bilgisayarlar</strong> altındaki bilgisayarı seçin.",
+      "Sayfanın üstündeki <strong>Yeni oturum</strong>’a basın.",
+      "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>.",
+      "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
+      "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
+    ],
+    "assistant": "İsteğiniz, Kişisel Asistan’ınızın sohbetinde kendi iletiniz olarak görünür ve asistan orada yanıt verir. Önce onayınıza ihtiyaç duyarsa, iletişim kutusu bunu söyler ve sohbete bağlanır. Codex başlamadıysa, iletişim kutusu nedenini söyler ve asistan sohbette açıklar.",
+    "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil."
+  },
+  "answer": {
+    "title": "Bir oturumun sorduğuna yanıt verin",
+    "intro": "Kodlama asistanları bir komut çalıştırmadan, dosyaları değiştirmeden, bir araç kullanmadan, bir yanıta ihtiyaç duyduklarında ya da bir anahtara ihtiyaç duyduklarında önce durup sorar. Her soru, oturum sohbetinin sonunda bir karttır.",
+    "steps": [
+      "<strong>Etkin oturumlar</strong>’dan oturumu açın. Satırı <strong>Onay gerekiyor</strong>, <strong>Sorusu var</strong> ya da <strong>Bir gizli bilgi istiyor</strong> yazar.",
+      "Kartı okuyun: tam komutu ve klasörü, <strong>Değişiklikleri göster</strong> ile dosyaları ya da soruyu.",
+      "Asistanın sunduğu düğmelerden birine basın. Kart, bilgisayarın yanıtınızı ne zaman kabul ettiğini söyler.",
+      "Bunun yerine yönlendirmek için mesaj alanına yazın ve <strong>Gönder</strong>’e basın. Bir onay beklerken düğme <strong>Reddet ve gönder</strong> yazar: isteği reddeder ve mesajınızı asistana bir sonraki talimat olarak verir."
+    ],
+    "headers": {
+      "asks": "Ne zaman sorar",
+      "answer": "Yapabilecekleriniz"
+    },
+    "rows": [
+      {
+        "asks": "Bir komut çalıştırmak",
+        "answer": "<strong>Onayla</strong>, <strong>Bu oturum için onayla</strong>, <strong>Reddet</strong> ya da <strong>Turu durdur</strong>"
+      },
+      {
+        "asks": "Dosyaları değiştirmek",
+        "answer": "<strong>Değişiklikleri göster</strong> ile kontrol edin, ardından bir komutta olduğu gibi yanıtlayın"
+      },
+      {
+        "asks": "Bir araç kullanmak",
+        "answer": "<strong>İzin ver</strong>, <strong>Bu oturum için izin ver</strong> ya da <strong>Reddet</strong>"
+      },
+      {
+        "asks": "Sorulara yanıt vermek",
+        "answer": "Bir yanıt seçin ya da yazın; <strong>Önceki</strong> ve <strong>Sonraki</strong> ile gezinin, ardından <strong>Gönder</strong>"
+      },
+      {
+        "asks": "Bir gizli bilgisi olmak, örneğin bir API anahtarı",
+        "answer": "Kendi alanına yapıştırıp kaydedin. Doğrudan bilgisayara gider, asla sohbette görünmez ve Nessie onu saklamaz"
+      }
+    ],
+    "alerts": "Başka bir yerdeyken de haberiniz olur: Nessie açıkken <strong>Oturumu aç</strong> yazan bir bildirim ve bilgisayarınızdaki bir oturum sizi beklediğinde, turunu tamamladığında, başarısız olduğunda ya da kapandığında zil simgenizde bir kayıt. <strong>Ayarlar › Bildirimler › Kodlama oturumları</strong>, cihazlarınızdaki anlık bildirimleri açar ya da kapatır."
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "headers": {
+      "word": "Ekranda",
+      "meaning": "Anlamı"
+    },
+    "rows": [
+      {
+        "word": "Sizi bekliyor",
+        "meaning": "Oturum yanıtınızı ya da bir sonraki mesajınızı bekliyor."
+      },
+      {
+        "word": "Çalışıyor",
+        "meaning": "Başlıyor ya da çalışıyor. Yapılacak bir şey yok."
+      },
+      {
+        "word": "Boşta",
+        "meaning": "Canlı durumunu bilgisayarın göremediği, genellikle Nessie dışında başlatılmış kayıtlı bir sohbet."
+      },
+      {
+        "word": "Tamamlandı",
+        "meaning": "Kesildi, başarısız oldu ya da kapatıldı."
+      },
+      {
+        "word": "Codex’te onay bekleniyor",
+        "meaning": "Soru, o bilgisayardaki programın kendi penceresine ait. Orada yanıtlayın."
+      },
+      {
+        "word": "Nessie dışında başlatıldı",
+        "meaning": "Siz ya da biri bu oturumu doğrudan bilgisayarda başlattı."
+      },
+      {
+        "word": "Yalnızca okuma",
+        "meaning": "Oturum sizinle paylaşıldı. Yalnızca bilgisayarı bağlayan kişi yanıtlayabilir ya da girdi gönderebilir."
+      },
+      {
+        "word": "Bilgisayarda duraklatıldı",
+        "meaning": "Sahibi Nessie Computer’da duraklattı. İş, orada devam ettirilene kadar bekler."
+      },
+      {
+        "word": "Kapatıldı",
+        "meaning": "Nessie’de duraklatıldı. Biri yeniden açana kadar ajanlar onu kullanamaz."
+      },
+      {
+        "word": "Yanıt vermiyor",
+        "meaning": "Bilgisayar uyku modunda ya da Nessie Computer çalışmıyor. Yanıtlar, yeniden bağlanana kadar bekler."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Bilgisayarınızda zaten bulunan Claude Code ve Codex oturumları",
+    "text": "Nessie, bağlı bir bilgisayarda kendiniz başlattığınız Claude Code ve Codex sohbetlerini de bulur. Dev’de <strong>Nessie dışında başlatıldı</strong> olarak işaretlenirler; genellikle Boşta altında, çünkü bilgisayar çalışıp çalışmadıklarını her zaman söyleyemez. O bilgisayara erişimi olan ajanlar bunları okuyabilir ve onlara mesaj gönderebilir.",
+    "switch": "Anahtar bilgisayardadır: Nessie Computer’da <strong>Erişim → Kodlama asistanları → Ajanların Claude Code ve Codex sohbetlerinizi okumasına ve bunlara mesaj göndermesine izin ver</strong>. Kapatmak sohbetleri çalışır durumda bırakır.",
+    "send": "Onlara gönderme deneysel bir özelliktir: <strong>Codex için kuyruğa al</strong> mesajınızı Codex kuyruğuna ekler, <strong>Claude’a gönder</strong> ise Nessie’den mesaj almak üzere ayarlanmış bir Claude Code oturumuna ulaşır. Nessie, bunlardan herhangi birinin mesajı ne zaman okuduğunu doğrulayamaz. Böyle bir programda bekleyen bir istek, o programda yanıtlanır."
+  },
+  "sharing": {
+    "title": "Bir bilgisayarı paylaşın",
+    "intro": "Bir bilgisayar başlangıçta yalnızca sizindir. <strong>Yönetici › Bilgisayarlar</strong> altındaki sayfasından ya da listede yanındaki <strong>Erişim</strong> menüsünden paylaşın.",
+    "steps": [
+      "<strong>Kişiler</strong> altında, ekibinizdeki <strong>Herkes</strong>’i açın ya da <strong>Kişi ekle</strong>’yi seçip her kişiye <strong>Kullanabilir</strong> ya da <strong>Yönetici</strong> verin.",
+      "<strong>Projeler</strong> altında, bir projenin üyelerinin o projenin işi için bilgisayarı kullanmasına izin vermek üzere <strong>Proje ekle</strong>’yi seçin.",
+      "<strong>Ajanlar</strong> altında, bilgisayarı kullanabilecek her ajanı açın."
+    ],
+    "who": "Bir bilgisayarı kullanabilen kişiler, kendi işleri için üzerinde izinli herhangi bir ajanı başlatabilir. Bir <strong>Yönetici</strong> ayrıca ajanlarını, paylaşımını ve yaşam döngüsünü de yönetir. Ekiple ya da bir projeyle paylaşmak, ekibin yöneticilerinin de onu yönetmesine izin verir. Bir bilgisayarı kullanmak, orada kimsenin başka sohbetini açmaz.",
+    "drive": "Bir bilgisayardaki her oturum, onu bağlayan kişi adına çalışır. Bu kişi isteklerini yanıtlar, ona girdi gönderir ve oturumu kapatır. Bir oturumun paylaşıldığı kişiler, sohbeti ve kartları düğmesiz olarak okuyabilir."
+  },
+  "pause": {
+    "title": "Bir bilgisayarı duraklatın ya da kapatın",
+    "headers": {
+      "action": "Eylem",
+      "where": "Nerede",
+      "effect": "Ne yapar"
+    },
+    "rows": [
+      {
+        "action": "<strong>Duraklat</strong> / <strong>Sürdür</strong>",
+        "where": "Nessie Computer, menü çubuğunda ya da bildirim alanında",
+        "effect": "Ajanlar bu bilgisayarda yeni hiçbir şey başlatmaz. Zaten başlamış işler biter. Nessie <strong>Bilgisayarda duraklatıldı</strong> gösterir. Bir ekibi ya da hepsini duraklatabilirsiniz."
+      },
+      {
+        "action": "<strong>Şimdilik kapat</strong> / <strong>Aç</strong>",
+        "where": "Nessie, bilgisayarın <strong>Kapat ya da kaldır</strong> menüsü",
+        "effect": "Nessie, bilgisayar yeniden açılana kadar ona hiçbir iş göndermez."
+      },
+      {
+        "action": "<strong>Bağlantıyı kes</strong> ya da <strong>Nessie’den kaldır</strong>",
+        "where": "Nessie, aynı menü",
+        "effect": "Bağlantıyı kalıcı olarak sonlandırır. Kullanmak için bilgisayarı yeniden bağlayın."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "<strong>Programlar sizin adınıza çalışır.</strong> Bir ajanın başlattığı bir kodlama asistanı, bilgisayar sahibinin hesabı altında, o hesabın dosyaları ve oturumlarıyla çalışır. Nessie Computer’daki program kuralları hangi programların başlayabileceğine karar verir; başlatıldıktan sonra bir programın ne yaptığını sınırlamazlar.",
+      "<strong>Kurallar bilgisayarda yaşar.</strong> Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca Nessie Computer’da ayarlanır. Nessie, ekipteki hangi kişilerin ve ajanların bilgisayarı kullanabileceğine karar verir.",
+      "<strong>Terminaller izlenir, içlerine yazılmaz.</strong> Düz bir komut penceresi Nessie’de canlı ekranını gösterir; Nessie’den kimse içine yazamaz.",
+      "<strong>Her ekip bağımsızdır.</strong> Bir ekibe bağlı bir bilgisayar, aynı kişi için bile başka bir ekipte asla görünmez.",
+      "<strong>İzlemek hiçbir şey başlatmaz.</strong> Bir oturumu açmak onu yalnızca okur. <strong>Kapat</strong>’a yalnızca bilgisayarı bağlayan kişi basabilir."
+    ],
+    "more": "Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>. Daha geniş resim için <article>Nessie ile yazılım geliştirme</article> yazısını okuyun."
+  },
+  "figures": {
+    "session": {
+      "alt": "Dev’de bir kodlama oturumu: solda oturumların listesi, sağda Claude Code’un projenin testlerini çalıştırmak istediğini gösteren kart; Onayla, Bu oturum için onayla, Reddet ve Turu durdur ile.",
+      "caption": "Onay bekleyen bir oturum. Kart, tam komutu ve çalıştığı klasörü gösterir."
+    },
+    "phone": {
+      "alt": "Telefonda aynı onay kartı; komut ve dört düğmeyle.",
+      "caption": "Telefondan aynı yanıt."
+    },
+    "people": {
+      "alt": "Nessie’de bir bilgisayarın Kişiler sekmesi: ekibindeki herkes için bir anahtar, sahip ve Kullanabilir izni olan bir kişi ve bir proje.",
+      "caption": "Kişiler, bilgisayarı kimin kullanabileceğine; Ajanlar ise hangi ajanların kullanabileceğine karar verir."
+    }
+  }
+}
