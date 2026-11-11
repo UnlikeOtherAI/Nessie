@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "新闻简报是一封精心设计的电子邮件，从你自己的邮箱发出，一次发送给一个联系人列表。你可以用模块搭建它，先发送到自己的收件箱进行测试，然后发送或安排发送，并查看谁打开了它、点击了什么，以及谁退订了。",
+      "注册表单和联系表单是人们从你的网站加入你的列表、或与你联系的途径。智能体可以替你准备营销活动，但只有人才能将其发出。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>客户</strong> › <strong>新闻简报</strong>下有四行：<strong>营销活动</strong>、<strong>成效</strong>、<strong>注册表单</strong>和<strong>设置</strong>。",
+      "<strong>客户</strong> › <strong>联系人</strong> › <strong>联系表单</strong>保存着人们用来与你联系的表单。",
+      "打开某个联系人列表，然后按下<strong>向此列表发送新闻简报</strong>或<strong>此列表的注册表单</strong>，该列表已预先选定。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "一个用于发送的团队邮箱，需在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接。回复会返回到该邮箱。",
+      "一个联系人列表。参阅<lists>联系人与 CRM</lists>。",
+      "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。"
+    ]
+  },
+  "campaign": {
+    "title": "撰写并发送营销活动",
+    "steps": [
+      "前往<strong>客户</strong> › <strong>新闻简报</strong> › <strong>营销活动</strong>，然后按下<strong>新建营销活动</strong>。",
+      "为其填写便于团队识别的<strong>名称</strong>，选择<strong>发送给</strong>的对象，在<strong>从以下开始</strong>下选择版式或设计，然后按下<strong>创建营销活动</strong>。",
+      "营销活动页面会在<strong>发送前检查</strong>下列出仍需完成的事项。选择<strong>发件人</strong>地址，并填写<strong>主题</strong>和<strong>预览文字</strong>。",
+      "按下<strong>撰写邮件</strong>。编辑器随即打开。",
+      "添加模块——<strong>标题</strong>、<strong>文本</strong>、<strong>图片</strong>、<strong>按钮</strong>、<strong>分栏</strong>等——并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。",
+      "按下<strong>将测试邮件发送到我的收件箱</strong>，并以收件人的视角阅读它。",
+      "按下<strong>发送…</strong>。Nessie 会读取列表，并告诉你哪些人被排除在外以及原因。按下<strong>发送给 … 人</strong>，或使用<strong>安排…</strong>选择发送时间。"
+    ],
+    "after": [
+      "在编辑器中，打开标题栏中或<strong>更多页面操作</strong>下的<strong>助手</strong>。高亮显示的<strong>新闻简报设计师</strong>会首先打开：请它撰写、重新排列或设置邮件样式。<strong>帮助</strong>提供书面指引，<strong>助手</strong>则提供页面的一般帮助。关闭后重新打开，会回到新闻简报设计师，并保留你的对话。",
+      "邮件的发送速度大约为每分钟二十封。已发送的邮件无法撤回，已发送的营销活动也无法再编辑；请使用<strong>复制</strong>，以它为基础新建一个营销活动。"
+    ],
+    "figure": {
+      "alt": "新闻简报编辑器，其中的邮件由标题、图片、文本和按钮组成，旁边是模块列表。",
+      "caption": "编辑器：左侧是模块，中间是邮件发送后的呈现效果。"
+    }
+  },
+  "report": {
+    "title": "查看营销活动的成效",
+    "text": [
+      "打开一个已发送的营销活动。<strong>概览</strong>会显示打开、点击、退订和退回的数量，并分别与你的平均水平进行比较，还包括前 24 小时的情况、哪些链接被点击，以及人们离开的原因。<strong>收件人</strong>列出每个人及其操作，使用<strong>显示</strong>可将列表缩小到例如所有未打开邮件的人。",
+      "<strong>重新发送…</strong>会将营销活动再次发送给此后加入列表的人，或未打开邮件的人。<strong>新闻简报</strong> › <strong>成效</strong>则可以比较你在所选时间段内的所有营销活动。"
+    ],
+    "figure": {
+      "alt": "已发送营销活动的报告，包含打开、点击、退订和退回的数据卡片，以及前 24 小时的图表。",
+      "caption": "报告会将每个营销活动与你的平均水平进行比较。"
+    }
+  },
+  "followUp": {
+    "title": "让智能体负责跟进",
+    "text": [
+      "在营销活动中，<strong>由谁跟进</strong>可指定一个智能体，或选择<strong>无人</strong>。智能体会分批获知谁打开了邮件、点击了链接或退订了，并可以向他们发送消息。它想发送的任何内容，都需要等待人批准。若要为每份新闻简报设置默认值，或为每个列表分别设置，请前往<strong>设置</strong> › <strong>由谁跟进</strong>。"
+    ]
+  },
+  "signup": {
+    "title": "在你的网站上收集注册",
+    "steps": [
+      "前往<strong>新闻简报</strong> › <strong>注册表单</strong>，然后按下<strong>新建注册表单</strong>。",
+      "在<strong>人员加入到</strong>下选择人们加入的列表——或让表单使用其自己的新列表——并选择<strong>语言</strong>。按下<strong>创建表单</strong>。",
+      "在<strong>表单</strong>选项卡上，撰写表单的说明文字，如需要可添加名字或姓氏字段，选择<strong>外观</strong>，并选择确认邮件从哪个邮箱发出。",
+      "在<strong>添加到你的网站</strong>中，按下<strong>复制代码</strong>并粘贴到你的网站中，或分享 Nessie 托管的<strong>表单链接</strong>。"
+    ],
+    "after": [
+      "每次注册都需先通过电子邮件确认才会生效，因此不会有人借由他人输入自己的地址而被添加。<strong>注册</strong>选项卡会显示每一条注册，标记一次性或可疑的注册，并可以重新发送确认邮件。"
+    ]
+  },
+  "contact": {
+    "title": "用联系表单接收消息",
+    "steps": [
+      "前往<strong>联系人</strong> › <strong>联系表单</strong>，然后按下<strong>新建联系表单</strong>。",
+      "选择人们加入的列表以及<strong>语言</strong>，然后按下<strong>创建表单</strong>。",
+      "在<strong>表单</strong>选项卡上设置<strong>字段</strong>——电子邮箱、姓名、电话、消息、选项、复选框——并在<strong>通知此邮箱</strong>下，选择每条消息应向谁发送邮件。",
+      "从<strong>添加到你的网站</strong>中复制代码，或分享链接。"
+    ],
+    "after": [
+      "每条消息都会保存在<strong>消息</strong>选项卡中，该人会被匹配到你 CRM 中的某条记录，或作为新记录添加。营销复选框绝不会是必填项。勾选它的人会收到确认邮件，营销活动只会在其确认之后才会发送给他们。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "草稿",
+        "meaning": "正在撰写的营销活动。它会自动保存，且不会发送任何内容。"
+      },
+      {
+        "term": "已安排",
+        "meaning": "它会在所示时间发出。<strong>取消安排</strong>会将其恢复为草稿。"
+      },
+      {
+        "term": "发送中",
+        "meaning": "正在发出，并显示目前已发出的数量。"
+      },
+      {
+        "term": "已暂停",
+        "meaning": "你的邮件服务商要求暂停，或无法连接到该邮箱。页面会说明何时恢复。"
+      },
+      {
+        "term": "被排除",
+        "meaning": "在列表中但未被发送：已退订、拒绝营销、之前已退回、没有地址，或地址重复。"
+      },
+      {
+        "term": "正在接收注册",
+        "meaning": "注册表单正常工作。若没有列表或没有用于确认的邮箱，它便会停止。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "每封邮件的页脚都包含针对该列表以及你团队的每份新闻简报的退订链接。退订会立即生效。",
+      "邮件以你撰写时所用的语言发送。只有页脚遵循发件人所设置的语言。",
+      "团队中的任何人都可以撰写并发送给团队的列表，只要使用他们获准发送的邮箱。",
+      "图片来自“文档”中的一个文件夹，你可以在<strong>设置</strong> › <strong>图片</strong>下选择该文件夹。",
+      "若要阻止机器人提交你的表单，请在<strong>设置</strong> › <strong>垃圾信息防护</strong>下添加 Cloudflare Turnstile 或 hCaptcha。"
+    ]
+  }
+}
