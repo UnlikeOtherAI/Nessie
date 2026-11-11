@@ -44,12 +44,13 @@
   "columns": {
     "title": "Veerud",
     "text": [
-      "Iga veerg kuulub etappi: <strong>Teha</strong>, <strong>Töös</strong>, <strong>Ülevaatus</strong> või <strong>Valmis</strong>. Etapp on see, millele pileti staatus järgneb, nii et agendid ja kinnitused töötavad edasi, olenemata sellest, mida veergu nimetad."
+      "Kohandatud tahvlid kasutavad sinu valitud veerunimesid. Etappide ja allika olekute sidumise juhtnupud ilmuvad ainult siis, kui tahvlil on ühendatud allikas. Olemasolevad pileti staatused ja agentide töövood säilivad, kui veerge ümber nimetad või järjestad. Selle loendi järjekord on tahvli vasakult paremale järjekord."
     ],
     "steps": [
       "Ava <strong>Tahvli seaded…</strong> → <strong>Veerud</strong>.",
-      "Lisamiseks kirjuta nimi <strong>Lisa veerg</strong> kõrvale, vali selle etapp ja vali <strong>Lisa veerg</strong>. Emoji on valikuline.",
-      "Veeru ümbernimetamiseks muuda selle nime; liiguta seda noolte abil; muuda selle etappi selle kõrval oleva menüüga.",
+      "Lisamiseks kirjuta nimi <strong>Lisa veerg</strong> kõrvale ja vali <strong>Lisa veerg</strong>. Emoji on valikuline.",
+      "Veeru ümbernimetamiseks muuda selle nime. Järjekorra muutmiseks lohista selle kolme riba käepidet üles või alla. Klaviatuuriga fokusseeri käepide, vajuta tühikut, kasuta üles- ja allanooli ning vajuta tühikut uuesti, et see paigutada. Esc tühistab liigutamise.",
+      "Kui sellel tahvlil on ühendatud allikas, vali iga veeru etapp ja välised olekud, mida see näitab. Teistele tahvlitele ühendatud allikad siia sidumise juhtnuppe ei lisa; vaata <sources>Ühendatud tahvli allikad</sources>.",
       "<strong>Kustuta</strong> eemaldab veeru. Selle piletid liiguvad sama etapi esimesse veergu; ühtegi tööd ei kustutata."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Pileti tüübid ja epicud",
     "text": [
-      "Pileti tüüp ütleb, mis pilet on: viga, funktsioon, disainitöö. Igal tahvlil on oma tüübid; uus tahvel algab tüüpidega Bug, Feature ja Epic. Halda neid jaotises <strong>Tahvli seaded…</strong> → <strong>Tüübid</strong>: <strong>Uus tüüp</strong> lisab ühe nime, värvi ja märgiga, ning iga tüüpi saab ümber nimetada, uuesti värvida, ümber järjestada või kustutada. Tüübi kustutamisel küsitakse, millise tüübi peaksid selle piletid selle asemel võtma."
+      "Pileti tüüp ütleb, mis pilet on: viga, funktsioon, disainitöö. Igal tahvlil on oma tüübid; uus tahvel algab tüüpidega Bug, Feature ja Epic. Ava <strong>Tahvli seaded…</strong> → <strong>Tüübid</strong>. Vali tüübi kõrval pliiatsi nupp <strong>Muuda</strong>, muuda selle nime ja vali <strong>Salvesta</strong> või <strong>Tühista</strong>. Värvi ja märgi juhtnupud muudavad seda, kuidas see kuvatakse. Järjesta tüüpe, lohistades sama kolme riba käepidet nagu vahekaardil Veerud; klaviatuuri juhtnupud töötavad samamoodi. See on järjekord, mida näidatakse piletile tüübi valimisel.",
+      "<strong>Uus tüüp</strong> lisab ühe nime, värvi ja märgiga. Tüüp on kas tavaline pilet või epic, mis valitakse selle loomisel. Tüübi kustutamisel küsitakse, millise tüübi peaksid selle piletid selle asemel võtma."
     ]
   },
   "epics": {

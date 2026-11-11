@@ -13,8 +13,10 @@
     "title": "Alusta vestlust",
     "steps": [
       "Ava agent menüüst või vajuta agendi lehel <strong>Ava vestlus</strong>.",
-      "Vali varasem vestlus või vajuta <strong>Uus vestlus</strong>. Iga vestlus säilitab oma konteksti, seega on uus teema parem alustada otsast peale.",
-      "Kirjuta, mida vajad, nagu kolleegile, ja lisa failid, kui need aitavad. <strong>Proovi küsida</strong> pakub tühjas vestluses mõned mõtted.",
+      "Agendi avalehel on sõnumikast. Kirjuta sinna, mida vajad, nagu kolleegile, ja lisa failid, kui need aitavad. Arvutis võid kirjutada kohe, kui leht avaneb; telefonis on kast ekraani allosas.",
+      "Saada see. See alustab uut vestlust, mille esimeseks sõnumiks on sinu sõnum, ja avab selle. Iga vestlus säilitab oma konteksti, seega on uue teema parem alustada just nii.",
+      "Või vajuta küsimust jaotises <strong>Proovi küsida</strong>, et saata see esimese sõnumina. Enne kui oled agendiga rääkinud, pakub ta ühte küsimust; pärast seda kolme, mis on valitud sinu hiljutistest vestlustest temaga.",
+      "Varasema teemaga jätkamiseks vali selle vestlus loendist. <strong>Uus vestlus</strong> selles loendis avab tühja vestluse.",
       "Agent vastab vestluses. Tema olek kuvatakse iga vestluse kõrval loendis."
     ]
   },
@@ -80,6 +82,22 @@
       "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse."
     ]
   },
+  "files": {
+    "title": "Leia vestlusest fail",
+    "intro": "Iga vestluses saadetud fail, olgu selle saatnud sina, keegi teine või agent, on tema vahekaardil <strong>Failid</strong>. Ei pea tagasi kerima sõnumi juurde, millega see tuli.",
+    "steps": [
+      "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
+      "Failid kuvatakse kaartidena, uusimad esimesena. Pilt näitab ennast; iga muu fail näitab oma tüübi ikooni. Faili nimi on iga kaardi all ja täisnimi ilmub, kui osutad sellele.",
+      "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>.",
+      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel."
+    ],
+    "notes": [
+      "Agendi puhul hõlmab vahekaart kõiki sinu vestlusi temaga ja nende vastuselõimi, mitte ainult avatud vestlust.",
+      "Vestluses ühe agendiga ilmub vahekaardi ülaossa link agendi nimega, näiteks <strong>Scouti dokumendid</strong>. See avab dokumendid, mida agent hoiab oma lehel. See on mõeldud inimeste loodud agentidele, kui sul on lubatud nende dokumente avada. Isiklikul assistendil ja muudel sisseehitatud agentidel ei ole omi dokumente, seega nende vestlustes linki ei ole.",
+      "Näed ainult faile, mida võid avada. Kustutatud sõnumi fail enam ei ilmu loendisse.",
+      "Vahekaardi avamise ajal saadetud fail ilmub järgmisel vahekaardi avamisel."
+    ]
+  },
   "failures": {
     "title": "Kui midagi läheb valesti",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Sinu vestlus isikliku assistendiga või sisseehitatud agendiga on ainult sinu oma ja seal töötab agent sinu õigustega.",
       "Agendid vastavad nii pikalt, nagu kolleeg vastaks. Küsi rohkem üksikasju ja nad annavad.",
+      "Kui vestlust ei saa alustada, jääb sinu sõnum kasti ja põhjus ilmub selle kohale, nii et midagi, mida kirjutasid, ei kao.",
+      "Kui oled agendiga vestelnud, näitab tema avaleht all nurgas <strong>Alusta viimasest vestlusest</strong>. Kui see on sees, avab agendi valimine menüüst sinu viimase vestluse avalehe asemel. Avalehele tagasi pääsed, valides agendi uuesti sellest vestlusest; seal saad selle välja lülitada.",
       "Agent saab ajastada tööd hiljemaks, kui palud; vaata <automations>päästikud ja automaatika</automations>.",
-      "Agendi, tema tööriistade ja mudeli seadistamise kohta vaata <agents>agente</agents>."
+      "Agendi juhiste, tööriistade ja mudeli lugemiseks või muutmiseks vajuta vestluse pealkirjaribal <strong>Ava agendi leht</strong>; vaata <agents>agente</agents>."
     ]
   }
 }
