@@ -89,7 +89,9 @@ export const judgeRuns = async (out: string, corpus: BenchCorpus, input: {
       }
     }
     await Promise.all(Array.from({ length: input.concurrency }, worker))
-    const judged: JudgedRun = { depth: RECALL_GATE_DEPTH, engine: run.engine, results, size: run.size, store: run.store }
+    const judged: JudgedRun = {
+      depth: RECALL_GATE_DEPTH, engine: run.engine, results, size: run.size, store: run.store,
+    }
     writeFileSync(judgedPath(out, run), JSON.stringify(judged))
     console.log(`judged ${run.engine} ${run.store} at ${run.size}: ${results.length} prompts, `
       + `${results.filter(result => !result.answered).length} unanswered, in `

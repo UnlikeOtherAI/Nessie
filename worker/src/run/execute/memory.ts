@@ -474,7 +474,8 @@ export const retrieveRunRecall = async (
     conversation?: readonly StoredConversationMessage[] } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
-    const judge = createRecallJudge(deps, context, payload, { conversation: options.conversation ?? [], request: prompt })
+    const judge = createRecallJudge(deps, context, payload,
+      { conversation: options.conversation ?? [], request: prompt })
     const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
       { ...options, judge })
     const candidates = learned
