@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Kiekvieną agento atsakymą parašo DI modelis. „Nessie“ tai paprastai yra modelis, kurį siūlo jūsų organizacija ir kuriam mokama komandos kreditais. Bet daugelis komandų jau moka už Codex ar Claude Code, o kai kurios paleidžia savo modelius savo kompiuteriuose. „Nessie Computer“ leidžia jūsų agentams naudoti bet kurį iš jų.",
+    "Agentas nekeliauja. Jo instrukcijos, įrankiai, leidimai, atmintis ir pokalbiai lieka „Nessie“, o „Nessie“ vis tiek nusprendžia, ką jis gali skaityti ir daryti. Keliauja tik kiekvieno atsakymo rašymas: į planą, kurį mokate, arba į modelį, kurį talpinate patys."
+  ],
+  "ways": {
+    "title": "Du būdai, ir jie nėra tas pats",
+    "items": [
+      "<strong>Jūsų pačių DI planas.</strong> Codex ar Claude Code, prisijungę jūsų kompiuteryje. „Nessie Computer“ perduoda programai kiekvieną užklausą, o programa ją siunčia OpenAI ar Anthropic pagal jūsų planą. Modelis vis tiek veikia jų debesyje. Keičiasi tik tai, kas moka: jūsų planas, be „Nessie“ mokesčio ir be komandos kreditų.",
+      "<strong>Modelis, kurį talpinate patys.</strong> Svoriai veikia jūsų kontroliuojamoje aparatinėje įrangoje: Ollama ar bet kuris serveris, kalbantis OpenAI pokalbių API — llama.cpp, LM Studio, vLLM ar jūsų pačių serveris, pavyzdžiui Strata. Jis gali veikti pačiame kompiuteryje arba kitoje mašinoje jūsų biuro tinkle. Užklausos keliauja iš „Nessie Computer“ tik į tą serverį ir niekur kitur."
+    ],
+    "after": "Bet kuriuo atveju užklausa neša agentui darbui reikalingą kontekstą, todėl ji pasiekia tą kompiuterį. Pasirinkite talpinamą modelį, kai žodžiai neturi pasiekti DI kompanijos; pasirinkite planą, kai norite pažangaus modelio, už kurį jau mokate.",
+    "figure": {
+      "alt": "„Nessie Computer“ DI skirtukas: Claude Code prisijungęs ir prieinamas komandai, Codex neįdiegtas, ir modelio serveris, vadinamas Studio GPU, prisijungęs.",
+      "caption": "Abu būdai viename lange: Claude Code veikia pagal savininko planą, o modelio serveris yra tame pačiame kompiuteryje."
+    }
+  },
+  "how": {
+    "title": "Kaip tai veikia",
+    "text": "„Nessie Computer“ veikia jūsų mašinoje ir išlieka prijungta prie „Nessie“. Kai agentui reikia atsakymo, „Nessie“ sudaro užklausą ir perduoda ją tuo ryšiu žemyn. „Nessie Computer“ ją perduoda programai ar modelio serveriui ir grąžina atsakymą. Nieko jūsų tinkle nereikia atverti į internetą.",
+    "items": [
+      "Modelis tik rašo. Kai jis nori naudoti įrankį, „Nessie“ paleidžia įrankį su paties agento leidimais, kaip ir su bet kuriuo kitu modeliu.",
+      "Atsarginio varianto nėra. Jei kompiuteris išjungtas arba modelio nebėra, agentas pasako priežastį ir laukia; jis niekada tyliai neperjungia į debesies modelį.",
+      "Vienas kompiuteris, viena eilė. Užklausos iš visų, kurie naudoja tą kompiuterį, eina paeiliui."
+    ]
+  },
+  "setup": {
+    "title": "Nustatykite per penkis žingsnius",
+    "steps": [
+      "Organizacijos savininkas ar administratorius atidaro <strong>Administravimas</strong> › <strong>DI modeliai</strong> ir įjungia <strong>DI žmonių kompiuteriuose</strong>.",
+      "Įdiekite Nessie Computer mašinoje ir pridėkite ją prie savo komandos.",
+      "Codex ar Claude Code, prisijungę ten, savaime atsiranda savo <strong>DI</strong> skirtuke. Modelio serveriui paspauskite <strong>Pridėti modelio serverį</strong>, suteikite jam pavadinimą ir adresą bei nurodykite, ar jis veikia šiame kompiuteryje, ar jūsų vietiniame tinkle.",
+      "Atidarykite savo agento <strong>Nustatymai</strong> › <strong>Modelis</strong>, pasirinkite modelį skiltyje <strong>Jūsų kompiuteriai</strong> ir išsaugokite.",
+      "Paklauskite agento ko nors trumpo ir patikrinkite, ar jo puslapyje nurodytas kompiuteris, kuriame jis veikia."
+    ],
+    "figure": {
+      "alt": "„Nessie Computer“ DI skirtukas su modelio serverio forma: pavadinimas, serverio adresas ir kur jis veikia.",
+      "caption": "Pridėkite modelio serverį „Nessie Computer“ pagal jo adresą. Tinka bet koks serveris, atsakantis į OpenAI pokalbių API."
+    }
+  },
+  "control": {
+    "title": "Kas sprendžia",
+    "items": [
+      "Organizacija nusprendžia, ar žmonės apskritai gali naudoti DI savo kompiuteriuose, ir gali tai užrakinti visoms komandoms.",
+      "Tik kompiuterio savininkas pasirenka jo DI, ir tik savo agentams. Pasirinkimas ir išsaugojimas yra patvirtinimas.",
+      "Komandos agentas veikia kieno nors kompiuteryje tik jo komandos draugams, kol jie bendrina tą kompiuterį su komanda. Bendrinimą galima bet kada nutraukti."
+    ]
+  },
+  "see": {
+    "title": "Nustatykite",
+    "text": "Žingsnis po žingsnio vadovas su tikrais veikiančiais adresais ir tuo, ką reiškia kiekviena būsena, yra <guide>DI modeliai jūsų kompiuteriuose</guide>. Programėlės diegimas aprašytas <setup>Nustatyti Nessie Computer</setup>.",
+    "cta": "Prašyti kvietimo"
+  }
+}
