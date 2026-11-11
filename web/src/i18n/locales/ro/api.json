@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Ce este API",
+    "oneApi": "Nessie are o singură API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și Nessie Computer sunt toți clienți obișnuiți ai acesteia, iar nimic din ce pot face nu este accesibil altfel. Este o API JSON peste un server Fastify, nu este GraphQL și nu are un subset separat „public”: suprafața pe care o apelează propriile dvs. scripturi este aceeași pe care o apelează produsul.",
+    "versioning": "Calea nu conține niciun segment de versiune. Fiecare rută se află sub <code>/api</code>, cu excepția endpoint-ului MCP de intrare, <code>POST /mcp</code>, și a câtorva documente de descoperire sub <code>/.well-known/</code>. Compatibilitatea se asigură prin simplul adăugare de câmpuri, astfel încât un client care ignoră ce nu recunoaște continuă să funcționeze."
+  },
+  "baseUrl": {
+    "heading": "URL de bază",
+    "origin": "Nessie Cloud servește API-ul la https://api.nessie.works. Găzduirea proprie a platformei este destinată clienților enterprise; URL-ul ei de bază este originea pe care o servește implementarea lor pentru API — operatorul o setează ca <code>NESSIE_API_PUBLIC_URL</code>, iar aceeași valoare este cea pe care o folosește API-ul când trebuie să creeze un URL absolut propriu. Pe instanța pe care o rulăm noi, acesta este <code>https://api.nessie.works</code>; o instanță de dezvoltare pornită cu <code>pnpm dev</code> răspunde la <code>http://localhost:5454</code>.",
+    "cors": "Aplicația web de administrare are o origine diferită de cea a API-ului, deci clienții din browser sunt supuși unei liste de permisiuni CORS (<code>NESSIE_CORS_ORIGINS</code>). Cererile dintr-un script sau de pe un server nu au o origine de verificat și nu sunt afectate."
+  },
+  "auth": {
+    "heading": "Autentificarea",
+    "intro": "Fiecare cerere în afara unui set mic de rute deliberat publice poartă un token de acces în antetul standard:",
+    "token": "Tokenul este un JWT semnat, emis de API. Are o durată scurtă — treizeci de minute implicit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — și este singura credențială pe care o prezintă un apelant obișnuit. <strong>Nessie nu are chei personale API de lungă durată.</strong> Dacă vreți ca un script să apeleze API-ul, acesta se autentifică la fel cum o face browserul unei persoane și își reînnoiește tokenul pe parcurs.",
+    "getting": {
+      "heading": "Obținerea unui token",
+      "session": "<code>POST /api/auth/session</code> creează o sesiune. Răspunde cu tokenul de acces și identitatea apelantului și setează tokenul de reînnoire într-un cookie separat, HTTP-only.",
+      "modes": "Modul în care vă dovediți identitatea depinde de felul în care este implementată instanța. O instanță care rulează în modul <code>local</code> acceptă o adresă de e-mail și o parolă. Pe o instanță <code>hosted</code> sau <code>selfHosted</code>, autentificarea cu parolă este refuzată direct, cu <code>403 PASSWORD_AUTH_DISABLED</code>, iar singura cale de intrare este furnizorul de identitate configurat — astfel încât contul nu poate căpăta o a doua identitate, mai slabă, alături de ea."
+    },
+    "sso": {
+      "heading": "Autentificarea printr-un furnizor de identitate",
+      "intro": "Single sign-on este un schimb de cod de autorizare OAuth cu PKCE, în trei pași. Furnizorul de identitate al Nessie este UnlikeOtherAI, care deține și structura de organizație și de echipe pe care o oglindește o instanță; schimbul de mai jos are aceeași formă pentru orice furnizor configurat.",
+      "providers": "<code>GET /api/auth/providers</code> listează ce acceptă această instanță, fiecare cu un <code>providerId</code>, o etichetă și indicația dacă pagina de autentificare trebuie să redirecționeze automat spre el.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, cu <code>codeChallenge</code>, <code>redirectUri</code> și <code>state</code> ca parametri de interogare, răspunde cu <code>{{authorizeResponse}}</code>. Trimiteți persoana acolo.",
+      "exchange": "Furnizorul o întoarce la <code>redirectUri</code> cu un cod. Trimiteți-l înapoi ca <code>POST /api/auth/session</code> cu <code>{{sessionBody}}</code> — toate patru sunt obligatorii împreună, iar un set incomplet înseamnă <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Reînnoirea unei sesiuni",
+      "cookie": "Tokenul de reînnoire nu apare niciodată în corpul unui răspuns. Este setat ca un cookie HTTP-only numit <code>nessie_refresh</code>, limitat la calea <code>/api/auth</code>, cu o durată de viață implicită de treizeci de zile (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Apelul <code>POST /api/auth/refresh</code> cu acel cookie îl consumă, emite un token de acces nou și setează un cookie nou în locul lui — tokenurile se rotesc, deci unul furat este valabil doar până când clientul real se reînnoiește următoarea dată.",
+      "slots": "Un browser conectat la mai multe conturi păstrează câte un astfel de cookie pentru fiecare autentificare, numit <slotCookie/>, și indică cu antetul <code>x-nessie-account-slot</code> pe care îl vizează o cerere. Un client care nu trimite un astfel de antet vizează <code>nessie_refresh</code>, ceea ce este tot ce are nevoie un client din linia de comandă.",
+      "cookieJar": "Un client din linia de comandă are, așadar, nevoie de un cookie jar. Cu <code>curl</code>, acesta înseamnă <code>--cookie-jar</code> la apelul de autentificare și <code>--cookie</code> la reînnoire, ca în exemplul lucrat de mai jos."
+    },
+    "checked": {
+      "heading": "Ce se verifică la fiecare cerere",
+      "body": "Autentificarea nu înseamnă doar verificarea unei semnături. Înainte ca un handler să ruleze, API-ul verifică semnătura și expirarea tokenului, confirmă că sesiunea nu a fost revocată (atât prin versiunea de token la nivel de utilizator, cât și prin identificatorul sesiunii individuale) și încarcă apartenența apelantului la organizația numită în token. O apartenență dezactivată înseamnă <code>403</code>. Când organizația este susținută de un furnizor extern de identitate, situația actuală a apelantului este reverificată la furnizorul respectiv pentru fiecare cerere, în loc să fie citită din token, astfel încât accesul retras din amonte încetează să funcționeze imediat, nu la următoarea expirare."
+    },
+    "other": {
+      "heading": "Credențiale care nu sunt tokenuri de sesiune",
+      "body": "Mai există două alte credențiale de tip bearer, dar niciuna nu este o cheie de uz general. O credențială de dispozitiv vocal este acceptată doar pe rutele apelurilor vocale; o credențială de acces pentru agent este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia în altă parte este refuzată cu un <code>403</code> care numește credențiala, nu este reîncercată ca o sesiune mai slabă — vedeți <mcp>MCP și instrumentele conectate</mcp> pentru cum se emite credențiala agentului."
+    }
+  },
+  "envelope": {
+    "heading": "Anvelopa răspunsului",
+    "success": "Fiecare răspuns reușit este un obiect cu cheia <code>data</code>. Nu există vector simplu și nici payload de nivel superior la rădăcină, astfel încât un client nu trebuie să distingă niciodată după formă:",
+    "lists": "Endpoint-urile de listă adaugă alături un obiect <code>meta</code>. Nimic altceva nu se adaugă vreodată la nivelul superior.",
+    "failures": "Erorile folosesc și ele o singură formă, indiferent de cauză:",
+    "fields": "<code>code</code> este partea citibilă de mașină și este ceea ce trebuie să folosiți ca ramificare; <code>message</code> este pentru o persoană. <code>field</code> și <code>details</code> apar când eroarea este suficient de specifică pentru a fi localizată. O eroare neașteptată de server este întotdeauna <code>500 INTERNAL_ERROR</code> cu un mesaj fix — textul erorii reale este înregistrat în jurnal, dar nu este returnat, pentru că ar fi putut prelua date din cerere pe drum.",
+    "errors": {
+      "heading": "Codurile de eroare pe care le veți întâlni primele",
+      "columns": {
+        "status": "Stare",
+        "code": "Cod",
+        "meaning": "Sens"
+      },
+      "meanings": {
+        "accountDeactivated": "Apartenența la această organizație a fost dezactivată.",
+        "authRequired": "Lipsește tokenul bearer sau antetul este malformat.",
+        "internalError": "O eroare neașteptată de server, deliberat opacă.",
+        "notFound": "Nu există o astfel de rută sau nu există o astfel de înregistrare vizibilă pentru acest apelant.",
+        "rateLimited": "Un bucket este plin. Citiți <code>Retry-After</code>.",
+        "tokenExpired": "Tokenul de acces a depășit expirarea. Reînnoiți și reîncercați.",
+        "tokenRevoked": "Sesiunea a fost închisă sau toate sesiunile au fost forțate să se închidă.",
+        "validationError": "Corpul sau interogarea nu s-au potrivit cu schema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Paginarea",
+    "keyset": "Endpoint-urile de listă se paginează cu un cursor keyset opac, nu cu un offset — rândurile sunt inserate în timp ce cineva citește, iar cu un offset a doua pagină repetă în tăcere o înregistrare pe care o arătase deja prima.",
+    "parameters": "Sunt acceptați trei parametri de interogare: <code>cursor</code>, <code>limit</code> și <code>direction</code> (<code>forward</code> sau <code>backward</code>). Pagina implicită are 25 de elemente, iar plafonul este 100; o valoare mai mare este limitată, nu respinsă. Endpoint-urile care sortează sau filtrează adaugă și <code>sort</code>, <code>order</code> și un <code>q</code> de text liber.",
+    "meta": "<code>meta</code> al paginii vă spune unde vă aflați:",
+    "cursors": "<code>nextCursor</code> și <code>prevCursor</code> sunt ambele reale: Previous și Next sunt controalele pe care le așteaptă o persoană. Sunt opace — serverul își codifică în ele propria cheie de sortare, iar un client care le analizează sau le construiește se va strica în momentul în care o listă își schimbă ordinea. <code>total</code> apare la majoritatea listelor și lipsește acolo unde numărarea nu are sens, cum ar fi rezultatele de căutare ordonate după relevanță."
+  },
+  "rateLimits": {
+    "heading": "Limite de rată",
+    "window": "Limitele se aplică pe ferestre fixe și sunt impuse înainte ca corpul cererii să fie citit. O cerere respinsă primește <code>429</code> cu codul <code>RATE_LIMITED</code> și un antet <code>Retry-After</code>, în secunde.",
+    "buckets": "Majoritatea bucket-urilor se bazează pe adresa IP a clientului; cele sensibile la credențiale — autentificarea, reînnoirea, reconfirmarea parolei, scrierile de credențiale MCP — păstrează și un contor pe cont și resping cererea când se atinge <em>oricare</em> dintre ele, astfel încât atât o adresă care pulverizează multe conturi, cât și un cont atacat de pe multe adrese dau de un zid. Autentificarea are implicit 10 încercări pe IP și 5 pe adresa de e-mail la zece minute; trimiterea unui mesaj are implicit 60 pe minut; scrierile sub <code>/api/agents</code> au 60 pe minut. Fiecare prag este configurabil pe fiecare implementare, așa că tratați aceste valori ca fiind implicitele livrate, nu ca un contract. Verificările de sănătate și fluxurile în timp real sunt exceptate."
+  },
+  "realtime": {
+    "heading": "Timp real",
+    "intro": "Interogarea periodică a unei liste este modul greșit de a urmări o conversație. Există în schimb trei endpoint-uri de streaming:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events pentru tot ce poate vedea persoana autentificată.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Event-ID</code>, deci o reconectare reia, nu începe de la capăt.",
+    "activity": "<code>GET /api/activity</code> — un WebSocket care transportă fluxul de activitate.",
+    "token": "Browserele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
+  },
+  "families": {
+    "heading": "Familiile de resurse",
+    "intro": "Există mult peste o mie de endpoint-uri, prea multe ca să le enumerăm. Se grupează în familii, iar odată ce cunoașteți prefixul unei familii, rutele individuale sunt previzibile — o colecție la prefix, o înregistrare dedesubt și acțiuni numite ca sub-căi <code>POST</code>.",
+    "columns": {
+      "family": "Familia",
+      "prefix": "Prefixul",
+      "covers": "Ce acoperă"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definițiile agenților, legăturile lor cu canalele, conversațiile, to-do-urile și starea.",
+        "family": "Agenți"
+      },
+      "approvals": {
+        "covers": "Coada acțiunilor pe care un agent nu le poate face unilateral și apelul unic care le rezolvă.",
+        "family": "Aprobări"
+      },
+      "audit": {
+        "covers": "Jurnalul de audit cu lanț de hash-uri al organizației, cu un endpoint de verificare. Proprietari și administratori.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Autentificare, reînnoire, deconectare, identitatea curentă, sesiunile proprii ale unei persoane.",
+        "family": "Autentificare"
+      },
+      "calls": {
+        "covers": "Apeluri în canal și sesiunea, transcrierea și tokenurile de dispozitiv ale asistentului vocal.",
+        "family": "Apeluri și voce"
+      },
+      "channels": {
+        "covers": "Modelul conversației: canalele conțin fire, firele conțin mesaje, iar răspunsurile se cuibăresc sub o rădăcină.",
+        "family": "Canale și fire"
+      },
+      "connectedTools": {
+        "covers": "Serverele MCP la care apelează această instanță. Vedeți <mcp>MCP și instrumentele conectate</mcp>.",
+        "family": "Instrumente conectate"
+      },
+      "cost": {
+        "covers": "Contabilizarea tokenurilor și a costurilor, bugetele și duratele rulărilor; separat, creditele și reîncărcările. Proprietari și administratori.",
+        "family": "Costuri și utilizare"
+      },
+      "executors": {
+        "covers": "Computerele pe care lucrează agenții, mediile lor și canalul prin care se conectează Nessie Computer.",
+        "family": "Computere"
+      },
+      "health": {
+        "covers": "Verificări de viabilitate și de disponibilitate, ambele publice. <code>/api/health/ready</code> verifică și baza de date.",
+        "family": "Sănătate"
+      },
+      "knowledge": {
+        "covers": "Spații de pagini și fișiere versionate, cu comentarii, legături inverse și căutare.",
+        "family": "Cunoștințe"
+      },
+      "mail": {
+        "covers": "Cutii poștale conectate, cutii poștale ale agenților și ciorne scrise de un agent pentru ca o persoană să le aprobe.",
+        "family": "Mail"
+      },
+      "organisation": {
+        "covers": "Administrarea organizației, a echipelor și a apartenențelor, inclusiv invitațiile.",
+        "family": "Organizație și echipe"
+      },
+      "projects": {
+        "covers": "Urmărirea lucrului: panouri și coloane sub un proiect, sarcini pe ele, iterații peste acestea.",
+        "family": "Proiecte și panouri"
+      },
+      "runs": {
+        "covers": "Rulările live ale agenților: anulare, continuare, repornire, legare de un computer.",
+        "family": "Rulări"
+      },
+      "search": {
+        "covers": "Căutarea în mesaje, la nivelul organizației sau limitată la un canal.",
+        "family": "Căutare"
+      },
+      "secrets": {
+        "covers": "Stocarea credențialelor doar în scriere, cu permisiuni explicite, și valori de configurare pe straturi.",
+        "family": "Secrete și setări"
+      },
+      "triggers": {
+        "covers": "Programe și webhook-uri care pornesc lucrul agenților, cu istoricul declanșărilor.",
+        "family": "Declanșatoare"
+      },
+      "uploads": {
+        "covers": "Încărcați mai întâi un fișier, apoi legați identificatorul returnat de un mesaj.",
+        "family": "Încărcări"
+      }
+    },
+    "rights": "Drepturile se aplică pe fiecare rută, nu pe familie. În linii mari: jurnalul de audit, registrul de costuri, regulile de politică și planul de control al inferenței sunt suprafețe pentru proprietarii și administratorii organizației, în timp ce conversațiile, proiectele, cunoștințele și aprobările sunt deschise oricărui membru și restrânse la ceea ce poate vedea efectiv acel membru."
+  },
+  "examples": {
+    "heading": "Exemple lucrate",
+    "signIn": {
+      "heading": "Autentificarea și păstrarea cookie-ului de reînnoire",
+      "intro": "Pe o instanță în modul <code>local</code>, cu o parolă. Tokenul de acces vine înapoi în corp; tokenul de reînnoire ajunge în cookie jar.",
+      "refresh": "Când tokenul expiră, schimbați cookie-ul pe unul nou:",
+      "refreshed": "Răspunsul are aceeași formă <code>{{shape}}</code>, iar cookie jar conține acum tokenul de reînnoire rotit."
+    },
+    "channels": {
+      "heading": "Listați canalele pe care le puteți vedea",
+      "filters": "Adăugați <code>?teamId=…</code> ca să restrângeți la o singură echipă sau <code>?includeArchived=true</code> ca să includeți canalele arhivate. <code>defaultThreadId</code> este locul unde postați următorul mesaj."
+    },
+    "post": {
+      "heading": "Postați un mesaj",
+      "intro": "Un mesaj are nevoie fie de ceva <code>content</code>, fie de cel puțin un atașament încărcat. Trimiteți un <code>Idempotency-Key</code>, iar o cerere reîncercată se rezolvă în mesajul creat de prima încercare, în loc să posteze o a doua copie.",
+      "created": "Un mesaj nou primește <code>201</code>:",
+      "replay": "O reluare cu aceeași cheie de idempotență răspunde cu <code>200</code>, cu mesajul original și cu un <code>pendingAgentInvites</code> gol, deoarece prima încercare a făcut deja alertarea și expedierea pe care le descrie tabloul.",
+      "refusals": "Două refuzuri ale acestei rute merită tratate explicit. Un conținut care depășește limita de lungime a chatului primește <code>413 MESSAGE_TOO_LARGE</code>, iar răspunsul potrivit este să încărcați textul ca fișier. Un conținut care arată structural ca o credențială primește <code>422 SECRET_INTERCEPTED</code> — serverul refuză înainte ca mesajul să fie stocat, expediat sau înregistrat, iar credențiala aparține <code>/api/secrets</code>."
+    }
+  }
+}
