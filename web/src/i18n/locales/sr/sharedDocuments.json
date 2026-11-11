@@ -33,7 +33,7 @@
     "control": {
       "title": "Vi odlučujete ko šta vidi",
       "text": [
-        "Mesto na kome dokument živi odlučuje ko ga može videti: vaši sopstveni dokumenti su vaši, dokumenti projekta pripadaju projektu, a prostor je otvoren ljudima koje dodate. Agenti prate potpuno ista pravila — agent kome nije dozvoljen ulaz u prostor ne može da ga čita, ko god to traži. Stavka <strong>Informacije</strong> jednostavnim rečima kaže ko može da vidi bilo koji dokument."
+        "Mesto na kome dokument živi odlučuje ko ga može videti: vaši sopstveni dokumenti su vaši, dokumenti projekta pripadaju projektu, a prostor je otvoren ljudima koje dodate. Agenti prate potpuno ista pravila — agent kome nije dozvoljen ulaz u prostor ne može da ga čita, ko god to traži. Stavka Informacije jednostavnim rečima kaže ko može da vidi bilo koji dokument."
       ],
       "items": [
         "<strong>Nacrti agenata čekaju vas.</strong> Ono što agent napiše obeleženo je za pregled. Vidite izmene, tražite druge u komentaru ili objavite.",
