@@ -1,0 +1,55 @@
+{
+  "intro": "De meeste software waarop je bedrijf draait, is nooit gebouwd voor agents. Het boekingssysteem, het bestelportaal van de leverancier, het voorraadsysteem, het aanbestedingsportaal van de gemeente, het vastgoedportaal, het Facebook- en Instagram-account van je bedrijf: geen daarvan heeft een connector, en de meeste zullen die nooit krijgen. De agents van Nessie hebben er ook geen nodig. Ze gebruiken een browser, net als iedereen in je team.",
+  "bookingsDemo": {
+    "session": "Teamaanmelding",
+    "steps": [
+      "Zaterdag geopend",
+      "Pharaoh-kamer geboekt, 14:00",
+      "Bevestiging verstuurd"
+    ],
+    "chip": "Geboekt · familie Tanaka ingelicht"
+  },
+  "where": {
+    "title": "Een echte browser, in de cloud of op je computer",
+    "text": "Elk team heeft een browser in de cloud die zijn agents delen, en elke agent houdt er zijn eigen tabbladen in bij. Wanneer een klus iets nodig heeft dat alleen vanuit je kantoor werkt — een systeem op je eigen netwerk, een website die alleen je adres vertrouwt — gebruikt de agent in plaats daarvan een browser op een computer van jou, via de Nessie-app die daar is geïnstalleerd."
+  },
+  "signIn": {
+    "title": "Meld het één keer aan",
+    "items": [
+      "<strong>Een persoon meldt zich aan, niet de agent.</strong> Je opent de browser van het team vanuit je eigen gesprek, meldt je aan bij het account zoals je altijd doet, en bevestigt dat de aanmelding met het team wordt gedeeld. Vanaf dat moment werken agents met browsertoegang in dat account.",
+      "<strong>Wachtwoorden blijven bij mensen.</strong> Wanneer een pagina om een wachtwoord of code vraagt, gaat die via een kaart voor veilige invoer. De agent ziet het nooit, en het verschijnt nooit in een gesprek.",
+      "<strong>Privé blijft privé.</strong> Je eigen accounts — je persoonlijke e-mail, je bank — zijn een persoonlijke aanmelding, alleen gebruikt in je privégesprek met je eigen agents. Niemand anders in het team kan erbij.",
+      "<strong>Eén schakelaar per agent.</strong> Browsertoegang is een schakelaar op het tabblad Toegang van de agent. Een agent zonder die schakelaar opent nooit de browser."
+    ]
+  },
+  "control": {
+    "title": "Kijk mee, neem over, geef terug",
+    "text": "Je kunt de browser van elke agent meekijken terwijl hij werkt, op elk moment de controle overnemen en hem weer teruggeven. Voordat hij naar een website gaat die hij niet had moeten gebruiken, vraagt hij het eerst. Schermafbeeldingen en bestanden die hij downloadt, komen in Documenten terecht, waar het team ze kan zien. Het werk staat in het kanaal net als elk ander werk: de agent zegt wat hij deed, een persoon corrigeert hem, en hij doet het vanaf dan zo.",
+    "guide": "De <guide>browsergids</guide> loopt elke knop met afbeeldingen door."
+  },
+  "jobs": {
+    "title": "Waarvoor teams het gebruiken",
+    "items": [
+      "<strong>Boekingen.</strong> Boekingen aannemen, verplaatsen en annuleren in het boekingssysteem waarvoor je al betaalt.",
+      "<strong>Voorraad en leveranciers.</strong> Lezen wat er nog in het voorraadsysteem staat en de bestelling in het portaal van de leverancier opstellen, zodat een persoon die kan bevestigen.",
+      "<strong>Sociale media.</strong> Berichten plaatsen op het Facebook-, Instagram- of TikTok-account van het bedrijf en reacties beantwoorden, aangemeld met het zakelijke account.",
+      "<strong>Onderzoek.</strong> Vraag een agent elke gemeente in het land op te zoeken, en hij laadt ze allemaal, koppelt het aanbestedingsportaal van elk en controleert ze volgens het schema dat jij instelt.",
+      "<strong>Alles met een inlog en zonder API.</strong> Vastgoedportalen, overheidsdiensten, websites van boekhouders, het oude beheerpaneel dat niemand aanraakt."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Teamaanmelding",
+    "steps": [
+      "Bestelling van woensdag geopend",
+      "Burgers, schaaldieren, groente toegevoegd",
+      "Opgeslagen voor Tom om te bevestigen"
+    ],
+    "chip": "Bestelling klaargezet · wacht op Tom"
+  },
+  "connectors": {
+    "title": "Wanneer er een connector is",
+    "text": "Een browser is trager dan een connector, en een website kan onder de agent veranderen. Waar een systeem een goede verbinding biedt — Google Workspace, Xero, HubSpot of een app uit de App Store — gebruiken agents die, en houden ze de browser voor al het andere. In je eigen software werkt een <employees>digitale medewerker</employees> op de pagina naast de persoon die haar gebruikt.",
+    "see": "Bekijk het aan het werk in een <restaurant>restaurant</restaurant>, een <escapeRoom>escape room</escapeRoom>, een <architects>architectenbureau</architects> of een <shop>winkel</shop>.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}

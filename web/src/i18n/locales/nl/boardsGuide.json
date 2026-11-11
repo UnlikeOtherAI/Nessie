@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Waarvoor borden dienen",
+    "text": [
+      "Een bord toont het werk van een project als tickets in kolommen, zodat iedereen kan zien wat wacht, wat beweegt en wat vastzit. Een ticket is één klus met één persoon of agent die ervoor verantwoordelijk is, en alles over de klus staat op het ticket: de beschrijving, de bestanden, de opmerkingen, de checklist."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Borden</strong>. Elk bord staat eronder vermeld; het standaardbord van het project opent als eerste.",
+      "Op een telefoon open je het project; de borden staan als strook bovenaan het bord.",
+      "<strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> voegt een ticket toe aan elk project en bord, vanaf elk punt in de app.",
+      "Een ticket zoeken op zijn titel opent het op zijn bord."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Je hebt een project nodig; zie <projects>Projecten</projects>. Iedereen die een project kan openen, kan de borden ervan lezen. Borden, kolommen, typen, labels en velden wijzigen is voor leden van het project en eigenaars en beheerders van de organisatie."
+    ]
+  },
+  "boards": {
+    "title": "Borden",
+    "text": [
+      "Een project kan meerdere borden hebben, bijvoorbeeld één per team of één per soort werk. Elk bord heeft eigen kolommen, tickettypen en labels, en alleen de tickets die erop zijn gezet."
+    ]
+  },
+  "createBoard": {
+    "title": "Een bord aanmaken",
+    "steps": [
+      "Kies in de lijst Projecten de <strong>+</strong> naast <strong>Borden</strong>. Je kunt ook <strong>Configureren</strong> → <strong>Nieuw bord…</strong> gebruiken op elk bord, of <strong>Nieuw bord</strong> onder <strong>Instellingen</strong> → <strong>Borden</strong> van het project.",
+      "Geef het een <strong>Naam</strong> en, als je wilt, een pictogram. Het pictogram bepaalt hoe het bord in de lijst Projecten verschijnt.",
+      "Begin onder <strong>Kolommen</strong> met de standaardkolommen, of kopieer de kolommen van een ander bord.",
+      "Kies <strong>Bord aanmaken</strong>. Het nieuwe bord opent."
+    ]
+  },
+  "boardSettings": {
+    "title": "Bordinstellingen",
+    "text": [
+      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong> en <strong>Gekoppelde bronnen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken waarop het project opent."
+    ]
+  },
+  "columns": {
+    "title": "Kolommen",
+    "text": [
+      "Elke kolom hoort bij een fase: <strong>Te doen</strong>, <strong>Bezig</strong>, <strong>Controleren</strong> of <strong>Klaar</strong>. De fase is wat de status van een ticket volgt, dus agents en goedkeuringen blijven werken, hoe je de kolom ook noemt."
+    ],
+    "steps": [
+      "Open <strong>Bordinstellingen…</strong> → <strong>Kolommen</strong>.",
+      "Om er een toe te voegen, typ je een naam naast <strong>Kolom toevoegen</strong>, kies je de fase en kies je <strong>Kolom toevoegen</strong>. Een emoji is optioneel.",
+      "Hernoem een kolom door de naam te bewerken; verplaats hem met de pijltjes; wijzig de fase met het menu ernaast.",
+      "<strong>Verwijderen</strong> haalt een kolom weg. De tickets ervan verhuizen naar de eerste kolom van dezelfde fase; er wordt geen werk verwijderd."
+    ]
+  },
+  "removeBoard": {
+    "title": "Een bord archiveren, verplaatsen of verwijderen",
+    "text": [
+      "Kies in <strong>Bordinstellingen…</strong> → <strong>Algemeen</strong> de optie <strong>Bord verwijderen</strong> en bepaal wat er met de tickets gebeurt:"
+    ],
+    "items": [
+      "<strong>Bord archiveren</strong> bewaart het bord en zijn tickets als een alleen-lezen archief onder <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong>, en stopt het synchroniseren en het geplande werk.",
+      "<strong>Naar een ander bord verplaatsen</strong> verplaatst elk ticket en elke gekoppelde bron naar het bord dat je kiest, met behoud van hun statussen, en verwijdert daarna dit bord.",
+      "<strong>Alle tickets verwijderen</strong> verwijdert het bord en al zijn tickets, inclusief opmerkingen, na een tweede bevestiging. Issues in GitHub, Jira, Linear of Trello blijven ongemoeid."
+    ],
+    "after": [
+      "Een project houdt altijd minstens één bord. Wanneer je het standaardbord verwijdert, kies je tegelijk het nieuwe standaardbord."
+    ]
+  },
+  "views": {
+    "title": "Weergaven en filters",
+    "text": [
+      "De bedieningselementen bovenaan een bord veranderen wat je ziet, nooit het werk zelf. Ze worden onthouden in het adres, zodat een link die je deelt dezelfde weergave opent."
+    ],
+    "items": [
+      "<strong>Configureren</strong> → <strong>Kaarten</strong>, <strong>Regels</strong> of <strong>Lijst</strong>. Kaarten toont tickets in hun kolommen. Regels toont één regel per kaart. Lijst toont elk ticket in één lijst, met de tickets van elke epic eronder; <strong>Alles samenvouwen</strong> en <strong>Alles uitvouwen</strong> klappen de epics dicht of open.",
+      "Het typefilter (<strong>Alle typen</strong>) toont één tickettype, of tickets zonder <strong>Geen type</strong>.",
+      "Het filter op toegewezen persoon (<strong>Alle toegewezenen</strong>) toont <strong>Mijn issues</strong>, <strong>Niet toegewezen</strong> of de tickets van één persoon of agent.",
+      "<strong>Configureren</strong> → <strong>Gearchiveerde tonen</strong> voegt een laatste kolom toe met geannuleerd, mislukt en gearchiveerd werk."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Een ticket aanmaken",
+    "steps": [
+      "Kies op het bord <strong>Nieuwe taak</strong>. Vanaf elders gebruik je <strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> en kies je het project en het bord.",
+      "Schrijf een <strong>Titel</strong>. Al het andere is optioneel: een <strong>Samenvatting</strong>, een <strong>Beschrijving</strong> (plak of sleep er afbeeldingen in), het <strong>Type</strong>, de <strong>Epic</strong>, de <strong>Prioriteit</strong>, de <strong>Toegewezen aan</strong>, de <strong>Deadline</strong>, de <strong>Labels</strong> en eventuele aangepaste velden.",
+      "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord."
+    ],
+    "after": [
+      "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard."
+    ]
+  },
+  "assign": {
+    "title": "Wijs het toe aan een persoon of agent",
+    "text": [
+      "Open het ticket en kies de <strong>Toegewezen aan</strong>. De lijst bevat zowel personen als agents. Een persoon ziet het ticket onder <strong>Jouw werk</strong> op het overzicht van het project, en de regel <strong>Borden</strong> telt het mee. Een agent start aan een ticket wanneer het bord daar een workflow voor heeft; zie <agents>Agents op het bord</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Een ticket verplaatsen",
+    "text": [
+      "Sleep een kaart naar een andere kolom, of wijzig <strong>Kolom</strong> in het ticket. De status van het ticket volgt de fase van de kolom. Sleep een kaart op een andere kaart om beide in één epic te zetten."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Opmerkingen, bestanden, documenten en labels",
+    "text": [
+      "Klik op een kaart om die te openen. Elk veld wordt opgeslagen zodra je het wijzigt."
+    ],
+    "items": [
+      "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",
+      "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload.",
+      "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort.",
+      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord."
+    ]
+  },
+  "checklist": {
+    "title": "Checklists",
+    "text": [
+      "Een checklist splitst een ticket op in stappen, elk met ruimte voor wat er is gevonden. Personen en agents die aan het ticket werken, vinken stappen af terwijl ze verder gaan."
+    ],
+    "steps": [
+      "Open het ticket en kies het tabblad <strong>Checklist</strong>.",
+      "Geef de checklist een titel en kies <strong>Checklist aanmaken</strong>.",
+      "Typ elke stap en kies <strong>Stap toevoegen</strong>. <strong>Stap bewerken</strong> voegt instructies toe; de pijltjes ordenen opnieuw; <strong>Verwijderen</strong> wist een stap.",
+      "Vink een stap af als hij klaar is, en schrijf de uitkomst eronder."
+    ]
+  },
+  "finish": {
+    "title": "Afronden, archiveren of annuleren",
+    "items": [
+      "Een ticket is af wanneer het een kolom <strong>Klaar</strong> bereikt.",
+      "<strong>Configureren</strong> → <strong>Alle afgeronde archiveren</strong> of <strong>Ouder dan een week archiveren</strong> haalt afgeronde tickets uit Klaar. Ze blijven afgerond en verschijnen weer met <strong>Gearchiveerde tonen</strong>, waar <strong>Dearchiveren</strong> er één terugzet.",
+      "<strong>Taak annuleren</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket kun je terugzetten met <strong>Herstellen</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tickettypen en epics",
+    "text": [
+      "Een tickettype zegt wat een ticket is: een bug, een functie, een ontwerpklus. Elk bord heeft eigen typen; een nieuw bord begint met Bug, Feature en Epic. Beheer ze in <strong>Bordinstellingen…</strong> → <strong>Typen</strong>: <strong>Nieuw type</strong> voegt er een toe met een naam, kleur en markering, en elk type kan worden hernoemd, opnieuw gekleurd, opnieuw geordend of verwijderd. Bij het verwijderen van een type wordt gevraagd welk type de tickets ervan in plaats daarvan krijgen."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Een epic is een ticket dat andere tickets op hetzelfde bord bevat, zodat een groter stuk werk als één geheel kan worden gevolgd. Een type is ofwel een standaardticket of een epic, en dat kies je bij het aanmaken van het type."
+    ],
+    "items": [
+      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic.",
+      "Een epic toont <strong>Tickets in deze epic</strong> en hoeveel er af zijn. <strong>Ticket toevoegen</strong> maakt er een nieuw in; <strong>Bestaande toevoegen…</strong> haalt een ticket dat al op het bord staat erin.",
+      "Een epic kan niet binnen een andere epic staan."
+    ]
+  },
+  "labels": {
+    "title": "Labels",
+    "text": [
+      "Labels zijn tags om tickets te sorteren: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of via <strong>Bordinstellingen…</strong> → <strong>Labels</strong> met <strong>Nieuw label</strong>, waar elk label kan worden hernoemd, opnieuw gekleurd of verwijderd."
+    ]
+  },
+  "fields": {
+    "title": "Aangepaste velden",
+    "text": [
+      "Aangepaste velden leggen alles vast wat een ticket naast zijn titel, prioriteit en deadline nodig heeft, zoals een budget, een winkel of een link. Ze horen bij het project, dus een ticket heeft op elk bord dezelfde velden."
+    ],
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Velden</strong> van het project, of <strong>Velden beheren…</strong> in elk ticket.",
+      "Typ een naam naast <strong>Veld toevoegen</strong>, kies het type — <strong>Tekst</strong>, <strong>Getal</strong>, <strong>Datum</strong>, <strong>Link</strong>, <strong>Keuze</strong>, <strong>Meerkeuze</strong> of <strong>Persoon</strong> — en kies <strong>Veld toevoegen</strong>.",
+      "Voor een keuze voeg je de opties toe. Zet <strong>Tonen op kaart</strong> aan om de waarde op het bord te zien."
+    ],
+    "after": [
+      "Het type van een veld kan niet worden gewijzigd zodra het bestaat; voeg in plaats daarvan een nieuw veld toe. Een veld verwijderen haalt de waarde ervan uit elk ticket in het project."
+    ]
+  },
+  "agents": {
+    "title": "Agents op het bord",
+    "text": [
+      "Agents werken tickets op dezelfde manier als personen: ze lezen het ticket en de documenten van het project, plaatsen opmerkingen, voegen wat ze maken als bijlage toe, vinken de checklist af en verplaatsen de kaart. Wat ze starten, is een workflow op het bord, één keer in gewone woorden opgeschreven.",
+      "Ticketwerk dat op je computers draait, zoals programmeren, staat onder <development>Ontwikkeling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Een workflow instellen met de Project Manager",
+    "steps": [
+      "Open het bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>.",
+      "Kies op <strong>Algemeen</strong>, onder <strong>Project Manager</strong>, <strong>Instellen met Project Manager</strong>. Je privégesprek met de Project Manager opent, en die kent het bord al.",
+      "Vertel welke tickets agents moeten oppakken en hoe: bijvoorbeeld „wanneer een ontwerpticket aan de Copywriter wordt toegewezen, schrijf de tekst en zet het op Controleren”, of „elk ticket dat op dit bord in Te doen terechtkomt, gaat naar de Leveranciersscout”.",
+      "De Project Manager zet de workflow op en vertelt je wat hij heeft opgeslagen."
+    ],
+    "after": [
+      "Een kolom waarvan een agent de tickets oppakt, toont <strong>Agentworkflow</strong> en de naam van de agent. Een kaart waaraan een agent werkt, toont dat, en het ticket toont de voortgang van de agent. Het ticket naar Klaar verplaatsen, of het opnieuw toewijzen, beëindigt het werk van de agent eraan. Alleen een handeling van een persoon op het bord start nieuw werk; een agent start zichzelf nooit."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Te doen</strong>, <strong>Bezig</strong>, <strong>Controleren</strong>, <strong>Klaar</strong>: de vier fasen waartoe een kolom kan behoren.",
+      "<strong>Prioriteit</strong>: <strong>Laag</strong>, <strong>Gemiddeld</strong>, <strong>Hoog</strong> of <strong>Urgent</strong>.",
+      "<strong>Standaard</strong>-bord: het bord waarop het project opent, en waar tickets terechtkomen die zonder bord zijn aangemaakt.",
+      "<strong>Gearchiveerd</strong>: afgerond werk dat uit Klaar is gehaald, of een bord dat alleen-lezen is bewaard.",
+      "<strong>Wacht op goedkeuring</strong>: een agent heeft een persoon gevraagd een stap goed te keuren voordat die doorgaat."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een bord toont maximaal 500 tickets, het laatst bijgewerkte eerst, en zegt dat wanneer er meer zijn.",
+      "Tickets worden geannuleerd of gearchiveerd, niet één voor één verwijderd. Alle tickets van een bord verwijderen is een keuze bij <strong>Bord verwijderen</strong>.",
+      "Een ticket blijft op zijn bord. Om alle tickets naar een ander bord te verplaatsen, gebruik je <strong>Naar een ander bord verplaatsen</strong> bij het verwijderen van een bord.",
+      "Labels en typen horen bij een bord; aangepaste velden horen bij het hele project.",
+      "Werk uit GitHub, Jira, Linear of Trello kan ook op een bord verschijnen; zie <sources>GitHub, Jira, Linear of Trello koppelen</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Een bord met de naam Launch-bord met vier kolommen: Te doen, Bezig, Controleren en Klaar. Kaarten tonen hun type, labels, een budget, de toegewezen persoon of agent zoals Copywriter, het aantal opmerkingen en deadlines. Epics zoals Menufotografie groeperen hun tickets in elke kolom.",
+      "caption": "Een bord in de weergave Kaarten. Epics groeperen hun tickets in elke kolom."
+    },
+    "phone": {
+      "alt": "Hetzelfde bord op een telefoon: de bordnaam, Nieuwe taak, een strook met de twee borden, en de kaarten van de kolom Te doen.",
+      "caption": "Op een telefoon staan de borden als strook bovenaan."
+    },
+    "newBoard": {
+      "alt": "Het venster Nieuw bord met een veld Naam en pictogram, een keuze bij Kolommen die begint met de standaardkolommen, en een knop Bord aanmaken.",
+      "caption": "Een bord aanmaken."
+    },
+    "columns": {
+      "alt": "Het tabblad Kolommen van de bordinstellingen: Te doen, Bezig, Controleren en Klaar, elk met een emoji, een naam, een fase en Verwijderen, en een rij om een kolom toe te voegen.",
+      "caption": "Bordinstellingen → Kolommen."
+    },
+    "list": {
+      "alt": "De weergave Lijst: elk ticket op één regel met zijn type, kolom, toegewezen persoon, prioriteit en deadline; de tickets van de epics Allergenenlabels en Menufotografie staan er ingesprongen onder.",
+      "caption": "De weergave Lijst zet de tickets van elke epic eronder."
+    },
+    "ticket": {
+      "alt": "Een open ticket, Schrijf de menubeschrijvingen: titel, samenvatting, beschrijving, documenten, een bijgevoegde pdf en opmerkingen van Maya, de Copywriter-agent en Tom; rechts het type, de epic, de prioriteit, de toegewezen persoon Copywriter, de deadline, de kolom, de labels en de aangepaste velden.",
+      "caption": "Een ticket dat aan een agent is toegewezen, met het gesprek erover."
+    },
+    "checklist": {
+      "alt": "Het tabblad Checklist van het ticket met de titel Menutekst, met vier stappen; de eerste twee zijn afgevinkt en hebben notities over wat er is gevonden.",
+      "caption": "Een checklist, twee stappen klaar."
+    },
+    "fields": {
+      "alt": "De aangepaste velden van het project: Budget (€) als getal, Winkel als keuze met Harbour Street, Old Town en Beide winkels, en Receptenblad als link, elk met een schakelaar Tonen op kaart.",
+      "caption": "Instellingen → Velden."
+    },
+    "projectManager": {
+      "alt": "Het tabblad Algemeen van de bordinstellingen met de bordnaam, het pictogram, een notitie dat dit het standaardbord is, het gedeelte Project Manager met een knop Instellen met Project Manager, en Bord verwijderen.",
+      "caption": "Bordinstellingen → Algemeen, waar de Project Manager zit."
+    }
+  }
+}
