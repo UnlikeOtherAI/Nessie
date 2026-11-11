@@ -10,7 +10,7 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { useDesignerAssistantPanel } from '../designer/DesignerAssistantPanelContext'
 import { revealDesignerToolCall } from '../designer/reveal-control'
-import { ASSISTANT_TOOL_TABS, isAssistantToolToggle, type AgentPageTab } from './agent-page-tabs'
+import { ASSISTANT_TOOL_TABS, isAssistantToolToggle, type AgentPageView } from './agent-page-tabs'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
 type AgentDesignAssistantInput = {
@@ -20,8 +20,8 @@ type AgentDesignAssistantInput = {
   /** Told the name of each tool call as it completes, whoever then applies it. */
   onToolCallSeen?: (name: string) => void
   pageContext: DesignerPageContext
-  /** Shows the tab that holds a control before the assistant changes it. */
-  showTab?: (tab: AgentPageTab) => void
+  /** Shows the tab, or the surface under Advanced, that holds a control before the assistant changes it. */
+  showTab?: (view: AgentPageView) => void
 }
 
 // Two frames: the first lets React commit the tab the page just selected, the
@@ -36,8 +36,8 @@ const afterTabRenders = (reveal: () => void): void => {
  *
  * Everything it changes goes through a control a person could use, and the
  * page shows that control first — the tab that holds it, then the control
- * itself. An existing agent's tools are the Access tab's own form with its own
- * Save, so a toggle is handed to that tab (waiting for it to mount if the page
+ * itself. An existing agent's tools are Access's own form with its own
+ * Save, so a toggle is handed to that surface (waiting for it to mount if the page
  * is still switching) and never written into this form, whose save leaves tools
  * alone.
  */

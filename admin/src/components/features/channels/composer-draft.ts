@@ -11,6 +11,7 @@ import { z } from 'zod'
 
 import { draftKey } from '../../../navigation/useDraft'
 import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
+import { MessageNotSentError } from './composer-delivery'
 import type { StagedAttachment } from './useComposerAttachments'
 
 /**
@@ -32,6 +33,12 @@ export type ComposerDraft = {
     explicitGoalIntent?: true
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
+    /**
+     * The conversation a first message opened for this attempt
+     * (`ComposerDelivery.rememberThread`), so a retry says it there instead of
+     * opening a second one.
+     */
+    threadId?: string
   }
   text: string
 }
@@ -41,6 +48,14 @@ export const emptyComposerDraft: ComposerDraft = { attachments: [], text: '' }
 /** `draft:composer:<channelId>` — one draft per channel, never per screen. */
 export const channelComposerDraftKey = (channelId: string | null | undefined) =>
   draftKey('composer', channelId)
+
+/**
+ * `draft:agent-home:<channelId>` — the first message of a conversation with an
+ * agent that is not open yet, written on the DM's home. Its own key, so it is
+ * never the draft of the DM's General thread.
+ */
+export const agentHomeComposerDraftKey = (channelId: string | null | undefined) =>
+  draftKey('agent-home', channelId)
 
 /** `draft:reply:<rootMessageId>` — a reply thread is its own conversation. */
 export const replyComposerDraftKey = (rootMessageId: string | null | undefined) =>
@@ -74,10 +89,12 @@ export const composerAttachmentIdsMatch = (
   && left.every((entry, index) => entry.attachmentId === right[index]?.attachmentId
     && entry.emailFileFingerprint === right[index]?.emailFileFingerprint)
 
-/** HTTP refusals are known not to have accepted a message; transport and
- * server failures retain the attempt key for an idempotent retry. */
+/** HTTP refusals are known not to have accepted a message, and neither has a
+ * route that never reached a thread; transport and server failures retain the
+ * attempt key for an idempotent retry. */
 export const isDefinitiveSendRefusal = (error: unknown): boolean =>
-  error instanceof ApiClientError && error.status >= 400 && error.status < 500
+  error instanceof MessageNotSentError
+  || (error instanceof ApiClientError && error.status >= 400 && error.status < 500)
 
 /** A sign-in or access refusal is actionable even when an earlier send result
  * remains unknown; generic send-failed copy would falsely settle that result. */
@@ -149,6 +166,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       extras,
       ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
       ...(rawAttempt.explicitGoalIntent === true ? { explicitGoalIntent: true as const } : {}),
+      ...(z.string().uuid().safeParse(rawAttempt.threadId).success
+        ? { threadId: rawAttempt.threadId as string } : {}),
     }
     : undefined
   const attachments = Array.isArray(stored.attachments)

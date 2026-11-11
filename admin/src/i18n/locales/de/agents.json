@@ -222,7 +222,7 @@
     "title": "Kürzliche fehlgeschlagene Durchläufe",
     "loading": "Fehlgeschlagene Durchläufe werden geladen…",
     "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
-    "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
+    "empty": "Keine selbst gestartete Aufgabe ist in letzter Zeit fehlgeschlagen.",
     "run": "Durchlauf {{runId}}",
     "messageUnavailable": "Dieser Lauf ist fehlgeschlagen. Öffnen Sie den Lauf für weitere Details."
   },
@@ -251,7 +251,6 @@
     "runNow": "Jetzt ausführen",
     "resume": "Fortsetzen",
     "pause": "Pausieren",
-    "recentDeliveries": "Letzte Zustellungen",
     "noDeliveries": "Noch keine Zustellungen",
     "run": "Durchlauf {{runId}}",
     "manual": "manuell",
@@ -260,8 +259,8 @@
     "configuredCount": "{{count}} konfiguriert",
     "configuredCount_one": "{{count}} konfiguriert",
     "configuredCount_other": "{{count}} konfiguriert",
-    "new": "Neuer Auslöser",
-    "empty": "{{name}} führt noch nichts automatisch aus.",
+    "empty": "{{name}} hat noch keine Auslöser.",
+    "emptyHere": "{{name}} hat in dieser Unterhaltung noch keine Auslöser.",
     "configuredCount_few": "{{count}} konfiguriert",
     "notRunYet": "Bisher nicht ausgeführt.",
     "reauthorize": "Erneut autorisieren",
@@ -273,20 +272,30 @@
     "pauseFailed": "Konnte nicht deaktiviert werden.",
     "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
-    "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "descriptionFor": "Was {{name}} aktiviert: ein Zeitplan, ein Ereignis im Team, ein Webhook oder ein manueller Start. Jeder Auslöser zeigt, wann er zuletzt lief.",
     "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
-    "seeAutomations": "In Automatisierungen anzeigen"
+    "seeAutomations": "In Automatisierungen anzeigen",
+    "askAgent": "{{name}} um einen neuen Zeitplan bitten",
+    "askHere": "Für einen neuen Zeitplan bitte {{name}} in dieser Unterhaltung darum.",
+    "askHerePersonal": "Für einen neuen Zeitplan oder einen Auslöser „{{type}}“ bitte {{name}} in dieser Unterhaltung darum.",
+    "askFailed": "Die Unterhaltung konnte nicht geöffnet werden.",
+    "addByHand": "Auslöser selbst hinzufügen",
+    "addOfType": "Auslöser „{{type}}“ hinzufügen",
+    "done": {
+      "heading": "Erledigt",
+      "ran": "Ausgeführt",
+      "result": "Ergebnis",
+      "didNotRun": "Nicht ausgeführt",
+      "label": "Einmalige Zeitpläne, die bereits gelaufen sind",
+      "open": "{{name}} öffnen",
+      "loadError": "Die bereits gelaufenen Zeitpläne konnten nicht geladen werden."
+    }
   },
   "triggerStatus": {
     "active": "Aktiv",
     "paused": "Pausiert",
     "error": "Fehler",
     "needs_reauthorization": "Erneute Autorisierung erforderlich"
-  },
-  "deliveryStatus": {
-    "delivered": "Zugestellt",
-    "failed": "Fehlgeschlagen",
-    "pending": "Ausstehend"
   },
   "designer": {
     "chatFailed": "Der Agenten-Designer konnte nicht antworten. Bitte erneut versuchen.",
@@ -513,9 +522,6 @@
       "private": "Nur Sie",
       "team": "Mit dem Team geteilt"
     },
-    "disabledTitle": "Aufgaben sind deaktiviert",
-    "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
-    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber oder Administrator kann sie in den Einstellungen auf der Agentenseite aktivieren.",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -656,7 +662,6 @@
       "makeTemplate": "Vorlage erstellen",
       "createFromTemplate": "Aufgabe aus Vorlage erstellen"
     },
-    "openSettings": "Einstellungen öffnen",
     "createSchedule": "Zeitplan erstellen"
   },
   "mailbox": {
@@ -690,14 +695,6 @@
   },
   "personalAssistant": {
     "title": "Persönlicher Assistent"
-  },
-  "systemAgent": {
-    "dmOnly": "Nur Direktnachrichten",
-    "sharedSurface": "Geteilte Oberfläche",
-    "actsAsUser": "Handelt als Benutzer",
-    "noDelegation": "Keine Delegierung",
-    "personalAssistantNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
-    "globalAgentNotice": "Diese Direktnachricht bleibt privat, und der Agent arbeitet hier mit deinen Berechtigungen. Nessie stellt ihn bereit, daher ändert er sich nur mit einem Nessie-Update."
   },
   "drawer": {
     "title": "Details zu {{name}}",

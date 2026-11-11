@@ -18,6 +18,12 @@ export type AgentTriggerRecord = {
   targetThreadId?: string
   lastFiredAt?: string
   nextRunAt?: string
+  /**
+   * A one-off schedule whose single occurrence is spent. The server decides
+   * it; present only when true, and it outranks `status` wherever a trigger's
+   * state is shown or acted on.
+   */
+  done?: boolean
   createdAt: string
   updatedAt: string
 }

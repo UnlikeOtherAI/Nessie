@@ -580,7 +580,7 @@
     "permission": "Nastavení tabule mohou měnit pouze členové projektu nebo vlastník či správce organizace.",
     "sourcesError": "Zdroje projektu se nepodařilo načíst.",
     "sourcesLoading": "Načítání zdrojů projektu…",
-    "columnsDescription": "Každý sloupec odpovídá fázi životního cyklu, aby mohli agenti a schvalování správně fungovat.",
+    "columnsDescription": "Pojmenujte sloupce a přetažením úchytů se třemi čárkami změňte jejich pořadí.",
     "readOnlyGeneralDescription": "Tyto hodnoty popisují tabuli všem členům projektu.",
     "columnsMemberDescription": "Sloupce spravují členové projektu.",
     "watchersPermission": "Zobrazit nebo změnit příjemce aktualizací zdrojů mohou pouze členové projektu nebo vlastník či správce organizace.",
@@ -588,8 +588,6 @@
     "renameColumnError": "Sloupec se nepodařilo přejmenovat",
     "changeCategoryError": "Kategorie sloupce se nepodařila změnit",
     "bindingError": "Zobrazení sloupce se nepodařilo změnit",
-    "moveUp": "Přesunout nahoru",
-    "moveDown": "Přesunout dolů",
     "columnName": "Název sloupce",
     "columnCategory": "Kategorie sloupce",
     "shows": "Zobrazuje",
@@ -622,7 +620,9 @@
     "projectManager": "Projektový manažer",
     "projectManagerDescription": "Popište, které úkoly mají agenti zpracovávat a jak. Projektový manažer s vámi nastaví postup.",
     "askProjectManager": "Nastavit s projektovým manažerem",
-    "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu."
+    "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu.",
+    "columnsMappingDescription": "Přiřaďte každému sloupci fázi a vyberte, které stavy z připojených zdrojů zobrazuje.",
+    "reorderError": "Pořadí sloupců se nepodařilo změnit. Zkuste to znovu."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Chcete-li přidat tuto zkratku, odeberte jinou zkratku projektu v tomto týmu.",
@@ -1101,7 +1101,8 @@
     "deleteTicketsInEpic": "{{count}} z těchto úkolů je v epicu, takže se z nich nemůžou stát epicy.",
     "deleteTicketsInEpic_one": "{{count}} z těchto úkolů je v epicu, takže se z něj nemůže stát epic.",
     "deleteTicketsInEpic_few": "{{count}} z těchto úkolů jsou v epicu, takže se z nich nemůžou stát epicy.",
-    "deleteTicketsInEpic_other": "{{count}} z těchto úkolů je v epicu, takže se z nich nemůžou stát epicy."
+    "deleteTicketsInEpic_other": "{{count}} z těchto úkolů je v epicu, takže se z nich nemůžou stát epicy.",
+    "edit": "Upravit {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filtrovat tabuli podle typu",

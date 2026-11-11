@@ -133,7 +133,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
 
-Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
+Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
 ## Ports
 
@@ -869,7 +869,7 @@ Read [agent documents](docs/standards/agent-documents.md) before changing this b
 ## Agent memories — one view, read as the person looking
 
 What an agent learned lives in remember.ninja and is shown, corrected and
-forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
+forgotten on its page under Advanced › Memories (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Pairing is one shared secret, set by

@@ -109,6 +109,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                   { label: t('list.on'), value: 'active' },
                   { label: t('list.turnedOff'), value: 'paused' },
                   { label: t('status.error'), value: 'error' },
+                  { label: t('list.done'), value: 'done' },
                 ]}
                 onChange={(next) => {
                   state.setStatusFilter(next)

@@ -164,13 +164,13 @@
     "join": "Unirse",
     "searchMessages": "Buscar mensajes",
     "systemManaged": "Gestionado por el sistema",
-    "details": "Detalles"
+    "details": "Detalles",
+    "openAgentPage": "Abrir la página del agente"
   },
   "tabs": {
     "conversations": "Conversaciones",
     "messages": "Mensajes",
     "files": "Archivos",
-    "agent": "Agente",
     "agents": "Agentes",
     "todos": "Tareas",
     "triggers": "Activadores",
@@ -329,9 +329,12 @@
     "loadFailed": "No se pudieron cargar estos tickets."
   },
   "files": {
-    "unavailable": "La vista de archivos aún no está disponible",
-    "messageAttachments": "Puedes abrir los archivos desde los mensajes a los que están adjuntos.",
-    "openMessages": "Ver mensajes"
+    "caption": "Archivos enviados en esta conversación, del más reciente al más antiguo.",
+    "captionWithAgent": "Todos los archivos intercambiados entre {{name}} y tú, del más reciente al más antiguo.",
+    "empty": "Todavía no se ha enviado ningún archivo en esta conversación.",
+    "emptyWithAgent": "Todavía no hay archivos intercambiados entre {{name}} y tú.",
+    "loadError": "No se pudieron cargar los archivos.",
+    "agentDocuments": "Documentos de {{name}}"
   },
   "assistantPresences": {
     "title": "Presencias del asistente personal",
@@ -350,14 +353,7 @@
     "title": "Agentes de este canal",
     "description": "Abre uno para ver su identidad, herramientas, tareas y activadores.",
     "create": "Crear agente",
-    "empty": "Aún no hay agentes asociados a este canal.",
-    "edit": "Editar agente",
-    "instructions": "Instrucciones",
-    "noSystemPrompt": "Este agente aún no tiene instrucciones de sistema configuradas.",
-    "noCustomSystemPrompt": "No hay ningún prompt del sistema personalizado configurado.",
-    "tools": "Herramientas",
-    "toolsDescription": "Todo lo que {{name}} puede usar durante una ejecución.",
-    "open": "Abrir agente"
+    "empty": "Aún no hay agentes asociados a este canal."
   },
   "userInfo": {
     "conversationUnavailable": "Conversación no disponible",

@@ -222,7 +222,7 @@
     "title": "Ejecuciones fallidas recientes",
     "loading": "Cargando ejecuciones fallidas recientes…",
     "loadFailed": "No se pudieron cargar las ejecuciones fallidas recientes.",
-    "empty": "No ha fallado recientemente ninguna ejecución desatendida.",
+    "empty": "Ninguna tarea iniciada por su cuenta ha fallado recientemente.",
     "run": "Ejecución {{runId}}",
     "messageUnavailable": "Esta ejecución ha fallado. Ábrela para ver los detalles."
   },
@@ -251,7 +251,6 @@
     "runNow": "Ejecutar ahora",
     "resume": "Reanudar",
     "pause": "Pausar",
-    "recentDeliveries": "Entregas recientes",
     "noDeliveries": "Aún no hay entregas",
     "run": "ejecución {{runId}}",
     "manual": "manual",
@@ -260,8 +259,8 @@
     "configuredCount": "{{count}} configurados",
     "configuredCount_one": "{{count}} configurado",
     "configuredCount_other": "{{count}} configurados",
-    "new": "Nuevo activador",
-    "empty": "{{name}} aún no ejecuta nada automáticamente.",
+    "empty": "{{name}} aún no tiene activadores.",
+    "emptyHere": "{{name}} aún no tiene activadores en esta conversación.",
     "configuredCount_few": "{{count}} configurados",
     "notRunYet": "Todavía no se ha ejecutado.",
     "reauthorize": "Volver a autorizar",
@@ -273,20 +272,30 @@
     "pauseFailed": "No se pudo desactivar.",
     "reauthorizeFailed": "No se pudo volver a autorizar.",
     "resumeFailed": "No se pudo reanudar.",
-    "descriptionFor": "Qué activa a {{name}} y cuándo se ejecutó por última vez.",
+    "descriptionFor": "Qué activa a {{name}}: una programación, un evento del equipo, un webhook o un inicio manual. Cada activador muestra cuándo se ejecutó por última vez.",
     "personalDescription": "Qué activa a {{name}} para ti. Solo tú los ves: cada uno se ejecuta en tu nombre y responde en esta conversación.",
-    "seeAutomations": "Ver en Automatizaciones"
+    "seeAutomations": "Ver en Automatizaciones",
+    "askAgent": "Pedir a {{name}} una nueva programación",
+    "askHere": "Para añadir una programación, pídesela a {{name}} en esta conversación.",
+    "askHerePersonal": "Para añadir una programación o un activador «{{type}}», pídeselo a {{name}} en esta conversación.",
+    "askFailed": "No se pudo abrir la conversación.",
+    "addByHand": "Añadir un activador manualmente",
+    "addOfType": "Añadir un activador «{{type}}»",
+    "done": {
+      "heading": "Finalizadas",
+      "ran": "Ejecutada",
+      "result": "Resultado",
+      "didNotRun": "No se ejecutó",
+      "label": "Programaciones únicas ya ejecutadas",
+      "open": "Abrir {{name}}",
+      "loadError": "No se pudieron cargar las programaciones ya ejecutadas."
+    }
   },
   "triggerStatus": {
     "active": "Activo",
     "paused": "En pausa",
     "error": "Error",
     "needs_reauthorization": "Requiere autorización de nuevo"
-  },
-  "deliveryStatus": {
-    "delivered": "Entregado",
-    "failed": "Fallido",
-    "pending": "Pendiente"
   },
   "designer": {
     "chatFailed": "El diseñador de agentes no pudo responder. Inténtalo de nuevo.",
@@ -513,9 +522,6 @@
       "private": "Solo tú",
       "team": "Compartido con el equipo"
     },
-    "disabledTitle": "Las tareas están desactivadas",
-    "disabledOwner": "Activa las tareas en Configuración, en la página del agente, para que pueda usar listas de verificación reutilizables.",
-    "disabledMember": "Este agente no tiene activadas las tareas. Un propietario o administrador de la organización puede activarlas en Configuración, en la página del agente.",
     "title": "Tareas",
     "loading": "Cargando tareas…",
     "loadFailed": "No se pudieron cargar las tareas.",
@@ -656,7 +662,6 @@
       "makeTemplate": "Crear plantilla",
       "createFromTemplate": "Crear tarea desde la plantilla"
     },
-    "openSettings": "Abrir ajustes",
     "createSchedule": "Crear programación"
   },
   "mailbox": {
@@ -690,14 +695,6 @@
   },
   "personalAssistant": {
     "title": "Asistente personal"
-  },
-  "systemAgent": {
-    "dmOnly": "Solo mensajes directos",
-    "sharedSurface": "Superficie compartida",
-    "actsAsUser": "Actúa como usuario",
-    "noDelegation": "Sin delegación",
-    "personalAssistantNotice": "Esta conversación directa es privada. La configuración administrada puede influir en el comportamiento, pero el asistente sigue usando tus permisos.",
-    "globalAgentNotice": "Esta conversación directa es privada y aquí el agente trabaja con tus permisos. Lo proporciona Nessie, así que solo cambia cuando se actualiza Nessie."
   },
   "drawer": {
     "title": "Detalles de {{name}}",

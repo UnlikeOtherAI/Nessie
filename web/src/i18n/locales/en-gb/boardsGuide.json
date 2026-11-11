@@ -44,12 +44,13 @@
   "columns": {
     "title": "Columns",
     "text": [
-      "Each column belongs to a stage: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> or <strong>Done</strong>. The stage is what a ticket's status follows, so agents and approvals keep working whatever you call the column."
+      "Custom boards use the column names you choose. Stage and source-state mapping controls appear only when that board has a connected source. Existing ticket statuses and agent workflows are kept when you rename or reorder columns. The order in this list is the left-to-right order on the board."
     ],
     "steps": [
       "Open <strong>Board settings…</strong> → <strong>Columns</strong>.",
-      "To add one, type a name next to <strong>Add column</strong>, choose its stage, and choose <strong>Add column</strong>. An emoji is optional.",
-      "Rename a column by editing its name; move it with the arrows; change its stage with the menu beside it.",
+      "To add one, type a name next to <strong>Add column</strong>, then choose <strong>Add column</strong>. An emoji is optional.",
+      "Rename a column by editing its name. Drag its three-bar handle up or down to change the order. With a keyboard, focus the handle, press Space, use the up and down arrows, then press Space to drop it. Escape cancels a move.",
+      "If this board has a connected source, choose each column’s stage and the external states it shows. Sources connected to other boards do not add mapping controls here; see <sources>Connected board sources</sources>.",
       "<strong>Delete</strong> removes a column. Its tickets move to the first column of the same stage; no work is deleted."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Ticket types and epics",
     "text": [
-      "A ticket type says what a ticket is: a bug, a feature, a design job. Each board has its own types; a new board starts with Bug, Feature and Epic. Manage them in <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> adds one with a name, colour and mark, and each type can be renamed, recoloured, reordered or deleted. Deleting a type asks which type its tickets should take instead."
+      "A ticket type says what a ticket is: a bug, a feature, a design job. Each board has its own types; a new board starts with Bug, Feature and Epic. Open <strong>Board settings…</strong> → <strong>Types</strong>. Choose the pencil <strong>Edit</strong> button beside a type, change its name, then choose <strong>Save</strong> or <strong>Cancel</strong>. The colour and mark controls change how it appears. Drag the same three-bar handle used on the Columns tab to reorder types; keyboard controls work the same way. This is the order shown when choosing a ticket’s type.",
+      "<strong>New type</strong> adds one with a name, colour and mark. A type is either a standard ticket or an epic, chosen when it is created. Deleting a type asks which type its tickets should take instead."
     ]
   },
   "epics": {

@@ -68,6 +68,7 @@ const Board = () => {
     onSaveError={() => {}}
     onSaved={() => {}}
     projectId={ID}
+    showMapping
   /> : <p>Loading board</p>
 }
 

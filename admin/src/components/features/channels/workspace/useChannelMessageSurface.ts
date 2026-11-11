@@ -33,6 +33,7 @@ import { useChannelMessageSearch } from './useChannelMessageSearch'
 import { useMessageJump } from '../useMessageJump'
 import { useExecutorRunLauncher } from './useExecutorRunLauncher'
 import { useKelpieComposer } from '../../kelpie/useKelpieComposer'
+import type { AgentSessionHomeState } from './useAgentSessionHome'
 
 type ChannelMessageSurfaceInput = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
@@ -58,6 +59,12 @@ type ChannelMessageSurfaceInput = {
   searchParams: URLSearchParams
   /** Ends a rename of the conversation's title that was not finished. */
   cancelConversationRename: () => void
+  /**
+   * Set on an agent DM's home: the composer's message is the first of a
+   * conversation that does not exist yet, so its send opens one and its draft
+   * is the home's own.
+   */
+  firstMessage: Pick<AgentSessionHomeState, 'deliver' | 'draftKey'> | null
   setSelectedMessageAgent: Dispatch<SetStateAction<ChannelAgentParticipant | null>>
   setSelectedMessageUser: Dispatch<SetStateAction<MessageUserIdentity | null>>
   threadId: string | undefined
@@ -90,6 +97,7 @@ export const useChannelMessageSurface = ({
   routeTool,
   searchParams,
   cancelConversationRename,
+  firstMessage,
   setSelectedMessageAgent,
   setSelectedMessageUser,
   threadId,
@@ -149,7 +157,9 @@ export const useChannelMessageSurface = ({
     activeChannel,
     activeThreadId,
     currentUserId,
-    draftKey: channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
+    draftKey: firstMessage
+      ? firstMessage.draftKey : channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
+    ...(firstMessage ? { deliver: firstMessage.deliver } : {}),
     getSendExtras: () => ({ ...kelpieComposer.getSendExtras(), ...(wireframeContext ? { wireframeContext } : {}) }),
   })
   const chatDrop = useFileDrop(

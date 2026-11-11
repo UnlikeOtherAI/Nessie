@@ -305,7 +305,7 @@ or authorize a caller. A signed Twilio admission, one-use call binding, Ledger
 provider session and durable call lifecycle must all precede live routing;
 see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.md).
 
-An agent's Settings tab chooses its telephone model and voice independently of
+An agent's About tab (Model → More options) chooses its telephone model and voice independently of
 its text model and the existing device-call voice. The API reads Ledger's
 authenticated `/v1/voice/models` discovery and accepts only an available
 model/voice pair. Gemini and Inception are displayed as unavailable while

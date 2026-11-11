@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
-import { buildAgentVisibilityWhere, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+import { buildAgentVisibilityWhere, doneOneOffScheduleWhere, liveTriggerWhere,
+  personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
@@ -59,12 +60,23 @@ export const listOrganizationTriggers = async (
   where: triggerIndexWhere({ organizationId, userId, teamId }), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
 })).map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE))
 
+/**
+ * The status segment a list is narrowed to. A done one-off schedule is none of
+ * On, Turned off or Error whatever status it is stored with, so each of those
+ * leaves it out and `done` is a segment of its own, by the one shared rule.
+ */
+const statusWhere = (status: string | undefined): Prisma.AgentTriggerWhereInput[] => {
+  if (!status || status === 'all') return []
+  if (status === 'done') return [doneOneOffScheduleWhere]
+  return [{ status: status as Prisma.EnumAgentTriggerStatusFilter['equals'] }, liveTriggerWhere]
+}
+
 export const listTriggerIndex = async (
   prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery,
 ) => {
   const search = query.search?.trim()
   const where: Prisma.AgentTriggerWhereInput = { AND: [triggerIndexWhere(viewer),
-    ...(query.status && query.status !== 'all' ? [{ status: query.status as Prisma.EnumAgentTriggerStatusFilter['equals'] }] : []),
+    ...statusWhere(query.status),
     ...(query.type && query.type !== 'all' ? [{ type: query.type as Prisma.EnumAgentTriggerTypeFilter['equals'] }] : []),
     ...(query.agent ? [{ agentId: query.agent }] : []),
     ...(query.project ? [{ targetChannel: { projectId: query.project } }] : []),

@@ -24,7 +24,10 @@ const DEFAULT_STATE: AgentFormState = {
   modelSubscriptionId: '',
   name: '',
   provider: '',
-  role: 'assistant',
+  // Empty, so the field shows its placeholder: a word already in it is a value
+  // that whatever a person types next is added to. Saving a blank one stores
+  // the same default as before.
+  role: '',
   speakingStyle: '',
   streamingField: null,
   systemPrompt: '',

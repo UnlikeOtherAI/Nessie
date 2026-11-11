@@ -61,5 +61,5 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
   return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.label')}
     layout="fixed" loading={isLoading} rows={agents} rowKey={(agent) => agent.id}
     onRowClick={(agent) => onOpen(agent.id)} rowActionLabel={(agent) => `${commonT('open')} ${agentDisplayName(agent, t)}`}
-    onRowPrewarm={(agent) => prewarm(`/admin/agents/${agent.id}?tab=settings`)} />
+    onRowPrewarm={(agent) => prewarm(`/admin/agents/${agent.id}`)} />
 }
