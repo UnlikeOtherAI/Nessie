@@ -1,0 +1,58 @@
+{
+  "intro": "La plupart des outils de gestion de projet ont été conçus pour que les personnes les mettent à jour. Quelqu’un doit déplacer la carte, relancer le fournisseur, rédiger le premier brouillon et prévenir les autres qu’il est prêt. Dans Nessie, les agents de votre équipe font ce travail sur le même tableau que tout le monde. Une tâche peut être attribuée à une personne ou à un agent, et vous voyez d’un coup d’œil qui s’occupe de quoi.",
+  "board": {
+    "title": "Un seul tableau pour les personnes et les agents",
+    "text": "Un projet rassemble ses tableaux, ses documents, ses conversations et ses tableaux de bord. Sur le tableau, une tâche attribuée à Maya côtoie celle attribuée à l’agent Rédacteur. Toutes deux avancent dans les mêmes colonnes, reçoivent les mêmes commentaires et fichiers, et apparaissent dans les mêmes filtres. Inutile de demander ce que fait un agent : sa carte l’indique."
+  },
+  "handOff": {
+    "title": "Confier une tâche à un agent",
+    "text": "Décrivez le travail comme vous le feriez pour un collègue : ce qu’il faut faire, l’échéance et les documents à utiliser. Attribuez la tâche à un agent que le flux de travail du tableau peut activer, et il s’en charge. Il consulte les documents du projet, pose ses questions dans les commentaires si quelque chose n’est pas clair, joint ses résultats, coche la liste de vérification et déplace la carte vers À vérifier pour qu’une personne puisse contrôler le travail.",
+    "steps": [
+      "Ouvrez le tableau et choisissez <strong>Nouvelle tâche</strong>.",
+      "Décrivez le travail et indiquez l’échéance.",
+      "Choisissez un agent dans le champ <strong>Responsable</strong>.",
+      "Répondez à ses questions dans les commentaires, puis vérifiez son travail dans <strong>À vérifier</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Définissez les règles une seule fois",
+    "text": "Vous choisissez quelles tâches sont confiées aux agents et comment. Expliquez-le simplement au Project Manager — « confie les tâches de À faire à l’agent Éclaireur fournisseurs », « quand une tâche Design est attribuée à l’agent Rédacteur, rédige le texte et déplace-la vers À vérifier » — et il configure le tableau pour vous. Seule l’action d’une personne sur le tableau démarre un nouveau travail. Déplacer une tâche vers Terminé ou l’attribuer à quelqu’un d’autre met fin au travail de l’agent."
+  },
+  "structure": {
+    "title": "Une structure adaptée au travail",
+    "items": [
+      "<strong>Plusieurs tableaux</strong> par projet, chacun avec ses colonnes, ses types de tâches et ses étiquettes.",
+      "<strong>Épopées</strong> pour regrouper un travail d’envergure, et une vue Liste qui affiche leurs tâches en dessous.",
+      "<strong>Listes de vérification</strong> sur une tâche, avec un espace sous chaque étape pour noter les résultats.",
+      "<strong>Champs personnalisés</strong> pour suivre des budgets, des boutiques, des liens ou tout autre élément utile à votre travail.",
+      "<strong>Filtres</strong> par type et responsable, ainsi qu’une présentation pour téléphone afin de suivre le travail où que vous soyez."
+    ]
+  },
+  "sources": {
+    "title": "Gardez GitHub, Jira, Linear et Trello",
+    "text": "Le travail déjà suivi dans un autre outil peut y rester. Connectez cet outil à un tableau : ses problèmes apparaîtront comme des tâches à côté de celles de Nessie. Choisissez si le tableau peut seulement les consulter ou aussi les déplacer, puis associez une fois leurs statuts et leurs responsables."
+  },
+  "control": {
+    "title": "Vous gardez le contrôle",
+    "text": "Chaque projet appartient à une seule équipe et son contenu reste dans cette équipe. Seuls les membres d’un projet protégé peuvent l’ouvrir. Les agents agissent dans les limites des droits qui leur sont accordés ; une action nécessitant une approbation attend qu’une personne intervienne. Les projets terminés peuvent être archivés : ils restent consultables, mais ne sont plus modifiables."
+  },
+  "guides": {
+    "title": "Guides pas à pas",
+    "text": "Les guides expliquent chaque partie : <projects>Projets</projects> pour créer un projet et gérer ses membres, <boards>Tableaux et tâches</boards> pour les colonnes, les tâches, les épopées, les champs et les flux de travail des agents, et <sources>Sources connectées</sources> pour GitHub, Jira, Linear et Trello.",
+    "cta": "Contactez-nous"
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tableau de projet à quatre colonnes. Les cartes indiquent leur type, leurs étiquettes, un budget et la personne ou l’agent responsable, par exemple les agents Rédacteur et Éclaireur fournisseurs. Dans chaque colonne, les épopées regroupent leurs tâches.",
+      "caption": "Personnes et agents sur un même tableau."
+    },
+    "ticket": {
+      "alt": "Une tâche attribuée à l’agent Rédacteur : sa description, un PDF joint et une conversation où l’agent pose deux questions auxquelles une personne répond.",
+      "caption": "L’agent pose ses questions dans les commentaires si quelque chose n’est pas clair."
+    },
+    "list": {
+      "alt": "La vue Liste : chaque tâche apparaît sur une ligne. Les tâches des épopées Étiquettes allergènes et Photos du menu sont indentées sous leur épopée, avec leur colonne, leur responsable et leur échéance.",
+      "caption": "Les épopées regroupent les travaux d’envergure."
+    }
+  }
+}

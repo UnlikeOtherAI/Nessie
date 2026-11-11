@@ -1,0 +1,119 @@
+{
+  "intro": "Dúisíonn spreagadh gníomhaire gan duine ar bith ag iarraidh: gach lá oibre ag a naoi, gach cúig nóiméad déag, nuair a thagann ríomhphost, nuair a bhogann ticéad go colún nó nuair a shábhálann duine doiciméad. Déanann an gníomhaire an jab, postálann sé an rud a fuair sé san áit a roghnaigh tú, agus fanann sé ciúin nuair nach bhfuil aon rud nua ann.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Iarr sa chomhrá.</strong> Inis do ghníomhaire cad atá le déanamh agus cathain — “gach Luan ag 8:00, achoimre a dhéanamh ar ticéid na seachtaine seo caite” — agus sábhálfaidh sé an sceideal leis féin.",
+      "Leathanach gníomhaire → <strong>Spreagthaí</strong>: gach rud a dhúisíonn an gníomhaire seo, agus sceidil aon-uaire a bhfuil a n-am imithe cheana, liostaithe faoi <strong>Críochnaithe</strong>. <strong>Iarr … le haghaidh sceidil nua</strong> osclaíonn do chomhrá leis an ngníomhaire, ar féidir leis sceideal a shocrú leis féin; <strong>Cuir spreagadh leat féin</strong> osclaíonn an fhoirm le haghaidh aon chineál spreagtha.",
+      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Sceidil agus spreagthaí</strong>: gach spreagadh san fhoireann, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
+      "Do chomhrá <strong>Cúntóir Pearsanta</strong> → <strong>Spreagthaí</strong>: na spreagthaí a shocraíonn tú do do chúntóir féin. Ní fheiceann ach tusa iad.",
+      "Socruithe colúin de chlár tionscadail, fillteán doiciméad agus socruithe ríomhphoist bosca poist tairiscint na spreagthaí a bhaineann leo: athrú ticéid, athrú doiciméid agus ríomhphost faighte."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Socraíonn agus athraíonn úinéir eagraíochta nó riarthóir spreagadh ar ghníomhaire comhroinnte. Is féidir le duine ar bith iarraidh ar ghníomhaire i gcomhrá rud a sceidealú dóibh.",
+      "Caithfidh an gníomhaire a bheith cheana sa chainéal a bhfoilsíonn spreagadh ann. Postálann spreagthaí ticéad agus doiciméad i gcainéal poiblí tionscadail, mar sin is féidir le gach duine a fhéadann an obair a léamh snáithe an ghníomhaire faoi a léamh."
+    ]
+  },
+  "types": {
+    "title": "Cad is féidir a dhúisiú gníomhaire",
+    "items": [
+      "<strong>Sceideal</strong> — uair amháin ag am socraithe, nó ar sceideal athfhillteach mar <strong>Laethanta oibre 9:00</strong>, sa chrios ama a roghnaíonn tú.",
+      "<strong>Eatramh</strong> — gach roinnt nóiméad, ó chéad rith a roghnaíonn tú, agus roghnach go dtí am <strong>Stop tar éis</strong>.",
+      "<strong>Imeacht</strong> — nuair a tharlaíonn rud éigin in Nessie, mar stádas tasc a athrú, sreabhadh oibre a chríochnú, tuairim nua ar Leathanach Facebook nó chuntas Instagram na foirne, nó nuair a osclaíonn faighteoirí nuachlitir.",
+      "<strong>Webhook</strong> — nuair a ghlaonn seirbhís eile ar Nessie leis an eochair féin den spreagadh seo.",
+      "<strong>Athrú ticéid</strong> — nuair a bhogann duine ticéad isteach i gcolún tosaigh oibre. Faigheann gach ticéad a snáithe oibre féin.",
+      "<strong>Athrú doiciméid</strong> — tar éis do dhuine doiciméad tionscadail a shábháil a bhfuil an gníomhaire ag faire air. Athbhreithníonn sé an t-athrú i snáithe.",
+      "<strong>Ríomhphost faighte</strong> — nuair a thagann post isteach i mbosca poist: <strong>Athbhreithnigh ríomhphost</strong>, <strong>Ullmhaigh freagra</strong> nó <strong>Freagair go huathoibríoch</strong>.",
+      "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Cuir gníomhaire ar sceideal",
+    "steps": [
+      "Oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong>. Chun go socraíonn an gníomhaire é ina ionad, féach <strong>Sceidealaigh ó chomhrá</strong> thíos.",
+      "Tabhair <strong>Ainm an spreagtha</strong> dó, mar “Seiceáil seachadta ar maidin”, agus faoi <strong>Cineál spreagtha</strong> roghnaigh <strong>Sceideal</strong>.",
+      "Seiceáil an <strong>Gníomhaire</strong> agus roghnaigh an <strong>Cainéal</strong> a bhfoilseoidh sé ann.",
+      "Faoi <strong>Mód sceidealaithe</strong>, roghnaigh <strong>Aon uair amháin</strong> agus am faoi <strong>Rith ag</strong>, nó <strong>Cron</strong> le haghaidh sceidil athfhillteach.",
+      "Le haghaidh sceidil athfhillteach, roghnaigh ceann faoi <strong>Athrá</strong> — <strong>Gach uair</strong>, <strong>Laethúil 9:00</strong>, <strong>Laethanta oibre 9:00</strong>, <strong>Seachtainiúil Lu 9:00</strong> nó <strong>Míosúil 1ú 9:00</strong> — agus seiceáil an <strong>Crios ama</strong>. Glacann <strong>Ardchéimnithe</strong> le haon am eile. Insíonn an líne faoi na roghanna cathain a ritheann sé.",
+      "Le haghaidh seiceála nach bhfaigheann aon rud de ghnáth, cas ar <strong>Bailigh rithe ciúine i dteachtaireacht stádais amháin</strong>: nuair nach bhfuil aon rud nua i rith, cuireann sé in eagar a theachtaireacht dheireanach in ionad ceann nua a chur leis.",
+      "Brúigh <strong>Cruthaigh spreagadh</strong>."
+    ],
+    "instructions": "Nuair a dhúisíonn sé, oibríonn an gníomhaire as a threoracha féin. Abair iontu cad ba chóir do rith sceidealaithe a dhéanamh, nó iarr ar an ngníomhaire i gcomhrá é, rud a shábhálann an tasc ar an sceideal leis.",
+    "figureAlt": "Spreagadh á chruthú: sceideal Cron ag athrá ar laethanta oibre ag 9:00 sa chrios ama Europe/London",
+    "figureCaption": "Sceideal: cathain a athrá sé, sa chrios ama cé acu, agus an bhfanann rithe ciúine ciúin."
+  },
+  "chat": {
+    "title": "Sceidealaigh ó chomhrá",
+    "items": [
+      "Iarr ar aon ghníomhaire rud a dhéanamh níos déanaí nó arís agus arís eile. Fiafraíonn sé do chrios ama mura bhfuil sé ar eolas aige.",
+      "Iarr air teachtaireacht bheacht a sheoladh ag am socraithe — meabhrúchán, nóta don fhoireann — agus sábhálfaidh sé an teachtaireacht sin focal ar fhocal.",
+      "Fiafraigh “cad atá sceidealaithe agat?” chun iad a liostáil, agus iarr air ceann a chealú chun é a stopadh. Tá siad le feiceáil faoina spreagthaí freisin."
+    ]
+  },
+  "manage": {
+    "title": "Rith, cuir ar sos nó deisigh spreagadh",
+    "items": [
+      "<strong>Rith anois</strong> tosaíonn sé láithreach. Brúigh ainm an spreagtha chun a leathanach a oscailt, áit a bhfeicfidh tú an rith faoi <strong>Seachadtaí le déanaí</strong>.",
+      "<strong>Cuir ar sos</strong> stopann sé go dtí go brúnn tú <strong>Atosaigh</strong>. Athraíonn <strong>Cuir in eagar</strong> é.",
+      "Nuair a bhíonn sceideal socraithe le rith uair amháin, bogann sé faoi <strong>Críochnaithe</strong> nuair a bhíonn a am imithe: líne amháin leis an am a rith sé agus conas a chríochnaigh sé. Brúigh an líne chun é a oscailt. Chun é a rith arís, brúigh <strong>Cuir in eagar</strong> ar a leathanach agus tabhair am nua dó; téann sé ar ais i measc na sceideal beo.",
+      "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> iad don fhoireann ar fad.",
+      "<strong>Scrios spreagadh</strong> baintear go buan é. Ní féidir spreagadh a bhfuil rith déanta aige a scriosadh; cuir ar sos é ina ionad.",
+      "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é mar thusa, tar éis duit an chúis a dheisiú."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Ar siúl</strong> — rithfidh sé ag a chéad am eile nó ar imeacht eile.",
+      "<strong>Múchta</strong> — chuir duine ar sos é, nó chuaigh sceideal athfhillteach thar a am <strong>Stop tar éis</strong>.",
+      "<strong>Críochnaithe</strong> — bhí sé socraithe le rith uair amháin agus tá an t-am sin imithe. Ní ritheann sé arís mura dtugann tú am nua dó.",
+      "<strong>Earráid</strong> — tá sé ag stopadh a rith; insíonn a leathanach cén fáth.",
+      "<strong>Teastaíonn aird</strong> — ní féidir leis a chruthú a thuilleadh cé as a ritheann sé, mar shampla tar éis athrú ar logáil isteach. Athúdaraigh é chun atosú.",
+      "<strong>Ag rith</strong>, <strong>Éirigh leis</strong>, <strong>Theip</strong>, <strong>Cealaithe</strong> — cad atá á dhéanamh ag a rith is déanaí, nó conas a chríochnaigh sé."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ritheann sceideal mar an duine a chuir ar bun é, lena rochtain féin. Má fhágann sé an eagraíocht, an fhoireann nó an cainéal, stopann sé agus deir sé sin.",
+      "Tuairisceoidh rith sceidealaithe de réir eisceachta. Nuair nach bhfuil aon rud nua ann, b’fhéidir go gcríochnóidh an gníomhaire gan postáil.",
+      "Is leatsa amháin na spreagthaí ar do Chúntóir Pearsanta, agus postálann siad i do chomhrá féin leis amháin.",
+      "Níl spreagthaí féin ag gníomhairí tógtha; iarr ar do Chúntóir Pearsanta nó ar cheann de do ghníomhairí iad a shocrú ina ionad.",
+      "Tá sreabhaí oibre agus jabanna grúpa in <strong>Admin</strong> → <strong>Uathoibriúcháin</strong>, taobh le spreagthaí.",
+      "Maidir le comhráite, ceadanna agus rith a stopadh, féach <conversations>obair le gníomhaire</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Athraigh saincheisteanna Sentry ina dticéid fabhtanna",
+    "steps": [
+      "Cruthaigh trí eipic ar chlár do thionscadail do na réimsí a mhonatóireann tú, mar Fabhtanna - Admin, Fabhtanna - API agus Fabhtanna - Apps. Cruthaigh gníomhaire le haghaidh scagadh agus roghnaigh a mhúnla.",
+      "Oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong>. Roghnaigh <strong>Webhook</strong>, ansin <strong>Sentry</strong> faoi <strong>Foinse an webhook</strong>.",
+      "Roghnaigh an <strong>tionscadal Nessie</strong>, an <strong>Clár</strong> agus an <strong>Cineál ticéid</strong> Fabhta. Faoi <strong>Treoraigh tionscadail Sentry chuig eipicí</strong>, cuir isteach slug gach tionscadail Sentry agus roghnaigh a eipic.",
+      "Coinnigh <strong>Saincheisteanna nua agus athfhillteacha</strong> chun trácht a theorannú. Teastaíonn Sentry Business nó Enterprise agus síntiús webhook earráide le haghaidh <strong>Gach imeacht earráide</strong>.",
+      "I Sentry, cruthaigh comhtháthú inmheánach. Greamaigh a rún cliant i <strong>Rún cliant Sentry</strong>, ansin brúigh <strong>Cruthaigh spreagadh</strong>. Cóipeáil an <strong>URL webhook</strong> a thugtar duit isteach i Sentry agus liostáil le webhooks saincheiste.",
+      "In <strong>Apps</strong> Nessie, ceangail comharthaí léite amháin Sentry a roinn an tionscadal agus deonaigh do ghníomhaire a uirlisí léite athbhreithnithe. I gcluaisín <strong>Rochtain</strong> an ghníomhaire, cumasaigh <strong>Léigh ticéad</strong> agus <strong>Nuashonraigh ticéad</strong>. Úsáid cainéal de thionscadal an chinn scríbe agus abair leis an ngníomhaire cur síos atá ann cheana a chaomhnú agus torthaí á gcur leis."
+    ],
+    "limits": "Faigheann gach saincheist Sentry ticéad amháin agus anailís tosaigh amháin. Nuashonraíonn imeachtaí athfhillteacha a bhfáltas gan rith múnla eile; ligeann athfhilleadh amháin in aghaidh na saincheiste in aghaidh an lae UTC. Fanann athruithe daonna ar an ticéad mar atá siad. Féadfaidh go leor saincheisteanna difriúla go leor anailísí a spreagadh, mar sin úsáid rialuithe caiteachais do ghníomhaire agus d’fhoirne nuair is gá.",
+    "recovery": "Seiceáil stair seachadta an spreagtha mura dtagann an ticéad chun cinn. Athchóirigh rochtain nó deisigh a cheann scríbe agus is féidir an seachadadh sábhálta a athrialú. Tástáil ó Sentry; níl Rith anois ar fáil. Chun an rún a rothlú, greamaigh an t-athsholáthar agus brúigh Sábháil rún cliant. Ní thaispeántar an rún sábháilte arís go deo."
+  },
+  "boardResearch": {
+    "title": "Déan taighde ar chuideachta amháin ag an am ó chlár",
+    "steps": [
+      "Oscail leathanach an taighdeora → <strong>Faoi</strong> agus roghnaigh a mhúnla áitiúil féin a ligeadh isteach. Úsáid beirt ghníomhaire ar leith, faoi úinéireacht daoine, a bhfeiceann an fhoireann roghnaithe, araon i gcainéal poiblí tionscadail an chláir.",
+      "Ar chluaisín <strong>Spreagthaí</strong> an chomhordaitheora, roghnaigh <strong>Cuir spreagadh leat féin → Athrú ticéid</strong> agus cruthaigh riail a ghlacann an colún <strong>Athbhreithniú</strong> ón gclár. Coinnigh múnla agus rochtain reatha an chomhordaitheora.",
+      "Ar <strong>Spreagthaí → Cuir spreagadh leat féin → Athrú ticéid</strong> an taighdeora, roghnaigh an clár céanna, a cholúin thógála taighde agus <strong>Sann ar thógáil</strong>. Ní chóir don cholún Athbhreithniú obair an taighdeora a thosú ná a chríochnú.",
+      "Cumasaigh <strong>taighde cuideachta urraithe</strong>. Roghnaigh an comhordaitheoir ceart, an colún Athbhreithniú, an riail fála agus na huirlisí CRM ceadaithe. Roghnaigh uirlisí léimh amháin a dhearbhaíonn an soláthraí le haghaidh léamh ar ais. Baineann rochtain uirlise reatha fós: tabhair ceadú gníomh <strong>ticket_research_ready</strong> don taighdeoir trí na rialuithe <strong>Ardchéimnithe → Rochtain</strong> atá ann cheana. Sábháil mar an duine a urraíonn an obair seo.",
+      "Tabhair do thaighdeoir Liosta seiceála taighde marthanach agus treoracha chun taighde CRM foinsithe agus dossier iomlán a shábháil, nasctha ón ticéad agus ón CRM. Anois is féidir leis an gcomhordaitheoir ticéid chuideachta a chur i gcolúin thógála roghnaithe. Coinníonn an taighdeoir cuideachta iomlán go dtí go n-aistríonn sé go sainráite a fhianaise shábháilte; soláthraíonn an clár an chéad chuideachta eile."
+    ],
+    "limits": [
+      "Is duine eile an t-urraitheoir sábháilte ón ngníomhaire gníomhaithe. Déanann gach éifeacht seiceáil arís ar chearta reatha an urraitheora bhunaidh: foireann, bord, foinse, doiciméad agus CRM reatha. Cuir an riail ar sos nó múch an urraitheoir chun tuilleadh oibre a stopadh. Má tá údarás ar iarraidh, teastaíonn an duine bunaidh; coinníonn seirbhís údaraithe nach bhfuil ar fáil an chuideachta le haghaidh athrialach.",
+      "Ní chríochnaíonn freagra críochnaithe ná bogadh go hAthbhreithniú taighde. Ní mór don taighdeoir an dossier sábháilte iomlán agus fianaise CRM a léamh ar ais, Liosta seiceála an taighde a chríochnú agus an gníomh sainráite taighde-réidh a úsáid. Ansin faigheann an comhordaitheoir an fhianaise ina snáithe oibre ticéid féin chun athbhreithniú a dhéanamh agus chun comhthuairisc gan seoladh a ullmhú.",
+      "Coinníonn gníomh CRM a bhfuil toradh éiginnte aige an chuideachta sin agus an chéad athrá eile den taighdeoir, fiú tar éis atosaithe nó scriosadh a rith sean. Fanann léamh ar ais ceadaithe ar fáil. Ní thacaítear le hathchóiriú uathoibríoch ná athsheinm scríobhanna CRM dúchasacha éiginnte sa scaoileadh seo; ní féidir le teip ghinearálta nó earráid iompair an coinne a ghlanadh.",
+      "Ní dhéantar an dossier a shábháil sa phróiseas seo le breisiú uathoibríoch AI. Tá an dossier iomlán ar fáil tríd na naisc ticéid/CRM agus léamh díreach. Sábháiltear píosaí téacs agus naisc doiciméad chinntitheacha fós; ní thugtar gealltanas maidir le cuardach seimeantach ná aisghabháil uathoibríoch a theastaíonn na leabuithe a fágadh ar lár. Is teorainn shonrach don oibríocht é seo, ní toirmeasc buan ar innéacsú ar leith údaraithe.",
+      "Oibríonn obair ghiniúnach trí mhúnla áitiúil an taighdeora atá ceadaithe gan aisdul ar sholáthraí scamaill. Is próiseáil ar leith iad leabuithe agus innéacsú na ndéantán. Ní thugann urraíocht ceart seolta poist ná Outbox don taighdeoir, agus ní fhaigheann sé aon rud de phríobháidí an chomhordaitheora ná a chuimhne."
+    ]
+  }
+}

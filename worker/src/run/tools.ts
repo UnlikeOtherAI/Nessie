@@ -64,6 +64,7 @@ import {
   runTicketBoardCreateTool,
   runTicketChecklistApplyTool,
   runTicketChecklistReadTool,
+  runBoardResearchReadyTool,
   runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
@@ -204,7 +205,8 @@ const executeBuiltinToolUncorrected = async (
       )
     case MEMORY_SEARCH_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
-        outputPreview: await runMemorySearchTool(context, { limit: args.limit, query: String(args.query ?? '') }),
+        outputPreview: await runMemorySearchTool(context,
+          { history: args.history, limit: args.limit, query: String(args.query ?? '') }),
       }))
     case MEMORY_READ_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
@@ -325,6 +327,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runTicketReadTool(context, args))
     case 'ticket_checklist_read':
       return wrapTool(inputSummary, () => runTicketChecklistReadTool(context, args))
+    case 'ticket_research_ready':
+      return wrapTool(inputSummary, () => runBoardResearchReadyTool(context, args))
     case 'ticket_checklist_apply':
       return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
     case 'ticket_checklist_step_update':

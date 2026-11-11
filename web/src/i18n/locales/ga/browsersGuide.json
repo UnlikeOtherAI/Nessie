@@ -1,0 +1,92 @@
+{
+  "intro": "Nuair a úsáideann gníomhaire brabhsálaí — chun áirithint a dhéanamh, ordú a chur, postáil nó rud a chuardach ar láithreán gréasáin — is féidir leat gach céim a fheiceáil ón gcomhrá, an brabhsálaí a choinneáil i bhfuinneog dá chuid féin agus tú ag déanamh rud eile, agus seilbh a ghlacadh ag am ar bith. Fanann an gníomhaire agus tusa i seilbh, agus leanann sé ar aghaidh nuair a thugann tú ar ais é.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Sa chomhrá.</strong> Nuair a úsáideann an gníomhaire a bhrabhsálaí, tá pictiúr beo de ar an gcúinne íochtarach ar dheis den chomhrá, os cionn an bhosca teachtaireachta.",
+      "<strong>Colún an Bhrabhsálaí.</strong> Brúigh <strong>Brabhsálaí</strong> sa stiall ar dheis de chomhrá leis an ngníomhaire. Ar fhón, tá <strong>Brabhsálaí</strong> i gceanntásc na comhrá.",
+      "<strong>Do bhrabhsálaí féin.</strong> Oscail do chomhrá leat féin agus brúigh <strong>Brabhsálaí</strong>. Is anseo a logálann tú isteach sna cuntais a úsáideann do ghníomhairí.",
+      "<strong>Cé a fhéadfaidh brabhsálaí a úsáid.</strong> Oscail an gníomhaire, ansin <strong>Rochtain</strong>, agus faigh an lasc <strong>Brabhsálaí</strong> faoi <strong>Brabhsálaí sa scamall</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "steps": [
+      "Nasc cuntas brabhsálaí sa scamall. Téann do cheann féin faoi <strong>Cuntais nasctha</strong> i do shocruithe; nascann úinéir nó riarthóir na heagraíochta cuntas na cuideachta nó na foirne faoi <strong>Naisc chuideachta</strong>. Reáchtálann Nessie brabhsálaithe sa scamall ar Browserbase.",
+      "Cas ar <strong>Brabhsálaí</strong> ar chluaisín <strong>Rochtain</strong> an ghníomhaire. Ní oscailfidh gníomhaire gan é brabhsálaí riamh.",
+      "Logáil isteach uair amháin sna cuntais ba chóir don ghníomhaire a úsáid, mar a dhéantar cur síos air faoi <signIn>Logálacha isteach agus pasfhocail</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Féach air ag obair",
+    "text": "Is é an pictiúr sa chúinne brabhsálaí an ghníomhaire, beo. Faoi, insíonn líne amháin cé atá i seilbh — <strong>Tá seilbh ag Ada</strong> agus an gníomhaire ag obair — agus cnaipe <strong>Glac seilbh</strong> in aice leis. Brúigh an pictiúr chun an brabhsálaí a oscailt i gcolún an Bhrabhsálaí, áit a bhfuil sé níos mó.",
+    "alt": "Comhrá leis an ngníomhaire Ada. Sa chúinne íochtarach ar dheis, pictiúr beo beag de a brabhsálaí ar láithreán aerlíne, le “Tá seilbh ag Ada” agus cnaipe Glac seilbh faoi.",
+    "caption": "Áirithíonn Ada eitilt; taispeánann an comhrá a brabhsálaí ina chúinne."
+  },
+  "dot": {
+    "title": "Folaigh é, íoslaghdaigh é nó tóg as an gcomhrá é",
+    "text": "Cuir do mhéar ar an ponc beag sa chúinne barr ar dheis den phictiúr agus oscailtear é ina thrí chnaipe:",
+    "items": [
+      "<strong>Dearg — Folaigh an réamhamharc.</strong> Folaíonn sé an pictiúr don bhrabhsálaí seo. Leanann an gníomhaire air, agus léirítear an chéad bhrabhsálaí eile a oscailfidh sé arís. Brúigh <strong>Brabhsálaí</strong> sa stiall chun an ceann seo a fheiceáil.",
+      "<strong>Ambar — Íoslaghdaigh an réamhamharc.</strong> Déanann sé an pictiúr a bhualadh isteach i bpiolla beag sa chúinne chéanna. Brúigh an piolla chun an pictiúr a thabhairt ar ais.",
+      "<strong>Glas — Oscail ina fhuinneog féin.</strong> Bogann sé an brabhsálaí isteach i bhfuinneog ar féidir leat a chur áit ar bith ar do scáileán."
+    ],
+    "alt": "Pictiúr an bhrabhsálaí a bhfuil a ponc cúinne oscailte ina chnaipí dearg, ambair agus glasa.",
+    "caption": "Oscailtear an ponc ina Folaigh an réamhamharc, Íoslaghdaigh an réamhamharc agus Oscail ina fhuinneog féin."
+  },
+  "window": {
+    "title": "Coinnigh i bhfuinneog dá chuid féin é",
+    "text": "Fanann an fhuinneog os cionn do chuid fuinneog eile, ionas gur féidir leat leanúint de bheith ag féachaint agus tú ag obair i gcláir eile. In Nessie Desktop is fuinneog den aip í; i Chrome agus Edge is í fuinneog pictiúr-i-bpictiúr an bhrabhsálaí féin. Ní féidir le Safari agus Firefox ceann a dhéanamh, mar sin úsáideann tú colún an Bhrabhsálaí ansin. Fad atá an fhuinneog oscailte, téann an pictiúr sa chúinne ar leataobh; filleann sé nuair a dhúnann tú an fhuinneog.",
+    "videoLabel": "Féachann duine ar an ngníomhaire Ada ag áirithint eitilte, bogann sé a brabhsálaí isteach i bhfuinneog dá chuid féin, déanann an fhuinneog níos mó, glacann sé seilbh chun suíochán a roghnú agus tugann sé ar ais é.",
+    "videoCaption": "Tá gníomhartha an ghníomhaire sa fhíseán seo scriptithe, ar láithreán gréasáin aerlíne ceapaithe.",
+    "sizesTitle": "Cad a thaispeántar ag gach méid",
+    "sizes": [
+      "<strong>Beag:</strong> an leathanach amháin. Cuir do mhéar air chun a fheiceáil cé atá i seilbh agus an cnaipe <strong>Glac seilbh</strong>.",
+      "<strong>Níos leithne:</strong> <strong>Ar ais</strong>, <strong>Ar aghaidh</strong>, <strong>Athlódáil</strong>, seoladh an leathanaigh agus cé atá i seilbh.",
+      "<strong>Níos mó:</strong> cluaisíní an ghníomhaire ar bharr freisin. Glacann an barra dath an leathanaigh a thaispeánann sé."
+    ],
+    "sizesAlt": "An fhuinneog chéanna brabhsálaí ag trí mhéid: an leathanach amháin; an leathanach le ar ais, ar aghaidh, athlódáil agus an seoladh; agus an leathanach le cluaisíní ar bharr freisin."
+  },
+  "take": {
+    "title": "Glac seilbh agus tabhair ar ais",
+    "steps": [
+      "Brúigh <strong>Glac seilbh</strong> — ar an bpictiúr sa chúinne, i gcolún an Bhrabhsálaí nó san fhuinneog. Ón gcúinne, osclaítear an brabhsálaí ar an scáileán iomlán.",
+      "Deir an líne anois <strong>Tá seilbh agat</strong>, agus taispeánann imlíne ghlas timpeall na fuinneoige go bhfuil an leathanach leatsa. Cliceáil, scrollaigh agus clóscríobh mar a dhéanfá i do bhrabhsálaí féin; tugann fuinneog níos mó an seoladh, na cluaisíní, agus Ar ais, Ar aghaidh agus Athlódáil duit freisin.",
+      "Fanann an gníomhaire: diúltaítear do gach rud a iarrann sé sa bhrabhsálaí go dtí go dtugann tú ar ais é. Léann sé an comhrá fós, mar sin inis dó cad a d’athraigh tú.",
+      "Brúigh <strong>Tabhair ar ais do Ada</strong>. Leanann an gníomhaire ón leathanach mar a d’fhágair tú é."
+    ],
+    "alt": "Fuinneog an bhrabhsálaí le “Tá seilbh agat” agus cnaipe Tabhair ar ais do Ada, imlíne ghlas timpeall na fuinneoige, agus suíochán 12A roghnaithe ar leathanach na haerlíne.",
+    "someone": "Má deir an líne <strong>Tá seilbh ag duine eile</strong>, tá duine eile ag úsáid an bhrabhsálaí. Fanann <strong>Glac seilbh</strong> liath go dtí go dtugann siad ar ais é."
+  },
+  "signIn": {
+    "title": "Logálacha isteach agus pasfhocail",
+    "items": [
+      "<strong>Logáil isteach uair amháin.</strong> Oscail do chomhrá leat féin, brúigh <strong>Brabhsálaí</strong>, roghnaigh <strong>Foireann</strong> agus logáil isteach sa chuntas mar a dhéanann tú i gcónaí. Iarrann Nessie ort a dheimhniú go roinntear an logáil isteach leis an bhfoireann ar fad. Ó shin i leith, oibríonn gníomhairí a bhfuil rochtain brabhsálaí acu sa chuntas sin.",
+      "<strong>Pearsanta fanann pearsanta.</strong> Roghnaigh <strong>Pearsanta</strong> do do chuntais féin. Úsáidtear iad i do chomhráite príobháideacha le do ghníomhairí féin amháin.",
+      "<strong>Fanann pasfhocail le daoine.</strong> Nuair a theastaíonn pasfhocal nó cód ó leathanach, iarrann an gníomhaire air ort le cárta sa chomhrá. Téann an méid a chlóscríobhann tú díreach isteach sa réimse ar an leathanach sin; ní fheiceann an gníomhaire riamh é, agus ní choinnítear sa chomhrá é."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "note": "Is ainm an ghníomhaire é Ada.",
+    "items": [
+      { "term": "Tá seilbh ag Ada", "meaning": "Tá an gníomhaire ag obair sa bhrabhsálaí. Is féidir leat féachaint, nó seilbh a ghlacadh." },
+      { "term": "Tá seilbh agat", "meaning": "Tá tú ag úsáid an bhrabhsálaí. Fanann an gníomhaire go dtugann tú ar ais é." },
+      { "term": "Tá seilbh agat i bhfuinneog eile", "meaning": "Ghlac tú seilbh i bhfuinneog nó cluaisín eile. Bogann <strong>Glac seilbh anseo</strong> go dtí an fhuinneog seo é." },
+      { "term": "Tá seilbh ag duine eile", "meaning": "Tá duine eile ag úsáid an bhrabhsálaí. Is féidir leat féachaint go dtí go dtugann siad ar ais é." },
+      { "term": "Níl seilbh ag aon duine", "meaning": "Tá an brabhsálaí oscailte agus níl aon duine ag úsáid é." },
+      { "term": "Féachaint amháin", "meaning": "Is féidir leat an brabhsálaí seo a fhéachaint ach ní féidir leat é a úsáid; ní féidir ach lena úinéir príobháideach é sin a dhéanamh." },
+      { "term": "Brabhsálaí dúnta", "meaning": "Tá an gníomhaire críochnaithe leis an mbrabhsálaí. Dúnann fuinneog dá chuid féin í féin nóiméad ina dhiaidh sin." }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Nuashonraítear an pictiúr sa chúinne gach leath soicind agus a dó; nuashonraíonn colún an Bhrabhsálaí agus fuinneog dá chuid féin níos minice.",
+      "Ní bhreathnaíonn an pictiúr sa chúinne ach. Má dhúnann tú an fhuinneog a raibh tú ag obair inti, críochnaíonn do sheilbh féin, agus is féidir leis an ngníomhaire leanúint ar aghaidh.",
+      "Ar fhón, nó nuair a bhíonn an comhrá an-chaol, níl pictiúr sa chúinne; úsáid <strong>Brabhsálaí</strong> i gceanntásc na comhrá.",
+      "Sábháiltear na scáileanchóipeanna agus na comhaid a íoslódálann an gníomhaire sna Doiciméid, áit a bhfeiceann d’fhoireann iad.",
+      "Oscailtear Nessie Browser, an brabhsálaí atá tógtha isteach in Nessie ar do ríomhaire féin, cheana féin mar fhuinneog dá chuid féin. Ní thaispeánann sé pictiúr sa chomhrá go fóill."
+    ]
+  }
+}

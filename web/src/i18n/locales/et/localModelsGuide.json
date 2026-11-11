@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Agendi vastused kirjutab mudel. Tavaliselt on see mudel, mida sinu organisatsioon pakub Nessie kaudu ja mida makstakse meeskonna krediitidega. Nessie Computer laseb agendil kasutada tehisintellekti hoopis sinu arvutist: tehisintellekti paketist, mille eest juba maksad, või mudelist, mis töötab sinu enda riistvaral.",
+      "Agent jääb igal juhul Nessiesse: tema juhised, tööriistad, load ja vestlused ei liigu. Ainult iga vastuse kirjutamine toimub mujal."
+    ]
+  },
+  "kinds": {
+    "title": "Kaks erinevat asja",
+    "text": [
+      "Need näevad mudelite loendis sarnased välja, kuid need ei ole sama asi, ja erinevus on oluline, kuhu sinu andmed lähevad."
+    ],
+    "terms": [
+      {
+        "term": "Sinu enda tehisintellekti pakett: Codex või Claude Code",
+        "meaning": "Codex või Claude Code on paigaldatud ja sisse logitud sinu arvutis. Nessie Computer annab iga päringu sellele, ja programm saadab selle OpenAI-sse või Anthropicu sinu enda paketi alusel. Mudel töötab nende pilves, mitte sinu arvutis. Nessie ei lisa tasu ega kasuta selleks meeskonna krediite."
+      },
+      {
+        "term": "Mudel, mida majutad ise: Ollama või muu mudeliserver",
+        "meaning": "Mudeli kaalud töötavad riistvaral, mida sa kontrollid: Ollama või mis tahes server, mis vastab OpenAI chat API-le, näiteks llama.cpp, LM Studio, vLLM või Strata. See võib olla arvutis endas või teises masinas sinu kohtvõrgus. Päringud lähevad Nessie Computerist sellele serverile ja kuhugi mujale."
+      }
+    ],
+    "after": [
+      "Mõlemal juhul koostab Nessie siiski päringu, seega agendi kontekst — vestlus ja see, mida ta töö jaoks luges — liigub sinna arvutisse ning paketi korral edasi OpenAI-sse või Anthropicu."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong> › <strong>Tehisintellekt inimeste enda arvutites</strong>: kas inimesed tohivad üldse kasutada tehisintellekti oma arvutites. Ainult organisatsiooni omanikud ja administraatorid.",
+      "Nessie Computer arvutis, meeskond üleval, seejärel vahekaart <strong>Tehisintellekt</strong>: Claude Code ja Codex jaotises <strong>Selles arvutis</strong> ning <strong>Mudeliserverid</strong>.",
+      "Agendi vahekaart <strong>Seaded</strong> › <strong>Mudel</strong>, jaotises <strong>Sinu arvutid</strong>: kus sa selle valid.",
+      "<strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>Tehisintellekti pakkuja</strong>: iga arvuti kohalikud mudelid koos nuppudega <strong>Peata kohalikud mudelid</strong> ja <strong>Katkesta kohalike mudelite ühendus</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Nessie Computer on paigaldatud arvutisse ja lisatud meeskonnale, kellega töötad. Vaata <setup>Nessie Computeri seadistamine</setup>.",
+      "Paketi jaoks: Codex või Claude Code on paigaldatud ja sisse logitud selles arvutis.",
+      "Majutatud mudeli jaoks: Ollama või muu mudeliserver töötab, ja soovitud mudel on laaditud. Nessie ei laadi ega käivita mudelit kunagi sinu eest.",
+      "Agent, mis on sinu oma. Ainult arvuti omanik saab valida tehisintellekti oma agentidele."
+    ]
+  },
+  "allow": {
+    "title": "Luba tehisintellekt inimeste enda arvutites",
+    "text": [
+      "Seda teeb organisatsiooni omanik või administraator üks kord. See lubab seadistuse ja mitte midagi enamat: kellegi arvutit või mudelit see ei vali."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong>, kusjuures sinu organisatsioon on valitud jaotises <strong>Kelle tehisintellekti mudelid</strong>.",
+      "Jaotises <strong>Tehisintellekt inimeste enda arvutites</strong> lülita sisse <strong>Luba inimestel kasutada tehisintellekti oma arvutites</strong>. Nüüd on märgitud <strong>Kõigile sisse</strong>.",
+      "Et ükski meeskond ei muudaks seda enda jaoks, lülita sisse ka <strong>Lukusta tehisintellekt inimeste enda arvutites kõigi meeskondade jaoks</strong>."
+    ],
+    "after": [
+      "Vali jaotises <strong>Kelle tehisintellekti mudelid</strong> meeskond, et seada see ainult sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja meeskond, mille on seadnud lukustatud organisatsioon, näitab <strong>Lukustatud organisatsiooni poolt</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Kasuta Codexit või Claude Code'i",
+    "steps": [
+      "Arvutis logi Codexi või Claude Code'iga kord sisse: käivita terminalis <code>codex</code> või <code>claude</code>.",
+      "Ava Nessie Computer, vali meeskond ja ava <strong>Tehisintellekt</strong>. Jaotises <strong>Selles arvutis</strong> näitab programm kontot, millega ta on sisse logitud, ja <strong>Tee kättesaadavaks</strong> on sees.",
+      "Nessies ava agendi <strong>Seaded</strong> › <strong>Mudel</strong>. Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ja arvuti nimi.",
+      "Loe välja all olevat märkust — sinu päringud ja vastused lähevad sinu paketi alusel OpenAI-sse või Anthropicu — ja salvesta."
+    ],
+    "after": [
+      "Täpsemad üksikasjad, sealhulgas mida teha, kui oled välja logitud: <agents>Käivita see Codexil või Claude Code'il</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computeri vahekaart Tehisintellekt ühele meeskonnale: Claude Code sisse logitud, Tee kättesaadavaks sees, Codex pole paigaldatud, ChatGPT pakette pole ja üks mudeliserver, Studio GPU, võrgus koos mudeliga, mille ta teatab.",
+      "caption": "Vahekaart Tehisintellekt näitab, mida see arvuti valitud meeskonnale pakub: Claude Code ja Codex oma sisselogimistega ning sinu lisatud mudeliserverid."
+    }
+  },
+  "server": {
+    "title": "Lisa mudeliserver",
+    "text": [
+      "Ollama, mis on arvutis endas oma tavapärasel pordil, leitakse iseseisvalt. Iga muu server — või Ollama kuskil mujal — lisad ühe korra selle aadressi järgi."
+    ],
+    "steps": [
+      "Ava arvutis Nessie Computer, vali meeskond ja ava <strong>Tehisintellekt</strong>.",
+      "Jaotises <strong>Mudeliserverid</strong> vajuta <strong>Lisa mudeliserver</strong>.",
+      "<strong>Nimi</strong>: mis tahes nimi, mille ära tunned, näiteks „Studio GPU“. See on nimi agendi mudelite loendis.",
+      "<strong>Serveri aadress</strong>: tema API aadress, tavaliselt lõpeb <code>/v1</code>-ga. Server selles arvutis pordil 8080 on <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Kus see töötab</strong>: <strong>Selles arvutis</strong> või <strong>Minu kohtvõrgus</strong> teise masina jaoks.",
+      "<strong>API võti (valikuline)</strong>: ainult siis, kui sinu server seda nõuab.",
+      "Vajuta <strong>Salvesta server</strong>. Kui server vastab, näitab see <strong>Võrgus</strong> koos mudelitega, mida ta teatab."
+    ],
+    "after": [
+      "<strong>Kontrolli ühendusi</strong> küsib iga serveri uuesti. Serveri juures <strong>Halda</strong> muudab selle nime, aadressi või võtme või eemaldab serveri.",
+      "Nessie kasutab mudeleid, mida server ütleb, et tal on, koos konteksti suuruse ja pildituge, mida ta teatab. Aadress peaks olema tegelik mudeliserver sinu riistvaral, mitte edasisuunamine pilveteenusesse; Nessie ei suuda vahet teha."
+    ],
+    "figure": {
+      "alt": "Nessie Computeri vahekaart Tehisintellekt koos avatud mudeliserveri vormiga: Nimi, Serveri aadress, Kus see töötab on seatud valikule Selles arvutis ja valikuline API võti.",
+      "caption": "Lisa mudeliserver üks kord meeskonna kohta selles arvutis. Agendi mudelite loend näitab seejärel iga mudelit, mida server teatab."
+    }
+  },
+  "network": {
+    "title": "Server teises masinas",
+    "text": [
+      "Vali <strong>Minu kohtvõrgus</strong>, kui mudel töötab teises masinas, näiteks kontoris asuvas GPU-kastis. Vajab seda ainult arvuti Nessie Computeriga; serveri masin ei vaja Nessiest midagi, kuid see peab kuulama aadressil, mida see arvuti saab kätte, mitte ainult oma tagasisuunamise aadressil."
+    ],
+    "items": [
+      "Lubatud: tagasisuunamine, privaatsed aadressid (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ja privaatsed IPv6 aadressid (<code>fc00::/7</code>), või nimi, mis lahendub ainult nendeks.",
+      "Keelatud: avalikud aadressid, lingikohalikud aadressid ja VPN-vahemikud väljaspool neid, näiteks Tailscale'i <code>100.x.x.x</code>. Nimi, mis lahendub privaatsete ja avalike aadresside segule, keelatakse samuti.",
+      "Arvuti Nessie Computeriga peab olema sisse lülitatud ja ühendatud, et agent saaks serverit kasutada."
+    ]
+  },
+  "choose": {
+    "title": "Vali see agendile",
+    "steps": [
+      "Ava agendi vahekaart <strong>Seaded</strong> ja mine jaotisse <strong>Mudel</strong>.",
+      "Ava mudeli väli. Jaotises <strong>Sinu arvutid</strong> vali mudel; mudel serverist, mille lisasid, on nimetatud serveri järgi, näiteks „Studio GPU · qwen3:8b“. Välja sisestamine otsib mõlema nime järgi.",
+      "Salvesta. Agendi leht näitab siis, kus ta töötab."
+    ],
+    "after": [
+      "Arvutis ei ole kinnitust: valimine ja salvestamine on kinnitus ning ainult arvuti omanik saab seda teha."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötab",
+    "steps": [
+      "Küsi agendilt vestluses midagi lühikest.",
+      "Kontrolli, et ta vastab ja et vestluse päis või tema leht nimetab arvuti, millel ta töötab.",
+      "Kui ta ei vasta, loe sõnumit tema mudeli välja all, arvuti <strong>Selles arvutis töötav tehisintellekt</strong> jaotisest <strong>Admin</strong> › <strong>Arvutid</strong> ja jaotist <strong>Tehisintellekti pakkuja</strong> oma seadetes. Sõnad on selgitatud allpool."
+    ],
+    "after": [
+      "Arvuti, mis näitab <strong>Võrgus</strong>, ei tähenda, et selle mudelid on saadaval: ühendus ja mudeliserverid teatavad eraldi. Kuni Nessie Computer töötab, proovib see ise uuesti ühenduda, seega ava see, selle asemel et arvutit katkestada või uuesti lisada."
+    ]
+  },
+  "share": {
+    "title": "Lase oma meeskonnal seda kasutada",
+    "text": [
+      "Meeskonna agent, mis töötab sinu arvutis, vastab sinu kaasliikmetele ainult siis, kui jagad seda arvutit kogu meeskonnaga: <strong>Kõik</strong> sinu meeskonnas, arvutite loendis oleva arvuti menüüs <strong>Ligipääs</strong> või selle vahekaardil <strong>Inimesed</strong>. Sinu kaasliikmed näevad siis arvuti juures „Töötab arvutis“, jagatuna sinu meeskonnaga. Lülita jagamine välja ja nende järgmine sõnum ootab sind.",
+      "Kõik jagavad arvuti võimsust, tavaliselt üks päring korraga. Päringud ootavad oma järjekorda; keegi ei saa eesõigust."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Võrgus",
+        "meaning": "Mudeliserver vastas ja teatas oma mudelid."
+      },
+      {
+        "term": "Võrguühenduseta",
+        "meaning": "Nessie Computer või mudeliserver ei vasta. Lühike ühendusrike taastub automaatselt, kui arvuti ja mudeliserver on jälle kättesaadavad; uuesti ühendama ega mudelit uuesti valima ei pea. Kui see jääb võrguühenduseta, ava selles arvutis Nessie Computer ja kontrolli, et server töötab."
+      },
+      {
+        "term": "Ei teatatud ühtegi mudelit",
+        "meaning": "Server vastas, kuid ei loetlenud ühtegi mudelit. Laadi sinna mudel ja vajuta seejärel <strong>Kontrolli ühendusi</strong>."
+      },
+      {
+        "term": "Kohalik mudel hõivatud — uued sõnumid ootavad oma järjekorda",
+        "meaning": "Keegi teise päring jookseb selles arvutis. Sinu oma käivitub järgmisena."
+      },
+      {
+        "term": "Kohalikku mudelit ei jagata sinu meeskonnaga",
+        "meaning": "Agent töötab kaasliikme arvutis, mille ta pole meeskonnaga jaganud. Ainult tema saab selle jagada."
+      },
+      {
+        "term": "Vali uuesti",
+        "meaning": "Mudel muutus või lahkus serverist. Vali see uuesti agendi mudeli väljal ja salvesta."
+      },
+      {
+        "term": "Välja logitud, Arvutis välja lülitatud, Pole arvutis",
+        "meaning": "Codexi ja Claude Code'i puhul: logi uuesti sisse, lülita <strong>Tee kättesaadavaks</strong> tagasi sisse või paigalda programm. Vaata <agents>Käivita see Codexil või Claude Code'il</agents>."
+      },
+      {
+        "term": "Peatatud",
+        "meaning": "Keegi vajutas <strong>Peata kohalikud mudelid</strong> või arvuti omanik peatas selle. Jätka seal."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Agent sinu arvutis ei lange kunagi tagasi pilvemudelile. Kui arvuti on välja lülitatud, ütleb agent sulle, miks, ja ootab.",
+      "Codex ja Claude Code ei ole kohalikud mudelid. Need töötavad OpenAI ja Anthropicu pilves sinu paketi alusel.",
+      "Kahte organisatsiooni lisatud arvuti hoiab iga organisatsiooni jaoks eraldi mudeliservereid ja lube.",
+      "Arvutis võib iga meeskonna jaoks salvestada kuni 32 mudeliserverit.",
+      "Serveri aadressi muutmisel või selle eemaldamisel tuleb agendi mudel uuesti valida; see ei liigu iseseisvalt teisele serverile."
+    ]
+  }
+}

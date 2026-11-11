@@ -1,0 +1,87 @@
+{
+  "intro": "Sinhronizacija fascikle čuva kopiju dokumenata vašeg tima u fascikli na vašem računaru. Promenite fajl tamo i Nessie dobija promenu; promenite ga u Nessie-ju i fascikla prati. Koristite je da radite u aplikacijama koje već koristite ili da dokumente imate pri ruci i bez mreže.",
+  "sections": {
+    "where": {
+      "title": "Gde se nalazi",
+      "items": [
+        "Na računaru: aplikacija <strong>Nessie Computer</strong> → <strong>Dokumenti</strong>.",
+        "U Nessie-ju: <strong>Admin</strong> → <strong>Računari</strong> → vaš računar → <strong>Sinhronizacija</strong>.",
+        "U Dokumentima, beleška na dnu ekrana kaže <strong>Sinhronizovano sa</strong> vašim računarom, ili da sinhronizacija traži vas. Pritisnite je da otvorite stranicu Sinhronizacija."
+      ]
+    },
+    "before": {
+      "title": "Pre nego što počnete",
+      "items": [
+        "Instalirajte Nessie Computer na računar i povežite ga sa svojim nalogom. Pogledajte <computers>Podešavanje Nessie Computer-a</computers>.",
+        "Računar mora biti samo vaš. Sinhronizacija se ne nudi na računaru koji deli tim."
+      ]
+    },
+    "turnOn": {
+      "title": "Uključite je",
+      "steps": [
+        "U Nessie Computer-u otvorite <strong>Dokumenti</strong>.",
+        "Pritisnite <strong>Izaberite fasciklu…</strong> i izaberite gde dokumenti treba da idu. Nessie predlaže fasciklu Nessie u vašoj fascikli Dokumenti.",
+        "Uključite <strong>Čuvaj kopiju</strong> dokumenata vašeg tima <strong>na ovom računaru</strong>. Ako fascikla već ima fajlove, aplikacija pita da li da ih doda u Nessie.",
+        "Pritisnite <strong>Dozvoli u Nessie-ju</strong>. Nessie otvara stranicu <strong>Sinhronizacija</strong> vašeg računara, koja kaže <strong>Čeka vas</strong>.",
+        "Pročitajte šta znači dozvola, pa pritisnite <strong>Dozvoli sinhronizaciju na ovom računaru</strong>. Prva kopija kreće; stranica prikazuje <strong>Pokreće se</strong>, zatim <strong>Sinhronizuje se</strong>, pa <strong>Ažurno</strong>."
+      ],
+      "after": [
+        "Dozvolom sinhronizacija radi u vaše ime: kopira svaki dokument koji smete da čitate u ovom timu, uključujući osetljive i ograničene, i upisuje vaše izmene nazad sa vašim pristupom. Kopije na računaru nisu šifrovane, pa ih može čitati svako ko može da koristi taj nalog na računaru."
+      ]
+    },
+    "what": {
+      "title": "Šta je u fascikli",
+      "items": [
+        "<strong>Fascikle</strong> se pojavljuju kao fascikle, po jedna za svaki prostor i projekat koji možete da čitate, a vaši sopstveni dokumenti su pod Moji dokumenti.",
+        "<strong>Otpremljeni fajlovi</strong> zadržavaju svoj originalni format i sinhronizuju se u oba smera kada ih možete menjati.",
+        "<strong>Dokumenti</strong> postaju Markdown (.md) fajlovi i sinhronizuju se u oba smera. Dokument sa oblikovanjem koje Markdown fajl ne može da sadrži je samo za čitanje na računaru.",
+        "<strong>Tabele</strong> postaju .xlsx fajlovi poslednje sačuvane verzije i samo su za čitanje na računaru. Menjajte ih u Nessie-ju."
+      ],
+      "after": [
+        "Ne kopira se: sopstveni dokumenti agenata, dokumenti koji su vam pojedinačno podeljeni, arhivirani dokumenti, linkovi i prečice, i fajlovi veći od 5 GB. Nova tabela se pojavljuje kada se sačuva njena prva verzija."
+      ]
+    },
+    "decide": {
+      "title": "Kada sinhronizacija traži vas",
+      "text": [
+        "Sinhronizacija većinu stvari rešava sama. Kada ne može, stranica Sinhronizacija kaže <strong>Čeka vašu odluku</strong>, a beleška u Dokumentima kaže da sinhronizacija traži vas."
+      ],
+      "items": [
+        "<strong>Potrebna je vaša odluka</strong> — fajl je promenjen na oba mesta u isto vreme. Obe verzije se čuvaju. Pritisnite <strong>Zadrži moju</strong>, <strong>Zadrži Nessie-jevu</strong> ili <strong>Otvori dokument</strong> da prvo pogledate.",
+        "<strong>Brisanja koja čekaju vas</strong> — mnogo fajlova je odjednom obrisano na računaru. Nessie ih zadržava dok ne izaberete <strong>Vrati fajlove</strong> ili <strong>Obriši i u Nessie-ju</strong>.",
+        "<strong>Obaveštenja od sinhronizacije</strong> — ono što je sinhronizacija rešila sama, poput izmene fajla za samo čitanje koji je zadržan pored njega. Pritisnite <strong>Odbaci</strong> kada ga pročitate."
+      ],
+      "after": [
+        "Nessie Computer ima sopstvenu listu <strong>Fajlovi za proveru</strong> za iste odluke, i čuva fajlove koje je sinhronizacija uklonila pod <strong>Obrisani fajlovi</strong> 30 dana."
+      ]
+    },
+    "stop": {
+      "title": "Pauzirajte ili isključite",
+      "items": [
+        "<strong>Pauziraj</strong> zaustavlja sve što se kreće između Nessie-ja i računara dok ne pritisnete <strong>Nastavi</strong>.",
+        "<strong>Isključi</strong> zaustavlja sinhronizaciju. Fajlovi koji su već na računaru ostaju tamo; ništa se ne briše."
+      ]
+    },
+    "words": {
+      "title": "Šta znače reči",
+      "items": [
+        "<strong>Ažurno</strong> — fascikla odgovara Nessie-ju.",
+        "<strong>Sinhronizuje se</strong> — fajlovi se dovode do ažurnog stanja.",
+        "<strong>Čeka vašu odluku</strong> — nešto čeka vašu odluku.",
+        "<strong>Pauzirano</strong> — vi ste pauzirali.",
+        "<strong>Zaustavljeno</strong> — sinhronizacija više ne može da radi u vaše ime, na primer zato što su se vaša prava promenila. Pritisnite <strong>Dozvoli ponovo</strong>.",
+        "<strong>Van mreže</strong> — računar nije povezan. Izmene čekaju na obe strane.",
+        "<strong>Fascikla nedostaje</strong> ili <strong>Disk je pun</strong> — popravite na računaru i sinhronizacija nastavlja."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Sinhronizacija pokriva jedan tim u isto vreme, i sve što u njemu možete da čitate. Ne možete birati pojedinačne fascikle.",
+        "Fajlovi ne mogu da se premeštaju između prostora u sinhronizovanoj fascikli. Premestite ih u Nessie-ju.",
+        "Vlasnici organizacije i administratori mogu da vide da računar sinhronizuje i da ga isključe, ali nikada ne vide nazive fajlova.",
+        "Za sve ostalo o dokumentima pogledajte <documents>Dokumenti</documents>."
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Setiap jawaban agen ditulis oleh model AI. Di Nessie, biasanya model yang disediakan organisasi Anda dan dibayar dengan kredit tim. Namun, banyak tim sudah membayar Codex atau Claude Code, dan sebagian menjalankan model sendiri di komputer mereka. Nessie Computer memungkinkan agen Anda menggunakan keduanya.",
+    "Agennya tetap sama. Instruksi, alat, izin, memori, dan percakapannya tetap berada di Nessie, dan Nessie tetap menentukan apa yang boleh dibaca dan dilakukan agen. Hanya proses penulisan setiap jawaban yang berpindah: ke paket yang Anda bayar atau ke model yang Anda host."
+  ],
+  "ways": {
+    "title": "Dua cara yang berbeda",
+    "items": [
+      "<strong>Paket AI milik Anda.</strong> Codex atau Claude Code yang login di komputer Anda. Nessie Computer meneruskan setiap permintaan, lalu program mengirimkannya ke OpenAI atau Anthropic melalui paket Anda. Model tetap berjalan di cloud mereka. Yang berubah hanya pihak yang membayar: paket Anda, tanpa biaya dari Nessie dan tanpa kredit tim.",
+      "<strong>Model yang Anda host.</strong> Bobot model berjalan di perangkat keras yang Anda kendalikan: Ollama, atau server apa pun yang mendukung OpenAI chat API — llama.cpp, LM Studio, vLLM, atau server milik Anda sendiri seperti Strata. Model dapat berjalan di komputer itu sendiri atau di mesin lain dalam jaringan kantor Anda. Permintaan dikirim dari Nessie Computer ke server tersebut dan tidak ke tempat lain."
+    ],
+    "after": "Dalam kedua cara tersebut, permintaan membawa konteks yang diperlukan agen untuk tugasnya, sehingga konteks itu sampai ke komputer tersebut. Pilih model yang Anda host jika teks tidak boleh sampai ke perusahaan AI; pilih paket jika Anda ingin menggunakan model canggih yang sudah Anda bayar.",
+    "figure": {
+      "alt": "Tab AI di Nessie Computer: Claude Code sudah login dan tersedia bagi tim, Codex belum terpasang, dan server model bernama Studio GPU sedang online.",
+      "caption": "Kedua cara dalam satu jendela: Claude Code menggunakan paket pemiliknya dan server model di komputer yang sama."
+    }
+  },
+  "how": {
+    "title": "Cara kerjanya",
+    "text": "Nessie Computer berjalan di mesin Anda dan tetap terhubung ke Nessie. Saat agen membutuhkan jawaban, Nessie menyusun permintaan lalu mengirimkannya melalui koneksi tersebut. Nessie Computer meneruskannya ke program atau server model, kemudian mengirimkan jawabannya kembali. Tidak ada perangkat di jaringan Anda yang perlu dibuka ke internet.",
+    "items": [
+      "Model hanya menulis. Jika model ingin menggunakan alat, Nessie menjalankan alat itu dengan izin agen sendiri, sama seperti saat menggunakan model lain.",
+      "Tidak ada pengalihan otomatis. Jika komputer mati atau model tidak tersedia, agen menjelaskan alasannya lalu menunggu; agen tidak akan diam-diam beralih ke model cloud.",
+      "Satu komputer, satu antrean. Permintaan dari semua orang yang menggunakan komputer itu diproses bergiliran."
+    ]
+  },
+  "setup": {
+    "title": "Siapkan dalam lima langkah",
+    "steps": [
+      "Pemilik atau admin organisasi membuka <strong>Admin</strong> › <strong>Model AI</strong>, lalu mengaktifkan <strong>AI di komputer milik anggota</strong>.",
+      "Pasang Nessie Computer di mesin tersebut dan tambahkan ke tim Anda.",
+      "Codex atau Claude Code yang sudah login akan muncul otomatis di tab <strong>AI</strong>. Untuk server model, tekan <strong>Tambahkan server model</strong>, beri nama dan masukkan alamatnya, lalu tentukan apakah server berjalan di komputer ini atau di jaringan lokal Anda.",
+      "Buka <strong>Pengaturan</strong> › <strong>Model</strong> pada agen, pilih model di bagian <strong>Komputer Anda</strong>, lalu simpan.",
+      "Ajukan pertanyaan singkat kepada agen dan pastikan halamannya mencantumkan komputer tempat agen berjalan."
+    ],
+    "figure": {
+      "alt": "Tab AI di Nessie Computer dengan formulir Server model: nama, alamat server, dan lokasi server berjalan.",
+      "caption": "Tambahkan server model di Nessie Computer menggunakan alamatnya. Server apa pun yang menjawab OpenAI chat API dapat digunakan."
+    }
+  },
+  "control": {
+    "title": "Siapa yang menentukan",
+    "items": [
+      "Organisasi menentukan apakah anggota boleh menggunakan AI di komputer mereka sendiri, dan dapat mengunci pengaturan itu untuk semua tim.",
+      "Hanya pemilik komputer yang dapat memilih AI untuk agen miliknya sendiri. Dengan memilih dan menyimpan, pemilik menyetujuinya.",
+      "Agen tim dapat berjalan di komputer seseorang untuk rekan satu timnya hanya selama komputer itu dibagikan dengan tim. Pemilik dapat berhenti membagikannya kapan saja."
+    ]
+  },
+  "see": {
+    "title": "Siapkan",
+    "text": "Panduan langkah demi langkah, termasuk alamat yang tepat dan arti setiap status, ada di <guide>Model AI di komputer Anda</guide>. Petunjuk pemasangan aplikasi ada di <setup>Siapkan Nessie Computer</setup>.",
+    "cta": "Minta undangan"
+  }
+}

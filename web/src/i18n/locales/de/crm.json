@@ -1,0 +1,69 @@
+{
+  "intro": "Kunden schreiben Ihnen überall: über den Chat auf Ihrer Website, Facebook, Instagram, das gemeinsame Postfach oder eine SMS. Irgendjemand muss all das lesen, die einfachen Fragen beantworten, bei den schwierigen nachfassen und sich merken, wer was gesagt hat. In Nessie ist das ein Posteingang, den Ihr Team und Ihre Agenten gemeinsam nutzen, mit einem Datensatz für jeden dahinterstehenden Kunden.",
+  "video": {
+    "label": "Die Clients-Outbox: Eine Person öffnet eine Nachricht, die ein Agent vorbereitet hat, liest, warum der Agent dieses Lokal gewählt hat, sendet sie und schickt die nächste mit einer Notiz an den Agenten zurück.",
+    "caption": "Ein Agent hat für jedes Lokal in der Nähe eine Vorstellung vorbereitet. Jede wartet mit ihren Gründen in der Outbox, bis eine Person sie sendet, plant oder zurückschickt."
+  },
+  "people": {
+    "title": "Personen und Agenten im selben Posteingang",
+    "text": "Jede Unterhaltung landet in <strong>Clients</strong>, über welchen Kanal sie auch hereinkam. Sie entscheiden, was der Agent auf jedem Kanal tun darf: auf Anfrage helfen, jede Antwort zur Freigabe durch eine Person entwerfen oder selbstständig antworten. Jede Person kann bei einer Unterhaltung <strong>Übernehmen</strong> drücken, selbst antworten und sie zurückgeben. Ist sich der Agent unsicher, bittet er in der Unterhaltung um Hilfe, statt zu raten.",
+    "figure": {
+      "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",
+      "caption": "Nach Übernehmen antworten Sie selbst; Automatische Antworten fortsetzen gibt die Unterhaltung wieder an den Agenten zurück."
+    },
+    "guide": "Wie Sie antworten, zuweisen und übergeben: <guide>Anleitung zum Clients-Posteingang</guide>."
+  },
+  "crm": {
+    "title": "Ein Datensatz für jeden Kunden",
+    "text": "Personen und Unternehmen mit ihren Feldern, E-Mail-Adressen und Nummern, ihrer Lebenszyklusphase und jeder Unterhaltung am Datensatz. Wer Ihnen schreibt, wird von selbst zu einem Kontakt; alle anderen fügen Sie von Hand hinzu, aus einer Tabelle oder aus Ihren LinkedIn-Kontakten. Agenten lesen und aktualisieren dieselben Datensätze wie die Person, für die sie arbeiten, sodass ein durch Recherche gefundener Interessent und eine auf der Website beantwortete Frage im selben Datensatz landen.",
+    "guide": "Wie Sie importieren, Listen pflegen und Dubletten bereinigen: <guide>Kontakte und das CRM</guide>."
+  },
+  "phone": {
+    "title": "Website-Chat, Facebook, Instagram und SMS",
+    "text": "Richten Sie in wenigen Minuten eine Chatblase auf Ihrer Website ein: Wählen Sie Farbe und Begrüßungstext, bestimmen Sie die Ordner, aus denen der Agent antworten darf, und fügen Sie eine Zeile Code ein. Verbinden Sie Ihre Facebook-Seite und Ihr Instagram-Konto, dann kommen deren private Nachrichten im selben Posteingang an. Eine eigene Mobilnummer bringt außerdem SMS herein. WhatsApp ist in Vorbereitung.",
+    "figure": {
+      "alt": "Die Gestaltungsseite des Website-Chats mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",
+      "caption": "Gestalten Sie den Website-Chat und sehen Sie ihn so, wie Besucher ihn sehen; kopieren Sie danach eine Zeile Code."
+    },
+    "guide": "Schritt für Schritt für jeden Kanal: <guide>Kundenkanäle verbinden</guide>."
+  },
+  "mailboxes": {
+    "title": "Gemeinsame Postfächer",
+    "text": "Verbinden Sie die Adressen, die Ihr Unternehmen bereits hat – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> –, und das ganze Team beantwortet sie aus Clients. Bei E-Mails bereitet der Agent die Antwort vor, und eine Person drückt auf Senden; so verlässt nichts Ihre Unternehmensadresse, ohne dass es jemand gelesen hat."
+  },
+  "support": {
+    "title": "Kundensupport aus Ihren eigenen Dokumenten",
+    "text": "Legen Sie Ihr Wissen in Dokumente ab: die Öffnungszeiten, die Rückgaberegeln, die Preise, die Antworten auf die zwanzig Fragen, die Sie jeden Tag bekommen. Der Agent des Website-Chats antwortet aus den Ordnern, die Sie gewählt haben, und nur aus diesen. Alles, was er nicht beantworten kann, geht an Ihr Team."
+  },
+  "translation": {
+    "title": "Jede Sprache",
+    "text": "Ein Kunde schreibt auf Japanisch; Sie lesen es mit einem Klick auf <strong>Nachricht übersetzen</strong> auf Englisch, und Ihre Antwort geht in der Sprache des Kunden zurück. Eine Outreach-Nachricht wird für jede Person in die Sprache übersetzt, die ihr Kontaktdatensatz angibt, und Sie sehen jede Übersetzung, bevor sie verschickt wird. Welche Sprachen jede Kollegin oder jeder Kollege spricht, ist eine Einstellung und keine Vermutung."
+  },
+  "newsletter": {
+    "title": "Newsletter, Outreach und die Outbox",
+    "text": "Erstellen Sie einen Newsletter aus Blöcken, testen Sie ihn in Ihrem eigenen Postfach und senden Sie ihn von Ihrem eigenen Postfach an eine Kontaktliste; danach sehen Sie, wer ihn geöffnet, angeklickt oder abbestellt hat. Für eine kurze Nachricht an viele Menschen – das Geschäft ist am Montag geschlossen – geht ein Outreach-Stapel per SMS oder E-Mail hinaus, und jede Antwort landet im Posteingang. Und wenn Sie einen Agenten bitten, jedem gefundenen Café zu schreiben, wartet jede Nachricht mit den Gründen des Agenten in der Outbox, bis Sie auf Senden drücken.",
+    "figure": {
+      "alt": "Der Dialog Prüfen und senden für einen Outreach-Stapel mit Kanal, Empfängern, den ausgelassenen Personen und einer Musternachricht in jeder Sprache.",
+      "caption": "Bevor ein Outreach-Stapel hinausgeht, sehen Sie, was jede Sprache sagt und wer ausgelassen wird."
+    },
+    "guide": "Lesen Sie <newsletters>Newsletter und Formulare</newsletters> und <outreach>Outreach und die Outbox</outreach>."
+  },
+  "social": {
+    "title": "Soziale Medien über einen Browser",
+    "text": "Agenten haben <browsers>Browser</browsers> – in der Cloud oder auf einem Ihrer Computer. Melden Sie das Facebook-, Instagram- oder TikTok-Konto des Unternehmens einmal im Browser des Teams an, geben Sie dem Marketing-Agenten Browserzugriff, und er arbeitet dort so, wie Sie es täten: Er veröffentlicht die Beiträge, die Sie freigegeben haben, antwortet auf Kommentare in Ihrem Ton und berichtet zurück."
+  },
+  "start": {
+    "title": "In einem Nachmittag loslegen",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> und drücken Sie <strong>Clients einen Monat kostenlos testen</strong>.",
+      "Fügen Sie unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> einen <channels>Website-Chat oder Ihre Facebook-Seite</channels> hinzu.",
+      "Stellen Sie einen Agenten auf den Kanal und wählen Sie <strong>Entwürfe zur Freigabe</strong>, damit Sie jede Antwort sehen, bevor sie hinausgeht.",
+      "<crm>Importieren Sie Ihre Kontakte</crm> aus einer Tabelle und legen Sie die Stammkundschaft in eine Liste.",
+      "Schicken Sie dieser Liste die erste <outreach>Outreach-Nachricht</outreach> oder den <newsletters>Newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Sehen Sie, wie das für ein <restaurant>Restaurant</restaurant>, einen <shop>Laden</shop>, ein <hotel>Hotel</hotel> oder einen <escapeRoom>Escape Room</escapeRoom> aussieht, oder lesen Sie, wie die <sales>Vertriebsabteilung</sales> über dieselben Kanäle arbeitet.",
+    "cta": "Einladung anfordern"
+  }
+}

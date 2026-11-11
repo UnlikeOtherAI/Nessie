@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Kaj potrebujete, preden začnete",
+    "intro": "Ta vodnik je namenjen poslovnim strankam, ki namestijo platformo Nessie na infrastrukturo svoje organizacije. Če želite, da agenti delajo na vašem lastnem računalniku, namesto tega <computers>namestite Nessie Computer</computers> in ga povežite s svojo ekipo. Namestitve za podjetja potrebujejo naslednje storitve.",
+    "items": [
+      "<strong>PostgreSQL s <code>pgvector</code>.</strong> Ni neobvezno in ni nadomestljivo – migracije izvedejo <code>CREATE EXTENSION vector</code> in ustvarijo stolpce <code>vector(1024)</code>. Produkcija uporablja <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 in pnpm.</strong> Vsaka Dockerfile datoteka v <code>infrastructure/docker/</code> gradi na <code>node:22-slim</code>, repozitorij pa v korenski datoteki <code>package.json</code> pripne upravitelja paketov (<code>pnpm@10.22.0</code>).",
+      "<strong>Končna točka modela, združljiva z OpenAI, in ključ zanjo.</strong> Agenti in vgradnje (embeddings) gredo prek nje. Glejte »Nastavljanje sklepanja« spodaj.",
+      "<strong>Objektna shramba, združljiva s S3</strong>, za vsako namestitev, ki ni lokalna razvojna. Nalaganja na lokalnem disku so zavrnjena zunaj načina <code>local</code>, ta zavrnitev pa je napaka pri zagonu, ne okrnjen zagon – glejte »En stroj ali upravljani oblak«."
+    ],
+    "tooling": "Docker in obratni posrednik sta potrebna za pot z vsebniki, opisano nižje, domena in TLS pa za vse, do česar je mogoče priti z interneta.",
+    "sizingGap": "Dimenzioniranje strojne opreme – najmanj procesorja, pomnilnika in diska za določeno število ljudi – v repozitoriju ni navedeno nikjer, zato tudi ta stran tega ne navaja."
+  },
+  "components": {
+    "heading": "Sestavni deli in kako se povezujejo",
+    "columns": {
+      "component": "Sestavni del",
+      "whatItIs": "Kaj je",
+      "ingress": "Vhod"
+    },
+    "yes": "Da",
+    "no": "Ne",
+    "objectStorageName": "Objektna shramba",
+    "rows": {
+      "admin": "Uporabniški vmesnik izdelka – statičen paket, ki ga zgradi Vite in streže nginx.",
+      "api": "HTTP/WebSocket API Fastify. Vsak odjemalec komunicira samo prek njega.",
+      "gateway": "Izbirni posredniški strežnik potisnih obvestil za APNs in FCM. Izklopljen, dokler ga namerno ne omogočite.",
+      "objectStorage": "Priponke, avatarji in datoteke baze znanja. Združljiva s S3; v produkciji MinIO.",
+      "postgres": "Podatkovna baza, čakalna vrsta opravil in realnočasovno vodilo – vse tri.",
+      "web": "Javno spletno mesto. Statično, neobvezno in ne potrebno za delovanje izdelka.",
+      "worker": "Usklajevanje agentov in zagoni v ozadju. Preverja čakalno vrsto opravil; ne veže vrat."
+    },
+    "oneImage": "API in worker sta <strong>ena slika</strong>. Ta dva paketa sta tesno povezana, zato <code>Dockerfile.app</code> enkrat zgradi celotno ekipo, vsebnik workerja pa prepiše ukaz v <code>node worker/dist/index.js</code>. V načinu <code>local</code> vsebnika workerja sploh ni: API izvaja worker, vgrajen v lasten proces.",
+    "noRedis": "<strong>Redisa ni.</strong> Čakalna vrsta opravil in prenos v realnem času temeljita na Postgresu – to je odločitev, ne izpust. Drevo Google Cloud iz istega razloga briše svoja modula Pub/Sub in Redis.",
+    "ports": {
+      "heading": "Vrata",
+      "local": "Pri lokalnem razvoju je API privzeto na <code>5454</code>, skrbniška plošča pa na <code>5455</code>. Kopija repozitorija si lahko določi svoj par z nastavitvijo <code>NESSIE_API_PORT</code> in <code>NESSIE_ADMIN_PORT</code>, v okolju ali v <code>.env</code> repozitorija; vsako orodje v repozitoriju, vključno s testnimi paketi za brskalnik, bere ti dve vrednosti. Par izberite pred zagonom in ga ohranite: če premaknete delujočo storitev na drugo vrata, skrbniška plošča komunicira z napačnim API-jem.",
+      "production": "Produkcija je drugačna zadeva in na to pravilo ne vpliva. Vsebnik API se interno posluša na <code>5554</code> (pripeto z <code>NESSIE_API_PORT</code>), posredniški strežnik za potisna obvestila pa na <code>5556</code>, oboje za obratnim posrednikom."
+    }
+  },
+  "development": {
+    "heading": "Zagon na enem stroju za razvoj",
+    "intro": "Repozitorij vsebuje datoteko Compose z zgolj podatkovno bazo, kar je vse, kar potrebuje lokalna zanka.",
+    "afterInstall": "Ta vsebnik objavi Postgres na <code>55432</code>, uporabnik, geslo in podatkovna baza pa se vsi imenujejo <code>nessie</code>. Povezovalni niz dajte v <code>.env</code> v korenu repozitorija – razvojni skript API ga prebere – nato uporabite migracije in enkrat zgradite worker, ker API v načinu local naloži worker iz njegovega zgrajenega <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> zažene API in skrbniško ploščo vzporedno s takojšnjim ponovnim nalaganjem, na 5454 in 5455. Preverite, ali je API odgovoril z <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres in zahteva pgvector",
+    "extensions": "Tri razširitve ustvarijo same migracije – <code>vector</code>, <code>pg_trgm</code> in <code>pgcrypto</code> –, zato mora imeti vloga, ki jih izvaja, dovoljenje za ustvarjanje razširitev. Pri upravljanem Postgresu je to prva stvar, ki jo preverite.",
+    "vectorWidth": "Širina vektorjev je del sheme, ne nastavitev. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> in <code>knowledge_page_chunks.embedding</code> so stolpci <code>vector(N)</code>, <code>N</code> pa je enkrat zapisan kot <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> – trenutno 1024, izvorna širina modela vgradnje, ki ga uporablja produkcija. Vsaka zahteva za vgradnjo pošlje to širino, zato ponudnik, ki bi odgovoril z drugo, glasno odpove, namesto da bi zapisal vektorje, ki jih baza zavrne. Prehod na model vgradnje druge širine pomeni urejanje te konstante, pisanje migracije, ki ponovno določi tip treh stolpcev, in ponovno vgrajevanje: vektorjev različnih širin ni mogoče pretvoriti, zato jih migracija nastavi na null, namesto da bi jih obrezala.",
+    "sharedNetwork": "Če Nessie poganjate poleg drugih aplikacij v skupnem omrežju Docker, dajte vsebniku njegove podatkovne baze drugačno ime. Storitev Compose projekta se imenuje <code>nessie-postgres</code> in nikoli <code>postgres</code>, ker ime storitve postane alias DNS v skupnem omrežju, trk pa povzroči, da <code>postgres:5432</code> kroži med dvema podatkovnima bazama."
+  },
+  "configuration": {
+    "heading": "Nastavitve",
+    "layers": "Nastavitve med delovanjem so plastne: datoteka <code>nessie.config.json</code>, pripeta samo za branje v API in worker, z okoljskimi spremenljivkami čez njo. Preslikavo med njima določa <code>ConfigEnvMap</code> v <code>packages/config</code>, ki je merodajen seznam.",
+    "mode": "<code>NESSIE_MODE</code> izbere obliko namestitve: <code>local</code> (privzeto in pot za razvijalce), <code>hosted</code> ali <code>selfHosted</code> – to nastavi samostojna namestitev. Onemogoči razvojno prijavo in zahteva seznam dovoljenih izvorov CORS.",
+    "tableIntro": "To so nastavitve, brez katerih se namestitev <code>selfHosted</code> ne zažene ali ne deluje:",
+    "columns": {
+      "variable": "Spremenljivka",
+      "why": "Zakaj"
+    },
+    "rows": {
+      "authSecret": "32 bajtov v šestnajstiškem zapisu (<code>openssl rand -hex 32</code>). Podpisuje seje in bootstrap žetone. Zagon pade brez nje zunaj načina <code>local</code>, in mora biti enaka vrednost na vsaki kopiji ter med izdajami, sicer vsaka seja ob vsaki izdaji umre.",
+      "cors": "Izvor skrbniške plošče. Skrbniška plošča in API sta ločena izvora, API pa mora dovoliti tistega, ki ga streže.",
+      "database": "Povezovalni niz za Postgres.",
+      "keyRing": "JSON obroč ključev in oznaka, ki izbere aktivni koren, zahtevana zunaj načina <code>local</code>. To je <em>ločen</em> koren od skrivnosti za podpisovanje – obroč šifrira vsako trajno skrivnost, ki jo Nessie shranjuje. Enega ne uporabljajte kot drugega.",
+      "model": "Kam gre sklepanje. Glejte spodaj.",
+      "publicUrls": "Uporabljeno za ustvarjanje preusmeritvenih URI-jev OAuth zunaj zahteve HTTP. API brez prvega ob času zahteve sproži napako.",
+      "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je privzet in je zavrnjen v načinih <code>hosted</code> in <code>selfHosted</code>, zato namestitev, ki tu nič ne nastavi, ne zažene in ne zapiše nalaganj na disk, do katerega nobeden drug vsebnik ne more dostopati."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> ima natančno obliko vseh, z izbirnimi bloki – objektna shramba, trezor skrivnosti, SSO, povezana pošta – zakomentiranimi na mestu. Celoten katalog, vključno z vsako izbirno nastavitvijo, je v <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Namestitev z Docker Compose",
+    "intro": "Kopirajte <code>.env.prod.example</code> v <code>.env</code> poleg <code>docker-compose.prod.yml</code> in ga izpolnite, nato zaženite podatkovno bazo, zgradite, migrirajte in zaženite. Vrstni red šteje: migracije in semena se izvedejo na že delujoči podatkovni bazi, preden katera koli storitev streže.",
+    "lint": "Produkcijske Dockerfile datoteke pred gradnjo vsakega paketa zaženejo njegov lint, zato je napaka lint-a napaka gradnje.",
+    "reconcile": {
+      "heading": "Korak reconcile ni neobvezen",
+      "body": "<code>reconcile</code> posadi privzeta pravila politike vsake organizacije in dopolni odobritve za zaščiteni MCP in orodja Osebnega pomočnika. API je to nekoč naredil ob zagonu na vsaki kopiji; zdaj se samo poveže, posluša in ne dela ničesar drugega, zato <strong>brez tega koraka prva organizacija nima pravil politike in vsaka vezava agenta je zavrnjena</strong>. Je idempotenten, zato ga zagon ob vsaki izdaji ne stane ničesar – in nadgradnja, nanesena ročno, ga mora prav tako zagnati."
+    }
+  },
+  "firstOwner": {
+    "heading": "Prvi račun lastnika",
+    "intro": "Nova namestitev <code>selfHosted</code> nima uporabnikov, zato API izda enkratni bootstrap žeton in zabeleži URL za nastavitev. Žeton živi v Postgresu, ne v procesu, zato se vse kopije strinjajo o njem.",
+    "open": "Odprite <bootstrapUrl/> in ustvarite račun lastnika. Žeton poteče po 15 minutah; za nov žeton znova zaženite storitev API.",
+    "sso": "<strong>Če nastavite SSO, sploh ni koraka bootstrap.</strong> Način bootstrap je potisnjen v trenutku, ko je omogočen zunanji ponudnik overjanja – sicer bi ugrabil prijavni zaslon – in prva oseba, ki se prijavi prek SSO, ustvari privzeto ekipo in postane njen lastnik."
+  },
+  "inference": {
+    "heading": "Nastavljanje sklepanja",
+    "chat": "Klepet je združljiv z OpenAI. <code>NESSIE_MODEL_BASE_URL</code> je končna točka, <code>NESSIE_MODEL_API_KEY</code> nosilec, <code>NESSIE_MODEL_PROVIDER</code> pa poimenuje vmesnik – Nessie ima prevedene vmesnike za <code>openai</code>, <code>kimi</code> in <code>deepseek</code>, vse drugo pa gre prek splošnega priklopnika, združljivega z OpenAI. <code>NESSIE_MODEL_NAME</code> nastavi privzeti model namestitve, ki ga izbira posameznega agenta še vedno prevlada.",
+    "embeddings": "<strong>Vgradnje so usmerjene ločeno</strong>, ker ponudnik klepeta morda sploh ne ponuja vgradenj – DeepSeek, na primer, nima končne točke za vgradnje. Vsako nenastavljeno polje <code>NESSIE_EMBEDDING_*</code> podeduje ponudnika klepeta, zato namestitev, ki jih nobenega ne nastavi, vgrajuje prek končne točke klepeta. Nastavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> in, na posredniku, ki usmerja po storitvi, segment storitve, kadar ponudnik klepeta ne more vgrajevati. Če to narobe nastavite, ne odpove glasno, ampak tiho: priklic spomina in iskanje v bazi znanja se zmanjšata na leksikalni kanal in nadaljujeta, pri tem pa beležita <code>kb_search: query embedding failed</code>.",
+    "accounting": "Lastno obračunavanje porabe Nessie – knjiga žetonov za organizacijo in proračunska vrata – ni odvisno od tega, na katero končno točko ga usmerite, in deluje enako, ne glede na to, ali je nastavljeno podpisano pripisovanje posameznega klica."
+  },
+  "signIn": {
+    "heading": "Prijava",
+    "intro": "Nessie overja osebe prek UnlikeOtherAI, ki upravlja tudi strukturo organizacij in ekip. Stran za prijavo na skrbniški plošči prikazuje en gumb »Prijava / Registracija«.",
+    "flow": "Integracija je tok konfiguracijskega JWT, ne standardni OIDC: API na <code>GET /api/auth/sso/config</code> streže podpisan dokument konfiguracije RS256, ustrezen JWKS pa na <code>GET /.well-known/jwks.json</code>, oboje na gostitelju API. Vzpostavitev je enkraten zaporedje – ustvarite par ključev RSA-2048 in nastavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> in <code>UOA_CONTACT_EMAIL</code>; enkrat kliknite gumb, ki sproži zahtevo za integracijo; jo odobrite, kar pošlje enkratno povezavo na kontaktni naslov s skrivnostjo odjemalca; nato nastavite <code>UOA_CLIENT_SECRET</code> in znova zaženite API. Vrednost <code>kid</code> mora biti edinstvena za vsako domeno."
+  },
+  "domain": {
+    "heading": "Postavitev za domeno, s TLS",
+    "origins": "Namestitev streže tri imena: javno spletno mesto, skrbniško ploščo in API. <strong>Izvora skrbniške plošče in API-ja nista zamenljiva.</strong> <code>Dockerfile.admin</code> med gradnjo vgradi <code>VITE_API_BASE_URL</code> v paket, zato mora biti vsak zgrajen artefakt skrbniške plošče – tudi namizna gradnja, ki ga vsebuje – zgrajen proti izvoru API-ja. Če ga zgradite proti lastnemu izvoru skrbniške plošče, se <code>/api/auth/providers</code> razreši v HTML lupino skrbniške plošče, prijava pa obtiči pri »Loading providers...«.",
+    "proxy": "V produkciji TLS konča Caddy, ki pridobi potrdila za posamezna gostiteljska imena prek HTTP-01 in za to ne potrebuje vtičnika ponudnika DNS. Posrednik usmerite na vsebnika skrbniške plošče in spletnega mesta na vratih 80 ter na API na njegovih notranjih vratih.",
+    "hops": "Nastavite <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> na število posrednikov pred API-jem – 1 za enim obratnim posrednikom. Privzeto je <code>0</code>, kar popolnoma prezre <code>X-Forwarded-For</code>. To je ena odločitev z dvema posledicama: ključ je tudi za omejitve hitrosti overjanja, zato je prenizko vrednost vsak odjemalec v posrednikovem vedru, previsoka pa omogoča odjemalcu, da ponaredi svoj naslov. Raje nastavite nizko in izmerite.",
+    "subdomains": "Vsaka organizacija in ekipa na svoji poddomeni je mogoča in privzeto izklopljena. Ureja jo <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; če ni nastavljena, najemniki sploh niso usmerjeni po imenu gostitelja, vrata za izdajo potrdil <code>NESSIE_TLS_CHECK_KEY</code> pa zavrnejo vse, dokler ni nastavljena – kar je prava privzeta vrednost za namestitev, ki te funkcije ne uporablja.",
+    "health": {
+      "heading": "Preverjanja zdravja",
+      "columns": {
+        "endpoint": "Končna točka",
+        "question": "Na katero vprašanje odgovarja"
+      },
+      "rows": {
+        "alive": "Ali ta proces živi? Odpove šele, ko se je začel prazniti.",
+        "ops": "Kako gre namestitvi? Poročilo za osebo – srčni utripi delavcev, globina čakalne vrste, mrtva opravila – ne sonda.",
+        "ready": "Ali ta kopija lahko sprejme nove zahteve? To je tista, na katero usmerite uravnoteževalnik obremenitve."
+      },
+      "drain": "Ob <code>SIGTERM</code> se API izprazni, namesto da bi umrl, kjer stoji. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> omeji to praznjenje in je privzeto 25 sekund; ohranite ga pod kakršnim koli rokom za prekinitev, ki ga vaš orkestrator dodeli vsebniku, sicer izvajalno okolje proces ubije prej in praznjenje nič ne prinese."
+    }
+  },
+  "upgrading": {
+    "heading": "Nadgradnja",
+    "steps": "Nadgradnja je <code>prisma migrate deploy</code> proti obstoječi podatkovni bazi, nato semena, nato <code>reconcile</code>. Iste štiri ukaze kot pri prvi namestitvi.",
+    "tested": "Pot je preizkušena za pot, ki jo dejansko ubere samostojni gostitelj, namesto proti sveži podatkovni bazi: CI obnovi posnetek, vzet dvajset migracij nazaj, ga migrira na trenutni vrh, preveri shemo in zažene preverjanje delovanja nad osnovnimi tabelami. Vsaka izdaja znotraj tega zadnjega okna je dokazan vir nadgradnje. Mape migracij so po zavezi nespremenljive, korak lint pa spodleti gradnjo, če se ena preimenuje, preštevilči, izbriše ali spremeni, ker vse štiri pokvarijo <code>migrate deploy</code> za podatkovno bazo, ki je že zabeležila staro vrstico.",
+    "parked": "<strong>Ena neuspela migracija zaustavi vsako naslednjo namestitev.</strong> <code>migrate deploy</code> se ustavi pri prvi napaki in zavrne vsako poznejšo migracijo s <code>P3009</code>, zato namestitev ostane na stari izdaji, dokler je nekdo ročno ne očisti. Lastna produkcija projekta je en dan zavračala vsako namestitev na ta način. Očistiti jo pomeni potrditi, da se je neuspela migracija res povrnila – nobeden od predmetov, ki jih ustvari, ne sme obstajati, vse, kar spremeni, pa mora biti še v prvotni obliki – in šele nato jo razrešiti kot povrnjeno. Migracija, ki je bila delno uveljavljena, ni kandidat.",
+    "backupGap": "Varnostno kopiranje in obnova za samostojno namestitev Compose nista dokumentirana v repozitoriju, zato ta stran ne opisuje postopka zanju."
+  },
+  "scaling": {
+    "heading": "En stroj ali upravljani oblak",
+    "proven": "Zgoraj opisana pot Docker Compose na enem gostitelju je tista, ki je preizkušena: to uporablja lastna produkcija projekta, na enem strežniku, z podatkovno bazo, objektno shrambo, API-jem, workerjem, skrbniško ploščo in spletnim mestom kot vsebniki za skupnim obratnim posrednikom.",
+    "enforced": "Razširitev čez en stroj spremeni tri stvari, ki so uveljavljene, ne priporočene. Zunaj načina <code>local</code> Nessie zažene API in worker kot ločena procesa in kot več kopij vsakega, zato je vsaka zmožnost, ki predpostavlja, da en proces poseduje disk stroja, zavrnjena: shramba datotek na disku (napaka pri zagonu), predloge izvajalnega okolja s ponudnikom <code>docker</code> (neaktivno, priprava pa glasno odpove) ter vgrajena orodja <code>file_read</code>, <code>file_write</code> in <code>file_glob</code> (neuspešen rezultat orodja, ki ga agent lahko prebere). Vsaka zavrnitev imenuje nastavitev, način in tisto, kar naj uporabite namesto nje.",
+    "cloud": "Za upravljani oblak repozitorij vsebuje drevo Terraform v <code>infrastructure/terraform/</code>, ki cilja Google Cloud: API kot storitev Cloud Run z najmanj eno instanco – ima trajen odjemalec Postgres <code>LISTEN</code> in izvaja vzdrževalne preglede, zato bi ga skaliranje na nič ustavilo dostavo v realnem času – worker kot bazen delavcev Cloud Run, ker ne veže vrat in Storitev nikoli ne bi postala pripravljena, opravilo za migracijo, ki pogojuje vsako izdajo, Cloud SQL za PostgreSQL 17 ter vedro GCS, do katerega se dostopa prek zaledja, združljivega s S3.",
+    "unwalked": "<strong>Ta pot je napisana, ne preizkušena.</strong> Repozitorij to pove jasno, to pove tudi ta stran: zanjo ne obstaja noben projekt Google Cloud, v drevesu nič ni bilo načrtovano ali uveljavljeno proti pravemu projektu, pot nalaganja v več delih v GCS ni preizkušena proti pravemu vedru, vrsta vira bazena delavcev ni potrjena, število posrednih skokov zaupanja vredno posrednika v njem pa je zasedena vrednost, ki jo je treba izmeriti, ne meritev. Skrbniška plošča in javno spletno mesto tam sploh nista modelirana. Obravnavajte jo kot izhodišče, ki ga preverite, ne kot podprto namestitev.",
+    "dataPage": "Kje živijo podatki namestitve, kaj programska oprema hrani in kaj namenoma ne, je ločena stran: <eu>Narejeno v EU in kje so vaši podatki</eu>."
+  }
+}

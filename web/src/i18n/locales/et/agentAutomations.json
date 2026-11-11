@@ -1,0 +1,119 @@
+{
+  "intro": "Päästik äratab agendi ilma, et keegi seda paluks: igal tööpäeval kell üheksa, iga viieteistkümne minuti tagant, kui saabub e-kiri, kui pilet liigub veergu või kui dokument salvestatakse. Agent teeb töö ära, postitab leitu sinu valitud kohta ja jääb vaikseks, kui uut pole.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Küsi vestluses.</strong> Ütle agendile, mida ja millal teha — „igal esmaspäeval kell 8.00 võta kokku eelmise nädala piletid“ — ning ta salvestab ajastuse ise.",
+      "Agendi lehel → <strong>Päästikud</strong>: kõik, mis seda agenti äratab, ja ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada; <strong>Lisa päästik ise</strong> avab vormi igat tüüpi päästiku jaoks.",
+      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong>: kõik meeskonna päästikud, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
+      "Sinu <strong>isikliku assistendi</strong> vestlus → <strong>Päästikud</strong>: sinu assistendi jaoks seadistatud päästikud. Neid näed ainult sina.",
+      "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Jagatud agendi päästiku seadistab ja muudab organisatsiooni omanik või administraator. Igaüks võib agendilt vestluses paluda, et ta midagi tema eest ajastaks.",
+      "Agent peab juba olema kanalis, kuhu päästik postitab. Pileti- ja dokumendipäästikud postitavad avalikku projektikanalisse, seega kõik, kes töö näevad, näevad ka agendi lõimi selle kohta."
+    ]
+  },
+  "types": {
+    "title": "Mis võib agendi äratada",
+    "items": [
+      "<strong>Ajastus</strong> — kord kindlal ajal või korduv ajastus, näiteks <strong>Tööpäevad 9:00</strong>, valitud ajavööndis.",
+      "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>.",
+      "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
+      "<strong>Veebikonks</strong> — kui mõni teine teenus kutsub Nessiet selle päästiku enda võtmega.",
+      "<strong>Pileti muutus</strong> — kui inimene viib pileti töö alustamise veergu. Igal piletil on oma töölõim.",
+      "<strong>Dokumendi muutus</strong> — pärast seda, kui inimene salvestab projektidokumendi, mida agent jälgib. Agent vaatab muudatuse üle lõimes.",
+      "<strong>E-kiri saabunud</strong> — kui postkasti jõuab kiri: <strong>Vaata e-kiri üle</strong>, <strong>Valmista vastus ette</strong> või <strong>Vasta automaatselt</strong>.",
+      "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Pane agent ajastusele",
+    "steps": [
+      "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>. Kui tahad, et agent selle seadistaks, vaata allpool jaotist <strong>Ajasta vestlusest</strong>.",
+      "Anna sellele <strong>Päästiku nimi</strong>, näiteks „Hommikune tarnekontroll“, ja vali jaotises <strong>Päästiku tüüp</strong> <strong>Ajastus</strong>.",
+      "Kontrolli <strong>Agenti</strong> ja vali <strong>Kanal</strong>, kuhu ta postitab.",
+      "Jaotises <strong>Ajastuse režiim</strong> vali <strong>Ühekordne</strong> ja aeg jaotises <strong>Käivitamise aeg</strong>, või <strong>Cron</strong> korduva ajastuse jaoks.",
+      "Korduva ajastuse jaoks vali jaotises <strong>Kordub</strong> üks valik — <strong>Iga tund</strong>, <strong>Iga päev 9:00</strong>, <strong>Tööpäevad 9:00</strong>, <strong>Iga nädal E 9:00</strong> või <strong>Igal kuul 1. kuupäeval 9:00</strong> — ning kontrolli <strong>Ajavööndit</strong>. <strong>Täpsemalt</strong> võimaldab mis tahes muu ajastuse. Valikute all olev rida ütleb, millal päästik käivitub.",
+      "Kontrolli, mis tavaliselt ei leia midagi, lülita sisse <strong>Koonda vaiksed käivitused üheks olekusõnumiks</strong>: käivitus ilma uue infota muudab viimast sõnumit, selle asemel et lisada uus.",
+      "Vajuta <strong>Loo päästik</strong>."
+    ],
+    "instructions": "Iga kord, kui ta ärkab, töötab agent oma juhiste järgi. Kirjuta need juhised sisse, mida ajastatud käivitus peab tegema, või palu agendil seda vestluses, mis salvestab ülesande koos ajastusega.",
+    "figureAlt": "Päästiku loomine: Cron-ajastus, mis kordub tööpäevadel kell 9:00 ajavööndis Europe/London",
+    "figureCaption": "Ajastus: millal see kordub, mis ajavööndis ja kas vaikne käivitus jääb vaikseks."
+  },
+  "chat": {
+    "title": "Ajasta vestlusest",
+    "items": [
+      "Palu mis tahes agendil teha midagi hiljem või korduvalt. Kui ta ei tea sinu ajavööndit, küsib ta seda.",
+      "Palu tal saata kindlal ajal täpne sõnum — meeldetuletus, märkus meeskonnale — ja ta salvestab selle sõna-sõnalt.",
+      "Küsi „mida sa oled ajastanud?“, et neid loetleda, ning palu tal üks tühistada, et see peatada. Need ilmuvad ka agendi päästikute hulgas."
+    ]
+  },
+  "manage": {
+    "title": "Käivita, peata või paranda päästik",
+    "items": [
+      "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>.",
+      "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta.",
+      "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
+      "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
+      "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
+      "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti sinu nimel, kui oled põhjuse kõrvaldanud."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Sisse lülitatud</strong> — see käivitub järgmisel kellaajal või sündmusel.",
+      "<strong>Välja lülitatud</strong> — keegi lülitas selle välja või korduv ajastus ületas oma ajapiiri <strong>Peata pärast</strong>.",
+      "<strong>Lõpetatud</strong> — see oli seatud käivituma üks kord ja see aeg on möödas. See ei käivitu enam, kui sa sellele uut aega ei anna.",
+      "<strong>Viga</strong> — see on lõpetanud käivitamise; leht ütleb, miks.",
+      "<strong>Vajab tähelepanu</strong> — see ei suuda enam tõendada, kelle nimel ta töötab, näiteks pärast seda, kui sisselogimine muutus. Anna luba uuesti, et jätkata.",
+      "<strong>Töötab</strong>, <strong>Õnnestus</strong>, <strong>Ebaõnnestus</strong>, <strong>Tühistatud</strong> — mida tema viimane käitus parasjagu teeb või kuidas see lõppes."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ajastus töötab selle inimese nimel, kes ta seadistas, ja tema õigustega. Kui ta lahkub organisatsioonist, meeskonnast või kanalist, seiskub ajastus ja teatab sellest.",
+      "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
+      "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
+      "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
+      "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>.",
+      "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Muuda Sentry probleemid veateadeteks",
+    "steps": [
+      "Loo oma projektitahvlile kolm epic'ut jälgitavate valdkondade jaoks, näiteks Vead - Admin, Vead - API ja Vead - Rakendused. Loo sorteerimise agent ja vali tema mudel.",
+      "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>. Vali <strong>Veebikonks</strong> ja seejärel jaotises <strong>Veebikonksu allikas</strong> <strong>Sentry</strong>.",
+      "Vali <strong>Nessie projekt</strong>, <strong>Tahvel</strong> ja vea <strong>Pileti tüüp</strong>. Jaotises <strong>Marsruudi Sentry projektid epic'utele</strong> sisesta iga Sentry projekti slug ja vali selle epic.",
+      "Hoia <strong>Uued ja taas tekkinud probleemid</strong>, et piirata liiklust. <strong>Iga veasündmus</strong> nõuab Sentry Business või Enterprise paketti ja vea veebikonksu tellimust.",
+      "Loo Sentryst sisemine integratsioon. Kleebi selle kliendisaladus väljale <strong>Sentry kliendisaladus</strong> ja vajuta <strong>Loo päästik</strong>. Kopeeri tekkiv <strong>Veebikonksu URL</strong> Sentrysse ja telli probleemide veebikonksud.",
+      "Nessie <strong>Rakendustes</strong> ühenda projektiga jagatud, ainult lugemiseks mõeldud Sentry integratsiooni token ja anna agendile tema läbi vaadatud lugemistööriistad. Agendi vahekaardil <strong>Ligipääs</strong> lülita sisse <strong>Loe piletit</strong> ja <strong>Uuenda piletit</strong>. Kasuta sihtprojekti kanalit ning palu agendil leidude lisamisel säilitada olemasolev kirjeldus."
+    ],
+    "limits": "Iga Sentry probleem saab ühe pileti ja esialgse analüüsi. Korduvad sündmused uuendavad selle kviitungit ilma uut mudelikäitust tegemata; taastekkimised lubavad iga probleemi kohta ühe järelkontrolli UTC-päeva kohta. Inimese tehtud muudatused pileti juures jäävad alles. Paljud erinevad probleemid võivad siiski põhjustada palju analüüse, seega kasuta vajaduse korral oma agendi ja meeskonna kulupiiranguid.",
+    "recovery": "Kui pilet ei ilmu, kontrolli päästiku edastusajalugu. Taasta ligipääs või paranda sihtkoht ning salvestatud edastus võib uuesti proovida. Testi Sentryst; Käivita kohe ei ole saadaval. Saladuse vahetamiseks kleebi uus ja vajuta Salvesta kliendisaladus. Salvestatud saladust ei kuvata enam kunagi."
+  },
+  "boardResearch": {
+    "title": "Uuri üks ettevõte korraga tahvlilt",
+    "steps": [
+      "Ava uurija leht → <strong>Teave</strong> ja vali selle enda lubatud kohalik mudel. Kasuta kahte eraldi, isikule kuuluvat agenti, mis on valitud meeskonnale nähtavad, mõlemad tahvli avalikus projektikanalis.",
+      "Koordinaatori vahekaardil <strong>Päästikud</strong> vali <strong>Lisa päästik ise → Pileti muutus</strong> ja loo reegel, mis võtab tahvli veeru <strong>Ülevaatus</strong>. Jäta koordinaatori olemasolev mudel ja ligipääs samaks.",
+      "Uurija vahekaardil <strong>Päästikud → Lisa päästik ise → Pileti muutus</strong> vali sama tahvel, selle uurimistööde võtmise veerud ja <strong>Määra võttes</strong>. Veerg Ülevaatus ei tohi alustada ega lõpetada uurija tööd.",
+      "Lülita sisse <strong>sponsoreeritud ettevõtte uuring</strong>. Vali täpne koordinaator, veerg Ülevaatus, vastuvõtev reegel ja lubatud CRM-i tööriistad. Kontrollimiseks vali teenusepakkuja poolt deklareeritud ainult lugemise tööriistad. Olemasolev tööriistade ligipääs kehtib endiselt: anna uurijale toiming <strong>ticket_research_ready</strong> tema olemasolevate juhtnuppude <strong>Täpsemalt → Ligipääs</strong> kaudu. Salvesta selle töö sponsorina.",
+      "Anna uurijale püsiv uurimise kontrollnimekiri ja juhised salvestada allikatega CRM-i uurimus ning täielik dokumenteeritud dossier, mis on seotud piletiga ja CRM-iga. Koordinaator saab nüüd ettevõtete pileteid paigutada valitud võtmisveergudesse. Uurija hoiab ühte ettevõtet kuni selle hetkeni, kui ta selgesõnaliselt annab üle salvestatud tõendid; järgmise ettevõtte annab tahvel."
+    ],
+    "limits": [
+      "Salvestatud sponsor on agendi tegijast eraldi. Iga mõju kontrollib uuesti algse sponsori praeguseid õigusi meeskonnale, tahvlile, allikale, dokumendile ja CRM-ile. Edasise töö peatamiseks peata reegel või lülita sponsorlus välja. Puuduv volitus nõuab algset inimest; kui volituste teenus pole kättesaadav, hoitakse ettevõte uuestiproovimiseks kinni.",
+      "Valmis vastus või liikumine veergu Ülevaatus ei lõpeta uurimist. Uurija peab lugema tagasi terve salvestatud dossier ja CRM-i tõendid, lõpetama uurimise kontrollnimekirja ja kasutama selgesõnalist valmisoleku toimingut. Seejärel saab koordinaator tõendid oma pileti töölõimes, et neid üle vaadata ja saatmata väljaminevat sõnumit ette valmistada.",
+      "CRM-i toiming, mille tulemus on ebakindel, hoiab seda ettevõtet ja uurija järgmist võttu kinni, isegi pärast selle vana käitust taaskäivitamist või kustutamist. Kinnitatud tagasilugemine jääb saadavaks. Ebakindlate CRM-i kirjutamiste automaatne ühitamine või kordamine ei ole selles väljaandes toetatud; üldine edu või ühenduse viga ei saa hoidmist tühistada.",
+      "Selle töövoo dokumendi salvestamine jätab välja automaatse tehisintellekti vektorite (embedding) järjekorda lisamise. Täielik dossier jääb saadavaks oma pileti/CRM-i dokumendilinkide ja otselugemiste kaudu. Teksti tükid ja deterministlikud dokumendilingid salvestatakse endiselt; semantilist otsingut ja automaatset meenutamist, mis vajavad välja jäetud vektoreid, ei lubata. See on selle toimingu piirang, mitte püsiv keeld eraldi volitatud indekseerimisele.",
+      "Genereeriv töö kasutab uurija lubatud kohalikku rada ilma pilvelahenduse varuvariandita. Juurutuse vektorid ja indekseerimine on eraldi töötlemispiir. Sponsorlus ei anna uurijale e-posti ega Outboxi saatmisõigusi ning ta ei päri koordinaatori privaatseid parandusi ega mälu."
+    ]
+  }
+}

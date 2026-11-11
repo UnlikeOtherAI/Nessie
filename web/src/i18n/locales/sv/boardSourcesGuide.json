@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Vad anslutna källor är till för",
+    "text": [
+      "Om ditt arbete redan finns i GitHub, Jira, Linear eller Trello behöver du inte flytta det. Anslut det till en tavla, så visas dess ärenden där bredvid Nessies egna, så att personer och agenter arbetar utifrån en tavla. Du bestämmer om tavlan bara läser dem eller också kan ändra dem."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du dem",
+    "items": [
+      "På tavlan: <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong> → <strong>Anslutna källor</strong>.",
+      "På en tavla med källor listar <strong>Konfigurera</strong> också varje källa med <strong>Synkronisera</strong>, och visar när den senast uppdaterades."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Du måste vara medlem i projektet, eller ägare eller administratör i organisationen.",
+      "Du behöver ett konto hos leverantören som kan se arbetet. Synkroniseringen körs som du, så tavlan visar vad ditt konto kan se.",
+      "För GitHub öppnar du din kontomeny → <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> → <strong>Projektverktyg</strong>, och ansluter sedan ditt konto. Det behöver åtkomst till förrådet och behörighet att hantera dess webhooks för live-uppdateringar. Du kan i stället använda en klassisk personlig åtkomsttoken, med <code>repo</code>, <code>read:project</code> och <code>read:org</code>. Lägg till <code>admin:repo_hook</code> för live-uppdateringar; utan den kontrollerar Nessie efter ändringar var några minuter."
+    ]
+  },
+  "connect": {
+    "title": "Anslut en källa",
+    "steps": [
+      "Öppna <strong>Tavlans inställningar…</strong> → <strong>Anslutna källor</strong> och välj <strong>Anslut en källa</strong>.",
+      "Under <strong>Konto</strong> väljer du ett konto du redan har anslutit, eller ansluter ett: <strong>Logga in i</strong> leverantören, klistra in en nyckel, eller för GitHub klistra in din <strong>Personliga åtkomsttoken</strong>.",
+      "Under <strong>Vad som ska hämtas</strong> väljer du förrådet, projektet, tavlan eller teamet.",
+      "Välj <strong>Lägg till källa</strong>. Den första synkroniseringen startar, och arbetet visas på tavlan."
+    ],
+    "after": [
+      "En tavla kan ha fler än en källa, och dess egna Nessie-ärenden finns kvar på den bredvid dem."
+    ]
+  },
+  "mapping": {
+    "title": "Matcha statusar, fält och personer",
+    "text": [
+      "Efter den första synkroniseringen visar källans inställningar vad Nessie hittade, och du bestämmer var varje del hör hemma:"
+    ],
+    "items": [
+      "<strong>Tillstånd</strong>: vilket kolumnsteg varje av leverantörens statusar hör till. Välj en <strong>Standard</strong> per kolumn, så att Nessie vet vilken status den ska använda när ett kort flyttas.",
+      "<strong>Fält</strong>: om vart och ett av leverantörens fält importeras, till exempel som etiketter, eller <strong>Importeras inte</strong>.",
+      "<strong>Personer</strong>: vem uppströms som är vem i Nessie. Personer <strong>Matchas via e-post</strong> där leverantören delar en adress; välj resten. Den som blir kvar <strong>Inte kopplad</strong> behåller sitt namn från leverantören på kortet.",
+      "<strong>Skrivläge</strong>: <strong>Endast läsning</strong> lämnar leverantören i ledningen, så att en flytt som skulle ändra ett ärendes steg nekas. <strong>Läs och skriv</strong> låter en flytt på tavlan flytta ärendet hos leverantören, under kontot som anslöt det."
+    ]
+  },
+  "sync": {
+    "title": "Håll det uppdaterat",
+    "text": [
+      "Varje källa anger hur den håller sig aktuell: <strong>Live-uppdateringar</strong>, <strong>Kontrollerar var några minuter</strong>, eller <strong>Endast manuell synkronisering</strong>. <strong>Synkronisera nu</strong> hämtar ändringar direkt. Om något går fel anger källan vad, och erbjuder åtgärden bredvid: <strong>Anslut igen</strong>, <strong>Anslut som mig</strong>, <strong>Redigera mappningen nedan</strong> eller <strong>Försök igen nu</strong>. <strong>Pausa</strong> och <strong>Återuppta</strong> stoppar och startar synkroniseringen igen."
+    ]
+  },
+  "watchers": {
+    "title": "Berätta för personer när anslutet arbete ändras",
+    "text": [
+      "<strong>Tavlans inställningar…</strong> → <strong>Bevakare</strong> anger de personer som får en avisering när ett anslutet ärende flyttas eller tilldelas om hos leverantören efter att det först importerades. Ändringar gjorda i Nessie, och Nessies egna ärenden, aviserar inte dem."
+    ]
+  },
+  "linear": {
+    "title": "Linear-team över flera tavlor",
+    "text": [
+      "En Linear-anslutning kan importera ett helt team eller utvalda Linear-projekt, och skicka varje projekt till en egen tavla, i det här projektet eller ett annat. Bara personen som anslöt Linear-kontot kan sätta upp det. På de tavlorna sköter Linear kolumnerna: deras namn, ordning och nya statusar följer Linear, och flyttar använder exakt Linear-status."
+    ]
+  },
+  "remove": {
+    "title": "Ta bort en källa",
+    "text": [
+      "Välj <strong>Ta bort</strong> på källan. Dess ärenden finns kvar på tavlan som vanliga ärenden och slutar uppdateras. Ingenting raderas hos leverantören."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Klar</strong>: synkroniserar normalt.",
+      "<strong>Pausad</strong>: synkroniseringen är stoppad tills någon återupptar den.",
+      "<strong>Leverantören slutade godta den här anslutningen</strong>: logga in igen med <strong>Anslut igen</strong>.",
+      "<strong>Kontots ägare är inte längre en aktiv medlem</strong>: någon annan ansluter den med <strong>Anslut som mig</strong>.",
+      "<strong>Något i mappningen kräver ett beslut</strong>: en ny status eller ett nytt fält behöver en plats.",
+      "<strong>Synkroniseringen fortsätter att misslyckas</strong>: prova <strong>Försök igen nu</strong>; om det fortsätter att misslyckas, kontrollera kontots åtkomst hos leverantören."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett anslutet ärende visar leverantörens nyckel och en länk tillbaka till ärendet.",
+      "I skrivskyddat läge äger leverantören ett ärendes status, tilldelade person och titel. Kommentarer skrivna i Nessie stannar i Nessie.",
+      "Prioritet och egna fält skrivs inte tillbaka till leverantören.",
+      "Tavlor för GitHub Projects är skrivskyddade.",
+      "Att ta bort en tavla erbjuder att flytta dess källor till en annan tavla med dess ärenden; se <boards>Tavlor och ärenden</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triagera nya GitHub-ärenden",
+    "text": [
+      "Be din CTO eller Agent Designer att triagera nya ärenden från ett anslutet GitHub-förråd. Säg vilken tavla som ska användas, hur etiketter och prioritet ska väljas, och när ett dubblettärende får stängas. Till exempel: ”För nya Kelpie-ärenden, sätt etiketter på buggar och funktionsönskemål, sätt prioritet, och länka och stäng verkliga dubbletter. Lämna osäkra dubbletter öppna. Triagera bara; implementera inget.” Agenten tar reda på projektet, förrådet och sin egen identitet åt dig; du behöver inte ange interna id:n."
+    ],
+    "steps": [
+      "Anslut förrådet under <strong>Tavlans inställningar…</strong> → <strong>Anslutna källor</strong> med <strong>Läs och skriv</strong>. Nessie registrerar live-uppdateringar när det anslutna GitHub-kontot tillåter webhooks.",
+      "En ägare eller administratör i organisationen måste begära regeln. I en direkt konversation kan CTO:n konfigurera sina egna utlösare när dess ägare har aktiverat behörigheten <strong>Projektoperatör</strong>. Eller be Agent Designer konfigurera CTO:n. CTO:n måste redan tillhöra en offentlig kanal i projektet och ha de ärendeverktyg den behöver.",
+      "Agenten svarar med en länk till den sparade utlösaren. Öppna den för att granska förrådet, instruktionerna och målet. Samma regel finns under <strong>Admin</strong> → <strong>Automatiseringar</strong>, med händelsen <strong>Nytt GitHub-ärende</strong>. Pausa eller redigera den där, eller be agenten."
+    ],
+    "after": [
+      "Du kan också konfigurera regeln själv: <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Ny utlösare</strong>. Välj agenten, <strong>Händelse</strong> och sedan <strong>Nytt GitHub-ärende</strong>.",
+      "Bara ärenden som skapades efter att regeln installerades kvalificerar sig. Import av äldre ärenden, kommentarer, redigeringar och upprepade webhook-leveranser startar inte en ny triagering. Varje inkommande ärende får en egen konversation i den valda kanalen.",
+      "Agenten kan jämföra projektets ärenden och ändra det inkommande ärendets etiketter, prioritet, kommentarer och stängd status. Etiketter, kommentarer och stängning skrivs tillbaka till GitHub. Prioriteten stannar i Nessie. Triagering ger inte agenten åtkomst till datorer och startar inte implementationsarbete."
+    ]
+  }
+}

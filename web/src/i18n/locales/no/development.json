@@ -1,0 +1,46 @@
+{
+  "intro": "Programvareteam mister hele dager i mellomrommet mellom en plan og fungerende kode: å gjøre planen om til saker, sette opp hver oppgave, og vente på en kodeassistent som stoppet for to timer siden for å stille ett spørsmål ingen så. I Nessie skriver en agent du kaller CTO sakene, jobber dem på dine egne maskiner med Claude Code eller Codex, og hvert spørsmål den stiller, når deg uansett hvor du er.",
+  "plan": {
+    "title": "CTO-en gjør en plan om til saker",
+    "text": "Si til CTO-en hva du vil bygge, i samtalen eller prosjektkanalen. Den spør hva den må vite, og skriver deretter sakene på prosjekttavlen din – beskrivelser, sjekklister, etiketter og riktig kolonne – for at du skal lese dem før noe starter. Med tillatelsen til prosjektoperatør setter den også opp nye tavler, kolonner og arbeidsflyter for saker sammen med deg, med nøyaktig dine rettigheter og ikke mer."
+  },
+  "machines": {
+    "title": "Sakene går til dine egne maskiner",
+    "text": "Arbeidet starter når du sier det. Tildel en sak til CTO-en, eller flytt den inn i kolonnen arbeidsflyten plukker opp fra, og den åpner Claude Code, Codex eller et annet installert verktøy på en av maskinene den har lov til å bruke: bygg-Mac-en på kontoret, en Linux-boks, din egen bærbare. Den jobber i depotet ditt med den maskinens verktøy og innlogginger, følger arbeidsflyten Project Manager skrev sammen med deg, og flytter saken videre når den er ferdig.",
+    "steps": [
+      "<strong>Planlegg.</strong> Du beskriver arbeidet; CTO-en skriver sakene.",
+      "<strong>Tildel.</strong> Du tildeler en sak, eller drar den inn i kolonnen for plukking.",
+      "<strong>Bygg.</strong> CTO-en åpner en kodeøkt på en maskin den har lov til å bruke.",
+      "<strong>Svar.</strong> Den spør før den kjører en kommando eller endrer filer; du godkjenner fra Dev.",
+      "<strong>Gjennomgang.</strong> Saken flyttes til Gjennomgang, og du sjekker resultatet."
+    ]
+  },
+  "dev": {
+    "title": "Hver økt, live, og du svarer på den",
+    "text": "Dev er vinduet inn til alt dette. Det lister hver kodeøkt på maskinene du kan nå, med de som venter på deg først. Åpne en for å se samtalen, kommandoene og endringene etter hvert som de skjer. Når Claude Code vil kjøre en kommando, endre filer, stille et spørsmål eller trenger en API-nøkkel, ligger kortet rett der: godkjenn det, avslå det, svar på det, eller skriv hva den heller skal gjøre. En nøkkel du limer inn, går rett til maskinen og aldri inn i samtalen. Du får et varsel når en økt trenger deg, er ferdig eller mislykkes, på skrivebordet eller på telefonen din."
+  },
+  "computers": {
+    "title": "Nessie Computer: din maskin, dine regler",
+    "text": "Nessie Computer er den lille appen som gjør en Mac, PC eller Linux-maskin til én CTO-en kan jobbe på. Den kobler seg ut til Nessie, så ingenting når inn i nettverket ditt, og alt den tillater, avgjøres på selve maskinen.",
+    "items": [
+      "<strong>Du velger hva den får røre.</strong> Mapper, programmer og nettsider settes på maskinen. Claude Code og Codex kan kjøre med én gang; alle andre programmer spør deg først.",
+      "<strong>Du velger hvem som kan bruke den.</strong> Hold den for deg selv, nevn personer, del den med et prosjekt, eller la hele teamet bruke den. Slå hver agent av eller på.",
+      "<strong>Du kan stoppe den når som helst.</strong> Sett den på pause på maskinen, eller slå den av i Nessie, og agenter starter ingenting nytt der.",
+      "<strong>Økter du startet selv, vises også.</strong> Claude Code- og Codex-samtaler som allerede er åpne på maskinen, vises i Dev, og agenter kan lese dem og sende meldinger til dem hvis du tillater det."
+    ]
+  },
+  "today": {
+    "title": "Hva som virker i dag, og hva som kommer",
+    "now": "<strong>I dag:</strong> CTO-en som skriver og jobber sakene, arbeidsflyter for saker satt opp med Project Manager, kodeøkter på Mac-, Windows- og Linux-maskiner, besvarelse av godkjenninger, spørsmål og hemmeligheter, deling av maskiner, og å sette dem på pause. Hver økt kan følges og besvares fra en maskins side i Admin › Maskiner.",
+    "coming": "<strong>Kommer:</strong> Dev som en egen seksjon i sidemenyen når team i etapper, og er ikke i alles konto ennå. Inntil den når din, åpnes den samme økt-siden fra Admin › Maskiner. CTO-en er en agent du oppretter og beskriver selv; det finnes ingen ferdig en ennå."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "Installer Nessie Computer på maskinen arbeidet skal kjøre på, opprett CTO-en din, og sett opp arbeidsflyten for tavlen din. <guide>veiledningen for utvikling</guide> gjennomgår hvert steg, og <setup>Sett opp Nessie Computer</setup> dekker installasjonen.",
+    "cta": "Be om en invitasjon"
+  },
+  "figure": {
+    "alt": "En kodeøkt i Nessies Dev-seksjon: Claude Code på en bygg-Mac ber om å kjøre prosjektets tester, med knapper for å godkjenne eller avslå.",
+    "caption": "Claude Code spør før den kjører en kommando. Eieren svarer fra Dev."
+  }
+}

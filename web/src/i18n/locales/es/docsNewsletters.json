@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Un boletín es un correo diseñado que se envía una vez a una lista de contactos, desde tu propio buzón. Lo construyes con bloques, lo pruebas en tu propia bandeja, lo envías o lo programas, y ves quién lo abrió, en qué pulsó y quién se dio de baja.",
+      "Los formularios de suscripción y los formularios de contacto son la forma en que las personas entran en tus listas desde tu web. Un agente puede preparar una campaña por ti, pero solo una persona la envía."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Boletín</strong> tiene cuatro filas: <strong>Campañas</strong>, <strong>Rendimiento</strong>, <strong>Formularios de suscripción</strong> y <strong>Ajustes</strong>.",
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas.",
+      "Abre una lista de contactos y pulsa <strong>Enviar un boletín a esta lista</strong> o <strong>Formulario de suscripción para esta lista</strong>, y la lista ya estará elegida."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Un buzón de equipo desde el que enviar, conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Las respuestas vuelven a él.",
+      "Una lista de contactos. Consulta <lists>Contactos y el CRM</lists>.",
+      "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo."
+    ]
+  },
+  "campaign": {
+    "title": "Escribe y envía una campaña",
+    "steps": [
+      "Ve a <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Campañas</strong> y pulsa <strong>Nueva campaña</strong>.",
+      "Ponle un <strong>Nombre</strong> para tu equipo, elige a quién <strong>Enviar a</strong>, escoge una maqueta o diseño en <strong>Empezar desde</strong> y pulsa <strong>Crear campaña</strong>.",
+      "La página de la campaña enumera lo que todavía falta en <strong>Revisar antes de enviar</strong>. Elige la dirección <strong>De</strong> y escribe el <strong>Asunto</strong> y el <strong>Texto de vista previa</strong>.",
+      "Pulsa <strong>Redactar el correo</strong>. Se abre el editor.",
+      "Añade bloques —<strong>Título</strong>, <strong>Texto</strong>, <strong>Imagen</strong>, <strong>Botón</strong>, <strong>Columnas</strong> y más— y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás.",
+      "Pulsa <strong>Enviar una prueba a mi bandeja</strong> y léelo como lo leerá un destinatario.",
+      "Pulsa <strong>Enviar…</strong>. Nessie lee la lista y te indica quién queda fuera y por qué. Pulsa <strong>Enviar a … personas</strong>, o usa <strong>Programar…</strong> para elegir una hora."
+    ],
+    "after": [
+      "En el editor, abre <strong>Asistente</strong> en la barra del título o bajo <strong>Más acciones de la página</strong>. Se abre primero el <strong>Diseñador de boletines</strong>, destacado: pídele que escriba, reordene o dé estilo al correo. <strong>Ayuda</strong> ofrece orientación por escrito y <strong>Asistente</strong> ofrece ayuda general de la página. Al cerrar y volver a abrir regresas al Diseñador de boletines con tu conversación intacta.",
+      "Los correos salen a unos veinte por minuto. Un correo enviado no se puede retirar, y una campaña enviada no se puede editar; usa <strong>Duplicar</strong> para crear una nueva a partir de ella."
+    ],
+    "figure": {
+      "alt": "El editor de boletines con un correo formado por un título, una imagen, un texto y un botón, y la lista de bloques al lado.",
+      "caption": "El editor: bloques a la izquierda, el correo tal como se verá en el centro."
+    }
+  },
+  "report": {
+    "title": "Mira cómo le fue a una campaña",
+    "text": [
+      "Abre una campaña enviada. <strong>Resumen</strong> muestra cuántos la abrieron, pulsaron, se dieron de baja y rebotaron, cada cifra frente a tu media, las primeras 24 horas, qué enlaces se pulsaron y por qué se fue la gente. <strong>Destinatarios</strong> enumera a cada persona y lo que hizo, y <strong>Mostrar</strong> lo acota a, por ejemplo, quienes no lo abrieron.",
+      "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas."
+    ],
+    "figure": {
+      "alt": "El informe de una campaña enviada, con mosaicos de abiertos, pulsados, bajas y rebotes, y un gráfico de las primeras 24 horas.",
+      "caption": "El informe compara cada campaña con tu media."
+    }
+  },
+  "followUp": {
+    "title": "Deja que un agente haga el seguimiento",
+    "text": [
+      "En una campaña, <strong>Quién hace el seguimiento</strong> indica un agente, o <strong>Nadie</strong>. El agente recibe la información de quién abrió, pulsó o se dio de baja, por lotes, y puede escribirles. Todo lo que quiera enviar espera a que una persona lo apruebe. Define un valor predeterminado para cada boletín, o uno por lista, en <strong>Ajustes</strong> › <strong>Quién hace el seguimiento</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Recoge suscripciones en tu web",
+    "steps": [
+      "Ve a <strong>Boletín</strong> › <strong>Formularios de suscripción</strong> y pulsa <strong>Nuevo formulario de suscripción</strong>.",
+      "Elige la lista a la que se unen las personas en <strong>Las personas se unen a</strong> —o deja que el formulario tenga su propia lista nueva— y el <strong>Idioma</strong>. Pulsa <strong>Crear formulario</strong>.",
+      "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario, añade un campo de nombre o apellido si quieres uno, elige un <strong>Aspecto</strong> y selecciona el buzón desde el que llega el correo de confirmación.",
+      "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie."
+    ],
+    "after": [
+      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación."
+    ]
+  },
+  "contact": {
+    "title": "Recibe mensajes con un formulario de contacto",
+    "steps": [
+      "Ve a <strong>Contactos</strong> › <strong>Formularios de contacto</strong> y pulsa <strong>Nuevo formulario de contacto</strong>.",
+      "Elige la lista a la que se unen las personas y el <strong>Idioma</strong>, y luego pulsa <strong>Crear formulario</strong>.",
+      "En la pestaña <strong>Formulario</strong>, define los <strong>Campos</strong> —correo, nombre, teléfono, mensaje, opciones, casillas— y, en <strong>Avisar a este buzón</strong>, elige quién recibe un correo por cada mensaje.",
+      "Copia el código de <strong>Añadir a tu web</strong>, o comparte el enlace."
+    ],
+    "after": [
+      "Cada mensaje se guarda en la pestaña <strong>Mensajes</strong>, y la persona se vincula a un registro de tu CRM o se añade como uno nuevo. La casilla de marketing nunca es obligatoria. Quien la marca recibe un correo de confirmación, y las campañas solo le llegan después de confirmar."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Borrador",
+        "meaning": "Una campaña en redacción. Se guarda sola y no se envía nada."
+      },
+      {
+        "term": "Programado",
+        "meaning": "Sale a la hora indicada. <strong>Quitar programación</strong> lo vuelve a convertir en borrador."
+      },
+      {
+        "term": "Enviando",
+        "meaning": "Saliendo, con cuántos han salido hasta ahora."
+      },
+      {
+        "term": "En pausa",
+        "meaning": "Tu proveedor de correo pidió una pausa, o no se pudo contactar con el buzón. La página indica cuándo continúa."
+      },
+      {
+        "term": "Excluido",
+        "meaning": "Está en la lista pero no se le envió: se dio de baja, rechazó el marketing, rebotó antes, no tiene dirección o la dirección está duplicada."
+      },
+      {
+        "term": "Aceptando suscripciones",
+        "meaning": "El formulario de suscripción funciona. Se detiene cuando no tiene lista o no tiene buzón para la confirmación."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Cada correo lleva un pie con un enlace para darse de baja de la lista y de cada boletín de tu equipo. La baja funciona de inmediato.",
+      "El correo se envía en el idioma en que lo escribes. Solo el pie sigue el idioma configurado para el remitente.",
+      "Cualquiera del equipo puede escribir y enviar a las listas del equipo, desde un buzón desde el que tenga permiso para enviar.",
+      "Las imágenes proceden de una carpeta de Documentos que eliges en <strong>Ajustes</strong> › <strong>Imágenes</strong>.",
+      "Para evitar bots en tus formularios, añade Cloudflare Turnstile o hCaptcha en <strong>Ajustes</strong> › <strong>Protección contra spam</strong>."
+    ]
+  }
+}

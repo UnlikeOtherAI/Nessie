@@ -1,0 +1,94 @@
+{
+  "intro": "Izklājlapas Nessie atrodas Dokumentos līdzās visam, ko jūsu komanda raksta. Vairāki cilvēki un aģenti var strādāt vienā izklājlapā vienlaikus, katra izmaiņa ir tiešraidē, un versijas tiek saglabātas jūsu vietā, tāpēc kļūda nekad nav galīga.",
+  "sections": {
+    "find": {
+      "title": "Kur to atrast",
+      "items": [
+        "Atveriet <strong>Dokumenti</strong> kreisajā joslā, dodieties uz mapi un atveriet izklājlapu. Izklājlapām ir režģa ikona.",
+        "Projektā atveriet <strong>Dokumenti</strong> projekta izvēlnē.",
+        "Joslā atvērtas izklājlapas apakšā ir tās darbības: kārtošana, filtrs, meklēšana, <strong>Saglabāt versiju</strong>, <strong>Vēsture</strong>, <strong>Eksportēt</strong> un <strong>Pilnekrāns</strong>."
+      ]
+    },
+    "create": {
+      "title": "Izveidojiet izklājlapu",
+      "steps": [
+        "Atveriet mapi, kurā tai jāatrodas.",
+        "Nospiediet <strong>Jauns</strong> → <strong>Izklājlapa</strong>.",
+        "Ierakstiet <strong>Nosaukumu</strong> un nospiediet <strong>Izveidot</strong>. Atveras tukšais režģis."
+      ]
+    },
+    "import": {
+      "title": "Ievietojiet Excel vai CSV failu",
+      "steps": [
+        "Atveriet mapi un izvēlieties <strong>Jauns</strong> → <strong>Augšupielādēt…</strong>, vai ievelciet failu mapē.",
+        "Izvēlieties .xlsx, .csv vai .tsv failu. Tas kļūst par izklājlapu, ko šeit var rediģēt.",
+        "Izlasiet piezīmi, kad imports beidzas: <strong>Importēts, nekas nav zaudēts.</strong>, vai sarakstu ar visu, ko šī versija nevar pārnest."
+      ],
+      "after": [
+        "Vecos .xls failus nevar importēt. Atveriet tos Excel, saglabājiet kā .xlsx un augšupielādējiet šo."
+      ]
+    },
+    "edit": {
+      "title": "Strādājiet režģī",
+      "items": [
+        "<strong>Formulas un formatējums.</strong> Formulas, skaitļu formāti, fonti, krāsas, robežas, saldētas rindas un kolonnas un vairākas lapas vienā izklājlapā darbojas. <strong>Formāts</strong> parāda vai slēpj formatēšanas rīkjoslu.",
+        "<strong>Kārtošana.</strong> Atlasiet diapazonu un nospiediet <strong>Kārtot…</strong>. Kārtojiet pēc vienas vai vairākām kolonnām un atzīmējiet <strong>Datiem ir galvenes rinda</strong>, lai virsraksti paliktu augšā.",
+        "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, ko atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita lietotos filtrus; <strong>Notīrīt visus</strong> tos noņem.",
+        "<strong>Meklēt &amp; aizstāt.</strong> Meklējiet šajā lapā, visās lapās vai diapazonā, ar iespējām saskaņot reģistru, saskaņot veselas šūnas, meklēt formulās vai izmantot regulārās izteiksmes.",
+        "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi."
+      ]
+    },
+    "together": {
+      "title": "Strādājiet kopā",
+      "text": [
+        "Ikviens, kam izklājlapa ir atvērta, redz otra izmaiņas, kamēr tās notiek, un augšā redz, kas tajā atrodas. Ja savienojums pārtrūkst, varat turpināt rakstīt: jūsu rediģējumi gaida un tiek nosūtīti, kad atkal esat tiešsaistē."
+      ]
+    },
+    "versions": {
+      "title": "Versijas un atgriešanās",
+      "text": [
+        "Izklājlapai nav melnraksta un nav Publicēt: kas ierakstīts, tiek saglabāts uzreiz. Versijas ir jūsu drošības tīkls."
+      ],
+      "items": [
+        "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties.",
+        "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Joslā ir teikts, kas notika un kas to izdarīja, un blakus ir <strong>Atjaunot</strong>.",
+        "<strong>Vēsture</strong> uzskaita versijas. Lejupielādējiet jebkuru no tām kā .xlsx vai atjaunojiet vienu; pašreizējais stāvoklis vispirms tiek saglabāts kā versija, tāpēc atjaunošana nekad neko nezaudē."
+      ]
+    },
+    "export": {
+      "title": "Lejupielādējiet to",
+      "steps": [
+        "Nospiediet <strong>Eksportēt</strong>.",
+        "Izvēlieties <strong>Excel darbgrāmata (.xlsx) — visas lapas</strong> vai <strong>CSV (.csv) — viena lapa, vērtības kā parādītas</strong>, un lapu.",
+        "Nospiediet <strong>Lejupielādēt</strong>."
+      ],
+      "after": [
+        "Rindas, ko filtrs paslēpj, failā paliek paslēptas, bet pats filtrs netiek saglabāts."
+      ]
+    },
+    "agents": {
+      "title": "Aģenti izklājlapās",
+      "text": [
+        "Lūdziet aģentam sarunā aizpildīt, sakārtot vai pārbaudīt izklājlapu. Tas strādā tajā pašā tiešraides izklājlapā, ko atvērtu jūs, tāpēc redzat, kā mainās šūnas. Aģenta rediģējumi netiek turēti apstiprināšanai: automātiskās versijas ir tas, kas ļauj tos atsaukt, un josla saka, kurš aģents ko izdarīja."
+      ]
+    },
+    "good": {
+      "title": "Noderīgi zināt",
+      "items": [
+        "Apvienotās šūnas no importēta faila tiek saglabātas failā, bet netiek rādītas kā apvienotas. Datu validācija, šūnu komentāri, diagrammas, attēli un pivot tabulas vēl netiek atbalstītas.",
+        "Izklājlapa seko tās mapes piekļuvei, kurā tā atrodas, kā jebkurš cits dokuments. Skatiet <documents>Kas ko var redzēt</documents>.",
+        "Izmaiņa izklājlapā nepamodina aģentu, kas uzrauga mapi izmaiņām."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Izklājlapa ar filtru kolonnā Owner, automātiskas versijas joslu, formatēšanas rīkjoslu un darbību joslu.",
+      "caption": "Lietots filtrs un josla par versiju, ko Nessie saglabāja, pirms aģents dzēsa rindas."
+    },
+    "phone": {
+      "alt": "Tā pati izklājlapa tālrunī.",
+      "caption": "Izklājlapas darbojas arī tālruņos."
+    }
+  }
+}

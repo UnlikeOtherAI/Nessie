@@ -5,7 +5,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
-The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)).
+The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from enterprise hosting of the Nessie platform.
 
 ## Rule zero — a capability is not done until a person can reach it
 
@@ -59,7 +59,7 @@ delivery.
 
 ## User documentation — every change, for people
 
-- A change a person can see or do ships its nessie.works/docs section in the same PR, written per [the product docs skill](skills/product-docs/SKILL.md): structured, how to get there in the app, never a dump. The PR says what the docs changed.
+- A change a person can see or do ships its nessie.works/docs section in the same PR, written per [the product docs skill](skills/product-docs/SKILL.md): structured, how to get there in the app, never a dump. Keep docs and Solutions text current in all supported languages; images need no translation. The PR says what the docs changed.
 - Catch up where you touch: an undocumented area you change gets its section, and so does a neighbouring section the change reaches — nothing beyond what you touched.
 - A major feature: ask whether it gets a rich website article (the biggest get one by default). Articles link to the docs.
 - Screenshots and videos show nothing private; UnlikeOtherAI's own team and demo data are fine.
@@ -92,7 +92,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
-- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). The website's docs and Solutions articles are the exception: English only, never translated ([English-only pages](docs/standards/website-localisation.md#english-only-pages)).
+- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). Website docs and Solutions follow [website localisation](docs/standards/website-localisation.md).
 - **No screenshots in the repository; every PR embeds its screenshots in its description** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
@@ -303,7 +303,7 @@ The Site agent script and Help/Chat pilot, selected-team inference billing, curr
 - **Worker** (`worker/`) — async execution service: agentic loop, task scheduling, trigger delivery, mailbox processing
 - **Admin** (`admin/`, default port 5455) — full product interface for operators and knowledge workers
 - **Desktop** (`desktop/`) — Tauri shell for the hosted admin. Developer ID releases include the local executor; the sandboxed Mac App Store/TestFlight variant deliberately does not. Signing policy and build recipes: [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
-- **Web** (`web/`) — public landing page only, prerendered in 41 languages, its docs and Solutions articles in English only; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
+- **Web** (`web/`) — public landing page only, prerendered in 41 languages, docs and Solutions included; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
 - **Packages** (`packages/`) — shared runtime, scheduling, policy, and type libraries
 - **Guardrails** ([docs/architecture.md](docs/architecture.md)) — things to avoid when creating files, organizing code, sharing logic, and preserving security/testability boundaries
 
@@ -573,7 +573,7 @@ when one changes, the same turn updates it, not this section.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read
-  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
+  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) and [sponsored serial research](docs/plans/2026-11-10-serial-board-research.md) before changing these paths.
 - **The workflow designer.** Steps keep world coordinates and one bounded
   viewport (40%–200%) moves the canvas — wheel pans, Ctrl + wheel and a pinch
   zoom around the pointer, a background drag pans, fit never enlarges — with a

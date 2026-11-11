@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Prodajni agent za raziskave vzame seznam podjetij, ki ga že imate v Dokumentih, ugotovi, kdo je vsako od njih, shrani, kar najde, v CRM in vsakemu vrednemu stika napiše prvo sporočilo. Sporočila čakajo v <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong>, dokler jih oseba ne prebere in ne pritisne Pošlji. Nič ne odide samo od sebe.",
+      "Ta vodnik ga nastavi od začetka, enkrat požene za eno podjetje kot preizkus in nato poveča obseg. Primer je pivovarna Rush, katere agent raziskuje gostilne in piše lastnikom."
+    ]
+  },
+  "pieces": {
+    "title": "Deli in zakaj je vsak ločen",
+    "text": [
+      "Agent lahko počne samo tisto, kar mu dasta. Vsak od teh je svoje dovoljenje: vklop enega nikoli ne vklopi drugega."
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Skupni agent z navodili za to nalogo. Samo skupni agent lahko pripravlja sporočila v Odhodnem nabiralniku."
+      },
+      {
+        "term": "Njegov model",
+        "meaning": "UI, ki piše njegove odgovore. Deluje kateri koli model, ki ga ponuja vaša organizacija; zmogljivejši model naredi boljše raziskave. Glejte <agents>Izberite njegov model</agents>."
+      },
+      {
+        "term": "Vir v Dokumentih",
+        "meaning": "Mapa, ki hrani vaš seznam podjetij, deljena z agentom pod <strong>Agenti z dostopom</strong>, skupaj z njegovima orodjema <strong>Baza znanja</strong> in <strong>Preglednice</strong> za branje."
+      },
+      {
+        "term": "Orodja za raziskave",
+        "meaning": "<strong>Spletno iskanje</strong> in <strong>Spletni prenos</strong> pod <strong>Splet in raziskave</strong>, da lahko bere spletna mesta podjetij in javne registre."
+      },
+      {
+        "term": "Orodja CRM",
+        "meaning": "Orodja <strong>DeepCRM</strong>, ki berejo, ustvarjajo in posodabljajo zapise ter opombe. Deluje v CRM kot oseba, ki je zahtevala."
+      },
+      {
+        "term": "Kanal za stranke",
+        "meaning": "E-poštni naslov ali telefonska številka, s katerih bi odšla sporočila. Agent mora biti dodan temu kanalu."
+      },
+      {
+        "term": "Orodja odhodnega nabiralnika",
+        "meaning": "<strong>Pripravi sporočila strankam</strong>, <strong>Preberi vrnjena sporočila</strong> in <strong>Prepiši sporočila strankam</strong>. Postavijo sporočila v odhodni nabiralnik; nobeno ne pošlje."
+      }
+    ],
+    "after": [
+      "Računalnik ni del te naloge. Seznam je v Dokumentih, raziskave pa so na spletu, zato računalnikov ne vklapljajte, razen če naloga potrebuje program, ki teče samo tam."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Skupni</strong>, nato njegova zavihka <strong>Dostop</strong> in <strong>Nastavitve</strong>.",
+      "Vir: <strong>Dokumenti</strong>, mapa s seznamom, nato <strong>Deljenje in nastavitve</strong>.",
+      "Kanal: <strong>Admin</strong> › <strong>Clients</strong>, nato stran kanala.",
+      "Rezultat: <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong> › <strong>Za pregled</strong>, zapisi pa v <strong>Clients</strong> › <strong>Stiki</strong> in <strong>Podjetja</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Vaš seznam podjetij v Dokumentih: preglednica z eno vrstico na podjetje in idealno stabilnim ID-jem za vsako vrstico. Glejte <spreadsheets>Preglednice</spreadsheets>.",
+      "Kratek dokument, ki pove, kaj prodajate in kaj smete trditi: izdelki, kaj počnejo in česa ne obljubljati. Sporočila agenta ne smejo navajati ničesar, česar ni v njem.",
+      "CRM vaše ekipe. Glejte <crm>Stiki in CRM</crm>.",
+      "Kanal e-pošte ali telefonska številka v Clients, s katerih bodo odšla sporočila. Glejte <channels>Kanali za stranke</channels>.",
+      "Lastnik ali skrbnik organizacije, ki mu lahko predate orodja, ki jih lahko dodeli samo on."
+    ]
+  },
+  "create": {
+    "title": "Ustvarite agenta",
+    "steps": [
+      "Z preklopnikom ekip izberite ekipo, za katero bo agent deloval. Vse spodaj se zgodi v tej ekipi.",
+      "Odprite <strong>Admin</strong> › <strong>Agenti</strong> in pritisnite <strong>Nov agent</strong>.",
+      "Nalogo opišite Oblikovalcu agentov, na primer: „Skupni agent, ki raziskuje gostilne z našega seznama v Dokumentih, ohrani, kar najde, v CRM-ju in pripravi prvo e-pošto, ki jo bomo preverili. Nikoli ničesar ne pošlje.“ Naj bo <strong>Skupen</strong>.",
+      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato ustvarite agenta. Pojavi se pod <strong>Skupni</strong>."
+    ],
+    "after": [
+      "Več o ustvarjanju in nastavljanju agentov: <agents>Agenti</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dajte mu seznam v Dokumentih",
+    "steps": [
+      "Odprite <strong>Dokumenti</strong> in mapo, ki hrani seznam in vaš dokument s ponudbo.",
+      "Odprite <strong>Deljenje in nastavitve</strong>. Pod <strong>Agenti z dostopom</strong> izberite agenta in počakajte, da izgine <strong>Shranjujem…</strong>.",
+      "Na zavihku <strong>Dostop</strong> agenta preverite, ali sta orodji <strong>Baza znanja</strong> in <strong>Preglednice</strong> vklopljeni. Brez njiju agent ne more odpreti mape, ki mu je bila dana."
+    ],
+    "after": [
+      "Delite samo eno mapo, ki jo naloga potrebuje, ne celotnega prostora. Agent vidi samo tisto, kar mu delite."
+    ]
+  },
+  "research": {
+    "title": "Naj raziskuje",
+    "text": [
+      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>splet</strong> in vklopite <strong>Spletno iskanje</strong> in <strong>Spletni prenos</strong>. To zadostuje za branje spletnih mest podjetij, imenikov in javnih poslovnih registrov."
+    ],
+    "after": [
+      "Spletno mesto, ki zahteva prijavo ali svoje vsebine ne pokaže enostavnemu prenosu, potrebuje brskalnik. To je ločeno dovoljenje lastnika ali skrbnika: glejte <browsers>Agenti z brskalnikom</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Naj shrani, kar najde",
+    "steps": [
+      "Na zavihku <strong>Dostop</strong> agenta poiščite razdelek <strong>DeepCRM</strong>.",
+      "Vklopite skupine za branje zapisov ter za ustvarjanje in posodabljanje zapisov in opomb. Brisanje pustite izklopljeno.",
+      "Orodje, označeno z <strong>Izklopljeno, dokler ga lastnik ali skrbnik ne dodeli</strong>, potrebuje enega od njih, da ga vklopi."
+    ],
+    "after": [
+      "Agent deluje v CRM kot oseba, ki ga je prosila, zato nikoli ne more doseči zapisa, do katerega ta oseba ne more."
+    ]
+  },
+  "channel": {
+    "title": "Povežite ga s kanalom, s katerega odhajajo sporočila",
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Clients</strong> in kanal e-pošte ali telefonsko številko, s katere bodo odšla sporočila.",
+      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong> in ga izberite. Pri kanalu e-pošte izberite <strong>Na zahtevo</strong>: „Bere in pripravlja, ko je vprašan. Pregledajte e-pošto in jo sami pošljite.“ Pri drugih kanalih se ista vloga imenuje <strong>Pomaga, ko ga kdo prosi</strong>.",
+      "Pritisnite <strong>Dodaj agenta</strong>. Ohranite vsakega agenta, ki že odgovarja na kanal; ta samo pomaga, ko ga kdo prosi.",
+      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>stranke</strong> in preverite, ali so <strong>Pripravi sporočila strankam</strong>, <strong>Preberi vrnjena sporočila</strong> in <strong>Prepiši sporočila strankam</strong> vklopljeni."
+    ],
+    "after": [
+      "Orodja in kanal sta dva ločena koraka. Če so orodja vklopljena, agent pa ni dodan kanalu, nima kje pripravljati sporočil.",
+      "Kanal e-pošte, ki je še vedno <strong>Samo branje</strong>, je za to v redu: sporočila se lahko pripravijo in pregledajo. Pošiljanje iz Nessie kasneje zahteva <strong>Aktiviraj pošiljanje</strong>, pri e-pošti pa oseba vedno pritisne Pošlji."
+    ],
+    "figure": {
+      "alt": "Razdelek Agenti na strani kanala: vsak agent z njegovo vlogo in vrstica za dodajanje drugega, z izbrano možnostjo Pomaga, ko ga kdo prosi.",
+      "caption": "Agenta dodajte kanalu z vlogo, ki pomaga samo na zahtevo. Oseba odobri vse, kar bi poslal."
+    }
+  },
+  "brief": {
+    "title": "Dajte mu nalogo: najprej eno podjetje",
+    "text": [
+      "Pišite agentu v kanalu, v katerem je, ali pritisnite <strong>Odpri pogovor</strong> na njegovi strani. Začnite z enim podjetjem, da lahko preverite vsak korak, preden mu zaupate petdeset. Povejte, kje je seznam, kaj beležiti, kako pisati in česa ne početi. Na primer:"
+    ],
+    "example": "Raziskujte eno gostilno s seznama „Gostilne za raziskavo“ v Dokumenti › Prodaja, začnite s prvo vrstico. Preberite našo ponudbo v „Kaj prodajamo“ in ne trdite ničesar, kar v njej ni. Preverite, ali gostilna še posluje in kdo jo vodi, z njenim spletnim mestom in poslovnim registrom. Ločite znamko, lokal in podjetje, ki ga upravlja. Preden ustvarite karkoli, poiščite gostilno v CRM-ju po imenu, naslovu in matični številki podjetja. Shranite, kar najdete, z naslovom vira, datumom branja in s tem, kako prepričani ste, ter zapišite, česa niste mogli najti. Nato pripravite eno e-pošto v angleščini, da jo pregledamo, za naslov, ki ga gostilna objavlja, naslovljeno na gostilno, razen če veste, kdo jo bere. Omenite vrstico, ki ste jo uporabili. Ničesar ne pošljite.",
+    "after": [
+      "Navedite točen vir. Agent, ki mu dajo mapo dokumentov, bere to, na kar ga usmerite; tistemu, ki mu ne dajo vira, lahko najde drugega."
+    ]
+  },
+  "run": {
+    "title": "Kaj vidite, medtem ko dela",
+    "items": [
+      "Pogovor prikazuje agenta pri delu, z vsakim orodjem, ki ga uporablja: <strong>Uporaba: branje delovnega zvezka KB</strong> za seznam, <strong>Uporaba: Spletno iskanje</strong> in <strong>Uporaba: Spletni prenos</strong> za raziskave, <strong>Uporaba: DeepCRM</strong> za zapise, nato <strong>Pripravi sporočila strankam</strong>.",
+      "<strong>Začasno ustavi</strong> in <strong>Ustavi</strong> sta ves čas na voljo. Medtem ko dela, lahko vanj pišete, na primer da popravite podjetje, ki ga je izbral.",
+      "Ko je končal, odgovori, kaj je našel in kam je shranil, ter prikaže kartico z <strong>Pregled v odhodnem nabiralniku</strong>."
+    ]
+  },
+  "review": {
+    "title": "Preverite raziskavo in sporočilo",
+    "steps": [
+      "Odprite zapis, ki ga agent navede v <strong>Clients</strong>, in preberite, kaj je shranil. Preverite eno ali dve dejstvi glede na njune vire.",
+      "Na njegovi kartici pritisnite <strong>Pregled v odhodnem nabiralniku</strong> ali odprite <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong> › <strong>Za pregled</strong>.",
+      "Odprite sporočilo. Najprej pride, komu je namenjeno. Spodaj <strong>Zakaj to sporočilo</strong> prikazuje, zakaj ga je agent izbral, kaj je našel in dokaze, ki jih je uporabil. Preverite, ali dokazi kažejo na pravo vrstico in pravo podjetje.",
+      "Po želji uredite besedilo, nato ga pošljite, načrtujte ali pustite osebi, ki odgovarja na ta kanal."
+    ],
+    "after": [
+      "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Preberi vrnjena sporočila</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
+      "Dokazi niso pravi, na primer napačna vrstica ali napačno podjetje? Prepis spremeni samo zadevo, besedilo in razlog, ne pa dokazov. Pritisnite <strong>Preskoči</strong>, agentu povejte, kaj je bilo narobe, in ga prosite, naj pripravi nadomestilo kot novo zahtevo, v razlogu pa navede, katero sporočilo nadomešča. Stara zahteva že ima ta naslov in ga ne sprejme dvakrat. Preskočeno sporočilo ostane pod <strong>Preskočeno</strong>; je odloženo, ne izbrisano."
+    ],
+    "figure": {
+      "alt": "Odhodni nabiralnik: pripravljena e-poštna sporočila za pregled na levi, eno odprto na desni z najprej e-pošto, nato razlogom, zakaj je agent izbral to osebo, kaj je našel in njegovimi dokazi.",
+      "caption": "Vsako pripravljeno sporočilo prikazuje razloge in dokaze agenta. Preskoči, Pošlji nazaj agentu…, Načrtuj… in Pošlji e-pošto so vsi v rokah osebe."
+    }
+  },
+  "learn": {
+    "title": "Popravite ga enkrat in ohranite lekcijo",
+    "text": [
+      "Ko popravite agenta, ga z besedami prosite, naj shrani lekcijo za to nalogo, na primer: „Shrani to kot pravilo za raziskovanje gostiln.“ Shrani jo z <strong>Shranjevanje spomina</strong> in vam jo lahko prebere nazaj; prosite ga in preverite besedilo.",
+      "Lekcija, shranjena na ta način v skupnem prostoru ekipe, ostane za tega agenta in ta prostor. Pozneje delo tam lahko to upošteva, tudi ko je samodejno učenje agenta izklopljeno. Je zapis, ki ga agent bere, ne sprememba modela, in ne naredi, da bi si agent zapomnil vsak pogovor.",
+      "Lekcije iz skupnega prostora niso nujno navedene na zavihku <strong>Spomini</strong> agenta pod <strong>Vaši</strong> ali <strong>Deljeno z ekipo</strong>: ta prikazujeta, kaj se je agent naučil z vami osebno, in kaj hrani za vso ekipo. Prazen zavihek ne pomeni, da je lekcija izgubljena; prosite agenta, naj jo prebere nazaj. Glejte <memories>Kaj si zapomni</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Povečajte obseg po dobrem preizkusu",
+    "steps": [
+      "Zaženite eno podjetje in preverite vse: zapis, vire, sporočilo in njegove dokaze. Popravite navodila ali shranite lekcijo za vse, kar je bilo narobe.",
+      "Zaženite še nekaj več, recimo pet, v eni zahtevi, in jih preverite na enak način.",
+      "Nato zahtevajte celotno število. Povejte, koliko podjetij šteje, in da se podjetje, ki ga zavrne, še vedno zabeleži, z razlogom, in nadomesti z istega seznama."
+    ],
+    "after": [
+      "En klic za pripravo vsebuje največ 25 sporočil, ena zahteva pa do 1.000. Prosite agenta, naj veliko nalogo ohrani v eni zahtevi: Odhodni nabiralnik jo nato prikaže pod <strong>Zahteve</strong> kot eno nalogo. Sporočilo na naslov, ki ga zahteva že vsebuje, ni dodano dvakrat."
+    ]
+  },
+  "quality": {
+    "title": "Kako izgledajo dobre raziskave",
+    "items": [
+      "<strong>Lokal, znamka in podjetje so ločeni.</strong> Gostilna lahko nosi ime pivovarne, vodi pa jo nekdo drug. Preverite, kdo jo upravlja, preden ga poimenujete.",
+      "<strong>Stiki pripadajo tja, kjer so bili najdeni.</strong> Javni nabiralnik ali številka za rezervacije lokala pripada lokalu, ne njegovemu lastniku: hranite jo pri podjetju, ne na osebnem zapisu. Brez ugibanih naslovov.",
+      "<strong>Pišite tistemu, ki bere naslov.</strong> Če nihče ne ve, kdo bere nabiralnik lokala, naslovite lokal, ne imenovane osebe.",
+      "<strong>Datumi pomenijo to, kar pravijo.</strong> Datum registracije podjetja ni datum, ko je njegov lastnik prevzel ta lokal.",
+      "<strong>Zdaj posluje, zdaj preverjeno.</strong> Stanje v preglednici je staro; trenutni jedilnik ali delovni čas sta dokaz.",
+      "<strong>Vsako dejstvo ima vir:</strong> naslov, datum branja in kako prepričan je agent. Zapisano je tudi, česa ni mogel najti.",
+      "<strong>Zavrnjena podjetja se ohranijo.</strong> Zaprto, podvojeno ali zunaj obsega – raziskava in razlog ostaneta v CRM-ju.",
+      "<strong>Zapisi se iščejo, preden se ustvarijo,</strong> po imenu, naslovu in matični številki podjetja.",
+      "<strong>Sporočilo trdi samo, kar prodajate,</strong> brez cen, prihrankov ali datumov, ki niso v vašem dokumentu s ponudbo."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Na zahtevo",
+        "meaning": "Vloga agenta na kanalu e-pošte: bere in pripravlja samo, ko ga kdo prosi, oseba pa pritisne Pošlji."
+      },
+      {
+        "term": "Samo branje",
+        "meaning": "Kanal e-pošte, ki ga Nessie bere, vendar iz njega še ne pošilja. Priprava sporočil še vedno deluje."
+      },
+      {
+        "term": "Za pregled",
+        "meaning": "Pripravljeno sporočilo, ki čaka na osebo v Odhodnem nabiralniku."
+      },
+      {
+        "term": "Pri agentu",
+        "meaning": "Sporočilo, ki ste ga poslali nazaj z opombo, čaka na agentov prepis."
+      },
+      {
+        "term": "Prepisano",
+        "meaning": "Agentov prepis sporočila, ki ste ga poslali nazaj, čaka ob vaši opombi."
+      },
+      {
+        "term": "Preskočeno",
+        "meaning": "Odloženo brez pošiljanja. <strong>Pregledaj znova</strong> ga vrne."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Priprava ne pošlje ničesar. Samo oseba, ki lahko odgovori na tem kanalu, lahko pošlje njegova sporočila.",
+      "<strong>Preveri dostop</strong> na zavihku <strong>Dostop</strong> agenta z besedami pove, kaj lahko doseže in zakaj.",
+      "Raziskave agenta tečejo na njegovem modelu in porabljajo kredite vaše ekipe, razen če njegov model teče na vašem računalniku: glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
+      "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>."
+    ]
+  }
+}

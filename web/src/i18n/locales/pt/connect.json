@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "O endereço",
+    "intro": "Cada aplicação de IA liga-se ao Nessie num único endereço:",
+    "summary": "É tudo o que qualquer uma delas precisa. Iniciar sessão, registar a aplicação e escolher o que pode fazer acontecem todos no Nessie, num ecrã que indica o nome da aplicação e para onde o devolverá. Nunca copia uma chave ou um token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> é o mesmo servidor no seu endereço da API, o que o Nessie mostra em Definições › Segurança; qualquer um funciona. Está a executar o Nessie por conta própria? Use o seu endereço da API com <code>/mcp</code> no fim."
+  },
+  "chatgpt": {
+    "steps": [
+      "Abra <plugins>Plugins do ChatGPT</plugins>, selecione o botão de mais e depois <strong>Adicionar servidor MCP personalizado</strong>.",
+      "Chame-lhe <strong>Nessie</strong> e, em <strong>Ligação</strong>, introduza <code>{{endpoint}}</code>.",
+      "Escolha OAuth para a autenticação. O ChatGPT regista-se a si próprio no Nessie; não há mais nada para preencher.",
+      "Confirme o aviso sobre servidores personalizados e depois <strong>Criar como plugin</strong>.",
+      "O ChatGPT abre o Nessie. Inicie sessão se lhe for pedido, escolha o que pode fazer e carregue em <strong>Permitir</strong>."
+    ],
+    "plans": "Poder adicionar um servidor personalizado depende do seu plano do ChatGPT e, num espaço de trabalho da empresa, do que os respetivos administradores permitem. A OpenAI altera estes controlos de tempos a tempos; se os seus forem diferentes, siga os <openai>passos atuais da OpenAI</openai> com o endereço acima."
+  },
+  "claude": {
+    "intro": "No claude.ai, na aplicação de ambiente de trabalho ou na aplicação móvel:",
+    "steps": [
+      "Vá a <strong>Personalizar › Conectores</strong> e selecione <strong>Adicionar conector personalizado</strong>.",
+      "Introduza <code>{{endpoint}}</code> como URL do servidor. Deixe vazios o ID de cliente OAuth e o segredo.",
+      "Se o Claude perguntar como deve identificar-se, escolha <strong>Registar automaticamente</strong>.",
+      "Selecione <strong>Ligar</strong>. O Claude abre o Nessie, onde escolhe o que pode fazer e carrega em <strong>Permitir</strong>."
+    ],
+    "teamPlans": "Num plano Team ou Enterprise, um Proprietário adiciona o conector uma só vez, em <strong>Definições da organização › Conectores</strong>, e cada pessoa depois liga-o com a sua própria conta Nessie. Guia da Anthropic: <anthropic>Adicionar um conector que não está no diretório</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Depois, execute <code>/mcp</code> numa sessão e escolha autenticar; o Claude Code abre o seu navegador. Não acrescente você mesmo um cabeçalho <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Qualquer outro cliente MCP",
+    "body": "O Nessie fala HTTP em streaming e o perfil de autorização MCP: OAuth 2.1 com PKCE (S256), registo dinâmico de clientes, tokens de renovação e indicadores de recurso. Um cliente que suporte servidores remotos com OAuth precisa apenas do endereço. Um agente de linha de comandos que não consiga abrir um navegador emparelha com um código curto; veja <mcp>MCP e ferramentas ligadas</mcp>."
+  },
+  "decide": {
+    "heading": "O que decide ao ligar",
+    "intro": "A aplicação trabalha no Nessie como você, e só alcança o que você consegue alcançar. No ecrã de aprovação, escolhe:",
+    "items": [
+      "<strong>O que pode fazer.</strong> Ler e alterar quadros, ler documentos e escrevê-los como rascunhos, ler os Clientes, trabalhar nos Clientes, enviar mensagens a clientes e gerir o site da sua equipa. As mensagens a clientes e a gestão do site ficam desativadas, a menos que as ative. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
+      "<strong>Quais equipas.</strong> A equipa em que está, e quaisquer outras equipas da sua organização que marque. A aplicação trabalha numa equipa de cada vez e nunca move nada entre elas."
+    ],
+    "lifetime": "Uma ligação dura 90 dias. Depois disso, volte a ligar a aplicação."
+  },
+  "can": {
+    "heading": "O que pode fazer",
+    "items": [
+      "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros e gerir etiquetas, tipos de ticket e listas de verificação.",
+      "<strong>Documentos:</strong> ler os seus espaços de conhecimento, redigir e editar documentos e folhas de cálculo, e pedir-lhe que publique um.",
+      "<strong>Clientes:</strong> ler e trabalhar a caixa de entrada de clientes por email, SMS, Facebook, Instagram e chat do site; manter contactos e listas de contactos; preparar campanhas de newsletter, que uma pessoa envia sempre; e ler as submissões de formulários de contacto."
+    ],
+    "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
+  },
+  "manage": {
+    "heading": "Ver e desligar o que ligou",
+    "body": "Cada aplicação ligada aparece no Nessie em <strong>Definições › Segurança › Programas com sessão iniciada como você</strong>, com o que pode fazer, as equipas que alcança e quando foi usada pela última vez. Revogar termina-a de imediato. Um proprietário da organização vê todas as ligações da organização e pode desativar por completo a ligação, em <strong>Admin › Segurança › Programas com sessão iniciada por pessoas</strong>."
+  },
+  "trouble": {
+    "heading": "Se algo correr mal",
+    "items": [
+      "<strong>«Volte a ligar o Nessie.»</strong> Os 90 dias terminaram, a ligação foi revogada, ou terminou a sessão em todo o lado. Remova o Nessie da aplicação e volte a adicioná-lo.",
+      "<strong>«Este pedido de ligação expirou ou já foi respondido.»</strong> O ecrã de aprovação espera dez minutos. Recomece a ligação a partir da aplicação.",
+      "<strong>Uma ferramenta diz que falta uma permissão.</strong> Não a marcou quando permitiu a aplicação. Revogue a ligação e volte a ligar, marcando-a.",
+      "<strong>«Esta ligação já não consegue alcançar a equipa…»</strong> Saiu dessa equipa. As outras equipas da ligação continuam a funcionar; ligue de novo para a voltar a acrescentar."
+    ]
+  },
+  "discover": {
+    "heading": "Para agentes e ferramentas que descobrem servidores",
+    "intro": "O Nessie publica os documentos padrão que um agente procura:",
+    "catalogs": "<code>{{catalog}}</code> e <code>{{apiCatalog}}</code> — o Catálogo de IA, que indica o Server Card em <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> e <code>{{authorizationServer}}</code> — como iniciar sessão (RFC 9728 e RFC 8414). Uma chamada sem autenticação ao endpoint MCP aponta para o primeiro.",
+    "registry": "<code>{{registryName}}</code> no registo oficial de MCP.",
+    "llms": "<code>{{llms}}</code> — esta página e o restante da documentação, para um modelo de linguagem ler."
+  }
+}

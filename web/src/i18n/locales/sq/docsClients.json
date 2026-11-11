@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Klientët është vendi ku jeton çdo bisedë me një klient, në çdo kanal nga erdhi: email, mesazh tekst, Facebook, Instagram ose biseda e faqes suaj. Ekipi juaj dhe agjentët tuaj punojnë në të njëjtën kuti hyrëse, kështu që një person mund të shohë çfarë tha një agjent, të marrë përsipër një bisedë dhe ta kthejë."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "Shtypni <strong>Klientët</strong> në navigimin kryesor. Hapet te <strong>Paneli</strong>.",
+      "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>.",
+      "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
+      "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong> dhe <strong>Gjuhët & përkthimi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Hera e parë që hapni Klientët, ju ofron <strong>Provoni Klientët falas për një muaj</strong>. Asgjë nuk paguhet deri sa të zgjidhni një plan.",
+      "Bisedat arrijnë pasi lidhet një kanal. Një administrator e bën këtë një herë; shihni <channels>Kanalet e klientëve</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Filloni ditën te Paneli",
+    "text": [
+      "<strong>Paneli</strong> shfaq sa klientë janë në çdo fazë të ciklit të jetës, kontaktet që mund të jenë i njëjti person, bisedat e hapura, kush në ekip është në linjë, dhe sa biseda u hapën dhe u mbyllën kohët e fundit. Çdo numër hap listën që qëndron pas tij. Një ekip i ri shikon këtu një udhëzues të shkurtër konfigurimi në vend të kësaj: <strong>Lidh një kanal</strong>, pastaj <strong>Vendos kush përgjigjet</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Përgjigjuni një bisede",
+    "steps": [
+      "Hapni <strong>Kutia hyrëse</strong> › <strong>Të pacaktuara</strong> për të parë çfarë nuk e ka marrë askush, ose <strong>Të mijat</strong> për tuajat. Përdorni <strong>Shfaq</strong> për ta renditur sipas <strong>Pret më gjatë</strong>.",
+      "Hapni një bisedë. Të dhënat e klientit janë pranë saj: regjistri i tij, kanalet e tjera dhe emailet dhe numrat e tij.",
+      "Shtypni butonin e të caktuarit dhe zgjidhni <strong>Cakto tek unë</strong>, që ekipi të dijë se është e juaja.",
+      "Shkruani në kutinë nën <strong>Përgjigju</strong> dhe shtypni <strong>Dërgo</strong>. Shkruani / për të futur një përgjigje të ruajtur. Te emaili, <strong>Harto me IA</strong> shkruan një version të parë që ju ta redaktoni.",
+      "Kaloni te <strong>Shënim</strong> për të lënë diçka që e sheh vetëm ekipi juaj, dhe shtypni <strong>Shto shënim</strong>.",
+      "Kur të mbarojë, shtypni <strong>Zgjidh</strong>. Nëse po pritni klientin, zgjidhni <strong>Pret klientin</strong> nga shigjeta pranë tij."
+    ],
+    "after": [
+      "Një mesazh që nuk kërkon përgjigje, si një faleminderit, mund të shënohet <strong>Nuk nevojitet përgjigje</strong> nga menuja e tij, që biseda të mos numërohet më si në pritje."
+    ],
+    "figure": {
+      "alt": "Një bisedë në Facebook në kutinë e Klientëve pas Merr përsipër, me Rifillo përgjigjet automatike mbi mesazhet dhe kutinë e përgjigjes poshtë.",
+      "caption": "Pasi merrni përsipër, i përgjigjeni vetë; Rifillo përgjigjet automatike ia kthen bisedën agjentit."
+    }
+  },
+  "agents": {
+    "title": "Punoni me agjentin në një bisedë",
+    "text": [
+      "Një rresht mbi kutinë e përgjigjes thotë çfarë po bën agjenti i kanalit: përgjigjet automatikisht, harton përgjigje për miratim, ose pret deri sa t’i kërkohet. Kur agjenti nuk është i sigurt, e thotë aty — <em>kërkoi ndihmë</em> — dhe biseda shfaqet në Kutinë hyrëse.",
+      "Shtypni <strong>Merr përsipër</strong> për t’u përgjigjur vetë; agjenti ndalon së përgjigjuri në atë bisedë. Shtypni <strong>Rifillo përgjigjet automatike</strong> për ta kthyer, ose <strong>Rifillo hartimin</strong> te emaili. Një draft që pret ju ka <strong>Shqyrto</strong>. <strong>Aktiviteti i agjentit</strong> shfaq gjithçka që ka bërë agjenti në kanal."
+    ]
+  },
+  "translate": {
+    "title": "Lexoni dhe përgjigjuni në çdo gjuhë",
+    "text": [
+      "Vendosni gjuhët që flisni te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Gjuhët & përkthimi</strong>, dhe nëse bisedat e reja përkthehen automatikisht ose kur e kërkoni. Në një bisedë, <strong>Përkthe mesazhin</strong> shfaq një mesazh në gjuhën tuaj dhe <strong>Shfaq origjinalin</strong> kthehet prapa. Shkruani përgjigjen në gjuhën tuaj: kutia e përgjigjes thotë në cilën gjuhë e merr klienti, dhe Nessie e përkthen para se të dërgohet."
+    ]
+  },
+  "savedReplies": {
+    "title": "Ripërdorni përgjigje me ato të ruajtura",
+    "text": [
+      "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Përgjigje të ruajtura</strong> mban përgjigje të shkurtra që ekipi juaj i jep shpesh. Në çdo përgjigje, shkruani / ose shtypni butonin e përgjigjeve të ruajtura për të futur një të tillë. Çdo gjë që keni shkruar mund të ruhet me <strong>Ruaj atë që shkrove si përgjigje…</strong>; ruhet si draft dhe shfaqet në listë sapo publikohet."
+    ]
+  },
+  "tasks": {
+    "title": "Mbani gjurmën e ndjekjeve te Detyrat",
+    "text": [
+      "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Të mijat",
+        "meaning": "Bisedat e caktuara te ju."
+      },
+      {
+        "term": "Të pacaktuara",
+        "meaning": "Bisedat që askush nuk i ka marrë ende."
+      },
+      {
+        "term": "Pret përgjigje",
+        "meaning": "Klienti shkroi i fundit dhe pret një përgjigje."
+      },
+      {
+        "term": "Pret klientin",
+        "meaning": "Ju u përgjigjët dhe po e prisni atë."
+      },
+      {
+        "term": "E zgjidhur",
+        "meaning": "Dikush në ekip e shënoi si të kryer."
+      },
+      {
+        "term": "Mbyllur pas mosaktiviteti",
+        "meaning": "U mbyll vetvetiu pas një kohe pa mesazhe."
+      },
+      {
+        "term": "Cikli i jetës",
+        "meaning": "Faza ku ndodhet një klient, nga kandidati deri te klienti, ashtu siç e emëron CRM-ja juaj."
+      },
+      {
+        "term": "Dorëzim i pakonfirmuar",
+        "meaning": "Kanali pranoi përgjigjen tuaj, por nuk tha kurrë nëse arriti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Administratorët lidhin kanalet; çdokush në ekip mund të përgjigjet, caktojë dhe zgjidhë.",
+      "Një agjent dërgon vetëm një numër të kufizuar përgjigjesh automatike në orë dhe në ditë për një bisedë, pastaj pauzon dhe e thotë këtë.",
+      "Facebook dhe Instagram lejojnë një përgjigje vetëm brenda 24 orësh nga mesazhi i fundit i klientit. Kutia e përgjigjes ju tregon kur ka mbaruar ky afat.",
+      "Kutitë postare të lidhura në emrin tuaj janë te <strong>Kutitë postare</strong> në të njëjtën menu. Janë emaili juaj personal, jo kutia hyrëse e ekipit."
+    ]
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Ce qu’est Nessie Computer",
+    "agentHasNoComputer": "Un agent dans Nessie n’a pas d’ordinateur. Il peut lire ce qui se trouve dans Nessie, parler aux personnes et appeler des outils connectés par le réseau — mais il ne peut pas ouvrir un fichier sur un ordinateur portable, exécuter une commande, ni consulter une page qui n’existe que derrière la connexion de quelqu’un. Nessie Computer sert à lui donner une machine sur laquelle travailler.",
+    "daemon": "Nessie Computer est une petite application que vous installez sur un ordinateur que vous contrôlez. Elle se connecte vers votre instance Nessie, prouve quelle machine elle est grâce à une clé qui ne quitte jamais l’hôte, puis propose un ensemble fixe et nommé d’opérations — rien d’autre. Le travail arrive sous forme de commandes signées individuelles ; les résultats reviennent sous forme de reçus structurés et bornés. La machine n’accepte jamais de connexion entrante venant de Nessie.",
+    "isNot": "Il est utile de préciser ce que Nessie Computer n’est <strong>pas</strong>, car la plupart des outils d’accès à distance relèvent de l’une de ces catégories, et Nessie Computer n’en fait délibérément partie d’aucune. Il n’y a ni SSH, ni shell distant ambiant, ni rattachement à un multiplexeur de terminal déjà ouvert, ni entrée standard côté cloud, ni proxy général du réseau local. Ce n’est pas un serveur MCP, et ce n’est pas un conteneur ni un environnement d’exécution dans le cloud — Nessie en dispose déjà, et ce sont des choses différentes. Un ordinateur est un point d’accès porteur de capacités, avec une liste fermée d’opérations, et cette liste constitue toute la surface.",
+    "development": "Pour confier du travail de code à un ordinateur — les tickets qu’un agent prend en charge, et les sessions Claude Code et Codex que vous suivez et auxquelles vous répondez dans Dev —, voir <development>Développement</development>. Pour permettre à vos agents d’utiliser depuis cet ordinateur une IA — Codex, Claude Code ou un modèle que vous hébergez —, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
+    "owner": {
+      "heading": "Qui peut utiliser un ordinateur",
+      "intro": "Un ordinateur appartient à la personne qui l’a connecté, et il ne revient d’abord qu’à elle. Elle — ou toute personne qu’elle nomme administrateur — décide qui d’autre peut l’utiliser, dans l’onglet <strong>Personnes</strong> de l’ordinateur, et quels agents peuvent l’utiliser, dans son onglet <strong>Agents</strong>.",
+      "headers": {
+        "scope": "Qui",
+        "invoke": "Ce qu’il peut faire",
+        "manage": "Comment il l’obtient"
+      },
+      "rows": [
+        {
+          "scope": "Le propriétaire",
+          "invoke": "Il l’utilise, le gère, et répond à ses sessions de code et les ferme. Chaque session qui s’y trouve s’exécute au nom de cette personne.",
+          "manage": "Connecter l’ordinateur. La propriété ne passe à personne d’autre."
+        },
+        {
+          "scope": "Une personne nommée",
+          "invoke": "<strong>Peut utiliser</strong> : lance tout agent autorisé sur l’ordinateur, pour son propre travail. <strong>Administrateur</strong> : gère en plus ses agents, son partage et son cycle de vie.",
+          "manage": "<strong>Ajouter des personnes</strong> dans l’onglet Personnes."
+        },
+        {
+          "scope": "Un projet",
+          "invoke": "Ses membres l’utilisent pour le travail de ce projet.",
+          "manage": "<strong>Ajouter un projet</strong> dans l’onglet Personnes."
+        },
+        {
+          "scope": "Toute l’équipe",
+          "invoke": "Toute l’équipe, maintenant ou plus tard, peut l’utiliser.",
+          "manage": "L’interrupteur <strong>Tous les membres de</strong> dans l’onglet Personnes."
+        }
+      ],
+      "lastAdmin": "Partager avec un projet ou avec toute l’équipe permet aussi aux administrateurs de l’équipe de gérer l’ordinateur. Être propriétaire de l’organisation ne donne à lui seul aucun accès à l’ordinateur personnel de quelqu’un, et un ordinateur connecté à une équipe n’apparaît jamais dans une autre. Utiliser un ordinateur n’ouvre pas les conversations de quelqu’un d’autre qui s’y trouvent."
+    }
+  },
+  "operations": {
+    "heading": "Ce qu’un agent peut réellement faire avec un ordinateur",
+    "intro": "Le vocabulaire des opérations est fixé dans le code, et non configuré par déploiement. Il se divise en deux, et cette division détermine ce qu’il faut installer : certaines opérations sont servies par Nessie Computer depuis son propre répertoire de travail, sans aucune machine virtuelle, et les autres nécessitent une VM invitée par session sur l’hôte.",
+    "headers": {
+      "operation": "Opération",
+      "does": "Ce qu’elle fait",
+      "guest": "VM invitée"
+    },
+    "yes": "Oui",
+    "no": "Non",
+    "rows": {
+      "fileRead": "Lister et lire les fichiers sous l’unique racine de l’espace de travail choisie lors de l’appairage.",
+      "fileWrite": "Écrire dans une copie à écriture différée de cet espace de travail. Elle n’ouvre jamais la racine réelle en écriture.",
+      "review": "Signaler ce que la copie a modifié — jusqu’à 100 chemins relatifs avec le type et le nombre d’octets, ainsi qu’une empreinte du manifeste. Elle ne transporte aucun contenu de fichier.",
+      "stop": "Démonter la session dont l’exécution est propriétaire.",
+      "run": "Exécuter une seule commande sous forme de vecteur d’arguments sans shell, dans un invité sans aucune sortie réseau. Il n’existe aucune chaîne de shell dans ce chemin.",
+      "browser": "Piloter un navigateur à l’intérieur de l’invité, selon une liste d’origines configurée sur la machine. L’observation renvoie un arbre d’accessibilité borné et, en option, une image réduite ; les actions sont naviguer, cliquer, saisir, appuyer et faire défiler, sur un nœud que l’agent vient d’observer — jamais un sélecteur, une coordonnée ou un script.",
+      "coding": "Démarrer une session Codex gérée dans l’invité et relire son état de cycle de vie typé. Il n’y a ni rattachement au terminal ni canal d’invite : l’agent apprend si la session tourne, pas ce qui s’affiche à l’écran.",
+      "promote": "Appliquer une copie relue à l’espace de travail réel. C’est la seule opération qui écrit sur l’hôte, et elle n’est délibérément proposée à aucun modèle."
+    },
+    "bundle": "Les opérations qui n’exigent aucun invité constituent le <strong>lot espace de travail</strong>. Un hôte incapable de démarrer un invité n’est pas un ordinateur défaillant : il se connecte normalement, signale son moteur de bac à sable comme <code>none</code>, et propose le lot espace de travail et rien d’autre. C’est l’état dans lequel se retrouve une édition Windows sans Hyper-V, ou une machine Linux dont l’utilisateur ne peut pas utiliser <code>/dev/kvm</code> ; l’interface le nomme au lieu d’échouer de façon obscure.",
+    "browserNote": "Le travail sur navigateur n’est jamais lancé par un agent de sa propre initiative. La voie ordinaire de liaison à une seule opération refuse purement et simplement <code>browser.open</code> et <code>browser.observe</code> ; une exécution sur navigateur est lancée par une personne depuis un canal, sous forme d’un lot de quatre opérations sur une exécution neuve, et aucune autre liaison ne peut y être ajoutée ensuite. Les sessions de code gérées fonctionnent de la même façon.",
+    "unavailable": "Deux autres groupes existent dans le code et sont délibérément indisponibles. Les opérations de pilotage d’un onglet Chrome dans lequel vous êtes déjà connecté disposent d’une implémentation locale complète et d’une extension à messagerie native, mais le plan de contrôle refuse de les annoncer tant que le serveur ne peut pas prouver que la conversation d’origine était privée et enregistrer qui a divulgué quoi — la base reste inerte à dessein, et l’extension n’est livrée dans aucun des deux programmes d’installation. Et plusieurs opérations de code — rattacher, envoyer une invite, interrompre et fermer — sont nommées dans le schéma mais n’ont aucune implémentation ; elles ne peuvent donc pas être accordées."
+  },
+  "how": {
+    "heading": "Son fonctionnement",
+    "outbound": {
+      "heading": "La connexion est toujours sortante",
+      "body": "Nessie Computer n’établit que des connexions HTTPS et WSS sortantes vers votre API Nessie, et rien d’autre. Nessie ne contacte jamais un ordinateur portable, ne conserve jamais d’adresse pour lui, et ne traite jamais un point de terminaison du catalogue comme un canal vers une machine. C’est pourquoi cela fonctionne depuis un réseau domestique, derrière un NAT, sur un VPN d’entreprise, sans redirection de port ni règle de pare-feu entrante — et pourquoi quitter Nessie Computer constitue une déconnexion complète et immédiate.",
+      "https": "L’origine de l’API doit être en HTTPS. La seule exception est une adresse de boucle locale, réservée aux personnes qui font tourner Nessie sur leur propre machine, derrière sa propre variable d’environnement ; aucun indicateur ordinaire ne transforme une origine de production en HTTP simple."
+    },
+    "pairing": {
+      "heading": "La connexion prouve une machine, et une personne la confirme",
+      "twoSided": "La connexion est une preuve à deux côtés. Nessie Computer demande à Nessie un code d’appairage à huit chiffres, valable dix minutes et utilisable une seule fois ; Nessie ne conserve que ce qu’il faut pour retrouver cette tentative.",
+      "machine": "Sur la machine, Nessie Computer génère une paire de clés Ed25519, la stocke dans un espace protégé par le système d’exploitation, réservé au propriétaire, et écrit la requête signée exacte sur le disque <em>avant</em> de faire le moindre appel réseau — ainsi, une réponse perdue peut être réessayée avec la même clé préparée, au lieu de connecter silencieusement deux fois. Nessie conserve la clé publique et son empreinte. Il ne conserve jamais la clé privée.",
+      "confirm": "Une personne connectée saisit ensuite le code dans Nessie, ou suit le lien propre à l’application. Nessie lui montre le nom et le système de l’ordinateur et demande <strong>Connecter</strong> ; rien n’est revendiqué avant cet appui. La connexion ne peut jamais être menée à terme depuis un texte de conversation ou la transcription d’un terminal : elle exige une action humaine délibérée dans l’interface web ou de bureau.",
+      "lostKey": "Une machine qui perd sa clé ne peut pas récupérer son enregistrement. Elle est déconnectée puis reconnectée en tant que nouvel ordinateur. La rotation de clé, en revanche, est une transaction unique signée à la fois par l’ancienne clé et par la nouvelle."
+    },
+    "descriptor": {
+      "heading": "Le descripteur est la déclaration signée de la machine sur elle-même",
+      "claim": "Un ordinateur connecté publie un <strong>descripteur</strong> : une déclaration signée et révisée de façon monotone, ne contenant que des faits structurels — les schémas d’opérations qu’il prend en charge, ses limites de ressources et de réseau, sa plateforme, et une empreinte de sa politique locale. Il ne contient aucun chemin d’hôte et ne crée aucune autorité dans le cloud.",
+      "review": "Une révision correctement signée prend effet dès son arrivée ; il n’existe pas d’étape de relecture distincte. Ce que l’ordinateur propose reste décidé par ses propres réglages locaux, et les révisions ne vont que vers l’avant, de sorte qu’une déclaration plus ancienne ne peut pas être rejouée.",
+      "signature": "Soyez clair sur ce que prouve la signature. Un descripteur signé par la clé d’un ordinateur connecté prouve que cette clé a fait la déclaration. Il ne prouve pas que l’hôte est intact, et l’interface est tenue de le dire."
+    },
+    "dispatch": {
+      "heading": "Envoi : candidat, liaison, commande, reçu",
+      "candidate": "Un agent ne nomme jamais un ordinateur. Avant qu’une exécution puisse en utiliser un, Nessie résout l’opération logique en un <em>candidat de disponibilité</em> opaque et de courte durée. La réponse ne contient aucun identifiant d’ordinateur ; la base ne conserve qu’une empreinte du descripteur, à côté de qui et de ce pour quoi il a été résolu. Les modèles et les clients reçoivent un descripteur, et non une machine qu’ils pourraient choisir.",
+      "resolver": "La disponibilité repose sur un seul résolveur, utilisé de la même façon par l’API, le worker, l’interface et l’assistant :",
+      "binding": "Consommer le candidat crée une <strong>liaison</strong> sous un verrou de base de données qui revérifie une seconde fois chacune de ces barrières et fait avancer une clé monotone. L’envoi les revérifie encore. Il en résulte qu’une autorisation retirée, une politique restreinte ou un ordinateur déconnecté entre deux étapes interrompt le travail au lieu d’être remarqué après coup — et une nouvelle tentative ne peut jamais aboutir sur une autre machine que celle à laquelle l’exécution était liée.",
+      "queue": "La commande elle-même emprunte la file ordinaire de Nessie et le cycle de vie des appels d’outils, plutôt qu’une file qui lui serait propre. Nessie Computer demande du travail sur son canal de contrôle authentifié ; il n’est jamais poussé vers lui. Une commande passe par quatre reçus, et par aucun autre :",
+      "frames": "Chaque trame lie l’identifiant de commande, la provenance de l’exécution, la clé de liaison, la révision de capacité, une échéance, une clé d’idempotence et les empreintes des arguments et de la charge utile. Nessie Computer refuse une incohérence, une politique périmée, une relecture, ou un second résultat pour une commande qu’il a déjà terminée. Les arguments et les résultats terminaux sont chiffrés au repos avec AES-256-GCM ; la base conserve un texte chiffré borné et des empreintes canoniques, et non le contenu.",
+      "unknown": "Si un accusé de réception est perdu, Nessie <em>ne suppose pas</em> que tout s’est bien passé. La commande est enregistrée avec un résultat inconnu, et l’exécution suit le chemin de reprise normal ; Nessie Computer, qui journalise localement chaque commande livrée avant de commencer le travail, ne répétera pas l’effet de bord. Un reçu tardif peut toujours lever l’ambiguïté honnêtement."
+    },
+    "trust": {
+      "heading": "Frontière de confiance",
+      "headers": {
+        "principal": "Acteur",
+        "can": "Peut",
+        "cannot": "Ne peut pas"
+      },
+      "rows": [
+        {
+          "principal": "Une personne",
+          "can": "Connecter un ordinateur, le gérer lorsqu’elle y a droit, confirmer les accès et les changements de politique, et le mettre en pause sur l’ordinateur lui-même.",
+          "cannot": "Élargir une politique que la machine elle-même refuse, ni agir sans droit actuel."
+        },
+        {
+          "principal": "Un agent, y compris l’assistant personnel",
+          "can": "Invoquer une opération déjà disponible pour lui ; préparer un changement d’accès proposé pour la personne qui l’a demandé.",
+          "cannot": "Administrer les accès, s’approuver lui-même, choisir une machine, modifier la politique locale ou appliquer un changement qu’il a préparé."
+        },
+        {
+          "principal": "Le plan de contrôle de Nessie",
+          "can": "Résoudre la disponibilité, lier une exécution, louer des commandes, conserver des faits d’audit expurgés.",
+          "cannot": "Contacter la machine, élargir la politique locale, atteindre les identifiants de l’hôte, ou traiter le texte d’un terminal comme une autorisation ou un résultat."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Faire respecter la politique locale, se connecter vers l’extérieur, faire tourner l’invité et la passerelle, accuser réception des commandes, et refuser tout nouveau travail tant que son propriétaire l’a mis en pause.",
+          "cannot": "Élargir son propre périmètre, accepter un travail périmé ou rejoué, exposer directement l’espace de travail ou les identifiants de l’hôte, ou envoyer des données locales brutes dans la piste d’audit."
+        },
+        {
+          "principal": "La VM invitée et les outils qu’elle contient",
+          "can": "Travailler dans un bac à sable à écriture différée, en n’atteignant le réseau que par la passerelle.",
+          "cannot": "Atteindre les fichiers, les identifiants ou le réseau direct ou le DNS de l’hôte, ni promouvoir une modification de l’hôte."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Installer Nessie Computer et connecter une équipe",
+    "summary": "Installez la CLI Mac avec Homebrew, les applications Mac avec les casks Homebrew, la CLI Linux par APT ou DNF, ou Nessie Computer pour Windows par WinGet. Chaque équipe connectée a ses propres autorisations, conservées sur l’ordinateur. Nessie contrôle les accès au sein de l’équipe ; il ne peut pas modifier les ressources locales.",
+    "guide": "Le <setup>guide d’installation</setup> donne les commandes exactes, le parcours du code à huit chiffres, les réglages locaux, le démarrage, les mises à jour et la suppression.",
+    "proven": {
+      "heading": "Jusqu’où chaque plateforme a réellement été éprouvée",
+      "body": "L’état des trois bacs à sable invités diffère, et la différence est importante. macOS est le moteur doté d’un chemin invité fonctionnel et éprouvé. Le moteur Firecracker sous Linux et le moteur Hyper-V sous Windows sont implémentés et couverts par des tests côté hôte — la séquence de lancement, les images disque, les transports de contrôle et de sortie réseau, le protocole de brouillon —, mais aucun invité n’a encore démarré sur du matériel réel dans l’intégration continue de ce projet, car cela exige une machine dotée de KVM ou de Hyper-V, et les tâches censées le prouver n’en ont jamais disposé. Le lot espace de travail, qui n’exige aucun invité, est éprouvé de bout en bout sous Windows, sur une boucle de contrôle réelle. Considérez les opérations reposant sur un invité sous Linux et Windows comme non prouvées tant que vous ne les avez pas prouvées sur votre propre matériel. L’écran d’appairage de Nessie le dit avec ses propres mots."
+    }
+  },
+  "security": {
+    "heading": "Sécurité et confinement",
+    "root": {
+      "heading": "Une seule racine d’espace de travail, dont le chemin reste sur la machine",
+      "selection": "L’appairage sélectionne exactement une racine d’espace de travail canonique : un seul répertoire, et non un ensemble de dossiers, ni jamais leur plus proche parent commun. Nessie reçoit le nom de base de la racine, afin qu’une personne puisse reconnaître la frontière dans l’interface ; le chemin complet reste dans l’état de la machine, réservé au propriétaire, et n’est jamais envoyé. Changer la racine est possible, mais seulement après la suppression de chaque brouillon et de chaque bac à sable locaux, et cela produit une nouvelle révision de descripteur qui passe par la même relecture humaine que tout autre changement de politique. Elle ne peut jamais s’élargir silencieusement à un répertoire parent.",
+      "paths": "Les opérations sur les fichiers n’acceptent que des chemins relatifs. Elles rejettent les parcours de répertoires et tout composant de lien symbolique, revérifient que la racine configurée est toujours un répertoire ordinaire, et renvoient des résultats structurés et bornés ne contenant aucun chemin d’hôte."
+    },
+    "writes": {
+      "heading": "Les écritures vont dans une copie, et seule une personne les promeut",
+      "draft": "Un agent n’écrit jamais dans vos fichiers. <code>file.write</code> crée une arborescence bornée à écriture différée dans le répertoire d’état de Nessie Computer, rattachée à l’exécution ; les lectures et listes ultérieures de cette exécution voient le brouillon. Le travail dans l’invité, y compris les sessions de code, utilise le même espace de travail à écriture différée.",
+      "promote": "Appliquer un brouillon à l’espace de travail réel est une seule opération — <code>workspace.promote</code> — et c’est la seule écriture sur l’hôte du système. Elle n’a aucun schéma exposé aux modèles : aucun agent, aucun assistant et aucun chemin fourni par l’appelant ne peut transformer un brouillon en écriture sur l’hôte. Une personne ouvre plutôt <strong>Vos brouillons relus</strong>, appuie sur <strong>Relire la promotion</strong>, et confirme avec son mot de passe actuel. Le serveur revérifie alors l’empreinte de relecture accusée, l’empreinte du manifeste, l’exécution d’origine, l’utilisateur et l’agent, la révision d’autorisation, l’octroi d’opération et la politique locale active, avant de créer la commande. Sur la machine, Nessie Computer reconstruit lui-même le manifeste et refuse une empreinte modifiée — de sorte qu’une modification faite après la relecture ne puisse pas se glisser derrière l’approbation de celle-ci.",
+      "apply": "L’application elle-même repose sur des descripteurs et est journalisée. L’assistant natif reçoit la racine de l’espace de travail et le brouillon sous forme de descripteurs de répertoires déjà ouverts, jamais sous forme de chemins ; il valide chaque composant par des opérations sans suivi de liens, refuse les liens symboliques, les liens physiques, les fichiers spéciaux et les franchissements de montage, et tient un journal tout-ou-rien récupérable : un plantage aboutit donc soit à terminer le manifeste validé, soit à restaurer l’original avant toute autre exécution."
+    },
+    "guest": {
+      "heading": "L’invité n’a pas de réseau, et la sortie est forcée",
+      "isolation": "Lorsqu’une opération exige réellement un invité, c’est une micro-VM Linux par session, sans répertoire personnel de l’hôte, sans socket Docker, sans agent SSH, sans environnement hérité et sans montage de l’hôte autre que le partage de l’espace de travail. Le montage de l’environnement d’exécution est en lecture seule ; le montage de l’espace de travail accessible en écriture interdit l’exécution, de sorte que tout ce qui s’exécute provient de la charge utile d’exécution vérifiée, et non de quelque chose qu’un agent aurait écrit. L’invité abandonne une identité sans privilèges avant d’ouvrir la moindre socket, et un partage appartenant à root fait échouer le démarrage au lieu de laisser tourner une charge privilégiée.",
+      "noNetwork": "Le plus important : l’invité n’a aucune interface réseau. Sous Linux, la séquence de lancement ne configure délibérément aucune interface et aucun périphérique TAP n’est créé ; sous Windows, la carte réseau virtuelle que Hyper-V ajoute par défaut est retirée pendant l’installation. La seule route de l’invité vers l’extérieur de la machine est un proxy de boucle locale à l’intérieur de celui-ci, tunnelisé sur une socket virtuelle vers un pont de l’hôte, qui transmet les octets à la passerelle propre à Nessie Computer — un écouteur de socket locale réservée au propriétaire, sans écouteur TCP ni mode de transfert général. C’est là que sont appliquées les politiques HTTP, CONNECT, WebSocket, redirection, origine, téléchargement et téléversement, en utilisant le mécanisme de récupération épinglée existant de Nessie plutôt qu’une seconde implémentation des mêmes règles. Il n’existe ni pont NAT ni résolveur DNS direct : les DNS alternatifs, le TCP brut, QUIC et le contournement de proxy sont tous refusés.",
+      "origins": "La liste des sites web que cette passerelle applique est définie sur la machine, par son propriétaire, sous Accès › Sites web, et n’est délibérément jamais envoyée. L’interface nomme cette absence plutôt que de prétendre que Nessie est un éditeur de politique d’origines : pour savoir quels sites web un agent peut atteindre sur un ordinateur, demandez à la personne qui en est propriétaire."
+    },
+    "credentials": {
+      "heading": "Identifiants",
+      "store": "Aucun magasin d’identifiants de l’hôte n’est jamais monté dans un invité. Ni le trousseau, ni <code>~/.codex</code> ou <code>~/.claude</code>, ni un jeton CLI global, ni une variable d’environnement portant une clé d’API. La seule connexion prise en charge pour une session de code gérée est un fichier d’authentification privé au propriétaire, dont le contenu n’est lu que par le constructeur d’initrd contrôlé par le propriétaire — jamais par Nessie, jamais par le descripteur, jamais par un journal ni un argument de commande — et déplacé une seule fois dans un répertoire personnel privé à l’intérieur de l’invité, détruit avec la VM. Cet invité ne peut atteindre qu’une seule origine.",
+      "browser": "Le navigateur de l’invité est encore plus strict : chaque session obtient un profil de navigateur privé neuf, et refuse un profil préparé par l’espace de travail ; il démarre donc sans cookies, sans extensions et sans état de connexion ambiant.",
+      "persisted": "Les données locales brutes ne peuvent atteindre un fournisseur de modèle qu’à l’intérieur d’une exécution explicite et bornée. Ce que Nessie conserve, ce sont des manifestes expurgés, des empreintes d’arguments et de politiques, des empreintes de résultats et un état structuré. Le contenu des fichiers, la sortie des terminaux, le DOM du navigateur, les identifiants et les facteurs d’authentification sont interdits dans les enregistrements de base de données, les entrées d’audit, les journaux, les événements temps réel et les rapports d’erreur."
+    },
+    "grants": {
+      "heading": "Ce qu’un opérateur accorde, et comment il le retire",
+      "exact": "L’autorisation d’utiliser un ordinateur n’est pas un simple interrupteur. Un agent ne peut invoquer une opération que lorsqu’il détient un octroi pour cet ordinateur <em>précis</em> et cette opération <em>précise</em>, <em>et</em> que la politique logique ordinaire de l’outil l’autorise, <em>et</em> que le périmètre de l’exécution correspond, <em>et</em> que la politique locale de la machine le permet. Accorder une opération sur un ordinateur n’autorise donc rien sur un autre, et rien ne va plus loin que ce que le propriétaire de la machine permet sur celle-ci.",
+      "immediate": "L’accès des agents et le partage prennent effet immédiatement sur la page elle-même, sans suite d’approbation, sans invite de mot de passe ni étape d’authentification récente. Dans l’onglet <strong>Agents</strong> de l’ordinateur, un gestionnaire active ou désactive directement l’accès d’un agent à la machine ; dans <strong>Personnes</strong>, il accorde à une personne Peut utiliser ou Administrateur, ou étend l’usage à un projet ou à toute l’équipe courante, de la même manière. Dans votre propre conversation avec votre assistant — uniquement là, jamais dans un canal partagé, une planification ou l’exécution d’un autre agent —, l’assistant peut à la place préparer un changement d’accès d’agent ou d’affectation, ce qui publie une carte de confirmation dans cette conversation ; rien ne change tant que vous n’appuyez pas sur Autoriser l’accès sur celle-ci, et le texte d’une conversation ne vaut jamais confirmation.",
+      "password": "Deux changements exigent encore que vous ressaisissiez votre mot de passe actuel au moment de la confirmation : une affectation préparée par l’assistant qui donne la machine à une personne plutôt qu’à un agent ; et une politique permanente qui permet à des collègues de lancer des commandes dessus en tant que son propriétaire, la politique de travail sans surveillance sur les tickets. La déconnexion ou la suppression d’une machine n’en exigent délibérément aucun, car un interrupteur d’urgence ne doit jamais être plus difficile à atteindre que ce qu’il arrête. La promotion d’un brouillon relu en exige toujours un. Le journal d’audit enregistre séparément la personne qui agit et l’intervention de l’assistant.",
+      "states": "Un ordinateur passe par un petit ensemble d’états explicites :",
+      "lifecycle": "Le menu <strong>Désactiver ou retirer</strong> de la page de l’ordinateur regroupe chaque changement de cycle de vie : <strong>Désactiver pour le moment</strong>, <strong>Activer</strong>, <strong>Déconnecter</strong> et <strong>Retirer de Nessie</strong>. Désactiver laisse l’ordinateur en ligne mais l’empêche d’accepter des commandes ; Nessie l’affiche alors comme <strong>Désactivé</strong>. Son propriétaire peut aussi le mettre en pause dans Nessie Computer lui-même ; Nessie l’affiche alors comme <strong>En pause sur l’ordinateur</strong> et ne lui envoie rien tant qu’il n’est pas repris là-bas. La déconnexion invalide ses identifiants et chaque descripteur de candidat en attente, et elle est irréversible — un ordinateur déconnecté est reconnecté en tant que nouvel ordinateur. Retirer fait la même chose et sort en plus l’ordinateur de la liste ; contrairement à la déconnexion, il est proposé quel que soit l’état de l’ordinateur, y compris s’il est inachevé ou déjà déconnecté, car c’est la seule façon de le faire sortir de la liste. Vider — terminer le travail déjà engagé avant de n’en plus accepter — est un véritable troisième état du protocole, que l’interface peut afficher, mais rien ici ne le déclenche : seul un appel direct à l’API le fait. Chaque changement d’accès confirmé et chaque transition de cycle de vie, vidage compris, fait aussi avancer l’époque de connexion de l’ordinateur ; sa prochaine interrogation de contrôle — au plus une seconde plus tard — échoue en mode sûr et arrête chaque invité actif avant qu’il ne puisse se reconnecter. La révocation n’est pas une demande que la machine pourrait ignorer."
+    }
+  },
+  "operating": {
+    "heading": "Faire fonctionner Nessie Computer",
+    "health": {
+      "heading": "Vérifier qu’il fonctionne correctement",
+      "liveness": "La réponse de vie de Nessie est celle de Nessie lui-même. Nessie Computer signe un battement de cœur, et un ordinateur dont la dernière activité authentifiée remonte à plus de soixante secondes est durablement marqué hors ligne avant de pouvoir être listé, sélectionné ou recevoir un envoi. Un ordinateur affiché comme en ligne a prouvé sa présence dans la dernière minute.",
+      "noEndpoint": "Il n’existe aucun point de terminaison de santé sur la machine : Nessie Computer n’écoute sur aucun port destiné à l’opérateur, par conception. Sous macOS et Linux, interrogez directement la CLI :",
+      "where": "Sous macOS, l’état indique l’agent launchd de chaque équipe. La commande systemctl n’existe que sous Linux. Sous Windows, l’icône de la zone de notification donne la réponse d’un coup d’œil, son menu indique la raison, et le journal du service contient le détail. Sur toutes les plateformes, l’onglet <strong>Vue d’ensemble</strong> de l’ordinateur dans Nessie indique ce qu’il autorise, sa frontière de données et la date de sa dernière activité."
+    },
+    "logs": {
+      "heading": "Journaux",
+      "headers": {
+        "platform": "Plateforme",
+        "where": "Emplacement"
+      },
+      "linux": "<linuxLog/> ; Nessie Computer ne tient aucun fichier journal propre",
+      "windows": "<windowsLog/>, que <strong>Réglages › Aide › Ouvrir le dossier des journaux</strong> dans Nessie Computer ouvre",
+      "refusals": "Chaque refus sur lequel une personne peut agir y aboutit : un environnement d’exécution non signé ou altéré, un répertoire d’état qui ne peut pas être sécurisé, une équipe qui n’a pas démarré au lancement. Ce qui n’y aboutit jamais, ce sont un code d’appairage, une clé ou la sortie d’un processus enfant. Il n’existe aucun réglage de niveau de journalisation à relever, car il n’y a rien de plus détaillé à activer.",
+      "mac": "La CLI Mac écrit le journal de service de chaque équipe dans <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Mise à niveau",
+      "body": "Mettez à niveau la CLI avec Homebrew, APT ou DNF, puis redémarrez le service de chaque équipe avec <code>disable</code> suivi de <code>enable</code>. WinGet met à niveau Nessie Computer pour Windows. Les programmes d’installation directs de Nessie Desktop proposent des mises à jour signées dans l’application ; les installations MSI et Debian passent par leur gestionnaire de paquets. Les équipes connectées et les autorisations locales survivent aux mises à niveau."
+    },
+    "removing": {
+      "heading": "Arrêter et supprimer",
+      "stopping": "L’arrêt est une voie progressive que Nessie Computer maîtrise, et non un arrêt forcé. Il reçoit un signal de fin, arrête chaque session invitée, libère son bail et se termine. Sous Linux, l’unité attend quinze secondes pour un budget de démontage de dix secondes, et n’escalade délibérément jamais vers un arrêt forcé non interceptable — car un processus tué en plein démontage laisse une micro-VM et une superposition d’espace de travail sans personne pour les nettoyer. Un arrêt qui se bloque est donc visible dans <code>systemctl --user status</code> au lieu d’être silencieux, et l’escalade est une décision humaine explicite.",
+      "linux": "Pour supprimer le paquet Linux :",
+      "windows": "Sous Windows, <code>msiexec /x</code> arrête et supprime le service, ses entrées de registre et l’entrée de démarrage. Sur les deux plateformes, l’état de la connexion est délibérément conservé — <linuxState/> sous Linux et <windowsState/> sous Windows. Une connexion est une clé de machine et une révision de politique signée, et désinstaller un programme n’est pas une demande de les détruire ; réinstaller les retrouve là où elles se trouvaient. Supprimez le répertoire à la main pour oublier une connexion, et déconnectez l’ordinateur dans Nessie pour y mettre fin depuis l’autre côté.",
+      "forget": "Nessie Computer propose <strong>Déconnecter</strong> pour chaque équipe comme action de premier rang : il arrête le travail de cette équipe, supprime la clé de machine et la sélection de dossiers, et supprime définitivement les copies locales des brouillons après une seule confirmation — tout en laissant l’enregistrement côté serveur et son historique d’audit à la disposition d’un propriétaire, qui peut les conserver ou les révoquer."
+    },
+    "failures": {
+      "heading": "Pannes courantes",
+      "headers": {
+        "symptom": "Symptôme",
+        "meaning": "Ce que cela signifie"
+      },
+      "rows": [
+        {
+          "symptom": "L’ordinateur se connecte mais ne propose que des opérations sur fichiers",
+          "meaning": "L’hôte a signalé qu’aucun moteur de bac à sable utilisable n’est disponible. Sous Linux, vérifiez si vous pouvez lire et écrire <code>/dev/kvm</code> et si vous faites partie du groupe <code>kvm</code> — déconnectez-vous puis reconnectez-vous après vous y être ajouté. Sous Windows, l’édition ne dispose pas de Hyper-V ; c’est une édition, et non un réglage."
+        },
+        {
+          "symptom": "Les commandes de Nessie Computer sont totalement absentes",
+          "meaning": "Le build ne provient pas vérifiablement de l’éditeur attendu. Sous Linux, l’environnement d’exécution doit appartenir à root, sans bit d’écriture pour le groupe ou pour tous ; sous Windows et macOS, la signature doit correspondre à l’éditeur ou à l’équipe épinglés dans le build. Chacun de ces cas refuse en toutes lettres et nomme le remède au lieu de masquer les commandes."
+        },
+        {
+          "symptom": "Le service tourne mais ne démarre aucune équipe et refuse chaque commande",
+          "meaning": "Quelque chose dans l’installation a été remplacé après l’empaquetage. C’est le comportement voulu : une installation altérée répond en donnant la raison au lieu de disparaître, car un service arrêté ferait que Nessie Computer nommerait le mauvais remède."
+        },
+        {
+          "symptom": "Une exécution se termine avec un résultat inconnu",
+          "meaning": "Un accusé de réception terminal a été perdu. Nessie ne signalera pas un résultat qu’il n’a pas reçu : la commande est marquée inconnue, l’exécution emprunte le chemin de reprise, et l’effet de bord n’est pas répété. Un reçu tardif de l’ordinateur peut encore le résoudre."
+        },
+        {
+          "symptom": "Une opération qui fonctionnait hier est refusée aujourd’hui",
+          "meaning": "Une barrière a changé entre la liaison et l’envoi, et les contrôles sont répétés à chaque étape : un octroi retiré, une révision de descripteur en attente de relecture, une politique locale restreinte, un périmètre qui ne correspond plus à l’exécution, une pause sur l’ordinateur, ou une révocation. Le refus nomme laquelle."
+        },
+        {
+          "symptom": "Un agent demande un navigateur et se voit répondre qu’il ne le peut pas",
+          "meaning": "Le travail sur navigateur et le travail de code sont lancés par une personne depuis un canal, sous forme d’un lot entier sur une exécution neuve. La voie ordinaire de liaison les refuse par conception, et aucune opération de navigateur ne peut être ajoutée à une exécution qui fait déjà autre chose."
+        }
+      ]
+    }
+  }
+}

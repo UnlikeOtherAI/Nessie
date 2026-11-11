@@ -439,7 +439,8 @@
     "test:e2e:agent-detail": "node e2e/agent-detail-loading/run.mjs",
     "test:e2e:chatgpt-model": "node e2e/local-ollama-agents/chatgpt-model.mjs",
     "test:e2e:board-columns": "node e2e/board-columns/run.mjs",
-    "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts"
+    "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts",
+    "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

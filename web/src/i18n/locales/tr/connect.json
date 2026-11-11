@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adres",
+    "intro": "Her yapay zekâ uygulaması Nessie’ye tek bir adresten bağlanır:",
+    "summary": "Hepsinin ihtiyacı olan tek şey budur. Oturum açma, uygulamayı kaydetme ve neler yapabileceğine karar verme, uygulamayı adlandıran ve sizi nereye geri döndüreceğini gösteren bir ekranda, Nessie’de gerçekleşir. Hiçbir zaman bir anahtar ya da belirteç kopyalamazsınız.",
+    "apiAddress": "<code>{{apiEndpoint}}</code>, aynı sunucunun API adresidir; Nessie bunu Ayarlar › Güvenlik altında gösterir. İkisi de çalışır. Nessie’yi kendiniz mi çalıştırıyorsunuz? Kendi API adresinizi kullanın ve sonuna <code>/mcp</code> ekleyin."
+  },
+  "chatgpt": {
+    "steps": [
+      "<plugins>ChatGPT Eklentileri</plugins>’ni açın, artı düğmesini seçin, ardından <strong>Özel MCP sunucusu ekle</strong>.",
+      "Adını <strong>Nessie</strong> koyun ve <strong>Bağlantı</strong> altına <code>{{endpoint}}</code> girin.",
+      "Kimlik doğrulama için OAuth’u seçin. ChatGPT kendini Nessie’ye kaydeder; doldurulacak başka bir şey yoktur.",
+      "Özel sunucular hakkındaki uyarıyı onaylayın, ardından <strong>Eklenti olarak oluştur</strong>’a basın.",
+      "ChatGPT Nessie’yi açar. İstenirse oturum açın, neler yapabileceğini seçin ve <strong>İzin ver</strong>’e basın."
+    ],
+    "plans": "Özel bir sunucu ekleyip ekleyemeyeceğiniz ChatGPT planınıza ve bir şirket çalışma alanındaysanız, yöneticilerin neye izin verdiğine bağlıdır. OpenAI bu denetimleri zaman zaman değiştirir; sizinkiler farklı görünüyorsa, yukarıdaki adresle <openai>OpenAI’nin güncel adımlarını</openai> izleyin."
+  },
+  "claude": {
+    "intro": "claude.ai, masaüstü uygulaması ya da mobil uygulamada:",
+    "steps": [
+      "<strong>Özelleştir › Bağlayıcılar</strong>’a gidin ve <strong>Özel bağlayıcı ekle</strong>’yi seçin.",
+      "Sunucu URL’si olarak <code>{{endpoint}}</code> girin. OAuth istemci kimliğini ve gizli anahtarını boş bırakın.",
+      "Claude kendini nasıl tanıtacağını sorarsa, <strong>Otomatik olarak kaydet</strong>’i seçin.",
+      "<strong>Bağlan</strong>’ı seçin. Claude Nessie’yi açar; orada neler yapabileceğini seçer ve <strong>İzin ver</strong>’e basarsınız."
+    ],
+    "teamPlans": "Team ya da Enterprise planında bir Sahip, bağlayıcıyı bir kez <strong>Kuruluş ayarları › Bağlayıcılar</strong> altında ekler; ardından herkes bağlayıcıyı kendi Nessie hesabıyla bağlar. Anthropic’in rehberi: <anthropic>Dizinde olmayan bir bağlayıcı ekleme</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Ardından bir oturumda <code>/mcp</code> komutunu çalıştırın ve kimlik doğrulamayı seçin; Claude Code tarayıcınızı açar. Kendiniz bir <code>Authorization</code> başlığı eklemeyin."
+  },
+  "other": {
+    "heading": "Diğer her MCP istemcisi",
+    "body": "Nessie, akışlı HTTP ve MCP yetkilendirme profilini kullanır: PKCE (S256) ile OAuth 2.1, dinamik istemci kaydı, yenileme belirteçleri ve kaynak göstergeleri. OAuth ile uzak sunucuları destekleyen bir istemci yalnızca adrese ihtiyaç duyar. Tarayıcı açamayan bir komut satırı ajanı, bunun yerine kısa bir kodla eşleşir; bkz. <mcp>MCP ve bağlı araçlar</mcp>."
+  },
+  "decide": {
+    "heading": "Bağlanırken neye karar verirsiniz",
+    "intro": "Uygulama Nessie’de sizin adınıza çalışır ve yalnızca sizin ulaşabildiğiniz şeylere ulaşır. Onay ekranında şunları seçersiniz:",
+    "items": [
+      "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek ve ekibinizin web sitesini yönetmek. Müşterilere mesaj göndermek ve web sitesini yönetmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
+      "<strong>Hangi ekipler.</strong> İçinde bulunduğunuz ekip ve işaretlediğiniz kuruluşunuzun diğer ekipleri. Uygulama aynı anda yalnızca bir ekiple çalışır ve ekipler arasında hiçbir şeyi taşımaz."
+    ],
+    "lifetime": "Bir bağlantı 90 gün sürer. Bundan sonra uygulamayı yeniden bağlayın."
+  },
+  "can": {
+    "heading": "Neler yapabilir",
+    "items": [
+      "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
+      "<strong>Belgeler:</strong> bilgi alanlarınızı okumak, belge ve elektronik tabloları taslak olarak yazıp düzenlemek ve birini yayınlamanızı istemek.",
+      "<strong>Clients:</strong> e-posta, SMS, Facebook, Instagram ve web sitesi sohbeti üzerinden müşteri gelen kutusunu okuyup yönetmek; kişileri ve kişi listelerini tutmak; bir kişinin her zaman gönderdiği bülten kampanyalarını hazırlamak; ve iletişim formu gönderimlerini okumak."
+    ],
+    "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
+  },
+  "manage": {
+    "heading": "Bağladığınız şeyleri görün ve bağlantısını kesin",
+    "body": "Bağlı her uygulama Nessie’de <strong>Ayarlar › Güvenlik › Sizin adınıza oturum açmış programlar</strong> altında listelenir; neler yapabildiği, hangi ekiplere eriştiği ve en son ne zaman kullanıldığıyla birlikte. İptal et, bağlantıyı hemen sonlandırır. Bir kuruluş sahibi kuruluştaki her bağlantıyı görür ve <strong>Yönetici › Güvenlik › İnsanlar adına oturum açmış programlar</strong> altından bağlanmayı tamamen kapatabilir."
+  },
+  "trouble": {
+    "heading": "Bir şey ters giderse",
+    "items": [
+      "<strong>“Nessie’yi yeniden bağlayın.”</strong> 90 gün doldu, bağlantı iptal edildi ya da her yerden oturumunuzu kapattınız. Uygulamadan Nessie’yi kaldırın ve yeniden ekleyin.",
+      "<strong>“Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.”</strong> Onay ekranı on dakika bekler. Uygulamadan yeniden bağlanmaya başlayın.",
+      "<strong>Bir araç bir iznin eksik olduğunu söyler.</strong> Uygulamaya izin verdiğinizde onu işaretlemediniz. Bağlantıyı iptal edin ve onu işaretleyerek yeniden bağlanın.",
+      "<strong>“Bu bağlantı artık ekibe ulaşamıyor…”</strong> O ekipten ayrıldınız. Bağlantının diğer ekipleri çalışmaya devam eder; geri eklemek için yeniden bağlanın."
+    ]
+  },
+  "discover": {
+    "heading": "Sunucuları keşfeden ajanlar ve araçlar için",
+    "intro": "Nessie, bir ajanın aradığı standart belgeleri yayınlar:",
+    "catalogs": "<code>{{catalog}}</code> ve <code>{{apiCatalog}}</code> — Sunucu Kartı’nı <code>{{serverCard}}</code> adresinde adlandıran AI Kataloğu (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> ve <code>{{authorizationServer}}</code> — nasıl oturum açılacağı (RFC 9728 ve RFC 8414). MCP uç noktasına kimlik doğrulamasız bir çağrı ilkini gösterir.",
+    "registry": "Resmî MCP Kayıt Defteri’nde <code>{{registryName}}</code>.",
+    "llms": "<code>{{llms}}</code> — bu sayfa ve belgelerin geri kalanı, bir dil modelinin okuması için."
+  }
+}

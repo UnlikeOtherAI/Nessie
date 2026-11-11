@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "O CRM é o registo da sua equipa sobre as pessoas e as empresas com quem trabalha: os seus dados, a fase do ciclo de vida, as conversas que tiveram e o que prometeu fazer a seguir. Todo o que escreve a um canal torna-se um contacto, por isso o registo preenche-se sozinho à medida que os clientes escrevem. Os agentes leem e atualizam os mesmos registos, em nome da pessoa para quem trabalham."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Pessoas</strong> lista todos. Abra a linha para mostrar cada fase do ciclo de vida em separado.",
+      "Em <strong>Contactos</strong> encontra também <strong>Ainda não está no seu CRM</strong>, <strong>Formulários de contacto</strong>, as suas <strong>Listas</strong> e, quando existem, as <strong>Sugestões de fusão</strong>.",
+      "<strong>Clientes</strong> › <strong>Empresas</strong> tem <strong>Todas</strong> para as empresas e <strong>Localizações</strong> para as suas lojas, escritórios e instalações.",
+      "Numa conversa, os dados do cliente ao lado têm <strong>Abrir pessoa</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Verificar ligação ao CRM</strong>, que abre a página da aplicação DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Adicionar contactos",
+    "text": [
+      "As pessoas que escrevem a um dos seus canais são acrescentadas por si próprias. Para acrescentar as restantes, carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> e escolha <strong>Adicionar contactos</strong>."
+    ],
+    "steps": [
+      "Em <strong>Como</strong>, escolha <strong>Manualmente</strong>, <strong>Importar</strong> ou <strong>Colar texto</strong>.",
+      "Para uma importação, escolha de onde: <strong>Ficheiro</strong> aceita um ficheiro CSV ou Excel com uma linha por pessoa e uma linha de cabeçalho; <strong>LinkedIn</strong> aceita o ficheiro de Ligações da transferência de dados do LinkedIn, e a janela mostra como o obter. Onde o seu Nessie as oferecer, também pode ler uma audiência do Mailchimp, ou colar qualquer texto com pessoas e carregar em <strong>Encontrar contactos</strong>.",
+      "Opcionalmente, coloque todos numa lista em <strong>Adicionar à lista</strong>.",
+      "Verifique quem foi encontrado e desmarque quem não quer. Ninguém recebe mensagens, e quem já é contacto não é acrescentado duas vezes.",
+      "Carregue em <strong>Adicionar … contactos</strong> e depois em <strong>Concluído</strong>."
+    ],
+    "figure": {
+      "alt": "A janela Adicionar contactos com Manualmente, Importar e Colar texto, e as fontes de importação Ficheiro e LinkedIn.",
+      "caption": "Adicione contactos manualmente, a partir de um ficheiro ou de uma exportação do LinkedIn, ou de texto colado."
+    }
+  },
+  "lists": {
+    "title": "Agrupar pessoas em listas",
+    "text": [
+      "Uma lista é um grupo com nome de contactos para uma finalidade, como os convidados de uma oficina ou uma folha de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> › <strong>Nova lista</strong>, dê-lhe um <strong>Nome</strong> e carregue em <strong>Criar lista</strong>. Acrescente pessoas com <strong>Adicionar à lista</strong> nas suas linhas.",
+      "A página de uma lista é onde começa uma <newsletters>newsletter</newsletters> ou um <outreach>lote de prospeção</outreach> para ela. Eliminar uma lista mantém todos os seus membros como contactos."
+    ]
+  },
+  "record": {
+    "title": "Trabalhe no registo de uma pessoa",
+    "text": [
+      "Abra alguém a partir de <strong>Pessoas</strong>. A <strong>Visão geral</strong> mostra quem é, os seus seguimentos, a última nota e as suas relações. A <strong>Linha temporal</strong> é o histórico: carregue em <strong>Adicionar nota</strong>, ou em <strong>Registar interação</strong> para uma chamada, reunião ou email. As <strong>Conversas</strong> listam todas as conversas com essa pessoa em todos os canais, e os <strong>Detalhes</strong> guardam os seus campos.",
+      "Carregue em <strong>Adicionar seguimento</strong> para algo a fazer mais tarde; aparece em <strong>Clientes</strong> › <strong>Tarefas</strong>. Para saber quando um registo muda, carregue no botão do olho e escolha <strong>Acompanhar alterações</strong>: indique quais as alterações que contam, e se deve enviar-lhe uma mensagem ou avisar um agente."
+    ],
+    "figure": {
+      "alt": "O registo de uma pessoa no CRM, com os seus dados, a fase do ciclo de vida, os seguimentos e a última nota.",
+      "caption": "O registo de uma pessoa: quem é, o que aconteceu e o que vem a seguir."
+    }
+  },
+  "businesses": {
+    "title": "Empresas e localizações",
+    "text": [
+      "Vá a <strong>Empresas</strong> › <strong>Todas</strong> e carregue em <strong>Adicionar empresa</strong>. Um registo de empresa tem <strong>Detalhes</strong>, <strong>Próximos passos</strong> e <strong>Relações</strong>. Quando o seu CRM tem configurados os tipos de registo correspondentes, <strong>Pessoas</strong> e <strong>Localizações</strong> mostram os seus colaboradores e instalações. Em <strong>Localizações</strong>, <strong>Adicionar localização</strong> regista uma loja, escritório ou instalação.",
+      "Abra as <strong>Relações</strong> para ver ou ligar registos existentes. Cada <strong>Relação</strong> lê-se como uma frase que mostra quem se relaciona com quem: <strong>Contactos → trabalha em → Harbour Bakery</strong>. Carregue em <strong>Escolher em Contactos</strong>, escolha a pessoa, depois confirme <strong>Isto vai ligar</strong> antes de carregar em <strong>Ligar registo</strong>. <strong>Alterar</strong> reabre a pesquisa; <strong>Cancelar</strong> fecha-a sem acrescentar uma ligação. Algumas relações permitem escolher primeiro um tipo de registo. <strong>Desligar</strong> remove apenas a ligação e mantém o registo. Os nomes das relações e os tipos de registo vêm do seu CRM. Definições com nomes idênticos mantêm ligações separadas; verifique os registos ligados abaixo, e pergunte a um administrador do CRM se não tiver a certeza de qual definição usar. Para navegar por todos os registos do tipo atual, abra <strong>Detalhes</strong> → <strong>Abrir diretório de registos</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Mantenha os registos organizados",
+    "items": [
+      "<strong>Ainda não está no seu CRM</strong> lista as pessoas que lhe escreveram mas ainda não têm registo. Carregue em <strong>Ligar</strong> para as associar à pessoa certa, ou em <strong>Criar pessoa</strong>.",
+      "Abra <strong>Sugestões de fusão</strong> em <strong>Contactos</strong>, ou use o cartão no <strong>Painel</strong>. Cada linha compara um contacto com outro contacto ou com um registo CRM. As fotos ficam de cada lado das setas centrais, com um espaço claro e o texto a estender-se para fora. O motivo, como o mesmo telefone, email ou nome, ajuda a decidir se coincidem. <strong>Fundir</strong> abre uma revisão em que escolhe qual contacto manter; <strong>Desfazer fusão</strong> anula uma fusão. <strong>Ligar</strong> abre o contacto para escolher o seu registo CRM. O botão de dispensar remove uma sugestão da lista aberta.",
+      "Quando um cliente menciona um novo dado numa mensagem — um novo colega, um número de telefone —, um bloco <strong>Encontrado nesta mensagem</strong> oferece acrescentá-lo. Carregue em <strong>Adicionar</strong>, ou dispense-o.",
+      "Os <strong>Campos</strong>, no topo de Pessoas e Empresas, permitem que um proprietário ou administrador da equipa acrescente campos personalizados, como um número de sócio ou uma data de contrato.",
+      "Abra uma pessoa ou empresa e escolha <strong>Eliminar</strong> nas ações da página (em <strong>Mais</strong> nos ecrãs estreitos). Confirme para a retirar das vistas ativas sem a apagar. As regras de relação podem bloquear a eliminação ou também remover registos e ligações relacionados. As notas são registos independentes: use <strong>Abrir registo</strong> numa entrada da Linha temporal para a eliminar separadamente.",
+      "Para recuperar uma pessoa, abra <strong>Pessoas</strong> → <strong>Eliminadas</strong>. Os diretórios de empresas e de outros registos têm <strong>Mostrar registos</strong> → <strong>Eliminados</strong>. Abra o registo e escolha <strong>Restaurar</strong>. Recarregar mantém a vista selecionada. O DeepCRM verifica a sua permissão atual e pode recusar uma restauração que entre em conflito com os registos ou as ligações atuais.",
+      "Se o CRM pedir confirmação, reveja-a antes de carregar em <strong>Confirmar</strong>. Fechar mantém a ação pendente disponível neste separador do navegador, depois de recarregar. Se uma resposta se perder, use <strong>Verificar registo</strong>; o Nessie lê o registo original sem repetir a alteração. Um resultado desconhecido continua desconhecido até poder ser verificado.",
+      "Um pedido ao CRM que precise da aprovação de um administrador diferente continua bloqueado aqui, mesmo depois de recarregar. Esta página não consegue retomar essa aprovação, porque a sua continuação não foi guardada. Peça a um administrador do CRM elegível que reveja o registo em separado. <strong>Verificar registo</strong> lê apenas o estado atual do registo; não aprova o pedido."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Contacto",
+        "meaning": "Qualquer pessoa que escreveu a um canal ligado, ou que você acrescentou."
+      },
+      {
+        "term": "Pessoas",
+        "meaning": "Todos no seu CRM, com os emails e números a partir dos quais escrevem."
+      },
+      {
+        "term": "Ainda não está no seu CRM",
+        "meaning": "Alguém que escreveu a um canal mas ainda não tem uma pessoa no seu CRM."
+      },
+      {
+        "term": "Empresa",
+        "meaning": "Uma empresa a quem vende: um potencial cliente ou um cliente."
+      },
+      {
+        "term": "Localização",
+        "meaning": "Um lugar que uma empresa tem: uma loja, um escritório, uma instalação."
+      },
+      {
+        "term": "Fase do ciclo de vida",
+        "meaning": "Onde uma pessoa se encontra, de potencial cliente a cliente, nas fases do próprio CRM."
+      },
+      {
+        "term": "Sugestões de fusão",
+        "meaning": "Dois contactos que podem ser a mesma pessoa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "As listas e os contactos pertencem à equipa selecionada. Outra equipa da sua organização não os vê.",
+      "Fundir contactos exige um gestor de cada canal por onde os contactos passaram.",
+      "Uma importação nunca envia mensagens a ninguém. O marketing só chega às pessoas depois de o consentimento ser confirmado no respetivo registo.",
+      "Um acompanhamento de registo usa os créditos da sua equipa para verificar as alterações à medida que chegam."
+    ]
+  }
+}

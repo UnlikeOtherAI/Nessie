@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Dokumentáció",
+    "categories": {
+      "agents": {
+        "label": "Ügynökök",
+        "summary": "Hozzon létre ügynököket, beszéljen velük, és dolgoztassa őket ütemezések és események szerint."
+      },
+      "projects": {
+        "label": "Projektek és táblák",
+        "summary": "Szervezze a munkát projektekbe, táblákba és jegyekbe, és kövesse nyomon az irányítópultokon."
+      },
+      "documents": {
+        "label": "Dokumentumok",
+        "summary": "Írjon, ossza meg és szinkronizáljon dokumentumokat és táblázatokat emberekkel és ügynökökkel."
+      },
+      "clients": {
+        "label": "Ügyfelek és értékesítés",
+        "summary": "Válaszoljon az ügyfeleknek minden csatornán, vezesse a CRM-et, és lépjen kapcsolatba listákkal."
+      },
+      "computers": {
+        "label": "Számítógépek",
+        "summary": "Adjon az ügynököknek valódi számítógépet, és futtassa őket a már meglévő MI-modelljein."
+      },
+      "connect": {
+        "label": "Telepítés és csatlakoztatás",
+        "summary": "Telepítse a Nessie-t, használja az API-ját, és csatlakoztassa a ChatGPT-t, a Claude-ot és az MCP-eszközöket."
+      }
+    },
+    "menu": {
+      "expand": "Oldalak megjelenítése: {{category}}"
+    },
+    "search": {
+      "label": "Keresés a dokumentációban",
+      "placeholder": "Keresés a dokumentumokban",
+      "noResults": "A dokumentációban nincs találat erre: „{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Értékesítési részleg",
+      "title": "Értékesítési részleg, ahol az ügynökök végzik az előkészítő munkát",
+      "summary": "Az ügynökök összeállítják az érdeklődők listáját, felveszik az első kapcsolatot és gondoskodnak az utánkövetésről. Az értékesítők az érdeklődőkkel beszélnek."
+    },
+    "crm": {
+      "navLabel": "CRM és ügyfélcsatornák",
+      "title": "CRM és minden ügyfélcsatorna az ügynökökkel közösen",
+      "summary": "Egy CRM az embereknek és az ügynököknek, weboldali chattel, szöveges üzenetekkel, Facebookkal, Instagrammal, közös postafiókokkal, hírlevelekkel és közösségi médiával."
+    },
+    "employees": {
+      "navLabel": "Digitális munkatársak",
+      "title": "Digitális munkatársak a saját szoftverében",
+      "summary": "Egyetlen kódrészlettel Nessie-ügynököt helyezhet a csapata által használt webalkalmazásba vagy adminisztrációs felületre."
+    },
+    "browsers": {
+      "navLabel": "Böngészőt használó ügynökök",
+      "title": "Ügynökök, amelyek bárki máshoz hasonlóan böngésznek",
+      "summary": "Jelentkezzen be egyszer egy fiókba, és az ügynökök a cége által használt bármely weboldalon dolgozhatnak, csatlakozóval vagy anélkül."
+    },
+    "docs": {
+      "navLabel": "Áttekintés",
+      "title": "Nessie dokumentáció",
+      "summary": "Így dolgozhat a Nessie-vel és ügynökeivel, állíthatja be, és kapcsolhatja össze a már használt eszközeivel."
+    },
+    "installation": {
+      "navLabel": "Vállalati üzemeltetés",
+      "title": "A Nessie üzemeltetése vállalati ügyfeleknek",
+      "summary": "Telepítse a Nessie platformot szervezete infrastruktúrájára vállalati használatra. Személyes vagy csapatgép csatlakoztatásához ehelyett a Nessie Computert telepítse."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "A minden Nessie-kliens mögött álló HTTP API és a hitelesítés módja."
+    },
+    "connect": {
+      "navLabel": "ChatGPT és Claude csatlakoztatása",
+      "title": "ChatGPT, Claude és más AI-alkalmazások csatlakoztatása",
+      "summary": "Adja hozzá a Nessie-t a ChatGPT-hez, Claude-hoz, Claude Code-hoz vagy bármely MCP-klienshez, és válassza ki, mit tehet az Ön nevében."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP és csatlakoztatott eszközök",
+      "summary": "Csatlakoztassa a Nessie-t MCP-kiszolgálókhoz, és párosítson egy külső ügynököt, hogy az Ön nevében dolgozhasson a Nessie-ben."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Adjon az ügynöknek egy valódi számítógépet a munkához — Linuxon, macOS-en vagy Windowson."
+    },
+    "executorSetup": {
+      "navLabel": "A Nessie Computer telepítése",
+      "title": "A Nessie Computer beállítása",
+      "summary": "Telepítsen, párosítson és kezeljen egy számítógépet, amely a Nessie ügynökeivel dolgozik."
+    },
+    "browsersGuide": {
+      "navLabel": "Böngészők",
+      "title": "Munka az ügynök böngészőjével",
+      "summary": "Kövesse az ügynök böngészőjét a beszélgetésből, tartsa külön ablakban, és vegye át az irányítást, amikor szükséges."
+    },
+    "docsClients": {
+      "navLabel": "Ügyfelek postafiókja",
+      "title": "Válaszoljon az ügyfeleknek az Ügyfelek postafiókjában",
+      "summary": "Válaszoljon az összes csatornáról érkező ügyfélbeszélgetésekre, ossza ki és zárja le őket az ügynökei segítségével."
+    },
+    "docsCrm": {
+      "navLabel": "Kapcsolatok és CRM",
+      "title": "Kapcsolatok és CRM",
+      "summary": "Adjon hozzá és importáljon kapcsolatokat, kezeljen listákat, és dolgozzon az ügyfelei és cégeik adatlapjaival."
+    },
+    "docsChannels": {
+      "navLabel": "Ügyfélcsatornák",
+      "title": "Ügyfélcsatornák csatlakoztatása",
+      "summary": "Hozza be a weboldali chatet, a Facebookot, az Instagramot, a közös e-maileket és a szöveges üzeneteket az Ügyfelek közé, és válassza ki, ki válaszoljon."
+    },
+    "docsNewsletters": {
+      "navLabel": "Hírlevelek és űrlapok",
+      "title": "Hírlevelek, feliratkozási és kapcsolatfelvételi űrlapok",
+      "summary": "Készítsen és küldjön hírlevelet egy kapcsolati listának, kövesse az eredményét, és fogadjon feliratkozásokat és üzeneteket a weboldalán."
+    },
+    "docsOutreach": {
+      "navLabel": "Kapcsolatfelvétel és Kimenő üzenetek",
+      "title": "Kapcsolatfelvétel és Kimenő üzenetek",
+      "summary": "Küldjön egy üzenetet egy teljes listának SMS-ben vagy e-mailben, és ellenőrizze az ügynökök által előkészített üzeneteket küldés előtt."
+    },
+    "projectManagement": {
+      "navLabel": "Projektmenedzsment",
+      "title": "Projektmenedzsment ügynökökkel a táblán",
+      "summary": "Táblák és feladatok, amelyeken emberek és ügynökök együtt dolgoznak, minden munka látható, és minden szabály közérthetően van megadva."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektek",
+      "title": "Projektek",
+      "summary": "Hozzon létre egy projektet, válassza ki, ki láthatja, és tartsa egy helyen a munkát, a dokumentumokat és a beszélgetéseket."
+    },
+    "boardsGuide": {
+      "navLabel": "Táblák és feladatok",
+      "title": "Táblák és feladatok",
+      "summary": "Rendezze a projekt munkáját táblákba, oszlopokba és feladatokba, és ossza ki a feladatokat embereknek vagy ügynököknek."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Csatlakoztatott források",
+      "title": "GitHub, Jira, Linear vagy Trello csatlakoztatása",
+      "summary": "Hozza át a munkát a GitHubról, a Jirából, a Linearból vagy a Trellóból egy projekttáblára, és válassza ki, módosíthatja-e a Nessie."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Irányítópultok",
+      "title": "Irányítópultok",
+      "summary": "Jelenítsen meg élő adatokat a projekt csatlakoztatott szolgáltatásaiból és feladataiból úgy, hogy leírja, mit szeretne látni."
+    },
+    "agents": {
+      "navLabel": "AI-ügynökök",
+      "title": "Ügynökök, amelyek kollégaként dolgoznak és Önnek felelnek",
+      "summary": "Írjon le egy ügynököt egy beszélgetésben, csak a szükséges hozzáférést adja meg neki, és tartsa kézben a munkáját."
+    },
+    "agentsGuide": {
+      "navLabel": "Ügynökök",
+      "title": "Ügynökök",
+      "summary": "Hozzon létre egy ügynököt, mondja el neki a feladatát, és válassza ki, mit használhat és ki dolgozhat vele."
+    },
+    "agentConversations": {
+      "navLabel": "Munka egy ügynökkel",
+      "title": "Munka egy ügynökkel",
+      "summary": "Beszéljen az ügynökökkel beszélgetésekben és csatornákon, irányítsa vagy állítsa le a munkájukat, és válaszoljon a kérdéseikre."
+    },
+    "agentAutomations": {
+      "navLabel": "Eseményindítók és automatizálások",
+      "title": "Eseményindítók és automatizálások",
+      "summary": "Ütemezze az ügynök munkáját, vagy indítsa el e-mail érkezésekor, feladat áthelyezésekor vagy dokumentum mentésekor."
+    },
+    "documents": {
+      "navLabel": "Dokumentumok",
+      "title": "Dokumentumok",
+      "summary": "Rendezzen, írjon, osszon meg és tekintsen át dokumentumokat és fájlokat, amelyeken emberek és ügynökök együtt dolgoznak."
+    },
+    "spreadsheets": {
+      "navLabel": "Táblázatok",
+      "title": "Táblázatok",
+      "summary": "Hozzon létre, importáljon, szerkesszen és exportáljon táblázatokat, amelyeken emberek és ügynökök egyszerre dolgoznak."
+    },
+    "folderSync": {
+      "navLabel": "Dokumentumok szinkronizálása a számítógépre",
+      "title": "Dokumentumok szinkronizálása a számítógépre",
+      "summary": "Tartsa a csapata dokumentumainak másolatát a saját számítógépe egyik mappájában, kétirányú szinkronizálással."
+    },
+    "sharedDocuments": {
+      "navLabel": "Megosztott dokumentumok",
+      "title": "Megosztott dokumentumok, amelyeken az ügynökei is dolgozhatnak",
+      "summary": "Egy hely a csapat dokumentumainak, táblázatainak és fájljainak, ahol az ügynökök Ön mellett, ugyanazon hozzáférési szabályok szerint olvasnak és írnak."
+    },
+    "development": {
+      "navLabel": "Szoftverfejlesztés",
+      "title": "Szoftverfejlesztés CTO-ügynökkel és saját számítógépekkel",
+      "summary": "Egy ügynök megírja és megvalósítja a feladatokat az Ön számítógépein Claude Code vagy Codex segítségével, Ön pedig a Dev felületén válaszolhat minden programozási munkamenetben."
+    },
+    "developmentGuide": {
+      "navLabel": "Fejlesztés",
+      "title": "Fejlesztés",
+      "summary": "Állítsa be a CTO-ügynököt, küldjön feladatokat a számítógépeire, és kövesse a programozási munkameneteket és válaszoljon bennük a Dev felületén."
+    },
+    "localAi": {
+      "navLabel": "Saját AI-modellek",
+      "title": "Futtassa ügynökeit a már meglévő AI-val",
+      "summary": "Használja saját Codex- vagy Claude Code-előfizetését, illetve a saját hardverén futó modellt bármely saját ügynökéhez."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Értékesítési kutatóügynök",
+      "title": "Értékesítési kutatóügynök beállítása",
+      "summary": "Adja meg az ügynöknek a cégek listáját, hagyja, hogy mindegyiket feltérképezze és az eredményeket a CRM-ben tárolja, majd küldés előtt ellenőrizze az általa készített üzeneteket."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI-modellek a számítógépein",
+      "title": "AI-modellek a saját számítógépein",
+      "summary": "Futtasson ügynököt Codexen vagy Claude Code-on a saját előfizetésével, vagy egy Ollamával vagy más OpenAI-kompatibilis kiszolgálóval üzemeltetett modellen."
+    }
+  }
+}

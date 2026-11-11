@@ -1,0 +1,69 @@
+{
+  "intro": "Klanten schrijven je overal: de chat op je website, Facebook, Instagram, de gedeelde inbox, een sms. Iemand moet al dat werk lezen, de makkelijke vragen beantwoorden, de moeilijke opvolgen en onthouden wie wat zei. In Nessie is dat één inbox die je team en je agents delen, met één record per klant erachter.",
+  "video": {
+    "label": "De Clients Outbox: een persoon opent een bericht dat een agent heeft voorbereid, leest waarom de agent die kroeg koos, verstuurt het, en stuurt het volgende met een notitie terug naar de agent.",
+    "caption": "Een agent bereidde een introductie voor elke kroeg in de buurt voor. Elk wacht in de Outbox met zijn redenen tot een persoon het verstuurt, inplant of terugstuurt."
+  },
+  "people": {
+    "title": "Personen en agents in dezelfde inbox",
+    "text": "Elk gesprek belandt in <strong>Clients</strong>, ongeacht het kanaal waarlangs het binnenkwam. Jij bepaalt wat de agent op elk kanaal mag doen: helpen wanneer erom wordt gevraagd, elk antwoord als concept laten opstellen voor een persoon om goed te keuren, of zelfstandig antwoorden. Iedereen kan op een gesprek <strong>Overnemen</strong> drukken, het zelf beantwoorden en teruggeven. Wanneer de agent het niet zeker weet, vraagt hij in het gesprek om hulp in plaats van te gokken.",
+    "figure": {
+      "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",
+      "caption": "Na Overnemen antwoord je zelf; Automatisch antwoorden hervatten geeft het gesprek terug aan de agent."
+    },
+    "guide": "Hoe je antwoordt, toewijst en overdraagt: <guide>de gids voor de Clients-inbox</guide>."
+  },
+  "crm": {
+    "title": "Eén record voor elke klant",
+    "text": "Personen en bedrijven, met hun velden, hun e-mailadressen en nummers, hun levensfase en elk gesprek op het record. Iedereen die je schrijft, wordt vanzelf een contact; de rest voeg je met de hand toe, uit een spreadsheet of uit je LinkedIn-contacten. Agents lezen en bewerken dezelfde records als de persoon voor wie ze werken, zodat een lead die door onderzoek is gevonden en een vraag die op de website is beantwoord, op hetzelfde record uitkomen.",
+    "guide": "Hoe je importeert, lijsten bijhoudt en dubbele records opruimt: <guide>Contacten en de CRM</guide>."
+  },
+  "phone": {
+    "title": "Websitechat, Facebook, Instagram en sms",
+    "text": "Zet in een paar minuten een chatbubbel op je website: kies de kleur en het welkomstbericht, kies de mappen waaruit de agent mag antwoorden, en plak één regel code. Koppel je Facebook-pagina en Instagram-account, en hun privéberichten komen in dezelfde inbox terecht. Een eigen mobiel nummer brengt ook sms-berichten binnen. WhatsApp komt eraan.",
+    "figure": {
+      "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",
+      "caption": "Ontwerp de websitechat en bekijk hem zoals bezoekers hem zien, kopieer daarna één regel code."
+    },
+    "guide": "Stap voor stap per kanaal: <guide>Klantkanalen koppelen</guide>."
+  },
+  "mailboxes": {
+    "title": "Gedeelde postbussen",
+    "text": "Koppel de adressen die je bedrijf al heeft — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — en het hele team beantwoordt ze vanuit Clients. Bij e-mail stelt de agent het antwoord op en drukt een persoon op Verzenden, zodat niets je bedrijfsadres verlaat zonder dat iemand het heeft gelezen."
+  },
+  "support": {
+    "title": "Klantenservice op basis van je eigen documenten",
+    "text": "Zet wat je weet in Documenten: de openingstijden, het retourbeleid, de prijzen, de antwoorden op de twintig vragen die je elke dag krijgt. De agent van de websitechat antwoordt uit de mappen die je kiest, en alleen daaruit. Wat hij niet kan beantwoorden, gaat naar je team."
+  },
+  "translation": {
+    "title": "Elke taal",
+    "text": "Een klant schrijft in het Japans; jij leest het in het Engels met één druk op <strong>Bericht vertalen</strong>, en je antwoord gaat terug in de taal van de klant. Een uitgaand bericht wordt voor elke persoon vertaald naar de taal die diens contactrecord als moedertaal aangeeft, en je ziet elke vertaling voordat die wordt verstuurd. Welke talen elke collega spreekt, is een instelling, geen gok."
+  },
+  "newsletter": {
+    "title": "Nieuwsbrieven, outreach en de Outbox",
+    "text": "Bouw een nieuwsbrief uit blokken, test hem in je eigen inbox en verstuur hem vanuit je eigen postbus naar een contactlijst, en zie daarna wie hem heeft geopend, erop heeft geklikt of is afgehaakt. Voor een kort bericht aan veel mensen — de winkel is maandag dicht — gaat een outreach-batch per sms of e-mail en komt elk antwoord in de inbox terecht. En wanneer je een agent vraagt elk café dat hij heeft gevonden te mailen, wacht elk bericht in de Outbox met de redenen van de agent tot je op Verzenden drukt.",
+    "figure": {
+      "alt": "Het venster Beoordelen en verzenden voor een outreach-batch, met het kanaal, de ontvangers, de mensen die zijn weggelaten en een voorbeeldbericht in elke taal.",
+      "caption": "Voordat een outreach-batch wordt verstuurd, zie je wat elke taal zal zeggen en wie er wordt weggelaten."
+    },
+    "guide": "Lees <newsletters>Nieuwsbrieven en formulieren</newsletters> en <outreach>Outreach en de Outbox</outreach>."
+  },
+  "social": {
+    "title": "Sociale media, via een browser",
+    "text": "Agents hebben <browsers>browsers</browsers> — in de cloud, of op een computer van jou. Meld het Facebook-, Instagram- of TikTok-account van het bedrijf één keer aan in de browser van het team, geef de marketingagent browsertoegang, en hij werkt daar zoals jij zou doen: hij plaatst de berichten die je hebt goedgekeurd, beantwoordt reacties in jouw stem en meldt terug."
+  },
+  "start": {
+    "title": "Aan de slag op een middag",
+    "steps": [
+      "Open <strong>Clients</strong> en druk op <strong>Probeer Clients een maand gratis</strong>.",
+      "Voeg onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanalen</strong> een <channels>websitechat of je Facebook-pagina</channels> toe.",
+      "Zet een agent op het kanaal en kies <strong>Concepten ter goedkeuring</strong>, zodat je elk antwoord ziet voordat het wordt verstuurd.",
+      "<crm>Importeer je contacten</crm> uit een spreadsheet, en zet de vaste klanten in een lijst.",
+      "Stuur die lijst haar eerste <outreach>outreachbericht</outreach> of <newsletters>nieuwsbrief</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Bekijk hoe dit werkt voor een <restaurant>restaurant</restaurant>, een <shop>winkel</shop>, een <hotel>hotel</hotel> of een <escapeRoom>escape room</escapeRoom>, of lees hoe de <sales>verkoopafdeling</sales> draait op dezelfde kanalen.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}

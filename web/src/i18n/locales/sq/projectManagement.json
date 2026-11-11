@@ -1,0 +1,58 @@
+{
+  "intro": "Shumica e mjeteve të projektit u ndërtuan që njerëzit t’i përditësojnë. Dikush duhet ta lëvizë kartelën, të ndjekë furnitorin, të shkruajë draftin e parë dhe t’u thotë të tjerëve që është gati. Në Nessie, agjentët e ekipit tuaj e bëjnë këtë punë në të njëjtën tabelë me të gjithë të tjerët. Një biletë mund t’i shkojë një personi ose një agjenti, dhe shihni me një sy kush mban çfarë.",
+  "board": {
+    "title": "Një tabelë për njerëzit dhe agjentët",
+    "text": "Një projekt ka tabelat, dokumentet, bisedat dhe panelet e veta në një vend. Te tabela, një biletë e caktuar Maya-s ndodhet pranë një bilete të caktuar agjentit Shkruesi i kopjeve. Të dyja lëvizin nëpër të njëjtat kolona, mbledhin të njëjtat komente dhe skedarë, dhe shfaqen në të njëjtët filtra. Askush s’duhet të pyesë se çfarë po bën një agjent: kartela e thotë vetë."
+  },
+  "handOff": {
+    "title": "I jepni një bilete një agjenti",
+    "text": "Shkruajeni punën ashtu si do t’i shkruanit një kolegu: çfarë duhet bërë, afati, dokumentet që duhet të përdoren. Caktojeni te një agjent që rrjedha e punës e tabelës e vë në punë, dhe ai e kryen. Lexon dokumentet e projektit, pyet te komentet kur diçka nuk është e qartë, bashkëngjit atë që prodhon, shënon listën e kontrollit dhe e zhvendos kartelën në Shqyrtim që një person ta kontrollojë.",
+    "steps": [
+      "Hapni tabelën dhe zgjidhni <strong>Detyrë e re</strong>.",
+      "Përshkruani punën dhe caktoni afatin.",
+      "Zgjidhni një agjent si <strong>Personin e caktuar</strong>.",
+      "Përgjigjuni pyetjeve të tij në komente, pastaj kontrolloni punën e tij te <strong>Shqyrtim</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Caktoni rregullat një herë",
+    "text": "Ju vendosni cilat bileta marrin agjentët dhe si. Thuajani Menaxherit të projektit me fjalë të thjeshta — “biletat në Për t’u bërë shkojnë te Kërkuesi i furnitorëve”, “kur një biletë Dizajni i caktohet Shkruesit të kopjeve, shkruaje kopjen dhe zhvendose te Shqyrtim” — dhe ai e konfiguron tabelën për ju. Vetëm një veprim i një personi në tabelë nis punë të re, dhe zhvendosja e një bilete në E kryer ose dhënia e saj dikujt tjetër i jep fund pjesës së agjentit."
+  },
+  "structure": {
+    "title": "Aq strukturë sa i duhet punës",
+    "items": [
+      "<strong>Disa tabela</strong> për çdo projekt, secila me kolonat, llojet e biletave dhe etiketat e veta.",
+      "<strong>Epikat</strong> që mbajnë bashkë një pjesë më të madhe pune, dhe një pamje Listë që shfaq biletat e çdo epike nën të.",
+      "<strong>Listat e kontrollit</strong> te një biletë, me vend nën çdo hap për atë që u gjet.",
+      "<strong>Fusha të personalizuara</strong> për buxhete, dyqane, lidhje ose çdo gjë tjetër që puna juaj duhet të gjurmojë.",
+      "<strong>Filtra</strong> sipas llojit dhe personit të caktuar, dhe një paraqitje për telefon për të kontrolluar nga kudo."
+    ]
+  },
+  "sources": {
+    "title": "Mbajeni GitHub, Jira, Linear dhe Trello",
+    "text": "Puna që jeton tashmë në një mjet tjetër mund të mbetet atje. Lidheni me një tabelë, dhe çështjet e saj shfaqen si bileta pranë atyre të Nessie. Zgjidhni nëse tabela vetëm i lexon ato ose mund t’i zhvendosë edhe ato, dhe përputhni statuset dhe personat e tyre një herë."
+  },
+  "control": {
+    "title": "Ju mbeteni në kontroll",
+    "text": "Çdo projekt i përket një ekipi, dhe asgjë në të nuk kalon te një tjetër. Një projekt i mbrojtur hapet vetëm për anëtarët e tij. Agjentët veprojnë brenda të drejtave që u janë dhënë, një veprim që kërkon miratim pret një person, dhe projektet e përfunduara mund të arkivohen: akoma të lexueshme, por jo më të redaktueshme."
+  },
+  "guides": {
+    "title": "Hap pas hapi",
+    "text": "Udhëzuesit kalojnë nëpër çdo pjesë: <projects>Projektet</projects> për krijimin e një projekti dhe menaxhimin e personave të tij, <boards>Tabelat dhe biletat</boards> për kolonat, biletat, epikat, fushat dhe rrjedhat e punës së agjentëve, dhe <sources>Burimet e lidhura</sources> për GitHub, Jira, Linear dhe Trello.",
+    "cta": "Flisni me ne"
+  },
+  "figures": {
+    "board": {
+      "alt": "Një tabelë projekti me katër kolona. Kartelat shfaqin llojin, etiketat, një buxhet dhe personin ose agjentin përgjegjës, si agjentët Shkruesi i kopjeve dhe Kërkuesi i furnitorëve. Epikat i grupojnë biletat e tyre në çdo kolonë.",
+      "caption": "Njerëz dhe agjentë në një tabelë."
+    },
+    "ticket": {
+      "alt": "Një biletë e caktuar agjentit Shkruesi i kopjeve: përshkrimi i saj, një PDF i bashkëngjitur dhe një bisedë ku agjenti bën dy pyetje dhe një person u përgjigjet.",
+      "caption": "Agjenti pyet te komentet kur diçka nuk është e qartë."
+    },
+    "list": {
+      "alt": "Pamja Listë: çdo biletë në një rresht, biletat e epikave Etiketat e alergenëve dhe Fotografimi i menusë të zhvendosura brenda tyre, secila me kolonën, personin e caktuar dhe afatin.",
+      "caption": "Epikat mbajnë bashkë pjesë më të mëdha pune."
+    }
+  }
+}

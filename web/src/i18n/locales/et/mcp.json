@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Mis on MCP",
+    "body": "Model Context Protocol on väike, avatud kokkulepe tööriistade kirjeldamiseks keelemudelile ja nende kutsumiseks. Server kuulutab välja, mida ta suudab — nimetatud tööriistade loendi, igaühel oma argumentide JSON-skeemiga — ning klient avastab selle loendi ja kutsub tööriistu mudeli nimel. See on tahtlikult lihtne: väärtus seisneb selles, et üks kord kirjutatud integratsioon töötab iga mudeli ja iga tootega, mis seda keelt räägib."
+  },
+  "bothSides": {
+    "heading": "Nessie asub mõlemal pool",
+    "intro": "Seda tasub täpselt öelda, sest kaks poolt on kergesti segamini aetavad ja nad elavad tahtlikult erinevatel radadel.",
+    "items": [
+      "<strong>Väljuv.</strong> Nessie on MCP <em>klient</em>. Sa ühendad servereid, mida keegi teine käitab, ja nende avatud tööriistad muutuvad tööriistadeks, mida sinu agendid saavad kasutada. Haldusliides on <code>/api/mcp/*</code>.",
+      "<strong>Sissetulev.</strong> Nessie on ka MCP <em>server</em>. Mujal töötav agent — Claude Code või Codex arendaja masinas — saab pöörduda sinu tahvlite ja dokumentide poole. See lõpp-punkt on <code>POST /mcp</code>, tahtlikult väljaspool <code>/api</code>, et need kaks vastandlikku tähendust ei oleks üksteisest ühe teelõigu kaugusel."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP serveri ühendamine Nessiega",
+    "objects": {
+      "heading": "Kataloogikirjed ja instantsid",
+      "intro": "Objekte on kaks ja vahe on oluline:",
+      "items": [
+        "<strong>Kataloogikirje</strong> on serveri määratlus — selle nimi, transport ja see, kuidas ta autentib. Seda kirjutatakse üks kord ja seda saab jagada.",
+        "<strong>Instants</strong> on see kirje, paigaldatud ühel ulatusel koos volitusandmetega, mis sinna pääsevad. Sama kirje paigaldamine kahele erinevale meeskonnale annab kaks instantsi."
+      ],
+      "appStore": "Enamik inimesi ei puutu kumbagi otse. Ukseks adminis on rakenduste pood aadressil <code>/admin/apps</code>: see sirvib sama kataloogi ühenduse üksikasjad peidetuna ning nupp <code>Ühenda</code> loendil loob instantsi. Operaatorid, kes soovivad toorobjekte, kasutavad <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
+      "discovery": "Kui server ei ole veel kataloogis, võtab <code>POST /api/mcp/discover</code> URL-i ja loeb tagasi, mida server enda kohta ütleb, ning <code>POST /api/mcp/library/import</code> toob kirje avalikust serverite raamatukogust. Esmakordse ühenduse võib luua ka otse URL-ist <code>POST /api/apps/custom</code> abil."
+    },
+    "transports": {
+      "heading": "Transpordid",
+      "http": "Nessie ühendub kaugserveritega HTTP kaudu. Töötavad kaks transporti: striimitav HTTP (praegune MCP transport) ja vanem HTTP+SSE transport. Vali <code>http</code>, kui server ei paku ainult <code>sse</code>.",
+      "stdio": "<strong><code>stdio</code> transport on keelatud sinu kirjutatud konnektorite puhul.</strong> stdio tähendab, et MCP server on kohalik protsess, mille host käivitab, ja suvaliste programmide käitamist Nessie serveris ei saa operaator mõistlikult üle vaadata. Serverid, mis on avaldatud ainult paketina kohalikuks käivitamiseks, eemaldatakse raamatukogu importidest samal põhjusel. Protokolli väljal on olemas väärtus <code>ws</code>, kuid see pole realiseeritud — selle kasutav ühendus ebaõnnestub, kui Nessie seda avada proovib."
+    },
+    "authentication": {
+      "heading": "Kuidas Nessie serveriga autenditakse",
+      "methods": "Kataloogikirje deklareerib ühe viiest meetodist: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> või <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> on päise sisestamine ja kirje ütleb, millise päise ja millise eesliitega — nii et <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> on kõik sama meetod, teisiti seadistatud. Võtme ise kleebitakse üks kord käsuga <code>POST /api/mcp/instances/:instanceId/secret</code> ja seda ei saa enam kunagi lugeda; ükski instantsi marsruutide vastus ei kanna volitusandmete viidet.",
+      "oauth": "<code>oauth2</code> tuleb kahes vormis. Serveril, millel on fikseeritud lõpp-punktid, on need tema kataloogikirjes. Server, mis avaldab standardseid metaandmeid, ei vaja midagi seadistada: Nessie loeb kaitstud ressursi ja autoriseerimisserveri dokumente ning loob ise kliendi dünaamilise kliendi registreerimise või tema enda well-known teel avaldatud kliendi-ID metaandmete dokumendi kaudu. Igal juhul on käepigistus <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, millele järgneb pakkuja suunamine tagasi <code>GET /api/mcp/oauth/callback</code> juurde. Olekutõend on ühekordne, hoitakse andmebaasis ja kehtib kümme minutit, ning PKCE-d kasutatakse alati.",
+      "personal": "Üks reegel üllatab inimesi: isegi organisatsiooni omanik ei saa kellegi teise külge kinnitada isiklikku ega OAuthi tokenit. Jagatud volitusandmed on võimalikud ainult API-võtme kirjele, mis on kinnitatud sellisena; kõik muu keeldutakse. Inimesele kuuluv volitusandmed jäävad selle inimese volitusandmeteks."
+    },
+    "credentials": {
+      "heading": "Kus volitusandmed elavad",
+      "body": "Konnektori saladused ja OAuthi tokeni paketid hoitakse sinu enda Postgresi andmebaasis, eesmärgi järgi seotud AES-256-GCM ümbrikutes, juurutuse sõltumatult versioonitud krüptovõtmete rõnga all, ja neile viidatakse ainult läbipaistmatute <code>secret_*</code> viidete kaudu. Need ei ole tahtlikult <em>mitte</em> välises saladuste hoidlas, kus on teised Nessie saladused. Tootmisjuurutus, mis pole krüptitud hoidlat seadistanud, keeldub käivitumast, selle asemel et lõpetada OAuthi käepigistus, mille ta siis maha jätaks."
+    },
+    "reach": {
+      "heading": "Kuhu ühendus ulatub",
+      "scopes": "Instants paigaldatakse ühel kuuest ulatusest: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> või <code>user</code>. See ulatus on kõva lagi, milline käitus seda kasutada saab, ja load saavad seda ainult kitsendada, mitte laiendada — nii et konnektor, mille paigaldasid oma kontoga, ei saa vaikselt organisatsioonilaiseks.",
+      "who": "Kes võib kuhu paigaldada, järgib sama kuju: organisatsiooni omanikud ja administraatorid haldavad paigaldusi igal ulatusel; kõik teised paigaldavad konnektorid oma <code>user</code>-ulatusse ja näevad jagatud paigaldusi, millele neil on õigus ligi pääseda."
+    },
+    "tools": {
+      "heading": "Tööriista andmine agendile",
+      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui instants paigaldatakse, proovib Nessie seda ja projitseerib iga tööriista, mida ta kuulutab, tööriistaregistrisse; seda näitab admin aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP tööriistad, paketi tööriistad ja arvuti tööriistad ühes loendis, igaühel oma allika ja olekuga.",
+      "status": "Projitseeritud tööriistal on üks kolmest olekust: <code>active</code>, <code>pending_review</code> või <code>disabled</code>. Jagatud ulatuse paigaldusest tulevad tööriistad saabuvad olekus <code>pending_review</code> ja need tuleb sellel lehel heaks kiita enne, kui agent neid näeb; sinu enda <code>user</code>-ulatuse paigaldusest tulevad tööriistad on kohe aktiivsed, sest ainus inimene, keda need puudutavad, oled sina. Ülevaatus on korduv, mitte ühekordne tseremoonia: kui hilisem proovimine leiab, et tööriista kirjeldus või skeem on kõrvale kaldunud, läheb ta tagasi olekusse <code>pending_review</code> ja seda ei pakuta enne, kui keegi muutust vaatab.",
+      "whoMayCall": "Mis agendid siis aktiivset tööriista kutsuda tohivad, otsustatakse kahel viisil:",
+      "callItems": [
+        "Rakenduste poe kaudu loodud ühendus <strong>nõuab selget luba</strong>. Agent saab tööriista ainult siis, kui luba seda nimetab, ja luba kontrollitakse tööriista praeguse sõrmejälje vastu, nii et muudetud tööriist vajab uut otsust.",
+        "Muidu on tööriist vaikimisi sisse lülitatud selle ulatuse agentidele, kes on ulatuses, ja üksikud agendid lülitatakse tööriista üksikasjapaneelil välja."
+      ],
+      "grants": "Luba nimetab täpselt ühe põhimõtteliselt isiku — rolli või agendi, mitte mõlemat — ning keeld võidab lubamist. <code>user</code>-ulatuse ühenduse puhul küsimust ei teki: iga agent, millega see inimene räägib, saab seda kasutada, ja ainult selgesõnaline väljalülitamine seda ära võtab.",
+      "wrongPlace": "Üks asi, mida on lihtne valesti kohast otsida: admini <code>/settings/accounts</code> on <em>ühendatud kontod</em> — Slack, postkastid, mudelitellimused ja OAuthi lingid Linearile, Jirale, GitHubile ja Trellole, mis toetavad väliseid tahvleid. MCP konnektorid asuvad aadressil <code>/admin/apps</code> ja nende toodetud tööriistad aadressil <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Kinnitusväravad tööriistakutsetel",
+      "body": "Mõned tööriistakutsed peatuvad ja ootavad inimest. Kui nii läheb, käitus ei ebaõnnestu: kutse külmutatakse — tööriista nimi, tema argumentide räsi ja piisavalt olekut jätkamiseks — ning kinnitustaotlus ilmub aadressil <code>/api/approvals</code>, et keegi saaks vastata. Jätkamine on idempotentne, nii et dubleeritud kinnitus ei saa kutset kaks korda käivitada. Otsustaja näeb piiratud kokkuvõtet sellest, mida küsitakse; täpsed argumendid ja algne käitus jäävad serverisse.",
+      "intro": "On kaks erinevat väravat ja neid seadistatakse erinevalt.",
+      "items": [
+        "<strong>Struktuurilised väravad</strong> on teatud sisseehitatud tööriistade omadus ega ole seadistatavad. Kirjade saatmine agendi enda postkastist või ühendatud postkastist, Gmaili mustandi saatmine, postkonto lahtiühendamine, kalendrisündmuse loomine, muutmine või tühistamine ning brauseritoiming, mis kirjutaks saidile, millesse brauser pole sisse logitud, on kõik nii väravatatud. Neile antakse 24-tunnine aken vastamiseks, mitte tavalised 30 minutit.",
+        "<strong>Poliitikaväravad</strong> tulevad poliitikareeglitest paarile <code>tool</code>/<code>invoke</code>. Reegel, mis lubab kutset, võib kanda <code>requiresApproval</code> ja ilma kontrollitud kinnituseta tagastab hindamine <code>APPROVAL_REQUIRED</code> selle asemel, et käivituda. Reeglid hinnatakse esmalt keelavate reeglite järgi ja järjestatakse ulatuse järgi."
+      ],
+      "gap": "Millist administreerimisekraani kirjutab tööriista jaoks <code>requiresApproval</code> poliitikareegli — andmemudel ja jõustamine on mõlemad olemas, kuid me ei ole suutnud kinnitada ekraani, mis sellise reegli kirjutab."
+    }
+  },
+  "inbound": {
+    "heading": "Välise agendi ühendamine Nessiega",
+    "intro": "Teine suund. Nessie käitab oma MCP serverit aadressil <code>POST /mcp</code> striimitava HTTP kaudu, ja see on olekuta: iga kutse kannab oma volitusandmeid ja lahendab oma tegija, seega puudub sessioon, mida klient saaks ühele replikale kinnitada. ChatGPT, Claude, Claude Code, Codex või agent kellegi sülearvutis saab töötada sinu tahvlite, dokumentide ja klientidega seest tööriistast, mida see inimene juba kasutab. Samm-sammuline juhend iga rakenduse jaoks on <connect>Ühenda ChatGPT, Claude ja muud tehisintellekti rakendused</connect>.",
+    "credential": {
+      "heading": "Mis on tegelikult seotud volitus",
+      "intro": "Seda peab õigesti mõistma, sest ilmne mudel — API võti, millele on lisatud õigused — on vale.",
+      "notIdentity": "<strong>Seotud volitus ei ole kunagi identiteet.</strong> See nimetab inimest ja iga tööriistakutse käib selle inimese nimel, samade teenusefunktsioonide vastu, mida HTTP marsruudid kutsuvad. Agent ei saa seetõttu ligi millelegi, millele inimene, kes ta laenas, ei pääseks ligi klõpsamise teel. Ulatused ainult kitsendavad seda ulatust; ühtegi ulatust, mis seda laiendaks, pole.",
+      "liveness": "Elusust loetakse igal üksikul kutsel uuesti, seda ei usaldata tokenist: tühistamine, aegumine, kasutaja tokeni versioon, tema organisatsiooni liikmelisus ja praegune roll. Degradeerimine, deaktiveerimine või „logi mind kõikjal välja“ jõuab agendi järgmise kutseni, mitte volitusandme aegumiseni.",
+      "token": "Token on läbipaistmatu, eesliitega <code>nag1_</code>, hoitakse ainult SHA-256 räsina ja kehtib 90 päeva. Seda keeldutakse konkreetse <code>403</code> koodiga igal marsruudil peale MCP lõpp-punkti — selle esitamine mujal ei ole osaline edu, mida uuesti proovida, ja see hoiab ära, et „laenasin agendile oma tahvlid“ ei tähenda „laenasin talle oma konto“."
+    },
+    "connect": {
+      "heading": "Kaks viisi ühendada",
+      "browser": "Rakendus, mis saab brauseri avada — ChatGPT, Claude, Claude Code, Codex — kasutab MCP autoriseerimisprofiili: OAuth 2.1 koos PKCE-ga (S256), dünaamilist kliendi registreerimist aadressil <code>POST /mcp/oauth/register</code>, värskendustokeneid ja ressursi näitajaid. Rakendus suunab inimese aadressile <code>/settings/security</code>, nad valivad, mida see tohib teha ja milliste nende meeskondadeni see ulatub, ning brauser läheb koodiga tagasi rakendusse. Selle juurdepääsutoken kehtib tund aega ja uuendatakse; ühendus kehtib 90 päeva.",
+      "device": "Käsurea agent ei kontrolli brauserit ega saa pidada tagasikutsumise URL-i, seega ühendab ta end selle asemel seadme autoriseerimise loaga (RFC 8628).",
+      "steps": [
+        "Agent kutsub <code>POST /mcp/auth/device</code> koos <code>clientName</code> ja soovitud <code>scopes</code>-iga. Ta saab tagasi <code>device_code</code>, lühikese <code>user_code</code>, <code>verification_uri</code> ja <code>verification_uri_complete</code>, kus kood on juba päringus, ning küsitluse <code>interval</code> ja <code>expires_in</code>. Ta prindib URI.",
+        "Inimene avab selle URI-i sisse logituna aadressil <code>/settings/security</code>. Nad näevad, milline agent küsib, kelle konto nime all see töötaks, kuni millal, ja täpselt, mida see suudaks teha — ja valivad <strong>Luba</strong> või <strong>Ära luba</strong>.",
+        "Agent küsitleb <code>POST /mcp/auth/token</code> koos <code>deviceCode</code>-iga, arvestades <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code>. Edukalt saab ta <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Igal juhul on inimese samm, sest volitus pärib inimese õigused, seega peab inimene valima, et neid laenata. Siin ei teki juurdepääsu nullist. Ühendamise saab organisatsiooni jaoks terviklikult välja lülitada aadressil <code>/admin/security?tab=programs</code>, ja seda vastust kontrollitakse siis, kui keegi ühendust lubab, mitte siis, kui agent selle alustab."
+    },
+    "discovery": {
+      "heading": "Avastamine",
+      "chain": "Autentimata <code>POST /mcp</code> vastab <code>401</code>-ga koos päisega <code>WWW-Authenticate</code>, mis osutab aadressile <code>/.well-known/oauth-protected-resource</code> (RFC 9728), mis nimetab seda päritolu autoriseerimisserveriks; selle metaandmed aadressil <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nimetavad registreerimise, autoriseerimise, tokeni ja tühistamise lõpp-punktid. See ahel on kõik, mida klient vajab, kui ta aadressi on saanud. Et leida aadress domeenist, loeb agent faili <code>/.well-known/ai-catalog.json</code>, mis nimetab serveri kaarti aadressil <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Seadme loa lõpp-punktid on loetletud kaitstud ressursi dokumendis võtme <code>x-nessie-device-authorization</code> all.",
+      "alias": "Juurutus võib vastata ka teisel, lühemal aadressil: Nessie Cloudi <code>https://nessie.works/mcp</code> suunatakse API-sse ja klient, kes sisenes sel viisil, saab tagasi selle aadressi ressursina, samal ajal kui sisselogimine jääb API-sse. Ümbersuunamine ei sobiks, sest klient keeldub metaandmetest, mis nimetavad muud aadressi kui selle, mille ta sai. Operaator loetleb need päritolud keskkonnamuutujas <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Ulatused ja tööriistad",
+      "intro": "Ulatused on tahtlikult üldised — ulatus, mida keegi ei oska selgitada, ei ole keegi, kes seda õigesti seab. Ühendus, mis ulatub rohkem kui ühte meeskonda, loetleb need käsuga <code>nessie_team_list</code>, ja iga teine tööriist nimetab siis oma <code>teamId</code>.",
+      "scopeHeader": "Ulatus",
+      "reachesHeader": "Ulatub",
+      "rows": {
+        "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
+        "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik, mis nende peal on",
+        "documentsRead": "Teadmiste ruumid, dokumendid ja tabelid",
+        "documentsWrite": "Nende koostamine ja muutmine ning avaldamise palumine",
+        "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
+        "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",
+        "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või tekstisõnum. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi"
+      },
+      "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
+      "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
+    },
+    "publishing": {
+      "heading": "Dokumendi avaldamine on kinnitus, mitte ulatus",
+      "rule": "Agendid koostavad mustandeid; inimene avaldab. Seda reeglit jõustatakse Nessie enda agentide puhul keeldumisega agendi tegijat puhtalt — kuid seotud volitus lahendub <em>inimesena</em>, seega ei saa see keeldumine seda tabada. Väravad peavad asuma mujal.",
+      "approval": "Seega <code>nessie_doc_publish</code> ei avalda. See avab <code>knowledge.page.publish</code> kinnituse — sama, mille avab Nessie agent — ja tagastab <code>{ status: \"awaiting_approval\", approvalId }</code>. Küsitlemine tagastab sama taotluse, mitte ei ava teist. Otsus tehakse samamoodi nagu iga teine avaldamise otsus Nessies: inimese poolt, selle dokumendi kohta, sel hetkel, kui see olemas on.",
+      "noScope": "<strong>Tahtlikult puudub avaldamise ulatus.</strong> Oli üks — linnuke paarimise ajal, mis ütleb, et see agent võib avaldada — ja see loobuti. See otsustas üks kord ja üheksakümneks päevaks küsimuse, mida toode mujal igal dokumendil küsib, ja otsustas selle enne, kui dokument olemas oli, nii et linnukest märkiv inimene ei saanud teada, mida ta avaldamisega nõustub. <code>nessie_doc_publish</code> vajab <code>documents_write</code>, sest küsimine ei ole tasuta — see loeb lehe ja paneb otsuse kellegi ette —, kuid see ulatus ei anna mingit õigust avaldamiseks.",
+      "identities": "Taotlusel on kaks identiteeti kirjas ja erinevus on kandev. <strong>Taotleja on volitus</strong>, mitte inimene, kelle nimel see tegutseb. <strong>Nõutav kinnitaja on see inimene</strong> ja ainult tema võib vastata. Kui taotlus nimetaks inimest taotlejaks, diskvalifitseeriks reegel, mis takistab kellelgi oma taotlust kinnitamast, ainsa inimese, kellel on õigus otsustada."
+    },
+    "revoking": {
+      "heading": "Seotu nägemine ja tühistamine",
+      "list": "Inimese enda seotud agendid on loetletud aadressil <code>/settings/security</code>, igaühe juures silt ja tühistamise juhtnupp. Omanik või organisatsiooni administraator näeb iga organisatsiooni volitust aadressil <code>/admin/security?tab=programs</code> — mis iga nimi on, mida see võib teha, kas see on elus ja kelle konto ta laenab — ning saab neist mis tahes tühistada. Isiklik loend jääb ainult enda omaks: elavate volituste loend on jalgealuste loend, mitte üldine lugemine.",
+      "audit": "Volitusega tehtud kirjutused omistatakse laenavale inimesele ja kannavad volituse ID-d auditi metaandmetes, nii et logi suudab eristada inimese enda muudatust sellest, mille tema agent tema eest tegi."
+    },
+    "gaps": {
+      "heading": "Mis ei ole veel saadaval",
+      "intro": "Ütlen selgelt, sest lõhe protokolli võimekuse ja konkreetse serveri võimekuse vahel on koht, kus dokumentatsioon tavaliselt valetab:",
+      "items": [
+        "Vestlus, kanalid, käitused ja agentide haldus ei ole MCP kaudu avatud.",
+        "Programm koostab uudiskirja ja inimene saadab selle: miski ei saada, ei aja ajastust ega kustuta kampaaniat, ja e-kiri ise kirjutatakse kujundajas.",
+        "Kontaktide sidumine ja ühendamine, CRM-i skeemi muudatused, impordid ja kanali seadistamine jäävad inimesele brauseris.",
+        "Ühendamise lüliti on organisatsioonitasemel seadistus. Meeskonna- ja isiklikke erandeid ei saa praegu seada ei meeskond ega inimene."
+      ]
+    }
+  }
+}

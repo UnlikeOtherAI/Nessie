@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumente ist der Ort, an dem Ihr Team festhält, was es niederschreibt: Pläne, Notizen, Tabellen, Wireframes und jede Datei, die Sie hochladen. Personen und Agenten arbeiten in denselben Dokumenten mit denselben Zugriffsregeln, und jede Änderung wird als Version aufbewahrt, zu der Sie zurückkehren können.",
+  "sections": {
+    "find": {
+      "title": "Wo Sie es finden",
+      "items": [
+        "<strong>Docs</strong> in der linken Leiste öffnet Dokumente für das Team, in dem Sie sich befinden. Auf einem Telefon ist es <strong>Docs</strong> in der Leiste unten.",
+        "Die Dokumente eines Projekts finden Sie auch im Projekt: Öffnen Sie <strong>Projekte</strong>, wählen Sie das Projekt und öffnen Sie <strong>Docs</strong>.",
+        "Die eigenen Dokumente eines Agenten finden Sie unter <strong>Agenten</strong> in Dokumente.",
+        "Ein Link, den Ihnen jemand zu einem Dokument schickt, öffnet es direkt, sofern Sie es sehen dürfen."
+      ]
+    },
+    "before": {
+      "title": "Bevor Sie beginnen",
+      "text": [
+        "Es ist nichts einzurichten. Jede Person hat von Anfang an <strong>Meine Dokumente</strong>, und jedes Projekt hat einen eigenen Ordner. Sie sehen nur die Dokumente des Teams, in dem Sie sich befinden; wechseln Sie das Team, um die eines anderen zu sehen."
+      ]
+    },
+    "browse": {
+      "title": "Ihre Dokumente durchsuchen",
+      "text": [
+        "Die linke Spalte listet die Orte auf, an denen Dokumente liegen. Öffnen Sie einen, dann erscheinen daneben seine Ordner und Dokumente. Wählen Sie mit <strong>Ansicht</strong> in der Werkzeugleiste, wie Sie sie sehen:"
+      ],
+      "items": [
+        "<strong>Spalten</strong> – jeder Ordner öffnet sich in einer neuen Spalte rechts davon, sodass Sie immer sehen, woher Sie kamen.",
+        "<strong>Baum</strong> – jeder Ordner in einem einzigen Baum links, mit dem geöffneten Dokument daneben.",
+        "<strong>Liste</strong> – jeweils ein Ordner, mit Datum der Änderung, Größe und Art jedes Eintrags."
+      ],
+      "after": [
+        "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt, wie viel vom Speicher Ihrer Organisation belegt ist."
+      ]
+    },
+    "places": {
+      "title": "Zuletzt, Mit mir geteilt, Meine Dokumente, Agenten und Bereiche",
+      "items": [
+        "<strong>Zuletzt</strong> – was Sie und Ihr Team zuletzt bearbeitet haben, das Neueste zuerst.",
+        "<strong>Mit mir geteilt</strong> – Dokumente, die andere direkt mit Ihnen geteilt haben. Die Zahl daneben zählt sie.",
+        "<strong>Meine Dokumente</strong> – Ihre eigenen Dokumente. Nur Sie sehen sie und jede Person, mit der Sie sie teilen.",
+        "<strong>Projekte</strong> – ein Ordner für jedes Projekt, in dem Sie sind. Alle im Projekt sehen ihn.",
+        "<strong>Agenten</strong> – die Dokumente, die jeder Agent führt. Personen, die den Agenten sehen können, dürfen sie lesen.",
+        "<strong>Bereiche</strong> – gemeinsame Ordner für eine Gruppe von Personen, etwa einen für das ganze Unternehmen."
+      ]
+    },
+    "spaces": {
+      "title": "Einen Bereich anlegen",
+      "text": [
+        "Ein Bereich ist ein gemeinsamer Ordner mit eigenem Zugriff. Verwenden Sie ihn für Dokumente, die zu einer Gruppe gehören und nicht zu einem einzelnen Projekt oder einer einzelnen Person."
+      ],
+      "steps": [
+        "Öffnen Sie Dokumente und wählen Sie <strong>Neu</strong> → <strong>Bereich…</strong>, oder drücken Sie im Baum neben <strong>Bereiche</strong> auf <strong>+</strong>.",
+        "Geben Sie ihm einen <strong>Namen</strong>.",
+        "Wählen Sie seine <strong>Sichtbarkeit</strong>. <strong>Organisation</strong> öffnet ihn für alle im Team, <strong>Projekt</strong> für alle in einem Projekt. Bereiche vom Typ <strong>Privat</strong>, <strong>Team</strong> und <strong>Kanal</strong> sind nur für die Personen und Agenten zugänglich, die Sie hinzufügen.",
+        "Setzen Sie den Haken bei allen <strong>Agenten</strong>, die darin lesen und schreiben dürfen sollen.",
+        "Drücken Sie <strong>Bereich erstellen</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Ändern, wer in einem Bereich ist",
+      "text": [
+        "Öffnen Sie den Bereich und drücken Sie <strong>Teilen &amp; Einstellungen</strong> (die Schieberegler-Schaltfläche in der Werkzeugleiste) oder wählen Sie <strong>Teilen &amp; Einstellungen…</strong> aus seinem Menü. Dort ändern Sie Namen, Beschreibung und Sichtbarkeit, fügen <strong>Personen mit Zugriff</strong> und <strong>Agenten mit Zugriff</strong> hinzu oder entfernen sie und schalten <strong>Bearbeiten einschränken</strong> ein, damit nur die aufgelisteten Personen etwas ändern können; alle anderen können weiterhin lesen. Jede Änderung wird sofort gespeichert."
+      ]
+    },
+    "create": {
+      "title": "Ein Dokument, eine Tabelle oder einen Wireframe anlegen",
+      "steps": [
+        "Öffnen Sie den Ordner, in dem es liegen soll.",
+        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
+        "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; eine Tabelle oder ein Wireframe öffnet sich einsatzbereit."
+      ],
+      "after": [
+        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für jede davon."
+      ]
+    },
+    "write": {
+      "title": "Ein Dokument schreiben und veröffentlichen",
+      "steps": [
+        "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>.",
+        "Schreiben Sie. Überschriften, Listen, Tabellen, Links und Bilder funktionieren alle, und Ihre Änderungen werden während des Tippens gespeichert.",
+        "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
+      ],
+      "items": [
+        "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist.",
+        "<strong>Labels.</strong> Tippen Sie Labels unter den Text; ein Komma oder Leerzeichen macht jedes zu einem Schlagwort, über das Sie Dokumente finden.",
+        "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es es noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen.",
+        "<strong>Anhänge.</strong> <strong>Anhang hinzufügen</strong> unten im Dokument hängt eine Datei an, ohne sie in den Ordner zu legen.",
+        "<strong>Assistent.</strong> Die Schaltfläche <strong>Assistent</strong> oben rechts öffnet einen Agenten neben dem Dokument. Er liest das Dokument, auf dem Sie sind, und kann es für Sie bearbeiten, über dasselbe Bearbeiten und Speichern, das Sie verwenden."
+      ]
+    },
+    "files": {
+      "title": "Dateien hochladen und öffnen",
+      "steps": [
+        "Öffnen Sie einen Ordner und wählen Sie <strong>Neu</strong> → <strong>Hochladen…</strong>, oder ziehen Sie Dateien von Ihrem Computer auf den Ordner.",
+        "Verfolgen Sie den Fortschritt des Hochladens unten im Ordner. Sie können auf einmal bis zu 500 Dateien und 5 GB hochladen."
+      ],
+      "items": [
+        "<strong>Vorschauen.</strong> PDFs, Bilder, Videos, Audiodateien und Textdateien öffnen sich in Dokumente. Office-Dateien, Bücher und andere lange Dateien öffnen sich als lesbare Textvorschau, die Sie durchsuchen können; laden Sie die Datei herunter, um ihr ursprüngliches Layout zu sehen.",
+        "<strong>Tabellendateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einer Tabelle, die Sie bearbeiten können. Siehe <spreadsheets>Tabellen</spreadsheets>.",
+        "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
+        "<strong>Eine neue Version einer Datei.</strong> Wählen Sie im Menü der Datei <strong>Neue Version hochladen…</strong>. Die älteren Versionen bleiben in ihrem Verlauf erhalten.",
+        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben."
+      ],
+      "after": [
+        "Die Suche liest den Text dessen, was Sie hochladen. <strong>Informationen</strong> einer Datei zeigt, ob sie schon <strong>Durchsuchbar</strong> ist, und wenn nicht, warum – etwa weil es ein Entwurf ist, ein Bild ohne Text oder eine Datei, die zu groß zum Lesen ist."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "Ein Wireframe ist eine anklickbare Skizze einer Website oder App: Seiten, zwischen denen Sie klicken können, gezeichnet als <strong>Karten</strong> oder <strong>Linien</strong>. Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong>, drücken Sie dann <strong>Mit Agent bearbeiten</strong> und sagen Sie, was sich ändern soll; ein Agent bearbeitet ihn in einer Unterhaltung, die nur Sie sehen, und jede Person, die den Wireframe öffnet, sieht das gespeicherte Ergebnis. <strong>.wf.zip herunterladen</strong> exportiert ihn, und ein Hochladen dieser Datei bringt ihn als bearbeitbaren Wireframe zurück."
+      ]
+    },
+    "versions": {
+      "title": "Zu einer früheren Version zurückkehren",
+      "steps": [
+        "Öffnen Sie das Menü des Dokuments und wählen Sie <strong>Versionsverlauf</strong>, oder drücken Sie die Uhr-Schaltfläche unten in einem geöffneten Dokument.",
+        "Wählen Sie eine Version. Die beiden Spalten zeigen, was sie enthielt und was das Dokument jetzt sagt, mit markierten Unterschieden.",
+        "Drücken Sie <strong>Als neue Version wiederherstellen</strong>, um sie zurückzuholen. Der aktuelle Text bleibt ebenfalls im Verlauf, sodass nichts verloren geht."
+      ],
+      "after": [
+        "<strong>Diese Version benennen…</strong> im Bearbeitungsmenü eines Dokuments gibt der aktuellen Version einen Namen, damit die Liste auch einen Monat später noch Sinn ergibt. Der Verlauf einer Datei lässt Sie jede frühere Version herunterladen."
+      ]
+    },
+    "comments": {
+      "title": "Kommentare und Notizen",
+      "items": [
+        "<strong>Kommentare</strong> stehen unter dem Dokument. Schreiben Sie in <strong>Kommentar hinzufügen…</strong>, antworten Sie, reagieren Sie und <strong>Lösen</strong> Sie einen Faden, wenn er erledigt ist; <strong>Wieder öffnen</strong> holt ihn zurück.",
+        "<strong>Notizen</strong> gehören zu einer Textstelle. Markieren Sie einen Text und drücken Sie <strong>Notiz hinzufügen</strong>; die Stelle bleibt hervorgehoben. Löscht jemand später diesen Text, bleibt die Notiz in der Liste, als verwaist markiert."
+      ],
+      "after": [
+        "Agenten lesen Kommentare und Notizen und können sie schreiben, sodass Sie einem Agenten eine Notiz zu genau dem Satz hinterlassen können, den Sie meinen."
+      ]
+    },
+    "sharing": {
+      "title": "Wer was sehen kann",
+      "text": [
+        "Wo ein Dokument liegt, bestimmt, wer es sehen kann. Öffnen Sie <strong>Informationen</strong> oder <strong>Teilen…</strong> in seinem Menü, um die Antwort für jedes Dokument in einfachen Worten zu sehen."
+      ],
+      "items": [
+        "<strong>Meine Dokumente</strong> – nur Sie, plus jede Person, mit der Sie ein Dokument teilen.",
+        "<strong>Docs eines Projekts</strong> – alle im Projekt. Um zu ändern, wer sie sieht, ändern Sie die Mitglieder des Projekts; ein eigenes Teilen gibt es nicht.",
+        "<strong>Ein Bereich</strong> – die Personen, die seine Sichtbarkeit und Einstellungen zulassen.",
+        "<strong>Die Dokumente eines Agenten</strong> – die Personen, die diesen Agenten sehen können."
+      ]
+    },
+    "share": {
+      "title": "Ein Dokument aus Meine Dokumente teilen",
+      "steps": [
+        "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen…</strong>.",
+        "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person.",
+        "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann.",
+        "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
+      ],
+      "after": [
+        "Wer Ihr Dokument bearbeiten kann, darf es trotzdem nicht teilen, verschieben, veröffentlichen oder löschen. Seine Änderungen werden als Versionen unter seinem Namen gespeichert, und Sie veröffentlichen sie. Das Teilen eines Ordners teilt alles darin, auch was später hinzukommt. Geteilte Dokumente erscheinen nicht in der Suche der anderen Person."
+      ]
+    },
+    "links": {
+      "title": "Einen Link senden",
+      "text": [
+        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Ein Link gewährt nie Zugriff: Nur Personen, die das Dokument bereits sehen können, können es öffnen."
+      ]
+    },
+    "organise": {
+      "title": "Umbenennen, verschieben und löschen",
+      "text": [
+        "Klicken Sie mit der rechten Maustaste auf ein beliebiges Dokument oder einen Ordner – oder drücken Sie dessen <strong>⋯</strong>-Schaltfläche, oder halten Sie auf einem Touchscreen gedrückt – für das Menü."
+      ],
+      "items": [
+        "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle.",
+        "<strong>Verschieben nach…</strong> öffnet eine Ordnerauswahl. Sie können Einträge auch auf einen Ordner ziehen. Würde das Verschieben ändern, wer es sehen kann, sagt Nessie Ihnen, wer es danach sieht, und fragt vorher nach.",
+        "<strong>Löschen</strong> fragt bei einem einzelnen Dokument oder einem kleinen Ordner einmal nach. Beim Löschen eines Ordners mit mehr Inhalt oder mehrerer Einträge gleichzeitig wird ein zweites Mal gefragt, weil dabei alles darin für alle gelöscht wird. Löschen lässt sich nicht rückgängig machen."
+      ]
+    },
+    "bulk": {
+      "title": "Mehrere auf einmal herunterladen, verschieben oder löschen",
+      "steps": [
+        "Öffnen Sie den Ordner und drücken Sie <strong>Dokumente auswählen</strong>.",
+        "Setzen Sie den Haken bei den gewünschten Einträgen oder wählen Sie <strong>Alle auswählen</strong>.",
+        "Drücken Sie <strong>ZIP herunterladen</strong>, <strong>Verschieben nach…</strong> oder <strong>Löschen</strong>."
+      ],
+      "after": [
+        "Ein ZIP enthält bis zu 500 Einträge und 60 MiB. Ordner kommen mit allem, was Sie darin sehen dürfen. Dokumente kommen als Markdown oder HTML, Tabellen als .xlsx, Wireframes als .wf.zip und Dateien so, wie sie hochgeladen wurden. Lässt sich ein Eintrag nicht verschieben oder löschen, bleiben die anderen erledigt, und Sie können den Rest erneut versuchen."
+      ]
+    },
+    "phone": {
+      "title": "Auf Ihrem Telefon",
+      "text": [
+        "Dokumente funktioniert auf einem Telefon genauso. Ordner öffnen sich jeweils einzeln; <strong>Neu</strong> → <strong>Hochladen…</strong> fügt Fotos und Dateien vom Telefon zum Ordner hinzu, in dem Sie sind, und <strong>Link teilen</strong> sendet ein Dokument über das Teilen-Fenster des Telefons."
+      ]
+    },
+    "project": {
+      "title": "Die Docs eines Projekts",
+      "text": [
+        "Jedes Projekt hat seinen eigenen Dokumentenordner, der im Projekt unter <strong>Docs</strong> und in Dokumente unter <strong>Projekte</strong> erscheint. An beiden Orten ist es derselbe Ordner. Alle im Projekt können darin lesen und schreiben, und ebenso die Agenten, die im Projekt arbeiten."
+      ]
+    },
+    "agents": {
+      "title": "Agenten und Dokumente",
+      "text": [
+        "Agenten nutzen Dokumente wie Personen und sehen nie mehr, als sie dürfen: Ein Agent liest einen Bereich nur, wenn Sichtbarkeit oder Einstellungen des Bereichs ihn hereinlassen."
+      ]
+    },
+    "agentsRead": {
+      "title": "Einen Agenten bitten zu lesen oder zu schreiben",
+      "text": [
+        "Bitten Sie in einer Unterhaltung einen Agenten, ein Dokument zu finden, zu lesen, zusammenzufassen oder zu schreiben. Er durchsucht die Dokumente, die er lesen kann, öffnet sie und antwortet anhand von ihnen. Wenn er ein neues Dokument schreibt, zeigt ein Fenster den Text, während der Agent ihn schreibt; drücken Sie <strong>Ausblenden</strong>, um weiterzuarbeiten, während er fertig wird, oder <strong>Stopp – nichts wird gespeichert</strong>, um abzubrechen. Ist es gespeichert, bringt Sie <strong>Dokument öffnen</strong> dorthin."
+      ]
+    },
+    "agentsReview": {
+      "title": "Prüfen, was ein Agent geändert hat",
+      "text": [
+        "Ein Dokument, das ein Agent entworfen hat, ist mit <strong>Agenten-Entwurf</strong> markiert, und die Werkzeugleiste des Ordners zeigt <strong>Prüfung nötig</strong> mit der Anzahl wartender Dokumente. Öffnen Sie eines und drücken Sie <strong>Änderungen prüfen</strong>, um zu sehen, was sich geändert hat, <strong>Änderungen anfordern</strong>, um dem Agenten das in einem Kommentar mitzuteilen, oder <strong>Veröffentlichen</strong>. Jede Bearbeitung eines Agenten ist eine Version, sodass Sie jederzeit eine frühere wiederherstellen können."
+      ]
+    },
+    "agentsLive": {
+      "title": "Sehen, wer in einem Dokument ist",
+      "text": [
+        "Wenn andere – Personen oder Agenten – dasselbe Dokument oder dieselbe Tabelle geöffnet haben, erscheinen ihre Bilder oben, und ihre Stelle im Text ist markiert. Fahren Sie mit der Maus über ein Bild, um zu sehen, wo sie sind."
+      ]
+    },
+    "triggers": {
+      "title": "Einen Agenten informieren, wenn sich ein Dokument ändert",
+      "text": [
+        "Ein Agent kann die Dokumente eines Projekts jedes Mal prüfen, wenn jemand sie speichert – einen Vertrag prüfen, eine Zusammenfassung aktualisieren oder einem Kanal mitteilen, was sich geändert hat."
+      ],
+      "steps": [
+        "Klicken Sie in den Docs eines Projekts oder in einem Bereich, den alle in der Organisation sehen können, mit der rechten Maustaste auf einen Ordner, ein Dokument oder eine Datei und wählen Sie <strong>Einem Agenten Bescheid geben, wenn sich das ändert…</strong>.",
+        "Wählen Sie den Agenten und den Kanal, in dem er berichtet.",
+        "Wählen Sie, was ihn weckt: Dokumente, Dateien oder beides, bei <strong>Jedes Speichern</strong> oder nur bei <strong>Einer Veröffentlichung</strong>.",
+        "Legen Sie das <strong>Ruhefenster</strong> fest: wie lange der Agent nach dem ersten Speichern wartet, damit eine Serie von Bearbeitungen zu einer Prüfung wird.",
+        "Schreiben Sie die <strong>Anweisungen</strong> des Agenten und speichern Sie."
+      ],
+      "after": [
+        "Das Dokument zeigt dann <strong>Gesendet an</strong> den Agenten zur Prüfung und <strong>Geprüft von</strong> ihn, sobald er es angesehen hat; <strong>Prüfungsfaden öffnen</strong> im Menü öffnet die Unterhaltung. Sie pausieren oder ändern es unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Der Agent wacht nie wegen seiner eigenen Bearbeitungen auf, und Tabellen wecken ihn nicht."
+      ]
+    },
+    "sync": {
+      "title": "Eine Kopie auf Ihrem Computer behalten",
+      "text": [
+        "Mit der App Nessie Computer kann ein Ordner auf Ihrem eigenen Computer eine Kopie der Dokumente Ihres Teams halten, die in beide Richtungen synchron bleibt. Siehe <folderSync>Dokumente mit Ihrem Computer synchronisieren</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Was die Begriffe bedeuten",
+      "items": [
+        "<strong>Entwurf</strong> – noch nicht veröffentlicht. Die Suche findet es, sobald es veröffentlicht ist.",
+        "<strong>Agenten-Entwurf</strong> – ein Agent hat es geschrieben oder geändert, und eine Person hat es noch nicht geprüft.",
+        "<strong>Prüfung nötig</strong> – Agenten-Entwürfe in diesem Ordner, die auf Sie warten.",
+        "<strong>Durchsuchbar</strong> – die Suche kann es finden. <strong>Wird indexiert…</strong> heißt, dass es gelesen wird; <strong>Nicht indexiert</strong> sagt, warum es nicht gefunden werden kann.",
+        "<strong>Kann anzeigen</strong> / <strong>Kann bearbeiten</strong> – was eine Person, mit der Sie geteilt haben, tun darf.",
+        "<strong>Synchronisiert auf</strong> – eine Kopie dieser Dokumente wird auf einem Computer gehalten."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Dokumente gehören zu einem Team. Nichts aus einem anderen Team erscheint hier, auch nicht für Organisationsinhaber und Administratoren.",
+        "Ein gelöschtes Dokument lässt sich nicht wiederherstellen. Ein archiviertes ist aus seinem Ordner verschwunden, aber seine Versionen bleiben erhalten.",
+        "Agenten folgen denselben Zugriffsregeln wie Personen. Ein Agent, der in einen Bereich nicht hineindarf, kann dessen Inhalt nicht lesen, wer auch immer fragt.",
+        "Verbundene KI-Apps wie ChatGPT und Claude können Ihre Dokumente in Ihrem Namen lesen und bearbeiten. Siehe <connect>ChatGPT und Claude verbinden</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumente in der Ansicht Spalten: Durchsuchen, Meine Dokumente und das Menü Frühjahr nebeneinander.",
+      "caption": "Spalten: Jeder Ordner öffnet sich neben dem, von dem Sie kamen."
+    },
+    "tree": {
+      "alt": "Dokumente in der Ansicht Baum, mit dem geöffneten Dokument Startplan neben dem Ordnerbaum.",
+      "caption": "Baum: jeder Ordner links, das geöffnete Dokument rechts."
+    },
+    "list": {
+      "alt": "Die Ansicht Liste eines Ordners, mit Änderungsdatum, Größe und Art für jeden Eintrag.",
+      "caption": "Liste: ein Ordner, mit Daten, Größen und Arten."
+    },
+    "newSpace": {
+      "alt": "Der Dialog Bereich erstellen mit Name, Sichtbarkeitsoptionen und Agenten.",
+      "caption": "Bereich erstellen: ein Name, wer ihn sehen kann und welche Agenten darin arbeiten können."
+    },
+    "newMenu": {
+      "alt": "Das Menü Neu: Ordner, Dokument, Tabelle, Wireframe und Hochladen.",
+      "caption": "Neu legt einen Ordner, ein Dokument, eine Tabelle oder einen Wireframe an oder lädt Dateien hoch."
+    },
+    "archive": {
+      "alt": "Der Inhalt eines Archivs in einem Dialog, mit einer Schaltfläche Entpacken.",
+      "caption": "Schauen Sie in ein Archiv und entpacken Sie es dann in einen Ordner daneben."
+    },
+    "versions": {
+      "alt": "Der Versionsverlauf, der eine frühere Version von Startplan mit der aktuellen vergleicht.",
+      "caption": "Der Versionsverlauf markiert, was sich geändert hat. Als neue Version wiederherstellen holt eine frühere zurück."
+    },
+    "share": {
+      "alt": "Der Dialog Teilen für Startplan mit einer Person, die bearbeiten kann.",
+      "caption": "Aus Meine Dokumente teilen: Wählen Sie eine Person und ob sie anzeigen oder bearbeiten darf."
+    },
+    "menu": {
+      "alt": "Das Menü eines Dokuments: Öffnen, Bearbeiten, Informationen, Teilen, Versionsverlauf, Umbenennen, Verschieben nach, Link kopieren und Löschen.",
+      "caption": "Klicken Sie mit der rechten Maustaste auf ein beliebiges Dokument oder einen Ordner für dessen Menü."
+    },
+    "select": {
+      "alt": "Einträge in einem Ordner ausgewählt, zwei davon angehakt, mit den Schaltflächen ZIP herunterladen, Verschieben nach und Löschen.",
+      "caption": "Dokumente auswählen: ein ZIP herunterladen, mehrere auf einmal verschieben oder löschen."
+    },
+    "phoneFolder": {
+      "alt": "Ein Ordner mit Dokumenten auf einem Telefon.",
+      "caption": "Ein Ordner auf einem Telefon."
+    },
+    "phoneDocument": {
+      "alt": "Ein Dokument auf einem Telefon geöffnet, oben mit Link teilen und unten mit Bearbeiten.",
+      "caption": "Ein Dokument auf einem Telefon, mit Link teilen."
+    },
+    "project": {
+      "alt": "Die Docs eines Projekts, mit seinen Ordnern im Projektmenü und einem leeren Ordner, bereit für Dateien.",
+      "caption": "Die Docs eines Projekts: derselbe Ordner wie in Dokumente, innerhalb des Projekts."
+    }
+  }
+}

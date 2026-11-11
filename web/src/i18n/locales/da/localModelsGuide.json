@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "En agents svar skrives af en model. Typisk er det en model, din organisation tilbyder gennem Nessie, betalt med teamcredits. Nessie Computer lader i stedet en agent bruge AI fra en af dine computere: en AI-plan, du allerede betaler for, eller en model, der kører på din egen hardware.",
+      "Agenten bliver i Nessie under alle omstændigheder: dens instruktioner, værktøjer, tilladelser og samtaler flytter sig ikke. Kun skrivningen af hvert svar sker et andet sted."
+    ]
+  },
+  "kinds": {
+    "title": "To forskellige ting",
+    "text": [
+      "De ligner hinanden i modellisten, men de er ikke det samme, og forskellen betyder noget for, hvor dine data ender."
+    ],
+    "terms": [
+      {
+        "term": "Din egen AI-plan: Codex eller Claude Code",
+        "meaning": "Codex eller Claude Code er installeret og logget ind på din computer. Nessie Computer giver den hver forespørgsel, og programmet sender den til OpenAI eller Anthropic under din egen plan. Modellen kører i deres cloud, ikke på din computer. Nessie tager intet gebyr og bruger ingen teamcredits til det."
+      },
+      {
+        "term": "En model, du hoster: Ollama eller en anden modelserver",
+        "meaning": "Modellens vægte kører på hardware, du styrer: Ollama, eller en hvilken som helst server, der svarer på OpenAI chat-API'et, fx llama.cpp, LM Studio, vLLM eller Strata. Den kan stå på selve computeren eller på en anden maskine på dit lokale netværk. Forespørgsler går fra Nessie Computer til den server og ingen andre steder."
+      }
+    ],
+    "after": [
+      "I begge tilfælde bygger Nessie stadig forespørgslen, så agentens kontekst — samtalen og det, den læste til opgaven — rejser til den computer, og med en plan videre til OpenAI eller Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>AI på folks egne computere</strong>: om folk overhovedet må bruge AI på deres egne computere. Kun organisationsejere og administratorer.",
+      "Nessie Computer på computeren, teamet øverst, derefter fanen <strong>AI</strong>: Claude Code og Codex under <strong>På denne computer</strong>, og <strong>Modelservere</strong>.",
+      "Agentens fane <strong>Indstillinger</strong> › <strong>Model</strong>, under <strong>Dine computere</strong>: hvor du vælger den.",
+      "<strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>AI-inferensudbyder</strong>: hver computers lokale modeller, med <strong>Sæt lokale modeller på pause</strong> og <strong>Afbryd lokale modeller</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Nessie Computer installeret på computeren og tilføjet det team, du arbejder i. Se <setup>Opsæt Nessie Computer</setup>.",
+      "Til en plan: Codex eller Claude Code installeret og logget ind på den computer.",
+      "Til en hostet model: Ollama eller en anden modelserver kører, med den model, du vil have indlæst. Nessie henter eller starter aldrig en model for dig.",
+      "En agent, du ejer. Kun computerens ejer kan vælge dens AI til deres egne agenter."
+    ]
+  },
+  "allow": {
+    "title": "Tillad AI på folks egne computere",
+    "text": [
+      "En organisationsejer eller administrator gør dette én gang. Det tillader opsætningen og intet mere: ingen computer eller model vælges af det."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>AI-modeller</strong>, med din organisation valgt under <strong>Hvis AI-modeller</strong>.",
+      "Under <strong>AI på folks egne computere</strong> slår du <strong>Lad folk bruge AI på deres egne computere</strong> til. Den står nu til <strong>Til for alle</strong>.",
+      "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås AI på folks egne computere for alle teams</strong> til."
+    ],
+    "after": [
+      "Vælg et team under <strong>Hvis AI-modeller</strong> for kun at sætte det for det team. Et team kan ikke slå til, hvad organisationen har slået fra, og et team, der er sat af en låst organisation, viser <strong>Låst af organisationen</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Brug Codex eller Claude Code",
+    "steps": [
+      "På computeren logger du ind på Codex eller Claude Code én gang: kør <code>codex</code> eller <code>claude</code> i en terminal.",
+      "Åbn Nessie Computer, vælg teamet, og åbn <strong>AI</strong>. Under <strong>På denne computer</strong> viser programmet den konto, det er logget ind på, og <strong>Gør tilgængelig</strong> er slået til.",
+      "I Nessie åbner du agentens <strong>Indstillinger</strong> › <strong>Model</strong>. Under <strong>Dine computere</strong> vælger du <strong>Codex på</strong> eller <strong>Claude Code på</strong> og computerens navn.",
+      "Læs noten under feltet — dine prompts og svar går til OpenAI eller Anthropic under din plan — og gem."
+    ],
+    "after": [
+      "Mere detalje, herunder hvad du skal gøre, når den er logget ud: <agents>Kør den på Codex eller Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computers fane AI for ét team: Claude Code logget ind med Gør tilgængelig slået til, Codex ikke installeret, ingen ChatGPT-planer og én modelserver, Studio GPU, online med den model, den rapporterer.",
+      "caption": "Fanen AI viser, hvad denne computer tilbyder det valgte team: Claude Code og Codex med deres egne logins, og de modelservere, du har tilføjet."
+    }
+  },
+  "server": {
+    "title": "Tilføj en modelserver",
+    "text": [
+      "Ollama på sin sædvanlige port på selve computeren findes af sig selv. Enhver anden server — eller Ollama et andet sted — tilføjer du én gang med dens adresse."
+    ],
+    "steps": [
+      "På computeren åbner du Nessie Computer, vælger teamet og åbner <strong>AI</strong>.",
+      "Under <strong>Modelservere</strong> trykker du på <strong>Tilføj en modelserver</strong>.",
+      "<strong>Navn</strong>: et hvilket som helst navn, du genkender, fx „Studio GPU“. Det er navnet på listen over modeller hos agenten.",
+      "<strong>Serveradresse</strong>: adressen på dens API, normalt sluttende med <code>/v1</code>. En server på denne computer på port 8080 er <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hvor den kører</strong>: <strong>På denne computer</strong>, eller <strong>På mit lokale netværk</strong> for en anden maskine.",
+      "<strong>API-nøgle (valgfri)</strong>: kun hvis din server beder om en.",
+      "Tryk på <strong>Gem server</strong>. Når serveren svarer, viser den <strong>Online</strong> med de modeller, den rapporterer."
+    ],
+    "after": [
+      "<strong>Tjek forbindelser</strong> spørger hver server igen. <strong>Administrér</strong> på en server ændrer dens navn, adresse eller nøgle, eller fjerner den.",
+      "Nessie bruger de modeller, serveren siger, den har, med den kontekststørrelse og billedunderstøttelse, den rapporterer. Adressen bør være en rigtig modelserver på din hardware, ikke et relæ til en cloud-tjeneste; Nessie kan ikke se forskel."
+    ],
+    "figure": {
+      "alt": "Nessie Computers fane AI, med formularen Modelserver åben: Navn, Serveradresse, Hvor den kører sat til På denne computer, og en valgfri API-nøgle.",
+      "caption": "Tilføj en modelserver én gang pr. team på den computer. Agentens modelliste viser så hver model, den rapporterer."
+    }
+  },
+  "network": {
+    "title": "En server på en anden maskine",
+    "text": [
+      "Vælg <strong>På mit lokale netværk</strong>, når modellen kører på en anden maskine, fx en GPU-boks på kontoret. Kun computeren med Nessie Computer har brug for det; servermaskinen behøver intet fra Nessie, men den skal lytte på en adresse, den computer kan nå, ikke kun på sin egen loopback."
+    ],
+    "items": [
+      "Accepteret: loopback, private adresser (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) og private IPv6-adresser (<code>fc00::/7</code>), eller et navn, der kun løses til disse.",
+      "Afvist: offentlige adresser, link-local-adresser og VPN-intervaller uden for disse, fx Tailscales <code>100.x.x.x</code>. Et navn, der løses til en blanding af private og offentlige adresser, afvises også.",
+      "Computeren med Nessie Computer skal være tændt og forbundet, for at agenten kan bruge serveren."
+    ]
+  },
+  "choose": {
+    "title": "Vælg den til en agent",
+    "steps": [
+      "Åbn agentens fane <strong>Indstillinger</strong>, og gå til <strong>Model</strong>.",
+      "Åbn modelfeltet. Under <strong>Dine computere</strong> vælger du modellen; en model fra en server, du har tilføjet, får serverens navn, fx „Studio GPU · qwen3:8b“. Skriver du i feltet, søges der på begge navne.",
+      "Gem. Agentens side siger derefter, hvor den kører."
+    ],
+    "after": [
+      "Der er ingen godkendelse på computeren: at vælge og gemme er godkendelsen, og kun computerens ejer kan gøre det."
+    ]
+  },
+  "check": {
+    "title": "Tjek at det virker",
+    "steps": [
+      "Spørg agenten om noget kort i dens samtale.",
+      "Tjek at den svarer, og at samtalens sidehoved eller dens side navngiver computeren, den kører på.",
+      "Hvis den ikke svarer, læs beskeden under dens modelfelt, computerens <strong>AI, der kører på denne computer</strong> under <strong>Admin</strong> › <strong>Computere</strong>, og <strong>AI-inferensudbyder</strong> i dine indstillinger. Ordene forklares nedenfor."
+    ],
+    "after": [
+      "En computer, der viser <strong>Online</strong>, er ikke det samme som, at dens modeller er tilgængelige: forbindelsen og modelserverne rapporterer hver for sig. Så længe Nessie Computer kører, prøver den af sig selv at genforbinde, så åbn den i stedet for at afbryde computeren eller tilføje den igen."
+    ]
+  },
+  "share": {
+    "title": "Lad dit team bruge den",
+    "text": [
+      "En teamagent, der kører på din computer, svarer dine kolleger kun, mens du deler den computer med alle i teamet: <strong>Alle i</strong> dit team, i computerens menu <strong>Adgang</strong> i listen Computere eller på fanen <strong>Personer</strong>. Dine kolleger ser så „Kører på“ computeren, delt med dit team. Slår du delingen fra, venter deres næste besked på dig.",
+      "Alle deler computerens kapacitet, normalt én forespørgsel ad gangen. Forespørgsler venter på tur; ingen kommer først."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Modelserveren svarede og rapporterede sine modeller."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer eller modelserveren svarer ikke. Et kort forbindelsesbrud retter sig automatisk, når computeren og modelserveren igen kan nås; du behøver ikke oprette forbindelse igen eller vælge modellen igen. Forbliver den offline, skal du åbne Nessie Computer på den computer og tjekke, at serveren kører."
+      },
+      {
+        "term": "Ingen modeller rapporteret",
+        "meaning": "Serveren svarede, men listede ingen modeller. Indlæs en model på den, og tryk derefter på <strong>Tjek forbindelser</strong>."
+      },
+      {
+        "term": "Lokal model optaget — nye beskeder venter på tur",
+        "meaning": "Nogen andens forespørgsel kører på den computer. Din kører næst."
+      },
+      {
+        "term": "Lokal model ikke delt med dit team",
+        "meaning": "Agenten kører på en kollegas computer, som de ikke har delt med teamet. Kun de kan dele den."
+      },
+      {
+        "term": "Vælg igen",
+        "meaning": "Modellen ændrede sig eller forsvandt fra serveren. Vælg den igen i agentens modelfelt, og gem."
+      },
+      {
+        "term": "Logget ud, Slået fra på, Ikke til stede",
+        "meaning": "For Codex og Claude Code: log ind igen, slå <strong>Gør tilgængelig</strong> til igen, eller installér programmet. Se <agents>Kør den på Codex eller Claude Code</agents>."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "Nogen trykkede på <strong>Sæt lokale modeller på pause</strong>, eller computerens ejer satte den på pause. Genoptag den dér."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En agent på din computer falder aldrig tilbage til en cloudmodel. Er computeren slukket, siger agenten dig hvorfor og venter.",
+      "Codex og Claude Code er ikke lokale modeller. De kører i OpenAIs og Anthropics cloud på din plan.",
+      "En computer tilføjet til to organisationer beholder separate modelservere og tilladelser for hver.",
+      "Op til 32 modelservere kan gemmes pr. team på en computer.",
+      "Ændrer du en servers adresse eller fjerner den, betyder det, at agentens model skal vælges igen; den flytter aldrig selv til en anden server."
+    ]
+  }
+}

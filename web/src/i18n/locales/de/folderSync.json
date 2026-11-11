@@ -1,0 +1,87 @@
+{
+  "intro": "Die Ordnersynchronisierung hält eine Kopie der Dokumente Ihres Teams in einem Ordner auf Ihrem eigenen Computer. Ändern Sie dort eine Datei, erhält Nessie die Änderung; ändern Sie sie in Nessie, folgt der Ordner. Nutzen Sie das, um in Ihren gewohnten Apps zu arbeiten oder Ihre Dokumente offline griffbereit zu haben.",
+  "sections": {
+    "where": {
+      "title": "Wo Sie es finden",
+      "items": [
+        "Auf Ihrem Computer: die App <strong>Nessie Computer</strong> → <strong>Dokumente</strong>.",
+        "In Nessie: <strong>Admin</strong> → <strong>Computer</strong> → Ihr Computer → <strong>Synchronisation</strong>.",
+        "In Dokumente zeigt ein Hinweis unten auf dem Bildschirm <strong>Synchronisiert auf</strong> Ihren Computer oder dass die Synchronisation Sie braucht. Drücken Sie darauf, um die Seite Synchronisation zu öffnen."
+      ]
+    },
+    "before": {
+      "title": "Bevor Sie beginnen",
+      "items": [
+        "Installieren Sie Nessie Computer auf dem Computer und verbinden Sie ihn mit Ihrem Konto. Siehe <computers>Nessie Computer einrichten</computers>.",
+        "Der Computer muss nur Ihnen gehören. Die Synchronisation wird auf einem mit einem Team geteilten Computer nicht angeboten."
+      ]
+    },
+    "turnOn": {
+      "title": "Einschalten",
+      "steps": [
+        "Öffnen Sie in Nessie Computer <strong>Dokumente</strong>.",
+        "Drücken Sie <strong>Ordner wählen…</strong> und wählen Sie, wohin die Dokumente sollen. Nessie schlägt einen Nessie-Ordner in Ihrem Ordner Dokumente vor.",
+        "Schalten Sie <strong>Eine Kopie halten von</strong> den Dokumenten Ihres Teams <strong>auf diesem Computer</strong> ein. Enthält der Ordner bereits Dateien, fragt die App, ob sie zu Nessie hinzugefügt werden sollen.",
+        "Drücken Sie <strong>In Nessie erlauben</strong>. Nessie öffnet die Seite <strong>Synchronisation</strong> Ihres Computers, die <strong>Wartet auf Sie</strong> anzeigt.",
+        "Lesen Sie, was Erlauben bedeutet, und drücken Sie dann <strong>Synchronisation auf diesem Computer erlauben</strong>. Die erste Kopie startet; die Seite zeigt <strong>Startet</strong>, dann <strong>Synchronisiert</strong>, dann <strong>Auf dem neuesten Stand</strong>."
+      ],
+      "after": [
+        "Mit dem Erlauben handelt die Synchronisation in Ihrem Namen: Sie kopiert jedes Dokument, das Sie in diesem Team lesen können, auch sensible und eingeschränkte, und schreibt Ihre Änderungen mit Ihrem Zugriff zurück. Die Kopien auf dem Computer sind nicht verschlüsselt, daher kann jeder, der das Benutzerkonto dieses Computers nutzen kann, sie lesen."
+      ]
+    },
+    "what": {
+      "title": "Was im Ordner liegt",
+      "items": [
+        "<strong>Ordner</strong> erscheinen als Ordner, einer für jeden Bereich und jedes Projekt, das Sie lesen können, mit Ihren eigenen Dokumenten unter Meine Dokumente.",
+        "<strong>Hochgeladene Dateien</strong> behalten ihr ursprüngliches Format und werden in beide Richtungen synchronisiert, wenn Sie sie bearbeiten dürfen.",
+        "<strong>Dokumente</strong> werden zu Markdown-Dateien (.md) und werden in beide Richtungen synchronisiert. Ein Dokument mit Formatierungen, die eine Markdown-Datei nicht enthalten kann, ist auf dem Computer schreibgeschützt.",
+        "<strong>Tabellen</strong> werden zu .xlsx-Dateien ihrer zuletzt gespeicherten Version und sind auf dem Computer schreibgeschützt. Bearbeiten Sie sie in Nessie."
+      ],
+      "after": [
+        "Nicht kopiert werden: die eigenen Dokumente der Agenten, einzeln mit Ihnen geteilte Dokumente, archivierte Dokumente, Links und Verknüpfungen sowie Dateien über 5 GB. Eine brandneue Tabelle erscheint, sobald ihre erste Version gespeichert ist."
+      ]
+    },
+    "decide": {
+      "title": "Wann die Synchronisation Sie braucht",
+      "text": [
+        "Die Synchronisation klärt die meisten Dinge von selbst. Wenn sie es nicht kann, zeigt die Seite Synchronisation <strong>Sie werden benötigt</strong>, und der Hinweis in Dokumente sagt, dass die Synchronisation Sie braucht."
+      ],
+      "items": [
+        "<strong>Ihre Entscheidung nötig</strong> – eine Datei wurde an beiden Orten gleichzeitig geändert. Beide Fassungen bleiben erhalten. Drücken Sie <strong>Meine behalten</strong>, <strong>Nessies behalten</strong> oder <strong>Dokument öffnen</strong>, um zuerst nachzusehen.",
+        "<strong>Löschungen warten auf Sie</strong> – viele Dateien wurden auf dem Computer gleichzeitig gelöscht. Nessie behält sie, bis Sie <strong>Dateien wiederherstellen</strong> oder <strong>In Nessie ebenfalls löschen</strong> wählen.",
+        "<strong>Hinweise der Synchronisation</strong> – was die Synchronisation selbst geklärt hat, etwa eine Bearbeitung einer schreibgeschützten Datei, die daneben aufbewahrt wurde. Drücken Sie <strong>Verwerfen</strong>, sobald Sie einen gelesen haben."
+      ],
+      "after": [
+        "Nessie Computer hat eine eigene Liste <strong>Zu prüfende Dateien</strong> für dieselben Entscheidungen und bewahrt Dateien, die die Synchronisation entfernt hat, 30 Tage unter <strong>Gelöschte Dateien</strong> auf."
+      ]
+    },
+    "stop": {
+      "title": "Pausieren oder ausschalten",
+      "items": [
+        "<strong>Pausieren</strong> hält alles an, was zwischen Nessie und dem Computer bewegt wird, bis Sie <strong>Fortsetzen</strong> drücken.",
+        "<strong>Ausschalten</strong> beendet die Synchronisation. Die Dateien, die bereits auf dem Computer liegen, bleiben dort; nichts wird gelöscht."
+      ]
+    },
+    "words": {
+      "title": "Was die Begriffe bedeuten",
+      "items": [
+        "<strong>Auf dem neuesten Stand</strong> – der Ordner entspricht Nessie.",
+        "<strong>Synchronisiert</strong> – Dateien werden auf den neuesten Stand gebracht.",
+        "<strong>Sie werden benötigt</strong> – etwas wartet auf Ihre Entscheidung.",
+        "<strong>Pausiert</strong> – Sie haben sie pausiert.",
+        "<strong>Gestoppt</strong> – die Synchronisation kann nicht mehr in Ihrem Namen handeln, etwa weil sich Ihr Zugriff geändert hat. Drücken Sie <strong>Erneut erlauben</strong>.",
+        "<strong>Offline</strong> – der Computer ist nicht verbunden. Änderungen warten auf beiden Seiten.",
+        "<strong>Ordner fehlt</strong> oder <strong>Datenträger voll</strong> – beheben Sie es auf dem Computer, dann läuft die Synchronisation weiter."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Die Synchronisation umfasst jeweils ein Team und alles darin, was Sie lesen können. Einzelne Ordner können Sie nicht auswählen.",
+        "Dateien können nicht zwischen Bereichen im synchronisierten Ordner verschoben werden. Verschieben Sie sie stattdessen in Nessie.",
+        "Organisationsinhaber und Administratoren können sehen, dass ein Computer synchronisiert, und sie ausschalten, aber nie die Dateinamen sehen.",
+        "Alles Weitere zu Dokumenten finden Sie unter <documents>Dokumente</documents>."
+      ]
+    }
+  }
+}

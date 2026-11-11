@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Glacann gníomhaire taighde díolacháin liosta de chuideachtaí atá agat cheana sna Doiciméid, faigheann sé amach cé hé gach ceann acu, coinníonn sé an méid a fuair sé sa CRM, agus scríobhann sé céad teachtaireacht do gach ceann is fiú teagmháil a dhéanamh leis. Fanann na teachtaireachtaí i <strong>Clients</strong> › <strong>Bosca Amach</strong> go léann duine iad agus go mbrúnn sé Seol. Ní théann rud ar bith amach leis féin.",
+      "Socraíonn an treoir seo ceann ó thús, ritheann sí cuideachta amháin mar thástáil, agus ansin méadaíonn sí. Is grúdlann é an sampla, Rush, a bhfuil a ghníomhaire ag taighde tábhairní agus ag scríobh chuig na tiarnaí talún."
+    ]
+  },
+  "pieces": {
+    "title": "Na píosaí, agus cén fáth go bhfuil gach ceann ar leith",
+    "text": [
+      "Ní féidir le gníomhaire ach an méid a thugann tú dó. Is cead ar leith é gach ceann de seo: ní chasann ceann amháin ar cheann eile riamh."
+    ],
+    "terms": [
+      {
+        "term": "An gníomhaire",
+        "meaning": "Gníomhaire comhroinnte le treoracha don jab seo. Ní féidir ach le gníomhaire comhroinnte teachtaireachtaí don Bhosca Amach a ullmhú."
+      },
+      {
+        "term": "A mhúnla",
+        "meaning": "An AI a scríobhann a fhreagraí. Oibríonn aon mhúnla a thairgeann d’eagraíocht; déanann múnla cumasach taighde níos fearr. Féach <agents>Roghnaigh a mhúnla</agents>."
+      },
+      {
+        "term": "An foinse sna Doiciméid",
+        "meaning": "An fillteán a shealbhaíonn do liosta cuideachtaí, roinnte leis an ngníomhaire faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, agus a uirlisí <strong>Bunús eolais</strong> agus <strong>Scarbhileoga</strong> chun é a léamh."
+      },
+      {
+        "term": "Uirlisí taighde",
+        "meaning": "<strong>Cuardach gréasáin</strong> agus <strong>Tarraing gréasán</strong> faoi <strong>Gréasán & taighde</strong>, ionas gur féidir leis láithreáin chuideachtaí agus clárlanna poiblí a léamh."
+      },
+      {
+        "term": "Uirlisí CRM",
+        "meaning": "Uirlisí <strong>DeepCRM</strong> a léann, a chruthaíonn agus a nuashonraíonn taifid agus nótaí. Oibríonn sé sa CRM mar an duine a d’iarr."
+      },
+      {
+        "term": "Cainéal custaiméara",
+        "meaning": "An seoladh ríomhphoist nó an uimhir ghutháin as a bhfágfaidh na teachtaireachtaí. Caithfidh an gníomhaire a bheith curtha leis an gcainéal sin."
+      },
+      {
+        "term": "Uirlisí an Bhosca Amach",
+        "meaning": "<strong>Ullmhaigh teachtaireachtaí custaiméirí</strong>, <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus <strong>Athscríobh teachtaireachtaí custaiméirí</strong>. Cuireann siad teachtaireachtaí sa Bhosca Amach; ní sheolann ceann acu aon rud."
+      }
+    ],
+    "after": [
+      "Níl ríomhaire mar chuid den jab seo. Tá an liosta sna Doiciméid agus tá an taighde ar an ngréasán, mar sin fág ríomhairí as mura dteastaíonn clár uait nach rithfidh ach ansiúd."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "An gníomhaire: <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Comhroinnte</strong>, ansin a chluaisíní <strong>Rochtain</strong> agus <strong>Socruithe</strong>.",
+      "An fhoinse: <strong>Docs</strong>, an fillteán a bhfuil do liosta ann, ansin <strong>Roinnt & socruithe</strong>.",
+      "An cainéal: <strong>Admin</strong> › <strong>Clients</strong>, ansin leathanach an chainéil.",
+      "An toradh: <strong>Clients</strong> › <strong>Bosca Amach</strong> › <strong>Le athbhreithniú</strong>, agus na taifid i <strong>Clients</strong> › <strong>Teagmhálaithe</strong> agus <strong>Gnólachtaí</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Do liosta cuideachtaí sna Doiciméid: scarbhileog le líne amháin do gach cuideachta agus, go hidéalach, ID seasta do gach líne. Féach <spreadsheets>Scarbhileoga</spreadsheets>.",
+      "Cáipéis ghearr a deir cad a dhíolann tú agus cad is féidir leat a mhaíomh: táirgí, cad a dhéanann siad, agus cad nach ngealltar. Níor cheart d’aon teachtaireacht ón ngníomhaire rud a deir nach bhfuil ann.",
+      "CRM na foirne. Féach <crm>Teagmhálaithe agus an CRM</crm>.",
+      "Cainéal ríomhphoist nó uimhir ghutháin i Clients as a bhfágfaidh na teachtaireachtaí. Féach <channels>Cainéil custaiméirí</channels>.",
+      "Úinéir nó riarthóir eagraíochta le haghaidh na n-uirlisí nach féidir ach leosan a dheonú."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh an gníomhaire",
+    "steps": [
+      "Úsáid an athraitheoir foirne chun an fhoireann a roghnú a oibreoidh an gníomhaire di. Tarlaíonn gach rud thíos sa fhoireann sin.",
+      "Oscail <strong>Admin</strong> › <strong>Gníomhairí</strong> agus brúigh <strong>Gníomhaire nua</strong>.",
+      "Déan cur síos ar an jab do Dhearthóir na nGníomhairí, mar shampla: “Gníomhaire comhroinnte a dhéanann taighde ar thábhairní ón liosta atá againn sna Doiciméid, a choinníonn an méid a aimsíonn sé sa CRM agus a ullmhaíonn ríomhphost tosaigh dúinn le seiceáil. Ní sheolann sé rud ar bith riamh.” Déan <strong>Comhroinnte</strong> de.",
+      "Seiceáil an t-ainm, na treoracha agus an tsamhail sa <strong>Dréacht</strong>, ansin cruthaigh é. Léirítear é faoi <strong>Comhroinnte</strong>."
+    ],
+    "after": [
+      "Tuilleadh ar ghníomhairí a chruthú agus a shocrú: <agents>Gníomhairí</agents>."
+    ]
+  },
+  "source": {
+    "title": "Tabhair dó an liosta sna Doiciméid",
+    "steps": [
+      "Oscail <strong>Docs</strong> agus an fillteán a bhfuil an liosta agus do dhoiciméad tairisceana ann.",
+      "Oscail <strong>Roinnt & socruithe</strong>. Faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, roghnaigh an gníomhaire agus fan go n-imíonn <strong>Ag sábháil…</strong>.",
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, seiceáil go bhfuil uirlisí <strong>Bunús eolais</strong> agus <strong>Scarbhileoga</strong> ar siúl. Gan iad ní féidir leis an bhfillteán a tugadh dó a oscailt."
+    ],
+    "after": [
+      "Roinn an t-aon fhillteán amháin a theastaíonn don jab, ní spás iomlán. Ní fheiceann an gníomhaire ach an méid a roinneann tú leis."
+    ]
+  },
+  "research": {
+    "title": "Lig dó taighde a dhéanamh",
+    "text": [
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>gréasáin</strong> agus cas ar <strong>Cuardach gréasáin</strong> agus <strong>Tarraing gréasán</strong>. Is leor sin chun láithreáin chuideachtaí, eolairí agus clárlanna poiblí gnó a léamh."
+    ],
+    "after": [
+      "Teastaíonn brabhsálaí ó láithreán a theastaíonn logáil isteach uaidh, nó nach taispeánann a ábhar do tharraingt shimplí. Is deonú ar leith é sin ó úinéir nó riarthóir eagraíochta: féach <browsers>Gníomhairí le brabhsálaithe</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lig dó an méid a aimsíonn sé a choinneáil",
+    "steps": [
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, faigh an rannóg <strong>DeepCRM</strong>.",
+      "Cas ar na grúpaí chun taifid a léamh agus chun taifid agus nótaí a chruthú agus a nuashonrú. Fág scriosadh as.",
+      "Teastaíonn úinéir nó riarthóir ó uirlis atá marcáilte <strong>As go dtí go dtugann úinéir nó riarthóir deonú di</strong> chun í a chasadh air."
+    ],
+    "after": [
+      "Oibríonn an gníomhaire sa CRM mar an duine a d’iarr air, mar sin ní féidir leis taifead a bhaint amach nach féidir leis an duine sin a bhaint amach."
+    ]
+  },
+  "channel": {
+    "title": "Nasc leis an gcainéal as a bhfágfaidh na teachtaireachtaí",
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Clients</strong> agus an cainéal ríomhphoist nó an uimhir ghutháin as a bhfágfaidh na teachtaireachtaí.",
+      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong> agus roghnaigh é. Ar chainéal ríomhphoist roghnaigh <strong>Ar iarraidh</strong>: “Léann agus dréachtaíonn sé nuair a iarrtar air. Athbhreithnigh an ríomhphost agus brúigh Seol tú féin.” Ar chainéil eile is <strong>Cabhraíonn nuair a iarrtar</strong> an t-ainm ar an ról céanna.",
+      "Brúigh <strong>Cuir gníomhaire leis</strong>. Coinnigh aon ghníomhaire atá ag freagairt don chainéal cheana; ní chabhraíonn an gníomhaire seo ach nuair a iarrtar air.",
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>custaiméir</strong> agus seiceáil go bhfuil <strong>Ullmhaigh teachtaireachtaí custaiméirí</strong>, <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus <strong>Athscríobh teachtaireachtaí custaiméirí</strong> ar siúl."
+    ],
+    "after": [
+      "Is dhá chéim ar leith iad na huirlisí agus an cainéal. Má tá na huirlisí ar siúl ach nach bhfuil an gníomhaire ar an gcainéal, níl aon áit aige chun teachtaireachtaí a ullmhú uaithi.",
+      "Tá cainéal ríomhphoist a bhfuil <strong>Léamh amháin</strong> air fós go maith don jab seo: is féidir teachtaireachtaí a ullmhú agus a athbhreithniú. Teastaíonn <strong>Gníomhachtaigh seoladh</strong> ó Nessie ina dhiaidh sin chun seoladh uaidh, agus ar ríomhphost brúann duine Seol i gcónaí."
+    ],
+    "figure": {
+      "alt": "Rannóg na ngníomhairí de leathanach cainéil: gach gníomhaire lena ról, agus sraith chun ceann eile a chur leis agus Cabhraíonn nuair a iarrtar roghnaithe.",
+      "caption": "Cuir an gníomhaire leis an gcainéal leis an ról nach gcabhraíonn ach nuair a iarrtar air. Ceadaíonn duine rud ar bith a sheolfadh sé."
+    }
+  },
+  "brief": {
+    "title": "Tabhair dó an jab: cuideachta amháin ar dtús",
+    "text": [
+      "Scríobh chuig an ngníomhaire i gcainéal ina bhfuil sé, nó brúigh <strong>Oscail comhrá</strong> ar a leathanach. Tosaigh le cuideachta amháin, ionas gur féidir leat gach céim a sheiceáil sula n-iontaobhaíonn tú fiche ceann dó. Abair cá bhfuil an liosta, cad atá le taifeadadh, conas é a scríobh, agus cad nach ndéanfaidh sé. Mar shampla:"
+    ],
+    "example": "Déan taighde ar thábhairne amháin ón liosta “Tábhairní le taighde a dhéanamh” sna Doiciméid › Díolachán, ag tosú leis an gcéad líne. Léigh ár dtairiscint i “Cad a dhíolaimid” agus ná maígh rud ar bith nach bhfuil ann. Seiceáil an bhfuil an tábhairne fós ag trádáil agus cé a reáchtálann é, ag úsáid a láithreáin ghréasáin agus clárlann an ghnó. Coinnigh an branda, an áit agus an chuideachta a oibríonn í ar leith. Sula gcruthaíonn tú rud ar bith, cuardaigh an CRM don tábhairne de réir ainm, seoladh agus uimhir chuideachta. Sábháil an méid a fhaighsean, leis an seoladh foinse, an dáta ar léigh tú é agus cé chomh cinnte is atá tú, agus tabhair faoi deara an méid nach bhfuair tú. Ansin ullmhaigh ríomhphost amháin i mBéarla le go n-athbhreithnímid é, chuig seoladh a fhoilsíonn an tábhairne, agus seol chuig an tábhairne é mura bhfuil a fhios agat cé a léann é. Luaigh an líne a d’úsáid tú. Ná seol rud ar bith.",
+    "after": [
+      "Ainmnigh an fhoinse bheacht. Léann gníomhaire a tugadh fillteán doiciméad an méid a chuireann tú air; is féidir le gníomhaire gan fhoinse ceann eile a aimsiú."
+    ]
+  },
+  "run": {
+    "title": "Cad a fheiceann tú agus é ag obair",
+    "items": [
+      "Taispeánann an comhrá an gníomhaire ag obair, leis an uirlis a úsáideann sé: <strong>Ag úsáid Léamh Leabhair Oibre KB</strong> don liosta, <strong>Ag úsáid Cuardach Gréasáin</strong> agus <strong>Ag úsáid Tarraing Gréasáin</strong> don taighde, <strong>Ag úsáid DeepCRM</strong> do thaifid, ansin <strong>Ullmhaigh teachtaireachtaí custaiméirí</strong>.",
+      "Tá <strong>Sos</strong> agus <strong>Stad</strong> ar fáil i gcónaí. Is féidir leat scríobh chuige agus é ag obair, mar shampla chun an chuideachta a roghnaigh sé a cheartú.",
+      "Nuair a bhíonn sé críochnaithe, freagraíonn sé leis an méid a fuair sé agus cá ndeachaigh sé sábháilte, agus cárta le <strong>Athbhreithnigh sa Bhosca Amach</strong>."
+    ]
+  },
+  "review": {
+    "title": "Seiceáil an taighde agus an teachtaireacht",
+    "steps": [
+      "Oscail an taifead a ainmníonn an gníomhaire i <strong>Clients</strong> agus léigh an méid a shábháil sé. Seiceáil dhá fhíric nó trí cinn i gcoinne a bhfoinsí.",
+      "Brúigh <strong>Athbhreithnigh sa Bhosca Amach</strong> ar a chárta, nó oscail <strong>Clients</strong> › <strong>Bosca Amach</strong> › <strong>Le athbhreithniú</strong>.",
+      "Oscail an teachtaireacht. Tagann sí ar dtús, leis an duine a bhfuil sí dó. Faoi, taispeánann <strong>Cén fáth an teachtaireacht seo</strong> cén fáth ar roghnaigh an gníomhaire iad, cad a fuair sé agus an fhianaise a d’úsáid sé. Seiceáil go dtagann an fhianaise ar an líne cheart agus ar an gcuideachta cheart.",
+      "Cuir na focail in eagar más maith leat, ansin seol é, sceidealaigh é, nó fág é don duine a fhreagraíonn an cainéal sin."
+    ],
+    "after": [
+      "Focail mhícheart? <strong>Seol ar ais chuig an ngníomhaire…</strong> le nóta. Léann an gníomhaire é le <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus tugann sé athscríobh ar ais, marcáilte <strong>Athscríobhta</strong>.",
+      "Fianaise mhícheart, mar shampla an líne mhícheart nó an chuideachta mhícheart? Ní athraíonn athscríobh ach an t-ábhar, an téacs agus an chúis, ní an fhianaise. Brúigh <strong>Scipeáil</strong>, inis don ghníomhaire cad a bhí mícheart, agus iarr air teachtaireacht ionadaíoch a ullmhú mar iarratas nua, ag rá ina chúis cén teachtaireacht a ionadaíonn sé. Tá an seoladh sin sa iarratas sean cheana agus ní ghlacfaidh sé faoi dhó é. Fanann teachtaireacht scipeáilte faoi <strong>Scipeáilte</strong>; tá sí curtha ar leataobh, ní scriosta."
+    ],
+    "figure": {
+      "alt": "Bosca Amach: ríomhphoist ullmhaithe le hathbhreithniú ar thaobh na láimhe clé, ceann amháin oscailte ar thaobh na láimhe deise, an ríomhphost ar dtús, ansin cén fáth ar roghnaigh an gníomhaire an duine sin, an méid a fuair sé agus a fhianaise.",
+      "caption": "Taispeánann gach teachtaireacht ullmhaithe cúiseanna agus fianaise an ghníomhaire. Is leis an duine Scipeáil, Seol ar ais chuig an ngníomhaire…, Sceidealaigh… agus Seol ríomhphost araon."
+    }
+  },
+  "learn": {
+    "title": "Ceartaigh uair amháin é, agus coinnigh an ceacht",
+    "text": [
+      "Nuair a cheartaíonn tú an gníomhaire, iarr air go soiléir an ceacht don jab seo a shábháil, mar shampla: “Sábháil seo mar riail chun tábhairní a thaighde.” Sábhálann sé é le <strong>Cuimhne a shábháil</strong> agus is féidir leis a léamh ar ais duit; iarr air, agus seiceáil an focal.",
+      "Coinnítear ceacht a shábháiltear mar seo i seomra foirne ar mhaithe leis an ngníomhaire sin agus an seomra sin. Is féidir obair ina dhiaidh sin sa seomra sin tarraingt air, fiú nuair a bhíonn foghlaim uathoibríoch an ghníomhaire as. Is nóta é a léann an gníomhaire, ní athrú ar an tsamhail, agus ní dhéanann sé an gníomhaire chun cuimhneamh ar gach comhrá.",
+      "Ní gá go liostálfar ceachtaí ó sheomra comhroinnte ar chluaisín <strong>Cuimhní</strong> an ghníomhaire faoi <strong>Leatsa</strong> nó faoi <strong>Comhroinnte leis an bhfoireann</strong>: taispeánann siadsan an méid a d’fhoghlaim an gníomhaire leatsa go pearsanta agus an méid a choinníonn sé don fhoireann ar fad. Ní chiallaíonn cluaisín folamh go bhfuarthas ceacht ar iarraidh; iarr ar an ngníomhaire é a léamh ar ais. Féach <memories>Cad a chuimhníonn sé air</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Méadaigh tar éis tástála maithe",
+    "steps": [
+      "Ritheann cuideachta amháin agus seiceáil an méid ar fad: an taifead, na foinsí, an teachtaireacht agus a fhianaise. Socraigh na treoracha, nó sábháil ceacht, do rud ar bith a bhí mícheart.",
+      "Ritheann roinnt eile, mar shampla cúig, in iarraidh amháin, agus seiceáil iad ar an gcaoi chéanna.",
+      "Ansin iarr an líon iomlán. Abair cé mhéad cuideachta is cuí, agus go bhfuil cuideachta a dhiúltaíonn sé fós taifeadta, leis an gcúis, agus go gcuirtear ionad di ón liosta céanna."
+    ],
+    "after": [
+      "Coinníonn glao ullmhúcháin amháin 25 teachtaireacht ar a mhéad, agus iarraidh amháin suas le 1,000. Iarr ar an ngníomhaire jab mór a choinneáil in aon iarraidh amháin: liostálann an Bosca Amach é faoi <strong>Iarrataí</strong> mar jab amháin ansin. Ní chuirtear teachtaireacht chuig seoladh atá cheana san iarraidh le chéile arís."
+    ]
+  },
+  "quality": {
+    "title": "Cad is taighde maith ann",
+    "items": [
+      "<strong>Coinnítear an áit, an branda agus an chuideachta ar leith.</strong> Is féidir le tábhairne ainm grúdlainne a iompar agus a bheith á reáchtáil ag duine eile. Seiceáil cé a oibríonn é sula ainmníonn tú iad.",
+      "<strong>Baineann teagmhálaithe leis an áit ar aimsíodh iad.</strong> Is leis an áit féin a bhosca isteach poiblí nó a uimhir chódaithe, ní leis an úinéir: coinnigh leis an ngnó é, ní ar thaifead duine. Gan seoltaí buailte amach.",
+      "<strong>Scríobh chuig an duine a léann an seoladh.</strong> Mura bhfuil a fhios ag duine ar bith cé a léann bosca isteach na háite, seol chuig an áit, ní chuig duine ainmnithe.",
+      "<strong>Ciallaíonn dátaí an rud a deir siad.</strong> Ní hé dáta clárúcháin cuideachta an dáta a ghlac a húinéir seilbh ar an tábhairne seo.",
+      "<strong>Ag trádáil anois, seiceáilte anois.</strong> Is seanscéal é stádas scarbhileoige; is fianaise iad clár reatha nó uaireanta oscailte.",
+      "<strong>Tá foinse ag gach fíric:</strong> an seoladh, an dáta a léadh é, agus cé chomh cinnte is atá an gníomhaire. Scríobhtar síos freisin an méid nár aimsíodh.",
+      "<strong>Coinnítear cuideachtaí diúltaithe.</strong> Dúnta, dúbailte nó as raon feidhme, fanann an taighde agus an chúis sa CRM.",
+      "<strong>Cuardaítear taifid sula gcruthaítear iad,</strong> de réir ainm, seolta agus uimhir chuideachta.",
+      "<strong>Ní mhaíonn an teachtaireacht ach an méid a dhíolann tú,</strong> gan praghsanna, sábhálacha ná dátaí nach bhfuil i do dhoiciméad tairisceana."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Ar iarraidh",
+        "meaning": "Ról an ghníomhaire ar chainéal ríomhphoist: léann agus dréachtaíonn sé ach nuair a iarrtar air, agus brúann duine Seol."
+      },
+      {
+        "term": "Léamh amháin",
+        "meaning": "Cainéal ríomhphoist a léann Nessie ach nach seoltar uaidh fós. Oibríonn teachtaireachtaí a ullmhú fós."
+      },
+      {
+        "term": "Le athbhreithniú",
+        "meaning": "Teachtaireacht ullmhaithe ag fanacht le duine sa Bhosca Amach."
+      },
+      {
+        "term": "Leis an ngníomhaire",
+        "meaning": "Teachtaireacht a sheol tú ar ais le nóta, ag fanacht le hathscríobh an ghníomhaire."
+      },
+      {
+        "term": "Athscríobhta",
+        "meaning": "Athscríobh an ghníomhaire ar theachtaireacht a sheol tú ar ais, ag fanacht in aice le do nóta."
+      },
+      {
+        "term": "Scipeáilte",
+        "meaning": "Curtha ar leataobh gan seoladh. Tugann <strong>Athbhreithnigh arís</strong> ar ais é."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní sheolann ullmhúchán rud ar bith. Ní féidir ach le duine a fhreagróidh ar an gcainéal sin a theachtaireachtaí a sheoladh.",
+      "Insíonn <strong>Seiceáil rochtain</strong> ar chluaisín <strong>Rochtain</strong> an ghníomhaire, i bhfocail shoiléire, cad is féidir leis a shroicheadh agus cén fáth.",
+      "Ritheann taighde an ghníomhaire ar a mhúnla agus úsáideann sé creidmheasanna d’fhoirne, mura rithfidh a mhúnla ar ríomhaire de do chuid féin: féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
+      "Is teachtaireachtaí d’aon duine amháin iad teachtaireachtaí an Bhosca Amach. Chun an teachtaireacht chéanna a sheoladh chuig liosta iomlán, úsáid baisc chur chun cinn: féach <outreach>Cur chun cinn agus an Bosca Amach</outreach>."
+    ]
+  }
+}

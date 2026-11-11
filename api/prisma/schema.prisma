@@ -1893,6 +1893,7 @@ model Organization {
   executorConversationLeases       ExecutorConversationLease[]
   executorStandingPolicies         ExecutorStandingPolicy[]
   agentTicketWork                  AgentTicketWork[]
+  agentTicketWorkEffects           AgentTicketWorkEffect[]
   agentTodoTemplates               AgentTodoTemplate[]
   agentTodos                       AgentTodo[]
   agentMailboxes                   AgentMailbox[]
@@ -5910,6 +5911,11 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// Explicit sponsorship snapshot; ordinary ownerOrigin does not imply this authorization.
+  boardResearchAuthorization Json? @map("board_research_authorization")
+  researchReadyEventId String? @map("research_ready_event_id") @db.Uuid
+  researchHandoffWorkId String? @map("research_handoff_work_id") @db.Uuid
+  researchHandoffState String? @map("research_handoff_state")
   /// Original narrow owner authorizer; never refreshed from mutable trigger configuration.
   ownerOrigin Json? @map("owner_origin")
   goalRevision Int @default(0) @map("goal_revision")
@@ -6010,6 +6016,43 @@ model AgentTicketWork {
   @@index([startedByUserId])
   @@index([startedByEventId])
   @@map("agent_ticket_work")
+}
+
+/// Retained intent for a sponsored CRM call, including after task/work deletion.
+/// Stable references and hashes only; CRM values remain at the provider and in normal run evidence.
+/// Work/run/tool references deliberately have no cascading foreign key: an unknown effect must keep
+/// serial ownership even when its old ticket or run is deleted. Tenant deletion is the retention boundary.
+model AgentTicketWorkEffect {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  workId String @map("work_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  executorToken String @map("executor_token") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  authorizationId String @map("authorization_id") @db.Uuid
+  /// Original product authorization references survive loss of the run, ticket or rule. No credentials or profiles.
+  authorizationSnapshot Json @map("authorization_snapshot")
+  registryEntryId String @map("registry_entry_id") @db.Uuid
+  fingerprint String
+  argumentsHash String @map("arguments_hash")
+  providerRequestId String @map("provider_request_id")
+  providerTool String @map("provider_tool")
+  /// Readback requires the pinned provider readOnlyHint and explicit human selection; never inferred from a name.
+  kind String
+  /// dispatched | observed | unknown | reconciled. No generic failure proves not-applied.
+  state String @default("dispatched")
+  resultHash String? @map("result_hash")
+  reconciledByEventId String? @map("reconciled_by_event_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  settledAt DateTime? @map("settled_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, toolCallId])
+  @@index([organizationId, agentId, state])
+  @@index([workId, state])
+  @@map("agent_ticket_work_effects")
 }
 
 /// A one-off "check back in N minutes" wake an agent sets for itself
@@ -11917,6 +11960,8 @@ model LocalInferenceChallenge {
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
 model LocalInferenceAttempt {
+  /// Explicit board-local source references, separate from personal/cloud authority and encrypted prompt bytes.
+  boardResearchInputAuthority Json? @map("board_research_input_authority")
   inferenceSource    Json?                      @map("inference_source")
   personalAuthority Json?                      @map("personal_authority")
   personalDelegationSnapshot Json?             @map("personal_delegation_snapshot")

@@ -1,0 +1,92 @@
+{
+  "intro": "Ketika agen menggunakan peramban — untuk memesan, memesan barang, memposting, atau mencari sesuatu di situs web — Anda dapat mengamati setiap langkahnya dari percakapan, menjaga peramban tetap di jendelanya sendiri selagi Anda mengerjakan hal lain, dan mengambil alih kapan saja. Agen menunggu selama Anda memegang kendali dan melanjutkan saat Anda mengembalikannya.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Dalam percakapan.</strong> Selagi agen menggunakan peramban, gambar langsungnya berada di pojok kanan bawah percakapan, di atas kotak pesan.",
+      "<strong>Kolom Peramban.</strong> Tekan <strong>Peramban</strong> di bilah sisi kanan percakapan dengan agen. Di ponsel, <strong>Peramban</strong> ada di header percakapan.",
+      "<strong>Peramban Anda sendiri.</strong> Buka percakapan Anda dengan diri sendiri dan tekan <strong>Peramban</strong>. Di sinilah Anda masuk ke akun-akun yang digunakan agen Anda.",
+      "<strong>Siapa yang boleh menggunakan peramban.</strong> Buka agen, lalu <strong>Akses</strong>, dan temukan sakelar <strong>Peramban</strong> di bawah <strong>Peramban cloud</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "steps": [
+      "Hubungkan akun peramban cloud. Akun Anda sendiri ada di <strong>Akun terhubung</strong> dalam pengaturan Anda; pemilik atau admin organisasi menghubungkan akun perusahaan atau tim di bawah <strong>Koneksi perusahaan</strong>. Nessie menjalankan peramban cloud di Browserbase.",
+      "Aktifkan <strong>Peramban</strong> di tab <strong>Akses</strong> agen. Agen yang tidak memilikinya tidak pernah membuka peramban.",
+      "Masuk sekali ke akun yang harus digunakan agen, seperti dijelaskan di <signIn>Masuk dan kata sandi</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Amati saat bekerja",
+    "text": "Gambar di pojok adalah peramban agen, secara langsung. Di bawahnya, satu baris menyebutkan siapa yang memegang kendali — <strong>Ada memegang kendali</strong> selagi agen bekerja — dengan tombol <strong>Ambil alih</strong> di sampingnya. Tekan gambar untuk membuka peramban di kolom Peramban, tempat tampilannya lebih besar.",
+    "alt": "Sebuah percakapan dengan agen Ada. Di pojok kanan bawah, gambar langsung kecil dari peramban miliknya di situs maskapai penerbangan, dengan tulisan “Ada memegang kendali” dan tombol Ambil alih di bawahnya.",
+    "caption": "Ada memesan penerbangan; percakapan menampilkan peramban miliknya di pojoknya."
+  },
+  "dot": {
+    "title": "Sembunyikan, perkecil, atau lepaskan ke jendela",
+    "text": "Arahkan kursor ke titik kecil di pojok kanan atas gambar, dan titik itu terbuka menjadi tiga tombol:",
+    "items": [
+      "<strong>Merah — Sembunyikan pratinjau.</strong> Menyembunyikan gambar untuk peramban ini. Agen tetap berjalan, dan peramban berikutnya yang dibukanya akan muncul lagi. Tekan <strong>Peramban</strong> di bilah sisi untuk melihat yang ini.",
+      "<strong>Kuning — Perkecil pratinjau.</strong> Melipat gambar menjadi pil kecil di pojok yang sama. Tekan pil untuk memunculkan gambar kembali.",
+      "<strong>Hijau — Buka di jendelanya sendiri.</strong> Memindahkan peramban ke jendela yang dapat Anda letakkan di mana saja di layar."
+    ],
+    "alt": "Gambar peramban dengan titik di pojoknya terbuka menjadi tombol merah, kuning, dan hijau.",
+    "caption": "Titik itu terbuka menjadi Sembunyikan pratinjau, Perkecil pratinjau, dan Buka di jendelanya sendiri."
+  },
+  "window": {
+    "title": "Simpan di jendela tersendiri",
+    "text": "Jendela tetap berada di atas jendela Anda yang lain, sehingga Anda dapat terus mengamati selagi bekerja di aplikasi lain. Di Nessie Desktop, ini adalah jendela dari aplikasi; di Chrome dan Edge, ini adalah jendela gambar-dalam-gambar milik peramban. Safari dan Firefox tidak dapat membuatnya, jadi di sana Anda menggunakan kolom Peramban. Selama jendela terbuka, gambar di pojok menyingkir; gambar itu kembali saat Anda menutup jendela.",
+    "videoLabel": "Seseorang mengamati agen Ada memesan penerbangan, memindahkan peramban miliknya ke jendela sendiri, membesarkan jendela itu, mengambil alih untuk memilih kursi, lalu mengembalikannya.",
+    "videoCaption": "Tindakan agen dalam video ini telah diskenariokan, di situs maskapai penerbangan fiktif.",
+    "sizesTitle": "Yang muncul pada setiap ukuran",
+    "sizes": [
+      "<strong>Kecil:</strong> halamannya saja. Arahkan kursor ke sana untuk melihat siapa yang memegang kendali dan tombol <strong>Ambil alih</strong>.",
+      "<strong>Lebih lebar:</strong> <strong>Kembali</strong>, <strong>Maju</strong>, <strong>Muat ulang</strong>, alamat halaman, dan siapa yang memegang kendali.",
+      "<strong>Lebih besar:</strong> tab agen di sepanjang bagian atas juga. Bilah tersebut mengambil warna dari halaman yang ditampilkannya."
+    ],
+    "sizesAlt": "Jendela peramban yang sama dalam tiga ukuran: hanya halaman; halaman dengan kembali, maju, muat ulang, dan alamat; dan halaman dengan tab di sepanjang bagian atas juga."
+  },
+  "take": {
+    "title": "Ambil alih dan kembalikan",
+    "steps": [
+      "Tekan <strong>Ambil alih</strong> — pada gambar di pojok, di kolom Peramban, atau di jendela. Dari pojok, peramban terbuka layar penuh.",
+      "Baris sekarang menampilkan <strong>Anda memegang kendali</strong>, dan garis hijau di sekeliling jendela menunjukkan halaman itu milik Anda. Klik, gulir, dan ketik seperti di peramban Anda sendiri; jendela yang lebih besar juga memberi Anda alamat, tab, serta Kembali, Maju, dan Muat ulang.",
+      "Agen menunggu: apa pun yang dicobanya di peramban akan ditolak sampai Anda mengembalikannya. Agen tetap membaca percakapan, jadi beri tahu apa yang Anda ubah.",
+      "Tekan <strong>Kembalikan ke Ada</strong>. Agen melanjutkan dari halaman sebagaimana Anda tinggalkan."
+    ],
+    "alt": "Jendela peramban dengan tulisan “Anda memegang kendali” dan tombol Kembalikan ke Ada, garis hijau di sekeliling jendela, dan kursi 12A telah dipilih di halaman maskapai.",
+    "someone": "Jika baris menampilkan <strong>Orang lain memegang kendali</strong>, ada orang lain yang sedang menggunakan peramban. <strong>Ambil alih</strong> tetap abu-abu sampai mereka mengembalikannya."
+  },
+  "signIn": {
+    "title": "Masuk dan kata sandi",
+    "items": [
+      "<strong>Masuk sekali.</strong> Buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong>, pilih <strong>Tim</strong>, lalu masuk ke akun seperti biasa. Nessie meminta Anda mengonfirmasi bahwa masuk tersebut dibagikan kepada seluruh tim. Sejak saat itu, agen dengan akses peramban bekerja di akun tersebut.",
+      "<strong>Yang pribadi tetap pribadi.</strong> Pilih <strong>Pribadi</strong> untuk akun Anda sendiri. Akun itu hanya digunakan dalam percakapan pribadi Anda dengan agen Anda sendiri.",
+      "<strong>Kata sandi tetap pada orangnya.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, agen meminta Anda dengan kartu dalam percakapan. Apa yang Anda ketik langsung masuk ke kolom di halaman itu; agen tidak pernah melihatnya, dan itu tidak disimpan dalam percakapan."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "note": "Ada adalah nama agen dalam contoh ini.",
+    "items": [
+      { "term": "Ada memegang kendali", "meaning": "Agen sedang bekerja di peramban. Anda dapat mengamati, atau mengambil alih." },
+      { "term": "Anda memegang kendali", "meaning": "Anda sedang menggunakan peramban. Agen menunggu sampai Anda mengembalikannya." },
+      { "term": "Anda memegang kendali di jendela lain", "meaning": "Anda mengambil alih di jendela atau tab lain. <strong>Ambil alih di sini</strong> memindahkannya ke sini." },
+      { "term": "Orang lain memegang kendali", "meaning": "Orang lain sedang menggunakan peramban. Anda dapat mengamati sampai mereka mengembalikannya." },
+      { "term": "Tidak ada yang memegang kendali", "meaning": "Peramban terbuka dan tidak ada yang sedang menggunakannya." },
+      { "term": "Hanya lihat", "meaning": "Anda dapat mengamati peramban ini tetapi tidak dapat menggunakannya; hanya pemilik pribadinya yang dapat." },
+      { "term": "Peramban ditutup", "meaning": "Agen telah selesai dengan peramban. Jendela tersendiri menutup sendiri beberapa saat kemudian." }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Gambar di pojok diperbarui setiap satu setengah detik; kolom Peramban dan jendela tersendiri diperbarui lebih sering.",
+      "Gambar di pojok hanya untuk mengamati. Jika Anda menutup jendela tempat Anda bekerja, kendali Anda berakhir dengan sendirinya dan agen dapat melanjutkan.",
+      "Di ponsel, atau saat percakapan sangat sempit, tidak ada gambar di pojok; gunakan <strong>Peramban</strong> di header percakapan.",
+      "Tangkapan layar dan berkas yang diunduh agen disimpan di Dokumen, tempat tim Anda dapat melihatnya.",
+      "Nessie Browser, peramban yang dibangun ke dalam Nessie di komputer Anda sendiri, sudah terbuka sebagai jendela tersendiri. Peramban ini belum menampilkan gambar di percakapan."
+    ]
+  }
+}

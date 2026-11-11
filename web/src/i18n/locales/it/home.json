@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Fallo girare dove devono stare i tuoi dati.",
-        "text": "Ospita Nessie sull’infrastruttura che scegli — gratis per l’uso interno della tua organizzazione."
+        "text": "I clienti enterprise possono ospitare la piattaforma Nessie sull’infrastruttura della propria organizzazione. Installa Nessie Computer per collegare la tua macchina."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Richiedi un invito"
     },
     "selfHost": {
-      "title": "Preferisci ospitarlo tu?",
-      "text": "Usa Nessie per l’uso interno della tua organizzazione, sull’infrastruttura che scegli.",
-      "cta": "Guida all’hosting"
+      "title": "Hosting per aziende",
+      "text": "I clienti enterprise possono distribuire la piattaforma Nessie sulla propria infrastruttura. Per collegare la tua macchina, installa Nessie Computer.",
+      "cta": "Guida all’hosting per aziende"
     },
     "byo": {
       "title": "Porta i tuoi account AI",
@@ -336,7 +336,7 @@
       },
       {
         "value": "A tua scelta",
-        "label": "l’infrastruttura per l’uso interno della tua organizzazione"
+        "label": "dell’infrastruttura per l’hosting aziendale"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "dati",
         "value": "Realizzato in UE",
-        "detail": "La tua infrastruttura, i tuoi dati"
+        "detail": "Hosting aziendale sulla tua infrastruttura"
       }
     }
   },

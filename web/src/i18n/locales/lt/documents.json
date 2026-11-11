@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumentai — tai vieta, kur jūsų komanda laiko tai, ką užrašo: planus, pastabas, skaičiuokles, maketus ir kiekvieną įkeltą failą. Žmonės ir agentai dirba tuose pačiuose dokumentuose, pagal tas pačias prieigos taisykles, ir kiekvienas pakeitimas išsaugomas kaip versija, prie kurios galite grįžti.",
+  "sections": {
+    "find": {
+      "title": "Kur tai rasti",
+      "items": [
+        "<strong>Docs</strong> kairiajame šone atveria Dokumentus komandai, kurioje esate. Telefone tai <strong>Docs</strong> apatinėje juostoje.",
+        "Projekto dokumentai yra ir projekte: atidarykite <strong>Projektai</strong>, pasirinkite projektą ir atidarykite <strong>Docs</strong>.",
+        "Agento paties dokumentai yra Dokumentuose skiltyje <strong>Agentai</strong>.",
+        "Nuoroda, kurią kas nors jums atsiunčia į dokumentą, atveria jį tiesiogiai, jei galite jį matyti."
+      ]
+    },
+    "before": {
+      "title": "Prieš pradedant",
+      "text": [
+        "Nieko nereikia nustatyti. Kiekvienas asmuo nuo pradžių turi <strong>Mano dokumentus</strong>, o kiekvienas projektas turi savo aplanką. Matote tik savo komandos, kurioje esate, dokumentus; norėdami pamatyti kitos komandos, pakeiskite komandą."
+      ]
+    },
+    "browse": {
+      "title": "Naršykite savo dokumentus",
+      "text": [
+        "Kairiajame stulpelyje išvardytos vietos, kuriose gyvena dokumentai. Atidarius vieną, šalia atsiranda jos aplankai ir dokumentai. Kaip juos matyti, pasirinkite su <strong>Rodinys</strong> įrankių juostoje:"
+      ],
+      "items": [
+        "<strong>Stulpeliai</strong> — kiekvienas aplankas atsidaro naujame stulpelyje dešinėje, todėl visada matote, iš kur atėjote.",
+        "<strong>Medis</strong> — kiekvienas aplankas viename medyje kairėje, o šalia — atidarytas dokumentas.",
+        "<strong>Sąrašas</strong> — vienas aplankas vienu metu, su kiekvieno elemento pakeitimo data, dydžiu ir tipu."
+      ],
+      "after": [
+        "<strong>Rūšiuoti</strong> išrikiuoja aplanką pagal pavadinimą, pakeitimo datą, sukūrimo datą, dydį ar tipą. Juosta apačioje suskaičiuoja, kas yra aplanke, ir parodo, kiek organizacijos saugyklos yra panaudota."
+      ]
+    },
+    "places": {
+      "title": "Naujausi, Bendrinami su manimi, Mano dokumentai, Agentai ir erdvės",
+      "items": [
+        "<strong>Naujausi</strong> — tai, ką jūs ir jūsų komanda neseniai redagavote, naujausi pirmi.",
+        "<strong>Bendrinami su manimi</strong> — dokumentai, kuriais su jumis tiesiogiai pasidalino kiti. Šalia esantis skaičius juos suskaičiuoja.",
+        "<strong>Mano dokumentai</strong> — jūsų pačių dokumentai. Juos mato tik jūs ir tie, su kuriais jais bendrinate.",
+        "<strong>Projektai</strong> — po vieną aplanką kiekvienam projektui, kuriame esate. Jį mato visi projekto nariai.",
+        "<strong>Agentai</strong> — dokumentai, kuriuos saugo kiekvienas agentas. Juos gali skaityti asmenys, galintys matyti agentą.",
+        "<strong>Erdvės</strong> — bendri aplankai žmonių grupei, pavyzdžiui vienas visai įmonei."
+      ]
+    },
+    "spaces": {
+      "title": "Sukurkite erdvę",
+      "text": [
+        "Erdvė — tai bendras aplankas su savo prieiga. Naudokite ją dokumentams, kurie priklauso grupei, o ne vienam projektui ar vienam asmeniui."
+      ],
+      "steps": [
+        "Atidarykite Dokumentus ir pasirinkite <strong>Naujas</strong> → <strong>Erdvė…</strong>, arba paspauskite <strong>+</strong> šalia <strong>Erdvės</strong> medyje.",
+        "Suteikite <strong>Pavadinimą</strong>.",
+        "Pasirinkite jos <strong>Matomumą</strong>. <strong>Organizacija</strong> atveria ją visai komandai, o <strong>Projektas</strong> — visiems vieno projekto nariams. Erdvės <strong>Privati</strong>, <strong>Komanda</strong> ir <strong>Kanalas</strong> atviros tik žmonėms ir agentams, kuriuos pridedate.",
+        "Pažymėkite bet kuriuos <strong>Agentus</strong>, kurie turėtų galėti skaityti ir rašyti joje.",
+        "Paspauskite <strong>Sukurti erdvę</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Keiskite, kas yra erdvėje",
+      "text": [
+        "Atidarykite erdvę ir paspauskite <strong>Bendrinimas &amp; nustatymai</strong> (įrankių juostos bėgelių mygtukas) arba pasirinkite <strong>Bendrinimas &amp; nustatymai…</strong> iš jos meniu. Ten keičiate jos pavadinimą, aprašymą ir matomumą, pridedate ar pašalinate <strong>Žmones su prieiga</strong> ir <strong>Agentus su prieiga</strong>, ir įjungiate <strong>Riboti redagavimą</strong>, kad tik jūsų išvardyti žmonės galėtų ką nors keisti; visi kiti vis tiek gali skaityti. Kiekvienas pakeitimas išsaugomas, kai jį padarote."
+      ]
+    },
+    "create": {
+      "title": "Sukurkite dokumentą, skaičiuoklę ar maketą",
+      "steps": [
+        "Atidarykite aplanką, kuriame jis turi būti.",
+        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Skaičiuoklė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
+        "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; skaičiuoklė ar maketas atsidaro paruošti naudoti."
+      ],
+      "after": [
+        "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus kiekvienam iš jų."
+      ]
+    },
+    "write": {
+      "title": "Rašykite ir skelbkite dokumentą",
+      "steps": [
+        "Atidarykite dokumentą ir paspauskite <strong>Redaguoti</strong>.",
+        "Rašykite. Antraštės, sąrašai, lentelės, nuorodos ir paveikslėliai veikia, o pakeitimai išsaugomi rašant.",
+        "Paspauskite <strong>Skelbti</strong>, kai jis paruoštas kitiems, arba palikite kaip juodraštį. Paspauskite <strong>Atlikta</strong>, kad baigtumėte redaguoti."
+      ],
+      "items": [
+        "<strong>Juodraščiai.</strong> Dokumentas, pažymėtas <strong>Juodraštis</strong>, dar nepaskelbtas. Paieška jį randa tik tada, kai jis paskelbtas.",
+        "<strong>Žymos.</strong> Rašykite žymas po tekstu; kablelis ar tarpas paverčia kiekvieną į žymą, pagal kurią galima rasti dokumentus.",
+        "<strong>Nuorodos tarp dokumentų.</strong> Įveskite <strong>[[</strong> ir kito dokumento pavadinimo pradžią, kad susietumėte jį. Jei jo dar nėra, „Nessie“ siūlo jį sukurti. Dokumentas išvardija dokumentus, kurie į jį veda, skiltyje <strong>Nuoroda iš</strong>.",
+        "<strong>Priedai.</strong> <strong>Pridėti priedą</strong> dokumento apačioje prideda failą prie jo, neįdedant jo į aplanką.",
+        "<strong>Asistentas.</strong> Mygtukas <strong>Asistentas</strong> viršuje dešinėje atveria agentą šalia dokumento. Jis skaito dokumentą, kuriame esate, ir gali jį redaguoti už jus, per tą patį Redaguoti ir išsaugojimą, kurį naudojate jūs."
+      ]
+    },
+    "files": {
+      "title": "Įkelkite failus ir juos atverkite",
+      "steps": [
+        "Atidarykite aplanką ir pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong>, arba nutempkite failus iš savo kompiuterio į aplanką.",
+        "Stebėkite įkėlimo eigą aplanko apačioje. Vienu metu galite įkelti iki 500 failų ir iki 5 GB."
+      ],
+      "items": [
+        "<strong>Peržiūros.</strong> PDF, paveikslėliai, vaizdo, garso ir tekstiniai failai atsidaro Dokumentuose. Biuro failai, knygos ir kiti ilgi failai atsidaro kaip skaitomos teksto peržiūros, kurią galima ieškoti; atsisiųskite failą, kad matytumėte jo originalų išdėstymą.",
+        "<strong>Skaičiuoklių failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa skaičiuoklė, kurią galite redaguoti čia. Žr. <spreadsheets>Skaičiuoklės</spreadsheets>.",
+        "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
+        "<strong>Nauja failo versija.</strong> Pasirinkite <strong>Įkelti naują versiją…</strong> iš failo meniu. Senesnės versijos lieka jo istorijoje.",
+        "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>Peržiūrėti archyvo turinį</strong>. <strong>Išarchyvuoti</strong> įdeda juos į naują aplanką šalia jo."
+      ],
+      "after": [
+        "Paieška skaito tai, ką įkeliate. Failo <strong>Gauti informaciją</strong> nurodo, ar jis jau <strong>Ieškomas</strong>, o jei ne — kodėl; pavyzdžiui, juodraštis, paveikslėlis be teksto ar failas, per didelis skaityti."
+      ]
+    },
+    "wireframes": {
+      "title": "Maketai",
+      "text": [
+        "Maketas — tai klikinama svetainės ar programėlės eskizas: puslapiai, tarp kurių galima spustelėti, nubrėžti kaip <strong>Kortelės</strong> ar <strong>Eilutės</strong>. Pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong>, tada paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti; agentas redaguoja jį pokalbyje, kurį mato tik jūs, o visi, kas atidaro maketą, mato išsaugotą rezultatą. <strong>Atsisiųsti .wf.zip</strong> jį eksportuoja, o įkėlus tą failą jis vėl tampa redaguojamu maketu."
+      ]
+    },
+    "versions": {
+      "title": "Grįžkite prie ankstesnės versijos",
+      "steps": [
+        "Atidarykite dokumento meniu ir pasirinkite <strong>Versijų istorija</strong>, arba paspauskite laikrodžio mygtuką atidaryto dokumento apačioje.",
+        "Pasirinkite versiją. Dvi kolonos rodo, ką ji sakė ir ką dokumentas sako dabar, su pažymėtais skirtumais.",
+        "Paspauskite <strong>Atkurti kaip naują versiją</strong>, kad ją grąžintumėte. Dabartinis tekstas taip pat lieka istorijoje, todėl niekas neprarandama."
+      ],
+      "after": [
+        "<strong>Pavadinti šią versiją…</strong> dokumento redagavimo meniu suteikia dabartinei versijai pavadinimą, kad sąrašas tebūtų prasmingas ir po mėnesio. Failo istorija leidžia atsisiųsti bet kurią senesnę versiją."
+      ]
+    },
+    "comments": {
+      "title": "Komentarai ir pastabos",
+      "items": [
+        "<strong>Komentarai</strong> yra po dokumentu. Rašykite lauke <strong>Pridėti komentarą…</strong>, atsakykite, reaguokite ir <strong>Išspręskite</strong> giją, kai ji baigta; <strong>Atidaryti iš naujo</strong> ją grąžina.",
+        "<strong>Pastabos</strong> priklauso pastraipai. Pažymėkite tekstą ir paspauskite <strong>Pridėti pastabą</strong>; pastraipa lieka paryškinta. Jei vėliau kas nors ištrina tą tekstą, pastaba lieka sąraše, pažymėta kaip neturinti tėvinio teksto."
+      ],
+      "after": [
+        "Agentai skaito komentarus ir pastabas bei gali jas rašyti, todėl galite palikti agentui pastabą tiksliai ties sakiniu, kurį turite omenyje."
+      ]
+    },
+    "sharing": {
+      "title": "Kas ką gali matyti",
+      "text": [
+        "Tai, kur gyvena dokumentas, nusprendžia, kas gali jį matyti. Atidarykite <strong>Gauti informaciją</strong> arba <strong>Bendrinimas…</strong> jo meniu, kad paprastais žodžiais pamatytumėte atsakymą bet kuriam dokumentui."
+      ],
+      "items": [
+        "<strong>Mano dokumentai</strong> — tik jūs, ir visi, su kuriais bendrinate dokumentą.",
+        "<strong>Projekto Docs</strong> — visi projekto nariai. Norėdami pakeisti, kas juos mato, keiskite projekto narius; atskiro bendrinimo nėra.",
+        "<strong>Erdvė</strong> — žmonės, kuriuos leidžia jos matomumas ir nustatymai.",
+        "<strong>Agento dokumentai</strong> — žmonės, kurie gali matyti tą agentą."
+      ]
+    },
+    "share": {
+      "title": "Bendrinkite dokumentą iš Mano dokumentų",
+      "steps": [
+        "Dešiniu pelės mygtuku spustelėkite dokumentą, failą ar aplanką ir pasirinkite <strong>Bendrinimas…</strong>.",
+        "Pasirinkite asmenį skiltyje <strong>Pridėti asmenį…</strong>.",
+        "Pasirinkite <strong>Gali peržiūrėti</strong>, kad jis galėtų skaityti ir atsisiųsti, arba <strong>Gali redaguoti</strong>, kad galėtų ir keisti.",
+        "Paspauskite <strong>Atlikta</strong>. Jie iš karto mato jį skiltyje <strong>Bendrinami su manimi</strong>; niekam nereikia to patvirtinti."
+      ],
+      "after": [
+        "Kas gali redaguoti jūsų dokumentą, vis tiek negali jo bendrinti, perkelti, skelbti ar ištrinti. Jų pakeitimai išsaugomi kaip versijos jų vardu, o jūs juos paskelbiate. Aplanko bendrinimas bendrina viską jame, įskaitant vėliau pridėtus dalykus. Bendrinami dokumentai nepasirodo kito asmens paieškoje."
+      ]
+    },
+    "links": {
+      "title": "Siųskite nuorodą",
+      "text": [
+        "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atveria telefono bendrinimo langą. Nuoroda niekada nesuteikia prieigos: dokumentą gali atverti tik tie, kurie jau gali jį matyti."
+      ]
+    },
+    "organise": {
+      "title": "Pervadinkite, perkelkite ir ištrinkite",
+      "text": [
+        "Dešiniu pelės mygtuku spustelėkite bet kurį dokumentą ar aplanką — arba paspauskite jo mygtuką <strong>⋯</strong>, arba laikykite jutikliniame ekrane — ir gausite jo meniu."
+      ],
+      "items": [
+        "<strong>Pervadinti</strong> (F2) pakeičia jo pavadinimą vietoje.",
+        "<strong>Perkelti į…</strong> atveria aplanko pasirinkimo langą. Taip pat galite nutempti elementus ant aplanko. Jei perkėlimas pakeistų, kas jį mato, „Nessie“ praneša, kas jį matys vėliau, ir pirmiausia klausia.",
+        "<strong>Ištrinti</strong> vieną dokumentą ar mažą aplanką klausia vieną kartą. Ištrinant aplanką su daugiau turinio arba kelis elementus vienu metu, klausiama antrą kartą, nes tai visiems ištrina viską jame. Ištrynimo atšaukti negalima."
+      ]
+    },
+    "bulk": {
+      "title": "Atsisiųskite, perkelkite ar ištrinkite kelis vienu metu",
+      "steps": [
+        "Atidarykite aplanką ir paspauskite <strong>Pasirinkti dokumentus</strong>.",
+        "Pažymėkite norimus elementus arba <strong>Pasirinkti visus</strong>.",
+        "Paspauskite <strong>Atsisiųsti ZIP</strong>, <strong>Perkelti į…</strong> ar <strong>Ištrinti</strong>."
+      ],
+      "after": [
+        "ZIP talpina iki 500 elementų ir 60 MiB. Aplankai ateina su visu, ką matote jų viduje. Dokumentai ateina kaip Markdown ar HTML, skaičiuoklės — kaip .xlsx, maketai — kaip .wf.zip, o failai — kaip buvo įkelti. Jei vienas elementas nepavyksta perkelti ar ištrinti, kiti lieka atlikti ir galite bandyti likusius iš naujo."
+      ]
+    },
+    "phone": {
+      "title": "Jūsų telefone",
+      "text": [
+        "Dokumentai telefone veikia taip pat. Aplankai atsidaro po vieną; <strong>Naujas</strong> → <strong>Įkelti…</strong> prideda nuotraukas ir failus iš telefono į aplanką, kuriame esate, o <strong>Bendrinti nuorodą</strong> siunčia dokumentą per telefono bendrinimo langą."
+      ]
+    },
+    "project": {
+      "title": "Projekto Docs",
+      "text": [
+        "Kiekvienas projektas turi savo dokumentų aplanką, rodomą projekte skiltyje <strong>Docs</strong> ir Dokumentuose skiltyje <strong>Projektai</strong>. Tai tas pats aplankas abiejose vietose. Visi projekto nariai gali skaityti ir rašyti jame, taip pat ir agentai, dirbantys projekte."
+      ]
+    },
+    "agents": {
+      "title": "Agentai ir dokumentai",
+      "text": [
+        "Agentai naudoja Dokumentus taip, kaip žmonės, ir niekada nemato daugiau, nei leidžiama: agentas skaito erdvę tik tada, kai erdvės matomumas ar nustatymai jį įleidžia."
+      ]
+    },
+    "agentsRead": {
+      "title": "Paprašykite agento skaityti ar rašyti",
+      "text": [
+        "Pokalbyje paprašykite agento rasti, perskaityti, apibendrinti ar parašyti dokumentą. Jis ieško dokumentų, kuriuos gali skaityti, juos atveria ir atsako remdamasis jais. Kai jis rašo naują dokumentą, langas rodo tekstą, kuris atsiranda, kai agentas jį rašo; paspauskite <strong>Slėpti</strong>, kad galėtumėte dirbti, kol jis baigs, arba <strong>Stabdyti — nieko neišsaugoma</strong>, kad atšauktumėte. Kai jis išsaugomas, <strong>Atverti dokumentą</strong> nuveda į jį."
+      ]
+    },
+    "agentsReview": {
+      "title": "Peržiūrėkite, ką pakeitė agentas",
+      "text": [
+        "Dokumentas, kurį parengė agentas, pažymėtas <strong>Agento juodraštis</strong>, o aplanko įrankių juostoje rodomas <strong>Reikia peržiūros</strong> su laukiančių skaičiumi. Atverkite jį ir paspauskite <strong>Peržiūrėti pakeitimus</strong>, kad pamatytumėte, kas pasikeitė, <strong>Prašyti pakeitimų</strong>, kad pasakytumėte agentui komentare, arba <strong>Paskelbti</strong>. Kiekvienas agento atliktas redagavimas yra versija, todėl visada galite atkurti ankstesnę."
+      ]
+    },
+    "agentsLive": {
+      "title": "Žiūrėkite, kas yra dokumente",
+      "text": [
+        "Kai kiti — žmonės ar agentai — turi atvirą tą patį dokumentą ar skaičiuoklę, jų nuotraukos atsiranda viršuje, o jų vieta tekste pažymima. Užveskite pelę ant nuotraukos, kad pamatytumėte, kur jie yra."
+      ]
+    },
+    "triggers": {
+      "title": "Pasakykite agentui, kada dokumentas pasikeičia",
+      "text": [
+        "Agentas gali peržiūrėti projekto dokumentus kiekvieną kartą, kai kas nors juos išsaugo — tikrinti sutartį, atnaujinti santrauką ar pranešti kanalui, kas pasikeitė."
+      ],
+      "steps": [
+        "Projekto Docs arba erdvėje, kurią mato visa organizacija, dešiniu pelės mygtuku spustelėkite aplanką, dokumentą ar failą ir pasirinkite <strong>Pasakyti agentui, kai tai pasikeičia…</strong>.",
+        "Pasirinkite agentą ir kanalą, kuriame jis praneša.",
+        "Pasirinkite, kas jį pažadina: dokumentai, failai ar abu, su <strong>Kiekvienu išsaugojimu</strong> arba tik <strong>Paskelbus</strong>.",
+        "Nustatykite <strong>Tylos langą</strong>: kiek laiko agentas laukia po pirmo išsaugojimo, kad daugybė redagavimų taptų viena peržiūra.",
+        "Parašykite agento <strong>Instrukcijas</strong> ir išsaugokite."
+      ],
+      "after": [
+        "Dokumentas tuomet rodo <strong>Išsiųsta</strong> agentui peržiūrai ir <strong>Peržiūrėjo</strong>, kai jis į jį pažvelgia; <strong>Atverti peržiūros giją</strong> jo meniu atveria pokalbį. Jį pristabdote ar keičiate <strong>Administravimas</strong> → <strong>Automatizavimas</strong>. Agentas niekada nepabunda dėl savo paties redagavimų, o skaičiuoklės jo nepažadina."
+      ]
+    },
+    "sync": {
+      "title": "Laikykite kopiją savo kompiuteryje",
+      "text": [
+        "Su Nessie Computer programėle aplankas jūsų kompiuteryje gali laikyti jūsų komandos dokumentų kopiją, kuri abiem kryptimis išlieka suderinta. Žr. <folderSync>Sinchronizuoti dokumentus su kompiuteriu</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Ką reiškia žodžiai",
+      "items": [
+        "<strong>Juodraštis</strong> — dar nepaskelbtas. Paieška jį randa, kai jis paskelbiamas.",
+        "<strong>Agento juodraštis</strong> — agentas jį parašė ar pakeitė, o žmogus dar neperžiūrėjo.",
+        "<strong>Reikia peržiūros</strong> — šiame aplanke esantys agento juodraščiai, laukiantys jūsų.",
+        "<strong>Ieškomas</strong> — paieška gali jį rasti. <strong>Indeksuojama…</strong> reiškia, kad jis skaitomas; <strong>Neindeksuota</strong> nurodo, kodėl jo nerasti.",
+        "<strong>Gali peržiūrėti</strong> / <strong>Gali redaguoti</strong> — ką gali tas, su kuo bendrinate.",
+        "<strong>Sinchronizuota su</strong> — šių dokumentų kopija laikoma kompiuteryje."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Dokumentai priklauso vienai komandai. Niekas iš kitos komandos čia nepasirodo, net organizacijos savininkams ir administratoriams.",
+        "Ištrinto dokumento atkurti negalima. Archyvuotas dingsta iš savo aplanko, bet jo versijos išsaugomos.",
+        "Agentai laikosi tos pačios prieigos kaip žmonės. Agentas, kuris neleidžiamas į erdvę, negali skaityti jos turinio, kas bebūtų paprašęs.",
+        "Prijungtos DI programos, pavyzdžiui ChatGPT ir Claude, gali skaityti ir redaguoti jūsų dokumentus jūsų vardu. Žr. <connect>Prijunkite ChatGPT ir Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumentai Stulpelių rodinyje: Naršyti, Mano dokumentai ir Spring meniu paleidimo aplankas greta vienas kito.",
+      "caption": "Stulpeliai: kiekvienas aplankas atsidaro šalia to, iš kurio atėjote."
+    },
+    "tree": {
+      "alt": "Dokumentai Medžio rodinyje, su atidarytu dokumentu Paleidimo planas šalia aplankų medžio.",
+      "caption": "Medis: kiekvienas aplankas kairėje, atidarytas dokumentas dešinėje."
+    },
+    "list": {
+      "alt": "Aplanko Sąrašo rodinys, su pakeitimo data, dydžiu ir tipu kiekvienam elementui.",
+      "caption": "Sąrašas: vienas aplankas, su datomis, dydžiais ir tipais."
+    },
+    "newSpace": {
+      "alt": "Erdvės kūrimo dialogas su Pavadinimu, Matomumo pasirinkimais ir Agentais.",
+      "caption": "Erdvės kūrimas: pavadinimas, kas ją mato ir kurie agentai gali joje dirbti."
+    },
+    "newMenu": {
+      "alt": "Meniu Naujas: Aplankas, Dokumentas, Skaičiuoklė, Maketas ir Įkelti.",
+      "caption": "Naujas prideda aplanką, dokumentą, skaičiuoklę ar maketą arba įkelia failus."
+    },
+    "archive": {
+      "alt": "Archyvo turinys, išvardytas dialoge, su mygtuku Išarchyvuoti.",
+      "caption": "Pažiūrėkite archyvo vidų, tada išarchyvuokite jį į aplanką šalia."
+    },
+    "versions": {
+      "alt": "Versijų istorija, lyginanti ankstesnę Paleidimo plano versiją su dabartine.",
+      "caption": "Versijų istorija pažymi, kas pasikeitė. Atkurti kaip naują versiją grąžina ankstesnę."
+    },
+    "share": {
+      "alt": "Paleidimo plano bendrinimo dialogas su vienu asmeniu, kuris gali redaguoti.",
+      "caption": "Bendrinimas iš Mano dokumentų: pasirinkite asmenį ir ar jis gali peržiūrėti ar redaguoti."
+    },
+    "menu": {
+      "alt": "Dokumento meniu: Atverti, Redaguoti, Gauti informaciją, Bendrinimas, Versijų istorija, Pervadinti, Perkelti į, Kopijuoti nuorodą ir Ištrinti.",
+      "caption": "Dešiniu pelės mygtuku spustelėkite bet kurį dokumentą ar aplanką, kad gautumėte meniu."
+    },
+    "select": {
+      "alt": "Elementų pasirinkimas aplanke: du pažymėti elementai ir mygtukai Atsisiųsti ZIP, Perkelti į ir Ištrinti.",
+      "caption": "Pasirinkite dokumentus: atsisiųskite ZIP, perkelkite ar ištrinkite kelis vienu metu."
+    },
+    "phoneFolder": {
+      "alt": "Dokumentų aplankas telefone.",
+      "caption": "Aplankas telefone."
+    },
+    "phoneDocument": {
+      "alt": "Dokumentas, atidarytas telefone, viršuje Bendrinti nuorodą, apačioje Redaguoti.",
+      "caption": "Dokumentas telefone su Bendrinti nuorodą."
+    },
+    "project": {
+      "alt": "Projekto Docs, su jo aplankais projekto meniu ir tuščiu aplanku failams.",
+      "caption": "Projekto Docs: tas pats aplankas kaip Dokumentuose, projekto viduje."
+    }
+  }
+}

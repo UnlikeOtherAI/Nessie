@@ -1,0 +1,46 @@
+{
+  "intro": "Caitheann foirne bogearraí laethanta iomlána sa spás idir plean agus cód ag obair: an plean a iompú ina ticéid, gach tasc a shocrú, agus fanacht le cúntóir códaithe a stop dhá uair an chloig ó shin chun ceist amháin a chur nach bhfaca éinne. In Nessie, scríobhann gníomhaire ar a dtugann tú CTO na ticéid, oibríonn sé orthu ar do ríomhairí féin le Claude Code nó Codex, agus sroicheann gach ceist a chuireann sé tú cibé áit a bhfuil tú.",
+  "plan": {
+    "title": "Iompaíonn an CTO plean ina ticéid",
+    "text": "Abair leis an CTO cad is mian leat a thógáil, ina chomhrá nó i gcainéal an tionscadail. Fiafraíonn sé cad is gá dó a fháil amach, ansin scríobhann sé na ticéid ar chlár do thionscadail — cur síos, liostaí seiceála, lipéid agus an colún ceart — chun go léifidh tú iad sula dtosaíonn rud ar bith. Má tá deonú oibreoir an tionscadail aige, socraíonn sé clár, colúin agus sreafaí oibre ticéad nua leat freisin, leis na cearta cruinne atá agatsa agus gan níos mó."
+  },
+  "machines": {
+    "title": "Téann ticéid chuig do mheaisíní féin",
+    "text": "Tosaíonn an obair nuair a deir tú. Sann ticéad don CTO, nó bog go dtí an colún a thógann a shreabhadh oibre suas as é, agus osclaíonn sé Claude Code, Codex nó uirlis eile suiteáilte ar cheann de na ríomhairí a fhéadann sé a úsáid: an Mac tógála san oifig, bosca Linux, do ghlúinríomhaire féin. Oibríonn sé i do stór le huirlisí agus logálacha isteach an ríomhaire sin, leanann sé an sreabhadh oibre a scríobh an Bainisteoir Tionscadail leat, agus bogann sé an ticéad ar aghaidh nuair a bhíonn sé críochnaithe.",
+    "steps": [
+      "<strong>Plean.</strong> Déanann tú cur síos ar an obair; scríobhann an CTO na ticéid.",
+      "<strong>Sann.</strong> Sanntar ticéad duit, nó tarraingíonn tú isteach sa cholún tógála é.",
+      "<strong>Tóg.</strong> Osclaíonn an CTO seisiún códaithe ar ríomhaire a fhéadann sé a úsáid.",
+      "<strong>Freagair.</strong> Iarrann sé ort sula rithfidh sé ordú nó go n-athróidh sé comhaid; ceadaíonn tú ó Dev.",
+      "<strong>Athbhreithnigh.</strong> Bogtar an ticéad go Athbhreithniú, agus seiceálann tú an toradh."
+    ]
+  },
+  "dev": {
+    "title": "Gach seisiún, beo, agus tusa a fhreagraíonn air",
+    "text": "Is é Dev an fhuinneog ar gach rud. Liostálann sé gach seisiún códaithe ar na ríomhairí is féidir leat a shroicheadh, agus na cinn a fhanann leat ar dtús. Oscail ceann chun an comhrá, na orduithe agus na hathruithe a fheiceáil de réir mar a tharlaíonn siad. Nuair a theastaíonn ó Claude Code ordú a rith, comhaid a athrú, ceist a chur nó eochair API, tá an cárta díreach ansin: ceadaigh é, diúltaigh dó, freagair é, nó clóscríobh cad ba chóir dó a dhéanamh ina ionad. Téann eochair a ghreamaíonn tú díreach chuig an ríomhaire agus ní théann sí riamh isteach sa chomhrá. Faigheann tú fógra nuair a theastaíonn tú ó sheisiún, nuair a chríochnaíonn sé nó nuair a theipeann air, ar do dheasc nó ar do ghuthán."
+  },
+  "computers": {
+    "title": "Nessie Computer: do mheaisín, do rialacha",
+    "text": "Is í Nessie Computer an aip bheag a iompaíonn Mac, PC nó meaisín Linux ina bhfuil an CTO in ann oibriú. Nascann sé amach go Nessie, mar sin ní théann rud ar bith isteach i do líonra, agus cinntear gach rud a cheadaíonn sé ar an ríomhaire féin.",
+    "items": [
+      "<strong>Roghnaíonn tú cad is féidir leis a chur ina luí.</strong> Socraítear fillteáin, cláir agus suíomhanna gréasáin ar an ríomhaire. Is féidir le Claude Code agus Codex rith láithreach; fiafraíonn aon chlár eile díot ar dtús.",
+      "<strong>Roghnaíonn tú cé a fhéadfaidh é a úsáid.</strong> Coinnigh duit féin é, ainmnigh daoine, roinn le tionscadal é, nó lig don fhoireann ar fad é a úsáid. Cas gach gníomhaire ar nó as.",
+      "<strong>Is féidir leat stop a chur leis ag am ar bith.</strong> Cuir ar sos ar an ríomhaire é, nó cas as é i Nessie, agus ní thosaíonn gníomhairí rud nua ann.",
+      "<strong>Léiríonn seisiúin a thosaigh tú féin iad féin freisin.</strong> Léirítear comhráite Claude Code agus Codex atá oscailte cheana ar an ríomhaire i Dev, agus is féidir le gníomhairí iad a léamh agus teachtaireachtaí a sheoladh chucu má cheadaíonn tú é."
+    ]
+  },
+  "today": {
+    "title": "Cad a oibríonn inniu, agus cad atá ag teacht",
+    "now": "<strong>Inniu:</strong> an CTO ag scríobh agus ag oibriú ticéad, sreafaí oibre ticéad socraithe leis an mBainisteoir Tionscadail, seisiúin códaithe ar ríomhairí Mac, Windows agus Linux, ceaduithe, ceisteanna agus rúin á bhfreagairt, ríomhairí á roinnt, agus iad á gcur ar sos. Is féidir gach seisiún a fhaire agus freagra a thabhairt air ó leathanach ríomhaire in Admin › Ríomhairí.",
+    "coming": "<strong>Ag teacht:</strong> tá Dev mar rannóg dá chuid féin sa chliathán ag teacht chuig foirne i gcéimeanna, agus níl sé i gcuntas gach duine fós. Go dtí go sroicheann sé do chuntas, osclaítear an leathanach seisiúin céanna ó Admin › Ríomhairí. Is gníomhaire é an CTO a chruthaíonn tú féin agus a dhéanann cur síos air; níl ceann réidh fós."
+  },
+  "start": {
+    "title": "Tosaigh",
+    "text": "Suiteáil Nessie Computer ar an meaisín ar cheart an obair a rith air, cruthaigh do CTO, agus socraigh sreabhadh oibre do chláir. Siúlann an <guide>treoir forbartha</guide> tríd gach céim, agus clúdaíonn <setup>Socraigh Nessie Computer</setup> an tsuiteáil.",
+    "cta": "Iarr cuireadh"
+  },
+  "figure": {
+    "alt": "Seisiún códaithe i rannóg Dev de Nessie: Claude Code ar Mac tógála ag iarraidh tástálacha an tionscadail a rith, le cnaipí chun ceadú nó diúltú.",
+    "caption": "Iarrann Claude Code cead sula rithfidh sé ordú. Freagraíonn an úinéir ó Dev."
+  }
+}

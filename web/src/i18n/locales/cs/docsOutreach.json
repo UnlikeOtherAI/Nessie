@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Dva způsoby, jak psát mnoha zákazníkům, aniž by někdo psal stejnou zprávu čtyřicetkrát. <strong>Dávka oslovení</strong> je jedna krátká zpráva všem na seznamu kontaktů, na jednom textovém nebo e-mailovém kanálu, zkontrolovaná a odeslaná jednou. <strong>Fronta K odeslání</strong> obsahuje zprávy, které agent napsal, každou pro jednu osobu, například úvod pro každou kavárnu, kterou našel; kontrolujete je jednu po druhé.",
+      "Nic neodchází, dokud člověk nestiskne Odeslat nebo to nenaplánuje. Pro navržený e-mail celému seznamu použijte raději <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Dávky</strong> vypisuje každou dávku, nahoře je <strong>Nová dávka</strong>.",
+      "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Šablony</strong> obsahuje znění, které váš tým opakovaně používá.",
+      "Otevřete seznam kontaktů pod <strong>Kontakty</strong> a stiskněte <strong>Napsat tomuto seznamu…</strong>, abyste pro něj spustili dávku. Na úzké obrazovce je to pod <strong>Více</strong>.",
+      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Schránkou: <strong>K posouzení</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odeslané</strong> a <strong>Přeskočené</strong>.",
+      "Když agent připravil zprávy, jeho karta ve vaší konverzaci má <strong>Zkontrolovat v K odeslání</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Textový nebo e-mailový kanál připojený ke Klientům a oprávnění na něm odpovídat. Viz <channels>Zákaznické kanály</channels>.",
+      "Seznam kontaktů s lidmi, které chcete oslovit. Viz <lists>Kontakty a CRM</lists>.",
+      "U marketingových zpráv musí být souhlas potvrzen v záznamu každé osoby. Lidé bez něj jsou pro vás vynecháni."
+    ]
+  },
+  "batch": {
+    "title": "Odešlete zprávu seznamu",
+    "steps": [
+      "Přejděte na <strong>Klienti</strong> › <strong>Oslovování</strong> a stiskněte <strong>Nová dávka</strong>.",
+      "Dejte jí <strong>Název</strong>. Vidí ho jen váš tým.",
+      "V části <strong>Odeslat z</strong> zvolte kanál a v části <strong>Komu</strong> seznam kontaktů.",
+      "Zvolte <strong>Účel</strong>. <strong>Marketing</strong> osloví jen lidi, jejichž marketingový souhlas je potvrzen. <strong>Služba</strong> slouží k tomu, co lidé potřebují vědět, například k zavření provozu, a nikdy nedojde někomu, kdo odpověděl STOP.",
+      "Vyberte schválenou šablonu, nebo zvolte <strong>Napsat vlastní zprávu</strong> a napište ji. E-mail potřebuje také <strong>Předmět</strong>. Přidejte pole, například křestní jméno, a každý člověk dostane svou verzi.",
+      "Stiskněte <strong>Vytvořit koncept</strong>. Otevře se stránka dávky a každou změnu ukládá, jakmile ji uděláte.",
+      "Chcete-li oslovit každého v jeho vlastním jazyce, zapněte <strong>Přeložit pro každého</strong>. V části <strong>Kdy</strong> zvolte <strong>Hned, jakmile stisknu Odeslat</strong>, nebo <strong>V čas, který zvolím</strong>.",
+      "Stiskněte <strong>Zkontrolovat…</strong>. Nessie přečte seznam a ukáže, kdo zprávu dostane, kdo ne a proč, jeden vzorek v každém jazyce a odhadovanou cenu.",
+      "Stiskněte <strong>Odeslat … lidem</strong>, nebo <strong>Naplánovat … lidem</strong>, pokud jste zvolili čas."
+    ],
+    "after": [
+      "Zprávy odcházejí několik za minutu a stránku můžete opustit. Každá zpráva je běžná konverzace, takže odpověď přistane ve Schránce Klientů a je označena dávkou, ze které pochází."
+    ],
+    "figure": {
+      "alt": "Dialog Zkontrolovat a odeslat pro dávku s kanálem, příjemci, lidmi, kteří byli vynecháni, a ukázkovou zprávou v každém jazyce.",
+      "caption": "Kontrola ukáže přesně, co každý jazyk řekne a kdo je vynechán, dřív než cokoli odejde."
+    }
+  },
+  "delivery": {
+    "title": "Sledujte dávku během odesílání",
+    "text": [
+      "Otevřete dávku z <strong>Dávek</strong>. Stránka počítá, co bylo odesláno, zodpovězeno, neúspěšné, neodesláno a nepotvrzeno, a <strong>Příjemci</strong> vypisují každou osobu s tím, co se stalo. <strong>Zobrazit příjemce</strong> seznam zúží a řádek otevře konverzaci dané osoby.",
+      "Pokud se odesílání zastaví — například kvůli nedostatku textových kreditů — stránka řekne proč. Opravte to a stiskněte <strong>Pokračovat</strong>. Pozastavení kvůli limitu poskytovatele pokračuje samo. Chcete-li dávku zastavit, otevřete <strong>Další</strong> › <strong>Zastavit odesílání</strong>; zprávy, které už odešly, nelze vzít zpět."
+    ]
+  },
+  "templates": {
+    "title": "Uchovávejte znění v šablonách",
+    "steps": [
+      "Přejděte na <strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Šablony</strong> a stiskněte <strong>Nová šablona</strong>.",
+      "Vyplňte <strong>Název</strong>, <strong>K čemu slouží</strong> a <strong>Napsáno nejdřív v</strong>, a pak stiskněte <strong>Vytvořit šablonu</strong>.",
+      "Napište znění pro každý kanál. Text může mít až 1 600 znaků; e-mail má předmět a zprávu.",
+      "Stiskněte <strong>Přidat jazyk</strong>, nebo u prvního jazyka použijte <strong>Přeložit…</strong>, abyste přidali ostatní.",
+      "U WhatsAppu otevřete nabídku znění a zvolte <strong>Odeslat ke schválení</strong>. Meta zkontroluje každé znění WhatsAppu, než může otevřít konverzaci."
+    ],
+    "after": [
+      "Šablonu lze také vložit do odpovědi ve Schránce tlačítkem <strong>Vložit šablonu</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Zkontrolujte, co agent připravil",
+    "steps": [
+      "Nechte správce kanálu přidat vašeho agenta týmu k textovému nebo e-mailovému kanálu s volbou <strong>Na vyžádání</strong>. V konverzaci s tímto agentem ho požádejte, aby zprávy připravil k vaší kontrole místo odeslání.",
+      "Agent zveřejní kartu s tím, kolik zpráv připravil. Stiskněte <strong>Zkontrolovat v K odeslání</strong>, nebo otevřete <strong>Klienti</strong> › <strong>K odeslání</strong> › <strong>K posouzení</strong>.",
+      "Otevřete zprávu. Nejdřív je samotná zpráva, s tím, komu je určena a od koho. Pod ní <strong>Proč tato zpráva</strong> ukazuje, proč ji agent vybral, co zjistil a jaké má důkazy.",
+      "Máte hotovo s částí úvah? Stiskněte její nadpis a sbalte ji. Zůstane sbalená u každé zprávy, kterou na tomto zařízení otevřete; stisknutím ji znovu rozbalíte.",
+      "Upravte předmět nebo text, pokud chcete. <strong>Vrátit mé úpravy</strong> obnoví verzi agenta.",
+      "Stiskněte <strong>Odeslat e-mail</strong> nebo <strong>Odeslat text</strong>, nebo <strong>Naplánovat…</strong>, abyste ji odeslali později. Otevře se další zpráva."
+    ],
+    "after": [
+      "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou, která se může vztahovat na každou zprávu ze stejného požadavku. <strong>Přeskočit</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
+      "Chcete-li nastavit agenta, který zkoumá seznam firem a pro každou připraví zprávu, viz <salesAgent>Nastavení obchodního výzkumného agenta</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Fronta K odeslání se seznamem připravených e-mailů ke kontrole a jedním otevřeným vedle: nejdřív e-mail, pak proč agent vybral tu osobu.",
+      "caption": "Každá připravená zpráva nese důvody a důkazy agenta, takže se můžete rychle rozhodnout."
+    }
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Dávka, která se nastavuje. Nic se neodesílá."
+      },
+      {
+        "term": "Navrženo",
+        "meaning": "Agent dávku napsal a čeká, až ji člověk schválí."
+      },
+      {
+        "term": "Naplánováno",
+        "meaning": "Dávka odejde v zobrazený čas. Chcete-li cokoli změnit, zrušte ji."
+      },
+      {
+        "term": "Odesílá se",
+        "meaning": "Zprávy odcházejí několik za minutu."
+      },
+      {
+        "term": "Pozastaveno",
+        "meaning": "Odesílání se zastavilo. Stránka říká, zda čeká na vás, nebo pokračuje samo."
+      },
+      {
+        "term": "Neodesláno",
+        "meaning": "Osoba na seznamu byla vynechána, s důvodem: odpověděla STOP, chybí souhlas, chybí číslo, nebo dávka v posledních 24 hodinách."
+      },
+      {
+        "term": "Nepotvrzeno",
+        "meaning": "Poskytovatel zprávu přijal, ale nikdy neřekl, zda dorazila. Neodesílá se znovu, takže ji nikdo nedostane dvakrát."
+      },
+      {
+        "term": "K posouzení",
+        "meaning": "Připravená zpráva čekající na člověka ve Frontě K odeslání."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Zpráva, kterou jste vrátili s poznámkou a která čeká na přepsání agentem."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Dávka dosáhne nejvýše 500 lidí a nikdo nedostane více než jednu dávku za 24 hodin.",
+      "Marketingové texty dostanou řádek pro odhlášení a marketingové e-maily odkaz k odhlášení, který se přidá za vás.",
+      "Když agent navrhne dávku, správce daného kanálu ji schválí z karty ve své konverzaci.",
+      "Dávky WhatsApp můžete nastavit a nechat schválit jejich šablony, ale dávky WhatsApp zatím nejsou doručovány. Prozatím používejte text nebo e-mail.",
+      "Fronta K odeslání funguje pro textové a e-mailové kanály. Osobní asistent zprávy do fronty nepřipravuje; připravuje je agent na kanálu."
+    ]
+  }
+}

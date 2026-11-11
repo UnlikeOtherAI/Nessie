@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "To måter å skrive til mange kunder på uten at noen skriver den samme meldingen førti ganger. En <strong>utsendelse</strong> er én kort melding til alle på en kontaktliste, på én tekst- eller e-postkanal, kontrollert og sendt én gang. <strong>Utboksen</strong> holder meldinger en agent skrev, én for hver person, for eksempel en presentasjon av hver kafé den fant, og du kontrollerer dem én om gangen.",
+      "Ingenting sendes før en person trykker på Send eller planlegger det. For en utformet e-post til en hel liste, bruk et <newsletters>nyhetsbrev</newsletters> i stedet."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Clients</strong> › <strong>Utsendelser</strong> › <strong>Batcher</strong> lister hver batch, med <strong>Ny batch</strong> øverst.",
+      "<strong>Clients</strong> › <strong>Utsendelser</strong> › <strong>Maler</strong> inneholder ordlyd teamet ditt gjenbruker.",
+      "Åpne en kontaktliste under <strong>Kontakter</strong> og trykk på <strong>Send melding til denne listen…</strong> for å starte en batch for den. På en smal skjerm ligger den under <strong>Mer</strong>.",
+      "<strong>Clients</strong> › <strong>Utboks</strong> ligger over innboksen: <strong>Til gjennomgang</strong>, <strong>Planlagt</strong>, <strong>Hos agenten</strong>, <strong>Sendt</strong> og <strong>Hoppet over</strong>.",
+      "Når en agent har forberedt meldinger, har kortet dens i samtalen din <strong>Gjennomgå i utboksen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "En tekst- eller e-postkanal koblet til Clients, og tillatelse til å svare på den. Se <channels>Kundekanaler</channels>.",
+      "En kontaktliste med personene du vil nå. Se <lists>Kontakter og CRM</lists>.",
+      "For markedsføringsmeldinger må samtykket være bekreftet på hver persons post. Personer uten det utelates for deg."
+    ]
+  },
+  "batch": {
+    "title": "Send en melding til en liste",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Utsendelser</strong> og trykk på <strong>Ny batch</strong>.",
+      "Gi den et <strong>Navn</strong>. Bare teamet ditt ser det.",
+      "Under <strong>Send fra</strong> velger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Velg <strong>Formål</strong>. <strong>Markedsføring</strong> når bare personer som har bekreftet samtykke til markedsføring. <strong>Tjeneste</strong> er for noe folk må vite, for eksempel en stengning, og når aldri noen som svarte STOP.",
+      "Velg en godkjent mal, eller velg <strong>Skriv min egen melding</strong> og skriv den. En e-post trenger også et <strong>Emne</strong>. Legg til et felt, for eksempel fornavnet, og hver person får sin egen.",
+      "Trykk på <strong>Opprett utkast</strong>. Batch-siden åpnes, og lagrer hver endring etter hvert som du gjør den.",
+      "For å nå hver person på deres eget språk, slå på <strong>Oversett for hver person</strong>. Under <strong>Når</strong> velger du <strong>Så snart jeg trykker på Send</strong> eller <strong>Til et tidspunkt jeg velger</strong>.",
+      "Trykk på <strong>Gjennomgå…</strong>. Nessie leser listen og viser hvem som får den, hvem som ikke gjør det og hvorfor, ett eksempel på hvert språk, og det estimerte kostnaden.",
+      "Trykk på <strong>Send til … personer</strong>, eller <strong>Planlegg for … personer</strong> hvis du valgte et tidspunkt."
+    ],
+    "after": [
+      "Meldingene går ut noen få i minuttet, og du kan forlate siden. Hver enkelt er en vanlig samtale, så et svar havner i Clients-innboksen, merket med batchen det kom fra."
+    ],
+    "figure": {
+      "alt": "Dialogen Gjennomgå og send for en batch, med kanalen, mottakerne, de som er utelatt, og en eksempelmelding på hvert språk.",
+      "caption": "Gjennomgå viser nøyaktig hva hvert språk vil si, og hvem som er utelatt, før noe går ut."
+    }
+  },
+  "delivery": {
+    "title": "Følg en batch mens den sendes",
+    "text": [
+      "Åpne batchen fra <strong>Batcher</strong>. Siden teller hva som ble sendt, besvart, mislyktes, ikke sendt og ubekreftet, og <strong>Mottakere</strong> lister hver person med hva som skjedde. <strong>Vis mottakere</strong> begrenser listen, og en rad åpner den personens samtale.",
+      "Hvis sendingen stopper – for eksempel fordi tekstkreditten er oppbrukt – sier siden hvorfor. Rett det og trykk på <strong>Fortsett</strong>. En pause på grunn av en leverandørs grense fortsetter av seg selv. For å stoppe en batch, åpne <strong>Mer</strong> › <strong>Stopp sending</strong>; meldinger som allerede er sendt, kan ikke tas tilbake."
+    ]
+  },
+  "templates": {
+    "title": "Behold ordlyden i maler",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Utsendelser</strong> › <strong>Maler</strong> og trykk på <strong>Ny mal</strong>.",
+      "Fyll ut <strong>Navn</strong>, <strong>Hva den er til for</strong> og <strong>Skrevet først på</strong>, og trykk deretter på <strong>Opprett mal</strong>.",
+      "Skriv ordlyden for hver kanal. En tekst kan være opptil 1 600 tegn; en e-post har et emne og en melding.",
+      "Trykk på <strong>Legg til et språk</strong>, eller bruk <strong>Oversett…</strong> på det første språket, for å legge til de andre.",
+      "For WhatsApp åpner du ordlydens meny og velger <strong>Send inn til godkjenning</strong>. Meta kontrollerer hver WhatsApp-ordlyd før den kan åpne en samtale."
+    ],
+    "after": [
+      "En mal kan også settes inn i et svar i innboksen med <strong>Sett inn mal</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Kontroller det en agent forberedte",
+    "steps": [
+      "La en kanalleder legge teamagenten din til tekst- eller e-postkanalen med <strong>På forespørsel</strong>. I en samtale med den agenten ber du den om å forberede meldinger for at du skal kontrollere dem, i stedet for å sende dem.",
+      "Agenten legger ut et kort som sier hvor mange den forberedte. Trykk på <strong>Gjennomgå i utboksen</strong>, eller åpne <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>.",
+      "Åpne en melding. Meldingen kommer først, med hvem den er til og hvem den er fra. Under den viser <strong>Hvorfor denne meldingen</strong> hvorfor agenten valgte dem, hva den fant og beviset.",
+      "Er du ferdig med en del av resonnementet? Trykk på overskriften for å folde det sammen. Det forblir sammenfoldet for hver melding du åpner på denne enheten; trykk igjen for å åpne det.",
+      "Rediger emnet eller teksten hvis du vil. <strong>Angre mine endringer</strong> setter agentens versjon tilbake.",
+      "Trykk på <strong>Send e-post</strong> eller <strong>Send tekst</strong>, eller <strong>Planlegg…</strong> for å sende den senere. Neste melding åpnes."
+    ],
+    "after": [
+      "Ikke riktig? <strong>Send tilbake til agent…</strong> ber om en omskriving med notatet ditt, som kan gjelde for hver melding fra samme forespørsel. <strong>Hopp over</strong> legger en til side; <strong>Gjennomgå igjen</strong> henter den tilbake.",
+      "For å sette opp en agent som researcher en liste med selskaper og forbereder en melding til hvert, se <salesAgent>Sett opp en salgsresearch-agent</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Utboksen, med en liste over forberedte e-poster å gjennomgå og én åpen ved siden av: e-posten først, deretter hvorfor agenten valgte den personen.",
+      "caption": "Hver forberedte melding har agentens begrunnelse og bevis, slik at du kan bestemme deg raskt."
+    }
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "En batch som settes opp. Ingenting sendes."
+      },
+      {
+        "term": "Foreslått",
+        "meaning": "En agent skrev batchen og venter på at en person skal godkjenne den."
+      },
+      {
+        "term": "Planlagt",
+        "meaning": "Batchen går ut på tidspunktet som vises. Avbryt den for å endre noe."
+      },
+      {
+        "term": "Sendes",
+        "meaning": "Meldinger går ut noen få i minuttet."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "Sendingen stoppet. Siden sier om den venter på deg, eller fortsetter av seg selv."
+      },
+      {
+        "term": "Ikke sendt",
+        "meaning": "En person på listen ble utelatt, med grunnen: svarte STOP, ingen samtykke, ingen nummer, eller en batch de siste 24 timene."
+      },
+      {
+        "term": "Ubekreftet",
+        "meaning": "Leverandøren tok imot meldingen, men sa aldri om den kom frem. Den sendes ikke på nytt, så ingen får den to ganger."
+      },
+      {
+        "term": "Til gjennomgang",
+        "meaning": "En forberedt melding som venter på en person i utboksen."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "En melding du sendte tilbake med et notat, og som venter på agentens omskriving."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En batch når høyst 500 personer, og ingen får mer enn én batch på 24 timer.",
+      "Markedsføringstekster får en linje for å melde seg av, og markedsførings-e-poster en avmeldingslenke, lagt til for deg.",
+      "Når en agent foreslår en batch, godkjenner en leder i den kanalen den fra kortet i sin samtale.",
+      "Du kan sette opp WhatsApp-batcher og få malene deres godkjent, men WhatsApp-batcher leveres ikke ennå. Bruk tekst eller e-post foreløpig.",
+      "Utboksen fungerer for tekst- og e-postkanaler. Den personlige assistenten forbereder ikke meldinger til Utboksen; en agent på kanalen gjør det."
+    ]
+  }
+}

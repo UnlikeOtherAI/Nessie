@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "De antwoorden van een agent worden geschreven door een model. Meestal is dat een model dat je organisatie via Nessie aanbiedt, betaald met teamcredits. Met Nessie Computer kan een agent in plaats daarvan AI gebruiken vanaf een van je computers: een AI-abonnement dat je al betaalt, of een model dat op je eigen hardware draait.",
+      "De agent blijft in beide gevallen in Nessie: zijn instructies, tools, rechten en gesprekken verhuizen niet. Alleen het schrijven van elk antwoord gebeurt elders."
+    ]
+  },
+  "kinds": {
+    "title": "Twee verschillende dingen",
+    "text": [
+      "Die lijken op elkaar in de modellijst, maar ze zijn niet hetzelfde, en het verschil bepaalt waar je gegevens naartoe gaan."
+    ],
+    "terms": [
+      {
+        "term": "Je eigen AI-abonnement: Codex of Claude Code",
+        "meaning": "Codex of Claude Code is geïnstalleerd en aangemeld op je computer. Nessie Computer geeft het elk verzoek, en het programma stuurt het naar OpenAI of Anthropic onder je eigen abonnement. Het model draait in hun cloud, niet op je computer. Nessie rekent er geen vergoeding voor en gebruikt er geen teamcredits voor."
+      },
+      {
+        "term": "Een model dat je host: Ollama of een andere modelserver",
+        "meaning": "De gewichten van het model draaien op hardware die je beheert: Ollama, of elke server die de OpenAI chat-API beantwoordt, zoals llama.cpp, LM Studio, vLLM of Strata. Het kan op de computer zelf staan of op een andere machine in je lokale netwerk. Verzoeken gaan van Nessie Computer naar die server en nergens anders heen."
+      }
+    ],
+    "after": [
+      "In beide gevallen bouwt Nessie het verzoek nog steeds, dus de context van de agent — het gesprek en wat hij voor de klus heeft gelezen — reist naar die computer, en bij een abonnement door naar OpenAI of Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>AI op de eigen computers van mensen</strong>: of mensen AI op hun eigen computers überhaupt mogen gebruiken. Alleen eigenaars en beheerders van de organisatie.",
+      "Nessie Computer op de computer, het team bovenaan, dan het tabblad <strong>AI</strong>: Claude Code en Codex onder <strong>Op deze computer</strong>, en <strong>Modelservers</strong>.",
+      "Het tabblad <strong>Instellingen</strong> van de agent › <strong>Model</strong>, onder <strong>Jouw computers</strong>: waar je het kiest.",
+      "<strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-inferentieprovider</strong>: de lokale modellen van elke computer, met <strong>Lokale modellen pauzeren</strong> en <strong>Lokale modellen ontkoppelen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Nessie Computer geïnstalleerd op de computer en toegevoegd aan het team waarin je werkt. Zie <setup>Nessie Computer instellen</setup>.",
+      "Voor een abonnement: Codex of Claude Code geïnstalleerd en aangemeld op die computer.",
+      "Voor een gehost model: Ollama of een andere modelserver die draait, met het model dat je wilt geladen. Nessie downloadt of start nooit zelf een model voor je.",
+      "Een agent die van jou is. Alleen de eigenaar van de computer kan het AI voor zijn eigen agents kiezen."
+    ]
+  },
+  "allow": {
+    "title": "AI op de eigen computers van mensen toestaan",
+    "text": [
+      "Een eigenaar of beheerder van de organisatie doet dit één keer. Het staat de instelling toe en niets meer: niemands computer of model wordt erdoor gekozen."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>AI-modellen</strong>, met je organisatie gekozen onder <strong>Welke AI-modellen</strong>.",
+      "Zet onder <strong>AI op de eigen computers van mensen</strong> de optie <strong>Mensen AI op hun eigen computers laten gebruiken</strong> aan. Er staat nu <strong>Aan voor iedereen</strong>.",
+      "Om te voorkomen dat elk team het voor zichzelf wijzigt, zet je ook <strong>Vergrendelen AI op de eigen computers van mensen voor elk team</strong> aan."
+    ],
+    "after": [
+      "Kies een team onder <strong>Welke AI-modellen</strong> om het alleen voor dat team in te stellen. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en een team dat door een vergrendelde organisatie is ingesteld, toont <strong>Vergrendeld door de organisatie</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Codex of Claude Code gebruiken",
+    "steps": [
+      "Meld je op de computer één keer aan bij Codex of Claude Code: voer <code>codex</code> of <code>claude</code> uit in een terminal.",
+      "Open Nessie Computer, kies het team en open <strong>AI</strong>. Onder <strong>Op deze computer</strong> toont het programma het account waarmee het is aangemeld, en staat <strong>Beschikbaar maken</strong> aan.",
+      "Open in Nessie de <strong>Instellingen</strong> › <strong>Model</strong> van de agent. Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong> en de naam van de computer.",
+      "Lees de notitie onder het veld — je prompts en antwoorden gaan naar OpenAI of Anthropic onder je abonnement — en sla op."
+    ],
+    "after": [
+      "Meer details, ook over wat je moet doen als je bent afgemeld: <agents>Draaien op Codex of Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Het tabblad AI van Nessie Computer voor één team: Claude Code aangemeld met Beschikbaar maken aan, Codex niet geïnstalleerd, geen ChatGPT-abonnementen, en één modelserver, Studio GPU, online met het model dat hij meldt.",
+      "caption": "Het tabblad AI toont wat deze computer aanbiedt aan het gekozen team: Claude Code en Codex met hun eigen aanmeldingen, en de modelservers die je hebt toegevoegd."
+    }
+  },
+  "server": {
+    "title": "Een modelserver toevoegen",
+    "text": [
+      "Ollama op de gebruikelijke poort op de computer zelf wordt vanzelf gevonden. Elke andere server — of Ollama ergens anders — voeg je één keer toe, met zijn adres."
+    ],
+    "steps": [
+      "Open op de computer Nessie Computer, kies het team en open <strong>AI</strong>.",
+      "Druk onder <strong>Modelservers</strong> op <strong>Een modelserver toevoegen</strong>.",
+      "<strong>Naam</strong>: elke naam die je herkent, zoals „Studio GPU”. Het is de naam in de modellijst van de agent.",
+      "<strong>Serveradres</strong>: het adres van zijn API, meestal eindigend op <code>/v1</code>. Een server op deze computer op poort 8080 is <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Waar hij draait</strong>: <strong>Op deze computer</strong>, of <strong>Op mijn lokale netwerk</strong> voor een andere machine.",
+      "<strong>API-sleutel (optioneel)</strong>: alleen als je server er een vraagt.",
+      "Druk op <strong>Server opslaan</strong>. Wanneer de server antwoordt, toont hij <strong>Online</strong> met de modellen die hij meldt."
+    ],
+    "after": [
+      "<strong>Verbindingen controleren</strong> vraagt elke server opnieuw. <strong>Beheren</strong> bij een server wijzigt de naam, het adres of de sleutel, of verwijdert hem.",
+      "Nessie gebruikt de modellen die de server zegt te hebben, met de contextgrootte en beeldondersteuning die hij meldt. Het adres moet een echte modelserver op jouw hardware zijn, geen doorgeefluik naar een cloudservice; Nessie kan het verschil niet zien."
+    ],
+    "figure": {
+      "alt": "Het tabblad AI van Nessie Computer, met het formulier Modelserver open: Naam, Serveradres, Waar hij draait ingesteld op Op deze computer, en een optionele API-sleutel.",
+      "caption": "Voeg een modelserver één keer per team op die computer toe. De modellijst van de agent toont dan elk model dat hij meldt."
+    }
+  },
+  "network": {
+    "title": "Een server op een andere machine",
+    "text": [
+      "Kies <strong>Op mijn lokale netwerk</strong> wanneer het model op een andere machine draait, bijvoorbeeld een GPU-box op kantoor. Alleen de computer met Nessie Computer heeft dat nodig; de servermachine heeft niets van Nessie nodig, maar moet luisteren op een adres dat die computer kan bereiken, niet alleen op zijn eigen loopback."
+    ],
+    "items": [
+      "Geaccepteerd: loopback, privéadressen (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) en privé IPv6-adressen (<code>fc00::/7</code>), of een naam die alleen naar die adressen wordt omgezet.",
+      "Geweigerd: publieke adressen, link-local adressen, en VPN-bereiken daarbuiten, zoals het <code>100.x.x.x</code>-bereik van Tailscale. Een naam die naar een mix van privé- en publieke adressen wordt omgezet, wordt ook geweigerd.",
+      "De computer met Nessie Computer moet aan staan en verbonden zijn, zodat de agent de server kan gebruiken."
+    ]
+  },
+  "choose": {
+    "title": "Kies het voor een agent",
+    "steps": [
+      "Open het tabblad <strong>Instellingen</strong> van de agent en ga naar <strong>Model</strong>.",
+      "Open het modelveld. Kies onder <strong>Jouw computers</strong> het model; een model van een server die je hebt toegevoegd, heet naar die server, zoals „Studio GPU · qwen3:8b”. Typen in het veld zoekt op beide namen.",
+      "Sla op. De pagina van de agent zegt dan waar hij draait."
+    ],
+    "after": [
+      "Er is geen goedkeuring op de computer: kiezen en opslaan is de goedkeuring, en alleen de eigenaar van de computer kan dat doen."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het werkt",
+    "steps": [
+      "Vraag de agent iets kort in zijn gesprek.",
+      "Controleer of hij antwoordt, en of de kop van het gesprek of zijn pagina de computer noemt waarop hij draait.",
+      "Antwoordt hij niet, lees dan het bericht onder zijn modelveld, de <strong>AI die op deze computer draait</strong> van de computer onder <strong>Admin</strong> › <strong>Computers</strong>, en de <strong>AI-inferentieprovider</strong> in je instellingen. De woorden worden hieronder uitgelegd."
+    ],
+    "after": [
+      "Een computer die <strong>Online</strong> toont, is niet hetzelfde als dat zijn modellen beschikbaar zijn: de verbinding en de modelservers melden zich apart. Zolang Nessie Computer draait, probeert het zichzelf automatisch opnieuw te verbinden; open het dus, in plaats van de computer te ontkoppelen of opnieuw toe te voegen."
+    ]
+  },
+  "share": {
+    "title": "Laat je team het gebruiken",
+    "text": [
+      "Een teamagent die op jouw computer draait, antwoordt je teamgenoten alleen zolang je die computer met iedereen in het team deelt: <strong>Iedereen in</strong> je team, in het menu <strong>Toegang</strong> van de computer in de lijst Computers of op het tabblad <strong>Personen</strong>. Je teamgenoten zien dan “Draait op” de computer, gedeeld met je team. Zet het delen uit, dan wacht hun volgende bericht op jou.",
+      "Iedereen deelt de capaciteit van de computer, meestal één verzoek tegelijk. Verzoeken wachten op hun beurt; niemand gaat eerst."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "De modelserver heeft geantwoord en zijn modellen gemeld."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer of de modelserver antwoordt niet. Een korte verbindingsstoring herstelt zich automatisch zodra de computer en de modelserver weer bereikbaar zijn; je hoeft niet opnieuw te verbinden of het model opnieuw te kiezen. Blijft hij offline, open dan Nessie Computer op die computer en controleer of de server draait."
+      },
+      {
+        "term": "Geen modellen gemeld",
+        "meaning": "De server antwoordde maar gaf geen modellen weer. Laad er een model op en druk daarna op <strong>Verbindingen controleren</strong>."
+      },
+      {
+        "term": "Lokaal model bezet — nieuwe berichten wachten op hun beurt",
+        "meaning": "Het verzoek van iemand anders draait op die computer. Dat van jou komt daarna."
+      },
+      {
+        "term": "Lokaal model niet gedeeld met je team",
+        "meaning": "De agent draait op de computer van een teamgenoot die die niet met het team heeft gedeeld. Alleen die persoon kan dat delen."
+      },
+      {
+        "term": "Opnieuw kiezen",
+        "meaning": "Het model is veranderd of van de server verdwenen. Kies het opnieuw in het modelveld van de agent en sla op."
+      },
+      {
+        "term": "Afgemeld, Uitgeschakeld op, Niet aanwezig",
+        "meaning": "Voor Codex en Claude Code: meld je opnieuw aan, zet <strong>Beschikbaar maken</strong> weer aan, of installeer het programma. Zie <agents>Draaien op Codex of Claude Code</agents>."
+      },
+      {
+        "term": "Gepauzeerd",
+        "meaning": "Iemand heeft op <strong>Lokale modellen pauzeren</strong> gedrukt, of de eigenaar van de computer heeft hem gepauzeerd. Hervat het daar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een agent op jouw computer valt nooit terug op een cloudmodel. Als de computer uit staat, vertelt de agent je waarom en wacht hij.",
+      "Codex en Claude Code zijn geen lokale modellen. Ze draaien in de cloud van OpenAI en Anthropic, onder je abonnement.",
+      "Een computer die aan twee organisaties is toegevoegd, houdt voor elk afzonderlijke modelservers en rechten bij.",
+      "Per team kunnen tot 32 modelservers op een computer worden opgeslagen.",
+      "Het wijzigen van het adres van een server of het verwijderen ervan betekent dat je het model van de agent opnieuw moet kiezen; het verhuist nooit vanzelf naar een andere server."
+    ]
+  }
+}

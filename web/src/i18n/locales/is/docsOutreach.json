@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Tvær leiðir til að skrifa til margra viðskiptavina án þess að nokkur slái sama skilaboðin inn fjörutíu sinnum. <strong>Útsendingarhópur</strong> er eitt stutt skilaboð til allra á tengiliðalista, á einni textaskilaboða- eða tölvupóstrás, yfirfarið og sent einu sinni. <strong>Útsendingarhólfið</strong> geymir skilaboð sem umboðsmaður skrifaði, eitt fyrir hverja manneskju, svo sem kynningu fyrir hvert kaffihús sem hann fann, og þú yfirfarir þau eitt í einu.",
+      "Ekkert fer út fyrr en manneskja ýtir á Senda eða tímasetur það. Fyrir hannað tölvupóstbréf til alls lista skaltu nota <newsletters>fréttabréf</newsletters> í staðinn."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> › <strong>Hópar</strong> listar alla hópa, með <strong>Nýr hópur</strong> efst.",
+      "<strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> › <strong>Sniðmát</strong> geymir orðalag sem teymið þitt notar aftur.",
+      "Opnaðu tengiliðalista undir <strong>Tengiliðir</strong> og ýttu á <strong>Skrifa á þennan lista…</strong> til að byrja hóp fyrir hann. Á mjóum skjá er hann undir <strong>Meira</strong>.",
+      "<strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> er fyrir ofan Pósthólfið: <strong>Til yfirferðar</strong>, <strong>Tímasett</strong>, <strong>Hjá umboðsmanni</strong>, <strong>Sent</strong> og <strong>Sleppt</strong>.",
+      "Þegar umboðsmaður hefur útbúið skilaboð er spjald hans í samtalinu þínu með <strong>Yfirfara í Útsendingarhólfinu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Textaskilaboða- eða tölvupóstrás tengd Viðskiptavinum, og heimild til að svara á henni. Sjá <channels>Rásir viðskiptavina</channels>.",
+      "Tengiliðalisti með fólkinu sem þú vilt ná til. Sjá <lists>Tengiliðir og CRM</lists>.",
+      "Fyrir markaðsskilaboð þarf samþykki staðfest á skrá hverrar manneskju. Þeir sem hafa það ekki eru skildir eftir fyrir þig."
+    ]
+  },
+  "batch": {
+    "title": "Sendu skilaboð á lista",
+    "steps": [
+      "Farðu í <strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> og ýttu á <strong>Nýr hópur</strong>.",
+      "Gefðu honum <strong>Heiti</strong>. Aðeins teymið þitt sér það.",
+      "Undir <strong>Senda frá</strong> velurðu rásina, og undir <strong>Til</strong> tengiliðalistann.",
+      "Veldu <strong>Tilgang</strong>. <strong>Markaðssetning</strong> nær aðeins til fólks sem markaðssamþykki er staðfest hjá. <strong>Þjónusta</strong> er fyrir eitthvað sem fólk þarf að vita, svo sem lokun, og nær aldrei til þess sem svaraði STOP.",
+      "Veldu samþykkt sniðmát, eða veldu <strong>Skrifa mín eigin skilaboð</strong> og skrifaðu þau. Tölvupóstur þarf líka <strong>Efnislínu</strong>. Bættu við reit, svo sem fornafninu, og hver og einn fær sín eigin skilaboð.",
+      "Ýttu á <strong>Búa til drög</strong>. Síða hópsins opnast og vistar hverja breytingu jafnóðum.",
+      "Til að ná til hvers og eins á hans eigin tungumáli skaltu kveikja á <strong>Þýða fyrir hvern og einn</strong>. Undir <strong>Hvenær</strong> velurðu <strong>Strax og ég ýti á Senda</strong> eða <strong>Á tíma sem ég vel</strong>.",
+      "Ýttu á <strong>Yfirfara…</strong>. Nessie les listann og sýnir hver fær skilaboðin, hver ekki og hvers vegna, eitt sýnishorn á hverju tungumáli, og áætlaðan kostnað.",
+      "Ýttu á <strong>Senda til … manneskja</strong>, eða <strong>Tímasetja fyrir … manneskjur</strong> ef þú valdir tíma."
+    ],
+    "after": [
+      "Skilaboð fara út nokkur á mínútu, og þú getur yfirgefið síðuna. Hvert þeirra er venjulegt samtal, þannig að svar lendir í pósthólfi Viðskiptavina, merkt hópnum sem það kom úr."
+    ],
+    "figure": {
+      "alt": "Glugginn Yfirfara og senda fyrir hóp, með rás hans, móttakendum, þeim sem voru skildir eftir og sýnishorni af skilaboðum á hverju tungumáli.",
+      "caption": "Yfirfarið sýnir nákvæmlega hvað hvert tungumál segir, og hver er skilinn eftir, áður en nokkuð fer."
+    }
+  },
+  "delivery": {
+    "title": "Fylgstu með hópi meðan hann er sendur",
+    "text": [
+      "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi.",
+      "Ef sendingin stöðvast — til dæmis vegna ónógra textaeininga — segir síðan hvers vegna. Lagfærðu það og ýttu á <strong>Halda áfram</strong>. Hlé vegna takmarkana þjónustuveitu heldur áfram af sjálfu sér. Til að stöðva hóp opnarðu <strong>Meira</strong> › <strong>Stöðva sendingu</strong>; skilaboð sem þegar hafa verið send verða ekki tekin til baka."
+    ]
+  },
+  "templates": {
+    "title": "Geymdu orðalag í sniðmátum",
+    "steps": [
+      "Farðu í <strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> › <strong>Sniðmát</strong> og ýttu á <strong>Nýtt sniðmát</strong>.",
+      "Fylltu út <strong>Heiti</strong>, <strong>Til hvers það er</strong> og <strong>Skrifað fyrst á</strong>, og ýttu síðan á <strong>Búa til sniðmát</strong>.",
+      "Skrifaðu orðalagið fyrir hverja rás. Textaskilaboð mega vera allt að 1.600 stafir; tölvupóstur hefur efnislínu og skilaboð.",
+      "Ýttu á <strong>Bæta við tungumáli</strong>, eða notaðu <strong>Þýða…</strong> á fyrsta tungumálinu, til að bæta við hinum.",
+      "Fyrir WhatsApp opnarðu valmynd orðalagsins og velur <strong>Senda inn til samþykktar</strong>. Meta yfirfer sérhvert WhatsApp-orðalag áður en hægt er að hefja samtal með því."
+    ],
+    "after": [
+      "Hægt er líka að setja sniðmát inn í svar í Pósthólfinu með <strong>Setja inn sniðmát</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Yfirfarðu það sem umboðsmaður útbjó",
+    "steps": [
+      "Láttu stjórnanda rásarinnar bæta umboðsmanni teymisins við textaskilaboða- eða tölvupóstrásina með <strong>Eftir beiðni</strong>. Í samtali við þann umboðsmann skaltu biðja hann um að útbúa skilaboð fyrir þig til yfirferðar í stað þess að senda þau.",
+      "Umboðsmaðurinn birtir spjald sem segir hversu mörg hann útbjó. Ýttu á <strong>Yfirfara í Útsendingarhólfinu</strong>, eða opnaðu <strong>Viðskiptavini</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>.",
+      "Opnaðu skilaboð. Skilaboðin koma fyrst, með hverjum þau eru send til og frá hverjum. Fyrir neðan sýnir <strong>Af hverju þessi skilaboð</strong> hvers vegna umboðsmaðurinn valdi þau, hvað hann fann og gögnin.",
+      "Viltu fella saman einn hluta rökstuðningsins? Ýttu á fyrirsögn hans til að fella hann saman. Hann helst saman fyrir hver skilaboð sem þú opnar á þessu tæki; ýttu aftur til að opna hann.",
+      "Breyttu efnislínunni eða textanum ef þú vilt. <strong>Afturkalla mínar breytingar</strong> setur útgáfu umboðsmannsins aftur.",
+      "Ýttu á <strong>Senda tölvupóst</strong> eða <strong>Senda textaskilaboð</strong>, eða <strong>Tímasetja…</strong> til að senda það síðar. Næstu skilaboð opnast."
+    ],
+    "after": [
+      "Ekki rétt? <strong>Senda aftur til umboðsmanns…</strong> biður um endurskrifun með athugasemd þinni, sem getur átt við öll skilaboð úr sömu beiðni. <strong>Sleppa</strong> leggur eitt til hliðar; <strong>Yfirfara aftur</strong> færir það til baka.",
+      "Til að setja upp umboðsmann sem rannsakar lista fyrirtækja og útbýr skilaboð fyrir hvert þeirra, sjá <salesAgent>Settu upp söluumboðsmann fyrir rannsóknir</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Útsendingarhólfið, með lista yfir útbúin tölvupóst til yfirferðar og einum opnum við hliðina: tölvupósturinn fyrst, síðan af hverju umboðsmaðurinn valdi þá manneskju.",
+      "caption": "Sérhver útbúin skilaboð bera ástæður og gögn umboðsmannsins, svo þú getir ákveðið hratt."
+    }
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Drög",
+        "meaning": "Hópur sem verið er að setja upp. Ekkert er sent."
+      },
+      {
+        "term": "Lagt til",
+        "meaning": "Umboðsmaður skrifaði hópinn og bíður eftir að manneskja samþykki hann."
+      },
+      {
+        "term": "Tímasett",
+        "meaning": "Hópurinn fer út á þeim tíma sem sýndur er. Hættu við hann til að breyta einhverju."
+      },
+      {
+        "term": "Sendist",
+        "meaning": "Skilaboð eru á leiðinni út, nokkur á mínútu."
+      },
+      {
+        "term": "Í bið",
+        "meaning": "Sending stöðvaðist. Síðan segir hvort hún bíður eftir þér eða heldur áfram af sjálfu sér."
+      },
+      {
+        "term": "Ekki sent",
+        "meaning": "Manneskja á listanum var skilin eftir, með ástæðunni: svaraði STOP, ekkert samþykki, ekkert númer, eða hópur á síðustu 24 klukkustundum."
+      },
+      {
+        "term": "Óstaðfest",
+        "meaning": "Þjónustuveitan tók við skilaboðunum en sagði aldrei hvort þau hefðu borist. Þau eru ekki send aftur, svo enginn fær þau tvisvar."
+      },
+      {
+        "term": "Til yfirferðar",
+        "meaning": "Útbúin skilaboð sem bíða eftir manneskju í Útsendingarhólfinu."
+      },
+      {
+        "term": "Hjá umboðsmanni",
+        "meaning": "Skilaboð sem þú sendir til baka með athugasemd, og bíða eftir endurskrifun umboðsmannsins."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Hópur nær til að hámarki 500 manns, og enginn fær meira en einn hóp á 24 klukkustundum.",
+      "Markaðssetningartextar fá línu um afskráningu og markaðstölvupóstar afskráningartengil, bætt við fyrir þig.",
+      "Þegar umboðsmaður leggur til hóp samþykkir stjórnandi rásarinnar hann af spjaldinu í samtali sínu.",
+      "Þú getur sett upp WhatsApp-hópa og fengið sniðmát þeirra samþykkt, en WhatsApp-hópar eru ekki afhentir ennþá. Notaðu textaskilaboð eða tölvupóst í bili.",
+      "Útsendingarhólfið virkar fyrir textaskilaboða- og tölvupóstrásir. Persónulegi aðstoðarmaðurinn útbýr ekki skilaboð í Útsendingarhólfinu; umboðsmaður á rásinni gerir það."
+    ]
+  }
+}

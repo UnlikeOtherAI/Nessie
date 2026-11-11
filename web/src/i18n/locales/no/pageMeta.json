@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Dokumentasjon",
+    "categories": {
+      "agents": {
+        "label": "Agenter",
+        "summary": "Lag agenter, snakk med dem og sett dem i arbeid etter planer og hendelser."
+      },
+      "projects": {
+        "label": "Prosjekter og tavler",
+        "summary": "Organiser arbeid i prosjekter, tavler og saker, og følg det på dashbord."
+      },
+      "documents": {
+        "label": "Dokumenter",
+        "summary": "Skriv, del og synkroniser dokumenter og regneark med personer og agenter."
+      },
+      "clients": {
+        "label": "Kunder og salg",
+        "summary": "Svar kunder på alle kanaler, hold oversikt i CRM og nå ut til lister."
+      },
+      "computers": {
+        "label": "Maskiner",
+        "summary": "Gi agenter en ekte maskin, og la dem kjøre på KI-modeller du allerede har."
+      },
+      "connect": {
+        "label": "Installer og koble til",
+        "summary": "Installer Nessie, bruk API-et og koble til ChatGPT, Claude og MCP-verktøy."
+      }
+    },
+    "menu": {
+      "expand": "Vis sidene i {{category}}"
+    },
+    "search": {
+      "label": "Søk i dokumentasjonen",
+      "placeholder": "Søk i dokumentasjonen",
+      "noResults": "Ingen treff i dokumentasjonen for «{{query}}»."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Salgsavdeling",
+      "title": "Salgsavdelingen din, med agenter som gjør forarbeidet",
+      "summary": "Agentene lager salgslister, tar første kontakt og følger opp. Selgerne dine snakker med dem som viser interesse."
+    },
+    "crm": {
+      "navLabel": "CRM og kundekanaler",
+      "title": "Et CRM og alle kundekanaler, delt med agentene dine",
+      "summary": "Ett CRM for mennesker og agenter, med nettprat, tekstmeldinger, Facebook, Instagram, delte innbokser, nyhetsbrev og sosiale medier."
+    },
+    "employees": {
+      "navLabel": "Digitale ansatte",
+      "title": "Digitale ansatte i din egen programvare",
+      "summary": "En kodesnutt legger en Nessie-agent inn i nettappen eller administrasjonspanelet teamet allerede bruker."
+    },
+    "browsers": {
+      "navLabel": "Agenter med nettleser",
+      "title": "Agenter som bruker nettleseren som alle andre",
+      "summary": "Logg inn på en konto én gang, så kan agenter arbeide på alle nettsteder bedriften bruker, med eller uten tilkobling."
+    },
+    "docs": {
+      "navLabel": "Oversikt",
+      "title": "Nessie-dokumentasjon",
+      "summary": "Slik arbeider du med Nessie og agentene, setter opp tjenesten og kobler til verktøyene du allerede bruker."
+    },
+    "installation": {
+      "navLabel": "Drift for bedriftskunder",
+      "title": "Drift av Nessie for bedriftskunder",
+      "summary": "Installer Nessie-plattformen på organisasjonens infrastruktur for bedriftsbruk. Installer Nessie Computer for å koble til en personlig maskin eller en teammaskin."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-API-et bak alle Nessie-klienter, og hvordan du autentiserer deg mot det."
+    },
+    "connect": {
+      "navLabel": "Koble til ChatGPT og Claude",
+      "title": "Koble til ChatGPT, Claude og andre AI-apper",
+      "summary": "Legg Nessie til i ChatGPT, Claude, Claude Code eller en MCP-klient, og velg hva den kan gjøre på dine vegne."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP og tilkoblede verktøy",
+      "summary": "Koble Nessie til MCP-servere, og koble til en ekstern agent slik at den kan arbeide i Nessie på dine vegne."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Gi en agent en faktisk datamaskin å arbeide på, med Linux, macOS eller Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installer Nessie Computer",
+      "title": "Sett opp Nessie Computer",
+      "summary": "Installer, koble til og administrer en datamaskin som arbeider med Nessie-agenter."
+    },
+    "browsersGuide": {
+      "navLabel": "Nettlesere",
+      "title": "Arbeid sammen med en agents nettleser",
+      "summary": "Følg med på agentens nettleser fra samtalen, behold den i et eget vindu og overta når du trenger det."
+    },
+    "docsClients": {
+      "navLabel": "Kundeinnboks",
+      "title": "Svar kunder i kundeinnboksen",
+      "summary": "Svar på, fordel og avslutt kundesamtaler fra alle kanaler, med agentene ved siden av deg."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakter og CRM",
+      "title": "Kontakter og CRM",
+      "summary": "Legg til og importer kontakter, vedlikehold lister og arbeid med oppføringene for personene og bedriftene du betjener."
+    },
+    "docsChannels": {
+      "navLabel": "Kundekanaler",
+      "title": "Koble til kundekanaler",
+      "summary": "Samle nettprat, Facebook, Instagram, delt e-post og tekstmeldinger i kundeinnboksen, og velg hvem som svarer."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nyhetsbrev og skjemaer",
+      "title": "Nyhetsbrev, påmeldingsskjemaer og kontaktskjemaer",
+      "summary": "Lag og send et nyhetsbrev til en kontaktliste, se resultatene og samle påmeldinger og meldinger på nettstedet ditt."
+    },
+    "docsOutreach": {
+      "navLabel": "Oppsøkende kontakt og utboks",
+      "title": "Oppsøkende kontakt og utboks",
+      "summary": "Send én melding til en hel liste via SMS eller e-post, og kontroller meldingene agentene har laget før de sendes."
+    },
+    "projectManagement": {
+      "navLabel": "Prosjektledelse",
+      "title": "Prosjektledelse med agenter på tavlen",
+      "summary": "Tavler og saker der mennesker og agenter arbeider sammen, med alle oppgaver synlige og reglene beskrevet med vanlige ord."
+    },
+    "projectsGuide": {
+      "navLabel": "Prosjekter",
+      "title": "Prosjekter",
+      "summary": "Opprett et prosjekt, velg hvem som kan se det, og samle arbeid, dokumenter og samtaler på ett sted."
+    },
+    "boardsGuide": {
+      "navLabel": "Tavler og saker",
+      "title": "Tavler og saker",
+      "summary": "Organiser arbeidet i et prosjekt i tavler, kolonner og saker, og tildel saker til personer eller agenter."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Tilkoblede kilder",
+      "title": "Koble til GitHub, Jira, Linear eller Trello",
+      "summary": "Hent arbeid fra GitHub, Jira, Linear eller Trello inn på en prosjekttavle, og velg om Nessie kan endre det."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashbord",
+      "title": "Dashbord",
+      "summary": "Vis oppdaterte tall fra et prosjekts tilkoblede tjenester og saker ved å beskrive hva du vil se."
+    },
+    "agents": {
+      "navLabel": "AI-agenter",
+      "title": "Agenter som arbeider som kolleger og svarer til deg",
+      "summary": "Beskriv en agent i en samtale, gi den bare tilgangen den trenger, og behold kontrollen mens den arbeider."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenter",
+      "title": "Agenter",
+      "summary": "Opprett en agent, fortell den hva den skal gjøre, og velg hva den kan bruke og hvem som kan arbeide med den."
+    },
+    "agentConversations": {
+      "navLabel": "Arbeide med en agent",
+      "title": "Arbeide med en agent",
+      "summary": "Snakk med agenter i samtaler og kanaler, styr eller stopp arbeidet deres, og svar på spørsmålene deres."
+    },
+    "agentAutomations": {
+      "navLabel": "Utløsere og automatisering",
+      "title": "Utløsere og automatisering",
+      "summary": "Sett en agent på en tidsplan, eller vekk den når en e-post kommer, en sak flyttes eller et dokument lagres."
+    },
+    "documents": {
+      "navLabel": "Dokumenter",
+      "title": "Dokumenter",
+      "summary": "Organiser, skriv, del og gjennomgå dokumenter og filer, med mennesker og agenter som arbeider sammen i dem."
+    },
+    "spreadsheets": {
+      "navLabel": "Regneark",
+      "title": "Regneark",
+      "summary": "Opprett, importer, rediger og eksporter regneark som mennesker og agenter arbeider i samtidig."
+    },
+    "folderSync": {
+      "navLabel": "Synkroniser dokumenter til datamaskinen",
+      "title": "Synkroniser dokumenter til datamaskinen",
+      "summary": "Behold en kopi av teamets dokumenter i en mappe på din egen datamaskin, synkronisert begge veier."
+    },
+    "sharedDocuments": {
+      "navLabel": "Delte dokumenter",
+      "title": "Delte dokumenter agentene dine kan arbeide i",
+      "summary": "Ett sted for teamets dokumenter, regneark og filer, der agenter leser og skriver sammen med deg etter de samme tilgangsreglene."
+    },
+    "development": {
+      "navLabel": "Programvareutvikling",
+      "title": "Programvareutvikling med en CTO-agent og dine egne datamaskiner",
+      "summary": "En agent skriver sakene og bygger dem på datamaskinene dine med Claude Code eller Codex, og du svarer på hver kodeøkt fra Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Utvikling",
+      "title": "Utvikling",
+      "summary": "Sett opp CTO-agenten, send saker til datamaskinene dine, og følg med på og svar i kodeøkter i Dev."
+    },
+    "localAi": {
+      "navLabel": "Dine egne AI-modeller",
+      "title": "Kjør agentene dine på AI du allerede har",
+      "summary": "Bruk ditt eget Codex- eller Claude Code-abonnement, eller en modell på din egen maskinvare, for enhver agent du eier."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent for salgsundersøkelser",
+      "title": "Sett opp en agent for salgsundersøkelser",
+      "summary": "Gi en agent bedriftslisten din, la den undersøke hver bedrift og lagre funnene i CRM, og kontroller hver melding den lager før den sendes."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI-modeller på datamaskinene dine",
+      "title": "AI-modeller på dine egne datamaskiner",
+      "summary": "Kjør en agent på Codex eller Claude Code med ditt eget abonnement, eller på en modell du drifter med Ollama eller en annen OpenAI-kompatibel server."
+    }
+  }
+}

@@ -67,7 +67,7 @@
     "heading": "6. Verileriniz ve bunların sahibi",
     "ownership": "<strong>İçeriğiniz sizin olarak kalır.</strong> Mesajlar, dosyalar, belgeler, görevler, ajan yapılandırması ve Nessie’ye koyduğunuz diğer her şey size aittir. Bunların mülkiyetini iddia etmeyiz ve satmayız.",
     "processing": "Bunları hizmeti çalıştırmak için işleriz: saklamak ve iletmek, bir ajan çalıştığında dağıtımınızın yapılandırıldığı model sağlayıcısına göndermek, ajanların ve aramanın bulabilmesi için dizinlemek, ayrıca ürünün üzerine kurulu olduğu denetim izini ve maliyet defterini tutmak için. Kişisel verilere ne olduğu ve bunlara başka kimlerin eriştiği <privacy>gizlilik politikasında</privacy> açıklanmıştır.",
-    "selfHosted": "Kendi sunucunuzda barındırıyorsanız, bunların hiçbiri bizde bulunmaz. Her şey sizin altyapınızdadır ve biz asla görmeyiz."
+    "selfHosted": "Nessie platformunu kendi altyapısında barındıran kurumsal müşterilerin bu verilerinin hiçbiri bizde bulunmaz. Veriler kuruluşunuzun altyapısındadır ve biz bunları asla görmeyiz. Nessie Computer kurmak, platformu kendi altyapınızda barındırmak anlamına gelmez."
   },
   "agents": {
     "heading": "7. Yapay zekâ çalışanları ve sizin sorumluluğunuzda olanlar",

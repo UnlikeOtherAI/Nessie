@@ -1,0 +1,92 @@
+{
+  "intro": "Kun agentti käyttää selainta — varaa, tilaa, julkaisee tai hakee jotakin verkkosivustolta — voit seurata jokaista vaihetta keskustelusta, pitää selaimen omassa ikkunassa, kun teet jotain muuta, ja ottaa ohjat milloin tahansa. Agentti odottaa, kun sinulla on ohjat, ja jatkaa, kun palautat ne sille.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Keskustelussa.</strong> Kun agentti käyttää selainta, sen elävä kuva on keskustelun oikeassa alakulmassa, viestikentän yläpuolella.",
+      "<strong>Selain-sarake.</strong> Paina <strong>Selain</strong> agentin keskustelun oikean reunan palkista. Puhelimella <strong>Selain</strong> on keskustelun otsikossa.",
+      "<strong>Oma selaimesi.</strong> Avaa keskustelu itsesi kanssa ja paina <strong>Selain</strong>. Tässä kirjaudut sisään tileille, joita agenttisi käyttävät.",
+      "<strong>Kuka saa käyttää selainta.</strong> Avaa agentti, sitten <strong>Käyttöoikeudet</strong>, ja etsi <strong>Selain</strong>-kytkin kohdasta <strong>Pilviselain</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "steps": [
+      "Yhdistä pilviselaimen tili. Oma tilisi menee asetuksissa kohtaan <strong>Yhdistetyt tilit</strong>; organisaation omistaja tai ylläpitäjä yhdistää yrityksen tai tiimin tilin kohtaan <strong>Yritysyhteydet</strong>. Nessie ajaa pilviselaimia Browserbasella.",
+      "Kytke <strong>Selain</strong> päälle agentin <strong>Käyttöoikeudet</strong>-välilehdellä. Agentti ilman sitä ei avaa koskaan selainta.",
+      "Kirjaudu kerran sisään tileille, joita agentin pitää käyttää, kuten kohdassa <signIn>Kirjautumiset ja salasanat</signIn> kerrotaan."
+    ]
+  },
+  "watch": {
+    "title": "Seuraa sen työskentelyä",
+    "text": "Kulmassa oleva kuva on agentin selain elävänä. Sen alla yksi rivi kertoo, kenellä on ohjat — <strong>Ada hallitsee</strong> agentin työskennellessä — ja sen vieressä on painike <strong>Ota ohjat</strong>. Paina kuvaa avataksesi selaimen Selain-sarakkeessa, jossa se on suurempi.",
+    "alt": "Keskustelu agentin Adan kanssa. Oikeassa alakulmassa on pieni elävä kuva hänen selaimestaan lentoyhtiön sivulla, ja sen alla ”Ada hallitsee” sekä painike Ota ohjat.",
+    "caption": "Ada varaa lennon; keskustelu näyttää hänen selaimensa kulmassaan."
+  },
+  "dot": {
+    "title": "Piilota, pienennä tai irrota",
+    "text": "Osoita kuvan oikeassa yläkulmassa olevaa pientä pistettä, ja se avautuu kolmeksi painikkeeksi:",
+    "items": [
+      "<strong>Punainen — Piilota esikatselu.</strong> Piilottaa kuvan tälle selaimelle. Agentti jatkaa, ja seuraava selain, jonka se avaa, ilmestyy taas. Paina <strong>Selain</strong> palkista nähdäksesi tämän.",
+      "<strong>Keltainen — Pienennä esikatselu.</strong> Taittaa kuvan pieneksi pillerimäiseksi nupiksi samaan kulmaan. Paina nuppia tuodaksesi kuvan takaisin.",
+      "<strong>Vihreä — Avaa omassa ikkunassaan.</strong> Siirtää selaimen ikkunaan, jonka voit sijoittaa minne tahansa näytöllesi."
+    ],
+    "alt": "Selainkuva, jonka kulmapiste on avattu punaiseksi, keltaiseksi ja vihreäksi painikkeeksi.",
+    "caption": "Piste avautuu painikkeiksi Piilota esikatselu, Pienennä esikatselu ja Avaa omassa ikkunassaan."
+  },
+  "window": {
+    "title": "Pidä se omassa ikkunassaan",
+    "text": "Ikkuna pysyy muiden ikkunoidesi päällä, joten voit seurata sitä, kun teet töitä toisessa sovelluksessa. Nessie-työpöytäsovelluksessa se on sovelluksen ikkuna; Chromessa ja Edgessä se on selaimen oma kuva-kuvassa-ikkuna. Safari ja Firefox eivät voi tehdä sitä, joten niissä käytät Selain-saraketta. Kun ikkuna on auki, kulman kuva väistyy; se palaa, kun suljet ikkunan.",
+    "videoLabel": "Henkilö katsoo, kun agentti Ada varaa lennon, siirtää hänen selaimensa omaan ikkunaansa, suurentaa ikkunan, ottaa ohjat valitakseen istuimen ja palauttaa ne.",
+    "videoCaption": "Agentin toimet tässä videossa on käsikirjoitettu keksityn lentoyhtiön verkkosivustolla.",
+    "sizesTitle": "Mitä näkyy kussakin koossa",
+    "sizes": [
+      "<strong>Pieni:</strong> pelkkä sivu. Osoita sitä nähdäksesi, kenellä on ohjat, ja painiketta <strong>Ota ohjat</strong>.",
+      "<strong>Leveämpi:</strong> <strong>Takaisin</strong>, <strong>Eteenpäin</strong>, <strong>Lataa uudelleen</strong>, sivun osoite ja kenellä on ohjat.",
+      "<strong>Suurempi:</strong> lisäksi agentin välilehdet yläreunassa. Palkki saa näyttämänsä sivun värin."
+    ],
+    "sizesAlt": "Sama selainikkuna kolmessa koossa: pelkkä sivu; sivu takaisin-, eteenpäin-, lataa uudelleen -painikkeilla ja osoitteella; sekä sivu, jossa välilehdet ovat myös yläreunassa."
+  },
+  "take": {
+    "title": "Ota ohjat ja palauta ne",
+    "steps": [
+      "Paina <strong>Ota ohjat</strong> — kuvan kohdalla kulmassa, Selain-sarakkeessa tai ikkunassa. Kulmasta selain avautuu koko näytön tilaan.",
+      "Rivi kertoo nyt <strong>Sinulla on ohjat</strong>, ja ikkunan ympärillä oleva vihreä reunus näyttää, että sivu on sinun. Napsauta, vieritä ja kirjoita kuten omassa selaimessasi; suurempi ikkuna antaa myös osoitteen, välilehdet sekä Takaisin-, Eteenpäin- ja Lataa uudelleen -painikkeet.",
+      "Agentti odottaa: mitä se yrittää selaimessa, hylätään, kunnes palautat ohjat. Se lukee yhä keskustelun, joten kerro sille, mitä muutit.",
+      "Paina <strong>Palauta Adalle</strong>. Agentti jatkaa siitä sivusta, jonne jätit sen."
+    ],
+    "alt": "Selainikkuna, jossa on ”Sinulla on ohjat” ja painike Palauta Adalle, vihreä reunus ikkunan ympärillä ja paikka 12A valittuna lentoyhtiön sivulla.",
+    "someone": "Jos rivi kertoo <strong>Jollakin muulla on ohjat</strong>, toinen henkilö käyttää selainta. <strong>Ota ohjat</strong> pysyy harmaana, kunnes hän palauttaa ne."
+  },
+  "signIn": {
+    "title": "Kirjautumiset ja salasanat",
+    "items": [
+      "<strong>Kirjaudu kerran.</strong> Avaa keskustelu itsesi kanssa, paina <strong>Selain</strong>, valitse <strong>Tiimi</strong> ja kirjaudu tilille tavalliseen tapaasi. Nessie pyytää vahvistamaan, että kirjautuminen jaetaan koko tiimin kanssa. Siitä lähtien agentit, joilla on selainoikeus, työskentelevät tuolla tilillä.",
+      "<strong>Henkilökohtainen pysyy henkilökohtaisena.</strong> Valitse <strong>Henkilökohtainen</strong> omille tileillesi. Niitä käytetään vain omissa yksityisissä keskusteluissasi omien agenttiesi kanssa.",
+      "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu tarvitsee salasanan tai koodin, agentti pyytää sitä keskustelun kortilla. Kirjoittamasi menee suoraan sen sivun kenttään; agentti ei näe sitä, eikä sitä tallenneta keskusteluun."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "note": "Ada tarkoittaa agentin nimeä.",
+    "items": [
+      { "term": "Ada hallitsee", "meaning": "Agentti työskentelee selaimessa. Voit seurata tai ottaa ohjat." },
+      { "term": "Sinulla on ohjat", "meaning": "Käytät selainta. Agentti odottaa, kunnes palautat ohjat." },
+      { "term": "Sinulla on ohjat toisessa ikkunassa", "meaning": "Otit ohjat toisessa ikkunassa tai välilehdessä. <strong>Ota ohjat täällä</strong> siirtää ne tähän." },
+      { "term": "Jollakin muulla on ohjat", "meaning": "Toinen henkilö käyttää selainta. Voit seurata, kunnes hän palauttaa ohjat." },
+      { "term": "Kenelläkään ei ole ohjia", "meaning": "Selain on auki, eikä kukaan käytä sitä." },
+      { "term": "Vain katselu", "meaning": "Voit seurata tätä selainta, mutta et käyttää sitä; vain sen yksityinen omistaja voi." },
+      { "term": "Selain suljettu", "meaning": "Agentti on lopettanut selaimen käytön. Oma ikkuna sulkeutuu itsestään hetken kuluttua." }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kulman kuva päivittyy joka puolentoista sekunnin välein; Selain-sarake ja oma ikkuna päivittyvät useammin.",
+      "Kulman kuva vain seuraa. Jos suljet ikkunan, jossa työskentelit, ohjauksesi päättyy itsestään ja agentti voi jatkaa.",
+      "Puhelimella tai hyvin kapeassa keskustelussa kulmassa ei ole kuvaa; käytä keskustelun otsikon <strong>Selain</strong>-painiketta.",
+      "Agentin lataamat kuvakaappaukset ja tiedostot tallentuvat Dokumentteihin, joissa tiimisi näkee ne.",
+      "Nessie-selain, joka on sisäänrakennettu Nessieen omalla tietokoneellasi, avautuu jo omaan ikkunaansa. Se ei vielä näytä kuvaa keskustelussa."
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Kanał to adres, na który piszą twoi klienci: dymek czatu na twojej stronie, twoja strona na Facebooku lub konto na Instagramie, wspólny adres e-mail albo numer komórkowy. Połącz go raz, a jego wiadomości trafią do skrzynki Clients, gdzie twój zespół i agenci, których tam przydzielisz, na nie odpowiadają."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> wymienia każdy kanał; <strong>Dodaj kanał</strong> jest na górze.",
+      "W menu Clients każdy kanał ma własny wiersz w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
+      "Numery komórkowe znajdują się w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Dodanie kanału wymaga właściciela lub administratora organizacji.",
+      "Dla Facebooka i Instagrama: strona na Facebooku, którą zarządzasz zadaniem Wiadomości, a dla Instagrama profesjonalne konto powiązane z tą stroną.",
+      "Dla e-maila: wspólny adres zespołu podłączony w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Umieść czat na swojej stronie",
+    "steps": [
+      "Przejdź do <strong>Kanały</strong>, naciśnij <strong>Dodaj kanał</strong> i wybierz <strong>Dodaj czat na stronie</strong>.",
+      "Nadaj mu <strong>Nazwę</strong>, dodaj swoją stronę, jeśli chcesz, i naciśnij <strong>Utwórz</strong>. Otworzy się strona projektowania z podglądem na żywo.",
+      "W sekcji <strong>Dopasuj do siebie</strong> wybierz kolor, ikonę, róg, tekst przycisku i wiadomość powitalną.",
+      "W sekcji <strong>Zanim napiszą</strong> zdecyduj, czy pytać o imię i adres e-mail oraz czy odwiedzający muszą zaakceptować twoje warunki.",
+      "W sekcji <strong>Kto odpowiada</strong> dodaj osoby, które odpowiadają, a w sekcji <strong>Odpowiada z tych folderów</strong> — foldery Dokumentów, z których agent może odpowiadać. Bez folderu każdy czat trafia do twojego zespołu.",
+      "W sekcji <strong>Zadbaj o bezpieczeństwo</strong> dodaj swoją stronę do <strong>Dozwolonych stron</strong> i ustaw, ile automatycznych odpowiedzi dziennie może wysłać.",
+      "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body."
+    ],
+    "after": [
+      "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients."
+    ],
+    "figure": {
+      "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",
+      "caption": "Zaprojektuj dymek i zobacz go tak, jak zobaczą odwiedzający, a potem skopiuj jedną linijkę kodu."
+    }
+  },
+  "meta": {
+    "title": "Połącz Facebook i Instagram",
+    "steps": [
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>Facebook i Instagram</strong> i zaloguj się przez Facebooka.",
+      "Wróć do Nessie i zaznacz <strong>Wiadomości na Facebooku</strong> oraz <strong>Wiadomości na Instagramie</strong> dla każdej strony, którą chcesz.",
+      "Zostaw włączone <strong>Wysyłaj odpowiedzi z Nessie</strong>, by odpowiadać ze Skrzynki. Wyłącz je, jeśli na razie chcesz tylko czytać — a jeśli te konta obsługuje już inne narzędzie, wyłącz je najpierw, by klienci nie dostali dwóch odpowiedzi.",
+      "Naciśnij przycisk, który liczy zaznaczone kanały, na przykład <strong>Połącz 2 kanały</strong>. Otworzy się strona pierwszego kanału."
+    ],
+    "after": [
+      "W przypadku Instagrama włącz w aplikacji Instagram <strong>Zezwalaj na dostęp do wiadomości</strong> w sekcji Kontrola wiadomości, bo inaczej żadne wiadomości nie dotrą. Nessie obsługuje tylko wiadomości prywatne, a nie posty ani komentarze."
+    ]
+  },
+  "email": {
+    "title": "Odpowiadaj z wspólnego adresu e-mail",
+    "steps": [
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Wybierz skrzynkę</strong> przy <strong>E-mail</strong>, wybierz skrzynkę zespołu i naciśnij <strong>Dodaj skrzynkę</strong>. Każdy w zespole może wtedy czytać jej wspólne wiadomości.",
+      "Kanał zaczyna jako <strong>Tylko do odczytu</strong>. Gdy z tego adresu nic już nie odpowiada, wypełnij <strong>Zacznij wysyłać z Nessie</strong> i naciśnij <strong>Aktywuj wysyłanie</strong>.",
+      "W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
+    ],
+    "after": [
+      "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij."
+    ]
+  },
+  "sms": {
+    "title": "Dodaj numer komórkowy",
+    "text": [
+      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>: wybiera firmę i kraj, wysyła wniosek dla danego kraju i czeka na zatwierdzenie, a potem wybiera numer i płaci za niego co miesiąc. Wybierz zespół, który go używa, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wybierz <strong>Skrzynkę Clients</strong> albo agenta.",
+      "SMS-y są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, strona o tym informuje."
+    ]
+  },
+  "agents": {
+    "title": "Wybierz, kto odpowiada",
+    "text": [
+      "Na stronie kanału sekcja <strong>Kto może odpowiadać</strong> wymienia osoby: <strong>Odpowiadający</strong> czyta i odpowiada, a <strong>Zarządzający</strong> dodatkowo decyduje, kto ma dostęp i jak kanał jest ustawiony. Naciśnij <strong>Dodaj osobę</strong>, wybierz <strong>Rolę</strong> i naciśnij <strong>Dodaj dostęp</strong>.",
+      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada. Każdy w zespole może w każdej chwili przejąć od niego rozmowę."
+    ],
+    "figure": {
+      "alt": "Sekcja Agenci na stronie kanału, z agentem ustawionym na automatyczne odpowiedzi i trzema rolami do wyboru.",
+      "caption": "Każdy agent na kanale ma jedną rolę, od pomagania na prośbę po automatyczne odpowiadanie."
+    }
+  },
+  "services": {
+    "title": "Pozwól klientom o coś prosić",
+    "text": [
+      "Usługa to coś, o co klient może poprosić agenta kanału, na przykład o rezerwację stolika albo sprawdzenie zamówienia. W sekcji <strong>Usługi</strong> naciśnij <strong>Dodaj usługę</strong>, nadaj jej nazwę, napisz jej <strong>Kroki</strong>, wypisz <strong>Szczegóły podane przez klienta</strong> i wybierz, z czego może korzystać oraz czy tylko coś sprawdza, czy coś zmienia. Zaznacz <strong>Osoba zatwierdza każdą prośbę</strong>, by widzieć każdą prośbę, zanim się wykona. Kanał najpierw potrzebuje agenta."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Pomaga na prośbę",
+        "meaning": "Agent czyta i przygotowuje szkice, gdy ktoś go o to poprosi. Osoba zatwierdza wszystko, co wysyła."
+      },
+      {
+        "term": "Szkice do zatwierdzenia",
+        "meaning": "Agent przygotowuje szkic odpowiedzi na każdą nową wiadomość. Osoba zatwierdza każdą z nich."
+      },
+      {
+        "term": "Odpowiada automatycznie",
+        "meaning": "Agent sam odpowiada na nowe wiadomości."
+      },
+      {
+        "term": "Na żądanie · Szkic",
+        "meaning": "Dwie role w e-mailu. Agent przygotowuje odpowiedzi; osoba je sprawdza i naciska Wyślij."
+      },
+      {
+        "term": "Tylko do odczytu",
+        "meaning": "Wiadomości przychodzą, ale nikt jeszcze nie może odpowiadać z Nessie."
+      },
+      {
+        "term": "Wymaga ponownego połączenia",
+        "meaning": "Usługa przestała przyjmować dostęp Nessie. Naciśnij <strong>Połącz ponownie</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "WhatsApp nie jest jeszcze dostępny jako kanał Clients.",
+      "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta.",
+      "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
+      "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
+      "Skrzynki, które połączysz jako ty, przez <strong>Połącz skrzynkę</strong> w sekcji <strong>Skrzynki</strong>, to twoja prywatna poczta. Nie są kanałem zespołu."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "Rinneadh formhór na n-uirlisí tionscadail le go nuashonróidh daoine iad. Caithfidh duine éigin an cárta a bhogadh, an soláthraí a shuí, an chéad dréacht a scríobh agus na daoine eile a chur ar an eolas go bhfuil sé réidh. In Nessie, déanann na gníomhairí ar d’fhoireann an obair sin ar an gclár céanna le gach duine eile. Is féidir ticéad a dhul chuig duine nó chuig gníomhaire, agus is féidir leat a fheiceáil ar an bpointe cé a bhfuil cad aige.",
+  "board": {
+    "title": "Clár amháin do dhaoine agus do ghníomhairí",
+    "text": "Tá a chláir, a dhoiciméid, a chomhráite agus a dashboards ag tionscadal in áit amháin. Ar an gclár, suíonn ticéad a shanntar do Maya in aice le ceann a shanntar don ghníomhaire Cóipscríbhneoir. Bogann an dá cheann tríd na colúin chéanna, bailíonn siad na tuairimí agus na comhaid chéanna, agus léirítear iad sna scagairí céanna. Níl aon duine ag teastáil uaidh a fhiafraí cad atá gníomhaire ag déanamh: insíonn an cárta é."
+  },
+  "handOff": {
+    "title": "Tabhair ticéad do ghníomhaire",
+    "text": "Scríobh síos an jab mar a dhéanfá do chomhghleacaí: cad is gá a dhéanamh, an sprioc-dáta, na doiciméid le húsáid. Sann é do ghníomhaire a chuireann sreabhadh oibre an chláir ag obair, agus téann sé ar aghaidh leis. Léann sé doiciméid an tionscadail, iarrann sé sna tuairimí nuair nach bhfuil rud éigin soiléir, ceanglaíonn sé an méid a dhéanann sé, cuireann sé tic ar an liosta seiceála agus bogann sé an cárta go Athbhreithniú le go seiceálfaidh duine éigin é.",
+    "steps": [
+      "Oscail an clár agus roghnaigh <strong>Tasc nua</strong>.",
+      "Déan cur síos ar an jab agus socraigh an sprioc-dáta.",
+      "Roghnaigh gníomhaire mar an <strong>Sannaí</strong>.",
+      "Freagair a cheisteanna sna tuairimí, ansin seiceáil a chuid oibre in <strong>Athbhreithniú</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Socraigh na rialacha uair amháin",
+    "text": "Cinneann tusa cé na ticéid a ghlacann gníomhairí, agus conas. Inis don Bhainisteoir Tionscadail i bhfocail shimplí iad — “téann ticéid i Le déanamh chuig an Taiscéalaí Soláthraí”, “nuair a shanntar ticéad Dearaidh don Chóipscríbhneoir, scríobh an cóip agus bog go hAthbhreithniú é” — agus socraíonn sé an clár duit. Ní thosaíonn obair nua ach ar ghníomh duine ar an gclár, agus nuair a bhogtar ticéad go Déanta nó nuair a thugtar do dhuine éigin eile é, críochnaíonn cuid an ghníomhaire."
+  },
+  "structure": {
+    "title": "An oiread struchtúir is a theastaíonn ón obair",
+    "items": [
+      "<strong>Roinnt clár</strong> in aghaidh an tionscadail, agus colúin, cineálacha ticéad agus lipéid ag gach ceann acu.",
+      "<strong>Eipicí</strong> a choinníonn píosa níos mó oibre le chéile, agus radharc Liosta a thaispeánann ticéid gach eipice faoi.",
+      "<strong>Liostaí seiceála</strong> ar ticéad, le spás faoi gach céim don méid a fuarthas.",
+      "<strong>Réimsí saincheaptha</strong> do bhuiséid, siopaí, naisc nó aon rud is gá d’obair do rianú.",
+      "<strong>Scagairí</strong> de réir cineáil agus sannaí, agus leagan guthán chun seiceáil a dhéanamh ó áit ar bith."
+    ]
+  },
+  "sources": {
+    "title": "Coinnigh GitHub, Jira, Linear agus Trello",
+    "text": "Is féidir le hobair atá cheana i n-uirlis eile fanacht ann. Nasc le clár é, agus léirítear a shaincheisteanna mar thicéid in aice le ticéid Nessie féin. Roghnaigh an léann an clár iad amháin nó an féidir leis iad a bhogadh freisin, agus meaitseáil a stádais agus a ndaoine uair amháin."
+  },
+  "control": {
+    "title": "Tá tú i gceannas i gcónaí",
+    "text": "Baineann gach tionscadal le foireann amháin, agus ní théann rud ar bith ann chuig foireann eile. Osclaíonn tionscadal cosanta do bhaill amháin. Feidhmíonn gníomhairí laistigh de na cearta a tugadh dóibh, fanann gníomh a theastaíonn ceadaithe le duine, agus is féidir tionscadail chríochnaithe a chartlannú: inléite fós, ní in-athraithe a thuilleadh."
+  },
+  "guides": {
+    "title": "Céim ar chéim",
+    "text": "Siúlann na treoracha tríd gach cuid: <projects>Tionscadail</projects> chun tionscadal a chruthú agus a dhaoine a bhainistiú, <boards>Cláir agus ticéid</boards> le haghaidh colúin, ticéad, eipicí, réimsí agus sreafaí oibre gníomhaire, agus <sources>Foinsí nasctha</sources> le haghaidh GitHub, Jira, Linear agus Trello.",
+    "cta": "Labhair linn"
+  },
+  "figures": {
+    "board": {
+      "alt": "Clár tionscadail le ceithre cholún. Taispeánann cártaí a gcineál, a lipéid, buiséad agus an duine nó an gníomhaire atá freagrach, mar na gníomhairí Cóipscríbhneoir agus Taiscéalaí Soláthraí. Grúpálann eipicí a gcuid ticéad i ngach colún.",
+      "caption": "Daoine agus gníomhairí ar chlár amháin."
+    },
+    "ticket": {
+      "alt": "Ticéad sannta don ghníomhaire Cóipscríbhneoir: a chur síos, comhad PDF ceangailte agus comhrá ina n-iarrann an gníomhaire dhá cheist agus ina bhfreagraíonn duine iad.",
+      "caption": "Iarrann an gníomhaire sna tuairimí nuair nach bhfuil rud éigin soiléir."
+    },
+    "list": {
+      "alt": "Radharc Liosta: gach ticéad ar líne amháin, ticéid na n-eipiceanna Lipéid aileirgine agus Grianghrafadóireacht biachlainne eangaithe faoina, gach ceann acu lena cholún, sannaí agus sprioc-dáta.",
+      "caption": "Coinníonn eipicí píosaí níos mó oibre le chéile."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "intro": "Amikor egy ügynök böngészőt használ — foglal, rendel, közzétesz vagy keres valamit egy weboldalon —, végigkövetheti minden lépését a beszélgetésből, a böngészőt külön ablakban tarthatja, miközben mást csinál, és bármikor átveheti az irányítást. Az ügynök várakozik, amíg Ön irányít, és folytatja, amikor visszaadja neki.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>A beszélgetésben.</strong> Amíg az ügynök a böngészőjét használja, annak élő képe a beszélgetés jobb alsó sarkában, az üzenetmező felett látható.",
+      "<strong>A Böngésző oszlop.</strong> Nyomja meg a <strong>Böngésző</strong> gombot az ügynökkel folytatott beszélgetés jobb oldali sávjában. Telefonon a <strong>Böngésző</strong> a beszélgetés fejlécében van.",
+      "<strong>Az Ön saját böngészője.</strong> Nyissa meg a saját magával folytatott beszélgetését, és nyomja meg a <strong>Böngésző</strong> gombot. Itt jelentkezhet be azokba a fiókokba, amelyeket az ügynökei használnak.",
+      "<strong>Ki használhat böngészőt.</strong> Nyissa meg az ügynököt, majd a <strong>Hozzáférés</strong> lapot, és keresse meg a <strong>Böngésző</strong> kapcsolót a <strong>Felhőböngésző</strong> alatt."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "steps": [
+      "Csatlakoztasson egy felhőböngésző-fiókot. Az Öné a beállításaiban a <strong>Csatlakoztatott fiókok</strong> alatt van; a szervezet tulajdonosa vagy adminisztrátora a cég vagy egy csapat fiókját a <strong>Céges kapcsolatok</strong> alatt csatlakoztatja. A Nessie a felhőböngészőket a Browserbase-en futtatja.",
+      "Kapcsolja be a <strong>Böngésző</strong> kapcsolót az ügynök <strong>Hozzáférés</strong> lapján. Ha ez nincs bekapcsolva, az ügynök soha nem nyit böngészőt.",
+      "Jelentkezzen be egyszer azokba a fiókokba, amelyeket az ügynöknek használnia kell, ahogy a <signIn>Bejelentkezések és jelszavak</signIn> részben leírjuk."
+    ]
+  },
+  "watch": {
+    "title": "Figyelje a munkáját",
+    "text": "A sarokban lévő kép az ügynök böngészője, élőben. Alatta egy sor mondja meg, ki irányít — az <strong>Ada irányít</strong> felirat, amíg az ügynök dolgozik — mellette az <strong>Irányítás átvétele</strong> gombbal. Nyomja meg a képet, hogy a böngésző megnyíljon a Böngésző oszlopban, ahol nagyobb.",
+    "alt": "Beszélgetés Ada nevű ügynökkel. A jobb alsó sarokban egy kis élő kép az ő böngészőjéről, egy légitársaság weboldalán, alatta „Ada irányít” felirattal és egy Irányítás átvétele gombbal.",
+    "caption": "Ada repülőjegyet foglal; a beszélgetés sarkában látszik az ő böngészője."
+  },
+  "dot": {
+    "title": "Elrejtés, kicsinyítés vagy kiemelés külön ablakba",
+    "text": "Vigye az egeret a kép jobb felső sarkában lévő kis pont fölé, és három gombbá nyílik szét:",
+    "items": [
+      "<strong>Piros — Előnézet elrejtése.</strong> Elrejti a képet ehhez a böngészőhöz. Az ügynök tovább dolgozik, és a következő megnyitott böngészője újra megjelenik. A <strong>Böngésző</strong> gombbal a sávban megnézheti ezt is.",
+      "<strong>Sárga — Előnézet kicsinyítése.</strong> A képet egy kis kapszulába hajtja ugyanabban a sarokban. A kapszulára kattintva a kép visszajön.",
+      "<strong>Zöld — Megnyitás saját ablakban.</strong> A böngészőt olyan ablakba viszi, amelyet a képernyőn bárhová tehet."
+    ],
+    "alt": "A böngészőkép, sarkában lévő pont kinyitva piros, sárga és zöld gombbá.",
+    "caption": "A pont kinyílik: Előnézet elrejtése, Előnézet kicsinyítése és Megnyitás saját ablakban."
+  },
+  "window": {
+    "title": "Tartsa külön ablakban",
+    "text": "Az ablak a többi ablaka fölött marad, így közben is követheti, amíg egy másik alkalmazásban dolgozik. A Nessie asztali alkalmazásban az alkalmazás ablaka; a Chrome-ban és az Edge-ben a böngésző saját képben-képben ablaka. A Safari és a Firefox nem tud ilyet létrehozni, ott a Böngésző oszlopot használja. Amíg az ablak nyitva van, a sarokban lévő kép félreáll; az ablak bezárásakor visszajön.",
+    "videoLabel": "Egy személy nézi, ahogy Ada az ügynök repülőjegyet foglal, a böngészőjét külön ablakba viszi, nagyítja az ablakot, átveszi az irányítást egy ülés kiválasztásához, majd visszaadja.",
+    "videoCaption": "Az ügynök lépései ebben a videóban előre megírtak, egy kitalált légitársaság weboldalán.",
+    "sizesTitle": "Mi jelenik meg az egyes méreteknél",
+    "sizes": [
+      "<strong>Kicsi:</strong> csak az oldal. Vigye rá az egeret, hogy lássa, ki irányít, és az <strong>Irányítás átvétele</strong> gombot.",
+      "<strong>Szélesebb:</strong> a <strong>Vissza</strong>, <strong>Előre</strong>, <strong>Újratöltés</strong>, az oldal címe és az, ki irányít.",
+      "<strong>Nagyobb:</strong> emellett az ügynök lapjai a tetején. A sáv annak az oldalnak a színét veszi fel, amelyet mutat."
+    ],
+    "sizesAlt": "Ugyanaz a böngészőablak három méretben: csak az oldal; az oldal a vissza, előre, újratöltés gombokkal és a címmel; és az oldal a tetején lévő lapokkal."
+  },
+  "take": {
+    "title": "Irányítás átvétele és visszaadása",
+    "steps": [
+      "Nyomja meg az <strong>Irányítás átvétele</strong> gombot — a sarokban lévő képen, a Böngésző oszlopban vagy az ablakban. A sarokból a böngésző teljes képernyőn nyílik meg.",
+      "A sor most ezt mondja: <strong>Ön irányít</strong>, és az ablak körül zöld keret mutatja, hogy az oldal az Öné. Kattintson, görgessen és írjon úgy, ahogy a saját böngészőjében tenné; a nagyobb ablak az címsort, a lapokat, valamint a Vissza, Előre és Újratöltés gombokat is megadja.",
+      "Az ügynök várakozik: bármit próbál a böngészőben, azt elutasítjuk, amíg vissza nem adja. Továbbra is olvassa a beszélgetést, ezért mondja meg neki, mit változtatott.",
+      "Nyomja meg a <strong>Visszaadás Ada részére</strong> gombot. Az ügynök attól az oldaltól folytatja, ahol Ön hagyta."
+    ],
+    "alt": "A böngészőablak „Ön irányít” felirattal és egy Visszaadás Ada részére gombbal, zöld kerettel az ablak körül, és a 12A ülés kiválasztva a légitársaság oldalán.",
+    "someone": "Ha a sor azt írja: <strong>Valaki más irányít</strong>, egy másik személy használja a böngészőt. Az <strong>Irányítás átvétele</strong> gomb szürkén marad, amíg vissza nem adják."
+  },
+  "signIn": {
+    "title": "Bejelentkezések és jelszavak",
+    "items": [
+      "<strong>Jelentkezzen be egyszer.</strong> Nyissa meg a saját magával folytatott beszélgetését, nyomja meg a <strong>Böngésző</strong> gombot, válassza a <strong>Csapat</strong> lehetőséget, és jelentkezzen be a fiókba a megszokott módon. A Nessie kéri, hogy erősítse meg: a bejelentkezés az egész csapattal megosztott. Ettől kezdve a böngészőhozzáféréssel rendelkező ügynökök abban a fiókban dolgoznak.",
+      "<strong>A személyes marad személyes.</strong> Saját fiókjaihoz válassza a <strong>Személyes</strong> lehetőséget. Ezeket csak az Ön saját ügynökeivel folytatott privát beszélgetéseiben használják.",
+      "<strong>A jelszavak az emberekné maradnak.</strong> Ha egy oldal jelszót vagy kódot kér, az ügynök egy kártyán a beszélgetésben kéri Öntől. Amit beír, az közvetlenül az oldal mezőjébe kerül; az ügynök nem látja, és nem tárolódik a beszélgetésben."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "note": "Az Ada az ügynök nevét jelöli.",
+    "items": [
+      { "term": "Ada irányít", "meaning": "Az ügynök dolgozik a böngészőben. Figyelheti, vagy átveheti az irányítást." },
+      { "term": "Ön irányít", "meaning": "Ön használja a böngészőt. Az ügynök várakozik, amíg vissza nem adja." },
+      { "term": "Ön irányít egy másik ablakban", "meaning": "Egy másik ablakban vagy lapon vette át az irányítást. Az <strong>Irányítás átvétele itt</strong> gomb ide helyezi át." },
+      { "term": "Valaki más irányít", "meaning": "Egy másik személy használja a böngészőt. Figyelheti, amíg vissza nem adja." },
+      { "term": "Senki sem irányít", "meaning": "A böngésző nyitva van, és senki sem használja." },
+      { "term": "Csak megtekintés", "meaning": "Figyelheti ezt a böngészőt, de nem használhatja; csak a magántulajdonosa." },
+      { "term": "Böngésző bezárva", "meaning": "Az ügynök befejezte a böngészővel. A saját ablak egy pillanat múlva magától bezárul." }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A sarokban lévő kép másodpercenként másfélszer frissül; a Böngésző oszlop és a külön ablak gyakrabban.",
+      "A sarokban lévő kép csak figyel. Ha bezárja az ablakot, amelyben dolgozott, az irányítása magától megszűnik, és az ügynök folytathatja.",
+      "Telefonon, vagy ha a beszélgetés nagyon keskeny, nincs kép a sarokban; használja a <strong>Böngésző</strong> gombot a beszélgetés fejlécében.",
+      "Az ügynök által letöltött képernyőképek és fájlok a Dokumentumokban mentődnek, ahol a csapata láthatja őket.",
+      "A Nessie Browser, a Nessie beépített böngészője az Ön saját számítógépén, már saját ablakban nyílik meg. Beszélgetésben még nem mutat képet."
+    ]
+  }
+}

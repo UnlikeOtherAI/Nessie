@@ -1,0 +1,46 @@
+{
+  "intro": "Els equips de programari perden dies sencers en l'espai entre un pla i el codi que funciona: convertir el pla en tiquets, configurar cada tasca i esperar un assistent de programació que va parar fa dues hores per fer una pregunta que ningú no va veure. A Nessie, un agent que anomenes CTO escriu els tiquets, els treballa als teus propis ordinadors amb Claude Code o Codex, i cada pregunta que fa et arriba on siguis.",
+  "plan": {
+    "title": "El CTO converteix un pla en tiquets",
+    "text": "Digues al CTO què vols construir, a la seva conversa o al canal del projecte. Et pregunta què necessita saber i després escriu els tiquets al tauler del projecte —descripcions, llistes de comprovació, etiquetes i la columna adequada— perquè els llegeixis abans que res comenci. Amb el permís d'operador de projecte, també configura amb tu nous taulers, columnes i fluxos de treball de tiquets, amb exactament els teus drets i ni un més."
+  },
+  "machines": {
+    "title": "Els tiquets van als teus propis ordinadors",
+    "text": "La feina comença quan tu ho dius. Assigna un tiquet al CTO, o mou-lo a la columna d'on el recull el seu flux de treball, i obre Claude Code, Codex o una altra eina instal·lada en un dels ordinadors que pot fer servir: el Mac de compilació de l'oficina, una màquina Linux, el teu propi portàtil. Treballa al teu repositori amb les eines i els inicis de sessió d'aquell ordinador, segueix el flux de treball que ha escrit amb tu el Gestor de projectes, i mou el tiquet quan acaba.",
+    "steps": [
+      "<strong>Planifica.</strong> Tu descrius la feina; el CTO escriu els tiquets.",
+      "<strong>Assigna.</strong> Assignes un tiquet, o l'arrossegues a la columna de recollida.",
+      "<strong>Construeix.</strong> El CTO obre una sessió de programació en un ordinador que pot fer servir.",
+      "<strong>Respon.</strong> Demana permís abans d'executar una comanda o de canviar fitxers; tu ho aproves des de Dev.",
+      "<strong>Revisa.</strong> El tiquet passa a Revisió, i tu compruebes el resultat."
+    ]
+  },
+  "dev": {
+    "title": "Cada sessió, en directe, i tu li respons",
+    "text": "Dev és la finestra a tot això. Enumera cada sessió de programació dels ordinadors als quals hi arribes, amb les que t'esperen en primer lloc. Obre'n una per veure la conversa, les comandes i els canvis a mesura que passen. Quan Claude Code vol executar una comanda, canviar fitxers, fer una pregunta o necessita una clau d'API, la targeta és allà mateix: aprova-la, refusa-la, respon-la o escriu què ha de fer en lloc d'això. Una clau que enganxes va directament a l'ordinador i mai no apareix a la conversa. Reps un avís quan una sessió et necessita, acaba o falla, a l'escriptori o al telèfon."
+  },
+  "computers": {
+    "title": "Nessie Computer: la teva màquina, les teves regles",
+    "text": "Nessie Computer és l'aplicació petita que converteix un Mac, un PC o una màquina Linux en una que el CTO pot fer servir. Es connecta cap a fora, cap a Nessie, de manera que res no entra a la teva xarxa, i tot el que permet ho decideix l'ordinador mateix.",
+    "items": [
+      "<strong>Tu decideixes a què pot accedir.</strong> Les carpetes, els programes i els llocs web es configuren a l'ordinador. Claude Code i Codex poden executar-se de seguida; qualsevol altre programa et demana permís primer.",
+      "<strong>Tu decideixes qui el pot fer servir.</strong> Mantén-lo per a tu, indica persones, comparteix-lo amb un projecte, o deixa que tot l'equip el faci servir. Activa o desactiva cada agent.",
+      "<strong>El pots aturar en qualsevol moment.</strong> Posa'l en pausa a l'ordinador, o desactiva'l a Nessie, i els agents no iniciaran res de nou allà.",
+      "<strong>Les sessions que has iniciat tu mateix també apareixen.</strong> Les converses de Claude Code i Codex ja obertes a l'ordinador apareixen a Dev, i els agents les poden llegir i enviar-hi missatges si tu ho permets."
+    ]
+  },
+  "today": {
+    "title": "Què funciona avui i què ve",
+    "now": "<strong>Avui:</strong> el CTO escrivint i treballant tiquets, fluxos de treball de tiquets configurats amb el Gestor de projectes, sessions de programació en ordinadors Mac, Windows i Linux, respondre aprovacions, preguntes i secrets, compartir ordinadors, i posar-los en pausa. Cada sessió es pot seguir i respondre des de la pàgina d'un ordinador a Admin › Ordinadors.",
+    "coming": "<strong>Vindrà:</strong> Dev com a secció pròpia a la barra lateral arriba als equips per etapes, i encara no és al compte de tothom. Fins que arribi al teu, la mateixa pàgina de sessió s'obre des d'Admin › Ordinadors. El CTO és un agent que tu crees i descrius; encara no n'hi ha cap de fet."
+  },
+  "start": {
+    "title": "Comença",
+    "text": "Instal·la Nessie Computer a la màquina on ha de funcionar la feina, crea el teu CTO i configura el flux de treball del teu tauler. La <guide>guia de desenvolupament</guide> repassa cada pas, i <setup>Configura Nessie Computer</setup> explica la instal·lació.",
+    "cta": "Sol·licita una invitació"
+  },
+  "figure": {
+    "alt": "Una sessió de programació a la secció Dev de Nessie: Claude Code en un Mac de compilació demana executar les proves del projecte, amb botons per aprovar o refusar.",
+    "caption": "Claude Code demana permís abans d'executar una comanda. El propietari respon des de Dev."
+  }
+}

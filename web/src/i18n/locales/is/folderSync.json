@@ -1,0 +1,87 @@
+{
+  "intro": "Samstilling mappa geymir afrit af skjölum teymisins þíns í möppu á þinni eigin tölvu. Breyttu skrá þar og Nessie fær breytinguna; breyttu henni í Nessie og mappan fylgir. Notaðu hana til að vinna í forritunum sem þú notar venjulega, eða til að hafa skjölin þín við höndina án nettengingar.",
+  "sections": {
+    "where": {
+      "title": "Hvar þetta er",
+      "items": [
+        "Á tölvunni þinni: forritið <strong>Nessie Computer</strong> → <strong>Skjöl</strong>.",
+        "Í Nessie: <strong>Stjórnun</strong> → <strong>Tölvur</strong> → tölvan þín → <strong>Samstilling</strong>.",
+        "Í Skjölum segir athugasemd neðst á skjánum að skjölin séu <strong>Samstillt við</strong> tölvuna þína, eða að samstillingin þarfnast þín. Ýttu á hana til að opna síðu Samstillingar."
+      ]
+    },
+    "before": {
+      "title": "Áður en þú byrjar",
+      "items": [
+        "Settu upp Nessie Computer á tölvunni og tengdu hana við reikninginn þinn. Sjá <computers>Settu upp Nessie Computer</computers>.",
+        "Tölvan verður að vera þín ein. Samstilling er ekki boðin á tölvu sem er deilt með teymi."
+      ]
+    },
+    "turnOn": {
+      "title": "Kveiktu á henni",
+      "steps": [
+        "Í Nessie Computer opnarðu <strong>Skjöl</strong>.",
+        "Ýttu á <strong>Velja möppu…</strong> og veldu hvert skjölin eiga að fara. Nessie stingur upp á Nessie-möppu í Skjalamöppunni þinni.",
+        "Kveiktu á <strong>Geyma afrit af</strong> skjölum teymisins þíns <strong>á þessari tölvu</strong>. Ef mappan inniheldur þegar skrár spyr forritið hvort bæta eigi þeim við Nessie.",
+        "Ýttu á <strong>Leyfa í Nessie</strong>. Nessie opnar síðuna <strong>Samstilling</strong> tölvunnar þinnar, sem segir <strong>Bíður eftir þér</strong>.",
+        "Lestu hvað það þýðir að leyfa, og ýttu síðan á <strong>Leyfa samstillingu á þessari tölvu</strong>. Fyrsta afritið hefst; síðan sýnir <strong>Ræsir</strong>, síðan <strong>Samstillir</strong>, og síðan <strong>Uppfært</strong>."
+      ],
+      "after": [
+        "Með leyfi getur samstilling starfað í þínu nafni: hún afritar hvert skjal sem þú getur lesið í þessu teymi, þar með talin trúnaðarskjöl og takmörkuð skjöl, og skrifar breytingar þínar til baka með þínum aðgangi. Afritin á tölvunni eru ekki dulkóðuð, þannig að hver sem getur notað þann tölvureikning getur lesið þau."
+      ]
+    },
+    "what": {
+      "title": "Hvað er í möppunni",
+      "items": [
+        "<strong>Möppur</strong> birtast sem möppur, ein fyrir hvert svæði og verkefni sem þú getur lesið, með þínum eigin skjölum undir Skjölin mín.",
+        "<strong>Innhlaðnar skrár</strong> halda upprunalegu sniði sínu og samstillast í báðar áttir þegar þú getur breytt þeim.",
+        "<strong>Skjöl</strong> verða Markdown (.md) skrár og samstillast í báðar áttir. Skjal með sniði sem Markdown-skrá getur ekki geymt er aðeins lesanlegt á tölvunni.",
+        "<strong>Töflureiknar</strong> verða .xlsx-skrár af nýjustu vistuðu útgáfu sinni, og eru aðeins lesanlegir á tölvunni. Breyttu þeim í Nessie."
+      ],
+      "after": [
+        "Ekki afritað: eigin skjöl umboðsmanna, skjöl sem deilt er með þér eitt og eitt, geymd skjöl, tenglar og flýtileiðir, og skrár stærri en 5 GB. Nýr töflureiknir birtist þegar fyrsta útgáfa hans er vistuð."
+      ]
+    },
+    "decide": {
+      "title": "Þegar samstillingin þarfnast þín",
+      "text": [
+        "Samstilling leysir flest mál af sjálfu sér. Þegar hún getur það ekki segir síðan Samstilling <strong>Þarfnast þín</strong> og athugasemdin í Skjölum segir að samstillingin þurfi þig."
+      ],
+      "items": [
+        "<strong>Þarfnast ákvörðunar þinnar</strong> — skrá var breytt á báðum stöðum í einu. Báðar útgáfurnar eru geymdar. Ýttu á <strong>Halda mínum</strong>, <strong>Halda útgáfu Nessie</strong>, eða <strong>Opna skjal</strong> til að skoða fyrst.",
+        "<strong>Eyðingar bíða þín</strong> — margar skrár voru eyddar á tölvunni í einu. Nessie geymir þær þar til þú velur <strong>Setja skrárnar aftur</strong> eða <strong>Eyða líka í Nessie</strong>.",
+        "<strong>Athugasemdir frá samstillingu</strong> — það sem samstilling leysti af sjálfu sér, svo sem breyting á skrá sem er aðeins lesanleg og var geymd við hlið hennar. Ýttu á <strong>Hafna</strong> þegar þú hefur lesið eina."
+      ],
+      "after": [
+        "Nessie Computer hefur sinn eigin lista <strong>Skrár til yfirferðar</strong> fyrir sömu ákvarðanir, og geymir skrár sem samstilling fjarlægði undir <strong>Eyddar skrár</strong> í 30 daga."
+      ]
+    },
+    "stop": {
+      "title": "Gerðu hlé á henni eða slökktu",
+      "items": [
+        "<strong>Gera hlé</strong> stöðvar allt sem hreyfist milli Nessie og tölvunnar þar til þú ýtir á <strong>Halda áfram</strong>.",
+        "<strong>Slökkva</strong> stöðvar samstillingu. Skrárnar sem þegar eru á tölvunni verða þar; engu er eytt."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "items": [
+        "<strong>Uppfært</strong> — mappan samsvarar Nessie.",
+        "<strong>Samstillir</strong> — verið er að færa skrár upp í nýjustu útgáfu.",
+        "<strong>Þarfnast þín</strong> — eitthvað bíður eftir ákvörðun þinni.",
+        "<strong>Í bið</strong> — þú gerðir hlé á henni.",
+        "<strong>Stöðvuð</strong> — samstilling getur ekki lengur starfað í þínu nafni, til dæmis vegna þess að aðgangur þinn breyttist. Ýttu á <strong>Leyfa aftur</strong>.",
+        "<strong>Ótengd</strong> — tölvan er ekki tengd. Breytingar bíða beggja megin.",
+        "<strong>Mappa vantar</strong> eða <strong>Diskur fullur</strong> — lagfærðu það á tölvunni og samstilling heldur áfram."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Samstilling nær til eins teymis í einu, og allt sem þú getur lesið í því. Þú getur ekki valið einstakar möppur.",
+        "Skrár geta ekki færst milli svæða í samstilltu möppunni. Færðu þær í Nessie í staðinn.",
+        "Eigendur og stjórnendur fyrirtækisins geta séð að tölva samstillist og slökkt á henni, en sjá aldrei skráarheitin.",
+        "Fyrir allt annað um skjöl, sjá <documents>Skjöl</documents>."
+      ]
+    }
+  }
+}

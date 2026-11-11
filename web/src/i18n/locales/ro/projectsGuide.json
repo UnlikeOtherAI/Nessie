@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "La ce servesc proiectele",
+    "text": [
+      "Un proiect ține o bucată de muncă de la început până la sfârșit: panourile și tichetele sale, documentele, conversațiile și tablourile de bord. Persoanele și agenții lucrează în el unii lângă alții, iar oricine îl deschide vede aceeași imagine a ceea ce este gata, a ceea ce întârzie și a cine ține ce."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "<strong>Proiecte</strong> din navigarea principală listează proiectele echipei dvs. Extindeți unul ca să ajungeți la <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong> și <strong>Setări</strong>.",
+      "<strong>Răsfoiți toate proiectele</strong>, sub listă, arată fiecare proiect din organizația dvs., inclusiv cele în care nu sunteți.",
+      "<strong>Proiect nou</strong>, sub listă, și <strong>Creați nou</strong> → <strong>Proiect</strong> încep unul nou.",
+      "Pe telefon, atingerea unui proiect deschide panoul lui; celelalte secțiuni se află în aceeași listă."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Trebuie să fiți autentificat într-o echipă. Un proiect aparține echipei în care lucrați, iar nimic din el nu se arată altor echipe."
+    ]
+  },
+  "create": {
+    "title": "Creați un proiect",
+    "steps": [
+      "În <strong>Proiecte</strong>, alegeți <strong>Proiect nou</strong>.",
+      "Dați-i un <strong>Nume</strong>.",
+      "Alegeți <strong>Vizibilitate</strong>: <strong>Public</strong> sau <strong>Protejat</strong>. Puteți schimba asta mai târziu.",
+      "Alegeți <strong>Creați project</strong>."
+    ],
+    "after": [
+      "Proiectul nou are un singur panou, <strong>Tablou principal</strong>, cu coloanele De făcut, În lucru, Revizuire și Gata, și tipurile de tichete Eroare, Funcționalitate și Epic. Redenumiți sau modificați oricare dintre ele; vedeți <boards>Panouri și tichete</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Prezentarea generală",
+    "text": [
+      "<strong>Prezentare generală</strong> este pagina de start a proiectului. Cadrele sale deschid <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong>, <strong>Canale</strong>, <strong>Persoane</strong> și <strong>Setări</strong>, fiecare cu o scurtă numărătoare: tichete deschise, când s-au schimbat ultima dată documentele, câte canale și persoane există.",
+      "Sub cadre, <strong>Lucrul dvs.</strong> listează tichetele deschise atribuite dumneavoastră, cu contoare pentru <strong>Întârziat</strong>, <strong>Urgent</strong>, <strong>Eșuat</strong> și <strong>Așteaptă aprobarea</strong>. <strong>Cele mai recente documents</strong> listează ce a fost scris sau modificat cel mai recent."
+    ]
+  },
+  "people": {
+    "title": "Persoane și vizibilitate",
+    "text": [
+      "Membrii sunt persoanele care lucrează în proiect. Orice membru, precum și orice proprietar sau administrator al organizației, poate modifica proiectul: setările, persoanele, panourile, coloanele și câmpurile sale."
+    ]
+  },
+  "addPeople": {
+    "title": "Adăugați sau eliminați persoane",
+    "steps": [
+      "Deschideți <strong>Setări</strong> al proiectului și alegeți <strong>Persoane</strong>. <strong>Membri</strong> din partea de sus a majorității paginilor de proiect deschide aceeași listă.",
+      "Sub <strong>Adăugați în acest proiect</strong>, găsiți persoana și alegeți <strong>Adaugă</strong>.",
+      "Ca să scoateți pe cineva, alegeți <strong>Elimină din proiect</strong> de lângă numele său."
+    ],
+    "after": [
+      "Dacă proiectul oglindește o echipă de la furnizorul dvs. de autentificare, persoanele sale sunt gestionate acolo, iar lista o spune."
+    ]
+  },
+  "visibility": {
+    "title": "Public sau protejat",
+    "items": [
+      "<strong>Public</strong>: oricine din organizație poate găsi proiectul și îl poate deschide.",
+      "<strong>Protejat</strong>: doar membrii și administratorii îl pot deschide. Ceilalți îl văd cu un lacăt în <strong>Răsfoiți toate proiectele</strong>, cu numele, descrierea și membrii săi, ca să știe pe cine să întrebe."
+    ],
+    "after": [
+      "Schimbați-l în <strong>Setări</strong> → <strong>General</strong> → <strong>Vizibilitate</strong>. Pagina spune ce înseamnă schimbarea imediat ce o faceți."
+    ]
+  },
+  "agents": {
+    "title": "Agenți într-un proiect",
+    "text": [
+      "Agenții nu sunt membri; lucrează într-un proiect prin ceea ce le dați. Atribuiți un tichet unui agent, adăugați un agent într-unul dintre canalele proiectului sau lăsați Project Manager să configureze un panou, ca agenții să preia lucrul singuri. <boards>Panouri și tichete</boards> explică fiecare variantă.",
+      "Lucrul de programare pe care îl fac agenții pe computerele dvs. este descris în <development>Dezvoltare</development>. Computerele partajate cu proiectul sunt listate în <strong>Setări</strong> → <strong>Computere</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Documente, conversații și tablouri de bord",
+    "items": [
+      "<strong>Documente</strong> este spațiul de documente propriu al proiectului: note, foi de calcul, fișiere și dosare. Oricine poate deschide proiectul le poate citi, iar agenții care lucrează la tichetele proiectului pot să le folosească.",
+      "<strong>Canale</strong> din prezentarea generală deschide cea mai aglomerată conversație a proiectului. Ca să adăugați una, mergeți la <strong>Canale</strong> din navigarea principală, deschideți meniul rândului proiectului și alegeți <strong>Add channel to project</strong>.",
+      "<strong>Tablouri de bord</strong> arată cifre live din serviciile conectate de proiect. Porniți unul dintr-un <strong>Tablou de bord gol</strong>, sau descrieți ce doriți cu <strong>Întrebați Dashboard Designer</strong>; vedeți <dashboards>Tablouri de bord</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nume, descriere și imagine",
+    "text": [
+      "<strong>Setări</strong> → <strong>General</strong> păstrează <strong>Nume</strong>, <strong>Descriere</strong> și <strong>Imaginea proiectului</strong> ale proiectului: un emoji sau o fotografie încărcată. Modificările se salvează pe măsură ce le faceți. Toată lumea din organizație poate citi numele, descrierea și membrii, chiar și ai unui proiect protejat."
+    ]
+  },
+  "shortcut": {
+    "title": "Adăugați o scurtătură",
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>General</strong> al proiectului.",
+      "Activați <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Proiectul are acum locul lui propriu în bara laterală, sau în bara de file de pe telefon, cu imaginea sa. Scurtătura vă aparține doar dumneavoastră: nu schimbă navigarea nimănui altcuiva și nu trebuie să puteți edita proiectul ca s-o adăugați. Un proiect arhivat sau pe care nu îl mai puteți deschide dispare."
+    ]
+  },
+  "archive": {
+    "title": "Arhivați un proiect",
+    "steps": [
+      "În <strong>Proiecte</strong>, deschideți meniul rândului proiectului.",
+      "Alegeți <strong>Arhivați proiectul</strong>, apoi confirmați cu <strong>Arhivați proiectul</strong>."
+    ],
+    "after": [
+      "Un proiect arhivat se mută în <strong>Arhivat projects</strong>, la baza listei. Tot ce se află în el poate fi citit în continuare, dar nimeni nu îl poate edita sau adăuga documente, panouri ori tablouri de bord, iar tablourile sale păstrează datele pe care le aveau. Ca să-l readuceți, deschideți acolo meniul rândului său și alegeți <strong>Restaurează</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Ștergeți un proiect",
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>General</strong> al proiectului.",
+      "Sub <strong>Ștergeți proiectul</strong>, alegeți <strong>Ștergeți proiectul</strong>, apoi <strong>Șterge</strong>."
+    ],
+    "after": [
+      "Ștergerea nu poate fi anulată. Nessie refuză cât timp proiectul mai are documente sau computere partajate cu el și vă trimite la fiecare, astfel încât nimic nu se pierde din greșeală. Un proiect care oglindește o echipă nu poate fi șters. Când doriți doar să-l scoateți din cale, arhivați-l."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Membru</strong>: o persoană adăugată în proiect. Membrii îl pot modifica.",
+      "<strong>Public</strong> și <strong>Protejat</strong>: cine poate deschide proiectul, ca mai sus.",
+      "<strong>Starred</strong>: proiectele pe care le-ați marcat cu stea, păstrate sus în listă.",
+      "<strong>Arhivat</strong>: doar pentru citire, până îl restaurează cineva."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un proiect aparține unei singure echipe. Echipele dintr-o organizație sunt separate: altă echipă nu vă vede niciodată proiectele, nici măcar administratorii ei.",
+      "Doar membrii, precum și proprietarii și administratorii organizației, pot modifica un proiect. Oricine altcineva îl poate deschide îl poate citi și poate lucra la tichetele care i se dau."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Prezentarea generală a unui proiect: lista Proiecte în stânga, cu proiectul extins în Prezentare generală, Tablouri, Documente, Tablouri de bord și Setări, iar în dreapta cadre pentru Tablouri, Documente, Tablouri de bord, Canale, Persoane și Setări, deasupra lucrului persoanei și a ultimelor documente.",
+      "caption": "Prezentarea generală a unui proiect, cu secțiunile sale în lista Proiecte."
+    },
+    "create": {
+      "alt": "Dialogul Creați un proiect cu un câmp Nume, o alegere Vizibilitate setată la Public și butonul Creați project.",
+      "caption": "Crearea unui proiect."
+    },
+    "people": {
+      "alt": "Setările Persoane ale proiectului: trei membri cu adresele lor de e-mail și un buton de eliminare, iar dedesubt Adăugați în acest proiect cu un buton Adaugă.",
+      "caption": "Setări → Persoane."
+    },
+    "archive": {
+      "alt": "Un dialog intitulat Arhivează Spring menu launch? care explică faptul că totul mai poate fi răsfoit, dar nimeni nu poate edita, cu butoanele Anulează și Arhivează project.",
+      "caption": "Arhivarea păstrează totul lizibil."
+    }
+  }
+}

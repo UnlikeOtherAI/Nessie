@@ -1,0 +1,130 @@
+{
+  "intro": "Egy ügynökkel úgy dolgozik, ahogy egy munkatársával: beszélgetésben vagy csatornában kér tőle valamit, ő elvégzi a munkát, és ott válaszol. Miközben dolgozik, figyelheti, hozzáadhat valamit, amit tudnia kell, vagy leállíthatja. Ha döntésre van szüksége, egy kártyán kérdezi meg Öntől.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése.",
+      "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
+      "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
+      "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét."
+    ]
+  },
+  "start": {
+    "title": "Beszélgetés indítása",
+    "steps": [
+      "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",
+      "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van.",
+      "Küldje el. Ez új beszélgetést indít, az üzenete lesz az első benne, és megnyílik. Minden beszélgetés megőrzi a saját kontextusát, ezért egy új témát célszerű így kezdeni.",
+      "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
+      "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
+      "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik."
+    ]
+  },
+  "channels": {
+    "title": "Ügynökök egy csatornában",
+    "items": [
+      "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
+      "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
+      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",
+      "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához."
+    ]
+  },
+  "watch": {
+    "title": "Figyelje a munkáját",
+    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt.",
+    "figureAlt": "Két ügynök dolgozik: minden buborékban az ügynök neve, legutóbbi gondolata, valamint szüneteltető és leállító gomb látható",
+    "figureCaption": "Egy dolgozó ügynök buboréka szüneteltetés és leállítás gombokkal."
+  },
+  "steer": {
+    "title": "Irányváltás munka közben",
+    "steps": [
+      "Írjon a beszélgetésbe, amíg az ügynök még dolgozik. Az üzenetmező azt írja: <strong>a következő lépésnél olvassa el</strong>.",
+      "Küldje el. Az ügynök a következő lépése előtt felveszi az üzenetét, és ennek megfelelően módosít, anélkül hogy újrakezdené.",
+      "Ha csak az ügynöknek szeretne mondani valamit, írjon ehelyett a gondolatmenetébe. Ez az üzenet <strong>a gondolatmenetében marad meg</strong>, nem kerül a beszélgetésbe, és láthatja, hol olvasta el az ügynök."
+    ],
+    "notes": [
+      "Ha az ügynök futás közben nem tud üzenetet fogadni, a mező helyette ezt írja: <strong>a befejezés után látja majd</strong>.",
+      "Ha a futás úgy ér véget, hogy az ügynök még nem olvasta el a gondolatmenetből küldött üzenetet, az üzenet <strong>nem olvasta el</strong> megjelölést kap. Ha még mindig fontos, küldje újra."
+    ]
+  },
+  "stop": {
+    "title": "Futás leállítása",
+    "steps": [
+      "Nyomja meg az ügynök buborékján lévő leállító gombot a beszélgetésben vagy a válaszszálban, vagy az ügynök állapotán az ügynök oldalán. A buborékon szüneteltető gomb is van.",
+      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén.",
+      "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
+    ],
+    "document": "Amikor egy ügynök élőben ír egy dokumentumot, a dokumentumnak saját <strong>Leállítása</strong> van: <strong>Leállítás — semmi sem kerül mentésre</strong>. Az <strong>Elrejtés</strong> gomb a háttérben tovább íratja."
+  },
+  "approvals": {
+    "title": "Válaszoljon arra, amit kér",
+    "intro": "Olyan művelet előtt, amely egy személy döntését igényli, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
+    "steps": [
+      "Olvassa el a kártyát. A <strong>Részletek megjelenítése</strong> megnyitja a teljes e-mailt, hozzászólást vagy módosítást, amelyet tenni akar.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, e-mail esetén a <strong>Küldés</strong> gombot, hogy az ügynök továbbmehessen. Az ügynök ott folytatja, ahol megállt.",
+      "A <strong>Mégse</strong> gombbal elutasíthatja. Az ügynök ebben az intézkedésben nem jár el."
+    ],
+    "notes": [
+      "Minden kártyára egyszer lehet válaszolni. A válasz nélkül maradt kártya lejár, és nem történik semmi.",
+      "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
+      "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
+      "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
+      "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak."
+    ],
+    "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
+    "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."
+  },
+  "cards": {
+    "title": "Kártyák és biztonságos bevitel",
+    "items": [
+      "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
+      "Ha egy kártya gombját megnyomja, az a beszélgetésbe Öntől származó szokásos üzenetként íródik be, így mindenki láthatja, mit döntöttek el és ki döntött.",
+      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg."
+    ]
+  },
+  "files": {
+    "title": "Fájl keresése egy beszélgetésből",
+    "intro": "Minden fájl, amelyet egy beszélgetésben küldtek — Ön, valaki más vagy egy ügynök —, a <strong>Fájlok</strong> lapon található. Nem kell visszagörgetnie az üzenethez, amellyel érkezett.",
+    "steps": [
+      "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
+      "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
+      "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
+      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák."
+    ],
+    "notes": [
+      "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",
+      "Egy beszélgetésben egyetlen ügynökkel a lap tetején ott van az ügynök nevével ellátott hivatkozás, például <strong>Scout dokumentumai</strong>. Ez megnyitja azokat a dokumentumokat, amelyeket az ügynök a saját oldalán tart. Az emberek által létrehozott ügynökök esetében van, ha megnyithatja a dokumentumaikat. A Személyi asszisztens és a beépített ügynökök nem tartanak saját dokumentumokat, ezért beszélgetéseikben nincs ilyen hivatkozás.",
+      "Csak azokat a fájlokat látja, amelyeket megnyithat. Egy törölt üzenethez tartozó fájl már nem szerepel a listában.",
+      "A lap nyitva közben elküldött fájl a lap következő megnyitásakor jelenik meg."
+    ]
+  },
+  "failures": {
+    "title": "Ha valami hibásan működik",
+    "items": [
+      "Ha egy futtatás sikertelen, az ügynök a beszélgetésben szövegesen megmondja, miért: például egy modell foglalt, egy hitelesítő adatot frissíteni kell, vagy a beszélgetés túl hosszú a modelljéhez.",
+      "Az ügynök oldala ezeket az <strong>Aktivitás</strong> → <strong>Sikertelen futtatások</strong> alatt sorolja fel.",
+      "A legtöbb hibánál megjelenik, ki javíthatja. Javítás után kérje újra."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Fut</strong> — az ügynök most dolgozik.",
+      "<strong>Sorban áll</strong> — amint tudja, elindul.",
+      "<strong>Jóváhagyásra vár</strong> — kártyát tett közzé, és egy személyre vár.",
+      "<strong>Válaszra vár</strong> — Öntől kérdezett valamit.",
+      "<strong>Kész</strong>, <strong>Sikertelen</strong>, <strong>Megszakítva</strong> — az utolsó futtatás kimenetele."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Személyi asszisztenssel vagy egy beépített ügynökkel folytatott beszélgetése csak Önhöz tartozik, és ott az ügynök az Ön jogosultságaival dolgozik.",
+      "Az ügynökök annyira részletesen válaszolnak, mint egy munkatárs. Kérjen több részletet, és megkapja.",
+      "Ha egy beszélgetés nem indítható el, az üzenete a mezőben marad, az ok pedig fölötte jelenik meg, így semmi sem vész el abból, amit írt.",
+      "Ha már van beszélgetése egy ügynökkel, annak nyitóoldalán a sarokban megjelenik a <strong>Indítás a legutóbbi beszélgetéssel</strong> lehetőség. Ha ez be van kapcsolva, a menüben az ügynök kiválasztása a nyitóoldal helyett a legutóbbi beszélgetését nyitja meg. Az ügynököt újra kiválasztva a beszélgetésen belül juthat vissza a nyitóoldalra, ahol kikapcsolhatja.",
+      "Ha kéri, egy ügynök később vagy ismétlődően is ütemezhet munkát; lásd: <automations>triggerek és automatizálás</automations>.",
+      "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>."
+    ]
+  }
+}

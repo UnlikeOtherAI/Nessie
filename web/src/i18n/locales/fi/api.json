@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Mikä API on",
+    "oneApi": "Nessiellä on yksi HTTP-rajapinta. Nessien hallintasovellus, macOS- ja iOS-asiakkaat sekä Nessie Computer ovat kaikki tavallisia sen asiakkaita, eikä mitään, mitä ne voivat tehdä, saavuta muuta kautta. Se on JSON-rajapinta Fastify-palvelimen päällä, se ei ole GraphQL, eikä sillä ole erillistä ”julkista” osajoukkoa: pinta, jota omat skriptisi kutsuvat, on sama pinta, jota tuote kutsuu.",
+    "versioning": "Polussa ei ole versiosegmenttiä. Jokainen reitti on polun <code>/api</code> alla, poislukien sisääntulevan MCP-päätepisteen <code>POST /mcp</code> ja muutaman <code>/.well-known/</code>-löytöasiakirjan. Yhteensopivuus hoidetaan lisäämällä vain kenttiä, joten asiakas, joka ohittaa tuntemansa tiedot, toimii yhä."
+  },
+  "baseUrl": {
+    "heading": "Perus-URL",
+    "origin": "Nessie Cloud palvelee rajapintaa osoitteessa https://api.nessie.works. Alustan itse ylläpitäminen on tarkoitettu yritysasiakkaille; sen perus-URL on se osoite, jossa heidän käyttöönottonsa palvelee rajapintaa — ylläpitäjä asettaa sen muuttujaan <code>NESSIE_API_PUBLIC_URL</code>, ja sama arvo on se, jota API käyttää, kun sen pitää luoda oma absoluuttinen URL-osoite. Ylläpitämässämme ilmentymässä se on <code>https://api.nessie.works</code>; <code>pnpm dev</code>-komennolla käynnistetty kehitysilmentymä vastaa osoitteessa <code>http://localhost:5454</code>.",
+    "cors": "Hallintasovellus on eri alkuperä kuin API, joten selainasiakkaisiin sovelletaan CORS-sallittujen listaa (<code>NESSIE_CORS_ORIGINS</code>). Skriptin tai palvelimen pyynnöillä ei ole alkuperää tarkistettavana, eikä ne vaikuta."
+  },
+  "auth": {
+    "heading": "Todentaminen",
+    "intro": "Jokainen pyyntö, paitsi pieni joukko tarkoituksella julkisia reittejä, kuljettaa käyttöoikeustunnuksen vakiotunnisteessa:",
+    "token": "Tunnus on API:n luoma allekirjoitettu JWT. Se on lyhytikäinen — oletuksena kolmekymmentä minuuttia (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ja se on ainoa tunnistetieto, jonka tavallinen kutsuja koskaan esittää. <strong>Nessiellä ei ole pitkäikäisiä henkilökohtaisia API-avaimia.</strong> Jos haluat skriptin kutsuvan API:a, se kirjautuu sisään samalla tavalla kuin henkilön selain ja uusii tunnuksensa matkan varrella.",
+    "getting": {
+      "heading": "Tunnuksen hankkiminen",
+      "session": "<code>POST /api/auth/session</code> luo istunnon. Se vastaa käyttöoikeustunnuksella ja kutsujan henkilöllisyydellä ja asettaa uusimistunnuksen erillisenä HTTP-only-evästeenä.",
+      "modes": "Se, miten todistat henkilöllisyytesi, riippuu ilmentymän käyttöönotosta. <code>local</code>-tilassa toimiva ilmentymä hyväksyy sähköpostiosoitteen ja salasanan. <code>hosted</code>- tai <code>selfHosted</code>-ilmentymässä salasanakirjautuminen evätään kokonaan koodilla <code>403 PASSWORD_AUTH_DISABLED</code>, ja ainoa sisäänpääsy on määritetty identiteettipalveluntarjoaja. Tili ei siis voi koskaan kasvattaa toista, heikompaa identiteettipolkua sen viereen."
+    },
+    "sso": {
+      "heading": "Kirjautuminen identiteettipalveluntarjoajan kautta",
+      "intro": "Kertakirjautuminen on OAuth-valtuutuskoodin vaihto PKCE-menetelmällä kolmessa vaiheessa. Nessien oma identiteettipalveluntarjoaja on UnlikeOtherAI, joka omistaa myös organisaatio- ja tiimirakenteen, jota ilmentymä peilaa; alla oleva vaihto on samanmuotoinen mille tahansa määritetylle palveluntarjoajalle.",
+      "providers": "<code>GET /api/auth/providers</code> listaa ne palveluntarjoajat, joita tämä ilmentymä hyväksyy, kukin <code>providerId</code>:llä, nimellä ja tiedolla siitä, pitääkö kirjautumissivun ohjata sinne automaattisesti.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, jossa kyselyparametreina ovat <code>codeChallenge</code>, <code>redirectUri</code> ja <code>state</code>, vastaa muodossa <code>{{authorizeResponse}}</code>. Ohjaa henkilö sinne.",
+      "exchange": "Palveluntarjoaja palauttaa hänet <code>redirectUri</code>-osoitteeseesi koodin kanssa. Lähetä se takaisin kutsulla <code>POST /api/auth/session</code> muodossa <code>{{sessionBody}}</code> — kaikki neljä vaaditaan yhdessä, ja puutteellinen joukko on <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Istunnon uusiminen",
+      "cookie": "Uusimistunnus ei ole koskaan vastauksen rungossa. Se asetetaan HTTP-only-evästeeseen nimeltä <code>nessie_refresh</code>, joka rajautuu polkuun <code>/api/auth</code> ja jonka oletuselinikä on kolmekymmentä päivää (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kutsu <code>POST /api/auth/refresh</code> kyseisellä evästeellä kuluttaa sen, antaa uuden käyttöoikeustunnuksen ja asettaa uuden evästeen sen tilalle — tunnukset kiertävät, joten varastettu tunnus on hyvä vain siihen asti, kun oikea asiakas seuraavan kerran uusii sen.",
+      "slots": "Useaan tiliin kirjautunut selain säilyttää yhden tällaisen evästeen kutakin sisäänkirjautumista kohden, nimeltään <slotCookie/>, ja nimeää pyynnön kohteena olevan evästeen otsikolla <code>x-nessie-account-slot</code>. Asiakas, joka ei lähetä tällaista otsikkoa, viittaa evästeeseen <code>nessie_refresh</code>, mikä riittää komentorivin asiakkaalle.",
+      "cookieJar": "Komentorivin asiakas tarvitsee siis evästeaskin. Käytännössä <code>curl</code> käyttää kirjautumiskutsussa <code>--cookie-jar</code>-vaihtoehtoa ja uusimisessa <code>--cookie</code>-vaihtoehtoa, kuten alla olevassa esimerkissä."
+    },
+    "checked": {
+      "heading": "Mitä tarkistetaan jokaisessa pyynnössä",
+      "body": "Todennus ei ole pelkkä allekirjoituksen tarkistus. Ennen kuin käsittelijä ajetaan, API varmistaa tunnuksen allekirjoituksen ja vanhenemisen, vahvistaa, ettei istuntoa ole kumottu (sekä koko käyttäjän tunnusversion että yksittäisen istuntotunnuksen perusteella), ja lataa kutsujan jäsenyyden organisaatiossa, jonka tunnus nimeää. Passivoitu jäsenyys on <code>403</code>. Kun organisaatio perustuu ulkoiseen identiteettipalveluntarjoajaan, kutsujan nykyinen asema tarkistetaan pyynnössä kyseistä palveluntarjoajaa vasten sen sijaan, että se luettaisiin tunnuksesta, joten ylhäältä poistettu käyttöoikeus lakkaa toimimasta heti eikä vasta seuraavan vanhenemisen yhteydessä."
+    },
+    "other": {
+      "heading": "Muut kuin istuntotunnukset",
+      "body": "Muitakin kantajatunnisteita on olemassa kaksi, eikä kumpikaan ole yleiskäyttöinen avain. Äänilaitteen tunnistetieto hyväksytään vain puhelureiteillä, ja agentin käyttötunnistetieto vain MCP-päätepisteessä. Jos jompaakumpaa esitetään muualla, pyyntö evätään <code>403</code>-koodilla, joka nimeää tunnistetiedon, eikä sitä yritetä heikompana istuntona — katso <mcp>MCP ja yhdistetyt työkalut</mcp>, miten agentin tunnistetieto myönnetään."
+    }
+  },
+  "envelope": {
+    "heading": "Vastauksen kuori",
+    "success": "Jokainen onnistunut vastaus on olio, jolla on <code>data</code>-avain. Juuressa ei ole paljasta taulukkoa eikä ylätason hyötykuormaa, joten asiakkaan ei tarvitse koskaan erotella muotoa:",
+    "lists": "Listaus-päätepisteet lisäävät viereensä <code>meta</code>-olion. Ylätasolle ei lisätä koskaan mitään muuta.",
+    "failures": "Myös virheillä on yksi muoto, mistä ne syntyvätkin:",
+    "fields": "<code>code</code> on koneluettava osa, ja sen perusteella kannattaa haarautua; <code>message</code> on ihmistä varten. <code>field</code> ja <code>details</code> ovat mukana, kun virhe on niin tarkka, että se voidaan paikantaa. Käsittelemätön palvelinvirhe on aina <code>500 INTERNAL_ERROR</code> kiinteällä viestillä — taustalla oleva virhe kirjataan lokiin, mutta sitä ei koskaan palauteta, koska se on voinut kerätä pyynnön tietoja matkallaan.",
+    "errors": {
+      "heading": "Virhekoodit, joihin törmäät ensimmäisenä",
+      "columns": {
+        "status": "Tila",
+        "code": "Koodi",
+        "meaning": "Merkitys"
+      },
+      "meanings": {
+        "accountDeactivated": "Tämän organisaation jäsenyys on passivoitu.",
+        "authRequired": "Kantajatunnistetta ei ole tai otsikko oli virheellinen.",
+        "internalError": "Käsittelemätön palvelinvirhe, tarkoituksella epäselvä.",
+        "notFound": "Reittiä ei ole tai kutsujalle näkyvää tietuetta ei ole.",
+        "rateLimited": "Kori on täynnä. Lue <code>Retry-After</code>.",
+        "tokenExpired": "Käyttöoikeustunnus on vanhentunut. Uusi ja yritä uudelleen.",
+        "tokenRevoked": "Istunto kirjattiin ulos tai kaikki istunnot pakotettiin ulos.",
+        "validationError": "Runko tai kysely ei vastannut skeemaa."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Sivutus",
+    "keyset": "Listaus-päätepisteet sivuttavat läpinäkyvällä avainjoukkokursorilla, eivät siirtymällä — rivejä lisätään, kun joku lukee, ja siirtymällä toinen sivu toistaa hiljaa tietueen, jonka ensimmäinen sivu jo näytti.",
+    "parameters": "Hyväksytään kolme kyselyparametria: <code>cursor</code>, <code>limit</code> ja <code>direction</code> (<code>forward</code> tai <code>backward</code>). Oletussivu on 25 ja yläraja 100; suurempi arvo rajataan, ei hylätä. Päätepisteet, jotka myös järjestävät tai suodattavat, lisäävät <code>sort</code>, <code>order</code> ja vapaatekstihaun <code>q</code>.",
+    "meta": "Sivun <code>meta</code> kertoo, missä olet:",
+    "cursors": "<code>nextCursor</code> ja <code>prevCursor</code> ovat molemmat todellisia: Edellinen ja Seuraava ovat molemmat säätimiä, joita henkilö odottaa. Ne ovat läpinäkyviä — palvelin koodaa omat järjestysavaimensa niihin, ja asiakas, joka jäsentää tai rakentaa niitä, hajoaa heti, kun listan järjestys muuttuu. <code>total</code> on mukana useimmissa listoissa ja jätetään pois, kun laskeminen ei ole mielekästä, kuten järjestetyissä hakutuloksissa."
+  },
+  "rateLimits": {
+    "heading": "Pyyntörajat",
+    "window": "Rajat ovat kiinteissä ikkunoissa ja ne pannaan täytäntöön ennen kuin pyynnön runkoa edes luetaan. Hylätty pyyntö on <code>429</code> koodilla <code>RATE_LIMITED</code> ja <code>Retry-After</code>-otsikolla sekunneissa.",
+    "buckets": "Useimmat korit on avattu asiakkaan IP-osoitteen mukaan; tunnistetietoherkät — kirjautuminen, uusiminen, salasanan uudelleenvahvistus ja MCP-tunnistetietojen kirjoitukset — pitävät lisäksi tilikohtaista laskuria ja hylkäävät, kun <em>jompikumpi</em> ylittyy, joten yksi osoite, joka roiskii monia tilejä, ja yksi tili, jota hyökätään monesta osoitteesta, törmäävät molemmat seinään. Kirjautuminen on oletuksena 10 yritystä IP-osoitetta kohden ja 5 sähköpostiosoitetta kohden kymmenessä minuutissa; viestin lähettäminen on oletuksena 60 minuutissa; kirjoitukset polun <code>/api/agents</code> alla 60 minuutissa. Jokainen raja voidaan määrittää käyttöönottokohtaisesti, joten pidä näitä toimitettuina oletuksina, ei sopimuksena. Terveystarkistukset ja reaaliaikaiset virrat on vapautettu."
+  },
+  "realtime": {
+    "heading": "Reaaliaika",
+    "intro": "Listan kyselyttäminen on väärä tapa seurata keskustelua. Sen sijaan on olemassa kolme suoratoistopäätepistettä:",
+    "events": "<code>GET /api/events/stream</code> — palvelimen lähettämät tapahtumat kaikesta, minkä kirjautunut henkilö voi nähdä.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — palvelimen lähettämät tapahtumat yhdestä ketjusta. Se kunnioittaa <code>Last-Event-ID</code>-otsikkoa, joten uudelleenyhdistäminen jatkuu eikä aloita alusta.",
+    "activity": "<code>GET /api/activity</code> — WebSocket, joka kuljettaa toimintasyötteen.",
+    "token": "Selaimet eivät voi asettaa otsikoita WebSocket-kättelyyn, joten WebSocket-reitti hyväksyy käyttöoikeustunnuksen myös kyselyparametrina <code>?token=</code>. Se on ainoa paikka, jossa tunnus kuuluu URL-osoitteeseen; kaikki muut reitit ottavat sen otsikosta."
+  },
+  "families": {
+    "heading": "Resurssiperheet",
+    "intro": "Päätepisteitä on yli tuhat, joten niitä on liikaa luetteloitavaksi. Ne ryhmittyvät perheisiin, ja kun tunnet perheen etuliitteen, yksittäiset reitit ovat ennustettavia — kokoelma etuliitteessä, tietue sen alla ja nimetyt toiminnot <code>POST</code>-alipolkuina.",
+    "columns": {
+      "family": "Perhe",
+      "prefix": "Etuliite",
+      "covers": "Mitä kattaa"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agenttien määritykset, niiden kanavasidonnat, keskustelut, tehtävät ja tila.",
+        "family": "Agentit"
+      },
+      "approvals": {
+        "covers": "Jono toimista, joita agentti ei saa tehdä yksin, ja yksi kutsu, joka ratkaisee ne.",
+        "family": "Hyväksynnät"
+      },
+      "audit": {
+        "covers": "Organisaation hash-ketjutettu tarkastuslokki tarkistuspäätepisteineen. Omistajat ja ylläpitäjät.",
+        "family": "Tarkastus"
+      },
+      "auth": {
+        "covers": "Kirjautuminen, uusiminen, uloskirjautuminen, nykyinen henkilöllisyys ja henkilön omat istunnot.",
+        "family": "Todennus"
+      },
+      "calls": {
+        "covers": "Kanavalla soittaminen sekä ääniavustajan istunto, transkriptio ja laitetunnisteet.",
+        "family": "Puhelut ja ääni"
+      },
+      "channels": {
+        "covers": "Keskustelumalli: kanavat pitävät ketjuja, ketjut pitävät viestejä, vastaukset sisentyvät juuren alle.",
+        "family": "Kanavat ja ketjut"
+      },
+      "connectedTools": {
+        "covers": "MCP-palvelimet, joita tämä ilmentymä kutsuu ulospäin. Katso <mcp>MCP ja yhdistetyt työkalut</mcp>.",
+        "family": "Yhdistetyt työkalut"
+      },
+      "cost": {
+        "covers": "Tokenien ja kustannusten kirjanpito, budjetit ja ajoajat; erikseen krediitit ja täydennykset. Omistajat ja ylläpitäjät.",
+        "family": "Kustannus ja käyttö"
+      },
+      "executors": {
+        "covers": "Tietokoneet, joilla agentit työskentelevät, niiden ympäristöt ja kanava, jonka kautta Nessie Computer yhdistyy.",
+        "family": "Tietokoneet"
+      },
+      "health": {
+        "covers": "Elinvoimaisuus ja valmius, molemmat julkisia. <code>/api/health/ready</code> tarkistaa myös tietokannan.",
+        "family": "Terveys"
+      },
+      "knowledge": {
+        "covers": "Versioitujen sivujen ja tiedostojen tilat, kommentteineen, takalinkkeineen ja hakuineen.",
+        "family": "Tietämys"
+      },
+      "mail": {
+        "covers": "Yhdistetyt postilaatikot, agenttien postilaatikot ja luonnokset, jotka agentti kirjoitti henkilön hyväksyttäväksi.",
+        "family": "Posti"
+      },
+      "organisation": {
+        "covers": "Vuokralaisen, tiimin ja jäsenyyksien hallinta, kutsut mukaan lukien.",
+        "family": "Organisaatio ja tiimit"
+      },
+      "projects": {
+        "covers": "Työn seuranta: projektin alla olevat taulut ja sarakkeet, niillä olevat tehtävät ja niiden iteraatiot.",
+        "family": "Projektit ja taulut"
+      },
+      "runs": {
+        "covers": "Käynnissä olevat agenttiajot: peruutus, jatkaminen, uudelleenkäynnistys, sitominen tietokoneeseen.",
+        "family": "Ajot"
+      },
+      "search": {
+        "covers": "Viestihaku koko organisaatiossa tai yhteen kanavaan rajattuna.",
+        "family": "Haku"
+      },
+      "secrets": {
+        "covers": "Vain kirjoitettava tunnistetietojen tallennus selkeillä oikeuksilla sekä kerroksittaiset asetusarvot.",
+        "family": "Salaisuudet ja asetukset"
+      },
+      "triggers": {
+        "covers": "Aikataulut ja webhookit, jotka käynnistävät agenttityön, niiden laukaisuhistorioineen.",
+        "family": "Triggerit"
+      },
+      "uploads": {
+        "covers": "Lähetä tiedosto ensin, ja linkitä palautettu tunniste viestiin.",
+        "family": "Lähetykset"
+      }
+    },
+    "rights": "Oikeudet pannaan täytäntöön reitti kerrallaan, eivät perheittäin. Karkeasti: tarkastuslokki, kustannuskirjanpito, käytäntösäännöt ja päättelyn ohjaustaso ovat organisaation omistajien ja ylläpitäjien pintoja, kun taas keskustelut, projektit, tietämys ja hyväksynnät ovat avoinna jokaiselle jäsenelle ja rajattuina sen mukaan, mitä kyseinen jäsen voi todella nähdä."
+  },
+  "examples": {
+    "heading": "Esimerkkejä",
+    "signIn": {
+      "heading": "Kirjaudu sisään ja säilytä uusimisevästeen",
+      "intro": "<code>local</code>-tilassa toimivassa ilmentymässä salasanalla. Käyttöoikeustunnus tulee takaisin rungossa; uusimistunnus menee evästeaskiin.",
+      "refresh": "Kun tunnus vanhenee, vaihda eväste uuteen:",
+      "refreshed": "Vastaus on sama <code>{{shape}}</code>-muoto, ja evästeaski sisältää nyt kierrätetyn uusimistunnuksen."
+    },
+    "channels": {
+      "heading": "Listaa kanavat, jotka näet",
+      "filters": "Lisää <code>?teamId=…</code> rajataksesi yhteen tiimiin tai <code>?includeArchived=true</code> sisällyttääksesi arkistoidut kanavat. <code>defaultThreadId</code> on se, mihin seuraavaksi lähetät."
+    },
+    "post": {
+      "heading": "Lähetä viesti",
+      "intro": "Viesti tarvitsee joko <code>content</code>-sisältöä tai vähintään yhden ladatun liitteen. Lähetä <code>Idempotency-Key</code>, niin uudelleen yritetty pyyntö johtaa viestiin, jonka ensimmäinen yritys loi, eikä lähetä toista kopiota.",
+      "created": "Uusi viesti on <code>201</code>:",
+      "replay": "Saman idempotenssiavaimen toisto vastaa <code>200</code> alkuperäisellä viestillä ja tyhjällä <code>pendingAgentInvites</code>-taulukolla, koska ensimmäinen yritys teki jo ne hälytykset ja lähetykset, jotka taulukko kuvaa.",
+      "refusals": "Tämän reitin kaksi evästystä kannattaa käsitellä erikseen. Sisältö, joka ylittää keskustelun pituusrajan, on <code>413 MESSAGE_TOO_LARGE</code>, ja oikea vastaus on lähettää teksti tiedostona. Sisältö, joka rakenteellisesti näyttää tunnistetiedolta, on <code>422 SECRET_INTERCEPTED</code> — palvelin hylkää sen ennen kuin viestiä tallennetaan, lähetetään tai kirjataan lokiin, ja tunnistetieto kuuluu osoitteeseen <code>/api/secrets</code>."
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "文件夹同步会在你自己的电脑上的一个文件夹中保存一份团队文档的副本。你在那里更改文件，Nessie 会获知这一更改；你在 Nessie 中更改，文件夹也会随之更新。你可以用它在常用的应用中工作，也可以在离线时随手取用你的文档。",
+  "sections": {
+    "where": {
+      "title": "在哪里找到它",
+      "items": [
+        "在你的电脑上：<strong>Nessie Computer</strong>应用 → <strong>文档</strong>。",
+        "在 Nessie 中：<strong>管理后台</strong> → <strong>电脑</strong> → 你的电脑 → <strong>同步</strong>。",
+        "在“文档”中，屏幕底部的提示会显示<strong>已同步到</strong>你的电脑，或显示同步需要你处理。按下它即可打开“同步”页面。"
+      ]
+    },
+    "before": {
+      "title": "开始之前",
+      "items": [
+        "在电脑上安装 Nessie Computer，并将其连接到你的账户。参阅<computers>设置 Nessie Computer</computers>。",
+        "该电脑必须只属于你一人。与团队共享的电脑不提供同步功能。"
+      ]
+    },
+    "turnOn": {
+      "title": "开启它",
+      "steps": [
+        "在 Nessie Computer 中，打开<strong>文档</strong>。",
+        "按下<strong>选择文件夹…</strong>，并选择文档应存放的位置。Nessie 会建议在你的“文档”文件夹中创建一个 Nessie 文件夹。",
+        "开启<strong>保留副本</strong>，把你团队的文档<strong>存放在这台电脑上</strong>。如果该文件夹中已有文件，应用会询问是否将其添加到 Nessie。",
+        "按下<strong>在 Nessie 中允许</strong>。Nessie 会打开你电脑的<strong>同步</strong>页面，并显示<strong>等待你处理</strong>。",
+        "阅读允许意味着什么，然后按下<strong>允许在此电脑上同步</strong>。第一份副本随即开始生成；页面会依次显示<strong>正在启动</strong>、<strong>同步中</strong>，然后是<strong>已是最新</strong>。"
+      ],
+      "after": [
+        "允许之后，同步会以你的身份执行：它会复制你在该团队中可以读取的每一份文档，包括敏感和受限的文档，并以你的权限将你的更改写回。电脑上的副本未经加密，因此任何能使用该电脑账户的人都可以读取它们。"
+      ]
+    },
+    "what": {
+      "title": "文件夹中有什么",
+      "items": [
+        "<strong>文件夹</strong>以文件夹的形式出现，每个你可以读取的空间和项目各占一个，你自己的文档则位于“我的文档”下。",
+        "<strong>上传的文件</strong>保留其原始格式；当你有编辑权限时，两个方向都会同步。",
+        "<strong>文档</strong>会变为 Markdown（.md）文件，并在两个方向上同步。如果某份文档的格式无法在 Markdown 文件中保存，则它在电脑上为只读。",
+        "<strong>电子表格</strong>会变为其最近保存版本的 .xlsx 文件，并在电脑上为只读。请在 Nessie 中编辑它们。"
+      ],
+      "after": [
+        "不会被复制的内容：智能体自己的文档、逐一与你共享的文档、已归档的文档、链接和快捷方式，以及超过 5 GB 的文件。全新的电子表格会在其第一个版本保存之后出现。"
+      ]
+    },
+    "decide": {
+      "title": "同步何时需要你",
+      "text": [
+        "同步大多数情况下会自行处理。当它无法处理时，“同步”页面会显示<strong>需要你处理</strong>，而“文档”中的提示则会显示同步需要你处理。"
+      ],
+      "items": [
+        "<strong>需要你决定</strong>——同一个文件在两处同时被更改。两个版本都会被保留。按下<strong>保留我的</strong>、<strong>保留 Nessie 的</strong>，或先按下<strong>打开文档</strong>进行查看。",
+        "<strong>等待你处理的删除</strong>——电脑上有许多文件被同时删除。在你选择<strong>将文件放回</strong>或<strong>同时在 Nessie 中删除</strong>之前，Nessie 会保留它们。",
+        "<strong>同步通知</strong>——同步自行处理的事项，例如对其旁边保留的只读文件的编辑。阅读某条通知后，请按下<strong>忽略</strong>。"
+      ],
+      "after": [
+        "Nessie Computer 为同样的决定提供了自己的<strong>待检查的文件</strong>列表，并会将同步移除的文件在<strong>已删除的文件</strong>下保留 30 天。"
+      ]
+    },
+    "stop": {
+      "title": "暂停或关闭它",
+      "items": [
+        "<strong>暂停</strong>会停止 Nessie 与电脑之间的所有传输，直到你按下<strong>继续</strong>。",
+        "<strong>关闭</strong>会停止同步。电脑上已有的文件会保留在那里，不会删除任何内容。"
+      ]
+    },
+    "words": {
+      "title": "各词语的含义",
+      "items": [
+        "<strong>已是最新</strong>——文件夹与 Nessie 一致。",
+        "<strong>同步中</strong>——正在将文件更新到最新状态。",
+        "<strong>需要你处理</strong>——有事项正在等待你的决定。",
+        "<strong>已暂停</strong>——你已将其暂停。",
+        "<strong>已停止</strong>——同步无法再代表你行事，例如因为你的访问权限已变更。请按下<strong>重新允许</strong>。",
+        "<strong>离线</strong>——电脑未连接。两端的更改都会等待。",
+        "<strong>文件夹缺失</strong>或<strong>磁盘已满</strong>——请在电脑上修复该问题，同步便会继续。"
+      ]
+    },
+    "good": {
+      "title": "值得了解的事项",
+      "items": [
+        "同步一次只涵盖一个团队，以及你在其中可以读取的所有内容。你无法单独挑选某些文件夹。",
+        "文件无法在同步文件夹中的各个空间之间移动。请改在 Nessie 中移动。",
+        "组织所有者和管理员可以看到某台电脑正在同步，并可以将其关闭，但永远看不到文件名。",
+        "有关文档的其他所有内容，请参阅<documents>文档</documents>。"
+      ]
+    }
+  }
+}

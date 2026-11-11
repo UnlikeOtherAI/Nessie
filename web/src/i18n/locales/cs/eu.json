@@ -10,8 +10,8 @@
     "gap": "Cokoli přesnějšího — konkrétní lokalitu, město nebo datové centrum — tu záměrně neuvádíme, protože by zastarávalo, aniž by si toho někdo všiml."
   },
   "selfHosting": {
-    "title": "Při vlastním hostingu rozhodujete vy",
-    "setting": "<strong>To, kde běží vlastní instance, je nastavení nasazení, ne nastavení produktu.</strong> Cesta s jedním strojem je sestava Docker Compose, kterou umístíte na stroj podle svého výběru. Ve stromu Terraformu pro spravovaný cloud je region vstupní hodnota úplně bez výchozí hodnoty: nic tam nelze odhadnout, a proto tam nic výchozí není. Databáze, úložiště objektů i služby se řídí regionem, který zadáte.",
+    "title": "Vlastní hosting pro firemní zákazníky",
+    "setting": "Vlastní hosting platformy Nessie je určen firemním zákazníkům, kteří ji nasazují na infrastrukturu své organizace. Chcete-li připojit svůj počítač k Nessie, nainstalujte si místo toho Nessie Computer. <strong>To, kde běží vlastní instance, je nastavení nasazení, ne nastavení produktu.</strong> Cesta s jedním strojem je sestava Docker Compose, kterou umístíte na stroj podle svého výběru. Ve stromu Terraformu pro spravovaný cloud je region vstupní hodnota bez výchozí hodnoty: nelze jej odhadnout, a proto žádná výchozí hodnota není. Databáze, úložiště objektů i služby se řídí regionem, který zadáte.",
     "structure": "Pro stejnou otázku jsou důležité dva strukturální detaily. Fronta i přenos v reálném čase běží na PostgreSQL — v cestě není žádný Redis ani message broker, takže není žádný třetí systém, který byste museli někam umístit. A úložiště objektů je kompatibilní s S3 a není vázané na jednoho dodavatele; referenční nasazení spouští MinIO v kontejneru na privátní síti bez vlastního vstupu zvenčí. Části, které musejí někde být, jsou databáze, úložiště objektů a dvě služby v Node, a všechny jsou tam, kam je umístíte vy. Jak to postavit, najdete na <installation>stránce instalace</installation>."
   },
   "holds": {

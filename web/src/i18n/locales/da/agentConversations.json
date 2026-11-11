@@ -1,0 +1,130 @@
+{
+  "intro": "Du arbejder med en agent, ligesom du ville med en kollega: du spørger i en samtale eller en kanal, den udfører arbejdet og svarer dér. Mens den arbejder, kan du følge med, tilføje noget, den bør vide, eller stoppe den. Når den har brug for en beslutning, spørger den dig på et kort.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale.",
+      "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
+      "På en agents side: <strong>Åbn samtale</strong>.",
+      "I en kanal skriver du <strong>@</strong> og agentens navn."
+    ]
+  },
+  "start": {
+    "title": "Start en samtale",
+    "steps": [
+      "Åbn agenten fra menuen, eller tryk på <strong>Åbn samtale</strong> på dens side.",
+      "Agentens startside har en beskedboks. Skriv det, du har brug for, som du ville til en kollega, og vedhæft filer, hvis de hjælper. På en computer kan du begynde at skrive, så snart siden åbner; på en telefon er boksen nederst på skærmen.",
+      "Send den. Det starter en ny samtale med din besked som den første og åbner den. Hver samtale beholder sin egen kontekst, så et nyt emne er bedst at starte på denne måde.",
+      "Eller tryk på et spørgsmål under <strong>Prøv at spørge</strong> for at sende det som din første besked. Indtil du har talt med agenten, tilbyder den ét spørgsmål; derefter tre, udvalgt fra dine seneste samtaler med den.",
+      "For at fortsætte et tidligere emne skal du i stedet vælge samtalen på listen. <strong>Ny samtale</strong> på listen åbner en tom.",
+      "Agenten svarer i samtalen. Dens status vises på listen ved siden af hver samtale."
+    ]
+  },
+  "channels": {
+    "title": "Agenter i en kanal",
+    "items": [
+      "Tilføj en delt agent til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter arbejder kun i deres ejers private samtale.",
+      "Nævn agenten med <strong>@</strong> for at spørge den om noget. I en kanal med andre svarer den i svartråden under din besked, så hovedchatten forbliver læsbar; i en samtale med kun dig svarer den i hovedchatten.",
+      "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion.",
+      "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde."
+    ]
+  },
+  "watch": {
+    "title": "Følg med, mens den arbejder",
+    "text": "Mens en agent arbejder, viser en boble nederst i samtalen dens navn og dens seneste tanke. Vælg den for at åbne tankeprocessen: hvert trin, værktøj og resultat indtil nu. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Lige nu</strong>.",
+    "figureAlt": "To agenter i gang: hver boble viser agentens navn, dens seneste tanke og knapper til pause og stop",
+    "figureCaption": "En arbejdende agents boble, med pause og stop."
+  },
+  "steer": {
+    "title": "Skift kurs, mens den arbejder",
+    "steps": [
+      "Skriv i samtalen, mens agenten stadig arbejder. Beskedfeltet siger <strong>den læser dette ved sit næste trin</strong>.",
+      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra.",
+      "Vil du sige noget til agenten alene, skriv i stedet i dens tankeproces. Beskeden <strong>gemmes i dens tankeproces</strong> i stedet for at blive sendt til samtalen, og du kan se, hvor agenten læste den."
+    ],
+    "notes": [
+      "Når agenten ikke kan tage imod en besked midt i en kørsel, siger feltet i stedet <strong>den ser dette, når den er færdig</strong>.",
+      "Hvis kørslen slutter, før den læste en besked fra tankeprocessen, markeres beskeden <strong>læste ikke dette</strong>. Send den igen, hvis den stadig betyder noget."
+    ]
+  },
+  "stop": {
+    "title": "Stop en kørsel",
+    "steps": [
+      "Tryk på stopknappen på agentens boble i samtalen eller svartråden, eller på dens status på agentens side. Boblen har også en pauseknap.",
+      "Den viser <strong>Stopper…</strong>, mens agenten færdiggør det trin, den er på. Den stopper på et sikkert punkt og ikke midt i en handling.",
+      "Det, den allerede har gjort, bliver i samtalen. Når meddelelsen om en stoppet eller sat på pause kørsel tilbyder <strong>Fortsæt</strong>, tager agenten fat, hvor den slap."
+    ],
+    "document": "Når en agent skriver et dokument live, har dokumentet sin egen <strong>Stop</strong>: <strong>Stop — intet gemmes</strong>. <strong>Skjul</strong> lader den skrive videre i baggrunden."
+  },
+  "approvals": {
+    "title": "Svar på det, den spørger om",
+    "intro": "Før en handling, der kræver en person, stopper agenten og sender et kort i den samtale, den arbejder i. Kortet siger, hvad den vil gøre, og hvorfor.",
+    "steps": [
+      "Læs kortet. <strong>Vis detaljerne</strong> åbner hele mailen, kommentaren eller ændringen, den vil foretage.",
+      "Tryk på <strong>Godkend</strong>, eller <strong>Send</strong> for en mail, for at lade den fortsætte. Agenten fortsætter, hvor den slap.",
+      "Tryk på <strong>Annuller</strong> for at afvise. Agenten foretager ikke den handling."
+    ],
+    "notes": [
+      "Hvert kort besvares én gang. Et kort, ingen besvarer, udløber, og intet sker.",
+      "Nogle kort tilbyder mere end ét svar. Agentdesignerens forslag har fx <strong>Accepter</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
+      "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
+      "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
+      "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra."
+    ],
+    "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
+    "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
+  },
+  "cards": {
+    "title": "Kort og sikker indtastning",
+    "items": [
+      "Agenter bruger kort til alt, du bør beslutte eller udfylde: et mailudkast, der skal sendes, et valg mellem muligheder, en plan der skal godkendes.",
+      "Når du trykker på en knap på et kort, skriver det en almindelig besked fra dig i samtalen, så alle kan se, hvad der blev besluttet, og af hvem.",
+      "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen."
+    ]
+  },
+  "files": {
+    "title": "Find en fil fra en samtale",
+    "intro": "Hver fil, der sendes i en samtale, af dig, af andre eller af en agent, findes på fanen <strong>Filer</strong>. Du behøver ikke rulle tilbage til den besked, den fulgte med.",
+    "steps": [
+      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne.",
+      "Filerne vises som fliser, nyeste først. Et billede vises selv; enhver anden fil viser et ikon for sin type. Filens navn står under hver flise, og det fulde navn vises, når du peger på den.",
+      "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>.",
+      "Når en samtale har flere filer, end der er plads til på én side, flytter <strong>Næste</strong> og <strong>Forrige</strong> under fliserne mellem siderne."
+    ],
+    "notes": [
+      "Ved en agent dækker fanen alle de samtaler, du har haft med den, og deres svartråde, ikke kun den, der er åben.",
+      "I en samtale med én agent sidder et link med agentens navn, fx <strong>Scouts dokumenter</strong>, øverst på fanen. Det åbner de dokumenter, agenten gemmer på sin egen side. Det findes for agenter, som folk har oprettet, når du må åbne deres dokumenter. Din personlige assistent og de øvrige indbyggede agenter har ingen egne dokumenter, så deres samtaler viser intet link.",
+      "Du ser kun de filer, du må åbne. En fil på en slettet besked vises ikke længere på listen.",
+      "En fil, der sendes, mens fanen er åben, vises næste gang du åbner fanen."
+    ]
+  },
+  "failures": {
+    "title": "Når noget går galt",
+    "items": [
+      "Hvis en kørsel mislykkes, forklarer agenten i samtalen, hvorfor med ord: en model der er optaget, en legitimation der skal opdateres, en samtale der er for lang til sin model.",
+      "Agentens side lister dem under <strong>Aktivitet</strong> → <strong>Kørsler, der mislykkedes</strong>.",
+      "De fleste fejl siger, hvem der kan rette dem. Spørg igen, når de er rettet."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Kører</strong> — agenten arbejder nu.",
+      "<strong>I kø</strong> — den starter, så snart den kan.",
+      "<strong>Venter på godkendelse</strong> — den har sendt et kort og venter på en person.",
+      "<strong>Venter på svar</strong> — den har stillet dig et spørgsmål.",
+      "<strong>Færdig</strong>, <strong>Mislykkedes</strong>, <strong>Annulleret</strong> — hvordan den seneste kørsel endte."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Din samtale med din Personlige assistent, eller med en indbygget agent, er privat for dig, og der arbejder agenten med dine tilladelser.",
+      "Agenter svarer i den længde, en kollega ville. Bed om mere detalje, så får du den.",
+      "Hvis en samtale ikke kan startes, bliver din besked i boksen, og årsagen vises over den, så intet af det, du har skrevet, går tabt.",
+      "Når du har en samtale med en agent, viser dens startside <strong>Start med seneste samtale</strong> i nederste hjørne. Når det er slået til, åbner valg af agenten i menuen din seneste samtale i stedet for startsiden. Vælg agenten igen inde i samtalen for at komme tilbage til startsiden, hvor du kan slå det fra.",
+      "En agent kan planlægge arbejde til senere, når du beder om det; se <automations>triggere og automatiseringer</automations>.",
+      "For at læse eller ændre en agents instruktioner, værktøjer og model skal du trykke på <strong>Åbn agentens side</strong> i titellinjen i din samtale med den; se <agents>agenter</agents>."
+    ]
+  }
+}

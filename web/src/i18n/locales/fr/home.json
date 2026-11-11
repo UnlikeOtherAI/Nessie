@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Hébergez-le là où vos données doivent vivre.",
-        "text": "Hébergez Nessie sur l’infrastructure de votre choix — gratuit pour l’usage interne de votre organisation."
+        "text": "Les entreprises peuvent héberger la plateforme Nessie sur l’infrastructure de leur organisation. Installez Nessie Computer pour connecter votre propre machine."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Demander une invitation"
     },
     "selfHost": {
-      "title": "Vous préférez l’héberger vous-même ?",
-      "text": "Faites tourner Nessie pour l’usage interne de votre organisation, sur l’infrastructure de votre choix.",
-      "cta": "Guide d’hébergement"
+      "title": "Hébergement pour les entreprises",
+      "text": "Les entreprises peuvent déployer la plateforme Nessie sur leur propre infrastructure. Pour connecter votre machine, installez Nessie Computer.",
+      "cta": "Guide d’hébergement pour les entreprises"
     },
     "byo": {
       "title": "Apportez vos propres comptes IA",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-mail", "label": "une vraie adresse pour chaque agent, pas une simple intégration de bot" },
       { "value": "24 h/24", "label": "les agents continuent de travailler pendant que vos équipes se reposent" },
-      { "value": "Votre choix", "label": "d’infrastructure pour l’usage interne de votre organisation" }
+      { "value": "Votre choix", "label": "d’infrastructure pour l’hébergement en entreprise" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Jetons Bearer, la même API que celle des applications" },
       "mcp": { "label": "mcp", "value": "Connecteurs MCP", "detail": "Appairez Claude Code ou Codex pour travailler en votre nom" },
       "executors": { "label": "ordinateurs", "value": "Nessie Computer", "detail": "Machines macOS, Linux et Windows" },
-      "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Votre infrastructure, vos données" }
+      "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Hébergement en entreprise sur votre infrastructure" }
     }
   },
   "finalCta": {

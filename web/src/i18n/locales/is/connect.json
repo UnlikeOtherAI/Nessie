@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Vistfangið",
+    "intro": "Sérhvert gervigreindarforrit tengist Nessie á einu vistfangi:",
+    "summary": "Það er allt sem þau þurfa. Innskráning, skráning forritsins og val á því hvað það má gera fara öll fram í Nessie, á skjá sem nefnir forritið og hvert það sendir þig til baka. Þú afritar aldrei lykil eða merki.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> er sami þjónninn á API-vistfangi sínu, það sem Nessie sýnir undir Stillingar › Öryggi; hvort sem er virkar. Ertu að keyra Nessie sjálfur? Notaðu þitt eigið API-vistfang með <code>/mcp</code> aftan við."
+  },
+  "chatgpt": {
+    "steps": [
+      "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",
+      "Gefðu honum heitið <strong>Nessie</strong>, og undir <strong>Connection</strong> skrifarðu <code>{{endpoint}}</code>.",
+      "Veldu OAuth fyrir auðkenningu. ChatGPT skráir sig hjá Nessie; þú þarft ekki að fylla út neitt annað.",
+      "Staðfestu viðvörunina um sérsniðna þjóna og veldu síðan <strong>Create as a plugin</strong>.",
+      "ChatGPT opnar Nessie. Skráðu þig inn ef beðið er um það, veldu hvað það má gera og ýttu á <strong>Allow</strong>."
+    ],
+    "plans": "Hvort þú getur bætt við sérsniðnum þjóni fer eftir ChatGPT-áskriftinni þinni og, í vinnusvæði fyrirtækis, eftir því hvað stjórnendur þess leyfa. OpenAI breytir þessum stillingum öðru hverju; ef þínar líta öðruvísi út skaltu fylgja <openai>núverandi skrefum OpenAI</openai> með vistfanginu hér að ofan."
+  },
+  "claude": {
+    "intro": "Í claude.ai, skjáforritinu eða farsímaforritinu:",
+    "steps": [
+      "Farðu í <strong>Customize › Connectors</strong> og veldu <strong>Add custom connector</strong>.",
+      "Skrifaðu <code>{{endpoint}}</code> sem slóð þjónsins. Skildu OAuth-auðkenni biðlarans og leyndarmálið eftir autt.",
+      "Ef Claude spyr hvernig það eigi að auðkenna sig skaltu velja <strong>Register automatically</strong>.",
+      "Veldu <strong>Connect</strong>. Claude opnar Nessie, þar sem þú velur hvað það má gera og ýtir á <strong>Allow</strong>."
+    ],
+    "teamPlans": "Á Team- eða Enterprise-áskrift bætir eigandi tengiliðnum við einu sinni, undir <strong>Organization settings › Connectors</strong>, og hver og einn tengist honum síðan með sínum eigin Nessie-reikningi. Leiðbeiningar Anthropic: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Keyrðu síðan <code>/mcp</code> í setu og veldu að auðkenna; Claude Code opnar vafrann þinn. Ekki bæta <code>Authorization</code>-haus við handvirkt."
+  },
+  "other": {
+    "heading": "Annar MCP-biðlari",
+    "body": "Nessie talar streamable HTTP og MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla skráningu biðlara, endurnýjunarmerki og resource indicators. Biðlari sem styður fjarþjóna með OAuth þarf aðeins vistfangið. Skipanalínuumboðsmaður sem getur ekki opnað vafra parar sig í staðinn með stuttum kóða; sjá <mcp>MCP og tengd verkfæri</mcp>."
+  },
+  "decide": {
+    "heading": "Það sem þú ákveður þegar þú tengir",
+    "intro": "Forritið vinnur í Nessie sem þú, og nær aðeins til þess sem þú nærð til. Á samþykkjaskjánum velurðu:",
+    "items": [
+      "<strong>Hvað það má gera.</strong> Lesa og breyta borðum, lesa skjöl og skrifa þau sem drög, lesa viðskiptavini, vinna í viðskiptavinum, senda viðskiptavinum skilaboð og reka vefsíðu teymisins. Að senda viðskiptavinum skilaboð og reka vefsíðuna er slökkt nema þú kveikir á því. Birting skjals er aldrei heimild: forritið getur aðeins beðið um það, og þú samþykkir hvert og eitt.",
+      "<strong>Hvaða teymi.</strong> Teymið sem þú ert í, og öll önnur teymi fyrirtækisins þíns sem þú hakar við. Forritið vinnur í einu teymi í einu og flytur aldrei neitt á milli þeirra."
+    ],
+    "lifetime": "Tenging gildir í 90 daga. Eftir það tengirðu forritið aftur."
+  },
+  "can": {
+    "heading": "Það sem það getur gert",
+    "items": [
+      "<strong>Verkmiðar:</strong> finna verkefni og borð, búa til, breyta og færa verkmiða, skrifa athugasemdir, hengja við skrár, og stjórna merkimiðum, gerðum verkmiða og gátlistum.",
+      "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og töflureiknum, og biðja þig um að birta skjal.",
+      "<strong>Viðskiptavinir:</strong> lesa og vinna úr pósthólfi viðskiptavina yfir tölvupóst, SMS, Facebook, Instagram og spjall á vefsíðu; halda utan um tengiliði og tengiliðalista; útbúa fréttabréfsherferðir, sem manneskja sendir alltaf; og lesa innsend eyðublöð af tengiliðasíðum."
+    ],
+    "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
+  },
+  "manage": {
+    "heading": "Að sjá og aftengja það sem þú tengdir",
+    "body": "Sérhvert tengt forrit er skráð í Nessie undir <strong>Stillingar › Öryggi › Forrit skráð inn sem þú</strong>, með því hvað það má gera, hvaða teymi það nær til og hvenær það var notað síðast. Afturkalla lýkur því strax. Eigandi fyrirtækis sér allar tengingar í fyrirtækinu og getur slökkt alveg á tengingum undir <strong>Stjórnun › Öryggi › Forrit skráð inn sem fólk</strong>."
+  },
+  "trouble": {
+    "heading": "Ef eitthvað fer úrskeiðis",
+    "items": [
+      "<strong>„Tengdu Nessie aftur.“</strong> Þessir 90 dagar eru liðnir, tengingunni var afturkallað, eða þú skráðir þig út alls staðar. Fjarlægðu Nessie úr forritinu og bættu því við aftur.",
+      "<strong>„Þessi tengibeiðni er útrunnin eða var þegar svarað.“</strong> Samþykkjaskjárinn bíður í tíu mínútur. Byrjaðu að tengja aftur úr forritinu.",
+      "<strong>Verkfæri segir að heimild vanti.</strong> Þú hakaðir ekki við hana þegar þú leyfðir forritinu. Afturkallaðu tengingunni og tengdu aftur, og hakaðu við hana.",
+      "<strong>„Þessi tenging nær ekki lengur til teymisins…“</strong> Þú yfirgafst það teymi. Hin teymi tengingarinnar halda áfram að virka; tengdu aftur til að bæta því við."
+    ]
+  },
+  "discover": {
+    "heading": "Fyrir umboðsmenn og verkfæri sem finna þjóna",
+    "intro": "Nessie birtir þau staðlaðu skjöl sem umboðsmaður leitar að:",
+    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — AI-skráin, sem nefnir þjónaspjaldið á <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> og <code>{{authorizationServer}}</code> — hvernig skrá á sig inn (RFC 9728 og RFC 8414). Óauðkennt kall á MCP-endapunktinn vísar á það fyrra.",
+    "registry": "<code>{{registryName}}</code> í opinberu MCP-skránni.",
+    "llms": "<code>{{llms}}</code> — þessi síða og restin af skjölunum, fyrir tungumálalíkan að lesa."
+  }
+}

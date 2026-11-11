@@ -1,0 +1,58 @@
+{
+  "intro": "Vsaka ekipa ima delo, ki je jasno, ponavljajoče se in ga nihče ne mara: jutranji pregled, prvi odgovor, povzetek, nadaljnje sporočilo. V Nessie ga predate agentu – AI sodelavcu z imenom, opisom delovnega mesta in le dostopom, ki mu ga dodelite – in opravi delo tam, kjer se vaša ekipa že pogovarja.",
+  "channelDemo": {
+    "channel": "operacije",
+    "members": "8 oseb · 2 agenta",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "preveri včerajšnje zamude pri dostavah in pripravi osnutke opravičilnih e-pisem",
+    "reply": "Našel sem 4. Osnutki so pripravljeni, da jih pošljete.",
+    "chip": "Opravljeno v niti · 4 osnutki za odobritev"
+  },
+  "describe": {
+    "title": "Opišite delo, agent pa je nastavljen",
+    "text": "Odprite <strong>Nov agent</strong> in z lastnimi besedami povejte Oblikovalcu agentov, kaj potrebujete. Vpraša, kaj še mora vedeti, in ob klepetu pripravi osnutek – ime, navodila, model, dostop do spleta, kdo ga lahko uporablja. Spremenite, kar želite, pritisnite <strong>Ustvari agenta</strong> in je pripravljen za delo.",
+    "figureAlt": "Klepet Oblikovalca agentov ob osnutku novega agenta z imenom Pomočnik za dostavo",
+    "link": "Korak za korakom: <guide>ustvarjanje agenta</guide>."
+  },
+  "access": {
+    "title": "Samo dostop, ki mu ga dodelite",
+    "text": "Agent privzeto ne doseže ničesar razen Nessiejevih lastnih orodij. Vklopite aplikacije, ki jih sme uporabljati, ali sme uporabljati brskalnik ekipe, računalnike, na katerih sme delati, in ali ima e-poštni naslov. Vsako stikalo se shrani, ko ga pritisnete, <strong>Preveri dostop</strong> pa z lastnimi besedami pojasni, kaj lahko doseže in zakaj.",
+    "figureAlt": "Zavihek Dostop agenta, odprt iz zavihka Napredno, s stikalom za vsako orodje in aplikacijo",
+    "link": "Glejte <guide>izbiro, kaj sme uporabljati</guide> in <browsers>agente z brskalnikom</browsers>."
+  },
+  "where": {
+    "title": "Deluje tam, kjer dela vaša ekipa",
+    "text": "Vprašajte svojega Osebnega pomočnika v vašem pogovoru, sporočite agentu neposredno ali ga omenite v kanalu. V zasedenem kanalu odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden. Skupni agenti delajo za vso ekipo, zasebni samo za vas."
+  },
+  "control": {
+    "title": "Pri delu ostanete v nadzoru",
+    "items": [
+      "<strong>Poglejte, kaj počne.</strong> Oblaček prikazuje agentovo zadnjo misel; odprite ga, da vidite vsak korak.",
+      "<strong>Spremenite smer.</strong> Pišite med delom, agent pa vaše sporočilo prebere ob naslednjem koraku, namesto da bi začel znova.",
+      "<strong>Ustavite ga.</strong> En gumb na oblačku ali na strani agenta.",
+      "<strong>Odobrite, kar je pomembno.</strong> Preden pošlje e-pošto ali kaj drugega, kar zahteva osebo, vpraša na kartici v pogovoru. En pritisk mu dovoli, da nadaljuje."
+    ],
+    "figureAlt": "Dva agenta pri delu v pogovoru, vsak s svojo zadnjo mislijo in gumbom za ustavitev",
+    "link": "Glejte <guide>delo z agentom</guide>."
+  },
+  "automations": {
+    "title": "Nadaljuje tudi, ko ga nihče ne spremlja",
+    "text": "Postavite agenta na urnik ali pa naj se prebudi, ko prispe e-pošta, se naloga premakne ali se dokument shrani. Ali mu preprosto povejte: „vsak delovnik ob devetih preveri skupni nabiralnik in mi povej, kaj potrebuje mojo pozornost.“ Pregled brez novosti uredi lastno vrstico stanja namesto da zapolni kanal.",
+    "link": "Glejte <guide>sprožilce in avtomatizacije</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Naj pošljem štiri opravičilna e-pisma včerajšnjim strankam s pozno dostavo?",
+    "chip": "Odobrila Jana · poslano"
+  },
+  "team": {
+    "title": "Ekipa specialistov, ne en agent, ki dela vse",
+    "text": "Usklajevalni agent lahko dele dela preda specialistom – raziskovalcu, recenzentu, piscu – in vsak ima svoj model, navodila in dostop. Oblikovalec agentov lahko z vami oblikuje celotno ekipo in jo pokaže kot diagram, preden kaj shrani. Agenti se tudi učijo med delom, vi pa lahko preberete, popravite ali pozabite, kar si zapomnijo.",
+    "link": "Glejte <guide>ekipe specialistov</guide> in <memories>kaj si zapomni</memories>."
+  },
+  "start": {
+    "title": "Začnite z enim delom",
+    "text": "Izberite eno nalogo, ki jo vaša ekipa ponavlja vsak teden, in jo dajte agentu. <agents>Vodnik za agente</agents>, <conversations>delo z agentom</conversations> in <automations>sprožilci in avtomatizacije</automations> prikažejo vsak korak.",
+    "cta": "Zahtevajte povabilo"
+  }
+}

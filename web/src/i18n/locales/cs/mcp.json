@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Co je MCP",
+    "body": "Model Context Protocol je malá, otevřená konvence pro popis nástrojů jazykovému modelu a jejich volání. Server oznámí, co umí — seznam pojmenovaných nástrojů, každý se schématem JSON pro své argumenty — a klient ten seznam objeví a nástroje volá jménem modelu. Je záměrně nenápadný: hodnota spočívá v tom, že jedna integrace napsaná jednou funguje se všemi modely a všemi produkty, které ji mluví."
+  },
+  "bothSides": {
+    "heading": "Nessie stojí na obou stranách",
+    "intro": "Stojí za to být přesný, protože obě poloviny se snadno zamění a žijí na záměrně různých cestách.",
+    "items": [
+      "<strong>Odchozí.</strong> Nessie je MCP <em>klient</em>. Připojujete servery, které provozuje někdo jiný, a nástroje, které vystavují, se stanou nástroji, které mohou vaši agenti používat. Plocha správy je <code>/api/mcp/*</code>.",
+      "<strong>Příchozí.</strong> Nessie je také server MCP <em>server</em>. Agent běžící jinde — Claude Code nebo Codex na počítači vývojáře — může volat do vašich nástěnek a dokumentů. Ten koncový bod je <code>POST /mcp</code>, záměrně mimo <code>/api</code>, takže dva protikladné významy nejsou jeden segment cesty od sebe."
+    ]
+  },
+  "outbound": {
+    "heading": "Připojení serveru MCP k Nessie",
+    "objects": {
+      "heading": "Položky katalogu a instance",
+      "intro": "Existují dva objekty a rozdíl je důležitý:",
+      "items": [
+        "<strong>Položka katalogu</strong> je definice serveru — jeho název, jeho přenos a jak se ověřuje. Zapisuje se jednou a může se sdílet.",
+        "<strong>Instance</strong> je tato položka nainstalovaná v jednom rozsahu se přihlašovacími údaji, které k ní vedou. Instalace téže položky pro dva různé týmy vytvoří dvě instance."
+      ],
+      "appStore": "Většina lidí se žádného z nich přímo nedotkne. Vstupní bránou v administraci je obchod s aplikacemi na <code>/admin/apps</code>: prochází tentýž katalog se skrytými podrobnostmi připojení a <code>Připojit</code> u výpisu vytvoří instanci. Správci, kteří chtějí surové objekty, používají <code>/api/mcp/catalog</code> a <code>/api/mcp/instances</code>.",
+      "discovery": "Pokud server ještě není v katalogu, <code>POST /api/mcp/discover</code> převezme URL a vrátí, co o sobě server říká, a <code>POST /api/mcp/library/import</code> stáhne položku z veřejné knihovny serverů. Připojení při prvním spuštění lze také vytvořit přímo z URL pomocí <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Přenosy",
+      "http": "Nessie se k vzdáleným serverům připojuje přes HTTP. Fungují dva přenosy: streamovatelné HTTP (současný přenos MCP) a starší přenos HTTP+SSE. Vyberte <code>http</code>, pokud server nenabízí jen <code>sse</code>.",
+      "stdio": "<strong>Přenos <code>stdio</code> je odmítnut u konektorů, které sami píšete.</strong> stdio znamená, že server MCP je místní proces, který hostitel spouští, a spouštění libovolných programů uvnitř serveru Nessie provozovatel smysluplně nemůže zkontrolovat. Servery publikované jen jako balíček pro místní spuštění jsou ze importů z knihovny ze stejného důvodu vyřazeny. Hodnota <code>ws</code> existuje v poli protokolu, ale není implementována — připojení, které ji použije, selže, když se ho Nessie pokusí otevřít."
+    },
+    "authentication": {
+      "heading": "Jak se Nessie ověřuje vůči serveru",
+      "methods": "Položka katalogu deklaruje jednu z pěti metod: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> nebo <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> je vkládání do hlavičky a položka říká, která hlavička a jaká předpona — takže <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> a <code>X-Auth-Token: Token …</code> jsou všechno stejná metoda nastavená jinak. Samotný klíč se vloží jednou pomocí <code>POST /api/mcp/instances/:instanceId/secret</code> a už nikdy není čitelný; žádná odpověď z tras instancí neobsahuje odkaz na přihlašovací údaj.",
+      "oauth": "<code>oauth2</code> přichází ve dvou podobách. Server s pevnými koncovými body je má v položce katalogu. Server, který publikuje standardní metadata, nevyžaduje nastavení vůbec: Nessie přečte dokumenty chráněného zdroje a autorizačního serveru a sám si vytvoří klienta registrací dynamického klienta, nebo přes dokument metadat ID klienta, který zveřejňuje na své vlastní well-known cestě. Ať tak či onak je handshake <code>POST /api/mcp/instances/:instanceId/oauth/start</code> následovaný přesměrováním poskytovatele zpět na <code>GET /api/mcp/oauth/callback</code>. Stavový token je jednorázový, drží se v databázi a platí deset minut, a vždy se používá PKCE.",
+      "personal": "Jedno pravidlo lidi překvapí: ani vlastník organizace nemůže připojit osobní nebo OAuth token k někomu jinému. Sdílený přihlašovací údaj je možný jen u položky typu API klíč, která byla jako taková ověřena; cokoli jiného je odmítnuto. Přihlašovací údaj patřící člověku zůstává přihlašovacím údajem toho člověka."
+    },
+    "credentials": {
+      "heading": "Kde přihlašovací údaje žijí",
+      "body": "Tajné údaje konektorů a svazky tokenů OAuth jsou uloženy ve vaší vlastní databázi Postgres, v obálkách AES-256-GCM vázaných na účel, pod nezávisle verzovaným klíčovým kruhem šifrování nasazení, a adresovány jen neprůhlednými odkazy <code>secret_*</code>. Záměrně <em>nejsou</em> v externím trezoru tajemství, který drží ostatní tajné údaje Nessie. Produkční nasazení, které nenakonfigurovalo šifrované úložiště, se odmítne spustit, místo aby dokončilo handshake OAuth, který by pak zahodilo."
+    },
+    "reach": {
+      "heading": "Kam připojení dosáhne",
+      "scopes": "Instance se instaluje v jednom ze šesti rozsahů: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> nebo <code>user</code>. Rozsah je pevný strop toho, které běhy ji mohou používat, a granty ho mohou jen dál zužovat, nikdy rozšířit — takže konektor nainstalovaný z vašeho vlastního účtu se nemůže nenápadně stát konektorem pro celou organizaci.",
+      "who": "Kdo smí kam instalovat, má stejný tvar: vlastníci a správci organizace spravují instalace v jakémkoli rozsahu; každý ostatní instaluje konektory ve svém vlastním rozsahu <code>user</code> a vidí sdílené instalace, ke kterým má nárok."
+    },
+    "tools": {
+      "heading": "Jak dát agentovi nástroj",
+      "projection": "Připojení serveru nepředává jeho nástroje nikomu. Když se instance nainstaluje, Nessie ji prozkoumá a promítne každý nástroj, který nabízí, do registru nástrojů; to je to, co administrace zobrazuje na <code>/admin/advanced/tools</code> — vestavěné nástroje, nástroje MCP, nástroje balíků a nástroje počítačů v jednom seznamu, každý se svým zdrojem a stavem.",
+      "status": "Promítnutý nástroj má jeden ze tří stavů: <code>active</code>, <code>pending_review</code> nebo <code>disabled</code>. Nástroje ze sdílené instalace přicházejí jako <code>pending_review</code> a musí být na té stránce schváleny, než je agent uvidí; nástroje z vaší vlastní instalace v rozsahu <code>user</code> jsou aktivní hned, protože jediný vystavený člověk jste vy. Kontrola se opakuje, není to jednorázový obřad: pokud pozdější prozkoumání zjistí, že popis nebo schéma nástroje se změnily, vrátí se do <code>pending_review</code> a přestane se nabízet, dokud se změna někdo nepodívá.",
+      "whoMayCall": "Který agent smí aktivní nástroj volat, se rozhoduje dvěma způsoby:",
+      "callItems": [
+        "Připojení vytvořené přes obchod s aplikacemi <strong>vyžaduje výslovný grant</strong>. Agent nástroj dostane jen tehdy, když ho grant jmenuje, a grant se ověřuje proti aktuálnímu otisku nástroje, takže změněný nástroj potřebuje nové rozhodnutí.",
+        "Jinak je nástroj ve výchozím stavu zapnutý pro agenty v dosahu jeho rozsahu a jednotliví agenti se vypínají v detailním panelu nástroje."
+      ],
+      "grants": "Grant jmenuje přesně jednoho principála — roli, nebo agenta, nikdy obojí — a odmítnutí má přednost před povolením. U připojení v rozsahu <code>user</code> se otázka vůbec nevyskytuje: každý agent, se kterým daná osoba mluví, ho může použít, a jediná věc, která mu to odepře, je výslovné vypnutí.",
+      "wrongPlace": "Jedna věc se snadno hledá na špatném místě: <code>/settings/accounts</code> v administraci jsou <em>připojené účty</em> — Slack, schránky, předplatná modelů a odkazy OAuth na Linear, Jiru, GitHub a Trello, které podporují externí nástěnky. Konektory MCP jsou na <code>/admin/apps</code> a nástroje, které vytvářejí, jsou na <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Schvalovací brány u volání nástrojů",
+      "body": "Některá volání nástrojů se zastaví a čekají na člověka. Když se to stane, běh neselže: volání se zmrazí — jméno nástroje, hash jeho argumentů a dost stavu k obnovení — a žádost o schválení se objeví v <code>/api/approvals</code>, aby na ni někdo odpověděl. Obnovení je idempotentní, takže zdvojené schválení nemůže volání spustit dvakrát. Člověk, který rozhoduje, vidí omezené shrnutí toho, na co se ptá; přesné argumenty a původní běh zůstávají na serveru.",
+      "intro": "Existují dvě odlišné brány a nastavují se jinak.",
+      "items": [
+        "<strong>Strukturální brány</strong> jsou vlastností některých vestavěných nástrojů a nejsou nastavitelné. Odesílání pošty ze schránky agenta nebo z připojené schránky, odesílání konceptu z Gmailu, odpojení poštovního účtu, vytvoření, změna nebo zrušení události v kalendáři a akce v prohlížeči, která by psala na web, na kterém prohlížeč není přihlášen, jsou všechny takto bránou. Mají 24hodinové okno na odpověď místo obvyklých 30 minut.",
+        "<strong>Brány politiky</strong> pocházejí z pravidel politiky na dvojici <code>tool</code>/<code>invoke</code>. Pravidlo, které volání povoluje, může nést <code>requiresApproval</code>, a bez ověřeného schválení vrací vyhodnocení <code>APPROVAL_REQUIRED</code> místo spuštění. Pravidla se vyhodnocují nejdřív odmítnutím a řadí se podle rozsahu."
+      ],
+      "gap": "Která obrazovka administrace vytváří pravidlo politiky <code>requiresApproval</code> pro nástroj — datový model i vynucování jsou na místě, ale nepodařilo se nám ověřit obrazovku, která takové pravidlo zapisuje."
+    }
+  },
+  "inbound": {
+    "heading": "Připojení cizího agenta k Nessie",
+    "intro": "Opačný směr. Nessie provozuje vlastní server MCP na <code>POST /mcp</code>, přes streamovatelné HTTP, a je bezstavový: každé volání nese vlastní přihlašovací údaj a určuje vlastního aktéra, takže není žádná relace, ke které by se klient mohl připnout na jednu repliku. ChatGPT, Claude, Claude Code, Codex nebo agent na něčím notebooku mohou pracovat s vašimi nástěnkami, dokumenty a zákazníky z jakéhokoli nástroje, který ta osoba už používá. Postup krok za krokem pro každou aplikaci je v <connect>Připojení ChatGPT, Claude a dalších aplikací AI</connect>.",
+    "credential": {
+      "heading": "Co párovaný přihlašovací údaj ve skutečnosti je",
+      "intro": "Tohle je část, kterou je třeba pochopit správně, protože zřejmý model v hlavě — klíč API s připojenými oprávněními — je špatný.",
+      "notIdentity": "<strong>Párovaný přihlašovací údaj nikdy není identita.</strong> Pojmenovává člověka a každé volání nástroje běží jako tento člověk, proti týmž funkcím služby, které volají trasy HTTP. Agent proto nemůže dosáhnout na nic, na co by osoba, která mu ho půjčila, nedosáhla kliknutím. Rozsahy dosah jen zužují; neexistuje rozsah, který by ho rozšířil.",
+      "liveness": "Živost se znovu čte při každém jednotlivém volání a nikdy se nevěří tokenu: odvolání, vypršení platnosti, verze tokenu uživatele, jeho členství v organizaci a jeho aktuální role. Degradace, deaktivace nebo „odhlas mě všude“ dorazí při dalším volání agenta, a ne až při vypršení přihlašovacího údaje.",
+      "token": "Token je neprůhledný, s předponou <code>nag1_</code>, uložený jen jako hash SHA-256 a platí 90 dní. Na jakékoli trase jiné než koncový bod MCP je odmítnut konkrétní chybou <code>403</code> — předložení jinde není částečný úspěch, který by se mělo opakovat; právě to brání tomu, aby „půjčil jsem agentovi své nástěnky“ znamenalo „půjčil jsem mu svůj účet“."
+    },
+    "connect": {
+      "heading": "Dva způsoby připojení",
+      "browser": "Aplikace, která umí otevřít prohlížeč — ChatGPT, Claude, Claude Code, Codex — používá profil autorizace MCP: OAuth 2.1 s PKCE (S256), registraci dynamického klienta na <code>POST /mcp/oauth/register</code>, obnovovací tokeny a indikátory zdrojů. Aplikace pošle osobu na <code>/settings/security</code>, ta zvolí, co smí a které z jejích týmů dosáhne, a prohlížeč se vrátí do aplikace s kódem. Její přístupový token platí hodinu a obnovuje se; připojení žije 90 dní.",
+      "device": "Příkazový agent neovládá prohlížeč a nemůže hostit callback URL, proto se páruje přes grant autorizace zařízení (RFC 8628).",
+      "steps": [
+        "Agent zavolá <code>POST /mcp/auth/device</code> s <code>clientName</code> a <code>scopes</code>, které chce. Vrátí <code>device_code</code>, krátký <code>user_code</code>, <code>verification_uri</code> a <code>verification_uri_complete</code> s kódem už v dotazu, plus interval dotazování <code>interval</code> a <code>expires_in</code>. Vypíše URI.",
+        "Člověk otevře to URI přihlášen na <code>/settings/security</code>. Vidí, který agent se ptá, pod čím účtem by pracoval, dokdy, a přesně co by mohl dělat — a zvolí <strong>Povolit</strong>, nebo <strong>Nepovolit</strong>.",
+        "Agent dotazuje <code>POST /mcp/auth/token</code> s <code>deviceCode</code> a respektuje <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> a <code>access_denied</code>. Po úspěchu dostane <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "V obou případech je tu krok člověka, protože přihlašovací údaj dědí oprávnění osoby, takže se osoba musí rozhodnout ho půjčit. Nic tady nevzniká z ničeho. Připojení lze také vypnout pro celou organizaci na <code>/admin/security?tab=programs</code> a tato odpověď se ověřuje ve chvíli, kdy někdo připojení povolí, ne když agent nějaké zahájí."
+    },
+    "discovery": {
+      "heading": "Zjišťování",
+      "chain": "Neověřený <code>POST /mcp</code> odpoví <code>401</code> s hlavičkou <code>WWW-Authenticate</code> ukazující na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), který jmenuje tento původ jako autorizační server; jeho metadata na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) jmenují koncové body registrace, autorizace, tokenu a odvolání. Ten řetězec je vše, co klient potřebuje, jakmile má adresu. Chce-li agent najít adresu z domény, načte <code>/.well-known/ai-catalog.json</code>, který jmenuje Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Koncové body grantu zařízení jsou uvedeny v dokumentu chráněného zdroje pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Nasazení může odpovídat také na druhé, kratší adrese: <code>https://nessie.works/mcp</code> v Nessie Cloud se přeposílá na API a klient, který přišel touto cestou, dostane tu adresu zpět jako zdroj, zatímco přihlášení zůstává na API. Přesměrování by nestačilo, protože klient odmítne metadata, která jmenují jinou adresu než tu, kterou dostal. Provozovatel tyto původy uvádí v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Rozsahy a nástroje",
+      "intro": "Rozsahy jsou záměrně hrubé — rozsah, který nikdo nedokáže vysvětlit, nikdo nenastaví správně. Připojení, které dosahuje na více než jeden tým, je vypíše pomocí <code>nessie_team_list</code> a každý další nástroj pak jmenuje své <code>teamId</code>.",
+      "scopeHeader": "Rozsah",
+      "reachesHeader": "Dosáhne na",
+      "rows": {
+        "boardsRead": "Projekty, nástěnky a úkoly s jejich komentáři, soubory, štítky, typy a kontrolními seznamy",
+        "boardsWrite": "Vytváření, úprava a přesouvání úkolů a vše na nich",
+        "documentsRead": "Znalostní prostory, dokumenty a tabulky",
+        "documentsWrite": "Psaní konceptů a jejich úpravy a žádost o zveřejnění jednoho z nich",
+        "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
+        "clientsWrite": "Poznámky, převzetí, přiřazování a uzavírání konverzací, seznamy kontaktů a příprava newsletterů",
+        "clientsSend": "Cokoli, co dostane zákazník: odpověď, první e-mail nebo SMS. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne",
+        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, provozované v hostovaném prohlížeči, který můžete ovládat. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne"
+      },
+      "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
+      "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."
+    },
+    "publishing": {
+      "heading": "Zveřejnění dokumentu je schválení, nikdy rozsah",
+      "rule": "Agenti píší koncepty; zveřejňuje člověk. Toto pravidlo vynucují vlastní agenti Nessie tím, že odmítají aktéra typu agent úplně — ale párovaný přihlašovací údaj se řeší jako <em>osoba</em>, takže to odmítnutí ho nemůže zachytit. Brána musí být jinde.",
+      "approval": "Proto <code>nessie_doc_publish</code> nezveřejňuje. Otevře schválení <code>knowledge.page.publish</code> — totéž, které otevírá agent Nessie — a vrátí <code>{ status: \"awaiting_approval\", approvalId }</code>. Dotazování vrátí tentýž požadavek a neotevře druhý. Rozhodnutí se učiní stejně jako každé jiné rozhodnutí o zveřejnění v Nessie: člověkem, o tomto dokumentu, v okamžiku, kdy existuje.",
+      "noScope": "<strong>Záměrně neexistuje žádný rozsah pro zveřejnění.</strong> Jeden byl — zaškrtnutí při párování, že tento agent smí zveřejňovat — a byl zrušen. Jednou a na devadesát dní rozhodoval o otázce, kterou produkt všude jinde klade u každého dokumentu, a rozhodoval ji dřív, než dokument existoval, takže osoba, která ho zaškrtla, nemohla vědět, s čím souhlasí. <code>nessie_doc_publish</code> potřebuje <code>documents_write</code>, protože žádat není zadarmo — čte stránku a předkládá rozhodnutí někomu —, ale ten rozsah o zveřejnění nic nedává.",
+      "identities": "Na požadavku se zaznamenávají dvě identity a rozdíl je nosný. <strong>Žadatelem je přihlašovací údaj</strong>, nikdy člověk, jehož jménem jedná. <strong>Požadovaným schvalovatelem je ten člověk</strong> a odpovědět může jen on. Kdyby požadavek jmenoval osobu jako svého žadatele, pravidlo, které brání komukoli schválit vlastní požadavek, by vyřadilo jedinou osobu oprávněnou rozhodnout."
+    },
+    "revoking": {
+      "heading": "Přehled a odvolání toho, co je spárováno",
+      "list": "Vlastní párovaní agenti osoby jsou uvedeni na <code>/settings/security</code>, u každého se štítkem a ovládacím prvkem pro odvolání. Vlastník nebo správce organizace vidí každý přihlašovací údaj v organizaci na <code>/admin/security?tab=programs</code> — jak se každý jmenuje, co smí, zda je živý a čí účet si půjčuje — a může kterýkoli odvolat. Osobní seznam zůstává jen pro vlastní údaje: seznam živých přihlašovacích údajů je seznam opěrných bodů, ne obecné čtení.",
+      "audit": "Zápisy provedené přes přihlašovací údaj se připisují půjčujícímu člověku a nesou id přihlašovacího údaje v auditních metadatech, takže záznam dokáže rozlišit vlastní úpravu osoby od úpravy, kterou za ni provedl její agent."
+    },
+    "gaps": {
+      "heading": "Co zatím není dostupné",
+      "intro": "Výslovně, protože mezera mezi schopnostmi protokolu a schopnostmi daného serveru je místo, kde dokumentace obvykle lže:",
+      "items": [
+        "Chat, kanály, běhy a správa agentů nejsou přes MCP vystaveny.",
+        "Program připraví newsletter a člověk ho odešle: nic neodešle, nenaplánuje ani nesmaže kampaň a samotný e-mail se píše v editoru.",
+        "Propojování a slučování kontaktů, změny schématu CRM, importy a nastavení kanálů zůstávají u člověka v prohlížeči.",
+        "Vypínač připojování je nastavení na úrovni organizace. Přepsání na úrovni týmu a osobní přepsání tým ani osoba dnes nastavit nemůže."
+      ]
+    }
+  }
+}

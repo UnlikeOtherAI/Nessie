@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een verkooponderzoeksagent neemt een lijst bedrijven die je al in Docs hebt, zoekt uit wie elk bedrijf is, bewaart wat hij vond in de CRM, en schrijft een eerste bericht aan elk bedrijf dat de moeite waard is om te benaderen. De berichten wachten in <strong>Clients</strong> › <strong>Outbox</strong> tot een persoon ze leest en op Verzenden drukt. Er gaat niets zelfstandig de deur uit.",
+      "Deze gids zet er één op vanaf nul, draait één bedrijf als test, en schaalt daarna op. Het voorbeeld is een brouwerij, Rush, waarvan de agent kroegen onderzoekt en de kroeghouders aanschrijft."
+    ]
+  },
+  "pieces": {
+    "title": "De onderdelen, en waarom elk apart staat",
+    "text": [
+      "Een agent kan alleen doen wat je hem geeft. Elk van deze is een eigen recht: iets aanzetten zet nooit iets anders aan."
+    ],
+    "terms": [
+      {
+        "term": "De agent",
+        "meaning": "Een gedeelde agent met instructies voor deze klus. Alleen een gedeelde agent kan Outbox-berichten voorbereiden."
+      },
+      {
+        "term": "Zijn model",
+        "meaning": "De AI die zijn antwoorden schrijft. Elk model dat je organisatie aanbiedt werkt; een capabel model doet beter onderzoek. Zie <agents>Kies zijn model</agents>."
+      },
+      {
+        "term": "De bron in Docs",
+        "meaning": "De map met je lijst met bedrijven, gedeeld met de agent onder <strong>Agents met toegang</strong>, plus de tools <strong>Kennisbank</strong> en <strong>Spreadsheets</strong> om hem te lezen."
+      },
+      {
+        "term": "Onderzoekstools",
+        "meaning": "<strong>Web Search</strong> en <strong>Web Fetch</strong> onder <strong>Web & onderzoek</strong>, zodat hij websites van bedrijven en openbare registers kan lezen."
+      },
+      {
+        "term": "CRM-tools",
+        "meaning": "De <strong>DeepCRM</strong>-tools die records en notities lezen, aanmaken en bijwerken. Hij werkt in de CRM als de persoon die het vroeg."
+      },
+      {
+        "term": "Een klantkanaal",
+        "meaning": "Het e-mailadres of telefoonnummer waarvandaan de berichten zouden vertrekken. De agent moet aan dat kanaal zijn toegevoegd."
+      },
+      {
+        "term": "Outbox-tools",
+        "meaning": "<strong>Klantberichten voorbereiden</strong>, <strong>Teruggestuurde berichten lezen</strong> en <strong>Klantberichten herschrijven</strong>. Ze zetten berichten in de Outbox; geen van hen verstuurt."
+      }
+    ],
+    "after": [
+      "Een computer hoort niet bij deze klus. De lijst staat in Docs en het onderzoek gebeurt op het web, dus laat computers uit tenzij de klus een programma nodig heeft dat alleen daar draait."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "De agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Gedeeld</strong>, dan de tabbladen <strong>Toegang</strong> en <strong>Instellingen</strong>.",
+      "De bron: <strong>Docs</strong>, de map met je lijst, dan <strong>Delen &amp; instellingen</strong>.",
+      "Het kanaal: <strong>Admin</strong> › <strong>Clients</strong>, dan de pagina van het kanaal.",
+      "Het resultaat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Te beoordelen</strong>, en de records onder <strong>Clients</strong> › <strong>Contacten</strong> en <strong>Bedrijven</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je lijst met bedrijven in Docs: een spreadsheet met één rij per bedrijf en, idealiter, een vast ID per rij. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
+      "Een kort document dat zegt wat je verkoopt en wat je mag beweren: producten, wat ze doen, en wat je niet belooft. De berichten van de agent mogen niets zeggen dat er niet in staat.",
+      "De CRM van het team. Zie <crm>Contacten en de CRM</crm>.",
+      "Een e-mailkanaal of telefoonnummer in Clients waarvandaan de berichten vertrekken. Zie <channels>Klantkanalen</channels>.",
+      "Een eigenaar of beheerder van de organisatie om de tools te geven die alleen zij kunnen toekennen."
+    ]
+  },
+  "create": {
+    "title": "De agent aanmaken",
+    "steps": [
+      "Gebruik de teamwisselaar om het team te kiezen waarvoor de agent werkt. Alles hieronder gebeurt in dat team.",
+      "Open <strong>Admin</strong> › <strong>Agents</strong> en druk op <strong>Nieuwe agent</strong>.",
+      "Beschrijf de klus aan de Agent Designer, bijvoorbeeld: „Een gedeelde agent die kroegen uit onze lijst in Docs onderzoekt, wat hij vindt in de CRM bewaart en een eerste e-mail voorbereidt die wij controleren. Hij verstuurt nooit iets.” Maak hem <strong>Gedeeld</strong>.",
+      "Controleer de naam, instructies en het model in het <strong>Concept</strong>, en maak hem daarna aan. Hij verschijnt onder <strong>Gedeeld</strong>."
+    ],
+    "after": [
+      "Meer over het aanmaken en instellen van agents: <agents>Agents</agents>."
+    ]
+  },
+  "source": {
+    "title": "Geef hem de lijst in Docs",
+    "steps": [
+      "Open <strong>Docs</strong> en de map met de lijst en je aanbiedingsdocument.",
+      "Open <strong>Delen &amp; instellingen</strong>. Selecteer onder <strong>Agents met toegang</strong> de agent en wacht tot <strong>Opslaan…</strong> verdwijnt.",
+      "Controleer op het tabblad <strong>Toegang</strong> van de agent of de tools <strong>Kennisbank</strong> en <strong>Spreadsheets</strong> aan staan. Zonder die kan de agent de map die hij kreeg niet openen."
+    ],
+    "after": [
+      "Deel de ene map die de klus nodig heeft, niet een hele ruimte. De agent ziet alleen wat je met hem deelt."
+    ]
+  },
+  "research": {
+    "title": "Laat hem onderzoek doen",
+    "text": [
+      "Zoek op het tabblad <strong>Toegang</strong> van de agent naar <strong>web</strong> en zet <strong>Web Search</strong> en <strong>Web Fetch</strong> aan. Dat is genoeg om websites van bedrijven, gidsen en openbare bedrijfsregisters te lezen."
+    ],
+    "after": [
+      "Een website die een inlog vraagt of zijn inhoud niet toont aan een eenvoudige fetch, heeft een browser nodig. Dat is een afzonderlijke toekenning van een eigenaar of beheerder: zie <browsers>Agents met browsers</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Laat hem bewaren wat hij vindt",
+    "steps": [
+      "Zoek op het tabblad <strong>Toegang</strong> van de agent het gedeelte <strong>DeepCRM</strong>.",
+      "Zet de groepen aan voor het lezen van records en voor het aanmaken en bijwerken van records en notities. Laat verwijderen uit.",
+      "Een tool met de markering <strong>Uit tot een eigenaar of beheerder hem toekent</strong> heeft een van hen nodig om hem aan te zetten."
+    ],
+    "after": [
+      "De agent werkt in de CRM als de persoon die hem het verzoek gaf, dus hij kan nooit bij een record komen dat die persoon niet kan zien."
+    ]
+  },
+  "channel": {
+    "title": "Koppel hem aan het kanaal waarvandaan de berichten vertrekken",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> en het e-mailkanaal of telefoonnummer waarvandaan de berichten vertrekken.",
+      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong> en kies hem. Kies bij een e-mailkanaal <strong>Op verzoek</strong>: „Leest en stelt concepten op wanneer erom wordt gevraagd. Beoordeel de e-mail en druk zelf op Verzenden.” Op andere kanalen heet dezelfde rol <strong>Helpt wanneer erom wordt gevraagd</strong>.",
+      "Druk op <strong>Agent toevoegen</strong>. Houd elke agent die het kanaal al beantwoordt; deze helpt alleen wanneer erom wordt gevraagd.",
+      "Zoek op het tabblad <strong>Toegang</strong> van de agent naar <strong>client</strong> en controleer of <strong>Klantberichten voorbereiden</strong>, <strong>Teruggestuurde berichten lezen</strong> en <strong>Klantberichten herschrijven</strong> aan staan."
+    ],
+    "after": [
+      "De tools en het kanaal zijn twee aparte stappen. Met de tools aan maar de agent niet op het kanaal, heeft hij nergens vandaan om berichten voor te bereiden.",
+      "Een e-mailkanaal dat nog <strong>Alleen lezen</strong> is, is prima hiervoor: berichten kunnen worden voorbereid en beoordeeld. Verzenden vanuit Nessie vraagt later om <strong>Verzenden activeren</strong>, en bij e-mail drukt altijd een persoon op Verzenden."
+    ],
+    "figure": {
+      "alt": "Het onderdeel Agents van de pagina van een kanaal: elke agent met zijn rol, en een rij om er een andere toe te voegen met Helpt wanneer erom wordt gevraagd gekozen.",
+      "caption": "Voeg de agent aan het kanaal toe met de rol die alleen helpt wanneer erom wordt gevraagd. Een persoon keurt alles goed wat hij zou versturen."
+    }
+  },
+  "brief": {
+    "title": "Geef hem de klus: eerst één bedrijf",
+    "text": [
+      "Schrijf de agent in een kanaal waarin hij zit, of druk op <strong>Gesprek openen</strong> op zijn pagina. Begin met één bedrijf, zodat je elke stap kunt controleren voordat je hem er vijftig toevertrouwt. Zeg waar de lijst staat, wat er moet worden vastgelegd, hoe er geschreven moet worden en wat er niet mag. Bijvoorbeeld:"
+    ],
+    "example": "Onderzoek één kroeg uit de lijst „Kroegen te onderzoeken” in Docs › Sales, te beginnen met de eerste rij. Lees ons aanbod in „Wat wij verkopen” en beweer niets wat er niet in staat. Controleer of de kroeg nog open is en wie hem runt, met behulp van hun website en het bedrijfsregister. Houd het merk, de locatie en het bedrijf dat die exploiteert gescheiden. Zoek voordat je iets aanmaakt in de CRM op de kroeg, op naam, adres en KvK-nummer. Bewaar wat je vindt, met het bronadres, de datum waarop je het las en hoe zeker je bent, en noteer wat je niet kon vinden. Bereid daarna één e-mail in het Engels voor die wij kunnen beoordelen, aan een adres dat de kroeg publiceert, gericht aan de kroeg tenzij je weet wie hem leest. Vermeld de rij die je gebruikte. Verstuur niets.",
+    "after": [
+      "Noem de exacte bron. Een agent die een map met documenten krijgt, leest wat je hem aanwijst; een agent zonder bron kan een andere vinden."
+    ]
+  },
+  "run": {
+    "title": "Wat je ziet terwijl hij werkt",
+    "items": [
+      "Het gesprek toont de agent aan het werk, met elke tool die hij gebruikt: <strong>KB Workbook Read</strong> voor de lijst, <strong>Web Search</strong> en <strong>Web Fetch</strong> voor het onderzoek, <strong>DeepCRM</strong> voor records, en daarna <strong>Klantberichten voorbereiden</strong>.",
+      "<strong>Pauzeren</strong> en <strong>Stoppen</strong> zijn de hele tijd beschikbaar. Je kunt hem tijdens het werk een bericht sturen, bijvoorbeeld om het bedrijf dat hij koos te corrigeren.",
+      "Als hij klaar is, antwoordt hij met wat hij vond en waar hij het bewaarde, en met een kaart met <strong>Beoordelen in de Outbox</strong>."
+    ]
+  },
+  "review": {
+    "title": "Controleer het onderzoek en het bericht",
+    "steps": [
+      "Open het record dat de agent noemt in <strong>Clients</strong> en lees wat hij heeft bewaard. Controleer een of twee feiten aan de hand van hun bronnen.",
+      "Druk op <strong>Beoordelen in de Outbox</strong> op zijn kaart, of open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Te beoordelen</strong>.",
+      "Open het bericht. Het komt eerst, met aan wie het gaat. Daaronder toont <strong>Waarom dit bericht</strong> waarom de agent hen heeft gekozen, wat hij vond en het bewijs dat hij gebruikte. Controleer of het bewijs naar de juiste rij en het juiste bedrijf wijst.",
+      "Wijzig de woorden als je wilt, en verstuur het daarna, plan het in, of laat het aan de persoon die dat kanaal beantwoordt."
+    ],
+    "after": [
+      "Woorden fout? <strong>Terugsturen naar agent…</strong> met een notitie. De agent leest die met <strong>Teruggestuurde berichten lezen</strong> en stuurt een herschrijving terug die als <strong>Herschreven</strong> wordt gemarkeerd.",
+      "Bewijs fout, zoals de verkeerde rij of het verkeerde bedrijf? Een herschrijving wijzigt alleen het onderwerp, de tekst en de reden, niet het bewijs. Druk op <strong>Overslaan</strong>, vertel de agent wat er mis was, en vraag hem een vervanging voor te bereiden als nieuw verzoek, met in de reden welk bericht hij vervangt. Het oude verzoek heeft dat adres al en neemt het niet twee keer aan. Een overgeslagen bericht blijft staan onder <strong>Overgeslagen</strong>; het is opzij gezet, niet verwijderd."
+    ],
+    "figure": {
+      "alt": "De Outbox: voorbereide e-mails om te beoordelen links, één open rechts met eerst de e-mail, daarna waarom de agent die persoon koos, wat hij vond en zijn bewijs.",
+      "caption": "Elk voorbereid bericht toont de redenen en het bewijs van de agent. Overslaan, Terugsturen naar agent…, Plannen… en E-mail versturen zijn allemaal aan de persoon."
+    }
+  },
+  "learn": {
+    "title": "Corrigeer hem één keer, en bewaar de les",
+    "text": [
+      "Wanneer je de agent corrigeert, vraag hem dan met zoveel woorden de les voor deze klus op te slaan, bijvoorbeeld: „Bewaar dit als regel voor het onderzoeken van kroegen.” Hij slaat het op met <strong>Geheugen opslaan</strong> en kan het aan je terugvoorlezen; vraag het, en controleer de formulering.",
+      "Een les die zo in een gedeelde ruimte van het team wordt opgeslagen, blijft bewaard voor die agent en die ruimte. Later werk daar kan erop voortbouwen, ook wanneer het automatisch leren van de agent uit staat. Het is een notitie die de agent leest, geen wijziging aan het model, en het zorgt niet dat de agent elk gesprek onthoudt.",
+      "Lessen uit een gedeelde ruimte staan niet noodzakelijk op het tabblad <strong>Herinneringen</strong> van de agent onder <strong>Van jou</strong> of <strong>Gedeeld met het team</strong>: die tonen wat de agent persoonlijk met jou heeft geleerd en wat hij voor het hele team bewaart. Een leeg tabblad betekent niet dat de les verloren is; vraag de agent hem terug te lezen. Zie <memories>Wat hij onthoudt</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Schaal op na een goede test",
+    "steps": [
+      "Draai één bedrijf en controleer alles: het record, de bronnen, het bericht en het bewijs. Pas de instructies aan, of bewaar een les, voor alles wat fout was.",
+      "Draai er nog enkele, zeg vijf, in één verzoek, en controleer ze op dezelfde manier.",
+      "Vraag dan om het volledige aantal. Zeg hoeveel bedrijven er tellen, en dat een bedrijf dat hij afwijst nog steeds wordt vastgelegd, met de reden, en vervangen uit dezelfde lijst."
+    ],
+    "after": [
+      "Eén voorbereidingsaanroep bevat maximaal 25 berichten, en één verzoek tot 1.000. Vraag de agent een grote klus in één verzoek te houden: de Outbox toont die dan onder <strong>Verzoeken</strong> als één klus. Een bericht naar een adres dat het verzoek al bevat, wordt niet dubbel toegevoegd."
+    ]
+  },
+  "quality": {
+    "title": "Hoe goed onderzoek eruitziet",
+    "items": [
+      "<strong>De locatie, het merk en het bedrijf worden gescheiden gehouden.</strong> Een kroeg kan de naam van een brouwerij dragen en door iemand anders worden gerund. Controleer wie hem exploiteert voordat je iemand noemt.",
+      "<strong>Contacten horen bij de plek waar ze zijn gevonden.</strong> Het openbare postadres of boekingsnummer van een locatie is van de locatie, niet van de eigenaar: houd het bij het bedrijf, niet op het record van een persoon. Geen geraden adressen.",
+      "<strong>Schrijf naar wie het adres leest.</strong> Als niemand weet wie de inbox van de locatie leest, schrijf dan aan de locatie, niet aan een genoemde persoon.",
+      "<strong>Datums betekenen wat ze zeggen.</strong> De datum waarop een bedrijf is ingeschreven, is niet de datum waarop de eigenaar deze locatie overnam.",
+      "<strong>Nu open, nu gecontroleerd.</strong> De status in een spreadsheet is oud nieuws; een actueel menu of actuele openingstijden zijn bewijs.",
+      "<strong>Elk feit heeft een bron:</strong> het adres, de datum waarop het is gelezen, en hoe zeker de agent is. Wat hij niet kon vinden, wordt ook opgeschreven.",
+      "<strong>Afgewezen bedrijven worden bewaard.</strong> Gesloten, dubbel of buiten de scope: het onderzoek en de reden blijven in de CRM.",
+      "<strong>Records worden gezocht voordat ze worden aangemaakt,</strong> op naam, adres en KvK-nummer.",
+      "<strong>Het bericht beweert alleen wat je verkoopt,</strong> zonder prijzen, kortingen of data die niet in je aanbiedingsdocument staan."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Op verzoek",
+        "meaning": "De rol van de agent op een e-mailkanaal: hij leest en stelt alleen op wanneer erom wordt gevraagd, en een persoon drukt op Verzenden."
+      },
+      {
+        "term": "Alleen lezen",
+        "meaning": "Een e-mailkanaal dat Nessie leest maar nog niet vanaf verstuurt. Berichten voorbereiden werkt nog steeds."
+      },
+      {
+        "term": "Te beoordelen",
+        "meaning": "Een voorbereid bericht dat in de Outbox op een persoon wacht."
+      },
+      {
+        "term": "Bij de agent",
+        "meaning": "Een bericht dat je met een notitie hebt teruggestuurd, en dat wacht op de herschrijving van de agent."
+      },
+      {
+        "term": "Herschreven",
+        "meaning": "De herschrijving van de agent van een bericht dat je hebt teruggestuurd, die naast je notitie wacht."
+      },
+      {
+        "term": "Overgeslagen",
+        "meaning": "Opzij gezet zonder te versturen. <strong>Opnieuw beoordelen</strong> haalt het terug."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Voorbereiden verstuurt niets. Alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
+      "<strong>Toegang controleren</strong> op het tabblad <strong>Toegang</strong> van de agent zegt in gewone woorden wat hij kan bereiken en waarom.",
+      "Het onderzoek van de agent draait op zijn model en gebruikt de credits van je team, tenzij zijn model op een van je computers draait: zie <localModels>AI-modellen op je eigen computers</localModels>.",
+      "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>."
+    ]
+  }
+}

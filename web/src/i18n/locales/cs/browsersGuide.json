@@ -1,0 +1,92 @@
+{
+  "intro": "Když agent používá prohlížeč — aby něco rezervoval, objednal, zveřejnil nebo na webu vyhledal — můžete každý krok sledovat z konverzace, nechat prohlížeč v samostatném okně, zatímco děláte něco jiného, a kdykoli převzít řízení. Když máte řízení vy, agent čeká, a když vám ho vrátí, pokračuje.",
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>V konverzaci.</strong> Zatímco agent používá svůj prohlížeč, živý obraz z něj je v pravém dolním rohu konverzace, nad polem pro zprávu.",
+      "<strong>Sloupec Prohlížeč.</strong> Stiskněte <strong>Prohlížeč</strong> v liště vpravo v konverzaci s agentem. V telefonu je <strong>Prohlížeč</strong> v záhlaví konverzace.",
+      "<strong>Váš vlastní prohlížeč.</strong> Otevřete svou konverzaci sama se sebou a stiskněte <strong>Prohlížeč</strong>. Tady se přihlašujete k účtům, které vaši agenti používají.",
+      "<strong>Kdo smí prohlížeč používat.</strong> Otevřete agenta, pak <strong>Přístup</strong> a najděte přepínač <strong>Prohlížeč</strong> v části <strong>Cloudový prohlížeč</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "steps": [
+      "Připojte účet cloudového prohlížeče. Váš vlastní se připojuje v <strong>Připojených účtech</strong> ve vašem nastavení; vlastník nebo správce organizace připojuje firemní nebo týmový účet v <strong>Firemních připojeních</strong>. Nessie provozuje cloudové prohlížeče na Browserbase.",
+      "Zapněte <strong>Prohlížeč</strong> na záložce <strong>Přístup</strong> agenta. Agent bez něj nikdy prohlížeč neotevře.",
+      "Jednou se přihlaste k účtům, které má agent používat, jak je popsáno v <signIn>Přihlášeních a heslech</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Sledujte, jak pracuje",
+    "text": "Obraz v rohu je prohlížeč agenta, živě. Pod ním jeden řádek říká, kdo má řízení — <strong>Ada má řízení</strong>, zatímco agent pracuje — a vedle něj je tlačítko <strong>Převzít řízení</strong>. Stisknutím obrazu otevřete prohlížeč ve sloupci Prohlížeč, kde je větší.",
+    "alt": "Konverzace s agentkou Adou. V pravém dolním rohu malý živý obraz jejího prohlížeče na webu letecké společnosti, pod ním text „Ada má řízení“ a tlačítko Převzít řízení.",
+    "caption": "Ada rezervuje let; konverzace ukazuje její prohlížeč v rohu."
+  },
+  "dot": {
+    "title": "Skryjte jej, minimalizujte nebo oddělte do okna",
+    "text": "Najeďte na malou tečku v pravém horním rohu obrazu a rozbalí se do tří tlačítek:",
+    "items": [
+      "<strong>Červené — Skrýt náhled.</strong> Skryje obraz pro tento prohlížeč. Agent pokračuje a další prohlížeč, který otevře, se znovu objeví. Pro zobrazení tohoto stiskněte v liště <strong>Prohlížeč</strong>.",
+      "<strong>Oranžové — Minimalizovat náhled.</strong> Složí obraz do malé pilulky ve stejném rohu. Stisknutím pilulky obraz vrátíte.",
+      "<strong>Zelené — Otevřít v samostatném okně.</strong> Přesune prohlížeč do okna, které můžete umístit kamkoli na obrazovce."
+    ],
+    "alt": "Obraz prohlížeče s tečkou v rohu rozbalenou do červeného, oranžového a zeleného tlačítka.",
+    "caption": "Tečka se rozbalí na Skrýt náhled, Minimalizovat náhled a Otevřít v samostatném okně."
+  },
+  "window": {
+    "title": "Držte to v samostatném okně",
+    "text": "Okno zůstává nad vašimi ostatními okny, takže můžete sledovat, i když pracujete v jiné aplikaci. V Nessie Desktop je to okno aplikace; v Chrome a Edge je to vlastní okno obraz v obraze prohlížeče. Safari a Firefox takové okno neumějí, takže tam použijete sloupec Prohlížeč. Dokud je okno otevřené, obraz v rohu ustoupí; vrátí se, až okno zavřete.",
+    "videoLabel": "Člověk sleduje, jak agentka Ada rezervuje let, přesune její prohlížeč do samostatného okna, zvětší ho, převezme řízení, aby vybral sedadlo, a pak ho vrátí.",
+    "videoCaption": "Kroky agenta v tomto videu jsou předem naskriptované, na webu vymyšlené letecké společnosti.",
+    "sizesTitle": "Co se zobrazí v jednotlivých velikostech",
+    "sizes": [
+      "<strong>Malé:</strong> samotná stránka. Najeďte na ni, abyste viděli, kdo má řízení, a tlačítko <strong>Převzít řízení</strong>.",
+      "<strong>Širší:</strong> <strong>Zpět</strong>, <strong>Vpřed</strong>, <strong>Obnovit</strong>, adresa stránky a kdo má řízení.",
+      "<strong>Větší:</strong> navíc karty agenta podél horního okraje. Lišta přebírá barvu stránky, kterou zobrazuje."
+    ],
+    "sizesAlt": "Stejné okno prohlížeče ve třech velikostech: jen stránka; stránka se zpět, vpřed, obnovit a adresou; a stránka s kartami podél horního okraje."
+  },
+  "take": {
+    "title": "Převezměte řízení a vraťte je",
+    "steps": [
+      "Stiskněte <strong>Převzít řízení</strong> — na obrazu v rohu, ve sloupci Prohlížeč nebo v okně. Z rohu se prohlížeč otevře na celou obrazovku.",
+      "Řádek nyní říká <strong>Máte řízení</strong> a zelený obrys kolem okna ukazuje, že stránka je vaše. Klikejte, posouvejte a pište tak, jako byste to dělali ve svém vlastním prohlížeči; větší okno vám navíc ukáže adresu, karty a tlačítka Zpět, Vpřed a Obnovit.",
+      "Agent čeká: cokoli se v prohlížeči pokusí udělat, je odmítnuto, dokud řízení nevrátíte. Konverzaci dál čte, takže mu řekněte, co jste změnili.",
+      "Stiskněte <strong>Vrátit řízení Adě</strong>. Agent naváže na stránku tak, jak jste ji nechali."
+    ],
+    "alt": "Okno prohlížeče s textem „Máte řízení“ a tlačítkem Vrátit řízení Adě, zeleným obrysem kolem okna a vybraným sedadlem 12A na stránce letecké společnosti.",
+    "someone": "Pokud řádek říká <strong>Řízení má někdo jiný</strong>, prohlížeč používá jiná osoba. Tlačítko <strong>Převzít řízení</strong> zůstane šedé, dokud řízení nevrátí."
+  },
+  "signIn": {
+    "title": "Přihlášení a hesla",
+    "items": [
+      "<strong>Přihlaste se jednou.</strong> Otevřete svou konverzaci sama se sebou, stiskněte <strong>Prohlížeč</strong>, zvolte <strong>Tým</strong> a přihlaste se k účtu obvyklým způsobem. Nessie vás požádá o potvrzení, že přihlášení je sdílené s celým týmem. Od té chvíle agenti s přístupem k prohlížeči pracují v tomto účtu.",
+      "<strong>Osobní zůstává osobní.</strong> Pro vlastní účty zvolte <strong>Osobní</strong>. Používají se jen ve vašich soukromých konverzacích s vašimi vlastními agenty.",
+      "<strong>Hesla zůstávají u lidí.</strong> Když stránka potřebuje heslo nebo kód, agent vás o něj požádá kartou v konverzaci. Co napíšete, jde přímo do pole na té stránce; agent to nevidí a nezůstává to v konverzaci."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "note": "Ada je jméno agenta.",
+    "items": [
+      { "term": "Ada má řízení", "meaning": "Agent pracuje v prohlížeči. Můžete sledovat, nebo převzít řízení." },
+      { "term": "Máte řízení", "meaning": "Prohlížeč používáte vy. Agent čeká, dokud řízení nevrátíte." },
+      { "term": "Máte řízení v jiném okně", "meaning": "Řízení jste převzali v jiném okně nebo kartě. <strong>Převzít řízení zde</strong> ho přesune sem." },
+      { "term": "Řízení má někdo jiný", "meaning": "Prohlížeč používá jiná osoba. Můžete sledovat, dokud řízení nevrátí." },
+      { "term": "Řízení nemá nikdo", "meaning": "Prohlížeč je otevřený a nikdo ho nepoužívá." },
+      { "term": "Pouze náhled", "meaning": "Tento prohlížeč můžete sledovat, ale nemůžete ho používat; může to jen jeho soukromý vlastník." },
+      { "term": "Prohlížeč zavřen", "meaning": "Agent s prohlížečem skončil. Samostatné okno se za chvíli zavře samo." }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Obraz v rohu se aktualizuje každou a půl sekundy; sloupec Prohlížeč a samostatné okno se aktualizují častěji.",
+      "Obraz v rohu jen sleduje. Když zavřete okno, ve kterém jste pracovali, vaše řízení skončí samo a agent může pokračovat.",
+      "V telefonu nebo když je konverzace velmi úzká, obraz v rohu není; použijte <strong>Prohlížeč</strong> v záhlaví konverzace.",
+      "Snímky obrazovky a soubory, které agent stáhne, se ukládají do Dokumentů, kde je váš tým vidí.",
+      "Nessie Browser, prohlížeč vestavěný do Nessie na vašem vlastním počítači, se už teď otevírá jako samostatné okno. V konverzaci zatím žádný obraz nezobrazuje."
+    ]
+  }
+}

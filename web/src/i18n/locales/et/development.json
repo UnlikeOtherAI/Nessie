@@ -1,0 +1,46 @@
+{
+  "intro": "Tarkvarameeskonnad kaotavad terved päevad plaani ja töötava koodi vahel: plaani tükeldamine pileteks, iga ülesande seadistamine ja ootamine koodiassistendile, mis tegi kaks tundi tagasi peatuse, et esitada üks küsimus, mida keegi ei näinud. Nessies kirjutab agent, keda kutsud CTO-ks, pileteid, töötab neid sinu enda arvutites Claude Code või Codexi abil ning iga küsimus, mida ta esitab, jõuab sinuni, kus iganes sa oled.",
+  "plan": {
+    "title": "CTO muudab plaani piletiteks",
+    "text": "Ütle CTO-le, mida tahad ehitada, tema vestluses või projekti kanalis. Ta küsib, mida ta peab teadma, ja kirjutab seejärel sinu projektitahvlile piletid — kirjeldused, kontrollnimekirjad, sildid ja õige veeru — et sina neid enne töö algust loeksid. Kui tal on projektijuhi volitus, seadistab ta koos sinuga ka uusi tahvleid, veerge ja pileti töövooge, täpselt sinu õiguste piires ja mitte ühtegi rohkem."
+  },
+  "machines": {
+    "title": "Piletid lähevad sinu enda masinatesse",
+    "text": "Töö algab siis, kui sina ütled. Määra pilet CTO-le või liiguta see veergu, millest tema töövoog võtab, ja ta avab Claude Code, Codexi või mõne muu paigaldatud tööriista ühes arvutis, mida tal lubatud on kasutada: kontoris olev ehitamise Mac, Linuxi masin või sinu enda sülearvuti. Ta töötab sinu repositooriumis selle arvuti tööriistade ja sisselogimistega, järgib Projektijuhi koos sinuga kirjutatud töövoogu ning liigutab pileti edasi, kui on valmis.",
+    "steps": [
+      "<strong>Plaan.</strong> Sina kirjeldad töö; CTO kirjutab piletid.",
+      "<strong>Määra.</strong> Sina määrad pileti või lohistad selle võtuveergu.",
+      "<strong>Ehita.</strong> CTO avab kodeerimise seansi arvutis, mida tal on lubatud kasutada.",
+      "<strong>Vasta.</strong> Enne käsu käivitamist või failide muutmist küsib ta luba; sina kinnitad Dev'ist.",
+      "<strong>Ülevaatus.</strong> Pilet liigub ülevaatusse ja sina kontrollid tulemuse."
+    ]
+  },
+  "dev": {
+    "title": "Iga seanss on live ja sina vastad sellele",
+    "text": "Dev on aken kõigesse sellesse. See loetleb kõik kodeerimise seansid arvutites, millele sul on ligipääs, ning esimesena need, mis ootavad sind. Ava üks, et näha vestlust, käske ja muudatusi nende toimumise ajal. Kui Claude Code tahab käivitada käsu, muuta faile, esitada küsimuse või vajab API-võtit, on kaart kohe seal: kinnita see, keeldu, vasta või kirjuta, mida ta peaks selle asemel tegema. Võti, mille kleebid, läheb otse arvutisse ega jõua kunagi vestlusesse. Kui seanss vajab sind, seansi lõpetab või ebaõnnestub, saad teavituse oma töölauale või telefoni."
+  },
+  "computers": {
+    "title": "Nessie Computer: sinu masin, sinu reeglid",
+    "text": "Nessie Computer on väike rakendus, mis muudab Maci, PC või Linuxi masina masinaks, millega CTO saab töötada. See ühendub väljapoole Nessiega, nii et miski ei pääse sinu võrku, ning kõik, mis on lubatud, otsustatakse arvutis endas.",
+    "items": [
+      "<strong>Sina valid, mida see tohib puudutada.</strong> Kaustad, programmid ja veebilehed seatakse arvutis. Claude Code ja Codex võivad käivituda kohe; iga muu programm küsib sinult enne.",
+      "<strong>Sina valid, kes seda kasutada tohib.</strong> Hoia see enda kasutuses, nimeta inimesi, jaga projektiga või lase kogu meeskonnal kasutada. Lülita iga agent sisse või välja.",
+      "<strong>Sa saad seiskada selle igal ajal.</strong> Peata see arvutis või lülita see Nessies välja, ja agendid seal uut midagi ei alusta.",
+      "<strong>Sinu enda alustatud seansid ilmuvad samuti.</strong> Arvutis juba avatud Claude Code ja Codexi vestlused ilmuvad Dev'is ning agendid saavad neid lugeda ja neile sõnumeid saata, kui lubad."
+    ]
+  },
+  "today": {
+    "title": "Mis töötab täna ja mis on tulekul",
+    "now": "<strong>Täna:</strong> CTO kirjutab ja töötab pileteid, projektijuhiga seadistatud pileti töövood, kodeerimise seansid Maci, Windowsi ja Linuxi arvutites, kinnitustele, küsimustele ja saladustele vastamine, arvutite jagamine ja nende peatamine. Iga seanssi saab jälgida ja sellele vastata arvuti lehelt jaotises Admin › Arvutid.",
+    "coming": "<strong>Tulekul:</strong> Dev kui oma jaotis külgribal jõuab meeskondadeni etappide kaupa ega ole veel kõigi kontodes. Kuni see jõuab sinu omani, avaneb sama seansi leht jaotisest Admin › Arvutid. CTO on agent, mille loood ja kirjeldad ise; valmis ühte pole veel."
+  },
+  "start": {
+    "title": "Alusta",
+    "text": "Paigalda Nessie Computer masinasse, kus töö peaks toimuma, loo oma CTO ja seadista oma tahvli töövoog. <guide>arendusjuhend</guide> käib läbi iga sammu ning <setup>Nessie Computeri seadistamine</setup> kirjeldab paigaldust.",
+    "cta": "Taotle kutset"
+  },
+  "figure": {
+    "alt": "Kodeerimise seanss Nessie Dev-jaotises: Claude Code ehitamise Macis palub käivitada projekti testid, kinnitamise ja keeldumise nuppudega.",
+    "caption": "Claude Code küsib luba enne käsu käivitamist. Omanik vastab Dev'ist."
+  }
+}

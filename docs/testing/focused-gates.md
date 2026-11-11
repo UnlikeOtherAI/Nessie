@@ -394,30 +394,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 ## Agents, conversations and boards
 
-- Board column handles and connected-source-only mapping: run local headless
-  `pnpm --filter @nessie/admin test:e2e:board-columns` with an external
-  `BOARD_COLUMNS_EVIDENCE` directory. The real board settings journey covers
-  desktop and phone, pointer/touch and keyboard moves, cancellation, saved
-  order after reload, failed-save recovery, adding and renaming columns, and
-  mapping scoped to this board. It also checks type drag/reload and the pencil
-  Edit action, cancellation, failed rename with draft retention and Save retry.
-  The local-only `test:ui:board-settings` Turbo task on `@nessie/admin` covers
-  type-row permissions, Edit and shared handles; it never runs in CI.
-  The ordinary admin unit gate also checks that the handle uses the icon
-  registry's three-bar `reorder` mark.
-  `BOARD_COLUMNS_CAPTURE=1` enables the bounded PR screenshots; normal runs
-  write no images. Types captures show one row editing and the other rows
-  normally, so the same frame covers Edit and the shared handles.
-  `BOARD_COLUMNS_PHASE=before` captures the
-  base revision with the same demo data and viewports. Its Vite config scans
-  the app entry and permits shared installed dependencies for that base worktree.
-  `NAV_E2E_ADMIN_MODE=preview` exercises an already-built admin bundle instead.
-  The database order
-  regression runs in `test:checklists` on `@nessie/team-admin` through Turbo
-  with an isolated migrated `DATABASE_URL`; it checks both move directions,
-  stable stages, sibling isolation and duplicate-position repair.
-
-- Board placement and default-switch concurrency: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --concurrency=2` with an isolated migrated `DATABASE_URL`; the race waits for the actual PostgreSQL lock queue. Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
+- Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md).
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
@@ -501,7 +478,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.
 
-Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md). Organisation routing uses `test:organisation-model --filter=@nessie/worker` through Turbo with an exclusive migrated `DATABASE_URL` and `TZ=UTC`; see [model availability](../standards/inference-model-availability.md#run-routing-verification).
 
 ### AI model customer prices
 
@@ -802,42 +779,7 @@ evidence; see [browser suites](browser-suites.md).
 
 ## Conversation project billing scope
 
-Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
-`@nessie/worker` and `@nessie/api` with an exclusive migrated `DATABASE_URL`,
-`TZ=UTC` and the hosted test encryption ring. The database admission cases
-distinguish session, agent and conversation projects, cover uncapped and capped
-admissions and project-free Clients rooms, and refuse five first-admission
-scope mismatches. Home admission cases compare the SQL guard with the canonical
-owning-team resolver for explicit project owners, legacy anchors and tied anchor
-creation times; hidden placement and sibling teams are refused without capture.
-They preserve actor/UOA authority and restart roots. Pending
-drain and steering cases retain the selected team, scope queued execution to
-the conversation project, and keep ticket, reminder and Clients wakes separate
-from human messages and capped turns. Worker
-cases cover orchestration, continuations and agent conversation launches with
-the full admission-scope fixture. The preclaim instruction-recovery case retains
-its original job, actor and cap while normalizing an ambient project, skips a
-mismatched source, and keeps terminal requests excluded. Runtime cases refuse organization, team,
-project, UOA-team and owner mismatches and prove immutable physical/root origins.
-API cases exercise the existing Restart doorway with an ambient session project
-and retain the failed run; this is new admission, never a replay or rewrite of
-the terminal queue job. The home-team regressions also exercise private/global
-agent handoffs and drains, dashboard and outcome workers, email reply delivery,
-knowledge amendments and body release, CFO document homes, scheduled delivery
-retry, API webhook/manual pending drains, board manager briefs, access-wait
-resume, Designer Continue in chat, manual-fire dedupe namespaces and delegated
-card continuation. Internal-event and document-trigger wakes in a team's shared
-room admit with the room's owning team, never the channel root's hidden
-`Channel.teamId`; the newsletter follow-up and document-trigger suites cover them. Ordinary retry fixtures record their
-agent's actual project/team; a missing selected team is never inferred at drain.
-
-The home-admission checks above do not establish complete financial-origin or
-run-budget capture for homes. The existing financial-origin trigger still joins
-the physical `Channel.teamId`; a hidden placement team without the matching UOA
-binding can therefore leave that origin absent. This admission correction does
-not change that trigger, backfill historical proof or claim physical/root budget
-coverage for those homes. Existing captured origins remain immutable and paid
-dispatch still rejects a mismatch.
+The run-billing origin gate and its checks: [conversation billing scope](focused-gates/conversation-billing-scope.md).
 
 ## Sign-in action hierarchy
 
@@ -885,8 +827,6 @@ geometry. Its provider boundary is the existing CRM fixture, not a live
 provider. `CRM_RELATIONSHIPS_SHOTS_DIR` keeps screenshots outside the checkout.
 
 Record delete/restore uses `test:crm-recovery` and `test:e2e:crm-recovery` in the same guide.
-
-Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
 The same guide lists `test:e2e:tablet-team-menu` for native team-dropdown placement and dismissal.
@@ -977,3 +917,9 @@ Claude and Codex, read their real replies and close only those test sessions.
 The Dev **New session** doorway also requires its Personal Assistant's selected
 model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
+
+
+## Sponsored serial board research
+
+Use the [focused verification guide](serial-board-research.md) for the database,
+authority, serial-pickup, handoff and browser checks for sponsored board research.

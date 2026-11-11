@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Aja sitä siellä, missä datasi kuuluu olla.",
-        "text": "Isännöi Nessietä valitsemallasi infrastruktuurilla – ilmaiseksi organisaatiosi sisäiseen käyttöön."
+        "text": "Yritysasiakkaat voivat ylläpitää Nessie-alustaa organisaationsa infrastruktuurissa. Yhdistä oma koneesi asentamalla Nessie Computer."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Pyydä kutsu"
     },
     "selfHost": {
-      "title": "Haluatko isännöidä itse?",
-      "text": "Aja Nessietä organisaatiosi sisäiseen käyttöön valitsemallasi infrastruktuurilla.",
-      "cta": "Isännöintiopas"
+      "title": "Yritysasiakkaiden ylläpito",
+      "text": "Yritysasiakkaat voivat ottaa Nessie-alustan käyttöön omassa infrastruktuurissaan. Yhdistä oma koneesi asentamalla Nessie Computer.",
+      "cta": "Yritysasiakkaiden ylläpito-opas"
     },
     "byo": {
       "title": "Tuo omat tekoälytilisi",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Sinä valitset",
-        "label": "infrastruktuurin organisaatiosi sisäiseen käyttöön"
+        "label": "infrastruktuurista yritysasiakkaiden ylläpitoon"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "Tehty EU:ssa",
-        "detail": "Sinun infrastruktuurisi, sinun datasi"
+        "detail": "Yritysasiakkaiden ylläpito omassa infrastruktuurissa"
       }
     }
   },

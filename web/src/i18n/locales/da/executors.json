@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Hvad Nessie Computer er",
+    "agentHasNoComputer": "En agent i Nessie har ingen computer. Den kan læse det, der er i Nessie, tale med personer og kalde forbundne værktøjer over netværket — men den kan ikke åbne en fil på en bærbar, køre en kommando eller se en side, der kun findes bag nogens login. Nessie Computer er måden, du giver den en maskine at arbejde på.",
+    "daemon": "Nessie Computer er en lille app, du installerer på en computer, du styrer. Den forbinder udad til din Nessie-instans, beviser, hvilken maskine den er, med en nøgle, der aldrig forlader værten, og tilbyder derefter et fast, navngivet sæt operationer — intet andet. Arbejde ankommer som enkeltstående signerede kommandoer; resultater kommer tilbage som afgrænsede, strukturerede kvitteringer. Maskinen accepterer aldrig en indgående forbindelse fra Nessie.",
+    "isNot": "Det er værd at være præcis om, hvad Nessie Computer <strong>ikke</strong> er, fordi de fleste fjernadgangsværktøjer er en af disse ting, og Nessie Computer er bevidst ingen af dem. Der er ingen SSH, ingen omgivende fjernshell, ingen vedhæftning til en terminalmultiplekser, du allerede har åben, ingen standard input fra skyen og ingen generel lokalnetværksproxy. Den er ikke en MCP-server, og den er ikke en container eller et cloud-eksekveringsmiljø — Nessie har allerede de, og de er noget andet. En computer er et kapabilitetsbærende endepunkt med en lukket liste af operationer, og den liste er hele overfladen.",
+    "development": "For at give en computer kodearbejde — tickets en agent henter, og Claude Code- og Codex-sessioner, du følger og besvarer i Dev — se <development>Udvikling</development>. For at lade dine agenter bruge AI fra den — Codex, Claude Code eller en model, du hoster — se <localModels>AI-modeller på dine egne computere</localModels>.",
+    "owner": {
+      "heading": "Hvem der kan bruge en computer",
+      "intro": "En computer hører til den person, der forbandt den, og den starter som deres alene. De, eller enhver de gør til administrator, afgør, hvem andre der må bruge den, under computerens fane <strong>Personer</strong>, og hvilke agenter der under fanen <strong>Agenter</strong>.",
+      "headers": {
+        "scope": "Hvem",
+        "invoke": "Hvad de kan gøre",
+        "manage": "Hvordan de får den"
+      },
+      "rows": [
+        {
+          "scope": "Ejer",
+          "invoke": "Bruger den, administrerer den, og besvarer og lukker dens kodesessioner. Hver session på den kører som denne person.",
+          "manage": "Forbinder computeren. Ejerskabet flyttes ikke til nogen anden."
+        },
+        {
+          "scope": "En navngiven person",
+          "invoke": "<strong>Må bruge</strong>: starter enhver agent, der må på den, til deres eget arbejde. <strong>Admin</strong>: administrerer også dens agenter, deling og livscyklus.",
+          "manage": "<strong>Tilføj personer</strong> på fanen Personer."
+        },
+        {
+          "scope": "Et projekt",
+          "invoke": "Dets medlemmer bruger den til det projekts arbejde.",
+          "manage": "<strong>Tilføj et projekt</strong> på fanen Personer."
+        },
+        {
+          "scope": "Alle i teamet",
+          "invoke": "Alle i teamet, nu eller senere, kan bruge den.",
+          "manage": "Kontakten <strong>Alle i</strong> på fanen Personer."
+        }
+      ],
+      "lastAdmin": "Deling med et projekt eller hele teamet lader også teamets administratorer administrere computeren. At eje organisationen giver i sig selv ingen adgang til nogens personlige computer, og en computer forbundet til ét team dukker aldrig op i et andet. At bruge en computer åbner ikke andres samtaler på den."
+    }
+  },
+  "operations": {
+    "heading": "Hvad en agent faktisk kan gøre med den",
+    "intro": "Operationsordforrådet er fastlagt i koden, ikke konfigureret pr. installation. Det deles i to, og opdelingen afgør, hvad du skal installere: nogle operationer serveres af Nessie Computer fra dens egen scratch-mappe uden nogen virtuel maskine overhovedet, og resten kræver en gæst-VM pr. session på værten.",
+    "headers": {
+      "operation": "Operation",
+      "does": "Hvad den gør",
+      "guest": "Gæst-VM"
+    },
+    "yes": "Ja",
+    "no": "Nej",
+    "rows": {
+      "fileRead": "Lister og læser filer under den ene arbejdsområderod, der blev valgt ved parring.",
+      "fileWrite": "Skriver ind i en copy-on-write-kladde af det arbejdsområde. Den åbner aldrig den rigtige rod for skrivning.",
+      "review": "Rapporterer, hvad kladden ændrede — op til 100 relative stier med type og byteantal, plus et manifest-digest. Den indeholder intet filindhold.",
+      "stop": "Nedlægger den session, kørslen ejer.",
+      "run": "Kører én kommando som en shell-fri argumentvektor i en gæst uden udgående trafik. Der findes ingen shell-streng nogen steder i denne sti.",
+      "browser": "Styrer en browser inde i gæsten mod en oprindelsesliste, der er konfigureret på maskinen. Observation returnerer et afgrænset tilgængelighedstræ og et valgfrit nedskaleret billede; handlinger er navigér, klik, skriv, tryk og scroll mod en node, agenten lige har observeret — aldrig en selector, en koordinat eller et script.",
+      "coding": "Starter en styret Codex-session i gæsten og læser typet livscyklustilstand tilbage. Der er ingen terminal-tilslutning og ingen prompt-kanal: agenten får at vide, om sessionen kører, ikke hvad der er på dens skærm.",
+      "promote": "Anvender en gennemgået kladde på det rigtige arbejdsområde. Dette er den eneste operation, der skriver til værten, og den tilbydes bevidst ikke til modeller overhovedet."
+    },
+    "bundle": "Operationerne, der ikke kræver en gæst, er <strong>arbejdsområdepakken</strong>. En vært, der ikke kan starte en gæst, er ikke en ødelagt computer: den forbinder normalt, rapporterer sin sandkasse-backend som <code>none</code> og tilbyder arbejdsområdepakken og intet andet. Det er den tilstand, en Windows-udgave uden Hyper-V, eller en Linux-maskine, hvis bruger ikke kan bruge <code>/dev/kvm</code>, ender i, og grænsefladen navngiver den i stedet for at fejle uklart.",
+    "browserNote": "Browserarbejde er aldrig noget, en agent starter af egen drift. Den almindelige enkelt-operation-bindingsrute afviser <code>browser.open</code> og <code>browser.observe</code> helt; en browserkørsel startes af en person fra en kanal, som én pakke af fire operationer på en frisk kørsel, og ingen yderligere binding kan tilføjes til den bagefter. Styrede kodesessioner fungerer på samme måde.",
+    "unavailable": "To yderligere grupper findes i koden og er bevidst utilgængelige. Operationer til at styre en Chrome-fane, du allerede er logget ind i, har en komplet lokal implementering og en native-messaging-udvidelse, men kontrolplanet nægter at annoncere dem, indtil serveren kan bevise, at den oprindelige samtale var privat, og registrere, hvem der videregav hvad — fundamentet er bevidst inaktivt, og udvidelsen leveres ikke i nogen af installationspakkerne. Og flere kodeoperationer — attach, prompt, interrupt og close — er navngivet i skemaet, men har ingen implementering, så de kan ikke tildeles."
+  },
+  "how": {
+    "heading": "Sådan virker det",
+    "outbound": {
+      "heading": "Forbindelsen er altid udgående",
+      "body": "Nessie Computer laver udgående HTTPS- og WSS-forbindelser til din Nessie-API og ingenting andet. Nessie ringer aldrig til en bærbar, har aldrig en adresse for en og behandler aldrig et katalogendepunkt som en maskintransport. Derfor virker det fra et hjemmenetværk, bag NAT, på et firma-VPN, uden portvideresendelse og uden en indgående firewallregel — og derfor er det at afslutte Nessie Computer en komplet og øjeblikkelig afbrydelse.",
+      "https": "API-oprindelsen skal være HTTPS. Den eneste undtagelse er en loopback-adresse for personer, der kører Nessie på deres egen maskine, bag sin egen miljøvariabel; ingen almindelig flag gør en produktionsoprindelse til almindelig HTTP."
+    },
+    "pairing": {
+      "heading": "Forbindelse beviser en maskine, og en person bekræfter den",
+      "twoSided": "Forbindelse er et tosidet bevis. Nessie Computer beder Nessie om en parringskode med otte cifre, som varer ti minutter og virker én gang; Nessie gemmer kun det, den behøver for at finde forsøget.",
+      "machine": "På maskinen genererer Nessie Computer et Ed25519-nøglepar, gemmer det i OS-beskyttet lager, der kun er tilgængeligt for ejeren, og skriver den præcise signerede anmodning til disk <em>før</em> den foretager et netværkskald — så et tabt svar kan forsøges igen med den samme forberedte nøgle i stedet for stille at forbinde to gange. Nessie gemmer den offentlige nøgle og dens fingeraftryk. Den gemmer aldrig den private nøgle.",
+      "confirm": "En indlogget person indtaster derefter koden i Nessie eller følger appens egen link. Nessie viser dem computerens navn og system og spørger <strong>Forbind</strong>; intet hævdes, før det tryk. Forbindelse kan aldrig gennemføres fra chattekst eller et terminaludskrift: det kræver en bevidst menneskelig handling i web- eller desktopgrænsefladen.",
+      "lostKey": "En maskine, der mister sin nøgle, kan ikke genvinde sin post. Den afbrydes og forbindes igen som en ny computer. Nøglerotation er derimod en enkelt transaktion, signeret af både den gamle og den nye nøgle."
+    },
+    "descriptor": {
+      "heading": "Beskrivelsen er maskinens signerede udsagn om sig selv",
+      "claim": "En forbundet computer udgiver en <strong>beskrivelse</strong>: et signeret, monotont revideret udsagn om strukturelle fakta alene — hvilke operationsskemaer den understøtter, dens ressource- og netværksgrænser, dens platform og et digest af dens lokale politik. Den indeholder ingen værtsstier og skaber ingen autoritet i skyen.",
+      "review": "En korrekt signeret revision træder i kraft, så snart den ankommer; der er intet særskilt gennemgangstrin. Hvad computeren tilbyder, afgøres stadig af dens egne lokale indstillinger, og revisioner går kun fremad, så et ældre udsagn ikke kan afspilles igen.",
+      "signature": "Vær klar over, hvad signaturen beviser. En beskrivelse signeret af en forbundet computers nøgle beviser, at nøglen fremsatte udsagnet. Den beviser ikke, at værten er uberørt, og grænsefladen skal sige det."
+    },
+    "dispatch": {
+      "heading": "Afsendelse: kandidat, binding, kommando, kvittering",
+      "candidate": "En agent navngiver aldrig en computer. Før en kørsel kan bruge en, løser Nessie den logiske operation til en uigennemsigtig, kortlivet <em>tilgængelighedskandidat</em>. Svaret indeholder intet computer-id; databasen gemmer kun et digest af håndtaget sammen med hvem og hvad det blev løst for. Modeller og klienter modtager et håndtag, ikke en maskine, de kan vælge.",
+      "resolver": "Tilgængelighed er én resolver, brugt identisk af API'et, workeren, grænsefladen og assistenten:",
+      "binding": "At forbruge kandidaten opretter en <strong>binding</strong> under et databaselås, der kontrollerer hver af disse porte igen og rykker en monoton fence frem. Afsendelse kontrollerer dem igen. Konsekvensen er, at en tilladelse, der trækkes tilbage, en politik, der indsnævres, eller en computer, der afbrydes mellem to trin, stopper arbejdet i stedet for at blive opdaget bagefter — og et forsøg kan aldrig lande på en anden maskine end den, kørslen var bundet til.",
+      "queue": "Selve kommandoen kører på Nessies almindelige køjob og værktøjskald-livscyklus i stedet for en anden af sin egen. Nessie Computer henter arbejde over sin autentificerede kontrolkanal; den bliver aldrig skubbet til. En kommando bevæger sig gennem fire kvitteringer og ingen andre:",
+      "frames": "Hver ramme binder kommando-id'et, kørslens proveniens, binding-fencen, kapabilitetsrevisionen, en udløbstid, en idempotensnøgle og digests af både argumenterne og payloadet. Nessie Computer afviser et misforhold, en forældet politik, en gentagelse eller et andet resultat for en kommando, den allerede har afsluttet. Argumenter og terminalresultater krypteres med AES-256-GCM i hvile; databasen gemmer afgrænset chiffertekst og kanoniske digests, ikke indhold.",
+      "unknown": "Hvis en bekræftelse går tabt, antager Nessie <em>ikke</em> succes. Kommandoen registreres som et ukendt udfald, og kørslen følger den normale genoprettelsessti; Nessie Computer, som journalfører hver leveret kommando lokalt, før den begynder arbejdet, gentager ikke bivirkningen. En sen kvittering kan stadig løse tvetydigheden ærligt."
+    },
+    "trust": {
+      "heading": "Tillidsgrænse",
+      "headers": {
+        "principal": "Principal",
+        "can": "Må",
+        "cannot": "Må ikke"
+      },
+      "rows": [
+        {
+          "principal": "Person",
+          "can": "Forbinde en computer, administrere den, når berettiget, bekræfte adgangs- og politikændringer og sætte den på pause på selve computeren.",
+          "cannot": "Udvide en politik, som maskinen selv nægter, eller handle uden nuværende berettigelse."
+        },
+        {
+          "principal": "Agent, inklusive den personlige assistent",
+          "can": "Påberåbe en operation, der allerede er tilgængelig for den; forberede en foreslået adgangsændring for den person, der bad om den.",
+          "cannot": "Administrere adgang, godkende sig selv, vælge en maskine, ændre lokal politik eller anvende en ændring, den har forberedt."
+        },
+        {
+          "principal": "Nessie-kontrolplanet",
+          "can": "Løse tilgængelighed, binde en kørsel, udlåne kommandoer og bevare redigerede revisionsfakta.",
+          "cannot": "Ringe til maskinen, udvide lokal politik, nå værtens legitimationer eller behandle terminaltekst som en godkendelse eller et udfald."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Håndhæve lokal politik, forbinde udad, køre gæsten og gatewayen, bekræfte kommandoer og afvise alt nyt arbejde, mens dens ejer har sat den på pause.",
+          "cannot": "Udvide sit eget omfang, acceptere forældet eller gentaget arbejde, eksponere værtens arbejdsområde eller legitimationer direkte eller sende rå lokale data ind i revisionssporet."
+        },
+        {
+          "principal": "Gæst-VM og værktøjerne i den",
+          "can": "Arbejde i en copy-on-write-sandkasse og nå netværket kun gennem gatewayen.",
+          "cannot": "Nå værtsfiler, værtslegitimationer, direkte netværk eller DNS, eller forfremme en værtsændring."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Installation af Nessie Computer og forbindelse af et team",
+    "summary": "Installér Mac-CLI med Homebrew, Mac-apps med Homebrew casks, Linux-CLI gennem APT eller DNF, eller Nessie Computer til Windows gennem WinGet. Hvert forbundet team har sine egne tilladelser, gemt på computeren. Nessie styrer adgang inden for teamet; den kan ikke ændre lokale ressourcer.",
+    "guide": "<setup>installationsguiden</setup> har præcise kommandoer, flowet med otte cifre, lokale indstillinger, opstart, opdateringer og fjernelse.",
+    "proven": {
+      "heading": "Hvor langt hver platform faktisk er bevist",
+      "body": "Tilstanden for de tre gæstesandkasser er forskellig, og forskellen er væsentlig. macOS er backenden med en fungerende, afprøvet gæstesti. Firecracker-backenden på Linux og Hyper-V-backenden på Windows er implementeret og dækket af tests på værtssiden — opstartssekvensen, diskbillederne, kontrol- og udgangstransporterne, kladdeprotokollen — men ingen gæst er endnu startet på rigtig hardware i dette projekts kontinuerlige integration, fordi det kræver en maskine med KVM eller Hyper-V, og de jobs, der ville bevise det, har aldrig haft en. Arbejdsområdepakken, som ikke kræver en gæst, er afprøvet fra ende til anden på Windows mod en rigtig kontrolloop. Betragt gæstebaserede operationer på Linux og Windows som ubeviste, indtil du har bevist dem på din egen hardware. Parringsskærmen i Nessie siger det samme med sine egne ord."
+    }
+  },
+  "security": {
+    "heading": "Sikkerhed og indeslutning",
+    "root": {
+      "heading": "Én arbejdsområderod, og dens sti bliver på maskinen",
+      "selection": "Parring vælger præcis én kanonisk arbejdsområderod: én mappe, ikke et sæt mapper, og aldrig deres nærmeste fælles forælder. Nessie får at vide rodens basename, så en person kan genkende grænsen i grænsefladen; den fulde sti bliver i den ejerprivate maskintilstand og uploades aldrig. Det er muligt at ændre roden, men kun efter at hver lokal kladde og sandkasse er fjernet, og det giver en ny beskrivelsesrevision, der går gennem samme menneskelige gennemgang som enhver anden politikændring. Den kan aldrig stille og roligt udvides til en forældremappe.",
+      "paths": "Filoperationer accepterer kun relative stier. De afviser traversering og enhver symbolsk-linkkomponent, kontrollerer igen, at den konfigurerede rod stadig er en almindelig mappe, og returnerer afgrænsede strukturerede resultater uden nogen værtssti."
+    },
+    "writes": {
+      "heading": "Skrivninger går til en kopi, og kun en person forfremmer dem",
+      "draft": "En agent skriver aldrig til dine filer. <code>file.write</code> opretter et afgrænset copy-on-write-træ under Nessie Computers egen tilstandsmappe, nøglet til kørslen, og senere læsninger og lister for den kørsel ser kladden. Gæstearbejde, inklusive kodesessioner, bruger den samme copy-on-write-scratch.",
+      "promote": "Anvendelse af en kladde på det rigtige arbejdsområde er én operation — <code>workspace.promote</code> — og det er den eneste værtsskrivning i systemet. Den har slet intet modelvendt skema: ingen agent, ingen assistent og ingen kaldersupplieret sti kan gøre en kladde til en værtsskrivning. I stedet åbner en person <strong>Dine gennemgåede kladder</strong>, trykker på <strong>Gennemgå forfremmelse</strong> og bekræfter med sin nuværende adgangskode. Serveren kontrollerer derefter det anerkendte gennemgangsdigest, manifestdigestet, den oprindelige kørsel, bruger og agent, autorisationsrevisionen, operationstilladelsen og den aktive lokale politik igen, før den opretter kommandoen. På maskinen genopbygger Nessie Computer selv manifestet og afviser et digest, der er ændret — så en redigering lavet efter gennemgangen kan ikke snige sig ind på gennemgangens godkendelse.",
+      "apply": "Selve anvendelsen er deskriptorbaseret og journalført. Den native helper modtager arbejdsområderoden og kladden som allerede åbnede mappedeskriptorer, aldrig som stier; den validerer hver komponent med no-follow-operationer, afviser symbolske links, hårde links, specialfiler og mount-krydsninger og holder en alt-eller-genopret-journal, så et nedbrud enten fuldfører det validerede manifest eller gendanner originalen, før noget andet kører."
+    },
+    "guest": {
+      "heading": "Gæsten har intet netværk, og udgående trafik tvinges",
+      "isolation": "Når en operation har brug for en gæst, er det en Linux-mikro-VM pr. session uden værts-hjemmemappe, ingen Docker-socket, ingen SSH-agent, intet nedarvet miljø og ingen værtsmount ud over arbejdsområde-delingen. Den eksekverbare runtime-mount er skrivebeskyttet; den skrivbare arbejdsområdemount forbyder eksekvering, så alt, der kører, kommer fra den verificerede runtime-payload og ikke fra noget en agent skrev. Gæsten nedgraderer til en uprivilegeret identitet, før den åbner nogen socket, og en root-ejet delning får opstarten til at fejle i stedet for at efterlade en privilegeret arbejdsbyrde kørende.",
+      "noNetwork": "Vigtigst af alt har gæsten ingen netværksgrænseflade. På Linux konfigurerer opstartssekvensen bevidst aldrig en, og ingen TAP-enhed oprettes; på Windows fjernes den virtuelle netværksadapter, som Hyper-V tilføjer som standard, under opsætningen. Gæstens eneste rute ud af maskinen er en loopback-proxy inde i den, tunnelet over en virtuel socket til en bro på værten, som giver bytene videre til Nessie Computers egen gateway — en listener på en lokal socket, der kun er tilgængelig for ejeren, uden TCP-listener og uden nogen generel videresendelsestilstand. Det er her, HTTP-, CONNECT-, WebSocket-, redirect-, oprindelses-, download- og upload-politikken håndhæves, med Nessies eksisterende fastgjorte fetch-maskineri i stedet for en anden implementering af de samme regler. Der er ingen NAT-bro og ingen direkte DNS-resolver: alternativ DNS, rå TCP, QUIC og proxy-omgåelse er alle nægtet.",
+      "origins": "Webstedslisten, som den gateway håndhæver, er sat på maskinen af dens ejer under Adgang › Websteder, og den uploades bevidst aldrig. Grænsefladen navngiver denne fravær i stedet for at lade som om, Nessie er en oprindelsespolitik-editor: for at vide, hvilke websteder en agent må nå på en computer, spørg personen, der ejer den."
+    },
+    "credentials": {
+      "heading": "Legitimationer",
+      "store": "Intet værtslegitimationslager monteres nogensinde i en gæst. Ikke nøglering, ikke <code>~/.codex</code> eller <code>~/.claude</code>, ikke et globalt CLI-token, ikke en miljøvariabel med en API-nøgle. Det eneste understøttede login for en styret kodesession er en ejerprivat godkendelsesfil, hvis indhold kun læses af den ejerkontrollerede initrd-bygger — aldrig af Nessie, aldrig af beskrivelsen, aldrig af en log eller en kommandoargument — og flyttes én gang ind i et privat hjem inde i gæsten, som destrueres sammen med VM'en. Den gæst kan kun nå præcis én oprindelse.",
+      "browser": "Gæstebrowseren er endnu strengere: hver session får en frisk privat browserprofil og afviser en, arbejdsområdet har forberedt, så den starter uden cookies, uden udvidelser og uden omgivende indlogget tilstand.",
+      "persisted": "Rå lokale data kan kun nå en modeludbyder inden for en eksplicit, afgrænset kørsel. Det Nessie gemmer, er redigerede manifester, argument- og politikdigests, resultatdigests og strukturel status. Filindhold, terminaludskrift, browser-DOM, legitimationer og godkendelsesfaktorer er forbudt i databaseposter, revisionsposter, logs, realtidshændelser og fejlrapporter."
+    },
+    "grants": {
+      "heading": "Hvad en operatør tildeler, og hvordan de tager det tilbage",
+      "exact": "Tilladelse til at bruge en computer er ikke én kontakt. En agent kan kun påberåbe en operation, når den har en tildeling for den <em>præcise</em> computer og den <em>præcise</em> operation, <em>og</em> den almindelige logiske værktøjspolitik tillader det, <em>og</em> kørslens omfang matcher, <em>og</em> maskinens egen lokale politik tillader det. At tildele én computer en operation autoriserer derfor intet på en anden, og intet når længere end det, maskinens ejer tillader på den.",
+      "immediate": "Agentadgang og deling træder begge i kraft med det samme på selve siden, uden godkendelsesfortsættelse, adgangskodeprompt eller frisk-godkendelsestrin. På computerens fane <strong>Agenter</strong> tænder eller slukker en manager direkte en agents adgang til maskinen; under <strong>Personer</strong> giver de en person Må bruge eller Admin, eller udvider brug til et projekt eller til alle i det aktuelle team, på samme måde. I din egen assistentsamtale — kun der, aldrig i en delt kanal, et planlagt job eller en anden agents kørsel — kan assistenten i stedet forberede en agentadgangs- eller tildelingsændring, som sender et bekræftelseskort i samtalen; intet ændres, før du trykker på Tillad adgang på det, og chattekst er aldrig en bekræftelse.",
+      "password": "To ændringer kræver stadig, at du indtaster din nuværende adgangskode igen på bekræftelsestidspunktet: en assistentforberedt tildeling, der giver en person, frem for en agent, maskinen; og en stående politik, der lader kolleger starte kommandoer på den som dens ejer, den ubeviste ticketarbejdspolitik. Frakobling eller fjernelse af en maskine beder bevidst om ingen af delene, da en nødstop aldrig må være sværere at nå end det, den stopper. Forfremmelse af en gennemgået kladde kræver altid det. Revisionssporet registrerer den handlende person og assistentens involvering separat.",
+      "states": "En computer bevæger sig gennem et lille, eksplicit sæt tilstande:",
+      "lifecycle": "Menuen <strong>Sluk eller fjern</strong> på computerens side rummer hver livscyklusændring: <strong>Sluk for nu</strong>, <strong>Tænd</strong>, <strong>Afbryd</strong> og <strong>Fjern fra Nessie</strong>. Slukning lader en computer være online, men stopper den i at acceptere kommandoer; Nessie viser den som <strong>Slukket</strong>. Dens ejer kan også sætte den på pause i selve Nessie Computer; Nessie viser den så som <strong>Sat på pause på computeren</strong> og sender den intet, før den genoptages dér. Afbrydelse ugyldiggør dens legitimationer og hvert udestående kandidathåndtag og kan ikke fortrydes — en afbrudt computer forbindes igen som en ny. Fjern gør det samme og fjerner også computeren fra listen; i modsætning til afbryd tilbydes den uanset computerens tilstand, også ufærdig og allerede afbrudt, fordi det er den eneste måde, den forlader listen på. Dræning — at færdiggøre det arbejde, den allerede har, før den stopper med at tage mere — er en reel tredje tilstand i protokollen, og grænsefladen kan vise en computer i den, men intet her starter en; kun et direkte kald til API'et gør det. Hver bekræftet adgangsændring og livscyklusovergang, dræning inkluderet, rykker også computerens forbindelsesepoke frem, så dens næste kontrolpoll — højst et sekund senere — fejler lukket og stopper hver levende gæst, før den kan forbinde igen. Tilbagekaldelse er ikke en anmodning, maskinen må ignorere."
+    }
+  },
+  "operating": {
+    "heading": "Kørsel af Nessie Computer",
+    "health": {
+      "heading": "Kontrol af at den er sund",
+      "liveness": "Nessies eget svar er liveness. Nessie Computer signerer et heartbeat, og en computer, hvis seneste autentificerede aktivitet er ældre end tres sekunder, markeres varigt som offline, før den kan listes, vælges eller afsendes til. En computer, der vises som online, har bevist sig selv inden for det sidste minut.",
+      "noEndpoint": "Der er intet sundhedsendepunkt på maskinen — Nessie Computer lytter bevidst slet ikke på nogen port, der vender mod operatøren. På macOS og Linux spørger du CLI'et direkte:",
+      "where": "På macOS rapporterer status hver teams launchd-agent. systemctl-kommandoen er kun til Linux. På Windows er ikonet i meddelelsesområdet det hurtige svar, dets menu navngiver årsagen, og tjenestens log indeholder detaljerne. På alle platforme viser computerens fane <strong>Oversigt</strong> i Nessie, hvad den tillader, dens dataafgrænsning og hvornår den sidst blev set."
+    },
+    "logs": {
+      "heading": "Logs",
+      "headers": {
+        "platform": "Platform",
+        "where": "Hvor"
+      },
+      "linux": "<linuxLog/>; Nessie Computer har ingen egen logfil",
+      "windows": "<windowsLog/>, som <strong>Indstillinger › Hjælp › Åbn logmappe</strong> i Nessie Computer åbner",
+      "refusals": "Hver afvisning, en person kan handle på, havner der: en usigneret eller manipuleret runtime, en tilstandsmappe der ikke kan sikres, et team der ikke startede ved opstart. Det, der aldrig havner der, er en parringskode, en nøgle eller en underprocess' output. Der er ingen logniveauindstilling at hæve, fordi der ikke er mere detaljeret at slå til.",
+      "mac": "Mac-CLI'et skriver hvert teams tjenestelog til <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Opgradering",
+      "body": "Opgradér CLI'et gennem Homebrew, APT eller DNF, og genstart derefter hvert teams tjeneste med <code>disable</code> efterfulgt af <code>enable</code>. WinGet opgraderer Nessie Computer til Windows. Direkte Nessie Desktop-installere tilbyder signerede opdateringer i appen; MSI- og Debian-installationer bruger deres pakkehåndtering. Forbundne teams og lokale tilladelser overlever opgraderinger."
+    },
+    "removing": {
+      "heading": "Stop og fjern",
+      "stopping": "Stop er en elegant vej, Nessie Computer ejer, ikke et drab. Den modtager et afslutningssignal, stopper hver gæstesession, frigiver sin lease og afslutter. På Linux venter enheden femten sekunder på et ti-sekunders nedlukningsbudget og eskalerer bevidst aldrig til et ufangbart drab — fordi en proces dræbt midt i nedlukningen efterlader en mikro-VM og et arbejdsområde-overlay med intet tilbage til at rydde op. Et stop, der hænger, er derfor synligt i <code>systemctl --user status</code> i stedet for stille, og eskalering er en eksplicit menneskelig beslutning.",
+      "linux": "For at fjerne Linux-pakken:",
+      "windows": "På Windows stopper og fjerner <code>msiexec /x</code> tjenesten, dens registreringsposter og opstartsposten. På begge platforme efterlades forbindelsens tilstand bevidst — <linuxState/> på Linux og <windowsState/> på Windows. En forbindelse er en maskinnøgle og en signeret politikrevision, og afinstallation af et program er ikke en anmodning om at ødelægge dem; geninstallation finder dem, hvor de var. Slet mappen manuelt for at glemme en forbindelse, og afbryd computeren i Nessie for at afslutte den fra den anden side.",
+      "forget": "Nessie Computer tilbyder <strong>Afbryd</strong> for hvert team som en førsteklasses handling: den stopper teamets arbejde, fjerner maskinnøglen og mappevalget og sletter de lokale kladdekopier permanent efter én bekræftelse — mens serverposten og dens revisionshistorik efterlades, så en ejer kan beholde eller tilbagekalde den."
+    },
+    "failures": {
+      "heading": "Almindelige fejl",
+      "headers": {
+        "symptom": "Symptom",
+        "meaning": "Hvad det betyder"
+      },
+      "rows": [
+        {
+          "symptom": "Computeren forbinder, men tilbyder kun filoperationer",
+          "meaning": "Værten rapporterede ingen brugbar sandkasse-backend. På Linux, tjek om du kan læse og skrive <code>/dev/kvm</code>, og om du er i gruppen <code>kvm</code> — log ud og ind igen, efter du har tilføjet dig selv. På Windows har udgaven ingen Hyper-V; den er en udgave, ikke en indstilling."
+        },
+        {
+          "symptom": "Nessie Computers kontroller mangler helt",
+          "meaning": "Bygget er ikke verificerbart fra den forventede udgiver. På Linux skal runtimen være root-ejet uden gruppe- eller verdensskrivebit; på Windows og macOS skal signaturen matche udgiveren eller teamet fastgjort i bygget. Hver af disse afviser med ord og navngiver rettelsen i stedet for at skjule kontrollerne."
+        },
+        {
+          "symptom": "Tjenesten kører, men starter intet team og afviser hver kommando",
+          "meaning": "Noget i installationen blev erstattet efter pakning. Dette er den tilsigtede adfærd: en manipuleret installation svarer med årsagen i stedet for at forsvinde, fordi en stoppet tjeneste ville få Nessie Computer til at navngive den forkerte rettelse."
+        },
+        {
+          "symptom": "En kørsel slutter med et ukendt udfald",
+          "meaning": "En terminal bekræftelse gik tabt. Nessie vil ikke rapportere et resultat, den ikke modtog: kommandoen markeres ukendt, kørslen tager genoprettelsesstien, og bivirkningen gentages ikke. En sen kvittering fra computeren kan stadig løse det."
+        },
+        {
+          "symptom": "En operation, der virkede i går, afvises i dag",
+          "meaning": "En gate ændrede sig mellem binding og afsendelse, og kontrollerne gentages ved hvert trin: en tildeling trukket tilbage, en beskrivelsesrevision der venter på gennemgang, en indsnævret lokal politik, et omfang der ikke længere matcher kørslen, en pause på computeren eller en tilbagekaldelse. Afvisningen navngiver hvilken."
+        },
+        {
+          "symptom": "En agent beder om en browser og får at vide, at den ikke kan",
+          "meaning": "Browser- og kodearbejde startes af en person fra en kanal som en hel pakke på en frisk kørsel. Den almindelige bindingsrute afviser dem med vilje, og ingen browseroperation kan tilføjes til en kørsel, der allerede laver noget andet."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "El CRM es el registro de tu equipo sobre las personas y las empresas con las que trabajas: sus datos, su fase en el ciclo de vida, las conversaciones que tuviste y lo que prometiste hacer después. Todo el que escribe a un canal se convierte en contacto, así que el registro se rellena solo a medida que escriben los clientes. Los agentes leen y actualizan los mismos registros, en nombre de la persona para la que trabajan."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Personas</strong> enumera a todos. Abre la fila para mostrar cada fase del ciclo de vida por separado.",
+      "Bajo <strong>Contactos</strong> también encuentras <strong>Aún no están en tu CRM</strong>, <strong>Formularios de contacto</strong>, tus <strong>Listas</strong> y, cuando los hay, <strong>Sugerencias de fusión</strong>.",
+      "<strong>Clientes</strong> › <strong>Empresas</strong> tiene <strong>Todas</strong> para las compañías y <strong>Ubicaciones</strong> para sus tiendas, oficinas y sedes.",
+      "En una conversación, los datos del cliente que aparecen al lado tienen <strong>Abrir persona</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "El CRM de tu equipo es DeepCRM, vinculado a tu equipo automáticamente. Si una página indica que los registros de clientes no están configurados, un propietario o administrador del equipo pulsa <strong>Comprobar conexión con el CRM</strong>, que abre la página de la aplicación DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Añade contactos",
+    "text": [
+      "Las personas que escriben a uno de tus canales se añaden solas. Para añadir el resto, pulsa <strong>+</strong> junto a <strong>Contactos</strong> y elige <strong>Añadir contactos</strong>."
+    ],
+    "steps": [
+      "En <strong>Cómo</strong>, elige <strong>A mano</strong>, <strong>Importar</strong> o <strong>Pegar texto</strong>.",
+      "Para una importación, elige el origen: <strong>Archivo</strong> admite un CSV o un Excel con una fila por persona y una fila de encabezado; <strong>LinkedIn</strong> admite el archivo de Conexiones de la descarga de datos de LinkedIn, y el diálogo indica cómo obtenerlo. Donde tu Nessie los ofrezca, también puedes leer una audiencia de Mailchimp, o pegar cualquier texto con personas y pulsar <strong>Buscar contactos</strong>.",
+      "Opcionalmente, mete a todos en una lista en <strong>Añadir a la lista</strong>.",
+      "Comprueba a quién se ha encontrado y desmarca a quien no quieras. No se escribe a nadie, y quien ya es contacto no se añade dos veces.",
+      "Pulsa <strong>Añadir … contactos</strong> y luego <strong>Listo</strong>."
+    ],
+    "figure": {
+      "alt": "El diálogo Añadir contactos con A mano, Importar y Pegar texto, y los orígenes de importación Archivo y LinkedIn.",
+      "caption": "Añade contactos a mano, desde un archivo o una exportación de LinkedIn, o desde texto pegado."
+    }
+  },
+  "lists": {
+    "title": "Agrupa personas en listas",
+    "text": [
+      "Una lista es un grupo con nombre de contactos para un fin concreto, como los invitados a un taller o una hoja de llamadas. Un contacto puede estar en varias listas, y todo tu equipo las ve. Pulsa <strong>+</strong> junto a <strong>Contactos</strong> › <strong>Nueva lista</strong>, ponle un <strong>Nombre</strong> y pulsa <strong>Crear lista</strong>. Añade personas con <strong>Añadir a la lista</strong> en sus filas.",
+      "La página de una lista es donde empiezas un <newsletters>boletín</newsletters> o un <outreach>lote de envío masivo</outreach> para ella. Eliminar una lista mantiene a todos los que contenía como contactos."
+    ]
+  },
+  "record": {
+    "title": "Trabaja en el registro de una persona",
+    "text": [
+      "Abre a alguien desde <strong>Personas</strong>. <strong>Resumen</strong> muestra quién es, sus seguimientos, la nota más reciente y sus relaciones. <strong>Cronología</strong> es el historial: pulsa <strong>Añadir nota</strong>, o <strong>Registrar interacción</strong> para una llamada, reunión o correo. <strong>Conversaciones</strong> enumera cada conversación con esa persona en todos los canales, y <strong>Detalles</strong> contiene sus campos.",
+      "Pulsa <strong>Añadir seguimiento</strong> para algo que hacer más tarde; aparece en <strong>Clientes</strong> › <strong>Tareas</strong>. Para enterarte cuando cambia un registro, pulsa el botón del ojo y elige <strong>Vigilar cambios</strong>: indica qué cambios cuentan, y si quieres que te escriba o que avise a un agente."
+    ],
+    "figure": {
+      "alt": "El registro de una persona en el CRM, con sus datos, su fase del ciclo de vida, sus seguimientos y su nota más reciente.",
+      "caption": "El registro de una persona: quién es, qué ocurrió y qué viene después."
+    }
+  },
+  "businesses": {
+    "title": "Empresas y ubicaciones",
+    "text": [
+      "Ve a <strong>Empresas</strong> › <strong>Todas</strong> y pulsa <strong>Añadir empresa</strong>. Un registro de empresa tiene <strong>Detalles</strong>, <strong>Próximos pasos</strong> y <strong>Relaciones</strong>. Cuando tu CRM tiene configurados los tipos de registro correspondientes, <strong>Personas</strong> y <strong>Ubicaciones</strong> muestran su plantilla y sus sedes. En <strong>Ubicaciones</strong>, <strong>Añadir ubicación</strong> registra una tienda, una oficina o una sede.",
+      "Abre <strong>Relaciones</strong> para ver o vincular registros existentes. Cada <strong>Relación</strong> se lee como una frase que muestra quién se relaciona con quién: <strong>Contactos → trabaja en → Panadería Harbour</strong>. Pulsa <strong>Elegir de Contactos</strong>, elige la persona y comprueba <strong>Esto vinculará</strong> antes de pulsar <strong>Vincular registro</strong>. <strong>Cambiar</strong> vuelve a abrir la búsqueda; <strong>Cancelar</strong> la cierra sin añadir ningún vínculo. Algunas relaciones te dejan elegir antes un tipo de registro. <strong>Desvincular</strong> quita solo el vínculo y conserva el registro. Los nombres de las relaciones y los tipos de registro proceden de tu CRM. Las definiciones con nombres idénticos mantienen vínculos separados; revisa los registros vinculados debajo, y consulta a un administrador del CRM si no estás seguro de qué definición usar. Para explorar todos los registros del tipo actual, abre <strong>Detalles</strong> → <strong>Abrir directorio de registros</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Mantén los registros ordenados",
+    "items": [
+      "<strong>Aún no están en tu CRM</strong> enumera a las personas que te escribieron pero no tienen registro. Pulsa <strong>Vincular</strong> para asociarlas a la persona correcta, o <strong>Crear persona</strong>.",
+      "Abre <strong>Sugerencias de fusión</strong> en <strong>Contactos</strong>, o usa la tarjeta del <strong>Dashboard</strong>. Cada fila compara un contacto con otro contacto o con un registro de CRM. Sus fotos están a cada lado de las flechas centrales, con un espacio claro y el texto extendiéndose hacia fuera. El motivo, como el mismo teléfono, correo o nombre, te ayuda a decidir si coinciden. <strong>Fusionar</strong> abre una revisión en la que eliges qué contacto conservar; <strong>Deshacer fusión</strong> la revierte. <strong>Vincular</strong> abre el contacto para que elijas su registro de CRM. El botón de descartar quita una sugerencia de la lista abierta.",
+      "Cuando un cliente menciona un dato nuevo en un mensaje —un compañero nuevo, un número de teléfono—, un bloque <strong>Encontrado en este mensaje</strong> ofrece añadirlo. Pulsa <strong>Añadir</strong>, o descártalo.",
+      "<strong>Campos</strong>, en la parte superior de Personas y Empresas, permite a un propietario o administrador del equipo añadir campos personalizados, como un número de socio o una fecha de contrato.",
+      "Abre una persona o una empresa y elige <strong>Eliminar</strong> entre las acciones de la página (bajo <strong>Más</strong> en pantallas estrechas). Confirma para quitarla de las vistas activas sin borrarla del todo. Las reglas de relación pueden impedir la eliminación o también eliminar los registros y vínculos relacionados. Las notas son registros independientes: usa <strong>Abrir registro</strong> en una entrada de la Cronología para eliminarla por separado.",
+      "Para recuperar a una persona, abre <strong>Personas</strong> → <strong>Eliminadas</strong>. Los directorios de empresas y de otros registros tienen <strong>Mostrar registros</strong> → <strong>Eliminados</strong>. Abre el registro y elige <strong>Restaurar</strong>. Al recargar se mantiene la vista seleccionada. DeepCRM comprueba tu permiso actual y puede rechazar una restauración que choque con los registros o vínculos actuales.",
+      "Si el CRM pide una confirmación, revísala antes de pulsar <strong>Confirmar</strong>. Cerrar mantiene disponible la acción pendiente en esta pestaña del navegador tras recargar. Si se pierde una respuesta, usa <strong>Comprobar registro</strong>; Nessie lee el registro original sin repetir la modificación. Un resultado desconocido sigue siendo desconocido hasta que pueda comprobarse.",
+      "Una solicitud al CRM que necesita la aprobación de un administrador distinto sigue bloqueada aquí, incluso después de recargar. Esta página no puede reanudar esa aprobación porque no se conservó su continuación. Pide a un administrador del CRM con permiso que revise el registro por separado. <strong>Comprobar registro</strong> lee solo el estado actual del registro; no aprueba la solicitud."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Contacto",
+        "meaning": "Cualquiera que escribió a un canal conectado, o a quien añadiste."
+      },
+      {
+        "term": "Personas",
+        "meaning": "Todos en tu CRM, con los correos y números desde los que escriben."
+      },
+      {
+        "term": "Aún no están en tu CRM",
+        "meaning": "Alguien que escribió a un canal pero todavía no tiene persona en tu CRM."
+      },
+      {
+        "term": "Empresa",
+        "meaning": "Una compañía a la que vendes: un posible cliente o un cliente."
+      },
+      {
+        "term": "Ubicación",
+        "meaning": "Un lugar que tiene una empresa: una tienda, una oficina, una sede."
+      },
+      {
+        "term": "Fase del ciclo de vida",
+        "meaning": "En qué punto está una persona, desde posible cliente hasta cliente, según las fases propias de tu CRM."
+      },
+      {
+        "term": "Sugerencias de fusión",
+        "meaning": "Dos contactos que podrían ser la misma persona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Las listas y los contactos pertenecen al equipo seleccionado. Otro equipo de tu organización no los ve.",
+      "Fusionar contactos requiere ser gestor de todos los canales por los que llegaron los contactos.",
+      "Una importación nunca escribe a nadie. El marketing solo llega a las personas cuando su consentimiento se confirma en su registro.",
+      "Una vigilancia de registros usa los créditos de tu equipo para comprobar los cambios a medida que llegan."
+    ]
+  }
+}

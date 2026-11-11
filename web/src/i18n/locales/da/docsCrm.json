@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "CRM’et er dit teams register over de personer og virksomheder, I arbejder med: deres oplysninger, deres livscyklustrin, de samtaler, I har haft, og det, I har lovet at gøre næste gang. Alle, der skriver til en kanal, bliver en kontakt, så posten udfylder sig selv, efterhånden som kunder skriver. Agenter læser og opdaterer de samme poster på vegne af den person, de arbejder for."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> lister alle. Åbn rækken for at vise hvert livscyklustrin for sig.",
+      "Under <strong>Kontakter</strong> finder du også <strong>Ikke i dit CRM endnu</strong>, <strong>Kontaktformularer</strong>, dine <strong>Lister</strong> og, når der er nogen, <strong>Forslag til sammenlægning</strong>.",
+      "<strong>Clients</strong> › <strong>Virksomheder</strong> har <strong>Alle</strong> for firmaer og <strong>Lokationer</strong> for deres butikker, kontorer og adresser.",
+      "I en samtale har kundens oplysninger ved siden af <strong>Åbn person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Dit teams CRM er DeepCRM, automatisk forbundet til dit team. Hvis en side siger, at kundeposter ikke er sat op, trykker en teamejer eller administrator på <strong>Tjek CRM-forbindelse</strong>, som åbner DeepCRM-appens side."
+    ]
+  },
+  "add": {
+    "title": "Tilføj kontakter",
+    "text": [
+      "Personer, der skriver til en af dine kanaler, tilføjes selv. For at tilføje resten trykker du på <strong>+</strong> ved siden af <strong>Kontakter</strong> og vælger <strong>Tilføj kontakter</strong>."
+    ],
+    "steps": [
+      "Under <strong>Hvordan</strong> vælger du <strong>Manuelt</strong>, <strong>Import</strong> eller <strong>Indsæt tekst</strong>.",
+      "Ved en import vælger du hvorfra: <strong>Fil</strong> tager en CSV- eller Excel-fil med én række pr. person og en overskriftsrække; <strong>LinkedIn</strong> tager Connections-filen fra LinkedIns datadownload, og dialogen viser, hvordan du henter den. Hvor din Nessie tilbyder det, kan du også læse en Mailchimp-målgruppe eller indsætte enhver tekst med personer i og trykke på <strong>Find kontakter</strong>.",
+      "Valgfrit: læg alle på en liste under <strong>Tilføj til liste</strong>.",
+      "Kontrollér, hvem der blev fundet, og fjern flueben ved dem, du ikke vil have med. Ingen får en besked, og en, der allerede er kontakt, tilføjes ikke to gange.",
+      "Tryk på <strong>Tilføj … kontakter</strong>, og derefter <strong>Udført</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogen Tilføj kontakter med Manuelt, Import og Indsæt tekst, og importkilderne Fil og LinkedIn.",
+      "caption": "Tilføj kontakter manuelt, fra en fil eller LinkedIn-eksport, eller fra indsat tekst."
+    }
+  },
+  "lists": {
+    "title": "Saml personer i lister",
+    "text": [
+      "En liste er en navngiven gruppe kontakter til ét formål, fx workshop-gæster eller en ringeliste. En kontakt kan være på flere lister, og alle i dit team ser dem. Tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong> › <strong>Ny liste</strong>, giv den et <strong>Navn</strong>, og tryk på <strong>Opret liste</strong>. Tilføj personer med <strong>Tilføj til liste</strong> på deres rækker.",
+      "En listes side er, hvor du starter et <newsletters>nyhedsbrev</newsletters> eller en <outreach>outreach-batch</outreach> til den. Sletter du en liste, bliver alle i den som kontakter."
+    ]
+  },
+  "record": {
+    "title": "Arbejd på en persons post",
+    "text": [
+      "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter.",
+      "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere; det vises under <strong>Clients</strong> › <strong>Opgaver</strong>. For at høre, når en post ændrer sig, trykker du på øjeknappen og vælger <strong>Følg ændringer</strong>: sig, hvilke ændringer der tæller, og om du vil have en besked, eller om en agent skal have besked."
+    ],
+    "figure": {
+      "alt": "En persons post i CRM’et, med deres oplysninger, livscyklustrin, opfølgninger og seneste note.",
+      "caption": "En persons post: hvem de er, hvad der er sket, og hvad der kommer næste."
+    }
+  },
+  "businesses": {
+    "title": "Virksomheder og lokationer",
+    "text": [
+      "Gå til <strong>Virksomheder</strong> › <strong>Alle</strong>, og tryk på <strong>Tilføj virksomhed</strong>. En virksomhedspost har <strong>Detaljer</strong>, <strong>Næste skridt</strong> og <strong>Relationer</strong>. Når dit CRM har de tilsvarende posttyper sat op, viser <strong>Personer</strong> og <strong>Lokationer</strong> dens medarbejdere og adresser. Under <strong>Lokationer</strong> optager <strong>Tilføj lokation</strong> en butik, et kontor eller en adresse.",
+      "Åbn <strong>Relationer</strong> for at se eller forbinde eksisterende poster. Hver <strong>Relation</strong> læses som én sætning, der viser, hvem der hører til hvem: <strong>Kontakter → arbejder hos → Harbour Bakery</strong>. Tryk på <strong>Vælg fra Kontakter</strong>, vælg personen, og kontrollér <strong>Dette vil forbinde</strong>, før du trykker på <strong>Forbind post</strong>. <strong>Skift</strong> åbner søgningen igen; <strong>Annullér</strong> lukker den uden at tilføje en forbindelse. Nogle relationer lader dig vælge en posttype først. <strong>Fjern forbindelse</strong> fjerner kun forbindelsen og beholder posten. Relationsnavne og posttyper kommer fra dit CRM. Definitioner med identiske navne holder adskilte forbindelser; kontrollér posterne forbundet nedenfor, og spørg en CRM-administrator, hvis du er i tvivl om, hvilken definition du skal bruge. For at gennemse alle poster af den aktuelle type, åbn <strong>Detaljer</strong> → <strong>Åbn postregister</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Hold posterne ryddelige",
+    "items": [
+      "<strong>Ikke i dit CRM endnu</strong> lister personer, der skrev til dig, men ikke har en post. Tryk på <strong>Forbind</strong> for at knytte dem til den rigtige person, eller <strong>Opret person</strong>.",
+      "Åbn <strong>Forslag til sammenlægning</strong> under <strong>Kontakter</strong>, eller brug kortet på <strong>Dashboard</strong>. Hver række sammenligner en kontakt med en anden kontakt eller en CRM-post. Deres billeder står på hver side af de centrale pile, med en klar mellemrum og tekst, der strækker sig udad. Årsagen, som samme telefon, mail eller navn, hjælper dig med at vurdere, om de passer sammen. <strong>Sammenlæg</strong> åbner en gennemgang, hvor du vælger, hvilken kontakt der skal beholdes; <strong>Fjern sammenlægning</strong> fortryder en sammenlægning. <strong>Forbind</strong> åbner kontakten, så du kan vælge dens CRM-post. Afvisningsknappen fjerner et forslag fra den åbne liste.",
+      "Når en kunde nævner en ny oplysning i en besked — en ny kollega, et telefonnummer — tilbyder en blok <strong>Fundet i denne besked</strong> at tilføje den. Tryk på <strong>Tilføj</strong>, eller afvis den.",
+      "<strong>Felter</strong>, øverst under Personer og Virksomheder, lader en teamejer eller administrator tilføje brugerdefinerede felter som et medlemsnummer eller en kontraktdato.",
+      "Åbn en person eller virksomhed, og vælg <strong>Slet</strong> fra sidehandlingerne (under <strong>Mere</strong> på smalle skærme). Bekræft for at fjerne den fra aktive visninger uden at slette den. Relationsregler kan blokere sletning eller også fjerne beslægtede poster og forbindelser. Noter er uafhængige poster: brug <strong>Åbn post</strong> på en tidslinjepost for at slette den særskilt.",
+      "For at gendanne en person, åbn <strong>Personer</strong> → <strong>Slettede</strong>. Virksomheds- og andre postregistre har <strong>Vis poster</strong> → <strong>Slettede</strong>. Åbn posten, og vælg <strong>Gendan</strong>. Genindlæsning beholder den valgte visning. DeepCRM tjekker din aktuelle tilladelse og kan afvise en gendannelse, der konflikter med aktuelle poster eller forbindelser.",
+      "Beder CRM’et om bekræftelse, så gennemgå den, før du trykker på <strong>Bekræft</strong>. Lukning holder den ventende handling tilgængelig i denne browserfane efter genindlæsning. Går et svar tabt, så brug <strong>Tjek post</strong>; Nessie læser den oprindelige post uden at gentage ændringen. Et ukendt resultat forbliver ukendt, indtil det kan kontrolleres.",
+      "En CRM-anmodning, der kræver en anden administrators godkendelse, bliver her blokeret, også efter genindlæsning. Denne side kan ikke genoptage den godkendelse, fordi dens fortsættelse ikke blev gemt. Bed en berettiget CRM-administrator om at gennemgå posten separat. <strong>Tjek post</strong> læser kun postens aktuelle tilstand; den godkender ikke anmodningen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Enhver, der skrev til en forbundet kanal, eller som du tilføjede."
+      },
+      {
+        "term": "Personer",
+        "meaning": "Alle i dit CRM med de mails og numre, de skriver fra."
+      },
+      {
+        "term": "Ikke i dit CRM endnu",
+        "meaning": "Nogen, der skrev til en kanal, men endnu ingen person i dit CRM har."
+      },
+      {
+        "term": "Virksomhed",
+        "meaning": "En virksomhed, du sælger til: en potentiel kunde eller en kunde."
+      },
+      {
+        "term": "Lokation",
+        "meaning": "Et sted en virksomhed har: en butik, et kontor, en adresse."
+      },
+      {
+        "term": "Livscyklustrin",
+        "meaning": "Hvor en person er, fra potentiel til kunde, på dit CRM’s egne trin."
+      },
+      {
+        "term": "Forslag til sammenlægning",
+        "meaning": "To kontakter, der kan være den samme person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Lister og kontakter hører til det valgte team. Et andet team i din organisation ser dem ikke.",
+      "Sammenlægning af kontakter kræver en manager for hver kanal, kontakterne kom ind via.",
+      "En import sender aldrig en besked til nogen. Markedsføring når kun personer, når deres samtykke er bekræftet på deres post.",
+      "En postovervågning bruger dit teams credits til at tjekke ændringer, efterhånden som de kommer."
+    ]
+  }
+}

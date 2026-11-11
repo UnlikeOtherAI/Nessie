@@ -76,6 +76,7 @@ export {
   runKbNoteAddTool,
 } from './pa-tools/kb-comments.js'
 export { runDeepWaterRunUpdateTool } from './pa-tools/integrations.js'
+export { runBoardResearchReadyTool } from './pa-tools/board-research-ready.js'
 export {
   runKbListTool,
   runKbPageReadTool,

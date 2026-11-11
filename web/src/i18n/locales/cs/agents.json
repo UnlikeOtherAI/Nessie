@@ -1,0 +1,58 @@
+{
+  "intro": "V každém týmu se opakuje práce, která je jasně daná a nikoho nebaví: ranní kontrola, první odpověď, shrnutí nebo připomenutí. V Nessie ji svěříte agentovi — kolegovi s umělou inteligencí, jménem, popisem práce a pouze takovým přístupem, jaký mu udělíte. Pracuje tam, kde váš tým už komunikuje.",
+  "channelDemo": {
+    "channel": "provoz",
+    "members": "8 lidí · 2 agenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "zkontroluj včerejší opožděné dodávky a připrav omluvné e-maily",
+    "reply": "Našel jsem 4. Koncepty jsou připravené k odeslání.",
+    "chip": "Hotovo ve vlákně · 4 koncepty čekají na schválení"
+  },
+  "describe": {
+    "title": "Popište úkol a agent bude připraven",
+    "text": "Otevřete <strong>Nový agent</strong> a vlastními slovy řekněte Agent Designeru, co potřebujete. Zeptá se na chybějící informace a vedle chatu připraví návrh — jméno, pokyny, model, přístup na web i to, kdo ho může používat. Vše upravte, klikněte na <strong>Vytvořit agenta</strong> a agent může začít pracovat.",
+    "figureAlt": "Chat nástroje Agent Designer vedle návrhu nového agenta jménem Delivery Helper",
+    "link": "Postup krok za krokem: <guide>vytvoření agenta</guide>."
+  },
+  "access": {
+    "title": "Jen přístup, který mu udělíte",
+    "text": "Agent nemá ve výchozím nastavení přístup k ničemu kromě vlastních nástrojů Nessie. Zapnete mu aplikace, které smí používat, přístup k prohlížeči týmu, počítače, na kterých může pracovat, i případnou e-mailovou adresu. Každá volba se uloží hned po kliknutí a funkce <strong>Zkontrolovat přístup</strong> srozumitelně vysvětlí, kam se agent dostane a proč.",
+    "figureAlt": "Karta Přístup agenta, otevřená z karty Pokročilé, s přepínačem pro každý nástroj a aplikaci",
+    "link": "Podívejte se, jak <guide>vybrat povolené nástroje</guide> a nastavit <browsers>agenty s prohlížečem</browsers>."
+  },
+  "where": {
+    "title": "Pracuje tam, kde pracuje váš tým",
+    "text": "Oslovte svého Osobního asistenta v soukromé konverzaci, napište přímo agentovi nebo ho zmiňte v kanálu. V rušném kanálu odpoví ve vlákně pod vaší zprávou, takže hlavní konverzace zůstane přehledná. Sdílené agenty používá celý tým, soukromé pouze vy."
+  },
+  "control": {
+    "title": "Během práce máte vše pod kontrolou",
+    "items": [
+      "<strong>Sledujte, co právě dělá.</strong> Bublina ukazuje poslední myšlenku agenta; po otevření uvidíte všechny kroky.",
+      "<strong>Změňte směr.</strong> Pište agentovi i během práce. Vaši zprávu zohlední při dalším kroku, takže nemusí začínat znovu.",
+      "<strong>Zastavte ho.</strong> Stačí jedno tlačítko v bublině nebo na stránce agenta.",
+      "<strong>Schvalujte důležité kroky.</strong> Než odešle e-mail nebo provede jiný úkon vyžadující člověka, požádá o souhlas kartou v konverzaci. Jedním kliknutím mu dovolíte pokračovat."
+    ],
+    "figureAlt": "Dva agenti pracují v konverzaci; každý zobrazuje poslední myšlenku a tlačítko pro zastavení",
+    "link": "Podívejte se, jak <guide>pracovat s agentem</guide>."
+  },
+  "automations": {
+    "title": "Pokračuje, i když tu nikdo není",
+    "text": "Nastavte agentovi plán nebo ho nechte spustit při příchodu e-mailu, změně stavu požadavku či uložení dokumentu. Můžete mu také zadat: „každý všední den v devět zkontroluj sdílenou schránku a řekni mi, co vyžaduje mou pozornost“. Pokud kontrola nic nového nenajde, agent upraví svůj stavový řádek místo toho, aby zaplnil kanál.",
+    "link": "Podívejte se na <guide>spouštěče a automatizace</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Mám odeslat čtyři omluvné e-maily zákazníkům, kterým se včera zpozdila dodávka?",
+    "chip": "Jana schválila · odesláno"
+  },
+  "team": {
+    "title": "Tým specialistů místo jednoho agenta na všechno",
+    "text": "Koordinující agent může rozdělit úkol mezi specialisty — například výzkumníka, kontrolora a pisatele — z nichž každý má vlastní model, pokyny a přístup. Agent Designer s vámi navrhne celý tým a před uložením ho zobrazí jako diagram. Agenti se při práci také učí; jejich vzpomínky si můžete přečíst, opravit nebo smazat.",
+    "link": "Podívejte se na <guide>týmy specialistů</guide> a zjistěte, <memories>co si agent pamatuje</memories>."
+  },
+  "start": {
+    "title": "Začněte jedním úkolem",
+    "text": "Vyberte jeden úkol, který váš tým opakuje každý týden, a svěřte ho agentovi. Průvodce <agents>agenty</agents>, <conversations>prací s agentem</conversations> i <automations>spouštěči a automatizacemi</automations> vás provede každým krokem.",
+    "cta": "Požádat o pozvánku"
+  }
+}

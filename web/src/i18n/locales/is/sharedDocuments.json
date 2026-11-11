@@ -1,0 +1,71 @@
+{
+  "intro": "Flest teymi geyma þekkingu sína á fjórum stöðum í einu: sameiginlegu drifi, wiki-síðu sem enginn uppfærir, töflureiknum sem ganga manna á milli í tölvupósti og innhólfi þess sem skrifaði síðustu útgáfu. Umboðsmenn geta ekki hjálpað til við skjöl sem þeir finna ekki. Í Nessie eru áætlanir, minnispunktar, töflureiknar og skrár sem teymið vinnur með á einum stað, og umboðsmennirnir þínir vinna með þau við hlið þér — með sama aðgang og allir aðrir.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Documents með möpputré vinstra megin og opið ræsingaráætlunarskjal hægra megin.",
+      "caption": "Vorræsing kaffihúsakeðju: áætlun, uppskriftir, tilboð frá birgjum, matseðilskostnaður og myndir í einni möppu."
+    },
+    "spreadsheet": {
+      "alt": "Töflureiknir í Nessie með virka síu og borða um útgáfu sem var vistuð áður en umboðsmaður eyddi röðum.",
+      "caption": "Umboðsmaður eyddi þremur röðum. Nessie vistaði fyrst útgáfu og lætur þig vita."
+    },
+    "share": {
+      "alt": "Deilingargluggi skjals þar sem einn aðili hefur heimild til að breyta því.",
+      "caption": "Deildu úr eigin skjölum með les- eða breytingarheimildum í tveimur smellum."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Einn staður fyrir það sem teymið þitt skrifar niður",
+      "text": [
+        "Allir hafa <strong>Skjölin mín</strong>. Hvert verkefni hefur sína eigin möppu, innan verkefnisins og í Skjölum. Rými geyma efni sem hópur deilir, svo sem reglur alls fyrirtækisins. Hladdu upp hvaða skrám sem er — PDF-skjölum, Office-skrám, myndum og skjalasöfnum — eða skrifaðu í Nessie: skjöl, töflureikna sem fleiri en einn breyta samtímis og smellanlegar vírrammar. Skoðaðu allt í dálkum, tré eða lista, í tölvunni eða símanum."
+      ]
+    },
+    "agents": {
+      "title": "Umboðsmenn lesa og skrifa þar sem þú vinnur",
+      "items": [
+        "<strong>Biddu um skjal og það finnur það.</strong> Umboðsmaður leitar í skjölunum sem honum er heimilt að lesa og svarar út frá þeim.",
+        "<strong>Fylgstu með þegar hann skrifar.</strong> Þegar umboðsmaður skrifar skýrslu sérðu textann birtast jafnóðum. Stöðvaðu hann hvenær sem er og þá er ekkert vistað.",
+        "<strong>Aðstoðarmaður við hvert skjal.</strong> Ýttu á <strong>Aðstoðarmaður</strong> í hvaða opna skjali sem er og biddu um breytingu; umboðsmaðurinn breytir síðunni sem þú ert að skoða.",
+        "<strong>Töflureiknar í beinni.</strong> Umboðsmaður fyllir út eða snyrtir töflureikni meðan þú fylgist með reitunum breytast, og allir sjá hverjir eru inni."
+      ]
+    },
+    "control": {
+      "title": "Þú ákveður hver sér hvað",
+      "text": [
+        "Staðsetning skjalsins ræður því hver sér það: þín eigin skjöl eru þín, skjöl verkefnis tilheyra verkefninu og rými er opið þeim sem þú bætir við. Umboðsmenn fylgja nákvæmlega sömu reglum — umboðsmaður sem hefur ekki aðgang að rými getur ekki lesið það, sama hver spyr. Í upplýsingum skjalsins kemur skýrt fram hverjir geta séð það."
+      ],
+      "items": [
+        "<strong>Drög umboðsmanns bíða þín.</strong> Drög frá umboðsmanni eru merkt til yfirferðar. Þú skoðar breytingarnar, biður aðra um álit í athugasemd eða birtir skjalið.",
+        "<strong>Hver breyting verður að útgáfu.</strong> Farðu aftur í hvaða eldri útgáfu sem er, hvort sem henni breytti manneskja eða umboðsmaður. Töflureiknar vista sjálfkrafa útgáfu áður en eyðing eða önnur óafturkræf aðgerð á sér stað.",
+        "<strong>Þú ert spurð(ur) tvisvar áður en möppu er eytt</strong> ef hún inniheldur vinnu sem margir treysta á."
+      ]
+    },
+    "watch": {
+      "title": "Umboðsmenn sem fylgjast með",
+      "text": [
+        "Segðu umboðsmanni að yfirfara verkefnamöppu í hvert sinn sem einhver vistar þar. Hann bíður þar til breytingum lýkur, les nákvæmlega hvað breyttist og skilar niðurstöðu á rásina sem þú valdir — ber samning saman við reglurnar þínar, heldur samantekt uppfærðri eða segir teyminu frá breytingu á verðlistanum."
+      ]
+    },
+    "anywhere": {
+      "title": "Í símanum, tölvunni og ChatGPT",
+      "text": [
+        "Hladdu myndum beint úr símanum í möppu og sendu skjal í gegnum deilingarvalmynd símans. Með Nessie Computer-forritinu heldur mappa á þinni eigin tölvu afritum af skjölum teymisins samstilltum í báðar áttir. ChatGPT, Claude og önnur gervigreindarforrit sem þú tengir geta líka lesið og breytt sömu skjölum og þú."
+      ]
+    },
+    "try": {
+      "title": "Prófaðu á fimm mínútum",
+      "steps": [
+        "Opnaðu <strong>Skjöl</strong> og veldu <strong>Nýtt</strong> → <strong>Mappa</strong>. Nefndu hana eftir einhverju sem þú ert að vinna að.",
+        "Dragðu nokkrar skrár inn í möppuna: verðlista, samning og minnispunkta frá síðasta mánuði.",
+        "Biddu Personal Assistant í samtali um að lesa skrárnar og skrifa eins blaðsíðu samantekt í sömu möppu. Fylgstu með þegar hún skrifar.",
+        "Opnaðu samantektina, ýttu á <strong>Breyta</strong> og breyttu einni línu. Opnaðu síðan <strong>Útgáfusögu</strong> til að sjá báðar útgáfurnar.",
+        "Hægrismelltu á samantektina, veldu <strong>Deiling…</strong> og deildu henni með samstarfsfélaga."
+      ],
+      "after": [
+        "Leiðbeiningarnar fara yfir hvert skref: <documents>Skjöl</documents>, <spreadsheets>Töflureiknar</spreadsheets> og <folderSync>Samstilla skjöl við tölvuna</folderSync>."
+      ]
+    }
+  },
+  "cta": "Ræddu við okkur um skjölin þín"
+}

@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Bir ajanın verdiği her yanıtı bir yapay zekâ modeli yazar. Nessie’de bu genellikle kuruluşunuzun sunduğu, ekip kredileriyle ödenen bir modeldir. Ancak birçok ekip zaten Codex ya da Claude Code için ödeme yapar ve bazıları kendi makinelerinde kendi modellerini çalıştırır. Nessie Computer, ajanlarınızın ikisini de kullanmasını sağlar.",
+    "Ajan yer değiştirmez. Talimatları, araçları, izinleri, hafızası ve sohbetleri Nessie’de kalır ve Nessie yine neyi okuyup yapabileceğine karar verir. Yalnızca her yanıtın yazılması taşınır: ödediğiniz plana ya da barındırdığınız bir modele."
+  ],
+  "ways": {
+    "title": "İki yol var ve aynı değiller",
+    "items": [
+      "<strong>Kendi yapay zekâ planınız.</strong> Codex ya da Claude Code, sizin bir bilgisayarınızda oturum açılmış. Nessie Computer her isteği programa verir ve program onu planınız kapsamında OpenAI ya da Anthropic’e gönderir. Model yine kendi bulutlarında çalışır. Değişen şey, kimin ödediğidir: sizin planınız; Nessie’den ücret ve ekip kredisi olmadan.",
+      "<strong>Barındırdığınız bir model.</strong> Ağırlıklar, kontrol ettiğiniz donanımda çalışır: Ollama ya da OpenAI sohbet API’sini konuşan herhangi bir sunucu — llama.cpp, LM Studio, vLLM ya da Strata gibi kendi sunucunuz. Bilgisayarın kendisinde ya da ofis ağınızdaki başka bir makinede çalışabilir. İstekler Nessie Computer’dan yalnızca o sunucuya gider, başka hiçbir yere."
+    ],
+    "after": "Her iki durumda da istek, ajanın işi için ihtiyaç duyduğu bağlamı taşır; bu yüzden o bilgisayara ulaşır. Sözcüklerin bir yapay zekâ şirketine ulaşmaması gerektiğinde barındırılan bir model seçin; zaten ödediğiniz bir öncü modeli istediğinizde bir plan seçin.",
+    "figure": {
+      "alt": "Nessie Computer’ın Yapay zekâ sekmesi: Claude Code oturum açılmış ve ekibe sunulmuş, Codex kurulu değil ve çevrimiçi olan Studio GPU adlı bir model sunucusu.",
+      "caption": "İki yol tek bir pencerede: sahibinin planında çalışan Claude Code ve aynı bilgisayardaki bir model sunucusu."
+    }
+  },
+  "how": {
+    "title": "Nasıl çalışır",
+    "text": "Nessie Computer makinenizde çalışır ve Nessie’ye bağlı kalır. Ajanın bir yanıta ihtiyacı olduğunda Nessie isteği oluşturur ve o bağlantı üzerinden aşağı gönderir. Nessie Computer, isteği programa ya da model sunucusuna verir ve yanıtı geri iletir. Ağınızdaki hiçbir şeyin internete açılması gerekmez.",
+    "items": [
+      "Model yalnızca yazar. Bir araç kullanmak istediğinde Nessie aracı, diğer her modelde olduğu gibi, ajanın kendi izinleriyle çalıştırır.",
+      "Yedek yol yoktur. Bilgisayar kapalıysa ya da model yoksa, ajan nedenini söyler ve bekler; asla sessizce bir bulut modeline geçmez.",
+      "Bir bilgisayar, bir kuyruk. O bilgisayarı kullanan herkesten gelen istekler sırayla işlenir."
+    ]
+  },
+  "setup": {
+    "title": "Beş adımda kurun",
+    "steps": [
+      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açar ve <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong>’yı açar.",
+      "Nessie Computer’ı makineye kurun ve ekibinize ekleyin.",
+      "Orada oturum açılmış Codex ya da Claude Code, <strong>Yapay zekâ</strong> sekmesinde kendiliğinden görünür. Bir model sunucusu için <strong>Bir model sunucusu ekle</strong>’ye basın, ona bir ad ve adresini verin ve bunun bu bilgisayarda mı yoksa yerel ağınızda mı çalıştığını belirtin.",
+      "Ajanınızın <strong>Ayarlar</strong> › <strong>Model</strong> bölümünü açın, <strong>Bilgisayarlarınız</strong> altındaki modeli seçin ve kaydedin.",
+      "Ajana kısa bir şey sorun ve sayfasında çalıştığı bilgisayarın adının göründüğünü kontrol edin."
+    ],
+    "figure": {
+      "alt": "Nessie Computer’ın Yapay zekâ sekmesi, Model sunucusu formuyla: bir ad, sunucunun adresi ve nerede çalıştığı.",
+      "caption": "Nessie Computer’da bir model sunucusunu adresiyle ekleyin. OpenAI sohbet API’sine yanıt veren her sunucu çalışır."
+    }
+  },
+  "control": {
+    "title": "Kim karar verir",
+    "items": [
+      "Kuruluş, insanların kendi bilgisayarlarında yapay zekâyı hiç kullanıp kullanamayacağına karar verir ve bunu her ekip için kilitleyebilir.",
+      "Yalnızca bilgisayarın sahibi onun yapay zekâsını seçer ve bunu yalnızca kendi ajanları için yapar. Seçmek ve kaydetmek onaydır.",
+      "Bir ekip ajanı, takım arkadaşları için, birinin bilgisayarında yalnızca o kişi o bilgisayarı ekiple paylaştığı sürece çalışır. Paylaşmayı istediği zaman durdurabilir."
+    ]
+  },
+  "see": {
+    "title": "Kurun",
+    "text": "Çalışan tam adresleri ve her durumun ne anlama geldiğini içeren adım adım rehber, <guide>kendi bilgisayarlarınızdaki yapay zekâ modelleri</guide> bölümündedir. Uygulamanın kurulumu <setup>Nessie Computer’ı kurun</setup> bölümündedir.",
+    "cta": "Davet isteyin"
+  }
+}

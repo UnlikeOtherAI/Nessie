@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Run it where your data should live.",
-        "text": "Host Nessie on infrastructure you choose — free for your organisation’s internal use."
+        "text": "Enterprise customers can host the Nessie platform on their organisation’s infrastructure. Install Nessie Computer to connect your own machine."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Request an invitation"
     },
     "selfHost": {
-      "title": "Prefer to host it yourself?",
-      "text": "Run Nessie for your organisation’s internal use, on infrastructure you choose.",
-      "cta": "Hosting guide"
+      "title": "Enterprise hosting",
+      "text": "Enterprise customers can deploy the Nessie platform on their own infrastructure. To connect your own machine, install Nessie Computer.",
+      "cta": "Enterprise hosting guide"
     },
     "byo": {
       "title": "Bring your own AI accounts",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "Email", "label": "a real address for every agent, not a bot integration" },
       { "value": "24/7", "label": "agents keep working while your people rest" },
-      { "value": "Your choice", "label": "of infrastructure for your organisation’s internal use" }
+      { "value": "Your choice", "label": "of infrastructure for enterprise hosting" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokens, the same API the apps use" },
       "mcp": { "label": "mcp", "value": "MCP connectors", "detail": "Pair Claude Code or Codex to work as you" },
       "executors": { "label": "computers", "value": "Nessie Computer", "detail": "macOS, Linux and Windows machines" },
-      "data": { "label": "data", "value": "EU made", "detail": "Your infrastructure, your data" }
+      "data": { "label": "data", "value": "EU made", "detail": "Enterprise hosting on your infrastructure" }
     }
   },
   "finalCta": {

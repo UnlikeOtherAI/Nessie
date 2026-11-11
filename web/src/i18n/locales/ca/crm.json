@@ -1,0 +1,69 @@
+{
+  "intro": "Els clients t'escriuen a tot arreu: el xat de la teva web, Facebook, Instagram, la safata compartida, un SMS. Algú ha de llegir-ho tot, respondre les preguntes fàcils, fer el seguiment de les difícils i recordar qui ha dit què. A Nessie, això és una sola safata d'entrada que comparteixen el teu equip i els teus agents, amb un registre per a cada client al darrere.",
+  "video": {
+    "label": "La Safata de sortida de Clients: una persona obre un missatge que ha preparat un agent, llegeix per què l'agent ha triat aquell bar, l'envia, i torna el següent a l'agent amb una nota.",
+    "caption": "Un agent ha preparat una presentació per a cada bar dels voltants. Cadascuna espera a la Safata de sortida amb els seus motius fins que una persona l'envia, la programa o la torna a l'agent."
+  },
+  "people": {
+    "title": "Persones i agents a la mateixa safata d'entrada",
+    "text": "Cada conversa arriba a <strong>Clients</strong>, pel canal que sigui. Tu decideixes què pot fer l'agent de cada canal: ajudar quan se li demani, redactar cada resposta perquè una persona la aprovi, o respondre per si mateix. Qualsevol persona pot prémer <strong>Pren el control</strong> en una conversa, respondre-la ella mateixa i tornar-la. Quan l'agent té dubtes, demana ajuda a la conversa en lloc d'endevinar.",
+    "figure": {
+      "alt": "Una conversa de Facebook a la safata de Clients després de Pren el control, amb Reprèn les respostes automàtiques sobre els missatges i la caixa de resposta a sota.",
+      "caption": "Després de Pren el control, respons tu; Reprèn les respostes automàtiques torna la conversa a l'agent."
+    },
+    "guide": "Com respondre, assignar i traspassar: <guide>la guia de la safata de Clients</guide>."
+  },
+  "crm": {
+    "title": "Un registre per a cada client",
+    "text": "Persones i empreses, amb els seus camps, els seus correus i números, la seva etapa del cicle de vida i cada conversa del registre. Qualsevol persona que t'escriu esdevé contacte per si mateixa; afegeix la resta a mà, des d'un full de càlcul o des de les teves connexions de LinkedIn. Els agents llegeixen i actualitzen els mateixos registres que la persona per a qui treballen, de manera que un client potencial trobat per una recerca i una pregunta contestada a la web van a parar al mateix registre.",
+    "guide": "Com importar, mantenir llistes i netejar duplicats: <guide>Contactes i el CRM</guide>."
+  },
+  "phone": {
+    "title": "Xat web, Facebook, Instagram i SMS",
+    "text": "Posa una bombolla de xat a la teva web en pocs minuts: tria'n el color i el missatge de benvinguda, escull les carpetes des de les quals pot respondre l'agent, i enganxa una línia de codi. Connecta la teva pàgina de Facebook i el teu compte d'Instagram, i els seus missatges privats arribaran a la mateixa safata d'entrada. Un número de mòbil propi també hi porta els SMS. WhatsApp està en camí.",
+    "figure": {
+      "alt": "La pàgina de disseny del xat web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",
+      "caption": "Dissenya el xat web i veu-l com el veuran els visitants, i després copia una línia de codi."
+    },
+    "guide": "Pas a pas per a cada canal: <guide>Connecta els canals de clients</guide>."
+  },
+  "mailboxes": {
+    "title": "Bústies compartides",
+    "text": "Connecta les adreces que ja té el teu negoci —<code>vendes@</code>, <code>suport@</code>, <code>reserves@</code>— i tot l'equip les atén des de Clients. Al correu, l'agent prepara la resposta i una persona prem Envia, de manera que res no surt de l'adreça de l'empresa sense que algú l'hagi llegit."
+  },
+  "support": {
+    "title": "Atenció al client a partir dels teus propis documents",
+    "text": "Posa el que saps a Documents: l'horari d'obertura, la política de devolucions, els preus, les respostes a les vint preguntes que reps cada dia. L'agent del xat web respon a partir de les carpetes que has triat, i només d'aquestes. Tot el que no pot respondre va a l'equip."
+  },
+  "translation": {
+    "title": "Totes les llengües",
+    "text": "Un client escriu en japonès; tu el llegeixes en anglès amb una sola pulsació de <strong>Tradueix el missatge</strong>, i la teva resposta torna en la llengua del client. Un missatge de contacte es tradueix per a cada persona a la llengua que indica el seu registre de contacte, i veus cada traducció abans que s'enviï. Quines llengües parla cada company és una configuració, no una suposició."
+  },
+  "newsletter": {
+    "title": "Butlletins, contacte amb clients i la Safata de sortida",
+    "text": "Construeix un butlletí a partir de blocs, prova'l a la teva pròpia safata d'entrada i envia'l a una llista de contactes des de la teva pròpia bústia, i després veu qui l'ha obert, qui hi ha fet clic i qui s'ha donat de baixa. Per a un missatge curt a molta gent —la botiga tanca el dilluns—, un lot de contacte s'envia per SMS o correu i fa que totes les respostes arribin a la safata d'entrada. I quan demanes a un agent que escrigui a cada cafeteria que ha trobat, cada missatge espera a la Safata de sortida amb els motius de l'agent fins que prems Envia.",
+    "figure": {
+      "alt": "El diàleg Revisa i envia per a un lot de contacte, amb el seu canal, els destinataris, les persones que queden fora i un missatge d'exemple en cada llengua.",
+      "caption": "Abans que s'envií un lot de contacte, veus què diu cada llengua i qui queda fora."
+    },
+    "guide": "Llegeix <newsletters>Butlletins i formularis</newsletters> i <outreach>Contacte i la Safata de sortida</outreach>."
+  },
+  "social": {
+    "title": "Xarxes socials, a través d'un navegador",
+    "text": "Els agents tenen <browsers>navegadors</browsers> —al núvol, o en un ordinador teu. Inicia una vegada sessió al compte de Facebook, Instagram o TikTok de l'empresa al navegador de l'equip, dona accés al navegador a l'agent de màrqueting, i hi treballarà com ho faries tu: publica les publicacions que has aprovat, respon els comentaris amb la teva veu i t'ho explica."
+  },
+  "start": {
+    "title": "Comença en una tarda",
+    "steps": [
+      "Obre <strong>Clients</strong> i prem <strong>Prova Clients gratis durant un mes</strong>.",
+      "A <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong>, afegeix un <channels>xat web o la teva pàgina de Facebook</channels>.",
+      "Posa un agent al canal i tria <strong>Esborranys per aprovar</strong>, de manera que vegis cada resposta abans que s'enviï.",
+      "<crm>Importa els teus contactes</crm> des d'un full de càlcul, i posa els habituals en una llista.",
+      "Envia a aquella llista el seu primer <outreach>missatge de contacte</outreach> o el seu <newsletters>butlletí</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Mira com es desenvolupa això per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala d'escapada</escapeRoom>, o llegeix com funciona el <sales>departament de vendes</sales> pels mateixos canals.",
+    "cta": "Sol·licita una invitació"
+  }
+}

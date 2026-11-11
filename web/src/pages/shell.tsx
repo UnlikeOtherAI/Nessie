@@ -12,9 +12,9 @@ import { CookieBar, Header } from '../home/header'
 import { Footer } from '../home/closing'
 import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
-import { EnglishCopy, useLocale } from '../i18n/locale-context'
+import { useLocale } from '../i18n/locale-context'
 import { DocsSidebar } from './docs-sidebar'
-import { isEnglishOnlyPage, type Page, type PageCopy } from './registry'
+import type { Page, PageCopy } from './registry'
 
 /**
  * A page is a place, so its tab and its description are part of it. The
@@ -77,44 +77,29 @@ const TranslationNotice = () => {
   return tag.startsWith('en') ? null : <p className="n-translation-notice">{notice}</p>
 }
 
-/**
- * An English-only page's body: its catalogs, and the demos and pictures inside
- * it, read in British English while the header and footer stay in the reader's
- * language.
- */
-const EnglishBody = ({ page }: { page: Page }) => {
-  useNamespaces(page.namespaces)
-  const { Component } = page
-  return <Component />
-}
-
 export const PageShell = ({ page }: { page: Page }) => {
-  const english = isEnglishOnlyPage(page)
-  const get = useNamespaces(english ? ['common'] : ['common', ...page.namespaces])
+  const get = useNamespaces(['common', 'pageMeta', ...page.namespaces])
   const copy = page.copy(get)
   useDocumentTitle(copy)
   useHeadingAnchors(page.path)
   const { Component } = page
-  const body = english ? <EnglishCopy><EnglishBody page={page} /></EnglishCopy> : <Component />
-  // English words read left to right, under Arabic's header too.
-  const language = english ? { dir: 'ltr' as const, lang: 'en-GB' } : {}
   const isDoc = page.path.startsWith('/docs/')
   return (
     <>
       <Header />
       {page.wide ? (
-        <main className="n-page-wide" {...language}>
-          {body}
+        <main className="n-page-wide">
+          <Component />
         </main>
       ) : (
         <main className="n-page">
-          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'} {...language}>
+          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
             {isDoc ? <DocsSidebar page={page} /> : null}
             <article className="n-prose">
               <h1>{copy.title}</h1>
               <p className="n-page-lede">{copy.summary}</p>
               {page.legal ? <TranslationNotice /> : null}
-              {body}
+              <Component />
             </article>
           </div>
         </main>

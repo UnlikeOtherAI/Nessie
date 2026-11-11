@@ -12,11 +12,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useLayoutEffect, useState, type RefObject } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { fill } from '../i18n/catalog'
+import { fill, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
 import { docsCategoryCopy, docsCategoryHref, docsHomePage, docsPages, docsTree } from '../pages/docs-tree'
-import { docsCopy, englishPageCopy, type DocsCategory } from '../pages/registry'
+import type { DocsCategory } from '../pages/registry'
 
 /** Matches the stylesheet: at this width and below the nav is a stacked drawer, not floating panels. */
 const DESKTOP = '(min-width: 901px)'
@@ -69,18 +69,19 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
   // In the phone drawer: the categories folded open, starting with the one being read.
   const [toggled, setToggled] = useState<Partial<Record<DocsCategory, boolean>>>({})
   const isExpanded = (category: DocsCategory) => toggled[category] ?? category === current
-  const overview = englishPageCopy(docsHomePage())
+  const get = useNamespaces(['common', 'pageMeta'])
+  const docs = get('pageMeta').docs
+  const overview = docsHomePage().copy(get)
 
   return (
-    // English words read left to right, under Arabic's header too.
-    <div className="n-docs-menu" dir="ltr" lang="en-GB">
+    <div className="n-docs-menu">
       <LocalLink className="n-nav-panel-item n-docs-menu-overview" onClick={onNavigate} to="/docs">
         <strong>{overview.navLabel}</strong>
         <span>{overview.summary}</span>
       </LocalLink>
       <ul className="n-docs-menu-categories">
         {docsTree().map(({ category, nodes }) => {
-          const copy = docsCategoryCopy(category)
+          const copy = docsCategoryCopy(get, category)
           const expanded = isExpanded(category)
           const classes = ['n-docs-menu-category']
           if (category === shown) classes.push('n-docs-menu-category-shown')
@@ -104,7 +105,7 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
                 <button
                   aria-controls={listId}
                   aria-expanded={expanded}
-                  aria-label={fill(docsCopy.menu.expand, { category: copy.label })}
+                  aria-label={fill(docs.menu.expand, { category: copy.label })}
                   className="n-docs-menu-expand"
                   onClick={() => setToggled({ ...toggled, [category]: !expanded })}
                   type="button"
@@ -117,7 +118,7 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
               </div>
               <ul className="n-docs-menu-pages" id={listId}>
                 {nodes.map(({ children, page }) => {
-                  const words = englishPageCopy(page)
+                  const words = page.copy(get)
                   return (
                     <li key={page.path}>
                       <LocalLink className="n-nav-panel-item" onClick={onNavigate} to={page.path}>
@@ -129,7 +130,7 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
                           {children.map((child) => (
                             <li key={child.path}>
                               <LocalLink className="n-docs-menu-child" onClick={onNavigate} to={child.path}>
-                                {englishPageCopy(child).navLabel}
+                                {child.copy(get).navLabel}
                               </LocalLink>
                             </li>
                           ))}

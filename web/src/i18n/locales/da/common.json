@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Lad dit team vokse med AI-medarbejdere",
-    "homeDescription": "Nessie giver dit team AI-medarbejdere med egne e-mailadresser og telefonnumre: en salgsafdeling, der gør det tunge arbejde, et CRM med alle kundekanaler, kampagner, support på alle sprog og digitale medarbejdere i den software, du allerede bruger. Et europæisk Slack-alternativ, som du selv kan køre på din egen server.",
+    "homeDescription": "Nessie giver dit team AI-medarbejdere med egne e-mailadresser og telefonnumre: en salgsafdeling, der gør det tunge arbejde, et CRM med alle kundekanaler, kampagner, support på alle sprog og digitale medarbejdere i den software, du allerede bruger. Et europæisk Slack-alternativ med selvhosting til erhvervskunder. Installér Nessie Computer for at forbinde din egen maskine.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {

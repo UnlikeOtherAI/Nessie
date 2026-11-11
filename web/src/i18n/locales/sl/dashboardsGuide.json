@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Čemu so nadzorne plošče",
+    "text": [
+      "Nadzorna plošča prikazuje žive številke iz storitev, ki jih projekt poveže, in iz lastnih nalog projekta: zrušitve na dan, odprte težave, koliko dela je bilo opravljenega vsak teden. Povezani podatki se lahko osvežujejo po urniku, vsak pripomoček pove, kako stare so njegove številke, in vsi v projektu berejo isto nadzorno ploščo, zato nihče ne sestavlja poročila znova, da bi odgovoril na isto vprašanje dvakrat."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "V <strong>Projektih</strong> razširite projekt in izberite <strong>Nadzorne plošče</strong>. Stran našteje nadzorne plošče projekta, nad seznamom pa je <strong>Išči nadzorne plošče</strong>.",
+      "<strong>Pregled</strong> projekta ima ploščico <strong>Nadzorne plošče</strong>, ki odpre isti seznam, in eno živo ploščico za vsako nadzorno ploščo z imenom pod njo. Izberite ploščico, da odprete to nadzorno ploščo.",
+      "V pogovoru se nadzorna plošča, ki jo prikaže agent, pojavi kot majhen živi predogled v sporočilu. Izberite predogled, da odprete nadzorno ploščo ob pogovoru; glejte <share>Delitev ene v pogovoru</share>.",
+      "Na odprti nadzorni plošči <strong>Oblikovalec nadzornih plošč</strong> odpre pogovor, v katerem se nadzorna plošča gradi in spreminja."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Potrebujete projekt; glejte <projects>Projekte</projects>. Člani projekta ter lastniki in skrbniki organizacije lahko v njem ustvarijo nadzorno ploščo.",
+      "Za številke iz druge storitve imejte pripravljen spletni naslov API-ja storitve in, če ga storitev zahteva, žeton. Nadzorna plošča nalog projekta ne potrebuje ničesar od tega."
+    ]
+  },
+  "build": {
+    "title": "Zgradite jo z Oblikovalcem nadzornih plošč",
+    "text": [
+      "Oblikovalec nadzornih plošč je agent, ki gradi nadzorne plošče. Opišete, kaj želite spremljati; poišče podatke in razporedi pripomočke."
+    ],
+    "steps": [
+      "Odprite <strong>Nadzorne plošče</strong> projekta in izberite <strong>Vprašaj Oblikovalca nadzornih plošč</strong>. V projektu, ki še nima nadzornih plošč, enako naredi <strong>Začni pogovor o nadzorni plošči</strong>. Nova nadzorna plošča se odpre z ob njej odprtim pogovorom z Oblikovalcem nadzornih plošč.",
+      "Z lastnimi besedami povejte, kaj želite videti in od kod prihajajo številke. Na primer: „Pokaži zrušitve na dan in najpogostejše odprte težave iz našega sledilnika napak na https://errors.example.com/api“ ali „Koliko nalog smo opravili vsak teden v tem četrtletju?“",
+      "Oblikovalec nadzornih plošč prebere podatke, preveri, kaj vrnejo, zgradi nadzorno ploščo in ji da ime. Kadar kaj potrebuje od vas, vpraša.",
+      "Ko je nadzorna plošča pripravljena, Oblikovalec nadzornih plošč jo prikaže v pogovoru kot živi predogled in pove, kaj je zgradil. Nadzorna plošča ob pogovoru se napolni, ko je dodan vsak pripomoček.",
+      "Če želite kaj spremeniti, povejte v istem pogovoru: „naj bo trend višji“, „postavi tabele drugo ob drugi“, „dodaj kartico za odprte težave“. Nadzorna plošča se spremeni na mestu."
+    ],
+    "after": [
+      "Lahko priložite tudi datoteko CSV, JSON ali Excel in zaprosite za nadzorno ploščo iz nje. Uvožena datoteka se ne osvežuje: nadzorna plošča prikazuje datoteko takšno, kot je bila, ko ste jo priložili.",
+      "Pogovor pripada nadzorni plošči. Njegov naslov pravi <strong>Deljeno z vsemi, ki imajo dostop do te nadzorne plošče</strong>: lahko ga vsi berejo in vanj pišejo. Kadarkoli ga znova odprete z <strong>Oblikovalcem nadzornih plošč</strong> na vrhu nadzorne plošče.",
+      "Medtem ko je <strong>Spremljaj spremembe</strong> vklopljeno, nadzorna plošča označi pripomočke, ki so se pravkar spremenili, in se pomakne do prvega. Če raje ostanete tam, kjer ste, ga izklopite na vrhu nadzorne plošče."
+    ]
+  },
+  "widgets": {
+    "title": "Kaj lahko prikaže nadzorna plošča",
+    "text": [
+      "Nadzorna plošča je sestavljena iz pripomočkov, vsaka vrsta pa odgovori na eno vprašanje. Zahtevajte jih s temi besedami ali s svojimi."
+    ],
+    "items": [
+      "<strong>Številčna kartica</strong>: kakšna je številka zdaj. Kartica lahko prikaže tudi, koliko se je spremenila glede na prejšnje obdobje, majhno črto trenda pod številko, ikono in vrstico podrobnosti. Sprememba je zelena, kadar je dobra novica, in rdeča, kadar ni, zato upad napak prikaže zeleno.",
+      "<strong>Trend</strong>: kako se je številka spreminjala skozi čas, narisana kot črta, kot zapolnjeno območje ali kot en stolpec za vsako obdobje, na primer dan.",
+      "<strong>Razčlenitev</strong>: kako se številka deli med kategorije, kot razvrščeni stolpci z napisanimi oznakami in vrednostmi.",
+      "<strong>Sestava</strong>: delež, ki ga predstavlja vsaka kategorija, kot obroč.",
+      "<strong>Cilj</strong>: kako blizu cilja je trenutna vrednost.",
+      "<strong>Korelacija</strong>: kako sta povezani dve meritvi, kot razsevni diagram.",
+      "<strong>Tabela</strong>: same zapisi. Celica je lahko povezava, ki v novem zavihku odpre zapis, obarvana značka stanja ali številka s stolpcem ob njej, ki kaže njeno velikost glede na največjo v stolpcu. Tabela, ki ima več vrstic, kot jih prikaže, pove, koliko jih je še.",
+      "<strong>Stanje</strong>: ali je nekaj <strong>V redu</strong>, <strong>Opozorilo</strong> ali <strong>Neuspešno</strong>, in od kdaj."
+    ],
+    "after": [
+      "Oblikovalec nadzornih plošč lahko na vrh nadzorne plošče postavi tudi kratko opombo in majhno značko stanja ob naslovu pripomočka."
+    ]
+  },
+  "arrange": {
+    "title": "Razporedite jo sami",
+    "steps": [
+      "Odprite nadzorno ploščo in izberite <strong>Uredi</strong>. Ozadje postane pikasta mreža.",
+      "Pripomoček povlecite za zgornji rob, da ga premaknete. Pripomočki se prilepijo na mrežo, drugi pa se premaknejo, da naredijo prostor.",
+      "Povlecite desni rob, spodnji rob ali spodnji desni kot pripomočka, da mu spremenite velikost. Vsaka vrsta pripomočka ima najmanjšo in največjo velikost.",
+      "Izberite <strong>Končano</strong>."
+    ],
+    "after": [
+      "Razporeditev se shrani ob koncu vsakega vleka ali spreminjanja velikosti: vrstica pod naslovom pravi <strong>Shranjujem…</strong>, nato <strong>Shranjeno</strong>. <strong>Končano</strong> samo zapusti urejanje, zato ni ničesar za shraniti ali zavreči. Če je nekdo drug med vašim razporejanjem spremenil nadzorno ploščo, vrstica pravi <strong>Pravkar posodobil nekdo drug</strong> in nadzorna plošča se naloži znova z njegovo spremembo.",
+      "Nadzorna plošča ohrani ločeno razporeditev za široke, srednje in telefonske zaslone. Razporedite tisto, ki si jo ogledujete.",
+      "<strong>Zgodovina</strong> odpre <strong>Različice</strong>, seznam sprememb nadzorne plošče: kdaj je bila vsaka narejena, kaj se je spremenilo in ali jo je naredil agent. Eno sedenje preurejanja šteje kot eno različico. Seznam je zapis; nima kontrolnika za vrnitev na prejšnjo različico.",
+      "Nadzorna plošča, odprta ob pogovoru, se razporedi enako, z <strong>Uredi postavitev</strong> in <strong>Končano</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Pripomoček dodajte sami",
+    "text": [
+      "Pripomočke lahko dodate ročno na vsako nadzorno ploščo, ki jo smete spreminjati. Če želite začeti iz nič, izberite <strong>Prazna nadzorna plošča</strong> v <strong>Nadzornih ploščah</strong> projekta; nova nadzorna plošča se odpre in pove <strong>Še ni pripomočkov</strong>."
+    ],
+    "steps": [
+      "Izberite <strong>Uredi</strong>, nato <strong>Dodaj pripomoček</strong>. Na nadzorni plošči brez pripomočkov <strong>Dodaj pripomoček sami</strong> naredi oboje.",
+      "Panel <strong>Dodaj pripomoček</strong> našteje osem vrst, vsako z vprašanjem, na katero odgovarja: <strong>Številčna kartica</strong>, na primer, z vprašanjem „Kakšna je številka zdaj?“. Izberite eno. <strong>← izberi drugo vrsto</strong> vas vrne na seznam.",
+      "Pripomočku dajte <strong>Naslov</strong> in izberite njegov <strong>Vir podatkov</strong> med že povezanimi viri.",
+      "Izberite stolpce, ki jih pripomoček bere. Panel zahteva samo to, kar vrsta potrebuje, in ponudi samo stolpce pravilne vrste: <strong>Vrednost</strong>; za trend njegovo <strong>Časovno os</strong>; za razčlenitev ali sestavo njegovo <strong>Kategorijo</strong>; za cilj <strong>Trenutno vrednost</strong> in <strong>Ciljno vrednost</strong>; za korelacijo <strong>Vrednost X</strong> in <strong>Vrednost Y</strong>; za stanje <strong>Stolpec stanja</strong>. Tabela vzame prvih šest stolpcev vira.",
+      "Za številčno kartico izberite <strong>Ikono kartice</strong>, če jo želite. Nastavite <strong>Ton</strong> na <strong>Nevtralno</strong>, <strong>Poudarek</strong>, <strong>Informativno</strong>, <strong>Uspeh</strong>, <strong>Opozorilo</strong> ali <strong>Nevarnost</strong>, kadar barva naj nekaj pove o številki.",
+      "Izberite <strong>Dodaj pripomoček</strong>. Pripomoček se pojavi na dnu nadzorne plošče; povlecite ga, kamor sodi."
+    ],
+    "after": [
+      "Panel doda pripomoček v njegovi najpreprostejši obliki in uporabi vire, ki že obstajajo. Če želite povezati nov vir, spremeniti ali odstraniti pripomoček ali dodati primerjavo s prejšnjim obdobjem, črto trenda na kartici, stolpce namesto črte ali značke stanja v tabeli, vprašajte Oblikovalca nadzornih plošč."
+    ]
+  },
+  "upToDate": {
+    "title": "Ohranjajte jo posodobljeno",
+    "text": [
+      "Povezano storitev je mogoče znova prebrati po urniku. Povejte Oblikovalcu nadzornih plošč, kako pogosto: „osveži številke napak vsakih 15 minut“. Vir brez urnika ohrani številke iz zadnjega branja. Vsak pripomoček prikaže, kdaj so bile njegove številke pridobljene, in ko so predstare, pove <strong>Zastarelo</strong>.",
+      "Za delo, ki je več kot ponovno branje storitve, na primer štetje dokončanih nalog vsak ponedeljek in posodobitev nadzorne plošče, v pogovoru nadzorne plošče prosite Oblikovalca nadzornih plošč za načrtovano posodobitev in povejte, kaj naj naredi in kdaj.",
+      "Načrtovane posodobitve so našteta v razdelku <strong>Sprožilci</strong> pogovora pod <strong>Urniki</strong>, vsaka s svojimi navodili. Seznam je samo za branje. Če želite spremeniti ali preklicati posodobitev, ki ste jo zahtevali, vprašajte v pogovoru.",
+      "Načrtovana posodobitev teče z dostopom osebe, ki jo je zahtevala, in se preveri znova pred vsakim zagonom."
+    ]
+  },
+  "token": {
+    "title": "Povežite storitev, ki zahteva žeton",
+    "steps": [
+      "Povejte Oblikovalcu nadzornih plošč, katera storitev vas zanima in da potrebuje žeton. Žetona ne prilepite v pogovor.",
+      "Oblikovalec nadzornih plošč nastavi povezavo in nato objavi kartico z zaklenjenim poljem za žeton.",
+      "Žeton prilepite v polje in oddajte kartico. Polje med tipkanjem prikazuje pike."
+    ],
+    "after": [
+      "Žeton gre naravnost v povezavo. Nikoli ni več prikazan: ne vam, ne Oblikovalcu nadzornih plošč, ne komurkoli, ki bere pogovor, ki beleži samo, da je bil žeton podan. Če želite žeton zamenjati, zahtevajte od Oblikovalca nadzornih plošč novo kartico."
+    ]
+  },
+  "share": {
+    "title": "Delitev ene v pogovoru",
+    "text": [
+      "Oblikovalec nadzornih plošč lahko prikaže nadzorno ploščo v pogovoru projekta, ki ji pripada. Vsak bralec vidi majhen živi predogled v sporočilu, z istimi pripomočki in istimi številkami kot polna nadzorna plošča.",
+      "Izberite predogled, da se nadzorna plošča odpre v polni velikosti ob pogovoru, ki ostane uporaben ob njej. Pod nadzorno ploščo <strong>Opombe o virih</strong> navedejo, od kod prihajajo podatki. <strong>Zapri delovni prostor nadzorne plošče</strong> jo zapre; na telefonu se vrnete v pogovor z nazaj.",
+      "Prikaz nadzorne plošče nikomur ne da dostopa, ki ga ni imel. Predogled naloži nadzorno ploščo za vsakega bralca posebej, zato nekdo, ki ne more odpreti nadzorne plošče, namesto nje vidi <strong>Nadzorna plošča ni na voljo – morda nimate več dostopa do nje.</strong> in nobene njene številke."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Živo</strong>, s časom: številke so trenutne. Čas je, kdaj so bile nazadnje pridobljene, na primer „pravkar“ ali „pred 5 min“. Ozka kartica prikaže samo barvno piko; pokažite nanjo, da preberete besedilo.",
+      "<strong>Zastarelo</strong>, s časom: številke so starejše, kot bi morale biti, ker se vir predolgo ni osvežil. So še vedno zadnje pridobljene, pripomoček pa je zatemnjen.",
+      "<strong>Posnetek</strong>, s časom: kopija številk, kakršne so bile v tistem trenutku. Posnetek se ne posodablja.",
+      "<strong>Ni vrnjenih podatkov</strong>: zadnje osvežitev je delovala, storitev pa ni vrnila nobene vrstice.",
+      "<strong>Osvežitev ni uspela</strong>, s časom: zadnja osvežitev ni delovala, pripomoček pa prikazuje številke iz navedenega časa. <strong>Poskusi znova</strong> poskusi ponovno.",
+      "<strong>Podatki niso na voljo</strong>: osvežitev ni delovala in ni nobenih prejšnjih številk za prikaz.",
+      "<strong>Čakanje na prvo osvežitev</strong>: vir še ni nič pridobil.",
+      "<strong>Teh podatkov ne morete videti</strong>: nadzorno ploščo lahko odprete, a nimate dostopa do podatkov za tem pripomočkom. Vprašajte lastnika nadzorne plošče.",
+      "<strong>Tega pripomočka ni mogoče prikazati</strong>: Nessie ne more narisati pripomočka iz njegovih podatkov, kakršni so zdaj, na primer zato, ker storitev zdaj vrača drugačne stolpce.",
+      "<strong>V redu</strong>, <strong>Opozorilo</strong>, <strong>Neuspešno</strong>, <strong>Neznano</strong>: kaj pove pripomoček stanja. <strong>Neznano</strong> pomeni, da je storitev vrnila vrednost, za katero pripomoček nima pomena.",
+      "<strong>Spremljaj spremembe</strong>: označi pripomočke, ki so se pravkar spremenili, in se pomakne do prvega.",
+      "<strong>ustvaril agent</strong>: na seznamu nadzornih plošč, ena, ki jo je ustvaril agent."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Nadzorna plošča pripada enemu projektu. Člani projekta ter lastniki in skrbniki organizacije jo lahko odprejo in tudi njen pogovor. Nihče v drugi ekipi je ne vidi.",
+      "Spreminjanje nadzorne plošče je namenjeno osebi, ki jo je ustvarila, ter lastnikom in skrbnikom organizacije.",
+      "Ko je projekt arhiviran, so njegove nadzorne plošče še vedno berljive, vendar jih ne more urejati nihče in ohranijo podatke, ki so jih imele, dokler projekt ni obnovljen.",
+      "Nadzorna plošča je zgrajena samo iz osmih vrst pripomočkov. Ne more zagnati lastne kode, naložiti druge spletne strani znotraj sebe ali imeti lastnih barv in sloga; barve prihajajo iz Nessiejevega lastnega nabora.",
+      "Za brisanje nadzorne plošče izberite <strong>Uredi</strong>, nato <strong>Izbriši nadzorno ploščo</strong>, in potrdite. To trajno izbriše nadzorno ploščo, njen deljeni pogovor in njene načrtovane posodobitve. Gumb je tam samo za osebe, ki jih smejo brisati."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Nadzorna plošča z imenom Zanesljivost. Čez vrh teče opomba. Pod njo so štiri številčne kartice: dogodki napak in zrušitve, vsaka z majhno črto trenda pod številko, nato odprte težave in izdaje z napakami. Pod karticami stolpčni grafikon zrušitev na dan stoji ob razvrščenih stolpcih napak po projektih. Na dnu se začneta dve tabeli: najpogostejše odprte težave z stolpcem ob vsakem številu dogodkov ter nove in ponovno odprte težave z obarvano značko stanja v vsaki vrstici.",
+      "caption": "Nadzorna plošča, ki jo je zgradil Oblikovalec nadzornih plošč: opomba, štiri številčne kartice, trend, razčlenitev in dve tabeli."
+    },
+    "phone": {
+      "alt": "Ista nadzorna plošča Zanesljivost na telefonu, v enem stolpcu: opomba, nato številčne kartice za dogodke napak in zrušitve, vsaka s svojo črto trenda, ter za odprte težave in izdaje z napakami.",
+      "caption": "Na telefonu se pripomočki zložijo v en stolpec."
+    }
+  }
+}

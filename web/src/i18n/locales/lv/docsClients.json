@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Klienti ir vieta, kur dzīvo katra saruna ar klientu neatkarīgi no kanāla, pa kuru tā ienāca: e-pasts, īsziņa, Facebook, Instagram vai tērzēšana jūsu tīmekļa vietnē. Jūsu komanda un aģenti strādā vienā iesūtnē, tāpēc persona var redzēt, ko teica aģents, pārņemt sarunu un to atdot atpakaļ."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Nospiediet <strong>Klienti</strong> galvenajā navigācijā. Tas atveras <strong>Pārskatā</strong>.",
+      "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>.",
+      "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
+      "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Kad pirmo reizi atverat Klientus, tie piedāvā <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>. Nekas netiek iekasēts, kamēr neizvēlaties plānu.",
+      "Sarunas sāk ienākt, kad kanāls ir savienots. To vienreiz dara administrators; skatiet <channels>Klientu kanāli</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Sāciet dienu pārskatā",
+    "text": [
+      "<strong>Pārskats</strong> rāda, cik klientu ir katrā dzīves cikla posmā, kontaktus, kas var būt viena un tā pati persona, atvērtās sarunas, kurš komandā ir tiešsaistē un cik sarunu nesen tika atvērtas un slēgtas. Katrs skaitlis atver sarakstu, kas aiz tā slēpjas. Jauna komanda šeit redz īsu iestatīšanas ceļvedi: <strong>Savienot kanālu</strong>, pēc tam <strong>Izlemt, kas atbild</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Atbildiet uz sarunu",
+    "steps": [
+      "Atveriet <strong>Iesūtne</strong> › <strong>Nepiešķirtie</strong>, lai redzētu to, ko neviens nav pārņēmis, vai <strong>Mani</strong>, lai redzētu savas. Izmantojiet <strong>Rādīt</strong>, lai kārtotu pēc <strong>Gaida visilgāk</strong>.",
+      "Atveriet sarunu. Klienta informācija ir blakus: viņa ieraksts, citi kanāli, e-pasta adreses un numuri.",
+      "Nospiediet izpildītāja pogu un izvēlieties <strong>Piešķirt man</strong>, lai komanda zinātu, ka tā ir jūsu.",
+      "Rakstiet lodziņā zem <strong>Atbilde</strong> un nospiediet <strong>Sūtīt</strong>. Ierakstiet /, lai ievietotu saglabātu atbildi. E-pastā <strong>Melnraksts ar MI</strong> uzraksta pirmo versiju, ko jūs rediģējat.",
+      "Pārslēdzieties uz <strong>Piezīme</strong>, lai atstātu kaut ko tikai savai komandai, un nospiediet <strong>Pievienot piezīmi</strong>.",
+      "Kad tas ir pabeigts, nospiediet <strong>Atrisināt</strong>. Ja gaidāt klientu, bultiņas blakus izvēlieties <strong>Gaida klientu</strong>."
+    ],
+    "after": [
+      "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša."
+    ],
+    "figure": {
+      "alt": "Facebook saruna Klientu iesūtnē pēc Pārņemt, virs ziņām poga Atsākt automātiskās atbildes un atbildes lodziņš apakšā.",
+      "caption": "Pēc Pārņemt jūs atbildat paši; Atsākt automātiskās atbildes atdod sarunu aģentam."
+    }
+  },
+  "agents": {
+    "title": "Strādājiet ar aģentu sarunā",
+    "text": [
+      "Rinda virs atbildes lodziņa saka, ko kanāla aģents dara: atbild automātiski, sagatavo atbildes apstiprināšanai vai gaida, līdz tam lūdz. Kad aģents nav pārliecināts, tas to tur saka — <em>lūdza palīdzību</em> —, un saruna parādās iesūtnē.",
+      "Nospiediet <strong>Pārņemt</strong>, lai atbildētu pats; aģents šajā sarunā pārtrauc atbildēt. Nospiediet <strong>Atsākt automātiskās atbildes</strong>, lai to atdotu atpakaļ, vai e-pastā <strong>Atsākt melnrakstus</strong>. Melnraksts, kas gaida jūs, ir ar <strong>Pārskatīt</strong>. <strong>Aģenta aktivitāte</strong> rāda visu, ko aģents darījis kanālā."
+    ]
+  },
+  "translate": {
+    "title": "Lasiet un atbildiet jebkurā valodā",
+    "text": [
+      "Iestatiet valodas, ko runājat, sadaļā <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Valodas un tulkošana</strong>, un to, vai jaunās sarunas tiek tulkotas automātiski vai tad, kad lūdzat. Sarunā <strong>Tulkot ziņu</strong> parāda ziņu jūsu valodā, un <strong>Rādīt oriģinālu</strong> atgriež atpakaļ. Rakstiet atbildi savā valodā: atbildes lodziņš saka, kādā valodā klients to saņems, un Nessie to pārtulko, pirms tā tiek nosūtīta."
+    ]
+  },
+  "savedReplies": {
+    "title": "Atkārtoti izmantojiet atbildes ar saglabātām atbildēm",
+    "text": [
+      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Saglabātās atbildes</strong> satur īsas atbildes, ko jūsu komanda bieži sniedz. Jebkurā atbildē ierakstiet / vai nospiediet saglabāto atbilžu pogu, lai ievietotu vienu. Visu, ko esat uzrakstījis, var saglabāt ar <strong>Saglabāt uzrakstīto kā atbildi…</strong>; tā tiek saglabāta kā melnraksts un parādās sarakstā, kad tā ir publicēta."
+    ]
+  },
+  "tasks": {
+    "title": "Sekojiet turpmākajiem soļiem sadaļā Uzdevumi",
+    "text": [
+      "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Mani",
+        "meaning": "Sarunas, kas piešķirtas jums."
+      },
+      {
+        "term": "Nepiešķirtie",
+        "meaning": "Sarunas, ko neviens vēl nav pārņēmis."
+      },
+      {
+        "term": "Nepieciešama atbilde",
+        "meaning": "Klients rakstīja pēdējais un gaida atbildi."
+      },
+      {
+        "term": "Gaida klientu",
+        "meaning": "Jūs atbildējāt un gaidāt viņu."
+      },
+      {
+        "term": "Atrisināta",
+        "meaning": "Kāds komandā to atzīmēja kā pabeigtu."
+      },
+      {
+        "term": "Aizvērta pēc neaktivitātes",
+        "meaning": "Tā aizvērās pati pēc laika bez ziņām."
+      },
+      {
+        "term": "Dzīves cikls",
+        "meaning": "Posms, kurā klients atrodas — no potenciāla klienta līdz klientam, kā to sauc jūsu CRM."
+      },
+      {
+        "term": "Piegāde nav apstiprināta",
+        "meaning": "Kanāls pieņēma jūsu atbildi, bet nekad nepateica, vai tā ir nonākusi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Administratori savieno kanālus; ikviens komandā var atbildēt, piešķirt un atrisināt.",
+      "Aģents vienā sarunā nosūta tikai ierobežotu automātisko atbilžu skaitu stundā un dienā, tad pauzē un par to saka.",
+      "Facebook un Instagram ļauj atbildēt tikai 24 stundu laikā pēc klienta pēdējās ziņas. Atbildes lodziņš jums parāda, kad šis logs ir aizvēries.",
+      "Pastkastes, ko savienojat kā sevi, atrodas sadaļā <strong>Pastkastes</strong> tajā pašā izvēlnē. Tas ir jūsu pašu pasts, nevis komandas iesūtne."
+    ]
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "intro": "Documenti è dove il tuo team conserva ciò che scrive: piani, note, fogli di calcolo, wireframe e ogni file caricato. Persone e agenti lavorano negli stessi documenti, con le stesse regole di accesso, e ogni modifica viene conservata come versione a cui puoi tornare.",
+  "sections": {
+    "find": {
+      "title": "Dove trovarlo",
+      "items": [
+        "<strong>Docs</strong> nella barra laterale sinistra apre i Documenti del team in cui sei. Su un telefono è <strong>Docs</strong> nella barra in basso.",
+        "I documenti di un progetto si trovano anche nel progetto: apri <strong>Progetti</strong>, scegli il progetto e apri <strong>Docs</strong>.",
+        "I documenti propri di un agente si trovano sotto <strong>Agenti</strong> nei Documenti.",
+        "Un link che qualcuno ti invia a un documento lo apre direttamente, se sei autorizzato a vederlo."
+      ]
+    },
+    "before": {
+      "title": "Prima di iniziare",
+      "text": [
+        "Non serve alcuna configurazione. Ogni persona ha <strong>I miei Documenti</strong> fin dall’inizio, e ogni progetto ha la propria cartella. Vedi solo i documenti del team in cui sei; cambia team per vedere quelli di un altro."
+      ]
+    },
+    "browse": {
+      "title": "Sfogliare i tuoi documenti",
+      "text": [
+        "La colonna a sinistra elenca i luoghi in cui vivono i documenti. Aprine uno e le sue cartelle e i suoi documenti compaiono accanto. Scegli come vederli con <strong>Vista</strong> nella barra degli strumenti:"
+      ],
+      "items": [
+        "<strong>Colonne</strong> — ogni cartella si apre in una nuova colonna a destra, così vedi sempre da dove arrivi.",
+        "<strong>Albero</strong> — ogni cartella in un unico albero a sinistra, con il documento aperto accanto.",
+        "<strong>Elenco</strong> — una cartella alla volta, con la data di modifica, la dimensione e il tipo di ogni elemento."
+      ],
+      "after": [
+        "<strong>Ordina</strong> dispone una cartella per nome, data di modifica, data di creazione, dimensione o tipo. La barra in basso conta ciò che è nella cartella e mostra quanto spazio della tua organizzazione è in uso."
+      ]
+    },
+    "places": {
+      "title": "Recenti, Condivisi con me, I miei Documenti, Agenti e spazi",
+      "items": [
+        "<strong>Recenti</strong> — ciò che tu e il tuo team avete modificato più di recente, dal più nuovo.",
+        "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta.",
+        "<strong>I miei Documenti</strong> — i tuoi documenti. Li vedi solo tu, e chiunque tu li condivida.",
+        "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono.",
+        "<strong>Agenti</strong> — i documenti che ciascun agente conserva. Chi può vedere l’agente può leggerli.",
+        "<strong>Spazi</strong> — cartelle condivise per un gruppo di persone, come una per l’intera azienda."
+      ]
+    },
+    "spaces": {
+      "title": "Creare uno spazio",
+      "text": [
+        "Uno spazio è una cartella condivisa con un proprio accesso. Usalo per documenti che appartengono a un gruppo, non a un solo progetto o a una sola persona."
+      ],
+      "steps": [
+        "Apri Documenti e scegli <strong>Nuovo</strong> → <strong>Spazio…</strong>, oppure premi <strong>+</strong> accanto a <strong>Spazi</strong> nell’albero.",
+        "Dagli un <strong>Nome</strong>.",
+        "Scegli la sua <strong>Visibilità</strong>. <strong>Organizzazione</strong> lo apre a tutti nel team, e <strong>Progetto</strong> a tutti in un progetto. Gli spazi <strong>Privato</strong>, <strong>Team</strong> e <strong>Canale</strong> sono aperti solo alle persone e agli agenti che aggiungi.",
+        "Seleziona gli <strong>Agenti</strong> che devono poter leggere e scrivere al suo interno.",
+        "Premi <strong>Crea spazio</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Cambiare chi è in uno spazio",
+      "text": [
+        "Apri lo spazio e premi <strong>Condivisione e impostazioni</strong> (il pulsante con i cursori nella barra degli strumenti), oppure scegli <strong>Condivisione e impostazioni…</strong> dal suo menu. Lì cambi nome, descrizione e visibilità, aggiungi o rimuovi <strong>Persone con accesso</strong> e <strong>Agenti con accesso</strong>, e attivi <strong>Limita la modifica</strong> così che solo le persone che elenchi possano cambiare qualcosa; gli altri possono comunque leggere. Ogni modifica viene salvata appena la fai."
+      ]
+    },
+    "create": {
+      "title": "Creare un documento, un foglio di calcolo o un wireframe",
+      "steps": [
+        "Apri la cartella in cui deve andare.",
+        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Foglio di calcolo</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
+        "Digita un titolo. Un nuovo documento si apre nell’editor; un foglio di calcolo o un wireframe si apre pronto all’uso."
+      ],
+      "after": [
+        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per ciascuna di esse."
+      ]
+    },
+    "write": {
+      "title": "Scrivere e pubblicare un documento",
+      "steps": [
+        "Apri il documento e premi <strong>Modifica</strong>.",
+        "Scrivi. Titoli, elenchi, tabelle, link e immagini funzionano tutti, e le tue modifiche si salvano mentre digiti.",
+        "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare."
+      ],
+      "items": [
+        "<strong>Bozze.</strong> Un documento contrassegnato come <strong>Bozza</strong> non è ancora pubblicato. La ricerca lo trova solo una volta pubblicato.",
+        "<strong>Etichette.</strong> Digita le etichette sotto il testo; una virgola o uno spazio trasforma ciascuna in un tag con cui puoi trovare i documenti.",
+        "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>.",
+        "<strong>Allegati.</strong> <strong>Aggiungi allegato</strong> in fondo a un documento vi aggiunge un file, senza metterlo nella cartella.",
+        "<strong>Assistente.</strong> Il pulsante <strong>Assistente</strong> in alto a destra apre un agente accanto al documento. Legge il documento su cui ti trovi e può modificarlo per te, attraverso lo stesso Modifica e salva che usi tu."
+      ]
+    },
+    "files": {
+      "title": "Caricare file e aprirli",
+      "steps": [
+        "Apri una cartella e scegli <strong>Nuovo</strong> → <strong>Carica…</strong>, oppure trascina i file dal tuo computer nella cartella.",
+        "Segui l’avanzamento del caricamento in fondo alla cartella. Puoi caricare fino a 500 file, e 5 GB, alla volta."
+      ],
+      "items": [
+        "<strong>Anteprime.</strong> PDF, immagini, video, audio e file di testo si aprono in Documenti. I file di Office, i libri e gli altri file lunghi si aprono come anteprima di testo leggibile che puoi cercare; scarica il file per il suo layout originale.",
+        "<strong>File di fogli di calcolo.</strong> Un file .xlsx, .csv o .tsv caricato diventa un foglio di calcolo che puoi modificare qui. Vedi <spreadsheets>Fogli di calcolo</spreadsheets>.",
+        "<strong>File di testo.</strong> I file Markdown, HTML e di testo semplice si possono modificare sul posto con <strong>Modifica Markdown</strong>, <strong>Modifica HTML</strong> o <strong>Modifica file di testo</strong>.",
+        "<strong>Una nuova versione di un file.</strong> Scegli <strong>Carica nuova versione…</strong> dal menu del file. Le versioni precedenti restano nella sua cronologia.",
+        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Visualizza contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto."
+      ],
+      "after": [
+        "La ricerca legge il testo di ciò che carichi. Il <strong>Mostra info</strong> di un file indica se è già <strong>Ricercabile</strong>, e perché no quando non lo è — per esempio una bozza, un’immagine senza testo, o un file troppo grande da leggere."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe",
+      "text": [
+        "Un wireframe è uno schizzo cliccabile di un sito web o di un’app: pagine tra cui puoi passare cliccando, disegnate come <strong>Schede</strong> o <strong>Righe</strong>. Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong>, poi premi <strong>Modifica con agente</strong> e di’ cosa cambiare; un agente lo modifica in una conversazione che vedi solo tu, e chiunque apra il wireframe vede il risultato salvato. <strong>Scarica .wf.zip</strong> lo esporta, e caricare quel file lo riporta come wireframe modificabile."
+      ]
+    },
+    "versions": {
+      "title": "Tornare a una versione precedente",
+      "steps": [
+        "Apri il menu del documento e scegli <strong>Cronologia versioni</strong>, oppure premi il pulsante con l’orologio in fondo a un documento aperto.",
+        "Scegli una versione. Le due colonne mostrano cosa diceva e cosa dice il documento ora, con le differenze evidenziate.",
+        "Premi <strong>Ripristina come nuova versione</strong> per riportarla. Il testo attuale resta anche nella cronologia, quindi non si perde nulla."
+      ],
+      "after": [
+        "<strong>Dai un nome a questa versione…</strong> nel menu di modifica di un documento assegna un nome alla versione attuale, così l’elenco ha ancora senso un mese dopo. La cronologia di un file ti permette di scaricare qualsiasi versione precedente."
+      ]
+    },
+    "comments": {
+      "title": "Commenti e note",
+      "items": [
+        "I <strong>commenti</strong> stanno sotto il documento. Scrivi in <strong>Aggiungi un commento…</strong>, rispondi, reagisci, e <strong>Risolvi</strong> una discussione quando è completata; <strong>Riapri</strong> la riporta.",
+        "Le <strong>note</strong> appartengono a un passaggio. Seleziona del testo e premi <strong>Aggiungi nota</strong>; il passaggio resta evidenziato. Se qualcuno elimina in seguito quel testo, la nota resta nell’elenco, contrassegnata come orfana."
+      ],
+      "after": [
+        "Gli agenti leggono commenti e note, e possono scriverli, così puoi lasciare una nota per un agente sulla frase esatta che intendi."
+      ]
+    },
+    "sharing": {
+      "title": "Chi può vedere cosa",
+      "text": [
+        "Dove vive un documento decide chi può vederlo. Apri <strong>Mostra info</strong>, oppure <strong>Condivisione…</strong> nel suo menu, per vedere la risposta per qualsiasi documento in parole semplici."
+      ],
+      "items": [
+        "<strong>I miei Documenti</strong> — solo tu, più chiunque con cui condividi un documento.",
+        "<strong>I Docs di un progetto</strong> — tutti nel progetto. Per cambiare chi li vede, cambi i membri del progetto; non esiste una condivisione separata.",
+        "<strong>Uno spazio</strong> — le persone che la sua visibilità e le sue impostazioni consentono.",
+        "<strong>I documenti di un agente</strong> — le persone che possono vedere quell’agente."
+      ]
+    },
+    "share": {
+      "title": "Condividere un documento da I miei Documenti",
+      "steps": [
+        "Fai clic destro sul documento, sul file o sulla cartella e scegli <strong>Condivisione…</strong>.",
+        "Scegli una persona in <strong>Aggiungi una persona…</strong>.",
+        "Scegli <strong>Può visualizzare</strong> per permettere di leggerlo e scaricarlo, oppure <strong>Può modificare</strong> per permettere anche di cambiarlo.",
+        "Premi <strong>Fine</strong>. Lo vedono subito in <strong>Condivisi con me</strong>; nessuno deve approvarlo."
+      ],
+      "after": [
+        "Chi può modificare il tuo documento non può comunque condividerlo, spostarlo, pubblicarlo o eliminarlo. Le sue modifiche vengono salvate come versioni con il suo nome, e sei tu a pubblicarle. Condividere una cartella condivide tutto ciò che contiene, comprese le aggiunte future. I documenti condivisi non compaiono nella ricerca dell’altra persona."
+      ]
+    },
+    "links": {
+      "title": "Inviare un link",
+      "text": [
+        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong> in cima a un documento aperto fa lo stesso, e su un telefono apre il foglio di condivisione del telefono. Un link non concede mai l’accesso: lo possono aprire solo le persone che già possono vedere il documento."
+      ]
+    },
+    "organise": {
+      "title": "Rinominare, spostare ed eliminare",
+      "text": [
+        "Fai clic destro su qualsiasi documento o cartella — oppure premi il suo pulsante <strong>⋯</strong>, o tienilo premuto su uno schermo touch — per il suo menu."
+      ],
+      "items": [
+        "<strong>Rinomina</strong> (F2) ne cambia il nome sul posto.",
+        "<strong>Sposta in…</strong> apre un selettore di cartelle. Puoi anche trascinare gli elementi su una cartella. Se lo spostamento cambierebbe chi può vederlo, Nessie te lo dice e chiede prima.",
+        "<strong>Elimina</strong> chiede una volta per un singolo documento o una piccola cartella. Eliminare una cartella con più contenuto, o più elementi insieme, chiede una seconda volta, perché elimina tutto ciò che contiene per tutti. L’eliminazione non può essere annullata."
+      ]
+    },
+    "bulk": {
+      "title": "Scaricare, spostare o eliminare più elementi insieme",
+      "steps": [
+        "Apri la cartella e premi <strong>Seleziona documenti</strong>.",
+        "Seleziona gli elementi che vuoi, oppure <strong>Seleziona tutto</strong>.",
+        "Premi <strong>Scarica ZIP</strong>, <strong>Sposta in…</strong> o <strong>Elimina</strong>."
+      ],
+      "after": [
+        "Uno ZIP contiene fino a 500 elementi e 60 MiB. Le cartelle arrivano con tutto ciò che contengono e che puoi vedere. I documenti arrivano come Markdown o HTML, i fogli di calcolo come .xlsx, i wireframe come .wf.zip e i file come sono stati caricati. Se un elemento non riesce a essere spostato o eliminato, gli altri restano fatti e puoi riprovare con il resto."
+      ]
+    },
+    "phone": {
+      "title": "Sul tuo telefono",
+      "text": [
+        "Documenti funziona allo stesso modo su un telefono. Le cartelle si aprono una alla volta; <strong>Nuovo</strong> → <strong>Carica…</strong> aggiunge foto e file dal telefono alla cartella in cui sei, e <strong>Condividi link</strong> invia un documento attraverso il foglio di condivisione del telefono."
+      ]
+    },
+    "project": {
+      "title": "I Docs di un progetto",
+      "text": [
+        "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto."
+      ]
+    },
+    "agents": {
+      "title": "Agenti e documenti",
+      "text": [
+        "Gli agenti usano Documenti come le persone, e non vedono mai più di quanto sia loro consentito: un agente legge uno spazio solo quando la visibilità o le impostazioni dello spazio glielo permettono."
+      ]
+    },
+    "agentsRead": {
+      "title": "Chiedere a un agente di leggere o scrivere",
+      "text": [
+        "In una conversazione, chiedi a un agente di trovare, leggere, riassumere o scrivere un documento. Cerca tra i documenti che può leggere, li apre e risponde in base a essi. Quando scrive un nuovo documento, una finestra mostra il testo che arriva mentre l’agente lo scrive; premi <strong>Nascondi</strong> per continuare a lavorare mentre finisce, oppure <strong>Interrompi — nulla viene salvato</strong> per annullare. Quando viene salvato, <strong>Apri documento</strong> ti porta lì."
+      ]
+    },
+    "agentsReview": {
+      "title": "Rivedere ciò che un agente ha cambiato",
+      "text": [
+        "Un documento che un agente ha redatto è contrassegnato come <strong>Bozza dell’agente</strong>, e la barra degli strumenti della cartella mostra <strong>Da revisionare</strong> con il numero di quelli in attesa. Apri un documento e premi <strong>Rivedi modifiche</strong> per vedere cosa è cambiato, <strong>Richiedi modifiche</strong> per dirlo all’agente in un commento, oppure <strong>Pubblica</strong>. Ogni modifica di un agente è una versione, quindi puoi sempre ripristinarne una precedente."
+      ]
+    },
+    "agentsLive": {
+      "title": "Vedere chi c’è in un documento",
+      "text": [
+        "Quando altri — persone o agenti — hanno aperto lo stesso documento o foglio di calcolo, le loro immagini compaiono in cima, e la loro posizione nel testo è evidenziata. Passa sopra un’immagine per vedere dove si trovano."
+      ]
+    },
+    "triggers": {
+      "title": "Avvisare un agente quando un documento cambia",
+      "text": [
+        "Un agente può rivedere i documenti di un progetto ogni volta che qualcuno li salva — controllando un contratto, aggiornando un riassunto o dicendo a un canale cosa è cambiato."
+      ],
+      "steps": [
+        "Nei Docs di un progetto, oppure in uno spazio che tutti nell’organizzazione possono vedere, fai clic destro su una cartella, un documento o un file e scegli <strong>Avvisa un agente quando questo cambia…</strong>.",
+        "Scegli l’agente e il canale in cui riferisce.",
+        "Scegli cosa lo sveglia: documenti, file o entrambi, a ogni <strong>Salvataggio</strong> oppure solo a una <strong>Pubblicazione</strong>.",
+        "Imposta la <strong>Finestra di calma</strong>: quanto tempo attende l’agente dopo il primo salvataggio, così una raffica di modifiche diventa un’unica revisione.",
+        "Scrivi le <strong>Istruzioni</strong> dell’agente e salva."
+      ],
+      "after": [
+        "Il documento mostra poi <strong>Inviato a</strong> l’agente per la revisione, e <strong>Revisionato da</strong> quando l’ha esaminato; <strong>Apri discussione di revisione</strong> nel suo menu apre la conversazione. Lo metti in pausa o lo modifichi in <strong>Admin</strong> → <strong>Automazioni</strong>. L’agente non si risveglia mai per le proprie modifiche, e i fogli di calcolo non lo risvegliano."
+      ]
+    },
+    "sync": {
+      "title": "Conservare una copia sul tuo computer",
+      "text": [
+        "Con l’app Nessie Computer, una cartella sul tuo computer può contenere una copia dei documenti del tuo team che resta sincronizzata in entrambe le direzioni. Vedi <folderSync>Sincronizzare i documenti sul tuo computer</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Il significato dei termini",
+      "items": [
+        "<strong>Bozza</strong> — non ancora pubblicato. La ricerca lo trova una volta pubblicato.",
+        "<strong>Bozza dell’agente</strong> — un agente lo ha scritto o modificato, e una persona non lo ha ancora rivisto.",
+        "<strong>Da revisionare</strong> — bozze degli agenti in questa cartella che attendono te.",
+        "<strong>Ricercabile</strong> — la ricerca può trovarlo. <strong>Indicizzazione…</strong> significa che viene letto; <strong>Non indicizzato</strong> spiega perché non può essere trovato.",
+        "<strong>Può visualizzare</strong> / <strong>Può modificare</strong> — ciò che può fare chi hai condiviso con lui.",
+        "<strong>Sincronizzato con</strong> — una copia di questi documenti è conservata su un computer."
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "I documenti appartengono a un solo team. Qui non compare nulla di un altro team, nemmeno per proprietari e amministratori dell’organizzazione.",
+        "Un documento eliminato non può essere ripristinato. Uno archiviato scompare dalla sua cartella, ma le sue versioni restano conservate.",
+        "Gli agenti seguono lo stesso accesso delle persone. Un agente che non può entrare in uno spazio non può leggerne il contenuto, chiunque lo chieda.",
+        "Le app IA collegate, come ChatGPT e Claude, possono leggere e modificare i tuoi documenti come te. Vedi <connect>Collegare ChatGPT e Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documenti nella vista Colonne: Sfoglia, I miei Documenti e il menu della cartella Lancio affiancati.",
+      "caption": "Colonne: ogni cartella si apre accanto a quella da cui arrivi."
+    },
+    "tree": {
+      "alt": "Documenti nella vista Albero, con il documento Piano di lancio aperto accanto all’albero delle cartelle.",
+      "caption": "Albero: ogni cartella a sinistra, il documento aperto a destra."
+    },
+    "list": {
+      "alt": "La vista Elenco di una cartella, con data di modifica, dimensione e tipo per ogni elemento.",
+      "caption": "Elenco: una cartella, con date, dimensioni e tipi."
+    },
+    "newSpace": {
+      "alt": "La finestra Crea spazio con Nome, le scelte di Visibilità e Agenti.",
+      "caption": "Crea spazio: un nome, chi può vederlo e quali agenti possono lavorarci dentro."
+    },
+    "newMenu": {
+      "alt": "Il menu Nuovo: Cartella, Documento, Foglio di calcolo, Wireframe e Carica.",
+      "caption": "Nuovo aggiunge una cartella, un documento, un foglio di calcolo o un wireframe, oppure carica file."
+    },
+    "archive": {
+      "alt": "Il contenuto di un archivio elencato in una finestra, con un pulsante Estrai.",
+      "caption": "Guarda dentro un archivio, poi estrailo in una cartella accanto."
+    },
+    "versions": {
+      "alt": "Cronologia versioni che confronta una versione precedente del Piano di lancio con quella attuale.",
+      "caption": "La cronologia versioni evidenzia ciò che è cambiato. Ripristina come nuova versione riporta indietro una precedente."
+    },
+    "share": {
+      "alt": "La finestra Condividi per Piano di lancio, con una persona che può modificare.",
+      "caption": "Condividi da I miei Documenti: scegli una persona e se può visualizzare o modificare."
+    },
+    "menu": {
+      "alt": "Il menu di un documento: Apri, Modifica, Mostra info, Condivisione, Cronologia versioni, Rinomina, Sposta in, Copia link ed Elimina.",
+      "caption": "Fai clic destro su qualsiasi documento o cartella per il suo menu."
+    },
+    "select": {
+      "alt": "Selezione di elementi in una cartella, con due elementi spuntati e i pulsanti Scarica ZIP, Sposta in ed Elimina.",
+      "caption": "Seleziona documenti: scarica uno ZIP, sposta o elimina più elementi insieme."
+    },
+    "phoneFolder": {
+      "alt": "Una cartella di documenti su un telefono.",
+      "caption": "Una cartella su un telefono."
+    },
+    "phoneDocument": {
+      "alt": "Un documento aperto su un telefono, con Condividi link in alto e Modifica in basso.",
+      "caption": "Un documento su un telefono, con Condividi link."
+    },
+    "project": {
+      "alt": "I Docs di un progetto, con le sue cartelle nel menu del progetto e una cartella vuota pronta per i file.",
+      "caption": "I Docs di un progetto: la stessa cartella di Documenti, dentro il progetto."
+    }
+  }
+}

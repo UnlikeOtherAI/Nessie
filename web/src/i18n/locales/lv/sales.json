@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Lielākā daļa pārdošanas dienas nav pārdošana. Tā ir saraksta veidošana, pirmās ziņas rakstīšana, atcerēšanās par turpmākajiem soļiem un izpēte par to, ko uzņēmums dara, pirms zvana. Nessie aģenti veic šo daļu. Jūsu pārdevēji paturē to, kam vajadzīga persona: sarunu ar kādu, kas ir gatavs.",
+    "Tāpēc tā nav tikai ietaupījums. Komanda, kas vairs pati neveic gaitas, vienā dienā sarunājas ar vairāk siltiem potenciālajiem klientiem nekā iepriekš vienā nedēļā, un siltais potenciālais klients, ar kuru laikus sazinās, pārvēršas. Paturiet savu pārdošanas komandu; dodiet tai aģentus; un vērojiet, kā sarunu skaits pieaug."
+  ],
+  "legwork": {
+    "title": "Gaitas, ko veic aģenti",
+    "items": [
+      "<strong>Potenciālo klientu saraksti no izpētes.</strong> Nosauciet tirgu — katru amatniecības alus krogu valstī, katru arhitektūras biroju reģionā —, un aģenti lasa katalogus, tīmekļa vietnes un sociālo tīklu lapas un veido sarakstu CRM ar to, ko katrs potenciālais klients jau pērk.",
+      "<strong>Pirmais kontakts tā, kā izvēlaties.</strong> Vispirms īsziņa, e-pasts, zvans no paša aģenta numura. Stratēģija tiek saskaņota ar jūsu pārdevējiem kanālā <code>#sales</code>, un katra izsūtne aiziet, kad persona to apstiprina.",
+      "<strong>Turpmākie soļi, kas nekad nenokavējas.</strong> Uz katru atbildi atbild un uz katru klusumu seko dienā, ko esat noteicis. “Vai varam jums nosūtīt e-pastu ar mūsu piedāvājumu?” kļūst par piedāvājumu, kas tiek nosūtīts, kad potenciālais klients saka jā.",
+      "<strong>Piedāvājumi, kas atbilst jūsu krājumiem.</strong> Pirms piedāvājuma aiziet, aģents nolasa jūsu krājumu sistēmu, tāpēc tas nekad nesola produktu, kura vairs nav.",
+      "<strong>Siltie potenciālie klienti nodoti cilvēkiem.</strong> Brīdī, kad potenciālais klients ir ieinteresēts, aģents nodod sarunu pārdevējam ar visu vēsturi un paliek malā."
+    ]
+  },
+  "research": {
+    "title": "Izpēte un iepirkumu novērošana",
+    "text": "Daļa darba netiek pārdota; tas tiek atrasts. Pasakiet savam pārdošanas aģentam izpētīt visu Lielbritānijā, un tas to dara: ielādē katru pašvaldību un administratīvo apgabalu, sakārto katra iepirkumu portālu un pārbauda tos pēc jūsu iestatītā grafika, izmantojot savu <browsers>pārlūkprogrammu</browsers>. Lūdziet tam novērot arī lielākos uzņēmumus, un tas lasa to paziņojumus par visu, kam vajadzīgs tas, ko jūs darāt. Kad celtniecības uzņēmums vai arhitektūras birojs ienāk pirmdien, iepirkumi, kuru vērts pieteikties, jau ir sagatavoti un gaida, un persona, kas atbild, apstiprina tos, kuru dēļ jācīnās.",
+    "demo": {
+      "source": "Portāli · 317 pašvaldības",
+      "query": "jūsu nozare",
+      "found": ["Leeds CC · pamatskolas paplašinājums", "Bristol CC · bibliotēkas atjaunošana", "Kent CC · 40 māju ietvarlīgums"],
+      "chip": "4 priekšlikumi sagatavoti plkst. 08:00"
+    }
+  },
+  "people": {
+    "title": "Jūsu pārdevēji paliek atbildīgi",
+    "text": "Nessie ir pirmkārt saziņas platforma. Stratēģija ir saruna starp jūsu pārdevējiem un aģentiem kanālā, nevis iestatījums. Aģenti piedāvā izsūtni; persona to apstiprina. Atbilde, par kuru aģents nav pārliecināts, tiek pacelta pavedienā. Kad kāds izlabo aģentu, viņš var lūgt tam saglabāt mācību, un vēlāk darbs tajā pašā telpā var no tās smelties. Mācība ir piezīme, ko aģents izlasa, nevis pārmācīts modelis. Neviens nav ārpus cikla, un neviens nav jāzaudē darbs.",
+    "items": [
+      "Katru sazināšanās izsūtni un katru piedāvājumu apstiprina persona.",
+      "Katra ziņa, ko aģents nosūtījis, ir CRM ierakstā un pavedienā, lai ikviens komandā to varētu izlasīt.",
+      "Potenciālais klients, kas lūdz cilvēku, to saņem ar pilnu vēsturi."
+    ]
+  },
+  "setup": {
+    "title": "Iestatiet savu pirmo izpētes aģentu",
+    "text": "Sāciet ar kaut ko, kas jums jau ir: izklājlapu ar uzņēmumiem Dokumentos. Izpētes aģents to nolasa, pārbauda katru uzņēmumu tīmeklī, glabā atrasto CRM un raksta pirmo ziņu katram, kas ir vērts sazināties. Ziņas gaida personu Izejošajās ziņās.",
+    "steps": [
+      "Izveidojiet koplietotu aģentu un pasakiet tam darbu: izpētīt, ierakstīt, sagatavot, nekad nesūtīt.",
+      "Kopīgojiet mapi ar savu sarakstu un savu piedāvājumu ar aģentu un ļaujiet tam meklēt tīmeklī.",
+      "Ļaujiet tam lasīt un rakstīt CRM ierakstus, lai katrs fakts tiktu glabāts kopā ar savu avotu.",
+      "Pievienojiet to e-pasta kanālam, no kura ziņas aizietu, ar lomu, kas palīdz tikai pēc pieprasījuma.",
+      "Lūdziet tam apstrādāt vienu uzņēmumu. Pārbaudiet ierakstu un ziņu, izlabojiet, kas nav pareizs, un tad lūdziet vairāk."
+    ],
+    "figure": {
+      "alt": "Izejošās ziņas: sagatavoti e-pasti pārskatīšanai, viens atvērts ar to, kāpēc aģents izvēlējās šo personu, ko tas atrada un tā pierādījumus.",
+      "caption": "Katra ziņa gaida Izejošajās ziņās kopā ar aģenta iemesliem un pierādījumiem. Persona to nosūta, nosūta atpakaļ pārrakstīšanai vai izlaiž."
+    },
+    "guide": "Katru soli ar precīziem slēdžiem un to, kā izskatās labs pētījums, skatiet <guide>Iestatīt pārdošanas izpētes aģentu</guide>."
+  },
+  "see": {
+    "title": "Skatiet to savā nozarē",
+    "text": "Lapa <brewery>alus darītava</brewery> seko stratēģijai, kas sākas ar īsziņām katram krogam valstī; lapas <architects>arhitektūras birojam</architects> un <builders>celtniekam</builders> novēro pašvaldības un iepirkumus; lapa <recruiters>personāla atlase</recruiters> meklē dažās naktīs. Tie paši mehānismi darbojas uz <crm>CRM, tālruņa numuriem un koplietotām pastkastēm</crm>.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}

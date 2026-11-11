@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Jede Antwort eines Agenten wird von einem KI-Modell verfasst. Bei Nessie ist das normalerweise ein Modell, das Ihre Organisation bereitstellt und mit Teamguthaben bezahlt. Viele Teams zahlen aber bereits für Codex oder Claude Code, und manche betreiben eigene Modelle auf eigenen Computern. Mit Nessie Computer können Ihre Agenten beides nutzen.",
+    "Der Agent bleibt derselbe. Seine Anweisungen, Werkzeuge, Berechtigungen, Erinnerungen und Unterhaltungen bleiben in Nessie. Nessie entscheidet weiterhin, was er lesen und tun darf. Nur das Verfassen der Antworten wird verlagert: zu Ihrem bezahlten Tarif oder zu einem von Ihnen betriebenen Modell."
+  ],
+  "ways": {
+    "title": "Zwei Möglichkeiten mit unterschiedlichen Ergebnissen",
+    "items": [
+      "<strong>Ihr eigener KI-Tarif.</strong> Codex oder Claude Code ist auf einem Ihrer Computer angemeldet. Nessie Computer übergibt dem Programm jede Anfrage. Das Programm sendet sie dann im Rahmen Ihres Tarifs an OpenAI oder Anthropic. Das Modell läuft weiterhin in deren Cloud. Anders ist nur, wer bezahlt: Ihr Tarif statt einer Nessie-Gebühr oder Teamguthaben.",
+      "<strong>Ein selbst betriebenes Modell.</strong> Die Modellgewichte laufen auf Hardware, die Sie kontrollieren: mit Ollama oder einem beliebigen Server, der die OpenAI Chat API unterstützt – etwa llama.cpp, LM Studio, vLLM oder einem eigenen Server wie Strata. Der Server kann auf dem Computer selbst oder auf einem anderen Gerät in Ihrem Büronetzwerk laufen. Anfragen gehen von Nessie Computer direkt an diesen Server und nirgendwo sonst hin."
+    ],
+    "after": "In beiden Fällen enthält die Anfrage den für die Aufgabe nötigen Kontext, damit sie den richtigen Computer erreicht. Wählen Sie ein selbst betriebenes Modell, wenn die Inhalte kein KI-Unternehmen erreichen sollen. Wählen Sie einen Tarif, wenn Sie ein leistungsstarkes Modell verwenden möchten, für das Sie bereits bezahlen.",
+    "figure": {
+      "alt": "Der KI-Tab von Nessie Computer: Claude Code ist angemeldet und für das Team verfügbar, Codex ist nicht installiert und ein Modellserver namens Studio GPU ist online.",
+      "caption": "Beide Möglichkeiten in einem Fenster: Claude Code läuft über den Tarif seines Besitzers, dazu ein Modellserver auf demselben Computer."
+    }
+  },
+  "how": {
+    "title": "So funktioniert es",
+    "text": "Nessie Computer läuft auf Ihrem Gerät und bleibt mit Nessie verbunden. Benötigt der Agent eine Antwort, erstellt Nessie die Anfrage und leitet sie über diese Verbindung weiter. Nessie Computer übergibt sie an das Programm oder den Modellserver und sendet die Antwort zurück. Sie müssen dafür nichts in Ihrem Netzwerk für das Internet öffnen.",
+    "items": [
+      "Das Modell verfasst nur die Antwort. Möchte es ein Werkzeug verwenden, führt Nessie dieses mit den Berechtigungen des Agenten aus – genauso wie bei jedem anderen Modell.",
+      "Es gibt keinen Ersatzweg. Ist der Computer ausgeschaltet oder das Modell nicht verfügbar, erklärt der Agent den Grund und wartet. Er wechselt nie unbemerkt zu einem Cloud-Modell.",
+      "Ein Computer, eine Warteschlange. Anfragen aller Personen, die diesen Computer verwenden, werden nacheinander bearbeitet."
+    ]
+  },
+  "setup": {
+    "title": "In fünf Schritten einrichten",
+    "steps": [
+      "Ein Organisationsinhaber oder eine Administration öffnet <strong>Admin</strong> › <strong>KI-Modelle</strong> und aktiviert <strong>KI auf eigenen Computern</strong>.",
+      "Installieren Sie Nessie Computer auf dem Gerät und fügen Sie es Ihrem Team hinzu.",
+      "Codex oder Claude Code, sofern dort angemeldet, erscheint automatisch im Tab <strong>KI</strong>. Für einen Modellserver wählen Sie <strong>Modellserver hinzufügen</strong>, vergeben einen Namen und tragen seine Adresse ein. Geben Sie an, ob er auf diesem Computer oder in Ihrem lokalen Netzwerk läuft.",
+      "Öffnen Sie bei Ihrem Agenten <strong>Einstellungen</strong> › <strong>Modell</strong>, wählen Sie unter <strong>Ihre Computer</strong> das Modell aus und speichern Sie die Einstellung.",
+      "Stellen Sie dem Agenten eine kurze Frage und prüfen Sie, ob auf seiner Seite der Computer genannt wird, auf dem er läuft."
+    ],
+    "figure": {
+      "alt": "Der KI-Tab von Nessie Computer mit dem Formular Modellserver: ein Name, die Adresse des Servers und der Ort, an dem er läuft.",
+      "caption": "Fügen Sie einen Modellserver in Nessie Computer über seine Adresse hinzu. Jeder Server, der die OpenAI Chat API unterstützt, ist geeignet."
+    }
+  },
+  "control": {
+    "title": "Wer entscheidet",
+    "items": [
+      "Die Organisation entscheidet, ob die Mitarbeitenden überhaupt KI auf ihren eigenen Computern nutzen dürfen. Sie kann dies für alle Teams verbindlich festlegen.",
+      "Nur der Besitzer des Computers wählt dessen KI aus, und nur für die eigenen Agenten. Mit der Auswahl und dem Speichern erteilen Sie die Freigabe.",
+      "Ein Team-Agent läuft nur dann auf dem Computer einer Person für deren Teammitglieder, wenn diese Person den Computer mit dem Team teilt. Die Freigabe kann jederzeit beendet werden."
+    ]
+  },
+  "see": {
+    "title": "Einrichtung",
+    "text": "Die Schritt-für-Schritt-Anleitung mit passenden Adressen und Erklärungen zu allen Status finden Sie unter <guide>KI-Modelle auf eigenen Computern</guide>. Wie Sie die App installieren, steht unter <setup>Nessie Computer einrichten</setup>.",
+    "cta": "Einladung anfragen"
+  }
+}

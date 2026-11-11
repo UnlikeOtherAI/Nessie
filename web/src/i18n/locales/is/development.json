@@ -1,0 +1,46 @@
+{
+  "intro": "Hugbúnaðarteymi tapa heilum dögum í bilinu milli áætlunar og virks kóða: við að breyta áætluninni í verkmiða, setja upp hvert verkefni og bíða eftir forritunaraðstoð sem hætti fyrir tveimur klukkustundum til að spyrja einnar spurningar sem enginn sá. Í Nessie skrifar umboðsmaður sem þú kallar CTO verkmiðana, vinnur að þeim á þínum eigin tölvum með Claude Code eða Codex og sendir þér allar spurningar sínar, hvar sem þú ert.",
+  "plan": {
+    "title": "CTO breytir áætlun í verkmiða",
+    "text": "Segðu CTO hvað þú vilt láta byggja, í samtali þess eða á rás verkefnisins. Það spyr um það sem það þarf að vita og skrifar síðan verkmiðana á verkefnaborðið þitt — með lýsingum, gátlistum, merkimiðum og í réttan dálk — svo þú getir lesið þá áður en nokkuð hefst. Ef það hefur heimild sem verkefnastjóri getur það líka sett upp ný borð, dálka og verkflæði verkmiða með þér, með nákvæmlega sömu réttindi og þú og engin umfram þau."
+  },
+  "machines": {
+    "title": "Verkmiðar fara í þínar eigin tölvur",
+    "text": "Verkið hefst þegar þú segir til um það. Úthlutaðu verkmiða til CTO eða færðu hann í dálkinn sem verkflæðið sækir verk úr. Þá opnar það Claude Code, Codex eða annað uppsett verkfæri á einni af tölvunum sem það má nota: smíðatölvunni á skrifstofunni, Linux-tölvu eða fartölvunni þinni. Það vinnur í kóðageymslunni þinni með verkfærunum og innskráningunum á þeirri tölvu, fylgir verkflæðinu sem Project Manager setti upp með þér og færir verkmiðann áfram þegar því er lokið.",
+    "steps": [
+      "<strong>Skipuleggja.</strong> Þú lýsir verkinu; CTO skrifar verkmiðana.",
+      "<strong>Úthluta.</strong> Þú úthlutar verkmiða eða dregur hann í dálkinn sem sækir verk.",
+      "<strong>Byggja.</strong> CTO opnar forritunarlotu á tölvu sem það má nota.",
+      "<strong>Svara.</strong> Það spyr áður en það keyrir skipun eða breytir skrám; þú samþykkir í Dev.",
+      "<strong>Yfirfara.</strong> Verkmiðinn færist í Yfirferð og þú skoðar niðurstöðuna."
+    ]
+  },
+  "dev": {
+    "title": "Fylgstu með öllum lotum í beinni og svaraðu þeim",
+    "text": "Dev er glugginn inn í allt þetta. Þar eru taldar upp allar forritunarlotur á tölvunum sem þú hefur aðgang að, og þær sem bíða eftir þér birtast fyrst. Opnaðu lotu til að sjá samtalið, skipanirnar og breytingarnar jafnóðum. Þegar Claude Code vill keyra skipun, breyta skrám, spyrja spurningar eða þarf API-lykil birtist spjaldið hér: samþykktu eða hafnaðu, svaraðu eða skrifaðu hvað það eigi að gera í staðinn. Lykill sem þú límir inn fer beint í tölvuna og aldrei inn í samtalið. Þú færð tilkynningu í tölvuna eða símann þegar lota þarfnast þín, lýkur eða mistekst."
+  },
+  "computers": {
+    "title": "Nessie Computer: þín tölva, þínar reglur",
+    "text": "Nessie Computer er lítið forrit sem gerir Mac-, PC- eða Linux-tölvu að tölvu sem CTO getur unnið á. Það tengist Nessie út á við, svo ekkert tengist inn á netið þitt, og tölvan sjálf ræður öllu sem forritið leyfir.",
+    "items": [
+      "<strong>Þú velur hverju það má snerta.</strong> Möppur, forrit og vefsvæði eru stillt á tölvunni. Claude Code og Codex mega keyra strax; önnur forrit biðja þig fyrst um leyfi.",
+      "<strong>Þú velur hverjir mega nota tölvuna.</strong> Hafðu hana eingöngu fyrir þig, tilgreindu fólk, deildu henni með verkefni eða leyfðu öllu teyminu að nota hana. Kveiktu eða slökktu á hverjum umboðsmanni fyrir sig.",
+      "<strong>Þú getur stöðvað hana hvenær sem er.</strong> Gerðu hlé á henni í tölvunni eða slökktu á henni í Nessie, og umboðsmenn hefja þá ekkert nýtt þar.",
+      "<strong>Eigin lotur birtast líka.</strong> Opin Claude Code- og Codex-samtöl á tölvunni birtast í Dev. Umboðsmenn geta lesið þau og sent skilaboð ef þú leyfir það."
+    ]
+  },
+  "today": {
+    "title": "Hvað virkar núna og hvað er á leiðinni",
+    "now": "<strong>Núna:</strong> CTO skrifar og vinnur verkmiða, verkflæði verkmiða eru sett upp með Project Manager, forritunarlotur keyra á Mac-, Windows- og Linux-tölvum, og hægt er að svara beiðnum um samþykki, spurningum og beiðnum um leyndarmál, deila tölvum og gera hlé á þeim. Hægt er að fylgjast með hverri lotu og svara henni á síðu tölvunnar í Admin › Tölvur.",
+    "coming": "<strong>Á leiðinni:</strong> Dev sem eigin hluti í hliðarstikunni er að verða aðgengilegt teymum í áföngum og er ekki enn komið inn á alla reikninga. Þar til það birtist hjá þér opnast sama lotusíða í Admin › Tölvur. CTO er umboðsmaður sem þú býrð til og lýsir sjálf(ur); tilbúinn umboðsmaður er ekki í boði enn."
+  },
+  "start": {
+    "title": "Byrjaðu",
+    "text": "Settu Nessie Computer upp á tölvunni þar sem verkið á að fara fram, búðu til CTO og settu upp verkflæði verkefnaborðsins. <guide>Þróunarleiðbeiningarnar</guide> fara yfir öll skrefin og <setup>Setja upp Nessie Computer</setup> fjallar um uppsetninguna.",
+    "cta": "Biðja um boð"
+  },
+  "figure": {
+    "alt": "Forritunarlota í Dev-hluta Nessie: Claude Code á smíðatölvu biður um að keyra próf verkefnisins og býður upp á hnappa til að samþykkja eða hafna.",
+    "caption": "Claude Code spyr áður en það keyrir skipun. Eigandinn svarar í Dev."
+  }
+}

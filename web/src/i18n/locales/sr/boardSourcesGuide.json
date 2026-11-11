@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Čemu služe povezani izvori",
+    "text": [
+      "Ako vaš posao već živi u GitHub-u, Jira-i, Linear-u ili Trello-u, ne morate ga seliti. Povežite ga s tablom, pa se njegovi problemi pojavljuju tamo kao zadaci pored Nessie-jevih, tako da ljudi i agenti rade s jedne table. Vi odlučujete da li tabla samo čita te zadatke ili ih može i menjati."
+    ]
+  },
+  "where": {
+    "title": "Gde ih pronaći",
+    "items": [
+      "Na tabli: <strong>Podesi</strong> → <strong>Podešavanja table…</strong> → <strong>Povezani izvori</strong>.",
+      "Na tabli sa izvorima, <strong>Podesi</strong> takođe navodi svaki izvor sa <strong>Sinhronizuj</strong>, i kaže kada je poslednji put ažuriran."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Morate biti član projekta, ili vlasnik ili administrator organizacije.",
+      "Potreban vam je nalog kod provajdera koji vidi taj rad. Sinhronizacija radi u vaše ime, pa tabla prikazuje ono što vaš nalog može da vidi.",
+      "Za GitHub, otvorite meni svog naloga → <strong>Vaša podešavanja</strong> → <strong>Povezani nalozi</strong> → <strong>Alati za projekte</strong>, pa povežite svoj nalog. Potreban mu je pristup repozitorijumu i dozvola za upravljanje njegovim webhook-ovima radi ažuriranja uživo. Umesto toga možete koristiti klasični lični pristupni token, sa <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Dodajte <code>admin:repo_hook</code> za ažuriranja uživo; bez njega Nessie proverava promene na svakih nekoliko minuta."
+    ]
+  },
+  "connect": {
+    "title": "Povežite izvor",
+    "steps": [
+      "Otvorite <strong>Podešavanja table…</strong> → <strong>Povezani izvori</strong> i izaberite <strong>Povežite izvor</strong>.",
+      "Pod <strong>Nalog</strong> izaberite nalog koji ste već povezali, ili povežite jedan: <strong>Prijavite se</strong> kod provajdera, nalepite ključ, ili za GitHub nalepite svoj <strong>Lični pristupni token</strong>.",
+      "Pod <strong>Šta uvesti</strong> izaberite repozitorijum, projekat, tablu ili tim.",
+      "Izaberite <strong>Dodaj izvor</strong>. Prva sinhronizacija počinje, a rad se pojavljuje na tabli."
+    ],
+    "after": [
+      "Tabla može imati više od jednog izvora, a njeni sopstveni Nessie zadaci ostaju na njoj uz njih."
+    ]
+  },
+  "mapping": {
+    "title": "Uskladite statuse, polja i ljude",
+    "text": [
+      "Posle prve sinhronizacije, podešavanja izvora pokazuju šta je Nessie pronašao, a vi odlučujete gde ide svaki deo:"
+    ],
+    "items": [
+      "<strong>Stanja</strong>: kojoj fazi kolone pripada svaki od statusa provajdera. Izaberite jednu <strong>Podrazumevanu</strong> po koloni, pa Nessie zna koji status da koristi kada pomerite karticu.",
+      "<strong>Polja</strong>: da li se svako polje provajdera uvozi, na primer kao oznake, ili je <strong>Nije uvezeno</strong>.",
+      "<strong>Ljudi</strong>: ko je kod provajdera ko u Nessie-ju. Ljudi se <strong>Usklađuju preko imejla</strong> tamo gde provajder deli adresu; izaberite ostale. Svako ko ostane <strong>Nije povezano</strong> zadržava svoje ime od provajdera na kartici.",
+      "<strong>Režim pisanja</strong>: <strong>Samo čitanje</strong> ostavlja provajdera da vodi, pa se pomeranje koje bi promenilo fazu zadatka odbija. <strong>Čitanje i pisanje</strong> dozvoljava da pomeranje na tabli pomeri problem i kod provajdera, pod nalogom koji ga je povezao."
+    ]
+  },
+  "sync": {
+    "title": "Držite ga ažurnim",
+    "text": [
+      "Svaki izvor kaže kako ostaje ažuran: <strong>Ažuriranje uživo</strong>, <strong>Proverava svakih</strong> nekoliko minuta, ili <strong>Samo ručna sinhronizacija</strong>. <strong>Sinhronizuj odmah</strong> preuzima promene odmah. Ako nešto pođe po zlu, izvor kaže šta je i uz to nudi popravku: <strong>Ponovo povežite</strong>, <strong>Poveži kao ja</strong>, <strong>Izmeni usklađivanje ispod</strong> ili <strong>Pokušaj ponovo odmah</strong>. <strong>Pauziraj</strong> i <strong>Nastavi</strong> zaustavljaju i ponovo pokreću sinhronizaciju."
+    ]
+  },
+  "watchers": {
+    "title": "Obavestite ljude kada se povezani rad menja",
+    "text": [
+      "<strong>Podešavanja table…</strong> → <strong>Pratioci</strong> navodi ljude koji dobijaju obaveštenje kada se povezani zadatak pomeri ili ponovo dodeli kod provajdera posle uvoza. Promene napravljene u Nessie-ju i Nessie-jevi sopstveni zadaci ih ne obaveštavaju."
+    ]
+  },
+  "linear": {
+    "title": "Linear timovi preko više tabli",
+    "text": [
+      "Linear veza može da uveze ceo tim ili izabrane Linear projekte, i da svaki projekat pošalje na sopstvenu tablu, u ovom projektu ili u drugom. Samo osoba koja je povezala Linear nalog može ovo da podesi. Na tim tablama Linear upravlja kolonama: njihovim nazivima, redosledom i novim stanjima prati Linear, a pomeranja koriste tačno Linear stanje."
+    ]
+  },
+  "remove": {
+    "title": "Uklonite izvor",
+    "text": [
+      "Izaberite <strong>Ukloni</strong> na izvoru. Njegovi zadaci ostaju na tabli kao obični zadaci i prestaju da se ažuriraju. Ništa se ne briše kod provajdera."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "items": [
+      "<strong>Spreman</strong>: sinhronizuje se normalno.",
+      "<strong>Pauzirano</strong>: sinhronizacija je zaustavljena dok je neko ne nastavi.",
+      "<strong>Provajder je prestao da prihvata ovu vezu</strong>: prijavite se ponovo preko <strong>Ponovo povežite</strong>.",
+      "<strong>Vlasnik naloga više nije aktivan član</strong>: neko drugi ga povezuje preko <strong>Poveži kao ja</strong>.",
+      "<strong>Nešto u njegovom usklađivanju traži odluku</strong>: novo stanje ili polje treba mesto.",
+      "<strong>Sinhronizacija stalno ne uspeva</strong>: pokušajte <strong>Pokušaj ponovo odmah</strong>; ako i dalje ne uspeva, proverite pristup naloga kod provajdera."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Povezani zadatak prikazuje ključ provajdera i link nazad do problema.",
+      "U režimu samo za čitanje provajder vodi status, zaduženog i naslov zadatka. Komentari napisani u Nessie-ju ostaju u Nessie-ju.",
+      "Prioritet i prilagođena polja se ne upisuju nazad kod provajdera.",
+      "Table GitHub Projects su samo za čitanje.",
+      "Uklanjanje table nudi da njene izvore premesti na drugu tablu zajedno sa zadacima; pogledajte <boards>Table i zadaci</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Trijaža novih GitHub problema",
+    "text": [
+      "Zamolite svog CTO-a ili Dizajnera agenata da izvrši trijažu novih problema iz povezanog GitHub repozitorijuma. Recite koju tablu da koristi, kako da bira oznake i prioritet i kada se duplikat može zatvoriti. Na primer: „Za nove Kelpie probleme označi greške i zahteve za funkcijama, postavi prioritet, i poveži i zatvori stvarne duplikate. Nesigurne duplikate ostavi otvorene. Samo trijaža; ništa ne implementiraj.“ Agent sam pronalazi projekat, repozitorijum i sopstveni identitet za vas; ne treba vam unutrašnji ID."
+    ],
+    "steps": [
+      "Povežite repozitorijum u <strong>Podešavanja table…</strong> → <strong>Povezani izvori</strong> sa <strong>Čitanje i pisanje</strong>. Nessie registruje ažuriranja uživo kada povezani GitHub nalog dozvoljava webhook-ove.",
+      "Pravilo mora zatražiti vlasnik ili administrator organizacije. U direktnom razgovoru CTO može da podesi sopstvene okidače kada njegov vlasnik uključi dozvolu <strong>Operater projekta</strong>. Ili zamolite Dizajnera agenata da podesi CTO-a. CTO već mora biti član javnog kanala tog projekta i imati alate za zadatke koji su mu potrebni.",
+      "Agent odgovara linkom do sačuvanog okidača. Otvorite ga da pregledate repozitorijum, uputstva i odredište. Isto pravilo je pod <strong>Admin</strong> → <strong>Automatizacije</strong>, sa događajem <strong>Novi GitHub problem</strong>. Pauzirajte ga ili izmenite tamo, ili zamolite agenta."
+    ],
+    "after": [
+      "Pravilo možete podesiti i sami: <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Novi okidač</strong>. Izaberite agenta, <strong>Događaj</strong>, pa <strong>Novi GitHub problem</strong>.",
+      "Kvalifikuju se samo problemi napravljeni posle instaliranja pravila. Uvoz starijih problema, komentara, izmena i ponovljenih webhook isporuka ne pokreće novu trijažu. Svaki novi problem dobija sopstveni razgovor u izabranom kanalu.",
+      "Agent može da uporedi zadatke projekta i da promeni oznake, prioritet, komentare i status zatvaranja dolazećeg problema. Oznake, komentari i zatvaranje se upisuju nazad u GitHub. Prioritet ostaje u Nessie-ju. Trijaža agentu ne daje pristup računaru niti pokreće rad na implementaciji."
+    ]
+  }
+}

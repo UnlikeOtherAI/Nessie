@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia nástenky",
+    "text": [
+      "Nástenka ukazuje prácu projektu ako tikety v stĺpcoch, takže každý vidí, čo čaká, čo sa pohybuje a čo uviazlo. Tiket je jedna úloha s jednou osobou alebo agentom, ktorý za ňu zodpovedá, a všetko o úlohe žije na tikete: popis, súbory, komentáre, kontrolný zoznam."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Nástenky</strong>. Každá nástenka je uvedená pod ním; predvolená nástenka projektu sa otvorí ako prvá.",
+      "Na telefóne otvorte projekt; nástenky sú pás na vrchu nástenky.",
+      "<strong>Vytvoriť nové</strong> → <strong>Tiket</strong> pridá tiket do ľubovoľného projektu a nástenky odkiaľkoľvek v aplikácii.",
+      "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Potrebujete projekt; pozri <projects>Projekty</projects>. Každý, kto môže otvoriť projekt, môže čítať jeho nástenky. Meniť nástenky, stĺpce, typy, štítky a polia môžu členovia projektu a vlastníci a správcovia organizácie."
+    ]
+  },
+  "boards": {
+    "title": "Nástenky",
+    "text": [
+      "Projekt môže mať viac nástenok, napríklad jednu na tím alebo jednu na druh práce. Každá nástenka má vlastné stĺpce, typy tiketov a štítky a zobrazuje iba tikety, ktoré sú na nej."
+    ]
+  },
+  "createBoard": {
+    "title": "Vytvorte nástenku",
+    "steps": [
+      "V zozname Projektov vyberte <strong>+</strong> vedľa <strong>Nástenky</strong>. Môžete tiež použiť <strong>Nastaviť</strong> → <strong>Nová nástenka…</strong> na ľubovoľnej nástenke, alebo <strong>Nová nástenka</strong> v <strong>Nastavenia</strong> → <strong>Nástenky</strong> projektu.",
+      "Zadajte <strong>Názov</strong> a ak chcete, aj ikonu. Ikona je to, ako sa nástenka zobrazuje v zozname Projektov.",
+      "V časti <strong>Stĺpce</strong> začnite so štandardnými stĺpcami, alebo skopírujte stĺpce inej nástenky.",
+      "Vyberte <strong>Vytvoriť nástenku</strong>. Nová nástenka sa otvorí."
+    ]
+  },
+  "boardSettings": {
+    "title": "Nastavenia nástenky",
+    "text": [
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Prepojené zdroje</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej."
+    ]
+  },
+  "columns": {
+    "title": "Stĺpce",
+    "text": [
+      "Vlastné nástenky používajú názvy stĺpcov, ktoré zvolíte. Ovládacie prvky na priradenie fázy a stavu zdroja sa zobrazujú iba vtedy, keď má táto nástenka pripojený zdroj. Existujúce stavy tiketov a pracovné postupy agentov zostávajú zachované, keď premenujete alebo preusporiadate stĺpce. Poradie v tomto zozname je poradie zľava doprava na nástenke."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia nástenky…</strong> → <strong>Stĺpce</strong>.",
+      "Ak chcete pridať stĺpec, napíšte názov vedľa <strong>Pridať stĺpec</strong> a potom zvoľte <strong>Pridať stĺpec</strong>. Emoji je voliteľné.",
+      "Stĺpec premenujte úpravou jeho názvu. Chytením jeho rukoväte s tromi pruhmi ho posuňte nahor alebo nadol a zmeníte poradie. Pri klávesnici zamerajte rukoväť, stlačte medzerník, použite šípky nahor a nadol a potom stlačte medzerník, aby ste ju pustili. Escape zruší presun.",
+      "Ak má táto nástenka pripojený zdroj, vyberte fázu každého stĺpca a externé stavy, ktoré zobrazuje. Zdroje pripojené k iným nástenkám tu nepridávajú ovládacie prvky mapovania; pozri <sources>Pripojené zdroje nástenky</sources>.",
+      "<strong>Odstrániť</strong> stĺpec odstráni. Jeho tikety sa presunú do prvého stĺpca tej istej fázy; žiadna práca sa nevymaže."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archivujte, presuňte alebo odstráňte nástenku",
+    "text": [
+      "V <strong>Nastavenia nástenky…</strong> → <strong>Všeobecné</strong> vyberte <strong>Odstrániť nástenku</strong> a rozhodnite, čo sa stane s tiketmi:"
+    ],
+    "items": [
+      "<strong>Archivovať nástenku</strong> ponechá nástenku a jej tikety ako archív len na čítanie v <strong>Nastavenia</strong> → <strong>Nástenky</strong> → <strong>Archivované nástenky</strong> a zastaví jej synchronizáciu a naplánovanú prácu.",
+      "<strong>Presunúť na inú nástenku</strong> presunie každý tiket a prepojený zdroj na nástenku, ktorú vyberiete, so zachovaním ich stavov, a potom túto nástenku odstráni.",
+      "<strong>Odstrániť všetky tikety</strong> odstráni nástenku a všetky jej tikety vrátane komentárov až po druhom potvrdení. Problémy v GitHube, Jire, Linear alebo Trello sa nedotknú."
+    ],
+    "after": [
+      "Projekt vždy zachováva aspoň jednu nástenku. Keď odstránite predvolenú nástenku, v tom istom čase vyberiete novú predvolenú."
+    ]
+  },
+  "views": {
+    "title": "Zobrazenia a filtre",
+    "text": [
+      "Ovládacie prvky v hornej časti nástenky menia, čo vidíte, nikdy nie samotnú prácu. Pamätajú si sa v adrese, takže odkaz, ktorý zdieľate, otvorí rovnaké zobrazenie."
+    ],
+    "items": [
+      "<strong>Nastaviť</strong> → <strong>Karty</strong>, <strong>Riadky</strong> alebo <strong>Zoznam</strong>. Karty zobrazujú tikety v ich stĺpcoch. Riadky zobrazujú jeden riadok na kartu. Zoznam zobrazuje všetky tikety v jednom zozname, s tiketmi každého epiku pod ním; <strong>Zbaliť všetko</strong> a <strong>Rozbaliť všetko</strong> skladajú epiky.",
+      "Filter typu (<strong>Všetky typy</strong>) zobrazí jeden typ tiketu, alebo tikety bez <strong>Bez typu</strong>.",
+      "Filter zodpovedného (<strong>Všetci zodpovední</strong>) zobrazí <strong>Moje problémy</strong>, <strong>Nepriradené</strong> alebo tikety jednej osoby či agenta.",
+      "<strong>Nastaviť</strong> → <strong>Zobraziť archivované</strong> pridá posledný stĺpec so zrušenou, zlyhanou a archivovanou prácou."
+    ]
+  },
+  "tickets": {
+    "title": "Tikety"
+  },
+  "createTicket": {
+    "title": "Vytvorte tiket",
+    "steps": [
+      "Na nástenke vyberte <strong>Nová úloha</strong>. Odinakiaľ použite <strong>Vytvoriť nové</strong> → <strong>Tiket</strong> a vyberte projekt a nástenku.",
+      "Napíšte <strong>Názov</strong>. Všetko ostatné je voliteľné: <strong>Úryvok</strong>, <strong>Popis</strong> (do neho môžete vložiť alebo pretiahnuť obrázky), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorita</strong>, <strong>Zodpovedný</strong>, <strong>Termín</strong>, <strong>Štítky</strong> a ľubovoľné vlastné polia.",
+      "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky."
+    ],
+    "after": [
+      "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz."
+    ]
+  },
+  "assign": {
+    "title": "Priraďte ho osobe alebo agentovi",
+    "text": [
+      "Otvorte tiket a vyberte <strong>Zodpovedný</strong>. Zoznam obsahuje ľudí aj agentov. Osoba vidí tiket vo <strong>Vašej práci</strong> na prehľade projektu a položka <strong>Nástenky</strong> ho počíta. Agent začne na tikete vtedy, keď má nástenka pre neho pracovný postup; pozri <agents>Agenti na nástenke</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Presuňte tiket",
+    "text": [
+      "Presuňte kartu do iného stĺpca alebo zmeňte <strong>Stĺpec</strong> v tikete. Stav tiketu nasleduje fázu stĺpca. Presuňte kartu na inú kartu, aby sa obe dostali do jedného epiku."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentáre, súbory, dokumenty a štítky",
+    "text": [
+      "Kliknutím na kartu ju otvoríte. Každé pole sa uloží hneď, ako ho zmeníte."
+    ],
+    "items": [
+      "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
+      "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť.",
+      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nová tabuľka</strong>, ktoré patria k tiketu.",
+      "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolné zoznamy",
+    "text": [
+      "Kontrolný zoznam rozdelí tiket na kroky, každý s priestorom na to, čo sa zistilo. Ľudia a agenti, ktorí na tikete pracujú, odškrtávajú kroky, ako postupujú."
+    ],
+    "steps": [
+      "Otvorte tiket a vyberte kartu <strong>Kontrolný zoznam</strong>.",
+      "Dajte kontrolnému zoznamu názov a vyberte <strong>Vytvoriť kontrolný zoznam</strong>.",
+      "Napíšte každý krok a vyberte <strong>Pridať krok</strong>. <strong>Upraviť krok</strong> pridá pokyny; šípky zmenia poradie; <strong>Odstrániť</strong> krok zmaže.",
+      "Odškrtnite krok, keď je hotový, a pod ním napíšte výsledok."
+    ]
+  },
+  "finish": {
+    "title": "Dokončite, archivujte alebo zrušte",
+    "items": [
+      "Tiket je dokončený, keď sa dostane do stĺpca <strong>Hotovo</strong>.",
+      "<strong>Nastaviť</strong> → <strong>Archivovať všetko hotové</strong> alebo <strong>Archivovať staršie ako týždeň</strong> vyčistí dokončené tikety z Hotovo. Zostanú hotové a vrátia sa pomocou <strong>Zobraziť archivované</strong>, kde <strong>Zrušiť archiváciu</strong> vráti jeden z nich.",
+      "<strong>Zrušiť úlohu</strong> v dolnej časti tiketu ho odstráni z nástenky. Zrušený alebo zlyhaný tiket možno vrátiť pomocou <strong>Obnoviť</strong>."
+    ]
+  },
+  "types": {
+    "title": "Typy tiketov a epiky",
+    "text": [
+      "Typ tiketu hovorí, čím tiket je: chyba, funkcia, dizajnérska úloha. Každá nástenka má vlastné typy; nová nástenka začína s Chyba, Funkcia a Epik. Otvorte <strong>Nastavenia nástenky…</strong> → <strong>Typy</strong>. Vyberte ceruzkové tlačidlo <strong>Upraviť</strong> pri type, zmeňte jeho názov a potom vyberte <strong>Uložiť</strong> alebo <strong>Zrušiť</strong>. Ovládacie prvky farby a značky menia, ako sa zobrazuje. Chytením rovnakej rukoväte s tromi pruhmi ako na karte Stĺpce zoradíte typy; ovládanie klávesnicou funguje rovnako. Toto je poradie zobrazené pri výbere typu tiketu.",
+      "<strong>Nový typ</strong> pridá jeden s názvom, farbou a značkou. Typ je buď štandardný tiket, alebo epik, vybraný pri vytváraní. Pri odstraňovaní typu sa opýta, ktorý typ majú jeho tikety namiesto neho."
+    ]
+  },
+  "epics": {
+    "title": "Epiky",
+    "text": [
+      "Epik je tiket, ktorý drží ďalšie tikety na tej istej nástenke, takže väčšia časť práce sa dá sledovať ako jedna. Typ je buď štandardný tiket, alebo epik, vybraný pri vytváraní typu."
+    ],
+    "items": [
+      "Ak chcete dať tiket do epiku, vyberte <strong>Epik</strong> v tikete, alebo pretiahnite jeho kartu na kartu epiku.",
+      "Epik zobrazuje <strong>Tikety v tomto epiku</strong> a koľko z nich je hotových. <strong>Pridať tiket</strong> vytvorí nový v ňom; <strong>Pridať existujúci…</strong> pridá tiket, ktorý už je na nástenke.",
+      "Epik nemôže byť vnútri iného epiku."
+    ]
+  },
+  "labels": {
+    "title": "Štítky",
+    "text": [
+      "Štítky sú značky na triedenie tiketov: obchod, zákazník, tím. Patria nástenke. Pridávajú sa z tiketu alebo v <strong>Nastavenia nástenky…</strong> → <strong>Štítky</strong> cez <strong>Nový štítok</strong>, kde každý možno premenovať, prefarbiť alebo odstrániť."
+    ]
+  },
+  "fields": {
+    "title": "Vlastné polia",
+    "text": [
+      "Vlastné polia zaznamenávajú všetko, čo tiket potrebuje okrem názvu, priority a termínu, napríklad rozpočet, obchod alebo odkaz. Patria projektu, takže tiket má na každej nástenke rovnaké polia."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> → <strong>Polia</strong> projektu, alebo <strong>Spravovať polia…</strong> v ľubovoľnom tikete.",
+      "Napíšte názov vedľa <strong>Pridať pole</strong>, vyberte jeho typ — <strong>Text</strong>, <strong>Číslo</strong>, <strong>Dátum</strong>, <strong>Odkaz</strong>, <strong>Výber</strong>, <strong>Viacnásobný výber</strong> alebo <strong>Osoba</strong> — a vyberte <strong>Pridať pole</strong>.",
+      "Pri výbere doplňte možnosti. Zapnite <strong>Zobraziť na karte</strong>, aby sa hodnota ukázala na nástenke."
+    ],
+    "after": [
+      "Typ poľa sa po vytvorení nedá zmeniť; pridajte radšej nové pole. Odstránenie poľa odstráni jeho hodnotu zo všetkých tiketov v projekte."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na nástenke",
+    "text": [
+      "Agenti pracujú s tiketmi tak ako ľudia: čítajú tiket a dokumenty projektu, komentujú, prikladajú to, čo vytvoria, odškrtávajú kontrolný zoznam a presúvajú kartu. Spúšťa ich pracovný postup na nástenke, napísaný raz obyčajnými slovami.",
+      "Práca s tiketmi, ktorá beží na vašich počítačoch, napríklad programovanie, je opísaná v <development>Vývoj</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Nastavte pracovný postup s Projektovým manažérom",
+    "steps": [
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>.",
+      "Na karte <strong>Všeobecné</strong> v časti <strong>Projektový manažér</strong> vyberte <strong>Nastaviť s Projektovým manažérom</strong>. Otvorí sa vaša súkromná konverzácia s Projektovým manažérom, ktorý už nástenku pozná.",
+      "Povedzte mu, ktoré tikety majú agenti preberať a ako: napríklad „keď je tiket Dizajn priradený Copywriterovi, napíš text a presuň ho do Kontroly“, alebo „každý tiket, ktorý sa na tejto nástenke dostane do Treba urobiť, ide Prieskumníkovi dodávateľov“.",
+      "Projektový manažér pracovný postup nastaví a povie vám, čo uložil."
+    ],
+    "after": [
+      "Stĺpec, ktorého tikety preberá agent, zobrazuje <strong>Pracovný postup agenta</strong> a meno agenta. Karta, na ktorej agent pracuje, ho ukazuje a tiket zobrazuje postup agenta. Presun tiketu do Hotovo alebo jeho opätovné priradenie ukončí prácu agenta na ňom. Novú prácu spúšťa iba akcia osoby na nástenke; agent sa nikdy nespustí sám."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Treba urobiť</strong>, <strong>Prebieha</strong>, <strong>Kontrola</strong>, <strong>Hotovo</strong>: štyri fázy, ku ktorým môže stĺpec patriť.",
+      "<strong>Priorita</strong>: <strong>Nízka</strong>, <strong>Stredná</strong>, <strong>Vysoká</strong> alebo <strong>Naliehavá</strong>.",
+      "<strong>Predvolená</strong> nástenka: nástenka, na ktorej sa projekt otvára a kam pristanú tikety vytvorené bez nástenky.",
+      "<strong>Archivované</strong>: dokončená práca presunutá z Hotovo, alebo nástenka ponechaná len na čítanie.",
+      "<strong>Čaká na schválenie</strong>: agent požiadal osobu, aby schválila krok skôr, než pokračuje."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Nástenka zobrazuje až 500 tiketov, najnovšie aktualizované ako prvé, a keď ich je viac, povie to.",
+      "Tikety sa rušia alebo archivujú, nemažú sa jeden po druhom. Odstránenie všetkých tiketov nástenky je voľba v <strong>Odstrániť nástenku</strong>.",
+      "Tiket zostáva na svojej nástenke. Ak chcete presunúť všetky tikety na inú nástenku, pri odstraňovaní nástenky použite <strong>Presunúť na inú nástenku</strong>.",
+      "Štítky a typy patria nástenke; vlastné polia patria celému projektu.",
+      "Práca z GitHubu, Jiry, Linear alebo Trello sa môže objaviť aj na nástenke; pozri <sources>Pripojte GitHub, Jiru, Linear alebo Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Nástenka s názvom Nástenka spustenia so štyrmi stĺpcami: Treba urobiť, Prebieha, Kontrola a Hotovo. Karty zobrazujú svoj typ, štítky, rozpočet, zodpovednú osobu — človeka alebo agenta ako Copywriter —, počty komentárov a termíny. Epiky ako Fotografovanie jedálneho lístka zoskupujú svoje tikety v každom stĺpci.",
+      "caption": "Nástenka v zobrazení Karty. Epiky zoskupujú svoje tikety v každom stĺpci."
+    },
+    "phone": {
+      "alt": "Tá istá nástenka na telefóne: názov nástenky, Nová úloha, pás s dvoma nástenkami a karty stĺpca Treba urobiť.",
+      "caption": "Na telefóne sú nástenky pásom na vrchu."
+    },
+    "newBoard": {
+      "alt": "Dialóg Nová nástenka s poľom Názov a ikonou, výberom Stĺpce nastaveným na Začať so štandardnými stĺpcami a tlačidlom Vytvoriť nástenku.",
+      "caption": "Vytváranie nástenky."
+    },
+    "columns": {
+      "alt": "Karta Stĺpce nastavení nástenky: Treba urobiť, Prebieha, Kontrola a Hotovo, každý s emoji, názvom, fázou a tlačidlom Odstrániť, a riadok na pridanie stĺpca.",
+      "caption": "Nastavenia nástenky → Stĺpce."
+    },
+    "list": {
+      "alt": "Zobrazenie Zoznam: každý tiket na jednom riadku s typom, stĺpcom, zodpovedným, prioritou a termínom; tikety epikov Alergény a Fotografovanie jedálneho lístka sú pod nimi odsadené.",
+      "caption": "Zobrazenie Zoznam dáva tikety každého epiku pod ich epik."
+    },
+    "ticket": {
+      "alt": "Otvorený tiket Napíšte popisy jedál: názov, úryvok, popis, dokumenty, priložené PDF a komentáre od Maya, agenta Copywriter a Toma; vpravo jeho typ, epik, priorita, zodpovedný Copywriter, termín, stĺpec, štítky a vlastné polia.",
+      "caption": "Tiket priradený agentovi spolu s konverzáciou o ňom."
+    },
+    "checklist": {
+      "alt": "Karta Kontrolný zoznam tiketu s názvom Text jedálneho lístka, so štyrmi krokmi; prvé dva sú odškrtnuté a majú poznámky o tom, čo sa zistilo.",
+      "caption": "Kontrolný zoznam, dva kroky hotové."
+    },
+    "fields": {
+      "alt": "Vlastné polia projektu: Rozpočet (€) ako číslo, Obchod ako výber s Harbour Street, Old Town a Both shops a Recipe sheet ako odkaz, každé s prepínačom Zobraziť na karte.",
+      "caption": "Nastavenia → Polia."
+    },
+    "projectManager": {
+      "alt": "Karta Všeobecné nastavení nástenky s názvom nástenky, ikonou, poznámkou, že ide o predvolenú nástenku, sekciou Projektový manažér s tlačidlom Nastaviť s Projektovým manažérom a Odstrániť nástenku.",
+      "caption": "Nastavenia nástenky → Všeobecné, kde je Projektový manažér."
+    }
+  }
+}

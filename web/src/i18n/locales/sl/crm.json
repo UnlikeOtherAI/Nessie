@@ -1,0 +1,69 @@
+{
+  "intro": "Stranke vam pišejo povsod: klepet na vašem spletnem mestu, Facebook, Instagram, skupni nabiralnik, sporočilo SMS. Nekdo mora vse to prebrati, odgovoriti na lahka vprašanja, zasledovati težka in si zapomniti, kdo je kaj rekel. V Nessie je to en nabiralnik, ki ga delita vaša ekipa in vaši agenti, za njim pa en zapis za vsako stranko.",
+  "video": {
+    "label": "Odhodni nabiralnik Clients: oseba odpre sporočilo, ki ga je pripravil agent, prebere, zakaj je agent izbral to gostilno, ga pošlje, naslednje pa vrne agentu z opombo.",
+    "caption": "Agent je pripravil predstavitev vsake gostilne v bližini. Vsaka čaka v odhodnem nabiralniku s svojimi razlogi, dokler je oseba ne pošlje, ne načrtuje ali vrne agentu."
+  },
+  "people": {
+    "title": "Ljudje in agenti v istem nabiralniku",
+    "text": "Vsak pogovor pristane v <strong>Clients</strong>, po kateremkoli kanalu je prispel. Vi odločate, kaj sme agent na posameznem kanalu: pomaga, ko ga kdo prosi, pripravi vsak odgovor za odobritev osebe ali odgovarja sam. Kdorkoli lahko pri pogovoru pritisne <strong>Prevzemi</strong>, sam odgovori in ga vrne. Kadar agent ni prepričan, v pogovoru prosi za pomoč, namesto da bi ugibal.",
+    "figure": {
+      "alt": "Pogovor na Facebooku v nabiralniku Clients po Prevzemi, z Nadaljuj samodejne odgovore nad sporočili in poljem za odgovor spodaj.",
+      "caption": "Po Prevzemi odgovarjate sami; Nadaljuj samodejne odgovore vrne pogovor agentu."
+    },
+    "guide": "Kako odgovarjati, dodeljevati in predajati: <guide>vodnik za nabiralnik Clients</guide>."
+  },
+  "crm": {
+    "title": "En zapis za vsako stranko",
+    "text": "Osebe in podjetja z njihovimi polji, e-poštnimi naslovi in številkami, stopnjo v življenjskem ciklu ter vsakim pogovorom na zapisu. Vsak, ki vam piše, se sam postane stik; ostale dodajte ročno, iz preglednice ali iz svojih povezav na LinkedInu. Agenti berejo in posodabljajo iste zapise kot oseba, za katero delajo, zato se potencialna stranka, najdena z raziskavo, in vprašanje, odgovorjeno na spletnem mestu, znajdeta na istem zapisu.",
+    "guide": "Kako uvažati, voditi sezname in čistiti podvojene zapise: <guide>Stiki in CRM</guide>."
+  },
+  "phone": {
+    "title": "Klepet na spletnem mestu, Facebook, Instagram in SMS",
+    "text": "Klepetalni mehurček na svoje spletno mesto postavite v nekaj minutah: izberite barvo in pozdravno sporočilo, izberite mape, iz katerih sme agent odgovarjati, in prilepite eno vrstico kode. Povežite svojo stran na Facebooku in račun na Instagramu, njuna zasebna sporočila pa prispejo v isti nabiralnik. Lastna mobilna številka prinese tudi sporočila SMS. WhatsApp je na poti.",
+    "figure": {
+      "alt": "Stran za oblikovanje klepeta na spletnem mestu s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",
+      "caption": "Oblikujte klepet na spletnem mestu in si ga oglejte, kot ga bodo videli obiskovalci, nato kopirajte eno vrstico kode."
+    },
+    "guide": "Korak za korakom za vsak kanal: <guide>Povežite kanale za stranke</guide>."
+  },
+  "mailboxes": {
+    "title": "Skupni poštni predali",
+    "text": "Povežite naslove, ki jih vaše podjetje že ima – <code>prodaja@</code>, <code>podpora@</code>, <code>rezervacije@</code> –, celotna ekipa pa nanje odgovarja iz Clients. Pri e-pošti agent pripravi odgovor, oseba pa pritisne Pošlji, zato nič ne odide z naslova vašega podjetja, ne da bi ga nekdo prebral."
+  },
+  "support": {
+    "title": "Podpora strankam iz vaših lastnih dokumentov",
+    "text": "V Dokumente dajte, kar veste: delovni čas, politiko vračil, cene, odgovore na dvajset vprašanj, ki jih dobite vsak dan. Agent klepeta na spletnem mestu odgovarja iz map, ki ste jih izbrali, in samo iz njih. Vse, na kar ne zna odgovoriti, gre vaši ekipi."
+  },
+  "translation": {
+    "title": "Vsi jeziki",
+    "text": "Stranka napiše v japonščini; vi jo preberete v angleščini s pritiskom na <strong>Prevedi sporočilo</strong>, vaš odgovor pa se vrne v jeziku stranke. Sporočilo za obveščanje se za vsako osebo prevede v jezik, ki ga v njenem zapisu stika navaja, in pred odhodom vidite vsak prevod. Kateri jeziki so znani vsakemu sodelavcu, je nastavitev, ne ugibanje."
+  },
+  "newsletter": {
+    "title": "E-novice, obveščanje in odhodni nabiralnik",
+    "text": "E-novico sestavite iz blokov, jo preizkusite v svojem nabiralniku in pošljete seznamu stikov iz svojega poštnega predala, nato pa si oglejte, kdo jo je odprl, kliknil ali odstopil. Za kratko sporočilo mnogim ljudem – trgovina je ob ponedeljkih zaprta – gre serija obvestil prek SMS-a ali e-pošte, vsak odgovor pa pristane v nabiralniku. In ko agenta prosite, naj piše vsaki kavarni, ki jo je našel, vsako sporočilo čaka v odhodnem nabiralniku z razlogi agenta, dokler ne pritisnete Pošlji.",
+    "figure": {
+      "alt": "Pogovorno okno Pregled in pošiljanje za serijo obvestil, s kanalom, prejemniki, osebami, ki so izpuščene, in vzorčnim sporočilom v vsakem jeziku.",
+      "caption": "Preden odide serija obvestil, vidite, kaj bo vsak jezik povedal in kdo je izpuščen."
+    },
+    "guide": "Preberite <newsletters>E-novice in obrazci</newsletters> ter <outreach>Obveščanje in odhodni nabiralnik</outreach>."
+  },
+  "social": {
+    "title": "Družbena omrežja prek brskalnika",
+    "text": "Agenti imajo <browsers>brskalnike</browsers> – v oblaku ali na enem od vaših računalnikov. Enkrat v brskalnik ekipe prijavite račun podjetja na Facebooku, Instagramu ali TikToku, agentu za trženje dodelite dostop do brskalnika in tam bo deloval tako, kot bi vi: objavljal odobrene prispevke, odgovarjal na komentarje v vašem glasu in poročal nazaj."
+  },
+  "start": {
+    "title": "Začnite v enem popoldnevu",
+    "steps": [
+      "Odprite <strong>Clients</strong> in pritisnite <strong>Preizkusite Clients za mesec dni brezplačno</strong>.",
+      "Pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanali</strong> dodajte <channels>klepet na spletnem mestu ali svojo stran na Facebooku</channels>.",
+      "Na kanal postavite agenta in izberite <strong>Osnutki za odobritev</strong>, da vidite vsak odgovor, preden odide.",
+      "<crm>Uvozite svoje stike</crm> iz preglednice in redne stranke dajte na seznam.",
+      "Temu seznamu pošljite prvo <outreach>sporočilo za obveščanje</outreach> ali <newsletters>e-novico</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Oglejte si, kako to poteka za <restaurant>restavracijo</restaurant>, <shop>trgovino</shop>, <hotel>hotel</hotel> ali <escapeRoom>sobo za pobeg</escapeRoom>, ali preberite, kako prodajni oddelek deluje na istih kanalih: <sales>prodajni oddelek</sales>.",
+    "cta": "Zahtevajte povabilo"
+  }
+}

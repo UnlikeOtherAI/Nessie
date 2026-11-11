@@ -1,0 +1,119 @@
+{
+  "intro": "Egy trigger anélkül ébreszti fel az ügynököt, hogy bárki kérné: minden hétköznap kilenckor, tizenöt percenként, amikor e-mail érkezik, amikor egy jegy oszlopot vált vagy egy dokumentum mentésre kerül. Az ügynök elvégzi a feladatot, közzéteszi az eredményt ott, ahol Ön kérte, és csendben marad, ha nincs új információ.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Kérje az ügynököt a beszélgetésben.</strong> Mondja meg neki, mit és mikor csináljon — „minden hétfőn 8:00-kor foglalja össze a múlt heti jegyeket” —, és az ügynök maga menti el az ütemezést.",
+      "Egy ügynök oldala → <strong>Triggerek</strong>: minden, ami felébreszti ezt az ügynököt, a már lefutott egyszeri ütemezések pedig a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést; a <strong>Trigger hozzáadása saját kézzel</strong> bármilyen típusú trigger űrlapját megnyitja.",
+      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong>: a csapat összes triggere, szűrhető ügynök, projekt, típus és állapot szerint.",
+      "A <strong>Személyi asszisztens</strong> beszélgetése → <strong>Triggerek</strong>: az Ön saját asszisztensének beállított triggerei. Csak Ön látja őket.",
+      "A projekttábla oszlopbeállításai, egy dokumentummappa és egy postafiók e-mail-beállításai felajánlják a hozzájuk tartozó triggereket: jegyváltozás, dokumentumváltozás és beérkező e-mail."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Egy megosztott ügynök triggerét a szervezet tulajdonosa vagy adminisztrátora állítja be és módosítja. Bárki kérheti az ügynököt a beszélgetésben, hogy ütemezzen valamit az ő számára.",
+      "Az ügynöknek már benne kell lennie abban a csatornában, ahová a trigger közzétesz. A jegy- és dokumentumtriggerek a projekt nyilvános csatornájába írnak, így mindenki, aki olvashatja a munkát, olvashatja az ügynök hozzá tartozó szálát is."
+    ]
+  },
+  "types": {
+    "title": "Mi ébreszthet fel egy ügynököt",
+    "items": [
+      "<strong>Ütemezés</strong> — egyszer, egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Hétköznap 9:00</strong>, az Ön által választott időzónában.",
+      "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig.",
+      "<strong>Esemény</strong> — ha valami történik a Nessie-ben, például egy feladat állapotot vált, egy munkafolyamat befejeződik, a csapat Facebook-oldalán vagy Instagram-fiókján új hozzászólás érkezik, vagy a címzettek megnyitnak egy hírlevelet.",
+      "<strong>Webhook</strong> — ha egy másik szolgáltatás ennek a triggernek a saját kulcsával hívja meg a Nessie-t.",
+      "<strong>Jegyváltozás</strong> — amikor valaki egy jegyet egy munkakezdő oszlopba helyez. Minden jegynek saját munkaszála van.",
+      "<strong>Dokumentumváltozás</strong> — miután valaki elment egy olyan projektdokumentumot, amelyet az ügynök figyel. A változást szálban vizsgálja át.",
+      "<strong>Beérkező e-mail</strong> — amikor levél érkezik egy postafiókba: <strong>E-mail ellenőrzése</strong>, <strong>Válasz előkészítése</strong> vagy <strong>Automatikus válasz</strong>.",
+      "<strong>Kézi</strong> — csak akkor, ha valaki megnyomja a <strong>Futtatás most</strong> gombot."
+    ]
+  },
+  "schedule": {
+    "title": "Ütemezés beállítása egy ügynöknek",
+    "steps": [
+      "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>. Ha azt szeretné, hogy az ügynök állítsa be helyette, lásd lentebb: <strong>Ütemezés egy beszélgetésből</strong>.",
+      "Adja meg a <strong>Trigger neve</strong> mezőt, például „Reggeli kézbesítés-ellenőrzés”, majd a <strong>Trigger típusa</strong> alatt válassza az <strong>Ütemezés</strong> lehetőséget.",
+      "Ellenőrizze az <strong>Ügynök</strong> mezőt, és válassza ki azt a <strong>Csatornát</strong>, ahová közzéteszi az eredményt.",
+      "Az <strong>Ütemezési mód</strong> alatt válassza az <strong>Egyszeri</strong> lehetőséget és a <strong>Futtatás ekkor</strong> mezőben egy időpontot, vagy a <strong>Cron</strong> lehetőséget ismétlődő ütemezéshez.",
+      "Ismétlődő ütemezésnél válasszon egyet az <strong>Ismétlődés</strong> mezőben — <strong>Óránként</strong>, <strong>Naponta 9:00</strong>, <strong>Hétköznap 9:00</strong>, <strong>Hetente hétfő 9:00</strong> vagy <strong>Havonta az 1. 9:00</strong> —, és ellenőrizze az <strong>Időzóna</strong> beállítását. A <strong>Speciális</strong> lehetőség bármely más időzítést megenged. A választások alatti sor megmutatja, mikor fut.",
+      "Olyan ellenőrzésnél, amely általában nem talál semmit, kapcsolja be a <strong>Csendes futtatások összevonása egyetlen állapotüzenetbe</strong> lehetőséget: az újdonság nélküli futtatás az utolsó üzenetét szerkeszti, ahelyett hogy újat adna hozzá.",
+      "Nyomja meg a <strong>Trigger létrehozása</strong> gombot."
+    ],
+    "instructions": "Minden ébredéskor az ügynök a saját utasításai szerint dolgozik. Írja bele, mit kell tennie egy ütemezett futtatásnak, vagy kérje az ügynököt a beszélgetésben, ami a feladatot az ütemezéssel együtt menti el.",
+    "figureAlt": "Trigger létrehozása: Cron-ütemezés, amely hétköznapokon 9:00-kor ismétlődik a Europe/London időzónában",
+    "figureCaption": "Egy ütemezés: mikor ismétlődik, melyik időzónában, és hogy a csendes futtatások csendesek maradnak-e."
+  },
+  "chat": {
+    "title": "Ütemezés egy beszélgetésből",
+    "items": [
+      "Kérjen bármelyik ügynöktől, hogy később vagy ismétlődően végezzen el valamit. Ha nem ismeri az időzónáját, megkérdezi.",
+      "Kérje, hogy egy megadott időpontban küldjön egy pontos üzenetet — emlékeztetőt, megjegyzést a csapatnak —, és szó szerint elmenti azt az üzenetet.",
+      "Kérdezze meg: „mit ütemezett?”, és kérje a lista megjelenítését, vagy valamelyik törlését, hogy leálljon. Ezek a triggereinél is megjelennek."
+    ]
+  },
+  "manage": {
+    "title": "Futtatás, szüneteltetés vagy javítás",
+    "items": [
+      "A <strong>Futtatás most</strong> azonnal elindítja. Nyomja meg a trigger nevét a lapja megnyitásához, ahol a futtatás a <strong>Legutóbbi kézbesítések</strong> alatt jelenik meg.",
+      "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja.",
+      "Ha egy egyszer futtatandó ütemezés ideje elmúlt, a <strong>Kész</strong> alá kerül: egy sor azzal, hogy mikor futott és hogyan végződött. A sorra kattintva megnyitható. Az újrafuttatáshoz nyomja meg az oldalán a <strong>Szerkesztés</strong> gombot, és adjon meg új időpontot; visszakerül az élő ütemezések közé.",
+      "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő a teljes csapat ilyen triggereit mutatja.",
+      "A <strong>Trigger törlése</strong> véglegesen eltávolítja. Egy már lefutott triggert nem lehet törölni; helyette szüneteltesse.",
+      "Ha egy ütemezés magától leáll, az oldala megmondja, miért, és mit kell tennie. Az <strong>Újra engedélyezés</strong> az ok kijavítása után ismét az Ön nevében indítja el."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Be</strong> — a következő időpontjában vagy eseményére fut majd.",
+      "<strong>Kikapcsolva</strong> — valaki szüneteltette, vagy egy ismétlődő ütemezés elérte a <strong>Leállítás ezután</strong> időpontot.",
+      "<strong>Kész</strong> — egyszer futtatásra volt beállítva, és ez az időpont elmúlt. Nem fut újra, hacsak nem ad meg új időpontot.",
+      "<strong>Hiba</strong> — leállt a futása; az oldala megmondja, miért.",
+      "<strong>Figyelmet igényel</strong> — már nem tudja igazolni, kinek a nevében fut, például egy bejelentkezés megváltozása után. Engedélyezze újra a folytatáshoz.",
+      "<strong>Fut</strong>, <strong>Sikeres</strong>, <strong>Sikertelen</strong>, <strong>Megszakítva</strong> — mit csinál a legutóbbi futtatása, vagy hogyan fejeződött be."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy ütemezés annak a személynek a nevében fut, aki beállította, az ő hozzáférésével. Ha elhagyja a szervezetet, a csapatot vagy a csatornát, az ütemezés leáll, és ezt jelzi.",
+      "Egy ütemezett futtatás csak a kivételekről számol be. Ha nincs új információ, az ügynök úgy is befejezheti, hogy nem tesz közzé semmit.",
+      "A Személyi asszisztensén lévő triggerek kizárólag Öné, és csak az Ön asszisztensével folytatott beszélgetésébe írnak.",
+      "A beépített ügynököknek nincsenek saját triggereik; kérje ehelyett a Személyi asszisztensét vagy az egyik ügynökét.",
+      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>.",
+      "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Sentry-hibákból hibajegyek készítése",
+    "steps": [
+      "Hozzon létre három epicet a projekttábláján a figyelt területekhez, például Bugs - Admin, Bugs - API és Bugs - Apps. Hozzon létre egy ügynököt a besorolásra, és válassza ki a modelljét.",
+      "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>. Válassza a <strong>Webhook</strong> lehetőséget, majd a <strong>Webhook forrása</strong> alatt a <strong>Sentry</strong> lehetőséget.",
+      "Válassza ki a <strong>Nessie-projektet</strong>, a <strong>Táblát</strong> és a hiba <strong>Jegytípusát</strong>. A <strong>Sentry-projektek irányítása epicekhez</strong> alatt írja be az egyes Sentry-projektek azonosítóját, és válassza ki a hozzájuk tartozó epicet.",
+      "Az <strong>Új és visszatérő hibák</strong> beállítást tartsa bekapcsolva a forgalom korlátozásához. A <strong>Minden hibaesemény</strong> lehetőséghez Sentry Business vagy Enterprise csomag és hibawebhook-előfizetés szükséges.",
+      "A Sentryben hozzon létre egy belső integrációt. Illessze be a kliens titkát a <strong>Sentry kliens titka</strong> mezőbe, majd nyomja meg a <strong>Trigger létrehozása</strong> gombot. Másolja a létrejövő <strong>Webhook URL</strong>-t a Sentrybe, és iratkozzon fel a hibák webhookjaira.",
+      "A Nessie <strong>Alkalmazások</strong> részén csatlakoztasson egy projekt szintjén megosztott, csak olvasható Sentry-integrációs tokent, és adjon az ügynöknek felülvizsgált olvasási eszközöket. Az ügynök <strong>Hozzáférés</strong> fülén kapcsolja be a <strong>Jegy olvasása</strong> és a <strong>Jegy frissítése</strong> lehetőséget. A cél projekt egyik csatornáját használja, és mondja meg az ügynöknek, hogy a megállapítások hozzáfűzésekor őrizze meg a meglévő leírást."
+    ],
+    "limits": "Minden Sentry-hibához egy jegy és egy kezdeti elemzés tartozik. Az ismétlődő események frissítik a jegy állapotát anélkül, hogy újabb modellfuttatás indulna; a visszatérő hibák hibánként napi egy további elemzést engednek UTC szerint. Az emberi módosítások a jegyen megmaradnak. Sok különböző hiba még így is sok elemzést okozhat, ezért szükség esetén használja az ügynök- és csapatszintű költségkorlátozó beállításait.",
+    "recovery": "Ha egy jegy nem jelenik meg, ellenőrizze a trigger kézbesítési előzményeit. Állítsa vissza a hozzáférést vagy javítsa ki a célt, és a mentett kézbesítés újrapróbálható. Teszteljen a Sentryből; a Futtatás most nem érhető el. A titok cseréjéhez illessze be az újat, és nyomja meg a Kliens titkának mentése gombot. A mentett titkot soha nem jelenítjük meg újra."
+  },
+  "boardResearch": {
+    "title": "Egy cég kutatása egyszerre, egy tábláról",
+    "steps": [
+      "Nyissa meg a kutató oldalát → <strong>Névjegy</strong>, és válassza ki a saját, helyi modelljét, amelyet már engedélyeztek. Két külön, személyhez tartozó ügynököt használjon, amelyeket a kiválasztott csapat lát, mindkettő a tábla nyilvános projektcsatornájában legyen.",
+      "A koordinátor <strong>Triggerek</strong> lapján válassza a <strong>Trigger hozzáadása saját kézzel → Jegyváltozás</strong> lehetőséget, és hozzon létre egy szabályt, amely a tábla <strong>Felülvizsgálat</strong> oszlopát veszi át. A koordinátor meglévő modelljét és hozzáféréseit tartsa meg.",
+      "A kutató <strong>Triggerek → Trigger hozzáadása saját kézzel → Jegyváltozás</strong> részénél válassza ugyanazt a táblát, a kutatási átvételi oszlopait és az <strong>Átvételkor hozzárendelés</strong> beállítást. A Felülvizsgálat oszlop sem nem indíthatja, sem nem zárhatja le a kutató munkáját.",
+      "Engedélyezze a <strong>szponzorált cégkutatást</strong>. Válassza ki a pontos koordinátort, a Felülvizsgálat oszlopot, az átvevő szabályt és az engedélyezett CRM-eszközöket. Válasszon a szolgáltató által deklarált, csak olvasásra szolgáló eszközöket a visszaolvasáshoz. A meglévő eszközhozzáférés továbbra is érvényes: a kutatónak a <strong>ticket_research_ready</strong> műveletet a meglévő <strong>Speciális → Hozzáférés</strong> vezérlőkön keresztül kell megadnia. Mentés annak a személynek a nevében, aki ezt a munkát támogatja.",
+      "Adjon a kutatónak tartós kutatási ellenőrzőlistát, és utasításokat, hogy mentse a forrásokkal alátámasztott CRM-kutatást és a teljes dossziét, amely a jegyről és a CRM-ről is hivatkozik. A koordinátor most már a kiválasztott átvételi oszlopokba helyezheti a cégekhez tartozó jegyeket. A kutató egy egész céget tart, amíg kifejezetten át nem adja a mentett bizonyítékait; a tábla szolgáltatja a következő céget."
+    ],
+    "limits": [
+      "A mentett szponzor különbözik a végrehajtó ügynöktől. Minden művelet újra ellenőrzi az eredeti szponzor aktuális csapatát, táblát, forrását, dokumentumát és CRM-jogait. A szabály szüneteltetésével vagy a szponzorság kikapcsolásával állítható le a további munka. A hiányzó jogosultsághoz az eredeti személy kell; ha a jogosultsági szolgáltatás nem érhető el, a céget újrapróbálásig visszatartja.",
+      "Egy befejezett válasz vagy a Felülvizsgálatba helyezés nem zárja le a kutatást. A kutatónak el kell olvasnia a teljes mentett dossziét és a CRM-bizonyítékokat, be kell fejeznie a kutatási ellenőrzőlistát, és a kifejezett kutatás-kész műveletet kell használnia. A koordinátor ezután a bizonyítékokat a saját jegymunkaszálában kapja meg, hogy átnézze és elkészítse a nem elküldött megkeresést.",
+      "Egy bizonytalan kimenetelű CRM-művelet visszatartja az adott céget és a kutató következő átvételét, még akkor is, ha a régi futtatás újraindul vagy törlődik. A jóváhagyott visszaolvasás elérhető marad. A bizonytalan natív CRM-írások automatikus egyeztetése vagy újrajátszása ebben a kiadásban nem támogatott; általános siker vagy szállítási hiba nem oldja fel a visszatartást.",
+      "Ennek a munkafolyamatnak a dossziémentése kihagyja az automatikus MI-beágyazás sorba állítását. A teljes dosszié a jegy/CRM-dokumentumhivatkozásokon és közvetlen olvasáson keresztül elérhető. A szövegrészletek és a determinisztikus dokumentumhivatkozások továbbra is mentésre kerülnek; a szemantikus keresés és az automatikus visszahívás, amelyhez a kihagyott beágyazások kellenek, nem ígért. Ez egy műveletspecifikus korlát, nem tartós tilalom a külön engedélyezett indexelés ellen.",
+      "A generatív munka a kutató engedélyezett helyi sávján fut, felhőbeli visszalépés nélkül. A telepítési beágyazások és indexelés külön feldolgozási határ. A szponzorság nem ad a kutatónak levél- vagy Outbox-küldési jogot, és nem örökli a koordinátor privát javításait vagy memóriáját."
+    ]
+  }
+}

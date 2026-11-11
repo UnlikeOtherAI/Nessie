@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Vad tavlor är till för",
+    "text": [
+      "En tavla visar ett projekts arbete som ärenden i kolumner, så att alla kan se vad som väntar, vad som rör sig och vad som har fastnat. Ett ärende är ett jobb med en person eller agent som ansvarar för det, och allt om jobbet finns på ärendet: beskrivningen, filerna, kommentarerna och checklistan."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du dem",
+    "items": [
+      "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Tavlor</strong>. Varje tavla visas under; projektets standardtavla öppnas först.",
+      "I en telefon öppnar du projektet; tavlorna finns i en remsa överst på tavlan.",
+      "<strong>Skapa ny</strong> → <strong>Ärende</strong> lägger till ett ärende i valfritt projekt och tavla från var som helst i appen.",
+      "Om du söker efter ett ärende på dess titel öppnas det på sin tavla."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Du behöver ett projekt; se <projects>Projekt</projects>. Alla som kan öppna ett projekt kan läsa dess tavlor. Att ändra tavlor, kolumner, typer, etiketter och fält är för medlemmar i projektet och för ägare och administratörer i organisationen."
+    ]
+  },
+  "boards": {
+    "title": "Tavlor",
+    "text": [
+      "Ett projekt kan ha flera tavlor, till exempel en per team eller en per typ av arbete. Varje tavla har egna kolumner, ärendetyper och etiketter, och bara de ärenden som placerats på den."
+    ]
+  },
+  "createBoard": {
+    "title": "Skapa en tavla",
+    "steps": [
+      "I listan Projekt väljer du <strong>+</strong> bredvid <strong>Tavlor</strong>. Du kan också använda <strong>Konfigurera</strong> → <strong>Ny tavla…</strong> på vilken tavla som helst, eller <strong>Ny tavla</strong> under projektets <strong>Inställningar</strong> → <strong>Tavlor</strong>.",
+      "Ge den ett <strong>Namn</strong> och, om du vill, en ikon. Ikonen är hur tavlan visas i listan Projekt.",
+      "Under <strong>Kolumner</strong> börjar du med standardkolumnerna eller kopierar kolumnerna från en annan tavla.",
+      "Välj <strong>Skapa tavla</strong>. Den nya tavlan öppnas."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tavlans inställningar",
+    "text": [
+      "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Flikarna är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> och <strong>Anslutna källor</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på."
+    ]
+  },
+  "columns": {
+    "title": "Kolumner",
+    "text": [
+      "Anpassade tavlor använder de kolumnnamn du väljer. Kontroller för steg och mappning av källstatus visas bara när tavlan har en ansluten källa. Befintliga ärendestatusar och agentarbetsflöden behålls när du byter namn på eller ordnar om kolumner. Ordningen i den här listan är ordningen från vänster till höger på tavlan."
+    ],
+    "steps": [
+      "Öppna <strong>Tavlans inställningar…</strong> → <strong>Kolumner</strong>.",
+      "För att lägga till en skriver du ett namn bredvid <strong>Lägg till kolumn</strong> och väljer <strong>Lägg till kolumn</strong>. En emoji är valfri.",
+      "Byt namn på en kolumn genom att redigera dess namn. Dra dess handtag med tre streck upp eller ner för att ändra ordningen. Med tangentbord: fokusera handtaget, tryck på mellanslag, använd pilarna upp och ner och tryck på mellanslag för att släppa det. Escape avbryter en flytt.",
+      "Om tavlan har en ansluten källa väljer du varje kolumns steg och de externa statusar den visar. Källor som är anslutna till andra tavlor lägger inte till mappningskontroller här; se <sources>Anslutna källor till tavlor</sources>.",
+      "<strong>Ta bort</strong> tar bort en kolumn. Dess ärenden flyttas till den första kolumnen med samma steg; inget arbete raderas."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkivera, flytta eller ta bort en tavla",
+    "text": [
+      "Under <strong>Tavlans inställningar…</strong> → <strong>Allmänt</strong> väljer du <strong>Ta bort tavla</strong> och bestämmer vad som händer med ärendena:"
+    ],
+    "items": [
+      "<strong>Arkivera tavla</strong> behåller tavlan och dess ärenden som ett arkiv som bara kan läsas, under <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong>, och stoppar dess synkronisering och schemalagda arbete.",
+      "<strong>Flytta till en annan tavla</strong> flyttar varje ärende och varje ansluten källa till den tavla du väljer, med deras statusar kvar, och tar sedan bort den här tavlan.",
+      "<strong>Ta bort alla ärenden</strong> tar bort tavlan och alla dess ärenden, med kommentarer, efter en andra bekräftelse. Ärenden i GitHub, Jira, Linear eller Trello påverkas inte."
+    ],
+    "after": [
+      "Ett projekt behåller alltid minst en tavla. När du tar bort standardtavlan väljer du den nya standardtavlan samtidigt."
+    ]
+  },
+  "views": {
+    "title": "Vyer och filter",
+    "text": [
+      "Kontrollerna överst på en tavla ändrar vad du ser, aldrig arbetet i sig. De sparas i adressen, så att en länk du delar öppnar samma vy."
+    ],
+    "items": [
+      "<strong>Konfigurera</strong> → <strong>Kort</strong>, <strong>Rader</strong> eller <strong>Lista</strong>. Kort visar ärenden i deras kolumner. Rader visar en rad per kort. Lista visar varje ärende i en lista, med varje epics ärenden under sig; <strong>Fäll ihop alla</strong> och <strong>Expandera alla</strong> viker epics.",
+      "Typfiltret (<strong>Alla typer</strong>) visar en ärendetyp, eller ärenden utan <strong>Ingen typ</strong>.",
+      "Filtret för tilldelad person (<strong>Alla tilldelade</strong>) visar <strong>Mina ärenden</strong>, <strong>Ej tilldelade</strong> eller en persons eller agents ärenden.",
+      "<strong>Konfigurera</strong> → <strong>Visa arkiverade</strong> lägger till en sista kolumn med avbrutet, misslyckat och arkiverat arbete."
+    ]
+  },
+  "tickets": {
+    "title": "Ärenden"
+  },
+  "createTicket": {
+    "title": "Skapa ett ärende",
+    "steps": [
+      "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla.",
+      "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong>, <strong>Etiketter</strong> och eventuella egna fält.",
+      "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn."
+    ],
+    "after": [
+      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."
+    ]
+  },
+  "assign": {
+    "title": "Tilldela det till en person eller agent",
+    "text": [
+      "Öppna ärendet och välj <strong>Tilldelad</strong>. Listan innehåller både personer och agenter. En person ser ärendet under <strong>Ditt arbete</strong> i projektets översikt, och posten <strong>Tavlor</strong> räknar det. En agent börjar på ett ärende när tavlan har ett arbetsflöde för det; se <agents>Agenter på tavlan</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Flytta ett ärende",
+    "text": [
+      "Dra ett kort till en annan kolumn, eller ändra <strong>Kolumn</strong> i ärendet. Ärendets status följer kolumnens steg. Dra ett kort till ett annat kort för att lägga båda i samma epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentarer, filer, dokument och etiketter",
+    "text": [
+      "Klicka på ett kort för att öppna det. Varje fält sparas när du ändrar det."
+    ],
+    "items": [
+      "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",
+      "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner.",
+      "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt kalkylblad</strong> som hör till ärendet.",
+      "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter."
+    ]
+  },
+  "checklist": {
+    "title": "Checklistor",
+    "text": [
+      "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom."
+    ],
+    "steps": [
+      "Öppna ärendet och välj fliken <strong>Checklista</strong>.",
+      "Ge checklistan en titel och välj <strong>Skapa checklista</strong>.",
+      "Skriv varje steg och välj <strong>Lägg till steg</strong>. <strong>Redigera steg</strong> lägger till instruktioner; pilarna ändrar ordningen; <strong>Ta bort</strong> raderar ett steg.",
+      "Bocka av ett steg när det är klart, och skriv resultatet under det."
+    ]
+  },
+  "finish": {
+    "title": "Slutför, arkivera eller avbryt",
+    "items": [
+      "Ett ärende är klart när det når kolumnen <strong>Klar</strong>.",
+      "<strong>Konfigurera</strong> → <strong>Arkivera alla klara</strong> eller <strong>Arkivera äldre än en vecka</strong> rensar klara ärenden från Klar. De förblir klara och visas igen med <strong>Visa arkiverade</strong>, där <strong>Avarkivera</strong> återför ett.",
+      "<strong>Avbryt uppgift</strong>, längst ner på ett ärende, tar bort det från tavlan. Ett avbrutet eller misslyckat ärende kan återställas med <strong>Återställ</strong>."
+    ]
+  },
+  "types": {
+    "title": "Ärendetyper och epics",
+    "text": [
+      "En ärendetyp anger vad ett ärende är: en bugg, en funktion, ett designjobb. Varje tavla har egna typer; en ny tavla börjar med Bugg, Funktion och Epic. Öppna <strong>Tavlans inställningar…</strong> → <strong>Typer</strong>. Välj pennknappen <strong>Redigera</strong> bredvid en typ, ändra dess namn och välj sedan <strong>Spara</strong> eller <strong>Avbryt</strong>. Färg- och märkeskontrollerna ändrar hur den visas. Dra samma handtag med tre streck som på fliken Kolumner för att ordna om typerna; tangentbordskontrollerna fungerar på samma sätt. Det här är ordningen som visas när du väljer ett ärendes typ.",
+      "<strong>Ny typ</strong> lägger till en med namn, färg och märke. En typ är antingen ett vanligt ärende eller en epic, vilket väljs när den skapas. När du tar bort en typ frågar Nessie vilken typ dess ärenden ska få i stället."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "En epic är ett ärende som innehåller andra ärenden på samma tavla, så att ett större arbete kan följas som ett. En typ är antingen ett vanligt ärende eller en epic, och väljs när typen skapas."
+    ],
+    "items": [
+      "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort.",
+      "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan.",
+      "En epic kan inte ligga inuti en annan epic."
+    ]
+  },
+  "labels": {
+    "title": "Etiketter",
+    "text": [
+      "Etiketter är taggar för att sortera ärenden: en butik, en kund, ett team. De hör till tavlan. Lägg till dem från ett ärende, eller under <strong>Tavlans inställningar…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, där var och en kan byta namn, färg eller tas bort."
+    ]
+  },
+  "fields": {
+    "title": "Egna fält",
+    "text": [
+      "Egna fält registrerar allt ett ärende behöver utöver sin titel, prioritet och deadline, till exempel en budget, en butik eller en länk. De hör till projektet, så ett ärende har samma fält på varje tavla."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Fält</strong>, eller <strong>Hantera fält…</strong> i valfritt ärende.",
+      "Skriv ett namn bredvid <strong>Lägg till fält</strong>, välj dess typ — <strong>Text</strong>, <strong>Tal</strong>, <strong>Datum</strong>, <strong>Länk</strong>, <strong>Val</strong>, <strong>Flerval</strong> eller <strong>Person</strong> — och välj <strong>Lägg till fält</strong>.",
+      "För ett val lägger du till alternativen. Slå på <strong>Visa på kortet</strong> för att se värdet på tavlan."
+    ],
+    "after": [
+      "Ett fälts typ kan inte ändras när det finns; lägg till ett nytt fält i stället. Att ta bort ett fält tar bort dess värde från varje ärende i projektet."
+    ]
+  },
+  "agents": {
+    "title": "Agenter på tavlan",
+    "text": [
+      "Agenter arbetar med ärenden på samma sätt som personer: de läser ärendet och projektets dokument, kommenterar, bifogar det de skapar, bockar av checklistan och flyttar kortet. Det som startar dem är ett arbetsflöde på tavlan, skrivet en gång med vanliga ord.",
+      "Ärendearbete som körs på dina datorer, till exempel kodning, behandlas under <development>Utveckling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Sätt upp ett arbetsflöde med Project Manager",
+    "steps": [
+      "Öppna tavlan och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>.",
+      "Under <strong>Allmänt</strong>, under <strong>Project Manager</strong>, väljer du <strong>Sätt upp med Project Manager</strong>. Din privata konversation med Project Manager öppnas, och den känner redan till tavlan.",
+      "Berätta vilka ärenden agenterna ska ta och hur: till exempel ”när ett Design-ärende tilldelas Copywriter, skriv texten och flytta den till Granskning”, eller ”alla ärenden som hamnar i Att göra på den här tavlan går till Leverantörsspanaren”.",
+      "Project Manager sätter upp arbetsflödet och berättar vad den sparade."
+    ],
+    "after": [
+      "En kolumn vars ärenden en agent plockar upp visar <strong>Agentarbetsflöde</strong> och agentens namn. Ett kort som en agent arbetar med visar det, och ärendet visar agentens framsteg. Att flytta ärendet till Klar, eller tilldela det om, avslutar agentens arbete på det. Bara en persons åtgärd på tavlan startar nytt arbete; en agent startar aldrig sig själv."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Att göra</strong>, <strong>Pågår</strong>, <strong>Granskning</strong>, <strong>Klar</strong>: de fyra steg en kolumn kan tillhöra.",
+      "<strong>Prioritet</strong>: <strong>Låg</strong>, <strong>Medel</strong>, <strong>Hög</strong> eller <strong>Brådskande</strong>.",
+      "<strong>Standardtavla</strong>: tavlan projektet öppnas på, och dit ärenden som skapas utan tavla hamnar.",
+      "<strong>Arkiverad</strong>: slutfört arbete flyttat från Klar, eller en tavla som hålls skrivskyddad.",
+      "<strong>Väntar på godkännande</strong>: en agent har bett en person godkänna ett steg innan det går vidare."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En tavla visar upp till 500 ärenden, de senast uppdaterade först, och säger det när det finns fler.",
+      "Ärenden avbryts eller arkiveras, de tas inte bort ett i taget. Att ta bort alla ärenden på en tavla är ett val under <strong>Ta bort tavla</strong>.",
+      "Ett ärende stannar på sin tavla. För att flytta alla ärenden till en annan tavla, använd <strong>Flytta till en annan tavla</strong> när du tar bort en tavla.",
+      "Etiketter och typer hör till en tavla; egna fält hör till hela projektet.",
+      "Arbete från GitHub, Jira, Linear eller Trello kan också visas på en tavla; se <sources>Anslut GitHub, Jira, Linear eller Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "En tavla som heter Lanseringstavla med fyra kolumner: Att göra, Pågår, Granskning och Klar. Korten visar sin typ, etiketter, en budget, den tilldelade personen eller agenten, till exempel Copywriter, antal kommentarer och deadlines. Epics såsom Menyfotografering samlar sina ärenden i varje kolumn.",
+      "caption": "En tavla i vyn Kort. Epics samlar sina ärenden i varje kolumn."
+    },
+    "phone": {
+      "alt": "Samma tavla i en telefon: tavlans namn, Ny uppgift, en remsa med de två tavlorna och korten i kolumnen Att göra.",
+      "caption": "I en telefon finns tavlorna i en remsa överst."
+    },
+    "newBoard": {
+      "alt": "Dialogen Ny tavla med ett fält för namn och ikon, ett val för kolumner satt till Börja med standardkolumnerna, och en knapp Skapa tavla.",
+      "caption": "Skapa en tavla."
+    },
+    "columns": {
+      "alt": "Fliken Kolumner i tavlans inställningar: Att göra, Pågår, Granskning och Klar, var och en med en emoji, ett namn, ett steg och Ta bort, samt en rad för att lägga till en kolumn.",
+      "caption": "Tavlans inställningar → Kolumner."
+    },
+    "list": {
+      "alt": "Listvyn: varje ärende på en rad med sin typ, kolumn, tilldelad person, prioritet och deadline; ärendena i epics Allergenetiketter och Menyfotografering är indragna under dem.",
+      "caption": "Listvyn placerar varje epics ärenden under den."
+    },
+    "ticket": {
+      "alt": "Ett öppet ärende, Skriv menybeskrivningarna: titel, utdrag, beskrivning, dokument, en bifogad PDF och kommentarer från Maya, agenten Copywriter och Tom; till höger dess typ, epic, prioritet, tilldelad person Copywriter, deadline, kolumn, etiketter och egna fält.",
+      "caption": "Ett ärende tilldelat en agent, med konversationen om det."
+    },
+    "checklist": {
+      "alt": "Ärendets flik Checklista med titeln Menytext, fyra steg; de två första är bockade och har anteckningar om vad som hittades.",
+      "caption": "En checklista, två steg klara."
+    },
+    "fields": {
+      "alt": "Projektets egna fält: Budget (€) som tal, Butik som ett val med Harbour Street, Old Town och Båda butikerna, och Receptblad som en länk, var och en med en omkopplare Visa på kortet.",
+      "caption": "Inställningar → Fält."
+    },
+    "projectManager": {
+      "alt": "Fliken Allmänt i tavlans inställningar med tavlans namn, ikon, en notering om att det här är standardtavlan, avsnittet Project Manager med knappen Sätt upp med Project Manager, och Ta bort tavla.",
+      "caption": "Tavlans inställningar → Allmänt, där Project Manager finns."
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "CRM adalah catatan tim Anda tentang orang dan bisnis yang Anda layani: rincian mereka, tahap siklus hidup mereka, percakapan yang pernah Anda lakukan, dan apa yang Anda janjikan untuk dilakukan berikutnya. Setiap orang yang menulis ke sebuah saluran menjadi kontak, sehingga catatannya terisi sendiri saat pelanggan menulis. Agen membaca dan memperbarui catatan yang sama, sebagai orang yang mereka layani."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Orang</strong> mencantumkan semua orang. Buka baris untuk menampilkan setiap tahap siklus hidup secara terpisah.",
+      "Di bawah <strong>Kontak</strong> Anda juga menemukan <strong>Belum ada di CRM Anda</strong>, <strong>Formulir kontak</strong>, <strong>Daftar</strong> Anda, dan, jika ada, <strong>Saran penggabungan</strong>.",
+      "<strong>Klien</strong> › <strong>Bisnis</strong> memiliki <strong>Semua</strong> untuk perusahaan dan <strong>Lokasi</strong> untuk toko, kantor, dan tempat usaha mereka.",
+      "Dalam sebuah percakapan, rincian pelanggan di sampingnya memiliki <strong>Buka orang</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "CRM tim Anda adalah DeepCRM, yang terhubung ke tim Anda secara otomatis. Jika sebuah halaman menyebutkan catatan pelanggan belum disiapkan, pemilik atau admin tim menekan <strong>Periksa koneksi CRM</strong>, yang membuka halaman aplikasi DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Tambahkan kontak",
+    "text": [
+      "Orang yang menulis ke salah satu saluran Anda ditambahkan dengan sendirinya. Untuk menambahkan sisanya, tekan <strong>+</strong> di samping <strong>Kontak</strong> dan pilih <strong>Tambahkan kontak</strong>."
+    ],
+    "steps": [
+      "Di bawah <strong>Cara</strong>, pilih <strong>Secara manual</strong>, <strong>Impor</strong>, atau <strong>Tempel teks</strong>.",
+      "Untuk impor, pilih asalnya: <strong>Berkas</strong> menerima berkas CSV atau Excel dengan satu baris per orang dan baris judul; <strong>LinkedIn</strong> menerima berkas Koneksi dari unduhan data LinkedIn, dan dialog menunjukkan cara mendapatkannya. Jika Nessie Anda menawarkannya, Anda juga dapat membaca audiens Mailchimp, atau menempelkan teks apa pun yang berisi orang dan menekan <strong>Temukan kontak</strong>.",
+      "Secara opsional, masukkan semua orang ke dalam sebuah daftar di bawah <strong>Tambahkan ke daftar</strong>.",
+      "Periksa siapa yang ditemukan dan hapus centang untuk siapa pun yang tidak Anda inginkan. Tidak ada yang dikirimi pesan, dan orang yang sudah menjadi kontak tidak ditambahkan dua kali.",
+      "Tekan <strong>Tambahkan … kontak</strong>, lalu <strong>Selesai</strong>."
+    ],
+    "figure": {
+      "alt": "Dialog Tambahkan kontak dengan Secara manual, Impor, dan Tempel teks, serta sumber impor Berkas dan LinkedIn.",
+      "caption": "Tambahkan kontak secara manual, dari berkas atau ekspor LinkedIn, atau dari teks yang ditempel."
+    }
+  },
+  "lists": {
+    "title": "Kelompokkan orang dalam daftar",
+    "text": [
+      "Daftar adalah kelompok kontak yang diberi nama untuk satu tujuan, seperti tamu lokakarya atau daftar telepon. Sebuah kontak dapat berada di beberapa daftar, dan setiap orang di tim Anda melihatnya. Tekan <strong>+</strong> di samping <strong>Kontak</strong> › <strong>Daftar baru</strong>, beri <strong>Nama</strong>, lalu tekan <strong>Buat daftar</strong>. Tambahkan orang dengan <strong>Tambah ke daftar</strong> pada barisnya.",
+      "Halaman daftar adalah tempat Anda memulai <newsletters>buletin</newsletters> atau <outreach>kumpulan penjangkauan</outreach> ke daftar tersebut. Menghapus daftar tetap menyimpan semua orang di dalamnya sebagai kontak."
+    ]
+  },
+  "record": {
+    "title": "Bekerja pada catatan seseorang",
+    "text": [
+      "Buka seseorang dari <strong>Orang</strong>. <strong>Ikhtisar</strong> menampilkan siapa mereka, tindak lanjut mereka, catatan terbaru, dan hubungan mereka. <strong>Linimasa</strong> adalah riwayatnya: tekan <strong>Tambah catatan</strong>, atau <strong>Catat interaksi</strong> untuk panggilan, rapat, atau email. <strong>Percakapan</strong> mencantumkan setiap percakapan dengan mereka di seluruh saluran, dan <strong>Rincian</strong> memuat bidang-bidangnya.",
+      "Tekan <strong>Tambah tindak lanjut</strong> untuk sesuatu yang harus dikerjakan nanti; itu muncul di <strong>Klien</strong> › <strong>Tugas</strong>. Untuk mendengar kapan sebuah catatan berubah, tekan tombol mata dan pilih <strong>Pantau perubahan</strong>: sebutkan perubahan mana yang penting, dan apakah akan mengirimi Anda pesan atau memberi tahu agen."
+    ],
+    "figure": {
+      "alt": "Catatan seseorang di CRM, dengan rincian, tahap siklus hidup, tindak lanjut, dan catatan terbaru.",
+      "caption": "Catatan seseorang: siapa mereka, apa yang terjadi, dan apa yang berikutnya."
+    }
+  },
+  "businesses": {
+    "title": "Bisnis dan lokasi",
+    "text": [
+      "Buka <strong>Bisnis</strong> › <strong>Semua</strong> dan tekan <strong>Tambah bisnis</strong>. Catatan bisnis memiliki <strong>Rincian</strong>, <strong>Langkah berikutnya</strong>, dan <strong>Hubungan</strong>. Ketika CRM Anda sudah menyiapkan jenis catatan yang bersesuaian, <strong>Orang</strong> dan <strong>Lokasi</strong> menampilkan staf dan tempat usahanya. Di bawah <strong>Lokasi</strong>, <strong>Tambah lokasi</strong> mencatat toko, kantor, atau tempat usaha.",
+      "Buka <strong>Hubungan</strong> untuk melihat atau menautkan catatan yang sudah ada. Setiap <strong>Hubungan</strong> dibaca sebagai satu kalimat yang menunjukkan siapa berhubungan dengan siapa: <strong>Kontak → bekerja di → Harbour Bakery</strong>. Tekan <strong>Pilih dari Kontak</strong>, pilih orangnya, lalu periksa <strong>Ini akan menautkan</strong> sebelum menekan <strong>Tautkan catatan</strong>. <strong>Ubah</strong> membuka kembali pencarian; <strong>Batal</strong> menutupnya tanpa menambahkan tautan. Beberapa hubungan memungkinkan Anda memilih jenis catatan terlebih dahulu. <strong>Lepas tautan</strong> hanya menghapus tautannya dan mempertahankan catatannya. Nama hubungan dan jenis catatan berasal dari CRM Anda. Definisi dengan nama yang sama tetap memiliki tautan yang terpisah; periksa catatan yang ditautkan di bawah, dan tanyakan kepada administrator CRM jika Anda tidak yakin definisi mana yang harus digunakan. Untuk menelusuri semua catatan dari jenis saat ini, buka <strong>Rincian</strong> → <strong>Buka direktori catatan</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Jaga catatan tetap rapi",
+    "items": [
+      "<strong>Belum ada di CRM Anda</strong> mencantumkan orang yang menulis kepada Anda tetapi belum memiliki catatan. Tekan <strong>Tautkan</strong> untuk menghubungkannya ke orang yang tepat, atau <strong>Buat orang</strong>.",
+      "Buka <strong>Saran penggabungan</strong> di bawah <strong>Kontak</strong>, atau gunakan kartu di <strong>Dasbor</strong>. Setiap baris membandingkan satu kontak dengan kontak lain atau catatan CRM. Foto mereka berada di kedua sisi panah tengah yang sama besar, dengan celah yang jelas dan teks yang memanjang ke luar. Alasannya, seperti nomor telepon, email, atau nama yang sama, membantu Anda memutuskan apakah keduanya cocok. <strong>Gabungkan</strong> membuka tinjauan tempat Anda memilih kontak mana yang dipertahankan; <strong>Batalkan penggabungan</strong> membatalkan penggabungan. <strong>Tautkan</strong> membuka kontak agar Anda dapat memilih catatan CRM-nya. Tombol tolak menghapus saran dari daftar yang terbuka.",
+      "Ketika pelanggan menyebutkan detail baru dalam pesan — rekan kerja baru, nomor telepon — blok <strong>Ditemukan dalam pesan ini</strong> menawarkan untuk menambahkannya. Tekan <strong>Tambah</strong>, atau tutup.",
+      "<strong>Bidang</strong>, di bagian atas Orang dan Bisnis, memungkinkan pemilik atau admin tim menambahkan bidang kustom seperti nomor keanggotaan atau tanggal kontrak.",
+      "Buka seseorang atau bisnis dan pilih <strong>Hapus</strong> dari tindakan halaman (di bawah <strong>Lainnya</strong> pada layar sempit). Konfirmasi untuk menghilangkannya dari tampilan aktif tanpa menghapusnya. Aturan hubungan dapat memblokir penghapusan atau juga menghapus catatan dan tautan terkait. Catatan adalah rekaman mandiri: gunakan <strong>Buka catatan</strong> pada entri Linimasa untuk menghapusnya secara terpisah.",
+      "Untuk memulihkan seseorang, buka <strong>Orang</strong> → <strong>Dihapus</strong>. Direktori bisnis dan catatan lainnya memiliki <strong>Tampilkan catatan</strong> → <strong>Dihapus</strong>. Buka catatan dan pilih <strong>Pulihkan</strong>. Memuat ulang mempertahankan tampilan yang dipilih. DeepCRM memeriksa izin Anda saat ini dan mungkin menolak pemulihan yang bertentangan dengan catatan atau tautan yang ada.",
+      "Jika CRM meminta konfirmasi, tinjau sebelum menekan <strong>Konfirmasi</strong>. Menutupnya membuat tindakan yang tertunda tetap tersedia di tab peramban ini setelah dimuat ulang. Jika sebuah respons hilang, gunakan <strong>Periksa catatan</strong>; Nessie membaca catatan asli tanpa mengulangi perubahan. Hasil yang tidak diketahui tetap tidak diketahui sampai dapat diperiksa.",
+      "Permintaan CRM yang memerlukan persetujuan administrator lain yang berbeda tetap diblokir di sini, termasuk setelah dimuat ulang. Halaman ini tidak dapat melanjutkan persetujuan itu karena kelanjutannya tidak disimpan. Mintalah administrator CRM yang memenuhi syarat untuk meninjau catatan secara terpisah. <strong>Periksa catatan</strong> hanya membaca keadaan catatan saat ini; itu tidak menyetujui permintaan."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Kontak",
+        "meaning": "Siapa pun yang menulis ke saluran yang terhubung, atau yang Anda tambahkan."
+      },
+      {
+        "term": "Orang",
+        "meaning": "Semua orang di CRM Anda, dengan email dan nomor tempat mereka menulis."
+      },
+      {
+        "term": "Belum ada di CRM Anda",
+        "meaning": "Seseorang yang menulis ke saluran tetapi belum memiliki orang di CRM Anda."
+      },
+      {
+        "term": "Bisnis",
+        "meaning": "Perusahaan yang Anda jual: calon pelanggan atau klien."
+      },
+      {
+        "term": "Lokasi",
+        "meaning": "Tempat yang dimiliki sebuah bisnis: toko, kantor, tempat usaha."
+      },
+      {
+        "term": "Tahap siklus hidup",
+        "meaning": "Posisi seseorang, dari calon pelanggan hingga klien, dalam tahap CRM Anda sendiri."
+      },
+      {
+        "term": "Saran penggabungan",
+        "meaning": "Dua kontak yang mungkin merupakan orang yang sama."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Daftar dan kontak dimiliki oleh tim yang dipilih. Tim lain di organisasi Anda tidak dapat melihatnya.",
+      "Menggabungkan kontak memerlukan pengelola dari setiap saluran tempat kontak tersebut berasal.",
+      "Impor tidak pernah mengirimi siapa pun pesan. Pemasaran menjangkau orang hanya setelah persetujuan mereka dikonfirmasi pada catatan mereka.",
+      "Pantauan catatan menggunakan kredit tim Anda untuk memeriksa perubahan saat datang."
+    ]
+  }
+}

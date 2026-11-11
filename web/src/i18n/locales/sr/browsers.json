@@ -1,0 +1,55 @@
+{
+  "intro": "Većina softvera na kome posluje vaša firma nikada nije napravljena za agente. Sistem za rezervacije, portal dobavljača za naručivanje, sistem zaliha, portal javnih nabavki opštine, portal za nekretnine, vaš Facebook i Instagram nalog firme: nijedan nema konektor, a većina ga nikada neće ni dobiti. Nessie-jevi agenti ne treba da ga imaju. Koriste pregledač, kao i bilo ko u vašem timu.",
+  "bookingsDemo": {
+    "session": "Prijava za tim",
+    "steps": [
+      "Otvoreno u subotu",
+      "Rezervisana soba Pharaoh, 14:00",
+      "Potvrda poslata"
+    ],
+    "chip": "Rezervisano · porodica Tanaka obaveštena"
+  },
+  "where": {
+    "title": "Pravi pregledač, u oblaku ili na vašem računaru",
+    "text": "Svaki tim ima pregledač u oblaku koji njegovi agenti dele, a svaki agent u njemu čuva sopstvene kartice. Kada posao zahteva nešto što radi samo iz vaše kancelarije — sistem na vašoj sopstvenoj mreži ili sajt koji veruje samo vašoj adresi — agent koristi pregledač na jednom od vaših računara, preko aplikacije Nessie instalirane na njemu."
+  },
+  "signIn": {
+    "title": "Prijavite nalog jednom",
+    "items": [
+      "<strong>Prijavljuje se osoba, a ne agent.</strong> Otvarate pregledač tima iz svog razgovora, prijavljujete se na nalog kao i uvek i potvrđujete da je prijava deljena s timom. Od tada agenti sa pristupom pregledaču rade na tom nalogu.",
+      "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica traži lozinku ili kod, unosi se preko bezbedne kartice za unos. Agent je nikada ne vidi i ona se nikada ne pojavljuje u razgovoru.",
+      "<strong>Lično ostaje lično.</strong> Vaši sopstveni nalozi — lični imejl, banka — koriste se uz ličnu prijavu i samo u vašem privatnom razgovoru sa sopstvenim agentima. Niko drugi u timu do njih ne može da dođe.",
+      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledaču je prekidač u agentovom <strong>Napredno</strong> → <strong>Pristup</strong>. Agent bez njega nikada ne otvara pregledač."
+    ]
+  },
+  "control": {
+    "title": "Pratite ga, preuzmite kontrolu, vratite mu posao",
+    "text": "Možete pratiti pregledač bilo kog agenta dok radi, u bilo kom trenutku preuzeti kontrolu i vratiti mu je. Pre nego što pređe na sajt koji nije trebalo da koristi, pita vas. Snimci ekrana i fajlovi koje preuzme završavaju u Dokumentima, gde ih tim može videti. Posao je u kanalu kao i svaki drugi: agent kaže šta je uradio, osoba ga ispravi, i od tada radi tako.",
+    "guide": "<guide>Vodič za pregledač</guide> prolazi kroz svako dugme, uz slike."
+  },
+  "jobs": {
+    "title": "Za šta ga timovi koriste",
+    "items": [
+      "<strong>Rezervacije.</strong> Primanje, pomeranje i otkazivanje rezervacija u sistemu za rezervacije koji već plaćate.",
+      "<strong>Zalihe i dobavljači.</strong> Čitanje onoga što je ostalo u sistemu zaliha i izrada nacrta narudžbine u portalu dobavljača, da je osoba potvrdi.",
+      "<strong>Društvene mreže.</strong> Objavljivanje na Facebook, Instagram ili TikTok nalogu firme i odgovaranje na komentare, prijavljen na poslovni nalog.",
+      "<strong>Istraživanje.</strong> Recite agentu da pronađe svaku opštinu u zemlji i on ih sve učitava, mapira portal javnih nabavki svake od njih i proverava ih po rasporedu koji podesite.",
+      "<strong>Sve što ima prijavu, a nema API.</strong> Portali za nekretnine, državne usluge, sajtovi za računovodstvo, stari administratorski panel kojem niko ne želi da priđe."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Prijava za tim",
+    "steps": [
+      "Otvorena narudžbina za sredu",
+      "Dodati pljeskavice, školjke, povrće",
+      "Sačuvano da Tom potvrdi"
+    ],
+    "chip": "Nacrt narudžbine · čeka Toma"
+  },
+  "connectors": {
+    "title": "Kada postoji konektor",
+    "text": "Pregledač je sporiji od konektora, a sajt se može promeniti pod njim. Tamo gde sistem nudi pravu vezu — Google Workspace, Xero, HubSpot ili bilo koju aplikaciju iz App Store-a — agenti koriste nju, a pregledač čuvaju za sve ostalo. U vašem sopstvenom softveru, <employees>digitalni zaposleni</employees> radi na stranici pored osobe koja je koristi.",
+    "see": "Pogledajte ga na delu u <restaurant>restoranu</restaurant>, <escapeRoom>sobi za bekstvo</escapeRoom>, <architects>arhitektonskom studiju</architects> ili <shop>prodavnici</shop>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

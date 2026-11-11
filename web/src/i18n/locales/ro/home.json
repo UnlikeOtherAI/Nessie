@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Rulați-l unde trebuie să stea datele dvs.",
-        "text": "Găzduiți Nessie pe infrastructura aleasă de dvs. — gratuit pentru uzul intern al organizației."
+        "text": "Clienții business pot găzdui platforma Nessie pe infrastructura organizației lor. Instalați Nessie Computer pentru a vă conecta propriul computer."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Cereți o invitație"
     },
     "selfHost": {
-      "title": "Preferați să-l găzduiți singuri?",
-      "text": "Rulați Nessie pentru uzul intern al organizației, pe infrastructura aleasă de dvs.",
-      "cta": "Ghid de găzduire"
+      "title": "Găzduire pentru companii",
+      "text": "Clienții business pot implementa platforma Nessie pe propria infrastructură. Pentru a vă conecta propriul computer, instalați Nessie Computer.",
+      "cta": "Ghid de găzduire pentru companii"
     },
     "byo": {
       "title": "Folosiți propriile conturi AI",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Alegerea dvs.",
-        "label": "a infrastructurii pentru uzul intern al organizației"
+        "label": "a infrastructurii pentru găzduirea destinată companiilor"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "date",
         "value": "Făcut în UE",
-        "detail": "Infrastructura dvs., datele dvs."
+        "detail": "Găzduirea platformei pentru companii, pe infrastructura dvs."
       }
     }
   },

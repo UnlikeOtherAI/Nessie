@@ -67,7 +67,7 @@
     "heading": "6. Vaši podaci i ko ih posjeduje",
     "ownership": "<strong>Vaš sadržaj ostaje vaš.</strong> Poruke, datoteke, dokumenti, zadaci, konfiguracija agenata i sve ostalo što unesete u Nessie pripada vama. Ne polažemo pravo vlasništva nad tim i ne prodajemo ga.",
     "processing": "Obrađujemo ga da bismo pružali uslugu: da ga pohranimo i isporučimo, da ga pošaljemo pružatelju modela s kojim je vaša instalacija konfigurisana kada agent radi, da ga indeksiramo kako bi ga agenti i pretraga mogli pronaći, te da vodimo revizijski trag i knjigu troškova oko kojih je proizvod izgrađen. Šta se dešava s ličnim podacima i ko ih još obrađuje opisano je u <privacy>politici privatnosti</privacy>.",
-    "selfHosted": "Ako sami hostirate Nessie, mi ne držimo ništa od toga. Sve je na vašoj infrastrukturi i mi to nikada ne vidimo."
+    "selfHosted": "Za poslovne korisnike koji samostalno hostiraju platformu Nessie, mi ne držimo ništa od toga. Sve je na infrastrukturi vaše organizacije i mi to nikada ne vidimo. Instaliranje Nessie Computera ne znači samostalno hostiranje platforme."
   },
   "agents": {
     "heading": "7. AI zaposlenici i za šta ste vi odgovorni",

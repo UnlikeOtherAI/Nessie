@@ -1,0 +1,71 @@
+{
+  "intro": "Useimmat tiimit pitävät tietonsa neljässä paikassa yhtä aikaa: jaetulla asemalla, wikissä, jota kukaan ei päivitä, taulukoissa, joita kierrätetään sähköpostitse, ja sen henkilön postilaatikossa, joka kirjoitti viimeisimmän version. Agentit eivät voi auttaa dokumenteissa, joita ne eivät löydä. Nessiessä suunnitelmat, muistiinpanot, taulukot ja tiedostot, joiden varassa tiimisi työskentelee, ovat yhdessä paikassa, ja agenttisi työskentelevät niissä rinnallasi — samoilla käyttöoikeuksilla kuin kaikki muut.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie-dokumentit, joissa kansiopuu vasemmalla ja Launch plan -dokumentti auki oikealla.",
+      "caption": "Kahvilaketjun kevätlanseeraus: suunnitelma, reseptit, toimittajatarjoukset, menun kustannukset ja kuvat yhdessä kansiossa."
+    },
+    "spreadsheet": {
+      "alt": "Taulukko Nessiessä, jossa on suodatin ja ilmoitus versiosta, joka tallennettiin ennen kuin agentti poisti rivejä.",
+      "caption": "Agentti poisti kolme riviä. Nessie tallensi ensin version ja kertoo siitä."
+    },
+    "share": {
+      "alt": "Dokumentin Jaa-ikkuna, jossa yksi henkilö voi muokata sitä.",
+      "caption": "Jaa omista dokumenteistasi katselu- tai muokkausoikeudella kahdella napsautuksella."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Yksi paikka sille, minne tiimisi kirjaa asiansa",
+      "text": [
+        "Jokaisella henkilöllä on <strong>Omat dokumentit</strong>. Jokaisella projektilla on oma kansionsa, sekä projektin sisällä että Dokumenteissa. Tilat sisältävät sen, minkä ryhmä jakaa, kuten koko yrityksen käytännöt. Lataa mitä tahansa — PDF-tiedostoja, Office-tiedostoja, kuvia, arkistoja — tai kirjoita Nessiessä: dokumentteja, taulukoita, joita useat ihmiset muokkaavat samaan aikaan, ja klikattavia wireframe-malleja. Selaa kaikkea sarakkeina, puuna tai listana tietokoneella tai puhelimella."
+      ]
+    },
+    "agents": {
+      "title": "Agentit lukevat ja kirjoittavat siellä, missä työskentelet",
+      "items": [
+        "<strong>Kysy, ja se löytää dokumentin.</strong> Agentti etsii dokumentteja, jotka sen saa lukea, ja vastaa niiden perusteella.",
+        "<strong>Seuraa, kun se kirjoittaa.</strong> Kun agentti kirjoittaa raporttia, näet tekstin ilmestyvän sen kirjoittaessa. Pysäytä se milloin tahansa, eikä mitään tallenneta.",
+        "<strong>Avustaja jokaisen dokumentin vieressä.</strong> Paina <strong>Avustaja</strong> missä tahansa avoimessa dokumentissa ja pyydä muutosta; agentti muokkaa sivua, jota katselet.",
+        "<strong>Eläviä taulukoita.</strong> Agentti täyttää tai siistii taulukon, kun seuraat solujen muuttuvan, ja kaikki näkevät, kuka siinä on."
+      ]
+    },
+    "control": {
+      "title": "Päätät, kuka näkee mitä",
+      "text": [
+        "Se, missä dokumentti sijaitsee, päättää, kuka sen voi nähdä: omat dokumenttisi ovat sinun, projektin dokumentit ovat projektin, ja tila on avoinna niille ihmisille, jotka lisäät. Agentit noudattavat täsmälleen samoja sääntöjä — agentti, jolla ei ole lupaa tilaan, ei voi lukea sitä, kuka tahansa pyytääkin. Tiedot-toiminto kertoo selkeästi, kuka voi nähdä minkin dokumentin."
+      ],
+      "items": [
+        "<strong>Agentin luonnokset odottavat sinua.</strong> Agentin luonnostelema sisältö merkitään tarkistettavaksi. Näet muutokset, pyydät muita kommentilla tai julkaiset.",
+        "<strong>Jokainen muutos on versio.</strong> Palaa mihin tahansa aiempaan versioon, ihmisen tai agentin tekemään. Taulukot tallentavat yhden version itsestään ennen mitään tuhoavaa.",
+        "<strong>Poistaminen kysyy kahdesti</strong>, kun se poistaisi kaikille kansion täynnä työtä."
+      ]
+    },
+    "watch": {
+      "title": "Agentit, jotka pitävät vahtia",
+      "text": [
+        "Pyydä agenttia tarkistamaan projektikansio aina, kun joku tallentaa siihen. Se odottaa, kunnes muokkaukset loppuvat, lukee tarkalleen, mikä muuttui, ja raportoi valitsemaasi kanavaan — tarkistaa sopimuksen sääntöjesi mukaan, pitää yhteenvedon ajan tasalla tai kertoo tiimille, että hinnasto muuttui."
+      ]
+    },
+    "anywhere": {
+      "title": "Puhelimella, tietokoneella, ChatGPT:ssä",
+      "text": [
+        "Lataa kuvia suoraan puhelimestasi kansioon ja lähetä dokumentti puhelimen jakotoiminnolla. Nessie Computer -sovelluksella tietokoneesi kansio pitää kopion tiimisi dokumenteista ajan tasalla molempiin suuntiin. Ja ChatGPT, Claude ja muut yhdistämäsi tekoälysovellukset voivat lukea ja muokata samoja dokumentteja kuin sinä."
+      ]
+    },
+    "try": {
+      "title": "Kokeile viidessä minuutissa",
+      "steps": [
+        "Avaa <strong>Dokumentit</strong> ja valitse <strong>Uusi</strong> → <strong>Kansio</strong>. Nimeä se jonkin mukaan, mitä parhaillaan teet.",
+        "Vedä siihen muutama tiedosto: hinnasto, sopimus, viime kuun muistiinpanot.",
+        "Pyydä keskustelussa Personal Assistantiasi lukemaan ne ja kirjoittamaan yksisivuinen yhteenveto samaan kansioon. Seuraa, kun se kirjoittaa.",
+        "Avaa yhteenveto, paina <strong>Muokkaa</strong> ja muuta yhtä riviä. Avaa sitten <strong>Versiohistoria</strong> nähdäksesi molemmat versiot.",
+        "Napsauta yhteenvetoa hiiren oikealla, valitse <strong>Jakaminen…</strong> ja jaa se kollegalle."
+      ],
+      "after": [
+        "Jokainen vaihe on selitetty oppaissa: <documents>Dokumentit</documents>, <spreadsheets>Taulukot</spreadsheets> ja <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."
+      ]
+    }
+  },
+  "cta": "Kerro meille dokumenteistasi"
+}

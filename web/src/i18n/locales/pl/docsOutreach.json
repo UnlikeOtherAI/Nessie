@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Dwa sposoby pisania do wielu klientów bez wpisywania tej samej wiadomości czterdzieści razy. <strong>Partia wysyłkowa</strong> to jedna krótka wiadomość do wszystkich z listy kontaktów, w jednym kanale SMS lub e-mail, sprawdzona i wysłana raz. <strong>Skrzynka wychodząca</strong> zawiera wiadomości, które agent napisał po jednej dla każdej osoby, na przykład wprowadzenie dla każdej znalezionej kawiarni, a ty sprawdzasz je jedną po drugiej.",
+      "Nic nie wychodzi, dopóki osoba nie naciśnie Wyślij albo nie zaplanuje wysyłki. Dla zaprojektowanego e-maila do całej listy użyj raczej <newsletters>newslettera</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Partie</strong> wymienia każdą partię, z <strong>Nowa partia</strong> na górze.",
+      "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Szablony</strong> zawiera treści, których zespół używa ponownie.",
+      "Otwórz listę kontaktów w sekcji <strong>Kontakty</strong> i naciśnij <strong>Napisz do tej listy…</strong>, by zacząć dla niej partię. Na wąskim ekranie jest w sekcji <strong>Więcej</strong>.",
+      "<strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> znajduje się nad skrzynką odbiorczą: <strong>Do sprawdzenia</strong>, <strong>Zaplanowane</strong>, <strong>U agenta</strong>, <strong>Wysłane</strong> i <strong>Pominięte</strong>.",
+      "Gdy agent przygotował wiadomości, jego karta w twojej rozmowie ma <strong>Sprawdź w skrzynce wychodzącej</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Kanał SMS lub e-mail podłączony do Clients oraz uprawnienie do odpowiadania na nim. Zobacz <channels>Kanały z klientami</channels>.",
+      "Lista kontaktów z osobami, do których chcesz dotrzeć. Zobacz <lists>Kontakty i CRM</lists>.",
+      "W przypadku wiadomości marketingowych zgoda potwierdzona w rekordzie każdej osoby. Osoby bez niej są dla ciebie pomijane."
+    ]
+  },
+  "batch": {
+    "title": "Wyślij wiadomość do listy",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> i naciśnij <strong>Nowa partia</strong>.",
+      "Nadaj jej <strong>Nazwę</strong>. Widzi ją tylko twój zespół.",
+      "W sekcji <strong>Wyślij z</strong> wybierz kanał, a w sekcji <strong>Do</strong> — listę kontaktów.",
+      "Wybierz <strong>Cel</strong>. <strong>Marketing</strong> dociera tylko do osób, których zgoda marketingowa jest potwierdzona. <strong>Obsługa</strong> dotyczy czegoś, o czym ludzie muszą wiedzieć, na przykład zamknięcia, i nigdy nie trafia do tych, którzy odpisali STOP.",
+      "Wybierz zatwierdzony szablon albo wybierz <strong>Napisz własną wiadomość</strong> i ją napisz. E-mail wymaga też <strong>Tematu</strong>. Dodaj pole, na przykład imię, a każda osoba dostanie własną wersję.",
+      "Naciśnij <strong>Utwórz szkic</strong>. Otworzy się strona partii i zapisuje każdą zmianę w trakcie.",
+      "Aby dotrzeć do każdej osoby w jej własnym języku, włącz <strong>Tłumacz dla każdej osoby</strong>. W sekcji <strong>Kiedy</strong> wybierz <strong>Gdy tylko naciśnę Wyślij</strong> albo <strong>O wybranej przeze mnie godzinie</strong>.",
+      "Naciśnij <strong>Przejrzyj…</strong>. Nessie odczytuje listę i pokazuje, kto ją dostanie, kto nie i dlaczego, po jednej próbce w każdym języku oraz szacowany koszt.",
+      "Naciśnij <strong>Wyślij do … osób</strong> albo <strong>Zaplanuj dla … osób</strong>, jeśli wybrałeś godzinę."
+    ],
+    "after": [
+      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi."
+    ],
+    "figure": {
+      "alt": "Okno Przegląd i wysyłka dla partii, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
+      "caption": "Przegląd pokazuje dokładnie, co każdy język powie i kto zostaje pominięty, zanim cokolwiek wyjdzie."
+    }
+  },
+  "delivery": {
+    "title": "Śledź partię podczas wysyłki",
+    "text": [
+      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby.",
+      "Jeśli wysyłka się zatrzyma — na przykład z powodu braku kredytów na SMS — strona podaje powód. Napraw go i naciśnij <strong>Wznów</strong>. Pauza z powodu limitu dostawcy wznawia się sama. Aby zatrzymać partię, otwórz <strong>Więcej</strong> › <strong>Zatrzymaj wysyłanie</strong>; wiadomości już wysłanych nie da się cofnąć."
+    ]
+  },
+  "templates": {
+    "title": "Trzymaj treści w szablonach",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Szablony</strong> i naciśnij <strong>Nowy szablon</strong>.",
+      "Wypełnij <strong>Nazwę</strong>, <strong>Do czego służy</strong> i <strong>Najpierw napisany w</strong>, a potem naciśnij <strong>Utwórz szablon</strong>.",
+      "Napisz treść dla każdego kanału. SMS może mieć do 1600 znaków; e-mail ma temat i wiadomość.",
+      "Naciśnij <strong>Dodaj język</strong> albo użyj <strong>Przetłumacz…</strong> przy pierwszym języku, by dodać pozostałe.",
+      "W przypadku WhatsApp otwórz menu treści i wybierz <strong>Wyślij do zatwierdzenia</strong>. Meta sprawdza każdą treść WhatsApp, zanim będzie można nią otworzyć rozmowę."
+    ],
+    "after": [
+      "Szablon można też wstawić do odpowiedzi w Skrzynce przez <strong>Wstaw szablon</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Sprawdź, co przygotował agent",
+    "steps": [
+      "Poproś menedżera kanału, by dodał agenta zespołu do kanału SMS lub e-mail z opcją <strong>Na żądanie</strong>. W rozmowie z tym agentem poproś, by przygotował wiadomości do sprawdzenia, zamiast ich wysyłać.",
+      "Agent publikuje kartę z liczbą przygotowanych wiadomości. Naciśnij <strong>Sprawdź w skrzynce wychodzącej</strong> albo otwórz <strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> › <strong>Do sprawdzenia</strong>.",
+      "Otwórz wiadomość. Najpierw jest sama wiadomość, z tym, do kogo jest i od kogo. Poniżej <strong>Dlaczego ta wiadomość</strong> pokazuje, dlaczego agent wybrał tych ludzi, co znalazł i jakie ma dowody.",
+      "Skończyłeś z częścią rozumowania? Naciśnij jej nagłówek, by ją zwinąć. Pozostaje zwinięta dla każdej wiadomości, którą otworzysz na tym urządzeniu; naciśnij ponownie, by ją rozwinąć.",
+      "Jeśli chcesz, edytuj temat lub tekst. <strong>Cofnij moje zmiany</strong> przywraca wersję agenta.",
+      "Naciśnij <strong>Wyślij e-mail</strong> albo <strong>Wyślij SMS</strong>, albo <strong>Zaplanuj…</strong>, by wysłać później. Otworzy się następna wiadomość."
+    ],
+    "after": [
+      "Coś nie tak? <strong>Odeślij do agenta…</strong> prosi o przepisanie z twoją notatką, co może dotyczyć każdej wiadomości z tego samego żądania. <strong>Pomiń</strong> odkłada jedną na bok; <strong>Przejrzyj ponownie</strong> ją przywraca.",
+      "Aby skonfigurować agenta, który bada listę firm i przygotowuje wiadomość dla każdej z nich, zobacz <salesAgent>Skonfiguruj agenta badań sprzedaży</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Skrzynka wychodząca z listą przygotowanych e-maili do sprawdzenia i jednym otwartym obok: najpierw e-mail, potem dlaczego agent wybrał tę osobę.",
+      "caption": "Każda przygotowana wiadomość zawiera powody agenta i dowody, dzięki czemu decydujesz szybko."
+    }
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Partia w trakcie przygotowania. Nic nie jest wysyłane."
+      },
+      {
+        "term": "Zaproponowana",
+        "meaning": "Agent napisał partię i czeka, aż osoba ją zatwierdzi."
+      },
+      {
+        "term": "Zaplanowana",
+        "meaning": "Partia wychodzi o pokazanej godzinie. Anuluj, by cokolwiek zmienić."
+      },
+      {
+        "term": "Wysyłanie",
+        "meaning": "Wiadomości wychodzą po kilka na minutę."
+      },
+      {
+        "term": "Wstrzymana",
+        "meaning": "Wysyłka się zatrzymała. Strona mówi, czy czeka na ciebie, czy wznowi się sama."
+      },
+      {
+        "term": "Nie wysłano",
+        "meaning": "Osoba z listy została pominięta, z powodem: odpisała STOP, brak zgody, brak numeru albo partia w ciągu ostatnich 24 godzin."
+      },
+      {
+        "term": "Niepotwierdzona",
+        "meaning": "Dostawca przyjął wiadomość, ale nigdy nie powiedział, czy dotarła. Nie jest wysyłana ponownie, więc nikt nie dostaje jej dwa razy."
+      },
+      {
+        "term": "Do sprawdzenia",
+        "meaning": "Przygotowana wiadomość czekająca na osobę w Skrzynce wychodzącej."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Wiadomość, którą odesłałeś z notatką, czekająca na przepisanie przez agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Partia dociera najwyżej do 500 osób, a nikt nie dostaje więcej niż jednej partii w ciągu 24 godzin.",
+      "Wiadomości tekstowe marketingowe otrzymują linię rezygnacji, a e-maile marketingowe link do wypisania się, dodawane za ciebie.",
+      "Gdy agent zaproponuje partię, menedżer tego kanału zatwierdza ją z karty w swojej rozmowie.",
+      "Możesz konfigurować partie WhatsApp i uzyskiwać zatwierdzenie ich szablonów, ale partie WhatsApp nie są jeszcze dostarczane. Na razie używaj SMS-ów lub e-maili.",
+      "Skrzynka wychodząca działa dla kanałów SMS i e-mail. Osobisty asystent nie przygotowuje wiadomości do skrzynki wychodzącej; robi to agent na kanale."
+    ]
+  }
+}

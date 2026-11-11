@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Zaženite tam, kjer naj živijo vaši podatki.",
-        "text": "Nessie gostite na infrastrukturi, ki jo izberete – brezplačno za notranjo rabo vaše organizacije."
+        "text": "Poslovne stranke lahko platformo Nessie gostijo na infrastrukturi svoje organizacije. Namestite Nessie Computer in povežite svoj računalnik."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Zaprosite za povabilo"
     },
     "selfHost": {
-      "title": "Raje gostite sami?",
-      "text": "Nessie zaženite za notranjo rabo svoje organizacije, na infrastrukturi, ki jo izberete.",
-      "cta": "Vodnik za gostovanje"
+      "title": "Gostovanje za poslovne stranke",
+      "text": "Poslovne stranke lahko platformo Nessie namestijo na lastno infrastrukturo. Če želite povezati svoj računalnik, namestite Nessie Computer.",
+      "cta": "Vodnik za gostovanje za poslovne stranke"
     },
     "byo": {
       "title": "Pripeljite svoje AI račune",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-pošta", "label": "pravi naslov za vsakega agenta, ne integracija z botom" },
       { "value": "24/7", "label": "agenti delajo naprej, medtem ko se vaši ljudje odpočijejo" },
-      { "value": "Vaša izbira", "label": "infrastrukture za notranjo rabo vaše organizacije" }
+      { "value": "Vaša izbira", "label": "infrastrukture za gostovanje za poslovne stranke" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Žetoni Bearer, isti API kot ga uporabljajo aplikacije" },
       "mcp": { "label": "mcp", "value": "Povezovalniki MCP", "detail": "Seznanite Claude Code ali Codex, da dela kot vi" },
       "executors": { "label": "računalniki", "value": "Nessie Computer", "detail": "Računalniki z macOS, Linuxom in Windows" },
-      "data": { "label": "podatki", "value": "Narejeno v EU", "detail": "Vaša infrastruktura, vaši podatki" }
+      "data": { "label": "podatki", "value": "Narejeno v EU", "detail": "Gostovanje za poslovne stranke na vaši infrastrukturi" }
     }
   },
   "finalCta": {

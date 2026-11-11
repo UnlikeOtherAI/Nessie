@@ -67,7 +67,7 @@
     "heading": "6. Az adataid, és hogy kié a tulajdonjog",
     "ownership": "<strong>A tartalmad a tiéd marad.</strong> Az üzenetek, fájlok, dokumentumok, feladatok, az ügynökök beállításai és minden más, amit a Nessie-be teszel, hozzád tartozik. Nem tartunk igényt a tulajdonjogára, és nem adjuk el.",
     "processing": "Azért kezeljük, hogy a szolgáltatást működtessük: hogy tároljuk és kézbesítsük, hogy egy ügynök futásakor elküldjük annak a modellszolgáltatónak, amellyel a telepítésed be van állítva, hogy indexeljük, hogy az ügynökök és a keresés megtalálhassák, valamint hogy vezessük a naplót és a költségfőkönyvet, amelyre a termék épül. Hogy mi történik a személyes adatokkal, és ki más fér hozzájuk, azt az <privacy>adatvédelmi tájékoztató</privacy> ismerteti.",
-    "selfHosted": "Ha saját üzemeltetésű megoldást használsz, ebből semmi nincs nálunk. A te infrastruktúrádon van, és mi soha nem látjuk."
+    "selfHosted": "Azon nagyvállalati ügyfelek esetében, akik saját maguk üzemeltetik a Nessie platformot, ebből semmi nincs nálunk. Az adatok a szervezeted infrastruktúráján vannak, és mi soha nem látjuk őket. A Nessie Computer telepítése nem jelenti a platform saját üzemeltetését."
   },
   "agents": {
     "heading": "7. AI-munkatársak, és amiért te felelsz",

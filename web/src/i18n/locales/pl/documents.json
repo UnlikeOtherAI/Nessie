@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumenty to miejsce, w którym twój zespół trzyma to, co spisuje: plany, notatki, arkusze, makiety i każdy wgrany plik. Osoby i agenci pracują w tych samych dokumentach, z tymi samymi zasadami dostępu, a każda zmiana zachowuje się jako wersja, do której możesz wrócić.",
+  "sections": {
+    "find": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "<strong>Dokumenty</strong> w lewym pasku otwiera Dokumenty zespołu, w którym jesteś. Na telefonie to <strong>Dokumenty</strong> na dolnym pasku.",
+        "Dokumenty projektu są też w samym projekcie: otwórz <strong>Projekty</strong>, wybierz projekt i otwórz <strong>Dokumenty</strong>.",
+        "Własne dokumenty agenta znajdują się w Dokumentach, pod <strong>Agenci</strong>.",
+        "Link, który ktoś ci wyśle do dokumentu, otwiera go bezpośrednio, jeśli masz prawo go zobaczyć."
+      ]
+    },
+    "before": {
+      "title": "Zanim zaczniesz",
+      "text": [
+        "Nic nie trzeba konfigurować. Każda osoba ma od początku <strong>Moje dokumenty</strong>, a każdy projekt ma własny folder. Widzisz tylko dokumenty zespołu, w którym jesteś; zmień zespół, by zobaczyć dokumenty innego."
+      ]
+    },
+    "browse": {
+      "title": "Przeglądaj swoje dokumenty",
+      "text": [
+        "Lewa kolumna wymienia miejsca, w których znajdują się dokumenty. Otwórz jedno, a jego foldery i dokumenty pojawią się obok. Wybierz sposób wyświetlania przez <strong>Widok</strong> na pasku narzędzi:"
+      ],
+      "items": [
+        "<strong>Kolumny</strong> — każdy folder otwiera się w nowej kolumnie po prawej, więc zawsze widzisz, skąd przyszedłeś.",
+        "<strong>Drzewo</strong> — wszystkie foldery w jednym drzewie po lewej, z otwartym dokumentem obok.",
+        "<strong>Lista</strong> — jeden folder naraz, z datą modyfikacji, rozmiarem i rodzajem każdej pozycji."
+      ],
+      "after": [
+        "<strong>Sortuj</strong> porządkuje folder według nazwy, daty modyfikacji, daty utworzenia, rozmiaru albo rodzaju. Pasek na dole liczy, co jest w folderze, i pokazuje, ile miejsca na dane zajmuje twoja organizacja."
+      ]
+    },
+    "places": {
+      "title": "Ostatnie, Udostępnione mi, Moje dokumenty, Agenci i przestrzenie",
+      "items": [
+        "<strong>Ostatnie</strong> — to, co ty i twój zespół edytowaliście najnowszego, od najnowszego.",
+        "<strong>Udostępnione mi</strong> — dokumenty, które inne osoby udostępniły ci bezpośrednio. Obok liczba je zlicza.",
+        "<strong>Moje dokumenty</strong> — twoje własne dokumenty. Widzisz je tylko ty i osoby, którym je udostępnisz.",
+        "<strong>Projekty</strong> — jeden folder dla każdego projektu, w którym jesteś. Widzi go każdy członek projektu.",
+        "<strong>Agenci</strong> — dokumenty, które prowadzi każdy agent. Osoby, które widzą agenta, mogą je czytać.",
+        "<strong>Przestrzenie</strong> — wspólne foldery dla grupy osób, na przykład jeden dla całej firmy."
+      ]
+    },
+    "spaces": {
+      "title": "Utwórz przestrzeń",
+      "text": [
+        "Przestrzeń to wspólny folder z własnym dostępem. Używaj jej do dokumentów, które należą do grupy, a nie do jednego projektu czy jednej osoby."
+      ],
+      "steps": [
+        "Otwórz Dokumenty i wybierz <strong>Nowy</strong> → <strong>Przestrzeń…</strong> albo naciśnij <strong>+</strong> obok <strong>Przestrzenie</strong> w drzewie.",
+        "Nadaj jej <strong>Nazwę</strong>.",
+        "Wybierz jej <strong>Widoczność</strong>. <strong>Organizacja</strong> otwiera ją dla wszystkich w zespole, a <strong>Projekt</strong> — dla wszystkich w jednym projekcie. Przestrzenie <strong>Prywatne</strong>, <strong>Zespołowe</strong> i <strong>Kanałowe</strong> są otwarte tylko dla osób i agentów, których dodasz.",
+        "Zaznacz te <strong>Agenty</strong>, które mogą w niej czytać i zapisywać.",
+        "Naciśnij <strong>Utwórz przestrzeń</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Zmień, kto jest w przestrzeni",
+      "text": [
+        "Otwórz przestrzeń i naciśnij <strong>Udostępnianie i ustawienia</strong> (przycisk z suwakami na pasku narzędzi) albo wybierz <strong>Udostępnianie i ustawienia…</strong> z jej menu. Tam zmienisz jej nazwę, opis i widoczność, dodasz lub usuniesz <strong>Osoby z dostępem</strong> i <strong>Agentów z dostępem</strong> oraz włączysz <strong>Ogranicz edycję</strong>, tak aby tylko wymienione osoby mogły cokolwiek zmieniać; wszyscy inni nadal mogą czytać. Każda zmiana zapisuje się w trakcie."
+      ]
+    },
+    "create": {
+      "title": "Utwórz dokument, arkusz lub makietę",
+      "steps": [
+        "Otwórz folder, w którym ma się znaleźć.",
+        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Arkusz</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
+        "Wpisz tytuł. Nowy dokument otwiera się w edytorze; arkusz lub makieta otwiera się gotowa do użycia."
+      ],
+      "after": [
+        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla każdego z nich."
+      ]
+    },
+    "write": {
+      "title": "Napisz i opublikuj dokument",
+      "steps": [
+        "Otwórz dokument i naciśnij <strong>Edytuj</strong>.",
+        "Pisz. Nagłówki, listy, tabele, linki i obrazy działają, a zmiany zapisują się w trakcie pisania.",
+        "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
+      ],
+      "items": [
+        "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji.",
+        "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
+        "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",
+        "<strong>Załączniki.</strong> <strong>Dodaj załącznik</strong> na dole dokumentu dodaje do niego plik, bez umieszczania go w folderze.",
+        "<strong>Asystent.</strong> Przycisk <strong>Asystent</strong> w prawym górnym rogu otwiera agenta obok dokumentu. Czyta dokument, na którym jesteś, i może go za ciebie edytować, przez te same Edytuj i zapisz, których używasz ty."
+      ]
+    },
+    "files": {
+      "title": "Wgrywaj pliki i otwieraj je",
+      "steps": [
+        "Otwórz folder i wybierz <strong>Nowy</strong> → <strong>Wgraj…</strong> albo przeciągnij pliki z komputera na folder.",
+        "Śledź postęp wgrywania na dole folderu. Naraz możesz wgrać do 500 plików i 5 GB."
+      ],
+      "items": [
+        "<strong>Podglądy.</strong> Pliki PDF, obrazy, wideo, dźwięk i pliki tekstowe otwierają się w Dokumentach. Pliki biurowe, książki i inne długie pliki otwierają się jako czytelny podgląd tekstu, który można przeszukiwać; pobierz plik, aby zobaczyć jego oryginalny układ.",
+        "<strong>Pliki arkuszy.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się arkuszem, który możesz tutaj edytować. Zobacz <spreadsheets>Arkusze</spreadsheets>.",
+        "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
+        "<strong>Nowa wersja pliku.</strong> Wybierz <strong>Wgraj nową wersję…</strong> z menu pliku. Starsze wersje pozostają w jego historii.",
+        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>Pokaż zawartość archiwum</strong>. <strong>Rozpakuj</strong> umieszcza jej zawartość w nowym folderze obok."
+      ],
+      "after": [
+        "Wyszukiwarka odczytuje tekst tego, co wgrasz. <strong>Pokaż informacje</strong> pliku mówi, czy jest już <strong>Przeszukiwalny</strong>, a gdy nie jest — dlaczego; na przykład to szkic, obraz bez tekstu albo plik zbyt duży, by go odczytać."
+      ]
+    },
+    "wireframes": {
+      "title": "Makiety",
+      "text": [
+        "Makieta to klikalny szkic strony internetowej lub aplikacji: stron, między którymi można przechodzić, rysowanych jako <strong>Karty</strong> albo <strong>Wiersze</strong>. Wybierz <strong>Nowy</strong> → <strong>Makieta</strong>, potem naciśnij <strong>Edytuj z agentem</strong> i powiedz, co zmienić; agent edytuje ją w rozmowie widocznej tylko dla ciebie, a każdy, kto otworzy makietę, widzi zapisany wynik. <strong>Pobierz .wf.zip</strong> ją eksportuje, a wgranie tego pliku przywraca ją jako edytowalną makietę."
+      ]
+    },
+    "versions": {
+      "title": "Wróć do wcześniejszej wersji",
+      "steps": [
+        "Otwórz menu dokumentu i wybierz <strong>Historia wersji</strong> albo naciśnij przycisk zegara na dole otwartego dokumentu.",
+        "Wybierz wersję. Dwie kolumny pokazują, co tam było i co dokument zawiera teraz, z zaznaczonymi różnicami.",
+        "Naciśnij <strong>Przywróć jako nową wersję</strong>, aby ją przywrócić. Bieżący tekst także zostaje w historii, więc nic nie przepada."
+      ],
+      "after": [
+        "<strong>Nazwij tę wersję…</strong> w menu edycji dokumentu nadaje bieżącej wersji nazwę, dzięki czemu lista ma sens także miesiąc później. Historia pliku pozwala pobrać dowolną wcześniejszą wersję."
+      ]
+    },
+    "comments": {
+      "title": "Komentarze i notatki",
+      "items": [
+        "<strong>Komentarze</strong> znajdują się pod dokumentem. Pisz w polu <strong>Dodaj komentarz…</strong>, odpowiadaj, reaguj i <strong>Rozwiąż</strong> wątek, gdy jest gotowy; <strong>Otwórz ponownie</strong> przywraca go.",
+        "<strong>Notatki</strong> należą do fragmentu. Zaznacz tekst i naciśnij <strong>Dodaj notatkę</strong>; fragment pozostaje podświetlony. Jeśli ktoś później usunie ten tekst, notatka zostaje na liście, oznaczona jako osierocona."
+      ],
+      "after": [
+        "Agenci czytają komentarze i notatki oraz mogą je pisać, więc możesz zostawić agentowi notatkę przy dokładnym zdaniu, o które ci chodzi."
+      ]
+    },
+    "sharing": {
+      "title": "Kto co widzi",
+      "text": [
+        "To, gdzie dokument się znajduje, decyduje, kto może go zobaczyć. Otwórz <strong>Pokaż informacje</strong> albo <strong>Udostępnianie…</strong> w jego menu, by zobaczyć odpowiedź dla dowolnego dokumentu zwykłymi słowami."
+      ],
+      "items": [
+        "<strong>Moje dokumenty</strong> — tylko ty oraz osoby, z którymi udostępnisz dokument.",
+        "<strong>Dokumenty projektu</strong> — wszyscy w projekcie. Aby zmienić, kto je widzi, zmień członków projektu; nie ma osobnego udostępniania.",
+        "<strong>Przestrzeń</strong> — osoby, na które pozwalają jej widoczność i ustawienia.",
+        "<strong>Dokumenty agenta</strong> — osoby, które mogą widzieć tego agenta."
+      ]
+    },
+    "share": {
+      "title": "Udostępnij dokument z Moich dokumentów",
+      "steps": [
+        "Kliknij dokument, plik lub folder prawym przyciskiem i wybierz <strong>Udostępnianie…</strong>.",
+        "Wybierz osobę w <strong>Dodaj osobę…</strong>.",
+        "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać.",
+        "Naciśnij <strong>Gotowe</strong>. Od razu zobaczy go w sekcji <strong>Udostępnione mi</strong>; nikt nie musi tego zatwierdzać."
+      ],
+      "after": [
+        "Ktoś, kto może edytować twój dokument, nadal nie może go udostępniać, przenosić, publikować ani usuwać. Jego zmiany zapisują się jako wersje na jego nazwisko, a ty je publikujesz. Udostępnienie folderu udostępnia wszystko w nim, łącznie z tym, co zostanie dodane później. Udostępnione dokumenty nie pojawiają się w wyszukiwarce drugiej osoby."
+      ]
+    },
+    "links": {
+      "title": "Wyślij link",
+      "text": [
+        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania telefonu. Link nigdy nie daje dostępu: tylko osoby, które już widzą dokument, mogą go otworzyć."
+      ]
+    },
+    "organise": {
+      "title": "Zmień nazwę, przenieś i usuń",
+      "text": [
+        "Kliknij dowolny dokument lub folder prawym przyciskiem — albo naciśnij jego przycisk <strong>⋯</strong>, albo przytrzymaj go na ekranie dotykowym — by otworzyć jego menu."
+      ],
+      "items": [
+        "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu.",
+        "<strong>Przenieś do…</strong> otwiera wybór folderu. Możesz też przeciągać pozycje na folder. Jeśli przeniesienie zmieniłoby, kto to widzi, Nessie informuje, kto zobaczy to potem, i najpierw pyta.",
+        "<strong>Usuń</strong> pyta raz w przypadku pojedynczego dokumentu lub małego folderu. Usunięcie folderu z większą zawartością albo kilku pozycji naraz pyta drugi raz, ponieważ kasuje wszystko w środku dla wszystkich. Usunięcia nie można cofnąć."
+      ]
+    },
+    "bulk": {
+      "title": "Pobierz, przenieś lub usuń kilka naraz",
+      "steps": [
+        "Otwórz folder i naciśnij <strong>Zaznacz dokumenty</strong>.",
+        "Zaznacz pozycje, które chcesz, albo <strong>Zaznacz wszystko</strong>.",
+        "Naciśnij <strong>Pobierz ZIP</strong>, <strong>Przenieś do…</strong> albo <strong>Usuń</strong>."
+      ],
+      "after": [
+        "ZIP może zawierać do 500 pozycji i 60 MiB. Foldery przychodzą wraz z całą zawartością, którą widzisz. Dokumenty trafiają jako Markdown lub HTML, arkusze jako .xlsx, makiety jako .wf.zip, a pliki w postaci, w jakiej zostały wgrane. Jeśli jedna pozycja nie przeniesie się albo nie usunie, pozostałe są gotowe, a resztę możesz ponowić."
+      ]
+    },
+    "phone": {
+      "title": "Na telefonie",
+      "text": [
+        "Dokumenty działają na telefonie tak samo. Foldery otwierają się jeden naraz; <strong>Nowy</strong> → <strong>Wgraj…</strong> dodaje zdjęcia i pliki z telefonu do folderu, w którym jesteś, a <strong>Udostępnij link</strong> wysyła dokument przez systemowe okno udostępniania telefonu."
+      ]
+    },
+    "project": {
+      "title": "Dokumenty projektu",
+      "text": [
+        "Każdy projekt ma własny folder dokumentów, widoczny w projekcie pod <strong>Dokumenty</strong> oraz w Dokumentach pod <strong>Projekty</strong>. To ten sam folder w obu miejscach. Każdy członek projektu może w nim czytać i pisać, tak samo jak agenci pracujący w projekcie."
+      ]
+    },
+    "agents": {
+      "title": "Agenci i dokumenty",
+      "text": [
+        "Agenci używają Dokumentów tak jak ludzie i nigdy nie widzą więcej, niż wolno im zobaczyć: agent czyta przestrzeń tylko wtedy, gdy jej widoczność lub ustawienia go do niej wpuszczają."
+      ]
+    },
+    "agentsRead": {
+      "title": "Poproś agenta o odczyt lub zapis",
+      "text": [
+        "W rozmowie poproś agenta, by znalazł, przeczytał, podsumował albo napisał dokument. Przeszukuje dokumenty, które może czytać, otwiera je i odpowiada na ich podstawie. Gdy pisze nowy dokument, okno pokazuje tekst pojawiający się w miarę pisania przez agenta; naciśnij <strong>Ukryj</strong>, by dalej pracować, gdy skończy, albo <strong>Zatrzymaj — nic nie zostanie zapisane</strong>, by anulować. Po zapisaniu <strong>Otwórz dokument</strong> przenosi cię do niego."
+      ]
+    },
+    "agentsReview": {
+      "title": "Przejrzyj, co zmienił agent",
+      "text": [
+        "Dokument, który agent przygotował jako szkic, jest oznaczony jako <strong>Szkic agenta</strong>, a pasek narzędzi folderu pokazuje <strong>Wymaga przeglądu</strong> z liczbą czekających. Otwórz go i naciśnij <strong>Przejrzyj zmiany</strong>, by zobaczyć, co się zmieniło, <strong>Poproś o zmiany</strong>, by powiedzieć agentowi w komentarzu, albo <strong>Opublikuj</strong>. Każda edycja agenta to wersja, więc zawsze możesz przywrócić wcześniejszą."
+      ]
+    },
+    "agentsLive": {
+      "title": "Zobacz, kto jest w dokumencie",
+      "text": [
+        "Gdy inni — ludzie lub agenci — mają otwarty ten sam dokument albo arkusz, ich zdjęcia pojawiają się na górze, a ich miejsce w tekście jest zaznaczone. Najedź na zdjęcie, by zobaczyć, gdzie są."
+      ]
+    },
+    "triggers": {
+      "title": "Powiadom agenta, gdy dokument się zmieni",
+      "text": [
+        "Agent może przeglądać dokumenty projektu za każdym razem, gdy ktoś je zapisze — sprawdzając umowę, aktualizując podsumowanie albo informując kanał o zmianie."
+      ],
+      "steps": [
+        "W Dokumentach projektu albo w przestrzeni, którą widzą wszyscy w organizacji, kliknij folder, dokument lub plik prawym przyciskiem i wybierz <strong>Powiadom agenta, gdy to się zmieni…</strong>.",
+        "Wybierz agenta i kanał, na który raportuje.",
+        "Wybierz, co go obudzi: dokumenty, pliki albo oba, przy <strong>Każdym zapisie</strong> lub tylko przy <strong>Publikacji</strong>.",
+        "Ustaw <strong>Okno wyciszenia</strong>: ile czasu agent czeka po pierwszym zapisie, tak aby seria edycji stała się jednym przeglądem.",
+        "Napisz <strong>Instrukcje</strong> agenta i zapisz."
+      ],
+      "after": [
+        "Dokument pokazuje wtedy <strong>Wysłano do</strong> agenta do przeglądu, a <strong>Przejrzane przez</strong> — gdy już go obejrzał; <strong>Otwórz wątek przeglądu</strong> w jego menu otwiera rozmowę. Wstrzymujesz lub zmieniasz to w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Agent nigdy nie budzi się przez własne edycje, a arkusze go nie uruchamiają."
+      ]
+    },
+    "sync": {
+      "title": "Zachowaj kopię na swoim komputerze",
+      "text": [
+        "Z aplikacją Nessie Computer folder na twoim komputerze może przechowywać kopię dokumentów zespołu, która pozostaje zsynchronizowana w obie strony. Zobacz <folderSync>Synchronizacja dokumentów z komputerem</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Znaczenie słów",
+      "items": [
+        "<strong>Szkic</strong> — jeszcze nie opublikowany. Wyszukiwarka znajdzie go po publikacji.",
+        "<strong>Szkic agenta</strong> — agent go napisał lub zmienił, a osoba jeszcze tego nie przejrzała.",
+        "<strong>Wymaga przeglądu</strong> — szkice agentów w tym folderze, które czekają na ciebie.",
+        "<strong>Przeszukiwalny</strong> — wyszukiwarka może go znaleźć. <strong>Indeksowanie…</strong> oznacza, że jest odczytywany; <strong>Nie zindeksowano</strong> mówi, dlaczego nie da się go znaleźć.",
+        "<strong>Może wyświetlać</strong> / <strong>Może edytować</strong> — co może osoba, z którą udostępniono.",
+        "<strong>Zsynchronizowano z</strong> — kopia tych dokumentów jest przechowywana na komputerze."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Dokumenty należą do jednego zespołu. Nic z innego zespołu tu się nie pojawia, także dla właścicieli i administratorów organizacji.",
+        "Usuniętego dokumentu nie można przywrócić. Zarchiwizowany znika z folderu, ale jego wersje są zachowane.",
+        "Agenci mają ten sam dostęp co ludzie. Agent niedopuszczony do przestrzeni nie może czytać jej zawartości, bez względu na to, kto prosi.",
+        "Połączone aplikacje AI, takie jak ChatGPT i Claude, mogą czytać i edytować twoje dokumenty w twoim imieniu. Zobacz <connect>Połącz ChatGPT i Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenty w widoku Kolumny: Przeglądaj, Moje dokumenty i folder uruchamiający menu Wiosna, obok siebie.",
+      "caption": "Kolumny: każdy folder otwiera się obok tego, skąd przyszedłeś."
+    },
+    "tree": {
+      "alt": "Dokumenty w widoku Drzewo, z otwartym dokumentem Plan startu obok drzewa folderów.",
+      "caption": "Drzewo: wszystkie foldery po lewej, otwarty dokument po prawej."
+    },
+    "list": {
+      "alt": "Widok Lista folderu, z datą modyfikacji, rozmiarem i rodzajem każdej pozycji.",
+      "caption": "Lista: jeden folder, z datami, rozmiarami i rodzajami."
+    },
+    "newSpace": {
+      "alt": "Okno Utwórz przestrzeń z polem Nazwa, wyborem widoczności i Agentami.",
+      "caption": "Utwórz przestrzeń: nazwa, kto ją widzi i którzy agenci mogą w niej pracować."
+    },
+    "newMenu": {
+      "alt": "Menu Nowy: Folder, Dokument, Arkusz, Makieta i Wgraj.",
+      "caption": "Nowy dodaje folder, dokument, arkusz lub makietę albo wgrywa pliki."
+    },
+    "archive": {
+      "alt": "Zawartość archiwum wymieniona w oknie, z przyciskiem Rozpakuj.",
+      "caption": "Zajrzyj do archiwum, a potem rozpakuj je do folderu obok."
+    },
+    "versions": {
+      "alt": "Historia wersji porównująca wcześniejszą wersję Planu startu z bieżącą.",
+      "caption": "Historia wersji zaznacza, co się zmieniło. Przywróć jako nową wersję przywraca wcześniejszą."
+    },
+    "share": {
+      "alt": "Okno Udostępnianie dla Planu startu, z jedną osobą, która może edytować.",
+      "caption": "Udostępnij z Moich dokumentów: wybierz osobę i to, czy może wyświetlać, czy edytować."
+    },
+    "menu": {
+      "alt": "Menu dokumentu: Otwórz, Edytuj, Pokaż informacje, Udostępnianie, Historia wersji, Zmień nazwę, Przenieś do, Kopiuj link i Usuń.",
+      "caption": "Kliknij prawym przyciskiem dowolny dokument lub folder, by zobaczyć jego menu."
+    },
+    "select": {
+      "alt": "Zaznaczanie pozycji w folderze, z dwiema zaznaczonymi i przyciskami Pobierz ZIP, Przenieś do i Usuń.",
+      "caption": "Zaznacz dokumenty: pobierz ZIP, przenieś albo usuń kilka naraz."
+    },
+    "phoneFolder": {
+      "alt": "Folder dokumentów na telefonie.",
+      "caption": "Folder na telefonie."
+    },
+    "phoneDocument": {
+      "alt": "Dokument otwarty na telefonie, z Udostępnij link u góry i Edytuj na dole.",
+      "caption": "Dokument na telefonie, z Udostępnij link."
+    },
+    "project": {
+      "alt": "Dokumenty projektu, z jego folderami w menu projektu i pustym folderem gotowym na pliki.",
+      "caption": "Dokumenty projektu: ten sam folder co w Dokumentach, wewnątrz projektu."
+    }
+  }
+}

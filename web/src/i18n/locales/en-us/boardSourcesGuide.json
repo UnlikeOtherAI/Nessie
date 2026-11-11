@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "What connected sources are for",
+    "text": [
+      "If your work already lives in GitHub, Jira, Linear or Trello, you do not have to move it. Connect it to a board, and its issues appear there as tickets beside Nessie's own, so people and agents work from one board. You decide whether the board only reads them or can change them too."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "On the board: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "On a board with sources, <strong>Configure</strong> also lists each source with <strong>Sync</strong>, and says when it last updated."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "You need to be a member of the project, or an organization owner or admin.",
+      "You need an account with the provider that can see the work. The sync runs as you, so the board shows what your account can see.",
+      "For GitHub, open your account menu → <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>Project tools</strong>, then connect your account. It needs access to the repository and permission to manage its webhooks for live updates. You can use a classic personal access token instead, with <code>repo</code>, <code>read:project</code> and <code>read:org</code>. Add <code>admin:repo_hook</code> for live updates; without it, Nessie checks for changes every few minutes."
+    ]
+  },
+  "connect": {
+    "title": "Connect a source",
+    "steps": [
+      "Open <strong>Board settings…</strong> → <strong>Connected sources</strong> and choose <strong>Connect a source</strong>.",
+      "Under <strong>Account</strong>, choose an account you have already connected, or connect one: <strong>Sign in to</strong> the provider, paste a key, or for GitHub paste your <strong>Personal access token</strong>.",
+      "Under <strong>What to bring in</strong>, choose the repository, project, board or team.",
+      "Choose <strong>Add source</strong>. The first sync starts, and the work appears on the board."
+    ],
+    "after": [
+      "A board can have more than one source, and its own Nessie tickets stay on it alongside them."
+    ]
+  },
+  "mapping": {
+    "title": "Match statuses, fields and people",
+    "text": [
+      "After the first sync, the source's settings show what Nessie found, and you decide where each part goes:"
+    ],
+    "items": [
+      "<strong>States</strong>: which column stage each of the provider's statuses belongs to. Choose one <strong>Default</strong> per column, so moving a card in Nessie knows which status to use.",
+      "<strong>Fields</strong>: whether each of the provider's fields is imported, for example as labels, or <strong>Not imported</strong>.",
+      "<strong>People</strong>: who upstream is who in Nessie. People are <strong>Matched by email</strong> where the provider shares an address; choose the rest. Anyone left <strong>Not linked</strong> keeps their name from the provider on the card.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> leaves the provider in charge, so a move that would change a ticket's stage is refused. <strong>Read & write</strong> lets a move on the board move the issue in the provider, under the account that connected it."
+    ]
+  },
+  "sync": {
+    "title": "Keep it up to date",
+    "text": [
+      "Each source says how it stays current: <strong>Live updates</strong>, <strong>Checks every</strong> few minutes, or <strong>Manual sync only</strong>. <strong>Sync now</strong> fetches changes at once. If something goes wrong, the source says what and offers the fix beside it: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> or <strong>Retry now</strong>. <strong>Pause</strong> and <strong>Resume</strong> stop and restart syncing."
+    ]
+  },
+  "watchers": {
+    "title": "Tell people when connected work changes",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> names the people who get an alert when a connected ticket is moved or reassigned in the provider after it was first imported. Changes made in Nessie, and Nessie's own tickets, do not alert them."
+    ]
+  },
+  "linear": {
+    "title": "Linear teams across several boards",
+    "text": [
+      "A Linear connection can import a whole team or selected Linear projects, and send each project to a board of its own, in this project or another. Only the person who connected the Linear account can set this up. On those boards Linear manages the columns: their names, order and new states follow Linear, and moves use the exact Linear state."
+    ]
+  },
+  "remove": {
+    "title": "Remove a source",
+    "text": [
+      "Choose <strong>Remove</strong> on the source. Its tickets stay on the board as ordinary tickets and stop updating. Nothing is deleted in the provider."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Ready</strong>: syncing normally.",
+      "<strong>Paused</strong>: syncing is stopped until someone resumes it.",
+      "<strong>The provider stopped accepting this connection</strong>: sign in again with <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: someone else connects it with <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: a new status or field needs a place.",
+      "<strong>Syncing keeps failing</strong>: try <strong>Retry now</strong>; if it keeps failing, check the account's access in the provider."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A connected ticket shows the provider's key and a link back to the issue.",
+      "In read-only mode the provider owns a ticket's status, assignee and title. Comments written in Nessie stay in Nessie.",
+      "Priority and custom fields are not written back to the provider.",
+      "GitHub Projects boards are read only.",
+      "Removing a board offers to move its sources to another board with its tickets; see <boards>Boards and tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triage new GitHub issues",
+    "text": [
+      "Ask your CTO or Agent Designer to triage new issues from a connected GitHub repository. Say which board to use, how to choose labels and priority, and when a duplicate may be closed. For example: “For new Kelpie issues, label bugs and feature requests, set priority, and link and close genuine duplicates. Leave uncertain duplicates open. Triage only; do not implement anything.” The agent resolves the project, repository and its own identity for you; you do not need to provide internal IDs."
+    ],
+    "steps": [
+      "Connect the repository in <strong>Board settings…</strong> → <strong>Connected sources</strong> with <strong>Read & write</strong>. Nessie registers live updates when the connected GitHub account permits webhooks.",
+      "An organization owner or admin must ask for the rule. In a direct conversation, the CTO can configure its own triggers when its owner has enabled its <strong>Project operator</strong> permission. Or ask Agent Designer to configure the CTO. The CTO must already belong to a public channel of that project and have the ticket tools it needs.",
+      "The agent replies with a link to the saved trigger. Open it to inspect the repository, instructions and destination. The same rule is under <strong>Admin</strong> → <strong>Automations</strong>, with event <strong>New GitHub issue</strong>. Pause or edit it there, or ask the agent."
+    ],
+    "after": [
+      "You can also configure the rule yourself: <strong>Admin</strong> → <strong>Automations</strong> → <strong>New trigger</strong>. Choose the agent, <strong>Event</strong>, then <strong>New GitHub issue</strong>.",
+      "Only issues created after the rule was installed qualify. Importing older issues, comments, edits and repeated webhook deliveries do not start another triage. Each arriving issue gets its own conversation in the chosen channel.",
+      "The agent can compare project tickets and change the arriving issue’s labels, priority, comments and closed status. Labels, comments and closing are written back to GitHub. Priority remains in Nessie. Triage does not give the agent computer access or start implementation work."
+    ]
+  }
+}

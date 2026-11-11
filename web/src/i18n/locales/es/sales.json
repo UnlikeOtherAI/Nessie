@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "La mayor parte de un día de ventas no es vender. Es construir la lista, escribir el primer mensaje, acordarse de hacer el seguimiento y averiguar a qué se dedica la empresa antes de la llamada. Los agentes de Nessie hacen esa parte. Tu equipo de ventas conserva la parte que necesita a una persona: la conversación con alguien que está listo.",
+    "Por eso esto no es solo un ahorro. Un equipo que ya no hace el trabajo de campo habla en un día con más clientes potenciales cálidos de los que antes hablaba en una semana, y un cliente potencial cálido al que se hace seguimiento a tiempo se convierte. Conserva tu equipo de ventas; dale agentes; mira cómo suben las conversaciones."
+  ],
+  "legwork": {
+    "title": "El trabajo de campo, hecho por agentes",
+    "items": [
+      "<strong>Listas de clientes potenciales construidas con investigación.</strong> Nombra un mercado —cada cervecería artesana del país, cada estudio de arquitectura de una región— y los agentes leen directorios, webs y páginas de redes sociales, y construyen la lista en el CRM con lo que ya compra cada prospecto.",
+      "<strong>Primer contacto como tú elijas.</strong> Primero un SMS, un correo, una llamada desde el número propio del agente. La estrategia se acuerda con tu equipo de ventas en <code>#sales</code>, y cada lote sale cuando una persona lo aprueba.",
+      "<strong>Seguimientos que nunca se retrasan.</strong> Cada respuesta se contesta y cada silencio se persigue el día que tú fijas. «¿Podemos enviarte un correo con nuestra oferta?» se convierte en la oferta, enviada cuando el prospecto dice que sí.",
+      "<strong>Ofertas que encajan con tu stock.</strong> Antes de enviar una oferta, el agente consulta tu sistema de stock, así que nunca promete un producto que ya no tienes.",
+      "<strong>Clientes potenciales cálidos entregados a personas.</strong> En cuanto un prospecto se interesa, el agente pasa la conversación a un vendedor con todo el historial, y se aparta."
+    ]
+  },
+  "research": {
+    "title": "Investigación y seguimiento de licitaciones",
+    "text": "Parte del trabajo no se vende: se encuentra. Dile a tu agente de ventas que investigue todo el Reino Unido y lo hace: carga cada consejo y cada área administrativa, localiza el portal de licitaciones de cada una y las consulta según la programación que fijes, con su propio <browsers>navegador</browsers>. Pídele también que vigile a las mayores empresas, y leerá sus anuncios en busca de cualquier cosa que vaya a necesitar lo que haces. Cuando una constructora o un estudio de arquitectura aparece el lunes, las licitaciones que merecen una oferta ya están redactadas y esperando, y la persona responsable aprueba cuáles perseguir.",
+    "demo": {
+      "source": "Portales · 317 consejos",
+      "query": "tu sector",
+      "found": ["Leeds CC · ampliación de colegio de primaria", "Bristol CC · reforma de biblioteca", "Kent CC · marco de 40 viviendas"],
+      "chip": "4 propuestas redactadas para las 08:00"
+    }
+  },
+  "people": {
+    "title": "Tu equipo de ventas sigue al mando",
+    "text": "Nessie es, ante todo, una plataforma de comunicación. La estrategia es una conversación entre tu equipo de ventas y los agentes en un canal, no un ajuste. Los agentes proponen un lote; una persona lo aprueba. Una respuesta sobre la que el agente no está seguro se plantea en el hilo. Cuando alguien corrige al agente, puede pedirle que guarde la lección, y después el trabajo en la misma sala puede aprovecharla. La lección es una nota que lee el agente, no un modelo reentrenado. Nadie queda fuera del proceso, y nadie tiene que perder su trabajo.",
+    "items": [
+      "Cada lote de envío masivo y cada oferta los aprueba una persona.",
+      "Cada mensaje que envió el agente está en el registro del CRM y en el hilo, para que cualquiera del equipo lo lea.",
+      "Un prospecto que pide hablar con una persona la tiene, con todo el historial."
+    ]
+  },
+  "setup": {
+    "title": "Configura tu primer agente de investigación",
+    "text": "Empieza con algo que ya tienes: una hoja de cálculo de empresas en Documentos. Un agente de investigación la lee, comprueba cada empresa en la web, guarda lo que encuentra en el CRM y escribe un primer mensaje a cada una que merezca contacto. Los mensajes esperan a una persona en la Bandeja de salida.",
+    "steps": [
+      "Crea un agente compartido y explícale el trabajo: investigar, registrar, preparar, nunca enviar.",
+      "Comparte con el agente la carpeta con tu lista y tu oferta, y deja que busque en la web.",
+      "Deja que lea y escriba registros del CRM, para que cada dato se guarde junto con su fuente.",
+      "Añádelo al canal de correo desde el que saldrían los mensajes, con el rol que solo ayuda cuando se le pide.",
+      "Pídele que haga una empresa. Revisa el registro y el mensaje, corrige lo que esté mal, y luego pide más."
+    ],
+    "figure": {
+      "alt": "La Bandeja de salida: correos preparados por revisar, uno abierto con por qué el agente eligió a esa persona, lo que encontró y sus pruebas.",
+      "caption": "Cada mensaje espera en la Bandeja de salida con los motivos y las pruebas del agente. Una persona lo envía, lo devuelve para que lo reescriban o lo omite."
+    },
+    "guide": "Cada paso, con los interruptores exactos y lo que parece una buena investigación, está en <guide>Configurar un agente de investigación de ventas</guide>."
+  },
+  "see": {
+    "title": "Mira cómo funciona en tu sector",
+    "text": "La página de <brewery>cervecería</brewery> sigue una estrategia de texto primero en cada bar del país; las páginas de <architects>estudio de arquitectura</architects> y <builders>constructora</builders> vigilan consejos y licitaciones; la página de <recruiters>reclutamiento</recruiters> busca candidatos durante la noche. Los mismos mecanismos funcionan sobre el <crm>CRM, los números de teléfono y los buzones compartidos</crm>.",
+    "cta": "Solicitar una invitación"
+  }
+}

@@ -67,7 +67,7 @@
     "heading": "6. Datele dumneavoastră și cine le deține",
     "ownership": "<strong>Conținutul dumneavoastră rămâne al dumneavoastră.</strong> Mesajele, fișierele, documentele, sarcinile, configurația agenților și tot ce introduceți în Nessie vă aparțin. Nu pretindem dreptul de proprietate asupra lor și nu le vindem.",
     "processing": "Le prelucrăm pentru a furniza serviciul: pentru a le stoca și a le livra, pentru a le trimite furnizorului de modele cu care este configurată instalarea dumneavoastră atunci când rulează un agent, pentru a le indexa astfel încât agenții și căutarea să le găsească, precum și pentru a păstra jurnalul de audit și registrul costurilor pe care se sprijină produsul. Ce se întâmplă cu datele cu caracter personal și cine altcineva le prelucrează este explicat în <privacy>politica de confidențialitate</privacy>.",
-    "selfHosted": "Dacă vă găzduiți singur Nessie, noi nu deținem nimic din acestea. Se află pe infrastructura dumneavoastră și nu le vedem niciodată."
+    "selfHosted": "Pentru clienții business care găzduiesc platforma Nessie pe cont propriu, noi nu păstrăm aceste date. Ele se află pe infrastructura organizației dvs. și nu le vedem niciodată. Instalarea Nessie Computer nu înseamnă găzduirea proprie a platformei."
   },
   "agents": {
     "heading": "7. Angajații AI și ce vă revine dumneavoastră",
