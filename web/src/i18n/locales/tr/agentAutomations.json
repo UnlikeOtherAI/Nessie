@@ -1,0 +1,98 @@
+{
+  "intro": "Bir tetikleyici, kimse istemeden bir ajanı uyandırır: her hafta içi saat dokuzda, her on beş dakikada bir, bir e-posta geldiğinde, bir görev bir sütuna taşındığında ya da bir belge kaydedildiğinde. Ajan işi yapar, bulduğunu sizin seçtiğiniz yere gönderir ve yeni bir şey yoksa sessiz kalır.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
+      "Bir ajanın sayfası → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>: bu ajanı uyandıran her şey.",
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>: ekipteki her tetikleyici; ajana, projeye, türe ve duruma göre süzebilirsiniz.",
+      "<strong>Kişisel Asistan</strong> sohbetiniz → <strong>Tetikleyiciler</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Yalnızca siz görürsünüz.",
+      "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Paylaşılan bir ajanın tetikleyicisini bir kuruluş sahibi ya da yöneticisi kurar ve değiştirir. Sohbette bir ajandan kendisi için bir şeyi zamanlamasını isteyebilir.",
+      "Ajan, bir tetikleyicinin mesaj göndereceği kanalda zaten bulunmalıdır. Görev ve belge tetikleyicileri herkese açık bir proje kanalına mesaj gönderir; böylece işi okuyabilen herkes ajanın bu konudaki konuşmasını da okuyabilir."
+    ]
+  },
+  "types": {
+    "title": "Bir ajanı neler uyandırabilir",
+    "items": [
+      "<strong>Zamanlama</strong> — belirlediğiniz bir saatte bir kez ya da seçtiğiniz saat dilimine göre <strong>Hafta içi 9:00</strong> gibi tekrarlanan bir programda.",
+      "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
+      "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
+      "<strong>Webhook</strong> — başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında.",
+      "<strong>Görev değişikliği</strong> — bir kişi bir görevi işe başlama sütununa taşıdığında. Her görevin kendi iş konuşması olur.",
+      "<strong>Belge değişikliği</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir konuşmada inceler.",
+      "<strong>E-posta alındı</strong> — bir posta kutusuna posta geldiğinde: <strong>E-postayı incele</strong>, <strong>Yanıt taslağı hazırla</strong> ya da <strong>Otomatik yanıtla</strong>.",
+      "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
+    ]
+  },
+  "schedule": {
+    "title": "Bir ajanı zamanlayın",
+    "steps": [
+      "Ajanın sayfasını açın → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>.",
+      "Bir <strong>Tetikleyici adı</strong> verin, örneğin “Sabah teslimat kontrolü”, ve <strong>Tetikleyici türü</strong> altında <strong>Zamanlama</strong>’yı seçin.",
+      "<strong>Ajan</strong> alanını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
+      "<strong>Zamanlama modu</strong> altında <strong>Tek seferlik</strong>’i ve <strong>Şu zamanda çalıştır</strong> altında bir saat seçin ya da tekrarlanan bir zamanlama için <strong>Cron</strong>’u seçin.",
+      "Tekrarlanan bir zamanlama için <strong>Tekrar</strong> altından birini seçin — <strong>Saatlik</strong>, <strong>Her gün 9:00</strong>, <strong>Hafta içi 9:00</strong>, <strong>Haftalık Pzt 9:00</strong> ya da <strong>Aylık 1. gün 9:00</strong> — ve <strong>Saat dilimi</strong>ni kontrol edin. <strong>Gelişmiş</strong>, başka her zamanlamayı kabul eder. Seçeneklerin altındaki satır ne zaman çalışacağını gösterir.",
+      "Genellikle hiçbir şey bulmayan bir kontrol için <strong>Sessiz çalışmaları tek bir durum mesajında topla</strong> seçeneğini açın: yeni bir şey olmayan bir çalıştırma, yeni bir mesaj eklemek yerine son mesajını günceller.",
+      "<strong>Tetikleyici oluştur</strong> düğmesine basın."
+    ],
+    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder.",
+    "figureAlt": "Tetikleyici oluşturma: Europe/London saat diliminde hafta içi her gün saat 9:00’da tekrarlanan bir Cron zamanlaması",
+    "figureCaption": "Bir zamanlama: ne zaman tekrarlandığı, hangi saat diliminde çalıştığı ve sessiz çalışmaların sessiz kalıp kalmayacağı."
+  },
+  "chat": {
+    "title": "Bir sohbetten zamanlayın",
+    "items": [
+      "Herhangi bir ajandan bir şeyi daha sonra ya da tekrarlı olarak yapmasını isteyin. Saat dilimini bilmiyorsa sizden ister.",
+      "Belirli bir saatte tam bir mesajın gönderilmesini isteyin — bir hatırlatma, ekibe bir not — ve ajan mesajı kelimesi kelimesine kaydeder.",
+      "Ne zamanlandığını listelemek için “ne zamanladın?” diye sorun; birini durdurmak için iptal etmesini isteyin. Bunlar ajanın tetikleyicileri arasında da görünür."
+    ]
+  },
+  "manage": {
+    "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
+    "items": [
+      "<strong>Şimdi çalıştır</strong> onu hemen başlatır; çalıştırma <strong>Son teslimatlar</strong> altında görünür.",
+      "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir.",
+      "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
+      "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı sizin adınıza yeniden başlatır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Etkin</strong> — bir sonraki zamanında ya da olayında çalışacak.",
+      "<strong>Duraklatıldı</strong> — biri onu duraklattı ya da <strong>Şu süre sonra durdur</strong> saatini geçti.",
+      "<strong>Hata</strong> — son çalıştırması başarısız oldu; sayfa nedenini gösterir.",
+      "<strong>Yeniden yetkilendirme gerekiyor</strong> — örneğin oturum açma değiştiğinden beri, kimin adına çalıştığını artık kanıtlayamıyor. Devam etmesi için yeniden yetkilendirin."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir zamanlama, onu kuran kişinin erişimiyle, o kişinin adına çalışır. Kişi kuruluştan, ekipten ya da kanaldan ayrılırsa zamanlama durur ve bunu bildirir.",
+      "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
+      "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir ve yalnızca onunla olan kendi sohbetinizde mesaj gönderir.",
+      "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",
+      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur.",
+      "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Sentry sorunlarını hata görevlerine dönüştürün",
+    "steps": [
+      "Proje panonuzda izlediğiniz alanlar için üç epik oluşturun, örneğin Bugs - Admin, Bugs - API ve Bugs - Apps. Ayıklama için bir ajan oluşturun ve modelini seçin.",
+      "Ajanın sayfasını açın → <strong>Zamanlama</strong> → <strong>Yeni tetikleyici</strong>. <strong>Webhook</strong>’u, ardından <strong>Webhook kaynağı</strong> altında <strong>Sentry</strong>’yi seçin.",
+      "<strong>Nessie projesini</strong>, <strong>Pano</strong>yu ve Bug <strong>Görev türü</strong>nü seçin. <strong>Sentry projelerini epiklere yönlendir</strong> altında her Sentry proje kısa adını girin ve epikini seçin.",
+      "Trafiği sınırlamak için <strong>Yeni ve yinelenen sorunlar</strong> seçeneğini tutun. <strong>Her hata olayı</strong> seçeneği Sentry Business ya da Enterprise planını ve bir hata webhook aboneliğini gerektirir.",
+      "Sentry’de bir dahili entegrasyon oluşturun. Client secret değerini <strong>Sentry client secret</strong> alanına yapıştırın, ardından <strong>Tetikleyici oluştur</strong>’a basın. Oluşan <strong>Webhook URL</strong>’yi Sentry’ye kopyalayın ve sorun webhook’larına abone olun.",
+      "Nessie <strong>Uygulamalar</strong> bölümünde, projeye ait salt okunur bir Sentry entegrasyon belirtecini bağlayın ve ajana incelenmiş okuma araçlarını verin. Ajanın <strong>Erişim</strong> sekmesinde <strong>Görevi oku</strong> ve <strong>Görevi güncelle</strong> seçeneklerini açın. Hedef projenin bir kanalını kullanın ve bulguları eklerken mevcut açıklamanın korunmasını ajana söyleyin."
+    ],
+    "limits": "Her Sentry sorunu tek bir görev ve ilk analizi alır. Tekrarlanan olaylar, yeni bir model çalıştırması olmadan görevin alındı kaydını günceller; yeniden ortaya çıkan sorunlar, sorun başına UTC gününde bir takip analizine izin verir. Göreve yapılan insan değişiklikleri yerinde kalır. Çok sayıda ayrı sorun yine de çok sayıda analize yol açabilir; bu yüzden gerektiğinde ajan ve ekip harcama denetimlerinizi kullanın.",
+    "recovery": "Görev görünmezse tetikleyicideki teslimat geçmişini kontrol edin. Erişimi geri yükleyin ya da hedefini onarın; kaydedilmiş teslimat yeniden denenebilir. Sentry’den test edin; Şimdi çalıştır kullanılamaz. Gizli anahtarı döndürmek için yeni değeri yapıştırın ve Client secret’ı kaydet düğmesine basın. Kaydedilen gizli anahtar bir daha gösterilmez."
+  }
+}
