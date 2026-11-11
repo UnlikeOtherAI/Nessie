@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolom",
     "text": [
-      "Setiap kolom termasuk dalam satu tahap: <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong>, <strong>Tinjauan</strong>, atau <strong>Selesai</strong>. Tahap inilah yang diikuti status tiket, sehingga agen dan persetujuan tetap berjalan apa pun nama yang Anda berikan pada kolom."
+      "Anda memberi nama kolom sendiri pada papan kustom. Kontrol pemetaan tahap dan status sumber hanya muncul saat papan tersebut memiliki sumber yang terhubung. Status tiket yang ada dan alur kerja agen tetap dipertahankan saat Anda mengganti nama atau mengurutkan ulang kolom. Urutan dalam daftar ini adalah urutan kiri-ke-kanan pada papan."
     ],
     "steps": [
       "Buka <strong>Pengaturan papan…</strong> → <strong>Kolom</strong>.",
-      "Untuk menambahkan kolom, ketik nama di samping <strong>Tambah kolom</strong>, pilih tahapnya, lalu pilih <strong>Tambah kolom</strong>. Emoji bersifat opsional.",
-      "Ganti nama kolom dengan mengedit namanya; pindahkan dengan panah; ubah tahapnya dengan menu di sampingnya.",
+      "Untuk menambahkan kolom, ketik nama di samping <strong>Tambah kolom</strong>, lalu pilih <strong>Tambah kolom</strong>. Emoji bersifat opsional.",
+      "Ganti nama kolom dengan mengedit namanya. Seret pegangan tiga batangnya ke atas atau ke bawah untuk mengubah urutan. Dengan papan ketik, fokuskan pegangan, tekan Spasi, gunakan panah atas dan bawah, lalu tekan Spasi untuk melepaskannya. Escape membatalkan pemindahan.",
+      "Jika papan ini memiliki sumber yang terhubung, pilih tahap setiap kolom dan status eksternal yang ditampilkannya. Sumber yang terhubung ke papan lain tidak menambahkan kontrol pemetaan di sini; lihat <sources>Sumber papan yang terhubung</sources>.",
       "<strong>Hapus</strong> menghapus sebuah kolom. Tiketnya dipindahkan ke kolom pertama dari tahap yang sama; tidak ada pekerjaan yang dihapus."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Jenis tiket dan epik",
     "text": [
-      "Jenis tiket menjelaskan apa sebenarnya sebuah tiket: bug, fitur, atau pekerjaan desain. Setiap papan memiliki jenisnya sendiri; papan baru dimulai dengan Bug, Feature, dan Epic. Kelola jenis di <strong>Pengaturan papan…</strong> → <strong>Jenis</strong>: <strong>Jenis baru</strong> menambahkan satu dengan nama, warna, dan tanda, dan setiap jenis dapat diganti namanya, diwarnai ulang, diurutkan ulang, atau dihapus. Saat menghapus jenis, Anda ditanya jenis apa yang sebaiknya diambil tiketnya sebagai gantinya."
+      "Jenis tiket menjelaskan apa sebenarnya sebuah tiket: bug, fitur, atau pekerjaan desain. Setiap papan memiliki jenisnya sendiri; papan baru dimulai dengan Bug, Feature, dan Epic. Buka <strong>Pengaturan papan…</strong> → <strong>Jenis</strong>. Pilih tombol <strong>Edit</strong> berbentuk pensil di samping jenis, ubah namanya, lalu pilih <strong>Simpan</strong> atau <strong>Batal</strong>. Kontrol warna dan tanda mengubah tampilannya. Seret pegangan tiga batang yang sama dengan yang dipakai di tab Kolom untuk mengurutkan ulang jenis; kontrol papan ketik bekerja dengan cara yang sama. Ini adalah urutan yang ditampilkan saat memilih jenis tiket.",
+      "<strong>Jenis baru</strong> menambahkan satu dengan nama, warna, dan tanda. Jenis bisa berupa tiket standar atau epic, dipilih saat dibuat. Saat menghapus jenis, Anda ditanya jenis apa yang sebaiknya diambil tiketnya sebagai gantinya."
     ]
   },
   "epics": {

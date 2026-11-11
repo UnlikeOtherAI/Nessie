@@ -5,7 +5,8 @@
     "items": [
       "<strong>Admin</strong> di bilah kiri → <strong>Agen</strong>. Daftarnya memiliki tiga tab: <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>.",
       "<strong>Agen baru</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk membuat agen baru.",
-      "Pilih agen di daftar untuk membuka halamannya. <strong>Buka percakapan</strong> di halaman itu untuk berbicara dengannya."
+      "Pilih agen di daftar untuk membuka halamannya. <strong>Buka percakapan</strong> di halaman itu untuk berbicara dengannya.",
+      "Dalam percakapan dengan satu agen, <strong>Buka halaman agen</strong> di bilah judul membuka halamannya. Di layar kecil, tombol itu ada di bawah <strong>Tindakan halaman lainnya</strong>."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "Dalam obrolan, jelaskan agen itu dengan kata-kata Anda sendiri: untuk apa agen itu, siapa yang bekerja dengannya, dan apa yang tidak boleh pernah dilakukannya.",
       "Perancang Agen menanyakan apa yang masih perlu ia ketahui dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan siapa yang dapat menggunakannya.",
       "Ubah apa pun di draf dengan <strong>Edit rincian</strong>, atau teruskan percakapan. <strong>Mulai ulang</strong> mengosongkannya.",
-      "Tekan <strong>Buat agen</strong>. Halamannya terbuka, dan agen siap bekerja."
+      "Tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja."
     ],
     "continue": "<strong>Lanjutkan di obrolan</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Perancang Agen, dengan draf yang ikut terbawa. Di sana, perancang juga dapat menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya kepada Anda sebelum ada yang disimpan.",
     "figureAlt": "Agen baru di tab Buat: obrolan Perancang Agen di satu sisi dan agen draf di sisi lain",
@@ -48,27 +49,23 @@
       "Di bawah <strong>Apa yang dikerjakannya</strong>, tulis <strong>Instruksi</strong>-nya: untuk apa agen itu dan bagaimana sebaiknya ia bekerja.",
       "Di bawah <strong>Model</strong>, pilih seberapa cakap agen itu seharusnya.",
       "Di bawah <strong>Akses</strong>, aktifkan <strong>Dibagikan dengan tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau biarkan mati agar hanya Anda yang dapat menggunakannya.",
-      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Buat agen</strong>."
+      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka."
     ],
     "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
   },
   "page": {
     "title": "Halaman agen",
-    "intro": "Semua tentang satu agen ada di halamannya, dalam beberapa tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
+    "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
     "items": [
-      "<strong>Tentang</strong> — apa agen itu, tempatnya bekerja, siapa yang mengelolanya, dan hal apa pun yang perlu perhatian.",
-      "<strong>Instruksi</strong> — instruksinya, cara ia berbicara dengan orang, daftar periksanya, dan dokumennya.",
-      "<strong>Memori</strong> — apa yang telah dipelajarinya, yang dapat Anda koreksi atau lupakan.",
+      "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja.",
       "<strong>Keterampilan</strong> — keterampilan yang memandu cara kerjanya.",
-      "<strong>Akses</strong> — alat, aplikasi, peramban, dan alamat email yang boleh dipakainya.",
       "<strong>Daftar tugas</strong> — daftar periksa yang dapat dipakai ulang dan dikerjakannya, saat daftar tugas diaktifkan.",
       "<strong>Sub-agen</strong> — spesialis yang dapat diberinya pekerjaan.",
-      "<strong>Jadwal</strong> — semua yang membangunkannya dengan sendirinya. Lihat <automations>pemicu dan otomatisasi</automations>.",
-      "<strong>Aktivitas</strong> — percakapannya, apa yang sedang dikerjakannya sekarang, eksekusi yang gagal, dan kotak suratnya.",
-      "<strong>Pengaturan</strong> — nama, model, suara telepon, kepemilikan, dan menghapusnya."
+      "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
+      "<strong>Lanjutan</strong> — hal-hal yang jarang Anda buka: <strong>Dokumen</strong>-nya, <strong>Memori</strong>-nya, <strong>Akses</strong>-nya (yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong>-nya (percakapan dan eksekusi yang gagal), lalu sakelar daftar tugas dan menghapus agen."
     ],
-    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> untuk berbicara dengan agen dan <strong>Terbitkan ke Toko Agen</strong> menawarkan salinannya kepada orang lain. Pada agen yang tidak dapat Anda ubah, <strong>Buat salinan yang Anda miliki</strong> membuat salinan milik Anda untuk disesuaikan.",
-    "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Pengaturan",
+    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> untuk berbicara dengan agen dan <strong>Terbitkan ke Toko Agen</strong> menawarkan salinannya kepada orang lain. Pada agen yang tidak dapat Anda ubah, <strong>Buat salinan yang Anda miliki</strong> membuat salinan milik Anda untuk disesuaikan. Di bawah nama, di setiap tab, halaman menampilkan apa yang sedang dikerjakan agen, dengan <strong>Berhenti</strong> saat ia bekerja, dan siapa yang mengelolanya.",
+    "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
     "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. <strong>Perancang Asisten</strong> yang disorot terbuka lebih dulu. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Menutup dan membuka kembali panel akan kembali ke Perancang Asisten dan tetap menyimpan percakapan serta pesan Anda yang belum selesai. Perancang Asisten tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Beri tahu apa yang harus dikerjakan",
     "items": [
-      "<strong>Instruksi</strong> adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen.",
+      "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen.",
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
-      "<strong>Dokumennya</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
+      "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jauhkan rahasia dari instruksi dan dokumen: siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
   },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",
-    "intro": "Buka tab <strong>Akses</strong> agen. Setiap sakelar tersimpan saat Anda menekannya, dan sakelar milik sebuah bagian menghidupkan atau mematikan seluruh bagian itu.",
+    "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Setiap sakelar tersimpan saat Anda menekannya, dan sakelar milik sebuah bagian menghidupkan atau mematikan seluruh bagian itu.",
     "items": [
+      "<strong>Siapa yang boleh menggunakannya</strong> — apakah agen bersifat pribadi atau dibagikan dengan tim, dan siapa pemiliknya.",
       "<strong>Alat dan aplikasi</strong> — alat Nessie sendiri, seperti pencarian web, dokumen, dan tiket, serta aplikasi yang telah dihubungkan tim Anda.",
       "<strong>Peramban cloud</strong> — membiarkan agen menggunakan situs web di peramban tim. Pemilik atau admin organisasi yang mengaktifkannya. Lihat <browsers>agen dengan peramban</browsers>.",
       "<strong>Email</strong> — memberi agen alamat email sendiri.",
@@ -93,42 +91,63 @@
     ],
     "check": "<strong>Periksa akses</strong> menjelaskan dengan kata-kata sederhana apa yang dapat dijangkau agen dan mengapa.",
     "protected": "Peramban cloud, proyek, dan alat terlindungi lainnya diberikan oleh pemilik atau admin organisasi.",
-    "figureAlt": "Tab Akses agen, dengan sakelar untuk alat dan aplikasi terhubungnya",
+    "figureAlt": "Akses agen, dibuka dari Lanjutan, dengan sakelar untuk alat dan aplikasi terhubungnya",
     "figureCaption": "Akses: setiap sakelar tersimpan saat Anda menekannya."
   },
   "email": {
     "title": "Berikan alamat email",
     "steps": [
-      "Pada tab <strong>Akses</strong> agen, buka <strong>Email</strong>.",
+      "Buka tab <strong>Lanjutan</strong> agen, pilih <strong>Akses</strong>, dan buka <strong>Email</strong>.",
       "Ketik <strong>Nama sebelum @</strong>. Nessie memberi tahu apakah alamatnya <strong>Tersedia</strong> atau <strong>Sudah dipakai</strong>.",
       "Aktifkan <strong>Dapat menulis email untuk Anda kirim</strong> jika agen seharusnya membuat draf balasan. Anda menekan <strong>Kirim</strong> pada setiap balasan.",
-      "Baca emailnya dari <strong>Aktivitas</strong> → <strong>Buka emailnya</strong>, atau <strong>Buka kotak masuk</strong>. Email yang dipindahkan ke <strong>Spam</strong> dihapus setelah tujuh hari; <strong>Pulihkan ke Kotak masuk</strong> mengembalikan satu email."
+      "Baca emailnya dari alamat email agen di bawah <strong>Tempat bekerja</strong> pada tab <strong>Tentang</strong>, atau <strong>Buka kotak masuk</strong>. Email yang dipindahkan ke <strong>Spam</strong> dihapus setelah tujuh hari; <strong>Pulihkan ke Kotak masuk</strong> mengembalikan satu email."
     ],
-    "note": "Email bergantung pada cara Nessie Anda disiapkan. Jika belum disiapkan, tab akan menampilkan <strong>Email belum tersedia di sini.</strong>"
+    "note": "Email bergantung pada cara Nessie Anda disiapkan. Jika belum disiapkan, Akses akan menampilkan <strong>Email belum tersedia di sini.</strong>"
   },
   "phone": {
     "title": "Suaranya di telepon",
-    "text": "<strong>Pengaturan</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>."
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>."
   },
   "model": {
     "title": "Pilih modelnya",
     "steps": [
-      "Buka tab <strong>Pengaturan</strong> agen dan buka <strong>Model</strong>.",
-      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat. Setiap tingkat menunjukkan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit; tingkat yang lebih cakap berpikir lebih keras dan lebih mahal untuk pekerjaan yang sama.",
-      "Buka <strong>Opsi lainnya</strong> untuk model yang tepat, <strong>Usaha</strong> (seberapa keras model berpikir), dan <strong>Konteks kerja</strong>, yang dapat membiarkan agen memutuskan apa yang perlu diingat pada tugas panjang."
+      "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
+      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit; tingkat yang lebih tinggi berpikir lebih keras dan lebih mahal untuk pekerjaan yang sama.",
+      "Buka <strong>Opsi lainnya</strong> untuk menjalankan agen dengan salah satu model Anda sendiri, untuk mengatur <strong>Usaha</strong> (seberapa keras model berpikir) pada model Anda sendiri, dan untuk <strong>Konteks kerja</strong>, yang dapat membiarkan agen memutuskan apa yang perlu diingat pada tugas panjang."
     ],
     "notes": [
-      "Model mana yang ditawarkan organisasi Anda dipilih di <strong>Admin</strong> → <strong>Model AI</strong>. Model yang tidak dapat Anda temukan belum diaktifkan di sana.",
+      "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
+      "Model di balik tingkat juga bergantung pada tempat organisasi Anda mengizinkan modelnya berjalan; lihat <residency>Tempat model organisasi Anda berjalan</residency>.",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
-      "Jika model agen tidak lagi tersedia, tab Tentangnya menyebutkan hal itu, dan agen tidak memulai pekerjaan baru sampai Anda memilih model lain.",
+      "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkan hal itu. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin untuk mengubah tempat model berjalan.",
       "Untuk menjalankannya pada model yang Anda hosting, dengan Ollama atau server model lain di komputer atau jaringan lokal Anda, lihat <localModels>model AI di komputer Anda sendiri</localModels>. Model lokal tidak pernah beralih ke penyedia cloud."
     ],
+    "residency": {
+      "title": "Tempat model organisasi Anda berjalan",
+      "intro": "Pemilik dan admin memilih tempat model organisasi boleh berjalan. Setiap agen pada suatu tingkat kemudian hanya menggunakan model yang di-hosting di sana.",
+      "steps": [
+        "Buka <strong>Admin</strong> → <strong>Model AI</strong>.",
+        "Di bawah <strong>Tempat model berjalan</strong>, pilih <strong>Hanya Eropa</strong>, <strong>Eropa dan Amerika Serikat</strong>, atau <strong>Di mana saja</strong>. Setiap pilihan mencantumkan model yang didapat orang dengannya.",
+        "Tekan <strong>Ubah</strong> untuk mengonfirmasi. Agen menggunakan model baru mulai dari eksekusi berikutnya.",
+        "Untuk memilih tempat yang lebih sempit untuk satu tim, pindah dari <strong>Organisasi</strong> ke tim di bagian atas halaman. Aktifkan <strong>Kunci tempat model berjalan untuk setiap tim</strong> agar tim tidak memilih sendiri."
+      ],
+      "words": [
+        "<strong>Hanya Eropa</strong> — model yang di-hosting di Uni Eropa.",
+        "<strong>Eropa dan Amerika Serikat</strong> — menambahkan model yang di-hosting di Amerika Serikat.",
+        "<strong>Di mana saja</strong> — menambahkan setiap penyedia lain, termasuk yang di-hosting di Tiongkok. Sering kali paling murah. Organisasi yang belum memilih apa pun menggunakan ini.",
+        "<strong>Belum ada model yang disiapkan untuk ini di Nessie ini</strong> — pilihan itu tidak dapat dipilih. Minta kepada orang yang menjalankan Nessie Anda."
+      ],
+      "notes": [
+        "Tim dapat memilih tempat yang lebih sempit daripada organisasinya, tidak pernah lebih luas.",
+        "Pilihan ini mencakup model yang dibayar organisasi Anda. Model di komputer milik seseorang tetap tersedia bagi mereka; <strong>AI di komputer orang</strong> pada halaman yang sama mengizinkan atau menghentikan pengaturan itu."
+      ]
+    },
     "computer": {
       "title": "Jalankan di Codex atau Claude Code di komputer Anda",
       "intro": "Jika Codex atau Claude Code terpasang dan sudah masuk di komputer yang Anda pasangkan dengan Nessie, agen Anda dapat menjawab dengannya. Agen Anda menyimpan instruksi, alat, dan percakapannya di Nessie; program di komputer Anda menulis setiap balasan, dengan menggunakan paket OpenAI atau Anthropic milik Anda sendiri.",
       "before": "Sebelum memulai: pasang Nessie Computer di komputer itu dan hubungkan ke tim ini (lihat <computers>Nessie Computer</computers>), lalu masuk ke Codex atau Claude Code di sana. Nessie Computer menawarkan setiap program yang sudah masuk kepada tim secara otomatis; <strong>Tersedia untuk tim</strong> di bagian AI-nya aktif kecuali Anda mematikannya.",
       "steps": [
-        "Buka tab <strong>Pengaturan</strong> agen dan buka <strong>Model</strong>.",
+        "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
         "Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> lalu nama komputernya.",
         "Baca catatan di bawah kolom: catatan itu menyebutkan bahwa prompt dan balasan dikirim ke OpenAI atau Anthropic sesuai paket Anda. Simpan."
       ],
@@ -154,26 +173,27 @@
       "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
       "Apakah agen pribadi atau bersama dipilih saat dibuat dan tidak dapat diubah setelahnya."
     ],
-    "ownershipIntro": "<strong>Pengaturan</strong> → <strong>Kepemilikan</strong> menjelaskan siapa yang mengelola agen:",
+    "ownershipIntro": "<strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh menggunakannya</strong> menjelaskan siapa yang mengelola agen:",
     "ownership": [
       "<strong>Dimiliki oleh Anda</strong> — Anda, serta pemilik dan admin organisasi, dapat mengubahnya.",
       "<strong>Serahkan kepemilikan ke tim</strong> — semua orang yang dapat menjangkau agen melalui saluran kemudian dapat mengedit instruksi, model, alat, dan batasannya. Statusnya ditampilkan sebagai <strong>Dimiliki tim</strong>.",
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
     "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
-    "figureAlt": "Tab Pengaturan agen: nama, deskripsi singkat, tingkat model, dan suara telepon",
-    "figureCaption": "Pengaturan: siapa agen itu dan apa yang menjalankannya."
+    "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
+    "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
   },
   "memories": {
     "title": "Apa yang diingatnya",
-    "intro": "Agen belajar selagi bekerja: cara Anda ingin disapa, langkah-langkah dari pekerjaan yang berhasil mereka lakukan, dan fakta tentang pekerjaan Anda. Tab <strong>Memori</strong> menampilkan apa yang telah dipelajari sebuah agen.",
+    "intro": "Agen belajar selagi bekerja: cara Anda ingin disapa, langkah-langkah dari pekerjaan yang berhasil mereka lakukan, dan fakta tentang pekerjaan Anda. <strong>Lanjutan</strong> → <strong>Memori</strong> menampilkan apa yang telah dipelajari sebuah agen.",
     "items": [
       "<strong>Milik Anda</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Dibagikan dengan tim</strong> berisi apa yang disimpannya untuk semua orang.",
       "Pilih sebuah memori untuk melihat di mana ia dipelajari. <strong>Koreksi</strong> menyimpan koreksi Anda sebagai draf, dan versi yang sedang dipakai tetap dipakai sampai saat itu. <strong>Lupakan</strong> menghapusnya untuk semua orang yang disimpan untuknya.",
-      "Sakelar <strong>Simpan memori untuk agen ini</strong> menghentikannya dari belajar. Memori yang sudah ada tetap dapat dibaca, sehingga Anda tetap dapat melupakannya."
+      "Sakelar <strong>Simpan memori untuk agen ini</strong> menghentikannya dari belajar. Memori yang sudah ada tetap dapat dibaca, sehingga Anda tetap dapat melupakannya.",
+      "Saat Anda memberi tahu agen bahwa sesuatu yang dipelajarinya telah berubah, seperti proses baru atau nilai baru, ia menyimpan versi baru dan berhenti menggunakan versi lama. Untuk melihat bagaimana sesuatu dahulu, tanyakan kepada agen; ia dapat mencantumkan versi sebelumnya beserta tanggal perubahannya."
     ],
     "note": "Anda hanya melihat memori yang dipelajari di tempat yang dapat Anda buka.",
-    "figureAlt": "Tab Memori agen, dengan satu memori terbuka di samping daftar",
+    "figureAlt": "Memori agen, dibuka dari Lanjutan: sakelar Simpan memori untuk agen ini, serta daftar Milik Anda dan Dibagikan dengan tim",
     "figureCaption": "Memori: baca, koreksi, atau lupakan apa yang dipelajari agen."
   },
   "specialists": {
@@ -188,7 +208,7 @@
     "notes": [
       "Perancang Agen dapat merancang seluruh tim bersama Anda dalam percakapannya, dan menunjukkan diagramnya sebelum menyimpan.",
       "Koordinator tidak pernah meminjamkan aksesnya sendiri. Setiap spesialis bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
-      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
+      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
       "Ketika sebuah pekerjaan sedang berjalan, pilih pada diagram untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya."
     ],
     "figureAlt": "Tim spesialis digambarkan sebagai diagram: agen koordinator dengan manajer proyek, peneliti, dan peninjau",
@@ -196,7 +216,7 @@
   },
   "delete": {
     "title": "Hapus agen",
-    "text": "Buka <strong>Admin</strong> → <strong>Agen</strong> di tim agen tersebut. Anda dapat menghapus agen Anda sendiri; pemilik dan admin organisasi juga dapat menghapus agen bersama. Gunakan tombol hapus pada barisnya, atau buka agen → <strong>Pengaturan</strong> → <strong>Hapus agen ini</strong>. Konfirmasi menawarkan <strong>Unduh ZIP</strong> agar Anda dapat menyimpan dokumennya terlebih dahulu. ZIP mencakup berkas yang diunggah, teks dokumen, lembar kerja, dan folder, hingga 500 item dan 60 MiB isi berkas. Jika unduhan gagal, agen dan dokumennya tetap ada. Pilih <strong>Hapus agen</strong> untuk menghapus agen beserta folder dokumennya, menghapus pemicunya, dan membatalkan eksekusi yang sedang berjalan. Pesan dan referensi sebelumnya tetap ada di bawah <strong>Agen yang Sudah Dihapus</strong>."
+    "text": "Buka <strong>Admin</strong> → <strong>Agen</strong> di tim agen tersebut. Anda dapat menghapus agen Anda sendiri; pemilik dan admin organisasi juga dapat menghapus agen bersama. Gunakan tombol hapus pada barisnya, atau buka agen → <strong>Lanjutan</strong> → <strong>Hapus agen ini</strong>. Konfirmasi menawarkan <strong>Unduh ZIP</strong> agar Anda dapat menyimpan dokumennya terlebih dahulu. ZIP mencakup berkas yang diunggah, teks dokumen, lembar kerja, dan folder, hingga 500 item dan 60 MiB isi berkas. Jika unduhan gagal, agen dan dokumennya tetap ada. Pilih <strong>Hapus agen</strong> untuk menghapus agen beserta folder dokumennya, menghapus pemicunya, dan membatalkan eksekusi yang sedang berjalan. Pesan dan referensi sebelumnya tetap ada di bawah <strong>Agen yang Sudah Dihapus</strong>."
   },
   "words": {
     "title": "Arti kata-katanya",
@@ -205,7 +225,7 @@
       "<strong>Pribadi</strong> / <strong>Bersama</strong> — siapa yang dapat melihat dan menggunakan agen.",
       "<strong>Dimiliki oleh Anda</strong> / <strong>Dimiliki tim</strong> — siapa yang dapat mengubahnya.",
       "<strong>Pembantu</strong> — agen sementara yang dimulai agen lain untuk sebagian pekerjaannya.",
-      "<strong>Perlu perhatian</strong> — di tab Tentang: ada sesuatu yang menghentikan agen bekerja semestinya, seperti model yang tidak lagi ditawarkan atau jadwal yang berhenti. Statusnya menautkan ke perbaikannya."
+      "<strong>Perlu perhatian</strong> — di tab Tentang: ada sesuatu yang menghentikan agen bekerja semestinya, seperti model yang tidak lagi ditawarkan atau pemicu yang berhenti. Statusnya menautkan ke perbaikannya."
     ]
   },
   "good": {
