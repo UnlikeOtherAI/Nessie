@@ -4,7 +4,7 @@
     "title": "Sådan finder du den",
     "items": [
       "<strong>Spørg i samtalen.</strong> Fortæl en agent, hvad den skal gøre og hvornår — „hver mandag kl. 8.00, opsummér sidste uges tickets“ — og den gemmer selv planen.",
-      "En agents side → <strong>Plan</strong> → <strong>Ny trigger</strong>: alt, der vækker denne agent.",
+      "En agents side → <strong>Triggere</strong>: alt, der vækker denne agent, med engangsplaner, der allerede er kørt, listet under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan; <strong>Tilføj selv en trigger</strong> åbner formularen for enhver triggertype.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong>: alle triggere i teamet, med filtre efter agent, projekt, type og status.",
       "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
       "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Sæt en agent på en plan",
     "steps": [
-      "Åbn agentens side → <strong>Plan</strong> → <strong>Ny trigger</strong>.",
+      "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>. Vil du have agenten til at oprette den i stedet, se <strong>Planlæg fra en samtale</strong> nedenfor.",
       "Giv den et <strong>Triggernavn</strong>, fx „Tjek morgenleverancer“, og vælg under <strong>Triggertype</strong> <strong>Plan</strong>.",
       "Tjek <strong>Agent</strong>, og vælg den <strong>Kanal</strong>, den skriver til.",
       "Under <strong>Planform</strong> vælger du <strong>Engangs</strong> og et tidspunkt under <strong>Kør kl.</strong>, eller <strong>Cron</strong> for en gentagende plan.",
@@ -56,19 +56,23 @@
   "manage": {
     "title": "Kør, sæt på pause eller ret en trigger",
     "items": [
-      "<strong>Kør nu</strong> starter den med det samme; kørslen vises under <strong>Seneste leveringer</strong>.",
+      "<strong>Kør nu</strong> starter den med det samme. Tryk på triggerens navn for at åbne dens side, hvor kørslen vises under <strong>Seneste leveringer</strong>.",
       "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den.",
+      "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
+      "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
       "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",
-      "Når en plan stopper af sig selv, siger dens side hvorfor, og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
+      "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
     ]
   },
   "words": {
     "title": "Hvad ordene betyder",
     "items": [
-      "<strong>Aktiv</strong> — den kører ved sit næste tidspunkt eller sin næste hændelse.",
-      "<strong>Pauset</strong> — nogen satte den på pause, eller den har passeret sit tidspunkt for <strong>Stop efter</strong>.",
-      "<strong>Fejl</strong> — dens seneste kørsel mislykkedes; siden siger, hvorfor.",
-      "<strong>Kræver genautorisation</strong> — den kan ikke længere bevise, hvem den kører som, fx efter at et login er ændret. Genautorisér den for at genoptage."
+      "<strong>Til</strong> — den kører på sit næste tidspunkt eller ved sin næste begivenhed.",
+      "<strong>Slået fra</strong> — nogen satte den på pause, eller en gentagende plan passerede sit <strong>Stop efter</strong>-tidspunkt.",
+      "<strong>Færdig</strong> — den var sat til at køre én gang, og tidspunktet er passeret. Den kører ikke igen, medmindre du giver den et nyt tidspunkt.",
+      "<strong>Fejl</strong> — den er holdt op med at køre; siden siger hvorfor.",
+      "<strong>Kræver opmærksomhed</strong> — den kan ikke længere bevise, hvem den kører som, fx efter at et login er ændret. Genautorisér den for at genoptage.",
+      "<strong>Kører</strong>, <strong>Lykkedes</strong>, <strong>Mislykkedes</strong>, <strong>Annulleret</strong> — hvad dens seneste kørsel gør, eller hvordan den endte."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Gør Sentry-problemer til fejltickets",
     "steps": [
       "Opret tre epics på din projekttavle for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Opret en agent til triage, og vælg dens model.",
-      "Åbn agentens side → <strong>Plan</strong> → <strong>Ny trigger</strong>. Vælg <strong>Webhook</strong>, og derefter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>. Vælg <strong>Webhook</strong>, og derefter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
       "Vælg <strong>Nessie-projekt</strong>, <strong>Board</strong> og <strong>Tickettype</strong> Bug. Under <strong>Send Sentry-projekter til epics</strong> skriver du hvert Sentry-projekts slug og vælger dets epic.",
       "Behold <strong>Nye og regredierede problemer</strong> for at begrænse trafikken. <strong>Hver fejlhændelse</strong> kræver Sentry Business eller Enterprise og et abonnement på fejl-webhooks.",
       "I Sentry opretter du en intern integration. Indsæt dens client secret i <strong>Sentry client secret</strong>, og tryk derefter på <strong>Opret trigger</strong>. Kopiér den resulterende <strong>Webhook-URL</strong> over i Sentry, og abonnér på issue-webhooks.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Hvert Sentry-problem får ét ticket og en første analyse. Gentagne hændelser opdaterer dets kvittering uden en ny modelkørsel; regressioner tillader én opfølgning pr. problem pr. UTC-dag. Menneskelige ændringer af ticketet bliver. Mange forskellige problemer kan stadig give mange analyser, så brug dine agenters og teamets udgiftsgrænser, hvor det er nødvendigt.",
     "recovery": "Tjek leveringshistorikken på triggeren, hvis et ticket ikke dukker op. Gendan adgangen eller ret destinationen, så kan den gemte levering forsøges igen. Test fra Sentry; Kør nu er ikke tilgængelig. For at skifte hemmeligheden indsætter du den nye og trykker på Gem client secret. Den gemte hemmelighed vises aldrig igen."
+  },
+  "boardResearch": {
+    "title": "Undersøg én virksomhed ad gangen fra en tavle",
+    "steps": [
+      "Åbn researcherens side → <strong>Om</strong>, og vælg dens egen godkendte lokale model. Brug to separate, personligt ejede agenter, synlige for det valgte team, begge i tavlens offentlige projektkanal.",
+      "På koordinatorens fane <strong>Triggere</strong> vælger du <strong>Tilføj selv en trigger → Ticketændring</strong> og opretter en regel, der henter tavlens kolonne <strong>Review</strong>. Behold koordinatorens eksisterende model og adgang.",
+      "På researcherens <strong>Triggere → Tilføj selv en trigger → Ticketændring</strong> vælger du den samme tavle, dens kolonner til research-hentning og <strong>Tildel ved hentning</strong>. Kolonnen Review må hverken starte eller afslutte researcherens arbejde.",
+      "Aktivér <strong>sponsoreret virksomhedsresearch</strong>. Vælg den præcise koordinator, kolonnen Review, den modtagende regel og de tilladte CRM-værktøjer. Vælg de skrivebeskyttede værktøjer, som udbyderen erklærer, til genlæsning. Den eksisterende værktøjsadgang gælder stadig: giv researcheren handlingen <strong>ticket_research_ready</strong> via de eksisterende indstillinger under <strong>Avanceret → Adgang</strong>. Gem som den person, der sponsorerer arbejdet.",
+      "Giv researcheren en varig research-tjekliste og instruktioner til at gemme kildebelagt CRM-research og et fuldt dossier, der er linket fra ticketet og CRM'et. Koordinatoren kan nu placere virksomhedstickets i de valgte hentekolonner. Researcheren beholder én virksomhed helt, indtil den udtrykkeligt overdrager de gemte beviser; tavlen leverer den næste virksomhed."
+    ],
+    "limits": [
+      "Den gemte sponsor er adskilt fra den handlende agent. Hver effekt kontrollerer igen den oprindelige sponsors aktuelle rettigheder til team, tavle, kilde, dokumenter og CRM. Sæt reglen på pause, eller slå sponsorering fra for at stoppe yderligere arbejde. Manglende autoritet kræver den oprindelige person; en utilgængelig autoritetstjeneste holder virksomheden til nyt forsøg.",
+      "Et afsluttet svar eller et flyt til Review fuldfører ikke researchen. Researcheren skal læse det gemte fulde dossier og CRM-beviserne tilbage, afslutte research-tjeklisten og bruge den eksplicitte research-ready-handling. Koordinatoren modtager derefter beviserne i sin egen ticketarbejdstråd for at gennemgå dem og forberede ikke-afsendt outreach.",
+      "En CRM-handling med et usikkert resultat holder den virksomhed og researcherens næste hentning, også efter en genstart eller sletning af dens gamle kørsel. Godkendt genlæsning forbliver tilgængelig. Automatisk afstemning eller genafspilning af usikre native CRM-skrivninger understøttes ikke i denne udgivelse; en generel succes- eller transportfejl kan ikke fjerne holdet.",
+      "Dette workflows gemning af dossier udelader automatisk AI-indlejringskø. Det fulde dossier er stadig tilgængeligt via ticket- og CRM-dokumentlinks og direkte læsninger. Tekstdele og deterministiske dokumentlinks gemmes stadig; semantisk søgning og automatisk genkaldelse, der kræver de udeladte indlejringer, lover vi ikke. Dette er en begrænsning for denne operation, ikke et varigt forbud mod særskilt godkendt indeksering.",
+      "Generativt arbejde bruger researcherens godkendte lokale spor uden cloud-fallback. Udrulningens indlejringer og indeksering er en separat behandlingsgrænse. Sponsorering giver researcheren ingen rettigheder til mail eller Outbox-afsendelse, og den arver intet af koordinatorens private rettelser eller hukommelse."
+    ]
   }
 }

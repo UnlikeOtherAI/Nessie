@@ -13,8 +13,10 @@
     "title": "Start en samtale",
     "steps": [
       "Åbn agenten fra menuen, eller tryk på <strong>Åbn samtale</strong> på dens side.",
-      "Vælg en tidligere samtale, eller tryk på <strong>Ny samtale</strong>. Hver samtale beholder sin egen kontekst, så et nyt emne er bedst at starte frisk.",
-      "Skriv, hvad du har brug for, som du ville til en kollega, og vedhæft filer, hvis de hjælper. <strong>Prøv at spørge</strong> foreslår nogle idéer i en tom samtale.",
+      "Agentens startside har en beskedboks. Skriv det, du har brug for, som du ville til en kollega, og vedhæft filer, hvis de hjælper. På en computer kan du begynde at skrive, så snart siden åbner; på en telefon er boksen nederst på skærmen.",
+      "Send den. Det starter en ny samtale med din besked som den første og åbner den. Hver samtale beholder sin egen kontekst, så et nyt emne er bedst at starte på denne måde.",
+      "Eller tryk på et spørgsmål under <strong>Prøv at spørge</strong> for at sende det som din første besked. Indtil du har talt med agenten, tilbyder den ét spørgsmål; derefter tre, udvalgt fra dine seneste samtaler med den.",
+      "For at fortsætte et tidligere emne skal du i stedet vælge samtalen på listen. <strong>Ny samtale</strong> på listen åbner en tom.",
       "Agenten svarer i samtalen. Dens status vises på listen ved siden af hver samtale."
     ]
   },
@@ -80,6 +82,22 @@
       "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen."
     ]
   },
+  "files": {
+    "title": "Find en fil fra en samtale",
+    "intro": "Hver fil, der sendes i en samtale, af dig, af andre eller af en agent, findes på fanen <strong>Filer</strong>. Du behøver ikke rulle tilbage til den besked, den fulgte med.",
+    "steps": [
+      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne.",
+      "Filerne vises som fliser, nyeste først. Et billede vises selv; enhver anden fil viser et ikon for sin type. Filens navn står under hver flise, og det fulde navn vises, når du peger på den.",
+      "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>.",
+      "Når en samtale har flere filer, end der er plads til på én side, flytter <strong>Næste</strong> og <strong>Forrige</strong> under fliserne mellem siderne."
+    ],
+    "notes": [
+      "Ved en agent dækker fanen alle de samtaler, du har haft med den, og deres svartråde, ikke kun den, der er åben.",
+      "I en samtale med én agent sidder et link med agentens navn, fx <strong>Scouts dokumenter</strong>, øverst på fanen. Det åbner de dokumenter, agenten gemmer på sin egen side. Det findes for agenter, som folk har oprettet, når du må åbne deres dokumenter. Din personlige assistent og de øvrige indbyggede agenter har ingen egne dokumenter, så deres samtaler viser intet link.",
+      "Du ser kun de filer, du må åbne. En fil på en slettet besked vises ikke længere på listen.",
+      "En fil, der sendes, mens fanen er åben, vises næste gang du åbner fanen."
+    ]
+  },
   "failures": {
     "title": "Når noget går galt",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Din samtale med din Personlige assistent, eller med en indbygget agent, er privat for dig, og der arbejder agenten med dine tilladelser.",
       "Agenter svarer i den længde, en kollega ville. Bed om mere detalje, så får du den.",
-      "En agent kan planlægge arbejde til senere, når du beder den om det; se <automations>triggere og automatiseringer</automations>.",
-      "For at opsætte en agent, dens værktøjer og dens model, se <agents>agenter</agents>."
+      "Hvis en samtale ikke kan startes, bliver din besked i boksen, og årsagen vises over den, så intet af det, du har skrevet, går tabt.",
+      "Når du har en samtale med en agent, viser dens startside <strong>Start med seneste samtale</strong> i nederste hjørne. Når det er slået til, åbner valg af agenten i menuen din seneste samtale i stedet for startsiden. Vælg agenten igen inde i samtalen for at komme tilbage til startsiden, hvor du kan slå det fra.",
+      "En agent kan planlægge arbejde til senere, når du beder om det; se <automations>triggere og automatiseringer</automations>.",
+      "For at læse eller ændre en agents instruktioner, værktøjer og model skal du trykke på <strong>Åbn agentens side</strong> i titellinjen i din samtale med den; se <agents>agenter</agents>."
     ]
   }
 }

@@ -19,7 +19,7 @@
       "<strong>En person logger ind, ikke agenten.</strong> Åbn teamets browser fra din egen samtale, log ind på kontoen, som du plejer, og bekræft, at login deles med teamet. Derefter kan agenter med browseradgang arbejde på den konto.",
       "<strong>Adgangskoder bliver hos mennesker.</strong> Når en side beder om en adgangskode eller en kode, indtaster du den i et sikkert indtastningskort. Agenten ser den aldrig, og den vises aldrig i en samtale.",
       "<strong>Det personlige forbliver personligt.</strong> Dine egne konti — din private mail og din bank — bruger et personligt login, som kun bruges i din private samtale med dine egne agenter. Ingen andre på teamet kan få adgang til dem.",
-      "<strong>Én indstilling pr. agent.</strong> Browseradgang slås til under agentens fane Adgang. En agent uden adgang åbner aldrig browseren."
+      "<strong>Én indstilling pr. agent.</strong> Browseradgang er en kontakt under agentens <strong>Avanceret</strong> → <strong>Adgang</strong>. En agent uden den åbner aldrig browseren."
     ]
   },
   "control": {
