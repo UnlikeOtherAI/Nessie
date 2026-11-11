@@ -22,11 +22,11 @@
       },
       {
         "term": "Docsの情報源",
-        "meaning": "企業の一覧が入っているフォルダーです。エージェントと<strong>Agents with access</strong>で共有し、読み取るために<strong>Knowledge base</strong>と<strong>Spreadsheets</strong>のツールを使います。"
+        "meaning": "企業の一覧が入っているフォルダーです。エージェントと<strong>アクセス権のあるエージェント</strong>で共有し、読み取るために<strong>ナレッジベース</strong>と<strong>スプレッドシート</strong>のツールを使います。"
       },
       {
         "term": "リサーチツール",
-        "meaning": "<strong>Web & research</strong>の<strong>Web Search</strong>と<strong>Web Fetch</strong>です。企業のWebサイトや公開の登録簿を読めるようにします。"
+        "meaning": "<strong>Web & リサーチ</strong>の<strong>Web Search</strong>と<strong>Web Fetch</strong>です。企業のWebサイトや公開の登録簿を読めるようにします。"
       },
       {
         "term": "CRMツール",
@@ -38,7 +38,7 @@
       },
       {
         "term": "Outboxのツール",
-        "meaning": "<strong>Prepare Client Messages</strong>、<strong>Read Sent-Back Messages</strong>、<strong>Rewrite Client Messages</strong>です。これらはOutboxにメッセージを入れるもので、どれも送信はしません。"
+        "meaning": "<strong>Clientメッセージを準備</strong>、<strong>差し戻されたメッセージを読む</strong>、<strong>Clientメッセージを書き直す</strong>です。これらはOutboxにメッセージを入れるもので、どれも送信はしません。"
       }
     ],
     "after": [
@@ -48,10 +48,10 @@
   "where": {
     "title": "場所",
     "items": [
-      "エージェント：<strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>を開き、その<strong>Access</strong>と<strong>Settings</strong>タブを確認します。",
-      "情報源：一覧が入っているフォルダーを<strong>Docs</strong>で開き、<strong>Sharing & settings</strong>を選びます。",
-      "チャンネル：<strong>Admin</strong> › <strong>Clients</strong>を開き、そのチャンネルのページを開きます。",
-      "結果：<strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>と、<strong>Clients</strong> › <strong>Contacts</strong>および<strong>Businesses</strong>にある記録です。"
+      "エージェント：<strong>管理</strong> › <strong>エージェント</strong> › <strong>共有</strong>を開き、その<strong>アクセス</strong>と<strong>設定</strong>タブを確認します。",
+      "情報源：一覧が入っているフォルダーを<strong>Docs</strong>で開き、<strong>共有と設定</strong>を選びます。",
+      "チャンネル：<strong>管理</strong> › <strong>Clients</strong>を開き、そのチャンネルのページを開きます。",
+      "結果：<strong>Clients</strong> › <strong>Outbox</strong> › <strong>確認待ち</strong>と、<strong>Clients</strong> › <strong>連絡先</strong>および<strong>企業</strong>にある記録です。"
     ]
   },
   "before": {
@@ -68,9 +68,9 @@
     "title": "エージェントを作成する",
     "steps": [
       "チームの切り替えで、エージェントが作業するチームを選びます。以下のすべての操作は、そのチームで行います。",
-      "<strong>Admin</strong> › <strong>Agents</strong>を開き、<strong>New agent</strong>を押します。",
-      "Agent Designerに仕事を説明します。例：「Docsにある当社の一覧からパブを調べ、見つけた内容をCRMに保存し、確認用のメールを準備する共有エージェント。送信は一切しない」。<strong>Shared</strong>に設定します。",
-      "<strong>Draft</strong>で名前、指示、モデルを確認してから作成します。作成されると、<strong>Shared</strong>の下に表示されます。"
+      "<strong>管理</strong> › <strong>エージェント</strong>を開き、<strong>新しいエージェント</strong>を押します。",
+      "エージェントデザイナーに仕事を説明します。例：「Docsにある当社の一覧からパブを調べ、見つけた内容をCRMに保存し、確認用のメールを準備する共有エージェント。送信は一切しない」。<strong>共有</strong>に設定します。",
+      "<strong>下書き</strong>で名前、指示、モデルを確認してから作成します。作成されると、<strong>共有</strong>の下に表示されます。"
     ],
     "after": [
       "エージェントの作成と設定について詳しくは、<agents>エージェント</agents>をご覧ください。"
@@ -80,8 +80,8 @@
     "title": "Docsで一覧を渡す",
     "steps": [
       "<strong>Docs</strong>を開き、一覧とご自身の提案資料が入っているフォルダーを開きます。",
-      "<strong>Sharing & settings</strong>を開きます。<strong>Agents with access</strong>の下で、エージェントを選び、<strong>Saving…</strong>が消えるまで待ちます。",
-      "エージェントの<strong>Access</strong>タブで、<strong>Knowledge base</strong>と<strong>Spreadsheets</strong>のツールがオンになっていることを確認します。これらがないと、エージェントは渡されたフォルダーを開けません。"
+      "<strong>共有と設定</strong>を開きます。<strong>アクセス権のあるエージェント</strong>の下で、エージェントを選び、<strong>保存中…</strong>が消えるまで待ちます。",
+      "エージェントの<strong>アクセス</strong>タブで、<strong>ナレッジベース</strong>と<strong>スプレッドシート</strong>のツールがオンになっていることを確認します。これらがないと、エージェントは渡されたフォルダーを開けません。"
     ],
     "after": [
       "スペース全体ではなく、この仕事に必要な1つのフォルダーだけを共有してください。エージェントが見られるのは、共有したものだけです。"
@@ -90,7 +90,7 @@
   "research": {
     "title": "リサーチを許可する",
     "text": [
-      "エージェントの<strong>Access</strong>タブで、ツールを<strong>web</strong>で検索し、<strong>Web Search</strong>と<strong>Web Fetch</strong>をオンにします。企業のWebサイト、ディレクトリ、公開の企業登録簿を読むには、これで十分です。"
+      "エージェントの<strong>アクセス</strong>タブで、ツールを<strong>web</strong>で検索し、<strong>Web Search</strong>と<strong>Web Fetch</strong>をオンにします。企業のWebサイト、ディレクトリ、公開の企業登録簿を読むには、これで十分です。"
     ],
     "after": [
       "ログインが必要なWebサイトや、単純な取得では内容が表示されないWebサイトには、ブラウザが必要です。これは、オーナーまたは管理者からの別の許可です。<browsers>ブラウザを使うエージェント</browsers>をご覧ください。"
@@ -99,9 +99,9 @@
   "crm": {
     "title": "見つけた内容を保存させる",
     "steps": [
-      "エージェントの<strong>Access</strong>タブで、<strong>DeepCRM</strong>のセクションを探します。",
+      "エージェントの<strong>アクセス</strong>タブで、<strong>DeepCRM</strong>のセクションを探します。",
       "記録を読むグループ、および記録とメモを作成・更新するグループをオンにします。削除はオフのままにします。",
-      "<strong>Off until an owner or admin grants it</strong>（オーナーまたは管理者が許可するまでオフ）と表示されているツールをオンにするには、そのいずれかの権限が必要です。"
+      "<strong>所有者または管理者が許可するまでオフ</strong>（オーナーまたは管理者が許可するまでオフ）と表示されているツールをオンにするには、そのいずれかの権限が必要です。"
     ],
     "after": [
       "エージェントは、依頼した人として、CRM内で動作します。そのため、その人がアクセスできない記録には、決して到達できません。"
@@ -110,24 +110,24 @@
   "channel": {
     "title": "メッセージの送信元となるチャンネルに接続する",
     "steps": [
-      "<strong>Admin</strong> › <strong>Clients</strong>を開き、メッセージの送信元となるメールチャンネルまたは電話番号を選びます。",
-      "<strong>Agents</strong>の下で<strong>Choose an agent</strong>を押し、このエージェントを選びます。メールチャンネルでは、<strong>On request</strong>を選びます。表示される説明は「依頼されたときに読み、下書きを作成します。メールを確認して、ご自身で送信を押してください」です。ほかのチャンネルでは、同じ役割は<strong>Helps when asked</strong>と呼ばれます。",
-      "<strong>Add agent</strong>を押します。すでにそのチャンネルに返信しているエージェントは残しておきます。このエージェントは、依頼された時だけ手伝います。",
-      "エージェントの<strong>Access</strong>タブで、ツールを<strong>client</strong>で検索し、<strong>Prepare Client Messages</strong>、<strong>Read Sent-Back Messages</strong>、<strong>Rewrite Client Messages</strong>がオンになっていることを確認します。"
+      "<strong>管理</strong> › <strong>Clients</strong>を開き、メッセージの送信元となるメールチャンネルまたは電話番号を選びます。",
+      "<strong>エージェント</strong>の下で<strong>エージェントを選択</strong>を押し、このエージェントを選びます。メールチャンネルでは、<strong>依頼時</strong>を選びます。表示される説明は「依頼されたときに読み、下書きを作成します。メールを確認して、ご自身で送信を押してください」です。ほかのチャンネルでは、同じ役割は<strong>依頼されたときに手伝う</strong>と呼ばれます。",
+      "<strong>エージェントを追加</strong>を押します。すでにそのチャンネルに返信しているエージェントは残しておきます。このエージェントは、依頼された時だけ手伝います。",
+      "エージェントの<strong>アクセス</strong>タブで、ツールを<strong>クライアント</strong>で検索し、<strong>Clientメッセージを準備</strong>、<strong>差し戻されたメッセージを読む</strong>、<strong>Clientメッセージを書き直す</strong>がオンになっていることを確認します。"
     ],
     "after": [
       "ツールの設定とチャンネルへの追加は、別々の手順です。ツールがオンでも、エージェントがチャンネルに追加されていなければ、メッセージを準備する場所がありません。",
-      "メールチャンネルがまだ<strong>Read only</strong>（読み取りのみ）でも、この用途には問題ありません。メッセージは準備でき、確認できます。Nessieから送信するには、後で<strong>Activate sending</strong>が必要です。メールの場合、送信は必ず担当者が押します。"
+      "メールチャンネルがまだ<strong>読み取り専用</strong>（読み取りのみ）でも、この用途には問題ありません。メッセージは準備でき、確認できます。Nessieから送信するには、後で<strong>送信を有効化</strong>が必要です。メールの場合、送信は必ず担当者が押します。"
     ],
     "figure": {
-      "alt": "チャンネルのページにあるAgentsのセクション。各エージェントとその役割が表示され、Helps when askedを選んだ状態で別のエージェントを追加する行がある。",
+      "alt": "チャンネルのページにあるエージェントのセクション。各エージェントとその役割が表示され、依頼されたときに手伝うを選んだ状態で別のエージェントを追加する行がある。",
       "caption": "依頼された時だけ手伝う役割で、エージェントをチャンネルに追加します。送信しようとするものは、すべて担当者が承認します。"
     }
   },
   "brief": {
     "title": "仕事を依頼する：まず1社",
     "text": [
-      "エージェントが参加しているチャンネルでメッセージを書くか、そのページの<strong>Open conversation</strong>を押します。最初は1社から始めてください。50社を任せる前に、各手順を確認できます。一覧の場所、記録する内容、書き方、やってはいけないことを伝えます。例えば、次のとおりです。"
+      "エージェントが参加しているチャンネルでメッセージを書くか、そのページの<strong>会話を開く</strong>を押します。最初は1社から始めてください。50社を任せる前に、各手順を確認できます。一覧の場所、記録する内容、書き方、やってはいけないことを伝えます。例えば、次のとおりです。"
     ],
     "example": "Docsの「営業」にある「調査するパブ」の一覧から、最初の行にあるパブを1軒調べてください。「販売しているもの」にある当社の提案を読み、そこにないことは主張しないでください。パブがまだ営業しているか、誰が運営しているかを、そのWebサイトと企業登録簿で確認してください。ブランド、店舗、運営会社は、区別して扱ってください。何かを作成する前に、パブの名前、住所、法人番号でCRMを検索してください。見つけた内容は、情報源のアドレス、読んだ日付、確信の度合いとともに保存し、見つからなかったことも記録してください。そのうえで、英語で、当社が確認するための1通のメールを準備してください。宛先は、パブが公開しているアドレスにしてください。誰が読むかわからない場合は、特定の人ではなくパブ宛てにしてください。使った行の番号も記載してください。何も送信しないでください。",
     "after": [
@@ -137,34 +137,34 @@
   "run": {
     "title": "作業中に見えるもの",
     "items": [
-      "会話には、エージェントが作業している様子と、使用している各ツールが表示されます。一覧には<strong>Using KB Workbook Read</strong>、リサーチには<strong>Using Web Search</strong>と<strong>Using Web Fetch</strong>、記録には<strong>Using DeepCRM</strong>、そして<strong>Prepare Client Messages</strong>が表示されます。",
-      "<strong>Pause</strong>と<strong>Stop</strong>は、常に利用できます。作業中に、例えば選ばれた企業が間違っていれば、そのことを書き込めます。",
-      "完了すると、見つけた内容と保存先を返信し、<strong>Review in the Outbox</strong>のあるカードを表示します。"
+      "会話には、エージェントが作業している様子と、使用している各ツールが表示されます。一覧には<strong>KB Workbook Readを使用中</strong>、リサーチには<strong>Web Searchを使用中</strong>と<strong>Web Fetchを使用中</strong>、記録には<strong>DeepCRMを使用中</strong>、そして<strong>Clientメッセージを準備</strong>が表示されます。",
+      "<strong>一時停止</strong>と<strong>停止</strong>は、常に利用できます。作業中に、例えば選ばれた企業が間違っていれば、そのことを書き込めます。",
+      "完了すると、見つけた内容と保存先を返信し、<strong>Outboxで確認</strong>のあるカードを表示します。"
     ]
   },
   "review": {
     "title": "リサーチとメッセージを確認する",
     "steps": [
       "エージェントが指定した記録を<strong>Clients</strong>で開き、保存された内容を読みます。1つか2つの事実を、その情報源と照合します。",
-      "カードの<strong>Review in the Outbox</strong>を押すか、<strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>を開きます。",
-      "メッセージを開きます。まず本文が表示され、宛先が示されます。その下の<strong>Why this message</strong>には、エージェントがその相手を選んだ理由、見つけた内容、使用した根拠が表示されます。根拠が正しい行と正しい企業を指しているか確認してください。",
+      "カードの<strong>Outboxで確認</strong>を押すか、<strong>Clients</strong> › <strong>Outbox</strong> › <strong>確認待ち</strong>を開きます。",
+      "メッセージを開きます。まず本文が表示され、宛先が示されます。その下の<strong>このメッセージの理由</strong>には、エージェントがその相手を選んだ理由、見つけた内容、使用した根拠が表示されます。根拠が正しい行と正しい企業を指しているか確認してください。",
       "必要に応じて文面を編集し、送信するか、予約するか、そのチャンネルに返信する担当者に任せます。"
     ],
     "after": [
-      "文面が違う場合は、メモを添えて<strong>Send back to agent…</strong>を押します。エージェントは、<strong>Read Sent-Back Messages</strong>でそれを読み、<strong>Rewritten</strong>と表示された書き直しを返します。",
-      "根拠が違う場合（間違った行、間違った企業など）は、書き直しで変わるのは件名、本文、理由だけで、根拠は変わりません。<strong>Skip</strong>を押し、何が違ったかをエージェントに伝えて、理由欄でどのメッセージを置き換えるかを明記した新しい依頼として、代わりのメッセージを準備させてください。古い依頼には、そのアドレスがすでに含まれているため、同じアドレスを二度受け付けません。スキップされたメッセージは<strong>Skipped</strong>に残ります。削除されるのではなく、脇に置かれるだけです。"
+      "文面が違う場合は、メモを添えて<strong>エージェントに差し戻す…</strong>を押します。エージェントは、<strong>差し戻されたメッセージを読む</strong>でそれを読み、<strong>書き直し済み</strong>と表示された書き直しを返します。",
+      "根拠が違う場合（間違った行、間違った企業など）は、書き直しで変わるのは件名、本文、理由だけで、根拠は変わりません。<strong>スキップ</strong>を押し、何が違ったかをエージェントに伝えて、理由欄でどのメッセージを置き換えるかを明記した新しい依頼として、代わりのメッセージを準備させてください。古い依頼には、そのアドレスがすでに含まれているため、同じアドレスを二度受け付けません。スキップされたメッセージは<strong>スキップ</strong>に残ります。削除されるのではなく、脇に置かれるだけです。"
     ],
     "figure": {
       "alt": "Outbox。左に確認待ちのメールの一覧、右に1件が開かれている。メールが先に表示され、その下にエージェントがその相手を選んだ理由、見つけた内容、根拠が表示されている。",
-      "caption": "準備された各メッセージには、エージェントの理由と根拠が表示されます。Skip、Send back to agent…、Schedule…、Send emailはすべて担当者が操作します。"
+      "caption": "準備された各メッセージには、エージェントの理由と根拠が表示されます。スキップ、エージェントに差し戻す…、スケジュール…、メールを送信はすべて担当者が操作します。"
     }
   },
   "learn": {
     "title": "一度訂正し、その教訓を残す",
     "text": [
-      "エージェントを訂正するときは、この仕事のための教訓を保存するよう、はっきり依頼します。例えば「これをパブのリサーチのルールとして保存して」のように依頼します。エージェントは<strong>Memory Save</strong>で保存し、その内容を読み上げることもできます。読み上げを依頼し、言い回しを確認してください。",
+      "エージェントを訂正するときは、この仕事のための教訓を保存するよう、はっきり依頼します。例えば「これをパブのリサーチのルールとして保存して」のように依頼します。エージェントは<strong>メモリ保存</strong>で保存し、その内容を読み上げることもできます。読み上げを依頼し、言い回しを確認してください。",
       "チームのルームでこの方法により保存された教訓は、そのエージェントとそのルームのために保持されます。その後、同じルームでの作業で、この教訓を活用できます。エージェントの自動学習がオフになっていても、活用されます。これはエージェントが読むメモであり、モデルの変更ではありません。すべての会話を覚えさせるものでもありません。",
-      "共有ルームからの教訓は、必ずしもエージェントの<strong>Memories</strong>タブの<strong>Yours</strong>や<strong>Shared with the team</strong>に表示されるとは限りません。これらには、エージェントがあなた個人とともに学んだ内容と、チーム全体のために保持している内容が表示されます。タブが空でも、教訓が失われたわけではありません。エージェントに読み上げるよう依頼してください。<memories>覚えていること</memories>をご覧ください。"
+      "共有ルームからの教訓は、必ずしもエージェントの<strong>メモリ</strong>タブの<strong>あなたのもの</strong>や<strong>チームと共有</strong>に表示されるとは限りません。これらには、エージェントがあなた個人とともに学んだ内容と、チーム全体のために保持している内容が表示されます。タブが空でも、教訓が失われたわけではありません。エージェントに読み上げるよう依頼してください。<memories>覚えていること</memories>をご覧ください。"
     ]
   },
   "scale": {
@@ -175,7 +175,7 @@
       "その後、全件を依頼します。対象となる企業の数を伝え、拒否した企業も理由とともに記録され、同じ一覧から置き換えられることを伝えます。"
     ],
     "after": [
-      "1回の準備の呼び出しには、最大25件のメッセージが含まれます。1回の依頼には、最大1,000件まで含められます。大規模な仕事は、1つの依頼にまとめるようエージェントに依頼してください。そうすると、Outboxでは<strong>Requests</strong>の下に1つの仕事として表示されます。依頼にすでに含まれているアドレスへのメッセージは、二重に追加されません。"
+      "1回の準備の呼び出しには、最大25件のメッセージが含まれます。1回の依頼には、最大1,000件まで含められます。大規模な仕事は、1つの依頼にまとめるようエージェントに依頼してください。そうすると、Outboxでは<strong>リクエスト</strong>の下に1つの仕事として表示されます。依頼にすでに含まれているアドレスへのメッセージは、二重に追加されません。"
     ]
   },
   "quality": {
@@ -196,28 +196,28 @@
     "title": "表示される言葉の意味",
     "terms": [
       {
-        "term": "On request",
+        "term": "依頼時",
         "meaning": "メールチャンネルでのエージェントの役割です。依頼された時だけ読み、下書きを作成します。送信は担当者が押します。"
       },
       {
-        "term": "Read only",
+        "term": "読み取り専用",
         "meaning": "Nessieが読み取ることはできるが、まだそこから送信できないメールチャンネルです。メッセージの準備は引き続き行えます。"
       },
       {
-        "term": "To review",
+        "term": "確認待ち",
         "meaning": "Outboxで担当者の確認を待っている、準備済みのメッセージです。"
       },
       {
-        "term": "With the agent",
+        "term": "エージェント側",
         "meaning": "メモを添えて差し戻したメッセージで、エージェントによる書き直しを待っています。"
       },
       {
-        "term": "Rewritten",
+        "term": "書き直し済み",
         "meaning": "差し戻したメッセージについて、エージェントが書き直したもので、あなたのメモの隣で待機しています。"
       },
       {
-        "term": "Skipped",
-        "meaning": "送信せずに脇に置かれたものです。<strong>Review again</strong>を押すと、再び表示されます。"
+        "term": "スキップ",
+        "meaning": "送信せずに脇に置かれたものです。<strong>再確認</strong>を押すと、再び表示されます。"
       }
     ]
   },
@@ -225,7 +225,7 @@
     "title": "知っておくと役立つこと",
     "items": [
       "準備の段階では、何も送信されません。そのチャンネルで回答できる人だけが、そのメッセージを送信できます。",
-      "エージェントの<strong>Access</strong>タブにある<strong>Check access</strong>は、エージェントが何にアクセスでき、その理由が何かを、平易な言葉で示します。",
+      "エージェントの<strong>アクセス</strong>タブにある<strong>アクセスを確認</strong>は、エージェントが何にアクセスでき、その理由が何かを、平易な言葉で示します。",
       "エージェントのリサーチは、そのモデルで動作し、チームのクレジットを使います。ただし、モデルがご自身のコンピューターで動いている場合は除きます。<localModels>ご自身のコンピューター上のAIモデル</localModels>をご覧ください。",
       "Outboxのメッセージは、それぞれ1人宛てです。同じメッセージをリスト全体に送るには、アウトリーチのバッチを使ってください。<outreach>アウトリーチとOutbox</outreach>をご覧ください。"
     ]
