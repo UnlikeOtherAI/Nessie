@@ -1,0 +1,98 @@
+{
+  "intro": "Një aktivizues e zgjon një agjent pa që ta kërkojë kush: çdo ditë pune në orën nëntë, çdo pesëmbëdhjetë minuta, kur mbërrin një email, kur një biletë kalon në një kolonë ose kur ruhet një dokument. Agjenti e kryen punën, e publikon atë që gjeti aty ku keni zgjedhur ju, dhe hesht kur nuk ka asgjë të re.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Pyeteni në bisedë.</strong> Thuajini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në orën 8:00, përmblidh biletat e javës së kaluar” — dhe ai vetë e ruan orarin.",
+      "Faqja e një agjenti → <strong>Orari</strong> → <strong>Aktivizues i ri</strong>: gjithçka që zgjon këtë agjent.",
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong>: çdo aktivizues i ekipit, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
+      "Biseda juaj me <strong>Asistentin personal</strong> → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
+      "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një aktivizues te një agjent i përbashkët vendoset dhe ndryshohet nga një pronar ose administrator i organizatës. Çdokush mund t’i kërkojë një agjenti në bisedë të programojë diçka për të.",
+      "Agjenti duhet të jetë tashmë në kanalin ku publikon një aktivizues. Aktivizuesit e biletave dhe të dokumenteve publikojnë në një kanal publik të projektit, kështu që këdo që mund ta lexojë punën mund ta lexojë edhe fijen e agjentit për të."
+    ]
+  },
+  "types": {
+    "title": "Çfarë mund ta zgjojë një agjent",
+    "items": [
+      "<strong>Orar</strong> — një herë në një kohë të caktuar, ose sipas një orari të përsëritur si <strong>E hënë–E premte 9:00</strong>, në zonën kohore që zgjidhni.",
+      "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
+      "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
+      "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit.",
+      "<strong>Ndryshim biletë</strong> — kur një person zhvendos një biletë në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës.",
+      "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
+      "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",
+      "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Vendoseni një agjent në orar",
+    "steps": [
+      "Hapni faqen e agjentit → <strong>Orari</strong> → <strong>Aktivizues i ri</strong>.",
+      "Jepini një <strong>Emër aktivizuesi</strong>, si “Kontroll i dorëzimit të mëngjesit”, dhe te <strong>Lloji i aktivizuesit</strong> zgjidhni <strong>Orar</strong>.",
+      "Kontrolloni <strong>Agjentin</strong> dhe zgjidhni <strong>Kanalin</strong> ku publikon.",
+      "Te <strong>Mënyra e orarit</strong>, zgjidhni <strong>Një herë</strong> dhe një orë te <strong>Ekzekuto në</strong>, ose <strong>Cron</strong> për një orar të përsëritur.",
+      "Për një orar të përsëritur, zgjidhni një nga <strong>Përsëritet</strong> — <strong>Çdo orë</strong>, <strong>Çdo ditë 9:00</strong>, <strong>E hënë–E premte 9:00</strong>, <strong>Çdo të hënë 9:00</strong> ose <strong>Çdo muaj, 1 në 9:00</strong> — dhe kontrolloni <strong>Zonën kohore</strong>. <strong>Të avancuara</strong> pranon çdo kohë tjetër. Rreshti nën zgjedhjet tregon se kur ekzekutohet.",
+      "Për një kontroll që zakonisht nuk gjen asgjë, aktivizoni <strong>Mblidh ekzekutimet e qeta në një mesazh statusi</strong>: një ekzekutim pa asgjë të re e përditëson mesazhin e fundit në vend që të shtojë një tjetër.",
+      "Shtypni <strong>Krijo aktivizuesin</strong>."
+    ],
+    "instructions": "Çdo herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Shkruani aty çfarë duhet të bëjë një ekzekutim i programuar, ose pyeteni agjentin në bisedë, që e ruan detyrën bashkë me orarin.",
+    "figureAlt": "Krijimi i një aktivizuesi: një orar Cron që përsëritet ditët e punës në orën 9:00 në zonën kohore Europe/London",
+    "figureCaption": "Një orar: kur përsëritet, në cilën zonë kohore, dhe nëse ekzekutimet e qeta mbeten të qeta."
+  },
+  "chat": {
+    "title": "Programoni nga një bisedë",
+    "items": [
+      "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai pyet për zonën tuaj kohore nëse nuk e di.",
+      "Kërkojini të dërgojë një mesazh të saktë në një kohë të caktuar — një kujtesë, një shënim për ekipin — dhe ai e ruan atë mesazh fjalë për fjalë.",
+      "Pyesni “çfarë keni programuar?” për t’i shfaqur, dhe kërkojini të anulojë një të tillë për ta ndaluar. Ata shfaqen edhe te aktivizuesit e tij."
+    ]
+  },
+  "manage": {
+    "title": "Ekzekutoni, pezulloni ose rregulloni një aktivizues",
+    "items": [
+      "<strong>Ekzekuto tani</strong> e nis menjëherë; ekzekutimi shfaqet te <strong>Dërgesat e fundit</strong>.",
+      "<strong>Pezullo</strong> e ndalon deri sa të shtypni <strong>Vazhdo</strong>. <strong>Redakto</strong> e ndryshon.",
+      "<strong>Fshi aktivizuesin</strong> e heq përgjithmonë. Një aktivizues që ka ekzekutuar tashmë nuk mund të fshihet; pezulloeni në vend të kësaj.",
+      "Kur një orar ndalet vetë, faqja e tij thotë pse dhe çfarë të bëni. <strong>Ri-autorizo</strong> e nis sërish si ju, pasi të keni rregulluar shkakun."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "items": [
+      "<strong>Aktiv</strong> — do të ekzekutohet në kohën ose ngjarjen e radhës.",
+      "<strong>Pezulluar</strong> — dikush e ka pezulluar, ose ka kaluar kohën e <strong>Ndalo pas</strong>.",
+      "<strong>Gabim</strong> — ekzekutimi i fundit dështoi; faqja thotë pse.",
+      "<strong>Kërkon ri-autorizim</strong> — nuk mund të provojë më kush është për ekzekutimin, për shembull pasi ndryshoi një hyrje. Ri-autorizoje që të vazhdojë."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një orar ekzekutohet si personi që e ka vendosur, me qasjen e tij. Nëse ai largohet nga organizata, ekipi ose kanali, ndalet dhe e thotë këtë.",
+      "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
+      "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
+      "Agjentët e integruar nuk mbajnë aktivizues të tyre; pyetni Asistentin tuaj personal ose një nga agjentët tuaj.",
+      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>.",
+      "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Ktheni problemet e Sentry në bileta gabimesh",
+    "steps": [
+      "Krijoni tri epika në tabelën e projektit për zonat që monitoroni, si Gabime - Admin, Gabime - API dhe Gabime - Aplikacione. Krijoni një agjent për triazhimin dhe zgjidhni modelin e tij.",
+      "Hapni faqen e agjentit → <strong>Orari</strong> → <strong>Aktivizues i ri</strong>. Zgjidhni <strong>Webhook</strong>, pastaj <strong>Sentry</strong> te <strong>Burimi i webhook-ut</strong>.",
+      "Zgjidhni <strong>Projektin e Nessie</strong>, <strong>Tabelën</strong> dhe <strong>Llojin e biletës</strong> Gabim. Te <strong>Drejto projektet e Sentry te epikat</strong>, shkruani slug-un e çdo projekti Sentry dhe zgjidhni epikën e tij.",
+      "Mbajeni <strong>Problemet e reja dhe të rikthyera</strong> për të kufizuar trafikun. <strong>Çdo ngjarje gabimi</strong> kërkon Sentry Business ose Enterprise dhe një abonim në webhook gabimesh.",
+      "Në Sentry, krijoni një integrim të brendshëm. Ngjitni sekretin e klientit te <strong>Sekreti i klientit në Sentry</strong>, pastaj shtypni <strong>Krijo aktivizuesin</strong>. Kopjoni <strong>URL-në e webhook-ut</strong> që del në Sentry dhe abonohuni te webhook-ët e problemeve.",
+      "Në <strong>Aplikacionet</strong> e Nessie, lidhni një token leximi të Sentry të ndarë me projektin dhe jepini agjentit mjetet e shqyrtuara të leximit. Te skeda <strong>Qasja</strong> e agjentit, aktivizoni <strong>Lexo biletën</strong> dhe <strong>Përditëso biletën</strong>. Përdorni një kanal të projektit destinacion dhe i thoni agjentit të ruajë përshkrimin ekzistues kur shton gjetjet."
+    ],
+    "limits": "Çdo problem i Sentry merr një biletë dhe një analizë fillestare. Ngjarjet e përsëritura e përditësojnë marrjen e tij pa një ekzekutim tjetër modeli; rikthimet lejojnë një ndjekje për çdo problem në ditë sipas UTC. Ndryshimet njerëzore në biletë mbeten në vend. Shumë probleme të ndryshme mund të shkaktojnë ende shumë analiza, ndaj përdorni kontrollet e shpenzimeve të agjentit dhe të ekipit aty ku nevojiten.",
+    "recovery": "Kontrolloni historikun e dërgimeve te aktivizuesi nëse një biletë nuk shfaqet. Rivendosni qasjen ose riparoni destinacionin e saj dhe dërgimi i ruajtur mund të riprovohet. Provoni nga Sentry; Ekzekuto tani nuk është i disponueshëm. Për të rrotulluar sekretin, ngjitni të zëvendësuarin dhe shtypni Ruaj sekretin e klientit. Sekreti i ruajtur nuk shfaqet më."
+  }
+}
