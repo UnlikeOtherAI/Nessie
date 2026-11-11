@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Čemu služe projekti",
+    "text": [
+      "Projekat drži jedan dio posla od početka do kraja: njegove table i tikete, njegove dokumente, njegove razgovore i njegove kontrolne table. Osobe i agenti rade u njemu rame uz rame, i svako ko ga otvori vidi istu sliku o tome šta je urađeno, šta kasni i ko šta drži."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "<strong>Projekti</strong> u glavnoj navigaciji navodi projekte u vašem timu. Proširite jedan da dođete do njegovog <strong>Pregleda</strong>, <strong>Tabli</strong>, <strong>Dokumenata</strong>, <strong>Kontrolnih tabli</strong> i <strong>Postavki</strong>.",
+      "<strong>Pregledaj sve projekte</strong>, ispod spiska, prikazuje svaki projekat u vašoj organizaciji, uključujući i one u kojima niste.",
+      "<strong>Novi projekat</strong>, ispod spiska, i <strong>Kreiraj novo</strong> → <strong>Projekat</strong> oboje pokreću novi.",
+      "Na telefonu, dodir na projekat otvara njegovu tablu; ostali odjeljci su u istom spisku."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Morate biti prijavljeni u tim. Projekat pripada timu u kojem radite, i ništa iz njega se ne prikazuje drugim timovima."
+    ]
+  },
+  "create": {
+    "title": "Kreirajte projekat",
+    "steps": [
+      "U <strong>Projektima</strong> izaberite <strong>Novi projekat</strong>.",
+      "Dajte mu <strong>Naziv</strong>.",
+      "Izaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete kasnije promijeniti.",
+      "Izaberite <strong>Kreiraj projekat</strong>."
+    ],
+    "after": [
+      "Novi projekat ima jednu tablu, <strong>Glavna tabla</strong>, s kolonama Za uraditi, U toku, Pregled i Završeno, i tipovima tiketa Greška, Funkcija i Ep. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Table i tikete</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pregled",
+    "text": [
+      "<strong>Pregled</strong> je naslovna stranica projekta. Njegove pločice otvaraju <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Kontrolne table</strong>, <strong>Kanali</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>, svaka s kratkim brojem: otvoreni tiketi, kad su se dokumenti posljednji put promijenili, koliko ima kanala i osoba.",
+      "Ispod pločica, <strong>Vaš rad</strong> navodi otvorene tikete dodijeljene vama, s brojačima za <strong>Kasni</strong>, <strong>Hitno</strong>, <strong>Neuspjelo</strong> i <strong>Čeka odobrenje</strong>. <strong>Najnoviji dokumenti</strong> navodi ono što je najnovije napisano ili promijenjeno."
+    ]
+  },
+  "people": {
+    "title": "Osobe i vidljivost",
+    "text": [
+      "Članovi su osobe koje rade u projektu. Svaki član, kao i svaki vlasnik ili administrator organizacije, može mijenjati projekat: njegove postavke, osobe, table, kolone i polja."
+    ]
+  },
+  "addPeople": {
+    "title": "Dodajte ili uklonite osobe",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> projekta i izaberite <strong>Osobe</strong>. <strong>Članovi</strong> pri vrhu većine stranica projekta otvara isti spisak.",
+      "Pod <strong>Dodaj u ovaj projekat</strong>, pronađite osobu i izaberite <strong>Dodaj</strong>.",
+      "Da nekoga uklonite, izaberite <strong>Ukloni iz projekta</strong> pored njegovog imena."
+    ],
+    "after": [
+      "Ako projekat preslikava tim vašeg pružaoca prijave, njegovim osobama se upravlja tamo, a spisak to kaže."
+    ]
+  },
+  "visibility": {
+    "title": "Javno ili zaštićeno",
+    "items": [
+      "<strong>Javno</strong>: svako u organizaciji može pronaći projekat i otvoriti ga.",
+      "<strong>Zaštićeno</strong>: samo članovi i administratori mogu ga otvoriti. Svi ostali ga vide s katancem u <strong>Pregledaj sve projekte</strong>, s njegovim imenom, opisom i članovima, pa znaju koga da pitaju."
+    ],
+    "after": [
+      "Promijenite to u <strong>Postavke</strong> → <strong>Opšte</strong> → <strong>Vidljivost</strong>. Stranica kaže šta promjena znači čim je napravite."
+    ]
+  },
+  "agents": {
+    "title": "Agenti u projektu",
+    "text": [
+      "Agenti nisu članovi; u projektu rade kroz ono što im date. Dodijelite tiket agentu, dodajte agenta na jedan od kanala projekta, ili neka Menadžer projekta podesi tablu da agenti sami preuzimaju posao. <boards>Table i tiketi</boards> objašnjava svaki.",
+      "Rad na programiranju koji agenti obavljaju na vašim računarima obrađen je u <development>Razvoju</development>. Računari podijeljeni s projektom navode se pod <strong>Postavke</strong> → <strong>Računari</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenti, razgovori i kontrolne table",
+    "items": [
+      "<strong>Dokumenti</strong> su sopstveni prostor dokumenata projekta: bilješke, tabele, datoteke i fascikle. Svako ko može otvoriti projekat može ih čitati, a agenti koji rade na tiketima projekta mogu ih koristiti.",
+      "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite meni na redu projekta i izaberite <strong>Dodaj kanal u projekat</strong>.",
+      "<strong>Kontrolne table</strong> prikazuju žive brojeve iz usluga koje projekat povezuje. Započnite jednu iz <strong>Prazne kontrolne table</strong>, ili opišite šta želite s <strong>Pitaj Dizajnera kontrolnih tabli</strong>; pogledajte <dashboards>Kontrolne table</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Naziv, opis i slika",
+    "text": [
+      "<strong>Postavke</strong> → <strong>Opšte</strong> sadrže <strong>Naziv</strong> projekta, <strong>Opis</strong> i <strong>Sliku projekta</strong>: emoji ili otpremljenu fotografiju. Promjene se čuvaju čim ih napravite. Svako u organizaciji može čitati naziv, opis i članove, čak i zaštićenog projekta."
+    ]
+  },
+  "shortcut": {
+    "title": "Dodajte prečicu",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> projekta → <strong>Opšte</strong>.",
+      "Uključite <strong>Dodaj na bočnu traku/traku kartica</strong>."
+    ],
+    "after": [
+      "Projekat sada ima sopstveno mjesto u vašoj bočnoj traci, ili u traci kartica na telefonu, sa svojom slikom. Prečica je samo vaša: ne mijenja navigaciju nikom drugom, i ne morate moći uređivati projekat da biste je dodali. Projekat koji je arhiviran, ili koji više ne možete otvoriti, nestaje s nje."
+    ]
+  },
+  "archive": {
+    "title": "Arhivirajte projekat",
+    "steps": [
+      "U <strong>Projektima</strong>, otvorite meni na redu projekta.",
+      "Izaberite <strong>Arhiviraj projekat</strong>, zatim potvrdite s <strong>Arhiviraj projekat</strong>."
+    ],
+    "after": [
+      "Arhivirani projekat prelazi u <strong>Arhivirane projekte</strong> na dnu spiska. Sve u njemu se i dalje može čitati, ali ga niko ne može uređivati niti dodavati dokumente, table ili kontrolne table, a njegove kontrolne table zadržavaju podatke koje su imale. Da ga vratite, otvorite meni na njegovom redu tamo i izaberite <strong>Vrati</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Obrišite projekat",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> projekta → <strong>Opšte</strong>.",
+      "Pod <strong>Obriši projekat</strong>, izaberite <strong>Obriši projekat</strong>, zatim <strong>Obriši</strong>."
+    ],
+    "after": [
+      "Brisanje se ne može poništiti. Nessie odbija dok projekat još ima dokumente ili računare podijeljene s njim, i vodi vas do svakog, pa se ništa ne izgubi slučajno. Projekat koji preslikava tim ne može se obrisati. Kad ga samo želite skloniti, umjesto toga ga arhivirajte."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "items": [
+      "<strong>Član</strong>: osoba dodana u projekat. Članovi ga mogu mijenjati.",
+      "<strong>Javno</strong> i <strong>Zaštićeno</strong>: ko može otvoriti projekat, kao gore.",
+      "<strong>Označeno zvjezdicom</strong>: projekti koje ste označili zvjezdicom, zadržani pri vrhu vašeg spiska.",
+      "<strong>Arhivirano</strong>: samo za čitanje dok ga neko ne vrati."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Projekat pripada jednom timu. Timovi u organizaciji su odvojeni: drugi tim nikad ne vidi vaše projekte, čak ni njegovi administratori.",
+      "Samo članovi, kao i vlasnici i administratori organizacije, mogu mijenjati projekat. Svi ostali koji ga mogu otvoriti mogu ga čitati i raditi na tiketima koje im dodijele."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Pregled projekta: spisak Projekti lijevo s proširenim projektom na Pregled, Table, Dokumenti, Kontrolne table i Postavke, a desno pločice za Table, Dokumenti, Kontrolne table, Kanali, Osobe i Postavke iznad rada te osobe i najnovijih dokumenata.",
+      "caption": "Pregled projekta, s njegovim odjeljcima u spisku Projekti."
+    },
+    "create": {
+      "alt": "Dijalog Kreiraj projekat s poljem Naziv, izborom Vidljivost postavljenim na Javno i dugmetom Kreiraj projekat.",
+      "caption": "Kreiranje projekta."
+    },
+    "people": {
+      "alt": "Postavke osoba projekta: tri člana s njihovim adresama e-pošte i dugmetom za uklanjanje, a ispod njih Dodaj u ovaj projekat s dugmetom Dodaj.",
+      "caption": "Postavke → Osobe."
+    },
+    "archive": {
+      "alt": "Dijalog pod naslovom Arhivirati pokretanje Spring menija? koji objašnjava da se sve i dalje može pregledati, ali niko ne može uređivati, s dugmadima Otkaži i Arhiviraj projekat.",
+      "caption": "Arhiviranje zadržava sve čitljivim."
+    }
+  }
+}
