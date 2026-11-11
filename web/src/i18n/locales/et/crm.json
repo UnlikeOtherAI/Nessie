@@ -1,0 +1,69 @@
+{
+  "intro": "Kliendid kirjutavad sulle kõikjale: sinu veebilehe vestlusaknasse, Facebooki, Instagrami, jagatud postkasti, SMS-iga. Keegi peab kõik need läbi lugema, lihtsamatele vastama, keerulisemaid jälgima ning meeles pidama, kes mida ütles. Nessies on see üks postkast, mida sinu meeskond ja agendid jagavad, ja iga kliendi kohta üks kirje selle taga.",
+  "video": {
+    "label": "Klientide väljuv kast: inimene avab agendi ettevalmistatud sõnumi, loeb, miks agent just selle kõrtsi valis, saadab selle ja saadab järgmise agendile tagasi koos märkusega.",
+    "caption": "Agent koostas igale lähedalasuvale kõrtsile tutvustuse. Iga sõnum ootab väljuvas kastis koos põhjendustega, kuni inimene selle saadab, ajastab või agendile tagasi saadab."
+  },
+  "people": {
+    "title": "Inimesed ja agendid samas postkastis",
+    "text": "Iga vestlus jõuab jaotisse <strong>Kliendid</strong>, olenemata kanalist, kust see tuli. Sina otsustad, mida iga kanali agent tohib teha: aidata, kui palutakse, koostada iga vastus inimesele kinnitamiseks või vastata iseseisvalt. Kõik võivad vajutada vestlusel <strong>Võta üle</strong>, vastata ise ja anda selle tagasi. Kui agent ei ole kindel, küsib ta abi vestluses, selle asemel et oletada.",
+    "figure": {
+      "alt": "Facebooki vestlus Klientide postkastis pärast nupu Võta üle vajutamist; üle sõnumite on Jätka automaatseid vastuseid ja all vastuste kast.",
+      "caption": "Pärast Võta üle vajutamist vastad ise; Jätka automaatseid vastuseid annab vestluse tagasi agendile."
+    },
+    "guide": "Kuidas vastata, määrata ja üle anda: <guide>Klientide postkasti juhend</guide>."
+  },
+  "crm": {
+    "title": "Üks kirje iga kliendi kohta",
+    "text": "Inimesed ja ettevõtted koos oma väljade, e-posti aadresside ja numbritega, elutsükli etapi ning iga vestlusega kirjel. Iga, kes sulle kirjutab, saab kontaktiks iseenesest; lisa ülejäänud käsitsi, tabelist või oma LinkedIni ühendustest. Agendid loevad ja uuendavad samu kirjeid nagu inimene, kelle nimel nad töötavad, nii et uuringus leitud huviline ja veebilehel vastatud küsimus jõuavad samale kirjele.",
+    "guide": "Kuidas importida, hoida loendeid ja koristada topeltkirjeid: <guide>Kontaktid ja CRM</guide>."
+  },
+  "phone": {
+    "title": "Veebivestlus, Facebook, Instagram ja sõnumid",
+    "text": "Pane vestlusmull oma veebilehele paari minutiga: vali selle värv ja tervitussõnum, vali kaustad, millest agent tohib vastata, ja kleebi üks koodirida. Ühenda oma Facebooki leht ja Instagrami konto ning nende privaatsed sõnumid jõuavad samasse postkasti. Oma mobiilinumber toob kaasa ka tekstisõnumid. WhatsApp on tulekul.",
+    "figure": {
+      "alt": "Veebivestluse kujundusleht: samm-sammult juhised vasakul ja mulli ning paneeli elav eelvaade paremal.",
+      "caption": "Kujunda veebivestlus ja vaata seda nii, nagu külastajad seda näevad, ning kopeeri seejärel üks koodirida."
+    },
+    "guide": "Samm-sammult iga kanali kohta: <guide>Kliendikanalite ühendamine</guide>."
+  },
+  "mailboxes": {
+    "title": "Jagatud postkastid",
+    "text": "Ühenda aadressid, mis su ettevõttel juba on — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — ja kogu meeskond vastab neile Klientidest. E-posti puhul koostab agent vastuse ja inimene vajutab Saada, nii et midagi ei lahku sinu ettevõtte aadressilt, ilma et keegi seda loeks."
+  },
+  "support": {
+    "title": "Klienditugi sinu enda dokumentidest",
+    "text": "Pane oma teadmised dokumentidesse: lahtiolekuajad, tagastuspoliitika, hinnad, vastused kahekümnele küsimusele, mis sa igal päeval saad. Veebivestluse agent vastab kaustadest, mille valisid, ja ainult neist. Kõik, millele ta vastata ei saa, läheb sinu meeskonnale."
+  },
+  "translation": {
+    "title": "Igas keeles",
+    "text": "Klient kirjutab jaapani keeles; sina loed seda inglise keeles ühe vajutusega nupule <strong>Tõlgi sõnum</strong>, ja sinu vastus läheb tagasi kliendi keeles. Väljuva sõnumi tõlgitakse igale inimesele keeles, mis tema kontaktikirjel on märgitud, ning näed iga tõlget enne saatmist. Milliseid keeli iga kolleeg valdab, on seadistus, mitte oletus."
+  },
+  "newsletter": {
+    "title": "Uudiskirjad, väljuvad sõnumid ja väljuv kast",
+    "text": "Koosta uudiskiri plokkidest, testi seda oma postkastis ja saada see kontaktiloendile oma postkastist, seejärel vaata, kes avas, klõpsas või lahkus. Lühikese sõnumi jaoks paljudele inimestele — pood on esmaspäeval suletud — läheb väljuv partii tekstisõnumi või e-kirjaga ja iga vastus jõuab postkasti. Ning kui palud agendil kirjutada igale leitud kohvikule, ootab iga sõnum väljuvas kastis koos agendi põhjendustega, kuni vajutad Saada.",
+    "figure": {
+      "alt": "Väljuva partii dialoog Ülevaatamine ja saatmine, kus on kanal, adressaadid, need, kes on välja jäetud, ja näidissõnum igas keeles.",
+      "caption": "Enne väljuva partii saatmist näed, mida iga keel ütleb ja kes on välja jäetud."
+    },
+    "guide": "Loe <newsletters>Uudiskirjad ja vormid</newsletters> ning <outreach>Väljuvad sõnumid ja väljuv kast</outreach>."
+  },
+  "social": {
+    "title": "Sotsiaalmeedia brauseri kaudu",
+    "text": "Agentidel on <browsers>brauserid</browsers> — pilves või sinu arvutis. Logi ettevõtte Facebooki, Instagrami või TikToki konto meeskonna brauserisse üks kord sisse, anna turundusagendile brauserile ligipääs ning ta töötab seal nii, nagu sina töötaksid: avaldab sinu kinnitatud postitused, vastab kommentaaridele sinu häälel ja annab aru."
+  },
+  "start": {
+    "title": "Alusta ühe pärastlõunaga",
+    "steps": [
+      "Ava <strong>Kliendid</strong> ja vajuta <strong>Proovi Kliente tasuta kuu aega</strong>.",
+      "Jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> lisa <channels>veebivestlus või oma Facebooki leht</channels>.",
+      "Pane agent kanalile ja vali <strong>Mustandid kinnitamiseks</strong>, et näeksid iga vastust enne, kui see läheb.",
+      "<crm>Impordi oma kontaktid</crm> tabelist ja pane püsiklient loendisse.",
+      "Saada sellele loendile esimene <outreach>väljuv sõnum</outreach> või <newsletters>uudiskiri</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Vaata, kuidas see toimib <restaurant>restoranis</restaurant>, <shop>poes</shop>, <hotel>hotellis</hotel> või <escapeRoom>põgenemistoas</escapeRoom>, või loe, kuidas <sales>müügiosakond</sales> töötab samade kanalitega.",
+    "cta": "Taotle kutset"
+  }
+}
