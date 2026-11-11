@@ -51,7 +51,7 @@
     "steps": [
       "Otvorite <strong>Administracija</strong> › <strong>AI modeli</strong>, s odabranom vašom organizacijom pod <strong>Čiji su AI modeli</strong>.",
       "Pod <strong>AI na vlastitim računalima osoba</strong> uključite <strong>Dopusti ljudima korištenje AI-ja na njihovim vlastitim računalima</strong>. Sada piše <strong>Uključeno za sve</strong>.",
-      "Da svaki tim ne bi to mijenjao za sebe, uključite i <strong>Zaključaj za svaki tim</strong>."
+      "Da svaki tim ne bi to mijenjao za sebe, uključite i <strong>Zaključaj AI na vlastitim računalima osoba za svaki tim</strong>."
     ],
     "after": [
       "Odaberite tim pod <strong>Čiji su AI modeli</strong> da to postavite samo za taj tim. Tim ne može uključiti ono što je organizacija isključila, a tim postavljen zaključanom organizacijom prikazuje <strong>Zaključano od strane organizacije</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Izvan mreže",
-        "meaning": "Nessie Computer ili poslužitelj modela ne odgovara. Otvorite Nessie Computer na tom računalu i provjerite radi li poslužitelj."
+        "meaning": "Nessie Computer ili poslužitelj modela ne odgovara. Kratki prekid veze oporavlja se automatski kad računalo i poslužitelj modela opet budu dostupni; ne morate se ponovno povezivati niti ponovno birati model. Ako ostane nedostupan, otvorite Nessie Computer na tom računalu i provjerite radi li poslužitelj."
       },
       {
         "term": "Nije prijavljen nijedan model",

@@ -18,7 +18,7 @@
   "access": {
     "title": "Uniquement les accès que vous lui accordez",
     "text": "Par défaut, un agent n’a accès qu’aux outils propres à Nessie. Vous activez les applications qu’il peut utiliser, l’accès éventuel au navigateur de l’équipe, les ordinateurs sur lesquels il peut travailler et l’adresse e-mail dont il dispose, le cas échéant. Chaque réglage est enregistré dès que vous cliquez dessus. <strong>Vérifier les accès</strong> explique en termes simples ce à quoi il peut accéder et pourquoi.",
-    "figureAlt": "L’onglet Accès d’un agent avec un réglage pour chaque outil et application",
+    "figureAlt": "L’onglet Accès d’un agent, ouvert depuis son onglet Avancé, avec un réglage pour chaque outil et application",
     "link": "Découvrez <guide>comment choisir ses outils</guide> et les <browsers>agents avec accès au navigateur</browsers>."
   },
   "where": {

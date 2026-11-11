@@ -51,7 +51,7 @@
     "steps": [
       "Buka <strong>Admin</strong> › <strong>Model AI</strong>, dengan organisasi Anda dipilih di bawah <strong>Model AI milik siapa</strong>.",
       "Pada <strong>AI di komputer milik orang</strong>, aktifkan <strong>Izinkan orang menggunakan AI di komputer mereka sendiri</strong>. Sekarang tertulis <strong>Aktif untuk semua orang</strong>.",
-      "Agar setiap tim tidak mengubahnya untuk dirinya sendiri, aktifkan juga <strong>Kunci untuk setiap tim</strong>."
+      "Agar setiap tim tidak mengubahnya untuk dirinya sendiri, aktifkan juga <strong>Kunci AI di komputer milik orang untuk setiap tim</strong>."
     ],
     "after": [
       "Pilih sebuah tim di bawah <strong>Model AI milik siapa</strong> untuk mengaturnya hanya untuk tim itu. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan tim yang diatur oleh organisasi yang terkunci menampilkan <strong>Dikunci oleh organisasi</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Luring",
-        "meaning": "Nessie Computer atau server model tidak menjawab. Buka Nessie Computer di komputer itu dan periksa bahwa server sedang berjalan."
+        "meaning": "Nessie Computer atau server model tidak menjawab. Gangguan koneksi singkat akan pulih otomatis saat komputer dan server model kembali dapat dijangkau; Anda tidak perlu menghubungkan ulang atau memilih model lagi. Jika tetap offline, buka Nessie Computer di komputer itu dan periksa bahwa server sedang berjalan."
       },
       {
         "term": "Tidak ada model yang dilaporkan",

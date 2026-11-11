@@ -51,7 +51,7 @@
     "steps": [
       "Nyissa meg az <strong>Admin</strong> › <strong>MI-modellek</strong> menüpontot, a <strong>Kinek az MI-modelljei</strong> alatt kiválasztott szervezettel.",
       "Az <strong>MI az emberek saját számítógépein</strong> részben kapcsolja be az <strong>Emberek használhatnak MI-t a saját számítógépeiken</strong> lehetőséget. Most ez áll: <strong>Mindenki számára bekapcsolva</strong>.",
-      "Hogy minden csapat ne változtassa meg magának, kapcsolja be a <strong>Zárolás minden csapatra</strong> lehetőséget is."
+      "Hogy minden csapat ne változtassa meg magának, kapcsolja be a <strong>MI az emberek saját számítógépein zárolása minden csapatra</strong> lehetőséget is."
     ],
     "after": [
       "A <strong>Kinek az MI-modelljei</strong> alatt válasszon csapatot, ha csak annak a csapatnak akarja beállítani. Egy csapat nem kapcsolhat be olyat, amit a szervezet kikapcsolt, a zárolt szervezet által beállított csapat pedig a <strong>A szervezet zárolta</strong> feliratot mutatja."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "A Nessie Computer vagy a modellszerver nem válaszol. Nyissa meg a Nessie Computert azon a számítógépen, és ellenőrizze, hogy a szerver fut-e."
+        "meaning": "A Nessie Computer vagy a modellszerver nem válaszol. A rövid kapcsolati hiba automatikusan helyreáll, amint a számítógép és a modellszerver ismét elérhető; nem kell újra csatlakoznia, és nem kell újra kiválasztania a modellt. Ha az állapot nem változik, nyissa meg a Nessie Computert azon a számítógépen, és ellenőrizze, hogy a szerver fut-e."
       },
       {
         "term": "Nem jelentett modelleket",

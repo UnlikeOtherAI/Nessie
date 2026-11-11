@@ -42,7 +42,7 @@
       "Sann ticéad don CTO, nó bog isteach i gcolún a ghlacann sreabhadh oibre suas as é. Tosaíonn an obair ansin: taispeánann an colún <strong>Sreabhadh oibre gníomhaire: CTO</strong>, agus taispeánann an ticéad an gníomhaire, a stáit agus cathain a thosaigh sé.",
       "Osclaíonn an gníomhaire seisiún códaithe ar cheann de na ríomhairí a fhéadann sé a úsáid. Léirítear sé i <strong>Dev</strong> láithreach."
     ],
-    "rules": "Ní thosaíonn obair nua ach nuair a shanneann duine ticéad nó a bhogann sé isteach i gcolún tógála. Ní thosaíonn ticéid a chruthaíonn nó a bhogann gníomhaire féin obair, mar sin fanann plean a scríobhann an CTO leatsa. Má bhogtar an ticéad go Déanta — nó go dtí an colún deiridh a ainmníonn an sreabhadh oibre — críochnaíonn an obair. Is féidir leat sreabhadh oibre a shocrú ó leathanach an ghníomhaire freisin: <strong>Spreagthaí → Spreagadh nua → Athrú ticéid</strong>.",
+    "rules": "Ní thosaíonn obair nua ach nuair a shanneann duine ticéad nó a bhogann sé isteach i gcolún tógála. Ní thosaíonn ticéid a chruthaíonn nó a bhogann gníomhaire féin obair, mar sin fanann plean a scríobhann an CTO leatsa. Má bhogtar an ticéad go Déanta — nó go dtí an colún deiridh a ainmníonn an sreabhadh oibre — críochnaíonn an obair. Is féidir leat sreabhadh oibre a shocrú ó leathanach an ghníomhaire freisin: <strong>Sceideal → Cuir spreagadh leat féin → Athrú ticéid</strong>.",
     "computers": "Tairgtear gach rith do gach ríomhaire atá ar fáil a fhéadann an gníomhaire a úsáid. Mura bhfuil ceann ar líne, is féidir leis ceann eile a roghnú nó seiceáil arís níos déanaí, de réir mar a deir a shreabhadh oibre. I do chomhrá féin leis an CTO, is féidir leat iarraidh air rud a dhéanamh ar cheann dá ríomhairí; ní theastaíonn ticéad ar bith uait."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Déan cur síos ar an tasc faoi <strong>Cad ba chóir do Codex a dhéanamh?</strong> agus brúigh <strong>Tosaigh</strong>.",
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
-    "assistant": "Léirítear d’iarratas i gcomhrá do Chúntóra Pearsanta mar do theachtaireacht féin, agus freagraíonn an cúntóir ann. Má theastaíonn do cheadú ar dtús, deir an dialóg sin agus nascann sé leis an gcomhrá. Mura dtosaíonn Codex, insíonn an dialóg cén fáth, agus míníonn an cúntóir sa chomhrá é.",
+    "assistant": "Léirítear d’iarratas i gcomhrá do Chúntóra Pearsanta mar do theachtaireacht féin, agus freagraíonn an cúntóir ann. Teastaíonn samhail atá ar fáil ón gcúntóir sula bhféadfaidh sé Codex a thosú; mura bhfreagraíonn an t-óstach áitiúil a roghnaigh sé, oscail Socruithe → Samhail an chúntóra chun an nasc a dheisiú. Má theastaíonn do cheadú ar dtús, deir an dialóg sin agus nascann sé leis an gcomhrá. Mura dtosaíonn Codex, insíonn an dialóg cén fáth, agus míníonn an cúntóir sa chomhrá é.",
     "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air."
   },
   "answer": {

@@ -18,7 +18,7 @@
   "access": {
     "title": "Vain antamasi käyttöoikeudet",
     "text": "Agentti ei oletusarvoisesti pääse Nessien omien työkalujen ulkopuolelle. Voit ottaa käyttöön sen tarvitsemat sovellukset, tiimin selaimen, tietokoneet, joilla se voi työskennellä, sekä sähköpostiosoitteen. Asetus tallentuu heti, kun painat kytkintä. <strong>Tarkista käyttöoikeudet</strong> kertoo selkeästi, mihin agentti pääsee ja miksi.",
-    "figureAlt": "Agentin Käyttöoikeudet-välilehti, jossa on kytkin jokaiselle työkalulle ja sovellukselle",
+    "figureAlt": "Agentin Käyttöoikeudet, avattuna sen Tarkemmat-välilehdeltä, jossa on kytkin jokaiselle työkalulle ja sovellukselle",
     "link": "Katso <guide>miten valitset agentin käyttöön sopivat työkalut</guide> ja <browsers>selainta käyttävät agentit</browsers>."
   },
   "where": {

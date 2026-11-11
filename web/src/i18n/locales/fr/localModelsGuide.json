@@ -51,7 +51,7 @@
     "steps": [
       "Ouvrez <strong>Admin</strong> › <strong>Modèles d’IA</strong>, avec votre organisation sélectionnée sous <strong>Modèles d’IA de qui</strong>.",
       "Sous <strong>IA sur les ordinateurs des personnes</strong>, activez <strong>Autoriser les personnes à utiliser l’IA sur leurs propres ordinateurs</strong>. Il indique désormais <strong>Activé pour tout le monde</strong>.",
-      "Pour empêcher chaque équipe de le modifier pour elle-même, activez aussi <strong>Verrouiller pour chaque équipe</strong>."
+      "Pour empêcher chaque équipe de le modifier pour elle-même, activez aussi <strong>Verrouiller l’IA sur les ordinateurs des personnes pour chaque équipe</strong>."
     ],
     "after": [
       "Choisissez une équipe sous <strong>Modèles d’IA de qui</strong> pour ne la régler que pour cette équipe. Une équipe ne peut pas activer ce que l’organisation a désactivé, et une équipe réglée par une organisation verrouillée affiche <strong>Verrouillé par l’organisation</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Hors ligne",
-        "meaning": "Nessie Computer ou le serveur de modèles ne répond pas. Ouvrez Nessie Computer sur cet ordinateur et vérifiez que le serveur fonctionne."
+        "meaning": "Nessie Computer ou le serveur de modèles ne répond pas. Une brève coupure de connexion se rétablit automatiquement dès que l’ordinateur et le serveur de modèles sont à nouveau joignables ; vous n’avez pas besoin de vous reconnecter ni de choisir de nouveau le modèle. Si le serveur reste injoignable, ouvrez Nessie Computer sur cet ordinateur et vérifiez que le serveur fonctionne."
       },
       {
         "term": "Aucun modèle indiqué",
