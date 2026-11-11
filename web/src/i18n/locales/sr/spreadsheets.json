@@ -1,0 +1,94 @@
+{
+  "intro": "Tabele u Nessie-ju žive u Dokumentima, uz sve ostalo što vaš tim piše. Više ljudi i agenata može istovremeno da radi u istoj tabeli, svaka izmena je uživo, a verzije se prave umesto vas, pa greška nikada nije konačna.",
+  "sections": {
+    "find": {
+      "title": "Gde ga pronaći",
+      "items": [
+        "Otvorite <strong>Dokumenti</strong> na levoj traci, uđite u fasciklu i otvorite tabelu. Tabele imaju ikonicu mreže.",
+        "U projektu otvorite <strong>Dokumenti</strong> u meniju projekta.",
+        "Traka na dnu otvorene tabele sadrži njene radnje: sortiranje, filter, pretragu, <strong>Sačuvaj verziju</strong>, <strong>Istorija</strong>, <strong>Izvoz</strong> i <strong>Preko celog ekrana</strong>."
+      ]
+    },
+    "create": {
+      "title": "Napravite tabelu",
+      "steps": [
+        "Otvorite fasciklu u koju treba da ide.",
+        "Pritisnite <strong>Novo</strong> → <strong>Tabela</strong>.",
+        "Ukucajte <strong>Naslov</strong> i pritisnite <strong>Napravi</strong>. Otvara se prazna mreža."
+      ]
+    },
+    "import": {
+      "title": "Uvezite Excel ili CSV fajl",
+      "steps": [
+        "Otvorite fasciklu i izaberite <strong>Novo</strong> → <strong>Otpremi…</strong>, ili prevucite fajl na fasciklu.",
+        "Izaberite .xlsx, .csv ili .tsv fajl. Postaje tabela koju ovde možete menjati.",
+        "Pročitajte belešku kada se uvoz završi: <strong>Uvezeno bez gubitaka.</strong>, ili spisak svega što ova verzija ne može da prenese."
+      ],
+      "after": [
+        "Stari .xls fajlovi ne mogu se uvesti. Otvorite ih u Excel-u, sačuvajte kao .xlsx i otpremite taj fajl."
+      ]
+    },
+    "edit": {
+      "title": "Radite u mreži",
+      "items": [
+        "<strong>Formule i oblikovanje.</strong> Formule, formati brojeva, fontovi, boje, ivice, zamrznuti redovi i kolone, i više listova u jednoj tabeli rade. <strong>Format</strong> prikazuje ili skriva traku za oblikovanje.",
+        "<strong>Sortiranje.</strong> Izaberite opseg i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednoj ili više kolona i označite <strong>Podaci imaju red zaglavlja</strong> da zaglavlja ostanu na vrhu.",
+        "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrednostima koje označite ili po uslovu, kao što su <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja.",
+        "<strong>Pronađi &amp; zameni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapa veličinu slova, poklapa cele ćelije, pretražuje unutar formula ili koristi regularne izraze.",
+        "<strong>Preko celog ekrana.</strong> Ispunjava prozor mrežom."
+      ]
+    },
+    "together": {
+      "title": "Radite zajedno",
+      "text": [
+        "Svi koji imaju tabelu otvorenu vide tuđe izmene čim se dese i vide ko je u njoj pri vrhu. Ako veza pukne, i dalje možete da kucate: izmene čekaju i šalju se čim ponovo budete na mreži."
+      ]
+    },
+    "versions": {
+      "title": "Verzije i vraćanje",
+      "text": [
+        "Tabela nema nacrt i nema Objavi: ono što ukucate čuva se odmah. Verzije su vaša mreža sigurnosti."
+      ],
+      "items": [
+        "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti.",
+        "Nessie takođe sam pravi verziju pre bilo koje destruktivne radnje, kao što je brisanje redova, posle nekoliko mirnih minuta i na svakih 200 izmena. Obaveštenje kaže šta se desilo i ko je to uradio, uz <strong>Vrati</strong> pored.",
+        "<strong>Istorija</strong> navodi verzije. Preuzmite bilo koju kao .xlsx ili je vratite; trenutno stanje se prvo čuva kao verzija, pa vraćanje ništa ne gubi."
+      ]
+    },
+    "export": {
+      "title": "Preuzmite je",
+      "steps": [
+        "Pritisnite <strong>Izvoz</strong>.",
+        "Izaberite <strong>Excel radna sveska (.xlsx) — svi listovi</strong>, ili <strong>CSV (.csv) — jedan list, vrednosti kako su prikazane</strong>, pa list.",
+        "Pritisnite <strong>Preuzmi</strong>."
+      ],
+      "after": [
+        "Redovi koje filter sakriva ostaju sakriveni u fajlu, ali sam filter se ne čuva."
+      ]
+    },
+    "agents": {
+      "title": "Agenti u tabelama",
+      "text": [
+        "Zamolite agenta u razgovoru da popuni, sredi ili proveri tabelu. Radi u istoj živoj tabeli koju imate otvorenu, pa gledate kako se ćelije menjaju. Izmene agenta ne čekaju odobrenje: automatske verzije su ono što vam omogućava da ih poništite, a obaveštenje kaže koji agent je šta uradio."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Spojene ćelije iz uvezenog fajla čuvaju se u fajlu, ali se ne prikazuju kao spojene. Provera podataka, komentari na ćelijama, grafikoni, slike i izvrtanja (pivot tabele) još nisu podržani.",
+        "Tabela prati pristup fascikle u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Ko može šta da vidi</documents>.",
+        "Izmena tabele ne budi agenta koji prati fasciklu zbog promena."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Tabela sa filterom na koloni Vlasnik, automatskim obaveštenjem o verziji, trakom za oblikovanje i trakom sa radnjama.",
+      "caption": "Filter u upotrebi i obaveštenje za verziju koju je Nessie sačuvao pre nego što je agent obrisao redove."
+    },
+    "phone": {
+      "alt": "Ista tabela na telefonu.",
+      "caption": "Tabele rade i na telefonima."
+    }
+  }
+}
