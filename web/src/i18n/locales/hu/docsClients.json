@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Clients az a hely, ahol minden ügyféllel folytatott beszélgetés él, bármelyik csatornán érkezett is: e-mailen, SMS-ben, Facebookon, Instagramon vagy a weboldalán lévő csevegésben. A csapata és az ügynökei ugyanabban a postafiókban dolgoznak, így egy személy láthatja, mit mondott egy ügynök, átveheti a beszélgetést, és visszaadhatja."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Nyomja meg a <strong>Clients</strong> gombot a fő navigációban. Az <strong>Irányítópulton</strong> nyílik meg.",
+      "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy.",
+      "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",
+      "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Először, amikor megnyitja a Clients-et, a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot ajánlja. Csomag kiválasztásáig semmi nem terhelődik.",
+      "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Ezt egy adminisztrátor egyszer elvégzi; lásd: <channels>Ügyfélcsatornák</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "A nap kezdése az Irányítópulton",
+    "text": [
+      "Az <strong>Irányítópulton</strong> látható, hány ügyfél van az egyes életciklus-szakaszokban, a kapcsolatok, amelyek ugyanannak a személynek lehetnek, a nyitott beszélgetések, hogy ki van online a csapatban, és hogy az utóbbi időben hány beszélgetés nyílt és zárult le. Minden szám megnyitja mögötte a listát. Egy új csapat itt egy rövid beállító útmutatót lát: <strong>Csatorna csatlakoztatása</strong>, majd <strong>Döntse el, ki válaszol</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Beszélgetés megválaszolása",
+    "steps": [
+      "Nyissa meg a <strong>Postafiók</strong> › <strong>Hozzárendelés nélküli</strong> menüt, ha látni szeretné, amit senki sem vett át, vagy a <strong>Saját</strong>-at a sajátjaiért. A <strong>Megjelenítés</strong> gombbal rendezhet a <strong>Legrégebben várók</strong> szerint.",
+      "Nyisson meg egy beszélgetést. Mellette látja az ügyfél adatait: a nyilvántartását, további csatornáit, e-mail-címeit és számait.",
+      "Nyomja meg a felelős gombot, és válassza a <strong>Hozzárendelés nekem</strong> lehetőséget, hogy a csapat tudja, hogy az Öné.",
+      "Írjon a <strong>Válasz</strong> alatti mezőbe, és nyomja meg a <strong>Küldés</strong> gombot. Mentett válasz beszúrásához írjon /-t. E-mailnél a <strong>Piszkozat MI-vel</strong> gomb egy első változatot ír, amelyet Ön szerkeszthet.",
+      "Váltson a <strong>Jegyzet</strong> lapra, ha valamit csak a csapatának szeretne hagyni, és nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot.",
+      "Amikor kész, nyomja meg a <strong>Lezárás</strong> gombot. Ha az ügyfélre vár, válassza a mellette lévő nyílból az <strong>Ügyfélre várunk</strong> lehetőséget."
+    ],
+    "after": [
+      "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak."
+    ],
+    "figure": {
+      "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",
+      "caption": "Az Átvétel után Ön maga válaszol; az Automatikus válaszok folytatása a beszélgetést visszaadja az ügynöknek."
+    }
+  },
+  "agents": {
+    "title": "Munka az ügynökkel egy beszélgetésben",
+    "text": [
+      "A válaszmező fölötti sor megmondja, mit csinál a csatorna ügynöke: automatikusan válaszol, piszkozatot ír jóváhagyásra, vagy vár, amíg kérik. Ha az ügynök bizonytalan, ott jelzi — <em>segítséget kért</em> —, és a beszélgetés megjelenik a Postafiókban.",
+      "Nyomja meg az <strong>Átvétel</strong> gombot, ha maga szeretne válaszolni; az ügynök ebben a beszélgetésben nem válaszol tovább. Az <strong>Automatikus válaszok folytatása</strong> gombbal adja vissza, e-mailnél pedig a <strong>Piszkozatok folytatása</strong> gombbal. A Önre váró piszkozat mellett a <strong>Felülvizsgálat</strong> áll. Az <strong>Ügynök tevékenysége</strong> mutatja mindent, amit az ügynök a csatornán tett."
+    ]
+  },
+  "translate": {
+    "title": "Olvasás és válaszadás bármely nyelven",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Nyelvek és fordítás</strong> alatt állítsa be, milyen nyelveken beszél, és hogy az új beszélgetések automatikusan fordítódjanak-e, vagy amikor kéri. Egy beszélgetésben az <strong>Üzenet fordítása</strong> megmutatja az üzenetet az Ön nyelvén, az <strong>Eredeti megjelenítése</strong> pedig visszaáll. Írja a válaszát a saját nyelvén: a válaszmező megmondja, melyik nyelven kapja meg az ügyfél, és a Nessie a küldés előtt lefordítja."
+    ]
+  },
+  "savedReplies": {
+    "title": "Mentett válaszokkal használja újra a válaszokat",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Mentett válaszok</strong> alatt vannak a rövid válaszok, amelyeket csapata gyakran ad. Bármelyik válaszban írjon /-t, vagy nyomja meg a mentett válaszok gombját egy beszúrásához. Bármit, amit írt, megtarthat az <strong>Az írtakat mentett válaszként menti…</strong> lehetőséggel; piszkozatként mentődik, és közzététel után megjelenik a listában."
+    ]
+  },
+  "tasks": {
+    "title": "Az utánkövetések nyomon követése a Feladatokban",
+    "text": [
+      "A <strong>Feladatok</strong> listázza azokat a teendőket, amelyeket csapata ígért az ügyfélnek: pénteken visszahívás, az árajánlat elküldése. Egy személy vagy vállalkozás nyilvántartásából a <strong>Következő lépések</strong> vagy az <strong>Utánkövetés hozzáadása</strong> gombbal adhat hozzá egyet. Szűrjön a <strong>Hozzárendelve</strong> mezővel és a <strong>Megjelenítés</strong> mezővel — <strong>Nyitott</strong>, <strong>Lejárt</strong> vagy <strong>Előzmények</strong> —, egy feladatot megnyitva pedig a <strong>Kész jelölése</strong> gombbal jelölheti késznek, új dátumot választhat, vagy emlékeztetőt állíthat be."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Saját",
+        "meaning": "Az Önhöz rendelt beszélgetések."
+      },
+      {
+        "term": "Hozzárendelés nélküli",
+        "meaning": "Olyan beszélgetések, amelyeket még senki sem vett át."
+      },
+      {
+        "term": "Válaszra vár",
+        "meaning": "Az ügyfél írt utoljára, és válaszra vár."
+      },
+      {
+        "term": "Ügyfélre várunk",
+        "meaning": "Ön válaszolt, és rá vár."
+      },
+      {
+        "term": "Lezárva",
+        "meaning": "A csapat valamelyik tagja késznek jelölte."
+      },
+      {
+        "term": "Lezárva inaktivitás miatt",
+        "meaning": "Magától zárult le, miután egy ideig nem érkezett üzenet."
+      },
+      {
+        "term": "Életciklus",
+        "meaning": "Az a szakasz, amelyben az ügyfél tart, a lehetséges ügyféltől az ügyfélig, a CRM-je szerinti elnevezéssel."
+      },
+      {
+        "term": "Kézbesítés nincs megerősítve",
+        "meaning": "A csatorna elfogadta a válaszát, de soha nem mondta meg, megérkezett-e."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Csatornákat az adminisztrátorok csatlakoztatnak; a csapat bármely tagja válaszolhat, hozzárendelhet és lezárhat.",
+      "Egy ügynök egy beszélgetésbe csak korlátozott számú automatikus választ küld óránként és naponta, majd szünetel, és ezt megmondja.",
+      "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
+      "A saját nevében csatlakoztatott postafiókok ugyanebben a menüben a <strong>Postafiókok</strong> alatt vannak. Ezek az Ön saját levelei, nem a csapat postafiókja."
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A CRM a csapata nyilvántartása azokról a személyekről és vállalkozásokról, akikkel dolgozik: az adataik, életciklus-szakaszuk, a folytatott beszélgetések és az, amit legközelebb ígért, hogy elintéz. Mindenki, aki egy csatornára ír, kapcsolattá válik, így a nyilvántartás magától töltődik, ahogy az ügyfelei írnak. Az ügynökök ugyanazokat a nyilvántartásokat olvassák és frissítik, mint az a személy, akinek dolgoznak."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Személyek</strong> mindenkit felsorol. Nyissa meg a sort, hogy minden életciklus-szakaszt külön lássa.",
+      "A <strong>Kapcsolatok</strong> alatt megtalálja még a <strong>Még nincs a CRM-ben</strong>, a <strong>Kapcsolatfelvételi űrlapok</strong>, a saját <strong>Listáit</strong>, és ha van, az <strong>Összevonási javaslatokat</strong>.",
+      "A <strong>Clients</strong> › <strong>Vállalkozások</strong> menüben az <strong>Összes</strong> a cégeket, a <strong>Helyszínek</strong> pedig üzleteiket, irodáikat és telephelyeiket mutatja.",
+      "Egy beszélgetésben a mellette lévő ügyfél-adatoknál van a <strong>Személy megnyitása</strong> gomb."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A csapat CRM-je a DeepCRM, amely automatikusan a csapatához kapcsolódik. Ha egy oldal azt írja, hogy az ügyfélnyilvántartások nincsenek beállítva, a csapat tulajdonosa vagy adminisztrátora megnyomja a <strong>CRM-kapcsolat ellenőrzése</strong> gombot, amely megnyitja a DeepCRM alkalmazás oldalát."
+    ]
+  },
+  "add": {
+    "title": "Kapcsolatok hozzáadása",
+    "text": [
+      "Akik az egyik csatornájára írnak, maguktól kerülnek be. A többit a <strong>Kapcsolatok</strong> melletti <strong>+</strong> gombbal és a <strong>Kapcsolatok hozzáadása</strong> lehetőség választásával adhatja hozzá."
+    ],
+    "steps": [
+      "A <strong>Mód</strong> alatt válassza a <strong>Kézzel</strong>, az <strong>Importálás</strong> vagy a <strong>Szöveg beillesztése</strong> lehetőséget.",
+      "Importálásnál válassza ki, honnan: a <strong>Fájl</strong> egy CSV- vagy Excel-fájlt fogad el, soronként egy személlyel és fejléc-sorral; a <strong>LinkedIn</strong> a LinkedIn adatletöltésének Kapcsolatok-fájlját fogadja, és a párbeszédablak megmutatja, hogyan szerezze meg. Ahol a Nessie kínálja őket, egy Mailchimp-közönséget is beolvashat, vagy beilleszthet bármilyen szöveget, amelyben emberek szerepelnek, és megnyomhatja a <strong>Kapcsolatok keresése</strong> gombot.",
+      "Opcionálisan mindenkit egy listába tehet a <strong>Hozzáadás listához</strong> alatt.",
+      "Ellenőrizze, kiket találtak, és vegye ki a pipát mindenkiről, akit nem szeretne. Senkinek nem küldünk üzenetet, a már meglévő kapcsolatok pedig nem kerülnek be kétszer.",
+      "Nyomja meg a <strong>… kapcsolat hozzáadása</strong> gombot, majd a <strong>Kész</strong> gombot."
+    ],
+    "figure": {
+      "alt": "A Kapcsolatok hozzáadása párbeszédablak a Kézzel, Importálás és Szöveg beillesztése lehetőségekkel, valamint a Fájl és LinkedIn importforrásokkal.",
+      "caption": "Kapcsolatokat adhat hozzá kézzel, fájlból vagy LinkedIn-exportból, vagy beillesztett szövegből."
+    }
+  },
+  "lists": {
+    "title": "Emberek csoportosítása listákban",
+    "text": [
+      "A lista egy megnevezett kapcsolatcsoport egy célra, például műhely-vendégek vagy hívólista. Egy kapcsolat több listában is lehet, és a csapat mindenki számára látható. Nyomja meg a <strong>Kapcsolatok</strong> melletti <strong>+</strong>, majd az <strong>Új lista</strong> gombot, adjon neki <strong>Nevet</strong>, és nyomja meg a <strong>Lista létrehozása</strong> gombot. Embereket a sorukon lévő <strong>Hozzáadás listához</strong> gombbal adhat hozzá.",
+      "A lista oldalán indíthatja el neki a <newsletters>hírlevelet</newsletters> vagy a <outreach>megkeresési köteget</outreach>. A lista törlése mindenkit kapcsolatként megtart a listán kívül."
+    ]
+  },
+  "record": {
+    "title": "Munka egy személy nyilvántartásán",
+    "text": [
+      "Nyisson meg valakit a <strong>Személyek</strong> közül. Az <strong>Áttekintés</strong> mutatja, kicsoda, mik az utánkövetései, a legutóbbi jegyzete és a kapcsolatai. Az <strong>Idővonal</strong> az előzmények: nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot, vagy a <strong>Kapcsolatfelvétel rögzítése</strong> gombot hívásnál, találkozónál vagy e-mailnél. A <strong>Beszélgetések</strong> minden vele folytatott beszélgetést felsorol a csatornákon át, a <strong>Részletek</strong> pedig a mezőit tartalmazza.",
+      "Egy későbbi teendőhöz nyomja meg az <strong>Utánkövetés hozzáadása</strong> gombot; az a <strong>Clients</strong> › <strong>Feladatok</strong> alatt jelenik meg. Ha értesülni szeretne a nyilvántartás változásairól, nyomja meg a szem gombot, és válassza a <strong>Változások figyelése</strong> lehetőséget: mondja meg, mely változások számítanak, és hogy üzenjenek-e Önnek, vagy szóljanak-e egy ügynöknek."
+    ],
+    "figure": {
+      "alt": "Egy személy nyilvántartása a CRM-ben, az adataival, életciklus-szakaszával, utánkövetéseivel és legutóbbi jegyzetével.",
+      "caption": "Egy személy nyilvántartása: kicsoda, mi történt, és mi következik."
+    }
+  },
+  "businesses": {
+    "title": "Vállalkozások és helyszínek",
+    "text": [
+      "Lépjen a <strong>Vállalkozások</strong> › <strong>Összes</strong> menübe, és nyomja meg a <strong>Vállalkozás hozzáadása</strong> gombot. Egy vállalkozás nyilvántartásának van <strong>Részletei</strong>, <strong>Következő lépései</strong> és <strong>Kapcsolatai</strong>. Ha a CRM-ben be vannak állítva a megfelelő rekordtípusok, a <strong>Személyek</strong> és a <strong>Helyszínek</strong> megmutatják a munkatársait és telephelyeit. A <strong>Helyszínek</strong> alatt a <strong>Helyszín hozzáadása</strong> egy üzletet, irodát vagy telephelyet rögzít.",
+      "A <strong>Kapcsolatok</strong> megnyitásával meglévő rekordokat nézhet meg vagy köthet össze. Minden <strong>Kapcsolat</strong> egy mondatként olvasható, amely megmutatja, ki kihez kapcsolódik: <strong>Kapcsolatok → ezen dolgozik → Harbour Bakery</strong>. Nyomja meg a <strong>Választás a Kapcsolatok közül</strong> gombot, válassza ki a személyt, majd nézze meg az <strong>Ez összekapcsolja</strong> részt, mielőtt megnyomja a <strong>Rekord összekapcsolása</strong> gombot. A <strong>Módosítás</strong> újra megnyitja a keresést; a <strong>Mégse</strong> bezárja anélkül, hogy kapcsolatot adna hozzá. Egyes kapcsolatoknál előbb rekordtípust is választhat. Az <strong>Összekapcsolás megszüntetése</strong> csak a kapcsolatot szünteti meg, a rekordot megtartja. A kapcsolatok nevei és a rekordtípusok a CRM-ből származnak. Azonos nevű definíciók külön kapcsolatokat tartanak meg; ellenőrizze az alul összekapcsolt rekordokat, és ha nem biztos, melyik definíciót használja, kérdezze meg a CRM-adminisztrátort. Az aktuális típus összes rekordjának böngészéséhez nyissa meg a <strong>Részletek</strong> → <strong>Rekordkönyvtár megnyitása</strong> menüt."
+    ]
+  },
+  "tidy": {
+    "title": "A rekordok rendben tartása",
+    "items": [
+      "A <strong>Még nincs a CRM-ben</strong> listázza azokat, akik írtak Önnek, de még nincs rekordjuk. Nyomja meg az <strong>Összekapcsolás</strong> gombot, hogy a megfelelő személyhez kapcsolja őket, vagy a <strong>Személy létrehozása</strong> gombot.",
+      "Az <strong>Összevonási javaslatok</strong> két olyan kapcsolatot mutat, amelyek ugyanannak a személynek látszanak, az okkal együtt — azonos telefonszám, azonos e-mail-cím, azonos név. Nyomja meg az <strong>Áttekintés</strong> gombot, válassza ki, melyiket tartja meg, majd az <strong>Összevonás</strong> gombot; az <strong>Összevonás visszavonása</strong> ezt visszacsinálja. A <strong>Nem ugyanaz</strong> elveti a javaslatot.",
+      "Ha egy ügyfél új részletet említ egy üzenetben — új kollégát, telefonszámot —, egy <strong>Ebben az üzenetben találtuk</strong> blokk felajánlja a hozzáadását. Nyomja meg a <strong>Hozzáadás</strong> gombot, vagy vesse el.",
+      "A <strong>Mezők</strong>, a Személyek és Vállalkozások tetején, lehetővé teszi, hogy a csapat tulajdonosa vagy adminisztrátora egyéni mezőket adjon hozzá, például tagsági számot vagy szerződés dátumát.",
+      "Nyisson meg egy személyt vagy vállalkozást, és az oldal műveleteiben válassza a <strong>Törlés</strong> lehetőséget (keskeny képernyőn a <strong>Továbbiak</strong> alatt). A megerősítéssel eltávolítja az aktív nézetekből anélkül, hogy kitörölné. A kapcsolati szabályok megakadályozhatják a törlést, vagy a kapcsolódó rekordokat és kapcsolatokat is eltávolíthatják. A jegyzetek önálló rekordok: az Idővonal bejegyzésén a <strong>Rekord megnyitása</strong> gombbal külön törölheti őket.",
+      "Egy személy visszaállításához nyissa meg a <strong>Személyek</strong> → <strong>Törölt</strong> menüt. A vállalkozások és más rekordkönyvtárak a <strong>Rekordok megjelenítése</strong> → <strong>Törölt</strong> alatt vannak. Nyissa meg a rekordot, és válassza a <strong>Visszaállítás</strong> lehetőséget. A frissítés megtartja a kiválasztott nézetet. A DeepCRM ellenőrzi az Ön aktuális jogosultságát, és visszautasíthatja azt a visszaállítást, amely ütközik az aktuális rekordokkal vagy kapcsolatokkal.",
+      "Ha a CRM megerősítést kér, nézze át, mielőtt megnyomja a <strong>Megerősítés</strong> gombot. Az ablak bezárása a függőben lévő műveletet ebben a böngészőlapban frissítés után is elérhetővé teszi. Ha egy válasz elveszik, használja a <strong>Rekord ellenőrzése</strong> gombot; a Nessie az eredeti rekordot olvassa anélkül, hogy a módosítást megismételné. Egy ismeretlen eredmény ismeretlen marad, amíg ellenőrizni nem lehet.",
+      "Egy CRM-kérés, amelyhez másik adminisztrátor jóváhagyása kell, itt blokkolva marad, még frissítés után is. Ez az oldal nem tudja folytatni ezt a jóváhagyást, mert a folytatása nem maradt meg. Kérje meg egy jogosult CRM-adminisztrátort, hogy külön nézze át a rekordot. A <strong>Rekord ellenőrzése</strong> csak az aktuális rekord állapotát olvassa; nem hagyja jóvá a kérést."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Kapcsolat",
+        "meaning": "Bárki, aki egy csatlakoztatott csatornára írt, vagy akit Ön hozzáadott."
+      },
+      {
+        "term": "Személyek",
+        "meaning": "Mindenki a CRM-ben, azokkal az e-mail-címekkel és számokkal, amelyekről írnak."
+      },
+      {
+        "term": "Még nincs a CRM-ben",
+        "meaning": "Olyan valaki, aki írt egy csatornára, de a CRM-ben még nincs hozzá személy rendelve."
+      },
+      {
+        "term": "Vállalkozás",
+        "meaning": "Egy cég, amelynek Ön ad el: lehetséges ügyfél vagy ügyfél."
+      },
+      {
+        "term": "Helyszín",
+        "meaning": "Egy hely, amellyel a vállalkozásnak van kapcsolata: üzlet, iroda, telephely."
+      },
+      {
+        "term": "Életciklus-szakasz",
+        "meaning": "Hol tart egy személy, a lehetséges ügyféltől az ügyfélig, a CRM saját szakaszaiban."
+      },
+      {
+        "term": "Összevonási javaslatok",
+        "meaning": "Két kapcsolat, amely ugyanaz a személy lehet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A listák és kapcsolatok a kiválasztott csapathoz tartoznak. A szervezet másik csapata nem látja őket.",
+      "Kapcsolatok összevonásához a kapcsolatok minden csatornájának kezelőjére van szükség, amelyen keresztül jöttek.",
+      "Egy import soha senkinek nem küld üzenetet. A marketing csak akkor ér el valakit, ha a hozzájárulása meg van erősítve a nyilvántartásában.",
+      "Egy rekordfigyelés a csapata kreditjeit használja a változások ellenőrzésére, amint azok megérkeznek."
+    ]
+  }
+}

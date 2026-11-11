@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": "A szoftvermunka a Nessie-ben az Ön által csatlakoztatott számítógépeken fut. Egy ügynök — általában az, amelyet CTO-nak nevezett el — jegyeket ír és rendez egy projekttáblán, felveszi őket, amikor hozzárendeli, és a munkát az Ön egyik számítógépén végzi el a ott telepített Claude Code-dal, Codex-szel vagy más programmal. Minden kódolási munkamenetet élőben figyel, és a böngészőjéből vagy a telefonjáról válaszol arra, amit kér."
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>A CTO-ügynök:</strong> nyissa meg az <strong>Ügynökök</strong> menüpontból, vagy beszéljen vele egy projektcsatornában, amelynek tagja.",
+      "<strong>Jegymunkafolyamatok:</strong> nyissa meg a projekt tábláját, majd a <strong>Konfigurálás → Tábla beállításai… → Beállítás a Projektvezetővel</strong> menüpontot.",
+      "<strong>Kódolási munkamenetek:</strong> a <strong>Dev</strong>, a Projektek alatt az oldalsávban. Ugyanez a munkamenet-oldal nyílik meg az <strong>Admin › Számítógépek</strong> → egy számítógép → <strong>Munkamenetek</strong> → <strong>Figyelés</strong> útvonalon is.",
+      "<strong>Saját Codex-munkamenet indítása:</strong> <strong>Dev</strong> → egy számítógép a <strong>Számítógépek</strong> alatt → <strong>Új munkamenet</strong>. Csak az látja, aki a számítógépet csatlakoztatta.",
+      "<strong>Ki használhat egy számítógépet:</strong> <strong>Admin › Számítógépek</strong> → a számítógép → <strong>Ügynökök</strong> és <strong>Személyek</strong>. Egy projekt a számítógépeit a <strong>Beállítások › Számítógépek</strong> alatt sorolja fel."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Telepítse a <strong>Nessie Computert</strong> arra a Mac-, PC- vagy Linux-gépre, amelyen a munkának futnia kell, és csatlakoztassa a csapatához. A <setup>beállítási útmutató</setup> végigvezeti.",
+      "Telepítse és jelentkezzen be a kódolóasszisztensekbe, amelyeket az ügynökök használhatnak — Claude Code, Codex vagy bármely más parancssori eszköz — ugyanazon a számítógépen, ugyanazzal a fiókkal, amellyel a Nessie Computer fut. macOS-en és Linuxon a terminál-munkamenetekhez tmux is kell.",
+      "A számítógépen futó Nessie Computerben nyissa meg a <strong>Hozzáférés</strong> menüpontot, és a <strong>Mappák</strong> alatt adja hozzá a projekt mappáját. A Claude Code, a Codex és a T3 Code azonnal futhat; bármely más program először a számítógépen kérdez Öntől.",
+      "Legyen a munkához egy projektje táblával. A projekt bármely tagja módosíthatja a tábla beállításait."
+    ]
+  },
+  "cto": {
+    "title": "A CTO-ügynök beállítása",
+    "intro": "A CTO egy szokásos Nessie-ügynök, amelyet Ön hoz létre és nevez el; a Nessie nem telepít helyette egyet. Adja meg a feladatot egyszerű szavakkal, és az Önnel együtt tervez, jegyeket ír és elvégzi a kódolási munkát.",
+    "steps": [
+      "Nyissa meg az <strong>Ügynökök</strong> menüpontot, válassza az <strong>Új ügynök</strong> lehetőséget, és írja le a feladatot az <strong>Ügynöktervezőnek</strong> — például: „Egy CTO, amely a terveinket jegyekké alakítja a Weboldal táblán, és a mi buildelő Macünkön építi meg őket.”",
+      "Adja hozzá az ügynököt a projekt csatornájához, hogy olvashassa a táblát, és beszélhessen ott a csapattal.",
+      "A számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be a CTO-t. A módosítások azonnal mentődnek.",
+      "Kérjen tőle tervet a beszélgetésében vagy a projektcsatornában. Jegyeket hozhat létre, írhat hozzájuk leírásokat és ellenőrzőlistákat, címkézheti őket, és a megfelelő oszlopba teheti."
+    ],
+    "operator": "Ahhoz, hogy a CTO Önnek projekteket, táblákat, oszlopokat, címkéket és jegymunkafolyamatokat is beállíthasson, a szervezet tulajdonosa vagy adminisztrátora adhatja neki a <strong>projektüzemeltető</strong> jogosultságot — kérdezze az Ügynöktervezőt vagy a Személyi asszisztensét. Ezután pontosan azzal a joggal jár el, amellyel az őt megszólító személy rendelkezik, csak olyan projektcsatornában, amelynek tagja, és soha nem a saját ütemezése vagy jegymunkája szerint. Nem módosíthatja, hogy ki tartozik egy projekthez, vagy ki használhat egy számítógépet."
+  },
+  "tickets": {
+    "title": "Jegyek küldése egy számítógépre",
+    "intro": "A jegymunkafolyamat megmondja az ügynöknek, mely jegyeken dolgozzon, hogyan dolgozza fel őket, és mikor álljon le. A Projektvezető Önnel együtt állítja be.",
+    "steps": [
+      "Nyissa meg a táblát, majd a <strong>Konfigurálás → Tábla beállításai…</strong> menüpontot, és nyomja meg a <strong>Beállítás a Projektvezetővel</strong> gombot.",
+      "Mondja meg a Projektvezetőnek, mi történjen — például: „Ha egy jegyet a CTO-nak rendelnek, építse meg egy számítógépen, nyisson pull requestet, és helyezze át a jegyet Ellenőrzésre.” Beállítja a munkafolyamatot, és felolvassa Önnek.",
+      "Rendelje a jegyet a CTO-hoz, vagy helyezze olyan oszlopba, amelyből a munkafolyamat felveszi. A munka ott és akkor indul: az oszlop az <strong>Ügynöki munkafolyamat: CTO</strong> feliratot mutatja, a jegy pedig az ügynököt, az állapotát és az indulás idejét.",
+      "Az ügynök kódolási munkamenetet nyit az egyik olyan számítógépen, amelyet használhat. Az azonnal megjelenik a <strong>Dev</strong>-ben."
+    ],
+    "rules": "Új munka csak akkor indul, ha valaki hozzárendeli a jegyet, vagy felvételi oszlopba helyezi. Az ügynök által létrehozott vagy önmaga által áthelyezett jegyek nem indítanak munkát, így a CTO által írt terv az Ön jóváhagyására vár. A jegy Kész oszlopba helyezése — vagy a munkafolyamat által megnevezett záró oszlop — lezárja a munkát. A munkafolyamatot az ügynök oldaláról is beállíthatja: <strong>Triggerek → Új trigger → Jegyváltozás</strong>.",
+    "computers": "Minden futtatás minden olyan elérhető számítógépet felajánl, amelyet az ügynök használhat. Ha egyik sem elérhető, az ügynök a munkafolyamata szerint választhat másikat, vagy később nézhet vissza. A CTO-val folytatott saját beszélgetésében egyszerűen kérheti, hogy végezzen valamit valamelyik számítógépén; ehhez nincs szükség jegyre."
+  },
+  "dev": {
+    "title": "Figyelés és válaszadás a Dev-ben",
+    "intro": "A <strong>Dev</strong> felsorolja a kódolási munkát minden olyan számítógépen, amelyet elér: azt, amelyet az ügynökök indítottak, és azt, amelyet Ön maga indított. Nyisson meg egy munkamenetet, és lássa a beszélgetését, egy sima parancsablak esetén pedig az élő képernyőjét.",
+    "sections": "A lista négy részből áll. A <strong>Számítógépek</strong> minden gépet mutat, és azt, mennyi az Ön munkája rajta; egyet megnyitva láthatja a mérőszámait, saját számítógépein pedig a Claude Code és a Codex korlátait. Az <strong>Aktív munkamenetek</strong> a futó munkákat mutatja, az Önre váró dolgokkal az élen. Az <strong>Inaktív munkamenetek</strong> és a <strong>Befejezett munkamenetek</strong> összecsukva indulnak.",
+    "rollout": "A Dev fokozatosan jut el a csapatokhoz. Ha még nem látja az oldalsávban, nyissa meg az <strong>Admin › Számítógépek</strong> menüpontot, válassza ki a számítógépet, majd a <strong>Munkamenetek → Figyelés</strong> lehetőséget: ugyanez az oldal, ugyanazokkal a gombokkal."
+  },
+  "start": {
+    "title": "Saját Codex-munkamenet indítása",
+    "intro": "Nem kell jegy ahhoz, hogy Codex dolgozzon. Az a személy, aki csatlakoztatta a számítógépet, a Dev-ből indíthat rajta Codex-munkamenetet, a Személyi asszisztense pedig Ön helyett indítja el.",
+    "steps": [
+      "Nyissa meg a <strong>Dev</strong>-et, majd a számítógépet a <strong>Számítógépek</strong> alatt.",
+      "Nyomja meg az <strong>Új munkamenet</strong> gombot az oldal tetején.",
+      "Válasszon egy <strong>Mappát</strong> — a Nessie Computer <strong>Hozzáférés</strong> részében hozzáadott mappák közül —, és ha a munka mélyebben van benne, egy <strong>Almappát</strong>, például <code>apps/web</code>.",
+      "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
+      "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
+    ],
+    "assistant": "A kérése a Személyi asszisztense beszélgetésében az Ön saját üzeneteként jelenik meg, és az asszisztens ott válaszol. Ha előbb a jóváhagyására van szüksége, a párbeszédablak ezt mondja, és a beszélgetéshez vezet. Ha a Codex nem indult el, a párbeszédablak megmondja, miért, az asszisztens pedig a beszélgetésben magyarázza el.",
+    "before": "A Személyi asszisztensének engedélyezve kell lennie a számítógépen: a számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be. Ha az <strong>Új munkamenet</strong> hiányzik, az oldal ehelyett megmondja, miért — például a számítógép nincs fent vagy szüneteltetve van, vagy a Codex nincs rajta beállítva."
+  },
+  "answer": {
+    "title": "Válaszoljon arra, amit a munkamenet kér",
+    "intro": "A kódolóasszisztensek megállnak, és kérdeznek, mielőtt parancsot futtatnak, fájlokat módosítanak, eszközt használnak, választ igényelnek vagy kulcsot kérnek. Minden kérdés egy kártya a munkamenet beszélgetésének végén.",
+    "steps": [
+      "Nyissa meg a munkamenetet az <strong>Aktív munkamenetek</strong> közül. A sora azt mutatja: <strong>Jóváhagyást igényel</strong>, <strong>Kérdése van</strong> vagy <strong>Titkot kér</strong>.",
+      "Olvassa el a kártyát: a pontos parancsot és mappát, a fájlokat a <strong>Változások megjelenítése</strong> gombbal, vagy a kérdést.",
+      "Nyomja meg az asszisztens által felajánlott egyik gombot. A kártya megmutatja, mikor fogadta el a számítógép a válaszát.",
+      "Ha inkább irányítana, írjon az üzenetmezőbe, és nyomja meg a <strong>Küldés</strong> gombot. Amíg egy jóváhagyás vár, a gomb ezt mutatja: <strong>Elutasítás és küldés</strong>: elutasítja a kérést, és az üzenetét adja az asszisztensnek következő utasításként."
+    ],
+    "headers": {
+      "asks": "Amikor kér",
+      "answer": "Ön"
+    },
+    "rows": [
+      {
+        "asks": "Parancs futtatását",
+        "answer": "<strong>Jóváhagyás</strong>, <strong>Jóváhagyás ehhez a munkamenethez</strong>, <strong>Elutasítás</strong> vagy <strong>A kör leállítása</strong>"
+      },
+      {
+        "asks": "Fájlok módosítását",
+        "answer": "Ellenőrizze a <strong>Változások megjelenítése</strong> gombbal, majd válaszoljon ugyanúgy, mint parancsnál"
+      },
+      {
+        "asks": "Eszköz használatát",
+        "answer": "<strong>Engedélyezés</strong>, <strong>Engedélyezés ehhez a munkamenethez</strong> vagy <strong>Elutasítás</strong>"
+      },
+      {
+        "asks": "Kérdések megválaszolását",
+        "answer": "Válasszon vagy írjon választ, lépkedjen az <strong>Előző</strong> és a <strong>Következő</strong> gombokkal, majd nyomja meg a <strong>Beküldés</strong> gombot"
+      },
+      {
+        "asks": "Titkot, például API-kulcsot",
+        "answer": "Illessze be a saját mezőjébe, és mentse. Közvetlenül a számítógépre kerül, soha nem jelenik meg a beszélgetésben, és a Nessie nem őrzi meg"
+      }
+    ],
+    "alerts": "Akkor értesül róla, ha máshol van: a <strong>Munkamenet megnyitása</strong> feliratú értesítéssel, amíg a Nessie nyitva van, és a harangikonjában egy bejegyzéssel, amikor a számítógépén egy munkamenet Önre vár, befejezi a körét, sikertelen lesz vagy bezárul. A <strong>Beállítások › Értesítések › Kódolási munkamenetek</strong> ki- vagy bekapcsolja az eszközein megjelenő push-értesítéseket."
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "headers": {
+      "word": "A képernyőn",
+      "meaning": "Mit jelent"
+    },
+    "rows": [
+      {
+        "word": "Önre vár",
+        "meaning": "A munkamenet az Ön válaszára vagy a következő üzenetére vár."
+      },
+      {
+        "word": "Fut",
+        "meaning": "Indul vagy dolgozik. Nincs teendője."
+      },
+      {
+        "word": "Inaktív",
+        "meaning": "Egy mentett beszélgetés, amelynek élő állapotát a számítógép nem látja; gyakran a Nessie-n kívül indult."
+      },
+      {
+        "word": "Befejezett",
+        "meaning": "Megszakítva, sikertelenül vagy bezárva."
+      },
+      {
+        "word": "Jóváhagyásra vár a Codexben",
+        "meaning": "A kérdés a program saját ablakához tartozik azon a számítógépen. Ott válaszoljon rá."
+      },
+      {
+        "word": "a Nessie-n kívül indult",
+        "meaning": "Ön vagy valaki más indította ezt a munkamenetet magán a számítógépen."
+      },
+      {
+        "word": "Csak olvasható",
+        "meaning": "A munkamenet megosztva van Önnel. Csak az a személy válaszolhat vagy küldhet bemenetet, aki a számítógépet csatlakoztatta."
+      },
+      {
+        "word": "Szüneteltetve a számítógépen",
+        "meaning": "A tulajdonosa szüneteltette a Nessie Computerben. A munka addig vár, amíg ott újra nem indítják."
+      },
+      {
+        "word": "Kikapcsolva",
+        "meaning": "A Nessie-ben szüneteltetve. Az ügynökök nem használhatják, amíg valaki vissza nem kapcsolja."
+      },
+      {
+        "word": "Nem válaszol",
+        "meaning": "A számítógép alszik, vagy a Nessie Computer nem fut. A válaszok addig várnak, amíg újra nem csatlakozik."
+      }
+    ]
+  },
+  "existing": {
+    "title": "A számítógépén már meglévő Claude Code- és Codex-munkamenetek",
+    "text": "A Nessie a csatlakoztatott számítógépén azokat a Claude Code- és Codex-beszélgetéseket is megtalálja, amelyeket Ön maga indított. A Dev-ben <strong>a Nessie-n kívül indult</strong> megjelöléssel szerepelnek, általában az Inaktív rész alatt, mert a számítógép nem mindig tudja megmondani, dolgoznak-e éppen. Az adott számítógéphez hozzáféréssel rendelkező ügynökök olvashatják őket, és üzenetet küldhetnek nekik.",
+    "switch": "A kapcsoló a számítógépen van: a Nessie Computerben a <strong>Hozzáférés → Kódolóasszisztensek → Az ügynökök olvashassák és üzenhessenek a Claude Code- és Codex-beszélgetéseimnek</strong> lehetőség. Ha kikapcsolja, a beszélgetések tovább futnak.",
+    "send": "Nekik küldeni kísérleti: a <strong>Sorba állítás a Codexnek</strong> az üzenetét a Codex-sorba teszi, a <strong>Küldés a Claude-nak</strong> pedig a Nessie-től üzeneteket fogadni beállított Claude Code-munkamenethez jut el. A Nessie egyiknél sem tudja megerősíteni, mikor olvassa el. Az ilyen programban várakozó kérést abban a programban kell megválaszolni."
+  },
+  "sharing": {
+    "title": "Számítógép megosztása",
+    "intro": "A számítógép eleinte csak Öné. Az <strong>Admin › Számítógépek</strong> alatti oldaláról oszthatja meg, vagy a mellette lévő <strong>Hozzáférés</strong> menüből a listában.",
+    "steps": [
+      "A <strong>Személyek</strong> alatt kapcsolja be a csapatában lévő <strong>Mindenki számára</strong> lehetőséget, vagy válassza a <strong>Személyek hozzáadása</strong> lehetőséget, és adjon mindenkinek <strong>Használhatja</strong> vagy <strong>Adminisztrátor</strong> jogot.",
+      "A <strong>Projektek</strong> alatt válassza a <strong>Projekt hozzáadása</strong> lehetőséget, hogy a projekt tagjai az adott projekt munkájához használhassák a számítógépet.",
+      "Az <strong>Ügynökök</strong> alatt kapcsolja be mindegyik olyan ügynököt, amely használhatja."
+    ],
+    "who": "Akik használhatják a számítógépet, bármely rajta engedélyezett ügynököt elindíthatnak a saját munkájukhoz. Egy <strong>Adminisztrátor</strong> emellett kezeli az ügynökeit, a megosztást és az életciklust is. A csapattal vagy egy projekttel való megosztás azt is lehetővé teszi, hogy a csapat adminisztrátorai kezeljék. A számítógép használata nem nyit meg másokat beszélgetéseket rajta.",
+    "drive": "A számítógépen futó minden munkamenet annak a személynek a nevében fut, aki csatlakoztatta. Ő válaszol a kéréseire, küld neki bemenetet, és ő zárja be. Azok a személyek, akikkel a munkamenet meg van osztva, olvashatják a beszélgetést és a kártyákat, gombok nélkül."
+  },
+  "pause": {
+    "title": "Számítógép szüneteltetése vagy kikapcsolása",
+    "headers": {
+      "action": "Művelet",
+      "where": "Hol",
+      "effect": "Mit tesz"
+    },
+    "rows": [
+      {
+        "action": "<strong>Szüneteltetés</strong> / <strong>Folytatás</strong>",
+        "where": "Nessie Computer, a menüsávban vagy az értesítési területen",
+        "effect": "Az ügynökök ezen a számítógépen semmi újat nem indítanak. Az már elindult munka befejeződik. A Nessie a <strong>Szüneteltetve a számítógépen</strong> feliratot mutatja. Egy csapatot vagy mindet szüneteltetheti."
+      },
+      {
+        "action": "<strong>Ideiglenes kikapcsolás</strong> / <strong>Bekapcsolás</strong>",
+        "where": "Nessie, a számítógép <strong>Kikapcsolás vagy eltávolítás</strong> menüje",
+        "effect": "A Nessie addig nem küld a számítógépnek munkát, amíg vissza nem kapcsolják."
+      },
+      {
+        "action": "<strong>Leválasztás</strong> vagy <strong>Eltávolítás a Nessie-ből</strong>",
+        "where": "Nessie, ugyanabban a menüben",
+        "effect": "Véglegesen megszünteti a kapcsolatot. A használatához csatlakoztassa újra a számítógépet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "<strong>A programok az Ön nevében futnak.</strong> Az ügynök által indított kódolóasszisztens a számítógép tulajdonosának fiókjában fut, annak fájljaival és bejelentkezéseivel. A Nessie Computer programszabályai döntik el, mely programok indulhatnak el; azt nem korlátozzák, mit tesz egy program ezután.",
+      "<strong>A szabályok a számítógépen élnek.</strong> A mappákat, programokat, weboldalakat és helyi alkalmazásokat csak a Nessie Computerben állítják be, máshol nem. A Nessie dönti el, mely személyek és ügynökök használhatják a számítógépet a csapaton belül.",
+      "<strong>A terminálokat nézni lehet, írni nem.</strong> Egy sima parancsablak élő képernyőjét a Nessie mutatja; a Nessie-ből senki sem írhat bele.",
+      "<strong>Minden csapat önálló.</strong> Egy számítógép, amely az egyik csapathoz tartozik, soha nem jelenik meg egy másikban, még ugyanannak a személynek sem.",
+      "<strong>A megfigyelés nem indít semmit.</strong> Egy munkamenet megnyitása csak olvassa azt. A <strong>Bezárás</strong> gombot csak az nyomhatja meg, aki a számítógépet csatlakoztatta."
+    ],
+    "more": "Arról, hogyan védi a Nessie Computer a gépet, lásd: <computers>Nessie Computer</computers>. A telepítéséhez lásd: <setup>Nessie Computer beállítása</setup>. A nagyobb képért olvassa el: <article>Szoftverfejlesztés a Nessie-vel</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Egy kódolási munkamenet a Dev-ben: a munkamenetek listája balra, jobbra pedig a Claude Code a projekt tesztjeinek futtatását kéri, Jóváhagyás, Jóváhagyás ehhez a munkamenethez, Elutasítás és A kör leállítása gombokkal.",
+      "caption": "Jóváhagyásra váró munkamenet. A kártya megmutatja a pontos parancsot és a mappát, ahol fut."
+    },
+    "phone": {
+      "alt": "Ugyanaz a jóváhagyási kártya telefonon, a paranccsal és a négy gombbal.",
+      "caption": "Ugyanez a válasz telefonról."
+    },
+    "people": {
+      "alt": "Egy számítógép Személyek lapja a Nessie-ben: kapcsoló a csapat minden tagjának, a tulajdonos és egy Használhatja jogú személy, valamint egy projekt.",
+      "caption": "A Személyek dönti el, ki használhatja a számítógépet; az Ügynökök, hogy mely ügynökök."
+    }
+  }
+}
