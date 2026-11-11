@@ -1,0 +1,92 @@
+{
+  "intro": "Þegar umboðsmaður notar vafra — til að bóka, panta, birta eða fletta upp einhverju á vefsíðu — geturðu fylgst með hverju skrefi úr samtalinu, haft vafrann í eigin glugga á meðan þú gerir eitthvað annað, og tekið við hvenær sem er. Umboðsmaðurinn bíður á meðan þú hefur stjórnina og heldur áfram þegar þú skilar henni.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Í samtalinu.</strong> Á meðan umboðsmaðurinn notar vafra sinn situr lifandi mynd af honum í neðra hægra horninu á samtalinu, fyrir ofan skilaboðareitinn.",
+      "<strong>Vafradálkurinn.</strong> Ýttu á <strong>Vafri</strong> í hliðarstikunni hægra megin á samtali við umboðsmanninn. Í síma er <strong>Vafri</strong> í haus samtalsins.",
+      "<strong>Þinn eigin vafri.</strong> Opnaðu samtalið þitt við sjálfan þig og ýttu á <strong>Vafri</strong>. Hér skráirðu þig inn á reikningana sem umboðsmennirnir þínir nota.",
+      "<strong>Hver má nota vafra.</strong> Opnaðu umboðsmanninn, síðan <strong>Aðgangur</strong>, og finndu rofann <strong>Vafri</strong> undir <strong>Skýjavafri</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "steps": [
+      "Tengdu skýjavafrareikning. Þinn eigin fer undir <strong>Tengdir reikningar</strong> í stillingunum þínum; eigandi eða stjórnandi fyrirtækisins tengir reikning fyrirtækisins eða teymis undir <strong>Tengingar fyrirtækis</strong>. Nessie keyrir skýjavafra á Browserbase.",
+      "Kveiktu á <strong>Vafri</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum. Umboðsmaður án hans opnar aldrei vafra.",
+      "Skráðu þig einu sinni inn á reikningana sem umboðsmaðurinn á að nota, eins og lýst er undir <signIn>Innskráningar og lykilorð</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Fylgstu með vinnunni",
+    "text": "Myndin í horninu er vafri umboðsmannsins, í rauntíma. Undir henni segir ein lína hver hefur stjórnina — <strong>Ada hefur stjórnina</strong> á meðan umboðsmaðurinn vinnur — og við hliðina er hnappurinn <strong>Taka stjórn</strong>. Ýttu á myndina til að opna vafrann í Vafradálkinum, þar sem hann er stærri.",
+    "alt": "Samtal við umboðsmanninn Ada. Í neðra hægra horninu er lítil lifandi mynd af vafra hennar á vefsíðu flugfélags, með „Ada hefur stjórnina“ og hnappinum Taka stjórn undir.",
+    "caption": "Ada bókar flug; samtalið sýnir vafra hennar í horninu."
+  },
+  "dot": {
+    "title": "Felldu hann, lágmarkaðu hann eða losaðu hann út",
+    "text": "Bentu á litla punktinn efst í hægra horni myndarinnar og hann opnast í þrjá hnappa:",
+    "items": [
+      "<strong>Rauður — Fela forskoðun.</strong> Felur myndina fyrir þennan vafra. Umboðsmaðurinn heldur áfram, og næsti vafri sem hann opnar birtist aftur. Ýttu á <strong>Vafri</strong> í hliðarstikunni til að sjá þennan.",
+      "<strong>Gulbrúnn — Lágmarka forskoðun.</strong> Fellir myndina saman í litla pillu í sama horni. Ýttu á pilluna til að fá myndina aftur.",
+      "<strong>Grænn — Opna í eigin glugga.</strong> Færir vafrann í glugga sem þú getur sett hvar sem er á skjánum."
+    ],
+    "alt": "Myndin af vafranum með punktinum í horninu opnaðan í rauðan, gulbrúnan og grænan hnapp.",
+    "caption": "Punkturinn opnast í Fela forskoðun, Lágmarka forskoðun og Opna í eigin glugga."
+  },
+  "window": {
+    "title": "Hafðu hann í eigin glugga",
+    "text": "Glugginn er ofan á öðrum gluggum þínum, þannig að þú getur haldið áfram að fylgjast með á meðan þú vinnur í öðru forriti. Í Nessie Desktop er hann gluggi forritsins; í Chrome og Edge er það mynd-í-mynd gluggi vafrans sjálfs. Safari og Firefox geta ekki búið til hann, þannig að þar notarðu Vafradálkinn. Á meðan glugginn er opinn víkur myndin í horninu til hliðar; hún kemur aftur þegar þú lokar glugganum.",
+    "videoLabel": "Manneskja fylgist með umboðsmanninum Ada bóka flug, færir vafra hennar í eigin glugga, stækkar gluggann, tekur stjórnina til að velja sæti og skilar henni aftur.",
+    "videoCaption": "Aðgerðir umboðsmannsins í þessu myndskeiði eru fyrirfram skrifaðar, á vefsíðu uppdiktaðs flugfélags.",
+    "sizesTitle": "Hvað birtist í hverri stærð",
+    "sizes": [
+      "<strong>Lítill:</strong> síðan ein. Bentu á hana til að sjá hver hefur stjórnina og hnappinn <strong>Taka stjórn</strong>.",
+      "<strong>Breiðari:</strong> <strong>Til baka</strong>, <strong>Áfram</strong>, <strong>Endurhlaða</strong>, vefslóð síðunnar og hver hefur stjórnina.",
+      "<strong>Stærri:</strong> auk þess flipar umboðsmannsins efst. Stikan tekur lit síðunnar sem hún sýnir."
+    ],
+    "sizesAlt": "Sami vafragluggi í þremur stærðum: aðeins síðan; síðan með til baka, áfram, endurhlaða og vefslóðinni; og síðan með flipum efst líka."
+  },
+  "take": {
+    "title": "Taktu stjórnina og skilaðu henni",
+    "steps": [
+      "Ýttu á <strong>Taka stjórn</strong> — á myndinni í horninu, í Vafradálkinum eða í glugganum. Úr horninu opnast vafrinn á öllum skjánum.",
+      "Línan segir nú <strong>Þú hefur stjórnina</strong>, og græn útlína um gluggann sýnir að síðan er þín. Smelltu, flettu og skrifaðu eins og í þínum eigin vafra; stærri gluggi gefur þér líka vefslóðina, flipana, og Til baka, Áfram og Endurhlaða.",
+      "Umboðsmaðurinn bíður: allt sem hann reynir í vafranum er hafnað þar til þú skilar. Hann les samtalið áfram, svo segðu honum hvað þú breyttir.",
+      "Ýttu á <strong>Skila til Ada</strong>. Umboðsmaðurinn heldur áfram frá síðunni eins og þú skildir hana eftir."
+    ],
+    "alt": "Vafragluggi með „Þú hefur stjórnina“ og hnappinum Skila til Ada, græn útlína um gluggann, og sæti 12A valið á síðu flugfélagsins.",
+    "someone": "Ef línan segir <strong>Einhver annar hefur stjórnina</strong>, notar önnur manneskja vafrann. <strong>Taka stjórn</strong> er grátt þar til hún skilar."
+  },
+  "signIn": {
+    "title": "Innskráningar og lykilorð",
+    "items": [
+      "<strong>Skráðu þig einu sinni inn.</strong> Opnaðu samtalið þitt við sjálfan þig, ýttu á <strong>Vafri</strong>, veldu <strong>Teymi</strong> og skráðu þig inn á reikninginn eins og þú gerir alltaf. Nessie biður þig um að staðfesta að innskráningin sé deild með öllu teyminu. Upp frá því vinna umboðsmenn með vafraaðgang í þeim reikningi.",
+      "<strong>Persónulegt helst persónulegt.</strong> Veldu <strong>Persónulegt</strong> fyrir þína eigin reikninga. Þeir eru aðeins notaðir í einkasamtölum þínum við þína eigin umboðsmenn.",
+      "<strong>Lykilorð haldast hjá fólki.</strong> Þegar síða þarfnast lykilorðs eða kóða biður umboðsmaðurinn þig um það með spjaldi í samtalinu. Það sem þú skrifar fer beint í reitinn á þeirri síðu; umboðsmaðurinn sér það aldrei, og það er ekki geymt í samtalinu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "note": "Ada stendur fyrir nafn umboðsmannsins.",
+    "items": [
+      { "term": "Ada hefur stjórnina", "meaning": "Umboðsmaðurinn vinnur í vafranum. Þú getur fylgst með, eða tekið stjórnina." },
+      { "term": "Þú hefur stjórnina", "meaning": "Þú notar vafrann. Umboðsmaðurinn bíður þar til þú skilar." },
+      { "term": "Þú hefur stjórnina í öðrum glugga", "meaning": "Þú tókst stjórnina í öðrum glugga eða flipa. <strong>Taka stjórn hér</strong> færir hana yfir í þennan." },
+      { "term": "Einhver annar hefur stjórnina", "meaning": "Önnur manneskja notar vafrann. Þú getur fylgst með þar til hún skilar." },
+      { "term": "Enginn hefur stjórnina", "meaning": "Vafrinn er opinn og enginn notar hann." },
+      { "term": "Aðeins skoðun", "meaning": "Þú getur fylgst með þessum vafra en ekki notað hann; aðeins einkaeigandi hans getur það." },
+      { "term": "Vafri lokaður", "meaning": "Umboðsmaðurinn er búinn með vafrann. Eigin gluggi lokast af sjálfu sér stuttu síðar." }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Myndin í horninu uppfærist á einu og hálfu sekúndu fresti; Vafradálkurinn og eigin gluggi uppfærast oftar.",
+      "Myndin í horninu er aðeins til áhorfs. Ef þú lokar glugganum sem þú varst að vinna í lýkur stjórn þinni af sjálfu sér og umboðsmaðurinn getur haldið áfram.",
+      "Í síma, eða þegar samtalið er mjög mjótt, er engin mynd í horninu; notaðu <strong>Vafri</strong> í haus samtalsins.",
+      "Skjáskot og skrár sem umboðsmaðurinn sækir eru vistaðar í Skjölum, þar sem teymið þitt getur séð þau.",
+      "Nessie Browser, vafrinn sem er innbyggður í Nessie á þinni eigin tölvu, opnast nú þegar sem eigin gluggi. Hann sýnir ekki mynd í samtalinu enn sem komið er."
+    ]
+  }
+}
