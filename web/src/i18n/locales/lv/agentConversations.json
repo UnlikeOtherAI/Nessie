@@ -1,0 +1,110 @@
+{
+  "intro": "Ar aģentu strādājat tāpat kā ar kolēģi: jautājat sarunā vai kanālā, tas veic darbu un atbild tur. Kamēr tas strādā, varat to vērot, pievienot kaut ko, ko tam vajadzētu zināt, vai to apturēt. Kad tam nepieciešams lēmums, tas jums jautā kartītē.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna.",
+      "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
+      "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
+      "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu."
+    ]
+  },
+  "start": {
+    "title": "Sāciet sarunu",
+    "steps": [
+      "Atveriet aģentu no izvēlnes vai nospiediet <strong>Atvērt sarunu</strong> tā lapā.",
+      "Izvēlieties iepriekšēju sarunu vai nospiediet <strong>Jauna saruna</strong>. Katra saruna saglabā savu kontekstu, tāpēc jaunu tematu labāk sākt no jauna.",
+      "Uzrakstiet, kas jums vajadzīgs, kā kolēģim, un pievienojiet failus, ja tie palīdz. <strong>Pamēģiniet jautāt</strong> tukšā sarunā piedāvā dažas idejas.",
+      "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai."
+    ]
+  },
+  "channels": {
+    "title": "Aģenti kanālā",
+    "items": [
+      "Koplietotu aģentu kanālam pievienojiet no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>. Privātie aģenti darbojas tikai to īpašnieka privātajā sarunā.",
+      "Pieminiet aģentu ar <strong>@</strong>, lai tam kaut ko jautātu. Kanālā ar citiem cilvēkiem tas atbild jūsu ziņas atbilžu pavedienā, lai galvenā saruna paliktu lasāma; sarunā tikai ar jums tas atbild galvenajā sarunā.",
+      "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija.",
+      "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba."
+    ]
+  },
+  "watch": {
+    "title": "Vērojiet, kā tas strādā",
+    "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>.",
+    "figureAlt": "Divi aģenti darbā: katrs burbulis rāda aģenta nosaukumu, tā pēdējo domu un pauzes un apturēšanas pogas",
+    "figureCaption": "Strādājoša aģenta burbulis ar pauzi un apturēšanu."
+  },
+  "steer": {
+    "title": "Mainiet virzienu, kamēr tas strādā",
+    "steps": [
+      "Rakstiet sarunā, kamēr aģents vēl strādā. Ziņu lodziņā ir teikts <strong>tas to nolasīs nākamajā solī</strong>.",
+      "Nosūtiet. Aģents pieņem jūsu ziņu pirms nākamā soļa un pielāgojas, nesākot no jauna.",
+      "Lai kaut ko pateiktu tikai aģentam, rakstiet tā domāšanas procesā. Ziņa tiek <strong>saglabāta tā domāšanas procesā</strong>, nevis publicēta sarunā, un jūs redzat, kur aģents to nolasīja."
+    ],
+    "notes": [
+      "Ja aģents nevar pieņemt ziņu izpildes vidū, lodziņā ir teikts <strong>tas to redzēs pēc pabeigšanas</strong>.",
+      "Ja izpilde beidzas, pirms aģents nolasīja ziņu no domāšanas procesa, ziņa tiek atzīmēta kā <strong>nav nolasīta</strong>. Ja tā joprojām ir svarīga, nosūtiet to vēlreiz."
+    ]
+  },
+  "stop": {
+    "title": "Apturiet izpildi",
+    "steps": [
+      "Nospiediet apturēšanas pogu aģenta burbulī sarunā vai pavedienā vai tā statusā aģenta lapā. Burbulim ir arī pauzes poga.",
+      "Tiek rādīts <strong>Notiek apturēšana…</strong>, kamēr aģents pabeidz pašreizējo soli. Tas apstājas drošā punktā, nevis darbības vidū.",
+      "Tas, ko tas jau izdarīja, paliek sarunā. Ja apturētas vai pauzētas izpildes paziņojumā ir piedāvāts <strong>Turpināt</strong>, aģents turpina tur, kur apstājās."
+    ],
+    "document": "Kad aģents raksta dokumentu tiešraidē, dokumentam ir savs <strong>Apturēt</strong>: <strong>Apturēt — nekas netiek saglabāts</strong>. <strong>Paslēpt</strong> ļauj tam turpināt rakstīt fonā."
+  },
+  "approvals": {
+    "title": "Atbildiet uz to, ko tas jautā",
+    "intro": "Pirms darbības, kurai nepieciešama persona, aģents apstājas un sarunā, kurā strādā, ievieto kartīti. Kartītē ir teikts, ko tas vēlas darīt un kāpēc.",
+    "steps": [
+      "Izlasiet kartīti. <strong>Rādīt detaļas</strong> atver visu e-pastu, komentāru vai izmaiņu, ko tas vēlas veikt.",
+      "Nospiediet <strong>Apstiprināt</strong> vai e-pastam <strong>Sūtīt</strong>, lai ļautu tam turpināt. Aģents turpina tur, kur apstājās.",
+      "Nospiediet <strong>Atcelt</strong>, lai noraidītu. Aģents šo darbību neveic."
+    ],
+    "notes": [
+      "Uz katru kartīti atbild vienreiz. Kartīte, uz kuru neviens neatbild, beidzas, un nekas nenotiek.",
+      "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
+      "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
+      "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
+      "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies."
+    ],
+    "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
+    "figureCaption": "Kartīte ir jautājums un atbilde vienuviet."
+  },
+  "cards": {
+    "title": "Kartītes un drošā ievade",
+    "items": [
+      "Aģenti izmanto kartītes visam, par ko jums jālemj vai kas jāaizpilda: e-pasta melnrakstam, kas jānosūta, izvēlei starp variantiem, plānam, ko apstiprināt.",
+      "Nospiežot pogu kartītē, sarunā no jums tiek ierakstīta parasta ziņa, lai ikviens varētu redzēt, kas ir nolemts un kurš to izlēma.",
+      "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā."
+    ]
+  },
+  "failures": {
+    "title": "Kad kaut kas noiet greizi",
+    "items": [
+      "Ja izpilde neizdodas, aģents sarunā pasaka iemeslu vārdos: modelis ir aizņemts, akreditācijas dati jāatjaunina, saruna ir pārāk gara savam modelim.",
+      "Aģenta lapā tās uzskaitītas sadaļā <strong>Aktivitāte</strong> → <strong>Neizdevušās izpildes</strong>.",
+      "Lielākajā daļā kļūdu ir teikts, kas tās var novērst. Pēc labošanas pajautājiet vēlreiz."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Darbojas</strong> — aģents strādā tagad.",
+      "<strong>Rindā</strong> — tas sāksies, tiklīdz varēs.",
+      "<strong>Gaida apstiprinājumu</strong> — tas ievietoja kartīti un gaida personu.",
+      "<strong>Nepieciešama atbilde</strong> — tas jums uzdeva jautājumu.",
+      "<strong>Pabeigts</strong>, <strong>Neizdevās</strong>, <strong>Atcelts</strong> — kā beidzās pēdējā izpilde."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Jūsu saruna ar Personīgo asistentu vai ar iebūvētu aģentu ir privāta tikai jums, un tajā aģents strādā ar jūsu tiesībām.",
+      "Aģenti atbild tik garumā, cik atbildētu kolēģis. Ja lūdzat vairāk detaļu, tās tiek sniegtas.",
+      "Aģents var ieplānot darbu vēlākam laikam, ja to lūdzat; skatiet <automations>trigerus un automatizāciju</automations>.",
+      "Lai iestatītu aģentu, tā rīkus un tā modeli, skatiet <agents>aģentus</agents>."
+    ]
+  }
+}
