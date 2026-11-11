@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、共享的电子邮箱地址，或一个手机号码。只需连接一次，它的消息就会进入“客户”收件箱，由你的团队以及你安排在该渠道上的智能体进行回复。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>管理后台</strong> › <strong>客户</strong> › <strong>渠道</strong>列出所有渠道，顶部有<strong>添加渠道</strong>。",
+      "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行。",
+      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "添加渠道需要组织所有者或管理员。",
+      "对于 Facebook 和 Instagram：你需要管理一个 Facebook 主页并具有“消息”任务权限；若要使用 Instagram，则需要一个关联到该主页的专业账户。",
+      "对于电子邮件：需要在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接一个团队共享地址。"
+    ]
+  },
+  "websiteChat": {
+    "title": "在你的网站上放置聊天",
+    "steps": [
+      "前往<strong>渠道</strong>，按下<strong>添加渠道</strong>，然后选择<strong>添加网站聊天</strong>。",
+      "为其填写<strong>名称</strong>，如有需要可添加你的网站，然后按下<strong>创建</strong>。设计页面会打开并显示实时预览。",
+      "在<strong>个性化设置</strong>中，选择颜色、图标、角落位置、按钮文字和欢迎语。",
+      "在<strong>在他们发消息之前</strong>中，决定是否要求填写姓名和电子邮箱，以及访客是否必须同意你的条款。",
+      "在<strong>由谁回复</strong>中添加负责回复的人员；在<strong>使用这些文件夹中的内容回答</strong>下，选择智能体可以作答所依据的“文档”文件夹。若不选择任何文件夹，每次聊天都会转交给你的团队。",
+      "在<strong>安全设置</strong>中，将你的网站添加到<strong>允许的网站</strong>，并设定它每天最多可发送多少条自动回复。",
+      "在<strong>放到你的网站上</strong>中，按下<strong>复制代码</strong>，并将这一行粘贴到你网站的 body 结束标签之前。"
+    ],
+    "after": [
+      "一旦气泡在你的网站上加载完成，页面会显示<strong>上线于 …</strong>。消息将进入“客户”收件箱。"
+    ],
+    "figure": {
+      "alt": "网站聊天的设计页面：左侧是各个步骤，右侧是聊天气泡和面板的实时预览。",
+      "caption": "设计气泡并以访客所见的方式预览，然后复制一行代码。"
+    }
+  },
+  "meta": {
+    "title": "连接 Facebook 和 Instagram",
+    "steps": [
+      "在<strong>添加渠道</strong>中，在 <strong>Facebook 与 Instagram</strong> 上按下<strong>连接</strong>，并使用 Facebook 登录。",
+      "回到 Nessie 中，为你想要的每个主页勾选 <strong>Facebook 消息</strong>和 <strong>Instagram 消息</strong>。",
+      "保持<strong>从 Nessie 发送回复</strong>开启，以便从收件箱中回复。如果只想暂时阅读，请将其关闭——并且，如果其他工具已在回复这些账户，请先将那个工具关闭，以免客户收到两条回复。",
+      "按下统计你所勾选渠道数量的按钮，例如<strong>连接 2 个渠道</strong>。第一个渠道的页面随即打开。"
+    ],
+    "after": [
+      "对于 Instagram，请在 Instagram 应用的“消息控制”中开启<strong>允许访问消息</strong>，否则将收不到任何消息。Nessie 只处理私信，不处理帖子或评论。"
+    ]
+  },
+  "email": {
+    "title": "回复共享电子邮箱地址",
+    "steps": [
+      "在<strong>添加渠道</strong>中，在<strong>电子邮件</strong>上按下<strong>选择邮箱</strong>，选择团队的邮箱，然后按下<strong>添加邮箱</strong>。此后，团队中的每个人都可以阅读其共享消息。",
+      "该渠道起初为<strong>只读</strong>。当该地址不再有其他任何工具回复时，请填写<strong>开始从 Nessie 发送</strong>，然后按下<strong>启用发送</strong>。",
+      "在<strong>以谁的身份读取来信</strong>下，选择一位会留在团队中的人；Nessie 将以此人的权限读取该邮箱。"
+    ],
+    "after": [
+      "对于电子邮件，智能体会准备回复，并始终由人按下发送。"
+    ]
+  },
+  "sms": {
+    "title": "添加手机号码",
+    "text": [
+      "组织所有者或管理员可在<strong>管理后台</strong> › <strong>电话号码</strong> › <strong>添加号码</strong>下添加号码：选择企业和国家，提交该国的申请并等待审批，然后选择一个号码并按月付费。选择使用该号码的团队，并在<strong>来信应发送到哪里？</strong>下选择<strong>客户收件箱</strong>或某个智能体。",
+      "短信费用从团队的预付积分中扣除。你的服务器必须已设置短信功能；如果没有设置，页面会说明此事。"
+    ]
+  },
+  "agents": {
+    "title": "选择由谁回复",
+    "text": [
+      "在渠道的页面上，<strong>可以回复的人</strong>列出了相关人员：<strong>响应者</strong>可以阅读并回复，<strong>管理者</strong>还可以决定谁有访问权限以及渠道如何设置。按下<strong>添加人员</strong>，选择一个<strong>角色</strong>，然后按下<strong>添加权限</strong>。",
+      "在<strong>智能体</strong>下，按下<strong>选择智能体</strong>，选择其角色，然后按下<strong>添加智能体</strong>。每个渠道上有一个智能体负责起草或回复。团队中的任何人都可以随时从它手中接管对话。"
+    ],
+    "figure": {
+      "alt": "渠道页面的“智能体”部分：一个智能体被设为自动回复，并列出可供选择的三种角色。",
+      "caption": "渠道上的每个智能体只有一个角色，从应要求提供帮助到自动回复不等。"
+    }
+  },
+  "services": {
+    "title": "让客户提出请求",
+    "text": [
+      "服务是客户可以要求渠道智能体去做的事情，例如订位或查询订单。在<strong>服务</strong>下，按下<strong>添加服务</strong>，为其命名，填写其<strong>步骤</strong>，列出<strong>客户需提供的详细信息</strong>，并选择它可以使用的内容，以及它是只进行查询还是会更改内容。勾选<strong>每个请求都需要人工批准</strong>，即可在运行前查看每一项请求。该渠道必须先设置一个智能体。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "应要求提供帮助",
+        "meaning": "智能体在有人请求时阅读并起草。它发送的任何内容都需要由人批准。"
+      },
+      {
+        "term": "待批准的草稿",
+        "meaning": "智能体为每条新消息起草一份回复。每份回复都需要由人批准。"
+      },
+      {
+        "term": "自动回复",
+        "meaning": "智能体自行回复新消息。"
+      },
+      {
+        "term": "按需 · 草稿",
+        "meaning": "电子邮件上的两种角色。智能体准备回复；由人审阅并按下发送。"
+      },
+      {
+        "term": "只读",
+        "meaning": "消息会送达，但目前还无人能从 Nessie 中回复。"
+      },
+      {
+        "term": "需要重新连接",
+        "meaning": "该服务已停止接受 Nessie 的访问权限。请按下<strong>重新连接</strong>。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "WhatsApp 目前还不能作为“客户”渠道使用。",
+      "Facebook 和 Instagram 只允许在客户最后一条消息之后的 24 小时内回复。",
+      "网站聊天智能体只读取你选定的文件夹，无论它在其他地方还可能看到什么。",
+      "一个智能体对同一段对话每小时最多发送 8 条自动回复，每天最多 30 条。",
+      "你以自己的身份连接的邮箱（在<strong>邮箱</strong>下使用<strong>连接邮箱</strong>）属于你个人的邮件，并非团队渠道。"
+    ]
+  }
+}
