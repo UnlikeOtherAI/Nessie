@@ -4,21 +4,26 @@ import { TICKET_WORK_PURPOSE, type BoardResearchInputAuthority } from '@nessie/s
 import { prepareBoardResearchLocalSource, lockBoardResearchLocalSource, consumeBoardResearchLocalSource,
   assertBoardResearchLocalSourceOutput, boardResearchLocalSourceReferences, type PreparedBoardResearchLocalAuthority,
   type BoardResearchLocalScope } from '@nessie/team-admin'
-import { invocationExecutorToken } from './lifecycle.js'
+import { currentExecutorToken, invocationExecutorToken } from './lifecycle.js'
 import type { RunContext } from './types.js'
 
 export type BoardResearchLocalAuthority = PreparedBoardResearchLocalAuthority
-const scope = (context: RunContext): BoardResearchLocalScope => ({ runId: context.run.id, agentId: context.agent.id,
+const scope = (context: RunContext,
+  executorToken = invocationExecutorToken(context.run.id)): BoardResearchLocalScope => ({
+  runId: context.run.id, agentId: context.agent.id,
   threadId: context.run.threadId, channelId: context.channel.id, organizationId: context.channel.organizationId,
   teamId: context.channel.owningTeamId ?? '', projectId: context.channel.projectId ?? '',
-  bindingId: context.agent.localInferenceBindingId ?? '', executorToken: invocationExecutorToken(context.run.id),
+  bindingId: context.agent.localInferenceBindingId ?? '', executorToken,
   expectedActor: context.originalHumanActor })
 
 export const prepareBoardResearchLocalAuthority = (
   prisma: PrismaClient, context: RunContext, admission?: HumanAuthorityAdmission,
 ): Promise<BoardResearchLocalAuthority | null> => context.originalHumanActor?.actionContext.purpose
   === TICKET_WORK_PURPOSE
-  ? prepareBoardResearchLocalSource(prisma, scope(context), admission) : Promise.resolve(null)
+  // Funding admission precedes the claim. Dispatch prepares again with the live
+  // token; every delivery/consumption below still requires that claimed fence.
+  ? prepareBoardResearchLocalSource(prisma,
+    scope(context, currentExecutorToken(context.run.id)), admission) : Promise.resolve(null)
 export const lockBoardResearchLocalAuthority = (
   tx: Prisma.TransactionClient, capability: BoardResearchLocalAuthority, context: RunContext,
 ) => lockBoardResearchLocalSource(tx, capability, scope(context))
@@ -31,4 +36,4 @@ export const assertBoardResearchLocalOutput = (
 ) => assertBoardResearchLocalSourceOutput(prisma, capability, scope(context), proof, admission)
 
 export const boardResearchLocalReferences = (capability: BoardResearchLocalAuthority, context: RunContext) =>
-  boardResearchLocalSourceReferences(capability, scope(context))
+  boardResearchLocalSourceReferences(capability, scope(context, currentExecutorToken(context.run.id)))

@@ -6,14 +6,18 @@ const uuid = z.string().uuid()
 
 /** Human-authored choices. This shape contains no authority or identity proof. */
 export const BoardResearchPolicySchema = z.object({
-  coordinatorAgentId: uuid,
-  readyTriggerId: uuid,
-  readyColumnId: uuid,
+  coordinatorAgentId: uuid.describe('The separate coordinator agent that receives completed company research.'),
+  readyTriggerId: uuid.describe('The coordinator’s saved ticket-change rule for the research handoff column.'),
+  readyColumnId: uuid.describe('The board column where completed company research is handed to the coordinator.'),
   crmRegistryEntryIds: z.array(uuid).min(1).max(100)
-    .refine(ids => new Set(ids).size === ids.length, 'Choose each CRM tool once.'),
-  crmReadRegistryEntryIds: z.array(uuid).min(1).max(100),
-  localOnly: z.literal(true).default(true),
-  dossierIndexing: z.literal('none').default('none'),
+    .refine(ids => new Set(ids).size === ids.length, 'Choose each CRM tool once.')
+    .describe('The exact CRM tool registry entries the person permits for this research workflow; existing access still applies.'),
+  crmReadRegistryEntryIds: z.array(uuid).min(1).max(100)
+    .describe('Permitted CRM entries whose provider declares them read-only, available to check uncertain results without replaying writes.'),
+  localOnly: z.literal(true).default(true)
+    .describe('Use the researcher’s admitted local model only; no cloud fallback is authorized.'),
+  dossierIndexing: z.literal('none').default('none')
+    .describe('Save dossiers without automatic AI embedding enqueue; direct document reads and links remain available.'),
 }).strict().refine(policy => policy.crmReadRegistryEntryIds.every(id => policy.crmRegistryEntryIds.includes(id)),
   'Readback tools must also be permitted CRM tools.')
 export type BoardResearchPolicy = z.infer<typeof BoardResearchPolicySchema>

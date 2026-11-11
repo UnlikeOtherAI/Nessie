@@ -16,7 +16,7 @@ import { prepareBoardResearchLocalAuthority, consumeBoardResearchLocalAuthority,
 import { authorizeLocalInferenceRecipient } from '../../worker/src/run/execute/local-inference-recipient.js'
 import { resolveRunLocalInferenceBinding, persistRunLocalInferenceBinding } from '../../worker/src/run/execute/local-inference-binding.js'
 import { dispatchLocalInference } from '../../worker/src/run/execute/local-inference-dispatch.js'
-import { withRunExecutorFence, registerExecutorFence, RunFencedError } from '../../worker/src/run/execute/lifecycle.js'
+import { withRunExecutorFence, registerExecutorFence, releaseExecutorFence, RunFencedError } from '../../worker/src/run/execute/lifecycle.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from '../../worker/src/run/execute/provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from '../../worker/src/run/execute/types.js'
 import { prepareBoardResearchAttemptCandidates } from '../src/services/board-research-attempt-authority.js'
@@ -146,7 +146,17 @@ const receipt = async (f: Awaited<ReturnType<typeof fixture>>, accepted?: Awaite
 
 test('truthful sponsored ticket.work reaches the supported local fixture request/receipt with no human actor or cloud call', async t => {
   const f = await fixture(t)
-  await fenced(f, async () => {
+  await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'pending', executorToken: null } })
+  await withRunExecutorFence(f.run.id, async () => {
+    const admission = await resolveRunLocalInferenceBinding(f.deps, f.context)
+    assert.equal(admission.kind, 'local', 'funding admission precedes the executor claim')
+    if (admission.kind !== 'local') throw new Error('No pre-claim local admission')
+    const consumeAdmission = () => f.prisma.$transaction(async tx => admission.binding.lockSourceAuthority?.(tx))
+    await assert.rejects(consumeAdmission(), RunFencedError, 'pre-claim admission cannot deliver input')
+    assert.equal(await f.prisma.localInferenceAttempt.count({ where: { runId: f.run.id } }), 0)
+    await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'running', executorToken: f.token } })
+    registerExecutorFence(f.run.id, f.token)
+    await assert.rejects(consumeAdmission(), /AUTHORITY_CHANGED/, 'dispatch must prepare a new claimed receipt')
     assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), true)
     const controller = new AbortController()
     const pending = start(f, controller.signal)
@@ -175,6 +185,9 @@ test('board capability refuses serialization, another run/team, stale binding/ho
       await lockBoardResearchLocalAuthority(tx, value, context)
       return consumeBoardResearchLocalAuthority(tx, value, context)
     })
+    releaseExecutorFence(f.run.id)
+    await assert.rejects(consume(), RunFencedError, 'a released claim cannot consume source authority')
+    registerExecutorFence(f.run.id, f.token)
     await assert.rejects(consume(JSON.parse(JSON.stringify(capability)) as BoardResearchLocalAuthority), /AUTHORITY_MISSING/)
     await assert.rejects(consume(capability, { ...f.context, run: { ...f.context.run, id: randomUUID() } }), RunFencedError)
     await assert.rejects(consume(capability, { ...f.context, channel: { ...f.context.channel, owningTeamId: randomUUID() } }), /AUTHORITY_CHANGED/)

@@ -1,14 +1,16 @@
 # Sponsored serial board research verification
 
-Use a dedicated migrated PostgreSQL database whose name contains
-`serial_board_research`, seed the canonical public connector catalogue, and
-export `DATABASE_URL`, `TZ=UTC`, `NESSIE_MODE=local` and an external
+Use a dedicated migrated PostgreSQL test database (including CI's `nessie_test`),
+and export `DATABASE_URL`, `TZ=UTC`, `NESSIE_MODE=local` and an external
 `NESSIE_STORAGE_LOCAL_PATH`. Run `pnpm exec turbo run test:board-research
 --filter=@nessie/worker --filter=@nessie/api --concurrency=1`. The new database suites fail if the
 URL is missing. They use original encrypted UOA custody and bounded upstream
 HTTP, with no local identity/membership mirror. This covers overlapping claims,
 truthful actors, unknown effects, dossier direct readback/null indexing,
 explicit readiness, duplicate handoffs and serial next pickup.
+The shared CRM fixture idempotently initializes its canonical public catalogue
+entry and product link, preserving existing entries; it needs no prior suite or
+out-of-band catalogue seed.
 
 Dossier edits and readiness resolve the exact saved version's source scopes
 through the canonical selected-team reader, including an administrator's project
@@ -19,6 +21,11 @@ the host owner's original sign-in is tested separately from a still-valid sponso
 API coverage adds truthful local fixture request/receipt dispatch, source changes at host pickup, native acceptance, lease renewal
 and output, binding/epoch races, and independent binding-owner custody. Existing
 personal-inference admission tests cover the shared source verifier regression.
+Funding admission runs before an executor claim; it cannot deliver input. The
+dispatch prepares authority again under the claimed token, and a released token
+cannot consume that authority. The schemas package’s ordinary Turbo test gate
+checks that every policy field is described. The existing ticket-work run journey also verifies
+that an ordinary unsponsored run reaches its completed answer.
 
 Run focused lint/typecheck/build for schemas, runtime, knowledge, team-admin,
 worker, API, admin and web through Turbo, with concurrency one and heaps no
