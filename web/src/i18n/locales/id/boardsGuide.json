@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Untuk apa papan",
+    "text": [
+      "Papan menampilkan pekerjaan sebuah proyek sebagai tiket dalam kolom, sehingga siapa pun dapat melihat apa yang menunggu, apa yang bergerak, dan apa yang macet. Tiket adalah satu pekerjaan dengan satu orang atau agen yang bertanggung jawab, dan semua hal tentang pekerjaan itu tersimpan di tiket: deskripsi, berkas, komentar, dan daftar periksanya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Papan</strong>. Setiap papan tercantum di bawahnya; papan default proyek terbuka lebih dulu.",
+      "Di ponsel, buka proyeknya; papan-papan itu berupa deretan di bagian atas papan.",
+      "<strong>Buat baru</strong> → <strong>Tiket</strong> menambahkan tiket ke proyek dan papan mana pun dari mana saja di aplikasi.",
+      "Mencari tiket berdasarkan judulnya akan membukanya di papannya."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Anda memerlukan sebuah proyek; lihat <projects>Proyek</projects>. Siapa pun yang dapat membuka proyek dapat membaca papannya. Mengubah papan, kolom, jenis, label, dan bidang adalah hak anggota proyek serta pemilik dan admin organisasi."
+    ]
+  },
+  "boards": {
+    "title": "Papan",
+    "text": [
+      "Sebuah proyek dapat memiliki beberapa papan, misalnya satu per tim atau satu per jenis pekerjaan. Setiap papan memiliki kolom, jenis tiket, dan label sendiri, serta hanya tiket yang dimasukkan ke dalamnya."
+    ]
+  },
+  "createBoard": {
+    "title": "Buat papan",
+    "steps": [
+      "Di daftar Proyek, pilih <strong>+</strong> di samping <strong>Papan</strong>. Anda juga dapat menggunakan <strong>Konfigurasi</strong> → <strong>Papan baru…</strong> pada papan mana pun, atau <strong>Papan baru</strong> di <strong>Pengaturan</strong> → <strong>Papan</strong> proyek.",
+      "Beri <strong>Nama</strong> dan, jika Anda mau, ikon. Ikon menentukan bagaimana papan tampil di daftar Proyek.",
+      "Di bawah <strong>Kolom</strong>, mulailah dengan kolom default atau salin kolom dari papan lain.",
+      "Pilih <strong>Buat papan</strong>. Papan baru terbuka."
+    ]
+  },
+  "boardSettings": {
+    "title": "Pengaturan papan",
+    "text": [
+      "Buka sebuah papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tab-tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, dan <strong>Sumber terhubung</strong>. Pada <strong>Umum</strong>, Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar papan itu menjadi papan tempat proyek terbuka."
+    ]
+  },
+  "columns": {
+    "title": "Kolom",
+    "text": [
+      "Setiap kolom termasuk dalam satu tahap: <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong>, <strong>Tinjauan</strong>, atau <strong>Selesai</strong>. Tahap inilah yang diikuti status tiket, sehingga agen dan persetujuan tetap berjalan apa pun nama yang Anda berikan pada kolom."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan papan…</strong> → <strong>Kolom</strong>.",
+      "Untuk menambahkan kolom, ketik nama di samping <strong>Tambah kolom</strong>, pilih tahapnya, lalu pilih <strong>Tambah kolom</strong>. Emoji bersifat opsional.",
+      "Ganti nama kolom dengan mengedit namanya; pindahkan dengan panah; ubah tahapnya dengan menu di sampingnya.",
+      "<strong>Hapus</strong> menghapus sebuah kolom. Tiketnya dipindahkan ke kolom pertama dari tahap yang sama; tidak ada pekerjaan yang dihapus."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arsipkan, pindahkan, atau hapus papan",
+    "text": [
+      "Di <strong>Pengaturan papan…</strong> → <strong>Umum</strong>, pilih <strong>Hapus papan</strong> dan tentukan apa yang terjadi pada tiketnya:"
+    ],
+    "items": [
+      "<strong>Arsipkan papan</strong> menyimpan papan dan tiketnya sebagai arsip hanya-baca di <strong>Pengaturan</strong> → <strong>Papan</strong> → <strong>Papan yang diarsipkan</strong>, serta menghentikan sinkronisasi dan pekerjaan terjadwalnya.",
+      "<strong>Pindahkan ke papan lain</strong> memindahkan setiap tiket dan sumber terhubung ke papan yang Anda pilih, dengan status yang tetap sama, lalu menghapus papan ini.",
+      "<strong>Hapus semua tiket</strong> menghapus papan beserta semua tiketnya, termasuk komentar, setelah konfirmasi kedua. Isu di GitHub, Jira, Linear, atau Trello tidak tersentuh."
+    ],
+    "after": [
+      "Sebuah proyek selalu memiliki setidaknya satu papan. Ketika Anda menghapus papan default, Anda sekaligus memilih papan default yang baru."
+    ]
+  },
+  "views": {
+    "title": "Tampilan dan filter",
+    "text": [
+      "Kontrol di bagian atas papan mengubah apa yang Anda lihat, tidak pernah pekerjaannya. Pilihan tersebut diingat di alamat, sehingga tautan yang Anda bagikan membuka tampilan yang sama."
+    ],
+    "items": [
+      "<strong>Konfigurasi</strong> → <strong>Kartu</strong>, <strong>Baris</strong>, atau <strong>Daftar</strong>. Kartu menampilkan tiket di kolomnya. Baris menampilkan satu baris per kartu. Daftar menampilkan setiap tiket dalam satu daftar, dengan tiket setiap epik di bawahnya; <strong>Ciutkan semua</strong> dan <strong>Perluas semua</strong> melipat atau membuka epik.",
+      "Filter jenis (<strong>Semua jenis</strong>) menampilkan satu jenis tiket, atau tiket yang <strong>Tanpa jenis</strong>.",
+      "Filter penerima tugas (<strong>Semua penerima tugas</strong>) menampilkan <strong>Isu saya</strong>, <strong>Belum ditugaskan</strong>, atau tiket milik satu orang atau agen.",
+      "<strong>Konfigurasi</strong> → <strong>Tampilkan yang diarsipkan</strong> menambahkan kolom terakhir berisi pekerjaan yang dibatalkan, gagal, dan diarsipkan."
+    ]
+  },
+  "tickets": {
+    "title": "Tiket"
+  },
+  "createTicket": {
+    "title": "Buat tiket",
+    "steps": [
+      "Di papan, pilih <strong>Tugas baru</strong>. Dari tempat lain, gunakan <strong>Buat baru</strong> → <strong>Tiket</strong> lalu pilih proyek dan papannya.",
+      "Tulis <strong>Judul</strong>. Semua yang lain bersifat opsional: <strong>Kutipan</strong>, <strong>Deskripsi</strong> (tempel atau seret gambar ke dalamnya), <strong>Jenis</strong>, <strong>Epik</strong>, <strong>Prioritas</strong>, <strong>Penerima tugas</strong>, <strong>Tenggat</strong>, <strong>Label</strong>, dan bidang kustom apa pun.",
+      "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan."
+    ],
+    "after": [
+      "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali."
+    ]
+  },
+  "assign": {
+    "title": "Tugaskan kepada orang atau agen",
+    "text": [
+      "Buka tiket dan pilih <strong>Penerima tugas</strong>. Daftarnya berisi orang dan agen. Orang melihat tiket di <strong>Pekerjaan Anda</strong> pada ikhtisar proyek, dan entri <strong>Papan</strong> menghitungnya. Agen mulai mengerjakan tiket ketika papan memiliki alur kerja untuk itu; lihat <agents>Agen di papan</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Pindahkan tiket",
+    "text": [
+      "Seret kartu ke kolom lain, atau ubah <strong>Kolom</strong> di dalam tiket. Status tiket mengikuti tahap kolomnya. Seret kartu ke kartu lain untuk memasukkan keduanya ke dalam satu epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentar, berkas, dokumen, dan label",
+    "text": [
+      "Klik kartu untuk membukanya. Setiap bidang tersimpan saat Anda mengubahnya."
+    ],
+    "items": [
+      "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
+      "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh.",
+      "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Lembar kerja baru</strong> yang menjadi milik tiket.",
+      "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan."
+    ]
+  },
+  "checklist": {
+    "title": "Daftar periksa",
+    "text": [
+      "Daftar periksa memecah sebuah tiket menjadi langkah-langkah, masing-masing dengan ruang untuk apa yang ditemukan. Orang dan agen yang mengerjakan tiket itu memberi tanda pada langkah yang sudah mereka selesaikan."
+    ],
+    "steps": [
+      "Buka tiket dan pilih tab <strong>Daftar periksa</strong>.",
+      "Beri judul pada daftar periksa dan pilih <strong>Buat daftar periksa</strong>.",
+      "Ketik setiap langkah dan pilih <strong>Tambah langkah</strong>. <strong>Edit langkah</strong> menambahkan instruksi; panah mengubah urutan; <strong>Hapus</strong> menghapus langkah.",
+      "Beri tanda pada langkah saat sudah selesai, dan tulis hasilnya di bawahnya."
+    ]
+  },
+  "finish": {
+    "title": "Selesaikan, arsipkan, atau batalkan",
+    "items": [
+      "Sebuah tiket dianggap selesai ketika mencapai kolom <strong>Selesai</strong>.",
+      "<strong>Konfigurasi</strong> → <strong>Arsipkan semua yang selesai</strong> atau <strong>Arsipkan yang lebih dari seminggu</strong> mengeluarkan tiket yang sudah selesai dari Selesai. Tiket tersebut tetap selesai dan muncul kembali dengan <strong>Tampilkan yang diarsipkan</strong>, tempat <strong>Batalkan pengarsipan</strong> mengembalikan satu tiket.",
+      "<strong>Batalkan tugas</strong>, di bagian bawah tiket, mengeluarkannya dari papan. Tiket yang dibatalkan atau gagal dapat dikembalikan dengan <strong>Pulihkan</strong>."
+    ]
+  },
+  "types": {
+    "title": "Jenis tiket dan epik",
+    "text": [
+      "Jenis tiket menjelaskan apa sebenarnya sebuah tiket: bug, fitur, atau pekerjaan desain. Setiap papan memiliki jenisnya sendiri; papan baru dimulai dengan Bug, Feature, dan Epic. Kelola jenis di <strong>Pengaturan papan…</strong> → <strong>Jenis</strong>: <strong>Jenis baru</strong> menambahkan satu dengan nama, warna, dan tanda, dan setiap jenis dapat diganti namanya, diwarnai ulang, diurutkan ulang, atau dihapus. Saat menghapus jenis, Anda ditanya jenis apa yang sebaiknya diambil tiketnya sebagai gantinya."
+    ]
+  },
+  "epics": {
+    "title": "Epik",
+    "text": [
+      "Epik adalah tiket yang memuat tiket lain pada papan yang sama, sehingga pekerjaan yang lebih besar dapat diikuti sebagai satu kesatuan. Sebuah jenis adalah tiket standar atau epik, dipilih saat jenis itu dibuat."
+    ],
+    "items": [
+      "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik.",
+      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan.",
+      "Sebuah epik tidak dapat berada di dalam epik lain."
+    ]
+  },
+  "labels": {
+    "title": "Label",
+    "text": [
+      "Label adalah tag untuk mengurutkan tiket: sebuah toko, seorang pelanggan, sebuah tim. Label dimiliki oleh papan. Tambahkan dari sebuah tiket, atau di <strong>Pengaturan papan…</strong> → <strong>Label</strong> dengan <strong>Label baru</strong>, tempat setiap label dapat diganti namanya, diwarnai ulang, atau dihapus."
+    ]
+  },
+  "fields": {
+    "title": "Bidang kustom",
+    "text": [
+      "Bidang kustom mencatat apa pun yang dibutuhkan sebuah tiket selain judul, prioritas, dan tenggatnya, seperti anggaran, sebuah toko, atau sebuah tautan. Bidang dimiliki oleh proyek, sehingga sebuah tiket membawa bidang yang sama di setiap papan."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Bidang</strong> proyek, atau <strong>Kelola bidang…</strong> di tiket mana pun.",
+      "Ketik nama di samping <strong>Tambah bidang</strong>, pilih jenisnya — <strong>Teks</strong>, <strong>Angka</strong>, <strong>Tanggal</strong>, <strong>Tautan</strong>, <strong>Pilihan</strong>, <strong>Pilihan ganda</strong>, atau <strong>Orang</strong> — lalu pilih <strong>Tambah bidang</strong>.",
+      "Untuk pilihan, tambahkan opsinya. Aktifkan <strong>Tampilkan di kartu</strong> untuk melihat nilainya di papan."
+    ],
+    "after": [
+      "Jenis sebuah bidang tidak dapat diubah setelah bidang itu ada; tambahkan bidang baru sebagai gantinya. Menghapus bidang juga menghapus nilainya dari setiap tiket di proyek."
+    ]
+  },
+  "agents": {
+    "title": "Agen di papan",
+    "text": [
+      "Agen mengerjakan tiket seperti orang: mereka membaca tiket dan dokumen proyek, berkomentar, melampirkan hasil yang mereka buat, memberi tanda pada daftar periksa, dan memindahkan kartu. Yang memulai mereka adalah alur kerja di papan, yang ditulis sekali dengan kata-kata sederhana.",
+      "Pekerjaan tiket yang berjalan di komputer Anda, seperti pemrograman, dijelaskan dalam <development>Pengembangan</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Siapkan alur kerja dengan Manajer Proyek",
+    "steps": [
+      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>.",
+      "Di <strong>Umum</strong>, di bawah <strong>Manajer Proyek</strong>, pilih <strong>Siapkan dengan Manajer Proyek</strong>. Percakapan pribadi Anda dengan Manajer Proyek terbuka, dan ia sudah mengenal papan tersebut.",
+      "Beri tahu tiket mana yang harus diambil agen dan caranya: misalnya, “saat tiket Desain ditugaskan kepada Copywriter, tulis salinannya lalu pindahkan ke Tinjauan”, atau “tiket apa pun yang masuk ke Akan dikerjakan di papan ini diberikan kepada Supplier scout”.",
+      "Manajer Proyek menyiapkan alur kerjanya dan memberi tahu Anda apa yang telah disimpan."
+    ],
+    "after": [
+      "Kolom yang tiketnya diambil agen menampilkan <strong>Alur kerja agen</strong> dan nama agen. Kartu yang sedang dikerjakan agen menampilkannya, dan tiketnya menampilkan kemajuan agen. Memindahkan tiket ke Selesai, atau menugaskannya ulang, mengakhiri pekerjaan agen padanya. Hanya tindakan seseorang di papan yang memulai pekerjaan baru; agen tidak pernah memulai sendiri."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong>, <strong>Tinjauan</strong>, <strong>Selesai</strong>: empat tahap yang dapat dimiliki sebuah kolom.",
+      "<strong>Prioritas</strong>: <strong>Rendah</strong>, <strong>Sedang</strong>, <strong>Tinggi</strong>, atau <strong>Mendesak</strong>.",
+      "Papan <strong>default</strong>: papan tempat proyek terbuka, dan tempat tiket yang dibuat tanpa papan masuk.",
+      "<strong>Diarsipkan</strong>: pekerjaan yang selesai dan dipindahkan keluar dari Selesai, atau papan yang disimpan sebagai hanya-baca.",
+      "<strong>Menunggu persetujuan</strong>: sebuah agen meminta seseorang menyetujui langkah sebelum dilanjutkan."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Sebuah papan menampilkan hingga 500 tiket, yang terakhir diperbarui lebih dulu, dan memberi tahu jika ada lebih banyak.",
+      "Tiket dibatalkan atau diarsipkan, bukan dihapus satu per satu. Menghapus semua tiket sebuah papan adalah pilihan di <strong>Hapus papan</strong>.",
+      "Sebuah tiket tetap berada di papannya. Untuk memindahkan semua tiket ke papan lain, gunakan <strong>Pindahkan ke papan lain</strong> saat menghapus papan.",
+      "Label dan jenis dimiliki oleh papan; bidang kustom dimiliki oleh seluruh proyek.",
+      "Pekerjaan dari GitHub, Jira, Linear, atau Trello juga dapat muncul di papan; lihat <sources>Hubungkan GitHub, Jira, Linear, atau Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Sebuah papan bernama Launch board dengan empat kolom: To do, In progress, Review, dan Done. Kartu menampilkan jenis, label, anggaran, penerima tugas — seorang atau agen seperti Copywriter — jumlah komentar, dan tenggat. Epik seperti Menu photography mengelompokkan tiketnya di setiap kolom.",
+      "caption": "Sebuah papan dalam tampilan Kartu. Epik mengelompokkan tiketnya di setiap kolom."
+    },
+    "phone": {
+      "alt": "Papan yang sama di ponsel: nama papan, Tugas baru, deretan dengan dua papan, dan kartu-kartu di kolom To do.",
+      "caption": "Di ponsel, papan-papan berupa deretan di bagian atas."
+    },
+    "newBoard": {
+      "alt": "Dialog Papan baru dengan kolom Nama dan ikon, pilihan Kolom yang diatur ke Mulai dengan kolom default, serta tombol Buat papan.",
+      "caption": "Membuat papan."
+    },
+    "columns": {
+      "alt": "Tab Kolom dari pengaturan papan: To do, In progress, Review, dan Done, masing-masing dengan emoji, nama, tahap, dan Hapus, serta satu baris untuk menambahkan kolom.",
+      "caption": "Pengaturan papan → Kolom."
+    },
+    "list": {
+      "alt": "Tampilan Daftar: setiap tiket dalam satu baris dengan jenis, kolom, penerima tugas, prioritas, dan tenggatnya; tiket dari epik Allergen labels dan Menu photography menjorok di bawahnya.",
+      "caption": "Tampilan Daftar menempatkan tiket setiap epik di bawahnya."
+    },
+    "ticket": {
+      "alt": "Sebuah tiket terbuka, Write the menu descriptions: judul, kutipan, deskripsi, dokumen, PDF terlampir, dan komentar dari Maya, agen Copywriter, dan Tom; di sisi kanan jenisnya, epik, prioritas, penerima tugas Copywriter, tenggat, kolom, label, dan bidang kustom.",
+      "caption": "Sebuah tiket yang ditugaskan kepada agen, beserta percakapannya."
+    },
+    "checklist": {
+      "alt": "Tab Daftar periksa tiket berjudul Menu copy, dengan empat langkah; dua yang pertama sudah diberi tanda dan memiliki catatan tentang apa yang ditemukan.",
+      "caption": "Daftar periksa, dua langkah sudah selesai."
+    },
+    "fields": {
+      "alt": "Bidang kustom proyek: Budget (€) sebagai angka, Shop sebagai pilihan dengan Harbour Street, Old Town, dan Both shops, serta Recipe sheet sebagai tautan, masing-masing dengan sakelar Tampilkan di kartu.",
+      "caption": "Pengaturan → Bidang."
+    },
+    "projectManager": {
+      "alt": "Tab Umum dari pengaturan papan dengan nama papan, ikon, catatan bahwa ini adalah papan default, bagian Manajer Proyek dengan tombol Siapkan dengan Manajer Proyek, dan Hapus papan.",
+      "caption": "Pengaturan papan → Umum, tempat Manajer Proyek berada."
+    }
+  }
+}
