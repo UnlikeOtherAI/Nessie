@@ -7,7 +7,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>CTO ajanı:</strong> <strong>Ajanlar</strong>’dan açın ya da bulunduğu bir proje kanalında onunla konuşun.",
-      "<strong>Görev iş akışları:</strong> projenin panosunu açın, ardından <strong>Yapılandır → Pano ayarları… → Proje Yöneticisi ile kur</strong>.",
+      "<strong>Görev iş akışları:</strong> projenin panosunu açın, ardından <strong>Yapılandır → Pano ayarları… → Project Manager ile kur</strong>.",
       "<strong>Kodlama oturumları:</strong> kenar çubuğunda Projeler’in altındaki <strong>Dev</strong>. Aynı oturum sayfası <strong>Yönetici › Bilgisayarlar</strong> → bir bilgisayar → <strong>Oturumlar</strong> → <strong>İzle</strong> üzerinden açılır.",
       "<strong>Kendiniz bir Codex oturumu başlatın:</strong> <strong>Dev</strong> → <strong>Bilgisayarlar</strong> altındaki bir bilgisayar → <strong>Yeni oturum</strong>. Yalnızca bilgisayarı bağlayan kişi bunu görür.",
       "<strong>Bir bilgisayarı kimin kullanabileceği:</strong> <strong>Yönetici › Bilgisayarlar</strong> → bilgisayar → <strong>Ajanlar</strong> ve <strong>Kişiler</strong>. Bir proje, bilgisayarlarını <strong>Ayarlar › Bilgisayarlar</strong> altında listeler."
@@ -35,10 +35,10 @@
   },
   "tickets": {
     "title": "Görevleri bir bilgisayara gönderin",
-    "intro": "Bir görev iş akışı, ajana hangi görevler üzerinde çalışacağını, bunları nasıl yapacağını ve ne zaman duracağını söyler. Proje Yöneticisi bunu sizinle birlikte kurar.",
+    "intro": "Bir görev iş akışı, ajana hangi görevler üzerinde çalışacağını, bunları nasıl yapacağını ve ne zaman duracağını söyler. Project Manager bunu sizinle birlikte kurar.",
     "steps": [
-      "Panoyu açın, ardından <strong>Yapılandır → Pano ayarları…</strong> seçin ve <strong>Proje Yöneticisi ile kur</strong>’a basın.",
-      "Proje Yöneticisi’ne ne olması gerektiğini söyleyin — örneğin, “Bir görev CTO’ya atandığında, bir bilgisayarda derle, bir çekme isteği aç ve görevi İnceleme’ye taşı.” İş akışını kurar ve size geri okur.",
+      "Panoyu açın, ardından <strong>Yapılandır → Pano ayarları…</strong> seçin ve <strong>Project Manager ile kur</strong>’a basın.",
+      "Project Manager’e ne olması gerektiğini söyleyin — örneğin, “Bir görev CTO’ya atandığında, bir bilgisayarda derle, bir çekme isteği aç ve görevi İnceleme’ye taşı.” İş akışını kurar ve size geri okur.",
       "Bir görevi CTO’ya atayın ya da iş akışının aldığı bir sütuna taşıyın. İş orada ve o andan itibaren başlar: sütun <strong>Ajan iş akışı: CTO</strong> gösterir ve görev, ajanı, durumunu ve ne zaman başladığını gösterir.",
       "Ajan, kullanabileceği bilgisayarlardan birinde bir kodlama oturumu açar. Hemen <strong>Dev</strong>’de görünür."
     ],

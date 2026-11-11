@@ -69,7 +69,7 @@
   "agents": {
     "title": "Bir projedeki ajanlar",
     "text": [
-      "Ajanlar üye değildir; bir projede onlara verdiğiniz şeyler aracılığıyla çalışırlar. Bir görevi bir ajana atayın, bir ajanı projenin kanallarından birine ekleyin ya da ajanların işi kendi başlarına almaları için Proje Yöneticisi’nin bir pano kurmasına izin verin. <boards>Panolar ve görevler</boards> her birini açıklar.",
+      "Ajanlar üye değildir; bir projede onlara verdiğiniz şeyler aracılığıyla çalışırlar. Bir görevi bir ajana atayın, bir ajanı projenin kanallarından birine ekleyin ya da ajanların işi kendi başlarına almaları için Project Manager’in bir pano kurmasına izin verin. <boards>Panolar ve görevler</boards> her birini açıklar.",
       "Ajanların bilgisayarlarınızda yaptığı kodlama işi <development>Geliştirme</development> bölümünde ele alınır. Projeyle paylaşılan bilgisayarlar, <strong>Ayarlar</strong> → <strong>Bilgisayarlar</strong> altında listelenir."
     ]
   },

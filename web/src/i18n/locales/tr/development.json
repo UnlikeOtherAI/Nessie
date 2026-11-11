@@ -6,7 +6,7 @@
   },
   "machines": {
     "title": "Görevler kendi makinelerinize gider",
-    "text": "İş, siz söylediğinizde başlar. Bir görevi CTO’ya atayın ya da iş akışının aldığı sütuna taşıyın; CTO, kullanabileceği bilgisayarlardan birinde Claude Code, Codex ya da kurulu başka bir aracı açar: ofisteki derleme Mac’i, bir Linux makinesi ya da kendi dizüstü bilgisayarınız. Bu bilgisayarın araçları ve oturumlarıyla deponuzda çalışır, sizinle birlikte Proje Yöneticisi’nin yazdığı iş akışını izler ve iş bittiğinde görevi ilerletir.",
+    "text": "İş, siz söylediğinizde başlar. Bir görevi CTO’ya atayın ya da iş akışının aldığı sütuna taşıyın; CTO, kullanabileceği bilgisayarlardan birinde Claude Code, Codex ya da kurulu başka bir aracı açar: ofisteki derleme Mac’i, bir Linux makinesi ya da kendi dizüstü bilgisayarınız. Bu bilgisayarın araçları ve oturumlarıyla deponuzda çalışır, sizinle birlikte Project Manager’in yazdığı iş akışını izler ve iş bittiğinde görevi ilerletir.",
     "steps": [
       "<strong>Plan.</strong> İşi siz tarif edersiniz; CTO görevleri yazar.",
       "<strong>Ata.</strong> Bir görevi atarsınız ya da alma sütununa sürüklersiniz.",
@@ -31,7 +31,7 @@
   },
   "today": {
     "title": "Bugün neler çalışıyor, neler geliyor",
-    "now": "<strong>Bugün:</strong> CTO’nun görevleri yazması ve üzerinde çalışması, Proje Yöneticisi ile kurulan görev iş akışları, Mac, Windows ve Linux bilgisayarlarında kodlama oturumları, onaylara, sorulara ve gizli bilgilere yanıt verme, bilgisayarları paylaşma ve duraklatma. Her oturum, Yönetici › Bilgisayarlar altındaki bir bilgisayarın sayfasından izlenebilir ve yanıtlanabilir.",
+    "now": "<strong>Bugün:</strong> CTO’nun görevleri yazması ve üzerinde çalışması, Project Manager ile kurulan görev iş akışları, Mac, Windows ve Linux bilgisayarlarında kodlama oturumları, onaylara, sorulara ve gizli bilgilere yanıt verme, bilgisayarları paylaşma ve duraklatma. Her oturum, Yönetici › Bilgisayarlar altındaki bir bilgisayarın sayfasından izlenebilir ve yanıtlanabilir.",
     "coming": "<strong>Gelecek:</strong> kenar çubuğunda kendi bölümü olarak Dev, ekiplere aşamalı olarak ulaşıyor ve henüz herkesin hesabında yok. Sizinkine ulaşana kadar aynı oturum sayfası Yönetici › Bilgisayarlar’dan açılır. CTO, kendiniz oluşturup tarif ettiğiniz bir ajandır; henüz hazır bir CTO yok."
   },
   "start": {

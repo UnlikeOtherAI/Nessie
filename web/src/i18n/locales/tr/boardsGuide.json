@@ -182,12 +182,12 @@
     ]
   },
   "projectManager": {
-    "title": "Proje Yöneticisi ile bir iş akışı kurun",
+    "title": "Project Manager ile bir iş akışı kurun",
     "steps": [
       "Panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong>’nı seçin.",
-      "<strong>Genel</strong> sekmesinde, <strong>Proje Yöneticisi</strong> altında <strong>Proje Yöneticisi ile kur</strong>’u seçin. Proje Yöneticisi ile olan özel sohbetiniz açılır; panoyu zaten bilir.",
+      "<strong>Genel</strong> sekmesinde, <strong>Project Manager</strong> altında <strong>Project Manager ile kur</strong>’u seçin. Project Manager ile olan özel sohbetiniz açılır; panoyu zaten bilir.",
       "Ajanların hangi görevleri nasıl alacağını söyleyin: örneğin “bir Tasarım görevi Metin Yazarı’na atandığında, metni yaz ve İnceleme’ye taşı” ya da “bu panoda Yapılacak’a düşen her görev Tedarikçi Avcısı’na gitsin”.",
-      "Proje Yöneticisi iş akışını kurar ve kaydettiği şeyi size bildirir."
+      "Project Manager iş akışını kurar ve kaydettiği şeyi size bildirir."
     ],
     "after": [
       "Bir ajanın görevlerini aldığı bir sütun <strong>Ajan iş akışı</strong> ve ajanın adını gösterir. Bir ajanın üzerinde çalıştığı bir kart bunu gösterir ve görev ajanın ilerlemesini gösterir. Görevi Tamamlandı’ya taşımak ya da yeniden atamak, ajanın o görevdeki işini sonlandırır. Yeni işi yalnızca bir kişinin panodaki eylemi başlatır; bir ajan kendi kendini asla başlatmaz."
@@ -247,8 +247,8 @@
       "caption": "Ayarlar → Alanlar."
     },
     "projectManager": {
-      "alt": "Pano adı, simgesi, bunun varsayılan pano olduğuna dair bir not, Proje Yöneticisi ile kur düğmesi içeren Proje Yöneticisi bölümü ve Panoyu sil ile pano ayarlarının Genel sekmesi.",
-      "caption": "Pano ayarları → Genel; Proje Yöneticisi burada."
+      "alt": "Pano adı, simgesi, bunun varsayılan pano olduğuna dair bir not, Project Manager ile kur düğmesi içeren Project Manager bölümü ve Panoyu sil ile pano ayarlarının Genel sekmesi.",
+      "caption": "Pano ayarları → Genel; Project Manager burada."
     }
   }
 }
