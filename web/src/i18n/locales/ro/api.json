@@ -20,7 +20,7 @@
     },
     "sso": {
       "heading": "Autentificarea printr-un furnizor de identitate",
-      "intro": "Single sign-on este un schimb de cod de autorizare OAuth cu PKCE, în trei pași. Furnizorul de identitate al Nessie este UnlikeOtherAI, care deține și structura de organizație și de echipe pe care o oglindește o instanță; schimbul de mai jos are aceeași formă pentru orice furnizor configurat.",
+      "intro": "Autentificarea unică (SSO) este un schimb de cod de autorizare OAuth cu PKCE, în trei pași. Furnizorul de identitate al Nessie este UnlikeOtherAI, care deține și structura de organizație și de echipe pe care o oglindește o instanță; schimbul de mai jos are aceeași formă pentru orice furnizor configurat.",
       "providers": "<code>GET /api/auth/providers</code> listează ce acceptă această instanță, fiecare cu un <code>providerId</code>, o etichetă și indicația dacă pagina de autentificare trebuie să redirecționeze automat spre el.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, cu <code>codeChallenge</code>, <code>redirectUri</code> și <code>state</code> ca parametri de interogare, răspunde cu <code>{{authorizeResponse}}</code>. Trimiteți persoana acolo.",
       "exchange": "Furnizorul o întoarce la <code>redirectUri</code> cu un cod. Trimiteți-l înapoi ca <code>POST /api/auth/session</code> cu <code>{{sessionBody}}</code> — toate patru sunt obligatorii împreună, iar un set incomplet înseamnă <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
@@ -58,7 +58,7 @@
         "authRequired": "Lipsește tokenul bearer sau antetul este malformat.",
         "internalError": "O eroare neașteptată de server, deliberat opacă.",
         "notFound": "Nu există o astfel de rută sau nu există o astfel de înregistrare vizibilă pentru acest apelant.",
-        "rateLimited": "Un bucket este plin. Citiți <code>Retry-After</code>.",
+        "rateLimited": "Un bucket este plin. Citiți <code>Reîncearcă-After</code>.",
         "tokenExpired": "Tokenul de acces a depășit expirarea. Reînnoiți și reîncercați.",
         "tokenRevoked": "Sesiunea a fost închisă sau toate sesiunile au fost forțate să se închidă.",
         "validationError": "Corpul sau interogarea nu s-au potrivit cu schema."
@@ -70,20 +70,20 @@
     "keyset": "Endpoint-urile de listă se paginează cu un cursor keyset opac, nu cu un offset — rândurile sunt inserate în timp ce cineva citește, iar cu un offset a doua pagină repetă în tăcere o înregistrare pe care o arătase deja prima.",
     "parameters": "Sunt acceptați trei parametri de interogare: <code>cursor</code>, <code>limit</code> și <code>direction</code> (<code>forward</code> sau <code>backward</code>). Pagina implicită are 25 de elemente, iar plafonul este 100; o valoare mai mare este limitată, nu respinsă. Endpoint-urile care sortează sau filtrează adaugă și <code>sort</code>, <code>order</code> și un <code>q</code> de text liber.",
     "meta": "<code>meta</code> al paginii vă spune unde vă aflați:",
-    "cursors": "<code>nextCursor</code> și <code>prevCursor</code> sunt ambele reale: Previous și Next sunt controalele pe care le așteaptă o persoană. Sunt opace — serverul își codifică în ele propria cheie de sortare, iar un client care le analizează sau le construiește se va strica în momentul în care o listă își schimbă ordinea. <code>total</code> apare la majoritatea listelor și lipsește acolo unde numărarea nu are sens, cum ar fi rezultatele de căutare ordonate după relevanță."
+    "cursors": "<code>nextCursor</code> și <code>prevCursor</code> sunt ambele reale: Anterior și Următorul sunt controalele pe care le așteaptă o persoană. Sunt opace — serverul își codifică în ele propria cheie de sortare, iar un client care le analizează sau le construiește se va strica în momentul în care o listă își schimbă ordinea. <code>total</code> apare la majoritatea listelor și lipsește acolo unde numărarea nu are sens, cum ar fi rezultatele de căutare ordonate după relevanță."
   },
   "rateLimits": {
     "heading": "Limite de rată",
-    "window": "Limitele se aplică pe ferestre fixe și sunt impuse înainte ca corpul cererii să fie citit. O cerere respinsă primește <code>429</code> cu codul <code>RATE_LIMITED</code> și un antet <code>Retry-After</code>, în secunde.",
+    "window": "Limitele se aplică pe ferestre fixe și sunt impuse înainte ca corpul cererii să fie citit. O cerere respinsă primește <code>429</code> cu codul <code>RATE_LIMITED</code> și un antet <code>Reîncearcă-After</code>, în secunde.",
     "buckets": "Majoritatea bucket-urilor se bazează pe adresa IP a clientului; cele sensibile la credențiale — autentificarea, reînnoirea, reconfirmarea parolei, scrierile de credențiale MCP — păstrează și un contor pe cont și resping cererea când se atinge <em>oricare</em> dintre ele, astfel încât atât o adresă care pulverizează multe conturi, cât și un cont atacat de pe multe adrese dau de un zid. Autentificarea are implicit 10 încercări pe IP și 5 pe adresa de e-mail la zece minute; trimiterea unui mesaj are implicit 60 pe minut; scrierile sub <code>/api/agents</code> au 60 pe minut. Fiecare prag este configurabil pe fiecare implementare, așa că tratați aceste valori ca fiind implicitele livrate, nu ca un contract. Verificările de sănătate și fluxurile în timp real sunt exceptate."
   },
   "realtime": {
     "heading": "Timp real",
     "intro": "Interogarea periodică a unei liste este modul greșit de a urmări o conversație. Există în schimb trei endpoint-uri de streaming:",
     "events": "<code>GET /api/events/stream</code> — server-sent events pentru tot ce poate vedea persoana autentificată.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Event-ID</code>, deci o reconectare reia, nu începe de la capăt.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Eveniment-ID</code>, deci o reconectare reia, nu începe de la capăt.",
     "activity": "<code>GET /api/activity</code> — un WebSocket care transportă fluxul de activitate.",
-    "token": "Browserele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
+    "token": "Răsfoițirele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
   },
   "families": {
     "heading": "Familiile de resurse",

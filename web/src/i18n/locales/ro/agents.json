@@ -11,14 +11,14 @@
   },
   "describe": {
     "title": "Descrieți postul, iar agentul este configurat",
-    "text": "Deschideți <strong>New agent</strong> și spuneți Agent Designer ce vă trebuie, cu propriile cuvinte. Vă întreabă ce mai trebuie să știe și completează o ciornă alături de conversație — nume, instrucțiuni, model, acces la web, cine îl poate folosi. Modificați ce doriți, apăsați <strong>Create agent</strong> și este gata să lucreze.",
-    "figureAlt": "Conversația cu Agent Designer alături de ciorna unui agent nou numit Delivery Helper",
+    "text": "Deschideți <strong>Agent nou</strong> și spuneți Agent Designer ce vă trebuie, cu propriile cuvinte. Vă întreabă ce mai trebuie să știe și completează o ciornă alături de conversație — nume, instrucțiuni, model, acces la web, cine îl poate folosi. Modificați ce doriți, apăsați <strong>Creați agent</strong> și este gata să lucreze.",
+    "figureAlt": "Conversația cu Agent Designer alături de ciorna unui agent nou numit Delivery Ajutor",
     "link": "Pas cu pas: <guide>creați un agent</guide>."
   },
   "access": {
     "title": "Doar accesul pe care i-l acordați",
-    "text": "Un agent nu ajunge la nimic în afara instrumentelor proprii ale Nessie. Activați aplicațiile pe care le poate folosi, dacă poate folosi browserul echipei, computerele la care poate lucra și dacă are o adresă de e-mail. Fiecare comutator se salvează imediat ce îl apăsați, iar <strong>Check access</strong> explică în cuvinte simple ce poate atinge și de ce.",
-    "figureAlt": "Fila Access a unui agent, cu un comutator pentru fiecare instrument și aplicație",
+    "text": "Un agent nu ajunge la nimic în afara instrumentelor proprii ale Nessie. Activați aplicațiile pe care le poate folosi, dacă poate folosi browserul echipei, computerele la care poate lucra și dacă are o adresă de e-mail. Fiecare comutator se salvează imediat ce îl apăsați, iar <strong>Verificați accesul</strong> explică în cuvinte simple ce poate atinge și de ce.",
+    "figureAlt": "Fila Acces a unui agent, cu un comutator pentru fiecare instrument și aplicație",
     "link": "Vedeți <guide>alegeți ce poate folosi</guide> și <browsers>agenții cu browsere</browsers>."
   },
   "where": {
