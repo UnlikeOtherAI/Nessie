@@ -1,0 +1,98 @@
+{
+  "intro": "En trigger vækker en agent, uden at nogen beder om det: hver hverdag kl. 9.00, hvert femtende minut, når en mail kommer ind, når et ticket flyttes til en kolonne, eller når et dokument gemmes. Agenten udfører opgaven, skriver det, den fandt, dér hvor du har valgt, og holder sig stille, når der ikke er noget nyt.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Spørg i samtalen.</strong> Fortæl en agent, hvad den skal gøre og hvornår — „hver mandag kl. 8.00, opsummér sidste uges tickets“ — og den gemmer selv planen.",
+      "En agents side → <strong>Plan</strong> → <strong>Ny trigger</strong>: alt, der vækker denne agent.",
+      "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong>: alle triggere i teamet, med filtre efter agent, projekt, type og status.",
+      "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
+      "Et projekt-boards kolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "En trigger på en delt agent sættes op og ændres af en organisationsejer eller administrator. Alle kan i samtalen bede en agent om at planlægge noget for dem.",
+      "Agenten skal allerede være i den kanal, en trigger skriver til. Ticket- og dokumenttriggere skriver til en offentlig projektkanal, så alle, der kan læse arbejdet, kan læse agentens tråd om det."
+    ]
+  },
+  "types": {
+    "title": "Hvad der kan vække en agent",
+    "items": [
+      "<strong>Plan</strong> — én gang på et fastsat tidspunkt, eller efter en gentagende plan som <strong>Hverdage 9.00</strong>, i den tidszone du vælger.",
+      "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>.",
+      "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
+      "<strong>Webhook</strong> — når en anden tjeneste kalder Nessie med denne triggers egen nøgle.",
+      "<strong>Ticketændring</strong> — når en person flytter et ticket til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd.",
+      "<strong>Dokumentændring</strong> — efter at en person gemmer et projektdokument, agenten følger. Den gennemgår ændringen i en tråd.",
+      "<strong>Modtaget mail</strong> — når mail kommer ind i en mailboks: <strong>Gennemgå mail</strong>, <strong>Forbered et svar</strong> eller <strong>Svar automatisk</strong>.",
+      "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Sæt en agent på en plan",
+    "steps": [
+      "Åbn agentens side → <strong>Plan</strong> → <strong>Ny trigger</strong>.",
+      "Giv den et <strong>Triggernavn</strong>, fx „Tjek morgenleverancer“, og vælg under <strong>Triggertype</strong> <strong>Plan</strong>.",
+      "Tjek <strong>Agent</strong>, og vælg den <strong>Kanal</strong>, den skriver til.",
+      "Under <strong>Planform</strong> vælger du <strong>Engangs</strong> og et tidspunkt under <strong>Kør kl.</strong>, eller <strong>Cron</strong> for en gentagende plan.",
+      "Ved en gentagende plan vælger du én under <strong>Gentages</strong> — <strong>Hver time</strong>, <strong>Dagligt 9.00</strong>, <strong>Hverdage 9.00</strong>, <strong>Ugentligt man. 9.00</strong> eller <strong>Månedligt 1. kl. 9.00</strong> — og kontrollerer <strong>Tidszone</strong>. <strong>Avanceret</strong> tager enhver anden timing. Linjen under valgmulighederne siger, hvornår den kører.",
+      "Til en kontrol, der typisk ikke finder noget, slår du <strong>Saml stille kørsler i én statusbesked</strong> til: en kørsel uden nyt redigerer sin sidste besked i stedet for at tilføje en ny.",
+      "Tryk på <strong>Opret trigger</strong>."
+    ],
+    "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen.",
+    "figureAlt": "Oprettelse af en trigger: en Cron-plan, der gentages på hverdage kl. 9.00 i tidszonen Europe/London",
+    "figureCaption": "En plan: hvornår den gentages, i hvilken tidszone, og om stille kørsler forbliver stille."
+  },
+  "chat": {
+    "title": "Planlæg fra en samtale",
+    "items": [
+      "Bed en hvilken som helst agent om at gøre noget senere eller gentagne gange. Den spørger efter din tidszone, hvis den ikke kender den.",
+      "Bed den om at sende en nøjagtig besked på et fastsat tidspunkt — en påmindelse, en note til teamet — og den gemmer beskeden ord for ord.",
+      "Spørg „hvad har du planlagt?“ for at få dem vist, og bed den annullere én for at stoppe den. De vises også under dens triggere."
+    ]
+  },
+  "manage": {
+    "title": "Kør, sæt på pause eller ret en trigger",
+    "items": [
+      "<strong>Kør nu</strong> starter den med det samme; kørslen vises under <strong>Seneste leveringer</strong>.",
+      "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den.",
+      "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",
+      "Når en plan stopper af sig selv, siger dens side hvorfor, og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Aktiv</strong> — den kører ved sit næste tidspunkt eller sin næste hændelse.",
+      "<strong>Pauset</strong> — nogen satte den på pause, eller den har passeret sit tidspunkt for <strong>Stop efter</strong>.",
+      "<strong>Fejl</strong> — dens seneste kørsel mislykkedes; siden siger, hvorfor.",
+      "<strong>Kræver genautorisation</strong> — den kan ikke længere bevise, hvem den kører som, fx efter at et login er ændret. Genautorisér den for at genoptage."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En plan kører som den person, der satte den op, med hendes adgang. Hvis personen forlader organisationen, teamet eller kanalen, stopper den og siger det.",
+      "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
+      "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
+      "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",
+      "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>.",
+      "Om samtaler, godkendelser og at stoppe en kørsel, se <conversations>arbejde med en agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Gør Sentry-problemer til fejltickets",
+    "steps": [
+      "Opret tre epics på dit projekt-board for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Opret en agent til triage, og vælg dens model.",
+      "Åbn agentens side → <strong>Plan</strong> → <strong>Ny trigger</strong>. Vælg <strong>Webhook</strong>, og derefter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Vælg <strong>Nessie-projekt</strong>, <strong>Board</strong> og <strong>Tickettype</strong> Bug. Under <strong>Send Sentry-projekter til epics</strong> skriver du hvert Sentry-projekts slug og vælger dets epic.",
+      "Behold <strong>Nye og regredierede problemer</strong> for at begrænse trafikken. <strong>Hver fejlhændelse</strong> kræver Sentry Business eller Enterprise og et abonnement på fejl-webhooks.",
+      "I Sentry opretter du en intern integration. Indsæt dens client secret i <strong>Sentry client secret</strong>, og tryk derefter på <strong>Opret trigger</strong>. Kopiér den resulterende <strong>Webhook-URL</strong> over i Sentry, og abonnér på issue-webhooks.",
+      "Under Nessie <strong>Apps</strong> forbinder du et skrivebeskyttet Sentry-integrationstoken, delt med projektet, og giver agenten dens godkendte læseværktøjer. Under agentens fane <strong>Adgang</strong> slår du <strong>Læs ticket</strong> og <strong>Opdatér ticket</strong> til. Brug en kanal i destinationsprojektet, og bed agenten om at bevare den eksisterende beskrivelse, når den tilføjer fund."
+    ],
+    "limits": "Hvert Sentry-problem får ét ticket og en første analyse. Gentagne hændelser opdaterer dets kvittering uden en ny modelkørsel; regressioner tillader én opfølgning pr. problem pr. UTC-dag. Menneskelige ændringer af ticketet bliver. Mange forskellige problemer kan stadig give mange analyser, så brug dine agenters og teamets udgiftsgrænser, hvor det er nødvendigt.",
+    "recovery": "Tjek leveringshistorikken på triggeren, hvis et ticket ikke dukker op. Gendan adgangen eller ret destinationen, så kan den gemte levering forsøges igen. Test fra Sentry; Kør nu er ikke tilgængelig. For at skifte hemmeligheden indsætter du den nye og trykker på Gem client secret. Den gemte hemmelighed vises aldrig igen."
+  }
+}
