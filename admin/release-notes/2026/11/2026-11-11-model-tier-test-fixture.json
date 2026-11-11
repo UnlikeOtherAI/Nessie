@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Correct the model-tier test fixture",
+  "changes": [
+    "The model-tier integration test now reports its configured model in mock provider responses and has a focused verification command. This internal change has no visible effect."
+  ]
+}

@@ -977,3 +977,12 @@ Claude and Codex, read their real replies and close only those test sessions.
 The Dev **New session** doorway also requires its Personal Assistant's selected
 model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
+
+## Organisation model selection per run
+
+With a dedicated, migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption
+ring, run `pnpm exec turbo run test:organisation-model-run --filter=@nessie/worker --concurrency=2`.
+The real worker pipeline checks tier selection, the saved model pin, token-ledger
+model attribution, resume behavior and refusal when the team residency has no model.
+The mock provider must report the selected model in `scenario.defaults.model`;
+its default `mock-model` response would attribute usage to a different model.

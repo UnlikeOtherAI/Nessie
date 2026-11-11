@@ -28,6 +28,7 @@ runDatabaseTest('a run resolves its tier under its team residency once, and a re
   async () => {
     const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
     const server = await createMockLlmServer({ scenario: parseScenario({ name: 'organisation-model',
+      defaults: { model: 'mock-tier-medium' },
       turns: Array.from({ length: 8 }, () => ({ text: 'Done.', latencyMs: 0 })) }) })
     process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
     const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
