@@ -7,5 +7,6 @@
     "When the check is unsure or unavailable, the agent gets the memories the search ranked first, as before. Searches an agent or a person asks for are not filtered.",
     "The recall benchmark can now measure this check against stored search results.",
     "Docs: What it remembers in the agents guide says how memories are chosen for each answer."
-  ]
+  ],
+  "pullRequest": 1721
 }
