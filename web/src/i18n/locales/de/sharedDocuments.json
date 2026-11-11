@@ -1,0 +1,71 @@
+{
+  "intro": "Die meisten Teams halten ihr Wissen gleichzeitig an vier Orten: ein gemeinsames Laufwerk, ein Wiki, das niemand aktualisiert, Tabellen, die per E-Mail herumgehen, und der Posteingang desjenigen, der die letzte Fassung geschrieben hat. Agenten können bei Dokumenten nicht helfen, die sie nicht finden. In Nessie liegen die Pläne, Notizen, Tabellen und Dateien, mit denen Ihr Team arbeitet, an einem Ort, und Ihre Agenten arbeiten darin neben Ihnen – mit denselben Zugriffsrechten wie alle anderen.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumente mit einem Ordnerbaum links und dem geöffneten Dokument Startplan rechts.",
+      "caption": "Die Frühjahrseinführung einer Café-Kette: Plan, Rezepte, Lieferantenangebote, Menükosten und Fotos in einem Ordner."
+    },
+    "spreadsheet": {
+      "alt": "Eine Tabelle in Nessie mit angewendetem Filter und einem Hinweis auf eine Version, die gespeichert wurde, bevor ein Agent Zeilen löschte.",
+      "caption": "Ein Agent hat drei Zeilen gelöscht. Nessie hat vorher eine Version gespeichert und sagt das."
+    },
+    "share": {
+      "alt": "Der Dialog Teilen für ein Dokument, mit einer Person, die es bearbeiten kann.",
+      "caption": "Teilen Sie aus Ihren eigenen Dokumenten, als Ansicht oder zum Bearbeiten, mit zwei Klicks."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Ein Ort für alles, was Ihr Team festhält",
+      "text": [
+        "Jede Person hat <strong>Meine Dokumente</strong>. Jedes Projekt hat einen eigenen Ordner, im Projekt und unter Dokumente. Bereiche enthalten, was eine Gruppe teilt, etwa die Richtlinien des ganzen Unternehmens. Laden Sie alles hoch – PDFs, Office-Dateien, Fotos, Archive – oder schreiben Sie direkt in Nessie: Dokumente, Tabellen, die mehrere Personen gleichzeitig bearbeiten, und anklickbare Wireframes. Durchsuchen Sie alles in Spalten, als Baum oder als Liste, auf Ihrem Computer oder Telefon."
+      ]
+    },
+    "agents": {
+      "title": "Agenten lesen und schreiben dort, wo Sie arbeiten",
+      "items": [
+        "<strong>Fragen Sie, und er findet das Dokument.</strong> Ein Agent durchsucht die Dokumente, die er lesen darf, und antwortet anhand von ihnen.",
+        "<strong>Sehen Sie zu, wie er schreibt.</strong> Schreibt ein Agent einen Bericht, sehen Sie den Text erscheinen, während er schreibt. Sie können ihn jederzeit stoppen, dann wird nichts gespeichert.",
+        "<strong>Ein Assistent neben jedem Dokument.</strong> Drücken Sie bei einem geöffneten Dokument <strong>Assistent</strong> und bitten Sie um eine Änderung; der Agent bearbeitet die Seite, die Sie gerade ansehen.",
+        "<strong>Lebendige Tabellen.</strong> Ein Agent füllt eine Tabelle aus oder räumt sie auf, während Sie zusehen, wie sich die Zellen ändern, und alle sehen, wer gerade darin ist."
+      ]
+    },
+    "control": {
+      "title": "Sie entscheiden, wer was sieht",
+      "text": [
+        "Wo ein Dokument liegt, bestimmt, wer es sehen kann: Ihre eigenen Dokumente gehören Ihnen, die Dokumente eines Projekts gehören dem Projekt, und ein Bereich ist für die Personen offen, die Sie hinzufügen. Agenten folgen genau denselben Regeln – ein Agent, der in einen Bereich nicht hineindarf, kann ihn nicht lesen, wer auch immer fragt. Informationen zeigt in einfachen Worten, wer ein Dokument sehen kann."
+      ],
+      "items": [
+        "<strong>Entwürfe von Agenten warten auf Sie.</strong> Was ein Agent entwirft, ist zur Prüfung markiert. Sie sehen die Änderungen, fordern weitere in einem Kommentar an oder veröffentlichen.",
+        "<strong>Jede Änderung ist eine Version.</strong> Kehren Sie zu jeder früheren Version zurück, ob von einer Person oder einem Agenten vorgenommen. Tabellen speichern vor jeder zerstörerischen Aktion selbst eine Version.",
+        "<strong>Löschen fragt zweimal nach,</strong> wenn dabei ein Ordner voller Arbeit für alle entfernt würde."
+      ]
+    },
+    "watch": {
+      "title": "Agenten, die wachen",
+      "text": [
+        "Sagen Sie einem Agenten, dass er einen Projektordner prüfen soll, wann immer jemand darin speichert. Er wartet, bis die Bearbeitungen aufhören, liest genau, was sich geändert hat, und berichtet im Kanal Ihrer Wahl – er prüft einen Vertrag gegen Ihre Regeln, hält eine Zusammenfassung aktuell oder teilt dem Team mit, dass sich die Preisliste geändert hat."
+      ]
+    },
+    "anywhere": {
+      "title": "Auf Ihrem Telefon, auf Ihrem Computer, in ChatGPT",
+      "text": [
+        "Laden Sie Fotos direkt von Ihrem Telefon in einen Ordner hoch und senden Sie ein Dokument über das Teilen-Fenster des Telefons. Mit der App Nessie Computer hält ein Ordner auf Ihrem eigenen Computer eine Kopie der Dokumente Ihres Teams, die in beide Richtungen synchron bleibt. Und ChatGPT, Claude und andere KI-Apps, die Sie verbinden, können dieselben Dokumente wie Sie lesen und bearbeiten."
+      ]
+    },
+    "try": {
+      "title": "In fünf Minuten ausprobieren",
+      "steps": [
+        "Öffnen Sie <strong>Docs</strong> und wählen Sie <strong>Neu</strong> → <strong>Ordner</strong>. Nennen Sie ihn nach etwas, woran Sie gerade arbeiten.",
+        "Ziehen Sie ein paar Dateien hinein: eine Preisliste, einen Vertrag, die Notizen vom letzten Monat.",
+        "Bitten Sie in einer Unterhaltung Ihren Personal Assistant, sie zu lesen und eine einseitige Zusammenfassung in denselben Ordner zu schreiben. Sehen Sie zu, wie er schreibt.",
+        "Öffnen Sie die Zusammenfassung, drücken Sie <strong>Bearbeiten</strong> und ändern Sie eine Zeile. Öffnen Sie dann den <strong>Versionsverlauf</strong>, um beide Versionen zu sehen.",
+        "Klicken Sie mit der rechten Maustaste auf die Zusammenfassung, wählen Sie <strong>Teilen…</strong> und teilen Sie sie mit einer Kollegin oder einem Kollegen."
+      ],
+      "after": [
+        "Jeder Schritt ist in den Anleitungen erklärt: <documents>Dokumente</documents>, <spreadsheets>Tabellen</spreadsheets> und <folderSync>Dokumente mit Ihrem Computer synchronisieren</folderSync>."
+      ]
+    }
+  },
+  "cta": "Sprechen Sie mit uns über Ihre Dokumente"
+}
