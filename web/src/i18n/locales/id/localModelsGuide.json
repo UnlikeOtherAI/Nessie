@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Jawaban agen ditulis oleh sebuah model. Biasanya itu adalah model yang ditawarkan organisasi Anda melalui Nessie, dibayar dengan kredit tim. Nessie Computer memungkinkan agen menggunakan AI dari komputer milik Anda: paket AI yang sudah Anda bayar, atau model yang berjalan di perangkat keras Anda sendiri.",
+      "Agen tetap berada di Nessie dalam kedua kasus: instruksi, alat, izin, dan percakapannya tidak berpindah. Hanya penulisan setiap jawaban yang terjadi di tempat lain."
+    ]
+  },
+  "kinds": {
+    "title": "Dua hal yang berbeda",
+    "text": [
+      "Keduanya tampak mirip dalam daftar model, tetapi tidak sama, dan perbedaannya penting untuk menentukan ke mana data Anda pergi."
+    ],
+    "terms": [
+      {
+        "term": "Paket AI Anda sendiri: Codex atau Claude Code",
+        "meaning": "Codex atau Claude Code terpasang dan sudah masuk di komputer Anda. Nessie Computer menyerahkan setiap permintaan kepadanya, dan program itu mengirimkannya ke OpenAI atau Anthropic di bawah paket Anda sendiri. Model berjalan di cloud mereka, bukan di komputer Anda. Nessie tidak menambahkan biaya dan tidak menggunakan kredit tim untuknya."
+      },
+      {
+        "term": "Model yang Anda host: Ollama atau server model lain",
+        "meaning": "Bobot model berjalan di perangkat keras yang Anda kendalikan: Ollama, atau server apa pun yang menjawab API obrolan OpenAI, seperti llama.cpp, LM Studio, vLLM, atau Strata. Ia dapat berada di komputer itu sendiri atau di mesin lain di jaringan lokal Anda. Permintaan berjalan dari Nessie Computer ke server itu dan tidak ke tempat lain."
+      }
+    ],
+    "after": [
+      "Dalam kedua kasus, Nessie tetap membangun permintaannya, sehingga konteks agen — percakapan dan apa yang dibacanya untuk pekerjaan itu — berpindah ke komputer tersebut, dan dengan paket, lanjut ke OpenAI atau Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> › <strong>Model AI</strong> › <strong>AI di komputer milik orang</strong>: apakah orang boleh menggunakan AI di komputer mereka sama sekali. Hanya pemilik dan admin organisasi.",
+      "Nessie Computer di komputer, tim di bagian atas, lalu tab <strong>AI</strong>: Claude Code dan Codex di bawah <strong>Di komputer ini</strong>, dan <strong>Server model</strong>.",
+      "Tab <strong>Pengaturan</strong> agen › <strong>Model</strong>, di bawah <strong>Komputer Anda</strong>: tempat Anda memilihnya.",
+      "<strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Penyedia inferensi AI</strong>: model lokal setiap komputer, dengan <strong>Jeda model lokal</strong> dan <strong>Putuskan model lokal</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Nessie Computer terpasang di komputer dan ditambahkan ke tim tempat Anda bekerja. Lihat <setup>Siapkan Nessie Computer</setup>.",
+      "Untuk paket: Codex atau Claude Code terpasang dan sudah masuk di komputer itu.",
+      "Untuk model yang di-host: Ollama atau server model lain sedang berjalan, dengan model yang Anda inginkan sudah dimuat. Nessie tidak pernah mengunduh atau memulai model untuk Anda.",
+      "Agen yang Anda miliki. Hanya pemilik komputer yang dapat memilih AI untuk agen miliknya sendiri."
+    ]
+  },
+  "allow": {
+    "title": "Izinkan AI di komputer milik orang",
+    "text": [
+      "Pemilik atau admin organisasi melakukan ini sekali. Ini hanya mengizinkan penyiapannya dan tidak lebih: tidak ada komputer atau model seseorang yang dipilih olehnya."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Model AI</strong>, dengan organisasi Anda dipilih di bawah <strong>Model AI milik siapa</strong>.",
+      "Pada <strong>AI di komputer milik orang</strong>, aktifkan <strong>Izinkan orang menggunakan AI di komputer mereka sendiri</strong>. Sekarang tertulis <strong>Aktif untuk semua orang</strong>.",
+      "Agar setiap tim tidak mengubahnya untuk dirinya sendiri, aktifkan juga <strong>Kunci untuk setiap tim</strong>."
+    ],
+    "after": [
+      "Pilih sebuah tim di bawah <strong>Model AI milik siapa</strong> untuk mengaturnya hanya untuk tim itu. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan tim yang diatur oleh organisasi yang terkunci menampilkan <strong>Dikunci oleh organisasi</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Gunakan Codex atau Claude Code",
+    "steps": [
+      "Di komputer, masuk ke Codex atau Claude Code sekali: jalankan <code>codex</code> atau <code>claude</code> di terminal.",
+      "Buka Nessie Computer, pilih tim, dan buka <strong>AI</strong>. Di bawah <strong>Di komputer ini</strong>, program menampilkan akun tempat ia masuk, dan <strong>Tersedia untuk tim</strong> aktif.",
+      "Di Nessie, buka <strong>Pengaturan</strong> › <strong>Model</strong> agen. Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> dan nama komputernya.",
+      "Baca catatan di bawah kolom — prompt dan balasan Anda dikirim ke OpenAI atau Anthropic sesuai paket Anda — lalu simpan."
+    ],
+    "after": [
+      "Detail lebih lanjut, termasuk apa yang harus dilakukan saat keluar dari akun: <agents>Jalankan di Codex atau Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Tab AI Nessie Computer untuk satu tim: Claude Code sudah masuk dengan Tersedia untuk tim aktif, Codex tidak terpasang, tidak ada paket ChatGPT, dan satu server model, Studio GPU, daring dengan model yang dilaporkannya.",
+      "caption": "Tab AI menampilkan apa yang ditawarkan komputer ini kepada tim yang dipilih: Claude Code dan Codex dengan masuk mereka sendiri, serta server model yang Anda tambahkan."
+    }
+  },
+  "server": {
+    "title": "Tambahkan server model",
+    "text": [
+      "Ollama pada port biasanya di komputer itu sendiri ditemukan dengan sendirinya. Server lain — atau Ollama di tempat lain — Anda tambahkan sekali, dengan alamatnya."
+    ],
+    "steps": [
+      "Di komputer, buka Nessie Computer, pilih tim, dan buka <strong>AI</strong>.",
+      "Di bawah <strong>Server model</strong>, tekan <strong>Tambah server model</strong>.",
+      "<strong>Nama</strong>: nama apa pun yang mudah Anda kenali, seperti “Studio GPU”. Itulah nama yang muncul dalam daftar model agen.",
+      "<strong>Alamat server</strong>: alamat API-nya, biasanya diakhiri dengan <code>/v1</code>. Server di komputer ini pada port 8080 adalah <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Tempat berjalan</strong>: <strong>Di komputer ini</strong>, atau <strong>Di jaringan lokal saya</strong> untuk mesin lain.",
+      "<strong>Kunci API (opsional)</strong>: hanya jika server Anda memintanya.",
+      "Tekan <strong>Simpan server</strong>. Saat server merespons, ia menampilkan <strong>Daring</strong> dengan model-model yang dilaporkannya."
+    ],
+    "after": [
+      "<strong>Periksa koneksi</strong> meminta setiap server lagi. <strong>Kelola</strong> pada sebuah server mengubah nama, alamat, atau kuncinya, atau menghapusnya.",
+      "Nessie menggunakan model yang dikatakan server itu dimilikinya, dengan ukuran konteks dan dukungan gambar yang dilaporkannya. Alamatnya sebaiknya merupakan server model sungguhan di perangkat keras Anda, bukan relay ke layanan cloud; Nessie tidak dapat membedakannya."
+    ],
+    "figure": {
+      "alt": "Tab AI Nessie Computer, dengan formulir Server model terbuka: Nama, Alamat server, Tempat berjalan diatur ke Di komputer ini, dan kunci API opsional.",
+      "caption": "Tambahkan server model sekali per tim pada komputer itu. Daftar model agen kemudian menampilkan setiap model yang dilaporkannya."
+    }
+  },
+  "network": {
+    "title": "Server di mesin lain",
+    "text": [
+      "Pilih <strong>Di jaringan lokal saya</strong> ketika model berjalan di mesin lain, misalnya kotak GPU di kantor. Hanya komputer dengan Nessie Computer yang memerlukannya; mesin server tidak memerlukan apa pun dari Nessie, tetapi harus mendengarkan di alamat yang dapat dijangkau komputer itu, tidak hanya di loopback-nya sendiri."
+    ],
+    "items": [
+      "Diterima: loopback, alamat privat (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>), dan alamat IPv6 privat (<code>fc00::/7</code>), atau nama yang hanya di-resolve ke alamat-alamat tersebut.",
+      "Ditolak: alamat publik, alamat link-local, dan rentang VPN di luar itu, seperti <code>100.x.x.x</code> milik Tailscale. Nama yang di-resolve ke campuran alamat privat dan publik juga ditolak.",
+      "Komputer dengan Nessie Computer harus menyala dan terhubung agar agen dapat menggunakan server tersebut."
+    ]
+  },
+  "choose": {
+    "title": "Pilih untuk sebuah agen",
+    "steps": [
+      "Buka tab <strong>Pengaturan</strong> agen dan buka <strong>Model</strong>.",
+      "Buka kolom model. Di bawah <strong>Komputer Anda</strong>, pilih modelnya; model dari server yang Anda tambahkan dinamai sesuai server, seperti “Studio GPU · qwen3:8b”. Mengetik di kolom mencari berdasarkan salah satu nama.",
+      "Simpan. Halaman agen kemudian menyebutkan tempat ia berjalan."
+    ],
+    "after": [
+      "Tidak ada persetujuan di komputer: memilih dan menyimpan adalah persetujuannya, dan hanya pemilik komputer yang dapat melakukannya."
+    ]
+  },
+  "check": {
+    "title": "Periksa bahwa ini berfungsi",
+    "steps": [
+      "Tanyakan sesuatu yang singkat kepada agen dalam percakapannya.",
+      "Periksa bahwa ia menjawab, dan bahwa header percakapan atau halamannya menyebutkan komputer tempat ia berjalan.",
+      "Jika ia tidak menjawab, baca pesan di bawah kolom modelnya, <strong>AI yang berjalan di komputer ini</strong> pada komputer di <strong>Admin</strong> › <strong>Komputer</strong>, dan <strong>Penyedia inferensi AI</strong> di pengaturan Anda. Kata-katanya dijelaskan di bawah."
+    ],
+    "after": [
+      "Komputer yang menampilkan <strong>Daring</strong> tidak sama dengan modelnya tersedia: koneksi dan server model melaporkan secara terpisah. Selama Nessie Computer berjalan, ia terus mencoba menghubungkan kembali dengan sendirinya, jadi buka aplikasinya alih-alih memutus atau menambahkan komputer lagi."
+    ]
+  },
+  "share": {
+    "title": "Biarkan tim Anda menggunakannya",
+    "text": [
+      "Agen tim yang berjalan di komputer Anda hanya menjawab rekan kerja Anda selama Anda membagikan komputer itu kepada semua orang di tim: <strong>Semua orang di</strong> tim Anda, di menu <strong>Akses</strong> komputer dalam daftar Komputer atau pada tab <strong>Orang</strong>-nya. Rekan kerja Anda kemudian melihat “Berjalan di” komputer itu, dibagikan kepada tim Anda. Matikan pembagian dan pesan berikutnya mereka menunggu Anda.",
+      "Semua orang berbagi kapasitas komputer, biasanya satu permintaan pada satu waktu. Permintaan menunggu gilirannya; tidak ada yang didahulukan."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Daring",
+        "meaning": "Server model menjawab dan melaporkan modelnya."
+      },
+      {
+        "term": "Luring",
+        "meaning": "Nessie Computer atau server model tidak menjawab. Buka Nessie Computer di komputer itu dan periksa bahwa server sedang berjalan."
+      },
+      {
+        "term": "Tidak ada model yang dilaporkan",
+        "meaning": "Server menjawab tetapi tidak mencantumkan model apa pun. Muat sebuah model di sana, lalu tekan <strong>Periksa koneksi</strong>."
+      },
+      {
+        "term": "Model lokal sibuk — pesan baru menunggu gilirannya",
+        "meaning": "Permintaan orang lain sedang berjalan di komputer itu. Permintaan Anda berjalan berikutnya."
+      },
+      {
+        "term": "Model lokal tidak dibagikan dengan tim Anda",
+        "meaning": "Agen berjalan di komputer rekan kerja yang belum mereka bagikan dengan tim. Hanya mereka yang dapat membagikannya."
+      },
+      {
+        "term": "Pilih lagi",
+        "meaning": "Model berubah atau keluar dari server. Pilih lagi di kolom model agen dan simpan."
+      },
+      {
+        "term": "Keluar, Dimatikan di, Tidak aktif",
+        "meaning": "Untuk Codex dan Claude Code: masuk lagi, nyalakan kembali <strong>Tersedia untuk tim</strong>, atau pasang programnya. Lihat <agents>Jalankan di Codex atau Claude Code</agents>."
+      },
+      {
+        "term": "Dijeda",
+        "meaning": "Seseorang menekan <strong>Jeda model lokal</strong>, atau pemilik komputer menjedanya. Lanjutkan di sana."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Agen di komputer Anda tidak pernah beralih ke model cloud. Jika komputer mati, agen memberi tahu Anda alasannya dan menunggu.",
+      "Codex dan Claude Code bukan model lokal. Keduanya berjalan di cloud OpenAI dan Anthropic dengan paket Anda.",
+      "Sebuah komputer yang ditambahkan ke dua organisasi menyimpan server model dan izin yang terpisah untuk masing-masing.",
+      "Hingga 32 server model dapat disimpan untuk setiap tim pada sebuah komputer.",
+      "Mengubah alamat server atau menghapusnya berarti memilih ulang model agen; model itu tidak pernah berpindah ke server lain dengan sendirinya."
+    ]
+  }
+}
