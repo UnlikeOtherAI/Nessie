@@ -1,0 +1,98 @@
+{
+  "intro": "トリガーは、誰かが頼まなくてもエージェントを起動します。平日の毎朝9時、15分ごと、メールが届いたとき、チケットが列へ移動したとき、ドキュメントが保存されたときなどです。エージェントは作業を行い、見つけた内容を指定した場所に投稿します。新しいことがなければ、何もしません。",
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>会話で依頼します。</strong> エージェントに何を、いつ行うかを伝えます（例：「毎週月曜の8:00に、先週のチケットを要約して」）。すると、スケジュールも自動で保存されます。",
+      "エージェントのページ → <strong>Schedule</strong> → <strong>New trigger</strong>：このエージェントを起動するすべてのトリガーが表示されます。",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>：チーム内のすべてのトリガーを、エージェント、プロジェクト、種類、状態で絞り込めます。",
+      "あなたの<strong>パーソナルアシスタント</strong>との会話 → <strong>Triggers</strong>：自分のパーソナルアシスタント用に設定したトリガーです。あなたにしか表示されません。",
+      "プロジェクトボードの列の設定、ドキュメントフォルダー、メールボックスのメール設定には、そこで使えるトリガーが表示されます。対象は、チケットの変更、ドキュメントの変更、メールの受信です。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "共有エージェントのトリガーは、組織のオーナーまたは管理者が設定し、変更します。会話でエージェントに依頼すれば、誰でも自分用の予定を登録できます。",
+      "トリガーの投稿先のチャンネルに、エージェントがすでに参加している必要があります。チケットとドキュメントのトリガーは公開プロジェクトチャンネルに投稿するため、作業を閲覧できる人は、その作業に関するエージェントのスレッドも読めます。"
+    ]
+  },
+  "types": {
+    "title": "エージェントを起動できるもの",
+    "items": [
+      "<strong>Schedule</strong>：指定した時刻に1回だけ、または「<strong>Weekdays 9:00</strong>」のような繰り返しのスケジュールで実行します。タイムゾーンは選べます。",
+      "<strong>Interval</strong>：数分ごとに実行します。最初の実行時刻を選べ、必要に応じて<strong>Stop after</strong>の時刻まで続けられます。",
+      "<strong>Event</strong>：Nessie内で何かが起きたときに実行します。例：タスクの状態の変更、ワークフローの完了、チームのFacebookページまたはInstagramアカウントへの新しいコメント、ニュースレターの開封。",
+      "<strong>Webhook</strong>：ほかのサービスが、このトリガー専用のキーを使ってNessieを呼び出したときに実行します。",
+      "<strong>Ticket change</strong>：誰かがチケットを作業開始の列へ移動したときに実行します。チケットごとに、専用の作業スレッドができます。",
+      "<strong>Document change</strong>：エージェントが監視しているプロジェクトドキュメントを、誰かが保存した後に実行します。エージェントはスレッドで変更を確認します。",
+      "<strong>Email received</strong>：メールボックスにメールが届いたときに実行します。<strong>Review email</strong>、<strong>Prepare a reply</strong>、<strong>Reply automatically</strong>のいずれかを選びます。",
+      "<strong>Manual</strong>：誰かが<strong>Run now</strong>を押したときだけ実行します。"
+    ]
+  },
+  "schedule": {
+    "title": "エージェントをスケジュールに載せる",
+    "steps": [
+      "エージェントのページを開き、<strong>Schedule</strong> → <strong>New trigger</strong>の順に選びます。",
+      "<strong>Trigger name</strong>に名前を入力します（例：「朝の配信確認」）。<strong>Trigger type</strong>では<strong>Schedule</strong>を選びます。",
+      "<strong>Agent</strong>を確認し、投稿先の<strong>Channel</strong>を選びます。",
+      "<strong>Schedule mode</strong>で、<strong>One-off</strong>を選び、<strong>Run at</strong>で時刻を指定します。繰り返す場合は<strong>Cron</strong>を選びます。",
+      "繰り返しのスケジュールでは、<strong>Repeats</strong>から<strong>Hourly</strong>、<strong>Daily 9:00</strong>、<strong>Weekdays 9:00</strong>、<strong>Weekly Mon 9:00</strong>、<strong>Monthly 1st 9:00</strong>のいずれかを選び、<strong>Timezone</strong>を確認します。ほかの時間を指定したい場合は<strong>Advanced</strong>を使います。選択肢の下の表示で、実行タイミングを確認できます。",
+      "普段は何も見つからないことが多いチェックの場合は、<strong>Roll quiet runs into one status message</strong>を有効にします。新しいことがない実行では、メッセージを追加せず、最後のメッセージを書き換えます。",
+      "<strong>Create trigger</strong>を押します。"
+    ],
+    "instructions": "エージェントは起動するたびに、自分の指示に従って作業します。定期実行で何をすべきかは、指示の中に書いておきます。または会話でエージェントに依頼すると、作業内容とスケジュールがまとめて保存されます。",
+    "figureAlt": "トリガーの作成画面：Europe/Londonのタイムゾーンで、平日の9:00に繰り返すCronスケジュール",
+    "figureCaption": "スケジュールの例：繰り返すタイミング、タイムゾーン、新しいことがない実行を静かに済ませるかどうかを設定します。"
+  },
+  "chat": {
+    "title": "会話からスケジュールを設定する",
+    "items": [
+      "どのエージェントにも、後で実行することや繰り返し実行することを依頼できます。タイムゾーンがわからない場合は、エージェントが尋ねます。",
+      "決まった時刻に正確なメッセージを送るよう依頼できます。例：リマインダーやチームへの連絡。その場合、エージェントはメッセージを一字一句そのまま保存します。",
+      "「何をスケジュールしていますか？」と尋ねると一覧が表示されます。停止したいものは、キャンセルを依頼します。スケジュールはエージェントのトリガーにも表示されます。"
+    ]
+  },
+  "manage": {
+    "title": "トリガーの実行、一時停止、修正",
+    "items": [
+      "<strong>Run now</strong>を押すと、すぐに実行されます。実行結果は<strong>Recent deliveries</strong>に表示されます。",
+      "<strong>Pause</strong>を押すと、<strong>Resume</strong>を押すまで停止します。<strong>Edit</strong>を押すと、内容を変更できます。",
+      "<strong>Delete trigger</strong>を押すと、完全に削除されます。一度実行されたトリガーは削除できません。その場合は一時停止してください。",
+      "スケジュールが自動的に停止した場合、そのページに理由と対処法が表示されます。原因を解消したら、<strong>Reauthorise</strong>で、あなたとして再び開始できます。"
+    ]
+  },
+  "words": {
+    "title": "表示される状態の意味",
+    "items": [
+      "<strong>Active</strong>：次の時刻またはイベントで実行されます。",
+      "<strong>Paused</strong>：誰かが一時停止したか、<strong>Stop after</strong>の時刻を過ぎています。",
+      "<strong>Error</strong>：最後の実行が失敗しました。理由はページに表示されます。",
+      "<strong>Needs reauthorisation</strong>：例えばサインイン情報が変わったことで、実行者を証明できなくなっています。再認証すると再開します。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "スケジュールは、設定した本人の権限で実行されます。その人が組織、チーム、またはチャンネルから離れると、スケジュールは停止し、その旨が表示されます。",
+      "スケジュールされた実行は、例外があったときだけ報告します。新しいことがなければ、エージェントは投稿せずに終わることがあります。",
+      "パーソナルアシスタントのトリガーは、あなただけのものです。投稿先は、あなたとアシスタントとの会話だけです。",
+      "組み込みエージェントは独自のトリガーを持ちません。代わりに、パーソナルアシスタントまたは自分のエージェントに依頼してください。",
+      "ワークフローとバッチジョブは、トリガーと並んで<strong>Admin</strong> → <strong>Automations</strong>にあります。",
+      "会話、承認、実行の停止については、<conversations>エージェントとの作業</conversations>をご覧ください。"
+    ]
+  },
+  "sentry": {
+    "title": "Sentryの問題をバグチケットにする",
+    "steps": [
+      "プロジェクトボードに、監視する領域ごとにエピックを3つ作成します（例：Bugs - Admin、Bugs - API、Bugs - Apps）。トリアージ用のエージェントを作成し、そのモデルを選びます。",
+      "エージェントのページを開き、<strong>Schedule</strong> → <strong>New trigger</strong>の順に選びます。<strong>Webhook</strong>を選び、<strong>Webhook source</strong>で<strong>Sentry</strong>を選びます。",
+      "<strong>Nessie project</strong>、<strong>Board</strong>、バグの<strong>Ticket type</strong>を選びます。<strong>Route Sentry projects to epics</strong>で、Sentryのプロジェクトのスラッグをそれぞれ入力し、対応するエピックを選びます。",
+      "通信量を抑えるため、<strong>New and regressed issues</strong>を選んだままにします。<strong>Every error event</strong>には、Sentry BusinessまたはEnterpriseプランと、エラーのWebhookの購読が必要です。",
+      "Sentryで内部インテグレーションを作成します。そのクライアントシークレットを<strong>Sentry client secret</strong>に貼り付け、<strong>Create trigger</strong>を押します。表示される<strong>Webhook URL</strong>をSentryにコピーし、issueのWebhookを購読します。",
+      "Nessieの<strong>Apps</strong>で、プロジェクト共有の読み取り専用Sentryインテグレーショントークンを接続し、審査済みの読み取りツールをエージェントに許可します。エージェントの<strong>Access</strong>タブで、<strong>Read Ticket</strong>と<strong>Update Ticket</strong>を有効にします。投稿先のプロジェクトのチャンネルを使い、調査結果を追記する際は既存の説明を残すようエージェントに伝えます。"
+    ],
+    "limits": "Sentryのissueごとに、チケット1件と初回の分析が作成されます。同じイベントが繰り返されても、チケットの受付記録を更新するだけで、モデルは再実行されません。再発したissueは、UTCの1日につき1件まで追加の分析を行えます。人がチケットに加えた変更はそのまま残ります。ただし、異なるissueが多数発生すると、分析も多数実行されます。必要に応じて、エージェントとチームの支出の上限を設定してください。",
+    "recovery": "チケットが表示されない場合は、トリガーの配信履歴を確認してください。アクセス権を回復するか、投稿先を修正すると、保存済みの配信が再試行されます。テストはSentryから行ってください。Run nowは利用できません。シークレットを変更するには、新しい値を貼り付けてSave client secretを押します。保存されたシークレットは、二度と表示されません。"
+  }
+}
