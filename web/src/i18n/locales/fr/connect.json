@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "L’adresse",
+    "intro": "Chaque application d’IA se connecte à Nessie à une seule adresse :",
+    "summary": "C’est tout ce dont elles ont besoin. La connexion, l’enregistrement de l’application et le choix de ce qu’elle peut faire se déroulent tous dans Nessie, sur un écran qui indique le nom de l’application et l’endroit où elle vous renverra. Vous ne copiez jamais de clé ni de jeton.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> est le même serveur, à son adresse d’API, celle que Nessie affiche sous Réglages › Sécurité ; les deux fonctionnent. Vous faites tourner Nessie vous-même ? Utilisez votre propre adresse d’API suivie de <code>/mcp</code>."
+  },
+  "chatgpt": {
+    "steps": [
+      "Ouvrez <plugins>Plugins ChatGPT</plugins>, sélectionnez le bouton plus, puis <strong>Ajouter un serveur MCP personnalisé</strong>.",
+      "Nommez-le <strong>Nessie</strong>, et sous <strong>Connexion</strong>, saisissez <code>{{endpoint}}</code>.",
+      "Choisissez OAuth pour l’authentification. ChatGPT s’enregistre lui-même auprès de Nessie ; il n’y a rien d’autre à remplir.",
+      "Confirmez l’avertissement sur les serveurs personnalisés, puis choisissez <strong>Créer comme plugin</strong>.",
+      "ChatGPT ouvre Nessie. Connectez-vous si l’on vous le demande, choisissez ce qu’il peut faire, puis appuyez sur <strong>Autoriser</strong>."
+    ],
+    "plans": "La possibilité d’ajouter un serveur personnalisé dépend de votre offre ChatGPT et, dans un espace de travail d’entreprise, de ce que ses administrateurs autorisent. OpenAI modifie ces commandes de temps à autre ; si les vôtres diffèrent, suivez <openai>les étapes actuelles d’OpenAI</openai> avec l’adresse ci-dessus."
+  },
+  "claude": {
+    "intro": "Dans claude.ai, l’application de bureau ou l’application mobile :",
+    "steps": [
+      "Rendez-vous dans <strong>Personnaliser › Connecteurs</strong> et sélectionnez <strong>Ajouter un connecteur personnalisé</strong>.",
+      "Saisissez <code>{{endpoint}}</code> comme URL du serveur. Laissez vides l’identifiant client OAuth et le secret.",
+      "Si Claude demande comment il doit s’identifier, choisissez <strong>Enregistrer automatiquement</strong>.",
+      "Sélectionnez <strong>Connecter</strong>. Claude ouvre Nessie, où vous choisissez ce qu’il peut faire et appuyez sur <strong>Autoriser</strong>."
+    ],
+    "teamPlans": "Avec une offre Team ou Enterprise, un propriétaire ajoute le connecteur une seule fois, sous <strong>Réglages de l’organisation › Connecteurs</strong>, puis chaque personne le connecte avec son propre compte Nessie. Guide d’Anthropic : <anthropic>Ajouter un connecteur absent du répertoire</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Exécutez ensuite <code>/mcp</code> dans une session et choisissez de vous authentifier ; Claude Code ouvre votre navigateur. N’ajoutez pas vous-même d’en-tête <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Tout autre client MCP",
+    "body": "Nessie parle HTTP en flux continu et le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client, jetons de renouvellement et indicateurs de ressource. Un client qui prend en charge les serveurs distants avec OAuth n’a besoin que de l’adresse. Un agent en ligne de commande qui ne peut pas ouvrir de navigateur s’associe à la place avec un code court ; voir <mcp>MCP et outils connectés</mcp>."
+  },
+  "decide": {
+    "heading": "Ce que vous décidez lors de la connexion",
+    "intro": "L’application travaille dans Nessie en tant que vous, et n’atteint que ce que vous pouvez atteindre. Sur l’écran d’autorisation, vous choisissez :",
+    "items": [
+      "<strong>Ce qu’elle peut faire.</strong> Lire et modifier des tableaux, lire des documents et les écrire sous forme de brouillons, lire Clients, travailler dans Clients, écrire à des clients et gérer le site web de votre équipe. Écrire à des clients et gérer le site web sont désactivés, sauf si vous les activez. Publier un document n’est jamais une autorisation : l’application peut seulement le demander, et vous approuvez chaque publication.",
+      "<strong>Quelles équipes.</strong> L’équipe dans laquelle vous êtes, et toute autre équipe de votre organisation que vous cochez. L’application travaille dans une équipe à la fois et ne déplace jamais rien d’une équipe à l’autre."
+    ],
+    "lifetime": "Une connexion dure 90 jours. Ensuite, connectez de nouveau l’application."
+  },
+  "can": {
+    "heading": "Ce qu’elle peut faire",
+    "items": [
+      "<strong>Tickets :</strong> trouver des projets et des tableaux, créer, modifier et déplacer des tickets, commenter, joindre des fichiers, et gérer les libellés, les types de tickets et les listes de contrôle.",
+      "<strong>Documents :</strong> lire vos espaces de connaissances, rédiger et modifier des documents et des tableurs, et vous demander d’en publier un.",
+      "<strong>Clients :</strong> lire et traiter la boîte de réception clients par e-mail, SMS, Facebook, Instagram et chat du site web ; gérer les contacts et les listes de contacts ; préparer des campagnes de newsletter, qu’une personne envoie toujours ; et lire les soumissions des formulaires de contact."
+    ],
+    "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
+  },
+  "manage": {
+    "heading": "Voir et déconnecter ce que vous avez connecté",
+    "body": "Chaque application connectée est listée dans Nessie sous <strong>Réglages › Sécurité › Programmes connectés en votre nom</strong>, avec ce qu’elle peut faire, les équipes qu’elle atteint et sa dernière utilisation. Révoquer y met fin immédiatement. Un propriétaire de l’organisation voit toutes les connexions de l’organisation et peut désactiver entièrement les connexions, sous <strong>Admin › Sécurité › Programmes connectés au nom de personnes</strong>."
+  },
+  "trouble": {
+    "heading": "En cas de problème",
+    "items": [
+      "<strong>« Reconnectez Nessie. »</strong> Les 90 jours sont écoulés, la connexion a été révoquée, ou vous vous êtes déconnecté partout. Retirez Nessie de l’application, puis ajoutez-le de nouveau.",
+      "<strong>« Cette demande de connexion a expiré ou a déjà reçu une réponse. »</strong> L’écran d’autorisation attend dix minutes. Recommencez la connexion depuis l’application.",
+      "<strong>Un outil indique qu’une autorisation manque.</strong> Vous ne l’avez pas cochée lorsque vous avez autorisé l’application. Révoquez la connexion, puis reconnectez-vous en la cochant.",
+      "<strong>« Cette connexion ne peut plus atteindre l’équipe… »</strong> Vous avez quitté cette équipe. Les autres équipes de la connexion continuent de fonctionner ; reconnectez-vous pour la rajouter."
+    ]
+  },
+  "discover": {
+    "heading": "Pour les agents et outils qui découvrent des serveurs",
+    "intro": "Nessie publie les documents standard que recherche un agent :",
+    "catalogs": "<code>{{catalog}}</code> et <code>{{apiCatalog}}</code> — le catalogue IA, qui désigne la carte du serveur à <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> et <code>{{authorizationServer}}</code> — la manière de se connecter (RFC 9728 et RFC 8414). Un appel non authentifié au point d’entrée MCP renvoie vers le premier.",
+    "registry": "<code>{{registryName}}</code> dans le registre officiel MCP.",
+    "llms": "<code>{{llms}}</code> — cette page et le reste de la documentation, à lire par un modèle de langage."
+  }
+}

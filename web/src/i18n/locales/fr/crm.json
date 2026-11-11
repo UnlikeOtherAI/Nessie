@@ -1,0 +1,69 @@
+{
+  "intro": "Vos clients vous écrivent partout : le chat de votre site web, Facebook, Instagram, la boîte partagée, un SMS. Quelqu’un doit tout lire, répondre aux questions simples, relancer les plus difficiles et se souvenir de qui a dit quoi. Dans Nessie, cela se passe dans une seule boîte de réception que votre équipe et vos agents partagent, avec une fiche unique pour chaque client.",
+  "video": {
+    "label": "La Boîte d’envoi de Clients : une personne ouvre un message préparé par un agent, lit pourquoi l’agent a choisi ce bar, l’envoie, puis renvoie le message suivant à l’agent avec une note.",
+    "caption": "Un agent a préparé une présentation pour chaque bar des environs. Chacun attend dans la Boîte d’envoi avec ses raisons, jusqu’à ce qu’une personne l’envoie, le planifie ou le renvoie."
+  },
+  "people": {
+    "title": "Personnes et agents dans la même boîte de réception",
+    "text": "Chaque conversation arrive dans <strong>Clients</strong>, quel que soit le canal par lequel elle est arrivée. Vous décidez de ce que l’agent de chaque canal peut faire : aider lorsqu’on le lui demande, rédiger chaque réponse pour qu’une personne l’approuve, ou répondre de lui-même. Toute personne peut appuyer sur <strong>Prendre le relais</strong> pour une conversation, y répondre elle-même puis la rendre à l’agent. Lorsque l’agent a un doute, il demande de l’aide dans la conversation au lieu de deviner.",
+    "figure": {
+      "alt": "Une conversation Facebook dans la boîte de réception Clients après Prendre le relais, avec Reprendre les réponses automatiques au-dessus des messages et la zone de réponse en dessous.",
+      "caption": "Après Prendre le relais, vous répondez vous-même ; Reprendre les réponses automatiques rend la conversation à l’agent."
+    },
+    "guide": "Comment répondre, assigner et transmettre : <guide>le guide de la boîte de réception Clients</guide>."
+  },
+  "crm": {
+    "title": "Une fiche pour chaque client",
+    "text": "Les personnes et les entreprises, avec leurs champs, leurs e-mails et numéros, leur étape dans le cycle de vie et chaque conversation rattachée à la fiche. Toute personne qui vous écrit devient d’elle-même un contact ; ajoutez les autres à la main, depuis un tableur ou depuis vos relations LinkedIn. Les agents lisent et mettent à jour les mêmes fiches que la personne pour laquelle ils travaillent : un prospect trouvé par une recherche et une question posée sur le site aboutissent donc sur la même fiche.",
+    "guide": "Comment importer, tenir des listes et supprimer les doublons : <guide>Contacts et CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat du site, Facebook, Instagram et SMS",
+    "text": "Installez une bulle de chat sur votre site web en quelques minutes : choisissez sa couleur et son message d’accueil, sélectionnez les dossiers dans lesquels l’agent peut puiser ses réponses, puis collez une seule ligne de code. Reliez votre page Facebook et votre compte Instagram, et leurs messages privés arrivent dans la même boîte de réception. Un numéro de mobile qui vous appartient fait arriver aussi les SMS. WhatsApp est en préparation.",
+    "figure": {
+      "alt": "La page de conception du chat du site web, avec les étapes à gauche et un aperçu en direct de la bulle et du panneau de chat à droite.",
+      "caption": "Concevez le chat du site web et voyez-le comme les visiteurs, puis copiez une seule ligne de code."
+    },
+    "guide": "Étape par étape pour chaque canal : <guide>Connecter les canaux clients</guide>."
+  },
+  "mailboxes": {
+    "title": "Boîtes partagées",
+    "text": "Reliez les adresses que votre entreprise utilise déjà — <code>ventes@</code>, <code>assistance@</code>, <code>reservations@</code> — et toute l’équipe y répond depuis Clients. Pour les e-mails, l’agent prépare la réponse et une personne appuie sur Envoyer : rien ne quitte l’adresse de votre entreprise sans qu’une personne l’ait lu."
+  },
+  "support": {
+    "title": "Assistance client à partir de vos propres documents",
+    "text": "Versez ce que vous savez dans Documents : les horaires d’ouverture, la politique de retour, les tarifs, les réponses aux vingt questions que vous recevez chaque jour. L’agent du chat du site répond à partir des dossiers que vous avez choisis, et uniquement à partir de ceux-ci. Ce à quoi il ne peut pas répondre est transmis à votre équipe."
+  },
+  "translation": {
+    "title": "Toutes les langues",
+    "text": "Un client écrit en japonais ; vous le lisez en français d’un seul clic sur <strong>Traduire le message</strong>, et votre réponse repart dans la langue du client. Un message de prospection est traduit pour chaque personne dans la langue que sa fiche de contact indique, et vous voyez chaque traduction avant son envoi. Les langues que parle chaque collègue sont un réglage, et non une supposition."
+  },
+  "newsletter": {
+    "title": "Newsletters, prospection et Boîte d’envoi",
+    "text": "Composez une newsletter à partir de blocs, testez-la dans votre propre boîte de réception, puis envoyez-la à une liste de contacts depuis votre propre messagerie, et voyez ensuite qui l’a ouverte, cliquée ou s’est désabonné. Pour un message court destiné à beaucoup de personnes — le magasin est fermé le lundi —, un lot de prospection part par SMS ou par e-mail et fait arriver chaque réponse dans la boîte de réception. Et lorsque vous demandez à un agent d’écrire à chaque café qu’il a trouvé, chaque message attend dans la Boîte d’envoi avec les raisons de l’agent, jusqu’à ce que vous appuyiez sur Envoyer.",
+    "figure": {
+      "alt": "La fenêtre Examiner et envoyer d’un lot de prospection, avec son canal, ses destinataires, les personnes laissées de côté et un message type dans chaque langue.",
+      "caption": "Avant l’envoi d’un lot de prospection, vous voyez ce que dira chaque langue et qui est laissé de côté."
+    },
+    "guide": "Lisez <newsletters>Newsletters et formulaires</newsletters> et <outreach>Prospection et Boîte d’envoi</outreach>."
+  },
+  "social": {
+    "title": "Réseaux sociaux, par l’intermédiaire d’un navigateur",
+    "text": "Les agents disposent de <browsers>navigateurs</browsers> — dans le cloud, ou sur un ordinateur qui vous appartient. Connectez une fois le compte Facebook, Instagram ou TikTok de l’entreprise dans le navigateur de l’équipe, donnez à l’agent marketing l’accès au navigateur, et il y travaille comme vous le feriez : il publie les messages que vous avez approuvés, répond aux commentaires avec votre ton, et vous rend compte."
+  },
+  "start": {
+    "title": "Démarrer en un après-midi",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Essayer Clients gratuitement pendant un mois</strong>.",
+      "Sous <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong>, ajoutez un <channels>chat de site web ou votre page Facebook</channels>.",
+      "Affectez un agent au canal et choisissez <strong>Brouillons à approuver</strong>, afin de voir chaque réponse avant son envoi.",
+      "<crm>Importez vos contacts</crm> depuis un tableur, et placez les habitués dans une liste.",
+      "Envoyez à cette liste son premier <outreach>message de prospection</outreach> ou sa <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Découvrez comment cela se déroule pour un <restaurant>restaurant</restaurant>, une <shop>boutique</shop>, un <hotel>hôtel</hotel> ou une <escapeRoom>salle d’évasion</escapeRoom>, ou lisez comment le <sales>service commercial</sales> fonctionne sur les mêmes canaux.",
+    "cta": "Demander une invitation"
+  }
+}
