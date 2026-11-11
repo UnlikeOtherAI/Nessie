@@ -19,7 +19,7 @@
       "<strong>Prihlasuje osoba, nie agent.</strong> Otvoríte prehliadač tímu zo svojej vlastnej konverzácie, prihlásite sa do účtu tak, ako to vždy robíte, a potvrdíte, že prihlásenie je zdieľané s tímom. Odvtedy agenti s prístupom k prehliadaču pracujú v tomto účte.",
       "<strong>Heslá zostávajú pri ľuďoch.</strong> Keď stránka žiada heslo alebo kód, zadá sa cez bezpečnú kartu zadania. Agent ho nikdy nevidí a v konverzácii sa nikdy neobjaví.",
       "<strong>Osobné zostáva osobné.</strong> Vaše vlastné účty — váš osobný e-mail, vaša banka — sú osobným prihlásením, používaným iba vo vašej súkromnej konverzácii s vlastnými agentmi. Nikto iný v tíme sa k nim nedostane.",
-      "<strong>Jeden prepínač na agenta.</strong> Prístup k prehliadaču je prepínač na karte Prístup agenta. Agent bez neho prehliadač nikdy neotvorí."
+      "<strong>Jeden prepínač na agenta.</strong> Prístup k prehliadaču je prepínač v časti <strong>Rozšírené</strong> → <strong>Prístup</strong> agenta. Agent bez neho prehliadač nikdy neotvorí."
     ]
   },
   "control": {
