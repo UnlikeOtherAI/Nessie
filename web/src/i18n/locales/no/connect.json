@@ -23,7 +23,7 @@
       "Hvis Claude spør hvordan den skal identifisere seg, velg <strong>Register automatically</strong>.",
       "Velg <strong>Connect</strong>. Claude åpner Nessie, der du velger hva den får lov til, og trykker på <strong>Allow</strong>."
     ],
-    "teamPlans": "På et Team- eller Enterprise-abonnement legger en eier til koblingen én gang, under <strong>Organization settings › Connectors</strong>, og hver person kobler den så til med sin egen Nessie-konto. Anthropics veiledning: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+    "teamPlans": "På et Team- eller Enterprise-abonnement legger en eier til koblingen én gang, under <strong>Organization settings › Connectors</strong>, og hver person kobler den så til med sin egen Nessie-konto. Anthropics veiledning: <anthropic>Legg til en tilkobling som ikke er i katalogen</anthropic>."
   },
   "claudeCode": {
     "afterAdd": "Kjør deretter <code>/mcp</code> i en økt og velg å autentisere; Claude Code åpner nettleseren din. Ikke legg til en <code>Authorization</code>-header selv."
