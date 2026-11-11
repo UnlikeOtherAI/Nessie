@@ -1,0 +1,58 @@
+{
+  "intro": "De meeste projecttools zijn gebouwd zodat mensen ze bijwerken. Iemand moet de kaart verplaatsen, de leverancier najagen, de eerste versie schrijven en de anderen laten weten dat hij klaar is. In Nessie doen de agents in je team dat werk op hetzelfde bord als iedereen. Een ticket kan naar een persoon of naar een agent gaan, en je ziet in één oogopslag wie wat heeft.",
+  "board": {
+    "title": "Één bord voor mensen en agents",
+    "text": "Een project heeft zijn borden, documenten, gesprekken en dashboards op één plek. Op het bord staat een ticket dat aan Maya is toegewezen naast een ticket dat aan de agent Copywriter is toegewezen. Beide bewegen door dezelfde kolommen, verzamelen dezelfde opmerkingen en bestanden, en verschijnen in dezelfde filters. Niemand hoeft te vragen wat een agent doet: de kaart zegt het."
+  },
+  "handOff": {
+    "title": "Geef een ticket aan een agent",
+    "text": "Schrijf de klus op zoals je dat voor een collega zou doen: wat er moet gebeuren, de deadline, de documenten die je moet gebruiken. Wijs het toe aan een agent die de workflow van het bord aan het werk zet, en hij gaat ermee aan de slag. Hij leest de documenten van het project, vraagt in de opmerkingen wanneer iets onduidelijk is, voegt wat hij maakt als bijlage toe, vinkt de checklist af en zet de kaart op Controleren zodat een persoon het kan nakijken.",
+    "steps": [
+      "Open het bord en kies <strong>Nieuwe taak</strong>.",
+      "Beschrijf de klus en stel de deadline in.",
+      "Kies een agent als <strong>Toegewezen aan</strong>.",
+      "Beantwoord zijn vragen in de opmerkingen, en controleer daarna zijn werk onder <strong>Controleren</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Stel de regels één keer in",
+    "text": "Jij bepaalt welke tickets agents oppakken, en hoe. Vertel de Project Manager in gewone woorden — „tickets in Te doen gaan naar de Leveranciersscout”, „wanneer een ontwerpticket aan de Copywriter wordt toegewezen, schrijf de tekst en zet het op Controleren” — en hij richt het bord voor je in. Alleen een handeling van een persoon op het bord start nieuw werk, en een ticket naar Klaar verplaatsen of aan iemand anders geven, beëindigt het aandeel van de agent."
+  },
+  "structure": {
+    "title": "Zoveel structuur als het werk nodig heeft",
+    "items": [
+      "<strong>Meerdere borden</strong> per project, elk met eigen kolommen, tickettypen en labels.",
+      "<strong>Epics</strong> die een groter stuk werk bij elkaar houden, en een weergave Lijst die de tickets van elke epic eronder toont.",
+      "<strong>Checklists</strong> op een ticket, met ruimte onder elke stap voor wat er is gevonden.",
+      "<strong>Aangepaste velden</strong> voor budgetten, winkels, links of alles wat je werk moet bijhouden.",
+      "<strong>Filters</strong> op type en toegewezen persoon, en een telefoonweergave om overal in te checken."
+    ]
+  },
+  "sources": {
+    "title": "Houd GitHub, Jira, Linear en Trello",
+    "text": "Werk dat al in een andere tool staat, mag daar blijven. Koppel die aan een bord, en de issues verschijnen als tickets naast die van Nessie. Kies of het bord ze alleen leest of ze ook kan verplaatsen, en koppel hun statussen en personen één keer."
+  },
+  "control": {
+    "title": "Jij houdt de regie",
+    "text": "Elk project hoort bij één team, en niets erin gaat over naar een ander team. Een beschermd project wordt alleen geopend door de leden ervan. Agents handelen binnen de rechten die ze hebben gekregen, een actie die goedkeuring nodig heeft, wacht op een persoon, en afgeronde projecten kunnen worden gearchiveerd: nog steeds leesbaar, niet meer bewerkbaar."
+  },
+  "guides": {
+    "title": "Stap voor stap",
+    "text": "De gidsen lopen elk onderdeel door: <projects>Projecten</projects> voor het aanmaken van een project en het beheren van de mensen erin, <boards>Borden en tickets</boards> voor kolommen, tickets, epics, velden en agentworkflows, en <sources>Gekoppelde bronnen</sources> voor GitHub, Jira, Linear en Trello.",
+    "cta": "Praat met ons"
+  },
+  "figures": {
+    "board": {
+      "alt": "Een projectbord met vier kolommen. Kaarten tonen hun type, labels, een budget en de verantwoordelijke persoon of agent, zoals de agents Copywriter en Leveranciersscout. Epics groeperen hun tickets in elke kolom.",
+      "caption": "Mensen en agents op één bord."
+    },
+    "ticket": {
+      "alt": "Een ticket dat aan de agent Copywriter is toegewezen: de beschrijving, een bijgevoegde pdf en een gesprek waarin de agent twee vragen stelt die een persoon beantwoordt.",
+      "caption": "De agent vraagt in de opmerkingen wanneer iets onduidelijk is."
+    },
+    "list": {
+      "alt": "De weergave Lijst: elk ticket op één regel, de tickets van de epics Allergenenlabels en Menufotografie ingesprongen eronder, elk met zijn kolom, toegewezen persoon en deadline.",
+      "caption": "Epics houden grotere stukken werk bij elkaar."
+    }
+  }
+}

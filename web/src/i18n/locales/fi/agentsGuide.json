@@ -1,0 +1,240 @@
+{
+  "intro": "Agentti on tekoälykollega, jolla on nimi, ohjeet, malli ja sinun sallimasi työkalut. Päätät, mitä se tekee, mitä se saa käyttää ja kuka voi työskennellä sen kanssa. Sen jälkeen se työskentelee keskusteluissasi, kanavillasi ja projekteissasi ja kysyy henkilöltä ennen mitään, mikä sitä vaatii.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Vasemman reunan <strong>Ylläpito</strong> → <strong>Agentit</strong>. Luettelossa on kolme välilehteä: <strong>Omat</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>.",
+      "<strong>Uusi agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa uuden.",
+      "Valitse agentti luettelosta avataksesi sen sivun. Sivun <strong>Avaa keskustelu</strong> puhuu sille.",
+      "Keskustelussa yhden agentin kanssa otsikkopalkin <strong>Avaa agentin sivu</strong> avaa sen sivun. Pienellä näytöllä se on kohdassa <strong>Lisätoiminnot</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Agenttien kolme tyyppiä",
+    "items": [
+      "<strong>Oma Personal Assistant.</strong> Jokaisella on oma. Sen keskustelu on vain sinun, ja siellä se toimii sinun oikeuksillasi: sinun dokumenttisi, tilisi ja projektisi.",
+      "<strong>Sisäänrakennetut agentit.</strong> Merkitty <strong>Nessien tarjoamaksi</strong> ja samanlaisia jokaisessa tiimissä. Jokaisella on sinun kanssasi yksityinen keskustelu, jossa se toimii oikeuksillasi, ja se muuttuu vain, kun Nessie päivitetään.",
+      "<strong>Omat agentit.</strong> Tiimisi luomat agentit. Yksityinen agentti näkyy kohdassa <strong>Omat</strong>, jaettu kohdassa <strong>Jaetut</strong>."
+    ],
+    "builtInIntro": "Sisäänrakennetut agentit ovat:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — suunnittelee ja asettaa agentteja ja agenttitiimejä kanssasi.",
+      "<strong>Delivery Manager</strong> — johtaa pyydettyä lopputulosta suunnittelun, asiantuntijatyön, tarkistuksen ja toimituksen läpi.",
+      "<strong>Project Manager</strong> — järjestää projektitauluja ja päättää, mitkä agentit työstävät tikettejä ja miten.",
+      "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
+      "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
+      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja."
+    ]
+  },
+  "designer": {
+    "title": "Luo agentti Agent Designerilla",
+    "intro": "Nopein tapa on kuvailla agentti ja antaa Agent Designerin asettaa se.",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Uusi agentti</strong>. Välilehti <strong>Luo</strong> on auki.",
+      "Kuvaile keskustelussa agentti omin sanoin: mihin se on tarkoitettu, kenen kanssa se työskentelee ja mitä sen ei koskaan pidä tehdä.",
+      "Agent Designer kysyy, mitä sen vielä pitää tietää, ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kuka voi käyttää sitä.",
+      "Muuta mitä tahansa luonnoksessa kohdalla <strong>Muokkaa tietoja</strong> tai jatka keskustelua. <strong>Aloita alusta</strong> tyhjentää sen.",
+      "Paina <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön."
+    ],
+    "continue": "<strong>Jatka keskustelussa</strong> siirtää keskustelun omaan keskusteluusi Agent Designerin kanssa luonnoksen mukana. Siellä se voi myös asettaa useita yhdessä toimivia agentteja ja näyttää suunnitelman ennen kuin mitään tallennetaan.",
+    "figureAlt": "Uusi agentti Luo-välilehdellä: Agent Designerin keskustelu toisella puolella ja luonnosagentti toisella",
+    "figureCaption": "Uusi agentti → Luo. Luonnos täyttyy, kun kuvailet agentin.",
+    "phoneAlt": "Uusi agentti puhelimella Agent Designerin keskustelun kanssa"
+  },
+  "advanced": {
+    "title": "Aseta jokainen vaihtoehto itse",
+    "steps": [
+      "Avaa <strong>Uusi agentti</strong> ja valitse välilehti <strong>Tarkemmat</strong>.",
+      "Kohdassa <strong>Tunnistetiedot</strong> anna sille <strong>Nimi</strong> ja <strong>Lyhyt kuvaus</strong>, joka näkyy sen nimen vieressä.",
+      "Kohdassa <strong>Mitä se tekee</strong> kirjoita sen <strong>Ohjeet</strong>: mihin se on tarkoitettu ja miten sen pitää työskennellä.",
+      "Kohdassa <strong>Malli</strong> valitse, kuinka kykenevän sen pitää olla.",
+      "Kohdassa <strong>Käyttöoikeudet</strong> kytke <strong>Jaettu tiimin kanssa</strong> päälle agentille, jota tiimisi voi käyttää kanavilla, tai jätä se pois, jolloin vain sinä voit käyttää sitä.",
+      "Kohdassa <strong>Työkalut ja sovellukset</strong> kytke pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu."
+    ],
+    "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
+  },
+  "page": {
+    "title": "Agentin sivu",
+    "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
+    "items": [
+      "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee.",
+      "<strong>Taidot</strong> — taidot, jotka ohjaavat sen työskentelyä.",
+      "<strong>Tehtävät</strong> — uudelleenkäytettävät tarkistuslistat, joita se käy läpi, kun tehtävät ovat päällä.",
+      "<strong>Aliagentit</strong> — asiantuntijat, joille se voi siirtää työtä.",
+      "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
+      "<strong>Tarkemmat</strong> — ne, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (keskustelut ja epäonnistuneet ajot), sitten tehtävien kytkin ja poistaminen."
+    ],
+    "header": "Sivun yläreunassa <strong>Avaa keskustelu</strong> puhuu agentille ja <strong>Julkaise Agent Storeen</strong> tarjoaa sen kopiota muille. Agentissa, jota et voi muokata, <strong>Luo oma kopio</strong> tekee sinulle oman kopion muokattavaksi. Nimen alla jokaisella välilehdellä sivu kertoo, mitä agentti tekee juuri nyt, <strong>Pysäytä</strong>-painikkeen kanssa kun se työskentelee, ja kuka sitä hallinnoi.",
+    "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
+    "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
+    "assistantTitle": "Hanki apua agentin muuttamiseen",
+    "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Korostettu <strong>Suunnitteluavustaja</strong> avautuu ensin. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Paneelin sulkeminen ja uudelleen avaaminen palaa Suunnitteluavustajaan ja säilyttää keskustelusi ja keskeneräisen viestin. Suunnitteluavustaja on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä."
+  },
+  "instructions": {
+    "title": "Kerro sille, mitä tehdä",
+    "items": [
+      "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina.",
+      "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
+      "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
+      "Pidä salaisuudet pois ohjeista ja dokumenteista: kuka tahansa, joka voi lukea agentin dokumentit, voi lukea ne."
+    ]
+  },
+  "access": {
+    "title": "Valitse, mitä se saa käyttää",
+    "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Jokainen kytkin tallentuu, kun painat sitä, ja osion oma kytkin kytkee koko osion päälle tai pois.",
+    "items": [
+      "<strong>Kuka voi käyttää sitä</strong> — onko agentti yksityinen vai jaettu tiimin kanssa ja kuka on sen omistaja.",
+      "<strong>Työkalut ja sovellukset</strong> — Nessien omat työkalut, kuten verkkohaku, dokumentit ja tiketit, sekä sovellukset, jotka tiimisi on yhdistänyt.",
+      "<strong>Pilviselain</strong> — antaa agentin käyttää verkkosivustoja tiimin selaimessa. Organisaation omistaja tai ylläpitäjä kytkee sen päälle. Katso <browsers>selaimia käyttävät agentit</browsers>.",
+      "<strong>Sähköposti</strong> — antaa agentille oman sähköpostiosoitteen.",
+      "<strong>Tietokoneet, sovellukset ja tutkimus</strong> — mihin tietokoneisiin se saa työskennellä, valitaan kunkin tietokoneen <strong>Agentit</strong>-välilehdeltä, mihin yhdistettyihin sovelluksiin kunkin sovelluksen <strong>Agentit, joilla on pääsy</strong> -kohdasta ja tutkimus tutkimuspalvelun sivulta. Jokainen rivi linkittää sinne."
+    ],
+    "check": "<strong>Tarkista käyttöoikeudet</strong> selittää selkeästi, mihin agentti yltää ja miksi.",
+    "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä.",
+    "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä, kytkimineen sen työkaluille ja yhdistetyille sovelluksille",
+    "figureCaption": "Käyttöoikeudet: jokainen kytkin tallentuu, kun painat sitä."
+  },
+  "email": {
+    "title": "Anna sille sähköpostiosoite",
+    "steps": [
+      "Avaa agentin <strong>Tarkemmat</strong>-välilehti, valitse <strong>Käyttöoikeudet</strong> ja siirry kohtaan <strong>Sähköposti</strong>.",
+      "Kirjoita <strong>Nimi ennen @-merkkiä</strong>. Nessie kertoo, onko se <strong>Vapaa</strong> vai <strong>Varattu</strong>.",
+      "Kytke <strong>Voi kirjoittaa sähköposteja lähetettäväksi sinun puolestasi</strong> päälle, jos sen pitää luonnostella vastauksia. Painat jokaisen kohdalla <strong>Lähetä</strong>.",
+      "Lue sen postia sen sähköpostiosoitteesta kohdassa <strong>Missä se työskentelee</strong> <strong>Tietoja</strong>-välilehdellä tai <strong>Avaa saapuneet</strong>. Viestit, jotka on siirretty kansioon <strong>Roskaposti</strong>, poistetaan seitsemän päivän kuluttua; <strong>Palauta saapuneisiin</strong> tuo yhden takaisin."
+    ],
+    "note": "Sähköposti riippuu siitä, miten Nessie on asennettu. Jos se ei ole käytössä, Käyttöoikeudet kertoo: <strong>Sähköposti ei ole vielä käytettävissä täällä.</strong>"
+  },
+  "phone": {
+    "title": "Sen ääni puhelimessa",
+    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puheääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Tiimin puhelinnumerot itse asetetaan Clientsissa; katso <crm>puhelinnumerot ja asiakaskanavat</crm>."
+  },
+  "model": {
+    "title": "Valitse sen malli",
+    "steps": [
+      "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
+      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso ajattelee tarkemmin ja maksaa enemmän samasta työstä.",
+      "Avaa <strong>Lisää asetuksia</strong> ajaaksesi agentin jollakin omalla mallillasi, asettaaksesi omalla mallillasi <strong>Ponnistelun</strong> (kuinka paljon malli ajattelee) ja <strong>Työskentelykontekstin</strong>, joka voi antaa agentin päättää, mitä se muistaa pitkissä tehtävissä."
+    ],
+    "notes": [
+      "Valitset tason, et koskaan mallia nimeltä. Nessieä käyttävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
+      "Tasojen takana olevat mallit riippuvat myös siitä, missä organisaatiosi sallii mallien toimia; katso <residency>Missä organisaatiosi mallit toimivat</residency>.",
+      "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
+      "Jos mallia ei ole asetettu sille, missä tiimin mallit saavat toimia, mallikenttä kertoo sen. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää muuttamaan, missä mallit toimivat.",
+      "Ajaaksesi sen mallilla, jota itse ylläpidät Ollaman tai toisen mallipalvelimen kautta omalla tietokoneellasi tai lähiverkossa, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>. Paikalliset mallit eivät koskaan siirry pilvipalveluntarjoajalle."
+    ],
+    "residency": {
+      "title": "Missä organisaatiosi mallit toimivat",
+      "intro": "Omistajat ja ylläpitäjät valitsevat, missä organisaation mallit saavat toimia. Jokainen taso käyttää silloin vain siellä isännöityjä malleja.",
+      "steps": [
+        "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>.",
+        "Kohdassa <strong>Missä mallit toimivat</strong> valitse <strong>Vain Eurooppa</strong>, <strong>Eurooppa ja Yhdysvallat</strong> tai <strong>Missä tahansa</strong>. Jokaisen valinnan kohdalla luetellaan mallit, jotka saat sen avulla.",
+        "Vahvista painamalla <strong>Vaihda</strong>. Agentit käyttävät uusia malleja seuraavasta ajostaan alkaen.",
+        "Kaventaaksesi valintaa yhdelle tiimille vaihda sivun yläreunassa <strong>Organisaatio</strong>-kohdasta tiimiin. Kytke päälle <strong>Lukitse, missä mallit toimivat kaikissa tiimeissä</strong>, jotta tiimit eivät voi valita omiaan."
+      ],
+      "words": [
+        "<strong>Vain Eurooppa</strong> — Euroopan unionissa isännöidyt mallit.",
+        "<strong>Eurooppa ja Yhdysvallat</strong> — lisää Yhdysvalloissa isännöidyt mallit.",
+        "<strong>Missä tahansa</strong> — lisää kaikki muut tarjoajat, mukaan lukien Kiinassa isännöidyt. Usein alhaisin hinta. Organisaatio, joka ei ole valinnut mitään, käyttää tätä.",
+        "<strong>Tällä Nessiellä ei ole mallia asetettuna tähän</strong> — tätä valintaa ei voi valita. Kysy Nessien ylläpitäjältä."
+      ],
+      "notes": [
+        "Tiimi voi valita organisaatiotaan kapeamman paikan, ei laajempaa.",
+        "Valinta koskee organisaation maksamia malleja. Henkilön oman tietokoneen malli pysyy hänen käytettävissään; <strong>Tekoäly ihmisten omilla tietokoneilla</strong> samalla sivulla sallii tai estää tämän asetuksen."
+      ]
+    },
+    "computer": {
+      "title": "Aja se Codexilla tai Claude Codella tietokoneellasi",
+      "intro": "Jos Codex tai Claude Code on asennettu ja kirjauduttu sisään tietokoneella, jonka yhdistit Nessieen, agenttisi voi vastata sillä. Agentti säilyttää ohjeensa, työkalunsa ja keskustelunsa Nessiessä; tietokoneellasi oleva ohjelma kirjoittaa jokaisen vastauksen omalla OpenAI- tai Anthropic-tilauksellasi.",
+      "before": "Ennen kuin aloitat: asenna Nessie Computer sille tietokoneelle ja yhdistä se tähän tiimiin (katso <computers>Nessie Computer</computers>), ja kirjaudu Codexiin tai Claude Codeen siellä. Nessie Computer tarjoaa jokaisen sisäänkirjautuneen ohjelman tiimille itse; <strong>Tee saatavilla</strong> sen tekoälyosiossa on päällä, ellet ole kytkenyt sitä pois.",
+      "steps": [
+        "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
+        "Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
+        "Lue kentän alla oleva huomautus: se kertoo, että kehotteet ja vastaukset menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti. Tallenna."
+      ],
+      "wordsIntro": "Kun ohjelma ei voi vastata, agentin mallikenttä, tietokoneen <strong>Tekoäly, joka toimii tällä tietokoneella</strong> ja keskustelu kertovat syyn:",
+      "words": [
+        "<strong>Pois päältä</strong> tietokoneella: kytkit <strong>Tee saatavilla</strong> pois päältä Nessie Computerissa. Kytke se takaisin päälle.",
+        "<strong>Kirjautunut ulos</strong>: aja <code>codex</code> tai <code>claude</code> kyseisellä tietokoneella ja kirjaudu sisään.",
+        "<strong>Ei käytössä</strong> tietokoneella: ohjelma tai lisäämäsi tili on poistunut. Asenna se ja kirjaudu sisään.",
+        "<strong>Offline</strong> tai <strong>Keskeytetty</strong>: Nessie Computer ei ole käynnissä siellä, tai keskeytit sen."
+      ],
+      "notes": [
+        "Kehotteet ja vastaukset eivät jää tietokoneellesi: ne menevät OpenAI:lle (Codex) tai Anthropicille (Claude Code) omalla tilauksellasi. Nessie ei peri päättelymaksua niistä eikä käytä niihin tiimin krediittejä.",
+        "Vain tietokoneen omistaja voi valita sen omille agenteilleen. Tiimin agentilla tiimiläiset voivat puhua agentille tietokoneellasi vain, kun jaat sen koko tiimin kanssa.",
+        "Ohjelma ei koskaan aja työkaluja itse. Se ehdottaa niitä, ja Nessie ajaa ne agentin omilla oikeuksilla, kuten minkä tahansa muun mallin kanssa.",
+        "Sinulta ei kysytä kontekstin ikkunaa: ohjelma hallitsee sen itse."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Kuka voi käyttää sitä ja kuka voi muuttaa sitä",
+    "items": [
+      "<strong>Yksityinen</strong> — vain sinä voit nähdä agentin ja lähettää sille viestejä, ja se toimii vain yksityisessä keskustelussasi sen kanssa.",
+      "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
+      "Onko agentti yksityinen vai jaettu, valitaan luomisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
+    ],
+    "ownershipIntro": "<strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Kuka voi käyttää sitä</strong> kertoo, kuka agenttia hallinnoi:",
+    "ownership": [
+      "<strong>Omistat sinä</strong> — sinä, organisaation omistajat ja ylläpitäjät voitte muuttaa sitä.",
+      "<strong>Siirrä omistajuus tiimille</strong> — kaikki, jotka voivat tavoittaa agentin kanavan kautta, voivat silloin muokata sen ohjeita, mallia, työkaluja ja rajoja. Se näkyy tilassa <strong>Tiimin omistama</strong>.",
+      "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
+    ],
+    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
+    "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
+    "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
+  },
+  "memories": {
+    "title": "Mitä se muistaa",
+    "intro": "Agentit oppivat työskennellessään: miten haluat tulla puhutelluksi, onnistuneen työn vaiheet ja tietoja työstäsi. <strong>Tarkemmat</strong> → <strong>Muistot</strong> näyttää, mitä agentti on oppinut.",
+    "items": [
+      "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
+      "Valitse muisto nähdäksesi, mistä se on opittu. <strong>Korjaa</strong> tallentaa korjauksesi luonnoksena, ja käytössä oleva versio pysyy käytössä siihen asti. <strong>Unohda</strong> poistaa sen kaikilta, joille se oli tallennettu.",
+      "Kytkin <strong>Säilytä muistot tälle agentille</strong> lopettaa oppimisen. Olemassa olevat muistot pysyvät luettavina, joten voit yhä unohtaa ne.",
+      "Kun kerrot agentille, että jokin sen oppimista asioista on muuttunut, kuten uusi prosessi tai uusi arvo, se säilyttää uuden version ja lopettaa vanhan käytön. Nähdäksesi, miten jokin oli ennen, kysy agentilta; se voi luetella aiemmat versiot muutospäivineen."
+    ],
+    "note": "Näet vain muistot, jotka on opittu paikoissa, joihin sinulla on pääsy.",
+    "figureAlt": "Agentin Muistot, avattu Tarkemmat-välilehdeltä: kytkin Säilytä muistot tälle agentille sekä Omat- ja Jaettu tiimin kanssa -luettelot",
+    "figureCaption": "Muistot: lue, korjaa tai unohda, mitä agentti on oppinut."
+  },
+  "specialists": {
+    "title": "Anna sille asiantuntijatiimi",
+    "intro": "Agentti voi siirtää osia työstä muille agenteille: tutkijalle, tarkastajalle, kirjoittajalle. Jokainen asiantuntija on tavallinen agentti, jolla on oma malli, ohjeet ja käyttöoikeudet.",
+    "steps": [
+      "Avaa koordinoivan agentin <strong>Aliagentit</strong>-välilehti.",
+      "Paina <strong>Lisää asiantuntija</strong> ja valitse agentti kohdasta <strong>Valitse agentti</strong>.",
+      "Kohdassa <strong>Vastuu</strong> kerro, milloin tätä asiantuntijaa kysytään, mitä sen pitää palauttaa ja miten koordinoija tarkistaa sen.",
+      "Paina <strong>Lisää asiantuntija</strong>. Myöhemmin voit kytkeä pois <strong>Käytettävissä siirrettäväksi</strong> -kytkimen, jotta työtä ei enää anneta sille, tai <strong>Poista</strong> sen tiimistä."
+    ],
+    "notes": [
+      "Agent Designer voi suunnitella koko tiimin kanssasi keskustelussaan ja näyttää kaavion ennen tallentamista.",
+      "Koordinoija ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen asiantuntija työskentelee omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
+      "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin.",
+      "Kun työ on käynnissä, valitse se kaaviosta nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen."
+    ],
+    "figureAlt": "Asiantuntijatiimi kaaviona: koordinoiva agentti projektipäällikön, tutkijan ja tarkastajan kanssa",
+    "figureCaption": "Tiimi näytetään kaaviona ennen tallentamista."
+  },
+  "delete": {
+    "title": "Poista agentti",
+    "text": "Avaa agentin tiimissä <strong>Ylläpito</strong> → <strong>Agentit</strong>. Voit poistaa omat agenttisi; organisaation omistajat ja ylläpitäjät voivat poistaa myös jaettuja agentteja. Käytä rivin poistopainiketta tai avaa agentti → <strong>Tarkemmat</strong> → <strong>Poista tämä agentti</strong>. Vahvistusikkuna tarjoaa <strong>Lataa ZIP</strong> -painikkeen, jotta voit ensin säilyttää sen dokumentit. ZIP sisältää ladatut tiedostot, dokumenttien tekstin, taulukot ja kansiot, enintään 500 kohdetta ja 60 MiB tiedostosisältöä. Epäonnistunut lataus jättää agentin ja sen dokumentit paikalleen. Valitse <strong>Poista agentti</strong>, jolloin agentti ja sen dokumenttikansiot poistetaan, sen triggerit poistetaan ja käynnissä olevat ajot peruutetaan. Aiemmat viestit ja viittaukset jäävät kohtaan <strong>Poistettu agentti</strong>."
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Nessien tarjoama</strong> — sisäänrakennettu agentti. Voit lukea sen sivun, mutta sen asetukset muuttuvat vain, kun Nessie päivitetään.",
+      "<strong>Yksityinen</strong> / <strong>Jaettu</strong> — kuka voi nähdä ja käyttää agenttia.",
+      "<strong>Omistat sinä</strong> / <strong>Tiimin omistama</strong> — kuka voi muuttaa sitä.",
+      "<strong>Apuri</strong> — tilapäinen agentti, jonka toinen agentti käynnisti osaa työstään varten.",
+      "<strong>Vaatii huomiota</strong> — Tietoja-välilehdellä: jokin estää agenttia toimimasta kuten pitäisi, kuten malli, joka ei ole enää tarjolla, tai triggeri, joka pysähtyi. Linkki vie korjaukseen."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Agentti kuuluu yhteen tiimiin. Organisaatiosi muut tiimit eivät koskaan näe sitä, sen keskusteluja tai sen dokumentteja.",
+      "Kukaan muu ei näe yksityisiä agenttejasi, ei edes organisaation omistajat ja ylläpitäjät.",
+      "Jokainen agentin kirjoittama sähköposti odottaa, että joku painaa <strong>Lähetä</strong>.",
+      "Agenttien kanssa puhumisesta, niiden työn ohjaamisesta ja niiden kysymyksiin vastaamisesta lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
+    ]
+  }
+}

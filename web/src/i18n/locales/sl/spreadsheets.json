@@ -1,0 +1,94 @@
+{
+  "intro": "Preglednice v Nessie živijo v Dokumentih, ob vsem drugem, kar ekipa napiše. Hkrati lahko v isti preglednici dela več ljudi in agentov, vsaka sprememba je živa, različice pa se shranjujejo za vas, tako da napaka nikoli ni dokončna.",
+  "sections": {
+    "find": {
+      "title": "Kje jo najdete",
+      "items": [
+        "Odprite <strong>Dokumenti</strong> v levi vrstici, pojdite v mapo in odprite preglednico. Preglednice imajo ikono mreže.",
+        "V projektu odprite <strong>Dokumenti</strong> v meniju projekta.",
+        "Vrstica na dnu odprte preglednice hrani njena dejanja: razvrsti, filtriraj, poišči, <strong>Shrani različico</strong>, <strong>Zgodovina</strong>, <strong>Izvozi</strong> in <strong>Celozaslonski način</strong>."
+      ]
+    },
+    "create": {
+      "title": "Ustvarite preglednico",
+      "steps": [
+        "Odprite mapo, v katero naj gre.",
+        "Pritisnite <strong>Novo</strong> → <strong>Preglednica</strong>.",
+        "Vnesite <strong>Naslov</strong> in pritisnite <strong>Ustvari</strong>. Odpre se prazna mreža."
+      ]
+    },
+    "import": {
+      "title": "Uvozite datoteko Excel ali CSV",
+      "steps": [
+        "Odprite mapo in izberite <strong>Novo</strong> → <strong>Naloži…</strong>, ali povlecite datoteko na mapo.",
+        "Izberite datoteko .xlsx, .csv ali .tsv. Postane preglednica, ki jo tu lahko urejate.",
+        "Ko se uvoz konča, preberite opombo: <strong>Uvoženo, nič ni izpuščeno.</strong> ali seznam tistega, kar ta različica ne more prenesti."
+      ],
+      "after": [
+        "Stare datoteke .xls ni mogoče uvoziti. Odprite jih v Excelu, shranite kot .xlsx in naložite to."
+      ]
+    },
+    "edit": {
+      "title": "Delo v mreži",
+      "items": [
+        "<strong>Formule in oblikovanje.</strong> Formule, oblike števil, pisave, barve, obrobe, zamrznjene vrstice in stolpci ter več listov v eni preglednici delujejo. <strong>Oblikovanje</strong> prikaže ali skrije orodno vrstico za oblikovanje.",
+        "<strong>Razvrščanje.</strong> Izberite območje in pritisnite <strong>Razvrsti…</strong>. Razvrstite po enem ali več stolpcih in označite <strong>Podatki imajo vrstico z glavo</strong>, da glave ostanejo na vrhu.",
+        "<strong>Filter.</strong> <strong>Filter</strong> doda filter vsakemu stolpcu. Filtrirajte po vrednostih, ki jih označite, ali po pogoju, kot je <strong>Večje od</strong> ali <strong>Besedilo vsebuje</strong>. Vrstica nad mrežo našteje uporabljene filtre; <strong>Počisti vse</strong> jih odstrani.",
+        "<strong>Poišči in zamenjaj.</strong> Iščite v tem listu, v vseh listih ali v območju, z možnostmi za ujemanje velikosti črk, ujemanje celih celic, iskanje znotraj formul ali uporabo regularnih izrazov.",
+        "<strong>Celozaslonski način.</strong> Mreža zapolni okno."
+      ]
+    },
+    "together": {
+      "title": "Delajte skupaj",
+      "text": [
+        "Vsi, ki imajo preglednico odprto, vidijo spremembe drug drugega takoj, ko se zgodijo, na vrhu pa vidijo, kdo je v njej. Če vaša povezava pade, lahko še naprej tipkate: vaša urejanja počakajo in se pošljejo, ko ste spet na spletu."
+      ]
+    },
+    "versions": {
+      "title": "Različice in vrnitev nazaj",
+      "text": [
+        "Preglednica nima osnutka in nima Objavi: kar vtipkate, se shrani takoj. Različice so vaša varnostna mreža."
+      ],
+      "items": [
+        "<strong>Shrani različico</strong> shrani poimenovano različico, na katero se lahko vrnete.",
+        "Nessie tudi sam ustvari različico, preden se zgodi karkoli uničujočega, na primer brisanje vrstic, po nekaj mirnih minutah in vsakih 200 urejanj. Pasica pove, kaj se je zgodilo in kdo je to naredil, ob njej pa je <strong>Obnovi</strong>.",
+        "<strong>Zgodovina</strong> našteje različice. Katero koli prenesite kot .xlsx ali jo obnovite; trenutno stanje se najprej shrani kot različica, zato obnova nikoli ne izgubi ničesar."
+      ]
+    },
+    "export": {
+      "title": "Prenesite jo",
+      "steps": [
+        "Pritisnite <strong>Izvozi</strong>.",
+        "Izberite <strong>Delovni zvezek Excel (.xlsx) – vsi listi</strong> ali <strong>CSV (.csv) – en list, vrednosti, kot so prikazane</strong> in list.",
+        "Pritisnite <strong>Prenesi</strong>."
+      ],
+      "after": [
+        "Vrstice, ki jih filter skriva, ostanejo v datoteki skrite, vendar sam filter ni shranjen."
+      ]
+    },
+    "agents": {
+      "title": "Agenti v preglednicah",
+      "text": [
+        "V pogovoru prosite agenta, naj izpolni, uredi ali preveri preglednico. Dela v isti živi preglednici, ki jo imate odprto, zato opazujete, kako se celice spreminjajo. Urejanja agenta niso zadržana za odobritev: samodejne različice so tiste, ki vam omogočajo, da jih razveljavite, pasica pa vam pove, kateri agent je kaj naredil."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Združene celice iz uvožene datoteke so ohranjene v datoteki, vendar niso prikazane kot združene. Potrjevanje podatkov, komentarji celic, grafikoni, slike in vrtilne tabele še niso podprti.",
+        "Preglednica sledi dostopu mape, v kateri je, kot kateri koli drug dokument. Glejte <documents>Kdo lahko kaj vidi</documents>.",
+        "Sprememba preglednice ne prebudi agenta, ki spremlja mapo za spremembe."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Preglednica s filtrom v stolpcu Lastnik, pasica samodejne različice, orodna vrstica za oblikovanje in vrstica dejanj.",
+      "caption": "Filter v uporabi in pasica za različico, ki jo je Nessie shranil, preden je agent izbrisal vrstice."
+    },
+    "phone": {
+      "alt": "Ista preglednica na telefonu.",
+      "caption": "Preglednice delujejo tudi na telefonih."
+    }
+  }
+}

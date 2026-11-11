@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Två sätt att skriva till många kunder utan att någon skriver samma meddelande fyrtio gånger. Ett <strong>utskicksbatch</strong> är ett kort meddelande till alla på en kontaktlista, på en sms- eller e-postkanal, kontrollerat och skickat en gång. <strong>Utkorgen</strong> innehåller meddelanden som en agent skrivit, ett per person, till exempel en presentation till varje café den hittat, och du kontrollerar dem ett i taget.",
+      "Ingenting skickas förrän en person trycker på Skicka eller schemalägger det. För ett designat e-postmeddelande till en hel lista, använd i stället ett <newsletters>nyhetsbrev</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Utskick</strong> › <strong>Batcher</strong> listar varje batch, med <strong>Ny batch</strong> överst.",
+      "<strong>Clients</strong> › <strong>Utskick</strong> › <strong>Mallar</strong> innehåller formuleringar ditt team återanvänder.",
+      "Öppna en kontaktlista under <strong>Kontakter</strong> och tryck på <strong>Skicka meddelande till listan…</strong> för att starta en batch för den. På en smal skärm finns den under <strong>Mer</strong>.",
+      "<strong>Clients</strong> › <strong>Utkorg</strong> ligger ovanför inkorgen: <strong>Att granska</strong>, <strong>Schemalagda</strong>, <strong>Hos agenten</strong>, <strong>Skickade</strong> och <strong>Hoppade över</strong>.",
+      "När en agent har förberett meddelanden har dess kort i din konversation <strong>Granska i utkorgen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "En sms- eller e-postkanal ansluten till Clients, och behörighet att svara på den. Se <channels>Kundkanaler</channels>.",
+      "En kontaktlista med de personer du vill nå. Se <lists>Kontakter och CRM</lists>.",
+      "För marknadsföringsmeddelanden: samtycke bekräftat på varje persons post. Personer utan det lämnas utanför åt dig."
+    ]
+  },
+  "batch": {
+    "title": "Skicka ett meddelande till en lista",
+    "steps": [
+      "Gå till <strong>Clients</strong> › <strong>Utskick</strong> och tryck på <strong>Ny batch</strong>.",
+      "Ge den ett <strong>Namn</strong>. Bara ditt team ser det.",
+      "Under <strong>Skicka från</strong> väljer du kanalen, och under <strong>Till</strong> kontaktlistan.",
+      "Välj <strong>Syfte</strong>. <strong>Marknadsföring</strong> når bara personer vars samtycke till marknadsföring är bekräftat. <strong>Service</strong> används för något folk behöver veta, till exempel en stängning, och når aldrig någon som svarat STOP.",
+      "Välj en godkänd mall, eller välj <strong>Skriv mitt eget meddelande</strong> och skriv det. Ett e-postmeddelande behöver också en <strong>Ämnesrad</strong>. Lägg till ett fält, till exempel förnamnet, så får varje person sin egen.",
+      "Tryck på <strong>Skapa utkast</strong>. Batchsidan öppnas och sparar varje ändring allteftersom du gör den.",
+      "För att nå varje person på deras eget språk, slå på <strong>Översätt för varje person</strong>. Under <strong>När</strong> väljer du <strong>Så snart jag trycker på Skicka</strong> eller <strong>Vid en tid jag väljer</strong>.",
+      "Tryck på <strong>Granska…</strong>. Nessie läser listan och visar vem som får det, vem som inte gör det och varför, ett exempel på varje språk och den beräknade kostnaden.",
+      "Tryck på <strong>Skicka till … personer</strong>, eller <strong>Schemalägg för … personer</strong> om du valde en tid."
+    ],
+    "after": [
+      "Meddelanden skickas några i minuten, och du kan lämna sidan. Varje meddelande är en vanlig konversation, så ett svar hamnar i Clients-inkorgen, markerat med batchen det kom från."
+    ],
+    "figure": {
+      "alt": "Dialogen Granska och skicka för en batch, med dess kanal, mottagare, de personer som lämnats utanför och ett exempelmeddelande på varje språk.",
+      "caption": "Granska visar exakt vad varje språk kommer att säga, och vem som lämnats utanför, innan något går iväg."
+    }
+  },
+  "delivery": {
+    "title": "Följ en batch medan den skickas",
+    "text": [
+      "Öppna batchen från <strong>Batcher</strong>. Sidan räknar vad som skickats, besvarats, misslyckats, inte skickats och inte bekräftats, och <strong>Mottagare</strong> listar varje person med vad som hände. <strong>Visa mottagare</strong> begränsar listan, och en rad öppnar den personens konversation.",
+      "Om utskicket stannar — till exempel för att det inte finns tillräckligt med sms-krediter — säger sidan varför. Åtgärda det och tryck på <strong>Återuppta</strong>. En paus på grund av en leverantörs gräns fortsätter av sig själv. För att stoppa en batch, öppna <strong>Mer</strong> › <strong>Stoppa utskick</strong>; meddelanden som redan skickats kan inte tas tillbaka."
+    ]
+  },
+  "templates": {
+    "title": "Behåll formuleringar i mallar",
+    "steps": [
+      "Gå till <strong>Clients</strong> › <strong>Utskick</strong> › <strong>Mallar</strong> och tryck på <strong>Ny mall</strong>.",
+      "Fyll i <strong>Namn</strong>, <strong>Till vad den är till för</strong> och <strong>Skriven först i</strong>, och tryck sedan på <strong>Skapa mall</strong>.",
+      "Skriv formuleringen för varje kanal. En text kan vara upp till 1 600 tecken; ett e-postmeddelande har en ämnesrad och ett meddelande.",
+      "Tryck på <strong>Lägg till ett språk</strong>, eller använd <strong>Översätt…</strong> på det första språket, för att lägga till de andra.",
+      "För WhatsApp, öppna formuleringens meny och välj <strong>Skicka för godkännande</strong>. Meta kontrollerar varje WhatsApp-formulering innan den kan öppna en konversation."
+    ],
+    "after": [
+      "En mall kan också läggas in i ett svar i inkorgen med <strong>Infoga mall</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Kontrollera vad en agent förberett",
+    "steps": [
+      "Låt en kanalansvarig lägga till din teamagent på sms- eller e-postkanalen med <strong>På begäran</strong>. I en konversation med den agenten ber du den förbereda meddelanden för dig att kontrollera i stället för att skicka dem.",
+      "Agenten lägger ett kort som säger hur många den förberedde. Tryck på <strong>Granska i utkorgen</strong>, eller öppna <strong>Clients</strong> › <strong>Utkorg</strong> › <strong>Att granska</strong>.",
+      "Öppna ett meddelande. Meddelandet kommer först, med vem det är till och vem det är från. Nedanför visar <strong>Varför detta meddelande</strong> varför agenten valde dem, vad den hittade och underlaget.",
+      "Klar med en del av resonemanget? Tryck på dess rubrik för att fälla ihop den. Den förblir ihopfälld för varje meddelande du öppnar på den här enheten; tryck igen för att fälla ut den.",
+      "Redigera ämnesraden eller texten om du vill. <strong>Ångra mina ändringar</strong> återställer agentens version.",
+      "Tryck på <strong>Skicka e-post</strong> eller <strong>Skicka sms</strong>, eller <strong>Schemalägg…</strong> för att skicka det senare. Nästa meddelande öppnas."
+    ],
+    "after": [
+      "Inte rätt? <strong>Skicka tillbaka till agenten…</strong> begär en omskrivning med din anteckning, vilket kan gälla varje meddelande från samma begäran. <strong>Hoppa över</strong> lägger ett åt sidan; <strong>Granska igen</strong> hämtar tillbaka det.",
+      "För att sätta upp en agent som undersöker en lista med företag och förbereder ett meddelande för varje, se <salesAgent>Sätt upp en säljresearchagent</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Utkorgen, med en lista över förberedda e-postmeddelanden att granska och ett öppet bredvid: e-postmeddelandet först, sedan varför agenten valde den personen.",
+      "caption": "Varje förberett meddelande har agentens skäl och underlag, så att du kan besluta snabbt."
+    }
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "En batch som sätts upp. Inget skickas."
+      },
+      {
+        "term": "Föreslagen",
+        "meaning": "En agent skrev batchen och väntar på att en person ska godkänna den."
+      },
+      {
+        "term": "Schemalagd",
+        "meaning": "Batchen går ut vid den visade tiden. Avbryt den för att ändra något."
+      },
+      {
+        "term": "Skickas",
+        "meaning": "Meddelanden går ut några i minuten."
+      },
+      {
+        "term": "Pausad",
+        "meaning": "Utskicket stoppades. Sidan säger om det väntar på dig eller fortsätter av sig självt."
+      },
+      {
+        "term": "Inte skickad",
+        "meaning": "En person på listan lämnades utanför, med skälet: svarade STOP, inget samtycke, inget nummer, eller en batch under de senaste 24 timmarna."
+      },
+      {
+        "term": "Obekräftad",
+        "meaning": "Leverantören tog emot meddelandet men sa aldrig om det kom fram. Det skickas inte igen, så ingen får det två gånger."
+      },
+      {
+        "term": "Att granska",
+        "meaning": "Ett förberett meddelande som väntar på en person i utkorgen."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "Ett meddelande du skickade tillbaka med en anteckning, i väntan på agentens omskrivning."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En batch når högst 500 personer, och ingen får mer än en batch inom 24 timmar.",
+      "Marknadsförings-sms får en rad för avregistrering och marknadsförings-e-post en avregistreringslänk, tillagda åt dig.",
+      "När en agent föreslår en batch godkänner en chef för den kanalen den från kortet i deras konversation.",
+      "Du kan sätta upp WhatsApp-batcher och få deras mallar godkända, men WhatsApp-batcher levereras ännu inte. Använd sms eller e-post tills vidare.",
+      "Utkorgen fungerar för sms- och e-postkanaler. Den personliga assistenten förbereder inte utkorgsmeddelanden; en agent på kanalen gör det."
+    ]
+  }
+}

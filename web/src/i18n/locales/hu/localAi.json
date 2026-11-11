@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Az ügynökök minden válaszát egy AI-modell írja. A Nessie-ben ez általában egy, a szervezete által kínált modell, amelyet csapatkreditekből fizetnek. Sok csapat azonban már most is fizet a Codexért vagy a Claude Code-ért, néhányan pedig saját gépeiken futtatnak modelleket. A Nessie Computerrel az ügynökei mindkettőt használhatják.",
+    "Az ügynök nem költözik el. Az utasításai, eszközei, jogosultságai, memóriája és beszélgetései a Nessie-ben maradnak, és továbbra is a Nessie dönti el, mit olvashat és tehet. Csak a válasz megfogalmazása kerül máshová: az Ön által fizetett előfizetéshez vagy az Ön által üzemeltetett modellhez."
+  ],
+  "ways": {
+    "title": "Két lehetőség, kétféle működés",
+    "items": [
+      "<strong>Saját AI-előfizetés.</strong> A Codex vagy a Claude Code az Ön egyik számítógépén fut, az Ön bejelentkezésével. A Nessie Computer továbbítja a kéréseket a programnak, amely az Ön előfizetésével küldi el őket az OpenAI-nak vagy az Anthropicnak. A modell továbbra is a szolgáltató felhőjében fut. A fizető személye változik: az Ön előfizetése fedezi a költséget, a Nessie nem számít fel díjat, és nem használ csapatkrediteket.",
+      "<strong>Az Ön által üzemeltetett modell.</strong> A modell súlyai az Ön által felügyelt hardveren futnak: például Ollama alatt vagy bármely, az OpenAI chat API-jával kompatibilis szerveren, mint a llama.cpp, az LM Studio, a vLLM vagy egy saját Strata-szerver. Futhat magán a számítógépen vagy az irodai hálózat egy másik gépén. A kérések a Nessie Computertől közvetlenül ehhez a szerverhez jutnak el, máshová nem."
+    ],
+    "after": "Mindkét esetben az ügynök feladatához szükséges kontextus is eljut arra a számítógépre. Válasszon saját szervert, ha az adatok nem juthatnak el AI-vállalathoz; válasszon előfizetést, ha a már fizetett, élvonalbeli modellt szeretné használni.",
+    "figure": {
+      "alt": "A Nessie Computer AI lapja: a Claude Code be van jelentkezve és elérhető a csapatnak, a Codex nincs telepítve, a Studio GPU nevű modellszerver pedig online.",
+      "caption": "Mindkét lehetőség egy ablakban: a Claude Code tulajdonosa előfizetésével fut, a modellszerver pedig ugyanazon a számítógépen."
+    }
+  },
+  "how": {
+    "title": "Így működik",
+    "text": "A Nessie Computer az Ön gépén fut, és kapcsolatban marad a Nessie-vel. Amikor az ügynöknek válaszra van szüksége, a Nessie összeállítja a kérést, és ezen a kapcsolaton továbbítja. A Nessie Computer átadja azt a programnak vagy a modellszervernek, majd visszaküldi a választ. A hálózatán semmit sem kell megnyitnia az internet felé.",
+    "items": [
+      "A modell csak szöveget ír. Ha eszközt szeretne használni, azt a Nessie futtatja az ügynök saját jogosultságaival, ugyanúgy, mint bármely más modell esetén.",
+      "Nincs tartalék modell. Ha a számítógép ki van kapcsolva vagy a modell nem érhető el, az ügynök elmondja, miért, majd vár; csendben sosem vált át felhőalapú modellre.",
+      "Egy számítógép, egy sor. Az adott számítógépet használók kérései sorban követik egymást."
+    ]
+  },
+  "setup": {
+    "title": "Beállítás öt lépésben",
+    "steps": [
+      "A szervezet tulajdonosa vagy rendszergazdája megnyitja az <strong>Adminisztráció</strong> › <strong>AI-modellek</strong> részt, és bekapcsolja az <strong>AI használata a tagok saját számítógépein</strong> lehetőséget.",
+      "Telepítse a Nessie Computert a gépre, majd adja hozzá a csapatához.",
+      "Az ott bejelentkezett Codex vagy Claude Code automatikusan megjelenik az alkalmazás <strong>AI</strong> lapján. Modellszerver hozzáadásához nyomja meg a <strong>Modellszerver hozzáadása</strong> gombot, adjon neki nevet és címet, majd jelölje meg, hogy ezen a számítógépen vagy a helyi hálózaton fut-e.",
+      "Nyissa meg az ügynök <strong>Beállítások</strong> › <strong>Modell</strong> részét, válassza ki a modellt a <strong>Saját számítógépei</strong> alatt, majd mentse a beállítást.",
+      "Tegyen fel az ügynöknek egy rövid kérdést, és ellenőrizze, hogy az oldala megnevezi-e azt a számítógépet, amelyen fut."
+    ],
+    "figure": {
+      "alt": "A Nessie Computer AI lapja a Modellszerver űrlappal: név, a szerver címe és a futtatás helye.",
+      "caption": "Modellszerver hozzáadásához adja meg a címét a Nessie Computerben. Bármely, az OpenAI chat API-jára válaszoló szerver használható."
+    }
+  },
+  "control": {
+    "title": "Ki dönt",
+    "items": [
+      "A szervezet dönti el, hogy a tagok használhatnak-e egyáltalán AI-t a saját számítógépükön, és ezt minden csapatra nézve zárolhatja.",
+      "Csak a számítógép tulajdonosa választ AI-t, és csak a saját ügynökeihez. A választás és a mentés jelenti a jóváhagyást.",
+      "A csapat ügynöke csak addig dolgozhat valakinek a számítógépén a csapattársaknak, amíg a tulajdonos megosztja velük azt. A megosztás bármikor leállítható."
+    ]
+  },
+  "see": {
+    "title": "Beállítás",
+    "text": "A lépésről lépésre vezető útmutató, benne a működő pontos címekkel és az összes állapot jelentésével: <guide>AI-modellek a saját számítógépeken</guide>. Az alkalmazás telepítéséről a <setup>Nessie Computer beállítása</setup> szól.",
+    "cta": "Meghívó kérése"
+  }
+}

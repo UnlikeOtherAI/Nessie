@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia prepojené zdroje",
+    "text": [
+      "Ak vaša práca už žije v GitHube, Jire, Linear alebo Trello, nemusíte ju presúvať. Prepojte ju s nástenkou a jej problémy sa tam zobrazia ako tikety vedľa tiketov Nessie, takže ľudia aj agenti pracujú z jednej nástenky. Vy rozhodujete, či ju nástenka iba číta, alebo môže meniť aj ich."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "Na nástenke: <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong> → <strong>Prepojené zdroje</strong>.",
+      "Na nástenke so zdrojmi <strong>Nastaviť</strong> zobrazuje aj každý zdroj s tlačidlom <strong>Synchronizovať</strong> a hovorí, kedy sa naposledy aktualizoval."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Musíte byť členom projektu, alebo vlastníkom či správcom organizácie.",
+      "Potrebujete účet u poskytovateľa, ktorý vidí túto prácu. Synchronizácia beží ako vy, takže nástenka ukazuje to, čo vidí váš účet.",
+      "Pre GitHub otvorte ponuku účtu → <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> → <strong>Nástroje projektu</strong> a pripojte svoj účet. Potrebuje prístup k repozitáru a oprávnenie spravovať jeho webhooky pre aktualizácie v reálnom čase. Môžete namiesto toho použiť klasický osobný prístupový token s <code>repo</code>, <code>read:project</code> a <code>read:org</code>. Pre aktualizácie v reálnom čase pridajte <code>admin:repo_hook</code>; bez neho Nessie kontroluje zmeny každých pár minút."
+    ]
+  },
+  "connect": {
+    "title": "Pripojte zdroj",
+    "steps": [
+      "Otvorte <strong>Nastavenia nástenky…</strong> → <strong>Prepojené zdroje</strong> a vyberte <strong>Pripojiť zdroj</strong>.",
+      "V časti <strong>Účet</strong> vyberte účet, ktorý ste už pripojili, alebo pripojte nový: <strong>Prihláste sa do</strong> poskytovateľa, vložte kľúč, alebo pri GitHube vložte svoj <strong>Osobný prístupový token</strong>.",
+      "V časti <strong>Čo priniesť</strong> vyberte repozitár, projekt, nástenku alebo tím.",
+      "Vyberte <strong>Pridať zdroj</strong>. Spustí sa prvá synchronizácia a práca sa zobrazí na nástenke."
+    ],
+    "after": [
+      "Nástenka môže mať viac než jeden zdroj a jej vlastné tikety Nessie na nej zostávajú popri nich."
+    ]
+  },
+  "mapping": {
+    "title": "Priraďte stavy, polia a ľudí",
+    "text": [
+      "Po prvej synchronizácii nastavenia zdroja ukazujú, čo Nessie našlo, a vy rozhodujete, kam každá časť patrí:"
+    ],
+    "items": [
+      "<strong>Stavy</strong>: ku ktorej fáze stĺpca patrí každý stav poskytovateľa. Pre každý stĺpec vyberte jeden <strong>Predvolený</strong>, aby Nessie vedela, aký stav použiť, keď presuniete kartu.",
+      "<strong>Polia</strong>: či sa každé pole poskytovateľa importuje, napríklad ako štítky, alebo <strong>Neimportovať</strong>.",
+      "<strong>Ľudia</strong>: kto je u poskytovateľa kto v Nessie. Ľudia sa <strong>Párujú podľa e-mailu</strong>, ak poskytovateľ zdieľa adresu; zvyšok vyberte sami. Kto zostane <strong>Nepriradený</strong>, na karte si ponechá meno z poskytovateľa.",
+      "<strong>Režim zápisu</strong>: <strong>Iba na čítanie</strong> nechá rozhodovať poskytovateľa, takže presun, ktorý by zmenil fázu tiketu, sa odmietne. <strong>Čítanie a zápis</strong> umožní, aby presun na nástenke presunul problém aj u poskytovateľa, pod účtom, ktorý ho pripojil."
+    ]
+  },
+  "sync": {
+    "title": "Udržujte to aktuálne",
+    "text": [
+      "Každý zdroj hovorí, ako zostáva aktuálny: <strong>Aktualizácie v reálnom čase</strong>, <strong>Kontroluje každých</strong> pár minút alebo <strong>Iba ručná synchronizácia</strong>. <strong>Synchronizovať teraz</strong> stiahne zmeny okamžite. Ak sa niečo pokazí, zdroj povie čo a vedľa toho ponúkne opravu: <strong>Znovu pripojiť</strong>, <strong>Pripojiť ako ja</strong>, <strong>Upraviť priraďovanie nižšie</strong> alebo <strong>Skúsiť znova</strong>. <strong>Pozastaviť</strong> a <strong>Obnoviť</strong> synchronizáciu zastavia a znovu spustia."
+    ]
+  },
+  "watchers": {
+    "title": "Hovorte ľuďom, keď sa prepojená práca zmení",
+    "text": [
+      "<strong>Nastavenia nástenky…</strong> → <strong>Sledovatelia</strong> určuje ľudí, ktorí dostanú upozornenie, keď sa prepojený tiket u poskytovateľa presunie alebo prideli iným, až po prvom importe. Zmeny urobené v Nessie a tikety samotnej Nessie ich neupozorňujú."
+    ]
+  },
+  "linear": {
+    "title": "Tímy Linear naprieč viacerými nástenkami",
+    "text": [
+      "Pripojenie Linear môže importovať celý tím alebo vybrané projekty Linear a každý projekt poslať na vlastnú nástenku, v tomto projekte alebo v inom. Nastaviť to môže iba osoba, ktorá pripojila účet Linear. Na týchto nástenkách spravuje stĺpce Linear: ich názvy, poradie a nové stavy nasledujú Linear a presuny používajú presný stav Linear."
+    ]
+  },
+  "remove": {
+    "title": "Odstráňte zdroj",
+    "text": [
+      "Na zdroji vyberte <strong>Odstrániť</strong>. Jeho tikety zostanú na nástenke ako bežné tikety a prestanú sa aktualizovať. Nič sa u poskytovateľa nevymaže."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Pripravené</strong>: synchronizuje sa normálne.",
+      "<strong>Pozastavené</strong>: synchronizácia je zastavená, kým ju niekto neobnoví.",
+      "<strong>Poskytovateľ prestal toto pripojenie prijímať</strong>: prihláste sa znova cez <strong>Znovu pripojiť</strong>.",
+      "<strong>Vlastník jeho účtu už nie je aktívnym členom</strong>: niekto iný ho pripojí cez <strong>Pripojiť ako ja</strong>.",
+      "<strong>Niečo v jeho priraďovaní vyžaduje rozhodnutie</strong>: nový stav alebo pole potrebuje miesto.",
+      "<strong>Synchronizácia stále zlyháva</strong>: skúste <strong>Skúsiť znova</strong>; ak zlyháva ďalej, skontrolujte prístup účtu u poskytovateľa."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Prepojený tiket zobrazuje kľúč poskytovateľa a odkaz späť na problém.",
+      "V režime iba na čítanie poskytovateľ vlastní stav, zodpovednú osobu a názov tiketu. Komentáre napísané v Nessie zostávajú v Nessie.",
+      "Priorita a vlastné polia sa nezapisujú späť k poskytovateľovi.",
+      "Nástenky GitHub Projects sú iba na čítanie.",
+      "Pri odstraňovaní nástenky sa ponúkne presun jej zdrojov na inú nástenku spolu s tiketmi; pozri <boards>Nástenky a tikety</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triedenie nových problémov z GitHubu",
+    "text": [
+      "Požiadajte svojho CTO alebo Dizajnéra agentov, aby triedili nové problémy z pripojeného repozitára GitHub. Povedzte, akú nástenku použiť, ako vyberať štítky a prioritu a kedy možno zatvoriť duplicitu. Napríklad: „Pre nové problémy v Kelpie označ chyby a požiadavky na funkcie, nastav prioritu a prepoj a zatvor skutočné duplicity. Neisté duplicity nechaj otvorené. Iba triedenie; nič neimplementuj.“ Agent za vás vyrieši projekt, repozitár a svoju vlastnú identitu; interné ID nemusíte zadávať."
+    ],
+    "steps": [
+      "Pripojte repozitár v <strong>Nastavenia nástenky…</strong> → <strong>Prepojené zdroje</strong> s <strong>Čítanie a zápis</strong>. Nessie zaregistruje aktualizácie v reálnom čase, ak pripojený účet GitHub povoľuje webhooky.",
+      "Pravidlo musí vyžiadať vlastník alebo správca organizácie. V priamej konverzácii môže CTO nastaviť svoje vlastné spúšťače, keď jeho vlastník povolil jeho oprávnenie <strong>Prevádzkovateľ projektu</strong>. Alebo požiadajte Dizajnéra agentov, aby nastavil CTO. CTO už musí byť členom verejného kanála daného projektu a mať tikety nástroje, ktoré potrebuje.",
+      "Agent odpovie odkazom na uložený spúšťač. Otvorte ho, ak chcete skontrolovať repozitár, pokyny a cieľ. To isté pravidlo je v <strong>Admin</strong> → <strong>Automatizácie</strong> s udalosťou <strong>Nový problém v GitHube</strong>. Tam ho môžete pozastaviť alebo upraviť, alebo sa o to opýtajte agenta."
+    ],
+    "after": [
+      "Pravidlo môžete nastaviť aj sami: <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Nový spúšťač</strong>. Vyberte agenta, <strong>Udalosť</strong> a potom <strong>Nový problém v GitHube</strong>.",
+      "Spĺňajú ho iba problémy vytvorené po nainštalovaní pravidla. Import starších problémov, komentárov, úprav a opakovaných doručení webhookov nespustí ďalšie triedenie. Každý prichádzajúci problém dostane vlastnú konverzáciu vo vybranom kanáli.",
+      "Agent môže porovnať tikety projektu a zmeniť štítky, prioritu, komentáre a stav uzavretia prichádzajúceho problému. Štítky, komentáre a uzavretie sa zapisujú späť do GitHubu. Priorita zostáva v Nessie. Triedenie agentovi nedáva prístup k počítaču ani nespúšťa implementačnú prácu."
+    ]
+  }
+}

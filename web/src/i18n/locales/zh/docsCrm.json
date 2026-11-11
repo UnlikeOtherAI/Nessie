@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "CRM 是你的团队对所合作的个人和企业的记录：他们的详细信息、生命周期阶段、你们之间的对话，以及你承诺接下来要做的事。每个通过渠道写信给你的人都会成为联系人，因此客户每写一次信，记录便会自行充实。智能体会以其所服务之人的身份，读取并更新同样的记录。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>客户</strong> › <strong>联系人</strong> › <strong>个人</strong>列出所有人。打开某一行即可单独显示每个生命周期阶段。",
+      "在<strong>联系人</strong>下，你还可以找到<strong>尚未加入 CRM</strong>、<strong>联系表单</strong>、你的<strong>列表</strong>，以及在存在时显示的<strong>合并建议</strong>。",
+      "<strong>客户</strong> › <strong>企业</strong>中，<strong>全部</strong>列出公司，<strong>地点</strong>列出它们的店铺、办公室和场所。",
+      "在对话中，客户旁边的详细信息提供<strong>打开个人</strong>。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你团队的 CRM 是 DeepCRM，会自动关联到你的团队。如果某个页面提示客户记录尚未设置，团队所有者或管理员可以按下<strong>检查 CRM 连接</strong>，它会打开 DeepCRM 应用页面。"
+    ]
+  },
+  "add": {
+    "title": "添加联系人",
+    "text": [
+      "写信给你某个渠道的人会自动添加。若要添加其他人，请按下<strong>联系人</strong>旁边的 <strong>+</strong>，然后选择<strong>添加联系人</strong>。"
+    ],
+    "steps": [
+      "在<strong>方式</strong>下，选择<strong>手动</strong>、<strong>导入</strong>或<strong>粘贴文本</strong>。",
+      "如果是导入，请选择来源：<strong>文件</strong>接受每行一人、带有标题行的 CSV 或 Excel 文件；<strong>LinkedIn</strong>接受 LinkedIn 数据下载中的 Connections 文件，对话框会说明如何获取。在你的 Nessie 提供相关功能的情况下，你也可以读取 Mailchimp 受众，或粘贴任何包含人员信息的文本，然后按下<strong>查找联系人</strong>。",
+      "可选：在<strong>添加到列表</strong>下，将所有人放入某个列表。",
+      "检查找到的人员，并取消勾选你不想添加的人。不会有任何人收到消息，已经是联系人的人也不会被重复添加。",
+      "按下<strong>添加 … 位联系人</strong>，然后按下<strong>完成</strong>。"
+    ],
+    "figure": {
+      "alt": "“添加联系人”对话框，显示“手动”“导入”和“粘贴文本”，以及导入来源“文件”和“LinkedIn”。",
+      "caption": "可以手动添加联系人，也可以从文件或 LinkedIn 导出内容中添加，或从粘贴的文本中添加。"
+    }
+  },
+  "lists": {
+    "title": "将人员分组到列表中",
+    "text": [
+      "列表是为某一目的而设的一组命名联系人，例如研讨会嘉宾或电话拨打清单。一位联系人可以同时属于多个列表，团队中的每个人都能看到它们。请按下<strong>联系人</strong>旁边的 <strong>+</strong> › <strong>新建列表</strong>，为其填写<strong>名称</strong>，然后按下<strong>创建列表</strong>。在每个人所在的行上使用<strong>添加到列表</strong>即可添加人员。",
+      "在列表的页面上，你可以开始向该列表发送<newsletters>新闻简报</newsletters>或<outreach>外展批次</outreach>。删除列表时，其中的每个人仍会保留为联系人。"
+    ]
+  },
+  "record": {
+    "title": "处理某人的记录",
+    "text": [
+      "从<strong>个人</strong>中打开某人。<strong>概览</strong>显示其身份、跟进事项、最新备注及人际关系。<strong>时间线</strong>是历史记录：按下<strong>添加备注</strong>，或为通话、会议或电子邮件使用<strong>记录互动</strong>。<strong>对话</strong>列出你与其在各渠道上的所有对话，<strong>详情</strong>则保存其字段。",
+      "按下<strong>添加跟进</strong>，记下稍后要做的事；它会出现在<strong>客户</strong> › <strong>任务</strong>中。若要在记录变更时收到通知，请按下眼睛按钮并选择<strong>关注变更</strong>：说明哪些变更需要关注，以及是通过消息通知你，还是告知某个智能体。"
+    ],
+    "figure": {
+      "alt": "CRM 中某人的记录，显示其详细信息、生命周期阶段、跟进事项和最新备注。",
+      "caption": "某人的记录：其身份、已发生的事情，以及接下来要做的事。"
+    }
+  },
+  "businesses": {
+    "title": "企业与地点",
+    "text": [
+      "进入<strong>企业</strong> › <strong>全部</strong>，然后按下<strong>添加企业</strong>。企业记录包含<strong>详情</strong>、<strong>下一步</strong>和<strong>人际关系</strong>。当你的 CRM 已设置相应的记录类型时，<strong>个人</strong>和<strong>地点</strong>会显示其员工和场所。在<strong>地点</strong>下，<strong>添加地点</strong>可记录一家店铺、办公室或场所。",
+      "打开<strong>人际关系</strong>，可查看或关联现有记录。每条<strong>人际关系</strong>都以一句话的形式呈现，说明谁与谁相关：<strong>联系人 → 任职于 → Harbour Bakery</strong>。按下<strong>从联系人中选择</strong>，选择该人员，然后在按下<strong>关联记录</strong>之前，先检查<strong>将会关联</strong>的内容。<strong>更改</strong>会重新打开搜索；<strong>取消</strong>则关闭搜索，不添加任何关联。某些人际关系允许你先选择记录类型。<strong>解除关联</strong>只会移除该关联，并保留记录。人际关系的名称和记录类型都来自你的 CRM。名称相同的定义会各自保留独立的关联；请检查下方所关联的记录，如果你不确定应使用哪个定义，请询问 CRM 管理员。若要浏览当前类型的所有记录，请打开<strong>详情</strong> → <strong>打开记录目录</strong>。"
+    ]
+  },
+  "tidy": {
+    "title": "保持记录整洁",
+    "items": [
+      "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。",
+      "打开<strong>联系人</strong>之下的<strong>合并建议</strong>，或使用<strong>仪表盘</strong>上的卡片。每一行将一位联系人与另一位联系人或一条 CRM 记录进行比较。两侧的头像分列于中间箭头两边，中间留有空隙，文字向外延伸。理由（例如相同电话、电子邮箱或姓名）可帮助你判断两者是否匹配。<strong>合并</strong>会打开审阅页面，由你选择保留哪位联系人；<strong>取消合并</strong>可撤销合并。<strong>链接</strong>会打开该联系人，以便你选择其 CRM 记录。关闭按钮会将该建议从当前列表中移除。",
+      "当客户在消息中提到一个新的细节——一位新同事、一个电话号码——<strong>在此消息中发现</strong>区块会提议将其添加。按下<strong>添加</strong>，或将其关闭。",
+      "位于“个人”和“企业”顶部的<strong>字段</strong>，允许团队所有者或管理员添加自定义字段，例如会员编号或合同日期。",
+      "打开某个人或企业，然后从页面操作中选择<strong>删除</strong>（在窄屏幕上位于<strong>更多</strong>之下）。确认后，它会从活动视图中移除，但并不会被抹去。人际关系规则可能会阻止删除，或同时移除相关记录和关联。备注是独立的记录：在时间线条目上使用<strong>打开记录</strong>，即可单独删除它。",
+      "若要恢复某人，请打开<strong>个人</strong> → <strong>已删除</strong>。企业及其他记录目录则有<strong>显示记录</strong> → <strong>已删除</strong>。打开该记录并选择<strong>恢复</strong>。重新加载后会保留所选的视图。DeepCRM 会检查你当前的权限，并可能拒绝与当前记录或关联相冲突的恢复操作。",
+      "如果 CRM 要求确认，请先审阅，然后再按下<strong>确认</strong>。关闭之后，待处理的操作在重新加载后仍可在此浏览器标签页中使用。如果某个响应丢失，请使用<strong>检查记录</strong>；Nessie 会读取原始记录，而不会重复执行该变更。结果未知的状态会一直保持未知，直到可以进行检查为止。",
+      "需要其他 CRM 管理员批准的 CRM 请求，会在此处保持阻止状态，包括在重新加载之后。由于该请求的后续流程未被保留，此页面无法继续该批准。请让符合条件的 CRM 管理员单独审阅该记录。<strong>检查记录</strong>只读取当前记录的状态，并不会批准该请求。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "联系人",
+        "meaning": "任何写信到已连接渠道的人，或你添加的人。"
+      },
+      {
+        "term": "个人",
+        "meaning": "你的 CRM 中的所有人，附带他们用于写信的电子邮箱和号码。"
+      },
+      {
+        "term": "尚未加入 CRM",
+        "meaning": "写信到某个渠道、但在你的 CRM 中尚无对应个人的人。"
+      },
+      {
+        "term": "企业",
+        "meaning": "你向其销售的公司：潜在客户或正式客户。"
+      },
+      {
+        "term": "地点",
+        "meaning": "企业所拥有的场所：店铺、办公室或场所。"
+      },
+      {
+        "term": "生命周期阶段",
+        "meaning": "按你的 CRM 自身阶段划分，某人所处的位置，从潜在客户到正式客户。"
+      },
+      {
+        "term": "合并建议",
+        "meaning": "可能是同一人的两位联系人。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "列表和联系人归所选团队所有。你组织中的其他团队看不到它们。",
+      "合并联系人需要该联系人所经过的每个渠道的管理者参与。",
+      "导入永远不会向任何人发送消息。只有在其记录上确认了同意之后，营销才会联系此人。",
+      "记录关注功能会使用你团队的积分，在变更到达时进行检查。"
+    ]
+  }
+}

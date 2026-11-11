@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "En salgsresearchagent tar en liste over selskaper du allerede har i Dokumenter, finner ut hvem hvert enkelt er, beholder det den fant i CRM-et, og skriver en første melding til hvert som er verdt å kontakte. Meldingene venter i <strong>Clients</strong> › <strong>Utboks</strong> til en person leser dem og trykker på Send. Ingenting går ut av seg selv.",
+      "Denne veiledningen setter opp en fra bunnen av, kjører ett selskap som test, og skalerer deretter opp. Eksempelet er et bryggeri, Rush, hvis agent researcher puber og skriver til utleierne."
+    ]
+  },
+  "pieces": {
+    "title": "Delene, og hvorfor hver er egen",
+    "text": [
+      "En agent kan bare gjøre det du gir den. Hver av disse er sin egen tillatelse: å slå på én slår aldri på en annen."
+    ],
+    "terms": [
+      {
+        "term": "Agenten",
+        "meaning": "En delt agent med instruksjoner for denne jobben. Bare en delt agent kan forberede meldinger til Utboksen."
+      },
+      {
+        "term": "Modellen",
+        "meaning": "KI-en som skriver svarene. Enhver modell organisasjonen din tilbyr, fungerer; en kapabel en gir bedre research. Se <agents>Velg modellen</agents>."
+      },
+      {
+        "term": "Kilden i Dokumenter",
+        "meaning": "Mappen som inneholder listen over selskaper, delt med agenten under <strong>Agenter med tilgang</strong>, pluss verktøyene <strong>Kunnskapsbase</strong> og <strong>Regneark</strong> for å lese den."
+      },
+      {
+        "term": "Researchverktøy",
+        "meaning": "<strong>Web Search</strong> og <strong>Web Fetch</strong> under <strong>Web og research</strong>, slik at den kan lese selskapers nettsider og offentlige registre."
+      },
+      {
+        "term": "CRM-verktøy",
+        "meaning": "<strong>DeepCRM</strong>-verktøyene som leser, oppretter og oppdaterer poster og notater. Den jobber i CRM-et som personen som ba om det."
+      },
+      {
+        "term": "En kundekanal",
+        "meaning": "E-postadressen eller telefonnummeret meldingene ville sendes fra. Agenten må legges til den kanalen."
+      },
+      {
+        "term": "Utboksverktøy",
+        "meaning": "<strong>Forbered kundemeldinger</strong>, <strong>Les tilbakesendte meldinger</strong> og <strong>Skriv om kundemeldinger</strong>. De legger meldinger i Utboksen; ingen av dem sender."
+      }
+    ],
+    "after": [
+      "En maskin er ikke en del av denne jobben. Listen ligger i Dokumenter og researchen skjer på nettet, så la maskiner være av med mindre jobben trenger et program som bare kjører der."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du det",
+    "items": [
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, deretter fanene <strong>Tilgang</strong> og <strong>Innstillinger</strong>.",
+      "Kilden: <strong>Dokumenter</strong>, mappen med listen din, deretter <strong>Deling &amp; innstillinger</strong>.",
+      "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, deretter kanalens side.",
+      "Resultatet: <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>, og postene under <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheter</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Listen over selskaper i Dokumenter: et regneark med én rad per selskap og, ideelt sett, en stabil ID for hver rad. Se <spreadsheets>Regneark</spreadsheets>.",
+      "Et kort dokument som sier hva du selger og hva du kan hevde: produkter, hva de gjør, og hva du ikke skal love. Agentens meldinger skal ikke si noe som ikke står der.",
+      "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
+      "En e-postkanal eller et telefonnummer i Clients som meldingene skal sendes fra. Se <channels>Kundekanaler</channels>.",
+      "En eier eller administrator i organisasjonen som kan gi deg de verktøyene bare de kan tildele."
+    ]
+  },
+  "create": {
+    "title": "Opprett agenten",
+    "steps": [
+      "Bruk teambytteren til å velge teamet agenten skal jobbe for. Alt nedenfor skjer i det teamet.",
+      "Åpne <strong>Admin</strong> › <strong>Agenter</strong> og trykk på <strong>Ny agent</strong>.",
+      "Beskriv jobben for Agent Designer, for eksempel: «En delt agent som researcher puber fra listen vår i Dokumenter, beholder det den finner i CRM-et, og forbereder en første e-post for oss å kontrollere. Den sender aldri noe.» Gjør den <strong>Delt</strong>.",
+      "Kontroller navn, instruksjoner og modell i <strong>Utkastet</strong>, og opprett den. Den vises under <strong>Delte</strong>."
+    ],
+    "after": [
+      "Mer om å opprette og sette opp agenter: <agents>Agenter</agents>."
+    ]
+  },
+  "source": {
+    "title": "Gi den listen i Dokumenter",
+    "steps": [
+      "Åpne <strong>Dokumenter</strong> og mappen som inneholder listen og tilbuddokumentet ditt.",
+      "Åpne <strong>Deling &amp; innstillinger</strong>. Under <strong>Agenter med tilgang</strong> velger du agenten og venter til <strong>Lagrer …</strong> forsvinner.",
+      "På agentens fane <strong>Tilgang</strong> kontrollerer du at verktøyene <strong>Kunnskapsbase</strong> og <strong>Regneark</strong> er på. Uten dem kan ikke agenten åpne mappen den fikk."
+    ],
+    "after": [
+      "Del den ene mappen jobben trenger, ikke et helt område. Agenten ser bare det du deler med den."
+    ]
+  },
+  "research": {
+    "title": "La den researche",
+    "text": [
+      "På agentens fane <strong>Tilgang</strong> søker du etter verktøyene for <strong>web</strong> og slår på <strong>Web Search</strong> og <strong>Web Fetch</strong>. Det er nok til å lese selskapers nettsider, kataloger og offentlige forretningsregistre."
+    ],
+    "after": [
+      "En nettside som krever innlogging, eller som ikke viser innholdet sitt til en enkel henting, trenger en nettleser. Det er en egen tildeling fra en eier eller administrator: se <browsers>Agenter med nettleser</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "La den beholde det den finner",
+    "steps": [
+      "På agentens fane <strong>Tilgang</strong> finner du seksjonen <strong>DeepCRM</strong>.",
+      "Slå på gruppene for å lese poster, og for å opprette og oppdatere poster og notater. La sletting være av.",
+      "Et verktøy merket <strong>Av til en eier eller administrator gir tilgang</strong> krever at en av dem slår det på."
+    ],
+    "after": [
+      "Agenten jobber i CRM-et som personen som ba den om det, så den kan aldri nå en post den personen ikke kan nå."
+    ]
+  },
+  "channel": {
+    "title": "Koble den til kanalen meldingene sendes fra",
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Clients</strong> og e-postkanalen eller telefonnummeret meldingene skal sendes fra.",
+      "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong> og velger den. På en e-postkanal velger du <strong>På forespørsel</strong>: «Leser og utarbeider når den blir bedt om det. Gå gjennom e-posten og trykk på Send selv.» På andre kanaler heter den samme rollen <strong>Hjelper når den blir bedt om det</strong>.",
+      "Trykk på <strong>Legg til agent</strong>. Behold enhver agent som allerede svarer på kanalen; denne hjelper bare når den blir bedt om det.",
+      "På agentens fane <strong>Tilgang</strong> søker du etter verktøy for <strong>client</strong> og kontrollerer at <strong>Forbered kundemeldinger</strong>, <strong>Les tilbakesendte meldinger</strong> og <strong>Skriv om kundemeldinger</strong> er på."
+    ],
+    "after": [
+      "Verktøyene og kanalen er to separate steg. Med verktøyene på, men agenten ikke på kanalen, har den ingen sted å forberede meldinger fra.",
+      "En e-postkanal som fortsatt er <strong>Kun lesing</strong>, er fint for dette: meldinger kan forberedes og gjennomgås. Sending fra Nessie krever <strong>Aktiver sending</strong> senere, og på e-post trykker en person alltid på Send."
+    ],
+    "figure": {
+      "alt": "Agenter-seksjonen på en kanals side: hver agent med sin rolle, og en rad for å legge til en annen med Hjelper når den blir bedt om det valgt.",
+      "caption": "Legg agenten til kanalen med rollen som bare hjelper når den blir bedt om det. En person godkjenner alt den ville sendt."
+    }
+  },
+  "brief": {
+    "title": "Gi den jobben: ett selskap først",
+    "text": [
+      "Skriv til agenten i en kanal den er i, eller trykk på <strong>Åpne samtale</strong> på siden dens. Start med ett selskap, slik at du kan kontrollere hvert steg før du stoler på den med femti. Si hvor listen er, hva som skal registreres, hvordan det skal skrives, og hva den ikke skal gjøre. For eksempel:"
+    ],
+    "example": "Research én pub fra listen «Puber å researche» i Dokumenter › Salg, med start på den første raden. Les tilbudet vårt under «Hva vi selger» og hevd ingenting som ikke står der. Sjekk at puben fortsatt har åpent og hvem som driver den, ved hjelp av nettsiden og forretningsregisteret. Hold merkevaren, lokalet og selskapet som driver det, atskilt. Før du oppretter noe, søk i CRM-et etter puben på navn, adresse og organisasjonsnummer. Lagre det du finner, med kildeadressen, datoen du leste det og hvor sikker du er, og noter det du ikke fant. Forbered deretter én e-post på engelsk for oss å gjennomgå, til en adresse puben publiserer, adressert til puben med mindre du vet hvem som leser den. Nevn raden du brukte. Ikke send noe.",
+    "after": [
+      "Oppgi den nøyaktige kilden. En agent som får en mappe med dokumenter, leser det du peker den mot; en som ikke får noen kilde, kan finne en annen."
+    ]
+  },
+  "run": {
+    "title": "Hva du ser mens den jobber",
+    "items": [
+      "Samtalen viser agenten som jobber, med hvert verktøy den bruker: <strong>Bruker KB Workbook Read</strong> for listen, <strong>Bruker Web Search</strong> og <strong>Bruker Web Fetch</strong> for research, <strong>Bruker DeepCRM</strong> for poster, og deretter <strong>Forbered kundemeldinger</strong>.",
+      "<strong>Pause</strong> og <strong>Stopp</strong> er tilgjengelige hele tiden. Du kan skrive til den mens den jobber, for eksempel for å rette selskapet den valgte.",
+      "Når den er ferdig, svarer den med hva den fant og hvor den lagret det, og et kort med <strong>Gjennomgå i utboksen</strong>."
+    ]
+  },
+  "review": {
+    "title": "Kontroller researchen og meldingen",
+    "steps": [
+      "Åpne posten agenten nevner i <strong>Clients</strong>, og les det den lagret. Kontroller ett eller to fakta mot kildene deres.",
+      "Trykk på <strong>Gjennomgå i utboksen</strong> på kortet, eller åpne <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>.",
+      "Åpne meldingen. Den kommer først, med hvem den er til. Under den viser <strong>Hvorfor denne meldingen</strong> hvorfor agenten valgte dem, hva den fant og beviset den brukte. Kontroller at beviset peker på riktig rad og riktig selskap.",
+      "Rediger ordene hvis du vil, og send den deretter, planlegg den, eller la den ligge for personen som svarer på den kanalen."
+    ],
+    "after": [
+      "Feil ordlyd? <strong>Send tilbake til agent…</strong> med et notat. Agenten leser det med <strong>Les tilbakesendte meldinger</strong> og returnerer en omskriving merket <strong>Omskrevet</strong>.",
+      "Feil bevis, for eksempel feil rad eller feil selskap? En omskriving endrer bare emnet, teksten og begrunnelsen, ikke beviset. Trykk på <strong>Hopp over</strong>, si til agenten hva som var feil, og be den forberede en erstatning som en ny forespørsel, og si i begrunnelsen hvilken melding den erstatter. Den gamle forespørselen har allerede den adressen og tar den ikke to ganger. En hoppet over melding blir liggende under <strong>Hoppet over</strong>; den er lagt til side, ikke slettet."
+    ],
+    "figure": {
+      "alt": "Utboksen: forberedte e-poster å gjennomgå til venstre, én åpen til høyre med e-posten først, deretter hvorfor agenten valgte den personen, hva den fant og beviset.",
+      "caption": "Hver forberedte melding viser agentens begrunnelse og bevis. Hopp over, Send tilbake til agent…, Planlegg… og Send e-post er alle personens valg."
+    }
+  },
+  "learn": {
+    "title": "Rett den én gang, og behold lærdommen",
+    "text": [
+      "Når du retter agenten, be den med ord at den skal lagre lærdommen for denne jobben, for eksempel: «Lagre dette som en regel for research av puber.» Den lagrer det med <strong>Lagre minne</strong> og kan lese det tilbake til deg; be den om det, og kontroller ordlyden.",
+      "En lærdom lagret på denne måten i et teamrom beholdes for den agenten og det rommet. Senere arbeid der kan trekke på den, selv når agentens automatiske læring er av. Det er et notat agenten leser, ikke en endring av modellen, og det gjør ikke at agenten husker hver samtale.",
+      "Lærdommer fra et delt rom står ikke nødvendigvis på agentens fane <strong>Minner</strong> under <strong>Dine</strong> eller <strong>Delt med teamet</strong>: de viser det agenten lærte med deg personlig, og det den beholder for hele teamet. En tom fane betyr ikke at lærdommen er tapt; be agenten lese den tilbake. Se <memories>Det den husker</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Skaler opp etter en god test",
+    "steps": [
+      "Kjør ett selskap og kontroller alt: posten, kildene, meldingen og beviset. Rett instruksjonene, eller lagre en lærdom, for alt som var feil.",
+      "Kjør noen flere, si fem, i én forespørsel, og kontroller dem på samme måte.",
+      "Be så om hele tallet. Si hvor mange selskaper som skal telle, og at et selskap den avviser fortsatt registreres, med begrunnelsen, og erstattes fra samme liste."
+    ],
+    "after": [
+      "Ett forberedelseskall holder høyst 25 meldinger, og én forespørsel opptil 1 000. Be agenten holde en stor jobb i én forespørsel: Utboksen lister den da under <strong>Forespørsler</strong> som én jobb. En melding til en adresse forespørselen allerede har, legges ikke til to ganger."
+    ]
+  },
+  "quality": {
+    "title": "Hva god research ser ut som",
+    "items": [
+      "<strong>Lokalet, merkevaren og selskapet holdes atskilt.</strong> En pub kan bære et bryggeris navn og drives av noen andre. Sjekk hvem som driver den før du navngir dem.",
+      "<strong>Kontakter hører til der de ble funnet.</strong> Et lokals offentlige innboks eller bestillingsnummer tilhører lokalet, ikke eieren: hold det sammen med virksomheten, ikke på en persons post. Ingen gjettede adresser.",
+      "<strong>Skriv til den som leser adressen.</strong> Hvis ingen vet hvem som leser lokalets innboks, adresser du lokalet, ikke en navngitt person.",
+      "<strong>Datoer betyr det de sier.</strong> Datoen et selskap ble registrert, er ikke datoen eieren overtok dette lokalet.",
+      "<strong>Åpent nå, sjekket nå.</strong> Et regnearks status er gammel nyhet; en oppdatert meny eller åpningstider er bevis.",
+      "<strong>Hvert faktum har en kilde:</strong> adressen, datoen den ble lest, og hvor sikker agenten er. Det den ikke fant, skrives også ned.",
+      "<strong>Avviste selskaper beholdes.</strong> Nedlagt, duplikat eller utenfor omfanget: researchen og begrunnelsen blir i CRM-et.",
+      "<strong>Poster søkes opp før de opprettes,</strong> etter navn, adresse og organisasjonsnummer.",
+      "<strong>Meldingen hevder bare det du selger,</strong> uten priser, besparelser eller datoer som ikke står i tilbuddokumentet ditt."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "På forespørsel",
+        "meaning": "Agentens rolle på en e-postkanal: den leser og utarbeider bare når den blir bedt om det, og en person trykker på Send."
+      },
+      {
+        "term": "Kun lesing",
+        "meaning": "En e-postkanal Nessie leser, men ikke sender fra ennå. Å forberede meldinger fungerer fortsatt."
+      },
+      {
+        "term": "Til gjennomgang",
+        "meaning": "En forberedt melding som venter på en person i Utboksen."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "En melding du sendte tilbake med et notat, og som venter på agentens omskriving."
+      },
+      {
+        "term": "Omskrevet",
+        "meaning": "Agentens omskriving av en melding du sendte tilbake, som venter ved siden av notatet ditt."
+      },
+      {
+        "term": "Hoppet over",
+        "meaning": "Lagt til side uten å sende. <strong>Gjennomgå igjen</strong> henter den tilbake."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Forberedelse sender ingenting. Bare en person som kan svare på den kanalen, kan sende meldingene.",
+      "<strong>Kontroller tilgang</strong> på agentens fane <strong>Tilgang</strong> sier med enkle ord hva den kan nå, og hvorfor.",
+      "Agentens research kjører på modellen sin og bruker teamets kreditter, med mindre modellen kjører på en av dine maskiner: se <localModels>KI-modeller på dine egne maskiner</localModels>.",
+      "Utboksmeldinger er for én person hver. For å sende samme melding til en hel liste, bruk en utsendelsesbatch: se <outreach>Utsendelser og utboksen</outreach>."
+    ]
+  }
+}

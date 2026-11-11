@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Prodajni agent za istraživanje uzima spisak kompanija koji već imate u Dokumentima, saznaje ko je svaka od njih, čuva što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontaktiranja. Poruke čekaju u <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> dok ih osoba ne pročita i ne pritisne Pošalji. Ništa ne izlazi samo od sebe.",
+      "Ovaj vodič postavlja jednog od nule, pokreće jednu kompaniju kao test, i zatim širi. Primjer je pivnica Rush, čiji agent istražuje kafane i piše vlasnicima."
+    ]
+  },
+  "pieces": {
+    "title": "Dijelovi, i zašto je svaki zaseban",
+    "text": [
+      "Agent može raditi samo ono što mu date. Svaki od ovih je zasebna dozvola: uključivanje jedne nikad ne uključuje drugu."
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Zajednički agent s uputstvima za ovaj posao. Samo zajednički agent može pripremati poruke za Izlazno sanduče."
+      },
+      {
+        "term": "Njegov model",
+        "meaning": "AI koji piše njegove odgovore. Radi svaki model koji vaša organizacija nudi; sposobniji model bolje istražuje. Pogledajte <agents>Izaberite njegov model</agents>."
+      },
+      {
+        "term": "Izvor u Dokumentima",
+        "meaning": "Fascikla koja sadrži vaš spisak kompanija, podijeljena s agentom pod <strong>Agenti s pristupom</strong>, plus njegovi alati <strong>Baza znanja</strong> i <strong>Tabele</strong> za čitanje."
+      },
+      {
+        "term": "Alati za istraživanje",
+        "meaning": "<strong>Web Search</strong> i <strong>Web Fetch</strong> pod <strong>Web i istraživanje</strong>, da može čitati web stranice kompanija i javne registre."
+      },
+      {
+        "term": "Alati za CRM",
+        "meaning": "Alati <strong>DeepCRM</strong> koji čitaju, kreiraju i ažuriraju zapise i bilješke. Radi u CRM-u kao osoba koja ga je zamolila."
+      },
+      {
+        "term": "Kanal s kupcima",
+        "meaning": "Adresa e-pošte ili broj telefona s kojih bi poruke izlazile. Agent mora biti dodan na taj kanal."
+      },
+      {
+        "term": "Alati za Izlazno sanduče",
+        "meaning": "<strong>Pripremi poruke za klijente</strong>, <strong>Pročitaj poruke vraćene agentu</strong> i <strong>Ponovo napiši poruke za klijente</strong>. Stavljaju poruke u Izlazno sanduče; nijedan ne šalje."
+      }
+    ],
+    "after": [
+      "Računar nije dio ovog posla. Spisak je u Dokumentima, a istraživanje je na webu, pa ostavite računare isključene osim ako posao ne treba program koji radi samo tamo."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zajednički</strong>, zatim kartice <strong>Pristup</strong> i <strong>Postavke</strong>.",
+      "Izvor: <strong>Dokumenti</strong>, fascikla sa vašim spiskom, zatim <strong>Dijeljenje &amp; postavke</strong>.",
+      "Kanal: <strong>Admin</strong> › <strong>Klijenti</strong>, zatim stranica kanala.",
+      "Rezultat: <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> › <strong>Za pregled</strong>, i zapisi u <strong>Klijenti</strong> › <strong>Kontakti</strong> i <strong>Firme</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Vaš spisak kompanija u Dokumentima: tabela s jednim redom po kompaniji i, po mogućnosti, stabilnim ID-om za svaki red. Pogledajte <spreadsheets>Tabele</spreadsheets>.",
+      "Kratak dokument koji kaže šta prodajete i šta smijete tvrditi: proizvode, šta rade, i šta ne obećavati. Poruke agenta ne smiju sadržati ništa što nije u njemu.",
+      "CRM tima. Pogledajte <crm>Kontakti i CRM</crm>.",
+      "Kanal e-pošte ili broj telefona u Klijentima s kojih će poruke izlaziti. Pogledajte <channels>Kanale za kupce</channels>.",
+      "Vlasnik ili administrator organizacije za alate koje samo oni mogu dodijeliti."
+    ]
+  },
+  "create": {
+    "title": "Kreirajte agenta",
+    "steps": [
+      "Koristite birač tima da izaberete tim za koji će agent raditi. Sve dalje se dešava u tom timu.",
+      "Otvorite <strong>Admin</strong> › <strong>Agenti</strong> i pritisnite <strong>Novi agent</strong>.",
+      "Opišite posao Dizajneru agenata, na primjer: „Zajednički agent koji istražuje kafane s našeg spiska u Dokumentima, čuva što pronađe u CRM-u i priprema prvi e-mail koji ćemo provjeriti. Nikad ništa ne šalje.“ Napravite ga <strong>Zajedničkim</strong>.",
+      "Provjerite ime, uputstva i model u <strong>Nacrtu</strong>, zatim ga kreirajte. Pojavljuje se pod <strong>Zajednički</strong>."
+    ],
+    "after": [
+      "Više o kreiranju i podešavanju agenata: <agents>Agenti</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dajte mu spisak u Dokumentima",
+    "steps": [
+      "Otvorite <strong>Dokumenti</strong> i fasciklu koja sadrži spisak i vaš dokument ponude.",
+      "Otvorite <strong>Dijeljenje &amp; postavke</strong>. Pod <strong>Agenti s pristupom</strong>, izaberite agenta i sačekajte da nestane <strong>Čuvanje…</strong>.",
+      "Na kartici <strong>Pristup</strong> agenta, provjerite da su alati <strong>Baza znanja</strong> i <strong>Tabele</strong> uključeni. Bez njih agent ne može otvoriti fasciklu koju je dobio."
+    ],
+    "after": [
+      "Podijelite samo jednu fasciklu koju posao treba, a ne cijeli prostor. Agent vidi samo ono što mu podijelite."
+    ]
+  },
+  "research": {
+    "title": "Neka istražuje",
+    "text": [
+      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>web</strong> i uključite <strong>Web Search</strong> i <strong>Web Fetch</strong>. To je dovoljno za čitanje web stranica kompanija, imenika i javnih poslovnih registara."
+    ],
+    "after": [
+      "Web stranica koja traži prijavu ili ne prikazuje svoj sadržaj jednostavnim dohvatanjem treba pregledač. To je zasebna dodjela od vlasnika ili administratora: pogledajte <browsers>Agenti s pregledačima</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Neka čuva ono što pronađe",
+    "steps": [
+      "Na kartici <strong>Pristup</strong> agenta, pronađite odjeljak <strong>DeepCRM</strong>.",
+      "Uključite grupe za čitanje zapisa i za kreiranje i ažuriranje zapisa i bilješki. Brisanje ostavite isključeno.",
+      "Alat označen s <strong>Isključeno dok vlasnik ili administrator ne dodijeli</strong> treba jednog od njih da ga uključi."
+    ],
+    "after": [
+      "Agent radi u CRM-u kao osoba koja ga je zamolila, pa nikad ne može doći do zapisa do kojeg ta osoba ne može doći."
+    ]
+  },
+  "channel": {
+    "title": "Povežite ga s kanalom s kojeg poruke izlaze",
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> i kanal e-pošte ili broj telefona s kojeg će poruke izlaziti.",
+      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong> i izaberite ga. Na kanalu e-pošte izaberite <strong>Na zahtjev</strong>: „Čita i priprema nacrte kad se zatraži. Pregledajte e-mail i sami pritisnite Pošalji.“ Na drugim kanalima ista uloga se zove <strong>Pomaže kad se zatraži</strong>.",
+      "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže kad se zatraži.",
+      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>client</strong> i provjerite da su <strong>Pripremi poruke za klijente</strong>, <strong>Pročitaj poruke vraćene agentu</strong> i <strong>Ponovo napiši poruke za klijente</strong> uključeni."
+    ],
+    "after": [
+      "Alati i kanal su dva zasebna koraka. Ako su alati uključeni, ali agent nije na kanalu, nema odakle da priprema poruke.",
+      "Kanal e-pošte koji je još <strong>Samo za čitanje</strong> za ovo je u redu: poruke se mogu pripremati i pregledati. Slanje iz Nessieja kasnije traži <strong>Aktiviraj slanje</strong>, a na e-pošti osoba uvijek pritisne Pošalji."
+    ],
+    "figure": {
+      "alt": "Odjeljak Agenti na stranici kanala: svaki agent sa svojom ulogom, i red za dodavanje drugog s izabranim Pomaže kad se zatraži.",
+      "caption": "Dodajte agenta na kanal s ulogom koja pomaže samo kad se zatraži. Osoba odobrava sve što bi poslao."
+    }
+  },
+  "brief": {
+    "title": "Dajte mu posao: prvo jedna kompanija",
+    "text": [
+      "Pišite agentu u kanalu u kojem se nalazi, ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici. Počnite s jednom kompanijom, da možete provjeriti svaki korak prije nego mu povjerite pedeset. Recite gdje je spisak, šta da zabilježi, kako da piše, i šta ne smije raditi. Na primjer:"
+    ],
+    "example": "Istražite jednu kafanu s liste „Kafane za istraživanje“ u Dokumentima › Prodaja, počevši od prvog reda. Pročitajte našu ponudu pod „Šta prodajemo“ i ništa ne tvrdite što u njoj nije. Provjerite da kafana još radi i ko je vodi, koristeći njenu web stranicu i poslovni registar. Držite brend, lokal i kompaniju koja ga vodi odvojeno. Prije nego što išta kreirate, pretražite CRM po nazivu kafane, adresi i matičnom broju kompanije. Sačuvajte šta nađete, s adresom izvora, datumom kad ste čitali i koliko ste sigurni, i zabilježite šta niste mogli naći. Zatim pripremite jedan e-mail na engleskom za našu provjeru, na adresu koju kafana objavljuje, adresiran na kafanu osim ako ne znate ko ga čita. Navedite red koji ste koristili. Ništa ne šaljite.",
+    "after": [
+      "Imenujte tačan izvor. Agent kome je dat fascikla dokumenata čita ono na šta mu ukažete; onaj kome nije dat izvor može naći drugi."
+    ]
+  },
+  "run": {
+    "title": "Šta vidite dok radi",
+    "items": [
+      "Razgovor prikazuje agenta u radu, sa svakim alatom koji koristi: <strong>Koristi KB Workbook Read</strong> za spisak, <strong>Koristi Web Search</strong> i <strong>Koristi Web Fetch</strong> za istraživanje, <strong>Koristi DeepCRM</strong> za zapise, zatim <strong>Pripremi poruke za klijente</strong>.",
+      "<strong>Pauziraj</strong> i <strong>Zaustavi</strong> su dostupni cijelo vrijeme. Možete mu pisati dok radi, na primjer da ispravite kompaniju koju je izabrao.",
+      "Kad završi, odgovara šta je pronašao i gdje je sačuvao, uz karticu s <strong>Pregledaj u Izlaznom sandučetu</strong>."
+    ]
+  },
+  "review": {
+    "title": "Provjerite istraživanje i poruku",
+    "steps": [
+      "Otvorite zapis koji agent imenuje u <strong>Klijenti</strong> i pročitajte šta je sačuvao. Provjerite jednu ili dvije činjenice u odnosu na njihove izvore.",
+      "Pritisnite <strong>Pregledaj u Izlaznom sandučetu</strong> na njegovoj kartici, ili otvorite <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> › <strong>Za pregled</strong>.",
+      "Otvorite poruku. Ona dolazi prva, s tim kome je namijenjena. Ispod nje, <strong>Zašto ova poruka</strong> prikazuje zašto ju je agent izabrao, šta je pronašao i dokaze koje je koristio. Provjerite da dokazi pokazuju na pravi red i pravu kompaniju.",
+      "Uredite riječi ako želite, zatim je pošaljite, zakažite, ili ostavite osobi koja odgovara na taj kanal."
+    ],
+    "after": [
+      "Riječi pogrešne? <strong>Vrati agentu…</strong> s napomenom. Agent to čita s <strong>Pročitaj poruke vraćene agentu</strong> i vraća ponovno napisanu verziju označenu s <strong>Ponovo napisano</strong>.",
+      "Dokazi pogrešni, na primjer pogrešan red ili pogrešna kompanija? Ponovno pisanje mijenja samo predmet, tekst i razlog, ne dokaze. Pritisnite <strong>Preskoči</strong>, recite agentu šta nije bilo u redu, i zamolite ga da pripremi zamjenu kao novi zahtjev, navodeći u razlogu koju poruku zamjenjuje. Stari zahtjev već drži tu adresu i neće je primiti dvaput. Preskočena poruka ostaje pod <strong>Preskočeno</strong>; odložena je, a nije obrisana."
+    ],
+    "figure": {
+      "alt": "Izlazno sanduče: pripremljeni e-mailovi za pregled lijevo, jedan otvoren desno s e-mailom prvo, zatim zašto je agent izabrao tu osobu, šta je pronašao i dokazi.",
+      "caption": "Svaka pripremljena poruka prikazuje agentove razloge i dokaze. Preskoči, Vrati agentu…, Zakaži… i Pošalji e-mail su sve odluke osobe."
+    }
+  },
+  "learn": {
+    "title": "Ispravite ga jednom, i zadržite lekciju",
+    "text": [
+      "Kad ispravite agenta, zamolite ga izričito da sačuva lekciju za ovaj posao, na primjer: „Sačuvaj ovo kao pravilo za istraživanje kafana.“ On to čuva pomoću <strong>Memory Save</strong> i može vam je pročitati nazad; zamolite ga za to i provjerite formulaciju.",
+      "Lekcija sačuvana na ovaj način u timskoj sobi zadržava se za tog agenta i tu sobu. Kasniji rad tamo može se oslanjati na nju, čak i dok je automatsko učenje agenta isključeno. To je bilješka koju agent čita, a ne izmjena modela, i ne čini da agent pamti svaki razgovor.",
+      "Lekcije iz zajedničke sobe nisu nužno navedene na kartici <strong>Sjećanja</strong> agenta pod <strong>Vaša</strong> ili <strong>Podijeljeno s timom</strong>: te prikazuju šta je agent naučio s vama lično i šta čuva za cijeli tim. Prazna kartica ne znači da je lekcija izgubljena; zamolite agenta da vam je pročita nazad. Pogledajte <memories>Šta pamti</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Proširite nakon dobrog testa",
+    "steps": [
+      "Pokrenite jednu kompaniju i provjerite sve: zapis, izvore, poruku i dokaze. Popravite uputstva, ili sačuvajte lekciju, za sve što je bilo pogrešno.",
+      "Pokrenite još nekoliko, recimo pet, u jednom zahtjevu, i provjerite ih na isti način.",
+      "Zatim zatražite puni broj. Recite koliko kompanija se računa, i da se kompanija koju odbaci i dalje bilježi, s razlogom, i zamjenjuje sa istog spiska."
+    ],
+    "after": [
+      "Jedan poziv za pripremu drži najviše 25 poruka, a jedan zahtjev do 1.000. Zamolite agenta da veliki posao zadrži u jednom zahtjevu: Izlazno sanduče ga tada navodi pod <strong>Zahtjevi</strong> kao jedan posao. Poruka na adresu koju zahtjev već drži ne dodaje se dvaput."
+    ]
+  },
+  "quality": {
+    "title": "Kako izgleda dobro istraživanje",
+    "items": [
+      "<strong>Lokal, brend i kompanija su odvojeni.</strong> Kafana može nositi ime pivnice, a da je vodi neko drugi. Provjerite ko je vodi prije nego što je imenujete.",
+      "<strong>Kontakti pripadaju mjestu na kojem su pronađeni.</strong> Javni sanduče ili broj za rezervacije lokala pripada lokalu, a ne njegovom vlasniku: čuvajte ga uz firmu, a ne na zapisu osobe. Nema pogođenih adresa.",
+      "<strong>Pišite onome ko čita adresu.</strong> Ako niko ne zna ko čita sanduče lokala, adresirajte lokal, a ne imenovanu osobu.",
+      "<strong>Datumi znače ono što kažu.</strong> Datum kad je kompanija registrovana nije datum kad je njen vlasnik preuzeo ovaj lokal.",
+      "<strong>Radi sada, provjereno sada.</strong> Status u tabeli je stara vijest; aktuelni jelovnik ili radno vrijeme su dokaz.",
+      "<strong>Svaka činjenica ima izvor:</strong> adresu, datum kad je pročitana i koliko je agent siguran. Ono što nije moglo naći zapisano je takođe.",
+      "<strong>Odbijene kompanije se čuvaju.</strong> Zatvorena, duplirana ili van obima, istraživanje i razlog ostaju u CRM-u.",
+      "<strong>Zapisi se pretražuju prije nego što se kreiraju,</strong> po nazivu, adresi i matičnom broju kompanije.",
+      "<strong>Poruka tvrdi samo ono što prodajete,</strong> bez cijena, ušteda ili datuma koji nisu u vašem dokumentu ponude."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Na zahtjev",
+        "meaning": "Uloga agenta na kanalu e-pošte: čita i priprema nacrte samo kad se zatraži, a osoba pritisne Pošalji."
+      },
+      {
+        "term": "Samo za čitanje",
+        "meaning": "Kanal e-pošte koji Nessie čita, ali s kojeg još ne šalje. Priprema poruka i dalje radi."
+      },
+      {
+        "term": "Za pregled",
+        "meaning": "Pripremljena poruka koja čeka osobu u Izlaznom sandučetu."
+      },
+      {
+        "term": "Kod agenta",
+        "meaning": "Poruka koju ste vratili s napomenom, a koja čeka agentovo ponovno pisanje."
+      },
+      {
+        "term": "Ponovo napisano",
+        "meaning": "Agentovo ponovno pisanje poruke koju ste vratili, koje čeka pored vaše napomene."
+      },
+      {
+        "term": "Preskočeno",
+        "meaning": "Odloženo bez slanja. <strong>Pregledaj ponovo</strong> je vraća."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Priprema ništa ne šalje. Samo osoba koja može odgovarati na tom kanalu može slati njegove poruke.",
+      "<strong>Provjeri pristup</strong> na kartici <strong>Pristup</strong> agenta jednostavnim riječima kaže čemu može da pristupi i zašto.",
+      "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvršava na vašem računaru: pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
+      "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>."
+    ]
+  }
+}

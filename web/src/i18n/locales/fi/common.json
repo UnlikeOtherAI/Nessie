@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
-    "homeDescription": "Nessie antaa tiimillesi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosasto, joka tekee alkutyön, CRM kaikille asiakaskanaville, kampanjat, asiakastuki jokaisella kielellä ja digitaalisia työntekijöitä ohjelmistoihin, joita jo käytät. Itse ylläpidettävä eurooppalainen Slack-vaihtoehto.",
+    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosaston, joka tekee pohjatyön, kaikki asiakaskanavat yhdistävän CRM:n, kampanjat, tuen kaikilla kielillä ja digitaaliset työntekijät jo käyttämissäsi ohjelmistoissa. Eurooppalainen vaihtoehto Slackille, jonka yritysasiakkaat voivat ylläpitää itse. Yhdistä oma koneesi asentamalla Nessie Computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {

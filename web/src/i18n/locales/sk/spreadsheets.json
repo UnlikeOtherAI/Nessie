@@ -1,0 +1,94 @@
+{
+  "intro": "Tabuľky v Nessie žijú v Dokumentoch, vedľa všetkého ostatného, čo váš tím píše. Viacero ľudí a agentov môže pracovať v tej istej tabuľke naraz, každá zmena je živá a verzie sa ukladajú za vás, takže chyba nikdy nie je konečná.",
+  "sections": {
+    "find": {
+      "title": "Kde ju nájdete",
+      "items": [
+        "Otvorte <strong>Dokumenty</strong> na bočnom paneli vľavo, prejdite do priečinka a otvorte tabuľku. Tabuľky majú ikonu mriežky.",
+        "V projekte otvorte <strong>Dokumenty</strong> v ponuke projektu.",
+        "Lišta dole v otvorenej tabuľke obsahuje jej akcie: triedenie, filter, hľadanie, <strong>Uložiť verziu</strong>, <strong>História</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
+      ]
+    },
+    "create": {
+      "title": "Vytvorte tabuľku",
+      "steps": [
+        "Otvorte priečinok, kam má patriť.",
+        "Stlačte <strong>Nové</strong> → <strong>Tabuľka</strong>.",
+        "Napíšte <strong>Názov</strong> a stlačte <strong>Vytvoriť</strong>. Otvorí sa prázdna mriežka."
+      ]
+    },
+    "import": {
+      "title": "Importujte súbor Excel alebo CSV",
+      "steps": [
+        "Otvorte priečinok a vyberte <strong>Nové</strong> → <strong>Nahrať…</strong>, alebo presuňte súbor na priečinok.",
+        "Vyberte súbor .xlsx, .csv alebo .tsv. Stane sa tabuľkou, ktorú tu môžete upravovať.",
+        "Prečítajte si poznámku, keď import skončí: <strong>Importované bez strát.</strong>, alebo zoznam všetkého, čo táto verzia neunesie."
+      ],
+      "after": [
+        "Staré súbory .xls sa importovať nedajú. Otvorte ich v Exceli, uložte ako .xlsx a nahrajte tento súbor."
+      ]
+    },
+    "edit": {
+      "title": "Práca v mriežke",
+      "items": [
+        "<strong>Vzorce a formátovanie.</strong> Vzorce, číselné formáty, písma, farby, okraje, ukotvené riadky a stĺpce a viac hárkov v jednej tabuľke fungujú. <strong>Formát</strong> zobrazí alebo skryje panel formátovania.",
+        "<strong>Triedenie.</strong> Vyberte rozsah a stlačte <strong>Zoradiť…</strong>. Zoraďte podľa jedného alebo viacerých stĺpcov a zaškrtnite <strong>Dáta majú riadok hlavičky</strong>, aby zostali nadpisy hore.",
+        "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré zaškrtnete, alebo podľa podmienky ako <strong>Väčšie než</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou vypisuje používané filtre; <strong>Zrušiť všetko</strong> ich odstráni.",
+        "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy.",
+        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou."
+      ]
+    },
+    "together": {
+      "title": "Práca spoločne",
+      "text": [
+        "Každý, kto má tabuľku otvorenú, vidí navzájom svoje zmeny, ako sa dejú, a vidí, kto je v nej, hore. Ak sa vaše pripojenie preruší, môžete ďalej písať: vaše úpravy čakajú a odošlú sa, keď ste znova online."
+      ]
+    },
+    "versions": {
+      "title": "Verzie a návrat späť",
+      "text": [
+        "Tabuľka nemá koncept ani Zverejniť: to, čo napíšete, sa uloží okamžite. Verzie sú vaša bezpečnostná sieť."
+      ],
+      "items": [
+        "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť.",
+        "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Pás pomenuje, čo sa stalo a kto to urobil, a vedľa neho je <strong>Obnoviť</strong>.",
+        "<strong>História</strong> vypisuje verzie. Stiahnite ktorúkoľvek z nich ako .xlsx alebo obnovte jednu; aktuálny stav sa najprv uloží ako verzia, takže obnovenie nikdy nič nestratí."
+      ]
+    },
+    "export": {
+      "title": "Stiahnite ju",
+      "steps": [
+        "Stlačte <strong>Export</strong>.",
+        "Vyberte <strong>Excel zošit (.xlsx) — každý hárok</strong>, alebo <strong>CSV (.csv) — jeden hárok, hodnoty tak, ako sú zobrazené</strong> a hárok.",
+        "Stlačte <strong>Stiahnuť</strong>."
+      ],
+      "after": [
+        "Riadky, ktoré filter skrýva, zostanú v súbore skryté, ale samotný filter sa neukladá."
+      ]
+    },
+    "agents": {
+      "title": "Agenti v tabuľkách",
+      "text": [
+        "Požiadajte agenta v konverzácii, aby vyplnil, upratal alebo skontroloval tabuľku. Pracuje v tej istej živej tabuľke, ktorú máte otvorenú, takže sledujete, ako sa bunky menia. Úpravy agenta sa nezadržiavajú na schválenie: vďaka automatickým verziám ich môžete vrátiť späť a pás hovorí, ktorý agent čo urobil."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Zlúčené bunky z importovaného súboru sa uchovajú v súbore, ale nezobrazujú sa ako zlúčené. Overenie údajov, komentáre buniek, grafy, obrázky a kontingenčné tabuľky zatiaľ nie sú podporované.",
+        "Tabuľka nasleduje prístup priečinka, v ktorom je, ako každý iný dokument. Pozri <documents>Kto čo vidí</documents>.",
+        "Zmena tabuľky neprebudí agenta, ktorý sleduje priečinok kvôli zmenám."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Tabuľka s filtrom na stĺpci Vlastník, pás automatickej verzie, panel formátovania a lišta akcií.",
+      "caption": "Filter v použití a pás pre verziu, ktorú Nessie uložila predtým, než agent zmazal riadky."
+    },
+    "phone": {
+      "alt": "Tá istá tabuľka na telefóne.",
+      "caption": "Tabuľky fungujú aj na telefónoch."
+    }
+  }
+}

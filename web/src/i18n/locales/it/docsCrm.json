@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Il CRM è il registro del team delle persone e delle aziende con cui lavorate: i loro dati, la fase del ciclo di vita, le conversazioni avute e ciò che vi siete impegnati a fare dopo. Chiunque scriva a un canale diventa un contatto, così la scheda si riempie da sola man mano che i clienti scrivono. Gli agenti leggono e aggiornano le stesse schede, come la persona per cui lavorano."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Persone</strong> elenca tutti. Apri la riga per mostrare ciascuna fase del ciclo di vita separatamente.",
+      "Sotto <strong>Contatti</strong> trovi anche <strong>Non ancora nel CRM</strong>, <strong>Moduli di contatto</strong>, le tue <strong>Liste</strong> e, quando ce ne sono, i <strong>Suggerimenti di unione</strong>.",
+      "<strong>Clienti</strong> › <strong>Aziende</strong> ha <strong>Tutte</strong> per le società e <strong>Sedi</strong> per i loro negozi, uffici e siti.",
+      "In una conversazione, i dati del cliente accanto hanno <strong>Apri persona</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Il CRM del tuo team è DeepCRM, collegato automaticamente al tuo team. Se una pagina dice che le schede dei clienti non sono configurate, un proprietario o amministratore del team preme <strong>Verifica connessione CRM</strong>, che apre la pagina dell’app DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Aggiungere contatti",
+    "text": [
+      "Le persone che scrivono a uno dei tuoi canali vengono aggiunte da sole. Per aggiungere le altre, premi <strong>+</strong> accanto a <strong>Contatti</strong> e scegli <strong>Aggiungi contatti</strong>."
+    ],
+    "steps": [
+      "Sotto <strong>Come</strong>, scegli <strong>A mano</strong>, <strong>Importa</strong> o <strong>Incolla testo</strong>.",
+      "Per un’importazione, scegli da dove: <strong>File</strong> accetta un file CSV o Excel con una riga per persona e una riga di intestazione; <strong>LinkedIn</strong> accetta il file delle Connessioni dell’esportazione dati di LinkedIn, e la finestra mostra come ottenerlo. Dove il tuo Nessie li offre, puoi anche leggere un pubblico Mailchimp, oppure incollare un testo qualsiasi con delle persone e premere <strong>Trova contatti</strong>.",
+      "Facoltativamente, inserisci tutti in un elenco sotto <strong>Aggiungi a elenco</strong>.",
+      "Controlla chi è stato trovato e deseleziona chi non vuoi. Nessuno riceve messaggi, e chi è già un contatto non viene aggiunto due volte.",
+      "Premi <strong>Aggiungi … contatti</strong>, poi <strong>Fine</strong>."
+    ],
+    "figure": {
+      "alt": "La finestra Aggiungi contatti con A mano, Importa e Incolla testo, e le fonti di importazione File e LinkedIn.",
+      "caption": "Aggiungi contatti a mano, da un file o da un’esportazione LinkedIn, oppure da testo incollato."
+    }
+  },
+  "lists": {
+    "title": "Raggruppare le persone in elenchi",
+    "text": [
+      "Un elenco è un gruppo di contatti con un nome e un unico scopo, come gli ospiti di un workshop o una scheda per le chiamate. Un contatto può stare in più elenchi, e tutti nel team li vedono. Premi <strong>+</strong> accanto a <strong>Contatti</strong> › <strong>Nuovo elenco</strong>, dagli un <strong>Nome</strong> e premi <strong>Crea elenco</strong>. Aggiungi persone con <strong>Aggiungi a elenco</strong> sulle loro righe.",
+      "La pagina di un elenco è da dove avvii una <newsletters>newsletter</newsletters> o un <outreach>lotto di outreach</outreach> verso di esso. Eliminare un elenco lascia ciascuno nel suo interno come contatto."
+    ]
+  },
+  "record": {
+    "title": "Lavorare sulla scheda di una persona",
+    "text": [
+      "Apri qualcuno da <strong>Persone</strong>. <strong>Panoramica</strong> mostra chi è, i suoi seguiti, l’ultima nota e le sue relazioni. <strong>Cronologia</strong> è lo storico: premi <strong>Aggiungi nota</strong>, oppure <strong>Registra interazione</strong> per una chiamata, un incontro o un’email. <strong>Conversazioni</strong> elenca ogni conversazione con lui su tutti i canali, e <strong>Dettagli</strong> contiene i suoi campi.",
+      "Premi <strong>Aggiungi seguito</strong> per qualcosa da fare più tardi; compare in <strong>Clienti</strong> › <strong>Attività</strong>. Per essere avvisato quando una scheda cambia, premi il pulsante dell’occhio e scegli <strong>Osserva le modifiche</strong>: indica quali modifiche contano, e se vuoi che ti scriva o che avvisi un agente."
+    ],
+    "figure": {
+      "alt": "La scheda di una persona nel CRM, con i suoi dati, la fase del ciclo di vita, i seguiti e l’ultima nota.",
+      "caption": "La scheda di una persona: chi è, cosa è successo e cosa viene dopo."
+    }
+  },
+  "businesses": {
+    "title": "Aziende e sedi",
+    "text": [
+      "Vai su <strong>Aziende</strong> › <strong>Tutte</strong> e premi <strong>Aggiungi azienda</strong>. Una scheda azienda ha <strong>Dettagli</strong>, <strong>Prossimi passi</strong> e <strong>Relazioni</strong>. Quando il tuo CRM ha configurati i tipi di scheda corrispondenti, <strong>Persone</strong> e <strong>Sedi</strong> mostrano il suo personale e le sue sedi. Sotto <strong>Sedi</strong>, <strong>Aggiungi sede</strong> registra un negozio, un ufficio o un sito.",
+      "Apri <strong>Relazioni</strong> per vedere o collegare schede esistenti. Ogni <strong>Relazione</strong> si legge come una frase che mostra chi è collegato a chi: <strong>Contatti → lavora presso → Panificio Porto</strong>. Premi <strong>Scegli da Contatti</strong>, scegli la persona, poi controlla <strong>Questo collegherà</strong> prima di premere <strong>Collega scheda</strong>. <strong>Cambia</strong> riapre la ricerca; <strong>Annulla</strong> la chiude senza aggiungere un collegamento. Alcune relazioni ti permettono di scegliere prima un tipo di scheda. <strong>Scollega</strong> rimuove solo il collegamento e conserva la scheda. I nomi delle relazioni e i tipi di scheda provengono dal tuo CRM. Definizioni con nomi identici mantengono collegamenti separati; controlla le schede collegate qui sotto, e chiedi a un amministratore del CRM se non sei sicuro di quale definizione usare. Per sfogliare tutte le schede del tipo corrente, apri <strong>Dettagli</strong> → <strong>Apri elenco delle schede</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Mantenere le schede in ordine",
+    "items": [
+      "<strong>Non ancora nel CRM</strong> elenca le persone che ti hanno scritto ma non hanno ancora una scheda. Premi <strong>Collega</strong> per associarle alla persona giusta, oppure <strong>Crea persona</strong>.",
+      "Apri <strong>Suggerimenti di unione</strong> in <strong>Contatti</strong>, oppure usa la scheda in <strong>Dashboard</strong>. Ogni riga confronta un contatto con un altro contatto o con una scheda CRM. Le loro foto stanno ai lati delle frecce centrali, con uno spazio chiaro e il testo che si estende verso l’esterno. Il motivo, come lo stesso telefono, la stessa email o lo stesso nome, ti aiuta a decidere se corrispondono. <strong>Unisci</strong> apre una revisione in cui scegli quale contatto tenere; <strong>Separa</strong> annulla un’unione. <strong>Collega</strong> apre il contatto così puoi scegliere la sua scheda CRM. Il pulsante di chiusura rimuove un suggerimento dall’elenco aperto.",
+      "Quando un cliente menziona un nuovo dettaglio in un messaggio — un nuovo collega, un numero di telefono — un blocco <strong>Trovato in questo messaggio</strong> propone di aggiungerlo. Premi <strong>Aggiungi</strong>, oppure chiudilo.",
+      "<strong>Campi</strong>, in cima a Persone e Aziende, permette a un proprietario o amministratore del team di aggiungere campi personalizzati, come un numero di tessera o una data di contratto.",
+      "Apri una persona o un’azienda e scegli <strong>Elimina</strong> dalle azioni della pagina (sotto <strong>Altro</strong> sugli schermi stretti). Conferma per rimuoverla dalle viste attive senza cancellarla. Le regole delle relazioni possono bloccare l’eliminazione oppure rimuovere anche le schede e i collegamenti collegati. Le note sono schede indipendenti: usa <strong>Apri scheda</strong> su una voce della Cronologia per eliminarla separatamente.",
+      "Per recuperare una persona, apri <strong>Persone</strong> → <strong>Eliminate</strong>. Gli elenchi di aziende e altre schede hanno <strong>Mostra schede</strong> → <strong>Eliminate</strong>. Apri la scheda e scegli <strong>Ripristina</strong>. Ricaricare la pagina mantiene la vista selezionata. DeepCRM verifica il tuo permesso attuale e può rifiutare un ripristino che entra in conflitto con schede o collegamenti attuali.",
+      "Se il CRM chiede una conferma, rivedila prima di premere <strong>Conferma</strong>. Chiudere la finestra mantiene disponibile l’azione in sospeso in questa scheda del browser dopo il ricaricamento. Se una risposta si perde, usa <strong>Verifica scheda</strong>; Nessie legge la scheda originale senza ripetere la modifica. Un esito sconosciuto resta sconosciuto finché non può essere verificato.",
+      "Una richiesta al CRM che richiede l’approvazione di un altro amministratore resta bloccata qui, anche dopo il ricaricamento. Questa pagina non può riprendere quell’approvazione perché la sua continuazione non è stata conservata. Chiedi a un amministratore del CRM idoneo di rivedere la scheda separatamente. <strong>Verifica scheda</strong> legge solo lo stato attuale della scheda; non approva la richiesta."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Contatto",
+        "meaning": "Chiunque abbia scritto a un canale collegato, oppure chi hai aggiunto tu."
+      },
+      {
+        "term": "Persone",
+        "meaning": "Tutti nel tuo CRM, con le email e i numeri da cui scrivono."
+      },
+      {
+        "term": "Non ancora nel CRM",
+        "meaning": "Qualcuno che ha scritto a un canale ma non ha ancora una persona nel tuo CRM."
+      },
+      {
+        "term": "Azienda",
+        "meaning": "Una società a cui vendi: un potenziale cliente o un cliente."
+      },
+      {
+        "term": "Sede",
+        "meaning": "Un luogo di un’azienda: un negozio, un ufficio, un sito."
+      },
+      {
+        "term": "Fase del ciclo di vita",
+        "meaning": "La fase in cui si trova una persona, da potenziale a cliente, secondo le fasi del tuo CRM."
+      },
+      {
+        "term": "Suggerimenti di unione",
+        "meaning": "Due contatti che potrebbero essere la stessa persona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Elenchi e contatti appartengono al team selezionato. Un altro team della tua organizzazione non li vede.",
+      "Unire contatti richiede un gestore di ogni canale da cui sono passati i contatti.",
+      "Un’importazione non invia messaggi a nessuno. Il marketing raggiunge le persone solo quando il loro consenso è confermato sulla loro scheda.",
+      "Un’osservazione di schede usa i crediti del tuo team per controllare le modifiche man mano che arrivano."
+    ]
+  }
+}

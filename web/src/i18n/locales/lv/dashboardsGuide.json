@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti informācijas paneļi",
+    "text": [
+      "Informācijas panelis rāda tiešraides skaitļus no pakalpojumiem, ko projekts savieno, un no paša projekta uzdevumiem: avārijas katru dienu, atvērtās problēmas, cik darba pabeigts katru nedēļu. Savienotie dati var atjaunoties pēc grafika, katrs logrīks norāda, cik veci ir tā skaitļi, un visi projektā lasa to pašu paneli, tāpēc neviens neveido atskaiti no jauna, lai atbildētu uz to pašu jautājumu divreiz."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Informācijas paneļi</strong>. Lapā ir uzskaitīti projekta informācijas paneļi, virs saraksta — <strong>Meklēt informācijas paneļus</strong>.",
+      "Projekta <strong>Pārskatā</strong> ir flīze <strong>Informācijas paneļi</strong>, kas atver to pašu sarakstu, un viena tiešraides flīze katram informācijas panelim ar tā nosaukumu zem tās. Izvēlieties flīzi, lai atvērtu šo informācijas paneli.",
+      "Sarunā informācijas panelis, ko rāda aģents, parādās ziņā kā neliels tiešraides priekšskatījums. Izvēlieties priekšskatījumu, lai atvērtu informācijas paneli līdzās sarunai; skatiet <share>Kopīgot to sarunā</share>.",
+      "Atvērtā informācijas panelī <strong>Informācijas paneļu dizainers</strong> atver sarunu, kurā informācijas panelis tiek veidots un mainīts."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums nepieciešams projekts; skatiet <projects>Projekti</projects>. Projekta dalībnieki, kā arī organizācijas īpašnieki un administratori var tajā izveidot informācijas paneli.",
+      "Skaitļiem no cita pakalpojuma sagatavojiet tā API tīmekļa adresi un, ja pakalpojums to prasa, pilnvaru. Informācijas panelis par projekta paša uzdevumiem nevienu no tiem nevajag."
+    ]
+  },
+  "build": {
+    "title": "Izveidojiet vienu ar Informācijas paneļu dizaineri",
+    "text": [
+      "Informācijas paneļu dizainers ir aģents, kas veido informācijas paneļus. Jūs aprakstāt, ko vēlaties novērot; tas atrod datus un izkārto logrīkus."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Informācijas paneļi</strong> un izvēlieties <strong>Jautāt Informācijas paneļu dizaineram</strong>. Projektā, kurā vēl nav informācijas paneļu, to dara <strong>Sākt informācijas paneļa tērzēšanu</strong>. Jaunais informācijas panelis atveras ar Informācijas paneļu dizainera sarunu līdzās.",
+      "Pasakiet vienkāršos vārdos, ko vēlaties redzēt un no kurienes nāk skaitļi. Piemēram: “Parādi avārijas katru dienu un visbiežāk atvērtās problēmas no mūsu kļūdu izsekotāja adresē https://errors.example.com/api”, vai “Cik uzdevumu mēs pabeidzām katru nedēļu šajā ceturksnī?”",
+      "Informācijas paneļu dizainers nolasa datus, pārbauda, ko tie atgriež, izveido informācijas paneli un tam dod nosaukumu. Kad tam kaut kas vajadzīgs no jums, tas jautā.",
+      "Kad informācijas panelis ir gatavs, Informācijas paneļu dizainers to parāda sarunā kā tiešraides priekšskatījumu un pasaka, ko izveidoja. Informācijas panelis līdzās sarunai aizpildās, kad tiek pievienots katrs logrīks.",
+      "Lai ko mainītu, pasakiet to tajā pašā sarunā: “padari tendenci augstāku”, “ieliec tabulas blakus”, “pievieno kartīti atvērtajām problēmām”. Informācijas panelis mainās tajā pašā vietā."
+    ],
+    "after": [
+      "Varat arī pievienot CSV, JSON vai Excel failu un lūgt informācijas paneli par to. Importētais fails neatjaunojas: informācijas panelis rāda failu tādu, kāds tas bija, kad to pievienojāt.",
+      "Saruna pieder informācijas panelim. Tās virsrakstā ir teikts <strong>Kopīgots ar visiem, kam ir piekļuve šim informācijas panelim</strong>: visi to var lasīt un rakstīt tajā. Atveriet to atkal jebkurā laikā ar <strong>Informācijas paneļu dizainers</strong> informācijas paneļa augšdaļā.",
+      "Kamēr <strong>Sekot izmaiņām</strong> ir ieslēgts, informācijas panelis iezīmē tikko mainītos logrīkus un ritina līdz pirmajam. Izslēdziet to informācijas paneļa augšdaļā, ja labāk paliksiet savā vietā."
+    ]
+  },
+  "widgets": {
+    "title": "Ko var rādīt informācijas panelis",
+    "text": [
+      "Informācijas panelis sastāv no logrīkiem, un katrs veids atbild uz vienu jautājumu. Pieprasiet tos šādos vārdos vai savējos."
+    ],
+    "items": [
+      "<strong>Skaitļu kartīte</strong>: kāds skaitlis ir tagad. Kartīte var arī rādīt, cik tas mainījies pret iepriekšēju periodu, nelielu tendences līniju zem skaitļa, ikonu un vienu detaļu rindu. Izmaiņa ir zaļa, ja tā ir laba ziņa, un sarkana, ja nav, tāpēc kļūdu kritums rādās zaļš.",
+      "<strong>Tendence</strong>: kā skaitlis mainījās laika gaitā, zīmēts kā līnija, aizpildīts laukums vai kā kolonna katram periodam, piemēram, dienai.",
+      "<strong>Sadalījums</strong>: kā skaitlis sadalās pa kategorijām, kā sakārtotas joslas ar katru etiķeti un vērtību.",
+      "<strong>Struktūra</strong>: katras kategorijas daļa kopumā, kā gredzens.",
+      "<strong>Mērķis</strong>: cik tuvu pašreizējā vērtība ir tās mērķim.",
+      "<strong>Korelācija</strong>: kā divi mērījumi saistīti, kā punktu diagramma.",
+      "<strong>Tabula</strong>: paši ieraksti. Šūna var būt saite, kas atver ierakstu jaunā cilnē, krāsaina statusa čipa vai skaitlis ar joslu blakus, kas parāda tā lielumu salīdzinājumā ar lielāko kolonnā. Tabula, kurā ir vairāk rindu, nekā tā rāda, norāda, cik vēl ir.",
+      "<strong>Statuss</strong>: vai kaut kas ir <strong>Kārtībā</strong>, <strong>Brīdinājums</strong> vai <strong>Neizdodas</strong>, un kopš kura laika."
+    ],
+    "after": [
+      "Informācijas paneļu dizainers var arī ielikt īsu piezīmi informācijas paneļa augšdaļā un nelielu statusa čipu blakus logrīka nosaukumam."
+    ]
+  },
+  "arrange": {
+    "title": "Izkārtojiet pats",
+    "steps": [
+      "Atveriet informācijas paneli un izvēlieties <strong>Rediģēt</strong>. Fons kļūst par punktētu režģi.",
+      "Velciet logrīku aiz tā augšmalas, lai to pārvietotu. Logrīki piesaistās režģim, un citi pārvietojas, lai atbrīvotu vietu.",
+      "Velciet logrīka labo malu, apakšmalu vai apakšējo labo stūri, lai mainītu tā izmēru. Katram logrīka veidam ir mazākais un lielākais izmērs.",
+      "Izvēlieties <strong>Gatavs</strong>."
+    ],
+    "after": [
+      "Izkārtojums saglabājas katras velkšanas vai izmēra maiņas beigās: rinda zem nosaukuma rāda <strong>Saglabā…</strong>, pēc tam <strong>Saglabāts</strong>. <strong>Gatavs</strong> tikai atstāj rediģēšanu, tāpēc nav nekas, ko saglabāt vai atmest. Ja kāds cits mainīja informācijas paneli, kamēr jūs to izkārtojāt, rinda rāda <strong>Nupat atjaunoja kāds cits</strong>, un informācijas panelis ielādējas no jauna ar viņa izmaiņu.",
+      "Informācijas panelis glabā atsevišķu izkārtojumu platiem, vidējiem un tālruņa platuma ekrāniem. Jūs izkārtojat to, ko skatāties.",
+      "<strong>Vēsture</strong> atver <strong>Versijas</strong> — izmaiņu sarakstu informācijas panelim: kad katra veikta, kas mainījās un vai to izdarīja aģents. Viena pārkārtošanas sesija skaitās kā viena versija. Saraksts ir ieraksts; tam nav vadības pogas, lai atgrieztos pie iepriekšējas versijas.",
+      "Informācijas panelis, kas atvērts līdzās sarunai, tiek izkārtots tāpat, ar <strong>Rediģēt izkārtojumu</strong> un <strong>Gatavs</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Pievienojiet logrīku pats",
+    "text": [
+      "Logrīkus varat pievienot ar roku jebkuram informācijas panelim, ko varat mainīt. Lai sāktu no nulles, projekta <strong>Informācijas paneļi</strong> izvēlieties <strong>Tukšs informācijas panelis</strong>; jaunais informācijas panelis atveras un saka <strong>Vēl nav logrīku</strong>."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Rediģēt</strong>, pēc tam <strong>Pievienot logrīku</strong>. Informācijas panelī, kurā vēl nav logrīku, <strong>Pievienot logrīku pats</strong> dara abus.",
+      "Panelis <strong>Pievienot logrīku</strong> uzskaita astoņus veidus, katru ar jautājumu, ko tas atbild: piemēram, <strong>Skaitļu kartīte</strong> ar “Kāds skaitlis ir tagad?”. Izvēlieties vienu. <strong>← izvēlēties citu veidu</strong> ved atpakaļ uz sarakstu.",
+      "Dodiet logrīkam <strong>Nosaukumu</strong> un izvēlieties tā <strong>Datu avotu</strong> no jau savienotajiem avotiem.",
+      "Izvēlieties kolonnas, ko logrīks lasa. Panelis prasa tikai to, ko veids vajag, un piedāvā tikai pareizā tipa kolonnas: <strong>Vērtība</strong>; tendencei — <strong>Laika ass</strong>; sadalījumam vai struktūrai — <strong>Kategorija</strong>; mērķim — <strong>Pašreizējā vērtība</strong> un <strong>Mērķa vērtība</strong>; korelācijai — <strong>X vērtība</strong> un <strong>Y vērtība</strong>; statusam — <strong>Stāvokļa kolonna</strong>. Tabula ņem avota pirmās sešas kolonnas.",
+      "Skaitļu kartītei izvēlieties <strong>Kartītes ikonu</strong>, ja vēlaties. Iestatiet <strong>Toni</strong> uz <strong>Neitrāls</strong>, <strong>Akcents</strong>, <strong>Info</strong>, <strong>Veiksme</strong>, <strong>Brīdinājums</strong> vai <strong>Bīstams</strong>, kad krāsai jāko kaut ko par skaitli.",
+      "Izvēlieties <strong>Pievienot logrīku</strong>. Logrīks parādās informācijas paneļa apakšā; velciet to tur, kur tam jābūt."
+    ],
+    "after": [
+      "Panelis pievieno logrīku vienkāršākajā formā un izmanto jau esošos avotus. Lai savienotu jaunu avotu, mainītu vai noņemtu logrīku vai pievienotu salīdzinājumu ar iepriekšēju periodu, tendences līniju kartītei, kolonnas līnijas vietā vai statusa čipus tabulā, pajautājiet Informācijas paneļu dizaineram."
+    ]
+  },
+  "upToDate": {
+    "title": "Turiet to atjauninātu",
+    "text": [
+      "Savienotu pakalpojumu var nolasīt no jauna pēc grafika. Pasakiet Informācijas paneļu dizaineram, cik bieži: “atjaunini kļūdu skaitļus ik pēc 15 minūtēm”. Avots bez grafika paturēs skaitļus no sava pēdējā nolasījuma. Katrs logrīks rāda, kad tā skaitļi iegūti, un, kad tie kļūst pārāk veci, rāda <strong>Novecojis</strong>.",
+      "Darbam, kas ir vairāk nekā pakalpojuma atkārtota nolasīšana, piemēram, katru pirmdienu saskaitīt nedēļas pabeigtos uzdevumus un atjaunināt informācijas paneli, lūdziet Informācijas paneļu dizaineram informācijas paneļa sarunā plānotu atjauninājumu un pasakiet, ko tam jādara un kad.",
+      "Plānotie atjauninājumi ir uzskaitīti sarunas sadaļā <strong>Trigeri</strong>, zem <strong>Grafiki</strong>, katrs ar saviem norādījumiem. Saraksts ir tikai lasāms. Lai mainītu vai atceltu pieprasīto atjauninājumu, pajautājiet sarunā.",
+      "Plānotais atjauninājums darbojas ar to personas piekļuvi, kura to pieprasīja, un tā tiek pārbaudīta atkal pirms katras izpildes."
+    ]
+  },
+  "token": {
+    "title": "Savienojiet pakalpojumu, kam nepieciešama pilnvara",
+    "steps": [
+      "Pasakiet Informācijas paneļu dizaineram, kuru pakalpojumu vēlaties un ka tam nepieciešama pilnvara. Nelīmējiet pilnvaru sarunā.",
+      "Informācijas paneļu dizainers iestata savienojumu un pēc tam ievieto kartīti ar bloķētu lauku pilnvarai.",
+      "Ielīmējiet pilnvaru laukā un iesniedziet kartīti. Lauks rāda punktus, kamēr rakstāt."
+    ],
+    "after": [
+      "Pilnvara nonāk tieši savienojumā. Tā nekad vairs netiek rādīta: ne jums, ne Informācijas paneļu dizaineram, ne kādam, kas lasa sarunu; sarunā tiek ierakstīts tikai tas, ka pilnvara tika sniegta. Lai aizstātu pilnvaru, lūdziet Informācijas paneļu dizaineram jaunu kartīti."
+    ]
+  },
+  "share": {
+    "title": "Kopīgojiet to sarunā",
+    "text": [
+      "Informācijas paneļu dizainers var parādīt informācijas paneli sarunā tā paša projekta ietvaros. Ikviens, kas lasa, redz nelielu tiešraides priekšskatījumu ziņā ar tiem pašiem logrīkiem un tiem pašiem skaitļiem kā pilnais informācijas panelis.",
+      "Izvēlieties priekšskatījumu, lai atvērtu informācijas paneli pilnā izmērā līdzās sarunai, kas paliek izmantojama blakus tam. Zem informācijas paneļa <strong>Avotu piezīmes</strong> uzskaita, no kurienes nākuši dati. <strong>Aizvērt informācijas paneļa darbvietu</strong> to aizver; tālrunī, lai atgrieztos sarunā, atgriezieties.",
+      "Informācijas paneļa rādīšana nevienam nedod piekļuvi, kādas viņam nebija. Priekšskatījums ielādē informācijas paneli katram lasītājam atsevišķi, tāpēc ikviens, kas nevar atvērt informācijas paneli, redz tā vietā <strong>Informācijas panelis nav pieejams — iespējams, jums vairs nav piekļuves.</strong> un nekādus tā skaitļus."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Tiešraide</strong> ar laiku: skaitļi ir aktuāli. Laiks ir tas, kad tie pēdējoreiz iegūti, piemēram, “tikko” vai “pirms 5 min.”. Šaura kartīte rāda tikai krāsainu punktu; uzvelciet kursoru, lai izlasītu vārdus.",
+      "<strong>Novecojis</strong> ar laiku: skaitļi ir vecāki, nekā vajadzētu, jo avots pārāk ilgi nav atjaunojies. Tie joprojām ir pēdējie iegūtie, un logrīks ir aptumšots.",
+      "<strong>Momentuzņēmums</strong> ar laiku: skaitļu kopija tādus, kādi tie bija tajā brīdī. Momentuzņēmums neatjaunojas.",
+      "<strong>Dati nav atgriezti</strong>: pēdējais atjaunojums izdevās, un pakalpojums neatsūtīja nevienu rindu.",
+      "<strong>Atjaunojums neizdevās</strong> ar laiku: pēdējais atjaunojums neizdevās, un logrīks rāda skaitļus no norādītā laika. <strong>Mēģināt vēlreiz</strong> mēģina atkal.",
+      "<strong>Dati nav pieejami</strong>: atjaunojums neizdevās, un nav agrāku skaitļu, ko rādīt.",
+      "<strong>Gaida pirmo atjaunojumu</strong>: avots vēl nav nolasījis neko.",
+      "<strong>Jūs nevarat redzēt šos datus</strong>: jūs varat atvērt informācijas paneli, bet jums nav piekļuves datiem aiz šī logrīka. Jautājiet informācijas paneļa īpašniekam.",
+      "<strong>Nevar parādīt šo logrīku</strong>: Nessie nevar uzzīmēt logrīku no tā datiem, kā tie ir tagad, piemēram, tāpēc, ka pakalpojums tagad atgriež citas kolonnas.",
+      "<strong>Kārtībā</strong>, <strong>Brīdinājums</strong>, <strong>Neizdodas</strong>, <strong>Nezināms</strong>: ko saka statusa logrīks. <strong>Nezināms</strong> nozīmē, ka pakalpojums atgrieza vērtību, kurai logrīkam nav nozīmes.",
+      "<strong>Sekot izmaiņām</strong>: iezīmē logrīkus, kas tikko mainījās, un ritina līdz pirmajam.",
+      "<strong>izveidojis aģents</strong>: informācijas paneļu sarakstā — tāds, ko izveidoja aģents."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Informācijas panelis pieder vienam projektam. Projekta dalībnieki, kā arī organizācijas īpašnieki un administratori var to atvērt un atvērt tā sarunu. Neviens citā komandā to neredz.",
+      "Informācijas paneļa mainīšana ir paredzēta personai, kas to izveidoja, un organizācijas īpašniekiem un administratoriem.",
+      "Kad projekts tiek arhivēts, tā informācijas paneļus joprojām var lasīt, bet neviens tos nevar rediģēt, un tie saglabā datus, kādi bija, līdz projekts tiek atjaunots.",
+      "Informācijas panelis tiek veidots tikai no astoņiem logrīku veidiem. Tas nevar palaist pielāgotu kodu, ielādēt citu vietni tajā vai pats paņemt savas krāsas un stilu; krāsas nāk no Nessie paša komplekta.",
+      "Lai dzēstu informācijas paneli, izvēlieties <strong>Rediģēt</strong>, pēc tam <strong>Dzēst informācijas paneli</strong> un apstipriniet. Tas neatgriezeniski dzēš informācijas paneli, tā kopīgoto sarunu un tā plānotos atjauninājumus. Poga ir paredzēta tikai cilvēkiem, kam atļauts to dzēst."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Informācijas panelis ar nosaukumu Reliability. Piezīme iet pa augšu. Zemāk četras skaitļu kartītes: kļūdu notikumi un avārijas, katrai zem skaitļa neliela tendences līnija, tad atvērtās problēmas un izlaidumi ar kļūdām. Zem kartītēm kolonnu diagramma par avārijām katru dienu atrodas līdzās sakārtotām joslām par kļūdām pa projektiem. Apakšā sākas divas tabulas: visbiežāk atvērtās problēmas ar joslu blakus katram notikumu skaitam un jaunas un atkārtoti parādījušās problēmas ar krāsainu statusa čipu katrā rindā.",
+      "caption": "Informācijas panelis, ko izveidoja Informācijas paneļu dizainers: piezīme, četras skaitļu kartītes, tendence, sadalījums un divas tabulas."
+    },
+    "phone": {
+      "alt": "Tas pats Reliability informācijas panelis tālrunī vienā kolonnā: piezīme, tad skaitļu kartītes kļūdu notikumiem un avārijām, katrai ar tendences līniju, un atvērtajām problēmām un izlaidumiem ar kļūdām.",
+      "caption": "Tālrunī logrīki ir sakrauti vienā kolonnā."
+    }
+  }
+}

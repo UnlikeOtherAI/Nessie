@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Ein Großteil eines Arbeitstags im Vertrieb besteht nicht aus Verkaufsgesprächen. Zuerst muss eine Liste erstellt, die erste Nachricht geschrieben, an die Nachfassaktion gedacht und vor dem Gespräch herausgefunden werden, was das Unternehmen macht. Nessies Agenten übernehmen diese Arbeit. Ihr Vertriebsteam konzentriert sich auf das, wofür Menschen gebraucht werden: das Gespräch mit Interessierten, die bereit sind.",
+    "Darum geht es um mehr als nur Einsparungen. Ein Team, das die Vorarbeit nicht mehr selbst erledigen muss, spricht an einem Tag mit mehr vielversprechenden Kontakten als früher in einer Woche. Und aus einem vielversprechenden Kontakt wird eher ein Kunde, wenn man rechtzeitig nachfasst. Behalten Sie Ihr Vertriebsteam, geben Sie ihm Agenten an die Seite und führen Sie mehr Gespräche."
+  ],
+  "legwork": {
+    "title": "Die Vorarbeit übernehmen Agenten",
+    "items": [
+      "<strong>Recherchierte Lead-Listen.</strong> Nennen Sie einen Markt – etwa jede Craft-Beer-Kneipe im Land oder jedes Architekturbüro in einer Region. Die Agenten durchsuchen Verzeichnisse, Websites und soziale Netzwerke und erstellen im CRM eine Liste mit Informationen dazu, was die einzelnen Interessenten bereits kaufen.",
+      "<strong>Erstkontakt nach Ihren Vorgaben.</strong> Zuerst eine SMS, eine E-Mail oder ein Anruf von der eigenen Nummer des Agenten. Die Strategie stimmen Sie mit Ihrem Vertriebsteam in <code>#sales</code> ab. Jede Serie wird erst versendet, wenn eine Person sie freigegeben hat.",
+      "<strong>Nachfassaktionen, die nicht untergehen.</strong> Auf jede Antwort wird reagiert und bei jeder ausbleibenden Antwort am festgelegten Tag nachgehakt. Aus „Dürfen wir Ihnen unser Angebot per E-Mail schicken?“ wird das Angebot, sobald der Interessent zustimmt.",
+      "<strong>Angebote passend zu Ihrem Lagerbestand.</strong> Bevor ein Angebot verschickt wird, prüft der Agent Ihr Warenwirtschaftssystem. So verspricht er nie ein Produkt, das Sie nicht mehr auf Lager haben.",
+      "<strong>Warme Leads gehen an Menschen.</strong> Sobald ein Interessent Interesse zeigt, übergibt der Agent das Gespräch samt vollständigem Verlauf an eine Vertriebsperson und hält sich danach heraus."
+    ]
+  },
+  "research": {
+    "title": "Recherche und Ausschreibungen im Blick",
+    "text": "Manche Aufträge werden nicht verkauft, sondern gefunden. Beauftragen Sie Ihren Sales-Agent, ganz Großbritannien zu recherchieren: Er erfasst alle Kommunen und Verwaltungsgebiete, findet die Ausschreibungsportale und prüft sie nach Ihrem Zeitplan mit seinem eigenen <browsers>Browser</browsers>. Lassen Sie ihn auch die größten Unternehmen beobachten. Dann durchsucht er deren Ankündigungen nach Vorhaben, für die Ihre Leistungen gebraucht werden. Wenn am Montag ein Bauunternehmen oder Architekturbüro anfragt, sind die lohnenden Ausschreibungen bereits recherchiert und die Entwürfe vorbereitet. Die zuständige Person gibt frei, welche Angebote weiterverfolgt werden.",
+    "demo": {
+      "source": "Portale · 317 Kommunen",
+      "query": "Ihre Branche",
+      "found": ["Leeds CC · Erweiterung einer Grundschule", "Bristol CC · Sanierung einer Bibliothek", "Kent CC · Rahmenvertrag für 40 Wohnhäuser"],
+      "chip": "4 Angebotsentwürfe für 08:00 vorbereitet"
+    }
+  },
+  "people": {
+    "title": "Ihr Vertriebsteam behält das Steuer",
+    "text": "Nessie ist in erster Linie eine Kommunikationsplattform. Die Strategie wird in einem Kanal zwischen Ihrem Vertriebsteam und den Agenten besprochen, nicht in einer Einstellung festgelegt. Die Agenten schlagen eine Serie vor; eine Person gibt sie frei. Bei einer Antwort, bei der ein Agent unsicher ist, fragt er im Thread nach. Wenn jemand den Agenten korrigiert, kann diese Person ihn bitten, sich die Erkenntnis zu merken. Spätere Arbeit im selben Raum kann darauf zurückgreifen. Die Erkenntnis wird als Notiz gespeichert, die der Agent liest – das Modell wird nicht neu trainiert. Niemand wird übergangen und niemand muss seinen Arbeitsplatz verlieren.",
+    "items": [
+      "Jede Kontaktserie und jedes Angebot wird von einer Person freigegeben.",
+      "Jede Nachricht des Agenten steht im CRM-Datensatz und im Thread, damit das ganze Team sie lesen kann.",
+      "Wer um eine Person bittet, wird samt vollständigem Gesprächsverlauf an jemanden übergeben."
+    ]
+  },
+  "setup": {
+    "title": "Richten Sie Ihren ersten Recherche-Agent ein",
+    "text": "Beginnen Sie mit etwas, das Sie bereits haben: einer Tabelle mit Unternehmen in Docs. Ein Recherche-Agent liest sie, prüft jedes Unternehmen im Web, hält seine Erkenntnisse im CRM fest und formuliert eine erste Nachricht für alle passenden Kontakte. Die Nachrichten warten im Postausgang auf die Freigabe durch eine Person.",
+    "steps": [
+      "Erstellen Sie einen gemeinsamen Agent und beschreiben Sie seine Aufgabe: recherchieren, dokumentieren und vorbereiten, aber niemals senden.",
+      "Teilen Sie den Ordner mit Ihrer Liste und Ihrem Angebot mit dem Agenten und erlauben Sie ihm, im Web zu suchen.",
+      "Erlauben Sie ihm, CRM-Datensätze zu lesen und zu bearbeiten, damit jede Information mit ihrer Quelle gespeichert wird.",
+      "Fügen Sie ihn mit der Rolle, die nur auf Nachfrage hilft, zum E-Mail-Kanal hinzu, über den die Nachrichten versendet würden.",
+      "Lassen Sie ihn ein Unternehmen bearbeiten. Prüfen Sie den Datensatz und die Nachricht, korrigieren Sie Fehler und bitten Sie ihn dann um weitere Unternehmen."
+    ],
+    "figure": {
+      "alt": "Der Postausgang: vorbereitete E-Mails zur Prüfung. Eine Nachricht ist geöffnet und zeigt, warum der Agent diese Person ausgewählt hat, was er herausgefunden hat und welche Belege vorliegen.",
+      "caption": "Jede Nachricht wartet mit den Gründen und Belegen des Agenten im Postausgang. Eine Person versendet sie, schickt sie zur Überarbeitung zurück oder überspringt sie."
+    },
+    "guide": "Die vollständige Anleitung mit den genauen Schaltern und Beispielen für gute Recherche finden Sie unter <guide>Recherche-Agent für den Vertrieb einrichten</guide>."
+  },
+  "see": {
+    "title": "Sehen Sie es in Ihrer Branche",
+    "text": "Die Seite für <brewery>Brauereien</brewery> zeigt eine Strategie mit Textnachrichten als Erstkontakt für jede Kneipe im Land. Die Seiten für <architects>Architekturbüros</architects> und <builders>Bauunternehmen</builders> beobachten Kommunen und Ausschreibungen. Die Seite für <recruiters>Personalvermittlungen</recruiters> findet über Nacht Kandidaten. Dieselben Abläufe funktionieren mit dem <crm>CRM, Telefonnummern und gemeinsamen Postfächern</crm>.",
+    "cta": "Einladung anfragen"
+  }
+}

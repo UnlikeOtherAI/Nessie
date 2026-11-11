@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Največji del prodajnega dne ni prodaja. Gre za sestavljanje seznama, pisanje prvega sporočila, spominjanje na naknadne stike in ugotavljanje, kaj podjetje dela, preden pride do klica. Tak del opravijo agenti Nessie. Vaši prodajniki obdržijo del, ki zahteva človeka: pogovor z nekom, ki je pripravljen.",
+    "Zato to ni le prihranek. Ekipa, ki ne opravlja več lastnega garaškega dela, se v enem dnevu pogovori s več toplimi potencialnimi strankami, kot se je prej v tednu, topla potencialna stranka, za katero pravočasno skrbite, pa se pretvori v kupca. Obdržite svojo prodajno ekipo, dajte ji agente in opazujte, kako število pogovorov narašča."
+  ],
+  "legwork": {
+    "title": "Garaško delo, ki ga opravijo agenti",
+    "items": [
+      "<strong>Seznami potencialnih strank iz raziskav.</strong> Poimenujte trg – vsako obrtno pivnico v državi, vsak arhitekturni studio v regiji –, agenti pa preberejo imenike, spletna mesta in strani družbenih omrežij ter zgradijo seznam v CRM s tem, kar vsaka potencialna stranka že kupuje.",
+      "<strong>Prvi stik, kakor izberete.</strong> Najprej SMS, e-pošta, klic z agentove lastne številke. Strategijo se dogovorite s svojimi prodajniki v <code>#sales</code>, vsaka serija pa odide, ko jo oseba odobri.",
+      "<strong>Naknadni stiki, ki nikoli ne zdrsnejo.</strong> Vsak odgovor je odgovorjen in vsak molk je zasledovan na dan, ki ga nastavite. „Vam lahko pošljemo e-pošto s ponudbo?“ postane ponudba, poslana, ko potencialna stranka reče da.",
+      "<strong>Ponudbe, ki ustrezajo vašim zalogam.</strong> Preden odide ponudba, agent prebere vaš skladiščni sistem, zato nikoli ne obljubi izdelka, ki ga več nimate.",
+      "<strong>Tople potencialne stranke predane ljudem.</strong> Takoj, ko se potencialna stranka zanima, agent pogovor preda prodajniku s celotno zgodovino in se umakne."
+    ]
+  },
+  "research": {
+    "title": "Raziskave in spremljanje razpisov",
+    "text": "Nekatero delo se ne prodaja; najde se. Svojemu prodajnemu agentu povejte, naj raziskuje vse po Združenem kraljestvu, in to naredi: naloži vsak svet in upravno območje, poveže portal razpisov vsakega od njih in jih preverja po urniku, ki ga nastavite, s svojim <browsers>brskalnikom</browsers>. Naj spremlja tudi največja podjetja in bo prebral njihove objave za vse, kar bo potrebovalo vaše delo. Ko v ponedeljek pride gradbeno podjetje ali arhitekturni studio, so razpisi, vredni prijave, pripravljeni in čakajo, oseba zadolžena pa odobri tiste, ki jih je treba zasledovati.",
+    "demo": {
+      "source": "Portali · 317 svetov",
+      "query": "vaša panoga",
+      "found": ["Svet Leeds · razširitev osnovne šole", "Svet Bristol · prenova knjižnice", "Svet Kent · okvir za 40 stanovanj"],
+      "chip": "4 predlogi pripravljeni za 08:00"
+    }
+  },
+  "people": {
+    "title": "Vaši prodajniki ostanejo v nadzoru",
+    "text": "Nessie je najprej komunikacijska platforma. Strategija je pogovor med vašimi prodajniki in agenti v kanalu, ne nastavitev. Agenti predlagajo serijo; oseba jo odobri. Odgovor, glede katerega je agent negotov, se izpostavi v niti. Kadar kdo agenta popravi, ga lahko prosi, naj shrani lekcijo, in pozneje lahko v istem prostoru delo to lekcijo upošteva. Lekcija je zapis, ki ga agent bere, ne ponovno naučen model. Nihče ni zunaj zanke in nihče ne izgubi službe.",
+    "items": [
+      "Vsako serijo obveščanja in vsako ponudbo odobri oseba.",
+      "Vsako sporočilo, ki ga je agent poslal, je v zapisu CRM in v niti, da ga lahko prebere kdorkoli v ekipi.",
+      "Potencialna stranka, ki zahteva osebo, jo dobi s celotno zgodovino."
+    ]
+  },
+  "setup": {
+    "title": "Nastavite svojega prvega agenta za raziskave",
+    "text": "Začnite z nečim, kar že imate: preglednico podjetij v Dokumentih. Agent za raziskave jo prebere, vsako podjetje preveri na spletu, shrani, kar najde, v CRM in vsakemu vrednemu stika napiše prvo sporočilo. Sporočila čakajo na osebo v Odhodnem nabiralniku.",
+    "steps": [
+      "Ustvarite skupnega agenta in mu povejte nalogo: raziskuj, beleži, pripravi, nikoli ne pošiljaj.",
+      "Mapo z vašim seznamom in vašo ponudbo delite z agentom ter mu dovolite iskanje po spletu.",
+      "Naj bere in piše zapise CRM, da bo vsako dejstvo shranjeno z virom.",
+      "Dodajte ga kanalu e-pošte, s katerega bi odšla sporočila, z vlogo, ki pomaga samo na zahtevo.",
+      "Prosite ga za eno podjetje. Preverite zapis in sporočilo, popravite, kar ni prav, nato zahtevajte več."
+    ],
+    "figure": {
+      "alt": "Odhodni nabiralnik: pripravljena e-poštna sporočila za pregled, eno odprto, z razlogom, zakaj je agent izbral to osebo, kaj je našel in njegovimi dokazi.",
+      "caption": "Vsako sporočilo čaka v Odhodnem nabiralniku z razlogi in dokazi agenta. Oseba ga pošlje, vrne v prepis ali preskoči."
+    },
+    "guide": "Vsak korak, s točnimi stikali in opisom dobrih raziskav, je v <guide>Nastavitev agenta za prodajne raziskave</guide>."
+  },
+  "see": {
+    "title": "Oglejte si to v svoji panogi",
+    "text": "Stran <brewery>pivovarne</brewery> sledi strategiji, ki najprej uporablja besedilo, v vsaki gostilni v državi; strani <architects>arhitekturnega studia</architects> in <builders>gradbenika</builders> spremljata svete in razpise; stran <recruiters>kadrovske agencije</recruiters> išče čez noč. Isti mehanizmi delujejo na <crm>CRM-ju, telefonskih številkah in skupnih poštnih predalih</crm>.",
+    "cta": "Zahtevajte povabilo"
+  }
+}

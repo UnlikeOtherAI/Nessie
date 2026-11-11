@@ -1,0 +1,55 @@
+{
+  "intro": "Die meisten Programme, die Ihr Unternehmen nutzt, wurden nie für Agenten entwickelt. Das Buchungssystem, das Bestellportal des Lieferanten, das Warenwirtschaftssystem, das Ausschreibungsportal der Gemeinde, das Immobilienportal sowie die Facebook- und Instagram-Seiten Ihres Unternehmens: Keines davon hat eine Schnittstelle, und die meisten werden nie eine bekommen. Nessies Agenten brauchen keine. Sie nutzen einen Browser wie alle anderen in Ihrem Team.",
+  "bookingsDemo": {
+    "session": "Team-Anmeldung",
+    "steps": [
+      "Samstag geöffnet",
+      "Pharaoh-Zimmer gebucht, 14:00 Uhr",
+      "Bestätigung gesendet"
+    ],
+    "chip": "Gebucht · Familie Tanaka benachrichtigt"
+  },
+  "where": {
+    "title": "Ein echter Browser, in der Cloud oder auf Ihrem Computer",
+    "text": "Jedes Team hat einen Cloud-Browser, den seine Agenten gemeinsam nutzen. Jeder Agent hat darin seine eigenen Tabs. Wenn eine Aufgabe etwas erfordert, das nur in Ihrem Büro funktioniert – etwa ein System in Ihrem eigenen Netzwerk oder eine Website, die nur Ihrer Internetadresse vertraut –, verwendet der Agent stattdessen einen Browser auf einem Ihrer Computer. Dafür ist die dort installierte Nessie-App zuständig."
+  },
+  "signIn": {
+    "title": "Einmal anmelden",
+    "items": [
+      "<strong>Eine Person meldet sich an, nicht der Agent.</strong> Öffnen Sie den Team-Browser in Ihrer Unterhaltung, melden Sie sich wie gewohnt bei Ihrem Konto an und bestätigen Sie, dass die Anmeldung mit dem Team geteilt wird. Danach können Agenten mit Browserzugriff dieses Konto verwenden.",
+      "<strong>Passwörter bleiben bei den Menschen.</strong> Fragt eine Seite nach einem Passwort oder Code, geben Sie ihn über eine sichere Eingabekarte ein. Der Agent sieht ihn nie, und er erscheint in keiner Unterhaltung.",
+      "<strong>Persönliches bleibt privat.</strong> Ihre persönlichen Konten – etwa Ihre private E-Mail oder Ihr Bankkonto – melden Sie in Ihrer privaten Unterhaltung mit Ihren eigenen Agenten an. Niemand sonst im Team kann darauf zugreifen.",
+      "<strong>Ein Schalter pro Agent.</strong> Den Browserzugriff schalten Sie im Tab <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten ein. Ohne diesen öffnet ein Agent den Browser nie."
+    ]
+  },
+  "control": {
+    "title": "Zusehen, übernehmen und zurückgeben",
+    "text": "Sie können jeden Agenten bei der Arbeit im Browser beobachten, jederzeit die Kontrolle übernehmen und sie wieder abgeben. Bevor der Agent eine Website aufruft, die nicht Teil des Auftrags war, fragt er nach. Screenshots und heruntergeladene Dateien werden in „Dokumente“ gespeichert und sind dort für das Team sichtbar. Wie bei jeder anderen Aufgabe läuft auch diese im Kanal: Der Agent beschreibt, was er getan hat, eine Person kann ihn korrigieren, und danach geht er auf diese Weise vor.",
+    "guide": "Die <guide>Browser-Anleitung</guide> erklärt alle Schaltflächen und zeigt sie in Bildern."
+  },
+  "jobs": {
+    "title": "Wofür Teams den Browser nutzen",
+    "items": [
+      "<strong>Buchungen.</strong> Buchungen in dem Buchungssystem anlegen, verschieben und stornieren, für das Sie bereits bezahlen.",
+      "<strong>Warenbestand und Lieferanten.</strong> Den Bestand im Warenwirtschaftssystem prüfen und die Bestellung im Portal des Lieferanten vorbereiten, damit eine Person sie freigeben kann.",
+      "<strong>Soziale Medien.</strong> Im Unternehmenskonto Beiträge auf Facebook, Instagram oder TikTok veröffentlichen und Kommentare beantworten.",
+      "<strong>Recherche.</strong> Beauftragen Sie einen Agenten, alle Gemeinden eines Landes zu finden. Er erfasst sie, ordnet jeder das passende Ausschreibungsportal zu und prüft diese Portale nach dem von Ihnen festgelegten Zeitplan.",
+      "<strong>Alles mit Anmeldung und ohne API.</strong> Immobilienportale, Behördenangebote, Buchhaltungs-Websites und das alte Admin-Panel, das niemand anfassen möchte."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Team-Anmeldung",
+    "steps": [
+      "Mittwochsbestellung geöffnet",
+      "Bratlinge, Meeresfrüchte und Gemüse hinzugefügt",
+      "Für Toms Freigabe gespeichert"
+    ],
+    "chip": "Bestellung vorbereitet · wartet auf Tom"
+  },
+  "connectors": {
+    "title": "Wenn es eine Schnittstelle gibt",
+    "text": "Ein Browser ist langsamer als eine Schnittstelle, und eine Website kann sich ändern. Bietet ein System eine direkte Anbindung – etwa Google Workspace, Xero, HubSpot oder eine App aus dem App Store –, verwenden Agenten diese und nutzen den Browser für alles andere. In Ihrer eigenen Software arbeitet ein <employees>digitaler Mitarbeiter</employees> direkt auf der Seite neben der Person, die sie bedient.",
+    "see": "Sehen Sie den Einsatz in einem <restaurant>Restaurant</restaurant>, einem <escapeRoom>Escape Room</escapeRoom>, einem <architects>Architekturbüro</architects> oder einem <shop>Geschäft</shop>.",
+    "cta": "Einladung anfragen"
+  }
+}

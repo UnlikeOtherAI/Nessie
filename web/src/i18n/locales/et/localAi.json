@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Iga agendi vastuse kirjutab tehisintellekti mudel. Nessies on see tavaliselt organisatsiooni pakutav mudel, mille eest tasutakse tiimikrediitidega. Paljud tiimid maksavad aga juba Codexi või Claude Code’i eest ning mõned käitavad oma mudeleid enda arvutites. Nessie Computer võimaldab agentidel kasutada mõlemat.",
+    "Agent ise ei liigu. Tema juhised, tööriistad, õigused, mälu ja vestlused jäävad Nessiesse ning Nessie otsustab endiselt, mida agent tohib lugeda ja teha. Muutub ainult vastuse kirjutamine: see toimub sinu makstud paketi või sinu majutatud mudeliga."
+  ],
+  "ways": {
+    "title": "Kaks võimalust, mis pole üks ja sama",
+    "items": [
+      "<strong>Sinu enda tehisintellekti pakett.</strong> Codex või Claude Code, millesse oled oma arvutis sisse loginud. Nessie Computer edastab programmile iga päringu ning programm saadab selle OpenAI-le või Anthropicule sinu paketi alusel. Mudel töötab endiselt nende pilves. Muutub maksja: tasud oma paketiga, Nessie tasu ega tiimikrediite ei kasutata.",
+      "<strong>Mudel, mida ise majutad.</strong> Mudeli kaalud töötavad sinu hallataval riistvaral: Ollamas või mis tahes serveris, mis toetab OpenAI chat API-t — näiteks llama.cpp, LM Studio, vLLM või sinu enda server nagu Strata. See võib töötada samas arvutis või mõnes teises kontorivõrgu masinas. Päringud liiguvad Nessie Computerist ainult sellesse serverisse."
+    ],
+    "after": "Mõlemal juhul sisaldab päring agendi tööks vajalikku konteksti, seega jõuab see sellesse arvutisse. Vali enda majutatud mudel, kui päringud ei tohi tehisintellekti ettevõtteni jõuda; vali pakett, kui soovid kasutada juba tasutud tipptasemel mudelit.",
+    "figure": {
+      "alt": "Nessie Computeri AI-vahekaart: Claude Code on sisse logitud ja tiimile saadaval, Codex pole paigaldatud ning Studio GPU-nimeline mudeliserver on võrgus.",
+      "caption": "Mõlemad võimalused ühes aknas: Claude Code töötab omaniku paketiga ja mudeliserver samas arvutis."
+    }
+  },
+  "how": {
+    "title": "Kuidas see töötab",
+    "text": "Nessie Computer töötab sinu arvutis ja on Nessiega ühenduses. Kui agent vajab vastust, koostab Nessie päringu ja saadab selle ühenduse kaudu edasi. Nessie Computer edastab selle programmile või mudeliserverile ning saadab vastuse tagasi. Sinu võrgus ei pea midagi interneti jaoks avama.",
+    "items": [
+      "Mudel kirjutab ainult vastuse. Kui see soovib tööriista kasutada, käivitab Nessie selle agendi enda õigustega, täpselt nagu iga teise mudeli puhul.",
+      "Varuvarianti pole. Kui arvuti on välja lülitatud või mudel pole saadaval, ütleb agent põhjuse ja jääb ootama; ta ei lülitu märkamatult pilvemudelile.",
+      "Üks arvuti, üks järjekord. Kõigi seda arvutit kasutavate inimeste päringud töödeldakse ükshaaval."
+    ]
+  },
+  "setup": {
+    "title": "Seadista viie sammuga",
+    "steps": [
+      "Organisatsiooni omanik või haldur avab <strong>Admin</strong> › <strong>AI models</strong> ja lülitab sisse valiku <strong>AI on people’s own computers</strong>.",
+      "Paigalda arvutisse Nessie Computer ja lisa see oma tiimi.",
+      "Sellesse arvutisse sisse logitud Codex või Claude Code ilmub automaatselt selle <strong>AI</strong>-vahekaardile. Mudeliserveri lisamiseks vajuta <strong>Add a model server</strong>, sisesta nimi ja aadress ning märgi, kas see töötab selles arvutis või sinu kohalikus võrgus.",
+      "Ava oma agendi <strong>Settings</strong> › <strong>Model</strong>, vali mudel jaotises <strong>Your computers</strong> ning salvesta.",
+      "Esita agendile lühike küsimus ja kontrolli, kas tema lehel on märgitud kasutatav arvuti."
+    ],
+    "figure": {
+      "alt": "Nessie Computeri AI-vahekaart ja mudeliserveri vorm, kus on nimi, serveri aadress ning selle töökoht.",
+      "caption": "Lisa mudeliserver Nessie Computerisse selle aadressi järgi. Sobib iga server, mis vastab OpenAI chat API-le."
+    }
+  },
+  "control": {
+    "title": "Kes otsustab",
+    "items": [
+      "Organisatsioon otsustab, kas inimesed tohivad üldse oma arvutites tehisintellekti kasutada, ja saab selle kõigile tiimidele lukustada.",
+      "Arvuti omanik valib tehisintellekti ning ainult enda agentide jaoks. Valiku salvestamine tähendab selle kinnitamist.",
+      "Tiimi agent töötab kellegi arvutis tiimikaaslaste jaoks ainult seni, kuni omanik seda arvutit tiimiga jagab. Jagamise saab igal ajal lõpetada."
+    ]
+  },
+  "see": {
+    "title": "Seadista",
+    "text": "Samm-sammuline juhend, kus on kirjas täpsed töötavad aadressid ja iga oleku tähendus: <guide>tehisintellekti mudelid sinu arvutites</guide>. Rakenduse paigaldamist kirjeldab <setup>Nessie Computeri seadistamine</setup>.",
+    "cta": "Taotle kutset"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Was Sie vor dem Start benötigen",
+    "intro": "Dieser Leitfaden richtet sich an Unternehmenskunden, die die Nessie-Plattform auf ihrer eigenen Infrastruktur betreiben. Damit Agenten auf Ihrem eigenen Rechner arbeiten können, <computers>installieren Sie Nessie Computer</computers> und verbinden Sie es stattdessen mit Ihrem Team. Für den Unternehmenseinsatz werden folgende Dienste benötigt.",
+    "items": [
+      "<strong>PostgreSQL mit <code>pgvector</code>.</strong> Nicht optional und nicht ersetzbar: Die Migrationen führen <code>CREATE EXTENSION vector</code> aus und erstellen Spalten vom Typ <code>vector(1024)</code>. In der Produktion läuft <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 und pnpm.</strong> Alle Dockerfiles in <code>infrastructure/docker/</code> basieren auf <code>node:22-slim</code>, und das Repository legt den Paketmanager in der obersten <code>package.json</code> fest (<code>pnpm@10.22.0</code>).",
+      "<strong>Ein OpenAI-kompatibler Modell-Endpunkt und ein zugehöriger Schlüssel.</strong> Sowohl Agenten als auch Einbettungen verwenden ihn. Siehe unten „Inferenz konfigurieren“.",
+      "<strong>S3-kompatibler Objektspeicher</strong> für alle Deployments außer der lokalen Entwicklungsumgebung. Uploads auf eine lokale Festplatte werden außerhalb des Modus <code>local</code> abgelehnt. Der Start schlägt dann fehl, statt mit Einschränkungen fortzufahren – siehe „Ein Rechner oder eine verwaltete Cloud“."
+    ],
+    "tooling": "Für den weiter unten beschriebenen Containerbetrieb benötigen Sie Docker und einen Reverse-Proxy. Für alles, was aus dem Internet erreichbar ist, brauchen Sie außerdem eine Domain und TLS.",
+    "sizingGap": "Im Repository sind keine Hardware-Mindestwerte für CPU, Arbeitsspeicher und Festplatte je nach Personenzahl angegeben. Daher nennt auch diese Seite keine."
+  },
+  "components": {
+    "heading": "Die Komponenten und ihr Zusammenspiel",
+    "columns": {
+      "component": "Komponente",
+      "whatItIs": "Beschreibung",
+      "ingress": "Eingehender Zugriff"
+    },
+    "yes": "Ja",
+    "no": "Nein",
+    "objectStorageName": "Objektspeicher",
+    "rows": {
+      "admin": "Die Produktoberfläche: ein statisches, mit Vite erstelltes und von nginx ausgeliefertes Bundle.",
+      "api": "Die Fastify-HTTP/WebSocket-API. Jeder Client kommuniziert ausschließlich mit dieser API.",
+      "gateway": "Ein optionales Push-Relay für APNs und FCM. Es bleibt deaktiviert, bis Sie es ausdrücklich einschalten.",
+      "objectStorage": "Anhänge, Avatare und Dateien der Wissensdatenbank. S3-kompatibel; in der Produktion kommt MinIO zum Einsatz.",
+      "postgres": "Datenbank, Job-Warteschlange und Echtzeit-Bus in einem.",
+      "web": "Die öffentliche Website. Statisch, optional und für den Betrieb des Produkts nicht erforderlich.",
+      "worker": "Orchestrierung von Agenten und Hintergrundläufe. Fragt die Job-Warteschlange ab und öffnet keinen Port."
+    },
+    "oneImage": "API und Worker verwenden <strong>ein gemeinsames Image</strong>. Die beiden Pakete sind eng miteinander verzahnt. Daher erstellt <code>Dockerfile.app</code> das gesamte Team einmal, und der Worker-Container überschreibt den Befehl mit <code>node worker/dist/index.js</code>. Im Modus <code>local</code> gibt es keinen Worker-Container: Die API führt den eingebetteten Worker im selben Prozess aus.",
+    "noRedis": "<strong>Redis kommt nicht zum Einsatz.</strong> Sowohl die Job-Warteschlange als auch der Echtzeit-Transport basieren bewusst auf Postgres. Aus demselben Grund entfernt der Google-Cloud-Verzeichnisbaum seine Pub/Sub- und Redis-Module.",
+    "ports": {
+      "heading": "Ports",
+      "local": "In der lokalen Entwicklung verwendet die API standardmäßig Port <code>5454</code> und die Admin-Oberfläche <code>5455</code>. Ein Checkout kann ein eigenes Port-Paar verwenden: Setzen Sie dazu <code>NESSIE_API_PORT</code> und <code>NESSIE_ADMIN_PORT</code> in der Umgebung oder in der <code>.env</code>-Datei des Repositorys. Alle Werkzeuge im Repository, einschließlich der Browser-Testsuiten, lesen dieselben beiden Werte. Legen Sie das Paar vor dem Start fest und behalten Sie es bei: Wird ein laufender Dienst auf einen anderen Port verschoben, spricht die Admin-Oberfläche mit der falschen API.",
+      "production": "Für die Produktion gilt diese Regel nicht; dort bleibt alles unverändert. Der API-Container lauscht intern auf <code>5554</code> (festgelegt über <code>NESSIE_API_PORT</code>) und das Push-Relay auf <code>5556</code>. Beide befinden sich hinter dem Reverse-Proxy."
+    }
+  },
+  "development": {
+    "heading": "Für die Entwicklung auf einem Rechner ausführen",
+    "intro": "Das Repository enthält eine Compose-Datei, die nur eine Datenbank startet. Das genügt für den lokalen Entwicklungsablauf.",
+    "afterInstall": "Der Container stellt Postgres auf Port <code>55432</code> bereit; Benutzer, Passwort und Datenbank heißen jeweils <code>nessie</code>. Tragen Sie die Verbindungszeichenfolge in eine <code>.env</code>-Datei im Stammverzeichnis des Repositorys ein – das Dev-Skript der API liest sie dort aus. Wenden Sie anschließend die Migrationen an und erstellen Sie den Worker einmal, da die API ihn im Modus local aus seinem erstellten <code>dist</code>-Verzeichnis lädt:",
+    "afterEnv": "<code>pnpm dev</code> startet API und Admin-Oberfläche parallel mit Hot Reload auf den Ports 5454 und 5455. Prüfen Sie, ob die API auf <code>GET /api/health</code> antwortet."
+  },
+  "postgres": {
+    "heading": "Postgres und die pgvector-Anforderung",
+    "extensions": "Die Migrationen erstellen drei Erweiterungen selbst: <code>vector</code>, <code>pg_trgm</code> und <code>pgcrypto</code>. Die ausführende Datenbankrolle muss deshalb Erweiterungen erstellen dürfen. Bei einem verwalteten Postgres sollten Sie das zuerst prüfen.",
+    "vectorWidth": "Die Vektorbreite ist Teil des Schemas und keine Einstellung. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> und <code>knowledge_page_chunks.embedding</code> sind Spalten vom Typ <code>vector(N)</code>. <code>N</code> ist einmalig als <code>EMBEDDING_DIMENSIONS</code> in <code>packages/schemas/src/embedding.ts</code> festgelegt – derzeit auf 1024, die native Breite des in der Produktion verwendeten Einbettungsmodells. Jede Einbettungsanfrage übermittelt diese Breite. Ein Anbieter, der eine andere Breite liefern würde, schlägt daher mit einem Fehler fehl, statt Vektoren zu schreiben, die die Datenbank zurückweist. Für ein Einbettungsmodell mit anderer Breite müssen Sie die Konstante ändern, eine Migration zum Umtypisieren der drei Spalten schreiben und die Einbettungen neu erzeugen. Vektoren unterschiedlicher Breite lassen sich nicht umwandeln; die Migration setzt sie daher auf null, statt sie abzuschneiden.",
+    "sharedNetwork": "Wenn Nessie neben anderen Anwendungen in einem gemeinsamen Docker-Netzwerk läuft, geben Sie dem Datenbankcontainer einen eindeutigen Namen. Der Compose-Dienst des Projekts heißt <code>nessie-postgres</code>, niemals <code>postgres</code>. Der Dienstname wird im gemeinsamen Netzwerk zum DNS-Alias. Bei einer Namenskollision verteilt <code>postgres:5432</code> Anfragen im Round-Robin-Verfahren auf zwei Datenbanken."
+  },
+  "configuration": {
+    "heading": "Konfiguration",
+    "layers": "Die Laufzeitkonfiguration besteht aus mehreren Ebenen: einer schreibgeschützt in API und Worker eingebundenen Datei <code>nessie.config.json</code> und darüberliegenden Umgebungsvariablen. Die Zuordnung zwischen beiden ist in <code>ConfigEnvMap</code> unter <code>packages/config</code> festgelegt; diese Liste ist maßgeblich.",
+    "mode": "<code>NESSIE_MODE</code> bestimmt die Deployment-Form: <code>local</code> (Standard und Entwicklungsmodus), <code>hosted</code> oder <code>selfHosted</code> – diesen Wert setzt eine selbst gehostete Installation. Der Modus deaktiviert die Entwickleranmeldung und verlangt eine CORS-Allowlist.",
+    "tableIntro": "Ohne die folgenden Einstellungen startet ein Deployment im Modus <code>selfHosted</code> nicht oder funktioniert nicht:",
+    "columns": {
+      "variable": "Variable",
+      "why": "Grund"
+    },
+    "rows": {
+      "authSecret": "32 Byte als Hexadezimalwert (<code>openssl rand -hex 32</code>). Damit werden Sitzungen und Bootstrap-Tokens signiert. Außerhalb des Modus <code>local</code> schlägt der Start ohne diesen Wert fehl. Auf allen Replikaten und bei jedem Deployment muss derselbe Wert gesetzt sein, sonst werden bei jeder Veröffentlichung alle Sitzungen ungültig.",
+      "cors": "Der Origin der Admin-Oberfläche. Admin und API haben unterschiedliche Origins; die API muss den Origin ihrer Admin-Oberfläche freigeben.",
+      "database": "Die Verbindungszeichenfolge für Postgres.",
+      "keyRing": "Ein JSON-Schlüsselring und die Bezeichnung des aktiven Root-Schlüssels. Außerhalb des Modus <code>local</code> ist beides erforderlich. Dieser Root-Schlüssel ist vom Signaturschlüssel <em>getrennt</em>: Der Schlüsselring verschlüsselt alle dauerhaft gespeicherten Geheimnisse von Nessie. Verwenden Sie nicht denselben Wert für beide Zwecke.",
+      "model": "Legt fest, wohin Inferenzanfragen gesendet werden. Siehe unten.",
+      "publicUrls": "Dient dazu, OAuth-Redirect-URIs außerhalb einer HTTP-Anfrage zu erzeugen. Ohne den ersten Eintrag schlägt die API zur Anfragezeit fehl.",
+      "storage": "Muss auf <code>s3</code> gesetzt sein. <code>filesystem</code> ist der Standard, wird aber in den Modi <code>hosted</code> und <code>selfHosted</code> abgelehnt. Ein Deployment ohne diese Einstellung startet daher nicht, statt Uploads auf einer Festplatte abzulegen, auf die andere Container nicht zugreifen können."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> zeigt die genaue Form aller Einstellungen. Optionale Abschnitte – Objektspeicher, Secret Vault, SSO und verbundene E-Mail – sind an Ort und Stelle auskommentiert. Der vollständige Katalog mit allen optionalen Einstellungen steht in <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Mit Docker Compose bereitstellen",
+    "intro": "Kopieren Sie <code>.env.prod.example</code> als <code>.env</code> neben <code>docker-compose.prod.yml</code> und füllen Sie die Datei aus. Starten Sie dann die Datenbank, erstellen Sie die Images, wenden Sie die Migrationen an und starten Sie die Dienste. Die Reihenfolge ist wichtig: Migrationen und Seed-Daten werden auf einer bereits laufenden Datenbank ausgeführt, bevor irgendein Dienst Anfragen entgegennimmt.",
+    "lint": "Die Produktions-Dockerfiles führen vor dem Erstellen jedes Pakets dessen Lint-Prüfung aus. Ein Lint-Fehler lässt daher auch den Build fehlschlagen.",
+    "reconcile": {
+      "heading": "Der Schritt reconcile ist erforderlich",
+      "body": "<code>reconcile</code> legt die Standardrichtlinien jeder Organisation an und ergänzt die Berechtigungen für geschützte MCP- und Personal-Assistant-Werkzeuge. Früher erledigte die API das beim Start auf jedem Replikat. Jetzt verbindet sie sich nur noch, lauscht und tut sonst nichts. <strong>Ohne diesen Schritt hat die erste Organisation keine Richtlinien, und jede Agentenbindung wird abgelehnt.</strong> Der Schritt ist idempotent und kann bei jedem Deployment ohne Nachteile ausgeführt werden. Auch nach einem manuell eingespielten Upgrade muss er laufen."
+    }
+  },
+  "firstOwner": {
+    "heading": "Das erste Owner-Konto",
+    "intro": "Eine neue Installation im Modus <code>selfHosted</code> hat noch keine Benutzer. Deshalb erstellt die API ein einmalig verwendbares Bootstrap-Token und protokolliert eine Setup-URL. Das Token liegt in Postgres und nicht in einem Prozess, sodass alle Replikate denselben Stand haben.",
+    "open": "Öffnen Sie <bootstrapUrl/> und erstellen Sie das Owner-Konto. Das Token läuft nach 15 Minuten ab. Starten Sie den API-Dienst neu, um ein neues Token zu erzeugen.",
+    "sso": "<strong>Wenn Sie SSO konfigurieren, entfällt der Bootstrap-Schritt vollständig.</strong> Sobald ein externer Authentifizierungsanbieter aktiviert ist, wird der Bootstrap-Modus unterdrückt, damit er nicht den Anmeldebildschirm übernimmt. Die erste Person, die sich über SSO anmeldet, richtet das Standardteam ein und wird dessen Owner."
+  },
+  "inference": {
+    "heading": "Inferenz konfigurieren",
+    "chat": "Der Chat ist OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> gibt den Endpunkt an, <code>NESSIE_MODEL_API_KEY</code> den Bearer-Schlüssel und <code>NESSIE_MODEL_PROVIDER</code> den Adapter. Nessie enthält Adapter für <code>openai</code>, <code>kimi</code> und <code>deepseek</code>; alle anderen Anbieter werden über den generischen OpenAI-kompatiblen Connector erreicht. <code>NESSIE_MODEL_NAME</code> legt das Standardmodell des Deployments fest. Die individuelle Modellauswahl eines Agenten hat weiterhin Vorrang.",
+    "embeddings": "<strong>Einbettungen werden getrennt weitergeleitet</strong>, da der Chat-Anbieter sie möglicherweise gar nicht bereitstellt – DeepSeek hat beispielsweise keinen Einbettungs-Endpunkt. Jedes nicht gesetzte Feld <code>NESSIE_EMBEDDING_*</code> übernimmt den Chat-Anbieter. Setzt ein Deployment keines dieser Felder, laufen Einbettungen also über den Chat-Endpunkt. Wenn der Chat-Anbieter keine Einbettungen unterstützt, setzen Sie <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> und bei einem nach Dienst routenden Proxy auch den Dienstpfad. Eine falsche Konfiguration führt zu einem stillen Fehler: Der Abruf aus dem Gedächtnis und die Suche in der Wissensdatenbank wechseln auf eine lexikalische Suche und laufen weiter. Dabei wird <code>kb_search: query embedding failed</code> protokolliert.",
+    "accounting": "Die eigene Kostenabrechnung von Nessie – das Token-Konto je Organisation und die Budgetgrenze – hängt nicht vom gewählten Endpunkt ab. Sie funktioniert mit und ohne signierte Zuordnung einzelner Aufrufe gleich."
+  },
+  "signIn": {
+    "heading": "Anmelden",
+    "intro": "Nessie authentifiziert Personen über UnlikeOtherAI. Dort werden auch die Organisations- und Teamstruktur verwaltet. Die Anmeldeseite der Admin-Oberfläche zeigt eine einzelne Schaltfläche „Anmelden / Registrieren“.",
+    "flow": "Die Integration verwendet einen Config-JWT-Ablauf statt des standardmäßigen OIDC: Die API stellt ein signiertes RS256-Konfigurationsdokument unter <code>GET /api/auth/sso/config</code> und den zugehörigen JWKS unter <code>GET /.well-known/jwks.json</code> bereit. Beide liegen auf dem API-Host. Die einmalige Einrichtung läuft so ab: Erzeugen Sie ein RSA-2048-Schlüsselpaar und setzen Sie <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> und <code>UOA_CONTACT_EMAIL</code>. Klicken Sie einmal auf die Schaltfläche, um eine Integrationsanfrage zu stellen. Nach deren Genehmigung wird ein einmaliger Link mit dem Client-Secret an die Kontaktadresse gesendet. Setzen Sie anschließend <code>UOA_CLIENT_SECRET</code> und starten Sie die API neu. <code>kid</code> muss je Domain eindeutig sein."
+  },
+  "domain": {
+    "heading": "Mit TLS hinter einer Domain betreiben",
+    "origins": "Ein Deployment bedient drei Hostnamen: die öffentliche Website, die Admin-Oberfläche und die API. <strong>Der Origin der Admin-Oberfläche und der API sind nicht austauschbar.</strong> <code>Dockerfile.admin</code> schreibt <code>VITE_API_BASE_URL</code> beim Build in das Bundle. Jedes erstellte Admin-Artefakt – auch ein Desktop-Build, der es einbettet – muss daher gegen den API-Origin gebaut werden. Wird stattdessen der Origin der Admin-Oberfläche verwendet, liefert <code>/api/auth/providers</code> deren HTML-Grundgerüst zurück. Die Anmeldung bleibt dann bei „Loading providers...“ hängen.",
+    "proxy": "In der Produktion beendet Caddy TLS. Caddy bezieht Zertifikate pro Hostname über HTTP-01; dafür ist kein DNS-Provider-Plugin nötig. Richten Sie den Proxy auf die Admin- und Web-Container an Port 80 sowie auf die API an ihrem internen Port.",
+    "hops": "Setzen Sie <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> auf die Anzahl der Proxys vor der API – hinter einem einzelnen Reverse-Proxy also auf 1. Standardmäßig ist der Wert <code>0</code>; dann wird <code>X-Forwarded-For</code> vollständig ignoriert. Diese Einstellung hat zwei Folgen: Sie bestimmt auch die Schlüssel der Authentifizierungs-Ratenbegrenzung. Ein zu niedriger Wert lässt alle Clients das Kontingent des Proxys teilen; ein zu hoher Wert erlaubt Clients, ihre eigene Adresse vorzutäuschen. Wählen Sie zunächst einen niedrigen Wert und überprüfen Sie ihn anhand der Messwerte.",
+    "subdomains": "Jede Organisation und jedes Team kann eine eigene Subdomain erhalten; standardmäßig ist diese Funktion deaktiviert. Sie wird über <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> gesteuert. Ohne diesen Wert werden Mandanten überhaupt nicht anhand des Hostnamens geroutet. Solange <code>NESSIE_TLS_CHECK_KEY</code> nicht gesetzt ist, lehnt die Zertifikatsausstellungssperre alles ab. Das ist der richtige Standard für Deployments, die diese Funktion nicht nutzen.",
+    "health": {
+      "heading": "Zustandsprüfungen",
+      "columns": {
+        "endpoint": "Endpunkt",
+        "question": "Beantwortete Frage"
+      },
+      "rows": {
+        "alive": "Läuft dieser Prozess? Die Prüfung schlägt erst fehl, wenn der Prozess mit dem Herunterfahren begonnen hat.",
+        "ops": "Wie läuft das Deployment? Ein Bericht für Menschen mit Worker-Heartbeats, Warteschlangentiefe und fehlgeschlagenen Jobs – keine Probe.",
+        "ready": "Kann dieses Replikat neue Anfragen übernehmen? Diesen Endpunkt sollte ein Load-Balancer prüfen."
+      },
+      "drain": "Bei <code>SIGTERM</code> fährt die API kontrolliert herunter, statt sofort abzubrechen. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> begrenzt diese Entleerungsphase und beträgt standardmäßig 25 Sekunden. Setzen Sie den Wert niedriger als das Zeitfenster, das Ihr Orchestrator dem Container gewährt. Sonst beendet die Laufzeit den Prozess zuerst, und die kontrollierte Beendigung hilft nicht."
+    }
+  },
+  "upgrading": {
+    "heading": "Aktualisieren",
+    "steps": "Für ein Upgrade führen Sie <code>prisma migrate deploy</code> auf der vorhandenen Datenbank aus, danach die Seeds und anschließend <code>reconcile</code>. Das sind dieselben vier Befehle wie bei der ersten Bereitstellung.",
+    "tested": "Der getestete Upgrade-Pfad entspricht dem tatsächlichen Ablauf bei selbst gehosteten Installationen und beginnt nicht mit einer leeren Datenbank: CI stellt einen Snapshot wieder her, der zwanzig Migrationen zurückliegt, migriert ihn auf den aktuellen Stand, validiert das Schema und führt eine Smoke-Prüfung der Kerntabellen aus. Jede Version innerhalb dieses Rückstands ist damit eine nachgewiesene Ausgangsversion für ein Upgrade. Einmal eingecheckte Migrationsverzeichnisse sind unveränderlich. Eine Lint-Prüfung lässt den Build fehlschlagen, wenn ein Verzeichnis umbenannt, neu nummeriert, gelöscht oder geändert wird, denn jeder dieser Schritte würde <code>migrate deploy</code> für eine Datenbank beschädigen, die den bisherigen Eintrag bereits gespeichert hat.",
+    "parked": "<strong>Eine fehlgeschlagene Migration blockiert alle nachfolgenden Deployments.</strong> <code>migrate deploy</code> stoppt beim ersten Fehler und lehnt jede spätere Migration mit <code>P3009</code> ab. Die Installation bleibt daher auf der alten Version, bis jemand den Zustand manuell bereinigt. Die Produktionsumgebung des Projekts lehnte auf diese Weise einen ganzen Tag lang jedes Deployment ab. Vor der Bereinigung muss bestätigt werden, dass die fehlgeschlagene Migration tatsächlich zurückgerollt wurde: Die von ihr erstellten Objekte dürfen nicht vorhanden sein, und geänderte Objekte müssen noch ihrem ursprünglichen Zustand entsprechen. Erst dann darf sie als zurückgerollt aufgelöst werden. Eine teilweise angewendete Migration kommt dafür nicht infrage.",
+    "backupGap": "Backup und Wiederherstellung für das selbst gehostete Compose-Deployment sind im Repository nicht dokumentiert. Diese Seite beschreibt deshalb kein entsprechendes Verfahren."
+  },
+  "scaling": {
+    "heading": "Ein Rechner oder eine verwaltete Cloud",
+    "proven": "Der oben beschriebene Docker-Compose-Betrieb auf einem einzelnen Host ist der nachgewiesene Weg: So läuft auch die Produktion des Projekts auf einem einzigen Server. Datenbank, Objektspeicher, API, Worker, Admin-Oberfläche und Website laufen dort als Container hinter einem gemeinsamen Reverse-Proxy.",
+    "enforced": "Beim Betrieb auf mehreren Rechnern ändern sich drei Dinge. Alle drei werden technisch erzwungen und nicht nur empfohlen. Außerhalb des Modus <code>local</code> laufen API und Worker als getrennte Prozesse und jeweils in mehreren Kopien. Deshalb werden Funktionen abgelehnt, die voraussetzen, dass ein einzelner Prozess die Festplatte des Rechners besitzt: dateisystembasierter Objektspeicher (Fehler beim Start), Vorlagen für Ausführungsumgebungen mit dem Anbieter <code>docker</code> (inaktiv; die Bereitstellung schlägt mit einer klaren Fehlermeldung fehl) sowie die integrierten Werkzeuge <code>file_read</code>, <code>file_write</code> und <code>file_glob</code> (der Agent erhält ein lesbares Fehlerergebnis). Jede Ablehnung nennt die Einstellung, den Modus und die geeignete Alternative.",
+    "cloud": "Für eine verwaltete Cloud enthält das Repository eine Terraform-Struktur für Google Cloud unter <code>infrastructure/terraform/</code>: die API als Cloud-Run-Dienst mit mindestens einer Instanz – sie hält einen dauerhaften Postgres-<code>LISTEN</code>-Client und führt Wartungsdurchläufe aus, daher würde eine Skalierung auf null die Echtzeit-Zustellung stoppen –, den Worker als Cloud-Run-Worker-Pool, da er keinen Port öffnet und ein Service nie den Bereitschaftsstatus erreichen würde, einen Migration-Job als Voraussetzung für jedes Rollout, Cloud SQL für PostgreSQL 17 und einen GCS-Bucket über das S3-kompatible Backend.",
+    "unwalked": "<strong>Dieser Weg ist beschrieben, aber nicht erprobt.</strong> Das Repository sagt dies ausdrücklich, und diese Seite ebenso: Dafür gibt es kein Google-Cloud-Projekt. Nichts in diesem Verzeichnisbaum wurde für ein echtes Projekt geplant oder angewendet. Der Multipart-Upload zu GCS wurde nicht mit einem echten Bucket getestet, der Ressourcentyp des Worker-Pools ist nicht validiert, und die Anzahl der vertrauenswürdigen Proxy-Sprünge ist ein noch zu messender Platzhalter. Admin-Oberfläche und öffentliche Website sind dort überhaupt nicht modelliert. Betrachten Sie den Ansatz als Ausgangspunkt für eigene Überprüfungen, nicht als unterstütztes Deployment.",
+    "dataPage": "Wo die Daten eines Deployments liegen, welche Daten die Software speichert und welche sie bewusst nicht speichert, wird auf einer eigenen Seite beschrieben: <eu>In der EU entwickelt und wo Ihre Daten liegen</eu>."
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Clients és on viu cada conversa amb un client, pel canal que sigui: correu electrònic, SMS, Facebook, Instagram o el xat de la teva web. El teu equip i els teus agents treballen a la mateixa safata d'entrada, de manera que una persona pot veure què ha dit un agent, prendre una conversa i tornar-la."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "Prem <strong>Clients</strong> a la navegació principal. S'obre al <strong>Tauler</strong>.",
+      "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>.",
+      "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
+      "La configuració de tot l'equip és a <strong>Admin</strong> › <strong>Clients</strong>: <strong>Canals</strong>, <strong>Respostes desades</strong> i <strong>Idiomes i traducció</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "La primera vegada que obres Clients, t'ofereix <strong>Prova Clients gratis durant un mes</strong>. No es cobra res fins que triïs un pla.",
+      "Les converses arriben quan s'ha connectat un canal. Un administrador ho fa una vegada; consulta <channels>Canals de clients</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Comença el dia al Tauler",
+    "text": [
+      "El <strong>Tauler</strong> mostra quants clients hi ha a cada etapa del cicle de vida, els contactes que podrien ser la mateixa persona, les converses obertes, qui de l'equip és en línia, i quantes converses s'han obert i tancat fa poc. Cada xifra obre la llista que hi ha darrere. Un equip nou hi veu en lloc d'això una guia de configuració curta: <strong>Connecta un canal</strong>, i després <strong>Decideix qui respon</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Respon una conversa",
+    "steps": [
+      "Obre <strong>Safata d'entrada</strong> › <strong>Sense assignar</strong> per veure el que ningú no ha agafat, o <strong>Les meves</strong> per a les teves. Fes servir <strong>Mostra</strong> per ordenar per <strong>Esperant més temps</strong>.",
+      "Obre una conversa. Al seu costat hi ha els detalls del client: el seu registre, els seus altres canals i els seus correus i números.",
+      "Prem el botó d'assignat i tria <strong>Assigna'm a mi</strong>, perquè l'equip sàpiga que és teva.",
+      "Escriu a la caixa sota <strong>Respon</strong> i prem <strong>Envia</strong>. Escriu / per inserir una resposta desada. Al correu, <strong>Redacta amb IA</strong> escriu una primera versió perquè la editis.",
+      "Canvia a <strong>Nota</strong> per deixar alguna cosa que només veu el teu equip, i prem <strong>Afegeix una nota</strong>.",
+      "Quan hagis acabat, prem <strong>Resol</strong>. Si estàs esperant el client, tria <strong>Esperant el client</strong> des de la fletxa del costat."
+    ],
+    "after": [
+      "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent."
+    ],
+    "figure": {
+      "alt": "Una conversa de Facebook a la safata de Clients després de Pren el control, amb Reprèn les respostes automàtiques sobre els missatges i la caixa de resposta a sota.",
+      "caption": "Després de Pren el control, respons tu; Reprèn les respostes automàtiques torna la conversa a l'agent."
+    }
+  },
+  "agents": {
+    "title": "Treballa amb l'agent en una conversa",
+    "text": [
+      "Una línia sobre la caixa de resposta indica què fa l'agent del canal: respon automàticament, redacta respostes per aprovar, o espera que li demanin. Quan l'agent té dubtes, ho diu allà —<em>ha demanat ajuda</em>— i la conversa apareix a la Safata d'entrada.",
+      "Prem <strong>Pren el control</strong> per respondre tu mateix; l'agent deixa de respondre en aquella conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per tornar-la-hi, o <strong>Reprèn la redacció</strong> al correu. Un esborrany que t'espera té <strong>Revisa</strong>. <strong>Activitat de l'agent</strong> mostra tot el que ha fet l'agent al canal."
+    ]
+  },
+  "translate": {
+    "title": "Llegeix i respon en qualsevol llengua",
+    "text": [
+      "Configura les llengües que parles a <strong>Admin</strong> › <strong>Clients</strong> › <strong>Idiomes i traducció</strong>, i si les noves converses es tradueixen automàticament o quan ho demanes. En una conversa, <strong>Tradueix el missatge</strong> mostra un missatge en la teva llengua i <strong>Mostra l'original</strong> hi torna. Escriu la teva resposta en la teva pròpia llengua: la caixa de resposta indica en quina llengua la rebrà el client, i Nessie la tradueix abans d'enviar-la."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reutilitza respostes amb respostes desades",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Respostes desades</strong> conté les respostes curtes que el teu equip dona sovint. En qualsevol resposta, escriu / o prem el botó de respostes desades per inserir-ne una. Qualsevol cosa que hagis escrit es pot guardar amb <strong>Desa el que has escrit com a resposta…</strong>; es desa com a esborrany i apareix a la llista quan es publica."
+    ]
+  },
+  "tasks": {
+    "title": "Fes el seguiment dels seguiments a Tasques",
+    "text": [
+      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Les meves",
+        "meaning": "Converses assignades a tu."
+      },
+      {
+        "term": "Sense assignar",
+        "meaning": "Converses que ningú no ha agafat encara."
+      },
+      {
+        "term": "Cal resposta",
+        "meaning": "El client ha escrit l'últim i espera una resposta."
+      },
+      {
+        "term": "Esperant el client",
+        "meaning": "Has respost i l'estàs esperant."
+      },
+      {
+        "term": "Resolta",
+        "meaning": "Algú de l'equip l'ha marcada com a feta."
+      },
+      {
+        "term": "Tancada per inactivitat",
+        "meaning": "S'ha tancat sola després d'un temps sense missatges."
+      },
+      {
+        "term": "Cicle de vida",
+        "meaning": "L'etapa en què es troba un client, des de client potencial fins a client, tal com la nomena el teu CRM."
+      },
+      {
+        "term": "Lliurament no confirmat",
+        "meaning": "El canal ha acceptat la teva resposta però mai no ha indicat si ha arribat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els administradors connecten els canals; qualsevol persona de l'equip pot respondre, assignar i resoldre.",
+      "Un agent només envia un nombre limitat de respostes automàtiques per hora i per dia a una mateixa conversa, després s'atura i ho diu.",
+      "Facebook i Instagram permeten respondre només dins de les 24 hores posteriors al darrer missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
+      "Les bústies connectades com a tu mateix són a <strong>Bústies</strong> dins del mateix menú. És el teu propi correu, no la safata d'entrada de l'equip."
+    ]
+  }
+}

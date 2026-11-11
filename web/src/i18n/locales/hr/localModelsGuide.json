@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Odgovore agenta piše model. Obično je to model koji vaša organizacija nudi kroz Nessie, plaćen timskim kreditima. Nessie Computer omogućuje agentu da koristi AI s vašeg računala: s AI planom koji već plaćate ili s modelom koji radi na vašem vlastitom hardveru.",
+      "Agent u oba slučaja ostaje u Nessieju: njegove upute, alati, dopuštenja i razgovori ne sele se. Samo pisanje svakog odgovora događa se drugdje."
+    ]
+  },
+  "kinds": {
+    "title": "Dvije različite stvari",
+    "text": [
+      "U popisu modela ove dvije stvari izgledaju slično, ali nisu iste, a razlika je važna za to kamo idu vaši podaci."
+    ],
+    "terms": [
+      {
+        "term": "Vaš vlastiti AI plan: Codex ili Claude Code",
+        "meaning": "Codex ili Claude Code instaliran je i prijavljen na vašem računalu. Nessie Computer svaki zahtjev predaje njemu, a program ga šalje OpenAI-ju ili Anthropicu prema vašem vlastitom planu. Model radi u njihovom oblaku, a ne na vašem računalu. Nessie za to ne naplaćuje naknadu i ne troši timske kredite."
+      },
+      {
+        "term": "Model koji hostate: Ollama ili drugi poslužitelj modela",
+        "meaning": "Težine modela rade na hardveru kojim upravljate: Ollama ili bilo koji poslužitelj koji odgovara na OpenAI chat API, primjerice llama.cpp, LM Studio, vLLM ili Strata. Može biti na samom računalu ili na drugom stroju u vašoj lokalnoj mreži. Zahtjevi idu od Nessie Computera do tog poslužitelja i nikamo drugamo."
+      }
+    ],
+    "after": [
+      "U oba slučaja Nessie i dalje sastavlja zahtjev, pa kontekst agenta — razgovor i ono što je pročitao za posao — putuje do tog računala, a uz plan i dalje do OpenAI-ja ili Anthropica."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Administracija</strong> › <strong>AI modeli</strong> › <strong>AI na vlastitim računalima</strong>: smiju li ljudi uopće koristiti AI na vlastitim računalima. Samo vlasnici i administratori organizacije.",
+      "Nessie Computer na računalu, tim na vrhu, zatim kartica <strong>AI</strong>: Claude Code i Codex pod <strong>Na ovom računalu</strong>, te <strong>Poslužitelji modela</strong>.",
+      "Kartica <strong>Postavke</strong> agenta › <strong>Model</strong>, pod <strong>Vaša računala</strong>: ondje ga birate.",
+      "<strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Pružatelj AI zaključivanja</strong>: lokalni modeli svakog računala, s <strong>Pauziraj lokalne modele</strong> i <strong>Odspoji lokalne modele</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Nessie Computer instaliran na računalu i dodan timu u kojem radite. Pogledajte <setup>Postavljanje Nessie Computera</setup>.",
+      "Za plan: Codex ili Claude Code instaliran i prijavljen na tom računalu.",
+      "Za model koji hostate: Ollama ili drugi poslužitelj modela pokrenut, s učitanim modelom koji želite. Nessie nikad sam ne preuzima niti pokreće model umjesto vas.",
+      "Agent koji posjedujete. Samo vlasnik računala može odabrati AI za svoje agente."
+    ]
+  },
+  "allow": {
+    "title": "Dopustite AI na vlastitim računalima ljudi",
+    "text": [
+      "Vlasnik ili administrator organizacije to radi jednom. Dopušta samo postavljanje i ništa više: time se ne odabire ničije računalo niti model."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>AI modeli</strong>, s odabranom vašom organizacijom pod <strong>Čiji su AI modeli</strong>.",
+      "Pod <strong>AI na vlastitim računalima osoba</strong> uključite <strong>Dopusti ljudima korištenje AI-ja na njihovim vlastitim računalima</strong>. Sada piše <strong>Uključeno za sve</strong>.",
+      "Da svaki tim ne bi to mijenjao za sebe, uključite i <strong>Zaključaj AI na vlastitim računalima osoba za svaki tim</strong>."
+    ],
+    "after": [
+      "Odaberite tim pod <strong>Čiji su AI modeli</strong> da to postavite samo za taj tim. Tim ne može uključiti ono što je organizacija isključila, a tim postavljen zaključanom organizacijom prikazuje <strong>Zaključano od strane organizacije</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Koristite Codex ili Claude Code",
+    "steps": [
+      "Na računalu se jednom prijavite u Codex ili Claude Code: pokrenite <code>codex</code> ili <code>claude</code> u terminalu.",
+      "Otvorite Nessie Computer, odaberite tim i otvorite <strong>AI</strong>. Pod <strong>Na ovom računalu</strong> program prikazuje račun u koji je prijavljen, a <strong>Učini dostupnim</strong> je uključeno.",
+      "U Nessieju otvorite karticu <strong>Postavke</strong> agenta › <strong>Model</strong>. Pod <strong>Vaša računala</strong> odaberite <strong>Codex uključen</strong> ili <strong>Claude Code uključen</strong> i ime računala.",
+      "Pročitajte napomenu ispod polja — vaši upiti i odgovori idu OpenAI-ju ili Anthropicu prema vašem planu — i spremite."
+    ],
+    "after": [
+      "Više pojedinosti, uključujući što učiniti kad ste odjavljeni: <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
+    ],
+    "figure": {
+      "alt": "Kartica AI u Nessie Computeru za jedan tim: Claude Code prijavljen, Make available uključeno, Codex nije instaliran, nema ChatGPT planova i jedan poslužitelj modela, Studio GPU, na mreži s modelom koji prijavljuje.",
+      "caption": "Kartica AI prikazuje što ovo računalo nudi odabranom timu: Claude Code i Codex s vlastitim prijavama i poslužitelje modela koje ste dodali."
+    }
+  },
+  "server": {
+    "title": "Dodajte poslužitelj modela",
+    "text": [
+      "Ollama na uobičajenom portu na samom računalu pronalazi se sam. Svaki drugi poslužitelj — ili Ollama negdje drugdje — dodajete jednom, prema njegovoj adresi."
+    ],
+    "steps": [
+      "Na računalu otvorite Nessie Computer, odaberite tim i otvorite <strong>AI</strong>.",
+      "Pod <strong>Poslužitelji modela</strong> pritisnite <strong>Dodaj poslužitelj modela</strong>.",
+      "<strong>Naziv</strong>: bilo koje ime koje ćete prepoznati, primjerice „Studio GPU”. To je ime na popisu modela agenta.",
+      "<strong>Adresa poslužitelja</strong>: adresa njegova API-ja, obično završava s <code>/v1</code>. Poslužitelj na ovom računalu na portu 8080 je <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Gdje radi</strong>: <strong>Na ovom računalu</strong>, ili <strong>Na mojoj lokalnoj mreži</strong> za drugi stroj.",
+      "<strong>API ključ (neobavezno)</strong>: samo ako vaš poslužitelj ga traži.",
+      "Pritisnite <strong>Spremi poslužitelj</strong>. Kad poslužitelj odgovori, prikazuje <strong>Na mreži</strong> s modelima koje prijavljuje."
+    ],
+    "after": [
+      "<strong>Provjeri veze</strong> ponovno pita svaki poslužitelj. <strong>Upravljaj</strong> na poslužitelju mijenja mu ime, adresu ili ključ, ili ga uklanja.",
+      "Nessie koristi modele koje poslužitelj kaže da ima, s veličinom konteksta i podrškom za slike koju prijavljuje. Adresa treba biti pravi poslužitelj modela na vašem hardveru, a ne posrednik prema usluzi u oblaku; Nessie to ne može razlikovati."
+    ],
+    "figure": {
+      "alt": "Kartica AI u Nessie Computeru, s otvorenim obrascem za poslužitelj modela: Name, Server address, Where it runs postavljen na On this computer i neobavezni API ključ.",
+      "caption": "Dodajte poslužitelj modela jednom po timu na tom računalu. Popis modela agenta tada prikazuje svaki model koji prijavljuje."
+    }
+  },
+  "network": {
+    "title": "Poslužitelj na drugom stroju",
+    "text": [
+      "Odaberite <strong>Na mojoj lokalnoj mreži</strong> kad model radi na drugom stroju, primjerice na GPU računalu u uredu. Treba ga samo računalo s Nessie Computerom; stroj poslužitelja ništa ne treba od Nessieja, ali mora slušati na adresi koju to računalo može dosegnuti, a ne samo na vlastitom loopbacku."
+    ],
+    "items": [
+      "Prihvaćeno: loopback, privatne adrese (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) i privatne IPv6 adrese (<code>fc00::/7</code>), ili naziv koji se razrješava samo u te adrese.",
+      "Odbijeno: javne adrese, adrese lokalne veze i VPN raspone izvan tih, poput Tailscaleovih <code>100.x.x.x</code>. Naziv koji se razrješava u mješavinu privatnih i javnih adresa također se odbija.",
+      "Računalo s Nessie Computerom mora biti uključeno i povezano da bi agent mogao koristiti poslužitelj."
+    ]
+  },
+  "choose": {
+    "title": "Odaberite ga za agenta",
+    "steps": [
+      "Otvorite karticu <strong>Postavke</strong> agenta i idite na <strong>Model</strong>.",
+      "Otvorite polje modela. Pod <strong>Vaša računala</strong> odaberite model; model s poslužitelja koji ste dodali nosi ime poslužitelja, primjerice „Studio GPU · qwen3:8b”. Upisivanje u polje pretražuje po jednom od tih imena.",
+      "Spremite. Stranica agenta tada kaže gdje radi."
+    ],
+    "after": [
+      "Na računalu nema odobrenja: odabir i spremanje su odobrenje, a to može učiniti samo vlasnik računala."
+    ]
+  },
+  "check": {
+    "title": "Provjerite radi li",
+    "steps": [
+      "Postavite agentu kratko pitanje u njegovom razgovoru.",
+      "Provjerite odgovara li i navodi li zaglavlje razgovora ili njegova stranica računalo na kojem radi.",
+      "Ako ne odgovara, pročitajte poruku ispod polja modela, <strong>AI koji radi na ovom računalu</strong> računala u <strong>Administracija</strong> › <strong>Računala</strong> i <strong>Pružatelj AI zaključivanja</strong> u vašim postavkama. Riječi su objašnjene u nastavku."
+    ],
+    "after": [
+      "Računalo koje prikazuje <strong>Na mreži</strong> nije isto što i dostupnost njegovih modela: veza i poslužitelji modela javljaju se zasebno. Dok Nessie Computer radi, sam pokušava ponovno uspostaviti vezu, pa ga otvorite umjesto da odspajate računalo ili ga ponovno dodajete."
+    ]
+  },
+  "share": {
+    "title": "Neka vaš tim to koristi",
+    "text": [
+      "Timski agent koji radi na vašem računalu odgovara vašim suradnicima samo dok to računalo dijelite sa svim članovima tima: <strong>Svi u</strong> vašem timu, u izborniku <strong>Pristup</strong> računala na popisu Računala ili na kartici <strong>Osobe</strong>. Vaši suradnici tada vide „Pokreće se na” računalo, dijeljeno s vašim timom. Isključite dijeljenje i njihova sljedeća poruka čeka vas.",
+      "Svi dijele kapacitet računala, obično jedan zahtjev u isto vrijeme. Zahtjevi čekaju red; nitko nema prednost."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Na mreži",
+        "meaning": "Poslužitelj modela je odgovorio i prijavio svoje modele."
+      },
+      {
+        "term": "Izvan mreže",
+        "meaning": "Nessie Computer ili poslužitelj modela ne odgovara. Kratki prekid veze oporavlja se automatski kad računalo i poslužitelj modela opet budu dostupni; ne morate se ponovno povezivati niti ponovno birati model. Ako ostane nedostupan, otvorite Nessie Computer na tom računalu i provjerite radi li poslužitelj."
+      },
+      {
+        "term": "Nije prijavljen nijedan model",
+        "meaning": "Poslužitelj je odgovorio, ali nije naveo nijedan model. Učitajte model na njega, zatim pritisnite <strong>Provjeri veze</strong>."
+      },
+      {
+        "term": "Lokalni model zauzet — nove poruke čekaju red",
+        "meaning": "Tuđi zahtjev se izvodi na tom računalu. Vaš je sljedeći."
+      },
+      {
+        "term": "Lokalni model nije podijeljen s vašim timom",
+        "meaning": "Agent radi na računalu suradnika koje nije podijelio s timom. Samo on ga može podijeliti."
+      },
+      {
+        "term": "Odaberi ponovno",
+        "meaning": "Model se promijenio ili je nestao s poslužitelja. Odaberite ga ponovno u polju modela agenta i spremite."
+      },
+      {
+        "term": "Odjavljen, Isključeno na, Nije uključeno na",
+        "meaning": "Za Codex i Claude Code: ponovno se prijavite, vratite <strong>Učini dostupnim</strong> na uključeno ili instalirajte program. Pogledajte <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
+      },
+      {
+        "term": "Pauzirano",
+        "meaning": "Netko je pritisnuo <strong>Pauziraj lokalne modele</strong>, ili ga je vlasnik računala pauzirao. Nastavite ga ondje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Agent na vašem računalu nikad ne prelazi na model u oblaku. Ako je računalo isključeno, agent vam kaže zašto i čeka.",
+      "Codex i Claude Code nisu lokalni modeli. Rade u oblaku OpenAI-ja i Anthropica prema vašem planu.",
+      "Računalo dodano u dvije organizacije zadržava zasebne poslužitelje modela i dopuštenja za svaku.",
+      "Za svaki tim na računalu može se spremiti do 32 poslužitelja modela.",
+      "Promjena adrese poslužitelja ili njegovo uklanjanje znači ponovni odabir modela agenta; model se nikad sam ne seli na drugi poslužitelj."
+    ]
+  }
+}

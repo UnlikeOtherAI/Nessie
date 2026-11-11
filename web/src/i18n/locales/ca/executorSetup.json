@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir. No cal Node.js ni una còpia del codi font.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "La CLI requereix macOS 15 o posterior en Apple Silicon:",
+    "apps": "Per a l'aplicació d'escriptori completa de Nessie, o Nessie Computer per si sol:",
+    "choose": "Tria la interfície que vulguis fer servir. A Nessie Computer, <strong>Configuració → Obre Nessie Computer quan inicii la sessió</strong> controla l'inici automàtic."
+  },
+  "debian": {
+    "heading": "Debian i Ubuntu",
+    "intro": "Fes servir el repositori APT signat en Debian 12+ o Ubuntu 22.04+ de x86_64:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux i AlmaLinux",
+    "intro": "Fes servir el repositori RPM signat en Fedora o Rocky Linux / AlmaLinux 9+ de x86_64:",
+    "services": "Els serveis de segon pla de Linux requereixen systemd. Els paquets inclouen el temps d'execució; APT o DNF instal·len Git i tmux com a dependències."
+  },
+  "windows": {
+    "heading": "Nessie Computer per a Windows",
+    "intro": "Instal·la el Nessie Computer signat amb WinGet:",
+    "open": "Obre <strong>Nessie Computer</strong> des de Inici o des de l'àrea de notificacions. Els equips que connectes s'executen com el teu compte de Windows amb sessió iniciada. Els programes de terminal interactius només s'executen a la teva pròpia sessió, on estan disponibles els seus inicis de sessió."
+  },
+  "pair": {
+    "heading": "Connecta un equip",
+    "intro": "A Nessie Computer, tria <strong>Connecta un equip</strong>. A la línia d'ordres, executa-ho amb el teu compte habitual, sense sudo:",
+    "ownServer": "Per al servidor Nessie propi de la teva organització, substitueix <code>nessie</code> per la seva adreça d'API HTTPS; a l'aplicació, tria <strong>Fes servir el servidor Nessie propi de la teva organització</strong>.",
+    "steps": [
+      "Nessie Computer mostra de seguida un codi d'aparellament de vuit dígits.",
+      "Prem <strong>Obre Nessie per acabar</strong>, o a Nessie obre <strong>Admin › Ordinadors › Afegeix un ordinador</strong> i escriu el codi.",
+      "Nessie mostra el nom i el sistema de l'ordinador. Prem <strong>Connecta</strong> si és teu.",
+      "Comprova que l'ordinador és en línia, i després tria a la seva pàgina quins agents i persones el poden fer servir."
+    ],
+    "next": "A continuació, dona-li feina: <development>Desenvolupament</development> mostra com permetre que un agent faci servir l'ordinador, enviar-li tiquets i respondre les seves sessions de programació. Per executar agents amb Codex, Claude Code o un model que allotgis allà, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
+    "another": "Els codis caduquen als deu minuts i només funcionen una vegada. Tria de nou <strong>Connecta un equip</strong>, o repeteix <code>login</code>, per connectar un altre equip. Cada equip té la seva pròpia clau de màquina, carpetes, regles de programes i servei d'inici.",
+    "permissions": "Un equip nou pot executar aplicacions d'UnlikeOtherAI, Claude Code, Codex i T3 Code; qualsevol altre programa et demana permís primer a l'ordinador, on respons Permet una vegada, Permet sempre o No permetis. Cada aplicació local instal·lada a l'ordinador es pot fer servir tret que la desactivis. Les carpetes, els programes, els llocs web i les aplicacions locals només es configuren en aquest ordinador, a Accés, i Nessie no els pot canviar. Nessie decideix quines persones i quins agents de l'equip el poden fer servir. Els canvis s'apliquen de seguida, sense reiniciar.",
+    "terminal": "Els agents també poden iniciar Codex, Claude Code, un shell o qualsevol altre programa instal·lat en una terminal interactiva d'aquest ordinador, en la mesura que ho permetin les regles del programa. Aquests programes han d'estar ja instal·lats i amb sessió iniciada amb el mateix compte, i macOS i Linux necessiten tmux. Un programa de terminal té l'accés del compte del sistema operatiu, i la seva carpeta no és una sandbox. El <code>command.run</code> en sandbox requereix a part el <executors>temps d'execució invitat</executors>."
+  },
+  "startup": {
+    "heading": "Inici, estat i actualitzacions",
+    "autostart": "El <code>login</code> interactiu activa l'inici automàtic un cop l'equip està connectat. A macOS, un agent de launchd inicia aquest equip quan inicies la sessió. A Linux, un servei d'usuari de systemd i la persistència el mantenen connectat després de tancar la sessió i reiniciar. <strong>Pausa</strong> atura els agents que fan servir l'ordinador fins que el reprenguis, i es manté en pausa després dels reinicis.",
+    "foreground": "<code>disable</code> atura el servei sense eliminar l'equip ni els seus permisos. Per a una sessió en primer pla, desactiva primer el seu servei, i després fes servir <daemonCommand/>. Els equips connectats amb un <code>--state-dir</code> explícit s'executen en primer pla.",
+    "logs": "Els registres de la CLI de Mac són a <macLog/>. Els registres de Linux es poden veure amb <linuxLog/>.",
+    "upgrade": "Actualitza amb el teu gestor de paquets:",
+    "windowsUpgrade": "A Windows, fes servir <wingetUpgrade/>. Reinicia cada servei de la CLI amb <code>disable</code> seguit de <code>enable</code> després d'actualitzar. Les claus de màquina de la CLI i els permisos locals són a <stateDir/>. Les aplicacions d'escriptori mantenen el seu estat al directori de dades d'aplicació del compte. Tots dos són fora del paquet instal·lat, de manera que les actualitzacions els conserven.",
+    "remove": "Per eliminar el programari, desactiva tots els serveis de la CLI o desactiva la configuració d'inici de l'aplicació i surt-ne, i després desinstal·la amb el mateix gestor de paquets. Desinstal·lar manté l'estat local de la connexió. <strong>Desconnecta</strong> o <strong>Elimina</strong> l'ordinador a Nessie per revocar l'accés; eliminar només els fitxers locals no revoca el registre del servidor.",
+    "details": "Per als detalls de la configuració local, consulta <executors>controls locals</executors>."
+  }
+}

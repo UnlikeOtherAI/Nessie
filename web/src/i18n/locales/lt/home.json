@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Paleiskite ten, kur turi būti jūsų duomenys.",
-        "text": "Diekite Nessie jūsų pasirinktoje infrastruktūroje — nemokamai vidiniam jūsų organizacijos naudojimui."
+        "text": "Įmonių klientai gali talpinti Nessie platformą savo organizacijos infrastruktūroje. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Prašyti kvietimo"
     },
     "selfHost": {
-      "title": "Norite talpinti patys?",
-      "text": "Paleiskite Nessie vidiniam savo organizacijos naudojimui jūsų pasirinktoje infrastruktūroje.",
-      "cta": "Diegimo vadovas"
+      "title": "Priegloba įmonėms",
+      "text": "Įmonių klientai gali įdiegti Nessie platformą savo infrastruktūroje. Norėdami prijungti savo kompiuterį, įdiekite Nessie Computer.",
+      "cta": "Prieglobos įmonėms vadovas"
     },
     "byo": {
       "title": "Naudokite savo DI paskyras",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "El. paštas", "label": "tikras adresas kiekvienam agentui, o ne roboto integracija" },
       { "value": "24/7", "label": "agentai dirba, kol jūsų žmonės ilsisi" },
-      { "value": "Jūsų pasirinkimas", "label": "infrastruktūros vidiniam jūsų organizacijos naudojimui" }
+      { "value": "Jūsų pasirinkimas", "label": "infrastruktūros įmonės prieglobai" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer žetonai, ta pati API, kurią naudoja programėlės" },
       "mcp": { "label": "mcp", "value": "MCP jungtys", "detail": "Susiekite Claude Code ar Codex, kad dirbtų jūsų vardu" },
       "executors": { "label": "kompiuteriai", "value": "Nessie Computer", "detail": "macOS, Linux ir Windows kompiuteriai" },
-      "data": { "label": "duomenys", "value": "Sukurta ES", "detail": "Jūsų infrastruktūra, jūsų duomenys" }
+      "data": { "label": "duomenys", "value": "Sukurta ES", "detail": "Priegloba įmonės infrastruktūroje" }
     }
   },
   "finalCta": {

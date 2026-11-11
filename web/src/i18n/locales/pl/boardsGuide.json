@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Do czego służą tablice",
+    "text": [
+      "Tablica pokazuje pracę projektu jako zgłoszenia w kolumnach, dzięki czemu każdy widzi, co czeka, co się przesuwa i co stoi w miejscu. Zgłoszenie to jedno zadanie z jedną osobą lub jednym agentem odpowiedzialnym za nie, a wszystko o tym zadaniu znajduje się w zgłoszeniu: opis, pliki, komentarze, lista kontrolna."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Tablice</strong>. Każda tablica jest wymieniona poniżej; domyślna tablica projektu otwiera się jako pierwsza.",
+      "Na telefonie otwórz projekt; tablice są paskiem u góry tablicy.",
+      "<strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> dodaje zgłoszenie do dowolnego projektu i tablicy z dowolnego miejsca w aplikacji.",
+      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Potrzebujesz projektu; zobacz <projects>Projekty</projects>. Każdy, kto może otworzyć projekt, może czytać jego tablice. Zmiana tablic, kolumn, typów, etykiet i pól należy do członków projektu oraz właścicieli i administratorów organizacji."
+    ]
+  },
+  "boards": {
+    "title": "Tablice",
+    "text": [
+      "Projekt może mieć kilka tablic, na przykład jedną na zespół albo jedną na rodzaj pracy. Każda tablica ma własne kolumny, typy zgłoszeń i etykiety oraz tylko te zgłoszenia, które na niej umieszczono."
+    ]
+  },
+  "createBoard": {
+    "title": "Utwórz tablicę",
+    "steps": [
+      "Na liście Projektów wybierz <strong>+</strong> obok <strong>Tablic</strong>. Możesz też użyć <strong>Konfiguruj</strong> → <strong>Nowa tablica…</strong> na dowolnej tablicy albo <strong>Nowa tablica</strong> w <strong>Ustawienia</strong> → <strong>Tablice</strong> projektu.",
+      "Nadaj jej <strong>Nazwę</strong> i, jeśli chcesz, ikonę. Ikona określa, jak tablica wygląda na liście Projektów.",
+      "W sekcji <strong>Kolumny</strong> zacznij od domyślnych kolumn albo skopiuj kolumny innej tablicy.",
+      "Wybierz <strong>Utwórz tablicę</strong>. Nowa tablica się otworzy."
+    ]
+  },
+  "boardSettings": {
+    "title": "Ustawienia tablicy",
+    "text": [
+      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej karty to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong> i <strong>Połączone źródła</strong>. Na karcie <strong>Ogólne</strong> zmieniasz nazwę tablicy i jej ikonę oraz wybierasz <strong>Ustaw jako domyślną</strong>, aby to ona otwierała się jako pierwsza w projekcie."
+    ]
+  },
+  "columns": {
+    "title": "Kolumny",
+    "text": [
+      "Własne tablice używają nazw kolumn, które wybierzesz. Opcje mapowania etapów i stanów źródła pojawiają się tylko wtedy, gdy tablica ma połączone źródło. Istniejące statusy zgłoszeń i przepływy agentów są zachowywane przy zmianie nazwy lub kolejności kolumn. Kolejność na tej liście to kolejność od lewej do prawej na tablicy."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia tablicy…</strong> → <strong>Kolumny</strong>.",
+      "Aby dodać kolumnę, wpisz nazwę obok <strong>Dodaj kolumnę</strong>, a następnie wybierz <strong>Dodaj kolumnę</strong>. Emoji jest opcjonalne.",
+      "Zmień nazwę kolumny, edytując ją. Przeciągnij jej uchwyt z trzema paskami w górę lub w dół, aby zmienić kolejność. Z klawiaturą ustaw fokus na uchwycie, naciśnij Spację, użyj strzałek w górę i w dół, a następnie naciśnij Spację, aby upuścić. Escape anuluje przesunięcie.",
+      "Jeśli tablica ma połączone źródło, wybierz etap każdej kolumny i zewnętrzne stany, które pokazuje. Źródła połączone z innymi tablicami nie dodają tu opcji mapowania; zob. <sources>Połączone źródła tablicy</sources>.",
+      "<strong>Usuń</strong> usuwa kolumnę. Jej zgłoszenia przechodzą do pierwszej kolumny tego samego etapu; żadna praca nie zostaje usunięta."
+    ]
+  },
+  "removeBoard": {
+    "title": "Zarchiwizuj, przenieś lub usuń tablicę",
+    "text": [
+      "W <strong>Ustawienia tablicy…</strong> → <strong>Ogólne</strong> wybierz <strong>Usuń tablicę</strong> i zdecyduj, co stanie się ze zgłoszeniami:"
+    ],
+    "items": [
+      "<strong>Zarchiwizuj tablicę</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Ustawienia</strong> → <strong>Tablice</strong> → <strong>Zarchiwizowane tablice</strong> i zatrzymuje jej synchronizację oraz zaplanowane zadania.",
+      "<strong>Przenieś na inną tablicę</strong> przenosi każde zgłoszenie i każde połączone źródło na wybraną tablicę, zachowując ich statusy, a następnie usuwa tę tablicę.",
+      "<strong>Usuń wszystkie zgłoszenia</strong> usuwa tablicę i wszystkie jej zgłoszenia, łącznie z komentarzami, po drugim potwierdzeniu. Problemy w GitHub, Jira, Linear lub Trello nie są ruszane."
+    ],
+    "after": [
+      "Projekt zawsze zachowuje co najmniej jedną tablicę. Gdy usuwasz domyślną tablicę, od razu wybierasz nową domyślną."
+    ]
+  },
+  "views": {
+    "title": "Widoki i filtry",
+    "text": [
+      "Elementy sterowania u góry tablicy zmieniają to, co widzisz, nigdy samą pracę. Są zapamiętywane w adresie, więc link, który udostępnisz, otwiera ten sam widok."
+    ],
+    "items": [
+      "<strong>Konfiguruj</strong> → <strong>Karty</strong>, <strong>Wiersze</strong> lub <strong>Lista</strong>. Karty pokazują zgłoszenia w ich kolumnach. Wiersze pokazują jedną linię na kartę. Lista pokazuje wszystkie zgłoszenia na jednej liście, a pod każdym epikiem jego zgłoszenia; <strong>Zwiń wszystko</strong> i <strong>Rozwiń wszystko</strong> składają albo rozkładają epiki.",
+      "Filtr typu (<strong>Wszystkie typy</strong>) pokazuje jeden typ zgłoszenia albo zgłoszenia <strong>Bez typu</strong>.",
+      "Filtr osób przypisanych (<strong>Wszyscy przypisani</strong>) pokazuje <strong>Moje sprawy</strong>, <strong>Nieprzypisane</strong> albo zgłoszenia jednej osoby lub jednego agenta.",
+      "<strong>Konfiguruj</strong> → <strong>Pokaż zarchiwizowane</strong> dodaje ostatnią kolumnę z anulowaną, nieudaną i zarchiwizowaną pracą."
+    ]
+  },
+  "tickets": {
+    "title": "Zgłoszenia"
+  },
+  "createTicket": {
+    "title": "Utwórz zgłoszenie",
+    "steps": [
+      "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę.",
+      "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong>, <strong>Etykiety</strong> i wszelkie pola niestandardowe.",
+      "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
+    ],
+    "after": [
+      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz."
+    ]
+  },
+  "assign": {
+    "title": "Przypisz je osobie lub agentowi",
+    "text": [
+      "Otwórz zgłoszenie i wybierz <strong>Osobę przypisaną</strong>. Lista obejmuje zarówno osoby, jak i agentów. Osoba widzi zgłoszenie w <strong>Twojej pracy</strong> na przeglądzie projektu, a wpis <strong>Tablice</strong> je zlicza. Agent zaczyna pracę nad zgłoszeniem, gdy tablica ma dla niego przepływ pracy; zobacz <agents>Agenci na tablicy</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Przenieś zgłoszenie",
+    "text": [
+      "Przeciągnij kartę do innej kolumny albo zmień <strong>Kolumnę</strong> w zgłoszeniu. Status zgłoszenia podąża za etapem kolumny. Przeciągnij kartę na inną kartę, aby umieścić obie w jednym epiku."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentarze, pliki, dokumenty i etykiety",
+    "text": [
+      "Kliknij kartę, aby ją otworzyć. Każde pole zapisuje się przy zmianie."
+    ],
+    "items": [
+      "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",
+      "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać.",
+      "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy arkusz</strong>, które należą do zgłoszenia.",
+      "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy."
+    ]
+  },
+  "checklist": {
+    "title": "Listy kontrolne",
+    "text": [
+      "Lista kontrolna dzieli zgłoszenie na kroki, z miejscem na to, co ustalono przy każdym z nich. Osoby i agenci pracujący nad zgłoszeniem odhaczają kroki w miarę postępów."
+    ],
+    "steps": [
+      "Otwórz zgłoszenie i wybierz kartę <strong>Lista kontrolna</strong>.",
+      "Nadaj liście tytuł i wybierz <strong>Utwórz listę kontrolną</strong>.",
+      "Wpisz każdy krok i wybierz <strong>Dodaj krok</strong>. <strong>Edytuj krok</strong> dodaje instrukcje; strzałki zmieniają kolejność; <strong>Usuń</strong> kasuje krok.",
+      "Odhacz krok, gdy jest gotowy, i zapisz pod nim wynik."
+    ]
+  },
+  "finish": {
+    "title": "Zakończ, zarchiwizuj lub anuluj",
+    "items": [
+      "Zgłoszenie jest zakończone, gdy trafi do kolumny <strong>Gotowe</strong>.",
+      "<strong>Konfiguruj</strong> → <strong>Archiwizuj wszystkie gotowe</strong> albo <strong>Archiwizuj starsze niż tydzień</strong> usuwa zakończone zgłoszenia z kolumny Gotowe. Pozostają zakończone i wracają przez <strong>Pokaż zarchiwizowane</strong>, gdzie <strong>Przywróć z archiwum</strong> przywraca jedno z nich.",
+      "<strong>Anuluj zadanie</strong>, na dole zgłoszenia, zdejmuje je z tablicy. Anulowane albo nieudane zgłoszenie można przywrócić przyciskiem <strong>Przywróć</strong>."
+    ]
+  },
+  "types": {
+    "title": "Typy zgłoszeń i epiki",
+    "text": [
+      "Typ zgłoszenia mówi, czym jest zgłoszenie: błędem, funkcją, zadaniem projektowym. Każda tablica ma własne typy; nowa tablica zaczyna z Bug, Feature i Epic. Otwórz <strong>Ustawienia tablicy…</strong> → <strong>Typy</strong>. Wybierz przycisk ołówka <strong>Edytuj</strong> obok typu, zmień jego nazwę, a następnie wybierz <strong>Zapisz</strong> lub <strong>Anuluj</strong>. Elementy sterujące kolorem i znacznikiem zmieniają jego wygląd. Przeciągnij ten sam uchwyt z trzema paskami, którego używasz na karcie Kolumny, aby zmienić kolejność typów; sterowanie klawiaturą działa tak samo. To kolejność pokazywana przy wyborze typu zgłoszenia.",
+      "<strong>Nowy typ</strong> dodaje typ z nazwą, kolorem i znacznikiem. Typ to albo zwykłe zgłoszenie, albo epic, wybierany przy tworzeniu. Usunięcie typu pyta, na jaki typ powinny przejść jego zgłoszenia."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epik to zgłoszenie, które zawiera inne zgłoszenia na tej samej tablicy, dzięki czemu większą część pracy można śledzić jako jedną całość. Typ jest albo zwykłym zgłoszeniem, albo epikiem; wybiera się to przy tworzeniu typu."
+    ],
+    "items": [
+      "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku.",
+      "Epik pokazuje <strong>Zgłoszenia w tym epiku</strong> i liczbę zakończonych. <strong>Dodaj zgłoszenie</strong> tworzy nowe w nim; <strong>Dodaj istniejące…</strong> wstawia zgłoszenie już znajdujące się na tablicy.",
+      "Epik nie może znajdować się wewnątrz innego epiku."
+    ]
+  },
+  "labels": {
+    "title": "Etykiety",
+    "text": [
+      "Etykiety to znaczniki do sortowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodajesz je ze zgłoszenia albo w <strong>Ustawienia tablicy…</strong> → <strong>Etykiety</strong> przyciskiem <strong>Nowa etykieta</strong>; tam każdą można przemianować, przekolorować lub usunąć."
+    ]
+  },
+  "fields": {
+    "title": "Pola niestandardowe",
+    "text": [
+      "Pola niestandardowe zapisują wszystko, czego zgłoszenie potrzebuje poza tytułem, priorytetem i terminem, na przykład budżet, sklep czy link. Należą do projektu, więc zgłoszenie ma te same pola na każdej tablicy."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Pola</strong> projektu albo <strong>Zarządzaj polami…</strong> w dowolnym zgłoszeniu.",
+      "Wpisz nazwę obok <strong>Dodaj pole</strong>, wybierz jego typ — <strong>Tekst</strong>, <strong>Liczba</strong>, <strong>Data</strong>, <strong>Link</strong>, <strong>Wybór</strong>, <strong>Wielokrotny wybór</strong> albo <strong>Osoba</strong> — i wybierz <strong>Dodaj pole</strong>.",
+      "Dla wyboru dodaj opcje. Włącz <strong>Pokaż na karcie</strong>, aby zobaczyć wartość na tablicy."
+    ],
+    "after": [
+      "Typ pola nie może się zmienić po jego utworzeniu; dodaj nowe pole zamiast tego. Usunięcie pola kasuje jego wartość ze wszystkich zgłoszeń w projekcie."
+    ]
+  },
+  "agents": {
+    "title": "Agenci na tablicy",
+    "text": [
+      "Agenci obsługują zgłoszenia tak jak ludzie: czytają zgłoszenie i dokumenty projektu, komentują, dołączają to, co wytworzyli, odhaczają listę kontrolną i przesuwają kartę. Uruchamia ich przepływ pracy na tablicy, zapisany raz zwykłymi słowami.",
+      "Praca nad zgłoszeniami wykonywana na twoich komputerach, na przykład programowanie, jest opisana w <development>Tworzenie oprogramowania</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Ustaw przepływ pracy z Menedżerem projektu",
+    "steps": [
+      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>.",
+      "Na karcie <strong>Ogólne</strong>, w sekcji <strong>Menedżer projektu</strong>, wybierz <strong>Ustaw z Menedżerem projektu</strong>. Otworzy się twoja prywatna rozmowa z Menedżerem projektu, który już zna tablicę.",
+      "Powiedz mu, które zgłoszenia agenci mają przejmować i w jaki sposób: na przykład „gdy zgłoszenie Projektu trafi do Copywritera, niech napisze tekst i przeniesie je do Przeglądu” albo „każde zgłoszenie, które trafi do Do zrobienia na tej tablicy, idzie do Łowcy dostawców”.",
+      "Menedżer projektu konfiguruje przepływ pracy i informuje cię, co zapisał."
+    ],
+    "after": [
+      "Kolumna, z której agenci podejmują zgłoszenia, pokazuje <strong>Przepływ pracy agenta</strong> i imię agenta. Karta, nad którą agent pracuje, to pokazuje, a zgłoszenie pokazuje postęp agenta. Przeniesienie zgłoszenia do Gotowe albo zmiana osoby przypisanej kończy pracę agenta nad nim. Nową pracę uruchamia wyłącznie działanie osoby na tablicy; agent nigdy nie zaczyna sam z siebie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Do zrobienia</strong>, <strong>W toku</strong>, <strong>Przegląd</strong>, <strong>Gotowe</strong>: cztery etapy, do których może należeć kolumna.",
+      "<strong>Priorytet</strong>: <strong>Niski</strong>, <strong>Średni</strong>, <strong>Wysoki</strong> albo <strong>Pilny</strong>.",
+      "Tablica <strong>domyślna</strong>: tablica, na której otwiera się projekt i na którą trafiają zgłoszenia utworzone bez tablicy.",
+      "<strong>Zarchiwizowane</strong>: zakończona praca przeniesiona z kolumny Gotowe albo tablica zachowana tylko do odczytu.",
+      "<strong>Oczekuje na zatwierdzenie</strong>: agent poprosił osobę o zatwierdzenie kroku, zanim pójdzie dalej."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Tablica pokazuje do 500 zgłoszeń, zaczynając od ostatnio zaktualizowanych, i informuje, gdy jest ich więcej.",
+      "Zgłoszenia anuluje się albo archiwizuje, a nie usuwa pojedynczo. Usunięcie wszystkich zgłoszeń tablicy to wybór w <strong>Usuń tablicę</strong>.",
+      "Zgłoszenie pozostaje na swojej tablicy. Aby przenieść wszystkie zgłoszenia na inną tablicę, użyj <strong>Przenieś na inną tablicę</strong> przy usuwaniu tablicy.",
+      "Etykiety i typy należą do tablicy; pola niestandardowe należą do całego projektu.",
+      "Praca z GitHub, Jira, Linear lub Trello również może pojawić się na tablicy; zobacz <sources>Połącz GitHub, Jira, Linear lub Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tablica o nazwie Tablica startu z czterema kolumnami: Do zrobienia, W toku, Przegląd i Gotowe. Karty pokazują swój typ, etykiety, budżet, osobę przypisaną — osobę albo agenta, na przykład Copywritera — liczbę komentarzy i terminy. Epiki takie jak Fotografia menu grupują swoje zgłoszenia w każdej kolumnie.",
+      "caption": "Tablica w widoku Karty. Epiki grupują swoje zgłoszenia w każdej kolumnie."
+    },
+    "phone": {
+      "alt": "Ta sama tablica na telefonie: nazwa tablicy, Nowe zadanie, pasek z dwiema tablicami i karty kolumny Do zrobienia.",
+      "caption": "Na telefonie tablice są paskiem u góry."
+    },
+    "newBoard": {
+      "alt": "Okno Nowa tablica z polem Nazwa i ikoną, wyborem Kolumny ustawionym na Zacznij od domyślnych kolumn oraz przyciskiem Utwórz tablicę.",
+      "caption": "Tworzenie tablicy."
+    },
+    "columns": {
+      "alt": "Karta Kolumny ustawień tablicy: Do zrobienia, W toku, Przegląd i Gotowe, każda z emoji, nazwą, etapem i przyciskiem Usuń, oraz wiersz do dodania kolumny.",
+      "caption": "Ustawienia tablicy → Kolumny."
+    },
+    "list": {
+      "alt": "Widok Lista: każde zgłoszenie w jednym wierszu z typem, kolumną, osobą przypisaną, priorytetem i terminem; zgłoszenia epików Alergeny i Fotografia menu są wcięte pod nimi.",
+      "caption": "Widok Lista umieszcza zgłoszenia każdego epiku pod nim."
+    },
+    "ticket": {
+      "alt": "Otwarte zgłoszenie Napisz opisy menu: tytuł, streszczenie, opis, dokumenty, załączony PDF i komentarze od Mai, agenta Copywritera i Toma; po prawej jego typ, epik, priorytet, osoba przypisana Copywriter, termin, kolumna, etykiety i pola niestandardowe.",
+      "caption": "Zgłoszenie przypisane agentowi wraz z rozmową o nim."
+    },
+    "checklist": {
+      "alt": "Karta Lista kontrolna zgłoszenia zatytułowana Tekst menu, z czterema krokami; pierwsze dwa są odhaczone i mają notatki o tym, co ustalono.",
+      "caption": "Lista kontrolna, dwa kroki zrobione."
+    },
+    "fields": {
+      "alt": "Pola niestandardowe projektu: Budżet (€) jako liczba, Sklep jako wybór z opcjami Harbour Street, Old Town i Oba sklepy oraz Arkusz przepisu jako link, każde z przełącznikiem Pokaż na karcie.",
+      "caption": "Ustawienia → Pola."
+    },
+    "projectManager": {
+      "alt": "Karta Ogólne ustawień tablicy z nazwą tablicy, ikoną, informacją, że to tablica domyślna, sekcją Menedżer projektu z przyciskiem Ustaw z Menedżerem projektu oraz Usuń tablicę.",
+      "caption": "Ustawienia tablicy → Ogólne, gdzie jest Menedżer projektu."
+    }
+  }
+}

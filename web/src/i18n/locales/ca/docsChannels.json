@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Un canal és una adreça a la qual t'escriuen els teus clients: una bombolla de xat a la teva web, la teva pàgina de Facebook o el teu compte d'Instagram, una adreça de correu compartida o un número de mòbil. El connectes una vegada, i els seus missatges arriben a la safata de Clients, on el teu equip i els agents que hi poses les responen."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong> enumera tots els canals, amb <strong>Afegeix un canal</strong> a la part superior.",
+      "Al menú de Clients, cada canal té la seva pròpia fila sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
+      "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Afegir un canal és feina d'un propietari o administrador de l'organització.",
+      "Per a Facebook i Instagram: una pàgina de Facebook que gestiones amb la tasca de Missatgeria, i, per a Instagram, un compte professional vinculat a aquesta pàgina.",
+      "Per al correu: una adreça compartida de l'equip connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Posa un xat a la teva web",
+    "steps": [
+      "Ves a <strong>Canals</strong>, prem <strong>Afegeix un canal</strong> i tria <strong>Afegeix un xat web</strong>.",
+      "Posa-li un <strong>Nom</strong>, afegeix-hi la teva web si vols, i prem <strong>Crea</strong>. S'obre la pàgina de disseny amb una vista prèvia en directe.",
+      "A <strong>Fes-lo teu</strong>, tria el color, la icona, la cantonada, el text del botó i el missatge de benvinguda.",
+      "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
+      "A <strong>Qui respon</strong>, afegeix les persones que contesten i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre l'agent. Sense cap carpeta, cada xat va a l'equip.",
+      "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix quantes respostes automàtiques al dia pot enviar.",
+      "A <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia a la teva web, just abans de l'etiqueta de tancament del body."
+    ],
+    "after": [
+      "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients."
+    ],
+    "figure": {
+      "alt": "La pàgina de disseny del xat web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",
+      "caption": "Dissenya la bombolla i veu-la com la veuran els visitants, i després copia una línia de codi."
+    }
+  },
+  "meta": {
+    "title": "Connecta Facebook i Instagram",
+    "steps": [
+      "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>Facebook i Instagram</strong> i inicia sessió amb Facebook.",
+      "De nou a Nessie, marca <strong>Missatges de Facebook</strong> i <strong>Missatges d'Instagram</strong> per a cada pàgina que vulguis.",
+      "Deixa <strong>Envia les respostes des de Nessie</strong> activat per respondre des de la safata d'entrada. Desactiva'l si de moment només vols llegir —i si una altra eina ja respon en aquests comptes, desactiva-la primer, perquè els clients no rebin dues respostes.",
+      "Prem el botó que compta els canals que has marcat, com <strong>Connecta 2 canals</strong>. S'obre la pàgina del primer canal."
+    ],
+    "after": [
+      "Per a Instagram, activa <strong>Permet l'accés als missatges</strong> a l'aplicació d'Instagram, a Controls de missatges; si no, no arriben missatges. Nessie només gestiona els missatges privats, no les publicacions ni els comentaris."
+    ]
+  },
+  "email": {
+    "title": "Respon una adreça de correu compartida",
+    "steps": [
+      "A <strong>Afegeix un canal</strong>, prem <strong>Tria la bústia</strong> a <strong>Correu electrònic</strong>, tria la bústia de l'equip i prem <strong>Afegeix la bústia</strong>. Després, tots els membres de l'equip poden llegir-ne els missatges compartits.",
+      "El canal comença com a <strong>Només lectura</strong>. Quan ja no responi res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>.",
+      "A <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés."
+    ],
+    "after": [
+      "Al correu, un agent prepara les respostes i una persona sempre prem Envia."
+    ]
+  },
+  "sms": {
+    "title": "Afegeix un número de mòbil",
+    "text": [
+      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>: tria l'empresa i el país, envia la sol·licitud del país i espera l'aprovació, després tria un número i paga'l mensualment. Tria l'equip que l'utilitza, i a <strong>On han d'anar els SMS entrants?</strong> tria la <strong>Safata d'entrada de Clients</strong> o un agent.",
+      "Els SMS es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, la pàgina ho indica."
+    ]
+  },
+  "agents": {
+    "title": "Tria qui respon",
+    "text": [
+      "A la pàgina d'un canal, <strong>Qui pot respondre</strong> enumera les persones: un <strong>Responedor</strong> llegeix i respon, un <strong>Gestor</strong> també decideix qui té accés i com està configurat el canal. Prem <strong>Afegeix una persona</strong>, tria un <strong>Rol</strong> i prem <strong>Afegeix l'accés</strong>.",
+      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment."
+    ],
+    "figure": {
+      "alt": "La secció Agents de la pàgina d'un canal, amb un agent configurat per respondre automàticament i els tres rols per triar.",
+      "caption": "Cada agent d'un canal té un sol rol, des d'ajudar quan se li demana fins a respondre automàticament."
+    }
+  },
+  "services": {
+    "title": "Deixa que els clients demanin coses",
+    "text": [
+      "Un servei és alguna cosa que un client pot demanar a l'agent del canal, com reservar una taula o consultar una comanda. Sota <strong>Serveis</strong>, prem <strong>Afegeix un servei</strong>, posa-li un nom, escriu-ne els <strong>Passos</strong>, enumera els <strong>Detalls que dona el client</strong>, i tria què pot fer servir i si només consulta alguna cosa o si canvia alguna cosa. Marca <strong>Una persona aprova cada sol·licitud</strong> per veure cada sol·licitud abans que s'executi. El canal necessita primer un agent."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Ajuda quan se li demana",
+        "meaning": "L'agent llegeix i redacta quan algú li ho demana. Una persona aprova tot el que envia."
+      },
+      {
+        "term": "Esborranys per aprovar",
+        "meaning": "L'agent redacta una resposta a cada missatge nou. Una persona aprova cadascuna."
+      },
+      {
+        "term": "Respon automàticament",
+        "meaning": "L'agent respon els missatges nous per si mateix."
+      },
+      {
+        "term": "A petició · Esborrany",
+        "meaning": "Els dos rols del correu. L'agent prepara les respostes; una persona les revisa i prem Envia."
+      },
+      {
+        "term": "Només lectura",
+        "meaning": "Els missatges arriben, però ningú no pot respondre encara des de Nessie."
+      },
+      {
+        "term": "Cal tornar a connectar",
+        "meaning": "El servei ha deixat d'acceptar l'accés de Nessie. Prem <strong>Torna a connectar</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "WhatsApp encara no està disponible com a canal de Clients.",
+      "Facebook i Instagram permeten respondre dins de les 24 hores posteriors al darrer missatge del client.",
+      "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
+      "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
+      "Les bústies que connectes com a tu mateix, amb <strong>Connecta una bústia</strong> a <strong>Bústies</strong>, són el teu propi correu. No són un canal d'equip."
+    ]
+  }
+}

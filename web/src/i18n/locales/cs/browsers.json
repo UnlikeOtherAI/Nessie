@@ -1,0 +1,55 @@
+{
+  "intro": "Většina softwaru, na kterém vaše firma závisí, nebyla pro agenty nikdy vytvořena. Rezervační systém, objednávkový portál dodavatele, systém skladových zásob, portál městských zakázek, realitní portál, firemní Facebook a Instagram — žádný z nich nemá konektor a většina ho nikdy mít nebude. Agenti Nessie ho nepotřebují. Používají prohlížeč jako kdokoli z vašeho týmu.",
+  "bookingsDemo": {
+    "session": "Přihlášení týmu",
+    "steps": [
+      "Otevřena sobota",
+      "Rezervován pokoj Pharaoh, 14:00",
+      "Potvrzení odesláno"
+    ],
+    "chip": "Rezervováno · rodina Tanaka informována"
+  },
+  "where": {
+    "title": "Skutečný prohlížeč v cloudu nebo ve vašem počítači",
+    "text": "Každý tým má v cloudu prohlížeč, který jeho agenti sdílejí; každý agent v něm má vlastní panely. Pokud úkol vyžaduje něco, co funguje jen z vaší kanceláře — systém ve vaší síti nebo web, který důvěřuje pouze vaší adrese — agent místo toho použije prohlížeč na vašem počítači prostřednictvím aplikace Nessie nainstalované v tomto zařízení."
+  },
+  "signIn": {
+    "title": "Přihlaste se jednou",
+    "items": [
+      "<strong>Přihlašuje se člověk, ne agent.</strong> Ve vlastní konverzaci otevřete prohlížeč týmu, jako obvykle se přihlásíte ke svému účtu a potvrdíte, že se přihlášení sdílí s týmem. Od té chvíle mohou agenti s přístupem k prohlížeči pracovat v tomto účtu.",
+      "<strong>Hesla zůstávají u lidí.</strong> Když stránka požádá o heslo nebo kód, zadáte ho do zabezpečeného pole. Agent ho neuvidí a nikdy se neobjeví v konverzaci.",
+      "<strong>Osobní účty zůstávají soukromé.</strong> Vaše vlastní účty — osobní e-mail nebo banka — se přihlašují soukromě a používají se jen ve vaší osobní konverzaci s vašimi agenty. Nikdo další v týmu se k nim nedostane.",
+      "<strong>Každý agent má vlastní přepínač.</strong> Přístup k prohlížeči je přepínač v <strong>Pokročilé</strong> → <strong>Přístup</strong> agenta. Agent bez něj prohlížeč nikdy neotevře."
+    ]
+  },
+  "control": {
+    "title": "Sledujte práci, převezměte řízení a zase ho předejte",
+    "text": "Během práce můžete sledovat prohlížeč kteréhokoli agenta, kdykoli převzít řízení a potom mu ho vrátit. Než přejde na web, který jste mu nezadali, zeptá se vás. Snímky obrazovky a stažené soubory ukládá do Dokumentů, kde je vidí celý tým. Práce probíhá v kanálu jako obvykle: agent popíše, co udělal, člověk ho opraví a agent si postup zapamatuje.",
+    "guide": "Průvodce <guide>prohlížečem</guide> vysvětluje každé tlačítko a obsahuje obrázky."
+  },
+  "jobs": {
+    "title": "K čemu týmy prohlížeč používají",
+    "items": [
+      "<strong>Rezervace.</strong> Vytváření, změny a rušení rezervací ve vašem stávajícím rezervačním systému.",
+      "<strong>Zásoby a dodavatelé.</strong> Kontrola zůstatku v systému zásob a příprava objednávky v portálu dodavatele, kterou pak člověk potvrdí.",
+      "<strong>Sociální sítě.</strong> Zveřejňování příspěvků na firemním Facebooku, Instagramu nebo TikToku a odpovídání na komentáře pod firemním účtem.",
+      "<strong>Průzkum.</strong> Řekněte agentovi, aby našel všechny obce v zemi; projde je, zmapuje jejich portály zakázek a bude je kontrolovat podle nastaveného plánu.",
+      "<strong>Vše, co vyžaduje přihlášení a nemá API.</strong> Realitní portály, státní služby, účetní weby i starý administrační panel, do kterého se nikomu nechce sahat."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Přihlášení týmu",
+    "steps": [
+      "Otevřena středeční objednávka",
+      "Přidány placičky, korýši a zelenina",
+      "Uloženo k potvrzení Tomem"
+    ],
+    "chip": "Objednávka připravena · čeká na Toma"
+  },
+  "connectors": {
+    "title": "Když je k dispozici konektor",
+    "text": "Prohlížeč je pomalejší než konektor a web se může změnit. Pokud systém nabízí přímé propojení — například Google Workspace, Xero, HubSpot nebo některou aplikaci z App Store — agenti použijí to a prohlížeč si nechají na všechno ostatní. Ve vašem vlastním softwaru pracuje <employees>digitální zaměstnanec</employees> přímo na stránce vedle člověka, který ji používá.",
+    "see": "Podívejte se, jak to funguje v <restaurant>restauraci</restaurant>, <escapeRoom>únikové hře</escapeRoom>, <architects>architektonickém studiu</architects> nebo <shop>obchodě</shop>.",
+    "cta": "Požádat o pozvánku"
+  }
+}

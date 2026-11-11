@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer povezuje računar koji kontrolišete s Nessiejem. Instalirajte ga pod nalogom operativnog sistema čije datoteke i programe treba da koristi. Ne trebaju vam Node.js niti izvorni kod.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI zahtijeva macOS 15 ili noviji na Apple Silicon:",
+    "apps": "Za punu Nessie desktop aplikaciju, ili Nessie Computer samostalno:",
+    "choose": "Izaberite sučelje koje želite da koristite. U Nessie Computeru, <strong>Postavke → Otvori Nessie Computer kad se prijavim</strong> kontroliše automatsko pokretanje."
+  },
+  "debian": {
+    "heading": "Debian i Ubuntu",
+    "intro": "Koristite potpisani APT repozitorijum na x86_64 Debian 12+ ili Ubuntu 22.04+ sistemima:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux i AlmaLinux",
+    "intro": "Koristite potpisani RPM repozitorijum na x86_64 Fedori ili Rocky Linuxu / AlmaLinuxu 9+:",
+    "services": "Pozadinske usluge na Linuxu zahtijevaju systemd. Paketi uključuju runtime; APT ili DNF instalira Git i tmux kao zavisnosti."
+  },
+  "windows": {
+    "heading": "Nessie Computer za Windows",
+    "intro": "Instalirajte potpisani Nessie Computer pomoću WinGeta:",
+    "open": "Otvorite <strong>Nessie Computer</strong> iz Start menija ili oblasti obavještenja. Timovi koje povežete rade pod vašim prijavljenim Windows nalogom. Interaktivni programi u terminalu rade samo u vašoj sopstvenoj sesiji, gdje su dostupne njihove prijave."
+  },
+  "pair": {
+    "heading": "Povežite tim",
+    "intro": "U Nessie Computeru izaberite <strong>Poveži tim</strong>. Na komandnoj liniji pokrenite ga pod svojim običnim nalogom, bez sudo:",
+    "ownServer": "Za sopstveni Nessie server vaše organizacije, zamijenite <code>nessie</code> njegovom HTTPS API adresom; u aplikaciji izaberite <strong>Koristi sopstveni Nessie server organizacije</strong>.",
+    "steps": [
+      "Nessie Computer odmah prikazuje šifru za uparivanje od osam cifara.",
+      "Pritisnite <strong>Otvori Nessie da završite</strong>, ili u Nessieju otvorite <strong>Admin › Računari › Dodaj računar</strong> i unesite šifru.",
+      "Nessie prikazuje ime računara i sistem. Pritisnite <strong>Poveži</strong> ako je vaš.",
+      "Provjerite da je računar na mreži, zatim na njegovoj stranici izaberite koji agenti i osobe ga smiju koristiti."
+    ],
+    "next": "Zatim mu dajte posao: <development>Razvoj</development> pokazuje kako dozvoliti agentu da koristi računar, šalje mu tikete i odgovara na njegove sesije programiranja. Da pokrećete agente na Codexu, Claude Codeu ili modelu koji hostujete tamo, pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
+    "another": "Šifre istječu nakon deset minuta i važe jednom. Izaberite <strong>Poveži tim</strong> ponovo, ili ponovite <code>login</code>, da povežete drugi tim. Svaki tim ima sopstveni ključ mašine, fascikle, pravila programa i uslugu pokretanja.",
+    "permissions": "Novi tim može pokretati aplikacije iz UnlikeOtherAI, Claude Code, Codex i T3 Code; svaki drugi program prvo pita vas na računaru, gdje odgovarate Dozvoli jednom, Uvijek dozvoli ili Ne dozvoli. Svaka lokalna aplikacija instalirana na računaru može se koristiti dok je ne isključite. Fascikle, programi, web stranice i lokalne aplikacije postavljaju se samo na ovom računaru, pod Pristup, i Nessie ih ne može mijenjati. Nessie odlučuje koje osobe i agenti u timu smiju da ga koriste. Promjene se primjenjuju odmah, bez ponovnog pokretanja.",
+    "terminal": "Agenti takođe mogu pokrenuti Codex, Claude Code, shell ili bilo koji drugi instalirani program u interaktivnom terminalu na ovom računaru, koliko dozvoljavaju pravila njegovog programa. Takvi programi moraju već biti instalirani i prijavljeni pod istim nalogom, a macOS i Linux trebaju tmux. Program u terminalu ima pristup nalogu operativnog sistema, a njegova fascikla nije pješčanik. Pješčanički <code>command.run</code> zasebno zahtijeva <executors>gostujući runtime</executors>."
+  },
+  "startup": {
+    "heading": "Pokretanje, status i ažuriranja",
+    "autostart": "Interaktivni <code>login</code> uključuje automatsko pokretanje čim se tim poveže. Na macOS-u, launchd agent pokreće taj tim kad se prijavite. Na Linuxu, systemd korisnička usluga i zadržavanje (lingering) drže ga povezanim i nakon odjave i ponovnog pokretanja. <strong>Pauziraj</strong> zaustavlja korištenje računara od strane agenata dok ga ne nastavite, i ostaje pauzirano i nakon ponovnog pokretanja.",
+    "foreground": "<code>disable</code> zaustavlja uslugu bez uklanjanja tima ili njegovih dozvola. Za sesiju u prvom planu, prvo isključite njenu uslugu, zatim koristite <daemonCommand/>. Timovi povezani s eksplicitnim <code>--state-dir</code> rade u prvom planu.",
+    "logs": "CLI zapisi na Macu nalaze se u <macLog/>. Zapisi na Linuxu dostupni su s <linuxLog/>.",
+    "upgrade": "Nadogradite svojim menadžerom paketa:",
+    "windowsUpgrade": "Na Windowsu koristite <wingetUpgrade/>. Nakon nadogradnje ponovo pokrenite svaku CLI uslugu s <code>disable</code>, pa <code>enable</code>. Ključevi CLI mašine i lokalne dozvole nalaze se u <stateDir/>. Desktop aplikacije čuvaju svoje stanje u direktoriju podataka aplikacija naloga. Oba su izvan instaliranog paketa, pa ih nadogradnje zadržavaju.",
+    "remove": "Da uklonite softver, isključite svaku CLI uslugu ili isključite postavku prijave aplikacije i zatvorite je, zatim je deinstalirajte istim menadžerom paketa. Deinstalacija zadržava lokalno stanje veze. <strong>Prekini vezu</strong> ili <strong>Obriši</strong> računar u Nessieju da opozovete pristup; brisanje samo lokalnih datoteka ne opoziva zapis na serveru.",
+    "details": "Za detalje lokalne konfiguracije, pogledajte <executors>lokalne kontrole</executors>."
+  }
+}

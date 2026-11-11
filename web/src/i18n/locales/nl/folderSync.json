@@ -1,0 +1,87 @@
+{
+  "intro": "Mapsynchronisatie houdt een kopie van de documenten van je team in een map op je eigen computer. Wijzig daar een bestand en Nessie krijgt de wijziging; wijzig het in Nessie en de map volgt. Gebruik het om in je gewone apps te werken, of om je documenten offline bij de hand te houden.",
+  "sections": {
+    "where": {
+      "title": "Waar je het vindt",
+      "items": [
+        "Op je computer: de app <strong>Nessie Computer</strong> → <strong>Documenten</strong>.",
+        "In Nessie: <strong>Admin</strong> → <strong>Computers</strong> → je computer → <strong>Synchroniseren</strong>.",
+        "In Documenten toont een notitie onderaan het scherm <strong>Gesynchroniseerd naar</strong> je computer, of dat synchronisatie jou nodig heeft. Druk erop om de pagina Synchroniseren te openen."
+      ]
+    },
+    "before": {
+      "title": "Voordat je begint",
+      "items": [
+        "Installeer Nessie Computer op de computer en koppel die aan je account. Zie <computers>Nessie Computer instellen</computers>.",
+        "De computer moet alleen van jou zijn. Synchronisatie wordt niet aangeboden op een computer die met een team wordt gedeeld."
+      ]
+    },
+    "turnOn": {
+      "title": "Zet het aan",
+      "steps": [
+        "Open in Nessie Computer <strong>Documenten</strong>.",
+        "Druk op <strong>Map kiezen…</strong> en kies waar de documenten naartoe moeten. Nessie stelt een Nessie-map voor in je map Documenten.",
+        "Zet <strong>Een kopie bewaren van</strong> de documenten van je team <strong>op deze computer</strong> aan. Staan er al bestanden in de map, dan vraagt de app of ze aan Nessie moeten worden toegevoegd.",
+        "Druk op <strong>Toestaan in Nessie</strong>. Nessie opent de pagina <strong>Synchroniseren</strong> van je computer, die <strong>Wacht op jou</strong> zegt.",
+        "Lees wat toestaan betekent, en druk daarna op <strong>Synchronisatie op deze computer toestaan</strong>. De eerste kopie start; de pagina toont <strong>Starten</strong>, daarna <strong>Synchroniseren</strong>, daarna <strong>Up-to-date</strong>."
+      ],
+      "after": [
+        "Toestaan laat synchronisatie namens jou handelen: het kopieert elk document dat je in dit team kunt lezen, ook gevoelige en beperkte, en schrijft je wijzigingen terug met jouw toegang. De kopieën op de computer zijn niet versleuteld, dus iedereen die dat computeraccount kan gebruiken, kan ze lezen."
+      ]
+    },
+    "what": {
+      "title": "Wat er in de map zit",
+      "items": [
+        "<strong>Mappen</strong> verschijnen als mappen, één voor elke ruimte en elk project dat je kunt lezen, met je eigen documenten onder Mijn documenten.",
+        "<strong>Geüploade bestanden</strong> behouden hun oorspronkelijke formaat, en synchroniseren in beide richtingen wanneer je ze kunt bewerken.",
+        "<strong>Documenten</strong> worden Markdown-bestanden (.md) en synchroniseren in beide richtingen. Een document met opmaak die een Markdown-bestand niet kan bevatten, is op de computer alleen-lezen.",
+        "<strong>Spreadsheets</strong> worden .xlsx-bestanden van hun laatst opgeslagen versie, en zijn op de computer alleen-lezen. Bewerk ze in Nessie."
+      ],
+      "after": [
+        "Niet gekopieerd: de eigen documenten van agents, documenten die één voor één met jou zijn gedeeld, gearchiveerde documenten, links en snelkoppelingen, en bestanden groter dan 5 GB. Een gloednieuwe spreadsheet verschijnt zodra de eerste versie is opgeslagen."
+      ]
+    },
+    "decide": {
+      "title": "Wanneer synchronisatie jou nodig heeft",
+      "text": [
+        "Synchronisatie regelt de meeste zaken zelf. Wanneer dat niet kan, zegt de pagina Synchroniseren <strong>Heeft jou nodig</strong>, en de notitie in Documenten zegt dat synchronisatie jou nodig heeft."
+      ],
+      "items": [
+        "<strong>Heeft jouw beslissing nodig</strong> — een bestand is op beide plekken tegelijk gewijzigd. Beide versies blijven bewaard. Druk op <strong>Die van mij houden</strong>, <strong>Die van Nessie houden</strong>, of <strong>Document openen</strong> om eerst te kijken.",
+        "<strong>Verwijderingen die op jou wachten</strong> — er zijn in één keer veel bestanden op de computer verwijderd. Nessie bewaart ze totdat je kiest voor <strong>De bestanden terugzetten</strong> of <strong>Ook in Nessie verwijderen</strong>.",
+        "<strong>Meldingen van synchronisatie</strong> — wat synchronisatie zelf heeft afgehandeld, zoals een wijziging aan een alleen-lezen bestand dat ernaast is bewaard. Druk op <strong>Sluiten</strong> zodra je er een hebt gelezen."
+      ],
+      "after": [
+        "Nessie Computer heeft een eigen lijst <strong>Bestanden om te controleren</strong> voor dezelfde beslissingen, en bewaart bestanden die synchronisatie heeft verwijderd onder <strong>Verwijderde bestanden</strong> gedurende 30 dagen."
+      ]
+    },
+    "stop": {
+      "title": "Pauzeren of uitzetten",
+      "items": [
+        "<strong>Pauzeren</strong> stopt alles wat tussen Nessie en de computer beweegt, totdat je op <strong>Hervatten</strong> drukt.",
+        "<strong>Uitzetten</strong> stopt de synchronisatie. De bestanden die al op de computer staan, blijven daar; er wordt niets verwijderd."
+      ]
+    },
+    "words": {
+      "title": "Wat de woorden betekenen",
+      "items": [
+        "<strong>Up-to-date</strong> — de map komt overeen met Nessie.",
+        "<strong>Synchroniseren</strong> — bestanden worden bijgewerkt.",
+        "<strong>Heeft jou nodig</strong> — er wacht iets op jouw beslissing.",
+        "<strong>Gepauzeerd</strong> — jij hebt het gepauzeerd.",
+        "<strong>Gestopt</strong> — synchronisatie kan niet langer namens jou handelen, bijvoorbeeld omdat je toegang is gewijzigd. Druk op <strong>Opnieuw toestaan</strong>.",
+        "<strong>Offline</strong> — de computer is niet verbonden. Wijzigingen wachten aan beide kanten.",
+        "<strong>Map ontbreekt</strong> of <strong>Schijf vol</strong> — los het op de computer op en de synchronisatie gaat verder."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Synchronisatie omvat één team tegelijk, en alles wat je erin kunt lezen. Je kunt geen afzonderlijke mappen kiezen.",
+        "Bestanden kunnen niet tussen ruimten in de gesynchroniseerde map worden verplaatst. Verplaats ze in Nessie.",
+        "Eigenaars en beheerders van de organisatie kunnen zien dat een computer synchroniseert en hem uitzetten, maar zien nooit de bestandsnamen.",
+        "Voor al het andere over documenten, zie <documents>Documenten</documents>."
+      ]
+    }
+  }
+}

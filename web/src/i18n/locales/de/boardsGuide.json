@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Wofür Boards da sind",
+    "text": [
+      "Ein Board zeigt die Arbeit eines Projekts als Tickets in Spalten, sodass jede Person sehen kann, was wartet, was sich bewegt und was feststeckt. Ein Ticket ist eine Aufgabe mit einer Person oder einem Agenten, der dafür verantwortlich ist; alles, was zur Aufgabe gehört, steht auf dem Ticket: die Beschreibung, die Dateien, die Kommentare und die Checkliste."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Boards</strong>. Jedes Board wird darunter aufgelistet; das Standard-Board des Projekts öffnet sich zuerst.",
+      "Auf einem Telefon öffnen Sie das Projekt; die Boards erscheinen als Leiste oben auf dem Board.",
+      "<strong>Neu erstellen</strong> → <strong>Ticket</strong> fügt von überall in der App ein Ticket zu einem beliebigen Projekt und Board hinzu.",
+      "Suchen Sie ein Ticket anhand seines Titels, öffnet es sich auf seinem Board."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Sie brauchen ein Projekt; siehe <projects>Projekte</projects>. Wer ein Projekt öffnen kann, kann dessen Boards lesen. Boards, Spalten, Typen, Labels und Felder ändern dürfen Mitglieder des Projekts sowie Organisationsinhaber und Administratoren."
+    ]
+  },
+  "boards": {
+    "title": "Boards",
+    "text": [
+      "Ein Projekt kann mehrere Boards haben, zum Beispiel eines pro Team oder eines pro Art von Arbeit. Jedes Board hat eigene Spalten, Ticket-Typen und Labels und zeigt nur die Tickets, die auf ihm platziert wurden."
+    ]
+  },
+  "createBoard": {
+    "title": "Ein Board anlegen",
+    "steps": [
+      "Wählen Sie in der Liste der Projekte neben <strong>Boards</strong> das <strong>+</strong>. Sie können auch auf jedem Board <strong>Konfigurieren</strong> → <strong>Neues Board…</strong> wählen oder unter <strong>Einstellungen</strong> → <strong>Boards</strong> des Projekts <strong>Neues Board</strong>.",
+      "Geben Sie einen <strong>Namen</strong> ein und wählen Sie gegebenenfalls ein Symbol. Das Symbol bestimmt, wie das Board in der Liste der Projekte erscheint.",
+      "Beginnen Sie unter <strong>Spalten</strong> mit den Standardspalten oder kopieren Sie die Spalten eines anderen Boards.",
+      "Wählen Sie <strong>Board erstellen</strong>. Das neue Board öffnet sich."
+    ]
+  },
+  "boardSettings": {
+    "title": "Board-Einstellungen",
+    "text": [
+      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Tabs heißen <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong> und <strong>Verbundene Quellen</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit es das Board ist, auf dem das Projekt sich öffnet."
+    ]
+  },
+  "columns": {
+    "title": "Spalten",
+    "text": [
+      "Eigene Boards verwenden die Spaltennamen, die Sie wählen. Die Steuerelemente für die Zuordnung von Phase und Quellenstatus erscheinen nur, wenn das Board eine verbundene Quelle hat. Bestehende Ticket-Status und Agenten-Workflows bleiben erhalten, wenn Sie Spalten umbenennen oder umordnen. Die Reihenfolge in dieser Liste ist die Reihenfolge von links nach rechts auf dem Board."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Spalten</strong>.",
+      "Um eine hinzuzufügen, tippen Sie einen Namen neben <strong>Spalte hinzufügen</strong> und wählen Sie <strong>Spalte hinzufügen</strong>. Ein Emoji ist optional.",
+      "Benennen Sie eine Spalte um, indem Sie ihren Namen bearbeiten. Ziehen Sie den Griff mit den drei Balken nach oben oder unten, um die Reihenfolge zu ändern. Mit der Tastatur fokussieren Sie den Griff, drücken die Leertaste, nutzen die Pfeiltasten nach oben und unten und drücken dann erneut die Leertaste, um ihn abzulegen. Escape bricht eine Verschiebung ab.",
+      "Hat dieses Board eine verbundene Quelle, wählen Sie für jede Spalte die Phase und die externen Status, die sie anzeigt. Quellen, die mit anderen Boards verbunden sind, fügen hier keine Zuordnungssteuerung hinzu; siehe <sources>Verbundene Board-Quellen</sources>.",
+      "<strong>Löschen</strong> entfernt eine Spalte. Ihre Tickets wandern in die erste Spalte derselben Phase; keine Arbeit wird gelöscht."
+    ]
+  },
+  "removeBoard": {
+    "title": "Board archivieren, verschieben oder löschen",
+    "text": [
+      "Unter <strong>Board-Einstellungen…</strong> → <strong>Allgemein</strong> wählen Sie <strong>Board löschen</strong> und entscheiden, was mit den Tickets geschieht:"
+    ],
+    "items": [
+      "<strong>Board archivieren</strong> behält das Board und seine Tickets als Archiv unter <strong>Einstellungen</strong> → <strong>Boards</strong> → <strong>Archivierte Boards</strong>, nur lesbar, und beendet dessen Synchronisation und geplante Arbeit.",
+      "<strong>Auf anderes Board verschieben</strong> verschiebt jedes Ticket und jede verbundene Quelle auf das gewählte Board, behält ihre Status bei und löscht danach dieses Board.",
+      "<strong>Alle Tickets löschen</strong> löscht das Board und alle seine Tickets einschließlich Kommentare nach einer zweiten Bestätigung. Vorgänge in GitHub, Jira, Linear oder Trello bleiben unberührt."
+    ],
+    "after": [
+      "Ein Projekt behält immer mindestens ein Board. Wenn Sie das Standard-Board entfernen, wählen Sie gleichzeitig das neue Standard-Board."
+    ]
+  },
+  "views": {
+    "title": "Ansichten und Filter",
+    "text": [
+      "Die Steuerelemente oben auf einem Board ändern nur, was Sie sehen, nie die Arbeit selbst. Sie werden in der Adresse gespeichert, sodass ein geteilter Link dieselbe Ansicht öffnet."
+    ],
+    "items": [
+      "<strong>Konfigurieren</strong> → <strong>Karten</strong>, <strong>Zeilen</strong> oder <strong>Liste</strong>. Karten zeigt Tickets in ihren Spalten. Zeilen zeigt eine Zeile pro Karte. Liste zeigt jedes Ticket in einer einzigen Liste, mit den Tickets jedes Epics darunter; <strong>Alle einklappen</strong> und <strong>Alle ausklappen</strong> falten die Epics.",
+      "Der Typfilter (<strong>Alle Typen</strong>) zeigt einen Ticket-Typ oder Tickets ohne <strong>Kein Typ</strong>.",
+      "Der Bearbeiterfilter (<strong>Alle Bearbeiter</strong>) zeigt <strong>Meine Vorgänge</strong>, <strong>Nicht zugewiesen</strong> oder die Tickets einer Person oder eines Agenten.",
+      "<strong>Konfigurieren</strong> → <strong>Archivierte anzeigen</strong> fügt eine letzte Spalte mit abgebrochener, fehlgeschlagener und archivierter Arbeit hinzu."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Ein Ticket erstellen",
+    "steps": [
+      "Wählen Sie auf dem Board <strong>Neue Aufgabe</strong>. Von anderswo nutzen Sie <strong>Neu erstellen</strong> → <strong>Ticket</strong> und wählen Projekt und Board.",
+      "Schreiben Sie einen <strong>Titel</strong>. Alles Weitere ist optional: ein <strong>Auszug</strong>, eine <strong>Beschreibung</strong> (Bilder können Sie hineinkopieren oder hineinziehen), der <strong>Typ</strong>, das <strong>Epic</strong>, die <strong>Priorität</strong>, der <strong>Bearbeiter</strong>, die <strong>Frist</strong>, die <strong>Labels</strong> und alle benutzerdefinierten Felder.",
+      "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint in der ersten Spalte des Boards."
+    ],
+    "after": [
+      "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt."
+    ]
+  },
+  "assign": {
+    "title": "Einer Person oder einem Agenten zuweisen",
+    "text": [
+      "Öffnen Sie das Ticket und wählen Sie den <strong>Bearbeiter</strong>. Die Liste enthält Personen und Agenten. Eine Person sieht das Ticket unter <strong>Ihre Arbeit</strong> in der Übersicht des Projekts, und der Eintrag <strong>Boards</strong> zählt es mit. Ein Agent beginnt mit einem Ticket, wenn das Board dafür einen Workflow hat; siehe <agents>Agenten auf dem Board</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Ein Ticket verschieben",
+    "text": [
+      "Ziehen Sie eine Karte in eine andere Spalte oder ändern Sie <strong>Spalte</strong> im Ticket. Der Status des Tickets folgt der Phase der Spalte. Ziehen Sie eine Karte auf eine andere Karte, um beide in ein Epic zu legen."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentare, Dateien, Dokumente und Labels",
+    "text": [
+      "Klicken Sie auf eine Karte, um sie zu öffnen. Jedes Feld wird gespeichert, sobald Sie es ändern."
+    ],
+    "items": [
+      "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",
+      "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden.",
+      "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder eine <strong>Neue Tabelle</strong>, die zum Ticket gehört.",
+      "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards."
+    ]
+  },
+  "checklist": {
+    "title": "Checklisten",
+    "text": [
+      "Eine Checkliste zerlegt ein Ticket in Schritte, jeder mit Platz für das Ergebnis. Personen und Agenten, die am Ticket arbeiten, haken Schritte ab, sobald sie sie erledigen."
+    ],
+    "steps": [
+      "Öffnen Sie das Ticket und wählen Sie den Tab <strong>Checkliste</strong>.",
+      "Geben Sie der Checkliste einen Titel und wählen Sie <strong>Checkliste erstellen</strong>.",
+      "Tippen Sie jeden Schritt ein und wählen Sie <strong>Schritt hinzufügen</strong>. <strong>Schritt bearbeiten</strong> ergänzt Anweisungen; mit den Pfeilen ordnen Sie um; <strong>Entfernen</strong> löscht einen Schritt.",
+      "Haken Sie einen Schritt ab, sobald er erledigt ist, und schreiben Sie das Ergebnis darunter."
+    ]
+  },
+  "finish": {
+    "title": "Abschließen, archivieren oder abbrechen",
+    "items": [
+      "Ein Ticket ist abgeschlossen, sobald es eine Spalte <strong>Erledigt</strong> erreicht.",
+      "<strong>Konfigurieren</strong> → <strong>Alle Erledigten archivieren</strong> oder <strong>Älter als eine Woche archivieren</strong> entfernt abgeschlossene Tickets aus Erledigt. Sie bleiben erledigt und erscheinen wieder mit <strong>Archivierte anzeigen</strong>; dort holt <strong>Wiederherstellen</strong> eines zurück.",
+      "<strong>Aufgabe abbrechen</strong> am unteren Rand eines Tickets nimmt es vom Board. Ein abgebrochenes oder fehlgeschlagenes Ticket lässt sich mit <strong>Wiederherstellen</strong> zurückholen."
+    ]
+  },
+  "types": {
+    "title": "Ticket-Typen und Epics",
+    "text": [
+      "Ein Ticket-Typ legt fest, was ein Ticket ist: ein Fehler, eine Funktion, eine Gestaltungsaufgabe. Jedes Board hat eigene Typen; ein neues Board beginnt mit Bug, Feature und Epic. Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Typen</strong>. Wählen Sie neben einem Typ die Schaltfläche <strong>Bearbeiten</strong> mit dem Stift, ändern Sie seinen Namen und wählen Sie dann <strong>Speichern</strong> oder <strong>Abbrechen</strong>. Die Steuerelemente für Farbe und Kennzeichen ändern, wie er erscheint. Ziehen Sie denselben Griff mit den drei Balken wie auf dem Tab Spalten, um Typen umzuordnen; die Tastatursteuerung funktioniert genauso. Dies ist die Reihenfolge, in der sie beim Wählen des Typs eines Tickets angezeigt wird.",
+      "<strong>Neuer Typ</strong> fügt einen mit Name, Farbe und Kennzeichen hinzu. Ein Typ ist entweder ein Standardticket oder ein Epic, das beim Anlegen gewählt wird. Beim Löschen eines Typs wird gefragt, welchen Typ seine Tickets stattdessen erhalten sollen."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Ein Epic ist ein Ticket, das andere Tickets auf demselben Board enthält, sodass sich ein größeres Vorhaben als ein Ganzes verfolgen lässt. Ein Typ ist entweder ein Standardticket oder ein Epic; das legen Sie bei der Erstellung des Typs fest."
+    ],
+    "items": [
+      "Um ein Ticket in ein Epic aufzunehmen, wählen Sie im Ticket das <strong>Epic</strong> oder ziehen seine Karte auf die Karte des Epics.",
+      "Ein Epic zeigt <strong>Tickets in diesem Epic</strong> und wie viele davon erledigt sind. <strong>Ticket hinzufügen</strong> legt ein neues darin an; <strong>Vorhandenes hinzufügen…</strong> holt ein Ticket, das bereits auf dem Board liegt.",
+      "Ein Epic kann nicht in einem anderen Epic liegen."
+    ]
+  },
+  "labels": {
+    "title": "Labels",
+    "text": [
+      "Labels sind Schlagwörter zum Sortieren von Tickets: ein Laden, ein Kunde, ein Team. Sie gehören zum Board. Fügen Sie sie einem Ticket hinzu oder unter <strong>Board-Einstellungen…</strong> → <strong>Labels</strong> mit <strong>Neues Label</strong>; dort lässt sich jedes umbenennen, neu einfärben oder löschen."
+    ]
+  },
+  "fields": {
+    "title": "Benutzerdefinierte Felder",
+    "text": [
+      "Benutzerdefinierte Felder erfassen alles, was ein Ticket über Titel, Priorität und Frist hinaus braucht, etwa ein Budget, einen Laden oder einen Link. Sie gehören zum Projekt; daher hat ein Ticket auf jedem Board dieselben Felder."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Einstellungen</strong> → <strong>Felder</strong> des Projekts oder <strong>Felder verwalten…</strong> in einem beliebigen Ticket.",
+      "Tippen Sie einen Namen neben <strong>Feld hinzufügen</strong>, wählen Sie seinen Typ – <strong>Text</strong>, <strong>Zahl</strong>, <strong>Datum</strong>, <strong>Link</strong>, <strong>Auswahl</strong>, <strong>Mehrfachauswahl</strong> oder <strong>Person</strong> – und wählen Sie <strong>Feld hinzufügen</strong>.",
+      "Bei einer Auswahl fügen Sie die Optionen hinzu. Schalten Sie <strong>Auf Karte anzeigen</strong> ein, um den Wert auf dem Board zu sehen."
+    ],
+    "after": [
+      "Der Typ eines Feldes lässt sich nach dem Anlegen nicht mehr ändern; legen Sie stattdessen ein neues Feld an. Beim Löschen eines Feldes wird sein Wert aus jedem Ticket des Projekts entfernt."
+    ]
+  },
+  "agents": {
+    "title": "Agenten auf dem Board",
+    "text": [
+      "Agenten bearbeiten Tickets wie Personen: Sie lesen das Ticket und die Dokumente des Projekts, kommentieren, hängen an, was sie erstellen, haken die Checkliste ab und verschieben die Karte. Ausgelöst werden sie durch einen Workflow auf dem Board, der einmal in einfachen Worten formuliert wird.",
+      "Ticketarbeit, die auf Ihren Computern läuft, etwa Programmieren, behandelt <development>Entwicklung</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Einen Workflow mit dem Project Manager einrichten",
+    "steps": [
+      "Öffnen Sie das Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>.",
+      "Wählen Sie unter <strong>Allgemein</strong> im Bereich <strong>Project Manager</strong> <strong>Mit Project Manager einrichten</strong>. Ihre private Unterhaltung mit dem Project Manager öffnet sich; er kennt das Board bereits.",
+      "Sagen Sie ihm, welche Tickets Agenten übernehmen sollen und wie: zum Beispiel „Wenn ein Gestaltungs-Ticket dem Texter zugewiesen wird, schreibe den Text und verschiebe es nach Review“ oder „Jedes Ticket, das auf diesem Board in To do landet, geht an den Lieferantenscout“.",
+      "Der Project Manager richtet den Workflow ein und teilt Ihnen mit, was er gespeichert hat."
+    ],
+    "after": [
+      "Eine Spalte, deren Tickets ein Agent übernimmt, zeigt <strong>Agenten-Workflow</strong> und den Namen des Agenten. Eine Karte, an der ein Agent arbeitet, zeigt ihn an, und das Ticket zeigt den Fortschritt des Agenten. Verschieben Sie das Ticket nach Erledigt oder weisen Sie es neu zu, endet die Arbeit des Agenten daran. Nur eine Aktion einer Person auf dem Board startet neue Arbeit; ein Agent startet sich nie selbst."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>To do</strong>, <strong>In Arbeit</strong>, <strong>Review</strong>, <strong>Erledigt</strong>: die vier Phasen, zu denen eine Spalte gehören kann.",
+      "<strong>Priorität</strong>: <strong>Niedrig</strong>, <strong>Mittel</strong>, <strong>Hoch</strong> oder <strong>Dringend</strong>.",
+      "<strong>Standard-Board</strong>: das Board, auf dem sich das Projekt öffnet und auf dem Tickets landen, die ohne Board angelegt wurden.",
+      "<strong>Archiviert</strong>: abgeschlossene Arbeit, die aus Erledigt verschoben wurde, oder ein nur lesbares Board.",
+      "<strong>Wartet auf Freigabe</strong>: Ein Agent hat eine Person gebeten, einen Schritt zu genehmigen, bevor es weitergeht."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Board zeigt bis zu 500 Tickets, zuletzt aktualisierte zuerst, und sagt dazu, wenn es mehr gibt.",
+      "Tickets werden abgebrochen oder archiviert, nicht einzeln gelöscht. Das Löschen aller Tickets eines Boards ist eine Wahl unter <strong>Board löschen</strong>.",
+      "Ein Ticket bleibt auf seinem Board. Um alle Tickets auf ein anderes Board zu verschieben, verwenden Sie beim Entfernen eines Boards <strong>Auf anderes Board verschieben</strong>.",
+      "Labels und Typen gehören zu einem Board; benutzerdefinierte Felder gehören zum ganzen Projekt.",
+      "Arbeit aus GitHub, Jira, Linear oder Trello kann ebenfalls auf einem Board erscheinen; siehe <sources>GitHub, Jira, Linear oder Trello verbinden</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Ein Board namens Launch-Board mit vier Spalten: To do, In Arbeit, Review und Erledigt. Karten zeigen ihren Typ, Labels, ein Budget, den Bearbeiter – eine Person oder einen Agenten wie Texter –, Kommentarzahlen und Fristen. Epics wie Menüfotografie gruppieren ihre Tickets in jeder Spalte.",
+      "caption": "Ein Board in der Ansicht Karten. Epics gruppieren ihre Tickets in jeder Spalte."
+    },
+    "phone": {
+      "alt": "Dasselbe Board auf einem Telefon: der Name des Boards, Neue Aufgabe, eine Leiste mit den beiden Boards und die Karten der Spalte To do.",
+      "caption": "Auf einem Telefon erscheinen die Boards als Leiste oben."
+    },
+    "newBoard": {
+      "alt": "Der Dialog Neues Board mit einem Feld für Name und Symbol, einer Auswahl Spalten, die auf Mit den Standardspalten beginnen steht, und einer Schaltfläche Board erstellen.",
+      "caption": "Ein Board anlegen."
+    },
+    "columns": {
+      "alt": "Der Tab Spalten der Board-Einstellungen: To do, In Arbeit, Review und Erledigt, jeweils mit einem Emoji, einem Namen, einer Phase und Löschen, sowie eine Zeile zum Hinzufügen einer Spalte.",
+      "caption": "Board-Einstellungen → Spalten."
+    },
+    "list": {
+      "alt": "Die Ansicht Liste: jedes Ticket in einer Zeile mit Typ, Spalte, Bearbeiter, Priorität und Frist; die Tickets der Epics Allergenkennzeichnung und Menüfotografie sind darunter eingerückt.",
+      "caption": "Die Ansicht Liste stellt die Tickets jedes Epics unter das Epic."
+    },
+    "ticket": {
+      "alt": "Ein geöffnetes Ticket Menübeschreibungen schreiben: Titel, Auszug, Beschreibung, Dokumente, ein angehängtes PDF und Kommentare von Maya, dem Agenten Texter und Tom; rechts Typ, Epic, Priorität, Bearbeiter Texter, Frist, Spalte, Labels und benutzerdefinierte Felder.",
+      "caption": "Ein Ticket, das einem Agenten zugewiesen ist, mit der Unterhaltung darüber."
+    },
+    "checklist": {
+      "alt": "Der Tab Checkliste des Tickets mit dem Titel Menütext und vier Schritten; die ersten beiden sind abgehakt und haben Notizen zum Ergebnis.",
+      "caption": "Eine Checkliste mit zwei erledigten Schritten."
+    },
+    "fields": {
+      "alt": "Die benutzerdefinierten Felder des Projekts: Budget (€) als Zahl, Laden als Auswahl mit Hafenstraße, Altstadt und Beide Läden, und Rezeptblatt als Link, jeweils mit einem Schalter Auf Karte anzeigen.",
+      "caption": "Einstellungen → Felder."
+    },
+    "projectManager": {
+      "alt": "Der Tab Allgemein der Board-Einstellungen mit dem Namen und Symbol des Boards, einem Hinweis, dass dies das Standard-Board ist, dem Bereich Project Manager mit einer Schaltfläche Mit Project Manager einrichten und Board löschen.",
+      "caption": "Board-Einstellungen → Allgemein, dort ist der Project Manager."
+    }
+  }
+}

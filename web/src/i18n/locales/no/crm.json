@@ -1,0 +1,69 @@
+{
+  "intro": "Kunder skriver til deg overalt: chatten på nettsiden din, Facebook, Instagram, den delte innboksen, en tekstmelding. Noen må lese alt, svare på de enkle spørsmålene, følge opp de vanskelige og huske hvem som sa hva. I Nessie er det én innboks som teamet og agentene deler, med én post for hver kunde bak den.",
+  "video": {
+    "label": "Utboksen i Clients: en person åpner en melding en agent forberedte, leser hvorfor agenten valgte den puben, sender den, og sender den neste tilbake til agenten med en merknad.",
+    "caption": "En agent forberedte en presentasjon for hver pub i nærheten. Hver enkelt venter i utboksen med begrunnelsen sin, til en person sender den, planlegger den eller sender den tilbake."
+  },
+  "people": {
+    "title": "Personer og agenter i samme innboks",
+    "text": "Hver samtale havner i <strong>Clients</strong>, uansett hvilken kanal den kom inn på. Du bestemmer hva agenten på hver kanal får lov til: hjelpe når den blir bedt om det, utarbeide hvert svar for en person å godkjenne, eller svare av seg selv. Alle kan trykke på <strong>Ta over</strong> i en samtale, svare selv og gi den tilbake. Når agenten er usikker, ber den om hjelp i samtalen i stedet for å gjette.",
+    "figure": {
+      "alt": "En Facebook-samtale i Clients-innboksen etter Ta over, med Gjenoppta automatiske svar over meldingene og svarboksen under.",
+      "caption": "Etter Ta over svarer du selv; Gjenoppta automatiske svar gir samtalen tilbake til agenten."
+    },
+    "guide": "Slik svarer, tildeler og overleverer du: <guide>veiledningen for Clients-innboksen</guide>."
+  },
+  "crm": {
+    "title": "Én post for hver kunde",
+    "text": "Personer og virksomheter, med sine felt, e-postadresser og telefonnumre, livssyklustrinn og hver samtale på posten. Alle som skriver til deg, blir en kontakt av seg selv; legg til resten for hånd, fra et regneark eller fra dine LinkedIn-kontakter. Agenter leser og oppdaterer de samme postene som personen de jobber for, så et kundeemne funnet gjennom research og et spørsmål besvart på nettsiden havner på samme post.",
+    "guide": "Slik importerer du, holder lister og rydder i duplikater: <guide>Kontakter og CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat på nettsiden, Facebook, Instagram og tekst",
+    "text": "Legg en chatboble på nettsiden din på noen få minutter: velg farge og velkomstmelding, velg mappene agenten kan svare fra, og lim inn én kodelinje. Koble til din Facebook-side og Instagram-konto, så kommer de private meldingene inn i samme innboks. Et eget mobilnummer tar også inn tekstmeldinger. WhatsApp er på vei.",
+    "figure": {
+      "alt": "Designsiden for chat på nettsiden, med stegene til venstre og en levende forhåndsvisning av chatboblen og panelet til høyre.",
+      "caption": "Design chatten på nettsiden og se den slik besøkende ser den, og kopier deretter én kodelinje."
+    },
+    "guide": "Steg for steg for hver kanal: <guide>Koble til kundekanaler</guide>."
+  },
+  "mailboxes": {
+    "title": "Delte postbokser",
+    "text": "Koble til adressene virksomheten din allerede har – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> – og hele teamet svarer på dem fra Clients. På e-post utarbeider agenten svaret, og en person trykker på Send, så ingenting forlater firmaadressen din uten at noen har lest det."
+  },
+  "support": {
+    "title": "Kundestøtte fra egne dokumenter",
+    "text": "Legg det du vet, inn i Dokumenter: åpningstidene, retningslinjene for retur, prisene, svarene på de tjue spørsmålene du får hver dag. Agenten på chatten på nettsiden svarer fra mappene du valgte, og bare fra dem. Alt den ikke kan svare på, går til teamet ditt."
+  },
+  "translation": {
+    "title": "Alle språk",
+    "text": "En kunde skriver på japansk; du leser det på engelsk med ett trykk på <strong>Oversett melding</strong>, og svaret ditt går tilbake på kundens språk. En utsendelse oversettes for hver person til språket kontaktposten deres sier at de snakker, og du ser hver oversettelse før den sendes. Hvilke språk hver kollega snakker, er en innstilling, ikke en gjetning."
+  },
+  "newsletter": {
+    "title": "Nyhetsbrev, utsendelser og utboksen",
+    "text": "Bygg et nyhetsbrev av blokker, test det i din egen innboks, og send det til en kontaktliste fra din egen postboks, og se deretter hvem som åpnet, klikket eller meldte seg av. For en kort melding til mange – butikken er stengt på mandag – går en utsendelse per tekst eller e-post og samler hvert svar i innboksen. Og når du ber en agent skrive til hver kafé den fant, venter hver melding i utboksen med agentens begrunnelse, til du trykker på Send.",
+    "figure": {
+      "alt": "Dialogen Gjennomgå og send for en utsendelse, med kanalen, mottakerne, de som er utelatt, og en eksempelmelding på hvert språk.",
+      "caption": "Før en utsendelse går, ser du hva hvert språk vil si, og hvem som er utelatt."
+    },
+    "guide": "Les <newsletters>Nyhetsbrev og skjemaer</newsletters> og <outreach>Utsendelser og utboksen</outreach>."
+  },
+  "social": {
+    "title": "Sosiale medier, gjennom en nettleser",
+    "text": "Agenter har <browsers>nettlesere</browsers> – i skyen, eller på en av dine egne maskiner. Logg inn bedriftens Facebook-, Instagram- eller TikTok-konto i teamets nettleser én gang, gi markedsføringsagenten nettlesertilgang, så jobber den der slik du ville gjort: den publiserer innleggene du har godkjent, svarer på kommentarer i din stemme, og rapporterer tilbake."
+  },
+  "start": {
+    "title": "Kom i gang på en ettermiddag",
+    "steps": [
+      "Åpne <strong>Clients</strong> og trykk på <strong>Prøv Clients gratis i en måned</strong>.",
+      "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> legger du til en <channels>chat på nettsiden eller din Facebook-side</channels>.",
+      "Sett en agent på kanalen og velg <strong>Utkast til godkjenning</strong>, slik at du ser hvert svar før det sendes.",
+      "<crm>Importer kontaktene dine</crm> fra et regneark, og legg de faste kundene i en liste.",
+      "Send den listen den første <outreach>utsendelsen</outreach> eller <newsletters>nyhetsbrevet</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Se hvordan dette fungerer for en <restaurant>restaurant</restaurant>, en <shop>butikk</shop>, et <hotel>hotell</hotel> eller et <escapeRoom>rømningsrom</escapeRoom>, eller les hvordan <sales>salgsavdelingen</sales> kjører på de samme kanalene.",
+    "cta": "Be om en invitasjon"
+  }
+}

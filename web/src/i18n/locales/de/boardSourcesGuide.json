@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Wofür verbundene Quellen da sind",
+    "text": [
+      "Wenn Ihre Arbeit bereits in GitHub, Jira, Linear oder Trello liegt, müssen Sie sie nicht umziehen. Verbinden Sie sie mit einem Board, und ihre Vorgänge erscheinen dort als Tickets neben denen von Nessie, sodass Personen und Agenten von einem Board aus arbeiten. Sie entscheiden, ob das Board sie nur liest oder auch ändern darf."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "Auf dem Board: <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong>.",
+      "Auf einem Board mit Quellen listet <strong>Konfigurieren</strong> außerdem jede Quelle mit <strong>Synchronisieren</strong> auf und zeigt an, wann sie zuletzt aktualisiert wurde."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie müssen Mitglied des Projekts sein oder Organisationsinhaber bzw. Administrator.",
+      "Sie brauchen ein Konto beim Anbieter, das die Arbeit sehen kann. Die Synchronisation läuft in Ihrem Namen, daher zeigt das Board, was Ihr Konto sehen kann.",
+      "Für GitHub öffnen Sie Ihr Kontomenü → <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> → <strong>Projekt-Tools</strong> und verbinden dann Ihr Konto. Es braucht Zugriff auf das Repository und die Berechtigung, seine Webhooks für Live-Aktualisierungen zu verwalten. Alternativ können Sie ein klassisches persönliches Zugriffstoken mit <code>repo</code>, <code>read:project</code> und <code>read:org</code> verwenden. Für Live-Aktualisierungen fügen Sie <code>admin:repo_hook</code> hinzu; ohne dieses Recht prüft Nessie alle paar Minuten auf Änderungen."
+    ]
+  },
+  "connect": {
+    "title": "Eine Quelle verbinden",
+    "steps": [
+      "Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong> und wählen Sie <strong>Quelle verbinden</strong>.",
+      "Wählen Sie unter <strong>Konto</strong> ein Konto, das Sie bereits verbunden haben, oder verbinden Sie eines: <strong>Beim Anbieter anmelden</strong>, einen Schlüssel einfügen oder bei GitHub Ihr <strong>Persönliches Zugriffstoken</strong> einfügen.",
+      "Wählen Sie unter <strong>Was übernommen werden soll</strong> das Repository, Projekt, Board oder Team aus.",
+      "Wählen Sie <strong>Quelle hinzufügen</strong>. Die erste Synchronisation startet, und die Arbeit erscheint auf dem Board."
+    ],
+    "after": [
+      "Ein Board kann mehr als eine Quelle haben; seine eigenen Nessie-Tickets bleiben daneben erhalten."
+    ]
+  },
+  "mapping": {
+    "title": "Status, Felder und Personen zuordnen",
+    "text": [
+      "Nach der ersten Synchronisation zeigen die Einstellungen der Quelle, was Nessie gefunden hat, und Sie entscheiden, wohin jeder Teil gehört:"
+    ],
+    "items": [
+      "<strong>Zustände</strong>: welche Spaltenphase zu jedem Status des Anbieters gehört. Wählen Sie pro Spalte einen <strong>Standard</strong>, damit Nessie beim Verschieben einer Karte weiß, welcher Status zu verwenden ist.",
+      "<strong>Felder</strong>: ob jedes Feld des Anbieters übernommen wird, etwa als Labels, oder <strong>Nicht übernommen</strong>.",
+      "<strong>Personen</strong>: wer beim Anbieter wer in Nessie ist. Personen werden <strong>Per E-Mail zugeordnet</strong>, wenn der Anbieter eine Adresse teilt; den Rest wählen Sie selbst. Wer <strong>Nicht verknüpft</strong> bleibt, behält seinen Namen aus dem Anbieter auf der Karte.",
+      "<strong>Schreibmodus</strong>: <strong>Nur lesen</strong> lässt den Anbieter bestimmen; ein Verschieben, das den Status eines Tickets ändern würde, wird abgelehnt. <strong>Lesen und schreiben</strong> lässt einen Verschub auf dem Board den Vorgang beim Anbieter verschieben, und zwar im Namen des Kontos, das ihn verbunden hat."
+    ]
+  },
+  "sync": {
+    "title": "Auf dem neuesten Stand halten",
+    "text": [
+      "Jede Quelle legt fest, wie sie aktuell bleibt: <strong>Live-Aktualisierungen</strong>, <strong>Prüfung alle</strong> wenige Minuten oder <strong>Nur manuelle Synchronisation</strong>. <strong>Jetzt synchronisieren</strong> holt Änderungen sofort ab. Geht etwas schief, nennt die Quelle den Grund und bietet die Behebung direkt daneben an: <strong>Neu verbinden</strong>, <strong>Als ich verbinden</strong>, <strong>Zuordnung unten bearbeiten</strong> oder <strong>Jetzt erneut versuchen</strong>. <strong>Pausieren</strong> und <strong>Fortsetzen</strong> halten die Synchronisation an und starten sie wieder."
+    ]
+  },
+  "watchers": {
+    "title": "Personen informieren, wenn sich verbundene Arbeit ändert",
+    "text": [
+      "<strong>Board-Einstellungen…</strong> → <strong>Beobachter</strong> nennt die Personen, die eine Benachrichtigung erhalten, wenn ein verbundenes Ticket beim Anbieter verschoben oder neu zugewiesen wird, nachdem es übernommen wurde. Änderungen, die in Nessie vorgenommen werden, und Nessies eigene Tickets lösen diese Benachrichtigung nicht aus."
+    ]
+  },
+  "linear": {
+    "title": "Linear-Teams über mehrere Boards",
+    "text": [
+      "Eine Linear-Verbindung kann ein ganzes Team oder ausgewählte Linear-Projekte übernehmen und jedes Projekt auf ein eigenes Board schicken, in diesem Projekt oder einem anderen. Nur die Person, die das Linear-Konto verbunden hat, kann das einrichten. Auf diesen Boards verwaltet Linear die Spalten: Ihre Namen, Reihenfolge und neue Zustände folgen Linear, und Verschiebungen verwenden genau den Linear-Zustand."
+    ]
+  },
+  "remove": {
+    "title": "Eine Quelle entfernen",
+    "text": [
+      "Wählen Sie bei der Quelle <strong>Entfernen</strong>. Ihre Tickets bleiben als gewöhnliche Tickets auf dem Board und werden nicht mehr aktualisiert. Beim Anbieter wird nichts gelöscht."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Bereit</strong>: Synchronisation läuft normal.",
+      "<strong>Pausiert</strong>: Die Synchronisation ist angehalten, bis jemand sie fortsetzt.",
+      "<strong>Der Anbieter nimmt diese Verbindung nicht mehr an</strong>: Melden Sie sich erneut an, indem Sie <strong>Neu verbinden</strong> wählen.",
+      "<strong>Der Kontoinhaber ist kein aktives Mitglied mehr</strong>: Jemand anders verbindet die Quelle mit <strong>Als ich verbinden</strong>.",
+      "<strong>Ein Teil der Zuordnung braucht eine Entscheidung</strong>: Ein neuer Status oder ein neues Feld braucht einen Platz.",
+      "<strong>Die Synchronisation schlägt immer wieder fehl</strong>: Versuchen Sie <strong>Jetzt erneut versuchen</strong>; schlägt es weiter fehl, prüfen Sie den Zugriff des Kontos beim Anbieter."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein verbundenes Ticket zeigt den Schlüssel des Anbieters und einen Link zurück zum Vorgang.",
+      "Im Nur-Lese-Modus bestimmt der Anbieter Status, Bearbeiter und Titel eines Tickets. In Nessie geschriebene Kommentare bleiben in Nessie.",
+      "Priorität und benutzerdefinierte Felder werden nicht an den Anbieter zurückgeschrieben.",
+      "Boards von GitHub Projects sind nur lesbar.",
+      "Beim Entfernen eines Boards wird angeboten, seine Quellen mit ihren Tickets auf ein anderes Board zu verschieben; siehe <boards>Boards und Tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Neue GitHub-Issues sichten",
+    "text": [
+      "Bitten Sie Ihren CTO oder den Agent Designer, neue Issues aus einem verbundenen GitHub-Repository zu sichten. Sagen Sie, welches Board verwendet werden soll, wie Labels und Priorität vergeben werden und wann ein Duplikat geschlossen werden darf. Zum Beispiel: „Ordne neue Kelpie-Issues den Labels Bugs und Feature-Wünsche zu, setze die Priorität, und verknüpfe echte Duplikate und schließe sie. Lass unsichere Duplikate offen. Nur sichten; nichts umsetzen.“ Der Agent ermittelt Projekt, Repository und seine eigene Identität für Sie; interne IDs müssen Sie nicht angeben."
+    ],
+    "steps": [
+      "Verbinden Sie das Repository unter <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong> mit <strong>Lesen und schreiben</strong>. Nessie registriert Live-Aktualisierungen, sofern das verbundene GitHub-Konto Webhooks erlaubt.",
+      "Die Regel muss ein Organisationsinhaber oder Administrator anfordern. In einer direkten Unterhaltung kann der CTO seine eigenen Trigger einrichten, wenn sein Besitzer ihm die Berechtigung <strong>Projektbediener</strong> erteilt hat. Oder bitten Sie den Agent Designer, den CTO einzurichten. Der CTO muss bereits einem öffentlichen Kanal dieses Projekts angehören und die nötigen Ticket-Werkzeuge haben.",
+      "Der Agent antwortet mit einem Link zum gespeicherten Trigger. Öffnen Sie ihn, um Repository, Anweisungen und Ziel zu prüfen. Dieselbe Regel finden Sie unter <strong>Admin</strong> → <strong>Automatisierungen</strong> mit dem Ereignis <strong>Neues GitHub-Issue</strong>. Dort können Sie sie pausieren oder bearbeiten, oder Sie bitten den Agenten darum."
+    ],
+    "after": [
+      "Sie können die Regel auch selbst einrichten: <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Neuer Trigger</strong>. Wählen Sie den Agenten, <strong>Ereignis</strong> und dann <strong>Neues GitHub-Issue</strong>.",
+      "Nur Issues, die nach der Installation der Regel angelegt wurden, werden erfasst. Das Übernehmen älterer Issues, Kommentare, Änderungen und wiederholte Webhook-Zustellungen starten keine weitere Sichtung. Jedes eingehende Issue erhält seine eigene Unterhaltung im gewählten Kanal.",
+      "Der Agent kann Projekttickets vergleichen und die Labels, die Priorität, die Kommentare und den Schließstatus des eingehenden Issues ändern. Labels, Kommentare und das Schließen werden zurück an GitHub geschrieben. Die Priorität bleibt in Nessie. Die Sichtung gibt dem Agenten keinen Zugriff auf Computer und startet keine Umsetzungsarbeit."
+    ]
+  }
+}

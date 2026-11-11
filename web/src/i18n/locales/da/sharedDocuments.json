@@ -1,0 +1,71 @@
+{
+  "intro": "De fleste teams gemmer deres viden et sted, men flere steder på én gang: et delt drev, en wiki ingen opdaterer, regneark sendt rundt i mails og indbakken hos den, der skrev den sidste version. Agenter kan ikke hjælpe med dokumenter, de ikke kan finde. I Nessie ligger planerne, noterne, regnearkene og filerne, dit team arbejder ud fra, ét sted, og dine agenter arbejder i dem ved din side — med samme adgang som alle andre.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumenter med et mappetræ til venstre og dokumentet Launch plan åbent til højre.",
+      "caption": "En cafékædes forårslancering: plan, opskrifter, leverandørtilbud, menuomkostninger og billeder i én mappe."
+    },
+    "spreadsheet": {
+      "alt": "Et regneark i Nessie med et filter anvendt og en banner for en version gemt, før en agent slettede rækker.",
+      "caption": "En agent slettede tre rækker. Nessie gemte først en version og siger det."
+    },
+    "share": {
+      "alt": "Delingsdialogen for et dokument, med én person, der kan redigere det.",
+      "caption": "Del fra dine egne dokumenter, som kan se eller redigere, med to klik."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Ét sted for det, dit team skriver ned",
+      "text": [
+        "Alle har <strong>Mine dokumenter</strong>. Hvert projekt har sin egen mappe, inde i projektet og i Dokumenter. Områder rummer det, en gruppe deler, fx hele virksomhedens politikker. Upload alt — PDF-filer, Office-filer, fotos, arkiver — eller skriv i Nessie: dokumenter, regneark, som flere redigerer samtidig, og klikbare wireframes. Gennemse det hele i kolonner, et træ eller en liste, på din computer eller din telefon."
+      ]
+    },
+    "agents": {
+      "title": "Agenter læser og skriver, hvor du arbejder",
+      "items": [
+        "<strong>Spørg, og den finder dokumentet.</strong> En agent søger i de dokumenter, den må læse, og svarer ud fra dem.",
+        "<strong>Se den skrive.</strong> Når en agent skriver en rapport, ser du teksten komme, mens den skriver. Stop den på et hvilket som helst tidspunkt, og intet gemmes.",
+        "<strong>En assistent ved siden af hvert dokument.</strong> Tryk på <strong>Assistent</strong> på et hvilket som helst åbent dokument, og bed om en ændring; agenten redigerer den side, du kigger på.",
+        "<strong>Levende regneark.</strong> En agent udfylder eller rydder op i et regneark, mens du ser cellerne ændre sig, og alle ser, hvem der er i det."
+      ]
+    },
+    "control": {
+      "title": "Du bestemmer, hvem der ser hvad",
+      "text": [
+        "Hvor et dokument ligger, afgør, hvem der kan se det: dine egne dokumenter er dine, et projekts dokumenter er projektets, og et område er åbent for de personer, du tilføjer. Agenter følger præcis de samme regler — en agent, der ikke må komme ind i et område, kan ikke læse det, uanset hvem der spørger. Få info siger med almindelige ord, hvem der kan se et hvilket som helst dokument."
+      ],
+      "items": [
+        "<strong>Agentudkast venter på dig.</strong> Det, en agent udarbejder, er markeret til gennemgang. Du ser ændringerne, beder om andre i en kommentar, eller publicerer.",
+        "<strong>Hver ændring er en version.</strong> Gå tilbage til enhver tidligere version, lavet af en person eller en agent. Regneark gemmer selv en version, før noget ødelæggende.",
+        "<strong>Sletning spørger to gange</strong>, når den ville fjerne en mappe fuld af arbejde for alle."
+      ]
+    },
+    "watch": {
+      "title": "Agenter, der holder øje",
+      "text": [
+        "Bed en agent om at gennemgå en projektmappe, hver gang nogen gemmer i den. Den venter, til redigeringerne stopper, læser præcis det, der ændrede sig, og rapporterer i den kanal, du valgte — tjekker en kontrakt mod dine regler, holder et resumé opdateret eller fortæller teamet, at prislisten er ændret."
+      ]
+    },
+    "anywhere": {
+      "title": "På din telefon, på din computer, i ChatGPT",
+      "text": [
+        "Upload fotos direkte fra din telefon til en mappe, og send et dokument gennem telefonens delingsvisning. Med appen Nessie Computer holder en mappe på din egen computer en kopi af dit teams dokumenter i takt, begge veje. Og ChatGPT, Claude og andre AI-apps, du forbinder, kan læse og redigere de samme dokumenter som dig."
+      ]
+    },
+    "try": {
+      "title": "Prøv det på fem minutter",
+      "steps": [
+        "Åbn <strong>Docs</strong>, og vælg <strong>Ny</strong> → <strong>Mappe</strong>. Kald den efter noget, du arbejder på.",
+        "Træk et par filer ind i den: en prisliste, en kontrakt, sidste måneds noter.",
+        "I en samtale beder du din personlige assistent om at læse dem og skrive et resumé på én side i den samme mappe. Se den skrive.",
+        "Åbn resuméet, tryk på <strong>Redigér</strong>, og ændr en linje. Åbn derefter <strong>Versionshistorik</strong> for at se begge versioner.",
+        "Højreklik på resuméet, vælg <strong>Deling…</strong>, og del det med en kollega."
+      ],
+      "after": [
+        "Hvert trin forklares i guiderne: <documents>Dokumenter</documents>, <spreadsheets>Regneark</spreadsheets> og <folderSync>Synkronisér dokumenter til din computer</folderSync>."
+      ]
+    }
+  },
+  "cta": "Tal med os om dine dokumenter"
+}

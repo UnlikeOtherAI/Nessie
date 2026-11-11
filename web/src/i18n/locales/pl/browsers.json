@@ -1,0 +1,55 @@
+{
+  "intro": "Większość oprogramowania, na którym działa twoja firma, nigdy nie została stworzona dla agentów. System rezerwacji, portal zamówień dostawcy, system magazynowy, portal przetargów gminy, portal nieruchomości, Facebook i Instagram twojej firmy: żadne z nich nie ma konektora i większość nigdy nie będzie miała. Agenci Nessie nie potrzebują go. Korzystają z przeglądarki, tak jak każdy w twoim zespole.",
+  "bookingsDemo": {
+    "session": "Logowanie zespołu",
+    "steps": [
+      "Otwarto w sobotę",
+      "Zarezerwowano pokój Faraon, 14:00",
+      "Wysłano potwierdzenie"
+    ],
+    "chip": "Zarezerwowano · rodzina Tanaka powiadomiona"
+  },
+  "where": {
+    "title": "Prawdziwa przeglądarka, w chmurze lub na twoim komputerze",
+    "text": "Każdy zespół ma przeglądarkę w chmurze, z której korzystają jego agenci; każdy agent prowadzi w niej własne karty. Gdy zadanie wymaga czegoś, co działa tylko z twojego biura — systemu w twojej sieci lokalnej albo strony, która ufa wyłącznie twojemu adresowi — agent zamiast tego korzysta z przeglądarki na twoim komputerze, przez zainstalowaną tam aplikację Nessie."
+  },
+  "signIn": {
+    "title": "Zaloguj się raz",
+    "items": [
+      "<strong>Loguje się osoba, a nie agent.</strong> Otwierasz przeglądarkę zespołu z własnej rozmowy, logujesz się na konto jak zawsze i potwierdzasz, że logowanie jest udostępnione zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie.",
+      "<strong>Hasła zostają u ludzi.</strong> Gdy strona prosi o hasło lub kod, wpisujesz je przez bezpieczną kartę wprowadzania danych. Agent nigdy go nie widzi i nie pojawia się ono w rozmowie.",
+      "<strong>Osobiste pozostaje osobiste.</strong> Twoje własne konta — prywatna poczta, bank — to logowanie osobiste, używane tylko w twojej prywatnej rozmowie z własnymi agentami. Nikt inny w zespole nie ma do nich dostępu.",
+      "<strong>Jeden przełącznik na agenta.</strong> Dostęp do przeglądarki to przełącznik w <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta. Agent bez niego nigdy nie otwiera przeglądarki."
+    ]
+  },
+  "control": {
+    "title": "Obserwuj, przejmij, oddaj",
+    "text": "Możesz obserwować przeglądarkę dowolnego agenta podczas pracy, w każdej chwili przejąć kontrolę i ją oddać. Zanim przejdzie na stronę, której nie kazano mu użyć, zapyta. Zrzuty ekranu i pliki, które pobiera, trafiają do Dokumentów, gdzie zespół je widzi. Praca jest w kanale jak każda inna: agent mówi, co zrobił, osoba to koryguje, a od tej pory agent robi to już w ten sposób.",
+    "guide": "<guide>Przewodnik po przeglądarce</guide> omawia każdy przycisk, z obrazkami."
+  },
+  "jobs": {
+    "title": "Do czego zespoły z tego korzystają",
+    "items": [
+      "<strong>Rezerwacje.</strong> Przyjmowanie, przesuwanie i anulowanie rezerwacji w systemie, za który już płacisz.",
+      "<strong>Magazyn i dostawcy.</strong> Odczytywanie stanu w systemie magazynowym i przygotowywanie zamówienia w portalu dostawcy do potwierdzenia przez osobę.",
+      "<strong>Media społecznościowe.</strong> Publikowanie na Facebooku, Instagramie lub TikToku firmy i odpowiadanie na komentarze, zalogowany na konto firmowe.",
+      "<strong>Badania.</strong> Powiedz agentowi, by znalazł każdą gminę w kraju, a on wczyta wszystkie, zmapuje portal przetargów każdej z nich i sprawdza je według harmonogramu, który ustawisz.",
+      "<strong>Wszystko, co wymaga logowania i nie ma API.</strong> Portale nieruchomości, usługi rządowe, strony księgowe, stary panel administracyjny, którego nikt nie chce dotykać."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Logowanie zespołu",
+    "steps": [
+      "Otwarto zamówienie ze środy",
+      "Dodano kotlety, skorupiaki, warzywa",
+      "Zapisano do potwierdzenia przez Toma"
+    ],
+    "chip": "Zamówienie przygotowane · czeka na Toma"
+  },
+  "connectors": {
+    "title": "Gdy istnieje konektor",
+    "text": "Przeglądarka jest wolniejsza niż konektor, a strona może zmienić się pod spodem. Tam, gdzie system oferuje właściwe połączenie — Google Workspace, Xero, HubSpot lub dowolną aplikację z App Store — agenci używają go, a przeglądarki zostawiają na wszystko inne. W twoim własnym oprogramowaniu <employees>cyfrowy pracownik</employees> pracuje na stronie obok osoby, która z niego korzysta.",
+    "see": "Zobacz go w działaniu w <restaurant>restauracji</restaurant>, <escapeRoom>escape roomie</escapeRoom>, <architects>pracowni architektonicznej</architects> lub <shop>sklepie</shop>.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Mire valók a csatlakoztatott források",
+    "text": [
+      "Ha a munkája már a GitHubon, a Jirán, a Linearen vagy a Trellón van, nem kell átköltöztetnie. Csatlakoztassa egy táblához, és az ügyei jegyekként megjelennek ott a Nessie saját jegyei mellett, így az emberek és az ügynökök egyetlen tábláról dolgoznak. Ön dönti el, hogy a tábla csak olvassa-e őket, vagy módosíthatja is."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "A táblán: <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> → <strong>Csatlakoztatott források</strong>.",
+      "Ha egy táblán vannak források, a <strong>Konfigurálás</strong> menü mindegyiket felsorolja a <strong>Szinkronizálás</strong> gombbal, és megmondja, mikor frissült utoljára."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A projekt tagjának kell lennie, vagy a szervezet tulajdonosának vagy adminisztrátorának.",
+      "Olyan fiókra van szüksége a szolgáltatónál, amely látja a munkát. A szinkronizálás Ön nevében fut, így a tábla azt mutatja, amit a fiókja láthat.",
+      "GitHub esetén nyissa meg a fiókmenüt → <strong>Saját beállítások</strong> → <strong>Csatlakoztatott fiókok</strong> → <strong>Projekteszközök</strong>, majd csatlakoztassa a fiókját. Hozzáférés kell a tárolóhoz, és jogosultság a webhookjainak kezeléséhez az élő frissítésekhez. Használhat helyette klasszikus személyes hozzáférési tokent is, a <code>repo</code>, <code>read:project</code> és <code>read:org</code> jogosultságokkal. Az élő frissítésekhez adja hozzá az <code>admin:repo_hook</code> jogosultságot; enélkül a Nessie néhány percenként ellenőrzi a változásokat."
+    ]
+  },
+  "connect": {
+    "title": "Forrás csatlakoztatása",
+    "steps": [
+      "Nyissa meg a <strong>Tábla beállításai…</strong> → <strong>Csatlakoztatott források</strong> menüpontot, és válassza a <strong>Forrás csatlakoztatása</strong> lehetőséget.",
+      "A <strong>Fiók</strong> alatt válasszon egy már csatlakoztatott fiókot, vagy csatlakoztasson egyet: <strong>Bejelentkezés</strong> a szolgáltatónál, kulcs beillesztése, GitHub esetén pedig a saját <strong>Személyes hozzáférési token</strong> beillesztése.",
+      "A <strong>Mit hozzon be</strong> alatt válassza ki a tárolót, a projektet, a táblát vagy a csapatot.",
+      "Válassza a <strong>Forrás hozzáadása</strong> lehetőséget. Elindul az első szinkronizálás, és a munka megjelenik a táblán."
+    ],
+    "after": [
+      "Egy táblához több forrás is tartozhat, a saját Nessie-jegyei pedig mellettük maradnak rajta."
+    ]
+  },
+  "mapping": {
+    "title": "Állapotok, mezők és emberek összepárosítása",
+    "text": [
+      "Az első szinkronizálás után a forrás beállításai megmutatják, mit talált a Nessie, és Ön dönti el, hogy minden rész hová kerüljön:"
+    ],
+    "items": [
+      "<strong>Állapotok</strong>: a szolgáltató minden állapota melyik oszlopszakaszba tartozik. Oszloponként válasszon egy <strong>Alapértelmezettet</strong>, hogy a Nessie-ben egy kártya mozgatásakor tudja, melyik állapotot használja.",
+      "<strong>Mezők</strong>: a szolgáltató minden mezője be van-e importálva, például címkeként, vagy <strong>Nincs importálva</strong>.",
+      "<strong>Emberek</strong>: a szolgáltatónál ki kicsoda a Nessie-ben. Az embereket <strong>e-mail-cím alapján párosítjuk</strong>, ha a szolgáltató megosztja a címet; a többit Ön válassza ki. Aki <strong>Nincs összekötve</strong>, a szolgáltatótól kapott nevét megtartja a kártyán.",
+      "<strong>Írási mód</strong>: a <strong>Csak olvasás</strong> a szolgáltatónál hagyja az irányítást, így az olyan mozgatást, amely megváltoztatná a jegy szakaszát, elutasítjuk. Az <strong>Olvasás és írás</strong> lehetővé teszi, hogy a táblán végzett mozgatás a szolgáltatónál is mozgassa az ügyet, a csatlakoztatást végző fiók nevében."
+    ]
+  },
+  "sync": {
+    "title": "Tartsa naprakészen",
+    "text": [
+      "Minden forrás megmondja, hogyan marad aktuális: <strong>Élő frissítések</strong>, <strong>Ellenőrzés</strong> néhány percenként, vagy <strong>Csak kézi szinkronizálás</strong>. A <strong>Szinkronizálás most</strong> azonnal lekéri a változásokat. Ha valami hibásan működik, a forrás megmondja, mi az, és mellette felajánlja a javítást: <strong>Újracsatlakozás</strong>, <strong>Csatlakozás az én nevemben</strong>, <strong>Az alábbi leképezés szerkesztése</strong> vagy <strong>Újrapróbálkozás most</strong>. A <strong>Szüneteltetés</strong> és a <strong>Folytatás</strong> megállítja, illetve újraindítja a szinkronizálást."
+    ]
+  },
+  "watchers": {
+    "title": "Szóljon az embereknek, ha a csatlakoztatott munka változik",
+    "text": [
+      "A <strong>Tábla beállításai…</strong> → <strong>Figyelők</strong> menüpont megnevezi azokat az embereket, akik riasztást kapnak, ha egy csatlakoztatott jegyet a szolgáltatónál áthelyeznek vagy újra hozzárendelnek az első importálás után. A Nessie-ben végzett módosítások és a Nessie saját jegyei nem riasztják őket."
+    ]
+  },
+  "linear": {
+    "title": "Linear-csapatok több táblán",
+    "text": [
+      "Egy Linear-kapcsolat egy teljes csapatot vagy kiválasztott Linear-projekteket importálhat, és minden projektet a saját táblájára küldhet, ebben a projektben vagy egy másikban. Ezt csak az a személy állíthatja be, aki a Linear-fiókot csatlakoztatta. Ezeken a táblákon a Linear kezeli az oszlopokat: a nevüket, a sorrendjüket és az új állapotokat a Linear határozza meg, a mozgatások pedig a pontos Linear-állapotot használják."
+    ]
+  },
+  "remove": {
+    "title": "Forrás eltávolítása",
+    "text": [
+      "Válassza a forrásnál az <strong>Eltávolítás</strong> lehetőséget. A jegyei közönséges jegyekként maradnak a táblán, és nem frissülnek tovább. A szolgáltatónál semmi sem törlődik."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Kész</strong>: a szinkronizálás rendben működik.",
+      "<strong>Szüneteltetve</strong>: a szinkronizálás leáll, amíg valaki folytatja.",
+      "<strong>A szolgáltató már nem fogadja el ezt a kapcsolatot</strong>: jelentkezzen be újra az <strong>Újracsatlakozás</strong> gombbal.",
+      "<strong>A fiók tulajdonosa már nem aktív tag</strong>: valaki más csatlakoztatja a <strong>Csatlakozás az én nevemben</strong> gombbal.",
+      "<strong>A leképezésében döntést igénylő elem van</strong>: egy új állapotnak vagy mezőnek helyet kell kapnia.",
+      "<strong>A szinkronizálás folyamatosan hibázik</strong>: próbálja az <strong>Újrapróbálkozás most</strong> gombot; ha továbbra is hibázik, ellenőrizze a fiók hozzáférését a szolgáltatónál."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy csatlakoztatott jegy megmutatja a szolgáltató kulcsát, és egy hivatkozást a hibához.",
+      "Csak olvasási módban a szolgáltató birtokolja a jegy állapotát, felelősét és címét. A Nessie-ben írt megjegyzések a Nessie-ben maradnak.",
+      "A prioritás és az egyéni mezők nem íródnak vissza a szolgáltatóhoz.",
+      "A GitHub Projects táblák csak olvashatók.",
+      "Egy tábla törlésekor felajánljuk, hogy a forrásait a jegyeivel együtt egy másik táblára mozgassa; lásd: <boards>Táblák és jegyek</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Új GitHub-hibák besorolása",
+    "text": [
+      "Kérje meg a CTO-t vagy az Ügynöktervezőt, hogy sorolja be a csatlakoztatott GitHub-tárolóból érkező új hibákat. Mondja meg, melyik táblát használják, hogyan válasszák ki a címkéket és a prioritást, és mikor lehet egy duplikátumot lezárni. Például: „Az új Kelpie-hibáknál adjon címkét a bugoknak és a funkciókéréseknek, állítson be prioritást, és kapcsolja össze, majd zárja le a valódi duplikátumokat. A bizonytalan duplikátumokat hagyja nyitva. Csak besorolás; semmit ne valósítson meg.” Az ügynök maga azonosítja a projektet, a tárolót és a saját azonosítóját; Önnek nem kell belső azonosítókat megadnia."
+    ],
+    "steps": [
+      "Csatlakoztassa a tárolót a <strong>Tábla beállításai…</strong> → <strong>Csatlakoztatott források</strong> menüpontban, <strong>Olvasás és írás</strong> móddal. A Nessie regisztrálja az élő frissítéseket, ha a csatlakoztatott GitHub-fiók engedélyezi a webhookokat.",
+      "A szabályt szervezeti tulajdonosnak vagy adminisztrátornak kell kérnie. Közvetlen beszélgetésben a CTO beállíthatja a saját triggereit, ha a tulajdonosa engedélyezte a <strong>Projektüzemeltető</strong> jogosultságát. Vagy kérje meg az Ügynöktervezőt, hogy állítsa be a CTO-t. A CTO-nak már a projekt valamelyik nyilvános csatornájának tagjának kell lennie, és rendelkeznie kell a szükséges jegyeszközökkel.",
+      "Az ügynök egy hivatkozással válaszol a mentett triggerre. Nyissa meg, hogy ellenőrizze a tárolót, az utasításokat és a célt. Ugyanez a szabály az <strong>Admin</strong> → <strong>Automatizálás</strong> alatt található, <strong>Új GitHub-hiba</strong> eseménnyel. Ott szüneteltetheti vagy szerkesztheti, vagy kérje az ügynöktől."
+    ],
+    "after": [
+      "A szabályt Ön is beállíthatja: <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Új trigger</strong>. Válassza ki az ügynököt, az <strong>Esemény</strong> mezőt, majd az <strong>Új GitHub-hiba</strong> lehetőséget.",
+      "Csak azok a hibák számítanak, amelyek a szabály telepítése után jöttek létre. A régebbi hibák, megjegyzések, szerkesztések és az ismételt webhook-kézbesítések importálása nem indít újabb besorolást. Minden beérkező hiba saját beszélgetést kap a kiválasztott csatornában.",
+      "Az ügynök összevetheti a projekt jegyeivel, és módosíthatja a beérkező hiba címkéit, prioritását, megjegyzéseit és lezárt állapotát. A címkék, a megjegyzések és a lezárás visszaíródnak a GitHubra. A prioritás a Nessie-ben marad. A besorolás nem ad az ügynöknek számítógép-hozzáférést, és nem indít megvalósítási munkát."
+    ]
+  }
+}

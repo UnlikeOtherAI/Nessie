@@ -67,7 +67,7 @@
     "heading": "6. Les teves dades i de qui són",
     "ownership": "<strong>El teu contingut continua sent teu.</strong> Els missatges, els fitxers, els documents, les tasques, la configuració dels agents i tota la resta que introdueixes a Nessie són teus. No en reclamem la propietat i no ho venem.",
     "processing": "El tractem per fer funcionar el servei: per emmagatzemar-lo i lliurar-lo, per enviar-lo al proveïdor de models amb què estigui configurat el teu desplegament quan un agent s’executa, per indexar-lo perquè els agents i la cerca el puguin trobar, i per mantenir el registre d’auditoria i el registre de costos sobre els quals es fonamenta el producte. Què passa amb les dades personals i qui més hi accedeix s’explica a la <privacy>política de privadesa</privacy>.",
-    "selfHosted": "Si allotges Nessie tu mateix, nosaltres no en tenim res. És a la teva infraestructura i no ho veiem mai."
+    "selfHosted": "Les empreses que allotgen la plataforma Nessie a la seva pròpia infraestructura no ens confien cap d’aquestes dades. Són a la infraestructura de la seva organització i no les veiem mai. Instal·lar Nessie Computer no vol dir que allotgis la plataforma."
   },
   "agents": {
     "heading": "7. Empleats d’IA i de què ets responsable",

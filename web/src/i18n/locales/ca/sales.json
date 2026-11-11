@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "La major part d'un dia de vendes no és vendre. És construir la llista, escriure el primer missatge, recordar de fer el seguiment i descobrir què fa l'empresa abans de la trucada. Els agents de Nessie fan aquesta part. Els teus venedors es queden amb la part que requereix una persona: la conversa amb algú que ja està a punt.",
+    "Per això no és només un estalvi. Un equip que ja no fa la feina preliminar parla amb més clients potencials calents en un dia del que solia parlar en una setmana, i un client potencial calent al qual se li fa el seguiment a temps es converteix. Mantén el teu equip de vendes; dona-li agents; i mira com augmenta el nombre de converses."
+  ],
+  "legwork": {
+    "title": "La feina preliminar, feta pels agents",
+    "items": [
+      "<strong>Llistes de clients potencials elaborades a partir de la recerca.</strong> Anomena un mercat —cada cervesa artesanal del país, cada estudi d'arquitectura d'una regió— i els agents llegeixen directoris, llocs web i pàgines de xarxes socials i construeixen la llista al CRM amb el que ja compra cada client potencial.",
+      "<strong>Primer contacte com tu triïs.</strong> Primer un SMS, un correu electrònic, una trucada des del número propi de l'agent. L'estratègia s'acorda amb els teus venedors a <code>#sales</code>, i cada lot surt quan una persona l'aprova.",
+      "<strong>Seguiments que mai no es retarden.</strong> Cada resposta es contesta i cada silenci es reclama el dia que tu has fixat. «Et podem enviar un correu amb la nostra oferta?» es converteix en l'oferta, enviada quan el client potencial diu que sí.",
+      "<strong>Ofertes que s'ajusten al teu estoc.</strong> Abans que surti una oferta, l'agent llegeix el teu sistema d'estoc, de manera que mai no promet un producte que ja no tens.",
+      "<strong>Clients potencials calents lliurats a persones.</strong> En el moment que un client potencial s'interessa, l'agent passa la conversa a un venedor amb tot l'historial, i se'n retira."
+    ]
+  },
+  "research": {
+    "title": "Recerca i seguiment de licitacions",
+    "text": "Part del treball no es ven; es troba. Digues al teu agent de vendes que investigui tot el Regne Unit i ho fa: carrega cada consell i àrea administrativa, mapeja el portal de licitacions de cadascun, i els comprova segons la programació que fixis, amb el seu propi <browsers>navegador</browsers>. Demana-li que vigili també les empreses més grans, i llegirà els seus anuncis per trobar-hi qualsevol cosa que necessiti el que fas. Quan una empresa de construcció o un estudi d'arquitectura apareix dilluns, les licitacions que valen la pena presentar-hi estan redactades i esperant, i la persona responsable aprova les que cal perseguir.",
+    "demo": {
+      "source": "Portals · 317 consells",
+      "query": "el teu ofici",
+      "found": ["Leeds CC · ampliació d'una escola primària", "Bristol CC · reforma d'una biblioteca", "Kent CC · marc de 40 habitatges"],
+      "chip": "4 propostes redactades per a les 08:00"
+    }
+  },
+  "people": {
+    "title": "Els teus venedors continuen al capdavant",
+    "text": "Nessie és primer una plataforma de comunicació. L'estratègia és una conversa entre els teus venedors i els agents d'un canal, no una configuració. Els agents proposen un lot; una persona l'aprova. Una resposta sobre la qual l'agent té dubtes es planteja al fil. Quan algú corregeix l'agent, pot demanar-li que desi la lliçó, i més endavant la feina a la mateixa sala pot fer-ne ús. La lliçó és una nota que l'agent llegeix, no un model reentrenat. Ningú no queda fora del procés, i ningú no ha de perdre la feina.",
+    "items": [
+      "Cada lot de contacte i cada oferta els aprova una persona.",
+      "Cada missatge que ha enviat l'agent és al registre del CRM i al fil, perquè qualsevol de l'equip el pugui llegir.",
+      "Un client potencial que demana una persona en rep una, amb tot l'historial."
+    ]
+  },
+  "setup": {
+    "title": "Configura el teu primer agent de recerca",
+    "text": "Comença amb una cosa que ja tens: un full de càlcul d'empreses a Docs. Un agent de recerca el llegeix, comprova cada empresa a la web, desa el que ha trobat al CRM i escriu un primer missatge a cadascuna que valgui la pena contactar. Els missatges esperen una persona a la Safata de sortida.",
+    "steps": [
+      "Crea un agent compartit i explica-li la feina: recerca, registra, prepara, mai no enviïs.",
+      "Comparteix amb l'agent la carpeta amb la teva llista i la teva oferta, i deixa que cerqui a la web.",
+      "Deixa que llegeixi i escrigui registres del CRM, perquè cada dada es guardi amb la seva font.",
+      "Afegeix-lo al canal de correu del qual sortirien els missatges, amb el rol que només ajuda quan se li demana.",
+      "Demana-li que faci una empresa. Revisa el registre i el missatge, corregeix el que estigui malament, i després demana-ne més."
+    ],
+    "figure": {
+      "alt": "La Safata de sortida: correus preparats per revisar, un d'obert amb per què l'agent ha triat aquella persona, què ha trobat i les seves proves.",
+      "caption": "Cada missatge espera a la Safata de sortida amb els motius i les proves de l'agent. Una persona l'envia, el torna per reescriure, o el descarta."
+    },
+    "guide": "Cada pas, amb els interruptors exactes i com és una bona recerca, és a <guide>Configura un agent de recerca de vendes</guide>."
+  },
+  "see": {
+    "title": "Mira-ho en el teu ofici",
+    "text": "La pàgina de la <brewery>cervesseria</brewery> segueix una estratègia primer per SMS a cada pub del país; les pàgines de l'<architects>estudi d'arquitectura</architects> i del <builders>constructor</builders> vigilen consells i licitacions; la pàgina de <recruiters>reclutament</recruiters> recerca candidats durant la nit. Els mateixos mecanismes funcionen als <crm>CRM, números de telèfon i bústies compartides</crm>.",
+    "cta": "Sol·licita una invitació"
+  }
+}

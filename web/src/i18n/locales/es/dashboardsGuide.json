@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los paneles",
+    "text": [
+      "Un panel muestra cifras en directo de los servicios que conecta un proyecto y de los propios tickets del proyecto: fallos por día, incidencias abiertas, cuánto trabajo se terminó cada semana. Los datos conectados pueden actualizarse según una programación, cada widget indica la antigüedad de sus cifras, y todas las personas del proyecto leen el mismo panel, así que nadie reconstruye un informe para responder dos veces la misma pregunta."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Paneles</strong>. La página enumera los paneles del proyecto, con <strong>Buscar paneles</strong> encima de la lista.",
+      "La <strong>Vista general</strong> del proyecto tiene un mosaico <strong>Paneles</strong> que abre la misma lista, y un mosaico en directo para cada panel con su nombre debajo. Elige un mosaico para abrir ese panel.",
+      "En una conversación, un panel que muestra un agente aparece como una pequeña vista previa en directo dentro del mensaje. Elige la vista previa para abrir el panel junto a la conversación; consulta <share>Compartir uno en una conversación</share>.",
+      "En un panel abierto, <strong>Diseñador de paneles</strong> abre la conversación en la que se construye y se cambia el panel."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Necesitas un proyecto; consulta <projects>Proyectos</projects>. Los miembros del proyecto, así como los propietarios y administradores de la organización, pueden crear un panel en él.",
+      "Para obtener cifras de otro servicio, ten a mano la dirección web de la API del servicio y, si el servicio la pide, un token. Un panel de los tickets del propio proyecto no necesita ninguna de las dos cosas."
+    ]
+  },
+  "build": {
+    "title": "Constrúyelo con el Diseñador de paneles",
+    "text": [
+      "El Diseñador de paneles es un agente que construye paneles. Describes lo que quieres vigilar; él encuentra los datos y organiza los widgets."
+    ],
+    "steps": [
+      "Abre los <strong>Paneles</strong> del proyecto y elige <strong>Pedir al Diseñador de paneles</strong>. En un proyecto sin paneles todavía, <strong>Iniciar un chat de panel</strong> hace lo mismo. Un panel nuevo se abre con la conversación del Diseñador de paneles junto a él.",
+      "Di con palabras sencillas lo que quieres ver y de dónde proceden las cifras. Por ejemplo: «Muestra los fallos por día y las incidencias abiertas más comunes de nuestro rastreador de errores en https://errors.example.com/api», o «¿Cuántos tickets terminamos cada semana este trimestre?».",
+      "El Diseñador de paneles lee los datos, comprueba lo que devuelven, construye el panel y le pone un nombre. Cuando necesita algo de ti, te lo pregunta.",
+      "Cuando el panel está listo, el Diseñador de paneles lo muestra en la conversación como vista previa en directo y te dice lo que ha construido. El panel junto a la conversación se va completando a medida que se añade cada widget.",
+      "Para cambiar algo, dilo en la misma conversación: «haz la tendencia más alta», «pon las tablas una al lado de la otra», «añade una tarjeta para las incidencias abiertas». El panel cambia en el mismo sitio."
+    ],
+    "after": [
+      "También puedes adjuntar un archivo CSV, JSON o Excel y pedir un panel a partir de él. Un archivo importado no se actualiza: el panel muestra el archivo tal como estaba cuando lo adjuntaste.",
+      "La conversación pertenece al panel. Su encabezado indica <strong>Compartido con todas las personas que pueden acceder a este panel</strong>: todas pueden leerla y escribir en ella. Vuelve a abrirla en cualquier momento con <strong>Diseñador de paneles</strong> en la parte superior del panel.",
+      "Mientras <strong>Seguir cambios</strong> está activado, el panel destaca los widgets que acaban de cambiar y se desplaza hasta el primero. Desactívalo en la parte superior del panel si prefieres quedarte donde estás."
+    ]
+  },
+  "widgets": {
+    "title": "Qué puede mostrar un panel",
+    "text": [
+      "Un panel está formado por widgets, y cada tipo responde a una pregunta. Pídelos con estas palabras o con las tuyas."
+    ],
+    "items": [
+      "<strong>Tarjeta numérica</strong>: cuál es el número ahora. Una tarjeta también puede mostrar cuánto cambió frente a un periodo anterior, una pequeña línea de tendencia bajo el número, un icono y una línea de detalle. El cambio es verde cuando es una buena noticia y rojo cuando no lo es, así que una caída de errores aparece en verde.",
+      "<strong>Tendencia</strong>: cómo se movió un número a lo largo del tiempo, dibujado como línea, como área rellena o como una columna por cada periodo, como un día.",
+      "<strong>Desglose</strong>: cómo se reparte un número entre categorías, en barras ordenadas con cada etiqueta y valor escritos.",
+      "<strong>Composición</strong>: la parte que supone cada categoría, en forma de anillo.",
+      "<strong>Objetivo</strong>: lo cerca que está el valor actual de su objetivo.",
+      "<strong>Correlación</strong>: cómo se relacionan dos medidas, en un gráfico de puntos.",
+      "<strong>Tabla</strong>: los propios registros. Una celda puede ser un enlace que abre el registro en una pestaña nueva, una etiqueta de estado de color, o un número con una barra al lado que muestra su tamaño frente al mayor de la columna. Una tabla que contiene más filas de las que muestra indica cuántas más hay.",
+      "<strong>Estado</strong>: si algo está <strong>Correcto</strong>, en <strong>Aviso</strong> o <strong>Fallando</strong>, y desde cuándo."
+    ],
+    "after": [
+      "El Diseñador de paneles también puede poner una nota breve en la parte superior de un panel, y una pequeña etiqueta de estado junto al título de un widget."
+    ]
+  },
+  "arrange": {
+    "title": "Ordénalo tú mismo",
+    "steps": [
+      "Abre el panel y elige <strong>Editar</strong>. El fondo se convierte en una cuadrícula de puntos.",
+      "Arrastra un widget por su borde superior para moverlo. Los widgets se ajustan a la cuadrícula, y los demás se desplazan para dejar sitio.",
+      "Arrastra el borde derecho, el borde inferior o la esquina inferior derecha de un widget para cambiar su tamaño. Cada tipo de widget tiene un tamaño mínimo y uno máximo.",
+      "Elige <strong>Listo</strong>."
+    ],
+    "after": [
+      "La disposición se guarda al terminar cada arrastre o cambio de tamaño: la línea bajo el título dice <strong>Guardando…</strong>, y luego <strong>Guardado</strong>. <strong>Listo</strong> solo sale de la edición, así que no hay nada que guardar ni descartar. Si otra persona cambió el panel mientras lo ordenabas, la línea indica <strong>Actualizado por otra persona hace un momento</strong> y el panel se recarga con su cambio.",
+      "Un panel mantiene una disposición distinta para pantallas anchas, medianas y de ancho de teléfono. Ordenas la que estás viendo.",
+      "<strong>Historial</strong> abre <strong>Versiones</strong>, la lista de cambios del panel: cuándo se hizo cada uno, qué cambió y si lo hizo un agente. Una sesión de reordenación cuenta como una versión. La lista es un registro; no tiene ningún control para volver a una versión anterior.",
+      "Un panel abierto junto a una conversación se ordena de la misma forma, con <strong>Editar disposición</strong> y <strong>Listo</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Añade un widget tú mismo",
+    "text": [
+      "Puedes añadir widgets a mano en cualquier panel que puedas cambiar. Para empezar desde cero, elige <strong>Panel en blanco</strong> en los <strong>Paneles</strong> del proyecto; el panel nuevo se abre y dice <strong>Todavía no hay widgets</strong>."
+    ],
+    "steps": [
+      "Elige <strong>Editar</strong> y luego <strong>Añadir widget</strong>. En un panel sin widgets todavía, <strong>Añade un widget tú mismo</strong> hace ambas cosas.",
+      "El panel <strong>Añadir un widget</strong> enumera los ocho tipos, cada uno con la pregunta que responde: <strong>Tarjeta numérica</strong>, por ejemplo, con «¿Cuál es el número ahora?». Elige uno. <strong>← elegir otro tipo</strong> te lleva de vuelta a la lista.",
+      "Ponle al widget un <strong>Título</strong> y elige su <strong>Fuente de datos</strong> entre las fuentes que ya están conectadas.",
+      "Elige las columnas que lee el widget. El panel solo pide lo que necesita cada tipo y ofrece solo columnas del tipo adecuado: un <strong>Valor</strong>; para una tendencia, su <strong>Eje temporal</strong>; para un desglose o una composición, su <strong>Categoría</strong>; para un objetivo, el <strong>Valor actual</strong> y el <strong>Valor objetivo</strong>; para una correlación, el <strong>Valor X</strong> y el <strong>Valor Y</strong>; para un estado, la <strong>Columna de estado</strong>. Una tabla toma las seis primeras columnas de la fuente.",
+      "En una tarjeta numérica, elige un <strong>Icono de tarjeta</strong> si lo quieres. Define el <strong>Tono</strong> como <strong>Neutro</strong>, <strong>Acento</strong>, <strong>Información</strong>, <strong>Éxito</strong>, <strong>Aviso</strong> o <strong>Peligro</strong> cuando el color deba decir algo sobre el número.",
+      "Elige <strong>Añadir widget</strong>. El widget aparece al final del panel; arrástralo hasta donde corresponda."
+    ],
+    "after": [
+      "El panel añade un widget en su forma más sencilla y usa fuentes que ya existen. Para conectar una fuente nueva, cambiar o quitar un widget, o añadir una comparación con un periodo anterior, una línea de tendencia en una tarjeta, columnas en lugar de una línea, o etiquetas de estado en una tabla, pídeselo al Diseñador de paneles."
+    ]
+  },
+  "upToDate": {
+    "title": "Mantenlo al día",
+    "text": [
+      "Un servicio conectado puede volver a leerse según una programación. Dile al Diseñador de paneles con qué frecuencia: «actualiza las cifras de errores cada 15 minutos». Una fuente sin programación conserva las cifras de su última lectura. Cada widget muestra cuándo se obtuvieron sus cifras, y dice <strong>Obsoleto</strong> cuando son demasiado antiguas.",
+      "Para un trabajo que es más que volver a leer un servicio, como contar cada lunes los tickets terminados de la semana y actualizar el panel, pide al Diseñador de paneles, en la conversación del panel, una actualización programada, y di qué debe hacer y cuándo.",
+      "Las actualizaciones programadas aparecen en la sección <strong>Disparadores</strong> de la conversación, bajo <strong>Programaciones</strong>, cada una con sus instrucciones. La lista es de solo lectura. Para cambiar o cancelar una actualización que pediste, pídelo en la conversación.",
+      "Una actualización programada se ejecuta con los permisos de la persona que la pidió, y se vuelven a comprobar antes de cada ejecución."
+    ]
+  },
+  "token": {
+    "title": "Conecta un servicio que necesita un token",
+    "steps": [
+      "Dile al Diseñador de paneles qué servicio quieres y que necesita un token. No pegues el token en la conversación.",
+      "El Diseñador de paneles configura la conexión y después publica una tarjeta con un campo bloqueado para el token.",
+      "Pega el token en el campo y envía la tarjeta. El campo muestra puntos mientras escribes."
+    ],
+    "after": [
+      "El token va directamente a la conexión. Nunca se vuelve a mostrar: ni a ti, ni al Diseñador de paneles, ni a nadie que lea la conversación, que solo registra que se proporcionó un token. Para sustituir un token, pide al Diseñador de paneles una tarjeta nueva."
+    ]
+  },
+  "share": {
+    "title": "Compartir uno en una conversación",
+    "text": [
+      "El Diseñador de paneles puede mostrar un panel en una conversación del propio proyecto del panel. Todas las personas que lean ven una pequeña vista previa en directo en el mensaje, con los mismos widgets y las mismas cifras que el panel completo.",
+      "Elige la vista previa para abrir el panel a tamaño completo junto a la conversación, que sigue siendo usable a su lado. Debajo del panel, <strong>Notas de origen</strong> indica de dónde proceden los datos. <strong>Cerrar el espacio del panel</strong> lo cierra; en un teléfono, vuelve atrás para regresar a la conversación.",
+      "Mostrar un panel no da acceso a nadie que no lo tuviera. La vista previa carga el panel por separado para cada lector, así que quien no puede abrir el panel ve en su lugar <strong>Panel no disponible: es posible que ya no tengas acceso.</strong>, y ninguna de sus cifras."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "items": [
+      "<strong>En directo</strong>, con una hora: las cifras están al día. La hora es cuándo se obtuvieron por última vez, como «hace un momento» o «hace 5 min». Una tarjeta estrecha solo muestra el punto de color; pasa el cursor sobre él para leer el texto.",
+      "<strong>Obsoleto</strong>, con una hora: las cifras son más antiguas de lo que deberían, porque la fuente no se ha actualizado durante demasiado tiempo. Siguen siendo las últimas obtenidas, y el widget aparece atenuado.",
+      "<strong>Instantánea</strong>, con una hora: una copia de las cifras tal como estaban en ese momento. Una instantánea no se actualiza.",
+      "<strong>No se devolvieron datos</strong>: la última actualización funcionó y el servicio no envió filas.",
+      "<strong>Error al actualizar</strong>, con una hora: la última actualización no funcionó, y el widget muestra las cifras de la hora indicada. <strong>Reintentar</strong> lo vuelve a intentar.",
+      "<strong>Datos no disponibles</strong>: la actualización no funcionó y no hay cifras anteriores que mostrar.",
+      "<strong>Esperando su primera actualización</strong>: la fuente todavía no ha obtenido nada.",
+      "<strong>No puedes ver estos datos</strong>: puedes abrir el panel, pero no tienes acceso a los datos detrás de este widget. Pregunta al propietario del panel.",
+      "<strong>No se puede mostrar este widget</strong>: Nessie no puede dibujar el widget a partir de sus datos tal como están, por ejemplo porque el servicio ahora devuelve columnas distintas.",
+      "<strong>Correcto</strong>, <strong>Aviso</strong>, <strong>Fallando</strong>, <strong>Desconocido</strong>: lo que indica un widget de estado. <strong>Desconocido</strong> significa que el servicio devolvió un valor que el widget no sabe interpretar.",
+      "<strong>Seguir cambios</strong>: resalta los widgets que acaban de cambiar y se desplaza hasta el primero.",
+      "<strong>creado por un agente</strong>: en la lista de paneles, uno que creó un agente."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un panel pertenece a un solo proyecto. Los miembros del proyecto, así como los propietarios y administradores de la organización, pueden abrirlo y abrir su conversación. Nadie de otro equipo lo ve.",
+      "Cambiar un panel es tarea de quien lo creó y de los propietarios y administradores de la organización.",
+      "Cuando un proyecto se archiva, sus paneles siguen pudiéndose leer, pero nadie puede editarlos y conservan los datos que tenían hasta que el proyecto se restaure.",
+      "Un panel solo se construye con los ocho tipos de widget. No puede ejecutar código a medida, cargar otra web dentro de sí ni tomar sus propios colores y estilos; los colores proceden del conjunto propio de Nessie.",
+      "Para eliminar un panel, elige <strong>Editar</strong> y luego <strong>Eliminar panel</strong>, y confirma. Esto elimina de forma definitiva el panel, su conversación compartida y sus actualizaciones programadas. El botón solo está para las personas autorizadas a eliminarlo."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Un panel llamado Fiabilidad. Una nota recorre la parte superior. Debajo hay cuatro tarjetas numéricas: eventos de error y fallos, cada una con una pequeña línea de tendencia bajo el número, y luego incidencias abiertas y versiones con errores. Bajo las tarjetas, un gráfico de columnas de fallos por día se sitúa junto a barras ordenadas de errores por proyecto. Abajo empiezan dos tablas: las incidencias abiertas más comunes, con una barra junto a cada recuento de eventos, y las incidencias nuevas y reabiertas, con una etiqueta de estado de color en cada fila.",
+      "caption": "Un panel construido por el Diseñador de paneles: una nota, cuatro tarjetas numéricas, una tendencia, un desglose y dos tablas."
+    },
+    "phone": {
+      "alt": "El mismo panel Fiabilidad en un teléfono, en una sola columna: la nota, después las tarjetas numéricas de eventos de error y fallos, cada una con su línea de tendencia, y de incidencias abiertas y versiones con errores.",
+      "caption": "En un teléfono, los widgets se apilan en una sola columna."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "product": {
     "title": "Agħti lil kull prodott l-aġent tas-sit tiegħu",
-    "text": "Site Agent Toolbox jgħaqqad aġent ma’ prodott web li t-tim tiegħek juża. F’Nessie Admin toħloq installazzjoni għal dak il-prodott, tikkonfigura l-konnessjoni tiegħu u tikkopja s-snippet tiegħu stess fis-sit. Tista’ żżid installazzjoni oħra għal prodott ieħor mingħajr ma taqsam il-konnessjoni tiegħu, in-noti tas-setup jew l-aċċess għas-sit."
+    "text": "Site Agent Toolbox jgħaqqad aġent ma’ prodott web li t-tim tiegħek juża. F’Nessie Amministrazzjoni toħloq installazzjoni għal dak il-prodott, tikkonfigura l-konnessjoni tiegħu u tikkopja s-snippet tiegħu stess fis-sit. Tista’ żżid installazzjoni oħra għal prodott ieħor mingħajr ma taqsam il-konnessjoni tiegħu, in-noti tas-setup jew l-aċċess għas-sit."
   },
   "can": {
     "title": "X’jista’ jagħmel l-aġent",
@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Kif tibda",
-    "text": "F’Nessie Admin, iftaħ Site agents għat-tim magħżul, irreġistra l-origin sigur eżatt tas-sit u kkopja l-iskript tal-installazzjoni tiegħu. Żid dak l-iskript wieħed mas-sit biex turi ċ-chat. Nessie tuża l-istess integrazzjoni fil-Help drawer tagħha, fejn in-nies jistgħu jaqilbu bejn l-għajnuna tal-paġna u Chat.",
+    "text": "F’Nessie Amministrazzjoni, iftaħ Aġenti tas-sit għat-tim magħżul, irreġistra l-origin sigur eżatt tas-sit u kkopja l-iskript tal-installazzjoni tiegħu. Żid dak l-iskript wieħed mas-sit biex turi ċ-chat. Nessie tuża l-istess integrazzjoni fil-kaxxa tal-għajnuna tagħha, fejn in-nies jistgħu jaqilbu bejn l-għajnuna tal-paġna u Chat.",
     "setUp": "Waqqaf aġent tas-sit"
   }
 }

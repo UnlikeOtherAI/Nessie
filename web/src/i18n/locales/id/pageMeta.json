@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Dokumentasi",
+    "categories": {
+      "agents": {
+        "label": "Agen",
+        "summary": "Buat agen, ajak bicara dengan mereka, dan minta mereka bekerja sesuai jadwal dan peristiwa."
+      },
+      "projects": {
+        "label": "Proyek dan papan",
+        "summary": "Atur pekerjaan ke dalam proyek, papan, dan tiket, lalu pantau di dasbor."
+      },
+      "documents": {
+        "label": "Dokumen",
+        "summary": "Tulis, bagikan, dan sinkronkan dokumen serta lembar kerja dengan orang dan agen."
+      },
+      "clients": {
+        "label": "Klien dan penjualan",
+        "summary": "Jawab pelanggan di setiap saluran, kelola CRM, dan hubungi daftar kontak."
+      },
+      "computers": {
+        "label": "Komputer",
+        "summary": "Berikan agen komputer sungguhan, dan jalankan mereka dengan model AI yang sudah Anda miliki."
+      },
+      "connect": {
+        "label": "Pasang dan hubungkan",
+        "summary": "Pasang Nessie, gunakan API-nya, dan hubungkan ChatGPT, Claude, dan alat MCP."
+      }
+    },
+    "menu": {
+      "expand": "Tampilkan halaman di {{category}}"
+    },
+    "search": {
+      "label": "Telusuri dokumentasi",
+      "placeholder": "Telusuri dokumentasi",
+      "noResults": "Tidak ada hasil di dokumentasi untuk “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Tim penjualan",
+      "title": "Tim penjualan Anda, dengan agen yang menangani pekerjaan awal",
+      "summary": "Agen menyusun daftar prospek, menghubungi mereka untuk pertama kali, dan menindaklanjuti. Tim penjualan Anda berbicara dengan prospek yang sudah tertarik."
+    },
+    "crm": {
+      "navLabel": "CRM dan kanal pelanggan",
+      "title": "CRM dan semua kanal pelanggan, bersama agen Anda",
+      "summary": "Satu CRM untuk manusia dan agen, dengan chat situs web, pesan teks, Facebook, Instagram, kotak masuk bersama, buletin, dan media sosial."
+    },
+    "employees": {
+      "navLabel": "Karyawan digital",
+      "title": "Karyawan digital di dalam perangkat lunak Anda",
+      "summary": "Satu potongan kode menempatkan agen Nessie di aplikasi web atau panel admin yang sudah digunakan tim Anda."
+    },
+    "browsers": {
+      "navLabel": "Agen dengan browser",
+      "title": "Agen yang menggunakan browser seperti orang lain",
+      "summary": "Masuk ke akun sekali, lalu agen dapat bekerja di situs web bisnis Anda, baik tersedia konektor maupun tidak."
+    },
+    "docs": {
+      "navLabel": "Ikhtisar",
+      "title": "Dokumentasi Nessie",
+      "summary": "Cara menggunakan Nessie dan agennya, serta menyiapkan dan menghubungkannya ke alat yang sudah Anda gunakan."
+    },
+    "installation": {
+      "navLabel": "Hosting perusahaan",
+      "title": "Hosting Nessie untuk pelanggan perusahaan",
+      "summary": "Deploy platform Nessie di infrastruktur organisasi Anda untuk penggunaan perusahaan. Untuk menghubungkan komputer pribadi atau tim, instal Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API yang digunakan setiap klien Nessie dan cara melakukan autentikasi."
+    },
+    "connect": {
+      "navLabel": "Hubungkan ChatGPT dan Claude",
+      "title": "Hubungkan ChatGPT, Claude, dan aplikasi AI lainnya",
+      "summary": "Tambahkan Nessie ke ChatGPT, Claude, Claude Code, atau klien MCP lain, lalu tentukan tindakan yang boleh dilakukan atas nama Anda."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP dan alat yang terhubung",
+      "summary": "Hubungkan Nessie ke server MCP, lalu pasangkan agen eksternal agar dapat bekerja di Nessie atas nama Anda."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Berikan agen komputer sungguhan untuk digunakan — di Linux, macOS, atau Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instal Nessie Computer",
+      "title": "Siapkan Nessie Computer",
+      "summary": "Instal, pasangkan, dan kelola komputer yang bekerja dengan agen Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Browser",
+      "title": "Bekerja bersama browser agen",
+      "summary": "Pantau browser agen dari percakapan, buka di jendelanya sendiri, dan ambil alih kapan pun diperlukan."
+    },
+    "docsClients": {
+      "navLabel": "Kotak masuk Klien",
+      "title": "Layani pelanggan di kotak masuk Klien",
+      "summary": "Balas, tugaskan, dan selesaikan percakapan pelanggan dari semua kanal, dengan bantuan agen Anda."
+    },
+    "docsCrm": {
+      "navLabel": "Kontak dan CRM",
+      "title": "Kontak dan CRM",
+      "summary": "Tambahkan dan impor kontak, susun daftar, serta kelola catatan orang dan bisnis yang Anda layani."
+    },
+    "docsChannels": {
+      "navLabel": "Kanal pelanggan",
+      "title": "Hubungkan kanal pelanggan",
+      "summary": "Satukan chat situs web, Facebook, Instagram, email bersama, dan pesan teks di Klien, lalu tentukan siapa yang menjawab."
+    },
+    "docsNewsletters": {
+      "navLabel": "Buletin dan formulir",
+      "title": "Buletin, formulir pendaftaran, dan formulir kontak",
+      "summary": "Buat dan kirim buletin ke daftar kontak, lihat hasilnya, serta kumpulkan pendaftaran dan pesan di situs web Anda."
+    },
+    "docsOutreach": {
+      "navLabel": "Penjangkauan dan Kotak Keluar",
+      "title": "Penjangkauan dan Kotak Keluar",
+      "summary": "Kirim satu pesan lewat teks atau email ke seluruh daftar, lalu periksa pesan yang disiapkan agen sebelum dikirim."
+    },
+    "projectManagement": {
+      "navLabel": "Manajemen proyek",
+      "title": "Manajemen proyek bersama agen di papan",
+      "summary": "Kelola papan dan tiket bersama manusia dan agen. Semua pekerjaan terlihat dan setiap aturan ditulis dengan jelas."
+    },
+    "projectsGuide": {
+      "navLabel": "Proyek",
+      "title": "Proyek",
+      "summary": "Buat proyek, tentukan siapa yang dapat melihatnya, dan satukan pekerjaan, dokumen, serta percakapannya."
+    },
+    "boardsGuide": {
+      "navLabel": "Papan dan tiket",
+      "title": "Papan dan tiket",
+      "summary": "Atur pekerjaan proyek ke dalam papan, kolom, dan tiket, lalu tugaskan tiket kepada orang atau agen."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Sumber terhubung",
+      "title": "Hubungkan GitHub, Jira, Linear, atau Trello",
+      "summary": "Tampilkan pekerjaan dari GitHub, Jira, Linear, atau Trello di papan proyek, lalu tentukan apakah Nessie boleh mengubahnya."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dasbor",
+      "title": "Dasbor",
+      "summary": "Tampilkan angka terkini dari layanan dan tiket yang terhubung ke proyek dengan menjelaskan informasi yang ingin Anda lihat."
+    },
+    "agents": {
+      "navLabel": "Agen AI",
+      "title": "Agen yang bekerja seperti rekan dan bertanggung jawab kepada Anda",
+      "summary": "Jelaskan tugas agen dalam percakapan, berikan akses yang diperlukan saja, dan tetap kendalikan pekerjaannya."
+    },
+    "agentsGuide": {
+      "navLabel": "Agen",
+      "title": "Agen",
+      "summary": "Buat agen, jelaskan tugasnya, lalu tentukan alat yang boleh digunakan dan siapa yang dapat bekerja dengannya."
+    },
+    "agentConversations": {
+      "navLabel": "Bekerja dengan agen",
+      "title": "Bekerja dengan agen",
+      "summary": "Berbicara dengan agen dalam percakapan dan kanal, arahkan atau hentikan pekerjaannya, dan jawab pertanyaannya."
+    },
+    "agentAutomations": {
+      "navLabel": "Pemicu dan otomatisasi",
+      "title": "Pemicu dan otomatisasi",
+      "summary": "Jadwalkan agen atau aktifkan saat email masuk, tiket berpindah, atau dokumen disimpan."
+    },
+    "documents": {
+      "navLabel": "Dokumen",
+      "title": "Dokumen",
+      "summary": "Atur, tulis, bagikan, dan tinjau dokumen serta berkas bersama orang dan agen."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheet",
+      "title": "Spreadsheet",
+      "summary": "Buat, impor, edit, dan ekspor spreadsheet yang dapat dikerjakan orang dan agen secara bersamaan."
+    },
+    "folderSync": {
+      "navLabel": "Sinkronkan dokumen ke komputer",
+      "title": "Sinkronkan dokumen ke komputer",
+      "summary": "Simpan salinan dokumen tim di folder pada komputer Anda, dengan perubahan tersinkron dua arah."
+    },
+    "sharedDocuments": {
+      "navLabel": "Dokumen bersama",
+      "title": "Dokumen bersama untuk dikerjakan agen Anda",
+      "summary": "Satukan dokumen, spreadsheet, dan berkas tim agar agen dapat membaca dan menulis bersama Anda dengan aturan akses yang sama."
+    },
+    "development": {
+      "navLabel": "Pengembangan perangkat lunak",
+      "title": "Pengembangan perangkat lunak dengan agen CTO dan komputer Anda",
+      "summary": "Agen membuat tiket dan mengerjakannya di komputer Anda dengan Claude Code atau Codex. Anda dapat menjawab setiap sesi coding dari Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Pengembangan",
+      "title": "Pengembangan",
+      "summary": "Siapkan agen CTO, kirim tiket ke komputer Anda, lalu pantau dan jawab sesi coding di Dev."
+    },
+    "localAi": {
+      "navLabel": "Model AI Anda sendiri",
+      "title": "Jalankan agen dengan AI yang sudah Anda miliki",
+      "summary": "Gunakan paket Codex atau Claude Code Anda sendiri, atau model yang berjalan di perangkat keras Anda, untuk agen yang Anda miliki."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agen riset penjualan",
+      "title": "Siapkan agen riset penjualan",
+      "summary": "Berikan daftar perusahaan kepada agen, minta agen meneliti satu per satu dan menyimpan temuannya di CRM, lalu periksa setiap pesan yang disiapkannya sebelum dikirim."
+    },
+    "localModelsGuide": {
+      "navLabel": "Model AI di komputer Anda",
+      "title": "Model AI di komputer Anda sendiri",
+      "summary": "Jalankan agen dengan Codex atau Claude Code melalui paket Anda sendiri, atau dengan model yang dihosting menggunakan Ollama atau server lain yang kompatibel dengan OpenAI."
+    }
+  }
+}

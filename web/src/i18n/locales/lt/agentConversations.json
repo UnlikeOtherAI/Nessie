@@ -1,0 +1,130 @@
+{
+  "intro": "Su agentu dirbate taip, kaip dirbtumėte su kolega: klausiate pokalbyje ar kanale, jis atlieka darbą ir atsako ten pat. Kol jis dirba, galite stebėti, pridėti ko jam reikia žinoti ar jį sustabdyti. Kai jam reikia sprendimo, jis klausia jūsų kortelėje.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis.",
+      "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
+      "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
+      "Kanale įveskite <strong>@</strong> ir agento vardą."
+    ]
+  },
+  "start": {
+    "title": "Pradėkite pokalbį",
+    "steps": [
+      "Atidarykite agentą iš meniu arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje.",
+      "Agento atidarymo puslapyje yra žinučių laukas. Parašykite, ko reikia, kaip kolegai, ir, jei padeda, pridėkite failų. Kompiuteryje galite pradėti rašyti iškart, kai puslapis atsidaro; telefone laukas yra ekrano apačioje.",
+      "Išsiųskite ją. Taip prasideda naujas pokalbis, kurio pirmoji žinutė yra jūsų, ir pokalbis atidaromas. Kiekvienas pokalbis išlaiko savo kontekstą, todėl naują temą geriausia pradėti šiuo būdu.",
+      "Arba paspauskite klausimą po <strong>Pabandykite paklausti</strong>, kad jis būtų išsiųstas kaip pirmoji žinutė. Kol su agentu nesate kalbėję, siūlomas vienas klausimas; vėliau – trys, paimti iš jūsų pastarųjų pokalbių su juo.",
+      "Norėdami tęsti ankstesnę temą, sąraše pasirinkite jos pokalbį. Sąraše esantis <strong>Naujas pokalbis</strong> atveria tuščią pokalbį.",
+      "Agentas atsako pokalbyje. Jo būsena rodoma sąraše šalia kiekvieno pokalbio."
+    ]
+  },
+  "channels": {
+    "title": "Agentai kanale",
+    "items": [
+      "Bendrą agentą į kanalą pridėkite iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Privatūs agentai veikia tik savininko privačiame pokalbyje.",
+      "Pažymėkite agentą su <strong>@</strong>, kad jį ko nors paklaustumėte. Kanale su kitais žmonėmis jis atsako atsakymų gijoje po jūsų žinute, kad pagrindinis pokalbis liktų skaitomas; pokalbyje tik su jumis jis atsako pagrindiniame pokalbyje.",
+      "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją.",
+      "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo."
+    ]
+  },
+  "watch": {
+    "title": "Stebėkite, kaip jis dirba",
+    "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>.",
+    "figureAlt": "Du agentai darbe: kiekviename burbule — agento vardas, paskutinė mintis, sustabdymo ir pristabdymo mygtukai",
+    "figureCaption": "Dirbančio agento burbulas su pristabdymo ir sustabdymo mygtukais."
+  },
+  "steer": {
+    "title": "Keiskite kryptį, kol jis dirba",
+    "steps": [
+      "Rašykite pokalbyje, kol agentas dar dirba. Žinutės lauke parašyta <strong>jis tai perskaitys kitame žingsnyje</strong>.",
+      "Išsiųskite. Agentas pagauna jūsų žinutę prieš kitą žingsnį ir prisitaiko, nepradėdamas iš naujo.",
+      "Jei norite pasakyti kažką vien agentui, rašykite jo minčių procese. Ta žinutė <strong>išlieka minčių procese</strong>, o ne skelbiama pokalbyje, ir matote, kur agentas ją perskaitė."
+    ],
+    "notes": [
+      "Kai agentas negali priimti žinutės vykdymo metu, lauke parašyta <strong>jis tai pamatys, kai baigs</strong>.",
+      "Jei vykdymas baigiasi prieš tai, kai agentas perskaitė minčių proceso žinutę, žinutė pažymima <strong>neperskaitė to</strong>. Jei dar svarbu, išsiųskite ją iš naujo."
+    ]
+  },
+  "stop": {
+    "title": "Sustabdykite vykdymą",
+    "steps": [
+      "Paspauskite agento burbulo sustabdymo mygtuką pokalbyje ar atsakymų gijoje arba jo būsenos mygtuką agento puslapyje. Burbulas turi ir pristabdymo mygtuką.",
+      "Kol agentas baigia žingsnį, kurį vykdo, rodoma <strong>Stabdoma…</strong>. Jis sustoja saugioje vietoje, o ne vidury veiksmo.",
+      "Tai, ką jau padarė, lieka pokalbyje. Kai sustabdyto ar pristabdyto vykdymo pranešime siūlomas <strong>Tęsti</strong>, agentas pradeda ten, kur sustojo."
+    ],
+    "document": "Kai agentas rašo dokumentą gyvai, dokumentas turi savo <strong>Stabdyti</strong>: <strong>Stabdyti — nieko neišsaugoma</strong>. <strong>Slėpti</strong> palieka jį rašantį fone."
+  },
+  "approvals": {
+    "title": "Atsakykite į tai, ko jis klausia",
+    "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir paskelbia kortelę pokalbyje, kuriame dirba. Kortelėje parašyta, ką jis nori daryti ir kodėl.",
+    "steps": [
+      "Perskaitykite kortelę. <strong>Rodyti išsamią informaciją</strong> atveria visą laišką, komentarą ar pakeitimą, kurį jis nori padaryti.",
+      "Paspauskite <strong>Patvirtinti</strong> arba laiškui — <strong>Siųsti</strong>, kad leistumėte veikti toliau. Agentas tęsia ten, kur sustojo.",
+      "Paspauskite <strong>Atšaukti</strong>, kad atmestumėte. Agentas to veiksmo neatlieka."
+    ],
+    "notes": [
+      "Į kiekvieną kortelę atsakoma vieną kartą. Kortelė, į kurią niekas neatsako, nebegalioja ir nieko neįvyksta.",
+      "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
+      "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
+      "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
+      "Atskiro patvirtinimų sąrašo nėra. Jie visada yra tame pokalbyje, iš kurio atsirado."
+    ],
+    "figureAlt": "Agento kūrėjo kortelė, siūlanti pardavimų agentą, su mygtukais Priimti, Redaguoti ir Atmesti",
+    "figureCaption": "Kortelė — klausimas ir atsakymas vienoje vietoje."
+  },
+  "cards": {
+    "title": "Kortelės ir saugus įvedimas",
+    "items": [
+      "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
+      "Paspaudus kortelės mygtuką, į pokalbį įrašoma įprasta jūsų žinutė, kad visi matytų, kas ir kas nusprendė.",
+      "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje."
+    ]
+  },
+  "files": {
+    "title": "Raskite failą pokalbyje",
+    "intro": "Kiekvienas pokalbyje siųstas failas – nesvarbu, ar jį siuntėte jūs, kas nors kitas, ar agentas – yra skirtuke <strong>Failai</strong>. Jums nereikia ritinėti iki žinutės, su kuria jis buvo atsiųstas.",
+    "steps": [
+      "Atidarykite pokalbį ir virš žinučių esančioje skirtukų eilutėje pasirinkite <strong>Failai</strong>.",
+      "Failai rodomi plytelėmis, naujausi – pirmiausia. Paveikslėlis rodomas pats; kiti failai rodo savo tipo piktogramą. Failo pavadinimas yra po kiekviena plytele, o pilnas pavadinimas atsiranda užvedus žymeklį.",
+      "Paspauskite plytelę, kad atidarytumėte failą. Iš čia galite jį <strong>Atsisiųsti</strong> arba <strong>Išsaugoti Docs</strong>.",
+      "Kai pokalbyje failų yra daugiau, nei telpa viename puslapyje, <strong>Kitas</strong> ir <strong>Ankstesnis</strong> po plytelėmis perjungia puslapius."
+    ],
+    "notes": [
+      "Su agentu skirtukas apima visus jūsų pokalbius su juo ir jų atsakymų gijas, o ne tik atidarytą pokalbį.",
+      "Pokalbyje su vienu agentu skirtuko viršuje yra nuoroda su agento vardu, pavyzdžiui <strong>Scout dokumentai</strong>. Ji atveria dokumentus, kuriuos agentas laiko savo puslapyje. Ji skirta žmonių sukurtiems agentams, kai galite atverti jų dokumentus. Asmeninis asistentas ir kiti įmontuoti agentai neturi savo dokumentų, todėl jų pokalbiuose nuorodos nėra.",
+      "Matote tik tuos failus, kuriuos galite atverti. Failas ištrintoje žinutėje nebesirodo sąraše.",
+      "Failas, išsiųstas kol skirtukas atidarytas, pasirodo kitą kartą atidarius skirtuką."
+    ]
+  },
+  "failures": {
+    "title": "Kai kas nors nepavyksta",
+    "items": [
+      "Jei vykdymas nepavyksta, agentas pokalbyje paaiškina žodžiais, kodėl: modelis užimtas, prisijungimo duomenis reikia atnaujinti, pokalbis per ilgas jo modeliui.",
+      "Agento puslapyje jos rodomos skiltyje <strong>Veikla</strong> → <strong>Nepavykę vykdymai</strong>.",
+      "Dauguma gedimų nurodo, kas gali juos ištaisyti. Kai ištaisoma, paklauskite dar kartą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Vykdoma</strong> — agentas dabar dirba.",
+      "<strong>Eilėje</strong> — jis pradės, kai tik galės.",
+      "<strong>Laukia patvirtinimo</strong> — jis paskelbė kortelę ir laukia žmogaus.",
+      "<strong>Reikia atsakymo</strong> — jis jums uždavė klausimą.",
+      "<strong>Baigta</strong>, <strong>Nepavyko</strong>, <strong>Atšaukta</strong> — kaip baigėsi paskutinis vykdymas."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Jūsų pokalbis su Asmeniniu asistentu ar įmontuotu agentu yra privatus tik jums, ir ten agentas veikia pagal jūsų leidimus.",
+      "Agentai atsako tiek, kiek atsakytų kolega. Paprašykite daugiau detalių — jie pateiks.",
+      "Jei pokalbio pradėti nepavyksta, jūsų žinutė lieka lauke, o priežastis rodoma virš jos, todėl nieko, ką parašėte, neprarandate.",
+      "Kai turite pokalbį su agentu, jo atidarymo puslapio apatiniame kampe rodoma <strong>Pradėti nuo naujausio pokalbio</strong>. Jei tai įjungta, pasirinkus agentą meniu atsidaro jūsų naujausias pokalbis, o ne atidarymo puslapis. Norėdami grįžti į atidarymo puslapį, pokalbio viduje vėl pasirinkite agentą; ten galite tai išjungti.",
+      "Agentas gali suplanuoti darbą vėliau, kai to paprašote; žr. <automations>paleidikliai ir automatizavimas</automations>.",
+      "Norėdami perskaityti ar pakeisti agento instrukcijas, įrankius ir modelį, pokalbio su juo antraštės juostoje paspauskite <strong>Atidaryti agento puslapį</strong>; žr. <agents>agentai</agents>."
+    ]
+  }
+}

@@ -76,7 +76,7 @@
         "title": "Siġġu f’kull kanal",
         "text": "Semmih, ibgħatlu messaġġ, żidu ma’ proġett.",
         "demo": {
-          "channel": "support",
+          "channel": "appoġġ",
           "members": "6 persuni · aġent 1",
           "person": "Tomas Novak",
           "agent": "Triage",
@@ -222,11 +222,11 @@
       },
       "sso": {
         "title": "L-idħol tiegħek, in-nies tiegħek.",
-        "text": "L-organizzazzjoni, it-timijiet u n-nies tiegħek jiġu mill-identity provider tiegħek, qatt minn kopja oħra."
+        "text": "L-organizzazzjoni, it-timijiet u n-nies tiegħek jiġu mill-fornitur tal-identità tiegħek, qatt minn kopja oħra."
       },
       "host": {
         "title": "Mexxih fejn għandha tgħix id-dejta tiegħek.",
-        "text": "Ospita Nessie fuq infrastruttura li tagħżel int — b’xejn għall-użu intern tal-organizzazzjoni tiegħek."
+        "text": "Il-klijenti enterprise jistgħu jospitaw il-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom. Installa Nessie Computer biex tqabbad il-magna tiegħek."
       }
     },
     "panel": {
@@ -256,8 +256,8 @@
         }
       },
       "sso": {
-        "title": "Single sign-on",
-        "sub": "L-identity provider tiegħek",
+        "title": "Idħol uniku (SSO)",
+        "sub": "Il-fornitur tal-identità tiegħek",
         "connecting": "Qed jgħaqqad…",
         "connected": "Konness mal-SSO tiegħek · SAML",
         "people": [
@@ -307,14 +307,14 @@
         "Kanali, threads, DMs u sejħiet",
         "Impjegati tal-AI bla limitu, bl-indirizzi tal-email tagħhom",
         "Assistent personali għal kulħadd",
-        "Gate tal-approvazzjoni, traċċa tal-awditu u ledger tal-ispiża"
+        "Approvazzjonijiet, traċċa tal-awditu u reġistru tal-ispiża"
       ],
       "cta": "Itlob stedina"
     },
     "selfHost": {
-      "title": "Tippreferi tospitah int?",
-      "text": "Mexxi Nessie għall-użu intern tal-organizzazzjoni tiegħek, fuq infrastruttura li tagħżel int.",
-      "cta": "Gwida għall-hosting"
+      "title": "Hosting għall-klijenti enterprise",
+      "text": "Il-klijenti enterprise jistgħu jinstallaw il-pjattaforma Nessie fuq l-infrastruttura tagħhom stess. Biex tqabbad il-magna tiegħek, installa Nessie Computer.",
+      "cta": "Gwida għall-hosting enterprise"
     },
     "byo": {
       "title": "Ġib il-kontijiet tal-AI tiegħek",
@@ -336,7 +336,7 @@
       },
       {
         "value": "L-għażla tiegħek",
-        "label": "ta’ infrastruttura għall-użu intern tal-organizzazzjoni tiegħek"
+        "label": "ta’ infrastruttura għall-hosting enterprise"
       }
     ]
   },
@@ -374,7 +374,7 @@
     },
     "spec": {
       "host": {
-        "label": "host",
+        "label": "Hosting",
         "value": "Docker Compose jew Terraform",
         "detail": "PostgreSQL 17 b’pgvector"
       },
@@ -396,7 +396,7 @@
       "data": {
         "label": "dejta",
         "value": "Magħmul fl-UE",
-        "detail": "L-infrastruttura tiegħek, id-dejta tiegħek"
+        "detail": "Hosting enterprise fuq l-infrastruttura tiegħek"
       }
     }
   },

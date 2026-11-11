@@ -1,0 +1,46 @@
+{
+  "intro": "It-timijiet tas-software jitilfu jiem sħaħ fil-ispazju bejn pjan u kodiċi li jaħdem: it-tqassim tal-pjan f’biljetti, l-issettjar ta’ kull kompitu, u l-istennija għal assistent tal-kodifikazzjoni li waqaf sagħtejn ilu biex jistaqsi mistoqsija waħda li ħadd ma ra. F’Nessie, aġent li ssejjaħ CTO jikteb il-biljetti, jaħdimhom fuq il-kompjuters tiegħek stess b’Claude Code jew Codex, u kull mistoqsija li jagħmel tasal fejnek kullimkien fejn tkun.",
+  "plan": {
+    "title": "Is-CTO iqallib pjan f’biljetti",
+    "text": "Għid lis-CTO x’tixtieq jinbena, fil-konversazzjoni tiegħu jew fil-kanal tal-proġett. Jistaqsik x’jeħtieġ jaf, imbagħad jikteb il-biljetti fuq il-bord tal-proġett tiegħek — deskrizzjonijiet, checklists, tikketti u l-kolonna t-tajba — biex taqrahom qabel ma jibda xejn. Meta jkollu l-permess ta’ operatur tal-proġett, jissettja wkoll bordijiet ġodda, kolonni u workflows ta’ biljetti miegħek, bid-drittijiet tiegħek eżatt u mħux aktar."
+  },
+  "machines": {
+    "title": "Il-biljetti jmorru fuq il-magni tiegħek stess",
+    "text": "Ix-xogħol jibda meta tgħid int. Assenjalu biljett lis-CTO, jew iqegħdu fil-kolonna li minnha jibda l-workflow tiegħu, u jiftaħ Claude Code, Codex jew għodda oħra installata fuq wieħed mill-kompjuters li jista’ juża: il-Mac tal-bini fl-uffiċċju, kaxxa Linux, il-laptop tiegħek stess. Jaħdem fir-repożitorju tiegħek bl-għodod u d-dħul ta’ dak il-kompjuter, isegwi l-workflow li kiteb il-Maniġer tal-Proġett miegħek, u jmexxi l-biljett ’il quddiem meta jkun lest.",
+    "steps": [
+      "<strong>Ippjana.</strong> Int tiddeskrivi x-xogħol; is-CTO jikteb il-biljetti.",
+      "<strong>Assenja.</strong> Int tassenja biljett, jew tiġbdu fil-kolonna tal-bidu.",
+      "<strong>Ibni.</strong> Is-CTO jiftaħ sessjoni tal-kodifikazzjoni fuq kompjuter li jista’ juża.",
+      "<strong>Wieġeb.</strong> Jistaqsi qabel ma jmexxi kmand jew ibiddel fajls; int tapprova minn Dev.",
+      "<strong>Rivedi.</strong> Il-biljett jiċċaqlaq għal Reviżjoni, u int tiċċekkja r-riżultat."
+    ]
+  },
+  "dev": {
+    "title": "Kull sessjoni, ħajja, u int twieġebha",
+    "text": "Dev huwa t-tieqa għal dan kollu. Telenka kull sessjoni tal-kodifikazzjoni fuq il-kompjuters li tista’ tilħaq, bl-ewwel dawk li qed jistennew lilek. Iftaħ waħda biex tara l-konversazzjoni, il-kmandi u l-bidliet hekk kif iseħħu. Meta Claude Code jrid imexxi kmand, jibdel fajls, jistaqsi mistoqsija jew ikollu bżonn ċavetta tal-API, il-kartuna tkun hemm: approvaha, irrifjutaha, wieġibha, jew iktbilu x’għandu jagħmel minflokha. Ċavetta li tpejjest tmur direttament għall-kompjuter u qatt ma tmur fil-konversazzjoni. Tirċievi notifika meta sessjoni teħtieġek, tispiċċa jew tfalli, fuq id-desktop jew fuq it-telefon tiegħek."
+  },
+  "computers": {
+    "title": "Nessie Computer: il-magna tiegħek, ir-regoli tiegħek",
+    "text": "Nessie Computer hija l-app iċkna li tqalleb Mac, PC jew magna Linux f’waħda li s-CTO jista’ jaħdem fuqha. Tikkonnettja ’l barra lil Nessie, għalhekk xejn ma jidħol fin-netwerk tiegħek, u kull ma tippermetti tiddeċiedih il-kompjuter innifsu.",
+    "items": [
+      "<strong>Int tagħżel x’jista’ jmiss.</strong> Il-folders, il-programmi u l-websajts jiġu settjati fuq il-kompjuter. Claude Code u Codex jistgħu jaħdmu minnufih; kull programm ieħor jistaqsik qabel.",
+      "<strong>Int tagħżel min jista’ juża.</strong> Żommu għalik, semmi nies, aqsmu ma’ proġett, jew ħalli t-tim kollu jużah. Ixgħel jew itfi kull aġent.",
+      "<strong>Tista’ twaqqfu f’kull mument.</strong> Ipawżah fuq il-kompjuter, jew itfih f’Nessie, u l-aġenti ma jibdew xejn ġdid hemm.",
+      "<strong>Is-sessjonijiet li bdejt int stess jidhru wkoll.</strong> Konversazzjonijiet ta’ Claude Code u Codex diġà miftuħa fuq il-kompjuter jidhru f’Dev, u l-aġenti jistgħu jaqrawhom u jibagħtulhom messaġġi jekk tippermetti."
+    ]
+  },
+  "today": {
+    "title": "Dak li jaħdem illum, u dak li ġej",
+    "now": "<strong>Illum:</strong> is-CTO jikteb u jmexxi biljetti, workflows tal-biljetti settjati mal-Maniġer tal-Proġett, sessjonijiet tal-kodifikazzjoni fuq kompjuters Mac, Windows u Linux, it-tweġib għal approvazzjonijiet, mistoqsijiet u sigrieti, il-qsim tal-kompjuters, u l-ipawżar tagħhom. Kull sessjoni tista’ tiġi miżmuma u mwieġba minn paġna tal-kompjuter f’Amministrazzjoni › Kompjuters.",
+    "coming": "<strong>Ġej:</strong> Dev bħala sezzjoni tiegħu fil-menu tax-xellug qed jasal lit-timijiet b’fażijiet, u għadu mhux fil-kont ta’ kulħadd. Sakemm jasal lilek, l-istess paġna tas-sessjoni tiftaħ minn Amministrazzjoni › Kompjuters. Is-CTO huwa aġent li toħloq int u tiddeskrivih int; għadu m’hemm ebda wieħed lest."
+  },
+  "start": {
+    "title": "Ibda",
+    "text": "Installa Nessie Computer fuq il-magna li fuqha għandu jaħdem ix-xogħol, oħloq is-CTO tiegħek, u waqqaf il-workflow tal-bord tiegħek. Il-<guide>gwida tal-iżvilupp</guide> timxi minn kull pass, u <setup>Waqqaf Nessie Computer</setup> jkopri l-installazzjoni.",
+    "cta": "Itlob stedina"
+  },
+  "figure": {
+    "alt": "Sessjoni tal-kodifikazzjoni fit-taqsima Dev ta’ Nessie: Claude Code fuq Mac tal-bini jistaqsi jekk jistax imexxi t-testijiet tal-proġett, b’buttuni biex tapprova jew tirrifjuta.",
+    "caption": "Claude Code jistaqsi qabel ma jmexxi kmand. Is-sid iwieġeb minn Dev."
+  }
+}

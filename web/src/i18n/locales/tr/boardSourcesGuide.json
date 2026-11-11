@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Bağlı kaynaklar ne işe yarar",
+    "text": [
+      "Çalışmanız zaten GitHub, Jira, Linear ya da Trello’da duruyorsa, onu taşımanız gerekmez. Bir panoya bağlayın; sorunları Nessie’nin kendi görevlerinin yanında o panoda görünür ve insanlar ile ajanlar tek bir panodan çalışır. Panonun bunları yalnızca okuyup okumayacağına ya da değiştirebileceğine siz karar verirsiniz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Panoda: <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> → <strong>Bağlı kaynaklar</strong>.",
+      "Kaynakları olan bir panoda <strong>Yapılandır</strong>, her kaynağı <strong>Eşitle</strong> seçeneğiyle listeler ve en son ne zaman güncellendiğini söyler."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Projenin bir üyesi ya da bir kuruluş sahibi veya yöneticisi olmanız gerekir.",
+      "İşi görebilen bir sağlayıcıda bir hesabınız olmalıdır. Eşitleme sizin adınıza çalışır; bu nedenle pano hesabınızın görebildiğini gösterir.",
+      "GitHub için hesap menünüzü açın → <strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> → <strong>Proje araçları</strong> ve hesabınızı bağlayın. Depoya erişim ve canlı güncellemeler için webhook’larını yönetme izni gerekir. Bunun yerine klasik bir kişisel erişim belirteci de kullanabilirsiniz; <code>repo</code>, <code>read:project</code> ve <code>read:org</code> ile. Canlı güncellemeler için <code>admin:repo_hook</code> ekleyin; bu olmadan Nessie birkaç dakikada bir değişiklik arar."
+    ]
+  },
+  "connect": {
+    "title": "Bir kaynak bağlayın",
+    "steps": [
+      "<strong>Pano ayarları…</strong> → <strong>Bağlı kaynaklar</strong>’ı açın ve <strong>Bir kaynak bağla</strong>’yı seçin.",
+      "<strong>Hesap</strong> altında, daha önce bağladığınız bir hesabı seçin ya da bir tane bağlayın: sağlayıcıda <strong>Şuna oturum açın</strong>, bir anahtar yapıştırın ya da GitHub için <strong>Kişisel erişim belirteci</strong>nizi yapıştırın.",
+      "<strong>Ne getirilecek</strong> altında deposu, projeyi, panoyu ya da ekibi seçin.",
+      "<strong>Kaynak ekle</strong>’yi seçin. İlk eşitleme başlar ve işler panoda görünür."
+    ],
+    "after": [
+      "Bir panonun birden fazla kaynağı olabilir; kendi Nessie görevleri de bunların yanında o panoda kalır."
+    ]
+  },
+  "mapping": {
+    "title": "Durumları, alanları ve kişileri eşleştirin",
+    "text": [
+      "İlk eşitlemeden sonra kaynağın ayarları Nessie’nin ne bulduğunu gösterir ve her parçanın nereye gideceğine siz karar verirsiniz:"
+    ],
+    "items": [
+      "<strong>Durumlar</strong>: sağlayıcının her durumunun hangi sütun aşamasına ait olduğu. Her sütun için bir <strong>Varsayılan</strong> seçin; böylece Nessie’de bir kartı taşıdığınızda hangi durumun kullanılacağını bilir.",
+      "<strong>Alanlar</strong>: sağlayıcının her alanının içe aktarılıp aktarılmayacağı; örneğin etiket olarak ya da <strong>İçe aktarılmaz</strong>.",
+      "<strong>Kişiler</strong>: sağlayıcıda kimin Nessie’deki kişi olduğu. Sağlayıcı bir adres paylaştığında kişiler <strong>E-postaya göre eşleştirilir</strong>; kalanları siz seçin. <strong>Bağlı değil</strong> olarak kalan herkes, kartta sağlayıcıdaki adını korur.",
+      "<strong>Yazma modu</strong>: <strong>Yalnızca okuma</strong>, sağlayıcıyı yetkili bırakır; bu nedenle bir görevin aşamasını değiştirecek bir taşıma reddedilir. <strong>Okuma ve yazma</strong>, panodaki bir taşımanın sorunu, onu bağlayan hesap altında sağlayıcıda da taşımasına izin verir."
+    ]
+  },
+  "sync": {
+    "title": "Güncel tutun",
+    "text": [
+      "Her kaynak nasıl güncel kaldığını söyler: <strong>Canlı güncellemeler</strong>, birkaç dakikada bir <strong>Şu aralıkla kontrol et</strong> ya da <strong>Yalnızca elle eşitleme</strong>. <strong>Şimdi eşitle</strong>, değişiklikleri hemen getirir. Bir şey ters giderse kaynak neyin olduğunu söyler ve yanında düzeltmeyi sunar: <strong>Yeniden bağlan</strong>, <strong>Beni olarak bağlan</strong>, <strong>Aşağıdaki eşlemeyi düzenle</strong> ya da <strong>Şimdi yeniden dene</strong>. <strong>Duraklat</strong> ve <strong>Sürdür</strong>, eşitlemeyi durdurur ve yeniden başlatır."
+    ]
+  },
+  "watchers": {
+    "title": "Bağlı iş değiştiğinde insanlara haber verin",
+    "text": [
+      "<strong>Pano ayarları…</strong> → <strong>İzleyiciler</strong>, bağlı bir görev ilk içe aktarıldıktan sonra sağlayıcıda taşındığında ya da yeniden atandığında uyarı alacak kişileri belirtir. Nessie’de yapılan değişiklikler ve Nessie’nin kendi görevleri onlara uyarı göndermez."
+    ]
+  },
+  "linear": {
+    "title": "Birden fazla panoya yayılan Linear ekipleri",
+    "text": [
+      "Bir Linear bağlantısı, tüm bir ekibi ya da seçilen Linear projelerini içe aktarabilir ve her projeyi kendi panosuna gönderebilir; bu projede ya da başka bir projede. Bunu yalnızca Linear hesabını bağlayan kişi kurabilir. Bu panolarda sütunları Linear yönetir: adları, sırası ve yeni durumları Linear’ı izler ve taşımalar tam Linear durumunu kullanır."
+    ]
+  },
+  "remove": {
+    "title": "Bir kaynağı kaldırın",
+    "text": [
+      "Kaynakta <strong>Kaldır</strong>’ı seçin. Görevleri sıradan görevler olarak panoda kalır ve güncellenmeyi durdurur. Sağlayıcıda hiçbir şey silinmez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Hazır</strong>: normal şekilde eşitleniyor.",
+      "<strong>Duraklatıldı</strong>: birisi sürdürene kadar eşitleme durdurulmuştur.",
+      "<strong>Sağlayıcı bu bağlantıyı kabul etmeyi bıraktı</strong>: <strong>Yeniden bağlan</strong> ile yeniden oturum açın.",
+      "<strong>Hesap sahibi artık etkin bir üye değil</strong>: başka biri <strong>Beni olarak bağlan</strong> ile bağlar.",
+      "<strong>Eşlemesinde bir şey karar gerektiriyor</strong>: yeni bir durumun ya da alanın bir yere ihtiyacı var.",
+      "<strong>Eşitleme sürekli başarısız oluyor</strong>: <strong>Şimdi yeniden dene</strong>’yi deneyin; hâlâ başarısız oluyorsa sağlayıcıda hesabın erişimini kontrol edin."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bağlı bir görev, sağlayıcının anahtarını ve sorunun kendisine dönen bir bağlantıyı gösterir.",
+      "Yalnızca okuma modunda, bir görevin durumunu, atanan kişisini ve başlığını sağlayıcı yönetir. Nessie’de yazılan yorumlar Nessie’de kalır.",
+      "Öncelik ve özel alanlar sağlayıcıya geri yazılmaz.",
+      "GitHub Projects panoları yalnızca okunabilir.",
+      "Bir panoyu kaldırdığınızda, kaynaklarını görevleriyle birlikte başka bir panoya taşımayı önerir; bkz. <boards>Panolar ve görevler</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Yeni GitHub sorunlarını ayıklayın",
+    "text": [
+      "CTO’nuzdan ya da Agent Designer’dan bağlı bir GitHub deposundaki yeni sorunları ayıklamasını isteyin. Hangi panonun kullanılacağını, etiketlerin ve önceliğin nasıl seçileceğini ve bir yinelenen sorunun ne zaman kapatılabileceğini söyleyin. Örneğin: “Yeni Kelpie sorunları için hataları ve özellik isteklerini etiketle, önceliği belirle, gerçek yinelenenleri bağla ve kapat. Emin olmadığın yinelenenleri açık bırak. Yalnızca ayıkla; hiçbir şeyi uygulama.” Ajan proje, depo ve kendi kimliğini sizin için çözer; dahili kimlikleri sağlamanız gerekmez."
+    ],
+    "steps": [
+      "Depoyu <strong>Pano ayarları…</strong> → <strong>Bağlı kaynaklar</strong> bölümünde <strong>Okuma ve yazma</strong> ile bağlayın. Bağlı GitHub hesabı webhook’lara izin verdiğinde Nessie canlı güncellemeleri kaydeder.",
+      "Kuralı bir kuruluş sahibi ya da yöneticisi istemelidir. Doğrudan bir sohbette, CTO’nun <strong>Proje operatörü</strong> izni sahibi tarafından açıldığında kendi tetikleyicilerini yapılandırabilir. Ya da Agent Designer’dan CTO’yu yapılandırmasını isteyin. CTO, o projenin herkese açık bir kanalına zaten üye olmalı ve ihtiyaç duyduğu görev araçlarına sahip olmalıdır.",
+      "Ajan, kaydedilen tetikleyiciye bir bağlantıyla yanıt verir. Depoyu, talimatları ve hedefi incelemek için açın. Aynı kural <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında, <strong>Yeni GitHub sorunu</strong> olayıyla bulunur. Orada duraklatabilir ya da düzenleyebilir, ya da ajana sorabilirsiniz."
+    ],
+    "after": [
+      "Kuralı kendiniz de yapılandırabilirsiniz: <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Yeni tetikleyici</strong>. Ajanı, <strong>Olay</strong>’ı ve ardından <strong>Yeni GitHub sorunu</strong>’nu seçin.",
+      "Yalnızca kural kurulduktan sonra oluşturulan sorunlar kapsanır. Daha eski sorunların, yorumların, düzenlemelerin ve yinelenen webhook teslimatlarının içe aktarılması yeni bir ayıklama başlatmaz. Gelen her sorun, seçilen kanalda kendi sohbetini alır.",
+      "Ajan proje görevlerini karşılaştırabilir ve gelen sorunun etiketlerini, önceliğini, yorumlarını ve kapalı durumunu değiştirebilir. Etiketler, yorumlar ve kapatma GitHub’a geri yazılır. Öncelik Nessie’de kalır. Ayıklama, ajana bilgisayar erişimi vermez ve uygulama işi başlatmaz."
+    ]
+  }
+}

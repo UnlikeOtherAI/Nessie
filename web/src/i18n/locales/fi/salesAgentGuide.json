@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Myyntitutkimusagentti ottaa listan yrityksistä, jotka sinulla jo on Docsissa, selvittää, keitä kukin on, säilyttää löydetyt tiedot CRM:ssä ja kirjoittaa ensimmäisen viestin jokaiselle, joka kannattaa tavoitella. Viestit odottavat <strong>Clients</strong> › <strong>Lähtevät</strong>-kohdassa, kunnes henkilö lukee ne ja painaa Lähetä. Mitään ei lähde itsestään.",
+      "Tämä opas pystyttää yhden tyhjästä, ajaa yhden yrityksen testinä ja skaalaa sitten. Esimerkkinä on panimo Rush, jonka agentti tutkii pubeja ja kirjoittaa pubien omistajille."
+    ]
+  },
+  "pieces": {
+    "title": "Osat ja miksi jokainen on erillinen",
+    "text": [
+      "Agentti voi tehdä vain sen, mitä sille annat. Jokainen näistä on oma oikeutensa: yhden kytkeminen päälle ei koskaan kytke toista päälle."
+    ],
+    "terms": [
+      {
+        "term": "Agentti",
+        "meaning": "Jaettu agentti, jolla on ohjeet tähän työhön. Vain jaettu agentti voi valmistella Lähtevien viestejä."
+      },
+      {
+        "term": "Sen malli",
+        "meaning": "Tekoäly, joka kirjoittaa sen vastaukset. Mikä tahansa organisaatiosi tarjoama malli käy; kykenevämpi malli tekee parempaa tutkimusta. Katso <agents>Valitse sen malli</agents>."
+      },
+      {
+        "term": "Lähde Docsissa",
+        "meaning": "Kansio, joka sisältää yrityslistasi, jaettuna agentille kohdassa <strong>Käyttöoikeuden omaavat agentit</strong>, sekä sen <strong>Tietopankki</strong>- ja <strong>Taulukot</strong>-työkalut sen lukemiseen."
+      },
+      {
+        "term": "Tutkimustyökalut",
+        "meaning": "<strong>Web Search</strong> ja <strong>Web Fetch</strong> kohdassa <strong>Web & research</strong>, jotta se voi lukea yritysten verkkosivuja ja julkisia rekistereitä."
+      },
+      {
+        "term": "CRM-työkalut",
+        "meaning": "<strong>DeepCRM</strong>-työkalut, jotka lukevat, luovat ja päivittävät tietueita ja muistiinpanoja. Se työskentelee CRM:ssä henkilön nimissä, joka pyysi."
+      },
+      {
+        "term": "Asiakaskanava",
+        "meaning": "Sähköpostiosoite tai puhelinnumero, josta viestit lähtisivät. Agentti täytyy lisätä tälle kanavalle."
+      },
+      {
+        "term": "Lähtevien työkalut",
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> ja <strong>Rewrite Client Messages</strong>. Ne asettavat viestejä Lähtevien, eikä niistä mikään lähetä."
+      }
+    ],
+    "after": [
+      "Tietokone ei kuulu tähän työhön. Lista asuu Docsissa ja tutkimus tehdään verkossa, joten jätä tietokoneet pois päältä, ellei työ tarvitse ohjelmaa, joka toimii vain siellä."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Agentti: <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Jaetut</strong>, sitten sen <strong>Käyttöoikeudet</strong>- ja <strong>Asetukset</strong>-välilehdet.",
+      "Lähde: <strong>Docs</strong>, kansio, jossa listasi on, sitten <strong>Jakaminen ja asetukset</strong>.",
+      "Kanava: <strong>Ylläpito</strong> › <strong>Clients</strong>, sitten kanavan sivu.",
+      "Tulos: <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>, ja tietueet kohdissa <strong>Clients</strong> › <strong>Kontaktit</strong> ja <strong>Yritykset</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Listasi yrityksistä Docsissa: taulukko, jossa on yksi rivi yritystä kohden ja mieluiten vakaa tunniste jokaiselle riville. Katso <spreadsheets>Taulukot</spreadsheets>.",
+      "Lyhyt dokumentti, joka kertoo, mitä myyt ja mitä saat väittää: tuotteet, mitä ne tekevät ja mitä ei pidä luvata. Agentin viestien ei pidä sanoa mitään, mitä siinä ei ole.",
+      "Tiimin CRM. Katso <crm>Kontaktit ja CRM</crm>.",
+      "Sähköpostikanava tai puhelinnumero Clientsissa, josta viestit lähtisivät. Katso <channels>Asiakaskanavat</channels>.",
+      "Organisaation omistaja tai ylläpitäjä, jolle annat oikeudet, joita vain he voivat myöntää."
+    ]
+  },
+  "create": {
+    "title": "Luo agentti",
+    "steps": [
+      "Valitse tiimin vaihtaja tiimi, jolle agentti työskentelee. Kaikki alla tapahtuu siinä tiimissä.",
+      "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> ja paina <strong>Uusi agentti</strong>.",
+      "Kuvaile työ Agent Designerille, esimerkiksi: ”Jaettu agentti, joka tutkii pubeja listastamme Docsissa, säilyttää löydöksensä CRM:ssä ja valmistelee ensimmäisen sähköpostin, jonka tarkistamme. Se ei koskaan lähetä mitään.” Tee siitä <strong>Jaettu</strong>.",
+      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja luo se. Se ilmestyy kohtaan <strong>Jaetut</strong>."
+    ],
+    "after": [
+      "Lisää agenttien luomisesta ja pystyttämisestä: <agents>Agentit</agents>."
+    ]
+  },
+  "source": {
+    "title": "Anna sille lista Docsissa",
+    "steps": [
+      "Avaa <strong>Docs</strong> ja kansio, jossa lista ja tarjousdokumenttisi ovat.",
+      "Avaa <strong>Jakaminen ja asetukset</strong>. Kohdassa <strong>Käyttöoikeuden omaavat agentit</strong> valitse agentti ja odota, kunnes <strong>Tallennetaan…</strong> katoaa.",
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä tarkista, että <strong>Tietopankki</strong>- ja <strong>Taulukot</strong>-työkalut ovat päällä. Ilman niitä agentti ei pysty avaamaan kansiota, joka sille annettiin."
+    ],
+    "after": [
+      "Jaa vain yksi kansio, jonka työ tarvitsee, älä koko tilaa. Agentti näkee vain sen, minkä jaat sille."
+    ]
+  },
+  "research": {
+    "title": "Anna sen tutkia",
+    "text": [
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>web</strong> ja kytke päälle <strong>Web Search</strong> ja <strong>Web Fetch</strong>. Se riittää, jotta yritysten verkkosivut, hakemistot ja julkiset yritysrekisterit voi lukea."
+    ],
+    "after": [
+      "Verkkosivu, joka vaatii kirjautumisen tai ei näytä sisältöään yksinkertaisella haulla, tarvitsee selaimen. Se on erillinen oikeus omistajalta tai ylläpitäjältä: katso <browsers>Selaimia käyttävät agentit</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Anna sen säilyttää löydöksensä",
+    "steps": [
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdeltä etsi <strong>DeepCRM</strong>-osio.",
+      "Kytke päälle ryhmät tietueiden lukemiseen sekä tietueiden ja muistiinpanojen luomiseen ja päivittämiseen. Jätä poistaminen pois.",
+      "Työkalu, joka on merkitty <strong>Pois päältä, kunnes omistaja tai ylläpitäjä myöntää sen</strong>, tarvitsee jomman kumman heistä kytkemään sen päälle."
+    ],
+    "after": [
+      "Agentti työskentelee CRM:ssä henkilön nimissä, joka sen pyysi, joten se ei koskaan pääse tietueeseen, johon kyseinen henkilö ei pääse."
+    ]
+  },
+  "channel": {
+    "title": "Yhdistä se kanavaan, josta viestit lähtevät",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Clients</strong> ja sähköpostikanava tai puhelinnumero, josta viestit lähtevät.",
+      "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong> ja valitse se. Sähköpostikanavalla valitse <strong>Pyynnöstä</strong>: ”Lukee ja luonnostelee pyydettäessä. Tarkista sähköposti ja paina Lähetä itse.” Muilla kanavilla sama rooli on nimeltään <strong>Auttaa pyydettäessä</strong>.",
+      "Paina <strong>Lisää agentti</strong>. Pidä mikä tahansa agentti, joka jo vastaa kanavalle; tämä auttaa vain pyydettäessä.",
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>client</strong> ja tarkista, että <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> ja <strong>Rewrite Client Messages</strong> ovat päällä."
+    ],
+    "after": [
+      "Työkalut ja kanava ovat kaksi erillistä vaihetta. Jos työkalut ovat päällä, mutta agentti ei ole kanavalla, sillä ei ole mistä valmistella viestejä.",
+      "Sähköpostikanava, joka on yhä <strong>Vain luku</strong> -tilassa, käy tähän: viestejä voi valmistella ja tarkistaa. Lähettäminen Nessiestä vaatii myöhemmin <strong>Aktivoi lähettäminen</strong> -toiminnon, ja sähköpostissa henkilö painaa aina Lähetä."
+    ],
+    "figure": {
+      "alt": "Kanavan sivun Agentit-osio: jokainen agentti roolinsa kanssa, ja rivi lisätä toinen, jossa on valittuna Auttaa pyydettäessä.",
+      "caption": "Lisää agentti kanavalle roolilla, joka auttaa vain pyydettäessä. Henkilö hyväksyy kaiken, minkä se lähettäisi."
+    }
+  },
+  "brief": {
+    "title": "Anna sille työ: ensin yksi yritys",
+    "text": [
+      "Kirjoita agentille kanavalla, jolla se on, tai paina sen sivun <strong>Avaa keskustelu</strong>. Aloita yhdellä yrityksellä, jotta voit tarkistaa jokaisen vaiheen ennen kuin luotat siihen viisikymmentä kertaa. Kerro, missä lista on, mitä kirjataan, miten kirjoitetaan ja mitä ei tehdä. Esimerkiksi:"
+    ],
+    "example": "Tutki yksi pubi listasta ”Pubs to research” Docs › Sales -kohdassa, aloittaen ensimmäisestä rivistä. Lue tarjouksemme kohdasta ”What we sell” äläkä väitä mitään, mitä siinä ei ole. Tarkista verkkosivujensa ja yritysrekisterin avulla, että pubi on yhä toiminnassa ja kuka sitä pyörittää. Pidä brändi, paikka ja sitä operoiva yhtiö erillään toisistaan. Ennen minkään luomista hae CRM:stä pubi nimen, osoitteen ja yritystunnuksen perusteella. Tallenna löytämäsi lähdeosoitteen, lukemispäivän ja varmuutesi kanssa, ja merkitse, mitä et löytänyt. Valmistele sitten yksi sähköposti englanniksi tarkistettavaksi meille, osoitteeseen, jonka pubi julkaisee, osoitettuna pubille, ellet tiedä, kuka sen lukee. Mainitse käyttämäsi rivi. Älä lähetä mitään.",
+    "after": [
+      "Nimeä tarkka lähde. Agentti, jolle annetaan kansio dokumentteja, lukee sen, mihin osoitat; jolle ei anneta lähdettä, saattaa löytää toisen."
+    ]
+  },
+  "run": {
+    "title": "Mitä näet, kun se työskentelee",
+    "items": [
+      "Keskustelu näyttää agentin työskentelevän, ja jokaisen työkalun, jota se käyttää: <strong>Using KB Workbook Read</strong> listalle, <strong>Using Web Search</strong> ja <strong>Using Web Fetch</strong> tutkimukseen, <strong>Using DeepCRM</strong> tietueille, sitten <strong>Prepare Client Messages</strong>.",
+      "<strong>Keskeytä</strong> ja <strong>Pysäytä</strong> ovat käytettävissä koko ajan. Voit kirjoittaa sille sen työskennellessä, esimerkiksi korjataksesi yrityksen, jonka se valitsi.",
+      "Kun se on valmis, se vastaa kertomalla, mitä löysi ja mihin tallensi sen, ja kortin, jossa on <strong>Tarkista Lähtevissä</strong>."
+    ]
+  },
+  "review": {
+    "title": "Tarkista tutkimus ja viesti",
+    "steps": [
+      "Avaa tietue, jonka agentti nimeää kohdassa <strong>Clients</strong>, ja lue, mitä se tallensi. Tarkista yksi tai kaksi faktaa lähteidensä kanssa.",
+      "Paina kortissa <strong>Tarkista Lähtevissä</strong>, tai avaa <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>.",
+      "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja käyttämänsä todisteet. Tarkista, että todisteet osoittavat oikealle riville ja oikealle yritykselle.",
+      "Muokkaa sanoja halutessasi ja lähetä se, ajasta se tai jätä se henkilölle, joka vastaa kyseiselle kanavalle."
+    ],
+    "after": [
+      "Sanat väärin? <strong>Lähetä takaisin agentille…</strong> muistiinpanon kera. Agentti lukee sen työkalulla <strong>Read Sent-Back Messages</strong> ja palauttaa uudelleenkirjoituksen, joka on merkitty <strong>Uudelleenkirjoitettu</strong>.",
+      "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa vain aiheen, tekstin ja perustelun, ei todisteita. Paina <strong>Ohita</strong>, kerro agentille, mikä oli väärin, ja pyydä sitä valmistelemaan korvaava pyyntö uutena pyyntönä ja kertomaan perustelussaan, mitä viestiä se korvaa. Vanha pyyntö pitää jo kyseistä osoitetta eikä hyväksy sitä kahdesti. Ohitettu viesti jää kohtaan <strong>Ohitetut</strong>; se on sivuun asetettu, ei poistettu."
+    ],
+    "figure": {
+      "alt": "Lähtevät: valmistellut sähköpostit tarkistettavana vasemmalla, ja yksi avattuna oikealla, jossa ensin sähköposti, sitten miksi agentti valitsi kyseisen henkilön, mitä se löysi ja sen todisteet.",
+      "caption": "Jokainen valmisteltu viesti näyttää agentin perustelut ja todisteet. Ohita, Lähetä takaisin agentille…, Ajasta… ja Lähetä sähköposti ovat kaikki henkilön päätettävissä."
+    }
+  },
+  "learn": {
+    "title": "Korjaa kerran ja säilytä opetus",
+    "text": [
+      "Kun korjaat agentin, pyydä sitä nimenomaisesti tallentamaan opetus tähän työhön, esimerkiksi: ”Tallenna tämä säännöksi pubien tutkimiseen.” Se tallentaa sen kohdalla <strong>Memory Save</strong> ja voi lukea sen sinulle takaisin; pyydä sitä, ja tarkista sanamuoto.",
+      "Tiimihuoneessa näin tallennettu opetus säilyy tälle agentille ja tälle huoneelle. Myöhempi työ siellä voi hyödyntää sitä, vaikka agentin automaattinen oppiminen olisi pois päältä. Se on muistiinpano, jonka agentti lukee, ei muutos mallissa, eikä se saa agenttia muistamaan jokaista keskustelua.",
+      "Jaetun huoneen opetuksia ei välttämättä näy agentin <strong>Muistot</strong>-välilehdellä kohdissa <strong>Omat</strong> tai <strong>Jaettu tiimin kanssa</strong>: ne näyttävät, mitä agentti oppi kanssasi henkilökohtaisesti ja mitä se säilyttää koko tiimille. Tyhjä välilehti ei tarkoita, että opetus katosi; pyydä agenttia lukemaan se takaisin. Katso <memories>Mitä se muistaa</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Skaalaa hyvän testin jälkeen",
+    "steps": [
+      "Aja yksi yritys ja tarkista kaikki: tietue, lähteet, viesti ja sen todisteet. Korjaa ohjeet tai tallenna opetus kaikesta, mikä oli väärin.",
+      "Aja muutama lisää, vaikkapa viisi, yhdessä pyynnössä, ja tarkista ne samalla tavalla.",
+      "Pyydä sitten täysi määrä. Kerro, kuinka monta yritystä lasketaan, ja että yritys, jonka se hylkää, säilytetään yhä, syineen, ja korvataan samasta listasta."
+    ],
+    "after": [
+      "Yksi valmistelukutsu pitää enintään 25 viestiä, ja yksi pyyntö enintään 1 000. Pyydä agenttia pitämään suuri työ yhdessä pyynnössä: Lähtevät listaa sen silloin kohdassa <strong>Pyynnöt</strong> yhtenä työnä. Viestiä osoitteeseen, jonka pyyntö jo pitää, ei lisätä kahdesti."
+    ]
+  },
+  "quality": {
+    "title": "Millainen hyvä tutkimus on",
+    "items": [
+      "<strong>Paikka, brändi ja yhtiö pidetään erillään.</strong> Pubi voi kantaa panimon nimeä ja olla jonkun muun pyörittämä. Tarkista, kuka sitä operoi, ennen kuin nimeät heidät.",
+      "<strong>Yhteystiedot kuuluvat sinne, mistä ne löytyivät.</strong> Paikan julkinen postilaatikko tai varausnumero on paikan, ei sen omistajan: säilytä se yrityksen yhteydessä, älä henkilön tietueessa. Ei arvattuja osoitteita.",
+      "<strong>Kirjoita sille, joka lukee osoitteen.</strong> Jos kukaan ei tiedä, kuka lukee paikan postilaatikkoa, osoita viesti paikalle, älä nimetylle henkilölle.",
+      "<strong>Päivämäärät tarkoittavat sitä, mitä sanovat.</strong> Päivä, jolloin yritys rekisteröitiin, ei ole päivä, jolloin sen omistaja otti tämän paikan haltuunsa.",
+      "<strong>Toimii nyt, tarkistettu nyt.</strong> Taulukon tila on vanhaa tietoa; ajantasainen menu tai aukioloajat ovat todisteita.",
+      "<strong>Jokaisella faktalla on lähde:</strong> osoite, lukemispäivä ja se, kuinka varma agentti on. Myös se, mitä se ei löytänyt, kirjataan ylös.",
+      "<strong>Hylätyt yritykset säilytetään.</strong> Suljettu, kaksoiskappale tai rajauksen ulkopuolella, tutkimus ja syy pysyvät CRM:ssä.",
+      "<strong>Tietueita haetaan ennen kuin ne luodaan,</strong> nimen, osoitteen ja yritystunnuksen perusteella.",
+      "<strong>Viesti väittää vain sen, mitä myyt,</strong> ilman hintoja, säästöjä tai päivämääriä, joita tarjousdokumentissasi ei ole."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Pyynnöstä",
+        "meaning": "Agentin rooli sähköpostikanavalla: se lukee ja luonnostelee vain pyydettäessä, ja henkilö painaa Lähetä."
+      },
+      {
+        "term": "Vain luku",
+        "meaning": "Sähköpostikanava, josta Nessie lukee mutta ei vielä lähetä. Viestien valmistelu toimii yhä."
+      },
+      {
+        "term": "Tarkistettavana",
+        "meaning": "Valmisteltu viesti, joka odottaa henkilöä Lähtevissä."
+      },
+      {
+        "term": "Agentilla",
+        "meaning": "Viesti, jonka lähetit takaisin muistiinpanon kera ja joka odottaa agentin uudelleenkirjoitusta."
+      },
+      {
+        "term": "Uudelleenkirjoitettu",
+        "meaning": "Agentin uudelleenkirjoitus viestistä, jonka lähetit takaisin; odottaa muistiinpanosi vieressä."
+      },
+      {
+        "term": "Ohitettu",
+        "meaning": "Asetettu sivuun lähettämättä. <strong>Tarkista uudelleen</strong> tuo sen takaisin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Valmistelu ei lähetä mitään. Vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
+      "<strong>Tarkista käyttöoikeudet</strong> agentin <strong>Käyttöoikeudet</strong>-välilehdellä kertoo selkeästi sanoin, mihin se yltää ja miksi.",
+      "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
+      "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>."
+    ]
+  }
+}

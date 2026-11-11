@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Kanal on aadress, kuhu sinu kliendid kirjutavad: veebivestlus sinu veebilehel, sinu Facebooki leht või Instagrami konto, jagatud e-posti aadress või mobiilinumber. Ühenda see üks kord ja selle sõnumid jõuavad Klientide postkasti, kus sinu meeskond ja kanalisse pandud agendid neile vastavad."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> loetleb kõik kanalid, ülaosas <strong>Lisa kanal</strong>.",
+      "Klientide menüüs on igal kanalil oma rida jaotises <strong>Postkast</strong> › <strong>Kontod</strong>.",
+      "Mobiilinumbrid asuvad jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Kanali lisamiseks on vaja organisatsiooni omanikku või administraatorit.",
+      "Facebooki ja Instagrami puhul: Facebooki leht, mida haldad ülesandega Sõnumid, ning Instagrami puhul sellele lehele lingitud professionaalne konto.",
+      "E-posti puhul: jagatud meeskonna aadress, mis on ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Pane veebilehele vestlus",
+    "steps": [
+      "Mine jaotisse <strong>Kanalid</strong>, vajuta <strong>Lisa kanal</strong> ja vali <strong>Lisa veebivestlus</strong>.",
+      "Anna sellele <strong>Nimi</strong>, lisa oma veebileht, kui soovid, ja vajuta <strong>Loo</strong>. Kujunduslehel avaneb elav eelvaade.",
+      "Jaotises <strong>Tee see enda omaks</strong> vali värv, ikoon, nurk, nupu tekst ja tervitussõnum.",
+      "Jaotises <strong>Enne kui nad kirjutavad</strong> otsusta, kas küsida nime ja e-posti aadressit ning kas külastajad peavad nõustuma sinu tingimustega.",
+      "Jaotises <strong>Kes vastavad</strong> lisa inimesed, kes vastavad, ja jaotises <strong>Vasta nendest kaustadest</strong> dokumentide kaustad, millest agent tohib vastata. Kausta puudumisel läheb iga vestlus sinu meeskonnale.",
+      "Jaotises <strong>Hoia see turvaline</strong> lisa oma veebileht jaotisse <strong>Lubatud veebilehed</strong> ja määra, mitu automaatset vastust päevas see tohib saata.",
+      "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti."
+    ],
+    "after": [
+      "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti."
+    ],
+    "figure": {
+      "alt": "Veebivestluse kujunduslehel sammud vasakul ja vestlusmulli ning paneeli elav eelvaade paremal.",
+      "caption": "Kujunda mull ja vaata seda nii, nagu külastajad seda näevad, ning kopeeri seejärel üks koodirida."
+    }
+  },
+  "meta": {
+    "title": "Ühenda Facebook ja Instagram",
+    "steps": [
+      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>Facebook & Instagram</strong> juures <strong>Ühenda</strong> ja logi sisse Facebookiga.",
+      "Tagasi Nessies märgi iga soovitud lehe jaoks <strong>Facebooki sõnumid</strong> ja <strong>Instagrami sõnumid</strong>.",
+      "Jäta <strong>Saada vastused Nessiest</strong> sisse, et vastata postkastist. Lülita välja, kui praegu ainult loed — ja kui mõni muu tööriist juba vastab neile kontodele, lülita see enne välja, et kliendid ei saaks kahte vastust.",
+      "Vajuta nuppu, mis loeb märgitud kanaleid, näiteks <strong>Ühenda 2 kanalit</strong>. Esimese kanali leht avaneb."
+    ],
+    "after": [
+      "Instagrami puhul lülita Instagrami rakenduses jaotises Sõnumite juhtimine sisse <strong>Luba ligipääs sõnumitele</strong>, muidu sõnumeid ei saabu. Nessie käsitleb ainult privaatsõnumeid, mitte postitusi ega kommentaare."
+    ]
+  },
+  "email": {
+    "title": "Vasta jagatud e-posti aadressile",
+    "steps": [
+      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>E-posti</strong> juures <strong>Vali postkast</strong>, vali meeskonna postkast ja vajuta <strong>Lisa postkast</strong>. Kõik meeskonnas saavad seejärel lugeda selle jagatud sõnumeid.",
+      "Kanal algab olekuga <strong>Ainult lugemine</strong>. Kui sellelt aadressilt ei vasta enam miski muu, täida <strong>Alusta saatmist Nessiest</strong> ja vajuta <strong>Aktiveeri saatmine</strong>.",
+      "Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga."
+    ],
+    "after": [
+      "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada."
+    ]
+  },
+  "sms": {
+    "title": "Lisa mobiilinumber",
+    "text": [
+      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>: vali ettevõte ja riik, saada riigi taotlus ja oota kinnitust, seejärel vali number ja maksa selle eest kuus. Vali meeskond, mis seda kasutab, ning jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> vali <strong>Klientide postkast</strong> või agent.",
+      "Sõnumid makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb leht seda."
+    ]
+  },
+  "agents": {
+    "title": "Vali, kes vastavad",
+    "text": [
+      "Kanali lehel loetleb <strong>Kes saavad vastata</strong> inimesed: <strong>Vastaja</strong> loeb ja vastab, <strong>Haldur</strong> otsustab lisaks ka selle üle, kellel on ligipääs, ja kuidas kanal seadistatakse. Vajuta <strong>Lisa inimene</strong>, vali <strong>Roll</strong> ja vajuta <strong>Lisa ligipääs</strong>.",
+      "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong>, vali tema roll ja vajuta <strong>Lisa agent</strong>. Kanali kohta on üks agent, kes koostab mustandeid või vastab. Keegi meeskonnas saab vestluse sellelt igal ajal enda kätte võtta."
+    ],
+    "figure": {
+      "alt": "Kanali lehe jaotis Agendid, kus agent on seatud vastama automaatselt, ja kolm valitavat rolli.",
+      "caption": "Igal kanali agendil on üks roll, alates abistamisest, kui palutakse, kuni automaatse vastamiseni."
+    }
+  },
+  "services": {
+    "title": "Lase klientidel midagi paluda",
+    "text": [
+      "Teenus on midagi, mida klient võib paluda kanali agendilt teha, näiteks laua broneerimine või tellimuse otsimine. Jaotises <strong>Teenused</strong> vajuta <strong>Lisa teenus</strong>, anna sellele nimi, kirjuta selle <strong>Sammud</strong>, loetle <strong>Kliendi antavad üksikasjad</strong> ning vali, mida see tohib kasutada ja kas see ainult otsib midagi üles või muudab midagi. Märgi <strong>Inimene kinnitab iga päringu</strong>, et näha iga päringut enne selle käivitamist. Kanal vajab enne agenti."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Aitab, kui palutakse",
+        "meaning": "Agent loeb ja koostab mustandi, kui keegi seda palub. Inimene kinnitab kõik, mida see saadab."
+      },
+      {
+        "term": "Mustandid kinnitamiseks",
+        "meaning": "Agent koostab mustandi vastusest igale uuele sõnumile. Inimene kinnitab iga ühe."
+      },
+      {
+        "term": "Vastab automaatselt",
+        "meaning": "Agent vastab uutele sõnumitele iseseisvalt."
+      },
+      {
+        "term": "Päringul · Mustand",
+        "meaning": "Kaks rolli e-posti puhul. Agent koostab vastused; inimene vaatab need üle ja vajutab Saada."
+      },
+      {
+        "term": "Ainult lugemine",
+        "meaning": "Sõnumid saabuvad, kuid keegi ei saa Nessiest veel vastata."
+      },
+      {
+        "term": "Vajab uuesti ühendamist",
+        "meaning": "Teenus lõpetas Nessie ligipääsu aktsepteerimise. Vajuta <strong>Ühenda uuesti</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "WhatsApp ei ole veel Klientide kanalina saadaval.",
+      "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit.",
+      "Veebivestluse agent loeb ainult kaustu, mille valisid, olenemata sellest, mida ta mujal näha võib.",
+      "Agent saadab ühele vestlusele kuni 8 automaatset vastust tunnis ja 30 päevas.",
+      "Postkastid, mille ühendad iseendana, vajutades jaotises <strong>Postkastid</strong> nuppu <strong>Ühenda postkast</strong>, on sinu isiklik post. Need ei ole meeskonna kanal."
+    ]
+  }
+}

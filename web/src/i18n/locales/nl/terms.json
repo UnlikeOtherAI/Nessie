@@ -67,7 +67,7 @@
     "heading": "6. Je gegevens en van wie ze zijn",
     "ownership": "<strong>Je inhoud blijft van jou.</strong> Berichten, bestanden, documenten, taken, agentconfiguratie en al het andere wat je in Nessie zet, is van jou. Wij maken geen aanspraak op eigendom ervan en wij verkopen het niet.",
     "processing": "Wij verwerken het om de dienst te kunnen leveren: om het op te slaan en af te leveren, om het te sturen naar de modelaanbieder waarmee jouw omgeving is geconfigureerd wanneer een agent draait, om het te indexeren zodat agents en zoeken het kunnen vinden, en om het auditspoor en het kostengrootboek bij te houden waar het product op is gebouwd. Wat er met persoonsgegevens gebeurt en wie er verder bij komt, staat in het <privacy>privacybeleid</privacy>.",
-    "selfHosted": "Als je zelf host, hebben wij niets van dit alles. Het staat op jouw infrastructuur en wij zien het nooit."
+    "selfHosted": "Voor zakelijke klanten die het Nessie-platform zelf hosten, bewaren wij die gegevens niet. Ze staan op de infrastructuur van je organisatie en wij kunnen ze niet inzien. Nessie Computer installeren betekent niet dat je het platform zelf host."
   },
   "agents": {
     "heading": "7. AI-medewerkers en waar jij verantwoordelijk voor bent",

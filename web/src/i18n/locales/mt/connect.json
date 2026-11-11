@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "L-indirizz",
+    "intro": "Kull app tal-IA tikkonnettja ma’ Nessie f’indirizz wieħed:",
+    "summary": "Dan huwa kollu li jeħtieġu. Id-dħul, ir-reġistrazzjoni tal-app u l-għażla ta’ x’tista’ tagħmel jseħħu kollha f’Nessie, f’skrin li jsemmi l-app u fejn tibagħtek lura. Qatt ma tikkopja ċavetta jew token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> huwa l-istess server fl-indirizz tal-API tiegħu, dak li Nessie juri taħt Impostazzjonijiet › Sigurtà; it-tnejn jaħdmu. Qed tħaddem Nessie waħdek? Uża l-indirizz tal-API tiegħek b’<code>/mcp</code> fl-aħħar."
+  },
+  "chatgpt": {
+    "steps": [
+      "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Żid server personalizzat tal-MCP</strong>.",
+      "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Konnessjoni</strong> daħħal <code>{{endpoint}}</code>.",
+      "Agħżel OAuth għall-awtentikazzjoni. ChatGPT jirreġistra lilu nnifsu ma’ Nessie; m’hemm xejn ieħor x’timla.",
+      "Ikkonferma t-twissija dwar is-servers personalizzati, imbagħad <strong>Oħloq bħala plugin</strong>.",
+      "ChatGPT jiftaħ Nessie. Idħol jekk tintalab, agħżel x’jista’ jagħmel, u agħfas <strong>Ippermetti</strong>."
+    ],
+    "plans": "Jekk tistax iżid server personalizzat jiddependi mill-pjan tiegħek fuq ChatGPT u, f’workspace ta’ kumpanija, minn dak li jippermettu l-amministraturi tiegħu. OpenAI jbiddel dawn il-kontrolli minn żmien għal żmien; jekk tiegħek jidhru differenti, segwi <openai>il-passi attwali ta’ OpenAI</openai> bl-indirizz hawn fuq."
+  },
+  "claude": {
+    "intro": "F’claude.ai, fl-app tad-desktop jew fl-app tal-mobile:",
+    "steps": [
+      "Mur għal <strong>Personalizza › Connectors</strong> u agħżel <strong>Żid connector personalizzat</strong>.",
+      "Daħħal <code>{{endpoint}}</code> bħala l-URL tas-server. Ħalli l-client ID u s-sigriet tal-OAuth vojta.",
+      "Jekk Claude jistaqsi kif għandu jidentifika lilu nnifsu, agħżel <strong>Irreġistra awtomatikament</strong>.",
+      "Agħżel <strong>Ikkonnetti</strong>. Claude jiftaħ Nessie, fejn tagħżel x’jista’ jagħmel u tagħfas <strong>Ippermetti</strong>."
+    ],
+    "teamPlans": "Fuq pjan ta’ Team jew Enterprise, Sid iżid il-connector darba, taħt <strong>Impostazzjonijiet tal-organizzazzjoni › Connectors</strong>, u kull persuna mbagħad tikkonnettjah bil-kont tagħha ta’ Nessie. Il-gwida ta’ Anthropic: <anthropic>Żid connector li mhuwiex fid-direttorju</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Imbagħad mexxi <code>/mcp</code> f’sessjoni u agħżel li tawtentika; Claude Code jiftaħ il-browser tiegħek. Tiżdiedx header <code>Authorization</code> bl-idejn tiegħek."
+  },
+  "other": {
+    "heading": "Kwalunkwe klijent ieħor tal-MCP",
+    "body": "Nessie jitkellem permezz ta’ streamable HTTP u l-profil tal-awtorizzazzjoni tal-MCP: OAuth 2.1 bil-PKCE (S256), reġistrazzjoni dinamika tal-klijent, refresh tokens u resource indicators. Klijent li jappoġġja servers remoti bl-OAuth jeħtieġ biss l-indirizz. Aġent tal-linja tal-kmandi li ma jistax jiftaħ browser jitgħaqqad bi kodiċi qasir minflok; ara <mcp>MCP and connected tools</mcp>."
+  },
+  "decide": {
+    "heading": "X’tiddeċiedi meta tikkonnettja",
+    "intro": "L-app taħdem f’Nessie bismek, u tilħaq biss dak li tista’ tilħaq int. Fuq l-iskrin tal-approvazzjoni tagħżel:",
+    "items": [
+      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, u jħaddem il-websajt tat-tim tiegħek. Jibgħat messaġġi lill-klijenti u jħaddem il-websajt huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhija permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
+      "<strong>Liema timijiet.</strong> It-tim li int fih, u kwalunkwe tim ieħor tal-organizzazzjoni tiegħek li tagħżel. L-app taħdem f’tim wieħed fil-ħin u qatt ma tmexxi xejn bejn timijiet."
+    ],
+    "lifetime": "Konnessjoni tdum 90 ġurnata. Wara dan, erġa’ ikkonnettja l-app."
+  },
+  "can": {
+    "heading": "X’jista’ jagħmel",
+    "items": [
+      "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
+      "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
+      "<strong>Clients:</strong> jaqra u jaħdem l-inbox tal-klijenti fuq email, SMS, Facebook, Instagram u chat tal-websajt; iżomm kontatti u listi ta’ kuntatti; iħejji kampanji ta’ newsletter, li persuna dejjem tibgħat; u jaqra l-bgħit tal-formoli tal-kuntatt."
+    ],
+    "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
+  },
+  "manage": {
+    "heading": "Ara u iskonnettja dak li konnettjajt",
+    "body": "Kull app konnessa titlaqqa’ f’Nessie taħt <strong>Impostazzjonijiet › Sigurtà › Programmi mdaħħla bħalek</strong>, b’dak li jista’ jagħmel, liema timijiet jilħaq u meta ntuża l-aħħar darba. Irrevoka itemmha minnufih. Sid tal-organizzazzjoni jara kull konnessjoni fl-organizzazzjoni, u jista’ jitfi l-konnessjonijiet kollha, taħt <strong>Amministrazzjoni › Sigurtà › Programmi mdaħħla bħall-persuni</strong>."
+  },
+  "trouble": {
+    "heading": "Jekk xi ħaġa tmur ħażin",
+    "items": [
+      "<strong>“Erġa’ ikkonnettja Nessie.”</strong> It-90 ġurnata għaddew, il-konnessjoni ġiet revokata, jew ħriġt minn kollox. Neħħi Nessie mill-app u żidu mill-ġdid.",
+      "<strong>“Din it-talba ta’ konnessjoni skadiet jew diġà ġiet imwieġba.”</strong> L-iskrin tal-approvazzjoni jistenna għaxar minuti. Erġa’ ibda l-konnessjoni mill-app.",
+      "<strong>Għodda tgħid li permess huwa nieqes.</strong> Ma ġġeġġitx meta approvajt l-app. Revoke il-konnessjoni u ikkonnettja mill-ġdid, billi tiġġeġġi dak il-permess.",
+      "<strong>“Din il-konnessjoni m’għadhiex tilħaq it-tim…”</strong> Ħriġt minn dak it-tim. It-timijiet l-oħra tal-konnessjoni jibqgħu jaħdmu; ikkonnettja mill-ġdid biex iżżid lura dak it-tim."
+    ]
+  },
+  "discover": {
+    "heading": "Għal aġenti u għodod li jiskopru servers",
+    "intro": "Nessie jippubblika d-dokumenti standard li aġent ifittex:",
+    "catalogs": "<code>{{catalog}}</code> u <code>{{apiCatalog}}</code> — il-AI Catalog, li jsemmi s-Server Card fuq <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> u <code>{{authorizationServer}}</code> — kif tidħol (RFC 9728 u RFC 8414). Sejħa mhux awtentikata lill-endpoint tal-MCP tindika lejn l-ewwel wieħed.",
+    "registry": "<code>{{registryName}}</code> fir-Reġistru uffiċjali tal-MCP.",
+    "llms": "<code>{{llms}}</code> — din il-paġna u l-bqija tad-dokumentazzjoni, biex mudell tal-lingwa jaqraha."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Większość dnia sprzedawcy to nie sprzedaż. To budowanie listy, pisanie pierwszej wiadomości, pamiętanie o dalszych kontaktach i dowiadywanie się, czym zajmuje się firma, zanim zadzwonisz. Tę część wykonują agenci Nessie. Twoi handlowcy zachowują to, co wymaga człowieka: rozmowę z kimś, kto jest gotowy.",
+    "Dlatego to nie tylko oszczędność. Zespół, który nie wykonuje już sam żmudnej roboty, rozmawia z większą liczbą ciepłych leadów w ciągu dnia, niż kiedyś w ciągu tygodnia, a ciepły lead, do którego wraca się w terminie, zamienia się w klienta. Zatrzymaj swój zespół sprzedaży; daj mu agentów; obserwuj, jak rośnie liczba rozmów."
+  ],
+  "legwork": {
+    "title": "Żmudna robota, wykonywana przez agentów",
+    "items": [
+      "<strong>Listy leadów zbudowane z badań.</strong> Wskaż rynek — każdą knajpę z piwem rzemieślniczym w kraju, każdą pracownię architektoniczną w regionie — a agenci przeczytają katalogi, strony internetowe i profile w mediach społecznościowych i zbudują listę w CRM z tym, co każdy potencjalny klient już kupuje.",
+      "<strong>Pierwszy kontakt tak, jak wybierzesz.</strong> SMS na początek, e-mail, połączenie z numeru agenta. Strategię uzgadniasz z handlowcami w <code>#sales</code>, a każda partia wychodzi, gdy osoba ją zatwierdzi.",
+      "<strong>Dalsze kontakty, które nigdy nie wypadają.</strong> Na każdą odpowiedź się odpowiada, a każde milczenie jest ponaglane w dniu, który wyznaczysz. „Czy możemy wysłać ci e-mailem naszą ofertę?” staje się ofertą, wysłaną, gdy potencjalny klient powie tak.",
+      "<strong>Oferty dopasowane do twojego towaru.</strong> Zanim oferta wyjdzie, agent czyta twój system magazynowy, więc nigdy nie obiecuje produktu, którego już nie masz.",
+      "<strong>Ciepłe leady przekazywane ludziom.</strong> W chwili gdy potencjalny klient się zainteresuje, agent przekazuje rozmowę handlowcowi z pełną historią i schodzi z drogi."
+    ]
+  },
+  "research": {
+    "title": "Badania i śledzenie przetargów",
+    "text": "Część pracy nie jest sprzedawana, tylko znajdowana. Powiedz agentowi sprzedaży, by zbadał wszystko w całej Wielkiej Brytanii, a to zrobi: wczyta każdą radę i jednostkę administracyjną, zmapuje portal przetargów każdej z nich i sprawdzi je według harmonogramu, który ustawisz, z własną <browsers>przeglądarką</browsers>. Poproś go też o obserwowanie największych firm, a odczyta ich komunikaty w poszukiwaniu czegoś, co będzie wymagało tego, co robisz ty. Gdy w poniedziałek pojawi się firma budowlana albo pracownia architektoniczna, przetargi warte ubiegania się są już przygotowane i czekają, a osoba odpowiedzialna zatwierdza te, które warto gonić.",
+    "demo": {
+      "source": "Portale · 317 rad",
+      "query": "twoja branża",
+      "found": ["Leeds CC · rozbudowa szkoły podstawowej", "Bristol CC · remont biblioteki", "Kent CC · ramy na 40 domów"],
+      "chip": "4 propozycje przygotowane na 08:00"
+    }
+  },
+  "people": {
+    "title": "Twoi handlowcy pozostają za sterami",
+    "text": "Nessie to przede wszystkim platforma komunikacji. Strategia to rozmowa między twoimi handlowcami a agentami na kanale, a nie ustawienie. Agenci proponują partię; zatwierdza ją osoba. Odpowiedź, co do której agent nie jest pewny, jest zgłaszana w wątku. Gdy ktoś poprawia agenta, może poprosić go o zapamiętanie lekcji, a późniejsza praca w tym samym pokoju może z niej korzystać. Lekcja to notatka, którą agent czyta, a nie ponownie wytrenowany model. Nikt nie jest poza pętlą i nikt nie musi stracić pracy.",
+    "items": [
+      "Każda partia wysyłkowa i każda oferta jest zatwierdzana przez osobę.",
+      "Każda wiadomość wysłana przez agenta znajduje się w rekordzie CRM i w wątku, do wglądu dla każdego w zespole.",
+      "Potencjalny klient, który poprosi o człowieka, go dostaje, z pełną historią."
+    ]
+  },
+  "setup": {
+    "title": "Skonfiguruj pierwszego agenta badawczego",
+    "text": "Zacznij od czegoś, co już masz: arkusza firm w Dokumentach. Agent badawczy czyta go, sprawdza każdą firmę w sieci, zachowuje to, co znalazł, w CRM i pisze pierwszą wiadomość do każdej wartej kontaktu. Wiadomości czekają na osobę w Skrzynce wychodzącej.",
+    "steps": [
+      "Utwórz wspólnego agenta i powiedz mu zadanie: badać, zapisywać, przygotowywać, nigdy nie wysyłać.",
+      "Udostępnij agentowi folder ze swoją listą i swoją ofertą oraz pozwól mu przeszukiwać sieć.",
+      "Pozwól mu czytać i zapisywać rekordy CRM, tak aby każdy fakt był zachowany wraz ze swoim źródłem.",
+      "Dodaj go do kanału e-mail, z którego wychodziłyby wiadomości, z rolą pomagania tylko na prośbę.",
+      "Poproś go o zrobienie jednej firmy. Sprawdź rekord i wiadomość, popraw to, co jest błędne, a potem poproś o więcej."
+    ],
+    "figure": {
+      "alt": "Skrzynka wychodząca: przygotowane e-maile do sprawdzenia, jeden otwarty z powodem, dla którego agent wybrał tę osobę, tym, co znalazł, i dowodami.",
+      "caption": "Każda wiadomość czeka w Skrzynce wychodzącej z powodami agenta i dowodami. Osoba ją wysyła, odsyła do przepisania albo pomija."
+    },
+    "guide": "Każdy krok, z dokładnymi przełącznikami i tym, jak wygląda dobre badanie, znajduje się w <guide>Skonfiguruj agenta badań sprzedaży</guide>."
+  },
+  "see": {
+    "title": "Zobacz to w swojej branży",
+    "text": "Strona <brewery>browaru</brewery> stosuje strategię SMS-ów na początek dla każdej knajpy w kraju; strony <architects>pracowni architektonicznej</architects> i <builders>firmy budowlanej</builders> śledzą rady i przetargi; strona <recruiters>rekrutacji</recruiters> pozyskuje kandydatów przez noc. Te same mechanizmy działają w <crm>CRM, numerach telefonów i wspólnych skrzynkach</crm>.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

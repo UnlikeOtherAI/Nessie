@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Apa itu Nessie Computer",
+    "agentHasNoComputer": "Agen di Nessie tidak memiliki komputer. Ia dapat membaca apa yang ada di Nessie, berbicara dengan orang, dan memanggil alat terhubung melalui jaringan — tetapi ia tidak dapat membuka berkas di laptop, menjalankan perintah, atau melihat halaman yang hanya ada di balik masuk seseorang. Nessie Computer adalah cara Anda memberi agen sebuah mesin untuk dikerjakan.",
+    "daemon": "Nessie Computer adalah aplikasi kecil yang Anda pasang di komputer yang Anda kendalikan. Ia terhubung keluar ke instans Nessie Anda, membuktikan mesin mana dirinya dengan kunci yang tidak pernah meninggalkan host, lalu menawarkan kumpulan operasi yang tetap dan bernama — tidak ada yang lain. Pekerjaan tiba sebagai perintah bertanda tangan yang terpisah; hasilnya kembali sebagai tanda terima terstruktur dan terbatas. Mesin tidak pernah menerima koneksi masuk dari Nessie.",
+    "isNot": "Perlu kejelasan tentang apa yang <strong>bukan</strong> Nessie Computer, karena sebagian besar alat akses jarak jauh termasuk salah satu dari hal-hal ini dan Nessie Computer sengaja bukan keduanya. Tidak ada SSH, tidak ada shell jarak jauh yang ambient, tidak ada melekat ke multiplekser terminal yang sudah terbuka, tidak ada standar input dari sisi cloud, dan tidak ada proksi jaringan lokal umum. Ia bukan server MCP, dan bukan kontainer atau lingkungan eksekusi cloud — Nessie sudah memilikinya, dan itu hal yang berbeda. Sebuah komputer adalah titik akhir pembawa kapabilitas dengan daftar operasi yang tertutup, dan daftar itulah seluruh permukaannya.",
+    "development": "Untuk memberi komputer pekerjaan pengodean — tiket yang diambil agen, dan sesi Claude Code serta Codex yang Anda amati dan jawab di Dev — lihat <development>Pengembangan</development>. Untuk membiarkan agen Anda menggunakan AI darinya — Codex, Claude Code, atau model yang Anda host — lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
+    "owner": {
+      "heading": "Siapa yang dapat menggunakan komputer",
+      "intro": "Sebuah komputer dimiliki oleh orang yang menghubungkannya, dan awalnya hanya milik mereka. Mereka, atau siapa pun yang mereka jadikan administrator, memutuskan siapa lagi yang boleh menggunakannya di tab <strong>Orang</strong> komputer, dan agen mana di tab <strong>Agen</strong>-nya.",
+      "headers": {
+        "scope": "Siapa",
+        "invoke": "Apa yang dapat mereka lakukan",
+        "manage": "Bagaimana mereka mendapatkannya"
+      },
+      "rows": [
+        {
+          "scope": "Pemilik",
+          "invoke": "Menggunakannya, mengelolanya, dan menjawab serta menutup sesi pengodeannya. Setiap sesi di dalamnya berjalan atas nama orang ini.",
+          "manage": "Menghubungkan komputer. Kepemilikan tidak berpindah kepada orang lain."
+        },
+        {
+          "scope": "Seorang yang disebutkan namanya",
+          "invoke": "<strong>Boleh menggunakan</strong>: memulai agen mana pun yang diizinkan di sana, untuk pekerjaan mereka sendiri. <strong>Admin</strong>: juga mengelola agennya, pembagian, dan siklus hidupnya.",
+          "manage": "<strong>Tambah orang</strong> di tab Orang."
+        },
+        {
+          "scope": "Sebuah proyek",
+          "invoke": "Anggotanya menggunakannya untuk pekerjaan proyek tersebut.",
+          "manage": "<strong>Tambah proyek</strong> di tab Orang."
+        },
+        {
+          "scope": "Semua orang di tim",
+          "invoke": "Semua orang di tim, sekarang atau nanti, dapat menggunakannya.",
+          "manage": "Sakelar <strong>Semua orang di</strong> pada tab Orang."
+        }
+      ],
+      "lastAdmin": "Membagikan kepada sebuah proyek atau seluruh tim juga memungkinkan administrator tim mengelola komputer tersebut. Memiliki organisasi tidak memberi akses ke komputer pribadi seseorang dengan sendirinya, dan komputer yang terhubung ke satu tim tidak pernah muncul di tim lain. Menggunakan komputer tidak membuka percakapan milik orang lain di sana."
+    }
+  },
+  "operations": {
+    "heading": "Apa yang sebenarnya dapat dilakukan agen dengan komputer",
+    "intro": "Kosakata operasi tetap dalam kode, tidak dikonfigurasi per penerapan. Ia terbagi dua, dan pembagian itulah yang menentukan apa yang perlu Anda pasang: sebagian operasi dilayani Nessie Computer dari direktori sementaranya sendiri tanpa mesin virtual sama sekali, dan sisanya memerlukan VM tamu per sesi di host.",
+    "headers": {
+      "operation": "Operasi",
+      "does": "Apa yang dilakukannya",
+      "guest": "VM tamu"
+    },
+    "yes": "Ya",
+    "no": "Tidak",
+    "rows": {
+      "fileRead": "Mencantumkan dan membaca berkas di bawah satu akar ruang kerja yang dipilih saat pemasangan.",
+      "fileWrite": "Menulis ke salinan draf dengan copy-on-write dari ruang kerja itu. Ia tidak pernah membuka akar yang sebenarnya untuk ditulis.",
+      "review": "Melaporkan apa yang diubah draf — hingga 100 jalur relatif dengan jenis dan jumlah byte, plus digest manifes. Tidak membawa isi berkas.",
+      "stop": "Menghentikan sesi yang dimiliki eksekusi ini.",
+      "run": "Menjalankan satu perintah sebagai vektor argumen tanpa shell di dalam tamu tanpa egress. Tidak ada string shell di mana pun dalam jalur ini.",
+      "browser": "Mengendalikan peramban di dalam tamu terhadap daftar origin yang dikonfigurasi di mesin. Observasi mengembalikan pohon aksesibilitas yang terbatas dan gambar yang diperkecil secara opsional; tindakannya adalah navigasi, klik, ketik, tekan, dan gulir terhadap sebuah node yang baru saja diamati agen — tidak pernah selector, koordinat, atau skrip.",
+      "coding": "Memulai sesi Codex terkelola di dalam tamu dan membaca kembali status siklus hidup yang bertipe. Tidak ada lampiran terminal dan tidak ada saluran prompt: agen hanya mengetahui apakah sesi sedang berjalan, bukan apa yang ada di layarnya.",
+      "promote": "Menerapkan draf yang sudah ditinjau ke ruang kerja yang sebenarnya. Ini satu-satunya operasi yang menulis ke host, dan sengaja tidak ditawarkan kepada model sama sekali."
+    },
+    "bundle": "Operasi yang tidak memerlukan tamu adalah <strong>paket ruang kerja</strong>. Host yang tidak dapat memulai tamu bukanlah komputer yang rusak: ia terhubung seperti biasa, melaporkan backend sandbox-nya sebagai <code>none</code>, dan hanya menawarkan paket ruang kerja. Itulah kondisi yang dialami edisi Windows tanpa Hyper-V, atau mesin Linux yang penggunanya tidak dapat memakai <code>/dev/kvm</code>, dan antarmuka menyebutkannya alih-alih gagal secara tidak jelas.",
+    "browserNote": "Pekerjaan peramban tidak pernah dimulai agen atas inisiatifnya sendiri. Rute pengikatan operasi tunggal biasa menolak <code>browser.open</code> dan <code>browser.observe</code> sepenuhnya; eksekusi peramban diluncurkan oleh seseorang dari saluran, sebagai satu paket empat operasi pada eksekusi baru, dan tidak ada pengikatan lebih lanjut yang dapat ditambahkan setelahnya. Sesi pengodean terkelola bekerja dengan cara yang sama.",
+    "unavailable": "Dua kelompok lagi ada dalam kode dan sengaja tidak tersedia. Operasi untuk mengendalikan tab Chrome yang sudah Anda masuki memiliki implementasi lokal lengkap dan ekstensi native-messaging, tetapi bidang kendali menolak mengiklankannya sampai server dapat membuktikan bahwa percakapan asalnya bersifat pribadi dan mencatat siapa yang mengungkapkan apa — fondasinya sengaja dibuat tidak aktif, dan ekstensinya tidak dikirim di kedua pemasang. Dan beberapa operasi pengodean — attach, prompt, interrupt, dan close — disebut dalam skema tetapi tidak memiliki implementasi, sehingga tidak dapat diberikan."
+  },
+  "how": {
+    "heading": "Cara kerjanya",
+    "outbound": {
+      "heading": "Koneksinya selalu keluar",
+      "body": "Nessie Computer membuat koneksi HTTPS dan WSS keluar ke API Nessie Anda dan tidak ada yang lain. Nessie tidak pernah menghubungi laptop, tidak pernah menyimpan alamat untuknya, dan tidak pernah memperlakukan endpoint katalog apa pun sebagai transportasi mesin. Itulah sebabnya ia berfungsi dari jaringan rumah, di balik NAT, di VPN perusahaan, tanpa penerusan port dan tanpa aturan firewall masuk — dan mengapa keluar dari Nessie Computer adalah pemutusan yang lengkap dan seketika.",
+      "https": "Origin API harus HTTPS. Satu-satunya pengecualian adalah alamat loopback untuk orang yang menjalankan Nessie di mesin mereka sendiri, melalui variabel lingkungannya sendiri; tidak ada flag biasa yang mengubah origin produksi menjadi HTTP biasa."
+    },
+    "pairing": {
+      "heading": "Menghubungkan membuktikan sebuah mesin, dan seseorang mengonfirmasinya",
+      "twoSided": "Menghubungkan adalah pembuktian dua sisi. Nessie Computer meminta Nessie untuk kode pemasangan delapan digit, yang berlaku sepuluh menit dan hanya berfungsi sekali; Nessie hanya menyimpan apa yang diperlukan untuk menemukan percobaan itu.",
+      "machine": "Di mesin, Nessie Computer membuat pasangan kunci Ed25519, menyimpannya di penyimpanan yang dilindungi OS khusus pemilik, dan menulis permintaan bertanda tangan yang tepat ke disk <em>sebelum</em> melakukan panggilan jaringan apa pun — sehingga respons yang hilang dapat dicoba ulang dengan kunci yang sudah disiapkan, alih-alih diam-diam terhubung dua kali. Nessie menyimpan kunci publik dan sidik jarinya. Ia tidak pernah menyimpan kunci privat.",
+      "confirm": "Seseorang yang sudah masuk kemudian memasukkan kode di Nessie, atau mengikuti tautan aplikasi. Nessie menampilkan nama dan sistem komputer kepadanya dan meminta <strong>Hubungkan</strong>; tidak ada yang diklaim sebelum tombol itu ditekan. Penghubungan tidak pernah dapat diselesaikan dari teks obrolan atau transkrip terminal: diperlukan tindakan manusia yang disengaja di antarmuka web atau desktop.",
+      "lostKey": "Mesin yang kehilangan kuncinya tidak dapat mengklaim kembali catatannya. Ia diputus dan dihubungkan lagi sebagai komputer baru. Rotasi kunci, sebaliknya, adalah satu transaksi yang ditandatangani oleh kunci lama dan kunci baru sekaligus."
+    },
+    "descriptor": {
+      "heading": "Deskriptor adalah klaim bertanda tangan mesin tentang dirinya sendiri",
+      "claim": "Komputer yang terhubung menerbitkan <strong>deskriptor</strong>: pernyataan bertanda tangan yang direvisi secara monoton tentang fakta struktural saja — skema operasi mana yang didukungnya, batas sumber daya dan jaringannya, platformnya, dan digest kebijakan lokalnya. Ia tidak membawa jalur host dan tidak menciptakan wewenang apa pun di cloud.",
+      "review": "Revisi yang ditandatangani dengan benar berlaku begitu tiba; tidak ada langkah tinjauan terpisah. Apa yang ditawarkan komputer tetap diputuskan oleh pengaturan lokalnya sendiri, dan revisi hanya bergerak maju, sehingga klaim yang lebih lama tidak dapat diputar ulang.",
+      "signature": "Perjelas apa yang dibuktikan tanda tangan. Deskriptor yang ditandatangani dengan kunci komputer yang terhubung membuktikan bahwa kunci itu membuat klaimnya. Itu tidak membuktikan host tidak disusupi, dan antarmuka diwajibkan untuk mengatakannya."
+    },
+    "dispatch": {
+      "heading": "Pengiriman: kandidat, pengikatan, perintah, tanda terima",
+      "candidate": "Agen tidak pernah menyebut komputer. Sebelum eksekusi dapat menggunakannya, Nessie menyelesaikan operasi logis menjadi <em>kandidat ketersediaan</em> yang buram dan berumur pendek. Respons tidak berisi id komputer; basis data hanya menyimpan digest dari handle bersama siapa dan untuk apa ia diselesaikan. Model dan klien menerima handle, bukan mesin yang dapat dipilih.",
+      "resolver": "Ketersediaan adalah satu resolver, digunakan sama oleh API, worker, UI, dan asisten:",
+      "binding": "Mengonsumsi kandidat membuat <strong>pengikatan</strong> di bawah kunci basis data yang memeriksa ulang setiap gerbang tersebut untuk kedua kalinya dan memajukan pagar monoton. Pengiriman memeriksanya lagi. Akibatnya, izin yang ditarik, kebijakan yang dipersempit, atau komputer yang diputus di antara dua langkah menghentikan pekerjaan alih-alih baru disadari setelahnya — dan percobaan ulang tidak pernah dapat mendarat di mesin yang berbeda dari mesin tempat eksekusi diikat.",
+      "queue": "Perintah itu sendiri menumpang pada pekerjaan antrean biasa Nessie dan siklus hidup panggilan alat, bukan pada antrean kedua miliknya sendiri. Nessie Computer meminta pekerjaan melalui saluran kontrol yang terautentikasi; pekerjaan tidak pernah didorong ke sana. Sebuah perintah bergerak melalui empat tanda terima dan tidak ada yang lain:",
+      "frames": "Setiap bingkai mengikat id perintah, asal-usul eksekusi, pagar pengikatan, revisi kapabilitas, masa berlaku, kunci idempotensi, dan digest dari argumen maupun payload. Nessie Computer menolak ketidakcocokan, kebijakan yang sudah usang, pengulangan, atau hasil kedua untuk perintah yang sudah diselesaikannya. Argumen dan hasil terminal dienkripsi dengan AES-256-GCM saat disimpan; basis data menyimpan ciphertext yang terbatas dan digest kanonik, bukan isi.",
+      "unknown": "Jika sebuah pengakuan hilang, Nessie <em>tidak</em> mengasumsikan keberhasilan. Perintah dicatat sebagai hasil yang tidak diketahui dan eksekusi mengikuti jalur pemulihan normal; Nessie Computer, yang mencatat setiap perintah yang diterima secara lokal sebelum mulai bekerja, tidak akan mengulangi efek sampingnya. Tanda terima yang terlambat masih dapat menyelesaikan ambiguitas itu dengan jujur."
+    },
+    "trust": {
+      "heading": "Batas kepercayaan",
+      "headers": {
+        "principal": "Prinsipal",
+        "can": "Dapat",
+        "cannot": "Tidak dapat"
+      },
+      "rows": [
+        {
+          "principal": "Orang",
+          "can": "Menghubungkan komputer, mengelolanya saat berhak, mengonfirmasi akses dan perubahan kebijakan, serta menjedanya di komputer itu sendiri.",
+          "cannot": "Memperluas kebijakan yang ditolak mesin itu sendiri, atau bertindak tanpa hak yang berlaku saat ini."
+        },
+        {
+          "principal": "Agen, termasuk asisten pribadi",
+          "can": "Memanggil operasi yang sudah tersedia baginya; menyiapkan perubahan akses yang diusulkan untuk orang yang memintanya.",
+          "cannot": "Mengelola akses, menyetujui dirinya sendiri, memilih mesin, mengubah kebijakan lokal, atau menerapkan perubahan yang ia siapkan."
+        },
+        {
+          "principal": "Bidang kendali Nessie",
+          "can": "Menyelesaikan ketersediaan, mengikat eksekusi, menyewakan perintah, menyimpan fakta audit yang disunting.",
+          "cannot": "Menghubungi mesin, memperluas kebijakan lokal, mencapai kredensial host, atau memperlakukan teks terminal sebagai otorisasi atau hasil."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Menegakkan kebijakan lokal, terhubung keluar, menjalankan tamu dan gerbang, mengakui perintah, dan menolak semua pekerjaan baru selama pemiliknya menjedanya.",
+          "cannot": "Memperluas lingkupnya sendiri, menerima pekerjaan yang sudah usang atau diputar ulang, mengekspos ruang kerja host atau kredensial secara langsung, atau mengirim data lokal mentah ke jejak audit."
+        },
+        {
+          "principal": "VM tamu dan alat di dalamnya",
+          "can": "Bekerja di sandbox copy-on-write, mencapai jaringan hanya melalui gerbang.",
+          "cannot": "Mencapai berkas host, kredensial host, jaringan atau DNS langsung, atau menerapkan perubahan host."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Memasang Nessie Computer dan menghubungkan tim",
+    "summary": "Pasang CLI Mac dengan Homebrew, aplikasi Mac dengan cask Homebrew, CLI Linux melalui APT atau DNF, atau Nessie Computer untuk Windows melalui WinGet. Setiap tim yang terhubung memiliki izinnya sendiri, yang disimpan di komputer. Nessie mengendalikan akses di dalam tim; ia tidak dapat mengubah sumber daya lokal.",
+    "guide": "<setup>Panduan pemasangan</setup> memuat perintah yang tepat, alur kode delapan digit, pengaturan lokal, peluncuran, pembaruan, dan penghapusan.",
+    "proven": {
+      "heading": "Seberapa jauh setiap platform benar-benar terbukti",
+      "body": "Keadaan ketiga sandbox tamu berbeda, dan perbedaan itu material. macOS adalah backend dengan jalur tamu yang berfungsi dan sudah diuji. Backend Firecracker di Linux dan backend Hyper-V di Windows sudah diimplementasikan dan dicakup oleh pengujian sisi host — urutan peluncuran, image disk, transportasi kontrol dan egress, protokol draf — tetapi belum ada tamu yang dibooting pada perangkat keras sungguhan dalam integrasi berkelanjutan proyek ini, karena itu memerlukan mesin dengan KVM atau Hyper-V dan pekerjaan yang akan membuktikannya belum pernah memiliki mesin seperti itu. Paket ruang kerja, yang tidak memerlukan tamu, diuji dari ujung ke ujung di Windows terhadap loop kontrol sungguhan. Anggap operasi berbasis tamu di Linux dan Windows belum terbukti sampai Anda membuktikannya pada perangkat keras Anda sendiri. Layar pemasangan di Nessie menyatakan hal yang sama dengan kata-katanya sendiri."
+    }
+  },
+  "security": {
+    "heading": "Keamanan dan penahanan",
+    "root": {
+      "heading": "Satu akar ruang kerja, dan jalurnya tetap di mesin",
+      "selection": "Pemasangan memilih tepat satu akar ruang kerja kanonik: satu direktori, bukan kumpulan folder, dan tidak pernah induk bersama terdekat dari folder-folder tersebut. Nessie diberi tahu nama dasar akar, sehingga seseorang dapat mengenali batasnya di antarmuka; jalur lengkapnya tetap berada di status mesin khusus pemilik dan tidak pernah diunggah. Mengubah akar dimungkinkan, tetapi hanya setelah setiap draf dan sandbox lokal dihapus, dan itu menghasilkan revisi deskriptor baru yang melalui tinjauan manusia yang sama seperti perubahan kebijakan lainnya. Akar tidak pernah dapat melebar secara diam-diam ke direktori induk.",
+      "paths": "Operasi berkas hanya menerima jalur relatif. Mereka menolak traversal dan setiap komponen tautan simbolik, memeriksa ulang bahwa akar yang dikonfigurasi masih berupa direktori biasa, dan mengembalikan hasil terstruktur yang terbatas tanpa jalur host."
+    },
+    "writes": {
+      "heading": "Tulisan masuk ke salinan, dan hanya seseorang yang dapat menerapkannya",
+      "draft": "Agen tidak pernah menulis ke berkas Anda. <code>file.write</code> membuat pohon copy-on-write yang terbatas di bawah direktori status Nessie Computer sendiri, dikunci ke eksekusi, dan pembacaan serta daftar berikutnya untuk eksekusi itu melihat draf. Pekerjaan tamu, termasuk sesi pengodean, menggunakan scratch copy-on-write yang sama.",
+      "promote": "Menerapkan draf ke ruang kerja sebenarnya adalah satu operasi — <code>workspace.promote</code> — dan itulah satu-satunya tulisan host dalam sistem. Operasi ini sama sekali tidak memiliki skema yang dilihat model: tidak ada agen, tidak ada asisten, dan tidak ada jalur yang disediakan pemanggil yang dapat mengubah draf menjadi tulisan host. Sebagai gantinya, seseorang membuka <strong>Draf yang sudah ditinjau</strong>, menekan <strong>Tinjau promosi</strong>, dan mengonfirmasi dengan kata sandi mereka saat ini. Server kemudian memeriksa ulang digest tinjauan yang diakui, digest manifes, eksekusi asal, pengguna dan agen, revisi otorisasi, hibah operasi, dan kebijakan lokal yang aktif sebelum membuat perintah. Di mesin, Nessie Computer membangun ulang manifesnya sendiri dan menolak digest yang sudah berubah — sehingga suntingan yang dibuat setelah tinjauan tidak dapat ikut masuk dengan persetujuan tinjauan.",
+      "apply": "Penerapannya sendiri berbasis deskriptor dan dijurnal. Helper native menerima akar ruang kerja dan draf sebagai deskriptor direktori yang sudah terbuka, bukan sebagai jalur; ia memvalidasi setiap komponen dengan operasi tanpa-ikuti, menolak tautan simbolik, tautan keras, berkas khusus, dan lintas mount, serta menyimpan jurnal semua-atau-pulih sehingga kerusakan di tengah jalan baik menyelesaikan manifes yang sudah divalidasi maupun mengembalikan yang asli sebelum apa pun berjalan."
+    },
+    "guest": {
+      "heading": "Tamu tidak memiliki jaringan, dan egress dipaksakan",
+      "isolation": "Ketika sebuah operasi memang memerlukan tamu, ia adalah micro-VM Linux per sesi tanpa home host, tanpa soket Docker, tanpa agen SSH, tanpa lingkungan yang diwarisi, dan tanpa mount host selain berbagi ruang kerja. Mount runtime yang dapat dieksekusi bersifat hanya-baca; mount ruang kerja yang dapat ditulis melarang eksekusi, sehingga apa pun yang berjalan berasal dari payload runtime yang terverifikasi, bukan dari sesuatu yang ditulis agen. Tamu turun ke identitas tanpa hak istimewa sebelum membuka soket apa pun, dan berbagi yang dimiliki root menggagalkan boot alih-alih membiarkan beban kerja istimewa berjalan.",
+      "noNetwork": "Yang paling penting, tamu tidak memiliki antarmuka jaringan. Di Linux, urutan peluncuran sengaja tidak pernah mengonfigurasinya dan tidak ada perangkat TAP yang dibuat; di Windows, adaptor jaringan virtual yang ditambahkan Hyper-V secara default dihapus selama pengaturan. Satu-satunya rute tamu keluar dari mesin adalah proksi loopback di dalamnya, yang diterowongkan melalui soket virtual ke jembatan di host, yang menyerahkan byte ke gerbang Nessie Computer sendiri — pendengar soket lokal khusus pemilik tanpa pendengar TCP dan tanpa mode penerusan umum. Di gerbang inilah kebijakan HTTP, CONNECT, WebSocket, pengalihan, origin, unduhan, dan unggahan ditegakkan, dengan memakai mesin pinned-fetch Nessie yang sudah ada alih-alih implementasi kedua dari aturan yang sama. Tidak ada jembatan NAT dan tidak ada resolver DNS langsung: DNS alternatif, TCP mentah, QUIC, dan bypass proksi semuanya ditolak.",
+      "origins": "Daftar situs web yang ditegakkan gerbang itu diatur di mesin, oleh pemiliknya, di bawah Akses › Situs web, dan sengaja tidak pernah diunggah. Antarmuka menyebutkan ketiadaan itu alih-alih berpura-pura Nessie adalah editor kebijakan origin: untuk mengetahui situs web mana yang boleh dijangkau agen di sebuah komputer, tanyakan kepada orang yang memilikinya."
+    },
+    "credentials": {
+      "heading": "Kredensial",
+      "store": "Tidak ada penyimpanan kredensial host yang pernah dipasang ke dalam tamu. Bukan keychain, bukan <code>~/.codex</code> atau <code>~/.claude</code>, bukan token CLI global, bukan variabel lingkungan yang membawa kunci API. Satu-satunya masuk yang didukung untuk sesi pengodean terkelola adalah berkas autentikasi privat milik pemilik yang isinya hanya dibaca oleh pembangun initrd yang dikendalikan pemilik — tidak pernah oleh Nessie, tidak pernah oleh deskriptor, tidak pernah oleh log atau argumen perintah — dan dipindahkan sekali ke home privat di dalam tamu, yang dihancurkan bersama VM. Tamu itu hanya dapat menjangkau tepat satu origin.",
+      "browser": "Peramban tamu bahkan lebih ketat: setiap sesi mendapat profil peramban privat yang baru dan menolak profil yang disiapkan oleh ruang kerja, sehingga ia mulai tanpa cookie, tanpa ekstensi, dan tanpa status masuk ambient.",
+      "persisted": "Data lokal mentah hanya dapat mencapai penyedia model di dalam eksekusi yang eksplisit dan terbatas. Yang Nessie simpan adalah manifes yang disunting, digest argumen dan kebijakan, digest hasil, dan status terstruktur. Isi berkas, output terminal, DOM peramban, kredensial, dan faktor autentikasi dilarang masuk ke catatan basis data, entri audit, log, peristiwa realtime, dan laporan galat."
+    },
+    "grants": {
+      "heading": "Apa yang diberikan operator, dan bagaimana mereka mencabutnya",
+      "exact": "Izin menggunakan sebuah komputer bukan satu sakelar. Agen hanya dapat memanggil operasi ketika ia memegang hibah untuk komputer <em>yang tepat</em> dan operasi <em>yang tepat</em>, <em>dan</em> kebijakan alat logis biasa mengizinkannya, <em>dan</em> lingkup eksekusi cocok, <em>dan</em> kebijakan lokal mesin itu sendiri mengizinkannya. Memberi satu komputer sebuah operasi karenanya tidak memberi wewenang apa pun pada komputer lain, dan tidak ada yang menjangkau lebih jauh daripada yang diizinkan pemilik mesin.",
+      "immediate": "Akses agen dan pembagian sama-sama berlaku seketika di halaman itu sendiri, tanpa kelanjutan persetujuan, tanpa perintah kata sandi, atau langkah autentikasi ulang. Di tab <strong>Agen</strong> komputer, pengelola mengaktifkan atau menonaktifkan akses sebuah agen ke mesin secara langsung; di <strong>Orang</strong> mereka memberi seseorang Boleh menggunakan atau Admin, atau memperluas penggunaan ke sebuah proyek atau kepada semua orang di tim saat ini, dengan cara yang sama. Di percakapan asisten pribadi Anda sendiri — hanya di sana, tidak pernah di saluran bersama, pekerjaan terjadwal, atau eksekusi agen lain — asisten dapat menyiapkan perubahan akses agen atau penugasan sebagai gantinya, yang memposting kartu konfirmasi di percakapan itu; tidak ada yang berubah sampai Anda menekan Izinkan akses di sana, dan teks obrolan tidak pernah menjadi konfirmasi.",
+      "password": "Dua perubahan masih memerlukan Anda memasukkan ulang kata sandi saat ini pada saat konfirmasi: penugasan yang disiapkan asisten yang memberi seseorang, bukan agen, akses ke mesin; dan kebijakan tetap yang memungkinkan rekan kerja memulai perintah di sana sebagai pemiliknya, yaitu kebijakan pekerjaan tiket tanpa pengawasan. Memutus atau menghapus mesin sengaja tidak meminta keduanya, karena sakelar darurat tidak boleh lebih sulit dijangkau daripada apa yang dihentikannya. Promosi draf yang sudah ditinjau selalu memintanya. Jejak audit mencatat orang yang bertindak dan keterlibatan asisten secara terpisah.",
+      "states": "Sebuah komputer bergerak melalui kumpulan status yang kecil dan eksplisit:",
+      "lifecycle": "Menu <strong>Matikan atau hapus</strong> pada halaman komputer memuat setiap perubahan siklus hidup: <strong>Matikan untuk sementara</strong>, <strong>Nyalakan</strong>, <strong>Putuskan</strong>, dan <strong>Hapus dari Nessie</strong>. Mematikannya membuat komputer tetap daring tetapi berhenti menerima perintah; Nessie menampilkannya sebagai <strong>Dimatikan</strong>. Pemiliknya juga dapat menjedanya di Nessie Computer sendiri; Nessie kemudian menampilkannya sebagai <strong>Dijeda di komputer</strong> dan tidak mengirim apa pun sampai dilanjutkan di sana. Memutus membatalkan kredensialnya dan setiap handle kandidat yang tertunda, dan tidak dapat dibatalkan — komputer yang diputus dihubungkan lagi sebagai komputer baru. Hapus melakukan hal yang sama dan juga mengeluarkan komputer dari daftar; tidak seperti memutus, ia ditawarkan apa pun status komputernya, termasuk yang belum selesai dan yang sudah diputus, karena itulah satu-satunya cara untuk keluar dari daftar. Menguras — menyelesaikan pekerjaan yang sudah dimilikinya sebelum berhenti menerima lebih banyak — adalah status ketiga yang nyata dalam protokol, dan antarmuka dapat menampilkan komputer dalam status itu, tetapi tidak ada yang di sini memulainya: hanya panggilan langsung ke API yang melakukannya. Setiap perubahan akses dan transisi siklus hidup yang dikonfirmasi, termasuk penguras, juga menaikkan epoch koneksi komputer, sehingga polling kontrol berikutnya — paling lama satu detik kemudian — gagal dengan aman dan menghentikan setiap tamu yang berjalan sebelum ia dapat terhubung kembali. Pencabutan bukan permintaan yang boleh diabaikan oleh mesin."
+    }
+  },
+  "operating": {
+    "heading": "Menjalankan Nessie Computer",
+    "health": {
+      "heading": "Memeriksa bahwa ia sehat",
+      "liveness": "Jawaban Nessie sendiri adalah keaktifan. Nessie Computer menandatangani heartbeat, dan komputer yang aktivitas terautentikasi terakhirnya lebih dari enam puluh detik lalu ditandai luring secara permanen sebelum ia dapat didaftar, dipilih, atau dikirimi pekerjaan. Komputer yang tampil sebagai daring sudah membuktikan dirinya dalam satu menit terakhir.",
+      "noEndpoint": "Tidak ada endpoint kesehatan di mesin — Nessie Computer tidak mendengarkan port apa pun yang menghadap operator, sengaja. Di macOS dan Linux, tanyakan langsung ke CLI:",
+      "where": "Di macOS, status melaporkan agen launchd setiap tim. Perintah systemctl hanya untuk Linux. Di Windows, ikon area notifikasi adalah jawaban sekilas, menunya menyebutkan alasannya, dan log layanan memuat detailnya. Di setiap platform, tab <strong>Ikhtisar</strong> komputer di Nessie menampilkan apa yang diizinkannya, batas datanya, dan kapan terakhir terlihat."
+    },
+    "logs": {
+      "heading": "Log",
+      "headers": {
+        "platform": "Platform",
+        "where": "Di mana"
+      },
+      "linux": "<linuxLog/>; Nessie Computer tidak menyimpan berkas log sendiri",
+      "windows": "<windowsLog/>, yang dibuka oleh <strong>Pengaturan › Bantuan › Buka folder log</strong> di Nessie Computer",
+      "refusals": "Setiap penolakan yang dapat ditindaklanjuti seseorang tercatat di sana: runtime yang tidak ditandatangani atau dimodifikasi, direktori status yang tidak dapat diamankan, tim yang tidak dimulai saat boot. Yang tidak pernah tercatat di sana adalah kode pemasangan, kunci, atau output proses anak. Tidak ada pengaturan tingkat log untuk dinaikkan, karena tidak ada yang lebih verbose untuk dinyalakan.",
+      "mac": "CLI Mac menulis log layanan setiap tim ke <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Meningkatkan",
+      "body": "Tingkatkan CLI melalui Homebrew, APT, atau DNF, lalu mulai ulang layanan setiap tim dengan <code>disable</code> diikuti <code>enable</code>. WinGet meningkatkan Nessie Computer untuk Windows. Pemasang Nessie Desktop langsung menawarkan pembaruan dalam aplikasi yang ditandatangani; pemasangan MSI dan Debian menggunakan manajer paketnya. Tim yang terhubung dan izin lokal tetap ada setelah peningkatan."
+    },
+    "removing": {
+      "heading": "Menghentikan dan menghapus",
+      "stopping": "Menghentikan adalah jalur yang tertib dan dikelola Nessie Computer, bukan kill. Ia menerima sinyal penghentian, menghentikan setiap sesi tamu, melepaskan sewanya, dan keluar. Di Linux, unit menunggu lima belas detik untuk anggaran teardown sepuluh detik dan sengaja tidak pernah meningkat ke kill yang tidak dapat ditangkap — karena proses yang dibunuh di tengah teardown meninggalkan micro-VM dan overlay ruang kerja tanpa ada yang tersisa untuk membersihkannya. Penghentian yang macet dengan demikian terlihat di <code>systemctl --user status</code> alih-alih diam, dan meningkatkan adalah keputusan manusia yang eksplisit.",
+      "linux": "Untuk menghapus paket Linux:",
+      "windows": "Di Windows, <code>msiexec /x</code> menghentikan dan menghapus layanan, entri registrinya, dan entri peluncuran. Di kedua platform, status koneksi sengaja ditinggalkan — <linuxState/> di Linux dan <windowsState/> di Windows. Sebuah koneksi adalah kunci mesin dan revisi kebijakan bertanda tangan, dan mencopot program bukan permintaan untuk menghancurkannya; pemasangan ulang menemukannya di tempat semula. Hapus direktori secara manual untuk melupakan sebuah koneksi, dan putuskan komputer di Nessie untuk mengakhirinya dari sisi lain.",
+      "forget": "Nessie Computer menawarkan <strong>Putuskan</strong> untuk setiap tim sebagai tindakan kelas satu: ia menghentikan pekerjaan tim itu, menghapus kunci mesin dan pilihan folder, dan menghapus permanen salinan draf lokal setelah satu konfirmasi — sambil membiarkan catatan sisi server dan riwayat audit-nya untuk dipertahankan atau dicabut oleh pemilik."
+    },
+    "failures": {
+      "heading": "Kegagalan umum",
+      "headers": {
+        "symptom": "Gejala",
+        "meaning": "Artinya"
+      },
+      "rows": [
+        {
+          "symptom": "Komputer terhubung tetapi hanya menawarkan operasi berkas",
+          "meaning": "Host tidak melaporkan backend sandbox yang dapat digunakan. Di Linux, periksa apakah Anda dapat membaca dan menulis <code>/dev/kvm</code> dan apakah Anda berada di grup <code>kvm</code> — keluar dan masuk kembali setelah menambahkan diri Anda. Di Windows, edisinya tidak memiliki Hyper-V; itu adalah edisi, bukan pengaturan."
+        },
+        {
+          "symptom": "Kontrol Nessie Computer hilang sama sekali",
+          "meaning": "Build tidak dapat diverifikasi berasal dari penerbit yang diharapkan. Di Linux, runtime harus dimiliki root tanpa bit tulis grup atau dunia; di Windows dan macOS, tanda tangan harus cocok dengan penerbit atau tim yang dipasang ke dalam build. Masing-masing menolak dengan kata-kata dan menyebutkan perbaikannya alih-alih menyembunyikan kontrolnya."
+        },
+        {
+          "symptom": "Layanan berjalan tetapi tidak memulai tim dan menolak setiap perintah",
+          "meaning": "Sesuatu dalam pemasangan diganti setelah pengemasan. Ini perilaku yang dimaksud: pemasangan yang dimodifikasi menjawab dengan alasannya alih-alih menghilang, karena layanan yang berhenti akan membuat Nessie Computer menyebutkan perbaikan yang keliru."
+        },
+        {
+          "symptom": "Sebuah eksekusi berakhir dengan hasil yang tidak diketahui",
+          "meaning": "Pengakuan terminal hilang. Nessie tidak akan melaporkan hasil yang tidak diterimanya: perintah ditandai tidak diketahui, eksekusi mengambil jalur pemulihan, dan efek sampingnya tidak diulang. Tanda terima terlambat dari komputer masih dapat menyelesaikannya."
+        },
+        {
+          "symptom": "Operasi yang berhasil kemarin ditolak hari ini",
+          "meaning": "Sebuah gerbang berubah antara pengikatan dan pengiriman, dan pemeriksaan diulang di setiap langkah: hibah yang ditarik, revisi deskriptor yang menunggu tinjauan, kebijakan lokal yang dipersempit, lingkup yang tidak lagi cocok dengan eksekusi, jeda di komputer, atau pencabutan. Penolakan menyebutkan yang mana."
+        },
+        {
+          "symptom": "Sebuah agen meminta peramban dan diberi tahu bahwa ia tidak bisa",
+          "meaning": "Pekerjaan peramban dan pengodean diluncurkan oleh seseorang dari saluran sebagai satu paket utuh pada eksekusi baru. Rute pengikatan biasa menolaknya secara sengaja, dan tidak ada operasi peramban yang dapat ditambahkan ke eksekusi yang sudah melakukan sesuatu yang lain."
+        }
+      ]
+    }
+  }
+}

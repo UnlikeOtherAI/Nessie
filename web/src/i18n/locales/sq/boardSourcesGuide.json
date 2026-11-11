@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben burimet e lidhura",
+    "text": [
+      "Nëse puna juaj ndodhet tashmë në GitHub, Jira, Linear ose Trello, nuk keni pse ta zhvendosni. Lidheni me një tabelë, dhe çështjet e saj shfaqen aty si bileta pranë atyre të Nessie, që njerëzit dhe agjentët të punojnë nga një tabelë e vetme. Ju vendosni nëse tabela vetëm i lexon ato ose mund t’i ndryshojë edhe ato."
+    ]
+  },
+  "where": {
+    "title": "Ku t’i gjeni",
+    "items": [
+      "Te tabela: <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong> → <strong>Burimet e lidhura</strong>.",
+      "Te një tabelë me burime, <strong>Konfiguro</strong> i liston edhe çdo burim me <strong>Sinkronizo</strong>, dhe tregon kur u përditësua për herë të fundit."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Duhet të jeni anëtar i projektit, ose pronar ose administrator i organizatës.",
+      "Duhet një llogari te ofruesi që mund ta shohë punën. Sinkronizimi punon në emrin tuaj, kështu që tabela shfaq vetëm atë që mund të shohë llogaria juaj.",
+      "Për GitHub, hapni menunë e llogarisë suaj → <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong> → <strong>Mjetet e projektit</strong>, pastaj lidheni llogarinë tuaj. Ajo ka nevojë për qasje te depoja dhe leje për të menaxhuar webhook-et e saj për përditësime të drejtpërdrejta. Mund të përdorni në vend të kësaj një token klasik personal qasjeje, me <code>repo</code>, <code>read:project</code> dhe <code>read:org</code>. Shtoni <code>admin:repo_hook</code> për përditësime të drejtpërdrejta; pa të, Nessie kontrollon për ndryshime çdo disa minuta."
+    ]
+  },
+  "connect": {
+    "title": "Lidhni një burim",
+    "steps": [
+      "Hapni <strong>Cilësimet e tabelës…</strong> → <strong>Burimet e lidhura</strong> dhe zgjidhni <strong>Lidh një burim</strong>.",
+      "Te <strong>Llogaria</strong>, zgjidhni një llogari që e keni lidhur tashmë, ose lidhni një të re: <strong>Hyni në</strong> ofruesin, ngjitni një çelës, ose për GitHub ngjitni <strong>Tokenin personal të qasjes</strong>.",
+      "Te <strong>Çfarë të sjellë</strong>, zgjidhni depon, projektin, tabelën ose ekipin.",
+      "Zgjidhni <strong>Shto burimin</strong>. Sinkronizimi i parë nis dhe puna shfaqet në tabelë."
+    ],
+    "after": [
+      "Një tabelë mund të ketë më shumë se një burim, dhe biletat e veta të Nessie mbeten në të krah për krah me to."
+    ]
+  },
+  "mapping": {
+    "title": "Përputhni gjendjet, fushat dhe personat",
+    "text": [
+      "Pas sinkronizimit të parë, cilësimet e burimit tregojnë çfarë gjeti Nessie, dhe ju vendosni ku shkon çdo pjesë:"
+    ],
+    "items": [
+      "<strong>Gjendjet</strong>: cilit stad kolone i takon secili status i ofruesit. Zgjidhni një <strong>Parazgjedhje</strong> për çdo kolonë, që kur zhvendosni një kartelë në Nessie të dijë cilin status të përdorë.",
+      "<strong>Fushat</strong>: nëse secila fushë e ofruesit importohet, për shembull si etiketa, ose <strong>Nuk importohet</strong>.",
+      "<strong>Personat</strong>: kush është kush në anën e ofruesit, në Nessie. Personat <strong>Përputhen sipas emailit</strong> aty ku ofruesi ndan një adresë; zgjidhni pjesën tjetër. Kushdo që mbetet <strong>Nuk është lidhur</strong> e mban emrin e tij nga ofruesi në kartelë.",
+      "<strong>Mënyra e shkrimit</strong>: <strong>Vetëm lexim</strong> e lë ofruesin në krye, kështu që një zhvendosje që do të ndryshonte stadin e një bilete refuzohet. <strong>Lexim dhe shkrim</strong> lejon që një zhvendosje në tabelë ta zhvendosë çështjen te ofruesi, sipas llogarisë që e ka lidhur."
+    ]
+  },
+  "sync": {
+    "title": "Mbajeni të përditësuar",
+    "text": [
+      "Çdo burim thotë si mbahet i përditësuar: <strong>Përditësime të drejtpërdrejta</strong>, <strong>Kontrollon çdo</strong> disa minuta, ose <strong>Vetëm sinkronizim manual</strong>. <strong>Sinkronizo tani</strong> merr ndryshimet menjëherë. Nëse diçka shkon keq, burimi thotë çfarë dhe ofron rregullimin pranë vetes: <strong>Rilidhu</strong>, <strong>Lidhu si unë</strong>, <strong>Redakto përputhjen më poshtë</strong> ose <strong>Provo sërish tani</strong>. <strong>Pauzë</strong> dhe <strong>Vazhdo</strong> e ndalojnë dhe e rinisin sinkronizimin."
+    ]
+  },
+  "watchers": {
+    "title": "Tregoni njerëzve kur ndryshon puna e lidhur",
+    "text": [
+      "<strong>Cilësimet e tabelës…</strong> → <strong>Vëzhguesit</strong> emëron personat që marrin një njoftim kur një biletë e lidhur zhvendoset ose ricaktohet te ofruesi, pasi u importua për herë të parë. Ndryshimet e bëra në Nessie, dhe biletat e vetë Nessie, nuk i njoftojnë ata."
+    ]
+  },
+  "linear": {
+    "title": "Ekipet e Linear në disa tabela",
+    "text": [
+      "Një lidhje me Linear mund të importojë një ekip të tërë ose projekte të zgjedhura të Linear, dhe të dërgojë çdo projekt në një tabelë të vetën, në këtë projekt ose në një tjetër. Vetëm personi që ka lidhur llogarinë e Linear mund ta konfigurojë këtë. Në ato tabela, Linear menaxhon kolonat: emrat, renditja dhe gjendjet e reja të tyre ndjekin Linear, dhe zhvendosjet përdorin gjendjen e saktë të Linear."
+    ]
+  },
+  "remove": {
+    "title": "Hiqni një burim",
+    "text": [
+      "Zgjidhni <strong>Hiq</strong> te burimi. Biletat e tij mbeten në tabelë si bileta të zakonshme dhe ndalojnë së u përditësuari. Asgjë nuk fshihet te ofruesi."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "items": [
+      "<strong>Gati</strong>: sinkronizohet normalisht.",
+      "<strong>Në pauzë</strong>: sinkronizimi është ndalur deri sa dikush ta rifillojë.",
+      "<strong>Ofruesi pushoi së pranuari këtë lidhje</strong>: hyni sërish me <strong>Rilidhu</strong>.",
+      "<strong>Pronari i llogarisë nuk është më anëtar aktiv</strong>: dikush tjetër e lidh me <strong>Lidhu si unë</strong>.",
+      "<strong>Diçka në përputhjen e saj kërkon një vendim</strong>: një status ose fushë e re duhet një vend.",
+      "<strong>Sinkronizimi vazhdon të dështojë</strong>: provoni <strong>Provo sërish tani</strong>; nëse vazhdon të dështojë, kontrolloni qasjen e llogarisë te ofruesi."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një biletë e lidhur shfaq çelësin e ofruesit dhe një lidhje kthimi te çështja.",
+      "Në mënyrën vetëm lexim, ofruesi zotëron statusin, personin e caktuar dhe titullin e një bilete. Komentet e shkruara në Nessie mbeten në Nessie.",
+      "Prioriteti dhe fushat e personalizuara nuk shkruhen përsëri te ofruesi.",
+      "Tabelat e GitHub Projects janë vetëm për lexim.",
+      "Heqja e një tabele ju ofron ta zhvendosni burimet e saj në një tabelë tjetër bashkë me biletat; shihni <boards>Tabelat dhe biletat</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triazhoni çështjet e reja të GitHub",
+    "text": [
+      "Kërkojini CTO-së ose Dizajnuesit të agjentëve të triazhojë çështjet e reja nga një depo GitHub e lidhur. Thoni cilën tabelë të përdorë, si të zgjedhë etiketat dhe prioritetin, dhe kur mund të mbyllet një dublikatë. Për shembull: “Për çështjet e reja të Kelpie, etiketo gabimet dhe kërkesat për veçori, vendos prioritetin, dhe lidh dhe mbyll dublikatat e vërteta. Lëri të hapura dublikatat e pasigurta. Vetëm triazh; mos implemento asgjë.” Agjenti zgjidh vetë projektin, depon dhe identitetin e vet për ju; nuk keni nevojë të jepni ID-të e brendshme."
+    ],
+    "steps": [
+      "Lidheni depon te <strong>Cilësimet e tabelës…</strong> → <strong>Burimet e lidhura</strong> me <strong>Lexim dhe shkrim</strong>. Nessie regjistron përditësimet e drejtpërdrejta kur llogaria e lidhur e GitHub lejon webhook-et.",
+      "Një pronar ose administrator i organizatës duhet ta kërkojë rregullin. Në një bisedë të drejtpërdrejtë, CTO mund të konfigurojë aktivizuesit e veta kur pronari i saj ka aktivizuar lejen <strong>Operator i projektit</strong>. Ose kërkoni Dizajnuesit të agjentëve ta konfigurojë CTO-në. CTO duhet të jetë tashmë anëtar i një kanali publik të atij projekti dhe të ketë mjetet e biletave që i duhen.",
+      "Agjenti përgjigjet me një lidhje te aktivizuesi i ruajtur. Hapeni për të shqyrtuar depon, udhëzimet dhe destinacionin. I njëjti rregull gjendet te <strong>Admin</strong> → <strong>Automatizimet</strong>, me ngjarjen <strong>Çështje e re GitHub</strong>. Pauzoni ose redaktoni aty, ose pyesni agjentin."
+    ],
+    "after": [
+      "Mund ta konfiguroni vetë rregullin: <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Aktivizues i ri</strong>. Zgjidhni agjentin, <strong>Ngjarjen</strong>, pastaj <strong>Çështje e re GitHub</strong>.",
+      "Kualifikohen vetëm çështjet e krijuara pasi u instalua rregulli. Importimi i çështjeve më të vjetra, komenteve, redaktimeve dhe dërgimeve të përsëritura të webhook-ut nuk nis një triazh tjetër. Çdo çështje që arrin merr bisedën e vet në kanalin e zgjedhur.",
+      "Agjenti mund t’i krahasojë biletat e projektit dhe të ndryshojë etiketat, prioritetin, komentet dhe statusin e mbyllur të çështjes që arrin. Etiketat, komentet dhe mbyllja shkruhen përsëri në GitHub. Prioriteti mbetet në Nessie. Triazhi nuk i jep agjentit qasje në kompjuter dhe nuk nis punë implementimi."
+    ]
+  }
+}

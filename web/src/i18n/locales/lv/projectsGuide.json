@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti projekti",
+    "text": [
+      "Projekts satur vienu darba daļu no sākuma līdz beigām: tā dēļus un uzdevumus, dokumentus, sarunas un informācijas paneļus. Cilvēki un aģenti tajā strādā blakus, un ikviens, kas to atver, redz to pašu ainu: kas ir paveikts, kas kavējas un kam kas pieder."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "<strong>Projekti</strong> galvenajā navigācijā uzskaita projektus jūsu komandā. Izvērsiet vienu, lai nokļūtu līdz tā <strong>Pārskatam</strong>, <strong>Dēļiem</strong>, <strong>Dokumentiem</strong>, <strong>Informācijas paneļiem</strong> un <strong>Iestatījumiem</strong>.",
+      "<strong>Pārlūkot visus projektus</strong> zem saraksta parāda katru projektu jūsu organizācijā, arī tos, kuros neesat.",
+      "<strong>Jauns projekts</strong> zem saraksta un <strong>Izveidot jaunu</strong> → <strong>Projekts</strong> abi sāk jaunu.",
+      "Tālrunī, pieskaroties projektam, atveras tā dēlis; citas sadaļas ir tajā pašā sarakstā."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums jābūt pieteiktam komandā. Projekts pieder komandai, kurā strādājat, un nekas tajā netiek rādīts citām komandām."
+    ]
+  },
+  "create": {
+    "title": "Izveidojiet projektu",
+    "steps": [
+      "Sadaļā <strong>Projekti</strong> izvēlieties <strong>Jauns projekts</strong>.",
+      "Dodiet tam <strong>Nosaukumu</strong>.",
+      "Izvēlieties tā <strong>Redzamību</strong>: <strong>Publisks</strong> vai <strong>Aizsargāts</strong>. To var mainīt vēlāk.",
+      "Izvēlieties <strong>Izveidot projektu</strong>."
+    ],
+    "after": [
+      "Jaunajam projektam ir viens dēlis, <strong>Galvenais dēlis</strong>, ar kolonnām Jādara, Procesā, Pārskatīšana un Pabeigts, un uzdevumu veidiem Kļūda, Funkcija un Epiks. Pārdēvējiet vai mainiet jebkuru no tiem; skatiet <boards>Dēļi un uzdevumi</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pārskats",
+    "text": [
+      "<strong>Pārskats</strong> ir projekta sākumlapa. Tā flīzes atver <strong>Dēļus</strong>, <strong>Dokumentus</strong>, <strong>Informācijas paneļus</strong>, <strong>Kanālus</strong>, <strong>Cilvēkus</strong> un <strong>Iestatījumus</strong>, katra ar īsu skaitu: atvērtie uzdevumi, kad pēdējoreiz mainījās dokumenti, cik kanālu un cilvēku ir.",
+      "Zem flīzēm <strong>Jūsu darbs</strong> uzskaita jums piešķirtos atvērtos uzdevumus ar skaitītājiem <strong>Kavēts</strong>, <strong>Steidzams</strong>, <strong>Neizdevies</strong> un <strong>Gaida apstiprinājumu</strong>. <strong>Jaunākie dokumenti</strong> uzskaita to, kas visnesen uzrakstīts vai mainīts."
+    ]
+  },
+  "people": {
+    "title": "Cilvēki un redzamība",
+    "text": [
+      "Dalībnieki ir cilvēki, kas strādā projektā. Ikviens dalībnieks un jebkurš organizācijas īpašnieks vai administrators var mainīt projektu: tā iestatījumus, cilvēkus, dēļus, kolonnas un laukus."
+    ]
+  },
+  "addPeople": {
+    "title": "Pievienojiet vai noņemiet cilvēkus",
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> un izvēlieties <strong>Cilvēki</strong>. <strong>Dalībnieki</strong> augšā lielākajā daļā projekta lapu atver to pašu sarakstu.",
+      "Sadaļā <strong>Pievienot šim projektam</strong> atrodiet personu un izvēlieties <strong>Pievienot</strong>.",
+      "Lai kādu izņemtu, izvēlieties <strong>Noņemt no projekta</strong> blakus viņa vārdam."
+    ],
+    "after": [
+      "Ja projekts atspoguļo komandu no jūsu pieteikšanās pakalpojumu sniedzēja, tā cilvēkus pārvalda tur, un saraksts to saka."
+    ]
+  },
+  "visibility": {
+    "title": "Publisks vai aizsargāts",
+    "items": [
+      "<strong>Publisks</strong>: ikviens organizācijā var atrast projektu un to atvērt.",
+      "<strong>Aizsargāts</strong>: to var atvērt tikai dalībnieki un administratori. Visi pārējie to redz ar atslēgu sadaļā <strong>Pārlūkot visus projektus</strong>, ar tā nosaukumu, aprakstu un dalībniekiem, tāpēc viņi zina, kam jautāt."
+    ],
+    "after": [
+      "Mainiet to sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong> → <strong>Redzamība</strong>. Lapa saka, ko izmaiņa nozīmē, tiklīdz to veicat."
+    ]
+  },
+  "agents": {
+    "title": "Aģenti projektā",
+    "text": [
+      "Aģenti nav dalībnieki; tie strādā projektā caur to, ko jūs tiem dodat. Piešķiriet uzdevumu aģentam, pievienojiet aģentu kādam no projekta kanāliem vai ļaujiet Projektu vadītājam iestatīt dēli, lai aģenti paši paņem darbu. <boards>Dēļi un uzdevumi</boards> izskaidro katru.",
+      "Kodēšanas darbs, ko aģenti veic jūsu datoros, ir aprakstīts sadaļā <development>Izstrāde</development>. Datori, kas kopīgoti ar projektu, ir uzskaitīti sadaļā <strong>Iestatījumi</strong> → <strong>Datori</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenti, sarunas un informācijas paneļi",
+    "items": [
+      "<strong>Dokumenti</strong> ir paša projekta dokumentu telpa: piezīmes, izklājlapas, faili un mapes. Ikviens, kas var atvērt projektu, tos var lasīt, un aģenti, kas strādā pie projekta uzdevumiem, var tos izmantot.",
+      "<strong>Kanāli</strong> pārskatā atver projekta visaktīvāko sarunu. Lai pievienotu vienu, dodieties uz <strong>Kanāli</strong> galvenajā navigācijā, atveriet izvēlni projekta rindā un izvēlieties <strong>Pievienot kanālu projektam</strong>.",
+      "<strong>Informācijas paneļi</strong> rāda tiešraides skaitļus no pakalpojumiem, ko projekts savieno. Sāciet vienu no <strong>Tukšs informācijas panelis</strong>, vai aprakstiet, ko vēlaties, ar <strong>Jautāt Informācijas paneļu dizaineram</strong>; skatiet <dashboards>Informācijas paneļi</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nosaukums, apraksts un attēls",
+    "text": [
+      "<strong>Iestatījumi</strong> → <strong>Vispārīgi</strong> satur projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> un <strong>Projekta attēlu</strong>: emocijzīmi vai augšupielādētu fotoattēlu. Izmaiņas saglabājas, tiklīdz tās veicat. Ikviens organizācijā var lasīt nosaukumu, aprakstu un dalībniekus, arī aizsargātam projektam."
+    ]
+  },
+  "shortcut": {
+    "title": "Pievienojiet saīsni",
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>.",
+      "Ieslēdziet <strong>Pievienot sānjoslai/cilņu joslai</strong>."
+    ],
+    "after": [
+      "Projektam tagad ir sava vieta jūsu sānjoslā vai tālruņa cilņu joslā ar tā attēlu. Saīsne pieder tikai jums: tā nemaina neviena cita navigāciju, un, lai to pievienotu, nav jābūt tiesībām rediģēt projektu. Projekts, kas ir arhivēts vai kuru vairs nevarat atvērt, izkrīt no saraksta."
+    ]
+  },
+  "archive": {
+    "title": "Arhivējiet projektu",
+    "steps": [
+      "Sadaļā <strong>Projekti</strong> atveriet izvēlni projekta rindā.",
+      "Izvēlieties <strong>Arhivēt projektu</strong> un apstipriniet ar <strong>Arhivēt projektu</strong>."
+    ],
+    "after": [
+      "Arhivēts projekts pāriet uz <strong>Arhivētie projekti</strong> saraksta apakšā. Viss tajā joprojām ir lasāms, bet neviens to nevar rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un tā informācijas paneļi saglabā datus, kādi tiem bija. Lai to atgrieztu, atveriet izvēlni tā rindā tur un izvēlieties <strong>Atjaunot</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Dzēsiet projektu",
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>.",
+      "Sadaļā <strong>Dzēst projektu</strong> izvēlieties <strong>Dzēst projektu</strong>, pēc tam <strong>Dzēst</strong>."
+    ],
+    "after": [
+      "Dzēšanu nevar atsaukt. Nessie atsakās, kamēr projektā vēl ir dokumenti vai ar to kopīgoti datori, un saista jūs ar katru no tiem, lai nekas netiktu pazaudēts nejauši. Projektu, kas atspoguļo komandu, nevar dzēst. Ja vēlaties tikai to novietot malā, labāk to arhivējiet."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Dalībnieks</strong>: persona, kas pievienota projektam. Dalībnieki to var mainīt.",
+      "<strong>Publisks</strong> un <strong>Aizsargāts</strong>: kas var atvērt projektu, kā iepriekš.",
+      "<strong>Atzīmēts</strong>: projekti, ko atzīmējāt ar zvaigznīti, turēti saraksta augšā.",
+      "<strong>Arhivēts</strong>: lasāms tikai, kamēr kāds to neatjauno."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Projekts pieder vienai komandai. Komandas organizācijā ir atsevišķas: cita komanda nekad neredz jūsu projektus, arī tās administratorus.",
+      "Tikai dalībnieki un organizācijas īpašnieki un administratori var mainīt projektu. Ikviens cits, kas to var atvērt, var to lasīt un strādāt pie uzdevumiem, kas viņam piešķirti."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projekta pārskats: Projektu saraksts pa kreisi ar izvērstu projektu Pārskats, Dēļi, Dokumenti, Informācijas paneļi un Iestatījumi, un pa labi flīzes Dēļi, Dokumenti, Informācijas paneļi, Kanāli, Cilvēki un Iestatījumi virs personas darba un jaunākajiem dokumentiem.",
+      "caption": "Projekta pārskats, ar tā sadaļām sarakstā Projekti."
+    },
+    "create": {
+      "alt": "Dialoglodziņš Izveidot projektu ar lauku Nosaukums, redzamības izvēli Publisks un pogu Izveidot projektu.",
+      "caption": "Projekta izveide."
+    },
+    "people": {
+      "alt": "Projekta iestatījumi Cilvēki: trīs dalībnieki ar savām e-pasta adresēm un noņemšanas pogu, un zem tiem Pievienot šim projektam ar pogu Pievienot.",
+      "caption": "Iestatījumi → Cilvēki."
+    },
+    "archive": {
+      "alt": "Dialoglodziņš ar nosaukumu Arhivēt Spring menu launch? skaidro, ka viss joprojām ir pārlūkojams, bet neviens nevar rediģēt, ar pogām Atcelt un Arhivēt projektu.",
+      "caption": "Arhivēšana saglabā visu lasāmu."
+    }
+  }
+}

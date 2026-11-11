@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Stærstur hluti söludagsins fer ekki í sölu. Hann fer í að setja saman lista, skrifa fyrstu skilaboðin, muna eftir eftirfylgni og kynna sér starfsemi fyrirtækisins fyrir símtalið. Umboðsmenn Nessie sjá um þann hluta. Sölufólkið þitt sinnir því sem þarf manneskju: samtalinu við einhvern sem er tilbúinn að kaupa.",
+    "Þess vegna snýst þetta ekki bara um sparnað. Teymi sem þarf ekki lengur að sjá sjálft um undirbúningsvinnuna talar við fleiri áhugasama mögulega viðskiptavini á einum degi en það gerði áður á heilli viku, og áhugasamur mögulegur viðskiptavinur sem fær eftirfylgni á réttum tíma verður að viðskiptavini. Haltu söluteyminu þínu; bættu við umboðsmönnum; fylgstu með því hvernig samtölunum fjölgar."
+  ],
+  "legwork": {
+    "title": "Umboðsmenn sjá um undirbúningsvinnuna",
+    "items": [
+      "<strong>Viðskiptavinalistar byggðir á rannsóknum.</strong> Nefndu markað, til dæmis allar krár með handverksbjór á landinu eða allar arkitektastofur á svæðinu. Umboðsmennirnir lesa skrár, vefsíður og samfélagsmiðla og setja listann í CRM-kerfið með upplýsingum um hvað hver mögulegur viðskiptavinur kaupir nú þegar.",
+      "<strong>Fyrstu samskiptin fara fram með þeim hætti sem þú velur.</strong> Fyrst textaskilaboð, tölvupóstur eða símtal úr símanúmeri umboðsmannsins. Sölufólkið þitt ákveður stefnuna með umboðsmönnunum í <code>#sales</code>, og hvert útsendingarátak fer af stað eftir að manneskja samþykkir það.",
+      "<strong>Eftirfylgni sem gleymist aldrei.</strong> Öllum svörum er svarað og þögn fylgt eftir á þeim degi sem þú ákveður. „Megum við senda þér tölvupóst með tilboði?“ verður að tilboði sem er sent þegar mögulegi viðskiptavinurinn segir já.",
+      "<strong>Tilboð sem taka mið af vörubirgðum þínum.</strong> Áður en tilboð er sent skoðar umboðsmaðurinn birgðakerfið þitt, svo hann býður aldrei vöru sem er ekki lengur til.",
+      "<strong>Áhugasamir mögulegir viðskiptavinir afhentir fólki.</strong> Um leið og mögulegur viðskiptavinur sýnir áhuga afhendir umboðsmaðurinn samtalið sölufulltrúa ásamt allri sögunni og víkur síðan úr vegi."
+    ]
+  },
+  "research": {
+    "title": "Rannsóknir og útboðsvöktun",
+    "text": "Ekki öll vinna fæst með sölu; stundum þarf að finna hana. Segðu sölufulltrúa þínum að rannsaka allt í kringum Bretland og hann gerir það: hann sækir upplýsingar um öll sveitarfélög og stjórnsýslusvæði, kortleggur útboðsvefgátt hvers svæðis og skoðar þær samkvæmt áætluninni sem þú setur, með eigin <browsers>vafra</browsers>. Biddu hann líka um að fylgjast með stærstu fyrirtækjunum og hann les tilkynningar þeirra til að finna það sem gæti þurft þjónustu þína. Þegar byggingarfyrirtæki eða arkitektastofa mætir á mánudegi liggja drög að útboðum sem vert er að bjóða í tilbúin, og ábyrgðaraðilinn samþykkir þau sem á að fylgja eftir.",
+    "demo": {
+      "source": "Vefgáttir · 317 sveitarfélög",
+      "query": "þín atvinnugrein",
+      "found": ["Leeds CC · viðbygging við grunnskóla", "Bristol CC · endurbætur á bókasafni", "Kent CC · rammasamningur um 40 íbúðir"],
+      "chip": "4 tillögur tilbúnar kl. 08:00"
+    }
+  },
+  "people": {
+    "title": "Sölufólkið þitt heldur stjórninni",
+    "text": "Nessie er fyrst og fremst samskiptavettvangur. Sölufólkið og umboðsmennirnir ákveða stefnuna í samtali á rás, ekki með stillingu. Umboðsmennirnir leggja til útsendingarátak; manneskja samþykkir það. Ef umboðsmaðurinn er ekki viss um svar kemur það fram í þræðinum. Þegar einhver leiðréttir umboðsmanninn getur viðkomandi beðið hann um að vista lærdóminn, og síðari vinna í sama rými getur nýtt sér hann. Lærdómurinn er minnispunktur sem umboðsmaðurinn les, ekki endurþjálfað líkan. Allir taka þátt og enginn þarf að missa vinnuna.",
+    "items": [
+      "Manneskja samþykkir hvert útsendingarátak og hvert tilboð.",
+      "Öll skilaboð sem umboðsmaðurinn sendir eru í CRM-færslunni og þræðinum, svo allir í teyminu geti lesið þau.",
+      "Mögulegur viðskiptavinur sem biður um að tala við manneskju fær það, ásamt allri sögu samskiptanna."
+    ]
+  },
+  "setup": {
+    "title": "Settu upp fyrsta rannsóknarumboðsmanninn",
+    "text": "Byrjaðu á einhverju sem þú átt nú þegar: töflureikni með fyrirtækjum í Docs. Rannsóknarumboðsmaður les hann, skoðar hvert fyrirtæki á vefnum, vistar það sem hann finnur í CRM-kerfinu og semur fyrstu skilaboð til þeirra sem vert er að hafa samband við. Skilaboðin bíða eftir manneskju í Úthólfinu.",
+    "steps": [
+      "Búðu til sameiginlegan umboðsmann og lýstu verkefninu: rannsaka, skrá og undirbúa, en aldrei senda.",
+      "Deildu möppunni með listanum og tilboðinu þínu með umboðsmanninum og leyfðu honum að leita á vefnum.",
+      "Leyfðu honum að lesa og skrifa CRM-færslur svo hver staðreynd sé vistuð með heimild sinni.",
+      "Bættu honum við tölvupóstrásina sem skilaboðin færu frá, með hlutverki sem nýtist aðeins þegar hann er beðinn um það.",
+      "Biddu hann um að vinna með eitt fyrirtæki. Skoðaðu færsluna og skilaboðin, leiðréttu það sem er rangt og biddu hann svo um fleiri."
+    ],
+    "figure": {
+      "alt": "Úthólfið: tilbúnir tölvupóstar til yfirferðar. Einn er opinn og sýnir hvers vegna umboðsmaðurinn valdi viðtakandann, hvað hann fann og gögnin sem styðja niðurstöðuna.",
+      "caption": "Hver skilaboð bíða í Úthólfinu með rökstuðningi umboðsmannsins og gögnum. Manneskja sendir þau, skilar þeim til endurskrifunar eða sleppir þeim."
+    },
+    "guide": "Öll skrefin, nákvæmar stillingar og dæmi um góðar rannsóknir eru í <guide>Settu upp rannsóknarumboðsmann fyrir sölu</guide>."
+  },
+  "see": {
+    "title": "Sjáðu hvernig þetta nýtist í þinni atvinnugrein",
+    "text": "<brewery>Brugghússíðan</brewery> fylgir stefnu þar sem textaskilaboð eru send fyrst til allra kráa á landinu; <architects>arkitektastofu-</architects> og <builders>byggingarfyrirtækjasíðurnar</builders> fylgjast með sveitarfélögum og útboðum; <recruiters>ráðningarsíðan</recruiters> finnur umsækjendur yfir nótt. Sömu aðferðir virka með <crm>CRM-kerfinu, símanúmerum og sameiginlegum pósthólfum</crm>.",
+    "cta": "Biðja um boð"
+  }
+}

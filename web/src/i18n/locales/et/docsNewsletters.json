@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Uudiskiri on üks kujundatud e-kiri, mis saadetakse üks kord ühele kontaktiloendile sinu enda postkastist. Koostad selle plokkidest, testid seda oma postkastis, saadad või ajastad selle ja näed, kes selle avas, mida klõpsas ja kes lahkus.",
+      "Registreerimisvormid ja kontaktivormid on see, kuidas inimesed sinu veebilehelt sinu loenditesse satuvad. Agent võib sulle kampaania ette valmistada, aga saadab selle ainult inimene."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Kliendid</strong> › <strong>Uudiskiri</strong> on neli rida: <strong>Kampaaniad</strong>, <strong>Tulemused</strong>, <strong>Registreerimisvormid</strong> ja <strong>Seaded</strong>.",
+      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> sisaldab vorme, mille kaudu inimesed sulle kirjutavad.",
+      "Ava kontaktiloend ja vajuta <strong>Saada sellele loendile uudiskiri</strong> või <strong>Registreerimisvorm sellele loendile</strong>, ning loend on juba valitud."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Meeskonna postkast, millelt saata, ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Vastused tulevad sinna tagasi.",
+      "Kontaktiloend. Vaata <lists>Kontaktid ja CRM</lists>.",
+      "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse."
+    ]
+  },
+  "campaign": {
+    "title": "Kirjuta ja saada kampaania",
+    "steps": [
+      "Mine <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Kampaaniad</strong> ja vajuta <strong>Uus kampaania</strong>.",
+      "Anna sellele <strong>Nimi</strong> oma meeskonna jaoks, vali, kellele <strong>Saada</strong>, vali paigutus või kujundus jaotises <strong>Alusta</strong> ning vajuta <strong>Loo kampaania</strong>.",
+      "Kampaania lehel loetletakse jaotises <strong>Kontrolli enne saatmist</strong>, mis on veel vaja. Vali aadress <strong>Saatja</strong> ning kirjuta <strong>Teema</strong> ja <strong>Eelvaatetekst</strong>.",
+      "Vajuta <strong>Kirjuta e-kiri</strong>. Koostaja avaneb.",
+      "Lisa plokke — <strong>Pealkiri</strong>, <strong>Tekst</strong>, <strong>Pilt</strong>, <strong>Nupp</strong>, <strong>Veerud</strong> ja veel — ning määra fondid ja värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>.",
+      "Vajuta <strong>Saada katsetuskiri minu postkasti</strong> ja loe seda nii, nagu adressaat seda loeb.",
+      "Vajuta <strong>Saada…</strong>. Nessie loeb loendi ja ütleb, kes on välja jäetud ja miks. Vajuta <strong>Saada … inimesele</strong> või kasuta <strong>Ajasta…</strong>, et valida aeg."
+    ],
+    "after": [
+      "Koostajas ava pealkirjaribal või jaotises <strong>Veel lehe toiminguid</strong> <strong>Assistent</strong>. Esile tõstetud <strong>Uudiskirja kujundaja</strong> avaneb esimesena: palu tal kirjutada, ümber paigutada või kujundada e-kiri. <strong>Abi</strong> annab kirjalikke juhiseid ja <strong>Assistent</strong> üldist abi lehel. Sulgemine ja uuesti avamine viib tagasi uudiskirja kujundaja juurde, vestlus säilib.",
+      "E-kirjad lähevad välja umbes kakskümmend minutis. Saadetud e-kirja ei saa tagasi võtta ja saadetud kampaaniat ei saa muuta; uue alustamiseks selle põhjal kasuta <strong>Dubleeri</strong>."
+    ],
+    "figure": {
+      "alt": "Uudiskirja koostaja e-kirjaga, mis koosneb pealkirjast, pildist, tekstist ja nupust, ning plokkide loend selle kõrval.",
+      "caption": "Koostaja: plokid vasakul, e-kiri keskel nii, nagu see välja näeb."
+    }
+  },
+  "report": {
+    "title": "Vaata, kuidas kampaania läks",
+    "text": [
+      "Ava saadetud kampaania. <strong>Ülevaade</strong> näitab, mitu avasid, klõpsas, loobus ja põrkas tagasi, iga näitaja võrdluses sinu keskmisega, esimesed 24 tundi, millistel linkidel klõpsati ja miks inimesed lahkusid. <strong>Saajad</strong> loetleb iga inimese ja tema tegevuse, ning <strong>Näita</strong> piirab selle näiteks kõigile, kes ei avanud.",
+      "<strong>Saada uuesti…</strong> saadab kampaania uuesti inimestele, kes liitusid loendiga pärast seda, või inimestele, kes seda ei avanud. <strong>Uudiskiri</strong> › <strong>Tulemused</strong> võrdleb kõiki sinu kampaaniaid valitud ajavahemiku jooksul."
+    ],
+    "figure": {
+      "alt": "Saadetud kampaania aruanne, kus on plaadid avamiste, klõpsude, loobumiste ja tagasipõrgete kohta ning esimese 24 tunni diagramm.",
+      "caption": "Aruanne võrdleb iga kampaaniat sinu keskmisega."
+    }
+  },
+  "followUp": {
+    "title": "Lase agendil järgida",
+    "text": [
+      "Kampaania juures nimetab <strong>Kes järgib</strong> agendi või <strong>Keegi</strong>. Agent kuuleb, kes avas, klõpsas või loobus, partiidena, ning saab neile kirjutada. Kõik, mida ta tahab saata, ootab, kuni inimene selle kinnitab. Vaikeseadistuse igale uudiskirjale või ühele loendile saad jaotises <strong>Seaded</strong> › <strong>Kes järgib</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Kogu registreerumisi oma veebilehel",
+    "steps": [
+      "Mine <strong>Uudiskiri</strong> › <strong>Registreerimisvormid</strong> ja vajuta <strong>Uus registreerimisvorm</strong>.",
+      "Vali loend, millega inimesed liituvad jaotises <strong>Inimesed liituvad</strong> — või lase vormil enda uus loend luua — ja <strong>Keel</strong>. Vajuta <strong>Loo vorm</strong>.",
+      "Vahekaardil <strong>Vorm</strong> kirjuta, mida vorm ütleb, lisa eesnime või perekonnanime väli, kui soovid, vali <strong>Välimus</strong> ning vali postkast, millelt kinnituskiri tuleb.",
+      "Jaotises <strong>Lisa oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see oma veebilehele või jaga linki <strong>Vormi link</strong>, mida Nessie majutab."
+    ],
+    "after": [
+      "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata."
+    ]
+  },
+  "contact": {
+    "title": "Võta vastu sõnumeid kontaktivormi kaudu",
+    "steps": [
+      "Mine <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> ja vajuta <strong>Uus kontaktivorm</strong>.",
+      "Vali loend, millega inimesed liituvad, ja <strong>Keel</strong>, seejärel vajuta <strong>Loo vorm</strong>.",
+      "Vahekaardil <strong>Vorm</strong> seadista <strong>Väljad</strong> — e-post, nimi, telefon, sõnum, valikud, linnukastid — ning jaotises <strong>Teavita seda postkasti</strong> vali, kes saab iga sõnumi kohta e-kirja.",
+      "Kopeeri kood jaotisest <strong>Lisa oma veebilehele</strong> või jaga linki."
+    ],
+    "after": [
+      "Iga sõnum hoitakse vahekaardil <strong>Sõnumid</strong> ja inimene seotakse sinu CRM-i kirjega või lisatakse uue kirjena. Turunduse linnukast ei ole kunagi kohustuslik. Kes selle märgib, saab kinnituskirja ja kampaaniad jõuavad neile alles pärast kinnitamist."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Kampaania, mida kirjutatakse. See salvestab ise ja midagi ei saadeta."
+      },
+      {
+        "term": "Ajastatud",
+        "meaning": "See läheb välja näidatud ajal. <strong>Tühista ajastus</strong> muudab selle tagasi mustandiks."
+      },
+      {
+        "term": "Saadetakse",
+        "meaning": "Läheb välja, koos sellega, mitu on seni läinud."
+      },
+      {
+        "term": "Peatatud",
+        "meaning": "Sinu posteeri pakkuja palus pausi või postkastini ei saa jõuda. Leht ütleb, millal jätkub."
+      },
+      {
+        "term": "Välja jäetud",
+        "meaning": "Loendis, kuid ei saadetud: loobunud, keeldunud turundusest, varem tagasi põrganud, aadressi pole või aadress on topeltkirje."
+      },
+      {
+        "term": "Võtab registreerumisi vastu",
+        "meaning": "Registreerimisvorm töötab. See peatub, kui sellel pole loendit või kinnituskirja postkasti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Iga e-kirja jalus on loobumise link selle loendi ja kõigi sinu meeskonna uudiskirjade jaoks. Loobumine toimib kohe.",
+      "E-kiri saadetakse keeles, milles sa selle kirjutad. Ainult jalus järgib saatja keelt.",
+      "Iga meeskonnaliige saab kirjutada ja saata meeskonna loenditele postkastist, millelt tal on lubatud saata.",
+      "Pildid tulevad ühest dokumentide kaustast, mille valid jaotises <strong>Seaded</strong> › <strong>Pildid</strong>.",
+      "Robotite peatamiseks oma vormidel lisa jaotises <strong>Seaded</strong> › <strong>Rämpsposti kaitse</strong> Cloudflare Turnstile või hCaptcha."
+    ]
+  }
+}

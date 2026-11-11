@@ -1,0 +1,119 @@
+{
+  "intro": "Paleidiklis pažadina agentą, nors niekas to neprašo: kiekvieną darbo dieną devintą valandą, kas penkiolika minučių, kai atkeliauja el. laiškas, kai užduotis pereina į kitą stulpelį ar išsaugomas dokumentas. Agentas atlieka darbą, paskelbia, ką rado, ten, kur pasirinkote, ir tyli, kai nėra nieko nauja.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Paklauskite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada — „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ — ir jis pats įrašys tvarkaraštį.",
+      "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
+      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong>: visi komandos paleidikliai su filtrais pagal agentą, projektą, tipą ir būseną.",
+      "Jūsų <strong>Asmeninio asistento</strong> pokalbis → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
+      "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Paleidiklį bendrai naudojamam agentui nustato ir keičia organizacijos savininkas ar administratorius. Bet kas gali pokalbyje paprašyti agento ką nors suplanuoti sau.",
+      "Agentas turi jau būti tame kanale, į kurį skelbia paleidiklis. Užduočių ir dokumentų paleidikliai skelbia viešame projekto kanale, todėl visi, kas gali matyti darbą, gali perskaityti agento giją apie jį."
+    ]
+  },
+  "types": {
+    "title": "Kas gali pažadinti agentą",
+    "items": [
+      "<strong>Tvarkaraštis</strong> — vieną kartą nustatytu laiku arba kartojamai, pavyzdžiui <strong>Darbo dienomis 9:00</strong>, pasirinktoje laiko juostoje.",
+      "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>.",
+      "<strong>Įvykis</strong> — kai Nessie įvyksta kas nors, pavyzdžiui pasikeičia užduoties būsena, baigiama darbo eiga, komandos Facebook puslapyje ar Instagram paskyroje atsiranda naujas komentaras ar gavėjai atidaro naujienlaiškį.",
+      "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie naudodama šio paleidiklio raktą.",
+      "<strong>Užduoties pokytis</strong> — kai žmogus perkelia užduotį į stulpelį, skirtą darbui pradėti. Kiekviena užduotis gauna savo darbo giją.",
+      "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
+      "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",
+      "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Nustatykite agentui tvarkaraštį",
+    "steps": [
+      "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Jei norite, kad tvarkaraštį nustatytų pats agentas, žr. toliau esantį skyrių <strong>Planuokite iš pokalbio</strong>.",
+      "Suteikite jam <strong>Paleidiklio pavadinimą</strong>, pavyzdžiui „Rytinio pristatymo patikra“, ir <strong>Paleidiklio tipe</strong> pasirinkite <strong>Tvarkaraštis</strong>.",
+      "Patikrinkite <strong>Agentą</strong> ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
+      "<strong>Tvarkaraščio režime</strong> pasirinkite <strong>Vienkartinis</strong> ir laiką lauke <strong>Paleisti</strong>, arba <strong>Cron</strong> kartojamam tvarkaraščiui.",
+      "Kartojamam tvarkaraščiui pasirinkite vieną iš <strong>Kartojimo</strong> variantų — <strong>Kas valandą</strong>, <strong>Kasdien 9:00</strong>, <strong>Darbo dienomis 9:00</strong>, <strong>Kas savaitę pirmadienį 9:00</strong> arba <strong>Kas mėnesį 1 d. 9:00</strong> — ir patikrinkite <strong>Laiko juostą</strong>. <strong>Išplėstinė</strong> leidžia nustatyti bet kokį kitą laiką. Eilutė po pasirinkimais parodo, kada jis paleidžiamas.",
+      "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
+      "Paspauskite <strong>Sukurti paleidiklį</strong>."
+    ],
+    "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu.",
+    "figureAlt": "Paleidiklio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
+    "figureCaption": "Tvarkaraštis: kada jis kartojasi, kurioje laiko juostoje ir ar tyliuosius paleidimus laikyti tyliais."
+  },
+  "chat": {
+    "title": "Planuokite iš pokalbio",
+    "items": [
+      "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Jei nežino jūsų laiko juostos, jis ją paklaus.",
+      "Paprašykite jo išsiųsti tikslią žinutę nustatytu laiku — priminimą, pranešimą komandai — ir jis įrašys tą žinutę žodis į žodį.",
+      "Klauskite „ką suplanavai?“, kad pamatytumėte sąrašą, ir paprašykite vieno atšaukti, jei norite jį sustabdyti. Jie taip pat rodomi po agento paleidikliais."
+    ]
+  },
+  "manage": {
+    "title": "Paleiskite, sustabdykite ar ištaisykite paleidiklį",
+    "items": [
+      "<strong>Paleisti dabar</strong> paleidžia iš karto. Paspauskite paleidiklio pavadinimą, kad atidarytumėte jo puslapį; ten paleidimas rodomas skiltyje <strong>Naujausi pristatymai</strong>.",
+      "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį.",
+      "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
+      "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
+      "<strong>Ištrinti paleidiklį</strong> pašalina jį visam laikui. Paleidiklio, kuris jau yra paleistas, ištrinti negalima; vietoj to jį pristabdykite.",
+      "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo jūsų vardu, kai ištaisote priežastį."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Įjungta</strong> — jis bus paleistas kitu laiku ar įvykus kitam įvykiui.",
+      "<strong>Išjungta</strong> — kas nors jį pristabdė arba pasikartojantis tvarkaraštis praėjo laiką <strong>Sustabdyti po</strong>.",
+      "<strong>Atlikta</strong> — jis buvo nustatytas paleisti vieną kartą, ir tas laikas praėjo. Jis nebus paleistas dar kartą, nebent suteiksite naują laiką.",
+      "<strong>Klaida</strong> — jis nustojo veikti; jo puslapyje parašyta, kodėl.",
+      "<strong>Reikia dėmesio</strong> — jis nebegali įrodyti, kieno vardu veikia, pavyzdžiui po to, kai pasikeitė prisijungimas. Iš naujo autorizuokite jį, kad vėl veiktų.",
+      "<strong>Vykdoma</strong>, <strong>Pavyko</strong>, <strong>Nepavyko</strong>, <strong>Atšaukta</strong> — ką daro paskutinis jo paleidimas arba kaip jis baigėsi."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Tvarkaraštis paleidžiamas kaip asmuo, kuris jį nustatė, su jo prieigomis. Jei jis palieka organizaciją, komandą ar kanalą, tvarkaraštis sustoja ir apie tai praneša.",
+      "Suplanuotas paleidimas praneša tik apie išimtis. Kai naujienų nėra, agentas gali baigti darbą nieko neskelbdamas.",
+      "Jūsų Asmeninio asistento paleidikliai priklauso tik jums ir skelbia tik jūsų pokalbyje su juo.",
+      "Įmontuoti agentai savo paleidiklių neturi; vietoj to paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",
+      "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje.",
+      "Apie pokalbius, patvirtinimus ir paleidimo sustabdymą žr. <conversations>darbas su agentu</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Paverskite Sentry problemas klaidų užduotimis",
+    "steps": [
+      "Projekto lentoje sukurkite tris epus monitoruojamoms sritims, pavyzdžiui Bugs - Admin, Bugs - API ir Bugs - Apps. Sukurkite agentą klasifikavimui ir pasirinkite jo modelį.",
+      "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Pasirinkite <strong>Webhook</strong>, tada <strong>Sentry</strong> skiltyje <strong>Webhook šaltinis</strong>.",
+      "Pasirinkite <strong>Nessie projektą</strong>, <strong>Lentą</strong> ir klaidos <strong>Užduoties tipą</strong>. Skiltyje <strong>Nukreipti Sentry projektus į epus</strong> įveskite kiekvieno Sentry projekto trumpinį ir pasirinkite jo epą.",
+      "Kad sumažintumėte srautą, palikite <strong>Naujas ir grįžusias problemas</strong>. <strong>Kiekvieną klaidos įvykį</strong> reikia Sentry Business ar Enterprise plano ir klaidų webhook prenumeratos.",
+      "Sentry sukurkite vidinę integraciją. Įklijuokite jos kliento paslaptį į lauką <strong>Sentry kliento paslaptis</strong> ir paspauskite <strong>Sukurti paleidiklį</strong>. Gautą <strong>Webhook URL</strong> nukopijuokite į Sentry ir prenumeruokite problemų webhook.",
+      "Nessie <strong>Programėlėse</strong> prijunkite projekto bendrai naudojamą tik skaitymo Sentry integracijos žetoną ir suteikite agentui peržiūrėtus skaitymo įrankius. Agento skirtuke <strong>Prieiga</strong> įjunkite <strong>Skaityti užduotį</strong> ir <strong>Atnaujinti užduotį</strong>. Naudokite paskirties projekto kanalą ir nurodykite agentui išlaikyti esamą aprašymą, kai pridedama išvadų."
+    ],
+    "limits": "Kiekviena Sentry problema gauna vieną užduotį ir pradinę analizę. Pasikartojantys įvykiai atnaujina jos įrašą be naujo modelio paleidimo; grįžusi problema per parą leidžia vieną tęsinį. Žmonių pakeitimai užduotyje išlieka. Daugybė skirtingų problemų vis tiek gali sukelti daug analizių, todėl prireikus naudokite savo agento ir komandos išlaidų ribojimo nustatymus.",
+    "recovery": "Jei užduotis neatsiranda, paleidiklio pristatymų istorijoje patikrinkite, kas nutiko. Atkūrus prieigą ar pataisius paskirtį, išsaugotas pristatymas gali būti bandomas iš naujo. Bandykite iš Sentry; Paleisti dabar nepasiekiama. Norėdami pakeisti paslaptį, įklijuokite naują ir paspauskite Išsaugoti kliento paslaptį. Išsaugota paslaptis niekada neberodoma."
+  },
+  "boardResearch": {
+    "title": "Tirkite po vieną įmonę iš lentos",
+    "steps": [
+      "Atidarykite tyrėjo puslapį → <strong>Apie</strong> ir pasirinkite savo leidimą turintį vietinį modelį. Naudokite du atskirus, asmeniškai priklausančius agentus, matomus pasirinktai komandai; abu turi būti lentos viešajame projekto kanale.",
+      "Koordinatoriaus skirtuke <strong>Paleidikliai</strong> pasirinkite <strong>Pridėti paleidiklį pačiam → Užduoties pokytis</strong> ir sukurkite taisyklę, kuri paima lentos stulpelį <strong>Peržiūra</strong>. Koordinatoriaus esamą modelį ir prieigą palikite nepakeistus.",
+      "Tyrėjo <strong>Paleidikliai → Pridėti paleidiklį pačiam → Užduoties pokytis</strong>: pasirinkite tą pačią lentą, jos tyrimo paėmimo stulpelius ir <strong>Priskirti paimant</strong>. Stulpelis Peržiūra neturi nei pradėti, nei baigti tyrėjo darbo.",
+      "Įjunkite <strong>tyrimą įmonei su rėmėju</strong>. Pasirinkite tikslų koordinatorių, stulpelį Peržiūra, gavimo taisyklę ir leidžiamus CRM įrankius. Skaitymui pasirinkite tiekėjo nurodytus tik skaitymo įrankius. Galioja ir esama įrankių prieiga: tyrėjui suteikite veiksmą <strong>ticket_research_ready</strong> per esamus valdiklius <strong>Išplėstinė → Prieiga</strong>. Išsaugokite kaip asmuo, remiantis šį darbą.",
+      "Suteikite tyrėjui ilgalaikį tyrimo kontrolinį sąrašą ir nurodymus išsaugoti šaltiniais pagrįstus CRM tyrimus bei visą dosjė, susietą su užduotimi ir CRM. Koordinatorius dabar gali dėti įmonių užduotis į pasirinktus paėmimo stulpelius. Tyrėjas laiko visą įmonę, kol aiškiai neperduoda išsaugotų įrodymų; kitą įmonę suteikia lenta."
+    ],
+    "limits": [
+      "Išsaugotas rėmėjas yra atskiras nuo agento vykdytojo. Kiekvienas veiksmas patikrina pradinio rėmėjo dabartines teises: komandą, lentą, šaltinį, dokumentą ir CRM. Norėdami sustabdyti tolesnį darbą, pristabdykite taisyklę arba išjunkite rėmimą. Trūkstant įgaliojimo reikia pradinio asmens; jei įgaliojimų tarnyba nepasiekiama, įmonė laikoma iki bandymo pakartoti.",
+      "Baigtas atsakymas ar perkėlimas į Peržiūrą tyrimo dar nebaigia. Tyrėjas turi perskaityti visą išsaugotą dosjė ir CRM įrodymus, užbaigti tyrimo kontrolinį sąrašą ir naudoti aiškų „tyrimas paruoštas“ veiksmą. Tada koordinatorius gauna įrodymus savo užduoties darbo gijoje, peržiūri juos ir paruošia neišsiųstus kreipinius.",
+      "CRM veiksmas su neaiškiu rezultatu sulaiko tą įmonę ir kitą tyrėjo paėmimą, net po perkrovimo ar senojo vykdymo ištrynimo. Patvirtintas skaitymas lieka prieinamas. Šioje laidoje automatinis neaiškių vietinių CRM rašymų suderinimas ar pakartojimas nepalaikomas; bendras sėkmės ar perdavimo klaidos pranešimas šio sulaikymo panaikinti negali.",
+      "Šio darbo dosjė išsaugojimas praleidžia automatinį AI įterpinių įtraukimą į eilę. Visas dosjė lieka pasiekiamas per užduoties ir CRM dokumentų nuorodas bei tiesioginius skaitymus. Teksto dalys ir nustatytos dokumentų nuorodos vis dar išsaugomos, bet semantinė paieška ir automatinis priminimas, kuriems reikia praleistų įterpinių, nežadami. Tai ribotumas tik šiai operacijai, o ne nuolatinis draudimas atskirai leistam indeksavimui.",
+      "Generavimo darbas naudoja tyrėjo leidimą turintį vietinį kelią be debesies atsarginio varianto. Diegimo įterpiniai ir indeksavimas yra atskira apdorojimo riba. Rėmimas nesuteikia tyrėjui pašto ar Outbox siuntimo teisių ir nepaveldi koordinatoriaus privačių pataisymų ar atminties."
+    ]
+  }
+}

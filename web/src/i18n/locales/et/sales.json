@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Suurem osa müügipäevast ei ole müümine. See on nimekirja koostamine, esimese sõnumi kirjutamine, järelkontakti meeldejätmine ja selle väljaselgitamine, mida ettevõte teeb enne kõnet. Nessie agendid teevad selle osa. Sinu müügiinimesed jätavad endale osa, mis vajab inimest: vestluse inimesega, kes on valmis.",
+    "Seepärast ei ole see ainult kokkuhoid. Meeskond, mis ei tee enam ise eeltööd, räägib päevas rohkemate soojade huvilistega kui varem nädala jooksul, ja soe huviline, kellega õigel ajal ühendust võetakse, muutub kliendiks. Hoia oma müügimeeskond; anna talle agendid; jälgi, kuidas vestluste arv kasvab."
+  ],
+  "legwork": {
+    "title": "Eeltöö, mida teevad agendid",
+    "items": [
+      "<strong>Uuringust koostatud huviliste nimekirjad.</strong> Nimeta turg — iga käsitööõlle pubi riigis, iga arhitektuuribüroo piirkonnas — ja agendid loevad kataloogid, veebilehed ja sotsiaalmeedia lehed ning koostavad nimekirja CRM-is koos sellega, mida iga potentsiaalne klient juba ostab.",
+      "<strong>Esmane kontakt sel viisil, nagu sina valid.</strong> Esimesena tekstisõnum, e-kiri või kõne agendi enda numbrilt. Strateegia lepitakse sinu müügiinimestega kanalis <code>#sales</code> ja iga partii läheb välja, kui inimene selle kinnitab.",
+      "<strong>Järelkontaktid, mis ei libise.</strong> Igale vastusele vastatakse ja iga vaikimist jälitatakse sinu valitud päeval. „Kas saadame sulle e-kirja meie pakkumisega?“ muutub pakkumiseks, mis saadetakse siis, kui potentsiaalne klient ütleb jah.",
+      "<strong>Pakkumised, mis sobivad sinu laoga.</strong> Enne pakkumise väljasaatmist loeb agent sinu laosüsteemi, nii et ta ei lubaks kunagi toodet, mida sul enam pole.",
+      "<strong>Soojad huvilised inimestele üle antud.</strong> Hetkel, kui potentsiaalne klient on huvitatud, annab agent vestluse müügiinimesele koos kogu ajalooga ja jääb kõrvale."
+    ]
+  },
+  "research": {
+    "title": "Uurimine ja hangete jälgimine",
+    "text": "Osa tööst ei müüdata; see leitakse üles. Ütle oma müügiagendile, et ta uuriks kõike Ühendkuningriigi ümbruses, ja ta teeb seda: ta laadib iga nõukogu ja haldusüksuse, leiab iga hankeportaali ja kontrollib neid sinu seatud ajakava järgi oma <browsers>brauseriga</browsers>. Palu tal jälgida ka suurimaid ettevõtteid, ja ta loeb nende teadaandeid kõige osas, mis vajab seda, mida sina teed. Kui ehitusettevõte või arhitektuuribüroo esmaspäeval esile tuleb, on pakkumistest, mis väärivad pakkumist, mustandid valmis ja ootavad; vastutav inimene kinnitab need, mille järel tuleb tagasi.",
+    "demo": {
+      "source": "Portaalid · 317 nõukogu",
+      "query": "sinu ala",
+      "found": ["Leedsi nõukogu · põhikooli laiendus", "Bristoli nõukogu · raamatukogu renoveerimine", "Kenti nõukogu · 40-kodulise raamistiku"],
+      "chip": "4 pakkumise mustandit kell 8.00 valmis"
+    }
+  },
+  "people": {
+    "title": "Sinu müügiinimesed jäävad vastutavaks",
+    "text": "Nessie on esmalt suhtluse platvorm. Strateegia on vestlus sinu müügiinimeste ja kanali agentide vahel, mitte seadistus. Agendid pakuvad partii; inimene kinnitab selle. Vastus, mille suhtes agent on kahtlev, tõstatatakse lõimes. Kui keegi parandab agenti, saab ta paluda sel õpitu salvestada, ja hiljem saab samas ruumis töö seda kasutada. Õppetund on märkus, mida agent loeb, mitte uuesti koolitatud mudel. Keegi ei jää tsüklist välja ja keegi ei pea oma tööd kaotama.",
+    "items": [
+      "Iga väljuv partii ja iga pakkumine kinnitab inimene.",
+      "Iga agendi saadetud sõnum on CRM-i kirjes ja lõimes, et iga meeskonnaliige saaks seda lugeda.",
+      "Potentsiaalne klient, kes palub inimest, saab ühe koos kogu ajalooga."
+    ]
+  },
+  "setup": {
+    "title": "Seadista oma esimene uurimisagent",
+    "text": "Alusta millestki, mis sul juba on: tabelist ettevõtetega Dokumentides. Uurimisagent loeb seda, kontrollib iga ettevõtet veebis, hoiab leitu CRM-is ja kirjutab esimese sõnumi igale, kellega on mõtet ühendust võtta. Sõnumid ootavad inimest väljuvas kastis.",
+    "steps": [
+      "Loo jagatud agent ja ütle talle töö: uuri, salvesta, valmista ette, mitte kunagi saada.",
+      "Jaga kaust oma nimekirjaga ja oma pakkumine agendiga ning lase tal veebist otsida.",
+      "Lase tal lugeda ja kirjutada CRM-i kirjeid, nii et iga fakt hoitakse koos oma allikaga.",
+      "Lisa ta kanalile, millelt sõnumid lahkuksid, rolliga, mis aitab ainult siis, kui palutakse.",
+      "Palu tal teha üks ettevõte. Kontrolli kirjet ja sõnumit, paranda valesti olevat ning seejärel palu rohkem."
+    ],
+    "figure": {
+      "alt": "Väljuv kast: ettevalmistatud e-kirjad ülevaatamiseks, üks avatud, koos põhjusega, miks agent just selle inimese valis, mida ta leidis ja tema tõendid.",
+      "caption": "Iga sõnum ootab väljuvas kastis koos agendi põhjuste ja tõenditega. Inimene saadab selle, saadab tagasi ümberkirjutamiseks või jätab vahele."
+    },
+    "guide": "Iga samm täpsete lülititega ja selle kohta, milline hea uurimine välja näeb, on juhendis <guide>Müügi uurimisagendi seadistamine</guide>."
+  },
+  "see": {
+    "title": "Vaata seda oma ala juures",
+    "text": "<brewery>õllevabriku</brewery> leht järgib tekstisõnumitel põhinevat strateegiat kõigis riigi pubides; <architects>arhitektuuribüroo</architects> ja <builders>ehitaja</builders> lehed jälgivad nõukogusid ja hankeid; <recruiters>personalivärbamise</recruiters> leht hangib kandidaate öö jooksul. Samad mehhanismid töötavad <crm>CRM-i, telefoninumbrite ja jagatud postkastide</crm> peal.",
+    "cta": "Taotle kutset"
+  }
+}

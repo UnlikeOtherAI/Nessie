@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": "Tarkvaratöö Nessies jookseb arvutites, mida sa ühendad. Agent — tavaliselt see, kelle nimi on CTO — kirjutab ja korraldab pileteid projektitahvlil, võtab need üles, kui sa neid määrad, ja teeb töö ühes sinu arvutis Claude Code'i, Codexi või mõne muu seal paigaldatud programmiga. Sa jälgid iga kodeerimise seanssi selle toimumise ajal ja vastad sellele, mida ta küsib, brauserist või telefonist."
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>CTO agent:</strong> ava see jaotisest <strong>Agendid</strong> või räägi sellega projekti kanalis, kus ta on.",
+      "<strong>Pileti töövood:</strong> ava projekti tahvel ja seejärel <strong>Seadista → Tahvli seaded… → Seadista projektijuhiga</strong>.",
+      "<strong>Kodeerimise seansid:</strong> <strong>Dev</strong>, külgribal projektide all. Sama seansi leht avaneb ka <strong>Admin › Arvutid</strong> → arvuti → <strong>Seansid</strong> → <strong>Jälgi</strong>.",
+      "<strong>Alusta ise Codexi seanssi:</strong> <strong>Dev</strong> → arvuti jaotises <strong>Arvutid</strong> → <strong>Uus seanss</strong>. Seda näeb ainult inimene, kes arvuti ühendas.",
+      "<strong>Kes võib arvutit kasutada:</strong> <strong>Admin › Arvutid</strong> → arvuti → <strong>Agendid</strong> ja <strong>Inimesed</strong>. Projekt loetleb oma arvutid jaotises <strong>Seaded › Arvutid</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Paigalda <strong>Nessie Computer</strong> Maci, PC-sse või Linuxi masinasse, kus töö peaks toimuma, ja ühenda see oma meeskonnaga. <setup>Seadistusjuhend</setup> käib selle läbi.",
+      "Paigalda ja logi selles arvutis sisse kodeerimisassistentidesse, mida tahad agentide kasutada — Claude Code, Codex või mõni muu käsurea tööriist — samal kontol, millena Nessie Computer töötab. macOS-is ja Linuxis vajavad terminaliseansid ka tmuxi.",
+      "Nessie Computeris selles arvutis ava <strong>Ligipääs</strong> ja lisa projekti kaust jaotisse <strong>Kaustad</strong>. Claude Code, Codex ja T3 Code võivad käivituda kohe; iga muu programm küsib sinult enne arvutis.",
+      "Sul peab olema projekt tööks mõeldud tahvliga. Iga projekti liige saab muuta selle tahvli seadeid."
+    ]
+  },
+  "cto": {
+    "title": "Seadista CTO agent",
+    "intro": "CTO on tavaline Nessie agent, mille loot ja nimetad ise; Nessie ei paigalda sulle ühte valmis. Anna talle töö lihtsate sõnadega ja ta planeerib koos sinuga, kirjutab pileteid ning teeb kodeerimise töö.",
+    "steps": [
+      "Ava <strong>Agendid</strong>, vali <strong>Uus agent</strong> ja kirjelda tööd <strong>Agendi kujundajale</strong> — näiteks „CTO, mis muudab meie plaanid piletiteks veebisaidi tahvlil ja ehitab need meie ehitamise Macis“.",
+      "Lisa agent projekti kanalisse, et ta saaks tahvlit lugeda ja seal meeskonnaga rääkida.",
+      "Arvuti lehel ava <strong>Agendid</strong> ja lülita CTO sisse. Muudatused salvestuvad kohe.",
+      "Palu tal plaan koostada tema vestluses või projekti kanalis. Ta saab luua pileteid, kirjutada nende kirjeldused ja kontrollnimekirjad, panna neile sildid ning asetada need õigesse veergu."
+    ],
+    "operator": "Selleks, et CTO saaks sinu eest seadistada ka projekte, tahvleid, veerge, silte ja pileti töövooge, saab organisatsiooni omanik või administraator talle anda <strong>projektioperaatori</strong> õiguse — küsi agendi kujundajalt või oma isiklikult assistendilt. Siis tegutseb ta täpselt sinna vestlusega inimese õigustega, ainult projekti kanalis, kus ta on, ja mitte kunagi oma ajastuse ega pileti töö kaudu. Ta ei saa muuta, kes on projektis või kes tohib arvutit kasutada."
+  },
+  "tickets": {
+    "title": "Saada piletid arvutisse",
+    "intro": "Pileti töövoog ütleb agendile, millist piletit töödelda, kuidas seda töödelda ja millal lõpetada. Projektijuht seadistab selle koos sinuga.",
+    "steps": [
+      "Ava tahvel ja seejärel <strong>Seadista → Tahvli seaded…</strong> ning vajuta <strong>Seadista projektijuhiga</strong>.",
+      "Ütle projektijuhile, mis peaks juhtuma — näiteks „Kui pilet määratakse CTO-le, ehita see arvutis, ava pull request ja liiguta pilet ülevaatusse“. Ta seadistab töövoo ja loeb selle sulle ette.",
+      "Määra pilet CTO-le või liiguta see veergu, millest töövoog võtab. Töö algab sealt: veerg näitab <strong>Agendi töövoog: CTO</strong>, pilet näitab agenti, tema olekut ja seda, millal ta alustas.",
+      "Agent avab kodeerimise seansi ühes arvutis, mida tal on lubatud kasutada. See ilmub kohe jaotisse <strong>Dev</strong>."
+    ],
+    "rules": "Uus töö algab ainult siis, kui inimene määrab pileti või liigutab selle võtuveergu. Piletid, mille agent ise loob või liigutab, ei käivita tööd, seega plaan, mille CTO kirjutab, ootab sind. Pileti liigutamine valmis — või töövoo nimetatud lõppveergu — lõpetab töö. Töövoo saad seadistada ka agendi lehelt: <strong>Ajastus → Lisa päästik ise → Pileti muutus</strong>.",
+    "computers": "Iga käitus pakutakse igale saadaolevale arvutile, mida agent tohib kasutada. Kui ükski pole võrgus, võib agent valida teise või kontrollida hiljem, nagu tema töövoog ütleb. Oma vestluses CTO-ga võid talle lihtsalt paluda midagi teha ühes tema arvutis; piletit ei ole vaja."
+  },
+  "dev": {
+    "title": "Jälgi ja vasta jaotises Dev",
+    "intro": "<strong>Dev</strong> loetleb kodeerimistöö igas arvutis, millele sul on ligipääs: töö, mille agendid alustasid, ja töö, mille sa ise alustasid. Ava seanss, et näha selle vestlust ja tavalise käsuaknal selle elavat ekraani.",
+    "sections": "Loend koosneb neljast osast. <strong>Arvutid</strong> näitab iga masinat ja seda, kui palju sinu tööst on selles; ava üks, et näha selle näite ja sinu enda arvutitel Claude Code'i ja Codexi piire. <strong>Aktiivsed seansid</strong> on see, mis töötab, koos kõigega, mis vajab sind esimesena. <strong>Passiivsed seansid</strong> ja <strong>Lõpetatud seansid</strong> algavad kokkuvoldituna.",
+    "rollout": "Dev jõuab meeskondadeni etappide kaupa. Kui seda sinu külgribal veel ei ole, ava <strong>Admin › Arvutid</strong>, vali arvuti ja seejärel <strong>Seansid → Jälgi</strong>: see on sama leht, samade nuppudega."
+  },
+  "start": {
+    "title": "Alusta ise Codexi seanssi",
+    "intro": "Codexi tööle panemiseks ei ole vaja piletit. Arvuti ühendanud inimene saab selles alustada Codexi seanssi jaotisest Dev ning sinu isiklik assistent alustab selle sinu eest.",
+    "steps": [
+      "Ava <strong>Dev</strong> ja seejärel arvuti jaotises <strong>Arvutid</strong>.",
+      "Vajuta lehe ülaosas <strong>Uus seanss</strong>.",
+      "Vali <strong>Kaust</strong> — kaustad, mille lisasid Nessie Computeri vahekaardil <strong>Ligipääs</strong> — ja kui töö on sees sügavamal, <strong>Alamkaust</strong>, näiteks <code>apps/web</code>.",
+      "Kirjelda ülesannet jaotises <strong>Mida Codex peaks tegema?</strong> ja vajuta <strong>Alusta</strong>.",
+      "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
+    ],
+    "assistant": "Sinu päring ilmub sinu isikliku assistendi vestlusse sinu enda sõnumina ja assistent vastab seal. Assistent vajab enne Codexi käivitamist saadaolevat mudelit; kui tema valitud kohalik host on võrguühenduseta, ava assistendi Seaded → Mudel ja paranda ühendus. Kui see vajab esmalt sinu luba, ütleb dialoog seda ja viitab vestlusele. Kui Codex ei käivitunud, ütleb dialoog, miks, ja assistent selgitab seda vestluses.",
+    "before": "Sinu isikliku assistendi tuleb arvutis lubada: arvuti lehel ava <strong>Agendid</strong> ja lülita ta sisse. Kui <strong>Uus seanss</strong> puudub, ütleb leht selle asemel, miks — näiteks et arvuti on võrguühenduseta või peatatud või et Codexit seal pole seadistatud."
+  },
+  "answer": {
+    "title": "Vasta sellele, mida seanss küsib",
+    "intro": "Kodeerimise assistendid peatuvad enne, kui käivitavad käsu, muudavad faile, kasutavad tööriista, vajavad vastust või võtit. Iga küsimus on kaart seansi vestluse lõpus.",
+    "steps": [
+      "Ava seanss jaotisest <strong>Aktiivsed seansid</strong>. Selle rida ütleb <strong>Vajab kinnitust</strong>, <strong>On küsimus</strong> või <strong>Küsib saladust</strong>.",
+      "Loe kaarti: täpne käsk ja kaust, failid nupuga <strong>Näita muudatusi</strong> või küsimus.",
+      "Vajuta ühte assistendi pakutavatest nuppudest. Kaart ütleb, millal arvuti on sinu vastuse vastu võtnud.",
+      "Selle asemel suunamiseks kirjuta sõnumiväljale ja vajuta <strong>Saada</strong>. Kui kinnitus ootab, loeb nupp <strong>Keeldu ja saada</strong>: see keeldub päringust ja annab sinu sõnumi assistendile järgmise juhisena."
+    ],
+    "headers": {
+      "asks": "Kui ta palub",
+      "answer": "Sa saad"
+    },
+    "rows": [
+      {
+        "asks": "Käivitada käsk",
+        "answer": "<strong>Kinnita</strong>, <strong>Kinnita selle seansi jaoks</strong>, <strong>Keeldu</strong> või <strong>Peata käik</strong>"
+      },
+      {
+        "asks": "Muuta faile",
+        "answer": "Kontrolli neid nupuga <strong>Näita muudatusi</strong> ja vasta seejärel nagu käsu puhul"
+      },
+      {
+        "asks": "Kasutada tööriista",
+        "answer": "<strong>Luba</strong>, <strong>Luba selle seansi jaoks</strong> või <strong>Keeldu</strong>"
+      },
+      {
+        "asks": "Vastata küsimustele",
+        "answer": "Vali või kirjuta vastus, liigu nuppudega <strong>Eelmine</strong> ja <strong>Järgmine</strong> ning seejärel <strong>Esita</strong>"
+      },
+      {
+        "asks": "Anda saladus, näiteks API-võti",
+        "answer": "Kleebi see oma väljale ja salvesta. See läheb otse arvutisse, ei ilmu kunagi vestlusesse ja Nessie ei hoia seda"
+      }
+    ],
+    "alerts": "Sa kuuled sellest, kui oled mujal: teade nupuga <strong>Ava seanss</strong>, kui Nessie on avatud, ja kirje sinu kellukeses, kui sinu arvutis olev seanss ootab sind, lõpetab oma käigu, ebaõnnestub või sulgub. <strong>Seaded › Teatised › Kodeerimise seansid</strong> lülitab sinu seadmete push-teatised sisse või välja."
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "headers": {
+      "word": "Ekraanil",
+      "meaning": "Mida see tähendab"
+    },
+    "rows": [
+      {
+        "word": "Vajab sind",
+        "meaning": "Seanss ootab sinu vastust või järgmist sõnumit."
+      },
+      {
+        "word": "Töötab",
+        "meaning": "Käivitub või töötab. Midagi teha pole."
+      },
+      {
+        "word": "Passiivne",
+        "meaning": "Salvestatud vestlus, mille elavat olekut arvuti ei näe, sageli alustatud väljaspool Nessiet."
+      },
+      {
+        "word": "Lõpetatud",
+        "meaning": "Katkestatud, ebaõnnestunud või suletud."
+      },
+      {
+        "word": "Ootab kinnitust Codexis",
+        "meaning": "Küsimus kuulub selle arvuti programmi enda aknale. Vasta sellele seal."
+      },
+      {
+        "word": "alustatud väljaspool Nessiet",
+        "meaning": "Sina või keegi teine alustas seda seanssi arvutis endas."
+      },
+      {
+        "word": "Ainult lugemiseks",
+        "meaning": "Seanss on sinuga jagatud. Vastata või sisendit saata saab ainult inimene, kes arvuti ühendas."
+      },
+      {
+        "word": "Arvutis peatatud",
+        "meaning": "Selle omanik peatas selle Nessie Computeris. Töö ootab, kuni nad jätkavad seal."
+      },
+      {
+        "word": "Välja lülitatud",
+        "meaning": "Peatatud Nessies. Agendid ei saa seda kasutada, kuni keegi selle uuesti sisse lülitab."
+      },
+      {
+        "word": "Ei vasta",
+        "meaning": "Arvuti magab või Nessie Computer ei tööta. Vastused ootavad, kuni see uuesti ühendub."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Claude Code'i ja Codexi seansid, mis on juba sinu arvutis",
+    "text": "Nessie leiab ka Claude Code'i ja Codexi vestlused, mille ise ühendatud arvutis alustasid. Need ilmuvad jaotises Dev märgitud <strong>alustatud väljaspool Nessiet</strong>, tavaliselt jaotises Passiivne, sest arvuti ei saa alati öelda, kas need töötavad. Sellele arvutile ligipääsuga agendid saavad neid lugeda ja neile sõnumi saata.",
+    "switch": "Lüliti on arvutis: Nessie Computeris <strong>Ligipääs → Kodeerimise assistendid → Luba agentidel lugeda ja saata sõnumeid sinu Claude Code'i ja Codexi vestlustesse</strong>. Selle väljalülitamine jätab vestlused tööle.",
+    "send": "Neile saatmine on katseline: <strong>Järjekorda Codexile</strong> lisab sinu sõnumi Codexi järjekorda ning <strong>Saada Claude'ile</strong> jõuab Claude Code'i seansini, mis on seadistatud Nessie sõnumeid vastu võtma. Nessie ei saa kinnitada, kumbki neist seda loeb. Sellises programmis ootav päring vastatakse selles programmis."
+  },
+  "sharing": {
+    "title": "Jaga arvutit",
+    "intro": "Arvuti algab ainult sinu omana. Jaga seda selle lehelt <strong>Admin › Arvutid</strong> või loendis selle kõrval olevast menüüst <strong>Ligipääs</strong>.",
+    "steps": [
+      "Jaotises <strong>Inimesed</strong> lülita sisse <strong>Kõik</strong> oma meeskonnas või vali <strong>Lisa inimesi</strong> ja anna igaühele <strong>Võib kasutada</strong> või <strong>Admin</strong>.",
+      "Jaotises <strong>Projektid</strong> vali <strong>Lisa projekt</strong>, et lubada selle liikmetel arvutit selle projekti töö jaoks kasutada.",
+      "Jaotises <strong>Agendid</strong> lülita sisse iga agent, kes seda tohib kasutada."
+    ],
+    "who": "Inimesed, kes saavad arvutit kasutada, saavad alustada igat agenti, kes sellel on lubatud, oma töö jaoks. <strong>Admin</strong> haldab lisaks ka selle agente, jagamist ja eluringi. Jagamine meeskonna või projektiga lubab ka meeskonna administraatoritel seda hallata. Arvuti kasutamine ei ava kellegi teise vestlusi selles.",
+    "drive": "Iga seanss arvutis jookseb selle inimese nimel, kes arvuti ühendas. See inimene vastab selle päringutele, saadab sisendi ja sulgeb selle. Inimesed, kellega seanss on jagatud, saavad lugeda vestlust ja kaarte, ilma nuppudeta."
+  },
+  "pause": {
+    "title": "Peata või lülita arvuti välja",
+    "headers": {
+      "action": "Toiming",
+      "where": "Kus",
+      "effect": "Mida see teeb"
+    },
+    "rows": [
+      {
+        "action": "<strong>Peata</strong> / <strong>Jätka</strong>",
+        "where": "Nessie Computer, menüüribal või teavitusalal",
+        "effect": "Agendid ei alusta selles arvutis midagi uut. Juba alustatud töö lõpeb. Nessie näitab <strong>Arvutis peatatud</strong>. Võid peatada ühe meeskonna või kõik."
+      },
+      {
+        "action": "<strong>Lülita ajutiselt välja</strong> / <strong>Lülita sisse</strong>",
+        "where": "Nessie, arvuti menüü <strong>Lülita välja või eemalda</strong>",
+        "effect": "Nessie ei saada arvutile tööd enne, kui see uuesti sisse lülitatakse."
+      },
+      {
+        "action": "<strong>Katkesta ühendus</strong> või <strong>Eemalda Nessiest</strong>",
+        "where": "Nessie, sama menüü",
+        "effect": "Lõpetab ühenduse jäädavalt. Selle kasutamiseks ühenda arvuti uuesti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "<strong>Programmid jooksevad sinu nimel.</strong> Kodeerimise assistent, mille agent alustab, jookseb arvuti omaniku konto all, selle konto failide ja sisselogimistega. Nessie Computeri programmireeglid otsustavad, millised programmid tohivad käivituda; pärast seda ei piira nad, mida programm teeb.",
+      "<strong>Reeglid elavad arvutis.</strong> Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse Nessie Computeris ja mitte kusagil mujal. Nessie otsustab, millised inimesed ja agendid meeskonnas arvutit kasutada tohivad.",
+      "<strong>Terminale jälgitakse, neisse ei kirjutata.</strong> Tavaline käsuaken näitab oma elavat ekraani Nessies; keegi ei saa Nessiest sinna kirjutada.",
+      "<strong>Iga meeskond on iseseisev.</strong> Ühele meeskonnale ühendatud arvuti ei ilmu kunagi teises, isegi samale inimesele.",
+      "<strong>Jälgimine ei käivita midagi.</strong> Seansi avamine ainult loeb seda. Ainult arvuti ühendanud inimene saab vajutada <strong>Sulge</strong>."
+    ],
+    "more": "Selle kohta, kuidas Nessie Computer hoiab masina turvalisena, vaata <computers>Nessie Computer</computers>. Paigaldamiseks vaata <setup>Nessie Computeri seadistamine</setup>. Laiemat pilti lugege <article>Tarkvaraarendus Nessiega</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Kodeerimise seanss jaotises Dev: seansside loend vasakul ja paremal Claude Code palub käivitada projekti testid, nuppudega Kinnita, Kinnita selle seansi jaoks, Keeldu ja Peata käik.",
+      "caption": "Seanss, mis ootab kinnitust. Kaart näitab täpset käsku ja kausta, kus see käivitub."
+    },
+    "phone": {
+      "alt": "Sama kinnituskaart telefonis, käsu ja nelja nupuga.",
+      "caption": "Sama vastus telefonist."
+    },
+    "people": {
+      "alt": "Arvuti vahekaart Inimesed Nessies: lüliti kõigile meeskonnas, omanik ja inimene õigusega Võib kasutada ning projekt.",
+      "caption": "Inimesed otsustab, kes arvutit kasutada tohib; Agendid otsustab, millised agendid."
+    }
+  }
+}

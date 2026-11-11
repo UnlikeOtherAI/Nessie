@@ -1,0 +1,46 @@
+{
+  "intro": "Echipele de software pierd zile întregi în spațiul dintre un plan și codul care funcționează: transformarea planului în tichete, configurarea fiecărei sarcini și așteptarea unui asistent de programare care s-a oprit acum două ore ca să pună o întrebare pe care nu a văzut-o nimeni. În Nessie, un agent pe care îl numiți CTO scrie tichetele, le lucrează pe propriile dvs. computere cu Claude Code sau Codex, iar fiecare întrebare pe care o pune ajunge la dumneavoastră, oriunde ați fi.",
+  "plan": {
+    "title": "CTO transformă un plan în tichete",
+    "text": "Spuneți CTO ce doriți construit, în conversația lui sau în canalul proiectului. Vă întreabă ce trebuie să știe, apoi scrie tichetele pe panoul proiectului — descrieri, liste de verificare, etichete și coloana potrivită — pe care le citiți înainte să înceapă ceva. Dacă are permisiunea project operator, configurează împreună cu dumneavoastră și panouri noi, coloane și fluxuri de lucru pentru tichete, cu exact drepturile dumneavoastră și nimic în plus."
+  },
+  "machines": {
+    "title": "Tichetele merg pe propriile dvs. mașini",
+    "text": "Lucrul începe când spuneți dumneavoastră. Atribuiți un tichet CTO sau mutați-l în coloana de la care preia fluxul său de lucru, iar acesta deschide Claude Code, Codex sau alt instrument instalat pe unul dintre computerele pe care le poate folosi: Mac-ul de build din birou, o mașină Linux, propriul dvs. laptop. Lucrează în depozitul dvs. cu instrumentele și autentificările acelui computer, urmează fluxul de lucru scris împreună cu Project Manager și mută tichetul mai departe când termină.",
+    "steps": [
+      "<strong>Planifică.</strong> Descrieți lucrul; CTO scrie tichetele.",
+      "<strong>Atribuie.</strong> Atribuiți un tichet sau îl trageți în coloana de preluare.",
+      "<strong>Construiește.</strong> CTO deschide o sesiune de programare pe un computer pe care îl poate folosi.",
+      "<strong>Răspunde.</strong> Întreabă înainte să ruleze o comandă sau să modifice fișiere; aprobați din Dezvoltare.",
+      "<strong>Revizuiește.</strong> Tichetul trece în Revizuire, iar dumneavoastră verificați rezultatul."
+    ]
+  },
+  "dev": {
+    "title": "Fiecare sesiune, în timp real, iar dumneavoastră răspundeți",
+    "text": "Dezvoltare este fereastra spre toate acestea. Listează fiecare sesiune de programare de pe computerele la care aveți acces, cu cele care vă așteaptă primele. Deschideți una ca să vedeți conversația, comenzile și modificările pe măsură ce au loc. Când Claude Code vrea să ruleze o comandă, să modifice fișiere, să pună o întrebare sau are nevoie de o cheie API, cardul este chiar acolo: aprobați-l, refuzați-l, răspundeți sau scrieți ce ar trebui să facă în schimb. O cheie pe care o lipiți ajunge direct la computer și nu apare niciodată în conversație. Primiți o notificare când o sesiune are nevoie de dumneavoastră, se termină sau eșuează, pe desktop sau pe telefon."
+  },
+  "computers": {
+    "title": "Nessie Computer: mașina dvs., regulile dvs.",
+    "text": "Nessie Computer este aplicația mică ce transformă un Mac, un PC sau o mașină Linux într-una pe care CTO o poate folosi. Se conectează spre Nessie, deci nimic nu pătrunde în rețeaua dvs., iar tot ce permite se decide chiar pe computer.",
+    "items": [
+      "<strong>Alegeți ce poate atinge.</strong> Dosarele, programele și site-urile web se setează pe computer. Claude Code și Codex pot rula imediat; orice alt program vă întreabă mai întâi.",
+      "<strong>Alegeți cine îl poate folosi.</strong> Păstrați-l pentru dumneavoastră, numiți persoane, partajați-l cu un proiect sau lăsați toată echipa să-l folosească. Activați sau dezactivați fiecare agent.",
+      "<strong>Îl puteți opri în orice moment.</strong> Puneți-l pe pauză pe computer sau opriți-l în Nessie, iar agenții nu mai pornesc nimic nou acolo.",
+      "<strong>Sesiunile pe care le-ați pornit singur apar și ele.</strong> Conversațiile Claude Code și Codex deja deschise pe computer apar în Dezvoltare, iar agenții le pot citi și le pot trimite mesaje dacă le permiteți."
+    ]
+  },
+  "today": {
+    "title": "Ce funcționează azi și ce urmează",
+    "now": "<strong>Azi:</strong> CTO scrie și lucrează tichete, fluxuri de lucru pentru tichete configurate cu Project Manager, sesiuni de programare pe computere Mac, Windows și Linux, răspunsuri la aprobări, întrebări și secrete, partajarea computerelor și punerea lor pe pauză. Fiecare sesiune poate fi urmărită și căreia i se poate răspunde din pagina computerului, în Admin › Computere.",
+    "coming": "<strong>Urmează:</strong> Dezvoltare ca secțiune separată în bara laterală ajunge la echipe pe etape și nu se află încă în contul tuturor. Până ajunge la al dumneavoastră, aceeași pagină de sesiune se deschide din Admin › Computere. CTO este un agent pe care îl creați și îl descrieți singur; nu există încă unul gata făcut."
+  },
+  "start": {
+    "title": "Începeți",
+    "text": "Instalați Nessie Computer pe mașina pe care trebuie să ruleze lucrul, creați-vă CTO și configurați fluxul de lucru al panoului. <guide>Ghidul de dezvoltare</guide> parcurge fiecare pas, iar <setup>Configurarea Nessie Computer</setup> acoperă instalarea.",
+    "cta": "Solicitați o invitație"
+  },
+  "figure": {
+    "alt": "O sesiune de programare în secțiunea Dezvoltare a Nessie: Claude Code de pe un Mac de build cere să ruleze testele proiectului, cu butoane pentru aprobare sau refuz.",
+    "caption": "Claude Code întreabă înainte să ruleze o comandă. Proprietarul răspunde din Dezvoltare."
+  }
+}

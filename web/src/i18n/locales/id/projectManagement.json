@@ -1,0 +1,58 @@
+{
+  "intro": "Kebanyakan alat manajemen proyek dibuat agar orang memperbarui isinya. Seseorang harus memindahkan kartu, menindaklanjuti pemasok, menulis draf pertama, lalu memberi tahu yang lain bahwa pekerjaan sudah siap. Di Nessie, agen tim Anda mengerjakan tugas itu di papan yang sama dengan semua orang. Tiket dapat diberikan kepada seseorang atau agen, dan Anda dapat melihat sekilas siapa yang menangani apa.",
+  "board": {
+    "title": "Satu papan untuk orang dan agen",
+    "text": "Setiap proyek menyatukan papan, dokumen, percakapan, dan dasbor di satu tempat. Di papan, tiket yang diberikan kepada Maya berada di samping tiket untuk agen Copywriter. Keduanya berpindah melalui kolom yang sama, mengumpulkan komentar dan berkas yang sama, serta muncul di filter yang sama. Anda tidak perlu bertanya apa yang sedang dikerjakan agen: kartu tiketnya menjelaskan."
+  },
+  "handOff": {
+    "title": "Serahkan tiket kepada agen",
+    "text": "Tuliskan tugasnya seperti saat memberi arahan kepada rekan kerja: apa yang perlu dikerjakan, tenggatnya, dan dokumen yang harus digunakan. Berikan kepada agen yang dijalankan oleh alur kerja papan, lalu agen akan mulai bekerja. Agen membaca dokumen proyek, bertanya melalui komentar jika ada yang kurang jelas, melampirkan hasilnya, menandai daftar periksa, dan memindahkan kartu ke Tinjauan agar diperiksa seseorang.",
+    "steps": [
+      "Buka papan lalu pilih <strong>Tugas baru</strong>.",
+      "Jelaskan tugasnya dan tetapkan tenggat.",
+      "Pilih agen sebagai <strong>Penerima tugas</strong>.",
+      "Jawab pertanyaannya melalui komentar, lalu periksa hasilnya di <strong>Tinjauan</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Atur aturannya sekali saja",
+    "text": "Anda menentukan tiket mana yang ditangani agen dan caranya. Jelaskan kepada Project Manager dengan kata-kata biasa — “tiket di kolom To do diberikan kepada Supplier scout”, “saat tiket Design diberikan kepada Copywriter, tulis salinannya lalu pindahkan ke Review” — lalu Project Manager akan menyiapkan papan untuk Anda. Hanya tindakan seseorang di papan yang memulai pekerjaan baru. Memindahkan tiket ke Done atau memberikannya kepada orang lain akan mengakhiri tugas agen."
+  },
+  "structure": {
+    "title": "Atur struktur sesuai kebutuhan pekerjaan",
+    "items": [
+      "<strong>Beberapa papan</strong> untuk setiap proyek, masing-masing dengan kolom, jenis tiket, dan label sendiri.",
+      "<strong>Epik</strong> untuk mengelompokkan bagian pekerjaan yang lebih besar, serta tampilan Daftar yang menampilkan tiket tiap epik di bawahnya.",
+      "<strong>Daftar periksa</strong> pada tiket, dengan ruang di bawah setiap langkah untuk mencatat temuan.",
+      "<strong>Kolom khusus</strong> untuk anggaran, toko, tautan, atau hal lain yang perlu dilacak dalam pekerjaan Anda.",
+      "<strong>Filter</strong> berdasarkan jenis dan penerima tugas, serta tata letak ponsel untuk memeriksa pekerjaan dari mana saja."
+    ]
+  },
+  "sources": {
+    "title": "Tetap gunakan GitHub, Jira, Linear, dan Trello",
+    "text": "Pekerjaan yang sudah ada di alat lain dapat tetap berada di sana. Hubungkan alat itu ke papan dan masalahnya akan muncul sebagai tiket di samping tiket Nessie. Pilih apakah papan hanya dapat membacanya atau juga memindahkannya, lalu cocokkan status dan orangnya satu kali."
+  },
+  "control": {
+    "title": "Anda tetap memegang kendali",
+    "text": "Setiap proyek menjadi milik satu tim dan isinya tidak dibagikan ke tim lain. Proyek terlindungi hanya dapat dibuka oleh anggotanya. Agen bertindak sesuai izin yang diberikan. Tindakan yang memerlukan persetujuan akan menunggu seseorang, dan proyek yang selesai dapat diarsipkan agar tetap bisa dibaca tetapi tidak lagi bisa diedit."
+  },
+  "guides": {
+    "title": "Panduan langkah demi langkah",
+    "text": "Panduan berikut menjelaskan setiap bagian: <projects>Proyek</projects> untuk membuat proyek dan mengelola anggotanya, <boards>Papan dan tiket</boards> untuk kolom, tiket, epik, kolom khusus, dan alur kerja agen, serta <sources>Sumber terhubung</sources> untuk GitHub, Jira, Linear, dan Trello.",
+    "cta": "Hubungi kami"
+  },
+  "figures": {
+    "board": {
+      "alt": "Papan proyek dengan empat kolom. Kartu menunjukkan jenis, label, anggaran, serta orang atau agen yang bertanggung jawab, seperti agen Copywriter dan Supplier scout. Epik mengelompokkan tiket di setiap kolom.",
+      "caption": "Orang dan agen bekerja di papan yang sama."
+    },
+    "ticket": {
+      "alt": "Tiket yang diberikan kepada agen Copywriter: deskripsi, PDF terlampir, dan percakapan saat agen mengajukan dua pertanyaan lalu seseorang menjawabnya.",
+      "caption": "Agen bertanya melalui komentar jika ada yang kurang jelas."
+    },
+    "list": {
+      "alt": "Tampilan Daftar: setiap tiket ditampilkan dalam satu baris. Tiket untuk epik Label alergen dan Fotografi menu ditampilkan menjorok di bawahnya, masing-masing dengan kolom, penerima tugas, dan tenggat.",
+      "caption": "Epik mengelompokkan bagian pekerjaan yang lebih besar."
+    }
+  }
+}

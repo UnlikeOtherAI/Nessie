@@ -1,0 +1,119 @@
+{
+  "intro": "Un trigger sveglia un agente senza che nessuno glielo chieda: ogni giorno feriale alle nove, ogni quindici minuti, quando arriva un’email, quando un ticket passa a una colonna o quando un documento viene salvato. L’agente svolge il lavoro, pubblica ciò che ha trovato dove hai scelto e resta in silenzio quando non c’è nulla di nuovo.",
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Chiedilo nella conversazione.</strong> Di’ a un agente cosa fare e quando — «ogni lunedì alle 8:00, riassumi i ticket della settimana scorsa» — e sarà lui a salvare la pianificazione.",
+      "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger tu stesso</strong> apre il modulo per qualsiasi tipo di trigger.",
+      "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong>: ogni trigger del team, con filtri per agente, progetto, tipo e stato.",
+      "La tua conversazione con il tuo <strong>Assistente personale</strong> → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
+      "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Un trigger su un agente condiviso viene impostato e modificato da un proprietario o amministratore dell’organizzazione. Chiunque può chiedere a un agente, in conversazione, di pianificare qualcosa per lui.",
+      "L’agente deve già essere nel canale su cui pubblica il trigger. I trigger di ticket e documenti pubblicano in un canale di progetto pubblico, quindi chiunque possa leggere il lavoro può leggere la discussione dell’agente su di esso."
+    ]
+  },
+  "types": {
+    "title": "Cosa può svegliare un agente",
+    "items": [
+      "<strong>Pianificazione</strong> — una volta, a un orario stabilito, oppure con una ripetizione come <strong>Giorni feriali 9:00</strong>, nel fuso orario che scegli.",
+      "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, il completamento di un flusso di lavoro, un nuovo commento sulla pagina Facebook o sull’account Instagram del team, oppure l’apertura di una newsletter da parte dei destinatari.",
+      "<strong>Webhook</strong> — quando un altro servizio chiama Nessie con la chiave propria di questo trigger.",
+      "<strong>Modifica del ticket</strong> — quando una persona sposta un ticket in una colonna di avvio lavoro. Ogni ticket ha una propria discussione di lavoro.",
+      "<strong>Modifica del documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
+      "<strong>Email ricevuta</strong> — quando arriva posta in una casella: <strong>Esamina email</strong>, <strong>Prepara una risposta</strong> o <strong>Rispondi automaticamente</strong>.",
+      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Mettere un agente in pianificazione",
+    "steps": [
+      "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger tu stesso</strong>. Per farlo impostare all’agente, vedi più sotto <strong>Pianificare da una conversazione</strong>.",
+      "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Pianificazione</strong>.",
+      "Verifica l’<strong>Agente</strong> e scegli il <strong>Canale</strong> su cui pubblica.",
+      "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una tantum</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una ripetizione.",
+      "Per una ripetizione, scegline una in <strong>Ripeti</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno 9:00</strong>, <strong>Giorni feriali 9:00</strong>, <strong>Settimanale, lun 9:00</strong> o <strong>Mensile, primo del mese 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito.",
+      "Per un controllo che di solito non trova nulla, attiva <strong>Riunisci le esecuzioni silenziose in un unico messaggio di stato</strong>: un’esecuzione senza novità modifica l’ultimo messaggio invece di aggiungerne uno.",
+      "Premi <strong>Crea trigger</strong>."
+    ],
+    "instructions": "Ogni volta che si risveglia, l’agente lavora secondo le proprie istruzioni. Scrivi in esse cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva il compito insieme alla pianificazione.",
+    "figureAlt": "Creazione di un trigger: una pianificazione Cron che si ripete nei giorni feriali alle 9:00, nel fuso orario Europe/London",
+    "figureCaption": "Una pianificazione: quando si ripete, in quale fuso orario e se le esecuzioni silenziose restano silenziose."
+  },
+  "chat": {
+    "title": "Pianificare da una conversazione",
+    "items": [
+      "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Ti chiederà il tuo fuso orario se non lo conosce.",
+      "Chiedigli di inviare un messaggio esatto a un’ora stabilita — un promemoria, una nota al team — e lo salverà parola per parola.",
+      "Chiedi «cosa hai pianificato?» per elencarle, e chiedigli di annullarne una per fermarla. Compaiono anche tra i suoi trigger."
+    ]
+  },
+  "manage": {
+    "title": "Eseguire, mettere in pausa o correggere un trigger",
+    "items": [
+      "<strong>Esegui ora</strong> lo avvia subito. Premi il nome del trigger per aprirne la pagina, dove l’esecuzione compare in <strong>Consegne recenti</strong>.",
+      "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati.",
+      "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
+      "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, il filtro <strong>Completate</strong> le mostra per l’intero team.",
+      "<strong>Elimina trigger</strong> lo rimuove in modo definitivo. Un trigger già eseguito non può essere eliminato; mettilo invece in pausa.",
+      "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia come te, una volta risolta la causa."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>Attivo</strong> — verrà eseguito alla sua prossima ora o al prossimo evento.",
+      "<strong>Disattivato</strong> — qualcuno l’ha messo in pausa, oppure una pianificazione ripetuta ha superato l’orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Completato</strong> — era impostato per essere eseguito una volta e quell’orario è passato. Non verrà eseguito di nuovo, a meno che tu non gli assegni un nuovo orario.",
+      "<strong>Errore</strong> — ha smesso di essere eseguito; la pagina spiega perché.",
+      "<strong>Richiede attenzione</strong> — non riesce più a dimostrare per conto di chi viene eseguito, per esempio dopo che l’accesso è cambiato. Riautorizzalo per riprendere.",
+      "<strong>In esecuzione</strong>, <strong>Riuscita</strong>, <strong>Non riuscita</strong>, <strong>Annullata</strong> — cosa sta facendo l’ultima esecuzione, o come si è conclusa."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Una pianificazione viene eseguita come la persona che l’ha impostata, con i suoi accessi. Se questa persona lascia l’organizzazione, il team o il canale, la pianificazione si ferma e lo segnala.",
+      "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
+      "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
+      "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",
+      "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>.",
+      "Per conversazioni, approvazioni e l’interruzione di un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Trasformare i problemi di Sentry in ticket di bug",
+    "steps": [
+      "Crea tre epic nella bacheca del progetto per le aree che monitori, per esempio Bug - Admin, Bug - API e Bug - App. Crea un agente per la classificazione e scegli il suo modello.",
+      "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger tu stesso</strong>. Scegli <strong>Webhook</strong>, poi <strong>Sentry</strong> in <strong>Fonte del webhook</strong>.",
+      "Scegli il <strong>Progetto Nessie</strong>, la <strong>Bacheca</strong> e il <strong>Tipo di ticket</strong> Bug. In <strong>Instrada i progetti Sentry verso gli epic</strong>, inserisci lo slug di ogni progetto Sentry e scegli il suo epic.",
+      "Mantieni <strong>Problemi nuovi e regrediti</strong> per limitare il traffico. <strong>Ogni evento di errore</strong> richiede Sentry Business o Enterprise e una sottoscrizione al webhook degli errori.",
+      "In Sentry, crea un’integrazione interna. Incolla il suo client secret in <strong>Client secret di Sentry</strong>, poi premi <strong>Crea trigger</strong>. Copia l’<strong>URL del webhook</strong> ottenuto in Sentry e sottoscrivi i webhook dei problemi.",
+      "In Nessie <strong>App</strong>, collega un token Sentry di sola lettura condiviso a livello di progetto e concedi all’agente gli strumenti di lettura approvati. Nella scheda <strong>Accesso</strong> dell’agente, attiva <strong>Leggi ticket</strong> e <strong>Aggiorna ticket</strong>. Usa un canale del progetto di destinazione e chiedi all’agente di conservare la descrizione esistente quando aggiunge le conclusioni."
+    ],
+    "limits": "Ogni problema di Sentry genera un solo ticket e un’analisi iniziale. Gli eventi ripetuti aggiornano la sua ricevuta senza una nuova esecuzione del modello; le regressioni consentono un solo approfondimento per problema al giorno UTC. Le modifiche manuali al ticket restano al loro posto. Molti problemi distinti possono comunque generare molte analisi, quindi usa, dove serve, i controlli di spesa del tuo agente e del team.",
+    "recovery": "Se un ticket non compare, controlla la cronologia delle consegne del trigger. Ripristina l’accesso o correggi la destinazione e la consegna salvata potrà essere ritentata. Prova da Sentry; «Esegui ora» non è disponibile. Per cambiare il segreto, incolla quello nuovo e premi «Salva client secret». Il segreto salvato non viene mostrato di nuovo."
+  },
+  "boardResearch": {
+    "title": "Ricerca un’azienda alla volta da una bacheca",
+    "steps": [
+      "Apri la pagina del ricercatore → <strong>Informazioni</strong> e seleziona il proprio modello locale ammesso. Usa due agenti distinti, di proprietà di una persona e visibili al team selezionato, entrambi nel canale pubblico di progetto della bacheca.",
+      "Nella scheda <strong>Trigger</strong> del coordinatore, scegli <strong>Aggiungi un trigger tu stesso → Modifica del ticket</strong> e crea una regola che prenda in carico la colonna <strong>Review</strong> della bacheca. Mantieni il modello e l’accesso esistenti del coordinatore.",
+      "Nel <strong>Trigger → Aggiungi un trigger tu stesso → Modifica del ticket</strong> del ricercatore, scegli la stessa bacheca, le sue colonne di presa in carico per la ricerca e <strong>Assegna alla presa in carico</strong>. La colonna Review non deve né avviare né concludere il lavoro del ricercatore.",
+      "Attiva la <strong>ricerca aziendale sponsorizzata</strong>. Scegli il coordinatore esatto, la colonna Review, la regola di ricezione e gli strumenti CRM consentiti. Seleziona per la rilettura gli strumenti di sola lettura dichiarati dal fornitore. Si applicano comunque gli accessi esistenti agli strumenti: concedi al ricercatore l’azione <strong>ticket_research_ready</strong> tramite i suoi controlli esistenti <strong>Avanzate → Accesso</strong>. Salva come la persona che sponsorizza questo lavoro.",
+      "Assegna al ricercatore una checklist di ricerca duratura e le istruzioni per salvare la ricerca CRM con le fonti e un dossier completo collegato dal ticket e dal CRM. Il coordinatore può ora collocare i ticket delle aziende nelle colonne di presa in carico scelte. Il ricercatore mantiene un’intera azienda finché non consegna esplicitamente le prove salvate; la bacheca fornisce l’azienda successiva."
+    ],
+    "limits": [
+      "Lo sponsor salvato è separato dall’agente che agisce. Ogni effetto ricontrolla i diritti attuali dello sponsor originale su team, bacheca, fonte, documento e CRM. Metti in pausa la regola o disattiva la sponsorizzazione per fermare altro lavoro. Se manca l’autorizzazione serve la persona originale; se il servizio di autorizzazione non è disponibile, l’azienda resta in attesa di un nuovo tentativo.",
+      "Una risposta conclusa o lo spostamento in Review non completano la ricerca. Il ricercatore deve rileggere il dossier salvato completo e le prove CRM, completare la checklist di ricerca e usare l’azione esplicita di ricerca pronta. Il coordinatore riceve poi le prove nel proprio thread di lavoro sul ticket, per rivederle e preparare i contatti non ancora inviati.",
+      "Un’azione CRM con esito incerto trattiene quell’azienda e la successiva presa in carico del ricercatore, anche dopo un riavvio o l’eliminazione della vecchia esecuzione. La rilettura approvata resta disponibile. La riconciliazione automatica o la ripetizione delle scritture CRM native incerte non è supportata da questa versione; un generico successo o un errore di trasporto non può sbloccare la sospensione.",
+      "Il salvataggio del dossier di questo flusso di lavoro omette l’accodamento automatico degli embedding di IA. Il dossier completo resta disponibile tramite i collegamenti ai documenti di ticket e CRM e le letture dirette. Blocchi di testo e collegamenti deterministici ai documenti continuano a essere salvati; la ricerca semantica e il richiamo automatico che richiedono gli embedding omessi non sono garantiti. È un limite specifico di questa operazione, non un divieto permanente di indicizzazione autorizzata separatamente.",
+      "Il lavoro generativo usa la corsia locale ammessa del ricercatore, senza ripiego sul cloud. Gli embedding e l’indicizzazione di deployment sono un confine di elaborazione separato. La sponsorizzazione non concede al ricercatore alcun diritto di invio di posta o dalla Posta in uscita, né eredita le correzioni private o la memoria del coordinatore."
+    ]
+  }
+}

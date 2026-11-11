@@ -1,0 +1,130 @@
+{
+  "intro": "Agendiga töötad samamoodi nagu kolleegiga: küsid vestluses või kanalis, ta teeb töö ära ja vastab seal. Selle ajal saad jälgida, lisada midagi, mida ta peaks teadma, või ta peatada. Kui ta vajab otsust, küsib ta sinult kaardil.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus.",
+      "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
+      "Agendi lehel <strong>Ava vestlus</strong>.",
+      "Kanalis kirjuta <strong>@</strong> ja agendi nimi."
+    ]
+  },
+  "start": {
+    "title": "Alusta vestlust",
+    "steps": [
+      "Ava agent menüüst või vajuta agendi lehel <strong>Ava vestlus</strong>.",
+      "Agendi avalehel on sõnumikast. Kirjuta sinna, mida vajad, nagu kolleegile, ja lisa failid, kui need aitavad. Arvutis võid kirjutada kohe, kui leht avaneb; telefonis on kast ekraani allosas.",
+      "Saada see. See alustab uut vestlust, mille esimeseks sõnumiks on sinu sõnum, ja avab selle. Iga vestlus säilitab oma konteksti, seega on uue teema parem alustada just nii.",
+      "Või vajuta küsimust jaotises <strong>Proovi küsida</strong>, et saata see esimese sõnumina. Enne kui oled agendiga rääkinud, pakub ta ühte küsimust; pärast seda kolme, mis on valitud sinu hiljutistest vestlustest temaga.",
+      "Varasema teemaga jätkamiseks vali selle vestlus loendist. <strong>Uus vestlus</strong> selles loendis avab tühja vestluse.",
+      "Agent vastab vestluses. Tema olek kuvatakse iga vestluse kõrval loendis."
+    ]
+  },
+  "channels": {
+    "title": "Agendid kanalis",
+    "items": [
+      "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
+      "Mainige agenti <strong>@</strong>-märgiga, et talle midagi küsida. Kanalis koos teiste inimestega vastab ta sinu sõnumi all olevas vastuselõimes, et peavestlus jääks loetavaks; vestluses ainult sinuga vastab ta peavestluses.",
+      "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀.",
+      "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö."
+    ]
+  },
+  "watch": {
+    "title": "Jälgi, kuidas ta töötab",
+    "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Agendi leht näitab sama jaotises <strong>Tegevus</strong> → <strong>Praegu</strong>.",
+    "figureAlt": "Kaks agenti töötavad: iga mull näitab agendi nime, tema viimast mõtet ning peatamis- ja seiskamisnuppe",
+    "figureCaption": "Töötava agendi mull koos peatamis- ja seiskamisnupuga."
+  },
+  "steer": {
+    "title": "Muuda suunda töö ajal",
+    "steps": [
+      "Kirjuta vestlusesse, kui agent veel töötab. Sõnumikastis on märge <strong>ta loeb seda järgmisel sammul</strong>.",
+      "Saada see. Agent võtab sinu sõnumi enne järgmist sammu vastu ja kohandub, alustamata otsast.",
+      "Kui tahad öelda midagi ainult agendile, kirjuta selle asemel tema mõtteprotsessi. Sõnum <strong>jääb tema mõtteprotsessi</strong>, mitte ei postitata vestlusse, ja näed, kus agent selle luges."
+    ],
+    "notes": [
+      "Kui agent ei saa sõnumit töö käigus vastu võtta, ütleb kast selle asemel <strong>ta näeb seda pärast lõpetamist</strong>.",
+      "Kui käitus lõpeb enne, kui ta luges mõtteprotsessist saadetud sõnumi, märgitakse see <strong>ei lugenud seda</strong>. Saada see uuesti, kui see veel loeb."
+    ]
+  },
+  "stop": {
+    "title": "Peata käitus",
+    "steps": [
+      "Vajuta agendi mulli stopp-nuppu vestluses või vastuselõimes või agendi lehel tema oleku juures. Mullil on ka peatamisnupp.",
+      "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel.",
+      "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus."
+    ],
+    "document": "Kui agent kirjutab dokumenti reaalajas, on dokumendil oma <strong>Peata</strong>: <strong>Peata — midagi ei salvestata</strong>. <strong>Peida</strong> jätab ta taustal kirjutama."
+  },
+  "approvals": {
+    "title": "Vasta sellele, mida ta küsib",
+    "intro": "Enne toimingut, mis vajab inimest, peatub agent ja postitab kaardi vestlusse, kus ta töötab. Kaart ütleb, mida ta tahab teha ja miks.",
+    "steps": [
+      "Loe kaarti. <strong>Näita üksikasju</strong> avab terve e-kirja, kommentaari või muudatuse, mida ta tahab teha.",
+      "Vajuta <strong>Kinnita</strong> või e-kirja puhul <strong>Saada</strong>, et lubada tal jätkata. Agent jätkab sealt, kus peatus.",
+      "Vajuta <strong>Tühista</strong>, et keelduda. Agent ei tee seda toimingut."
+    ],
+    "notes": [
+      "Igale kaardile vastatakse üks kord. Kaart, millele keegi ei vasta, aegub ja midagi ei juhtu.",
+      "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
+      "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
+      "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
+      "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad."
+    ],
+    "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
+    "figureCaption": "Kaart on küsimus ja vastus ühes kohas."
+  },
+  "cards": {
+    "title": "Kaardid ja turvaline sisestus",
+    "items": [
+      "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
+      "Kaardi nupu vajutamine kirjutab vestlusse tavalise sõnumi sinu nimel, nii et kõik näevad, mis otsustati ja kes seda tegi.",
+      "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse."
+    ]
+  },
+  "files": {
+    "title": "Leia vestlusest fail",
+    "intro": "Iga vestluses saadetud fail, olgu selle saatnud sina, keegi teine või agent, on tema vahekaardil <strong>Failid</strong>. Ei pea tagasi kerima sõnumi juurde, millega see tuli.",
+    "steps": [
+      "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
+      "Failid kuvatakse kaartidena, uusimad esimesena. Pilt näitab ennast; iga muu fail näitab oma tüübi ikooni. Faili nimi on iga kaardi all ja täisnimi ilmub, kui osutad sellele.",
+      "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>.",
+      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel."
+    ],
+    "notes": [
+      "Agendi puhul hõlmab vahekaart kõiki sinu vestlusi temaga ja nende vastuselõimi, mitte ainult avatud vestlust.",
+      "Vestluses ühe agendiga ilmub vahekaardi ülaossa link agendi nimega, näiteks <strong>Scouti dokumendid</strong>. See avab dokumendid, mida agent hoiab oma lehel. See on mõeldud inimeste loodud agentidele, kui sul on lubatud nende dokumente avada. Isiklikul assistendil ja muudel sisseehitatud agentidel ei ole omi dokumente, seega nende vestlustes linki ei ole.",
+      "Näed ainult faile, mida võid avada. Kustutatud sõnumi fail enam ei ilmu loendisse.",
+      "Vahekaardi avamise ajal saadetud fail ilmub järgmisel vahekaardi avamisel."
+    ]
+  },
+  "failures": {
+    "title": "Kui midagi läheb valesti",
+    "items": [
+      "Kui käitus ebaõnnestub, ütleb agent vestluses sõnadega, miks: mudel on hõivatud, mandaat vajab uuendamist, vestlus on mudeli jaoks liiga pikk.",
+      "Agendi lehel on need loetletud jaotises <strong>Tegevus</strong> → <strong>Ebaõnnestunud käitused</strong>.",
+      "Enamik tõrkeid ütleb, kes need parandada saab. Küsi uuesti, kui see on parandatud."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Töötab</strong> — agent töötab praegu.",
+      "<strong>Järjekorras</strong> — ta alustab, niipea kui saab.",
+      "<strong>Ootab kinnitust</strong> — ta postitas kaardi ja ootab inimest.",
+      "<strong>Vajab vastust</strong> — ta küsis sinult küsimuse.",
+      "<strong>Valmis</strong>, <strong>Ebaõnnestus</strong>, <strong>Tühistatud</strong> — kuidas viimane käitus lõppes."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Sinu vestlus isikliku assistendiga või sisseehitatud agendiga on ainult sinu oma ja seal töötab agent sinu õigustega.",
+      "Agendid vastavad nii pikalt, nagu kolleeg vastaks. Küsi rohkem üksikasju ja nad annavad.",
+      "Kui vestlust ei saa alustada, jääb sinu sõnum kasti ja põhjus ilmub selle kohale, nii et midagi, mida kirjutasid, ei kao.",
+      "Kui oled agendiga vestelnud, näitab tema avaleht all nurgas <strong>Alusta viimasest vestlusest</strong>. Kui see on sees, avab agendi valimine menüüst sinu viimase vestluse avalehe asemel. Avalehele tagasi pääsed, valides agendi uuesti sellest vestlusest; seal saad selle välja lülitada.",
+      "Agent saab ajastada tööd hiljemaks, kui palud; vaata <automations>päästikud ja automaatika</automations>.",
+      "Agendi juhiste, tööriistade ja mudeli lugemiseks või muutmiseks vajuta vestluse pealkirjaribal <strong>Ava agendi leht</strong>; vaata <agents>agente</agents>."
+    ]
+  }
+}

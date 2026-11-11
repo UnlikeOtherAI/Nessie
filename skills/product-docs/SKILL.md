@@ -5,12 +5,13 @@ description: How to document a user-visible feature for people — the nessie.wo
 
 # Documenting a feature for people
 
-The user documentation is nessie.works/docs, written in English only.
+The user documentation is nessie.works/docs, translated into every supported language.
 The repository's `docs/` folder is engineering documentation for developers;
 it never stands in for the user docs.
 
 ## 1. What every change owes
 
+- **Installation.** People install Nessie Computer on their machines; hosting the Nessie platform on their own infrastructure is for enterprise customers. Make that distinction explicit wherever installation or self-hosting is offered.
 - **Docs in the same PR.** A change a person can see or do lands with its docs
   section, new or updated, in the same pull request. The PR description says
   what the docs changed.
@@ -30,8 +31,8 @@ it never stands in for the user docs.
 | Install, API, MCP | `/docs/<topic>`, category **Install and connect** (`docsCategory: 'connect'`) |
 | A guide that only makes sense after another | `docsParent: '/docs/<parent>'`, same category, one level deep |
 | What a feature does for a business | A Solutions page (`/browsers`, `/crm`, …) that links to its guide |
-| Words | `web/src/i18n/locales/en-gb/<namespace>.json`, named in `web/src/i18n/english-only.json` |
-| Title, summary, nav label | `web/src/i18n/english-pages.json` |
+| Words | `web/src/i18n/locales/<code>/<namespace>.json` in every language |
+| Title, summary, nav label | `web/src/i18n/locales/<code>/pageMeta.json` in every language |
 | Published screenshots and videos | `web/public/media/<page>/` |
 
 Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar,
@@ -39,17 +40,16 @@ footer and the docs home (`/docs`, also docs.nessie.works) read from it, in
 registry order. Docs pages are drawn as one tree (`web/src/pages/docs-tree.ts`):
 the header's Docs menu lists the categories, the sidebar folds them, and the
 docs home has a section per category. A new category needs its label and
-summary in `english-pages.json` (`docs.categories`). A top-level path the website's nginx sends to the app
+summary in every language's `pageMeta.json` (`docs.categories`). A top-level path the website's nginx sends to the app
 (`infrastructure/docker/web-nginx.conf`: `/documents`, `/projects`, `/search`,
 `/contact`, …) can never be a website page; check that list first. Prefer a new section on an
 existing page to a new page. One guide page per area a person works in, one
 section per job in it. Every `h2` and `h3` on a docs page carries a stable
 English `id`: docs search and deep links land on it. Screenshots and videos
 use `DocFigure` and `DocVideo` (`web/src/pages/doc-media.tsx`), so they are
-embedded, sized and captioned the same way everywhere. The docs and the
-Solutions articles are English only: never translate them. Other languages
-show them under their own header
-([English-only pages](../../docs/standards/website-localisation.md#english-only-pages)).
+embedded, sized and captioned the same way everywhere. Translate all docs and Solutions text, including image alt text and captions,
+into every supported language; keep the image and video pixels unchanged
+([website localisation](../../docs/standards/website-localisation.md)).
 
 ## 3. A guide page
 

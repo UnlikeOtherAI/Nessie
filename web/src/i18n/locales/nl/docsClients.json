@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Clients is waar elk gesprek met een klant leeft, ongeacht het kanaal waarlangs het binnenkwam: e-mail, sms, Facebook, Instagram of de chat op je website. Je team en je agents werken in dezelfde inbox, zodat een persoon kan zien wat een agent heeft gezegd, een gesprek kan overnemen en het weer kan teruggeven."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Druk in de hoofdnavigatie op <strong>Clients</strong>. Het opent op het <strong>Dashboard</strong>.",
+      "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>.",
+      "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
+      "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "De eerste keer dat je Clients opent, biedt het <strong>Probeer Clients een maand gratis</strong> aan. Er wordt niets in rekening gebracht totdat je een abonnement kiest.",
+      "Gesprekken komen binnen zodra een kanaal is gekoppeld. Een beheerder doet dat één keer; zie <channels>Klantkanalen</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Begin de dag op het Dashboard",
+    "text": [
+      "Het <strong>Dashboard</strong> toont hoeveel klanten in elke levensfase zitten, contacten die mogelijk dezelfde persoon zijn, de openstaande gesprekken, wie in het team online is, en hoeveel gesprekken er recent zijn geopend en gesloten. Elk getal opent de lijst erachter. Een nieuw team ziet hier in plaats daarvan een korte installatiegids: <strong>Een kanaal koppelen</strong>, daarna <strong>Bepalen wie antwoordt</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Een gesprek beantwoorden",
+    "steps": [
+      "Open <strong>Inbox</strong> › <strong>Niet toegewezen</strong> om te zien wat niemand heeft overgenomen, of <strong>Mijn</strong> voor je eigen gesprekken. Gebruik <strong>Tonen</strong> om te sorteren op <strong>Langst wachtend</strong>.",
+      "Open een gesprek. De gegevens van de klant staan ernaast: hun record, hun andere kanalen en hun e-mailadressen en nummers.",
+      "Druk op de knop voor de toegewezen persoon en kies <strong>Aan mij toewijzen</strong>, zodat het team weet dat het van jou is.",
+      "Schrijf in het vak onder <strong>Antwoord</strong> en druk op <strong>Verzenden</strong>. Typ / om een opgeslagen antwoord in te voegen. Bij e-mail schrijft <strong>Met AI concipiëren</strong> een eerste versie die jij kunt bewerken.",
+      "Schakel over naar <strong>Notitie</strong> om iets achter te laten dat alleen je team ziet, en druk op <strong>Notitie toevoegen</strong>.",
+      "Wanneer het klaar is, druk je op <strong>Afhandelen</strong>. Wacht je op de klant, kies dan <strong>Wachten op klant</strong> via de pijl ernaast."
+    ],
+    "after": [
+      "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt."
+    ],
+    "figure": {
+      "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",
+      "caption": "Na Overnemen antwoord je zelf; Automatisch antwoorden hervatten geeft het gesprek terug aan de agent."
+    }
+  },
+  "agents": {
+    "title": "Werk met de agent in een gesprek",
+    "text": [
+      "Een regel boven het antwoordvak zegt wat de agent van het kanaal doet: automatisch antwoorden, antwoorden opstellen ter goedkeuring, of wachten tot er om wordt gevraagd. Wanneer de agent het niet zeker weet, zegt hij dat daar — <em>heeft om hulp gevraagd</em> — en verschijnt het gesprek in de Inbox.",
+      "Druk op <strong>Overnemen</strong> om zelf te antwoorden; de agent stopt dan met antwoorden in dat gesprek. Druk op <strong>Automatisch antwoorden hervatten</strong> om het terug te geven, of op <strong>Concepten opstellen hervatten</strong> bij e-mail. Een concept dat op jou wacht, heeft <strong>Beoordelen</strong>. <strong>Activiteit van agent</strong> toont alles wat de agent op het kanaal heeft gedaan."
+    ]
+  },
+  "translate": {
+    "title": "Lezen en antwoorden in elke taal",
+    "text": [
+      "Stel de talen die je spreekt in onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Talen & vertaling</strong>, en of nieuwe gesprekken automatisch worden vertaald of wanneer je erom vraagt. In een gesprek toont <strong>Bericht vertalen</strong> een bericht in jouw taal, en <strong>Origineel tonen</strong> gaat terug. Schrijf je antwoord in je eigen taal: het antwoordvak zegt in welke taal de klant het krijgt, en Nessie vertaalt het voordat het wordt verstuurd."
+    ]
+  },
+  "savedReplies": {
+    "title": "Antwoorden hergebruiken met opgeslagen antwoorden",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Opgeslagen antwoorden</strong> bevat korte antwoorden die je team vaak geeft. Typ in elk antwoord / of druk op de knop voor opgeslagen antwoorden om er één in te voegen. Alles wat je hebt geschreven, kun je bewaren met <strong>Wat je schreef opslaan als antwoord…</strong>; het wordt opgeslagen als concept en verschijnt in de lijst zodra het is gepubliceerd."
+    ]
+  },
+  "tasks": {
+    "title": "Vervolgacties bijhouden in Taken",
+    "text": [
+      "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Mijn",
+        "meaning": "Gesprekken die aan jou zijn toegewezen."
+      },
+      {
+        "term": "Niet toegewezen",
+        "meaning": "Gesprekken die nog niemand heeft overgenomen."
+      },
+      {
+        "term": "Heeft antwoord nodig",
+        "meaning": "De klant schreef als laatste en wacht op een antwoord."
+      },
+      {
+        "term": "Wachten op klant",
+        "meaning": "Jij hebt geantwoord en wacht op hen."
+      },
+      {
+        "term": "Afgehandeld",
+        "meaning": "Iemand in het team heeft het als klaar gemarkeerd."
+      },
+      {
+        "term": "Gesloten na inactiviteit",
+        "meaning": "Het is vanzelf gesloten na een tijd zonder berichten."
+      },
+      {
+        "term": "Levensfase",
+        "meaning": "De fase waarin een klant zit, van prospect tot klant, zoals jouw CRM die noemt."
+      },
+      {
+        "term": "Levering niet bevestigd",
+        "meaning": "Het kanaal heeft je antwoord aangenomen, maar heeft nooit gezegd of het is aangekomen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Beheerders koppelen kanalen; iedereen in het team kan antwoorden, toewijzen en afhandelen.",
+      "Een agent verstuurt slechts een beperkt aantal automatische antwoorden per uur en per dag naar één gesprek, pauzeert daarna en zegt dat.",
+      "Facebook en Instagram staan een antwoord alleen toe binnen 24 uur na het laatste bericht van de klant. Het antwoordvak laat je zien wanneer dat venster is gesloten.",
+      "Postbussen die je als jezelf koppelt, staan onder <strong>Postbussen</strong> in hetzelfde menu. Het is je eigen post, niet de inbox van het team."
+    ]
+  }
+}

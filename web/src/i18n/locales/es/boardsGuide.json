@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los tableros",
+    "text": [
+      "Un tablero muestra el trabajo de un proyecto como tickets en columnas, de modo que cualquiera puede ver qué está esperando, qué avanza y qué está atascado. Un ticket es un trabajo con una persona o un agente responsable, y todo lo relativo al trabajo vive en el ticket: la descripción, los archivos, los comentarios, la lista de comprobación."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Cada tablero aparece debajo; el tablero predeterminado del proyecto se abre primero.",
+      "En un teléfono, abre el proyecto; los tableros aparecen como una franja en la parte superior del tablero.",
+      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> añade un ticket a cualquier proyecto y tablero desde cualquier punto de la aplicación.",
+      "Buscar un ticket por su título lo abre en su tablero."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Necesitas un proyecto; consulta <projects>Proyectos</projects>. Cualquiera que pueda abrir un proyecto puede leer sus tableros. Cambiar tableros, columnas, tipos, etiquetas y campos está reservado a los miembros del proyecto y a los propietarios y administradores de la organización."
+    ]
+  },
+  "boards": {
+    "title": "Tableros",
+    "text": [
+      "Un proyecto puede tener varios tableros, por ejemplo uno por equipo o uno por tipo de trabajo. Cada tablero tiene sus propias columnas, tipos de ticket y etiquetas, y solo los tickets que se colocan en él."
+    ]
+  },
+  "createBoard": {
+    "title": "Crear un tablero",
+    "steps": [
+      "En la lista de Proyectos, elige <strong>+</strong> junto a <strong>Tableros</strong>. También puedes usar <strong>Configurar</strong> → <strong>Nuevo tablero…</strong> en cualquier tablero, o <strong>Nuevo tablero</strong> en <strong>Ajustes</strong> → <strong>Tableros</strong> del proyecto.",
+      "Ponle un <strong>Nombre</strong> y, si quieres, un icono. El icono es la forma en que el tablero aparece en la lista de Proyectos.",
+      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las columnas de otro tablero.",
+      "Elige <strong>Crear tablero</strong>. Se abre el nuevo tablero."
+    ]
+  },
+  "boardSettings": {
+    "title": "Ajustes del tablero",
+    "text": [
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Seguidores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> y <strong>Fuentes conectadas</strong>. En <strong>General</strong> cambias el nombre del tablero y su icono, y eliges <strong>Hacer predeterminado</strong> para que sea el tablero en el que se abre el proyecto."
+    ]
+  },
+  "columns": {
+    "title": "Columnas",
+    "text": [
+      "Los tableros personalizados usan los nombres de columna que elijas. Los controles de asignación de fase y de estado de origen solo aparecen cuando el tablero tiene una fuente conectada. Los estados de tickets existentes y los flujos de trabajo de los agentes se conservan al renombrar o reordenar columnas. El orden de esta lista es el orden de izquierda a derecha en el tablero."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes del tablero…</strong> → <strong>Columnas</strong>.",
+      "Para añadir una, escribe un nombre junto a <strong>Añadir columna</strong> y pulsa <strong>Añadir columna</strong>. El emoji es opcional.",
+      "Cambia el nombre de una columna editando su nombre. Arrastra su asa de tres barras hacia arriba o hacia abajo para cambiar el orden. Con el teclado, enfoca el asa, pulsa Espacio, usa las flechas arriba y abajo y luego pulsa Espacio para soltarla. Escape cancela un movimiento.",
+      "Si este tablero tiene una fuente conectada, elige la fase de cada columna y los estados externos que muestra. Las fuentes conectadas a otros tableros no añaden controles de asignación aquí; consulta <sources>Fuentes de tablero conectadas</sources>.",
+      "<strong>Eliminar</strong> quita una columna. Sus tickets pasan a la primera columna de la misma fase; no se borra ningún trabajo."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archivar, trasladar o eliminar un tablero",
+    "text": [
+      "En <strong>Ajustes del tablero…</strong> → <strong>General</strong>, elige <strong>Eliminar tablero</strong> y decide qué ocurre con los tickets:"
+    ],
+    "items": [
+      "<strong>Archivar tablero</strong> conserva el tablero y sus tickets como archivo de solo lectura en <strong>Ajustes</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado.",
+      "<strong>Trasladar a otro tablero</strong> mueve cada ticket y cada fuente conectada al tablero que elijas, conservando sus estados, y después elimina este tablero.",
+      "<strong>Eliminar todos los tickets</strong> borra el tablero y todos sus tickets, con sus comentarios, tras una segunda confirmación. Las incidencias de GitHub, Jira, Linear o Trello no se tocan."
+    ],
+    "after": [
+      "Un proyecto conserva siempre al menos un tablero. Al eliminar el tablero predeterminado, eliges al mismo tiempo el nuevo predeterminado."
+    ]
+  },
+  "views": {
+    "title": "Vistas y filtros",
+    "text": [
+      "Los controles de la parte superior de un tablero cambian lo que ves, nunca el trabajo en sí. Se recuerdan en la dirección, de modo que un enlace que compartes abre la misma vista."
+    ],
+    "items": [
+      "<strong>Configurar</strong> → <strong>Tarjetas</strong>, <strong>Líneas</strong> o <strong>Lista</strong>. Tarjetas muestra los tickets en sus columnas. Líneas muestra una línea por tarjeta. Lista muestra todos los tickets en una sola lista, con los tickets de cada épica debajo; <strong>Contraer todo</strong> y <strong>Expandir todo</strong> pliegan las épicas.",
+      "El filtro por tipo (<strong>Todos los tipos</strong>) muestra un tipo de ticket, o los tickets <strong>Sin tipo</strong>.",
+      "El filtro por responsable (<strong>Todos los responsables</strong>) muestra <strong>Mis incidencias</strong>, <strong>Sin asignar</strong> o los tickets de una persona o de un agente.",
+      "<strong>Configurar</strong> → <strong>Mostrar archivados</strong> añade una última columna con el trabajo cancelado, fallido y archivado."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Crear un ticket",
+    "steps": [
+      "En el tablero, elige <strong>Nueva tarea</strong>. Desde otro lugar, usa <strong>Crear nuevo</strong> → <strong>Ticket</strong> y elige el proyecto y el tablero.",
+      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Extracto</strong>, una <strong>Descripción</strong> (pega o arrastra imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, el <strong>Responsable</strong>, la <strong>Fecha límite</strong>, las <strong>Etiquetas</strong> y cualquier campo personalizado.",
+      "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
+    ],
+    "after": [
+      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez."
+    ]
+  },
+  "assign": {
+    "title": "Asígnalo a una persona o a un agente",
+    "text": [
+      "Abre el ticket y elige el <strong>Responsable</strong>. La lista incluye tanto personas como agentes. Una persona ve el ticket en <strong>Tu trabajo</strong> en la vista general del proyecto, y la entrada <strong>Tableros</strong> lo cuenta. Un agente empieza a trabajar en un ticket cuando el tablero tiene un flujo de trabajo para él; consulta <agents>Agentes en el tablero</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Mover un ticket",
+    "text": [
+      "Arrastra una tarjeta a otra columna, o cambia <strong>Columna</strong> en el ticket. El estado del ticket sigue la fase de la columna. Arrastra una tarjeta sobre otra tarjeta para meterlas las dos en una misma épica."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comentarios, archivos, documentos y etiquetas",
+    "text": [
+      "Haz clic en una tarjeta para abrirla. Cada campo se guarda a medida que lo cambias."
+    ],
+    "items": [
+      "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
+      "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable.",
+      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o una <strong>Nueva hoja de cálculo</strong> que pertenezca al ticket.",
+      "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero."
+    ]
+  },
+  "checklist": {
+    "title": "Listas de comprobación",
+    "text": [
+      "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan."
+    ],
+    "steps": [
+      "Abre el ticket y elige la pestaña <strong>Lista de comprobación</strong>.",
+      "Ponle un título a la lista y elige <strong>Crear lista de comprobación</strong>.",
+      "Escribe cada paso y elige <strong>Añadir paso</strong>. <strong>Editar paso</strong> añade instrucciones; las flechas reordenan; <strong>Quitar</strong> elimina un paso.",
+      "Marca un paso cuando esté hecho, y escribe el resultado debajo."
+    ]
+  },
+  "finish": {
+    "title": "Terminar, archivar o cancelar",
+    "items": [
+      "Un ticket está terminado cuando llega a una columna <strong>Hecho</strong>.",
+      "<strong>Configurar</strong> → <strong>Archivar todo lo hecho</strong> o <strong>Archivar lo anterior a una semana</strong> saca los tickets terminados de Hecho. Siguen como hechos y vuelven con <strong>Mostrar archivados</strong>, donde <strong>Desarchivar</strong> devuelve uno.",
+      "<strong>Cancelar tarea</strong>, al final de un ticket, lo retira del tablero. Un ticket cancelado o fallido puede volver con <strong>Restaurar</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipos de ticket y épicas",
+    "text": [
+      "Un tipo de ticket indica qué es un ticket: un error, una funcionalidad, un trabajo de diseño. Cada tablero tiene sus propios tipos; un tablero nuevo empieza con Error, Funcionalidad y Épica. Abre <strong>Ajustes del tablero…</strong> → <strong>Tipos</strong>. Pulsa el botón <strong>Editar</strong> con el lápiz junto a un tipo, cambia su nombre y luego elige <strong>Guardar</strong> o <strong>Cancelar</strong>. Los controles de color y marca cambian cómo se muestra. Arrastra la misma asa de tres barras que se usa en la pestaña Columnas para reordenar los tipos; los controles de teclado funcionan igual. Este es el orden que se muestra al elegir el tipo de un ticket.",
+      "<strong>Nuevo tipo</strong> añade uno con un nombre, un color y una marca. Un tipo es un ticket estándar o una épica, que se elige al crearlo. Al eliminar un tipo se pregunta qué tipo deben tomar sus tickets."
+    ]
+  },
+  "epics": {
+    "title": "Épicas",
+    "text": [
+      "Una épica es un ticket que contiene otros tickets del mismo tablero, de modo que un trabajo más grande puede seguirse como uno solo. Un tipo es un ticket estándar o una épica, según se elige al crear el tipo."
+    ],
+    "items": [
+      "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica.",
+      "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero.",
+      "Una épica no puede estar dentro de otra épica."
+    ]
+  },
+  "labels": {
+    "title": "Etiquetas",
+    "text": [
+      "Las etiquetas son marcas para clasificar tickets: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde un ticket, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una puede renombrarse, recolorearse o eliminarse."
+    ]
+  },
+  "fields": {
+    "title": "Campos personalizados",
+    "text": [
+      "Los campos personalizados registran cualquier dato que un ticket necesite más allá de su título, prioridad y fecha límite, como un presupuesto, una tienda o un enlace. Pertenecen al proyecto, así que un ticket tiene los mismos campos en cada tablero."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes</strong> → <strong>Campos</strong> del proyecto, o <strong>Gestionar campos…</strong> en cualquier ticket.",
+      "Escribe un nombre junto a <strong>Añadir campo</strong>, elige su tipo —<strong>Texto</strong>, <strong>Número</strong>, <strong>Fecha</strong>, <strong>Enlace</strong>, <strong>Opción</strong>, <strong>Opción múltiple</strong> o <strong>Persona</strong>— y elige <strong>Añadir campo</strong>.",
+      "En el caso de una opción, añade las opciones. Activa <strong>Mostrar en la tarjeta</strong> para ver el valor en el tablero."
+    ],
+    "after": [
+      "El tipo de un campo no puede cambiar una vez existe; añade un campo nuevo en su lugar. Eliminar un campo quita su valor de todos los tickets del proyecto."
+    ]
+  },
+  "agents": {
+    "title": "Agentes en el tablero",
+    "text": [
+      "Los agentes trabajan los tickets igual que las personas: leen el ticket y los documentos del proyecto, comentan, adjuntan lo que producen, marcan la lista de comprobación y mueven la tarjeta. Lo que los pone en marcha es un flujo de trabajo del tablero, escrito una vez en palabras sencillas.",
+      "El trabajo sobre tickets que se ejecuta en tus ordenadores, como la programación, se explica en <development>Desarrollo</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Configura un flujo de trabajo con el Gestor de proyectos",
+    "steps": [
+      "Abre el tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>.",
+      "En <strong>General</strong>, bajo <strong>Gestor de proyectos</strong>, elige <strong>Configurar con el Gestor de proyectos</strong>. Se abre tu conversación privada con el Gestor de proyectos, que ya conoce el tablero.",
+      "Dile qué tickets deben tomar los agentes y cómo: por ejemplo, «cuando un ticket de Diseño se asigne al Redactor, escribe el texto y muévelo a Revisión», o «cualquier ticket que llegue a Por hacer en este tablero pasa al Buscador de proveedores».",
+      "El Gestor de proyectos configura el flujo de trabajo y te indica lo que ha guardado."
+    ],
+    "after": [
+      "Una columna cuyos tickets recoge un agente muestra <strong>Flujo de trabajo del agente</strong> y el nombre del agente. Una tarjeta en la que trabaja un agente lo muestra, y el ticket muestra el progreso del agente. Mover el ticket a Hecho, o reasignarlo, pone fin al trabajo del agente en él. Solo una acción de una persona en el tablero inicia trabajo nuevo; un agente nunca se inicia solo."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "items": [
+      "<strong>Por hacer</strong>, <strong>En curso</strong>, <strong>Revisión</strong>, <strong>Hecho</strong>: las cuatro fases a las que puede pertenecer una columna.",
+      "<strong>Prioridad</strong>: <strong>Baja</strong>, <strong>Media</strong>, <strong>Alta</strong> o <strong>Urgente</strong>.",
+      "Tablero <strong>predeterminado</strong>: el tablero en el que se abre el proyecto, y donde caen los tickets creados sin tablero.",
+      "<strong>Archivado</strong>: trabajo terminado que salió de Hecho, o un tablero que se mantiene de solo lectura.",
+      "<strong>Pendiente de aprobación</strong>: un agente ha pedido a una persona que apruebe un paso antes de seguir."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un tablero muestra hasta 500 tickets, los actualizados más recientemente primero, y lo indica cuando hay más.",
+      "Los tickets se cancelan o se archivan, no se eliminan uno a uno. Borrar todos los tickets de un tablero es una opción en <strong>Eliminar tablero</strong>.",
+      "Un ticket permanece en su tablero. Para mover todos los tickets a otro tablero, usa <strong>Trasladar a otro tablero</strong> al eliminar un tablero.",
+      "Las etiquetas y los tipos pertenecen a un tablero; los campos personalizados pertenecen a todo el proyecto.",
+      "El trabajo procedente de GitHub, Jira, Linear o Trello también puede aparecer en un tablero; consulta <sources>Conectar GitHub, Jira, Linear o Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tablero llamado Tablero de lanzamiento con cuatro columnas: Por hacer, En curso, Revisión y Hecho. Las tarjetas muestran su tipo, etiquetas, un presupuesto, el responsable —una persona o un agente como Redactor—, el número de comentarios y las fechas límite. Las épicas, como Fotografía de la carta, agrupan sus tickets en cada columna.",
+      "caption": "Un tablero en la vista Tarjetas. Las épicas agrupan sus tickets en cada columna."
+    },
+    "phone": {
+      "alt": "El mismo tablero en un teléfono: el nombre del tablero, Nueva tarea, una franja con los dos tableros y las tarjetas de la columna Por hacer.",
+      "caption": "En un teléfono, los tableros aparecen como una franja en la parte superior."
+    },
+    "newBoard": {
+      "alt": "El diálogo Nuevo tablero con un campo Nombre e icono, una opción de Columnas configurada como Empezar con las columnas predeterminadas, y un botón Crear tablero.",
+      "caption": "Crear un tablero."
+    },
+    "columns": {
+      "alt": "La pestaña Columnas de los ajustes del tablero: Por hacer, En curso, Revisión y Hecho, cada una con un emoji, un nombre, una fase y Eliminar, y una fila para añadir una columna.",
+      "caption": "Ajustes del tablero → Columnas."
+    },
+    "list": {
+      "alt": "La vista Lista: cada ticket en una línea con su tipo, columna, responsable, prioridad y fecha límite; los tickets de las épicas Etiquetas de alérgenos y Fotografía de la carta aparecen sangrados bajo ellas.",
+      "caption": "La vista Lista coloca bajo cada épica sus tickets."
+    },
+    "ticket": {
+      "alt": "Un ticket abierto, Redactar las descripciones de la carta: título, extracto, descripción, documentos, un PDF adjunto y comentarios de Maya, del agente Redactor y de Tom; a la derecha, su tipo, épica, prioridad, responsable Redactor, fecha límite, columna, etiquetas y campos personalizados.",
+      "caption": "Un ticket asignado a un agente, con la conversación sobre él."
+    },
+    "checklist": {
+      "alt": "La pestaña Lista de comprobación del ticket, titulada Texto de la carta, con cuatro pasos; los dos primeros están marcados y tienen notas sobre lo que se encontró.",
+      "caption": "Una lista de comprobación, con dos pasos hechos."
+    },
+    "fields": {
+      "alt": "Los campos personalizados del proyecto: Presupuesto (€) como número, Tienda como opción con Harbour Street, Old Town y Ambas tiendas, y Hoja de receta como enlace, cada uno con un interruptor Mostrar en la tarjeta.",
+      "caption": "Ajustes → Campos."
+    },
+    "projectManager": {
+      "alt": "La pestaña General de los ajustes del tablero, con el nombre y el icono del tablero, una nota que indica que es el tablero predeterminado, la sección Gestor de proyectos con un botón Configurar con el Gestor de proyectos, y Eliminar tablero.",
+      "caption": "Ajustes del tablero → General, donde está el Gestor de proyectos."
+    }
+  }
+}

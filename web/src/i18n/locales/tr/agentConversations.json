@@ -1,0 +1,130 @@
+{
+  "intro": "Bir ajanla bir meslektaşınızla çalışır gibi çalışırsınız: bir sohbette ya da kanalda sorarsınız, o işi yapar ve yanıtını orada verir. Çalışırken izleyebilir, bilmesi gereken bir şey ekleyebilir ya da onu durdurabilirsiniz. Bir karar gerektiğinde, bunu bir kartta size sorar.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir.",
+      "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
+      "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
+      "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin."
+    ]
+  },
+  "start": {
+    "title": "Bir sohbet başlatın",
+    "steps": [
+      "Ajanı menüden açın ya da sayfasındaki <strong>Sohbeti aç</strong> düğmesine basın.",
+      "Ajan sayfasında bir mesaj kutusu vardır. İhtiyacınızı orada bir meslektaşınıza yazar gibi yazın ve yardımcı olacaksa dosya ekleyin. Bilgisayarda sayfa açılır açılmaz yazmaya başlayabilirsiniz; telefonda kutu ekranın altındadır.",
+      "Gönderin. Bu, mesajınızı ilk mesaj olarak içeren yeni bir sohbet başlatır ve onu açar. Her sohbet kendi bağlamını korur; bu yüzden yeni bir konu en iyi bu şekilde başlatılır.",
+      "Ya da mesajınız olarak göndermek için <strong>Sormayı dene</strong> altındaki sorulardan birine basın. Ajanla konuşana kadar tek bir soru sunar; sonrasında son sohbetlerinizden çıkarılan üç soru sunar.",
+      "Bunun yerine önceki bir konuya devam etmek için listeden o sohbeti seçin. Listedeki <strong>Yeni sohbet</strong>, boş bir sohbet açar.",
+      "Ajan yanıtını sohbette verir. Durumu, her sohbetin yanındaki listede görünür."
+    ]
+  },
+  "channels": {
+    "title": "Bir kanaldaki ajanlar",
+    "items": [
+      "Paylaşılan bir ajanı kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel sohbetinde çalışır.",
+      "Bir şey sormak için ajanı <strong>@</strong> ile anın. Başka kişilerin de bulunduğu bir kanalda ajan, mesajınızın altındaki yanıt dizisinde yanıt verir; böylece ana sohbet okunaklı kalır. Yalnızca sizin bulunduğunuz bir sohbette ise ana sohbette yanıt verir.",
+      "Bir mesajdan çalışırken o mesajda 👀 tepkisi görünür.",
+      "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını."
+    ]
+  },
+  "watch": {
+    "title": "Çalışmasını izleyin",
+    "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir.",
+    "figureAlt": "Çalışan iki ajan: her balon ajanın adını, en son düşüncesini ve duraklat ile durdur düğmelerini gösteriyor",
+    "figureCaption": "Çalışan bir ajanın balonu; duraklatma ve durdurma düğmeleriyle."
+  },
+  "steer": {
+    "title": "Çalışırken yönü değiştirin",
+    "steps": [
+      "Ajan hâlâ çalışırken sohbete yazın. Mesaj kutusu <strong>bunu bir sonraki adımında okuyacak</strong> der.",
+      "Gönderin. Ajan mesajınızı bir sonraki adımından önce alır ve baştan başlamadan yönünü ayarlar.",
+      "Ajanla yalnızca onunla konuşmak için, bunun yerine onun düşünce sürecine yazın. Bu mesaj sohbete gönderilmez, <strong>düşünce sürecinde saklanır</strong> ve ajanın onu nerede okuduğunu görebilirsiniz."
+    ],
+    "notes": [
+      "Ajan bir çalışma ortasında bir mesajı alamadığında, kutu bunun yerine <strong>bunu bitirdikten sonra görecek</strong> der.",
+      "Çalıştırma, düşünce sürecinden gelen bir mesajı okumadan bitmişse mesaj <strong>bunu okumadı</strong> olarak işaretlenir. Hâlâ önemliyse yeniden gönderin."
+    ]
+  },
+  "stop": {
+    "title": "Bir çalıştırmayı durdurun",
+    "steps": [
+      "Sohbetteki ya da yanıt dizisindeki ajan balonunun durdurma düğmesine, ya da ajanın sayfasındaki durumuna basın. Balonda ayrıca bir duraklatma düğmesi vardır.",
+      "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
+      "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
+    ],
+    "document": "Bir ajan bir belgeyi canlı olarak yazarken, belgenin kendi <strong>Durdur</strong> düğmesi vardır: <strong>Durdur — hiçbir şey kaydedilmez</strong>. <strong>Gizle</strong> ise yazmaya arka planda devam etmesini sağlar."
+  },
+  "approvals": {
+    "title": "Sorduğuna yanıt verin",
+    "intro": "Bir kişinin gerektirdiği bir eylemden önce ajan durur ve çalıştığı sohbete bir kart gönderir. Kart ne yapmak istediğini ve nedenini anlatır.",
+    "steps": [
+      "Kartı okuyun. <strong>Ayrıntıları göster</strong>, yapmak istediği tüm e-postayı, yorumu ya da değişikliği açar.",
+      "İlerlemesine izin vermek için <strong>Onayla</strong> düğmesine basın; e-posta ise <strong>Gönder</strong> düğmesine basın. Ajan kaldığı yerden devam eder.",
+      "Reddetmek için <strong>İptal</strong> düğmesine basın. Ajan o eylemi gerçekleştirmez."
+    ],
+    "notes": [
+      "Her kart bir kez yanıtlanır. Kimsenin yanıtlamadığı bir kart süresi dolar ve hiçbir şey olmaz.",
+      "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
+      "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
+      "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
+      "Ayrı bir onay listesi yoktur. Onaylar her zaman geldikleri sohbettedir."
+    ],
+    "figureAlt": "Agent Designer’dan bir satış ajanı önerisi içeren bir kart; Kabul et, Düzenle ve Reddet seçenekleriyle",
+    "figureCaption": "Bir kart, soru ve yanıt tek bir yerde."
+  },
+  "cards": {
+    "title": "Kartlar ve güvenli giriş",
+    "items": [
+      "Ajanlar, karar vermeniz ya da doldurmanız gereken her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir tercih, onaylanacak bir plan.",
+      "Bir kartta bir düğmeye basmak, sohbete sizden sıradan bir mesaj yazar; böylece herkes neyin ne zaman ve kim tarafından kararlaştırıldığını görür.",
+      "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez."
+    ]
+  },
+  "files": {
+    "title": "Bir sohbetteki dosyayı bulun",
+    "intro": "Bir sohbette gönderilen her dosya — sizin, başka birinin ya da bir ajanın gönderdiği — <strong>Dosyalar</strong> sekmesinde bulunur. Dosyanın geldiği mesaja geri kaydırmanız gerekmez.",
+    "steps": [
+      "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
+      "Dosyalar kutucuk olarak, en yenisi önde gösterilir. Bir resim kendi kendine görünür; diğer her dosya türünü gösteren bir simge gösterir. Dosya adı her kutucuğun altındadır ve üzerine geldiğinizde tam ad görünür.",
+      "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz.",
+      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar."
+    ],
+    "notes": [
+      "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",
+      "Tek bir ajanla olan bir sohbette, sekmenin en üstünde <strong>Scout’un belgeleri</strong> gibi ajanın adını taşıyan bir bağlantı bulunur. Bu, ajanın kendi sayfasında tuttuğu belgeleri açar. İnsanların oluşturduğu ajanlar için vardır; bu ajanların belgelerini açmanıza izin verildiğinde kullanılır. Kişisel Asistan ve diğer yerleşik ajanların kendi belgeleri yoktur; bu yüzden onların sohbetlerinde bağlantı görünmez.",
+      "Yalnızca açabileceğiniz dosyaları görürsünüz. Silinmiş bir mesajdaki dosya artık listelenmez.",
+      "Sekme açıkken gönderilen bir dosya, sekmeyi bir sonraki açışınızda görünür."
+    ]
+  },
+  "failures": {
+    "title": "Bir şey ters gittiğinde",
+    "items": [
+      "Bir çalıştırma başarısız olursa, ajan nedenini sohbette açıkça söyler: meşgul bir model, güncellenmesi gereken bir kimlik bilgisi ya da modeli için çok uzun bir sohbet.",
+      "Ajanın sayfası bunları <strong>Etkinlik</strong> → <strong>Başarısız çalıştırmalar</strong> altında listeler.",
+      "Çoğu hatanın kimin düzeltebileceğini söylerler. Düzeltildikten sonra yeniden sorun."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Çalışıyor</strong> — ajan şu anda çalışıyor.",
+      "<strong>Sırada</strong> — mümkün olur olmaz başlayacak.",
+      "<strong>Onay bekleniyor</strong> — bir kart göndermiş ve bir kişiyi bekliyor.",
+      "<strong>Yanıt bekleniyor</strong> — size bir soru sordu.",
+      "<strong>Tamamlandı</strong>, <strong>Başarısız</strong>, <strong>İptal edildi</strong> — son çalıştırmanın nasıl bittiği."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Kişisel Asistan’ınızla ya da yerleşik bir ajanla olan sohbetiniz yalnızca size özeldir ve orada ajan sizin izinlerinizle çalışır.",
+      "Ajanlar bir meslektaşın vereceği uzunlukta yanıt verir. Daha fazla ayrıntı isterseniz verirler.",
+      "Bir ajanla sohbet başlatamazsanız mesajınız kutuda kalır ve nedeni üstünde görünür; böylece yazdığınız hiçbir şey kaybolmaz.",
+      "Bir ajanla bir sohbetiniz olduktan sonra, açılış sayfası sağ alt köşede <strong>En son sohbetle başla</strong> seçeneğini gösterir. Açıkken menüden ajanı seçmek, açılış sayfası yerine en son sohbetinizi açar. Açılış sayfasına dönmek ve bunu kapatmak için ajanı sohbetin içinden yeniden seçin.",
+      "Sizin istemeniz üzerine bir ajan işi daha sonrası için zamanlayabilir; bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
+      "Bir ajanın talimatlarını, araçlarını ve modelini okumak ya da değiştirmek için, onunla sohbetinizin başlık çubuğunda <strong>Ajan sayfasını aç</strong>’a basın; bkz. <agents>ajanlar</agents>."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "intro": "Kupci vam pišu svuda: razgovor na vašem sajtu, Facebook, Instagram, zajedničko sanduče, poruka. Neko mora da prođe kroz sve, odgovori na lakša pitanja, prati teža i zapamti ko je šta rekao. U Nessie-ju to je jedan inbox koji deli vaš tim i vaši agenti, s jednim zapisom za svakog kupca iza njega.",
+  "video": {
+    "label": "Odlazna pošta Klijenata: osoba otvara poruku koju je agent pripremio, čita zašto je agent izabrao baš tu kafanu, šalje je, a sledeću vraća agentu uz belešku.",
+    "caption": "Agent je pripremio predstavljanje svakoj obližnjoj kafani. Svaka poruka čeka u Odlaznoj pošti sa svojim razlozima dok je osoba ne pošalje, ne zakaže ili ne vrati."
+  },
+  "people": {
+    "title": "Ljudi i agenti u istom inboxu",
+    "text": "Svaki razgovor stiže u <strong>Klijente</strong>, bez obzira na kanal na kome je počeo. Vi odlučujete šta agent na svakom kanalu sme da radi: da pomaže kada ga zamolite, da napravi nacrt svakog odgovora na odobrenje osobe ili da odgovara sam. Svako može da pritisne <strong>Preuzmi razgovor</strong>, odgovori sam i vrati ga. Kada agent nije siguran, traži pomoć u razgovoru umesto da pogađa.",
+    "figure": {
+      "alt": "Razgovor na Facebook-u u inboxu Klijenata posle Preuzmi razgovor, sa Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
+      "caption": "Kada preuzmete razgovor, odgovarate sami; Nastavi automatske odgovore vraća razgovor agentu."
+    },
+    "guide": "Kako odgovoriti, dodeliti i predati: <guide>vodič za inbox Klijenata</guide>."
+  },
+  "crm": {
+    "title": "Jedan zapis za svakog kupca",
+    "text": "Osobe i firme, sa svojim poljima, imejl adresama i brojevima, fazom u životnom ciklusu i svakim razgovorom na zapisu. Svako ko vam piše postaje kontakt sam od sebe; ostale dodajte ručno, iz tabele ili iz svojih LinkedIn veza. Agenti čitaju i menjaju iste zapise kao osoba za koju rade, pa potencijalni kupac koga pronađe istraživanje i pitanje na koje je odgovoreno na sajtu završe na istom zapisu.",
+    "guide": "Kako uvesti, voditi liste i srediti duplikate: <guide>Kontakti i CRM</guide>."
+  },
+  "phone": {
+    "title": "Razgovor na sajtu, Facebook, Instagram i tekst",
+    "text": "Postavite balončić za razgovor na svoj sajt za nekoliko minuta: izaberite boju i poruku dobrodošlice, odaberite fascikle iz kojih agent sme da odgovara i nalepite jednu liniju koda. Povežite svoju Facebook stranicu i Instagram nalog, pa njihove privatne poruke stižu u isti inbox. Sopstveni broj mobilnog telefona donosi i tekstualne poruke. WhatsApp je na putu.",
+    "figure": {
+      "alt": "Stranica za dizajn razgovora na sajtu, sa koracima levo i pregledom balončića i panela razgovora uživo desno.",
+      "caption": "Dizajnirajte razgovor na sajtu i pogledajte ga onako kako će ga posetioci videti, pa kopirajte jednu liniju koda."
+    },
+    "guide": "Korak po korak za svaki kanal: <guide>Povežite kanale sa kupcima</guide>."
+  },
+  "mailboxes": {
+    "title": "Zajednička sandučad",
+    "text": "Povežite adrese koje vaš posao već ima — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — i ceo tim im odgovara iz Klijenata. Za imejl agent priprema odgovor, a osoba pritisne Pošalji, tako da ništa ne izlazi s adrese vaše firme bez da ga neko pročita."
+  },
+  "support": {
+    "title": "Podrška kupcima iz vaših dokumenata",
+    "text": "Stavite ono što znate u Dokumente: radno vreme, politiku povraćaja, cene, odgovore na dvadeset pitanja koja dobijate svakog dana. Agent za razgovor na sajtu odgovara iz fascikli koje ste izabrali, i samo iz njih. Sve na šta ne može da odgovori ide vašem timu."
+  },
+  "translation": {
+    "title": "Svaki jezik",
+    "text": "Kupac piše na japanskom; vi ga čitate na engleskom jednim pritiskom na <strong>Prevedi poruku</strong>, a vaš odgovor se vraća na jeziku kupca. Masovna poruka se prevodi za svaku osobu na jezik koji njen kontakt zapis navodi, a vi vidite svaki prevod pre nego što pođe. Koje jezike govori svaki kolega je podešavanje, a ne pretpostavka."
+  },
+  "newsletter": {
+    "title": "Bilteni, masovne poruke i Odlazna pošta",
+    "text": "Napravite bilten od blokova, proverite ga u sopstvenom inboxu i pošaljite listi kontakata sa sopstvenog sandučeta, pa pogledajte ko ga je otvorio, kliknuo ili odjavio. Za kratku poruku mnogim ljudima — prodavnica je zatvorena u ponedeljak — serija masovnih poruka ide SMS-om ili imejlom, a svaki odgovor stiže u inbox. A kada od agenta zatražite da piše svakoj kafani koju je pronašao, svaka poruka čeka u Odlaznoj pošti sa razlozima agenta dok ne pritisnete Pošalji.",
+    "figure": {
+      "alt": "Dijalog Pregled i slanje za seriju masovnih poruka, sa kanalom, primaocima, osobama koje su izostavljene i primernom porukom na svakom jeziku.",
+      "caption": "Pre nego što serija masovnih poruka krene, vidite šta će svaki jezik reći i ko je izostavljen."
+    },
+    "guide": "Pročitajte <newsletters>Biltene i obrasce</newsletters> i <outreach>Masovne poruke i Odlaznu poštu</outreach>."
+  },
+  "social": {
+    "title": "Društvene mreže, preko pregledača",
+    "text": "Agenti imaju <browsers>pregledače</browsers> — u oblaku ili na vašem računaru. Prijavite nalog firme na Facebook, Instagram ili TikTok u pregledač tima jednom, dajte agentu za marketing pristup pregledaču, i on tamo radi kao i vi: objavljuje objave koje ste odobrili, odgovara na komentare vašim glasom i javlja šta je uradio."
+  },
+  "start": {
+    "title": "Počnite za jedno popodne",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Isprobajte Klijente besplatno mesec dana</strong>.",
+      "Pod <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong>, dodajte <channels>razgovor na sajtu ili svoju Facebook stranicu</channels>.",
+      "Postavite agenta na kanal i izaberite <strong>Nacrti na odobrenje</strong>, pa vidite svaki odgovor pre nego što ode.",
+      "<crm>Uvezite svoje kontakte</crm> iz tabele i stalne goste stavite u listu.",
+      "Pošaljite toj listi prvu <outreach>masovnu poruku</outreach> ili <newsletters>bilten</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Pogledajte kako ovo izgleda za <restaurant>restoran</restaurant>, <shop>prodavnicu</shop>, <hotel>hotel</hotel> ili <escapeRoom>sobu za bekstvo</escapeRoom>, ili pročitajte kako <sales>prodajno odeljenje</sales> radi na istim kanalima.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Palieliniet savu komandu ar MI darbiniekiem",
-    "homeDescription": "Nessie dod jūsu komandai MI darbiniekus ar savām e-pasta adresēm un tālruņa numuriem: pārdošanas nodaļu, kas veic sagatavošanas darbus, CRM ar visiem klientu kanāliem, kampaņas, atbalstu visās valodās un digitālos darbiniekus programmatūrā, ko jau lietojat. Eiropas Slack alternatīva, ko varat uzstādīt savā serverī.",
+    "homeDescription": "Nessie jūsu komandai nodrošina MI darbiniekus ar savām e-pasta adresēm un tālruņa numuriem: pārdošanas nodaļu, kas paveic sagatavošanas darbu, CRM ar visiem klientu kanāliem, kampaņas, atbalstu ikvienā valodā un digitālos darbiniekus programmatūrā, ko jau lietojat. Eiropas alternatīva Slack ar Nessie platformas pašmitināšanu uzņēmumu klientiem. Instalējiet Nessie Computer, lai pievienotu savu datoru.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {

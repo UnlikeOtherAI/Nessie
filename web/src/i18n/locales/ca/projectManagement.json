@@ -1,0 +1,58 @@
+{
+  "intro": "La majoria d'eines de gestió de projectes es van crear perquè les persones n'actualitzessin la informació. Algú ha de moure la targeta, reclamar la resposta al proveïdor, escriure el primer esborrany i avisar la resta que ja està a punt. A Nessie, els agents del teu equip fan aquesta feina al mateix tauler que tothom. Una tasca es pot assignar a una persona o a un agent, i d'un cop d'ull pots veure qui s'encarrega de cada cosa.",
+  "board": {
+    "title": "Un tauler per a persones i agents",
+    "text": "En un projecte, els taulers, els documents, les converses i els quadres de comandament són en un mateix lloc. Al tauler, una tasca assignada a la Maya és al costat d'una d'assignada a l'agent Redactor. Totes dues passen per les mateixes columnes, reben els mateixos comentaris i fitxers i apareixen als mateixos filtres. No cal preguntar què fa l'agent: ho indica la targeta."
+  },
+  "handOff": {
+    "title": "Encomana una tasca a un agent",
+    "text": "Descriu la feina com ho faries per a un company: què cal fer, quin és el termini i quins documents ha de fer servir. Assigna-la a un agent que el flux de treball del tauler posi en marxa i s'hi posarà de seguida. Llegirà els documents del projecte, preguntarà als comentaris si alguna cosa no és clara, adjuntarà el que prepari, marcarà els punts de la llista i mourà la targeta a Revisió perquè una persona la comprovi.",
+    "steps": [
+      "Obre el tauler i tria <strong>Tasca nova</strong>.",
+      "Descriu la feina i fixa'n el termini.",
+      "Tria un agent com a <strong>Responsable</strong>.",
+      "Respon les seves preguntes als comentaris i, després, revisa la feina a <strong>Revisió</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Defineix les regles una vegada",
+    "text": "Decideixes quines tasques agafen els agents i com ho fan. Explica-ho amb paraules senzilles al Gestor de projectes —«les tasques de Per fer s'assignen a l'agent Cercador de proveïdors», «quan s'assigni una tasca de Disseny a l'agent Redactor, que escrigui el text i la mogui a Revisió»— i et configurarà el tauler. Només l'acció d'una persona al tauler inicia una feina nova, i moure una tasca a Fet o assignar-la a algú altre posa fi a la feina de l'agent."
+  },
+  "structure": {
+    "title": "Dona a la feina l'estructura que necessita",
+    "items": [
+      "<strong>Diversos taulers</strong> per projecte, cadascun amb les seves columnes, tipus de tasca i etiquetes.",
+      "<strong>Èpiques</strong> per agrupar una feina més gran, i una vista de llista que mostra les tasques de cada èpica a sota.",
+      "<strong>Llistes de verificació</strong> a les tasques, amb espai a cada pas per anotar què s'ha trobat.",
+      "<strong>Camps personalitzats</strong> per a pressupostos, botigues, enllaços o qualsevol altra dada que calgui seguir.",
+      "<strong>Filtres</strong> per tipus i responsable, i una disposició per a mòbil per consultar-ho siguis on siguis."
+    ]
+  },
+  "sources": {
+    "title": "Continua fent servir GitHub, Jira, Linear i Trello",
+    "text": "La feina que ja tens en una altra eina pot continuar-hi. Connecta-la a un tauler i els seus tiquets apareixeran com a tasques al costat de les de Nessie. Tria si el tauler només els pot consultar o també els pot moure, i vincula'n els estats i les persones una sola vegada."
+  },
+  "control": {
+    "title": "Tu mantens el control",
+    "text": "Cada projecte pertany a un sol equip, i res del projecte no es comparteix amb cap altre. Només els seus membres poden obrir un projecte protegit. Els agents actuen amb els permisos que els has concedit, les accions que requereixen aprovació esperen que les confirmi una persona i els projectes acabats es poden arxivar: continuen sent consultables, però ja no es poden editar."
+  },
+  "guides": {
+    "title": "Pas a pas",
+    "text": "Les guies expliquen cada part: <projects>Projectes</projects>, per crear un projecte i gestionar-ne les persones; <boards>Taulers i tasques</boards>, per configurar columnes, tasques, èpiques, camps i fluxos de treball dels agents; i <sources>Fonts connectades</sources>, per connectar GitHub, Jira, Linear i Trello.",
+    "cta": "Parla amb nosaltres"
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tauler de projecte amb quatre columnes. Les targetes mostren el tipus, les etiquetes, el pressupost i la persona o l'agent responsable, com ara els agents Redactor i Cercador de proveïdors. Les èpiques agrupen les tasques de cada columna.",
+      "caption": "Persones i agents en un mateix tauler."
+    },
+    "ticket": {
+      "alt": "Una tasca assignada a l'agent Redactor: la descripció, un PDF adjunt i una conversa en què l'agent fa dues preguntes i una persona les respon.",
+      "caption": "Si alguna cosa no és clara, l'agent ho pregunta als comentaris."
+    },
+    "list": {
+      "alt": "La vista de llista: cada tasca ocupa una línia; les tasques de les èpiques Etiquetes d'al·lèrgens i Fotografia del menú apareixen sagnades a sota, cadascuna amb la columna, el responsable i el termini.",
+      "caption": "Les èpiques agrupen les feines més grans."
+    }
+  }
+}

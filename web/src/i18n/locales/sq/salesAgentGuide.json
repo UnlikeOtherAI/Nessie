@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Një agjent kërkimi shitjesh merr një listë kompanish që keni tashmë në Dokumente, zbulon kush është secila, mban në CRM atë që gjeti, dhe shkruan një mesazh të parë për secilën që vlen të kontaktohet. Mesazhet presin në <strong>Klientët</strong> › <strong>Kutia e daljes</strong> deri sa një person t’i lexojë dhe të shtypë Dërgo. Asgjë nuk del vetë.",
+      "Ky udhëzues konfiguron një të tillë nga zero, provon një kompani si test, dhe më pas e zgjeron. Shembulli është një birrari, Rush, agjenti i së cilës kërkon lokale dhe u shkruan pronarëve të tyre."
+    ]
+  },
+  "pieces": {
+    "title": "Pjesët, dhe pse secila është e veçantë",
+    "text": [
+      "Një agjent mund të bëjë vetëm atë që i jepni. Secila prej këtyre është leje e veçantë: ndezja e njërës nuk ndez kurrë një tjetër."
+    ],
+    "terms": [
+      {
+        "term": "Agjenti",
+        "meaning": "Një agjent i përbashkët me udhëzime për këtë punë. Vetëm një agjent i përbashkët mund të përgatitë mesazhe për Kutinë e daljes."
+      },
+      {
+        "term": "Modeli i tij",
+        "meaning": "IA-ja që shkruan përgjigjet e tij. Funksionon çdo model që ofron organizata juaj; një model i aftë bën kërkim më të mirë. Shihni <agents>Zgjidhni modelin e tij</agents>."
+      },
+      {
+        "term": "Burimi në Dokumente",
+        "meaning": "Dosja që mban listën tuaj të kompanive, e ndarë me agjentin te <strong>Agjentët me qasje</strong>, plus mjetet <strong>Baza e njohurive</strong> dhe <strong>Fletët llogaritëse</strong> për ta lexuar atë."
+      },
+      {
+        "term": "Mjetet e kërkimit",
+        "meaning": "<strong>Web Search</strong> dhe <strong>Web Fetch</strong> nën <strong>Web & kërkim</strong>, që të mund të lexojë faqet e kompanive dhe regjistrat publikë të biznesit."
+      },
+      {
+        "term": "Mjetet e CRM",
+        "meaning": "Mjetet <strong>DeepCRM</strong> që lexojnë, krijojnë dhe përditësojnë regjistra dhe shënime. Punon në CRM si personi që e kërkoi."
+      },
+      {
+        "term": "Një kanal klientësh",
+        "meaning": "Adresa e emailit ose numri i telefonit nga do të dalin mesazhet. Agjenti duhet të shtohet te ai kanal."
+      },
+      {
+        "term": "Mjetet e Kutisë së daljes",
+        "meaning": "<strong>Përgatit mesazhet e klientëve</strong>, <strong>Lexo mesazhet e kthyera</strong> dhe <strong>Rishkruaj mesazhet e klientëve</strong>. Vendosin mesazhe në Kutinë e daljes; asnjëri nuk dërgon."
+      }
+    ],
+    "after": [
+      "Një kompjuter nuk është pjesë e kësaj pune. Lista jeton në Dokumente dhe kërkimi bëhet në internet, kështu që lëreni kompjuterat jashtë, përveç nëse puna kërkon një program që ekzekutohet vetëm atje."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "Agjenti: <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të përbashkëta</strong>, pastaj skedat e tij <strong>Qasja</strong> dhe <strong>Cilësimet</strong>.",
+      "Burimi: <strong>Dokumentet</strong>, dosja me listën tuaj, pastaj <strong>Ndarja & cilësimet</strong>.",
+      "Kanali: <strong>Admin</strong> › <strong>Klientët</strong>, pastaj faqja e kanalit.",
+      "Rezultati: <strong>Klientët</strong> › <strong>Kutia e daljes</strong> › <strong>Për shqyrtim</strong>, dhe regjistrat te <strong>Klientët</strong> › <strong>Kontaktet</strong> dhe <strong>Bizneset</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Lista juaj e kompanive në Dokumente: një fletë llogaritëse me një rresht për kompani dhe, sa më mirë, një ID të qëndrueshme për çdo rresht. Shihni <spreadsheets>Fletët llogaritëse</spreadsheets>.",
+      "Një dokument i shkurtër që thotë çfarë shisni dhe çfarë mund të pretendoni: produktet, çfarë bëjnë, dhe çfarë të mos premtoni. Mesazhet e agjentit nuk duhet të thonë asgjë që nuk është në të.",
+      "CRM i ekipit. Shihni <crm>Kontaktet dhe CRM-ja</crm>.",
+      "Një kanal emaili ose një numër telefoni në Klientët nga do të dalin mesazhet. Shihni <channels>Kanalet e klientëve</channels>.",
+      "Një pronar ose administrator i organizatës për t’i dhënë lejet që mund t’i japin vetëm ata."
+    ]
+  },
+  "create": {
+    "title": "Krijoni agjentin",
+    "steps": [
+      "Përdorni ndërruesin e ekipit për të zgjedhur ekipin për të cilin do të punojë agjenti. Gjithçka më poshtë ndodh në atë ekip.",
+      "Hapni <strong>Admin</strong> › <strong>Agjentët</strong> dhe shtypni <strong>Agjent i ri</strong>.",
+      "Përshkruajani punën Dizajnuesit të agjentëve, për shembull: “Një agjent i përbashkët që kërkon lokale nga lista jonë në Dokumente, mban në CRM atë që gjen dhe përgatit një email të parë që ta kontrollojmë. Asgjë nuk dërgon kurrë.” Bëjeni <strong>të përbashkët</strong>.",
+      "Kontrolloni emrin, udhëzimet dhe modelin te <strong>Drafti</strong>, pastaj krijojeni. Shfaqet te <strong>Të përbashkëta</strong>."
+    ],
+    "after": [
+      "Më shumë për krijimin dhe konfigurimin e agjentëve: <agents>Agjentët</agents>."
+    ]
+  },
+  "source": {
+    "title": "Jepini listën në Dokumente",
+    "steps": [
+      "Hapni <strong>Dokumentet</strong> dhe dosjen që mban listën dhe dokumentin tuaj të ofertës.",
+      "Hapni <strong>Ndarja & cilësimet</strong>. Nën <strong>Agjentët me qasje</strong>, zgjidhni agjentin dhe prisni derisa të zhduket <strong>Duke ruajtur…</strong>.",
+      "Te skeda <strong>Qasja</strong> e agjentit, kontrolloni që mjetet <strong>Baza e njohurive</strong> dhe <strong>Fletët llogaritëse</strong> janë të ndezura. Pa to agjenti nuk mund ta hapë dosjen që i është dhënë."
+    ],
+    "after": [
+      "Ndajeni vetëm dosjen që i duhet punës, jo një hapësirë të tërë. Agjenti sheh vetëm atë që ndani me të."
+    ]
+  },
+  "research": {
+    "title": "Lejojeni të kërkojë",
+    "text": [
+      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni mjetet për <strong>web</strong> dhe ndizni <strong>Web Search</strong> dhe <strong>Web Fetch</strong>. Kjo mjafton për të lexuar faqet e kompanive, direktoritë dhe regjistrat publikë të biznesit."
+    ],
+    "after": [
+      "Një faqe interneti që kërkon hyrje ose që nuk shfaq përmbajtjen e saj me një marrje të thjeshtë ka nevojë për një shfletues. Ai është një leje e veçantë nga një pronar ose administrator: shihni <browsers>Agjentët me shfletues</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lejojeni të mbajë atë që gjen",
+    "steps": [
+      "Te skeda <strong>Qasja</strong> e agjentit, gjeni seksionin <strong>DeepCRM</strong>.",
+      "Ndizni grupet për leximin e regjistrave dhe për krijimin dhe përditësimin e regjistrave dhe shënimeve. Lëreni fshirjen të fikur.",
+      "Një mjet i shënuar <strong>Joaktiv deri sa ta japë një pronar ose administrator</strong> kërkon që një prej tyre ta ndezë."
+    ],
+    "after": [
+      "Agjenti punon në CRM si personi që e kërkoi, kështu që nuk mund të arrijë kurrë një regjistër që ai person nuk mund ta arrijë."
+    ]
+  },
+  "channel": {
+    "title": "Lidheni me kanalin nga dalin mesazhet",
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Klientët</strong> dhe kanalin e emailit ose numrin e telefonit nga do të dalin mesazhet.",
+      "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong> dhe zgjidheni. Te një kanal emaili zgjidhni <strong>Me kërkesë</strong>: “Lexon dhe harton kur kërkohet. Shqyrtoni emailin dhe shtypni vetë Dërgo.” Në kanale të tjera, i njëjti rol quhet <strong>Ndihmon kur kërkohet</strong>.",
+      "Shtypni <strong>Shto agjentin</strong>. Mbajeni çdo agjent që përgjigjet tashmë kanalit; ky ndihmon vetëm kur i kërkohet.",
+      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni <strong>klient</strong> te mjetet dhe kontrolloni që <strong>Përgatit mesazhet e klientëve</strong>, <strong>Lexo mesazhet e kthyera</strong> dhe <strong>Rishkruaj mesazhet e klientëve</strong> janë të ndezura."
+    ],
+    "after": [
+      "Mjetet dhe kanali janë dy hapa të veçantë. Me mjetet të ndezura por agjentin jo në kanal, nuk ka nga të përgatisë mesazhe.",
+      "Një kanal emaili që është ende <strong>Vetëm lexim</strong> është në rregull për këtë: mesazhet mund të përgatiten dhe të shqyrtohen. Dërgimi nga Nessie kërkon më vonë <strong>Aktivizo dërgimin</strong>, dhe te emaili një person shtyp gjithmonë Dërgo."
+    ],
+    "figure": {
+      "alt": "Seksioni Agjentët i faqes së një kanali: çdo agjent me rolin e tij, dhe një rresht për të shtuar një tjetër me Ndihmon kur kërkohet të zgjedhur.",
+      "caption": "Shtoni agjentin te kanali me rolin që ndihmon vetëm kur i kërkohet. Një person miraton çdo gjë që do të dërgonte."
+    }
+  },
+  "brief": {
+    "title": "Jepini punën: fillimisht një kompani",
+    "text": [
+      "Shkruani agjentit në një kanal ku është, ose shtypni <strong>Hap bisedën</strong> në faqen e tij. Nisni me një kompani, që të kontrolloni çdo hap para se t’i besoni pesëdhjetë. Thoni ku është lista, çfarë të regjistrojë, si të shkruajë, dhe çfarë të mos bëjë. Për shembull:"
+    ],
+    "example": "Kërko një lokal nga lista “Pubs për t’u kërkuar” në Dokumente › Shitjet, duke filluar nga rreshti i parë. Lexo ofertën tonë te “Çfarë shesim ne” dhe mos pretendo asgjë që nuk është në të. Kontrollo nëse lokali është ende aktiv dhe kush e drejton, duke përdorur faqen e tij të internetit dhe regjistrin e biznesit. Mbaji markën, vendin dhe kompaninë që e operon veçmas. Para se të krijosh diçka, kërko në CRM lokalin me emër, adresë dhe numër kompanie. Ruaj atë që gjen, me adresën burimore, datën kur e lexove dhe sa je i sigurt, dhe shëno çfarë nuk mundove të gjesh. Pastaj përgatit një email në anglisht që ta shqyrtojmë, për një adresë që publikon lokali, dhe e drejtuar te lokali përveç nëse e di kush e lexon. Përmend rreshtin që përdore. Mos dërgo asgjë.",
+    "after": [
+      "Emërto burimin e saktë. Një agjent që i jepet një dosje dokumentesh lexon atë ku e drejton ti; një që nuk i jepet asnjë burim mund të gjejë një tjetër."
+    ]
+  },
+  "run": {
+    "title": "Çfarë shihni ndërsa punon",
+    "items": [
+      "Biseda tregon agjentin duke punuar, me çdo mjet që përdor: <strong>Duke përdorur KB Workbook Read</strong> për listën, <strong>Duke përdorur Web Search</strong> dhe <strong>Duke përdorur Web Fetch</strong> për kërkimin, <strong>Duke përdorur DeepCRM</strong> për regjistrat, pastaj <strong>Përgatit mesazhet e klientëve</strong>.",
+      "<strong>Pauzë</strong> dhe <strong>Ndalo</strong> janë aty gjatë gjithë kohës. Mund t’i shkruani ndërsa punon, për shembull për të korrigjuar kompaninë që zgjodhi.",
+      "Kur mbaron, përgjigjet me atë që gjeti dhe ku e ruajti, dhe me një kartelë me <strong>Shqyrto në Kutinë e daljes</strong>."
+    ]
+  },
+  "review": {
+    "title": "Kontrolloni kërkimin dhe mesazhin",
+    "steps": [
+      "Hapni regjistrin që emëron agjenti te <strong>Klientët</strong> dhe lexoni çfarë ruajti. Kontrolloni një ose dy fakte me burimet e tyre.",
+      "Shtypni <strong>Shqyrto në Kutinë e daljes</strong> te kartela e tij, ose hapni <strong>Klientët</strong> › <strong>Kutia e daljes</strong> › <strong>Për shqyrtim</strong>.",
+      "Hapni mesazhin. Vjen i pari, me kë është për. Më poshtë, <strong>Pse ky mesazh</strong> shfaq pse agjenti i zgjodhi, çfarë gjeti dhe provat që përdori. Kontrolloni që prova të tregojë rreshtin e duhur dhe kompaninë e duhur.",
+      "Redaktoni fjalët nëse dëshironi, pastaj dërgojeni, programojeni, ose lëreni për personin që përgjigjet në atë kanal."
+    ],
+    "after": [
+      "Fjalët janë gabim? <strong>Ktheje te agjenti…</strong> me një shënim. Agjenti e lexon me <strong>Lexo mesazhet e kthyera</strong> dhe kthen një rishkrim të shënuar <strong>Rishkruar</strong>.",
+      "Prova është gabim, si rreshti i gabuar ose kompania e gabuar? Një rishkrim ndryshon vetëm subjektin, tekstin dhe arsyen, jo provën. Shtypni <strong>Anashkalo</strong>, thuajini agjentit çfarë qe gabim, dhe kërkojini të përgatitë një zëvendësim si kërkesë të re, duke thënë në arsyen e tij cilin mesazh zëvendëson. Kërkesa e vjetër e ka tashmë atë adresë dhe nuk e pranon dy herë. Një mesazh i anashkaluar qëndron te <strong>Anashkaluar</strong>; vendoset mënjanë, nuk fshihet."
+    ],
+    "figure": {
+      "alt": "Kutia e daljes: emailet e përgatitura për shqyrtim në të majtë, një i hapur në të djathtë me emailin e parë, pastaj pse agjenti zgjodhi atë person, çfarë gjeti dhe provat e tij.",
+      "caption": "Çdo mesazh i përgatitur shfaq arsyet dhe provat e agjentit. Anashkalo, Ktheje te agjenti…, Programo… dhe Dërgo email janë të gjitha të personit."
+    }
+  },
+  "learn": {
+    "title": "Korrigjoje një herë, dhe mbaje mësimin",
+    "text": [
+      "Kur e korrigjoni agjentin, kërkojani me fjalë të qarta ta ruajë mësimin për këtë punë, për shembull: “Ruaje këtë si rregull për kërkimin e lokaleve.” E ruan me <strong>Memory Save</strong> dhe mund t’jua lexojë; kërkojani ta bëjë dhe kontrolloni fjalët.",
+      "Një mësim i ruajtur kështu në një dhomë ekipi mbahet për atë agjent dhe atë dhomë. Puna e mëvonshme aty mund të mbështetet në të, edhe kur mësimi automatik i agjentit është i fikur. Është një shënim që agjenti e lexon, jo një ndryshim i modelit, dhe nuk e bën agjentin të mbajë mend çdo bisedë.",
+      "Mësimet nga një dhomë e përbashkët nuk janë domosdoshmërisht të listuara te skeda <strong>Kujtesa</strong> e agjentit nën <strong>Të tuajat</strong> ose <strong>Të ndara me ekipin</strong>: ato tregojnë atë që agjenti mësoi me ju personalisht dhe atë që mban për gjithë ekipin. Një skedë bosh nuk do të thotë që mësimi u humb; kërkojani agjentit ta lexojë. Shihni <memories>Atë që mban mend</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Zgjeroni pas një testi të mirë",
+    "steps": [
+      "Provoni një kompani dhe kontrolloni gjithë punën: regjistrin, burimet, mesazhin dhe provat e tij. Rregulloni udhëzimet, ose ruani një mësim, për çdo gjë që ishte gabim.",
+      "Provoni disa të tjera, të themi pesë, në një kërkesë, dhe kontrolloni ato në të njëjtën mënyrë.",
+      "Pastaj kërkoni numrin e plotë. Thoni sa kompani llogariten, dhe që një kompani që ai e refuzon mbetet e regjistruar, me arsyen, dhe zëvendësohet nga e njëjta listë."
+    ],
+    "after": [
+      "Një thirrje përgatitjeje mban deri në 25 mesazhe, dhe një kërkesë deri në 1.000. Kërkojini agjentit ta mbajë një punë të madhe në një kërkesë: Kutia e daljes e liston atëherë te <strong>Kërkesat</strong> si një punë e vetme. Një mesazh për një adresë që kërkesa e ka tashmë nuk shtohet dy herë."
+    ]
+  },
+  "quality": {
+    "title": "Si duket kërkimi i mirë",
+    "items": [
+      "<strong>Vendi, marka dhe kompania mbahen veç e veç.</strong> Një lokal mund të mbajë emrin e një birrarie dhe të drejtohet nga dikush tjetër. Kontrolloni kush e operon përpara se t’i emërtoni.",
+      "<strong>Kontaktet i takojnë vendit ku u gjetën.</strong> Kutia publike e një vendi ose numri i rezervimeve është i vendit, jo i pronarit të tij: mbajeni me biznesin, jo në regjistrin e një personi. Pa adresa të supozuara.",
+      "<strong>Shkruaj atij që e lexon adresën.</strong> Nëse askush nuk di kush e lexon kutinë e vendit, drejtoju vendit, jo një personi të emërtuar.",
+      "<strong>Datat thonë atë që thonë.</strong> Data kur u regjistrua një kompani nuk është data kur pronari i saj e mori këtë vend.",
+      "<strong>Duke punuar tani, kontrolluar tani.</strong> Statusi në një fletë llogaritëse është lajm i vjetër; një menu aktuale ose orar hapjeje janë prova.",
+      "<strong>Çdo fakt ka burim:</strong> adresën, datën kur u lexua, dhe sa i sigurt është agjenti. Edhe ajo që nuk mundi të gjente shkruhet.",
+      "<strong>Kompanitë e refuzuara mbahen.</strong> Të mbyllura, të dyfishta ose jashtë fushëveprimit, kërkimi dhe arsyeja mbeten në CRM.",
+      "<strong>Regjistrat kërkohen para se të krijohen,</strong> me emër, adresë dhe numër kompanie.",
+      "<strong>Mesazhi pretendon vetëm atë që shisni,</strong> pa çmime, kursime ose data që nuk janë në dokumentin tuaj të ofertës."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Me kërkesë",
+        "meaning": "Roli i agjentit te një kanal emaili: lexon dhe harton vetëm kur i kërkohet, dhe një person shtyp Dërgo."
+      },
+      {
+        "term": "Vetëm lexim",
+        "meaning": "Një kanal emaili që Nessie e lexon por ende nuk dërgon prej tij. Përgatitja e mesazheve funksionon akoma."
+      },
+      {
+        "term": "Për shqyrtim",
+        "meaning": "Një mesazh i përgatitur që pret një person në Kutinë e daljes."
+      },
+      {
+        "term": "Te agjenti",
+        "meaning": "Një mesazh që ia ktheni agjentit me një shënim, që pret rishkrimin e tij."
+      },
+      {
+        "term": "Rishkruar",
+        "meaning": "Rishkrimi i agjentit i një mesazhi që ktheu, që pret pranë shënimit tuaj."
+      },
+      {
+        "term": "Anashkaluar",
+        "meaning": "Vendosur mënjanë pa u dërguar. <strong>Shqyrto sërish</strong> e kthen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Përgatitja nuk dërgon asgjë. Vetëm një person që mund t’i përgjigjet atij kanali mund t’i dërgojë mesazhet e tij.",
+      "<strong>Kontrollo qasjen</strong> te skeda <strong>Qasja</strong> e agjentit thotë me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
+      "Kërkimi i agjentit punon me modelin e tij dhe përdor kreditet e ekipit tuaj, përveç nëse modeli i tij ekzekutohet në një kompjuter tuaj: shihni <localModels>Modelet e IA-së në kompjuterët tuaj</localModels>.",
+      "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>."
+    ]
+  }
+}

@@ -10,8 +10,8 @@
     "gap": "Tikslesnė informacija – konkreti vieta, miestas ar duomenų centras – čia sąmoningai nenurodoma, nes laikui bėgant ji pasentų, o to niekas nepastebėtų."
   },
   "selfHosting": {
-    "title": "Savarankiškai talpindami sprendžiate jūs",
-    "setting": "<strong>Kur veikia savarankiškai talpinamas egzempliorius, nusprendžiama diegimo nustatymais, o ne produkto nustatymais.</strong> Vieno kompiuterio kelias – tai Docker Compose rinkinys, kurį pasirinktame kompiuteryje paleidžiate jūs. Terraform medyje, skirtame valdomam debesiui, regionas yra įvesties parametras, visai neturintis numatytosios reikšmės: nieko čia negalima atspėti, todėl nieko čia nėra numatyta iš anksto, o duomenų bazė, objektų saugyklos talpykla ir paslaugos pasirenka tą regioną, kurį nurodote jūs.",
+    "title": "Savarankiška priegloba įmonių klientams",
+    "setting": "Savarankiška Nessie platformos priegloba skirta įmonių klientams, diegiantiems ją savo organizacijos infrastruktūroje. Norėdami prijungti savo kompiuterį prie Nessie, įdiekite Nessie Computer. <strong>Savarankiškai talpinamos sistemos vieta yra diegimo, o ne produkto nustatymas.</strong> Vieno kompiuterio atveju Docker Compose rinkinį įdiegiate pasirinktame kompiuteryje. Valdomai debesijos aplinkai skirtoje Terraform konfigūracijoje regionas yra įvesties reikšmė be numatytojo pasirinkimo: jo negalima atspėti, todėl duomenų bazė, objektų saugykla ir paslaugos naudoja jūsų nurodytą regioną.",
     "structure": "Tam pačiam klausimui svarbios dvi struktūrinės detalės. Eilė ir realaus laiko transportas abu veikia PostgreSQL pagrindu – kelyje nėra nei Redis, nei pranešimų tarpininko, todėl nėra ir trečios sistemos, kurią reikėtų kažkur patalpinti. O objektų saugykla yra suderinama su S3 ir nėra susieta su vienu tiekėju; pavyzdiniame diegime MinIO veikia konteineryje privačiame tinkle, be savo įėjimo iš išorės. Vietos reikia duomenų bazei, objektų saugyklai ir dviem Node paslaugoms – visos jos veikia ten, kur jas pastatysite. Kaip tai paruošti, aprašyta <installation>diegimo puslapyje</installation>."
   },
   "holds": {

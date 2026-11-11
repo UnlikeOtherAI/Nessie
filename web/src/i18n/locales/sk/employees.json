@@ -1,0 +1,36 @@
+{
+  "intro": "Väčšina firiem beží na softvéri, ktorý je starší než ľudia, ktorí ho používajú: administračný panel, rezervačný systém, interný nástroj, ktorý robí svoju prácu a tento rok nebude nahradený. Digitálny zamestnanec je agent Nessie, ktorý žije vnútri tohto softvéru. Vložte jeden úryvok do stránky a vedľa nej sa otvorí chat — asistent v štýle ChatGPT, ktorý váš tím chce, aby ten nástroj mal, bez toho, aby sa nástroj musel prerábať.",
+  "how": {
+    "title": "Ako to funguje",
+    "items": [
+      "<strong>Jeden úryvok.</strong> V Admin Nessie zaregistrujete adresu stránky a skopírujete jej inštalačný skript. Pridajte tento jeden skript do svojej webovej aplikácie alebo administračného panela a chat je na každej stránke.",
+      "<strong>Vidí stránku, na ktorej je človek.</strong> Agent číta, čo je na obrazovke — formulár, tabuľku, odkazy — a pracuje s oprávneniami danej osoby v tom systéme. Nezíska viac prístupu, než má osoba.",
+      "<strong>Robí veci.</strong> S povolením osoby vyplní formulár, otvorí odkaz, použije ovládacie prvky: úloha s dvadsiatimi kliknutiami sa stane jednou vetou.",
+      "<strong>Pamätá si postup.</strong> Správca ho môže z chatu naučiť opakovateľný postup — ako sa v tomto systéme spracuje vrátenie peňazí, ako sa presunie rezervácia. Postup sa pred uložením skontroluje a odstráni sa z neho všetko, čo je špecifické pre osobu alebo zákazníka.",
+      "<strong>Opravíte ho raz.</strong> Povedzte mu, čo sa vám nepáčilo, a už sa to nestane."
+    ],
+    "demo": {
+      "channel": "Váš rezervačný systém · asistent na stránke",
+      "members": "1 človek · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "presuň rezerváciu izby Faraón pre rodinu Tanaka na nedeľu 16:00",
+      "reply": "Hotovo — presunuté na nedeľu 16:00 a potvrdzovací e-mail čaká na vaše schválenie.",
+      "chip": "Tri obrazovky, jedna veta"
+    }
+  },
+  "team": {
+    "title": "Pracuje s celým vaším tímom, nie namiesto neho",
+    "text": "Digitálny zamestnanec je členom toho istého tímu Nessie ako vaši ľudia a vaši ostatní agenti. Čo sa naučí o postupe vo vašom administračnom paneli, je k dispozícii pre podporného agenta, ktorý odpovedá na e-mail, aj pre obchodného agenta, ktorý aktualizuje CRM. Pridáva sa do kanálov, dá sa oň požiadať vo vlákne a človek, ktorý nástroj používa, zostáva zodpovedný za každú akciu, ktorú za neho vykoná."
+  },
+  "suite": {
+    "title": "Súčasť celku",
+    "text": "Digitálni zamestnanci sú vedľa zvyšku Nessie: <crm>CRM a zákaznícke kanály</crm>, <sales>obchodné oddelenie</sales> a agenti s vlastnými e-mailovými adresami a telefónnymi číslami. Agent reštaurácie kontroluje zásoby v skladovom systéme a v stredu sa pýta, či objednať; knihy kliniky idú do diárového systému, ktorý dostala. Pozrite si stránky o <restaurant>reštaurácii</restaurant>, <clinic>klinike</clinic> a <estateAgents>realitnej kancelárii</estateAgents>."
+  },
+  "start": {
+    "title": "Ako začať",
+    "text": "Ľudia sa prihlasujú cez UnlikeOtherAI priamo v chate a vyberajú tím, ktorý platí za inferenciu, podľa existujúcich pravidiel modelu a kreditov tohto tímu. Technické nastavenie — presná adresa pôvodu, skript, panel Pomocníka, ktorý používa rovnakú integráciu — je na stránke <siteAgents>nastavenie agenta pre web</siteAgents>.",
+    "setUp": "Nastavte digitálneho zamestnanca",
+    "talk": "Najprv sa porozprávajte s nami"
+  }
+}

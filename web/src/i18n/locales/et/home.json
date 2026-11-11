@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Käitage seal, kus teie andmed peavad asuma.",
-        "text": "Majutage Nessie enda valitud infrastruktuuris — tasuta teie organisatsiooni sisekasutuseks."
+        "text": "Ettevõtted saavad majutada Nessie platvormi oma organisatsiooni taristus. Oma arvuti ühendamiseks paigaldage Nessie Computer."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Taotlege kutset"
     },
     "selfHost": {
-      "title": "Eelistate ise majutada?",
-      "text": "Käitage Nessiet oma organisatsiooni sisekasutuseks enda valitud infrastruktuuris.",
-      "cta": "Majutusjuhend"
+      "title": "Ettevõtetele mõeldud majutus",
+      "text": "Ettevõtted saavad Nessie platvormi juurutada oma taristus. Oma arvuti ühendamiseks paigaldage Nessie Computer.",
+      "cta": "Ettevõtete majutusjuhend"
     },
     "byo": {
       "title": "Võtke oma AI-kontod kaasa",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-post", "label": "päris aadress igale agendile, mitte robotiühendus" },
       { "value": "24/7", "label": "agendid töötavad edasi, kui teie inimesed puhkavad" },
-      { "value": "Teie valik", "label": "infrastruktuur teie organisatsiooni sisekasutuseks" }
+      { "value": "Teie valik", "label": "ettevõtetele mõeldud majutus oma taristus" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokenid, sama API, mida kasutavad rakendused" },
       "mcp": { "label": "mcp", "value": "MCP-ühendused", "detail": "Siduge Claude Code või Codex, et nad töötaksid teie nimel" },
       "executors": { "label": "arvutid", "value": "Nessie Computer", "detail": "macOS-i, Linuxi ja Windowsi masinad" },
-      "data": { "label": "andmed", "value": "Loodud ELis", "detail": "Teie infrastruktuur, teie andmed" }
+      "data": { "label": "andmed", "value": "Loodud ELis", "detail": "Ettevõtted majutavad oma taristus" }
     }
   },
   "finalCta": {

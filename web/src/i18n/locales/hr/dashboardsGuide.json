@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Čemu služe nadzorne ploče",
+    "text": [
+      "Nadzorna ploča prikazuje brojke uživo iz servisa koje projekt povezuje i iz vlastitih zadataka projekta: padove po danu, otvorene probleme, koliko je posla završeno svaki tjedan. Povezani podaci mogu se osvježavati prema rasporedu, svaki widget kaže koliko su mu brojke stare, a svi u projektu čitaju istu nadzornu ploču, pa nitko ne mora ponovno izrađivati izvještaj da bi odgovorio na isto pitanje."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Nadzorne ploče</strong>. Stranica navodi nadzorne ploče projekta, a <strong>Pretraži nadzorne ploče</strong> je iznad popisa.",
+      "<strong>Pregled</strong> projekta ima pločicu <strong>Nadzorne ploče</strong> koja otvara isti popis, te jednu pločicu uživo za svaku nadzornu ploču s njezinim nazivom ispod. Odaberite pločicu da otvorite tu nadzornu ploču.",
+      "U razgovoru se nadzorna ploča koju agent prikaže pojavljuje kao mali pregled uživo u poruci. Odaberite pregled da otvorite nadzornu ploču uz razgovor; pogledajte <share>Podijelite jednu u razgovoru</share>.",
+      "Na otvorenoj nadzornoj ploči, <strong>Dashboard Designer</strong> otvara razgovor u kojem se nadzorna ploča izrađuje i mijenja."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Trebate projekt; pogledajte <projects>Projects</projects>. Članovi projekta te vlasnici i administratori organizacije mogu u njemu stvoriti nadzornu ploču.",
+      "Za brojke iz drugog servisa pripremite web-adresu API-ja tog servisa i, ako servis traži, token. Nadzornoj ploči vlastitih zadataka projekta ništa od toga ne treba."
+    ]
+  },
+  "build": {
+    "title": "Izradite jednu s Dashboard Designerom",
+    "text": [
+      "Dashboard Designer je agent koji izrađuje nadzorne ploče. Opišete što želite pratiti; on pronalazi podatke i raspoređuje widgete."
+    ],
+    "steps": [
+      "Otvorite <strong>Nadzorne ploče</strong> projekta i odaberite <strong>Pitaj Dashboard Designera</strong>. U projektu bez nadzornih ploča isto čini <strong>Započni razgovor o nadzornoj ploči</strong>. Nova nadzorna ploča se otvara s razgovorom Dashboard Designera uz nju.",
+      "Recite jednostavnim riječima što želite vidjeti i odakle brojke dolaze. Na primjer: „Prikaži padove po danu i najčešće otvorene probleme iz našeg praćenja grešaka na https://errors.example.com/api” ili „Koliko smo zadataka završili svaki tjedan ovog kvartala?”",
+      "Dashboard Designer čita podatke, provjerava što vraćaju, izrađuje nadzornu ploču i daje joj naziv. Kad mu nešto zatreba od vas, pita.",
+      "Kad je nadzorna ploča spremna, Dashboard Designer je u razgovoru prikazuje kao pregled uživo i kaže što je izradio. Nadzorna ploča uz razgovor se popunjava kako se dodaje svaki widget.",
+      "Za promjenu bilo čega, recite to u istom razgovoru: „učini trend višim”, „stavi tablice jednu uz drugu”, „dodaj karticu za otvorene probleme”. Nadzorna ploča se mijenja na mjestu."
+    ],
+    "after": [
+      "Možete priložiti i datoteku CSV, JSON ili Excel te zatražiti nadzornu ploču iz nje. Uvezena datoteka se ne osvježava: nadzorna ploča prikazuje datoteku onakvu kakva je bila kad ste je priložili.",
+      "Razgovor pripada nadzornoj ploči. Njegovo zaglavlje kaže <strong>Dijeljeno sa svima koji mogu pristupiti ovoj nadzornoj ploči</strong>: svi koji mogu pristupiti toj nadzornoj ploči mogu u njemu čitati i pisati. Ponovno ga otvorite bilo kada pomoću <strong>Dashboard Designer</strong> na vrhu nadzorne ploče.",
+      "Dok je <strong>Prati promjene</strong> uključeno, nadzorna ploča ocrtava widgete koji su se upravo promijenili i pomiče se do prvog. Isključite ga na vrhu nadzorne ploče ako radije ostajete gdje jeste."
+    ]
+  },
+  "widgets": {
+    "title": "Što nadzorna ploča može prikazati",
+    "text": [
+      "Nadzorna ploča sastoji se od widgeta, a svaka vrsta odgovara na jedno pitanje. Tražite ih ovim riječima ili svojima."
+    ],
+    "items": [
+      "<strong>Kartica s brojkom</strong>: kolika je brojka sada. Kartica može prikazati i koliko se promijenila u odnosu na raniji period, malu crtu trenda ispod broja, ikonu i redak pojedinosti. Promjena je zelena kad je dobra vijest, a crvena kad nije, pa pad broja grešaka prikazuje zeleno.",
+      "<strong>Trend</strong>: kako se brojka kretala kroz vrijeme, prikazana kao linija, kao ispunjena površina ili kao jedan stupac za svaki period, primjerice dan.",
+      "<strong>Raščlamba</strong>: kako se brojka dijeli po kategorijama, kao rangirane trake s ispisanom oznakom i vrijednošću svake.",
+      "<strong>Sastav</strong>: udio koji svaka kategorija čini, kao prsten.",
+      "<strong>Cilj</strong>: koliko je trenutna vrijednost blizu svog cilja.",
+      "<strong>Korelacija</strong>: kako su dvije mjere povezane, kao dijagram raspršenja.",
+      "<strong>Tablica</strong>: sami zapisi. Ćelija može biti poveznica koja otvara zapis u novoj kartici, obojeni čip statusa ili broj uz traku koja pokazuje njegovu veličinu u odnosu na najveći u stupcu. Tablica koja sadrži više redaka nego što prikazuje kaže koliko ih je još ostalo.",
+      "<strong>Status</strong>: je li nešto <strong>U redu</strong>, <strong>Upozorenje</strong> ili <strong>Neuspjeh</strong>, i otkad."
+    ],
+    "after": [
+      "Dashboard Designer može također staviti kratku napomenu na vrh nadzorne ploče i mali čip statusa uz naslov widgeta."
+    ]
+  },
+  "arrange": {
+    "title": "Rasporedite sami",
+    "steps": [
+      "Otvorite nadzornu ploču i odaberite <strong>Uredi</strong>. Pozadina se pretvara u točkastu mrežu.",
+      "Povucite widget za gornji rub da ga pomaknete. Widgeti se privlače mreži, a ostali se miču da naprave mjesta.",
+      "Povucite desni rub, donji rub ili donji desni kut widgeta da promijenite veličinu. Svaka vrsta widgeta ima najmanju i najveću veličinu.",
+      "Odaberite <strong>Gotovo</strong>."
+    ],
+    "after": [
+      "Raspored se sprema na kraju svakog povlačenja ili promjene veličine: redak ispod naslova kaže <strong>Spremanje…</strong>, zatim <strong>Spremljeno</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema što spremati ni odbacivati. Ako je netko drugi promijenio nadzornu ploču dok ste je slagali, redak kaže <strong>Upravo ju je netko drugi ažurirao</strong> i nadzorna ploča se ponovno učitava s njegovom promjenom.",
+      "Nadzorna ploča čuva zaseban raspored za široke, srednje i zaslone širine telefona. Slažete onaj koji gledate.",
+      "<strong>Povijest</strong> otvara <strong>Verzije</strong>, popis promjena nadzorne ploče: kad je svaka napravljena, što se promijenilo i je li je napravio agent. Jedno sjedenje preslagivanja broji se kao jedna verzija. Popis je zapis; nema kontrole za vraćanje na raniju verziju.",
+      "Nadzorna ploča otvorena uz razgovor slaže se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Dodajte widget sami",
+    "text": [
+      "Widgete možete dodavati ručno na svaku nadzornu ploču koju smijete mijenjati. Da započnete od nule, odaberite <strong>Prazna nadzorna ploča</strong> u <strong>Nadzornim pločama</strong> projekta; nova nadzorna ploča se otvara i kaže <strong>Još nema widgeta</strong>."
+    ],
+    "steps": [
+      "Odaberite <strong>Uredi</strong>, zatim <strong>Dodaj widget</strong>. Na nadzornoj ploči bez widgeta, <strong>Sam dodaj widget</strong> radi oboje.",
+      "Panel <strong>Dodaj widget</strong> navodi osam vrsta, svaku s pitanjem na koje odgovara: primjerice <strong>Kartica s brojkom</strong> s pitanjem „Kolika je brojka sada?”. Odaberite jednu. <strong>← odaberi drugu vrstu</strong> vraća na popis.",
+      "Dajte widgetu <strong>Naslov</strong> i odaberite <strong>Izvor podataka</strong> među izvorima koji su već povezani.",
+      "Odaberite stupce koje widget čita. Panel traži samo ono što vrsta treba i nudi samo stupce pravilne vrste: <strong>Vrijednost</strong>; za trend, njegovu <strong>Vremensku os</strong>; za raščlambu ili sastav, njegovu <strong>Kategoriju</strong>; za cilj, <strong>Trenutnu vrijednost</strong> i <strong>Ciljnu vrijednost</strong>; za korelaciju, <strong>X vrijednost</strong> i <strong>Y vrijednost</strong>; za status, <strong>Stupac stanja</strong>. Tablica uzima prvih šest stupaca izvora.",
+      "Za karticu s brojkom odaberite <strong>Ikona kartice</strong> ako želite. Postavite <strong>Ton</strong> na <strong>Neutralno</strong>, <strong>Naglašeno</strong>, <strong>Informacija</strong>, <strong>Uspjeh</strong>, <strong>Upozorenje</strong> ili <strong>Opasnost</strong> kad boja treba nešto reći o broju.",
+      "Odaberite <strong>Dodaj widget</strong>. Widget se pojavljuje na dnu nadzorne ploče; povucite ga tamo gdje pripada."
+    ],
+    "after": [
+      "Panel dodaje widget u njegovom najjednostavnijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, promijenite ili uklonite widget, ili dodate usporedbu s ranijim periodom, crtu trenda na kartici, stupce umjesto linije ili čipove statusa u tablici, zamolite Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Držite je ažurnom",
+    "text": [
+      "Povezani servis može se ponovno čitati prema rasporedu. Recite Dashboard Designeru koliko često: „osvježi brojke grešaka svakih 15 minuta”. Izvor bez rasporeda zadržava brojke iz zadnjeg čitanja. Svaki widget prikazuje kad su njegove brojke dohvaćene i kaže <strong>Zastarjelo</strong> kad su previše stare.",
+      "Za posao koji je više od ponovnog čitanja servisa, primjerice brojanje završenih zadataka tjedna svakog ponedjeljka i ažuriranje nadzorne ploče, u razgovoru te nadzorne ploče zamolite Dashboard Designer za zakazano ažuriranje i recite što treba raditi i kada.",
+      "Zakazana ažuriranja navedena su u odjeljku <strong>Okidači</strong> razgovora, pod <strong>Rasporedi</strong>, svako s vlastitim uputama. Popis je samo za čitanje. Da promijenite ili otkažete ažuriranje koje ste zatražili, zamolite u razgovoru.",
+      "Zakazano ažuriranje radi s pristupom osobe koja ga je zatražila, a provjerava se ponovno prije svakog pokretanja."
+    ]
+  },
+  "token": {
+    "title": "Povežite servis kojem treba token",
+    "steps": [
+      "Recite Dashboard Designeru koji servis želite i da mu treba token. Nemojte lijepiti token u razgovor.",
+      "Dashboard Designer postavlja vezu, zatim objavljuje karticu s zaključanim poljem za token.",
+      "Zalijepite token u polje i pošaljite karticu. Polje prikazuje točkice dok tipkate."
+    ],
+    "after": [
+      "Token ide izravno u vezu. Nikad se ponovno ne prikazuje: ni vama, ni Dashboard Designeru, ni nikome tko čita razgovor, a razgovor bilježi samo da je token dostavljen. Da zamijenite token, zamolite Dashboard Designer za novu karticu."
+    ]
+  },
+  "share": {
+    "title": "Podijelite jednu u razgovoru",
+    "text": [
+      "Dashboard Designer može prikazati nadzornu ploču u razgovoru projekta kojem ona pripada. Svatko tko čita vidi mali pregled uživo u poruci, s istim widgetima i istim brojkama kao puna nadzorna ploča.",
+      "Odaberite pregled da otvorite nadzornu ploču u punoj veličini uz razgovor, koji ostaje upotrebljiv pokraj nje. Ispod nadzorne ploče <strong>Bilješke o izvoru</strong> navodi odakle podaci potječu. <strong>Zatvori radni prostor nadzorne ploče</strong> je zatvara; na telefonu se vratite nazad da se vratite u razgovor.",
+      "Prikaz nadzorne ploče nikome ne daje pristup koji nije imao. Pregled učitava nadzornu ploču za svakog čitatelja zasebno, pa netko tko ne može otvoriti nadzornu ploču umjesto nje vidi <strong>Nadzorna ploča nije dostupna — možda više nemate pristup.</strong> i nijednu njezinu brojku."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "items": [
+      "<strong>Uživo</strong>, s vremenom: brojke su aktualne. Vrijeme je kad su zadnji put dohvaćene, primjerice „upravo sada” ili „prije 5 min”. Uska kartica prikazuje samo obojenu točku; pokažite na nju da pročitate riječi.",
+      "<strong>Zastarjelo</strong>, s vremenom: brojke su starije nego što bi trebale biti, jer se izvor predugo nije osvježio. I dalje su zadnje dohvaćene, a widget je zatamnjen.",
+      "<strong>Snimka</strong>, s vremenom: kopija brojki kakve su bile u tom trenutku. Snimka se ne ažurira.",
+      "<strong>Nema vraćenih podataka</strong>: zadnje osvježavanje je uspjelo i servis nije vratio nijedan redak.",
+      "<strong>Osvježavanje nije uspjelo</strong>, s vremenom: zadnje osvježavanje nije uspjelo i widget prikazuje brojke iz navedenog vremena. <strong>Pokušaj ponovno</strong> pokušava ponovno.",
+      "<strong>Podaci nisu dostupni</strong>: osvježavanje nije uspjelo i nema ranijih brojki za prikaz.",
+      "<strong>Čeka prvo osvježavanje</strong>: izvor još ništa nije dohvatio.",
+      "<strong>Ne vidite ove podatke</strong>: možete otvoriti nadzornu ploču, ali nemate pristup podacima iza ovog widgeta. Pitajte vlasnika nadzorne ploče.",
+      "<strong>Ne može se prikazati ovaj widget</strong>: Nessie ne može nacrtati widget iz njegovih podataka u sadašnjem stanju, primjerice zato što servis sada vraća drugačije stupce.",
+      "<strong>U redu</strong>, <strong>Upozorenje</strong>, <strong>Neuspjeh</strong>, <strong>Nepoznato</strong>: što kaže widget statusa. <strong>Nepoznato</strong> znači da je servis vratio vrijednost kojoj widget nema značenje.",
+      "<strong>Prati promjene</strong>: ocrtava widgete koji su se upravo promijenili i pomiče se do prvog.",
+      "<strong>izradio agent</strong>: na popisu nadzornih ploča, ona koju je stvorio agent."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Nadzorna ploča pripada jednom projektu. Članovi projekta te vlasnici i administratori organizacije mogu je otvoriti i njezin razgovor. Nitko u drugom timu je ne vidi.",
+      "Mijenjanje nadzorne ploče namijenjeno je osobi koja ju je stvorila te vlasnicima i administratorima organizacije.",
+      "Kad se projekt arhivira, njegove nadzorne ploče se i dalje mogu čitati, ali ih nitko ne može uređivati i zadržavaju podatke koje su imale dok se projekt ne vrati.",
+      "Nadzorna ploča izrađuje se samo od osam vrsta widgeta. Ne može pokretati vlastiti kod, učitavati drugu web-stranicu unutar sebe niti uzimati vlastite boje i stil; boje dolaze iz Nessieovog vlastitog skupa.",
+      "Da obrišete nadzornu ploču, odaberite <strong>Uredi</strong>, zatim <strong>Obriši nadzornu ploču</strong> i potvrdite. Time se trajno briše nadzorna ploča, njezin zajednički razgovor i njezina zakazana ažuriranja. Gumb postoji samo za osobe koje ga smiju koristiti."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Nadzorna ploča pod nazivom Reliability. Preko vrha ide napomena. Ispod nje su četiri number carda: događaji grešaka i padovi, svaki s malom crtom trenda ispod broja, zatim otvoreni problemi i izdanja s greškama. Ispod kartica, stupčasti grafikon padova po danu stoji uz rangirane trake grešaka po projektu. Na dnu počinju dvije tablice: najčešći otvoreni problemi, s trakom uz broj događaja, i novi te regresirani problemi s obojenim čipom statusa u svakom retku.",
+      "caption": "Nadzorna ploča koju je izradio Dashboard Designer: napomena, četiri kartice s brojkom, trend, raščlamba i dvije tablice."
+    },
+    "phone": {
+      "alt": "Ista nadzorna ploča Reliability na telefonu, u jednom stupcu: napomena, zatim number carde za događaje grešaka i padove, svaki s crtom trenda, te za otvorene probleme i izdanja s greškama.",
+      "caption": "Na telefonu se widgeti slažu u jedan stupac."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "intro": "La plupart des entreprises utilisent des logiciels plus anciens que leurs utilisateurs : un panneau d’administration, un système de réservation ou un outil interne qui fait son travail et ne sera pas remplacé cette année. Un employé numérique est un agent Nessie intégré à ce logiciel. Collez un extrait de code dans la page et une conversation s’ouvre à côté : l’assistant de type ChatGPT que votre équipe aimerait avoir dans cet outil, sans avoir à le reconstruire.",
+  "how": {
+    "title": "Comment ça marche",
+    "items": [
+      "<strong>Un seul extrait de code.</strong> Dans Nessie Admin, vous enregistrez l’adresse du site et copiez son script d’installation. Ajoutez ce script à votre application web ou à votre panneau d’administration pour afficher la conversation sur chaque page.",
+      "<strong>Il voit la page consultée.</strong> L’agent lit ce qui apparaît à l’écran — le formulaire, le tableau, les liens — et utilise les droits de la personne dans ce système. Il ne dispose pas de droits supplémentaires.",
+      "<strong>Il agit.</strong> Avec l’autorisation de la personne, il remplit le formulaire, suit le lien et utilise les commandes : une tâche de vingt clics se résume à une phrase.",
+      "<strong>Il retient la procédure.</strong> Un administrateur peut lui enseigner une procédure réutilisable depuis la conversation : comment traiter un remboursement dans ce système ou déplacer une réservation. La procédure est vérifiée avant d’être conservée et toute information propre à une personne ou à un client en est retirée.",
+      "<strong>Une seule correction suffit.</strong> Dites-lui ce qui ne vous a pas plu et cela ne se reproduira plus."
+    ],
+    "demo": {
+      "channel": "Votre système de réservation · assistant de page",
+      "members": "1 personne · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "déplace la réservation de la chambre Pharaoh pour la famille Tanaka à dimanche 16 h",
+      "reply": "C’est fait : la réservation est déplacée à dimanche 16 h et l’e-mail de confirmation attend votre approbation.",
+      "chip": "Trois écrans, une phrase"
+    }
+  },
+  "team": {
+    "title": "Il travaille avec toute votre équipe, pas à sa place",
+    "text": "Un employé numérique fait partie de la même équipe Nessie que vos collaborateurs et vos autres agents. Ce qu’il apprend sur une procédure dans votre panneau d’administration est accessible à l’agent de support qui répond à un e-mail et à l’agent commercial qui met à jour le CRM. Il rejoint les canaux, peut être sollicité dans un fil de discussion et la personne qui utilise l’outil garde le contrôle de chaque action effectuée en son nom."
+  },
+  "suite": {
+    "title": "Une partie de Nessie",
+    "text": "Les employés numériques travaillent aux côtés des autres fonctions de Nessie : le <crm>CRM et les canaux clients</crm>, le <sales>service commercial</sales> et les agents qui disposent de leurs propres adresses e-mail et numéros de téléphone. L’agent d’un restaurant vérifie les stocks dans le système prévu à cet effet et demande le mercredi s’il faut passer commande ; celui d’une clinique prend rendez-vous dans le système qui lui a été confié. Consultez les pages <restaurant>restaurant</restaurant>, <clinic>clinique</clinic> et <estateAgents>agence immobilière</estateAgents>."
+  },
+  "start": {
+    "title": "Premiers pas",
+    "text": "Les personnes se connectent avec UnlikeOtherAI dans la conversation et choisissent l’équipe qui paie l’inférence, selon les règles de modèles et de crédits de cette équipe. La configuration technique — l’origine exacte, le script et le panneau d’aide qui utilise la même intégration — est décrite sur la page <siteAgents>configuration de l’agent de site</siteAgents>.",
+    "setUp": "Configurer un employé numérique",
+    "talk": "Parlons-en d’abord"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "intro": "Lavori con un agente come lavoreresti con un collega: chiedi in una conversazione o in un canale, lui svolge il lavoro e risponde lì. Mentre lavora puoi osservarlo, aggiungere qualcosa che deve sapere o fermarlo. Quando ha bisogno di una decisione, te la chiede con una scheda.",
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente.",
+      "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
+      "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
+      "In un canale, digita <strong>@</strong> e il nome dell’agente."
+    ]
+  },
+  "start": {
+    "title": "Avviare una conversazione",
+    "steps": [
+      "Apri l’agente dal menu, oppure premi <strong>Apri conversazione</strong> nella sua pagina.",
+      "La pagina iniziale dell’agente ha una casella di messaggio. Scrivi lì ciò che ti serve, come faresti con un collega, e allega i file se possono aiutare. Su computer puoi cominciare a scrivere non appena si apre la pagina; su telefono la casella è in fondo allo schermo.",
+      "Invialo. Così inizia una nuova conversazione, con il tuo messaggio come primo, e la apre. Ogni conversazione conserva il proprio contesto, quindi per un argomento nuovo conviene partire così.",
+      "Oppure premi una domanda sotto <strong>Prova a chiedere</strong> per inviarla come primo messaggio. Finché non hai parlato con l’agente ne propone una sola; in seguito, tre tratte dalle tue conversazioni recenti con lui.",
+      "Per proseguire su un argomento precedente, scegli invece la sua conversazione dall’elenco. <strong>Nuova conversazione</strong> in quell’elenco ne apre una vuota.",
+      "L’agente risponde nella conversazione. Il suo stato compare nell’elenco accanto a ogni conversazione."
+    ]
+  },
+  "channels": {
+    "title": "Agenti in un canale",
+    "items": [
+      "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
+      "Menziona l’agente con <strong>@</strong> per chiedergli qualcosa. In un canale con altre persone risponde nella discussione sotto il tuo messaggio, così la chat principale resta leggibile; in una conversazione con te soltanto, risponde nella chat principale.",
+      "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀.",
+      "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Come rispondono gli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up."
+    ]
+  },
+  "watch": {
+    "title": "Osservalo lavorare",
+    "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>.",
+    "figureAlt": "Due agenti al lavoro: ogni fumetto mostra il nome dell’agente, il suo ultimo pensiero e i pulsanti di pausa e arresto",
+    "figureCaption": "Il fumetto di un agente al lavoro, con pausa e arresto."
+  },
+  "steer": {
+    "title": "Cambiare rotta mentre lavora",
+    "steps": [
+      "Scrivi nella conversazione mentre l’agente sta ancora lavorando. La casella del messaggio dice <strong>lo legge al prossimo passaggio</strong>.",
+      "Invialo. L’agente raccoglie il tuo messaggio prima del passaggio successivo e si adegua, senza ricominciare da capo.",
+      "Per dire qualcosa solo all’agente, scrivi invece nel suo processo di ragionamento. Quel messaggio viene <strong>conservato nel suo processo di ragionamento</strong> anziché pubblicato nella conversazione, e puoi vedere dove l’agente lo ha letto."
+    ],
+    "notes": [
+      "Quando l’agente non può accogliere un messaggio durante l’esecuzione, la casella dice invece <strong>lo vedrà dopo aver finito</strong>.",
+      "Se l’esecuzione termina prima che l’agente legga un messaggio del processo di ragionamento, il messaggio viene contrassegnato come <strong>non letto</strong>. Rinvialo se conta ancora."
+    ]
+  },
+  "stop": {
+    "title": "Interrompere un’esecuzione",
+    "steps": [
+      "Premi il pulsante di arresto sul fumetto dell’agente nella conversazione o nella discussione, oppure sul suo stato nella pagina dell’agente. Il fumetto ha anche un pulsante di pausa.",
+      "Mostra <strong>Arresto in corso…</strong> mentre l’agente termina il passaggio in cui si trova. Si ferma in un punto sicuro, non a metà di un’azione.",
+      "Ciò che ha già fatto resta nella conversazione. Quando l’avviso di un’esecuzione interrotta o in pausa offre <strong>Continua</strong>, l’agente riprende da dove si era fermato."
+    ],
+    "document": "Quando un agente scrive un documento in diretta, il documento ha un proprio <strong>Interrompi</strong>: <strong>Interrompi — nulla viene salvato</strong>. <strong>Nascondi</strong> lascia che continui a scrivere in background."
+  },
+  "approvals": {
+    "title": "Rispondi a ciò che chiede",
+    "intro": "Prima di un’azione che richiede una persona, l’agente si ferma e pubblica una scheda nella conversazione in cui sta lavorando. La scheda dice cosa vuole fare e perché.",
+    "steps": [
+      "Leggi la scheda. <strong>Mostra i dettagli</strong> apre l’intera email, il commento o la modifica che vuole fare.",
+      "Premi <strong>Approva</strong>, o <strong>Invia</strong> per un’email, per farlo andare avanti. L’agente prosegue da dove si era fermato.",
+      "Premi <strong>Annulla</strong> per rifiutare. L’agente non compie quell’azione."
+    ],
+    "notes": [
+      "Ogni scheda riceve una sola risposta. Una scheda senza risposta scade e non succede nulla.",
+      "Alcune schede offrono più di una risposta. La proposta dell’Agent Designer, per esempio, ha <strong>Accetta</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
+      "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
+      "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Smetti di chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
+      "Non esiste un elenco separato delle approvazioni. Sono sempre nella conversazione da cui provengono."
+    ],
+    "figureAlt": "Una scheda dell’Agent Designer che propone un agente commerciale, con Accetta, Modifica e Rifiuta",
+    "figureCaption": "Una scheda è la domanda e la risposta nello stesso posto."
+  },
+  "cards": {
+    "title": "Schede e inserimento sicuro",
+    "items": [
+      "Gli agenti usano le schede per tutto ciò che devi decidere o compilare: una bozza di email da inviare, una scelta tra opzioni, un piano da approvare.",
+      "Premere un pulsante su una scheda scrive nella conversazione un normale messaggio da parte tua, così tutti possono vedere che cosa è stato deciso e da chi.",
+      "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione."
+    ]
+  },
+  "files": {
+    "title": "Trova un file da una conversazione",
+    "intro": "Ogni file inviato in una conversazione, da te, da qualcun altro o da un agente, si trova nella sua scheda <strong>File</strong>. Non devi scorrere fino al messaggio a cui era allegato.",
+    "steps": [
+      "Apri la conversazione e scegli <strong>File</strong> nella riga di schede sopra i messaggi.",
+      "I file sono mostrati come riquadri, dal più recente. Un’immagine si mostra da sola; ogni altro file mostra un’icona del proprio tipo. Il nome del file è sotto ogni riquadro, e il nome completo compare quando ci passi sopra con il puntatore.",
+      "Premi un riquadro per aprire il file. Da lì puoi <strong>Scaricarlo</strong> o <strong>Salvarlo in Docs</strong>.",
+      "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Avanti</strong> e <strong>Indietro</strong> sotto i riquadri spostano tra le pagine."
+    ],
+    "notes": [
+      "Con un agente, la scheda copre ogni conversazione che hai avuto con lui e i loro thread di risposta, non solo quella aperta.",
+      "In una conversazione con un solo agente, in cima alla scheda compare un collegamento con il nome dell’agente, come <strong>Documenti di Scout</strong>. Apre i documenti che l’agente conserva nella sua pagina. È presente per gli agenti creati dalle persone, quando puoi aprire i loro documenti. L’Assistente personale e gli altri agenti integrati non conservano documenti propri, quindi le loro conversazioni non mostrano alcun collegamento.",
+      "Vedi solo i file che puoi aprire. Un file allegato a un messaggio eliminato non compare più nell’elenco.",
+      "Un file inviato mentre la scheda è aperta compare la volta successiva che apri la scheda."
+    ]
+  },
+  "failures": {
+    "title": "Quando qualcosa va storto",
+    "items": [
+      "Se un’esecuzione fallisce, l’agente spiega il motivo nella conversazione, a parole: un modello occupato, una credenziale da aggiornare, una conversazione troppo lunga per il suo modello.",
+      "La pagina dell’agente le elenca in <strong>Attività</strong> → <strong>Esecuzioni non riuscite</strong>.",
+      "La maggior parte degli errori indica chi può risolverli. Chiedi di nuovo quando sono stati risolti."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>In esecuzione</strong> — l’agente sta lavorando ora.",
+      "<strong>In coda</strong> — partirà appena possibile.",
+      "<strong>In attesa di approvazione</strong> — ha pubblicato una scheda e attende una persona.",
+      "<strong>Attende una risposta</strong> — ti ha fatto una domanda.",
+      "<strong>Completata</strong>, <strong>Non riuscita</strong>, <strong>Annullata</strong> — come si è conclusa l’ultima esecuzione."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "La tua conversazione con l’Assistente personale, o con un agente integrato, è privata per te, e lì l’agente lavora con i tuoi permessi.",
+      "Gli agenti rispondono con la lunghezza che userebbe un collega. Se chiedi più dettagli, li danno.",
+      "Se non è possibile avviare una conversazione, il tuo messaggio resta nella casella e il motivo compare sopra di essa, così non si perde nulla di ciò che hai scritto.",
+      "Dopo aver avuto una conversazione con un agente, la sua pagina iniziale mostra <strong>Inizia dall’ultima conversazione</strong> nell’angolo in basso. Con l’opzione attiva, scegliere l’agente nel menu apre la tua ultima conversazione invece della pagina iniziale. Scegli di nuovo l’agente dall’interno di quella conversazione per tornare alla pagina iniziale, dove puoi disattivarla.",
+      "Un agente può pianificare lavoro per dopo quando glielo chiedi; vedi <automations>trigger e automazioni</automations>.",
+      "Per leggere o modificare le istruzioni, gli strumenti e il modello di un agente, premi <strong>Apri pagina agente</strong> nella barra del titolo della tua conversazione con lui; vedi <agents>agenti</agents>."
+    ]
+  }
+}

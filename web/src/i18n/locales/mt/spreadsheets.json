@@ -1,0 +1,94 @@
+{
+  "intro": "Fuljetti f’Nessie jinsabu f’Dokumenti, flimkien ma’ kull ma kitbet it-tim tiegħek. Diversi nies u aġenti jistgħu jaħdmu fl-istess spreadsheet fl-istess ħin, kull bidla tkun ħajja, u l-verżjonijiet jittieħdu għalik sabiex żball qatt ma jkun definittiv.",
+  "sections": {
+    "find": {
+      "title": "Fejn issibu",
+      "items": [
+        "Iftaħ <strong>Dokumenti</strong> fil-kolonna tax-xellug, mur għal folder u iftaħ spreadsheet. Spreadsheets għandhom ikona tal-grilja.",
+        "F’proġett, iftaħ <strong>Dokumenti</strong> fil-menu tal-proġett.",
+        "Il-bar fil-qiegħ ta’ spreadsheet miftuħ fih l-azzjonijiet tiegħu: sort, filter, find, <strong>Issejvja verżjoni</strong>, <strong>Storja</strong>, <strong>Esporta</strong> u <strong>Skrin sħiħ</strong>."
+      ]
+    },
+    "create": {
+      "title": "Oħloq spreadsheet",
+      "steps": [
+        "Iftaħ il-folder fejn għandu jmur.",
+        "Agħfas <strong>Ġdid</strong> → <strong>Spreadsheet</strong>.",
+        "Ikteb <strong>Titlu</strong> u agħfas <strong>Oħloq</strong>. Il-grilja vojta tinfetaħ."
+      ]
+    },
+    "import": {
+      "title": "Ġib fajl ta’ Excel jew CSV",
+      "steps": [
+        "Iftaħ il-folder u agħżel <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong>, jew iġbed il-fajl fuq il-folder.",
+        "Agħżel fajl .xlsx, .csv jew .tsv. Isir spreadsheet li tista’ teditja hawn.",
+        "Aqra n-nota meta l-importazzjoni tispiċċa: <strong>Impurtat mingħajr ma tintilef xejn.</strong>, jew lista ta’ kull ma din il-verżjoni ma tistax iżommu."
+      ],
+      "after": [
+        "Fajls .xls qodma ma jistgħux jiġu importati. Iftaħhom f’Excel, issejvjahom bħala .xlsx u itella’ dak."
+      ]
+    },
+    "edit": {
+      "title": "Ħdem fil-grilja",
+      "items": [
+        "<strong>Formulas u formattar.</strong> Formulas, formats tan-numri, fonts, kuluri, borders, ringieli u kolonni mdaqqsa, u diversi sheets f’spreadsheet wieħed kollha jaħdmu. <strong>Formatta</strong> juri jew jaħbi l-barra tal-formattar.",
+        "<strong>Ordna.</strong> Agħżel firxa u agħfas <strong>Ordna…</strong>. Ordna skont kolonna waħda jew aktar, u agħmel tikka f’<strong>Id-dejta għandha ringiela tal-intestatura</strong> biex l-intestaturi jibqgħu fuq nett.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru f’kull kolonna. Iffiltra skont il-valuri li tikkontrolla, jew skont kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-linja ta’ fuq il-grilja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> ineħħihom.",
+        "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions.",
+        "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja."
+      ]
+    },
+    "together": {
+      "title": "Ħdem fih flimkien",
+      "text": [
+        "Kulmin ikun miftuħ fl-ispreadsheet jara l-bidliet ta’ xulxin hekk kif iseħħu, u jara min qed ikun fih fuq nett. Jekk il-konnessjoni tiegħek taqa’, tista’ tkompli tikteb: l-editjar tiegħek jistenna u jintbagħat meta terġa’ tkun online."
+      ]
+    },
+    "versions": {
+      "title": "Verżjonijiet u mmorru lura",
+      "text": [
+        "Spreadsheet m’għandux abbozz u m’għandux Publish: dak li tikteb jissejvja minnufih. Il-verżjonijiet huma r-rete tas-sigurtà tiegħek."
+      ],
+      "items": [
+        "<strong>Issejvja verżjoni</strong> jissejvja verżjoni b’isem li tista’ terġa’ lejha.",
+        "Nessie jieħu wkoll verżjoni waħdu qabel kull ħaġa li tħassar, bħal tħassir ta’ ringieli, wara ftit minuti kwieti, u kull 200 editjar. Banner jgħid x’ġara u min għamlu, b’<strong>Erġa’ tpoġġi</strong> ħdejh.",
+        "<strong>Storja</strong> telenka l-verżjonijiet. Niżżel kwalunkwe waħda minnhom bħala .xlsx, jew erġa’ tpoġġi waħda; l-istat attwali jissejvja bħala verżjoni l-ewwel, għalhekk ir-restore qatt ma jitlef xejn."
+      ]
+    },
+    "export": {
+      "title": "Niżżlu",
+      "steps": [
+        "Agħfas <strong>Esporta</strong>.",
+        "Agħżel <strong>Excel workbook (.xlsx) — kull sheet</strong>, jew <strong>CSV (.csv) — sheet wieħed, il-valuri kif jidhru</strong> u s-sheet.",
+        "Agħfas <strong>Niżżel</strong>."
+      ],
+      "after": [
+        "Ringieli li filtru jaħbi jibqgħu moħbija fil-fajl, imma l-filtru stess ma jiġix issejvjat."
+      ]
+    },
+    "agents": {
+      "title": "Aġenti fl-ispreadsheets",
+      "text": [
+        "Itlob lil aġent f’konversazzjoni biex jimla, inaddaf jew jiċċekkja spreadsheet. Jaħdem fl-istess spreadsheet ħaj li int qed tiftaħ, għalhekk tara ċ-ċelluli jinbidlu. L-editjar ta’ aġent ma jinżammx għall-approvazzjoni: il-verżjonijiet awtomatiċi huma dak li jippermettulek tirrevokah, u l-banner jgħidlek liema aġent għamel x’."
+      ]
+    },
+    "good": {
+      "title": "Affarijiet utli li jridu jkunu magħrufa",
+      "items": [
+        "Iċ-ċelluli mgħaqqda minn fajl importat jinżammu fil-fajl imma ma jidhrux bħala mgħaqqda. Data validation, kummenti fuq iċ-ċelluli, charts, stampi u pivot tables għadhom ma jiġux appoġġjati.",
+        "Spreadsheet isegwi l-aċċess tal-folder fejn jinsab, bħal kull dokument ieħor. Ara <documents>Min jista’ jara x’</documents>.",
+        "Bidla f’spreadsheet ma tqajjamx aġent li jara l-folder għal bidliet."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet b’filtru fuq il-kolonna Sid, banner awtomatiku ta’ verżjoni, il-barra tal-formattar u l-bar tal-azzjonijiet.",
+      "caption": "Filtru f’użu, u l-banner għal verżjoni li Nessie ħa qabel ma aġent ħassar ringieli."
+    },
+    "phone": {
+      "alt": "L-istess spreadsheet fuq it-telefon.",
+      "caption": "Spreadsheets jaħdmu wkoll fuq it-telefons."
+    }
+  }
+}

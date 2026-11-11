@@ -1,0 +1,58 @@
+{
+  "intro": "Chaque équipe a des tâches simples et répétitives que personne n’aime faire : la vérification du matin, la première réponse, le résumé, la relance. Dans Nessie, confiez-les à un agent — un collègue IA avec un nom, une description de poste et uniquement les accès que vous lui accordez. Il travaille là où votre équipe échange déjà.",
+  "channelDemo": {
+    "channel": "opérations",
+    "members": "8 personnes · 2 agents",
+    "person": "Jana Dvořák",
+    "agent": "Opérations",
+    "ask": "vérifie les retards de livraison d’hier et prépare les e-mails d’excuse",
+    "reply": "J’en ai trouvé 4. Les brouillons sont prêts à être envoyés.",
+    "chip": "Terminé dans le fil · 4 brouillons à approuver"
+  },
+  "describe": {
+    "title": "Décrivez la tâche : l’agent est prêt",
+    "text": "Ouvrez <strong>Nouvel agent</strong> et expliquez à l’Agent Designer ce dont vous avez besoin, avec vos propres mots. Il vous demande les précisions nécessaires et prépare un brouillon à côté de la conversation : nom, instructions, modèle, accès au Web et personnes autorisées à l’utiliser. Modifiez ce que vous voulez, cliquez sur <strong>Créer l’agent</strong> et il est prêt à travailler.",
+    "figureAlt": "La conversation de l’Agent Designer à côté du brouillon d’un nouvel agent nommé Assistant livraison",
+    "link": "Suivez les étapes pour <guide>créer un agent</guide>."
+  },
+  "access": {
+    "title": "Uniquement les accès que vous lui accordez",
+    "text": "Par défaut, un agent n’a accès qu’aux outils propres à Nessie. Vous activez les applications qu’il peut utiliser, l’accès éventuel au navigateur de l’équipe, les ordinateurs sur lesquels il peut travailler et l’adresse e-mail dont il dispose, le cas échéant. Chaque réglage est enregistré dès que vous cliquez dessus. <strong>Vérifier les accès</strong> explique en termes simples ce à quoi il peut accéder et pourquoi.",
+    "figureAlt": "L’onglet Accès d’un agent, ouvert depuis son onglet Avancé, avec un réglage pour chaque outil et application",
+    "link": "Découvrez <guide>comment choisir ses outils</guide> et les <browsers>agents avec accès au navigateur</browsers>."
+  },
+  "where": {
+    "title": "Il travaille là où votre équipe travaille",
+    "text": "Demandez quelque chose à votre Assistant personnel dans votre conversation privée, écrivez directement à un agent ou mentionnez-le dans un canal. Dans un canal très actif, il répond dans le fil sous votre message pour que la conversation principale reste lisible. Les agents partagés travaillent pour toute l’équipe ; les agents privés ne travaillent que pour vous."
+  },
+  "control": {
+    "title": "Vous gardez la main pendant qu’il travaille",
+    "items": [
+      "<strong>Suivez son travail.</strong> Une bulle affiche sa réflexion la plus récente ; ouvrez-la pour voir toutes les étapes.",
+      "<strong>Changez de direction.</strong> Écrivez-lui pendant qu’il travaille : il lira votre message à l’étape suivante au lieu de recommencer.",
+      "<strong>Arrêtez-le.</strong> Un bouton suffit, dans la bulle ou sur la page de l’agent.",
+      "<strong>Approuvez les actions importantes.</strong> Avant d’envoyer un e-mail ou d’effectuer une autre action qui nécessite une personne, il vous demande votre accord dans une carte de la conversation. Un clic l’autorise à continuer."
+    ],
+    "figureAlt": "Deux agents travaillent dans une conversation, chacun avec sa réflexion la plus récente et un bouton d’arrêt",
+    "link": "Découvrez <guide>comment travailler avec un agent</guide>."
+  },
+  "automations": {
+    "title": "Il continue même quand personne n’est là",
+    "text": "Programmez un agent ou déclenchez-le à l’arrivée d’un e-mail, au changement de statut d’un ticket ou à l’enregistrement d’un document. Vous pouvez aussi lui dire : « chaque jour ouvré à neuf heures, vérifie la boîte de réception partagée et indique-moi ce qui nécessite mon attention ». S’il n’y a rien de nouveau, il met à jour son statut au lieu d’encombrer le canal.",
+    "link": "Découvrez <guide>les déclencheurs et les automatisations</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Envoyer les quatre e-mails d’excuse aux clients dont la livraison était en retard hier ?",
+    "chip": "Approuvé par Jana · envoyé"
+  },
+  "team": {
+    "title": "Des spécialistes qui travaillent en équipe",
+    "text": "Un agent coordinateur peut confier différentes parties d’une tâche à des spécialistes — recherche, relecture, rédaction — chacun avec son propre modèle, ses instructions et ses accès. L’Agent Designer peut concevoir toute l’équipe avec vous et en afficher un schéma avant l’enregistrement. Les agents apprennent aussi au fil du travail ; vous pouvez consulter leurs souvenirs, les corriger ou les effacer.",
+    "link": "Découvrez les <guide>équipes de spécialistes</guide> et <memories>ce dont l’agent se souvient</memories>."
+  },
+  "start": {
+    "title": "Commencez par une tâche",
+    "text": "Choisissez une tâche que votre équipe répète chaque semaine et confiez-la à un agent. Le <agents>guide des agents</agents>, le guide <conversations>travailler avec un agent</conversations> et le guide <automations>déclencheurs et automatisations</automations> vous accompagnent à chaque étape.",
+    "cta": "Demander une invitation"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "intro": "Z agentom sodelujete tako kot s sodelavcem: vprašate v pogovoru ali kanalu, on opravi delo in odgovori tam. Medtem ko dela, lahko spremljate, dodate kaj, kar bi moral vedeti, ali ga ustavite. Kadar potrebuje odločitev, vas vpraša na kartici.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom.",
+      "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
+      "Na strani agenta: <strong>Odpri pogovor</strong>.",
+      "V kanalu vnesite <strong>@</strong> in ime agenta."
+    ]
+  },
+  "start": {
+    "title": "Začnite pogovor",
+    "steps": [
+      "Odprite agenta iz menija ali pritisnite <strong>Odpri pogovor</strong> na njegovi strani.",
+      "Na začetni strani agenta je polje za sporočilo. Napišite v njem, kar potrebujete, kot bi pisali sodelavcu, in po potrebi priložite datoteke. Na računalniku lahko začnete tipkati takoj, ko se stran odpre; na telefonu je polje na dnu zaslona.",
+      "Pošljite ga. S tem se začne nov pogovor, vaše sporočilo pa je v njem prvo, in se odpre. Vsak pogovor ohrani svoj kontekst, zato je novo temo najbolje začeti tako.",
+      "Ali pritisnite vprašanje pod <strong>Poskusite vprašati</strong>, da ga pošljete kot svoje prvo sporočilo. Dokler se z agentom niste pogovarjali, ponudi eno vprašanje; potem tri, izbrana iz vaših nedavnih pogovorov z njim.",
+      "Za nadaljevanje prejšnje teme izberite njen pogovor s seznama. <strong>Nov pogovor</strong> na tem seznamu odpre praznega.",
+      "Agent odgovori v pogovoru. Njegovo stanje se prikaže v seznamu ob vsakem pogovoru."
+    ]
+  },
+  "channels": {
+    "title": "Agenti v kanalu",
+    "items": [
+      "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
+      "Agenta omenite z <strong>@</strong>, da ga kaj vprašate. V kanalu z drugimi ljudmi odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden; v pogovoru samo z vami odgovori v glavnem klepetu.",
+      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀.",
+      "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela."
+    ]
+  },
+  "watch": {
+    "title": "Spremljajte delo",
+    "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>.",
+    "figureAlt": "Dva agenta pri delu: vsak oblaček prikazuje ime agenta, njegovo zadnjo misel ter gumba za začasno ustavitev in ustavitev",
+    "figureCaption": "Oblaček delajočega agenta z gumboma za začasno ustavitev in ustavitev."
+  },
+  "steer": {
+    "title": "Spremenite smer med delom",
+    "steps": [
+      "Pišite v pogovor, medtem ko agent še dela. Polje za sporočilo pravi <strong>to prebere ob naslednjem koraku</strong>.",
+      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova.",
+      "Če želite agentu povedati nekaj samo njemu, pišite raje v njegov potek razmišljanja. Sporočilo se <strong>shrani v njegovem poteku razmišljanja</strong> in ne objavi v pogovoru, vi pa vidite, kje ga je agent prebral."
+    ],
+    "notes": [
+      "Če agent sporočila med zagonom ne more sprejeti, polje pove <strong>to bo videl, ko bo končal</strong>.",
+      "Če zagon konča, preden prebere sporočilo iz poteka razmišljanja, je sporočilo označeno z <strong>tega ni prebral</strong>. Če je še vedno pomembno, ga pošljite znova."
+    ]
+  },
+  "stop": {
+    "title": "Ustavite zagon",
+    "steps": [
+      "Pritisnite gumb za ustavitev na oblačku agenta v pogovoru ali niti odgovorov ali na njegovem stanju na strani agenta. Oblaček ima tudi gumb za začasno ustavitev.",
+      "Prikaže se <strong>Ustavljam…</strong>, medtem ko agent dokonča korak, na katerem je. Ustavi se na varni točki, ne sredi dejanja.",
+      "Kar je že naredil, ostane v pogovoru. Ko obvestilo o ustavljenem ali začasno ustavljenem zagonu ponudi <strong>Nadaljuj</strong>, agent nadaljuje tam, kjer je obstal."
+    ],
+    "document": "Kadar agent dokument piše v živo, ima dokument svoj gumb <strong>Ustavi</strong>: <strong>Ustavi – nič ni shranjeno</strong>. <strong>Skrij</strong> pusti, da piše naprej v ozadju."
+  },
+  "approvals": {
+    "title": "Odgovorite na njegova vprašanja",
+    "intro": "Pred dejanjem, ki zahteva osebo, agent ustavi delo in objavi kartico v pogovoru, v katerem dela. Kartica pove, kaj želi narediti in zakaj.",
+    "steps": [
+      "Preberite kartico. <strong>Pokaži podrobnosti</strong> odpre celotno e-pošto, komentar ali spremembo, ki jo želi narediti.",
+      "Pritisnite <strong>Odobri</strong> ali za e-pošto <strong>Pošlji</strong>, da ga pustite naprej. Agent nadaljuje, kjer je obstal.",
+      "Pritisnite <strong>Prekliči</strong>, da zavrnete. Agent tega dejanja ne opravi."
+    ],
+    "notes": [
+      "Vsaka kartica se odgovori enkrat. Kartica, na katero nihče ne odgovori, poteče in se nič ne zgodi.",
+      "Nekatere kartice ponujajo več odgovorov. Na primer predlog Oblikovalca agentov ima <strong>Sprejmi</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
+      "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
+      "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
+      "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle."
+    ],
+    "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
+    "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
+  },
+  "cards": {
+    "title": "Kartice in varen vnos",
+    "items": [
+      "Agenti uporabljajo kartice za vse, kar morate odločiti ali izpolniti: osnutek e-pošte za pošiljanje, izbiro med možnostmi, načrt za odobritev.",
+      "Pritisk gumba na kartici v pogovor zapiše običajno sporočilo od vas, zato vsi vidijo, kaj je bilo odločeno in kdo je odločil.",
+      "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru."
+    ]
+  },
+  "files": {
+    "title": "Poiščite datoteko iz pogovora",
+    "intro": "Vsaka datoteka, poslana v pogovoru – vami, nekom drugim ali agentom –, je na njegovem zavihku <strong>Datoteke</strong>. Ni treba pomikati nazaj do sporočila, s katerim je prišla.",
+    "steps": [
+      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
+      "Datoteke so prikazane kot ploščice, najnovejše prve. Slika se prikaže sama; vsaka druga datoteka prikaže ikono svoje vrste. Ime datoteke je pod vsako ploščico, celotno ime pa se pokaže, ko nanjo postavite kazalec.",
+      "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>.",
+      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi."
+    ],
+    "notes": [
+      "Pri agentu zavihek zajema vse pogovore, ki ste jih imeli z njim, in njihove niti odgovorov, ne samo odprtega.",
+      "V pogovoru z enim agentom je na vrhu zavihka povezava z imenom agenta, na primer <strong>Dokumenti agenta Scout</strong>. Odpre dokumente, ki jih agent hrani na svoji strani. Namenjena je agentom, ki so jih ustvarili ljudje, kadar smete odpreti njihove dokumente. Osebni pomočnik in drugi vgrajeni agenti nimajo lastnih dokumentov, zato njihovi pogovori povezave ne prikazujejo.",
+      "Vidite samo datoteke, ki jih smete odpreti. Datoteka na izbrisanem sporočilu ni več navedena.",
+      "Datoteka, poslana, medtem ko je zavihek odprt, se prikaže šele, ko ga naslednjič odprete."
+    ]
+  },
+  "failures": {
+    "title": "Ko nekaj ne gre prav",
+    "items": [
+      "Če zagon ne uspe, agent v pogovoru z besedami pove, zakaj: model je zaseden, poverilnico je treba posodobiti, pogovor je predolg za njegov model.",
+      "Stran agenta jih našteje pod <strong>Dejavnost</strong> → <strong>Neuspeli zagoni</strong>.",
+      "Večina napak pove, kdo jih lahko odpravi. Ko je odpravljeno, vprašajte znova."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Teče</strong> – agent zdaj dela.",
+      "<strong>V čakalni vrsti</strong> – začel bo, takoj ko bo lahko.",
+      "<strong>Čaka na odobritev</strong> – objavil je kartico in čaka na osebo.",
+      "<strong>Potrebuje odgovor</strong> – vas je nekaj vprašal.",
+      "<strong>Končano</strong>, <strong>Neuspešno</strong>, <strong>Preklicano</strong> – kako se je končal zadnji zagon."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Vaš pogovor z Osebnim pomočnikom ali z vgrajenim agentom je zaseben za vas, agent pa tam deluje z vašimi pravicami.",
+      "Agenti odgovarjajo toliko, kot bi odgovoril sodelavec. Če želite več podrobnosti, jih dobite.",
+      "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
+      "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",
+      "Agent lahko na vašo prošnjo načrtuje delo za pozneje; glejte <automations>sprožilce in avtomatizacije</automations>.",
+      "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>."
+    ]
+  }
+}

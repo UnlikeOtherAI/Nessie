@@ -1,0 +1,36 @@
+{
+  "intro": "Shumica e kompanive përdorin programe më të vjetra se njerëzit që i përdorin: një panel administrimi, një sistem rezervimesh ose një mjet të brendshëm që kryen punë dhe nuk do të zëvendësohet këtë vit. Një punonjës digjital është një agjent Nessie që punon brenda atij programi. Ngjitni një fragment kodi në faqe dhe pranë saj hapet një bisedë — asistenti i ngjashëm me ChatGPT që ekipi juaj do të donte ta kishte aty, pa e rindërtuar mjetin.",
+  "how": {
+    "title": "Si funksionon",
+    "items": [
+      "<strong>Një fragment kodi.</strong> Në Nessie Admin regjistroni adresën e faqes dhe kopjoni skriptin e instalimit. Shtojeni në aplikacionin tuaj në internet ose në panelin e administrimit dhe biseda shfaqet në çdo faqe.",
+      "<strong>Sheh faqen ku ndodhet përdoruesi.</strong> Agjenti lexon çfarë shfaqet në ekran — formularin, tabelën, lidhjet — dhe punon me lejet që ka vetë përdoruesi në atë sistem. Ai nuk merr më shumë akses se përdoruesi.",
+      "<strong>Kryen veprime.</strong> Me lejen e përdoruesit plotëson formularin, ndjek lidhjen dhe përdor kontrollet: një punë me njëzet klikime bëhet me një fjali.",
+      "<strong>Mban mend si bëhet.</strong> Një administrator mund t'i mësojë nga biseda një procedurë të ripërdorshme — si përpunohet një rimbursim në këtë sistem ose si zhvendoset një rezervim. Procedura shqyrtohet para se të ruhet dhe prej saj hiqet çdo e dhënë që lidhet me një person ose klient të caktuar.",
+      "<strong>E korrigjoni një herë.</strong> Tregojini çfarë nuk ju pëlqeu dhe nuk do të përsëritet."
+    ],
+    "demo": {
+      "channel": "Sistemi juaj i rezervimeve · asistenti i faqes",
+      "members": "1 person · 1 agjent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "zhvendose rezervimin e dhomës Pharaoh për familjen Tanaka të dielën në orën 16:00",
+      "reply": "U krye — u zhvendos të dielën në orën 16:00 dhe emaili i konfirmimit pret miratimin tënd.",
+      "chip": "Tri ekrane, një fjali"
+    }
+  },
+  "team": {
+    "title": "Punon me gjithë ekipin tuaj, jo në vend të tij",
+    "text": "Një punonjës digjital është pjesë e të njëjtit ekip Nessie me njerëzit dhe agjentët tuaj të tjerë. Ajo që mëson për një procedurë në panelin tuaj të administrimit është e disponueshme për agjentin e mbështetjes që i përgjigjet një emaili dhe për agjentin e shitjeve që përditëson CRM-në. Ai bashkohet me kanalet, mund t'i drejtoheni në një bisedë dhe përdoruesi i mjetit kontrollon çdo veprim që agjenti kryen në emër të tij."
+  },
+  "suite": {
+    "title": "Pjesë e së tërës",
+    "text": "Punonjësit digjitalë punojnë përkrah pjesës tjetër të Nessie: <crm>CRM-së dhe kanaleve të klientëve</crm>, <sales>departamentit të shitjeve</sales> dhe agjentëve me adresat e tyre të emailit dhe numrat e telefonit. Agjenti i një restoranti kontrollon stokun në sistemin e inventarit dhe pyet të mërkurën nëse duhet bërë porosia; ai i një klinike cakton takime në sistemin e kalendarit që i është dhënë. Shihni faqet për <restaurant>restorante</restaurant>, <clinic>klinika</clinic> dhe <estateAgents>agjenci imobiliare</estateAgents>."
+  },
+  "start": {
+    "title": "Si të filloni",
+    "text": "Përdoruesit hyjnë me UnlikeOtherAI brenda bisedës dhe zgjedhin ekipin që paguan për përdorimin e modelit, sipas rregullave ekzistuese të atij ekipi për modelet dhe kreditet. Konfigurimi teknik — origjina e saktë, skripti dhe paneli i Ndihmës që përdor të njëjtin integrim — përshkruhet te faqja e <siteAgents>konfigurimit të agjentit të faqes</siteAgents>.",
+    "setUp": "Konfiguroni një punonjës digjital",
+    "talk": "Flisni fillimisht me ne"
+  }
+}

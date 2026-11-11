@@ -67,7 +67,7 @@
     "heading": "6. Os dados do utilizador e a quem pertencem",
     "ownership": "<strong>O seu conteúdo continua a ser seu.</strong> As mensagens, os ficheiros, os documentos, as tarefas, a configuração dos agentes e tudo o mais que o utilizador coloque no Nessie pertencem-lhe. Não reivindicamos a propriedade desse conteúdo e não o vendemos.",
     "processing": "Tratamo-lo para prestar o serviço: para o armazenar e entregar, para o enviar ao fornecedor de modelos com o qual a sua instalação está configurada quando um agente é executado, para o indexar de modo a que os agentes e a pesquisa o consigam encontrar, e para manter o registo de auditoria e o registo de custos em que o produto assenta. O que acontece aos dados pessoais e quem mais lhes acede está descrito na <privacy>política de privacidade</privacy>.",
-    "selfHosted": "Se alojar o Nessie por conta própria, nós não detemos nenhum desses dados. Encontram-se na sua infraestrutura e nunca os vemos."
+    "selfHosted": "Para os clientes empresariais que alojam a plataforma Nessie por conta própria, não conservamos esses dados. Estão na infraestrutura da sua organização e nunca os vemos. Instalar o Nessie Computer não significa alojar a plataforma por conta própria."
   },
   "agents": {
     "heading": "7. Colaboradores de IA e responsabilidades do utilizador",

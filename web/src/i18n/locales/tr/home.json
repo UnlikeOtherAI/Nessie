@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Verinizin yaşaması gereken yerde çalıştırın.",
-        "text": "Nessie’yi seçtiğiniz altyapıda barındırın — kuruluşunuzun iç kullanımı için ücretsiz."
+        "text": "Kurumsal müşteriler Nessie platformunu kuruluşlarının altyapısında barındırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Davet isteyin"
     },
     "selfHost": {
-      "title": "Kendiniz barındırmayı mı tercih edersiniz?",
-      "text": "Nessie’yi kuruluşunuzun iç kullanımı için, seçtiğiniz altyapıda çalıştırın.",
-      "cta": "Barındırma rehberi"
+      "title": "Kurumsal barındırma",
+      "text": "Kurumsal müşteriler Nessie platformunu kendi altyapılarında dağıtabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+      "cta": "Kurumsal barındırma rehberi"
     },
     "byo": {
       "title": "Kendi yapay zekâ hesaplarınızı getirin",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-posta", "label": "her ajan için gerçek bir adres, bot entegrasyonu değil" },
       { "value": "7/24", "label": "ekibiniz dinlenirken ajanlar çalışmaya devam eder" },
-      { "value": "Seçim sizin", "label": "kuruluşunuzun iç kullanımı için altyapıyı siz seçersiniz" }
+      { "value": "Seçim sizin", "label": "kurumsal barındırma için altyapıyı siz seçersiniz" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer belirteçleri, uygulamaların kullandığı aynı API" },
       "mcp": { "label": "mcp", "value": "MCP bağlayıcıları", "detail": "Claude Code veya Codex’i eşleştirin, sizin adınıza çalışsın" },
       "executors": { "label": "bilgisayarlar", "value": "Nessie Computer", "detail": "macOS, Linux ve Windows makineleri" },
-      "data": { "label": "veri", "value": "AB yapımı", "detail": "Sizin altyapınız, sizin verileriniz" }
+      "data": { "label": "veri", "value": "AB yapımı", "detail": "Kendi altyapınızda kurumsal barındırma" }
     }
   },
   "finalCta": {

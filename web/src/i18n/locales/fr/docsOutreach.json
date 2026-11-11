@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Deux moyens d’écrire à de nombreux clients sans que personne ne tape quarante fois le même message. Un <strong>lot de prospection</strong> est un message court adressé à toutes les personnes d’une liste de contacts, sur un seul canal de SMS ou d’e-mail, vérifié et envoyé une fois. La <strong>Boîte d’envoi</strong> contient les messages qu’un agent a rédigés pour chaque personne, comme une présentation pour chaque café qu’il a trouvé, et vous les vérifiez un par un.",
+      "Rien ne part tant qu’une personne n’appuie pas sur Envoyer ou ne le planifie. Pour un e-mail soigné destiné à une liste entière, utilisez plutôt une <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Prospection</strong> › <strong>Lots</strong> liste chaque lot, avec <strong>Nouveau lot</strong> en haut.",
+      "<strong>Clients</strong> › <strong>Prospection</strong> › <strong>Modèles</strong> regroupe les formulations que votre équipe réutilise.",
+      "Ouvrez une liste de contacts sous <strong>Contacts</strong> et appuyez sur <strong>Écrire à cette liste…</strong> pour démarrer un lot pour elle. Sur un écran étroit, elle se trouve sous <strong>Plus</strong>.",
+      "<strong>Clients</strong> › <strong>Boîte d’envoi</strong> se trouve au-dessus de la boîte de réception : <strong>À vérifier</strong>, <strong>Planifiés</strong>, <strong>Chez l’agent</strong>, <strong>Envoyés</strong> et <strong>Ignorés</strong>.",
+      "Lorsqu’un agent a préparé des messages, sa carte dans votre conversation comporte <strong>Vérifier dans la Boîte d’envoi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Un canal de SMS ou d’e-mail relié à Clients, et l’autorisation d’y répondre. Voir <channels>Canaux clients</channels>.",
+      "Une liste de contacts avec les personnes que vous souhaitez joindre. Voir <lists>Contacts et CRM</lists>.",
+      "Pour les messages de prospection, un consentement confirmé sur la fiche de chaque personne. Les personnes qui n’en ont pas sont laissées de côté à votre place."
+    ]
+  },
+  "batch": {
+    "title": "Envoyer un message à une liste",
+    "steps": [
+      "Rendez-vous dans <strong>Clients</strong> › <strong>Prospection</strong> et appuyez sur <strong>Nouveau lot</strong>.",
+      "Donnez-lui un <strong>Nom</strong>. Seule votre équipe le voit.",
+      "Sous <strong>Envoyer depuis</strong>, choisissez le canal, et sous <strong>À</strong>, la liste de contacts.",
+      "Choisissez la <strong>Finalité</strong>. <strong>Marketing</strong> ne touche que les personnes dont le consentement à la prospection est confirmé. <strong>Service</strong> sert à informer de quelque chose dont les personnes ont besoin, comme une fermeture, et n’atteint jamais une personne qui a répondu STOP.",
+      "Choisissez un modèle approuvé, ou sélectionnez <strong>Rédiger mon propre message</strong> et écrivez-le. Un e-mail exige aussi un <strong>Objet</strong>. Ajoutez un champ, comme le prénom, et chaque personne reçoit le sien.",
+      "Appuyez sur <strong>Créer le brouillon</strong>. La page du lot s’ouvre et enregistre chaque modification au fur et à mesure.",
+      "Pour joindre chacun dans sa propre langue, activez <strong>Traduire pour chaque personne</strong>. Sous <strong>Quand</strong>, choisissez <strong>Dès que j’appuie sur Envoyer</strong> ou <strong>À une heure que je choisis</strong>.",
+      "Appuyez sur <strong>Examiner…</strong>. Nessie lit la liste et affiche qui le reçoit, qui ne le reçoit pas et pourquoi, un exemple dans chaque langue, ainsi que le coût estimé.",
+      "Appuyez sur <strong>Envoyer à … personnes</strong>, ou sur <strong>Planifier pour … personnes</strong> si vous avez choisi une heure."
+    ],
+    "after": [
+      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive dans la boîte de réception Clients, marquée du lot dont elle provient."
+    ],
+    "figure": {
+      "alt": "La fenêtre Examiner et envoyer d’un lot, avec son canal, ses destinataires, les personnes laissées de côté et un message type dans chaque langue.",
+      "caption": "Examiner montre exactement ce que dira chaque langue, et qui est laissé de côté, avant tout envoi."
+    }
+  },
+  "delivery": {
+    "title": "Suivre un lot pendant son envoi",
+    "text": [
+      "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne.",
+      "Si l’envoi s’arrête — par exemple, crédit SMS insuffisant —, la page indique pourquoi. Corrigez le problème et appuyez sur <strong>Reprendre</strong>. Une pause due à la limite d’un fournisseur reprend d’elle-même. Pour arrêter un lot, ouvrez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong> ; les messages déjà envoyés ne peuvent pas être rappelés."
+    ]
+  },
+  "templates": {
+    "title": "Conserver les formulations dans des modèles",
+    "steps": [
+      "Rendez-vous dans <strong>Clients</strong> › <strong>Prospection</strong> › <strong>Modèles</strong> et appuyez sur <strong>Nouveau modèle</strong>.",
+      "Renseignez le <strong>Nom</strong>, <strong>À quoi il sert</strong> et <strong>Rédigé en premier en</strong>, puis appuyez sur <strong>Créer le modèle</strong>.",
+      "Rédigez la formulation pour chaque canal. Un SMS peut compter jusqu’à 1 600 caractères ; un e-mail comporte un objet et un message.",
+      "Appuyez sur <strong>Ajouter une langue</strong>, ou utilisez <strong>Traduire…</strong> sur la première langue, pour ajouter les autres.",
+      "Pour WhatsApp, ouvrez le menu de la formulation et choisissez <strong>Soumettre pour approbation</strong>. Meta vérifie chaque formulation WhatsApp avant qu’elle puisse ouvrir une conversation."
+    ],
+    "after": [
+      "Un modèle peut aussi être inséré dans une réponse de la boîte de réception avec <strong>Insérer un modèle</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Vérifier ce qu’un agent a préparé",
+    "steps": [
+      "Demandez à un responsable du canal d’ajouter l’agent de votre équipe au canal de SMS ou d’e-mail avec <strong>Sur demande</strong>. Dans une conversation avec cet agent, demandez-lui de préparer des messages à vérifier au lieu de les envoyer.",
+      "L’agent publie une carte indiquant combien de messages il a préparés. Appuyez sur <strong>Vérifier dans la Boîte d’envoi</strong>, ou ouvrez <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>.",
+      "Ouvrez un message. Le message vient en premier, avec son destinataire et son expéditeur. En dessous, <strong>Pourquoi ce message</strong> indique pourquoi l’agent l’a choisi, ce qu’il a trouvé et les éléments de preuve.",
+      "Vous avez fini avec une partie du raisonnement ? Appuyez sur son titre pour la replier. Elle reste repliée pour chaque message que vous ouvrez sur cet appareil ; appuyez de nouveau pour la déplier.",
+      "Modifiez l’objet ou le texte si vous le souhaitez. <strong>Annuler mes modifications</strong> rétablit la version de l’agent.",
+      "Appuyez sur <strong>Envoyer l’e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
+    ],
+    "after": [
+      "Ce n’est pas juste ? <strong>Renvoyer à l’agent…</strong> demande une réécriture avec votre note, qui peut s’appliquer à tous les messages issus de la même demande. <strong>Ignorer</strong> en met un de côté ; <strong>Revérifier</strong> le fait revenir.",
+      "Pour configurer un agent qui recherche une liste d’entreprises et prépare un message pour chacune, voir <salesAgent>Configurer un agent de recherche commerciale</salesAgent>."
+    ],
+    "figure": {
+      "alt": "La Boîte d’envoi, avec une liste d’e-mails préparés à vérifier et l’un d’eux ouvert à côté : d’abord l’e-mail, puis les raisons pour lesquelles l’agent a choisi cette personne.",
+      "caption": "Chaque message préparé porte les raisons et les preuves de l’agent, pour que vous puissiez décider rapidement."
+    }
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Un lot en cours de préparation. Rien n’est envoyé."
+      },
+      {
+        "term": "Proposé",
+        "meaning": "Un agent a rédigé le lot et attend qu’une personne l’approuve."
+      },
+      {
+        "term": "Planifié",
+        "meaning": "Le lot part à l’heure indiquée. Annulez-le pour modifier quoi que ce soit."
+      },
+      {
+        "term": "Envoi en cours",
+        "meaning": "Des messages partent, quelques-uns par minute."
+      },
+      {
+        "term": "En pause",
+        "meaning": "L’envoi s’est arrêté. La page indique s’il attend votre action ou reprend de lui-même."
+      },
+      {
+        "term": "Non envoyé",
+        "meaning": "Une personne de la liste a été laissée de côté, avec la raison : a répondu STOP, pas de consentement, pas de numéro, ou un lot au cours des dernières 24 heures."
+      },
+      {
+        "term": "Non confirmé",
+        "meaning": "Le fournisseur a pris le message mais n’a jamais indiqué s’il était arrivé. Il n’est pas renvoyé, de sorte que personne ne le reçoit deux fois."
+      },
+      {
+        "term": "À vérifier",
+        "meaning": "Un message préparé qui attend une personne dans la Boîte d’envoi."
+      },
+      {
+        "term": "Chez l’agent",
+        "meaning": "Un message que vous avez renvoyé avec une note, en attente de la réécriture de l’agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un lot atteint au plus 500 personnes, et personne ne reçoit plus d’un lot en 24 heures.",
+      "Les SMS de prospection reçoivent une mention de désinscription, et les e-mails de prospection un lien de désabonnement, ajoutés pour vous.",
+      "Lorsqu’un agent propose un lot, un responsable de ce canal l’approuve depuis la carte dans sa conversation.",
+      "Vous pouvez configurer des lots WhatsApp et faire approuver leurs modèles, mais les lots WhatsApp ne sont pas encore livrés. Utilisez le SMS ou l’e-mail pour le moment.",
+      "La Boîte d’envoi fonctionne pour les canaux de SMS et d’e-mail. L’Assistant personnel ne prépare pas de messages pour la Boîte d’envoi ; c’est un agent du canal qui le fait."
+    ]
+  }
+}

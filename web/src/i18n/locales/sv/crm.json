@@ -1,0 +1,69 @@
+{
+  "intro": "Kunder skriver till dig överallt: chatten på din webbplats, Facebook, Instagram, den delade inkorgen, ett sms. Någon måste läsa allt, svara på de enkla frågorna, följa upp de svåra och komma ihåg vem som sa vad. I Nessie är det en enda inkorg som ditt team och dina agenter delar, med en post för varje kund bakom den.",
+  "video": {
+    "label": "Clients-utkorgen: en person öppnar ett meddelande som en agent förberett, läser varför agenten valde den puben, skickar det, och skickar nästa tillbaka till agenten med en notering.",
+    "caption": "En agent förberedde en presentation för varje pub i närheten. Var och en väntar i utkorgen med sina skäl tills en person skickar den, schemalägger den eller skickar tillbaka den."
+  },
+  "people": {
+    "title": "Personer och agenter i samma inkorg",
+    "text": "Varje konversation hamnar i <strong>Clients</strong>, oavsett vilken kanal den kom in på. Du bestämmer vad agenten på varje kanal får göra: hjälpa till när den ombeds, skriva utkast till varje svar som en person godkänner, eller svara på egen hand. Vem som helst kan trycka på <strong>Ta över</strong> på en konversation, svara själv och lämna tillbaka den. När agenten är osäker ber den om hjälp i konversationen i stället för att gissa.",
+    "figure": {
+      "alt": "En Facebook-konversation i Clients-inkorgen efter Ta över, med Återuppta automatiska svar ovanför meddelandena och svarsrutan under.",
+      "caption": "Efter Ta över svarar du själv; Återuppta automatiska svar lämnar tillbaka konversationen till agenten."
+    },
+    "guide": "Så svarar, tilldelar och lämnar du över: <guide>guiden om Clients-inkorgen</guide>."
+  },
+  "crm": {
+    "title": "En post för varje kund",
+    "text": "Personer och företag, med deras fält, e-postadresser och nummer, deras livscykelsteg och varje konversation på posten. Alla som skriver till dig blir en kontakt av sig själva; lägg till resten för hand, från ett kalkylblad eller från dina LinkedIn-kontakter. Agenter läser och uppdaterar samma poster som personen de arbetar för, så att ett lead som hittats genom research och en fråga som besvarats på webbplatsen hamnar på samma post.",
+    "guide": "Så importerar du, håller listor och städar bort dubbletter: <guide>Kontakter och CRM</guide>."
+  },
+  "phone": {
+    "title": "Webbplatschatt, Facebook, Instagram och sms",
+    "text": "Lägg en chattbubbla på din webbplats på några minuter: välj dess färg och välkomstmeddelande, välj de mappar agenten får svara från, och klistra in en rad kod. Anslut din Facebook-sida och ditt Instagram-konto, så kommer deras privata meddelanden till samma inkorg. Ett eget mobilnummer tar också in sms. WhatsApp är på väg.",
+    "figure": {
+      "alt": "Designsidan för webbplatschatten, med stegen till vänster och en levande förhandsvisning av chattbubblan och panelen till höger.",
+      "caption": "Designa webbplatschatten och se den som besökare gör, och kopiera sedan en rad kod."
+    },
+    "guide": "Steg för steg för varje kanal: <guide>Anslut kundkanaler</guide>."
+  },
+  "mailboxes": {
+    "title": "Delade postlådor",
+    "text": "Anslut de adresser ditt företag redan har — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — och hela teamet svarar på dem från Clients. På e-post förbereder agenten svaret och en person trycker på Skicka, så att inget lämnar ditt företags adress utan att någon har läst det."
+  },
+  "support": {
+    "title": "Kundsupport utifrån dina egna dokument",
+    "text": "Lägg det du vet i Dokument: öppettiderna, returpolicyn, priserna, svaren på de tjugo frågor du får varje dag. Agenten i webbplatschatten svarar utifrån de mappar du valt, och bara från dem. Allt den inte kan svara på går till ditt team."
+  },
+  "translation": {
+    "title": "Alla språk",
+    "text": "En kund skriver på japanska; du läser det på engelska med ett tryck på <strong>Översätt meddelande</strong>, och ditt svar går tillbaka på kundens språk. Ett utskicksmeddelande översätts för varje person till det språk som deras kontaktpost säger att de talar, och du ser varje översättning innan den går iväg. Vilka språk varje kollega talar är en inställning, inte en gissning."
+  },
+  "newsletter": {
+    "title": "Nyhetsbrev, utskick och utkorgen",
+    "text": "Bygg ett nyhetsbrev av block, testa det i din egen inkorg och skicka det till en kontaktlista från din egen postlåda, och se sedan vem som öppnade, klickade eller avslutade. För ett kort meddelande till många personer — butiken är stängd på måndag — går ett utskicksbatch ut via sms eller e-post och alla svar hamnar i inkorgen. Och när du ber en agent skriva till varje café den hittade, väntar varje meddelande i utkorgen med agentens skäl tills du trycker på Skicka.",
+    "figure": {
+      "alt": "Dialogen Granska och skicka för ett utskicksbatch, med dess kanal, mottagare, de personer som lämnats utanför och ett exempelmeddelande på varje språk.",
+      "caption": "Innan ett utskicksbatch går ut ser du vad varje språk kommer att säga och vem som lämnats utanför."
+    },
+    "guide": "Läs <newsletters>Nyhetsbrev och formulär</newsletters> och <outreach>Utskick och utkorgen</outreach>."
+  },
+  "social": {
+    "title": "Sociala medier, via en webbläsare",
+    "text": "Agenter har <browsers>webbläsare</browsers> — i molnet, eller på en dator som du äger. Logga in företagets Facebook-, Instagram- eller TikTok-konto i teamets webbläsare en gång, ge marknadsföringsagenten webbläsaråtkomst, och den arbetar där som du skulle göra: den publicerar de inlägg du godkänt, svarar på kommentarer med din röst och rapporterar tillbaka."
+  },
+  "start": {
+    "title": "Kom igång på en eftermiddag",
+    "steps": [
+      "Öppna <strong>Clients</strong> och tryck på <strong>Prova Clients gratis i en månad</strong>.",
+      "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lägger du till en <channels>webbplatschatt eller din Facebook-sida</channels>.",
+      "Sätt en agent på kanalen och välj <strong>Utkast för godkännande</strong>, så att du ser varje svar innan det går iväg.",
+      "<crm>Importera dina kontakter</crm> från ett kalkylblad, och lägg de stamkunderna i en lista.",
+      "Skicka den listan sitt första <outreach>utskicksmeddelande</outreach> eller <newsletters>nyhetsbrev</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Se hur det här går till för en <restaurant>restaurang</restaurant>, en <shop>butik</shop>, ett <hotel>hotell</hotel> eller ett <escapeRoom>escape room</escapeRoom>, eller läs hur <sales>säljavdelningen</sales> fungerar på samma kanaler.",
+    "cta": "Begär en inbjudan"
+  }
+}

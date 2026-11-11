@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Klientai yra vieta, kurioje gyvena kiekvienas pokalbis su klientu, nepriklausomai nuo kanalo, kuriuo jis atėjo: el. paštu, SMS, Facebook, Instagram ar svetainės pokalbių langelyje. Jūsų komanda ir agentai dirba toje pačioje gautųjų dėžutėje, todėl žmogus mato, ką pasakė agentas, gali perimti pokalbį ir jį grąžinti."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Paspauskite <strong>Klientai</strong> pagrindinėje navigacijoje. Atsidaro <strong>Skydelis</strong>.",
+      "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>.",
+      "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
+      "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Pirmą kartą atvėrus Klientus, siūloma <strong>Išbandyti Klientus nemokamai mėnesį</strong>. Nieko nemokate, kol nepasirenkate plano.",
+      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai vieną kartą atlieka administratorius; žr. <channels>Klientų kanalai</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Pradėkite dieną Skydelyje",
+    "text": [
+      "<strong>Skydelis</strong> rodo, kiek klientų yra kiekviename gyvavimo etape, kontaktus, kurie gali būti tas pats asmuo, atviras pokalbius, kas iš komandos yra prisijungęs, ir kiek pokalbių neseniai buvo atidaryta bei uždaryta. Kiekvienas skaičius atveria sąrašą, kuriame jis slypi. Nauja komanda čia mato trumpą paruošimo vadovą: <strong>Prijungti kanalą</strong>, tada <strong>Nuspręsti, kas atsako</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Atsakykite į pokalbį",
+    "steps": [
+      "Atidarykite <strong>Gautieji</strong> › <strong>Nepriskirti</strong>, kad pamatytumėte, ką niekas nepasiėmė, arba <strong>Mano</strong> savo pokalbiams. Naudokite <strong>Rodyti</strong>, kad rūšiuotumėte pagal <strong>Laukia ilgiausiai</strong>.",
+      "Atidarykite pokalbį. Šalia jo yra kliento duomenys: jo įrašas, kiti kanalai, el. pašto adresai ir numeriai.",
+      "Paspauskite vykdytojo mygtuką ir pasirinkite <strong>Priskirti man</strong>, kad komanda žinotų, jog pokalbis jūsų.",
+      "Rašykite laukelyje po <strong>Atsakymas</strong> ir paspauskite <strong>Siųsti</strong>. Įveskite /, kad įterptumėte išsaugotą atsakymą. El. paštu <strong>Rašyti su DI</strong> parengia pirmą versiją, kurią galite redaguoti.",
+      "Perjunkite į <strong>Pastaba</strong>, kad paliktumėte kažką, ką mato tik jūsų komanda, ir paspauskite <strong>Pridėti pastabą</strong>.",
+      "Kai baigta, paspauskite <strong>Išspręsti</strong>. Jei laukiate kliento, rodyklės šalia pasirinkite <strong>Laukiama kliento</strong>."
+    ],
+    "after": [
+      "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis."
+    ],
+    "figure": {
+      "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo, virš žinučių — Tęsti automatinius atsakymus, o po jomis — atsakymo langelis.",
+      "caption": "Po Perėmimo atsakote patys; Tęsti automatinius atsakymus grąžina pokalbį agentui."
+    }
+  },
+  "agents": {
+    "title": "Dirbkite su agentu pokalbyje",
+    "text": [
+      "Eilutė virš atsakymo langelio rodo, ką daro kanalo agentas: atsako automatiškai, rengia atsakymus patvirtinimui arba laukia, kol bus paklaustas. Kai agentas abejoja, jis tai nurodo ten — <em>paprašė pagalbos</em> —, o pokalbis atsiranda Gautuosiuose.",
+      "Paspauskite <strong>Perimti</strong>, kad atsakytumėte patys; agentas tame pokalbyje nebeatsako. Paspauskite <strong>Tęsti automatinius atsakymus</strong>, kad grąžintumėte jam, arba <strong>Tęsti rengimą</strong> el. paštu. Juodraštis, laukiantis jūsų, turi <strong>Peržiūrėti</strong>. <strong>Agento veikla</strong> rodo viską, ką agentas padarė kanale."
+    ]
+  },
+  "translate": {
+    "title": "Skaitykite ir atsakykite bet kuria kalba",
+    "text": [
+      "Nustatykite kalbas, kuriomis kalbate, skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kalbos ir vertimas</strong>, ir ar nauji pokalbiai verčiami automatiškai, ar tada, kai paprašote. Pokalbyje <strong>Versti žinutę</strong> parodo žinutę jūsų kalba, o <strong>Rodyti originalą</strong> grąžina pradinę. Rašykite atsakymą savo kalba: atsakymo langelis nurodo, kokia kalba klientas jį gaus, ir „Nessie“ jį išverčia prieš siunčiant."
+    ]
+  },
+  "savedReplies": {
+    "title": "Pakartotinai naudokite išsaugotus atsakymus",
+    "text": [
+      "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Išsaugoti atsakymai</strong> laiko trumpus atsakymus, kuriuos jūsų komanda dažnai duoda. Bet kuriame atsakyme įveskite / arba paspauskite išsaugotų atsakymų mygtuką, kad įterptumėte vieną. Bet ką parašėte galima išsaugoti su <strong>Išsaugoti parašytą kaip atsakymą…</strong>; jis išsaugomas kaip juodraštis ir pasirodo sąraše, kai paskelbiamas."
+    ]
+  },
+  "tasks": {
+    "title": "Sekite tolesnius veiksmus Užduotyse",
+    "text": [
+      "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> ar <strong>Pridėti tolesnį veiksmą</strong>. Filtruokite pagal <strong>Priskirta</strong> ir <strong>Rodyti</strong> — <strong>Atviros</strong>, <strong>Pradelstos</strong> ar <strong>Istorija</strong> — ir atverkite užduotį, kad <strong>Pažymėti atlikta</strong>, pasirinktumėte naują datą ar nustatytumėte priminimą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Mano",
+        "meaning": "Pokalbiai, priskirti jums."
+      },
+      {
+        "term": "Nepriskirti",
+        "meaning": "Pokalbiai, kurių dar niekas nepasiėmė."
+      },
+      {
+        "term": "Reikia atsakymo",
+        "meaning": "Klientas parašė paskutinis ir laukia atsakymo."
+      },
+      {
+        "term": "Laukiama kliento",
+        "meaning": "Jūs atsakėte ir laukiate jo."
+      },
+      {
+        "term": "Išspręsta",
+        "meaning": "Kas nors iš komandos pažymėjo kaip atlikta."
+      },
+      {
+        "term": "Uždaryta po neveiklumo",
+        "meaning": "Pokalbis užsidarė pats po laiko be žinučių."
+      },
+      {
+        "term": "Gyvavimo ciklas",
+        "meaning": "Etapas, kuriame yra klientas — nuo potencialaus iki kliento —, kaip jį vadina jūsų CRM."
+      },
+      {
+        "term": "Pristatymas nepatvirtintas",
+        "meaning": "Kanalas priėmė jūsų atsakymą, bet niekada nepasakė, ar jis pasiekė."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Administratoriai prijungia kanalus; visi komandos nariai gali atsakyti, priskirti ir išspręsti.",
+      "Agentas siunčia tik ribotą automatinių atsakymų kiekį per valandą ir per dieną vienam pokalbiui, tada sustoja ir apie tai praneša.",
+      "Facebook ir Instagram leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
+      "Pašto dėžutės, prijungtos kaip jūs patys, yra skiltyje <strong>Pašto dėžutės</strong> tame pačiame meniu. Tai jūsų asmeninis paštas, o ne komandos gautieji."
+    ]
+  }
+}

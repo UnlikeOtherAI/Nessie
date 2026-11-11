@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "In Clients lebt jede Unterhaltung mit einem Kunden, über welchen Kanal sie auch hereinkam: E-Mail, SMS, Facebook, Instagram oder der Chat auf Ihrer Website. Ihr Team und Ihre Agenten arbeiten im selben Posteingang, sodass eine Person sehen kann, was ein Agent gesagt hat, eine Unterhaltung übernehmen und zurückgeben kann."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "Drücken Sie in der Hauptnavigation auf <strong>Clients</strong>. Es öffnet sich auf dem <strong>Dashboard</strong>.",
+      "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>.",
+      "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
+      "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Beim ersten Öffnen von Clients wird <strong>Clients einen Monat kostenlos testen</strong> angeboten. Bis Sie einen Tarif wählen, wird nichts berechnet.",
+      "Unterhaltungen kommen an, sobald ein Kanal verbunden ist. Ein Administrator erledigt das einmal; siehe <channels>Kundenkanäle</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Den Tag auf dem Dashboard beginnen",
+    "text": [
+      "Das <strong>Dashboard</strong> zeigt, wie viele Kunden in jeder Lebenszyklus-Phase stehen, Kontakte, die dieselbe Person sein könnten, die offenen Unterhaltungen, wer im Team gerade online ist und wie viele Unterhaltungen in letzter Zeit geöffnet und geschlossen wurden. Jede Zahl öffnet die Liste dahinter. Ein neues Team sieht hier stattdessen eine kurze Einrichtungsanleitung: <strong>Kanal verbinden</strong>, danach <strong>Festlegen, wer antwortet</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Eine Unterhaltung beantworten",
+    "steps": [
+      "Öffnen Sie <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong>, um zu sehen, was niemand übernommen hat, oder <strong>Meine</strong> für Ihre eigenen. Nutzen Sie <strong>Anzeigen</strong>, um nach <strong>Am längsten wartend</strong> zu sortieren.",
+      "Öffnen Sie eine Unterhaltung. Die Angaben des Kunden stehen daneben: sein Datensatz, seine anderen Kanäle sowie seine E-Mail-Adressen und Nummern.",
+      "Drücken Sie die Schaltfläche des Bearbeiters und wählen Sie <strong>Mir zuweisen</strong>, damit das Team weiß, dass es Ihre ist.",
+      "Schreiben Sie in das Feld unter <strong>Antworten</strong> und drücken Sie <strong>Senden</strong>. Tippen Sie / ein, um eine gespeicherte Antwort einzufügen. Bei E-Mail schreibt <strong>Mit KI entwerfen</strong> eine erste Fassung, die Sie bearbeiten können.",
+      "Wechseln Sie zu <strong>Notiz</strong>, um etwas zu hinterlassen, das nur Ihr Team sieht, und drücken Sie <strong>Notiz hinzufügen</strong>.",
+      "Ist alles erledigt, drücken Sie <strong>Lösen</strong>. Warten Sie auf den Kunden, wählen Sie daneben im Pfeil <strong>Wartet auf Kunden</strong>."
+    ],
+    "after": [
+      "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend."
+    ],
+    "figure": {
+      "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",
+      "caption": "Nach Übernehmen antworten Sie selbst; Automatische Antworten fortsetzen gibt die Unterhaltung wieder an den Agenten zurück."
+    }
+  },
+  "agents": {
+    "title": "Mit dem Agenten einer Unterhaltung arbeiten",
+    "text": [
+      "Eine Zeile über dem Antwortfeld sagt, was der Agent des Kanals gerade tut: automatisch antworten, Antworten zur Freigabe entwerfen oder warten, bis er gefragt wird. Ist sich der Agent unsicher, sagt er das dort – <em>um Hilfe gebeten</em> –, und die Unterhaltung erscheint im Posteingang.",
+      "Drücken Sie <strong>Übernehmen</strong>, um selbst zu antworten; der Agent antwortet dann in dieser Unterhaltung nicht mehr. Drücken Sie <strong>Automatische Antworten fortsetzen</strong>, um sie zurückzugeben, oder bei E-Mail <strong>Entwürfe fortsetzen</strong>. Ein Entwurf, der auf Sie wartet, hat <strong>Prüfen</strong>. <strong>Agentenaktivität</strong> zeigt alles, was der Agent auf dem Kanal getan hat."
+    ]
+  },
+  "translate": {
+    "title": "In jeder Sprache lesen und antworten",
+    "text": [
+      "Legen Sie die Sprachen, die Sie sprechen, unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Sprachen & Übersetzung</strong> fest, ebenso ob neue Unterhaltungen automatisch oder auf Anfrage übersetzt werden. In einer Unterhaltung zeigt <strong>Nachricht übersetzen</strong> eine Nachricht in Ihrer Sprache, und <strong>Original anzeigen</strong> führt zurück. Schreiben Sie Ihre Antwort in Ihrer eigenen Sprache: Das Antwortfeld sagt, in welcher Sprache der Kunde sie erhält, und Nessie übersetzt sie, bevor sie gesendet wird."
+    ]
+  },
+  "savedReplies": {
+    "title": "Antworten mit gespeicherten Antworten wiederverwenden",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Gespeicherte Antworten</strong> enthält kurze Antworten, die Ihr Team oft gibt. In jeder Antwort tippen Sie / oder drücken die Schaltfläche für gespeicherte Antworten, um eine einzufügen. Alles, was Sie geschrieben haben, lässt sich mit <strong>Geschriebenes als Antwort speichern…</strong> aufbewahren; es wird als Entwurf gespeichert und erscheint in der Liste, sobald er veröffentlicht ist."
+    ]
+  },
+  "tasks": {
+    "title": "Nachfassaktionen unter Aufgaben im Blick behalten",
+    "text": [
+      "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Meine",
+        "meaning": "Unterhaltungen, die Ihnen zugewiesen sind."
+      },
+      {
+        "term": "Nicht zugewiesen",
+        "meaning": "Unterhaltungen, die noch niemand übernommen hat."
+      },
+      {
+        "term": "Antwort erforderlich",
+        "meaning": "Der Kunde hat zuletzt geschrieben und wartet auf eine Antwort."
+      },
+      {
+        "term": "Wartet auf Kunden",
+        "meaning": "Sie haben geantwortet und warten auf ihn."
+      },
+      {
+        "term": "Gelöst",
+        "meaning": "Jemand im Team hat sie als erledigt markiert."
+      },
+      {
+        "term": "Nach Inaktivität geschlossen",
+        "meaning": "Sie wurde nach einer Zeit ohne Nachrichten von selbst geschlossen."
+      },
+      {
+        "term": "Lebenszyklus",
+        "meaning": "Die Phase, in der ein Kunde steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie benennt."
+      },
+      {
+        "term": "Zustellung unbestätigt",
+        "meaning": "Der Kanal hat Ihre Antwort angenommen, hat aber nie gemeldet, ob sie angekommen ist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Administratoren verbinden Kanäle; jede Person im Team kann antworten, zuweisen und lösen.",
+      "Ein Agent sendet pro Stunde und pro Tag nur eine begrenzte Anzahl automatischer Antworten an eine Unterhaltung, pausiert dann und sagt das.",
+      "Facebook und Instagram erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
+      "Postfächer, die Sie selbst verbunden haben, finden Sie unter <strong>Postfächer</strong> im selben Menü. Es ist Ihre eigene Post, nicht der Posteingang des Teams."
+    ]
+  }
+}

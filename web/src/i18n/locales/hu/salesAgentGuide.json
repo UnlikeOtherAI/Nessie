@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Egy értékesítési kutatóügynök egy cégekből álló listát vesz, amelyet már a Dokumentumokban tart, kideríti, kicsoda mindegyik, a talált adatokat a CRM-ben tartja, és minden érdemes cégnek írja az első üzenetet. Az üzenetek a <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> alatt várnak, amíg egy személy el nem olvassa és meg nem nyomja a Küldés gombot. Semmi sem megy ki magától.",
+      "Ez az útmutató a nulláról állít be egyet, egy céget próbaként futtat, majd bővít. A példa egy sörfőzde, a Rush, amelynek ügynöke kocsmákat kutat, és a bérlőknek ír."
+    ]
+  },
+  "pieces": {
+    "title": "A darabok, és miért külön mindegyik",
+    "text": [
+      "Egy ügynök csak azt teheti, amit megad neki. Mindegyik külön jogosultság: egyiknek a bekapcsolása soha nem kapcsol be egy másikat."
+    ],
+    "terms": [
+      {
+        "term": "Az ügynök",
+        "meaning": "Egy megosztott ügynök, amelynek utasításai vannak erre a feladatra. Csak megosztott ügynök készíthet Kimenő üzeneteket."
+      },
+      {
+        "term": "Modellje",
+        "meaning": "Az MI, amely a válaszait írja. Bármely modell, amelyet a szervezete kínál, működik; egy képes modell jobb kutatást végez. Lásd: <agents>Válassza ki a modelljét</agents>."
+      },
+      {
+        "term": "A forrás a Dokumentumokban",
+        "meaning": "Az a mappa, amely a cégek listáját tartalmazza, megosztva az ügynökkel a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt, plusz a <strong>Tudásbázis</strong> és a <strong>Táblázatok</strong> eszközök az olvasásához."
+      },
+      {
+        "term": "Kutatóeszközök",
+        "meaning": "A <strong>Webes keresés</strong> és a <strong>Webes lekérés</strong> a <strong>Web és kutatás</strong> alatt, hogy el tudja olvasni a cégek weboldalait és a nyilvános nyilvántartásokat."
+      },
+      {
+        "term": "CRM-eszközök",
+        "meaning": "A <strong>DeepCRM</strong> eszközei, amelyek nyilvántartásokat és jegyzeteket olvasnak, hoznak létre és frissítenek. A CRM-ben annak a személynek a nevében dolgozik, aki kérte."
+      },
+      {
+        "term": "Egy ügyfélcsatorna",
+        "meaning": "Az e-mail-cím vagy telefonszám, ahonnan az üzenetek kimennének. Az ügynököt ehhez a csatornához kell hozzáadni."
+      },
+      {
+        "term": "Kimenő üzenetek eszközei",
+        "meaning": "A <strong>Ügyféltüzenetek előkészítése</strong>, a <strong>Visszaküldött üzenetek olvasása</strong> és az <strong>Ügyféltüzenetek átírása</strong>. Ezek a Kimenő üzenetekbe tesznek üzeneteket; egyik sem küld."
+      }
+    ],
+    "after": [
+      "Egy számítógép nem része ennek a munkának. A lista a Dokumentumokban él, a kutatás a weben zajlik, ezért hagyja kikapcsolva a számítógépeket, hacsak a munka nem igényel olyan programot, amely csak ott fut."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Az ügynök: <strong>Admin</strong> › <strong>Ügynökök</strong> › <strong>Megosztott</strong>, majd a <strong>Hozzáférés</strong> és a <strong>Beállítások</strong> lapja.",
+      "A forrás: <strong>Dokumentumok</strong>, a mappa a listával, majd a <strong>Megosztás és beállítások</strong>.",
+      "A csatorna: <strong>Admin</strong> › <strong>Clients</strong>, majd a csatorna oldala.",
+      "Az eredmény: <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> › <strong>Átnézésre vár</strong>, valamint a nyilvántartások a <strong>Clients</strong> › <strong>Kapcsolatok</strong> és a <strong>Vállalkozások</strong> alatt."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A cégek listája a Dokumentumokban: egy táblázat soronként egy céggel, és ideális esetben minden sorhoz egy állandó azonosítóval. Lásd: <spreadsheets>Táblázatok</spreadsheets>.",
+      "Egy rövid dokumentum, amely megmondja, mit ad el, és mit állíthat: termékek, mit tesznek, és mit ne ígérjen. Az ügynök üzeneteinek nem szabad olyat állítaniuk, ami benne nincs.",
+      "A csapat CRM-je. Lásd: <crm>Kapcsolatok és a CRM</crm>.",
+      "Egy e-mail-csatorna vagy telefonszám a Clients-ben, ahonnan az üzenetek kimennek. Lásd: <channels>Ügyfélcsatornák</channels>.",
+      "Egy szervezeti tulajdonos vagy adminisztrátor, hogy megadja azokat az eszközöket, amelyeket csak ők adhatnak meg."
+    ]
+  },
+  "create": {
+    "title": "Hozza létre az ügynököt",
+    "steps": [
+      "A csapatváltóval válassza ki azt a csapatot, amelyhez az ügynök dolgozni fog. Az alábbi minden ebben a csapatban történik.",
+      "Nyissa meg az <strong>Admin</strong> › <strong>Ügynökök</strong> menüpontot, és nyomja meg az <strong>Új ügynök</strong> gombot.",
+      "Írja le a feladatot az Ügynöktervezőnek, például: „Egy megosztott ügynök, amely a Dokumentumokban lévő listánkról kocsmákat kutat, a talált adatokat a CRM-ben tartja, és egy első e-mailt készít, amelyet mi ellenőrzünk. Soha semmit nem küld el.” Tegye <strong>Megosztottá</strong>.",
+      "Ellenőrizze a nevet, az utasításokat és a modellt a <strong>Vázlatban</strong>, majd hozza létre. Megjelenik a <strong>Megosztott</strong> alatt."
+    ],
+    "after": [
+      "Több az ügynökök létrehozásáról és beállításáról: <agents>Ügynökök</agents>."
+    ]
+  },
+  "source": {
+    "title": "Adja neki a listát a Dokumentumokban",
+    "steps": [
+      "Nyissa meg a <strong>Dokumentumok</strong> részt, és azt a mappát, amely a listát és az ajánlati dokumentumát tartalmazza.",
+      "Nyissa meg a <strong>Megosztás és beállítások</strong> részt. A <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt válassza ki az ügynököt, és várja meg, amíg a <strong>Mentés…</strong> felirat eltűnik.",
+      "Az ügynök <strong>Hozzáférés</strong> lapján ellenőrizze, hogy a <strong>Tudásbázis</strong> és a <strong>Táblázatok</strong> eszközök be vannak-e kapcsolva. Nélkülük az ügynök nem nyithatja meg az általa kapott mappát."
+    ],
+    "after": [
+      "Csak azt a mappát ossza meg, amelyre a munkának szüksége van, ne az egész teret. Az ügynök csak azt látja, amit Ön megoszt vele."
+    ]
+  },
+  "research": {
+    "title": "Engedje kutatni",
+    "text": [
+      "Az ügynök <strong>Hozzáférés</strong> lapján keressen az eszközök között a <strong>web</strong> szóra, és kapcsolja be a <strong>Webes keresés</strong> és a <strong>Webes lekérés</strong> eszközöket. Ez elég ahhoz, hogy el tudja olvasni a cégek weboldalait, címtárait és a nyilvános cégnyilvántartásokat."
+    ],
+    "after": [
+      "Egy weboldal, amely bejelentkezést kér, vagy amely egyszerű lekérésre nem mutatja a tartalmát, böngészőt igényel. Ez egy külön engedély, amelyet egy tulajdonos vagy adminisztrátor ad meg: lásd: <browsers>Böngészőt használó ügynökök</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Engedje, hogy megtartsa, amit talál",
+    "steps": [
+      "Az ügynök <strong>Hozzáférés</strong> lapján keresse meg a <strong>DeepCRM</strong> részt.",
+      "Kapcsolja be a nyilvántartások olvasására, valamint a nyilvántartások és jegyzetek létrehozására és frissítésére vonatkozó csoportokat. A törlést hagyja kikapcsolva.",
+      "Az az eszköz, amelyen ez áll: <strong>Kikapcsolva, amíg egy tulajdonos vagy adminisztrátor nem engedélyezi</strong>, ahhoz, hogy bekapcsolják, az egyik ilyen személy szükséges."
+    ],
+    "after": [
+      "Az ügynök a CRM-ben annak a személynek a nevében dolgozik, aki kérte, így soha nem érhet el olyan nyilvántartást, amelyet az a személy nem érhet el."
+    ]
+  },
+  "channel": {
+    "title": "Kösse az üzenetek kimeneti csatornájához",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Clients</strong> menüt, és azt az e-mail-csatornát vagy telefonszámot, ahonnan az üzenetek kimennek.",
+      "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök kiválasztása</strong> gombot, és válassza ki. E-mail-csatornánál válassza a <strong>Kérésre</strong> lehetőséget: „Kérésre olvas és piszkozatot készít. Nézze át az e-mailt, és nyomja meg Ön a Küldés gombot.” Más csatornákon ugyanezt a szerepet <strong>Kérésre segít</strong> néven hívják.",
+      "Nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Tartsa meg azt az ügynököt, amely már válaszol a csatornán; ez csak kérésre segít.",
+      "Az ügynök <strong>Hozzáférés</strong> lapján keressen a <strong>client</strong> szóra, és ellenőrizze, hogy az <strong>Ügyféltüzenetek előkészítése</strong>, a <strong>Visszaküldött üzenetek olvasása</strong> és az <strong>Ügyféltüzenetek átírása</strong> be van-e kapcsolva."
+    ],
+    "after": [
+      "Az eszközök és a csatorna két külön lépés. Ha az eszközök be vannak kapcsolva, de az ügynök nincs a csatornán, nincs hol előkészítenie az üzeneteket.",
+      "Egy <strong>Csak olvasható</strong> e-mail-csatorna erre is jó: az üzenetek előkészíthetők és átnézhetők. A Nessie-ből való küldéshez később a <strong>Küldés aktiválása</strong> kell, e-mailnél pedig egy személy mindig megnyomja a Küldés gombot."
+    ],
+    "figure": {
+      "alt": "Egy csatorna oldalának Ügynökök része: minden ügynök a szerepével, és egy sor egy újabb hozzáadásához, a Kérésre segít kiválasztva.",
+      "caption": "Adja hozzá az ügynököt a csatornához azzal a szereppel, amely csak kérésre segít. Egy személy jóváhagy mindent, amit küldene."
+    }
+  },
+  "brief": {
+    "title": "Adja meg a feladatot: először egy cég",
+    "text": [
+      "Írjon az ügynöknek egy olyan csatornában, amelynek tagja, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán. Kezdjen egy céggel, hogy minden lépést ellenőrizhessen, mielőtt ötvenre bízná. Mondja meg, hol van a lista, mit rögzítsen, hogyan írjon, és mit ne tegyen. Például:"
+    ],
+    "example": "Kutassa ki a „Kutatandó kocsmák” listából a Dokumentumok › Értékesítés alatt az egyik kocsmát, az első sorral kezdve. Olvassa el az „Amit eladunk” ajánlatunkat, és ne állítson olyat, ami nincs benne. Ellenőrizze, hogy a kocsma még nyitva van-e, és ki üzemelteti, a weboldalukat és a cégnyilvántartást használva. Tartsa külön a márkát, a helyszínt és az azt üzemeltető céget. Mielőtt bármit létrehozna, keresse meg a kocsmát a CRM-ben név, cím és cégszám alapján. Mentse el, amit talál, a forrás címével, annak a dátumával, amikor olvasta, és azzal, mennyire biztos benne, és jegyezze fel azt is, amit nem talált meg. Ezután készítsen elő egy angol nyelvű e-mailt, amelyet átnézünk, egy olyan címre, amelyet a kocsma közzétesz, a kocsmának címezve, hacsak nem tudja, ki olvassa. Említse meg, melyik sort használta. Ne küldjön semmit.",
+    "after": [
+      "Nevezze meg a pontos forrást. Egy ügynök, amelynek dokumentumokat adnak, azt olvassa, amire rámutatnak; amelynek nincs megadott forrása, mást is találhat."
+    ]
+  },
+  "run": {
+    "title": "Mit lát, miközben dolgozik",
+    "items": [
+      "A beszélgetés megmutatja, ahogy az ügynök dolgozik, minden használt eszközzel: a listához a <strong>KB Workbook olvasása</strong> használatával, a kutatáshoz a <strong>Webes keresés</strong> és a <strong>Webes lekérés</strong> használatával, a nyilvántartásokhoz a <strong>DeepCRM</strong> használatával, majd az <strong>Ügyféltüzenetek előkészítése</strong> következik.",
+      "A <strong>Szünet</strong> és a <strong>Leállítás</strong> végig ott van. Írhat neki, miközben dolgozik, például hogy javítsa ki a kiválasztott céget.",
+      "Amikor kész, megmondja, mit talált és hová mentette, a kártyáján pedig a <strong>Felülvizsgálat a Kimenő üzenetekben</strong> gomb van."
+    ]
+  },
+  "review": {
+    "title": "Ellenőrizze a kutatást és az üzenetet",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong>-ben azt a nyilvántartást, amelyet az ügynök megnevez, és olvassa el, amit mentett. Ellenőrizzen egy-két tényt a forrásuk alapján.",
+      "Nyomja meg a kártyáján a <strong>Felülvizsgálat a Kimenő üzenetekben</strong> gombot, vagy nyissa meg a <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> › <strong>Átnézésre vár</strong> menüpontot.",
+      "Nyissa meg az üzenetet. Az áll elöl, azzal, kinek szól. Alatta a <strong>Miért ez az üzenet</strong> megmutatja, miért ezeket a személyeket választotta az ügynök, mit talált, és az általa használt bizonyítékot. Ellenőrizze, hogy a bizonyíték a megfelelő sorra és a megfelelő cégre mutat.",
+      "Szerkessze a szöveget, ha szeretné, majd küldje el, ütemezze be, vagy hagyja annak a személynek, aki azt a csatornát kezeli."
+    ],
+    "after": [
+      "Rosszak a szavak? A <strong>Visszaküldés az ügynöknek…</strong> egy megjegyzéssel. Az ügynök a <strong>Visszaküldött üzenetek olvasása</strong> eszközzel olvassa, és egy <strong>Átírva</strong> jelöléssel ellátott átírást küld vissza.",
+      "Rossz a bizonyíték, például rossz sor vagy rossz cég? Az átírás csak a tárgyat, a szöveget és az indokot változtatja, a bizonyítékot nem. Nyomja meg a <strong>Kihagyás</strong> gombot, mondja meg az ügynöknek, mi volt rossz, és kérje, hogy új kérésként készítsen helyette másikat, az indokában megnevezve, melyik üzenetet váltja ki. A régi kérés már tartalmazza azt a címet, és nem fogadja el kétszer. A kihagyott üzenet a <strong>Kihagyva</strong> alatt marad; félretettük, nem töröltük."
+    ],
+    "figure": {
+      "alt": "A Kimenő üzenetek: átnézésre váró előkészített e-mailek a bal oldalon, a jobb oldalon egy megnyitott, elöl az e-maillel, utána azzal, miért választotta az ügynök azt a személyt, mit talált és a bizonyítékai.",
+      "caption": "Minden előkészített üzenet megmutatja az ügynök indokait és bizonyítékait. A Kihagyás, a Visszaküldés az ügynöknek…, az Ütemezés… és az E-mail küldése mind a személyé."
+    }
+  },
+  "learn": {
+    "title": "Javítsa ki egyszer, és tartsa meg a tanulságot",
+    "text": [
+      "Amikor kijavítja az ügynököt, kifejezetten kérje meg, hogy mentse el a tanulságot erre a feladatra, például: „Mentsd el ezt szabályként a kocsmák kutatásához.” A <strong>Memória mentése</strong> eszközzel menti, és fel tudja olvasni Önnek; kérje meg rá, és ellenőrizze a megfogalmazást.",
+      "Egy így mentett tanulság egy csapatszobában azt az ügynököt és azt a szobát szolgálja. A későbbi munka ott támaszkodhat rá, akkor is, ha az ügynök automatikus tanulása ki van kapcsolva. Ez egy jegyzet, amelyet az ügynök olvas, nem változtatás a modellen, és nem teszi lehetővé, hogy az ügynök minden beszélgetésre emlékezzen.",
+      "Egy megosztott szobából származó tanulságok nem feltétlenül szerepelnek az ügynök <strong>Emlékek</strong> lapjánaz <strong>Öné</strong> vagy a <strong>Megosztva a csapattal</strong> alatt: ezek azt mutatják, amit az ügynök Önnel együtt, személyesen tanult, és azt, amit az egész csapatnak megőriz. Egy üres lap nem azt jelenti, hogy a tanulság elveszett; kérje meg az ügynököt, hogy olvassa fel. Lásd: <memories>Mire emlékszik</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Bővítés egy sikeres próba után",
+    "steps": [
+      "Futtasson egy cégre, és ellenőrizzen mindent: a nyilvántartást, a forrásokat, az üzenetet és a bizonyítékát. Javítsa az utasításokat, vagy mentsen egy tanulságot minden hibára.",
+      "Futtasson még néhányat, mondjuk ötöt, egyetlen kérésben, és ellenőrizze őket ugyanígy.",
+      "Ezután kérje a teljes számot. Mondja meg, hány cég számít, és hogy egy visszautasított cég is rögzítésre kerül az indokkal, és ugyanabból a listából pótolják."
+    ],
+    "after": [
+      "Egy előkészítő hívás legfeljebb 25 üzenetet tartalmaz, egy kérés pedig legfeljebb 1000-et. Kérje meg az ügynököt, hogy egy nagy munkát tartson egyetlen kérésben: a Kimenő üzenetek ekkor egy munkaként sorolja fel a <strong>Kérések</strong> alatt. Egy olyan címre írt üzenet, amelyet a kérés már tartalmaz, nem kerül hozzáadásra kétszer."
+    ]
+  },
+  "quality": {
+    "title": "Mi a jó kutatás",
+    "items": [
+      "<strong>A helyszín, a márka és a cég külön van tartva.</strong> Egy kocsma viselhet egy sörfőzde nevét, és valaki más üzemeltetheti. Ellenőrizze, ki üzemelteti, mielőtt megnevezné.",
+      "<strong>A kapcsolatok oda tartoznak, ahol megtalálták.</strong> Egy helyszín nyilvános postafiókja vagy foglalási száma a helyszíné, nem a tulajdonosé: a vállalkozás nyilvántartásában tartsa, ne egy személy nyilvántartásán. Kitalált címek nincsenek.",
+      "<strong>Azt írjon annak, aki a címet olvassa.</strong> Ha senki sem tudja, ki olvassa a helyszín postafiókját, a helyszínnek címezze, ne egy megnevezett személynek.",
+      "<strong>A dátumoknak azt kell jelenteniük, amit mondanak.</strong> Egy cég bejegyzésének dátuma nem az a dátum, amikor a tulajdonosa átvette ezt a helyszínt.",
+      "<strong>Most működik, most ellenőrizve.</strong> Egy táblázat állapota régi hír; egy aktuális étlap vagy nyitvatartás bizonyíték.",
+      "<strong>Minden tényhez van forrás:</strong> a cím, az olvasás dátuma és az, hogy az ügynök mennyire biztos. Azt is feljegyzik, amit nem talált meg.",
+      "<strong>A visszautasított cégek megmaradnak.</strong> Bezárt, duplikált vagy hatókörön kívüli cégek esetén a kutatás és az indok a CRM-ben marad.",
+      "<strong>A nyilvántartásokat létrehozás előtt keresik meg</strong> név, cím és cégszám alapján.",
+      "<strong>Az üzenet csak azt állítja, amit eladnak,</strong> árak, megtakarítások vagy dátumok nélkül, amelyek nincsenek benne az ajánlati dokumentumban."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Kérésre",
+        "meaning": "Az ügynök szerepe egy e-mail-csatornán: csak kérésre olvas és készít piszkozatot, egy személy pedig megnyomja a Küldés gombot."
+      },
+      {
+        "term": "Csak olvasható",
+        "meaning": "Egy e-mail-csatorna, amelyet a Nessie olvas, de még nem küld belőle. Az üzenetek előkészítése így is működik."
+      },
+      {
+        "term": "Átnézésre vár",
+        "meaning": "Egy előkészített üzenet, amely a Kimenő üzenetekben egy személyre vár."
+      },
+      {
+        "term": "Az ügynöknél",
+        "meaning": "Egy üzenet, amelyet megjegyzéssel visszaküldött, és az ügynök átírására vár."
+      },
+      {
+        "term": "Átírva",
+        "meaning": "Az ügynök átírása egy Ön által visszaküldött üzenetről, az Ön megjegyzése mellett várakozva."
+      },
+      {
+        "term": "Kihagyva",
+        "meaning": "Félretéve, küldés nélkül. Az <strong>Újra átnézés</strong> visszahozza."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az előkészítés nem küld semmit. Csak az a személy küldheti el az üzeneteit, aki válaszolhat azon a csatornán.",
+      "A <strong>Hozzáférés ellenőrzése</strong> az ügynök <strong>Hozzáférés</strong> lapján egyszerű szavakkal megmondja, mit érhet el, és miért.",
+      "Az ügynök kutatása a modelljén fut, és a csapata kreditjeit használja, hacsak a modellje nem Ön egyik számítógépén fut: lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
+      "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>."
+    ]
+  }
+}

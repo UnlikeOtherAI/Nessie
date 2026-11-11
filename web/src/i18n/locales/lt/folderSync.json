@@ -1,0 +1,87 @@
+{
+  "intro": "Aplankų sinchronizavimas laiko jūsų komandos dokumentų kopiją aplanke jūsų kompiuteryje. Pakeiskite ten failą — „Nessie“ gauna pakeitimą; pakeiskite jį „Nessie“ — aplankas seka. Naudokite jį, kad dirbtumėte savo įprastomis programomis arba kad turėtumėte dokumentus po ranka be interneto.",
+  "sections": {
+    "where": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Jūsų kompiuteryje: programėlė <strong>Nessie Computer</strong> → <strong>Dokumentai</strong>.",
+        "„Nessie“: <strong>Administravimas</strong> → <strong>Kompiuteriai</strong> → jūsų kompiuteris → <strong>Sinchronizavimas</strong>.",
+        "Dokumentuose pastaba ekrano apačioje rodo <strong>Sinchronizuota su</strong> jūsų kompiuteriu arba kad sinchronizavimui reikia jūsų. Paspauskite ją, kad atidarytumėte Sinchronizavimo puslapį."
+      ]
+    },
+    "before": {
+      "title": "Prieš pradedant",
+      "items": [
+        "Įdiekite Nessie Computer kompiuteryje ir prijunkite jį prie savo paskyros. Žr. <computers>Nustatyti Nessie Computer</computers>.",
+        "Kompiuteris turi priklausyti tik jums. Sinchronizavimas nesiūlomas kompiuteryje, bendrinamame su komanda."
+      ]
+    },
+    "turnOn": {
+      "title": "Įjunkite",
+      "steps": [
+        "Nessie Computer atidarykite <strong>Dokumentai</strong>.",
+        "Paspauskite <strong>Pasirinkti aplanką…</strong> ir pasirinkite, kur dokumentai turi būti. „Nessie“ siūlo „Nessie“ aplanką jūsų Dokumentų aplanke.",
+        "Įjunkite <strong>Laikyti kopiją</strong> jūsų komandos dokumentų <strong>šiame kompiuteryje</strong>. Jei aplanke jau yra failų, programa klausia, ar juos pridėti prie „Nessie“.",
+        "Paspauskite <strong>Leisti „Nessie“</strong>. „Nessie“ atidaro kompiuterio <strong>Sinchronizavimo</strong> puslapį, kuriame rašoma <strong>Laukiama jūsų</strong>.",
+        "Perskaitykite, ką reiškia leidimas, tada paspauskite <strong>Leisti sinchronizavimą šiame kompiuteryje</strong>. Pirmoji kopija prasideda; puslapyje rodoma <strong>Pradedama</strong>, tada <strong>Sinchronizuojama</strong>, tada <strong>Atnaujinta</strong>."
+      ],
+      "after": [
+        "Leidimas leidžia sinchronizavimui veikti jūsų vardu: jis kopijuoja kiekvieną dokumentą, kurį galite skaityti šioje komandoje, įskaitant neskelbtinus ir apribotus, ir įrašo jūsų pakeitimus atgal jūsų prieiga. Kopijos kompiuteryje nėra šifruotos, todėl ją gali perskaityti kiekvienas, galintis naudoti tą kompiuterio paskyrą."
+      ]
+    },
+    "what": {
+      "title": "Kas yra aplanke",
+      "items": [
+        "<strong>Aplankai</strong> rodomi kaip aplankai, po vieną kiekvienai erdvei ir projektui, kurį galite skaityti, o jūsų pačių dokumentai — skiltyje Mano dokumentai.",
+        "<strong>Įkelti failai</strong> išlaiko savo originalų formatą ir sinchronizuojami abiem kryptimis, kai galite juos redaguoti.",
+        "<strong>Dokumentai</strong> tampa Markdown (.md) failais ir sinchronizuojami abiem kryptimis. Dokumentas su formatavimu, kurio Markdown failas negali išlaikyti, kompiuteryje yra tik skaitomas.",
+        "<strong>Skaičiuoklės</strong> tampa .xlsx failais, sudarytais iš paskutinės išsaugotos versijos, ir kompiuteryje yra tik skaitomos. Redaguokite jas „Nessie“."
+      ],
+      "after": [
+        "Nekopijuojama: agentų paties dokumentai, dokumentai, bendrinami su jumis pavieniui, archyvuoti dokumentai, nuorodos ir spartieji klavišai bei failai, didesni nei 5 GB. Nauja skaičiuoklė atsiranda, kai išsaugoma jos pirmoji versija."
+      ]
+    },
+    "decide": {
+      "title": "Kada sinchronizavimui reikia jūsų",
+      "text": [
+        "Sinchronizavimas daugumą dalykų sutvarko pats. Kai negali, Sinchronizavimo puslapyje rašoma <strong>Reikia jūsų</strong>, o pastaba Dokumentuose rašo, kad sinchronizavimui reikia jūsų."
+      ],
+      "items": [
+        "<strong>Reikia jūsų sprendimo</strong> — failas pakeistas abiejose vietose vienu metu. Abi versijos išsaugomos. Paspauskite <strong>Palikti mano</strong>, <strong>Palikti „Nessie“</strong> arba <strong>Atverti dokumentą</strong>, kad pirmiausia pažiūrėtumėte.",
+        "<strong>Ištrynimai laukia jūsų</strong> — kompiuteryje vienu metu ištrinta daug failų. „Nessie“ juos saugo, kol pasirinksite <strong>Grąžinti failus</strong> arba <strong>Ištrinti ir „Nessie“</strong>.",
+        "<strong>Pastabos iš sinchronizavimo</strong> — tai, ką sinchronizavimas sutvarkė pats, pavyzdžiui pakeitimas tik skaitomame šalia laikomame faile. Paspauskite <strong>Atmesti</strong>, kai perskaitėte vieną."
+      ],
+      "after": [
+        "Nessie Computer turi savo sąrašą <strong>Failai, kuriuos reikia patikrinti</strong> tiems patiems sprendimams, o failus, kuriuos sinchronizavimas pašalino, saugo skiltyje <strong>Ištrinti failai</strong> 30 dienų."
+      ]
+    },
+    "stop": {
+      "title": "Pristabdykite ar išjunkite",
+      "items": [
+        "<strong>Pristabdyti</strong> sustabdo viską, kas juda tarp „Nessie“ ir kompiuterio, kol paspausite <strong>Tęsti</strong>.",
+        "<strong>Išjungti</strong> sustabdo sinchronizavimą. Kompiuteryje jau esantys failai lieka ten; nieko neištrinama."
+      ]
+    },
+    "words": {
+      "title": "Ką reiškia žodžiai",
+      "items": [
+        "<strong>Atnaujinta</strong> — aplankas atitinka „Nessie“.",
+        "<strong>Sinchronizuojama</strong> — failai atnaujinami.",
+        "<strong>Reikia jūsų</strong> — kažkas laukia jūsų sprendimo.",
+        "<strong>Pristabdyta</strong> — jūs ją pristabdėte.",
+        "<strong>Sustabdyta</strong> — sinchronizavimas nebegali veikti jūsų vardu, pavyzdžiui todėl, kad pasikeitė jūsų prieiga. Paspauskite <strong>Leisti iš naujo</strong>.",
+        "<strong>Neprisijungusi</strong> — kompiuteris neprijungtas. Pakeitimai laukia abiejose pusėse.",
+        "<strong>Trūksta aplanko</strong> arba <strong>Diske nebėra vietos</strong> — ištaisykite tai kompiuteryje, ir sinchronizavimas tęsiasi."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Sinchronizavimas apima vieną komandą vienu metu ir viską, ką joje galite skaityti. Atskirų aplankų pasirinkti negalite.",
+        "Failai negali judėti tarp erdvių sinchronizuotame aplanke. Perkelkite juos „Nessie“.",
+        "Organizacijos savininkai ir administratoriai mato, kad kompiuteris sinchronizuojamas, ir gali jį išjungti, bet niekada nemato failų pavadinimų.",
+        "Viską kita apie dokumentus žr. <documents>Dokumentai</documents>."
+      ]
+    }
+  }
+}

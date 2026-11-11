@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Ce qu’est l’API",
+    "oneApi": "Nessie dispose d’une seule API HTTP. L’application web d’administration, les clients macOS et iOS et Nessie Computer sont tous des clients ordinaires de cette API, et rien de ce qu’ils peuvent faire n’est accessible autrement. Il s’agit d’une API JSON reposant sur un serveur Fastify ; ce n’est pas du GraphQL, et elle ne comporte aucun sous-ensemble « public » distinct : la surface que vos propres scripts appellent est celle que le produit appelle.",
+    "versioning": "Le chemin ne comporte aucun segment de version. Chaque route se trouve sous <code>/api</code>, à l’exception du point d’entrée MCP entrant <code>POST /mcp</code> et de quelques documents de découverte <code>/.well-known/</code>. La compatibilité est assurée en n’ajoutant que des champs, de sorte qu’un client qui ignore ce qu’il ne reconnaît pas continue de fonctionner."
+  },
+  "baseUrl": {
+    "heading": "URL de base",
+    "origin": "Nessie Cloud sert l’API à l’adresse https://api.nessie.works. L’auto-hébergement de la plateforme est réservé aux clients entreprises ; son URL de base est l’origine à laquelle leur déploiement sert l’API. L’exploitant la définit dans <code>NESSIE_API_PUBLIC_URL</code>, et c’est cette même valeur que l’API utilise lorsqu’elle doit générer sa propre URL absolue. Sur l’instance que nous exploitons, il s’agit de <code>https://api.nessie.works</code> ; une instance de développement lancée avec <code>pnpm dev</code> répond sur <code>http://localhost:5454</code>.",
+    "cors": "L’application web d’administration n’a pas la même origine que l’API : les clients navigateur sont donc soumis à une liste d’autorisations CORS (<code>NESSIE_CORS_ORIGINS</code>). Les requêtes émises par un script ou un serveur n’ont aucune origine à vérifier et ne sont pas concernées."
+  },
+  "auth": {
+    "heading": "Authentification",
+    "intro": "Chaque requête, hormis un petit ensemble de routes volontairement publiques, transporte un jeton d’accès dans l’en-tête standard :",
+    "token": "Le jeton est un JWT signé émis par l’API. Sa durée de vie est courte — trente minutes par défaut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — et c’est le seul identifiant qu’un appelant ordinaire présente. <strong>Nessie ne propose aucune clé d’API personnelle de longue durée.</strong> Si vous voulez qu’un script appelle l’API, il se connecte comme le ferait le navigateur d’une personne et renouvelle son jeton au fur et à mesure.",
+    "getting": {
+      "heading": "Obtenir un jeton",
+      "session": "<code>POST /api/auth/session</code> crée une session. La réponse contient le jeton d’accès et l’identité de l’appelant, et le jeton de renouvellement est placé dans un cookie HTTP distinct, inaccessible au JavaScript.",
+      "modes": "La manière de prouver votre identité dépend du mode de déploiement de l’instance. Une instance en mode <code>local</code> accepte une adresse e-mail et un mot de passe. Sur une instance <code>hosted</code> ou <code>selfHosted</code>, la connexion par mot de passe est refusée d’emblée avec <code>403 PASSWORD_AUTH_DISABLED</code> ; le seul accès possible est le fournisseur d’identité configuré. Ainsi, un compte ne peut jamais acquérir une seconde voie d’identité, plus faible, à côté de celle-ci."
+    },
+    "sso": {
+      "heading": "Se connecter via un fournisseur d’identité",
+      "intro": "La connexion unique repose sur un échange de code d’autorisation OAuth avec PKCE, en trois étapes. Le fournisseur d’identité de Nessie est UnlikeOtherAI, qui gère aussi la structure des organisations et des équipes que reflète une instance ; l’échange ci-dessous a la même forme pour tout fournisseur configuré.",
+      "providers": "<code>GET /api/auth/providers</code> liste les fournisseurs acceptés par cette instance, chacun avec un <code>providerId</code>, un libellé et l’indication de savoir si la page de connexion doit y rediriger automatiquement.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, avec <code>codeChallenge</code>, <code>redirectUri</code> et <code>state</code> comme paramètres de requête, répond avec <code>{{authorizeResponse}}</code>. Envoyez la personne à cette adresse.",
+      "exchange": "Le fournisseur renvoie la personne vers votre <code>redirectUri</code> avec un code. Renvoyez ce code via <code>POST /api/auth/session</code> avec <code>{{sessionBody}}</code> — les quatre éléments sont obligatoires ensemble, et un ensemble incomplet donne <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Renouveler une session",
+      "cookie": "Le jeton de renouvellement n’apparaît jamais dans le corps d’une réponse. Il est placé dans un cookie HTTP uniquement, nommé <code>nessie_refresh</code>, limité au chemin <code>/api/auth</code>, avec une durée de vie de trente jours par défaut (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Un appel à <code>POST /api/auth/refresh</code> avec ce cookie consomme celui-ci, délivre un nouveau jeton d’accès et place un nouveau cookie à sa place : les jetons tournent, de sorte qu’un jeton volé ne reste valable que jusqu’au prochain renouvellement du vrai client.",
+      "slots": "Un navigateur connecté à plusieurs comptes conserve un tel cookie par connexion, nommé <slotCookie/>, et indique celui concerné par une requête avec l’en-tête <code>x-nessie-account-slot</code>. Un client qui n’envoie pas cet en-tête vise <code>nessie_refresh</code>, ce qui suffit à un client en ligne de commande.",
+      "cookieJar": "Un client en ligne de commande a donc besoin d’un fichier de cookies. Avec <code>curl</code>, il s’agit de <code>--cookie-jar</code> sur l’appel de connexion et de <code>--cookie</code> sur le renouvellement, comme dans l’exemple détaillé ci-dessous."
+    },
+    "checked": {
+      "heading": "Ce qui est vérifié à chaque requête",
+      "body": "L’authentification ne se limite pas à une vérification de signature. Avant l’exécution d’un gestionnaire, l’API vérifie la signature et l’échéance du jeton, confirme que la session n’a pas été révoquée (à la fois par la version de jeton propre à l’utilisateur et par l’identifiant individuel de la session) et charge l’appartenance de l’appelant à l’organisation nommée dans le jeton. Une appartenance désactivée donne un <code>403</code>. Lorsque l’organisation repose sur un fournisseur d’identité externe, la situation actuelle de l’appelant est revérifiée auprès de ce fournisseur à chaque requête, plutôt que lue dans le jeton : un accès retiré en amont cesse donc de fonctionner immédiatement, et non à la prochaine expiration."
+    },
+    "other": {
+      "heading": "Identifiants qui ne sont pas des jetons de session",
+      "body": "Deux autres identifiants porteurs existent, et aucun n’est une clé à usage général. Un identifiant d’appareil vocal n’est accepté que sur les routes d’appel vocal ; un identifiant d’accès d’agent n’est accepté que sur le point d’entrée MCP. Présenter l’un d’eux ailleurs est refusé par un <code>403</code> qui nomme l’identifiant, et il n’est pas retenté comme une session plus faible — voir <mcp>MCP et outils connectés</mcp> pour la manière dont l’identifiant d’agent est délivré."
+    }
+  },
+  "envelope": {
+    "heading": "L’enveloppe des réponses",
+    "success": "Chaque réponse réussie est un objet comportant une clé <code>data</code>. Il n’existe ni tableau nu ni charge utile de premier niveau, de sorte qu’un client n’a jamais à distinguer les formes :",
+    "lists": "Les points de terminaison de liste ajoutent un objet <code>meta</code> à côté. Rien d’autre n’est jamais ajouté au premier niveau.",
+    "failures": "Les échecs utilisent eux aussi une seule forme, quelle qu’en soit l’origine :",
+    "fields": "<code>code</code> est la partie lisible par une machine, et c’est sur elle qu’il faut se fonder ; <code>message</code> s’adresse à une personne. <code>field</code> et <code>details</code> sont présents lorsque l’échec est assez précis pour être localisé. Une erreur serveur non traitée est toujours <code>500 INTERNAL_ERROR</code>, avec un message fixe : le texte de l’erreur sous-jacente est journalisé, jamais renvoyé, car il peut avoir capté des données de requête au passage.",
+    "errors": {
+      "heading": "Les codes d’erreur que vous rencontrerez en premier",
+      "columns": {
+        "status": "Statut",
+        "code": "Code",
+        "meaning": "Signification"
+      },
+      "meanings": {
+        "accountDeactivated": "L’appartenance à cette organisation a été désactivée.",
+        "authRequired": "Aucun jeton porteur, ou l’en-tête est mal formé.",
+        "internalError": "Une erreur serveur non traitée, volontairement opaque.",
+        "notFound": "Route inexistante, ou aucun enregistrement de ce type visible pour cet appelant.",
+        "rateLimited": "Un compartiment est plein. Lisez <code>Retry-After</code>.",
+        "tokenExpired": "Le jeton d’accès a dépassé son échéance. Renouvelez-le, puis réessayez.",
+        "tokenRevoked": "La session a été déconnectée, ou toutes les sessions ont été fermées de force.",
+        "validationError": "Le corps ou la requête ne correspond pas au schéma."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Pagination",
+    "keyset": "Les points de terminaison de liste se paginent avec un curseur opaque de type keyset, et non avec un décalage : des lignes sont insérées pendant qu’on lit, et avec un décalage la deuxième page répète silencieusement un enregistrement déjà affiché sur la première.",
+    "parameters": "Trois paramètres de requête sont acceptés : <code>cursor</code>, <code>limit</code> et <code>direction</code> (<code>forward</code> ou <code>backward</code>). La page par défaut comporte 25 éléments, et la limite est de 100 ; une valeur plus élevée est ramenée à cette limite plutôt que rejetée. Les points de terminaison qui trient ou filtrent aussi ajoutent <code>sort</code>, <code>order</code> et une recherche libre <code>q</code>.",
+    "meta": "La <code>meta</code> de la page vous indique où vous vous trouvez :",
+    "cursors": "<code>nextCursor</code> et <code>prevCursor</code> sont tous deux réels : Précédent et Suivant sont deux commandes qu’une personne attend. Ils sont opaques — le serveur y encode sa propre clé de tri, et un client qui analyse ou construit l’un d’eux se cassera dès qu’une liste change son ordre. <code>total</code> est présent sur la plupart des listes et omis là où le comptage n’a pas de sens, comme pour les résultats de recherche classés."
+  },
+  "rateLimits": {
+    "heading": "Limites de débit",
+    "window": "Les limites s’appliquent par fenêtre fixe et sont imposées avant même la lecture du corps de la requête. Une requête rejetée reçoit le statut <code>429</code> avec le code <code>RATE_LIMITED</code> et un en-tête <code>Retry-After</code> exprimé en secondes.",
+    "buckets": "La plupart des compartiments sont indexés par adresse IP du client ; les compartiments sensibles aux identifiants — connexion, renouvellement, nouvelle preuve du mot de passe, écritures d’identifiants MCP — conservent en plus un compteur par compte et rejettent la requête dès que <em>l’un ou l’autre</em> seuil est atteint : ainsi, une adresse qui arrose de nombreux comptes et un compte attaqué depuis de nombreuses adresses se heurtent tous deux à un mur. La connexion est limitée par défaut à 10 tentatives par IP et à 5 par adresse e-mail toutes les dix minutes ; la publication d’un message par défaut à 60 par minute ; les écritures sous <code>/api/agents</code> à 60 par minute. Chaque seuil est configurable par déploiement : traitez donc ces valeurs comme les réglages par défaut livrés, et non comme un contrat. Les contrôles de santé et les flux temps réel sont exemptés."
+  },
+  "realtime": {
+    "heading": "Temps réel",
+    "intro": "Interroger une liste en boucle n’est pas la bonne façon de suivre une conversation. Trois points de terminaison de diffusion existent à la place :",
+    "events": "<code>GET /api/events/stream</code> — événements envoyés par le serveur pour tout ce que la personne connectée peut voir.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — événements envoyés par le serveur pour un seul fil. Il respecte <code>Last-Event-ID</code> : une reconnexion reprend au lieu de recommencer.",
+    "activity": "<code>GET /api/activity</code> — une WebSocket qui transporte le fil d’activité.",
+    "token": "Les navigateurs ne peuvent pas définir d’en-têtes lors de la poignée de main WebSocket ; la route WebSocket accepte donc aussi le jeton d’accès sous forme de paramètre de requête <code>?token=</code>. C’est le seul endroit où un jeton doit figurer dans une URL ; toutes les autres routes acceptent l’en-tête."
+  },
+  "families": {
+    "heading": "Les familles de ressources",
+    "intro": "Il existe bien plus d’un millier de points de terminaison, bien trop pour les lister. Ils se regroupent en familles, et une fois le préfixe d’une famille connu, les routes individuelles sont prévisibles : une collection au préfixe, un enregistrement en dessous, et des actions nommées sous forme de sous-chemins <code>POST</code>.",
+    "columns": {
+      "family": "Famille",
+      "prefix": "Préfixe",
+      "covers": "Ce qu’elle couvre"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Définitions d’agents, leurs liaisons aux canaux, conversations, tâches à faire et statut.",
+        "family": "Agents"
+      },
+      "approvals": {
+        "covers": "La file des actions qu’un agent ne peut pas accomplir de sa propre initiative, et l’unique appel qui les résout.",
+        "family": "Approbations"
+      },
+      "audit": {
+        "covers": "La piste d’audit de l’organisation, chaînée par hachage, avec un point de terminaison de vérification. Propriétaires et administrateurs.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Connexion, renouvellement, déconnexion, identité courante, sessions propres à une personne.",
+        "family": "Authentification"
+      },
+      "calls": {
+        "covers": "Appels dans un canal, ainsi que la session, la transcription et les jetons d’appareil de l’assistant vocal.",
+        "family": "Appels et voix"
+      },
+      "channels": {
+        "covers": "Le modèle de conversation : les canaux contiennent des fils, les fils contiennent des messages, et les réponses s’imbriquent sous une racine.",
+        "family": "Canaux et fils"
+      },
+      "connectedTools": {
+        "covers": "Serveurs MCP que cette instance appelle. Voir <mcp>MCP et outils connectés</mcp>.",
+        "family": "Outils connectés"
+      },
+      "cost": {
+        "covers": "Comptabilité des jetons et des coûts, budgets et durées d’exécution ; à part, crédits et recharges. Propriétaires et administrateurs.",
+        "family": "Coûts et utilisation"
+      },
+      "executors": {
+        "covers": "Les ordinateurs sur lesquels travaillent les agents, leurs environnements, et le canal par lequel Nessie Computer se connecte.",
+        "family": "Ordinateurs"
+      },
+      "health": {
+        "covers": "Vitalité et disponibilité, toutes deux publiques. <code>/api/health/ready</code> vérifie aussi la base de données.",
+        "family": "Santé"
+      },
+      "knowledge": {
+        "covers": "Espaces de pages et de fichiers versionnés, avec commentaires, liens entrants et recherche.",
+        "family": "Connaissances"
+      },
+      "mail": {
+        "covers": "Boîtes e-mail connectées, boîtes des agents, et brouillons rédigés par un agent pour qu’une personne les approuve.",
+        "family": "Courrier"
+      },
+      "organisation": {
+        "covers": "Administration du locataire, des équipes et des appartenances, y compris les invitations.",
+        "family": "Organisation et équipes"
+      },
+      "projects": {
+        "covers": "Suivi du travail : tableaux et colonnes d’un projet, tâches sur ces tableaux, itérations sur celles-ci.",
+        "family": "Projets et tableaux"
+      },
+      "runs": {
+        "covers": "Exécutions d’agents en direct : annuler, poursuivre, relancer, lier à un ordinateur.",
+        "family": "Exécutions"
+      },
+      "search": {
+        "covers": "Recherche de messages, à l’échelle de l’organisation ou limitée à un canal.",
+        "family": "Recherche"
+      },
+      "secrets": {
+        "covers": "Stockage d’identifiants en écriture seule, avec des autorisations explicites, et valeurs de configuration en couches.",
+        "family": "Secrets et réglages"
+      },
+      "triggers": {
+        "covers": "Planifications et webhooks qui lancent le travail des agents, avec leur historique de déclenchement.",
+        "family": "Déclencheurs"
+      },
+      "uploads": {
+        "covers": "Téléverser d’abord un fichier, puis lier l’identifiant renvoyé à un message.",
+        "family": "Téléversements"
+      }
+    },
+    "rights": "Les droits sont appliqués route par route, et non famille par famille. En règle générale : le journal d’audit, le registre des coûts, les règles de politique et le plan de contrôle de l’inférence sont réservés aux propriétaires et administrateurs de l’organisation, tandis que les conversations, projets, connaissances et approbations sont ouverts à tout membre et restreints à ce que ce membre peut effectivement voir."
+  },
+  "examples": {
+    "heading": "Exemples détaillés",
+    "signIn": {
+      "heading": "Se connecter et conserver le cookie de renouvellement",
+      "intro": "Sur une instance en mode <code>local</code>, avec un mot de passe. Le jeton d’accès revient dans le corps de la réponse ; le jeton de renouvellement est placé dans le fichier de cookies.",
+      "refresh": "Lorsque le jeton expire, échangez le cookie contre un nouveau :",
+      "refreshed": "La réponse a la même forme <code>{{shape}}</code>, et le fichier de cookies contient désormais le jeton de renouvellement tourné."
+    },
+    "channels": {
+      "heading": "Lister les canaux que vous pouvez voir",
+      "filters": "Ajoutez <code>?teamId=…</code> pour ne retenir qu’une équipe, ou <code>?includeArchived=true</code> pour inclure les canaux archivés. Le <code>defaultThreadId</code> est l’endroit où vous publierez ensuite."
+    },
+    "post": {
+      "heading": "Publier un message",
+      "intro": "Un message doit comporter soit du <code>content</code>, soit au moins une pièce jointe téléversée. Envoyez une <code>Idempotency-Key</code> : une requête relancée aboutit alors au message créé par la première tentative, au lieu d’en publier une deuxième copie.",
+      "created": "Un nouveau message donne <code>201</code> :",
+      "replay": "Une relecture avec la même clé d’idempotence répond <code>200</code> avec le message d’origine et un tableau <code>pendingAgentInvites</code> vide, car la première tentative a déjà effectué les alertes et l’envoi que ce tableau décrit.",
+      "refusals": "Deux refus de cette route méritent un traitement explicite. Un contenu qui dépasse la limite de longueur du chat donne <code>413 MESSAGE_TOO_LARGE</code>, et la bonne réponse consiste à téléverser le texte sous forme de fichier. Un contenu qui ressemble structurellement à un identifiant donne <code>422 SECRET_INTERCEPTED</code> : le serveur refuse avant que le message ne soit enregistré, envoyé ou journalisé, et l’identifiant doit être placé dans <code>/api/secrets</code>."
+    }
+  }
+}

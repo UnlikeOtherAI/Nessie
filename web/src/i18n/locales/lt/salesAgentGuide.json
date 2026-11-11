@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Pardavimų tyrimų agentas paima įmonių sąrašą, kurį jau turite Docs, sužino, kas yra kiekviena iš jų, įrašo tai, ką rado, į CRM ir parašo pirmą žinutę kiekvienai, kuri verta kontakto. Žinutės laukia <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong>, kol asmuo jas perskaito ir paspaudžia Siųsti. Niekas neišeina savaime.",
+      "Šis vadovas nustato vieną agentą nuo nulio, išbando vieną įmonę kaip testą, o tada plečia. Pavyzdys — alaus daryklė „Rush“, kurios agentas tiria smuklių ir jų nuomotojų kontaktus."
+    ]
+  },
+  "pieces": {
+    "title": "Dalys ir kodėl kiekviena atskira",
+    "text": [
+      "Agentas gali daryti tik tai, ką jam suteikiate. Kiekvienas iš šių dalykų yra atskiras leidimas: vieno įjungimas niekada neįjungia kito."
+    ],
+    "terms": [
+      {
+        "term": "Agentas",
+        "meaning": "Bendras agentas su instrukcijomis šiam darbui. Tik bendras agentas gali parengti Siuntimo dėžutės žinutes."
+      },
+      {
+        "term": "Jo modelis",
+        "meaning": "DI, kuris rašo jo atsakymus. Tinka bet kuris modelis, kurį siūlo jūsų organizacija; pajėgesnis modelis daro geresnį tyrimą. Žr. <agents>Pasirinkite jo modelį</agents>."
+      },
+      {
+        "term": "Šaltinis Docs",
+        "meaning": "Aplankas, kuriame yra jūsų įmonių sąrašas, bendrinamas su agentu skiltyje <strong>Agentai su prieiga</strong>, ir jo <strong>Žinių bazė</strong> bei <strong>Skaičiuoklės</strong> įrankiai jam skaityti."
+      },
+      {
+        "term": "Tyrimo įrankiai",
+        "meaning": "<strong>Web Search</strong> ir <strong>Web Fetch</strong> skiltyje <strong>Internetas ir tyrimai</strong>, kad jis galėtų skaityti įmonių svetaines ir viešus registrus."
+      },
+      {
+        "term": "CRM įrankiai",
+        "meaning": "<strong>DeepCRM</strong> įrankiai, kurie skaito, kuria ir atnaujina įrašus bei pastabas. Jis dirba CRM kaip asmuo, kuris paprašė."
+      },
+      {
+        "term": "Kliento kanalas",
+        "meaning": "El. pašto adresas ar telefono numeris, iš kurio žinutės išeitų. Agentas turi būti pridėtas prie to kanalo."
+      },
+      {
+        "term": "Siuntimo dėžutės įrankiai",
+        "meaning": "<strong>Ruošti kliento žinutes</strong>, <strong>Skaityti grąžintas žinutes</strong> ir <strong>Perrašyti kliento žinutes</strong>. Jie deda žinutes į Siuntimo dėžutę; nė vienas neišsiunčia."
+      }
+    ],
+    "after": [
+      "Kompiuteris šiam darbui nereikalingas. Sąrašas gyvena Docs, o tyrimas vyksta internete, todėl kompiuterius palikite išjungtus, nebent darbui reikia programos, kuri veikia tik ten."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Agentas: <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Bendri</strong>, tada jo skirtukai <strong>Prieiga</strong> ir <strong>Nustatymai</strong>.",
+      "Šaltinis: <strong>Docs</strong>, aplankas su jūsų sąrašu, tada <strong>Bendrinimas ir nustatymai</strong>.",
+      "Kanalas: <strong>Administravimas</strong> › <strong>Klientai</strong>, tada kanalo puslapis.",
+      "Rezultatas: <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong> › <strong>Peržiūrėti</strong>, o įrašai — <strong>Klientai</strong> › <strong>Kontaktai</strong> ir <strong>Įmonės</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Jūsų įmonių sąrašas Docs: skaičiuoklė su viena eilute kiekvienai įmonei ir, idealiai, stabiliu ID kiekvienai eilutei. Žr. <spreadsheets>Skaičiuoklės</spreadsheets>.",
+      "Trumpas dokumentas, kuriame nurodoma, ką parduodate ir ką galite tvirtinti: produktai, ką jie daro ir ko neturite žadėti. Agento žinutės neturi sakyti nieko, ko jame nėra.",
+      "Komandos CRM. Žr. <crm>Kontaktai ir CRM</crm>.",
+      "El. pašto kanalas ar telefono numeris „Klientuose“, iš kurio išeis žinutės. Žr. <channels>Klientų kanalai</channels>.",
+      "Organizacijos savininkas ar administratorius, kurie suteiktų įrankius, kuriuos gali suteikti tik jie."
+    ]
+  },
+  "create": {
+    "title": "Sukurkite agentą",
+    "steps": [
+      "Naudokite komandos perjungiklį, kad pasirinktumėte komandą, kuriai agentas dirbs. Viskas toliau vyksta toje komandoje.",
+      "Atidarykite <strong>Administravimas</strong> › <strong>Agentai</strong> ir paspauskite <strong>Naujas agentas</strong>.",
+      "Aprašykite darbą Agento kūrėjui, pavyzdžiui: „Bendras agentas, kuris tiria smuklės iš mūsų sąrašo Docs, įrašo tai, ką randa, į CRM ir paruošia pirmą el. laišką, kurį patikrinsime. Jis niekada nieko neišsiunčia.“ Padarykite jį <strong>Bendru</strong>.",
+      "Patikrinkite vardą, instrukcijas ir modelį <strong>Juodraštyje</strong>, tada sukurkite. Agentas atsiranda skiltyje <strong>Bendri</strong>."
+    ],
+    "after": [
+      "Daugiau apie agentų kūrimą ir nustatymą: <agents>Agentai</agents>."
+    ]
+  },
+  "source": {
+    "title": "Duokite jam sąrašą iš Docs",
+    "steps": [
+      "Atidarykite <strong>Docs</strong> ir aplanką, kuriame yra sąrašas ir jūsų pasiūlymo dokumentas.",
+      "Atidarykite <strong>Bendrinimas ir nustatymai</strong>. Skiltyje <strong>Agentai su prieiga</strong> pasirinkite agentą ir palaukite, kol dings <strong>Saugoma…</strong>.",
+      "Agento skirtuke <strong>Prieiga</strong> patikrinkite, ar įjungti <strong>Žinių bazė</strong> ir <strong>Skaičiuoklės</strong> įrankiai. Be jų agentas negali atverti aplanko, kuris jam suteiktas."
+    ],
+    "after": [
+      "Bendrinkite tik vieną aplanką, kurio darbui reikia, o ne visą erdvę. Agentas mato tik tai, ką su juo bendrinate."
+    ]
+  },
+  "research": {
+    "title": "Leiskite jam tyrinėti",
+    "text": [
+      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>web</strong> ir įjunkite <strong>Web Search</strong> bei <strong>Web Fetch</strong>. To pakanka įmonių svetainėms, katalogams ir viešiems verslo registrams skaityti."
+    ],
+    "after": [
+      "Svetainei, kuriai reikia prisijungimo arba kuri neatskleidžia turinio paprastam gavimui, reikia naršyklės. Tai atskiras leidimas iš savininko ar administratoriaus: žr. <browsers>Agentai su naršyklėmis</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Leiskite jam saugoti tai, ką randa",
+    "steps": [
+      "Agento skirtuke <strong>Prieiga</strong> raskite skyrių <strong>DeepCRM</strong>.",
+      "Įjunkite grupes įrašams skaityti ir įrašams bei pastaboms kurti ir atnaujinti. Trynimą palikite išjungtą.",
+      "Įrankis, pažymėtas <strong>Išjungta, kol savininkas ar administratorius nesuteiks</strong>, reikalauja, kad vienas iš jų jį įjungtų."
+    ],
+    "after": [
+      "Agentas dirba CRM kaip asmuo, kuris jį paprašė, todėl niekada nepasiekia įrašo, kurio tas asmuo nepasiekia."
+    ]
+  },
+  "channel": {
+    "title": "Prijunkite jį prie kanalo, iš kurio išeis žinutės",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Klientai</strong> ir el. pašto kanalą ar telefono numerį, iš kurio išeis žinutės.",
+      "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong> ir jį pasirinkite. El. pašto kanale pasirinkite <strong>Pagal prašymą</strong>: „Skaito ir rengia juodraščius, kai paprašoma. Peržiūrėkite laišką ir patys paspauskite Siųsti.“ Kituose kanaluose tas pats vaidmuo vadinasi <strong>Padeda, kai paprašoma</strong>.",
+      "Paspauskite <strong>Pridėti agentą</strong>. Palikite bet kurį agentą, kuris jau atsako kanale; šis tik padeda, kai paprašoma.",
+      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>klientas</strong> ir patikrinkite, ar įjungti <strong>Ruošti kliento žinutes</strong>, <strong>Skaityti grąžintas žinutes</strong> ir <strong>Perrašyti kliento žinutes</strong>."
+    ],
+    "after": [
+      "Įrankiai ir kanalas yra du atskiri žingsniai. Jei įrankiai įjungti, bet agento nėra kanale, jis neturi iš kur ruošti žinučių.",
+      "El. pašto kanalas, kuris vis dar <strong>Tik skaitymui</strong>, šiam darbui tinka: žinutes galima parengti ir peržiūrėti. Siuntimui iš „Nessie“ vėliau reikia <strong>Aktyvuoti siuntimą</strong>, o el. paštu asmuo visada paspaudžia Siųsti."
+    ],
+    "figure": {
+      "alt": "Kanalo puslapio skiltis Agentai: kiekvienas agentas su savo vaidmeniu ir eilutė pridėti kitam su pasirinktu Padeda, kai paprašoma.",
+      "caption": "Pridėkite agentą prie kanalo su vaidmeniu, kuris tik padeda, kai paprašoma. Žmogus patvirtina bet ką, ką jis išsiųstų."
+    }
+  },
+  "brief": {
+    "title": "Duokite darbą: pirmiausia viena įmonė",
+    "text": [
+      "Rašykite agentui kanale, kuriame jis yra, arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje. Pradėkite nuo vienos įmonės, kad galėtumėte patikrinti kiekvieną žingsnį prieš patikėdami jam penkiasdešimt. Pasakykite, kur yra sąrašas, ką įrašyti, kaip rašyti ir ko nedaryti. Pavyzdžiui:"
+    ],
+    "example": "Ištirkite vieną smuklę iš sąrašo „Smuklės tyrimui“ Docs › Pardavimai, pradedant nuo pirmos eilutės. Perskaitykite mūsų pasiūlymą „Ką parduodame“ ir nieko netvirtinkite, ko jame nėra. Patikrinkite, ar smuklė vis dar veikia ir kas ją valdo, naudodamas jos svetainę ir verslo registrą. Laikykite prekės ženklą, vietą ir įmonę, kuri ją valdo, atskirai. Prieš ką nors kurdami, CRM ieškokite smuklės pagal pavadinimą, adresą ir įmonės kodą. Išsaugokite tai, ką randate, su šaltinio adresu, data, kada skaitėte, ir kiek esate tikri, o taip pat pažymėkite, ko nerandate. Tada parenkite vieną el. laišką anglų kalba, kad mes jį patikrintume, adresuotą smuklei, kurią smuklė skelbia, nebent žinote, kas jį skaito. Paminėkite eilutę, kurią naudojote. Nieko neišsiųskite.",
+    "after": [
+      "Nurodykite tikslų šaltinį. Agentas, kuriam duotas dokumentų aplankas, skaito tai, į ką jūs nukreipiate; agentas, kuriam šaltinis nenurodytas, gali rasti kitą."
+    ]
+  },
+  "run": {
+    "title": "Ką matote, kol jis dirba",
+    "items": [
+      "Pokalbyje matote, kaip agentas dirba, su kiekvienu įrankiu, kurį naudoja: <strong>Naudojamas KB Workbook Read</strong> sąrašui, <strong>Naudojamas Web Search</strong> ir <strong>Naudojamas Web Fetch</strong> tyrimui, <strong>Naudojamas DeepCRM</strong> įrašams, tada <strong>Ruošti kliento žinutes</strong>.",
+      "<strong>Pristabdyti</strong> ir <strong>Sustabdyti</strong> visada čia. Galite jam rašyti, kol jis dirba, pavyzdžiui, kad ištaisytumėte pasirinktą įmonę.",
+      "Kai baigia, jis atsako, ką rado ir kur tai išsaugojo, bei kortele su <strong>Peržiūrėti Siuntimo dėžutėje</strong>."
+    ]
+  },
+  "review": {
+    "title": "Patikrinkite tyrimą ir žinutę",
+    "steps": [
+      "Atidarykite įrašą, kurį agentas nurodo <strong>Klientuose</strong>, ir perskaitykite, ką jis išsaugojo. Patikrinkite vieną ar du faktus pagal jų šaltinius.",
+      "Paspauskite <strong>Peržiūrėti Siuntimo dėžutėje</strong> ant jo kortelės arba atidarykite <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong> › <strong>Peržiūrėti</strong>.",
+      "Atidarykite žinutę. Pirmiausia matoma žinutė, su tuo, kam ji skirta. Žemiau <strong>Kodėl ši žinutė</strong> parodo, kodėl agentas pasirinko juos, ką rado ir kokius įrodymus naudojo. Patikrinkite, ar įrodymai nurodo teisingą eilutę ir teisingą įmonę.",
+      "Pakeiskite žodžius, jei norite, tada išsiųskite, suplanuokite ar palikite asmeniui, kuris atsako tame kanale."
+    ],
+    "after": [
+      "Žodžiai netinka? <strong>Grąžinti agentui…</strong> su pastaba. Agentas ją perskaito su <strong>Skaityti grąžintas žinutes</strong> ir grąžina perrašymą, pažymėtą <strong>Perrašyta</strong>.",
+      "Įrodymai netinka, pavyzdžiui, netinkama eilutė ar įmonė? Perrašymas keičia tik temą, tekstą ir priežastį, o ne įrodymus. Paspauskite <strong>Praleisti</strong>, pasakykite agentui, kas buvo neteisinga, ir paprašykite parengti pakaitalą kaip naują užklausą, priežastyje nurodydami, kurią žinutę jis pakeičia. Senoji užklausa jau turi tą adresą ir jo dar kartą nepriims. Praleista žinutė lieka skiltyje <strong>Praleista</strong>; ji nukelta į šalį, o ne ištrinta."
+    ],
+    "figure": {
+      "alt": "Siuntimo dėžutė: parengti el. laiškai peržiūrai kairėje, vienas atidarytas dešinėje — pirmiausia laiškas, tada kodėl agentas pasirinko tą asmenį, ką jis rado ir įrodymai.",
+      "caption": "Kiekviena parengta žinutė rodo agento priežastis ir įrodymus. Praleisti, Grąžinti agentui…, Planuoti… ir Siųsti el. laišką — visi yra asmens sprendimai."
+    }
+  },
+  "learn": {
+    "title": "Ištaisykite jį vieną kartą ir išsaugokite pamoką",
+    "text": [
+      "Kai ištaisote agentą, paprašykite jo aiškiais žodžiais išsaugoti pamoką šiam darbui, pavyzdžiui: „Išsaugok tai kaip taisyklę tiriant smuklės.“ Jis ją išsaugo su <strong>Atminties išsaugojimas</strong> ir gali ją jums perskaityti; paprašykite to ir patikrinkite formuluotę.",
+      "Pamoka, išsaugota šiuo būdu bendrame kambaryje, saugoma tam agentui ir tam kambariui. Vėlesnis darbas ten gali ja remtis, net kai agento automatinis mokymasis išjungtas. Tai pastaba, kurią agentas perskaito, o ne modelio pakeitimas, ir ji nepadaro, kad agentas prisimintų kiekvieną pokalbį.",
+      "Pamokos iš bendro kambario nebūtinai išvardytos agento skirtuke <strong>Atmintis</strong> skiltyse <strong>Jūsų</strong> ar <strong>Bendra su komanda</strong>: jose rodoma, ką agentas išmoko su jumis asmeniškai ir ką jis saugo visai komandai. Tuščias skirtukas nereiškia, kad pamoka prarasta; paprašykite agento ją perskaityti. Žr. <memories>Ką jis prisimena</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Plėskite po sėkmingo bandymo",
+    "steps": [
+      "Vykdykite vieną įmonę ir patikrinkite visa: įrašą, šaltinius, žinutę ir jos įrodymus. Ištaisykite instrukcijas arba išsaugokite pamoką dėl visko, kas buvo neteisinga.",
+      "Vykdykite dar kelias, tarkime penkias, vienoje užklausoje, ir patikrinkite jas taip pat.",
+      "Tada paprašykite viso skaičiaus. Pasakykite, kiek įmonių skaičiuojasi, ir kad įmonė, kurią jis atmeta, vis tiek įrašoma su priežastimi ir pakeičiama iš to paties sąrašo."
+    ],
+    "after": [
+      "Vienas paruošimo kvietimas talpina iki 25 žinučių, o viena užklausa — iki 1 000. Paprašykite agento laikyti didelį darbą vienoje užklausoje: Siuntimo dėžutė jį tuomet rodo skiltyje <strong>Užklausos</strong> kaip vieną darbą. Žinutė adresui, kurį užklausa jau turi, nepridedama dar kartą."
+    ]
+  },
+  "quality": {
+    "title": "Kaip atrodo geras tyrimas",
+    "items": [
+      "<strong>Vieta, prekės ženklas ir įmonė laikomi atskirai.</strong> Smuklė gali turėti alaus daryklos pavadinimą ir būti valdoma kieno nors kito. Patikrinkite, kas ją valdo, prieš jį įvardydami.",
+      "<strong>Kontaktai priklauso ten, kur buvo rasti.</strong> Vietos vieša pašto dėžutė ar rezervacijų numeris priklauso vietai, o ne jos savininkui: laikykite jį su įmone, o ne asmens įraše. Jokių spėjamų adresų.",
+      "<strong>Rašykite tam, kas skaito adresą.</strong> Jei niekas nežino, kas skaito vietos pašto dėžutę, adresuokite vietą, o ne įvardytą asmenį.",
+      "<strong>Datos reiškia tai, ką sako.</strong> Data, kada įmonė buvo įregistruota, nėra data, kada jos savininkas perėmė šią vietą.",
+      "<strong>Veikia dabar, patikrinta dabar.</strong> Skaičiuoklės statusas yra senas; dabartinis meniu ar darbo laikas yra įrodymas.",
+      "<strong>Kiekvienas faktas turi šaltinį:</strong> adresą, datą, kada jis skaitytas, ir kiek agentas tikras. Taip pat užrašoma, ko jis nerado.",
+      "<strong>Atmestos įmonės saugomos.</strong> Uždarytos, dublikatai ar nepriklausančios sričiai — tyrimas ir priežastis lieka CRM.",
+      "<strong>Įrašai ieškomi prieš kuriant</strong> pagal pavadinimą, adresą ir įmonės kodą.",
+      "<strong>Žinutė tvirtina tik tai, ką parduodate</strong>, be kainų, nuolaidų ar datų, kurių nėra jūsų pasiūlymo dokumente."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Pagal prašymą",
+        "meaning": "Agento vaidmuo el. pašto kanale: jis skaito ir rengia juodraščius tik paprašytas, o žmogus paspaudžia Siųsti."
+      },
+      {
+        "term": "Tik skaitymui",
+        "meaning": "El. pašto kanalas, kurį „Nessie“ skaito, bet iš kurio dar nesiunčia. Žinučių ruošimas vis tiek veikia."
+      },
+      {
+        "term": "Peržiūrėti",
+        "meaning": "Parengta žinutė, laukianti žmogaus Siuntimo dėžutėje."
+      },
+      {
+        "term": "Pas agentą",
+        "meaning": "Žinutė, kurią grąžinote su pastaba, laukianti agento perrašymo."
+      },
+      {
+        "term": "Perrašyta",
+        "meaning": "Agento perrašymas žinutės, kurią grąžinote, laukiantis šalia jūsų pastabos."
+      },
+      {
+        "term": "Praleista",
+        "meaning": "Nukelta į šalį neišsiuntus. <strong>Peržiūrėti dar kartą</strong> ją grąžina."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Ruošimas nieko neišsiunčia. Tik asmuo, kuris gali atsakyti tame kanale, gali siųsti jo žinutes.",
+      "<strong>Patikrinti prieigą</strong> agento skirtuke <strong>Prieiga</strong> paprastais žodžiais nurodo, ką jis gali pasiekti ir kodėl.",
+      "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
+      "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>."
+    ]
+  }
+}

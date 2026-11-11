@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumentet është vendi ku ekipi juaj mban atë që shkruan: plane, shënime, fletë llogaritëse, wireframe-e dhe çdo skedar që ngarkoni. Njerëzit dhe agjentët punojnë në të njëjtët dokumente, me të njëjtat rregulla qasjeje, dhe çdo ndryshim ruhet si version ku mund të ktheheni.",
+  "sections": {
+    "find": {
+      "title": "Ku ta gjeni",
+      "items": [
+        "<strong>Dokumentet</strong> te shiriti i majtë hap Dokumentet për ekipin ku jeni. Në telefon, është <strong>Dokumentet</strong> te shiriti i poshtëm.",
+        "Dokumentet e një projekti janë edhe në projekt: hapni <strong>Projektet</strong>, zgjidhni projektin dhe hapni <strong>Dokumentet</strong>.",
+        "Dokumentet e vetë një agjenti janë nën <strong>Agjentët</strong> te Dokumentet.",
+        "Një lidhje që ju dërgon dikush për një dokument e hap atë drejtpërdrejt, nëse keni leje ta shihni."
+      ]
+    },
+    "before": {
+      "title": "Para se të filloni",
+      "text": [
+        "Nuk ka asgjë për konfiguruar. Çdo person ka <strong>Dokumentet e mia</strong> që nga fillimi, dhe çdo projekt ka dosjen e vet. Shihni vetëm dokumentet e ekipit ku jeni; ndërroni ekipin për të parë atë të një ekipi tjetër."
+      ]
+    },
+    "browse": {
+      "title": "Shfletoni dokumentet tuaja",
+      "text": [
+        "Kolona e majtë liston vendet ku ndodhen dokumentet. Hapni një prej tyre dhe dosjet e saj dhe dokumentet shfaqen pranë. Zgjidhni si t’i shihni me <strong>Pamja</strong> te shiriti i veglave:"
+      ],
+      "items": [
+        "<strong>Kolona</strong> — çdo dosje hapet në një kolonë të re në të djathtë, që gjithmonë të shihni nga erdhët.",
+        "<strong>Pema</strong> — çdo dosje në një pemë të vetme në të majtë, me dokumentin e hapur pranë.",
+        "<strong>Lista</strong> — një dosje për herë, me datën e ndryshimit, madhësinë dhe llojin e çdo elementi."
+      ],
+      "after": [
+        "<strong>Rendit</strong> e rendit një dosje sipas emrit, datës së ndryshimit, datës së krijimit, madhësisë ose llojit. Shiriti në fund numëron çfarë ka në dosje dhe tregon sa nga hapësira e organizatës suaj është përdorur."
+      ]
+    },
+    "places": {
+      "title": "Të fundit, Të ndara me mua, Dokumentet e mia, Agjentët dhe hapësirat",
+      "items": [
+        "<strong>Të fundit</strong> — çfarë redaktuat më së fundmi ju dhe ekipi juaj, më i riu i pari.",
+        "<strong>Të ndara me mua</strong> — dokumentet që të tjerët ua ndanë direkt me ju. Numri pranë tij i numëron.",
+        "<strong>Dokumentet e mia</strong> — dokumentet tuaja. Vetëm ju i shihni, dhe kushdo me të cilin i ndani.",
+        "<strong>Projektet</strong> — një dosje për çdo projekt ku jeni. E sheh gjithë projekti.",
+        "<strong>Agjentët</strong> — dokumentet që mban çdo agjent. Personat që mund ta shohin agjentin mund t’i lexojnë ato.",
+        "<strong>Hapësirat</strong> — dosje të përbashkëta për një grup personash, si një për gjithë kompaninë."
+      ]
+    },
+    "spaces": {
+      "title": "Krijoni një hapësirë",
+      "text": [
+        "Një hapësirë është një dosje e përbashkët me qasjen e vet. Përdoreni për dokumente që i takojnë një grupi, jo një projekti ose një personi."
+      ],
+      "steps": [
+        "Hapni Dokumentet dhe zgjidhni <strong>Të re</strong> → <strong>Hapësirë…</strong>, ose shtypni <strong>+</strong> pranë <strong>Hapësirave</strong> në pemë.",
+        "Jepini një <strong>Emër</strong>.",
+        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekti</strong> për gjithë një projekti. Hapësirat <strong>Private</strong>, <strong>Ekipi</strong> dhe <strong>Kanali</strong> janë të hapura vetëm për personat dhe agjentët që shtoni.",
+        "Shënoni çdo <strong>Agjent</strong> që duhet të mund të lexojë dhe të shkruajë në të.",
+        "Shtypni <strong>Krijo hapësirën</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Ndryshoni kush është në një hapësirë",
+      "text": [
+        "Hapni hapësirën dhe shtypni <strong>Ndarja &amp; cilësimet</strong> (butoni me rrëshqitës te shiriti i veglave), ose zgjidhni <strong>Ndarja &amp; cilësimet…</strong> nga menuja e saj. Aty ndryshoni emrin, përshkrimin dhe dukshmërinë, shtoni ose hiqni <strong>Persona me qasje</strong> dhe <strong>Agjentët me qasje</strong>, dhe ndizni <strong>Kufizo redaktimin</strong> që vetëm personat që listoni të mund të ndryshojnë diçka; të tjerët mund ta lexojnë akoma. Çdo ndryshim ruhet sapo e bëni."
+      ]
+    },
+    "create": {
+      "title": "Krijoni një dokument, fletë llogaritëse ose wireframe",
+      "steps": [
+        "Hapni dosjen ku duhet të shkojë.",
+        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Fletë llogaritëse</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
+        "Shkruani një titull. Një dokument i ri hapet në redaktues; një fletë llogaritëse ose wireframe hapet gati për përdorim."
+      ],
+      "after": [
+        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për secilën prej tyre."
+      ]
+    },
+    "write": {
+      "title": "Shkruani dhe publikoni një dokument",
+      "steps": [
+        "Hapni dokumentin dhe shtypni <strong>Redakto</strong>.",
+        "Shkruani. Titujt, listat, tabelat, lidhjet dhe imazhet funksionojnë të gjitha, dhe ndryshimet ruhen ndërsa shkruani.",
+        "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin."
+      ],
+      "items": [
+        "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë.",
+        "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
+        "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
+        "<strong>Bashkëngjitjet.</strong> <strong>Shto bashkëngjitje</strong> në fund të një dokumenti shton një skedar tek ai, pa e vendosur në dosje.",
+        "<strong>Asistenti.</strong> Butoni <strong>Asistenti</strong> në të djathtën e sipërme hap një agjent pranë dokumentit. Ai lexon dokumentin ku jeni dhe mund ta redaktojë për ju, përmes të njëjtit Redakto dhe ruajtjes që përdorni ju."
+      ]
+    },
+    "files": {
+      "title": "Ngarkoni skedarë dhe hapini ato",
+      "steps": [
+        "Hapni një dosje dhe zgjidhni <strong>Të re</strong> → <strong>Ngarko…</strong>, ose tërhiqni skedarë nga kompjuteri juaj mbi dosjen.",
+        "Shikoni progresin e ngarkimit në fund të dosjes. Mund të ngarkoni deri në 500 skedarë, dhe 5 GB, në një herë."
+      ],
+      "items": [
+        "<strong>Paraparjet.</strong> PDF-të, imazhet, videot, audio dhe skedarët tekst hapen në Dokumentet. Skedarët e zyrës, librat dhe skedarët e tjerë të gjatë hapen si një paraparje tekst e lexueshme që mund ta kërkoni; shkarkoni skedarin për paraqitjen e tij origjinale.",
+        "<strong>Skedarët e fletëve llogaritëse.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një fletë llogaritëse që mund ta redaktoni këtu. Shihni <spreadsheets>Fletët llogaritëse</spreadsheets>.",
+        "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
+        "<strong>Një version i ri i një skedari.</strong> Zgjidhni <strong>Ngarko version të ri…</strong> nga menuja e skedarit. Versionet e vjetra mbeten në historikun e tij.",
+        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>Shiko përmbajtjen e arkivit</strong>. <strong>Hiq nga arkivi</strong> i vendos në një dosje të re pranë tij."
+      ],
+      "after": [
+        "Kërkimi lexon tekstin e asaj që ngarkoni. <strong>Informacioni</strong> i një skedari thotë nëse është <strong>E kërkueshme</strong> tani, dhe pse jo kur nuk është — për shembull, një draft, një imazh pa tekst, ose një skedar shumë i madh për t’u lexuar."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe-et",
+      "text": [
+        "Një wireframe është një skicë e klikueshme e një faqeje interneti ose aplikacioni: faqe mes të cilave mund të klikoni, të vizatuara si <strong>Kartela</strong> ose <strong>Rreshta</strong>. Zgjidhni <strong>Të re</strong> → <strong>Wireframe</strong>, pastaj shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshohet; një agjent e redakton atë në një bisedë që shihni vetëm ju, dhe këdo që e hap wireframe-in sheh rezultatin e ruajtur. <strong>Shkarko .wf.zip</strong> e eksporton, dhe ngarkimi i atij skedari e kthen si wireframe të redaktueshëm."
+      ]
+    },
+    "versions": {
+      "title": "Kthehuni te një version më i hershëm",
+      "steps": [
+        "Hapni menunë e dokumentit dhe zgjidhni <strong>Historiku i versioneve</strong>, ose shtypni butonin e orës në fund të një dokumenti të hapur.",
+        "Zgjidhni një version. Dy kolonat tregojnë çfarë thoshte ai dhe çfarë thotë dokumenti tani, me ndryshimet të shënuara.",
+        "Shtypni <strong>Rikthe si version të ri</strong> për ta sjellë përsëri. Teksti aktual mbetet edhe në historik, kështu që asgjë nuk humbet."
+      ],
+      "after": [
+        "<strong>Emërto këtë version…</strong> nga menuja e redaktimit të një dokumenti i jep emër versionit aktual, që lista të ketë kuptim edhe një muaj më vonë. Historiku i një skedari ju lejon të shkarkoni çdo version më të hershëm."
+      ]
+    },
+    "comments": {
+      "title": "Komentet dhe shënimet",
+      "items": [
+        "<strong>Komentet</strong> ndodhen nën dokument. Shkruani te <strong>Shto një koment…</strong>, përgjigjuni, reagoni, dhe <strong>Zgjidh</strong> një fije kur të mbarojë; <strong>Rihap</strong> e kthen.",
+        "<strong>Shënimet</strong> i takojnë një pasazhi. Zgjidhni pak tekst dhe shtypni <strong>Shto shënim</strong>; pasazhi mbetet i theksuar. Nëse dikush e fshin më vonë atë tekst, shënimi mbetet në listë, i shënuar si i braktisur."
+      ],
+      "after": [
+        "Agjentët lexojnë komentet dhe shënimet, dhe mund t’i shkruajnë, kështu që mund t’i lini një shënim agjentit mbi fjalinë e saktë që keni parasysh."
+      ]
+    },
+    "sharing": {
+      "title": "Kush mund të shohë çfarë",
+      "text": [
+        "Ku ndodhet një dokument vendos kush mund ta shohë. Hapni <strong>Informacioni</strong>, ose <strong>Ndarja…</strong> në menunë e tij, për të parë përgjigjen për çdo dokument me fjalë të thjeshta."
+      ],
+      "items": [
+        "<strong>Dokumentet e mia</strong> — vetëm ju, plus kushdo me të cilin ndani një dokument.",
+        "<strong>Dokumentet e një projekti</strong> — gjithë projekti. Për të ndryshuar kush i sheh, ndryshoni anëtarët e projektit; nuk ka ndarje të veçantë.",
+        "<strong>Një hapësirë</strong> — personat që lejojnë dukshmëria dhe cilësimet e saj.",
+        "<strong>Dokumentet e një agjenti</strong> — personat që mund ta shohin atë agjent."
+      ]
+    },
+    "share": {
+      "title": "Ndani një dokument nga Dokumentet e mia",
+      "steps": [
+        "Klikoni me butonin e djathtë mbi dokumentin, skedarin ose dosjen dhe zgjidhni <strong>Ndarja…</strong>.",
+        "Zgjidhni një person te <strong>Shto një person…</strong>.",
+        "Zgjidhni <strong>Mund ta shohë</strong> për ta lejuar ta lexojë dhe shkarkojë, ose <strong>Mund ta redaktojë</strong> për ta lejuar ta ndryshojë edhe atë.",
+        "Shtypni <strong>Gati</strong>. E shohin menjëherë te <strong>Të ndara me mua</strong>; askush nuk duhet ta miratojë."
+      ],
+      "after": [
+        "Dikush që mund ta redaktojë dokumentin tuaj akoma nuk mund ta ndajë, zhvendosë, publikojë ose fshijë. Ndryshimet e tij ruhen si versione me emrin e tij, dhe ju i publikoni. Ndarja e një dosjeje ndan çdo gjë brenda saj, përfshirë atë që shtohet më vonë. Dokumentet e ndara nuk shfaqen në kërkimin e personit tjetër."
+      ]
+    },
+    "links": {
+      "title": "Dërgoni një lidhje",
+      "text": [
+        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Një lidhje nuk jep kurrë qasje: vetëm personat që e shohin tashmë dokumentin mund ta hapin."
+      ]
+    },
+    "organise": {
+      "title": "Riemërto, zhvendos dhe fshi",
+      "text": [
+        "Klikoni me butonin e djathtë mbi çdo dokument ose dosje — ose shtypni butonin <strong>⋯</strong>, ose mbajeni në një ekran me prekje — për menunë e tij."
+      ],
+      "items": [
+        "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është.",
+        "<strong>Zhvendos te…</strong> hap një zgjedhës dosjesh. Mund të tërhiqni elemente edhe mbi një dosje. Nëse zhvendosja do të ndryshonte kush e sheh, Nessie ju thotë kush do ta shohë më pas dhe pyet së pari.",
+        "<strong>Fshi</strong> pyet një herë për një dokument të vetëm ose një dosje të vogël. Fshirja e një dosjeje me më shumë brenda, ose e disa elementeve njëherësh, pyet edhe një herë, sepse fshin çdo gjë brenda për të gjithë. Fshirja nuk mund të zhbëhet."
+      ]
+    },
+    "bulk": {
+      "title": "Shkarkoni, zhvendosni ose fshini disa njëherësh",
+      "steps": [
+        "Hapni dosjen dhe shtypni <strong>Zgjidh dokumentet</strong>.",
+        "Shënoni elementet që doni, ose <strong>Zgjidh të gjitha</strong>.",
+        "Shtypni <strong>Shkarko ZIP</strong>, <strong>Zhvendos te…</strong> ose <strong>Fshi</strong>."
+      ],
+      "after": [
+        "Një ZIP mban deri në 500 elemente dhe 60 MiB. Dosjet vijnë me gjithçka brenda që mund ta shihni. Dokumentet vijnë si Markdown ose HTML, fletët llogaritëse si .xlsx, wireframe-et si .wf.zip, dhe skedarët ashtu si u ngarkuan. Nëse një element dështon të zhvendoset ose fshihet, të tjerët mbeten të kryera dhe mund t’i riprovoni pjesën e mbetur."
+      ]
+    },
+    "phone": {
+      "title": "Në telefonin tuaj",
+      "text": [
+        "Dokumentet funksionon njësoj në telefon. Dosjet hapen një për herë; <strong>Të re</strong> → <strong>Ngarko…</strong> shton foto dhe skedarë nga telefoni në dosjen ku jeni, dhe <strong>Ndaj lidhjen</strong> dërgon një dokument përmes fletës së ndarjes të telefonit."
+      ]
+    },
+    "project": {
+      "title": "Dokumentet e një projekti",
+      "text": [
+        "Çdo projekt ka dosjen e vet të dokumenteve, e shfaqur te projekti nën <strong>Dokumentet</strong> dhe te Dokumentet nën <strong>Projektet</strong>. Është e njëjta dosje në të dy vendet. Gjithë projekti mund të lexojë dhe shkruajë në të, dhe po kështu agjentët që punojnë në projekt."
+      ]
+    },
+    "agents": {
+      "title": "Agjentët dhe dokumentet",
+      "text": [
+        "Agjentët përdorin Dokumentet ashtu si njerëzit, dhe nuk shohin kurrë më shumë se u lejohet: një agjent lexon një hapësirë vetëm kur dukshmëria ose cilësimet e saj e lejojnë të hyjë."
+      ]
+    },
+    "agentsRead": {
+      "title": "Kërkoni një agjenti të lexojë ose shkruajë",
+      "text": [
+        "Në një bisedë, kërkojini një agjenti të gjejë, lexojë, përmbledhë ose shkruajë një dokument. Ai kërkon në dokumentet që mund t’i lexojë, i hap dhe përgjigjet nga ato. Kur shkruan një dokument të ri, një dritare shfaq tekstin që mbërrin ndërsa e shkruan agjenti; shtypni <strong>Fshih</strong> për të punuar ndërkohë që ai mbaron, ose <strong>Ndalo — asgjë nuk ruhet</strong> për ta anuluar. Kur ruhet, <strong>Hap dokumentin</strong> ju çon te ai."
+      ]
+    },
+    "agentsReview": {
+      "title": "Shqyrtoni çfarë ndryshoi një agjent",
+      "text": [
+        "Një dokument që hartoi një agjent shënohet <strong>Draft i agjentit</strong>, dhe shiriti i veglave të dosjes shfaq <strong>Kërkon shqyrtim</strong> me numrin që pret. Hapeni dhe shtypni <strong>Shqyrto ndryshimet</strong> për të parë çfarë ndryshoi, <strong>Kërko ndryshime</strong> për t’i thënë agjentit në një koment, ose <strong>Publiko</strong>. Çdo redaktim që bën një agjent është një version, kështu që gjithmonë mund të rikthesh një më të hershëm."
+      ]
+    },
+    "agentsLive": {
+      "title": "Shikoni kush është në një dokument",
+      "text": [
+        "Kur të tjerët — persona ose agjentë — kanë të njëjtin dokument ose fletë llogaritëse të hapur, fotografitë e tyre shfaqen në krye, dhe vendi i tyre në tekst shënohet. Kaloni mbi një fotografi për të parë ku ndodhen."
+      ]
+    },
+    "triggers": {
+      "title": "Thuajini një agjenti kur ndryshon një dokument",
+      "text": [
+        "Një agjent mund të shqyrtojë dokumentet e një projekti sa herë që dikush i ruan — duke kontrolluar një kontratë, duke përditësuar një përmbledhje ose duke i thënë një kanali çfarë ndryshoi."
+      ],
+      "steps": [
+        "Te Dokumentet e një projekti, ose në një hapësirë që e sheh gjithë organizata, klikoni me butonin e djathtë mbi një dosje, dokument ose skedar dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>.",
+        "Zgjidhni agjentin dhe kanalin ku raporton.",
+        "Zgjidhni çfarë e zgjon: dokumentet, skedarët ose të dyja, te <strong>Çdo ruajtje</strong> ose vetëm te <strong>Një publikim</strong>.",
+        "Caktoni <strong>Dritaren e qetë</strong>: sa pret agjenti pas ruajtjes së parë, që një grumbull redaktimesh të bëhet një shqyrtim.",
+        "Shkruani <strong>Udhëzimet</strong> e agjentit dhe ruajeni."
+      ],
+      "after": [
+        "Dokumenti tregon atëherë <strong>Dërguar te</strong> agjenti për shqyrtim, dhe <strong>Shqyrtuar nga</strong> pasi e ka parë; <strong>Hap fijen e shqyrtimit</strong> në menunë e tij e hap bisedën. E pezulloni ose e ndryshoni te <strong>Admin</strong> → <strong>Automatizimet</strong>. Agjenti nuk zgjohet kurrë nga redaktimet e veta, dhe fletët llogaritëse nuk e zgjojnë."
+      ]
+    },
+    "sync": {
+      "title": "Mbani një kopje në kompjuterin tuaj",
+      "text": [
+        "Me aplikacionin Nessie Computer, një dosje në kompjuterin tuaj mund të mbajë një kopje të dokumenteve të ekipit tuaj që mbetet në hap në të dy drejtimet. Shihni <folderSync>Sinkronizo dokumentet me kompjuterin tuaj</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Çfarë do të thonë fjalët",
+      "items": [
+        "<strong>Draft</strong> — nuk është publikuar ende. Kërkimi e gjen kur të publikohet.",
+        "<strong>Draft i agjentit</strong> — një agjent e shkroi ose e ndryshoi, dhe një person nuk e ka shqyrtuar ende.",
+        "<strong>Kërkon shqyrtim</strong> — drafte agjentësh në këtë dosje që presin ju.",
+        "<strong>E kërkueshme</strong> — kërkimi mund ta gjejë. <strong>Duke indeksuar…</strong> do të thotë se po lexohet; <strong>Pa indeksim</strong> thotë pse nuk mund të gjendet.",
+        "<strong>Mund ta shohë</strong> / <strong>Mund ta redaktojë</strong> — çfarë mund të bëjë dikush me të cilin keni ndarë.",
+        "<strong>Sinkronizuar te</strong> — një kopje e këtyre dokumenteve mbahet në një kompjuter."
+      ]
+    },
+    "good": {
+      "title": "Dobi për të ditur",
+      "items": [
+        "Dokumentet i përkasin një ekipi. Asgjë nga një ekip tjetër nuk shfaqet këtu, edhe për pronarët dhe administratorët e organizatës.",
+        "Një dokument i fshirë nuk mund të rikthehet. Një i arkivuar zhduket nga dosja e vet, por versionet e tij ruhen.",
+        "Agjentët ndjekin të njëjtën qasje si njerëzit. Një agjent që nuk lejohet në një hapësirë nuk mund të lexojë atë që ka brenda, kushdo që e kërkon.",
+        "Aplikacionet e lidhura AI si ChatGPT dhe Claude mund t’i lexojnë dhe redaktojnë dokumentet tuaja si ju. Shihni <connect>Lidh ChatGPT dhe Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumentet te pamja Kolona: Shfletoj, Dokumentet e mia dhe dosja e menusë Pranverë, të vendosura njëra pranë tjetrës.",
+      "caption": "Kolona: çdo dosje hapet pranë asaj nga erdhët."
+    },
+    "tree": {
+      "alt": "Dokumentet te pamja Pemë, me dokumentin Plani i lansimit të hapur pranë pemës së dosjeve.",
+      "caption": "Pema: çdo dosje në të majtë, dokumenti i hapur në të djathtë."
+    },
+    "list": {
+      "alt": "Pamja Listë e një dosjeje, me datën e ndryshimit, madhësinë dhe llojin për çdo element.",
+      "caption": "Lista: një dosje, me data, madhësi dhe lloje."
+    },
+    "newSpace": {
+      "alt": "Dialogu Krijo një hapësirë me Emrin, zgjedhjet e Dukshmërisë dhe Agjentët.",
+      "caption": "Krijo një hapësirë: një emër, kush mund ta shohë dhe cilët agjentë mund të punojnë në të."
+    },
+    "newMenu": {
+      "alt": "Menuja Të re: Dosje, Dokument, Fletë llogaritëse, Wireframe dhe Ngarko.",
+      "caption": "Të re shton një dosje, dokument, fletë llogaritëse ose wireframe, ose ngarkon skedarë."
+    },
+    "archive": {
+      "alt": "Përmbajtja e një arkivi e listuar në një dialog, me një buton Hiq nga arkivi.",
+      "caption": "Shikoni brenda një arkivi, pastaj hiqeni nga arkivi në një dosje pranë tij."
+    },
+    "versions": {
+      "alt": "Historiku i versioneve që krahason një version më të hershëm të Planit të lansimit me atë aktual.",
+      "caption": "Historiku i versioneve shënon çfarë ndryshoi. Rikthe si version të ri sjell përsëri një më të hershëm."
+    },
+    "share": {
+      "alt": "Dialogu i Ndarjes për Planin e lansimit, me një person që mund ta redaktojë.",
+      "caption": "Ndaj nga Dokumentet e mia: zgjidhni një person dhe nëse mund ta shohë ose redaktojë."
+    },
+    "menu": {
+      "alt": "Menuja e një dokumenti: Hap, Redakto, Informacioni, Ndarja, Historiku i versioneve, Riemërto, Zhvendos te, Kopjo lidhjen dhe Fshi.",
+      "caption": "Klikoni me butonin e djathtë mbi çdo dokument ose dosje për menunë e tij."
+    },
+    "select": {
+      "alt": "Elemente të zgjedhura në një dosje, me dy elemente të shënuara dhe butonat Shkarko ZIP, Zhvendos te dhe Fshi.",
+      "caption": "Zgjidhni dokumentet: shkarkoni një ZIP, zhvendosni ose fshini disa njëherësh."
+    },
+    "phoneFolder": {
+      "alt": "Një dosje dokumentesh në telefon.",
+      "caption": "Një dosje në telefon."
+    },
+    "phoneDocument": {
+      "alt": "Një dokument i hapur në telefon, me Ndaj lidhjen lart dhe Redakto poshtë.",
+      "caption": "Një dokument në telefon, me Ndaj lidhjen."
+    },
+    "project": {
+      "alt": "Dokumentet e një projekti, me dosjet e tij në menunë e projektit dhe një dosje bosh gati për skedarë.",
+      "caption": "Dokumentet e një projekti: e njëjta dosje si te Dokumentet, brenda projektit."
+    }
+  }
+}

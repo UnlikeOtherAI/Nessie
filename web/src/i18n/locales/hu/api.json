@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Mi az API",
+    "oneApi": "A Nessie-nek egyetlen HTTP API-ja van. Az admin webalkalmazás, a macOS- és iOS-kliensek és a Nessie Computer mind szokásos kliensei, és semmit nem lehet elérni másként. Ez egy JSON API, amely egy Fastify-szerveren fut; nem GraphQL, és nincs külön „nyilvános” része: amit a saját szkriptjei hívnak, ugyanaz, amit a termék is hív.",
+    "versioning": "Az útvonalakban nincs verziószegmens. Minden útvonal a <code>/api</code> alatt van, kivéve a bejövő MCP-végpontot, a <code>POST /mcp</code> címen, és néhány <code>/.well-known/</code> felfedező dokumentumot. A kompatibilitást úgy tartjuk fenn, hogy csak mezőket adunk hozzá, így a kliens, amely a fel nem ismert adatokat figyelmen kívül hagyja, tovább működik."
+  },
+  "baseUrl": {
+    "heading": "Alap URL",
+    "origin": "A Nessie Cloud az API-t a https://api.nessie.works címen szolgálja ki. A platform saját üzemeltetése vállalati ügyfeleknek szól; annak alap URL-je az a forrás, amelyen a telepítésük az API-t kiszolgálja — az üzemeltető a <code>NESSIE_API_PUBLIC_URL</code> értékkel állítja be, és ugyanezt az értéket használja az API, amikor saját abszolút URL-t kell létrehoznia. Az általunk futtatott példányon ez a <code>https://api.nessie.works</code>; a <code>pnpm dev</code> parancsal indított fejlesztői példány a <code>http://localhost:5454</code> címen válaszol.",
+    "cors": "Az admin webalkalmazás más forrásból érkezik, mint az API, ezért a böngészős kliensekre CORS-engedélyezési lista vonatkozik (<code>NESSIE_CORS_ORIGINS</code>). A szkriptektől vagy szerverektől érkező kérések nem rendelkeznek ellenőrizhető forrással, ezért ezekre ez nem vonatkozik."
+  },
+  "auth": {
+    "heading": "Hitelesítés",
+    "intro": "Minden kérés, a néhány szándékosan nyilvános útvonal kivételével, hozzáférési tokent hordoz a szokásos fejlécben:",
+    "token": "A token az API által kiállított, aláírt JWT. Rövid életű — alapértelmezetten harminc perc (<code>NESSIE_AUTH_TOKEN_TTL</code>) —, és ez az egyetlen hitelesítő adat, amelyet egy szokásos hívó valaha bemutat. <strong>A Nessie-nek nincsenek hosszú életű személyes API-kulcsai.</strong> Ha egy szkriptnek hívnia kell az API-t, ugyanúgy jelentkezik be, ahogy egy személy böngészője, és a munka során megújítja a tokenjét.",
+    "getting": {
+      "heading": "Token kérése",
+      "session": "A <code>POST /api/auth/session</code> munkamenetet hoz létre. Válaszában a hozzáférési token és a hívó azonosítója érkezik, a megújítási token pedig külön, csak HTTP-n elérhető sütiben van beállítva.",
+      "modes": "Az, hogy hogyan igazolja magát, attól függ, hogyan van telepítve a példány. A <code>local</code> módban futó példány e-mail-címet és jelszót fogad el. <code>hosted</code> vagy <code>selfHosted</code> példánynál a jelszavas bejelentkezés egyszerűen elutasításra kerül a <code>403 PASSWORD_AUTH_DISABLED</code> válasszal, és az egyetlen belépési mód a beállított identitásszolgáltató, így a fiók soha nem kaphat mellette második, gyengébb azonosítási utat."
+    },
+    "sso": {
+      "heading": "Bejelentkezés identitásszolgáltatón keresztül",
+      "intro": "Az egyszeri bejelentkezés (SSO) egy OAuth engedélyezési kódcsere PKCE-vel, három lépésben. A Nessie saját identitásszolgáltatója az UnlikeOtherAI, amely az a szervezeti és csapatstruktúra is, amelyet egy példány tükröz; az alábbi csere alakja bármely beállított szolgáltatónál ugyanaz.",
+      "providers": "A <code>GET /api/auth/providers</code> megmondja, mely szolgáltatókat fogadja el ez a példány; mindegyik <code>providerId</code>-val, címkével és azzal együtt, hogy a bejelentkezési oldal automatikusan átirányítson-e rá.",
+      "authorize": "A <code>GET /api/auth/providers/:providerId/authorize</code> végpont a <code>codeChallenge</code>, <code>redirectUri</code> és <code>state</code> lekérdezési paraméterekkel a <code>{{authorizeResponse}}</code> választ adja. Küldje oda a személyt.",
+      "exchange": "A szolgáltató egy kóddal visszaküldi a <code>redirectUri</code> címre. Ezt küldje vissza a <code>POST /api/auth/session</code> végpontnak a <code>{{sessionBody}}</code> adattal — mind a négy mező együtt kötelező, és egy hiányos készlet <code>400 EXTERNAL_AUTH_INCOMPLETE</code> hibát eredményez."
+    },
+    "renewing": {
+      "heading": "Munkamenet megújítása",
+      "cookie": "A megújítási token soha nincs a válasz törzsében. <code>nessie_refresh</code> nevű, csak HTTP-n elérhető sütiben van beállítva, amely a <code>/api/auth</code> útvonalra korlátozott, alapértelmezetten harminc napig érvényes (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). A <code>POST /api/auth/refresh</code> hívása ezzel a sütivel felhasználja azt, új hozzáférési tokent állít ki, és új sütit állít be a helyére — a tokenek rotálnak, így egy ellopott token csak addig használható, amíg a valódi kliens legközelebb meg nem újítja.",
+      "slots": "A több fiókba bejelentkezett böngésző minden bejelentkezéshez egy ilyen sütit tart, <slotCookie/> néven, és az <code>x-nessie-account-slot</code> fejléccel jelzi, melyikről szól a kérés. Az a kliens, amely nem küld ilyen fejlécet, a <code>nessie_refresh</code> sütire hivatkozik, ami parancssori klienshez teljesen elég.",
+      "cookieJar": "Egy parancssori kliensnek tehát sütitárra van szüksége. A <code>curl</code>-lel ez a bejelentkezési hívásnál a <code>--cookie-jar</code>, a megújításnál a <code>--cookie</code> kapcsoló, ahogy az alábbi példában látszik."
+    },
+    "checked": {
+      "heading": "Mit ellenőriz minden kérés",
+      "body": "A hitelesítés nemcsak aláírás-ellenőrzés. Mielőtt egy kezelő lefut, az API ellenőrzi a token aláírását és lejáratát, megerősíti, hogy a munkamenetet nem vonták vissza (mind a felhasználó szintű tokenverzió, mind az egyes munkamenet-azonosító alapján), és betölti a hívó tagságát abban a szervezetben, amelyet a token megnevez. A deaktivált tagság <code>403</code> választ eredményez. Ha a szervezet külső identitásszolgáltatóval működik, a hívó aktuális állapotát kérésenként újra ellenőrizzük ennél a szolgáltatónál, a tokenből olvasás helyett, így a feljebb visszavont hozzáférés azonnal megszűnik, nem csak a következő lejáratkor."
+    },
+    "other": {
+      "heading": "Nem munkamenet-tokenek hitelesítő adatai",
+      "body": "Két másik hordozó hitelesítő adat létezik, és egyik sem általános célú kulcs. Egy hangeszköz-hitelesítő adatot csak a hanghívási útvonalakon fogadunk el; egy ügynök-hozzáférési hitelesítő adatot csak az MCP-végponton. Bármely más helyen történő bemutatása <code>403</code> választ eredményez, amely megnevezi a hitelesítő adatot, és nem próbálkozunk vele gyengébb munkamenetként — az ügynök hitelesítő adatának kiadásáról lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>."
+    }
+  },
+  "envelope": {
+    "heading": "A válasz burkolója",
+    "success": "Minden sikeres válasz egy <code>data</code> kulccsal rendelkező objektum. Nincs csupasz tömb és nincs felső szintű adat a gyökérben, így a kliensnek soha nem kell alakfelismerést végeznie:",
+    "lists": "A listavégpontok a <code>meta</code> objektumot is hozzáteszik. A felső szinten soha semmi más nem kerül hozzá.",
+    "failures": "A hibák is egy alakot használnak, bármi okozta is őket:",
+    "fields": "A <code>code</code> a gépi olvasható rész, és ez alapján érdemes elágazni; a <code>message</code> az embereknek szól. A <code>field</code> és a <code>details</code> akkor szerepel, ha a hiba elég konkrét a helyének megjelöléséhez. A kezeletlen szerverhiba mindig <code>500 INTERNAL_ERROR</code> rögzített üzenettel; a mögöttes hibaszöveg naplózódik, de soha nem kerül vissza, mert előfordulhat, hogy kérésadatot tartalmaz.",
+    "errors": {
+      "heading": "Az első hibakódok, amelyekkel találkozik",
+      "columns": {
+        "status": "Állapot",
+        "code": "Kód",
+        "meaning": "Jelentés"
+      },
+      "meanings": {
+        "accountDeactivated": "Ennek a szervezetnek a tagsága deaktiválva lett.",
+        "authRequired": "Nincs hordozó token, vagy a fejléc hibás.",
+        "internalError": "Kezeletlen szerverhiba, szándékosan átláthatatlan.",
+        "notFound": "Nincs ilyen útvonal, vagy nincs ilyen rekord, amelyet ez a hívó láthat.",
+        "rateLimited": "Egy korlát betelt. Olvassa el a <code>Retry-After</code> fejlécet.",
+        "tokenExpired": "A hozzáférési token lejárt. Frissítse, majd próbálja újra.",
+        "tokenRevoked": "A munkamenetből kijelentkeztek, vagy minden munkamenetet kényszerítetten lezártak.",
+        "validationError": "A törzs vagy a lekérdezés nem felelt meg a sémának."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Lapozás",
+    "keyset": "A listavégpontok átlátszatlan kurzorral lapoznak, nem eltolással — az olvasás közben sorok kerülnek be, és eltolással a második oldal csendben megismétel egy rekordot, amelyet az első oldal már megmutatott.",
+    "parameters": "Három lekérdezési paraméter fogadható el: <code>cursor</code>, <code>limit</code> és <code>direction</code> (<code>forward</code> vagy <code>backward</code>). Az alapértelmezett oldalméret 25, a felső határ 100; a nagyobb érték le lesz szorítva, nem utasítjuk el. Azok a végpontok, amelyek rendeznek vagy szűrnek is, a <code>sort</code>, <code>order</code> és a szabad szöveges <code>q</code> paramétert adják hozzá.",
+    "meta": "Az oldal <code>meta</code> adata megmondja, hol tart:",
+    "cursors": "A <code>nextCursor</code> és a <code>prevCursor</code> valódi mindkettő: az Előző és a Következő is olyan vezérlő, amelyet az emberek várnak. Átlátszatlanok — a szerver a saját rendezési kulcsát kódolja beléjük, és egy kliens, amely ezeket feldolgozza vagy összerakja, elromlik, amint a lista megváltoztatja a rendezését. A <code>total</code> a legtöbb listán megvan, de ott elhagyjuk, ahol a számolás nem értelmes, például rangsorolt keresési találatoknál."
+  },
+  "rateLimits": {
+    "heading": "Sebességkorlátok",
+    "window": "A korlátok rögzített ablakonként működnek, és már a kérés törzsének olvasása előtt érvényesülnek. Az elutasított kérés <code>429</code> válasz, <code>RATE_LIMITED</code> kóddal és másodpercben megadott <code>Retry-After</code> fejléccel.",
+    "buckets": "A legtöbb korlát a kliens IP-címéhez kötött; a hitelesítő adatokra érzékeny korlátok — bejelentkezés, megújítás, jelszó-újraigazolás, MCP-hitelesítő adat írása — fiókonkénti számlálót is tartanak, és elutasítanak, ha <em>bármelyik</em> átlépődik, így egy címről sok fiókot támadó és egy fiókot sok címről támadó is falba ütközik. A bejelentkezés alapértelmezetten IP-címenként 10, e-mail-címenként tíz percenként 5 kísérletet enged; az üzenetküldés percenként 60; a <code>/api/agents</code> alatti írások percenként 60. Minden küszöb telepítésenként állítható, ezért ezeket a szállított alapértelmezésnek tekintse, nem szerződéses értéknek. Az állapotellenőrzések és a valós idejű folyamok kivételt élveznek."
+  },
+  "realtime": {
+    "heading": "Valós idejű működés",
+    "intro": "Egy beszélgetés követésére nem a lista lekérdezése a helyes módszer. Ehelyett három folyamatos végpont van:",
+    "events": "<code>GET /api/events/stream</code> — szerveroldali események (SSE) mindenhez, amit a bejelentkezett személy láthat.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — szerveroldali események egy szálhoz. Támogatja a <code>Last-Event-ID</code> fejlécet, így az újracsatlakozás folytatódik, nem indul újra.",
+    "activity": "<code>GET /api/activity</code> — WebSocket, amely az aktivitási hírfolyamot viszi.",
+    "token": "A böngészők nem állíthatnak be fejlécet a WebSocket-kapcsolat létrehozásakor, ezért a WebSocket-útvonal a hozzáférési tokent is elfogadja <code>?token=</code> lekérdezési paraméterként. Ez az egyetlen hely, ahol token URL-ben lehet; minden más útvonal fejlécet használ."
+  },
+  "families": {
+    "heading": "Az erőforráscsaládok",
+    "intro": "Jóval több mint ezer végpont van, túl sok ahhoz, hogy felsoroljuk. Családokba vannak csoportosítva; ha egy család előtagját ismeri, az egyes útvonalak kiszámíthatók — egy gyűjtemény az előtagon, egy rekord alatta, és a nevesített műveletek <code>POST</code> alútvonalakként.",
+    "columns": {
+      "family": "Család",
+      "prefix": "Előtag",
+      "covers": "Mit fed le"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Az ügynök-definíciók, csatornakötéseik, beszélgetéseik, teendőik és állapotuk.",
+        "family": "Ügynökök"
+      },
+      "approvals": {
+        "covers": "Azoknak a műveleteknek a sora, amelyeket egy ügynök nem tehet meg egyedül, és az egyetlen hívás, amely ezeket lezárja.",
+        "family": "Jóváhagyások"
+      },
+      "audit": {
+        "covers": "A szervezet hash-láncolt naplóhalmaza ellenőrző végponttal. Tulajdonosok és adminisztrátorok.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Bejelentkezés, megújítás, kijelentkezés, az aktuális identitás, és egy személy saját munkamenetei.",
+        "family": "Hitelesítés"
+      },
+      "calls": {
+        "covers": "Csatornán belüli hívás, valamint a hangasszisztens munkamenete, átirata és eszköztokenjei.",
+        "family": "Hívások és hang"
+      },
+      "channels": {
+        "covers": "A beszélgetési modell: a csatornák szálakat tartalmaznak, a szálak üzeneteket, a válaszok egy gyökér alá ágazódnak.",
+        "family": "Csatornák és szálak"
+      },
+      "connectedTools": {
+        "covers": "Azok az MCP-szerverek, amelyeket ez a példány hív. Lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>.",
+        "family": "Csatlakoztatott eszközök"
+      },
+      "cost": {
+        "covers": "Token- és költségelszámolás, költségkeretek és futási idők; külön a kreditek és a feltöltések. Tulajdonosok és adminisztrátorok.",
+        "family": "Költség és használat"
+      },
+      "executors": {
+        "covers": "A számítógépek, amelyeken az ügynökök dolgoznak, a környezeteik, és a csatorna, amelyen a Nessie Computer csatlakozik.",
+        "family": "Számítógépek"
+      },
+      "health": {
+        "covers": "Élő állapot és készenlét, mindkettő nyilvános. A <code>/api/health/ready</code> az adatbázist is ellenőrzi.",
+        "family": "Állapot"
+      },
+      "knowledge": {
+        "covers": "Verziózott oldalak és fájlok terei, megjegyzésekkel, visszautalásokkal és kereséssel.",
+        "family": "Tudásbázis"
+      },
+      "mail": {
+        "covers": "Csatlakoztatott postafiókok, ügynök-postafiókok, és az ügynök által egy személynek jóváhagyásra megírt piszkozatok.",
+        "family": "Levelezés"
+      },
+      "organisation": {
+        "covers": "Bérlő-, csapat- és tagságkezelés, a meghívókat is beleértve.",
+        "family": "Szervezet és csapatok"
+      },
+      "projects": {
+        "covers": "Munkakövetés: táblák és oszlopok egy projekt alatt, rajtuk lévő feladatok, és ezek fölötti iterációk.",
+        "family": "Projektek és táblák"
+      },
+      "runs": {
+        "covers": "Élő ügynökfutások: megszakítás, folytatás, újraindítás, összekötés számítógéppel.",
+        "family": "Futások"
+      },
+      "search": {
+        "covers": "Üzenetkeresés, szervezetszinten vagy egyetlen csatornára szűkítve.",
+        "family": "Keresés"
+      },
+      "secrets": {
+        "covers": "Csak írható hitelesítőadat-tárolás explicit hozzáférésekkel, és rétegzett konfigurációs értékek.",
+        "family": "Titkok és beállítások"
+      },
+      "triggers": {
+        "covers": "Ütemezések és webhookok, amelyek ügynöki munkát indítanak, a tüzelési előzményeikkel együtt.",
+        "family": "Triggerek"
+      },
+      "uploads": {
+        "covers": "Először töltsön fel egy fájlt, majd kösse a visszaadott azonosítót egy üzenethez.",
+        "family": "Feltöltések"
+      }
+    },
+    "rights": "A jogosultságokat útvonalanként érvényesítjük, nem családonként. Általánosan: a naplózás, a költségkönyv, a szabályzati szabályok és az inferencia-vezérlősík a szervezet tulajdonosainak és adminisztrátorainak felülete, míg a beszélgetések, projektek, tudásbázis és jóváhagyások minden tag számára nyitottak, és arra szűkülnek, amit az adott tag ténylegesen láthat."
+  },
+  "examples": {
+    "heading": "Kidolgozott példák",
+    "signIn": {
+      "heading": "Bejelentkezés és a megújító süti megtartása",
+      "intro": "<code>local</code> módú példányon, jelszóval. A hozzáférési token a törzsben érkezik vissza; a megújítási token a sütitárba kerül.",
+      "refresh": "Amikor a token lejár, cserélje le a sütit egy újra:",
+      "refreshed": "A válasz ugyanaz a <code>{{shape}}</code> alak, és a sütitár most a rotált megújítási tokent tartalmazza."
+    },
+    "channels": {
+      "heading": "Az Ön által látható csatornák listázása",
+      "filters": "A <code>?teamId=…</code> hozzáadásával egy csapatra szűkíthet, a <code>?includeArchived=true</code> hozzáadásával pedig az archivált csatornákat is beveheti. A <code>defaultThreadId</code> az, ahová legközelebb posztol."
+    },
+    "post": {
+      "heading": "Üzenet küldése",
+      "intro": "Az üzenetnek legalább egy <code>content</code> tartalomra vagy egy feltöltött mellékletre van szüksége. Küldjön <code>Idempotency-Key</code> fejlécet, és egy újrapróbált kérés az első kísérlet által létrehozott üzenethez tartozik, nem posztol második másolatot.",
+      "created": "Egy új üzenet <code>201</code> választ kap:",
+      "replay": "Az ugyanazzal az idempotencia-kulccsal érkező újrajátszás a <code>200</code> választ adja az eredeti üzenettel és egy üres <code>pendingAgentInvites</code> tömbbel, mert az első kísérlet már elvégezte azt az értesítést és kézbesítést, amelyet a tömb leír.",
+      "refusals": "Érdemes ezen az útvonalon két elutasítást kifejezetten kezelni. A chat hosszkorlátját meghaladó tartalom <code>413 MESSAGE_TOO_LARGE</code>, és a helyes válasz az, hogy a szöveget fájlként töltse fel. Az olyan tartalom, amely szerkezetileg hitelesítő adatnak látszik, <code>422 SECRET_INTERCEPTED</code> — a szerver az üzenet tárolása, kézbesítése vagy naplózása előtt elutasítja, a hitelesítő adat pedig a <code>/api/secrets</code> helyre tartozik."
+    }
+  }
+}

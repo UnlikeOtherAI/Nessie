@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Sebagian besar hari penjualan bukan untuk menjual. Itu tentang menyusun daftar, menulis pesan pertama, mengingat untuk menindaklanjuti, dan mencari tahu apa yang dilakukan perusahaan sebelum panggilan. Agen Nessie mengerjakan bagian itu. Tim penjualan Anda tetap memegang bagian yang membutuhkan manusia: percakapan dengan seseorang yang sudah siap.",
+    "Itulah mengapa ini bukan sekadar penghematan. Tim yang tidak lagi melakukan pekerjaan lapangannya sendiri dapat berbicara dengan lebih banyak calon pelanggan hangat dalam sehari daripada sebelumnya dalam seminggu, dan calon pelanggan hangat yang ditindaklanjuti tepat waktu akan berubah menjadi pelanggan. Pertahankan tim penjualan Anda; berikan mereka agen; pantau jumlah percakapan yang naik."
+  ],
+  "legwork": {
+    "title": "Pekerjaan lapangan, dikerjakan oleh agen",
+    "items": [
+      "<strong>Daftar calon pelanggan dari riset.</strong> Sebutkan sebuah pasar — setiap kedai bir kerajinan di negara ini, setiap studio arsitektur di suatu wilayah — dan agen membaca direktori, situs web, dan halaman media sosial, lalu membangun daftar di CRM dengan apa yang sudah dibeli setiap calon pelanggan.",
+      "<strong>Kontak pertama dengan cara yang Anda pilih.</strong> Pesan teks lebih dulu, email, atau panggilan dari nomor milik agen. Strateginya disepakati dengan tim penjualan Anda di <code>#sales</code>, dan setiap kumpulan dikirim ketika seseorang menyetujuinya.",
+      "<strong>Tindak lanjut yang tidak pernah terlewat.</strong> Setiap balasan dijawab dan setiap keheningan ditindaklanjuti pada hari yang Anda tetapkan. “Bolehkah kami mengirim email tentang penawaran kami?” menjadi penawarannya, dikirim ketika calon pelanggan mengatakan ya.",
+      "<strong>Penawaran yang sesuai dengan stok Anda.</strong> Sebelum penawaran dikirim, agen membaca sistem stok Anda, sehingga ia tidak pernah menjanjikan produk yang sudah tidak Anda miliki.",
+      "<strong>Calon pelanggan hangat diserahkan kepada orang.</strong> Begitu calon pelanggan tertarik, agen menyerahkan percakapan kepada tenaga penjualan beserta seluruh riwayatnya, lalu mundur."
+    ]
+  },
+  "research": {
+    "title": "Riset dan pemantauan tender",
+    "text": "Sebagian pekerjaan tidak dijual; ia ditemukan. Mintalah agen penjualan Anda untuk meriset segala hal di seluruh Inggris dan ia melakukannya: ia memuat setiap dewan dan wilayah administratif, memetakan portal tender masing-masing, dan memeriksanya sesuai jadwal yang Anda atur, dengan <browsers>peramban</browsers>-nya sendiri. Mintalah ia memantau perusahaan-perusahaan terbesar juga, dan ia membaca pengumuman mereka untuk hal apa pun yang membutuhkan apa yang Anda kerjakan. Ketika sebuah perusahaan bangunan atau studio arsitektur muncul pada hari Senin, tender yang layak diikuti sudah disusun dan menunggu, dan orang yang bertanggung jawab menyetujui mana yang akan dikejar.",
+    "demo": {
+      "source": "Portal · 317 dewan",
+      "query": "bidang Anda",
+      "found": ["Dewan Leeds CC · perluasan sekolah dasar", "Dewan Bristol CC · renovasi perpustakaan", "Dewan Kent CC · kerangka kerja 40 rumah"],
+      "chip": "4 proposal disusun untuk pukul 08.00"
+    }
+  },
+  "people": {
+    "title": "Tenaga penjualan Anda tetap memegang kendali",
+    "text": "Nessie adalah platform komunikasi terlebih dahulu. Strateginya adalah percakapan antara tenaga penjualan Anda dan agen di sebuah saluran, bukan sebuah pengaturan. Agen mengusulkan kumpulan; seseorang menyetujuinya. Balasan yang tidak pasti bagi agen diangkat dalam utas. Ketika seseorang mengoreksi agen, mereka dapat memintanya menyimpan pelajarannya, dan pekerjaan berikutnya di ruang yang sama dapat memanfaatkannya. Pelajaran itu adalah catatan yang dibaca agen, bukan model yang dilatih ulang. Tidak ada yang berada di luar lingkaran, dan tidak ada yang harus kehilangan pekerjaannya.",
+    "items": [
+      "Setiap kumpulan penjangkauan dan setiap penawaran disetujui oleh seseorang.",
+      "Setiap pesan yang dikirim agen tercatat di catatan CRM dan di utas, untuk dibaca siapa pun di tim.",
+      "Calon pelanggan yang meminta orang akan mendapatkannya, lengkap dengan seluruh riwayatnya."
+    ]
+  },
+  "setup": {
+    "title": "Siapkan agen riset pertama Anda",
+    "text": "Mulailah dengan sesuatu yang sudah Anda miliki: spreadsheet berisi perusahaan di Dokumen. Agen riset membacanya, memeriksa setiap perusahaan di web, menyimpan apa yang ditemukannya di CRM, dan menulis pesan pertama untuk setiap perusahaan yang layak dihubungi. Pesan-pesan itu menunggu seseorang di Kotak Keluar.",
+    "steps": [
+      "Buat agen bersama dan beri tahu tugasnya: riset, catat, siapkan, jangan pernah mengirim.",
+      "Bagikan folder dengan daftar Anda dan penawaran Anda kepada agen, dan biarkan ia mencari di web.",
+      "Biarkan ia membaca dan menulis catatan CRM, sehingga setiap fakta disimpan bersama sumbernya.",
+      "Tambahkan ke saluran email tempat pesan-pesan itu akan dikirim, dengan peran yang hanya membantu saat diminta.",
+      "Mintalah ia mengerjakan satu perusahaan. Periksa catatan dan pesannya, perbaiki yang salah, lalu minta lagi."
+    ],
+    "figure": {
+      "alt": "Kotak Keluar: email yang disiapkan untuk ditinjau, satu terbuka dengan alasan agen memilih orang itu, apa yang ditemukannya, dan buktinya.",
+      "caption": "Setiap pesan menunggu di Kotak Keluar dengan alasan dan bukti agen. Seseorang mengirimnya, mengirimnya kembali untuk ditulis ulang, atau melewatinya."
+    },
+    "guide": "Setiap langkah, dengan sakelar yang tepat dan seperti apa riset yang baik, ada di <guide>Siapkan agen riset penjualan</guide>."
+  },
+  "see": {
+    "title": "Lihat dalam bidang Anda",
+    "text": "Halaman <brewery>kedai bir</brewery> mengikuti strategi pesan teks terlebih dahulu di setiap kedai di negara ini; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor bangunan</builders> memantau dewan dan tender; halaman <recruiters>perekrutan</recruiters> mencari sumber semalaman. Mekanisme yang sama berjalan di <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
+    "cta": "Minta undangan"
+  }
+}

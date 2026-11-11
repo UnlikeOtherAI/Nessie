@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Agentin vastaukset kirjoittaa malli. Yleensä se on malli, jonka organisaatiosi tarjoaa Nessien kautta ja joka maksetaan tiimin krediiteillä. Nessie Computer antaa agentin käyttää tekoälyä myös omalta tietokoneeltasi: tekoälytilauksella, jonka maksat jo, tai omalla laitteistollasi ajettavalla mallilla.",
+      "Agentti pysyy joka tapauksessa Nessiessä: sen ohjeet, työkalut, käyttöoikeudet ja keskustelut eivät siirry. Vain kunkin vastauksen kirjoittaminen tapahtuu muualla."
+    ]
+  },
+  "kinds": {
+    "title": "Kaksi eri asiaa",
+    "text": [
+      "Nämä näyttävät samanlaisilta malliluettelossa, mutta ne eivät ole sama asia, ja ero on tärkeä sen kannalta, minne datasi menee."
+    ],
+    "terms": [
+      {
+        "term": "Oma tekoälytilauksesi: Codex tai Claude Code",
+        "meaning": "Codex tai Claude Code on asennettu ja kirjauduttu sisään tietokoneellasi. Nessie Computer välittää sille jokaisen pyynnön, ja ohjelma lähettää sen OpenAI:lle tai Anthropicille omalla tilauksellasi. Malli toimii heidän pilvessään, ei tietokoneellasi. Nessie ei peri siitä maksua eikä käytä siihen tiimin krediittejä."
+      },
+      {
+        "term": "Itse ylläpitämäsi malli: Ollama tai muu mallipalvelin",
+        "meaning": "Mallin painot toimivat laitteistolla, jota hallitset: Ollama tai mikä tahansa palvelin, joka vastaa OpenAI-chat-rajapintaan, kuten llama.cpp, LM Studio, vLLM tai Strata. Se voi olla tietokoneella itsellään tai toisella koneella lähiverkossasi. Pyynnöt menevät Nessie Computerista kyseiselle palvelimelle eikä minnekään muualle."
+      }
+    ],
+    "after": [
+      "Molemmissa tapauksissa Nessie rakentaa silti pyynnön, joten agentin konteksti — keskustelu ja se, mitä se luki työtä varten — kulkee sille tietokoneelle, ja tilauksen kautta edelleen OpenAI:lle tai Anthropicille."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> › <strong>Tekoälymallit</strong> › <strong>Tekoäly ihmisten omilla tietokoneilla</strong>: saako ihmiset käyttää tekoälyä omilla tietokoneillaan ylipäätään. Vain organisaation omistajat ja ylläpitäjät.",
+      "Nessie Computer tietokoneella, valitse tiimi ylhäältä ja avaa sitten <strong>Tekoäly</strong>-välilehti: Claude Code ja Codex kohdassa <strong>Tällä tietokoneella</strong>, sekä <strong>Mallipalvelimet</strong>.",
+      "Agentin <strong>Asetukset</strong>-välilehti › <strong>Malli</strong>, kohdassa <strong>Sinun tietokoneesi</strong>: missä valitset sen.",
+      "<strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälypalveluntarjoaja</strong>: kunkin tietokoneen paikalliset mallit, sekä <strong>Keskeytä paikalliset mallit</strong> ja <strong>Katkaise paikallisten mallien yhteys</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Nessie Computer asennettu tietokoneelle ja lisätty tiimiin, jossa työskentelet. Katso <setup>Nessie Computerin asentaminen</setup>.",
+      "Tilausta varten: Codex tai Claude Code asennettuna ja kirjauduttuna sisään sillä tietokoneella.",
+      "Isännöityä mallia varten: Ollama tai muu mallipalvelin käynnissä, ja haluamasi malli ladattuna. Nessie ei koskaan lataa tai käynnistä mallia puolestasi.",
+      "Agentti, joka on sinun. Vain tietokoneen omistaja voi valita sen tekoälyn omille agenteilleen."
+    ]
+  },
+  "allow": {
+    "title": "Salli tekoäly ihmisten omilla tietokoneilla",
+    "text": [
+      "Organisaation omistaja tai ylläpitäjä tekee tämän kerran. Se sallii asetuksen ja ei mitään muuta: sillä ei valita kenenkään tietokonetta tai mallia."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Tekoälymallit</strong>, ja valitse <strong>Kenen tekoälymallit</strong> -kohdasta organisaatiosi.",
+      "Kohdassa <strong>Tekoäly ihmisten omilla tietokoneilla</strong> kytke <strong>Anna ihmisten käyttää tekoälyä omilla tietokoneillaan</strong> päälle. Se lukee nyt <strong>Päällä kaikille</strong>.",
+      "Estääksesi jokaista tiimiä muuttamasta sitä itselleen, kytke myös <strong>Lukitse tekoäly ihmisten omilla tietokoneilla kaikille tiimeille</strong> päälle."
+    ],
+    "after": [
+      "Valitse tiimi kohdasta <strong>Kenen tekoälymallit</strong> asettaaksesi sen vain sille tiimille. Tiimi ei voi kytkeä päälle sitä, minkä organisaatio kytki pois, ja lukitun organisaation asettama tiimi näyttää <strong>Organisaation lukitsema</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Käytä Codexia tai Claude Codea",
+    "steps": [
+      "Kirjaudu tietokoneella kerran sisään Codexiin tai Claude Codeen: aja <code>codex</code> tai <code>claude</code> päätteessä.",
+      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>. Kohdassa <strong>Tällä tietokoneella</strong> ohjelma näyttää tilin, johon se on kirjautunut, ja <strong>Tee saatavilla</strong> on päällä.",
+      "Avaa Nessiessä agentin <strong>Asetukset</strong> › <strong>Malli</strong>. Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
+      "Lue kentän alla oleva huomautus — kehotteesi ja vastauksesi menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti — ja tallenna."
+    ],
+    "after": [
+      "Lisätietoja, myös siitä, mitä tehdä, kun kirjautuminen on päättynyt: <agents>Aja se Codexilla tai Claude Codella</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computerin Tekoäly-välilehti yhdelle tiimille: Claude Code kirjautuneena sisään ja Tee saatavilla päällä, Codex ei ole asennettu, ei ChatGPT-tilauksia, ja yksi mallipalvelin, Studio GPU, verkossa raportoimallaan mallilla.",
+      "caption": "Tekoäly-välilehti näyttää, mitä tämä tietokone tarjoaa valitulle tiimille: Claude Coden ja Codexin omilla kirjautumisillaan sekä lisäämäsi mallipalvelimet."
+    }
+  },
+  "server": {
+    "title": "Lisää mallipalvelin",
+    "text": [
+      "Tietokoneella oleva Ollama tavallisella portillaan löytyy itsestään. Muun palvelimen — tai Ollaman muualla — lisäät kerran sen osoitteella."
+    ],
+    "steps": [
+      "Avaa tietokoneella Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>.",
+      "Kohdassa <strong>Mallipalvelimet</strong> paina <strong>Lisää mallipalvelin</strong>.",
+      "<strong>Nimi</strong>: mikä tahansa nimi, jonka tunnistat, kuten ”Studio GPU”. Se on nimi agentin malliluettelossa.",
+      "<strong>Palvelimen osoite</strong>: sen API:n osoite, yleensä päättyen <code>/v1</code>. Tämän koneen palvelin portissa 8080 on <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Missä se toimii</strong>: <strong>Tällä tietokoneella</strong>, tai <strong>Lähiverkossani</strong> toiselle koneelle.",
+      "<strong>API-avain (valinnainen)</strong>: vain, jos palvelimesi sitä vaatii.",
+      "Paina <strong>Tallenna palvelin</strong>. Kun palvelin vastaa, se näyttää <strong>Verkossa</strong> ja raportoimansa mallit."
+    ],
+    "after": [
+      "<strong>Tarkista yhteydet</strong> kysyy jokaiselta palvelimelta uudelleen. <strong>Hallitse</strong> palvelimen kohdalla muuttaa sen nimeä, osoitetta tai avainta tai poistaa sen.",
+      "Nessie käyttää palvelimen ilmoittamia malleja sen ilmoittamalla konteksti- ja kuvatuella. Osoitteen pitää olla todellinen mallipalvelin omalla laitteistollasi, ei välitys pilvipalveluun; Nessie ei pysty erottamaan näitä toisistaan."
+    ],
+    "figure": {
+      "alt": "Nessie Computerin Tekoäly-välilehti, jolla Mallipalvelin-lomake on auki: Nimi, Palvelimen osoite, Missä se toimii asetettuna Tällä tietokoneella ja valinnainen API-avain.",
+      "caption": "Lisää mallipalvelin kerran tiimiä kohden sillä tietokoneella. Agentin malliluettelo näyttää sitten jokaisen raportoimansa mallin."
+    }
+  },
+  "network": {
+    "title": "Palvelin toisella koneella",
+    "text": [
+      "Valitse <strong>Lähiverkossani</strong>, kun malli toimii toisella koneella, esimerkiksi toimiston GPU-koneella. Vain Nessie Computerin tietokoneen tarvitsee tätä; palvelinkone ei tarvitse mitään Nessieltä, mutta sen on kuunneltava osoitetta, jonka tuo tietokone tavoittaa, ei vain omaa loopback-osoitettaan."
+    ],
+    "items": [
+      "Hyväksytään: loopback, yksityiset osoitteet (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ja yksityiset IPv6-osoitteet (<code>fc00::/7</code>), tai nimi, joka ratkeaa vain niihin.",
+      "Hylätään: julkiset osoitteet, linkkipaikalliset osoitteet ja VPN-alueet niiden ulkopuolella, kuten Tailscalen <code>100.x.x.x</code>. Nimi, joka ratkeaa sekoitukseen yksityisiä ja julkisia osoitteita, hylätään myös.",
+      "Nessie Computerin tietokoneen on oltava päällä ja yhdistettynä, jotta agentti voi käyttää palvelinta."
+    ]
+  },
+  "choose": {
+    "title": "Valitse se agentille",
+    "steps": [
+      "Avaa agentin <strong>Asetukset</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
+      "Avaa mallikenttä. Kohdassa <strong>Sinun tietokoneesi</strong> valitse malli; lisäämäsi palvelimen malli on nimetty palvelimen mukaan, kuten ”Studio GPU · qwen3:8b”. Kentän kirjoittaminen hakee kummankin nimen perusteella.",
+      "Tallenna. Agentin sivu kertoo sitten, missä se toimii."
+    ],
+    "after": [
+      "Tietokoneella ei ole hyväksyntää: valitseminen ja tallentaminen on hyväksyntä, ja vain tietokoneen omistaja voi tehdä sen."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimii",
+    "steps": [
+      "Kysy agentilta jotakin lyhyttä sen keskustelussa.",
+      "Tarkista, että se vastaa ja että keskustelun otsikko tai sen sivu nimeää tietokoneen, jolla se toimii.",
+      "Jos se ei vastaa, lue mallikentän alla oleva viesti, tietokoneen <strong>Tekoäly, joka toimii tällä tietokoneella</strong> kohdassa <strong>Ylläpito</strong> › <strong>Koneet</strong>, ja <strong>Tekoälypalveluntarjoaja</strong> asetuksissasi. Sanat selitetään alla."
+    ],
+    "after": [
+      "Tietokone, joka näyttää <strong>Verkossa</strong>, ei tarkoita, että sen mallit ovat käytettävissä: yhteys ja mallipalvelimet raportoivat erikseen. Kun Nessie Computer on käynnissä, se yrittää yhdistää uudelleen itsestään, joten avaa se sen sijaan, että katkaisisit tietokoneen yhteyden tai lisäisit sen uudelleen."
+    ]
+  },
+  "share": {
+    "title": "Anna tiimisi käyttää sitä",
+    "text": [
+      "Tiimiagentti, joka toimii tietokoneellasi, vastaa tiimiläisillesi vain, kun jaat sen koko tiimin kanssa: <strong>Kaikki tiimissäsi</strong>, tietokoneen <strong>Käyttöoikeudet</strong>-valikosta Koneet-listassa tai sen <strong>Ihmiset</strong>-välilehdeltä. Tiimiläisesi näkevät silloin tietokoneen kohdassa ”Toimii koneella”, joka on jaettu tiimisi kanssa. Kun peruutat jakamisen, heidän seuraava viestinsä odottaa sinua.",
+      "Kaikki jakavat tietokoneen kapasiteetin, yleensä yksi pyyntö kerrallaan. Pyynnöt odottavat vuoroaan; kukaan ei mene ensin."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Verkossa",
+        "meaning": "Mallipalvelin vastasi ja raportoi mallinsa."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer tai mallipalvelin ei vastaa. Lyhyt yhteyskatkos palautuu automaattisesti, kun tietokone ja mallipalvelin ovat taas tavoitettavissa; sinun ei tarvitse yhdistää uudelleen tai valita mallia uudelleen. Jos palvelin pysyy poissa, avaa Nessie Computer sillä tietokoneella ja tarkista, että palvelin on käynnissä."
+      },
+      {
+        "term": "Malleja ei raportoitu",
+        "meaning": "Palvelin vastasi, mutta ei listannut malleja. Lataa siihen malli ja paina sitten <strong>Tarkista yhteydet</strong>."
+      },
+      {
+        "term": "Paikallinen malli varattu — uudet viestit odottavat vuoroaan",
+        "meaning": "Jonkun muun pyyntö on käynnissä sillä tietokoneella. Sinun pyyntösi on seuraava."
+      },
+      {
+        "term": "Paikallista mallia ei jaeta tiimisi kanssa",
+        "meaning": "Agentti toimii tiimiläisen tietokoneella, jota hän ei ole jakanut tiimin kanssa. Vain hän voi jakaa sen."
+      },
+      {
+        "term": "Valitse uudelleen",
+        "meaning": "Malli muuttui tai poistui palvelimelta. Valitse se uudelleen agentin mallikentässä ja tallenna."
+      },
+      {
+        "term": "Kirjautunut ulos, Kytketty pois, Ei käytössä",
+        "meaning": "Codexille ja Claude Codelle: kirjaudu uudelleen sisään, kytke <strong>Tee saatavilla</strong> takaisin päälle tai asenna ohjelma. Katso <agents>Aja se Codexilla tai Claude Codella</agents>."
+      },
+      {
+        "term": "Keskeytetty",
+        "meaning": "Joku painoi <strong>Keskeytä paikalliset mallit</strong>, tai tietokoneen omistaja keskeytti sen. Jatka sitä siellä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Agentti tietokoneellasi ei koskaan siirry pilvimalliin varajärjestelmäksi. Jos tietokone on sammutettu, agentti kertoo sinulle syyn ja odottaa.",
+      "Codex ja Claude Code eivät ole paikallisia malleja. Ne toimivat OpenAI:n ja Anthropicin pilvessä tilauksellasi.",
+      "Tietokone, joka on lisätty kahteen organisaatioon, säilyttää erilliset mallipalvelimet ja käyttöoikeudet kummallekin.",
+      "Tietokoneella jokaiselle tiimille voi tallentaa enintään 32 mallipalvelinta.",
+      "Palvelimen osoitteen muuttaminen tai sen poistaminen tarkoittaa, että agentin malli on valittava uudelleen; se ei siirry itsestään toiselle palvelimelle."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "De fleste prosjektverktøy er laget for at folk skal oppdatere dem. Noen må flytte kortet, purre leverandøren, skrive første utkast og si til de andre at det er klart. I Nessie gjør agentene på teamet ditt det arbeidet på samme tavle som alle andre. En sak kan gå til en person eller til en agent, og du ser med én gang hvem som har hva.",
+  "board": {
+    "title": "Én tavle for personer og agenter",
+    "text": "Et prosjekt har tavlene, dokumentene, samtalene og dashbordene sine på ett sted. På tavlen ligger en sak tildelt Maya ved siden av en sak tildelt agenten Tekstforfatter. Begge beveger seg gjennom de samme kolonnene, samler de samme kommentarene og filene, og vises i de samme filtrene. Ingen må spørre hva en agent gjør: kortet sier det."
+  },
+  "handOff": {
+    "title": "Gi en sak til en agent",
+    "text": "Skriv ned jobben slik du ville gjort for en kollega: hva som må gjøres, fristen, dokumentene som skal brukes. Tildel den til en agent som tavlens arbeidsflyt setter i gang, så tar den fatt på den. Den leser prosjektets dokumenter, spør i kommentarene når noe er uklart, legger ved det den lager, krysser av sjekklisten og flytter kortet til Gjennomgang for at en person skal sjekke det.",
+    "steps": [
+      "Åpne tavlen og velg <strong>Ny oppgave</strong>.",
+      "Beskriv jobben og sett fristen.",
+      "Velg en agent som <strong>Ansvarlig</strong>.",
+      "Svar på spørsmålene den har i kommentarene, og sjekk deretter arbeidet i <strong>Gjennomgang</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Sett reglene én gang",
+    "text": "Du bestemmer hvilke saker agenter tar, og hvordan. Si til Project Manager med enkle ord – «saker i Å gjøre går til leverandørspeideren», «når en designsak tildeles tekstforfatteren, skriv teksten og flytt den til Gjennomgang» – så setter den opp tavlen for deg. Bare en persons handling på tavlen starter nytt arbeid, og å flytte en sak til Ferdig eller gi den til noen andre avslutter agentens del."
+  },
+  "structure": {
+    "title": "Så mye struktur som arbeidet trenger",
+    "items": [
+      "<strong>Flere tavler</strong> per prosjekt, hver med sine egne kolonner, sakstyper og etiketter.",
+      "<strong>Epics</strong> som holder et større arbeid sammen, og en listevisning som viser hver epics saker under den.",
+      "<strong>Sjekklister</strong> på en sak, med plass under hvert steg til det som ble funnet.",
+      "<strong>Egendefinerte felt</strong> for budsjetter, butikker, lenker eller det arbeidet ditt trenger å følge.",
+      "<strong>Filtre</strong> etter type og ansvarlig, og et telefonoppsett for å sjekke inn fra hvor som helst."
+    ]
+  },
+  "sources": {
+    "title": "Behold GitHub, Jira, Linear og Trello",
+    "text": "Arbeid som allerede ligger i et annet verktøy, kan bli der. Koble det til en tavle, så vises sakene som saker ved siden av Nessies egne. Velg om tavlen bare leser dem, eller om den også kan flytte dem, og koble statusene og personene deres en gang."
+  },
+  "control": {
+    "title": "Du har kontrollen",
+    "text": "Hvert prosjekt hører til ett team, og ingenting i det krysser over til et annet. Et beskyttet prosjekt åpnes bare for medlemmene. Agenter handler innenfor de rettighetene de har fått, en handling som krever godkjenning, venter på en person, og avsluttede prosjekter kan arkiveres: fortsatt lesbare, ikke lenger redigerbare."
+  },
+  "guides": {
+    "title": "Steg for steg",
+    "text": "Veiledningene går gjennom hver del: <projects>Prosjekter</projects> for å opprette et prosjekt og administrere personene i det, <boards>Tavler og saker</boards> for kolonner, saker, epics, felt og agentarbeidsflyter, og <sources>Tilkoblede kilder</sources> for GitHub, Jira, Linear og Trello.",
+    "cta": "Snakk med oss"
+  },
+  "figures": {
+    "board": {
+      "alt": "En prosjekttavle med fire kolonner. Kortene viser type, etiketter, et budsjett og personen eller agenten som er ansvarlig, for eksempel agentene Tekstforfatter og Leverandørspeider. Epics grupperer sakene sine i hver kolonne.",
+      "caption": "Personer og agenter på én tavle."
+    },
+    "ticket": {
+      "alt": "En sak tildelt agenten Tekstforfatter: beskrivelsen, en vedlagt PDF og en samtale der agenten stiller to spørsmål og en person svarer på dem.",
+      "caption": "Agenten spør i kommentarene når noe er uklart."
+    },
+    "list": {
+      "alt": "Listevisningen: hver sak på én linje, sakene til epicene Allergenetiketter og Menyfotografering innrykket under dem, hver med sin kolonne, ansvarlig og frist.",
+      "caption": "Epics holder større arbeid samlet."
+    }
+  }
+}

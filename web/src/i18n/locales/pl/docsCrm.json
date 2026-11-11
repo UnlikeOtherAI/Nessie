@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "CRM to zapis zespołu o osobach i firmach, z którymi pracujecie: ich dane, etap w cyklu życia, rozmowy, które odbyliście, i to, co obiecaliście zrobić dalej. Każdy, kto napisze do kanału, staje się kontaktem, więc rekord uzupełnia się sam, gdy klienci piszą. Agenci odczytują i aktualizują te same rekordy co osoba, dla której pracują."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> wymienia wszystkich. Otwórz wiersz, by pokazać każdy etap cyklu życia osobno.",
+      "W sekcji <strong>Kontakty</strong> znajdziesz też <strong>Jeszcze nie w CRM</strong>, <strong>Formularze kontaktowe</strong>, swoje <strong>Listy</strong> oraz — jeśli są — <strong>Sugestie scalenia</strong>.",
+      "<strong>Clients</strong> › <strong>Firmy</strong> ma <strong>Wszystkie</strong> dla firm oraz <strong>Lokalizacje</strong> dla ich sklepów, biur i obiektów.",
+      "W rozmowie dane klienta obok mają <strong>Otwórz osobę</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "CRM twojego zespołu to DeepCRM, połączony z zespołem automatycznie. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel lub administrator zespołu naciska <strong>Sprawdź połączenie z CRM</strong>, co otwiera stronę aplikacji DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Dodawanie kontaktów",
+    "text": [
+      "Osoby, które piszą do jednego z twoich kanałów, dodają się same. Aby dodać resztę, naciśnij <strong>+</strong> obok <strong>Kontakty</strong> i wybierz <strong>Dodaj kontakty</strong>."
+    ],
+    "steps": [
+      "W sekcji <strong>Sposób</strong> wybierz <strong>Ręcznie</strong>, <strong>Import</strong> albo <strong>Wklej tekst</strong>.",
+      "Przy imporcie wybierz źródło: <strong>Plik</strong> przyjmuje plik CSV lub Excel z jedną osobą w wierszu i nagłówkiem; <strong>LinkedIn</strong> przyjmuje plik Connections z pobranych danych LinkedIn, a okno pokazuje, jak go uzyskać. Tam, gdzie twoje Nessie je oferuje, możesz też odczytać listę odbiorców Mailchimp albo wkleić dowolny tekst z osobami i nacisnąć <strong>Znajdź kontakty</strong>.",
+      "Opcjonalnie umieść wszystkich na liście w sekcji <strong>Dodaj do listy</strong>.",
+      "Sprawdź, kogo znaleziono, i odznacz tych, których nie chcesz. Nikt nie dostaje wiadomości, a osoba, która już jest kontaktem, nie zostanie dodana drugi raz.",
+      "Naciśnij <strong>Dodaj … kontaktów</strong>, a potem <strong>Gotowe</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Dodaj kontakty z opcjami Ręcznie, Import i Wklej tekst oraz źródłami importu Plik i LinkedIn.",
+      "caption": "Dodawaj kontakty ręcznie, z pliku lub eksportu LinkedIn, albo z wklejonego tekstu."
+    }
+  },
+  "lists": {
+    "title": "Grupuj osoby na listach",
+    "text": [
+      "Lista to nazwana grupa kontaktów do jednego celu, na przykład gości warsztatów albo listy telefonów. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Kontakty</strong> › <strong>Nowa lista</strong>, nadaj jej <strong>Nazwę</strong> i naciśnij <strong>Utwórz listę</strong>. Dodawaj osoby przez <strong>Dodaj do listy</strong> w ich wierszach.",
+      "Na stronie listy zaczynasz <newsletters>newsletter</newsletters> albo <outreach>wysyłkę zbiorczą</outreach> do niej. Usunięcie listy zachowuje wszystkie osoby z niej jako kontakty."
+    ]
+  },
+  "record": {
+    "title": "Pracuj z rekordem osoby",
+    "text": [
+      "Otwórz kogoś z <strong>Osób</strong>. <strong>Przegląd</strong> pokazuje, kim jest, jej kolejne działania, ostatnią notatkę i relacje. <strong>Oś czasu</strong> to historia: naciśnij <strong>Dodaj notatkę</strong> albo <strong>Zapisz kontakt</strong> przy rozmowie telefonicznej, spotkaniu lub e-mailu. <strong>Rozmowy</strong> wymienia każdą rozmowę z nią we wszystkich kanałach, a <strong>Szczegóły</strong> zawierają jej pola.",
+      "Naciśnij <strong>Dodaj kolejne działanie</strong>, by zapisać coś do zrobienia później; pojawi się w <strong>Clients</strong> › <strong>Zadania</strong>. Aby dowiedzieć się, kiedy rekord się zmieni, naciśnij przycisk z okiem i wybierz <strong>Obserwuj zmiany</strong>: określ, które zmiany się liczą, i czy ma ci wysłać wiadomość, czy powiedzieć agentowi."
+    ],
+    "figure": {
+      "alt": "Rekord osoby w CRM, z jej danymi, etapem cyklu życia, kolejnymi działaniami i ostatnią notatką.",
+      "caption": "Rekord osoby: kim jest, co się wydarzyło i co dalej."
+    }
+  },
+  "businesses": {
+    "title": "Firmy i lokalizacje",
+    "text": [
+      "Przejdź do <strong>Firmy</strong> › <strong>Wszystkie</strong> i naciśnij <strong>Dodaj firmę</strong>. Rekord firmy ma <strong>Szczegóły</strong>, <strong>Następne kroki</strong> i <strong>Relacje</strong>. Gdy twój CRM ma skonfigurowane odpowiadające typy rekordów, <strong>Osoby</strong> i <strong>Lokalizacje</strong> pokazują jej pracowników i obiekty. W sekcji <strong>Lokalizacje</strong> <strong>Dodaj lokalizację</strong> zapisuje sklep, biuro lub obiekt.",
+      "Otwórz <strong>Relacje</strong>, by zobaczyć lub powiązać istniejące rekordy. Każda <strong>Relacja</strong> czyta się jak jedno zdanie, pokazujące, kto z kim jest powiązany: <strong>Kontakty → pracuje w → Piekarnia Harbour</strong>. Naciśnij <strong>Wybierz z Kontaktów</strong>, wybierz osobę, a potem sprawdź <strong>To połączy</strong>, zanim naciśniesz <strong>Połącz rekord</strong>. <strong>Zmień</strong> ponownie otwiera wyszukiwanie; <strong>Anuluj</strong> zamyka je bez dodania powiązania. Niektóre relacje pozwalają najpierw wybrać typ rekordu. <strong>Rozłącz</strong> usuwa tylko powiązanie i zostawia rekord. Nazwy relacji i typy rekordów pochodzą z twojego CRM. Definicje o identycznych nazwach zachowują osobne powiązania; sprawdź rekordy połączone poniżej i zapytaj administratora CRM, jeśli nie jesteś pewny, której definicji użyć. Aby przejrzeć wszystkie rekordy bieżącego typu, otwórz <strong>Szczegóły</strong> → <strong>Otwórz katalog rekordów</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Porządkuj rekordy",
+    "items": [
+      "<strong>Jeszcze nie w CRM</strong> wymienia osoby, które do ciebie napisały, ale nie mają rekordu. Naciśnij <strong>Połącz</strong>, by przypiąć je do właściwej osoby, albo <strong>Utwórz osobę</strong>.",
+      "Otwórz <strong>Sugestie scalania</strong> w <strong>Kontakty</strong> albo użyj karty na <strong>Pulpicie</strong>. Każdy wiersz porównuje kontakt z innym kontaktem lub rekordem CRM. Ich zdjęcia leżą po obu stronach centralnych strzałek, z wyraźnym odstępem i tekstem wychodzącym na zewnątrz. Powód, np. ten sam telefon, e-mail lub nazwa, pomaga ocenić, czy pasują. <strong>Scal</strong> otwiera przegląd, w którym wybierasz kontakt do zachowania; <strong>Rozdziel</strong> cofa scalenie. <strong>Połącz</strong> otwiera kontakt, abyś mógł wybrać jego rekord CRM. Przycisk odrzucenia usuwa sugestię z otwartej listy.",
+      "Gdy klient w wiadomości podaje nowy szczegół — nowego współpracownika, numer telefonu — blok <strong>Znaleziono w tej wiadomości</strong> proponuje jego dodanie. Naciśnij <strong>Dodaj</strong> albo odrzuć.",
+      "<strong>Pola</strong>, na górze Osób i Firm, pozwalają właścicielowi lub administratorowi zespołu dodać pola niestandardowe, na przykład numer członkostwa albo datę umowy.",
+      "Otwórz osobę lub firmę i wybierz <strong>Usuń</strong> z działań na stronie (w sekcji <strong>Więcej</strong> na wąskich ekranach). Potwierdź, by usunąć ją z aktywnych widoków bez wymazywania. Reguły relacji mogą blokować usunięcie albo także usuwać powiązane rekordy i łącza. Notatki to niezależne rekordy: użyj <strong>Otwórz rekord</strong> przy wpisie na osi czasu, by usunąć go osobno.",
+      "Aby przywrócić osobę, otwórz <strong>Osoby</strong> → <strong>Usunięte</strong>. Katalogi firm i innych rekordów mają <strong>Pokaż rekordy</strong> → <strong>Usunięte</strong>. Otwórz rekord i wybierz <strong>Przywróć</strong>. Przeładowanie zachowuje wybrany widok. DeepCRM sprawdza twoje bieżące uprawnienia i może odmówić przywrócenia, które koliduje z bieżącymi rekordami lub powiązaniami.",
+      "Jeśli CRM prosi o potwierdzenie, sprawdź je, zanim naciśniesz <strong>Potwierdź</strong>. Zamknięcie zachowuje oczekującą czynność dostępną w tej karcie przeglądarki po przeładowaniu. Jeśli odpowiedź zaginie, użyj <strong>Sprawdź rekord</strong>; Nessie odczytuje oryginalny rekord, nie powtarzając zmiany. Nieznany wynik pozostaje nieznany, dopóki nie można go sprawdzić.",
+      "Żądanie do CRM, które wymaga zatwierdzenia przez innego administratora, pozostaje tu zablokowane, także po przeładowaniu. Ta strona nie może wznowić tego zatwierdzenia, bo jego kontynuacja nie została zachowana. Poproś uprawnionego administratora CRM o osobne sprawdzenie rekordu. <strong>Sprawdź rekord</strong> odczytuje tylko bieżący stan rekordu; nie zatwierdza żądania."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Każdy, kto napisał do połączonego kanału albo kogo dodałeś."
+      },
+      {
+        "term": "Osoby",
+        "meaning": "Wszyscy w twoim CRM, z adresami e-mail i numerami, z których piszą."
+      },
+      {
+        "term": "Jeszcze nie w CRM",
+        "meaning": "Ktoś, kto napisał do kanału, ale nie ma jeszcze osoby w twoim CRM."
+      },
+      {
+        "term": "Firma",
+        "meaning": "Firma, której sprzedajesz: potencjalny klient albo klient."
+      },
+      {
+        "term": "Lokalizacja",
+        "meaning": "Miejsce, które ma firma: sklep, biuro, obiekt."
+      },
+      {
+        "term": "Etap cyklu życia",
+        "meaning": "Miejsce, w którym jest osoba, od potencjalnego do klienta, według własnych etapów twojego CRM."
+      },
+      {
+        "term": "Sugestie scalenia",
+        "meaning": "Dwa kontakty, które mogą być tą samą osobą."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Listy i kontakty należą do wybranego zespołu. Inny zespół w twojej organizacji ich nie widzi.",
+      "Scalanie kontaktów wymaga menedżera każdego kanału, przez który kontakty przyszły.",
+      "Import nigdy nikomu nie wysyła wiadomości. Marketing dociera do ludzi dopiero wtedy, gdy ich zgoda jest potwierdzona w ich rekordzie.",
+      "Obserwowanie rekordu zużywa kredyty zespołu na sprawdzanie zmian w miarę ich pojawiania się."
+    ]
+  }
+}
