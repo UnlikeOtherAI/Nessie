@@ -50,7 +50,7 @@ export const TOOLS = [
 ]
 
 /** The public `deep-crm` entry and its product link, exactly as the seed and migration leave them. */
-const ensureDeepCrmCatalog = async (prisma: PrismaClient): Promise<void> => {
+export const ensureDeepCrmCatalog = async (prisma: PrismaClient): Promise<void> => {
   await prisma.$executeRawUnsafe(`
     INSERT INTO mcp_catalog_entries (id, organization_id, name, label, description, protocol, auth_method,
       auth_config, default_transport_config, vendor, status, visibility, created_by, created_at, updated_at)

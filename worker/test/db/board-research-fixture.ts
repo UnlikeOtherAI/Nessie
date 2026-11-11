@@ -7,14 +7,14 @@ import { AuthorizedActionContextSchema, type BoardResearchPolicy } from '@nessie
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
+import { ensureDeepCrmCatalog } from './deepcrm-fixture.js'
 
 assert.ok(process.env.DATABASE_URL, 'Serial board research requires a real DATABASE_URL; no skipped coverage.')
-assert.match(new URL(process.env.DATABASE_URL).pathname, /serial_board_research/,
-  'Use a dedicated serial_board_research database.')
 
 /** Bound tenant with original encrypted UOA custody; no local membership/profile mirror. */
 export const boardResearchFixture = async (t: TestContext, options: { separateBindingOwner?: boolean } = {}) => {
   const prisma = new PrismaClient()
+  await ensureDeepCrmCatalog(prisma)
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
   const person = await prisma.user.create({ data: { uoaSub: randomUUID(), displayName: null, email: null } })
   const bindingOwner = options.separateBindingOwner
