@@ -115,7 +115,7 @@
     "steps": [
       "एजेंट का <strong>Settings</strong> टैब खोलिए और <strong>Model</strong> पर जाइए।",
       "<strong>How capable should it be?</strong> के अंतर्गत एक स्तर चुनिए। हर एक लगभग बताता है कि कितने क्रेडिट में कितने जवाब या लंबे काम आते हैं; एक ज़्यादा सक्षम स्तर ज़्यादा सोचता है, और वही काम के लिए ज़्यादा खर्च करता है।",
-      "सटीक मॉडल, उसका <strong>Effort</strong> (मॉडल कितनी मेहनत से सोचता है) और <strong>Working context</strong> के लिए <strong>More options</strong> खोलिए। <strong>Working context</strong> लंबे कामों में एजेंट को तय करने देता है कि वह क्या याद रखे।"
+      "<strong>More options</strong> खोलिए, जिसमें सटीक मॉडल, उसका <strong>Effort</strong> (मॉडल कितनी मेहनत से सोचता है) और <strong>Working context</strong> हैं, जो एजेंट को लंबे कामों में तय करने देता है कि वह क्या याद रखे।"
     ],
     "notes": [
       "आपका संगठन कौन-से मॉडल देता है, यह <strong>Admin</strong> → <strong>AI models</strong> में चुना जाता है। जो मॉडल आपको नहीं मिलता, वह वहाँ चालू नहीं किया गया है।",
