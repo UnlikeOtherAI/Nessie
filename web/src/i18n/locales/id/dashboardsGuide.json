@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Untuk apa dasbor",
+    "text": [
+      "Dasbor menampilkan angka langsung dari layanan yang dihubungkan proyek dan dari tiket proyek itu sendiri: crash per hari, isu yang masih terbuka, berapa banyak pekerjaan yang selesai setiap minggu. Data yang terhubung dapat disegarkan sesuai jadwal, setiap widget menyebutkan seberapa lama angkanya, dan semua orang dalam proyek membaca dasbor yang sama, sehingga tidak ada yang perlu membuat ulang laporan untuk menjawab pertanyaan yang sama dua kali."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Dasbor</strong>. Halaman ini mencantumkan dasbor proyek, dengan <strong>Cari dasbor</strong> di atas daftar.",
+      "<strong>Ikhtisar</strong> proyek memiliki kotak <strong>Dasbor</strong> yang membuka daftar yang sama, serta satu kotak langsung untuk setiap dasbor dengan namanya di bawahnya. Pilih sebuah kotak untuk membuka dasbor tersebut.",
+      "Dalam percakapan, dasbor yang ditampilkan agen muncul sebagai pratinjau langsung kecil dalam pesan. Pilih pratinjau untuk membuka dasbor di samping percakapan; lihat <share>Bagikan satu dasbor dalam percakapan</share>.",
+      "Pada dasbor yang terbuka, <strong>Perancang Dasbor</strong> membuka percakapan tempat dasbor itu dibangun dan diubah."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Anda memerlukan sebuah proyek; lihat <projects>Proyek</projects>. Anggota proyek, serta pemilik dan admin organisasi, dapat membuat dasbor di dalamnya.",
+      "Untuk angka dari layanan lain, siapkan alamat web API layanan tersebut dan, jika layanan memintanya, sebuah token. Dasbor tiket proyek sendiri tidak memerlukan keduanya."
+    ]
+  },
+  "build": {
+    "title": "Bangun dengan Perancang Dasbor",
+    "text": [
+      "Perancang Dasbor adalah agen yang membangun dasbor. Anda menjelaskan apa yang ingin Anda pantau; ia menemukan datanya dan menata widgetnya."
+    ],
+    "steps": [
+      "Buka <strong>Dasbor</strong> proyek dan pilih <strong>Tanyakan kepada Perancang Dasbor</strong>. Di proyek yang belum memiliki dasbor, <strong>Mulai obrolan dasbor</strong> melakukan hal yang sama. Dasbor baru terbuka dengan percakapan Perancang Dasbor di sampingnya.",
+      "Jelaskan dengan kata-kata sederhana apa yang ingin Anda lihat dan dari mana angkanya berasal. Misalnya: \"Tampilkan crash per hari dan isu terbuka yang paling sering dari pelacak galat kami di https://errors.example.com/api\", atau \"Berapa banyak tiket yang kami selesaikan setiap minggu pada kuartal ini?\"",
+      "Perancang Dasbor membaca data, memeriksa apa yang dikembalikannya, membangun dasbor, dan memberinya nama. Ketika ia memerlukan sesuatu dari Anda, ia akan bertanya.",
+      "Ketika dasbor siap, Perancang Dasbor menampilkannya dalam percakapan sebagai pratinjau langsung dan menyebutkan apa yang dibangunnya. Dasbor di samping percakapan terisi setiap kali sebuah widget ditambahkan.",
+      "Untuk mengubah apa pun, katakan dalam percakapan yang sama: \"buat grafik tren lebih tinggi\", \"letakkan tabel berdampingan\", \"tambahkan kartu untuk isu terbuka\". Dasbor berubah di tempatnya."
+    ],
+    "after": [
+      "Anda juga dapat melampirkan berkas CSV, JSON, atau Excel dan meminta dasbor darinya. Berkas yang diimpor tidak disegarkan: dasbor menampilkan berkas seperti saat Anda melampirkannya.",
+      "Percakapan itu milik dasbor. Judulnya menyebutkan <strong>Dibagikan kepada semua orang yang dapat mengakses dasbor ini</strong>: mereka semua dapat membacanya dan menulis di dalamnya. Buka kembali kapan saja dengan <strong>Perancang Dasbor</strong> di bagian atas dasbor.",
+      "Selama <strong>Ikuti perubahan</strong> aktif, dasbor memberi garis tepi pada widget yang baru berubah dan menggulir ke yang pertama. Matikan di bagian atas dasbor jika Anda lebih suka tetap di tempat Anda."
+    ]
+  },
+  "widgets": {
+    "title": "Apa yang dapat ditampilkan dasbor",
+    "text": [
+      "Dasbor terdiri dari widget, dan setiap jenis menjawab satu pertanyaan. Mintalah dengan kata-kata ini atau kata-kata Anda sendiri."
+    ],
+    "items": [
+      "<strong>Kartu angka</strong>: berapa angkanya sekarang. Kartu juga dapat menampilkan seberapa besar perubahannya dibandingkan periode sebelumnya, garis tren kecil di bawah angka, ikon, dan satu baris rincian. Perubahan berwarna hijau jika itu kabar baik dan merah jika tidak, sehingga penurunan galat tampil hijau.",
+      "<strong>Tren</strong>: bagaimana sebuah angka bergerak dari waktu ke waktu, digambar sebagai garis, sebagai area terisi, atau sebagai satu kolom untuk setiap periode, seperti satu hari.",
+      "<strong>Rincian</strong>: bagaimana sebuah angka terbagi ke dalam kategori, sebagai batang berperingkat dengan setiap label dan nilainya tertulis.",
+      "<strong>Komposisi</strong>: porsi yang dimiliki setiap kategori, sebagai cincin.",
+      "<strong>Target</strong>: seberapa dekat nilai saat ini dengan targetnya.",
+      "<strong>Korelasi</strong>: bagaimana dua ukuran berhubungan, sebagai plot titik.",
+      "<strong>Tabel</strong>: catatannya sendiri. Sebuah sel dapat berupa tautan yang membuka catatan di tab baru, chip status berwarna, atau angka dengan batang di sampingnya yang menunjukkan ukurannya dibandingkan yang terbesar di kolom. Tabel yang memuat lebih banyak baris daripada yang ditampilkan menyebutkan berapa banyak lagi.",
+      "<strong>Status</strong>: apakah sesuatu <strong>OK</strong>, <strong>Peringatan</strong>, atau <strong>Gagal</strong>, dan sejak kapan."
+    ],
+    "after": [
+      "Perancang Dasbor juga dapat menaruh catatan singkat di bagian atas dasbor, serta chip status kecil di samping judul sebuah widget."
+    ]
+  },
+  "arrange": {
+    "title": "Atur sendiri",
+    "steps": [
+      "Buka dasbor dan pilih <strong>Edit</strong>. Latar belakang berubah menjadi kisi titik-titik.",
+      "Seret widget dari tepi atasnya untuk memindahkannya. Widget menempel ke kisi, dan yang lain bergeser untuk memberi ruang.",
+      "Seret tepi kanan, tepi bawah, atau sudut kanan bawah widget untuk mengubah ukurannya. Setiap jenis widget memiliki ukuran terkecil dan terbesar.",
+      "Pilih <strong>Selesai</strong>."
+    ],
+    "after": [
+      "Susunan tersimpan di akhir setiap seretan atau perubahan ukuran: baris di bawah judul menampilkan <strong>Menyimpan…</strong>, lalu <strong>Tersimpan</strong>. <strong>Selesai</strong> hanya keluar dari mode edit, jadi tidak ada yang perlu disimpan atau dibuang. Jika orang lain mengubah dasbor saat Anda sedang mengaturnya, baris itu menyebutkan <strong>Diperbarui oleh orang lain baru saja</strong> dan dasbor dimuat ulang dengan perubahan mereka.",
+      "Sebuah dasbor menyimpan susunan terpisah untuk layar lebar, sedang, dan lebar ponsel. Anda mengatur yang sedang Anda lihat.",
+      "<strong>Riwayat</strong> membuka <strong>Versi</strong>, daftar perubahan pada dasbor: kapan setiap perubahan dibuat, apa yang berubah, dan apakah agen yang membuatnya. Satu sesi penataan ulang dihitung sebagai satu versi. Daftar ini adalah catatan; tidak ada kontrol untuk kembali ke versi sebelumnya.",
+      "Dasbor yang dibuka di samping percakapan diatur dengan cara yang sama, dengan <strong>Edit tata letak</strong> dan <strong>Selesai</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Tambahkan widget sendiri",
+    "text": [
+      "Anda dapat menambahkan widget secara manual ke dasbor mana pun yang dapat Anda ubah. Untuk memulai dari nol, pilih <strong>Dasbor kosong</strong> di <strong>Dasbor</strong> proyek; dasbor baru terbuka dan menyebutkan <strong>Belum ada widget</strong>."
+    ],
+    "steps": [
+      "Pilih <strong>Edit</strong>, lalu <strong>Tambahkan widget</strong>. Pada dasbor yang belum memiliki widget, <strong>Tambahkan widget sendiri</strong> melakukan keduanya.",
+      "Panel <strong>Tambahkan widget</strong> mencantumkan delapan jenis, masing-masing dengan pertanyaan yang dijawabnya: <strong>Kartu angka</strong>, misalnya, dengan \"Berapa angkanya sekarang?\". Pilih salah satu. <strong>← pilih jenis lain</strong> membawa Anda kembali ke daftar.",
+      "Beri widget <strong>Judul</strong> dan pilih <strong>Sumber data</strong>-nya dari sumber yang sudah terhubung.",
+      "Pilih kolom yang dibaca widget. Panel hanya meminta apa yang dibutuhkan jenisnya dan hanya menawarkan kolom dengan tipe yang sesuai: <strong>Nilai</strong>; untuk tren, <strong>Sumbu waktu</strong>-nya; untuk rincian atau komposisi, <strong>Kategori</strong>-nya; untuk target, <strong>Nilai saat ini</strong> dan <strong>Nilai target</strong>; untuk korelasi, <strong>Nilai X</strong> dan <strong>Nilai Y</strong>; untuk status, <strong>Kolom status</strong>. Tabel mengambil enam kolom pertama sumber.",
+      "Untuk kartu angka, pilih <strong>Ikon kartu</strong> jika Anda menginginkannya. Atur <strong>Nada</strong> ke <strong>Netral</strong>, <strong>Aksen</strong>, <strong>Info</strong>, <strong>Sukses</strong>, <strong>Peringatan</strong>, atau <strong>Bahaya</strong> ketika warna perlu menyampaikan sesuatu tentang angka itu.",
+      "Pilih <strong>Tambahkan widget</strong>. Widget muncul di bagian bawah dasbor; seret ke tempat yang seharusnya."
+    ],
+    "after": [
+      "Panel menambahkan widget dalam bentuk paling sederhana dan menggunakan sumber yang sudah ada. Untuk menghubungkan sumber baru, mengubah atau menghapus widget, atau menambahkan perbandingan dengan periode sebelumnya, garis tren pada kartu, kolom sebagai pengganti garis, atau chip status dalam tabel, mintalah kepada Perancang Dasbor."
+    ]
+  },
+  "upToDate": {
+    "title": "Jaga agar tetap mutakhir",
+    "text": [
+      "Layanan yang terhubung dapat dibaca ulang sesuai jadwal. Beri tahu Perancang Dasbor seberapa sering: \"segarkan angka galat setiap 15 menit\". Sumber tanpa jadwal mempertahankan angka dari pembacaan terakhirnya. Setiap widget menampilkan kapan angkanya diambil, dan menampilkan <strong>Basi</strong> setelah angkanya terlalu lama.",
+      "Untuk pekerjaan yang lebih dari sekadar membaca layanan lagi, seperti menghitung tiket yang selesai setiap Senin dan memperbarui dasbor, mintalah kepada Perancang Dasbor di percakapan dasbor untuk pembaruan terjadwal, dan sebutkan apa yang harus dilakukannya dan kapan.",
+      "Pembaruan terjadwal tercantum di bagian <strong>Pemicu</strong> percakapan, di bawah <strong>Jadwal</strong>, masing-masing dengan instruksinya. Daftar ini hanya-baca. Untuk mengubah atau membatalkan pembaruan yang Anda minta, mintalah dalam percakapan.",
+      "Pembaruan terjadwal berjalan dengan akses orang yang memintanya, yang diperiksa ulang sebelum setiap eksekusi."
+    ]
+  },
+  "token": {
+    "title": "Hubungkan layanan yang memerlukan token",
+    "steps": [
+      "Beri tahu Perancang Dasbor layanan mana yang Anda inginkan dan bahwa layanan itu memerlukan token. Jangan tempelkan token ke dalam percakapan.",
+      "Perancang Dasbor menyiapkan koneksinya, lalu memposting kartu dengan kolom terkunci untuk token.",
+      "Tempelkan token ke kolom dan kirim kartunya. Kolom menampilkan titik-titik saat Anda mengetik."
+    ],
+    "after": [
+      "Token langsung masuk ke koneksi. Token tidak pernah ditampilkan lagi: tidak kepada Anda, tidak kepada Perancang Dasbor, dan tidak kepada siapa pun yang membaca percakapan, yang hanya mencatat bahwa sebuah token telah diberikan. Untuk mengganti token, mintalah kartu baru kepada Perancang Dasbor."
+    ]
+  },
+  "share": {
+    "title": "Bagikan satu dasbor dalam percakapan",
+    "text": [
+      "Perancang Dasbor dapat menampilkan dasbor dalam percakapan di proyek dasbor itu sendiri. Setiap orang yang membaca melihat pratinjau langsung kecil dalam pesan, dengan widget dan angka yang sama seperti dasbor lengkap.",
+      "Pilih pratinjau untuk membuka dasbor pada ukuran penuh di samping percakapan, yang tetap dapat digunakan di sebelahnya. Di bawah dasbor, <strong>Catatan sumber</strong> mencantumkan dari mana data berasal. <strong>Tutup ruang kerja dasbor</strong> menutupnya; di ponsel, kembali untuk kembali ke percakapan.",
+      "Menampilkan dasbor tidak memberi siapa pun akses yang belum mereka miliki. Pratinjau memuat dasbor untuk setiap pembaca secara terpisah, sehingga seseorang yang tidak dapat membuka dasbor melihat <strong>Dasbor tidak tersedia — Anda mungkin tidak lagi memiliki akses ke dasbor ini.</strong> sebagai gantinya, dan tidak ada angka-angkanya."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Langsung</strong>, dengan waktu: angkanya terkini. Waktunya adalah saat terakhir angka diambil, seperti \"baru saja\" atau \"5m lalu\". Kartu yang sempit hanya menampilkan titik berwarna; arahkan kursor ke sana untuk membaca kata-katanya.",
+      "<strong>Basi</strong>, dengan waktu: angkanya lebih lama dari seharusnya, karena sumbernya tidak disegarkan terlalu lama. Itu tetap angka terakhir yang diambil, dan widget-nya dibuat redup.",
+      "<strong>Cuplikan</strong>, dengan waktu: salinan angka seperti saat itu. Cuplikan tidak diperbarui.",
+      "<strong>Tidak ada data yang dikembalikan</strong>: penyegaran terakhir berhasil dan layanan tidak mengirim baris apa pun.",
+      "<strong>Penyegaran gagal</strong>, dengan waktu: penyegaran terakhir tidak berhasil, dan widget menampilkan angka dari waktu yang disebutkan. <strong>Coba lagi</strong> mencoba ulang.",
+      "<strong>Data tidak tersedia</strong>: penyegaran tidak berhasil dan tidak ada angka sebelumnya untuk ditampilkan.",
+      "<strong>Menunggu penyegaran pertama</strong>: sumber belum mengambil apa pun.",
+      "<strong>Anda tidak dapat melihat data ini</strong>: Anda dapat membuka dasbor, tetapi Anda tidak memiliki akses ke data di balik widget ini. Tanyakan kepada pemilik dasbor.",
+      "<strong>Tidak dapat menampilkan widget ini</strong>: Nessie tidak dapat menggambar widget dari datanya dalam keadaan sekarang, misalnya karena layanan kini mengembalikan kolom yang berbeda.",
+      "<strong>OK</strong>, <strong>Peringatan</strong>, <strong>Gagal</strong>, <strong>Tidak diketahui</strong>: apa yang dikatakan widget status. <strong>Tidak diketahui</strong> berarti layanan mengembalikan nilai yang tidak memiliki arti bagi widget.",
+      "<strong>Ikuti perubahan</strong>: memberi garis tepi pada widget yang baru berubah dan menggulir ke yang pertama.",
+      "<strong>dibuat oleh agen</strong>: dalam daftar dasbor, dasbor yang dibuat oleh agen."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Sebuah dasbor termasuk dalam satu proyek. Anggota proyek, serta pemilik dan admin organisasi, dapat membukanya beserta percakapannya. Tidak ada orang di tim lain yang melihatnya.",
+      "Mengubah dasbor adalah hak orang yang membuatnya serta pemilik dan admin organisasi.",
+      "Ketika sebuah proyek diarsipkan, dasbornya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya dan dasbor tetap menyimpan data yang dimilikinya sampai proyek dipulihkan.",
+      "Sebuah dasbor dibangun hanya dari delapan jenis widget. Ia tidak dapat menjalankan kode kustom, memuat situs web lain di dalamnya, atau mengatur warna dan gayanya sendiri; warna berasal dari kumpulan warna Nessie sendiri.",
+      "Untuk menghapus dasbor, pilih <strong>Edit</strong>, lalu <strong>Hapus dasbor</strong>, dan konfirmasi. Ini menghapus dasbor secara permanen beserta percakapan bersamanya dan pembaruan terjadwalnya. Tombol ini hanya ada bagi orang yang diizinkan menghapusnya."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Sebuah dasbor bernama Reliability. Sebuah catatan membentang di bagian atas. Di bawahnya ada empat kartu angka: peristiwa galat dan crash, masing-masing dengan garis tren kecil di bawah angka, lalu isu terbuka dan rilis dengan galat. Di bawah kartu, grafik kolom crash per hari berdampingan dengan batang berperingkat galat per proyek. Di bagian bawah dua tabel dimulai: isu terbuka yang paling sering, dengan batang di samping jumlah peristiwa, dan isu baru serta isu yang kambuh dengan chip status berwarna di setiap baris.",
+      "caption": "Dasbor yang dibangun Perancang Dasbor: sebuah catatan, empat kartu angka, sebuah tren, sebuah rincian, dan dua tabel."
+    },
+    "phone": {
+      "alt": "Dasbor Reliability yang sama di ponsel, dalam satu kolom: catatan, lalu kartu angka untuk peristiwa galat dan crash, masing-masing dengan garis tren, serta untuk isu terbuka dan rilis dengan galat.",
+      "caption": "Di ponsel, widget tersusun dalam satu kolom."
+    }
+  }
+}
