@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolonnas",
     "text": [
-      "Katra kolonna pieder kādam posmam: <strong>Jādara</strong>, <strong>Procesā</strong>, <strong>Pārskatīšana</strong> vai <strong>Pabeigts</strong>. Posms ir tas, kam seko uzdevuma statuss, tāpēc aģenti un apstiprinājumi turpina strādāt neatkarīgi no tā, kā sauksiet kolonnu."
+      "Pielāgotās dēļos tiek izmantoti jūsu izvēlētie kolonnu nosaukumi. Posmu un ārējo statusu saistīšanas vadīklas parādās tikai tad, ja dēlim ir pievienots avots. Esošie uzdevumu statusi un aģentu darbplūsmas tiek saglabātas, pārdēvējot vai pārkārtojot kolonnas. Šajā sarakstā norādītā secība ir dēļa kolonnu secība no kreisās uz labo pusi."
     ],
     "steps": [
       "Atveriet <strong>Dēļa iestatījumi…</strong> → <strong>Kolonnas</strong>.",
-      "Lai pievienotu kolonnu, ierakstiet nosaukumu blakus <strong>Pievienot kolonnu</strong>, izvēlieties tās posmu un izvēlieties <strong>Pievienot kolonnu</strong>. Emocijzīme nav obligāta.",
-      "Pārdēvējiet kolonnu, rediģējot tās nosaukumu; pārvietojiet to ar bultiņām; mainiet tās posmu ar blakus esošo izvēlni.",
+      "Lai pievienotu, ierakstiet nosaukumu blakus <strong>Pievienot kolonnu</strong> un pēc tam izvēlieties <strong>Pievienot kolonnu</strong>. Emocijzīme ir neobligāta.",
+      "Pārdēvējiet kolonnu, rediģējot tās nosaukumu. Lai mainītu secību, velciet trīs joslu rokturi augšup vai lejup. Ar tastatūru fokusējiet rokturi, nospiediet Space, izmantojiet bultiņas augšup un lejup, pēc tam nospiediet Space, lai nolaistu. Escape atceļ pārvietošanu.",
+      "Ja dēlim ir pievienots avots, izvēlieties katras kolonnas posmu un ārējos statusus, ko tā rāda. Avoti, kas pievienoti citiem dēļiem, šeit nepievieno saistīšanas vadīklas; skatiet <sources>Pievienotie dēļu avoti</sources>.",
       "<strong>Dzēst</strong> noņem kolonnu. Tās uzdevumi pāriet uz pirmo tāda paša posma kolonnu; neviens darbs netiek dzēsts."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Uzdevumu veidi un epiki",
     "text": [
-      "Uzdevuma veids norāda, kas uzdevums ir: kļūda, funkcija, dizaina darbs. Katram dēlim ir savi veidi; jauns dēlis sākas ar Kļūda, Funkcija un Epiks. Pārvaldiet tos sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Veidi</strong>: <strong>Jauns veids</strong> pievieno vienu ar nosaukumu, krāsu un zīmi, un katru veidu var pārdēvēt, pārkrāsot, pārkārtot vai dzēst. Dzēšot veidu, tiek jautāts, kādu veidu tā uzdevumiem vajadzētu ņemt tā vietā."
+      "Uzdevuma veids norāda, kas uzdevums ir: kļūda, funkcija, dizaina darbs. Katram dēlim ir savi veidi; jauns dēlis sākas ar Kļūda, Funkcija un Epiks. Atveriet <strong>Dēļa iestatījumi…</strong> → <strong>Veidi</strong>. Izvēlieties veida blakus esošo zīmuļa pogu <strong>Rediģēt</strong>, nomainiet nosaukumu un pēc tam izvēlieties <strong>Saglabāt</strong> vai <strong>Atcelt</strong>. Krāsas un zīmes vadīklas maina veida izskatu. Lai mainītu veidu secību, velciet to pašu trīs joslu rokturi, kas izmantots kolonnu cilnē; tastatūras vadīklas darbojas tāpat. Šī ir secība, kāda tiek rādīta, izvēloties uzdevuma veidu.",
+      "<strong>Jauns veids</strong> pievieno veidu ar nosaukumu, krāsu un zīmi. Veids ir vai nu standarta uzdevums, vai epiks — izvēlas to, kad to izveido. Dzēšot veidu, tiek jautāts, kādu veidu tā uzdevumiem vajadzētu ņemt tā vietā."
     ]
   },
   "epics": {

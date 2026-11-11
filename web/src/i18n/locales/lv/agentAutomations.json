@@ -4,7 +4,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Pajautājiet sarunā.</strong> Pastāstiet aģentam, ko darīt un kad, — “katru pirmdienu plkst. 8 apkopo pagājušās nedēļas uzdevumus” — un tas pats saglabā grafiku.",
-      "Aģenta lapa → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>: viss, kas pamodina šo aģentu.",
+      "Aģenta lapa → <strong>Trigeri</strong>: viss, kas pamodina šo aģentu; vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku; <strong>Pievienot trigeri pašam</strong> atver veidlapu jebkura veida trigerim.",
       "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong>: visi komandas trigeri ar filtriem pēc aģenta, projekta, veida un statusa.",
       "Jūsu <strong>Personīgā asistenta</strong> saruna → <strong>Trigeri</strong>: trigeri, ko esat iestatījis savam asistentam. Tos redz tikai jūs.",
       "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Ieplānojiet aģentam grafiku",
     "steps": [
-      "Atveriet aģenta lapu → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>.",
+      "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>. Lai aģents to iestatītu pats, skatiet tālāk sadaļu <strong>Grafiks no sarunas</strong>.",
       "Ievadiet <strong>Trigera nosaukumu</strong>, piemēram, “Rīta piegāžu pārbaude”, un sadaļā <strong>Trigera veids</strong> izvēlieties <strong>Grafiks</strong>.",
       "Pārbaudiet <strong>Aģentu</strong> un izvēlieties <strong>Kanālu</strong>, kurā tas ieraksta.",
       "Sadaļā <strong>Grafika režīms</strong> izvēlieties <strong>Vienreiz</strong> un laiku sadaļā <strong>Palaist</strong>, vai <strong>Cron</strong> atkārtotam grafikam.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Palaidiet, pauzējiet vai labojiet trigeri",
     "items": [
-      "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās sadaļā <strong>Nesenās piegādes</strong>.",
+      "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās zem <strong>Pēdējās piegādes</strong>. Nospiediet trigera nosaukumu, lai atvērtu tā lapu, kur redzama izpilde.",
       "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to.",
+      "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
+      "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda tos visai komandai.",
       "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",
       "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal kā jūs, kad esat novērsis cēloni."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Ko nozīmē vārdi",
     "items": [
-      "<strong>Aktīvs</strong> — tas tiks izpildīts nākamajā laikā vai notikumā.",
-      "<strong>Pauzēts</strong> — kāds to ir pauzējis vai tas ir sasniedzis laiku <strong>Apturēt pēc</strong>.",
-      "<strong>Kļūda</strong> — pēdējā izpilde neizdevās; lapā ir norādīts iemesls.",
-      "<strong>Nepieciešama atkārtota autorizācija</strong> — tas vairs nevar pierādīt, kā kāds darbojas, piemēram, pēc tam, kad mainījās pieteikšanās. Atkārtoti autorizējiet to, lai atsāktu."
+      "<strong>Ieslēgts</strong> — tas tiks izpildīts nākamajā laikā vai notikumā.",
+      "<strong>Izslēgts</strong> — kāds to ir apturējis vai atkārtots grafiks ir pārsniedzis laiku <strong>Apturēt pēc</strong>.",
+      "<strong>Pabeigts</strong> — tas bija iestatīts izpildīties vienreiz, un šis laiks ir pagājis. Tas neizpildīsies vēlreiz, ja nedodat jaunu laiku.",
+      "<strong>Kļūda</strong> — tas ir pārtraucis darboties; lapā ir norādīts iemesls.",
+      "<strong>Nepieciešama uzmanība</strong> — tas vairs nevar pierādīt, kā tas darbojas, piemēram, pēc tam, kad mainījās pieteikšanās. Atkārtoti autorizējiet to, lai atsāktu darbu.",
+      "<strong>Notiek</strong>, <strong>Izdevās</strong>, <strong>Neizdevās</strong>, <strong>Atcelts</strong> — ko dara tā pēdējā izpilde vai kā tā beidzās."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Pārvērtiet Sentry problēmas kļūdu uzdevumos",
     "steps": [
       "Izveidojiet trīs epikus savā projektu dēlī uzraugāmajām jomām, piemēram, Bugs - Admin, Bugs - API un Bugs - Apps. Izveidojiet aģentu sākotnējai pārskatīšanai un izvēlieties tā modeli.",
-      "Atveriet aģenta lapu → <strong>Grafiks</strong> → <strong>Jauns trigeris</strong>. Izvēlieties <strong>Webhook</strong>, pēc tam <strong>Sentry</strong> sadaļā <strong>Webhook avots</strong>.",
+      "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>. Izvēlieties <strong>Webhook</strong>, pēc tam <strong>Sentry</strong> zem <strong>Webhook avots</strong>.",
       "Izvēlieties <strong>Nessie projektu</strong>, <strong>Dēli</strong> un kļūdas <strong>Uzdevuma veidu</strong>. Sadaļā <strong>Maršrutēt Sentry projektus uz epikiem</strong> ievadiet katra Sentry projekta slug un izvēlieties tā epiku.",
       "Lai ierobežotu noslogojumu, atstājiet <strong>Jaunas un atkārtoti parādījušās problēmas</strong>. <strong>Katrs kļūdas notikums</strong> prasa Sentry Business vai Enterprise un kļūdu webhook abonementu.",
       "Sentry izveidojiet iekšēju integrāciju. Ielīmējiet tās klienta noslēpumu laukā <strong>Sentry klienta noslēpums</strong> un nospiediet <strong>Izveidot trigeri</strong>. Nokopējiet iegūto <strong>Webhook URL</strong> Sentry un abonējiet problēmu webhook.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Katrai Sentry problēmai ir viens uzdevums un sākotnējā analīze. Atkārtoti notikumi atjaunina tās saņemšanas ierakstu bez jaunas modeļa izpildes; atkārtoti parādījušām problēmām ir atļauta viena turpmākā analīze katrai problēmai UTC dienā. Cilvēku izmaiņas uzdevumā paliek spēkā. Daudzas dažādas problēmas tomēr joprojām var izraisīt daudzas analīzes, tāpēc vajadzības gadījumā izmantojiet sava aģenta un komandas tēriņu ierobežojumus.",
     "recovery": "Ja uzdevums neparādās, pārbaudiet trigera piegādes vēsturi. Atjaunojiet piekļuvi vai salabojiet galamērķi, un saglabātā piegāde var mēģināt vēlreiz. Testējiet no Sentry; Palaist tagad nav pieejams. Lai nomainītu noslēpumu, ievadiet jauno un nospiediet Saglabāt klienta noslēpumu. Saglabātais noslēpums vairs netiek rādīts."
+  },
+  "boardResearch": {
+    "title": "Izpētīt vienu uzņēmumu vienlaikus no dēļa",
+    "steps": [
+      "Atveriet pētnieka lapu → <strong>Par</strong> un izvēlieties tā paša atļauto vietējo modeli. Izmantojiet divus atsevišķus, personai piederošus aģentus, kas redzami izvēlētajai komandai, abi dēļa publiskajā projekta kanālā.",
+      "Koordinatora cilnē <strong>Trigeri</strong> izvēlieties <strong>Pievienot trigeri pašam → Uzdevuma izmaiņas</strong> un izveidojiet noteikumu, kas paņem dēļa kolonnu <strong>Pārskatīšana</strong>. Koordinatora esošo modeli un piekļuvi atstājiet nemainītu.",
+      "Pētnieka <strong>Trigeri → Pievienot trigeri pašam → Uzdevuma izmaiņas</strong>: izvēlieties to pašu dēli, tā pētniecības paņemšanas kolonnas un <strong>Piešķirt paņemot</strong>. Kolonna Pārskatīšana nedrīkst ne sākt, ne beigt pētnieka darbu.",
+      "Ieslēdziet <strong>sponsorētu uzņēmumu pētniecību</strong>. Izvēlieties precīzo koordinatoru, kolonnu Pārskatīšana, saņemšanas noteikumu un atļautos CRM rīkus. Atgriešanai izvēlieties rīkus, ko pakalpojumu sniedzējs deklarējis kā tikai lasāmus. Joprojām attiecas esošā rīku piekļuve: piešķiriet pētniekam darbību <strong>ticket_research_ready</strong> caur tā esošajiem iestatījumiem <strong>Papildu → Piekļuve</strong>. Saglabājiet kā personu, kas sponsorē šo darbu.",
+      "Dodiet pētniekam ilgstošu pētniecības kontrolsarakstu un norādījumus saglabāt avotiem pamatotus CRM pētījumus un pilnu dosjē, kas saistīts ar uzdevumu un CRM. Koordinators tagad var novietot uzņēmumu uzdevumus izvēlētajās paņemšanas kolonnās. Pētnieks paliek pie viena pilna uzņēmuma, līdz tas skaidri nodod saglabātos pierādījumus; nākamo uzņēmumu nodrošina dēlis."
+    ],
+    "limits": [
+      "Saglabātais sponsors ir atsevišķs no aģenta darbības veicēja. Katra darbība pārbauda sākotnējā sponsora pašreizējās tiesības komandā, dēlī, avotā, dokumentā un CRM. Lai apturētu tālāku darbu, pauzējiet noteikumu vai izslēdziet sponsorēšanu. Trūkstošām tiesībām nepieciešama sākotnējā persona; ja tiesību pakalpojums nav pieejams, uzņēmums tiek turēts pārbaudei vēlāk.",
+      "Pabeigta atbilde vai pāriešana uz Pārskatīšanu pētījumu nepabeidz. Pētniekam ir jāizlasa pilns saglabātais dosjē un CRM pierādījumi, jāpabeidz pētniecības kontrolsaraksts un jāizmanto skaidra darbība „pētījums gatavs”. Tad koordinators saņem pierādījumus savā uzdevuma darba pavedienā, lai tos pārskatītu un sagatavotu nenosūtītus kontaktus.",
+      "CRM darbība ar nenoteiktu rezultātu tur šo uzņēmumu un pētnieka nākamo paņemšanu aizturētu pat pēc restartēšanas vai vecās izpildes dzēšanas. Apstiprinātā lasīšana paliek pieejama. Šajā laidienā automātiska nenoteiktu vietējo CRM rakstīšanu saskaņošana vai atkārtošana netiek atbalstīta; vispārīgs panākumu vai pārraides kļūdas ziņojums aizturi nevar noņemt.",
+      "Šīs darbplūsmas dosjē saglabāšana izlaiž automātisku AI iegulšanas ievietošanu rindā. Pilns dosjē paliek pieejams caur uzdevuma/CRM dokumentu saitēm un tiešiem lasījumiem. Teksta fragmenti un noteiktās dokumentu saites joprojām tiek saglabātas, bet semantiskā meklēšana un automātiska atcerēšanās, kam vajadzīgas izlaistās iegulšanas, nav apsolītas. Tas ir ierobežojums tikai šai darbībai, nevis pastāvīgs aizliegums atsevišķi atļautai indeksēšanai.",
+      "Ģeneratīvais darbs izmanto pētnieka atļauto vietējo ceļu bez mākoņa rezerves. Izvietošanas iegulšana un indeksēšana ir atsevišķa apstrādes robeža. Sponsorēšana nesniedz pētniekam pasta vai Outbox sūtīšanas tiesības un nemanto koordinatora privātās korekcijas vai atmiņu."
+    ]
   }
 }
