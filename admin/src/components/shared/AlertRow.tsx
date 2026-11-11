@@ -135,6 +135,12 @@ const describeAlert = (
       ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
       : translate('alertRow.folderSyncAttention')
   }
+  if (alert.kind === 'executor_imessage') {
+    // The computer is not named: the line can reach a lock screen. The row
+    // opens the computer's Overview, where the remedy is spelled out.
+    const reason = alert.executorIMessage?.reason ?? 'needs_full_disk_access'
+    return translate(`alertRow.imessageHealth.${reason}`)
+  }
   if (alert.kind === 'executor_session') {
     // The bell is the owner's alone, so it names the session and its
     // computer, by the names they have now; a push says none of this.

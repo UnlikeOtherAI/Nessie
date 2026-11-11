@@ -29,7 +29,9 @@ const PLACEHOLDER: Record<ExecutorIMessageAttachment['kind'], string> = {
 }
 
 /** The message as a person reads it: its text, then one language-free line per attachment. */
-export const personalIMessageContent = (message: Pick<ExecutorIMessageIncoming, 'attachments' | 'text' | 'truncated'>) => [
+export const personalIMessageContent = (
+  message: Pick<ExecutorIMessageIncoming, 'attachments' | 'text' | 'truncated'>,
+) => [
   message.truncated ? `${message.text}…` : message.text,
   ...message.attachments.map((item) => item.name ? `${PLACEHOLDER[item.kind]} ${item.name}` : PLACEHOLDER[item.kind]),
 ].filter((line) => line.length > 0).join('\n')

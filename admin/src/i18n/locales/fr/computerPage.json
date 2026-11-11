@@ -354,5 +354,22 @@
       "change": "Ce changement n’a pas pu être fait. Réessayez.",
       "stale": "Cela a changé pendant que vous regardiez. L’écran montre maintenant l’état actuel ; choisissez à nouveau."
     }
+  },
+  "imessage": {
+    "title": "iMessage",
+    "description": "Les iMessages qui arrivent dans Messages sur {{name}} apparaissent chez votre assistant personnel, et les agents à qui vous le demandez peuvent envoyer des iMessages en votre nom. Vous seul les voyez.",
+    "switch": "Faire venir iMessage de {{name}} dans Nessie",
+    "notMac": "iMessage ne fonctionne que sur un Mac.",
+    "onlyYours": "iMessage ne fonctionne que sur un Mac qui n’est qu’à vous. Choisissez d’abord « Moi seul » dans Personnes.",
+    "suspendedShared": "En pause : ce Mac est maintenant partagé. Choisissez « Moi seul » dans Personnes pour utiliser de nouveau iMessage.",
+    "needsFullDiskAccess": "Nessie Computer ne peut pas lire Messages sur {{name}}. Sur le Mac, ouvrez Réglages Système › Confidentialité et sécurité › Accès complet au disque et activez Nessie Computer.",
+    "needsAutomation": "Nessie Computer n’a pas le droit d’envoyer avec Messages. Sur {{name}}, ouvrez Réglages Système › Confidentialité et sécurité › Automatisation et autorisez Nessie Computer à contrôler Messages.",
+    "notSignedIn": "Messages sur {{name}} n’est pas connecté à iMessage. Ouvrez Messages sur le Mac et connectez-vous.",
+    "waiting": "En attente d’une réponse de {{name}}. Nessie Computer doit y être en marche.",
+    "offline": "{{name}} est éteint, en veille ou en pause. Les messages attendent sur le Mac et arrivent à son retour ; l’envoi échoue d’ici là.",
+    "workingLast": "Fonctionne. Le dernier message est arrivé {{ago}}.",
+    "workingNone": "Fonctionne. Aucun message n’est arrivé depuis l’activation.",
+    "sending": "Les agents affectés à cet ordinateur n’envoient des iMessages que lorsque vous le leur demandez dans votre propre conversation. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord.",
+    "saveFailed": "La modification n’a pas été enregistrée. Réessayez."
   }
 }

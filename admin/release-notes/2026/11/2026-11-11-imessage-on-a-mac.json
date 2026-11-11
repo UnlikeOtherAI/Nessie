@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Bring iMessage from your Mac into Nessie",
+  "changes": [
+    "On a Mac that is yours alone, switch on iMessage on its page under Computers. iMessages that reach Messages on that Mac arrive in your Personal Assistant as iMessage · <sender> conversations; only you see them.",
+    "Agents assigned to that Mac can send an iMessage as you when you ask them in your own conversation. The first message to somebody who has not written to you waits for your approval.",
+    "The computer page says what the Mac still needs: Full Disk Access for Nessie Computer, permission to control Messages, or a signed-in Messages. Your bell tells you once when one goes missing.",
+    "Messages that arrive while the Mac is off, asleep or paused are delivered when it is back, up to seven days; sending fails at once instead of waiting. Windows and Linux computers do not offer iMessage."
+  ]
+}

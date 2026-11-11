@@ -135,6 +135,11 @@
       "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
       "unnamed": "{{reason}}: eine Programmiersitzung",
       "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
+    },
+    "imessageHealth": {
+      "needs_full_disk_access": "iMessage auf Ihrem Mac braucht Festplattenvollzugriff für Nessie Computer",
+      "needs_automation": "iMessage auf Ihrem Mac braucht die Erlaubnis, Nachrichten zu steuern",
+      "messages_not_signed_in": "Nachrichten auf Ihrem Mac ist nicht bei iMessage angemeldet"
     }
   }
 }

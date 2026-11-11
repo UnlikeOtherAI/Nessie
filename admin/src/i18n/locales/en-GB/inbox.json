@@ -135,6 +135,11 @@
       "computerOnly": "{{reason}}: a coding session on {{computer}}",
       "unnamed": "{{reason}}: a coding session",
       "unknown": "A coding session needs your attention"
+    },
+    "imessageHealth": {
+      "needs_full_disk_access": "iMessage on your Mac needs Full Disk Access for Nessie Computer",
+      "needs_automation": "iMessage on your Mac needs permission to control Messages",
+      "messages_not_signed_in": "Messages on your Mac is not signed in to iMessage"
     }
   }
 }

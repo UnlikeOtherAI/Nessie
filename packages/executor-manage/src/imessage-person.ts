@@ -91,7 +91,9 @@ export const setExecutorIMessage = async (
   const team = await resolveExecutorLocalTeam(tx, executor)
   if (!team) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Computer not found.')
   const turnedOn = input.enabled && row?.enabled !== true
-  if (row?.enabled === input.enabled && row.teamId === team.id) return { status: await statusOf(tx, executor, row), turnedOn }
+  if (row?.enabled === input.enabled && row.teamId === team.id) {
+    return { status: await statusOf(tx, executor, row), turnedOn }
+  }
   const data = {
     enabled: input.enabled, teamId: team.id, ownerUserId: userId, organizationId: executor.organizationId,
     ...(turnedOn ? { enabledAt: now } : {}),

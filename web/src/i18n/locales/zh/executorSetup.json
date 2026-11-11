@@ -35,6 +35,13 @@
     "permissions": "新团队可以运行来自 UnlikeOtherAI 的应用、Claude Code、Codex 和 T3 Code；任何其他程序都会先在电脑上询问你，你可以在那里选择允许一次、始终允许或不允许。除非你将其关闭，否则电脑上安装的每个本地应用都可以使用。文件夹、程序、网站和本地应用只能在这台电脑上、在“权限”下设置，Nessie 无法更改它们。Nessie 决定团队中哪些人员和智能体可以使用它。更改会立即生效，无需重新启动。",
     "terminal": "在程序规则允许的范围内，智能体也可以在这台电脑上的交互式终端中启动 Codex、Claude Code、Shell 或任何其他已安装的程序。这些程序必须已经安装，并以同一账户登录；macOS 和 Linux 还需要 tmux。终端程序拥有该操作系统账户的访问权限，其文件夹并非沙盒。沙盒化的 <code>command.run</code> 另外需要<executors>访客运行时</executors>。"
   },
+  "imessage": {
+    "heading": "Mac 上的 iMessage",
+    "intro": "在仅属于你的 Mac 上，Nessie Computer 会将抵达“信息”的 iMessage 带入 Nessie，智能体也可以以你的名义发送 iMessage。Windows 和 Linux 电脑不提供此功能。",
+    "turnOn": "要开启它，请在 Nessie 的“电脑”下打开该 Mac 的页面，然后在其“概览”中打开 iMessage。只有连接该 Mac 的人能看到这个开关，并且只有在该 Mac 未与其他任何人共享时才能看到。在 Mac 上，请在“系统设置 › 隐私与安全性”中为 Nessie Computer 授予完全磁盘访问权限，并在 macOS 询问时允许它控制“信息”。“概览”会说明仍缺少哪一项，你的通知铃也会提示。",
+    "receive": "开启之后抵达的消息会出现在你在 Nessie 中的个人助理里，每个聊天对应一个会话，并以发送者命名。之前的历史记录不会导入。照片和文件会以带文件名的占位符显示；文件本身保留在 Mac 上。在 Mac 关闭、睡眠或暂停期间抵达的消息，会在它恢复后送达，最多可延迟七天。",
+    "send": "在 Nessie 中分配给该 Mac 的智能体只有在你于自己的会话中提出要求时，才会发送 iMessage。发给尚未给你写过信的人的第一条消息，会在该会话中等待你的批准。如果 Mac 关闭、睡眠或暂停，发送会立即失败，且不会排队。"
+  },
   "startup": {
     "heading": "启动、状态与更新",
     "autostart": "交互式 <code>login</code> 会在团队连接后开启自动启动。在 macOS 上，launchd 代理会在你登录时启动该团队。在 Linux 上，systemd 用户服务和持久化设置会使其在注销和重启后仍保持连接。<strong>暂停</strong>会使智能体在你恢复之前停止使用该电脑，并且在重启后仍保持暂停状态。",

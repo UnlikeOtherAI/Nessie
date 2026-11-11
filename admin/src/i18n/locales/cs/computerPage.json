@@ -361,5 +361,22 @@
       "change": "Změnu se nepodařilo provést. Zkuste to znovu.",
       "stale": "Mezitím se to změnilo. Obrazovka teď ukazuje aktuální stav; vyberte znovu."
     }
+  },
+  "imessage": {
+    "title": "iMessage",
+    "description": "Zprávy iMessage, které dorazí do Zpráv na {{name}}, se objeví u vašeho osobního asistenta a agenti, o které požádáte, mohou iMessage posílat vaším jménem. Vidíte je jen vy.",
+    "switch": "Přenášet iMessage z {{name}} do Nessie",
+    "notMac": "iMessage funguje jen na Macu.",
+    "onlyYours": "iMessage funguje jen na Macu, který máte jen pro sebe. Nejdřív v části Lidé zvolte „Jen já“.",
+    "suspendedShared": "Pozastaveno: tento Mac je teď sdílený. Chcete-li iMessage znovu používat, zvolte v části Lidé „Jen já“.",
+    "needsFullDiskAccess": "Nessie Computer nemůže číst Zprávy na {{name}}. Na Macu otevřete Nastavení systému › Soukromí a zabezpečení › Úplný přístup k disku a zapněte Nessie Computer.",
+    "needsAutomation": "Nessie Computer nesmí posílat přes Zprávy. Na {{name}} otevřete Nastavení systému › Soukromí a zabezpečení › Automatizace a povolte Nessie Computer ovládat Zprávy.",
+    "notSignedIn": "Zprávy na {{name}} nejsou přihlášené k iMessage. Otevřete na Macu Zprávy a přihlaste se.",
+    "waiting": "Čeká se na odpověď {{name}}. Musí na něm běžet Nessie Computer.",
+    "offline": "{{name}} je vypnutý, uspaný nebo pozastavený. Zprávy počkají na Macu a dorazí, až bude zpět; odesílání do té doby selže.",
+    "workingLast": "Funguje. Poslední zpráva dorazila {{ago}}.",
+    "workingNone": "Funguje. Od zapnutí nedorazila žádná zpráva.",
+    "sending": "Agenti přiřazení k tomuto počítači posílají iMessage jen tehdy, když je o to požádáte ve vlastní konverzaci. První zpráva někomu, kdo vám nenapsal, čeká na vaše schválení.",
+    "saveFailed": "Změna se neuložila. Zkuste to znovu."
   }
 }

@@ -51,7 +51,8 @@ export const registerExecutorIMessageRoutes = (app: FastifyInstance, deps: Route
     const executorId = actor && executorIdOf(request, reply)
     if (!actor || !executorId) return reply
     try {
-      return createApiResponse(ExecutorIMessageStatusSchema.parse(await readExecutorIMessage(prisma, actor, executorId)))
+      const status = await readExecutorIMessage(prisma, actor, executorId)
+      return createApiResponse(ExecutorIMessageStatusSchema.parse(status))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error

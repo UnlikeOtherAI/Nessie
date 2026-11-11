@@ -41,6 +41,8 @@ export const executorKeys = {
   myWorkspaceReviews: ['executors', 'workspace-reviews', 'mine'] as const,
   /** One computer's document sync, as this reader is answered. */
   folderSync: (executorId: string) => ['executors', executorId, 'folder-sync'] as const,
+  /** One Mac's iMessage, as its owner is answered. */
+  imessage: (executorId: string) => ['executors', executorId, 'imessage'] as const,
   /** The reader's own computers in the team that sync documents (the Documents doorway). */
   folderSyncComputers: ['executors', 'folder-sync', 'mine'] as const,
   /** How many computers the reader set up themselves, whichever page of the list is on screen. */
