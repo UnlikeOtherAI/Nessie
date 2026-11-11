@@ -1,0 +1,92 @@
+{
+  "intro": "Meta aġent juża browser — biex jagħmel prenotazzjoni, jordna, jippubblika jew ifittex xi ħaġa fuq websajt — tista’ tara kull pass mill-konversazzjoni, iżomm il-browser f’tieqa waħda tiegħu filwaqt li tagħmel xi ħaġa oħra, u tieħu kontroll fi kwalunkwe mument. L-aġent jistenna waqt li int ikollok il-kontroll u jkompli meta tagħtih lura.",
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Fil-konversazzjoni.</strong> Waqt li l-aġent juża l-browser tiegħu, stampa ħajja tiegħu tinsab fil-kantuniera tal-lemin ta’ isfel tal-konversazzjoni, fuq il-kaxxa tal-messaġġ.",
+      "<strong>Il-kolonna Browser.</strong> Agħfas <strong>Browser</strong> fil-kolonna fuq il-lemin ta’ konversazzjoni ma’ l-aġent. Fuq it-telefon, <strong>Browser</strong> tinsab fl-intestatura tal-konversazzjoni.",
+      "<strong>Il-browser tiegħek stess.</strong> Iftaħ il-konversazzjoni tiegħek ma’ tiegħek innifsek u agħfas <strong>Browser</strong>. Hawn tidħol fil-kontijiet li l-aġenti tiegħek jużaw.",
+      "<strong>Min jista’ juża browser.</strong> Iftaħ l-aġent, imbagħad <strong>Access</strong>, u sib l-iswitch <strong>Browser</strong> taħt <strong>Cloud browser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "steps": [
+      "Ikkonnettja kont ta’ cloud browser. Dak tiegħek jinsab taħt <strong>Connected accounts</strong> fl-issettjar tiegħek; sid tal-organizzazzjoni jew amministratur jikkonnettja dak tal-kumpanija jew ta’ tim taħt <strong>Company connections</strong>. Nessie jaħdem il-cloud browsers fuq Browserbase.",
+      "Ixgħel <strong>Browser</strong> fit-tab <strong>Access</strong> tal-aġent. Aġent li m’għandux dak qatt ma jiftaħ browser.",
+      "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Sign-ins and passwords</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Araw jaħdem",
+    "text": "L-istampa fil-kantuniera hija l-browser tal-aġent, ħajja. Taħtha, linja waħda tgħid min għandu l-kontroll — <strong>Ada has control</strong> waqt li l-aġent jaħdem — b’buttuna <strong>Take control</strong> ħdejha. Agħfas fuq l-istampa biex tiftaħ il-browser fil-kolonna Browser, fejn tkun akbar.",
+    "alt": "Konversazzjoni mal-aġent Ada. Fil-kantuniera tal-lemin ta’ isfel, stampa ħajja żgħira tal-browser tagħha fuq websajt ta’ linja tal-ajru, b’“Ada has control” u buttuna Take control taħtha.",
+    "caption": "Ada tibbukkja titjira; il-konversazzjoni turi l-browser tagħha fil-kantuniera tagħha."
+  },
+  "dot": {
+    "title": "Aħbijha, naqqsha jew oħroġha barra",
+    "text": "Ippunta lejn it-tikka żgħira fil-kantuniera ta’ fuq tal-lemin tal-istampa, u tinfetaħ f’tliet buttuni:",
+    "items": [
+      "<strong>Aħmar — Hide preview.</strong> Iħabbi l-istampa għal dan il-browser. L-aġent ikompli, u l-browser li jiftaħ li jmiss jerġa’ jidher. Agħfas <strong>Browser</strong> fil-kolonna biex tara dan wieħed.",
+      "<strong>Kannella — Minimise preview.</strong> Tgħaqqad l-istampa f’pilola żgħira fl-istess kantuniera. Agħfas il-pilola biex l-istampa terġa’ tidher.",
+      "<strong>Aħdar — Open in its own window.</strong> Iqiegħed il-browser f’tieqa li tista’ tpoġġi kull fejn trid fuq l-iskrin tiegħek."
+    ],
+    "alt": "L-istampa tal-browser bit-tikka fil-kantuniera miftuħa f’buttuni aħmar, kannella u aħdar.",
+    "caption": "It-tikka tinfetaħ f’Hide preview, Minimise preview u Open in its own window."
+  },
+  "window": {
+    "title": "Żommha f’tieqa waħda tagħha",
+    "text": "It-tieqa tibqa’ fuq it-tieqat l-oħra tiegħek, u għalhekk tista’ tkompli tara waqt li taħdem f’app oħra. F’Nessie Desktop hija tieqa tal-app; f’Chrome u Edge hija t-tieqa picture-in-picture tal-browser stess. Safari u Firefox ma jistgħux joħolqu waħda, u għalhekk hemm tuża l-kolonna Browser. Waqt li t-tieqa tkun miftuħa, l-istampa fil-kantuniera titpoġġa ’l bogħod; terġa’ tidher meta tagħlaq it-tieqa.",
+    "videoLabel": "Persuna tara lill-aġent Ada jibbukkja titjira, iġib il-browser tagħha f’tieqa waħda tagħha, ikabbar it-tieqa, jieħu l-kontroll biex jagħżel siġġu u jagħtiha lura.",
+    "videoCaption": "L-azzjonijiet tal-aġent f’dan il-video huma skritti minn qabel, fuq websajt fittizja ta’ linja tal-ajru.",
+    "sizesTitle": "X’jidher f’kull daqs",
+    "sizes": [
+      "<strong>Żgħir:</strong> il-paġna biss. Ippunta lejha biex tara min għandu l-kontroll u l-buttuna <strong>Take control</strong>.",
+      "<strong>Usa’:</strong> <strong>Back</strong>, <strong>Forward</strong>, <strong>Reload</strong>, l-indirizz tal-paġna u min għandu l-kontroll.",
+      "<strong>Kbir:</strong> it-tabs tal-aġent f’wiċċ it-tabella, flimkien ma’ dawk l-oħrajn. Il-bar tieħu l-kulur tal-paġna li turi."
+    ],
+    "sizesAlt": "L-istess tieqa tal-browser f’tliet daqsijiet: il-paġna biss; il-paġna b’back, forward, reload u l-indirizz; u l-paġna bit-tabs fuq nett ukoll."
+  },
+  "take": {
+    "title": "Ħu l-kontroll u agħtih lura",
+    "steps": [
+      "Agħfas <strong>Take control</strong> — fuq l-istampa fil-kantuniera, fil-kolonna Browser jew fit-tieqa. Mill-kantuniera, il-browser jiftaħ fuq skrin sħiħ.",
+      "Il-linja issa tgħid <strong>You have control</strong>, u kontorn aħdar madwar it-tieqa juri li l-paġna tiegħek. Ikklikkja, ixxengel u ikteb bħalma tagħmel fil-browser tiegħek stess; tieqa akbar tagħtek ukoll l-indirizz, it-tabs, u Back, Forward u Reload.",
+      "L-aġent jistenna: kwalunkwe ħaġa li jipprova fil-browser tiċħad sakemm tagħtih lura. Jibqa’ jaqra l-konversazzjoni, għalhekk għidlu x’bdilt.",
+      "Agħfas <strong>Hand back to Ada</strong>. L-aġent jibqa’ jaħdem mill-paġna kif ħallejtha int."
+    ],
+    "alt": "It-tieqa tal-browser b’“You have control” u buttuna Hand back to Ada, kontorn aħdar madwar it-tieqa, u siġġu 12A magħżul fuq il-paġna tal-linja tal-ajru.",
+    "someone": "Jekk il-linja tgħid <strong>Someone else has control</strong>, persuna oħra qed tuża l-browser. <strong>Take control</strong> jibqa’ griż sakemm jagħtih lura."
+  },
+  "signIn": {
+    "title": "Dħul u passwords",
+    "items": [
+      "<strong>Idħol darba.</strong> Iftaħ il-konversazzjoni tiegħek ma’ tiegħek innifsek, agħfas <strong>Browser</strong>, agħżel <strong>Team</strong> u idħol fil-kont bil-mod kif dejjem tagħmel. Nessie jistaqsik tikkonferma li d-dħul qed jinqasam mat-tim kollu. Minn hemm ’il quddiem, l-aġenti b’aċċess għall-browser jaħdmu f’dak il-kont.",
+      "<strong>Il-personali jibqa’ personali.</strong> Agħżel <strong>Personal</strong> għall-kontijiet tiegħek stess. Jintużaw biss fil-konversazzjonijiet privati tiegħek mal-aġenti tiegħek.",
+      "<strong>Il-passwords jibqgħu man-nies.</strong> Meta paġna titlob password jew kodiċi, l-aġent jitolbok bih b’kartuna fil-konversazzjoni. Dak li tiktieb imur direttament fil-kamp ta’ dik il-paġna; l-aġent qatt ma jarah, u ma jinżammx fil-konversazzjoni."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "note": "Ada tirrappreżenta l-isem tal-aġent.",
+    "items": [
+      { "term": "Ada has control", "meaning": "L-aġent qed jaħdem fil-browser. Tista’ tara, jew tieħu l-kontroll." },
+      { "term": "You have control", "meaning": "Inti tuża l-browser. L-aġent jistenna sakemm tagħtih lura." },
+      { "term": "You have control in another window", "meaning": "Ħadt il-kontroll f’tieqa jew tab ieħor. <strong>Take control here</strong> iġibu għal din it-tieqa." },
+      { "term": "Someone else has control", "meaning": "Persuna oħra qed tuża l-browser. Tista’ tara sakemm jagħtuh lura." },
+      { "term": "No one has control", "meaning": "Il-browser miftuħ u ħadd ma qed jużah." },
+      { "term": "View only", "meaning": "Tista’ tara dan il-browser imma ma tistax tużah; sid privat tiegħu biss jista’." },
+      { "term": "Browser closed", "meaning": "L-aġent spiċċa bil-browser. Tieqa tiegħu stess tingħalaq waħedha ftit wara." }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "L-istampa fil-kantuniera taġġorna kull sekonda u nofs; il-kolonna Browser u t-tieqa tiegħu jaġġornaw iktar spiss.",
+      "L-istampa fil-kantuniera tara biss. Jekk tagħlaq it-tieqa li kont qed taħdem fiha, il-kontroll tiegħek jispiċċa waħdu u l-aġent jista’ jkompli.",
+      "Fuq it-telefon, jew meta l-konversazzjoni tkun dejqa ħafna, ma jkun hemm l-ebda stampa fil-kantuniera; uża <strong>Browser</strong> fl-intestatura tal-konversazzjoni.",
+      "Screenshots u fajls li l-aġent jniżżel jinħażnu f’Documents, fejn it-tim tiegħek jista’ jarahom.",
+      "Nessie Browser, il-browser mibni f’Nessie fuq il-kompjuter tiegħek stess, diġà jinfetaħ bħala tieqa tiegħu stess. Għadu ma juriex stampa fil-konversazzjoni."
+    ]
+  }
+}

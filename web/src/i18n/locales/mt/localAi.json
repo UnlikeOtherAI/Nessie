@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Kull tweġiba li jagħti aġent tinkiteb minn mudell tal-IA. F’Nessie dan ġeneralment huwa mudell li l-organizzazzjoni tiegħek toffri, imħallas b’krediti tat-tim. Imma ħafna timijiet diġà jħallsu għal Codex jew Claude Code, u xi wħud iħaddmu l-mudelli tagħhom stess fuq il-magni tagħhom. Nessie Computer iħalli l-aġenti tiegħek jużaw wieħed minn dawn it-tnejn.",
+    "L-aġent ma jiċċaqlaqx. L-istruzzjonijiet, l-għodod, il-permessi, il-memorja u l-konversazzjonijiet tiegħu jibqgħu f’Nessie, u Nessie għadu jiddeċiedi x’jista’ jaqra u jagħmel. Jiċċaqlaq biss il-kitba ta’ kull tweġiba: għall-pjan li tħallas għalih, jew għal mudell li tospita int."
+  ],
+  "ways": {
+    "title": "Tnejn, u mhumiex l-istess",
+    "items": [
+      "<strong>Il-pjan tal-IA tiegħek.</strong> Codex jew Claude Code, imdaħħla fuq kompjuter tiegħek. Nessie Computer jagħti lill-programm kull talba, u l-programm jibgħatha lil OpenAI jew Anthropic taħt il-pjan tiegħek. Il-mudell għadu jaħdem fuq il-cloud tagħhom. Dak li jinbidel huwa min iħallas: il-pjan tiegħek, mingħajr ħlas minn Nessie u mingħajr krediti tat-tim.",
+      "<strong>Mudell li tospita int.</strong> Il-pesijiet jaħdmu fuq hardware li int tikkontrolla: Ollama, jew kwalunkwe server li jitkellem bl-OpenAI chat API — llama.cpp, LM Studio, vLLM, jew server tiegħek stess bħal Strata. Jista’ jaħdem fuq il-kompjuter innifsu jew fuq magna oħra fin-netwerk tal-uffiċċju tiegħek. It-talbiet imorru minn Nessie Computer lejn dak is-server u lil hinn minnu xejn."
+    ],
+    "after": "Għal kull każ, it-talba tġorr il-kuntest li l-aġent jeħtieġ għall-ħidma, sabiex tasal fuq dak il-kompjuter. Agħżel mudell ospitat meta l-kliem ma għandux jasal għand kumpanija tal-IA; agħżel pjan meta tixtieq mudell tal-quċċata li diġà tħallas għalih.",
+    "figure": {
+      "alt": "It-tab AI ta’ Nessie Computer: Claude Code imdaħħal u disponibbli għat-tim, Codex mhux installat, u server tal-mudell imsejjaħ Studio GPU, online.",
+      "caption": "It-tnejn fl-istess tieqa: Claude Code jaħdem fuq il-pjan tas-sid tiegħu, u server tal-mudell fuq l-istess kompjuter."
+    }
+  },
+  "how": {
+    "title": "Kif taħdem",
+    "text": "Nessie Computer jaħdem fuq il-magna tiegħek u jibqa’ konness ma’ Nessie. Meta l-aġent ikollu bżonn tweġiba, Nessie jibni t-talba u jgħaddiha permezz ta’ dik il-konnessjoni. Nessie Computer jgħaddiha lill-programm jew lis-server tal-mudell, u jgħaddi t-tweġiba lura. Xejn fin-netwerk tiegħek ma jrid jinfetaħ għall-internet.",
+    "items": [
+      "Il-mudell jikteb biss. Meta jrid juża għodda, Nessie jmexxiha bil-permessi tal-aġent innifsu, bl-istess mod kif jagħmel ma’ kull mudell ieħor.",
+      "M’hemm l-ebda fallback. Jekk il-kompjuter ikun mitfi jew il-mudell ikun intilef, l-aġent jgħid għaliex u jistenna; qatt ma jaqleb għal mudell tal-cloud bla ħoss.",
+      "Kompjuter wieħed, kju wieħed. It-talbiet ta’ kulħadd li juża dak il-kompjuter jieħdu t-turn tagħhom."
+    ]
+  },
+  "setup": {
+    "title": "Waqqafha f’ħames passi",
+    "steps": [
+      "Sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Admin</strong> › <strong>AI models</strong> u jixgħel <strong>AI on people’s own computers</strong>.",
+      "Installa Nessie Computer fuq il-magna u żidha mat-tim tiegħek.",
+      "Codex jew Claude Code imdaħħal hemm jidher waħdu fit-tab <strong>AI</strong> tiegħu. Għal server tal-mudell, agħfas <strong>Add a model server</strong>, agħtih isem u l-indirizz tiegħu, u għid jekk jaħdimx fuq dan il-kompjuter jew fuq in-netwerk lokali tiegħek.",
+      "Iftaħ <strong>Settings</strong> › <strong>Model</strong> tal-aġent tiegħek, agħżel il-mudell taħt <strong>Your computers</strong>, u sejvja.",
+      "Staqsi lill-aġent xi ħaġa qasira u iċċekkja li l-paġna tiegħu tgħid fuq liema kompjuter qed jaħdem."
+    ],
+    "figure": {
+      "alt": "It-tab AI ta’ Nessie Computer bil-form tal-Model server: isem, l-indirizz tas-server, u fejn jaħdem.",
+      "caption": "Żid server tal-mudell f’Nessie Computer bl-indirizz tiegħu. Kull server li jwieġeb l-OpenAI chat API jaħdem."
+    }
+  },
+  "control": {
+    "title": "Min jiddeċiedi",
+    "items": [
+      "L-organizzazzjoni tiddeċiedi jekk in-nies jistgħux jużaw l-IA fuq il-kompjuters tagħhom stess, u tista’ tiffissa dan għal kull tim.",
+      "Is-sid tal-kompjuter biss jagħżel l-IA tiegħu, u biss għall-aġenti tiegħu stess. L-għażla u s-salvataġġ huma l-approvazzjoni.",
+      "Aġent tat-tim jaħdem fuq kompjuter ta’ xi ħadd għall-membri tat-tim tiegħu biss waqt li jkun qed jaqsam dak il-kompjuter mat-tim. Jistgħu jieqfu l-qsim f’kull ħin."
+    ]
+  },
+  "see": {
+    "title": "Waqqafha",
+    "text": "Il-gwida pass pass, bl-indirizzi eżatti li jaħdmu u tifsira ta’ kull status, hija <guide>AI models on your own computers</guide>. L-installazzjoni tal-app hija f’<setup>Set up Nessie Computer</setup>.",
+    "cta": "Itlob stedina"
+  }
+}

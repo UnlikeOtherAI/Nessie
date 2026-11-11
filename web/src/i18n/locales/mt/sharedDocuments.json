@@ -1,0 +1,71 @@
+{
+  "intro": "Ħafna timijiet iżommu l-għarfien tagħhom f’erba’ postijiet fl-istess ħin: drive kondiviż, wiki li ħadd ma jaġġorna, spreadsheets li jgħaddu bl-email, u l-inbox ta’ min kiteb l-aħħar verżjoni. L-aġenti ma jistgħux jgħinu bid-dokumenti li ma jistgħux isibu. F’Nessie, il-pjanijiet, in-noti, is-spreadsheets u l-fajls li t-tim tiegħek jaħdem minnhom jinsabu f’post wieħed, u l-aġenti tiegħek jaħdmu fihom miegħek — bl-istess aċċess bħal kulħadd ieħor.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Documents b’siegħa tal-folders fuq ix-xellug u d-dokument Launch plan miftuħ fuq il-lemin.",
+      "caption": "Kampanja tar-rebbiegħa ta’ katina ta’ kafetteriji: pjan, riċetti, offerti tal-fornituri, kostijiet tal-menu u stampi f’folder wieħed."
+    },
+    "spreadsheet": {
+      "alt": "Spreadsheet f’Nessie b’filtru applikat u banner għal verżjoni ssejvjata qabel ma aġent ħassar ringieli.",
+      "caption": "Aġent ħassar tliet ringieli. Nessie ssejvja l-ewwel verżjoni, u jgħid hekk."
+    },
+    "share": {
+      "alt": "Id-djalogu Share għal dokument, b’persuna waħda li tista’ teditjah.",
+      "caption": "Aqsam mid-dokumenti tiegħek stess, bħala view jew edit, f’żewġ klikks."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Post wieħed għal dak li t-tim tiegħek jikteb",
+      "text": [
+        "Kull persuna għandha <strong>My Documents</strong>. Kull proġett għandu l-folder tiegħu, kemm ġewwa l-proġett kif ukoll f’Documents. L-ispazji jżommu dak li grupp jaqsam, bħall-politiki tal-kumpanija kollha. Itlgħa xi ħaġa — PDFs, fajls ta’ Office, stampi, arkivji — jew ikteb f’Nessie: dokumenti, spreadsheets li diversi nies jeditjaw fl-istess ħin, u wireframes li jistgħu jiġu kklikkjati. Ibrawzja kollox f’kolonni, siġra jew lista, fuq il-kompjuter jew fuq it-telefon tiegħek."
+      ]
+    },
+    "agents": {
+      "title": "L-aġenti jaqraw u jiktbu fejn taħdem int",
+      "items": [
+        "<strong>Staqsi, u jsib id-dokument.</strong> Aġent ifittex fid-dokumenti li hu permess jaqra u jwieġeb minnhom.",
+        "<strong>Araw jikteb.</strong> Meta aġent jikteb rapport, tara t-test jasal hekk kif jiktbu. Waqqfu fi kwalunkwe punt u ħadd ma jiġi ssejvjat.",
+        "<strong>Assistent ħdejn kull dokument.</strong> Agħfas <strong>Assistant</strong> fuq kull dokument miftuħ u itlob bidla; l-aġent jeditja l-paġna li qed tħares lejha.",
+        "<strong>Spreadsheets ħajjin.</strong> Aġent jimla jew inaddaf spreadsheet waqt li int tara ċ-ċelluli jinbidlu, u kulħadd jara min qed ikun fih."
+      ]
+    },
+    "control": {
+      "title": "Int tiddeċiedi min jara x’",
+      "text": [
+        "Fejn jgħix dokument jiddeċiedi min jista’ jarah: id-dokumenti tiegħek huma tiegħek, id-dokumenti ta’ proġett huma tal-proġett, u spazju huwa miftuħ għan-nies li tiżid. L-aġenti jsegwu l-istess regoli eżatt — aġent li m’huwiex permess fi spazju ma jistax jaqrah, min jitlob. Get Info jgħid b’kliem sempliċi min jista’ jara kull dokument."
+      ],
+      "items": [
+        "<strong>L-abbozzi tal-aġenti jistennew lilek.</strong> Dak li jabbozza aġent jiġi mmarkat għar-reviżjoni. Tara l-bidliet, titlob oħrajn f’kumment, jew tippubblika.",
+        "<strong>Kull bidla hija verżjoni.</strong> Erġa’ mur għal kwalunkwe verżjoni preċedenti, minn persuna jew minn aġent. Spreadsheets jissejvjaw waħedhom qabel kull ħaġa li tħassar.",
+        "<strong>It-tħassir jistaqsi darbtejn</strong> meta jneħħi folder mimli xogħol għal kulħadd."
+      ]
+    },
+    "watch": {
+      "title": "Aġenti li jżommu l-għassa",
+      "text": [
+        "Għid lil aġent jirrevedi folder tal-proġett kull darba li xi ħadd isejvja fih. Jistenna sakemm l-editjar jieqaf, jaqra eżattament dak li nbidel, u jirrapporta fil-kanal li għażilt — jiċċekkja kuntratt kontra r-regoli tiegħek, iżomm sommarju aġġornat, jew jgħid lit-tim li l-lista tal-prezzijiet inbidlet."
+      ]
+    },
+    "anywhere": {
+      "title": "Fuq it-telefon, fuq il-kompjuter, fil-ChatGPT",
+      "text": [
+        "Itlgħa stampi direttament mit-telefon tiegħek f’folder u ibgħat dokument permezz tal-menu tal-kondiviżjoni tat-telefon. Bl-app Nessie Computer, folder fuq il-kompjuter tiegħek stess iżomm kopja tad-dokumenti tat-tim fl-istess pass taż-żewġ naħat. U ChatGPT, Claude u apps oħra tal-IA li tikkonnettja jistgħu jaqraw u jeditjaw l-istess dokumenti bħalek."
+      ]
+    },
+    "try": {
+      "title": "Ipprova f’ħames minuti",
+      "steps": [
+        "Iftaħ <strong>Docs</strong> u agħżel <strong>New</strong> → <strong>Folder</strong>. Semmih wara xi ħaġa li qed taħdem fuqha.",
+        "Iġbed ftit fajls fih: lista tal-prezzijiet, kuntratt, noti tax-xahar li għadda.",
+        "F’konversazzjoni, itlob lill-Personal Assistant tiegħek biex jaqrahom u jikteb sommarju ta’ paġna waħda fl-istess folder. Araw jikteb.",
+        "Iftaħ is-sommarju, agħfas <strong>Edit</strong> u ibdel linja. Imbagħad iftaħ <strong>Version history</strong> biex tara it-tnejn il-verżjonijiet.",
+        "Ikklikkja bil-lemin fuq is-sommarju, agħżel <strong>Sharing…</strong> u aqsmu ma’ kollega."
+      ],
+      "after": [
+        "Kull pass hu spjegat fil-gwidi: <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> u <folderSync>Sync documents to your computer</folderSync>."
+      ]
+    }
+  },
+  "cta": "Kellimna dwar id-dokumenti tiegħek"
+}
