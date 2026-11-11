@@ -19,12 +19,12 @@
       "<strong>Autentificarea o face o persoană, nu agentul.</strong> Deschideți browserul echipei din propria conversație, vă autentificați în contul respectiv, așa cum faceți întotdeauna, și confirmați că autentificarea este partajată cu echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
       "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, acestea se introduc printr-un card de introducere securizată. Agentul nu le vede niciodată și nu apar niciodată într-o conversație.",
       "<strong>Personalul rămâne personal.</strong> Conturile dvs. proprii — e-mailul personal, banca — sunt o autentificare personală, folosită doar în conversația dvs. privată cu propriii agenți. Nimeni altcineva din echipă nu le poate atinge.",
-      "<strong>Un comutator pentru fiecare agent.</strong> Accesul la browser este un comutator pe fila Access a agentului. Un agent fără el nu deschide niciodată browserul."
+      "<strong>Un comutator pentru fiecare agent.</strong> Accesul la browser este un comutator pe fila Acces a agentului. Un agent fără el nu deschide niciodată browserul."
     ]
   },
   "control": {
     "title": "Urmăriți-l, preluați controlul, predați-l înapoi",
-    "text": "Puteți urmări browserul oricărui agent cât timp lucrează, puteți prelua controlul în orice moment și îl puteți preda înapoi. Înainte să treacă pe un site la care nu i s-a cerut să meargă, întreabă. Capturile de ecran și fișierele pe care le descarcă ajung în Documents, unde le poate vedea echipa. Lucrul rămâne în canal ca oricare altul: agentul spune ce a făcut, o persoană îl corectează, iar de atunci îl face așa.",
+    "text": "Puteți urmări browserul oricărui agent cât timp lucrează, puteți prelua controlul în orice moment și îl puteți preda înapoi. Înainte să treacă pe un site la care nu i s-a cerut să meargă, întreabă. Capturile de ecran și fișierele pe care le descarcă ajung în Documente, unde le poate vedea echipa. Lucrul rămâne în canal ca oricare altul: agentul spune ce a făcut, o persoană îl corectează, iar de atunci îl face așa.",
     "guide": "<guide>Ghidul pentru browser</guide> parcurge fiecare buton, cu imagini."
   },
   "jobs": {
