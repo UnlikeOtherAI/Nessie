@@ -145,7 +145,7 @@
     "computer": {
       "title": "Laat hem draaien op Codex of Claude Code op je computer",
       "intro": "Als Codex of Claude Code is geïnstalleerd en aangemeld op een computer die je aan Nessie hebt gekoppeld, kan je agent daarmee antwoorden. Je agent bewaart zijn instructies, tools en gesprekken in Nessie; het programma op je computer schrijft elk antwoord, met je eigen OpenAI- of Anthropic-abonnement.",
-      "before": "Voordat je begint: installeer Nessie Computer op die computer en koppel die aan dit team (zie <computers>Nessie Computer</computers>), en meld je daar aan bij Codex of Claude Code. Nessie Computer biedt elk aangemeld programma vanzelf aan het team aan; <strong>Beschikbaar maken</strong> in het AI-gedeelte staat aan tenzij je het hebt uitgezet.",
+      "before": "Voordat je begint: installeer Nessie Computer op die computer en koppel die aan dit team (zie <computers>Nessie Computer</computers>), en meld je daar aan bij Codex of Claude Code. Nessie Computer biedt elk aangemeld programma vanzelf aan het team aan; de schakelaar op het tabblad AI staat aan tenzij je die hebt uitgezet.",
       "steps": [
         "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
         "Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong>, gevolgd door de naam van de computer.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Wanneer het programma niet kan antwoorden, zeggen het modelveld van de agent, <strong>AI die op deze computer draait</strong> op de computer en het gesprek waarom:",
       "words": [
-        "<strong>Uitgeschakeld op</strong> de computer: je hebt <strong>Beschikbaar maken</strong> daar in Nessie Computer uitgezet. Zet het weer aan.",
+        "<strong>Uitgeschakeld op</strong> de computer: je hebt het programma daar in Nessie Computer op het tabblad AI uitgezet. Zet het weer aan.",
         "<strong>Afgemeld</strong>: voer <code>codex</code> of <code>claude</code> uit op die computer en meld je aan.",
         "<strong>Niet aanwezig</strong> op de computer: het programma of het account dat je toevoegde, is weg. Installeer het en meld je aan.",
         "<strong>Offline</strong> of <strong>Gepauzeerd</strong>: Nessie Computer draait daar niet, of je hebt het gepauzeerd."

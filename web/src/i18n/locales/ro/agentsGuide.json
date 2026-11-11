@@ -145,7 +145,7 @@
     "computer": {
       "title": "Rulați-l cu Codex sau Claude Code de pe computerul dvs.",
       "intro": "Dacă Codex sau Claude Code este instalat și autentificat pe un computer pe care l-ați asociat cu Nessie, agentul dvs. poate răspunde prin el. Agentul își păstrează instrucțiunile, instrumentele și conversațiile în Nessie; programul de pe computerul dvs. scrie fiecare răspuns, folosind propriul plan OpenAI sau Anthropic.",
-      "before": "Înainte de a începe: instalați Nessie Computer pe acel computer și conectați-l la această echipă (vedeți <computers>Nessie Computer</computers>) și autentificați-vă în Codex sau Claude Code acolo. Nessie Computer oferă singur fiecare program autentificat echipei; <strong>Faceți disponibil</strong> din secțiunea sa AI este activat, dacă nu l-ați dezactivat.",
+      "before": "Înainte de a începe: instalați Nessie Computer pe acel computer și conectați-l la această echipă (vedeți <computers>Nessie Computer</computers>) și autentificați-vă în Codex sau Claude Code acolo. Nessie Computer oferă singur fiecare program autentificat echipei; comutatorul din fila AI este activat, dacă nu l-ați dezactivat.",
       "steps": [
         "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
         "La <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong>, urmat de numele computerului.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Când programul nu poate răspunde, câmpul de model al agentului, <strong>AI care rulează pe acest computer</strong> de pe computer și conversația spun de ce:",
       "words": [
-        "<strong>Dezactivat pe</strong> computerul: ați dezactivat <strong>Faceți disponibil</strong> în Nessie Computer de acolo. Activați-l din nou.",
+        "<strong>Dezactivat pe</strong> computerul: ați dezactivat programul din fila AI a Nessie Computer de acolo. Activați-l din nou.",
         "<strong>Deconectat</strong>: rulați <code>codex</code> sau <code>claude</code> pe acel computer și autentificați-vă.",
         "<strong>Dezactivat</strong> computerul: programul sau contul pe care l-ați adăugat nu mai există. Instalați-l și autentificați-vă.",
         "<strong>Offline</strong> sau <strong>Pus pe pauză</strong>: Nessie Computer nu rulează acolo sau l-ați pus pe pauză."

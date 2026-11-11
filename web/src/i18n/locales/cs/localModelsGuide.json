@@ -61,7 +61,7 @@
     "title": "Používejte Codex nebo Claude Code",
     "steps": [
       "Na počítači se jednou přihlaste do Codexu nebo Claude Code: v terminálu spusťte <code>codex</code> nebo <code>claude</code>.",
-      "Otevřete Nessie Computer, zvolte tým a otevřete <strong>AI</strong>. Pod <strong>Na tomto počítači</strong> program ukáže účet, do kterého je přihlášen, a <strong>Zpřístupnit</strong> je zapnuté.",
+      "Otevřete Nessie Computer, zvolte tým a otevřete <strong>AI</strong>. Pod <strong>Na tomto počítači</strong> program ukáže účet, do kterého je přihlášen, a jeho přepínač je zapnutý.",
       "V Nessie otevřete <strong>Nastavení</strong> agenta › <strong>Model</strong>. Pod <strong>Vaše počítače</strong> zvolte <strong>Codex na</strong>, nebo <strong>Claude Code na</strong>, a název počítače.",
       "Přečtěte si poznámku pod polem — vaše výzvy a odpovědi jdou k OpenAI nebo Anthropic podle vašeho tarifu — a uložte."
     ],
@@ -69,7 +69,7 @@
       "Více podrobností, včetně toho, co dělat, když jste odhlášeni: <agents>Spouštějte ho v Codexu nebo Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Záložka AI v Nessie Computer pro jeden tým: Claude Code přihlášený se zapnutým Zpřístupnit, Codex nenainstalovaný, žádné tarify ChatGPT a jeden server modelů, Studio GPU, online s modelem, který hlásí.",
+      "alt": "Záložka AI v Nessie Computer pro jeden tým: Claude Code přihlášený s přepínačem zapnutým, Codex nenainstalovaný, žádné tarify ChatGPT a jeden server modelů, Studio GPU, online s modelem, který hlásí.",
       "caption": "Záložka AI ukazuje, co tento počítač nabízí zvolenému týmu: Claude Code a Codex na jejich vlastních přihlášeních a servery modelů, které jste přidali."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Nechte ho používat svůj tým",
     "text": [
       "Týmový agent běžící na vašem počítači odpovídá vašim kolegům jen tehdy, když ten počítač sdílíte se všemi v týmu: <strong>Všichni v</strong> vašem týmu, v nabídce <strong>Přístup</strong> počítače v seznamu Počítače nebo na záložce <strong>Lidé</strong>. Vaši kolegové pak vidí „Běží na“ tento počítač, sdílený s vaším týmem. Vypnete-li sdílení, jejich další zpráva počká na vás.",
-      "Všichni sdílejí kapacitu počítače, obvykle jeden požadavek najednou. Požadavky čekají na svou řadu; nikdo nejde první."
+      "Všichni sdílejí kapacitu počítače. Server modelů odpovídá na jeden požadavek najednou, dokud jeho vlastník tuto hodnotu nezvýší. Claude Code nebo Codex na počítači odpovídá čtyřem požadavkům najednou a tarif ChatGPT dvěma. Požadavky nad tuto mez čekají na svou řadu; nikdo nejde první."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Odhlášeno, Vypnuto na, Není na",
-        "meaning": "Pro Codex a Claude Code: znovu se přihlaste, znovu zapněte <strong>Zpřístupnit</strong>, nebo program nainstalujte. Viz <agents>Spouštějte ho v Codexu nebo Claude Code</agents>."
+        "meaning": "Pro Codex a Claude Code: znovu se přihlaste, znovu zapněte program v záložce <strong>AI</strong> v Nessie Computer, nebo program nainstalujte. Viz <agents>Spouštějte ho v Codexu nebo Claude Code</agents>."
       },
       {
         "term": "Pozastaveno",
@@ -181,6 +181,27 @@
       "Počítač přidaný do dvou organizací si pro každou z nich drží oddělené servery modelů a oprávnění.",
       "Na počítači lze pro každý tým uložit až 32 serverů modelů.",
       "Změna adresy serveru nebo jeho odstranění znamená znovu zvolit model agenta; sám se nikdy nepřesune na jiný server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Připojte tarif ChatGPT",
+    "text": [
+      "Nessie Computer se může přihlásit k účtu ChatGPT, který vlastníte, a používat jeho tarif pro vaše vlastní agenty. Přihlášení a požadavky na OpenAI zůstávají na vašem počítači. Server Nessie plánuje práci a odpovědi přijímá přes připojení počítače."
+    ],
+    "steps": [
+      "Otevřete Nessie Computer, zvolte tým a otevřete záložku <strong>AI</strong>.",
+      "Zvolte <strong>Přidat tarif ChatGPT</strong>. Dejte připojení název, který poznáte, například „ChatGPT OR Main“ nebo „Pracovní účet“.",
+      "Zvolte <strong>Přihlásit se přes ChatGPT</strong>. Nessie Computer do verze 1.0.40 včetně vás nejprve požádá o potvrzení poznámky o terminálech a nástrojích pro programování. Novější verze se neptají: tarif a tyto nástroje fungují současně.",
+      "Váš prohlížeč otevře přihlášení na OpenAI. Vyberte účet s tarifem, který chcete použít, a přihlášení dokončete.",
+      "Vraťte se do Nessie Computer. Až tarif ukáže <strong>Přihlášeno</strong>, otevřete v Nessie <strong>Vaše nastavení</strong> › <strong>Propojené účty</strong> › <strong>Plány AI</strong>.",
+      "Najděte své pojmenované připojení ChatGPT a zvolte jeho <strong>Model</strong>. Seznam pochází z účtu přihlášeného na vašem počítači; například Sol, Terra nebo Luna se objeví, jen pokud je tento účet nabízí."
+    ],
+    "after": [
+      "Pokud se prohlížeč neotevře, přečtěte si červenou zprávu v dialogu. <strong>Znovu ověřit</strong> zachová název, který jste zadali, a zopakuje kontrolu. Aktualizace počítače, připojení k serveru a problém s účtem mají každý jiné zprávy.",
+      "Připojení funguje i s hostovaným Nessie: hostovaný Nessie se k OpenAI nepřihlašuje a vaše přihlašovací údaje ChatGPT nepřijímá. Váš počítač musí zůstat zapnutý a připojený.",
+      "Každé připojení má vlastní přihlášení. Odhlášení odstraní přihlašovací údaje tohoto připojení z tohoto počítače. Práce na pozadí zůstane vypnutá, dokud ji výslovně nepovolíte.",
+      "Volba modelu se použije na vaše soukromé agenty, kteří už toto připojení používají, včetně vašich voleb pro Personal Assistant a Designer. Pokud úloha připojení právě používá, počkejte, až skončí, a zvolte znovu. Připojení bez volby modelu si ponechá své stávající volby pro jednotlivé agenty.",
+      "Stejné nastavení modelu najdete také v <strong>Admin</strong> › <strong>Počítače</strong>: otevřete počítač a jeho tarify ChatGPT. Přihlašovací údaje k účtu a požadavky na OpenAI zůstávají v Nessie Computer, i když model změníte v Nessie."
     ]
   }
 }

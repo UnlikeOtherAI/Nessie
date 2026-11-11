@@ -145,7 +145,7 @@
     "computer": {
       "title": "Bilgisayarınızdaki Codex ya da Claude Code üzerinde çalıştırın",
       "intro": "Codex ya da Claude Code, Nessie ile eşleştirdiğiniz bir bilgisayarda kurulu ve oturum açmışsa, ajanınız onunla yanıt verebilir. Ajanınız talimatlarını, araçlarını ve sohbetlerini Nessie’de tutar; yanıtı her seferinde bilgisayarınızdaki program yazar ve kendi OpenAI ya da Anthropic planınızı kullanır.",
-      "before": "Başlamadan önce: o bilgisayara Nessie Computer’ı kurun ve bu ekibe bağlayın (bkz. <computers>Nessie Computer</computers>) ve orada Codex ya da Claude Code’a oturum açın. Nessie Computer, oturum açılmış her programı kendiliğinden ekibe sunar; yapay zekâ bölümündeki <strong>Kullanıma sun</strong> seçeneği, kapatmadığınız sürece açıktır.",
+      "before": "Başlamadan önce: o bilgisayara Nessie Computer’ı kurun ve bu ekibe bağlayın (bkz. <computers>Nessie Computer</computers>) ve orada Codex ya da Claude Code’a oturum açın. Nessie Computer, oturum açılmış her programı kendiliğinden ekibe sunar; Yapay zekâ sekmesindeki anahtarı, kapatmadığınız sürece açıktır.",
       "steps": [
         "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
         "<strong>Bilgisayarlarınız</strong> altında, <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> seçeneğini ve ardından bilgisayarın adını seçin.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Program yanıt veremediğinde, ajanın model alanı, bilgisayardaki <strong>Bu bilgisayarda çalışan yapay zekâ</strong> ve sohbet nedenini söyler:",
       "words": [
-        "Bilgisayarda <strong>kapalı</strong>: Orada Nessie Computer’da <strong>Kullanıma sun</strong> seçeneğini kapattınız. Yeniden açın.",
+        "Bilgisayarda <strong>kapalı</strong>: orada Nessie Computer’ın Yapay zekâ sekmesinde programın anahtarını kapattınız. Yeniden açın.",
         "<strong>Oturum kapalı</strong>: O bilgisayarda <code>codex</code> ya da <code>claude</code> komutunu çalıştırın ve oturum açın.",
         "Bilgisayarda <strong>yok</strong>: eklediğiniz program ya da hesap kaldırılmış. Kurun ve oturum açın.",
         "<strong>Çevrimdışı</strong> ya da <strong>Duraklatıldı</strong>: Nessie Computer orada çalışmıyor ya da siz onu duraklattınız."

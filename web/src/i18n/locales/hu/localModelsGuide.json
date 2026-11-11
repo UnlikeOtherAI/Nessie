@@ -61,7 +61,7 @@
     "title": "Codex vagy Claude Code használata",
     "steps": [
       "A számítógépen egyszer jelentkezzen be a Codexbe vagy a Claude Code-ba: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot egy terminálban.",
-      "Nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot. Az <strong>Ezen a számítógépen</strong> alatt a program megmutatja, melyik fiókba van bejelentkezve, és az <strong>Elérhetővé tétel</strong> be van kapcsolva.",
+      "Nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot. Az <strong>Ezen a számítógépen</strong> alatt a program megmutatja, melyik fiókba van bejelentkezve, és a kapcsoló be van kapcsolva.",
       "A Nessie-ben nyissa meg az ügynök <strong>Beállítások</strong> › <strong>Modell</strong> lapját. Az <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, és a számítógép nevét.",
       "Olvassa el a mező alatti megjegyzést — a kérései és válaszai az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek —, majd mentsen."
     ],
@@ -69,7 +69,7 @@
       "Részletesebben, beleértve azt is, mit kell tenni, ha kijelentkezett: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
     ],
     "figure": {
-      "alt": "A Nessie Computer MI lapja egy csapathoz: a Claude Code bejelentkezve, az Elérhetővé tétel bekapcsolva, a Codex nincs telepítve, nincs ChatGPT-csomag, és egy modellszerver, a Studio GPU, online, a jelentett modellel.",
+      "alt": "A Nessie Computer MI lapja egy csapathoz: a Claude Code bejelentkezve, a kapcsoló bekapcsolva, a Codex nincs telepítve, nincs ChatGPT-csomag, és egy modellszerver, a Studio GPU, online, a jelentett modellel.",
       "caption": "Az MI lap mutatja, mit kínál ez a számítógép a kiválasztott csapatnak: a Claude Code-ot és a Codexet a saját bejelentkezésükkel, valamint az Ön által hozzáadott modellszervereket."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Engedje, hogy a csapata használja",
     "text": [
       "A csapat egy ügynöke, amely az Ön számítógépén fut, csak akkor válaszol a csapattársainak, ha megosztja azt a számítógépet a csapat minden tagjával: <strong>Mindenki számára</strong> a csapatában, a számítógép <strong>Hozzáférés</strong> menüjében a Számítógépek listában, vagy a <strong>Személyek</strong> lapján. A csapattársai ekkor látják a számítógépet a „Fut itt:” alatt, a csapattal megosztva. Ha kikapcsolja a megosztást, a következő üzenetük Önre vár.",
-      "Mindenki ugyanazt a számítógépes kapacitást osztja meg, általában egyszerre egy kéréssel. A kérések sorban várnak; senki sem kerül előre."
+      "Mindenki ugyanazt a számítógépes kapacitást osztja meg. Egy modellszerver általában egyszerre egy kérésre válaszol, hacsak a tulajdonosa nem emeli ezt. Egy számítógépen a Claude Code vagy a Codex négyet, egy ChatGPT-csomag kettőt válaszol egyszerre. Az ezen felüli kérések sorban várnak; senki sem kerül előre."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Kijelentkezve, Kikapcsolva ezen, Nincs fenn",
-        "meaning": "A Codexhez és a Claude Code-hoz: jelentkezzen be újra, kapcsolja vissza az <strong>Elérhetővé tétel</strong> lehetőséget, vagy telepítse a programot. Lásd: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
+        "meaning": "A Codexhez és a Claude Code-hoz: jelentkezzen be újra, kapcsolja vissza a programot a Nessie Computer <strong>MI</strong> lapján, vagy telepítse a programot. Lásd: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
       },
       {
         "term": "Szüneteltetve",
@@ -181,6 +181,27 @@
       "Két szervezethez csatlakoztatott számítógép szervezetenként külön modellszervereket és jogosultságokat tart meg.",
       "Egy számítógépen csapatonként legfeljebb 32 modellszerver menthető.",
       "Egy szerver címének megváltoztatása vagy eltávolítása azt jelenti, hogy újra ki kell választani az ügynök modelljét; az soha nem költözik magától másik szerverre."
+    ]
+  },
+  "chatgpt": {
+    "title": "ChatGPT-csomag csatlakoztatása",
+    "text": [
+      "A Nessie Computer be tud jelentkezni az Ön tulajdonában lévő ChatGPT-fiókba, és annak csomagját használhatja saját ügynökei számára. A bejelentkezés és az OpenAI-kérések az Ön számítógépén maradnak. A Nessie szervere ütemezi a munkát, és a válaszokat a számítógép kapcsolatán keresztül kapja meg."
+    ],
+    "steps": [
+      "Nyissa meg a Nessie Computert, válassza ki a csapatot, majd nyissa meg az <strong>MI</strong> lapot.",
+      "Válassza a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget. Adjon a kapcsolatnak olyan nevet, amelyet felismer, például „ChatGPT OR Main” vagy „Munkafiók”.",
+      "Válassza a <strong>Bejelentkezés ChatGPT-vel</strong> lehetőséget. A Nessie Computer 1.0.40-es verzióig először meg kell erősítenie egy, a terminálokról és a kódolóeszközökről szóló megjegyzést. A későbbi verziók nem kérik ezt: a csomag és ezek az eszközök egyszerre működnek.",
+      "A böngészőben megnyílik az OpenAI bejelentkezési oldala. Válassza ki azt a fiókot, amelyben a használni kívánt csomag van, és fejezze be a bejelentkezést.",
+      "Térjen vissza a Nessie Computerhez. Amikor a csomag <strong>Bejelentkezve</strong> állapotot mutat, nyissa meg a Nessie-ben a következőt: <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-csomagok</strong>.",
+      "Keresse meg a nevesített ChatGPT-kapcsolatát, és állítsa be a <strong>Modell</strong> mezőt. A lista az Ön számítógépén bejelentkezett fiókból származik; például a Sol, a Terra vagy a Luna csak akkor jelenik meg, ha az a fiók kínálja őket."
+    ],
+    "after": [
+      "Ha a böngésző nem nyílik meg, olvassa el a párbeszédablakban a piros üzenetet. Az <strong>Újraellenőrzés</strong> megtartja az Ön által beírt nevet, és újra elvégzi az ellenőrzést. A számítógép-frissítés, a szerverkapcsolat és a fiókprobléma eltérő üzenetet ad.",
+      "A kapcsolat a gazdaszolgáltatott Nessie-val is működik: a gazdaszolgáltatott Nessie nem jelentkezik be az OpenAI-ba, és nem kapja meg a ChatGPT-hitelesítő adatait. A számítógépnek bekapcsolva és kapcsolódva kell maradnia.",
+      "Minden kapcsolatnak saját bejelentkezése van. A kijelentkezés eltávolítja az adott kapcsolat hitelesítő adatait erről a számítógépről. A háttérmunka kikapcsolva marad, amíg kifejezetten nem engedélyezi.",
+      "A modellválasztás a már ezt a kapcsolatot használó privát ügynökeire vonatkozik, beleértve a saját Személyi asszisztens- és Designer-beállításait is. Ha egy feladat használja a kapcsolatot, várja meg, amíg befejeződik, és válasszon újra. A modellválasztás nélküli kapcsolat megtartja az ügynökönkénti meglévő beállításokat.",
+      "Ugyanezt a modellvezérlést megtalálja az <strong>Admin</strong> › <strong>Számítógépek</strong> menüpontban: nyissa meg a számítógépet és annak ChatGPT-csomagjait. A fiókhitelesítő adatai és az OpenAI-kérések a Nessie Computeren maradnak, amikor a modellt a Nessie-ben módosítja."
     ]
   }
 }

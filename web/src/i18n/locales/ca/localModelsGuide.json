@@ -61,7 +61,7 @@
     "title": "Fes servir Codex o Claude Code",
     "steps": [
       "A l'ordinador, inicia sessió a Codex o Claude Code una vegada: executa <code>codex</code> o <code>claude</code> en un terminal.",
-      "Obre Nessie Computer, tria l'equip i obre <strong>IA</strong>. Sota <strong>En aquest ordinador</strong>, el programa mostra el compte amb què té sessió iniciada, i <strong>Posa-ho disponible</strong> està activat.",
+      "Obre Nessie Computer, tria l'equip i obre <strong>IA</strong>. Sota <strong>En aquest ordinador</strong>, el programa mostra el compte amb què té sessió iniciada, i l'interruptor està activat.",
       "A Nessie, obre la <strong>Configuració</strong> › <strong>Model</strong> de l'agent. Sota <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> i el nom de l'ordinador.",
       "Llegeix la nota sota el camp —les teves instruccions i respostes van a OpenAI o Anthropic segons el teu pla— i desa."
     ],
@@ -69,7 +69,7 @@
       "Més detall, incloent què fer quan s'ha tancat la sessió: <agents>Executa'l amb Codex o Claude Code</agents>."
     ],
     "figure": {
-      "alt": "La pestanya IA de Nessie Computer per a un equip: Claude Code amb sessió iniciada i Posa-ho disponible activat, Codex no instal·lat, cap pla de ChatGPT, i un servidor de models, Studio GPU, en línia amb el model que informa.",
+      "alt": "La pestanya IA de Nessie Computer per a un equip: Claude Code amb sessió iniciada i l'interruptor activat, Codex no instal·lat, cap pla de ChatGPT, i un servidor de models, Studio GPU, en línia amb el model que informa.",
       "caption": "La pestanya IA mostra què ofereix aquest ordinador a l'equip seleccionat: Claude Code i Codex amb els seus propis inicis de sessió, i els servidors de models que hi has afegit."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Deixa que el teu equip l'utilitzi",
     "text": [
       "Un agent d'equip que s'executa al teu ordinador només respon als teus companys mentre comparteixis aquell ordinador amb tot l'equip: <strong>Tothom de</strong> el teu equip, al menú <strong>Accés</strong> de l'ordinador a la llista d'ordinadors o a la seva pestanya <strong>Persones</strong>. Els teus companys llavors veuen «S'executa a» l'ordinador, compartit amb el teu equip. Si desactives la compartició, el seu proper missatge espera que hi siguis.",
-      "Tothom comparteix la capacitat de l'ordinador, normalment una petició alhora. Les peticions esperen el seu torn; ningú no va primer."
+      "Tothom comparteix la capacitat de l'ordinador. Un servidor de models respon una petició alhora, tret que el propietari la pugui augmentar. Claude Code o Codex en un ordinador en responen quatre alhora, i un pla de ChatGPT, dues. Les peticions que superin això esperen el seu torn; ningú no va primer."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Sessió tancada, Desactivat a, No instal·lat",
-        "meaning": "Per a Codex i Claude Code: torna a iniciar sessió, torna a activar <strong>Posa-ho disponible</strong>, o instal·la el programa. Consulta <agents>Executa'l amb Codex o Claude Code</agents>."
+        "meaning": "Per a Codex i Claude Code: torna a iniciar sessió, torna a activar el programa a la pestanya <strong>IA</strong> de Nessie Computer, o instal·la el programa. Consulta <agents>Executa'l amb Codex o Claude Code</agents>."
       },
       {
         "term": "En pausa",
@@ -181,6 +181,27 @@
       "Un ordinador afegit a dues organitzacions manté servidors de models i permisos separats per a cadascuna.",
       "Es poden desar fins a 32 servidors de models per equip en un ordinador.",
       "Canviar l'adreça d'un servidor o eliminar-lo vol dir tornar a triar el model de l'agent; mai no es mou a un altre servidor per si mateix."
+    ]
+  },
+  "chatgpt": {
+    "title": "Connecta un pla de ChatGPT",
+    "text": [
+      "Nessie Computer pot iniciar sessió en un compte de ChatGPT que sigui teu i fer servir el seu pla per als teus propis agents. L'inici de sessió i les peticions a OpenAI es queden al teu ordinador. El servidor de Nessie programa la feina i rep les respostes a través de la connexió de l'ordinador."
+    ],
+    "steps": [
+      "Obre Nessie Computer, tria l'equip i obre la pestanya <strong>IA</strong>.",
+      "Tria <strong>Afegeix un pla de ChatGPT</strong>. Posa a la connexió un nom que reconeguis, com ara «ChatGPT OR Main» o «Compte de feina».",
+      "Tria <strong>Inicia sessió amb ChatGPT</strong>. Nessie Computer fins a la versió 1.0.40 et demana primer que confirmis una nota sobre terminals i eines de programació. Les versions posteriors no ho demanen: un pla i aquestes eines funcionen alhora.",
+      "El navegador obre l'inici de sessió d'OpenAI. Tria el compte amb el pla que vols fer servir i acaba d'iniciar sessió.",
+      "Torna a Nessie Computer. Quan el pla mostri <strong>Amb sessió iniciada</strong>, obre a Nessie <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Plans d'IA</strong>.",
+      "Busca la teva connexió de ChatGPT amb el nom que li has posat i tria el <strong>Model</strong>. La llista ve del compte amb sessió iniciada a l'ordinador; per exemple, Sol, Terra o Luna només apareixen si aquest compte les ofereix."
+    ],
+    "after": [
+      "Si el navegador no s'obre, llegeix el missatge vermell del diàleg. <strong>Torna a comprovar</strong> manté el nom que has escrit i repeteix la comprovació. Una actualització de l'ordinador, la connexió amb el servidor i un problema del compte tenen missatges diferents.",
+      "La connexió també funciona amb el Nessie allotjat: el Nessie allotjat no inicia sessió a OpenAI ni rep les teves credencials de ChatGPT. L'ordinador ha de romandre encès i connectat.",
+      "Cada connexió té el seu propi inici de sessió. Tancar la sessió elimina les credencials d'aquella connexió d'aquest ordinador. La feina en segon pla es manté desactivada fins que no la permetis explícitament.",
+      "L'elecció de model s'aplica als teus agents privats que ja fan servir aquesta connexió, incloses les teves pròpies eleccions per a l'Assistent personal i el Dissenyador. Si una tasca fa servir la connexió, espera que acabi i tria de nou. Una connexió sense elecció de model manté les eleccions existents de cada agent.",
+      "Pots arribar al mateix control de model des de <strong>Admin</strong> › <strong>Ordinadors</strong>: obre l'ordinador i els seus plans de ChatGPT. Les credencials del teu compte i les peticions a OpenAI continuen a Nessie Computer quan canvies el model a Nessie."
     ]
   }
 }

@@ -145,7 +145,7 @@
     "computer": {
       "title": "Jalankan di Codex atau Claude Code di komputer Anda",
       "intro": "Jika Codex atau Claude Code terpasang dan sudah masuk di komputer yang Anda pasangkan dengan Nessie, agen Anda dapat menjawab dengannya. Agen Anda menyimpan instruksi, alat, dan percakapannya di Nessie; program di komputer Anda menulis setiap balasan, dengan menggunakan paket OpenAI atau Anthropic milik Anda sendiri.",
-      "before": "Sebelum memulai: pasang Nessie Computer di komputer itu dan hubungkan ke tim ini (lihat <computers>Nessie Computer</computers>), lalu masuk ke Codex atau Claude Code di sana. Nessie Computer menawarkan setiap program yang sudah masuk kepada tim secara otomatis; <strong>Tersedia untuk tim</strong> di bagian AI-nya aktif kecuali Anda mematikannya.",
+      "before": "Sebelum memulai: pasang Nessie Computer di komputer itu dan hubungkan ke tim ini (lihat <computers>Nessie Computer</computers>), lalu masuk ke Codex atau Claude Code di sana. Nessie Computer menawarkan setiap program yang sudah masuk kepada tim secara otomatis; sakelarnya di tab AI aktif kecuali Anda mematikannya.",
       "steps": [
         "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
         "Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> lalu nama komputernya.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Ketika program tidak dapat menjawab, kolom model agen, <strong>AI yang berjalan di komputer ini</strong> pada komputer, dan percakapan menjelaskan sebabnya:",
       "words": [
-        "<strong>Dimatikan di</strong> komputer: Anda mematikan <strong>Tersedia untuk tim</strong> di Nessie Computer di sana. Aktifkan kembali.",
+        "<strong>Dimatikan di</strong> komputer: Anda mematikan programnya di tab AI Nessie Computer di sana. Aktifkan kembali.",
         "<strong>Keluar</strong>: jalankan <code>codex</code> atau <code>claude</code> di komputer itu dan masuk.",
         "<strong>Tidak aktif</strong> di komputer: program atau akun yang Anda tambahkan sudah tidak ada. Pasang dan masuk.",
         "<strong>Luring</strong> atau <strong>Dijeda</strong>: Nessie Computer tidak berjalan di sana, atau Anda menjedanya."

@@ -61,7 +61,7 @@
     "title": "Použite Codex alebo Claude Code",
     "steps": [
       "Na počítači sa raz prihláste do Codex alebo Claude Code: spustite <code>codex</code> alebo <code>claude</code> v termináli.",
-      "Otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>. Pod <strong>Na tomto počítači</strong> program ukazuje účet, do ktorého je prihlásený, a <strong>Sprístupniť</strong> je zapnuté.",
+      "Otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>. Pod <strong>Na tomto počítači</strong> program ukazuje účet, do ktorého je prihlásený, a jeho prepínač je zapnutý.",
       "V Nessie otvorte <strong>Nastavenia</strong> › <strong>Model</strong> agenta. Pod <strong>Vaše počítače</strong> vyberte <strong>Codex na</strong> alebo <strong>Claude Code na</strong> a názov počítača.",
       "Prečítajte si poznámku pod poľom — vaše výzvy a odpovede idú k OpenAI alebo Anthropic v rámci vášho plánu — a uložte."
     ],
@@ -69,7 +69,7 @@
       "Viac podrobností vrátane toho, čo robiť, keď ste odhlásení: <agents>Spustenie cez Codex alebo Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Karta AI v Nessie Computer pre jeden tím: Claude Code prihlásený so zapnutým Sprístupniť, Codex nenainštalovaný, žiadne plány ChatGPT a jeden server modelu, Studio GPU, online s modelom, ktorý hlási.",
+      "alt": "Karta AI v Nessie Computer pre jeden tím: Claude Code prihlásený so zapnutým prepínačom, Codex nenainštalovaný, žiadne plány ChatGPT a jeden server modelu, Studio GPU, online s modelom, ktorý hlási.",
       "caption": "Karta AI ukazuje, čo tento počítač ponúka vybranému tímu: Claude Code a Codex na ich vlastných prihláseniach a servery modelov, ktoré ste pridali."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Nechajte ho používať váš tím",
     "text": [
       "Tímový agent bežiaci na vašom počítači odpovedá vašim kolegom iba dovtedy, kým počítač zdieľate so všetkými v tíme: <strong>Všetci v</strong> vášmu tíme, v ponuke <strong>Prístup</strong> počítača v zozname Počítače alebo na karte <strong>Ľudia</strong>. Vaši kolegovia potom vidia „Beží na“ počítači zdieľanom s vaším tímom. Ak zdieľanie vypnete, ich ďalšia správa čaká na vás.",
-      "Všetci zdieľajú kapacitu počítača, zvyčajne jednu žiadosť naraz. Žiadosti čakajú na svoje poradie; nikto nejde ako prvý."
+      "Všetci zdieľajú kapacitu počítača. Server modelu odpovedá na jednu žiadosť naraz, pokiaľ jeho vlastník nezvýši tento počet. Claude Code alebo Codex na počítači odpovedá na štyri naraz a plán ChatGPT na dve. Žiadosti nad tento počet čakajú na svoje poradie; nikto nejde ako prvý."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Odhlásený, Vypnuté na, Nie je zapnutý",
-        "meaning": "Pre Codex a Claude Code: prihláste sa znova, znova zapnite <strong>Sprístupniť</strong>, alebo nainštalujte program. Pozri <agents>Spustenie cez Codex alebo Claude Code</agents>."
+        "meaning": "Pre Codex a Claude Code: prihláste sa znova, znova zapnite program na karte <strong>AI</strong> v Nessie Computer, alebo nainštalujte program. Pozri <agents>Spustenie cez Codex alebo Claude Code</agents>."
       },
       {
         "term": "Pozastavené",
@@ -181,6 +181,27 @@
       "Počítač pridaný do dvoch organizácií si pre každú zachováva oddelené servery modelov a oprávnenia.",
       "Pre každý tím na počítači možno uložiť až 32 serverov modelov.",
       "Zmena adresy servera alebo jeho odstránenie znamená znovu vybrať model agenta; sám nikdy neprejde na iný server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Pripojte plán ChatGPT",
+    "text": [
+      "Nessie Computer sa môže prihlásiť do účtu ChatGPT, ktorý vlastníte, a využiť jeho plán pre vašich vlastných agentov. Prihlásenie a žiadosti na OpenAI zostávajú na vašom počítači. Server Nessie plánuje prácu a prijíma odpovede cez pripojenie počítača."
+    ],
+    "steps": [
+      "Otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>.",
+      "Vyberte <strong>Pridať plán ChatGPT</strong>. Dajte pripojeniu názov, ktorý spoznáte, napríklad „ChatGPT OR Main“ alebo „Pracovný účet“.",
+      "Vyberte <strong>Prihlásiť sa cez ChatGPT</strong>. Nessie Computer do verzie 1.0.40 vás najprv požiada potvrdiť poznámku o termináloch a nástrojoch na kódovanie. Novšie verzie sa nepýtajú: plán a tieto nástroje fungujú súčasne.",
+      "Váš prehliadač otvorí prihlásenie OpenAI. Vyberte účet s plánom, ktorý chcete použiť, a dokončite prihlásenie.",
+      "Vráťte sa do Nessie Computer. Keď plán zobrazí <strong>Prihlásený</strong>, otvorte v Nessie <strong>Vaše nastavenia</strong> › <strong>Pripojené účty</strong> › <strong>Plány AI</strong>.",
+      "Nájdite svoje pomenované pripojenie ChatGPT a vyberte jeho <strong>Model</strong>. Zoznam pochádza z účtu prihláseného na vašom počítači; napríklad Sol, Terra alebo Luna sa zobrazia, iba ak ich tento účet ponúka."
+    ],
+    "after": [
+      "Ak sa prehliadač neotvorí, prečítajte si červenú správu v dialógu. <strong>Skontrolovať znova</strong> zachová názov, ktorý ste zadali, a zopakuje kontrolu. Aktualizácia počítača, serverové pripojenie a problém s účtom majú rôzne správy.",
+      "Pripojenie funguje aj s hosťovaným Nessie: hosťovaný Nessie sa nehlási do OpenAI a neprijíma vaše prihlasovacie údaje k ChatGPT. Váš počítač musí zostať zapnutý a pripojený.",
+      "Každé pripojenie má vlastné prihlásenie. Odhlásenie odstráni prihlasovacie údaje tohto pripojenia z tohto počítača. Práca na pozadí zostáva vypnutá, kým ju výslovne nepovolíte.",
+      "Voľba modelu platí pre vaše súkromné agenty, ktoré už toto pripojenie používajú, vrátane vašich volieb pre Personal Assistant a Designer. Ak úloha pripojenie používa, počkajte, kým sa skončí, a vyberte znova. Pripojenie bez voľby modelu si ponechá existujúce voľby pre jednotlivých agentov.",
+      "Rovnakú kontrolu modelu nájdete v <strong>Admin</strong> › <strong>Počítače</strong>: otvorte počítač a jeho plány ChatGPT. Vaše prihlasovacie údaje a žiadosti na OpenAI zostávajú v Nessie Computer, keď model zmeníte v Nessie."
     ]
   }
 }

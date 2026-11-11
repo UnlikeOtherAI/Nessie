@@ -61,7 +61,7 @@
     "title": "Codex of Claude Code gebruiken",
     "steps": [
       "Meld je op de computer één keer aan bij Codex of Claude Code: voer <code>codex</code> of <code>claude</code> uit in een terminal.",
-      "Open Nessie Computer, kies het team en open <strong>AI</strong>. Onder <strong>Op deze computer</strong> toont het programma het account waarmee het is aangemeld, en staat <strong>Beschikbaar maken</strong> aan.",
+      "Open Nessie Computer, kies het team en open <strong>AI</strong>. Onder <strong>Op deze computer</strong> toont het programma het account waarmee het is aangemeld, en de schakelaar staat aan.",
       "Open in Nessie de <strong>Instellingen</strong> › <strong>Model</strong> van de agent. Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong> en de naam van de computer.",
       "Lees de notitie onder het veld — je prompts en antwoorden gaan naar OpenAI of Anthropic onder je abonnement — en sla op."
     ],
@@ -69,7 +69,7 @@
       "Meer details, ook over wat je moet doen als je bent afgemeld: <agents>Draaien op Codex of Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Het tabblad AI van Nessie Computer voor één team: Claude Code aangemeld met Beschikbaar maken aan, Codex niet geïnstalleerd, geen ChatGPT-abonnementen, en één modelserver, Studio GPU, online met het model dat hij meldt.",
+      "alt": "Het tabblad AI van Nessie Computer voor één team: Claude Code aangemeld, met de schakelaar aan, Codex niet geïnstalleerd, geen ChatGPT-abonnementen, en één modelserver, Studio GPU, online met het model dat hij meldt.",
       "caption": "Het tabblad AI toont wat deze computer aanbiedt aan het gekozen team: Claude Code en Codex met hun eigen aanmeldingen, en de modelservers die je hebt toegevoegd."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Laat je team het gebruiken",
     "text": [
       "Een teamagent die op jouw computer draait, antwoordt je teamgenoten alleen zolang je die computer met iedereen in het team deelt: <strong>Iedereen in</strong> je team, in het menu <strong>Toegang</strong> van de computer in de lijst Computers of op het tabblad <strong>Personen</strong>. Je teamgenoten zien dan “Draait op” de computer, gedeeld met je team. Zet het delen uit, dan wacht hun volgende bericht op jou.",
-      "Iedereen deelt de capaciteit van de computer, meestal één verzoek tegelijk. Verzoeken wachten op hun beurt; niemand gaat eerst."
+      "Iedereen deelt de capaciteit van de computer. Een modelserver beantwoordt één verzoek tegelijk, tenzij de eigenaar dat verhoogt. Claude Code of Codex op een computer beantwoordt er vier tegelijk, en een ChatGPT-abonnement twee. Verzoeken daarboven wachten op hun beurt; niemand gaat eerst."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Afgemeld, Uitgeschakeld op, Niet aanwezig",
-        "meaning": "Voor Codex en Claude Code: meld je opnieuw aan, zet <strong>Beschikbaar maken</strong> weer aan, of installeer het programma. Zie <agents>Draaien op Codex of Claude Code</agents>."
+        "meaning": "Voor Codex en Claude Code: meld je opnieuw aan, zet het programma weer aan op het tabblad <strong>AI</strong> van Nessie Computer, of installeer het programma. Zie <agents>Draaien op Codex of Claude Code</agents>."
       },
       {
         "term": "Gepauzeerd",
@@ -181,6 +181,27 @@
       "Een computer die aan twee organisaties is toegevoegd, houdt voor elk afzonderlijke modelservers en rechten bij.",
       "Per team kunnen tot 32 modelservers op een computer worden opgeslagen.",
       "Het wijzigen van het adres van een server of het verwijderen ervan betekent dat je het model van de agent opnieuw moet kiezen; het verhuist nooit vanzelf naar een andere server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Een ChatGPT-abonnement koppelen",
+    "text": [
+      "Nessie Computer kan aanmelden bij een ChatGPT-account dat van jou is en het abonnement daarvan gebruiken voor je eigen agents. Het aanmelden en de verzoeken aan OpenAI blijven op je computer. De server van Nessie plant het werk in en ontvangt de antwoorden via de verbinding van de computer."
+    ],
+    "steps": [
+      "Open Nessie Computer, kies je team en open daarna het tabblad <strong>AI</strong>.",
+      "Kies <strong>ChatGPT-abonnement toevoegen</strong>. Geef de verbinding een naam die je herkent, zoals “ChatGPT OR Main” of “Werkaccount”.",
+      "Kies <strong>Aanmelden met ChatGPT</strong>. Nessie Computer tot en met versie 1.0.40 vraagt je eerst een notitie over terminals en codeertools te bevestigen. Latere versies vragen dat niet: een abonnement en die tools werken tegelijk.",
+      "Je browser opent de aanmeldpagina van OpenAI. Kies het account met het abonnement dat je wilt gebruiken en rond het aanmelden af.",
+      "Ga terug naar Nessie Computer. Wanneer het abonnement <strong>Aangemeld</strong> toont, open je in Nessie <strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-abonnementen</strong>.",
+      "Zoek je benoemde ChatGPT-verbinding en kies daarbij het <strong>Model</strong>. De lijst komt van het account dat op je computer is aangemeld. Sol, Terra of Luna verschijnen bijvoorbeeld alleen als dat account ze aanbiedt."
+    ],
+    "after": [
+      "Als de browser niet opent, lees dan de rode melding in het dialoogvenster. Met <strong>Opnieuw controleren</strong> blijft de naam die je typte behouden en wordt de controle opnieuw uitgevoerd. Een computerupdate, een serververbinding en een accountprobleem hebben elk een andere melding.",
+      "De verbinding werkt ook met gehoste Nessie: gehoste Nessie meldt zich niet aan bij OpenAI en ontvangt je ChatGPT-gegevens niet. Je computer moet aan blijven en verbonden zijn.",
+      "Elke verbinding heeft haar eigen aanmelding. Afmelden verwijdert de gegevens van die verbinding van deze computer. Achtergrondwerk blijft uit totdat je dat uitdrukkelijk toestaat.",
+      "De modelkeuze geldt voor je privéagents die al deze verbinding gebruiken, inclusief je eigen keuzes voor Personal Assistant en Designer. Als een taak de verbinding gebruikt, wacht dan tot die klaar is en kies opnieuw. Een verbinding zonder modelkeuze behoudt de bestaande keuzes per agent.",
+      "Dezelfde modelbediening vind je via <strong>Admin</strong> › <strong>Computers</strong>: open de computer en zijn ChatGPT-abonnementen. Je accountgegevens en de verzoeken aan OpenAI blijven bij Nessie Computer wanneer je het model in Nessie wijzigt."
     ]
   }
 }
