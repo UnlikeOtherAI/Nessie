@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Cada resposta que um agente dá é escrita por um modelo de IA. No Nessie, costuma ser um modelo que a sua organização oferece, pago com créditos da equipa. Mas muitas equipas já pagam o Codex ou o Claude Code, e algumas executam os seus próprios modelos nas suas próprias máquinas. O Nessie Computer permite que os seus agentes usem qualquer um dos dois.",
+    "O agente não se muda. As suas instruções, ferramentas, permissões, memória e conversas continuam no Nessie, e o Nessie continua a decidir o que pode ler e fazer. Só a escrita de cada resposta se move: para o plano que paga, ou para um modelo que aloja."
+  ],
+  "ways": {
+    "title": "Duas formas, e não são a mesma coisa",
+    "items": [
+      "<strong>O seu próprio plano de IA.</strong> Codex ou Claude Code, com sessão iniciada num computador seu. O Nessie Computer entrega ao programa cada pedido, e o programa envia-o à OpenAI ou à Anthropic, ao abrigo do seu plano. O modelo continua a correr na cloud deles. O que muda é quem paga: o seu plano, sem taxa do Nessie e sem créditos da equipa.",
+      "<strong>Um modelo que aloja.</strong> Os pesos correm em hardware que controla: Ollama, ou qualquer servidor que fale a API de chat da OpenAI — llama.cpp, LM Studio, vLLM, ou um servidor próprio como o Strata. Pode correr no próprio computador ou noutra máquina da sua rede de escritório. Os pedidos seguem do Nessie Computer para esse servidor e para mais nenhum lado."
+    ],
+    "after": "De qualquer forma, o pedido leva o contexto de que o agente precisa para o trabalho, por isso chega a esse computador. Escolha um modelo alojado quando as palavras não podem chegar a uma empresa de IA; escolha um plano quando quer um modelo de ponta que já paga.",
+    "figure": {
+      "alt": "O separador IA do Nessie Computer: o Claude Code com sessão iniciada e disponível para a equipa, o Codex não instalado, e um servidor de modelos chamado Studio GPU, online.",
+      "caption": "As duas formas numa só janela: o Claude Code a correr no plano do seu proprietário, e um servidor de modelos no mesmo computador."
+    }
+  },
+  "how": {
+    "title": "Como funciona",
+    "text": "O Nessie Computer corre na sua máquina e mantém-se ligado ao Nessie. Quando o agente precisa de uma resposta, o Nessie constrói o pedido e envia-o por essa ligação. O Nessie Computer entrega-o ao programa ou ao servidor de modelos, e devolve a resposta. Nada da sua rede tem de ser aberto à Internet.",
+    "items": [
+      "O modelo apenas escreve. Quando quer usar uma ferramenta, o Nessie executa-a com as permissões do próprio agente, exatamente como com qualquer outro modelo.",
+      "Não há recurso alternativo. Se o computador estiver desligado ou o modelo tiver desaparecido, o agente diz porquê e espera; nunca passa discretamente para um modelo na cloud.",
+      "Um computador, uma fila. Os pedidos de todos os que usam esse computador alternam a sua vez."
+    ]
+  },
+  "setup": {
+    "title": "Configure-o em cinco passos",
+    "steps": [
+      "Um proprietário ou administrador da organização abre <strong>Admin</strong> › <strong>Modelos de IA</strong> e ativa <strong>IA nos computadores próprios das pessoas</strong>.",
+      "Instale o Nessie Computer na máquina e acrescente-a à sua equipa.",
+      "O Codex ou o Claude Code com sessão iniciada aí aparece sozinho no separador <strong>IA</strong>. Para um servidor de modelos, carregue em <strong>Adicionar um servidor de modelos</strong>, dê-lhe um nome e o seu endereço, e indique se corre neste computador ou na sua rede local.",
+      "Abra as <strong>Definições</strong> › <strong>Modelo</strong> do seu agente, escolha o modelo em <strong>Os seus computadores</strong>, e guarde.",
+      "Faça ao agente uma pergunta curta e verifique se a página dele indica o computador onde corre."
+    ],
+    "figure": {
+      "alt": "O separador IA do Nessie Computer com o formulário Servidor de modelos: um nome, o endereço do servidor e onde corre.",
+      "caption": "Adicione um servidor de modelos no Nessie Computer pelo seu endereço. Qualquer servidor que responda à API de chat da OpenAI funciona."
+    }
+  },
+  "control": {
+    "title": "Quem decide",
+    "items": [
+      "A organização decide se as pessoas podem usar IA nos seus próprios computadores, e pode bloquear isso para todas as equipas.",
+      "Só o proprietário do computador escolhe a sua IA, e apenas para os seus próprios agentes. Escolher e guardar é a aprovação.",
+      "Um agente da equipa corre no computador de alguém para os colegas dessa pessoa apenas enquanto ela partilha esse computador com a equipa. Pode deixar de partilhar a qualquer momento."
+    ]
+  },
+  "see": {
+    "title": "Configure-o",
+    "text": "O guia passo a passo, com os endereços exatos que funcionam e o significado de cada estado, está em <guide>Modelos de IA nos seus próprios computadores</guide>. A instalação da aplicação está em <setup>Configurar o Nessie Computer</setup>.",
+    "cta": "Pedir um convite"
+  }
+}
