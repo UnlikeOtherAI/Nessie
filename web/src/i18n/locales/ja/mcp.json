@@ -1,7 +1,7 @@
 {
   "whatIs": {
     "heading": "MCPとは",
-    "body": "Model Context Protocolは、ツールを言語モデルに説明し、それを呼び出すための、小さなオープンな取り決めです。サーバーは自分にできることを宣言します。名前付きのツールの一覧と、各ツールの引数のJSONスキーマです。クライアントはその一覧を検出し、モデルに代わってツールを呼び出します。意図的に地味な仕組みです。価値は、1度作った連携が、それに対応するすべてのモデルとすべての製品で動くことにあります。"
+    "body": "モデル Context Protocolは、ツールを言語モデルに説明し、それを呼び出すための、小さなオープンな取り決めです。サーバーは自分にできることを宣言します。名前付きのツールの一覧と、各ツールの引数のJSONスキーマです。クライアントはその一覧を検出し、モデルに代わってツールを呼び出します。意図的に地味な仕組みです。価値は、1度作った連携が、それに対応するすべてのモデルとすべての製品で動くことにあります。"
   },
   "bothSides": {
     "heading": "Nessieは両方の側に立つ",
@@ -20,7 +20,7 @@
         "<strong>カタログのエントリー</strong>は、サーバーの定義です。名前、トランスポート、認証方法を含みます。一度だけ作成され、共有できます。",
         "<strong>インスタンス</strong>は、そのエントリーを1つのスコープにインストールしたもので、接続に使う認証情報を持ちます。同じエントリーを2つの異なるチームにインストールすると、2つのインスタンスができます。"
       ],
-      "appStore": "ほとんどの人は、どちらにも直接触れることはありません。管理画面の入口は、<code>/admin/apps</code>のアプリストアです。接続の詳細を隠して同じカタログを閲覧でき、一覧にある<code>Connect</code>を押すとインスタンスが作成されます。生のオブジェクトを扱いたい運用者は、<code>/api/mcp/catalog</code>と<code>/api/mcp/instances</code>を使います。",
+      "appStore": "ほとんどの人は、どちらにも直接触れることはありません。管理画面の入口は、<code>/admin/apps</code>のアプリストアです。接続の詳細を隠して同じカタログを閲覧でき、一覧にある<code>接続</code>を押すとインスタンスが作成されます。生のオブジェクトを扱いたい運用者は、<code>/api/mcp/catalog</code>と<code>/api/mcp/instances</code>を使います。",
       "discovery": "サーバーがまだカタログにない場合は、<code>POST /api/mcp/discover</code>にURLを渡すと、サーバーが自身について返す内容が読み取れます。<code>POST /api/mcp/library/import</code>は、公開のサーバーライブラリからエントリーを取り込みます。初回の接続は、<code>POST /api/apps/custom</code>を使い、URLから直接作成することもできます。"
     },
     "transports": {
@@ -83,14 +83,14 @@
       "device": "コマンドラインのエージェントは、ブラウザを操作せず、コールバックURLもホストできません。そのため、代わりにデバイス認可グラント（RFC 8628）でペアリングします。",
       "steps": [
         "エージェントは、<code>clientName</code>と必要な<code>scopes</code>を付けて<code>POST /mcp/auth/device</code>を呼び出します。<code>device_code</code>、短い<code>user_code</code>、<code>verification_uri</code>、クエリにコードが既に含まれた<code>verification_uri_complete</code>、さらにポーリングの<code>interval</code>と<code>expires_in</code>が返されます。エージェントはそのURIを表示します。",
-        "本人がサインインした状態で、<code>/settings/security</code>でそのURIを開きます。どのエージェントが要求しているか、どのアカウントとして動作するか、いつまで有効か、正確に何ができるかが表示されます。そして<strong>Allow</strong>または<strong>Don’t allow</strong>を選びます。",
+        "本人がサインインした状態で、<code>/settings/security</code>でそのURIを開きます。どのエージェントが要求しているか、どのアカウントとして動作するか、いつまで有効か、正確に何ができるかが表示されます。そして<strong>許可</strong>または<strong>許可しない</strong>を選びます。",
         "エージェントは、<code>deviceCode</code>を付けて<code>POST /mcp/auth/token</code>をポーリングします。<code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code>、<code>access_denied</code>に従います。成功すると、<code>{ access_token, token_type, scope, expires_at }</code>を受け取ります。"
       ],
       "humanStep": "いずれの場合も、人の操作が必要です。認証情報は本人の権限を引き継ぐため、本人が貸すことを選ばなければなりません。ここでは、何もないところから権限が生まれることはありません。接続は、組織全体では<code>/admin/security?tab=programs</code>で無効にすることもできます。その設定は、エージェントが開始するときではなく、誰かが接続を許可するときに確認されます。"
     },
     "discovery": {
       "heading": "検出",
-      "chain": "認証のない<code>POST /mcp</code>は、<code>401</code>を返します。その<code>WWW-Authenticate</code>ヘッダーは、<code>/.well-known/oauth-protected-resource</code>（RFC 9728）を指しており、このオリジンを認可サーバーとして示します。<code>/.well-known/oauth-authorization-server</code>（RFC 8414）のメタデータは、登録、認可、トークン、取り消しのエンドポイントを示します。クライアントは、アドレスさえ取得すれば、この連鎖だけで必要なものがすべて揃います。ドメインからアドレスを見つけるには、エージェントが<code>/.well-known/ai-catalog.json</code>を読みます。このファイルは、<code>/mcp/server-card</code>にあるServer Card（MCP Server Cards、SEP-2127）を示します。デバイスグラントのエンドポイントは、保護されたリソースのドキュメントの<code>x-nessie-device-authorization</code>に記載されています。",
+      "chain": "認証のない<code>POST /mcp</code>は、<code>401</code>を返します。その<code>WWW-Authenticate</code>ヘッダーは、<code>/.well-known/oauth-protected-resource</code>（RFC 9728）を指しており、このオリジンを認可サーバーとして示します。<code>/.well-known/oauth-authorization-server</code>（RFC 8414）のメタデータは、登録、認可、トークン、取り消しのエンドポイントを示します。クライアントは、アドレスさえ取得すれば、この連鎖だけで必要なものがすべて揃います。ドメインからアドレスを見つけるには、エージェントが<code>/.well-known/ai-catalog.json</code>を読みます。このファイルは、<code>/mcp/server-card</code>にあるServer Card（MCP Server カード、SEP-2127）を示します。デバイスグラントのエンドポイントは、保護されたリソースのドキュメントの<code>x-nessie-device-authorization</code>に記載されています。",
       "alias": "デプロイメントは、2つ目の短いアドレスでも応答できます。Nessie Cloudの<code>https://nessie.works/mcp</code>は、APIにプロキシされます。そのルートで接続したクライアントには、そのアドレスがリソースとして返されます。サインインはAPIのままです。リダイレクトでは不十分です。クライアントは、与えられたもの以外のアドレスを示すメタデータを拒否するためです。運用者は、これらのオリジンを<code>NESSIE_MCP_ALIAS_ORIGINS</code>に記載します。"
     },
     "scopes": {

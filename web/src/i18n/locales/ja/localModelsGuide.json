@@ -28,10 +28,10 @@
   "where": {
     "title": "場所",
     "items": [
-      "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>：人々が自分のコンピューターでAIを使ってよいかどうかを設定します。組織のオーナーと管理者だけが設定できます。",
-      "コンピューターのNessie Computerで、上部のチームを選び、<strong>AI</strong>タブを開きます。<strong>On this computer</strong>の下にClaude CodeとCodexが、<strong>Model servers</strong>にはモデルサーバーが表示されます。",
-      "エージェントの<strong>Settings</strong>タブ › <strong>Model</strong>の下にある<strong>Your computers</strong>：ここで使用するモデルを選びます。",
-      "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>：各コンピューターのローカルモデルが表示されます。<strong>Pause local models</strong>と<strong>Disconnect local models</strong>があります。"
+      "<strong>管理</strong> › <strong>AIモデル</strong> › <strong>ユーザーのコンピューター上のAI</strong>：人々が自分のコンピューターでAIを使ってよいかどうかを設定します。組織のオーナーと管理者だけが設定できます。",
+      "コンピューターのNessie Computerで、上部のチームを選び、<strong>AI</strong>タブを開きます。<strong>このコンピューター</strong>の下にClaude CodeとCodexが、<strong>モデルサーバー</strong>にはモデルサーバーが表示されます。",
+      "エージェントの<strong>設定</strong>タブ › <strong>モデル</strong>の下にある<strong>あなたのコンピューター</strong>：ここで使用するモデルを選びます。",
+      "<strong>あなたの設定</strong> › <strong>接続済みアカウント</strong> › <strong>AI推論プロバイダー</strong>：各コンピューターのローカルモデルが表示されます。<strong>ローカルモデルを一時停止</strong>と<strong>ローカルモデルの接続を解除</strong>があります。"
     ]
   },
   "before": {
@@ -49,27 +49,27 @@
       "組織のオーナーまたは管理者が、1回だけ行います。これは、設定を許可するだけのものです。誰のコンピューターやモデルも、この設定によって選ばれることはありません。"
     ],
     "steps": [
-      "<strong>Admin</strong> › <strong>AI models</strong>を開き、<strong>Whose AI models</strong>で組織を選びます。",
-      "<strong>AI on people’s own computers</strong>で<strong>Let people use AI on their own computers</strong>をオンにします。表示が<strong>On for everyone</strong>（全員がオン）になります。",
-      "どのチームも自分で変更しないようにするには、<strong>Lock for every team</strong>もオンにします。"
+      "<strong>管理</strong> › <strong>AIモデル</strong>を開き、<strong>誰のAIモデルか</strong>で組織を選びます。",
+      "<strong>ユーザーのコンピューター上のAI</strong>で<strong>ユーザーが自分のコンピューターでAIを使用できるようにする</strong>をオンにします。表示が<strong>全員に有効</strong>（全員がオン）になります。",
+      "どのチームも自分で変更しないようにするには、<strong>すべてのチームでロック</strong>もオンにします。"
     ],
     "after": [
-      "<strong>Whose AI models</strong>でチームを選ぶと、そのチームだけに設定できます。チームは、組織がオフにした設定をオンにはできません。組織によってロックされたチームには、<strong>Locked by the organisation</strong>（組織がロック）と表示されます。"
+      "<strong>誰のAIモデルか</strong>でチームを選ぶと、そのチームだけに設定できます。チームは、組織がオフにした設定をオンにはできません。組織によってロックされたチームには、<strong>組織によりロック済み</strong>（組織がロック）と表示されます。"
     ]
   },
   "plan": {
     "title": "CodexまたはClaude Codeを使う",
     "steps": [
       "コンピューターで、一度だけCodexまたはClaude Codeにサインインします。ターミナルで<code>codex</code>または<code>claude</code>を実行します。",
-      "Nessie Computerを開き、チームを選んで、<strong>AI</strong>を開きます。<strong>On this computer</strong>に、プログラムがサインインしているアカウントが表示され、<strong>Make available</strong>がオンになっていることを確認します。",
-      "Nessieで、エージェントの<strong>Settings</strong> › <strong>Model</strong>を開きます。<strong>Your computers</strong>の下で、<strong>Codex on</strong>または<strong>Claude Code on</strong>と、そのコンピューターの名前を選びます。",
+      "Nessie Computerを開き、チームを選んで、<strong>AI</strong>を開きます。<strong>このコンピューター</strong>に、プログラムがサインインしているアカウントが表示され、<strong>利用可能にする</strong>がオンになっていることを確認します。",
+      "Nessieで、エージェントの<strong>設定</strong> › <strong>モデル</strong>を開きます。<strong>あなたのコンピューター</strong>の下で、<strong>Codex（有効）</strong>または<strong>Claude Code（有効）</strong>と、そのコンピューターの名前を選びます。",
       "入力欄の下にある注意書きを読みます。プロンプトと返信は、ご自身のプランに基づいて、OpenAIまたはAnthropicに送られます。その後、保存します。"
     ],
     "after": [
       "サインアウトされた場合の対処を含む詳細は、<agents>CodexまたはClaude Codeで実行する</agents>をご覧ください。"
     ],
     "figure": {
-      "alt": "1つのチームのNessie Computer AIタブ。Claude Codeはサインイン済みで、Make availableがオン。Codexはインストールされていない。ChatGPTのプランはなし。モデルサーバーは1つ（Studio GPU）で、報告しているモデルとともにオンラインになっている。",
+      "alt": "1つのチームのNessie Computer AIタブ。Claude Codeはサインイン済みで、利用可能にするがオン。Codexはインストールされていない。ChatGPTのプランはなし。モデルサーバーは1つ（Studio GPU）で、報告しているモデルとともにオンラインになっている。",
       "caption": "AIタブには、このコンピューターが選択したチームに提供しているものが表示されます。ご自身のサインインを使うClaude CodeとCodex、そして追加したモデルサーバーです。"
     }
   },
@@ -80,26 +80,26 @@
     ],
     "steps": [
       "コンピューターでNessie Computerを開き、チームを選んで、<strong>AI</strong>を開きます。",
-      "<strong>Model servers</strong>の下で、<strong>Add a model server</strong>を押します。",
-      "<strong>Name</strong>：わかりやすい名前を付けます（例：「Studio GPU」）。これは、エージェントのモデル一覧に表示される名前です。",
-      "<strong>Server address</strong>：APIのアドレスです。通常は<code>/v1</code>で終わります。このコンピューターのポート8080にあるサーバーは<code>http://127.0.0.1:8080/v1</code>です。",
-      "<strong>Where it runs</strong>：<strong>On this computer</strong>（このコンピューター）、または別のマシンの場合は<strong>On my local network</strong>（ローカルネットワーク上）を選びます。",
-      "<strong>API key (optional)</strong>（APIキー、任意）：サーバーが要求する場合のみ入力します。",
-      "<strong>Save server</strong>を押します。サーバーが応答すると、報告したモデルとともに<strong>Online</strong>（オンライン）と表示されます。"
+      "<strong>モデルサーバー</strong>の下で、<strong>モデルサーバーを追加</strong>を押します。",
+      "<strong>名前</strong>：わかりやすい名前を付けます（例：「Studio GPU」）。これは、エージェントのモデル一覧に表示される名前です。",
+      "<strong>サーバーアドレス</strong>：APIのアドレスです。通常は<code>/v1</code>で終わります。このコンピューターのポート8080にあるサーバーは<code>http://127.0.0.1:8080/v1</code>です。",
+      "<strong>実行場所</strong>：<strong>このコンピューター</strong>（このコンピューター）、または別のマシンの場合は<strong>自分のローカルネットワーク上</strong>（ローカルネットワーク上）を選びます。",
+      "<strong>APIキー（任意）</strong>（APIキー、任意）：サーバーが要求する場合のみ入力します。",
+      "<strong>サーバーを保存</strong>を押します。サーバーが応答すると、報告したモデルとともに<strong>オンライン</strong>（オンライン）と表示されます。"
     ],
     "after": [
-      "<strong>Check connections</strong>を押すと、すべてのサーバーにもう一度接続を確認します。サーバーの<strong>Manage</strong>では、名前、アドレス、キーを変更したり、サーバーを削除したりできます。",
+      "<strong>接続を確認</strong>を押すと、すべてのサーバーにもう一度接続を確認します。サーバーの<strong>管理</strong>では、名前、アドレス、キーを変更したり、サーバーを削除したりできます。",
       "Nessieは、サーバーが持つと報告したモデルを、報告されたコンテキストサイズと画像対応の情報とともに使用します。アドレスは、ご自身のハードウェア上にある実際のモデルサーバーにしてください。クラウドサービスへの中継先にしないでください。Nessieにはその違いを判別できません。"
     ],
     "figure": {
-      "alt": "Nessie Computer AIタブでモデルサーバーのフォームが開いている。Name、Server address、Where it runsはOn this computerに設定され、任意のAPIキー欄がある。",
+      "alt": "Nessie Computer AIタブでモデルサーバーのフォームが開いている。名前、サーバーアドレス、実行場所はこのコンピューターに設定され、任意のAPIキー欄がある。",
       "caption": "モデルサーバーは、そのコンピューターで、チームごとに一度追加します。するとエージェントのモデル一覧に、サーバーが報告する各モデルが表示されます。"
     }
   },
   "network": {
     "title": "別のマシン上のサーバー",
     "text": [
-      "モデルが、例えばオフィスのGPUマシンなど、別のマシンで動いている場合は、<strong>On my local network</strong>を選びます。Nessie Computerを使うコンピューターだけが必要です。サーバーのマシンはNessieから何も必要としませんが、そのコンピューターが到達できるアドレスで待ち受ける必要があります。自分自身のループバックだけでは不十分です。"
+      "モデルが、例えばオフィスのGPUマシンなど、別のマシンで動いている場合は、<strong>自分のローカルネットワーク上</strong>を選びます。Nessie Computerを使うコンピューターだけが必要です。サーバーのマシンはNessieから何も必要としませんが、そのコンピューターが到達できるアドレスで待ち受ける必要があります。自分自身のループバックだけでは不十分です。"
     ],
     "items": [
       "使用できるもの：ループバック、プライベートアドレス（<code>10.x.x.x</code>、<code>172.16.x.x</code>〜<code>172.31.x.x</code>、<code>192.168.x.x</code>）、プライベートIPv6アドレス（<code>fc00::/7</code>）、またはそれらのみに解決される名前。",
@@ -110,8 +110,8 @@
   "choose": {
     "title": "エージェントに使うモデルを選ぶ",
     "steps": [
-      "エージェントの<strong>Settings</strong>タブを開き、<strong>Model</strong>に進みます。",
-      "モデルの入力欄を開きます。<strong>Your computers</strong>の下で、モデルを選びます。追加したサーバーのモデルは、「Studio GPU · qwen3:8b」のように、サーバー名が先頭に付いて表示されます。入力欄に文字を入力すると、どちらの名前でも検索できます。",
+      "エージェントの<strong>設定</strong>タブを開き、<strong>モデル</strong>に進みます。",
+      "モデルの入力欄を開きます。<strong>あなたのコンピューター</strong>の下で、モデルを選びます。追加したサーバーのモデルは、「Studio GPU · qwen3:8b」のように、サーバー名が先頭に付いて表示されます。入力欄に文字を入力すると、どちらの名前でも検索できます。",
       "保存します。エージェントのページに、どこで動いているかが表示されます。"
     ],
     "after": [
@@ -123,16 +123,16 @@
     "steps": [
       "会話で、エージェントに短い質問をします。",
       "回答があること、そして会話のヘッダーまたはエージェントのページに、実行されているコンピューターの名前が表示されていることを確認します。",
-      "回答がない場合は、モデル入力欄の下のメッセージ、<strong>Admin</strong> › <strong>Computers</strong>にあるそのコンピューターの<strong>AI that runs on this computer</strong>（このコンピューターで動作するAI）、そしてご自身の設定にある<strong>AI inference provider</strong>（AI推論プロバイダー）を確認してください。用語は以下で説明しています。"
+      "回答がない場合は、モデル入力欄の下のメッセージ、<strong>管理</strong> › <strong>コンピューター</strong>にあるそのコンピューターの<strong>このコンピューターで動作するAI</strong>（このコンピューターで動作するAI）、そしてご自身の設定にある<strong>AI推論プロバイダー</strong>（AI推論プロバイダー）を確認してください。用語は以下で説明しています。"
     ],
     "after": [
-      "<strong>Online</strong>と表示されていても、モデルが利用可能であるとは限りません。接続とモデルサーバーの状態は、別々に報告されるためです。Nessie Computerが動いている間は、自動で再接続を試み続けます。そのため、コンピューターの接続を切ったり、もう一度追加したりせず、まずはそのアプリを開いてください。"
+      "<strong>オンライン</strong>と表示されていても、モデルが利用可能であるとは限りません。接続とモデルサーバーの状態は、別々に報告されるためです。Nessie Computerが動いている間は、自動で再接続を試み続けます。そのため、コンピューターの接続を切ったり、もう一度追加したりせず、まずはそのアプリを開いてください。"
     ]
   },
   "share": {
     "title": "チームに使ってもらう",
     "text": [
-      "コンピューター上で動くチームのエージェントは、そのコンピューターをチーム全員と共有している間だけ、チームメンバーに回答します。コンピューターの一覧にある<strong>Access</strong>メニュー、またはそのコンピューターの<strong>People</strong>タブで、チームの<strong>Everyone in</strong>を選びます。チームメンバーには、そのコンピューターが「Runs on」（動作場所）として表示され、チームと共有されていることが示されます。共有を解除すると、メンバーの次のメッセージは、あなたの操作を待つことになります。",
+      "コンピューター上で動くチームのエージェントは、そのコンピューターをチーム全員と共有している間だけ、チームメンバーに回答します。コンピューターの一覧にある<strong>アクセス</strong>メニュー、またはそのコンピューターの<strong>人</strong>タブで、チームの<strong>チーム内の全員</strong>を選びます。チームメンバーには、そのコンピューターが「実行場所」（動作場所）として表示され、チームと共有されていることが示されます。共有を解除すると、メンバーの次のメッセージは、あなたの操作を待つことになります。",
       "全員がコンピューターの処理能力を共有します。通常は、一度に1つのリクエストを処理します。リクエストは順番を待ち、先に処理されるものはありません。"
     ]
   },
@@ -140,36 +140,36 @@
     "title": "表示される言葉の意味",
     "terms": [
       {
-        "term": "Online",
+        "term": "オンライン",
         "meaning": "モデルサーバーが応答し、そのモデルを報告しています。"
       },
       {
-        "term": "Offline",
+        "term": "オフライン",
         "meaning": "Nessie Computerまたはモデルサーバーが応答していません。そのコンピューターでNessie Computerを開き、サーバーが動いているか確認してください。"
       },
       {
-        "term": "No models reported",
-        "meaning": "サーバーは応答しましたが、モデルを1つも表示していません。サーバーにモデルを読み込み、<strong>Check connections</strong>を押してください。"
+        "term": "モデルの報告がありません",
+        "meaning": "サーバーは応答しましたが、モデルを1つも表示していません。サーバーにモデルを読み込み、<strong>接続を確認</strong>を押してください。"
       },
       {
-        "term": "Local model busy — new messages wait their turn",
+        "term": "ローカルモデルは使用中です。新しいメッセージは順番待ちになります",
         "meaning": "ほかの人のリクエストが、そのコンピューターで実行中です。あなたのリクエストは次に実行されます。"
       },
       {
-        "term": "Local model not shared with your team",
+        "term": "このローカルモデルはチームと共有されていません",
         "meaning": "エージェントは、チームと共有していないチームメンバーのコンピューターで動いています。共有できるのは、そのメンバーだけです。"
       },
       {
-        "term": "Choose again",
+        "term": "選び直す",
         "meaning": "モデルが変更されたか、サーバーから削除されました。エージェントのモデル入力欄で、もう一度選んで保存してください。"
       },
       {
-        "term": "Signed out, Turned off on, Not on",
-        "meaning": "CodexとClaude Codeの場合の表示です。もう一度サインインするか、<strong>Make available</strong>を再度オンにするか、プログラムをインストールしてください。<agents>CodexまたはClaude Codeで実行する</agents>をご覧ください。"
+        "term": "サインアウト中、オフ、未接続",
+        "meaning": "CodexとClaude Codeの場合の表示です。もう一度サインインするか、<strong>利用可能にする</strong>を再度オンにするか、プログラムをインストールしてください。<agents>CodexまたはClaude Codeで実行する</agents>をご覧ください。"
       },
       {
-        "term": "Paused",
-        "meaning": "誰かが<strong>Pause local models</strong>を押したか、コンピューターの所有者が一時停止しました。そこで再開してください。"
+        "term": "一時停止中",
+        "meaning": "誰かが<strong>ローカルモデルを一時停止</strong>を押したか、コンピューターの所有者が一時停止しました。そこで再開してください。"
       }
     ]
   },
