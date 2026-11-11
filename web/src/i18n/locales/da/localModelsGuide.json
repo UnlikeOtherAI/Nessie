@@ -51,7 +51,7 @@
     "steps": [
       "Åbn <strong>Admin</strong> › <strong>AI-modeller</strong>, med din organisation valgt under <strong>Hvis AI-modeller</strong>.",
       "Under <strong>AI på folks egne computere</strong> slår du <strong>Lad folk bruge AI på deres egne computere</strong> til. Den står nu til <strong>Til for alle</strong>.",
-      "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås for alle teams</strong> til."
+      "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås AI på folks egne computere for alle teams</strong> til."
     ],
     "after": [
       "Vælg et team under <strong>Hvis AI-modeller</strong> for kun at sætte det for det team. Et team kan ikke slå til, hvad organisationen har slået fra, og et team, der er sat af en låst organisation, viser <strong>Låst af organisationen</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer eller modelserveren svarer ikke. Åbn Nessie Computer på den computer, og tjek at serveren kører."
+        "meaning": "Nessie Computer eller modelserveren svarer ikke. Et kort forbindelsesbrud retter sig automatisk, når computeren og modelserveren igen kan nås; du behøver ikke oprette forbindelse igen eller vælge modellen igen. Forbliver den offline, skal du åbne Nessie Computer på den computer og tjekke, at serveren kører."
       },
       {
         "term": "Ingen modeller rapporteret",

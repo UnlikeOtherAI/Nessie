@@ -51,7 +51,7 @@
     "steps": [
       "Öffnen Sie <strong>Admin</strong> › <strong>KI-Modelle</strong>, mit Ihrer Organisation unter <strong>Wessen KI-Modelle</strong>.",
       "Schalten Sie unter <strong>KI auf den eigenen Computern der Personen</strong> <strong>Personen erlauben, KI auf ihren eigenen Computern zu nutzen</strong> ein. Es steht nun auf <strong>Für alle eingeschaltet</strong>.",
-      "Damit kein Team es für sich selbst ändert, schalten Sie außerdem <strong>Für jedes Team sperren</strong> ein."
+      "Damit kein Team es für sich selbst ändert, schalten Sie außerdem <strong>KI auf den eigenen Computern der Personen für jedes Team sperren</strong> ein."
     ],
     "after": [
       "Wählen Sie unter <strong>Wessen KI-Modelle</strong> ein Team, um es nur für dieses Team festzulegen. Ein Team kann nicht einschalten, was die Organisation ausgeschaltet hat, und ein Team, das eine gesperrte Organisation festgelegt hat, zeigt <strong>Von der Organisation gesperrt</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer oder der Modellserver antwortet nicht. Öffnen Sie Nessie Computer auf diesem Computer und prüfen Sie, ob der Server läuft."
+        "meaning": "Nessie Computer oder der Modellserver antwortet nicht. Ein kurzer Verbindungsabbruch erholt sich automatisch, sobald Computer und Modellserver wieder erreichbar sind; Sie müssen die Verbindung nicht neu herstellen oder das Modell erneut wählen. Bleibt der Status offline, öffnen Sie Nessie Computer auf diesem Computer und prüfen Sie, ob der Server läuft."
       },
       {
         "term": "Keine Modelle gemeldet",

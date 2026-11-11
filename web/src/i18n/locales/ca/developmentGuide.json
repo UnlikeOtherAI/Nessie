@@ -42,7 +42,7 @@
       "Assigna un tiquet al CTO, o mou-lo a una columna d'on el flux de treball el recull. La feina comença aleshores: la columna mostra <strong>Flux de treball d'agent: CTO</strong>, i el tiquet mostra l'agent, el seu estat i quan va començar.",
       "L'agent obre una sessió de programació en un dels ordinadors que pot fer servir. Apareix de seguida a <strong>Dev</strong>."
     ],
-    "rules": "La feina nova només comença quan una persona assigna un tiquet o el mou a una columna de recollida. Els tiquets que un agent crea o mou per si mateix no inicien feina, de manera que un pla que escriu el CTO espera a tu. Moure el tiquet a Fet —o a la columna final que indiqui el flux de treball— acaba la feina. També pots configurar un flux de treball des de la pàgina de l'agent: <strong>Disparadors → Disparador nou → Canvi de tiquet</strong>.",
+    "rules": "La feina nova només comença quan una persona assigna un tiquet o el mou a una columna de recollida. Els tiquets que un agent crea o mou per si mateix no inicien feina, de manera que un pla que escriu el CTO espera a tu. Moure el tiquet a Fet —o a la columna final que indiqui el flux de treball— acaba la feina. També pots configurar un flux de treball des de la pàgina de l'agent: <strong>Programació → Afegeix un disparador tu mateix → Canvi de tasca</strong>.",
     "computers": "Cada execució s'ofereix a cada ordinador disponible que l'agent pot fer servir. Si cap no està en línia, l'agent pot triar-ne un altre o tornar a mirar més tard, tal com indiqui el seu flux de treball. A la teva conversa pròpia amb el CTO, també pots demanar-li que faci alguna cosa en un dels seus ordinadors; no cal cap tiquet."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Descriu la tasca a <strong>Què ha de fer Codex?</strong> i prem <strong>Inicia</strong>.",
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."
     ],
-    "assistant": "La teva petició apareix a la conversa del teu Assistent personal com a missatge teu, i l'assistent hi respon. Si primer necessita la teva aprovació, el diàleg ho indica i enllaça la conversa. Si Codex no ha iniciat, el diàleg explica per què, i l'assistent ho explica a la conversa.",
+    "assistant": "La teva petició apareix a la conversa del teu Assistent personal com a missatge teu, i l'assistent hi respon. L'assistent necessita un model disponible abans de poder iniciar Codex; si l'ordinador local que ha escollit està fora de línia, obre Configuració → Model de l'assistent per reparar la connexió. Si primer necessita la teva aprovació, el diàleg ho indica i enllaça la conversa. Si Codex no ha iniciat, el diàleg explica per què, i l'assistent ho explica a la conversa.",
     "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat."
   },
   "answer": {

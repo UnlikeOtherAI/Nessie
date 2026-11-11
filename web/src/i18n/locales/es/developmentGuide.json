@@ -42,7 +42,7 @@
       "Asigna un ticket al CTO, o muévelo a una columna desde la que recoja el flujo de trabajo. El trabajo empieza entonces: la columna muestra <strong>Flujo de trabajo del agente: CTO</strong>, y el ticket muestra el agente, su estado y cuándo empezó.",
       "El agente abre una sesión de programación en uno de los ordenadores que puede usar. Aparece en <strong>Dev</strong> de inmediato."
     ],
-    "rules": "Un trabajo nuevo empieza solo cuando una persona asigna un ticket o lo mueve a una columna de recogida. Los tickets que un agente crea o mueve por sí mismo no inician trabajo, así que un plan que escribe el CTO espera a que lo revises. Mover el ticket a Hecho —o a la columna final que nombra el flujo de trabajo— termina el trabajo. También puedes configurar un flujo de trabajo desde la página del agente: <strong>Disparadores → Nuevo disparador → Cambio de ticket</strong>.",
+    "rules": "Un trabajo nuevo empieza solo cuando una persona asigna un ticket o lo mueve a una columna de recogida. Los tickets que un agente crea o mueve por sí mismo no inician trabajo, así que un plan que escribe el CTO espera a que lo revises. Mover el ticket a Hecho —o a la columna final que nombra el flujo de trabajo— termina el trabajo. También puedes configurar un flujo de trabajo desde la página del agente: <strong>Programación → Añade un disparador tú mismo → Cambio de ticket</strong>.",
     "computers": "Cada ejecución se ofrece en cada ordenador disponible que el agente puede usar. Si ninguno está en línea, el agente puede elegir otro o volver a comprobar más tarde, según indique su flujo de trabajo. En tu propia conversación con el CTO, también puedes pedirle que haga algo en uno de sus ordenadores; no hace falta ningún ticket."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Describe la tarea en <strong>¿Qué debe hacer Codex?</strong> y pulsa <strong>Iniciar</strong>.",
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
     ],
-    "assistant": "Tu solicitud aparece en la conversación de tu Personal Assistant como un mensaje tuyo, y el asistente responde allí. Si antes necesita tu aprobación, el diálogo lo indica y enlaza con la conversación. Si Codex no se inició, el diálogo indica el motivo y el asistente lo explica en la conversación.",
+    "assistant": "Tu solicitud aparece en la conversación de tu Personal Assistant como un mensaje tuyo, y el asistente responde allí. El asistente necesita un modelo disponible antes de poder iniciar Codex; si el equipo local que ha elegido está sin conexión, abre Ajustes → Modelo del asistente para reparar la conexión. Si antes necesita tu aprobación, el diálogo lo indica y enlaza con la conversación. Si Codex no se inició, el diálogo indica el motivo y el asistente lo explica en la conversación.",
     "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—."
   },
   "answer": {

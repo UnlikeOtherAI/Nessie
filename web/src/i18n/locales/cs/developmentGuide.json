@@ -42,7 +42,7 @@
       "Přiřaďte úkol CTO, nebo ho přesuňte do sloupce, který workflow převezme. Práce pak začne: sloupec ukáže <strong>Workflow agenta: CTO</strong> a úkol ukáže agenta, jeho stav a kdy začal.",
       "Agent otevře programátorskou relaci na jednom z počítačů, které smí používat. Hned se objeví v <strong>Dev</strong>."
     ],
-    "rules": "Nová práce začne jen tehdy, když člověk přiřadí úkol nebo ho přesune do sloupce pro převzetí. Úkoly, které agent vytvoří nebo přesune sám, práci nespouštějí, takže plán, který CTO napíše, počká na vás. Přesunutím úkolu do Hotovo — nebo do koncového sloupce, který workflow určí — práce skončí. Workflow můžete nastavit i ze stránky agenta: <strong>Spouštěče → Nový spouštěč → Změna úkolu</strong>.",
+    "rules": "Nová práce začne jen tehdy, když člověk přiřadí úkol nebo ho přesune do sloupce pro převzetí. Úkoly, které agent vytvoří nebo přesune sám, práci nespouštějí, takže plán, který CTO napíše, počká na vás. Přesunutím úkolu do Hotovo — nebo do koncového sloupce, který workflow určí — práce skončí. Workflow můžete nastavit i ze stránky agenta: <strong>Plán → Přidat spouštěč sám → Změna úkolu</strong>.",
     "computers": "Každý běh se nabídne každému dostupnému počítači, který agent smí používat. Pokud žádný není online, agent může vybrat jiný, nebo se vrátit později, jak říká jeho workflow. Ve své vlastní konverzaci s CTO ho můžete také jen požádat, aby něco udělal na jednom z jeho počítačů; úkol k tomu není potřeba."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
-    "assistant": "Vaše žádost se objeví v konverzaci s Osobním asistentem jako vaše vlastní zpráva a asistent tam odpoví. Pokud nejdřív potřebuje vaše schválení, dialog to řekne a odkáže na konverzaci. Pokud se Codex nespustil, dialog uvede proč a asistent to vysvětlí v konverzaci.",
+    "assistant": "Vaše žádost se objeví v konverzaci s Osobním asistentem jako vaše vlastní zpráva a asistent tam odpoví. Než může spustit Codex, asistent potřebuje dostupný model; pokud je jeho vybraný místní hostitel offline, otevřete Nastavení → Model asistenta a opravte připojení. Pokud nejdřív potřebuje vaše schválení, dialog to řekne a odkáže na konverzaci. Pokud se Codex nespustil, dialog uvede proč a asistent to vysvětlí v konverzaci.",
     "before": "Váš Osobní asistent musí být na počítači povolen: na stránce počítače otevřete <strong>Agenti</strong> a zapněte ho. Pokud <strong>Nová relace</strong> chybí, stránka místo toho uvede proč — například počítač je offline nebo pozastavený, nebo na něm Codex není nastavený."
   },
   "answer": {
