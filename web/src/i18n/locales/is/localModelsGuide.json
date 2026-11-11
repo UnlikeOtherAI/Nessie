@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Svör umboðsmanns eru skrifuð af líkani. Yfirleitt er það líkan sem fyrirtækið þitt býður í gegnum Nessie og er greitt með einingum teymisins. Nessie Computer gerir umboðsmanni kleift að nota gervigreind frá tölvu sem þú átt í staðinn: gervigreindaráskrift sem þú greiðir nú þegar fyrir, eða líkan sem keyrir á þínum eigin vélbúnaði.",
+      "Umboðsmaðurinn er í Nessie hvort sem er: fyrirmæli hans, verkfæri, heimildir og samtöl færast ekki. Aðeins skrif hvers svars fara fram annars staðar."
+    ]
+  },
+  "kinds": {
+    "title": "Tvennt ólíkt",
+    "text": [
+      "Þetta lítur eins út í listanum yfir líkön, en það er ekki það sama, og munurinn skiptir máli fyrir hvert gögnin þín fara."
+    ],
+    "terms": [
+      {
+        "term": "Þín eigin gervigreindaráskrift: Codex eða Claude Code",
+        "meaning": "Codex eða Claude Code er uppsett og innskráð á tölvunni þinni. Nessie Computer afhendir forritinu hverja beiðni, og forritið sendir hana til OpenAI eða Anthropic samkvæmt þinni eigin áskrift. Líkanið keyrir í þeirra skýi, ekki á tölvunni þinni. Nessie tekur ekkert gjald og notar engar einingar teymisins fyrir það."
+      },
+      {
+        "term": "Líkan sem þú hýsir: Ollama eða annar líkanaþjónn",
+        "meaning": "Vigtir líkansins keyra á vélbúnaði sem þú stjórnar: Ollama, eða hvaða þjónn sem svarar OpenAI chat API, svo sem llama.cpp, LM Studio, vLLM eða Strata. Hann getur verið á tölvunni sjálfri eða á annarri vél á staðarnetinu þínu. Beiðnir fara frá Nessie Computer til þess þjóns og hvergi annars."
+      }
+    ],
+    "after": [
+      "Í báðum tilvikum smíðar Nessie samt beiðnina, þannig að samhengi umboðsmannsins — samtalið og það sem hann las fyrir verkið — ferðast til þeirrar tölvu og, með áskrift, áfram til OpenAI eða Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong> › <strong>Gervigreind á eigin tölvum fólks</strong>: hvort fólk megi yfirhöfuð nota gervigreind á eigin tölvum. Aðeins eigendur og stjórnendur fyrirtækisins.",
+      "Nessie Computer á tölvunni, teymið efst, og síðan flipinn <strong>Gervigreind</strong>: Claude Code og Codex undir <strong>Á þessari tölvu</strong>, og <strong>Líkanaþjónar</strong>.",
+      "Flipinn <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>, undir <strong>Tölvurnar þínar</strong>: þar velurðu það.",
+      "<strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Veitandi gervigreindarinnsendinga</strong>: staðbundin líkön hverrar tölvu, með <strong>Gera hlé á staðbundnum líkönum</strong> og <strong>Aftengja staðbundin líkön</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Nessie Computer sett upp á tölvunni og bætt við teymið sem þú vinnur í. Sjá <setup>Settu upp Nessie Computer</setup>.",
+      "Fyrir áskrift: Codex eða Claude Code uppsett og innskráð á þeirri tölvu.",
+      "Fyrir hýst líkan: Ollama eða annar líkanaþjónn keyrandi, með því líkani sem þú vilt hlaðið. Nessie sækir aldrei eða ræsir líkan fyrir þig.",
+      "Umboðsmaður sem þú átt. Aðeins eigandi tölvunnar getur valið gervigreind hennar fyrir sína eigin umboðsmenn."
+    ]
+  },
+  "allow": {
+    "title": "Leyfðu gervigreind á eigin tölvum fólks",
+    "text": [
+      "Eigandi eða stjórnandi fyrirtækisins gerir þetta einu sinni. Það leyfir uppsetninguna og ekkert meira: engin tölva eða líkan einhvers er valin með því."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>, með fyrirtækinu þínu valdu undir <strong>Hvaða gervigreindarlíkön</strong>.",
+      "Undir <strong>Gervigreind á eigin tölvum fólks</strong> kveikirðu á <strong>Leyfa fólki að nota gervigreind á eigin tölvum</strong>. Það stendur nú <strong>Kveikt fyrir alla</strong>.",
+      "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa fyrir hvert teymi</strong>."
+    ],
+    "after": [
+      "Veldu teymi undir <strong>Hvaða gervigreindarlíkön</strong> til að stilla það aðeins fyrir það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og teymi sem læst fyrirtæki hefur stillt sýnir <strong>Læst af fyrirtækinu</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Notaðu Codex eða Claude Code",
+    "steps": [
+      "Skráðu þig einu sinni inn í Codex eða Claude Code á tölvunni: keyrðu <code>codex</code> eða <code>claude</code> í flugstöð.",
+      "Opnaðu Nessie Computer, veldu teymið og opnaðu <strong>Gervigreind</strong>. Undir <strong>Á þessari tölvu</strong> sýnir forritið reikninginn sem það er innskráð á, og <strong>Gera tiltækt</strong> er kveikt.",
+      "Í Nessie opnarðu <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>. Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og nafn tölvunnar.",
+      "Lestu skýringuna undir reitnum — fyrirspurnir og svör fara til OpenAI eða Anthropic samkvæmt áskrift þinni — og vistaðu."
+    ],
+    "after": [
+      "Nánari upplýsingar, þar með talið hvað á að gera þegar útskráð: <agents>Keyrðu hann á Codex eða Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Flipinn Gervigreind í Nessie Computer fyrir eitt teymi: Claude Code innskráð með Gera tiltækt kveikt, Codex ekki uppsett, engar ChatGPT-áskriftir, og einn líkanaþjónn, Studio GPU, á netinu með líkaninu sem hann tilkynnir.",
+      "caption": "Gervigreindarflipinn sýnir hvað þessi tölva býður völdu teymi: Claude Code og Codex með eigin innskráningum, og líkanaþjónana sem þú bættir við."
+    }
+  },
+  "server": {
+    "title": "Bættu við líkanaþjóni",
+    "text": [
+      "Ollama á venjulegu gátt sinni á tölvunni sjálfri finnst af sjálfu sér. Hvern annan þjón — eða Ollama einhvers staðar annars staðar — bætir þú við einu sinni, eftir vistfangi hans."
+    ],
+    "steps": [
+      "Á tölvunni opnarðu Nessie Computer, velur teymið og opnar <strong>Gervigreind</strong>.",
+      "Undir <strong>Líkanaþjónar</strong> ýtirðu á <strong>Bæta við líkanaþjóni</strong>.",
+      "<strong>Heiti</strong>: hvaða heiti sem þú þekkir, svo sem „Studio GPU“. Það er heitið í lista líkana umboðsmannsins.",
+      "<strong>Vistfang þjóns</strong>: vistfang API-sins hans, yfirleitt endandi á <code>/v1</code>. Þjónn á þessari tölvu á gátt 8080 er <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hvar hann keyrir</strong>: <strong>Á þessari tölvu</strong>, eða <strong>Á staðarnetinu mínu</strong> fyrir aðra vél.",
+      "<strong>API-lykill (valfrjálst)</strong>: aðeins ef þjónninn þinn biður um hann.",
+      "Ýttu á <strong>Vista þjón</strong>. Þegar þjónninn svarar sýnir hann <strong>Á netinu</strong> ásamt þeim líkönum sem hann tilkynnir."
+    ],
+    "after": [
+      "<strong>Athuga tengingar</strong> spyr hvern þjón aftur. <strong>Stjórna</strong> á þjóni breytir heiti hans, vistfangi eða lykli, eða fjarlægir hann.",
+      "Nessie notar þau líkön sem þjónninn segir að hann hafi, með samhengisstærðinni og myndstuðningnum sem hann tilkynnir. Vistfangið ætti að vera raunverulegur líkanaþjónn á þínum vélbúnaði, ekki milliliður að skýjaþjónustu; Nessie getur ekki greint muninn."
+    ],
+    "figure": {
+      "alt": "Flipinn Gervigreind í Nessie Computer, með formi líkanaþjónsins opnu: Heiti, Vistfang þjóns, Hvar hann keyrir stillt á Á þessari tölvu, og valfrjáls API-lykill.",
+      "caption": "Bættu við líkanaþjóni einu sinni fyrir hvert teymi á þeirri tölvu. Líkanalisti umboðsmannsins sýnir síðan hvert líkan sem hann tilkynnir."
+    }
+  },
+  "network": {
+    "title": "Þjónn á annarri vél",
+    "text": [
+      "Veldu <strong>Á staðarnetinu mínu</strong> þegar líkanið keyrir á annarri vél, til dæmis GPU-kassa á skrifstofunni. Aðeins tölvan með Nessie Computer þarf það; þjónsvélin þarf ekkert frá Nessie, en hún verður að hlusta á vistfang sem sú tölva nær til, ekki aðeins á eigin lúpbaka."
+    ],
+    "items": [
+      "Samþykkt: lúpbak, einkavistföng (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) og einka IPv6-vistföng (<code>fc00::/7</code>), eða heiti sem leysist aðeins í þau.",
+      "Hafnað: opinber vistföng, link-local vistföng, og VPN-svið utan þeirra, eins og <code>100.x.x.x</code> hjá Tailscale. Heiti sem leysist í blöndu af einkavistföngum og opinberum vistföngum er líka hafnað.",
+      "Tölvan með Nessie Computer verður að vera kveikt og tengd til þess að umboðsmaðurinn geti notað þjóninn."
+    ]
+  },
+  "choose": {
+    "title": "Veldu það fyrir umboðsmann",
+    "steps": [
+      "Opnaðu flipann <strong>Stillingar</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
+      "Opnaðu líkanareitinn. Undir <strong>Tölvurnar þínar</strong> velurðu líkanið; líkan frá þjóni sem þú bættir við er nefnt eftir þjóninum, til dæmis „Studio GPU · qwen3:8b“. Ef þú skrifar í reitinn leitarðu eftir hvoru heitinu sem er.",
+      "Vistaðu. Síða umboðsmannsins sýnir þá hvar hann keyrir."
+    ],
+    "after": [
+      "Það er engin samþykkisbeiðni á tölvunni: að velja og vista er samþykkið, og aðeins eigandi tölvunnar getur gert það."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virki",
+    "steps": [
+      "Spurðu umboðsmanninn eitthvað stutt í samtali hans.",
+      "Athugaðu að hann svari, og að haus samtalsins eða síða hans nefni tölvuna sem hann keyrir á.",
+      "Ef hann svarar ekki skaltu lesa skilaboðin undir líkanareitnum hans, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni í <strong>Stjórnun</strong> › <strong>Tölvur</strong>, og <strong>Veitandi gervigreindarinnsendinga</strong> í stillingunum þínum. Orðin eru útskýrð hér að neðan."
+    ],
+    "after": [
+      "Tölva sem sýnir <strong>Á netinu</strong> þýðir ekki að líkönin hennar séu tiltæk: tengingin og líkanaþjónarnir tilkynna sig sitt í hvoru lagi. Meðan Nessie Computer keyrir reynir það stöðugt að tengjast aftur af sjálfu sér, þannig að opnaðu það frekar en að aftengja tölvuna eða bæta henni við aftur."
+    ]
+  },
+  "share": {
+    "title": "Leyfðu teyminu þínu að nota hana",
+    "text": [
+      "Teymisumboðsmaður sem keyrir á tölvunni þinni svarar liðsfélögum þínum aðeins á meðan þú deilir þeirri tölvu með öllu teyminu: <strong>Allir í</strong> teyminu þínu, í valmynd <strong>Aðgangur</strong> tölvunnar í tölvulistanum eða á flipanum <strong>Fólk</strong>. Liðsfélagar þínir sjá þá „Keyrir á“ tölvuna, deilda með teyminu þínu. Slökktu á deilingunni og næsta skilaboð þeirra bíða þín.",
+      "Allir deila afkastagetu tölvunnar, yfirleitt einni beiðni í einu. Beiðnir bíða í röð; enginn fer fyrst."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Á netinu",
+        "meaning": "Líkanaþjónninn svaraði og tilkynnti líkönin sín."
+      },
+      {
+        "term": "Ótengt",
+        "meaning": "Nessie Computer eða líkanaþjónninn svarar ekki. Opnaðu Nessie Computer á þeirri tölvu og athugaðu að þjónninn keyri."
+      },
+      {
+        "term": "Engin líkön tilkynnt",
+        "meaning": "Þjónninn svaraði en skráði engin líkön. Hlaðaðu líkani á hann, og ýttu síðan á <strong>Athuga tengingar</strong>."
+      },
+      {
+        "term": "Staðbundið líkan upptekið — ný skilaboð bíða í röð",
+        "meaning": "Beiðni einhvers annars er í gangi á þeirri tölvu. Þín keyrir næst."
+      },
+      {
+        "term": "Staðbundið líkan ekki deilt með teyminu þínu",
+        "meaning": "Umboðsmaðurinn keyrir á tölvu liðsfélaga sem hefur ekki deilt henni með teyminu. Aðeins hann getur deilt henni."
+      },
+      {
+        "term": "Veldu aftur",
+        "meaning": "Líkanið breyttist eða hvarf af þjóninum. Veldu það aftur í líkanareit umboðsmannsins og vistaðu."
+      },
+      {
+        "term": "Útskráð, Slökkt á, Ekki á",
+        "meaning": "Fyrir Codex og Claude Code: skráðu þig inn aftur, kveiktu á <strong>Gera tiltækt</strong> aftur, eða settu upp forritið. Sjá <agents>Keyrðu hann á Codex eða Claude Code</agents>."
+      },
+      {
+        "term": "Í bið",
+        "meaning": "Einhver ýtti á <strong>Gera hlé á staðbundnum líkönum</strong>, eða eigandi tölvunnar gerði hlé á henni. Haltu áfram þar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Umboðsmaður á tölvunni þinni fer aldrei aftur yfir á skýjalíkan. Ef tölvan er slökkt segir umboðsmaðurinn þér hvers vegna og bíður.",
+      "Codex og Claude Code eru ekki staðbundin líkön. Þau keyra í skýi OpenAI og Anthropic samkvæmt þinni áskrift.",
+      "Tölva sem er bætt við tvö fyrirtæki heldur aðskildum líkanaþjónum og heimildum fyrir hvert þeirra.",
+      "Allt að 32 líkanaþjónar geta verið vistaðir fyrir hvert teymi á tölvu.",
+      "Ef vistfangi þjóns er breytt eða hann fjarlægður þarf að velja líkan umboðsmannsins aftur; það færist aldrei sjálfkrafa yfir á annan þjón."
+    ]
+  }
+}
