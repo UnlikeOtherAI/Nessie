@@ -1,0 +1,55 @@
+{
+  "intro": "Det meste av programvaren virksomheten din kjører på, ble aldri laget for agenter. Bookingsystemet, leverandørens bestillingsportal, lagersystemet, kommunens anbudsportal, eiendomsportalen, bedriftens Facebook og Instagram: ingen av dem har en kobling, og de fleste vil aldri få en. Nessies agenter trenger ikke en. De bruker en nettleser, akkurat som alle andre på teamet ditt.",
+  "bookingsDemo": {
+    "session": "Teamets innlogging",
+    "steps": [
+      "Åpnet lørdag",
+      "Booket Pharaoh-rommet, kl. 14:00",
+      "Bekreftelse sendt"
+    ],
+    "chip": "Booket · familien Tanaka er informert"
+  },
+  "where": {
+    "title": "En ekte nettleser, i skyen eller på din egen maskin",
+    "text": "Hvert team har en nettleser i skyen som agentene deler, og hver agent har sine egne faner i den. Når en jobb trenger noe som bare fungerer fra kontoret ditt – et system på ditt eget nettverk, en nettside som bare stoler på din adresse – bruker agenten i stedet en nettleser på en av maskinene dine, gjennom Nessie-appen som er installert der."
+  },
+  "signIn": {
+    "title": "Logg inn én gang",
+    "items": [
+      "<strong>En person logger inn, ikke agenten.</strong> Du åpner teamets nettleser fra din egen samtale, logger inn på kontoen slik du alltid gjør, og bekrefter at innloggingen deles med teamet. Fra da av jobber agenter med nettlesertilgang i den kontoen.",
+      "<strong>Passord forblir hos folk.</strong> Når en side ber om et passord eller en kode, legges det inn via et kort for sikker inntasting. Agenten ser det aldri, og det vises aldri i en samtale.",
+      "<strong>Privat forblir privat.</strong> Dine egne kontoer – din private e-post, din bank – er en personlig innlogging, og brukes bare i din private samtale med dine egne agenter. Ingen andre på teamet kan nå dem.",
+      "<strong>En bryter per agent.</strong> Nettlesertilgang er en bryter på agentens fane for tilgang. En agent uten den åpner aldri nettleseren."
+    ]
+  },
+  "control": {
+    "title": "Følg med, ta over, gi den tilbake",
+    "text": "Du kan følge med på en hvilken som helst agents nettleser mens den jobber, ta kontrollen når som helst, og gi den tilbake. Før den går til en nettside den ikke er bedt om å bruke, spør den. Skjermbilder og filer den laster ned, havner i Dokumenter, der teamet kan se dem. Arbeidet ligger i kanalen som alt annet: agenten sier hva den gjorde, en person retter den, og den gjør det slik fra da av.",
+    "guide": "<guide>veiledningen for nettleseren</guide> gjennomgår hver knapp, med bilder."
+  },
+  "jobs": {
+    "title": "Hva team bruker den til",
+    "items": [
+      "<strong>Bestillinger.</strong> Ta imot, flytt og avbryt bestillinger i bookingsystemet du allerede betaler for.",
+      "<strong>Lager og leverandører.</strong> Lese hva som er igjen i lagersystemet, og utarbeide bestillingen i leverandørens portal for en person å bekrefte.",
+      "<strong>Sosiale medier.</strong> Publisere på bedriftens Facebook, Instagram eller TikTok og svare på kommentarer, innlogget på bedriftskontoen.",
+      "<strong>Research.</strong> Be en agent finne alle kommuner i landet, så laster den dem alle inn, kartlegger hver enkelt sin anbudsportal, og sjekker dem etter tidsplanen du setter.",
+      "<strong>Alt med innlogging og uten API.</strong> Eiendomsportaler, offentlige tjenester, regnskapsnettsider, det gamle administrasjonspanelet ingen har lyst til å røre."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Teamets innlogging",
+    "steps": [
+      "Åpnet onsdagens bestilling",
+      "Lagt til biffer, skalldyr, grønt",
+      "Lagret for Tom å bekrefte"
+    ],
+    "chip": "Bestilling utarbeidet · venter på Tom"
+  },
+  "connectors": {
+    "title": "Når det finnes en kobling",
+    "text": "En nettleser er tregere enn en kobling, og en nettside kan endre seg under den. Der et system tilbyr en ordentlig tilkobling – Google Workspace, Xero, HubSpot, eller en hvilken som helst app i App Store – bruker agenter den i stedet, og beholder nettleseren til alt annet. Inne i din egen programvare jobber en <employees>digital medarbeider</employees> på siden ved siden av personen som bruker den.",
+    "see": "Se den i arbeid på en <restaurant>restaurant</restaurant>, et <escapeRoom>rømningsrom</escapeRoom>, et <architects>arkitektkontor</architects> eller en <shop>butikk</shop>.",
+    "cta": "Be om en invitasjon"
+  }
+}
