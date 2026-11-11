@@ -1,0 +1,69 @@
+{
+  "intro": "Zákazníci vám píšou všude: do chatu na vašem webu, na Facebook, na Instagram, do sdílené schránky nebo SMS. Někdo to všechno musí číst, odpovídat na snadné dotazy, dohánět ty těžké a pamatovat si, kdo co řekl. V Nessie je to jedna schránka, kterou sdílí váš tým a vaši agenti, a za ní jeden záznam pro každého zákazníka.",
+  "video": {
+    "label": "Fronta K odeslání v Klientech: člověk otevře zprávu, kterou připravil agent, přečte si, proč agent vybral tu hospodu, odešle ji, a další vrátí agentovi s poznámkou.",
+    "caption": "Agent připravil úvod pro každou hospodu v okolí. Každý čeká ve frontě K odeslání se svými důvody, dokud ji člověk neodešle, nenaplánuje, nebo nevrátí."
+  },
+  "people": {
+    "title": "Lidé a agenti ve stejné schránce",
+    "text": "Každá konverzace se objeví v <strong>Klientech</strong>, ať přišla z jakéhokoli kanálu. Vy rozhodujete, co smí agent na každém kanálu dělat: pomoci, když ho o to požádáte, připravit koncept každé odpovědi ke schválení člověkem, nebo odpovídat sám. Kdokoli může u konverzace stisknout <strong>Převzít</strong>, odpovědět sám a vrátit ji. Když si agent není jistý, požádá o pomoc v konverzaci, místo aby hádal.",
+    "figure": {
+      "alt": "Konverzace na Facebooku ve schránce Klientů po Převzít, s tlačítkem Obnovit automatické odpovědi nad zprávami a polem pro odpověď pod nimi.",
+      "caption": "Po Převzít odpovídáte sami; Obnovit automatické odpovědi vrátí konverzaci agentovi."
+    },
+    "guide": "Jak odpovídat, přiřazovat a předávat: <guide>průvodce schránkou Klientů</guide>."
+  },
+  "crm": {
+    "title": "Jeden záznam pro každého zákazníka",
+    "text": "Lidé a firmy s jejich poli, e-mailovými adresami a čísly, fází životního cyklu a každou konverzací na záznamu. Každý, kdo vám napíše, se sám stane kontaktem; ostatní přidejte ručně, z tabulky nebo z kontaktů na LinkedInu. Agenti čtou a aktualizují tytéž záznamy jako osoba, pro kterou pracují, takže lead nalezený výzkumem a dotaz zodpovězený na webu skončí na jednom záznamu.",
+    "guide": "Jak importovat, vést seznamy a čistit duplicity: <guide>Kontakty a CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat na webu, Facebook, Instagram a SMS",
+    "text": "Bublinu chatu na váš web přidáte během několika minut: zvolíte její barvu a uvítací zprávu, vyberete složky, ze kterých smí agent odpovídat, a vložíte jeden řádek kódu. Připojte svou Facebook Page a účet Instagram a jejich soukromé zprávy dorazí do stejné schránky. Vlastní mobilní číslo sem přivede i textové zprávy. WhatsApp je na cestě.",
+    "figure": {
+      "alt": "Stránka návrhu chatu na webu, s kroky vlevo a živým náhledem bubliny a panelu chatu vpravo.",
+      "caption": "Navrhněte chat na webu a uvidíte ho tak, jak ho uvidí návštěvníci; pak zkopírujte jeden řádek kódu."
+    },
+    "guide": "Krok za krokem pro každý kanál: <guide>Připojení zákaznických kanálů</guide>."
+  },
+  "mailboxes": {
+    "title": "Sdílené schránky",
+    "text": "Připojte adresy, které vaše firma už má — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — a celý tým na ně odpovídá z Klientů. U e-mailu agent připraví odpověď a člověk stiskne Odeslat, takže nic neodejde z firemní adresy, aniž by to někdo přečetl."
+  },
+  "support": {
+    "title": "Zákaznická podpora z vašich vlastních dokumentů",
+    "text": "Vložte, co víte, do Dokumentů: otevírací dobu, zásady vracení, ceny, odpovědi na dvacet otázek, které dostáváte každý den. Agent v chatu na webu odpovídá z složek, které jste zvolili, a jen z nich. Cokoli, na co neodpoví, jde vašemu týmu."
+  },
+  "translation": {
+    "title": "Každý jazyk",
+    "text": "Zákazník napíše japonsky; vy si to přečtete česky jedním stisknutím <strong>Přeložit zprávu</strong> a vaše odpověď se vrátí v jazyce zákazníka. Zpráva pro oslovení se pro každou osobu přeloží do jazyka, který podle jejího záznamu kontaktu mluví, a každý překlad uvidíte, než odejde. Které jazyky mluví jednotliví kolegové, je nastavení, nikoli odhad."
+  },
+  "newsletter": {
+    "title": "Newslettery, oslovování a fronta K odeslání",
+    "text": "Sestavte newsletter z bloků, otestujte ho ve své vlastní schránce a odešlete na seznam kontaktů z vlastní pošty; pak uvidíte, kdo ho otevřel, na co klikl a kdo se odhlásil. Pro krátkou zprávu mnoha lidem — v pondělí máme zavřeno — jde dávka oslovení přes SMS nebo e-mail a každá odpověď přistane ve schránce. A když agentovi zadáte, aby napsal každé kavárně, kterou našel, každá zpráva čeká ve frontě K odeslání s důvody agenta, dokud nestisknete Odeslat.",
+    "figure": {
+      "alt": "Dialog Zkontrolovat a odeslat pro dávku oslovení, s kanálem, příjemci, lidmi, kteří byli vynecháni, a ukázkovou zprávou v každém jazyce.",
+      "caption": "Dřív než dávka oslovení odejde, vidíte, co každý jazyk řekne a kdo je vynechán."
+    },
+    "guide": "Přečtěte si <newsletters>Newslettery a formuláře</newsletters> a <outreach>Oslovování a frontu K odeslání</outreach>."
+  },
+  "social": {
+    "title": "Sociální sítě přes prohlížeč",
+    "text": "Agenti mají <browsers>prohlížeče</browsers> — v cloudu, nebo na vašem počítači. Účet firmy na Facebooku, Instagramu nebo TikToku přihlásíte jednou v prohlížeči týmu a agent marketingu s přístupem k prohlížeči v něm pracuje jako vy: zveřejňuje příspěvky, které jste schválili, odpovídá na komentáře vaším hlasem a hlásí výsledky."
+  },
+  "start": {
+    "title": "Začněte za odpoledne",
+    "steps": [
+      "Otevřete <strong>Klienty</strong> a stiskněte <strong>Vyzkoušet Klienty zdarma na měsíc</strong>.",
+      "V <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> přidejte <channels>chat na webu, nebo svou Facebook Page</channels>.",
+      "Přiřaďte agenta ke kanálu a zvolte <strong>Koncepty ke schválení</strong>, abyste viděli každou odpověď, než odejde.",
+      "<crm>Importujte své kontakty</crm> z tabulky a stálé zákazníky zařaďte do seznamu.",
+      "Pošlete tomuto seznamu první <outreach>zprávu pro oslovení</outreach>, nebo <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Podívejte se, jak to vypadá u <restaurant>restaurace</restaurant>, <shop>obchodu</shop>, <hotel>hotelu</hotel> nebo <escapeRoom>únikové místnosti</escapeRoom>, nebo si přečtěte, jak oddělení <sales>prodeje</sales> běží na stejných kanálech.",
+    "cta": "Požádat o pozvánku"
+  }
+}
