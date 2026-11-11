@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "To måder at skrive til mange kunder uden, at nogen skriver den samme besked fyrretyve gange. En <strong>outreach-batch</strong> er én kort besked til alle på en kontaktliste, på én sms- eller mailkanal, kontrolleret og sendt én gang. <strong>Udbakken</strong> rummer beskeder, en agent skrev til hver person for sig, fx en introduktion til hver café, den fandt, og du kontrollerer dem én ad gangen.",
+      "Intet sendes, før en person trykker på Send eller planlægger det. Til en designet mail til en hel liste, brug i stedet et <newsletters>nyhedsbrev</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lister hver batch, med <strong>Ny batch</strong> øverst.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Skabeloner</strong> rummer formuleringer, dit team genbruger.",
+      "Åbn en kontaktliste under <strong>Kontakter</strong>, og tryk på <strong>Besked til denne liste…</strong> for at starte en batch til den. På en smal skærm står den under <strong>Mere</strong>.",
+      "<strong>Clients</strong> › <strong>Udbakke</strong> sidder over indbakken: <strong>Til gennemgang</strong>, <strong>Planlagt</strong>, <strong>Hos agenten</strong>, <strong>Sendt</strong> og <strong>Sprunget over</strong>.",
+      "Når en agent har forberedt beskeder, har dens kort i din samtale <strong>Gennemgå i udbakken</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "En sms- eller mailkanal forbundet til Clients, og tilladelse til at svare på den. Se <channels>Kundekanaler</channels>.",
+      "En kontaktliste med de personer, du vil nå. Se <lists>Kontakter og CRM</lists>.",
+      "Til markedsføringsbeskeder: samtykke bekræftet på hver persons post. Personer uden det udelades for dig."
+    ]
+  },
+  "batch": {
+    "title": "Send en besked til en liste",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Outreach</strong>, og tryk på <strong>Ny batch</strong>.",
+      "Giv den et <strong>Navn</strong>. Kun dit team ser det.",
+      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Vælg <strong>Formål</strong>. <strong>Markedsføring</strong> når kun personer, hvis samtykke til markedsføring er bekræftet. <strong>Service</strong> er til noget, folk skal vide, fx en lukning, og når aldrig nogen, der svarede STOP.",
+      "Vælg en godkendt skabelon, eller vælg <strong>Skriv min egen besked</strong> og skriv den. En mail kræver også et <strong>Emne</strong>. Tilføj et felt, fx fornavnet, og hver person får sin egen.",
+      "Tryk på <strong>Opret kladde</strong>. Batch-siden åbner og gemmer hver ændring, du laver.",
+      "For at nå hver person på deres eget sprog, slå <strong>Oversæt for hver person</strong> til. Under <strong>Hvornår</strong> vælger du <strong>Så snart jeg trykker på Send</strong> eller <strong>På et tidspunkt jeg vælger</strong>.",
+      "Tryk på <strong>Gennemgå…</strong>. Nessie læser listen og viser, hvem der får den, hvem der ikke gør og hvorfor, én prøve på hvert sprog og den anslåede pris.",
+      "Tryk på <strong>Send til … personer</strong>, eller <strong>Planlæg til … personer</strong>, hvis du valgte et tidspunkt."
+    ],
+    "after": [
+      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra."
+    ],
+    "figure": {
+      "alt": "Dialogen Gennemgå og send for en batch med dens kanal, modtagere, de personer, der er udeladt, og en prøvebesked på hvert sprog.",
+      "caption": "Gennemgå viser præcis, hvad hvert sprog siger, og hvem der er udeladt, før noget går ud."
+    }
+  },
+  "delivery": {
+    "title": "Følg en batch, mens den sendes",
+    "text": [
+      "Åbn batchen fra <strong>Batches</strong>. Siden tæller, hvad der blev sendt, besvaret, mislykkedes, ikke sendt og ubekræftet, og <strong>Modtagere</strong> lister hver person med, hvad der skete. <strong>Vis modtagere</strong> indsnævrer listen, og en række åbner den persons samtale.",
+      "Stopper afsendelsen — fx fordi der ikke er nok sms-credit — siger siden hvorfor. Ret det, og tryk på <strong>Genoptag</strong>. En pause på grund af en udbyders grænse fortsætter af sig selv. For at stoppe en batch, åbn <strong>Mere</strong> › <strong>Stop afsendelse</strong>; beskeder, der allerede er sendt, kan ikke tages tilbage."
+    ]
+  },
+  "templates": {
+    "title": "Hold formuleringer i skabeloner",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Skabeloner</strong>, og tryk på <strong>Ny skabelon</strong>.",
+      "Udfyld <strong>Navn</strong>, <strong>Hvad den er til</strong> og <strong>Skrevet først på</strong>, og tryk derefter på <strong>Opret skabelon</strong>.",
+      "Skriv formuleringen for hver kanal. En sms kan være op til 1.600 tegn; en mail har et emne og en besked.",
+      "Tryk på <strong>Tilføj et sprog</strong>, eller brug <strong>Oversæt…</strong> på det første sprog, for at tilføje de andre.",
+      "Til WhatsApp åbner du formuleringens menu og vælger <strong>Indsend til godkendelse</strong>. Meta tjekker hver WhatsApp-formulering, før den kan åbne en samtale."
+    ],
+    "after": [
+      "En skabelon kan også indsættes i et svar i indbakken med <strong>Indsæt skabelon</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Kontrollér, hvad en agent har forberedt",
+    "steps": [
+      "Lad en kanalmanager tilføje din teamagent til sms- eller mailkanalen med <strong>Efter anmodning</strong>. I en samtale med den agent beder du den om at forberede beskeder, så du kan kontrollere dem i stedet for at få dem sendt.",
+      "Agenten poster et kort, der siger, hvor mange den forberedte. Tryk på <strong>Gennemgå i udbakken</strong>, eller åbn <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>.",
+      "Åbn en besked. Beskeden kommer først, med hvem den er til, og hvem den er fra. Under den viser <strong>Hvorfor denne besked</strong>, hvorfor agenten valgte dem, hvad den fandt, og beviset.",
+      "Færdig med en del af begrundelsen? Tryk på dens overskrift for at folde den sammen. Den forbliver foldet for hver besked, du åbner på denne enhed; tryk igen for at åbne den.",
+      "Redigér emnet eller teksten, hvis du vil. <strong>Fortryd mine rettelser</strong> sætter agentens version tilbage.",
+      "Tryk på <strong>Send mail</strong> eller <strong>Send sms</strong>, eller <strong>Planlæg…</strong> for at sende den senere. Den næste besked åbner."
+    ],
+    "after": [
+      "Ikke rigtigt? <strong>Send tilbage til agent…</strong> beder om en omskrivning med din note, som kan gælde for hver besked fra den samme anmodning. <strong>Spring over</strong> lægger en til side; <strong>Gennemgå igen</strong> henter den tilbage.",
+      "For at opsætte en agent, der researcher en liste af virksomheder og forbereder en besked til hver, se <salesAgent>Opsæt en salgsresearch-agent</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Udbakken med en liste over forberedte mails til gennemgang og en åben ved siden af: mailen først, derefter hvorfor agenten valgte den person.",
+      "caption": "Hver forberedt besked bærer agentens begrundelser og beviser, så du kan beslutte hurtigt."
+    }
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kladde",
+        "meaning": "En batch under opsætning. Intet sendes."
+      },
+      {
+        "term": "Foreslået",
+        "meaning": "En agent skrev batchen og venter på, at en person godkender den."
+      },
+      {
+        "term": "Planlagt",
+        "meaning": "Batchen går ud på det viste tidspunkt. Annullér den for at ændre noget."
+      },
+      {
+        "term": "Sender",
+        "meaning": "Beskeder går ud et par stykker i minuttet."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "Afsendelsen stoppede. Siden siger, om den venter på dig, eller om den fortsætter af sig selv."
+      },
+      {
+        "term": "Ikke sendt",
+        "meaning": "En person på listen blev udeladt, med årsagen: svarede STOP, intet samtykke, intet nummer eller en batch inden for de seneste 24 timer."
+      },
+      {
+        "term": "Ubekræftet",
+        "meaning": "Udbyderen tog beskeden, men sagde aldrig, om den kom frem. Den sendes ikke igen, så ingen får den to gange."
+      },
+      {
+        "term": "Til gennemgang",
+        "meaning": "En forberedt besked, der venter på en person i Udbakken."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "En besked, du sendte tilbage med en note, der venter på agentens omskrivning."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En batch når højst 500 personer, og ingen får mere end én batch inden for 24 timer.",
+      "Markedsføringssms'er får en fravalgslinje, og markedsføringsmails et afmeldingslink, tilføjet for dig.",
+      "Når en agent foreslår en batch, godkender en manager for den kanal den fra kortet i sin samtale.",
+      "Du kan opsætte WhatsApp-batcher og få deres skabeloner godkendt, men WhatsApp-batcher leveres endnu ikke. Brug sms eller mail indtil videre.",
+      "Udbakken virker for sms- og mailkanaler. Den personlige assistent forbereder ikke udbakkebeskeder; en agent på kanalen gør."
+    ]
+  }
+}

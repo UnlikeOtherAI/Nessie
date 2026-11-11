@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer forbinder en computer, du styrer, til Nessie. Installér den under den OS-konto, hvis filer og programmer den skal bruge. Du behøver hverken Node.js eller et kildekodetræ.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI kræver macOS 15 eller nyere på Apple Silicon:",
+    "apps": "Til den fulde Nessie-desktopapp, eller Nessie Computer alene:",
+    "choose": "Vælg den grænseflade, du vil bruge. I Nessie Computer styrer <strong>Settings → Open Nessie Computer when I log in</strong> den automatiske opstart."
+  },
+  "debian": {
+    "heading": "Debian og Ubuntu",
+    "intro": "Brug det signerede APT-repository på x86_64 Debian 12+ eller Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux og AlmaLinux",
+    "intro": "Brug det signerede RPM-repository på x86_64 Fedora eller Rocky Linux / AlmaLinux 9+:",
+    "services": "Linux-baggrundstjenester kræver systemd. Pakkerne indeholder runtimen; APT eller DNF installerer Git og tmux som afhængigheder."
+  },
+  "windows": {
+    "heading": "Nessie Computer til Windows",
+    "intro": "Installér den signerede Nessie Computer med WinGet:",
+    "open": "Åbn <strong>Nessie Computer</strong> fra Start eller meddelelsesområdet. Teams, du forbinder, kører som din indloggede Windows-konto. Interaktive terminalprogrammer kører kun i din egen session, hvor deres logins er tilgængelige."
+  },
+  "pair": {
+    "heading": "Forbind et team",
+    "intro": "I Nessie Computer vælger du <strong>Forbind et team</strong>. På kommandolinjen kører du det som din almindelige konto, uden sudo:",
+    "ownServer": "Til din organisations egen Nessie-server erstatter du <code>nessie</code> med dens HTTPS-API-adresse; i appen vælger du <strong>Brug din organisations egen Nessie-server</strong>.",
+    "steps": [
+      "Nessie Computer viser med det samme en parringskode med otte cifre.",
+      "Tryk på <strong>Åbn Nessie for at afslutte</strong>, eller åbn i Nessie <strong>Admin › Computere › Tilføj en computer</strong>, og skriv koden.",
+      "Nessie viser computerens navn og system. Tryk på <strong>Forbind</strong>, hvis den er din.",
+      "Tjek at computeren er online, og vælg derefter på dens side, hvilke agenter og personer der må bruge den."
+    ],
+    "next": "Dernæst giver du den arbejde: <development>Udvikling</development> viser, hvordan du lader en agent bruge computeren, sender den tickets og besvarer dens kodesessioner. For at køre agenter på Codex, Claude Code eller en model, du hoster der, se <localModels>AI-modeller på dine egne computere</localModels>.",
+    "another": "Koder udløber efter ti minutter og virker én gang. Vælg <strong>Forbind et team</strong> igen, eller gentag <code>login</code>, for at forbinde et andet team. Hvert team har sin egen maskinnøgle, sine egne mapper, programregler og opstartstjeneste.",
+    "permissions": "Et nyt team må køre apps fra UnlikeOtherAI, Claude Code, Codex og T3 Code; ethvert andet program spørger dig på computeren først, hvor du svarer Tillad én gang, Tillad altid eller Tillad ikke. Hver lokal app installeret på computeren kan bruges, medmindre du slår den fra. Mapper, programmer, hjemmesider og lokale apps sættes kun på denne computer, under Adgang, og Nessie kan ikke ændre dem. Nessie afgør, hvilke personer og agenter i teamet der må bruge den. Ændringer træder i kraft med det samme, uden genstart.",
+    "terminal": "Agenter kan også starte Codex, Claude Code, en shell eller et hvilket som helst andet installeret program i et interaktivt terminalvindue på denne computer, så langt programreglerne tillader. Sådanne programmer skal allerede være installeret og logget ind under samme konto, og macOS og Linux kræver tmux. Et terminalprogram har OS-kontoens adgang, og dets mappe er ikke en sandkasse. Sandboxet <code>command.run</code> kræver separat <executors>gæste-runtimen</executors>."
+  },
+  "startup": {
+    "heading": "Opstart, status og opdateringer",
+    "autostart": "Interaktiv <code>login</code> slår automatisk opstart til, når teamet er forbundet. På macOS starter en launchd-agent det team, når du logger ind. På Linux holder en systemd-brugertjeneste og lingering den forbundet på tværs af logout og genstart. <strong>Pause</strong> stopper agenter i at bruge computeren, indtil du genoptager den, og den forbliver på pause på tværs af genstarter.",
+    "foreground": "<code>disable</code> stopper tjenesten uden at fjerne teamet eller dets tilladelser. For en session i forgrunden deaktiverer du først dens tjeneste og bruger derefter <daemonCommand/>. Teams forbundet med en eksplicit <code>--state-dir</code> kører i forgrunden.",
+    "logs": "Mac-CLI'ets logs ligger i <macLog/>. Linux-logs er tilgængelige med <linuxLog/>.",
+    "upgrade": "Opgradér med din pakkehåndtering:",
+    "windowsUpgrade": "På Windows bruger du <wingetUpgrade/>. Genstart hver CLI-tjeneste med <code>disable</code> efterfulgt af <code>enable</code> efter opgraderingen. CLI-maskinnøgler og lokale tilladelser ligger i <stateDir/>. Desktopapps gemmer deres tilstand i kontoens programdatamappe. Begge ligger uden for den installerede pakke, så opgraderinger bevarer dem.",
+    "remove": "For at fjerne programmet deaktiverer du hver CLI-tjeneste eller slår appens login-indstilling fra og afslutter den, og afinstallerer derefter gennem samme pakkehåndtering. Afinstallering bevarer forbindelsens lokale tilstand. <strong>Disconnect</strong> eller <strong>Delete</strong> computeren i Nessie for at tilbagekalde adgangen; sletning af lokale filer alene tilbagekalder ikke serverposten.",
+    "details": "For lokale konfigurationsdetaljer, se <executors>lokale kontroller</executors>."
+  }
+}
