@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Un canal este o adresă la care vă scriu clienții: un balon de chat pe site-ul dvs., pagina dvs. de Facebook sau contul de Instagram, o adresă de e-mail comună sau un număr de telefon mobil. Îl conectați o singură dată, iar mesajele lui ajung în căsuța de intrare Clients, unde echipa dvs. și agenții pe care îi puneți pe canal le răspund."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> listează fiecare canal, cu <strong>Add channel</strong> în partea de sus.",
+      "În meniul Clients, fiecare canal are propriul rând sub <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Numerele de telefon mobil se află sub <strong>Admin</strong> › <strong>Phone numbers</strong>, iar adresele de e-mail comune sub <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Adăugarea unui canal este treaba unui proprietar sau administrator al organizației.",
+      "Pentru Facebook și Instagram: o pagină de Facebook pe care o administrați cu sarcina Messaging și, pentru Instagram, un cont profesional legat de acea pagină.",
+      "Pentru e-mail: o adresă de echipă comună, conectată sub <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Puneți un chat pe site-ul dvs.",
+    "steps": [
+      "Mergeți la <strong>Channels</strong>, apăsați <strong>Add channel</strong> și alegeți <strong>Add website chat</strong>.",
+      "Dați-i un <strong>Name</strong>, adăugați site-ul dvs. dacă doriți și apăsați <strong>Create</strong>. Se deschide pagina de design, cu o previzualizare live.",
+      "La <strong>Make it yours</strong>, alegeți culoarea, pictograma, colțul, textul butonului și mesajul de bun venit.",
+      "La <strong>Before they write</strong>, decideți dacă cereți un nume și o adresă de e-mail și dacă vizitatorii trebuie să accepte termenii dumneavoastră.",
+      "La <strong>Who answers</strong>, adăugați persoanele care răspund și, sub <strong>Answers from these folders</strong>, dosarele din Documents din care poate răspunde agentul. Fără un dosar, fiecare chat ajunge la echipa dvs.",
+      "La <strong>Keep it safe</strong>, adăugați site-ul dvs. sub <strong>Allowed websites</strong> și stabiliți câte răspunsuri automate pe zi poate trimite.",
+      "La <strong>Put it on your website</strong>, apăsați <strong>Copy code</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body."
+    ],
+    "after": [
+      "Pagina arată <strong>Live on …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clients."
+    ],
+    "figure": {
+      "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",
+      "caption": "Proiectați balonul și vedeți-l așa cum îl vor vedea vizitatorii, apoi copiați o linie de cod."
+    }
+  },
+  "meta": {
+    "title": "Conectați Facebook și Instagram",
+    "steps": [
+      "În <strong>Add channel</strong>, apăsați <strong>Connect</strong> la <strong>Facebook & Instagram</strong> și autentificați-vă cu Facebook.",
+      "Înapoi în Nessie, bifați <strong>Facebook messages</strong> și <strong>Instagram messages</strong> pentru fiecare pagină pe care o doriți.",
+      "Lăsați <strong>Send replies from Nessie</strong> activat ca să răspundeți din Inbox. Dezactivați-l ca să doar citiți deocamdată — și, dacă alt instrument răspunde deja acestor conturi, dezactivați-l întâi pe acela, ca clienții să nu primească două răspunsuri.",
+      "Apăsați butonul care numără canalele bifate, de exemplu <strong>Connect 2 channels</strong>. Se deschide pagina primului canal."
+    ],
+    "after": [
+      "Pentru Instagram, activați <strong>Allow access to messages</strong> în aplicația Instagram, sub Message controls, altfel nu sosește niciun mesaj. Nessie se ocupă doar de mesajele private, nu de postări sau de comentarii."
+    ]
+  },
+  "email": {
+    "title": "Răspundeți unei adrese de e-mail comune",
+    "steps": [
+      "În <strong>Add channel</strong>, apăsați <strong>Choose mailbox</strong> la <strong>Email</strong>, alegeți cutia poștală a echipei și apăsați <strong>Add mailbox</strong>. Toți din echipă pot citi apoi mesajele ei comune.",
+      "Canalul începe ca <strong>Read only</strong>. Când nimic altceva nu mai răspunde din acea adresă, completați <strong>Start sending from Nessie</strong> și apăsați <strong>Activate sending</strong>.",
+      "La <strong>Reads incoming mail as</strong>, alegeți pe cineva care rămâne în echipă; Nessie citește cutia poștală cu accesul acelei persoane."
+    ],
+    "after": [
+      "La e-mail, un agent pregătește răspunsurile, iar o persoană apasă mereu Send."
+    ]
+  },
+  "sms": {
+    "title": "Adăugați un număr de telefon mobil",
+    "text": [
+      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: alege afacerea și țara, trimite cererea țării și așteaptă aprobarea, apoi alege un număr și plătește pentru el lunar. Alegeți echipa care îl folosește și, la <strong>Where should incoming texts go?</strong>, alegeți <strong>Clients inbox</strong> sau un agent.",
+      "Mesajele SMS se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, pagina o spune."
+    ]
+  },
+  "agents": {
+    "title": "Alegeți cine răspunde",
+    "text": [
+      "Pe pagina unui canal, <strong>Who can answer</strong> listează persoanele: un <strong>Responder</strong> citește și răspunde, iar un <strong>Manager</strong> decide și cine are acces și cum este configurat canalul. Apăsați <strong>Add a person</strong>, alegeți un <strong>Role</strong> și apăsați <strong>Add access</strong>.",
+      "Sub <strong>Agents</strong>, apăsați <strong>Choose an agent</strong>, alegeți rolul lui și apăsați <strong>Add agent</strong>. Un agent pe canal redactează sau răspunde. Oricine din echipă poate prelua oricând o conversație de la el."
+    ],
+    "figure": {
+      "alt": "Secțiunea Agents a paginii unui canal, cu un agent setat să răspundă automat și cele trei roluri din care se poate alege.",
+      "caption": "Fiecare agent de pe un canal are un singur rol, de la a ajuta când i se cere până la a răspunde automat."
+    }
+  },
+  "services": {
+    "title": "Lăsați clienții să ceară lucruri",
+    "text": [
+      "Un serviciu este ceva ce un client poate cere agentului canalului să facă, de exemplu să rezerve o masă sau să caute o comandă. Sub <strong>Services</strong>, apăsați <strong>Add service</strong>, dați-i un nume, scrieți <strong>Steps</strong>, listați <strong>Details the customer gives</strong> și alegeți ce poate folosi și dacă doar caută ceva sau modifică ceva. Bifați <strong>A person approves each request</strong> ca să vedeți fiecare cerere înainte să ruleze. Canalul are nevoie întâi de un agent."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Helps when asked",
+        "meaning": "Agentul citește și redactează când îl întreabă cineva. O persoană aprobă orice trimite."
+      },
+      {
+        "term": "Drafts for approval",
+        "meaning": "Agentul redactează un răspuns la fiecare mesaj nou. O persoană aprobă fiecare răspuns."
+      },
+      {
+        "term": "Replies automatically",
+        "meaning": "Agentul răspunde singur la mesajele noi."
+      },
+      {
+        "term": "On request · Draft",
+        "meaning": "Cele două roluri pentru e-mail. Agentul pregătește răspunsurile; o persoană le verifică și apasă Send."
+      },
+      {
+        "term": "Read only",
+        "meaning": "Mesajele sosesc, dar nimeni nu poate răspunde din Nessie încă."
+      },
+      {
+        "term": "Needs reconnecting",
+        "meaning": "Serviciul nu mai acceptă accesul Nessie. Apăsați <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "WhatsApp nu este încă disponibil ca un canal Clients.",
+      "Facebook și Instagram permit un răspuns în 24 de ore de la ultimul mesaj al clientului.",
+      "Un agent al chatului de pe site citește doar dosarele pe care le-ați ales, orice ar mai putea vedea în altă parte.",
+      "Un agent trimite cel mult 8 răspunsuri automate pe oră și 30 pe zi către o singură conversație.",
+      "Cutiile poștale pe care le conectați ca dumneavoastră, cu <strong>Connect a mailbox</strong> sub <strong>Mailboxes</strong>, sunt e-mailul dumneavoastră personal. Nu sunt un canal de echipă."
+    ]
+  }
+}
