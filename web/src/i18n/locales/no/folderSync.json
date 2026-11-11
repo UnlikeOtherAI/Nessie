@@ -22,7 +22,7 @@
         "I Nessie Computer åpner du <strong>Dokumenter</strong>.",
         "Trykk på <strong>Velg mappe…</strong> og velg hvor dokumentene skal ligge. Nessie foreslår en Nessie-mappe i mappen Dokumenter.",
         "Slå på <strong>Behold en kopi av</strong> teamets dokumenter <strong>på denne maskinen</strong>. Hvis mappen allerede har filer i seg, spør appen om du vil legge dem til i Nessie.",
-        "Trykk på <strong>Tillat i Nessie</strong>. Nessie åpner maskinens synkroniseringsside, som sier <strong>Venter på deg</strong>.",
+        "Trykk på <strong>Tillat i Nessie</strong>. Nessie åpner maskinens <strong>Synkronisering</strong>-side, som sier <strong>Venter på deg</strong>.",
         "Les hva å tillate betyr, og trykk deretter på <strong>Tillat synkronisering på denne maskinen</strong>. Den første kopien starter; siden viser <strong>Starter</strong>, deretter <strong>Synkroniserer</strong>, og til slutt <strong>Oppdatert</strong>."
       ],
       "after": [
