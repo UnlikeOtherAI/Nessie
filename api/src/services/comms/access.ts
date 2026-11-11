@@ -88,6 +88,16 @@ export const eligibleCommsAssignees = async (
     .map(person => ({ id: person.id, displayName: person.displayName }))
 }
 
+/** Who may hold a grant on an endpoint: its team, or only its owner on an owner-only channel (iMessage on a Mac). */
+export const eligibleEndpointGrantees = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  endpoint: { teamId: string; ownerUserId: string | null },
+  directory?: UoaIdentityDirectory,
+): Promise<Array<{ id: string; displayName: string | null }>> =>
+  (await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], directory))
+    .filter((user) => !endpoint.ownerUserId || user.id === endpoint.ownerUserId)
+
 /** Assignment also requires a response grant on every source stream. */
 export const eligibleCommsResponders = async (
   prisma: PrismaClient,

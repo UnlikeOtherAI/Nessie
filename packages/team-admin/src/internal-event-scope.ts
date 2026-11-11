@@ -40,7 +40,8 @@ export const INTERNAL_EVENT_SCOPE_RESOLVERS: Readonly<Record<InternalEventScopeK
   },
   comms_endpoint: async (tx, input) => {
     const endpoint = await tx.commsEndpoint.findFirst({
-      where: { id: input.ref, organizationId: input.organizationId },
+      // An owner-only channel (iMessage on a Mac) wakes no agent.
+      where: { id: input.ref, organizationId: input.organizationId, ownerUserId: null },
       select: { label: true, status: true },
     })
     if (!endpoint) return { ok: false, reason: 'no such Clients channel in this organisation' }

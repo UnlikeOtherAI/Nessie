@@ -24,12 +24,13 @@ export const prepareCommsAgentEndpointAuthority = async (
 ): Promise<(tx: Prisma.TransactionClient) => Promise<boolean>> => {
   const [endpoint, role] = await Promise.all([
     prisma.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
-      organizationId: true, teamId: true, provider: true, status: true,
+      organizationId: true, teamId: true, provider: true, status: true, ownerUserId: true,
     } }),
     findAgentChannelRole(prisma, input),
   ])
+  // An owner-only channel (iMessage on a Mac) is never an agent's.
   if (!endpoint || !role || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
-    || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
+    || endpoint.ownerUserId !== null || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
 
   const grantorUserId = role.grantorUserId
   const emailAuthority = endpoint.provider === 'email'

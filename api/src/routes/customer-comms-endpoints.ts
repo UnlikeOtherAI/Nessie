@@ -9,7 +9,7 @@ import {
 import {
   authorizeCommsEndpointReader, captureCommsSourceAuthority,
   prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
-  claimCommsEndpointHealth,
+  claimCommsEndpointHealth, commsEndpointVisibleTo,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -19,7 +19,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { eligibleEndpointGrantees, visibleCommsTeamIds } from '../services/comms/access.js'
 import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
 import { commsEndpointRecord, commsEndpointRecordInclude } from '../services/comms/endpoint-record.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -68,7 +68,7 @@ export const registerCustomerCommsEndpointRoutes = (
     const endpoints = await prisma.commsEndpoint.findMany({
       where: {
         organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds },
+        teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)],
       },
       include: commsEndpointRecordInclude(actor.actor.actorId),
       orderBy: { label: 'asc' },
@@ -173,7 +173,7 @@ export const registerCustomerCommsEndpointRoutes = (
       where: {
         id: params.id,
         organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds },
+        teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)],
       },
     })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
@@ -266,7 +266,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const users = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
+    const users = await eligibleEndpointGrantees(prisma, actor, endpoint, deps.uoaIdentityDirectory)
     return createApiResponse({ users })
   })
 
@@ -279,7 +279,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params || !input) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
+    const eligible = await eligibleEndpointGrantees(prisma, actor, endpoint, deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === params.userId)) {
       return sendApiError(reply, 409, 'MEMBER_NOT_ELIGIBLE', 'Choose a current member of this team')
     }
@@ -388,7 +388,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (grant?.role !== 'manager') {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member manager access first')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
+    const eligible = await eligibleEndpointGrantees(prisma, actor, endpoint, deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === input.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'Choose a current team member')
     }
@@ -466,7 +466,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!monitor) {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'The monitor needs response access')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
+    const eligible = await eligibleEndpointGrantees(prisma, actor, endpoint, deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === endpoint.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'The monitor no longer belongs to this team')
     }
