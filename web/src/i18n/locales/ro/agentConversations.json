@@ -13,8 +13,10 @@
     "title": "Începeți o conversație",
     "steps": [
       "Deschideți agentul din meniu sau apăsați <strong>Deschide conversația</strong> pe pagina lui.",
-      "Alegeți o conversație anterioară sau apăsați <strong>Conversație nouă</strong>. Fiecare conversație își păstrează propriul context, așa că un subiect nou este mai bine început de la zero.",
-      "Scrieți ce vă trebuie, cum ați scrie unui coleg, și atașați fișiere dacă ajută. <strong>Încercați să întrebați</strong> oferă câteva idei într-o conversație goală.",
+      "Pagina de deschidere a agentului are o casetă de mesaj. Scrieți în ea ce aveți nevoie, așa cum ați scrie unui coleg, și atașați fișiere dacă ajută. Pe calculator puteți începe să scrieți imediat ce se deschide pagina; pe telefon, caseta se află în partea de jos a ecranului.",
+      "Trimiteți-l. Aceasta pornește o conversație nouă, cu mesajul dvs. ca primul, și o deschide. Fiecare conversație își păstrează propriul context, așa că un subiect nou este cel mai bine început astfel.",
+      "Sau apăsați o întrebare de sub <strong>Încercați să întrebați</strong> ca să o trimiteți ca prim mesaj. Până vorbiți cu agentul, el oferă o singură întrebare; după aceea, trei, alese din conversațiile dvs. recente cu el.",
+      "Ca să continuați un subiect mai vechi, alegeți conversația lui din listă. <strong>Conversație nouă</strong> din listă deschide una goală.",
       "Agentul răspunde în conversație. Starea lui apare în listă, lângă fiecare conversație."
     ]
   },
@@ -80,6 +82,22 @@
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație."
     ]
   },
+  "files": {
+    "title": "Găsiți un fișier dintr-o conversație",
+    "intro": "Fiecare fișier trimis într-o conversație, de dumneavoastră, de altcineva sau de un agent, se află pe fila <strong>Fișiere</strong>. Nu trebuie să derulați înapoi până la mesajul cu care a venit.",
+    "steps": [
+      "Deschideți conversația și alegeți <strong>Fișiere</strong> din rândul de file de deasupra mesajelor.",
+      "Fișierele sunt afișate ca plăci, cele mai noi primele. O imagine se arată singură; orice alt fișier are o pictogramă pentru tipul lui. Numele fișierului este sub fiecare placă, iar numele complet apare când treceți cu indicatorul peste el.",
+      "Apăsați o placă ca să deschideți fișierul. De acolo îl puteți <strong>Descărca</strong> sau <strong>Salva în Docs</strong>.",
+      "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini."
+    ],
+    "notes": [
+      "Pentru un agent, fila cuprinde fiecare conversație pe care ați avut-o cu el și firele lor de răspuns, nu doar conversația deschisă.",
+      "Într-o conversație cu un singur agent, un link cu numele agentului, de exemplu <strong>Documentele lui Scout</strong>, apare în partea de sus a filei. Deschide documentele pe care agentul le ține pe pagina lui. Este acolo pentru agenții creați de oameni, atunci când aveți voie să le deschideți documentele. Asistentul personal și ceilalți agenți încorporați nu au documente proprii, așa că în conversațiile lor nu apare niciun link.",
+      "Vedeți doar fișierele pe care aveți voie să le deschideți. Un fișier de pe un mesaj șters nu mai apare în listă.",
+      "Un fișier trimis cât timp fila este deschisă apare la următoarea deschidere a filei."
+    ]
+  },
   "failures": {
     "title": "Când ceva nu merge",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Conversația dvs. cu asistentul personal sau cu un agent încorporat vă este privată, iar acolo agentul lucrează cu permisiunile dvs.",
       "Agenții răspund la lungimea la care ar răspunde un coleg. Cereți mai multe detalii și le vor oferi.",
+      "Dacă o conversație nu poate fi pornită, mesajul dvs. rămâne în casetă, iar motivul apare deasupra lui, ca să nu se piardă nimic din ce ați scris.",
+      "Odată ce aveți o conversație cu un agent, pagina lui de deschidere afișează <strong>Începe cu ultima conversație</strong> în colțul de jos. Dacă este activată, alegerea agentului din meniu deschide ultima dvs. conversație în loc de pagina de deschidere. Alegeți din nou agentul din interiorul conversației ca să reveniți la pagina de deschidere, unde o puteți dezactiva.",
       "Un agent poate programa lucrul pentru mai târziu când îi cereți; vedeți <automations>declanșatoare și automatizări</automations>.",
-      "Pentru a configura un agent, instrumentele și modelul său, vedeți <agents>agenții</agents>."
+      "Ca să citiți sau să modificați instrucțiunile, instrumentele și modelul unui agent, apăsați <strong>Deschideți pagina agentului</strong> din bara de titlu a conversației cu el; vedeți <agents>agenții</agents>."
     ]
   }
 }
