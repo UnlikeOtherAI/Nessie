@@ -10,7 +10,8 @@ export const listClientsChannels = async (prisma: PrismaClient, actor: Authorize
     orderBy: { label: 'asc' },
     select: { address: true, grants: { select: { role: true }, where: { userId: actor.actor.actorId } },
       id: true, label: true, provider: true, status: true },
-    where: { organizationId: actor.tenant.organizationId, teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)] },
+    where: { organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+      AND: [commsEndpointVisibleTo(actor.actor.actorId)] },
   })
   return { channels: endpoints.map(({ grants, ...endpoint }) => ({ ...endpoint, role: grants[0]?.role ?? null })) }
 }

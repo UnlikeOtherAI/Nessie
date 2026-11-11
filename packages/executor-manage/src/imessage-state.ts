@@ -83,7 +83,8 @@ export const reportedIMessageAddresses = (value: unknown): ExecutorIMessageAddre
  */
 export const imessageAddressOf = (row: { address: string | null; addresses: unknown }): string | null => {
   const addresses = reportedIMessageAddresses(row.addresses)
-  if (row.address && (addresses.length === 0 || addresses.some((entry) => entry.address === row.address))) return row.address
+  const reported = addresses.length === 0 || addresses.some((entry) => entry.address === row.address)
+  if (row.address && reported) return row.address
   return addresses[0]?.address ?? row.address
 }
 

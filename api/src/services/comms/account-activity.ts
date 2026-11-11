@@ -15,7 +15,8 @@ export const findCommsActivityRoom = async (
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   const endpoint = await prisma.commsEndpoint.findFirst({
-    where: { id: endpointId, organizationId: actor.tenant.organizationId, teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)] },
+    where: { id: endpointId, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+      AND: [commsEndpointVisibleTo(actor.actor.actorId)] },
     select: { id: true, teamId: true, label: true, roomChannel: true },
   })
   const room = endpoint?.roomChannel

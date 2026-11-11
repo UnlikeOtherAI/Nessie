@@ -23,7 +23,9 @@ export const takeIMessageOutboxInTransaction = async (
     const handed = await tx.commsMessage.updateMany({
       where: { id: message.id, providerDeliveryStatus: null }, data: { providerDeliveryStatus: IMESSAGE_HANDED_TO_MAC },
     })
-    if (handed.count === 1 && message.stream) items.push({ id: message.id, to: message.stream.customerAddress, text: message.body })
+    if (handed.count === 1 && message.stream) {
+      items.push({ id: message.id, to: message.stream.customerAddress, text: message.body })
+    }
   }
   return items
 }

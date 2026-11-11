@@ -27,7 +27,9 @@ export const storeIMessagesByMode = async (
   }
   const endpointId = await ensureIMessageClientsChannelInTransaction(tx, target)
   if (endpointId !== target.commsEndpointId) {
-    await tx.executorIMessage.update({ where: { executorId: target.executorId }, data: { commsEndpointId: endpointId } })
+    await tx.executorIMessage.update({
+      where: { executorId: target.executorId }, data: { commsEndpointId: endpointId },
+    })
   }
   const saved = await storeIMessagesInClientsInTransaction(tx, {
     endpointId, organizationId: target.organizationId, ownerUserId: target.ownerUserId, messages: target.messages,

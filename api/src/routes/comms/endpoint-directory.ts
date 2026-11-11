@@ -17,7 +17,8 @@ export const registerCommsEndpointDirectoryRoutes = (app: FastifyInstance, deps:
     if (!params) return reply
     const teamIds = await visibleCommsTeamIds(deps.prisma, actor)
     const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: {
-      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)],
+      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+      AND: [commsEndpointVisibleTo(actor.actor.actorId)],
     }, include: commsEndpointRecordInclude(actor.actor.actorId) })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse(CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })))

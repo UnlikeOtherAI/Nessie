@@ -65,7 +65,9 @@ export const storeIMessagesInClientsInTransaction = async (tx: Prisma.Transactio
   for (const message of input.messages) {
     const name = message.conversation.group ? message.conversation.name : null
     const stream = await tx.commsStream.upsert({
-      where: { endpointId_externalStreamId: { endpointId: input.endpointId, externalStreamId: message.conversation.id } },
+      where: { endpointId_externalStreamId: {
+        endpointId: input.endpointId, externalStreamId: message.conversation.id,
+      } },
       update: name ? { customerDisplayName: name } : {},
       create: {
         endpointId: input.endpointId, externalStreamId: message.conversation.id,
