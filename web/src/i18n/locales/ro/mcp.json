@@ -20,7 +20,7 @@
         "O <strong>intrare de catalog</strong> este definiția unui server — numele, transportul și modul în care se autentifică. Se scrie o singură dată și poate fi partajată.",
         "O <strong>instanță</strong> este acea intrare instalată la un anumit domeniu, cu credențialele care ajung la ea. Instalarea aceleiași intrări pentru două echipe diferite produce două instanțe."
       ],
-      "appStore": "Majoritatea oamenilor nu ating niciuna direct. Punctul de intrare din administrare este magazinul de aplicații de la <code>/admin/apps</code>: el răsfoiește același catalog, cu detaliile conexiunii ascunse, iar <code>Connect</code> de pe un anunț creează o instanță. Operatorii care vor obiectele brute folosesc <code>/api/mcp/catalog</code> și <code>/api/mcp/instances</code>.",
+      "appStore": "Majoritatea oamenilor nu ating niciuna direct. Punctul de intrare din administrare este magazinul de aplicații de la <code>/admin/apps</code>: el răsfoiește același catalog, cu detaliile conexiunii ascunse, iar <code>Conectați</code> de pe un anunț creează o instanță. Operatorii care vor obiectele brute folosesc <code>/api/mcp/catalog</code> și <code>/api/mcp/instances</code>.",
       "discovery": "Dacă un server nu este încă în catalog, <code>POST /api/mcp/discover</code> primește o adresă URL și citește înapoi ce spune serverul despre el însuși, iar <code>POST /api/mcp/library/import</code> preia o intrare din biblioteca publică de servere. O conexiune de prima pornire poate fi creată direct dintr-un URL și cu <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -83,14 +83,14 @@
       "device": "Un agent din linia de comandă nu controlează niciun browser și nu poate găzdui un URL de callback, deci se asociază în schimb cu acordarea prin cod de dispozitiv (RFC 8628).",
       "steps": [
         "Agentul apelează <code>POST /mcp/auth/device</code> cu un <code>clientName</code> și <code>scopes</code> pe care le dorește. Primește înapoi un <code>device_code</code>, un <code>user_code</code> scurt, un <code>verification_uri</code> și un <code>verification_uri_complete</code> cu codul deja în interogare, plus <code>interval</code> pentru sondare și un <code>expires_in</code>. Afișează URI-ul.",
-        "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Allow</strong> sau <strong>Don’t allow</strong>.",
+        "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Permite</strong> sau <strong>Don’t allow</strong>.",
         "Agentul sondează <code>POST /mcp/auth/token</code> cu <code>deviceCode</code>, respectând <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> și <code>access_denied</code>. La succes primește <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
     },
     "discovery": {
       "heading": "Descoperirea",
-      "chain": "Un <code>POST /mcp</code> neautentificat răspunde cu <code>401</code> și un antet <code>WWW-Authenticate</code> care indică <code>/.well-known/oauth-protected-resource</code> (RFC 9728), care numește această origine drept server de autorizare; metadatele sale de la <code>/.well-known/oauth-authorization-server</code> (RFC 8414) numesc endpoint-urile de înregistrare, autorizare, token și revocare. Acest lanț este tot ce are nevoie un client odată ce are adresa. Ca să găsească adresa dintr-un domeniu, un agent citește <code>/.well-known/ai-catalog.json</code>, care numește Server Card-ul de la <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpoint-urile acordării pe dispozitiv sunt listate în documentul de resursă protejată, sub <code>x-nessie-device-authorization</code>.",
+      "chain": "Un <code>POST /mcp</code> neautentificat răspunde cu <code>401</code> și un antet <code>WWW-Authenticate</code> care indică <code>/.well-known/oauth-protected-resource</code> (RFC 9728), care numește această origine drept server de autorizare; metadatele sale de la <code>/.well-known/oauth-authorization-server</code> (RFC 8414) numesc endpoint-urile de înregistrare, autorizare, token și revocare. Acest lanț este tot ce are nevoie un client odată ce are adresa. Ca să găsească adresa dintr-un domeniu, un agent citește <code>/.well-known/ai-catalog.json</code>, care numește Server Card-ul de la <code>/mcp/server-card</code> (MCP Server Carduri, SEP-2127). Endpoint-urile acordării pe dispozitiv sunt listate în documentul de resursă protejată, sub <code>x-nessie-device-authorization</code>.",
       "alias": "O implementare poate răspunde și la o a doua adresă, mai scurtă: <code>https://nessie.works/mcp</code> al Nessie Cloud este trimis proxy către API, iar un client care a venit pe această cale primește înapoi acea adresă ca resursă, în timp ce autentificarea rămâne la API. O redirecționare nu ar ajuta, pentru că un client refuză metadate care numesc o altă adresă decât cea pe care a primit-o. Operatorul listează aceste origini în <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
@@ -104,7 +104,7 @@
         "documentsRead": "Spații de cunoștințe, documente și foi de calcul",
         "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unuia",
         "clientsRead": "Căsuța de intrare a clienților, contactele, listele de contacte, buletinele informative și formularele de contact",
-        "clientsWrite": "Note, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",
+        "clientsWrite": "Notă, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",
         "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
         "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează"
       },
