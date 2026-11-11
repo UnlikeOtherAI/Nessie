@@ -1,0 +1,46 @@
+{
+  "intro": "Softwarové týmy ztrácejí celé dny v mezeře mezi plánem a funkčním kódem: převádějí plán na úkoly, nastavují každý úkol zvlášť a čekají na kódovacího asistenta, který se před dvěma hodinami zastavil, aby položil jednu otázku, kterou nikdo neviděl. V Nessie agent, kterému říkáte CTO, píše úkoly, zpracovává je na vašich vlastních počítačích s Claude Code nebo Codexem a každá jeho otázka se k vám dostane, ať jste kdekoli.",
+  "plan": {
+    "title": "CTO převede plán na úkoly",
+    "text": "Řekněte CTO, co chcete vytvořit, ve své konverzaci nebo v kanálu projektu. Zeptá se, co potřebuje vědět, a pak na nástěnce projektu napíše úkoly — popisy, kontrolní seznamy, štítky a správný sloupec — abyste si je mohli přečíst dřív, než cokoli začne. Pokud má oprávnění provozovatele projektu, spolu s vámi nastaví i nové nástěnky, sloupce a workflow úkolů, a to přesně s vašimi právy a nic navíc."
+  },
+  "machines": {
+    "title": "Úkoly jdou na vaše vlastní počítače",
+    "text": "Práce začne, když řeknete. Přiřaďte úkol CTO, nebo ho přesuňte do sloupce, který jeho workflow převezme, a otevře Claude Code, Codex nebo jiný nainstalovaný nástroj na jednom z počítačů, které smí používat: pracovní Mac v kanceláři, linuxový stroj nebo váš vlastní notebook. Pracuje ve vašem repozitáři s nástroji a přihlášeními daného počítače, řídí se workflow, které s vámi napsal Project Manager, a po dokončení přesune úkol dál.",
+    "steps": [
+      "<strong>Plán.</strong> Popíšete práci; CTO napíše úkoly.",
+      "<strong>Přiřadit.</strong> Přiřadíte úkol, nebo ho přetáhnete do sloupce pro převzetí.",
+      "<strong>Sestavit.</strong> CTO otevře programátorskou relaci na počítači, který smí používat.",
+      "<strong>Odpovědět.</strong> Než spustí příkaz nebo změní soubory, zeptá se; schválíte to v Dev.",
+      "<strong>Zkontrolovat.</strong> Úkol se přesune do Kontroly a vy zkontrolujete výsledek."
+    ]
+  },
+  "dev": {
+    "title": "Každá relace, živě, a odpovídáte vy",
+    "text": "Dev je okno do všeho. Vypisuje každou programátorskou relaci na počítačích, ke kterým máte přístup, s těmi, které čekají na vás, nahoře. Otevřete jednu a uvidíte konverzaci, příkazy a změny, jak se dějí. Když chce Claude Code spustit příkaz, změnit soubory, položit otázku nebo potřebuje API klíč, karta je hned po ruce: schválit, odmítnout, odpovědět, nebo napsat, co má udělat jinak. Klíč, který vložíte, jde přímo na počítač a nikdy do konverzace. Dostanete upozornění, když relace potřebuje vaši reakci, skončí nebo selže, na ploše i v telefonu."
+  },
+  "computers": {
+    "title": "Nessie Computer: váš počítač, vaše pravidla",
+    "text": "Nessie Computer je malá aplikace, která promění Mac, PC nebo linuxový stroj v zařízení, na kterém může CTO pracovat. Připojuje se směrem ven k Nessie, takže do vaší sítě nic nezasahuje, a vše, co povolí, rozhoduje samotný počítač.",
+    "items": [
+      "<strong>Vy určujete, na co sahá.</strong> Složky, programy a weby se nastavují na počítači. Claude Code a Codex mohou běžet hned; jakýkoli jiný program se nejdřív zeptá vás.",
+      "<strong>Vy určujete, kdo ho smí používat.</strong> Nechte ho jen sobě, jmenujte lidi, sdílejte ho s projektem, nebo ho nechte používat celý tým. Každého agenta můžete zapnout nebo vypnout.",
+      "<strong>Kdykoli ho můžete zastavit.</strong> Pozastavte ho na počítači, nebo ho vypněte v Nessie, a agenti tam nezačnou nic nového.",
+      "<strong>Relace, které jste spustili sami, se zobrazí také.</strong> Konverzace Claude Code a Codexu, které jsou na počítači už otevřené, se objeví v Dev, a agenti je mohou číst a psát do nich, pokud to povolíte."
+    ]
+  },
+  "today": {
+    "title": "Co funguje dnes a co přijde",
+    "now": "<strong>Dnes:</strong> CTO píše a zpracovává úkoly, workflow úkolů nastavené s Project Managerem, programátorské relace na počítačích s Macem, Windows a Linuxem, schvalování, otázky a tajné údaje a sdílení počítačů i jejich pozastavování. Každou relaci lze sledovat a na ni odpovídat ze stránky počítače v Admin › Počítače.",
+    "coming": "<strong>Připravujeme:</strong> Dev jako samostatná sekce v postranním panelu se postupně zpřístupňuje týmům a zatím není v účtu každého. Dokud se dostane k vašemu, stejná stránka relace se otevře z Admin › Počítače. CTO je agent, kterého si vytvoříte a popíšete sami; hotový zatím neexistuje."
+  },
+  "start": {
+    "title": "Začněte",
+    "text": "Nainstalujte Nessie Computer na počítač, na kterém má práce běžet, vytvořte si CTO a nastavte workflow své nástěnky. <guide>Vývojový průvodce</guide> prochází každý krok a <setup>Nastavení Nessie Computer</setup> popisuje instalaci.",
+    "cta": "Požádat o pozvánku"
+  },
+  "figure": {
+    "alt": "Programátorská relace v sekci Dev Nessie: Claude Code na pracovním Macu žádá o spuštění testů projektu, s tlačítky pro schválení nebo odmítnutí.",
+    "caption": "Claude Code se zeptá, než spustí příkaz. Vlastník odpovídá z Dev."
+  }
+}
