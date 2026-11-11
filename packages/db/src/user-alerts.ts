@@ -416,6 +416,21 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       ],
     },
     {
+      // iMessage on a Mac (docs/standards/imessage.md): its pairing owner's
+      // alone, while they still own it, it is still switched on and the Mac
+      // still lacks what the row names. Granting the permission clears the
+      // reason, which stops the row surfacing with nothing to delete.
+      kind: 'executor_imessage',
+      executor: {
+        is: {
+          organizationId: input.organizationId,
+          pairingOwnerUserId: input.userId,
+          removedAt: null,
+          imessage: { is: { ownerUserId: input.userId, enabled: true, healthReason: { not: null } } },
+        },
+      },
+    },
+    {
       // A coding session on a private computer (docs/executor-protocol/live-sessions.md):
       // its pairing owner's alone, while they still own the computer. A wait
       // surfaces only while the session still waits on something they can

@@ -215,6 +215,8 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/browser-cookie-imports/upload',
   // Connectionless team names: a signed batch read, priced like its siblings.
   '/api/executor-daemon/teams',
+  // A Mac handing over the iMessages it received (docs/standards/imessage.md).
+  '/api/executor-daemon/imessage/messages',
   '/api/executor-enrollments/submit',
   // Local inference uses the same already-paired machine class: only the claim
   // handshake and the executor-host and CLI-engine registrations stay on HTTP;

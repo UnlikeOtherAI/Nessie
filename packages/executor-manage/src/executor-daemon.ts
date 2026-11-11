@@ -9,6 +9,8 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
+  type ExecutorIMessageReport,
+  type ExecutorIMessageSwitch,
   type ExecutorMonitorSnapshot,
   type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
@@ -18,6 +20,7 @@ import {
 
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
 import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-session-closes.js'
+import { executorIMessageSwitchInTransaction, recordExecutorIMessageReportInTransaction } from './imessage-state.js'
 import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -144,6 +147,8 @@ export const reportExecutorHeartbeat = async (
     localMcp?: ExecutorLocalMcpReport
     /** Present, and true, exactly while the owner has paused this team on the computer. */
     ownerPaused?: true
+    /** What a Mac lacks for iMessage; signed when present. */
+    imessage?: ExecutorIMessageReport
     observedAt: string
     signature: string
   },
@@ -151,6 +156,7 @@ export const reportExecutorHeartbeat = async (
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
   existingSessionsAllowed: boolean
+  imessage?: ExecutorIMessageSwitch
   monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
@@ -176,6 +182,7 @@ export const reportExecutorHeartbeat = async (
         connectionEpoch: input.connectionEpoch,
         executorId: executor.id,
         ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
+        ...(input.imessage === undefined ? {} : { imessage: input.imessage }),
         // The field joins the signed payload exactly when the daemon sent it.
         // Canonical JSON distinguishes an absent key from a present one, so a
         // daemon too old to report still verifies the payload it always sent.
@@ -258,11 +265,15 @@ export const reportExecutorHeartbeat = async (
         previousLocalMcp,
       })
     }
+    // iMessage on a Mac: keep what it reports, and answer with the owner's switch.
+    await recordExecutorIMessageReportInTransaction(tx, { executorId: executor.id, report: input.imessage, observedAt })
+    const imessage = await executorIMessageSwitchInTransaction(tx, executor.id)
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
       executorId: executor.id, ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',
+      ...(imessage ? { imessage } : {}),
       ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),

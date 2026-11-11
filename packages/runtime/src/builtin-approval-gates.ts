@@ -19,6 +19,13 @@ import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
  * The set lives in its own module because it spans families. It used to sit in
  * the Google file, and each new mail family made that file's name less true.
  */
+/**
+ * iMessage from the owner's Mac (docs/standards/imessage.md). It is an executor
+ * tool, not a builtin definition, so it is named here; its own gate asks only
+ * for a first message to somebody new.
+ */
+export const IMESSAGE_SEND_TOOL_ID = 'executor_imessage_send'
+
 export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
   [
     ...GOOGLE_TOOL_DEFINITIONS,
@@ -30,5 +37,6 @@ export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
     ...SOCIAL_TOOL_DEFINITIONS,
   ]
     .filter((tool) => tool.requiresApproval)
-    .map((tool) => tool.id),
+    .map((tool) => tool.id)
+    .concat(IMESSAGE_SEND_TOOL_ID),
 )

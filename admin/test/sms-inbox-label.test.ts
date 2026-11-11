@@ -11,3 +11,9 @@ test('passive SMS labels show the provider sender without attributing it to the 
     id: 'owner', displayName: 'Number owner',
   } } as ThreadMessageRecord, 'Number owner', null), 'Number owner')
 })
+
+test('passive iMessage labels show the sender address without attributing it to the owner', () => {
+  const message = { role: 'user', userId: null, agentId: null,
+    metadata: { personalIMessagePassive: true, personalIMessageSenderAddress: '+447700900001' } } as ThreadMessageRecord
+  assert.equal(getDisplayName(message, 'Mac owner', null), '+447700900001')
+})

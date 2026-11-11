@@ -14,6 +14,7 @@ const BROWSER_COMMAND_TTL_MS = 3 * 60 * 1_000
 // Command execution is bounded at five minutes locally; keep its delivery
 // lease long enough for that runtime and VM startup, not the session teardown.
 const COMMAND_RUN_TTL_MS = 6 * 60 * 1_000
+const IMESSAGE_COMMAND_TTL_MS = 60_000
 
 /**
  * How long a command for this operation may take, measured from the moment
@@ -34,6 +35,10 @@ export const executorCommandTtlMs = (operationKey: string): number => {
     case 'mcp.tools':
     case 'mcp.call':
       return EXECUTOR_MCP_COMMAND_TTL_MS
+    // Messages' AppleScript send (at most 20 s on the Mac) and the few seconds
+    // it then waits for the sent message to appear in `chat.db`.
+    case 'imessage.send':
+      return IMESSAGE_COMMAND_TTL_MS
     default:
       return COMMAND_TTL_MS
   }

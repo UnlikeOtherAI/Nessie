@@ -6,6 +6,7 @@ import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommand
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { assertExecutorIMessageSendAllowed } from './imessage-command.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
 import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
   type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
@@ -38,10 +39,12 @@ export const createExecutorCommand = async (
     PrismaClient,
     'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorCommand'
     | 'executorConversationLease' | 'executorStandingPolicy' | 'executorCodingSessionCloseRequest' | 'executorCodingSessionSource' | 'uoaAssuranceCredential'
+    | 'executor' | 'executorIMessage' | 'executorTeamAccess' | 'executorProjectAccess' | 'executorPrivateAssignment'
   >,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {
   await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload)
+  await assertExecutorIMessageSendAllowed(prisma, input.bindingId)
   await touchExecutorConversationLeaseForBinding(prisma, input.bindingId)
   await prisma.executorCommand.create({
     data: {
@@ -61,6 +64,8 @@ const REFUSED_AT_DELIVERY: ReadonlySet<string> = new Set([
   EXECUTOR_ERROR_CODES.BINDING_FENCED,
   EXECUTOR_ERROR_CODES.CODING_SESSIONS_OWNER_ONLY,
   EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID,
+  EXECUTOR_ERROR_CODES.IMESSAGE_OFF,
+  EXECUTOR_ERROR_CODES.IMESSAGE_OWNER_ONLY,
 ])
 
 /** A command that will never be delivered, answered with its terminal result instead. */
@@ -146,6 +151,7 @@ export const pollExecutorCommandInTransaction = async (
     // a poll failure that would hold every later command behind it.
     try {
       await assertExecutorMcpCallPayload(tx, command.bindingId, payload)
+      await assertExecutorIMessageSendAllowed(tx, command.bindingId)
     } catch (error) {
       if (!(error instanceof ExecutorError) || !REFUSED_AT_DELIVERY.has(error.code)) throw error
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, {

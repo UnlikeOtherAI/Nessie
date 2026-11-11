@@ -10,6 +10,7 @@ import {
   type PaginationMeta,
   ClientsAttentionSummarySchema,
   ExecutorFolderSyncAlertSummarySchema,
+  ExecutorIMessageAlertSummarySchema,
   ExecutorSessionAlertMetadataSchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
@@ -220,6 +221,13 @@ const mapAlertRecord = (
     ? {
         executorId: alert.executorId ?? null,
         executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
+      }
+    : {}),
+  // The computer whose Overview the row opens, and what its Mac lacks.
+  ...(alert.kind === 'executor_imessage'
+    ? {
+        executorId: alert.executorId ?? null,
+        executorIMessage: ExecutorIMessageAlertSummarySchema.safeParse(alert.metadata).data ?? null,
       }
     : {}),
   // Which session on which computer, by the names they have now, and why.

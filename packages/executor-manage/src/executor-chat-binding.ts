@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { isPersonAuthoredMessageMetadata, type RunExecuteJobPayload } from '@nessie/schemas'
+import {
+  isPersonAuthoredMessageMetadata, type ImplementedExecutorOperationKey, type RunExecuteJobPayload,
+} from '@nessie/schemas'
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
@@ -51,23 +53,31 @@ export const bindChatExecutors = async (
     })
     if (batch.length !== new Set(job.batchMessageIds).size || !batch.every(ownMessage)) return false
   }
-  const operationKeys = [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS]
-  const availability = await resolveExecutorAvailabilityCandidates(prisma, actor, {
-    agentId: run.agentId, operationKeys, runId,
-  })
-  let bound = false
-  for (const candidate of availability.candidates) {
-    if (!operationKeys.every((key) => candidate.operationKeys.includes(key))) continue
-    try {
-      await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
-        actorContext: actor, actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
-      }))
-      bound = true
-    } catch (error) {
-      // A disconnect or access removal between discovery and binding affects
-      // this machine alone. Never turn a stale choice into a grant.
-      if (!(error instanceof ExecutorError)) throw error
+  const bindBundle = async (operationKeys: ImplementedExecutorOperationKey[]): Promise<boolean> => {
+    const availability = await resolveExecutorAvailabilityCandidates(prisma, actor, {
+      agentId: run.agentId, operationKeys, runId,
+    })
+    let bound = false
+    for (const candidate of availability.candidates) {
+      if (!operationKeys.every((key) => candidate.operationKeys.includes(key))) continue
+      try {
+        await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
+          actorContext: actor, actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
+        }))
+        bound = true
+      } catch (error) {
+        // A disconnect or access removal between discovery and binding affects
+        // this machine alone. Never turn a stale choice into a grant.
+        if (!(error instanceof ExecutorError)) throw error
+      }
     }
+    return bound
   }
-  return bound
+  const local = await bindBundle([...EXECUTOR_LOCAL_APPS_OPERATION_KEYS])
+  // iMessage only for a person who switched it on for a Mac of theirs
+  // (docs/standards/imessage.md); the command itself checks the rest.
+  const imessage = await prisma.executorIMessage.count({ where: {
+    ownerUserId: userId, organizationId: actor.tenant.organizationId, enabled: true,
+  } }) > 0 && await bindBundle(['imessage.send'])
+  return local || imessage
 }

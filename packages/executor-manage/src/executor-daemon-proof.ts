@@ -52,6 +52,8 @@ export type ExecutorDaemonControlType =
    * signed `operation` keeps one from being replayed as another.
    */
   | 'sync'
+  /** A Mac handing Nessie the iMessages it received (docs/standards/imessage.md). */
+  | 'imessage'
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,

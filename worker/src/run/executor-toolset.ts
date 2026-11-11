@@ -2,6 +2,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ensureExecutorLogicalTools,
   reviewedCodingSessionsServer,
+  rememberExecutorIMessageRecipient,
 } from '@nessie/executor-manage'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -422,6 +423,10 @@ export const buildExecutorToolset = async (
     }
     const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
+    // Once a message reached them, the address is somebody the owner corresponds with.
+    if (entry.operationKey === 'imessage.send' && outcome.result.success && typeof args.to === 'string') {
+      await rememberExecutorIMessageRecipient(prisma, entry.bindingId, args.to).catch(() => undefined)
+    }
     return outcome.result
   }
 

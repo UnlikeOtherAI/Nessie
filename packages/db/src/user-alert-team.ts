@@ -37,6 +37,8 @@ export const userAlertTeamWhere = (
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
   // The team the computer's sync was allowed in (`ExecutorFolderSync.teamId`, a local Team id).
   { kind: 'executor_folder_sync', executor: { is: { folderSync: { is: { teamId } } } } },
+  // The team iMessage was switched on in (`ExecutorIMessage.teamId`, a local Team id).
+  { kind: 'executor_imessage', executor: { is: { imessage: { is: { teamId } } } } },
   // The local team the computer was visible to its owner in when the alert was
   // written; a computer's team is fixed when it is paired.
   { kind: 'executor_session', metadata: { path: ['teamId'], equals: teamId } },

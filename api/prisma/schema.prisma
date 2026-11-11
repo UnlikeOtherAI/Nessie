@@ -3395,6 +3395,9 @@ enum UserAlertKind {
   /// per transition). Written before any bell arm reads it: an older replica's
   /// visibility predicate has no arm for it, so it never surfaces there.
   executor_session
+  /// iMessage on a Mac, for its pairing owner: the Mac started lacking what it
+  /// needs (one per `healthRevision`). Written before any bell arm reads it.
+  executor_imessage
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -7686,6 +7689,7 @@ model Executor {
   folderSyncUploads      ExecutorFolderSyncUpload[]
   folderSyncOperations   ExecutorFolderSyncOperation[]
   folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
+  imessage               ExecutorIMessage?
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -7812,6 +7816,46 @@ model ExecutorFolderSync {
   @@index([organizationId, teamId, status])
   @@index([ownerUserId])
   @@map("executor_folder_syncs")
+}
+
+/// iMessage on one Mac, for its pairing owner (docs/standards/imessage.md).
+/// Only that owner switches it, only while the computer is theirs alone, and
+/// what arrives lands in their own Personal Assistant home. `machineState` is
+/// the Mac's last report (`ExecutorIMessageState`); `healthReason` is the
+/// missing permission or sign-in it last raised, one alert per `healthRevision`.
+model ExecutorIMessage {
+  executorId      String                      @id @map("executor_id") @db.Uuid
+  organizationId  String                      @map("organization_id") @db.Uuid
+  /// The local `Team.id` the executor's `pairingTeamId` resolved to when switched on.
+  teamId          String                      @map("team_id") @db.Uuid
+  ownerUserId     String                      @map("owner_user_id") @db.Uuid
+  enabled         Boolean                     @default(false)
+  /// When the owner last switched it on; the Mac delivers nothing older.
+  enabledAt       DateTime?                   @map("enabled_at")
+  machineState    String?                     @map("machine_state")
+  machineStateAt  DateTime?                   @map("machine_state_at")
+  lastDeliveredAt DateTime?                   @map("last_delivered_at")
+  healthReason    String?                     @map("health_reason")
+  healthRevision  Int                         @default(0) @map("health_revision")
+  createdAt       DateTime                    @default(now()) @map("created_at")
+  updatedAt       DateTime                    @updatedAt @map("updated_at")
+  executor        Executor                    @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  recipients      ExecutorIMessageRecipient[]
+
+  @@index([ownerUserId])
+  @@map("executor_imessages")
+}
+
+/// An address the owner approved a first agent-sent iMessage to.
+model ExecutorIMessageRecipient {
+  executorId       String           @map("executor_id") @db.Uuid
+  handle           String
+  approvedByUserId String           @map("approved_by_user_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at")
+  imessage         ExecutorIMessage @relation(fields: [executorId], references: [executorId], onDelete: Cascade)
+
+  @@id([executorId, handle])
+  @@map("executor_imessage_recipients")
 }
 
 /// One conflict, quarantine, info or error row a sync daemon reported
