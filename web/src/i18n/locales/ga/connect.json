@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "An seoladh",
+    "intro": "Nascann gach aip AI le Nessie ag seoladh amháin:",
+    "summary": "Is é sin an méid is gá do cheann ar bith acu. Tarlaíonn logáil isteach, clárú na haipe agus roghnú an méid is féidir léi a dhéanamh go léir in Nessie, ar scáileán a ainmníonn an aip agus an áit a dtabharfaidh sé ar ais thú. Ní chóipeálann tú eochair ná comhartha riamh.",
+    "apiAddress": "Is é <code>{{apiEndpoint}}</code> an freastalaí céanna ag a sheoladh API, an ceann a thaispeánann Nessie faoi Socruithe › Slándáil; oibríonn an bheirt acu. An bhfuil Nessie á reáchtáil agat féin? Úsáid do sheoladh API féin le <code>/mcp</code> ag an deireadh."
+  },
+  "chatgpt": {
+    "steps": [
+      "Oscail <plugins>ChatGPT Plugins</plugins>, roghnaigh an cnaipe plus, ansin <strong>Add custom MCP server</strong>.",
+      "Tabhair <strong>Nessie</strong> air, agus faoi <strong>Connection</strong> clóscríobh <code>{{endpoint}}</code>.",
+      "Roghnaigh OAuth le haghaidh fíordheimhnithe. Clárálann ChatGPT é féin le Nessie; níl aon rud eile le líonadh isteach.",
+      "Deimhnigh an rabhadh faoi fhreastalaithe saincheaptha, ansin <strong>Create as a plugin</strong>.",
+      "Osclaíonn ChatGPT Nessie. Logáil isteach mura n-iarrtar ort, roghnaigh cad is féidir leis a dhéanamh, agus brúigh <strong>Allow</strong>."
+    ],
+    "plans": "Braitheann an bhfuil tú in ann freastalaí saincheaptha a chur leis ar do phlean ChatGPT agus, i spás oibre cuideachta, ar an méid a cheadaíonn riarthóirí. Athraíonn OpenAI na rialuithe seo ó am go ham; má tá na rialuithe agatsa difriúil, lean <openai>céimeanna reatha OpenAI</openai> leis an seoladh thuas."
+  },
+  "claude": {
+    "intro": "In claude.ai, san aip deisce nó san aip ghutháin:",
+    "steps": [
+      "Téigh go <strong>Customize › Connectors</strong> agus roghnaigh <strong>Add custom connector</strong>.",
+      "Clóscríobh <code>{{endpoint}}</code> mar URL an fhreastalaí. Fág an ID cliant OAuth agus an rún folamh.",
+      "Má fhiafraíonn Claude conas is ba chóir dó é féin a aithint, roghnaigh <strong>Register automatically</strong>.",
+      "Roghnaigh <strong>Connect</strong>. Osclaíonn Claude Nessie, áit a roghnaíonn tú cad is féidir leis a dhéanamh agus brúigh tú <strong>Allow</strong>."
+    ],
+    "teamPlans": "Ar phlean Team nó Enterprise cuireann Úinéir an nascóir leis uair amháin, faoi <strong>Organization settings › Connectors</strong>, agus ansin nascann gach duine é lena gcuntas Nessie féin. Treoir Anthropic: <anthropic>Cuir nascóir leis nach bhfuil sa eolaire</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Ansin rith <code>/mcp</code> i seisiún agus roghnaigh fíordheimhniú; osclaíonn Claude Code do bhrabhsálaí. Ná cuir ceannlíne <code>Authorization</code> leis tú féin."
+  },
+  "other": {
+    "heading": "Aon chliant MCP eile",
+    "body": "Labhraíonn Nessie HTTP sruthaithe agus próifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil, comharthaí athnuachana agus léirithe acmhainne. Níl ach an seoladh ag teastáil ó chliant a thacaíonn le freastalaithe iargúlta le OAuth. Má tá gníomhaire líne ordaithe nach féidir leis brabhsálaí a oscailt, péireáil sé le cód gearr ina ionad; féach <mcp>MCP agus uirlisí ceangailte</mcp>."
+  },
+  "decide": {
+    "heading": "Cad a chinneann tú nuair a nascann tú",
+    "intro": "Oibríonn an aip in Nessie mar thusa, agus sroicheann sí an méid amháin is féidir leat a shroicheadh. Ar an scáileán ceadaithe roghnaíonn tú:",
+    "items": [
+      "<strong>Cad is féidir léi a dhéanamh.</strong> Clár a léamh agus a athrú, doiciméid a léamh agus iad a scríobh mar dhréachtaí, Clients a léamh, obair i Clients, custaiméirí a theachtaireacht, agus suíomh gréasáin do fhoirne a oibriú. Tá teachtaireacht chuig custaiméirí agus an suíomh gréasáin a oibriú as mura gcasann tú ar iad. Níl foilsiú doiciméid ina cheadúnas riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tusa gach ceann acu.",
+      "<strong>Cé na foirne.</strong> An fhoireann ina bhfuil tú, agus aon fhoireann eile d’eagraíochta a chliceálann tú. Oibríonn an aip i bhfoireann amháin ag an am agus ní bhogann sí rud ar bith idir iad."
+    ],
+    "lifetime": "Maireann nasc 90 lá. Ina dhiaidh sin, nasc an aip arís."
+  },
+  "can": {
+    "heading": "Cad is féidir léi a dhéanamh",
+    "items": [
+      "<strong>Ticéid:</strong> tionscadail agus clár a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, agus lipéid, cineálacha ticéad agus liostaí seiceála a bhainistiú.",
+      "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus scarbhileoga a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
+      "<strong>Clients:</strong> bosca isteach na gcustaiméirí a léamh agus a oibriú ar fud ríomhphoist, SMS, Facebook, Instagram agus comhrá suímh ghréasáin; teagmhálaithe agus liostaí teagmhálaithe a choinneáil; feachtais nuachlitreach a ullmhú, a sheolann duine i gcónaí; agus foirmeacha teagmhála a léamh."
+    ],
+    "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
+  },
+  "manage": {
+    "heading": "Na nasca a chuir tú a fheiceáil agus a dhínascadh",
+    "body": "Liostáiltear gach aip nasctha in Nessie faoi <strong>Socruithe › Slándáil › Cláir logáilte isteach mar thú</strong>, leis an méid is féidir léi a dhéanamh, na foirne a shroicheann sí agus an uair a úsáideadh den chéad uair í. Cúlghairmeann Cealaigh ar an toirt é. Feiceann úinéir na heagraíochta gach nasc san eagraíocht, agus is féidir leis nascadh a chasadh as go hiomlán faoi <strong>Admin › Slándáil › Cláir logáilte isteach mar dhaoine</strong>."
+  },
+  "trouble": {
+    "heading": "Má théann rud éigin mícheart",
+    "items": [
+      "<strong>“Nasc Nessie arís.”</strong> Tá na 90 lá istigh, cúlghairmeadh an nasc, nó logáil tú amach i ngach áit. Bain Nessie ón aip agus cuir leis arís é.",
+      "<strong>“Tá an t-iarratas nasctha seo imithe in éag nó freagraíodh cheana é.”</strong> Fanann an scáileán ceadaithe deich nóiméad. Tosaigh ag nascadh arís ón aip.",
+      "<strong>Deir uirlis go bhfuil cead ar iarraidh.</strong> Níor chas tú air nuair a cheadaigh tú an aip. Cúlghairmigh an nasc agus nasc arís é, agus cas air.",
+      "<strong>“Ní féidir leis an nasc seo an fhoireann a shroicheadh a thuilleadh…”</strong> D’fhág tú an fhoireann sin. Leanann foirne eile an nasc ag obair; nasc arís chun í a chur ar ais."
+    ]
+  },
+  "discover": {
+    "heading": "Do ghníomhairí agus uirlisí a aimsíonn freastalaithe",
+    "intro": "Foilsíonn Nessie na doiciméid chaighdeánacha a chuardaíonn gníomhaire:",
+    "catalogs": "<code>{{catalog}}</code> agus <code>{{apiCatalog}}</code> — an AI Catalog, a ainmníonn an Server Card ag <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> agus <code>{{authorizationServer}}</code> — conas logáil isteach (RFC 9728 agus RFC 8414). Tugann glao neamhfhíordheimhnithe ar an gcríochphointe MCP an chéad cheann.",
+    "registry": "<code>{{registryName}}</code> sa Chlár oifigiúil MCP.",
+    "llms": "<code>{{llms}}</code> — an leathanach seo agus an chuid eile den doiciméadú, le go léifidh samhail teanga é."
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil dashboards",
+    "text": [
+      "Taispeánann dashboard uimhreacha beo ó na seirbhísí a nascann tionscadal agus ó thicéid an tionscadail féin: teipeanna in aghaidh an lae, saincheisteanna oscailte, cé mhéad oibre a críochnaíodh gach seachtain. Is féidir sonraí nasctha a athnuachan ar sceideal, insíonn gach giuirléid cé chomh sean is atá a huimhreacha, agus léann gach duine sa tionscadal an dashboard céanna, ionas nach dtógann éinne tuarascáil arís chun an cheist chéanna a fhreagairt faoi dhó."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "Faoi <strong>Tionscadail</strong>, leathnaigh tionscadal agus roghnaigh <strong>Dashboards</strong>. Liostálann an leathanach dashboards an tionscadail, agus <strong>Cuardaigh dashboards</strong> os cionn an liosta.",
+      "Tá tíl <strong>Dashboards</strong> ar <strong>Forbhreathnú</strong> an tionscadail a osclaíonn an liosta céanna, agus tíl beo amháin do gach dashboard lena ainm faoi. Roghnaigh tíl chun an dashboard sin a oscailt.",
+      "I gcomhrá, léirítear dashboard a thaispeánann gníomhaire mar réamhamharc beo beag sa teachtaireacht. Roghnaigh an réamhamharc chun an dashboard a oscailt in aice leis an gcomhrá; féach <share>Roinn ceann i gcomhrá</share>.",
+      "Ar dashboard oscailte, osclaíonn <strong>Dearthóir Dashboard</strong> an comhrá ina dtógtar agus ina n-athraítear an dashboard."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Teastaíonn tionscadal uait; féach <projects>Tionscadail</projects>. Is féidir le baill an tionscadail, agus le húinéirí agus riarthóirí na heagraíochta, dashboard a chruthú ann.",
+      "Le haghaidh uimhreacha ó sheirbhís eile, bí cinnte go bhfuil seoladh gréasáin API na seirbhíse ar fáil agat agus, má iarrann an tseirbhís ceann, comhartha. Ní theastaíonn ceachtar acu do dhashboard de thicéid an tionscadail féin."
+    ]
+  },
+  "build": {
+    "title": "Tóg ceann le Dearthóir Dashboard",
+    "text": [
+      "Is gníomhaire é Dearthóir Dashboard a thógann dashboards. Déanann tú cur síos ar an méid ar mian leat a fhaire; aimsíonn sé na sonraí agus leagann sé amach na giuirléidí."
+    ],
+    "steps": [
+      "Oscail <strong>Dashboards</strong> an tionscadail agus roghnaigh <strong>Iarr ar Dhearthóir Dashboard</strong>. I dtionscadal nach bhfuil aon dashboards ann fós, déanann <strong>Tosaigh comhrá dashboard</strong> an rud céanna. Osclaítear dashboard nua leis an gcomhrá Dhearthóir Dashboard in aice leis.",
+      "Abair i bhfocail shimplí cad ba mhaith leat a fheiceáil agus cárbh as a thagann na huimhreacha. Mar shampla: “Taispeáin teipeanna in aghaidh an lae agus na saincheisteanna oscailte is coitianta ó ár rianaire earráidí ag https://errors.example.com/api”, nó “Cé mhéad ticéad a chríochnaigh muid gach seachtain sa ráithe seo?”",
+      "Léann Dearthóir Dashboard na sonraí, seiceálann sé an méid a thugann siad ar ais, tógann sé an dashboard agus tugann sé ainm dó. Nuair a theastaíonn rud éigin uaidh, iarrann sé.",
+      "Nuair a bheidh an dashboard réidh, taispeánann Dearthóir Dashboard é sa chomhrá mar réamhamharc beo agus insíonn sé cad a thóg sé. Líonann an dashboard in aice leis an gcomhrá de réir mar a chuirtear gach giuirléid leis.",
+      "Chun rud ar bith a athrú, abair é sa chomhrá céanna: “déan an treocht níos airde”, “cuir na táblaí taobh le taobh”, “cuir cárta do shaincheisteanna oscailte leis”. Athraíonn an dashboard ina áit."
+    ],
+    "after": [
+      "Is féidir leat comhad CSV, JSON nó Excel a cheangal freisin agus dashboard a iarraidh air. Ní athnuaitear comhad iompórtáilte: taispeánann an dashboard an comhad mar a bhí sé nuair a cheangail tú é.",
+      "Baineann an comhrá leis an dashboard. Deir a cheannteideal <strong>Roinnte le gach duine a bhfuil rochtain acu ar an dashboard seo</strong>: is féidir leo uile é a léamh agus scríobh ann. Oscail arís é am ar bith le <strong>Dearthóir Dashboard</strong> ag barr an dashboard.",
+      "Fad atá <strong>Lean na hathruithe</strong> ar, leagann an dashboard imlíne ar na giuirléidí a athraigh díreach anois agus scrollaíonn sé go dtí an chéad cheann. Cas as ag barr an dashboard é má b’fhearr leat fanacht mar atá tú."
+    ]
+  },
+  "widgets": {
+    "title": "Cad is féidir le dashboard a thaispeáint",
+    "text": [
+      "Déantar dashboard de ghiuirléidí, agus freagraíonn gach cineál ceist amháin. Iarr orthu sna focail seo nó i do chuid focal féin."
+    ],
+    "items": [
+      "<strong>Cárta uimhreach</strong>: cad é an uimhir anois. Is féidir leis an gcárta freisin an méid a athraigh sí i gcomparáid le tréimhse roimhe sin a thaispeáint, líne treochta bheag faoin uimhir, deilbhín agus líne mhionsonraí. Tá an t-athrú glas nuair is dea-scéal é agus dearg nuair nach ea, ionas go dtaispeánann titim i mearbhaill glas.",
+      "<strong>Treocht</strong>: conas a bhog uimhir le himeacht ama, tarraingthe mar líne, mar limistéar líonta, nó mar cholún amháin do gach tréimhse, mar shampla lá.",
+      "<strong>Miondealú</strong>: conas a scoilteann uimhir thar catagóirí, mar bharraí rangaithe le gach lipéad agus luach scríofa amach.",
+      "<strong>Comhdhéanamh</strong>: an sciar a dhéanann gach catagóir suas, mar fháinne.",
+      "<strong>Sprioc</strong>: cé chomh gar is atá an luach reatha dá sprioc.",
+      "<strong>Comhghaol</strong>: conas a bhaineann dhá thomhas lena chéile, mar bhreac de phointí.",
+      "<strong>Tábla</strong>: na taifid féin. Is féidir le cill a bheith ina nasc a osclaíonn an taifead i gcluaisín nua, ina sliseog stádais daite, nó ina huimhir le barra in aice léi a thaispeánann a méid i gcomparáid leis an mhéid is mó sa cholún. Insíonn tábla a shealbhaíonn níos mó sraitheanna ná mar a thaispeánann sé cé mhéad breise atá ann.",
+      "<strong>Stádas</strong>: an bhfuil rud ar bith <strong>OK</strong>, <strong>Rabhadh</strong> nó <strong>Teip</strong>, agus ó cathain."
+    ],
+    "after": [
+      "Is féidir le Dearthóir Dashboard nóta gearr a chur ag barr dashboard freisin, agus sliseog stádais bheag in aice le teideal giuirléide."
+    ]
+  },
+  "arrange": {
+    "title": "Cuir in eagar thú féin é",
+    "steps": [
+      "Oscail an dashboard agus roghnaigh <strong>Cuir in eagar</strong>. Athraíonn an cúlra ina greille ponc.",
+      "Tarraing giuirléid de thrí a barr chun í a bhogadh. Cliceálann giuirléidí isteach sa ghreille, agus bogann na cinn eile chun spás a dhéanamh.",
+      "Tarraing imeall deis giuirléide, a imeall íochtair nó a cúinne íochtarach ar dheis chun athmhéid a athrú. Tá méid is lú agus méid is mó ag gach cineál giuirléide.",
+      "Roghnaigh <strong>Déanta</strong>."
+    ],
+    "after": [
+      "Sábháiltear an eagrú ag deireadh gach tarraingthe nó athmhéide: deir an líne faoin teideal <strong>Ag sábháil…</strong>, agus ansin <strong>Sábháilte</strong>. Ní fhágann <strong>Déanta</strong> ach an eagarthóireacht, mar sin níl aon rud le sábháil nó le cur ar ceal. Mura bhfuil athrú ar an dashboard ag duine eile agus tú ag eagrú, deir an líne <strong>Nuashonraithe ag duine eile díreach anois</strong> agus athlódálann an dashboard lena athrú.",
+      "Coinníonn dashboard eagrú ar leith do scáileáin leathana, mheánmhéide agus ghuthán. Eagraíonn tú an ceann a bhfuil tú ag féachaint air.",
+      "Osclaíonn <strong>Stair</strong> <strong>Leaganacha</strong>, liosta na n-athruithe ar an dashboard: cathain a rinneadh gach ceann, cad a athraíodh, agus an ndearna gníomhaire é. Is leagan amháin é seisiún amháin atheagrú. Is taifead é an liosta; níl aon rialú ann chun leagan níos sine a athchur.",
+      "Eagraítear dashboard a osclaítear in aice le comhrá ar an mbealach céanna, le <strong>Cuir an leagan amach in eagar</strong> agus <strong>Déanta</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Cuir giuirléid leat féin",
+    "text": [
+      "Is féidir leat giuirléidí a chur le lámh le haon dashboard is féidir leat a athrú. Chun tosú as an nua, roghnaigh <strong>Dashboard bán</strong> faoi <strong>Dashboards</strong> an tionscadail; osclaítear an dashboard nua agus deir sé <strong>Níl giuirléidí ann fós</strong>."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Cuir in eagar</strong>, ansin <strong>Cuir giuirléid leis</strong>. Ar dashboard nach bhfuil aon ghiuirléid ann fós, déanann <strong>Cuir giuirléid leat féin</strong> an dá rud.",
+      "Liostálann an painéal <strong>Cuir giuirléid leis</strong> na hocht gcineál, agus an cheist a fhreagraíonn gach ceann acu: <strong>Cárta uimhreach</strong>, mar shampla, le “Cad é an uimhir anois?”. Roghnaigh ceann. Tugann <strong>← roghnaigh cineál eile</strong> ar ais chun an liosta.",
+      "Tabhair <strong>Teideal</strong> don ghiuirléid agus roghnaigh a <strong>Foinse sonraí</strong> ó na foinsí atá nasctha cheana.",
+      "Roghnaigh na colúin a léann an ghiuirléid. Iarrann an painéal ach an méid a theastaíonn ón gcineál, agus tairgeann sé colúin den chineál ceart amháin: <strong>Luach</strong>; do threocht, a <strong>Ais ama</strong>; do mhiondealú nó do chomhdhéanamh, a <strong>Catagóir</strong>; do sprioc, an <strong>Luach reatha</strong> agus an <strong>Luach sprice</strong>; do chomhghaol, an <strong>Luach X</strong> agus an <strong>Luach Y</strong>; do stádas, an <strong>Colún stáit</strong>. Léann tábla an chéad sé cholún den fhoinse.",
+      "Le haghaidh cárta uimhreach, roghnaigh <strong>Deilbhín cárta</strong> mura mian leat deilbhín a bheith ann. Socraigh an <strong>Tón</strong> go <strong>Neodrach</strong>, <strong>Béim</strong>, <strong>Eolas</strong>, <strong>Rath</strong>, <strong>Rabhadh</strong> nó <strong>Contúirt</strong> nuair is gá don dath rud a rá faoin uimhir.",
+      "Roghnaigh <strong>Cuir giuirléid leis</strong>. Léirítear an ghiuirléid ag bun an dashboard; tarraing í chuig an áit ina mbaineann sí."
+    ],
+    "after": [
+      "Cuireann an painéal giuirléid leis ina foirm is simplí agus úsáideann sé foinsí atá ann cheana. Chun foinse nua a nascadh, chun giuirléid a athrú nó a bhaint, nó chun comparáid le tréimhse roimhe sin a chur leis, treocht ar chárta, colúin in ionad líne, nó sliseoga stádais i dtábla, iarr ar Dhearthóir Dashboard."
+    ]
+  },
+  "upToDate": {
+    "title": "Coinnigh go hathnuaite é",
+    "text": [
+      "Is féidir seirbhís nasctha a léamh arís ar sceideal. Abair le Dearthóir Dashboard cé chomh minic: “athnuaigh na huimhreacha earráide gach 15 nóiméad”. Coinníonn foinse gan sceideal na huimhreacha ón léamh deireanach. Insíonn gach giuirléid cathain a tarraingíodh a huimhreacha, agus deir sí <strong>Aosta</strong> nuair a bhíonn siad ró-sean.",
+      "Maidir le hobair atá níos mó ná seirbhís a léamh arís, mar shampla ticéid chríochnaithe na seachtaine a chomhaireamh gach Luan agus an dashboard a nuashonrú, iarr ar Dhearthóir Dashboard sa chomhrá dashboard nuashonrú sceidealaithe, agus abair cad ba chóir dó a dhéanamh agus cathain.",
+      "Liostáiltear na nuashonruithe sceidealaithe faoi <strong>Spreagthaí</strong> an chomhrá, faoi <strong>Sceidil</strong>, agus treoracha ag gach ceann acu. Níl an liosta inathraithe. Chun nuashonrú a d’iarr tú a athrú nó a chur ar ceal, iarr sa chomhrá é.",
+      "Ritheann nuashonrú sceidealaithe leis an rochtain atá ag an duine a d’iarr é, agus seiceáiltear arís roimh gach rith é."
+    ]
+  },
+  "token": {
+    "title": "Nasc seirbhís a theastaíonn comhartha uaithi",
+    "steps": [
+      "Abair le Dearthóir Dashboard cén tseirbhís ar mian leat agus go dteastaíonn comhartha uaithi. Ná greamaigh an comhartha sa chomhrá.",
+      "Socraíonn Dearthóir Dashboard an nasc, agus ansin postálann sé cárta le réimse faoi ghlas don chomhartha.",
+      "Greamaigh an comhartha sa réimse agus cuir an cárta isteach. Taispeánann an réimse poncanna de réir mar a chlóscríobhann tú."
+    ],
+    "after": [
+      "Téann an comhartha díreach chuig an nasc. Ní thaispeántar arís é: ní dhuitse, ní do Dhearthóir Dashboard, agus ní d’aon duine a léann an comhrá, a thaifeadann ach go soláthraíodh comhartha. Chun comhartha a athsholáthar, iarr cárta nua ar Dhearthóir Dashboard."
+    ]
+  },
+  "share": {
+    "title": "Roinn ceann i gcomhrá",
+    "text": [
+      "Is féidir le Dearthóir Dashboard dashboard a thaispeáint i gcomhrá de thionscadal an dashboard féin. Feiceann gach duine a léann réamhamharc beo beag sa teachtaireacht, leis na giuirléidí céanna agus na huimhreacha céanna agus atá sa dashboard iomlán.",
+      "Roghnaigh an réamhamharc chun an dashboard a oscailt ar mhéid iomlán in aice leis an gcomhrá, ar féidir leat é a úsáid fós in aice leis. Faoin dashboard, liostálann <strong>Nótaí foinse</strong> cárbh as a tháinig na sonraí. Dúnann <strong>Dún spás oibre an dashboard</strong> é; ar ghuthán, téigh ar ais chun filleadh ar an gcomhrá.",
+      "Ní thugann dashboard a thaispeáint rochtain do dhuine ar bith nach raibh acu cheana. Luchtaíonn an réamhamharc an dashboard do gach léitheoir ar leith, mar sin feiceann duine nach féidir leis an dashboard a oscailt <strong>Dashboard ar fáil — b’fhéidir nach bhfuil rochtain agat air a thuilleadh.</strong> ina áit, agus gan aon cheann dá uimhreacha."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Beo</strong>, le am: tá na huimhreacha reatha. Is é an t-am an uair a tarraingíodh iad go deireanach, mar shampla “díreach anois” nó “5m ó shin”. Ní thaispeánann cárta caol ach an ponc daite; cuir do mhéar air chun na focail a léamh.",
+      "<strong>Aosta</strong>, le am: tá na huimhreacha níos sine ná mar ba chóir, mar nár athnuaigh an fhoinse le fada an lá. Is iad an tarraingt dheireanach fós iad, agus tá an ghiuirléid dorcha.",
+      "<strong>Pictiúr tapa</strong>, le am: cóip de na huimhreacha mar a bhí siad ag an nóiméad sin. Ní nuashonraíonn pictiúr tapa.",
+      "<strong>Níor tháinig sonraí ar ais</strong>: d’oibrigh an t-athnuachan is déanaí agus níor sheol an tseirbhís aon sraitheanna ar ais.",
+      "<strong>Theip ar athnuachan</strong>, le am: níor oibrigh an t-athnuachan is déanaí, agus taispeánann an ghiuirléid na huimhreacha ón am a tugadh. Déanann <strong>Bain triail arís</strong> arís é.",
+      "<strong>Sonraí ar fáil</strong>: theip ar an athnuachan agus níl aon uimhreacha níos luaithe le taispeáint.",
+      "<strong>Ag fanacht lena chéad athnuachan</strong>: níor tharraing an fhoinse aon rud fós.",
+      "<strong>Ní fheiceann tú na sonraí seo</strong>: is féidir leat an dashboard a oscailt, ach níl rochtain agat ar na sonraí taobh thiar den ghiuirléid seo. Iarr ar úinéir an dashboard.",
+      "<strong>Ní féidir an ghiuirléid seo a thaispeáint</strong>: ní féidir le Nessie an ghiuirléid a tharraingt óna sonraí mar atá siad, mar shampla mar gur thug an tseirbhís colúin eile ar ais anois.",
+      "<strong>OK</strong>, <strong>Rabhadh</strong>, <strong>Teip</strong>, <strong>Anaithnid</strong>: an méid a deir giuirléid stádais. Ciallaíonn <strong>Anaithnid</strong> gur thug an tseirbhís luach ar ais nach bhfuil brí ar bith aige don ghiuirléid.",
+      "<strong>Lean na hathruithe</strong>: leag imlíne ar na giuirléidí a athraigh díreach anois agus scrollaigh go dtí an chéad cheann.",
+      "<strong>tógtha ag gníomhaire</strong>: sa liosta dashboards, ceann a chruthaigh gníomhaire."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann dashboard le tionscadal amháin. Is féidir le baill an tionscadail, agus le húinéirí agus riarthóirí na heagraíochta, é a oscailt agus a chomhrá a oscailt. Ní fheiceann éinne i bhfoireann eile é.",
+      "Is don duine a chruthaigh é agus do úinéirí agus riarthóirí na heagraíochta an athrú ar dhashboard.",
+      "Nuair a chartlannaítear tionscadal, is féidir a dhashboards a léamh fós, ach ní féidir le duine ar bith iad a chur in eagar, agus coinníonn siad na sonraí a bhí acu go dtí go n-athchóirítear an tionscadal.",
+      "Ní thógtar dashboard ach as an ocht gcineál giuirléide. Ní féidir leis cód saincheaptha a rith, láithreán gréasáin eile a luchtú laistigh de, ná a dhathanna agus a stíl féin a ghlacadh; tagann na dathanna ó thacar Nessie féin.",
+      "Chun dashboard a scriosadh, roghnaigh <strong>Cuir in eagar</strong>, ansin <strong>Scrios dashboard</strong>, agus deimhnigh. Scriosann sé seo an dashboard go buan, a chomhrá roinnte agus a nuashonruithe sceidealaithe. Níl an cnaipe ann ach do dhaoine a bhfuil cead acu é a scriosadh."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Dashboard darb ainm Iontaofacht. Ritheann nóta ar fud an bharr. Faoi tá ceithre chárta uimhreach: imeachtaí earráide agus teipeanna, gach ceann acu le líne treochta bheag faoin uimhir, ansin saincheisteanna oscailte agus scaoileadh le earráidí. Faoi na cártaí, suíonn cairt cholúin de theipeanna in aghaidh an lae in aice le barraí rangaithe earráidí de réir tionscadail. Ag an mbun tosaíonn dhá thábla: na saincheisteanna oscailte is coitianta, le barra in aice le gach líon imeachtaí, agus saincheisteanna nua agus athfhillteacha le sliseog stádais daite ar gach sraith.",
+      "caption": "Dashboard a thóg Dearthóir Dashboard: nóta, ceithre chárta uimhreach, treocht, miondealú agus dhá thábla."
+    },
+    "phone": {
+      "alt": "An dashboard Iontaofachta céanna ar ghuthán, i gcolún amháin: an nóta, ansin na cártaí uimhreach d’imeachtaí earráide agus teipeanna, gach ceann acu lena líne treochta, agus do shaincheisteanna oscailte agus scaoileadh le earráidí.",
+      "caption": "Ar ghuthán, cruachann na giuirléidí i gcolún amháin."
+    }
+  }
+}
