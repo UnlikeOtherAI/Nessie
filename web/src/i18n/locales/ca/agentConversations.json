@@ -13,9 +13,11 @@
     "title": "Inicia una conversa",
     "steps": [
       "Obre l'agent des del menú o prem <strong>Obre la conversa</strong> a la seva pàgina.",
-      "Tria una conversa anterior o prem <strong>Conversa nova</strong>. Cada conversa conserva el seu propi context, així que un tema nou és millor començar-lo des de zero.",
-      "Escriu el que necessites, com ho faries amb un company, i adjunta fitxers si ajuden. <strong>Prova de preguntar</strong> ofereix algunes idees en una conversa buida.",
-      "L'agent respon a la conversa. L'estat apareix a la llista al costat de cada conversa."
+      "La pàgina d’inici de l’agent té un quadre de missatges. Escriu-hi el que necessites, com ho faries amb un company, i adjunta fitxers si t’ajuden. En un ordinador pots començar a escriure tan bon punt s’obre la pàgina; en un telèfon el quadre és a la part inferior de la pantalla.",
+      "Envia-ho. Això inicia una conversa nova amb el teu missatge com a primer, i l’obre. Cada conversa conserva el seu propi context, de manera que un tema nou és millor començar-lo així.",
+      "O prem una pregunta sota <strong>Prova de preguntar</strong> per enviar-la com a primer missatge. Fins que hagis parlat amb l’agent, ofereix una sola pregunta; després, tres extretes de les teves converses recents amb ell.",
+      "Per continuar un tema anterior, tria la seva conversa de la llista. <strong>Conversa nova</strong> en aquesta llista n’obre una de buida.",
+      "L’agent respon a la conversa. El seu estat es mostra a la llista al costat de cada conversa."
     ]
   },
   "channels": {
@@ -80,6 +82,22 @@
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa."
     ]
   },
+  "files": {
+    "title": "Troba un fitxer d’una conversa",
+    "intro": "Tots els fitxers enviats en una conversa, per tu, per una altra persona o per un agent, són a la seva pestanya <strong>Fitxers</strong>. No cal que rebobinis fins al missatge amb què va arribar.",
+    "steps": [
+      "Obre la conversa i tria <strong>Fitxers</strong> a la fila de pestanyes sobre els missatges.",
+      "Els fitxers es mostren com a mosaics, del més recent al més antic. Una imatge es mostra per si sola; qualsevol altre fitxer mostra una icona del seu tipus. El nom del fitxer és sota cada mosaic, i el nom complet apareix quan hi apuntes.",
+      "Prem un mosaic per obrir el fitxer. Des d’allà pots <strong>Descarregar</strong> o <strong>Desar a Docs</strong>.",
+      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina."
+    ],
+    "notes": [
+      "Amb un agent, la pestanya inclou totes les converses que has tingut amb ell i els seus fils de resposta, no només la que està oberta.",
+      "En una conversa amb un sol agent, un enllaç amb el nom de l’agent, com ara <strong>Documents de Scout</strong>, apareix a la part superior de la pestanya. Obre els documents que l’agent guarda a la seva pròpia pàgina. És per a agents creats per persones, quan pots obrir els seus documents. L’assistent personal i els altres agents integrats no tenen documents propis, de manera que les seves converses no mostren cap enllaç.",
+      "Només veus els fitxers que pots obrir. Un fitxer d’un missatge suprimit ja no apareix a la llista.",
+      "Un fitxer enviat mentre la pestanya és oberta apareix la propera vegada que l’obris."
+    ]
+  },
   "failures": {
     "title": "Quan alguna cosa va malament",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "La teva conversa amb el teu Assistent personal, o amb un agent integrat, és privada per a tu, i allà l'agent treballa amb els teus permisos.",
       "Els agents responen amb la llargada que tindria un company. Si demanes més detall, el donen.",
-      "Un agent pot programar feina per més tard quan li ho demanes; consulta <automations>disparadors i automatitzacions</automations>.",
-      "Per configurar un agent, les seves eines i el seu model, consulta <agents>agents</agents>."
+      "Si no es pot iniciar una conversa, el teu missatge es queda al quadre i el motiu apareix a sobre, de manera que no es perd res del que has escrit.",
+      "Quan ja tens una conversa amb un agent, la seva pàgina d’inici mostra <strong>Comença amb la conversa més recent</strong> a la cantonada inferior. Amb aquesta opció activada, en triar l’agent al menú s’obre la teva conversa més recent en lloc de la pàgina d’inici. Torna a triar l’agent des de dins de la conversa per tornar a la pàgina d’inici, on la pots desactivar.",
+      "Un agent pot programar feina per més endavant quan li ho demanes; consulta <automations>disparadors i automatitzacions</automations>.",
+      "Per llegir o canviar les instruccions, les eines i el model d’un agent, prem <strong>Obre la pàgina de l’agent</strong> a la barra de títol de la teva conversa amb ell; consulta <agents>agents</agents>."
     ]
   }
 }
