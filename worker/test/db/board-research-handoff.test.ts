@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { Prisma } from '@prisma/client'
+import { loadConfig } from '@nessie/config'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { resolveDeepCrmPerson } from '@nessie/runtime'
 import { endTicketWorkForTrigger } from '@nessie/team-admin'
@@ -32,7 +36,19 @@ const preparedCompany = async (t: Parameters<typeof boardResearchFixture>[0]) =>
 }
 
 test('scoped dossier persists and reads its full bytes with chunks and links, skips AI enqueue, then hands off and starts exactly one next company', async t => {
-  assert.ok(process.env.NESSIE_STORAGE_LOCAL_PATH, 'Use external isolated file storage for the full dossier journey.')
+  const storageRoot = await mkdtemp(join(tmpdir(), 'nessie-board-research-dossier-'))
+  const previous = { NESSIE_MODE: process.env.NESSIE_MODE,
+    NESSIE_STORAGE_LOCAL_PATH: process.env.NESSIE_STORAGE_LOCAL_PATH }
+  t.after(async () => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+    await rm(storageRoot, { recursive: true, force: true, maxRetries: 0 })
+  })
+  process.env.NESSIE_MODE = 'local'
+  process.env.NESSIE_STORAGE_LOCAL_PATH = storageRoot
+  assert.equal(loadConfig().storage.localPath, storageRoot)
   const f = await preparedCompany(t)
   await withRunExecutorFence(f.run.id, async () => {
     registerExecutorFence(f.run.id, f.token)
