@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti savienotie avoti",
+    "text": [
+      "Ja jūsu darbs jau atrodas GitHub, Jira, Linear vai Trello, to nav jāpārceļ. Savienojiet to ar dēli, un tā problēmas parādās tur kā uzdevumi līdzās Nessie paša uzdevumiem, tāpēc cilvēki un aģenti strādā no viena dēļa. Jūs izlemjat, vai dēlis tos tikai lasa vai var tos arī mainīt."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Dēlī: <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong> → <strong>Savienotie avoti</strong>.",
+      "Dēlī ar avotiem <strong>Konfigurēt</strong> arī uzskaita katru avotu ar <strong>Sinhronizēt</strong> un norāda, kad tas pēdējoreiz tika atjaunināts."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jums jābūt projekta dalībniekam vai organizācijas īpašniekam vai administratoram.",
+      "Jums nepieciešams konts pie pakalpojumu sniedzēja, kas var redzēt darbu. Sinhronizācija darbojas kā jūs, tāpēc dēlis rāda to, ko var redzēt jūsu konts.",
+      "GitHub gadījumā atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> → <strong>Projektu rīki</strong> un pēc tam savienojiet savu kontu. Tam nepieciešama piekļuve repozitorijam un atļauja pārvaldīt tā webhook, lai saņemtu tiešraides atjauninājumus. Varat izmantot arī klasisku personīgo piekļuves pilnvaru ar <code>repo</code>, <code>read:project</code> un <code>read:org</code>. Tiešraides atjauninājumiem pievienojiet <code>admin:repo_hook</code>; bez tā Nessie pārbauda izmaiņas ik pēc dažām minūtēm."
+    ]
+  },
+  "connect": {
+    "title": "Savienojiet avotu",
+    "steps": [
+      "Atveriet <strong>Dēļa iestatījumi…</strong> → <strong>Savienotie avoti</strong> un izvēlieties <strong>Savienot avotu</strong>.",
+      "Sadaļā <strong>Konts</strong> izvēlieties jau savienotu kontu vai savienojiet jaunu: <strong>Pieteikties</strong> pie pakalpojumu sniedzēja, ielīmējiet atslēgu vai GitHub gadījumā ielīmējiet savu <strong>Personīgo piekļuves pilnvaru</strong>.",
+      "Sadaļā <strong>Ko ievilkt</strong> izvēlieties repozitoriju, projektu, dēli vai komandu.",
+      "Izvēlieties <strong>Pievienot avotu</strong>. Sākas pirmā sinhronizācija, un darbs parādās dēlī."
+    ],
+    "after": [
+      "Dēlim var būt vairāki avoti, un tā paša Nessie uzdevumi paliek uz tā līdzās tiem."
+    ]
+  },
+  "mapping": {
+    "title": "Saskaņojiet statusus, laukus un cilvēkus",
+    "text": [
+      "Pēc pirmās sinhronizācijas avota iestatījumos redzams, ko Nessie atrada, un jūs izlemjat, kur katra daļa nonāk:"
+    ],
+    "items": [
+      "<strong>Stāvokļi</strong>: kuram kolonnas posmam pieder katrs pakalpojumu sniedzēja statuss. Izvēlieties vienu <strong>Noklusējuma</strong> katrai kolonnai, lai kartītes pārvietošana Nessie zinātu, kuru statusu lietot.",
+      "<strong>Lauki</strong>: vai katrs pakalpojumu sniedzēja lauks tiek importēts, piemēram, kā etiķetes, vai <strong>Nav importēts</strong>.",
+      "<strong>Cilvēki</strong>: kurš augšpus ir kurš Nessie. Cilvēki tiek <strong>Saskaņoti pēc e-pasta</strong>, kur pakalpojumu sniedzējs kopīgo adresi; pārējos izvēlieties paši. Ikviens, kas paliek <strong>Nav saistīts</strong>, kartītē saglabā savu vārdu no pakalpojumu sniedzēja.",
+      "<strong>Rakstīšanas režīms</strong>: <strong>Tikai lasīšana</strong> atstāj vadību pakalpojumu sniedzējam, tāpēc pārvietošana, kas mainītu uzdevuma posmu, tiek noraidīta. <strong>Lasīšana un rakstīšana</strong> ļauj pārvietošanai dēlī pārvietot problēmu arī pakalpojumu sniedzējā zem konta, kas to savienoja."
+    ]
+  },
+  "sync": {
+    "title": "Turiet to atjaunotu",
+    "text": [
+      "Katrs avots norāda, kā tas paliek aktuāls: <strong>Tiešraides atjauninājumi</strong>, <strong>Pārbauda ik</strong> dažas minūtes vai <strong>Tikai manuāla sinhronizācija</strong>. <strong>Sinhronizēt tagad</strong> uzreiz iegūst izmaiņas. Ja kaut kas noiet greizi, avots pasaka, kas tieši, un blakus piedāvā labojumu: <strong>Savienot atkārtoti</strong>, <strong>Savienot ar mani</strong>, <strong>Rediģēt saskaņojumu zemāk</strong> vai <strong>Mēģināt vēlreiz tagad</strong>. <strong>Pauzēt</strong> un <strong>Atsākt</strong> aptur un atsāk sinhronizāciju."
+    ]
+  },
+  "watchers": {
+    "title": "Pastāstiet cilvēkiem, kad mainās savienotais darbs",
+    "text": [
+      "<strong>Dēļa iestatījumi…</strong> → <strong>Novērotāji</strong> nosauc cilvēkus, kas saņem brīdinājumu, kad savienots uzdevums pēc importēšanas pakalpojumu sniedzējā tiek pārvietots vai pārpiešķirts. Izmaiņas, ko veic Nessie, un paši Nessie uzdevumi viņiem brīdinājumu nesūta."
+    ]
+  },
+  "linear": {
+    "title": "Linear komandas vairākos dēļos",
+    "text": [
+      "Linear savienojums var importēt visu komandu vai izvēlētus Linear projektus un katru projektu nosūtīt uz savu dēli — šajā projektā vai citā. To var iestatīt tikai persona, kas savienoja Linear kontu. Šajos dēļos kolonnas pārvalda Linear: to nosaukumi, kārtība un jauni stāvokļi seko Linear, un pārvietojumi izmanto precīzo Linear stāvokli."
+    ]
+  },
+  "remove": {
+    "title": "Noņemiet avotu",
+    "text": [
+      "Avotā izvēlieties <strong>Noņemt</strong>. Tā uzdevumi paliek dēlī kā parasti uzdevumi, un to atjaunināšana beidzas. Pakalpojumu sniedzējā nekas netiek dzēsts."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Gatavs</strong>: sinhronizācija notiek normāli.",
+      "<strong>Pauzēts</strong>: sinhronizācija ir apturēta, līdz kāds to atsāk.",
+      "<strong>Pakalpojumu sniedzējs pārtrauca pieņemt šo savienojumu</strong>: pieteikieties vēlreiz ar <strong>Savienot atkārtoti</strong>.",
+      "<strong>Tā konta īpašnieks vairs nav aktīvs dalībnieks</strong>: kāds cits to savieno ar <strong>Savienot ar mani</strong>.",
+      "<strong>Kaut kas tā saskaņojumā prasa lēmumu</strong>: jaunam statusam vai laukam jāatrod vieta.",
+      "<strong>Sinhronizācija turpina neizdoties</strong>: mēģiniet <strong>Mēģināt vēlreiz tagad</strong>; ja tā joprojām neizdodas, pārbaudiet konta piekļuvi pakalpojumu sniedzējā."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Savienots uzdevums rāda pakalpojumu sniedzēja atslēgu un saiti atpakaļ uz problēmu.",
+      "Režīmā tikai lasīšana pakalpojumu sniedzējs pārvalda uzdevuma statusu, izpildītāju un nosaukumu. Komentāri, kas rakstīti Nessie, paliek Nessie.",
+      "Prioritāte un pielāgotie lauki netiek rakstīti atpakaļ pakalpojumu sniedzējam.",
+      "GitHub Projects dēļi ir tikai lasāmi.",
+      "Dēļa dzēšana piedāvā pārvietot tā avotus uz citu dēli kopā ar uzdevumiem; skatiet <boards>Dēļi un uzdevumi</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Sašķiriet jaunas GitHub problēmas",
+    "text": [
+      "Lūdziet savam CTO vai Aģentu dizaineram sašķirt jaunas problēmas no savienota GitHub repozitorija. Pasakiet, kuru dēli izmantot, kā izvēlēties etiķetes un prioritāti un kad dublikātu drīkst slēgt. Piemēram: “Jaunām Kelpie problēmām uzlieciet etiķetes kļūdām un funkciju pieprasījumiem, iestatiet prioritāti, saistiet īstos dublikātus un slēdziet tos. Nenoteiktos dublikātus atstājiet atvērtus. Tikai sašķiršana; neko neimplementējiet.” Aģents jums atrisina projektu, repozitoriju un tā paša identitāti; iekšējos ID nav jāsniedz."
+    ],
+    "steps": [
+      "Savienojiet repozitoriju sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Savienotie avoti</strong> ar <strong>Lasīšana un rakstīšana</strong>. Nessie reģistrē tiešraides atjauninājumus, ja savienotais GitHub konts atļauj webhook.",
+      "Noteikumu drīkst pieprasīt tikai organizācijas īpašnieks vai administrators. Tiešajā sarunā CTO var konfigurēt savus trigerus, ja tā īpašnieks iespējojis CTO atļauju <strong>Projekta operators</strong>. Vai lūdziet Aģentu dizaineram konfigurēt CTO. CTO jau jābūt kāda šī projekta publiskā kanāla dalībniekam un tam jābūt nepieciešamajiem uzdevumu rīkiem.",
+      "Aģents atbild ar saiti uz saglabāto trigeri. Atveriet to, lai pārbaudītu repozitoriju, norādījumus un galamērķi. Tas pats noteikums atrodas sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong> ar notikumu <strong>Jauna GitHub problēma</strong>. Tur to varat pauzēt vai rediģēt vai lūgt to aģentam."
+    ],
+    "after": [
+      "Noteikumu varat konfigurēt arī paši: <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Jauns trigeris</strong>. Izvēlieties aģentu, <strong>Notikums</strong> un pēc tam <strong>Jauna GitHub problēma</strong>.",
+      "Kvalificējas tikai problēmas, kas izveidotas pēc noteikuma uzstādīšanas. Vecāku problēmu, komentāru, labojumu un atkārtotu webhook piegāžu importēšana neuzsāk jaunu sašķirošanu. Katrai ienākošajai problēmai ir sava saruna izvēlētajā kanālā.",
+      "Aģents var salīdzināt projekta uzdevumus un mainīt ienākošās problēmas etiķetes, prioritāti, komentārus un slēgtu statusu. Etiķetes, komentāri un slēgšana tiek rakstīti atpakaļ GitHub. Prioritāte paliek Nessie. Sašķirošana aģentam nedod piekļuvi datoram un nesāk implementācijas darbu."
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "intro": "Lielākā daļa programmatūras, uz kuras darbojas jūsu uzņēmums, nekad nav veidota aģentiem. Rezervāciju sistēma, piegādātāja pasūtījumu portāls, noliktavas sistēma, pašvaldības iepirkumu portāls, nekustamā īpašuma portāls, jūsu uzņēmuma Facebook un Instagram: nevienai nav savienotāja, un lielākajai daļai tāda nekad nebūs. Nessie aģentiem tas nav vajadzīgs. Tie izmanto pārlūkprogrammu, tāpat kā ikviens jūsu komandā.",
+  "bookingsDemo": {
+    "session": "Komandas pieteikšanās",
+    "steps": [
+      "Atvērts sestdien",
+      "Rezervēta istaba Pharaoh, 14:00",
+      "Apstiprinājums nosūtīts"
+    ],
+    "chip": "Rezervēts · ģimene Tanaka informēta"
+  },
+  "where": {
+    "title": "Īsta pārlūkprogramma mākonī vai jūsu datorā",
+    "text": "Katrai komandai mākonī ir pārlūkprogramma, ko tās aģenti koplieto, un katrs aģents tajā tur savas cilnes. Kad darbam nepieciešams kaut kas, kas darbojas tikai no jūsu biroja — sistēma jūsu pašu tīklā vai tīmekļa vietne, kas uzticas tikai jūsu adresei —, aģents tā vietā izmanto pārlūkprogrammu jūsu datorā, izmantojot tajā instalēto Nessie lietotni."
+  },
+  "signIn": {
+    "title": "Pieteicieties vienreiz",
+    "items": [
+      "<strong>Pieteikties pārlūkprogrammā var persona, nevis aģents.</strong> Atveriet komandas pārlūkprogrammu no savas sarunas, pieteicieties kontā, kā parasti, un apstipriniet, ka pieteikšanās ir koplietota ar komandu. No tā brīža aģenti ar piekļuvi pārlūkprogrammai strādā šajā kontā.",
+      "<strong>Paroles paliek pie cilvēkiem.</strong> Kad lapa prasa paroli vai kodu, tā tiek ievadīta caur drošu ievades kartīti. Aģents to nekad neredz, un tā nekad nepārādās sarunā.",
+      "<strong>Personīgais paliek personīgs.</strong> Jūsu pašu konti — jūsu personīgais e-pasts, jūsu banka — ir personīga pieteikšanās, ko izmanto tikai jūsu privātajā sarunā ar jūsu pašu aģentiem. Neviens cits komandā tiem nevar piekļūt.",
+      "<strong>Viens slēdzis katram aģentam.</strong> Piekļuve pārlūkprogrammai ir slēdzis aģenta cilnē Piekļuve. Aģents bez tā nekad neatver pārlūkprogrammu."
+    ]
+  },
+  "control": {
+    "title": "Vērojiet, pārņemiet, atdodiet atpakaļ",
+    "text": "Jūs varat vērot jebkura aģenta pārlūkprogrammu, kamēr tā strādā, jebkurā brīdī pārņemt vadību un atdot to atpakaļ. Pirms tā pāriet uz tīmekļa vietni, kuru tam nav lūgts izmantot, tas jautā. Ekrānuzņēmumi un faili, ko tas lejupielādē, nonāk Dokumentos, kur komanda tos var redzēt. Darbs ir kanālā kā jebkurš cits: aģents saka, ko izdarīja, persona to labo, un turpmāk tas tiek darīts tā.",
+    "guide": "<guide>pārlūkprogrammas rokasgrāmata</guide> izskaidro katru pogu ar attēliem."
+  },
+  "jobs": {
+    "title": "Kam komandas to izmanto",
+    "items": [
+      "<strong>Rezervācijas.</strong> Rezervāciju pieņemšana, pārcelšana un atcelšana rezervāciju sistēmā, par kuru jau maksājat.",
+      "<strong>Krājumi un piegādātāji.</strong> Noliktavas sistēmā atlikušā daudzuma nolasīšana un pasūtījuma melnraksta sagatavošana piegādātāja portālā, lai persona to apstiprinātu.",
+      "<strong>Sociālie tīkli.</strong> Ziņu publicēšana uzņēmuma Facebook, Instagram vai TikTok kontos un atbildēšana uz komentāriem, pieteikts uzņēmuma kontā.",
+      "<strong>Izpēte.</strong> Ja aģentam lūdzat atrast visas valsts pašvaldības, tas ielādē visas, katras iepirkumu portālu iezīmē kartē un pārbauda tos pēc jūsu iestatītā grafika.",
+      "<strong>Viss, kam ir pieteikšanās un nav API.</strong> Nekustamā īpašuma portāli, valsts pakalpojumi, grāmatvedības vietnes, vecais administrēšanas panelis, ko neviens negrib aiztikt."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Komandas pieteikšanās",
+    "steps": [
+      "Atvērts trešdienas pasūtījums",
+      "Pievienotas plācenes, vēžveidīgie, dārzeņi",
+      "Saglabāts, lai Toms apstiprinātu"
+    ],
+    "chip": "Pasūtījuma melnraksts · gaida Tomu"
+  },
+  "connectors": {
+    "title": "Kad ir savienotājs",
+    "text": "Pārlūkprogramma ir lēnāka nekā savienotājs, un tīmekļa vietne zem tās var mainīties. Kur sistēma piedāvā pienācīgu savienojumu — Google Workspace, Xero, HubSpot vai jebkura lietotne Lietotņu veikalā —, aģenti izmanto to un pārlūkprogrammu atstāj visam pārējam. Jūsu pašu programmatūrā <employees>digitālais darbinieks</employees> strādā lapā blakus personai, kas to lieto.",
+    "see": "Redziet to darbībā <restaurant>restorānā</restaurant>, <escapeRoom>izbēgšanas istabā</escapeRoom>, <architects>arhitektu birojā</architects> vai <shop>veikalā</shop>.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}
