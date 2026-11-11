@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "文档",
-    "sections": {
-      "guides": "使用 Nessie",
-      "setup": "设置与连接"
+    "categories": {
+      "agents": {
+        "label": "智能体",
+        "summary": "创建智能体，与它们交谈，并让它们按计划和事件开展工作。"
+      },
+      "projects": {
+        "label": "项目与看板",
+        "summary": "将工作组织为项目、看板和工单，并在仪表盘上跟进。"
+      },
+      "documents": {
+        "label": "文档",
+        "summary": "与人员和智能体一起撰写、共享和同步文档与电子表格。"
+      },
+      "clients": {
+        "label": "客户与销售",
+        "summary": "在每个渠道回复客户，维护 CRM，并向列表发起联系。"
+      },
+      "computers": {
+        "label": "计算机",
+        "summary": "为智能体提供真实的计算机，并在您已有的 AI 模型上运行它们。"
+      },
+      "connect": {
+        "label": "安装与连接",
+        "summary": "安装 Nessie，使用其 API，并连接 ChatGPT、Claude 和 MCP 工具。"
+      }
+    },
+    "menu": {
+      "expand": "显示{{category}}中的页面"
     },
     "search": {
       "label": "搜索文档",
