@@ -42,7 +42,7 @@
       "Przypisz zgłoszenie CTO albo przenieś je do kolumny, z której przepływ pracy je podejmuje. Praca rusza od tego miejsca: kolumna pokazuje <strong>Przepływ pracy agenta: CTO</strong>, a zgłoszenie pokazuje agenta, jego stan i kiedy zaczął.",
       "Agent otwiera sesję kodowania na jednym z komputerów, z których może korzystać. Od razu pojawia się w <strong>Dev</strong>."
     ],
-    "rules": "Nowa praca rusza tylko wtedy, gdy osoba przypisze zgłoszenie albo przeniesie je do kolumny odbioru. Zgłoszenia, które agent sam tworzy lub przenosi, nie uruchamiają pracy, więc plan napisany przez CTO czeka na ciebie. Przeniesienie zgłoszenia do Gotowe — albo do końcowej kolumny, którą wskazuje przepływ pracy — kończy pracę. Przepływ pracy możesz też ustawić na stronie agenta: <strong>Wyzwalacze → Nowy wyzwalacz → Zmiana zgłoszenia</strong>.",
+    "rules": "Nowa praca rusza tylko wtedy, gdy osoba przypisze zgłoszenie albo przeniesie je do kolumny odbioru. Zgłoszenia, które agent sam tworzy lub przenosi, nie uruchamiają pracy, więc plan napisany przez CTO czeka na ciebie. Przeniesienie zgłoszenia do Gotowe — albo do końcowej kolumny, którą wskazuje przepływ pracy — kończy pracę. Przepływ pracy możesz też ustawić na stronie agenta: <strong>Harmonogram → Nowy wyzwalacz → Zmiana zgłoszenia</strong>.",
     "computers": "Każde uruchomienie jest oferowane każdemu dostępnemu komputerowi, z którego agent może korzystać. Jeśli żaden nie jest online, agent może wybrać inny albo sprawdzić później, zgodnie z tym, co mówi jego przepływ pracy. W twojej prywatnej rozmowie z CTO możesz też po prostu poprosić je o zrobienie czegoś na jednym z jego komputerów; zgłoszenie nie jest do tego potrzebne."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
-    "assistant": "Twoja prośba pojawia się w rozmowie z osobistym asystentem jako twoja własna wiadomość, a asystent odpowiada tam. Jeśli najpierw potrzebuje twojego zatwierdzenia, okno o tym informuje i prowadzi do rozmowy. Jeśli Codex się nie uruchomił, okno mówi dlaczego, a asystent wyjaśnia to w rozmowie.",
+    "assistant": "Twoja prośba pojawia się w rozmowie z osobistym asystentem jako twoja własna wiadomość, a asystent odpowiada tam. Asystent potrzebuje dostępnego modelu, zanim uruchomi Codex; jeśli wybrany lokalny host jest offline, otwórz Ustawienia → Model asystenta, aby naprawić połączenie. Jeśli najpierw potrzebuje twojego zatwierdzenia, okno o tym informuje i prowadzi do rozmowy. Jeśli Codex się nie uruchomił, okno mówi dlaczego, a asystent wyjaśnia to w rozmowie.",
     "before": "Twój osobisty asystent musi mieć pozwolenie na komputerze: na stronie komputera otwórz <strong>Agenci</strong> i włącz go. Jeśli brakuje <strong>Nowej sesji</strong>, strona zamiast tego podaje powód — na przykład komputer jest offline lub wstrzymany albo Codex nie jest na nim skonfigurowany."
   },
   "answer": {

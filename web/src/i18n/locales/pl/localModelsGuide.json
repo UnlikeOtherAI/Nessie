@@ -51,7 +51,7 @@
     "steps": [
       "Otwórz <strong>Administracja</strong> › <strong>Modele AI</strong>, z wybraną twoją organizacją w sekcji <strong>Czyje modele AI</strong>.",
       "W sekcji <strong>AI na własnych komputerach ludzi</strong> włącz <strong>Pozwól ludziom korzystać z AI na ich własnych komputerach</strong>. Teraz widnieje <strong>Włączone dla wszystkich</strong>.",
-      "Aby żaden zespół nie zmieniał tego dla siebie, włącz też <strong>Zablokuj dla każdego zespołu</strong>."
+      "Aby żaden zespół nie zmieniał tego dla siebie, włącz też <strong>Zablokuj AI na własnych komputerach ludzi dla każdego zespołu</strong>."
     ],
     "after": [
       "Wybierz zespół w sekcji <strong>Czyje modele AI</strong>, aby ustawić to tylko dla niego. Zespół nie może włączyć tego, co organizacja wyłączyła, a zespół ustawiony przez zablokowaną organizację pokazuje <strong>Zablokowane przez organizację</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer albo serwer modeli nie odpowiada. Otwórz Nessie Computer na tym komputerze i sprawdź, czy serwer działa."
+        "meaning": "Nessie Computer albo serwer modeli nie odpowiada. Krótka przerwa w połączeniu odzyskuje się automatycznie, gdy komputer i serwer modeli znów są osiągalne; nie trzeba się ponownie łączyć ani wybierać modelu. Jeśli nadal jest offline, otwórz Nessie Computer na tym komputerze i sprawdź, czy serwer działa."
       },
       {
         "term": "Brak zgłoszonych modeli",

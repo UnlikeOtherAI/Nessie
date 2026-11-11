@@ -42,7 +42,7 @@
       "Priskirkite užduotį CTO arba perkelkite ją į stulpelį, iš kurio darbo eiga ją paima. Darbas prasideda iškart: stulpelyje rodoma <strong>Agento darbo eiga: CTO</strong>, o užduotyje — agentas, jo būsena ir kada jis pradėjo.",
       "Agentas atidaro kodavimo sesiją viename iš kompiuterių, kuriuos gali naudoti. Ji iš karto pasirodo skiltyje <strong>Dev</strong>."
     ],
-    "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Paleidikliai → Naujas paleidiklis → Užduoties pokytis</strong>.",
+    "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Tvarkaraštis → Naujas paleidiklis → Užduoties pokytis</strong>.",
     "computers": "Kiekvienas vykdymas pasiūlomas kiekvienam prieinamam kompiuteriui, kurį agentas gali naudoti. Jei nė vienas nėra prisijungęs, agentas gali pasirinkti kitą arba patikrinti vėliau — kaip nurodo jo darbo eiga. Savo pokalbyje su CTO galite tiesiog paprašyti jo ką nors padaryti vienu iš jo kompiuterių; užduoties nereikia."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Aprašykite užduotį skiltyje <strong>Ką turėtų padaryti Codex?</strong> ir paspauskite <strong>Pradėti</strong>.",
       "Dialogas rodo <strong>Pradedamas Codex …</strong>, tada atidaro sesiją. Siųskite tęsinius, paspauskite <strong>Pertraukti</strong>, kad sustabdytumėte posūkį, ir <strong>Uždaryti</strong>, kad užbaigtumėte, kaip ir bet kurioje sesijoje."
     ],
-    "assistant": "Jūsų užklausa pasirodo jūsų Asmeninio asistento pokalbyje kaip jūsų pačių žinutė, ir asistentas atsako ten. Jei jai reikia jūsų patvirtinimo, dialogas tai nurodo ir susieja su pokalbiu. Jei Codex nepasileido, dialogas parodo priežastį, o asistentas paaiškina pokalbyje.",
+    "assistant": "Jūsų užklausa pasirodo jūsų Asmeninio asistento pokalbyje kaip jūsų pačių žinutė, ir asistentas atsako ten. Asistentui reikia turimo modelio, kad galėtų paleisti Codex; jei pasirinktas vietinis įrenginys neprisijungęs, atidarykite asistento skirtuką Nustatymai → Modelis ir atkurkite ryšį. Jei jai reikia jūsų patvirtinimo, dialogas tai nurodo ir susieja su pokalbiu. Jei Codex nepasileido, dialogas parodo priežastį, o asistentas paaiškina pokalbyje.",
     "before": "Jūsų Asmeniniam asistentui kompiuteryje reikia leidimo: kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir jį įjunkite. Jei <strong>Nauja sesija</strong> nerodoma, puslapis vietoj to parodo priežastį — pavyzdžiui, kompiuteris neprisijungęs ar pristabdytas arba Codex jame nenustatytas."
   },
   "answer": {

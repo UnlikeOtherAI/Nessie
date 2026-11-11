@@ -42,7 +42,7 @@
       "Atribua um ticket ao CTO, ou mova-o para uma coluna de onde o fluxo de trabalho o pega. O trabalho começa aí: a coluna mostra <strong>Fluxo de trabalho do agente: CTO</strong>, e o ticket mostra o agente, o seu estado e quando começou.",
       "O agente abre uma sessão de programação num dos computadores que pode usar. Aparece imediatamente no <strong>Dev</strong>."
     ],
-    "rules": "Um novo trabalho só começa quando uma pessoa atribui um ticket ou o move para uma coluna de início. Os tickets que um agente cria ou move por si próprio não iniciam trabalho, por isso um plano que o CTO escreve aguarda por si. Mover o ticket para Concluído — ou para a coluna final que o fluxo de trabalho indica — termina o trabalho. Também pode configurar um fluxo de trabalho a partir da página do agente: <strong>Gatilhos → Novo gatilho → Alteração de ticket</strong>.",
+    "rules": "Um novo trabalho só começa quando uma pessoa atribui um ticket ou o move para uma coluna de início. Os tickets que um agente cria ou move por si próprio não iniciam trabalho, por isso um plano que o CTO escreve aguarda por si. Mover o ticket para Concluído — ou para a coluna final que o fluxo de trabalho indica — termina o trabalho. Também pode configurar um fluxo de trabalho a partir da página do agente: <strong>Agendamento → Novo gatilho → Alteração de ticket</strong>.",
     "computers": "Cada execução é oferecida a cada computador disponível que o agente pode usar. Se nenhum estiver online, o agente pode escolher outro ou voltar a verificar mais tarde, conforme indicar o seu fluxo de trabalho. Na sua conversa direta com o CTO, também pode simplesmente pedir-lhe que faça algo num dos seus computadores; não é preciso nenhum ticket."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Descreva a tarefa em <strong>O que deve o Codex fazer?</strong> e carregue em <strong>Iniciar</strong>.",
       "A janela mostra <strong>A iniciar o Codex em …</strong> e depois abre a sessão. Envie seguimentos, carregue em <strong>Interromper</strong> para parar uma intervenção, e em <strong>Fechar</strong> para terminar, como em qualquer sessão."
     ],
-    "assistant": "O seu pedido aparece na conversa do seu Assistente Pessoal como mensagem sua, e o assistente responde aí. Se precisar primeiro da sua aprovação, a janela indica-o e liga para a conversa. Se o Codex não iniciar, a janela indica porquê, e o assistente explica-o na conversa.",
+    "assistant": "O seu pedido aparece na conversa do seu Assistente Pessoal como mensagem sua, e o assistente responde aí. O assistente precisa de um modelo disponível antes de poder iniciar o Codex; se o anfitrião local selecionado estiver sem ligação, abra Definições → Modelo do assistente para reparar a ligação. Se precisar primeiro da sua aprovação, a janela indica-o e liga para a conversa. Se o Codex não iniciar, a janela indica porquê, e o assistente explica-o na conversa.",
     "before": "O seu Assistente Pessoal precisa de estar autorizado no computador: na página do computador, abra <strong>Agentes</strong> e ative-o. Se <strong>Nova sessão</strong> não aparecer, a página indica porquê — por exemplo, o computador está offline ou em pausa, ou o Codex não está configurado nele."
   },
   "answer": {

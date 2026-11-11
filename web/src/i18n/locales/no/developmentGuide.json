@@ -42,7 +42,7 @@
       "Tildel en sak til CTO-en, eller flytt den inn i en kolonne arbeidsflyten plukker opp fra. Arbeidet starter der og da: kolonnen viser <strong>Agentarbeidsflyt: CTO</strong>, og saken viser agenten, tilstanden og når den startet.",
       "Agenten åpner en kodeøkt på en av maskinene den har lov til å bruke. Den vises i <strong>Dev</strong> med én gang."
     ],
-    "rules": "Nytt arbeid starter bare når en person tildeler en sak eller flytter den inn i en plukkekolonne. Saker en agent oppretter eller flytter selv, starter ikke arbeid, så en plan CTO-en skriver, venter på deg. Når saken flyttes til Ferdig – eller sluttkolonnen arbeidsflyten nevner – avsluttes arbeidet. Du kan også sette opp en arbeidsflyt fra agentens side: <strong>Utløsere → Ny utløser → Sakendring</strong>.",
+    "rules": "Nytt arbeid starter bare når en person tildeler en sak eller flytter den inn i en plukkekolonne. Saker en agent oppretter eller flytter selv, starter ikke arbeid, så en plan CTO-en skriver, venter på deg. Når saken flyttes til Ferdig – eller sluttkolonnen arbeidsflyten nevner – avsluttes arbeidet. Du kan også sette opp en arbeidsflyt fra agentens side: <strong>Tidsplan → Ny utløser → Sakendring</strong>.",
     "computers": "Hver kjøring tilbys hver tilgjengelig maskin agenten har lov til å bruke. Hvis ingen er på nett, kan agenten velge en annen eller sjekke igjen senere, slik arbeidsflyten sier. I din egen samtale med CTO-en kan du også bare be den gjøre noe på en av maskinene dens; ingen sak trengs."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Beskriv oppgaven under <strong>Hva skal Codex gjøre?</strong> og trykk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."
     ],
-    "assistant": "Forespørselen din vises i samtalen med din personlige assistent som din egen melding, og assistenten svarer der. Hvis den trenger godkjenningen din først, sier dialogen det og lenker til samtalen. Hvis Codex ikke startet, sier dialogen hvorfor, og assistenten forklarer det i samtalen.",
+    "assistant": "Forespørselen din vises i samtalen med din personlige assistent som din egen melding, og assistenten svarer der. Assistenten trenger en tilgjengelig modell før den kan starte Codex; hvis den valgte lokale verten er frakoblet, åpner du assistentens Innstillinger → Modell for å reparere forbindelsen. Hvis den trenger godkjenningen din først, sier dialogen det og lenker til samtalen. Hvis Codex ikke startet, sier dialogen hvorfor, og assistenten forklarer det i samtalen.",
     "before": "Din personlige assistent må være tillatt på maskinen: på maskinens side åpner du <strong>Agenter</strong> og slår den på. Hvis <strong>Ny økt</strong> mangler, sier siden hvorfor i stedet – for eksempel at maskinen er frakoblet eller pauset, eller at Codex ikke er satt opp på den."
   },
   "answer": {

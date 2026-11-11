@@ -18,7 +18,7 @@
   "access": {
     "title": "Biss l-aċċess li tagħtih",
     "text": "Aġent ma jilħaqx xejn b’mod awtomatiku ħlief l-għodod ta’ Nessie stess. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, il-kompjuters li jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull switch jisejvja hekk kif tagħfsu, u <strong>Check access</strong> jispjega b’kliem sempliċi x’jista’ jilħaq u għaliex.",
-    "figureAlt": "Tab tal-Access ta’ aġent b’switch għal kull għodda u app",
+    "figureAlt": "Tab tal-Access ta’ aġent, miftuħ mit-tab Advanced, b’switch għal kull għodda u app",
     "link": "Ara <guide>agħżel x’jista’ juża</guide> u <browsers>aġenti bil-browsers</browsers>."
   },
   "where": {

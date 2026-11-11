@@ -42,7 +42,7 @@
       "Atribuiți un tichet CTO sau mutați-l într-o coloană de la care preia fluxul de lucru. Lucrul începe de acolo: coloana arată <strong>Agent workflow: CTO</strong>, iar tichetul arată agentul, starea lui și când a pornit.",
       "Agentul deschide o sesiune de programare pe unul dintre computerele pe care le poate folosi. Apare imediat în <strong>Dezvoltare</strong>."
     ],
-    "rules": "Lucrul nou pornește doar când o persoană atribuie un tichet sau îl mută într-o coloană de preluare. Tichetele pe care un agent le creează sau le mută singur nu pornesc lucrul, așa că un plan scris de CTO așteaptă după dumneavoastră. Mutarea tichetului în Gata — sau în coloana finală numită de fluxul de lucru — încheie lucrul. Puteți configura un flux de lucru și de pe pagina agentului: <strong>Declanșatoare → Declanșator nou → Tichet change</strong>.",
+    "rules": "Lucrul nou pornește doar când o persoană atribuie un tichet sau îl mută într-o coloană de preluare. Tichetele pe care un agent le creează sau le mută singur nu pornesc lucrul, așa că un plan scris de CTO așteaptă după dumneavoastră. Mutarea tichetului în Gata — sau în coloana finală numită de fluxul de lucru — încheie lucrul. Puteți configura un flux de lucru și de pe pagina agentului: <strong>Program → Declanșator nou → Modificarea unui tichet</strong>.",
     "computers": "Fiecare rulare se oferă fiecărui computer disponibil pe care agentul îl poate folosi. Dacă niciunul nu este online, agentul poate alege altul sau poate reveni mai târziu, conform fluxului său de lucru. În propria conversație cu CTO, îi puteți cere pur și simplu să facă ceva pe unul dintre computerele lui; nu este nevoie de tichet."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
-    "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Dacă mai întâi are nevoie de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
+    "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Asistentul are nevoie de un model disponibil înainte să poată porni Codex; dacă gazda locală selectată este offline, deschideți Setări → Model ale asistentului ca să reparați conexiunea. Dacă are nevoie mai întâi de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
     "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el."
   },
   "answer": {

@@ -42,7 +42,7 @@
       "Assenja biljett lis-CTO, jew iċċaqlaq fil-kolonna minn fejn jibda l-workflow. Ix-xogħol jibda hemm u mbagħad: il-kolonna turi <strong>Agent workflow: CTO</strong>, u l-biljett juri l-aġent, l-istat tiegħu u meta beda.",
       "L-aġent jiftaħ sessjoni tal-kodifikazzjoni fuq wieħed mill-kompjuters li jista’ juża. Tidher f’<strong>Dev</strong> minnufih."
     ],
-    "rules": "Xogħol ġdid jibda biss meta persuna tassenja biljett jew tqiegħdu f’kolonna tal-bidu. Biljetti li aġent jagħmel jew iċċaqlaq waħdu ma jibdew l-ebda xogħol, għalhekk pjan li s-CTO jikteb jistenna lilek. Jekk biljett jitqiegħed f’Done — jew fil-kolonna tat-tmiem li jsemmi l-workflow — ix-xogħol jispiċċa. Tista’ wkoll tissettja workflow mill-paġna tal-aġent: <strong>Triggers → New trigger → Ticket change</strong>.",
+    "rules": "Xogħol ġdid jibda biss meta persuna tassenja biljett jew tqiegħdu f’kolonna tal-bidu. Biljetti li aġent jagħmel jew iċċaqlaq waħdu ma jibdew l-ebda xogħol, għalhekk pjan li s-CTO jikteb jistenna lilek. Jekk biljett jitqiegħed f’Done — jew fil-kolonna tat-tmiem li jsemmi l-workflow — ix-xogħol jispiċċa. Tista’ wkoll tissettja workflow mill-paġna tal-aġent: <strong>Schedule → New trigger → Ticket change</strong>.",
     "computers": "Kull tmexxija tiġi offruta lil kull kompjuter disponibbli li l-aġent jista’ juża. Jekk ebda wieħed ma jkun online, l-aġent jista’ jagħżel ieħor jew jerġa’ jiċċekkja aktar tard, kif jgħid il-workflow tiegħu. Fil-konversazzjoni tiegħek stess mas-CTO, tista’ wkoll tgħidlu sempliċement biex jagħmel xi ħaġa fuq wieħed mill-kompjuters tiegħu; ma jkun meħtieġ l-ebda biljett."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Iddeskrivi l-kompitu taħt <strong>What should Codex do?</strong> u agħfas <strong>Start</strong>.",
       "Id-djalogu juri <strong>Starting Codex on …</strong>, imbagħad jiftaħ is-sessjoni. Ibgħat segwiti, agħfas <strong>Interrupt</strong> biex twaqqaf dawra, u <strong>Close</strong> biex tieqaf, bħal kull sessjoni oħra."
     ],
-    "assistant": "It-talba tiegħek tidher fil-konversazzjoni tal-Personal Assistant tiegħek bħala messaġġ tiegħek stess, u l-assistent iwieġeb hemm. Jekk teħtieġ l-approvazzjoni tiegħek qabel, id-djalogu jgħid dan u jgħaqqad mal-konversazzjoni. Jekk Codex ma jibdiex, id-djalogu jgħid għaliex, u l-assistent jispjegah fil-konversazzjoni.",
+    "assistant": "It-talba tiegħek tidher fil-konversazzjoni tal-Personal Assistant tiegħek bħala messaġġ tiegħek stess, u l-assistent iwieġeb hemm. L-assistent jeħtieġ mudell disponibbli qabel ma jkun jista’ jibda Codex; jekk l-host lokali magħżul ikun offline, iftaħ Settings → Model tal-assistent biex tirrepara l-konnessjoni. Jekk jeħtieġ l-approvazzjoni tiegħek qabel, id-djalogu jgħid dan u jgħaqqad mal-konversazzjoni. Jekk Codex ma jibdiex, id-djalogu jgħid għaliex, u l-assistent jispjegah fil-konversazzjoni.",
     "before": "Il-Personal Assistant tiegħek irid ikun permess fuq il-kompjuter: fuq il-paġna tal-kompjuter, iftaħ <strong>Agents</strong> u ixgħelu. Jekk <strong>New session</strong> ma jidhirx, il-paġna tgħid għaliex minflok — pereżempju, il-kompjuter huwa offline jew ipawżat, jew Codex mhux issettjat fuqu."
   },
   "answer": {

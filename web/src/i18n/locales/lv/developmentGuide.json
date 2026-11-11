@@ -42,7 +42,7 @@
       "Piešķiriet uzdevumu CTO vai pārvietojiet to kolonnā, no kuras darbplūsma to paņem. Darbs sākas tur: kolonnā redzams <strong>Aģenta darbplūsma: CTO</strong>, un uzdevumā redzams aģents, tā stāvoklis un kad tas sākās.",
       "Aģents atver kodēšanas sesiju vienā no datoriem, ko tas drīkst izmantot. Tā uzreiz parādās sadaļā <strong>Dev</strong>."
     ],
-    "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Trigeri → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
+    "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
     "computers": "Katra izpilde tiek piedāvāta katram pieejamajam datoram, ko aģents drīkst izmantot. Ja neviens nav tiešsaistē, aģents var izvēlēties citu vai pārbaudīt vēlāk, kā norāda tā darbplūsma. Savā sarunā ar CTO varat arī vienkārši lūgt tam kaut ko izdarīt vienā no tā datoriem; uzdevums nav vajadzīgs."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
-    "assistant": "Jūsu pieprasījums parādās jūsu Personīgā asistenta sarunā kā jūsu pašu ziņa, un asistents tur atbild. Ja tam vispirms vajadzīgs jūsu apstiprinājums, dialoglodziņš to saka un ved uz sarunu. Ja Codex nesākās, dialoglodziņš saka, kāpēc, un asistents to izskaidro sarunā.",
+    "assistant": "Jūsu pieprasījums parādās jūsu Personīgā asistenta sarunā kā jūsu pašu ziņa, un asistents tur atbild. Asistentam vispirms vajadzīgs pieejams modelis, lai varētu palaist Codex; ja izvēlētais vietējais resursdators nav pieejams, atveriet asistenta cilni Iestatījumi → Modelis un salabojiet savienojumu. Ja tam vispirms vajadzīgs jūsu apstiprinājums, dialoglodziņš to saka un ved uz sarunu. Ja Codex nesākās, dialoglodziņš saka, kāpēc, un asistents to izskaidro sarunā.",
     "before": "Jūsu Personīgajam asistentam jābūt atļautam datorā: datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet to. Ja <strong>Jauna sesija</strong> trūkst, lapa tā vietā saka, kāpēc — piemēram, dators ir bezsaistē vai pauzēts vai tajā nav iestatīts Codex."
   },
   "answer": {

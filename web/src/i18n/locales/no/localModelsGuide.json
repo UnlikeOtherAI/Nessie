@@ -51,7 +51,7 @@
     "steps": [
       "Åpne <strong>Admin</strong> › <strong>KI-modeller</strong>, med organisasjonen din valgt under <strong>Hvis KI-modeller</strong>.",
       "Under <strong>KI på folks egne maskiner</strong> slår du på <strong>La folk bruke KI på sine egne maskiner</strong>. Den står nå på <strong>På for alle</strong>.",
-      "For å hindre at hvert team endrer det for seg selv, slå også på <strong>Lås for alle team</strong>."
+      "For å hindre at hvert team endrer det for seg selv, slå også på <strong>Lås KI på folks egne maskiner for alle team</strong>."
     ],
     "after": [
       "Velg et team under <strong>Hvis KI-modeller</strong> for å sette det for det teamet alene. Et team kan ikke slå på det organisasjonen slo av, og et team satt av en låst organisasjon viser <strong>Låst av organisasjonen</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Frakoblet",
-        "meaning": "Nessie Computer eller modellserveren svarer ikke. Åpne Nessie Computer på den maskinen og kontroller at serveren kjører."
+        "meaning": "Nessie Computer eller modellserveren svarer ikke. Et kort tilkoblingsbrudd gjenopprettes automatisk når maskinen og modellserveren igjen er tilgjengelige; du trenger ikke koble til på nytt eller velge modellen på nytt. Hvis den fortsatt er frakoblet, åpne Nessie Computer på den maskinen og kontroller at serveren kjører."
       },
       {
         "term": "Ingen modeller rapportert",

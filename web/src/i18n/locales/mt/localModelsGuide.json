@@ -51,7 +51,7 @@
     "steps": [
       "Iftaħ <strong>Admin</strong> › <strong>AI models</strong>, bl-organizzazzjoni tiegħek magħżula taħt <strong>Whose AI models</strong>.",
       "Fuq <strong>AI on people’s own computers</strong>, ixgħel <strong>Let people use AI on their own computers</strong>. Issa jgħid <strong>On for everyone</strong>.",
-      "Biex iżomm lil kull tim milli jbiddlu għalih innifsu, ixgħel ukoll <strong>Lock for every team</strong>."
+      "Biex iżomm lil kull tim milli jbiddlu għalih innifsu, ixgħel ukoll <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
       "Agħżel tim taħt <strong>Whose AI models</strong> biex tissettjah għal dak it-tim biss. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u tim issettjat minn organizzazzjoni b’lock juri <strong>Locked by the organisation</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer jew is-server tal-mudell ma qegħdux iwieġbu. Iftaħ Nessie Computer fuq dak il-kompjuter u iċċekkja li s-server jaħdem."
+        "meaning": "Nessie Computer jew is-server tal-mudell ma qegħdux iwieġbu. Waqfa qasira tal-konnessjoni tirkupra awtomatikament meta l-kompjuter u s-server tal-mudell jerġgħu jkunu jistgħu jintlaħqu; m’għandekx bżonn terġa’ tgħaqqad jew tagħżel il-mudell mill-ġdid. Jekk jibqa’ offline, iftaħ Nessie Computer fuq dak il-kompjuter u iċċekkja li s-server jaħdem."
       },
       {
         "term": "No models reported",

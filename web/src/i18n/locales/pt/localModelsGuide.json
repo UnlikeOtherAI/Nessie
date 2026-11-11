@@ -51,7 +51,7 @@
     "steps": [
       "Abra <strong>Admin</strong> › <strong>Modelos de IA</strong>, com a sua organização selecionada em <strong>Modelos de IA de quem</strong>.",
       "Em <strong>IA nos computadores próprios das pessoas</strong>, ative <strong>Permitir que as pessoas usem IA nos seus próprios computadores</strong>. Passa a indicar <strong>Ativo para todos</strong>.",
-      "Para impedir que cada equipa a altere por conta própria, ative também <strong>Bloquear para todas as equipas</strong>."
+      "Para impedir que cada equipa a altere por conta própria, ative também <strong>Bloquear IA nos computadores próprios das pessoas para todas as equipas</strong>."
     ],
     "after": [
       "Escolha uma equipa em <strong>Modelos de IA de quem</strong> para a definir apenas para essa equipa. Uma equipa não pode ativar o que a organização desativou, e uma equipa definida por uma organização bloqueada mostra <strong>Bloqueado pela organização</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "O Nessie Computer ou o servidor de modelos não está a responder. Abra o Nessie Computer nesse computador e verifique se o servidor está a correr."
+        "meaning": "O Nessie Computer ou o servidor de modelos não está a responder. Uma falha breve de ligação recupera automaticamente quando o computador e o servidor de modelos voltarem a estar acessíveis; não precisa de voltar a ligar nem de escolher o modelo outra vez. Se continuar sem ligação, abra o Nessie Computer nesse computador e verifique se o servidor está a correr."
       },
       {
         "term": "Nenhum modelo indicado",

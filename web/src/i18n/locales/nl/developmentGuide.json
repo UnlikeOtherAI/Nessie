@@ -42,7 +42,7 @@
       "Wijs een ticket toe aan de CTO, of zet het in een kolom waaruit de workflow oppakt. Het werk begint dan: de kolom toont <strong>Agentworkflow: CTO</strong>, en het ticket toont de agent, zijn status en wanneer hij is begonnen.",
       "De agent opent een codesessie op een van de computers die hij mag gebruiken. Ze verschijnt meteen in <strong>Dev</strong>."
     ],
-    "rules": "Nieuw werk begint alleen wanneer een persoon een ticket toewijst of het naar een oppakkolom verplaatst. Tickets die een agent zelf aanmaakt of verplaatst, starten geen werk, dus een plan dat de CTO schrijft, wacht op jou. Het ticket naar Klaar verplaatsen — of de eindkolom die de workflow noemt — beëindigt het werk. Je kunt een workflow ook instellen vanaf de pagina van de agent: <strong>Triggers → Nieuwe trigger → Ticketwijziging</strong>.",
+    "rules": "Nieuw werk begint alleen wanneer een persoon een ticket toewijst of het naar een oppakkolom verplaatst. Tickets die een agent zelf aanmaakt of verplaatst, starten geen werk, dus een plan dat de CTO schrijft, wacht op jou. Het ticket naar Klaar verplaatsen — of de eindkolom die de workflow noemt — beëindigt het werk. Je kunt een workflow ook instellen vanaf de pagina van de agent: <strong>Planning → Nieuwe trigger → Ticketwijziging</strong>.",
     "computers": "Elke run wordt aangeboden aan elke beschikbare computer die de agent mag gebruiken. Is er geen online, dan kan de agent een andere kiezen of later terugkomen, zoals zijn workflow zegt. In je eigen gesprek met de CTO kun je hem ook gewoon vragen iets op een van zijn computers te doen; daarvoor is geen ticket nodig."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
     ],
-    "assistant": "Je verzoek verschijnt in het gesprek van je Personal Assistant als je eigen bericht, en de assistent antwoordt daar. Heeft het eerst jouw goedkeuring nodig, dan zegt het venster dat en verwijst het naar het gesprek. Als Codex niet is gestart, zegt het venster waarom, en legt de assistent het in het gesprek uit.",
+    "assistant": "Je verzoek verschijnt in het gesprek van je Personal Assistant als je eigen bericht, en de assistent antwoordt daar. De assistent heeft een beschikbaar model nodig voordat hij Codex kan starten; als de gekozen lokale host offline is, open je de Instellingen → Model van de assistent om de verbinding te herstellen. Heeft het eerst jouw goedkeuring nodig, dan zegt het venster dat en verwijst het naar het gesprek. Als Codex niet is gestart, zegt het venster waarom, en legt de assistent het in het gesprek uit.",
     "before": "Je Personal Assistant moet op de computer zijn toegestaan: open op de pagina van de computer <strong>Agents</strong> en zet hem aan. Ontbreekt <strong>Nieuwe sessie</strong>, dan zegt de pagina in plaats daarvan waarom — bijvoorbeeld dat de computer offline of gepauzeerd is, of dat Codex er niet is ingesteld."
   },
   "answer": {
