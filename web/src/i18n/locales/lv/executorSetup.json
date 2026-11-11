@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer savieno datoru, ko kontrolējat, ar Nessie. Instalējiet to zem OS konta, kura failus un programmas tam vajadzētu izmantot. Node.js vai pirmkoda kopija nav vajadzīga.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI prasa macOS 15 vai jaunāku uz Apple Silicon:",
+    "apps": "Pilnai Nessie darbvirsmas lietotnei vai Nessie Computer atsevišķi:",
+    "choose": "Izvēlieties saskarni, ko vēlaties lietot. Nessie Computer sadaļa <strong>Iestatījumi → Atvērt Nessie Computer, kad es pieslēdzos</strong> kontrolē automātisku palaišanu."
+  },
+  "debian": {
+    "heading": "Debian un Ubuntu",
+    "intro": "Izmantojiet parakstīto APT repozitoriju x86_64 Debian 12+ vai Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux un AlmaLinux",
+    "intro": "Izmantojiet parakstīto RPM repozitoriju x86_64 Fedora vai Rocky Linux / AlmaLinux 9+:",
+    "services": "Linux fona pakalpojumiem nepieciešams systemd. Pakotnes ietver izpildlaiku; APT vai DNF instalē Git un tmux kā atkarības."
+  },
+  "windows": {
+    "heading": "Nessie Computer operētājsistēmai Windows",
+    "intro": "Instalējiet parakstīto Nessie Computer, izmantojot WinGet:",
+    "open": "Atveriet <strong>Nessie Computer</strong> no Start vai paziņojumu apgabala. Komandas, kuras savienojat, darbojas ar jūsu pieteikto Windows kontu. Interaktīvas termināļa programmas darbojas tikai jūsu pašas sesijā, kur ir pieejamas to pieteikšanās."
+  },
+  "pair": {
+    "heading": "Savienojiet komandu",
+    "intro": "Nessie Computer izvēlieties <strong>Savienot komandu</strong>. Komandrindā palaidiet to ar savu parasto kontu, bez sudo:",
+    "ownServer": "Savas organizācijas Nessie serverim aizstājiet <code>nessie</code> ar tā HTTPS API adresi; lietotnē izvēlieties <strong>Izmantot savas organizācijas Nessie serveri</strong>.",
+    "steps": [
+      "Nessie Computer uzreiz parāda astoņu ciparu savienošanas kodu.",
+      "Nospiediet <strong>Atvērt Nessie, lai pabeigtu</strong>, vai Nessie atveriet <strong>Admin › Datori › Pievienot datoru</strong> un ierakstiet kodu.",
+      "Nessie parāda datora nosaukumu un sistēmu. Nospiediet <strong>Savienot</strong>, ja tas ir jūsu.",
+      "Pārbaudiet, vai dators ir tiešsaistē, un pēc tam tā lapā izvēlieties, kuri aģenti un cilvēki to drīkst izmantot."
+    ],
+    "next": "Tālāk dodiet tam darbu: <development>Izstrāde</development> parāda, kā ļaut aģentam izmantot datoru, sūtīt tam uzdevumus un atbildēt uz tā kodēšanas sesijām. Lai darbinātu aģentus ar Codex, Claude Code vai modeli, ko tur mitināt, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
+    "another": "Kodi beidzas pēc desmit minūtēm un darbojas vienreiz. Lai savienotu citu komandu, izvēlieties <strong>Savienot komandu</strong> vēlreiz vai atkārtojiet <code>login</code>. Katrai komandai ir sava mašīnas atslēga, mapes, programmu noteikumi un palaišanas pakalpojums.",
+    "permissions": "Jaunā komanda var palaist lietotnes no UnlikeOtherAI, Claude Code, Codex un T3 Code; jebkura cita programma vispirms jautā jums datorā, kur atbildat Atļaut vienreiz, Vienmēr atļaut vai Neatļaut. Katra datorā instalētā vietējā lietotne ir izmantojama, ja vien to neizslēdzat. Mapes, programmas, vietnes un vietējās lietotnes iestata tikai šajā datorā, cilnē Piekļuve, un Nessie tās nevar mainīt. Nessie izlemj, kuri cilvēki un aģenti komandā to drīkst izmantot. Izmaiņas stājas spēkā uzreiz, bez restartēšanas.",
+    "terminal": "Aģenti var arī palaist Codex, Claude Code, čaulu vai jebkuru citu instalētu programmu interaktīvā terminālī šajā datorā, cik tālu to atļauj programmas noteikumi. Šādām programmām jau jābūt instalētām un pieteiktām zem tā paša konta, un macOS un Linux nepieciešams tmux. Termināļa programmai ir OS konta piekļuve, un tās mape nav smilšu kaste. Smilšu kastes <code>command.run</code> atsevišķi prasa <executors>viesizpildlaiku</executors>."
+  },
+  "startup": {
+    "heading": "Palaišana, statuss un atjauninājumi",
+    "autostart": "Interaktīvs <code>login</code> ieslēdz automātisku palaišanu, kad komanda ir savienota. macOS launchd aģents palaiž šo komandu, kad pieslēdzaties. Linux systemd lietotāja pakalpojums un ilgstoša darbība uztur savienojumu pāri izrakstīšanās un restartēšanas reizēm. <strong>Pauzēt</strong> aptur aģentu izmantošanu datorā, līdz to atsākat, un paliek pauzēts pēc restartēšanas.",
+    "foreground": "<code>disable</code> aptur pakalpojumu, neizņemot komandu vai tās tiesības. Priekšplāna sesijai vispirms izslēdziet tās pakalpojumu, pēc tam izmantojiet <daemonCommand/>. Komandas, kas savienotas ar skaidru <code>--state-dir</code>, darbojas priekšplānā.",
+    "logs": "Mac CLI žurnāli atrodas <macLog/>. Linux žurnāli ir pieejami ar <linuxLog/>.",
+    "upgrade": "Atjauniniet ar savu pakotņu pārvaldnieku:",
+    "windowsUpgrade": "Windows sistēmā izmantojiet <wingetUpgrade/>. Pēc atjaunināšanas katru CLI pakalpojumu restartējiet ar <code>disable</code>, kam seko <code>enable</code>. CLI mašīnas atslēgas un vietējās tiesības atrodas <stateDir/>. Darbvirsmas lietotnes glabā savu stāvokli konta lietojumprogrammu datu direktorijā. Abas atrodas ārpus instalētās pakotnes, tāpēc atjauninājumi tās saglabā.",
+    "remove": "Lai noņemtu programmatūru, izslēdziet katru CLI pakalpojumu vai izslēdziet lietotnes pieteikšanās iestatījumu un aizveriet to, pēc tam atinstalējiet caur to pašu pakotņu pārvaldnieku. Atinstalēšana saglabā savienojuma vietējo stāvokli. <strong>Atvienot</strong> vai <strong>Dzēst</strong> datoru Nessie, lai atsauktu piekļuvi; vietējo failu dzēšana pati par sevi neatsauc servera ierakstu.",
+    "details": "Vietējās konfigurācijas detaļas skatiet sadaļā <executors>vietējās vadīklas</executors>."
+  }
+}
