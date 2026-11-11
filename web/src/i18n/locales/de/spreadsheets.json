@@ -1,0 +1,94 @@
+{
+  "intro": "Tabellen in Nessie liegen in Dokumente, neben allem anderen, was Ihr Team schreibt. Mehrere Personen und Agenten können gleichzeitig in derselben Tabelle arbeiten, jede Änderung ist sofort sichtbar, und Versionen werden für Sie angelegt, sodass ein Fehler nie endgültig ist.",
+  "sections": {
+    "find": {
+      "title": "Wo Sie sie finden",
+      "items": [
+        "Öffnen Sie <strong>Docs</strong> in der linken Leiste, gehen Sie in einen Ordner und öffnen Sie eine Tabelle. Tabellen haben ein Rastersymbol.",
+        "In einem Projekt öffnen Sie <strong>Docs</strong> im Projektmenü.",
+        "Die Leiste unten in einer geöffneten Tabelle enthält ihre Aktionen: sortieren, filtern, suchen, <strong>Version speichern</strong>, <strong>Verlauf</strong>, <strong>Exportieren</strong> und <strong>Vollbild</strong>."
+      ]
+    },
+    "create": {
+      "title": "Eine Tabelle anlegen",
+      "steps": [
+        "Öffnen Sie den Ordner, in den sie soll.",
+        "Drücken Sie <strong>Neu</strong> → <strong>Tabelle</strong>.",
+        "Geben Sie einen <strong>Titel</strong> ein und drücken Sie <strong>Erstellen</strong>. Das leere Raster öffnet sich."
+      ]
+    },
+    "import": {
+      "title": "Eine Excel- oder CSV-Datei übernehmen",
+      "steps": [
+        "Öffnen Sie den Ordner und wählen Sie <strong>Neu</strong> → <strong>Hochladen…</strong>, oder ziehen Sie die Datei auf den Ordner.",
+        "Wählen Sie eine .xlsx-, .csv- oder .tsv-Datei. Sie wird zu einer Tabelle, die Sie hier bearbeiten können.",
+        "Lesen Sie den Hinweis, wenn der Import fertig ist: <strong>Ohne Verlust importiert.</strong> oder eine Liste dessen, was diese Version nicht übernehmen kann."
+      ],
+      "after": [
+        "Alte .xls-Dateien lassen sich nicht importieren. Öffnen Sie sie in Excel, speichern Sie sie als .xlsx und laden Sie diese Datei hoch."
+      ]
+    },
+    "edit": {
+      "title": "Im Raster arbeiten",
+      "items": [
+        "<strong>Formeln und Formatierung.</strong> Formeln, Zahlenformate, Schriften, Farben, Rahmen, fixierte Zeilen und Spalten sowie mehrere Blätter in einer Tabelle funktionieren alle. <strong>Format</strong> zeigt oder verbirgt die Format-Werkzeugleiste.",
+        "<strong>Sortieren.</strong> Wählen Sie einen Bereich und drücken Sie <strong>Sortieren…</strong>. Sortieren Sie nach einer oder mehreren Spalten und setzen Sie den Haken bei <strong>Daten haben eine Kopfzeile</strong>, damit die Überschriften oben bleiben.",
+        "<strong>Filtern.</strong> <strong>Filter</strong> fügt jeder Spalte einen Filter hinzu. Filtern Sie nach den Werten, die Sie ankreuzen, oder nach einer Bedingung wie <strong>Größer als</strong> oder <strong>Text enthält</strong>. Die Leiste über dem Raster listet die verwendeten Filter auf; <strong>Alle löschen</strong> entfernt sie.",
+        "<strong>Suchen &amp; ersetzen.</strong> Durchsuchen Sie dieses Blatt, alle Blätter oder einen Bereich, mit Optionen für Groß-/Kleinschreibung, ganze Zellen, die Suche in Formeln oder reguläre Ausdrücke.",
+        "<strong>Vollbild.</strong> Füllt das Fenster mit dem Raster."
+      ]
+    },
+    "together": {
+      "title": "Gemeinsam daran arbeiten",
+      "text": [
+        "Alle, die die Tabelle geöffnet haben, sehen einander Änderungen in dem Moment, in dem sie passieren, und oben sehen sie, wer darin ist. Bricht Ihre Verbindung ab, können Sie weiterschreiben: Ihre Eingaben warten und werden gesendet, sobald Sie wieder online sind."
+      ]
+    },
+    "versions": {
+      "title": "Versionen und Zurückgehen",
+      "text": [
+        "Eine Tabelle hat keinen Entwurf und kein Veröffentlichen: Was Sie eingeben, wird sofort gespeichert. Versionen sind Ihr Sicherheitsnetz."
+      ],
+      "items": [
+        "<strong>Version speichern</strong> sichert eine benannte Version, zu der Sie zurückkehren können.",
+        "Nessie legt außerdem selbst eine Version an, bevor etwas Zerstörerisches geschieht, etwa dem Löschen von Zeilen, nach einigen ruhigen Minuten und alle 200 Bearbeitungen. Ein Hinweis nennt, was passiert ist und wer es getan hat, mit <strong>Wiederherstellen</strong> daneben.",
+        "<strong>Verlauf</strong> listet die Versionen auf. Laden Sie jede davon als .xlsx herunter oder stellen Sie eine wieder her; der aktuelle Stand wird vorher als Version gespeichert, sodass beim Wiederherstellen nie etwas verloren geht."
+      ]
+    },
+    "export": {
+      "title": "Herunterladen",
+      "steps": [
+        "Drücken Sie <strong>Exportieren</strong>.",
+        "Wählen Sie <strong>Excel-Arbeitsmappe (.xlsx) – alle Blätter</strong> oder <strong>CSV (.csv) – ein Blatt, Werte wie angezeigt</strong> sowie das Blatt.",
+        "Drücken Sie <strong>Herunterladen</strong>."
+      ],
+      "after": [
+        "Zeilen, die ein Filter ausblendet, bleiben in der Datei ausgeblendet, der Filter selbst wird aber nicht gespeichert."
+      ]
+    },
+    "agents": {
+      "title": "Agenten in Tabellen",
+      "text": [
+        "Bitten Sie einen Agenten in einer Unterhaltung, eine Tabelle auszufüllen, aufzuräumen oder zu prüfen. Er arbeitet in derselben lebendigen Tabelle, die Sie geöffnet haben, sodass Sie zusehen können, wie sich die Zellen ändern. Die Bearbeitungen eines Agenten warten nicht auf Freigabe: Die automatischen Versionen sind es, mit denen Sie sie rückgängig machen können, und der Hinweis sagt Ihnen, welcher Agent was getan hat."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Verbundene Zellen aus einer importierten Datei bleiben in der Datei erhalten, werden aber nicht als verbunden angezeigt. Datenvalidierung, Zellkommentare, Diagramme, Bilder und Pivot-Tabellen werden noch nicht unterstützt.",
+        "Eine Tabelle folgt den Zugriffsrechten des Ordners, in dem sie liegt, wie jedes andere Dokument. Siehe <documents>Wer was sehen kann</documents>.",
+        "Eine Änderung an einer Tabelle weckt keinen Agenten, der den Ordner auf Änderungen beobachtet."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Eine Tabelle mit einem Filter auf der Spalte Eigentümer, einem Hinweis auf eine automatische Version, der Format-Werkzeugleiste und der Aktionsleiste.",
+      "caption": "Ein aktiver Filter und der Hinweis auf eine Version, die Nessie gespeichert hat, bevor ein Agent Zeilen löschte."
+    },
+    "phone": {
+      "alt": "Dieselbe Tabelle auf einem Telefon.",
+      "caption": "Tabellen funktionieren auch auf Telefonen."
+    }
+  }
+}
