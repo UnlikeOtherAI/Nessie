@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Apa itu API",
+    "oneApi": "Nessie memiliki satu API HTTP. Aplikasi web admin, klien macOS dan iOS, serta Nessie Computer semuanya adalah klien biasa dari API ini, dan tidak ada yang dapat mereka lakukan melalui jalur lain. Ini adalah API JSON di atas server Fastify, bukan GraphQL, dan tidak memiliki subset “publik” yang terpisah: permukaan yang dipanggil skrip Anda sendiri adalah permukaan yang dipanggil produk.",
+    "versioning": "Tidak ada segmen versi dalam jalur. Setiap rute berada di bawah <code>/api</code>, kecuali endpoint MCP masuk di <code>POST /mcp</code> dan beberapa dokumen penemuan <code>/.well-known/</code>. Kompatibilitas dijaga dengan hanya pernah menambahkan field, sehingga klien yang mengabaikan hal yang tidak dikenalnya tetap dapat bekerja."
+  },
+  "baseUrl": {
+    "heading": "URL dasar",
+    "origin": "Nessie Cloud melayani API di https://api.nessie.works. Hosting mandiri platform ditujukan untuk pelanggan enterprise; URL dasarnya adalah origin tempat penerapan mereka melayani API — operator mengaturnya sebagai <code>NESSIE_API_PUBLIC_URL</code>, dan nilai yang sama juga digunakan API saat harus membuat URL absolut sendiri. Pada instans yang kami jalankan, itu adalah <code>https://api.nessie.works</code>; instans pengembangan yang dijalankan dengan <code>pnpm dev</code> merespons di <code>http://localhost:5454</code>.",
+    "cors": "Aplikasi web admin memiliki origin yang berbeda dari API, sehingga klien peramban tunduk pada daftar izin CORS (<code>NESSIE_CORS_ORIGINS</code>). Permintaan dari skrip atau server tidak memiliki origin untuk diperiksa dan tidak terpengaruh."
+  },
+  "auth": {
+    "heading": "Autentikasi",
+    "intro": "Setiap permintaan di luar sejumlah kecil rute publik yang memang sengaja dibuat membawa token akses dalam header standar:",
+    "token": "Token adalah JWT bertanda tangan yang dibuat oleh API. Masa berlakunya singkat — secara default tiga puluh menit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — dan itulah satu-satunya kredensial yang pernah ditunjukkan pemanggil biasa. <strong>Nessie tidak memiliki kunci API pribadi yang berlaku lama.</strong> Jika Anda ingin skrip memanggil API, skrip itu masuk dengan cara yang sama seperti peramban seseorang dan memperbarui tokennya selama berjalan.",
+    "getting": {
+      "heading": "Mendapatkan token",
+      "session": "<code>POST /api/auth/session</code> membuat sesi. Ia merespons dengan token akses dan identitas pemanggil, serta mengatur token pembaruan sebagai cookie HTTP-only yang terpisah.",
+      "modes": "Cara Anda membuktikan identitas bergantung pada cara instans di-deploy. Instans yang berjalan dalam mode <code>local</code> menerima email dan kata sandi. Pada instans <code>hosted</code> atau <code>selfHosted</code>, masuk dengan kata sandi langsung ditolak dengan <code>403 PASSWORD_AUTH_DISABLED</code>, dan satu-satunya jalan masuk adalah penyedia identitas yang dikonfigurasi — sehingga akun tidak akan pernah memiliki jalur identitas kedua yang lebih lemah di sampingnya."
+    },
+    "sso": {
+      "heading": "Masuk melalui penyedia identitas",
+      "intro": "Single sign-on adalah pertukaran kode otorisasi OAuth dengan PKCE, dalam tiga langkah. Penyedia identitas Nessie sendiri adalah UnlikeOtherAI, yang juga memiliki struktur organisasi dan tim yang dicerminkan sebuah instans; pertukaran di bawah ini berbentuk sama untuk penyedia yang dikonfigurasi mana pun.",
+      "providers": "<code>GET /api/auth/providers</code> mendaftar apa yang diterima instans ini, masing-masing dengan <code>providerId</code>, label, dan apakah halaman masuk harus mengarahkan otomatis ke penyedia tersebut.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, dengan <code>codeChallenge</code>, <code>redirectUri</code>, dan <code>state</code> sebagai parameter kueri, merespons dengan <code>{{authorizeResponse}}</code>. Arahkan orang tersebut ke sana.",
+      "exchange": "Penyedia mengembalikan mereka ke <code>redirectUri</code> Anda dengan sebuah kode. Kirim kembali sebagai <code>POST /api/auth/session</code> dengan <code>{{sessionBody}}</code> — keempatnya wajib dikirim bersama, dan kumpulan yang tidak lengkap menghasilkan <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Memperbarui sesi",
+      "cookie": "Token pembaruan tidak pernah berada dalam badan respons. Token ini diatur sebagai cookie HTTP-only bernama <code>nessie_refresh</code>, dengan cakupan jalur <code>/api/auth</code>, dan masa berlaku tiga puluh hari secara default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Memanggil <code>POST /api/auth/refresh</code> dengan cookie tersebut menghabiskannya, menerbitkan token akses baru, dan mengatur cookie baru menggantikannya — token dirotasi, sehingga token yang dicuri hanya berlaku sampai klien asli memperbaruinya berikutnya.",
+      "slots": "Peramban yang masuk ke beberapa akun menyimpan satu cookie seperti itu untuk setiap masuk, bernama <slotCookie/>, dan menyebutkan cookie mana yang dimaksud permintaan dengan header <code>x-nessie-account-slot</code>. Klien yang tidak mengirim header tersebut dianggap menggunakan <code>nessie_refresh</code>, yang sudah cukup bagi klien baris perintah.",
+      "cookieJar": "Oleh karena itu, klien baris perintah membutuhkan cookie jar. Dengan <code>curl</code>, itu adalah <code>--cookie-jar</code> pada panggilan masuk dan <code>--cookie</code> pada pembaruan, seperti dalam contoh lengkap di bawah."
+    },
+    "checked": {
+      "heading": "Yang diperiksa pada setiap permintaan",
+      "body": "Autentikasi bukan hanya pemeriksaan tanda tangan. Sebelum handler berjalan, API memverifikasi tanda tangan dan masa berlaku token, memastikan sesi belum dicabut (baik melalui versi token untuk seluruh pengguna maupun melalui id sesi individual), dan memuat keanggotaan pemanggil di organisasi yang disebut token. Keanggotaan yang dinonaktifkan menghasilkan <code>403</code>. Jika organisasi didukung oleh penyedia identitas eksternal, status pemanggil saat ini diperiksa ulang dengan penyedia tersebut pada permintaan, bukan dibaca dari token, sehingga akses yang dicabut di hulu langsung berhenti berfungsi, bukan menunggu hingga masa berlaku berikutnya habis."
+    },
+    "other": {
+      "heading": "Kredensial yang bukan token sesi",
+      "body": "Ada dua kredensial bearer lain, dan tidak satu pun adalah kunci serba guna. Kredensial perangkat suara hanya diterima pada rute panggilan suara; kredensial akses agen hanya diterima pada endpoint MCP. Menyerahkan salah satunya di tempat lain ditolak dengan <code>403</code> yang menyebut kredensial tersebut, dan tidak diulangi sebagai sesi yang lebih lemah — lihat <mcp>MCP dan alat terhubung</mcp> untuk cara kredensial agen diterbitkan."
+    }
+  },
+  "envelope": {
+    "heading": "Amplop respons",
+    "success": "Setiap respons yang berhasil adalah objek dengan kunci <code>data</code>. Tidak ada array polos dan tidak ada payload tingkat atas di akar, sehingga klien tidak pernah perlu membedakan bentuknya:",
+    "lists": "Endpoint daftar menambahkan objek <code>meta</code> di sampingnya. Tidak ada hal lain yang pernah ditambahkan di tingkat atas.",
+    "failures": "Kegagalan juga menggunakan satu bentuk, apa pun penyebabnya:",
+    "fields": "<code>code</code> adalah bagian yang dapat dibaca mesin dan merupakan hal yang sebaiknya Anda jadikan dasar percabangan; <code>message</code> untuk dibaca orang. <code>field</code> dan <code>details</code> hadir ketika kegagalannya cukup spesifik untuk ditunjuk. Galat server yang tidak tertangani selalu berupa <code>500 INTERNAL_ERROR</code> dengan pesan tetap — teks galat yang sebenarnya dicatat, tidak pernah dikembalikan, karena ia bisa saja menyertakan data permintaan dalam perjalanannya keluar.",
+    "errors": {
+      "heading": "Kode galat yang paling sering Anda temui",
+      "columns": {
+        "status": "Status",
+        "code": "Kode",
+        "meaning": "Arti"
+      },
+      "meanings": {
+        "accountDeactivated": "Keanggotaan di organisasi ini telah dinonaktifkan.",
+        "authRequired": "Tidak ada token bearer, atau header-nya tidak valid.",
+        "internalError": "Galat server yang tidak tertangani, sengaja dibuat tidak transparan.",
+        "notFound": "Tidak ada rute tersebut, atau tidak ada catatan seperti itu yang terlihat oleh pemanggil ini.",
+        "rateLimited": "Sebuah bucket sudah penuh. Baca <code>Retry-After</code>.",
+        "tokenExpired": "Token akses sudah melewati masa berlakunya. Perbarui dan coba lagi.",
+        "tokenRevoked": "Sesi telah keluar, atau semua sesi dipaksa keluar.",
+        "validationError": "Badan atau kueri tidak sesuai dengan skema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Pagination",
+    "keyset": "Endpoint daftar melakukan paging dengan kursor keyset yang buram, bukan offset — baris disisipkan saat seseorang sedang membaca, dan dengan offset, halaman kedua diam-diam mengulang catatan yang sudah ditampilkan halaman pertama.",
+    "parameters": "Tiga parameter kueri diterima: <code>cursor</code>, <code>limit</code>, dan <code>direction</code> (<code>forward</code> atau <code>backward</code>). Halaman default berisi 25 dan batas atasnya 100; nilai yang lebih besar dipotong, bukan ditolak. Endpoint yang juga mengurutkan atau memfilter menambahkan <code>sort</code>, <code>order</code>, dan <code>q</code> berupa teks bebas.",
+    "meta": "<code>meta</code> halaman memberi tahu Anda posisi Anda:",
+    "cursors": "<code>nextCursor</code> dan <code>prevCursor</code> keduanya nyata: Sebelumnya dan Berikutnya adalah dua kontrol yang diharapkan orang. Keduanya buram — server menyandikan kunci urutnya sendiri ke dalamnya, dan klien yang mengurai atau membuat salah satunya akan rusak begitu sebuah daftar mengubah cara pengurutannya. <code>total</code> hadir pada sebagian besar daftar dan dihilangkan jika penghitungan tidak bermakna, seperti hasil pencarian berperingkat."
+  },
+  "rateLimits": {
+    "heading": "Batas laju",
+    "window": "Batas berlaku per jendela tetap dan ditegakkan sebelum badan permintaan bahkan dibaca. Permintaan yang ditolak berupa <code>429</code> dengan kode <code>RATE_LIMITED</code> dan header <code>Retry-After</code> dalam detik.",
+    "buckets": "Sebagian besar bucket menggunakan IP klien sebagai kunci; bucket yang sensitif terhadap kredensial — masuk, pembaruan, pembuktian ulang kata sandi, penulisan kredensial MCP — juga menyimpan penghitung per akun dan menolak jika <em>salah satu</em> terpicu, sehingga satu alamat yang menyemprot banyak akun maupun satu akun yang diserang dari banyak alamat sama-sama menabrak dinding. Masuk secara default 10 percobaan per IP dan 5 per alamat email dalam sepuluh menit; memposting pesan secara default 60 per menit; penulisan di bawah <code>/api/agents</code> 60 per menit. Setiap ambang dapat dikonfigurasi per penerapan, jadi anggap angka-angka ini sebagai default yang dikirim, bukan kontrak. Pemeriksaan kesehatan dan aliran realtime dikecualikan."
+  },
+  "realtime": {
+    "heading": "Realtime",
+    "intro": "Melakukan polling daftar adalah cara yang salah untuk mengikuti percakapan. Sebagai gantinya, ada tiga endpoint streaming:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events untuk semua yang dapat dilihat orang yang sudah masuk.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events untuk satu utas. Ia menghormati <code>Last-Event-ID</code>, sehingga sambungan ulang melanjutkan, bukan mulai ulang.",
+    "activity": "<code>GET /api/activity</code> — WebSocket yang membawa umpan aktivitas.",
+    "token": "Peramban tidak dapat mengatur header pada handshake WebSocket, sehingga rute WebSocket juga menerima token akses sebagai parameter kueri <code>?token=</code>. Itu satu-satunya tempat token boleh berada dalam URL; setiap rute lain menerimanya lewat header."
+  },
+  "families": {
+    "heading": "Keluarga sumber daya",
+    "intro": "Ada lebih dari seribu endpoint, terlalu banyak untuk didaftar. Endpoint itu dikelompokkan ke dalam keluarga, dan setelah Anda mengetahui awalan sebuah keluarga, rute individualnya dapat diprediksi — sebuah koleksi di awalan itu, sebuah catatan di bawahnya, dan tindakan bernama sebagai sub-jalur <code>POST</code>.",
+    "columns": {
+      "family": "Keluarga",
+      "prefix": "Awalan",
+      "covers": "Yang dicakupnya"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definisi agen, pengikatan salurannya, percakapan, daftar tugas, dan statusnya.",
+        "family": "Agen"
+      },
+      "approvals": {
+        "covers": "Antrean tindakan yang tidak boleh diambil agen secara sepihak, dan satu panggilan untuk menyelesaikannya.",
+        "family": "Persetujuan"
+      },
+      "audit": {
+        "covers": "Jejak audit organisasi yang berantai hash, dengan endpoint verifikasi. Pemilik dan admin.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Masuk, pembaruan, keluar, identitas saat ini, dan sesi milik seseorang.",
+        "family": "Autentikasi"
+      },
+      "calls": {
+        "covers": "Panggilan dalam saluran, serta sesi asisten suara, transkrip, dan token perangkat.",
+        "family": "Panggilan dan suara"
+      },
+      "channels": {
+        "covers": "Model percakapan: saluran menampung utas, utas menampung pesan, dan balasan bersarang di bawah akar.",
+        "family": "Saluran dan utas"
+      },
+      "connectedTools": {
+        "covers": "Server MCP yang dipanggil instans ini. Lihat <mcp>MCP dan alat terhubung</mcp>.",
+        "family": "Alat terhubung"
+      },
+      "cost": {
+        "covers": "Pencatatan token dan biaya, anggaran, dan waktu eksekusi; secara terpisah, kredit dan isi ulang saldo. Pemilik dan admin.",
+        "family": "Biaya dan penggunaan"
+      },
+      "executors": {
+        "covers": "Komputer tempat agen bekerja, lingkungannya, dan saluran tempat Nessie Computer terhubung.",
+        "family": "Komputer"
+      },
+      "health": {
+        "covers": "Keaktifan dan kesiapan, keduanya publik. <code>/api/health/ready</code> juga memeriksa basis data.",
+        "family": "Kesehatan"
+      },
+      "knowledge": {
+        "covers": "Ruang berisi halaman dan berkas berversi, dengan komentar, tautan balik, dan pencarian.",
+        "family": "Pengetahuan"
+      },
+      "mail": {
+        "covers": "Kotak surat terhubung, kotak surat agen, dan draf yang ditulis agen untuk disetujui seseorang.",
+        "family": "Email"
+      },
+      "organisation": {
+        "covers": "Administrasi penyewa, tim, dan keanggotaan, termasuk undangan.",
+        "family": "Organisasi dan tim"
+      },
+      "projects": {
+        "covers": "Pelacakan pekerjaan: papan dan kolom di bawah sebuah proyek, tugas di atasnya, dan iterasi atas semua itu.",
+        "family": "Proyek dan papan"
+      },
+      "runs": {
+        "covers": "Eksekusi agen yang sedang berjalan: batalkan, lanjutkan, mulai ulang, ikat ke komputer.",
+        "family": "Eksekusi"
+      },
+      "search": {
+        "covers": "Pencarian pesan, untuk seluruh organisasi atau dibatasi pada satu saluran.",
+        "family": "Pencarian"
+      },
+      "secrets": {
+        "covers": "Penyimpanan kredensial hanya-tulis dengan izin eksplisit, dan nilai konfigurasi yang berlapis.",
+        "family": "Rahasia dan pengaturan"
+      },
+      "triggers": {
+        "covers": "Jadwal dan webhook yang memulai pekerjaan agen, beserta riwayat pemicuannya.",
+        "family": "Pemicu"
+      },
+      "uploads": {
+        "covers": "Unggah berkas terlebih dahulu, lalu tautkan id yang dikembalikan ke sebuah pesan.",
+        "family": "Unggahan"
+      }
+    },
+    "rights": "Hak ditegakkan per rute, bukan per keluarga. Secara garis besar: log audit, buku besar biaya, aturan kebijakan, dan bidang kendali inferensi adalah permukaan untuk pemilik dan admin organisasi, sedangkan percakapan, proyek, pengetahuan, dan persetujuan terbuka bagi anggota mana pun dan dipersempit sesuai dengan apa yang benar-benar dapat dilihat anggota tersebut."
+  },
+  "examples": {
+    "heading": "Contoh lengkap",
+    "signIn": {
+      "heading": "Masuk dan simpan cookie pembaruan",
+      "intro": "Pada instans mode <code>local</code>, dengan kata sandi. Token akses kembali di badan respons; token pembaruan masuk ke cookie jar.",
+      "refresh": "Ketika token kedaluwarsa, tukarkan cookie dengan yang baru:",
+      "refreshed": "Responsnya berbentuk <code>{{shape}}</code> yang sama, dan cookie jar sekarang menyimpan token pembaruan yang sudah dirotasi."
+    },
+    "channels": {
+      "heading": "Daftar saluran yang dapat Anda lihat",
+      "filters": "Tambahkan <code>?teamId=…</code> untuk mempersempit ke satu tim, atau <code>?includeArchived=true</code> untuk menyertakan saluran yang diarsipkan. <code>defaultThreadId</code> adalah tempat Anda memposting berikutnya."
+    },
+    "post": {
+      "heading": "Posting pesan",
+      "intro": "Pesan memerlukan setidaknya beberapa <code>content</code> atau setidaknya satu lampiran yang diunggah. Kirim <code>Idempotency-Key</code>, dan permintaan yang diulang akan diselesaikan menjadi pesan yang dibuat oleh percobaan pertama, bukan memposting salinan kedua.",
+      "created": "Pesan baru berupa <code>201</code>:",
+      "replay": "Pengulangan dengan kunci idempotensi yang sama dijawab <code>200</code> dengan pesan asli dan <code>pendingAgentInvites</code> yang kosong, karena percobaan pertama sudah melakukan pemberitahuan dan pengiriman yang dijelaskan oleh array tersebut.",
+      "refusals": "Dua penolakan pada rute ini perlu ditangani secara eksplisit. Konten yang melewati batas panjang chat menghasilkan <code>413 MESSAGE_TOO_LARGE</code>, dan respons yang tepat adalah mengunggah teks sebagai berkas. Konten yang secara struktur tampak seperti kredensial menghasilkan <code>422 SECRET_INTERCEPTED</code> — server menolak sebelum pesan disimpan, dikirim, atau dicatat, dan kredensial itu seharusnya berada di <code>/api/secrets</code>."
+    }
+  }
+}
