@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Para que servem os quadros",
+    "text": [
+      "Um quadro mostra o trabalho de um projeto como tickets em colunas, para que qualquer pessoa veja o que está à espera, o que está a avançar e o que está bloqueado. Um ticket é um trabalho com uma pessoa ou um agente responsável, e tudo o que diz respeito ao trabalho vive no ticket: a descrição, os ficheiros, os comentários, a lista de verificação."
+    ]
+  },
+  "where": {
+    "title": "Onde os encontrar",
+    "items": [
+      "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Quadros</strong>. Cada quadro aparece por baixo; o quadro predefinido do projeto abre primeiro.",
+      "Num telemóvel, abra o projeto; os quadros são uma faixa no topo do quadro.",
+      "<strong>Criar novo</strong> → <strong>Ticket</strong> adiciona um ticket a qualquer projeto e quadro, a partir de qualquer ponto da aplicação.",
+      "Pesquisar um ticket pelo título abre-o no respetivo quadro."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Precisa de um projeto; veja <projects>Projetos</projects>. Quem pode abrir um projeto pode ler os seus quadros. Alterar quadros, colunas, tipos, etiquetas e campos é para os membros do projeto e para os proprietários e administradores da organização."
+    ]
+  },
+  "boards": {
+    "title": "Quadros",
+    "text": [
+      "Um projeto pode ter vários quadros, por exemplo um por equipa ou um por tipo de trabalho. Cada quadro tem as suas próprias colunas, tipos de ticket e etiquetas, e apenas os tickets que lá foram colocados."
+    ]
+  },
+  "createBoard": {
+    "title": "Criar um quadro",
+    "steps": [
+      "Na lista de Projetos, escolha <strong>+</strong> ao lado de <strong>Quadros</strong>. Também pode usar <strong>Configurar</strong> → <strong>Novo quadro…</strong> em qualquer quadro, ou <strong>Novo quadro</strong> em <strong>Definições</strong> → <strong>Quadros</strong> do projeto.",
+      "Dê-lhe um <strong>Nome</strong> e, se quiser, um ícone. O ícone é a forma como o quadro aparece na lista de Projetos.",
+      "Em <strong>Colunas</strong>, comece com as colunas predefinidas ou copie as colunas de outro quadro.",
+      "Escolha <strong>Criar quadro</strong>. O novo quadro abre-se."
+    ]
+  },
+  "boardSettings": {
+    "title": "Definições do quadro",
+    "text": [
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre."
+    ]
+  },
+  "columns": {
+    "title": "Colunas",
+    "text": [
+      "Cada coluna pertence a uma fase: <strong>A fazer</strong>, <strong>Em curso</strong>, <strong>Revisão</strong> ou <strong>Concluído</strong>. A fase é aquilo que o estado de um ticket segue, por isso os agentes e as aprovações continuam a funcionar, seja qual for o nome que dê à coluna."
+    ],
+    "steps": [
+      "Abra <strong>Definições do quadro…</strong> → <strong>Colunas</strong>.",
+      "Para adicionar uma, escreva um nome ao lado de <strong>Adicionar coluna</strong>, escolha a sua fase e escolha <strong>Adicionar coluna</strong>. Um emoji é opcional.",
+      "Mude o nome de uma coluna editando-o; mova-a com as setas; altere a sua fase com o menu ao lado.",
+      "<strong>Eliminar</strong> remove uma coluna. Os seus tickets passam para a primeira coluna da mesma fase; nenhum trabalho é eliminado."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arquivar, mover ou eliminar um quadro",
+    "text": [
+      "Em <strong>Definições do quadro…</strong> → <strong>Geral</strong>, escolha <strong>Eliminar quadro</strong> e decida o que acontece aos tickets:"
+    ],
+    "items": [
+      "<strong>Arquivar quadro</strong> mantém o quadro e os seus tickets como um arquivo só de leitura em <strong>Definições</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong>, e pára a sincronização e o trabalho agendado.",
+      "<strong>Mover para outro quadro</strong> move cada ticket e fonte ligada para o quadro que escolher, mantendo os seus estados, e depois elimina este quadro.",
+      "<strong>Eliminar todos os tickets</strong> elimina o quadro e todos os seus tickets, incluindo os comentários, após uma segunda confirmação. As questões no GitHub, no Jira, no Linear ou no Trello não são tocadas."
+    ],
+    "after": [
+      "Um projeto mantém sempre pelo menos um quadro. Quando remove o quadro predefinido, escolhe ao mesmo tempo o novo predefinido."
+    ]
+  },
+  "views": {
+    "title": "Vistas e filtros",
+    "text": [
+      "Os controlos no topo de um quadro mudam o que vê, nunca o próprio trabalho. Ficam guardados no endereço, para que uma ligação que partilhe abra a mesma vista."
+    ],
+    "items": [
+      "<strong>Configurar</strong> → <strong>Cartões</strong>, <strong>Linhas</strong> ou <strong>Lista</strong>. Cartões mostra os tickets nas suas colunas. Linhas mostra uma linha por cartão. Lista mostra todos os tickets numa só lista, com os tickets de cada épico por baixo; <strong>Recolher tudo</strong> e <strong>Expandir tudo</strong> dobram os épicos.",
+      "O filtro de tipo (<strong>Todos os tipos</strong>) mostra um tipo de ticket, ou os tickets <strong>Sem tipo</strong>.",
+      "O filtro de responsável (<strong>Todos os responsáveis</strong>) mostra <strong>As minhas questões</strong>, <strong>Não atribuídos</strong> ou os tickets de uma pessoa ou de um agente.",
+      "<strong>Configurar</strong> → <strong>Mostrar arquivados</strong> acrescenta uma última coluna com o trabalho cancelado, falhado e arquivado."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Criar um ticket",
+    "steps": [
+      "No quadro, escolha <strong>Nova tarefa</strong>. A partir de outro ponto, use <strong>Criar novo</strong> → <strong>Ticket</strong> e escolha o projeto e o quadro.",
+      "Escreva um <strong>Título</strong>. Tudo o resto é opcional: um <strong>Resumo</strong>, uma <strong>Descrição</strong> (cole ou arraste imagens para lá), o <strong>Tipo</strong>, o <strong>Épico</strong>, a <strong>Prioridade</strong>, o <strong>Responsável</strong>, o <strong>Prazo</strong>, as <strong>Etiquetas</strong> e quaisquer campos personalizados.",
+      "Escolha <strong>Criar tarefa</strong>. O ticket aparece na primeira coluna do quadro."
+    ],
+    "after": [
+      "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez."
+    ]
+  },
+  "assign": {
+    "title": "Atribua-o a uma pessoa ou a um agente",
+    "text": [
+      "Abra o ticket e escolha o <strong>Responsável</strong>. A lista inclui pessoas e agentes. Uma pessoa vê o ticket em <strong>O seu trabalho</strong> na visão geral do projeto, e a entrada <strong>Quadros</strong> conta-o. Um agente começa num ticket quando o quadro tem um fluxo de trabalho para ele; veja <agents>Agentes no quadro</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Mover um ticket",
+    "text": [
+      "Arraste um cartão para outra coluna, ou altere a <strong>Coluna</strong> no ticket. O estado do ticket segue a fase da coluna. Arraste um cartão para cima de outro cartão para colocar ambos no mesmo épico."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comentários, ficheiros, documentos e etiquetas",
+    "text": [
+      "Clique num cartão para o abrir. Cada campo é guardado à medida que o altera."
+    ],
+    "items": [
+      "<strong>Comentários</strong>: escreva na caixa em baixo e escolha <strong>Publicar</strong>. <strong>Anexar</strong> acrescenta um ficheiro, como documento ou como anexo. Os seus próprios comentários podem ser editados ou eliminados a partir do menu.",
+      "<strong>Anexos</strong>: <strong>Carregar ficheiro</strong>, ou arraste ficheiros para a lista. Remover um ficheiro marca-o como removido, com o seu nome e um motivo opcional; continua a poder ser transferido.",
+      "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou uma <strong>Nova folha de cálculo</strong> que pertença ao ticket.",
+      "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro."
+    ]
+  },
+  "checklist": {
+    "title": "Listas de verificação",
+    "text": [
+      "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam."
+    ],
+    "steps": [
+      "Abra o ticket e escolha o separador <strong>Lista de verificação</strong>.",
+      "Dê um título à lista e escolha <strong>Criar lista de verificação</strong>.",
+      "Escreva cada passo e escolha <strong>Adicionar passo</strong>. <strong>Editar passo</strong> acrescenta instruções; as setas reordenam; <strong>Remover</strong> elimina um passo.",
+      "Assinale um passo quando estiver concluído, e escreva o resultado por baixo."
+    ]
+  },
+  "finish": {
+    "title": "Concluir, arquivar ou cancelar",
+    "items": [
+      "Um ticket está concluído quando chega a uma coluna <strong>Concluído</strong>.",
+      "<strong>Configurar</strong> → <strong>Arquivar todos os concluídos</strong> ou <strong>Arquivar os mais antigos do que uma semana</strong> tira os tickets concluídos de Concluído. Continuam concluídos e voltam com <strong>Mostrar arquivados</strong>, onde <strong>Desarquivar</strong> devolve um.",
+      "<strong>Cancelar tarefa</strong>, na parte inferior de um ticket, retira-o do quadro. Um ticket cancelado ou falhado pode ser reposto com <strong>Restaurar</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipos de ticket e épicos",
+    "text": [
+      "Um tipo de ticket diz o que é um ticket: um erro, uma funcionalidade, um trabalho de design. Cada quadro tem os seus próprios tipos; um novo quadro começa com Erro, Funcionalidade e Épico. Faça a gestão em <strong>Definições do quadro…</strong> → <strong>Tipos</strong>: <strong>Novo tipo</strong> acrescenta um com um nome, cor e marca, e cada tipo pode ser renomeado, recolorido, reordenado ou eliminado. Eliminar um tipo pergunta qual o tipo que os seus tickets devem passar a ter."
+    ]
+  },
+  "epics": {
+    "title": "Épicos",
+    "text": [
+      "Um épico é um ticket que contém outros tickets do mesmo quadro, para que um trabalho maior possa ser acompanhado como um só. Um tipo é um ticket normal ou um épico, escolhido quando o tipo é criado."
+    ],
+    "items": [
+      "Para colocar um ticket num épico, escolha o <strong>Épico</strong> no ticket, ou arraste o seu cartão para o cartão do épico.",
+      "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro.",
+      "Um épico não pode estar dentro de outro épico."
+    ]
+  },
+  "labels": {
+    "title": "Etiquetas",
+    "text": [
+      "As etiquetas são marcas para ordenar os tickets: uma loja, um cliente, uma equipa. Pertencem ao quadro. Adicione-as a partir de um ticket, ou em <strong>Definições do quadro…</strong> → <strong>Etiquetas</strong> com <strong>Nova etiqueta</strong>, onde cada uma pode ser renomeada, recolorida ou eliminada."
+    ]
+  },
+  "fields": {
+    "title": "Campos personalizados",
+    "text": [
+      "Os campos personalizados registam tudo o que um ticket precise para além do título, da prioridade e do prazo, como um orçamento, uma loja ou uma ligação. Pertencem ao projeto, por isso um ticket tem os mesmos campos em todos os quadros."
+    ],
+    "steps": [
+      "Abra <strong>Definições</strong> → <strong>Campos</strong> do projeto, ou <strong>Gerir campos…</strong> em qualquer ticket.",
+      "Escreva um nome ao lado de <strong>Adicionar campo</strong>, escolha o seu tipo — <strong>Texto</strong>, <strong>Número</strong>, <strong>Data</strong>, <strong>Ligação</strong>, <strong>Escolha</strong>, <strong>Escolha múltipla</strong> ou <strong>Pessoa</strong> — e escolha <strong>Adicionar campo</strong>.",
+      "Para uma escolha, acrescente as opções. Ative <strong>Mostrar no cartão</strong> para ver o valor no quadro."
+    ],
+    "after": [
+      "O tipo de um campo não pode mudar depois de existir; adicione um campo novo. Eliminar um campo remove o seu valor de todos os tickets do projeto."
+    ]
+  },
+  "agents": {
+    "title": "Agentes no quadro",
+    "text": [
+      "Os agentes trabalham os tickets da mesma forma que as pessoas: leem o ticket e os documentos do projeto, comentam, anexam o que produzem, assinalam a lista de verificação e movem o cartão. O que os inicia é um fluxo de trabalho no quadro, escrito uma vez em palavras simples.",
+      "O trabalho de tickets que corre nos seus computadores, como a programação, está descrito em <development>Desenvolvimento</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Configurar um fluxo de trabalho com o Gestor de Projetos",
+    "steps": [
+      "Abra o quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>.",
+      "Em <strong>Geral</strong>, em <strong>Gestor de Projetos</strong>, escolha <strong>Configurar com o Gestor de Projetos</strong>. A sua conversa privada com o Gestor de Projetos abre-se, já a conhecer o quadro.",
+      "Diga-lhe que tickets os agentes devem pegar e como: por exemplo, «quando um ticket de Design é atribuído ao Redator, escreva o texto e mova-o para Revisão», ou «qualquer ticket que chegue a A fazer neste quadro vai para o Pesquisador de fornecedores».",
+      "O Gestor de Projetos configura o fluxo de trabalho e diz-lhe o que guardou."
+    ],
+    "after": [
+      "Uma coluna cujos tickets um agente pega mostra <strong>Fluxo de trabalho do agente</strong> e o nome do agente. Um cartão em que um agente está a trabalhar mostra-o, e o ticket mostra o progresso do agente. Mover o ticket para Concluído, ou reatribuí-lo, termina o trabalho do agente nele. Só uma ação de uma pessoa no quadro inicia trabalho novo; um agente nunca se inicia a si próprio."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>A fazer</strong>, <strong>Em curso</strong>, <strong>Revisão</strong>, <strong>Concluído</strong>: as quatro fases a que uma coluna pode pertencer.",
+      "<strong>Prioridade</strong>: <strong>Baixa</strong>, <strong>Média</strong>, <strong>Alta</strong> ou <strong>Urgente</strong>.",
+      "Quadro <strong>predefinido</strong>: o quadro em que o projeto abre, e onde caem os tickets criados sem quadro.",
+      "<strong>Arquivado</strong>: trabalho concluído retirado de Concluído, ou um quadro mantido só de leitura.",
+      "<strong>À espera de aprovação</strong>: um agente pediu a uma pessoa que aprovasse um passo antes de avançar."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um quadro mostra até 500 tickets, os atualizados mais recentemente primeiro, e indica quando há mais.",
+      "Os tickets são cancelados ou arquivados, não eliminados um a um. Eliminar todos os tickets de um quadro é uma escolha em <strong>Eliminar quadro</strong>.",
+      "Um ticket fica no seu quadro. Para mover todos os tickets para outro quadro, use <strong>Mover para outro quadro</strong> ao remover um quadro.",
+      "As etiquetas e os tipos pertencem a um quadro; os campos personalizados pertencem ao projeto inteiro.",
+      "O trabalho vindo do GitHub, do Jira, do Linear ou do Trello também pode aparecer num quadro; veja <sources>Ligar o GitHub, o Jira, o Linear ou o Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Um quadro chamado Quadro de lançamento com quatro colunas, A fazer, Em curso, Revisão e Concluído. Os cartões mostram o seu tipo, as etiquetas, um orçamento, o responsável — uma pessoa ou um agente, como o Redator —, o número de comentários e os prazos. Épicos como Fotografia do menu agrupam os seus tickets em cada coluna.",
+      "caption": "Um quadro na vista Cartões. Os épicos agrupam os seus tickets em cada coluna."
+    },
+    "phone": {
+      "alt": "O mesmo quadro num telemóvel: o nome do quadro, Nova tarefa, uma faixa com os dois quadros e os cartões da coluna A fazer.",
+      "caption": "Num telemóvel, os quadros são uma faixa no topo."
+    },
+    "newBoard": {
+      "alt": "A janela Novo quadro com um campo Nome e ícone, uma escolha em Colunas definida para Começar com as colunas predefinidas, e um botão Criar quadro.",
+      "caption": "A criar um quadro."
+    },
+    "columns": {
+      "alt": "O separador Colunas das definições do quadro: A fazer, Em curso, Revisão e Concluído, cada uma com um emoji, um nome, uma fase e Eliminar, e uma linha para adicionar uma coluna.",
+      "caption": "Definições do quadro → Colunas."
+    },
+    "list": {
+      "alt": "A vista Lista: cada ticket numa linha com o seu tipo, coluna, responsável, prioridade e prazo; os tickets dos épicos Alergénios e Fotografia do menu estão indentados por baixo deles.",
+      "caption": "A vista Lista coloca os tickets de cada épico por baixo do respetivo épico."
+    },
+    "ticket": {
+      "alt": "Um ticket aberto, Escrever as descrições do menu: título, resumo, descrição, documentos, um PDF anexado e comentários da Maya, do agente Redator e do Tom; à direita, o seu tipo, épico, prioridade, responsável Redator, prazo, coluna, etiquetas e campos personalizados.",
+      "caption": "Um ticket atribuído a um agente, com a conversa sobre ele."
+    },
+    "checklist": {
+      "alt": "O separador Lista de verificação do ticket, intitulado Texto do menu, com quatro passos; os dois primeiros estão assinalados e têm notas sobre o que foi encontrado.",
+      "caption": "Uma lista de verificação, com dois passos concluídos."
+    },
+    "fields": {
+      "alt": "Os campos personalizados do projeto: Orçamento (€) como número, Loja como escolha com Harbour Street, Old Town e Ambas as lojas, e Folha de receitas como ligação, cada um com um interruptor Mostrar no cartão.",
+      "caption": "Definições → Campos."
+    },
+    "projectManager": {
+      "alt": "O separador Geral das definições do quadro, com o nome e o ícone do quadro, uma nota a indicar que este é o quadro predefinido, a secção do Gestor de Projetos com um botão Configurar com o Gestor de Projetos, e Eliminar quadro.",
+      "caption": "Definições do quadro → Geral, onde está o Gestor de Projetos."
+    }
+  }
+}
