@@ -42,7 +42,7 @@
       "Bir görevi CTO’ya atayın ya da iş akışının aldığı bir sütuna taşıyın. İş orada ve o andan itibaren başlar: sütun <strong>Ajan iş akışı: CTO</strong> gösterir ve görev, ajanı, durumunu ve ne zaman başladığını gösterir.",
       "Ajan, kullanabileceği bilgisayarlardan birinde bir kodlama oturumu açar. Hemen <strong>Dev</strong>’de görünür."
     ],
-    "rules": "Yeni iş yalnızca bir kişi bir görevi atadığında ya da alma sütununa taşıdığında başlar. Bir ajanın kendisinin oluşturduğu ya da taşıdığı görevler iş başlatmaz; bu yüzden CTO’nun yazdığı bir plan sizi bekler. Görevi Tamamlandı’ya — ya da iş akışının adını verdiği son sütuna — taşımak işi bitirir. Bir iş akışını ajanın sayfasından da kurabilirsiniz: <strong>Tetikleyiciler → Yeni tetikleyici → Görev değişikliği</strong>.",
+    "rules": "Yeni iş yalnızca bir kişi bir görevi atadığında ya da alma sütununa taşıdığında başlar. Bir ajanın kendisinin oluşturduğu ya da taşıdığı görevler iş başlatmaz; bu yüzden CTO’nun yazdığı bir plan sizi bekler. Görevi Tamamlandı’ya — ya da iş akışının adını verdiği son sütuna — taşımak işi bitirir. Bir iş akışını ajanın sayfasından da kurabilirsiniz: <strong>Zamanlama → Tetikleyiciyi kendiniz ekleyin → Görev değişikliği</strong>.",
     "computers": "Her çalıştırma, ajanın kullanabileceği her kullanılabilir bilgisayara sunulur. Hiçbiri çevrimiçi değilse, ajan iş akışının söylediği gibi başka birini seçebilir ya da daha sonra tekrar bakabilir. CTO ile kendi sohbetinizde, bilgisayarlarından birinde bir şey yapmasını da doğrudan isteyebilirsiniz; bir görev gerekmez."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
-    "assistant": "İsteğiniz, Kişisel Asistan’ınızın sohbetinde kendi iletiniz olarak görünür ve asistan orada yanıt verir. Önce onayınıza ihtiyaç duyarsa, iletişim kutusu bunu söyler ve sohbete bağlanır. Codex başlamadıysa, iletişim kutusu nedenini söyler ve asistan sohbette açıklar.",
+    "assistant": "İsteğiniz, Kişisel Asistan’ınızın sohbetinde kendi iletiniz olarak görünür ve asistan orada yanıt verir. Asistanın Codex’i başlatabilmesi için kullanılabilir bir modele ihtiyacı var; seçilen yerel sunucu çevrimdışıysa, bağlantıyı onarmak için asistanın Ayarlar → Model bölümünü açın. Önce onayınıza ihtiyaç duyarsa, iletişim kutusu bunu söyler ve sohbete bağlanır. Codex başlamadıysa, iletişim kutusu nedenini söyler ve asistan sohbette açıklar.",
     "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil."
   },
   "answer": {

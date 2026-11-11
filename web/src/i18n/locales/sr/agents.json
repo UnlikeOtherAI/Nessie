@@ -18,7 +18,7 @@
   "access": {
     "title": "Samo pristup koji mu date",
     "text": "Agent podrazumevano ne dopire dalje od Nessie-ovih sopstvenih alata. Vi uključujete aplikacije koje sme da koristi, da li sme da koristi pregledač tima, računare na kojima sme da radi i da li ima imejl adresu. Svaki prekidač se čuva čim ga pritisnete, a <strong>Proveri pristup</strong> jednostavnim rečima objašnjava čemu agent može da pristupi i zašto.",
-    "figureAlt": "Kartica Pristup kod agenta sa prekidačem za svaki alat i aplikaciju",
+    "figureAlt": "Kartica Pristup kod agenta, otvorena iz kartice Napredno, sa prekidačem za svaki alat i aplikaciju",
     "link": "Pogledajte <guide>izbor onoga što sme da koristi</guide> i <browsers>agente sa pregledačima</browsers>."
   },
   "where": {

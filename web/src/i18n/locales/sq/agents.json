@@ -18,7 +18,7 @@
   "access": {
     "title": "Vetëm qasjen që i jepni",
     "text": "Një agjent nuk arrin asgjë si parazgjedhje përveç mjeteve të vetë Nessie. Ju aktivizoni aplikacionet që mund t’i përdorë, nëse mund të përdorë shfletuesin e ekipit, kompjuterët ku mund të punojë dhe nëse ka një adresë emaili. Çdo ndërrues ruhet sapo e shtypni, dhe <strong>Kontrollo qasjen</strong> shpjegon me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
-    "figureAlt": "Skeda Qasja e një agjenti me një ndërrues për çdo mjet dhe aplikacion",
+    "figureAlt": "Skeda Qasja e një agjenti, e hapur nga skeda Të avancuara, me një ndërrues për çdo mjet dhe aplikacion",
     "link": "Shihni <guide>zgjidhni çfarë mund të përdorë</guide> dhe <browsers>agjentët me shfletues</browsers>."
   },
   "where": {

@@ -51,7 +51,7 @@
     "steps": [
       "<strong>Kimin yapay zekâ modelleri</strong> altında kuruluşunuz seçiliyken <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açın.",
       "<strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong> altında <strong>İnsanların kendi bilgisayarlarında yapay zekâ kullanmasına izin ver</strong>’i açın. Şimdi <strong>Herkes için açık</strong> yazar.",
-      "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>Tüm ekipler için kilitle</strong>’yi de açın."
+      "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>İnsanların kendi bilgisayarlarındaki yapay zekâyı tüm ekipler için kilitle</strong>’yi de açın."
     ],
     "after": [
       "Yalnızca o ekip için ayarlamak üzere <strong>Kimin yapay zekâ modelleri</strong> altından bir ekip seçin. Bir ekip, kuruluşun kapattığını açamaz; kilitli bir kuruluş tarafından ayarlanan bir ekip <strong>Kuruluş tarafından kilitlendi</strong> gösterir."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Çevrimdışı",
-        "meaning": "Nessie Computer ya da model sunucusu yanıt vermiyor. O bilgisayarda Nessie Computer’ı açın ve sunucunun çalıştığını kontrol edin."
+        "meaning": "Nessie Computer ya da model sunucusu yanıt vermiyor. Kısa süreli bir bağlantı kesintisi, bilgisayar ve model sunucusuna yeniden erişilebildiğinde kendiliğinden düzelir; yeniden bağlanmanız ya da modeli yeniden seçmeniz gerekmez. Çevrimdışı kalmaya devam ederse, o bilgisayarda Nessie Computer’ı açın ve sunucunun çalıştığını kontrol edin."
       },
       {
         "term": "Bildirilen model yok",

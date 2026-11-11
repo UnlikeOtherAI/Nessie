@@ -18,7 +18,7 @@
   "access": {
     "title": "Samo dostop, ki mu ga dodelite",
     "text": "Agent privzeto ne doseže ničesar razen Nessiejevih lastnih orodij. Vklopite aplikacije, ki jih sme uporabljati, ali sme uporabljati brskalnik ekipe, računalnike, na katerih sme delati, in ali ima e-poštni naslov. Vsako stikalo se shrani, ko ga pritisnete, <strong>Preveri dostop</strong> pa z lastnimi besedami pojasni, kaj lahko doseže in zakaj.",
-    "figureAlt": "Zavihek Dostop agenta s stikalom za vsako orodje in aplikacijo",
+    "figureAlt": "Zavihek Dostop agenta, odprt iz zavihka Napredno, s stikalom za vsako orodje in aplikacijo",
     "link": "Glejte <guide>izbiro, kaj sme uporabljati</guide> in <browsers>agente z brskalnikom</browsers>."
   },
   "where": {

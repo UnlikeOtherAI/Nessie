@@ -42,7 +42,7 @@
       "Tilldela ett ärende till CTO:n, eller flytta det till en kolumn som arbetsflödet plockar från. Arbetet startar där: kolumnen visar <strong>Agentarbetsflöde: CTO</strong>, och ärendet visar agenten, dess status och när den började.",
       "Agenten öppnar en kodsession på en av de datorer den får använda. Den visas i <strong>Dev</strong> direkt."
     ],
-    "rules": "Nytt arbete startar bara när en person tilldelar ett ärende eller flyttar det till en kolumn för uppplockning. Ärenden som en agent skapar eller flyttar själv startar inget arbete, så en plan som CTO:n skriver väntar på dig. Att flytta ärendet till Klar — eller den slutkolumn som arbetsflödet anger — avslutar arbetet. Du kan också sätta upp ett arbetsflöde från agentens sida: <strong>Utlösare → Ny utlösare → Ärendeändring</strong>.",
+    "rules": "Nytt arbete startar bara när en person tilldelar ett ärende eller flyttar det till en kolumn för uppplockning. Ärenden som en agent skapar eller flyttar själv startar inget arbete, så en plan som CTO:n skriver väntar på dig. Att flytta ärendet till Klar — eller den slutkolumn som arbetsflödet anger — avslutar arbetet. Du kan också sätta upp ett arbetsflöde från agentens sida: <strong>Schema → Lägg till en utlösare själv → Ärendeändring</strong>.",
     "computers": "Varje körning erbjuds varje tillgänglig dator som agenten får använda. Om ingen är online kan agenten välja en annan eller kolla igen senare, enligt vad dess arbetsflöde säger. I din egen konversation med CTO:n kan du också bara be den göra något på en av dess datorer; inget ärende behövs."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
-    "assistant": "Din förfrågan visas i din personliga assistents konversation som ditt eget meddelande, och assistenten svarar där. Om den behöver ditt godkännande först säger dialogen det och länkar till konversationen. Om Codex inte startade säger dialogen varför, och assistenten förklarar det i konversationen.",
+    "assistant": "Din förfrågan visas i din personliga assistents konversation som ditt eget meddelande, och assistenten svarar där. Assistenten behöver en tillgänglig modell innan den kan starta Codex; om dess valda lokala värd är offline öppnar du assistentens Inställningar → Modell för att laga anslutningen. Om den behöver ditt godkännande först säger dialogen det och länkar till konversationen. Om Codex inte startade säger dialogen varför, och assistenten förklarar det i konversationen.",
     "before": "Din personliga assistent måste få använda datorn: på datorns sida öppnar du <strong>Agenter</strong> och slår på den. Om <strong>Ny session</strong> saknas säger sidan i stället varför — till exempel att datorn är offline eller pausad, eller att Codex inte är konfigurerat på den."
   },
   "answer": {

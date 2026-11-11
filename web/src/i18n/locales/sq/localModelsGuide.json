@@ -51,7 +51,7 @@
     "steps": [
       "Hapni <strong>Admin</strong> › <strong>Modelet e IA-së</strong>, me organizatën tuaj të zgjedhur te <strong>Të cilit modelet e IA-së</strong>.",
       "Te <strong>IA te kompjuterat e vetë njerëzve</strong>, ndizni <strong>Lejo njerëzit të përdorin IA në kompjuterat e tyre</strong>. Tani shkruan <strong>Të ndezur për të gjithë</strong>.",
-      "Për të mos e lejuar çdo ekip ta ndryshojë vetë, ndizni edhe <strong>Kyç për çdo ekip</strong>."
+      "Për të mos e lejuar çdo ekip ta ndryshojë vetë, ndizni edhe <strong>Kyç IA te kompjuterat e vetë njerëzve për çdo ekip</strong>."
     ],
     "after": [
       "Zgjidhni një ekip te <strong>Të cilit modelet e IA-së</strong> për ta vendosur vetëm për atë ekip. Një ekip nuk mund të ndezë atë që organizata e fiku, dhe një ekip i vendosur nga një organizatë e kyçur shfaq <strong>E kyçur nga organizata</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Jashtë linje",
-        "meaning": "Nessie Computer ose serveri i modelit nuk po përgjigjet. Hapni Nessie Computer në atë kompjuter dhe kontrolloni që serveri punon."
+        "meaning": "Nessie Computer ose serveri i modelit nuk po përgjigjet. Një ndërprerje e shkurtër lidhjeje rikthehet automatikisht kur kompjuteri dhe serveri i modelit janë përsëri të arritshëm; nuk keni nevojë të rilidhni ose të zgjidhni modelin përsëri. Nëse mbetet jashtë linje, hapni Nessie Computer në atë kompjuter dhe kontrolloni që serveri punon."
       },
       {
         "term": "Asnjë model i raportuar",

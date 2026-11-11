@@ -51,7 +51,7 @@
     "steps": [
       "Öppna <strong>Admin</strong> › <strong>AI-modeller</strong>, med din organisation vald under <strong>Vems AI-modeller</strong>.",
       "Under <strong>AI på människors egna datorer</strong> slår du på <strong>Låt personer använda AI på sina egna datorer</strong>. Det står nu <strong>På för alla</strong>.",
-      "För att hindra varje team från att ändra det för sig självt, slå också på <strong>Lås för alla team</strong>."
+      "För att hindra varje team från att ändra det för sig självt, slå också på <strong>Lås AI på människors egna datorer för alla team</strong>."
     ],
     "after": [
       "Välj ett team under <strong>Vems AI-modeller</strong> för att bara ställa in det för det teamet. Ett team kan inte slå på det organisationen stängt av, och ett team som ställts in av en låst organisation visar <strong>Låst av organisationen</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer eller modellservern svarar inte. Öppna Nessie Computer på den datorn och kontrollera att servern körs."
+        "meaning": "Nessie Computer eller modellservern svarar inte. Ett kort anslutningsavbrott återhämtar sig automatiskt när datorn och modellservern åter går att nå; du behöver inte ansluta igen eller välja modellen igen. Om den fortfarande är offline öppnar du Nessie Computer på den datorn och kontrollerar att servern körs."
       },
       {
         "term": "Inga modeller rapporterade",

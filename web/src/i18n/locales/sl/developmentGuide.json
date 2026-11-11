@@ -42,7 +42,7 @@
       "Nalogo dodelite CTO-ju ali jo premaknite v stolpec, iz katerega jo prevzame delovni tok. Delo se tam začne: stolpec prikaže <strong>Delovni tok agenta: CTO</strong>, naloga pa agenta, njegovo stanje in čas začetka.",
       "Agent odpre sejo kodiranja na enem od računalnikov, ki jih sme uporabljati. Takoj se prikaže v <strong>Razvoju</strong>."
     ],
-    "rules": "Novo delo se začne samo tedaj, ko oseba dodeli nalogo ali jo premakne v stolpec za prevzem. Naloge, ki jih agent ustvari ali premakne sam, ne sprožijo dela, zato načrt, ki ga napiše CTO, počaka na vas. Premik naloge v Opravljeno – ali končni stolpec, ki ga navede delovni tok – konča delo. Delovni tok lahko nastavite tudi na strani agenta: <strong>Sprožilci → Nov sprožilec → Sprememba naloge</strong>.",
+    "rules": "Novo delo se začne samo tedaj, ko oseba dodeli nalogo ali jo premakne v stolpec za prevzem. Naloge, ki jih agent ustvari ali premakne sam, ne sprožijo dela, zato načrt, ki ga napiše CTO, počaka na vas. Premik naloge v Opravljeno – ali končni stolpec, ki ga navede delovni tok – konča delo. Delovni tok lahko nastavite tudi na strani agenta: <strong>Urnik → Dodaj sprožilec sami → Sprememba naloge</strong>.",
     "computers": "Vsak zagon se ponudi vsakemu razpoložljivemu računalniku, ki ga sme agent uporabljati. Če nobeden ni na spletu, lahko agent izbere drugega ali pa preveri pozneje, kot določa njegov delovni tok. V svojem pogovoru s CTO-jem ga lahko tudi samo prosite, naj nekaj naredi na enem od njegovih računalnikov; naloga ni potrebna."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Opišite nalogo pod <strong>Kaj naj naredi Codex?</strong> in pritisnite <strong>Začni</strong>.",
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
-    "assistant": "Vaša zahteva se prikaže v pogovoru z osebnim pomočnikom kot vaše lastno sporočilo, pomočnik pa tam odgovori. Če najprej potrebuje vašo odobritev, pogovorno okno to pove in povezuje do pogovora. Če se Codex ni zagnal, pogovorno okno pove zakaj, pomočnik pa razloži v pogovoru.",
+    "assistant": "Vaša zahteva se prikaže v pogovoru z osebnim pomočnikom kot vaše lastno sporočilo, pomočnik pa tam odgovori. Pomočnik potrebuje na voljo model, preden lahko zažene Codex; če je izbrani lokalni gostitelj nedosegljiv, odprite Nastavitve → Model pomočnika in popravite povezavo. Če najprej potrebuje vašo odobritev, pogovorno okno to pove in povezuje do pogovora. Če se Codex ni zagnal, pogovorno okno pove zakaj, pomočnik pa razloži v pogovoru.",
     "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen."
   },
   "answer": {
