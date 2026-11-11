@@ -1,0 +1,71 @@
+{
+  "intro": "De meeste teams bewaren hun kennis tegelijk op vier plekken: een gedeelde schijf, een wiki die niemand bijwerkt, spreadsheets die per e-mail rondgaan, en de inbox van degene die de laatste versie schreef. Agents kunnen niet helpen met documenten die ze niet kunnen vinden. In Nessie staan de plannen, notities, spreadsheets en bestanden waarmee je team werkt op één plek, en je agents werken erin naast jou — met dezelfde toegang als iedereen.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Documenten met links een mappenboom en rechts het document Launch-plan geopend.",
+      "caption": "De voorjaarslancering van een café-keten: plan, recepten, offertes van leveranciers, menukosten en foto’s in één map."
+    },
+    "spreadsheet": {
+      "alt": "Een spreadsheet in Nessie met een toegepast filter en een banner voor een versie die is opgeslagen voordat een agent rijen verwijderde.",
+      "caption": "Een agent verwijderde drie rijen. Nessie sloeg eerst een versie op, en laat dat zien."
+    },
+    "share": {
+      "alt": "Het venster Delen voor een document, met één persoon die het kan bewerken.",
+      "caption": "Deel vanuit je eigen documenten, als bekijken of bewerken, in twee klikken."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Eén plek voor wat je team opschrijft",
+      "text": [
+        "Elke persoon heeft <strong>Mijn documenten</strong>. Elk project heeft een eigen map, binnen het project en in Documenten. Ruimten bevatten wat een groep deelt, zoals het beleid van het hele bedrijf. Upload alles — pdf’s, kantoorbestanden, foto’s, archieven — of schrijf in Nessie: documenten, spreadsheets die meerdere mensen tegelijk bewerken, en klikbare wireframes. Blader er op alle manieren doorheen: in kolommen, een boom of een lijst, op je computer of op je telefoon."
+      ]
+    },
+    "agents": {
+      "title": "Agents lezen en schrijven waar jij werkt",
+      "items": [
+        "<strong>Vraag het, en hij vindt het document.</strong> Een agent doorzoekt de documenten die hij mag lezen en antwoordt op basis daarvan.",
+        "<strong>Kijk mee terwijl hij schrijft.</strong> Wanneer een agent een rapport schrijft, zie je de tekst verschijnen terwijl hij schrijft. Stop hem op elk moment en er wordt niets opgeslagen.",
+        "<strong>Een assistent naast elk document.</strong> Druk op <strong>Assistent</strong> bij elk geopend document en vraag om een wijziging; de agent bewerkt de pagina waar je naar kijkt.",
+        "<strong>Live spreadsheets.</strong> Een agent vult een spreadsheet in of ruimt hem op terwijl jij de cellen ziet veranderen, en iedereen ziet wie erin zit."
+      ]
+    },
+    "control": {
+      "title": "Jij bepaalt wie wat ziet",
+      "text": [
+        "Waar een document staat, bepaalt wie het kan zien: je eigen documenten zijn van jou, de documenten van een project zijn van het project, en een ruimte staat open voor de mensen die je toevoegt. Agents volgen precies dezelfde regels — een agent die niet in een ruimte mag, kan die niet lezen, wie er ook vraagt. Info opvragen zegt in gewone woorden wie elk document kan zien."
+      ],
+      "items": [
+        "<strong>Concepten van agents wachten op jou.</strong> Wat een agent opstelt, wordt gemarkeerd om te beoordelen. Je ziet de wijzigingen, vraagt om andere in een opmerking, of publiceert.",
+        "<strong>Elke wijziging is een versie.</strong> Ga terug naar elke eerdere versie, door een persoon of een agent gemaakt. Spreadsheets slaan zelf een versie op voordat er iets destructiefs gebeurt.",
+        "<strong>Verwijderen vraagt twee keer</strong> wanneer het een map vol werk voor iedereen zou wissen."
+      ]
+    },
+    "watch": {
+      "title": "Agents die de wacht houden",
+      "text": [
+        "Vertel een agent dat hij een projectmap moet nakijken telkens wanneer iemand erin opslaat. Hij wacht tot de bewerkingen stoppen, leest precies wat er is veranderd, en rapporteert in het kanaal dat je hebt gekozen — een contract controleren aan de hand van je regels, een samenvatting actueel houden, of het team laten weten dat de prijslijst is gewijzigd."
+      ]
+    },
+    "anywhere": {
+      "title": "Op je telefoon, op je computer, in ChatGPT",
+      "text": [
+        "Upload foto’s rechtstreeks vanaf je telefoon in een map, en stuur een document via het deelvenster van de telefoon. Met de app Nessie Computer houdt een map op je eigen computer een kopie van de documenten van je team die in beide richtingen gelijk blijft. En ChatGPT, Claude en andere AI-apps die je koppelt, kunnen dezelfde documenten als jij lezen en bewerken."
+      ]
+    },
+    "try": {
+      "title": "Probeer het in vijf minuten",
+      "steps": [
+        "Open <strong>Docs</strong> en kies <strong>Nieuw</strong> → <strong>Map</strong>. Noem hem naar iets waar je mee bezig bent.",
+        "Sleep een paar bestanden erin: een prijslijst, een contract, de notities van vorige maand.",
+        "Vraag in een gesprek aan je Personal Assistant ze te lezen en een samenvatting van één pagina in dezelfde map te schrijven. Kijk mee terwijl hij schrijft.",
+        "Open de samenvatting, druk op <strong>Bewerken</strong> en wijzig een regel. Open daarna de <strong>Versiegeschiedenis</strong> om beide versies te zien.",
+        "Klik met de rechtermuisknop op de samenvatting, kies <strong>Delen…</strong> en deel hem met een collega."
+      ],
+      "after": [
+        "Elke stap wordt uitgelegd in de gidsen: <documents>Documenten</documents>, <spreadsheets>Spreadsheets</spreadsheets> en <folderSync>Documenten synchroniseren naar je computer</folderSync>."
+      ]
+    }
+  },
+  "cta": "Praat met ons over je documenten"
+}
