@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolone",
     "text": [
-      "Svaka kolona pripada jednoj fazi: <strong>Za rad</strong>, <strong>U toku</strong>, <strong>Pregled</strong> ili <strong>Završeno</strong>. Faza je ono čemu status zadatka sledi, pa agenti i odobrenja nastavljaju da rade bez obzira na to kako nazovete kolonu."
+      "Prilagođene table koriste nazive kolona koje izaberete. Kontrole za fazu i mapiranje stanja izvora pojavljuju se samo kada tabla ima povezan izvor. Postojeći statusi zadataka i tokovi rada agenata čuvaju se kad preimenujete ili preuredite kolone. Redosled na ovom spisku je redosled sleva nadesno na tabli."
     ],
     "steps": [
       "Otvorite <strong>Podešavanja table…</strong> → <strong>Kolone</strong>.",
-      "Da dodate kolonu, ukucajte ime pored <strong>Dodaj kolonu</strong>, izaberite njenu fazu i izaberite <strong>Dodaj kolonu</strong>. Emoji je opcionalan.",
-      "Preimenujte kolonu menjanjem njenog imena; pomerajte je strelicama; menjajte njenu fazu preko menija pored nje.",
+      "Da dodate kolonu, ukucajte ime pored <strong>Dodaj kolonu</strong>, pa izaberite <strong>Dodaj kolonu</strong>. Emoji je opcionalan.",
+      "Preimenujte kolonu menjanjem njenog imena. Prevucite njenu ručicu sa tri linije gore ili dole da promenite redosled. Sa tastaturom, fokusirajte ručicu, pritisnite Space, koristite strelice gore i dole, pa pritisnite Space da je spustite. Escape otkazuje pomeranje.",
+      "Ako tabla ima povezan izvor, izaberite fazu svake kolone i spoljna stanja koja ona prikazuje. Izvori povezani sa drugim tablama ne dodaju kontrole mapiranja ovde; pogledajte <sources>Povezane izvore table</sources>.",
       "<strong>Obriši</strong> uklanja kolonu. Njeni zadaci prelaze u prvu kolonu iste faze; nijedan rad se ne briše."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Vrste zadataka i epici",
     "text": [
-      "Vrsta zadatka kaže šta je zadatak: greška, funkcija, posao dizajna. Svaka tabla ima sopstvene vrste; nova tabla počinje sa Greška, Funkcija i Epik. Njima upravljate u <strong>Podešavanja table…</strong> → <strong>Vrste</strong>: <strong>Nova vrsta</strong> dodaje jednu sa imenom, bojom i oznakom, a svaka vrsta može se preimenovati, obojiti, preurediti ili obrisati. Brisanje vrste pita koju vrstu njeni zadaci treba da preuzmu umesto nje."
+      "Vrsta zadatka kaže šta je zadatak: greška, funkcija, posao dizajna. Svaka tabla ima sopstvene vrste; nova tabla počinje sa Greška, Funkcija i Epik. Otvorite <strong>Podešavanja table…</strong> → <strong>Vrste</strong>. Izaberite olovku, dugme <strong>Izmeni</strong> pored vrste, promenite njeno ime, pa izaberite <strong>Sačuvaj</strong> ili <strong>Otkaži</strong>. Kontrole boje i oznake menjaju kako se vrsta prikazuje. Prevucite istu ručicu sa tri linije kao na kartici Kolone da preurediti vrste; tastaturne kontrole rade isto. To je redosled koji se prikazuje kada birate vrstu zadatka.",
+      "<strong>Nova vrsta</strong> dodaje jednu sa imenom, bojom i oznakom. Vrsta je ili standardni zadatak ili epik, a bira se pri pravljenju. Brisanje vrste pita koju vrstu njeni zadaci treba da preuzmu umesto nje."
     ]
   },
   "epics": {
