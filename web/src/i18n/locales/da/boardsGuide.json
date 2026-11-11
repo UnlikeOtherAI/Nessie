@@ -44,13 +44,14 @@
   "columns": {
     "title": "Kolonner",
     "text": [
-      "Hver kolonne hører til et trin: <strong>At gøre</strong>, <strong>I gang</strong>, <strong>Review</strong> eller <strong>Færdig</strong>. Trinnet er det, et tickets status følger, så agenter og godkendelser fortsætter med at virke, uanset hvad du kalder kolonnen."
+      "Brugerdefinerede tavler bruger de kolonnenavne, du vælger. Kontrolelementer til trin- og kildetilstandsmapping vises kun, når tavlen har en tilsluttet kilde. Eksisterende ticketstatusser og agentworkflows bevares, når du omdøber eller omarrangerer kolonner. Rækkefølgen på denne liste er venstre-til-højre-rækkefølgen på tavlen."
     ],
     "steps": [
       "Åbn <strong>Tavleindstillinger…</strong> → <strong>Kolonner</strong>.",
-      "For at tilføje en skriver du et navn ved siden af <strong>Tilføj kolonne</strong>, vælger dens trin og vælger <strong>Tilføj kolonne</strong>. En emoji er valgfri.",
-      "Omdøb en kolonne ved at redigere dens navn; flyt den med pilene; skift dens trin med menuen ved siden af.",
-      "<strong>Slet</strong> fjerner en kolonne. Dens tickets flytter til den første kolonne med samme trin; intet arbejde slettes."
+      "For at tilføje en skriver du et navn ved siden af <strong>Tilføj kolonne</strong>, og vælger derefter <strong>Tilføj kolonne</strong>. En emoji er valgfri.",
+      "Omdøb en kolonne ved at redigere dens navn. Træk dens håndtag med tre streger op eller ned for at ændre rækkefølgen. Med tastaturet: sæt fokus på håndtaget, tryk på mellemrum, brug op- og ned-pilene, og tryk derefter på mellemrum for at slippe det. Escape annullerer et flyt.",
+      "Hvis denne tavle har en tilsluttet kilde, skal du vælge hver kolonnes trin og de eksterne tilstande, den viser. Kilder tilsluttet andre tavler tilføjer ikke mapping-kontroller her; se <sources>Tilsluttede tavlekilder</sources>.",
+      "<strong>Slet</strong> fjerner en kolonne. Dens tickets flyttes til den første kolonne med samme trin; intet arbejde slettes."
     ]
   },
   "removeBoard": {
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tickettyper og epics",
     "text": [
-      "En tickettype siger, hvad et ticket er: en fejl, en funktion, et designjob. Hver tavle har sine egne typer; en ny tavle starter med Bug, Feature og Epic. Administrér dem under <strong>Tavleindstillinger…</strong> → <strong>Typer</strong>: <strong>Ny type</strong> tilføjer en med navn, farve og mærke, og hver type kan omdøbes, få ny farve, flyttes eller slettes. Når du sletter en type, spørges der, hvilken type dens tickets skal have i stedet."
+      "En tickettype siger, hvad et ticket er: en fejl, en funktion, et designjob. Hver tavle har sine egne typer; en ny tavle starter med Fejl, Funktion og Epic. Åbn <strong>Tavleindstillinger…</strong> → <strong>Typer</strong>. Vælg blyant-knappen <strong>Rediger</strong> ved siden af en type, ændr dens navn, og vælg derefter <strong>Gem</strong> eller <strong>Annuller</strong>. Farve- og mærkekontrollerne ændrer, hvordan den vises. Træk det samme håndtag med tre streger som på fanen Kolonner for at omarrangere typerne; tastaturkontrollerne virker på samme måde. Det er rækkefølgen, der vises, når du vælger et tickets type.",
+      "<strong>Ny type</strong> tilføjer en med navn, farve og mærke. En type er enten et almindeligt ticket eller en epic, valgt ved oprettelsen. Ved sletning af en type spørges der, hvilken type dens tickets skal have i stedet."
     ]
   },
   "epics": {
