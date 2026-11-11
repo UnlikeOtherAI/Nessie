@@ -13,8 +13,10 @@
     "title": "Filloni një bisedë",
     "steps": [
       "Hapni agjentin nga menuja, ose shtypni <strong>Hap bisedën</strong> në faqen e tij.",
-      "Zgjidhni një bisedë të mëparshme, ose shtypni <strong>Bisedë e re</strong>. Çdo bisedë mban kontekstin e vet, kështu që një temë e re fillon më mirë nga e para.",
-      "Shkruani çfarë ju nevojitet, si do t’i shkruanit një kolegu, dhe bashkëngjitni skedarë nëse ndihmojnë. <strong>Provo të pyesësh</strong> ofron disa ide në një bisedë të zbrazët.",
+      "Faqja e hapjes së agjentit ka një kuti mesazhi. Shkruani atje çfarë ju nevojitet, si do t’i shkruanit një kolegu, dhe bashkëngjitni skedarë nëse ndihmojnë. Në një kompjuter mund të filloni të shkruani sapo hapet faqja; në telefon kutia është në fund të ekranit.",
+      "Dërgojeni. Kjo nis një bisedë të re me mesazhin tuaj si të parin, dhe e hap. Çdo bisedë mban kontekstin e vet, kështu që një temë e re nis më mirë në këtë mënyrë.",
+      "Ose shtypni një pyetje nën <strong>Provo të pyesësh</strong> për ta dërguar si mesazhin tuaj të parë. Derisa të keni biseduar me agjentin, ofron një pyetje; pas kësaj, tri të zgjedhura nga bisedat tuaja të fundit me të.",
+      "Për të vazhduar një temë më të hershme, zgjidhni bisedën e saj nga lista. <strong>Bisedë e re</strong> në atë listë hap një bisedë bosh.",
       "Agjenti përgjigjet në bisedë. Gjendja e tij shfaqet në listë, pranë çdo bisede."
     ]
   },
@@ -80,6 +82,22 @@
       "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë."
     ]
   },
+  "files": {
+    "title": "Gjeni një skedar nga një bisedë",
+    "intro": "Çdo skedar i dërguar në një bisedë, nga ju, nga dikush tjetër ose nga një agjent, gjendet te skeda <strong>Skedarët</strong>. Nuk keni nevojë të ktheheni te mesazhi me të cilin erdhi.",
+    "steps": [
+      "Hapni bisedën dhe zgjidhni <strong>Skedarët</strong> në rreshtin e skedave mbi mesazhet.",
+      "Skedarët shfaqen si pllaka, më të rinjtë e parë. Një foto shfaqet vetvetiu; çdo skedar tjetër shfaq një ikonë të llojit të vet. Emri i skedarit është nën çdo pllakë, dhe emri i plotë shfaqet kur vendosni kursorin mbi të.",
+      "Shtypni një pllakë për të hapur skedarin. Nga aty mund ta <strong>Shkarkoni</strong> ose ta <strong>Ruani në Docs</strong>.",
+      "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve."
+    ],
+    "notes": [
+      "Me një agjent, skeda mbulon çdo bisedë që keni pasur me të dhe fijet e tyre të përgjigjeve, jo vetëm atë që është e hapur.",
+      "Në një bisedë me një agjent, në krye të skedës shfaqet një lidhje me emrin e agjentit, si <strong>Dokumentet e Scout</strong>. Hap dokumentet që agjenti mban në faqen e vet. Është aty për agjentët e krijuar nga njerëzit, kur ju lejohet t’i hapni dokumentet e tyre. Asistenti personal dhe agjentët e tjerë të integruar nuk mbajnë dokumente të veta, kështu që bisedat e tyre nuk shfaqin asnjë lidhje.",
+      "Shihni vetëm skedarët që keni leje t’i hapni. Një skedar në një mesazh të fshirë nuk shfaqet më.",
+      "Një skedar i dërguar ndërkohë që skeda është e hapur shfaqet vetëm kur ta hapni skedën herën tjetër."
+    ]
+  },
   "failures": {
     "title": "Kur diçka shkon keq",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Biseda juaj me Asistentin personal, ose me një agjent të integruar, është private për ju, dhe aty agjenti punon me lejet tuaja.",
       "Agjentët përgjigjen në gjatësinë që do t’i përgjigjej një koleg. Kërkoni më shumë detaje dhe ai i jep.",
+      "Nëse një bisedë nuk mund të nisë, mesazhi juaj mbetet në kutinë dhe arsyeja shfaqet mbi të, kështu që asgjë që keni shkruar nuk humbet.",
+      "Pasi të keni një bisedë me një agjent, faqja e tij e hapjes tregon <strong>Fillo me bisedën e fundit</strong> në qoshen e poshtme. Kur është e ndezur, zgjedhja e agjentit në menu hap bisedën tuaj të fundit në vend të faqes së hapjes. Për t’u kthyer te faqja e hapjes, zgjidhni sërish agjentin nga brenda asaj bisede, ku mund ta çaktivizoni.",
       "Një agjent mund të programojë punë për më vonë kur ia kërkoni; shihni <automations>aktivizuesit dhe automatizimet</automations>.",
-      "Për të konfiguruar një agjent, mjetet dhe modelin e tij, shihni <agents>agjentët</agents>."
+      "Për të lexuar ose ndryshuar udhëzimet, mjetet dhe modelin e agjentit, shtypni <strong>Hap faqen e agjentit</strong> në shiritin e titullit të bisedës tuaj me të; shihni <agents>agjentët</agents>."
     ]
   }
 }

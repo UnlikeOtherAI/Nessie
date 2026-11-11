@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentacioni",
-    "sections": {
-      "guides": "Përdorimi i Nessie",
-      "setup": "Konfigurimi dhe lidhja"
+    "categories": {
+      "agents": {
+        "label": "Agjentët",
+        "summary": "Krijoni agjentë, flisni me ta dhe vendosini t’i punojnë sipas orareve dhe ngjarjeve."
+      },
+      "projects": {
+        "label": "Projektet dhe tabelat",
+        "summary": "Organizoni punën në projekte, tabela dhe biletë, dhe ndiqeni atë në panele."
+      },
+      "documents": {
+        "label": "Dokumentet",
+        "summary": "Shkruani, ndani dhe sinkronizoni dokumente dhe fletë llogaritëse me njerëzit dhe agjentët."
+      },
+      "clients": {
+        "label": "Klientët dhe shitjet",
+        "summary": "Përgjigjuni klientëve në çdo kanal, mbani CRM-në dhe kontaktoni lista."
+      },
+      "computers": {
+        "label": "Kompjuterët",
+        "summary": "Jepini agjentëve një kompjuter të vërtetë dhe ekzekutojini me modelet e IA që tashmë keni."
+      },
+      "connect": {
+        "label": "Instalimi dhe lidhja",
+        "summary": "Instaloni Nessie, përdorni API-n e tij, dhe lidhni ChatGPT, Claude dhe mjetet MCP."
+      }
+    },
+    "menu": {
+      "expand": "Shfaq faqet në {{category}}"
     },
     "search": {
       "label": "Kërkoni në dokumentacion",

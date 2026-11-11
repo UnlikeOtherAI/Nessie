@@ -44,12 +44,13 @@
   "columns": {
     "title": "Kolonat",
     "text": [
-      "Çdo kolonë i përket një faze: <strong>Për t’u bërë</strong>, <strong>Në punë</strong>, <strong>Shqyrtim</strong> ose <strong>E kryer</strong>. Faza është ajo me të cilën ndjek statusi i një bilete, kështu që agjentët dhe miratimet vazhdojnë të funksionojnë sido që ta quani kolonën."
+      "Tabelat me porosi përdorin emrat e kolonave që zgjidhni. Kontrollet e hartëzimit të fazës dhe gjendjes së burimit shfaqen vetëm kur tabela ka një burim të lidhur. Statuset ekzistuese të biletave dhe rrjedhat e punës së agjentëve ruhen kur riemërtoni ose riorganizoni kolonat. Renditja në këtë listë është renditja nga e majta në të djathtë në tabelë."
     ],
     "steps": [
       "Hapni <strong>Cilësimet e tabelës…</strong> → <strong>Kolonat</strong>.",
-      "Për të shtuar një kolonë, shkruani një emër pranë <strong>Shto kolonë</strong>, zgjidhni fazën e saj dhe zgjidhni <strong>Shto kolonë</strong>. Një emoji është opsionale.",
-      "Riemërtoni një kolonë duke ndryshuar emrin; zhvendoseni me shigjetat; ndryshoni fazën e saj me menunë pranë saj.",
+      "Për të shtuar një kolonë, shkruani një emër pranë <strong>Shto kolonë</strong>, pastaj zgjidhni <strong>Shto kolonë</strong>. Një emoji është opsionale.",
+      "Riemërtoni një kolonë duke ndryshuar emrin. Tërhiqeni nga doreza me tre vija lart ose poshtë për të ndryshuar renditjen. Me tastierë, fokusoni dorezën, shtypni Hapësirën, përdorni shigjetat lart dhe poshtë, pastaj shtypni Hapësirën për ta lëshuar. Escape anulon zhvendosjen.",
+      "Nëse kjo tabelë ka një burim të lidhur, zgjidhni fazën e secilës kolonë dhe gjendjet e jashtme që shfaq. Burimet e lidhura me tabela të tjera nuk shtojnë kontrolle hartëzimi këtu; shihni <sources>Burimet e lidhura të tabelës</sources>.",
       "<strong>Fshi</strong> heq një kolonë. Biletat e saj zhvendosen në kolonën e parë të së njëjtës faze; asnjë punë nuk fshihet."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Llojet e biletave dhe epikat",
     "text": [
-      "Një lloj biletë tregon çfarë është një biletë: një gabim, një veçori, një punë dizajni. Çdo tabelë ka llojet e veta; një tabelë e re nis me Gabim, Veçori dhe Epikë. Administrojini te <strong>Cilësimet e tabelës…</strong> → <strong>Llojet</strong>: <strong>Lloj i ri</strong> shton një të tillë me emër, ngjyrë dhe shenjë, dhe çdo lloj mund të riemërtohet, ri-ngjyroset, rirenditet ose fshihet. Fshirja e një lloji pyet cilin lloj duhet të marrin biletat e tij në vend të tij."
+      "Një lloj biletë tregon çfarë është një biletë: një gabim, një veçori, një punë dizajni. Çdo tabelë ka llojet e veta; një tabelë e re nis me Gabim, Veçori dhe Epikë. Hapni <strong>Cilësimet e tabelës…</strong> → <strong>Llojet</strong>. Zgjidhni butonin me laps <strong>Redakto</strong> pranë një lloji, ndryshoni emrin e tij, pastaj zgjidhni <strong>Ruaj</strong> ose <strong>Anulo</strong>. Kontrollet e ngjyrës dhe shenjës ndryshojnë mënyrën si shfaqet. Tërhiqeni të njëjtën dorezë me tre vija të përdorur te skeda Kolonat për të rirenditur llojet; kontrollet me tastierë funksionojnë në të njëjtën mënyrë. Ky është rendi që shfaqet kur zgjidhni llojin e një bilete.",
+      "<strong>Lloj i ri</strong> shton një të tillë me emër, ngjyrë dhe shenjë. Një lloj është ose një biletë standarde ose një epikë, e zgjedhur kur krijohet. Fshirja e një lloji pyet cilin lloj duhet të marrin biletat e tij në vend të tij."
     ]
   },
   "epics": {
