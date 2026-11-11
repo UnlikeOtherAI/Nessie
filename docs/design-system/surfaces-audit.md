@@ -49,7 +49,7 @@ navigation or overlay mechanics.
 - Raw shells occur at `pages/OpsHealthPage.tsx:88,111,131,138`,
   `pages/project/ProjectInsightsTab.tsx:93,99`,
   `features/channels/panels/ChannelFilesPanel.tsx:22,58`,
-  `ChannelAgentPanel.tsx:60`, `ChannelPersonalAssistantPresences.tsx:50`, and
+  `ChannelPersonalAssistantPresences.tsx:50`, and
   `features/browser-cloud/{AgentBrowserPanel.tsx:62,CloudBrowserPanel.tsx:102,MyBrowserLoginsPanel.tsx:23}`.
   Their final ownership decisions appear below; raw classes alone do not establish a defect.
 - ChannelFilesPanel nests three bordered facts inside a framed aside
@@ -95,7 +95,7 @@ these are not isolated primitive demonstrations.
 | Group | Actual hosts and states | Matching evidence |
 | --- | --- | --- |
 | Embedded tables | Project dashboard, channel workspace, message embed and Documents reader; populated/empty, inline/expanded, populated scrolled | 40 images per revision; 80 total |
-| Channel Files | `ChannelFilesPanel.tsx` | One shared `EmptyState` explains that file browsing is unavailable and opens Messages, where attachments remain accessible. No nested frame, Scope card, fake empty inventory or development-status badge. |
+| Channel Files | `ChannelFilesPanel.tsx` | Audited as one shared `EmptyState` saying file browsing was unavailable. Since replaced by the files grid, whose states and checks are in [conversation files](../testing/conversation-files.md). No nested frame, Scope card or development-status badge. |
 
 All 40 table pairs have matching dimensions. 23 pairs are pixel-identical;
 the remaining 17 pairs differ by 1–81 pixels. All 17 nonzero pairs were
@@ -160,8 +160,7 @@ wrapping them would add no behavioral ownership and is deliberately omitted.
 | --- | --- |
 | OpsHealthPage dead jobs, messages and limiter buckets | Keep token-backed shells. Children are topic/attempt text, diagnostic preformatted error text and Pills; metrics use sibling StatTiles outside these shells. No nested record/fact renderer reads their context. |
 | ProjectInsightsTab velocity and burndown | Keep chart containers. Children are inline SVG chart functions, a legend or empty text; these are bounded chart surfaces, not duplicate record-list implementations. |
-| ChannelAgentPanel identity section | Keep token-backed shell. Children are identity, actions and descriptive text. AgentAvailableTools is explicitly a sibling unframed section because its tool cards must not nest. |
-| ChannelPersonalAssistantPresences | Keep shared domain roster. It already composes CurrentPersonalAssistantRow from channel-members and add/remove controls; those rows use shared domain row styling, not Card-context frames. It is reused in Agent and Agents panels. |
+| ChannelPersonalAssistantPresences | Keep shared domain roster. It already composes CurrentPersonalAssistantRow from channel-members and add/remove controls; those rows use shared domain row styling, not Card-context frames. It is reused in the Agents panel and in a conversation's Details. |
 | AgentBrowserPanel | Keep one domain state panel. Children are loading/error/empty text, session facts, plain login list, actions and portalled dialogs. No nested generic framed child needs context. The legacy-login danger notice conveys an error state rather than defining another object-card style. |
 | CloudBrowserPanel | Keep one browser-connection state panel inside unframed Section. It owns connect/disconnect states and separates controls with rules; no nested shared framed child is present. |
 | MyBrowserLoginsPanel | Keep shell. Its plain list aligns service/session/date with bottom rules; no nested generic frame or divergent card token is present. Merging the list with agent-scoped logins would require changing distinct columns and scope, without demonstrated benefit. |

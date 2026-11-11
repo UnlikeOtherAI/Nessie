@@ -119,6 +119,9 @@ export type RunContext = {
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
 
+  /** Set only after explicit persisted board-work sponsorship has been admitted. */
+  boardResearchWorkId?: string
+  boardResearchMcpNames?: ReadonlySet<string>
   originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
@@ -148,6 +151,8 @@ export type RunContext = {
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
   workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot
+  /** Set at funding admission for a run on the organisation's models; recorded on the model snapshot. */
+  organisationModel?: import("@nessie/schemas").OrganisationModelResolutionRecord
   workerAssignment?: import('@nessie/schemas').GenericWorkerAssignment
   agent: {
     agentKind: 'personal_assistant' | 'shared'
@@ -162,6 +167,14 @@ export type RunContext = {
     visibility?: 'private' | 'team'
     ownerUserId?: string | null
     effort: AgentEffort
+    /**
+     * The tier of the organisation's models this agent uses (`Agent.modelTier`).
+     * Read only on the organisation lane, where the run resolves it through the
+     * installation's plan under its team's residency (`organisation-model.ts`).
+     */
+    modelTier?: import("@nessie/schemas").AgentModelTier
+    /** `Agent.teamId`; null for an organisation-wide agent such as a built-in. */
+    teamId?: string | null
     executionMode: 'inference' | 'external_mcp'
     id: string
     name: string
@@ -300,6 +313,8 @@ export type RunContext = {
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
     personalInferenceSnapshot?: unknown
+    /** `Run.organisationModelPin`: what this run's tier resolved to, written once at admission. */
+    organisationModelPin?: unknown
     triggerMessageId?: string | null
     id: string
     goalBudgetRootRunId?: string | null
@@ -439,8 +454,3 @@ export type StoredConversationMessage = {
 }
 
 export type RetrievedMemory = Pick<SearchResult, 'content' | 'recallId'>
-
-export type BudgetModelOverride = {
-  model: string | null
-  provider: string | null
-}

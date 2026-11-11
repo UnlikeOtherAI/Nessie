@@ -365,6 +365,28 @@ never moved to a cloud model in the meantime. The model read behind that field
 treats its UOA display names as optional, so a refused name lookup never blanks
 the stored choice and hides the control.
 
+### Reclaim after a lost connection answer
+
+An executor host reclaims automatically with a new, one-use daemon challenge,
+including when a lost claim answer leaves its saved host epoch behind the
+server. The challenge must belong to that same host, organisation and current
+server epoch, remain unused and unexpired, and be signed with the paired
+machine key under the current parent Computer connection. The transaction
+consumes that exact challenge and advances the epoch once. A future host
+epoch, an old parent, a removed or revoked Computer, a withdrawn CLI engine
+and an invalid signature still refuse the claim.
+
+This recovery applies only to executor local-weights and local-CLI hosts.
+Desktop and personal ChatGPT claims retain exact host-epoch admission. All
+sockets, frames, heartbeats and attempts retain their exact current fences;
+a successful reclaim restores no presence until the new authenticated
+inventory heartbeat arrives. Resource enrolment and every run retain their
+independent live UOA and selected-team authority checks. No local state,
+binding, grant, model or failed request is edited to recover a connection.
+
+The render-free HTTP regression is `test:local-inference-reconnect` through
+Turbo; its invocation and limits are in [focused gates](../testing/focused-gates.md).
+
 ## Presence and surfaces
 
 - Desktop and paired executors under the same OS account use one owner-private

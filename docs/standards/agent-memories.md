@@ -18,10 +18,10 @@ described below.
 ## Home and doorways
 
 - **The Memories view** lives on the agent profile in Admin → Agents →
-  the agent → Memories (`/admin/agents/:agentId?tab=memories`). The profile's
-  existing URL-backed tab strip opens `AgentLearningPane` without the
+  the agent → Advanced → Memories (`/admin/agents/:agentId?tab=memories`, the
+  address it has always had). The profile's Advanced tab opens `AgentLearningPane` without the
   configuration Designer; its controls and rows keep their natural height. Built-in agents
-  keep only their supported tabs. Documents in the Instructions tab and the
+  keep only their supported tabs. Documents under the Advanced tab and the
   Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether
@@ -341,7 +341,18 @@ does not start.
     remember.ninja's use prior,
     `1 + 0.05·min(1, ln(1+applied+passed)/ln 11) − 0.05·failed/(applied+passed+failed+1)`:
     at most ±5 %, so evidence breaks ties between memories that match alike
-    and never lifts one that does not match.
+    and never lifts one that does not match. Recency is the same kind of
+    prior: the fused score times `0.95 + 0.05 / (1 + days/100)`, counted from
+    the last recall or the filing date. Neighbouring ranks score about 1.6 %
+    apart, so it puts the newer of two near-equal matches first and moves a
+    memory by three places at most. It used to be added to the score instead,
+    which let any recent memory outrank the best match; the [recall benchmark](../testing/memory-recall-benchmark.md)
+    measured that and chose the 5 %. `searchThoughtCandidatesInScopes` orders
+    its rows by that score itself: it joins the ranked rows back to `thoughts`,
+    a join keeps no order, and recall keeps the first rows it is given.
+    A recalled thought whose cosine is under its embedding model's floor
+    (`THOUGHT_FLOORS`, 0.60 for `jina-embeddings-v3`) is left out of the memory
+    block; a model without a measured floor keeps every thought.
   - **Reported to the memory service.** After the run, the worker reports the
     outcome of each applied learned memory as `use` with `kind: 'outcome'`,
     `outcome` `pass` or `fail`, `mode: 'production'` and the source as
@@ -368,6 +379,39 @@ does not start.
   an agent learned.
   A memory is only ever admitted under the delegation of the person whose run
   filed it.
+
+## Replaced memories
+
+When a process or fact changes, the new memory replaces the old one and the
+old one leaves automatic recall; it stays readable for someone who asks how
+things used to be.
+
+- **What replaces what.** The extraction call is shown the memories the run
+  recalled (`existing`, at most ten) and, for any kind, names in `supersedes`
+  those the conversation says changed or no longer hold. That is the model's
+  judgement of meaning, in any language; nothing matches words. Only an id it
+  was shown counts (`ExtractedConsolidationCandidate.replaces`). Filing
+  retires each one in the same audience and team (`decideMemoryMerge`,
+  `supersedeMemory`), and the similarity rule still catches a restatement the
+  model did not name. A memory the run did not recall cannot be named.
+- **Retired, not erased.** A replaced thought keeps its text, takes
+  `deleted_at` and names its successor in `superseded_by`, so no recall,
+  search, merge or admission sees it.
+- **History on request.** `memory_search` with `history: true` lists under
+  each memory the versions it replaced, newest first, at most five
+  (`worker/src/run/pa-tools/memory-history.ts`). Each is read through the
+  exact-read gate as the person asking (`recallMemories` with
+  `replacedVersion`), so it appears only where they may open it, and it enters
+  the run's sources like any read. A forgotten version is never shown, and
+  nothing a forgotten or unreadable version replaced is reached through it.
+  The agent's memory-tool guidance says to search with history for how
+  something used to be; that question in chat is the doorway.
+- **Measured** on the recall benchmark: with both versions of a changed
+  process stored, the replaced one came back for 75% to 94% of questions about
+  the current process; with only the current one live, for none.
+
+Pinned by `packages/memory/test/consolidation-candidates.test.ts` and
+`worker/test/db/memory-gating.test.ts`.
 
 ## The budget
 

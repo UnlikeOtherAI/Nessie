@@ -120,6 +120,7 @@ import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
 import { registerModelTierRoutes } from './routes/model-tiers.js'
+import { registerModelTierPlanRoutes } from './routes/model-tier-plan.js'
 import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
@@ -434,6 +435,7 @@ export const registerApiRoutes = (
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
+  registerModelTierPlanRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)

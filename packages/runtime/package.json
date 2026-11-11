@@ -58,7 +58,7 @@
     "test:generic-workers": "node --test --test-concurrency=1 --import tsx test/capability-purpose.test.ts test/tool-catalog.test.ts test/decision-model.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/run-billing-origin.test.ts",
     "test:provider-admission": "node --test --test-concurrency=1 --import tsx test/provider-http-error.test.ts",
-    "test:provider-compatibility": "node --test --test-concurrency=1 --import tsx test/fullsend-provider-compatibility-wire.test.ts test/reasoning-dialect-wire.test.ts test/provider-continuation-wire.test.ts",
+    "test:provider-compatibility": "node --test --test-concurrency=1 --import tsx test/fullsend-provider-compatibility-wire.test.ts test/reasoning-dialect-wire.test.ts test/mistral-dialect-wire.test.ts test/provider-continuation-wire.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts test/direct-model-selection.test.ts test/reasoning-dialect-wire.test.ts test/model-prompt-cache-key.test.ts",
     "test:checklists": "node --test --import tsx test/builtin-ticket-tools.test.ts test/builtin-tool-summaries.test.ts",
@@ -77,8 +77,9 @@
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/file-service-transfer.test.ts test/file-service-strip-metadata.test.ts",
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-visibility-db.test.ts test/agent-access-unavailable.test.ts test/disclosure-access.test.ts test/disclosure-predicate.test.ts test/disclosure-grants.test.ts test/disclosure-reply-basis.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/realtime-owner-team.test.ts test/realtime-team-replay-postgres.test.ts test/realtime-replay-truncation.test.ts test/mention-people.test.ts",
-    "test:provider-arguments": "node --test --test-concurrency=1 --import tsx test/provider-argument-conformance.test.ts test/provider-protocol-capture.test.ts test/provider-protocol-capture-security.test.ts test/chat-stream-tool-deltas.test.ts test/fullsend-provider-compatibility-wire.test.ts test/reasoning-dialect-wire.test.ts test/provider-continuation-wire.test.ts test/chat-stream-completion.test.ts test/usage-cache.test.ts test/provider-utf8.test.ts",
-    "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts test/tool-catalog-navigation.test.ts test/builtin-communication-scope.test.ts"
+    "test:provider-arguments": "node --test --test-concurrency=1 --import tsx test/provider-argument-conformance.test.ts test/provider-protocol-capture.test.ts test/provider-protocol-capture-security.test.ts test/chat-stream-tool-deltas.test.ts test/fullsend-provider-compatibility-wire.test.ts test/reasoning-dialect-wire.test.ts test/mistral-dialect-wire.test.ts test/provider-continuation-wire.test.ts test/chat-stream-completion.test.ts test/usage-cache.test.ts test/provider-utf8.test.ts",
+    "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts test/tool-catalog-navigation.test.ts test/builtin-communication-scope.test.ts",
+    "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/standing-agent-attribution.test.ts test/model-ledger-attribution.test.ts test/ledger-identity.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

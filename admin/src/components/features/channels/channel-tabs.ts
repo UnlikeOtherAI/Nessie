@@ -19,7 +19,6 @@ export const CHANNEL_TABS = [
   'conversations',
   'messages',
   'files',
-  'agent',
   'to-dos',
   'triggers',
   'automations',
@@ -28,11 +27,20 @@ export const CHANNEL_TABS = [
 
 export type ChannelTab = (typeof CHANNEL_TABS)[number]
 
+/**
+ * A section a conversation had before the agent's own page held everything it
+ * showed. `useTabParam` reads a value it does not know as the section the
+ * conversation opens on, so an old `?tab=agent` link opens the conversation
+ * without a redirect. Listed so the promise is written down and tested.
+ */
+export const RETIRED_CHANNEL_TABS = ['agent'] as const
+
 // The Agents *list* only exists where a room has several agents to choose
 // between: any ordinary channel, or a group conversation carrying more than
-// one. Talking to a single agent is not a list — that conversation gets the
-// Agent section instead (see `resolveConversationAgent` below), so a DM never
-// renders a roster of one with a "create an agent" card beside it.
+// one. Talking to a single agent is not a list — that conversation has the
+// agent's own page one press away in its header (see
+// `resolveConversationAgent` below), so a DM never renders a roster of one
+// with a "create an agent" card beside it.
 //
 // One predicate drives both the tab button and the fallback to Messages, so a
 // tab can never be selected without a panel behind it.
@@ -43,9 +51,9 @@ export const isAgentsTabAvailable = (input: {
   isConversationSurface: boolean
   isPersonalAssistantConversation: boolean
 }): boolean => {
-  // A conversation with one subject renders the Agent section instead. The
-  // Personal Assistant DM is that case by definition, even in the moment
-  // before its agent record has loaded, so it never flashes a roster first.
+  // A conversation with one subject has no roster. The Personal Assistant DM
+  // is that case by definition, even in the moment before its agent record
+  // has loaded, so it never flashes a roster first.
   if (input.conversationAgent || input.isPersonalAssistantConversation) return false
   return (
     !input.isConversationSurface ||
@@ -57,7 +65,9 @@ export const isAgentsTabAvailable = (input: {
 // on?" and "what does it do on its own?", so the agent's own To-dos and
 // Triggers panels get a doorway here rather than only on `/admin/agents/:id`. Both
 // are the *same* components that page renders, parameterised by this agent —
-// never a second implementation (Rule zero, check 4).
+// never a second implementation (Rule zero, check 4). Who the agent is, what
+// it may use and how it is set up stay on that page, which the conversation's
+// header opens (`agentPageHeaderActions`).
 //
 // It resolves only when the conversation is with exactly one agent: a group DM
 // carrying two agents has no single subject, and neither panel takes a set.
@@ -72,20 +82,14 @@ export const resolveConversationAgent = (input: {
   return input.boundAgents.length === 1 ? input.boundAgents[0] ?? null : null
 }
 
-// Each tab is offered only where it can answer something. The Agent section —
-// who this agent is, what it can reach, and the way in to edit it — exists
-// wherever a conversation has a single subject; To-dos follows the agent's own
-// `todosEnabled` switch — the panel's "To-dos are off" card is the
+// Each tab is offered only where it can answer something. To-dos follows the
+// agent's own `todosEnabled` switch — the panel's "To-dos are off" card is the
 // right answer on the agent's configuration page and pure noise as a whole tab
 // in a chat. Triggers follows `GET /api/agents/:id/triggers`, which is
 // organisation-management and answers for the agents that hold triggers (`holdsTriggers`):
 // an ordinary agent, and the Personal Assistant, whose list is the reader's own
 // triggers on it. For anyone else, or a built-in agent that holds none, the tab
 // could render nothing but a refusal.
-export const isConversationAgentTabAvailable = (
-  conversationAgent: AgentRecord | null,
-): boolean => conversationAgent !== null
-
 export const isConversationTodosTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => Boolean(conversationAgent?.todosEnabled)
@@ -102,8 +106,8 @@ export const isConversationTriggersTabAvailable = (input: {
 // read is the only source of some conversation's agent: the ordinary list for
 // an agent a person made, the system tier (`scope=all`) for a global agent's
 // home DM, which `GET /api/agents` omits, and the Personal Assistant's own read
-// for its DM. Leaving the system tier out reset a Designer DM's `?tab=agent`
-// on every reload.
+// for its DM. Leaving the system tier out reset a Designer DM's `?tab=` to
+// Messages on every reload.
 export const areConversationParticipantsSettled = (input: {
   agentsPending: boolean
   channelsPending: boolean

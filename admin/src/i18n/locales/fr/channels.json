@@ -164,13 +164,13 @@
     "join": "Rejoindre",
     "searchMessages": "Rechercher des messages",
     "systemManaged": "Géré par le système",
-    "details": "Détails"
+    "details": "Détails",
+    "openAgentPage": "Ouvrir la page de l’agent"
   },
   "tabs": {
     "conversations": "Conversations",
     "messages": "Messages",
     "files": "Fichiers",
-    "agent": "Agent",
     "agents": "Agents",
     "todos": "Tâches",
     "triggers": "Déclencheurs",
@@ -329,9 +329,12 @@
     "loadFailed": "Impossible de charger ces tickets."
   },
   "files": {
-    "unavailable": "La liste des fichiers n’est pas encore disponible",
-    "messageAttachments": "Vous pouvez ouvrir les fichiers depuis les messages auxquels ils sont joints.",
-    "openMessages": "Voir les messages"
+    "caption": "Fichiers envoyés dans cette conversation, du plus récent au plus ancien.",
+    "captionWithAgent": "Tous les fichiers que {{name}} et vous vous êtes envoyés, du plus récent au plus ancien.",
+    "empty": "Aucun fichier n’a encore été envoyé dans cette conversation.",
+    "emptyWithAgent": "{{name}} et vous ne vous êtes encore envoyé aucun fichier.",
+    "loadError": "Impossible de charger les fichiers.",
+    "agentDocuments": "Documents de {{name}}"
   },
   "assistantPresences": {
     "title": "Présences des assistants personnels",
@@ -350,14 +353,7 @@
     "title": "Agents de ce canal",
     "description": "Ouvrez un agent pour voir son identité, ses outils, ses tâches et ses déclencheurs.",
     "create": "Créer un agent",
-    "empty": "Aucun agent n’est encore associé à ce canal.",
-    "edit": "Modifier l’agent",
-    "instructions": "Instructions",
-    "noSystemPrompt": "Aucun prompt système n’est encore configuré pour cet agent.",
-    "noCustomSystemPrompt": "Aucun prompt système personnalisé configuré.",
-    "tools": "Outils",
-    "toolsDescription": "Tout ce à quoi {{name}} peut accéder pendant une exécution.",
-    "open": "Ouvrir l’agent"
+    "empty": "Aucun agent n’est encore associé à ce canal."
   },
   "userInfo": {
     "conversationUnavailable": "Conversation indisponible",

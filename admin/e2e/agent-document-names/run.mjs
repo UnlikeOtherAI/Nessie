@@ -194,7 +194,7 @@ try {
         return json({ ...agentRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
       if (path === '/api/agents') return json([agentRecord])
-      if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null,
+      if (path.includes('/model-funding')) return json({ current: null,
         version: null, canRevoke: false, options: [] })
       const dm = { ...fixture.channel, type: 'dm', label: 'Research conversation', slug: null,
         visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }
@@ -229,7 +229,7 @@ try {
       if (path === '/api/mcp/tools') return json([])
       if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
-      if (path === '/api/inference/routing-profiles/offered') return json([])
+      if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       if (path.includes('/models') || path === '/api/tools') return json([])
@@ -312,16 +312,6 @@ try {
       await page.waitForTimeout(10_000)
       await capture('instructions-unavailable')
       failRead = false
-      await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}?tab=agent`, { waitUntil: 'domcontentloaded' })
-      await page.getByTestId('channel-agent-panel').waitFor()
-      await capture('channel-card-published')
-      for (const state of ['loading', 'refused', 'error']) {
-        holdRead = state === 'loading'; denyRead = state === 'refused'; failRead = state === 'error'
-        await page.reload({ waitUntil: 'domcontentloaded' })
-        await page.getByTestId('channel-agent-panel').waitFor()
-        await capture(`channel-card-${state}`)
-        holdRead = false; denyRead = false; failRead = false; releaseRead?.()
-      }
     }
     if (!before) {
       failRead = true
@@ -352,32 +342,6 @@ try {
         { waitUntil: 'domcontentloaded' })
       await page.getByTestId('markdown-file-preview').getByText(amended, { exact: true }).waitFor()
       await capture('core-document-published')
-      await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}?tab=agent`, { waitUntil: 'domcontentloaded' })
-      const card = page.getByTestId('channel-agent-panel')
-      await card.getByText(amended, { exact: true }).waitFor()
-      await capture('channel-card-published')
-      holdRead = true
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await card.getByText('Loading…', { exact: true }).waitFor()
-      await capture('channel-card-loading')
-      holdRead = false
-      releaseRead?.()
-      await card.getByText(amended, { exact: true }).waitFor()
-      denyRead = true
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await card.getByText('You can see this agent, but not its instructions or documents.', { exact: true }).waitFor()
-      assert.equal((await card.innerText()).includes(amended), false)
-      await capture('channel-card-refused')
-      denyRead = false
-      failRead = true
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await card.getByText('Couldn’t load this agent’s instructions.').waitFor()
-      assert.equal((await card.innerText()).includes(amended), false)
-      await capture('channel-card-error')
-      failRead = false
-      await card.getByRole('button', { name: 'Retry', exact: true }).first().click()
-      await card.getByText(amended, { exact: true }).waitFor()
-      await capture('channel-card-retry')
       await writeCanonicalAgentCore(prisma, provider, files, { agentId, organizationId, userId: owner.id,
         actor: { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
         attribution: { actorId: owner.id, actorType: 'user', organizationId },

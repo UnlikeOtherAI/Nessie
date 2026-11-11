@@ -1,6 +1,6 @@
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { type Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   closeTicketWorkQuestion,
   closeTicketWorkSessionsInTransaction,
@@ -10,7 +10,8 @@ import {
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
-import { ensureTicketWorkThread, lockTicketColumn, lockTicketForWork, ticketWorkThreadTitle } from '@nessie/team-admin'
+import { ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+  ticketWorkThreadTitle } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
@@ -87,6 +88,27 @@ const startTicketWork = async (
   input: TicketWorkStartInput,
 ): Promise<TicketWorkSeamOutcome> => {
   const { trigger, task, event } = input
+  await lockBoardResearchAgent(tx, trigger.agentId)
+  const unknownEffects = await tx.agentTicketWorkEffect.count({ where: { agentId: trigger.agentId,
+    organizationId: trigger.organizationId, state: { in: ['dispatched', 'unknown'] } } })
+  const rules = await tx.agentTrigger.findMany({ where: { agentId: trigger.agentId, type: 'ticket_changed',
+    enabled: true, status: 'active' }, select: { config: true } })
+  const serial = trigger.config.boardResearch || unknownEffects > 0
+    || rules.some(rule => rule.config && typeof rule.config === 'object' && !Array.isArray(rule.config)
+      && rule.config.boardResearch) || await tx.agentTicketWork.count({ where: {
+    agentId: trigger.agentId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+    boardResearchAuthorization: { not: Prisma.DbNull },
+  } }) > 0
+  if (serial && (await tx.agentTicketWork.count({ where: { agentId: trigger.agentId,
+    status: { in: [...TICKET_WORK_LIVE_STATUSES] } } }) > 0
+    || unknownEffects > 0
+    || await tx.run.count({ where: { agentId: trigger.agentId, ticketWorkId: { not: null },
+      status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } } }) > 0)) {
+    return { outcome: 'refused', reason: 'research_owned' }
+  }
+  if (trigger.config.boardResearch && !trigger.boardResearchSponsor) {
+    return { outcome: 'refused', reason: 'agent_origin' }
+  }
   // Where the ticket is now, under the lock its moves' teardown takes: a
   // ticket moved out again before this job ran starts nothing.
   const columnId = await lockTicketColumn(tx, task.id)
@@ -127,6 +149,7 @@ const startTicketWork = async (
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
   await consumeTicketWorkOwner(tx, trigger, task.projectId)
+  await trigger.boardResearchSponsor?.consume(tx, {})
   const privateChannelId = await privateTicketWorkTarget(tx, trigger, task.id)
   const channelId = privateChannelId ?? await assertTargetChannel(tx, trigger)
   const live = await tx.agentTicketWork.count({
@@ -150,6 +173,8 @@ const startTicketWork = async (
     data: {
       organizationId: trigger.organizationId,
       ownerOrigin: trigger.ownerOrigin as Prisma.InputJsonValue | undefined,
+      boardResearchAuthorization: trigger.boardResearchSponsor?.authorization as unknown as
+        Prisma.InputJsonValue | undefined,
       triggerId: trigger.id,
       agentId: trigger.agentId,
       taskId: task.id,
@@ -169,13 +194,13 @@ const startTicketWork = async (
     projectId: task.projectId,
     taskId: task.id,
     reason: 'pickup',
-    source: { kind: 'task_event', taskEventId: event.id },
+    source: event.described ? { kind: 'described', ...event.described } : { kind: 'task_event', taskEventId: event.id },
     at: event.createdAt,
     untrusted: false,
     machineLess: false,
   })
   await recordTicketWorkActivity(tx, {
-    by: input.startedByUserId, eventType: 'work_started', reason: null, status: 'active', work,
+    by: event.by ?? input.startedByUserId, eventType: 'work_started', reason: null, status: 'active', work,
   })
   await queueTicketWorkRun(tx, { work: ref, trigger, event: described, deliveryId: input.deliveryId })
   return { outcome: 'started', workId: work.id }
@@ -234,6 +259,7 @@ const settleMoveAgainstColumn = async (
 
 /** Where the kickoff reads what woke the record. */
 const wakeSource = (event: TicketWorkWakeInput['event']): WakeEventSource => {
+  if (event.kind === 'workflow' && event.described) return { kind: 'described', ...event.described }
   switch (event.kind) {
     case 'thread_message':
       return { kind: 'thread_message', messageId: event.id }
@@ -308,7 +334,7 @@ const wakeTicketWork = async (
   // connected board's event, an edit to one of the ticket's documents and a
   // coding session's turn answer nothing (docs/standards/document-triggers.md).
   const personEvent = live && !input.untrusted && !input.machineLess
-    && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session'
+    && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session' && event.kind !== 'workflow'
   if (personEvent) await closeTicketWorkQuestion(tx, work.id)
   if (resumed) {
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active', stateReason: null } })

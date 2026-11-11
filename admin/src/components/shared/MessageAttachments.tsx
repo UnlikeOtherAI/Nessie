@@ -1,7 +1,7 @@
 import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { attachmentPath, attachmentThumbnailPath, type AttachmentRecord } from '../../lib/uploads'
+import { attachmentPreviewPath, type AttachmentRecord } from '../../lib/uploads'
 import { useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -32,13 +32,7 @@ const AttachmentPreview = ({
   token: string | null
 }) => {
   const { t } = useTranslation('common')
-  const isImage = attachment.kind === 'image'
-  const path = attachment.hasThumbnail
-    ? attachmentThumbnailPath(attachment.id)
-    : isImage
-      ? attachmentPath(attachment.id)
-      : null
-  const url = useAuthedObjectUrlFromPath(path, token)
+  const url = useAuthedObjectUrlFromPath(attachmentPreviewPath(attachment), token)
   const badge = typeBadge(attachment)
 
   if (!url) {

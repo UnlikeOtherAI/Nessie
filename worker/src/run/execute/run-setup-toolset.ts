@@ -1,6 +1,7 @@
 import { loadSentryTriageScope, sentryTriageMcpToolset, sentryTriageToolIds,
   sentryTriageWithheldTools, SENTRY_TRIAGE_REFUSAL } from './sentry-triage-scope.js'
 import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
+import { BOARD_RESEARCH_BUILTIN_TOOL_IDS } from './board-research-confinement.js'
 import { stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import {
@@ -228,6 +229,9 @@ export const admitRunToolset = async (
       })]),
     },
   )
+  if (context.boardResearchWorkId) {
+    for (const id of resolvedAllowedIds) if (!BOARD_RESEARCH_BUILTIN_TOOL_IDS.has(id)) resolvedAllowedIds.delete(id)
+  } else resolvedAllowedIds.delete('ticket_research_ready')
 
   const resolvedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, resolvedAllowedIds)
   // A spawned child shares its parent's documents home. The PA is

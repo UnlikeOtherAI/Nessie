@@ -1,4 +1,4 @@
-import { EmailTriggerSetupError } from '@nessie/team-admin'
+import { BoardResearchAuthorityError, EmailTriggerSetupError } from '@nessie/team-admin'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
@@ -66,6 +66,11 @@ const NOT_FIREABLE: Readonly<Partial<Record<string, { code: string; message: str
  * first field and carries every refusal, instead of the generic sentence.
  */
 const sendTriggerConfigRefusal = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof BoardResearchAuthorityError) {
+    sendApiError(reply, error.authorityReason === 'unavailable' ? 503 : 403,
+      'BOARD_RESEARCH_AUTHORITY_REFUSED', error.message, 'boardResearch', { reason: error.authorityReason })
+    return true
+  }
   if (!(error instanceof TriggerConfigRefusalError)) return false
   sendApiError(reply, 400, error.code, error.message, error.refusals[0]?.path, { refusals: error.refusals })
   return true

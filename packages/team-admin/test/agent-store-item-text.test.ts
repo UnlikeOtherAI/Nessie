@@ -217,7 +217,7 @@ test('public item labels use prepared text and change notes join the checked lis
 test('public configuration names and keys join the checked listing text', () => {
   const declaration = snapshotDeclarationText({
     effort: 'medium', todosEnabled: false, voiceName: null, avatarBackgroundColor: null,
-    model: { provider: 'openai', model: 'model', displayName: 'Private Label', tierLevel: null },
+    model: { provider: 'openai', model: 'model', displayName: 'Private Label' },
     apps: [{ catalogueKey: 'custom-app', name: 'ops@acme.test\u200b', toolIds: ['internal_tool'] }],
     tools: [], grants: [], worksWithTeam: false,
   })

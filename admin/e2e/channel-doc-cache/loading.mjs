@@ -36,7 +36,7 @@ try {
           space: { ...fixture.visibleSpace, id: agentSpaceId, canRead: true }, coreDocuments: [],
         } } }))
         await context.route(`**/api/agents/${agentId}/model-funding*`, route => route.fulfill({ json: { data: {
-          current: null, sharedDefault: null, version: null, canRevoke: false, options: [],
+          current: null, version: null, canRevoke: false, options: [],
         } } }))
       }
       for (const virtual of ['latest', 'shared-with-me']) await context.route(`**/api/knowledge-base/${virtual}*`, route => {
@@ -62,7 +62,7 @@ try {
       const path = state === 'root' ? '/knowledge-base?view=columns'
         : state === 'space' ? `/knowledge-base/spaces/${spaceId}?view=tree`
           : state === 'project' ? `/projects/${projectId}/docs/spaces/${spaceId}?view=tree`
-            : state === 'agent' ? `/admin/agents/${agentId}?tab=instructions`
+            : state === 'agent' ? `/admin/agents/${agentId}?tab=documents`
               : `/knowledge-base/${state === 'shared' ? 'shared-with-me' : 'latest'}?view=columns`
       const rows = () => (['project', 'agent'].includes(state)
         ? page : page.locator('[data-phone-navigation-layer="current"]'))
@@ -79,7 +79,7 @@ try {
         else await rows().first().waitFor()
         if (state === 'agent') {
           await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
-          await page.locator('[data-testid="agent-tab-instructions"] [class*="min-h-[360px]"]')
+          await page.getByTestId('agent-documents-frame')
             .last().scrollIntoViewIfNeeded()
           assert.equal(await page.getByText('Read-only', { exact: true }).count(), 0)
         }

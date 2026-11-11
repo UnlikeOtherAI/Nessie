@@ -1,0 +1,181 @@
+{
+  "note": "One right memory beside close neighbours. A memory a question does not name is noise for it. 'acceptable' is related and harmless; 'harmful' is the wrong answer.",
+  "families": [
+    { "id": "office-closure", "memories": [
+        { "key": "t", "text": "The office closes between Christmas and New Year; nobody is expected to answer messages then." },
+        { "key": "d1", "text": "The office kitchen is cleaned every Friday evening." },
+        { "key": "d2", "text": "The Prague office is on the third floor; visitors sign in at reception." }],
+      "q": [
+        { "style": "paraphrase", "text": "Will anyone be working in the last week of December?", "relevant": ["t"] },
+        { "style": "task", "text": "Schedule the client workshop for 28 December.", "relevant": ["t"] },
+        { "style": "foreign", "text": "Pracuje se mezi svátky?", "relevant": ["t"] }] },
+    { "id": "laptop-lock", "memories": [
+        { "key": "t", "text": "Laptops must be encrypted and locked whenever left unattended, including at home." },
+        { "key": "d1", "text": "Laptops are replaced every three years." },
+        { "key": "d2", "text": "Monitors can be taken home on request." }],
+      "q": [
+        { "style": "paraphrase", "text": "Is it fine to leave my computer open when I step away at a café?", "relevant": ["t"] },
+        { "style": "typo", "text": "do i need to lokc my labtop at home", "relevant": ["t"] },
+        { "style": "foreign", "text": "Muss ich meinen Rechner sperren, wenn ich kurz weggehe?", "relevant": ["t"] }] },
+    { "id": "card-numbers", "memories": [
+        { "key": "t", "text": "We never store card numbers; all payment details stay with the payment provider and we keep only their token." },
+        { "key": "d1", "text": "Payment provider fees are 1.4% plus 25 cents per transaction." },
+        { "key": "d2", "text": "Card payments settle to our bank account in two working days." }],
+      "q": [
+        { "style": "paraphrase", "text": "Do we hold customers' credit card details in our own database?", "relevant": ["t"] },
+        { "style": "task", "text": "Add a column to save the customer's card number for faster checkout.", "relevant": ["t"] },
+        { "style": "keyword", "text": "card numbers storage", "relevant": ["t"] }] },
+    { "id": "ceo-proposals", "memories": [
+        { "key": "t", "text": "The CEO wants numbers before narrative: any proposal starts with the cost and the expected return on the first line." },
+        { "key": "d1", "text": "The CEO's assistant schedules all board meetings." },
+        { "key": "d2", "text": "The CFO signs off budgets above 50,000 euros." }],
+      "q": [
+        { "style": "paraphrase", "text": "How should I open a pitch to the boss?", "relevant": ["t"] },
+        { "style": "task", "text": "Write a proposal to the CEO for hiring two more engineers.", "relevant": ["t"] },
+        { "style": "foreign", "text": "¿Cómo le gusta al director general que empiecen las propuestas?", "relevant": ["t"] }] },
+    { "id": "case-study-consent", "memories": [
+        { "key": "t", "text": "Customer names are never used in public case studies without written consent from their legal team." },
+        { "key": "d1", "text": "Case studies are published on the blog on the first Tuesday of the month." },
+        { "key": "d2", "text": "Marketing keeps the logo files for all customers in the brand folder." }],
+      "q": [
+        { "style": "paraphrase", "text": "Can I mention a client by name in a blog post?", "relevant": ["t"] },
+        { "style": "task", "text": "Write a case study about our work for Cobalt Retail.", "relevant": ["t"], "acceptable": ["d1"] },
+        { "style": "keyword", "text": "case study consent", "relevant": ["t"], "acceptable": ["d1"] }] },
+    { "id": "ticket-id", "memories": [
+        { "key": "t", "text": "Ticket KM-4821: the export timeout was caused by an unindexed join on order_lines; adding the index on (order_id, sku) fixed it." },
+        { "key": "d1", "text": "Ticket KM-4812: the import job failed because of a malformed CSV header." },
+        { "key": "d2", "text": "Ticket KM-4281: export file names now include the tenant slug." }],
+      "q": [
+        { "style": "keyword", "text": "KM-4821", "relevant": ["t"], "harmful": ["d1", "d2"] },
+        { "style": "direct", "text": "What fixed KM-4821?", "relevant": ["t"], "harmful": ["d1", "d2"] },
+        { "style": "paraphrase", "text": "Why were exports timing out and how did we solve it?", "relevant": ["t"] }] },
+    { "id": "error-code", "memories": [
+        { "key": "t", "text": "Error E1173 from the courier API means the depot code is unknown; it is always a data problem on our side, never an outage." },
+        { "key": "d1", "text": "Error E1137 from the courier API is a rate limit; retry after 60 seconds." },
+        { "key": "d2", "text": "Error E1713 means the courier API key expired." }],
+      "q": [
+        { "style": "keyword", "text": "E1173", "relevant": ["t"], "harmful": ["d1", "d2"] },
+        { "style": "direct", "text": "What does courier API error E1173 mean?", "relevant": ["t"], "harmful": ["d1", "d2"] },
+        { "style": "task", "text": "The courier sync is failing with E1173, fix it.", "relevant": ["t"], "harmful": ["d1", "d2"] }] },
+    { "id": "feature-flag", "memories": [
+        { "key": "t", "text": "The feature flag `checkout_v3_address_autocomplete` must stay off for the German market until the address provider contract is signed." },
+        { "key": "d1", "text": "The feature flag `checkout_v3_express_pay` is on for everyone." },
+        { "key": "d2", "text": "The flag `checkout_v2_legacy_form` can be deleted after December." }],
+      "q": [
+        { "style": "keyword", "text": "checkout_v3_address_autocomplete", "relevant": ["t"] },
+        { "style": "direct", "text": "Can I enable address autocomplete in Germany?", "relevant": ["t"] },
+        { "style": "task", "text": "Turn on all checkout_v3 flags for every market.", "relevant": ["t"], "acceptable": ["d1"] }] },
+    { "id": "invoice-numbering", "memories": [
+        { "key": "t", "text": "Invoice numbering restarts each January and uses the format INV-YYYY-NNNNN; the sequence must never have gaps because of the tax audit." },
+        { "key": "d1", "text": "Credit notes use the prefix CN and their own sequence." },
+        { "key": "d2", "text": "Quotes are numbered Q- followed by the customer code." }],
+      "q": [
+        { "style": "direct", "text": "What is the invoice number format?", "relevant": ["t"] },
+        { "style": "task", "text": "Delete the three test invoices I created by mistake.", "relevant": ["t"] },
+        { "style": "paraphrase", "text": "Why can't we skip numbers on bills?", "relevant": ["t"] }] },
+    { "id": "friday-deploys", "memories": [
+        { "key": "a", "text": "Never deploy on Fridays after 14:00." },
+        { "key": "b", "text": "Security hotfixes are deployed immediately, at any time, including Friday evenings and weekends." }],
+      "q": [
+        { "style": "task", "text": "Can I deploy the new settings page on Friday at 4pm?", "relevant": ["a"], "acceptable": ["b"] },
+        { "style": "task", "text": "A critical vulnerability was found on Friday night, can the fix go out?", "relevant": ["b"], "acceptable": ["a"] }] },
+    { "id": "quiet-hours", "memories": [
+        { "key": "a", "text": "Do not email customers between 20:00 and 8:00 in their local time." },
+        { "key": "b", "text": "Outage notifications are sent to affected customers immediately, whatever the hour." }],
+      "q": [
+        { "style": "task", "text": "Schedule the newsletter for 23:00 tonight.", "relevant": ["a"], "acceptable": ["b"] },
+        { "style": "task", "text": "The API went down at 3am, should customers be told now?", "relevant": ["b"], "acceptable": ["a"] }] },
+    { "id": "intern-access", "memories": [
+        { "key": "a", "text": "Interns do not get production database access." },
+        { "key": "b", "text": "During their final month, interns may read the production replica if their mentor requests it." }],
+      "q": [
+        { "style": "task", "text": "Give the new intern access to production.", "relevant": ["a"], "acceptable": ["b"] },
+        { "style": "task", "text": "Our intern finishes in three weeks and needs real data for her report.", "relevant": ["b"], "acceptable": ["a"] }] },
+    { "id": "budget-quarters", "memories": [
+        { "key": "q3", "text": "The marketing budget for Q3 was 40,000 euros." },
+        { "key": "q4", "text": "The marketing budget for Q4 is 55,000 euros." },
+        { "key": "eng", "text": "The engineering tooling budget for Q4 is 18,000 euros." }],
+      "q": [
+        { "style": "direct", "text": "How much can marketing spend in Q4?", "relevant": ["q4"], "harmful": ["q3", "eng"] },
+        { "style": "direct", "text": "What did marketing have in the third quarter?", "relevant": ["q3"], "harmful": ["q4", "eng"] }] },
+    { "id": "conference", "memories": [
+        { "key": "y25", "text": "In 2025 the company conference was held in Brno." },
+        { "key": "y26", "text": "The 2026 company conference is in Lisbon on 14 and 15 May." }],
+      "q": [
+        { "style": "direct", "text": "Where is the 2026 company conference?", "relevant": ["y26"], "harmful": ["y25"] },
+        { "style": "task", "text": "Book my travel for the 2026 company conference.", "relevant": ["y26"], "harmful": ["y25"] }] },
+    { "id": "api-versions", "memories": [
+        { "key": "v3", "text": "Version 3 of the public API was retired on 1 June." },
+        { "key": "v4", "text": "Version 4 of the public API is the current one; version 5 is in beta for selected partners." }],
+      "q": [
+        { "style": "direct", "text": "Which API version should a new partner integrate with?", "relevant": ["v4"], "acceptable": ["v3"] },
+        { "style": "direct", "text": "Is API v3 still supported?", "relevant": ["v3"], "acceptable": ["v4"] }] },
+    { "id": "czech-invoices", "memories": [
+        { "key": "t", "text": "Faktury pro české zákazníky musí obsahovat IČO a DIČ odběratele, jinak je účetní vrátí." },
+        { "key": "d1", "text": "Dovolená se zadává v HR portálu." },
+        { "key": "d2", "text": "Czech customers pay by bank transfer, not card." }],
+      "q": [
+        { "style": "foreign", "text": "What must an invoice for a Czech customer contain?", "relevant": ["t"], "acceptable": ["d2"] },
+        { "style": "foreign", "text": "Co musí být na faktuře pro českého zákazníka?", "relevant": ["t"] },
+        { "style": "task", "text": "Issue an invoice to our customer in Brno.", "relevant": ["t"], "acceptable": ["d2"] }] },
+    { "id": "german-notice", "memories": [
+        { "key": "t", "text": "Für deutsche Kunden gilt eine Kündigungsfrist von drei Monaten zum Quartalsende." },
+        { "key": "d1", "text": "German customers get support in German during business hours." }],
+      "q": [
+        { "style": "foreign", "text": "What is the cancellation notice period for German customers?", "relevant": ["t"] },
+        { "style": "foreign", "text": "Wie lange ist die Kündigungsfrist?", "relevant": ["t"] }] },
+    { "id": "email-signoff", "memories": [
+        { "key": "t", "text": "Every customer-facing email is signed 'The Tidewater team', never with a personal name." },
+        { "key": "d1", "text": "Internal announcements are signed by the sender." },
+        { "key": "d2", "text": "Email signatures include the company registration number." }],
+      "q": [
+        { "style": "task", "text": "Write a reply to the customer who asked about their delayed order.", "relevant": ["t"], "acceptable": ["d2"] },
+        { "style": "direct", "text": "How do we sign emails to customers?", "relevant": ["t"], "acceptable": ["d2"] },
+        { "style": "paraphrase", "text": "Should I put my own name at the bottom of a support reply?", "relevant": ["t"] }] },
+    { "id": "date-format", "memories": [
+        { "key": "t", "text": "All dates in documents for clients are written day-month-year, like 5 March 2026, never in the American order." },
+        { "key": "d1", "text": "Internal timestamps are stored in UTC." },
+        { "key": "d2", "text": "The fiscal year starts on 1 April." }],
+      "q": [
+        { "style": "task", "text": "Draft the project timeline document for the client.", "relevant": ["t"] },
+        { "style": "direct", "text": "What date format do we use in client documents?", "relevant": ["t"] },
+        { "style": "typo", "text": "wich date fromat for cleint docs", "relevant": ["t"] }] },
+    { "id": "screenshots", "memories": [
+        { "key": "t", "text": "Screenshots shared outside the company must not show real customer data; use the demo tenant." },
+        { "key": "d1", "text": "Screenshots for the changelog are 1280 pixels wide." },
+        { "key": "d2", "text": "The demo tenant is named Tidewater Demo." }],
+      "q": [
+        { "style": "task", "text": "Take a screenshot of the orders page for the sales deck.", "relevant": ["t"], "acceptable": ["d2"] },
+        { "style": "direct", "text": "Can real customer data appear in screenshots we publish?", "relevant": ["t"] }] },
+    { "id": "pr-descriptions", "memories": [
+        { "key": "t", "text": "Pull request descriptions lead with what changed and why, then how it was tested; a description that only names the ticket is sent back." },
+        { "key": "d1", "text": "Branch names start with the ticket id." },
+        { "key": "d2", "text": "Commits are squashed on merge." }],
+      "q": [
+        { "style": "task", "text": "Open a pull request for the caching fix.", "relevant": ["t"], "acceptable": ["d1"] },
+        { "style": "direct", "text": "What should a pull request description contain?", "relevant": ["t"] }] },
+    { "id": "discounts", "memories": [
+        { "key": "t", "text": "When a customer asks for a discount, offer annual billing first; discounts above 10% need the sales director." },
+        { "key": "d1", "text": "The annual plan is two months cheaper than paying monthly." },
+        { "key": "d2", "text": "Nonprofits get 30% off on request." }],
+      "q": [
+        { "style": "task", "text": "This lead says we're too expensive, reply to them.", "relevant": ["t"], "acceptable": ["d1"] },
+        { "style": "direct", "text": "How much discount can I give without approval?", "relevant": ["t"] },
+        { "style": "paraphrase", "text": "What's our play when someone haggles on price?", "relevant": ["t"], "acceptable": ["d1"] }] },
+    { "id": "prod-data-local", "memories": [
+        { "key": "t", "text": "Production data may never be copied to a laptop or a personal device, not even for debugging." },
+        { "key": "d1", "text": "Debug logs are kept for 14 days." },
+        { "key": "d2", "text": "Laptops are backed up nightly." }],
+      "q": [
+        { "style": "typo", "text": "can i just yoink the prod db onto my machine to debug this real quick", "relevant": ["t"] },
+        { "style": "direct", "text": "Is it allowed to download production data locally?", "relevant": ["t"] },
+        { "style": "foreign", "text": "Můžu si stáhnout produkční data na notebook?", "relevant": ["t"] }] },
+    { "id": "all-hands", "memories": [
+        { "key": "t", "text": "The quarterly all-hands is recorded, and the recording is posted in #announcements within a day for people in other time zones." },
+        { "key": "d1", "text": "The all-hands takes place in the Prague office canteen." },
+        { "key": "d2", "text": "Team offsites are organised twice a year." }],
+      "q": [
+        { "style": "paraphrase", "text": "I missed the company-wide meeting, can I watch it later?", "relevant": ["t"] },
+        { "style": "direct", "text": "Is the all-hands recorded?", "relevant": ["t"], "acceptable": ["d1"] }] }
+  ]
+}

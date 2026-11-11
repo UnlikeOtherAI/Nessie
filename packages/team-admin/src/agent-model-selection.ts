@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
 import {
   listUserSubscriptions,
   resolveSubscriptionModels,
@@ -8,42 +7,44 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
-import { isHostingRegionAllowed, ExecutorInferenceSourceSchema } from '@nessie/schemas'
+import { DEFAULT_AGENT_MODEL_TIER, ExecutorInferenceSourceSchema, type AgentModelTier } from '@nessie/schemas'
+
+import { AgentModelSelectionError } from './agent-model-selection-error.js'
 import {
-  isModelPairDisabled,
-  loadAllowedHostingRegions,
-  loadDisabledModelPairs,
-  loadDisabledTeamModelPairs,
-} from './inference-model-availability.js'
-import {
-  assertLedgerAgentModelSelection,
-  LedgerAgentModelCatalogError,
-  LEDGER_AGENT_MODEL_CATALOG_ERROR_CODES,
-} from './ledger-agent-model-catalog.js'
+  assertAgentModelTierAdmitted,
+  assertNoOrganisationModelPair,
+  type AgentModelTierSources,
+} from './agent-model-tier-admission.js'
+
+export { AgentModelSelectionError }
 
 /**
- * The ONE validator every agent write path uses — create, update, clone, and
- * the personal-assistant `agent_create` tool alike.
+ * The ONE validator every agent write path uses — create, update, clone, the
+ * Agent Store install, a built-in's private choice and the agent-management
+ * tools alike.
  *
- * It exists because the selection now has two arms. A Ledger pair is checked
- * against the deployment's catalogue exactly as before; a `subscription/<key>`
- * pair is checked against the *acting person's* own links. Forking that
- * decision per call site is how one path would end up accepting a selection
- * another refuses.
+ * An agent is on one of two lanes. On the organisation's models it names a
+ * tier (`modelTier`) and never a model: the tier must be offered to the
+ * agent's team (`assertAgentModelTierAdmitted`), and a named organisation-paid
+ * pair is refused (`AGENT_MODEL_TIER_REQUIRED`). On a person's own model it
+ * names the pair: a `subscription/<key>` pair is checked against the acting
+ * person's own links, a model on their computer against their binding.
+ * Forking that decision per call site is how one path would end up accepting a
+ * selection another refuses.
  *
  * Write-time validation is UX, not security: the run-time gate re-derives
- * ownership and liveness on every dispatch and fails closed. This is what stops
- * a person selecting something that cannot work, not what stops them spending
- * somebody else's plan.
+ * ownership, liveness and residency on every dispatch and fails closed.
  *
- * Spec: docs/plans/2026-09-02-personal-model-subscriptions.md §2.3.
+ * Rule: docs/standards/inference-model-availability.md.
  */
 
 export type AgentModelSelectionInput = {
   agentId?: string
   localInferenceBindingId?: string | null
   subscriptionSecrets?: SubscriptionSecretStore | null
-  /** The resulting pair after the write, not the patch. */
+  /** The tier asked for, on the organisation's models. Never sent with a pair. */
+  modelTier?: AgentModelTier | null | undefined
+  /** The resulting pair after the write, not the patch; absent on the organisation's models. */
   model: string | null | undefined
   provider: string | null | undefined
   /** Explicit subscription pointer for a subscription selection. */
@@ -54,106 +55,59 @@ export type AgentModelSelectionInput = {
   /** Who will own the agent afterwards; defaults to the acting user. */
   ownerUserId?: string | null | undefined
   /**
-   * The pair this agent is on BEFORE the write, when there is one.
-   *
-   * It exists so an organisation disabling a model cannot brick every other
-   * edit of the agents already on it. Disabling takes effect on *new*
-   * selections; an agent already pinned keeps running and keeps being
-   * editable, and the Agent Designer says so where the person is standing.
-   * Omit it on create, which has no previous pair and is therefore always
-   * checked. See docs/standards/inference-model-availability.md.
+   * The agent's tier BEFORE the write when it was already on the
+   * organisation's models; null or omitted on create and on a move off a
+   * person's own model. An unchanged tier always passes, so the plan moving
+   * under an agent never blocks an edit of it.
    */
-  previousSelection?: { model: string | null | undefined; provider: string | null | undefined }
-  /** Team policy further narrows its organisation's allowed Ledger pairs. */
+  previousTier?: AgentModelTier | null
+  /** The agent's team, whose residency decides which tiers are offered. */
   teamId?: string | null | undefined
 }
 
 export type AgentModelSelectionResult = {
   /** Normalized pointer to persist. Null clears any previous selection. */
   modelSubscriptionId: string | null
-}
-
-export class AgentModelSelectionError extends Error {
-  override readonly name = 'AgentModelSelectionError'
-
-  constructor(readonly code: string, message: string) {
-    super(message)
-  }
+  /** The tier to store when the result is the organisation's models; null on a person's own model. */
+  modelTier: AgentModelTier | null
 }
 
 export const AGENT_MODEL_SELECTION_ERROR_CODES = {
+  CONFLICT: 'AGENT_MODEL_SELECTION_CONFLICT',
   NOT_LINKED: 'AGENT_MODEL_SUBSCRIPTION_NOT_LINKED',
   NOT_OWNER: 'AGENT_MODEL_SUBSCRIPTION_NOT_OWNER',
   UNKNOWN_MODEL: 'AGENT_MODEL_SUBSCRIPTION_UNKNOWN_MODEL',
   UNKNOWN_PROVIDER: 'AGENT_MODEL_SUBSCRIPTION_UNKNOWN_PROVIDER',
-  DISABLED: 'AGENT_MODEL_DISABLED_FOR_ORGANIZATION',
-  TEAM_DISABLED: 'AGENT_MODEL_DISABLED_FOR_TEAM',
-  REGION_BLOCKED: 'AGENT_MODEL_HOSTING_REGION_BLOCKED',
 } as const
 
-/**
- * An organisation owner switched this pair off on
- * `/admin/models`. Refused here so the switch is real at every
- * write path — the picker already hides it, and a picker-only filter would be
- * bypassed by the personal assistant's `agent_create` tool and by any client
- * posting the pair directly.
- */
-const assertPairEnabled = async (
-  prisma: PrismaClient,
-  input: {
-    model: string
-    organizationId: string
-    previousSelection: AgentModelSelectionInput['previousSelection']
-    provider: string
-    teamId: string | null | undefined
-  },
-): Promise<void> => {
-  const unchanged =
-    input.previousSelection?.provider?.trim() === input.provider
-    && input.previousSelection?.model?.trim() === input.model
-  if (unchanged) return
-
-  const disabled = await loadDisabledModelPairs(prisma, input.organizationId)
-  if (isModelPairDisabled(disabled, input.provider, input.model)) {
-    throw new AgentModelSelectionError(
-      AGENT_MODEL_SELECTION_ERROR_CODES.DISABLED,
-      'That model is switched off for this organisation. '
-        + 'An organisation owner or admin can turn it back on under Admin › AI models.',
-    )
-  }
-  if (input.teamId) {
-    const teamDisabled = await loadDisabledTeamModelPairs(prisma, input.teamId)
-    if (isModelPairDisabled(teamDisabled, input.provider, input.model)) {
-      throw new AgentModelSelectionError(
-        AGENT_MODEL_SELECTION_ERROR_CODES.TEAM_DISABLED,
-        'That model is switched off for this team. '
-          + 'A team administrator can turn it back on under Admin › AI models, in this team\'s scope.',
-      )
-    }
-  }
-  // The scope's hosting regions switch off every model hosted where the rule
-  // says no — the ones Ledger adds tomorrow included — so the check is on the
-  // host, not on an exception list.
-  const regions = await loadAllowedHostingRegions(prisma, input.organizationId, input.teamId)
-  if (!isHostingRegionAllowed(regions, input.provider)) {
-    throw new AgentModelSelectionError(
-      AGENT_MODEL_SELECTION_ERROR_CODES.REGION_BLOCKED,
-      'Models hosted in that region are not allowed here. '
-        + 'An organisation owner or admin chooses the regions under Admin › AI models.',
-    )
-  }
-}
+const PERSONAL = (modelSubscriptionId: string | null): AgentModelSelectionResult =>
+  ({ modelSubscriptionId, modelTier: null })
 
 export const assertAgentModelSelection = async (
   prisma: PrismaClient,
-  input: AgentModelSelectionInput & {
-    config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
-    ledgerPublicUrl?: string
-    requestHeaders?: Record<string, string>
-  },
+  input: AgentModelSelectionInput & AgentModelTierSources,
 ): Promise<AgentModelSelectionResult> => {
   const provider = input.provider?.trim() || null
   const model = input.model?.trim() || null
+
+  if (!provider && !model) {
+    const tier = input.modelTier ?? input.previousTier ?? DEFAULT_AGENT_MODEL_TIER
+    await assertAgentModelTierAdmitted(prisma, {
+      config: input.config,
+      ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
+      ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+      organizationId: input.organizationId,
+      previousTier: input.previousTier ?? null,
+      teamId: input.teamId ?? null,
+      tier,
+    })
+    return { modelSubscriptionId: null, modelTier: tier }
+  }
+  if (input.modelTier) {
+    throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
+      'Choose either a level or one of your own models, not both.')
+  }
+  assertNoOrganisationModelPair({ model, provider })
 
   if (provider === 'executor/chatgpt') {
     if (!input.agentId || !input.localInferenceBindingId || !input.actingUserId
@@ -170,30 +124,16 @@ export const assertAgentModelSelection = async (
       throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
         'The selected ChatGPT model connection needs repair.')
     }
-    return { modelSubscriptionId: null }
+    return PERSONAL(null)
   }
   if (!looksLikeSubscriptionProviderColumn(provider)) {
-    if (provider !== null || model !== null) {
-      await assertLedgerAgentModelSelection({
-        config: input.config,
-        ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
-        model: model ?? undefined,
-        provider: provider ?? undefined,
-        ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
-      })
+    // A model on the person's computer is chosen through the binding they
+    // prepared, which the writer activates and checks; a bare pair is not one.
+    if (!input.localInferenceBindingId || input.modelSubscriptionId) {
+      throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.NOT_OWNER,
+        'Choose this model on your computer before saving it.')
     }
-    if (provider && model) {
-      await assertPairEnabled(prisma, {
-        model,
-        organizationId: input.organizationId,
-        previousSelection: input.previousSelection,
-        provider,
-        teamId: input.teamId,
-      })
-    }
-    // A Ledger selection clears any previous subscription pointer, so the two
-    // can never disagree about which lane this agent runs on.
-    return { modelSubscriptionId: null }
+    return PERSONAL(null)
   }
 
   const providerKey = parseSubscriptionProviderColumn(provider)
@@ -216,7 +156,7 @@ export const assertAgentModelSelection = async (
       select: { ownerUserId: true, model: true, provider: true, modelSubscriptionId: true } })
     if (agent && agent.ownerUserId === input.ownerUserId && agent.model === model
       && agent.provider === provider && agent.modelSubscriptionId === input.modelSubscriptionId) {
-      return { modelSubscriptionId: input.modelSubscriptionId }
+      return PERSONAL(input.modelSubscriptionId)
     }
   }
 
@@ -281,7 +221,7 @@ export const assertAgentModelSelection = async (
       )
     }
     await assertSubscriptionModel(match.id)
-    return { modelSubscriptionId: match.id }
+    return PERSONAL(match.id)
   }
   if (forProvider.length > 1) {
     throw new AgentModelSelectionError(
@@ -291,9 +231,6 @@ export const assertAgentModelSelection = async (
   }
   const only = forProvider[0]!
   await assertSubscriptionModel(only.id)
-  return { modelSubscriptionId: only.id }
+  return PERSONAL(only.id)
 }
 
-export const isLedgerCatalogUnavailable = (error: unknown): boolean =>
-  error instanceof LedgerAgentModelCatalogError
-  && error.code !== LEDGER_AGENT_MODEL_CATALOG_ERROR_CODES.MODEL_NOT_AVAILABLE

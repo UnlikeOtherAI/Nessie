@@ -8,7 +8,7 @@ import { DocFigure } from './doc-media'
 // conversations are, agents in channels and reply threads, watching a run,
 // steering it at its next step (docs/standards/working-run-messages.md),
 // stopping it, approval cards (docs/approval-gating-spec.md), cards and
-// secure entry, and failed runs.
+// secure entry, the Files tab, and failed runs.
 
 const tags = linkTags({
   agents: '/docs/agents',
@@ -52,6 +52,11 @@ export const AgentConversationsPage = () => {
 
       <h3 id="cards">{copy.cards.title}</h3>
       <RichItems items={copy.cards.items} />
+
+      <h2 id="files">{copy.files.title}</h2>
+      <p><Rich text={copy.files.intro} /></p>
+      <RichSteps items={copy.files.steps} />
+      <RichItems items={copy.files.notes} />
 
       <h2 id="failures">{copy.failures.title}</h2>
       <RichItems items={copy.failures.items} />

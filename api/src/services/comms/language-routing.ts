@@ -46,7 +46,7 @@ export const routeCommsRespondersByLanguage = async <T extends { id: string }>(
       (clientLanguage) => languageMatches(operatorLanguage, clientLanguage),
     ),
   )
-  const translationAvailable = Boolean(policy?.enabled && policy.provider && policy.model)
+  const translationAvailable = Boolean(policy?.enabled && policy.modelTier)
   if (client.handling === 'shared_language_required' || !translationAvailable) {
     return input.users.filter(sharesLanguage)
   }

@@ -8,25 +8,29 @@ import { TabBar } from '../../../primitives/TabBar'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
-import { AgentTriggerPanel } from '../AgentTriggerPanel'
+import { AgentDocumentsTab } from '../AgentDocumentsTab'
+import { AgentScheduleTab } from '../AgentScheduleTab'
 import { AgentLearningPane } from '../AgentLearningPane'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
 import { AgentAccessTab } from './AgentAccessTab'
+import { AgentAdvancedSurfaceBar, AgentAdvancedTab } from './AgentAdvancedTab'
 import { AgentSkillsTab } from './AgentSkillsTab'
 import { AgentActivityTab } from './AgentActivityTab'
-import { AgentInstructionsTab } from './AgentInstructionsTab'
 import { AgentPageHeader } from './AgentPageHeader'
-
-import { AgentSettingsTab } from './AgentSettingsTab'
+import { AgentPageBand, AgentPageIntro } from './AgentPageIntro'
 import { AgentSubAgentsTab } from './AgentSubAgentsTab'
 import { AgentTodosTab } from '../todos/AgentTodosTab'
 import {
+  agentAdvancedSurfaces,
   agentPageAssistantContext,
   agentPageTabItems,
+  agentPageTabOf,
   agentPageTabs,
+  agentPageViews,
+  isAdvancedSurface,
   isBuiltInAgent,
 } from './agent-page-tabs'
 import { useAgentConfigForm, type AgentCoreDocument } from './useAgentConfigForm'
@@ -52,18 +56,20 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   instructionsReadable }: ReadyProps) => {
   const { t } = useTranslation('agentPage')
   const tabs = useMemo(() => agentPageTabs(agent), [agent])
-  const [tab, selectTab] = useTabParam('tab', tabs, 'about')
+  // `?tab=` names a tab of the strip or a surface Advanced opens; anything else reads as About.
+  const views = useMemo(() => agentPageViews(agent), [agent])
+  const [view, selectView] = useTabParam('tab', views, 'about')
   const modelOnly = builtIn || !canEdit
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable })
-  // Leaving the Instructions tab, or the page, seals the version this sitting wrote into.
+  // Leaving About, where the instructions are, or the page, seals the version this sitting wrote into.
   const sealInstructions = useRef(form.edit.sealInstructions)
   sealInstructions.current = form.edit.sealInstructions
-  useEffect(() => () => sealInstructions.current(), [tab])
+  useEffect(() => () => sealInstructions.current(), [view])
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
-    pageContext: agentPageAssistantContext(tab, t),
-    showTab: selectTab,
+    pageContext: agentPageAssistantContext(view, t),
+    showTab: selectView,
   })
   const help = useHelpRail('agent-detail')
   const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
@@ -71,21 +77,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const manages = canEdit && !builtIn
 
   const body = (() => {
-    switch (tab) {
-      case 'instructions':
-        return (
-          <AgentInstructionsTab
-            agent={agent}
-            builtIn={builtIn}
-            canEdit={canEdit}
-            {...(documents ? { documents } : {})}
-            form={form}
-          />
-        )
-      case 'access':
-        return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
-      case 'memories':
-        return <AgentLearningPane agentId={agent.id} />
+    switch (view) {
       case 'skills':
         return <AgentSkillsTab agentId={agent.id} agentName={agent.name} />
       case 'todos':
@@ -93,14 +85,40 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
       case 'sub-agents':
         return <AgentSubAgentsTab agentId={agent.id} jobOnly={agent.systemSlug === 'delivery-manager'} />
       case 'schedule':
-        return <PageBody><AgentTriggerPanel agent={agent} /></PageBody>
+        return <AgentScheduleTab agent={agent} />
+      case 'advanced':
+        return (
+          <AgentAdvancedTab agent={agent} builtIn={builtIn} canEdit={canEdit}
+            surfaces={agentAdvancedSurfaces(agent)} />
+        )
+      case 'documents':
+        // The workspace scrolls inside itself, so it takes the height that is left.
+        return (
+          <AgentPageBand className="py-4" fill>
+            <div
+              className="min-h-0 flex-1 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]"
+              data-testid="agent-documents-frame"
+            >
+              <AgentDocumentsTab agent={agent} />
+            </div>
+          </AgentPageBand>
+        )
+      case 'memories':
+        return <AgentLearningPane agentId={agent.id} />
+      case 'access':
+        return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
       case 'activity':
         return <AgentActivityTab agent={agent} />
-      case 'settings':
-        return <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} />
       default:
         return (
-          <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} onSelectTab={selectTab} />
+          <AgentAboutTab
+            agent={agent}
+            builtIn={builtIn}
+            canEdit={canEdit}
+            {...(documents ? { documents } : {})}
+            form={form}
+            onSelectView={selectView}
+          />
         )
     }
   })()
@@ -109,7 +127,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
-        assistant={manages && instructionsReadable && tab !== 'skills' && tab !== 'memories' ? {
+        assistant={manages && instructionsReadable && view !== 'skills' && view !== 'memories' ? {
           label: agentsT('designer.assistant'),
           content: <DesignerChat
             continuingInChat={assistant.continuingInChat}
@@ -120,7 +138,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
             onInputChange={assistant.chat.setInput}
             onSend={(message) => void assistant.chat.send(message)}
             onStop={assistant.chat.stop}
-            pageContext={agentPageAssistantContext(tab, t)}
+            pageContext={agentPageAssistantContext(view, t)}
             status={assistant.chat.status}
             streaming={assistant.chat.streaming}
             thinking={assistant.chat.thinking}
@@ -139,18 +157,27 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }}
           builtIn={builtIn}
           canEdit={canEdit}
-          focused={tab === 'skills'}
           onBack={onBack}
+        />
+        <AgentPageIntro
+          agent={agent}
+          builtIn={builtIn}
+          canEdit={canEdit}
           tabs={
             <TabBar
               ariaLabel={t('tabs.ariaLabel')}
+              // Six short tabs stay a strip on a phone, scrolling sideways, as a computer's page does.
+              collapse="never"
               items={agentPageTabItems(tabs, t)}
-              onChange={selectTab}
-              value={tab}
+              onChange={selectView}
+              value={agentPageTabOf(view)}
             />
           }
         />
-        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
+        {isAdvancedSurface(view) ? (
+          <AgentAdvancedSurfaceBar onBack={() => selectView('advanced')} surface={view} />
+        ) : null}
+        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${view}`}>{body}</div>
         {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
     </HelpRailLayout>
@@ -158,7 +185,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Instructions · Memories · Skills · Access · Schedule · Activity · Settings
+ * One agent: About · Skills · To-dos · Sub-agents · Triggers · Advanced
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
  * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a
@@ -176,6 +203,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   if (modelOnly && funding.isPending) {
     return <div className="flex h-full min-h-0 flex-col">
       <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
+      <AgentPageIntro agent={agent} builtIn={builtIn} canEdit={canEdit} />
       <PageBody><Skeleton variant="detail" /></PageBody>
     </div>
   }

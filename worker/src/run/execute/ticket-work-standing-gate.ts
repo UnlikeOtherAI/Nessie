@@ -74,7 +74,9 @@ export const prepareTicketWorkRun = async (
     runId: context.run.id, threadId: context.run.threadId, ticketWorkId: ticketWork.workId,
     taskId: ticketWork.taskId, mode: 'read',
   }, { ownerGrant: privateTicketOwnerGrantForActor(payload.actorContext) })) throw new Error('Private ticket work authority is no longer live.')
-  context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
+  if (ticketWork.boardResearch) context.boardResearchWorkId = ticketWork.workId
+  context.ticketWorkMachine = ticketWork.boardResearch ? { bound: false, coding: [] }
+    : await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })
   context.ticketWorkScope = {

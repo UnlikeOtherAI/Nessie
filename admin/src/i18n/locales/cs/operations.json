@@ -388,7 +388,6 @@
     "models": "Modely AI",
     "whoseModels": "Čí modely AI",
     "modelsRefusal": "Modely AI vybírají pouze vlastníci a správci organizace.",
-    "modelTestRefusal": "Test může spustit pouze vlastník nebo správce organizace, protože spotřebovává kredity.",
     "people": "Lidé",
     "whosePeople": "Čí lidé",
     "peopleRefusal": "Zatím nejste v žádném týmu, takže není co zobrazit.",

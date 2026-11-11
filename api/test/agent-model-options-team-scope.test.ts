@@ -47,12 +47,10 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
     },
     inferenceModel: { findMany: async () => [] },
     modelSubscription: { findMany: async () => [] },
+    // The person's own local options are read for the resolved team.
     scopedSetting: {
-      findMany: async () => [],
-    },
-    teamInferenceModelAvailability: {
-      findMany: async ({ where }: { where: { teamId: string } }) => {
-        seenTeamIds.push(where.teamId)
+      findMany: async ({ where }: { where: { OR?: Array<{ scope: string; teamId?: string }> } }) => {
+        for (const level of where.OR ?? []) if (level.scope === 'team') seenTeamIds.push(level.teamId ?? null)
         return []
       },
     },

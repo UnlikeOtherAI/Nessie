@@ -17,6 +17,7 @@ const tags = linkTags({
   computers: '/docs/executors',
   conversations: '/docs/agent-conversations',
   crm: '/crm#phone',
+  residency: '/docs/agents#where-models-run',
   localModels: '/docs/local-models',
 })
 
@@ -75,6 +76,12 @@ export const AgentsGuidePage = () => {
       <h2 id="model">{copy.model.title}</h2>
       <RichSteps items={copy.model.steps} />
       <RichItems items={copy.model.notes} tags={tags} />
+
+      <h3 id="where-models-run">{copy.model.residency.title}</h3>
+      <p>{copy.model.residency.intro}</p>
+      <RichSteps items={copy.model.residency.steps} />
+      <RichItems items={copy.model.residency.words} />
+      <RichItems items={copy.model.residency.notes} />
 
       <h3 id="model-on-your-computer">{copy.model.computer.title}</h3>
       <p>{copy.model.computer.intro}</p>

@@ -183,7 +183,7 @@ const get = async (path: string): Promise<unknown> => {
   if (url.pathname === '/api/apps') return answerApps(url.searchParams)
   if (segments[1] === 'apps' && segments[2]) return answerAppDetail(decodeURIComponent(segments[2]))
   if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
-  if (url.pathname === '/api/inference/model-tiers') return MODEL_TIERS
+  if (url.pathname === '/api/inference/tiers') return MODEL_TIERS
   if (url.pathname === '/api/agent-store/listings') return answerList(url.searchParams)
   if (url.pathname === '/api/agent-store/mine') return { listings: MINE_ROWS }
   if (url.pathname === '/api/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
@@ -192,7 +192,7 @@ const get = async (path: string): Promise<unknown> => {
     const slug = decodeURIComponent(segments[3])
     if (segments.length === 4) return answerDetail(slug)
     if (segments[4] === 'install-plan') return new URLSearchParams(location.search).get('modelMissing') === '1'
-      ? { ...REFUND_PLAN, model: null, modelHint: null }
+      ? { ...REFUND_PLAN, modelHint: null, modelTier: null }
       : REFUND_PLAN
     if (segments[4] === 'items' && segments.length === 5) return { items: REFUND_ITEMS }
     if (segments[4] === 'items' && segments[5]) {

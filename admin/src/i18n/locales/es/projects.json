@@ -578,7 +578,7 @@
     "permission": "Solo los miembros del proyecto, los propietarios o los administradores de la organización pueden cambiar la configuración del tablero.",
     "sourcesError": "No se pudieron cargar las fuentes del proyecto.",
     "sourcesLoading": "Cargando fuentes del proyecto…",
-    "columnsDescription": "Cada columna corresponde a una etapa del ciclo de vida para que los agentes y las aprobaciones sigan funcionando.",
+    "columnsDescription": "Pon nombre a las columnas y arrastra los controles de tres barras para cambiar su orden.",
     "readOnlyGeneralDescription": "Estos valores describen el tablero para todos los miembros del proyecto.",
     "columnsMemberDescription": "Los miembros del proyecto administran las columnas.",
     "watchersPermission": "Solo los miembros del proyecto, los propietarios o los administradores de la organización pueden ver o cambiar quién recibe actualizaciones de fuentes.",
@@ -586,8 +586,6 @@
     "renameColumnError": "No se pudo cambiar el nombre de la columna",
     "changeCategoryError": "No se pudo cambiar la categoría de la columna",
     "bindingError": "No se pudo cambiar lo que muestra esta columna",
-    "moveUp": "Mover arriba",
-    "moveDown": "Mover abajo",
     "columnName": "Nombre de columna",
     "columnCategory": "Categoría de columna",
     "shows": "Muestra",
@@ -620,7 +618,9 @@
     "projectManager": "Gestor de proyectos",
     "projectManagerDescription": "Describe qué tareas deben atender los agentes y cómo. El gestor de proyectos configurará el proceso contigo.",
     "askProjectManager": "Configurar con el gestor de proyectos",
-    "projectManagerError": "No se pudo abrir el gestor de proyectos. Inténtalo de nuevo."
+    "projectManagerError": "No se pudo abrir el gestor de proyectos. Inténtalo de nuevo.",
+    "columnsMappingDescription": "Asigna cada columna a una etapa y elige qué estados de las fuentes conectadas muestra.",
+    "reorderError": "No se pudieron reordenar las columnas. Inténtalo de nuevo."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Elimina otro acceso directo a un proyecto de este equipo para añadir este.",
@@ -1094,7 +1094,8 @@
     "deleteNoEpicLeft_other": "{{count}} de estas épicas contienen tareas. Quita primero sus tareas o añade otro tipo de épica.",
     "deleteTicketsInEpic": "{{count}} de estas tareas están en una épica, así que no pueden convertirse en épicas.",
     "deleteTicketsInEpic_one": "{{count}} de estas tareas está en una épica, así que no puede convertirse en épica.",
-    "deleteTicketsInEpic_other": "{{count}} de estas tareas están en una épica, así que no pueden convertirse en épicas."
+    "deleteTicketsInEpic_other": "{{count}} de estas tareas están en una épica, así que no pueden convertirse en épicas.",
+    "edit": "Editar {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filtrar tablero por tipo",

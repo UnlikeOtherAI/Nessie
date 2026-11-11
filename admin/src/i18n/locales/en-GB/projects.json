@@ -581,7 +581,7 @@
     "permission": "Only members of this project, or an organisation owner or admin, can change board settings.",
     "sourcesError": "Couldn't load project sources.",
     "sourcesLoading": "Loading project sources…",
-    "columnsDescription": "Each column maps to a lifecycle stage so agents and approvals keep working.",
+    "columnsDescription": "Name your columns and drag the three-bar handles to change their order.",
     "readOnlyGeneralDescription": "These values describe this board for everyone in the project.",
     "columnsMemberDescription": "Columns are managed by the project's members.",
     "watchersPermission": "Only members of this project, or an organisation owner or admin, can view or change who receives source updates.",
@@ -589,8 +589,6 @@
     "renameColumnError": "Could not rename column",
     "changeCategoryError": "Could not change column category",
     "bindingError": "Could not change what this column shows",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
     "columnName": "Column name",
     "columnCategory": "Column category",
     "shows": "Shows",
@@ -620,7 +618,9 @@
     "projectManager": "Project Manager",
     "projectManagerDescription": "Describe which tickets agents should work on and how. Project Manager will set up the workflow with you.",
     "askProjectManager": "Set up with Project Manager",
-    "projectManagerError": "Could not open Project Manager. Try again."
+    "projectManagerError": "Could not open Project Manager. Try again.",
+    "columnsMappingDescription": "Map each column to a stage and choose which connected states it shows.",
+    "reorderError": "Could not reorder columns. Try again."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Remove another project shortcut in this team to add this one.",
@@ -1094,7 +1094,8 @@
     "deleteNoEpicLeft_other": "{{count}} of these epics hold tickets. Remove their tickets first, or add another epic type.",
     "deleteTicketsInEpic": "{{count}} of these tickets are in an epic, so they can’t become epics.",
     "deleteTicketsInEpic_one": "{{count}} of these tickets is in an epic, so it can’t become an epic.",
-    "deleteTicketsInEpic_other": "{{count}} of these tickets are in an epic, so they can’t become epics."
+    "deleteTicketsInEpic_other": "{{count}} of these tickets are in an epic, so they can’t become epics.",
+    "edit": "Edit {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filter board by type",

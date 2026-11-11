@@ -1,6 +1,7 @@
-import { LOCAL_CLI_ENGINES } from '@nessie/schemas'
+import { LOCAL_CLI_ENGINES, type AgentModelTier } from '@nessie/schemas'
 import i18n from '../../../../i18n/i18n'
 import type { AgentModelOption } from '../../../../lib/api-client'
+import { tierOfOption } from '../../model-tiers/tier-options'
 
 export const modelOptionKey = (
   option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,
@@ -172,15 +173,29 @@ export const readTypedQuery = (shown: string, next: string): string => {
   return next.slice(prefix, next.length - suffix)
 }
 
-/** An existing local selection is not a new activation. */
+/** What a model selection sends to the agent: a tier, a named model, or a local binding. */
+export type ModelSelectionUpdate = {
+  localInferenceBindingId?: string
+  model?: string
+  modelSubscriptionId?: string | null
+  modelTier?: AgentModelTier
+  provider?: string
+}
+
+/**
+ * An existing local selection is not a new activation. A tier is sent as the
+ * tier alone: the server drops whatever named model the agent was on.
+ */
 export const modelSelectionUpdate = (
   option: AgentModelOption,
   bindingId: string | null,
   currentBindingId: string | null | undefined,
-): { localInferenceBindingId?: string; model?: string; provider?: string; modelSubscriptionId?: string | null } => {
+): ModelSelectionUpdate => {
   if (modelOptionUsesExecutor(option)) {
     return bindingId && bindingId !== currentBindingId ? { localInferenceBindingId: bindingId } : {}
   }
+  const modelTier = tierOfOption(option)
+  if (modelTier) return { modelTier }
   // Explicit null moves a cloud model off a previously linked personal plan.
   return { model: option.model, provider: option.provider, modelSubscriptionId: option.modelSubscriptionId ?? null }
 }

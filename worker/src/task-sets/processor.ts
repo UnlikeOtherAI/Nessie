@@ -202,7 +202,6 @@ export const processTaskSetItem = async (
     descriptor, summary: descriptor.description || descriptor.toolName,
   })))
   const inference = createRunInference(deps, { actorContext }, context, {
-    budgetModelOverride: null,
     local: local.kind === 'local' ? { binding: local.binding, runFence: fence } : null,
     subscription: subscription.kind === 'subscription' ? subscription.binding : null,
     utilityModel: null,

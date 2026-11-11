@@ -1,0 +1,142 @@
+import { createHash, randomUUID } from 'node:crypto'
+
+import { searchThoughtCandidatesInScopes } from '@nessie/retrieval'
+import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import type { Pool } from 'pg'
+
+import { vectorLiteral, type EmbeddingCache } from './embeddings.js'
+import { memoryUuid as uuidOf } from './pack.js'
+import type { BenchMemory, BenchQuery, EngineResult } from './types.js'
+
+/**
+ * Nessie's own thought store, searched the way automatic recall searches it:
+ * the real `match_thoughts_in_scopes` function through `@nessie/retrieval`, at
+ * the depth `recallMemories` asks for. The store is one room of one
+ * organisation, so access never decides a result here — only ranking does.
+ */
+
+/** `recallMemories` keeps this many and searches three times deeper (`CONTAINED_RECALL_DEPTH`). */
+export const RECALL_KEPT = 5
+export const RECALL_SEARCHED = 15
+const NEAREST_DEPTH = 30
+const EMBEDDING_MODEL = 'recall-benchmark'
+
+type Column = { column_name: string; data_type: string; udt_name: string }
+
+/** Inserts one row, filling every required column the caller did not name with a neutral value. */
+const insertRow = async (pool: Pool, table: string, known: Record<string, unknown>): Promise<void> => {
+  const required = (await pool.query(
+    `SELECT column_name, data_type, udt_name FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = $1 AND is_nullable = 'NO' AND column_default IS NULL
+       AND is_generated = 'NEVER'`, [table])).rows as Column[]
+  const row = { ...known }
+  for (const column of required) {
+    if (column.column_name in row) continue
+    row[column.column_name] = column.data_type.startsWith('timestamp') ? new Date()
+      : column.udt_name === 'uuid' ? randomUUID()
+        : column.udt_name === 'bool' ? false
+          : ['int4', 'int8', 'float8', 'numeric'].includes(column.udt_name) ? 0
+            : column.udt_name === 'jsonb' ? '{}' : `recall-benchmark-${randomUUID().slice(0, 8)}`
+  }
+  const names = Object.keys(row)
+  await pool.query(`INSERT INTO "${table}" (${names.map(name => `"${name}"`).join(', ')})
+    VALUES (${names.map((_, index) => `$${index + 1}`).join(', ')})`, names.map(name => row[name]))
+}
+
+export class ThoughtsEngine {
+  private readonly organizationId = randomUUID()
+  private readonly roomId = randomUUID()
+  private readonly agentId = randomUUID()
+  private readonly byUuid = new Map<string, string>()
+
+  constructor(private readonly pool: Pool, private readonly cache: EmbeddingCache) {}
+
+  async open(): Promise<void> {
+    await insertRow(this.pool, 'organizations', { id: this.organizationId, name: `recall-benchmark-${Date.now()}` })
+  }
+
+  async close(): Promise<void> {
+    await this.pool.query('DELETE FROM organizations WHERE id = $1::uuid', [this.organizationId])
+  }
+
+  async seed(memories: readonly BenchMemory[]): Promise<void> {
+    const tag = this.cache.tagFor('thoughts', 'passage')
+    for (let start = 0; start < memories.length; start += 200) {
+      const batch = memories.slice(start, start + 200)
+      // The five values every row shares come first; each row then adds six of its own.
+      const values: unknown[] = [this.agentId, this.roomId, this.organizationId, EMBEDDING_MODEL, EMBEDDING_DIMENSIONS]
+      const rows = batch.map((memory) => {
+        const id = uuidOf(memory.id)
+        this.byUuid.set(id, memory.id)
+        const at = values.length
+        values.push(id, memory.text, createHash('sha256').update(memory.text).digest('hex'),
+          vectorLiteral(this.cache.get(tag, memory.text)),
+          JSON.stringify({ kind: 'fact', ...(memory.about ? { about: memory.about } : {}) }),
+          memory.ageDays)
+        return `($${at + 1}::uuid, $${at + 2}, $${at + 3}, $${at + 4}::vector, $1, 'agent'::"ThoughtOwnerType",
+          'channel'::"ThoughtAudienceType", $2::uuid, $3::uuid, 'channel'::"ThoughtVisibility", 'normal', 0.5,
+          $${at + 5}::jsonb, $4, $5::int, now() - make_interval(days => $${at + 6}::int),
+          now() - make_interval(days => $${at + 6}::int))`
+      })
+      await this.pool.query(`INSERT INTO thoughts (id, content, content_hash, embedding, owner_id, owner_type,
+        audience_type, audience_id, organization_id, visibility, sensitivity_tier, importance, metadata,
+        embedding_model, dims, created_at, updated_at) VALUES ${rows.join(',\n')}`, values)
+    }
+    // A bulk load leaves the planner with an empty table's statistics; production grows slowly enough to keep them.
+    await this.pool.query('ANALYZE thoughts')
+  }
+
+  /** Takes memories out of every read, as `supersedeMemory` does, or puts them back. */
+  async setRetired(memoryIds: readonly string[], retired: boolean): Promise<void> {
+    await this.pool.query(`UPDATE thoughts SET deleted_at = ${retired ? 'now()' : 'NULL'}
+      WHERE organization_id = $1::uuid AND id = ANY($2::uuid[])`, [this.organizationId, memoryIds.map(uuidOf)])
+  }
+
+  async count(): Promise<number> {
+    const result = await this.pool.query(
+      'SELECT count(*)::int AS n FROM thoughts WHERE organization_id = $1::uuid AND deleted_at IS NULL',
+      [this.organizationId])
+    return (result.rows[0] as { n: number }).n
+  }
+
+  async search(query: BenchQuery): Promise<EngineResult> {
+    const vector = Array.from(this.cache.get(this.cache.tagFor('thoughts', 'query'), query.text))
+    const started = performance.now()
+    const rows = await searchThoughtCandidatesInScopes({
+      audienceIds: [this.roomId], audienceTypes: ['channel'], currentAudienceId: this.roomId,
+      currentAudienceType: 'channel', limit: RECALL_SEARCHED, organizationId: this.organizationId,
+      query: query.text, queryEmbedding: vector, runningAgentId: this.agentId,
+    }, this.pool)
+    const elapsedMs = performance.now() - started
+    const ids = rows.map(row => row.id)
+    const lexical = await this.pool.query(
+      `SELECT id FROM thoughts WHERE id = ANY($1::uuid[]) AND numnode(websearch_to_tsquery('english', $2)) > 0
+         AND search_vector @@ websearch_to_tsquery('english', $2)`, [ids, query.text])
+    const matched = new Set((lexical.rows as Array<{ id: string }>).map(row => row.id))
+    // The exact nearest neighbours, past any index, for measuring floors the search does not apply.
+    const client = await this.pool.connect()
+    let nearest: Array<{ id: string; cosine: number }>
+    try {
+      await client.query('BEGIN')
+      await client.query('SET LOCAL enable_indexscan = off')
+      await client.query('SET LOCAL enable_bitmapscan = off')
+      const found = await client.query(
+        `SELECT id, 1 - (embedding <=> $1::vector) AS cosine FROM thoughts
+         WHERE organization_id = $2::uuid AND deleted_at IS NULL AND embedding IS NOT NULL
+         ORDER BY embedding <=> $1::vector LIMIT ${NEAREST_DEPTH}`, [vectorLiteral(vector), this.organizationId])
+      await client.query('COMMIT')
+      nearest = (found.rows as Array<{ id: string; cosine: number }>)
+        .map(row => ({ id: this.byUuid.get(row.id) ?? row.id, cosine: Number(row.cosine) }))
+    } finally {
+      client.release()
+    }
+    return {
+      queryId: query.id,
+      ranked: ids.map(id => this.byUuid.get(id) ?? id),
+      cosine: rows.map(row => typeof row.relevance_similarity === 'number' ? row.relevance_similarity
+        : row.relevance_similarity == null ? null : Number(row.relevance_similarity)),
+      lexical: ids.map(id => matched.has(id)),
+      nearest, elapsedMs,
+    }
+  }
+}

@@ -143,7 +143,7 @@ test('the type filter reads ?type= as all, none or one of this board\'s types', 
   assert.equal(matchesTypeFilter(bugTicket, '90000000-0000-4000-8000-000000000002'), false)
 })
 
-test('a settings row offers its controls to who may change the board, and orders by buttons', () => {
+test('a settings row offers explicit editing and the shared drag handle only to board editors', () => {
   const types = [
     type(),
     type({ icon: 'feature', id: '90000000-0000-4000-8000-000000000002', name: 'Feature', position: 1, systemNameKey: 'feature', taskCount: 12 }),
@@ -151,7 +151,6 @@ test('a settings row offers its controls to who may change the board, and orders
   const row = (index: number, canAdminister: boolean) => render(createElement(TaskTypeRow, {
     boardId: types[index]!.boardId,
     canAdminister,
-    index,
     onSaveError: () => undefined,
     onSaved: () => undefined,
     projectId: '10000000-0000-4000-8000-000000000002',
@@ -162,19 +161,22 @@ test('a settings row offers its controls to who may change the board, and orders
     [...doc.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === name)
 
   const first = row(0, true)
-  assert.equal(buttonNamed(first, 'Move Bug up')?.hasAttribute('disabled'), true, 'the first cannot move up')
-  assert.equal(buttonNamed(first, 'Move Bug down')?.hasAttribute('disabled'), false)
+  assert.ok(buttonNamed(first, 'Edit Bug'))
+  assert.equal(buttonNamed(first, 'Reorder Bug')?.hasAttribute('disabled'), false)
+  assert.equal(buttonNamed(first, 'Move Bug up'), undefined)
+  assert.equal(buttonNamed(first, 'Move Bug down'), undefined)
   assert.ok(buttonNamed(first, 'Delete Bug'))
   assert.equal(first.body.textContent?.includes('No tickets'), true)
 
   const last = row(1, true)
-  assert.equal(buttonNamed(last, 'Move Feature down')?.hasAttribute('disabled'), true, 'the last cannot move down')
+  assert.ok(buttonNamed(last, 'Reorder Feature'))
   assert.equal(last.body.textContent?.includes('12 tickets'), true)
 
   // A reader sees the type and its count, and none of the changes.
   const reader = row(1, false)
   assert.equal(buttonNamed(reader, 'Delete Feature'), undefined)
-  assert.equal(buttonNamed(reader, 'Move Feature up'), undefined)
+  assert.equal(buttonNamed(reader, 'Reorder Feature'), undefined)
+  assert.equal(buttonNamed(reader, 'Edit Feature'), undefined)
   const name = [...reader.querySelectorAll('button')].find((button) => button.textContent === 'Feature')
   assert.equal(name?.hasAttribute('disabled'), true, 'the name is not a rename doorway for a reader')
   assert.equal(reader.querySelector('.admin-label-swatch-button')?.hasAttribute('disabled'), true, 'nor recolours it')

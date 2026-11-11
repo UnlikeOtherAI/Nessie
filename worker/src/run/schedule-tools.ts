@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
+import { isDoneOneOffSchedule, liveTriggerWhere } from '@nessie/team-admin'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { resolveScheduleTarget } from './schedule-target.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
@@ -155,8 +156,11 @@ export const runScheduleTaskTool = async (
 
   // Guard against runaway creation: a single misled/looping run could otherwise
   // create unbounded schedules (each a recurring agent run). Cap active ones.
+  // A one-off that has already run is not one of them: it stays enabled, and
+  // counting it locked a person out of scheduling after their 25th reminder.
+  const owned = buildOwnedScheduleWhere(context, userId)
   const activeCount = await context.prisma.agentTrigger.count({
-    where: { ...buildOwnedScheduleWhere(context, userId), enabled: true },
+    where: { ...owned, enabled: true, AND: [...owned.AND, liveTriggerWhere] },
   })
   if (activeCount >= MAX_ACTIVE_SCHEDULES) {
     throw new Error(
@@ -296,6 +300,7 @@ export const runListScheduledTasksTool = async (
       config: true,
       enabled: true,
       status: true,
+      type: true,
       nextRunAt: true,
       targetThreadId: true,
       targetChannel: { select: { label: true } },
@@ -316,7 +321,8 @@ export const runListScheduledTasksTool = async (
     const label = trigger.name
     const prompt = typeof record['prompt'] === 'string' ? record['prompt'] : ''
     const channel = trigger.targetChannel?.label ? `#${trigger.targetChannel.label}` : 'a DM'
-    const state = trigger.enabled ? 'active' : 'cancelled'
+    // The one shared rule, so the agent says what the Schedule tab shows.
+    const state = isDoneOneOffSchedule(trigger) ? 'done' : trigger.enabled ? 'active' : 'cancelled'
     const next = trigger.nextRunAt ? trigger.nextRunAt.toISOString() : 'n/a'
     return (
       `- [${trigger.id}] ${label ? `${label}: ` : ''}${id ? prompt : prompt.slice(0, 80)} — ` +

@@ -388,7 +388,6 @@
     "models": "Modèles d’IA",
     "whoseModels": "Modèles d’IA de",
     "modelsRefusal": "Seuls les propriétaires et administrateurs de l’organisation choisissent les modèles d’IA.",
-    "modelTestRefusal": "Seul le propriétaire ou administrateur de l’organisation peut lancer un test, car il consomme des crédits.",
     "people": "Personnes",
     "whosePeople": "Personnes de",
     "peopleRefusal": "Vous ne faites pas encore partie d’une équipe ; aucun annuaire n’est disponible.",

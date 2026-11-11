@@ -50,6 +50,6 @@ dbTest('a private editor conversation is unique per person, team and package', a
   assert.equal(channel.visibility, 'private')
   assert.deepEqual(channel.members.map(member => member.userId), [owner.userId])
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })
-  assert.equal(agent.model, 'deepseek-flash')
-  assert.equal(agent.provider, 'deepseek')
+  // The Low tier of the organisation's models, never a named model.
+  assert.deepEqual([agent.modelTier, agent.provider, agent.model], ['low', null, null])
 })

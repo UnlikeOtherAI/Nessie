@@ -578,7 +578,7 @@
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier les paramètres du tableau.",
     "sourcesError": "Impossible de charger les sources du projet.",
     "sourcesLoading": "Chargement des sources du projet…",
-    "columnsDescription": "Chaque colonne correspond à une étape du cycle de vie afin que les agents et les approbations continuent de fonctionner.",
+    "columnsDescription": "Nommez vos colonnes et faites glisser les poignées à trois barres pour changer leur ordre.",
     "readOnlyGeneralDescription": "Ces valeurs décrivent le tableau pour tous les membres du projet.",
     "columnsMemberDescription": "Les colonnes sont gérées par les membres du projet.",
     "watchersPermission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent voir ou modifier les destinataires des mises à jour de source.",
@@ -586,8 +586,6 @@
     "renameColumnError": "Impossible de renommer la colonne",
     "changeCategoryError": "Impossible de changer la catégorie de la colonne",
     "bindingError": "Impossible de modifier le contenu de cette colonne",
-    "moveUp": "Déplacer vers le haut",
-    "moveDown": "Déplacer vers le bas",
     "columnName": "Nom de la colonne",
     "columnCategory": "Catégorie de la colonne",
     "shows": "Affiche",
@@ -620,7 +618,9 @@
     "projectManager": "Chef de projet",
     "projectManagerDescription": "Décrivez les tickets que les agents doivent traiter et comment. Le chef de projet configurera le processus avec vous.",
     "askProjectManager": "Configurer avec le chef de projet",
-    "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
+    "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez.",
+    "columnsMappingDescription": "Associez chaque colonne à une étape et choisissez les états des sources connectées qu’elle affiche.",
+    "reorderError": "Impossible de réorganiser les colonnes. Réessayez."
   },
   "projectSettings": {
     "navigationShortcutLimit": "Supprimez un autre raccourci de projet de cette équipe pour ajouter celui-ci.",
@@ -1094,7 +1094,8 @@
     "deleteNoEpicLeft_other": "{{count}} de ces epics contiennent des tickets. Retirez d’abord leurs tickets, ou ajoutez un autre type d’epic.",
     "deleteTicketsInEpic": "{{count}} de ces tickets sont dans un epic : ils ne peuvent pas devenir des epics.",
     "deleteTicketsInEpic_one": "{{count}} de ces tickets est dans un epic : il ne peut pas devenir un epic.",
-    "deleteTicketsInEpic_other": "{{count}} de ces tickets sont dans un epic : ils ne peuvent pas devenir des epics."
+    "deleteTicketsInEpic_other": "{{count}} de ces tickets sont dans un epic : ils ne peuvent pas devenir des epics.",
+    "edit": "Modifier {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filtrer le tableau par type",

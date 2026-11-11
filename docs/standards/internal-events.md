@@ -498,6 +498,18 @@ at every ticket call and kickoff refresh. This dependency carries custody resolu
 authorization decisions; it is never serialized into payloads or kickoffs.
 The agent actor carries the trigger's captured authorizer origin for configured
 machine admission, without an effective human or a user-session tool carrier.
+Ledger attribution uses that captured authorizer for configured agent-only paid
+work, including its original UOA subject and epoch. It never looks up a newer
+sign-in or lends the payer tool authority; a different organisation or team is
+refused. Explicit independent billing origins retain precedence.
+
+Project publication first uses the canonical agent-visibility predicate to prove
+that a team-visible instruction source is readable by the whole selected team
+through a public channel binding. That proof requires no human directory read.
+Project/team/organisation-implied sources require no roster either. Individual
+audience enumeration remains necessary for narrower agent sources; an unattended
+run cannot borrow its installer’s directory identity to satisfy it. Private-source
+and selected-team fences remain enforced before ticket mutations.
 
 The source-created TaskEvent and durable dispatch job commit together. The worker
 fires the catalogue event from that outbox, deduplicated by task ID. Provider

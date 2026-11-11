@@ -13,11 +13,8 @@ import { Footer } from '../home/closing'
 import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
-import { LocalLink, localizePath } from '../i18n/paths'
-import { DocsSearch } from './docs-search'
-import {
-  DOCS_SECTIONS, docsPages, docsSectionOf, type Page, type PageCopy,
-} from './registry'
+import { DocsSidebar } from './docs-sidebar'
+import type { Page, PageCopy } from './registry'
 
 /**
  * A page is a place, so its tab and its description are part of it. The
@@ -73,44 +70,6 @@ export const ScrollToLocation = () => {
   return null
 }
 
-const DocsSidebar = () => {
-  const { pathname } = useLocation()
-  const { code } = useLocale()
-  const get = useNamespaces(['common', 'pageMeta'])
-  const docs = get('pageMeta').docs
-  return (
-    <nav aria-label={docs.sidebar} className="n-doc-side">
-      <LocalLink className="n-doc-side-home" to="/docs">{docs.sidebar}</LocalLink>
-      <DocsSearch className="n-docs-search-side" />
-      {DOCS_SECTIONS.map((section) => {
-        const sectionPages = docsPages.filter((page) => docsSectionOf(page) === section)
-        if (sectionPages.length === 0) return null
-        return (
-          <div className="n-doc-side-section" key={section}>
-            <span className="n-doc-side-title">{docs.sections[section]}</span>
-            <ul>
-              {sectionPages.map((page) => {
-                const here = localizePath(page.path, code) === pathname
-                return (
-                  <li key={page.path}>
-                    <LocalLink
-                      aria-current={here ? 'page' : undefined}
-                      className={here ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
-                      to={page.path}
-                    >
-                      {page.copy(get).navLabel}
-                    </LocalLink>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )
-      })}
-    </nav>
-  )
-}
-
 /** Shown above a legal page in any language but English: the English text is the one that applies. */
 const TranslationNotice = () => {
   const { tag } = useLocale()
@@ -135,7 +94,7 @@ export const PageShell = ({ page }: { page: Page }) => {
       ) : (
         <main className="n-page">
           <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
-            {isDoc ? <DocsSidebar /> : null}
+            {isDoc ? <DocsSidebar page={page} /> : null}
             <article className="n-prose">
               <h1>{copy.title}</h1>
               <p className="n-page-lede">{copy.summary}</p>

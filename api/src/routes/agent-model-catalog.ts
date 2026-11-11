@@ -1,7 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { AgentModelOptionSchema } from '@nessie/schemas'
-import { listAgentModelOptionsForUser, listSubscriptionModelOptions,
-  ledgerAgentModelCatalogRequestHeaders } from '@nessie/team-admin'
+import { listSubscriptionModelOptions } from '@nessie/team-admin'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { readAgentModelFunding } from '../services/agent-funding-presentation.js'
 import { listLocalInferenceModelOptions } from '../services/local-inference-model-options.js'
@@ -11,7 +10,7 @@ import type { RouteDeps } from './types.js'
 export const registerAgentModelCatalogRoutes = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isAgentAccessibleToActor'
-    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity' | 'personDisplays' | 'uoaAssuranceResolver' | 'humanAuthority'>,
+    | 'subscriptionSecrets' | 'config' | 'personDisplays' | 'uoaAssuranceResolver' | 'humanAuthority'>,
 ): void => {
   const { prisma, requireActorContext } = deps
   app.get('/api/agents/models', async (request, reply) => {
@@ -42,25 +41,14 @@ export const registerAgentModelCatalogRoutes = (
       return createApiResponse(AgentModelOptionSchema.array().parse(available))
     }
 
-    // Two independent sources: the deployment's Ledger catalogue and this
-    // person's own linked subscriptions. A Ledger failure must not hide the
-    // subscriptions — that would take away the one option still able to run —
-    // so the composer resolves them separately and only reports the Ledger
-    // error when it produced nothing at all.
+    // A person's own models only: their linked plans and the models on their
+    // computers. The organisation's models are chosen by tier
+    // (`GET /api/inference/tiers`), never listed here as models.
     const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
-    const [{ ledgerError, options }, localOptions] = await Promise.all([
-      listAgentModelOptionsForUser(prisma, {
-        subscriptionSecrets: deps.subscriptionSecrets,
-        config: deps.config.model,
-        ...(process.env.LEDGER_PUBLIC_URL
-          ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
-          : {}),
+    const [subscriptions, localOptions] = await Promise.all([
+      listSubscriptionModelOptions(prisma, {
         organizationId: actorContext.tenant.organizationId,
-        requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
-          actorContext,
-          ledgerIdentity: deps.ledgerIdentity,
-        }),
-        teamId,
+        subscriptionSecrets: deps.subscriptionSecrets,
         userId: effectiveUserId,
       }),
       listLocalInferenceModelOptions(prisma, { humanAuthority: deps.humanAuthority,
@@ -70,28 +58,21 @@ export const registerAgentModelCatalogRoutes = (
         userId: effectiveUserId,
       }),
     ])
-    let available = [...localOptions, ...options]
+    let available = [...localOptions, ...subscriptions]
     if (query.agentId) {
       const agent = await prisma.agent.findUnique({ where: { id: query.agentId }, select: { systemManaged: true } })
       const funding = await readAgentModelFunding(prisma, actorContext, {
         agentId: query.agentId, systemManaged: agent?.systemManaged ?? false, teamId,
-        modelConfig: deps.config.model,
         subscriptionSecrets: deps.subscriptionSecrets,
       }, deps)
       const personal = funding.options
       const current = funding.current
-      // A private Ledger choice is already among the team's options, or is
-      // switched off there and named by the picker's unavailable notice.
+      // A private plan choice the plan no longer offers is still named, so the picker can say so.
       if (current?.source === 'subscription' && !personal.some((option) =>
         option.modelSubscriptionId === current.modelSubscriptionId && option.model === current.model)) {
         personal.push(current)
       }
-      available = [
-        ...localOptions, ...options.filter((option) => option.source !== 'subscription'), ...personal,
-      ]
-    }
-    if (ledgerError && available.length === 0) {
-      return reply.code(503).send({ error: { code: ledgerError.code, message: ledgerError.message } })
+      available = [...localOptions, ...personal]
     }
     return createApiResponse(AgentModelOptionSchema.array().parse(available))
   })

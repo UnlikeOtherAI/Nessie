@@ -225,29 +225,6 @@ export const resolveStageProviderConfig = async (
     throw new Error(`Routing profile provider ${input.providerKey} is not runnable`)
   }
 
-  if (providerRecord) {
-    const modelRows = await prisma.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`
-        SELECT id
-        FROM inference_models
-        WHERE organization_id = ${input.organizationId}::uuid
-          AND provider_id = ${providerRecord.id}::uuid
-          AND model = ${input.requestedModel}
-          AND enabled = true
-          AND lifecycle_status = 'approved'
-        LIMIT 1
-      `,
-    )
-
-    const modelRecord = modelRows[0]
-
-    if (!modelRecord && input.routeSource === 'routing-profile') {
-      throw new Error(
-        `Routing profile model ${input.requestedModel} for provider ${input.providerKey} is not runnable`,
-      )
-    }
-  }
-
   const connectorKind =
     providerRecord?.connectorKind === 'openai_compatible'
       ? 'openai-compatible'

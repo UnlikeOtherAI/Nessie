@@ -184,7 +184,7 @@ export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true, env = {} } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -202,6 +202,7 @@ export const startAdmin = async ({ reuseExisting = true, env = {} } = {}) => {
     args: [
       nodeModuleBin('vite', 'bin/vite.js'),
       mode === 'preview' ? 'preview' : '',
+      ...(configFile ? ['--config', configFile] : []),
       '--port',
       String(ADMIN_PORT),
       '--strictPort',

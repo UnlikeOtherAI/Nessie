@@ -42,7 +42,7 @@
       "Assign a ticket to the CTO, or move it into a column the workflow picks up from. Work starts there and then: the column shows <strong>Agent workflow: CTO</strong>, and the ticket shows the agent, its state and when it started.",
       "The agent opens a coding session on one of the computers it may use. It appears in <strong>Dev</strong> straight away."
     ],
-    "rules": "New work starts only when a person assigns a ticket or moves it into a pickup column. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Triggers → New trigger → Ticket change</strong>.",
+    "rules": "New work starts only when a person assigns a ticket or moves it into a pickup column. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Schedule → Add a trigger yourself → Ticket change</strong>.",
     "computers": "Every run is offered each available computer the agent may use. If none is online, the agent can pick another or check back later, as its workflow says. In your own conversation with the CTO, you can also just ask it to do something on one of its computers; no ticket is needed."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
     ],
-    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
+    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. The assistant needs an available model before it can start Codex; if its selected local host is offline, open the assistant’s Settings → Model to repair that connection. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
     "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it."
   },
   "answer": {

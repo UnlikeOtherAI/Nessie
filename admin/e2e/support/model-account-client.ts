@@ -6,7 +6,7 @@ import { agent as fixtureAgent, ORG, PROJECT } from '../agent-setup/fixture-data
 /** Account setup and completed-agent transport around existing consumer APIs. */
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
   let completed: AgentRecord | null = null
-  let preview: ReturnType<typeof ChannelRecordSchema.parse> | null = null
+  let conversation: ReturnType<typeof ChannelRecordSchema.parse> | null = null
   return {
     ...base,
     getPage: async <T,>() => ({ data: [] as T, meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
@@ -31,7 +31,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         if (url.pathname === root) return completed as T
         if (url.pathname === `${root}/docs`) return { space: null, coreDocuments: [] } as T
         if (url.pathname === `${root}/model-funding`) {
-          return { current: null, sharedDefault: null, version: null, canRevoke: false, options: [] } as T
+          return { current: null, version: null, canRevoke: false, options: [] } as T
         }
         if (['status', 'mailbox', 'availability'].some(suffix => url.pathname === `${root}/${suffix}`)) return null as T
         if (url.pathname === `${root}/triggers`) return [] as T
@@ -40,11 +40,11 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
           return [] as T
         }
         if (url.pathname === '/api/integrations/products/deep-crm/agent-tools') return { teams: [] } as T
-        if (url.pathname === '/api/channels') return (preview ? [preview] : []) as T
+        if (url.pathname === '/api/channels') return (conversation ? [conversation] : []) as T
         if (url.pathname === '/api/projects' || url.pathname === '/api/agents/system') return [] as T
         if (url.pathname === '/api/voice/capability') return { available: false } as T
         if (url.pathname === '/api/users') return [{ id: completed.ownerUserId, displayName: 'Fixture member',
-          email: 'fixture@example.test', role: 'owner', channelIds: preview ? [preview.id] : [] }] as T
+          email: 'fixture@example.test', role: 'owner', channelIds: conversation ? [conversation.id] : [] }] as T
         if (url.pathname === `${root}/conversation-suggestions`) return { questions: [], generatedAt: null } as T
         if (url.pathname === `${root}/conversation-summaries`) return { items: [], hasMore: false } as T
       }
@@ -52,18 +52,18 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
       if (path === '/api/channels/conversations' && completed) {
-        if (new URLSearchParams(location.search).get('preview') === 'fail') {
-          throw new Error('Synthetic preview unavailable')
+        if (new URLSearchParams(location.search).get('conversation') === 'fail') {
+          throw new Error('Synthetic conversation unavailable')
         }
-        preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
+        conversation = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
           defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
           type: 'dm', visibility: 'private', organizationId: ORG,
           projectId: PROJECT, projectName: 'Fixture project', teamId: completed.teamId, teamName: 'Fixture team',
           viewerCanPost: true, viewerIsMember: true,
           viewerCanManage: true, viewerCanManageAgents: true,
           createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z' })
-        completed = { ...completed, channelIds: [preview.id] }
-        return preview as T
+        completed = { ...completed, channelIds: [conversation.id] }
+        return conversation as T
       }
       const result = await base.post<T>(path, body)
       if (path === '/api/agents') completed = result as AgentRecord

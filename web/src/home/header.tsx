@@ -1,6 +1,6 @@
 import { faBars, faChevronDown, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useCopy, useNamespaces } from '../i18n/catalog'
 import { LanguagePicker } from '../i18n/LanguagePicker'
 import { LocalLink } from '../i18n/paths'
@@ -8,6 +8,7 @@ import { Rich } from '../i18n/rich'
 import { pagesInGroup } from '../pages/registry'
 import { useLandingTeams } from '../signed-in-teams/use-landing-teams'
 import { accountUrl, navItems, signInUrl } from './content'
+import { DocsMenuPanel, useInsideWindow } from './docs-menu'
 import { readConsent, writeConsent, type Consent } from './cookie-consent'
 import { Button, openCookieEvent } from './ui'
 import { HangingWave } from './wave'
@@ -23,13 +24,17 @@ type MenuEntry = { href: string; label: string; summary: string }
  * component does, and the panel it promises opens on click, on hover, and on
  * keyboard focus, and closes on Escape or a click outside.
  */
-const NavMenu = ({ entries, label, onNavigate }: {
-  entries: MenuEntry[]
+const NavMenu = ({ children, label, wide = false }: {
+  /** The panel's contents; `close` shuts the panel once a link in it is followed. */
+  children: (close: () => void) => ReactNode
   label: string
-  onNavigate: () => void
+  /** A panel wider than its trigger's neighbourhood, nudged back inside the window. */
+  wide?: boolean
 }) => {
   const [open, setOpen] = useState(false)
   const holder = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const shift = useInsideWindow(panel, open && wide)
 
   useEffect(() => {
     if (!open) return undefined
@@ -45,6 +50,9 @@ const NavMenu = ({ entries, label, onNavigate }: {
     }
   }, [open])
 
+  const panelClasses = ['n-nav-panel']
+  if (open) panelClasses.push('n-nav-panel-open')
+  if (wide) panelClasses.push('n-nav-panel-wide')
   return (
     <div
       className="n-nav-menu"
@@ -62,22 +70,32 @@ const NavMenu = ({ entries, label, onNavigate }: {
         {label}
         <FontAwesomeIcon className={open ? 'n-nav-chevron n-nav-chevron-up' : 'n-nav-chevron'} icon={faChevronDown} />
       </button>
-      <div className={open ? 'n-nav-panel n-nav-panel-open' : 'n-nav-panel'}>
-        {entries.map((entry) => (
-          <LocalLink
-            className="n-nav-panel-item"
-            key={entry.href}
-            onClick={() => { setOpen(false); onNavigate() }}
-            to={entry.href}
-          >
-            <strong>{entry.label}</strong>
-            <span>{entry.summary}</span>
-          </LocalLink>
-        ))}
+      <div className={panelClasses.join(' ')} ref={panel} style={shift ? { translate: `${shift}px 0` } : undefined}>
+        {children(() => setOpen(false))}
       </div>
     </div>
   )
 }
+
+const MenuEntries = ({ close, entries, onNavigate }: {
+  close: () => void
+  entries: MenuEntry[]
+  onNavigate: () => void
+}) => (
+  <>
+    {entries.map((entry) => (
+      <LocalLink
+        className="n-nav-panel-item"
+        key={entry.href}
+        onClick={() => { close(); onNavigate() }}
+        to={entry.href}
+      >
+        <strong>{entry.label}</strong>
+        <span>{entry.summary}</span>
+      </LocalLink>
+    ))}
+  </>
+)
 
 /**
  * A menu is either a group of pages from the registry or a hand-written list
@@ -87,7 +105,7 @@ const NavMenu = ({ entries, label, onNavigate }: {
 const useNavigation = () => {
   const get = useNamespaces(['common', 'pageMeta'])
   const nav = get('common').nav
-  const fromRegistry = (group: 'resources' | 'solutions' | 'why'): MenuEntry[] =>
+  const fromRegistry = (group: 'solutions' | 'why'): MenuEntry[] =>
     pagesInGroup(group).map((page) => {
       const copy = page.copy(get)
       return { href: page.path, label: copy.navLabel, summary: copy.summary }
@@ -96,10 +114,12 @@ const useNavigation = () => {
     if (item.menu === 'team' || item.menu === 'solutions') {
       const group: { label: string; items: Record<string, { label: string; summary: string }> } = nav[item.menu]
       const entries = item.items.map((entry) => ({ href: entry.href, ...group.items[entry.key]! }))
-      return { entries, href: item.href, key: item.key, label: group.label }
+      return { docs: false, entries, href: item.href, key: item.key, label: group.label }
     }
+    // The docs are a tree of categories, not a list of pages (`docs-menu.tsx`).
+    if (item.menu === 'resources') return { docs: true, entries: null, href: item.href, key: item.key, label: nav[item.key] }
     const entries = item.menu === 'none' ? null : fromRegistry(item.menu)
-    return { entries, href: item.href, key: item.key, label: nav[item.key] }
+    return { docs: false, entries, href: item.href, key: item.key, label: nav[item.key] }
   })
 }
 
@@ -116,15 +136,28 @@ export function Header() {
           nessie
         </LocalLink>
         <nav aria-label={copy.nav.label} className={open ? 'n-nav n-nav-open' : 'n-nav'}>
-          {navigation.map((item) => (
-            item.entries
-              ? <NavMenu entries={item.entries} key={item.key} label={item.label} onNavigate={() => setOpen(false)} />
+          {navigation.map((item) => {
+            const done = () => setOpen(false)
+            if (item.docs) {
+              return (
+                <NavMenu key={item.key} label={item.label} wide>
+                  {(close) => <DocsMenuPanel onNavigate={() => { close(); done() }} />}
+                </NavMenu>
+              )
+            }
+            const { entries } = item
+            return entries
+              ? (
+                <NavMenu key={item.key} label={item.label}>
+                  {(close) => <MenuEntries close={close} entries={entries} onNavigate={done} />}
+                </NavMenu>
+              )
               : (
-                <LocalLink key={item.key} onClick={() => setOpen(false)} to={item.href}>
+                <LocalLink key={item.key} onClick={done} to={item.href}>
                   {item.label}
                 </LocalLink>
               )
-          ))}
+          })}
         </nav>
         <div className="n-header-actions">
           <LanguagePicker />

@@ -22,6 +22,7 @@
     "@nessie/team-admin#test:project-archives": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
     "test:project-archives": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
     "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:ui:board-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
@@ -555,6 +556,9 @@
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
       "cache": false
+    },
+    "test:local-inference-reconnect": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"]
     },
     "test:local-inference-enrollment": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]

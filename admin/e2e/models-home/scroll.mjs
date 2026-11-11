@@ -6,8 +6,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-// The installed site agent puts Help in the shared shell rail. The models
-// page must still give its own catalogue body a bounded touch scroller.
+// The installed site agent puts Help in the shared shell rail. Models and
+// levels must still give its own list of every model a bounded touch scroller.
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -17,7 +17,7 @@ try {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&globalRail=1`, { timeout: 120_000 })
+  await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=plan&tab=models&help=0&globalRail=1`, { timeout: 120_000 })
   await page.waitForTimeout(2000)
   if (errors.length) throw new Error(`AI models fixture failed: ${errors.join('; ')}`)
   const body = page.locator('.admin-page-body')

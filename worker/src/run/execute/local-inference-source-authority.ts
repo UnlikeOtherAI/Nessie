@@ -1,3 +1,5 @@
+import { consumeBoardResearchLocalAuthority, lockBoardResearchLocalAuthority, type BoardResearchLocalAuthority } from './board-research-local-authority.js'
+import { BoardResearchAuthorityError } from '@nessie/team-admin'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type PersonalInferenceRunSnapshot } from '@nessie/schemas'
@@ -13,11 +15,11 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  */
 export async function prepareRunLocalInferenceSource(deps: ExecutionDependencies, context: RunContext,
   input: { bindingId: string; ownerUserId: string; teamId: string;
-    pin?: PersonalInferenceRunSnapshot | null; editorWasBound: boolean
+    pin?: PersonalInferenceRunSnapshot | null; editorWasBound: boolean; boardResearch?: BoardResearchLocalAuthority
     teamShare?: { agentId: string; hostId: string; requesterUserId: string } }) {
   const origin = context.originalHumanActor
   const actor = origin ? AuthorizedActionContextSchema.parse(origin) : undefined
-  const runProof = await preparePersonalInferenceRunAuthority({ actor,
+  const runProof = input.boardResearch ? null : await preparePersonalInferenceRunAuthority({ actor,
     organizationId: context.channel.organizationId, teamId: input.teamId,
     ownerUserId: input.teamShare?.requesterUserId ?? input.ownerUserId,
     bound: input.editorWasBound, humanAuthority: deps.humanAuthorityAdmission })
@@ -26,11 +28,15 @@ export async function prepareRunLocalInferenceSource(deps: ExecutionDependencies
   const prepared = await prepareLocalInferenceBindingActivation(deps.prisma, scope,
     { humanAuthority: deps.humanAuthorityAdmission })
   const current = await consumeLocalInferenceBindingAuthority(deps.prisma, scope, prepared)
-  const lockSourceAuthority = (tx: Prisma.TransactionClient) => lockLocalInferenceSelectionAuthority(tx, prepared)
+  const lockSourceAuthority = async (tx: Prisma.TransactionClient) => {
+    if (input.boardResearch) await lockBoardResearchLocalAuthority(tx, input.boardResearch, context)
+    await lockLocalInferenceSelectionAuthority(tx, prepared)
+  }
   const sourceStillAuthorized = async (tx: Prisma.TransactionClient) => {
     try {
       const live = await consumeLocalInferenceBindingAuthority(tx, scope, prepared)
-      await consumePersonalInferenceRunAuthority(tx, runProof)
+      if (input.boardResearch) await consumeBoardResearchLocalAuthority(tx, input.boardResearch, context)
+      else if (runProof) await consumePersonalInferenceRunAuthority(tx, runProof)
       if (input.teamShare && !await localInferenceTeamShareAllows(tx, { agentId: input.teamShare.agentId,
         hostId: input.teamShare.hostId, organizationId: scope.organizationId, teamId: input.teamId })) return false
       return !await personalInferenceScopePolicyRefusal(tx, { organizationId: scope.organizationId,
@@ -44,5 +50,6 @@ export async function prepareRunLocalInferenceSource(deps: ExecutionDependencies
 }
 
 export function deferUnavailablePersonalAuthority(error: unknown): void {
-  if (personalInferenceAuthorityIsUnavailable(error)) throw new HumanAuthorityDeferredError('unavailable')
+  if (error instanceof BoardResearchAuthorityError && error.authorityReason === 'unavailable'
+    || personalInferenceAuthorityIsUnavailable(error)) throw new HumanAuthorityDeferredError('unavailable')
 }

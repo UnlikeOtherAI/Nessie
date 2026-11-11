@@ -88,6 +88,8 @@ export const TicketWorkStateReasonSchema = z.enum([
   'limit_cost',
   'limit_daily',
   'left_flow',
+  'research_complete',
+  'research_effect_uncertain',
   'goal_completed',
   'goal_stopped',
   'merged',
@@ -110,6 +112,7 @@ export type TicketWorkStateReason = z.infer<typeof TicketWorkStateReasonSchema>
  */
 export const TicketWorkWakeReasonSchema = z.enum([
   'pickup',
+  'research_resumed',
   'dequeued',
   'queued',
   'ticket_commented',

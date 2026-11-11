@@ -1,3 +1,4 @@
+import { assertBoardResearchLocalOutput, boardResearchLocalReferences, prepareBoardResearchLocalAuthority } from './board-research-local-authority.js'
 import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
@@ -5,13 +6,16 @@ import { runRequesterUserId } from './local-inference-recipient.js'
 import { localInferenceTeamShareAllows } from '@nessie/team-admin'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
-  type PersonalInferenceRunSnapshot } from '@nessie/schemas'
+  type PersonalInferenceRunSnapshot, type BoardResearchInputAuthority } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { localCliEngineRefusal, runLocalCliEngine, type RunLocalCliEngine } from './local-cli-engine.js'
 
 export type RunLocalInferenceBinding = {
+  /** Explicit board-work capability; ordinary local/personal lanes have no extra output hook. */
+  assertOutputAuthority?: (proof: BoardResearchInputAuthority | null) => Promise<void>
+  boardResearch?: { authorizationId: string; workId: string }
   lockSourceAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
   sourceStillAuthorized?: (tx: Prisma.TransactionClient) => Promise<boolean>
   personalInference?: PersonalInferenceRunSnapshot
@@ -87,7 +91,8 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
-  const personal = await resolvePersonalInferenceBinding(deps, context)
+  const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
+  const personal = boardResearch ? null : await resolvePersonalInferenceBinding(deps, context)
   if (personal) return personal
   const { ownerUserId, scopeUserId } = runLocalInferenceScope(context)
   const bindingId = context.agent.localInferenceBindingId ?? null
@@ -173,7 +178,7 @@ const resolveLocalInferenceBinding = async (
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
   // A teammate asking a team agent whose model runs on its owner's computer
   // may use it only while that computer is shared with everyone in this team.
-  const requesterUserId = runRequesterUserId(context)
+  const requesterUserId = boardResearch?.sponsorUserId ?? runRequesterUserId(context)
   const teamShare = requesterUserId && requesterUserId !== ownerUserId && !context.agent.systemManaged
     ? { agentId: context.agent.id, hostId: binding.hostId, requesterUserId } : undefined
   if (teamShare && !await localInferenceTeamShareAllows(deps.prisma, { agentId: teamShare.agentId,
@@ -186,7 +191,8 @@ const resolveLocalInferenceBinding = async (
   let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
-      editorWasBound: Boolean(binding.preparedEditorUoaSubject), ...(teamShare ? { teamShare } : {}) })
+      editorWasBound: Boolean(binding.preparedEditorUoaSubject), ...(teamShare ? { teamShare } : {}),
+      ...(boardResearch ? { boardResearch } : {}) })
   } catch (error) {
     deferUnavailablePersonalAuthority(error)
     // Only a closed refusal code is logged, never an arbitrary error's text.
@@ -211,6 +217,9 @@ const resolveLocalInferenceBinding = async (
   return {
     binding: {
       sourceStillAuthorized: original.sourceStillAuthorized, lockSourceAuthority: original.lockSourceAuthority,
+      ...(boardResearch ? { boardResearch: boardResearchLocalReferences(boardResearch, context),
+        assertOutputAuthority: proof => assertBoardResearchLocalOutput(
+        deps.prisma, boardResearch, context, proof, deps.humanAuthorityAdmission) } : {}),
       bindingId: binding.id,
       hostEpoch: host.connectionEpoch,
       hostId: binding.hostId,

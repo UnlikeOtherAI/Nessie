@@ -67,8 +67,17 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     const parsed = LocalInferenceDaemonClaimBodySchema.safeParse(request.body)
     if (!parsed.success) return daemonUnavailable(reply)
     const body = parsed.data
-    const authorization = await authorizeLocalInferenceDaemon(prisma, body.envelope, { config,
-      humanAuthority })
+    // A lost claim response leaves an installed host holding the previous epoch.
+    // The fresh one-use challenge names the current epoch; the signed parent
+    // connection and machine key still decide who may replace this host.
+    const challenge = await prisma.localInferenceChallenge.findFirst({ where: {
+      digest: challengeDigest(body.challenge), hostId: body.envelope.hostId,
+      organizationId: body.envelope.organizationId, purpose: 'daemon',
+      consumedAt: null, expiresAt: { gt: new Date() },
+    }, select: { connectionEpoch: true } })
+    if (!challenge) return daemonUnavailable(reply)
+    const authorization = await authorizeLocalInferenceDaemon(prisma, { ...body.envelope,
+      connectionEpoch: String(challenge.connectionEpoch) }, { config, humanAuthority })
     const host = authorization?.host
     const verified = authorization
       ? verifyLocalInferenceEnvelope({
@@ -76,10 +85,15 @@ export const registerLocalInferenceDaemonClaimRoutes = (
       })
       : { ok: false as const }
     const sentAt = Date.parse(body.envelope.sentAt)
+    const currentEpoch = host && BigInt(host.connectionEpoch)
+    const claimedEpoch = BigInt(body.envelope.connectionEpoch)
+    const recoveringExecutor = host?.transport === 'executor'
+      && (host.role === 'local_weights' || host.role === 'local_cli')
+      && currentEpoch !== null && currentEpoch !== undefined && claimedEpoch < currentEpoch
     if (
       !host || !authorization || !verified.ok || body.envelope.purpose !== 'claim'
       || !Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > 30_000
-      || BigInt(body.envelope.connectionEpoch) !== BigInt(host.connectionEpoch)
+      || claimedEpoch !== currentEpoch && !recoveringExecutor
     ) return daemonUnavailable(reply)
     const nextEpoch = await prisma.$transaction(async (tx) => {
       if (!await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return null

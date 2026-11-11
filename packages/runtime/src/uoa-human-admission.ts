@@ -27,6 +27,12 @@ export type HumanAuthorityPrepareOptions = {
   fresh?: boolean
   /** The admitted HTTP request's scope, so its handler reuses this admission's `/org/me` answer. */
   uoaReadScope?: UoaOrgMeRequestScope
+  /**
+   * Shortest life the receipt may start with; a held decision with less left is
+   * read afresh. A worker consumes its receipt after a tool's own work, so one
+   * cut from a nearly spent decision expired mid-call.
+   */
+  minRemainingMs?: number
 }
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
@@ -171,7 +177,11 @@ export const createUoaHumanAdmission = (
   }
   const admission = check as HumanAuthorityAdmission
   admission.prepare = async (scope, options) => {
-    const decision = await check(scope, options)
+    let decision = await check(scope, options)
+    if (options?.minRemainingMs && decision.status === 'allowed' && decision.recheckBy
+      && decision.recheckBy.getTime() - clock() < options.minRemainingMs) {
+      decision = await check(scope, { ...options, fresh: true })
+    }
     if (decision.status !== 'allowed') return { decision }
     const receipt = Object.freeze(Object.create(null)) as HumanAuthorityReceipt
     receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision),
