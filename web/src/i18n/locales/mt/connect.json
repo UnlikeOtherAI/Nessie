@@ -3,27 +3,27 @@
     "heading": "L-indirizz",
     "intro": "Kull app tal-IA tikkonnettja ma’ Nessie f’indirizz wieħed:",
     "summary": "Dan huwa kollu li jeħtieġu. Id-dħul, ir-reġistrazzjoni tal-app u l-għażla ta’ x’tista’ tagħmel jseħħu kollha f’Nessie, f’skrin li jsemmi l-app u fejn tibagħtek lura. Qatt ma tikkopja ċavetta jew token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> huwa l-istess server fl-indirizz tal-API tiegħu, dak li Nessie juri taħt Settings › Security; it-tnejn jaħdmu. Qed tħaddem Nessie waħdek? Uża l-indirizz tal-API tiegħek b’<code>/mcp</code> fl-aħħar."
+    "apiAddress": "<code>{{apiEndpoint}}</code> huwa l-istess server fl-indirizz tal-API tiegħu, dak li Nessie juri taħt Impostazzjonijiet › Sigurtà; it-tnejn jaħdmu. Qed tħaddem Nessie waħdek? Uża l-indirizz tal-API tiegħek b’<code>/mcp</code> fl-aħħar."
   },
   "chatgpt": {
     "steps": [
-      "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Add custom MCP server</strong>.",
-      "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Connection</strong> daħħal <code>{{endpoint}}</code>.",
+      "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Żid server personalizzat tal-MCP</strong>.",
+      "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Konnessjoni</strong> daħħal <code>{{endpoint}}</code>.",
       "Agħżel OAuth għall-awtentikazzjoni. ChatGPT jirreġistra lilu nnifsu ma’ Nessie; m’hemm xejn ieħor x’timla.",
-      "Ikkonferma t-twissija dwar is-servers personalizzati, imbagħad <strong>Create as a plugin</strong>.",
-      "ChatGPT jiftaħ Nessie. Idħol jekk tintalab, agħżel x’jista’ jagħmel, u agħfas <strong>Allow</strong>."
+      "Ikkonferma t-twissija dwar is-servers personalizzati, imbagħad <strong>Oħloq bħala plugin</strong>.",
+      "ChatGPT jiftaħ Nessie. Idħol jekk tintalab, agħżel x’jista’ jagħmel, u agħfas <strong>Ippermetti</strong>."
     ],
     "plans": "Jekk tistax iżid server personalizzat jiddependi mill-pjan tiegħek fuq ChatGPT u, f’workspace ta’ kumpanija, minn dak li jippermettu l-amministraturi tiegħu. OpenAI jbiddel dawn il-kontrolli minn żmien għal żmien; jekk tiegħek jidhru differenti, segwi <openai>il-passi attwali ta’ OpenAI</openai> bl-indirizz hawn fuq."
   },
   "claude": {
     "intro": "F’claude.ai, fl-app tad-desktop jew fl-app tal-mobile:",
     "steps": [
-      "Mur għal <strong>Customize › Connectors</strong> u agħżel <strong>Add custom connector</strong>.",
+      "Mur għal <strong>Personalizza › Connectors</strong> u agħżel <strong>Żid connector personalizzat</strong>.",
       "Daħħal <code>{{endpoint}}</code> bħala l-URL tas-server. Ħalli l-client ID u s-sigriet tal-OAuth vojta.",
-      "Jekk Claude jistaqsi kif għandu jidentifika lilu nnifsu, agħżel <strong>Register automatically</strong>.",
-      "Agħżel <strong>Connect</strong>. Claude jiftaħ Nessie, fejn tagħżel x’jista’ jagħmel u tagħfas <strong>Allow</strong>."
+      "Jekk Claude jistaqsi kif għandu jidentifika lilu nnifsu, agħżel <strong>Irreġistra awtomatikament</strong>.",
+      "Agħżel <strong>Ikkonnetti</strong>. Claude jiftaħ Nessie, fejn tagħżel x’jista’ jagħmel u tagħfas <strong>Ippermetti</strong>."
     ],
-    "teamPlans": "Fuq pjan ta’ Team jew Enterprise, Sid iżid il-connector darba, taħt <strong>Organization settings › Connectors</strong>, u kull persuna mbagħad tikkonnettjah bil-kont tagħha ta’ Nessie. Il-gwida ta’ Anthropic: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+    "teamPlans": "Fuq pjan ta’ Team jew Enterprise, Sid iżid il-connector darba, taħt <strong>Impostazzjonijiet tal-organizzazzjoni › Connectors</strong>, u kull persuna mbagħad tikkonnettjah bil-kont tagħha ta’ Nessie. Il-gwida ta’ Anthropic: <anthropic>Żid connector li mhuwiex fid-direttorju</anthropic>."
   },
   "claudeCode": {
     "afterAdd": "Imbagħad mexxi <code>/mcp</code> f’sessjoni u agħżel li tawtentika; Claude Code jiftaħ il-browser tiegħek. Tiżdiedx header <code>Authorization</code> bl-idejn tiegħek."
@@ -52,15 +52,15 @@
   },
   "manage": {
     "heading": "Ara u iskonnettja dak li konnettjajt",
-    "body": "Kull app konnessa titlaqqa’ f’Nessie taħt <strong>Settings › Security › Programs signed in as you</strong>, b’dak li jista’ jagħmel, liema timijiet jilħaq u meta ntuża l-aħħar darba. Revoke itemmha minnufih. Sid tal-organizzazzjoni jara kull konnessjoni fl-organizzazzjoni, u jista’ jitfi l-konnessjonijiet kollha, taħt <strong>Admin › Security › Programs signed in as people</strong>."
+    "body": "Kull app konnessa titlaqqa’ f’Nessie taħt <strong>Impostazzjonijiet › Sigurtà › Programmi mdaħħla bħalek</strong>, b’dak li jista’ jagħmel, liema timijiet jilħaq u meta ntuża l-aħħar darba. Irrevoka itemmha minnufih. Sid tal-organizzazzjoni jara kull konnessjoni fl-organizzazzjoni, u jista’ jitfi l-konnessjonijiet kollha, taħt <strong>Amministrazzjoni › Sigurtà › Programmi mdaħħla bħall-persuni</strong>."
   },
   "trouble": {
     "heading": "Jekk xi ħaġa tmur ħażin",
     "items": [
-      "<strong>“Connect Nessie again.”</strong> It-90 ġurnata għaddew, il-konnessjoni ġiet revokata, jew ħriġt minn kollox. Neħħi Nessie mill-app u żidu mill-ġdid.",
-      "<strong>“This connection request has expired or was already answered.”</strong> L-iskrin tal-approvazzjoni jistenna għaxar minuti. Erġa’ ibda l-konnessjoni mill-app.",
+      "<strong>“Erġa’ ikkonnettja Nessie.”</strong> It-90 ġurnata għaddew, il-konnessjoni ġiet revokata, jew ħriġt minn kollox. Neħħi Nessie mill-app u żidu mill-ġdid.",
+      "<strong>“Din it-talba ta’ konnessjoni skadiet jew diġà ġiet imwieġba.”</strong> L-iskrin tal-approvazzjoni jistenna għaxar minuti. Erġa’ ibda l-konnessjoni mill-app.",
       "<strong>Għodda tgħid li permess huwa nieqes.</strong> Ma ġġeġġitx meta approvajt l-app. Revoke il-konnessjoni u ikkonnettja mill-ġdid, billi tiġġeġġi dak il-permess.",
-      "<strong>“This connection can no longer reach the team…”</strong> Ħriġt minn dak it-tim. It-timijiet l-oħra tal-konnessjoni jibqgħu jaħdmu; ikkonnettja mill-ġdid biex iżżid lura dak it-tim."
+      "<strong>“Din il-konnessjoni m’għadhiex tilħaq it-tim…”</strong> Ħriġt minn dak it-tim. It-timijiet l-oħra tal-konnessjoni jibqgħu jaħdmu; ikkonnettja mill-ġdid biex iżżid lura dak it-tim."
     ]
   },
   "discover": {

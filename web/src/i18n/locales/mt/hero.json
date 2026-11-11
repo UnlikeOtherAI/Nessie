@@ -24,12 +24,12 @@
     "gatePlan": {
       "kicker": "Trasferimenti",
       "title": "Trasferimenti mingħajr laqgħat.",
-      "text": "Sentenza waħda mis-CEO: ir-riċerkatur jidħol fil-fond, il-maniġer tal-prodott jikteb it-tiketti fil-Bord Ewlieni, u l-pjan jirritorna għall-approvazzjoni."
+      "text": "Kelma waħda mis-CEO: ir-riċerkatur jidħol fil-fond, il-maniġer tal-prodott jikteb il-biljetti fil-Bord Ewlieni, u l-pjan jirritorna għall-approvazzjoni."
     },
     "gateBuild": {
       "kicker": "In-nies tiegħek",
       "title": "Kull persuna tmexxi tim.",
-      "text": "Is-CTO jibni t-tiketti wieħed wieħed, it-tester imexxi l-app fuq Mac veru, u r-rilaxx jistenna klikk wieħed — rwol wieħed, riżultat ta’ dipartiment sħiħ."
+      "text": "Is-CTO jibni l-biljetti wieħed wieħed, it-tester imexxi l-app fuq Mac veru, u r-rilaxx jistenna klikk wieħed — rwol wieħed, riżultat ta’ dipartiment sħiħ."
     }
   },
   "callouts": {
@@ -50,11 +50,11 @@
     ],
     "gatePlan": [
       "Riċerka lesta",
-      "5 tiketti fil-Bord Ewlieni",
+      "5 biljetti fil-Bord Ewlieni",
       "Pjan approvat"
     ],
     "gateBuild": [
-      "It-5 tiketti kollha mibnija",
+      "Il-5 biljetti kollha mibnija",
       "It-testijiet għaddew fuq Mac veru",
       "Maħruġ 1.0.0"
     ]

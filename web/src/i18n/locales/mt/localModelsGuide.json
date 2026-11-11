@@ -28,16 +28,16 @@
   "where": {
     "title": "Fejn issibha",
     "items": [
-      "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>: jekk in-nies jistgħux jużaw l-IA fuq il-kompjuters tagħhom stess. Sidien u amministraturi tal-organizzazzjoni biss.",
-      "Nessie Computer fuq il-kompjuter, it-tim fuq nett, imbagħad it-tab <strong>AI</strong>: Claude Code u Codex taħt <strong>On this computer</strong>, u <strong>Model servers</strong>.",
-      "It-tab <strong>Settings</strong> tal-aġent › <strong>Model</strong>, taħt <strong>Your computers</strong>: hawn tagħżel.",
-      "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>: il-mudelli lokali ta’ kull kompjuter, b’<strong>Pause local models</strong> u <strong>Disconnect local models</strong>."
+      "<strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong> › <strong>IA fuq il-kompjuters ta’ persuni</strong>: jekk in-nies jistgħu jużaw l-IA fuq il-kompjuters tagħhom stess. Sidien u amministraturi tal-organizzazzjoni biss.",
+      "Nessie Computer fuq il-kompjuter, it-tim fuq nett, imbagħad it-tab <strong>AI</strong>: Claude Code u Codex taħt <strong>Fuq dan il-kompjuter</strong>, u <strong>Servers tal-mudelli</strong>.",
+      "It-tab <strong>Impostazzjonijiet</strong> tal-aġent › <strong>Mudell</strong>, taħt <strong>Il-kompjuters tiegħek</strong>: hawn tagħżel.",
+      "<strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Fornitur tal-inferenza tal-IA</strong>: il-mudelli lokali ta’ kull kompjuter, b’<strong>Ipawża l-mudelli lokali</strong> u <strong>Iddiskonnetti l-mudelli lokali</strong>."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Nessie Computer installat fuq il-kompjuter u miżjud mat-tim li taħdem fih. Ara <setup>Set up Nessie Computer</setup>.",
+      "Nessie Computer installat fuq il-kompjuter u miżjud mat-tim li taħdem fih. Ara <setup>Waqqaf Nessie Computer</setup>.",
       "Għal pjan: Codex jew Claude Code installati u mdaħħla fuq dak il-kompjuter.",
       "Għal mudell ospitat: Ollama jew server ieħor tal-mudelli jaħdem, bil-mudell li tixtieq imdaħħal fil-memorja. Nessie qatt ma jniżżel jew jibda mudell għalik.",
       "Aġent li int tippossjedi. Is-sid tal-kompjuter biss jista’ jagħżel l-IA tiegħu għall-aġenti tiegħu stess."
@@ -49,24 +49,24 @@
       "Sid jew amministratur tal-organizzazzjoni jagħmel dan darba. Jippermetti l-issettjar u xejn iktar: ebda kompjuter jew mudell ta’ ħadd ma jintgħażel minnu."
     ],
     "steps": [
-      "Iftaħ <strong>Admin</strong> › <strong>AI models</strong>, bl-organizzazzjoni tiegħek magħżula taħt <strong>Whose AI models</strong>.",
-      "Fuq <strong>AI on people’s own computers</strong>, ixgħel <strong>Let people use AI on their own computers</strong>. Issa jgħid <strong>On for everyone</strong>.",
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong>, bl-organizzazzjoni tiegħek magħżula taħt <strong>Mudelli tal-IA ta’ min</strong>.",
+      "Fuq <strong>IA fuq il-kompjuters ta’ persuni</strong>, ixgħel <strong>Ħalli n-nies jużaw l-IA fuq il-kompjuters tagħhom stess</strong>. Issa jgħid <strong>Mixgħul għal kulħadd</strong>.",
       "Biex iżomm lil kull tim milli jbiddlu għalih innifsu, ixgħel ukoll <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
-      "Agħżel tim taħt <strong>Whose AI models</strong> biex tissettjah għal dak it-tim biss. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u tim issettjat minn organizzazzjoni b’lock juri <strong>Locked by the organisation</strong>."
+      "Agħżel tim taħt <strong>Mudelli tal-IA ta’ min</strong> biex tissettjah għal dak it-tim biss. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u tim issettjat minn organizzazzjoni b’lock juri <strong>Illokkjat mill-organizzazzjoni</strong>."
     ]
   },
   "plan": {
     "title": "Uża Codex jew Claude Code",
     "steps": [
       "Fuq il-kompjuter, idħol f’Codex jew Claude Code darba: mexxi <code>codex</code> jew <code>claude</code> f’terminal.",
-      "Iftaħ Nessie Computer, agħżel it-tim, u iftaħ <strong>AI</strong>. Taħt <strong>On this computer</strong>, il-programm juri l-kont li hu mdaħħal fih, u <strong>Make available</strong> huwa mixgħul.",
-      "F’Nessie, iftaħ <strong>Settings</strong> › <strong>Model</strong> tal-aġent. Taħt <strong>Your computers</strong>, agħżel <strong>Codex on</strong> jew <strong>Claude Code on</strong> u l-isem tal-kompjuter.",
+      "Iftaħ Nessie Computer, agħżel it-tim, u iftaħ <strong>AI</strong>. Taħt <strong>Fuq dan il-kompjuter</strong>, il-programm juri l-kont li hu mdaħħal fih, u <strong>Agħmlu disponibbli</strong> huwa mixgħul.",
+      "F’Nessie, iftaħ <strong>Impostazzjonijiet</strong> › <strong>Mudell</strong> tal-aġent. Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel <strong>Codex fuq</strong> jew <strong>Claude Code fuq</strong> u l-isem tal-kompjuter.",
       "Aqra n-nota taħt il-kamp — it-talbiet u t-tweġibiet tiegħek imorru lil OpenAI jew Anthropic taħt il-pjan tiegħek — u sejvja."
     ],
     "after": [
-      "Aktar dettall, inkluż x’tagħmel meta jkun hemm logout: <agents>Run it on Codex or Claude Code</agents>."
+      "Aktar dettall, inkluż x’tagħmel meta jkun hemm logout: <agents>Mexxih fuq Codex jew Claude Code</agents>."
     ],
     "figure": {
       "alt": "It-tab AI ta’ Nessie Computer għal tim wieħed: Claude Code mdaħħal b’Make available mixgħul, Codex mhux installat, l-ebda pjan ta’ ChatGPT, u server tal-mudell wieħed, Studio GPU, online bil-mudell li jirrapporta.",
@@ -80,26 +80,26 @@
     ],
     "steps": [
       "Fuq il-kompjuter, iftaħ Nessie Computer, agħżel it-tim, u iftaħ <strong>AI</strong>.",
-      "Taħt <strong>Model servers</strong>, agħfas <strong>Add a model server</strong>.",
-      "<strong>Name</strong>: kwalunkwe isem li tafu, bħal “Studio GPU”. Huwa l-isem fil-lista tal-mudelli tal-aġent.",
-      "<strong>Server address</strong>: l-indirizz tal-API tiegħu, ġeneralment li jispiċċa b’<code>/v1</code>. Server fuq dan il-kompjuter fuq il-port 8080 huwa <code>http://127.0.0.1:8080/v1</code>.",
-      "<strong>Where it runs</strong>: <strong>On this computer</strong>, jew <strong>On my local network</strong> għal magna oħra.",
-      "<strong>API key (optional)</strong>: biss jekk is-server tiegħek jitolbha.",
-      "Agħfas <strong>Save server</strong>. Meta s-server iwieġeb, juri <strong>Online</strong> bil-mudelli li jirrapporta."
+      "Taħt <strong>Servers tal-mudelli</strong>, agħfas <strong>Żid server tal-mudell</strong>.",
+      "<strong>Isem</strong>: kwalunkwe isem li tafu, bħal “Studio GPU”. Huwa l-isem fil-lista tal-mudelli tal-aġent.",
+      "<strong>Indirizz tas-server</strong>: l-indirizz tal-API tiegħu, ġeneralment li jispiċċa b’<code>/v1</code>. Server fuq dan il-kompjuter fuq il-port 8080 huwa <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Fejn jaħdem</strong>: <strong>Fuq dan il-kompjuter</strong>, jew <strong>Fuq in-netwerk lokali tiegħi</strong> għal magna oħra.",
+      "<strong>Ċavetta tal-API (fakultattiv)</strong>: biss jekk is-server tiegħek jitolbha.",
+      "Agħfas <strong>Issejvja s-server</strong>. Meta s-server iwieġeb, juri <strong>Online</strong> bil-mudelli li jirrapporta."
     ],
     "after": [
-      "<strong>Check connections</strong> jistaqsi lil kull server mill-ġdid. <strong>Manage</strong> fuq server jibdel l-isem, l-indirizz jew iċ-ċavetta tiegħu, jew jneħħih.",
+      "<strong>Iċċekkja l-konnessjonijiet</strong> jistaqsi lil kull server mill-ġdid. <strong>Immaniġġa</strong> fuq server jibdel l-isem, l-indirizz jew iċ-ċavetta tiegħu, jew jneħħih.",
       "Nessie juża l-mudelli li s-server jgħid li għandu, bid-daqs tal-kuntest u l-appoġġ għall-istampi li jirrapporta. L-indirizz għandu jkun server verament tal-mudelli fuq il-hardware tiegħek, mhux relay għal servizz tal-cloud; Nessie ma jistax jgħid id-differenza."
     ],
     "figure": {
-      "alt": "It-tab AI ta’ Nessie Computer, bil-form Model server miftuħ: Name, Server address, Where it runs issettjat għal On this computer, u API key fakultattiv.",
+      "alt": "It-tab AI ta’ Nessie Computer, bil-formola tas-Server tal-mudell miftuħa: Isem, Indirizz tas-server, Fejn jaħdem issettjat għal Fuq dan il-kompjuter, u Ċavetta tal-API fakultattiva.",
       "caption": "Żid server tal-mudell darba għal kull tim fuq dak il-kompjuter. Il-lista tal-mudelli tal-aġent imbagħad turi kull mudell li jirrapporta."
     }
   },
   "network": {
     "title": "Server fuq magna oħra",
     "text": [
-      "Agħżel <strong>On my local network</strong> meta l-mudell jaħdem fuq magna oħra, pereżempju kaxxa GPU fl-uffiċċju. Il-kompjuter b’Nessie Computer biss għandu bżonnha; il-magna tas-server ma teħtieġ xejn minn Nessie, imma trid tisma’ fuq indirizz li dak il-kompjuter jista’ jilħaq, mhux biss fuq il-loopback tagħha stess."
+      "Agħżel <strong>Fuq in-netwerk lokali tiegħi</strong> meta l-mudell jaħdem fuq magna oħra, pereżempju kaxxa GPU fl-uffiċċju. Il-kompjuter b’Nessie Computer biss għandu bżonnha; il-magna tas-server ma teħtieġ xejn minn Nessie, imma trid tisma’ fuq indirizz li dak il-kompjuter jista’ jilħaq, mhux biss fuq il-loopback tagħha stess."
     ],
     "items": [
       "Aċċettat: loopback, indirizzi privati (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) u indirizzi IPv6 privati (<code>fc00::/7</code>), jew isem li jirriżolvi biss għal dawk.",
@@ -110,8 +110,8 @@
   "choose": {
     "title": "Agħżilu għal aġent",
     "steps": [
-      "Iftaħ it-tab <strong>Settings</strong> tal-aġent u mur għal <strong>Model</strong>.",
-      "Iftaħ il-kamp tal-mudell. Taħt <strong>Your computers</strong>, agħżel il-mudell; mudell minn server li żidt jismu wara s-server, bħal “Studio GPU · qwen3:8b”. Li tikteb fil-kamp ifittex b’wieħed mill-isemijiet.",
+      "Iftaħ it-tab <strong>Impostazzjonijiet</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
+      "Iftaħ il-kamp tal-mudell. Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel il-mudell; mudell minn server li żidt jismu wara s-server, bħal “Studio GPU · qwen3:8b”. Li tikteb fil-kamp ifittex b’wieħed mill-isemijiet.",
       "Sejvja. Il-paġna tal-aġent imbagħad tgħid fejn jaħdem."
     ],
     "after": [
@@ -123,7 +123,7 @@
     "steps": [
       "Staqsi lill-aġent xi ħaġa qasira fil-konversazzjoni tiegħu.",
       "Iċċekkja li jwieġeb, u li l-intestatura tal-konversazzjoni jew il-paġna tiegħu jsemmu l-kompjuter li jaħdem fuqu.",
-      "Jekk ma jwieġebx, aqra l-messaġġ taħt il-kamp tal-mudell tiegħu, il-<strong>AI that runs on this computer</strong> tal-kompjuter f’<strong>Admin</strong> › <strong>Computers</strong>, u <strong>AI inference provider</strong> fl-issettjar tiegħek. Il-kliem jiġi spjegat hawn taħt."
+      "Jekk ma jwieġebx, aqra l-messaġġ taħt il-kamp tal-mudell tiegħu, il-<strong>IA li taħdem fuq dan il-kompjuter</strong> tal-kompjuter f’<strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong>, u <strong>Fornitur tal-inferenza tal-IA</strong> fl-issettjar tiegħek. Il-kliem jiġi spjegat hawn taħt."
     ],
     "after": [
       "Kompjuter li juri <strong>Online</strong> mhuwiex l-istess bħal mudelli disponibbli: il-konnessjoni u s-servers tal-mudelli jirrapportaw separatament. Filwaqt li Nessie Computer jaħdem fuqu, jipprova jerġa’ jikkonnettja waħdu, għalhekk iftaħ dak il-kompjuter minflok ma tiskonnettjah jew terġa’ tiżidu."
@@ -132,7 +132,7 @@
   "share": {
     "title": "Ħalli t-tim tiegħek jużah",
     "text": [
-      "Aġent tat-tim li jaħdem fuq il-kompjuter tiegħek iwieġeb lill-kollegi tiegħek biss waqt li taqsam dak il-kompjuter ma’ kulħadd fit-tim: <strong>Everyone in</strong> it-tim tiegħek, fil-menu <strong>Access</strong> tal-kompjuter fil-lista Computers jew fit-tab <strong>People</strong> tiegħu. Il-kollegi tiegħek imbagħad jaraw “Runs on” il-kompjuter, maqsum mat-tim tiegħek. Itfi l-qsim u l-messaġġ li jmiss tagħhom jistenna lilek.",
+      "Aġent tat-tim li jaħdem fuq il-kompjuter tiegħek iwieġeb lill-kollegi tiegħek biss waqt li taqsam dak il-kompjuter ma’ kulħadd fit-tim: <strong>Kulħadd fih</strong> it-tim tiegħek, fil-menu <strong>Aċċess</strong> tal-kompjuter fil-lista Kompjuters jew fit-tab <strong>Persuni</strong> tiegħu. Il-kollegi tiegħek imbagħad jaraw “Jaħdem fuq” il-kompjuter, maqsum mat-tim tiegħek. Itfi l-qsim u l-messaġġ li jmiss tagħhom jistenna lilek.",
       "Kulħadd jaqsam il-kapaċità tal-kompjuter, ġeneralment talba waħda f’daqqa. It-talbiet jistennew it-turn tagħhom; ħadd ma jmur l-ewwel."
     ]
   },
@@ -148,28 +148,28 @@
         "meaning": "Nessie Computer jew is-server tal-mudell ma qegħdux iwieġbu. Waqfa qasira tal-konnessjoni tirkupra awtomatikament meta l-kompjuter u s-server tal-mudell jerġgħu jkunu jistgħu jintlaħqu; m’għandekx bżonn terġa’ tgħaqqad jew tagħżel il-mudell mill-ġdid. Jekk jibqa’ offline, iftaħ Nessie Computer fuq dak il-kompjuter u iċċekkja li s-server jaħdem."
       },
       {
-        "term": "No models reported",
-        "meaning": "Is-server wieġeb iżda ma telenka l-ebda mudell. Itgħabbi mudell fuqu, imbagħad agħfas <strong>Check connections</strong>."
+        "term": "Ebda mudell ma ġie rrapportat",
+        "meaning": "Is-server wieġeb iżda ma telenka l-ebda mudell. Itgħabbi mudell fuqu, imbagħad agħfas <strong>Iċċekkja l-konnessjonijiet</strong>."
       },
       {
-        "term": "Local model busy — new messages wait their turn",
+        "term": "Il-mudell lokali okkupat — messaġġi ġodda jistennew it-turn tagħhom",
         "meaning": "Talba ta’ xi ħadd ieħor qed taħdem fuq dak il-kompjuter. Tiegħek jaħdem wara."
       },
       {
-        "term": "Local model not shared with your team",
+        "term": "Mudell lokali mhux maqsum mat-tim tiegħek",
         "meaning": "L-aġent jaħdem fuq kompjuter ta’ ħabib tax-xogħol li ma qasamx mat-tim. Biss huwa jista’ jaqsmu."
       },
       {
-        "term": "Choose again",
+        "term": "Agħżel mill-ġdid",
         "meaning": "Il-mudell inbidel jew telaq mis-server. Erġa’ agħżlu fil-kamp tal-mudell tal-aġent u sejvja."
       },
       {
-        "term": "Signed out, Turned off on, Not on",
-        "meaning": "Għal Codex u Claude Code: idħol mill-ġdid, erġa’ ixgħel <strong>Make available</strong>, jew installa l-programm. Ara <agents>Run it on Codex or Claude Code</agents>."
+        "term": "Ħareġ mill-kont, Mitfi fuq, Mhux fuq",
+        "meaning": "Għal Codex u Claude Code: idħol mill-ġdid, erġa’ ixgħel <strong>Agħmlu disponibbli</strong>, jew installa l-programm. Ara <agents>Mexxih fuq Codex jew Claude Code</agents>."
       },
       {
-        "term": "Paused",
-        "meaning": "Xi ħadd agħfas <strong>Pause local models</strong>, jew is-sid tal-kompjuter ipawżah. Kompli minn hemm."
+        "term": "Ipawżat",
+        "meaning": "Xi ħadd jagħfas <strong>Ipawża l-mudelli lokali</strong>, jew is-sid tal-kompjuter jipawżahom. Kompli minn hemm."
       }
     ]
   },

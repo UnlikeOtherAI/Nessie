@@ -11,19 +11,19 @@
   },
   "describe": {
     "title": "Iddeskrivi x-xogħol, u l-aġent ikun imwaqqaf",
-    "text": "Iftaħ <strong>New agent</strong> u għid lill-Agent Designer x’teħtieġ bil-kliem tiegħek. Jistaqsik x’għad iridu jafu, u jimla abbozz ma’ naħa tal-chat — isem, istruzzjonijiet, mudell, aċċess għall-web, min jista’ juża. Ibdel xi ħaġa, agħfas <strong>Create agent</strong>, u jkun lest biex jaħdem.",
-    "figureAlt": "Iċ-chat tal-Agent Designer ma’ naħa tal-abbozz ta’ aġent ġdid jismu Delivery Helper",
+    "text": "Iftaħ <strong>Aġent ġdid</strong> u għid lid-Disinjatur tal-Aġenti x’teħtieġ bil-kliem tiegħek. Jistaqsik x’għad iridu jafu, u jimla abbozz ma’ naħa tal-chat — isem, istruzzjonijiet, mudell, aċċess għall-web, min jista’ juża. Ibdel xi ħaġa, agħfas <strong>Oħloq aġent</strong>, u jkun lest biex jaħdem.",
+    "figureAlt": "Iċ-chat tad-Disinjatur tal-Aġenti ma’ naħa tal-abbozz ta’ aġent ġdid jismu Delivery Helper",
     "link": "Pass b’pass: <guide>oħloq aġent</guide>."
   },
   "access": {
     "title": "Biss l-aċċess li tagħtih",
-    "text": "Aġent ma jilħaqx xejn b’mod awtomatiku ħlief l-għodod ta’ Nessie stess. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, il-kompjuters li jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull switch jisejvja hekk kif tagħfsu, u <strong>Check access</strong> jispjega b’kliem sempliċi x’jista’ jilħaq u għaliex.",
+    "text": "Aġent ma jilħaqx xejn b’mod awtomatiku ħlief l-għodod ta’ Nessie stess. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, il-kompjuters li jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull switch jisejvja hekk kif tagħfsu, u <strong>Iċċekkja l-aċċess</strong> jispjega b’kliem sempliċi x’jista’ jilħaq u għaliex.",
     "figureAlt": "Tab tal-Access ta’ aġent, miftuħ mit-tab Advanced, b’switch għal kull għodda u app",
     "link": "Ara <guide>agħżel x’jista’ juża</guide> u <browsers>aġenti bil-browsers</browsers>."
   },
   "where": {
     "title": "Jaħdem fejn jaħdem it-tim tiegħek",
-    "text": "Staqsi lill-Personal Assistant tiegħek fil-konversazzjoni tiegħek stess, ibgħat messaġġ direttament lil aġent, jew issemmi wieħed f’kanal. F’kanal mimli, iwieġeb fil-thread taħt il-messaġġ tiegħek, sabiex iċ-chat ewlieni jibqa’ jinqara. L-aġenti kondiviżi jaħdmu għat-tim kollu; dawk privati għalik biss."
+    "text": "Staqsi lill-Assistent Personali tiegħek fil-konversazzjoni tiegħek stess, ibgħat messaġġ direttament lil aġent, jew issemmi wieħed f’kanal. F’kanal mimli, iwieġeb fil-thread taħt il-messaġġ tiegħek, sabiex iċ-chat ewlieni jibqa’ jinqara. L-aġenti kondiviżi jaħdmu għat-tim kollu; dawk privati għalik biss."
   },
   "control": {
     "title": "Int tibqa’ fil-kmand waqt li jaħdem",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tim ta’ speċjalisti, mhux aġent wieħed li jagħmel kollox",
-    "text": "Aġent li jikkoordina jista’ jgħaddi partijiet mix-xogħol lil speċjalisti — riċerkatur, reviżur, kittieb — kull wieħed bil-mudell, l-istruzzjonijiet u l-aċċess tiegħu. L-Agent Designer jista’ jfassal it-tim kollu miegħek u juriehulek bħala dijagramma qabel ma jsejvja xejn. L-aġenti jitgħallmu wkoll waqt li jaħdmu, u tista’ taqra, tikkoreġi jew tinsa dak li jiftakru.",
+    "text": "Aġent li jikkoordina jista’ jgħaddi partijiet mix-xogħol lil speċjalisti — riċerkatur, reviżur, kittieb — kull wieħed bil-mudell, l-istruzzjonijiet u l-aċċess tiegħu. Id-Disinjatur tal-Aġenti jista’ jfassal it-tim kollu miegħek u juriehulek bħala dijagramma qabel ma jsejvja xejn. L-aġenti jitgħallmu wkoll waqt li jaħdmu, u tista’ taqra, tikkoreġi jew tinsa dak li jiftakru.",
     "link": "Ara <guide>timijiet ta’ speċjalisti</guide> u <memories>dak li jiftakar</memories>."
   },
   "start": {

@@ -27,14 +27,14 @@
   "setup": {
     "title": "Waqqafha f’ħames passi",
     "steps": [
-      "Sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Admin</strong> › <strong>AI models</strong> u jixgħel <strong>AI on people’s own computers</strong>.",
+      "Sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong> u jixgħel <strong>IA fuq il-kompjuters ta’ persuni</strong>.",
       "Installa Nessie Computer fuq il-magna u żidha mat-tim tiegħek.",
-      "Codex jew Claude Code imdaħħal hemm jidher waħdu fit-tab <strong>AI</strong> tiegħu. Għal server tal-mudell, agħfas <strong>Add a model server</strong>, agħtih isem u l-indirizz tiegħu, u għid jekk jaħdimx fuq dan il-kompjuter jew fuq in-netwerk lokali tiegħek.",
-      "Iftaħ <strong>Settings</strong> › <strong>Model</strong> tal-aġent tiegħek, agħżel il-mudell taħt <strong>Your computers</strong>, u sejvja.",
+      "Codex jew Claude Code imdaħħal hemm jidher waħdu fit-tab <strong>AI</strong> tiegħu. Għal server tal-mudell, agħfas <strong>Żid server tal-mudell</strong>, agħtih isem u l-indirizz tiegħu, u għid jekk jaħdimx fuq dan il-kompjuter jew fuq in-netwerk lokali tiegħek.",
+      "Iftaħ <strong>Impostazzjonijiet</strong> › <strong>Mudell</strong> tal-aġent tiegħek, agħżel il-mudell taħt <strong>Il-kompjuters tiegħek</strong>, u sejvja.",
       "Staqsi lill-aġent xi ħaġa qasira u iċċekkja li l-paġna tiegħu tgħid fuq liema kompjuter qed jaħdem."
     ],
     "figure": {
-      "alt": "It-tab AI ta’ Nessie Computer bil-form tal-Model server: isem, l-indirizz tas-server, u fejn jaħdem.",
+      "alt": "It-tab AI ta’ Nessie Computer bil-formola tas-Server tal-mudell: isem, l-indirizz tas-server, u fejn jaħdem.",
       "caption": "Żid server tal-mudell f’Nessie Computer bl-indirizz tiegħu. Kull server li jwieġeb l-OpenAI chat API jaħdem."
     }
   },
@@ -48,7 +48,7 @@
   },
   "see": {
     "title": "Waqqafha",
-    "text": "Il-gwida pass pass, bl-indirizzi eżatti li jaħdmu u tifsira ta’ kull status, hija <guide>AI models on your own computers</guide>. L-installazzjoni tal-app hija f’<setup>Set up Nessie Computer</setup>.",
+    "text": "Il-gwida pass pass, bl-indirizzi eżatti li jaħdmu u tifsira ta’ kull status, hija <guide>Mudelli tal-IA fuq il-kompjuters tiegħek</guide>. L-installazzjoni tal-app hija f’<setup>Waqqaf Nessie Computer</setup>.",
     "cta": "Itlob stedina"
   }
 }
