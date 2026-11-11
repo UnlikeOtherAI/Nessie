@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Uutiskirje on yksi suunniteltu sähköposti, joka lähetetään kerran yhdelle kontaktilistalle omasta postilaatikostasi. Rakennat sen lohkoista, testaat sitä omassa postilaatikossasi, lähetät tai ajastat sen ja näet, kuka sen avasi, mitä hän klikkasi ja kuka erosi.",
+      "Ilmoittautumislomakkeet ja yhteydenottolomakkeet ovat tapa, jolla ihmiset päätyvät listoillesi verkkosivultasi. Agentti voi valmistella kampanjan puolestasi, mutta vain henkilö lähettää sen."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Uutiskirje</strong> sisältää neljä riviä: <strong>Kampanjat</strong>, <strong>Suorituskyky</strong>, <strong>Ilmoittautumislomakkeet</strong> ja <strong>Asetukset</strong>.",
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> sisältää lomakkeet, joiden kautta ihmiset kirjoittavat sinulle.",
+      "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Tiimin postilaatikko, josta lähettää, yhdistettynä kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Vastaukset menevät sinne.",
+      "Kontaktilista. Katso <lists>Kontaktit ja CRM</lists>.",
+      "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen."
+    ]
+  },
+  "campaign": {
+    "title": "Kirjoita ja lähetä kampanja",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Kampanjat</strong> ja paina <strong>Uusi kampanja</strong>.",
+      "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, valitse asettelu tai malli kohdasta <strong>Aloita</strong> ja paina <strong>Luo kampanja</strong>.",
+      "Kampanjan sivu listaa kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>.",
+      "Paina <strong>Kirjoita sähköposti</strong>. Editori avautuu.",
+      "Lisää lohkoja — <strong>Otsikko</strong>, <strong>Teksti</strong>, <strong>Kuva</strong>, <strong>Painike</strong>, <strong>Sarakkeet</strong> ja muita — ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
+      "Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
+      "Paina <strong>Lähetä…</strong>. Nessie lukee listan ja kertoo, ketkä jäävät pois ja miksi. Paina <strong>Lähetä … ihmiselle</strong> tai valitse <strong>Ajasta…</strong> ja valitse aika."
+    ],
+    "after": [
+      "Editorissa avaa <strong>Avustaja</strong> otsikkopalkista tai kohdasta <strong>Lisätoiminnot</strong>. Korostettu <strong>Uutiskirjesuunnittelija</strong> avautuu ensin: pyydä sitä kirjoittamaan, järjestämään uudelleen tai tyylittelemään sähköposti. <strong>Ohje</strong> antaa kirjallista opastusta ja <strong>Avustaja</strong> yleistä apua sivulle. Sulkeminen ja uudelleen avaaminen palaa Uutiskirjesuunnittelijaan keskustelusi säilyessä.",
+      "Sähköpostit lähtevät noin kaksikymmentä minuutissa. Lähetettyä sähköpostia ei voi perua, eikä lähetettyä kampanjaa voi muokata; käytä <strong>Monista</strong> aloittaaksesi siitä uuden."
+    ],
+    "figure": {
+      "alt": "Uutiskirjeen editori, jossa sähköposti koostuu otsikosta, kuvasta, tekstistä ja painikkeesta, ja lohkojen luettelo vieressä.",
+      "caption": "Editori: lohkot vasemmalla, sähköposti sellaisena kuin se näyttää keskellä."
+    }
+  },
+  "report": {
+    "title": "Katso, miten kampanja meni",
+    "text": [
+      "Avaa lähetetty kampanja. <strong>Yleiskatsaus</strong> näyttää, kuinka moni avasi, klikkasi, erosi ja kuinka moni palautui, kukin verrattuna keskiarvoosi, ensimmäiset 24 tuntia, mitkä linkit klikattiin ja miksi ihmiset lähtivät. <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hän teki, ja <strong>Näytä</strong> kaventaa listan esimerkiksi niihin, jotka eivät avanneet.",
+      "<strong>Lähetä uudelleen…</strong> lähettää kampanjan uudelleen ihmisille, jotka liittyivät listalle sen jälkeen, tai ihmisille, jotka eivät avanneet sitä. <strong>Uutiskirje</strong> › <strong>Suorituskyky</strong> vertaa kaikkia kampanjoitasi valitsemallasi jaksolla."
+    ],
+    "figure": {
+      "alt": "Lähetetyn kampanjan raportti, jossa on laatat avatuille, klikatuille, eronneille ja palautuneille sekä kaavio ensimmäisistä 24 tunnista.",
+      "caption": "Raportti vertaa jokaista kampanjaa keskiarvoosi."
+    }
+  },
+  "followUp": {
+    "title": "Anna agentin seurata",
+    "text": [
+      "Kampanjassa <strong>Kuka seuraa</strong> nimeää agentin tai <strong>Ei kukaan</strong>. Agentti kuulee, kuka avasi, klikkasi tai erosi, erä kerrallaan, ja voi kirjoittaa heille. Kaikki, minkä se haluaa lähettää, odottaa henkilön hyväksyntää. Aseta oletus jokaiselle uutiskirjeelle tai yksi kullekin listalle kohdassa <strong>Asetukset</strong> › <strong>Kuka seuraa</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Kerää ilmoittautumisia verkkosivullasi",
+    "steps": [
+      "Mene kohtaan <strong>Uutiskirje</strong> › <strong>Ilmoittautumislomakkeet</strong> ja paina <strong>Uusi ilmoittautumislomake</strong>.",
+      "Valitse lista, johon ihmiset liittyvät kohdassa <strong>Ihmiset liittyvät</strong> — tai anna lomakkeen luoda oma uusi lista — ja <strong>Kieli</strong>. Paina <strong>Luo lomake</strong>.",
+      "Välilehdellä <strong>Lomake</strong> kirjoita, mitä lomake sanoo, lisää etu- tai sukunimikenttä, jos haluat sellaisen, valitse <strong>Ulkoasu</strong> ja valitse postilaatikko, josta vahvistusviesti lähtee.",
+      "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>."
+    ],
+    "after": [
+      "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen."
+    ]
+  },
+  "contact": {
+    "title": "Vastaanota viestejä yhteydenottolomakkeella",
+    "steps": [
+      "Mene kohtaan <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> ja paina <strong>Uusi yhteydenottolomake</strong>.",
+      "Valitse lista, johon ihmiset liittyvät, ja <strong>Kieli</strong>, ja paina sitten <strong>Luo lomake</strong>.",
+      "Välilehdellä <strong>Lomake</strong> aseta <strong>Kentät</strong> — sähköposti, nimi, puhelin, viesti, valinnat, valintaruudut — ja kohdassa <strong>Ilmoita tälle postilaatikolle</strong> valitse, kuka saa sähköpostin jokaisesta viestistä.",
+      "Kopioi koodi kohdasta <strong>Lisää sivustollesi</strong> tai jaa linkki."
+    ],
+    "after": [
+      "Jokainen viesti säilytetään välilehdellä <strong>Viestit</strong>, ja henkilö yhdistetään CRM:si tietueeseen tai lisätään uutena. Markkinointiruutua ei vaadita koskaan. Joka sen rastittaa, saa vahvistussähköpostin, ja kampanjat tavoittavat hänet vasta, kun hän on vahvistanut."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Kampanja, jota kirjoitetaan. Se tallentaa itsensä, eikä mitään lähetetä."
+      },
+      {
+        "term": "Ajastettu",
+        "meaning": "Se lähtee näytettyyn aikaan. <strong>Peru ajastus</strong> muuttaa sen takaisin luonnokseksi."
+      },
+      {
+        "term": "Lähetetään",
+        "meaning": "Lähtee, ja näkyvissä on, kuinka moni on lähtenyt tähän mennessä."
+      },
+      {
+        "term": "Keskeytetty",
+        "meaning": "Postipalveluntarjoajasi pyysi taukoa, tai postilaatikkoon ei saatu yhteyttä. Sivu kertoo, milloin jatkuu."
+      },
+      {
+        "term": "Jätetty pois",
+        "meaning": "Listalla, mutta ei lähetetty: erosi, kieltäytyi markkinoinnista, palautui aiemmin, osoite puuttuu tai osoite on kaksoiskappale."
+      },
+      {
+        "term": "Ottaa ilmoittautumisia",
+        "meaning": "Ilmoittautumislomake toimii. Se lakkaa, kun sillä ei ole listaa tai postilaatikkoa vahvistusta varten."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Jokaisessa sähköpostissa on alatunniste, jossa on tilausten peruutuslinkki listalle ja jokaiselle tiimisi uutiskirjeelle. Eroaminen onnistuu heti.",
+      "Sähköposti lähtee kielellä, jolla kirjoitat sen. Vain alatunniste seuraa lähettäjälle asetettua kieltä.",
+      "Kuka tahansa tiimissä voi kirjoittaa ja lähettää tiimin listoille postilaatikosta, josta hänellä on lupa lähettää.",
+      "Kuvat tulevat yhdestä Dokumentit-kansiosta, jonka valitset kohdassa <strong>Asetukset</strong> › <strong>Kuvat</strong>.",
+      "Estääksesi botit lomakkeiltasi lisää Cloudflare Turnstile tai hCaptcha kohdassa <strong>Asetukset</strong> › <strong>Roskapostisuojaus</strong>."
+    ]
+  }
+}
