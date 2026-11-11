@@ -1,0 +1,98 @@
+{
+  "intro": "Un déclencheur réveille un agent sans que personne le demande : chaque jour ouvré à neuf heures, toutes les quinze minutes, à l’arrivée d’un e-mail, quand un ticket passe dans une colonne ou qu’un document est enregistré. L’agent fait le travail, publie ce qu’il a trouvé à l’endroit que vous avez choisi et reste silencieux lorsqu’il n’y a rien de nouveau.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Demandez dans la conversation.</strong> Dites à un agent quoi faire et quand — « chaque lundi à 8 h 00, résume les tickets de la semaine dernière » — et il enregistre lui-même la planification.",
+      "La page d’un agent → <strong>Planification</strong> → <strong>Nouveau déclencheur</strong> : tout ce qui réveille cet agent.",
+      "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Planifications et déclencheurs</strong> : tous les déclencheurs de l’équipe, avec des filtres par agent, projet, type et statut.",
+      "Votre conversation avec votre <strong>Assistant personnel</strong> → <strong>Déclencheurs</strong> : les déclencheurs que vous avez créés pour votre assistant. Vous seul les voyez.",
+      "Les réglages de colonne d’un tableau de projet, un dossier de documents et les réglages e-mail d’une boîte proposent les déclencheurs qui leur correspondent : changement de ticket, changement de document et e-mail reçu."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Un déclencheur sur un agent partagé est créé et modifié par un propriétaire ou un administrateur de l’organisation. Toute personne peut demander à un agent, dans la conversation, de planifier quelque chose pour elle.",
+      "L’agent doit déjà se trouver dans le canal où le déclencheur publie. Les déclencheurs de ticket et de document publient dans un canal public du projet : toutes les personnes qui peuvent lire le travail peuvent donc lire le fil de l’agent à ce sujet."
+    ]
+  },
+  "types": {
+    "title": "Ce qui peut réveiller un agent",
+    "items": [
+      "<strong>Planification</strong> — une fois, à une heure donnée, ou selon une répétition comme <strong>Jours ouvrés 9 h 00</strong>, dans le fuseau horaire de votre choix.",
+      "<strong>Intervalle</strong> — toutes les n minutes, à partir d’une première exécution choisie, éventuellement jusqu’à une heure d’arrêt <strong>Arrêter après</strong>.",
+      "<strong>Événement</strong> — lorsqu’il se passe quelque chose dans Nessie, par exemple un changement d’état de tâche, la fin d’un flux de travail, un nouveau commentaire sur la page Facebook ou le compte Instagram de l’équipe, ou l’ouverture d’une newsletter par ses destinataires.",
+      "<strong>Webhook</strong> — lorsqu’un autre service appelle Nessie avec la clé propre à ce déclencheur.",
+      "<strong>Changement de ticket</strong> — lorsqu’une personne déplace un ticket dans une colonne de début de travail. Chaque ticket a son propre fil de travail.",
+      "<strong>Changement de document</strong> — après l’enregistrement, par une personne, d’un document du projet que l’agent surveille. Il examine le changement dans un fil.",
+      "<strong>E-mail reçu</strong> — lorsqu’un message arrive dans une boîte : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
+      "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Placer un agent sur une planification",
+    "steps": [
+      "Ouvrez la page de l’agent → <strong>Planification</strong> → <strong>Nouveau déclencheur</strong>.",
+      "Donnez-lui un <strong>Nom du déclencheur</strong>, par exemple « Contrôle de livraison du matin », puis, sous <strong>Type de déclencheur</strong>, choisissez <strong>Planification</strong>.",
+      "Vérifiez l’<strong>Agent</strong> et choisissez le <strong>Canal</strong> dans lequel il publie.",
+      "Sous <strong>Mode de planification</strong>, choisissez <strong>Ponctuel</strong> et une heure sous <strong>Exécuter à</strong>, ou <strong>Cron</strong> pour une répétition.",
+      "Pour une répétition, choisissez une option sous <strong>Répétition</strong> — <strong>Toutes les heures</strong>, <strong>Tous les jours 9 h 00</strong>, <strong>Jours ouvrés 9 h 00</strong>, <strong>Chaque lundi 9 h 00</strong> ou <strong>Chaque mois le 1er à 9 h 00</strong> — puis vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> permet de définir n’importe quel autre rythme. La ligne sous les choix indique à quel moment il s’exécute.",
+      "Pour une vérification qui ne trouve généralement rien, activez <strong>Regrouper les exécutions silencieuses dans un seul message d’état</strong> : une exécution sans nouveauté modifie son dernier message au lieu d’en ajouter un.",
+      "Appuyez sur <strong>Créer le déclencheur</strong>."
+    ],
+    "instructions": "À chaque réveil, l’agent travaille à partir de ses propres instructions. Indiquez-y ce que doit faire une exécution planifiée, ou demandez-le à l’agent dans la conversation, ce qui enregistre la tâche avec sa planification.",
+    "figureAlt": "Création d’un déclencheur : une planification Cron qui se répète les jours ouvrés à 9 h 00, dans le fuseau horaire Europe/London",
+    "figureCaption": "Une planification : sa répétition, son fuseau horaire et le fait que les exécutions silencieuses restent silencieuses."
+  },
+  "chat": {
+    "title": "Planifier depuis une conversation",
+    "items": [
+      "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il vous demande votre fuseau horaire s’il ne le connaît pas.",
+      "Demandez-lui d’envoyer un message exact à une heure donnée — un rappel, une note pour l’équipe — et il enregistre ce message mot pour mot.",
+      "Demandez « qu’as-tu planifié ? » pour les lister, et demandez-lui d’en annuler un pour l’arrêter. Elles apparaissent aussi parmi ses déclencheurs."
+    ]
+  },
+  "manage": {
+    "title": "Lancer, suspendre ou corriger un déclencheur",
+    "items": [
+      "<strong>Lancer maintenant</strong> le démarre aussitôt ; l’exécution apparaît sous <strong>Livraisons récentes</strong>.",
+      "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer.",
+      "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",
+      "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "items": [
+      "<strong>Actif</strong> — il s’exécutera à sa prochaine heure ou au prochain événement.",
+      "<strong>En pause</strong> — quelqu’un l’a suspendu, ou il a dépassé son heure <strong>Arrêter après</strong>.",
+      "<strong>Erreur</strong> — sa dernière exécution a échoué ; la page indique pourquoi.",
+      "<strong>Réautorisation nécessaire</strong> — il ne peut plus prouver au nom de qui il s’exécute, par exemple après la modification d’une connexion. Réautorisez-le pour le reprendre."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Une planification s’exécute au nom de la personne qui l’a créée, avec ses droits d’accès. Si cette personne quitte l’organisation, l’équipe ou le canal, elle s’arrête et l’indique.",
+      "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
+      "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
+      "Les agents intégrés ne possèdent aucun déclencheur ; demandez plutôt à votre Assistant personnel ou à l’un de vos agents.",
+      "Les flux de travail et les traitements par lots se trouvent à côté des déclencheurs, dans <strong>Admin</strong> → <strong>Automatisations</strong>.",
+      "Pour les conversations, les approbations et l’arrêt d’une exécution, voir <conversations>travailler avec un agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Transformer les problèmes Sentry en tickets de bug",
+    "steps": [
+      "Créez trois epics sur le tableau de votre projet pour les domaines que vous surveillez, par exemple Bugs - Admin, Bugs - API et Bugs - Apps. Créez un agent de tri et choisissez son modèle.",
+      "Ouvrez la page de l’agent → <strong>Planification</strong> → <strong>Nouveau déclencheur</strong>. Choisissez <strong>Webhook</strong>, puis <strong>Sentry</strong> sous <strong>Source du webhook</strong>.",
+      "Choisissez le <strong>Projet Nessie</strong>, le <strong>Tableau</strong> et le <strong>Type de ticket</strong> Bug. Sous <strong>Acheminer les projets Sentry vers des epics</strong>, saisissez le slug de chaque projet Sentry et choisissez son epic.",
+      "Gardez <strong>Problèmes nouveaux et régressions</strong> pour limiter le trafic. <strong>Chaque événement d’erreur</strong> nécessite Sentry Business ou Enterprise et un abonnement aux webhooks d’erreur.",
+      "Dans Sentry, créez une intégration interne. Collez son secret client dans <strong>Secret client Sentry</strong>, puis appuyez sur <strong>Créer le déclencheur</strong>. Copiez l’<strong>URL du webhook</strong> obtenue dans Sentry et abonnez-vous aux webhooks de problèmes.",
+      "Dans <strong>Apps</strong> de Nessie, connectez un jeton Sentry en lecture seule partagé au niveau du projet et accordez à l’agent ses outils de lecture validés. Dans l’onglet <strong>Accès</strong> de l’agent, activez <strong>Lire le ticket</strong> et <strong>Mettre à jour le ticket</strong>. Utilisez un canal du projet de destination et demandez à l’agent de conserver la description existante lorsqu’il ajoute ses constats."
+    ],
+    "limits": "Chaque problème Sentry donne lieu à un seul ticket et à une analyse initiale. Les événements répétés mettent à jour son accusé de réception sans nouvelle exécution du modèle ; une régression autorise un suivi par problème et par jour UTC. Les modifications apportées par des personnes au ticket restent en place. Un grand nombre de problèmes distincts peut toutefois générer beaucoup d’analyses : utilisez, si nécessaire, les contrôles de dépenses de votre agent et de votre équipe.",
+    "recovery": "Si un ticket n’apparaît pas, consultez l’historique des livraisons du déclencheur. Rétablissez l’accès ou réparez sa destination, et la livraison enregistrée pourra être relancée. Testez depuis Sentry ; Lancer maintenant n’est pas disponible. Pour changer le secret, collez le remplaçant et appuyez sur Enregistrer le secret client. Le secret enregistré ne s’affiche plus jamais."
+  }
+}
