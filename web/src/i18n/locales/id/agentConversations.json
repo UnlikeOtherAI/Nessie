@@ -1,0 +1,110 @@
+{
+  "intro": "Anda bekerja dengan agen seperti bekerja dengan rekan kerja: Anda bertanya dalam percakapan atau saluran, agen mengerjakan tugasnya dan menjawab di sana. Selama agen bekerja, Anda dapat mengamati, menambahkan sesuatu yang perlu ia ketahui, atau menghentikannya. Jika ia membutuhkan keputusan, ia akan bertanya kepada Anda melalui kartu.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri.",
+      "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
+      "Di halaman agen, <strong>Buka percakapan</strong>.",
+      "Di sebuah saluran, ketik <strong>@</strong> lalu nama agen."
+    ]
+  },
+  "start": {
+    "title": "Mulai percakapan",
+    "steps": [
+      "Buka agen dari menu, atau tekan <strong>Buka percakapan</strong> di halamannya.",
+      "Pilih percakapan sebelumnya, atau tekan <strong>Percakapan baru</strong>. Setiap percakapan menyimpan konteksnya sendiri, jadi topik baru sebaiknya dimulai dari awal.",
+      "Tuliskan apa yang Anda butuhkan, seperti saat menulis kepada rekan kerja, dan lampirkan berkas jika membantu. <strong>Coba tanyakan</strong> menawarkan beberapa ide dalam percakapan yang masih kosong.",
+      "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan."
+    ]
+  },
+  "channels": {
+    "title": "Agen dalam saluran",
+    "items": [
+      "Tambahkan agen bersama ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran tersebut. Agen pribadi hanya bekerja dalam percakapan pribadi pemiliknya.",
+      "Sebutkan agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di saluran dengan orang lain, agen menjawab di utas balasan di bawah pesan Anda, sehingga obrolan utama tetap mudah dibaca; dalam percakapan yang hanya berisi Anda, agen menjawab di obrolan utama.",
+      "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀.",
+      "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan."
+    ]
+  },
+  "watch": {
+    "title": "Amati saat bekerja",
+    "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>.",
+    "figureAlt": "Dua agen sedang bekerja: setiap gelembung menampilkan nama agen, pikiran terbarunya, serta tombol jeda dan berhenti",
+    "figureCaption": "Gelembung agen yang sedang bekerja, dengan tombol jeda dan berhenti."
+  },
+  "steer": {
+    "title": "Ubah arah selagi bekerja",
+    "steps": [
+      "Ketik dalam percakapan selagi agen masih bekerja. Kotak pesan akan menyebutkan <strong>agen membacanya pada langkah berikutnya</strong>.",
+      "Kirim. Agen menangkap pesan Anda sebelum langkah berikutnya dan menyesuaikan diri, tanpa mengulang dari awal.",
+      "Untuk mengatakan sesuatu hanya kepada agen, tulislah di proses berpikirnya. Pesan itu <strong>disimpan dalam proses berpikirnya</strong> dan tidak diposting ke percakapan, dan Anda dapat melihat di mana agen membacanya."
+    ],
+    "notes": [
+      "Jika agen tidak dapat menerima pesan di tengah eksekusi, kotak akan menyebutkan <strong>agen akan melihatnya setelah selesai</strong>.",
+      "Jika eksekusi berakhir sebelum agen membaca pesan dari proses berpikir, pesan itu ditandai <strong>tidak dibaca</strong>. Kirim ulang jika masih penting."
+    ]
+  },
+  "stop": {
+    "title": "Hentikan eksekusi",
+    "steps": [
+      "Tekan tombol berhenti pada gelembung agen di percakapan atau utas balasan, atau pada statusnya di halaman agen. Gelembung juga memiliki tombol jeda.",
+      "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan.",
+      "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
+    ],
+    "document": "Ketika agen sedang menulis dokumen secara langsung, dokumen itu memiliki <strong>Berhenti</strong> sendiri: <strong>Berhenti — tidak ada yang disimpan</strong>. <strong>Sembunyikan</strong> membiarkannya terus menulis di latar belakang."
+  },
+  "approvals": {
+    "title": "Jawab apa yang ditanyakannya",
+    "intro": "Sebelum tindakan yang memerlukan persetujuan orang, agen berhenti dan memposting kartu dalam percakapan tempat ia bekerja. Kartu itu menjelaskan apa yang ingin dilakukannya dan alasannya.",
+    "steps": [
+      "Baca kartunya. <strong>Tampilkan rincian</strong> membuka seluruh email, komentar, atau perubahan yang ingin dibuatnya.",
+      "Tekan <strong>Setujui</strong>, atau <strong>Kirim</strong> untuk email, agar ia melanjutkan. Agen melanjutkan dari tempat ia berhenti.",
+      "Tekan <strong>Batal</strong> untuk menolak. Agen tidak melakukan tindakan tersebut."
+    ],
+    "notes": [
+      "Setiap kartu hanya dijawab sekali. Kartu yang tidak dijawab kedaluwarsa, dan tidak ada yang terjadi.",
+      "Beberapa kartu menawarkan lebih dari satu jawaban. Usulan dari Perancang Agen, misalnya, memiliki <strong>Terima</strong>, <strong>Edit</strong>, dan <strong>Tolak</strong>.",
+      "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
+      "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
+      "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya."
+    ],
+    "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
+    "figureCaption": "Kartu adalah pertanyaan dan jawabannya dalam satu tempat."
+  },
+  "cards": {
+    "title": "Kartu dan entri aman",
+    "items": [
+      "Agen menggunakan kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email yang akan dikirim, pilihan di antara beberapa opsi, atau rencana untuk disetujui.",
+      "Menekan tombol pada kartu menulis pesan biasa dari Anda ke dalam percakapan, sehingga semua orang dapat melihat apa yang diputuskan dan oleh siapa.",
+      "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan."
+    ]
+  },
+  "failures": {
+    "title": "Saat terjadi masalah",
+    "items": [
+      "Jika eksekusi gagal, agen menjelaskan sebabnya dalam percakapan, dengan kata-kata: model yang sedang sibuk, kredensial yang perlu diperbarui, atau percakapan yang terlalu panjang untuk modelnya.",
+      "Halaman agen mencantumkannya di bawah <strong>Aktivitas</strong> → <strong>Eksekusi yang gagal</strong>.",
+      "Sebagian besar kegagalan menyebutkan siapa yang dapat memperbaikinya. Tanyakan lagi setelah diperbaiki."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Berjalan</strong> — agen sedang bekerja sekarang.",
+      "<strong>Antre</strong> — agen akan mulai secepat mungkin.",
+      "<strong>Menunggu persetujuan</strong> — agen memposting kartu dan menunggu seseorang.",
+      "<strong>Perlu balasan</strong> — agen mengajukan pertanyaan kepada Anda.",
+      "<strong>Selesai</strong>, <strong>Gagal</strong>, <strong>Dibatalkan</strong> — bagaimana eksekusi terakhir berakhir."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Percakapan Anda dengan Asisten Pribadi, atau dengan agen bawaan, bersifat pribadi bagi Anda, dan di sana agen bekerja dengan izin Anda.",
+      "Agen menjawab dengan panjang seperti yang akan dilakukan rekan kerja. Minta penjelasan lebih rinci dan agen akan memberikannya.",
+      "Agen dapat menjadwalkan pekerjaan untuk nanti saat Anda memintanya; lihat <automations>pemicu dan otomatisasi</automations>.",
+      "Untuk mengatur agen, alat, dan modelnya, lihat <agents>agen</agents>."
+    ]
+  }
+}

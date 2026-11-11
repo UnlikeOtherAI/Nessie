@@ -1,0 +1,98 @@
+{
+  "intro": "Pemicu membangunkan agen tanpa ada yang memintanya: setiap hari kerja pukul sembilan, setiap lima belas menit, saat email masuk, saat tiket dipindahkan ke kolom, atau saat dokumen disimpan. Agen mengerjakan tugasnya, memposting hasil temuannya di tempat yang Anda pilih, dan tetap diam jika tidak ada yang baru.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Tanyakan dalam percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8.00, rangkum tiket minggu lalu” — dan agen akan menyimpan jadwalnya sendiri.",
+      "Halaman agen → <strong>Jadwal</strong> → <strong>Pemicu baru</strong>: semua yang membangunkan agen ini.",
+      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong>: setiap pemicu dalam tim, dengan filter menurut agen, proyek, jenis, dan status.",
+      "Percakapan <strong>Asisten Pribadi</strong> Anda → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
+      "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Pemicu pada agen bersama disiapkan dan diubah oleh pemilik atau admin organisasi. Siapa pun dapat meminta agen dalam percakapan untuk menjadwalkan sesuatu untuk mereka.",
+      "Agen harus sudah berada di saluran tempat pemicu memposting. Pemicu tiket dan dokumen memposting ke saluran proyek publik, sehingga siapa pun yang dapat membaca pekerjaan tersebut dapat membaca utas agen tentangnya."
+    ]
+  },
+  "types": {
+    "title": "Apa yang dapat membangunkan agen",
+    "items": [
+      "<strong>Jadwal</strong> — sekali pada waktu yang ditetapkan, atau pada jadwal berulang seperti <strong>Hari kerja 9:00</strong>, dalam zona waktu yang Anda pilih.",
+      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
+      "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
+      "<strong>Webhook</strong> — saat layanan lain memanggil Nessie dengan kunci milik pemicu ini.",
+      "<strong>Perubahan tiket</strong> — saat seseorang memindahkan tiket ke kolom mulai kerja. Setiap tiket mendapat utas kerjanya sendiri.",
+      "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
+      "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
+      "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Jadwalkan agen",
+    "steps": [
+      "Buka halaman agen → <strong>Jadwal</strong> → <strong>Pemicu baru</strong>.",
+      "Beri <strong>Nama pemicu</strong>, misalnya “Pengecekan pengiriman pagi”, lalu di bawah <strong>Jenis pemicu</strong> pilih <strong>Jadwal</strong>.",
+      "Periksa <strong>Agen</strong> dan pilih <strong>Saluran</strong> tempat agen memposting.",
+      "Di bawah <strong>Mode jadwal</strong>, pilih <strong>Sekali</strong> dan waktu di bawah <strong>Jalankan pada</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
+      "Untuk jadwal berulang, pilih salah satu di bawah <strong>Ulangi</strong> — <strong>Setiap jam</strong>, <strong>Harian 9:00</strong>, <strong>Hari kerja 9:00</strong>, <strong>Mingguan Sen 9:00</strong>, atau <strong>Bulanan tgl 1 9:00</strong> — lalu periksa <strong>Zona waktu</strong>. <strong>Lanjutan</strong> menerima waktu lain yang mana pun. Baris di bawah pilihan menjelaskan kapan pemicu berjalan.",
+      "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
+      "Tekan <strong>Buat pemicu</strong>."
+    ],
+    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya.",
+    "figureAlt": "Membuat pemicu: jadwal Cron yang berulang setiap hari kerja pukul 9:00 dalam zona waktu Europe/London",
+    "figureCaption": "Sebuah jadwal: kapan ia berulang, dalam zona waktu apa, dan apakah eksekusi sepi tetap sepi."
+  },
+  "chat": {
+    "title": "Jadwalkan dari percakapan",
+    "items": [
+      "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen akan menanyakan zona waktu Anda jika belum mengetahuinya.",
+      "Minta agen mengirim pesan persis pada waktu tertentu — pengingat, catatan untuk tim — dan agen akan menyimpan pesan itu kata demi kata.",
+      "Tanyakan “apa yang sudah Anda jadwalkan?” untuk mendaftarnya, dan minta agen membatalkan salah satunya untuk menghentikannya. Jadwal tersebut juga muncul di bawah pemicunya."
+    ]
+  },
+  "manage": {
+    "title": "Jalankan, jeda, atau perbaiki pemicu",
+    "items": [
+      "<strong>Jalankan sekarang</strong> memulainya seketika; eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>.",
+      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya.",
+      "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",
+      "Ketika jadwal berhenti dengan sendirinya, halamannya menjelaskan sebabnya dan apa yang perlu dilakukan. <strong>Otorisasi ulang</strong> memulainya kembali atas nama Anda setelah penyebabnya diperbaiki."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Aktif</strong> — pemicu akan berjalan pada waktu atau peristiwa berikutnya.",
+      "<strong>Dijeda</strong> — seseorang menjedanya, atau waktu <strong>Berhenti setelah</strong>-nya sudah terlewati.",
+      "<strong>Galat</strong> — eksekusi terakhirnya gagal; halamannya menjelaskan sebabnya.",
+      "<strong>Perlu otorisasi ulang</strong> — pemicu tidak lagi dapat membuktikan atas nama siapa ia berjalan, misalnya setelah proses masuk berubah. Otorisasi ulang untuk melanjutkan."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Jadwal berjalan atas nama orang yang mengaturnya, dengan akses mereka. Jika orang tersebut keluar dari organisasi, tim, atau saluran, jadwal akan berhenti dan memberi tahu hal itu.",
+      "Eksekusi terjadwal melaporkan hanya saat ada pengecualian. Jika tidak ada hal baru, agen dapat selesai tanpa memposting.",
+      "Pemicu pada Asisten Pribadi Anda hanya milik Anda dan hanya memposting dalam percakapan Anda sendiri dengannya.",
+      "Agen bawaan tidak memiliki pemicu sendiri; mintalah Asisten Pribadi Anda atau salah satu agen Anda.",
+      "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>.",
+      "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Ubah isu Sentry menjadi tiket bug",
+    "steps": [
+      "Buat tiga epik di papan proyek Anda untuk area yang Anda pantau, misalnya Bug - Admin, Bug - API, dan Bug - Apps. Buat agen untuk triase dan pilih modelnya.",
+      "Buka halaman agen → <strong>Jadwal</strong> → <strong>Pemicu baru</strong>. Pilih <strong>Webhook</strong>, lalu <strong>Sentry</strong> di bawah <strong>Sumber webhook</strong>.",
+      "Pilih <strong>Proyek Nessie</strong>, <strong>Papan</strong>, dan <strong>Jenis tiket</strong> Bug. Di bawah <strong>Arahkan proyek Sentry ke epik</strong>, masukkan slug setiap proyek Sentry dan pilih epiknya.",
+      "Biarkan <strong>Isu baru dan kambuh</strong> aktif untuk membatasi lalu lintas. <strong>Setiap peristiwa galat</strong> memerlukan Sentry Business atau Enterprise dan langganan webhook galat.",
+      "Di Sentry, buat integrasi internal. Tempelkan client secret-nya ke <strong>Client secret Sentry</strong>, lalu tekan <strong>Buat pemicu</strong>. Salin <strong>URL webhook</strong> yang dihasilkan ke Sentry dan berlangganan webhook isu.",
+      "Di <strong>Aplikasi</strong> Nessie, hubungkan token integrasi Sentry hanya-baca yang dibagikan di proyek dan berikan agen alat baca yang sudah ditinjau. Di tab <strong>Akses</strong> agen, aktifkan <strong>Baca tiket</strong> dan <strong>Perbarui tiket</strong>. Gunakan saluran proyek tujuan dan beri tahu agen untuk mempertahankan deskripsi yang ada saat menambahkan temuan."
+    ],
+    "limits": "Setiap isu Sentry mendapat satu tiket dan analisis awal. Peristiwa berulang memperbarui tanda terimanya tanpa menjalankan model lagi; kambuhnya isu mengizinkan satu tindak lanjut per isu per hari UTC. Perubahan manusia pada tiket tetap dipertahankan. Banyak isu berbeda tetap dapat menimbulkan banyak analisis, jadi gunakan kontrol belanja agen dan tim Anda bila diperlukan.",
+    "recovery": "Periksa riwayat pengiriman pada pemicu jika tiket tidak muncul. Pulihkan akses atau perbaiki tujuannya, dan pengiriman yang tersimpan dapat dicoba ulang. Uji dari Sentry; Jalankan sekarang tidak tersedia. Untuk mengganti secret, tempelkan secret pengganti dan tekan Simpan client secret. Secret yang tersimpan tidak pernah ditampilkan lagi."
+  }
+}

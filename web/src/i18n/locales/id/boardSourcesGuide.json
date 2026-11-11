@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Untuk apa sumber terhubung",
+    "text": [
+      "Jika pekerjaan Anda sudah berada di GitHub, Jira, Linear, atau Trello, Anda tidak perlu memindahkannya. Hubungkan ke sebuah papan, dan isu-isunya muncul di sana sebagai tiket di samping tiket milik Nessie, sehingga orang dan agen bekerja dari satu papan yang sama. Anda memutuskan apakah papan hanya membacanya atau juga dapat mengubahnya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di papan: <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong> → <strong>Sumber terhubung</strong>.",
+      "Pada papan yang memiliki sumber, <strong>Konfigurasi</strong> juga mencantumkan setiap sumber dengan <strong>Sinkronkan</strong>, dan menyebutkan kapan terakhir diperbarui."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Anda harus menjadi anggota proyek, atau pemilik atau admin organisasi.",
+      "Anda memerlukan akun pada penyedia yang dapat melihat pekerjaan tersebut. Sinkronisasi berjalan atas nama Anda, sehingga papan menampilkan apa yang dapat dilihat akun Anda.",
+      "Untuk GitHub, buka menu akun Anda → <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong> → <strong>Alat proyek</strong>, lalu hubungkan akun Anda. Akun itu memerlukan akses ke repositori dan izin untuk mengelola webhook-nya agar pembaruan langsung dapat berjalan. Anda juga dapat menggunakan token akses pribadi klasik, dengan <code>repo</code>, <code>read:project</code>, dan <code>read:org</code>. Tambahkan <code>admin:repo_hook</code> untuk pembaruan langsung; tanpanya, Nessie memeriksa perubahan setiap beberapa menit."
+    ]
+  },
+  "connect": {
+    "title": "Hubungkan sumber",
+    "steps": [
+      "Buka <strong>Pengaturan papan…</strong> → <strong>Sumber terhubung</strong> lalu pilih <strong>Hubungkan sumber</strong>.",
+      "Di bawah <strong>Akun</strong>, pilih akun yang sudah Anda hubungkan, atau hubungkan akun baru: <strong>Masuk ke</strong> penyedia, tempelkan kunci, atau untuk GitHub tempelkan <strong>Token akses pribadi</strong> Anda.",
+      "Di bawah <strong>Apa yang akan dibawa</strong>, pilih repositori, proyek, papan, atau tim.",
+      "Pilih <strong>Tambahkan sumber</strong>. Sinkronisasi pertama dimulai, dan pekerjaannya muncul di papan."
+    ],
+    "after": [
+      "Sebuah papan dapat memiliki lebih dari satu sumber, dan tiket Nessie miliknya tetap berada di sana bersama sumber-sumber tersebut."
+    ]
+  },
+  "mapping": {
+    "title": "Cocokkan status, kolom, dan orang",
+    "text": [
+      "Setelah sinkronisasi pertama, pengaturan sumber menampilkan apa yang ditemukan Nessie, dan Anda memutuskan ke mana setiap bagian masuk:"
+    ],
+    "items": [
+      "<strong>Status</strong>: tahap kolom mana yang menjadi milik setiap status penyedia. Pilih satu <strong>Default</strong> per kolom, agar saat kartu dipindahkan di Nessie, sistem tahu status mana yang dipakai.",
+      "<strong>Bidang</strong>: apakah setiap bidang penyedia diimpor, misalnya sebagai label, atau <strong>Tidak diimpor</strong>.",
+      "<strong>Orang</strong>: siapa di hulu yang merupakan siapa di Nessie. Orang <strong>Dicocokkan lewat email</strong> jika penyedia membagikan alamat; pilih sisanya. Siapa pun yang tersisa <strong>Tidak tertaut</strong> tetap memiliki nama dari penyedia pada kartu.",
+      "<strong>Mode tulis</strong>: <strong>Hanya baca</strong> membiarkan penyedia tetap memegang kendali, sehingga pemindahan yang akan mengubah tahap tiket ditolak. <strong>Baca & tulis</strong> membuat pemindahan di papan juga memindahkan isu di penyedia, di bawah akun yang menghubungkannya."
+    ]
+  },
+  "sync": {
+    "title": "Jaga agar tetap mutakhir",
+    "text": [
+      "Setiap sumber menyebutkan bagaimana ia tetap mutakhir: <strong>Pembaruan langsung</strong>, <strong>Memeriksa setiap</strong> beberapa menit, atau <strong>Sinkronisasi manual saja</strong>. <strong>Sinkronkan sekarang</strong> mengambil perubahan seketika. Jika ada yang tidak beres, sumber menjelaskan apa masalahnya dan menawarkan perbaikannya di sampingnya: <strong>Hubungkan ulang</strong>, <strong>Hubungkan sebagai saya</strong>, <strong>Edit pemetaan di bawah</strong>, atau <strong>Coba lagi sekarang</strong>. <strong>Jeda</strong> dan <strong>Lanjutkan</strong> menghentikan dan memulai ulang sinkronisasi."
+    ]
+  },
+  "watchers": {
+    "title": "Beri tahu orang saat pekerjaan terhubung berubah",
+    "text": [
+      "<strong>Pengaturan papan…</strong> → <strong>Pemantau</strong> menyebutkan orang-orang yang menerima peringatan ketika tiket terhubung dipindahkan atau ditugaskan ulang di penyedia setelah pertama kali diimpor. Perubahan yang dibuat di Nessie, dan tiket milik Nessie, tidak memicu peringatan bagi mereka."
+    ]
+  },
+  "linear": {
+    "title": "Tim Linear di beberapa papan",
+    "text": [
+      "Koneksi Linear dapat mengimpor seluruh tim atau proyek Linear tertentu, dan mengirim setiap proyek ke papannya sendiri, di proyek ini atau proyek lain. Hanya orang yang menghubungkan akun Linear yang dapat mengatur ini. Di papan-papan tersebut, Linear mengelola kolomnya: nama, urutan, dan status baru mengikuti Linear, dan pemindahan menggunakan status Linear yang tepat."
+    ]
+  },
+  "remove": {
+    "title": "Hapus sumber",
+    "text": [
+      "Pilih <strong>Hapus</strong> pada sumber. Tiketnya tetap berada di papan sebagai tiket biasa dan berhenti diperbarui. Tidak ada yang dihapus di penyedia."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Siap</strong>: sinkronisasi berjalan normal.",
+      "<strong>Dijeda</strong>: sinkronisasi dihentikan sampai seseorang melanjutkannya.",
+      "<strong>Penyedia berhenti menerima koneksi ini</strong>: masuk lagi dengan <strong>Hubungkan ulang</strong>.",
+      "<strong>Pemilik akunnya bukan lagi anggota aktif</strong>: orang lain menghubungkannya dengan <strong>Hubungkan sebagai saya</strong>.",
+      "<strong>Ada sesuatu dalam pemetaannya yang memerlukan keputusan</strong>: status atau kolom baru memerlukan tempat.",
+      "<strong>Sinkronisasi terus gagal</strong>: coba <strong>Coba lagi sekarang</strong>; jika terus gagal, periksa akses akun di penyedia."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Tiket terhubung menampilkan kunci penyedia dan tautan kembali ke isu.",
+      "Dalam mode hanya-baca, penyedia memegang status, penerima tugas, dan judul tiket. Komentar yang ditulis di Nessie tetap berada di Nessie.",
+      "Prioritas dan kolom kustom tidak ditulis kembali ke penyedia.",
+      "Papan GitHub Projects bersifat hanya-baca.",
+      "Menghapus papan menawarkan untuk memindahkan sumbernya ke papan lain bersama tiketnya; lihat <boards>Papan dan tiket</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triase isu GitHub baru",
+    "text": [
+      "Mintalah CTO Anda atau Perancang Agen untuk men-triase isu baru dari repositori GitHub yang terhubung. Sebutkan papan mana yang digunakan, bagaimana memilih label dan prioritas, dan kapan duplikat boleh ditutup. Misalnya: “Untuk isu Kelpie baru, beri label bug dan permintaan fitur, atur prioritas, lalu tautkan dan tutup duplikat yang memang benar. Biarkan duplikat yang belum pasti tetap terbuka. Hanya triase; jangan menerapkan apa pun.” Agen menentukan proyek, repositori, dan identitasnya sendiri untuk Anda; Anda tidak perlu memberikan ID internal."
+    ],
+    "steps": [
+      "Hubungkan repositori di <strong>Pengaturan papan…</strong> → <strong>Sumber terhubung</strong> dengan <strong>Baca & tulis</strong>. Nessie mendaftarkan pembaruan langsung ketika akun GitHub yang terhubung mengizinkan webhook.",
+      "Pemilik atau admin organisasi harus meminta aturannya. Dalam percakapan langsung, CTO dapat mengatur pemicunya sendiri ketika pemiliknya telah mengaktifkan izin <strong>Operator proyek</strong> miliknya. Atau minta Perancang Agen untuk mengatur CTO. CTO harus sudah menjadi anggota saluran publik proyek tersebut dan memiliki alat tiket yang dibutuhkannya.",
+      "Agen membalas dengan tautan ke pemicu yang tersimpan. Buka tautan itu untuk memeriksa repositori, instruksi, dan tujuannya. Aturan yang sama ada di <strong>Admin</strong> → <strong>Otomatisasi</strong>, dengan peristiwa <strong>Isu GitHub baru</strong>. Jeda atau edit di sana, atau minta agen."
+    ],
+    "after": [
+      "Anda juga dapat mengatur aturannya sendiri: <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Pemicu baru</strong>. Pilih agen, <strong>Peristiwa</strong>, lalu <strong>Isu GitHub baru</strong>.",
+      "Hanya isu yang dibuat setelah aturan dipasang yang memenuhi syarat. Mengimpor isu lama, komentar, suntingan, dan pengiriman webhook yang berulang tidak memulai triase lain. Setiap isu yang masuk mendapat percakapannya sendiri di saluran yang dipilih.",
+      "Agen dapat membandingkan tiket proyek dan mengubah label, prioritas, komentar, serta status tertutup dari isu yang masuk. Label, komentar, dan penutupan ditulis kembali ke GitHub. Prioritas tetap berada di Nessie. Triase tidak memberi agen akses ke komputer atau memulai pekerjaan implementasi."
+    ]
+  }
+}
