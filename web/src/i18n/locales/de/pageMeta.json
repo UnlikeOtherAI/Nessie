@@ -39,13 +39,13 @@
   "pages": {
     "sales": {
       "navLabel": "Vertrieb",
-      "title": "Ihr Vertriebsteam – Agents übernehmen die Vorarbeit",
-      "summary": "Agents erstellen Lead-Listen, nehmen den Erstkontakt auf und fassen nach. Ihr Vertriebsteam spricht mit den vielversprechenden Kontakten."
+      "title": "Ihr Vertriebsteam – Agenten übernehmen die Vorarbeit",
+      "summary": "Agenten erstellen Lead-Listen, nehmen den Erstkontakt auf und fassen nach. Ihr Vertriebsteam spricht mit den vielversprechenden Kontakten."
     },
     "crm": {
       "navLabel": "CRM und Kundenkanäle",
-      "title": "Ein CRM und alle Kundenkanäle – gemeinsam mit Ihren Agents",
-      "summary": "Ein CRM für Menschen und Agents mit Website-Chat, SMS, Facebook, Instagram, gemeinsamen Postfächern, Newslettern und sozialen Medien."
+      "title": "Ein CRM und alle Kundenkanäle – gemeinsam mit Ihren Agenten",
+      "summary": "Ein CRM für Menschen und Agenten mit Website-Chat, SMS, Facebook, Instagram, gemeinsamen Postfächern, Newslettern und sozialen Medien."
     },
     "employees": {
       "navLabel": "Digitale Mitarbeitende",
@@ -53,14 +53,14 @@
       "summary": "Ein Code-Snippet bringt einen Nessie-Agent in die Webanwendung oder das Admin-Panel, das Ihr Team bereits nutzt."
     },
     "browsers": {
-      "navLabel": "Agents mit Browsern",
-      "title": "Agents, die einen Browser wie alle anderen nutzen",
-      "summary": "Melden Sie sich einmal in einem Konto an. Danach arbeiten Agents auf jeder Website Ihres Unternehmens – mit oder ohne Connector."
+      "navLabel": "Agenten mit Browsern",
+      "title": "Agenten, die einen Browser wie alle anderen nutzen",
+      "summary": "Melden Sie sich einmal in einem Konto an. Danach arbeiten Agenten auf jeder Website Ihres Unternehmens – mit oder ohne Connector."
     },
     "docs": {
       "navLabel": "Übersicht",
       "title": "Nessie-Dokumentation",
-      "summary": "So arbeiten Sie mit Nessie und seinen Agents, richten Nessie ein und verbinden es mit Ihren vorhandenen Werkzeugen."
+      "summary": "So arbeiten Sie mit Nessie und seinen Agenten, richten Nessie ein und verbinden es mit Ihren vorhandenen Werkzeugen."
     },
     "installation": {
       "navLabel": "Hosting für Unternehmenskunden",
@@ -85,22 +85,22 @@
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",
-      "summary": "Geben Sie einem Agent einen echten Computer, auf dem er arbeiten kann – mit Linux, macOS oder Windows."
+      "summary": "Geben Sie einem Agenten einen echten Computer, auf dem er arbeiten kann – mit Linux, macOS oder Windows."
     },
     "executorSetup": {
       "navLabel": "Nessie Computer installieren",
       "title": "Nessie Computer einrichten",
-      "summary": "Installieren, koppeln und verwalten Sie einen Computer, der mit Nessie-Agents zusammenarbeitet."
+      "summary": "Installieren, koppeln und verwalten Sie einen Computer, der mit Nessie-Agenten zusammenarbeitet."
     },
     "browsersGuide": {
       "navLabel": "Browser",
-      "title": "Neben dem Browser eines Agents arbeiten",
-      "summary": "Beobachten Sie den Browser eines Agents im Gespräch, öffnen Sie ihn in einem eigenen Fenster und übernehmen Sie jederzeit selbst."
+      "title": "Neben dem Browser eines Agenten arbeiten",
+      "summary": "Beobachten Sie den Browser eines Agenten im Gespräch, öffnen Sie ihn in einem eigenen Fenster und übernehmen Sie jederzeit selbst."
     },
     "docsClients": {
       "navLabel": "Posteingang für Kunden",
       "title": "Kunden im Posteingang beantworten",
-      "summary": "Antworten Sie auf Kundengespräche aus allen Kanälen, weisen Sie sie zu und schließen Sie sie ab – mit Ihren Agents an Ihrer Seite."
+      "summary": "Antworten Sie auf Kundengespräche aus allen Kanälen, weisen Sie sie zu und schließen Sie sie ab – mit Ihren Agenten an Ihrer Seite."
     },
     "docsCrm": {
       "navLabel": "Kontakte und CRM",
@@ -124,8 +124,8 @@
     },
     "projectManagement": {
       "navLabel": "Projektverwaltung",
-      "title": "Projekte mit Agents auf dem Board verwalten",
-      "summary": "Boards und Tickets für die Zusammenarbeit von Menschen und Agents: Alle Aufgaben bleiben sichtbar und alle Regeln verständlich."
+      "title": "Projekte mit Agenten auf dem Board verwalten",
+      "summary": "Boards und Tickets für die Zusammenarbeit von Menschen und Agenten: Alle Aufgaben bleiben sichtbar und alle Regeln verständlich."
     },
     "projectsGuide": {
       "navLabel": "Projekte",
@@ -135,7 +135,7 @@
     "boardsGuide": {
       "navLabel": "Boards und Tickets",
       "title": "Boards und Tickets",
-      "summary": "Organisieren Sie Projektarbeit in Boards, Spalten und Tickets und weisen Sie Tickets Menschen oder Agents zu."
+      "summary": "Organisieren Sie Projektarbeit in Boards, Spalten und Tickets und weisen Sie Tickets Menschen oder Agenten zu."
     },
     "boardSourcesGuide": {
       "navLabel": "Verbundene Quellen",
@@ -148,34 +148,34 @@
       "summary": "Zeigen Sie Live-Daten aus den verbundenen Diensten und Tickets eines Projekts an – erstellt durch eine Beschreibung Ihrer Wünsche."
     },
     "agents": {
-      "navLabel": "KI-Agents",
-      "title": "Agents, die wie Kollegen arbeiten und Ihnen Rechenschaft geben",
-      "summary": "Beschreiben Sie einen Agent im Gespräch, geben Sie ihm nur die nötigen Zugriffsrechte und behalten Sie während der Arbeit die Kontrolle."
+      "navLabel": "KI-Agenten",
+      "title": "Agenten, die wie Kollegen arbeiten und Ihnen Rechenschaft geben",
+      "summary": "Beschreiben Sie einen Agenten im Gespräch, geben Sie ihm nur die nötigen Zugriffsrechte und behalten Sie während der Arbeit die Kontrolle."
     },
     "agentsGuide": {
-      "navLabel": "Agents",
-      "title": "Agents",
-      "summary": "Erstellen Sie einen Agent, erklären Sie seine Aufgabe und bestimmen Sie, welche Werkzeuge er nutzen darf und wer mit ihm arbeiten kann."
+      "navLabel": "Agenten",
+      "title": "Agenten",
+      "summary": "Erstellen Sie einen Agenten, erklären Sie seine Aufgabe und bestimmen Sie, welche Werkzeuge er nutzen darf und wer mit ihm arbeiten kann."
     },
     "agentConversations": {
-      "navLabel": "Mit einem Agent arbeiten",
-      "title": "Mit einem Agent arbeiten",
-      "summary": "Sprechen Sie mit Agents in Unterhaltungen und Kanälen, lenken oder stoppen Sie ihre Arbeit und beantworten Sie ihre Rückfragen."
+      "navLabel": "Mit einem Agenten arbeiten",
+      "title": "Mit einem Agenten arbeiten",
+      "summary": "Sprechen Sie mit Agenten in Unterhaltungen und Kanälen, lenken oder stoppen Sie ihre Arbeit und beantworten Sie ihre Rückfragen."
     },
     "agentAutomations": {
       "navLabel": "Auslöser und Automatisierungen",
       "title": "Auslöser und Automatisierungen",
-      "summary": "Legen Sie einen Zeitplan für einen Agent fest oder starten Sie ihn, wenn eine E-Mail eingeht, ein Ticket verschoben oder ein Dokument gespeichert wird."
+      "summary": "Legen Sie einen Zeitplan für einen Agenten fest oder starten Sie ihn, wenn eine E-Mail eingeht, ein Ticket verschoben oder ein Dokument gespeichert wird."
     },
     "documents": {
       "navLabel": "Dokumente",
       "title": "Dokumente",
-      "summary": "Organisieren, schreiben, teilen und prüfen Sie Dokumente und Dateien gemeinsam mit Menschen und Agents."
+      "summary": "Organisieren, schreiben, teilen und prüfen Sie Dokumente und Dateien gemeinsam mit Menschen und Agenten."
     },
     "spreadsheets": {
       "navLabel": "Tabellen",
       "title": "Tabellen",
-      "summary": "Erstellen, importieren, bearbeiten und exportieren Sie Tabellen, an denen Menschen und Agents gleichzeitig arbeiten."
+      "summary": "Erstellen, importieren, bearbeiten und exportieren Sie Tabellen, an denen Menschen und Agenten gleichzeitig arbeiten."
     },
     "folderSync": {
       "navLabel": "Dokumente mit Ihrem Computer synchronisieren",
@@ -184,8 +184,8 @@
     },
     "sharedDocuments": {
       "navLabel": "Gemeinsame Dokumente",
-      "title": "Gemeinsame Dokumente für die Arbeit Ihrer Agents",
-      "summary": "Ein gemeinsamer Ort für Dokumente, Tabellen und Dateien Ihres Teams. Agents lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
+      "title": "Gemeinsame Dokumente für die Arbeit Ihrer Agenten",
+      "summary": "Ein gemeinsamer Ort für Dokumente, Tabellen und Dateien Ihres Teams. Agenten lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
     },
     "development": {
       "navLabel": "Softwareentwicklung",
@@ -199,18 +199,18 @@
     },
     "localAi": {
       "navLabel": "Ihre eigenen KI-Modelle",
-      "title": "Agents mit bereits verfügbaren KI-Modellen betreiben",
+      "title": "Agenten mit bereits verfügbaren KI-Modellen betreiben",
       "summary": "Nutzen Sie Ihren Codex- oder Claude-Code-Tarif oder ein Modell auf Ihrer eigenen Hardware für jeden Agent, den Sie besitzen."
     },
     "salesAgentGuide": {
       "navLabel": "Recherche-Agent für den Vertrieb",
       "title": "Recherche-Agent für den Vertrieb einrichten",
-      "summary": "Geben Sie einem Agent Ihre Unternehmensliste, lassen Sie jedes Unternehmen recherchieren und die Ergebnisse im CRM speichern. Prüfen Sie jede vorbereitete Nachricht vor dem Versand."
+      "summary": "Geben Sie einem Agenten Ihre Unternehmensliste, lassen Sie jedes Unternehmen recherchieren und die Ergebnisse im CRM speichern. Prüfen Sie jede vorbereitete Nachricht vor dem Versand."
     },
     "localModelsGuide": {
       "navLabel": "KI-Modelle auf Ihren Computern",
       "title": "KI-Modelle auf Ihren eigenen Computern",
-      "summary": "Betreiben Sie einen Agent mit Codex oder Claude Code unter Ihrem eigenen Tarif oder mit einem Modell, das Sie über Ollama oder einen anderen OpenAI-kompatiblen Server bereitstellen."
+      "summary": "Betreiben Sie einen Agenten mit Codex oder Claude Code unter Ihrem eigenen Tarif oder mit einem Modell, das Sie über Ollama oder einen anderen OpenAI-kompatiblen Server bereitstellen."
     }
   }
 }
