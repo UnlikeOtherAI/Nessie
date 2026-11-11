@@ -1,0 +1,98 @@
+{
+  "intro": "Un disparador desperta un agent sense que ningú no li demani res: cada dia laborable a les nou, cada quinze minuts, quan arriba un correu, quan una targeta passa a una columna o quan es desa un document. L'agent fa la feina, publica el que ha trobat on hagis triat i es calla quan no hi ha res de nou.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Demana-ho a la conversa.</strong> Digues a un agent què ha de fer i quan —«cada dilluns a les 8:00, resumeix les incidències de la setmana passada»— i ell mateix en desarà la programació.",
+      "La pàgina d'un agent → <strong>Programació</strong> → <strong>Disparador nou</strong>: tot el que desperta aquest agent.",
+      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong>: tots els disparadors de l'equip, amb filtres per agent, projecte, tipus i estat.",
+      "La conversa amb el teu <strong>Assistent personal</strong> → <strong>Disparadors</strong>: els disparadors que has configurat per al teu assistent. Només els veus tu.",
+      "La configuració de columnes d'un tauler de projecte, una carpeta de documents i la configuració de correu d'una bústia ofereixen els disparadors que hi pertoquen: canvi de tasca, canvi de document i correu rebut."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Un disparador d'un agent compartit el configura i el canvia un propietari o administrador de l'organització. Qualsevol persona pot demanar en una conversa que un agent programi alguna cosa per a ella.",
+      "L'agent ha d'estar ja al canal on publica el disparador. Els disparadors de tasques i de documents publiquen en un canal de projecte públic, de manera que qualsevol persona que pugui veure la feina pot llegir el fil de l'agent sobre aquesta feina."
+    ]
+  },
+  "types": {
+    "title": "Què pot despertar un agent",
+    "items": [
+      "<strong>Programació</strong> — una vegada a una hora fixada, o en un horari repetitiu com <strong>Dies laborables 9:00</strong>, amb la zona horària que triïs.",
+      "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>.",
+      "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
+      "<strong>Webhook</strong> — quan un altre servei crida Nessie amb la clau pròpia d'aquest disparador.",
+      "<strong>Canvi de tasca</strong> — quan una persona mou una tasca a una columna d'inici de feina. Cada tasca té el seu propi fil de feina.",
+      "<strong>Canvi de document</strong> — després que una persona desi un document del projecte que l'agent vigila. Revisa el canvi en un fil.",
+      "<strong>Correu rebut</strong> — quan arriba correu a una bústia: <strong>Revisa el correu</strong>, <strong>Prepara una resposta</strong> o <strong>Respon automàticament</strong>.",
+      "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Posa un agent en una programació",
+    "steps": [
+      "Obre la pàgina de l'agent → <strong>Programació</strong> → <strong>Disparador nou</strong>.",
+      "Posa-li un <strong>Nom del disparador</strong>, per exemple «Revisió de lliuraments del matí», i a <strong>Tipus de disparador</strong> tria <strong>Programació</strong>.",
+      "Comprova l'<strong>Agent</strong> i tria el <strong>Canal</strong> on publica.",
+      "A <strong>Mode de programació</strong>, tria <strong>Una sola vegada</strong> i una hora a <strong>Executa a</strong>, o bé <strong>Cron</strong> per a una programació repetitiva.",
+      "Per a una programació repetitiva, tria una opció a <strong>Es repeteix</strong> —<strong>Cada hora</strong>, <strong>Cada dia 9:00</strong>, <strong>Dies laborables 9:00</strong>, <strong>Setmanal dl 9:00</strong> o <strong>Mensual el dia 1 a les 9:00</strong>— i comprova la <strong>Zona horària</strong>. <strong>Avançat</strong> permet qualsevol altra temporització. La línia sota les opcions indica quan s'executa.",
+      "Per a una comprovació que normalment no troba res, activa <strong>Agrupa les execucions sense novetats en un sol missatge d'estat</strong>: una execució sense res de nou edita el darrer missatge en lloc d'afegir-ne un altre.",
+      "Prem <strong>Crea el disparador</strong>."
+    ],
+    "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació.",
+    "figureAlt": "Creació d'un disparador: una programació Cron que es repeteix els dies laborables a les 9:00 a la zona horària Europe/London",
+    "figureCaption": "Una programació: quan es repeteix, en quina zona horària i si les execucions sense novetats es mantenen en silenci."
+  },
+  "chat": {
+    "title": "Programa des d'una conversa",
+    "items": [
+      "Demana a qualsevol agent que faci alguna cosa més tard o de forma repetida. Et preguntarà la teva zona horària si no la sap.",
+      "Demana-li que enviï un missatge exacte a una hora fixada —un recordatori, una nota per a l'equip— i el desarà paraula per paraula.",
+      "Pregunta «què has programat?» per veure'n la llista, i demana-li que n'anul·li alguna per aturar-la. També apareixen als seus disparadors."
+    ]
+  },
+  "manage": {
+    "title": "Executa, pausa o corregeix un disparador",
+    "items": [
+      "<strong>Executa ara</strong> l'inicia de seguida; l'execució apareix a <strong>Lliuraments recents</strong>.",
+      "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia.",
+      "<strong>Suprimeix el disparador</strong> l'elimina definitivament. Un disparador que ja s'ha executat no es pot suprimir; en lloc d'això, pausa'l.",
+      "Quan una programació s'atura sola, la seva pàgina explica per què i què cal fer. Quan hagis corregit la causa, <strong>Torna a autoritzar</strong> la tornarà a iniciar com a tu."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Actiu</strong> — s'executarà a la seva propera hora o al seu propi esdeveniment.",
+      "<strong>Pausat</strong> — algú l'ha pausat, o ha passat la seva hora de <strong>Atura després de</strong>.",
+      "<strong>Error</strong> — la darrera execució ha fallat; la pàgina en diu el motiu.",
+      "<strong>Cal tornar a autoritzar</strong> — ja no pot demostrar en nom de qui s'executa, per exemple després que canviés un inici de sessió. Torna'l a autoritzar per reprendre'l."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Una programació s'executa com la persona que l'ha configurat, amb els seus accessos. Si aquesta persona deixa l'organització, l'equip o el canal, la programació s'atura i ho indica.",
+      "Una execució programada informa només quan hi ha alguna excepció. Quan no hi ha res de nou, l'agent pot acabar sense publicar res.",
+      "Els disparadors del teu Assistent personal són només teus i publiquen només a la teva conversa amb ell.",
+      "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",
+      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>.",
+      "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Converteix les incidències de Sentry en tiquets d'error",
+    "steps": [
+      "Crea tres èpiques al tauler del projecte per a les àrees que vigiles, per exemple Errors - Admin, Errors - API i Errors - Apps. Crea un agent per a la triatge i tria'n el model.",
+      "Obre la pàgina de l'agent → <strong>Programació</strong> → <strong>Disparador nou</strong>. Tria <strong>Webhook</strong> i, a <strong>Font del webhook</strong>, <strong>Sentry</strong>.",
+      "Tria el <strong>Projecte de Nessie</strong>, el <strong>Tauler</strong> i el <strong>Tipus de tasca</strong> Error. A <strong>Encamina els projectes de Sentry a èpiques</strong>, escriu l'identificador de cada projecte de Sentry i tria'n l'èpica.",
+      "Deixa <strong>Incidències noves i regressions</strong> per limitar el trànsit. <strong>Cada esdeveniment d'error</strong> requereix Sentry Business o Enterprise i una subscripció a webhooks d'errors.",
+      "A Sentry, crea una integració interna. Enganxa el seu secret de client a <strong>Secret de client de Sentry</strong> i després prem <strong>Crea el disparador</strong>. Copia l'<strong>URL del webhook</strong> resultant a Sentry i subscriu-te als webhooks d'incidències.",
+      "A <strong>Aplicacions</strong> de Nessie, connecta un testimoni d'integració de Sentry de només lectura compartit amb el projecte i concedeix a l'agent les eines de lectura revisades. A la pestanya <strong>Accés</strong> de l'agent, activa <strong>Llegeix la tasca</strong> i <strong>Actualitza la tasca</strong>. Fes servir un canal del projecte de destinació i digues a l'agent que conservi la descripció existent quan hi afegeixi les conclusions."
+    ],
+    "limits": "Cada incidència de Sentry obté un sol tiquet i una anàlisi inicial. Els esdeveniments repetits actualitzen el seu registre sense una altra execució del model; les regressions permeten un seguiment per incidència i dia UTC. Els canvis humans al tiquet es mantenen. Moltes incidències diferents poden generar moltes anàlisis, així que, si cal, fes servir els controls de despesa de l'agent i de l'equip.",
+    "recovery": "Si un tiquet no apareix, revisa l'historial de lliuraments del disparador. Restaura l'accés o repara'n la destinació i el lliurament desat es podrà tornar a intentar. Prova-ho des de Sentry; Executa ara no està disponible. Per canviar el secret, enganxa'n el substitut i prem Desa el secret de client. El secret desat mai no es mostra de nou."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen les fonts connectades",
+    "text": [
+      "Si la teva feina ja és a GitHub, Jira, Linear o Trello, no cal que la mouis. Connecta-la a un tauler i les seves incidències hi apareixeran com a tasques al costat de les de Nessie, de manera que les persones i els agents treballen a partir d'un sol tauler. Tu decideixes si el tauler només les llegeix o si també les pot canviar."
+    ]
+  },
+  "where": {
+    "title": "On trobar-les",
+    "items": [
+      "Al tauler: <strong>Configura</strong> → <strong>Configuració del tauler…</strong> → <strong>Fonts connectades</strong>.",
+      "En un tauler amb fonts, <strong>Configura</strong> també enumera cada font amb <strong>Sincronitza</strong>, i indica quan s'ha actualitzat per última vegada."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Has de ser membre del projecte, o propietari o administrador de l'organització.",
+      "Necessites un compte amb el proveïdor que pugui veure la feina. La sincronització s'executa com tu, de manera que el tauler mostra el que pot veure el teu compte.",
+      "Per a GitHub, obre el menú del teu compte → <strong>La teva configuració</strong> → <strong>Comptes connectats</strong> → <strong>Eines de projecte</strong>, i després connecta el teu compte. Necessita accés al repositori i permís per gestionar-ne els webhooks per a les actualitzacions en directe. Pots fer servir en canvi un token d'accés personal clàssic, amb <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Afegeix <code>admin:repo_hook</code> per a les actualitzacions en directe; sense ell, Nessie comprova els canvis cada pocs minuts."
+    ]
+  },
+  "connect": {
+    "title": "Connecta una font",
+    "steps": [
+      "Obre <strong>Configuració del tauler…</strong> → <strong>Fonts connectades</strong> i tria <strong>Connecta una font</strong>.",
+      "A <strong>Compte</strong>, tria un compte que ja hagis connectat o connecta'n un: <strong>Inicia sessió a</strong> el proveïdor, enganxa una clau o, per a GitHub, enganxa el teu <strong>Token d'accés personal</strong>.",
+      "A <strong>Què s'ha d'importar</strong>, tria el repositori, el projecte, el tauler o l'equip.",
+      "Tria <strong>Afegeix la font</strong>. Comença la primera sincronització i la feina apareix al tauler."
+    ],
+    "after": [
+      "Un tauler pot tenir més d'una font, i les seves tasques pròpies de Nessie es mantenen en ell al costat d'aquestes."
+    ]
+  },
+  "mapping": {
+    "title": "Fes coincidir estats, camps i persones",
+    "text": [
+      "Després de la primera sincronització, la configuració de la font mostra el que ha trobat Nessie, i tu decideixes on va cada part:"
+    ],
+    "items": [
+      "<strong>Estats</strong>: a quina etapa de columna pertany cadascun dels estats del proveïdor. Tria un <strong>Per defecte</strong> per columna, de manera que en moure una targeta a Nessie se sàpiga quin estat fer servir.",
+      "<strong>Camps</strong>: si cadascun dels camps del proveïdor s'importa, per exemple com a etiquetes, o bé <strong>No s'importa</strong>.",
+      "<strong>Persones</strong>: qui és qui al proveïdor dins de Nessie. Les persones es fan coincidir <strong>Per correu electrònic</strong> quan el proveïdor comparteix una adreça; tria la resta. Qui quedi <strong>Sense vincular</strong> mantindrà el seu nom del proveïdor a la targeta.",
+      "<strong>Mode d'escriptura</strong>: <strong>Només lectura</strong> deixa el proveïdor al capdavant, de manera que un moviment que canviaria l'etapa d'una tasca es rebutja. <strong>Lectura i escriptura</strong> permet que un moviment al tauler mogui la incidència al proveïdor, amb el compte que la va connectar."
+    ]
+  },
+  "sync": {
+    "title": "Mantén-ho actualitzat",
+    "text": [
+      "Cada font indica com es manté al dia: <strong>Actualitzacions en directe</strong>, <strong>Comprova cada</strong> pocs minuts, o <strong>Només sincronització manual</strong>. <strong>Sincronitza ara</strong> recupera els canvis de seguida. Si alguna cosa falla, la font diu què és i ofereix la solució al costat: <strong>Torna a connectar</strong>, <strong>Connecta com a mi</strong>, <strong>Edita l'assignació de sota</strong> o <strong>Torna a provar ara</strong>. <strong>Pausa</strong> i <strong>Reprèn</strong> aturen i tornen a iniciar la sincronització."
+    ]
+  },
+  "watchers": {
+    "title": "Avisa les persones quan canvia la feina connectada",
+    "text": [
+      "<strong>Configuració del tauler…</strong> → <strong>Observadors</strong> indica les persones que reben un avís quan una tasca connectada es mou o es reassigna al proveïdor després d'haver-se importat per primera vegada. Els canvis fets a Nessie, i les tasques pròpies de Nessie, no els avisen."
+    ]
+  },
+  "linear": {
+    "title": "Equips de Linear en diversos taulers",
+    "text": [
+      "Una connexió amb Linear pot importar un equip sencer o projectes de Linear seleccionats, i enviar cada projecte a un tauler propi, en aquest projecte o en un altre. Només la persona que ha connectat el compte de Linear ho pot configurar. En aquests taulers, Linear gestiona les columnes: els seus noms, l'ordre i els estats nous segueixen Linear, i els moviments usen l'estat exacte de Linear."
+    ]
+  },
+  "remove": {
+    "title": "Elimina una font",
+    "text": [
+      "Tria <strong>Elimina</strong> a la font. Les seves tasques es mantenen al tauler com a tasques normals i deixen d'actualitzar-se. No s'elimina res al proveïdor."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Llest</strong>: sincronitzant amb normalitat.",
+      "<strong>En pausa</strong>: la sincronització s'ha aturat fins que algú la reprengui.",
+      "<strong>El proveïdor ha deixat d'acceptar aquesta connexió</strong>: torna a iniciar sessió amb <strong>Torna a connectar</strong>.",
+      "<strong>El propietari del compte ja no és un membre actiu</strong>: algú altre la connecta amb <strong>Connecta com a mi</strong>.",
+      "<strong>Alguna cosa de la seva assignació necessita una decisió</strong>: un estat o un camp nou necessita un lloc.",
+      "<strong>La sincronització continua fallant</strong>: prova <strong>Torna a provar ara</strong>; si continua fallant, revisa l'accés del compte al proveïdor."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Una tasca connectada mostra la clau del proveïdor i un enllaç de retorn a la incidència.",
+      "En el mode de només lectura, el proveïdor és qui mana sobre l'estat, l'assignat i el títol d'una tasca. Els comentaris escrits a Nessie es queden a Nessie.",
+      "Els camps de prioritat i personalitzats no es tornen a escriure al proveïdor.",
+      "Els taulers de Projectes de GitHub són només de lectura.",
+      "En eliminar un tauler, s'ofereix moure les seves fonts a un altre tauler amb les seves tasques; consulta <boards>Taulers i tasques</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Tria les noves incidències de GitHub",
+    "text": [
+      "Demana al teu CTO o a l'Agent Dissenyador que faci la triatge de les noves incidències d'un repositori de GitHub connectat. Digues quin tauler s'ha d'utilitzar, com triar les etiquetes i la prioritat, i quan es pot tancar un duplicat. Per exemple: «Per a les noves incidències de Kelpie, etiqueta els errors i les sol·licituds de funcionalitat, defineix la prioritat, i enllaça i tanca els duplicats reals. Deixa oberts els duplicats dubtosos. Només triatge; no implementis res.» L'agent resol per a tu el projecte, el repositori i la seva pròpia identitat; no cal que facilitis identificadors interns."
+    ],
+    "steps": [
+      "Connecta el repositori a <strong>Configuració del tauler…</strong> → <strong>Fonts connectades</strong> amb <strong>Lectura i escriptura</strong>. Nessie registra les actualitzacions en directe quan el compte de GitHub connectat ho permet als webhooks.",
+      "Un propietari o administrador de l'organització ha de demanar la regla. En una conversa directa, el CTO pot configurar els seus propis disparadors quan el seu propietari hi hagi activat el permís <strong>Operador de projecte</strong>. O bé demana a l'Agent Dissenyador que configuri el CTO. El CTO ja ha de pertànyer a un canal públic d'aquest projecte i tenir les eines de tasques que necessita.",
+      "L'agent respon amb un enllaç al disparador desat. Obre'l per revisar el repositori, les instruccions i la destinació. La mateixa regla és a <strong>Admin</strong> → <strong>Automatitzacions</strong>, amb l'esdeveniment <strong>Nova incidència de GitHub</strong>. Pausa-la o edita-la allà, o demana-ho a l'agent."
+    ],
+    "after": [
+      "També pots configurar tu mateix la regla: <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Disparador nou</strong>. Tria l'agent, l'<strong>Esdeveniment</strong> i després <strong>Nova incidència de GitHub</strong>.",
+      "Només compten les incidències creades després d'instal·lar la regla. Importar incidències antigues, comentaris, edicions i lliuraments repetits de webhooks no inicia un altre triatge. Cada incidència que arriba té la seva pròpia conversa al canal triat.",
+      "L'agent pot comparar les tasques del projecte i canviar les etiquetes, la prioritat, els comentaris i l'estat de tancament de la incidència que arriba. Les etiquetes, els comentaris i el tancament es tornen a escriure a GitHub. La prioritat es queda a Nessie. El triatge no dona a l'agent accés als ordinadors ni inicia feina d'implementació."
+    ]
+  }
+}
