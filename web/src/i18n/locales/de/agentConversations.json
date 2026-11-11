@@ -13,8 +13,10 @@
     "title": "Eine Unterhaltung beginnen",
     "steps": [
       "Öffnen Sie den Agenten im Menü oder drücken Sie auf seiner Seite <strong>Unterhaltung öffnen</strong>.",
-      "Wählen Sie eine frühere Unterhaltung oder drücken Sie <strong>Neue Unterhaltung</strong>. Jede Unterhaltung behält ihren eigenen Kontext; ein neues Thema beginnen Sie daher am besten neu.",
-      "Schreiben Sie, was Sie brauchen, so wie Sie es einer Kollegin oder einem Kollegen schreiben würden, und hängen Sie Dateien an, wenn sie helfen. <strong>Fragen Sie doch</strong> bietet in einer leeren Unterhaltung ein paar Ideen an.",
+      "Die Startseite des Agenten hat ein Nachrichtenfeld. Schreiben Sie hinein, was Sie brauchen, so wie Sie es einer Kollegin oder einem Kollegen schreiben würden, und hängen Sie Dateien an, wenn sie helfen. Am Computer können Sie sofort tippen, sobald die Seite geöffnet ist; auf dem Telefon befindet sich das Feld am unteren Bildschirmrand.",
+      "Senden Sie sie. Das startet eine neue Unterhaltung mit Ihrer Nachricht als erster und öffnet sie. Jede Unterhaltung behält ihren eigenen Kontext; ein neues Thema beginnen Sie daher am besten so.",
+      "Oder drücken Sie eine Frage unter <strong>Ausprobieren</strong>, um sie als Ihre erste Nachricht zu senden. Bis Sie mit dem Agenten gesprochen haben, bietet er eine Frage an; danach drei, die aus Ihren letzten Unterhaltungen mit ihm stammen.",
+      "Um an einem früheren Thema weiterzuarbeiten, wählen Sie stattdessen dessen Unterhaltung aus der Liste. <strong>Neue Unterhaltung</strong> in dieser Liste öffnet eine leere.",
       "Der Agent antwortet in der Unterhaltung. Sein Status erscheint in der Liste neben jeder Unterhaltung."
     ]
   },
@@ -80,6 +82,22 @@
       "Braucht eine Website oder ein Dienst ein Passwort oder einen Code, veröffentlicht der Agent eine Karte für die sichere Eingabe. Was Sie eintippen, geht direkt an die Stelle, die es braucht; der Agent sieht es nie, und es erscheint nie in der Unterhaltung."
     ]
   },
+  "files": {
+    "title": "Eine Datei aus einer Unterhaltung finden",
+    "intro": "Jede Datei, die in einer Unterhaltung gesendet wurde – von Ihnen, von jemand anderem oder von einem Agenten –, liegt auf dem Tab <strong>Dateien</strong>. Sie müssen nicht zu der Nachricht zurückscrollen, mit der sie kam.",
+    "steps": [
+      "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten.",
+      "Die Dateien werden als Kacheln angezeigt, die neueste zuerst. Ein Bild zeigt sich selbst; jede andere Datei zeigt ein Symbol für ihren Typ. Der Name der Datei steht unter jeder Kachel, der vollständige Name erscheint, wenn Sie darauf zeigen.",
+      "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Von dort aus können Sie sie <strong>herunterladen</strong> oder <strong>In Docs speichern</strong>.",
+      "Wenn eine Unterhaltung mehr Dateien enthält, als auf eine Seite passen, wechseln Sie mit <strong>Weiter</strong> und <strong>Zurück</strong> unter den Kacheln zwischen den Seiten."
+    ],
+    "notes": [
+      "Bei einem Agenten umfasst der Tab alle Unterhaltungen, die Sie mit ihm hatten, und deren Antwortthreads, nicht nur die gerade geöffnete.",
+      "In einer Unterhaltung mit einem Agenten steht oben auf dem Tab ein Link mit dem Namen des Agenten, etwa <strong>Scouts Dokumente</strong>. Er öffnet die Dokumente, die der Agent auf seiner eigenen Seite führt. Das gibt es für Agenten, die Personen angelegt haben, wenn Sie deren Dokumente öffnen dürfen. Der Personal Assistant und die anderen eingebauten Agenten führen keine eigenen Dokumente, daher zeigen ihre Unterhaltungen keinen Link.",
+      "Sie sehen nur die Dateien, die Sie öffnen dürfen. Eine Datei aus einer gelöschten Nachricht wird nicht mehr aufgeführt.",
+      "Eine Datei, die gesendet wird, während der Tab geöffnet ist, erscheint beim nächsten Öffnen des Tabs."
+    ]
+  },
   "failures": {
     "title": "Wenn etwas schiefgeht",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Ihre Unterhaltung mit dem Personal Assistant oder mit einem eingebauten Agenten ist nur für Sie sichtbar; dort arbeitet der Agent mit Ihren Berechtigungen.",
       "Agenten antworten so ausführlich, wie es eine Kollegin oder ein Kollege täte. Bitten Sie um mehr Details, und sie liefern sie.",
+      "Wenn eine Unterhaltung nicht gestartet werden kann, bleibt Ihre Nachricht im Feld und der Grund erscheint darüber, damit nichts verloren geht, was Sie geschrieben haben.",
+      "Sobald Sie eine Unterhaltung mit einem Agenten haben, zeigt seine Startseite unten in der Ecke <strong>Mit der neuesten Unterhaltung beginnen</strong>. Ist das aktiv, öffnet die Auswahl des Agenten im Menü Ihre neueste Unterhaltung statt der Startseite. Wählen Sie den Agenten in der Unterhaltung erneut, um zur Startseite zu gelangen; dort können Sie es ausschalten.",
       "Ein Agent kann Arbeit für später planen, wenn Sie ihn darum bitten; siehe <automations>Trigger und Automatisierungen</automations>.",
-      "Zum Einrichten eines Agenten, seiner Werkzeuge und seines Modells siehe <agents>Agenten</agents>."
+      "Um die Anweisungen, Werkzeuge und das Modell eines Agenten zu lesen oder zu ändern, drücken Sie <strong>Agentenseite öffnen</strong> in der Titelleiste Ihrer Unterhaltung mit ihm; siehe <agents>Agenten</agents>."
     ]
   }
 }

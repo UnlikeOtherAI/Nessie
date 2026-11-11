@@ -19,7 +19,7 @@
       "<strong>Eine Person meldet sich an, nicht der Agent.</strong> Öffnen Sie den Team-Browser in Ihrer Unterhaltung, melden Sie sich wie gewohnt bei Ihrem Konto an und bestätigen Sie, dass die Anmeldung mit dem Team geteilt wird. Danach können Agenten mit Browserzugriff dieses Konto verwenden.",
       "<strong>Passwörter bleiben bei den Menschen.</strong> Fragt eine Seite nach einem Passwort oder Code, geben Sie ihn über eine sichere Eingabekarte ein. Der Agent sieht ihn nie, und er erscheint in keiner Unterhaltung.",
       "<strong>Persönliches bleibt privat.</strong> Ihre persönlichen Konten – etwa Ihre private E-Mail oder Ihr Bankkonto – melden Sie in Ihrer privaten Unterhaltung mit Ihren eigenen Agenten an. Niemand sonst im Team kann darauf zugreifen.",
-      "<strong>Eine Einstellung pro Agent.</strong> Den Browserzugriff schalten Sie im Tab „Zugriff“ des Agenten ein oder aus. Ohne diese Freigabe öffnet ein Agent den Browser nicht."
+      "<strong>Ein Schalter pro Agent.</strong> Den Browserzugriff schalten Sie im Tab <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten ein. Ohne diesen öffnet ein Agent den Browser nie."
     ]
   },
   "control": {

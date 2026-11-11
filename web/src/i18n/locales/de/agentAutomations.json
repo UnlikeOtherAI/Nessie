@@ -4,7 +4,7 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Fragen Sie in der Unterhaltung.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 Uhr die Tickets der letzten Woche zusammenfassen“ –, und er legt den Zeitplan selbst an.",
-      "Seite eines Agenten → <strong>Zeitplan</strong> → <strong>Neuer Trigger</strong>: alles, was diesen Agenten weckt.",
+      "Seite eines Agenten → <strong>Trigger</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Trigger selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong>: alle Trigger des Teams, filterbar nach Agent, Projekt, Typ und Status.",
       "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Trigger</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Trigger an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [
-      "Öffnen Sie die Seite des Agenten → <strong>Zeitplan</strong> → <strong>Neuer Trigger</strong>.",
+      "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Damit der Agent ihn stattdessen einrichtet, siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
       "Geben Sie einen <strong>Triggernamen</strong> ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Triggertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
       "Prüfen Sie den <strong>Agenten</strong> und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
       "Wählen Sie unter <strong>Zeitplanmodus</strong> <strong>Einmalig</strong> und eine Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Plan.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Trigger ausführen, pausieren oder korrigieren",
     "items": [
-      "<strong>Jetzt ausführen</strong> startet ihn sofort; der Lauf erscheint unter <strong>Letzte Zustellungen</strong>.",
+      "<strong>Jetzt ausführen</strong> startet ihn sofort. Drücken Sie auf den Namen des Triggers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
       "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn.",
+      "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
+      "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
       "<strong>Trigger löschen</strong> entfernt ihn endgültig. Ein Trigger, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",
       "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder in Ihrem Namen."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Was die Begriffe bedeuten",
     "items": [
-      "<strong>Aktiv</strong> – er läuft zu seinem nächsten Zeitpunkt oder Ereignis.",
-      "<strong>Pausiert</strong> – jemand hat ihn pausiert, oder seine Zeit unter <strong>Beenden nach</strong> ist abgelaufen.",
-      "<strong>Fehler</strong> – der letzte Lauf ist fehlgeschlagen; die Seite nennt den Grund.",
-      "<strong>Neu autorisieren erforderlich</strong> – er kann nicht mehr nachweisen, in wessen Namen er läuft, etwa nachdem sich eine Anmeldung geändert hat. Autorisieren Sie ihn neu, damit er weiterläuft."
+      "<strong>Ein</strong> — er läuft zu seinem nächsten Zeitpunkt oder Ereignis.",
+      "<strong>Ausgeschaltet</strong> — jemand hat ihn pausiert, oder ein wiederkehrender Zeitplan hat seine Zeit unter <strong>Beenden nach</strong> überschritten.",
+      "<strong>Erledigt</strong> — er sollte nur einmal laufen, und dieser Zeitpunkt ist vorbei. Er läuft nicht erneut, außer Sie geben ihm einen neuen Zeitpunkt.",
+      "<strong>Fehler</strong> — er hat aufgehört zu laufen; seine Seite nennt den Grund.",
+      "<strong>Braucht Aufmerksamkeit</strong> — er kann nicht mehr nachweisen, in wessen Namen er läuft, etwa nachdem sich eine Anmeldung geändert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
+      "<strong>Läuft</strong>, <strong>Erfolgreich</strong>, <strong>Fehlgeschlagen</strong>, <strong>Abgebrochen</strong> — was sein letzter Lauf gerade tut oder wie er endete."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Sentry-Probleme in Fehlertickets verwandeln",
     "steps": [
       "Legen Sie auf Ihrem Projekt-Board drei Epics für die überwachten Bereiche an, etwa Bugs - Admin, Bugs - API und Bugs - Apps. Legen Sie einen Agenten für die Triage an und wählen Sie sein Modell.",
-      "Öffnen Sie die Seite des Agenten → <strong>Zeitplan</strong> → <strong>Neuer Trigger</strong>. Wählen Sie <strong>Webhook</strong> und unter <strong>Webhook-Quelle</strong> den Eintrag <strong>Sentry</strong>.",
+      "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Wählen Sie <strong>Webhook</strong> und unter <strong>Webhook-Quelle</strong> den Eintrag <strong>Sentry</strong>.",
       "Wählen Sie das <strong>Nessie-Projekt</strong>, das <strong>Board</strong> und den <strong>Ticket-Typ</strong> Bug. Tragen Sie unter <strong>Sentry-Projekte den Epics zuordnen</strong> für jedes Sentry-Projekt den Slug ein und wählen Sie das passende Epic.",
       "Belassen Sie <strong>Neue und wieder aufgetretene Probleme</strong>, um das Aufkommen zu begrenzen. <strong>Jedes Fehlerereignis</strong> setzt Sentry Business oder Enterprise und ein Abonnement für Fehler-Webhooks voraus.",
       "Legen Sie in Sentry eine interne Integration an. Fügen Sie ihr Client-Secret unter <strong>Sentry-Client-Secret</strong> ein und drücken Sie <strong>Trigger erstellen</strong>. Kopieren Sie die entstandene <strong>Webhook-URL</strong> in Sentry und abonnieren Sie die Webhooks für Probleme.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Jedes Sentry-Problem erhält genau ein Ticket und eine erste Analyse. Wiederholte Ereignisse aktualisieren seinen Eingang, ohne einen weiteren Modelllauf auszulösen; bei wieder aufgetretenen Problemen ist pro Problem und UTC-Tag ein Nachfassen erlaubt. Menschliche Änderungen am Ticket bleiben erhalten. Viele verschiedene Probleme können dennoch viele Analysen auslösen; nutzen Sie daher bei Bedarf die Ausgabenkontrollen Ihres Agenten und Teams.",
     "recovery": "Prüfen Sie den Zustellungsverlauf des Triggers, wenn ein Ticket nicht erscheint. Stellen Sie den Zugriff wieder her oder reparieren Sie das Ziel, dann kann die gespeicherte Zustellung erneut versucht werden. Testen Sie aus Sentry heraus; „Jetzt ausführen“ ist nicht verfügbar. Um das Secret zu erneuern, fügen Sie das neue ein und drücken Sie „Client-Secret speichern“. Das gespeicherte Secret wird nie erneut angezeigt."
+  },
+  "boardResearch": {
+    "title": "Unternehmen einzeln aus einem Board recherchieren",
+    "steps": [
+      "Öffnen Sie die Seite des Recherche-Agenten → <strong>Info</strong> und wählen Sie sein eigenes, zugelassenes lokales Modell. Verwenden Sie zwei getrennte Agenten, die einer Person gehören, für das ausgewählte Team sichtbar sind und beide im öffentlichen Projektkanal des Boards liegen.",
+      "Auf dem Tab <strong>Trigger</strong> des Koordinators wählen Sie <strong>Trigger selbst hinzufügen → Ticketänderung</strong> und legen eine Regel an, die die Spalte <strong>Review</strong> des Boards aufgreift. Behalten Sie das bestehende Modell und den Zugriff des Koordinators bei.",
+      "Auf dem Tab <strong>Trigger → Trigger selbst hinzufügen → Ticketänderung</strong> des Recherche-Agenten wählen Sie dasselbe Board, seine Aufnahmespalten für die Recherche und <strong>Bei Aufnahme zuweisen</strong>. Die Spalte Review darf die Arbeit des Recherche-Agenten weder starten noch beenden.",
+      "Aktivieren Sie <strong>gesponserte Unternehmensrecherche</strong>. Wählen Sie den genauen Koordinator, die Spalte Review, die empfangende Regel und die erlaubten CRM-Werkzeuge. Wählen Sie für den Abgleich die vom Anbieter als rein lesend deklarierten Werkzeuge. Der bestehende Werkzeugzugriff gilt weiterhin: Erteilen Sie dem Recherche-Agenten die Aktion <strong>ticket_research_ready</strong> über die vorhandenen Steuerelemente unter <strong>Erweitert → Zugriff</strong>. Speichern Sie als die Person, die diese Arbeit sponsert.",
+      "Geben Sie dem Recherche-Agenten eine dauerhafte Recherche-Checkliste sowie die Anweisung, belegte CRM-Recherche und ein vollständiges Dossier zu speichern, das vom Ticket und vom CRM aus verlinkt ist. Der Koordinator kann nun Unternehmenstickets in die gewählten Aufnahmespalten legen. Der Recherche-Agent behält ein Unternehmen vollständig, bis er die gespeicherten Belege ausdrücklich übergibt; das Board liefert das nächste Unternehmen."
+    ],
+    "limits": [
+      "Der gespeicherte Sponsor ist vom Agenten als Akteur getrennt. Jede Wirkung prüft erneut die aktuellen Rechte des ursprünglichen Sponsors in seinem Team, Board, seiner Quelle, seinen Dokumenten und im CRM. Pausieren Sie die Regel oder schalten Sie die Sponsorschaft aus, um weitere Arbeit zu stoppen. Fehlt die Berechtigung, ist die ursprüngliche Person erforderlich; ist der Berechtigungsdienst nicht erreichbar, wird das Unternehmen für einen neuen Versuch zurückgehalten.",
+      "Eine fertige Antwort oder ein Wechsel nach Review schließt die Recherche nicht ab. Der Recherche-Agent muss das vollständige gespeicherte Dossier und die CRM-Belege erneut lesen, die Recherche-Checkliste abschließen und die ausdrückliche Aktion „Recherche bereit“ verwenden. Der Koordinator erhält die Belege dann in seinem eigenen Ticket-Arbeitsthread, um sie zu prüfen und nicht gesendete Kontaktaufnahmen vorzubereiten.",
+      "Eine CRM-Aktion mit unsicherem Ergebnis hält dieses Unternehmen und die nächste Aufnahme des Recherche-Agenten zurück, auch nach einem Neustart oder dem Löschen des alten Laufs. Freigegebenes Zurücklesen bleibt verfügbar. Die automatische Abstimmung oder Wiederholung unsicherer nativer CRM-Schreibvorgänge wird in dieser Version nicht unterstützt; ein allgemeiner Erfolg oder Übertragungsfehler kann die Sperre nicht aufheben.",
+      "Das Speichern des Dossiers in diesem Workflow lässt die automatische Einreihung der KI-Einbettung aus. Das vollständige Dossier bleibt über seine Ticket- und CRM-Dokumentlinks und direkte Lesezugriffe verfügbar. Textabschnitte und deterministische Dokumentlinks werden weiterhin gespeichert; semantische Suche und automatische Erinnerung, die die ausgelassenen Einbettungen benötigen, werden nicht zugesagt. Dies ist eine auf diesen Vorgang bezogene Einschränkung, kein dauerhaftes Verbot separat genehmigter Indizierung.",
+      "Generative Arbeit läuft über die zugelassene lokale Route des Recherche-Agenten, ohne Ausweichen auf die Cloud. Einbettungen und Indizierung der Bereitstellung bilden eine eigene Verarbeitungsgrenze. Die Sponsorschaft gibt dem Recherche-Agenten keine Rechte zum Senden von E-Mails oder aus dem Postausgang, und er erbt weder private Korrekturen noch Erinnerungen des Koordinators."
+    ]
   }
 }
