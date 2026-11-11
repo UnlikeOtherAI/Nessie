@@ -76,7 +76,8 @@
       "Apăsați <strong>Send email</strong> sau <strong>Send text</strong>, sau <strong>Schedule…</strong> ca să-l trimiteți mai târziu. Se deschide mesajul următor."
     ],
     "after": [
-      "Nu este bine? <strong>Send back to agent…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Skip</strong> pune deoparte unul; <strong>Review again</strong> îl readuce."
+      "Nu este bine? <strong>Send back to agent…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Skip</strong> pune deoparte unul; <strong>Review again</strong> îl readuce.",
+      "Pentru a configura un agent care cercetează o listă de firme și pregătește un mesaj pentru fiecare, vedeți <salesAgent>Configurați un agent de cercetare pentru vânzări</salesAgent>."
     ],
     "figure": {
       "alt": "Outbox-ul, cu o listă de e-mailuri pregătite de verificat și unul deschis alături: e-mailul mai întâi, apoi de ce a ales agentul acea persoană.",
