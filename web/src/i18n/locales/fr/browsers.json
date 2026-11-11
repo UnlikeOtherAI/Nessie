@@ -1,5 +1,5 @@
 {
-  "intro": "La plupart des logiciels utilisés par votre entreprise n’ont jamais été conçus pour des agents. Le système de réservation, le portail de commande des fournisseurs, le système de stock, le portail des appels d’offres de la mairie, le portail immobilier, les comptes Facebook et Instagram de votre entreprise : aucun ne dispose d’un connecteur, et la plupart n’en auront jamais. Les agents de Nessie n’en ont pas besoin. Ils utilisent un navigateur, comme n’importe quel membre de votre équipe.",
+  "intro": "La plupart des logiciels utilisés par votre entreprise n’ont jamais été conçus pour des agents. Le système de réservation, le portail de commande des fournisseurs, le système de stock, le portail des appels d’offres de la mairie, le portail immobilier, les comptes Facebook et Instagram de votre entreprise : aucun ne dispose d’un connecteur, et la plupart n’en auront jamais. Les agents de Nessie n’en ont pas besoin. Ils utilisent un navigateur, comme n’importe quel membre de votre équipe.",
   "bookingsDemo": {
     "session": "Connexion de l’équipe",
     "steps": [
@@ -19,12 +19,12 @@
       "<strong>C’est une personne qui se connecte, pas l’agent.</strong> Ouvrez le navigateur de l’équipe depuis votre propre conversation, connectez-vous au compte comme d’habitude, puis confirmez que la connexion est partagée avec l’équipe. Ensuite, les agents qui ont accès au navigateur peuvent utiliser ce compte.",
       "<strong>Les mots de passe restent entre les mains des personnes.</strong> Lorsqu’une page demande un mot de passe ou un code, saisissez-le dans une carte sécurisée. L’agent ne le voit jamais et il n’apparaît jamais dans une conversation.",
       "<strong>Votre vie personnelle reste privée.</strong> Vos comptes personnels — votre messagerie personnelle, votre banque — font l’objet d’une connexion personnelle, utilisée uniquement dans votre conversation privée avec vos propres agents. Personne d’autre dans l’équipe ne peut y accéder.",
-      "<strong>Un réglage par agent.</strong> L’accès au navigateur se règle dans l’onglet Access de l’agent. Sans cet accès, un agent n’ouvre jamais le navigateur."
+      "<strong>Un réglage par agent.</strong> L’accès au navigateur se règle dans <strong>Avancé</strong> → <strong>Accès</strong> de l’agent. Sans cet accès, un agent n’ouvre jamais le navigateur."
     ]
   },
   "control": {
     "title": "Observez, prenez la main, puis rendez-la",
-    "text": "Vous pouvez observer le navigateur de n’importe quel agent pendant qu’il travaille, en prendre le contrôle à tout moment, puis le lui rendre. Avant d’accéder à un site qu’on ne lui a pas demandé d’utiliser, l’agent vous demande votre accord. Les captures d’écran et les fichiers téléchargés sont enregistrés dans Documents, où l’équipe peut les consulter. Le travail se déroule dans le canal comme d’habitude : l’agent indique ce qu’il a fait, une personne le corrige, et il en tient compte pour la suite.",
+    "text": "Vous pouvez observer le navigateur de n’importe quel agent pendant qu’il travaille, en prendre le contrôle à tout moment, puis le lui rendre. Avant d’accéder à un site qu’on ne lui a pas demandé d’utiliser, l’agent vous demande votre accord. Les captures d’écran et les fichiers téléchargés sont enregistrés dans Documents, où l’équipe peut les consulter. Le travail se déroule dans le canal comme d’habitude : l’agent indique ce qu’il a fait, une personne le corrige, et il en tient compte pour la suite.",
     "guide": "Le <guide>guide du navigateur</guide> présente chaque bouton en images."
   },
   "jobs": {
@@ -33,7 +33,7 @@
       "<strong>Réservations.</strong> Créer, modifier et annuler des réservations dans le système que vous utilisez déjà.",
       "<strong>Stocks et fournisseurs.</strong> Consulter les stocks restants et préparer une commande dans le portail du fournisseur, qu’une personne pourra confirmer.",
       "<strong>Réseaux sociaux.</strong> Publier sur les comptes Facebook, Instagram ou TikTok de l’entreprise et répondre aux commentaires depuis le compte professionnel.",
-      "<strong>Recherche.</strong> Demandez à un agent de trouver toutes les mairies du pays : il les répertorie, repère le portail des appels d’offres de chacune et les vérifie selon la fréquence que vous définissez.",
+      "<strong>Recherche.</strong> Demandez à un agent de trouver toutes les mairies du pays : il les répertorie, repère le portail des appels d’offres de chacune et les vérifie selon la fréquence que vous définissez.",
       "<strong>Tout ce qui nécessite une connexion et n’a pas d’API.</strong> Portails immobiliers, services publics, sites comptables et ancien panneau d’administration auquel personne ne veut toucher."
     ]
   },

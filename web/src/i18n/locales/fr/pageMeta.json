@@ -1,14 +1,39 @@
 {
   "docs": {
     "sidebar": "Documentation",
-    "sections": {
-      "guides": "Utiliser Nessie",
-      "setup": "Configurer et connecter"
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Créez des agents, parlez-leur et confiez-leur du travail selon des planifications et des événements."
+      },
+      "projects": {
+        "label": "Projets et tableaux",
+        "summary": "Organisez le travail en projets, tableaux et tickets, et suivez-le sur des tableaux de bord."
+      },
+      "documents": {
+        "label": "Documents",
+        "summary": "Rédigez, partagez et synchronisez documents et tableurs avec les personnes et les agents."
+      },
+      "clients": {
+        "label": "Clients et ventes",
+        "summary": "Répondez à vos clients sur tous les canaux, tenez le CRM à jour et contactez vos listes."
+      },
+      "computers": {
+        "label": "Ordinateurs",
+        "summary": "Donnez aux agents un vrai ordinateur et faites-les fonctionner avec les modèles d’IA dont vous disposez déjà."
+      },
+      "connect": {
+        "label": "Installer et connecter",
+        "summary": "Installez Nessie, utilisez son API et connectez ChatGPT, Claude et les outils MCP."
+      }
+    },
+    "menu": {
+      "expand": "Afficher les pages de {{category}}"
     },
     "search": {
       "label": "Rechercher dans la documentation",
       "placeholder": "Rechercher dans la documentation",
-      "noResults": "Aucun résultat dans la documentation pour « {{query}} »."
+      "noResults": "Aucun résultat dans la documentation pour « {{query}} »."
     }
   },
   "pages": {
@@ -30,7 +55,7 @@
     "browsers": {
       "navLabel": "Agents avec navigateur",
       "title": "Des agents qui utilisent un navigateur comme tout le monde",
-      "summary": "Connectez-vous une fois à un compte : les agents pourront utiliser tous les sites de votre entreprise, avec ou sans connecteur."
+      "summary": "Connectez-vous une fois à un compte : les agents pourront utiliser tous les sites de votre entreprise, avec ou sans connecteur."
     },
     "docs": {
       "navLabel": "Présentation",
@@ -165,7 +190,7 @@
     "development": {
       "navLabel": "Développement logiciel",
       "title": "Développer des logiciels avec un agent CTO et vos ordinateurs",
-      "summary": "Un agent crée les tickets et les réalise sur vos ordinateurs avec Claude Code ou Codex ; vous pouvez suivre et piloter chaque session de programmation dans Dev."
+      "summary": "Un agent crée les tickets et les réalise sur vos ordinateurs avec Claude Code ou Codex ; vous pouvez suivre et piloter chaque session de programmation dans Dev."
     },
     "developmentGuide": {
       "navLabel": "Développement",
