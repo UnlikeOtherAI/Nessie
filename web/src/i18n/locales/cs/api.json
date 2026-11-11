@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Co je API",
+    "oneApi": "Nessie má jedno HTTP API. Webová aplikace pro administraci, klienti pro macOS a iOS i Nessie Computer jsou běžní klienti tohoto API a nic, co umějí, není dostupné jinou cestou. Je to JSON API nad serverem Fastify, nejde o GraphQL a nemá žádnou samostatnou „veřejnou“ podmnožinu: to, co volají vaše vlastní skripty, je totéž, co volá samotný produkt.",
+    "versioning": "V cestě není žádný segment s verzí. Každý koncový bod leží pod <code>/api</code>, kromě příchozího koncového bodu MCP na <code>POST /mcp</code> a několika dokumentů pro zjišťování na <code>/.well-known/</code>. Kompatibilitu zajišťujeme tím, že pouze přidáváme pole, takže klient, který neznámá pole ignoruje, dál funguje."
+  },
+  "baseUrl": {
+    "heading": "Základní URL",
+    "origin": "Nessie Cloud servíruje API na adrese https://api.nessie.works. Vlastní hostování platformy je určeno pro firemní zákazníky; její základní URL je původ, na kterém jejich nasazení API servíruje — provozovatel ho nastaví jako <code>NESSIE_API_PUBLIC_URL</code> a stejnou hodnotu API používá, když potřebuje vytvořit vlastní absolutní URL. Na instanci, kterou provozujeme my, je to <code>https://api.nessie.works</code>; vývojová instance spuštěná příkazem <code>pnpm dev</code> odpovídá na <code>http://localhost:5454</code>.",
+    "cors": "Webová aplikace pro administraci má jiný původ než API, proto na prohlížečové klienty platí seznam povolených CORS (<code>NESSIE_CORS_ORIGINS</code>). Požadavky ze skriptu nebo serveru nemají původ, který by se kontroloval, a na ně to nemá vliv."
+  },
+  "auth": {
+    "heading": "Ověřování",
+    "intro": "Každý požadavek mimo malou sadu záměrně veřejných tras nese přístupový token ve standardní hlavičce:",
+    "token": "Token je podepsaný JWT, který vydává API. Je krátkodobý — ve výchozím nastavení třicet minut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — a je to jediné přihlašovací údaje, které běžný volající kdy předkládá. <strong>Nessie nemá dlouhodobé osobní API klíče.</strong> Pokud chcete, aby skript volal API, přihlásí se stejným způsobem jako prohlížeč osoby a průběžně si obnovuje token.",
+    "getting": {
+      "heading": "Získání tokenu",
+      "session": "<code>POST /api/auth/session</code> vytvoří relaci. Odpoví přístupovým tokenem a identitou volajícího a obnovovací token nastaví jako samostatnou cookie typu HTTP-only.",
+      "modes": "Jak prokážete, kdo jste, závisí na tom, jak je instance nasazená. Instance běžící v režimu <code>local</code> přijímá e-mail a heslo. Na instanci <code>hosted</code> nebo <code>selfHosted</code> je přihlášení heslem zcela odmítnuto s chybou <code>403 PASSWORD_AUTH_DISABLED</code> a jediná cesta dovnitř vede přes nastavenou službu pro identitu — účet tak nikdy nemůže vedle ní získat druhou, slabší cestu k identitě."
+    },
+    "sso": {
+      "heading": "Přihlášení přes poskytovatele identity",
+      "intro": "Jednotné přihlášení je výměna autorizačního kódu OAuth s PKCE ve třech krocích. Vlastní poskytovatel identity Nessie je UnlikeOtherAI, který také vlastní strukturu organizací a týmů, kterou instance zrcadlí; výměna níže má stejný tvar pro každého nastaveného poskytovatele.",
+      "providers": "<code>GET /api/auth/providers</code> vypíše, co tato instance přijímá; u každého je <code>providerId</code>, popisek a to, zda má přihlašovací stránka přesměrovat automaticky.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> s parametry dotazu <code>codeChallenge</code>, <code>redirectUri</code> a <code>state</code> odpoví objektem <code>{{authorizeResponse}}</code>. Pošlete tam osobu.",
+      "exchange": "Poskytovatel vrátí osobu na váš <code>redirectUri</code> s kódem. Ten pošlete zpět jako <code>POST /api/auth/session</code> s <code>{{sessionBody}}</code> — všechny čtyři jsou povinné současně a neúplná sada vrací <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Obnovení relace",
+      "cookie": "Obnovovací token nikdy není v těle odpovědi. Je nastaven jako cookie typu HTTP-only s názvem <code>nessie_refresh</code>, omezená na cestu <code>/api/auth</code>, s výchozí platností třicet dní (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Volání <code>POST /api/auth/refresh</code> s touto cookie ji spotřebuje, vydá nový přístupový token a místo ní nastaví novou cookie — tokeny se střídají, takže ukradený je platný jen do chvíle, kdy skutečný klient příště obnoví.",
+      "slots": "Prohlížeč přihlášený k více účtům si drží jednu takovou cookie pro každé přihlášení, pojmenovanou <slotCookie/>, a požadavek, který se týká konkrétního z nich, pojmenuje hlavičkou <code>x-nessie-account-slot</code>. Klient, který takovou hlavičku neposílá, se týká <code>nessie_refresh</code>, což příkazovému klientovi stačí.",
+      "cookieJar": "Příkazový klient proto potřebuje cookie jar. S <code>curl</code> je to <code>--cookie-jar</code> u volání přihlášení a <code>--cookie</code> u obnovení, jak ukazuje příklad níže."
+    },
+    "checked": {
+      "heading": "Co se kontroluje u každého požadavku",
+      "body": "Ověřování není jen kontrola podpisu. Než se spustí obslužná rutina, API ověří podpis a platnost tokenu, potvrdí, že relace nebyla odvolána (a to podle verze tokenu pro celého uživatele i podle identifikátoru jednotlivé relace), a načte členství volajícího v organizaci, kterou token uvádí. Deaktivované členství vrací <code>403</code>. Pokud je organizace napojená na externího poskytovatele identity, aktuální stav volajícího se u něj ověřuje při každém požadavku a nečte se z tokenu, takže přístup odebraný u poskytovatele přestane fungovat okamžitě, a ne až při dalším vypršení platnosti."
+    },
+    "other": {
+      "heading": "Přihlašovací údaje, které nejsou relačními tokeny",
+      "body": "Existují dva další bearer přihlašovací údaje a žádný z nich není obecný klíč. Přihlašovací údaj hlasového zařízení je přijímán jen na trasách hlasových hovorů; přístupový přihlašovací údaj agenta je přijímán jen na koncovém bodu MCP. Předložení kteréhokoli jinde je odmítnuto chybou <code>403</code>, která přihlašovací údaj pojmenuje, a nezkouší se jako slabší relace — jak se přístupový údaj agenta vydává, popisuje <mcp>MCP a připojené nástroje</mcp>."
+    }
+  },
+  "envelope": {
+    "heading": "Obálka odpovědi",
+    "success": "Každá úspěšná odpověď je objekt s klíčem <code>data</code>. Není tu holé pole ani nejvyšší užitečné zatížení v kořeni, takže klient nikdy nemusí rozlišovat podle tvaru:",
+    "lists": "Koncové body se seznamy k tomu přidávají objekt <code>meta</code>. Na nejvyšší úrovni se nepřidává nic jiného.",
+    "failures": "Chyby používají také jeden tvar, ať je způsobí cokoli:",
+    "fields": "<code>code</code> je část čitelná strojem a podle ní byste měli větvit; <code>message</code> je určena člověku. <code>field</code> a <code>details</code> jsou přítomné, pokud je chyba dost konkrétní, aby ji šlo lokalizovat. Neošetřená chyba serveru je vždy <code>500 INTERNAL_ERROR</code> s pevnou zprávou — text původní chyby se zapisuje do logu, nikdy se nevrací, protože cestou mohl zachytit data požadavku.",
+    "errors": {
+      "heading": "Chybové kódy, se kterými se setkáte jako první",
+      "columns": {
+        "status": "Stav",
+        "code": "Kód",
+        "meaning": "Význam"
+      },
+      "meanings": {
+        "accountDeactivated": "Členství v této organizaci bylo deaktivováno.",
+        "authRequired": "Chybí bearer token, nebo je hlavička poškozená.",
+        "internalError": "Neošetřená chyba serveru, záměrně neprůhledná.",
+        "notFound": "Takové trasy neexistuje, nebo tento volající nemá vidět takový záznam.",
+        "rateLimited": "Kvóta je vyčerpaná. Přečtěte si <code>Retry-After</code>.",
+        "tokenExpired": "Přístupový token je po platnosti. Obnovte ho a zopakujte požadavek.",
+        "tokenRevoked": "Relace byla odhlášena, nebo byly vynuceně odhlášeny všechny relace.",
+        "validationError": "Tělo nebo dotaz neodpovídají schématu."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Stránkování",
+    "keyset": "Koncové body se seznamy stránkují neprůhledným kurzorem typu keyset, nikoli offsetem — záznamy se vkládají, zatímco je někdo čte, a při offsetu druhá stránka tiše zopakuje záznam, který už ukázala první.",
+    "parameters": "Přijímají se tři parametry dotazu: <code>cursor</code>, <code>limit</code> a <code>direction</code> (<code>forward</code> nebo <code>backward</code>). Výchozí stránka má 25 položek a horní hranice je 100; vyšší hodnota se ořízne, nikoli odmítne. Koncové body, které také řadí nebo filtrují, přidávají <code>sort</code>, <code>order</code> a volný text <code>q</code>.",
+    "meta": "Objekt <code>meta</code> stránky vám řekne, kde se nacházíte:",
+    "cursors": "<code>nextCursor</code> i <code>prevCursor</code> jsou skutečné: Předchozí i Další jsou ovládací prvky, které člověk očekává. Jsou neprůhledné — server do nich zakóduje svůj vlastní klíč řazení a klient, který jeden z nich parsuje nebo sestavuje, se rozbije ve chvíli, kdy seznam změní způsob řazení. <code>total</code> je přítomný u většiny seznamů a vynechán tam, kde počítání nedává smysl, například u seřazených výsledků hledání."
+  },
+  "rateLimits": {
+    "heading": "Limity počtu požadavků",
+    "window": "Limity platí v pevných časových oknech a vynucují se dřív, než se vůbec přečte tělo požadavku. Odmítnutý požadavek vrací <code>429</code> s kódem <code>RATE_LIMITED</code> a hlavičkou <code>Retry-After</code> v sekundách.",
+    "buckets": "Většina kvót je vázána na IP adresu klienta; ty citlivé na přihlašovací údaje — přihlášení, obnovení, opětovné ověření heslem a zápisy přihlašovacích údajů MCP — navíc vedou čítač pro každý účet a odmítnou, když spadne <em>kterýkoli</em> z nich. Jedna adresa, která zkouší mnoho účtů, i jeden účet napadaný z mnoha adres tak narazí na zeď. Přihlášení má výchozí limit 10 pokusů na IP adresu a 5 na e-mailovou adresu za deset minut; odeslání zprávy má výchozí limit 60 za minutu; zápisy pod <code>/api/agents</code> mají 60 za minutu. Každá hranice je nastavitelná pro každé nasazení, takže tato čísla berte jako výchozí hodnoty dodané s produktem, nikoli jako smluvní závazek. Kontroly stavu a streamy v reálném čase jsou vyjmuty."
+  },
+  "realtime": {
+    "heading": "Reálný čas",
+    "intro": "Sledovat konverzaci dotazováním seznamu je špatný způsob. Místo toho existují tři streamovací koncové body:",
+    "events": "<code>GET /api/events/stream</code> — události odesílané serverem (server-sent events) pro všechno, co přihlášená osoba vidí.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — události odesílané serverem pro jedno vlákno. Respektuje <code>Last-Event-ID</code>, takže opětovné připojení naváže, místo aby začalo znovu.",
+    "activity": "<code>GET /api/activity</code> — WebSocket nesoucí kanál aktivity.",
+    "token": "Prohlížeče nemohou při handshaku WebSocketu nastavovat hlavičky, proto trasa WebSocketu přijímá přístupový token také jako parametr dotazu <code>?token=</code>. Je to jediné místo, kde token v URL patří; všechny ostatní trasy ho berou z hlavičky."
+  },
+  "families": {
+    "heading": "Skupiny zdrojů",
+    "intro": "Koncových bodů je přes tisíc, což je příliš mnoho na výpis. Seskupují se do skupin a jakmile znáte předponu skupiny, jednotlivé trasy jsou předvídatelné — kolekce pod předponou, záznam pod ní a pojmenované akce jako podcesty <code>POST</code>.",
+    "columns": {
+      "family": "Skupina",
+      "prefix": "Předpona",
+      "covers": "Co pokrývá"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definice agentů, jejich vazby na kanály, konverzace, úkoly a stav.",
+        "family": "Agenti"
+      },
+      "approvals": {
+        "covers": "Fronta akcí, které agent nesmí provést sám, a jediné volání, které je vyřeší.",
+        "family": "Schválení"
+      },
+      "audit": {
+        "covers": "Auditní stopa organizace s řetězem hash a koncovým bodem pro ověření. Vlastníci a správci.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Přihlášení, obnovení, odhlášení, aktuální identita a vlastní relace osoby.",
+        "family": "Ověřování"
+      },
+      "calls": {
+        "covers": "Volání v kanálu a relace hlasového asistenta, přepisy a tokeny zařízení.",
+        "family": "Hovory a hlas"
+      },
+      "channels": {
+        "covers": "Model konverzace: kanály obsahují vlákna, vlákna obsahují zprávy, odpovědi se vnořují pod kořen.",
+        "family": "Kanály a vlákna"
+      },
+      "connectedTools": {
+        "covers": "Servery MCP, které tato instance volá. Viz <mcp>MCP a připojené nástroje</mcp>.",
+        "family": "Připojené nástroje"
+      },
+      "cost": {
+        "covers": "Účtování tokenů a nákladů, rozpočty a časy běhů; odděleně kredity a dobíjení. Vlastníci a správci.",
+        "family": "Náklady a využití"
+      },
+      "executors": {
+        "covers": "Počítače, na kterých agenti pracují, jejich prostředí a kanál, přes který se připojuje Nessie Computer.",
+        "family": "Počítače"
+      },
+      "health": {
+        "covers": "Živost a připravenost, obojí veřejné. <code>/api/health/ready</code> navíc kontroluje databázi.",
+        "family": "Stav"
+      },
+      "knowledge": {
+        "covers": "Prostory verzovaných stránek a souborů s komentáři, zpětnými odkazy a vyhledáváním.",
+        "family": "Znalosti"
+      },
+      "mail": {
+        "covers": "Připojené schránky, schránky agentů a koncepty, které agent připravil pro schválení osobou.",
+        "family": "Pošta"
+      },
+      "organisation": {
+        "covers": "Správa tenantů, týmů a členství, včetně pozvánek.",
+        "family": "Organizace a týmy"
+      },
+      "projects": {
+        "covers": "Sledování práce: nástěnky a sloupce pod projektem, úkoly na nich a iterace nad nimi.",
+        "family": "Projekty a nástěnky"
+      },
+      "runs": {
+        "covers": "Živé běhy agentů: zrušit, pokračovat, restartovat, přiřadit k počítači.",
+        "family": "Běhy"
+      },
+      "search": {
+        "covers": "Vyhledávání ve zprávách, napříč organizací nebo omezené na jeden kanál.",
+        "family": "Hledání"
+      },
+      "secrets": {
+        "covers": "Úložiště přihlašovacích údajů pouze pro zápis s explicitními oprávněními a vrstvené konfigurační hodnoty.",
+        "family": "Tajné údaje a nastavení"
+      },
+      "triggers": {
+        "covers": "Plány a webhooky, které spouštějí práci agentů, s historií spuštění.",
+        "family": "Spouštěče"
+      },
+      "uploads": {
+        "covers": "Nejdřív nahrajte soubor, pak vrácené id připojte ke zprávě.",
+        "family": "Nahrávání"
+      }
+    },
+    "rights": "Oprávnění se vynucují pro každou trasu, ne pro každou skupinu. Obecně platí: auditní záznam, účetní kniha nákladů, pravidla zásad a řídicí rovina inference jsou plochy pro vlastníky a správce organizace, zatímco konverzace, projekty, znalosti a schválení jsou otevřené každému členovi a zúžené podle toho, co daný člen opravdu vidí."
+  },
+  "examples": {
+    "heading": "Příklady krok za krokem",
+    "signIn": {
+      "heading": "Přihlaste se a uchovejte cookie pro obnovení",
+      "intro": "Na instanci v režimu <code>local</code>, s heslem. Přístupový token se vrací v těle; obnovovací token skončí v cookie jaru.",
+      "refresh": "Když token vyprší, vyměňte cookie za nový:",
+      "refreshed": "Odpověď má stejný tvar <code>{{shape}}</code> a cookie jar teď obsahuje otočený obnovovací token."
+    },
+    "channels": {
+      "heading": "Vypište kanály, které vidíte",
+      "filters": "Přidejte <code>?teamId=…</code> pro omezení na jeden tým, nebo <code>?includeArchived=true</code> pro zahrnutí archivovaných kanálů. <code>defaultThreadId</code> je to, kam zprávu pošlete jako další."
+    },
+    "post": {
+      "heading": "Odešlete zprávu",
+      "intro": "Zpráva potřebuje buď nějaký <code>content</code>, nebo alespoň jednu nahranou přílohu. Pošlete <code>Idempotency-Key</code> a zopakovaný požadavek se vyřeší na zprávu, kterou vytvořil první pokus, místo odeslání druhé kopie.",
+      "created": "Nová zpráva je <code>201</code>:",
+      "replay": "Přehrání stejného klíče idempotence odpoví <code>200</code> s původní zprávou a prázdným polem <code>pendingAgentInvites</code>, protože první pokus už provedl upozornění a odeslání, která pole popisuje.",
+      "refusals": "Stojí za to explicitně ošetřit dvě odmítnutí na této trase. Obsah delší než limit délky chatu vrací <code>413 MESSAGE_TOO_LARGE</code> a správnou reakcí je nahrát text jako soubor. Obsah, který strukturálně vypadá jako přihlašovací údaj, vrací <code>422 SECRET_INTERCEPTED</code> — server odmítne ještě před uložením, odesláním nebo zalogováním zprávy a přihlašovací údaj patří do <code>/api/secrets</code>."
+    }
+  }
+}
