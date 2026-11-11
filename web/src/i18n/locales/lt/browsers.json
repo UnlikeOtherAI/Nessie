@@ -19,7 +19,7 @@
       "<strong>Prisijungia žmogus, o ne agentas.</strong> Atidarote komandos naršyklę iš savo pokalbio, prisijungiate prie paskyros, kaip įprastai, ir patvirtinate, kad prisijungimas bendrinamas su komanda. Nuo tada agentai, turintys naršyklės prieigą, dirba toje paskyroje.",
       "<strong>Slaptažodžiai lieka pas žmones.</strong> Kai puslapis prašo slaptažodžio ar kodo, jis įvedamas per saugaus įvedimo kortelę. Agentas jo nemato, ir jis niekada nepasirodo pokalbyje.",
       "<strong>Asmeniniai lieka asmeniniai.</strong> Jūsų paskyros — pavyzdžiui asmeninis el. paštas, banko paskyra — yra asmeninis prisijungimas, naudojamas tik jūsų privačiame pokalbyje su jūsų agentais. Niekas kitas komandoje jų nepasiekia.",
-      "<strong>Vienas jungiklis kiekvienam agentui.</strong> Naršyklės prieiga yra jungiklis agento skirtuke Prieiga. Agentas be jos niekada neatidaro naršyklės."
+      "<strong>Vienas jungiklis kiekvienam agentui.</strong> Naršyklės prieiga yra jungiklis agento skirtuke <strong>Išplėstinė</strong> → <strong>Prieiga</strong>. Agentas be jo niekada neatidaro naršyklės."
     ]
   },
   "control": {
