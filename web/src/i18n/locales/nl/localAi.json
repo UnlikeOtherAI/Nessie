@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Elk antwoord dat een agent geeft, wordt geschreven door een AI-model. In Nessie is dat meestal een model dat je organisatie aanbiedt, betaald met teamcredits. Maar veel teams betalen al voor Codex of Claude Code, en sommige draaien hun eigen modellen op hun eigen machines. Met Nessie Computer kunnen je agents beide gebruiken.",
+    "De agent verhuist niet. Zijn instructies, tools, rechten, geheugen en gesprekken blijven in Nessie, en Nessie bepaalt nog steeds wat hij mag lezen en doen. Alleen het schrijven van elk antwoord verhuist: naar het abonnement dat je betaalt, of naar een model dat je host."
+  ],
+  "ways": {
+    "title": "Twee manieren, en ze zijn niet hetzelfde",
+    "items": [
+      "<strong>Je eigen AI-abonnement.</strong> Codex of Claude Code, aangemeld op een van je computers. Nessie Computer geeft het programma elk verzoek, en het programma stuurt het naar OpenAI of Anthropic onder je abonnement. Het model draait nog steeds in hun cloud. Wat verandert, is wie betaalt: je abonnement, zonder vergoeding aan Nessie en zonder teamcredits.",
+      "<strong>Een model dat je host.</strong> De gewichten draaien op hardware die je beheert: Ollama, of elke server die de OpenAI chat-API spreekt — llama.cpp, LM Studio, vLLM, of een eigen server zoals Strata. Het kan op de computer zelf draaien of op een andere machine in je kantoornetwerk. Verzoeken gaan van Nessie Computer naar die server en nergens anders heen."
+    ],
+    "after": "In beide gevallen bevat het verzoek de context die de agent voor de klus nodig heeft, zodat het die computer bereikt. Kies een gehost model wanneer de woorden niet bij een AI-bedrijf mogen komen; kies een abonnement wanneer je een model aan de voorhoede wilt dat je al betaalt.",
+    "figure": {
+      "alt": "Het tabblad AI van Nessie Computer: Claude Code aangemeld en beschikbaar voor het team, Codex niet geïnstalleerd, en een modelserver genaamd Studio GPU, online.",
+      "caption": "Beide manieren in één venster: Claude Code dat draait op het abonnement van de eigenaar, en een modelserver op dezelfde computer."
+    }
+  },
+  "how": {
+    "title": "Hoe het werkt",
+    "text": "Nessie Computer draait op je machine en blijft verbonden met Nessie. Wanneer de agent een antwoord nodig heeft, bouwt Nessie het verzoek en geeft het door via die verbinding. Nessie Computer geeft het aan het programma of de modelserver, en geeft het antwoord terug. Niets op je netwerk hoeft voor het internet open te staan.",
+    "items": [
+      "Het model schrijft alleen. Wanneer het een tool wil gebruiken, voert Nessie de tool uit met de eigen rechten van de agent, precies zoals bij elk ander model.",
+      "Er is geen terugvaloptie. Als de computer uit staat of het model weg is, zegt de agent waarom en wacht hij; hij schakelt nooit stilletjes over naar een cloudmodel.",
+      "Eén computer, één wachtrij. Verzoeken van iedereen die die computer gebruikt, wachten op hun beurt."
+    ]
+  },
+  "setup": {
+    "title": "Instellen in vijf stappen",
+    "steps": [
+      "Een eigenaar of beheerder van de organisatie opent <strong>Admin</strong> › <strong>AI-modellen</strong> en zet <strong>AI op de eigen computers van mensen</strong> aan.",
+      "Installeer Nessie Computer op de machine en voeg die toe aan je team.",
+      "Codex of Claude Code die daar is aangemeld, verschijnt vanzelf op het tabblad <strong>AI</strong>. Voor een modelserver druk je op <strong>Een modelserver toevoegen</strong>, geef hem een naam en een adres, en geef aan of hij op deze computer of op je lokale netwerk draait.",
+      "Open het tabblad <strong>Instellingen</strong> › <strong>Model</strong> van je agent, kies het model onder <strong>Jouw computers</strong>, en sla op.",
+      "Vraag de agent iets kort en controleer of zijn pagina de computer noemt waarop hij draait."
+    ],
+    "figure": {
+      "alt": "Het tabblad AI van Nessie Computer met het formulier Modelserver: een naam, het adres van de server, en waar hij draait.",
+      "caption": "Voeg een modelserver in Nessie Computer toe via zijn adres. Elke server die de OpenAI chat-API beantwoordt, werkt."
+    }
+  },
+  "control": {
+    "title": "Wie beslist",
+    "items": [
+      "De organisatie beslist of mensen AI op hun eigen computers überhaupt mogen gebruiken, en kan dat voor elk team vergrendelen.",
+      "Alleen de eigenaar van de computer kiest zijn AI, en alleen voor zijn eigen agents. Kiezen en opslaan is de goedkeuring.",
+      "Een teamagent draait op iemands computer voor zijn teamgenoten alleen zolang die de computer met het team deelt. Ze kunnen het delen op elk moment stoppen."
+    ]
+  },
+  "see": {
+    "title": "Instellen",
+    "text": "De stap-voor-stap-gids, met de exacte adressen die werken en wat elke status betekent, is <guide>AI-modellen op je eigen computers</guide>. De app installeren staat in <setup>Nessie Computer instellen</setup>.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}
