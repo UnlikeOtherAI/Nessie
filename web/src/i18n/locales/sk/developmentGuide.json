@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": "Softvérová práca v Nessie beží na počítačoch, ktoré pripojíte. Agent — zvyčajne ten, ktorého voláte CTO — píše a organizuje tikety na nástenke projektu, preberá ich, keď mu ich priradíte, a vykonáva prácu na jednom z vašich počítačov s Claude Code, Codexom alebo iným programom nainštalovaným tam. Každú programátorskú reláciu sledujete, keď prebieha, a odpovedáte na to, čo sa pýta, z vášho prehliadača alebo telefónu."
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Agent CTO:</strong> otvorte ho z <strong>Agentov</strong>, alebo sa s ním porozprávajte v kanáli projektu, v ktorom je.",
+      "<strong>Pracovné postupy tiketov:</strong> otvorte nástenku projektu, potom <strong>Nastaviť → Nastavenia nástenky… → Nastaviť s Projektovým manažérom</strong>.",
+      "<strong>Programátorské relácie:</strong> <strong>Dev</strong>, pod Projektmi v bočnom paneli. Rovnaká stránka relácie sa otvorí z <strong>Admin › Počítače</strong> → počítač → <strong>Relácie</strong> → <strong>Sledovať</strong>.",
+      "<strong>Spustite reláciu Codex sami:</strong> <strong>Dev</strong> → počítač pod <strong>Počítače</strong> → <strong>Nová relácia</strong>. Vidí ju iba osoba, ktorá počítač pripojila.",
+      "<strong>Kto smie používať počítač:</strong> <strong>Admin › Počítače</strong> → počítač → <strong>Agenti</strong> a <strong>Ľudia</strong>. Projekt vypisuje svoje počítače pod <strong>Nastavenia › Počítače</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Nainštalujte <strong>Nessie Computer</strong> na Mac, PC alebo počítač s Linuxom, na ktorom má práca bežať, a pripojte ho k svojmu tímu. <setup>Návod na nastavenie</setup> vás previedie celým postupom.",
+      "Na tom počítači nainštalujte a prihláste sa do programátorských asistentov, ktorých majú agenti používať — Claude Code, Codex alebo iný nástroj príkazového riadku — pod tým istým účtom, pod ktorým beží Nessie Computer. Na macOS a Linuxe terminálové relácie tiež potrebujú tmux.",
+      "V Nessie Computer na tom počítači otvorte <strong>Prístup</strong> a pridajte priečinok projektu pod <strong>Priečinky</strong>. Claude Code, Codex a T3 Code môžu bežať hneď; každý iný program sa vás na počítači najprv opýta.",
+      "Potrebujete projekt s nástenkou pre prácu. Ktorýkoľvek člen projektu môže meniť jeho nastavenia nástenky."
+    ]
+  },
+  "cto": {
+    "title": "Nastavte agenta CTO",
+    "intro": "CTO je bežný agent Nessie, ktorého vytvoríte a pomenujete; Nessie vám ho nenainštaluje. Zadajte mu úlohu obyčajnými slovami a bude s vami plánovať, písať tikety a robiť programátorskú prácu.",
+    "steps": [
+      "Otvorte <strong>Agentov</strong>, vyberte <strong>Nový agent</strong> a opíšte úlohu <strong>Dizajnérovi agentov</strong> — napríklad „CTO, ktoré premení naše plány na tikety na nástenke Web a postaví ich na našom stavebnom Macu.“",
+      "Pridajte agenta do kanála projektu, aby mohol čítať nástenku a rozprávať sa tam s tímom.",
+      "Na stránke počítača otvorte <strong>Agenti</strong> a zapnite CTO. Zmeny sa uložia hneď.",
+      "Požiadajte ho o plán vo svojej konverzácii alebo v kanáli projektu. Môže vytvárať tikety, písať ich popisy a kontrolné zoznamy, označovať ich štítkami a dávať ich do správneho stĺpca."
+    ],
+    "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Dizajnéra agentov alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač."
+  },
+  "tickets": {
+    "title": "Pošlite tikety na počítač",
+    "intro": "Pracovný postup tiketov hovorí agentovi, ktoré tikety má spracovať, ako ich spracovať a kedy skončiť. Projektový manažér ho nastaví s vami.",
+    "steps": [
+      "Otvorte nástenku a potom <strong>Nastaviť → Nastavenia nástenky…</strong> a stlačte <strong>Nastaviť s Projektovým manažérom</strong>.",
+      "Povedzte Projektovému manažérovi, čo sa má diať — napríklad „Keď je tiket priradený CTO, zostav ho na počítači, otvor pull request a presuň tiket do Kontroly.“ Nastaví pracovný postup a prečíta vám ho nahlas.",
+      "Priraďte tiket CTO alebo ho presuňte do stĺpca, z ktorého pracovný postup preberá. Práca sa tam začne: stĺpec zobrazuje <strong>Pracovný postup agenta: CTO</strong> a tiket zobrazuje agenta, jeho stav a kedy začal.",
+      "Agent otvorí programátorskú reláciu na jednom z počítačov, ktoré smie používať. Hneď sa zobrazí v <strong>Dev</strong>."
+    ],
+    "rules": "Nová práca sa začína iba vtedy, keď osoba priradí tiket alebo ho presunie do stĺpca prevzatia. Tikety, ktoré agent vytvorí alebo presunie sám, prácu nespúšťajú, takže plán, ktorý napíše CTO, čaká na vás. Presun tiketu do Hotovo — alebo do koncového stĺpca, ktorý pomenuje pracovný postup — ukončí prácu. Pracovný postup môžete nastaviť aj zo stránky agenta: <strong>Spúšťače → Nový spúšťač → Zmena tiketu</strong>.",
+    "computers": "Každý beh sa ponúkne každému dostupnému počítaču, ktorý agent smie používať. Ak žiadny nie je online, agent môže vybrať iný alebo sa neskôr vrátiť, ako hovorí jeho pracovný postup. Vo svojej súkromnej konverzácii s CTO ho môžete tiež jednoducho požiadať, aby niečo urobilo na jednom z jeho počítačov; tiket nie je potrebný."
+  },
+  "dev": {
+    "title": "Sledujte a odpovedajte v Dev",
+    "intro": "<strong>Dev</strong> vypisuje programátorskú prácu na každom počítači, ku ktorému máte prístup: prácu, ktorú agenti spustili, a prácu, ktorú ste spustili sami. Otvorte reláciu a uvidíte jej konverzáciu, a pri obyčajnom okne príkazov jeho živú obrazovku.",
+    "sections": "Zoznam má štyri časti. <strong>Počítače</strong> ukazuje každý stroj a to, koľko vašej práce na ňom beží; otvorte ho a uvidíte jeho odčítania a na vlastných počítačoch aj limity Claude Code a Codex. <strong>Aktívne relácie</strong> sú to, čo beží, s čímkoľvek, čo potrebuje najprv vás. <strong>Nečinné relácie</strong> a <strong>Ukončené relácie</strong> sa spúšťajú zložené.",
+    "rollout": "Dev sa postupne sprístupňuje tímom. Ak ho ešte nevidíte vo svojom bočnom paneli, otvorte <strong>Admin › Počítače</strong>, vyberte počítač a potom <strong>Relácie → Sledovať</strong>: je to tá istá stránka, s rovnakými tlačidlami."
+  },
+  "start": {
+    "title": "Spustite reláciu Codex sami",
+    "intro": "Na to, aby ste dali Codex do práce, nepotrebujete tiket. Osoba, ktorá pripojila počítač, na ňom môže spustiť reláciu Codex z Dev a váš osobný asistent ju spustí za vás.",
+    "steps": [
+      "Otvorte <strong>Dev</strong> a potom počítač pod <strong>Počítače</strong>.",
+      "Stlačte <strong>Nová relácia</strong> v hornej časti stránky.",
+      "Vyberte <strong>Priečinok</strong> — priečinky, ktoré ste pridali v <strong>Prístupe</strong> Nessie Computer — a ak je práca hlbšie v ňom, <strong>Podpriečinok</strong>, napríklad <code>apps/web</code>.",
+      "Opíšte úlohu pod <strong>Čo má Codex urobiť?</strong> a stlačte <strong>Spustiť</strong>.",
+      "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."
+    ],
+    "assistant": "Vaša požiadavka sa zobrazí v konverzácii s Osobným asistentom ako vaša vlastná správa a asistent tam odpovedá. Ak najprv potrebuje vaše schválenie, dialóg to povie a odkáže na konverzáciu. Ak sa Codex nespustil, dialóg povie prečo a asistent to vysvetlí v konverzácii.",
+    "before": "Váš Osobný asistent musí mať na počítači povolenie: na stránke počítača otvorte <strong>Agenti</strong> a zapnite ho. Ak chýba <strong>Nová relácia</strong>, stránka namiesto toho povie prečo — napríklad že počítač je offline alebo pozastavený, alebo že Codex na ňom nie je nastavený."
+  },
+  "answer": {
+    "title": "Odpovedajte na to, čo relácia pýta",
+    "intro": "Programátorskí asistenti sa zastavia a pred spustením príkazu, zmenou súborov, použitím nástroja, potrebou odpovede alebo kľúča sa opýtajú. Každá otázka je karta na konci konverzácie reláciu.",
+    "steps": [
+      "Otvorte reláciu z <strong>Aktívnych relácií</strong>. Jej riadok hovorí <strong>Potrebuje schválenie</strong>, <strong>Má otázku</strong> alebo <strong>Žiada tajomstvo</strong>.",
+      "Prečítajte kartu: presný príkaz a priečinok, súbory s <strong>Zobraziť zmeny</strong>, alebo otázku.",
+      "Stlačte jedno z tlačidiel, ktoré asistent ponúka. Karta hovorí, kedy počítač prijal vašu odpoveď.",
+      "Ak chcete namiesto toho zasiahnuť, napíšte do poľa správy a stlačte <strong>Odoslať</strong>. Kým čaká schválenie, tlačidlo hovorí <strong>Odmietnuť a odoslať</strong>: odmietne žiadosť a asistentovi dá vašu správu ako jeho ďalší pokyn."
+    ],
+    "headers": {
+      "asks": "Keď sa pýta na",
+      "answer": "Môžete"
+    },
+    "rows": [
+      {
+        "asks": "Spustenie príkazu",
+        "answer": "<strong>Schváliť</strong>, <strong>Schváliť pre túto reláciu</strong>, <strong>Odmietnuť</strong> alebo <strong>Zastaviť krok</strong>"
+      },
+      {
+        "asks": "Zmena súborov",
+        "answer": "Skontrolujte ich cez <strong>Zobraziť zmeny</strong>, potom odpovedzte ako pri príkaze"
+      },
+      {
+        "asks": "Použitie nástroja",
+        "answer": "<strong>Povoliť</strong>, <strong>Povoliť pre túto reláciu</strong> alebo <strong>Odmietnuť</strong>"
+      },
+      {
+        "asks": "Odpovedanie na otázky",
+        "answer": "Vyberte alebo napíšte odpoveď, pohybujte sa cez <strong>Predchádzajúca</strong> a <strong>Ďalšia</strong>, potom <strong>Odoslať</strong>"
+      },
+      {
+        "asks": "Tajomstvo, napríklad API kľúč",
+        "answer": "Vložte ho do jeho vlastného poľa a uložte. Ide priamo na počítač, nikdy sa neobjaví v konverzácii a Nessie ho neuchováva"
+      }
+    ],
+    "alerts": "Dozviete sa o tom, keď ste inde: upozornenie s <strong>Otvoriť reláciu</strong>, keď je Nessie otvorené, a záznam vo vašom zvončeku, keď relácia na vašom počítači čaká na vás, dokončí krok, zlyhá alebo sa zatvorí. <strong>Nastavenia › Upozornenia › Programátorské relácie</strong> zapína alebo vypína push upozornenia na vašich zariadeniach."
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "headers": {
+      "word": "Na obrazovke",
+      "meaning": "Čo to znamená"
+    },
+    "rows": [
+      {
+        "word": "Potrebuje vás",
+        "meaning": "Relácia čaká na vašu odpoveď alebo na vašu ďalšiu správu."
+      },
+      {
+        "word": "Beží",
+        "meaning": "Spúšťa sa alebo pracuje. Nič netreba robiť."
+      },
+      {
+        "word": "Nečinná",
+        "meaning": "Uložená konverzácia, ktorej živý stav počítač nevidí, často spustená mimo Nessie."
+      },
+      {
+        "word": "Ukončená",
+        "meaning": "Prerušená, zlyhaná alebo zatvorená."
+      },
+      {
+        "word": "Čaká na schválenie v Codex",
+        "meaning": "Otázka patrí do vlastného okna programu na tom počítači. Odpovedzte na ňu tam."
+      },
+      {
+        "word": "spustená mimo Nessie",
+        "meaning": "Vy alebo niekto iný spustil túto reláciu priamo na počítači."
+      },
+      {
+        "word": "Iba na čítanie",
+        "meaning": "Relácia je s vami zdieľaná. Odpovedať alebo posielať vstup môže iba osoba, ktorá počítač pripojila."
+      },
+      {
+        "word": "Pozastavené na počítači",
+        "meaning": "Jeho vlastník ju pozastavil v Nessie Computer. Práca čaká, kým ju tam obnoví."
+      },
+      {
+        "word": "Vypnuté",
+        "meaning": "Pozastavené v Nessie. Agenti ho nemôžu používať, kým ho niekto znova nezapne."
+      },
+      {
+        "word": "Neodpovedá",
+        "meaning": "Počítač spí alebo Nessie Computer nebeží. Odpovede čakajú, kým sa znova pripojí."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Relácie Claude Code a Codex, ktoré už sú na vašom počítači",
+    "text": "Nessie tiež nájde konverzácie Claude Code a Codex, ktoré ste spustili sami na pripojenom počítači. V Dev sa zobrazujú označené <strong>spustená mimo Nessie</strong>, zvyčajne pod Nečinná, pretože počítač nie vždy vie, či pracujú. Agenti s prístupom k tomuto počítaču ich môžu čítať a posielať im správy.",
+    "switch": "Prepínač je na počítači: v Nessie Computer <strong>Prístup → Programátorskí asistenti → Nechať agentov čítať a posielať správy vašim konverzáciám Claude Code a Codex</strong>. Vypnutie ich nechá bežať.",
+    "send": "Posielanie do nich je experimentálne: <strong>Zaradiť pre Codex</strong> pridá vašu správu do frontu Codex a <strong>Poslať do Claude</strong> dosiahne reláciu Claude Code nastavenú na prijímanie správ z Nessie. Nessie nedokáže potvrdiť, kedy ich ktorýkoľvek z nich prečíta. Požiadavka čakajúca v takom programe sa vybaví v tom programe."
+  },
+  "sharing": {
+    "title": "Zdieľajte počítač",
+    "intro": "Počítač je spočiatku iba váš. Zdieľajte ho zo stránky v <strong>Admin › Počítače</strong>, alebo z ponuky <strong>Prístup</strong> vedľa neho v zozname.",
+    "steps": [
+      "Na karte <strong>Ľudia</strong> zapnite <strong>Všetci v</strong> vašom tíme, alebo vyberte <strong>Pridať ľudí</strong> a každému dajte <strong>Môže používať</strong> alebo <strong>Správca</strong>.",
+      "Pod <strong>Projekty</strong> vyberte <strong>Pridať projekt</strong>, aby členovia jeho projektu mohli počítač používať na prácu tohto projektu.",
+      "Na karte <strong>Agenti</strong> zapnite každého agenta, ktorý ho smie používať."
+    ],
+    "who": "Ľudia, ktorí môžu počítač používať, môžu spustiť ktoréhokoľvek agenta povoleného na ňom, na svoju vlastnú prácu. <strong>Správca</strong> navyše spravuje jeho agentov, zdieľanie a životný cyklus. Zdieľanie s tímom alebo projektom tiež umožňuje správcom tímu ho spravovať. Používanie počítača neotvára na ňom konverzácie nikoho iného.",
+    "drive": "Každá relácia na počítači beží ako osoba, ktorá ho pripojila. Tá osoba odpovedá na jeho žiadosti, posiela mu vstup a relácie zatvára. Ľudia, s ktorými je relácia zdieľaná, môžu čítať konverzáciu a karty, bez tlačidiel."
+  },
+  "pause": {
+    "title": "Pozastavte alebo vypnite počítač",
+    "headers": {
+      "action": "Akcia",
+      "where": "Kde",
+      "effect": "Čo to robí"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pozastaviť</strong> / <strong>Obnoviť</strong>",
+        "where": "Nessie Computer, v ponuke lišty alebo v oblasti upozornení",
+        "effect": "Agenti na tomto počítači nespustia nič nové. Práca, ktorá už začala, sa dokončí. Nessie zobrazí <strong>Pozastavené na počítači</strong>. Môžete pozastaviť jeden tím alebo všetky."
+      },
+      {
+        "action": "<strong>Vypnúť na chvíľu</strong> / <strong>Zapnúť</strong>",
+        "where": "Nessie, ponuka počítača <strong>Vypnúť alebo odstrániť</strong>",
+        "effect": "Nessie počítaču nepošle žiadnu prácu, kým ho znova nezapnete."
+      },
+      {
+        "action": "<strong>Odpojiť</strong> alebo <strong>Odstrániť z Nessie</strong>",
+        "where": "Nessie, rovnaká ponuka",
+        "effect": "Natrvalo ukončí pripojenie. Ak ho chcete znova používať, pripojte počítač znova."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "<strong>Programy bežia ako vy.</strong> Programátorský asistent, ktorého spustí agent, beží pod účtom vlastníka počítača, s jeho súbormi a prihláseniami. Pravidlá programov v Nessie Computer rozhodujú, ktoré programy môžu začať; ďalej neobmedzujú, čo program robí.",
+      "<strong>Pravidlá žijú na počítači.</strong> Priečinky, programy, webové stránky a lokálne aplikácie sa nastavujú v Nessie Computer a nikde inde. Nessie rozhoduje, ktorí ľudia a agenti v tíme môžu počítač používať.",
+      "<strong>Terminály sa sledujú, do nich sa nepíše.</strong> Obyčajné okno príkazov zobrazuje svoju živú obrazovku v Nessie; nikto doňho z Nessie nemôže písať.",
+      "<strong>Každý tím stojí samostatne.</strong> Počítač pripojený k jednému tímu sa nikdy neobjaví v inom, ani pre tú istú osobu.",
+      "<strong>Sledovanie nič nespúšťa.</strong> Otvorenie relácie ju iba číta. Iba osoba, ktorá počítač pripojila, môže stlačiť <strong>Zavrieť</strong>."
+    ],
+    "more": "Ako Nessie Computer udržiava stroj v bezpečí, pozri <computers>Nessie Computer</computers>. Na inštaláciu pozri <setup>Nastavenie Nessie Computer</setup>. Pre širší obraz si prečítajte <article>Vývoj softvéru s Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Programátorská relácia v Dev: zoznam relácií vľavo a vpravo Claude Code žiada spustiť testy projektu, s tlačidlami Schváliť, Schváliť pre túto reláciu, Odmietnuť a Zastaviť krok.",
+      "caption": "Relácia čaká na schválenie. Karta zobrazuje presný príkaz a priečinok, v ktorom beží."
+    },
+    "phone": {
+      "alt": "Rovnaká karta schválenia na telefóne, s príkazom a štyrmi tlačidlami.",
+      "caption": "Rovnaká odpoveď z telefónu."
+    },
+    "people": {
+      "alt": "Karta Ľudia počítača v Nessie: prepínač pre všetkých v tíme, vlastník a osoba s Môže používať, a projekt.",
+      "caption": "Ľudia rozhodujú, kto smie počítač používať; Agenti rozhodujú, ktorí agenti."
+    }
+  }
+}

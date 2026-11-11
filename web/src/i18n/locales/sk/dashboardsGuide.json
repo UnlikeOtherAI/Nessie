@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia dashboardy",
+    "text": [
+      "Dashboard zobrazuje živé čísla zo služieb, ktoré projekt pripája, a z vlastných tiketov projektu: pády za deň, otvorené problémy, koľko práce sa každý týždeň dokončilo. Pripojené dáta sa môžu obnovovať podľa plánu, každý widget hovorí, ako staré sú jeho čísla, a všetci v projekte čítajú ten istý dashboard, takže nikto nemusí znova zostavovať report, aby odpovedal na tú istú otázku."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Dashboardy</strong>. Stránka vypisuje dashboardy projektu, nad zoznamom je <strong>Hľadať dashboardy</strong>.",
+      "<strong>Prehľad</strong> projektu má dlaždicu <strong>Dashboardy</strong>, ktorá otvorí ten istý zoznam, a jednu živú dlaždicu pre každý dashboard s jeho názvom pod ňou. Vyberte dlaždicu a otvorte daný dashboard.",
+      "V konverzácii sa dashboard, ktorý agent zobrazí, objaví ako malý živý náhľad v správe. Vyberte náhľad a dashboard sa otvorí vedľa konverzácie; pozri <share>Zdieľanie v konverzácii</share>.",
+      "Na otvorenom dashboarde otvorí <strong>Dizajnér dashboardov</strong> konverzáciu, v ktorej sa dashboard vytvára a mení."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Potrebujete projekt; pozri <projects>Projekty</projects>. Členovia projektu a vlastníci a správcovia organizácie v ňom môžu vytvoriť dashboard.",
+      "Pre čísla z inej služby mať pripravenú webovú adresu API tej služby a, ak ju služba vyžaduje, token. Dashboard z vlastných tiketov projektu nepotrebuje ani jedno."
+    ]
+  },
+  "build": {
+    "title": "Vytvorte ho s Dizajnérom dashboardov",
+    "text": [
+      "Dizajnér dashboardov je agent, ktorý zostavuje dashboardy. Opíšete, čo chcete sledovať; nájde dáta a rozloží widgety."
+    ],
+    "steps": [
+      "Otvorte <strong>Dashboardy</strong> projektu a vyberte <strong>Opýtať sa Dizajnéra dashboardov</strong>. V projekte bez dashboardov to isté urobí <strong>Začať chat o dashboarde</strong>. Nový dashboard sa otvorí s konverzáciou Dizajnéra dashboardov vedľa.",
+      "Povedzte obyčajnými slovami, čo chcete vidieť a odkiaľ čísla pochádzajú. Napríklad: „Ukáž pády za deň a najčastejšie otvorené problémy z nášho sledovania chýb na https://errors.example.com/api“, alebo „Koľko tiketov sme každý týždeň tohto štvrťroka dokončili?“",
+      "Dizajnér dashboardov prečíta dáta, skontroluje, čo vrátili, zostaví dashboard a dá mu názov. Keď potrebuje niečo od vás, opýta sa.",
+      "Keď je dashboard hotový, Dizajnér dashboardov ho zobrazí v konverzácii ako živý náhľad a povie, čo zostavil. Dashboard vedľa konverzácie sa dopĺňa, ako sa pridáva každý widget.",
+      "Ak chcete čokoľvek zmeniť, povedzte to v tej istej konverzácii: „urob trend vyšší“, „daj tabuľky vedľa seba“, „pridaj kartu pre otvorené problémy“. Dashboard sa mení na mieste."
+    ],
+    "after": [
+      "Môžete tiež priložiť súbor CSV, JSON alebo Excel a požiadať o dashboard z neho. Importovaný súbor sa neobnovuje: dashboard zobrazuje súbor taký, aký bol, keď ste ho priložili.",
+      "Konverzácia patrí k dashboardu. Jeho nadpis hovorí <strong>Zdieľané so všetkými, ktorí majú prístup k tomuto dashboardu</strong>: všetci ho môžu čítať a písať doň. Kedykoľvek ju znova otvoríte cez <strong>Dizajnér dashboardov</strong> v hornej časti dashboardu.",
+      "Kým je zapnuté <strong>Sledovať zmeny</strong>, dashboard obrysuje widgety, ktoré sa práve zmenili, a posunie sa k prvému z nich. Vypnite to v hornej časti dashboardu, ak chcete zostať na mieste."
+    ]
+  },
+  "widgets": {
+    "title": "Čo môže dashboard zobraziť",
+    "text": [
+      "Dashboard sa skladá z widgetov a každý druh odpovedá na jednu otázku. Požiadajte o ne týmito slovami alebo vlastnými."
+    ],
+    "items": [
+      "<strong>Číselná karta</strong>: aké je číslo teraz. Karta môže tiež ukázať, o koľko sa zmenilo oproti skoršiemu obdobiu, malú čiaru trendu pod číslom, ikonu a riadok podrobností. Zmena je zelená, keď je to dobrá správa, a červená, keď nie je, takže pokles chýb sa zobrazí na zeleno.",
+      "<strong>Trend</strong>: ako sa číslo vyvíjalo v čase, nakreslené ako čiara, ako vyplnená plocha alebo ako jeden stĺpec pre každé obdobie, napríklad deň.",
+      "<strong>Rozdelenie</strong>: ako sa číslo rozkladá do kategórií, ako zoradené stĺpce s napísaným každým názvom a hodnotou.",
+      "<strong>Zloženie</strong>: podiel, ktorý každá kategória tvorí, ako kruh.",
+      "<strong>Cieľ</strong>: ako blízko je aktuálna hodnota k svojmu cieľu.",
+      "<strong>Korelácia</strong>: ako spolu súvisia dve merania, ako graf bodov.",
+      "<strong>Tabuľka</strong>: samotné záznamy. Bunka môže byť odkaz, ktorý otvorí záznam v novej karte, farebný štítok stavu, alebo číslo s pruhom vedľa, ktorý ukazuje jeho veľkosť voči najväčšej v stĺpci. Tabuľka, ktorá obsahuje viac riadkov, než zobrazuje, povie, koľko ďalších je.",
+      "<strong>Stav</strong>: či je niečo <strong>V poriadku</strong>, <strong>Varovanie</strong> alebo <strong>Zlyhalo</strong>, a od kedy."
+    ],
+    "after": [
+      "Dizajnér dashboardov môže tiež na vrch dashboardu umiestniť krátku poznámku a vedľa nadpisu widgetu malý štítok stavu."
+    ]
+  },
+  "arrange": {
+    "title": "Usporiadajte ho sami",
+    "steps": [
+      "Otvorte dashboard a vyberte <strong>Upraviť</strong>. Pozadie sa zmení na bodkovanú mriežku.",
+      "Widget presuniete ťahaním za jeho horný okraj. Widgety zapadajú do mriežky a ostatné sa posunú, aby urobili miesto.",
+      "Veľkosť widgetu zmeníte ťahaním za jeho pravý okraj, spodný okraj alebo pravý dolný roh. Každý druh widgetu má najmenšiu a najväčšiu veľkosť.",
+      "Vyberte <strong>Hotovo</strong>."
+    ],
+    "after": [
+      "Usporiadanie sa uloží na konci každého ťahania alebo zmeny veľkosti: riadok pod nadpisom hovorí <strong>Ukladá sa…</strong>, potom <strong>Uložené</strong>. <strong>Hotovo</strong> iba ukončí úpravy, takže nie je čo uložiť ani zahodiť. Ak niekto iný dashboard zmenil, kým ho usporadúvate, riadok hovorí <strong>Práve teraz upravil niekto iný</strong> a dashboard sa znova načíta s jeho zmenou.",
+      "Dashboard si drží samostatné usporiadanie pre široké, stredné a telefónne obrazovky. Usporiadate ten, ktorý práve vidíte.",
+      "<strong>História</strong> otvorí <strong>Verzie</strong>, zoznam zmien dashboardu: kedy sa každá urobila, čo sa zmenilo a či ju urobil agent. Jedno sedenie prerovnávania sa počíta ako jedna verzia. Zoznam je záznam; nemá ovládací prvok na návrat k starším verziám.",
+      "Dashboard otvorený vedľa konverzácie sa usporadúva rovnako, s <strong>Upraviť rozloženie</strong> a <strong>Hotovo</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Pridajte widget sami",
+    "text": [
+      "Widgety môžete pridávať ručne do ľubovoľného dashboardu, ktorý môžete meniť. Ak chcete začať od nuly, v <strong>Dashboardoch</strong> projektu vyberte <strong>Prázdny dashboard</strong>; nový dashboard sa otvorí a hovorí <strong>Zatiaľ žiadne widgety</strong>."
+    ],
+    "steps": [
+      "Vyberte <strong>Upraviť</strong> a potom <strong>Pridať widget</strong>. Na dashboarde bez widgetov <strong>Pridať widget sami</strong> urobí oboje.",
+      "Panel <strong>Pridať widget</strong> vypisuje osem druhov, každý s otázkou, na ktorú odpovedá: napríklad <strong>Číselná karta</strong> s „Aké je číslo teraz?“. Vyberte jeden. <strong>← vybrať iný druh</strong> vás vráti na zoznam.",
+      "Widgetu dajte <strong>Názov</strong> a vyberte jeho <strong>Zdroj dát</strong> z už pripojených zdrojov.",
+      "Vyberte stĺpce, ktoré widget číta. Panel pýta len to, čo daný druh potrebuje, a ponúka iba stĺpce správneho typu: <strong>Hodnotu</strong>; pre trend jeho <strong>Časovú os</strong>; pre rozdelenie alebo zloženie jeho <strong>Kategóriu</strong>; pre cieľ <strong>Aktuálnu hodnotu</strong> a <strong>Cieľovú hodnotu</strong>; pre koreláciu <strong>Hodnotu X</strong> a <strong>Hodnotu Y</strong>; pre stav <strong>Stĺpec stavu</strong>. Tabuľka berie prvých šesť stĺpcov zdroja.",
+      "Pre číselnú kartu vyberte <strong>Ikonu karty</strong>, ak ju chcete. Nastavte <strong>Tón</strong> na <strong>Neutrálny</strong>, <strong>Zvýraznený</strong>, <strong>Informačný</strong>, <strong>Úspešný</strong>, <strong>Varovanie</strong> alebo <strong>Nebezpečný</strong>, keď farba má niečo povedať o čísle.",
+      "Vyberte <strong>Pridať widget</strong>. Widget sa objaví na spodku dashboardu; presuňte ho tam, kam patrí."
+    ],
+    "after": [
+      "Panel pridá widget v jeho najjednoduchšej podobe a používa zdroje, ktoré už existujú. Ak chcete pripojiť nový zdroj, zmeniť alebo odstrániť widget, alebo pridať porovnanie so skoršim obdobím, čiaru trendu na karte, stĺpce namiesto čiary alebo štítky stavu v tabuľke, opýtajte sa Dizajnéra dashboardov."
+    ]
+  },
+  "upToDate": {
+    "title": "Udržujte to aktuálne",
+    "text": [
+      "Pripojená služba sa môže znova čítať podľa plánu. Povedzte Dizajnérovi dashboardov, ako často: „obnovuj čísla chýb každých 15 minút“. Zdroj bez plánu si ponechá čísla z posledného čítania. Každý widget ukazuje, kedy boli jeho čísla načítané, a keď sú príliš staré, hovorí <strong>Zastaralé</strong>.",
+      "Pri práci, ktorá je viac než čítanie služby znova, napríklad počítanie dokončených tiketov týždňa každý pondelok a aktualizácia dashboardu, požiadajte Dizajnéra dashboardov v konverzácii dashboardu o naplánovanú aktualizáciu a povedzte, čo má urobiť a kedy.",
+      "Naplánované aktualizácie sú uvedené v sekcii <strong>Spúšťače</strong> konverzácie, pod <strong>Plány</strong>, každá s pokynmi. Zoznam je iba na čítanie. Ak chcete aktualizáciu, ktorú ste si vyžiadali, zmeniť alebo zrušiť, opýtajte sa v konverzácii.",
+      "Naplánovaná aktualizácia beží s prístupom osoby, ktorá o ňu požiadala, a pred každým spustením sa overuje znova."
+    ]
+  },
+  "token": {
+    "title": "Pripojte službu, ktorá vyžaduje token",
+    "steps": [
+      "Povedzte Dizajnérovi dashboardov, akú službu chcete a že potrebuje token. Token do konverzácie nevkladajte.",
+      "Dizajnér dashboardov nastaví pripojenie a potom zverejní kartu so zamknutým poľom pre token.",
+      "Vložte token do poľa a odošlite kartu. Pole zobrazuje bodky, ako píšete."
+    ],
+    "after": [
+      "Token ide priamo do pripojenia. Už sa nikdy nezobrazí: ani vám, ani Dizajnérovi dashboardov, ani nikomu, kto číta konverzáciu, ktorá zaznamenáva iba to, že token bol zadaný. Ak chcete token nahradiť, požiadajte Dizajnéra dashboardov o novú kartu."
+    ]
+  },
+  "share": {
+    "title": "Zdieľajte ho v konverzácii",
+    "text": [
+      "Dizajnér dashboardov môže zobraziť dashboard v konverzácii v projekte, ktorému dashboard patrí. Každý, kto číta, vidí malý živý náhľad v správe, s rovnakými widgetmi a rovnakými číslami ako celý dashboard.",
+      "Vyberte náhľad a dashboard sa otvorí v plnej veľkosti vedľa konverzácie, ktorá zostáva použiteľná vedľa neho. Pod dashboardom <strong>Poznámky k zdrojom</strong> vypisuje, odkiaľ dáta pochádzajú. <strong>Zavrieť pracovný priestor dashboardu</strong> ho zatvorí; na telefóne sa vráťte späť a vrátite sa do konverzácie.",
+      "Zobrazenie dashboardu nikomu nedá prístup, ktorý nemal. Náhľad načíta dashboard pre každého čitateľa zvlášť, takže niekto, kto dashboard nemôže otvoriť, namiesto neho vidí <strong>Dashboard nie je dostupný — možno už nemáte prístup.</strong> a žiadne z jeho čísel."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Živé</strong>, s časom: čísla sú aktuálne. Čas je, kedy boli naposledy načítané, napríklad „práve teraz“ alebo „pred 5 min“. Úzka karta zobrazuje len farebnú bodku; ukážte na ňu, aby ste prečítali slová.",
+      "<strong>Zastaralé</strong>, s časom: čísla sú staršie, než by mali byť, pretože zdroj sa príliš dlho neobnovil. Sú stále posledné načítané a widget je stlmený.",
+      "<strong>Snímka</strong>, s časom: kópia čísel tak, ako boli v tom okamihu. Snímka sa neaktualizuje.",
+      "<strong>Nevrátili sa žiadne dáta</strong>: posledné obnovenie prebehlo a služba neposlala žiadne riadky.",
+      "<strong>Obnovenie zlyhalo</strong>, s časom: posledné obnovenie nefungovalo a widget zobrazuje čísla z uvedeného času. <strong>Skúsiť znova</strong> to skúsi znova.",
+      "<strong>Dáta nie sú dostupné</strong>: obnovenie nefungovalo a nie sú k dispozícii žiadne skoršie čísla.",
+      "<strong>Čaká na prvé obnovenie</strong>: zdroj ešte nič nenačítal.",
+      "<strong>Tieto dáta nemôžete vidieť</strong>: dashboard môžete otvoriť, ale nemáte prístup k dátam za týmto widgetom. Opýtajte sa vlastníka dashboardu.",
+      "<strong>Tento widget nemožno zobraziť</strong>: Nessie nedokáže z jeho dát v súčasnom stave nakresliť widget, napríklad preto, že služba teraz vracia iné stĺpce.",
+      "<strong>V poriadku</strong>, <strong>Varovanie</strong>, <strong>Zlyhalo</strong>, <strong>Neznáme</strong>: čo hovorí widget stavu. <strong>Neznáme</strong> znamená, že služba vrátila hodnotu, pre ktorú widget nemá význam.",
+      "<strong>Sledovať zmeny</strong>: obrysuje widgety, ktoré sa práve zmenili, a posunie sa k prvému.",
+      "<strong>vytvoril agent</strong>: v zozname dashboardov ten, ktorý vytvoril agent."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Dashboard patrí jednému projektu. Členovia projektu a vlastníci a správcovia organizácie ho môžu otvoriť aj jeho konverzáciu. Nikto v inom tíme ho nevidí.",
+      "Meniť dashboard môže osoba, ktorá ho vytvorila, a vlastníci a správcovia organizácie.",
+      "Keď sa projekt archivuje, jeho dashboardy sa dajú stále čítať, ale nikto ich nemôže upravovať a uchovávajú dáta, ktoré mali, kým sa projekt neobnoví.",
+      "Dashboard sa skladá len z ôsmich druhov widgetov. Nemôže spúšťať vlastný kód, načítať iné webové stránky ani mať vlastné farby a štýl; farby pochádzajú zo súpravy Nessie.",
+      "Dashboard vymažete tak, že vyberiete <strong>Upraviť</strong>, potom <strong>Odstrániť dashboard</strong> a potvrdíte. Tým sa natrvalo odstráni dashboard, jeho zdieľaná konverzácia a jeho naplánované aktualizácie. Tlačidlo je k dispozícii iba osobám, ktoré ho môžu odstrániť."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Dashboard s názvom Spoľahlivosť. Naprieč vrchom beží poznámka. Pod ňou sú štyri číselné karty: udalosti chýb a pády, každá s malou čiarou trendu pod číslom, potom otvorené problémy a vydania s chybami. Pod kartami stĺpcový graf pádov za deň vedľa zoradených stĺpcov chýb podľa projektu. Dole začínajú dve tabuľky: najčastejšie otvorené problémy s pruhom vedľa počtu udalostí a nové a regresované problémy s farebným štítkom stavu v každom riadku.",
+      "caption": "Dashboard zostavený Dizajnérom dashboardov: poznámka, štyri číselné karty, trend, rozdelenie a dve tabuľky."
+    },
+    "phone": {
+      "alt": "Ten istý dashboard Spoľahlivosť na telefóne, v jednom stĺpci: poznámka, potom číselné karty udalostí chýb a pádov, každá s čiarou trendu, a pre otvorené problémy a vydania s chybami.",
+      "caption": "Na telefóne sa widgety skladajú v jednom stĺpci."
+    }
+  }
+}
