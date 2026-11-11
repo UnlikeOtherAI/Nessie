@@ -1,0 +1,87 @@
+{
+  "intro": "Is-sinkronizzazzjoni tal-folder iżżomm kopja tad-dokumenti tat-tim tiegħek f’folder fuq il-kompjuter tiegħek stess. Ibdel fajl hemmhekk u Nessie jirċievi l-bidla; ibdlu f’Nessie u l-folder isegwi. Uża dan biex taħdem fl-apps tas-soltu tiegħek, jew biex iżżomm id-dokumenti tiegħek lesti mingħajr konnessjoni.",
+  "sections": {
+    "where": {
+      "title": "Fejn issibha",
+      "items": [
+        "Fuq il-kompjuter tiegħek: l-app <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "F’Nessie: <strong>Admin</strong> → <strong>Computers</strong> → il-kompjuter tiegħek → <strong>Sync</strong>.",
+        "F’Documents, nota fil-qiegħ tal-iskrin tgħid <strong>Synced to</strong> il-kompjuter tiegħek, jew li s-sinkronizzazzjoni teħtieġek. Agħfasha biex tiftaħ il-paġna Sync."
+      ]
+    },
+    "before": {
+      "title": "Qabel ma tibda",
+      "items": [
+        "Installa Nessie Computer fuq il-kompjuter u ikkonnettjah mal-kont tiegħek. Ara <computers>Set up Nessie Computer</computers>.",
+        "Il-kompjuter irid ikun tiegħek biss. Is-sinkronizzazzjoni ma tingħatax fuq kompjuter maqsum mat-tim."
+      ]
+    },
+    "turnOn": {
+      "title": "Ixgħelha",
+      "steps": [
+        "Fi Nessie Computer, iftaħ <strong>Documents</strong>.",
+        "Agħfas <strong>Choose folder…</strong> u agħżel fejn għandhom jitpoġġew id-dokumenti. Nessie jissuġġerixxi folder ta’ Nessie fil-folder Documents tiegħek.",
+        "Ixgħel <strong>Keep a copy of</strong> id-dokumenti tat-tim tiegħek <strong>on this computer</strong>. Jekk il-folder diġà fih fajls, l-app tistaqsi jekk għandhomx jiżdiedu ma’ Nessie.",
+        "Agħfas <strong>Allow in Nessie</strong>. Nessie jiftaħ il-paġna <strong>Sync</strong> tal-kompjuter tiegħek, li tgħid <strong>Waiting for you</strong>.",
+        "Aqra dak li tfisser l-permess, imbagħad agħfas <strong>Allow sync on this computer</strong>. L-ewwel kopja tibda; il-paġna turi <strong>Starting</strong>, imbagħad <strong>Syncing</strong>, imbagħad <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Il-permess jippermetti lis-sinkronizzazzjoni taġixxi bismek: tikkopja kull dokument li tista’ taqra f’dan it-tim, inklużi dawk sensittivi u ristretti, u tikteb lura l-bidliet tiegħek bl-aċċess tiegħek. Il-kopji fuq il-kompjuter mhumiex encrypted, għalhekk kull min jista’ juża dak il-kont tal-kompjuter jista’ jaqrahom."
+      ]
+    },
+    "what": {
+      "title": "X’hemm fil-folder",
+      "items": [
+        "<strong>Folders</strong> jidhru bħala folders, wieħed għal kull spazju u proġett li tista’ taqra, bid-dokumenti tiegħek stess taħt My Documents.",
+        "<strong>Fajls mgħobbija</strong> iżommu l-format oriġinali tagħhom, u jsinkronizzaw it-tnejn li huma meta tista’ teditjahom.",
+        "<strong>Dokumenti</strong> isiru fajls Markdown (.md) u jsinkronizzaw it-tnejn. Dokument b’formattar li fajl Markdown ma jistax iżommu jkun read-only fuq il-kompjuter.",
+        "<strong>Spreadsheets</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma read-only fuq il-kompjuter. Editjahom f’Nessie."
+      ],
+      "after": [
+        "Mhux ikkupjati: id-dokumenti tal-aġenti stess, dokumenti maqsuma miegħek wieħed wieħed, dokumenti arkivjati, links u shortcuts, u fajls akbar minn 5 GB. Spreadsheet ġdid jidher ladarba tiġi ssejvjata l-ewwel verżjoni tiegħu."
+      ]
+    },
+    "decide": {
+      "title": "Meta s-sinkronizzazzjoni teħtieġek",
+      "text": [
+        "Is-sinkronizzazzjoni ssolvi ħafna affarijiet waħedha. Meta ma tistax, il-paġna Sync tgħid <strong>Needs you</strong> u n-nota f’Documents tgħid li s-sinkronizzazzjoni teħtieġek."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — fajl inbidel f’żewġ postijiet fl-istess ħin. It-tnejn il-verżjonijiet jinżammu. Agħfas <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong>, jew <strong>Open document</strong> biex tarah l-ewwel.",
+        "<strong>Deletions waiting for you</strong> — ħafna fajls tħassru fuq il-kompjuter f’daqqa. Nessie jżomm dawn sakemm tagħżel <strong>Put the files back</strong> jew <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — dak li s-sinkronizzazzjoni solviet waħedha, bħal editjar ta’ fajl read-only miżmum ħdejh. Agħfas <strong>Dismiss</strong> ladarba taqra waħda."
+      ],
+      "after": [
+        "Nessie Computer għandu l-lista tiegħu stess <strong>Files to check</strong> għall-istess deċiżjonijiet, u jżomm fajls li s-sinkronizzazzjoni neħħiet taħt <strong>Deleted files</strong> għal 30 ġurnata."
+      ]
+    },
+    "stop": {
+      "title": "Ipawża jew itfi",
+      "items": [
+        "<strong>Pause</strong> iwaqqaf kollox li jiċċaqlaq bejn Nessie u l-kompjuter sakemm tagħfas <strong>Resume</strong>.",
+        "<strong>Turn off</strong> iwaqqaf is-sinkronizzazzjoni. Il-fajls diġà fuq il-kompjuter jibqgħu hemm; xejn ma jitħassar."
+      ]
+    },
+    "words": {
+      "title": "X’ifissru l-kliem",
+      "items": [
+        "<strong>Up to date</strong> — il-folder jaqbel ma’ Nessie.",
+        "<strong>Syncing</strong> — il-fajls qed jinġiebu għal-lum.",
+        "<strong>Needs you</strong> — xi ħaġa qed tistenna d-deċiżjoni tiegħek.",
+        "<strong>Paused</strong> — int ipawżajtha.",
+        "<strong>Stopped</strong> — is-sinkronizzazzjoni m’għadhiex tista’ taġixxi bismek, pereżempju għax l-aċċess tiegħek inbidel. Agħfas <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — il-kompjuter mhuwiex konness. Il-bidliet jistennew fiż-żewġ naħat.",
+        "<strong>Folder missing</strong> jew <strong>Disk full</strong> — issewwi fuq il-kompjuter u s-sinkronizzazzjoni tkompli."
+      ]
+    },
+    "good": {
+      "title": "Affarijiet utli li jridu jkunu magħrufa",
+      "items": [
+        "Is-sinkronizzazzjoni tkopri tim wieħed fil-ħin, u kull ma tista’ taqra fih. Ma tistax tagħżel folders individwali.",
+        "Fajls ma jistgħux jiċċaqilqu bejn spazji fil-folder sinkronizzat. Iċċaqilqhom f’Nessie minflok.",
+        "Sidien u amministraturi tal-organizzazzjoni jistgħu jaraw li kompjuter qed jissinkronizza u jitfuh, imma qatt ma jaraw l-ismijiet tal-fajls.",
+        "Għal kull ħaġa oħra dwar id-dokumenti, ara <documents>Documents</documents>."
+      ]
+    }
+  }
+}
