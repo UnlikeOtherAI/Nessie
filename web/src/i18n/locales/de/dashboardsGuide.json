@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Wofür Dashboards da sind",
+    "text": [
+      "Ein Dashboard zeigt Live-Kennzahlen aus den Diensten, die ein Projekt verbindet, und aus den eigenen Tickets des Projekts: Abstürze pro Tag, offene Probleme, wie viel Arbeit jede Woche abgeschlossen wurde. Verbundene Daten können nach Zeitplan aktualisiert werden, jedes Widget zeigt an, wie alt seine Zahlen sind, und alle im Projekt lesen dasselbe Dashboard. Niemand muss einen Bericht neu bauen, um dieselbe Frage zweimal zu beantworten."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Dashboards</strong>. Die Seite listet die Dashboards des Projekts auf, mit <strong>Dashboards durchsuchen</strong> über der Liste.",
+      "Die <strong>Übersicht</strong> des Projekts hat eine Kachel <strong>Dashboards</strong>, die dieselbe Liste öffnet, und pro Dashboard eine Live-Kachel mit seinem Namen darunter. Wählen Sie eine Kachel, um dieses Dashboard zu öffnen.",
+      "In einer Unterhaltung erscheint ein Dashboard, das ein Agent zeigt, als kleine Live-Vorschau in der Nachricht. Wählen Sie die Vorschau, um das Dashboard neben der Unterhaltung zu öffnen; siehe <share>In einer Unterhaltung teilen</share>.",
+      "Auf einem geöffneten Dashboard öffnet <strong>Dashboard Designer</strong> die Unterhaltung, in der das Dashboard gebaut und geändert wird."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Sie brauchen ein Projekt; siehe <projects>Projekte</projects>. Mitglieder des Projekts sowie Organisationsinhaber und Administratoren können darin ein Dashboard anlegen.",
+      "Für Zahlen aus einem anderen Dienst halten Sie die Webadresse von dessen API bereit und, falls der Dienst es verlangt, ein Token. Ein Dashboard mit den eigenen Tickets des Projekts braucht keines von beiden."
+    ]
+  },
+  "build": {
+    "title": "Mit dem Dashboard Designer erstellen",
+    "text": [
+      "Der Dashboard Designer ist ein Agent, der Dashboards baut. Sie beschreiben, was Sie beobachten möchten; er findet die Daten und ordnet die Widgets an."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Dashboards</strong> des Projekts und wählen Sie <strong>Dashboard Designer fragen</strong>. In einem Projekt ohne Dashboards tut <strong>Dashboard-Chat starten</strong> dasselbe. Ein neues Dashboard öffnet sich mit der Unterhaltung des Dashboard Designers daneben.",
+      "Sagen Sie in einfachen Worten, was Sie sehen möchten und woher die Zahlen kommen. Zum Beispiel: „Zeige Abstürze pro Tag und die häufigsten offenen Probleme aus unserem Fehler-Tracker unter https://errors.example.com/api“ oder „Wie viele Tickets haben wir in diesem Quartal jede Woche abgeschlossen?“",
+      "Der Dashboard Designer liest die Daten, prüft, was sie liefern, baut das Dashboard und gibt ihm einen Namen. Braucht er etwas von Ihnen, fragt er nach.",
+      "Ist das Dashboard fertig, zeigt der Dashboard Designer es in der Unterhaltung als Live-Vorschau und sagt, was er gebaut hat. Das Dashboard neben der Unterhaltung füllt sich, während jedes Widget hinzukommt.",
+      "Um etwas zu ändern, sagen Sie es in derselben Unterhaltung: „Mach den Trend höher“, „Stell die Tabellen nebeneinander“, „Füge eine Karte für offene Probleme hinzu“. Das Dashboard ändert sich an Ort und Stelle."
+    ],
+    "after": [
+      "Sie können auch eine CSV-, JSON- oder Excel-Datei anhängen und ein Dashboard daraus verlangen. Eine importierte Datei aktualisiert sich nicht: Das Dashboard zeigt die Datei so, wie sie beim Anhängen war.",
+      "Die Unterhaltung gehört zum Dashboard. Ihre Überschrift sagt <strong>Mit allen geteilt, die auf dieses Dashboard zugreifen können</strong>: Alle können sie lesen und darin schreiben. Öffnen Sie sie jederzeit wieder über <strong>Dashboard Designer</strong> oben im Dashboard.",
+      "Solange <strong>Änderungen verfolgen</strong> eingeschaltet ist, umrandet das Dashboard die Widgets, die sich gerade geändert haben, und scrollt zum ersten. Schalten Sie es oben im Dashboard aus, wenn Sie lieber an Ort und Stelle bleiben möchten."
+    ]
+  },
+  "widgets": {
+    "title": "Was ein Dashboard zeigen kann",
+    "text": [
+      "Ein Dashboard besteht aus Widgets, und jede Art beantwortet eine Frage. Fordern Sie sie mit diesen Worten an oder mit Ihren eigenen."
+    ],
+    "items": [
+      "<strong>Kennzahl-Karte</strong>: wie hoch die Zahl jetzt ist. Eine Karte kann außerdem zeigen, wie stark sie sich gegenüber einem früheren Zeitraum verändert hat, eine kleine Verlaufslinie unter der Zahl, ein Symbol und eine Zeile Erläuterung. Die Veränderung ist grün, wenn sie gute Nachrichten bedeutet, und rot, wenn nicht; ein Rückgang der Fehler erscheint daher grün.",
+      "<strong>Trend</strong>: wie sich eine Zahl über die Zeit bewegt hat, gezeichnet als Linie, als gefüllte Fläche oder als eine Säule pro Zeitraum, etwa pro Tag.",
+      "<strong>Aufschlüsselung</strong>: wie sich eine Zahl auf Kategorien verteilt, als sortierte Balken mit ausgeschriebener Beschriftung und jedem Wert.",
+      "<strong>Anteile</strong>: der Anteil, den jede Kategorie ausmacht, als Ring.",
+      "<strong>Ziel</strong>: wie nah der aktuelle Wert an seinem Ziel liegt.",
+      "<strong>Zusammenhang</strong>: wie zwei Größen zusammenhängen, als Punktdiagramm.",
+      "<strong>Tabelle</strong>: die Datensätze selbst. Eine Zelle kann ein Link sein, der den Datensatz in einem neuen Tab öffnet, ein farbiges Statuskennzeichen oder eine Zahl mit einem Balken daneben, der ihre Größe im Verhältnis zum größten Wert der Spalte zeigt. Enthält eine Tabelle mehr Zeilen, als sie zeigt, sagt sie, wie viele weitere es gibt.",
+      "<strong>Status</strong>: ob etwas <strong>OK</strong>, <strong>Warnung</strong> oder <strong>Fehler</strong> ist, und seit wann."
+    ],
+    "after": [
+      "Der Dashboard Designer kann außerdem oben im Dashboard eine kurze Notiz setzen und neben dem Titel eines Widgets ein kleines Statuskennzeichen."
+    ]
+  },
+  "arrange": {
+    "title": "Selbst anordnen",
+    "steps": [
+      "Öffnen Sie das Dashboard und wählen Sie <strong>Bearbeiten</strong>. Der Hintergrund wird zu einem punktierten Raster.",
+      "Ziehen Sie ein Widget an seiner Oberkante, um es zu verschieben. Widgets rasten am Raster ein, und die anderen weichen aus, um Platz zu machen.",
+      "Ziehen Sie an der rechten Kante, der unteren Kante oder der unteren rechten Ecke eines Widgets, um seine Größe zu ändern. Jede Art von Widget hat eine kleinste und eine größte Größe.",
+      "Wählen Sie <strong>Fertig</strong>."
+    ],
+    "after": [
+      "Die Anordnung wird am Ende jedes Ziehens oder Größenänderns gespeichert: Die Zeile unter dem Titel zeigt <strong>Wird gespeichert…</strong> und danach <strong>Gespeichert</strong>. <strong>Fertig</strong> beendet nur das Bearbeiten, es gibt also nichts zu speichern oder zu verwerfen. Hat jemand anders das Dashboard geändert, während Sie es anordnen, zeigt die Zeile <strong>Gerade von jemand anderem aktualisiert</strong>, und das Dashboard lädt mit dessen Änderung neu.",
+      "Ein Dashboard hat eine eigene Anordnung für breite, mittlere und telefonbreite Bildschirme. Sie ordnen jene an, die Sie gerade ansehen.",
+      "<strong>Verlauf</strong> öffnet <strong>Versionen</strong>, die Liste der Änderungen am Dashboard: wann jede gemacht wurde, was sich änderte und ob ein Agent sie vorgenommen hat. Eine Sitzung mit Umordnen zählt als eine Version. Die Liste ist ein Protokoll; sie hat keine Steuerung, um zu einer früheren Version zurückzukehren.",
+      "Ein Dashboard, das neben einer Unterhaltung geöffnet ist, wird genauso angeordnet, mit <strong>Layout bearbeiten</strong> und <strong>Fertig</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Selbst ein Widget hinzufügen",
+    "text": [
+      "Sie können Widgets von Hand zu jedem Dashboard hinzufügen, das Sie ändern dürfen. Um von vorn zu beginnen, wählen Sie unter <strong>Dashboards</strong> des Projekts <strong>Leeres Dashboard</strong>; das neue Dashboard öffnet sich und zeigt <strong>Noch keine Widgets</strong>."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Bearbeiten</strong> und dann <strong>Widget hinzufügen</strong>. Auf einem Dashboard ohne Widgets erledigt <strong>Selbst ein Widget hinzufügen</strong> beides.",
+      "Das Feld <strong>Widget hinzufügen</strong> listet die acht Arten auf, jede mit der Frage, die sie beantwortet: etwa <strong>Kennzahl-Karte</strong> mit „Wie hoch ist die Zahl jetzt?“. Wählen Sie eine. <strong>← andere Art wählen</strong> bringt Sie zurück zur Liste.",
+      "Geben Sie dem Widget einen <strong>Titel</strong> und wählen Sie seine <strong>Datenquelle</strong> aus den bereits verbundenen Quellen.",
+      "Wählen Sie die Spalten, die das Widget liest. Das Feld fragt nur nach dem, was die Art braucht, und bietet nur Spalten des passenden Typs an: einen <strong>Wert</strong>; für einen Trend seine <strong>Zeitachse</strong>; für eine Aufschlüsselung oder Anteile seine <strong>Kategorie</strong>; für ein Ziel den <strong>Aktuellen Wert</strong> und den <strong>Zielwert</strong>; für einen Zusammenhang den <strong>X-Wert</strong> und den <strong>Y-Wert</strong>; für einen Status die <strong>Statusspalte</strong>. Eine Tabelle übernimmt die ersten sechs Spalten der Quelle.",
+      "Wählen Sie bei einer Kennzahl-Karte ein <strong>Kartensymbol</strong>, wenn Sie eines möchten. Stellen Sie den <strong>Ton</strong> auf <strong>Neutral</strong>, <strong>Akzent</strong>, <strong>Info</strong>, <strong>Erfolg</strong>, <strong>Warnung</strong> oder <strong>Gefahr</strong>, wenn die Farbe etwas über die Zahl aussagen soll.",
+      "Wählen Sie <strong>Widget hinzufügen</strong>. Das Widget erscheint am unteren Ende des Dashboards; ziehen Sie es an seinen Platz."
+    ],
+    "after": [
+      "Das Feld fügt ein Widget in seiner schlichtesten Form hinzu und verwendet vorhandene Quellen. Um eine neue Quelle zu verbinden, ein Widget zu ändern oder zu entfernen oder einen Vergleich mit einem früheren Zeitraum, eine Trendlinie auf einer Karte, Spalten statt einer Linie oder Statuskennzeichen in einer Tabelle hinzuzufügen, fragen Sie den Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Auf dem neuesten Stand halten",
+    "text": [
+      "Ein verbundener Dienst kann nach Zeitplan erneut gelesen werden. Sagen Sie dem Dashboard Designer, wie oft: „Aktualisiere die Fehlerzahlen alle 15 Minuten“. Eine Quelle ohne Zeitplan behält die Zahlen ihres letzten Lesevorgangs. Jedes Widget zeigt an, wann seine Zahlen abgerufen wurden, und sagt <strong>Veraltet</strong>, sobald sie zu alt sind.",
+      "Für Arbeit, die über das erneute Lesen eines Dienstes hinausgeht, etwa das Zählen der abgeschlossenen Tickets der Woche jeden Montag und das Aktualisieren des Dashboards, bitten Sie in der Unterhaltung des Dashboards den Dashboard Designer um eine geplante Aktualisierung und sagen Sie, was sie tun soll und wann.",
+      "Die geplanten Aktualisierungen stehen im Abschnitt <strong>Trigger</strong> der Unterhaltung unter <strong>Zeitpläne</strong>, jeweils mit ihren Anweisungen. Die Liste ist nur lesbar. Um eine Aktualisierung zu ändern oder abzubrechen, die Sie angefordert haben, fragen Sie in der Unterhaltung.",
+      "Eine geplante Aktualisierung läuft mit den Zugriffsrechten der Person, die sie angefordert hat, und diese werden vor jedem Lauf erneut geprüft."
+    ]
+  },
+  "token": {
+    "title": "Einen Dienst verbinden, der ein Token braucht",
+    "steps": [
+      "Sagen Sie dem Dashboard Designer, welchen Dienst Sie möchten und dass er ein Token braucht. Fügen Sie das Token nicht in die Unterhaltung ein.",
+      "Der Dashboard Designer richtet die Verbindung ein und veröffentlicht danach eine Karte mit einem gesperrten Feld für das Token.",
+      "Fügen Sie das Token in das Feld ein und senden Sie die Karte ab. Das Feld zeigt beim Tippen Punkte."
+    ],
+    "after": [
+      "Das Token geht direkt an die Verbindung. Es wird nie wieder angezeigt: weder Ihnen noch dem Dashboard Designer noch jemandem, der die Unterhaltung liest; diese verzeichnet nur, dass ein Token angegeben wurde. Um ein Token zu ersetzen, bitten Sie den Dashboard Designer um eine neue Karte."
+    ]
+  },
+  "share": {
+    "title": "In einer Unterhaltung teilen",
+    "text": [
+      "Der Dashboard Designer kann ein Dashboard in einer Unterhaltung des eigenen Projekts des Dashboards zeigen. Alle Lesenden sehen eine kleine Live-Vorschau in der Nachricht, mit denselben Widgets und denselben Zahlen wie das vollständige Dashboard.",
+      "Wählen Sie die Vorschau, um das Dashboard in voller Größe neben der Unterhaltung zu öffnen; diese bleibt daneben nutzbar. Unter dem Dashboard listet <strong>Quellhinweise</strong>, woher die Daten stammen. <strong>Dashboard-Arbeitsbereich schließen</strong> schließt es; auf einem Telefon gehen Sie zurück, um zur Unterhaltung zu gelangen.",
+      "Ein geteiltes Dashboard gibt niemandem Zugriff, den er nicht schon hatte. Die Vorschau lädt das Dashboard für jede lesende Person getrennt, sodass wer das Dashboard nicht öffnen kann, an dessen Stelle <strong>Dashboard nicht verfügbar – Sie haben möglicherweise keinen Zugriff mehr darauf.</strong> sieht und keine seiner Zahlen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Live</strong>, mit einer Uhrzeit: Die Zahlen sind aktuell. Die Zeit ist, wann sie zuletzt abgerufen wurden, etwa „gerade eben“ oder „vor 5 Min.“. Eine schmale Karte zeigt nur den farbigen Punkt; zeigen Sie darauf, um die Worte zu lesen.",
+      "<strong>Veraltet</strong>, mit einer Uhrzeit: Die Zahlen sind älter als sie sein sollten, weil die Quelle zu lange nicht aktualisiert wurde. Es sind weiterhin die zuletzt abgerufenen Werte, und das Widget ist abgedunkelt.",
+      "<strong>Schnappschuss</strong>, mit einer Uhrzeit: eine Kopie der Zahlen, wie sie in diesem Moment waren. Ein Schnappschuss aktualisiert sich nicht.",
+      "<strong>Keine Daten zurückgegeben</strong>: Die letzte Aktualisierung hat funktioniert, und der Dienst hat keine Zeilen geliefert.",
+      "<strong>Aktualisierung fehlgeschlagen</strong>, mit einer Uhrzeit: Die letzte Aktualisierung hat nicht funktioniert, und das Widget zeigt die Zahlen von der angegebenen Zeit. <strong>Erneut versuchen</strong> versucht es noch einmal.",
+      "<strong>Daten nicht verfügbar</strong>: Die Aktualisierung hat nicht funktioniert, und es gibt keine früheren Zahlen zum Anzeigen.",
+      "<strong>Wartet auf die erste Aktualisierung</strong>: Die Quelle hat noch nichts abgerufen.",
+      "<strong>Sie können diese Daten nicht sehen</strong>: Sie können das Dashboard öffnen, haben aber keinen Zugriff auf die Daten hinter diesem Widget. Fragen Sie den Eigentümer des Dashboards.",
+      "<strong>Dieses Widget kann nicht angezeigt werden</strong>: Nessie kann das Widget mit seinen Daten in diesem Zustand nicht zeichnen, etwa weil der Dienst jetzt andere Spalten liefert.",
+      "<strong>OK</strong>, <strong>Warnung</strong>, <strong>Fehler</strong>, <strong>Unbekannt</strong>: was ein Status-Widget aussagt. <strong>Unbekannt</strong> heißt, dass der Dienst einen Wert geliefert hat, für den das Widget keine Bedeutung hat.",
+      "<strong>Änderungen verfolgen</strong>: die Widgets umranden, die sich gerade geändert haben, und zum ersten scrollen.",
+      "<strong>von einem Agenten erstellt</strong>: in der Liste der Dashboards ein Dashboard, das ein Agent angelegt hat."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Dashboard gehört zu einem Projekt. Die Mitglieder des Projekts sowie Organisationsinhaber und Administratoren können es und seine Unterhaltung öffnen. Niemand in einem anderen Team sieht es.",
+      "Ein Dashboard zu ändern ist der Person vorbehalten, die es angelegt hat, sowie Organisationsinhabern und Administratoren.",
+      "Wird ein Projekt archiviert, können seine Dashboards weiterhin gelesen werden, aber niemand kann sie bearbeiten, und sie behalten die Daten, die sie hatten, bis das Projekt wiederhergestellt wird.",
+      "Ein Dashboard besteht nur aus den acht Widget-Arten. Es kann keinen eigenen Code ausführen, keine andere Website darin laden und seine Farben und Gestaltung nicht selbst bestimmen; die Farben stammen aus dem eigenen Satz von Nessie.",
+      "Um ein Dashboard zu löschen, wählen Sie <strong>Bearbeiten</strong>, dann <strong>Dashboard löschen</strong> und bestätigen Sie. Das löscht das Dashboard, seine gemeinsame Unterhaltung und seine geplanten Aktualisierungen dauerhaft. Die Schaltfläche steht nur Personen zur Verfügung, die löschen dürfen."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Ein Dashboard namens Zuverlässigkeit. Oben läuft eine Notiz über die ganze Breite. Darunter stehen vier Kennzahl-Karten: Fehlerereignisse und Abstürze, jeweils mit einer kleinen Verlaufslinie unter der Zahl, dann offene Probleme und Releases mit Fehlern. Unter den Karten steht ein Säulendiagramm der Abstürze pro Tag neben sortierten Balken der Fehler pro Projekt. Unten beginnen zwei Tabellen: die häufigsten offenen Probleme mit einem Balken neben jeder Ereigniszahl und neue sowie wieder aufgetretene Probleme mit einem farbigen Statuskennzeichen in jeder Zeile.",
+      "caption": "Ein vom Dashboard Designer erstelltes Dashboard: eine Notiz, vier Kennzahl-Karten, ein Trend, eine Aufschlüsselung und zwei Tabellen."
+    },
+    "phone": {
+      "alt": "Dasselbe Dashboard Zuverlässigkeit auf einem Telefon in einer Spalte: die Notiz, dann die Kennzahl-Karten für Fehlerereignisse und Abstürze, jeweils mit ihrer Verlaufslinie, und für offene Probleme und Releases mit Fehlern.",
+      "caption": "Auf einem Telefon stapeln sich die Widgets in einer Spalte."
+    }
+  }
+}
