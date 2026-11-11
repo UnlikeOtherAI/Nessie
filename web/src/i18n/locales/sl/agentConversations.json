@@ -13,8 +13,10 @@
     "title": "Začnite pogovor",
     "steps": [
       "Odprite agenta iz menija ali pritisnite <strong>Odpri pogovor</strong> na njegovi strani.",
-      "Izberite prejšnji pogovor ali pritisnite <strong>Nov pogovor</strong>. Vsak pogovor ima svoj kontekst, zato je novo temo najbolje začeti na novo.",
-      "Napišite, kar potrebujete, kot bi pisali sodelavcu, in po potrebi priložite datoteke. <strong>Poskusite vprašati</strong> v praznem pogovoru ponudi nekaj predlogov.",
+      "Na začetni strani agenta je polje za sporočilo. Napišite v njem, kar potrebujete, kot bi pisali sodelavcu, in po potrebi priložite datoteke. Na računalniku lahko začnete tipkati takoj, ko se stran odpre; na telefonu je polje na dnu zaslona.",
+      "Pošljite ga. S tem se začne nov pogovor, vaše sporočilo pa je v njem prvo, in se odpre. Vsak pogovor ohrani svoj kontekst, zato je novo temo najbolje začeti tako.",
+      "Ali pritisnite vprašanje pod <strong>Poskusite vprašati</strong>, da ga pošljete kot svoje prvo sporočilo. Dokler se z agentom niste pogovarjali, ponudi eno vprašanje; potem tri, izbrana iz vaših nedavnih pogovorov z njim.",
+      "Za nadaljevanje prejšnje teme izberite njen pogovor s seznama. <strong>Nov pogovor</strong> na tem seznamu odpre praznega.",
       "Agent odgovori v pogovoru. Njegovo stanje se prikaže v seznamu ob vsakem pogovoru."
     ]
   },
@@ -80,6 +82,22 @@
       "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru."
     ]
   },
+  "files": {
+    "title": "Poiščite datoteko iz pogovora",
+    "intro": "Vsaka datoteka, poslana v pogovoru – vami, nekom drugim ali agentom –, je na njegovem zavihku <strong>Datoteke</strong>. Ni treba pomikati nazaj do sporočila, s katerim je prišla.",
+    "steps": [
+      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
+      "Datoteke so prikazane kot ploščice, najnovejše prve. Slika se prikaže sama; vsaka druga datoteka prikaže ikono svoje vrste. Ime datoteke je pod vsako ploščico, celotno ime pa se pokaže, ko nanjo postavite kazalec.",
+      "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>.",
+      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi."
+    ],
+    "notes": [
+      "Pri agentu zavihek zajema vse pogovore, ki ste jih imeli z njim, in njihove niti odgovorov, ne samo odprtega.",
+      "V pogovoru z enim agentom je na vrhu zavihka povezava z imenom agenta, na primer <strong>Dokumenti agenta Scout</strong>. Odpre dokumente, ki jih agent hrani na svoji strani. Namenjena je agentom, ki so jih ustvarili ljudje, kadar smete odpreti njihove dokumente. Osebni pomočnik in drugi vgrajeni agenti nimajo lastnih dokumentov, zato njihovi pogovori povezave ne prikazujejo.",
+      "Vidite samo datoteke, ki jih smete odpreti. Datoteka na izbrisanem sporočilu ni več navedena.",
+      "Datoteka, poslana, medtem ko je zavihek odprt, se prikaže šele, ko ga naslednjič odprete."
+    ]
+  },
   "failures": {
     "title": "Ko nekaj ne gre prav",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Vaš pogovor z Osebnim pomočnikom ali z vgrajenim agentom je zaseben za vas, agent pa tam deluje z vašimi pravicami.",
       "Agenti odgovarjajo toliko, kot bi odgovoril sodelavec. Če želite več podrobnosti, jih dobite.",
+      "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
+      "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",
       "Agent lahko na vašo prošnjo načrtuje delo za pozneje; glejte <automations>sprožilce in avtomatizacije</automations>.",
-      "Za nastavitev agenta, njegovih orodij in modela glejte <agents>agente</agents>."
+      "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>."
     ]
   }
 }

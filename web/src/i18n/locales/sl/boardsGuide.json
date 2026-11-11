@@ -44,12 +44,13 @@
   "columns": {
     "title": "Stolpci",
     "text": [
-      "Vsak stolpec pripada stopnji: <strong>Za narediti</strong>, <strong>V teku</strong>, <strong>Pregled</strong> ali <strong>Opravljeno</strong>. Stopnja je tisto, kateremu stanju sledi naloga, zato agenti in odobritve delajo naprej, ne glede na to, kako imenujete stolpec."
+      "Table po meri uporabljajo imena stolpcev, ki jih izberete. Kontrolniki za preslikavo faze in stanja zunanjega vira se prikažejo samo, kadar ima tabla povezan vir. Obstoječa stanja nalog in delovni tokovi agentov ostanejo ohranjeni, ko stolpce preimenujete ali preuredite. Vrstni red na tem seznamu je vrstni red od leve proti desni na tabli."
     ],
     "steps": [
       "Odprite <strong>Nastavitve table…</strong> → <strong>Stolpci</strong>.",
-      "Za dodajanje vnesite ime ob <strong>Dodaj stolpec</strong>, izberite njegovo stopnjo in izberite <strong>Dodaj stolpec</strong>. Emotikon je izbiren.",
-      "Stolpec preimenujete tako, da uredite njegovo ime; premaknete ga s puščicami; stopnjo spremenite z menijem ob njem.",
+      "Za dodajanje vnesite ime ob <strong>Dodaj stolpec</strong> in nato izberite <strong>Dodaj stolpec</strong>. Emotikon je izbiren.",
+      "Stolpec preimenujte tako, da uredite njegovo ime. Z ročajem s tremi črtami ga povlecite navzgor ali navzdol in spremenite vrstni red. Z tipkovnico fokusirajte ročaj, pritisnite preslednico, uporabite puščici gor in dol ter nato pritisnite preslednico, da ga spustite. Tipka Escape prekliče premik.",
+      "Če ima ta tabla povezan vir, izberite fazo vsakega stolpca in zunanja stanja, ki jih prikazuje. Viri, povezani z drugimi tablami, tu ne dodajajo kontrolnikov za preslikavo; glejte <sources>Povezane vire table</sources>.",
       "<strong>Izbriši</strong> odstrani stolpec. Njegove naloge se premaknejo v prvi stolpec iste stopnje; nobeno delo ni izbrisano."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Vrste nalog in epiki",
     "text": [
-      "Vrsta naloge pove, kaj naloga je: napaka, funkcija, oblikovalsko delo. Vsaka tabla ima svoje vrste; nova tabla začne z Napaka, Funkcija in Epik. Upravljate jih v <strong>Nastavitve table…</strong> → <strong>Vrste</strong>: <strong>Nova vrsta</strong> doda eno z imenom, barvo in oznako; vsaki vrsti lahko spremenite ime, barvo, vrstni red ali jo izbrišete. Ko brišete vrsto, vas vpraša, katero vrsto naj prevzamejo njene naloge."
+      "Vrsta naloge pove, kaj naloga je: napaka, funkcija, oblikovalsko delo. Vsaka tabla ima svoje vrste; nova tabla začne z Napaka, Funkcija in Epik. Odprite <strong>Nastavitve table…</strong> → <strong>Vrste</strong>. Izberite svinčnikovo gumb <strong>Uredi</strong> ob vrsti, spremenite njeno ime in nato izberite <strong>Shrani</strong> ali <strong>Prekliči</strong>. Kontrolniki barve in oznake spremenijo, kako je prikazana. Z ročajem s tremi črtami, kot na zavihku Stolpci, povlecite vrste v nov vrstni red; tipkovnica deluje enako. To je vrstni red, prikazan pri izbiri vrste naloge.",
+      "<strong>Nova vrsta</strong> doda eno z imenom, barvo in oznako. Vrsta je bodisi standardna naloga bodisi epik, izbrano ob njenem ustvarjanju. Ko brišete vrsto, vas vpraša, katero vrsto naj prevzamejo njene naloge."
     ]
   },
   "epics": {

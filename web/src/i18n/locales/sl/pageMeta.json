@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentacija",
-    "sections": {
-      "guides": "Uporaba Nessie",
-      "setup": "Nastavitev in povezovanje"
+    "categories": {
+      "agents": {
+        "label": "Agenti",
+        "summary": "Ustvarite agente, se z njimi pogovarjajte in jih pustite delati po urnikih in dogodkih."
+      },
+      "projects": {
+        "label": "Projekti in table",
+        "summary": "Organizirajte delo v projekte, table in naloge ter ga spremljajte na nadzornih ploščah."
+      },
+      "documents": {
+        "label": "Dokumenti",
+        "summary": "Pišite, delite in sinhronizirajte dokumente in preglednice z ljudmi in agenti."
+      },
+      "clients": {
+        "label": "Stranke in prodaja",
+        "summary": "Odgovarjajte strankam na vseh kanalih, vodite CRM in kontaktirajte sezname."
+      },
+      "computers": {
+        "label": "Računalniki",
+        "summary": "Dajte agentom pravi računalnik in jih zaženite na modelih UI, ki jih že imate."
+      },
+      "connect": {
+        "label": "Namestitev in povezava",
+        "summary": "Namestite Nessie, uporabljajte njegov API ter povežite ChatGPT, Claude in orodja MCP."
+      }
+    },
+    "menu": {
+      "expand": "Pokaži strani v kategoriji {{category}}"
     },
     "search": {
       "label": "Iskanje v dokumentaciji",

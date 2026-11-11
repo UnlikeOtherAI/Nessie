@@ -19,7 +19,7 @@
       "<strong>Prijavi se oseba, ne agent.</strong> Iz svojega pogovora odprete brskalnik ekipe, se prijavite v račun, kot ste vajeni, in potrdite, da je prijava deljena z ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu.",
       "<strong>Gesla ostanejo pri ljudeh.</strong> Kadar stran zahteva geslo ali kodo, se vnese prek varne kartice za vnos. Agent je ne vidi in se nikoli ne prikaže v pogovoru.",
       "<strong>Osebno ostane osebno.</strong> Vaši lastni računi – vaša osebna e-pošta, vaša banka – so osebna prijava, uporabljena samo v vašem zasebnem pogovoru z lastnimi agenti. Nihče drug v ekipi do njih ne more.",
-      "<strong>En preklop za vsakega agenta.</strong> Dostop do brskalnika je preklop na zavihku Dostop agenta. Agent brez njega brskalnika nikoli ne odpre."
+      "<strong>En preklop za vsakega agenta.</strong> Dostop do brskalnika je preklop v <strong>Napredno</strong> → <strong>Dostop</strong> agenta. Agent brez njega brskalnika nikoli ne odpre."
     ]
   },
   "control": {
