@@ -93,7 +93,12 @@ const get = async (path: string): Promise<unknown> => {
       models: [{ provider: 'openai', model: 'gpt-realtime',
         voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
         transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
-        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
+        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } },
+      // `&grok=1`: Ledger also lets this team pay for Grok, so the call voice offers it.
+      ...(params.get('grok') ? [{ provider: 'xai', model: 'grok-voice-3.0',
+        voices: ['eve', 'ara', 'leo', 'rex', 'sal'].map(voice => ({ provider: 'xai', voice })),
+        transport: '/v1/voice/xai/session', protocolVersion: '2', formats: ['audio/pcmu', 'audio/pcm'],
+        limits: { maxResponses: 32, maxDurationSeconds: 900 } }] : [])],
       unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
         { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
     }

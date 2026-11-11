@@ -343,6 +343,13 @@ stays visible, marked unavailable, and its calls are refused with
 - **Limits.** Ledger allows 900 seconds and 32 responses per session, and four
   concurrent server-owned sessions per Ledger token, shared by phone calls and
   these calls.
+- **Checks.** `api/test/server-voice-call.test.ts` (admission, the one media
+  claim, declarations, the record slot), `api/test/telephone-ledger-bridge.test.ts`
+  (PCM sizing, cursors, combined turns) and `admin/test/server-voice-call.test.ts`
+  (the browser's stream, `played` marks, talk-over and hang-up) run in the
+  ordinary `test` tasks; the local `test:e2e:agent-setup` journey's `callVoice`
+  case covers the picker. A live call needs Ledger's xAI credential and the
+  team's `realtime-session` grant, which the fixtures do not stand in for.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
 

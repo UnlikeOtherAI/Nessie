@@ -158,7 +158,8 @@ export const startServerVoiceCall = async (input: {
       hangingUp = true
       await capture?.stop()
       capture = null
-      if (!outcome && socket.readyState === WebSocket.OPEN) {
+      // Before Nessie said ready there is no session to settle; closing ends it.
+      if (!outcome && live && socket.readyState === WebSocket.OPEN) {
         send({ type: 'end' })
         await new Promise<void>(resolve => {
           endedWaiters.push(resolve)

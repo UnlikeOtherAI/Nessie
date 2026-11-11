@@ -142,6 +142,33 @@ export const settingsCases = async (harness) => {
   await noSwitch(harness)
   await builtInFundingReset(harness)
   await telephoneVoice(harness)
+  await callVoice(harness)
+}
+
+/** The call voice offers Grok only while Ledger lists it for the team; the choice is the save. */
+export const callVoice = async (harness) => {
+  const plain = await harness.open('scenario=settings')
+  await plain.locator('[data-testid="agent-model-more"] > summary').click()
+  const plainVoice = plain.getByTestId('agent-voice').locator('select')
+  await plainVoice.waitFor({ timeout: SETTLE_MS })
+  assert.equal(await plainVoice.locator('optgroup[label="Google Gemini"] option').count(), 8)
+  assert.equal(await plainVoice.locator('optgroup[label="xAI Grok"]').count(), 0,
+    'no Grok voice is offered while Ledger does not list it')
+  await harness.close(plain)
+
+  const page = await harness.open('scenario=settings&grok=1')
+  await page.locator('[data-testid="agent-model-more"] > summary').click()
+  const voice = page.getByTestId('agent-voice').locator('select')
+  await voice.waitFor({ timeout: SETTLE_MS })
+  await expectEventually(() => voice.locator('optgroup[label="xAI Grok"] option').count(), 5,
+    'the five Grok voices are offered beside Gemini')
+  await voice.selectOption('Eve')
+  const puts = async () => (await agentWrites(page)).filter((write) => write.method === 'PUT')
+  await expectEventually(async () => (await puts()).length, 1, 'choosing a voice is one save')
+  assert.deepEqual((await puts())[0].body, { voiceName: 'Eve' })
+  assert.equal(await voice.inputValue(), 'Eve')
+  await harness.shoot(page, 'settings-call-voice-grok')
+  await harness.close(page)
 }
 
 export const telephoneVoice = async (harness) => {
