@@ -4,7 +4,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Vprašajte v pogovoru.</strong> Povejte agentu, kaj naj naredi in kdaj – „vsak ponedeljek ob 8:00 povzemi prejšnjetedenske naloge“ – in sam bo shranil urnik.",
-      "Stran agenta → <strong>Urnik</strong> → <strong>Nov sprožilec</strong>: vse, kar prebudi tega agenta.",
+      "Stran agenta → <strong>Sprožilci</strong>: vse, kar prebudi tega agenta, enkratni urniki, ki so že tekli, pa so navedeni pod <strong>Opravljeno</strong>. <strong>Vprašajte … za nov urnik</strong> odpre vaš pogovor z agentom, ki si lahko urnik nastavi sam; <strong>Dodajte sprožilec sami</strong> odpre obrazec za poljubno vrsto sprožilca.",
       "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Urniki in sprožilci</strong>: vsi sprožilci v ekipi, s filtri po agentu, projektu, vrsti in stanju.",
       "Pogovor z vašim <strong>Osebnim pomočnikom</strong> → <strong>Sprožilci</strong>: sprožilci, ki ste jih nastavili za svojega pomočnika. Vidite jih samo vi.",
       "Nastavitve stolpca na projektni tabli, mapa dokumentov in e-poštne nastavitve poštnega predala ponujajo sprožilce, ki sodijo tja: sprememba naloge, sprememba dokumenta in prejeta e-pošta."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Postavite agenta na urnik",
     "steps": [
-      "Odprite stran agenta → <strong>Urnik</strong> → <strong>Nov sprožilec</strong>.",
+      "Odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong>. Če želite, da ga nastavi agent, glejte spodaj <strong>Načrtovanje iz pogovora</strong>.",
       "Vnesite <strong>Ime sprožilca</strong>, na primer „Jutranji pregled dostave“, pod <strong>Vrsta sprožilca</strong> pa izberite <strong>Urnik</strong>.",
       "Preverite <strong>Agenta</strong> in izberite <strong>Kanal</strong>, v katerega objavlja.",
       "Pod <strong>Način urnika</strong> izberite <strong>Enkratno</strong> in čas pod <strong>Zaženi ob</strong> ali <strong>Cron</strong> za ponavljajoči se urnik.",
@@ -56,19 +56,23 @@
   "manage": {
     "title": "Zaženite, začasno ustavite ali popravite sprožilec",
     "items": [
-      "<strong>Zaženi zdaj</strong> ga zažene takoj; zagon se pojavi pod <strong>Nedavne dostave</strong>.",
+      "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>.",
       "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni.",
-      "<strong>Izbriši sprožilec</strong> ga dokončno odstrani. Sprožilca, ki je že kdaj zagnal, ni mogoče izbrisati; namesto tega ga začasno ustavite.",
+      "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
+      "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže za celo ekipo.",
+      "<strong>Izbriši sprožilec</strong> ga odstrani za vedno. Sprožilca, ki je že kdaj zagnal, ni mogoče izbrisati; namesto tega ga začasno ustavite.",
       "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene v vašem imenu."
     ]
   },
   "words": {
     "title": "Kaj pomenijo besede",
     "items": [
-      "<strong>Aktivno</strong> – zagnal se bo ob naslednjem času ali dogodku.",
-      "<strong>Začasno ustavljeno</strong> – ga je nekdo začasno ustavil ali pa je minil čas <strong>Ustavi po</strong>.",
-      "<strong>Napaka</strong> – zadnji zagon ni uspel; stran pove zakaj.",
-      "<strong>Potrebno je ponovno odobritev</strong> – ne more več dokazati, v čigavem imenu teče, na primer po spremembi prijave. Ponovno ga odobrite, da se nadaljuje."
+      "<strong>Vklopljen</strong> – zažene se ob naslednjem času ali dogodku.",
+      "<strong>Izklopljen</strong> – nekdo ga je začasno ustavil ali pa je ponavljajoči se urnik presegel čas <strong>Ustavi po</strong>.",
+      "<strong>Opravljeno</strong> – nastavljen je bil za enkraten zagon in ta čas je minil. Ne bo se zagnal znova, dokler mu ne določite novega časa.",
+      "<strong>Napaka</strong> – ni več zagnan; njegova stran pove, zakaj.",
+      "<strong>Potrebna je pozornost</strong> – ne more več dokazati, v čigavem imenu teče, na primer po spremembi prijave. Ponovno ga odobrite, da se nadaljuje.",
+      "<strong>Teče</strong>, <strong>Končano</strong>, <strong>Neuspešno</strong>, <strong>Preklicano</strong> – kaj počne njegov zadnji zagon ali kako se je končal."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Spremenite težave v Sentryju v napake v nalogah",
     "steps": [
       "Na projektni tabli ustvarite tri epike za področja, ki jih spremljate, na primer Napake – Admin, Napake – API in Napake – Aplikacije. Ustvarite agenta za razvrščanje in izberite njegov model.",
-      "Odprite stran agenta → <strong>Urnik</strong> → <strong>Nov sprožilec</strong>. Izberite <strong>Webhook</strong>, nato pod <strong>Vir webhooka</strong> izberite <strong>Sentry</strong>.",
+      "Odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong>. Izberite <strong>Webhook</strong>, nato pod <strong>Vir webhooka</strong> izberite <strong>Sentry</strong>.",
       "Izberite <strong>projekt Nessie</strong>, <strong>Tablo</strong> in <strong>Vrsto naloge</strong> Napaka. Pod <strong>Usmeri projekte Sentry v epike</strong> vnesite kratico vsakega projekta Sentry in izberite njegov epik.",
       "Da omejite promet, pustite <strong>Nove in ponovno odprte težave</strong>. Možnost <strong>Vsak dogodek napake</strong> zahteva Sentry Business ali Enterprise in naročnino na webhook za napake.",
       "V Sentryju ustvarite notranjo integracijo. Njeno skrivnost za odjemalca prilepite v <strong>Skrivnost odjemalca Sentry</strong> in pritisnite <strong>Ustvari sprožilec</strong>. Dobljeni <strong>URL webhooka</strong> skopirajte v Sentry in se naročite na webhooke za težave.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Vsaka težava v Sentryju dobi eno nalogo in začetno analizo. Ponovljeni dogodki posodobijo njen zapis brez novega zagona modela; ponovitve dovolijo eno nadaljnjo analizo na težavo na dan UTC. Človekove spremembe naloge ostanejo. Veliko različnih težav lahko še vedno sproži veliko analiz, zato po potrebi uporabite nadzor porabe za agenta in ekipo.",
     "recovery": "Če se naloga ne pojavi, preverite zgodovino dostav pri sprožilcu. Obnovite dostop ali popravite cilj, pa lahko shranjena dostava poskusi znova. Preizkusite iz Sentryja; Zaženi zdaj ni na voljo. Za zamenjavo skrivnosti prilepite novo in pritisnite Shrani skrivnost odjemalca. Shranjena skrivnost se nikoli več ne prikaže."
+  },
+  "boardResearch": {
+    "title": "Raziskava enega podjetja naenkrat s table",
+    "steps": [
+      "Odprite stran raziskovalca → <strong>Info</strong> in izberite njegov lastni dovoljeni lokalni model. Uporabite dva ločena agenta v lasti oseb, vidna izbrani ekipi, oba v javnem projektnem kanalu table.",
+      "Na zavihku <strong>Sprožilci</strong> koordinatorja izberite <strong>Dodajte sprožilec sami → Sprememba naloge</strong> in ustvarite pravilo, ki prevzame stolpec <strong>Pregled</strong> table. Ohranite obstoječi model in dostop koordinatorja.",
+      "Na zavihku raziskovalca <strong>Sprožilci → Dodajte sprožilec sami → Sprememba naloge</strong> izberite isto tablo, njene stolpce za prevzem raziskav in <strong>Dodeli ob prevzemu</strong>. Stolpec Pregled ne sme raziskovalčevega dela ne začeti ne končati.",
+      "Omogočite <strong>sponzorirano raziskavo podjetij</strong>. Izberite natančnega koordinatorja, stolpec Pregled, prejemno pravilo in dovoljena orodja CRM. Izberite orodja samo za branje, ki jih ponudnik navaja, za povratno branje. Obstoječi dostop do orodij še vedno velja: raziskovalcu odobrite dejanje <strong>ticket_research_ready</strong> prek obstoječih nastavitev <strong>Napredno → Dostop</strong>. Shranite kot osebo, ki to delo sponzorira.",
+      "Raziskovalcu dajte trajen kontrolni seznam raziskave in navodila, naj shranjuje podprte raziskave v CRM ter celotni dosje, povezan z nalogo in CRM. Koordinator lahko zdaj postavi naloge podjetij v izbrane stolpce za prevzem. Raziskovalec obdrži eno celotno podjetje, dokler izrecno ne preda svojih shranjenih dokazov; naslednje podjetje dobi iz table."
+    ],
+    "limits": [
+      "Shranjeni sponzor je ločen od agenta, ki dejanje izvede. Vsak učinek znova preveri trenutne pravice izvirnega sponzorja do ekipe, table, vira, dokumenta in CRM. Za ustavitev nadaljnjega dela pravilo začasno ustavite ali izklopite sponzoriranje. Manjkajoče pooblastilo zahteva izvirno osebo; nedosegljiva storitev pooblastil zadrži podjetje za ponovni poskus.",
+      "Končan odgovor ali premik v Pregled ne dokončata raziskave. Raziskovalec mora znova prebrati celoten shranjeni dosje in dokaze CRM, dokončati kontrolni seznam raziskave in uporabiti izrecno dejanje pripravljenosti raziskave. Koordinator nato dokaze prejme v svoji niti dela na nalogi, da jih pregleda in pripravi neposlane stike.",
+      "Dejanje CRM z negotovim rezultatom zadrži to podjetje in raziskovalčev naslednji prevzem, tudi po ponovnem zagonu ali izbrisu njegovega starega zagona. Odobreno branje ostane na voljo. Samodejno usklajevanje ali ponovitev negotovih izvornih zapisov CRM ta izdaja ne podpira; splošen uspeh ali napaka prenosa ne more sprostiti zadržanja.",
+      "Shranjevanje dosjeja v tem delovnem toku izpusti samodejno dodajanje vdelav AI v čakalno vrsto. Celoten dosje ostane na voljo prek povezav do dokumentov naloge/CRM in neposrednih branj. Besedilni deli in deterministične povezave do dokumentov se še vedno shranjujejo; semantično iskanje in samodejni priklic, ki potrebujeta izpuščene vdelave, nista zagotovljena. To je omejitev te operacije, ne trajna prepoved ločeno odobrenega indeksiranja.",
+      "Generativno delo uporablja odobren lokalni pas raziskovalca brez rezervne uporabe oblaka. Vdelave in indeksiranje nasadite so ločena meja obdelave. Sponzoriranje raziskovalcu ne daje pravic za pošiljanje pošte ali iz odhodnega nabiralnika in ne podeduje nobenih zasebnih popravkov ali spomina koordinatorja."
+    ]
   }
 }
