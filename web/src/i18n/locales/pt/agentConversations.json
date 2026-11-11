@@ -13,8 +13,10 @@
     "title": "Iniciar uma conversa",
     "steps": [
       "Abra o agente a partir do menu ou carregue em <strong>Abrir conversa</strong> na sua página.",
-      "Escolha uma conversa anterior ou carregue em <strong>Nova conversa</strong>. Cada conversa mantém o seu próprio contexto, por isso um assunto novo é melhor começado do zero.",
-      "Escreva o que precisa, como o faria a um colega, e anexe ficheiros se ajudarem. <strong>Experimente perguntar</strong> sugere algumas ideias numa conversa vazia.",
+      "A página de abertura do agente tem uma caixa de mensagens. Escreva nela o que precisa, como o faria a um colega, e anexe ficheiros se ajudarem. Num computador pode começar a escrever assim que a página abre; num telemóvel, a caixa está na parte inferior do ecrã.",
+      "Envie. Isso inicia uma nova conversa com a sua mensagem como primeira e abre-a. Cada conversa mantém o seu próprio contexto, por isso um assunto novo é melhor começado assim.",
+      "Ou carregue numa pergunta em <strong>Experimente perguntar</strong> para a enviar como primeira mensagem. Até ter falado com o agente, ele oferece uma pergunta; depois disso, três, tiradas das suas conversas recentes com ele.",
+      "Para continuar um assunto anterior, escolha a sua conversa na lista. <strong>Nova conversa</strong> nessa lista abre uma vazia.",
       "O agente responde na conversa. O seu estado aparece na lista, junto de cada conversa."
     ]
   },
@@ -80,6 +82,22 @@
       "Quando um site ou um serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de entrada segura. O que escrever segue diretamente para onde é necessário; o agente nunca o vê e nunca aparece na conversa."
     ]
   },
+  "files": {
+    "title": "Encontrar um ficheiro de uma conversa",
+    "intro": "Todos os ficheiros enviados numa conversa, por si, por outra pessoa ou por um agente, estão no separador <strong>Ficheiros</strong>. Não precisa de voltar atrás até à mensagem com que chegaram.",
+    "steps": [
+      "Abra a conversa e escolha <strong>Ficheiros</strong> na linha de separadores acima das mensagens.",
+      "Os ficheiros são mostrados como miniaturas, do mais recente para o mais antigo. Uma imagem mostra-se a si própria; qualquer outro ficheiro mostra um ícone do seu tipo. O nome do ficheiro está sob cada miniatura, e o nome completo aparece quando aponta para ele.",
+      "Carregue numa miniatura para abrir o ficheiro. A partir daí pode <strong>Transferir</strong> ou <strong>Guardar em Docs</strong>.",
+      "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página."
+    ],
+    "notes": [
+      "Com um agente, o separador abrange todas as conversas que teve com ele e os respetivos fios de resposta, e não apenas a que está aberta.",
+      "Numa conversa com um só agente, uma ligação com o nome do agente, como <strong>Documentos da Scout</strong>, fica no topo do separador. Abre os documentos que o agente guarda na sua própria página. Existe para agentes criados por pessoas, quando pode abrir os respetivos documentos. O Assistente Pessoal e os outros agentes incorporados não guardam documentos próprios, por isso as suas conversas não mostram nenhuma ligação.",
+      "Vê apenas os ficheiros que pode abrir. Um ficheiro de uma mensagem eliminada já não aparece na lista.",
+      "Um ficheiro enviado enquanto o separador está aberto aparece da próxima vez que o abrir."
+    ]
+  },
   "failures": {
     "title": "Quando algo corre mal",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "A sua conversa com o Assistente Pessoal, ou com um agente integrado, é privada para si, e aí o agente trabalha com as suas permissões.",
       "Os agentes respondem com a extensão que um colega usaria. Peça mais detalhe e eles dão-no.",
+      "Se uma conversa não puder ser iniciada, a sua mensagem fica na caixa e o motivo aparece por cima, para que nada do que escreveu se perca.",
+      "Depois de ter uma conversa com um agente, a página de abertura mostra <strong>Começar com a conversa mais recente</strong> no canto inferior. Com a opção ativa, escolher o agente no menu abre a sua conversa mais recente em vez da página de abertura. Escolha o agente de novo a partir da própria conversa para voltar à página de abertura, onde a pode desativar.",
       "Um agente pode agendar trabalho para mais tarde quando lho pede; veja <automations>gatilhos e automatizações</automations>.",
-      "Para configurar um agente, as suas ferramentas e o seu modelo, veja <agents>agentes</agents>."
+      "Para ler ou alterar as instruções, ferramentas e modelo de um agente, carregue em <strong>Abrir página do agente</strong> na barra de título da sua conversa com ele; veja <agents>agentes</agents>."
     ]
   }
 }
