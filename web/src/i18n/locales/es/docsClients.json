@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Clientes es donde vive cada conversación con un cliente, sea cual sea el canal por el que entró: correo, SMS, Facebook, Instagram o el chat de tu web. Tu equipo y tus agentes trabajan en la misma bandeja, así que una persona puede ver lo que dijo un agente, tomar una conversación y devolverla."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "Pulsa <strong>Clientes</strong> en la navegación principal. Se abre en el <strong>Panel</strong>.",
+      "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>.",
+      "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
+      "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "La primera vez que abres Clientes, ofrece <strong>Prueba Clientes gratis durante un mes</strong>. No se cobra nada hasta que elijas un plan.",
+      "Las conversaciones llegan una vez conectado un canal. Un administrador lo hace una vez; consulta <channels>Canales de clientes</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Empieza el día en el Panel",
+    "text": [
+      "El <strong>Panel</strong> muestra cuántos clientes están en cada fase del ciclo de vida, los contactos que podrían ser la misma persona, las conversaciones abiertas, quién del equipo está en línea y cuántas conversaciones se abrieron y cerraron recientemente. Cada cifra abre la lista que hay detrás. Un equipo nuevo ve aquí una breve guía de configuración en su lugar: <strong>Conecta un canal</strong> y después <strong>Decide quién responde</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Responde a una conversación",
+    "steps": [
+      "Abre <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> para ver lo que nadie ha tomado, o <strong>Mías</strong> para las tuyas. Usa <strong>Mostrar</strong> para ordenar por <strong>Esperando más tiempo</strong>.",
+      "Abre una conversación. Los datos del cliente están al lado: su registro, sus otros canales y sus correos y números.",
+      "Pulsa el botón del responsable y elige <strong>Asignar a mí</strong>, para que el equipo sepa que es tuya.",
+      "Escribe en el cuadro bajo <strong>Responder</strong> y pulsa <strong>Enviar</strong>. Escribe / para insertar una respuesta guardada. En el correo, <strong>Redactar con IA</strong> escribe una primera versión para que la edites.",
+      "Cambia a <strong>Nota</strong> para dejar algo que solo vea tu equipo, y pulsa <strong>Añadir nota</strong>.",
+      "Cuando esté hecho, pulsa <strong>Resolver</strong>. Si estás esperando al cliente, elige <strong>Esperando al cliente</strong> en la flecha que hay a su lado."
+    ],
+    "after": [
+      "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente."
+    ],
+    "figure": {
+      "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",
+      "caption": "Tras Tomar el control respondes tú; Reanudar respuestas automáticas devuelve la conversación al agente."
+    }
+  },
+  "agents": {
+    "title": "Trabaja con el agente en una conversación",
+    "text": [
+      "Una línea encima del cuadro de respuesta indica lo que hace el agente del canal: responde automáticamente, redacta respuestas para aprobar o espera hasta que se le pida. Cuando el agente no está seguro, lo dice ahí —<em>pidió ayuda</em>— y la conversación aparece en la Bandeja de entrada.",
+      "Pulsa <strong>Tomar el control</strong> para responder tú; el agente deja de responder en esa conversación. Pulsa <strong>Reanudar respuestas automáticas</strong> para devolvérsela, o <strong>Reanudar la redacción</strong> en el correo. Un borrador que te espera tiene <strong>Revisar</strong>. <strong>Actividad del agente</strong> muestra todo lo que ha hecho el agente en el canal."
+    ]
+  },
+  "translate": {
+    "title": "Lee y responde en cualquier idioma",
+    "text": [
+      "Configura los idiomas que hablas en <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Idiomas y traducción</strong>, y si las conversaciones nuevas se traducen automáticamente o cuando lo pides. En una conversación, <strong>Traducir mensaje</strong> muestra un mensaje en tu idioma, y <strong>Mostrar original</strong> vuelve atrás. Escribe tu respuesta en tu propio idioma: el cuadro de respuesta indica en qué idioma la recibe el cliente, y Nessie la traduce antes de enviarla."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reutiliza respuestas con respuestas guardadas",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Respuestas guardadas</strong> contiene respuestas breves que tu equipo da con frecuencia. En cualquier respuesta, escribe / o pulsa el botón de respuestas guardadas para insertar una. Lo que hayas escrito puede guardarse con <strong>Guardar lo escrito como respuesta…</strong>; se guarda como borrador y aparece en la lista una vez publicado."
+    ]
+  },
+  "tasks": {
+    "title": "Lleva el control de los seguimientos en Tareas",
+    "text": [
+      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Mías",
+        "meaning": "Conversaciones asignadas a ti."
+      },
+      {
+        "term": "Sin asignar",
+        "meaning": "Conversaciones que nadie ha tomado todavía."
+      },
+      {
+        "term": "Necesita respuesta",
+        "meaning": "El cliente escribió el último y espera una respuesta."
+      },
+      {
+        "term": "Esperando al cliente",
+        "meaning": "Tú respondiste y estás esperando su contestación."
+      },
+      {
+        "term": "Resuelta",
+        "meaning": "Alguien del equipo la marcó como hecha."
+      },
+      {
+        "term": "Cerrada por inactividad",
+        "meaning": "Se cerró sola tras un tiempo sin mensajes."
+      },
+      {
+        "term": "Ciclo de vida",
+        "meaning": "La fase en la que está un cliente, desde posible cliente hasta cliente, tal como la nombra tu CRM."
+      },
+      {
+        "term": "Entrega sin confirmar",
+        "meaning": "El canal aceptó tu respuesta, pero nunca indicó si llegó."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Los administradores conectan los canales; cualquiera del equipo puede responder, asignar y resolver.",
+      "Un agente envía solo un número limitado de respuestas automáticas por hora y por día a una misma conversación; después se pausa y lo indica.",
+      "Facebook e Instagram permiten responder solo dentro de las 24 horas siguientes al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
+      "Los buzones conectados como tú mismo están en <strong>Buzones</strong>, en el mismo menú. Son tu propio correo, no la bandeja del equipo."
+    ]
+  }
+}
