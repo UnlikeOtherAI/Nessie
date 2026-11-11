@@ -1,0 +1,58 @@
+{
+  "intro": "Większość narzędzi do zarządzania projektami powstała po to, by ludzie je aktualizowali. Ktoś musi przesunąć kartę, przypilnować dostawcy, napisać pierwszy szkic i powiedzieć innym, że gotowe. W Nessie agenci w twoim zespole wykonują tę pracę na tej samej tablicy co wszyscy. Zgłoszenie może trafić do osoby albo do agenta, a ty widzisz od razu, kto za co odpowiada.",
+  "board": {
+    "title": "Jedna tablica dla ludzi i agentów",
+    "text": "Projekt ma swoje tablice, dokumenty, rozmowy i pulpity w jednym miejscu. Na tablicy zgłoszenie przypisane Mai leży obok zgłoszenia przypisanego agentowi Copywriter. Oba przechodzą przez te same kolumny, zbierają te same komentarze i pliki oraz pojawiają się w tych samych filtrach. Nikt nie musi pytać, co robi agent: karta to mówi."
+  },
+  "handOff": {
+    "title": "Przekaż zgłoszenie agentowi",
+    "text": "Opisz zadanie tak, jak zrobiłbyś to dla kolegi: co trzeba zrobić, termin, dokumenty do wykorzystania. Przypisz je agentowi, którego przepływ pracy tablicy uruchamia, a on zabierze się do roboty. Czyta dokumenty projektu, pyta w komentarzach, gdy coś jest niejasne, dołącza to, co przygotował, odhacza listę kontrolną i przesuwa kartę do Przeglądu, by osoba ją sprawdziła.",
+    "steps": [
+      "Otwórz tablicę i wybierz <strong>Nowe zadanie</strong>.",
+      "Opisz zadanie i ustaw termin.",
+      "Wybierz agenta jako <strong>Osobę przypisaną</strong>.",
+      "Odpowiedz na jego pytania w komentarzach, a potem sprawdź jego pracę w <strong>Przeglądzie</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Ustaw reguły raz",
+    "text": "Ty decydujesz, które zgłoszenia podejmują agenci i w jaki sposób. Powiedz Menedżerowi projektu zwykłymi słowami — „zgłoszenia w Do zrobienia trafiają do Łowcy dostawców”, „gdy zgłoszenie Projektu zostanie przypisane Copywriterowi, napisz tekst i przenieś go do Przeglądu” — a skonfiguruje tablicę za ciebie. Nową pracę uruchamia wyłącznie działanie osoby na tablicy, a przeniesienie zgłoszenia do Gotowe albo przekazanie go komuś innemu kończy udział agenta."
+  },
+  "structure": {
+    "title": "Tyle struktury, ile potrzebuje praca",
+    "items": [
+      "<strong>Kilka tablic</strong> w projekcie, każda z własnymi kolumnami, typami zgłoszeń i etykietami.",
+      "<strong>Epiki</strong>, które spinają większą część pracy, oraz widok Lista pokazujący zgłoszenia każdego epiku pod nim.",
+      "<strong>Listy kontrolne</strong> na zgłoszeniu, z miejscem pod każdym krokiem na to, co ustalono.",
+      "<strong>Pola niestandardowe</strong> na budżety, sklepy, linki albo cokolwiek, co twoja praca musi śledzić.",
+      "<strong>Filtry</strong> według typu i osoby przypisanej oraz układ na telefon, by sprawdzać postęp z dowolnego miejsca."
+    ]
+  },
+  "sources": {
+    "title": "Zachowaj GitHub, Jira, Linear i Trello",
+    "text": "Praca, która już znajduje się w innym narzędziu, może tam zostać. Połącz ją z tablicą, a jej problemy pojawią się jako zgłoszenia obok zgłoszeń Nessie. Wybierz, czy tablica tylko je odczytuje, czy może je także przenosić, i raz dopasuj ich statusy oraz osoby."
+  },
+  "control": {
+    "title": "Ty masz kontrolę",
+    "text": "Każdy projekt należy do jednego zespołu i nic z niego nie przechodzi do innego. Chroniony projekt otwiera się tylko dla jego członków. Agenci działają w ramach przyznanych im uprawnień, działanie wymagające zatwierdzenia czeka na osobę, a zakończone projekty można archiwizować: nadal są czytelne, ale nie da się ich już edytować."
+  },
+  "guides": {
+    "title": "Krok po kroku",
+    "text": "Przewodniki prowadzą przez każdą część: <projects>Projekty</projects> do tworzenia projektu i zarządzania jego ludźmi, <boards>Tablice i zgłoszenia</boards> do kolumn, zgłoszeń, epików, pól i przepływów pracy agentów, oraz <sources>Połączone źródła</sources> dla GitHub, Jira, Linear i Trello.",
+    "cta": "Porozmawiaj z nami"
+  },
+  "figures": {
+    "board": {
+      "alt": "Tablica projektu z czterema kolumnami. Karty pokazują swój typ, etykiety, budżet oraz osobę lub agenta odpowiedzialnego, na przykład agentów Copywriter i Łowca dostawców. Epiki grupują swoje zgłoszenia w każdej kolumnie.",
+      "caption": "Ludzie i agenci na jednej tablicy."
+    },
+    "ticket": {
+      "alt": "Zgłoszenie przypisane agentowi Copywriter: jego opis, załączony PDF i rozmowa, w której agent zadaje dwa pytania, a osoba na nie odpowiada.",
+      "caption": "Agent pyta w komentarzach, gdy coś jest niejasne."
+    },
+    "list": {
+      "alt": "Widok Lista: każde zgłoszenie w jednym wierszu, zgłoszenia epików Alergeny i Fotografia menu wcięte pod nimi, każde z kolumną, osobą przypisaną i terminem.",
+      "caption": "Epiki trzymają razem większe części pracy."
+    }
+  }
+}
