@@ -1,17 +1,17 @@
 {
   "intro": "Clienții vă scriu peste tot: chatul de pe site, Facebook, Instagram, căsuța comună de intrare, un SMS. Cineva trebuie să citească tot, să răspundă la întrebările simple, să urmărească pe cele grele și să țină minte cine a spus ce. În Nessie, aceasta este o singură căsuță de intrare, comună echipei dvs. și agenților, cu o singură fișă pentru fiecare client în spatele ei.",
   "video": {
-    "label": "Outbox-ul Clients: o persoană deschide un mesaj pregătit de un agent, citește de ce agentul a ales acea berărie, îl trimite, iar pe următorul îl trimite înapoi agentului, cu o notă.",
-    "caption": "Un agent a pregătit o prezentare pentru fiecare berărie din apropiere. Fiecare așteaptă în Outbox, cu motivele sale, până când o persoană o trimite, o programează sau o trimite înapoi."
+    "label": "Cutia de ieșire-ul Clienți: o persoană deschide un mesaj pregătit de un agent, citește de ce agentul a ales acea berărie, îl trimite, iar pe următorul îl trimite înapoi agentului, cu o notă.",
+    "caption": "Un agent a pregătit o prezentare pentru fiecare berărie din apropiere. Fiecare așteaptă în Cutia de ieșire, cu motivele sale, până când o persoană o trimite, o programează sau o trimite înapoi."
   },
   "people": {
     "title": "Oameni și agenți în aceeași căsuță de intrare",
-    "text": "Fiecare conversație ajunge în <strong>Clients</strong>, indiferent de canalul pe care a sosit. Dumneavoastră decideți ce poate face agentul de pe fiecare canal: ajută când i se cere, pregătește fiecare răspuns pentru ca o persoană să-l aprobe sau răspunde singur. Oricine poate apăsa <strong>Take over</strong> pe o conversație, poate răspunde chiar el și o poate preda înapoi. Când agentul nu este sigur, cere ajutor în conversație, în loc să ghicească.",
+    "text": "Fiecare conversație ajunge în <strong>Clienți</strong>, indiferent de canalul pe care a sosit. Dumneavoastră decideți ce poate face agentul de pe fiecare canal: ajută când i se cere, pregătește fiecare răspuns pentru ca o persoană să-l aprobe sau răspunde singur. Oricine poate apăsa <strong>Preia</strong> pe o conversație, poate răspunde chiar el și o poate preda înapoi. Când agentul nu este sigur, cere ajutor în conversație, în loc să ghicească.",
     "figure": {
-      "alt": "O conversație de Facebook în căsuța Clients după Take over, cu Resume auto replies deasupra mesajelor și caseta de răspuns dedesubt.",
-      "caption": "După Take over răspundeți singur; Resume auto replies predă conversația înapoi agentului."
+      "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
+      "caption": "După Preia răspundeți singur; Reia răspunsurile automate predă conversația înapoi agentului."
     },
-    "guide": "Cum răspundeți, atribuiți și predați: <guide>ghidul căsuței Clients</guide>."
+    "guide": "Cum răspundeți, atribuiți și predați: <guide>ghidul căsuței Clienți</guide>."
   },
   "crm": {
     "title": "O singură fișă pentru fiecare client",
@@ -29,24 +29,24 @@
   },
   "mailboxes": {
     "title": "Cutii poștale comune",
-    "text": "Conectați adresele pe care le are deja afacerea dvs. — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — iar toată echipa le răspunde din Clients. La e-mail, agentul pregătește răspunsul, iar o persoană apasă Send, astfel încât nimic nu pleacă de la adresa companiei fără ca cineva să-l fi citit."
+    "text": "Conectați adresele pe care le are deja afacerea dvs. — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — iar toată echipa le răspunde din Clienți. La e-mail, agentul pregătește răspunsul, iar o persoană apasă Trimite, astfel încât nimic nu pleacă de la adresa companiei fără ca cineva să-l fi citit."
   },
   "support": {
     "title": "Asistența clienților din propriile documente",
-    "text": "Puneți ce știți în Documents: programul, politica de retur, prețurile, răspunsurile la cele douăzeci de întrebări pe care le primiți în fiecare zi. Agentul de chat de pe site răspunde din dosarele pe care le alegeți și doar din acelea. Orice nu poate răspunde ajunge la echipa dvs."
+    "text": "Puneți ce știți în Documente: programul, politica de retur, prețurile, răspunsurile la cele douăzeci de întrebări pe care le primiți în fiecare zi. Agentul de chat de pe site răspunde din dosarele pe care le alegeți și doar din acelea. Orice nu poate răspunde ajunge la echipa dvs."
   },
   "translation": {
     "title": "Orice limbă",
-    "text": "Un client scrie în japoneză; dumneavoastră citiți în engleză cu o singură apăsare pe <strong>Translate message</strong>, iar răspunsul dvs. se întoarce în limba clientului. Un mesaj de outreach este tradus pentru fiecare persoană în limba pe care fișa de contact o indică, iar vedeți fiecare traducere înainte să plece. Ce limbi vorbește fiecare coleg este o setare, nu o presupunere."
+    "text": "Un client scrie în japoneză; dumneavoastră citiți în engleză cu o singură apăsare pe <strong>Traduceți mesajul</strong>, iar răspunsul dvs. se întoarce în limba clientului. Un mesaj de outreach este tradus pentru fiecare persoană în limba pe care fișa de contact o indică, iar vedeți fiecare traducere înainte să plece. Ce limbi vorbește fiecare coleg este o setare, nu o presupunere."
   },
   "newsletter": {
-    "title": "Buletine informative, outreach și Outbox",
-    "text": "Construiți un buletin informativ din blocuri, testați-l în propria căsuță de e-mail și trimiteți-l unei liste de contacte din propria cutie poștală, apoi vedeți cine l-a deschis, a dat clic sau a plecat. Pentru un mesaj scurt către mulți oameni — magazinul e închis luni —, un lot de outreach pleacă prin SMS sau e-mail și aduce fiecare răspuns în căsuța de intrare. Și când îi cereți unui agent să scrie fiecărei cafenele pe care a găsit-o, fiecare mesaj așteaptă în Outbox, cu motivele agentului, până apăsați Send.",
+    "title": "Buletine informative, outreach și Cutia de ieșire",
+    "text": "Construiți un buletin informativ din blocuri, testați-l în propria căsuță de e-mail și trimiteți-l unei liste de contacte din propria cutie poștală, apoi vedeți cine l-a deschis, a dat clic sau a plecat. Pentru un mesaj scurt către mulți oameni — magazinul e închis luni —, un lot de outreach pleacă prin SMS sau e-mail și aduce fiecare răspuns în căsuța de intrare. Și când îi cereți unui agent să scrie fiecărei cafenele pe care a găsit-o, fiecare mesaj așteaptă în Cutia de ieșire, cu motivele agentului, până apăsați Trimite.",
     "figure": {
-      "alt": "Dialogul Review and send pentru un lot de outreach, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",
+      "alt": "Dialogul Revizuiți și trimiteți pentru un lot de outreach, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",
       "caption": "Înainte ca un lot de outreach să plece, vedeți ce spune fiecare limbă și cine este exclus."
     },
-    "guide": "Citiți <newsletters>Buletine informative și formulare</newsletters> și <outreach>Outreach și Outbox</outreach>."
+    "guide": "Citiți <newsletters>Buletine informative și formulare</newsletters> și <outreach>Outreach și Cutia de ieșire</outreach>."
   },
   "social": {
     "title": "Rețele sociale, printr-un browser",
@@ -55,9 +55,9 @@
   "start": {
     "title": "Începeți într-o după-amiază",
     "steps": [
-      "Deschideți <strong>Clients</strong> și apăsați <strong>Try Clients free for a month</strong>.",
-      "Sub <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, adăugați un <channels>chat pe site sau pagina dvs. de Facebook</channels>.",
-      "Puneți un agent pe canal și alegeți <strong>Drafts for approval</strong>, ca să vedeți fiecare răspuns înainte să plece.",
+      "Deschideți <strong>Clienți</strong> și apăsați <strong>Încercați Clienți gratuit o lună</strong>.",
+      "Sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Canale</strong>, adăugați un <channels>chat pe site sau pagina dvs. de Facebook</channels>.",
+      "Puneți un agent pe canal și alegeți <strong>Ciorne pentru aprobare</strong>, ca să vedeți fiecare răspuns înainte să plece.",
       "<crm>Importați-vă contactele</crm> dintr-o foaie de calcul și puneți clienții obișnuiți pe o listă.",
       "Trimiteți acelei liste primul <outreach>mesaj de outreach</outreach> sau primul <newsletters>buletin informativ</newsletters>."
     ]
