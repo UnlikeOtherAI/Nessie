@@ -1,0 +1,98 @@
+{
+  "intro": "触发器无需任何人提出请求，就能唤醒智能体：每个工作日九点、每十五分钟、收到邮件时、工单移入某一列时，或文档被保存时。智能体完成工作，把发现的内容发布到你选择的位置；如果没有新内容，它就保持安静。",
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>在对话中提出。</strong>告诉智能体要做什么、何时做——“每周一早上 8:00，总结上周的工单”——它会自行保存计划。",
+      "智能体的页面 → <strong>计划</strong> → <strong>新建触发器</strong>：所有会唤醒该智能体的触发器。",
+      "<strong>管理后台</strong> → <strong>自动化</strong> → <strong>计划与触发器</strong>：团队中的所有触发器，可按智能体、项目、类型和状态筛选。",
+      "你的<strong>个人助理</strong>对话 → <strong>触发器</strong>：你为自己的助理设置的触发器。只有你能看到它们。",
+      "项目看板的列设置、文档文件夹和邮箱的电子邮件设置，会提供属于其中的触发器：工单变更、文档变更和收到邮件。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "共享智能体上的触发器由组织所有者或管理员设置和更改。任何人都可以在对话中请智能体为自己安排计划。",
+      "智能体必须已在触发器发布内容的频道中。工单和文档触发器会发布到公开的项目频道，因此所有能读取相关工作的人，都能阅读智能体关于此事的会话线程。"
+    ]
+  },
+  "types": {
+    "title": "什么可以唤醒智能体",
+    "items": [
+      "<strong>计划</strong>——在设定时间运行一次，或按重复计划运行，例如<strong>工作日 9:00</strong>，时区由你选择。",
+      "<strong>间隔</strong>——每隔若干分钟运行一次，从你选择的首次运行时间开始，可选择在<strong>停止于</strong>时间之后结束。",
+      "<strong>事件</strong>——Nessie 中发生某事时触发，例如任务状态变更、工作流完成、团队的 Facebook 主页或 Instagram 账户出现新评论，或收件人打开新闻简报。",
+      "<strong>Webhook</strong>——另一项服务使用该触发器专属密钥调用 Nessie 时触发。",
+      "<strong>工单变更</strong>——有人把工单移入开始工作的列时触发。每张工单都有自己的工作线程。",
+      "<strong>文档变更</strong>——有人保存智能体所监视的项目文档之后触发。智能体在线程中审阅该变更。",
+      "<strong>收到邮件</strong>——邮箱收到邮件时触发：<strong>审阅邮件</strong>、<strong>准备回复</strong>或<strong>自动回复</strong>。",
+      "<strong>手动</strong>——仅当有人按下<strong>立即运行</strong>时触发。"
+    ]
+  },
+  "schedule": {
+    "title": "为智能体设置计划",
+    "steps": [
+      "打开智能体的页面 → <strong>计划</strong> → <strong>新建触发器</strong>。",
+      "填写<strong>触发器名称</strong>，例如“早间交付检查”，并在<strong>触发器类型</strong>下选择<strong>计划</strong>。",
+      "检查<strong>智能体</strong>，并选择它发布内容的<strong>频道</strong>。",
+      "在<strong>计划模式</strong>下，选择<strong>一次性</strong>并在<strong>运行时间</strong>下设定时间；如需重复计划，则选择 <strong>Cron</strong>。",
+      "如需重复计划，请在<strong>重复</strong>下选择一项——<strong>每小时</strong>、<strong>每天 9:00</strong>、<strong>工作日 9:00</strong>、<strong>每周一 9:00</strong>或<strong>每月 1 日 9:00</strong>——并检查<strong>时区</strong>。<strong>高级</strong>可设置其他任何时间安排。选项下方的说明会告诉你运行时间。",
+      "对于通常没有新发现的检查，请开启<strong>将安静运行合并为一条状态消息</strong>：没有新内容的运行会编辑其上一条消息，而不是新增一条。",
+      "按下<strong>创建触发器</strong>。"
+    ],
+    "instructions": "每次被唤醒时，智能体都会依据它自己的指令工作。请在指令中说明定时运行应当做什么，或在对话中请智能体为你设置——这样任务会和计划一起保存。",
+    "figureAlt": "创建触发器：Cron 计划在工作日 9:00 重复运行，时区为 Europe/London",
+    "figureCaption": "一项计划：何时重复、使用哪个时区，以及安静运行是否保持安静。"
+  },
+  "chat": {
+    "title": "在对话中设置计划",
+    "items": [
+      "请任意智能体稍后或定期执行某项工作。如果它不知道你的时区，会先询问你。",
+      "请它在设定时间发送一条准确的消息——例如提醒或给团队的备忘——它会逐字保存该消息。",
+      "问“你安排了什么？”即可列出所有计划，要求它取消某一项即可停止该计划。这些计划也会显示在它的触发器下。"
+    ]
+  },
+  "manage": {
+    "title": "运行、暂停或修复触发器",
+    "items": [
+      "<strong>立即运行</strong>会马上启动它；运行记录会显示在<strong>最近的交付</strong>下。",
+      "<strong>暂停</strong>会使其停止，直到你按下<strong>继续</strong>。<strong>编辑</strong>可以更改它。",
+      "<strong>删除触发器</strong>会永久移除它。已经运行过的触发器无法删除，请改为暂停。",
+      "计划自动停止时，其页面会说明原因和处理方法。修复原因后，<strong>重新授权</strong>会以你的身份重新启动它。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "items": [
+      "<strong>运行中</strong>——它会在下一次设定的时间或事件发生时运行。",
+      "<strong>已暂停</strong>——有人将其暂停，或它已超过<strong>停止于</strong>时间。",
+      "<strong>错误</strong>——上一次运行失败；页面会说明原因。",
+      "<strong>需要重新授权</strong>——它无法再证明以谁的身份运行，例如登录方式发生变化之后。重新授权即可恢复运行。"
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "计划以设置它的人的身份、按其访问权限运行。如果此人离开组织、团队或频道，计划会停止并说明原因。",
+      "定时运行只在出现例外情况时汇报。没有新内容时，智能体可能不发布任何消息就结束运行。",
+      "你个人助理上的触发器只属于你，且只会发布到你与它的个人对话中。",
+      "内置智能体不持有自己的触发器；请改为询问你的个人助理或你自己的某个智能体。",
+      "工作流和批量任务与触发器一起位于<strong>管理后台</strong> → <strong>自动化</strong>中。",
+      "关于对话、审批和停止运行，请参阅<conversations>与智能体协作</conversations>。"
+    ]
+  },
+  "sentry": {
+    "title": "将 Sentry 问题转为缺陷工单",
+    "steps": [
+      "在你的项目看板中，为你监控的各个领域创建三个史诗，例如 Bugs - Admin、Bugs - API 和 Bugs - Apps。创建一个用于分诊的智能体，并选择其模型。",
+      "打开智能体的页面 → <strong>计划</strong> → <strong>新建触发器</strong>。选择 <strong>Webhook</strong>，然后在<strong>Webhook 来源</strong>下选择 <strong>Sentry</strong>。",
+      "选择 <strong>Nessie 项目</strong>、<strong>看板</strong>以及缺陷的<strong>工单类型</strong>。在<strong>将 Sentry 项目路由到史诗</strong>下，输入每个 Sentry 项目的 slug，并为其选择史诗。",
+      "保留<strong>新出现和复发的问题</strong>选项以限制流量。<strong>每个错误事件</strong>需要 Sentry Business 或 Enterprise 套餐，以及错误 webhook 订阅。",
+      "在 Sentry 中创建一个内部集成。将其客户端密钥粘贴到 <strong>Sentry 客户端密钥</strong>中，然后按下<strong>创建触发器</strong>。将生成的 <strong>Webhook URL</strong> 复制到 Sentry，并订阅问题 webhook。",
+      "在 Nessie 的<strong>应用</strong>中，连接一个项目共享的只读 Sentry 集成令牌，并授予智能体其已审核的只读工具。在智能体的<strong>权限</strong>选项卡中，开启<strong>读取工单</strong>和<strong>更新工单</strong>。使用目标项目的某个频道，并告诉智能体在追加调查结果时保留原有描述。"
+    ],
+    "limits": "每个 Sentry 问题只生成一张工单和一次初步分析。重复事件只更新其记录，不会再次调用模型运行；复发的问题每个问题每个 UTC 日允许一次后续跟进。人工对工单的修改会保留。大量不同的问题仍可能引发大量分析，因此请按需使用智能体和团队的支出控制。",
+    "recovery": "如果工单没有出现，请检查该触发器的交付记录。恢复访问权限或修复其目标位置后，已保存的交付即可重试。请从 Sentry 测试；“立即运行”不可用。如需轮换密钥，请粘贴新密钥并按下“保存客户端密钥”。已保存的密钥不会再次显示。"
+  }
+}
