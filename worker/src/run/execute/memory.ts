@@ -27,8 +27,8 @@ import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { agentMemoryEnabled, buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
-import { memorySectionBudgetTokens, packMemorySection, renderMemorySection, thoughtFloorFor,
-  type RenderedMemorySection } from './memory-budget.js'
+import { memorySectionBudgetTokens, packMemorySection, renderMemoryBlocks, renderMemorySection, thoughtFloorFor,
+  type MemoryBlock, type RenderedMemorySection } from './memory-budget.js'
 
 import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
   requiresMemoryDestinationContainment, requiresProjectWriteRecallContainment, retainThoughtsWithLineage,
@@ -106,16 +106,18 @@ export const stripLeadingSectionTag = (text: string): string =>
 /**
  * The run's memory block as the prompt carries it: the thoughts and learned
  * entries a recall kept (`retrieveRunRecall` already fitted them to the
- * budget), and the tokens each section costs, for Timing.
+ * budget), and the tokens each section costs, for Timing. `blocks` is the
+ * same content with one block per memory, which an Agent-managed run's prompt
+ * carries instead (`renderMemoryBlocks`).
  */
 export const buildMemoryContext = (input: {
   memories: readonly RecalledThought[]
   learned?: LearnedContext | null
-}): RenderedMemorySection & { hasProcedureIndex: boolean } => {
+}): RenderedMemorySection & { blocks: MemoryBlock[]; hasProcedureIndex: boolean } => {
   const parts = memoryIndexParts(input.memories)
-  return { ...renderMemorySection({ cards: input.learned?.cards ?? [],
-    learned: input.learned?.learned ?? [], ...parts }),
-  hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(isSavedProcedure) }
+  const section = { cards: input.learned?.cards ?? [], learned: input.learned?.learned ?? [], ...parts }
+  return { ...renderMemorySection(section), blocks: renderMemoryBlocks(section),
+    hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(isSavedProcedure) }
 }
 
 /** Which memory tools a run holds, from its resolved toolset. */

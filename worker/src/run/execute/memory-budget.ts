@@ -64,7 +64,9 @@ export const truncateForContext = (value: string, maxLength: number): string =>
  * One candidate line. `reference` (`[memory <id>]`) is kept whole and counts
  * against the entry's length; only `text` is ever shortened.
  */
-export type MemoryEntry = { id: string; text: string; reference?: string; score?: number }
+export type MemoryEntry = { id: string; text: string; reference?: string; score?: number
+  /** The line is a pointer to a body read with `memory_read`, not the memory itself. */
+  index?: boolean }
 
 export type MemorySectionInput = {
   cards: readonly MemoryEntry[]
@@ -74,17 +76,19 @@ export type MemorySectionInput = {
 }
 
 type Section = { label: MemorySectionLabel; key: keyof MemorySectionInput; heading: string; cap: number
-  line: (body: string, index: number) => string }
+  line: (body: string, index: number) => string
+  /** What one entry is called when it stands in a block of its own (`renderMemoryBlocks`). */
+  single?: string }
 
 const SECTIONS: readonly Section[] = [
   { label: 'memory_cards', key: 'cards', heading: 'How the person asking wants to be treated:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}` },
   { label: 'memory_procedures', key: 'procedures', heading: 'Procedures that may apply:',
-    cap: PROCEDURE_INDEX_LINE_CHARS, line: (body) => `- ${body}` },
+    cap: PROCEDURE_INDEX_LINE_CHARS, line: (body) => `- ${body}`, single: 'Procedure that may apply:' },
   { label: 'memory_thoughts', key: 'thoughts', heading: 'Relevant long-term memories:',
-    cap: MEMORY_ENTRY_CHARS, line: (body, index) => `${index + 1}. ${body}` },
+    cap: MEMORY_ENTRY_CHARS, line: (body, index) => `${index + 1}. ${body}`, single: 'Relevant long-term memory:' },
   { label: 'memory_learned', key: 'learned', heading: 'Learned memories:',
-    cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}` },
+    cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}`, single: 'Learned memory:' },
 ]
 
 const entryBody = (entry: MemoryEntry, cap: number): string => {
@@ -112,6 +116,37 @@ export const renderMemorySection = (input: MemorySectionInput): RenderedMemorySe
   }
   return { text: parts.length > 0 ? parts.join('\n\n') : null, sections }
 }
+
+/**
+ * One block of an Agent-managed run's memory: its text, the section it is
+ * measured under, and the memory it holds. `applies` is true when the text is
+ * the memory itself, so keeping it is using it; an index line is only a
+ * pointer.
+ */
+export type MemoryBlock = { text: string; section: MemorySectionLabel; memoryId?: string; applies?: boolean }
+
+/**
+ * The same entries as `renderMemorySection`, one block per memory, for a run
+ * whose agent edits its own working view
+ * (docs/standards/working-context.md → "Recalled memories"): the agent keeps
+ * or drops each memory by its block. The card slots stay one block: together
+ * they describe one person, and none carries a reference.
+ */
+export const renderMemoryBlocks = (input: MemorySectionInput): MemoryBlock[] => SECTIONS.flatMap((section) => {
+  const entries = input[section.key]
+  if (entries.length === 0) return []
+  const single = section.single
+  if (!single) {
+    return [{ section: section.label, text: [section.heading,
+      ...entries.map((entry, index) => section.line(entryBody(entry, section.cap), index))].join('\n') }]
+  }
+  return entries.map((entry) => ({
+    applies: section.label === 'memory_thoughts' && !entry.index,
+    memoryId: entry.id,
+    section: section.label,
+    text: `${single} ${entryBody(entry, section.cap)}`,
+  }))
+})
 
 type Candidate = { key: keyof MemorySectionInput; entry: MemoryEntry }
 
