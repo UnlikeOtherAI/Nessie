@@ -1,0 +1,110 @@
+{
+  "intro": "S agentom pracujete tak, ako pracujete s kolegom: pýtate sa v konverzácii alebo v kanáli, on urobí prácu a odpovie tam. Kým pracuje, môžete sledovať, pridať niečo, čo by mal vedieť, alebo ho zastaviť. Keď potrebuje rozhodnutie, opýta sa vás na karte.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Osobný asistent</strong> v ľavom menu je konverzácia s vaším vlastným asistentom.",
+      "Každý agent, s ktorým hovoríte, má konverzácie pod svojím menom v menu. <strong>Nová konverzácia</strong> začne ďalšiu.",
+      "Na stránke agenta: <strong>Otvoriť konverzáciu</strong>.",
+      "V kanáli napíšte <strong>@</strong> a meno agenta."
+    ]
+  },
+  "start": {
+    "title": "Začnite konverzáciu",
+    "steps": [
+      "Otvorte agenta z menu alebo stlačte <strong>Otvoriť konverzáciu</strong> na jeho stránke.",
+      "Vyberte skoršiu konverzáciu alebo stlačte <strong>Nová konverzácia</strong>. Každá konverzácia si drží vlastný kontext, takže novú tému je najlepšie začať nanovo.",
+      "Napíšte, čo potrebujete, ako by ste napísali kolegovi, a v prípade potreby priložte súbory. <strong>Skúste sa opýtať</strong> ponúka niekoľko nápadov v prázdnej konverzácii.",
+      "Agent odpovedá v konverzácii. Jeho stav sa zobrazuje v zozname pri každej konverzácii."
+    ]
+  },
+  "channels": {
+    "title": "Agenti v kanáli",
+    "items": [
+      "Zdieľaného agenta pridáte do kanála z <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanála. Súkromní agenti pracujú iba v súkromnej konverzácii svojho vlastníka.",
+      "Agenta označte <strong>@</strong>, keď sa ho chcete niečo opýtať. V kanáli s ďalšími ľuďmi odpovie vo vlákne pod vašou správou, takže hlavný chat zostane čitateľný; v konverzácii, kde ste len vy, odpovie v hlavnom chate.",
+      "Kým agent pracuje na správe, táto správa má reakciu 👀.",
+      "Bez označenia Jev, rozhodovací model Nessie, posúdi, či správa vôbec potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Ako agenti reagujú</strong> nastavujú tieto voľby pre kanál: ktoré reakcie môžu agenti používať a ktoré rozhodnutia vedú k ďalšej práci."
+    ]
+  },
+  "watch": {
+    "title": "Sledujte, ako pracuje",
+    "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>.",
+    "figureAlt": "Dvaja agenti pri práci: každá bublina ukazuje meno agenta, jeho posledný krok úvahy a tlačidlá pozastavenia a zastavenia",
+    "figureCaption": "Bublina pracujúceho agenta s tlačidlami pozastaviť a zastaviť."
+  },
+  "steer": {
+    "title": "Zmeňte smer, kým pracuje",
+    "steps": [
+      "Počas práce agenta píšte do konverzácie. Pole správy hovorí, že <strong>agent to prečíta pri svojom ďalšom kroku</strong>.",
+      "Pošlite správu. Agent ju zachytí pred ďalším krokom a prispôsobí sa, bez toho, aby začínal od začiatku.",
+      "Ak chcete agentovi povedať niečo len vy dvaja, napíšte namiesto toho do jeho procesu uvažovania. Táto správa sa <strong>uchová v jeho procese uvažovania</strong> namiesto zverejnenia v konverzácii a vidíte, kde ju agent prečítal."
+    ],
+    "notes": [
+      "Keď agent správu počas behu nedokáže prijať, pole napíše, že <strong>to uvidí, až keď dokončí</strong>.",
+      "Ak beh skončí skôr, než prečítal správu z procesu uvažovania, správa bude označená <strong>nečítal som to</strong>. Ak je to stále dôležité, pošlite ju znova."
+    ]
+  },
+  "stop": {
+    "title": "Zastavte beh",
+    "steps": [
+      "Stlačte tlačidlo zastavenia na bubline agenta v konverzácii alebo vo vlákne odpovede, alebo na jeho stave na stránke agenta. Bublina má aj tlačidlo pozastavenia.",
+      "Zobrazuje <strong>Zastavuje sa…</strong>, kým agent dokončí krok, na ktorom je. Zastaví sa na bezpečnom mieste, nie uprostred akcie.",
+      "Čo už urobil, zostáva v konverzácii. Keď oznámenie o zastavenom alebo pozastavenom behu ponúkne <strong>Pokračovať</strong>, agent pokračuje tam, kde skončil."
+    ],
+    "document": "Keď agent píše dokument naživo, dokument má vlastné tlačidlo <strong>Zastaviť</strong>: <strong>Zastaviť — nič sa neuloží</strong>. <strong>Skryť</strong> nechá písanie bežať na pozadí."
+  },
+  "approvals": {
+    "title": "Odpovedajte na to, čo sa pýta",
+    "intro": "Pred akciou, ktorá potrebuje človeka, agent zastaví a zverejní kartu v konverzácii, v ktorej pracuje. Karta hovorí, čo chce urobiť a prečo.",
+    "steps": [
+      "Prečítajte kartu. <strong>Zobraziť podrobnosti</strong> otvorí celý e-mail, komentár alebo zmenu, ktorú chce urobiť.",
+      "Stlačte <strong>Schváliť</strong>, alebo pri e-maile <strong>Odoslať</strong>, a nechajte ho pokračovať. Agent pokračuje tam, kde zastavil.",
+      "Stlačte <strong>Zrušiť</strong>, ak chcete odmietnuť. Agent túto akciu neurobí."
+    ],
+    "notes": [
+      "Na každú kartu sa odpovedá raz. Karta, na ktorú nikto neodpovie, expiruje a nič sa nestane.",
+      "Niektoré karty ponúkajú viac odpovedí. Návrh Dizajnéra agentov má napríklad <strong>Prijať</strong>, <strong>Upraviť</strong> a <strong>Odmietnuť</strong>.",
+      "Ak ste osoba, ktorá musí schváliť, ale nevidíte túto konverzáciu, karta príde aj do vašej konverzácie s Osobným asistentom.",
+      "Pri e-maile z vášho vlastného Gmailu <strong>Schváliť a už nepýtať</strong> alebo <strong>Prestať sa pýtať pred odoslaním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> alebo <strong>dokým to nevypnem</strong>) uloží pravidlo. Môžete ho zrušiť v <strong>Pripojených účtoch</strong>. Nikdy sa neuplatňuje na plán ani na automatizáciu.",
+      "Samostatný zoznam schválení neexistuje. Vždy sú v konverzácii, z ktorej prišli."
+    ],
+    "figureAlt": "Karta z Dizajnéra agentov navrhujúca predajného agenta, s tlačidlami Prijať, Upraviť a Odmietnuť",
+    "figureCaption": "Karta je otázka aj odpoveď na jednom mieste."
+  },
+  "cards": {
+    "title": "Karty a bezpečné zadanie",
+    "items": [
+      "Agenti používajú karty na všetko, o čom máte rozhodnúť alebo čo máte vyplniť: návrh e-mailu na odoslanie, výber medzi možnosťami, plán na schválenie.",
+      "Stlačenie tlačidla na karte napíše do konverzácie bežnú správu od vás, takže každý vidí, čo sa rozhodlo a kto to rozhodol.",
+      "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí."
+    ]
+  },
+  "failures": {
+    "title": "Keď sa niečo pokazí",
+    "items": [
+      "Ak beh zlyhá, agent v konverzácii slovami povie prečo: model je zaneprázdnený, poverenie treba aktualizovať, konverzácia je pre jeho model príliš dlhá.",
+      "Stránka agenta ich uvádza v časti <strong>Aktivita</strong> → <strong>Behy, ktoré zlyhali</strong>.",
+      "Väčšina chýb hovorí, kto ich môže opraviť. Po oprave sa opýtajte znova."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Beží</strong> — agent práve pracuje.",
+      "<strong>Vo fronte</strong> — spustí sa, hneď ako to bude možné.",
+      "<strong>Čaká na schválenie</strong> — zverejnil kartu a čaká na človeka.",
+      "<strong>Čaká na odpoveď</strong> — položil vám otázku.",
+      "<strong>Hotovo</strong>, <strong>Zlyhalo</strong>, <strong>Zrušené</strong> — ako posledný beh skončil."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Vaša konverzácia s Osobným asistentom alebo so vstavaným agentom je súkromná pre vás a tam agent pracuje s vašimi oprávneniami.",
+      "Agenti odpovedajú v takej dĺžke, ako by odpovedal kolega. Ak chcete viac podrobností, dostanete ich.",
+      "Agent môže naplánovať prácu na neskôr, keď ho o to požiadate; pozri <automations>spúšťače a automatizácie</automations>.",
+      "Nastavenie agenta, jeho nástroje a model nájdete v <agents>agentoch</agents>."
+    ]
+  }
+}

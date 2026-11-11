@@ -1,0 +1,98 @@
+{
+  "intro": "Spúšťač prebudí agenta bez toho, aby o to niekto požiadal: každý pracovný deň o deviatej, každých pätnásť minút, keď príde e-mail, keď sa tiket presunie do stĺpca alebo keď sa uloží dokument. Agent urobí prácu, zverejní, čo zistil, na mieste, ktoré ste zvolili, a keď nie je nič nové, mlčí.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Opýtajte sa v konverzácii.</strong> Povedzte agentovi, čo a kedy má urobiť — „každý pondelok o 8:00 zhrň tikety z minulého týždňa“ — a plán si uloží sám.",
+      "Stránka agenta → <strong>Plán</strong> → <strong>Nový spúšťač</strong>: všetko, čo tohto agenta prebudí.",
+      "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong>: všetky spúšťače v tíme s filtrami podľa agenta, projektu, typu a stavu.",
+      "Konverzácia s vaším <strong>Osobným asistentom</strong> → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili pre svojho asistenta. Vidíte ich len vy.",
+      "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Spúšťač zdieľaného agenta nastavuje a mení vlastník alebo správca organizácie. Ktokoľvek môže agenta v konverzácii požiadať, aby mu niečo naplánoval.",
+      "Agent musí byť už v kanáli, do ktorého spúšťač zverejňuje. Spúšťače tiketov a dokumentov zverejňujú do verejného kanála projektu, takže každý, kto vidí prácu, vidí aj vlákno agenta o nej."
+    ]
+  },
+  "types": {
+    "title": "Čo môže agenta prebudiť",
+    "items": [
+      "<strong>Plán</strong> — raz v určený čas, alebo opakovane, napríklad <strong>Pracovné dni 9:00</strong>, v časovom pásme, ktoré zvolíte.",
+      "<strong>Interval</strong> — každých niekoľko minút, od prvého spustenia, ktoré zvolíte, prípadne až do času <strong>Zastaviť po</strong>.",
+      "<strong>Udalosť</strong> — keď sa niečo stane v Nessie, napríklad zmena stavu úlohy, dokončenie pracovného postupu, nový komentár na Facebook stránke alebo Instagram účte tímu, alebo keď príjemcovia otvoria newsletter.",
+      "<strong>Webhook</strong> — keď iná služba zavolá Nessie s vlastným kľúčom tohto spúšťača.",
+      "<strong>Zmena tiketu</strong> — keď človek presunie tiket do stĺpca začatia práce. Každý tiket dostane vlastné vlákno práce.",
+      "<strong>Zmena dokumentu</strong> — po uložení projektového dokumentu, ktorý agent sleduje. Zmenu preskúma vo vlákne.",
+      "<strong>Prijatý e-mail</strong> — keď príde pošta do schránky: <strong>Skontrolovať e-mail</strong>, <strong>Pripraviť odpoveď</strong> alebo <strong>Odpovedať automaticky</strong>.",
+      "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Nastavte agentovi plán",
+    "steps": [
+      "Otvorte stránku agenta → <strong>Plán</strong> → <strong>Nový spúšťač</strong>.",
+      "Zadajte <strong>Názov spúšťača</strong>, napríklad „Kontrola ranného doručenia“, a pri <strong>Typ spúšťača</strong> vyberte <strong>Plán</strong>.",
+      "Skontrolujte <strong>Agenta</strong> a vyberte <strong>Kanál</strong>, do ktorého zverejňuje.",
+      "Pri <strong>Režim plánu</strong> vyberte <strong>Jednorazovo</strong> a čas pri <strong>Spustiť o</strong>, alebo <strong>Cron</strong> pre opakovaný plán.",
+      "Pri opakovanom pláne vyberte jednu možnosť pri <strong>Opakovanie</strong> — <strong>Každú hodinu</strong>, <strong>Denne 9:00</strong>, <strong>Pracovné dni 9:00</strong>, <strong>Týždenne pondelok 9:00</strong> alebo <strong>Mesačne 1. deň 9:00</strong> — a skontrolujte <strong>Časové pásmo</strong>. <strong>Rozšírené</strong> umožňuje akékoľvek iné časovanie. Riadok pod možnosťami hovorí, kedy sa spustí.",
+      "Pri kontrole, ktorá zvyčajne nič nenájde, zapnite <strong>Zbaliť tiché behy do jednej stavovej správy</strong>: beh bez nového obsahu upraví jej poslednú správu namiesto pridania novej.",
+      "Stlačte <strong>Vytvoriť spúšťač</strong>."
+    ],
+    "instructions": "Pri každom prebudení agent pracuje podľa svojich vlastných pokynov. Napíšte do nich, čo má naplánovaný beh urobiť, alebo požiadajte agenta v konverzácii, čo uloží úlohu spolu s plánom.",
+    "figureAlt": "Vytváranie spúšťača: Cron plán, ktorý sa opakuje v pracovné dni o 9:00 v časovom pásme Europe/London",
+    "figureCaption": "Plán: kedy sa opakuje, v akom časovom pásme a či tiché behy zostávajú tiché."
+  },
+  "chat": {
+    "title": "Naplánujte z konverzácie",
+    "items": [
+      "Požiadajte ľubovoľného agenta, aby niečo urobil neskôr alebo opakovane. Ak vaše časové pásmo nepozná, opýta sa na neho.",
+      "Požiadajte ho, aby poslal presnú správu v určený čas — pripomienku, odkaz tímu — a uloží ju slovo po slove.",
+      "Opýtajte sa „Čo si naplánoval?“, aby vám ich vypísal, a požiadajte ho o zrušenie, ak chcete niektorý zastaviť. Zobrazujú sa aj medzi jeho spúšťačmi."
+    ]
+  },
+  "manage": {
+    "title": "Spustite, pozastavte alebo opravte spúšťač",
+    "items": [
+      "<strong>Spustiť teraz</strong> ho spustí hneď; beh sa zobrazí pod <strong>Posledné doručenia</strong>.",
+      "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení.",
+      "<strong>Vymazať spúšťač</strong> ho natrvalo odstráni. Spúšťač, ktorý už niekedy bežal, nie je možné vymazať; pozastavte ho.",
+      "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova ako vás, keď odstránite príčinu."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Aktívny</strong> — spustí sa pri ďalšom čase alebo udalosti.",
+      "<strong>Pozastavený</strong> — niekto ho pozastavil, alebo prekročil čas <strong>Zastaviť po</strong>.",
+      "<strong>Chyba</strong> — posledný beh zlyhal; stránka hovorí prečo.",
+      "<strong>Vyžaduje znovuautorizáciu</strong> — už nevie dokázať, za koho beží, napríklad po zmene prihlásenia. Znovu ho autorizujte, aby pokračoval."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Plán beží ako osoba, ktorá ho nastavila, a s jej prístupom. Ak túto osobu opustí organizáciu, tím alebo kanál, plán sa zastaví a oznámi to.",
+      "Naplánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
+      "Spúšťače vášho Osobného asistenta sú len vaše a zverejňujú iba vo vašej konverzácii s ním.",
+      "Vstavaní agenti nemajú vlastné spúšťače; opýtajte sa svojho Osobného asistenta alebo niektorého zo svojich agentov.",
+      "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi.",
+      "O konverzáciách, schváleniach a zastavení behu pozri <conversations>prácu s agentom</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Premeňte problémy zo Sentry na chybové tikety",
+    "steps": [
+      "Na nástenke projektu vytvorte tri epiky pre oblasti, ktoré sledujete, napríklad Chyby - Admin, Chyby - API a Chyby - Apps. Vytvorte agenta na triáž a vyberte jeho model.",
+      "Otvorte stránku agenta → <strong>Plán</strong> → <strong>Nový spúšťač</strong>. Vyberte <strong>Webhook</strong> a potom <strong>Sentry</strong> pri <strong>Zdroj webhooku</strong>.",
+      "Vyberte <strong>projekt Nessie</strong>, <strong>Nástenku</strong> a <strong>Typ tiketu</strong> Chyba. Pri <strong>Smerovanie projektov Sentry do epikov</strong> zadajte slug každého projektu Sentry a vyberte jeho epik.",
+      "Ponechajte <strong>Nové a znovu otvorené problémy</strong>, aby ste obmedzili prenos. <strong>Každá chybová udalosť</strong> vyžaduje Sentry Business alebo Enterprise a odber webhooku chýb.",
+      "V Sentry vytvorte interný integračný nástroj. Vložte jeho klientské tajomstvo do <strong>Klientské tajomstvo Sentry</strong> a stlačte <strong>Vytvoriť spúšťač</strong>. Vzniknutú <strong>Adresu webhooku</strong> skopírujte do Sentry a prihláste sa na odber webhookov problémov.",
+      "V Nessie <strong>Aplikáciách</strong> pripojte token Sentry len na čítanie, zdieľaný projektom, a udeľte agentovi jeho schválené nástroje na čítanie. Na karte <strong>Prístup</strong> agenta zapnite <strong>Čítať tiket</strong> a <strong>Aktualizovať tiket</strong>. Použite kanál cieľového projektu a agentovi povedzte, aby pri pripájaní zistení zachoval existujúci popis."
+    ],
+    "limits": "Každý problém zo Sentry dostane jeden tiket a prvotnú analýzu. Opakujúce sa udalosti aktualizujú jeho záznam bez ďalšieho behu modelu; pri znovuotvorení sa pre každý problém povolí jedno ďalšie sledovanie za deň UTC. Ľudské zmeny tiketu zostávajú na mieste. Veľa rôznych problémov však môže spustiť veľa analýz, preto v prípade potreby použite nastavenia výdavkov agenta a tímu.",
+    "recovery": "Ak sa tiket neobjaví, skontrolujte históriu doručení na spúšťači. Obnovte prístup alebo opravte jeho cieľ a uložené doručenie sa môže zopakovať. Otestujte to zo Sentry; Spustiť teraz nie je dostupné. Ak chcete tajomstvo zmeniť, vložte nové a stlačte Uložiť klientské tajomstvo. Uložené tajomstvo sa už nikdy nezobrazí."
+  }
+}
