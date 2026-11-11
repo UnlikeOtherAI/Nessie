@@ -44,13 +44,14 @@
   "columns": {
     "title": "Kolommen",
     "text": [
-      "Elke kolom hoort bij een fase: <strong>Te doen</strong>, <strong>Bezig</strong>, <strong>Controleren</strong> of <strong>Klaar</strong>. De fase is wat de status van een ticket volgt, dus agents en goedkeuringen blijven werken, hoe je de kolom ook noemt."
+      "Eigen borden gebruiken de kolomnamen die je kiest. Bedieningselementen voor het koppelen van fasen en brontoestanden verschijnen alleen wanneer dat bord een verbonden bron heeft. Bestaande ticketstatussen en agentworkflows blijven behouden wanneer je kolommen hernoemt of herordent. De volgorde in deze lijst is de volgorde van links naar rechts op het bord."
     ],
     "steps": [
       "Open <strong>Bordinstellingen…</strong> → <strong>Kolommen</strong>.",
-      "Om er een toe te voegen, typ je een naam naast <strong>Kolom toevoegen</strong>, kies je de fase en kies je <strong>Kolom toevoegen</strong>. Een emoji is optioneel.",
-      "Hernoem een kolom door de naam te bewerken; verplaats hem met de pijltjes; wijzig de fase met het menu ernaast.",
-      "<strong>Verwijderen</strong> haalt een kolom weg. De tickets ervan verhuizen naar de eerste kolom van dezelfde fase; er wordt geen werk verwijderd."
+      "Typ een naam naast <strong>Kolom toevoegen</strong> en kies daarna <strong>Kolom toevoegen</strong>. Een emoji is optioneel.",
+      "Hernoem een kolom door de naam te bewerken. Sleep het handvat met drie streepjes omhoog of omlaag om de volgorde te wijzigen. Met het toetsenbord: zet de focus op het handvat, druk op Spatie, gebruik de pijltjes omhoog en omlaag en druk dan op Spatie om het neer te zetten. Escape annuleert een verplaatsing.",
+      "Heeft dit bord een verbonden bron, kies dan per kolom de fase en de externe toestanden die erin getoond worden. Bronnen die aan andere borden zijn gekoppeld, voegen hier geen koppelingsbediening toe; zie <sources>Verbonden bordbronnen</sources>.",
+      "<strong>Verwijderen</strong> verwijdert een kolom. De tickets ervan gaan naar de eerste kolom van dezelfde fase; er gaat geen werk verloren."
     ]
   },
   "removeBoard": {
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tickettypen en epics",
     "text": [
-      "Een tickettype zegt wat een ticket is: een bug, een functie, een ontwerpklus. Elk bord heeft eigen typen; een nieuw bord begint met Bug, Feature en Epic. Beheer ze in <strong>Bordinstellingen…</strong> → <strong>Typen</strong>: <strong>Nieuw type</strong> voegt er een toe met een naam, kleur en markering, en elk type kan worden hernoemd, opnieuw gekleurd, opnieuw geordend of verwijderd. Bij het verwijderen van een type wordt gevraagd welk type de tickets ervan in plaats daarvan krijgen."
+      "Een tickettype zegt wat een ticket is: een bug, een functie, een ontwerpklus. Elk bord heeft zijn eigen types; een nieuw bord begint met Bug, Feature en Epic. Open <strong>Bordinstellingen…</strong> → <strong>Typen</strong>. Kies bij een type de potloodknop <strong>Bewerken</strong>, wijzig de naam en kies daarna <strong>Opslaan</strong> of <strong>Annuleren</strong>. De bediening voor kleur en merkteken bepaalt hoe het type eruitziet. Sleep hetzelfde handvat met drie streepjes als op het tabblad Kolommen om types te herordenen; de toetsenbordbediening werkt op dezelfde manier. Dit is de volgorde die wordt getoond bij het kiezen van het type van een ticket.",
+      "<strong>Nieuw type</strong> voegt er een toe met een naam, kleur en merkteken. Een type is ofwel een gewoon ticket ofwel een epic, gekozen bij het aanmaken. Bij het verwijderen van een type wordt gevraagd welk type de tickets ervan in plaats daarvan krijgen."
     ]
   },
   "epics": {
