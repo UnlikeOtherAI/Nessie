@@ -63,6 +63,8 @@ export const registerVoiceMediaRoute = (app: FastifyInstance, deps: RouteDeps): 
       if (socket.readyState < 2) socket.close(code, reason)
       void bridge?.close().catch(() => undefined)
     }
+    // Read through a call so the check sees a close that happened during an await.
+    const isClosed = (): boolean => phase === 'closed'
     socket.on('close', () => close(1000, 'Call ended'))
     socket.on('error', () => close(1011, 'Voice connection failed'))
     socket.on('message', (data: RawData, isBinary: boolean) => {
@@ -167,7 +169,7 @@ export const registerVoiceMediaRoute = (app: FastifyInstance, deps: RouteDeps): 
           },
         })
         admitted = true
-        if (phase === 'closed') { await bridge.close(); return }
+        if (isClosed()) { await bridge.close(); return }
         phase = 'live'
         sendFrame({ type: 'ready' })
         authorityTimer = setInterval(() => {

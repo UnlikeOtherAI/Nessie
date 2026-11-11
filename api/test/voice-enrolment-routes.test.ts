@@ -69,6 +69,8 @@ test('the voice subsystem still registers every route in its authorization matri
     '/api/voice/installations/:installationId',
     '/api/voice/sessions',
     '/api/voice/sessions/:sessionId/end',
+    // A Grok call's audio socket: session auth only, never the device credential.
+    '/api/voice/sessions/:sessionId/media',
     '/api/voice/sessions/:sessionId/pa-send',
     '/api/voice/sessions/:sessionId/replies',
     '/api/voice/sessions/:sessionId/rotate',
