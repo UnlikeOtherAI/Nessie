@@ -8,7 +8,7 @@
   "where": {
     "title": "Hol találja őket",
     "items": [
-      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza az <strong>Irányítópultok</strong> menüpontot. Az oldalon a projekt irányítópultjai vannak, a lista felett a <strong>Irányítópultok keresése</strong> mezővel.",
+      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza az <strong>Irányítópultok</strong> menüpontot. Az oldalon a projekt irányítópultjai vannak, a lista felett az <strong>Irányítópultok keresése</strong> mezővel.",
       "A projekt <strong>Áttekintésében</strong> van egy <strong>Irányítópultok</strong> csempe, amely ugyanezt a listát nyitja meg, és minden irányítópulthoz egy élő csempe a nevével alatta. Válasszon egy csempét a megfelelő irányítópult megnyitásához.",
       "Egy beszélgetésben az ügynök által megmutatott irányítópult kis élő előnézetként jelenik meg az üzenetben. Válassza az előnézetet, hogy az irányítópult a beszélgetés mellett nyíljon meg; lásd: <share>Irányítópult megosztása egy beszélgetésben</share>.",
       "Egy megnyitott irányítópulton az <strong>Irányítópult-tervező</strong> megnyitja azt a beszélgetést, amelyben az irányítópult készül és változik."
@@ -27,7 +27,7 @@
       "Az Irányítópult-tervező egy olyan ügynök, amely irányítópultokat épít. Leírja, mit szeretne figyelni; az megkeresi az adatokat, és elrendezi az elemeket."
     ],
     "steps": [
-      "Nyissa meg a projekt <strong>Irányítópultok</strong> részét, és válassza a <strong>Kérdezze az Irányítópult-tervezőt</strong> lehetőséget. Olyan projektben, ahol még nincs irányítópult, a <strong>Irányítópult-csevegés indítása</strong> ugyanezt teszi. Az új irányítópult az Irányítópult-tervező beszélgetésével együtt nyílik meg.",
+      "Nyissa meg a projekt <strong>Irányítópultok</strong> részét, és válassza a <strong>Kérdezze az Irányítópult-tervezőt</strong> lehetőséget. Olyan projektben, ahol még nincs irányítópult, az <strong>Irányítópult-csevegés indítása</strong> ugyanezt teszi. Az új irányítópult az Irányítópult-tervező beszélgetésével együtt nyílik meg.",
       "Egyszerű szavakkal mondja meg, mit szeretne látni, és honnan származnak a számok. Például: „Mutasd a napi összeomlásokat és a leggyakoribb nyitott hibákat a hibakövetőnkből itt: https://errors.example.com/api”, vagy „Hány jegyet fejeztünk be hetente ebben a negyedévben?”",
       "Az Irányítópult-tervező beolvassa az adatokat, ellenőrzi, amit visszaadnak, felépíti az irányítópultot, és nevet ad neki. Ha valamire szüksége van Öntől, megkérdezi.",
       "Amikor az irányítópult elkészül, az Irányítópult-tervező élő előnézetként mutatja a beszélgetésben, és elmondja, mit épített. A beszélgetés melletti irányítópult minden elem hozzáadásakor feltöltődik.",
