@@ -1,8 +1,8 @@
 # Sponsored serial board research verification
 
 Use a dedicated migrated PostgreSQL test database (including CI's `nessie_test`),
-and export `DATABASE_URL`, `TZ=UTC`, `NESSIE_MODE=local` and an external
-`NESSIE_STORAGE_LOCAL_PATH`. Run `pnpm exec turbo run test:board-research
+and export `DATABASE_URL`, `TZ=UTC` and `NESSIE_MODE=local`.
+Run `pnpm exec turbo run test:board-research
 --filter=@nessie/worker --filter=@nessie/api --concurrency=1`. The new database suites fail if the
 URL is missing. They use original encrypted UOA custody and bounded upstream
 HTTP, with no local identity/membership mirror. This covers overlapping claims,
@@ -11,6 +11,9 @@ explicit readiness, duplicate handoffs and serial next pickup.
 The shared CRM fixture idempotently initializes its canonical public catalogue
 entry and product link, preserving existing entries; it needs no prior suite or
 out-of-band catalogue seed.
+The full dossier case creates its own temporary filesystem store outside the
+checkout, restores its environment and removes only that owned store afterward;
+CI does not need to supply `NESSIE_STORAGE_LOCAL_PATH` for this journey.
 
 Dossier edits and readiness resolve the exact saved version's source scopes
 through the canonical selected-team reader, including an administrator's project
