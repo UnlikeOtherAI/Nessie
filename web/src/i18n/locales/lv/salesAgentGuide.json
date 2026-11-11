@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Pārdošanas izpētes aģents paņem jūsu jau esošo uzņēmumu sarakstu Dokumentos, izdomā, kas katrs ir, glabā atrasto CRM un raksta pirmo ziņu katram, kas ir vērts sazināties. Ziņas gaida sadaļā <strong>Klienti</strong> › <strong>Izejošās ziņas</strong>, līdz persona tās izlasa un nospiež Sūtīt. Nekas neiziet pats no sevis.",
+      "Šī rokasgrāmata iestata vienu no nulles, izpilda vienu uzņēmumu kā testu un pēc tam palielina apjomu. Piemērs ir alus darītava Rush, kuras aģents pēta krogus un raksta krogu īpašniekiem."
+    ]
+  },
+  "pieces": {
+    "title": "Daļas un kāpēc katra ir atsevišķa",
+    "text": [
+      "Aģents var darīt tikai to, ko jūs tam dodat. Katra no šīm ir sava atļauja: šīs ieslēgšana nekad neieslēdz citu."
+    ],
+    "terms": [
+      {
+        "term": "Aģents",
+        "meaning": "Koplietots aģents ar norādījumiem šim darbam. Tikai koplietots aģents var sagatavot Izejošās ziņas."
+      },
+      {
+        "term": "Tā modelis",
+        "meaning": "MI, kas raksta tā atbildes. Darbojas jebkurš modelis, ko jūsu organizācija piedāvā; spējīgāks modelis veic labāku izpēti. Skatiet <agents>Izvēlieties tā modeli</agents>."
+      },
+      {
+        "term": "Avots Dokumentos",
+        "meaning": "Mape, kurā ir jūsu uzņēmumu saraksts, koplietota ar aģentu sadaļā <strong>Aģenti ar piekļuvi</strong>, kā arī tā <strong>Zināšanu bāze</strong> un <strong>Izklājlapas</strong> rīki, lai to lasītu."
+      },
+      {
+        "term": "Izpētes rīki",
+        "meaning": "<strong>Tīmekļa meklēšana</strong> un <strong>Tīmekļa ielāde</strong> sadaļā <strong>Tīmeklis un izpēte</strong>, lai tas varētu lasīt uzņēmumu tīmekļa vietnes un publiskos reģistrus."
+      },
+      {
+        "term": "CRM rīki",
+        "meaning": "<strong>DeepCRM</strong> rīki, kas lasa, izveido un atjaunina ierakstus un piezīmes. Tas strādā CRM kā persona, kas lūdza."
+      },
+      {
+        "term": "Klientu kanāls",
+        "meaning": "E-pasta adrese vai tālruņa numurs, no kura ziņas aizietu. Aģents jāpievieno šim kanālam."
+      },
+      {
+        "term": "Izejošo ziņu rīki",
+        "meaning": "<strong>Sagatavot klientu ziņas</strong>, <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un <strong>Pārrakstīt klientu ziņas</strong>. Tie ievieto ziņas Izejošajās ziņās; neviens no tiem nenosūta."
+      }
+    ],
+    "after": [
+      "Dators šajā darbā nav daļa. Saraksts dzīvo Dokumentos, un izpēte ir tīmeklī, tāpēc datorus neieslēdziet, ja darbam nav vajadzīga programma, kas darbojas tikai tur."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Aģents: <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Koplietotie</strong>, pēc tam cilnes <strong>Piekļuve</strong> un <strong>Iestatījumi</strong>.",
+      "Avots: <strong>Dokumenti</strong>, mape ar jūsu sarakstu, pēc tam <strong>Kopīgošana & iestatījumi</strong>.",
+      "Kanāls: <strong>Admin</strong> › <strong>Klienti</strong>, pēc tam kanāla lapa.",
+      "Rezultāts: <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>, un ieraksti <strong>Klienti</strong> › <strong>Kontakti</strong> un <strong>Uzņēmumi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jūsu uzņēmumu saraksts Dokumentos: izklājlapa ar vienu rindu katram uzņēmumam un, ideālā gadījumā, stabilu ID katrai rindai. Skatiet <spreadsheets>Izklājlapas</spreadsheets>.",
+      "Īss dokuments, kas saka, ko jūs pārdodat un ko drīkst apgalvot: produkti, ko tie dara, un ko nedrīkst solīt. Aģenta ziņām nevajadzētu saturēt neko, kā tajā nav.",
+      "Komandas CRM. Skatiet <crm>Kontakti un CRM</crm>.",
+      "E-pasta kanāls vai tālruņa numurs Klientos, no kura ziņas aizies. Skatiet <channels>Klientu kanāli</channels>.",
+      "Organizācijas īpašnieks vai administrators, kam nodot rīkus, ko tikai viņi var piešķirt."
+    ]
+  },
+  "create": {
+    "title": "Izveidojiet aģentu",
+    "steps": [
+      "Izmantojiet komandu pārslēdzēju, lai izvēlētos komandu, kurai aģents strādās. Viss tālāk notiek šajā komandā.",
+      "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> un nospiediet <strong>Jauns aģents</strong>.",
+      "Aprakstiet darbu Aģentu dizaineram, piemēram: “Koplietots aģents, kas pēta krogus no mūsu saraksta Dokumentos, glabā atrasto CRM un sagatavo pirmo e-pastu, ko mēs pārbaudīsim. Tas nekad neko nenosūta.” Padariet to <strong>Koplietotu</strong>.",
+      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam izveidojiet to. Tas parādās sadaļā <strong>Koplietotie</strong>."
+    ],
+    "after": [
+      "Vairāk par aģentu izveidi un iestatīšanu: <agents>Aģenti</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dodiet tam sarakstu Dokumentos",
+    "steps": [
+      "Atveriet <strong>Dokumenti</strong> un mapi, kurā ir saraksts un jūsu piedāvājuma dokuments.",
+      "Atveriet <strong>Kopīgošana & iestatījumi</strong>. Sadaļā <strong>Aģenti ar piekļuvi</strong> izvēlieties aģentu un pagaidiet, līdz pazūd <strong>Saglabā…</strong>.",
+      "Aģenta cilnē <strong>Piekļuve</strong> pārbaudiet, vai rīki <strong>Zināšanu bāze</strong> un <strong>Izklājlapas</strong> ir ieslēgti. Bez tiem aģents nevar atvērt mapi, kas tam dota."
+    ],
+    "after": [
+      "Kopīgojiet tikai vienu mapi, ko darbs vajag, nevis visu telpu. Aģents redz tikai to, ko tam kopīgojat."
+    ]
+  },
+  "research": {
+    "title": "Ļaujiet tam pētīt",
+    "text": [
+      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>tīmeklis</strong> un ieslēdziet <strong>Tīmekļa meklēšana</strong> un <strong>Tīmekļa ielāde</strong>. Tas ir pietiekami, lai lasītu uzņēmumu tīmekļa vietnes, katalogus un publiskos uzņēmumu reģistrus."
+    ],
+    "after": [
+      "Tīmekļa vietnei, kurai nepieciešama pieteikšanās vai kas neparāda saturu vienkāršai ielādei, nepieciešama pārlūkprogramma. Tā ir atsevišķa atļauja no īpašnieka vai administratora: skatiet <browsers>Aģenti ar pārlūkprogrammām</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Ļaujiet tam paturēt atrasto",
+    "steps": [
+      "Aģenta cilnē <strong>Piekļuve</strong> atrodiet sadaļu <strong>DeepCRM</strong>.",
+      "Ieslēdziet grupas ierakstu lasīšanai un ierakstu un piezīmju izveidei un atjaunināšanai. Dzēšanu atstājiet izslēgtu.",
+      "Rīku, kas atzīmēts kā <strong>Izslēgts, līdz īpašnieks vai administrators to piešķir</strong>, vajag viens no viņiem, lai to ieslēgtu."
+    ],
+    "after": [
+      "Aģents strādā CRM kā persona, kas to lūdza, tāpēc tas nekad nevar sasniegt ierakstu, ko šī persona nevar sasniegt."
+    ]
+  },
+  "channel": {
+    "title": "Savienojiet to ar kanālu, no kura aiziet ziņas",
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Klienti</strong> un e-pasta kanālu vai tālruņa numuru, no kura aiziet ziņas.",
+      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong> un izvēlieties to. E-pasta kanālā izvēlieties <strong>Pēc pieprasījuma</strong>: “Lasa un sagatavo pēc pieprasījuma. Pārskatiet e-pastu un nospiediet Sūtīt pats.” Citos kanālos tā pati loma sauc par <strong>Palīdz, kad lūgts</strong>.",
+      "Nospiediet <strong>Pievienot aģentu</strong>. Paturiet visus aģentus, kas jau atbild kanālam; šis palīdz tikai pēc pieprasījuma.",
+      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>klients</strong> un pārbaudiet, vai <strong>Sagatavot klientu ziņas</strong>, <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un <strong>Pārrakstīt klientu ziņas</strong> ir ieslēgti."
+    ],
+    "after": [
+      "Rīki un kanāls ir divi atsevišķi soļi. Ja rīki ir ieslēgti, bet aģents nav kanālā, tam nav, no kurienes sagatavot ziņas.",
+      "E-pasta kanāls, kas joprojām ir <strong>Tikai lasīt</strong>, šim darbam ir pietiekams: ziņas var sagatavot un pārskatīt. Sūtīšanai no Nessie vēlāk vajadzīga <strong>Aktivizēt sūtīšanu</strong>, un e-pastā persona vienmēr nospiež Sūtīt."
+    ],
+    "figure": {
+      "alt": "Kanāla lapas sadaļa Aģenti: katrs aģents ar savu lomu un rinda, lai pievienotu citu, ar izvēlētu Palīdz, kad lūgts.",
+      "caption": "Pievienojiet aģentu kanālam ar lomu, kas palīdz tikai pēc pieprasījuma. Persona apstiprina visu, ko tas nosūtītu."
+    }
+  },
+  "brief": {
+    "title": "Dodiet tam darbu: vispirms viens uzņēmums",
+    "text": [
+      "Rakstiet aģentam kanālā, kurā tas atrodas, vai nospiediet <strong>Atvērt sarunu</strong> tā lapā. Sāciet ar vienu uzņēmumu, lai varētu pārbaudīt katru soli, pirms uzticat tam piecdesmit. Pasakiet, kur ir saraksts, ko ierakstīt, kā rakstīt un ko nedarīt. Piemēram:"
+    ],
+    "example": "Izpētiet vienu krogu no saraksta “Krogi, ko izpētīt” Dokumentos › Pārdošana, sākot ar pirmo rindu. Izlasiet mūsu piedāvājumu “Ko mēs pārdodam” un neapgalvojiet neko, kā tajā nav. Pārbaudiet, vai krogs joprojām darbojas un kas to vada, izmantojot tā tīmekļa vietni un uzņēmumu reģistru. Turiet atsevišķi zīmolu, vietu un uzņēmumu, kas to vada. Pirms kaut ko izveidojat, meklējiet CRM krogu pēc nosaukuma, adreses un uzņēmuma reģistrācijas numura. Saglabājiet atrasto ar avota adresi, datumu, kad to lasījāt, un to, cik esat pārliecināts, un pierakstiet to, ko neizdevās atrast. Pēc tam sagatavojiet vienu e-pasta ziņu angļu valodā, ko mēs pārbaudīsim, nosūtītu uz adresi, ko krogs publicē, adresētu kroga vārdā, ja vien nezināt, kas to lasa. Pieminiet izmantoto rindu. Neko nesūtiet.",
+    "after": [
+      "Nosauciet precīzu avotu. Aģents, kam dota dokumentu mape, lasa to, uz ko tam norādāt; tam, kam nav dots avots, var atrast citu."
+    ]
+  },
+  "run": {
+    "title": "Ko redzat, kamēr tas strādā",
+    "items": [
+      "Sarunā redzams, kā aģents strādā, ar katru rīku, ko tas izmanto: <strong>KB darbgrāmatas lasīšana</strong> sarakstam, <strong>Tīmekļa meklēšana</strong> un <strong>Tīmekļa ielāde</strong> izpētei, <strong>DeepCRM</strong> ierakstiem un pēc tam <strong>Sagatavot klientu ziņas</strong>.",
+      "<strong>Pauzēt</strong> un <strong>Apturēt</strong> ir pieejami visu laiku. Varat tam rakstīt, kamēr tas strādā, piemēram, lai izlabotu uzņēmumu, ko tas izvēlējās.",
+      "Kad tas ir pabeigts, tas atbild ar to, ko atrada un kur to saglabāja, un ar kartīti <strong>Pārskatīt izejošajās ziņās</strong>."
+    ]
+  },
+  "review": {
+    "title": "Pārbaudiet izpēti un ziņu",
+    "steps": [
+      "Atveriet ierakstu, ko aģents nosauc sadaļā <strong>Klienti</strong>, un izlasiet, ko tas saglabāja. Pārbaudiet vienu vai divus faktus pret to avotiem.",
+      "Nospiediet <strong>Pārskatīt izejošajās ziņās</strong> uz tā kartītes vai atveriet <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>.",
+      "Atveriet ziņu. Tā ir pirmā, ar to, kam tā adresēta. Zemāk <strong>Kāpēc šī ziņa</strong> parāda, kāpēc aģents izvēlējās šos cilvēkus, ko tas atrada un pierādījumu, ko izmantoja. Pārbaudiet, vai pierādījums norāda uz pareizo rindu un pareizo uzņēmumu.",
+      "Rediģējiet vārdus, ja vēlaties, un pēc tam nosūtiet, ieplānojiet to vai atstājiet personai, kas atbild šim kanālam."
+    ],
+    "after": [
+      "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
+      "Pierādījums nepareizs, piemēram, nepareiza rinda vai nepareizs uzņēmums? Pārrakstījums maina tikai tematu, tekstu un iemeslu, nevis pierādījumu. Nospiediet <strong>Izlaist</strong>, pastāstiet aģentam, kas bija nepareizi, un lūdziet tam sagatavot aizstājēju kā jaunu pieprasījumu, savā iemeslā norādot, kuru ziņu tas aizstāj. Vecais pieprasījums jau satur šo adresi un to otrreiz nepieņems. Izlaista ziņa paliek sadaļā <strong>Izlaists</strong>; tā ir nolikta malā, nevis dzēsta."
+    ],
+    "figure": {
+      "alt": "Izejošās ziņas: sagatavoti e-pasti pārskatīšanai pa kreisi, viens atvērts pa labi ar e-pastu pirmajā vietā, pēc tam, kāpēc aģents izvēlējās šo personu, ko tas atrada un tā pierādījumu.",
+      "caption": "Katra sagatavotā ziņa rāda aģenta iemeslus un pierādījumus. Izlaist, Nosūtīt aģentam atpakaļ…, Ieplānot… un Sūtīt e-pastu ir visi personas lēmumi."
+    }
+  },
+  "learn": {
+    "title": "Izlabojiet to vienreiz un paturiet mācību",
+    "text": [
+      "Kad labojat aģentu, pajautājiet tam skaidri, lai saglabā mācību šim darbam, piemēram: “Saglabā to kā noteikumu krogu izpētei.” Tas to saglabā ar <strong>Atmiņas saglabāšana</strong> un var to nolasīt jums; lūdziet to, un pārbaudiet formulējumu.",
+      "Mācība, kas šādi saglabāta komandas telpā, tiek paturēta šim aģentam un šai telpai. Vēlāks darbs tur var no tās smelties, pat tad, ja aģenta automātiskā mācīšanās ir izslēgta. Tā ir piezīme, ko aģents izlasa, nevis modeļa izmaiņa, un tā nepadara aģentu atcerētos katru sarunu.",
+      "Mācības no koplietotas telpas nav obligāti uzskaitītas aģenta cilnē <strong>Atmiņas</strong> zem <strong>Jūsu</strong> vai <strong>Koplietots ar komandu</strong>: tajās redzams, ko aģents iemācījās ar jums personīgi un ko tas glabā visai komandai. Tukša cilne nenozīmē, ka mācība pazudusi; lūdziet aģentam to nolasīt. Skatiet <memories>Ko tas atceras</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Palieliniet apjomu pēc labā testa",
+    "steps": [
+      "Izpildiet vienu uzņēmumu un pārbaudiet visu: ierakstu, avotus, ziņu un tās pierādījumu. Izlabojiet norādījumus vai saglabājiet mācību par visu, kas bija nepareizs.",
+      "Izpildiet vēl dažus, teiksim, piecus vienā pieprasījumā, un pārbaudiet tos tādā pašā veidā.",
+      "Tad pieprasiet pilno skaitu. Pasakiet, cik uzņēmumu ir jāskaita, un ka uzņēmums, ko tas noraida, joprojām tiek ierakstīts ar iemeslu un aizstāts no tā paša saraksta."
+    ],
+    "after": [
+      "Viens sagatavošanas izsaukums satur ne vairāk kā 25 ziņas, un viens pieprasījums — līdz 1000. Lūdziet aģentam paturēt lielu darbu vienā pieprasījumā: Izejošās ziņas tad to uzskaita sadaļā <strong>Pieprasījumi</strong> kā vienu darbu. Ziņa uz adresi, ko pieprasījums jau satur, netiek pievienota divreiz."
+    ]
+  },
+  "quality": {
+    "title": "Kā izskatās labs pētījums",
+    "items": [
+      "<strong>Vieta, zīmols un uzņēmums ir atsevišķi.</strong> Krogs var nest alus darītavas nosaukumu un tikt vadīts no kāda cita. Pārbaudiet, kas to vada, pirms to nosaucat.",
+      "<strong>Kontakti pieder vietai, kur tie atrasti.</strong> Vietas publiskā pastkaste vai rezervācijas numurs pieder vietai, nevis tās īpašniekam: paturiet to pie uzņēmuma, nevis cilvēka ierakstā. Nekādas minētas adreses.",
+      "<strong>Rakstiet tam, kas lasa adresi.</strong> Ja neviens nezina, kas lasa vietas pastkasti, adresējiet vietu, nevis nosauktu personu.",
+      "<strong>Datumi nozīmē to, ko saka.</strong> Datums, kad uzņēmums reģistrēts, nav datums, kad tā īpašnieks pārņēma šo vietu.",
+      "<strong>Darbojas tagad, pārbaudīts tagad.</strong> Izklājlapas statuss ir vecas ziņas; pašreizējā ēdienkarte vai darba laiks ir pierādījums.",
+      "<strong>Katram faktam ir avots:</strong> adrese, datums, kad tā tika lasīta, un cik pārliecināts ir aģents. Arī tas, ko neizdevās atrast, ir pierakstīts.",
+      "<strong>Noraidītie uzņēmumi tiek paturēti.</strong> Slēgts, dublēts vai ārpus darbības jomas — izpēte un iemesls paliek CRM.",
+      "<strong>Ieraksti tiek meklēti pirms izveides</strong> pēc nosaukuma, adreses un uzņēmuma reģistrācijas numura.",
+      "<strong>Ziņa apgalvo tikai to, ko pārdodat,</strong> bez cenām, ietaupījumiem vai datumiem, kas nav jūsu piedāvājuma dokumentā."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Pēc pieprasījuma",
+        "meaning": "Aģenta loma e-pasta kanālā: tas lasa un sagatavo tikai pēc pieprasījuma, un persona nospiež Sūtīt."
+      },
+      {
+        "term": "Tikai lasīt",
+        "meaning": "E-pasta kanāls, no kura Nessie vēl lasa, bet nesūta. Ziņu sagatavošana joprojām darbojas."
+      },
+      {
+        "term": "Jāpārskata",
+        "meaning": "Sagatavota ziņa, kas gaida personu Izejošajās ziņās."
+      },
+      {
+        "term": "Pie aģenta",
+        "meaning": "Ziņa, ko nosūtījāt atpakaļ ar piezīmi, gaida aģenta pārrakstīšanu."
+      },
+      {
+        "term": "Pārrakstīts",
+        "meaning": "Aģenta pārrakstījums ziņai, ko nosūtījāt atpakaļ, gaida blakus jūsu piezīmei."
+      },
+      {
+        "term": "Izlaists",
+        "meaning": "Nolikts malā, nenosūtot. <strong>Pārskatīt vēlreiz</strong> to atgriež."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Sagatavošana nenosūta neko. Tikai persona, kas var atbildēt šajā kanālā, var nosūtīt tā ziņas.",
+      "<strong>Pārbaudīt piekļuvi</strong> aģenta cilnē <strong>Piekļuve</strong> vienkāršos vārdos saka, ko tas var sasniegt un kāpēc.",
+      "Aģenta izpēte darbojas ar tā modeli un izmanto jūsu komandas kredītus, ja vien tā modelis nedarbojas datorā, kas ir jūsu: skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
+      "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>."
+    ]
+  }
+}
