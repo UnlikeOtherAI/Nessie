@@ -18,7 +18,7 @@
   "access": {
     "title": "Solo gli accessi che gli concedi",
     "text": "Per impostazione predefinita, l’agente non può raggiungere nulla oltre agli strumenti di Nessie. Attiva le app che può usare, l’eventuale browser del team, i computer su cui può lavorare e l’indirizzo email, se necessario. Ogni opzione viene salvata quando la attivi e <strong>Controlla accessi</strong> spiega in parole semplici a cosa può accedere e perché.",
-    "figureAlt": "La scheda Accesso di un agente, con un interruttore per ogni strumento e app",
+    "figureAlt": "La scheda Accesso di un agente, aperta dalla sua scheda Avanzate, con un interruttore per ogni strumento e app",
     "link": "Scopri come <guide>scegliere cosa può usare</guide> e gli <browsers>agenti con browser</browsers>."
   },
   "where": {

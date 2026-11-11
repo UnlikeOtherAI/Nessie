@@ -51,7 +51,7 @@
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>, með fyrirtækinu þínu valdu undir <strong>Hvaða gervigreindarlíkön</strong>.",
       "Undir <strong>Gervigreind á eigin tölvum fólks</strong> kveikirðu á <strong>Leyfa fólki að nota gervigreind á eigin tölvum</strong>. Það stendur nú <strong>Kveikt fyrir alla</strong>.",
-      "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa fyrir hvert teymi</strong>."
+      "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa gervigreind á eigin tölvum fólks fyrir hvert teymi</strong>."
     ],
     "after": [
       "Veldu teymi undir <strong>Hvaða gervigreindarlíkön</strong> til að stilla það aðeins fyrir það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og teymi sem læst fyrirtæki hefur stillt sýnir <strong>Læst af fyrirtækinu</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Ótengt",
-        "meaning": "Nessie Computer eða líkanaþjónninn svarar ekki. Opnaðu Nessie Computer á þeirri tölvu og athugaðu að þjónninn keyri."
+        "meaning": "Nessie Computer eða líkanaþjónninn svarar ekki. Stutt tengingarbilun jafnar sig sjálfkrafa þegar tölvan og líkanaþjónninn ná aftur sambandi; þú þarft ekki að tengjast aftur né velja líkanið aftur. Ef þjónninn er áfram óvirkur skaltu opna Nessie Computer á þeirri tölvu og athuga hvort þjónninn keyri."
       },
       {
         "term": "Engin líkön tilkynnt",

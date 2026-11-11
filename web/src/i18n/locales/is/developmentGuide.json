@@ -42,7 +42,7 @@
       "Úthlutaðu verkmiða til CTO-ins, eða færðu hann í dálk sem vinnuflæðið tekur upp úr. Vinnan hefst þá: dálkurinn sýnir <strong>Vinnuflæði umboðsmanns: CTO</strong>, og verkmiðinn sýnir umboðsmanninn, stöðu hans og hvenær hann hófst.",
       "Umboðsmaðurinn opnar forritunarsetu á einni af þeim tölvum sem hann má nota. Hún birtist í <strong>Þróun</strong> strax."
     ],
-    "rules": "Ný vinna hefst aðeins þegar manneskja úthlutar verkmiða eða færir hann í upptökudálk. Verkmiðar sem umboðsmaður býr til eða færir sjálfur hefja enga vinnu, þannig að áætlun sem CTO-inn skrifar bíður þín. Að færa verkmiðann í Lokið — eða lokadálk sem vinnuflæðið nefnir — lýkur vinnunni. Þú getur líka sett upp vinnuflæði frá síðu umboðsmannsins: <strong>Kveikjur → Ný kveikja → Breyting á verkmiða</strong>.",
+    "rules": "Ný vinna hefst aðeins þegar manneskja úthlutar verkmiða eða færir hann í upptökudálk. Verkmiðar sem umboðsmaður býr til eða færir sjálfur hefja enga vinnu, þannig að áætlun sem CTO-inn skrifar bíður þín. Að færa verkmiðann í Lokið — eða lokadálk sem vinnuflæðið nefnir — lýkur vinnunni. Þú getur líka sett upp vinnuflæði frá síðu umboðsmannsins: <strong>Tímaáætlun → Bæta við kveikju sjálfur → Breyting á verkmiða</strong>.",
     "computers": "Sérhver keyrsla er boðin hverri tiltækri tölvu sem umboðsmaðurinn má nota. Ef engin er á netinu getur umboðsmaðurinn valið aðra eða athugað aftur síðar, eins og vinnuflæðið segir til um. Í þínu eigin samtali við CTO-inn geturðu líka einfaldlega beðið hann um að gera eitthvað á einni af tölvum hans; enginn verkmiði þarf til."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Lýstu verkefninu undir <strong>Hvað á Codex að gera?</strong> og ýttu á <strong>Ræsa</strong>.",
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
-    "assistant": "Beiðnin þín birtist í samtali Persónulega aðstoðarmannsins þíns sem þín eigin skilaboð, og aðstoðarmaðurinn svarar þar. Ef hún þarfnast samþykkis þíns fyrst segir glugginn það og tengir á samtalið. Ef Codex fór ekki í gang segir glugginn hvers vegna, og aðstoðarmaðurinn útskýrir það í samtalinu.",
+    "assistant": "Beiðnin þín birtist í samtali Persónulega aðstoðarmannsins þíns sem þín eigin skilaboð, og aðstoðarmaðurinn svarar þar. Aðstoðarmaðurinn þarf tiltækt líkan áður en hann getur ræst Codex; ef valin staðbundin vél svarar ekki skaltu opna Stillingar → Gerð hjá aðstoðarmanninum og laga tenginguna. Ef hún þarfnast samþykkis þíns fyrst segir glugginn það og tengir á samtalið. Ef Codex fór ekki í gang segir glugginn hvers vegna, og aðstoðarmaðurinn útskýrir það í samtalinu.",
     "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni."
   },
   "answer": {

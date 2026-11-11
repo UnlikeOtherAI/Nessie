@@ -42,7 +42,7 @@
       "Assegna un ticket al CTO, oppure spostalo in una colonna da cui il flusso di lavoro lo prende in carico. Il lavoro inizia da lì: la colonna mostra <strong>Flusso di lavoro agente: CTO</strong>, e il ticket mostra l’agente, il suo stato e quando è iniziato.",
       "L’agente apre una sessione di programmazione su uno dei computer che può usare. Compare subito in <strong>Dev</strong>."
     ],
-    "rules": "Il nuovo lavoro parte solo quando una persona assegna un ticket o lo sposta in una colonna di presa in carico. I ticket che un agente crea o sposta da sé non avviano lavoro, quindi un piano scritto dal CTO attende te. Spostare il ticket in Completato — o nella colonna finale indicata dal flusso di lavoro — termina il lavoro. Puoi anche impostare un flusso di lavoro dalla pagina dell’agente: <strong>Trigger → Nuovo trigger → Modifica del ticket</strong>.",
+    "rules": "Il nuovo lavoro parte solo quando una persona assegna un ticket o lo sposta in una colonna di presa in carico. I ticket che un agente crea o sposta da sé non avviano lavoro, quindi un piano scritto dal CTO attende te. Spostare il ticket in Completato — o nella colonna finale indicata dal flusso di lavoro — termina il lavoro. Puoi anche impostare un flusso di lavoro dalla pagina dell’agente: <strong>Pianificazione → Aggiungi tu un trigger → Modifica del ticket</strong>.",
     "computers": "Ogni esecuzione viene proposta a ciascun computer disponibile che l’agente può usare. Se nessuno è in linea, l’agente può sceglierne un altro oppure riprovare più tardi, come indica il suo flusso di lavoro. Nella tua conversazione personale con il CTO, puoi anche chiedergli di fare qualcosa su uno dei suoi computer; non serve alcun ticket."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Descrivi il compito in <strong>Cosa deve fare Codex?</strong> e premi <strong>Avvia</strong>.",
       "La finestra mostra <strong>Avvio di Codex su …</strong>, poi apre la sessione. Invia seguiti, premi <strong>Interrompi</strong> per fermare un turno, e <strong>Chiudi</strong> per terminarla, come con qualsiasi sessione."
     ],
-    "assistant": "La tua richiesta compare nella conversazione del tuo assistente personale come messaggio tuo, e l’assistente risponde lì. Se prima serve la tua approvazione, la finestra lo dice e rimanda alla conversazione. Se Codex non è partito, la finestra spiega perché e l’assistente lo spiega nella conversazione.",
+    "assistant": "La tua richiesta compare nella conversazione del tuo assistente personale come messaggio tuo, e l’assistente risponde lì. L’assistente ha bisogno di un modello disponibile prima di poter avviare Codex; se l’host locale selezionato non risponde, apri Impostazioni → Modello dell’assistente per riparare la connessione. Se prima serve la tua approvazione, la finestra lo dice e rimanda alla conversazione. Se Codex non è partito, la finestra spiega perché e l’assistente lo spiega nella conversazione.",
     "before": "Il tuo assistente personale deve essere autorizzato sul computer: nella pagina del computer, apri <strong>Agenti</strong> e attivalo. Se manca <strong>Nuova sessione</strong>, la pagina spiega il motivo — per esempio il computer è offline o in pausa, oppure Codex non è configurato lì."
   },
   "answer": {

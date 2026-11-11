@@ -51,7 +51,7 @@
     "steps": [
       "Oscail <strong>Admin</strong> › <strong>Samhlacha AI</strong>, le d’eagraíocht roghnaithe faoi <strong>Cé na samhlacha AI</strong>.",
       "Ar <strong>AI ar ríomhairí daoine</strong>, cas ar <strong>Lig do dhaoine AI a úsáid ar a ríomhairí féin</strong>. Léann sé anois <strong>Ar siúl do gach duine</strong>.",
-      "Chun nach athraíonn gach foireann é di féin, cas ar <strong>Glas do gach foireann</strong> freisin."
+      "Chun nach athraíonn gach foireann é di féin, cas ar <strong>Glas AI ar ríomhairí daoine do gach foireann</strong> freisin."
     ],
     "after": [
       "Roghnaigh foireann faoi <strong>Cé na samhlacha AI</strong> chun é a shocrú don fhoireann sin amháin. Ní féidir le foireann rud a chasadh ar a bhfuil an eagraíocht casta as, agus taispeánann foireann a shocraíonn eagraíocht ghlasáilte <strong>Glasáilte ag an eagraíocht</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "As líne",
-        "meaning": "Ní fhreagraíonn Nessie Computer nó an freastalaí samhla. Oscail Nessie Computer ar an ríomhaire sin agus seiceáil go bhfuil an freastalaí ag rith."
+        "meaning": "Ní fhreagraíonn Nessie Computer nó an freastalaí samhla. Déantar ceangal briseadh gearr a athbhunú go huathoibríoch nuair a bhíonn an ríomhaire agus an freastalaí samhla inrochtana arís; ní gá duit athcheangal ná an tsamhail a roghnú arís. Má fhanann sé as líne, oscail Nessie Computer ar an ríomhaire sin agus seiceáil go bhfuil an freastalaí ag rith."
       },
       {
         "term": "Níor tuairiscíodh aon samhlacha",

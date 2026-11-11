@@ -51,7 +51,7 @@
     "steps": [
       "Apri <strong>Admin</strong> › <strong>Modelli IA</strong>, con la tua organizzazione selezionata sotto <strong>Modelli IA di chi</strong>.",
       "In <strong>IA sui computer delle persone</strong>, attiva <strong>Consenti alle persone di usare l’IA sui propri computer</strong>. Ora dice <strong>Attivo per tutti</strong>.",
-      "Per impedire a ogni team di cambiarlo per conto proprio, attiva anche <strong>Blocca per ogni team</strong>."
+      "Per impedire a ogni team di cambiarlo per conto proprio, attiva anche <strong>Blocca IA sui computer delle persone per ogni team</strong>."
     ],
     "after": [
       "Scegli un team sotto <strong>Modelli IA di chi</strong> per impostarlo solo per quel team. Un team non può attivare ciò che l’organizzazione ha disattivato, e un team impostato da un’organizzazione bloccata mostra <strong>Bloccato dall’organizzazione</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer o il server del modello non risponde. Apri Nessie Computer su quel computer e verifica che il server sia in esecuzione."
+        "meaning": "Nessie Computer o il server del modello non risponde. Un breve errore di connessione si risolve automaticamente quando il computer e il server del modello tornano raggiungibili; non devi riconnetterti né scegliere di nuovo il modello. Se resta non disponibile, apri Nessie Computer su quel computer e verifica che il server sia in esecuzione."
       },
       {
         "term": "Nessun modello dichiarato",

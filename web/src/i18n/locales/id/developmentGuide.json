@@ -42,7 +42,7 @@
       "Tugaskan tiket kepada CTO, atau pindahkan ke kolom yang diambil alur kerja. Pekerjaan dimulai di sana: kolom menampilkan <strong>Alur kerja agen: CTO</strong>, dan tiket menampilkan agen, statusnya, dan kapan ia dimulai.",
       "Agen membuka sesi pengodean di salah satu komputer yang boleh digunakannya. Sesi itu langsung muncul di <strong>Dev</strong>."
     ],
-    "rules": "Pekerjaan baru hanya dimulai ketika seseorang menugaskan tiket atau memindahkannya ke kolom pengambilan. Tiket yang dibuat atau dipindahkan sendiri oleh agen tidak memulai pekerjaan, sehingga rencana yang ditulis CTO menunggu Anda. Memindahkan tiket ke Selesai — atau kolom akhir yang disebutkan alur kerja — mengakhiri pekerjaan. Anda juga dapat menyiapkan alur kerja dari halaman agen: <strong>Pemicu → Pemicu baru → Perubahan tiket</strong>.",
+    "rules": "Pekerjaan baru hanya dimulai ketika seseorang menugaskan tiket atau memindahkannya ke kolom pengambilan. Tiket yang dibuat atau dipindahkan sendiri oleh agen tidak memulai pekerjaan, sehingga rencana yang ditulis CTO menunggu Anda. Memindahkan tiket ke Selesai — atau kolom akhir yang disebutkan alur kerja — mengakhiri pekerjaan. Anda juga dapat menyiapkan alur kerja dari halaman agen: <strong>Jadwal → Tambahkan pemicu sendiri → Perubahan tiket</strong>.",
     "computers": "Setiap eksekusi ditawarkan ke setiap komputer yang tersedia dan boleh digunakan agen. Jika tidak ada yang daring, agen dapat memilih komputer lain atau memeriksa lagi nanti, sesuai alur kerjanya. Dalam percakapan pribadi Anda dengan CTO, Anda juga dapat meminta langsung agar ia melakukan sesuatu di salah satu komputernya; tidak diperlukan tiket."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
-    "assistant": "Permintaan Anda muncul dalam percakapan Asisten Pribadi sebagai pesan Anda sendiri, dan asisten membalas di sana. Jika ia memerlukan persetujuan Anda terlebih dahulu, dialog menyebutkannya dan menautkan ke percakapan. Jika Codex tidak dapat dimulai, dialog menjelaskan sebabnya, dan asisten menjelaskannya dalam percakapan.",
+    "assistant": "Permintaan Anda muncul dalam percakapan Asisten Pribadi sebagai pesan Anda sendiri, dan asisten membalas di sana. Asisten memerlukan model yang tersedia sebelum dapat memulai Codex; jika host lokal yang dipilihnya tidak menjawab, buka Pengaturan → Model asisten untuk memperbaiki koneksi. Jika ia memerlukan persetujuan Anda terlebih dahulu, dialog menyebutkannya dan menautkan ke percakapan. Jika Codex tidak dapat dimulai, dialog menjelaskan sebabnya, dan asisten menjelaskannya dalam percakapan.",
     "before": "Asisten Pribadi Anda perlu diizinkan di komputer: di halaman komputer, buka <strong>Agen</strong> dan aktifkan. Jika <strong>Sesi baru</strong> tidak ada, halaman akan menjelaskan sebabnya — misalnya, komputer sedang luring atau dijeda, atau Codex belum disiapkan di sana."
   },
   "answer": {

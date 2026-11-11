@@ -42,7 +42,7 @@
       "Rendelje a jegyet a CTO-hoz, vagy helyezze olyan oszlopba, amelyből a munkafolyamat felveszi. A munka ott és akkor indul: az oszlop az <strong>Ügynöki munkafolyamat: CTO</strong> feliratot mutatja, a jegy pedig az ügynököt, az állapotát és az indulás idejét.",
       "Az ügynök kódolási munkamenetet nyit az egyik olyan számítógépen, amelyet használhat. Az azonnal megjelenik a <strong>Dev</strong>-ben."
     ],
-    "rules": "Új munka csak akkor indul, ha valaki hozzárendeli a jegyet, vagy felvételi oszlopba helyezi. Az ügynök által létrehozott vagy önmaga által áthelyezett jegyek nem indítanak munkát, így a CTO által írt terv az Ön jóváhagyására vár. A jegy Kész oszlopba helyezése — vagy a munkafolyamat által megnevezett záró oszlop — lezárja a munkát. A munkafolyamatot az ügynök oldaláról is beállíthatja: <strong>Triggerek → Új trigger → Jegyváltozás</strong>.",
+    "rules": "Új munka csak akkor indul, ha valaki hozzárendeli a jegyet, vagy felvételi oszlopba helyezi. Az ügynök által létrehozott vagy önmaga által áthelyezett jegyek nem indítanak munkát, így a CTO által írt terv az Ön jóváhagyására vár. A jegy Kész oszlopba helyezése — vagy a munkafolyamat által megnevezett záró oszlop — lezárja a munkát. A munkafolyamatot az ügynök oldaláról is beállíthatja: <strong>Ütemezés → Trigger hozzáadása saját kézzel → Jegyváltozás</strong>.",
     "computers": "Minden futtatás minden olyan elérhető számítógépet felajánl, amelyet az ügynök használhat. Ha egyik sem elérhető, az ügynök a munkafolyamata szerint választhat másikat, vagy később nézhet vissza. A CTO-val folytatott saját beszélgetésében egyszerűen kérheti, hogy végezzen valamit valamelyik számítógépén; ehhez nincs szükség jegyre."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
     ],
-    "assistant": "A kérése a Személyi asszisztense beszélgetésében az Ön saját üzeneteként jelenik meg, és az asszisztens ott válaszol. Ha előbb a jóváhagyására van szüksége, a párbeszédablak ezt mondja, és a beszélgetéshez vezet. Ha a Codex nem indult el, a párbeszédablak megmondja, miért, az asszisztens pedig a beszélgetésben magyarázza el.",
+    "assistant": "A kérése a Személyi asszisztense beszélgetésében az Ön saját üzeneteként jelenik meg, és az asszisztens ott válaszol. A Codex indításához az asszisztensnek elérhető modellre van szüksége; ha a kiválasztott helyi gép nem válaszol, nyissa meg az asszisztens Beállítások → Modell részét, és javítsa a kapcsolatot. Ha előbb a jóváhagyására van szüksége, a párbeszédablak ezt mondja, és a beszélgetéshez vezet. Ha a Codex nem indult el, a párbeszédablak megmondja, miért, az asszisztens pedig a beszélgetésben magyarázza el.",
     "before": "A Személyi asszisztensének engedélyezve kell lennie a számítógépen: a számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be. Ha az <strong>Új munkamenet</strong> hiányzik, az oldal ehelyett megmondja, miért — például a számítógép nincs fent vagy szüneteltetve van, vagy a Codex nincs rajta beállítva."
   },
   "answer": {

@@ -42,7 +42,7 @@
       "Anna tiketti CTO:lle tai siirrä se sarakkeeseen, josta työnkulku poimii. Työ alkaa siitä: sarake näyttää <strong>Agenttityönkulku: CTO</strong>, ja tiketti näyttää agentin, sen tilan ja milloin se aloitti.",
       "Agentti avaa koodaussession yhdellä koneista, joita sillä on lupa käyttää. Se ilmestyy heti kohtaan <strong>Dev</strong>."
     ],
-    "rules": "Uusi työ alkaa vain, kun henkilö antaa tiketin tai siirtää sen poimintasarakkeeseen. Tiketit, jotka agentti luo tai siirtää itse, eivät aloita työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen Valmis-sarakkeeseen — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit asettaa työnkulun myös agentin sivulta: <strong>Triggerit → Uusi triggeri → Tiketin muutos</strong>.",
+    "rules": "Uusi työ alkaa vain, kun henkilö antaa tiketin tai siirtää sen poimintasarakkeeseen. Tiketit, jotka agentti luo tai siirtää itse, eivät aloita työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen Valmis-sarakkeeseen — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit asettaa työnkulun myös agentin sivulta: <strong>Aikataulu → Lisää triggeri itse → Tiketin muutos</strong>.",
     "computers": "Jokainen ajo tarjotaan jokaiselle käytettävissä olevalle koneelle, jota agentti saa käyttää. Jos mikään ei ole verkossa, agentti voi valita toisen tai palata myöhemmin, työnkulun mukaan. Omassa keskustelussasi CTO:n kanssa voit myös pyytää sitä tekemään jotakin yhdellä sen koneista; tikettiä ei tarvita."
   },
   "dev": {
@@ -61,7 +61,7 @@
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
-    "assistant": "Pyyntösi näkyy Personal Assistantisi keskustelussa omana viestinäsi, ja avustaja vastaa siellä. Jos se tarvitsee ensin hyväksyntäsi, ikkuna kertoo siitä ja linkittää keskusteluun. Jos Codex ei käynnistynyt, ikkuna kertoo syyn ja avustaja selittää sen keskustelussa.",
+    "assistant": "Pyyntösi näkyy Personal Assistantisi keskustelussa omana viestinäsi, ja avustaja vastaa siellä. Avustaja tarvitsee käytettävissä olevan mallin ennen kuin se voi käynnistää Codexin; jos valittu paikallinen isäntä ei vastaa, avaa avustajan Asetukset → Malli ja korjaa yhteys. Jos se tarvitsee ensin hyväksyntäsi, ikkuna kertoo siitä ja linkittää keskusteluun. Jos Codex ei käynnistynyt, ikkuna kertoo syyn ja avustaja selittää sen keskustelussa.",
     "before": "Personal Assistantisi täytyy olla sallittu koneella: avaa koneen sivulla <strong>Agentit</strong> ja kytke se päälle. Jos <strong>Uusi sessio</strong> puuttuu, sivu kertoo sen sijaan syyn — esimerkiksi kone on offline-tilassa tai keskeytetty, tai Codexia ei ole asetettu sille."
   },
   "answer": {

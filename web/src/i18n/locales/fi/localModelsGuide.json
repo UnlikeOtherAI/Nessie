@@ -51,7 +51,7 @@
     "steps": [
       "Avaa <strong>Ylläpito</strong> › <strong>Tekoälymallit</strong>, ja valitse <strong>Kenen tekoälymallit</strong> -kohdasta organisaatiosi.",
       "Kohdassa <strong>Tekoäly ihmisten omilla tietokoneilla</strong> kytke <strong>Anna ihmisten käyttää tekoälyä omilla tietokoneillaan</strong> päälle. Se lukee nyt <strong>Päällä kaikille</strong>.",
-      "Estääksesi jokaista tiimiä muuttamasta sitä itselleen, kytke myös <strong>Lukitse kaikille tiimeille</strong> päälle."
+      "Estääksesi jokaista tiimiä muuttamasta sitä itselleen, kytke myös <strong>Lukitse tekoäly ihmisten omilla tietokoneilla kaikille tiimeille</strong> päälle."
     ],
     "after": [
       "Valitse tiimi kohdasta <strong>Kenen tekoälymallit</strong> asettaaksesi sen vain sille tiimille. Tiimi ei voi kytkeä päälle sitä, minkä organisaatio kytki pois, ja lukitun organisaation asettama tiimi näyttää <strong>Organisaation lukitsema</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer tai mallipalvelin ei vastaa. Avaa Nessie Computer sillä tietokoneella ja tarkista, että palvelin on käynnissä."
+        "meaning": "Nessie Computer tai mallipalvelin ei vastaa. Lyhyt yhteyskatkos palautuu automaattisesti, kun tietokone ja mallipalvelin ovat taas tavoitettavissa; sinun ei tarvitse yhdistää uudelleen tai valita mallia uudelleen. Jos palvelin pysyy poissa, avaa Nessie Computer sillä tietokoneella ja tarkista, että palvelin on käynnissä."
       },
       {
         "term": "Malleja ei raportoitu",
