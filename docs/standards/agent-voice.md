@@ -180,7 +180,13 @@ and tool results — unless Jev is already sure the answer finishes the turn
 ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Jev gates"). A true decision continues the same run, preserving its tool
 history and authorization, until the requested work finishes or encounters a
 concrete blocker. The correction count survives crash resume for accounting;
-it never caps continuation. The check's inference counts toward the same usage
+it never caps continuation. One structural stop does: when three reviews in a
+row send the run back and it answers each time without calling a tool, its
+next answer is published as it stands and is not reviewed
+(`MAX_REVIEWS_WITHOUT_WORK`, `worker/src/run/loop-completion.ts`). Such a
+run has shown it will not or cannot do more, and the person can answer what it
+said. A tool call between reviews starts the count again, so a run that is
+working is never stopped by it. The check's inference counts toward the same usage
 ledger. Approval/card suspensions, cancellation and provider-output recovery
 retain their existing behavior. Effort targets only guide the prompt.
 Malformed decisions fail visibly. No phrase matching decides intent.

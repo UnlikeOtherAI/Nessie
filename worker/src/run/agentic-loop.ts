@@ -72,7 +72,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   if (resume) restoreCompactionGovernor(compactionGovernor, resume)
 
   let iterations = resume?.iterations ?? 0
-  const followUp = { attempts: resume?.followUpAttempts ?? 0 }
+  // The streak is not checkpointed: a resumed run starts it again, which costs three reviews at most.
+  const followUp = { attempts: resume?.followUpAttempts ?? 0, withoutWork: 0 }
   let toolCallsUsed = resume?.toolCallsUsed ?? 0
   let pendingToolResults: ExecutedToolResult[] | null = null
   let totalToolMs = resume?.toolMs ?? 0
