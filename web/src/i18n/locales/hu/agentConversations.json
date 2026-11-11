@@ -13,8 +13,10 @@
     "title": "Beszélgetés indítása",
     "steps": [
       "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",
-      "Válasszon egy korábbi beszélgetést, vagy nyomja meg az <strong>Új beszélgetés</strong> gombot. Minden beszélgetés megőrzi a saját kontextusát, ezért egy új témát célszerű újonnan kezdeni.",
-      "Írja le, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Az üres beszélgetésben a <strong>Kérdezzen</strong> lehetőség néhány ötletet ajánl.",
+      "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van.",
+      "Küldje el. Ez új beszélgetést indít, az üzenete lesz az első benne, és megnyílik. Minden beszélgetés megőrzi a saját kontextusát, ezért egy új témát célszerű így kezdeni.",
+      "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
+      "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
       "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik."
     ]
   },
@@ -80,6 +82,22 @@
       "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg."
     ]
   },
+  "files": {
+    "title": "Fájl keresése egy beszélgetésből",
+    "intro": "Minden fájl, amelyet egy beszélgetésben küldtek — Ön, valaki más vagy egy ügynök —, a <strong>Fájlok</strong> lapon található. Nem kell visszagörgetnie az üzenethez, amellyel érkezett.",
+    "steps": [
+      "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
+      "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
+      "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
+      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák."
+    ],
+    "notes": [
+      "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",
+      "Egy beszélgetésben egyetlen ügynökkel a lap tetején ott van az ügynök nevével ellátott hivatkozás, például <strong>Scout dokumentumai</strong>. Ez megnyitja azokat a dokumentumokat, amelyeket az ügynök a saját oldalán tart. Az emberek által létrehozott ügynökök esetében van, ha megnyithatja a dokumentumaikat. A Személyi asszisztens és a beépített ügynökök nem tartanak saját dokumentumokat, ezért beszélgetéseikben nincs ilyen hivatkozás.",
+      "Csak azokat a fájlokat látja, amelyeket megnyithat. Egy törölt üzenethez tartozó fájl már nem szerepel a listában.",
+      "A lap nyitva közben elküldött fájl a lap következő megnyitásakor jelenik meg."
+    ]
+  },
   "failures": {
     "title": "Ha valami hibásan működik",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "A Személyi asszisztenssel vagy egy beépített ügynökkel folytatott beszélgetése csak Önhöz tartozik, és ott az ügynök az Ön jogosultságaival dolgozik.",
       "Az ügynökök annyira részletesen válaszolnak, mint egy munkatárs. Kérjen több részletet, és megkapja.",
+      "Ha egy beszélgetés nem indítható el, az üzenete a mezőben marad, az ok pedig fölötte jelenik meg, így semmi sem vész el abból, amit írt.",
+      "Ha már van beszélgetése egy ügynökkel, annak nyitóoldalán a sarokban megjelenik a <strong>Indítás a legutóbbi beszélgetéssel</strong> lehetőség. Ha ez be van kapcsolva, a menüben az ügynök kiválasztása a nyitóoldal helyett a legutóbbi beszélgetését nyitja meg. Az ügynököt újra kiválasztva a beszélgetésen belül juthat vissza a nyitóoldalra, ahol kikapcsolhatja.",
       "Ha kéri, egy ügynök később vagy ismétlődően is ütemezhet munkát; lásd: <automations>triggerek és automatizálás</automations>.",
-      "Egy ügynök beállításához, eszközeihez és modelljéhez lásd: <agents>ügynökök</agents>."
+      "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>."
     ]
   }
 }

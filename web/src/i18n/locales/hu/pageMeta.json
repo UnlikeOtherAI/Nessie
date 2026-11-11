@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentáció",
-    "sections": {
-      "guides": "A Nessie használata",
-      "setup": "Beállítás és csatlakoztatás"
+    "categories": {
+      "agents": {
+        "label": "Ügynökök",
+        "summary": "Hozzon létre ügynököket, beszéljen velük, és dolgoztassa őket ütemezések és események szerint."
+      },
+      "projects": {
+        "label": "Projektek és táblák",
+        "summary": "Szervezze a munkát projektekbe, táblákba és jegyekbe, és kövesse nyomon az irányítópultokon."
+      },
+      "documents": {
+        "label": "Dokumentumok",
+        "summary": "Írjon, ossza meg és szinkronizáljon dokumentumokat és táblázatokat emberekkel és ügynökökkel."
+      },
+      "clients": {
+        "label": "Ügyfelek és értékesítés",
+        "summary": "Válaszoljon az ügyfeleknek minden csatornán, vezesse a CRM-et, és lépjen kapcsolatba listákkal."
+      },
+      "computers": {
+        "label": "Számítógépek",
+        "summary": "Adjon az ügynököknek valódi számítógépet, és futtassa őket a már meglévő MI-modelljein."
+      },
+      "connect": {
+        "label": "Telepítés és csatlakoztatás",
+        "summary": "Telepítse a Nessie-t, használja az API-ját, és csatlakoztassa a ChatGPT-t, a Claude-ot és az MCP-eszközöket."
+      }
+    },
+    "menu": {
+      "expand": "Oldalak megjelenítése: {{category}}"
     },
     "search": {
       "label": "Keresés a dokumentációban",

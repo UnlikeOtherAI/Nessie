@@ -44,12 +44,13 @@
   "columns": {
     "title": "Oszlopok",
     "text": [
-      "Minden oszlop egy szakaszhoz tartozik: <strong>Teendő</strong>, <strong>Folyamatban</strong>, <strong>Ellenőrzés</strong> vagy <strong>Kész</strong>. A szakasz az, amit a jegy állapota követ, így az ügynökök és a jóváhagyások akkor is működnek, ha Ön másképp nevezi el az oszlopot."
+      "Az oszlopok neveit Ön adja meg az egyéni táblákon. A szakaszleképezés és a forrásállapot-vezérlők csak akkor jelennek meg, ha a táblához forrás van csatlakoztatva. A meglévő jegyállapotok és az ügynöki munkafolyamatok megmaradnak, amikor átnevezi vagy átrendezi az oszlopokat. A lista sorrendje a tábla balról jobbra haladó sorrendje."
     ],
     "steps": [
       "Nyissa meg a <strong>Tábla beállításai…</strong> → <strong>Oszlopok</strong> menüpontot.",
-      "Új oszlop hozzáadásához írjon nevet az <strong>Oszlop hozzáadása</strong> mellé, válassza ki a szakaszát, majd válassza az <strong>Oszlop hozzáadása</strong> lehetőséget. Az emoji nem kötelező.",
-      "Az oszlop átnevezéséhez szerkessze a nevét; a nyilakkal mozgassa; a mellette lévő menüvel változtassa meg a szakaszát.",
+      "Új oszlop hozzáadásához írjon nevet az <strong>Oszlop hozzáadása</strong> mellé, majd válassza az <strong>Oszlop hozzáadása</strong> lehetőséget. Az emoji nem kötelező.",
+      "Az oszlop átnevezéséhez szerkessze a nevét. A három sávos fogantyút húzza felfelé vagy lefelé a sorrend megváltoztatásához. Billentyűzettel fókuszálja a fogantyút, nyomjon Szóközt, használja a fel és le nyilakat, majd nyomjon Szóközt a lerakáshoz. Az Escape megszakítja az áthelyezést.",
+      "Ha ehhez a táblához forrás van csatlakoztatva, válassza ki minden oszlop szakaszát és a külső állapotokat, amelyeket megjelenít. Más táblákhoz csatlakoztatott források itt nem adnak leképezési vezérlőket; lásd: <sources>Csatlakoztatott tábla-források</sources>.",
       "A <strong>Törlés</strong> eltávolítja az oszlopot. A jegyei ugyanazon szakasz első oszlopába kerülnek; munka nem törlődik."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Jegytípusok és epicek",
     "text": [
-      "A jegytípus megmondja, mi a jegy: hiba, funkció, tervezési feladat. Minden táblának saját típusai vannak; egy új tábla a Hiba, a Funkció és az Epic típusokkal indul. Ezeket a <strong>Tábla beállításai…</strong> → <strong>Típusok</strong> menüpontban kezelheti: az <strong>Új típus</strong> egy névvel, színnel és jelöléssel ad hozzá újat, minden típus átnevezhető, újraszínezhető, átrendezhető vagy törölhető. Típus törlésekor megkérdezzük, melyik típust kapják helyette a jegyei."
+      "A jegytípus megmondja, mi a jegy: hiba, funkció, tervezési feladat. Minden táblának saját típusai vannak; egy új tábla a Hiba, a Funkció és az Epic típusokkal indul. Nyissa meg a <strong>Tábla beállításai…</strong> → <strong>Típusok</strong> menüpontot. Válassza a típus mellett a ceruza alakú <strong>Szerkesztés</strong> gombot, módosítsa a nevét, majd válassza a <strong>Mentés</strong> vagy a <strong>Mégse</strong> lehetőséget. A szín és a jelölés vezérlői a megjelenését változtatják. Az Oszlopok lapon használt, három sávos fogantyút húzza a típusok átrendezéséhez; a billentyűzetes vezérlés ugyanígy működik. Ez a sorrend jelenik meg a jegy típusának kiválasztásakor.",
+      "<strong>Új típus</strong> egy névvel, színnel és jelöléssel ad hozzá újat. A típus lehet szokásos jegy vagy epic, ezt a létrehozáskor kell kiválasztani. Típus törlésekor megkérdezzük, melyik típust kapják helyette a jegyei."
     ]
   },
   "epics": {
