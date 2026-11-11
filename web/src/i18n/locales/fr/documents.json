@@ -1,0 +1,318 @@
+{
+  "intro": "Documents est l’endroit où votre équipe conserve ce qu’elle consigne par écrit : plans, notes, tableurs, maquettes filaires et chaque fichier que vous téléversez. Personnes et agents travaillent dans les mêmes documents, avec les mêmes règles d’accès, et chaque modification est conservée sous forme de version à laquelle vous pouvez revenir.",
+  "sections": {
+    "find": {
+      "title": "Où le trouver",
+      "items": [
+        "<strong>Docs</strong> dans la barre de gauche ouvre Documents pour l’équipe dans laquelle vous vous trouvez. Sur un téléphone, il s’agit de <strong>Docs</strong> dans la barre du bas.",
+        "Les documents d’un projet se trouvent aussi dans le projet : ouvrez <strong>Projets</strong>, choisissez le projet et ouvrez <strong>Docs</strong>.",
+        "Les documents propres à un agent se trouvent sous <strong>Agents</strong>, dans Documents.",
+        "Un lien qu’une personne vous envoie vers un document l’ouvre directement, si vous êtes autorisé à le voir."
+      ]
+    },
+    "before": {
+      "title": "Avant de commencer",
+      "text": [
+        "Rien n’est à configurer. Chaque personne dispose de <strong>Mes Documents</strong> dès le départ, et chaque projet a son propre dossier. Vous ne voyez que les documents de l’équipe dans laquelle vous vous trouvez ; changez d’équipe pour voir celle d’une autre."
+      ]
+    },
+    "browse": {
+      "title": "Parcourir vos documents",
+      "text": [
+        "La colonne de gauche liste les emplacements où vivent les documents. Ouvrez-en un, et ses dossiers et documents apparaissent à côté. Choisissez leur mode d’affichage avec <strong>Affichage</strong> dans la barre d’outils :"
+      ],
+      "items": [
+        "<strong>Colonnes</strong> — chaque dossier s’ouvre dans une nouvelle colonne à droite, de sorte que vous voyez toujours d’où vous venez.",
+        "<strong>Arborescence</strong> — chaque dossier dans un seul arbre à gauche, avec le document ouvert à côté.",
+        "<strong>Liste</strong> — un dossier à la fois, avec la date de modification, la taille et le type de chaque élément."
+      ],
+      "after": [
+        "<strong>Trier</strong> ordonne un dossier par nom, date de modification, date de création, taille ou type. La bande en bas compte les éléments du dossier et indique la part de l’espace de stockage de votre organisation qui est utilisée."
+      ]
+    },
+    "places": {
+      "title": "Récents, Partagés avec moi, Mes Documents, Agents et espaces",
+      "items": [
+        "<strong>Récents</strong> — ce que vous et votre équipe avez modifié le plus récemment, du plus nouveau au plus ancien.",
+        "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte.",
+        "<strong>Mes Documents</strong> — vos propres documents. Vous seul les voyez, ainsi que les personnes avec lesquelles vous les partagez.",
+        "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient.",
+        "<strong>Agents</strong> — les documents que conserve chaque agent. Les personnes qui peuvent voir l’agent peuvent les lire.",
+        "<strong>Espaces</strong> — des dossiers partagés pour un groupe de personnes, par exemple un pour toute l’entreprise."
+      ]
+    },
+    "spaces": {
+      "title": "Créer un espace",
+      "text": [
+        "Un espace est un dossier partagé doté de ses propres accès. Utilisez-en un pour les documents qui appartiennent à un groupe plutôt qu’à un seul projet ou à une seule personne."
+      ],
+      "steps": [
+        "Ouvrez Documents et choisissez <strong>Nouveau</strong> → <strong>Espace…</strong>, ou appuyez sur <strong>+</strong> à côté de <strong>Espaces</strong> dans l’arborescence.",
+        "Donnez-lui un <strong>Nom</strong>.",
+        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à tous les membres de l’équipe, et <strong>Projet</strong> à tous les membres d’un seul projet. Les espaces <strong>Privé</strong>, <strong>Équipe</strong> et <strong>Canal</strong> ne sont ouverts qu’aux personnes et aux agents que vous ajoutez.",
+        "Cochez les <strong>Agents</strong> qui doivent pouvoir lire et écrire dedans.",
+        "Appuyez sur <strong>Créer l’espace</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Modifier les personnes d’un espace",
+      "text": [
+        "Ouvrez l’espace et appuyez sur <strong>Partage &amp; réglages</strong> (le bouton en forme de curseurs dans la barre d’outils), ou choisissez <strong>Partage &amp; réglages…</strong> dans son menu. Vous y modifiez son nom, sa description et sa visibilité, ajoutez ou retirez des <strong>Personnes ayant accès</strong> et des <strong>Agents ayant accès</strong>, et activez <strong>Restreindre la modification</strong> pour que seules les personnes que vous listez puissent rien changer ; tous les autres peuvent toujours lire. Chaque modification s’enregistre au fur et à mesure."
+      ]
+    },
+    "create": {
+      "title": "Créer un document, un tableur ou une maquette",
+      "steps": [
+        "Ouvrez le dossier où il doit aller.",
+        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Tableur</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
+        "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un tableur ou une maquette s’ouvre prêt à l’emploi."
+      ],
+      "after": [
+        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi un bouton pour chacun d’eux."
+      ]
+    },
+    "write": {
+      "title": "Rédiger et publier un document",
+      "steps": [
+        "Ouvrez le document et appuyez sur <strong>Modifier</strong>.",
+        "Rédigez. Les titres, listes, tableaux, liens et images fonctionnent, et vos modifications s’enregistrent au fur et à mesure que vous tapez.",
+        "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification."
+      ],
+      "items": [
+        "<strong>Brouillons.</strong> Un document marqué <strong>Brouillon</strong> n’est pas encore publié. La recherche ne le trouve qu’une fois publié.",
+        "<strong>Libellés.</strong> Saisissez des libellés sous le texte ; une virgule ou un espace transforme chacun en étiquette grâce à laquelle vous pouvez retrouver les documents.",
+        "<strong>Liens entre documents.</strong> Tapez <strong>[[</strong> suivi du début d’un titre pour lier un autre document. S’il n’existe pas encore, Nessie propose de le créer. Un document liste les documents qui y renvoient sous <strong>Liens depuis</strong>.",
+        "<strong>Pièces jointes.</strong> <strong>Ajouter une pièce jointe</strong>, en bas d’un document, y ajoute un fichier sans le placer dans le dossier.",
+        "<strong>Assistant.</strong> Le bouton <strong>Assistant</strong>, en haut à droite, ouvre un agent à côté du document. Il lit le document sur lequel vous vous trouvez et peut le modifier pour vous, par les mêmes Modifier et enregistrer que vous utilisez."
+      ]
+    },
+    "files": {
+      "title": "Téléverser des fichiers et les ouvrir",
+      "steps": [
+        "Ouvrez un dossier et choisissez <strong>Nouveau</strong> → <strong>Téléverser…</strong>, ou faites glisser des fichiers depuis votre ordinateur sur le dossier.",
+        "Suivez la progression du téléversement en bas du dossier. Vous pouvez téléverser jusqu’à 500 fichiers, et 5 Go, à la fois."
+      ],
+      "items": [
+        "<strong>Aperçus.</strong> Les PDF, images, vidéos, fichiers audio et fichiers texte s’ouvrent dans Documents. Les fichiers Office, livres et autres documents longs s’ouvrent en aperçu de texte lisible que vous pouvez rechercher ; téléchargez le fichier pour retrouver sa mise en page d’origine.",
+        "<strong>Fichiers de tableur.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un tableur modifiable ici. Voir <spreadsheets>Tableurs</spreadsheets>.",
+        "<strong>Fichiers texte.</strong> Les fichiers Markdown, HTML et texte brut peuvent être modifiés sur place avec <strong>Modifier le Markdown</strong>, <strong>Modifier le HTML</strong> ou <strong>Modifier le fichier texte</strong>.",
+        "<strong>Une nouvelle version d’un fichier.</strong> Choisissez <strong>Téléverser une nouvelle version…</strong> depuis le menu du fichier. Les versions précédentes restent dans son historique.",
+        "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Afficher le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté."
+      ],
+      "after": [
+        "La recherche lit le texte de ce que vous téléversez. Les <strong>Informations</strong> d’un fichier indiquent s’il est déjà <strong>Consultable</strong>, et pourquoi il ne l’est pas lorsque ce n’est pas le cas — par exemple, un brouillon, une image sans texte, ou un fichier trop volumineux pour être lu."
+      ]
+    },
+    "wireframes": {
+      "title": "Maquettes filaires",
+      "text": [
+        "Une maquette filaire est une esquisse cliquable d’un site web ou d’une application : des pages entre lesquelles on peut passer en cliquant, dessinées sous forme de <strong>Cartes</strong> ou de <strong>Lignes</strong>. Choisissez <strong>Nouveau</strong> → <strong>Maquette</strong>, puis appuyez sur <strong>Modifier avec un agent</strong> et dites ce qu’il faut changer ; un agent modifie la maquette dans une conversation que vous seul voyez, et chaque personne qui ouvre la maquette voit le résultat enregistré. <strong>Télécharger le .wf.zip</strong> exporte la maquette, et téléverser ce fichier la restitue comme maquette modifiable."
+      ]
+    },
+    "versions": {
+      "title": "Revenir à une version antérieure",
+      "steps": [
+        "Ouvrez le menu du document et choisissez <strong>Historique des versions</strong>, ou appuyez sur le bouton en forme d’horloge en bas d’un document ouvert.",
+        "Choisissez une version. Les deux colonnes montrent ce qu’elle contenait et ce que dit le document aujourd’hui, avec les différences signalées.",
+        "Appuyez sur <strong>Restaurer comme nouvelle version</strong> pour la remettre en place. Le texte actuel reste aussi dans l’historique : rien n’est perdu."
+      ],
+      "after": [
+        "<strong>Nommer cette version…</strong>, dans le menu de modification d’un document, donne un nom à la version actuelle, afin que la liste ait encore un sens un mois plus tard. L’historique d’un fichier permet de télécharger n’importe quelle version antérieure."
+      ]
+    },
+    "comments": {
+      "title": "Commentaires et notes",
+      "items": [
+        "<strong>Les commentaires</strong> se placent sous le document. Écrivez dans <strong>Ajouter un commentaire…</strong>, répondez, réagissez, et <strong>Résoudre</strong> un fil lorsqu’il est terminé ; <strong>Rouvrir</strong> le remet en place.",
+        "<strong>Les notes</strong> se rattachent à un passage. Sélectionnez un texte et appuyez sur <strong>Ajouter une note</strong> ; le passage reste surligné. Si quelqu’un supprime ensuite ce texte, la note reste dans la liste, marquée comme orpheline."
+      ],
+      "after": [
+        "Les agents lisent les commentaires et les notes, et peuvent en écrire, de sorte que vous pouvez laisser une note à un agent sur la phrase exacte que vous visez."
+      ]
+    },
+    "sharing": {
+      "title": "Qui peut voir quoi",
+      "text": [
+        "L’emplacement d’un document détermine qui peut le voir. Ouvrez <strong>Informations</strong>, ou <strong>Partage…</strong> dans son menu, pour obtenir en termes simples la réponse pour n’importe quel document."
+      ],
+      "items": [
+        "<strong>Mes Documents</strong> — vous seul, ainsi que les personnes avec lesquelles vous partagez un document.",
+        "<strong>Docs d’un projet</strong> — tous les membres du projet. Pour modifier qui les voit, modifiez les membres du projet ; il n’existe pas de partage séparé.",
+        "<strong>Un espace</strong> — les personnes que sa visibilité et ses réglages autorisent.",
+        "<strong>Les documents d’un agent</strong> — les personnes qui peuvent voir cet agent."
+      ]
+    },
+    "share": {
+      "title": "Partager un document depuis Mes Documents",
+      "steps": [
+        "Faites un clic droit sur le document, le fichier ou le dossier et choisissez <strong>Partage…</strong>.",
+        "Choisissez une personne dans <strong>Ajouter une personne…</strong>.",
+        "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer.",
+        "Appuyez sur <strong>Terminé</strong>. La personne le voit aussitôt sous <strong>Partagés avec moi</strong> ; personne n’a besoin de l’approuver."
+      ],
+      "after": [
+        "Une personne qui peut modifier votre document ne peut toujours pas le partager, le déplacer, le publier ni le supprimer. Ses modifications sont enregistrées comme versions à son nom, et c’est vous qui les publiez. Partager un dossier partage tout ce qu’il contient, y compris ce qui y sera ajouté plus tard. Les documents partagés n’apparaissent pas dans la recherche de l’autre personne."
+      ]
+    },
+    "links": {
+      "title": "Envoyer un lien",
+      "text": [
+        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Un lien ne donne jamais d’accès : seules les personnes qui peuvent déjà voir le document peuvent l’ouvrir."
+      ]
+    },
+    "organise": {
+      "title": "Renommer, déplacer et supprimer",
+      "text": [
+        "Faites un clic droit sur n’importe quel document ou dossier — ou appuyez sur son bouton <strong>⋯</strong>, ou maintenez-le appuyé sur un écran tactile — pour accéder à son menu."
+      ],
+      "items": [
+        "<strong>Renommer</strong> (F2) modifie son nom sur place.",
+        "<strong>Déplacer vers…</strong> ouvre un sélecteur de dossier. Vous pouvez aussi faire glisser des éléments sur un dossier. Si le déplacement modifiait qui peut le voir, Nessie vous indique qui le verra ensuite et vous demande d’abord confirmation.",
+        "<strong>Supprimer</strong> demande une seule fois confirmation pour un document isolé ou un petit dossier. Supprimer un dossier contenant d’autres éléments, ou plusieurs éléments à la fois, demande une seconde confirmation, car cela supprime pour tout le monde tout ce qu’ils contiennent. La suppression est irréversible."
+      ]
+    },
+    "bulk": {
+      "title": "Télécharger, déplacer ou supprimer plusieurs éléments à la fois",
+      "steps": [
+        "Ouvrez le dossier et appuyez sur <strong>Sélectionner des documents</strong>.",
+        "Cochez les éléments voulus, ou <strong>Tout sélectionner</strong>.",
+        "Appuyez sur <strong>Télécharger le ZIP</strong>, <strong>Déplacer vers…</strong> ou <strong>Supprimer</strong>."
+      ],
+      "after": [
+        "Un ZIP contient jusqu’à 500 éléments et 60 Mio. Les dossiers sont fournis avec tout ce que vous pouvez voir à l’intérieur. Les documents arrivent en Markdown ou en HTML, les tableurs en .xlsx, les maquettes en .wf.zip et les fichiers tels qu’ils ont été téléversés. Si un élément ne peut pas être déplacé ou supprimé, les autres restent traités et vous pouvez réessayer pour le reste."
+      ]
+    },
+    "phone": {
+      "title": "Sur votre téléphone",
+      "text": [
+        "Documents fonctionne de la même manière sur un téléphone. Les dossiers s’ouvrent un à la fois ; <strong>Nouveau</strong> → <strong>Téléverser…</strong> ajoute des photos et des fichiers du téléphone au dossier où vous vous trouvez, et <strong>Partager le lien</strong> envoie un document par la feuille de partage du téléphone."
+      ]
+    },
+    "project": {
+      "title": "Les Docs d’un projet",
+      "text": [
+        "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet."
+      ]
+    },
+    "agents": {
+      "title": "Agents et documents",
+      "text": [
+        "Les agents utilisent Documents comme le font les personnes, et ne voient jamais plus que ce qu’ils sont autorisés à voir : un agent ne lit un espace que lorsque la visibilité ou les réglages de celui-ci le lui permettent."
+      ]
+    },
+    "agentsRead": {
+      "title": "Demander à un agent de lire ou d’écrire",
+      "text": [
+        "Dans une conversation, demandez à un agent de trouver, lire, résumer ou rédiger un document. Il cherche dans les documents qu’il peut lire, les ouvre et répond à partir de ceux-ci. Lorsqu’il rédige un nouveau document, une fenêtre montre le texte qui arrive au fur et à mesure que l’agent l’écrit ; appuyez sur <strong>Masquer</strong> pour continuer à travailler pendant qu’il termine, ou sur <strong>Arrêter — rien n’est enregistré</strong> pour l’annuler. Une fois enregistré, <strong>Ouvrir le document</strong> vous y amène."
+      ]
+    },
+    "agentsReview": {
+      "title": "Relire ce qu’un agent a modifié",
+      "text": [
+        "Un document rédigé par un agent porte la mention <strong>Brouillon de l’agent</strong>, et la barre d’outils du dossier affiche <strong>À relire</strong> avec le nombre de documents en attente. Ouvrez-en un et appuyez sur <strong>Examiner les modifications</strong> pour voir ce qui a changé, sur <strong>Demander des modifications</strong> pour l’indiquer à l’agent dans un commentaire, ou sur <strong>Publier</strong>. Chaque modification d’un agent est une version : vous pouvez donc toujours en restaurer une antérieure."
+      ]
+    },
+    "agentsLive": {
+      "title": "Voir qui est dans un document",
+      "text": [
+        "Lorsque d’autres personnes — ou des agents — ont ouvert le même document ou le même tableur, leurs photos apparaissent en haut, et leur position dans le texte est signalée. Survolez une photo pour voir où ils se trouvent."
+      ]
+    },
+    "triggers": {
+      "title": "Prévenir un agent lorsqu’un document change",
+      "text": [
+        "Un agent peut relire les documents d’un projet chaque fois que quelqu’un les enregistre — pour vérifier un contrat, mettre à jour une synthèse ou indiquer à un canal ce qui a changé."
+      ],
+      "steps": [
+        "Dans les Docs d’un projet, ou dans un espace que toute l’organisation peut voir, faites un clic droit sur un dossier, un document ou un fichier et choisissez <strong>Prévenir un agent lorsque ceci change…</strong>.",
+        "Choisissez l’agent et le canal dans lequel il fait son rapport.",
+        "Choisissez ce qui le réveille : documents, fichiers ou les deux, à <strong>Chaque enregistrement</strong> ou seulement lors d’une <strong>Publication</strong>.",
+        "Réglez la <strong>Fenêtre de calme</strong> : le délai que l’agent attend après le premier enregistrement, afin qu’une rafale de modifications donne une seule relecture.",
+        "Rédigez les <strong>Instructions</strong> de l’agent et enregistrez."
+      ],
+      "after": [
+        "Le document affiche alors <strong>Envoyé à</strong> l’agent pour relecture, puis <strong>Relu par</strong> lorsqu’il l’a examiné ; <strong>Ouvrir le fil de relecture</strong> dans son menu ouvre la conversation. Vous pouvez la suspendre ou la modifier dans <strong>Admin</strong> → <strong>Automatisations</strong>. L’agent ne se réveille jamais à cause de ses propres modifications, et les tableurs ne le réveillent pas."
+      ]
+    },
+    "sync": {
+      "title": "Garder une copie sur votre ordinateur",
+      "text": [
+        "Avec l’application Nessie Computer, un dossier de votre propre ordinateur peut contenir une copie des documents de votre équipe, qui reste synchronisée dans les deux sens. Voir <folderSync>Synchroniser les documents avec votre ordinateur</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Le sens des termes",
+      "items": [
+        "<strong>Brouillon</strong> — pas encore publié. La recherche le trouve une fois publié.",
+        "<strong>Brouillon de l’agent</strong> — un agent l’a rédigé ou modifié, et une personne ne l’a pas encore relu.",
+        "<strong>À relire</strong> — les brouillons d’agents de ce dossier qui vous attendent.",
+        "<strong>Consultable</strong> — la recherche peut le trouver. <strong>Indexation…</strong> signifie qu’il est en cours de lecture ; <strong>Non indexé</strong> indique pourquoi il ne peut pas être trouvé.",
+        "<strong>Peut voir</strong> / <strong>Peut modifier</strong> — ce que peut faire une personne avec laquelle vous avez partagé.",
+        "<strong>Synchronisé avec</strong> — une copie de ces documents est conservée sur un ordinateur."
+      ]
+    },
+    "good": {
+      "title": "Bon à savoir",
+      "items": [
+        "Les documents appartiennent à une seule équipe. Rien d’une autre équipe n’apparaît ici, y compris pour les propriétaires et administrateurs de l’organisation.",
+        "Un document supprimé ne peut pas être restauré. Un document archivé disparaît de son dossier, mais ses versions sont conservées.",
+        "Les agents suivent les mêmes accès que les personnes. Un agent qui n’est pas autorisé à entrer dans un espace ne peut pas lire ce qu’il contient, quelle que soit la personne qui le demande.",
+        "Les applications d’IA connectées, comme ChatGPT et Claude, peuvent lire et modifier vos documents en tant que vous. Voir <connect>Connecter ChatGPT et Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documents en vue Colonnes : Parcourir, Mes Documents et le dossier de lancement du menu Printemps, côte à côte.",
+      "caption": "Colonnes : chaque dossier s’ouvre à côté de celui d’où vous venez."
+    },
+    "tree": {
+      "alt": "Documents en vue Arborescence, avec le document Plan de lancement ouvert à côté de l’arbre des dossiers.",
+      "caption": "Arborescence : chaque dossier à gauche, le document ouvert à droite."
+    },
+    "list": {
+      "alt": "La vue Liste d’un dossier, avec la date de modification, la taille et le type de chaque élément.",
+      "caption": "Liste : un dossier, avec les dates, les tailles et les types."
+    },
+    "newSpace": {
+      "alt": "La fenêtre Créer un espace avec Nom, les choix de visibilité et Agents.",
+      "caption": "Créer un espace : un nom, qui peut le voir et quels agents peuvent y travailler."
+    },
+    "newMenu": {
+      "alt": "Le menu Nouveau : Dossier, Document, Tableur, Maquette et Téléverser.",
+      "caption": "Nouveau ajoute un dossier, un document, un tableur ou une maquette, ou téléverse des fichiers."
+    },
+    "archive": {
+      "alt": "Le contenu d’une archive listé dans une fenêtre, avec un bouton Extraire.",
+      "caption": "Regardez à l’intérieur d’une archive, puis extrayez-la dans un dossier à côté."
+    },
+    "versions": {
+      "alt": "Historique des versions comparant une version antérieure du Plan de lancement à la version actuelle.",
+      "caption": "L’historique des versions signale ce qui a changé. Restaurer comme nouvelle version en remet une antérieure."
+    },
+    "share": {
+      "alt": "La fenêtre Partager pour le Plan de lancement, avec une personne qui peut modifier.",
+      "caption": "Partagez depuis Mes Documents : choisissez une personne et précisez si elle peut voir ou modifier."
+    },
+    "menu": {
+      "alt": "Le menu d’un document : Ouvrir, Modifier, Informations, Partage, Historique des versions, Renommer, Déplacer vers, Copier le lien et Supprimer.",
+      "caption": "Faites un clic droit sur un document ou un dossier pour accéder à son menu."
+    },
+    "select": {
+      "alt": "Sélection d’éléments dans un dossier, avec deux éléments cochés et les boutons Télécharger le ZIP, Déplacer vers et Supprimer.",
+      "caption": "Sélectionner des documents : téléchargez un ZIP, ou déplacez ou supprimez plusieurs éléments à la fois."
+    },
+    "phoneFolder": {
+      "alt": "Un dossier de documents sur un téléphone.",
+      "caption": "Un dossier sur un téléphone."
+    },
+    "phoneDocument": {
+      "alt": "Un document ouvert sur un téléphone, avec Partager le lien en haut et Modifier en bas.",
+      "caption": "Un document sur un téléphone, avec Partager le lien."
+    },
+    "project": {
+      "alt": "Les Docs d’un projet, avec ses dossiers dans le menu du projet et un dossier vide prêt à recevoir des fichiers.",
+      "caption": "Les Docs d’un projet : le même dossier que dans Documents, à l’intérieur du projet."
+    }
+  }
+}
