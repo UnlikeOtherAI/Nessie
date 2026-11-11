@@ -40,13 +40,13 @@
     "text": "Klient pisze po japońsku; ty czytasz to po angielsku jednym naciśnięciem <strong>Przetłumacz wiadomość</strong>, a twoja odpowiedź wraca w języku klienta. Wiadomość z kampanii jest tłumaczona dla każdej osoby na język, który wskazano w jej rekordzie kontaktu, i widzisz każde tłumaczenie, zanim wyjdzie. Jakimi językami posługuje się każdy współpracownik, to ustawienie, a nie zgadywanie."
   },
   "newsletter": {
-    "title": "Newslettery, kampanie i skrzynka wychodząca",
-    "text": "Zbuduj newsletter z bloków, sprawdź go we własnej skrzynce i wyślij na listę kontaktów z własnej poczty, a potem zobacz, kto go otworzył, kliknął albo zrezygnował. W przypadku krótkiej wiadomości do wielu osób — sklep w poniedziałek jest zamknięty — partia kampanii idzie SMS-em lub e-mailem, a każda odpowiedź trafia do skrzynki. A gdy poprosisz agenta, by napisał do każdej znalezionej kawiarni, każda wiadomość czeka w skrzynce wychodzącej wraz z uzasadnieniem agenta, aż naciśniesz Wyślij.",
+    "title": "Newslettery, wysyłka zbiorcza i skrzynka wychodząca",
+    "text": "Zbuduj newsletter z bloków, sprawdź go we własnej skrzynce i wyślij na listę kontaktów z własnej poczty, a potem zobacz, kto go otworzył, kliknął albo zrezygnował. W przypadku krótkiej wiadomości do wielu osób — sklep w poniedziałek jest zamknięty — partia wysyłkowa idzie SMS-em lub e-mailem, a każda odpowiedź trafia do skrzynki. A gdy poprosisz agenta, by napisał do każdej znalezionej kawiarni, każda wiadomość czeka w skrzynce wychodzącej wraz z uzasadnieniem agenta, aż naciśniesz Wyślij.",
     "figure": {
-      "alt": "Okno Przegląd i wysyłka dla partii kampanii, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
-      "caption": "Zanim partia kampanii wyjdzie, widzisz, co każdy język powie i kto został pominięty."
+      "alt": "Okno Przegląd i wysyłka dla partii wysyłkowej, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
+      "caption": "Zanim partia wysyłkowa wyjdzie, widzisz, co każdy język powie i kto został pominięty."
     },
-    "guide": "Przeczytaj <newsletters>Newslettery i formularze</newsletters> oraz <outreach>Kampanie i skrzynka wychodząca</outreach>."
+    "guide": "Przeczytaj <newsletters>Newslettery i formularze</newsletters> oraz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>."
   },
   "social": {
     "title": "Media społecznościowe, przez przeglądarkę",
@@ -59,7 +59,7 @@
       "W <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> dodaj <channels>czat na stronie albo swoją stronę na Facebooku</channels>.",
       "Przydziel agenta do kanału i wybierz <strong>Szkice do zatwierdzenia</strong>, abyś widział każdą odpowiedź, zanim wyjdzie.",
       "<crm>Zaimportuj swoje kontakty</crm> z arkusza i umieść stałych klientów na liście.",
-      "Wyślij tej liście pierwszą <outreach>wiadomość z kampanii</outreach> albo <newsletters>newsletter</newsletters>."
+      "Wyślij tej liście pierwszą <outreach>wiadomość zbiorczą</outreach> albo <newsletters>newsletter</newsletters>."
     ]
   },
   "close": {

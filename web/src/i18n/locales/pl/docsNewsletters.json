@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Newsletter to jeden zaprojektowany e-mail, wysłany raz do jednej listy kontaktów z twojej własnej skrzynki. Budujesz go z bloków, testujesz we własnej skrzynce, wysyłasz lub planujesz wysyłkę i widzisz, kto go otworzył, co kliknął i kto zrezygnował.",
+      "Formularze zapisu i formularze kontaktowe to sposób, w jaki ludzie trafiają na twoje listy ze strony internetowej. Agent może przygotować kampanię za ciebie, ale wysyła ją wyłącznie osoba."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> ma cztery wiersze: <strong>Kampanie</strong>, <strong>Skuteczność</strong>, <strong>Formularze zapisu</strong> i <strong>Ustawienia</strong>.",
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> zawiera formularze, przez które ludzie piszą do ciebie.",
+      "Otwórz listę kontaktów i naciśnij <strong>Wyślij newsletter do tej listy</strong> albo <strong>Formularz zapisu na tę listę</strong>; lista jest już wybrana."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
+      "Listę kontaktów. Zobacz <lists>Kontakty i CRM</lists>.",
+      "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila."
+    ]
+  },
+  "campaign": {
+    "title": "Napisz i wyślij kampanię",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanie</strong> i naciśnij <strong>Nowa kampania</strong>.",
+      "Nadaj jej <strong>Nazwę</strong> dla twojego zespołu, wybierz, do kogo ją <strong>Wysłać</strong>, wybierz układ lub projekt w sekcji <strong>Zacznij od</strong> i naciśnij <strong>Utwórz kampanię</strong>.",
+      "Strona kampanii wymienia w sekcji <strong>Sprawdź przed wysłaniem</strong>, czego jeszcze brakuje. Wybierz adres <strong>Od</strong> i napisz <strong>Temat</strong> oraz <strong>Tekst podglądu</strong>.",
+      "Naciśnij <strong>Napisz e-mail</strong>. Otworzy się kreator.",
+      "Dodawaj bloki — <strong>Nagłówek</strong>, <strong>Tekst</strong>, <strong>Obraz</strong>, <strong>Przycisk</strong>, <strong>Kolumny</strong> i inne — a czcionki i kolory ustaw w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić.",
+      "Naciśnij <strong>Wyślij test do mojej skrzynki</strong> i przeczytaj go tak, jak zrobi to odbiorca.",
+      "Naciśnij <strong>Wyślij…</strong>. Nessie odczytuje listę i informuje, kto został pominięty i dlaczego. Naciśnij <strong>Wyślij do … osób</strong> albo użyj <strong>Zaplanuj…</strong>, by wybrać godzinę."
+    ],
+    "after": [
+      "W kreatorze otwórz <strong>Asystent</strong> na pasku tytułu albo w sekcji <strong>Więcej działań na stronie</strong>. Wyróżniony <strong>Projektant newslettera</strong> otwiera się jako pierwszy: poproś go, by napisał, przestawił lub ostylował e-mail. <strong>Pomoc</strong> daje pisemne wskazówki, a <strong>Asystent</strong> oferuje ogólną pomoc przy stronie. Zamknięcie i ponowne otwarcie wraca do Projektanta newslettera z zachowaną rozmową.",
+      "E-maile wychodzą w tempie około dwudziestu na minutę. Wysłanego e-maila nie da się cofnąć, a wysłanej kampanii nie można edytować; użyj <strong>Duplikuj</strong>, by na jej podstawie zacząć nową."
+    ],
+    "figure": {
+      "alt": "Kreator newslettera z e-mailem złożonym z nagłówka, obrazu, tekstu i przycisku oraz listą bloków obok.",
+      "caption": "Kreator: bloki po lewej, e-mail w takiej postaci, w jakiej będzie wyglądał, pośrodku."
+    }
+  },
+  "report": {
+    "title": "Zobacz, jak poszła kampania",
+    "text": [
+      "Otwórz wysłaną kampanię. <strong>Przegląd</strong> pokazuje, ile osób otworzyło, kliknęło, wypisało się i ile wiadomości się odbiło, każdą wartość w porównaniu z twoją średnią, pierwsze 24 godziny, które linki kliknięto i powody, dla których ludzie odeszli. <strong>Odbiorcy</strong> wymienia każdą osobę i to, co zrobiła, a <strong>Pokaż</strong> zawęża listę, na przykład do wszystkich, którzy nie otworzyli.",
+      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie."
+    ],
+    "figure": {
+      "alt": "Raport wysłanej kampanii z kafelkami otwarć, kliknięć, wypisań i odbić oraz wykresem pierwszych 24 godzin.",
+      "caption": "Raport porównuje każdą kampanię z twoją średnią."
+    }
+  },
+  "followUp": {
+    "title": "Pozwól agentowi prowadzić dalsze kontakty",
+    "text": [
+      "W kampanii <strong>Kto prowadzi dalsze kontakty</strong> wskazuje agenta albo <strong>Nikt</strong>. Agent dowiaduje się, kto otworzył, kliknął lub wypisał się, partiami, i może do nich pisać. Wszystko, co chce wysłać, czeka na zatwierdzenie przez osobę. Ustaw domyślnego dla każdego newslettera albo jednego na listę w sekcji <strong>Ustawienia</strong> › <strong>Kto prowadzi dalsze kontakty</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Zbieraj zapisy na swojej stronie",
+    "steps": [
+      "Przejdź do <strong>Newsletter</strong> › <strong>Formularze zapisu</strong> i naciśnij <strong>Nowy formularz zapisu</strong>.",
+      "Wybierz listę, do której ludzie dołączają w sekcji <strong>Osoby dołączają</strong> — albo pozwól formularzowi mieć własną nową listę — oraz <strong>Język</strong>. Naciśnij <strong>Utwórz formularz</strong>.",
+      "Na karcie <strong>Formularz</strong> napisz, co mówi formularz, dodaj pole imienia lub nazwiska, jeśli chcesz, wybierz <strong>Wygląd</strong> i wskaż skrzynkę, z której przychodzi e-mail potwierdzający.",
+      "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie."
+    ],
+    "after": [
+      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie."
+    ]
+  },
+  "contact": {
+    "title": "Przyjmuj wiadomości przez formularz kontaktowy",
+    "steps": [
+      "Przejdź do <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> i naciśnij <strong>Nowy formularz kontaktowy</strong>.",
+      "Wybierz listę, do której ludzie dołączają, oraz <strong>Język</strong>, a potem naciśnij <strong>Utwórz formularz</strong>.",
+      "Na karcie <strong>Formularz</strong> ustaw <strong>Pola</strong> — e-mail, imię, telefon, wiadomość, wybory, pola wyboru — a w sekcji <strong>Powiadom tę skrzynkę</strong> wybierz, kto dostaje e-mail przy każdej wiadomości.",
+      "Skopiuj kod z sekcji <strong>Dodaj do swojej strony</strong> albo udostępnij link."
+    ],
+    "after": [
+      "Każda wiadomość jest zachowywana na karcie <strong>Wiadomości</strong>, a osoba zostaje dopasowana do rekordu w twoim CRM albo dodana jako nowa. Pole zgody marketingowej nigdy nie jest wymagane. Ktoś, kto je zaznaczy, dostaje e-mail potwierdzający, a kampanie docierają do niego dopiero po potwierdzeniu."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Kampania w trakcie pisania. Zapisuje się sama i nic nie jest wysyłane."
+      },
+      {
+        "term": "Zaplanowana",
+        "meaning": "Wychodzi o pokazanej godzinie. <strong>Anuluj planowanie</strong> zamienia ją z powrotem w szkic."
+      },
+      {
+        "term": "Wysyłanie",
+        "meaning": "Wychodzi, z liczbą wysłanych do tej pory."
+      },
+      {
+        "term": "Wstrzymana",
+        "meaning": "Dostawca poczty poprosił o pauzę albo nie udało się połączyć ze skrzynką. Strona mówi, kiedy wznowi."
+      },
+      {
+        "term": "Pominięci",
+        "meaning": "Na liście, ale nie wysłano do nich: wypisani, odrzucili marketing, wcześniej odbili się, brak adresu albo zduplikowany adres."
+      },
+      {
+        "term": "Przyjmuje zapisy",
+        "meaning": "Formularz zapisu działa. Przestaje działać, gdy nie ma listy albo skrzynki do potwierdzeń."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Każdy e-mail zawiera stopkę z linkiem do wypisania się z listy i z każdego newslettera twojego zespołu. Wypisanie działa od razu.",
+      "E-mail wysyła się w języku, w którym go piszesz. Tylko stopka podąża za językiem ustawionym dla nadawcy.",
+      "Każdy w zespole może pisać i wysyłać do list zespołu z adresu, z którego ma prawo wysyłać.",
+      "Obrazy pochodzą z jednego folderu w Dokumentach, który wybierasz w <strong>Ustawienia</strong> › <strong>Obrazy</strong>.",
+      "Aby zatrzymać boty na formularzach, dodaj Cloudflare Turnstile albo hCaptcha w <strong>Ustawienia</strong> › <strong>Ochrona przed spamem</strong>."
+    ]
+  }
+}
