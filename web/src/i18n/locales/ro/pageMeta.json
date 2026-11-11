@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Documentație",
-    "sections": {
-      "guides": "Folosirea Nessie",
-      "setup": "Configurare și conectare"
+    "categories": {
+      "agents": {
+        "label": "Agenți",
+        "summary": "Creați agenți, vorbiți cu ei și puneți-i la lucru după programe și evenimente."
+      },
+      "projects": {
+        "label": "Proiecte și tablouri",
+        "summary": "Organizați munca în proiecte, tablouri și tichete și urmăriți-o pe panouri de bord."
+      },
+      "documents": {
+        "label": "Documente",
+        "summary": "Scrieți, partajați și sincronizați documente și foi de calcul cu persoane și agenți."
+      },
+      "clients": {
+        "label": "Clienți și vânzări",
+        "summary": "Răspundeți clienților pe toate canalele, țineți CRM-ul la zi și contactați liste."
+      },
+      "computers": {
+        "label": "Calculatoare",
+        "summary": "Dați agenților un calculator adevărat și rulați-i pe modelele AI pe care le aveți deja."
+      },
+      "connect": {
+        "label": "Instalare și conectare",
+        "summary": "Instalați Nessie, folosiți API-ul lui și conectați ChatGPT, Claude și instrumentele MCP."
+      }
+    },
+    "menu": {
+      "expand": "Afișează paginile din {{category}}"
     },
     "search": {
       "label": "Caută în documentație",

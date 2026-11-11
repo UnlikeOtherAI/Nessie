@@ -4,7 +4,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Întrebați în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programul.",
-      "Pagina unui agent → <strong>Program</strong> → <strong>Declanșator nou</strong>: tot ce îl trezește pe acest agent.",
+      "Pagina unui agent → <strong>Declanșatoare</strong>: tot ce îl trezește pe acest agent, cu programările unice care au rulat deja, listate sub <strong>Gata</strong>. <strong>Întreabă … pentru un program nou</strong> deschide conversația dvs. cu agentul, care poate configura singur un program; <strong>Adaugă singur un declanșator</strong> deschide formularul pentru orice tip de declanșator.",
       "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Programe și declanșatoare</strong>: toate declanșatoarele echipei, cu filtre după agent, proiect, tip și stare.",
       "Conversația dvs. cu <strong>Asistentul personal</strong> → <strong>Declanșatoare</strong>: declanșatoarele pe care le-ați configurat pentru asistentul dvs. personal. Le vedeți doar dumneavoastră.",
       "Setările coloanelor unui panou de proiect, ale unui dosar de documente și ale setărilor de e-mail ale unei cutii poștale oferă declanșatoarele care le aparțin: schimbarea unui tichet, schimbarea unui document și e-mailul primit."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Puneți un agent pe un program",
     "steps": [
-      "Deschideți pagina agentului → <strong>Program</strong> → <strong>Declanșator nou</strong>.",
+      "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>. Pentru ca agentul să îl configureze el, vedeți mai jos <strong>Programați dintr-o conversație</strong>.",
       "Dați-i un <strong>Numele declanșatorului</strong>, de exemplu „Verificarea livrărilor de dimineață”, iar la <strong>Tipul declanșatorului</strong> alegeți <strong>Program</strong>.",
       "Verificați <strong>Agent</strong> și alegeți <strong>Canal</strong> în care publică.",
       "La <strong>Modul de programare</strong>, alegeți <strong>O singură dată</strong> și o oră la <strong>Rulează la</strong>, sau <strong>Cron</strong> pentru un program care se repetă.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Rulați, puneți pe pauză sau reparați un declanșator",
     "items": [
-      "<strong>Rulează acum</strong> îl pornește imediat; rularea apare la <strong>Livrări recente</strong>.",
+      "<strong>Rulează acum</strong> îl pornește imediat. Apăsați numele declanșatorului ca să deschideți pagina lui, unde rularea apare la <strong>Livrări recente</strong>.",
       "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică.",
+      "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
+      "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> le arată pe toate pentru întreaga echipă.",
       "<strong>Șterge declanșatorul</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
       "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reautorizează</strong> îl repornește în numele dumneavoastră, după ce ați remediat cauza."
     ]
@@ -66,9 +68,11 @@
     "title": "Ce înseamnă cuvintele",
     "items": [
       "<strong>Activ</strong> — va rula la următoarea oră sau la următorul eveniment.",
-      "<strong>Pus pe pauză</strong> — cineva l-a pus pe pauză sau a trecut de ora <strong>Oprește după</strong>.",
-      "<strong>Eroare</strong> — ultima rulare a eșuat; pagina arată motivul.",
-      "<strong>Necesită reautorizare</strong> — nu mai poate dovedi în numele cui rulează, de exemplu după ce s-a schimbat o autentificare. Reautorizați-l ca să reluați."
+      "<strong>Oprit</strong> — l-a pus pe pauză cineva, sau un program care se repetă și-a depășit ora <strong>Oprește după</strong>.",
+      "<strong>Gata</strong> — a fost setat să ruleze o singură dată, iar ora respectivă a trecut. Nu va mai rula decât dacă îi dați o oră nouă.",
+      "<strong>Eroare</strong> — s-a oprit din rulat; pagina lui spune de ce.",
+      "<strong>Necesită atenție</strong> — nu mai poate dovedi în numele cui rulează, de exemplu după ce s-a schimbat autentificarea. Reautorizați-l ca să reluați.",
+      "<strong>În curs</strong>, <strong>Reușit</strong>, <strong>Eșuat</strong>, <strong>Anulat</strong> — ce face ultima lui rulare sau cum s-a încheiat."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Transformați problemele Sentry în tichete de eroare",
     "steps": [
       "Creați trei epice pe panoul proiectului pentru zonele pe care le monitorizați, de exemplu Bugs - Admin, Bugs - API și Bugs - Apps. Creați un agent pentru triaj și alegeți modelul lui.",
-      "Deschideți pagina agentului → <strong>Program</strong> → <strong>Declanșator nou</strong>. Alegeți <strong>Webhook</strong>, apoi <strong>Sentry</strong> la <strong>Sursa webhook</strong>.",
+      "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>. Alegeți <strong>Webhook</strong>, apoi <strong>Sentry</strong> sub <strong>Sursa webhook-ului</strong>.",
       "Alegeți <strong>Proiectul Nessie</strong>, <strong>Tablou</strong> și <strong>Tipul tichetului</strong> Bug. La <strong>Direcționează proiectele Sentry către epicuri</strong>, introduceți identificatorul fiecărui proiect Sentry și alegeți epicul lui.",
       "Lăsați <strong>Probleme noi și regresii</strong> pentru a limita traficul. <strong>Fiecare eveniment de eroare</strong> necesită Sentry Business sau Enterprise și un abonament webhook pentru erori.",
       "În Sentry, creați o integrare internă. Lipiți secretul ei de client în <strong>Secretul clientului Sentry</strong>, apoi apăsați <strong>Creați declanșatorul</strong>. Copiați <strong>URL-ul webhook</strong> rezultat în Sentry și abonați-vă la webhook-urile de probleme.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Fiecare problemă Sentry primește un tichet și o analiză inițială. Evenimentele repetate actualizează înregistrarea sa fără o nouă rulare a modelului; regresiile permit o singură urmărire pe problemă pe zi UTC. Modificările umane aduse tichetului rămân în loc. Multe probleme distincte pot genera totuși multe analize, așa că folosiți, după caz, controalele de cheltuieli ale agentului și ale echipei.",
     "recovery": "Verificați istoricul livrărilor de pe declanșator dacă un tichet nu apare. Restabiliți accesul sau reparați destinația, iar livrarea salvată poate fi reîncercată. Testați din Sentry; Run now nu este disponibil. Pentru a roti secretul, lipiți înlocuitorul și apăsați Salvează client secret. Secretul salvat nu mai este afișat niciodată."
+  },
+  "boardResearch": {
+    "title": "Cercetați câte o companie pe rând dintr-un tablou",
+    "steps": [
+      "Deschideți pagina cercetătorului → <strong>Despre</strong> și selectați modelul local admis propriu. Folosiți doi agenți separați, aparținând unei persoane, vizibili pentru echipa selectată, amândoi în canalul public de proiect al tabloului.",
+      "Pe fila <strong>Declanșatoare</strong> a coordonatorului, alegeți <strong>Adaugă singur un declanșator → Modificarea unui tichet</strong> și creați o regulă care preia coloana <strong>Revizuire</strong> a tabloului. Păstrați modelul și accesul existente ale coordonatorului.",
+      "Pe <strong>Declanșatoare → Adaugă singur un declanșator → Modificarea unui tichet</strong> al cercetătorului, alegeți același tablou, coloanele lui de preluare pentru cercetare și <strong>Atribuie la preluare</strong>. Coloana Revizuire nu trebuie nici să înceapă, nici să încheie lucrul cercetătorului.",
+      "Activați <strong>cercetarea de companii cu sponsor</strong>. Alegeți coordonatorul exact, coloana Revizuire, regula de primire și instrumentele CRM permise. Selectați instrumentele doar de citire declarate de furnizor, pentru verificare. Accesul la instrumente existent rămâne valabil: acordați cercetătorului acțiunea <strong>ticket_research_ready</strong> prin comenzile existente din <strong>Avansat → Acces</strong>. Salvați ca persoana care sponsorizează această lucrare.",
+      "Dați cercetătorului o listă de verificare durabilă pentru cercetare și instrucțiuni de a salva cercetarea CRM cu surse, plus un dosar complet legat de tichet și de CRM. Coordonatorul poate acum plasa tichete de companii în coloanele de preluare alese. Cercetătorul păstrează o companie întreagă până când predă explicit dovezile salvate; tabloul furnizează următoarea companie."
+    ],
+    "limits": [
+      "Sponsorul salvat este separat de agentul care acționează. Fiecare efect verifică din nou drepturile actuale ale sponsorului original asupra echipei, tabloului, sursei, documentelor și CRM-ului. Opriți regula sau dezactivați sponsorizarea ca să opriți lucrul ulterior. Lipsa autorizației cere persoana originală; un serviciu de autorizare indisponibil ține compania în așteptare pentru o nouă încercare.",
+      "Un răspuns terminat sau o mutare în Revizuire nu încheie cercetarea. Cercetătorul trebuie să recitească dosarul salvat complet și dovezile CRM, să termine lista de verificare a cercetării și să folosească acțiunea explicită de cercetare gata. Coordonatorul primește apoi dovezile în firul de lucru al tichetului său, ca să le revizuiască și să pregătească mesajele de contact încă netrimise.",
+      "O acțiune CRM al cărei rezultat este incert ține în așteptare acea companie și următoarea preluare a cercetătorului, chiar și după o repornire sau după ștergerea vechii rulări. Citirea aprobată rămâne disponibilă. Reconcilierea automată sau reluarea scrierilor CRM native incerte nu este acceptată în această versiune; un succes general sau o eroare de transport nu poate ridica așteptarea.",
+      "Salvarea dosarului din acest flux omite punerea automată în coadă a încorporărilor AI. Dosarul complet rămâne disponibil prin linkurile de documente ale tichetului și CRM-ului și prin citiri directe. Fragmentele de text și linkurile deterministe către documente sunt păstrate; căutarea semantică și reamintirea automată care au nevoie de încorporările omise nu sunt garantate. Aceasta este o limitare specifică operațiunii, nu o interdicție permanentă a indexării autorizate separat.",
+      "Lucrul generativ folosește canalul local admis al cercetătorului, fără rezervă în cloud. Încorporările și indexarea la nivelul instalării sunt o limită separată de prelucrare. Sponsorizarea nu îi acordă cercetătorului drepturi de trimitere a e-mailurilor sau din Outbox și nu moștenește corecturile private sau memoria coordonatorului."
+    ]
   }
 }

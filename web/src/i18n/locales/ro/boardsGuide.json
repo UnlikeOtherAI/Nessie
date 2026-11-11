@@ -44,12 +44,13 @@
   "columns": {
     "title": "Coloane",
     "text": [
-      "Fiecare coloană aparține unei etape: <strong>De făcut</strong>, <strong>În lucru</strong>, <strong>Revizuire</strong> sau <strong>Gata</strong>. Etapa este cea pe care o urmează starea unui tichet, astfel încât agenții și aprobările continuă să funcționeze oricum ați numi coloana."
+      "Tablourile personalizate folosesc numele coloanelor pe care le alegeți. Comenzile de mapare a etapei și a stării sursei apar doar când tabloul are o sursă conectată. Stările existente ale tichetelor și fluxurile agenților se păstrează când redenumiți sau reordonați coloanele. Ordinea din această listă este ordinea de la stânga la dreapta de pe tablou."
     ],
     "steps": [
       "Deschideți <strong>Setările tabloului…</strong> → <strong>Coloane</strong>.",
-      "Ca să adăugați una, scrieți un nume lângă <strong>Adăugați coloană</strong>, alegeți etapa și apăsați <strong>Adăugați coloană</strong>. Un emoji este opțional.",
-      "Redenumiți o coloană editându-i numele; o mutați cu săgețile; îi schimbați etapa din meniul de alături.",
+      "Ca să adăugați una, scrieți un nume lângă <strong>Adaugă coloană</strong>, apoi alegeți <strong>Adaugă coloană</strong>. Un emoji este opțional.",
+      "Redenumiți o coloană editându-i numele. Trageți de mânerul ei cu trei bare în sus sau în jos ca să schimbați ordinea. Cu tastatura, mutați focusul pe mâner, apăsați Spațiu, folosiți săgețile sus și jos, apoi apăsați Spațiu ca să o lăsați jos. Escape anulează mutarea.",
+      "Dacă tabloul are o sursă conectată, alegeți etapa fiecărei coloane și stările externe pe care le arată. Sursele conectate la alte tablouri nu adaugă aici comenzi de mapare; vedeți <sources>Surse conectate la tablou</sources>.",
       "<strong>Șterge</strong> șterge o coloană. Tichetele ei se mută în prima coloană a aceleiași etape; nicio muncă nu se șterge."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipurile de tichete și epicele",
     "text": [
-      "Un tip de tichet spune ce este un tichet: o eroare, o funcționalitate, o sarcină de design. Fiecare panou are propriile tipuri; un panou nou pornește cu Bug, Feature și Epic. Administrați-le în <strong>Setările tabloului…</strong> → <strong>Tipuri</strong>: <strong>Tip nou</strong> adaugă unul cu nume, culoare și marcaj, iar fiecare tip poate fi redenumit, recolorat, reordonat sau șters. Ștergerea unui tip întreabă ce tip să primească tichetele sale."
+      "Un tip de tichet spune ce este un tichet: o eroare, o funcționalitate, o sarcină de design. Fiecare tablou are propriile tipuri; un tablou nou pornește cu Bug, Feature și Epic. Deschideți <strong>Setările tabloului…</strong> → <strong>Tipuri</strong>. Alegeți butonul creion <strong>Editează</strong> de lângă un tip, schimbați-i numele, apoi alegeți <strong>Salvează</strong> sau <strong>Anulează</strong>. Comenzile pentru culoare și marcaj schimbă doar felul în care apare tipul. Trageți de același mâner cu trei bare folosit pe fila Coloane ca să reordonați tipurile; comenzile de la tastatură funcționează la fel. Aceasta este ordinea afișată la alegerea tipului unui tichet.",
+      "<strong>Tip nou</strong> adaugă unul cu un nume, o culoare și un marcaj. Un tip este fie un tichet standard, fie un epic, ales la creare. Ștergerea unui tip întreabă ce tip să ia tichetele lui."
     ]
   },
   "epics": {
