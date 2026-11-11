@@ -44,12 +44,13 @@
   "columns": {
     "title": "Colonne",
     "text": [
-      "Ogni colonna appartiene a una fase: <strong>Da fare</strong>, <strong>In corso</strong>, <strong>Revisione</strong> o <strong>Completato</strong>. La fase è ciò a cui segue lo stato di un ticket, quindi agenti e approvazioni continuano a funzionare qualunque nome tu dia alla colonna."
+      "Le bacheche personalizzate usano i nomi di colonna che scegli. I controlli di fase e di mappatura degli stati della fonte compaiono solo quando la bacheca ha una fonte collegata. Gli stati esistenti dei ticket e i flussi di lavoro degli agenti vengono conservati quando rinomini o riordini le colonne. L’ordine di questo elenco è l’ordine da sinistra a destra sulla bacheca."
     ],
     "steps": [
       "Apri <strong>Impostazioni bacheca…</strong> → <strong>Colonne</strong>.",
-      "Per aggiungerne una, scrivi un nome accanto a <strong>Aggiungi colonna</strong>, scegli la sua fase e premi <strong>Aggiungi colonna</strong>. Un’emoji è facoltativa.",
-      "Rinomina una colonna modificandone il nome; spostala con le frecce; cambiane la fase con il menu accanto.",
+      "Per aggiungerne una, scrivi un nome accanto a <strong>Aggiungi colonna</strong>, poi premi <strong>Aggiungi colonna</strong>. Un’emoji è facoltativa.",
+      "Rinomina una colonna modificandone il nome. Trascina su o giù la sua maniglia a tre barre per cambiarne l’ordine. Con la tastiera, metti a fuoco la maniglia, premi Spazio, usa le frecce su e giù, poi premi Spazio per rilasciarla. Esc annulla lo spostamento.",
+      "Se questa bacheca ha una fonte collegata, scegli la fase di ogni colonna e gli stati esterni che mostra. Le fonti collegate ad altre bacheche non aggiungono controlli di mappatura qui; vedi <sources>Fonti di bacheca collegate</sources>.",
       "<strong>Elimina</strong> rimuove una colonna. I suoi ticket passano alla prima colonna della stessa fase; nessun lavoro viene eliminato."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tipi di ticket ed epic",
     "text": [
-      "Un tipo di ticket dice cos’è un ticket: un bug, una funzionalità, un lavoro di design. Ogni bacheca ha i propri tipi; una nuova bacheca parte con Bug, Funzionalità ed Epic. Gestiscili in <strong>Impostazioni bacheca…</strong> → <strong>Tipi</strong>: <strong>Nuovo tipo</strong> ne aggiunge uno con nome, colore e segno, e ogni tipo può essere rinominato, ricolorato, riordinato o eliminato. Eliminando un tipo viene chiesto quale tipo devono assumere i suoi ticket."
+      "Un tipo di ticket dice cos’è un ticket: un bug, una funzionalità, un lavoro di design. Ogni bacheca ha i propri tipi; una nuova bacheca parte con Bug, Funzionalità ed Epic. Apri <strong>Impostazioni bacheca…</strong> → <strong>Tipi</strong>. Scegli il pulsante a forma di matita <strong>Modifica</strong> accanto a un tipo, cambia il nome, poi scegli <strong>Salva</strong> o <strong>Annulla</strong>. I controlli di colore e segno cambiano il suo aspetto. Trascina la stessa maniglia a tre barre della scheda Colonne per riordinare i tipi; i comandi da tastiera funzionano allo stesso modo. Questo è l’ordine mostrato quando si sceglie il tipo di un ticket.",
+      "<strong>Nuovo tipo</strong> ne aggiunge uno con nome, colore e segno. Un tipo è un ticket standard oppure un epic, scelto al momento della creazione. Eliminando un tipo viene chiesto quale tipo devono assumere i suoi ticket."
     ]
   },
   "epics": {

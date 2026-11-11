@@ -19,7 +19,7 @@
       "<strong>Accede una persona, non l’agente.</strong> Apri il browser del team dalla tua conversazione, accedi all’account come fai di solito e conferma che l’accesso sia condiviso con il team. Da quel momento, gli agenti autorizzati a usare il browser lavorano con quell’account.",
       "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, li inserisci tramite una scheda protetta. L’agente non li vede e non compaiono mai in una conversazione.",
       "<strong>Ciò che è personale resta personale.</strong> I tuoi account privati — la tua email personale, la tua banca — richiedono un accesso personale, utilizzabile solo nella tua conversazione privata con i tuoi agenti. Nessun altro del team può raggiungerli.",
-      "<strong>Un interruttore per ogni agente.</strong> L’accesso al browser si attiva nella scheda Accesso dell’agente. Un agente senza questa autorizzazione non apre mai il browser."
+      "<strong>Un interruttore per ogni agente.</strong> L’accesso al browser è un interruttore in <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente. Un agente senza questa autorizzazione non apre mai il browser."
     ]
   },
   "control": {
