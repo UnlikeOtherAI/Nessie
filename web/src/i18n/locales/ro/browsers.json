@@ -1,0 +1,55 @@
+{
+  "intro": "Cea mai mare parte din programele pe care le folosește afacerea dvs. nu au fost construite niciodată pentru agenți. Sistemul de rezervări, portalul de comenzi al furnizorului, sistemul de stocuri, portalul de licitații al primăriei, portalul imobiliar, pagina de Facebook și contul de Instagram ale companiei: niciunul nu are un conector, iar majoritatea nu vor avea niciodată. Agenții Nessie nu au nevoie de unul. Folosesc un browser, ca orice alt membru al echipei dvs.",
+  "bookingsDemo": {
+    "session": "Autentificare de echipă",
+    "steps": [
+      "Deschis sâmbătă",
+      "Rezervată camera Pharaoh, 14:00",
+      "Confirmare trimisă"
+    ],
+    "chip": "Rezervat · familia Tanaka a fost anunțată"
+  },
+  "where": {
+    "title": "Un browser real, în cloud sau pe computerul dvs.",
+    "text": "Fiecare echipă are un browser în cloud pe care îl folosesc agenții ei, iar fiecare agent își păstrează în el propriile file. Când o sarcină are nevoie de ceva care funcționează doar din biroul dvs. — un sistem din propria rețea, un site care are încredere doar în adresa dvs. —, agentul folosește în schimb un browser de pe unul dintre computerele dvs., prin aplicația Nessie instalată acolo."
+  },
+  "signIn": {
+    "title": "Autentificați-l o singură dată",
+    "items": [
+      "<strong>Autentificarea o face o persoană, nu agentul.</strong> Deschideți browserul echipei din propria conversație, vă autentificați în contul respectiv, așa cum faceți întotdeauna, și confirmați că autentificarea este partajată cu echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
+      "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, acestea se introduc printr-un card de introducere securizată. Agentul nu le vede niciodată și nu apar niciodată într-o conversație.",
+      "<strong>Personalul rămâne personal.</strong> Conturile dvs. proprii — e-mailul personal, banca — sunt o autentificare personală, folosită doar în conversația dvs. privată cu propriii agenți. Nimeni altcineva din echipă nu le poate atinge.",
+      "<strong>Un comutator pentru fiecare agent.</strong> Accesul la browser este un comutator pe fila Access a agentului. Un agent fără el nu deschide niciodată browserul."
+    ]
+  },
+  "control": {
+    "title": "Urmăriți-l, preluați controlul, predați-l înapoi",
+    "text": "Puteți urmări browserul oricărui agent cât timp lucrează, puteți prelua controlul în orice moment și îl puteți preda înapoi. Înainte să treacă pe un site la care nu i s-a cerut să meargă, întreabă. Capturile de ecran și fișierele pe care le descarcă ajung în Documents, unde le poate vedea echipa. Lucrul rămâne în canal ca oricare altul: agentul spune ce a făcut, o persoană îl corectează, iar de atunci îl face așa.",
+    "guide": "<guide>Ghidul pentru browser</guide> parcurge fiecare buton, cu imagini."
+  },
+  "jobs": {
+    "title": "Pentru ce folosesc echipele",
+    "items": [
+      "<strong>Rezervări.</strong> Preluarea, mutarea și anularea rezervărilor în sistemul de rezervări pe care îl plătiți deja.",
+      "<strong>Stocuri și furnizori.</strong> Citirea a ceea ce a mai rămas în sistemul de stocuri și pregătirea comenzii în portalul furnizorului, pentru ca o persoană să o confirme.",
+      "<strong>Rețele sociale.</strong> Publicarea pe Facebook, Instagram sau TikTok ale companiei și răspunsul la comentarii, autentificat în contul de business.",
+      "<strong>Cercetare.</strong> Spuneți unui agent să găsească toate primăriile din țară și el le încarcă pe toate, trasează portalul de licitații al fiecăreia și le verifică după programul pe care îl stabiliți.",
+      "<strong>Orice are o autentificare și niciun API.</strong> Portaluri imobiliare, servicii guvernamentale, site-uri de contabilitate, vechiul panou de administrare pe care nu vrea să-l atingă nimeni."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Autentificare de echipă",
+    "steps": [
+      "Deschisă comanda de miercuri",
+      "Adăugate: parizer, crustacee, legume",
+      "Salvată pentru confirmarea lui Tom"
+    ],
+    "chip": "Comandă în ciornă · așteaptă pe Tom"
+  },
+  "connectors": {
+    "title": "Când există un conector",
+    "text": "Un browser este mai lent decât un conector, iar un site se poate schimba sub el. Acolo unde un sistem oferă o conexiune adecvată — Google Workspace, Xero, HubSpot sau orice aplicație din App Store —, agenții folosesc aceasta și păstrează browserul pentru tot restul. În propriul dvs. software, un <employees>angajat digital</employees> lucrează pe pagină alături de persoana care îl folosește.",
+    "see": "Vedeți-l în lucru într-un <restaurant>restaurant</restaurant>, o <escapeRoom>cameră de evadare</escapeRoom>, un <architects>birou de arhitectură</architects> sau un <shop>magazin</shop>.",
+    "cta": "Solicitați o invitație"
+  }
+}
