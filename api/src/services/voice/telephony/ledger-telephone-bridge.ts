@@ -1,5 +1,4 @@
 import type { WebSocket } from '@fastify/websocket'
-import type { PhoneAudioConversation } from './twilio-media-socket.js'
 import { AssistantTelephoneText } from './phone-call-transcript.js'
 import { createTelephoneAudioTurns, PCM16_24K, PCMU_8K } from './telephone-audio-turns.js'
 
@@ -18,6 +17,14 @@ type SessionBase = {
 export type TelephoneSession = SessionBase & ({ provider: 'openai'; maxOutputTokens: number }
   | { provider: 'xai'; format: 'audio/pcmu' | 'audio/pcm' })
 
+/** One input from the caller's side, whatever carries it: audio in the
+ * session's codec, or `played`, a mark the far end reports it finished playing. */
+export type LedgerVoiceInput = { audio?: Buffer; played?: string; sequenceGap?: number }
+export type LedgerVoiceBridge = {
+  receive: (input: LedgerVoiceInput) => Promise<void>
+  close: () => Promise<void>
+}
+
 /** Ledger owns provider admission, immutable usage receipts and paid bounds.
  * This bridge owns acoustic turn detection and actual playback cursors, for a
  * PSTN leg or a device. Caller authority is exclusively the supplied tool
@@ -29,7 +36,7 @@ export const createLedgerTelephoneBridge = (input: {
   executeTool: (name: string, args: unknown, callId: string) => Promise<string>
   onAssistantText?: (text: AssistantTelephoneText) => Promise<void>
   onClosed: (receipt: 'recorded' | 'held') => Promise<void>
-}): Promise<PhoneAudioConversation> => new Promise((resolve, reject) => {
+}): Promise<LedgerVoiceBridge> => new Promise((resolve, reject) => {
   const { socket, session } = input
   const codec = session.provider === 'xai' && session.format === 'audio/pcm' ? PCM16_24K : PCMU_8K
   // One second of μ-law, or half a second of PCM: both stay under Ledger's frame limit.
@@ -37,6 +44,9 @@ export const createLedgerTelephoneBridge = (input: {
   const frameBytes = 200 * codec.bytesPerMs
   const playbackLimit = 16_000 * codec.bytesPerMs
   const congestionLimit = 16_000 * codec.bytesPerMs
+  // What a person may say while a response or a tool is still running: the
+  // detector's own one-turn ceiling, kept as one combined next turn.
+  const pendingLimit = 30_000 * codec.bytesPerMs
   const turns = createTelephoneAudioTurns(codec)
   let phase: 'opening' | 'idle' | 'response' | 'tools' | 'closing' | 'closed' = 'opening'
   let remaining = session.maxResponses
@@ -95,15 +105,15 @@ export const createLedgerTelephoneBridge = (input: {
     }
     else await finish('held')
   }
-  const conversation: PhoneAudioConversation = {
+  const conversation: LedgerVoiceBridge = {
     close,
-    receive: async ({ audio, event, sequenceGap }) => {
+    receive: async ({ audio, played, sequenceGap = 0 }) => {
       if (phase === 'closed' || phase === 'closing') throw new Error('Telephone session ended')
       if (sequenceGap > 50) throw new Error('Telephone audio gap exceeded limit')
-      if (event.event === 'mark') {
-        const cursor = marks.get(event.mark.name)
+      if (played !== undefined) {
+        const cursor = marks.get(played)
         if (cursor !== undefined && !interrupted) playedBytes = Math.max(playedBytes, cursor)
-        marks.delete(event.mark.name)
+        marks.delete(played)
         resume()
       }
       if (!audio) return
@@ -113,8 +123,10 @@ export const createLedgerTelephoneBridge = (input: {
         interrupted = true; marks.clear(); input.clearAudio()
       }
       if (!result.turn) return
-      if (pendingTurn) throw new Error('Telephone input queue full')
-      pendingTurn = result.turn
+      // A person who speaks twice while a tool runs is one longer next turn.
+      const next = pendingTurn ? Buffer.concat([pendingTurn, result.turn]) : result.turn
+      if (next.length > pendingLimit) throw new Error('Telephone input queue full')
+      pendingTurn = next
       resume()
     },
   }

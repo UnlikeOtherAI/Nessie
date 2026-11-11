@@ -2,8 +2,11 @@ import {
   AGENT_SPEAKING_STYLE_MAX_CHARS,
   AGENT_SPEAKING_STYLE_PRESETS,
   GEMINI_LIVE_VOICES,
+  GROK_CALL_MODEL,
+  GROK_CALL_VOICES,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { useVoiceModels } from '../../../../facades/agents/telephone-voice'
 import { CUSTOM_STYLE_VALUE, presetForText, presetTextById } from './speaking-style'
 import { FormField } from '../../../shared/FormField'
 import { Select, Textarea } from '../../../shared/FormControls'
@@ -22,8 +25,11 @@ import { Select, Textarea } from '../../../shared/FormControls'
  * prop invites, and exactly how this section once stayed live on a built-in
  * agent's page after the read-only mode shipped.
  *
- * Voices are `GEMINI_LIVE_VOICES` and nothing else: Google publishes no API
- * that enumerates them, so the list is curated once in `@nessie/schemas`.
+ * Gemini voices are `GEMINI_LIVE_VOICES`: Google publishes no API that
+ * enumerates them, so the list is curated once in `@nessie/schemas`. Grok
+ * voices (`GROK_CALL_VOICES`) are curated there too, and offered only when
+ * Ledger's discovery lists the model for this team; a Grok voice makes the
+ * agent's browser calls run through Nessie.
  */
 
 const DEFAULT_VOICE_VALUE = ''
@@ -38,6 +44,13 @@ type AgentVoiceFieldProps = {
 
 export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName }: AgentVoiceFieldProps) => {
   const { t } = useTranslation('agents')
+  const models = useVoiceModels()
+  // Grok voices are offered only when Ledger lets this team pay for the model
+  // with device audio; a saved Grok voice stays visible, marked, when it is not.
+  const grok = models.data?.models.find((model) => model.provider === 'xai'
+    && model.model === GROK_CALL_MODEL && model.formats?.includes('audio/pcm'))
+  const grokVoices = GROK_CALL_VOICES.filter((voice) =>
+    grok?.voices.some((offered) => offered.voice === voice.providerVoice) || voice.name === voiceName)
   return (
   <fieldset className="grid gap-1.5 border-0 p-0" data-testid="agent-voice" disabled={disabled}>
     <FormField
@@ -46,11 +59,24 @@ export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName
     >
       <Select onChange={(event) => onVoiceNameChange(event.target.value)} value={voiceName}>
         <option value={DEFAULT_VOICE_VALUE}>{t('designer.speech.deploymentDefault')}</option>
-        {GEMINI_LIVE_VOICES.map((voice) => (
-          <option key={voice.name} value={voice.name}>
-            {`${voice.name} — ${voice.description}`}
-          </option>
-        ))}
+        <optgroup label={t('designer.speech.geminiVoices')}>
+          {GEMINI_LIVE_VOICES.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {`${voice.name} — ${voice.description}`}
+            </option>
+          ))}
+        </optgroup>
+        {grokVoices.length > 0 && (
+          <optgroup label={t('designer.speech.grokVoices')}>
+            {grokVoices.map((voice) => (
+              <option key={voice.name} value={voice.name}>
+                {grok?.voices.some((offered) => offered.voice === voice.providerVoice)
+                  ? `${voice.name} — ${voice.description}`
+                  : t('designer.speech.voiceUnavailable', { name: voice.name })}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </Select>
     </FormField>
   </fieldset>

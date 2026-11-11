@@ -52,11 +52,39 @@ export const GEMINI_LIVE_VOICES = [
 export const VOICE_NAMES = GEMINI_LIVE_VOICES.map((voice) => voice.name)
 export const DEFAULT_VOICE_NAME = 'Charon'
 
-/** A voice an agent may be assigned. Validated against the curated set. */
-export const VoiceNameSchema = z.enum([
+/** The voices Gemini Live accepts in `setup`; native calls only speak these. */
+export const GeminiVoiceNameSchema = z.enum([
   'Charon', 'Puck', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr',
 ])
+export type GeminiVoiceName = z.infer<typeof GeminiVoiceNameSchema>
+
+/**
+ * xAI Grok voices for in-app calls, on Ledger's audited `grok-voice-3.0`.
+ * Choosing one runs the agent's browser calls through Nessie's server-owned
+ * Ledger session instead of Gemini Live; native calls keep Gemini. Ledger's
+ * discovery decides whether a team may use them, so the picker offers them
+ * only when it lists this model.
+ */
+export const GROK_CALL_MODEL = 'grok-voice-3.0'
+export const GROK_CALL_VOICES = [
+  { name: 'Eve', providerVoice: 'eve', description: 'Energetic and upbeat.' },
+  { name: 'Ara', providerVoice: 'ara', description: 'Warm and friendly.' },
+  { name: 'Leo', providerVoice: 'leo', description: 'Authoritative and strong.' },
+  { name: 'Rex', providerVoice: 'rex', description: 'Confident and clear.' },
+  { name: 'Sal', providerVoice: 'sal', description: 'Smooth and balanced.' },
+] as const
+export const GrokVoiceNameSchema = z.enum(['Eve', 'Ara', 'Leo', 'Rex', 'Sal'])
+export type GrokVoiceName = z.infer<typeof GrokVoiceNameSchema>
+
+/** A voice an agent may be assigned. Validated against the curated sets. */
+export const VoiceNameSchema = z.enum([...GeminiVoiceNameSchema.options, ...GrokVoiceNameSchema.options])
 export type VoiceName = z.infer<typeof VoiceNameSchema>
+
+/** The Grok voice an agent's in-app calls use, or null for Gemini Live. */
+export const grokCallVoice = (voiceName: string | null | undefined) => {
+  const parsed = GrokVoiceNameSchema.safeParse(voiceName)
+  return parsed.success ? GROK_CALL_VOICES.find(voice => voice.name === parsed.data) ?? null : null
+}
 
 export const VoiceOptionSchema = z.object({
   name: VoiceNameSchema,
@@ -127,6 +155,8 @@ export const StartVoiceSessionRequestSchema = z
     installationId: z.string().uuid(),
     agentId: z.string().uuid().optional(),
     threadId: z.string().uuid().optional(),
+    /** This client can stream call audio through Nessie (a browser can; native cannot yet). */
+    serverMedia: z.literal(true).optional(),
   })
   .strict()
   .refine((value) => Boolean(value.agentId) === Boolean(value.threadId), {

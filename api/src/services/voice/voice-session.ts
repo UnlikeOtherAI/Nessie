@@ -118,7 +118,7 @@ export const requireOwnedInstallation = async (
   return installation
 }
 
-const assertDailyMintBudget = async (
+export const assertDailyMintBudget = async (
   prisma: PrismaClient,
   input: { userId: string; organizationId: string; env: NodeJS.ProcessEnv },
 ): Promise<void> => {

@@ -380,6 +380,12 @@ export const assertTranscriptPlausible = (
   session: VoiceSession,
   lines: VoiceTranscriptLine[],
 ): void => {
+  // A call whose audio ran through Nessie is recorded by the server from the
+  // speech it relayed; a client submission cannot take its one record slot.
+  if (session.provider !== 'gemini') {
+    throw new VoiceSessionError('VOICE_TRANSCRIPT_SERVER_OWNED',
+      'This call is recorded by Nessie when it ends.', 409)
+  }
   if (lines.length > 0 && session.lastUsageSequence === 0) {
     throw new VoiceSessionError(
       'VOICE_TRANSCRIPT_UNSUPPORTED',

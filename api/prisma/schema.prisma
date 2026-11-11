@@ -11444,6 +11444,14 @@ model VoiceSession {
   model               String
   credentialExpiresAt DateTime @map("credential_expires_at")
   rotationCount       Int      @default(0) @map("rotation_count")
+  /// `gemini`: the client holds a Gemini Live credential. `xai`: the audio runs
+  /// through Nessie's server-owned Ledger session; `ledgerSessionId` is then
+  /// this row's own id, sent to Ledger as the protocol 2 session id.
+  provider            String   @default("gemini")
+  /// The provider voice of an `xai` call; Gemini calls name it in their setup.
+  voice               String?
+  /// Set once when an `xai` call's audio socket attaches; a second socket is refused.
+  mediaAttachedAt     DateTime? @map("media_attached_at")
 
   status        VoiceSessionStatus @default(active)
   maxDurationMs Int                @map("max_duration_ms")

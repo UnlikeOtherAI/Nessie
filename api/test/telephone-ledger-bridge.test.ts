@@ -37,9 +37,7 @@ const setup = async (session: TelephoneSession = openAi) => {
   const bridge = await promise
   return { socket, bridge, audio, marks, receipts, text, clears: () => clears }
 }
-const media = (audio: Buffer) => ({ event: { event: 'media' as const, streamSid: 'stream', sequenceNumber: '2',
-  media: { track: 'inbound' as const, chunk: '1', timestamp: '0', payload: audio.toString('base64') } },
-  audio, sequenceGap: 0 })
+const media = (audio: Buffer) => ({ audio })
 
 test('telephone VAD discards silence and requires sustained acoustic activity', () => {
   const turns = createTelephoneAudioTurns()
@@ -57,8 +55,7 @@ test('PCMU output is chunked and interruption uses acknowledged playback only', 
       delta: Buffer.alloc(3200, 0xff).toString('base64') })
     await flush()
     assert.deepEqual(f.audio.map(a => a.length), [1600, 1600])
-    await f.bridge.receive({ event: { event: 'mark', streamSid: 'stream', sequenceNumber: '3',
-      mark: { name: f.marks[0]! } }, sequenceGap: 0 })
+    await f.bridge.receive({ played: f.marks[0]! })
     await f.bridge.receive(media(Buffer.alloc(960, 0)))
     assert.equal(f.clears(), 1)
     assert.deepEqual(f.socket.sent.at(-1), { type: 'response.interrupt', itemId: 'item', audioEndMs: 200 })
@@ -68,6 +65,23 @@ test('PCMU output is chunked and interruption uses acknowledged playback only', 
     await flush()
     assert.equal(f.socket.sent.filter(e => e.type === 'audio.append').length, 1)
     assert.equal(f.socket.sent.at(-1)?.type, 'response.create')
+  } finally { await f.bridge.close() }
+})
+
+test('two utterances during an unfinished response become one next turn', async () => {
+  const f = await setup()
+  try {
+    for (let n = 0; n < 2; n++) {
+      await f.bridge.receive(media(Buffer.alloc(960, 0)))
+      await f.bridge.receive(media(Buffer.alloc(4800, 0xff)))
+    }
+    assert.equal(f.socket.sent.filter(e => e.type === 'audio.append').length, 0)
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    const appended = f.socket.sent.filter(e => e.type === 'audio.append')
+      .reduce((total, e) => total + Buffer.from(String(e.audio), 'base64').length, 0)
+    assert.equal(appended, 2 * (960 + 4800))
+    assert.equal(f.socket.sent.filter(e => e.type === 'response.create').length, 2)
   } finally { await f.bridge.close() }
 })
 
@@ -99,8 +113,7 @@ test('a response cannot start while the previous speech is still queued for play
     f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
     await flush()
     assert.equal(f.socket.sent.filter(e => e.type === 'response.create').length, 1)
-    await f.bridge.receive({ event: { event: 'mark', streamSid: 'stream', sequenceNumber: '3',
-      mark: { name: f.marks[0]! } }, sequenceGap: 0 })
+    await f.bridge.receive({ played: f.marks[0]! })
     await f.bridge.receive(media(Buffer.alloc(960, 0)))
     await f.bridge.receive(media(Buffer.alloc(4800, 0xff)))
     assert.equal(f.clears(), 0)
@@ -138,8 +151,7 @@ test('24 kHz PCM sizes appends, playback frames and playback cursors by its own 
       delta: Buffer.alloc(19_200, 0).toString('base64') })
     await flush()
     assert.deepEqual(f.audio.map(a => a.length), [9600, 9600])
-    await f.bridge.receive({ event: { event: 'mark', streamSid: 'stream', sequenceNumber: '3',
-      mark: { name: f.marks[0]! } }, sequenceGap: 0 })
+    await f.bridge.receive({ played: f.marks[0]! })
     const loud = Buffer.alloc(5760)
     for (let offset = 0; offset < loud.length; offset += 2) loud.writeInt16LE(offset % 4 ? 8000 : -8000, offset)
     await f.bridge.receive(media(loud))

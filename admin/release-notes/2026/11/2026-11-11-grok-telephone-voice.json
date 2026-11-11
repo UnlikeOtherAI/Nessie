@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "title": "Give an agent a Grok voice for phone calls",
+  "title": "Give an agent a Grok voice",
   "changes": [
-    "An agent's telephone voice can now be xAI Grok (grok-voice-3.0, with the voices Eve, Ara, Leo, Rex and Sal) when it is available to your team. Choose it under About, Model, More options, Telephone voice.",
+    "An agent can now speak with an xAI Grok voice (Eve, Ara, Leo, Rex or Sal) on calls in Nessie when your team can use Grok. Choose it under About, Model, More options, Voice. These calls run through Nessie, and their record holds what the agent said.",
+    "An agent's telephone voice can also be xAI Grok (grok-voice-3.0, with the same five voices). Choose it under About, Model, More options, Telephone voice.",
     "A voice model your Nessie does not recognise yet no longer stops the telephone voice list, or a phone call, from working: unknown entries are skipped."
   ]
 }

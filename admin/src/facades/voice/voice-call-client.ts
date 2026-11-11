@@ -1,6 +1,7 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
-import type { VoiceSessionCredential } from '@nessie/schemas'
+import type { ServerVoiceSession, VoiceSessionCredential } from '@nessie/schemas'
 
+import { startServerVoiceCall, type ServerVoiceCall } from './server-voice-call'
 import {
   buildAudioPayload,
   buildSeedPayload,
@@ -55,6 +56,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   let disposed = false
   let collector: TranscriptCollector = collectTranscript()
   let handoff: AssistantHandoff | null = null
+  let server: { call: ServerVoiceCall; session: ServerVoiceSession } | null = null
 
   const publish = (patch: Partial<VoiceCallState>): void => {
     state = { ...state, ...patch }
@@ -393,10 +395,36 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
     playback = null
   }
 
+  /**
+   * Runs a call whose agent speaks with a Grok voice. Nessie owns its session,
+   * turns, tools and record; this tab only streams and plays audio.
+   */
+  const startThroughNessie = async (session: ServerVoiceSession): Promise<void> => {
+    publish({ agentName: session.agentName })
+    const token = await deps.mediaToken?.(session.limits.maxDurationMs + 60_000)
+    if (!token) throw new Error('Sign in again to start a call.')
+    if (disposed || !isCurrentTeamContent(context)) return
+    const call = await startServerVoiceCall({ session, token, context, publish,
+      onEndedByServer: (outcome) => {
+        if (server?.call !== call) return
+        server = null
+        if (outcome === 'failed') {
+          publish({ phase: 'failed', error: 'The call could not continue.' })
+          return
+        }
+        deps.onRecordWritten?.(session.threadId)
+        publish({ ...IDLE_STATE, transcript: state.transcript })
+      } })
+    server = { call, session }
+    if (disposed) call.dispose()
+  }
+
   const dispose = () => {
     disposed = true
     stashCurrentTranscript()
     context.signal.removeEventListener('abort', dispose)
+    server?.call.dispose()
+    server = null
     void teardown()
   }
   context.signal.addEventListener('abort', dispose, { once: true })
@@ -424,7 +452,14 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
         if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         const installationId = await deps.api.ensureInstallation()
-        credential = await deps.api.startSession(installationId, target)
+        const started = await deps.api.startSession(installationId, target)
+        if ('transport' in started) {
+          // A Grok voice: the audio runs through Nessie, at its own rate.
+          await teardown()
+          await startThroughNessie(started)
+          return
+        }
+        credential = started
         latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({
@@ -446,6 +481,16 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
     end: async () => {
       if (state.phase === 'idle' || state.phase === 'ending') return
+      if (server) {
+        const ending = server
+        server = null
+        publish({ phase: 'ending' })
+        const ended = await ending.call.end()
+        if (ended.outcome && ended.outcome !== 'failed' && ended.lines.length > 0
+          && isCurrentTeamContent(context)) deps.onRecordWritten?.(ending.session.threadId)
+        publish({ ...IDLE_STATE, transcript: ended.lines })
+        return
+      }
       const active = credential
       const startedAt = state.startedAt
       publish({ phase: 'ending' })
@@ -499,6 +544,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
     setMuted: (muted: boolean) => {
       capture?.setMuted(muted)
+      server?.call.setMuted(muted)
       publish({ muted })
     },
 

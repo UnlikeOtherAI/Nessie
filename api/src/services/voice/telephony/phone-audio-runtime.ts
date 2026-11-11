@@ -112,7 +112,10 @@ export const openPaidPhoneAudio = (input: {
     })().catch(async () => { await bridge.close() }).finally(() => { checking = false }).catch(() => undefined)
   }, 15_000)
   authorityTimer.unref()
-  return { receive: bridge.receive, close: async signedStop => {
+  return { receive: media => bridge.receive({ sequenceGap: media.sequenceGap,
+    ...(media.audio ? { audio: media.audio } : {}),
+    ...(media.event.event === 'mark' ? { played: media.event.mark.name } : {}) }),
+  close: async signedStop => {
     clearInterval(authorityTimer)
     if (signedStop) await recordPhoneStreamEvidence(prisma, call.id, 'stop').catch(() => undefined)
     await bridge.close()

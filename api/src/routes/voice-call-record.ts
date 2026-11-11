@@ -1,6 +1,8 @@
-import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
+import type { VoiceSession } from '@prisma/client'
+import type { FastifyBaseLogger, FastifyInstance, RouteShorthandOptions } from 'fastify'
 
-import { SubmitVoiceTranscriptRequestSchema, type MessageRole } from '@nessie/schemas'
+import { SubmitVoiceTranscriptRequestSchema, type AuthorizedActionContext, type MessageRole,
+  type VoiceTranscriptLine } from '@nessie/schemas'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { publishMessageNew } from '../services/message-delivery.js'
@@ -29,7 +31,7 @@ export const registerVoiceCallRecordRoute = (
   /** The voice-credential scope marker, granted by the subsystem's front door. */
   duringACall: RouteShorthandOptions,
 ): void => {
-  const { prisma, fileService, requireActorContext, requireUserActor } = deps
+  const { prisma, requireActorContext, requireUserActor } = deps
 
   app.post('/api/voice/sessions/:sessionId/transcript', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -50,50 +52,68 @@ export const registerVoiceCallRecordRoute = (
       })
       assertTranscriptPlausible(session, body.lines)
 
-      const [agent, user] = await Promise.all([
-        prisma.agent.findUnique({ where: { id: session.agentId },
-          select: { name: true, agentKind: true } }),
-        prisma.user.findUnique({
-          where: { id: session.userId },
-          select: { displayName: true },
-        }),
-      ])
-
-      const record = await writeVoiceCallRecord(prisma, {
-        actorContext,
-        agentKind: agent?.agentKind ?? 'shared',
-        agentName: agent?.name ?? 'Agent',
-        durationMs: body.durationMs,
-        fileService,
-        lines: body.lines,
-        // Null on a deployment with no model service. The record is written
-        // either way — compaction is the nicety, not the record.
-        modelClient: deps.sharedModelClient,
-        onCompactionFailure: (err) =>
-          request.log.warn({ err }, 'voice compaction failed; recording verbatim'),
-        // Leaked bytes and an over-counted storage ledger. Nothing else would
-        // ever report it, and the request itself fails for its own reason.
-        onTranscriptCleanupFailure: (err) =>
-          request.log.error({ err }, 'voice transcript bytes could not be freed'),
-        session,
-        userDisplayName: user?.displayName ?? 'You',
-      })
-
-      await publishCallRecord(deps, {
-        agentId: session.agentId,
-        channelId: session.channelId,
-        log: request.log,
-        messageId: record.messageId,
-        organizationId: session.organizationId,
-        role: record.role,
-        threadId: session.threadId,
-      })
-
-      return reply.code(201).send(createApiResponse({ messageId: record.messageId }))
+      const messageId = await recordVoiceCall(deps, { actorContext, session, lines: body.lines,
+        durationMs: body.durationMs, log: request.log })
+      return reply.code(201).send(createApiResponse({ messageId }))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
   })
+}
+
+/**
+ * Writes a call's one record and announces it. The client submits a Gemini
+ * call's lines; a call whose audio ran through Nessie is recorded by the
+ * media socket from the speech it relayed.
+ */
+export const recordVoiceCall = async (deps: RouteDeps, input: {
+  actorContext: AuthorizedActionContext
+  session: VoiceSession
+  lines: VoiceTranscriptLine[]
+  durationMs: number
+  log: FastifyBaseLogger
+}): Promise<string> => {
+  const { prisma, fileService } = deps
+  const { session } = input
+  const [agent, user] = await Promise.all([
+    prisma.agent.findUnique({ where: { id: session.agentId },
+      select: { name: true, agentKind: true } }),
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { displayName: true },
+    }),
+  ])
+
+  const record = await writeVoiceCallRecord(prisma, {
+    actorContext: input.actorContext,
+    agentKind: agent?.agentKind ?? 'shared',
+    agentName: agent?.name ?? 'Agent',
+    durationMs: input.durationMs,
+    fileService,
+    lines: input.lines,
+    // Null on a deployment with no model service. The record is written
+    // either way — compaction is the nicety, not the record.
+    modelClient: deps.sharedModelClient,
+    onCompactionFailure: (err) =>
+      input.log.warn({ err }, 'voice compaction failed; recording verbatim'),
+    // Leaked bytes and an over-counted storage ledger. Nothing else would
+    // ever report it, and the request itself fails for its own reason.
+    onTranscriptCleanupFailure: (err) =>
+      input.log.error({ err }, 'voice transcript bytes could not be freed'),
+    session,
+    userDisplayName: user?.displayName ?? 'You',
+  })
+
+  await publishCallRecord(deps, {
+    agentId: session.agentId,
+    channelId: session.channelId,
+    log: input.log,
+    messageId: record.messageId,
+    organizationId: session.organizationId,
+    role: record.role,
+    threadId: session.threadId,
+  })
+  return record.messageId
 }
 
 /**

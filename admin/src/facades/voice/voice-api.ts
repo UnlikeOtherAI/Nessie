@@ -7,6 +7,7 @@ import type {
   VoiceDeviceToken,
   VoiceInstallationPlatform,
   VoiceInstallationRecord,
+  ServerVoiceSession,
   VoiceSendToAssistantResponse,
   VoiceSessionCredential,
   VoiceSessionRotation,
@@ -93,11 +94,16 @@ export const createVoiceApi = (apiClient: ApiClient) => {
     }
   },
 
+  /**
+   * Starts a call. A browser can stream through Nessie, so an agent with a
+   * Grok voice answers with a server-owned session instead of a credential.
+   */
   startSession: (
     installationId: string,
     target?: { agentId: string; threadId: string },
-  ): Promise<VoiceSessionCredential> =>
-    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId, ...target }),
+  ): Promise<VoiceSessionCredential | ServerVoiceSession> =>
+    apiClient.post<VoiceSessionCredential | ServerVoiceSession>('/api/voice/sessions',
+      { installationId, ...target, serverMedia: true }),
 
   rotateSession: (voiceSessionId: string): Promise<VoiceSessionRotation> =>
     apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`),

@@ -4,10 +4,10 @@ import {
   AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
-  VoiceNameSchema,
+  GeminiVoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
-  type AuthorizedActionContext, type VoiceName,
+  type AuthorizedActionContext, type GeminiVoiceName,
   type VoiceSeedTurn,
   type VoiceSessionLimits,
 } from '@nessie/schemas'
@@ -52,20 +52,22 @@ export const resolveVoiceLimits = (env: NodeJS.ProcessEnv = process.env): VoiceS
 })
 
 /**
- * Which voice this call is spoken in.
+ * Which voice a Gemini Live call is spoken in.
  *
  * The agent's own choice wins; absent, the deployment default does. Both are
- * validated against the one curated list, because Gemini rejects an unknown
+ * validated against the Gemini list, because Gemini rejects an unknown
  * `voiceName` at setup — an operator typo in `NESSIE_VOICE_GEMINI_VOICE` would
- * otherwise fail every call on the deployment rather than falling back.
+ * otherwise fail every call on the deployment rather than falling back. An
+ * agent with a Grok voice reaches here only from a client that cannot stream
+ * through Nessie (the native apps), which speaks the default Gemini voice.
  */
 export const resolveVoiceName = (
   agentVoiceName?: string | null,
   env: NodeJS.ProcessEnv = process.env,
-): VoiceName => {
-  const agentChoice = VoiceNameSchema.safeParse(agentVoiceName)
+): GeminiVoiceName => {
+  const agentChoice = GeminiVoiceNameSchema.safeParse(agentVoiceName)
   if (agentChoice.success) return agentChoice.data
-  const deploymentDefault = VoiceNameSchema.safeParse(env['NESSIE_VOICE_GEMINI_VOICE']?.trim())
+  const deploymentDefault = GeminiVoiceNameSchema.safeParse(env['NESSIE_VOICE_GEMINI_VOICE']?.trim())
   return deploymentDefault.success ? deploymentDefault.data : DEFAULT_VOICE_NAME
 }
 
@@ -114,7 +116,9 @@ export const buildVoiceSystemInstruction = (input: {
     // what it can do — it did exactly that on the first real call, claiming
     // real-time search before it had any.
     `The tools currently loaded on this call are: ${input.toolNames.join(', ')}.`,
-    'Use the loaded tools or discover available operations through tool_catalog. Never invent capabilities.',
+    input.toolNames.includes('tool_catalog')
+      ? 'Use the loaded tools or discover available operations through tool_catalog. Never invent capabilities.'
+      : 'Use only these tools. Never invent capabilities.',
     NESSIE_CONCEPTS,
     buildProductAccess({
       agent: { agentKind: input.agentKind ?? 'personal_assistant',

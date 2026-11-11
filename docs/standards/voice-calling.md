@@ -146,7 +146,7 @@ a bare identity tuple or a local profile copy.
 See [voice authority verification](../testing/voice-authority.md) for the
 focused gate, immutable migration and verification limits.
 
-- **The API is a credential broker, not a media path.** `POST
+- **For a Gemini voice, the API is a credential broker, not a media path.** `POST
   /api/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
   one-use ephemeral `auth_tokens/…` credential, carrying `LEDGER_PROXY_TOKEN`
   plus signed `X-Nessie-Context` / `X-UOA-Delegation` through the same identity
@@ -296,6 +296,53 @@ focused gate, immutable migration and verification limits.
   client never refuse a tool, hand-off or credential rotation, or end a call
   because these targets were reached. A hand-off still uses Gemini's call id as
   `Idempotency-Key`, so replay is one message, one run and one accounted call.
+
+### Calls in the app with a Grok voice
+
+An agent's call voice (About → Model → More options → **Voice**) can also be an
+xAI Grok voice: `GROK_CALL_VOICES` in `@nessie/schemas` (Eve, Ara, Leo, Rex and
+Sal on `grok-voice-3.0`), stored in `Agent.voiceName` beside the Gemini names.
+The picker offers them only while Ledger's discovery lists that model with
+`audio/pcm` for the selected team; a saved Grok voice that stops being offered
+stays visible, marked unavailable, and its calls are refused with
+`VOICE_PROVIDER_UNAVAILABLE` rather than silently spoken in another voice.
+
+- **Nessie is the media path for these calls.** A browser sends
+  `serverMedia: true` to `POST /api/voice/sessions`; for an agent with a Grok
+  voice the answer is `ServerVoiceSessionSchema`, not a credential, and an `xai`
+  `VoiceSession` row whose protocol 2 session id is its own id. The browser
+  then opens `GET /api/voice/sessions/:id/media` (WebSocket) with its own
+  bearer in `?token=`, renewed first so it outlives the call, and exchanges
+  mono 16-bit 24 kHz PCM as binary frames plus the JSON control frames in
+  `voice-server-media.ts`. The Personal Assistant's native hand-off does not
+  send `serverMedia`, so it keeps a Gemini voice (`resolveVoiceName` reads only
+  Gemini names); an agent conversation's call inside the app's web view
+  streams like any browser.
+- **One socket, one paid session.** The route claims the call's media slot
+  once (`mediaAttachedAt`), opens Ledger's `/v1/voice/xai/session` with the
+  caller's UOA delegation pinned to the call's team
+  (`voiceSessionBillingContext`), and runs the phone bridge,
+  `createLedgerTelephoneBridge` with `audio/pcm`: acoustic turn detection,
+  playback `mark`/`played` cursors and interruption. A person who speaks twice
+  while a response or tool is still running is one longer next turn, up to the
+  detector's 30-second ceiling. Ledger meters the relayed minutes; there are no
+  client usage reports. The caller is re-verified before each tool and every
+  15 seconds, and the call ends when that access does.
+- **Tools are declared once.** A Ledger session takes its tools in its first
+  frame, so these calls cannot browse `tool_catalog`: they load the voice
+  catalog's `web_search` and `conversation_history` (with
+  `system_tool_feedback`) through the same catalog receipt and run them
+  through `runVoiceToolCall`. `pa_send` posts through `sendVoiceHandoff`, the
+  path the Gemini route uses, and, with no way to inject a later turn, waits up
+  to 25 seconds for the answer; `pa_reply` reads one that arrived later.
+- **Nessie writes the record.** When the session closes, however it closes,
+  the media route writes the call's one record from the agent's relayed speech
+  (`recordVoiceCall`, the same writer and compaction as the client route);
+  `/transcript` refuses these calls. The person's own words are not
+  transcribed, because Ledger admits no metered xAI transcription.
+- **Limits.** Ledger allows 900 seconds and 32 responses per session, and four
+  concurrent server-owned sessions per Ledger token, shared by phone calls and
+  these calls.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
 

@@ -455,8 +455,8 @@ export const AgentRecordSchema = z.object({
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean(),
   /**
-   * The Gemini Live voice this agent speaks in on a call. Absent = the
-   * deployment default; the value is one of `GEMINI_LIVE_VOICES`.
+   * The voice this agent speaks in on a call. Absent = the deployment
+   * default; the value is one of `GEMINI_LIVE_VOICES` or `GROK_CALL_VOICES`.
    */
   voiceName: VoiceNameSchema.nullish(),
   /**

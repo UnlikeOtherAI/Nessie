@@ -399,9 +399,12 @@
     "speech": {
       "title": "Voice and manner",
       "description": "The voice a call is spoken in, and how this agent talks to people everywhere.",
-      "voiceHelp": "Used when someone calls this agent. Falls back to the deployment default.",
+      "voiceHelp": "Used when someone calls this agent in Nessie. Falls back to the deployment default. A Personal Assistant call handed to the iPhone app always uses a Gemini voice.",
       "voice": "Voice",
       "deploymentDefault": "Deployment default",
+      "geminiVoices": "Google Gemini",
+      "grokVoices": "xAI Grok",
+      "voiceUnavailable": "{{name}} (not available to your team)",
       "styleHelp": "Pick a starting point, then edit the wording below however you like.",
       "styleLabel": "How the agent talks to you",
       "custom": "Custom (edited below)",

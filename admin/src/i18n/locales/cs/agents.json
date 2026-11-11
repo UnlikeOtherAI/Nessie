@@ -400,9 +400,12 @@
     "speech": {
       "title": "Hlas a styl",
       "description": "Hlas při hovoru a způsob, jakým tento agent všude komunikuje.",
-      "voiceHelp": "Použije se při hovoru s agentem. Jinak se použije výchozí hlas nasazení.",
+      "voiceHelp": "Použije se při hovoru s agentem v Nessie. Jinak se použije výchozí hlas nasazení. Hovor s Asistentem předaný do aplikace pro iPhone vždy používá hlas Gemini.",
       "voice": "Hlas",
       "deploymentDefault": "Výchozí pro nasazení",
+      "geminiVoices": "Google Gemini",
+      "grokVoices": "xAI Grok",
+      "voiceUnavailable": "{{name}} (pro váš tým není k dispozici)",
       "styleHelp": "Vyberte výchozí styl a upravte jeho znění podle potřeby.",
       "styleLabel": "Jak s vámi agent mluví",
       "custom": "Vlastní (upraveno níže)",

@@ -399,9 +399,12 @@
     "speech": {
       "title": "Stimme und Ausdruck",
       "description": "Die Stimme bei Anrufen und die Ausdrucksweise dieses Agenten.",
-      "voiceHelp": "Wird bei Anrufen mit diesem Agenten verwendet. Sonst gilt die Bereitstellungsvorgabe.",
+      "voiceHelp": "Wird bei Anrufen mit diesem Agenten in Nessie verwendet. Sonst gilt die Bereitstellungsvorgabe. Ein Anruf beim Assistenten, der an die iPhone-App übergeben wird, nutzt immer eine Gemini-Stimme.",
       "voice": "Stimme",
       "deploymentDefault": "Bereitstellungsvorgabe",
+      "geminiVoices": "Google Gemini",
+      "grokVoices": "xAI Grok",
+      "voiceUnavailable": "{{name}} (für Ihr Team nicht verfügbar)",
       "styleHelp": "Wähle einen Ausgangspunkt und passe den Text unten an.",
       "styleLabel": "So spricht der Agent mit dir",
       "custom": "Benutzerdefiniert (unten bearbeitet)",

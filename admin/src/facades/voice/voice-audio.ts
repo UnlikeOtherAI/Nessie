@@ -33,6 +33,8 @@ export type VoiceCapture = {
  */
 export const startVoiceCapture = async (
   handlers: VoiceCaptureHandlers,
+  /** Gemini Live takes 16 kHz; a call through Nessie streams 24 kHz. */
+  sampleRate: number = INPUT_SAMPLE_RATE,
 ): Promise<VoiceCapture> => {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -46,7 +48,7 @@ export const startVoiceCapture = async (
   // Ask for the target rate directly. Browsers may ignore it and keep the
   // hardware rate, which is why the worklet resamples from `sampleRate`
   // rather than assuming it got what it asked for.
-  const context = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
+  const context = new AudioContext({ sampleRate })
   try {
     await context.audioWorklet.addModule(CAPTURE_WORKLET_URL)
   } catch (error) {
@@ -59,7 +61,7 @@ export const startVoiceCapture = async (
   const worklet = new AudioWorkletNode(context, 'voice-capture', {
     numberOfInputs: 1,
     numberOfOutputs: 0,
-    processorOptions: { targetSampleRate: INPUT_SAMPLE_RATE },
+    processorOptions: { targetSampleRate: sampleRate },
   })
   worklet.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
     handlers.onFrame(new Int16Array(event.data))
@@ -85,8 +87,11 @@ export const startVoiceCapture = async (
 }
 
 export type VoicePlayback = {
-  /** Queue one chunk of mono 24 kHz Int16 PCM for playback. */
-  enqueue: (pcm: Int16Array) => void
+  /**
+   * Queue one chunk of mono 24 kHz Int16 PCM for playback. `onPlayed` runs when
+   * it finished playing, never for a chunk a flush dropped.
+   */
+  enqueue: (pcm: Int16Array, onPlayed?: () => void) => void
   /** Drop everything not yet played — the model was interrupted. */
   flush: () => void
   setMuted: (muted: boolean) => void
@@ -111,8 +116,8 @@ export const createVoicePlayback = (): VoicePlayback => {
   let sources = new Set<AudioBufferSourceNode>()
 
   return {
-    enqueue: (pcm: Int16Array) => {
-      if (pcm.length === 0) return
+    enqueue: (pcm: Int16Array, onPlayed?: () => void) => {
+      if (pcm.length === 0) { onPlayed?.(); return }
       const buffer = context.createBuffer(1, pcm.length, OUTPUT_SAMPLE_RATE)
       const channel = buffer.getChannelData(0)
       for (let i = 0; i < pcm.length; i += 1) {
@@ -132,6 +137,7 @@ export const createVoicePlayback = (): VoicePlayback => {
       sources.add(source)
       source.onended = () => {
         sources.delete(source)
+        onPlayed?.()
       }
       void context.resume().catch(() => undefined)
     },

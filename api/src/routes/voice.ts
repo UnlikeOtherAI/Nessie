@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 
 import {
+  grokCallVoice,
   ReportVoiceUsageRequestSchema,
+  ServerVoiceSessionSchema,
   StartVoiceSessionRequestSchema,
   VoiceSessionCredentialSchema,
   VoiceSessionRotationSchema,
@@ -31,10 +33,12 @@ import {
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
 import { resolveVoiceAgentTarget } from '../services/voice/voice-agent-target.js'
 import { VoiceSessionError } from '../services/voice/voice-session.js'
+import { startServerVoiceSession } from '../services/voice/server-voice-session.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'
 import { registerVoiceEnrolmentRoutes } from './voice-enrolment.js'
+import { registerVoiceMediaRoute } from './voice-media.js'
 import { sendVoiceError } from './voice-route-errors.js'
 import { guardAuthRequest, RATE_LIMIT_BUCKETS } from './auth-rate-limit.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
@@ -71,6 +75,7 @@ import type { RouteDeps } from './types.js'
  * | GET    | /api/voice/sessions/:id/replies      | the call's own user | session, device |†
  * | POST   | /api/voice/sessions/:id/transcript   | the call's own user | session, device |‡
  * | POST   | /api/voice/sessions/:id/end          | the call's own user | session, device |
+ * | GET    | /api/voice/sessions/:id/media (WS)   | the call's own user | session         |§
  *
  * The rows marked * are enrolment rather than calling — whether this
  * deployment can call, which device is calling, and what that device holds —
@@ -87,6 +92,10 @@ import type { RouteDeps } from './types.js'
  * generic message routes, which this credential is refused on: the thread is
  * the call's own and is never named by the caller, which is what keeps the
  * scope from widening into "write to any thread this person can see".
+ *
+ * The row marked § carries the audio of a call whose agent speaks with a Grok
+ * voice, in `voice-media.ts`: there the API is the media path too, holding
+ * the paid Ledger session itself, and no provider credential reaches the client.
  *
  * Spec: docs/plans/2026-09-02-gemini-voice-calling/overview.md
  */
@@ -116,6 +125,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerVoiceEnrolmentRoutes(app, deps)
   registerVoiceConversationRoutes(app, deps, duringACall)
   registerVoiceCallRecordRoute(app, deps, duringACall)
+  registerVoiceMediaRoute(app, deps)
 
   // Dictation is intentionally outside `duringACall`: an ordinary user session
   // chooses where its transcript goes by inserting it in the current composer;
@@ -183,6 +193,22 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       })
+
+      // A Grok voice runs through Nessie's server-owned Ledger session, for a
+      // client that can stream to it; any other client keeps Gemini Live.
+      const grokVoice = body.serverMedia ? grokCallVoice(target.agent.voiceName) : null
+      if (grokVoice) {
+        const session = await startServerVoiceSession(prisma, { actorContext, ledgerIdentity,
+          installation, agentId: target.agent.id, channelId: target.channel.id,
+          threadId: target.thread.id, providerVoice: grokVoice.providerVoice })
+        return reply.code(201).send(createApiResponse(ServerVoiceSessionSchema.parse({
+          transport: 'server', voiceSessionId: session.id, provider: 'xai', model: session.model,
+          voiceName: grokVoice.name, sampleRate: 24_000,
+          limits: { maxDurationMs: session.maxDurationMs, maxToolCalls: session.maxToolCalls },
+          channelId: target.channel.id, threadId: target.thread.id,
+          agentId: target.agent.id, agentName: target.agent.name,
+        })))
+      }
 
       const started = await startVoiceSession(prisma, {
         actorContext,
@@ -262,6 +288,9 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         sessionId,
         userId: actorContext.actor.actorId,
       })
+      if (session.provider !== 'gemini') {
+        return sendApiError(reply, 409, 'VOICE_SESSION_SERVER_OWNED', 'This call has no client credential.')
+      }
       const rotated = await rotateVoiceSession(prisma, {
         actorContext,
         authSecret,

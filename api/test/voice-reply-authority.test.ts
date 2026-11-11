@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readAssistantReplies } from '../src/routes/voice-conversation.js'
+import { readAssistantReplies } from '../src/services/voice/voice-handoff.js'
 
 test('voice reply polling carries the same current team and UOA identity into both disclosure reads', async () => {
   const identity = { subject: 'caller', organizationId: 'org-uoa', teamId: 'team-uoa', tokenVersion: 3 }

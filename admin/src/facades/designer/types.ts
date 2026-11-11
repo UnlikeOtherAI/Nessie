@@ -44,7 +44,7 @@ export type AgentFormState = {
   todosEnabled: boolean
   tools: Record<string, boolean>
   visibility: AgentVisibilityValue
-  /** One of `GEMINI_LIVE_VOICES`, or '' for the deployment default. */
+  /** One of `GEMINI_LIVE_VOICES` or `GROK_CALL_VOICES`, or '' for the deployment default. */
   voiceName: string
 }
 

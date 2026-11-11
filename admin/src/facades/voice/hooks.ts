@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { getAccessTokenExpiresAtMs } from '@nessie/client-core'
 import type { VoiceCapability } from '@nessie/schemas'
 
 import { getBaseUrl } from '../../lib/api-client'
+import { useAuthSession } from '../../providers/auth-session-context'
 import { threadKeys } from '../threads/keys'
 import { voiceKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -62,6 +64,9 @@ export const useVoiceCall = () => {
   const [state, setState] = useState<VoiceCallState>(IDLE)
   const callRef = useRef<VoiceCall | null>(null)
   const queryClient = useQueryClient()
+  const auth = useAuthSession()
+  const authRef = useRef(auth)
+  authRef.current = auth
 
   const api = useMemo(() => createVoiceApi(apiClient), [apiClient])
 
@@ -73,6 +78,12 @@ export const useVoiceCall = () => {
         // The record is a message like any other; the feed has to be told.
         onRecordWritten: (threadId) => {
           void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+        },
+        mediaToken: async (minimumValidityMs) => {
+          const current = authRef.current.readCurrentToken()
+          const expiresAt = current ? getAccessTokenExpiresAtMs(current) : null
+          if (current && expiresAt !== null && expiresAt - Date.now() > minimumValidityMs) return current
+          return authRef.current.refreshAccessToken()
         },
       })
     }

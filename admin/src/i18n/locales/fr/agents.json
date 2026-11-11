@@ -399,9 +399,12 @@
     "speech": {
       "title": "Voix et style",
       "description": "La voix utilisée lors d’un appel et la manière dont cet agent s’adresse aux personnes.",
-      "voiceHelp": "Utilisée lorsqu’une personne appelle cet agent. Sinon, la voix par défaut du déploiement s’applique.",
+      "voiceHelp": "Utilisée lorsqu’une personne appelle cet agent dans Nessie. Sinon, la voix par défaut du déploiement s’applique. Un appel à l’Assistant transféré vers l’app iPhone utilise toujours une voix Gemini.",
       "voice": "Voix",
       "deploymentDefault": "Valeur par défaut du déploiement",
+      "geminiVoices": "Google Gemini",
+      "grokVoices": "xAI Grok",
+      "voiceUnavailable": "{{name}} (indisponible pour votre équipe)",
       "styleHelp": "Choisissez un point de départ, puis modifiez le texte ci-dessous.",
       "styleLabel": "Comment l’agent vous parle",
       "custom": "Personnalisé (modifié ci-dessous)",

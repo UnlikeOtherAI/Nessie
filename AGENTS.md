@@ -364,9 +364,9 @@ when one changes, the same turn updates it, not this section.
   than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
-- **Agent voice and telephone call foundations.** Browser voice uses the API
-  as a credential broker; telephone media needs a separately admitted server
-  bridge. The focused `test:product-awareness` gate covers Twilio wire and
+- **Agent voice and telephone call foundations.** Gemini browser voice uses the
+  API as a credential broker; Grok browser calls and telephone media run through
+  Nessie's server bridge. The focused `test:product-awareness` gate covers Twilio wire and
   call-status ordering alongside agent voice settings; `test:voice-provider`
   covers regional Twilio Call operations and team-visible telephone data;
   `test:telephone` covers signed webhooks and UOA service assertions; passive SMS delivery and automatic recovery follow [SMS inbox delivery](docs/testing/sms-inbox-delivery.md);

@@ -46,4 +46,10 @@ export type VoiceCallDeps = {
    * invisible until the conversation was re-entered.
    */
   onRecordWritten?: (threadId: string) => void
+  /**
+   * This session's bearer for a call's media socket, renewed first when it
+   * would expire within `minimumValidityMs`: the socket keeps the token it
+   * opened with, and Nessie ends the call once that token stops admitting.
+   */
+  mediaToken?: (minimumValidityMs: number) => Promise<string | null>
 }
