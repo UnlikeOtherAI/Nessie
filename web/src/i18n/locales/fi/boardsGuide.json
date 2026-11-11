@@ -44,12 +44,13 @@
   "columns": {
     "title": "Sarakkeet",
     "text": [
-      "Jokainen sarake kuuluu johonkin vaiheeseen: <strong>Tehtävänä</strong>, <strong>Työn alla</strong>, <strong>Tarkistus</strong> tai <strong>Valmis</strong>. Vaihe on se, mitä tiketin tila seuraa, joten agentit ja hyväksynnät toimivat, miten sarakkeen kutsutkin."
+      "Mukautetuilla tauluilla on sinun valitsemasi sarakenimet. Vaiheiden ja lähdetilojen kytkentäpainikkeet näkyvät vain, kun taululla on yhdistetty lähde. Olemassa olevat tiketin tilat ja agenttien työnkulut säilyvät, kun nimeät sarakkeita uudelleen tai järjestät ne uudelleen. Tämän luettelon järjestys on taulun vasemmalta oikealle -järjestys."
     ],
     "steps": [
       "Avaa <strong>Taulun asetukset…</strong> → <strong>Sarakkeet</strong>.",
-      "Lisätäksesi sarakkeen kirjoita nimi <strong>Lisää sarake</strong> -kentän viereen, valitse sen vaihe ja valitse <strong>Lisää sarake</strong>. Emoji on valinnainen.",
-      "Nimeä sarake uudelleen muokkaamalla sen nimeä; siirrä sitä nuolilla; vaihda sen vaihe sen vieressä olevasta valikosta.",
+      "Lisätäksesi sarakkeen kirjoita nimi <strong>Lisää sarake</strong> -kentän viereen ja valitse <strong>Lisää sarake</strong>. Emoji on valinnainen.",
+      "Nimeä sarake uudelleen muokkaamalla sen nimeä. Muuta järjestystä vetämällä sen kolmen palkin kahvasta ylös tai alas. Näppäimistöllä kohdista kahva, paina välilyöntiä, käytä ylä- ja alanuolia ja paina välilyöntiä uudelleen, jotta pudotat sen. Esc peruu siirron.",
+      "Jos tällä taululla on yhdistetty lähde, valitse jokaiselle sarakkeelle vaihe ja ulkoiset tilat, joita se näyttää. Muille tauluille yhdistetyt lähteet eivät lisää tänne kytkentäsäätimiä; katso <sources>Yhdistetyt taulun lähteet</sources>.",
       "<strong>Poista</strong> poistaa sarakkeen. Sen tiketit siirtyvät saman vaiheen ensimmäiseen sarakkeeseen; työtä ei poisteta."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Tikettityypit ja epicit",
     "text": [
-      "Tikettityyppi kertoo, mikä tiketti on: virhe, ominaisuus, suunnittelutyö. Jokaisella taululla on omat tyyppinsä; uudella taululla on valmiina Bug, Feature ja Epic. Hallitse niitä kohdassa <strong>Taulun asetukset…</strong> → <strong>Tyypit</strong>: <strong>Uusi tyyppi</strong> lisää tyypin nimellä, värillä ja merkillä, ja jokaista tyyppiä voi nimetä uudelleen, värittää uudelleen, järjestää uudelleen tai poistaa. Tyypin poistaminen kysyy, mikä tyyppi sen tiketeille annetaan sen sijaan."
+      "Tikettityyppi kertoo, mikä tiketti on: virhe, ominaisuus, suunnittelutyö. Jokaisella taululla on omat tyyppinsä; uudella taululla on valmiina Bug, Feature ja Epic. Avaa <strong>Taulun asetukset…</strong> → <strong>Tyypit</strong>. Valitse tyypin vieressä kynän <strong>Muokkaa</strong>-painike, vaihda sen nimi ja valitse <strong>Tallenna</strong> tai <strong>Peruuta</strong>. Värin ja merkin säätimet muuttavat sitä, miten tyyppi näkyy. Järjestä tyyppejä vetämällä samaa kolmen palkin kahvaa kuin Sarakkeet-välilehdellä; näppäimistön säätimet toimivat samalla tavalla. Tämä on järjestys, joka näytetään, kun valitset tiketin tyypin.",
+      "<strong>Uusi tyyppi</strong> lisää tyypin nimellä, värillä ja merkillä. Tyyppi on joko tavallinen tiketti tai epic, joka valitaan luotaessa. Tyypin poistaminen kysyy, mikä tyyppi sen tiketeille annetaan sen sijaan."
     ]
   },
   "epics": {

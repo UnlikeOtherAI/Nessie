@@ -1,9 +1,34 @@
 {
   "docs": {
     "sidebar": "Dokumentaatio",
-    "sections": {
-      "guides": "Oppaat",
-      "setup": "Käyttöönotto ja yhdistäminen"
+    "categories": {
+      "agents": {
+        "label": "Agentit",
+        "summary": "Luo agentteja, keskustele niiden kanssa ja anna niille töitä aikataulujen ja tapahtumien mukaan."
+      },
+      "projects": {
+        "label": "Projektit ja taulut",
+        "summary": "Järjestä työ projekteiksi, tauluiksi ja tiketeiksi ja seuraa sitä kojelaudoilla."
+      },
+      "documents": {
+        "label": "Asiakirjat",
+        "summary": "Kirjoita, jaa ja synkronoi asiakirjoja ja taulukoita ihmisten ja agenttien kanssa."
+      },
+      "clients": {
+        "label": "Asiakkaat ja myynti",
+        "summary": "Vastaa asiakkaille kaikissa kanavissa, pidä CRM ajan tasalla ja tavoita listat."
+      },
+      "computers": {
+        "label": "Tietokoneet",
+        "summary": "Anna agenteille oikea tietokone ja aja ne malleilla, jotka sinulla jo on."
+      },
+      "connect": {
+        "label": "Asennus ja yhdistäminen",
+        "summary": "Asenna Nessie, käytä sen API:a ja yhdistä ChatGPT, Claude ja MCP-työkalut."
+      }
+    },
+    "menu": {
+      "expand": "Näytä kategorian {{category}} sivut"
     },
     "search": {
       "label": "Hae dokumentaatiosta",

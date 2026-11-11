@@ -4,7 +4,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Kysy keskustelussa.</strong> Kerro agentille, mitä sen pitää tehdä ja milloin — ”joka maanantai kello 8.00, tiivistä viime viikon tiketit” — ja se tallentaa aikataulun itse.",
-      "Agentin sivu → <strong>Aikataulu</strong> → <strong>Uusi triggeri</strong>: kaikki, mikä herättää tämän agentin.",
+      "Agentin sivu → <strong>Triggerit</strong>: kaikki, mikä herättää tämän agentin, ja kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse; <strong>Lisää trigger itse</strong> avaa lomakkeen mille tahansa triggerityypille.",
       "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong>: kaikki tiimin triggerit, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
       "Oman <strong>Personal Assistant</strong> -avustajasi keskustelu → <strong>Triggerit</strong>: triggerit, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
       "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Aseta agentti aikatauluun",
     "steps": [
-      "Avaa agentin sivu → <strong>Aikataulu</strong> → <strong>Uusi triggeri</strong>.",
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Jos haluat agentin asettavan sen, katso alla kohta <strong>Aikatauluta keskustelusta</strong>.",
       "Anna sille <strong>Triggerin nimi</strong>, kuten ”Aamun toimitustarkistus”, ja valitse kohdasta <strong>Triggerin tyyppi</strong> <strong>Aikataulu</strong>.",
       "Tarkista <strong>Agentti</strong> ja valitse <strong>Kanava</strong>, johon se kirjoittaa.",
       "Kohdassa <strong>Aikataulun tila</strong> valitse <strong>Kertaluonteinen</strong> ja aika kohdasta <strong>Suorita kello</strong>, tai <strong>Cron</strong> toistuvaa aikataulua varten.",
@@ -56,8 +56,10 @@
   "manage": {
     "title": "Suorita, keskeytä tai korjaa trigger",
     "items": [
-      "<strong>Suorita nyt</strong> käynnistää sen heti; ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
+      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
       "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä.",
+      "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
+      "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää ne koko tiimille.",
       "<strong>Poista triggeri</strong> poistaa sen pysyvästi. Triggeriä, joka on jo ajettu, ei voi poistaa; keskeytä se sen sijaan.",
       "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen sinun nimissäsi, kun olet korjannut syyn."
     ]
@@ -65,10 +67,12 @@
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "items": [
-      "<strong>Aktiivinen</strong> — se ajetaan seuraavalla ajankohdallaan tai tapahtumalla.",
-      "<strong>Keskeytetty</strong> — joku keskeytti sen, tai se ohitti <strong>Lopeta jälkeen</strong> -aikansa.",
-      "<strong>Virhe</strong> — sen viimeisin ajo epäonnistui; sivu kertoo syyn.",
-      "<strong>Vaatii uudelleenvaltuutuksen</strong> — se ei enää pysty osoittamaan, kenen nimissä se toimii, esimerkiksi kun kirjautuminen on muuttunut. Valtuuta se uudelleen, jotta se jatkaa."
+      "<strong>Päällä</strong> — se ajetaan seuraavalla ajankohdallaan tai tapahtumalla.",
+      "<strong>Pois päältä</strong> — joku keskeytti sen, tai toistuva aikataulu ohitti <strong>Lopeta jälkeen</strong> -aikansa.",
+      "<strong>Valmis</strong> — se oli asetettu ajettavaksi kerran ja tuo aika on mennyt. Se ei aja uudelleen, ellet anna sille uutta aikaa.",
+      "<strong>Virhe</strong> — se on lakannut ajamasta; sivu kertoo syyn.",
+      "<strong>Vaatii huomiota</strong> — se ei enää pysty osoittamaan, kenen nimissä se toimii, esimerkiksi kun kirjautuminen on muuttunut. Valtuuta se uudelleen, jotta se jatkaa.",
+      "<strong>Käynnissä</strong>, <strong>Onnistui</strong>, <strong>Epäonnistui</strong>, <strong>Peruttu</strong> — mitä sen viimeisin ajo tekee tai miten se päättyi."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Muuta Sentry-ongelmat virheilmoituksiksi",
     "steps": [
       "Luo projektitaululle kolme epicia valvomillesi alueille, kuten Bugs - Admin, Bugs - API ja Bugs - Apps. Luo agentti lajitteluun ja valitse sen malli.",
-      "Avaa agentin sivu → <strong>Aikataulu</strong> → <strong>Uusi triggeri</strong>. Valitse <strong>Webhook</strong> ja kohdasta <strong>Webhook-lähde</strong> <strong>Sentry</strong>.",
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Valitse <strong>Webhook</strong> ja kohdasta <strong>Webhook-lähde</strong> <strong>Sentry</strong>.",
       "Valitse <strong>Nessie-projekti</strong>, <strong>Taulu</strong> ja virheen <strong>Tiketin tyyppi</strong>. Kohdassa <strong>Ohjaa Sentry-projektit epiceihin</strong> syötä jokaisen Sentry-projektin tunniste ja valitse sille epic.",
       "Pidä <strong>Uudet ja uudelleen ilmenevät ongelmat</strong> valittuna liikenteen rajoittamiseksi. <strong>Jokainen virhetapahtuma</strong> vaatii Sentry Business- tai Enterprise-tilauksen ja virhe-webhook-tilauksen.",
       "Luo Sentryssä sisäinen integraatio. Liitä sen asiakassalaisuus kenttään <strong>Sentryn asiakassalaisuus</strong> ja paina <strong>Luo triggeri</strong>. Kopioi syntynyt <strong>Webhook-URL</strong> Sentryyn ja tilaa ongelmien webhookit.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Jokainen Sentry-ongelma saa yhden tiketin ja alkuanalyysin. Toistuvat tapahtumat päivittävät sen kuittia ilman uutta mallin ajoa; uudelleen ilmenevistä ongelmista sallitaan yksi jatkoanalyysi ongelmaa kohden UTC-päivässä. Tiketille tehdyt ihmisen muutokset säilyvät. Monet erilliset ongelmat voivat silti aiheuttaa monta analyysiä, joten käytä tarvittaessa agenttisi ja tiimisi kulutusrajoja.",
     "recovery": "Jos tiketti ei ilmesty, tarkista triggerin toimitushistoria. Kun palautat käyttöoikeuden tai korjaat kohteen, tallennettu toimitus voi yrittää uudelleen. Testaa Sentrystä; Suorita nyt ei ole käytettävissä. Vaihtaaksesi salaisuuden liitä uusi ja paina Tallenna asiakassalaisuus. Tallennettua salaisuutta ei näytetä enää koskaan."
+  },
+  "boardResearch": {
+    "title": "Tutki yhtä yritystä kerrallaan taulusta",
+    "steps": [
+      "Avaa tutkijan sivu → <strong>Tiedot</strong> ja valitse sen oma hyväksytty paikallinen malli. Käytä kahta erillistä, henkilölle kuuluvaa agenttia, jotka ovat näkyvissä valitulle tiimille, molemmat taulun julkisella projektikanavalla.",
+      "Koordinaattorin <strong>Triggerit</strong>-välilehdellä valitse <strong>Lisää trigger itse → Tiketin muutos</strong> ja luo sääntö, joka poimii taulun sarakkeen <strong>Tarkistus</strong>. Pidä koordinaattorin nykyinen malli ja käyttöoikeudet ennallaan.",
+      "Tutkijan <strong>Triggerit → Lisää trigger itse → Tiketin muutos</strong> -kohdassa valitse sama taulu, sen tutkimuksen poimintasarakkeet ja <strong>Määritä poimittaessa</strong>. Sarake Tarkistus ei saa aloittaa eikä lopettaa tutkijan työtä.",
+      "Ota käyttöön <strong>sponsoroitu yritystutkimus</strong>. Valitse tarkka koordinaattori, Tarkistus-sarake, vastaanottava sääntö ja sallitut CRM-työkalut. Valitse palveluntarjoajan ilmoittamat vain lukevat työkalut takaisinlukua varten. Olemassa olevat työkalujen käyttöoikeudet pätevät edelleen: myönnä tutkijalle toiminto <strong>ticket_research_ready</strong> sen nykyisten <strong>Lisäasetukset → Käyttöoikeudet</strong> -säätimien kautta. Tallenna sponsorina, joka tätä työtä tukee.",
+      "Anna tutkijalle pysyvä tutkimuksen kontrollilista sekä ohjeet tallentaa lähteistetty CRM-tutkimus ja täydellinen dossier, joka on linkitetty tikettiin ja CRM:ään. Koordinaattori voi nyt sijoittaa yritysten tiketit valittuihin poimintasarakkeisiin. Tutkija pitää yhden yrityksen kerrallaan, kunnes se nimenomaisesti luovuttaa tallennetun todistusaineistonsa; taulu toimittaa seuraavan yrityksen."
+    ],
+    "limits": [
+      "Tallennettu sponsori on erillinen agentin toimijasta. Jokainen vaikutus tarkistaa uudelleen alkuperäisen sponsorin nykyiset oikeudet tiimiin, tauluun, lähteeseen, dokumenttiin ja CRM:ään. Pysäytä sääntö tai kytke sponsorointi pois, jotta työ lakkaa. Puuttuva valtuutus vaatii alkuperäisen henkilön; jos valtuuspalvelu ei ole saatavilla, yritys pidetään uudelleenyritystä varten.",
+      "Valmis vastaus tai siirto Tarkistukseen ei saa tutkimusta valmiiksi. Tutkijan on luettava tallennettu dossier ja CRM-todisteet kokonaan takaisin, suoritettava tutkimuksen kontrollilista ja käytettävä nimenomaista valmiustoimintoa. Koordinaattori saa todisteet sitten oman tiketin työketjuunsa tarkistettavaksi ja lähettämättömän viestinnän valmisteltavaksi.",
+      "CRM-toiminto, jonka tulos on epävarma, pitää tuon yrityksen ja tutkijan seuraavan poiminnan kiinni, vaikka sen vanha ajo käynnistettäisiin uudelleen tai poistettaisiin. Hyväksytty takaisinluku on edelleen saatavilla. Epävarmojen natiivien CRM-kirjoitusten automaattista täsmäytystä tai toistoa ei tueta tässä julkaisussa; yleinen onnistuminen tai siirtovirhe ei voi poistaa pitoa.",
+      "Tämän työnkulun dossierin tallennus jättää pois automaattisen tekoälyupotusten (embedding) jonotuksen. Täysi dossier pysyy saatavilla tiketin/CRM:n dokumenttilinkkien ja suorien lukujen kautta. Tekstipalaset ja deterministiset dokumenttilinkit tallennetaan edelleen; semanttista hakua ja automaattista muistamista, jotka tarvitsevat jätetyt upotukset, ei lupaa. Tämä on toimintokohtainen rajoitus, ei pysyvä kielto erikseen valtuutetulle indeksoinnille.",
+      "Generatiivinen työ käyttää tutkijan hyväksyttyä paikallista kaistaa ilman pilvivaihtoehtoa. Julkaisun upotukset ja indeksointi ovat erillinen käsittelyraja. Sponsorointi ei anna tutkijalle sähköpostin tai Outboxin lähetysoikeuksia, eikä se peri koordinaattorin yksityisiä korjauksia tai muistia."
+    ]
   }
 }

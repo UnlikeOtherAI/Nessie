@@ -13,8 +13,10 @@
     "title": "Aloita keskustelu",
     "steps": [
       "Avaa agentti valikosta tai paina sen sivulla <strong>Avaa keskustelu</strong>.",
-      "Valitse aiempi keskustelu tai paina <strong>Uusi keskustelu</strong>. Jokainen keskustelu säilyttää omat tietonsa, joten uusi aihe kannattaa aloittaa alusta.",
-      "Kirjoita, mitä tarvitset, kuten kollegalle, ja liitä tiedostoja, jos ne auttavat. <strong>Kokeile kysyä</strong> tarjoaa muutaman ideaa tyhjässä keskustelussa.",
+      "Agentin aloitussivulla on viestikenttä. Kirjoita siihen, mitä tarvitset, kuten kollegalle, ja liitä tiedostoja, jos ne auttavat. Tietokoneella voit alkaa kirjoittaa heti, kun sivu avautuu; puhelimessa kenttä on näytön alareunassa.",
+      "Lähetä se. Tämä aloittaa uuden keskustelun, jonka ensimmäinen viesti on sinun viestisi, ja avaa sen. Jokainen keskustelu säilyttää omat tietonsa, joten uusi aihe kannattaa aloittaa näin.",
+      "Tai paina kysymystä kohdassa <strong>Kokeile kysyä</strong> lähettääksesi sen ensimmäisenä viestinäsi. Ennen kuin olet puhunut agentille, se tarjoaa yhden kysymyksen; sen jälkeen kolme, jotka on valittu viimeisimmistä keskusteluistasi sen kanssa.",
+      "Jatkaaksesi aiemmasta aiheesta valitse sen keskustelu luettelosta. <strong>Uusi keskustelu</strong> tässä luettelossa avaa tyhjän keskustelun.",
       "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä."
     ]
   },
@@ -80,6 +82,22 @@
       "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa."
     ]
   },
+  "files": {
+    "title": "Etsi keskustelusta tiedosto",
+    "intro": "Jokainen keskustelussa lähetetty tiedosto, olitpa lähettäjä sinä, joku muu tai agentti, on sen <strong>Tiedostot</strong>-välilehdellä. Sinun ei tarvitse vierittää takaisin viestiin, jonka mukana se tuli.",
+    "steps": [
+      "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>.",
+      "Tiedostot näkyvät laattoina, uusimmat ensin. Kuva näyttää itsensä; mikä tahansa muu tiedosto näyttää tyyppinsä kuvakkeen. Tiedoston nimi on jokaisen laatan alla, ja koko nimi näkyy, kun osoitat sitä.",
+      "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>.",
+      "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä."
+    ],
+    "notes": [
+      "Agentin kohdalla välilehti kattaa kaikki keskustelusi sen kanssa ja niiden vastausketjut, ei vain avointa keskustelua.",
+      "Keskustelussa yhden agentin kanssa välilehden yläosassa on linkki agentin nimellä, esimerkiksi <strong>Scoutin asiakirjat</strong>. Se avaa asiakirjat, joita agentti pitää omalla sivullaan. Se on tarkoitettu ihmisten luomille agenteille, kun saat avata niiden asiakirjat. Personal Assistantilla ja muilla sisäänrakennetuilla agenteilla ei ole omia asiakirjoja, joten niiden keskusteluissa ei ole linkkiä.",
+      "Näet vain tiedostot, joita saat avata. Poistetun viestin tiedosto ei enää näy luettelossa.",
+      "Tiedosto, joka lähetetään välilehden ollessa auki, näkyy seuraavalla kerralla, kun avaat välilehden."
+    ]
+  },
   "failures": {
     "title": "Kun jokin menee pieleen",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Keskustelusi Personal Assistant -avustajasi tai sisäänrakennetun agentin kanssa on vain sinun, ja siellä agentti toimii sinun oikeuksillasi.",
       "Agentit vastaavat niin pitkästi kuin kollega vastaisi. Pyydä lisää yksityiskohtia, niin ne antavat niitä.",
+      "Jos keskustelua ei voi aloittaa, viestisi pysyy kentässä ja syy näkyy sen yläpuolella, joten mitään kirjoittamaasi ei menetetä.",
+      "Kun olet keskustellut agentin kanssa, sen aloitussivun alakulmassa näkyy <strong>Aloita viimeisimmästä keskustelusta</strong>. Kun se on päällä, valikosta agentin valitseminen avaa viimeisimmän keskustelusi aloitussivun sijaan. Palaa aloitussivulle valitsemalla agentti uudelleen kyseisestä keskustelusta; siellä voit kytkeä asetuksen pois.",
       "Agentti voi aikatauluttaa työtä myöhemmäksi, kun pyydät sitä; katso <automations>triggerit ja automaatiot</automations>.",
-      "Agentin, sen työkalujen ja mallin asettamisesta lisää kohdassa <agents>agentit</agents>."
+      "Agentin ohjeiden, työkalujen ja mallin lukemiseen tai muuttamiseen paina keskustelusi otsikkopalkissa <strong>Avaa agentin sivu</strong>; katso <agents>agentit</agents>."
     ]
   }
 }
