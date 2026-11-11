@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Wat MCP is",
+    "body": "Het Model Context Protocol is een kleine, open conventie om tools te beschrijven aan een taalmodel en ze aan te roepen. Een server meldt wat hij kan doen — een lijst van benoemde tools, elk met een JSON-schema voor zijn argumenten — en een client ontdekt die lijst en roept ze aan namens het model. Het is bewust saai: de waarde is dat één eenmalig geschreven integratie werkt met elk model en elk product dat het spreekt."
+  },
+  "bothSides": {
+    "heading": "Nessie zit aan beide kanten",
+    "intro": "Dat is het waard om precies te zijn, want de twee helften zijn gemakkelijk te verwarren en ze leven bewust op verschillende paden.",
+    "items": [
+      "<strong>Uitgaand.</strong> Nessie is een MCP-<em>client</em>. Je koppelt servers die iemand anders beheert, en de tools die ze aanbieden worden tools die je agents kunnen gebruiken. Het beheeroppervlak is <code>/api/mcp/*</code>.",
+      "<strong>Inkomend.</strong> Nessie is ook een MCP-<em>server</em>. Een agent die ergens anders draait — Claude Code of Codex op de machine van een ontwikkelaar — kan je borden en documenten aanroepen. Dat eindpunt is <code>POST /mcp</code>, bewust buiten <code>/api</code>, zodat de twee tegengestelde betekenissen niet één padsegment van elkaar verwijderd staan."
+    ]
+  },
+  "outbound": {
+    "heading": "Een MCP-server aan Nessie koppelen",
+    "objects": {
+      "heading": "Catalogusvermeldingen en instanties",
+      "intro": "Er zijn twee objecten, en het onderscheid is van belang:",
+      "items": [
+        "Een <strong>catalogusvermelding</strong> is de definitie van een server — zijn naam, zijn transport, hoe hij zich authenticeert. Hij wordt één keer geschreven en kan worden gedeeld.",
+        "Een <strong>instantie</strong> is die vermelding geïnstalleerd op één bereik, met de credentials die erbij komen. Dezelfde vermelding voor twee verschillende teams installeren levert twee instanties op."
+      ],
+      "appStore": "De meeste mensen raken geen van beide rechtstreeks aan. De ingang in de admin is de app store op <code>/admin/apps</code>: die bladert door dezelfde catalogus met de verbindingsgegevens verborgen, en <code>Verbinden</code> bij een vermelding maakt een instantie aan. Beheerders die de ruwe objecten willen, gebruiken <code>/api/mcp/catalog</code> en <code>/api/mcp/instances</code>.",
+      "discovery": "Staat een server nog niet in de catalogus, dan neemt <code>POST /api/mcp/discover</code> een URL en leest terug wat de server over zichzelf zegt, en haalt <code>POST /api/mcp/library/import</code> een vermelding uit de openbare serverbibliotheek. Een eerste verbinding kan ook rechtstreeks uit een URL worden aangemaakt met <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transports",
+      "http": "Nessie verbindt met externe servers via HTTP. Twee transports werken: streamable HTTP (het huidige MCP-transport) en het oudere HTTP+SSE-transport. Kies <code>http</code>, tenzij de server alleen <code>sse</code> aanbiedt.",
+      "stdio": "<strong>Het <code>stdio</code>-transport wordt geweigerd voor connectors die je zelf schrijft.</strong> stdio betekent dat de MCP-server een lokaal proces is dat de host start, en het uitvoeren van willekeurige programma’s binnen de Nessie-server is niet iets dat een beheerder zinvol kan beoordelen. Servers die alleen als pakket voor lokaal gebruik worden gepubliceerd, vallen om dezelfde reden af bij bibliotheekimports. Een <code>ws</code>-waarde bestaat in het protocolveld en is niet geïmplementeerd — een verbinding die die gebruikt, mislukt zodra Nessie haar probeert te openen."
+    },
+    "authentication": {
+      "heading": "Hoe Nessie zich bij de server authenticeert",
+      "methods": "Een catalogusvermelding declareert een van vijf methoden: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> of <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> is header-injectie, en de vermelding zegt welke header en welk voorvoegsel — dus <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> en <code>X-Auth-Token: Token …</code> zijn allemaal dezelfde methode, anders ingesteld. De sleutel zelf wordt één keer geplakt met <code>POST /api/mcp/instances/:instanceId/secret</code> en is daarna nooit meer leesbaar; geen enkel antwoord van de instantieroutes bevat een credentialverwijzing.",
+      "oauth": "<code>oauth2</code> komt in twee vormen. Een server met vaste eindpunten heeft ze in zijn catalogusvermelding. Een server die standaardmetadata publiceert, heeft niets nodig om in te stellen: Nessie leest de documenten van de beschermde bron en de autorisatieserver, en maakt zelf een client aan via dynamische clientregistratie of via het clientmetadata-document dat het op zijn eigen well-known-pad publiceert. Hoe dan ook is de handshake <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, gevolgd door de redirect van de provider terug naar <code>GET /api/mcp/oauth/callback</code>. Het state-token is eenmalig, staat in de database en is tien minuten geldig, en PKCE wordt altijd gebruikt.",
+      "personal": "Eén regel verrast mensen: zelfs een eigenaar van de organisatie kan geen persoonlijk of OAuth-token aan iemand anders koppelen. Een gedeeld credential is alleen mogelijk voor een API-sleutelvermelding die als zodanig is gevalideerd; al het andere wordt geweigerd. Een credential dat aan een persoon toebehoort, blijft een credential dat aan die persoon toebehoort."
+    },
+    "credentials": {
+      "heading": "Waar de credentials staan",
+      "body": "Connectorgeheimen en OAuth-tokenbundels worden opgeslagen in je eigen Postgres-database, in AES-256-GCM-enveloppen met een doelbepaald doel onder de onafhankelijk versiebeheerde encryptiesleutelring van de implementatie, en alleen geadresseerd via ondoorzichtige <code>secret_*</code>-verwijzingen. Ze staan bewust <em>niet</em> in de externe geheimenkluis die andere Nessie-geheimen bewaart. Een productie-implementatie die de versleutelde opslag niet heeft ingesteld, weigert te starten in plaats van een OAuth-handshake af te ronden die ze daarna zou laten vallen."
+    },
+    "reach": {
+      "heading": "Waar een verbinding bij komt",
+      "scopes": "Een instantie wordt geïnstalleerd op één van zes bereiken: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> of <code>user</code>. Dat bereik is een harde limiet voor welke runs het kunnen gebruiken, en toekenningen kunnen het alleen verder beperken, nooit verruimen — zo kan een connector die je met je eigen account hebt geïnstalleerd niet stilletjes een organisatiebrede connector worden.",
+      "who": "Wie waar mag installeren volgt dezelfde vorm: eigenaars en beheerders van de organisatie beheren installaties op elk bereik; iedereen anders installeert connectors op het eigen <code>user</code>-bereik, en kan gedeelde installaties zien die ze mogen bereiken."
+    },
+    "tools": {
+      "heading": "Een agent een tool geven",
+      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een instantie is geïnstalleerd, test Nessie hem en projecteert elke tool die hij aankondigt in het toolregister — wat de admin toont op <code>/admin/advanced/tools</code>: ingebouwde tools, MCP-tools, bundeltools en computertools in één lijst, elk met zijn bron en status.",
+      "status": "Een geprojecteerde tool heeft een van drie statussen: <code>active</code>, <code>pending_review</code> of <code>disabled</code>. Tools van een installatie met gedeeld bereik komen binnen als <code>pending_review</code> en moeten op die pagina worden goedgekeurd voordat een agent ze ziet; tools van je eigen installatie met <code>user</code>-bereik zijn meteen actief, omdat jij de enige bent die wordt blootgesteld. Beoordeling is terugkerend, geen eenmalige ceremonie: vindt een latere test dat de beschrijving of het schema van een tool is veranderd, dan gaat hij terug naar <code>pending_review</code> en wordt hij niet meer aangeboden totdat iemand de wijziging bekijkt.",
+      "whoMayCall": "Welke agents een actieve tool dan mogen aanroepen, wordt op een van twee manieren bepaald:",
+      "callItems": [
+        "Een verbinding die via de app store is gemaakt, <strong>vereist een expliciete toekenning</strong>. Een agent krijgt de tool alleen wanneer een toekenning hem noemt, en de toekenning wordt gecontroleerd tegen de huidige vingerafdruk van de tool, dus een gewijzigde tool vraagt om een nieuwe beslissing.",
+        "Anders staat de tool standaard aan voor de agents binnen het bereik van zijn bereik, en worden afzonderlijke agents uitgeschakeld in het detailpaneel van de tool."
+      ],
+      "grants": "Een toekenning noemt precies één principaal — een rol of een agent, nooit beide — en een weigering wint van een toestemming. Voor een verbinding met <code>user</code>-bereik doet de vraag zich niet voor: elke agent waarmee die persoon praat, kan hem gebruiken, en een expliciete uitschakeling is het enige dat hem achterhoudt.",
+      "wrongPlace": "Iets dat makkelijk op de verkeerde plek wordt gezocht: <code>/settings/accounts</code> in de admin zijn <em>gekoppelde accounts</em> — Slack, postbussen, modelabonnementen en de OAuth-koppelingen naar Linear, Jira, GitHub en Trello die externe borden ondersteunen. MCP-connectors staan op <code>/admin/apps</code>, en de tools die ze maken staan op <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Goedkeuringspoorten bij toolaanroepen",
+      "body": "Sommige toolaanroepen stoppen en wachten op een persoon. Wanneer dat gebeurt, mislukt de run niet: de aanroep wordt bevroren — de toolnaam, een hash van de argumenten en genoeg status om te hervatten — en er verschijnt een goedkeuringsverzoek in <code>/api/approvals</code> dat iemand moet beantwoorden. Hervatten is idempotent, dus een dubbele goedkeuring kan de aanroep niet twee keer laten draaien. De persoon die beslist, ziet een begrensde samenvatting van wat wordt gevraagd; de exacte argumenten en de oorspronkelijke run blijven aan de serverkant.",
+      "intro": "Er zijn twee aparte poorten, en ze worden anders ingesteld.",
+      "items": [
+        "<strong>Structurele poorten</strong> horen bij bepaalde ingebouwde tools en zijn niet configureerbaar. Mail versturen vanuit de eigen postbus van een agent of vanuit een gekoppelde, een Gmail-concept verzenden, een mailaccount ontkoppelen, een agendagebeurtenis aanmaken, wijzigen of annuleren, en een browseractie die naar een site zou schrijven waarop de browser niet is aangemeld, worden allemaal zo afgeschermd. Ze krijgen een venster van 24 uur om beantwoord te worden in plaats van de gebruikelijke 30 minuten.",
+        "<strong>Beleidspoorten</strong> komen van beleidsregels op het paar <code>tool</code>/<code>invoke</code>. Een regel die een aanroep toestaat, kan <code>requiresApproval</code> bevatten, en zonder geverifieerde goedkeuring geeft de evaluatie <code>APPROVAL_REQUIRED</code> terug in plaats van te draaien. Regels worden eerst-weigeren geëvalueerd en gesorteerd op bereik."
+      ],
+      "gap": "Welk admin-scherm een beleidsregel met <code>requiresApproval</code> voor een tool opstelt, is niet bevestigd: het datamodel en de handhaving staan er beide, maar we konden het scherm dat zo’n regel schrijft niet vaststellen."
+    }
+  },
+  "inbound": {
+    "heading": "Een externe agent aan Nessie koppelen",
+    "intro": "De andere richting. Nessie draait een eigen MCP-server op <code>POST /mcp</code>, over streamable HTTP, en die is stateless: elke aanroep draagt zijn eigen credential en bepaalt zijn eigen actor, dus er is geen sessie om een client aan één replica vast te pinnen. ChatGPT, Claude, Claude Code, Codex of een agent op iemands laptop kan binnen de tool die die persoon al gebruikt aan je borden, documenten en klanten werken. De stap-voor-stap per app staat in <connect>ChatGPT, Claude en andere AI-apps koppelen</connect>.",
+    "credential": {
+      "heading": "Wat een gekoppeld credential werkelijk is",
+      "intro": "Dit is het deel dat je goed moet begrijpen, want het voor de hand liggende mentale model — een API-sleutel met rechten eraan — is het verkeerde.",
+      "notIdentity": "<strong>Een gekoppeld credential is nooit een identiteit.</strong> Het noemt een mens, en elke toolaanroep draait als die mens, tegen dezelfde servicefuncties die de HTTP-routes aanroepen. Een agent kan dus niets bereiken wat de persoon die hem leende niet zelf kon bereiken door te klikken. Bereiken worden alleen ooit ingeperkt; er is geen bereik dat ze verruimt.",
+      "liveness": "De geldigheid wordt bij elke afzonderlijke aanroep opnieuw gelezen, nooit uit het token vertrouwd: intrekking, vervaldatum, de tokenversie van de gebruiker, zijn lidmaatschap van de organisatie en zijn actuele rol. Een degradatie, een deactivering of een ‘meld me overal af’ komt bij de volgende aanroep van de agent aan, niet pas bij de vervaldatum van het credential.",
+      "token": "Het token is ondoorzichtig, begint met <code>nag1_</code>, wordt alleen als SHA-256-hash opgeslagen en is 90 dagen geldig. Het wordt op elke route buiten het MCP-eindpunt geweigerd met een specifieke <code>403</code> — het elders aanbieden is geen gedeeltelijk succes om opnieuw te proberen, en dat is wat voorkomt dat “ik heb een agent mijn borden geleend” betekent “ik heb hem mijn account geleend”."
+    },
+    "connect": {
+      "heading": "Twee manieren om te verbinden",
+      "browser": "Een app die een browser kan openen — ChatGPT, Claude, Claude Code, Codex — gebruikt het MCP-autorisatieprofiel: OAuth 2.1 met PKCE (S256), dynamische clientregistratie op <code>POST /mcp/oauth/register</code>, verlengtokens en resource-indicators. De app stuurt de persoon naar <code>/settings/security</code>, die kiest wat het mag doen en tot welke van hun teams het reikt, en de browser keert met een code terug naar de app. Het toegangstoken is een uur geldig en wordt vernieuwd; de verbinding duurt 90 dagen.",
+      "device": "Een opdrachtregelagent beheert geen browser en kan geen callback-URL hosten, dus koppelt hij met de device-autorisatiegrant (RFC 8628) in plaats daarvan.",
+      "steps": [
+        "De agent roept <code>POST /mcp/auth/device</code> aan met een <code>clientName</code> en de <code>scopes</code> die hij wil. Hij krijgt een <code>device_code</code>, een korte <code>user_code</code>, een <code>verification_uri</code> en een <code>verification_uri_complete</code> met de code al in de query, plus het poll-<code>interval</code> en een <code>expires_in</code>. Hij toont de URI.",
+        "Een persoon opent die URI terwijl hij is aangemeld, op <code>/settings/security</code>. Die ziet welke agent vraagt, namens welk account hij zou werken, tot wanneer, en precies wat hij zou kunnen doen — en kiest <strong>Toestaan</strong> of <strong>Niet toestaan</strong>.",
+        "De agent pollt <code>POST /mcp/auth/token</code> met de <code>deviceCode</code>, en respecteert <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> en <code>access_denied</code>. Bij succes ontvangt hij <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "In beide gevallen is er een menselijke stap, omdat het credential de rechten van een persoon erft, dus een persoon moet kiezen om ze uit te lenen. Hier wordt niets uit het niets gecreëerd. Koppelen kan ook voor een hele organisatie worden uitgeschakeld op <code>/admin/security?tab=programs</code>, en dat antwoord wordt gecontroleerd wanneer iemand een verbinding toestaat, niet wanneer een agent er een start."
+    },
+    "discovery": {
+      "heading": "Ontdekking",
+      "chain": "Een niet-geauthenticeerde <code>POST /mcp</code> antwoordt met <code>401</code> en een header <code>WWW-Authenticate</code> die verwijst naar <code>/.well-known/oauth-protected-resource</code> (RFC 9728), dat deze oorsprong als autorisatieserver noemt; de metadata op <code>/.well-known/oauth-authorization-server</code> (RFC 8414) noemt de eindpunten voor registratie, autorisatie, token en intrekking. Die keten is alles wat een client nodig heeft zodra hij het adres heeft. Om het adres vanaf een domein te vinden, leest een agent <code>/.well-known/ai-catalog.json</code>, dat de Server Card op <code>/mcp/server-card</code> noemt (MCP Server Cards, SEP-2127). De eindpunten van de device-grant staan in het document van de beschermde bron onder <code>x-nessie-device-authorization</code>.",
+      "alias": "Een implementatie kan ook op een tweede, kortere adres antwoorden: <code>https://nessie.works/mcp</code> van Nessie Cloud wordt doorgestuurd naar de API, en een client die zo binnenkomt, krijgt dat adres als resource teruggegeven, terwijl het aanmelden bij de API blijft. Een redirect zou niet werken, omdat een client metadata weigert die een ander adres noemt dan het adres waarmee hij is begonnen. De beheerder vermeldt deze oorsprongen in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Bereiken en tools",
+      "intro": "Bereiken zijn bewust grof — een bereik dat niemand kan uitleggen, zet niemand correct. Een verbinding die meer dan één team bereikt, somt ze op met <code>nessie_team_list</code>, en elke andere tool noemt dan zijn <code>teamId</code>.",
+      "scopeHeader": "Bereik",
+      "reachesHeader": "Bereikt",
+      "rows": {
+        "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",
+        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen, en alles eraan",
+        "documentsRead": "Kennisruimten, documenten en spreadsheets",
+        "documentsWrite": "Ze opstellen en bewerken, en vragen om een publicatie",
+        "clientsRead": "De klantinbox, contacten, contactlijsten, nieuwsbrieven en contactformulieren",
+        "clientsWrite": "Notities, gesprekken aannemen, toewijzen en sluiten, contactlijsten en nieuwsbrieven voorbereiden",
+        "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren. Nooit aangevinkt tenzij de persoon het aanvinkt"
+      },
+      "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
+      "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."
+    },
+    "publishing": {
+      "heading": "Een document publiceren is een goedkeuring, nooit een bereik",
+      "rule": "Agents stellen op; een persoon publiceert. Die regel wordt voor de eigen agents van Nessie afgedwongen door een agent-actor botweg te weigeren — maar een gekoppeld credential wordt als <em>persoon</em> opgelost, dus die weigering kan het niet tegenhouden. De poort moet ergens anders zitten.",
+      "approval": "Dus <code>nessie_doc_publish</code> publiceert niet. Het opent een goedkeuring <code>knowledge.page.publish</code> — dezelfde die een eigen agent van Nessie opent — en geeft <code>{ status: \"awaiting_approval\", approvalId }</code> terug. Pollen geeft hetzelfde verzoek terug in plaats van een tweede te openen. De beslissing wordt genomen zoals elke andere publicatiebeslissing in Nessie wordt genomen: door een persoon, over dat document, op het moment dat het bestaat.",
+      "noScope": "<strong>Er is bewust geen publicatiebereik.</strong> Er was er wel een — een vinkje bij het koppelen dat zei dat deze agent mag publiceren — en dat is afgeschaft. Het besliste eens en voor negentig dagen een vraag die het product overal elders per document stelt, en het besliste die vóór het document bestond, zodat de persoon die het aanvinkte niet kon weten wat hij toestemde te publiceren. <code>nessie_doc_publish</code> heeft <code>documents_write</code> nodig, omdat vragen niet gratis is — het leest de pagina en zet een beslissing voor iemand neer — maar dat bereik verleent niets over publicatie.",
+      "identities": "Twee identiteiten worden bij het verzoek vastgelegd, en het onderscheid draagt het gewicht. De <strong>aanvrager is het credential</strong>, nooit de mens namens wie het handelt. De <strong>vereiste goedkeurder is die mens</strong>, en alleen die mag antwoorden. Als het verzoek de persoon als aanvrager noemde, zou de regel die voorkomt dat iemand zijn eigen verzoek goedkeurt, precies de enige persoon uitsluiten die bevoegd is om te beslissen."
+    },
+    "revoking": {
+      "heading": "Zien en intrekken wat is gekoppeld",
+      "list": "De gekoppelde agents van een persoon staan op <code>/settings/security</code>, elk met een label en een intrekbediening. Een eigenaar of beheerder van de organisatie ziet elk credential in de organisatie op <code>/admin/security?tab=programs</code> — hoe elk heet, wat het mag doen, of het nog actief is, en welk account het leent — en kan ze allemaal intrekken. De persoonlijke lijst blijft alleen-zelf: een lijst van actieve credentials is een lijst van voetafdrukken, geen algemeen leesmateriaal.",
+      "audit": "Schrijfacties die via een credential worden gedaan, worden toegeschreven aan de lenende mens en dragen de id van het credential in de auditmetadata, zodat het logboek een eigen wijziging van een persoon kan onderscheiden van een wijziging die hun agent voor hen maakte."
+    },
+    "gaps": {
+      "heading": "Wat nog niet beschikbaar is",
+      "intro": "Expliciet, omdat de kloof tussen de mogelijkheden van een protocol en die van een bepaalde server de plek is waar documentatie meestal tekortschiet:",
+      "items": [
+        "Chat, kanalen, runs en agentbeheer worden niet via MCP blootgesteld.",
+        "Een programma stelt een nieuwsbrief op en een persoon verstuurt hem: niets verstuurt, plant in of verwijdert een campagne, en de e-mail zelf wordt in de ontwerper geschreven.",
+        "Contacten koppelen en samenvoegen, wijzigingen aan het CRM-schema, imports en het instellen van kanalen blijven bij een persoon in de browser.",
+        "De koppelingsschakelaar is een instelling op organisatieniveau. Overschrijvingen op teamniveau en persoonlijk niveau kunnen een team of een persoon vandaag niet instellen."
+      ]
+    }
+  }
+}
