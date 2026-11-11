@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Mis on API",
+    "oneApi": "Nessiel on üks HTTP API. Admini veebirakendus, macOS ja iOS kliendid ning Nessie Computer on kõik tavalised selle kliendid ning mitte midagi, mida nad teha saavad, pole kättesaadav mõnel muul viisil. See on JSON API Fastify serveri kohal, see ei ole GraphQL ja sellel pole eraldi „avalikku“ alamhulka: pind, mida sinu enda skriptid kutsuvad, on see, mida toode kutsub.",
+    "versioning": "Teel ei ole versioonilõiku. Iga marsruut asub aadressi <code>/api</code> all, välja arvatud sissetulev MCP lõpp-punkt <code>POST /mcp</code> ja mõned <code>/.well-known/</code> avastusdokumendid. Ühilduvust hoitakse nii, et lisatakse ainult välju; seega klient, mis ignoreerib seda, mida ei tunne ära, töötab edasi."
+  },
+  "baseUrl": {
+    "heading": "Baas-URL",
+    "origin": "Nessie Cloud pakub API-d aadressil https://api.nessie.works. Platvormi iseseisev majutamine on mõeldud ettevõtetele; selle baas-URL on see algus, millel nende kasutus API-d pakub — operaator seab selle väärtuseks <code>NESSIE_API_PUBLIC_URL</code>, ja sama väärtust kasutab API siis, kui ta peab ise looma absoluutse URL-i. Meie käitatavas instantsis on see <code>https://api.nessie.works</code>; <code>pnpm dev</code>-ga käivitatud arendusinstants vastab aadressil <code>http://localhost:5454</code>.",
+    "cors": "Admini veebirakendus on teine päritolu kui API, seega on brauseriklientidele kehtiv CORS-i lubatud päritolude loend (<code>NESSIE_CORS_ORIGINS</code>). Skriptist või serverist tulevatel päringutel pole päritolu, mida kontrollida, ja need ei puuduta seda."
+  },
+  "auth": {
+    "heading": "Autentimine",
+    "intro": "Iga päring, mis jääb väikese hulga tahtlikult avalike marsruutide välja, kannab standardses päises juurdepääsutokenit:",
+    "token": "Token on API poolt loodud allkirjastatud JWT. See on lühiajaline — vaikimisi kolmkümmend minutit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ja see on ainus volitus, mida tavaline kutsuja kunagi esitab. <strong>Nessiel ei ole pikaajalisi isiklikke API-võtmeid.</strong> Kui tahad, et skript API-d kutsuks, logib see sisse samamoodi nagu inimese brauser ja uuendab oma tokenit töö käigus.",
+    "getting": {
+      "heading": "Tokeni hankimine",
+      "session": "<code>POST /api/auth/session</code> loob seansi. See vastab juurdepääsutokeni ja kutsuja identiteediga ning seab taastamistokeni eraldi HTTP-only küpsisena.",
+      "modes": "Kuidas oma isikut tõendad, sõltub sellest, kuidas instants on paigaldatud. Instants, mis töötab režiimis <code>local</code>, aktsepteerib e-posti aadressi ja parooli. Režiimis <code>hosted</code> või <code>selfHosted</code> on parooliga sisselogimine keelatud koodiga <code>403 PASSWORD_AUTH_DISABLED</code>, ning ainus sisenemisviis on seadistatud identiteedipakkuja — nii ei saa konto kunagi tekitada selle kõrvale teist, nõrgemat identiteeditee."
+    },
+    "sso": {
+      "heading": "Sisselogimine identiteedipakkuja kaudu",
+      "intro": "Ühekordne sisselogimine on OAuth autoriseerimiskoodi vahetus PKCE-ga kolmes sammus. Nessie enda identiteedipakkuja on UnlikeOtherAI, mis omab ka organisatsiooni ja meeskondade struktuuri, mida instants peegeldab; allolev vahetus on sama kuju mis tahes seadistatud pakkuja puhul.",
+      "providers": "<code>GET /api/auth/providers</code> loetleb, mida see instants vastu võtab, iga pakkuja kohta <code>providerId</code>, sildi ja selle, kas sisselogimisleht peaks sinna automaatselt suunama.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> koos päringuparameetritena <code>codeChallenge</code>, <code>redirectUri</code> ja <code>state</code> vastab <code>{{authorizeResponse}}</code>. Saada inimene sinna.",
+      "exchange": "Pakkuja suunab nad tagasi sinu <code>redirectUri</code> juurde koodiga. Saada see tagasi <code>POST /api/auth/session</code> kaudu koos <code>{{sessionBody}}</code>-ga — kõik neli on koos kohustuslikud ning puudulik komplekt on <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Seansi uuendamine",
+      "cookie": "Taastamistoken ei ole kunagi vastuse kehas. See on seatud HTTP-only küpsisena nimega <code>nessie_refresh</code>, mis kehtib teel <code>/api/auth</code>, ja vaikimisi kolmekümne päeva pikkuse eluajaga (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kui kutsud <code>POST /api/auth/refresh</code> selle küpsisega, tarbitakse see, väljastatakse uus juurdepääsutoken ja seatakse selle asemele uus küpsis — tokenid rotatsioonivad, nii et varastatud token kehtib ainult kuni järgmise päriskliendi värskenduseni.",
+      "slots": "Mitme kontoga sisse logitud brauser hoiab iga sisselogimise kohta ühte sellist küpsist nimega <slotCookie/> ja nimetab päringu puhul selle, millest on jutt, päisega <code>x-nessie-account-slot</code>. Klient, kes sellist päist ei saada, on seotud küpsisega <code>nessie_refresh</code>, mis on kõik, mida käsurea klient vajab.",
+      "cookieJar": "Käsurea klient vajab seega küpsisekotti. <code>curl</code>-iga on selleks <code>--cookie-jar</code> sisselogimiskutsel ja <code>--cookie</code> värskendusel, nagu allpool näidatud töötavas näites."
+    },
+    "checked": {
+      "heading": "Mida kontrollitakse igal päringul",
+      "body": "Autentimine ei ole ainult allkirja kontroll. Enne käsitleja käivitamist kontrollib API tokeni allkirja ja aegumist, kinnitab, et seanss pole tühistatud (nii kasutajalaia tokeni versiooni kui ka üksiku seansi ID järgi), ning laadib kutsuja liikmelisuse organisatsioonis, mida token nimetab. Deaktiveeritud liikmelisus on <code>403</code>. Kui organisatsioon põhineb välisel identiteedipakkujal, kontrollitakse kutsuja praegust seisu selle pakkujaga päringu ajal, mitte ei loeta seda tokenist, nii et ülesvoolu eemaldatud ligipääs lakkab kohe, mitte järgmisel aegumisel."
+    },
+    "other": {
+      "heading": "Muud volitused, mis ei ole seansi tokenid",
+      "body": "Eksisteerib kaks muud kandjavolitust ja kumbki ei ole üldotstarbeline võti. Häälseadme volitust aktsepteeritakse ainult häälkõnede marsruutidel; agendi juurdepääsuvolitust aktsepteeritakse ainult MCP lõpp-punktil. Kui esitad kumbagi mujal, keeldutakse sellest koodiga <code>403</code>, mis nimetab volituse, ega proovita uuesti nõrgema seansina — vaata, kuidas agendi volitus välja antakse, <mcp>MCP ja ühendatud tööriistad</mcp>."
+    }
+  },
+  "envelope": {
+    "heading": "Vastuse ümbris",
+    "success": "Iga edukas vastus on objekt võtmega <code>data</code>. Puudub paljas massiiv ja juurtasemel pole ülemise taseme koormat, nii et klient ei pea kunagi kuju järgi eristama:",
+    "lists": "Loendi lõpp-punktid lisavad selle kõrvale objekti <code>meta</code>. Ülemisele tasemele ei lisata kunagi midagi muud.",
+    "failures": "Ka tõrked kasutavad ühte kuju, olenemata sellest, mis neid põhjustas:",
+    "fields": "<code>code</code> on masinaloetav osa ja seda peaksid haru tegemiseks kasutama; <code>message</code> on inimesele. <code>field</code> ja <code>details</code> on olemas, kui tõrge on piisavalt konkreetne, et see leida. Käsitlemata serveri viga on alati <code>500 INTERNAL_ERROR</code> fikseeritud sõnumiga — aluseks olev veatekst logitakse, aga seda ei tagastata, sest see võis enne väljumist võtta päringu andmeid.",
+    "errors": {
+      "heading": "Veakoodid, mida kohtad kõigepealt",
+      "columns": {
+        "status": "Olek",
+        "code": "Kood",
+        "meaning": "Tähendus"
+      },
+      "meanings": {
+        "accountDeactivated": "Selle organisatsiooni liikmelisus on deaktiveeritud.",
+        "authRequired": "Kandjatokenit ei ole või päis oli vigane.",
+        "internalError": "Käsitlemata serveri viga, tahtlikult läbipaistmatu.",
+        "notFound": "Sellist marsruuti pole või kutsujale nähtavat kirjet pole.",
+        "rateLimited": "Ämber on täis. Loe <code>Retry-After</code>.",
+        "tokenExpired": "Juurdepääsutokeni aegumine on möödas. Uuenda ja proovi uuesti.",
+        "tokenRevoked": "Seanss logiti välja või kõik seansid sunniti välja.",
+        "validationError": "Keha või päring ei vastanud skeemile."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Lehitsemine",
+    "keyset": "Loendi lõpp-punktid lehitsevad läbipaistva võtmepõhise kursori abil, mitte nihke järgi — read lisatakse siis, kui keegi loeb, ja nihkega teine leht kordab vaikselt kirjet, mida esimene leht juba näitas.",
+    "parameters": "Vastu võetakse kolm päringuparameetrit: <code>cursor</code>, <code>limit</code> ja <code>direction</code> (<code>forward</code> või <code>backward</code>). Vaikimisi leht on 25 ja ülempiir 100; suurem väärtus lõigatakse, mitte ei lükata tagasi. Lõpp-punktid, mis ka sorteerivad või filtreerivad, lisavad <code>sort</code>, <code>order</code> ja vabateksti <code>q</code>.",
+    "meta": "Lehe <code>meta</code> ütleb, kus sa oled:",
+    "cursors": "<code>nextCursor</code> ja <code>prevCursor</code> on mõlemad tõelised: Eelmine ja Järgmine on mõlemad juhtnupud, mida inimene ootab. Need on läbipaistmatud — server kodeerib nendesse oma sorteerimisvõtme ja klient, kes seda parsib või ehitab, puruneb niipea, kui loend muudab järjekorda. <code>total</code> on enamikus loendites olemas ja jäetakse välja seal, kus loendamine ei ole mõtekas, näiteks järjestatud otsingutulemustes."
+  },
+  "rateLimits": {
+    "heading": "Päringupiirangud",
+    "window": "Piirangud kehtivad kindlaks aknaks ja neid jõustatakse enne päringu sisu lugemist. Tagasilükatud päring on <code>429</code> koodiga <code>RATE_LIMITED</code> ja päisega <code>Retry-After</code> sekundites.",
+    "buckets": "Enamik ämbreid on seotud kliendi IP-ga; tundlikud volitused — sisselogimine, värskendus, parooli uuesti tõestamine, MCP volituste kirjutamine — hoiavad lisaks konto-põhist loendurit ja lükkavad tagasi, kui <em>kumbki</em> ületatakse, nii et nii üks aadress, mis puistab paljudele kontodele, kui üks konto, mida rünnatakse paljudelt aadressidelt, jooksevad mõlemad vastu seina. Sisselogimisel on vaikimisi 10 katset IP kohta ja 5 e-posti aadressi kohta kümne minuti jooksul; sõnumi postitamine on vaikimisi 60 minutis; kirjutused teel <code>/api/agents</code> on 60 minutis. Iga piirang on seadistatav paigalduse kaupa, seega käsitle neid ettenähtud vaikeväärtustena, mitte lepingu tingimustena. Tervisekontrollid ja reaalajavoogud on vabastatud."
+  },
+  "realtime": {
+    "heading": "Reaalaeg",
+    "intro": "Loendi küsitlemine on vale viis vestluse jälgimiseks. Selle asemel on olemas kolm voogedastuse lõpp-punkti:",
+    "events": "<code>GET /api/events/stream</code> — serverist saadetavad sündmused kõigele, mida sisse logitud inimene näha saab.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — serverist saadetavad sündmused ühele lõimele. See järgib <code>Last-Event-ID</code>, nii et uuesti ühendamine jätkab, mitte ei alusta uuesti.",
+    "activity": "<code>GET /api/activity</code> — WebSocket, mis kannab tegevusvoogu.",
+    "token": "Brauserid ei saa WebSocketi kätlemisel päiseid seada, seega aktsepteerib WebSocketi marsruut juurdepääsutokenit ka päringuparameetrina <code>?token=</code>. See on ainus koht, kus token URL-is peab olema; kõik teised marsruudid võtavad päise."
+  },
+  "families": {
+    "heading": "Ressursside perekonnad",
+    "intro": "Lõpp-punkte on üle tuhande, mis on loetlemiseks liiga palju. Need on rühmitatud perekondadesse, ja kui tead perekonna eesliidet, on üksikud marsruudid ettenähtavad — kollektsioon eesliite all, kirje selle all ja nimetatud toimingud alamteedena <code>POST</code>-ina.",
+    "columns": {
+      "family": "Perekond",
+      "prefix": "Eesliide",
+      "covers": "Mida see katab"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agentide määratlused, nende kanalisidumised, vestlused, tegevusnimekirjad ja olek.",
+        "family": "Agendid"
+      },
+      "approvals": {
+        "covers": "Järjekord toimingutest, mida agent ei tohi üksi teha, ja üks kutse, mis need lahendab.",
+        "family": "Kinnitused"
+      },
+      "audit": {
+        "covers": "Organisatsiooni räsiahelaga auditijälg, koos kontrollimise lõpp-punktiga. Omanikud ja administraatorid.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Sisselogimine, uuendamine, väljalogimine, praegune identiteet ja inimese enda seansid.",
+        "family": "Autentimine"
+      },
+      "calls": {
+        "covers": "Kanalisisesed kõned ning häälassistendi seanss, transkriptsioon ja seadmetokenid.",
+        "family": "Kõned ja hääl"
+      },
+      "channels": {
+        "covers": "Vestlusmudel: kanalid hoiavad lõimi, lõimed hoiavad sõnumeid, vastused paigutuvad juure alla.",
+        "family": "Kanalid ja lõimed"
+      },
+      "connectedTools": {
+        "covers": "MCP serverid, mida see instants kutsub välja. Vaata <mcp>MCP ja ühendatud tööriistad</mcp>.",
+        "family": "Ühendatud tööriistad"
+      },
+      "cost": {
+        "covers": "Tokenite ja kulude arvestus, eelarved ja käitusajad; eraldi krediidid ja täiendused. Omanikud ja administraatorid.",
+        "family": "Kulu ja kasutus"
+      },
+      "executors": {
+        "covers": "Arvutid, millel agendid töötavad, nende keskkonnad ning kanal, mille kaudu Nessie Computer ühendub.",
+        "family": "Arvutid"
+      },
+      "health": {
+        "covers": "Elusoleku ja valmisoleku kontroll, mõlemad avalikud. <code>/api/health/ready</code> kontrollib ka andmebaasi.",
+        "family": "Tervis"
+      },
+      "knowledge": {
+        "covers": "Versioonitud lehtede ja failide ruumid koos kommentaaride, tagalinkide ja otsinguga.",
+        "family": "Teadmised"
+      },
+      "mail": {
+        "covers": "Ühendatud postkastid, agentide postkastid ja mustandid, mille agent kirjutas inimese kinnitamiseks.",
+        "family": "Post"
+      },
+      "organisation": {
+        "covers": "Üürniku, meeskonna ja liikmelisuse haldus, kaasa arvatud kutsed.",
+        "family": "Organisatsioon ja meeskonnad"
+      },
+      "projects": {
+        "covers": "Töö jälgimine: projekti all olevad tahvlid ja veerud, nende ülesanded ja nende kohal olevad iteratsioonid.",
+        "family": "Projektid ja tahvlid"
+      },
+      "runs": {
+        "covers": "Elavad agentide käitused: tühistamine, jätkamine, taaskäivitamine, sidumine arvutiga.",
+        "family": "Käitused"
+      },
+      "search": {
+        "covers": "Sõnumite otsing, organisatsioonipõhiselt või ühe kanaliga piiratult.",
+        "family": "Otsing"
+      },
+      "secrets": {
+        "covers": "Ainult kirjutatav volitusandmete hoidla selgesõnaliste lubadega ja kihilised seadistusväärtused.",
+        "family": "Saladused ja seaded"
+      },
+      "triggers": {
+        "covers": "Ajastused ja veebikonksud, mis käivitavad agentide töö, koos nende käivituste ajalooga.",
+        "family": "Päästikud"
+      },
+      "uploads": {
+        "covers": "Laadi esmalt fail üles, seejärel seo tagastatud ID sõnumiga.",
+        "family": "Üleslaadimised"
+      }
+    },
+    "rights": "Õigusi jõustatakse marsruudi kaupa, mitte perekonna kaupa. Laiemalt: auditilogi, kulude raamatupidamine, poliitikareeglid ja järelduste juhtimispind on organisatsiooni omanike ja administraatorite pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning neid kitsendab see, mida see liige tegelikult näha saab."
+  },
+  "examples": {
+    "heading": "Töötavad näited",
+    "signIn": {
+      "heading": "Logi sisse ja hoia taastamisküpsist",
+      "intro": "Režiimis <code>local</code> töötavas instantsis, parooliga. Juurdepääsutoken tuleb tagasi kehas; taastamistoken jõuab küpsisekotti.",
+      "refresh": "Kui token aegub, vaheta küpsis uue vastu:",
+      "refreshed": "Vastus on sama <code>{{shape}}</code> kuju ja küpsisekotis on nüüd rotatsioonitud taastamistoken."
+    },
+    "channels": {
+      "heading": "Loetle kanalid, mida näed",
+      "filters": "Lisa <code>?teamId=…</code>, et piirduda ühe meeskonnaga, või <code>?includeArchived=true</code>, et lisada arhiveeritud kanalid. <code>defaultThreadId</code> on see, kuhu järgmisena postitad."
+    },
+    "post": {
+      "heading": "Postita sõnum",
+      "intro": "Sõnum vajab kas mõnda <code>content</code> või vähemalt ühte üleslaaditud manust. Saada <code>Idempotency-Key</code> ja korratud päring lahendub sõnumiks, mille esimene katse lõi, selle asemel et postitada teine koopia.",
+      "created": "Uus sõnum on <code>201</code>:",
+      "replay": "Sama idempotentsusvõtme kordus vastab <code>200</code> koos algse sõnumiga ja tühja <code>pendingAgentInvites</code>-iga, sest esimene katse tegi juba need teavitused ja edastuse, mida massiiv kirjeldab.",
+      "refusals": "Selle marsruudi kaks keeldumist on väärt eraldi käsitlemist. Sisu, mis ületab vestluse pikkuspiiri, on <code>413 MESSAGE_TOO_LARGE</code> ja õige vastus on laadida tekst üles failina. Sisu, mis struktuurselt näeb välja nagu volitusandmed, on <code>422 SECRET_INTERCEPTED</code> — server keeldub enne, kui sõnum salvestatakse, edastatakse või logitakse, ja volitusandmed kuuluvad <code>/api/secrets</code> alla."
+    }
+  }
+}

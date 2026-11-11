@@ -1,0 +1,92 @@
+{
+  "intro": "Kui agent kasutab brauserit — et broneerida, tellida, postitada või midagi veebilehel otsida — näed iga sammu vestlusest, võid hoida brauseri eraldi aknas, kui teed midagi muud, ja võtta juhtimise igal hetkel üle. Agent ootab, kuni sul on kontroll, ja jätkab, kui annad selle tagasi.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Vestluses.</strong> Kui agent kasutab oma brauserit, asub selle elav pilt vestluse paremas alanurgas sõnumikasti kohal.",
+      "<strong>Veerg Brauser.</strong> Vajuta <strong>Brauser</strong> vestluse paremal servas oleval ribal, kus on agent. Telefonis on <strong>Brauser</strong> vestluse päises.",
+      "<strong>Sinu enda brauser.</strong> Ava vestlus iseendaga ja vajuta <strong>Brauser</strong>. Siin logid sisse kontodesse, mida sinu agendid kasutavad.",
+      "<strong>Kes võib brauserit kasutada.</strong> Ava agent, seejärel <strong>Juurdepääs</strong> ja leia lüliti <strong>Brauser</strong> jaotisest <strong>Pilvebrauser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "steps": [
+      "Ühenda pilvebrauseri konto. Sinu oma läheb sinu seadetes jaotisse <strong>Ühendatud kontod</strong>; organisatsiooni omanik või administraator ühendab ettevõtte või meeskonna oma jaotises <strong>Ettevõtte ühendused</strong>. Nessie käitab pilvebrausereid Browserbase'is.",
+      "Lülita agendi vahekaardil <strong>Juurdepääs</strong> sisse <strong>Brauser</strong>. Agent ilma selleta ei ava kunagi brauserit.",
+      "Logi kord sisse kontodesse, mida agent peaks kasutama, nagu on kirjeldatud jaotises <signIn>Sisselogimised ja paroolid</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Jälgi, kuidas ta töötab",
+    "text": "Nurgas olev pilt on agendi brauser, elavalt. Selle all ütleb üks rida, kellel on kontroll — <strong>Ada on juhtimas</strong>, kui agent töötab — ja selle kõrval on nupp <strong>Võta kontroll</strong>. Vajuta pildile, et avada brauser veerus Brauser, kus see on suurem.",
+    "alt": "Vestlus agendiga Ada. Paremas alanurgas väike elav pilt tema brauserist lennufirma veebilehel, kus on tekst „Ada on juhtimas“ ja nupp Võta kontroll selle all.",
+    "caption": "Ada broneerib lennu; vestlus näitab tema brauserit nurgas."
+  },
+  "dot": {
+    "title": "Peida, minimeeri või ava eraldi aknas",
+    "text": "Osuta pildi paremas ülanurgas olevale väikesele täpile ja see avaneb kolmeks nupuks:",
+    "items": [
+      "<strong>Punane — Peida eelvaade.</strong> Peidab selle brauseri pildi. Agent töötab edasi ja järgmine brauser, mille ta avab, ilmub uuesti. Vajuta ribal <strong>Brauser</strong>, et seda näha.",
+      "<strong>Kollane — Minimeeri eelvaade.</strong> Voldib pildi väikeseks pillikeseks samasse nurka. Vajuta pilli, et pilt tagasi tuua.",
+      "<strong>Roheline — Ava eraldi aknas.</strong> Liigutab brauseri aknasse, mille võid oma ekraanil kuhu tahes panna."
+    ],
+    "alt": "Brauseri pilt, mille nurgatäpp on avatud punaseks, kollaseks ja roheliseks nupuks.",
+    "caption": "Täpp avaneb nuppudeks Peida eelvaade, Minimeeri eelvaade ja Ava eraldi aknas."
+  },
+  "window": {
+    "title": "Hoia seda eraldi aknas",
+    "text": "Aken jääb teiste akende kohale, nii et saad jälgida, kui teed tööd mõnes muus rakenduses. Nessie Desktopis on see rakenduse aken; Chrome'is ja Edge'is on see brauseri enda pilt-pildis aken. Safari ega Firefox ei saa seda teha, seal kasutad veergu Brauser. Kui aken on avatud, astub nurga pilt kõrvale; see tuleb tagasi, kui akna sulged.",
+    "videoLabel": "Inimene jälgib, kuidas agent Ada broneerib lennu, liigutab tema brauseri eraldi aknasse, suurendab akent, võtab kontrolli, et valida koht, ja annab selle tagasi.",
+    "videoCaption": "Agendi toimingud selles videos on ette kirjutatud, väljamõeldud lennufirma veebilehel.",
+    "sizesTitle": "Mis ilmub igas suuruses",
+    "sizes": [
+      "<strong>Väike:</strong> ainult leht. Osuta sellele, et näha, kellel on kontroll, ja nuppu <strong>Võta kontroll</strong>.",
+      "<strong>Laiem:</strong> <strong>Tagasi</strong>, <strong>Edasi</strong>, <strong>Laadi uuesti</strong>, lehe aadress ja kellel on kontroll.",
+      "<strong>Suurem:</strong> lisaks agendi vahelehed ülaosas. Riba võtab selle lehe värvi, mida ta näitab."
+    ],
+    "sizesAlt": "Sama brauseriaken kolmes suuruses: ainult leht; leht koos tagasi-, edasi-, laadimisnupuga ja aadressiga; ning leht koos vahelehtedega ülaosas."
+  },
+  "take": {
+    "title": "Võta kontroll ja anna tagasi",
+    "steps": [
+      "Vajuta <strong>Võta kontroll</strong> — nurgas oleval pildil, veerus Brauser või aknas. Nurgast avaneb brauser täisekraanil.",
+      "Rida ütleb nüüd <strong>Sul on kontroll</strong> ja aknat ümbritseb roheline äär, mis näitab, et leht on sinu. Klõpsa, keri ja kirjuta nii, nagu teeksid seda oma brauseris; suurem aken annab lisaks ka aadressi, vahelehed ning Tagasi, Edasi ja Laadi uuesti.",
+      "Agent ootab: mida ta brauseris ka ei prooviks, seda keeldutakse, kuni sa tagasi annad. Ta loeb ikka vestlust, seega ütle talle, mida muutsid.",
+      "Vajuta <strong>Anna tagasi Adale</strong>. Agent jätkab lehelt, nagu sa selle jätsid."
+    ],
+    "alt": "Brauseriaken tekstiga „Sul on kontroll“ ja nupuga Anna tagasi Adale, aken on ümbritsetud rohelise äärega ja lennufirma lehel on valitud koht 12A.",
+    "someone": "Kui rida ütleb <strong>Keegi teine on juhtimas</strong>, kasutab brauserit mõni teine inimene. <strong>Võta kontroll</strong> on hall, kuni nad tagasi annavad."
+  },
+  "signIn": {
+    "title": "Sisselogimised ja paroolid",
+    "items": [
+      "<strong>Logi sisse üks kord.</strong> Ava vestlus iseendaga, vajuta <strong>Brauser</strong>, vali <strong>Meeskond</strong> ja logi kontole sisse nagu alati. Nessie palub sul kinnitada, et sisselogimine jagatakse kogu meeskonnaga. Sellest hetkest töötavad agendid, kellel on brauseri ligipääs, selle konto kaudu.",
+      "<strong>Isiklik jääb isiklikuks.</strong> Vali <strong>Isiklik</strong> oma enda kontode jaoks. Neid kasutatakse ainult sinu privaatsetes vestlustes sinu enda agentidega.",
+      "<strong>Paroolid jäävad inimestele.</strong> Kui leht nõuab parooli või koodi, küsib agent seda sinult vestluses oleva kaardiga. See, mida kirjutad, läheb otse sellel lehel olevasse väljale; agent seda ei näe ega hoita seda vestluses."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "note": "Ada tähistab agendi nime.",
+    "items": [
+      { "term": "Ada on juhtimas", "meaning": "Agent töötab brauseris. Sa võid jälgida või võtta kontrolli." },
+      { "term": "Sul on kontroll", "meaning": "Sina kasutad brauserit. Agent ootab, kuni annad tagasi." },
+      { "term": "Sul on kontroll teises aknas", "meaning": "Võtsid kontrolli teises aknas või vahelehel. <strong>Võta kontroll siin</strong> viib selle siia." },
+      { "term": "Keegi teine on juhtimas", "meaning": "Teine inimene kasutab brauserit. Sa võid jälgida, kuni nad tagasi annavad." },
+      { "term": "Keegi ei ole juhtimas", "meaning": "Brauser on avatud ja keegi ei kasuta seda." },
+      { "term": "Ainult vaatamiseks", "meaning": "Võid seda brauserit jälgida, kuid mitte kasutada; seda saab kasutada ainult selle privaatne omanik." },
+      { "term": "Brauser suletud", "meaning": "Agent on brauseriga lõpetanud. Eraldi aken sulgub mõne hetke pärast iseenesest." }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Nurga pilt uueneb iga poole ja kahe sekundi tagant; veerg Brauser ja eraldi aken uuenevad sagedamini.",
+      "Nurga pilt ainult jälgib. Kui sulged akna, kus töötasid, lõpeb sinu kontroll iseenesest ja agent võib jätkata.",
+      "Telefonis või siis, kui vestlus on väga kitsas, nurgas pilti ei ole; kasuta <strong>Brauser</strong> vestluse päises.",
+      "Ekraanipildid ja failid, mille agent alla laadib, salvestatakse Dokumentidesse, kus su meeskond neid näeb.",
+      "Nessie Browser, Nessiesse sisseehitatud brauser sinu enda arvutis, avaneb juba eraldi aknana. See ei näita veel pilti vestluses."
+    ]
+  }
+}
