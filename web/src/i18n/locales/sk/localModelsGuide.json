@@ -1,0 +1,186 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Odpovede agenta píše model. Zvyčajne je to model, ktorý vaša organizácia ponúka cez Nessie a platí kreditmi tímu. Nessie Computer namiesto toho umožňuje agentovi používať AI z vášho počítača: plán AI, za ktorý už platíte, alebo model bežiaci na vašom vlastnom hardvéri.",
+      "Agent zostáva v Nessie v oboch prípadoch: jeho pokyny, nástroje, oprávnenia a konverzácie sa nepresúvajú. Mimo toho sa deje iba písanie každej odpovede."
+    ]
+  },
+  "kinds": {
+    "title": "Dve rozdielne veci",
+    "text": [
+      "V zozname modelov vyzerajú podobne, ale nie sú to to isté a rozdiel záleží na tom, kam idú vaše dáta."
+    ],
+    "terms": [
+      {
+        "term": "Váš vlastný plán AI: Codex alebo Claude Code",
+        "meaning": "Codex alebo Claude Code je nainštalovaný a prihlásený na vašom počítači. Nessie Computer mu odovzdá každú žiadosť a program ju pošle k OpenAI alebo Anthropic v rámci vášho vlastného plánu. Model beží v ich cloude, nie na vašom počítači. Nessie za to neúčtuje poplatok a nepoužíva kredity tímu."
+      },
+      {
+        "term": "Model, ktorý hostujete: Ollama alebo iný server modelov",
+        "meaning": "Váhy modelu bežia na hardvéri, ktorý ovládate: Ollama alebo ľubovoľný server, ktorý odpovedá na OpenAI chat API, napríklad llama.cpp, LM Studio, vLLM alebo Strata. Môže byť na samotnom počítači alebo na inom stroji vo vašej lokálnej sieti. Žiadosti idú z Nessie Computer iba na tento server a nikam inam."
+      }
+    ],
+    "after": [
+      "V oboch prípadoch Nessie stále zostavuje žiadosť, takže kontext agenta — konverzácia a to, čo na úlohu čítal — putuje na ten počítač a pri pláne ďalej k OpenAI alebo Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Modely AI</strong> › <strong>AI na vlastných počítačoch ľudí</strong>: či ľudia vôbec smú používať AI na vlastných počítačoch. Iba vlastníci a správcovia organizácie.",
+      "Nessie Computer na počítači, tím hore, potom karta <strong>AI</strong>: Claude Code a Codex pod <strong>Na tomto počítači</strong> a <strong>Servery modelov</strong>.",
+      "Karta <strong>Nastavenia</strong> agenta › <strong>Model</strong>, pod <strong>Vaše počítače</strong>: tu ho vyberiete.",
+      "<strong>Vaše nastavenia</strong> › <strong>Pripojené účty</strong> › <strong>Poskytovateľ inferencie AI</strong>: lokálne modely každého počítača, s <strong>Pozastaviť lokálne modely</strong> a <strong>Odpojiť lokálne modely</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Nessie Computer nainštalovaný na počítači a pridaný do tímu, v ktorom pracujete. Pozri <setup>Nastavenie Nessie Computer</setup>.",
+      "Pre plán: Codex alebo Claude Code nainštalovaný a prihlásený na tomto počítači.",
+      "Pre hosťovaný model: Ollama alebo iný server modelov spustený, s modelom, ktorý chcete načítať. Nessie nikdy model za vás nesťahuje ani nespúšťa.",
+      "Agent, ktorý vlastníte. Iba vlastník počítača môže vybrať jeho AI pre svojich vlastných agentov."
+    ]
+  },
+  "allow": {
+    "title": "Povoľte AI na vlastných počítačoch ľudí",
+    "text": [
+      "Vlastník alebo správca organizácie to urobí raz. Povoľuje to nastavenie a nič viac: nikomu sa tým nevyberá počítač ani model."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> › <strong>Modely AI</strong>, s vybranou vašou organizáciou pod <strong>Čie modely AI</strong>.",
+      "Pri <strong>AI na vlastných počítačoch ľudí</strong> zapnite <strong>Povoliť ľuďom používať AI na ich vlastných počítačoch</strong>. Teraz hovorí <strong>Zapnuté pre všetkých</strong>.",
+      "Aby to žiadny tím nemohol zmeniť sám za seba, zapnite aj <strong>Zamknúť pre všetky tímy</strong>."
+    ],
+    "after": [
+      "Vyberte tím pod <strong>Čie modely AI</strong>, aby ste to nastavili iba pre ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a tím nastavený zamknutou organizáciou ukazuje <strong>Zamknuté organizáciou</strong>."
+    ]
+  },
+  "plan": {
+    "title": "Použite Codex alebo Claude Code",
+    "steps": [
+      "Na počítači sa raz prihláste do Codex alebo Claude Code: spustite <code>codex</code> alebo <code>claude</code> v termináli.",
+      "Otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>. Pod <strong>Na tomto počítači</strong> program ukazuje účet, do ktorého je prihlásený, a <strong>Sprístupniť</strong> je zapnuté.",
+      "V Nessie otvorte <strong>Nastavenia</strong> › <strong>Model</strong> agenta. Pod <strong>Vaše počítače</strong> vyberte <strong>Codex na</strong> alebo <strong>Claude Code na</strong> a názov počítača.",
+      "Prečítajte si poznámku pod poľom — vaše výzvy a odpovede idú k OpenAI alebo Anthropic v rámci vášho plánu — a uložte."
+    ],
+    "after": [
+      "Viac podrobností vrátane toho, čo robiť, keď ste odhlásení: <agents>Spustenie cez Codex alebo Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Karta AI v Nessie Computer pre jeden tím: Claude Code prihlásený so zapnutým Sprístupniť, Codex nenainštalovaný, žiadne plány ChatGPT a jeden server modelu, Studio GPU, online s modelom, ktorý hlási.",
+      "caption": "Karta AI ukazuje, čo tento počítač ponúka vybranému tímu: Claude Code a Codex na ich vlastných prihláseniach a servery modelov, ktoré ste pridali."
+    }
+  },
+  "server": {
+    "title": "Pridajte server modelu",
+    "text": [
+      "Ollama na jej obvyklom porte na samotnom počítači sa nájde sama. Ľubovoľný iný server — alebo Ollama niekde inde — pridáte raz, podľa jeho adresy."
+    ],
+    "steps": [
+      "Na počítači otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>.",
+      "Pod <strong>Servery modelov</strong> stlačte <strong>Pridať server modelu</strong>.",
+      "<strong>Názov</strong>: ľubovoľný názov, ktorý spoznáte, napríklad „Studio GPU“. Je to názov v zozname modelov agenta.",
+      "<strong>Adresa servera</strong>: adresa jeho API, zvyčajne končiaca na <code>/v1</code>. Server na tomto počítači na porte 8080 je <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Kde beží</strong>: <strong>Na tomto počítači</strong>, alebo <strong>Vo mojej lokálnej sieti</strong> pre iný stroj.",
+      "<strong>Kľúč API (voliteľné)</strong>: iba ak to váš server vyžaduje.",
+      "Stlačte <strong>Uložiť server</strong>. Keď server odpovie, zobrazí <strong>Online</strong> s modelmi, ktoré hlási."
+    ],
+    "after": [
+      "<strong>Skontrolovať pripojenia</strong> opýta každý server znova. <strong>Spravovať</strong> na serveri zmení jeho názov, adresu alebo kľúč, alebo ho odstráni.",
+      "Nessie používa modely, o ktorých server hovorí, že ich má, s veľkosťou kontextu a podporou obrázkov, ktoré hlási. Adresa má byť skutočný server modelov na vašom hardvéri, nie prenos do cloudovej služby; Nessie rozdiel nedokáže zistiť."
+    ],
+    "figure": {
+      "alt": "Karta AI v Nessie Computer s otvoreným formulárom Server modelu: Názov, Adresa servera, Kde beží nastavené na Na tomto počítači a voliteľný kľúč API.",
+      "caption": "Server modelu pridajte na tom počítači raz pre každý tím. Zoznam modelov agenta potom zobrazuje každý model, ktorý hlási."
+    }
+  },
+  "network": {
+    "title": "Server na inom stroji",
+    "text": [
+      "Vyberte <strong>Vo mojej lokálnej sieti</strong>, keď model beží na inom stroji, napríklad na GPU serveri v kancelárii. Potrebuje ho iba počítač s Nessie Computer; serverový stroj nepotrebuje nič od Nessie, ale musí počúvať na adrese, ktorú ten počítač dokáže dosiahnuť, nielen na svojom vlastnom loopbacku."
+    ],
+    "items": [
+      "Prijaté: loopback, súkromné adresy (<code>10.x.x.x</code>, <code>172.16.x.x</code> až <code>172.31.x.x</code>, <code>192.168.x.x</code>) a súkromné adresy IPv6 (<code>fc00::/7</code>), alebo názov, ktorý sa preloží len na tieto.",
+      "Odmietnuté: verejné adresy, adresy typu link-local a rozsahy VPN mimo týchto, napríklad <code>100.x.x.x</code> od Tailscale. Názov, ktorý sa preloží na zmes súkromných a verejných adries, sa tiež odmietne.",
+      "Aby agent mohol server použiť, počítač s Nessie Computer musí byť zapnutý a pripojený."
+    ]
+  },
+  "choose": {
+    "title": "Vyberte ho pre agenta",
+    "steps": [
+      "Otvorte kartu <strong>Nastavenia</strong> agenta a prejdite na <strong>Model</strong>.",
+      "Otvorte pole modelu. Pod <strong>Vaše počítače</strong> vyberte model; model zo servera, ktorý ste pridali, nesie názov servera, napríklad „Studio GPU · qwen3:8b“. Písanie do poľa vyhľadáva podľa ktoréhokoľvek z týchto názvov.",
+      "Uložte. Stránka agenta potom hovorí, kde beží."
+    ],
+    "after": [
+      "Na počítači neexistuje žiadne schválenie: výber a uloženie je schválenie a môže to urobiť iba vlastník počítača."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, že to funguje",
+    "steps": [
+      "Opýtajte sa agenta niečo krátke vo svojej konverzácii.",
+      "Skontrolujte, že odpovedá a že hlavička konverzácie alebo jeho stránka uvádza počítač, na ktorom beží.",
+      "Ak neodpovedá, prečítajte si správu pod jeho poľom modelu, položku <strong>AI, ktorá beží na tomto počítači</strong> na počítači v <strong>Admin</strong> › <strong>Počítače</strong> a <strong>Poskytovateľa inferencie AI</strong> vo vašich nastaveniach. Slová sú vysvetlené nižšie."
+    ],
+    "after": [
+      "Počítač, ktorý zobrazuje <strong>Online</strong>, nie je to isté ako to, že sú jeho modely dostupné: pripojenie a servery modelov hlásia zvlášť. Kým Nessie Computer beží, sám sa stále pokúša znovu pripojiť, takže ho radšej otvorte, než aby ste počítač odpájali alebo pridávali znova."
+    ]
+  },
+  "share": {
+    "title": "Nechajte ho používať váš tím",
+    "text": [
+      "Tímový agent bežiaci na vašom počítači odpovedá vašim kolegom iba dovtedy, kým počítač zdieľate so všetkými v tíme: <strong>Všetci v</strong> vášmu tíme, v ponuke <strong>Prístup</strong> počítača v zozname Počítače alebo na karte <strong>Ľudia</strong>. Vaši kolegovia potom vidia „Beží na“ počítači zdieľanom s vaším tímom. Ak zdieľanie vypnete, ich ďalšia správa čaká na vás.",
+      "Všetci zdieľajú kapacitu počítača, zvyčajne jednu žiadosť naraz. Žiadosti čakajú na svoje poradie; nikto nejde ako prvý."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Server modelu odpovedal a nahlásil svoje modely."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer alebo server modelu neodpovedá. Otvorte Nessie Computer na tom počítači a skontrolujte, že server beží."
+      },
+      {
+        "term": "Nenahlásené žiadne modely",
+        "meaning": "Server odpovedal, ale nevypísal žiadne modely. Načítajte na ňom model a potom stlačte <strong>Skontrolovať pripojenia</strong>."
+      },
+      {
+        "term": "Lokálny model je zaneprázdnený — nové správy čakajú na svoje poradie",
+        "meaning": "Žiadosť niekoho iného beží na tomto počítači. Vaša je ďalšia."
+      },
+      {
+        "term": "Lokálny model nie je zdieľaný s vaším tímom",
+        "meaning": "Agent beží na počítači kolegu, ktorý ho nezdieľal s tímom. Zdieľať ho môže iba on."
+      },
+      {
+        "term": "Vyberte znova",
+        "meaning": "Model sa zmenil alebo zo servera zmizol. Vyberte ho znova v poli modelu agenta a uložte."
+      },
+      {
+        "term": "Odhlásený, Vypnuté na, Nie je zapnutý",
+        "meaning": "Pre Codex a Claude Code: prihláste sa znova, znova zapnite <strong>Sprístupniť</strong>, alebo nainštalujte program. Pozri <agents>Spustenie cez Codex alebo Claude Code</agents>."
+      },
+      {
+        "term": "Pozastavené",
+        "meaning": "Niekto stlačil <strong>Pozastaviť lokálne modely</strong>, alebo ho vlastník počítača pozastavil. Obnovte ho tam."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Agent na vašom počítači nikdy neprepne na cloudový model. Ak je počítač vypnutý, agent vám povie prečo a počká.",
+      "Codex a Claude Code nie sú lokálne modely. Bežia v cloude OpenAI a Anthropic v rámci vášho plánu.",
+      "Počítač pridaný do dvoch organizácií si pre každú zachováva oddelené servery modelov a oprávnenia.",
+      "Pre každý tím na počítači možno uložiť až 32 serverov modelov.",
+      "Zmena adresy servera alebo jeho odstránenie znamená znovu vybrať model agenta; sám nikdy neprejde na iný server."
+    ]
+  }
+}
