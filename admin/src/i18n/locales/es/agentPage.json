@@ -182,6 +182,7 @@
     "telephoneTitle": "Voz para llamadas",
     "telephoneModel": "Modelo",
     "telephoneOpenAi": "OpenAI",
+    "telephoneXai": "xAI Grok",
     "telephoneVoice": "Voz",
     "telephoneLoading": "Cargando voz para llamadas…",
     "telephoneUnavailable": "La configuración de voz para llamadas no está disponible.",

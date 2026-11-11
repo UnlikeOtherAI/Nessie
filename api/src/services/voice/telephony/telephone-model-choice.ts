@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import { VoiceSessionProviderSchema, type VoiceSessionProvider } from './ledger-telephone-models.js'
 
-export type TelephoneModelChoice = { provider: 'openai'; model: string; voice: string }
+export type TelephoneModelChoice = { provider: VoiceSessionProvider; model: string; voice: string }
 
 const DEFAULT: TelephoneModelChoice = { provider: 'openai', model: 'gpt-realtime-2.1', voice: 'marin' }
 
@@ -13,6 +14,7 @@ export const resolveTelephoneModel = async (
   if (!agent) return null
   const choice = agent.telephoneVoice
   if (!choice) return DEFAULT
-  if (!choice.enabled || choice.provider !== 'openai' || !choice.model || !choice.voice) return null
-  return { provider: 'openai', model: choice.model, voice: choice.voice }
+  const provider = VoiceSessionProviderSchema.safeParse(choice.provider)
+  if (!choice.enabled || !provider.success || !choice.model || !choice.voice) return null
+  return { provider: provider.data, model: choice.model, voice: choice.voice }
 }

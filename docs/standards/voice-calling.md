@@ -311,7 +311,16 @@ authenticated `/v1/voice/models` discovery and accepts only an available
 model/voice pair. Gemini and Inception are displayed as unavailable while
 Ledger has no paid telephone transport for them. An unconfigured agent uses
 the OpenAI `gpt-realtime-2.1`/`marin` default; Ledger still checks the model and
-prepaid entitlement before a call may connect. Disabling a configured choice
+prepaid entitlement before a call may connect.
+xAI Grok (`grok-voice-3.0`, voices `eve`, `ara`, `leo`, `rex`, `sal`) is the
+second provider: its discovery entry lists `formats` instead of an output-token
+cap because Ledger meters it by the audio minutes it relays, and the call runs
+over `/v1/voice/xai/session` with the same protocol 2 frames and the same
+bridge (`createLedgerTelephoneBridge`, 8 kHz μ-law on a phone line).
+`parseVoiceDiscovery` keeps every entry this release speaks and skips the rest,
+so a provider Ledger adds later can never hide the ones already offered; the
+API, paid admission and the Settings picker all read discovery through it or
+through an equally tolerant schema. Disabling a configured choice
 blocks calls for that agent. Number call routing is controlled separately on
 the number's page. Voice admission accepts an owned number in `setup` or
 `active` when its voice capability, call permission, binding and paid grant

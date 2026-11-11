@@ -8,11 +8,11 @@ import { agentKeys } from './keys'
 
 const VoiceChoice = z.object({ enabled: z.boolean(), provider: z.string().nullable(),
   model: z.string().nullable(), voice: z.string().nullable() })
+// OpenAI entries name one format and an output-token cap; xAI entries list
+// formats and bill by the minute. The picker reads only what both share.
 const VoiceModel = z.object({ provider: z.string(), model: z.string(),
   voices: z.array(z.object({ provider: z.string(), voice: z.string() })),
-  transport: z.string(), protocolVersion: z.string(), format: z.string(),
-  limits: z.object({ maxResponses: z.number(), maxOutputTokens: z.number(),
-    maxDurationSeconds: z.number() }) })
+  transport: z.string(), protocolVersion: z.string() })
 const Discovery = z.object({ protocolVersion: z.string(), models: z.array(VoiceModel),
   unavailable: z.array(z.object({ provider: z.string(), reason: z.string(),
     blockers: z.array(z.string()).optional() })) })

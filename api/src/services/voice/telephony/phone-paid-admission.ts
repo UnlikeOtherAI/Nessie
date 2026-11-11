@@ -5,8 +5,10 @@ import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 import { StoredVoiceGrant } from './phone-voice-grants.js'
 import { uoaVoiceBilling } from './uoa-voice-billing.js'
+import { parseVoiceDiscovery, VoiceSessionProviderSchema } from './ledger-telephone-models.js'
+import type { TelephoneModelChoice } from './telephone-model-choice.js'
 
-export type TelephoneModel = { provider: 'openai'; model: string; voice: string }
+export type TelephoneModel = TelephoneModelChoice
 const ReservationRequest = z.object({ product: z.literal('nessie'), grant_id: z.string(),
   delegate_id: z.string(), from: z.string(), to: z.string(), max_duration_seconds: z.number().int(),
   media_stream: z.literal(true), quote_id: z.string(), dispatch_id: z.string(), request_fingerprint: z.string(),
@@ -94,8 +96,9 @@ export const admitPaidPhoneCall = async (input: {
 }): Promise<PhoneCall> => {
   const { prisma, call } = input
   const { grant, allocation } = await phoneBillingGrant(prisma, call)
-  const model = call.modelProvider === 'openai' && call.modelId && call.voiceId
-    ? { provider: 'openai' as const, model: call.modelId, voice: call.voiceId }
+  const pinned = VoiceSessionProviderSchema.safeParse(call.modelProvider)
+  const model = pinned.success && call.modelId && call.voiceId
+    ? { provider: pinned.data, model: call.modelId, voice: call.voiceId }
     : await input.resolveModel(call.agentId!)
   if (!model) throw new Error('Telephone model unavailable')
   const auth = await telephoneLedgerHeaders({ identity: input.identity,
@@ -104,10 +107,10 @@ export const admitPaidPhoneCall = async (input: {
     headers: auth.headers, signal: AbortSignal.timeout(15_000),
   }, { maxRedirects: 0 })
   if (!response.ok) throw new Error('Telephone model discovery unavailable')
-  const catalog = z.object({ models: z.array(z.object({ provider: z.string(), model: z.string(),
-    voices: z.array(z.object({ provider: z.literal('openai'), voice: z.string() })) })) }).parse(await response.json())
+  const catalog = parseVoiceDiscovery(await response.json())
   if (!catalog.models.some(item => item.provider === model.provider && item.model === model.model
-    && item.voices.some(voice => voice.voice === model.voice))) {
+    && item.voices.some(voice => voice.voice === model.voice)
+    && (item.provider === 'openai' || item.formats.includes('audio/pcmu')))) {
     throw new Error('Telephone model not entitled')
   }
   const maxDurationSeconds = Math.min(grant.max_duration_seconds, 240)

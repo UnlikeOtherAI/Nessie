@@ -1,22 +1,27 @@
 import type { WebSocket } from '@fastify/websocket'
 import type { PhoneAudioConversation } from './twilio-media-socket.js'
 import { AssistantTelephoneText } from './phone-call-transcript.js'
-import { createTelephoneAudioTurns } from './telephone-audio-turns.js'
+import { createTelephoneAudioTurns, PCM16_24K, PCMU_8K } from './telephone-audio-turns.js'
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export type TelephoneTool = { type: 'function'; name: string; description: string;
   parameters: Record<string, unknown> }
-export type TelephoneSession = {
+type SessionBase = {
   sessionId: string; callId: string; model: string; voice: string; instructions: string
   history: Array<{ role: 'user' | 'assistant'; text: string }>; tools: TelephoneTool[]
-  maxOutputTokens: number; maxDurationSeconds: number; maxResponses: number
+  maxDurationSeconds: number; maxResponses: number
 }
+/** The protocol 2 first frame, less its version. OpenAI caps output tokens;
+ * xAI bills audio minutes and names the codec instead. */
+export type TelephoneSession = SessionBase & ({ provider: 'openai'; maxOutputTokens: number }
+  | { provider: 'xai'; format: 'audio/pcmu' | 'audio/pcm' })
 
 /** Ledger owns provider admission, immutable usage receipts and paid bounds.
- * This bridge owns acoustic turn detection and actual PSTN playback cursors.
- * Caller authority is exclusively the supplied tool executor, never the payer.
+ * This bridge owns acoustic turn detection and actual playback cursors, for a
+ * PSTN leg or a device. Caller authority is exclusively the supplied tool
+ * executor, never the payer.
  */
 export const createLedgerTelephoneBridge = (input: {
   socket: WebSocket; session: TelephoneSession
@@ -26,7 +31,13 @@ export const createLedgerTelephoneBridge = (input: {
   onClosed: (receipt: 'recorded' | 'held') => Promise<void>
 }): Promise<PhoneAudioConversation> => new Promise((resolve, reject) => {
   const { socket, session } = input
-  const turns = createTelephoneAudioTurns()
+  const codec = session.provider === 'xai' && session.format === 'audio/pcm' ? PCM16_24K : PCMU_8K
+  // One second of μ-law, or half a second of PCM: both stay under Ledger's frame limit.
+  const appendBytes = codec.bytesPerMs * (codec === PCMU_8K ? 1000 : 500)
+  const frameBytes = 200 * codec.bytesPerMs
+  const playbackLimit = 16_000 * codec.bytesPerMs
+  const congestionLimit = 16_000 * codec.bytesPerMs
+  const turns = createTelephoneAudioTurns(codec)
   let phase: 'opening' | 'idle' | 'response' | 'tools' | 'closing' | 'closed' = 'opening'
   let remaining = session.maxResponses
   let audioItem = ''
@@ -43,7 +54,7 @@ export const createLedgerTelephoneBridge = (input: {
   let queue = Promise.resolve()
   let queued = 0
   const send = (value: unknown) => {
-    if (socket.readyState !== 1 || socket.bufferedAmount > 128_000) throw new Error('Telephone Ledger congestion')
+    if (socket.readyState !== 1 || socket.bufferedAmount > congestionLimit) throw new Error('Telephone Ledger congestion')
     socket.send(JSON.stringify(value))
   }
   const finish = async (receipt: 'recorded' | 'held') => {
@@ -58,8 +69,8 @@ export const createLedgerTelephoneBridge = (input: {
   const requestResponse = (audio?: Buffer) => {
     if (phase !== 'idle' || remaining <= 0) throw new Error('Telephone response unavailable')
     if (audio) {
-      for (let offset = 0; offset < audio.length; offset += 8000) {
-        send({ type: 'audio.append', audio: audio.subarray(offset, offset + 8000).toString('base64') })
+      for (let offset = 0; offset < audio.length; offset += appendBytes) {
+        send({ type: 'audio.append', audio: audio.subarray(offset, offset + appendBytes).toString('base64') })
       }
     }
     audioItem = ''; outputBytes = 0; playedBytes = 0; marks.clear(); interrupted = false
@@ -98,7 +109,7 @@ export const createLedgerTelephoneBridge = (input: {
       if (!audio) return
       const result = turns.push(audio)
       if (result.started && audioItem && outputBytes > playedBytes && !interrupted) {
-        send({ type: 'response.interrupt', itemId: audioItem, audioEndMs: Math.floor(playedBytes / 8) })
+        send({ type: 'response.interrupt', itemId: audioItem, audioEndMs: Math.floor(playedBytes / codec.bytesPerMs) })
         interrupted = true; marks.clear(); input.clearAudio()
       }
       if (!result.turn) return
@@ -110,7 +121,7 @@ export const createLedgerTelephoneBridge = (input: {
   const admissionTimer = setTimeout(fail, 15_000)
   const deadline = setTimeout(() => { void close().catch(fail) }, session.maxDurationSeconds * 1000)
   socket.on('open', () => {
-    try { send({ ...session, protocolVersion: '2', provider: 'openai' }) } catch { fail() }
+    try { send({ ...session, protocolVersion: '2' }) } catch { fail() }
   })
   socket.on('error', fail)
   socket.on('close', () => { if (phase !== 'closed') fail() })
@@ -121,7 +132,7 @@ export const createLedgerTelephoneBridge = (input: {
       const event: unknown = JSON.parse(raw.toString())
       if (!object(event)) throw new Error('Invalid Ledger event')
       if (event.type === 'ledger.session.ready') {
-        if (phase !== 'opening' || event.format !== 'audio/pcmu'
+        if (phase !== 'opening' || event.format !== codec.format
           || event.maxResponses !== session.maxResponses) throw new Error('Invalid Ledger admission')
         clearTimeout(admissionTimer); phase = 'idle'; resolve(conversation)
         requestResponse()
@@ -145,11 +156,11 @@ export const createLedgerTelephoneBridge = (input: {
         if (audioItem && audioItem !== event.item_id) throw new Error('Multiple telephone audio items')
         audioItem = event.item_id
         const audio = Buffer.from(event.delta, 'base64')
-        if (!audio.length || audio.toString('base64') !== event.delta) throw new Error('Invalid PCMU')
-        for (let offset = 0; offset < audio.length; offset += 1600) {
-          const frame = audio.subarray(offset, offset + 1600)
+        if (!audio.length || audio.toString('base64') !== event.delta) throw new Error('Invalid audio')
+        for (let offset = 0; offset < audio.length; offset += frameBytes) {
+          const frame = audio.subarray(offset, offset + frameBytes)
           outputBytes += frame.length
-          if (outputBytes - playedBytes > 128_000) throw new Error('Telephone playback queue full')
+          if (outputBytes - playedBytes > playbackLimit) throw new Error('Telephone playback queue full')
           input.sendAudio(frame)
           const mark = `ledger-${++markSequence}`
           marks.set(mark, outputBytes); input.markAudio(mark)

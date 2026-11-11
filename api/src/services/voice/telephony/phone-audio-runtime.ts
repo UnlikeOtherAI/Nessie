@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
+import { VoiceSessionProviderSchema, voiceSessionTransport } from './ledger-telephone-models.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
 import { recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
@@ -21,7 +22,8 @@ export const openPaidPhoneAudio = (input: {
   prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
 }): OpenPhoneAudioConversation => async ({ call, sendAudio, clearAudio, markAudio }) => {
   const { prisma, sms, identity } = input
-  if (!call.providerCallSid || call.modelProvider !== 'openai' || !call.modelId || !call.voiceId
+  const provider = VoiceSessionProviderSchema.safeParse(call.modelProvider)
+  if (!call.providerCallSid || !provider.success || !call.modelId || !call.voiceId
     || call.billingState !== 'reserved') throw new Error('Telephone model admission missing')
   const { grant, allocation } = await phoneBillingGrant(prisma, call)
   const agent = await prisma.agent.findFirst({ where: { id: call.agentId!, organizationId: call.organizationId,
@@ -48,7 +50,7 @@ export const openPaidPhoneAudio = (input: {
   await reconcilePhoneBilling(prisma, call.id)
   const auth = await telephoneLedgerHeaders({ identity,
     attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
-  const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
+  const url = new URL(voiceSessionTransport(provider.data), auth.origin); url.protocol = 'wss:'
   const socket = new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
     handshakeTimeout: 15_000, followRedirects: false })
   const remainingProof = call.callerProofExpiresAt
@@ -72,8 +74,9 @@ export const openPaidPhoneAudio = (input: {
             ? personalGuestTelephoneInstructions
             : 'This call has public web search. You have no private history, calendar or action authority.',
           'Do not claim to have performed an action or accessed private information.',
-        ].join('\n'), history: context.history, tools,
-      maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
+        ].join('\n'), history: context.history, tools, maxDurationSeconds, maxResponses: 32,
+      ...(provider.data === 'xai' ? { provider: 'xai', format: 'audio/pcmu' } as const
+        : { provider: 'openai', maxOutputTokens: 1024 } as const) },
     sendAudio, clearAudio, markAudio,
     executeTool: (name, args, providerCallId) => executeTelephoneTool({ prisma, identity, call,
       context, name, args, toolCallId: providerCallId }),

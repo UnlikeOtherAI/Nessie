@@ -5,12 +5,12 @@ import { isAdminActor } from '@nessie/schemas'
 import { AGENT_EDIT_AUTHORITY_ERROR_CODES, AgentEditAuthorityError, assertAgentFieldAuthority,
   findEntitledAgent, resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { discoverTelephoneModels } from '../services/voice/telephony/ledger-telephone-models.js'
+import { discoverTelephoneModels, VoiceSessionProviderSchema } from '../services/voice/telephony/ledger-telephone-models.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ agentId: z.string().uuid() }).strict()
-const Choice = z.object({ enabled: z.boolean(), provider: z.literal('openai').nullable(),
+const Choice = z.object({ enabled: z.boolean(), provider: VoiceSessionProviderSchema.nullable(),
   model: z.string().min(1).max(200).nullable(), voice: z.string().min(1).max(200).nullable(),
 }).strict().refine(value => !value.enabled || Boolean(value.provider && value.model && value.voice))
 

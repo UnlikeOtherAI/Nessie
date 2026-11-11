@@ -182,6 +182,7 @@
     "telephoneTitle": "Telefonstimme",
     "telephoneModel": "Modell",
     "telephoneOpenAi": "OpenAI",
+    "telephoneXai": "xAI Grok",
     "telephoneVoice": "Stimme",
     "telephoneLoading": "Telefonstimme wird geladen…",
     "telephoneUnavailable": "Telefonstimme ist derzeit nicht verfügbar.",
