@@ -44,12 +44,13 @@
   "columns": {
     "title": "Stĺpce",
     "text": [
-      "Každý stĺpec patrí k fáze: <strong>Treba urobiť</strong>, <strong>Prebieha</strong>, <strong>Kontrola</strong> alebo <strong>Hotovo</strong>. Fáza je to, čo nasleduje stav tiketu, takže agenti a schvaľovanie fungujú bez ohľadu na to, ako stĺpec nazvete."
+      "Vlastné nástenky používajú názvy stĺpcov, ktoré zvolíte. Ovládacie prvky na priradenie fázy a stavu zdroja sa zobrazujú iba vtedy, keď má táto nástenka pripojený zdroj. Existujúce stavy tiketov a pracovné postupy agentov zostávajú zachované, keď premenujete alebo preusporiadate stĺpce. Poradie v tomto zozname je poradie zľava doprava na nástenke."
     ],
     "steps": [
       "Otvorte <strong>Nastavenia nástenky…</strong> → <strong>Stĺpce</strong>.",
-      "Ak chcete pridať stĺpec, napíšte názov vedľa <strong>Pridať stĺpec</strong>, vyberte jeho fázu a zvoľte <strong>Pridať stĺpec</strong>. Emoji je voliteľné.",
-      "Stĺpec premenujete úpravou jeho názvu; presuniete ho šípkami; jeho fázu zmeníte cez ponuku vedľa neho.",
+      "Ak chcete pridať stĺpec, napíšte názov vedľa <strong>Pridať stĺpec</strong> a potom zvoľte <strong>Pridať stĺpec</strong>. Emoji je voliteľné.",
+      "Stĺpec premenujte úpravou jeho názvu. Chytením jeho rukoväte s tromi pruhmi ho posuňte nahor alebo nadol a zmeníte poradie. Pri klávesnici zamerajte rukoväť, stlačte medzerník, použite šípky nahor a nadol a potom stlačte medzerník, aby ste ju pustili. Escape zruší presun.",
+      "Ak má táto nástenka pripojený zdroj, vyberte fázu každého stĺpca a externé stavy, ktoré zobrazuje. Zdroje pripojené k iným nástenkám tu nepridávajú ovládacie prvky mapovania; pozri <sources>Pripojené zdroje nástenky</sources>.",
       "<strong>Odstrániť</strong> stĺpec odstráni. Jeho tikety sa presunú do prvého stĺpca tej istej fázy; žiadna práca sa nevymaže."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Typy tiketov a epiky",
     "text": [
-      "Typ tiketu hovorí, čím tiket je: chyba, funkcia, dizajnérska úloha. Každá nástenka má vlastné typy; nová nástenka začína s Chyba, Funkcia a Epik. Spravujte ich v <strong>Nastavenia nástenky…</strong> → <strong>Typy</strong>: <strong>Nový typ</strong> pridá jeden s názvom, farbou a značkou, a každý typ možno premenovať, prefarbiť, zoradiť alebo odstrániť. Pri odstraňovaní typu sa opýta, ktorý typ majú jeho tikety namiesto neho."
+      "Typ tiketu hovorí, čím tiket je: chyba, funkcia, dizajnérska úloha. Každá nástenka má vlastné typy; nová nástenka začína s Chyba, Funkcia a Epik. Otvorte <strong>Nastavenia nástenky…</strong> → <strong>Typy</strong>. Vyberte ceruzkové tlačidlo <strong>Upraviť</strong> pri type, zmeňte jeho názov a potom vyberte <strong>Uložiť</strong> alebo <strong>Zrušiť</strong>. Ovládacie prvky farby a značky menia, ako sa zobrazuje. Chytením rovnakej rukoväte s tromi pruhmi ako na karte Stĺpce zoradíte typy; ovládanie klávesnicou funguje rovnako. Toto je poradie zobrazené pri výbere typu tiketu.",
+      "<strong>Nový typ</strong> pridá jeden s názvom, farbou a značkou. Typ je buď štandardný tiket, alebo epik, vybraný pri vytváraní. Pri odstraňovaní typu sa opýta, ktorý typ majú jeho tikety namiesto neho."
     ]
   },
   "epics": {

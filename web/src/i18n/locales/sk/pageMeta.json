@@ -1,7 +1,15 @@
 {
   "docs": {
     "sidebar": "Dokumentácia",
-    "sections": { "guides": "Používanie Nessie", "setup": "Nastavenie a pripojenie" },
+    "categories": {
+      "agents": { "label": "Agenti", "summary": "Vytvárajte agentov, rozprávajte sa s nimi a nechajte ich pracovať podľa plánov a udalostí." },
+      "projects": { "label": "Projekty a nástenky", "summary": "Organizujte prácu do projektov, nástenok a tiketov a sledujte ju na prehľadových nástenkách." },
+      "documents": { "label": "Dokumenty", "summary": "Pište, zdieľajte a synchronizujte dokumenty a tabuľky s ľuďmi a agentmi." },
+      "clients": { "label": "Klienti a predaj", "summary": "Odpovedajte zákazníkom na každom kanáli, veďte CRM a oslovujte zoznamy." },
+      "computers": { "label": "Počítače", "summary": "Dajte agentom skutočný počítač a spúšťajte ich na modeloch AI, ktoré už máte." },
+      "connect": { "label": "Inštalácia a pripojenie", "summary": "Nainštalujte Nessie, používajte jeho API a pripojte ChatGPT, Claude a nástroje MCP." }
+    },
+    "menu": { "expand": "Zobraziť stránky v kategórii {{category}}" },
     "search": {
       "label": "Hľadať v dokumentácii",
       "placeholder": "Hľadať v dokumentácii",

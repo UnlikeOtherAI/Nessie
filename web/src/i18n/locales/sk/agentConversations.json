@@ -13,8 +13,10 @@
     "title": "Začnite konverzáciu",
     "steps": [
       "Otvorte agenta z menu alebo stlačte <strong>Otvoriť konverzáciu</strong> na jeho stránke.",
-      "Vyberte skoršiu konverzáciu alebo stlačte <strong>Nová konverzácia</strong>. Každá konverzácia si drží vlastný kontext, takže novú tému je najlepšie začať nanovo.",
-      "Napíšte, čo potrebujete, ako by ste napísali kolegovi, a v prípade potreby priložte súbory. <strong>Skúste sa opýtať</strong> ponúka niekoľko nápadov v prázdnej konverzácii.",
+      "Úvodná stránka agenta má pole správy. Napíšte do nej, čo potrebujete, ako by ste napísali kolegovi, a v prípade potreby priložte súbory. Na počítači môžete písať hneď, ako sa stránka otvorí; na telefóne je pole dole na obrazovke.",
+      "Odošlite ju. Tým sa začne nová konverzácia s vašou správou ako prvou a otvorí sa. Každá konverzácia si drží vlastný kontext, takže novú tému je najlepšie začať takto.",
+      "Alebo stlačte otázku pod <strong>Skúste sa opýtať</strong>, aby sa odoslala ako vaša prvá správa. Kým s agentom nehovoríte, ponúkne jednu otázku; potom tri, vybrané z vašich nedávnych konverzácií s ním.",
+      "Ak chcete pokračovať v skoršej téme, vyberte jej konverzáciu zo zoznamu. <strong>Nová konverzácia</strong> v tomto zozname otvorí prázdnu.",
       "Agent odpovedá v konverzácii. Jeho stav sa zobrazuje v zozname pri každej konverzácii."
     ]
   },
@@ -80,6 +82,22 @@
       "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí."
     ]
   },
+  "files": {
+    "title": "Nájdite súbor z konverzácie",
+    "intro": "Každý súbor poslaný v konverzácii — vami, niekým iným alebo agentom — je na jej karte <strong>Súbory</strong>. Nemusíte sa vracať k správe, s ktorou prišiel.",
+    "steps": [
+      "Otvorte konverzáciu a vyberte <strong>Súbory</strong> v rade kariet nad správami.",
+      "Súbory sa zobrazujú ako dlaždice, najnovšie ako prvé. Obrázok sa zobrazí sám; ostatné súbory majú ikonu svojho typu. Názov súboru je pod každou dlaždicou a celý názov sa zobrazí, keď nad ním podržíte ukazovateľ.",
+      "Stlačením dlaždice súbor otvoríte. Odtiaľ ho môžete <strong>Stiahnuť</strong> alebo <strong>Uložiť do Dokumentov</strong>.",
+      "Ak konverzácia obsahuje viac súborov, než sa zmestí na jednu stranu, <strong>Ďalej</strong> a <strong>Späť</strong> pod dlaždicami prepínajú strany."
+    ],
+    "notes": [
+      "S agentom karta pokrýva každú konverzáciu, ktorú ste s ním mali, aj ich vlákna odpovedí, nielen tú, ktorá je otvorená.",
+      "V konverzácii s jedným agentom je na vrchu karty odkaz s menom agenta, napríklad <strong>Scoutove dokumenty</strong>. Otvorí dokumenty, ktoré agent drží na svojej stránke. Je tam pre agentov, ktorých vytvorili ľudia, keď smiete otvárať ich dokumenty. Osobný asistent a ostatní vstavaní agenti nemajú vlastné dokumenty, takže ich konverzácie žiadny odkaz nezobrazujú.",
+      "Vidíte iba súbory, ktoré smiete otvoriť. Súbor na zmazanej správe sa už nezobrazuje.",
+      "Súbor odoslaný, kým je karta otvorená, sa zobrazí až pri ďalšom otvorení karty."
+    ]
+  },
   "failures": {
     "title": "Keď sa niečo pokazí",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Vaša konverzácia s Osobným asistentom alebo so vstavaným agentom je súkromná pre vás a tam agent pracuje s vašimi oprávneniami.",
       "Agenti odpovedajú v takej dĺžke, ako by odpovedal kolega. Ak chcete viac podrobností, dostanete ich.",
+      "Ak sa konverzáciu nepodarí začať, vaša správa zostane v poli a dôvod sa zobrazí nad ním, takže nič, čo ste napísali, sa nestratí.",
+      "Keď máte konverzáciu s agentom, jeho úvodná stránka v dolnom rohu zobrazuje <strong>Začať s poslednou konverzáciou</strong>. Keď je zapnuté, výber agenta v menu otvorí vašu poslednú konverzáciu namiesto úvodnej stránky. Ak chcete späť na úvodnú stránku, vyberte agenta znova zo vnútra tej konverzácie, kde ju môžete vypnúť.",
       "Agent môže naplánovať prácu na neskôr, keď ho o to požiadate; pozri <automations>spúšťače a automatizácie</automations>.",
-      "Nastavenie agenta, jeho nástroje a model nájdete v <agents>agentoch</agents>."
+      "Ak chcete prečítať alebo zmeniť pokyny, nástroje a model agenta, stlačte <strong>Otvoriť stránku agenta</strong> na lište názvu vašej konverzácie s ním; pozri <agents>agentov</agents>."
     ]
   }
 }
