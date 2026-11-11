@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Kas yra MCP",
+    "body": "Modelio konteksto protokolas — tai mažas, atviras susitarimas, kaip aprašyti kalbos modeliui įrankius ir juos kviesti. Serveris paskelbia, ką gali daryti — pavadintų įrankių sąrašą, kiekvienas su JSON schema savo argumentams —, o klientas tą sąrašą atranda ir kviečia jį modelio vardu. Tai tyčia nuobodu: vertė ta, kad viena integracija, parašyta kartą, veikia su kiekvienu modeliu ir kiekvienu produktu, kuris ją kalba."
+  },
+  "bothSides": {
+    "heading": "„Nessie“ yra abiejose pusėse",
+    "intro": "Tai verta tiksliai nurodyti, nes abi pusės lengvai painiojamos ir jos tyčia gyvena skirtingais keliais.",
+    "items": [
+      "<strong>Išeinanti.</strong> „Nessie“ yra MCP <em>klientas</em>. Jūs prijungiate serverius, kuriuos kažkas kitas valdo, ir jų atskleisti įrankiai tampa įrankiais, kuriuos gali naudoti jūsų agentai. Valdymo paviršius yra <code>/api/mcp/*</code>.",
+      "<strong>Įeinanti.</strong> „Nessie“ yra ir MCP <em>serveris</em>. Agentas, veikiantis kitur — Claude Code ar Codex kūrėjo kompiuteryje —, gali kreiptis į jūsų lentas ir dokumentus. Tas galinis taškas yra <code>POST /mcp</code>, tyčia už <code>/api</code> ribų, todėl dvi priešingos reikšmės nėra vienas kelio segmentas nuo kito."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP serverio prijungimas prie „Nessie“",
+    "objects": {
+      "heading": "Katalogo įrašai ir egzemplioriai",
+      "intro": "Yra du objektai, ir skirtumas svarbus:",
+      "items": [
+        "<strong>Katalogo įrašas</strong> yra serverio aprašas — jo pavadinimas, transportas, kaip jis autentifikuojasi. Jis parašomas kartą ir gali būti bendrinamas.",
+        "<strong>Egzempliorius</strong> yra tas įrašas, įdiegtas viename lygmenyje su kredencialais, kurie prie jo pasiekia. Tą patį įrašą įdiegus dviem skirtingoms komandoms, gaunami du egzemplioriai."
+      ],
+      "appStore": "Dauguma žmonių nė vieno iš jų tiesiogiai nelietia. Įėjimas administravime yra programėlių parduotuvė <code>/admin/apps</code>: ji naršo tą patį katalogą be prisijungimo detalių, o sąraše esantis <code>Prijungti</code> sukuria egzempliorių. Operatoriai, norintys tiesioginių objektų, naudoja <code>/api/mcp/catalog</code> ir <code>/api/mcp/instances</code>.",
+      "discovery": "Jei serverio dar nėra kataloge, <code>POST /api/mcp/discover</code> priima URL ir nuskaito, ką serveris apie save sako, o <code>POST /api/mcp/library/import</code> ištraukia įrašą iš viešosios serverių bibliotekos. Pirmojo paleidimo prijungimą galima sukurti tiesiai iš URL su <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transportai",
+      "http": "„Nessie“ jungiasi prie nuotolinių serverių per HTTP. Veikia du transportai: srautinis HTTP (dabartinis MCP transportas) ir senesnis HTTP+SSE transportas. Rinkitės <code>http</code>, nebent serveris siūlo tik <code>sse</code>.",
+      "stdio": "<strong><code>stdio</code> transportas atmetamas jūsų sukurtiems jungtims.</strong> stdio reiškia, kad MCP serveris yra vietinis procesas, kurį paleidžia šeimininkas, o savavališkų programų paleidimas „Nessie“ serveryje nėra tai, ką operatorius gali prasmingai peržiūrėti. Serveriai, skelbiami tik kaip paketas, kurį reikia paleisti vietoje, dėl tos pačios priežasties išimami iš bibliotekos importų. Protokolo lauke yra reikšmė <code>ws</code>, bet ji neįgyvendinta — jungtis, kuri ją naudoja, nepavyksta, kai „Nessie“ bando ją atverti."
+    },
+    "authentication": {
+      "heading": "Kaip „Nessie“ autentifikuojasi serveryje",
+      "methods": "Katalogo įrašas nurodo vieną iš penkių metodų: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ar <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> yra antraštės įterpimas, o įrašas nurodo, kuri antraštė ir koks priešdėlis — taigi <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ir <code>X-Auth-Token: Token …</code> yra tas pats metodas, tik kitaip sukonfigūruotas. Pats raktas įklijuojamas vieną kartą su <code>POST /api/mcp/instances/:instanceId/secret</code> ir niekada nebeskaitomas; joks egzemplioriaus maršrutų atsakymas neturi kredencialo nuorodos.",
+      "oauth": "<code>oauth2</code> būna dviejų formų. Serveris su fiksuotais galiniais taškais juos turi savo katalogo įraše. Serveriui, kuris skelbia standartinius metaduomenis, nieko konfigūruoti nereikia: „Nessie“ perskaito apsaugoto resurso ir autorizacijos serverio dokumentus ir pati sukuria klientą per dinaminę kliento registraciją arba per kliento ID metaduomenų dokumentą, kurį skelbia savo well-known kelyje. Abiem atvejais rankos paspaudimas yra <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, po to tiekėjo nukreipimas atgal į <code>GET /api/mcp/oauth/callback</code>. Būsenos žetonas naudojamas vieną kartą, saugomas duomenų bazėje ir galioja dešimt minučių, o PKCE visada naudojamas.",
+      "personal": "Viena taisyklė nustebina žmones: net organizacijos savininkas negali priskirti asmeninio ar OAuth žetono kitam asmeniui. Bendras kredencialas galimas tik API raktų įrašui, kuris patvirtintas kaip toks; viskas kita atmetama. Kredencialas, priklausantis asmeniui, lieka to asmens kredencialu."
+    },
+    "credentials": {
+      "heading": "Kur gyvena kredencialai",
+      "body": "Jungties paslaptys ir OAuth žetonų rinkiniai saugomi jūsų pačių Postgres duomenų bazėje, pagal paskirtį apribotuose AES-256-GCM vokuose, pagal nepriklausomai versijuojamą diegimo šifravimo raktų žiedą, ir pasiekiami tik per neskaidrias <code>secret_*</code> nuorodas. Jie tyčia <em>nėra</em> išorinėje paslapčių saugykloje, kurioje laikomos kitos „Nessie“ paslaptys. Gamybinis diegimas, kuris nesukonfigūravo šifruotos saugyklos, atsisako paleisti, o ne užbaigia OAuth rankos paspaudimą, kurį vėliau prarastų."
+    },
+    "reach": {
+      "heading": "Kur siekia jungtis",
+      "scopes": "Egzempliorius įdiegiamas viename iš šešių lygmenų: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ar <code>user</code>. Tas lygmuo yra griežta riba, kuriems paleidimams jį galima naudoti, o leidimai gali ją tik susiaurinti, niekada nepraplatinti — todėl jungtis, kurią įdiegėte su savo paskyra, negali tyliai tapti visos organizacijos jungtimi.",
+      "who": "Kas gali įdiegti kur, seka tą pačią formą: organizacijos savininkai ir administratoriai tvarko įdiegimus bet kuriame lygmenyje; visi kiti įdiegia jungtis savo pačių <code>user</code> lygmeniu ir mato bendrus įdiegimus, kuriuos turi teisę pasiekti."
+    },
+    "tools": {
+      "heading": "Suteikti agentui įrankį",
+      "projection": "Serverio prijungimas niekam neatiduoda savo įrankių. Įdiegus egzempliorių, „Nessie“ jį patikrina ir kiekvieną jo skelbiamą įrankį perkelia į įrankių registrą — tai, ką administratorius rodo <code>/admin/advanced/tools</code> — įmontuoti įrankiai, MCP įrankiai, paketų įrankiai ir kompiuterio įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
+      "status": "Perkeltas įrankis turi vieną iš trijų būsenų: <code>active</code>, <code>pending_review</code> ar <code>disabled</code>. Įrankiai iš bendros srities įdiegimo atkeliauja kaip <code>pending_review</code> ir turi būti patvirtinti tame puslapyje, kol agentas juos pamato; įrankiai iš jūsų pačių <code>user</code> lygmens įdiegimo iš karto aktyvūs, nes vienintelis asmuo, kuriam jie atviri, esate jūs. Peržiūra kartojasi, o ne yra vienkartinė ceremonija: jei vėlesnis patikrinimas nustato, kad įrankio aprašas ar schema pakito, jis grįžta į <code>pending_review</code> ir nebesiūlomas, kol kas nors nepažiūri į pakeitimą.",
+      "whoMayCall": "Kurie agentai tuomet gali kviesti aktyvų įrankį, nusprendžiama dviem būdais:",
+      "callItems": [
+        "Jungtis, sukurta per programėlių parduotuvę, <strong>reikalauja aiškaus leidimo</strong>. Agentas gauna įrankį tik tada, kai leidimas jį nurodo, o leidimas tikrinamas pagal dabartinį įrankio pirštų atspaudą, todėl pakeistas įrankis reikalauja naujo sprendimo.",
+        "Kitu atveju įrankis pagal numatytuosius nustatymus įjungtas agentams, kurie pasiekia jo lygmenį, o atskiri agentai išjungiami įrankio detalių skydelyje."
+      ],
+      "grants": "Leidimas nurodo tiksliai vieną veikėją — vaidmenį ar agentą, niekada abu — o atmetimas nugali leidimą. Jungčiai su <code>user</code> lygmeniu klausimas nekyla: bet kuris agentas, su kuriuo tas asmuo kalbasi, gali ją naudoti, ir tik aiškus išjungimas tai sulaiko.",
+      "wrongPlace": "Viena, ko lengva ieškoti netinkamoje vietoje: administravimo <code>/settings/accounts</code> yra <em>prijungtos paskyros</em> — Slack, pašto dėžutės, modelių prenumeratos ir OAuth ryšiai su Linear, Jira, GitHub ir Trello, kurie palaiko išorines lentas. MCP jungtys yra <code>/admin/apps</code>, o jų sukurti įrankiai — <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Patvirtinimo vartai įrankių kvietimams",
+      "body": "Kai kurie įrankių kvietimai sustoja ir laukia žmogaus. Kai taip nutinka, vykdymas nenutrūksta: kvietimas įšaldomas — įrankio pavadinimas, jo argumentų maiša ir pakankamai būsenos tęsti — ir patvirtinimo užklausa atsiranda <code>/api/approvals</code>, kad kas nors atsakytų. Tęsimas yra idempotentiškas, todėl dvigubas patvirtinimas negali įvykdyti kvietimo du kartus. Sprendžiantis asmuo mato ribotą prašymo santrauką; tikslūs argumentai ir kilmės vykdymas lieka serverio pusėje.",
+      "intro": "Yra du skirtingi vartai, ir jie konfigūruojami skirtingai.",
+      "items": [
+        "<strong>Struktūriniai vartai</strong> yra tam tikrų įmontuotų įrankių savybė ir nekonfigūruojami. Siuntimas laiško iš agento pašto dėžutės ar iš prijungtos, Gmail juodraščio siuntimas, pašto paskyros atjungimas, kalendoriaus įvykio kūrimas, keitimas ar atšaukimas ir naršyklės veiksmas, kuris rašytų į svetainę, prie kurios naršyklė neprisijungusi, — visi šitaip saugomi. Jiems skiriamas 24 valandų langas atsakymui, o ne įprastos 30 minučių.",
+        "<strong>Politikos vartai</strong> ateina iš politikos taisyklių poroje <code>tool</code>/<code>invoke</code>. Taisyklė, leidžianti kvietimą, gali turėti <code>requiresApproval</code>, o be patikrinto patvirtinimo vertinimas grąžina <code>APPROVAL_REQUIRED</code>, o ne vykdo. Taisyklės vertinamos pirmiausia atmetant ir surikiuotos pagal lygmenį."
+      ],
+      "gap": "Kuris administravimo ekranas kuria <code>requiresApproval</code> politikos taisyklę įrankiui — duomenų modelis ir įgyvendinimas abu yra, bet nepavyko patvirtinti ekrano, kuris tokią taisyklę įrašo."
+    }
+  },
+  "inbound": {
+    "heading": "Išorinio agento prijungimas prie „Nessie“",
+    "intro": "Kita kryptimi. „Nessie“ pati veikia MCP serveris <code>POST /mcp</code>, srautiniu HTTP, ir jis be būsenos: kiekvienas kvietimas neša savo kredencialą ir pats nustato savo veikėją, todėl nėra sesijos, prie kurios klientą reikėtų prisegti prie vieno replikos. ChatGPT, Claude, Claude Code, Codex ar agentas kieno nors nešiojamame kompiuteryje gali dirbti jūsų lentose, dokumentuose ir klientuose iš bet kurios programos, kurią tas asmuo jau naudoja. Žingsnis po žingsnio kiekvienai programai yra <connect>Prijunkite ChatGPT, Claude ir kitas DI programas</connect>.",
+    "credential": {
+      "heading": "Kas iš tikrųjų yra susietas kredencialas",
+      "intro": "Tai reikia suprasti teisingai, nes akivaizdus mąstymo modelis — API raktas su pridėtais leidimais — yra neteisingas.",
+      "notIdentity": "<strong>Susietas kredencialas niekada nėra tapatybė.</strong> Jis nurodo žmogų, ir kiekvienas įrankio kvietimas vykdomas tuo žmogumi, prieš tas pačias paslaugų funkcijas, kurias kviečia HTTP maršrutai. Todėl agentas negali pasiekti nieko, ko asmuo, kuris jam paskolino, nepasiektų paspausdamas mygtukus. Apimtys tik siaurina tą pasiekiamumą; nėra apimties, kuri jį praplėstų.",
+      "liveness": "Gyvybingumas perskaitomas kiekvieną kartą, niekada nepatikimas iš žetono: atšaukimas, galiojimo pabaiga, naudotojo žetono versija, jo organizacijos narystė ir dabartinis vaidmuo. Pažeminimas, deaktyvavimas ar „atjunkite mane visur“ pasiekia kitą agento kvietimą, o ne kredencialo galiojimo pabaigą.",
+      "token": "Žetonas neskaidrus, prefiksuotas <code>nag1_</code>, saugomas tik kaip SHA-256 maiša ir galioja 90 dienų. Bet kuriame maršrute, išskyrus MCP galinį tašką, jis atmetamas su konkrečiu <code>403</code> — pateikti jį kitur nėra dalinė sėkmė, kurią reikėtų bandyti dar kartą, ir būtent tai neleidžia „paskolinau agentui savo lentas“ reikšti „paskolinau jam savo paskyrą“."
+    },
+    "connect": {
+      "heading": "Du būdai prisijungti",
+      "browser": "Programa, galinti atverti naršyklę — ChatGPT, Claude, Claude Code, Codex —, naudoja MCP autorizacijos profilį: OAuth 2.1 su PKCE (S256), dinamine kliento registracija adresu <code>POST /mcp/oauth/register</code>, atnaujinimo žetonais ir resursų nuorodomis. Programa nukreipia asmenį į <code>/settings/security</code>; jis pasirenka, ką ji gali daryti ir kurias jo komandas pasiekia, o naršyklė grįžta į programą su kodu. Jos prieigos žetonas galioja valandą ir atnaujinamas; jungtis galioja 90 dienų.",
+      "device": "Komandinės eilutės agentas nevaldo naršyklės ir negali priglobti grįžtamojo URL, todėl jis susieja naudodamas įrenginio autorizacijos suteikimą (RFC 8628).",
+      "steps": [
+        "Agentas kviečia <code>POST /mcp/auth/device</code> su <code>clientName</code> ir <code>scopes</code>, kurių nori. Gauna <code>device_code</code>, trumpą <code>user_code</code>, <code>verification_uri</code> ir <code>verification_uri_complete</code> su kodu jau užklausoje, taip pat apklausos <code>interval</code> ir <code>expires_in</code>. Jis išspausdina URI.",
+        "Asmuo, prisijungęs, atveria tą URI <code>/settings/security</code>. Jis mato, kuris agentas klausia, kieno paskyra jis veiks, iki kada, ir tiksliai, ką jis galės daryti — ir pasirenka <strong>Leisti</strong> arba <strong>Neleisti</strong>.",
+        "Agentas apklausia <code>POST /mcp/auth/token</code> su <code>deviceCode</code>, laikydamasis <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ir <code>access_denied</code>. Sėkmės atveju gauna <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Vienu ar kitu būdu yra žmogaus žingsnis, nes kredencialas perima asmens teises, todėl asmuo turi pasirinkti jas paskolinti. Čia niekas nekuria prieigos iš nieko. Prisijungimą visai organizacijai galima išjungti <code>/admin/security?tab=programs</code>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
+    },
+    "discovery": {
+      "heading": "Atradimas",
+      "chain": "Neautentifikuotas <code>POST /mcp</code> atsako <code>401</code> su <code>WWW-Authenticate</code> antraște, nukreipiančia į <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kuris nurodo šį šaltinį kaip autorizacijos serverį; jo metaduomenys adresu <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nurodo registracijos, autorizacijos, žetonų ir atšaukimo galinius taškus. Ta grandinė yra viskas, ko klientui reikia, kai jis turi adresą. Norėdamas rasti adresą iš domeno, agentas skaito <code>/.well-known/ai-catalog.json</code>, kuris nurodo serverio kortelę adresu <code>/mcp/server-card</code> (MCP serverių kortelės, SEP-2127). Įrenginio suteikimo galiniai taškai išvardyti apsaugoto resurso dokumente po <code>x-nessie-device-authorization</code>.",
+      "alias": "Diegimas taip pat gali atsakyti antru, trumpesniu adresu: „Nessie Cloud“ <code>https://nessie.works/mcp</code> perduodamas API, o klientas, atėjęs tuo keliu, gauna tą adresą atgal kaip resursą, o prisijungimas lieka API. Peradresavimas nebūtų tinkamas, nes klientas atmeta metaduomenis, nurodančius kitą adresą nei tą, kurį jis gavo. Operatorius šiuos šaltinius išvardija <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Apimtys ir įrankiai",
+      "intro": "Apimtys tyčia bendros — apimtis, kurios niekas negali paaiškinti, niekas nenustato teisingai. Jungtis, pasiekianti daugiau nei vieną komandą, jas išvardija su <code>nessie_team_list</code>, o kiekvienas kitas įrankis tuomet nurodo savo <code>teamId</code>.",
+      "scopeHeader": "Apimtis",
+      "reachesHeader": "Pasiekia",
+      "rows": {
+        "boardsRead": "Projektai, lentos ir užduotys su jų komentarais, failais, žymomis, tipais ir kontroliniais sąrašais",
+        "boardsWrite": "Užduočių kūrimas, redagavimas ir perkėlimas bei viskas, kas jose",
+        "documentsRead": "Žinių erdvės, dokumentai ir skaičiuoklės",
+        "documentsWrite": "Juodraščių rengimas ir redagavimas bei prašymas paskelbti vieną",
+        "clientsRead": "Klientų gautieji, kontaktai, kontaktų sąrašai, naujienlaiškiai ir kontaktų formos",
+        "clientsWrite": "Pastabos, pokalbių priėmimas, priskyrimas ir uždarymas, kontaktų sąrašai ir naujienlaiškių ruošimas",
+        "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas el. laiškas ar SMS. Niekada nepažymima, nebent žmogus pažymi",
+        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi"
+      },
+      "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
+      "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
+    },
+    "publishing": {
+      "heading": "Dokumento paskelbimas yra patvirtinimas, niekada ne apimtis",
+      "rule": "Agentai rengia juodraščius; žmogus paskelbia. Šią taisyklę „Nessie“ savo agentams įgyvendina atmesdamas agento veikėją visiškai — bet susietas kredencialas nustatomas kaip <em>asmuo</em>, todėl tas atmetimas negali jo sugauti. Vartai turi būti kitur.",
+      "approval": "Taigi <code>nessie_doc_publish</code> neskelbia. Jis atveria <code>knowledge.page.publish</code> patvirtinimą — tą patį, kurį atveria „Nessie“ agentas — ir grąžina <code>{ status: \"awaiting_approval\", approvalId }</code>. Apklausa grąžina tą pačią užklausą, o ne atidaro antrą. Sprendimą priima taip pat, kaip priimamas kiekvienas kitas „Nessie“ paskelbimo sprendimas: žmogus, apie tą dokumentą, tuo metu, kai jis egzistuoja.",
+      "noScope": "<strong>Tyčia nėra jokios paskelbimo apimties.</strong> Ji buvo — žymelė susiejimo metu, sakanti, kad šis agentas gali skelbti — ir ji buvo panaikinta. Ji vieną kartą ir devyniasdešimčiai dienų nusprendė klausimą, kurį produktas visur kitur kelia kiekvienam dokumentui atskirai, ir nusprendė jį dar prieš dokumento egzistavimą, todėl žmogus, kuris ją pažymėjo, negalėjo žinoti, ką sutinka paskelbti. <code>nessie_doc_publish</code> reikalauja <code>documents_write</code>, nes klausti nėra nemokama — ji perskaito puslapį ir pateikia sprendimą kam nors —, bet ta apimtis nesuteikia nieko dėl paskelbimo.",
+      "identities": "Užklausoje įrašomos dvi tapatybės, ir skirtumas yra esminis. <strong>Prašytojas yra kredencialas</strong>, niekada žmogus, kurio vardu jis veikia. <strong>Reikalaujamas patvirtintojas yra tas žmogus</strong>, ir tik jis gali atsakyti. Jei prašytoju būtų įvardytas asmuo, taisyklė, kuri neleidžia kam nors patvirtinti savo paties užklausos, diskvalifikuotų vienintelį asmenį, turintį teisę spręsti."
+    },
+    "revoking": {
+      "heading": "Matyti ir atšaukti tai, kas susieta",
+      "list": "Asmens paties susieti agentai išvardyti <code>/settings/security</code>, su pavadinimu ir atšaukimo valdikliu kiekvienam. Savininkas ar organizacijos administratorius mato kiekvieną kredencialą organizacijoje <code>/admin/security?tab=programs</code> — kaip jis vadinasi, ką gali daryti, ar jis gyvas ir kieno paskyrą skolinasi — ir gali atšaukti bet kurį. Asmeninis sąrašas lieka tik savo: gyvų kredencialų sąrašas yra pėdsakų sąrašas, o ne bendras skaitinys.",
+      "audit": "Rašymai, atlikti per kredencialą, priskiriami skolinantis žmogui ir turi kredencialo id audito metaduomenyse, todėl žurnalas gali atskirti asmens paties redagavimą nuo to, ką jam padarė jo agentas."
+    },
+    "gaps": {
+      "heading": "Kas dar nepasiekiama",
+      "intro": "Aiškiai, nes atotrūkis tarp protokolo galimybių ir konkretaus serverio galimybių yra vieta, kur dokumentacija paprastai meluoja:",
+      "items": [
+        "Pokalbiai, kanalai, vykdymai ir agentų valdymas nėra atskleisti per MCP.",
+        "Programa parengia naujienlaiškį, o žmogus jį siunčia: niekas nesiunčia, nesuplanuoja ar neištrina kampanijos, o pats laiškas parašomas redaktoriuje.",
+        "Kontaktų susiejimas ir sujungimas, CRM schemos pakeitimai, importai ir kanalo nustatymas lieka žmogui naršyklėje.",
+        "Prisijungimo jungiklis yra organizacijos lygmens nustatymas. Komandos lygmens ir asmeniniai perrašymai šiandien nėra nustatomi nei komandos, nei asmens."
+      ]
+    }
+  }
+}
