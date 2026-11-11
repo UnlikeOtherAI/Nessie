@@ -1,0 +1,92 @@
+{
+  "intro": "Wanneer een agent een browser gebruikt — om te boeken, te bestellen, te plaatsen of iets op een website op te zoeken — kun je elke stap in het gesprek volgen, de browser in een eigen venster laten staan terwijl je iets anders doet, en op elk moment de controle overnemen. De agent wacht terwijl jij de controle hebt en gaat verder wanneer je hem teruggeeft.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>In het gesprek.</strong> Terwijl de agent zijn browser gebruikt, staat er een live beeld ervan in de rechterbenedenhoek van het gesprek, boven het berichtvak.",
+      "<strong>De kolom Browser.</strong> Druk op <strong>Browser</strong> in de balk rechts van een gesprek met de agent. Op een telefoon staat <strong>Browser</strong> in de kop van het gesprek.",
+      "<strong>Je eigen browser.</strong> Open je gesprek met jezelf en druk op <strong>Browser</strong>. Hier meld je je aan bij de accounts die je agents gebruiken.",
+      "<strong>Wie een browser mag gebruiken.</strong> Open de agent, dan <strong>Toegang</strong>, en zoek de schakelaar <strong>Browser</strong> onder <strong>Cloudbrowser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "steps": [
+      "Koppel een cloudbrowseraccount. Dat van jezelf zet je onder <strong>Gekoppelde accounts</strong> in je instellingen; een eigenaar of beheerder van de organisatie koppelt die van het bedrijf of een team onder <strong>Bedrijfskoppelingen</strong>. Nessie draait cloudbrowsers op Browserbase.",
+      "Zet <strong>Browser</strong> aan op het tabblad <strong>Toegang</strong> van de agent. Een agent zonder die schakelaar opent nooit een browser.",
+      "Meld je één keer aan bij de accounts die de agent moet gebruiken, zoals beschreven onder <signIn>Aanmeldingen en wachtwoorden</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Volg hem terwijl hij werkt",
+    "text": "Het beeld in de hoek is de browser van de agent, live. Daaronder zegt één regel wie de controle heeft — <strong>Ada heeft de controle</strong> terwijl de agent werkt — met een knop <strong>Controle overnemen</strong> ernaast. Druk op het beeld om de browser te openen in de kolom Browser, waar hij groter is.",
+    "alt": "Een gesprek met de agent Ada. In de rechterbenedenhoek een klein live beeld van haar browser op de website van een luchtvaartmaatschappij, met „Ada heeft de controle” en een knop Controle overnemen eronder.",
+    "caption": "Ada boekt een vlucht; het gesprek toont haar browser in de hoek."
+  },
+  "dot": {
+    "title": "Verberg het, minimaliseer het of zet het los",
+    "text": "Wijs op het kleine puntje in de rechterbovenhoek van het beeld en het opent in drie knoppen:",
+    "items": [
+      "<strong>Rood — Voorbeeld verbergen.</strong> Verbergt het beeld voor deze browser. De agent gaat door, en de volgende browser die hij opent, verschijnt weer. Druk op <strong>Browser</strong> in de balk om deze te zien.",
+      "<strong>Oranje — Voorbeeld minimaliseren.</strong> Klapt het beeld in tot een klein pilletje in dezelfde hoek. Druk op het pilletje om het beeld terug te halen.",
+      "<strong>Groen — Openen in een eigen venster.</strong> Verplaatst de browser naar een venster dat je overal op je scherm kunt zetten."
+    ],
+    "alt": "Het browserbeeld met het hoekpuntje opengeklapt in een rode, een oranje en een groene knop.",
+    "caption": "Het puntje klapt open in Voorbeeld verbergen, Voorbeeld minimaliseren en Openen in een eigen venster."
+  },
+  "window": {
+    "title": "Houd het in een eigen venster",
+    "text": "Het venster blijft boven je andere vensters, zodat je kunt meekijken terwijl je in een andere app werkt. In Nessie Desktop is het een venster van de app; in Chrome en Edge is het het eigen beeld-in-beeldvenster van de browser. Safari en Firefox kunnen geen venster maken, dus daar gebruik je de kolom Browser. Terwijl het venster open is, maakt het beeld in de hoek plaats; het komt terug wanneer je het venster sluit.",
+    "videoLabel": "Een persoon kijkt mee terwijl de agent Ada een vlucht boekt, zet haar browser in een eigen venster, maakt het venster groter, neemt de controle over om een stoel te kiezen en geeft die weer terug.",
+    "videoCaption": "De acties van de agent in deze video zijn gescript, op de website van een verzonnen luchtvaartmaatschappij.",
+    "sizesTitle": "Wat er bij elk formaat verschijnt",
+    "sizes": [
+      "<strong>Klein:</strong> alleen de pagina. Wijs erop om te zien wie de controle heeft en de knop <strong>Controle overnemen</strong>.",
+      "<strong>Breder:</strong> <strong>Terug</strong>, <strong>Vooruit</strong>, <strong>Vernieuwen</strong>, het adres van de pagina en wie de controle heeft.",
+      "<strong>Groter:</strong> bovendien de tabbladen van de agent langs de bovenkant. De balk krijgt de kleur van de pagina die hij toont."
+    ],
+    "sizesAlt": "Hetzelfde browservenster in drie formaten: alleen de pagina; de pagina met terug, vooruit, vernieuwen en het adres; en de pagina met bovendien tabbladen langs de bovenkant."
+  },
+  "take": {
+    "title": "Neem de controle over en geef terug",
+    "steps": [
+      "Druk op <strong>Controle overnemen</strong> — op het beeld in de hoek, in de kolom Browser of in het venster. Vanuit de hoek opent de browser op volledig scherm.",
+      "De regel zegt nu <strong>Jij hebt de controle</strong>, en een groene omlijning rond het venster laat zien dat de pagina van jou is. Klik, scrol en typ zoals in je eigen browser; een groter venster geeft je ook het adres, de tabbladen en Terug, Vooruit en Vernieuwen.",
+      "De agent wacht: alles wat hij in de browser probeert, wordt geweigerd tot je teruggeeft. Hij leest nog steeds het gesprek, dus vertel hem wat je hebt veranderd.",
+      "Druk op <strong>Teruggeven aan Ada</strong>. De agent gaat verder vanaf de pagina zoals jij die achterliet."
+    ],
+    "alt": "Het browservenster met „Jij hebt de controle” en een knop Teruggeven aan Ada, een groene omlijning rond het venster, en stoel 12A gekozen op de pagina van de luchtvaartmaatschappij.",
+    "someone": "Als de regel <strong>Iemand anders heeft de controle</strong> zegt, gebruikt een ander de browser. <strong>Controle overnemen</strong> blijft grijs tot die persoon teruggeeft."
+  },
+  "signIn": {
+    "title": "Aanmeldingen en wachtwoorden",
+    "items": [
+      "<strong>Meld je één keer aan.</strong> Open je gesprek met jezelf, druk op <strong>Browser</strong>, kies <strong>Team</strong> en meld je aan bij het account zoals je altijd doet. Nessie vraagt je te bevestigen dat de aanmelding met het hele team wordt gedeeld. Vanaf dat moment werken agents met browsertoegang in dat account.",
+      "<strong>Privé blijft privé.</strong> Kies <strong>Persoonlijk</strong> voor je eigen accounts. Ze worden alleen gebruikt in je privégesprekken met je eigen agents.",
+      "<strong>Wachtwoorden blijven bij mensen.</strong> Wanneer een pagina een wachtwoord of code nodig heeft, vraagt de agent je erom met een kaart in het gesprek. Wat je typt, gaat rechtstreeks in het veld op die pagina; de agent ziet het nooit, en het wordt niet in het gesprek bewaard."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "note": "Ada is de naam van de agent.",
+    "items": [
+      { "term": "Ada heeft de controle", "meaning": "De agent werkt in de browser. Je kunt meekijken, of de controle overnemen." },
+      { "term": "Jij hebt de controle", "meaning": "Jij gebruikt de browser. De agent wacht tot je teruggeeft." },
+      { "term": "Jij hebt de controle in een ander venster", "meaning": "Je hebt de controle genomen in een ander venster of tabblad. <strong>Hier controle overnemen</strong> zet hem naar dit venster." },
+      { "term": "Iemand anders heeft de controle", "meaning": "Een andere persoon gebruikt de browser. Je kunt meekijken tot die teruggeeft." },
+      { "term": "Niemand heeft de controle", "meaning": "De browser staat open en niemand gebruikt hem." },
+      { "term": "Alleen bekijken", "meaning": "Je kunt deze browser bekijken maar niet gebruiken; alleen de eigenaar ervan kan dat." },
+      { "term": "Browser gesloten", "meaning": "De agent is klaar met de browser. Een eigen venster sluit zichzelf even later vanzelf." }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Het beeld in de hoek wordt elke anderhalve seconde bijgewerkt; de kolom Browser en een eigen venster worden vaker bijgewerkt.",
+      "Het beeld in de hoek kijkt alleen mee. Als je het venster sluit waarin je werkte, eindigt je controle vanzelf en kan de agent verdergaan.",
+      "Op een telefoon, of wanneer het gesprek erg smal is, is er geen beeld in de hoek; gebruik <strong>Browser</strong> in de kop van het gesprek.",
+      "Schermafbeeldingen en bestanden die de agent downloadt, worden opgeslagen in Documenten, waar je team ze kan zien.",
+      "Nessie Browser, de browser die in Nessie op je eigen computer is ingebouwd, opent al als eigen venster. Er wordt nog geen beeld in het gesprek getoond."
+    ]
+  }
+}
