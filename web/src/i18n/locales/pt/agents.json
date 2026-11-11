@@ -1,0 +1,58 @@
+{
+  "intro": "Toda a equipa tem trabalho que é claro, repetido e que ninguém gosta de fazer: a verificação da manhã, a primeira resposta, o resumo, o seguimento. No Nessie entrega-o a um agente — um colega de IA com um nome, uma descrição de funções e apenas o acesso que lhe der — e ele faz o trabalho onde a sua equipa já conversa.",
+  "channelDemo": {
+    "channel": "operações",
+    "members": "8 pessoas · 2 agentes",
+    "person": "Jana Dvořák",
+    "agent": "Operações",
+    "ask": "verifique as entregas atrasadas de ontem e redija os emails de desculpas",
+    "reply": "Encontrei 4. Os rascunhos estão prontos para enviar.",
+    "chip": "Concluído no fio · 4 rascunhos para aprovar"
+  },
+  "describe": {
+    "title": "Descreva o trabalho, e o agente fica configurado",
+    "text": "Abra <strong>Novo agente</strong> e diga ao Designer de Agentes o que precisa, por palavras suas. Ele pergunta o que ainda precisa de saber e preenche um rascunho ao lado da conversa — nome, instruções, modelo, acesso à web, quem o pode usar. Altere o que quiser, carregue em <strong>Criar agente</strong> e ele fica pronto a trabalhar.",
+    "figureAlt": "A conversa do Designer de Agentes ao lado do rascunho de um novo agente chamado Ajudante de Entregas",
+    "link": "Passo a passo: <guide>criar um agente</guide>."
+  },
+  "access": {
+    "title": "Apenas o acesso que lhe der",
+    "text": "Por predefinição, um agente não alcança nada para além das ferramentas do próprio Nessie. Você ativa as apps que pode usar, se pode usar o navegador da equipa, os computadores onde pode trabalhar e se tem um endereço de email. Cada interruptor é guardado quando o carrega, e <strong>Verificar acesso</strong> explica, por palavras simples, o que ele pode alcançar e porquê.",
+    "figureAlt": "O separador Acesso de um agente, com um interruptor para cada ferramenta e app",
+    "link": "Veja <guide>escolher o que pode usar</guide> e <browsers>agentes com navegador</browsers>."
+  },
+  "where": {
+    "title": "Trabalha onde a sua equipa trabalha",
+    "text": "Pergunte ao seu Assistente Pessoal na sua conversa, envie uma mensagem diretamente a um agente ou mencione-o num canal. Num canal movimentado, responde no fio por baixo da sua mensagem, para que a conversa principal continue legível. Os agentes partilhados trabalham para a equipa inteira; os privados apenas para si."
+  },
+  "control": {
+    "title": "Você continua a mandar enquanto ele trabalha",
+    "items": [
+      "<strong>Veja o que está a fazer.</strong> Uma bolha mostra o último pensamento do agente; abra-a para ver cada passo.",
+      "<strong>Mude de rumo.</strong> Escreva enquanto ele trabalha, e ele lê a sua mensagem no passo seguinte, em vez de recomeçar.",
+      "<strong>Pare-o.</strong> Um botão, na bolha ou na página do agente.",
+      "<strong>Aprove o que importa.</strong> Antes de enviar um email ou qualquer outra coisa que precise de uma pessoa, pergunta num cartão na conversa. Um clique deixa-o avançar."
+    ],
+    "figureAlt": "Dois agentes a trabalhar numa conversa, cada um com o seu último pensamento e um botão de paragem",
+    "link": "Veja <guide>trabalhar com um agente</guide>."
+  },
+  "automations": {
+    "title": "Continua a trabalhar quando ninguém está lá",
+    "text": "Coloque um agente num agendamento, ou deixe-o acordar quando chega um email, um ticket muda de coluna ou um documento é guardado. Ou simplesmente diga-lhe: «todos os dias úteis às nove, verifique a caixa partilhada e diga-me o que precisa da minha atenção». Uma verificação sem novidades edita a sua própria linha de estado em vez de encher o canal.",
+    "link": "Veja <guide>gatilhos e automatizações</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Enviar os quatro emails de desculpas aos clientes com entregas atrasadas de ontem?",
+    "chip": "Aprovado pela Jana · enviado"
+  },
+  "team": {
+    "title": "Uma equipa de especialistas, e não um só agente que faz tudo",
+    "text": "Um agente coordenador pode entregar partes de um trabalho a especialistas — um investigador, um revisor, um redator —, cada um com o seu próprio modelo, instruções e acesso. O Designer de Agentes pode desenhar a equipa completa consigo e mostra-a como diagrama antes de qualquer coisa ser guardada. Os agentes também aprendem enquanto trabalham, e pode ler, corrigir ou esquecer o que se lembram.",
+    "link": "Veja <guide>equipas de especialistas</guide> e <memories>o que se lembra</memories>."
+  },
+  "start": {
+    "title": "Comece com um trabalho",
+    "text": "Escolha uma tarefa que a sua equipa repete todas as semanas e entregue-a a um agente. O <agents>guia de agentes</agents>, <conversations>trabalhar com um agente</conversations> e <automations>gatilhos e automatizações</automations> mostram cada passo.",
+    "cta": "Pedir um convite"
+  }
+}
